@@ -6,6 +6,7 @@ import {
   type PillReading,
 } from "../force5/src/pillContent";
 import type { TideEvent } from "../force5/src/tides";
+import { swellText } from "../force5/src/waveFace";
 import { waveStars } from "../force5/src/waveStars";
 import { speedShort, type Units, type WaveUnits } from "../force5/src/units";
 import type { Spot } from "../force5/src/weather";
@@ -38,6 +39,18 @@ function windParts(reading: PillReading, units: Units) {
   );
   return parts && reading.gustKn !== null && reading.windKn !== null
     ? { ...parts, sup: `gust ${speedShort(reading.gustKn, units)}` }
+    : parts;
+}
+
+/**
+ * The waves' row: the arrow and the wave's face, as the pill has them, said
+ * as a face ("3–4 ft face"); the sea's period goes with its height on the
+ * line under it.
+ */
+function waveParts(reading: PillReading, units: Units, waveUnits: WaveUnits) {
+  const parts = pillContent("waves", reading, units, waveUnits);
+  return parts && parts.unit
+    ? { ...parts, unit: `${parts.unit} face`, sup: null }
     : parts;
 }
 
@@ -145,14 +158,12 @@ const SpotPeek = forwardRef<
           <Figures html={pillHtml(windParts(reading, units))} />
         </dd>
         <dt>Waves</dt>
-        <dd>
+        <dd className={sea && !reading.inland ? "sp-waves" : undefined}>
           {reading.inland ? (
             <span className="sp-none">None inland</span>
           ) : (
             <>
-              <Figures
-                html={pillHtml(pillContent("waves", reading, units, waveUnits))}
-              />
+              <Figures html={pillHtml(waveParts(reading, units, waveUnits))} />
               {waves && (
                 <StarGlyphs
                   stars={waves.stars}
@@ -161,6 +172,11 @@ const SpotPeek = forwardRef<
                   waves
                   className="sp-wave-stars"
                 />
+              )}
+              {sea && (
+                <span className="sp-swell" data-peek-swell>
+                  {swellText(sea.height, sea.period, waveUnits)}
+                </span>
               )}
             </>
           )}

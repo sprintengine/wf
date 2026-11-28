@@ -27,6 +27,7 @@ import {
   type WindReading,
 } from "../../force5/src/windObs";
 import { windCss } from "../../force5/src/windCss";
+import { seaFace } from "../../force5/src/waveFace";
 import { waveStars } from "../../force5/src/waveStars";
 import { spotHref } from "../../force5/src/siteNav";
 import type { Rider } from "../../force5/src/stars";
@@ -467,9 +468,11 @@ export const waveStarsCss = (stars: number | null | undefined) =>
 
 /**
  * The day's hours, first light to last, as four bars: the wind in its own
- * colours with its speed every three hours; the waves' height in theirs, with
- * the metres and the wave stars' green as a strip along its foot, kept empty
- * on water the open sea's waves do not reach; the sky,
+ * colours with its speed every three hours; the sea's height in theirs, with
+ * the wave's face on the beach every three hours (force5/src/waveFace.ts, the
+ * middle of the face the pills give as a range) and the wave stars' green as
+ * a strip along its foot, kept empty on water the open sea's waves do not
+ * reach; the sky,
  * yellow for a clear sky to grey under cloud, with the air's temperature and
  * the rain as a blue strip along its foot; and the stars in theirs. A notch
  * marks the hour shown, where it is on the row: none for an hour off either
@@ -625,6 +628,7 @@ function DayBars({
           className={s.bar()}
           style={{ background: waveLayers }}
           onClick={pick}
+          title={`The wave's face on the beach, in ${waveUnits === "ft" ? "feet" : "metres"}`}
           data-bar="waves"
           data-wave-stars={rated.join(",")}
         >
@@ -633,7 +637,7 @@ function DayBars({
             if (!sea) return null;
             const h = sea.height;
             return {
-              text: waveFigure(h, waveUnits),
+              text: waveFigure(seaFace(sea, facing).height, waveUnits),
               className: [
                 h >= 2.2 ? s.barNumLight() : "",
                 h >= 1.6 ? s.barNumDarkShade() : s.barNumDarkLight(),

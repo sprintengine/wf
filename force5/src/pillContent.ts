@@ -8,9 +8,11 @@
  *   ("↗ 13 kn" and a cloud).
  * - Wind: the arrow, the wind with its unit, and the gust raised beside it
  *   ("↗ 13kn ¹⁹").
- * - Waves: an arrow the way the sea runs, its height with its unit, feet or
- *   metres, and its peak period raised beside it ("↙ 2ft ⁵s"). A spot the
- *   open sea's waves do not reach has no wave pill.
+ * - Waves: an arrow the way the sea runs, the wave's face on the beach
+ *   (./waveFace.ts) with its unit, feet or metres, and the sea's peak period
+ *   raised beside it ("↙ 3–4ft ¹⁰s"): the face, not the sea's own height, as
+ *   the pill has room for one figure and riders read faces. A spot the open
+ *   sea's waves do not reach has no wave pill.
  * - Weather: the sky beside the air's temperature, and the rain in the hour
  *   raised beside it while it rains.
  *
@@ -26,14 +28,9 @@
 import { skyGlyph, type GlyphDef } from "../../shared/web/glyphSet";
 import type { MapField } from "./mapField";
 import type { WeatherIcon } from "./presentWeather";
+import { faceFigure, seaFace } from "./waveFace";
 import { waveStars } from "./waveStars";
-import {
-  speedShort,
-  unitLabel,
-  waveFigure,
-  type Units,
-  type WaveUnits,
-} from "./units";
+import { speedShort, unitLabel, type Units, type WaveUnits } from "./units";
 
 /** The map's field: the colour laid over it, or none (./mapField.ts). */
 export type PillField = MapField;
@@ -130,7 +127,9 @@ export function pillContent(
     return {
       arrow: r.sea ? going(r.sea.direction) : null,
       sky: null,
-      figure: r.sea ? waveFigure(r.sea.height, waveUnits) : "–",
+      figure: r.sea
+        ? faceFigure(seaFace(r.sea, r.facing ?? null), waveUnits)
+        : "–",
       unit: r.sea ? waveUnits : null,
       sup: r.sea?.period == null ? null : `${Math.round(r.sea.period)}s`,
       tint: rated?.stars
@@ -243,11 +242,12 @@ const FINE: Record<WeatherIcon, number> = {
 /**
  * The figure a spot's pill is about, as a number to rank spots by where the
  * map has room for a few pills only (./pillBest.ts): the wind with none on,
- * Wind or Tide, the wave height with Waves (none inland), and with Weather how
+ * Wind or Tide, the wave's face with Waves (none inland), and with Weather how
  * fine the sky is, less the rain. Null where nothing is known.
  */
 export function pillFigure(field: PillField, r: PillReading): number | null {
-  if (field === "waves") return r.inland ? null : (r.sea?.height ?? null);
+  if (field === "waves")
+    return r.inland || !r.sea ? null : seaFace(r.sea, r.facing ?? null).height;
   if (field === "weather")
     return r.sky === null && r.rain === null
       ? null

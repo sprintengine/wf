@@ -2081,6 +2081,18 @@
 .sp-wave-stars {
   margin-left: 8px;
 }
+/* The waves' row: the face and its stars, then the sea it comes from, its
+   height and period, on a quieter line under them. */
+.sp-rows dd.sp-waves {
+  flex-wrap: wrap;
+}
+.sp-swell {
+  flex-basis: 100%;
+  color: var(--color-ink-muted);
+  font-size: var(--text-caption);
+  font-weight: 500;
+  line-height: 1.2;
+}
 .sp-foot {
   display: flex;
   align-items: center;

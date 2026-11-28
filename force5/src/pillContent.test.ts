@@ -99,11 +99,12 @@ describe("with Wind on", () => {
 });
 
 describe("with Waves on", () => {
-  it("is the sea's arrow, its height with its unit and its period", () => {
+  it("is the sea's arrow, the wave's face with its unit, and the period", () => {
+    // 1.24 m at 8.4 s breaks at about 1.7 m: a 1.5–2.0 m face.
     expect(pillContent("waves", reading(), "kn", "m")).toEqual({
       arrow: 90,
       sky: null,
-      figure: "1.2",
+      figure: "1.5–2.0",
       unit: "m",
       sup: "8s",
       // 8 s is two wave stars; with no facing, neither reach nor wind moves it.
@@ -138,9 +139,26 @@ describe("with Waves on", () => {
 
   it("is in whole feet by default", () => {
     expect(pillContent("waves", reading(), "kn")).toMatchObject({
-      figure: "4",
+      figure: "5–6",
       unit: "ft",
     });
+  });
+
+  it("reads the owner's 2 ft at 10 s as a 3–4 ft face", () => {
+    expect(
+      pillContent(
+        "waves",
+        reading({ sea: { height: 0.61, period: 10, direction: 270 } }),
+        "kn",
+      )?.figure,
+    ).toBe("3–4");
+  });
+
+  it("lowers the face of a swell at a slant to the beach", () => {
+    // The same sea onto a beach facing north-west, 45° off: a smaller face.
+    expect(pillContent("waves", reading({ facing: 315 }), "kn")?.figure).toBe(
+      "4–6",
+    );
   });
 
   it("is no pill at all where the sea's waves do not reach", () => {
@@ -231,7 +249,8 @@ describe("pillFigure", () => {
   it("ranks by what the map shows", () => {
     expect(pillFigure("none", sample)).toBe(14);
     expect(pillFigure("wind", sample)).toBe(14);
-    expect(pillFigure("waves", sample)).toBe(1.6);
+    // The wave's face: 1.6 m at 9 s breaks at about 2.2 m.
+    expect(pillFigure("waves", sample)).toBeCloseTo(2.16, 2);
     expect(pillFigure("waves", { ...sample, inland: true })).toBeNull();
     expect(pillFigure("weather", sample)).toBeCloseTo(6.6);
     expect(

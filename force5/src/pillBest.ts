@@ -6,12 +6,21 @@
  *
  * The best first: the most stars at the hour, then the rider's favourites,
  * then the figure the map shows (the wind, the waves or the sky), then the
- * name, so the same question always has the same answer. A spot is passed
- * over where its pill would not fit on the map clear of its controls, or
- * would stand within `gap` pixels of one already chosen (spot to spot), or
- * within twice that of one that says the same: a pill reading as its
- * neighbour does tells the rider nothing new. The spot the rider is at
- * (`keep`) always has its pill, and is placed first.
+ * name, so the same question always has the same answer. A pill near the
+ * map's edge is reckoned moved in off it, its spot still on the pill, as
+ * ./pillPlace.ts then places it; a spot is passed over where that pill would
+ * still not fit on the map clear of its controls, or its spot is off the map
+ * or behind the dock.
+ *
+ * Chosen in two rounds. The first spreads them: a spot is passed over within
+ * `gap` pixels of one already chosen (spot to spot), or within twice that of
+ * one that says the same, so over the whole country the few pills stand
+ * apart and do not all repeat one figure. Zoomed in, where a handful of
+ * spots fill the screen and neighbours share one forecast, that leaves most
+ * of them beads, so the second round fills the rest of the `most` in the same
+ * order with any spot whose pill, on its spot, stands clear of every pill
+ * chosen: a spot in view with room for its pill has one, up to the most. The
+ * spot the rider is at (`keep`) always has its pill, and is placed first.
  *
  * Pure: chosen again only when the camera rests somewhere new or the field
  * changes, never through a scrub of the hours, so the pills hold still while
@@ -57,6 +66,8 @@ export interface BestOptions {
 export const PHONE_GAP = 90;
 /** The most pills where no list stands beside the map. */
 export const BEST_PILLS = 5;
+/** The least room between two pills, edge to edge, in the second round. */
+export const PILL_CLEAR = 6;
 
 const hits = (a: Box, b: Box, pad: number) =>
   a.l < b.r + pad && b.l < a.r + pad && a.t < b.b + pad && b.t < a.b + pad;
@@ -77,32 +88,40 @@ export function bestPills(
   candidates: readonly BestCandidate[],
   { most, gap, room, walls, keep = null }: BestOptions,
 ): string[] {
-  const fits = (c: BestCandidate) => {
-    const box = {
-      l: c.x - c.w / 2,
-      t: c.y - c.h / 2,
-      r: c.x + c.w / 2,
-      b: c.y + c.h / 2,
-    };
-    return (
-      box.l >= room.l &&
-      box.r <= room.r &&
-      box.t >= room.t &&
-      box.b <= room.b &&
-      !walls.some((wall) => hits(wall, box, 2))
-    );
+  // Its pill on its spot, moved in off the map's edge where it must be.
+  const boxOf = (c: BestCandidate): Box => {
+    const l = Math.min(Math.max(c.x - c.w / 2, room.l), room.r - c.w);
+    const t = Math.min(Math.max(c.y - c.h / 2, room.t), room.b - c.h);
+    return { l, t, r: l + c.w, b: t + c.h };
   };
+  const fits = (c: BestCandidate) =>
+    c.x >= room.l &&
+    c.x <= room.r &&
+    c.y >= room.t &&
+    c.y <= room.b &&
+    c.w <= room.r - room.l &&
+    c.h <= room.b - room.t &&
+    !walls.some((wall) => hits(wall, boxOf(c), 2));
   const kept = keep ? candidates.find((c) => c.id === keep) : undefined;
   const chosen: BestCandidate[] = kept ? [kept] : [];
-  const ranked = candidates.filter((c) => c !== kept && c.says).sort(byBest);
+  const ranked = candidates
+    .filter((c) => c !== kept && c.says && fits(c))
+    .sort(byBest);
+  // The first round: spread out, and no two neighbours saying the same.
   for (const c of ranked) {
     if (chosen.length >= most) break;
-    if (!fits(c)) continue;
     const near = chosen.some((k) => {
       const d = Math.hypot(k.x - c.x, k.y - c.y);
       return d < gap || (d < gap * 2 && k.says === c.says);
     });
     if (!near) chosen.push(c);
+  }
+  // The second: any left with room for its pill clear of the others.
+  for (const c of ranked) {
+    if (chosen.length >= most) break;
+    if (chosen.includes(c)) continue;
+    const box = boxOf(c);
+    if (!chosen.some((k) => hits(boxOf(k), box, PILL_CLEAR))) chosen.push(c);
   }
   return chosen.map((c) => c.id);
 }

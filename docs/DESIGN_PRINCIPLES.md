@@ -1349,9 +1349,12 @@ left the filter sheet: the map's locate button asks.
 On the phone's map and on the full chart, where no list stands beside the map,
 the best five spots in view have pills (force5/src/pillBest.ts): the most
 stars at the hour, then the rider's favourites, then the map's own figure (the
-wind, the wave height, or how fine the sky is), at least about 90 px apart on
-a narrow screen and 140 on a wide one, never two saying the same side by side.
-They are chosen again only when the camera rests somewhere new or the field
+wind, the wave height, or how fine the sky is), spread at least about 90 px
+apart and never two saying the same side by side where five can be. Zoomed
+in, where a handful of spots fill the screen and neighbours share one
+forecast, the rest of the five go to any spot in view whose pill on its spot
+stands clear of the others (2026-11-28), a pill by the map's edge reckoned
+moved in off it: a spot with room for its pill is not left a bead. They are chosen again only when the camera rests somewhere new or the field
 changes, never through a scrub, so they hold still while what they say moves.
 Every other spot is a bead, and no spot's name stands on the full chart either.
 A pill tapped turns light and stays a pill: on the phone a peek opens over the

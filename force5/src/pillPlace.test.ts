@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { bestPills, BEST_PILLS, PHONE_GAP } from "./pillBest";
 import {
   edgeGap,
   NUDGE,
@@ -144,6 +145,49 @@ describe("pills of close spots", () => {
     );
     // Moved north of its spot: the notch on its foot, over the spot.
     expect(b.notch).toEqual({ side: "b", along: 40 });
+  });
+});
+
+describe("the best few, zoomed in", () => {
+  // A phone's map (390 wide, the dock under it) close in on a stretch of
+  // coast: eight spots, every one saying the same, as neighbours do.
+  const room: Box = { l: 4, t: 4, r: 386, b: 640 };
+  const coast = [
+    pill("a", 221, 318),
+    pill("b", 237, 380),
+    pill("c", 175, 427),
+    pill("d", 275, 461),
+    pill("e", 120, 200),
+    pill("f", 300, 560),
+    pill("g", 90, 600),
+    pill("h", 245, 386),
+  ];
+  const chosen = bestPills(
+    coast.map((p) => ({
+      ...p,
+      stars: 3,
+      favourite: false,
+      figure: 17,
+      says: "17 kn",
+      name: p.id,
+    })),
+    { most: BEST_PILLS, gap: PHONE_GAP, room, walls: [] },
+  );
+  const placed = placePills(
+    chosen.map((id) => coast.find((p) => p.id === id)!),
+    room,
+  );
+
+  it("are five, each on its own spot, none moved and none overlapping", () => {
+    expect(placed).toHaveLength(5);
+    for (const p of placed) {
+      expect(p.notch).toBeNull();
+      expect((p.box.l + p.box.r) / 2).toBe(p.x);
+      expect((p.box.t + p.box.b) / 2).toBe(p.y);
+    }
+    for (const [i, a] of placed.entries())
+      for (const b of placed.slice(i + 1))
+        expect(overlap(a.box, b.box)).toBe(false);
   });
 });
 

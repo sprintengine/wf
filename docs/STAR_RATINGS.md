@@ -471,12 +471,12 @@ nor water the open sea's waves do not reach.
 
 The period is what a wave is worth (the owner: "longer period is better"):
 
-| What is checked  | What it does                                                                                                                   |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Period, whole s  | the stars to start from: under 6 none (chop), 6–7 one, 8 two, 9 three, 10–11 four, 12 and over five                            |
-| Reach            | the swell against the facing: within 45° of straight in, as it is; 45–90°, a star off; past 90°, none (it runs past the beach) |
-| Wind             | offshore or cross-offshore holds the faces up, a star on; onshore or cross-onshore makes them messy, a star off                |
-| Size, whole feet | under 2 ft too small, none; 2 ft three stars at most; from 3 ft any size, however big, may have five                           |
+| What is checked | What it does                                                                                                                            |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Period, whole s | the stars to start from: under 6 none (chop), 6–7 one, 8 two, 9 three, 10–11 four, 12 and over five                                     |
+| Reach           | the swell against the facing: within 45° of straight in, as it is; 45–90°, a star off; past 90°, none (it runs past the beach)          |
+| Wind            | offshore or cross-offshore holds the faces up, a star on; onshore or cross-onshore makes them messy, a star off                         |
+| Size, face ft   | the face's low end (below): under a 2 ft face too small, none; a 2 ft face three stars at most; from a 3 ft face any size may have five |
 
 A star on for the wind only lifts a sea that has a star already: chop is
 chop. Where the facing or the swell's direction is not known, neither the
@@ -485,13 +485,74 @@ the swell alone (period, reach and size), and `stars`, after the wind.
 
 The owner's examples, held in `waveStars.test.ts`: 2 ft at 5 s is none; 3 to
 5 ft at 6 s in an offshore wind is two; a metre at 11 s onto a west-facing
-beach, cross-offshore, is five; 8 ft at 13 s, cross-shore, is five.
+beach, cross-offshore, is five; 8 ft at 13 s, cross-shore, is five; and
+(28 November 2026, below) 2 ft at 10 s straight in, offshore, a 3–4 ft face,
+is five where on the sea's own height it had three.
 
 They are drawn in their own leaf green, pale to deep, one star to five
 (`--color-wave-stars-1…5`), never the wind's pink nor the sea's height ramp:
 the finder's pills with Waves on, a strip along the foot of a card's Waves
 bar, the phone's peek beside the sea, and a strip heading the spot page's
 Waves section with the stars in the hour's label.
+
+### The wave's face (28 November 2026)
+
+**The owner, 28 November 2026: riders think in face height.** On a day very
+good for surf the app said 2 ft of sea at 10 s, where riders saw 3–4 ft faces.
+A model gives the open sea's significant height; a wave breaking on a beach
+stands taller than that, and taller the longer its period. So every surface
+shows the face first, "3–4 ft face", with the sea it comes from beside it,
+"2 ft @ 10 s swell", and the size rule above rates the face, not the sea.
+`force5/src/waveFace.ts`, pure, with its tests beside it.
+
+The face is Komar and Gaughan's breaker height (1972, "Airy wave theory and
+breaker height prediction", 13th Coastal Engineering Conference), from the
+wave's energy flux carried in from deep water:
+
+    Hb = 0.39 · g^(1/5) · (T · H0² · cos α)^(2/5)
+
+with H0 the model's significant height (m), T its peak period (s) and α the
+swell's angle off straight in to the beach's facing. It is shown as a range,
+Hb less and more 15 %, in whole feet or tenths of a metre, as riders say it
+and as sets and lulls are; the wave stars rate the low end.
+
+| Sea                   | Face (straight in) |
+| --------------------- | ------------------ |
+| 2 ft at 6 s (0.6 m)   | 2–3 ft             |
+| 2 ft at 10 s (0.61 m) | 3–4 ft (Hb 3.4 ft) |
+| 1 ft at 14 s (0.3 m)  | 2–3 ft             |
+| 1 m at 11 s           | 4–6 ft             |
+| 2.5 m at 13 s         | 10–13 ft           |
+
+- **The angle.** A swell at a slant spreads its energy along more of the
+  beach and stands lower, (cos α)^(2/5) of its straight-in face, never under
+  a quarter of it: a sea's mean direction is a mean, some of it wraps in, and
+  a facing is coarse; but a quarter is never a big face, so a sheltered beach
+  does not claim one. Where the facing or the sea's direction is not known it
+  is taken as straight in. (The reach rule still takes its star off, too: a
+  slanted swell is both smaller on the beach and worse to ride.)
+- **No period.** The face is the sea's own height, not stood up at all.
+- **Not modelled.** It is a plane, open beach's figure. A reef or a point
+  focuses a swell and stands it taller; a sandbank, a shelf or an estuary
+  mouth takes height off it; the tide moves where and how it breaks. The
+  significant height is the mean of the highest third, so a set can stand
+  over the high end.
+
+**The size thresholds, in face terms.** Under a 2 ft face (shin high) none: a
+foil can pump along it, but it is no wave to ride. A 2 ft face (knee to thigh)
+three stars at most: rideable, small. From a 3 ft face (waist high) any size
+may have five: enough to carry a rider down the line. Before, the rule read
+the sea's own height with the same 2 and 3 ft; on the face it is the period
+that moves the line, so a long swell is rated up and a short sea stays about
+where it was:
+
+| Sea, straight in, offshore | Stars on the sea's height | Stars on the face |
+| -------------------------- | ------------------------- | ----------------- |
+| 2 ft at 10 s (0.6 m)       | three (small)             | five              |
+| 2 ft at 6 s (0.6 m)        | two                       | two               |
+| 1 ft at 14 s (0.3 m)       | none (too small)          | three (small)     |
+| 1.5 ft at 9 s (0.5 m)      | three (small)             | three (small)     |
+| half a foot at 14 s        | none                      | none              |
 
 ## What would make it better next
 

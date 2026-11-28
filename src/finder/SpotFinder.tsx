@@ -153,9 +153,6 @@ const styles = tv({
     scroller: "overflow-y-auto overscroll-contain",
     // Room at the foot of a phone's list.
     alone: "pb-24 max-wide:pb-24",
-    // The page's heading and the way to every place, above the day's row.
-    hub: "mb-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-0.5",
-    hubTitle: "m-0 font-body text-body font-medium text-ink",
     // The list's head, one row: the day, the heart and the filter.
     head: "flex items-center gap-1.5 px-0.5 pb-3",
     filter: "relative shrink-0",
@@ -174,6 +171,8 @@ const styles = tv({
       "rounded-surface bg-sunken on-card px-4 py-3.5 text-prose leading-normal text-ink-2",
     // After the cards, when the map shows more than the list holds.
     more: "m-0 px-0.5 pt-3 text-body leading-normal text-ink-muted",
+    // The way to every place, by county, quiet at the list's foot.
+    foot: "m-0 px-0.5 pt-4 text-label leading-normal text-ink-muted",
   },
 });
 
@@ -599,10 +598,10 @@ export default function SpotFinder(props: FinderProps) {
           aria-busy={waiting || placesDue || undefined}
           data-finder-list
         >
-          <div className={s.hub()}>
-            <h1 className={s.hubTitle()}>Wing foil forecast Ireland</h1>
-            <Link href="/spot">All spots</Link>
-          </div>
+          {/* The page's one heading, for a screen reader: the eye has the
+              day's row and the cards. A crawler reads its own, in #crawl
+              (mcp/pages/crawl.ts). */}
+          <h1 className="sr-only">Wing foil forecast Ireland</h1>
           <p className="sr-only" id={headId} data-finder-heading>
             {heart
               ? "Favourites"
@@ -820,6 +819,16 @@ export default function SpotFinder(props: FinderProps) {
               )}
             </p>
           )}
+          {/* Every place, by county: a link the list always has, but for the
+              empty favourites, whose words already hold one. */}
+          {placesDue ||
+          ranked.length ||
+          !heart ||
+          (listed.length && fewest > 0) ? (
+            <p className={s.foot()} data-finder-all>
+              <Link href="/spot">All spots by county</Link>
+            </p>
+          ) : null}
         </section>
         {/* The room the chart stands in beside the list (src/App.tsx). */}
         {beside && <div className="finder-side" aria-hidden="true" />}

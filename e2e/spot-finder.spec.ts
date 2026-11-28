@@ -512,6 +512,18 @@ test.describe("on a desktop", () => {
       page.getByRole("button", { name: "Use my location" }),
     ).toHaveCount(0);
     await expect(cards(page).filter({ hasText: / km · / })).toHaveCount(0);
+    // The page's one heading is for a screen reader, not drawn over the
+    // list; the way to every place by county is at the list's foot.
+    const heading = page.getByRole("heading", {
+      level: 1,
+      name: "Wing foil forecast Ireland",
+    });
+    await expect(heading).toHaveCount(1);
+    await expect(heading).toHaveClass(/sr-only/);
+    const all = page.locator("[data-finder-all]");
+    await expect(
+      all.getByRole("link", { name: "All spots by county" }),
+    ).toHaveAttribute("href", "/spot");
     // Asked on the rider's word, and the browser said where they are.
     await useMyLocation(page);
     await expect(cards(page).filter({ hasText: "Dollymount" })).toHaveCount(1, {
@@ -524,6 +536,8 @@ test.describe("on a desktop", () => {
       "No favourites yet. Press the heart on a spot’s card to save it here",
     );
     await expect(cards(page)).toHaveCount(0);
+    // Its words hold the link to every place, so the foot does not repeat it.
+    await expect(all).toHaveCount(0);
     // And a way from it to a spot to star: the top bar's search, Nearby,
     // or every spot's page.
     await expect(search(page)).toBeVisible();

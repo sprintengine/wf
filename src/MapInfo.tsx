@@ -22,6 +22,7 @@ import {
 } from "../force5/src/satellite";
 import { STARS_HREF } from "../force5/src/siteNav";
 import type { WaveUnits } from "../force5/src/units";
+import type { WaveFrameModel } from "../force5/src/waveFrames";
 import { windBand, type Rider } from "../force5/src/stars";
 import { windColor } from "../force5/src/weather";
 import {
@@ -164,10 +165,16 @@ export interface MapInfoProps {
    */
   rain?: { on: boolean; line: string | null };
   /**
-   * The Waves field: whether it is on, and what it draws at the hour shown
-   * (or why it draws nothing there).
+   * The Waves field: whether it is on, what it draws at the hour shown (or
+   * why it draws nothing there), and the wave model it draws (ECMWF's when
+   * none is named, as src/useWaves.ts reads).
    */
-  waves?: { on: boolean; line: string | null; units?: WaveUnits };
+  waves?: {
+    on: boolean;
+    line: string | null;
+    units?: WaveUnits;
+    model?: WaveFrameModel;
+  };
   sources: ReactNode;
   /** "Satellite: high tide (≈4.6 m)" while the image is on, else null. */
   satellite?: string | null;
@@ -533,10 +540,12 @@ function WavesPart({
   on,
   line,
   units = "ft",
+  model = "ecmwf-wave",
 }: {
   on: boolean;
   line: string | null;
   units?: WaveUnits;
+  model?: WaveFrameModel;
 }) {
   return (
     <>
@@ -553,20 +562,42 @@ function WavesPart({
           ? (line ?? "Reading…")
           : "Off. Turn it on with the map\u2019s Waves chip."}
       </p>
-      <p>
-        From the Marine Institute&rsquo;s Irish Shelf SWAN wave model: the
-        significant wave height (the mean of the highest third of the waves) on
-        a grid of about 2.8 km over the sea round Ireland, every three hours. An
-        hour between two of them shows the nearer; the land is left clear. Where
-        the model leaves the water by the shore unsolved, the nearest of its
-        cells is carried in, up to 8 km, so the colour reaches the coast. Close
-        in, in a bay or behind a headland, the sea can be calmer or rougher than
-        a cell of the grid says.
-      </p>
-      <p className="ip-small">
-        Wave forecast &copy; Marine Institute, CC BY 4.0. Best-endeavours, not
-        for safety-critical use.
-      </p>
+      {model === "ecmwf-wave" ? (
+        <>
+          <p>
+            From ECMWF&rsquo;s wave model, run with its global forecast: the
+            significant wave height (the mean of the highest third of the waves)
+            on a grid of about 25 km over the Atlantic, from 30&deg;W to
+            2&deg;E, every three hours for six days, then every six hours to
+            fifteen. An hour between two of them shows the nearer; the land is
+            left clear. At this size the cells by the shore are land to the
+            model, so the nearest of its cells is carried in, up to 40 km, to
+            reach the coast. Close in, in a bay or behind a headland, it is the
+            open sea&rsquo;s height, not the beach&rsquo;s.
+          </p>
+          <p className="ip-small">
+            Wave forecast &copy; ECMWF, CC BY 4.0. Best-endeavours, not for
+            safety-critical use.
+          </p>
+        </>
+      ) : (
+        <>
+          <p>
+            From the Marine Institute&rsquo;s Irish Shelf SWAN wave model: the
+            significant wave height (the mean of the highest third of the waves)
+            on a grid of about 2.8 km over the sea round Ireland, every three
+            hours. An hour between two of them shows the nearer; the land is
+            left clear. Where the model leaves the water by the shore unsolved,
+            the nearest of its cells is carried in, up to 8 km, so the colour
+            reaches the coast. Close in, in a bay or behind a headland, the sea
+            can be calmer or rougher than a cell of the grid says.
+          </p>
+          <p className="ip-small">
+            Wave forecast &copy; Marine Institute, CC BY 4.0. Best-endeavours,
+            not for safety-critical use.
+          </p>
+        </>
+      )}
     </>
   );
 }

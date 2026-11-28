@@ -1,14 +1,27 @@
 import { useEffect, useState } from "react";
+import type { WaveFrameModel } from "../force5/src/waveFrames";
 import type { WavesAt } from "./waveData";
+
+/**
+ * The model read where a caller names none, as force5/src/waveFrames.ts's
+ * DEFAULT_WAVE_FRAME_MODEL: written out, so the first paint imports nothing
+ * of the reader.
+ */
+const DEFAULT_MODEL: WaveFrameModel = "ecmwf-wave";
 
 const OFF: WavesAt = { view: null, note: null, reach: null };
 
 /**
  * The Waves field at the hour the map shows, while the field is on: the
- * nearest frame's wave height. Off, it reads nothing and imports nothing: the
- * reading is a chunk of its own (src/waveData.ts).
+ * nearest frame's wave height, from `model`'s frames (ECMWF Wave's over the
+ * Atlantic, or Irish Shelf SWAN's round Ireland). Off, it reads nothing and
+ * imports nothing: the reading is a chunk of its own (src/waveData.ts).
  */
-export function useWaves(enabled: boolean, time: number | null): WavesAt {
+export function useWaves(
+  enabled: boolean,
+  time: number | null,
+  model: WaveFrameModel = DEFAULT_MODEL,
+): WavesAt {
   const [state, setState] = useState<WavesAt>(OFF);
   const at = enabled && time !== null && Number.isFinite(time) ? time : null;
   useEffect(() => {
@@ -18,7 +31,7 @@ export function useWaves(enabled: boolean, time: number | null): WavesAt {
     }
     let live = true;
     import("./waveData")
-      .then(({ wavesAt }) => wavesAt(at))
+      .then(({ wavesAt }) => wavesAt(at, model))
       .then((next) => {
         if (live) setState(next);
       })
@@ -33,7 +46,7 @@ export function useWaves(enabled: boolean, time: number | null): WavesAt {
     return () => {
       live = false;
     };
-  }, [at]);
+  }, [at, model]);
   return at === null ? OFF : state;
 }
 
@@ -43,12 +56,14 @@ const IDLE_TIMEOUT_MS = 4000;
 const FALLBACK_MS = 1500;
 
 /**
- * Whether there is a wave map to offer a Waves chip for: false until it is
- * known. Asked once, after the page has loaded and gone idle, so the first
- * paint fetches nothing for it; the answer is the served run's, which lists
- * its frames only when it publishes them.
+ * Whether `model` has a wave map to offer a Waves chip for: false until it is
+ * known. Asked once per model, after the page has loaded and gone idle, so
+ * the first paint fetches nothing for it; the answer is the served run's,
+ * which lists its frames only when it publishes them.
  */
-export function useWavesPublished(): boolean {
+export function useWavesPublished(
+  model: WaveFrameModel = DEFAULT_MODEL,
+): boolean {
   const [published, setPublished] = useState(false);
   useEffect(() => {
     let live = true;
@@ -56,7 +71,7 @@ export function useWavesPublished(): boolean {
     let timer: number | null = null;
     const ask = () => {
       import("./waveData")
-        .then(({ wavesPublished }) => wavesPublished())
+        .then(({ wavesPublished }) => wavesPublished(model))
         .then((yes) => {
           if (live) setPublished(yes);
         })
@@ -76,6 +91,6 @@ export function useWavesPublished(): boolean {
       if (idle !== null) window.cancelIdleCallback(idle);
       if (timer !== null) window.clearTimeout(timer);
     };
-  }, []);
+  }, [model]);
   return published;
 }

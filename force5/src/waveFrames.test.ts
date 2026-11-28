@@ -8,7 +8,8 @@ import {
   waveFrameStepHours,
   waveFrameUrl,
   waveHeights,
-  WAVE_FRAME_URL,
+  isWaveFrameModel,
+  WAVE_FRAME_SOURCES,
   WAVE_POINTER_MS,
   type WaveFrame,
   type WaveFrameManifest,
@@ -21,6 +22,44 @@ const RUN_TIME = "2026-11-07T00:00:00Z";
 const RUN = Date.parse(RUN_TIME);
 const at = (hour: number) => new Date(RUN + hour * HOUR).toISOString();
 const SERIES = Array.from({ length: 13 }, (_, hour) => hour);
+const WAVE_FRAME_URL = WAVE_FRAME_SOURCES["mi-swan"].url;
+/** ECMWF's ladder, cut at +156 h: three-hourly to +144 h, then six-hourly. */
+const LADDER = [
+  ...Array.from({ length: 49 }, (_, index) => index * 3),
+  150,
+  156,
+];
+
+/**
+ * ECMWF Wave's pointer as it publishes: series and frames on the same ladder,
+ * with no frame step of their own.
+ */
+function ecmwf(extra: Record<string, unknown> = {}) {
+  return pointerOf(
+    waveManifest({
+      model: "ecmwf-wave",
+      runTime: RUN_TIME,
+      hours: LADDER,
+      extra: {
+        stepHours: 3,
+        stepRanges: [
+          { throughHour: 144, stepHours: 3 },
+          { throughHour: 156, stepHours: 6 },
+        ],
+        horizonHours: 156,
+        grid: testGrid,
+        frameVariables: ["swh"],
+        framePrecision: { swh: 0.1 },
+        frames: LADDER.map((hour) => ({
+          hour,
+          validTime: at(hour),
+          url: `frames/${String(hour).padStart(3, "0")}.json`,
+        })),
+        ...extra,
+      },
+    }),
+  );
+}
 
 /**
  * MI SWAN's pointer as it publishes with `--frames --frame-step 3`: hourly
@@ -89,6 +128,44 @@ describe("a run whose frames are sparser than its series", () => {
       0, 3, 6,
     ]);
     expect(waveFrameStepHours(hourly)).toBe(3);
+  });
+});
+
+describe("ECMWF Wave's frames, on its run's ladder", () => {
+  const manifest = waveFrameManifest(validateWaveManifest(ecmwf()))!;
+
+  it("are its series' own hours, three-hourly then six-hourly", () => {
+    expect(manifest).not.toBeNull();
+    expect(variablesFrameHours(manifest)).toEqual(LADDER);
+    expect(() =>
+      validateWaveManifest(ecmwf({ frames: ecmwf().frames.slice(0, -1) })),
+    ).toThrow(/Invalid wave forecast manifest/);
+  });
+
+  it("shows the nearer frame where they are six hours apart, too", () => {
+    expect(waveFrameAt(manifest, RUN + 143 * HOUR)?.hour).toBe(144);
+    // Equally near +144 h and +150 h: the earlier.
+    expect(waveFrameAt(manifest, RUN + 147 * HOUR)?.hour).toBe(144);
+    expect(waveFrameAt(manifest, RUN + 148 * HOUR)?.hour).toBe(150);
+    expect(waveFrameAt(manifest, RUN + 155 * HOUR)?.hour).toBe(156);
+    expect(waveFrameAt(manifest, RUN + 157 * HOUR)).toBeNull();
+  });
+
+  it("sit beside ECMWF Wave's own pointer", () => {
+    expect(
+      waveFrameUrl(manifest.base, manifest.frames[1], "ecmwf-wave"),
+    ).toMatch(new RegExp(`weather/${manifest.base}frames/003\\.json$`));
+  });
+});
+
+describe("the wave frame models", () => {
+  it("are ECMWF Wave and Irish Shelf SWAN, ECMWF carried further to the coast", () => {
+    expect(isWaveFrameModel("ecmwf-wave")).toBe(true);
+    expect(isWaveFrameModel("mi-swan")).toBe(true);
+    expect(isWaveFrameModel("gfs-wave")).toBe(false);
+    expect(WAVE_FRAME_SOURCES["ecmwf-wave"].coastReachKm).toBeGreaterThan(
+      WAVE_FRAME_SOURCES["mi-swan"].coastReachKm,
+    );
   });
 });
 
@@ -181,7 +258,7 @@ describe("the wave frame reader", () => {
 
   it("reads the pointer and the frame an hour needs, and each only once", async () => {
     const { read, asked } = served(manifest, frames);
-    const reader = waveFrameReader(read, () => 0);
+    const reader = waveFrameReader(read, () => 0, "mi-swan");
     const shown = await reader.at(RUN + 2 * HOUR);
     expect(shown.note).toBeNull();
     expect(shown.frame?.hour).toBe(3);
@@ -194,7 +271,7 @@ describe("the wave frame reader", () => {
   it("asks for the pointer again once it is five minutes old", async () => {
     let clock = 0;
     const { read, asked } = served(manifest, frames);
-    const reader = waveFrameReader(read, () => clock);
+    const reader = waveFrameReader(read, () => clock, "mi-swan");
     await reader.manifest();
     clock = WAVE_POINTER_MS - 1;
     await reader.manifest();
@@ -206,13 +283,23 @@ describe("the wave frame reader", () => {
   it("says why nothing is drawn: no frames, an hour past them, or a frame unread", async () => {
     const frameless = waveFrameReader(
       served(pointerOf(waveManifest({ model: "mi-swan" }))).read,
+      Date.now,
+      "mi-swan",
     );
     expect((await frameless.at(RUN)).note).toBe(
       "No wave map is published just now.",
     );
-    const broken = waveFrameReader(served({ kind: "wave" }).read);
+    const broken = waveFrameReader(
+      served({ kind: "wave" }).read,
+      Date.now,
+      "mi-swan",
+    );
     expect((await broken.at(RUN)).manifest).toBeNull();
-    const reader = waveFrameReader(served(manifest, frames).read);
+    const reader = waveFrameReader(
+      served(manifest, frames).read,
+      Date.now,
+      "mi-swan",
+    );
     expect((await reader.at(RUN + 20 * HOUR)).note).toBe(
       "The wave map does not reach this hour.",
     );
@@ -221,10 +308,61 @@ describe("the wave frame reader", () => {
     expect(missing.note).toBe("This hour's wave map could not be read.");
   });
 
+  it("reads ECMWF's frames where no model is named", async () => {
+    const asked: string[] = [];
+    const reader = waveFrameReader(async (url) => {
+      asked.push(url);
+      return ecmwf();
+    });
+    expect(reader.model).toBe("ecmwf-wave");
+    expect((await reader.manifest())?.model).toBe("ecmwf-wave");
+    expect(asked).toHaveLength(1);
+    expect(asked[0]).toMatch(/weather\/ecmwf-wave\.json$/);
+  });
+
+  it("reads the model it is given, and keeps each model's frames apart", async () => {
+    const asked: string[] = [];
+    const frame = { ...frameOf(150), model: "ecmwf-wave", run: "2026110700" };
+    const read = async (url: string) => {
+      asked.push(url);
+      if (url.endsWith("weather/ecmwf-wave.json")) return ecmwf();
+      if (url.endsWith("frames/150.json")) return frame;
+      throw new Error(`${url} answered 404`);
+    };
+    const reader = waveFrameReader(read, () => 0, "ecmwf-wave");
+    expect(reader.model).toBe("ecmwf-wave");
+    const shown = await reader.at(RUN + 149 * HOUR);
+    expect(shown.note).toBeNull();
+    expect(shown.frame?.hour).toBe(150);
+    expect(asked[0]).toMatch(/weather\/ecmwf-wave\.json$/);
+    expect(asked.some((url) => url.includes("mi-swan"))).toBe(false);
+    // SWAN's reader asks SWAN's pointer, never ECMWF's.
+    const swanAsked: string[] = [];
+    await waveFrameReader(
+      async (url) => {
+        swanAsked.push(url);
+        return swan();
+      },
+      () => 0,
+      "mi-swan",
+    ).manifest();
+    expect(swanAsked).toHaveLength(1);
+    expect(swanAsked[0]).toMatch(/weather\/mi-swan\.json$/);
+  });
+
+  it("refuses another model's run served at its model's address", async () => {
+    const reader = waveFrameReader(
+      async () => swan(),
+      () => 0,
+      "ecmwf-wave",
+    );
+    expect(await reader.manifest()).toBeNull();
+  });
+
   it("tries a frame again after a failed read, and refuses a broken one", async () => {
     const answers = new Map<string, unknown>();
     const { read, asked } = served(manifest, answers);
-    const reader = waveFrameReader(read);
+    const reader = waveFrameReader(read, Date.now, "mi-swan");
     const run = (await reader.manifest()) as WaveFrameManifest;
     await expect(reader.frame(run, run.frames[2])).rejects.toThrow();
     answers.set("006", { ...frameOf(6), swh: [1] });

@@ -2504,7 +2504,9 @@ export default function App() {
    * cards showed, as the lights beside them did.
    */
   const openChart = () => {
-    if (pageRef.current === "chart") return;
+    // Asked for again while it shrinks back to the list (the page is the
+    // chart's until it has): it stays, with the chart's address.
+    if (pageRef.current === "chart" && !closing.current) return;
     if (panelAt !== selected) selectColumn(panelAt);
     window.history.pushState(
       { fromList: 1 } satisfies ListEntry,
@@ -2718,7 +2720,9 @@ export default function App() {
   // The top bar is the finder's. Over the full chart it is put away under
   // the chart (map.css), its search and menu with it, and comes back as the
   // chart shrinks back beside the list: the chart has its own, floating.
-  const barTools = !onChart || revealing;
+  // With the forecast failed there is no chart, and the bar is the page's
+  // head again: its menu the way to the rest of the site.
+  const barTools = !onChart || revealing || failed;
   const topBar = (
     <div className="app-bar" data-put-away={!barTools || undefined}>
       <TopBar

@@ -569,11 +569,13 @@ function WavesPart({
             significant wave height (the mean of the highest third of the waves)
             on a grid of about 25 km over the Atlantic, from 30&deg;W to
             2&deg;E, every three hours for six days, then every six hours to
-            fifteen. An hour between two of them shows the nearer; the land is
-            left clear. At this size the cells by the shore are land to the
-            model, so the nearest of its cells is carried in, up to 40 km, to
-            reach the coast. Close in, in a bay or behind a headland, it is the
-            open sea&rsquo;s height, not the beach&rsquo;s.
+            fifteen. The map colours the sea by that height; the spots&rsquo;
+            pills show the wave face a rider meets at the shore. An hour between
+            two of them shows the nearer; the land is left clear. At this size
+            the cells by the shore are land to the model, so the nearest of its
+            cells is carried in, up to 40 km, to reach the coast. Close in, in a
+            bay or behind a headland, it is the open sea&rsquo;s height, not the
+            beach&rsquo;s.
           </p>
           <p className="ip-small">
             Wave forecast &copy; ECMWF, CC BY 4.0. Best-endeavours, not for
@@ -586,11 +588,13 @@ function WavesPart({
             From the Marine Institute&rsquo;s Irish Shelf SWAN wave model: the
             significant wave height (the mean of the highest third of the waves)
             on a grid of about 2.8 km over the sea round Ireland, every three
-            hours. An hour between two of them shows the nearer; the land is
-            left clear. Where the model leaves the water by the shore unsolved,
-            the nearest of its cells is carried in, up to 8 km, so the colour
-            reaches the coast. Close in, in a bay or behind a headland, the sea
-            can be calmer or rougher than a cell of the grid says.
+            hours. The map colours the sea by that height; the spots&rsquo;
+            pills show the wave face a rider meets at the shore. An hour between
+            two of them shows the nearer; the land is left clear. Where the
+            model leaves the water by the shore unsolved, the nearest of its
+            cells is carried in, up to 8 km, so the colour reaches the coast.
+            Close in, in a bay or behind a headland, the sea can be calmer or
+            rougher than a cell of the grid says.
           </p>
           <p className="ip-small">
             Wave forecast &copy; Marine Institute, CC BY 4.0. Best-endeavours,

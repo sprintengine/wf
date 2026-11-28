@@ -7,7 +7,9 @@
 // again each time the map settles: the heights carried to the coast are
 // kept to the sea the chart draws, read from the basemap's own water
 // (waterMask.ts) for what is on screen. Past the view, where that has not
-// been read, it is SWAN's own sea alone, until the next settle.
+// been read, it is SWAN's own sea alone, until the next settle. Under it
+// lies the widest picture painted for the frame (underlay.ts), so a zoom
+// out shows the waves the view was zoomed in from, not blank, until then.
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { hideImage, paintImage, showImage } from "./imageLayer";
 import { WAVE_STOPS } from "./fieldStops";
@@ -20,6 +22,7 @@ import {
   waveRamp,
   type WaveView,
 } from "./waveField";
+import { createUnderlay, type PictureBox, type Underlay } from "./underlay";
 import { isSea, waterMask } from "./waterMask";
 
 export const WAVE_LAYER = "waves";
@@ -32,6 +35,8 @@ interface Shown {
   view: WaveView | null;
   /** What the picture was last drawn for: the frame, colours and camera. */
   painted: string;
+  /** The widest picture of the frame, kept under the view's (underlay.ts). */
+  under: Underlay;
 }
 
 const shown = new WeakMap<MapLibreMap, Shown>();
@@ -102,35 +107,72 @@ function paint(map: MapLibreMap, state: Shown) {
         shore[at] = water[at * 4 + 3] > 127 ? SHORE_SEA : SHORE_LAND;
       }
   }
+  const picture: PictureBox = {
+    west: nw.lng,
+    east: se.lng,
+    north: nw.lat,
+    south: se.lat,
+    width,
+    height,
+  };
+  const image = waveImageFor(view, picture, shore, read);
+  paintImage(map, WAVE_LAYER, image);
+  state.painted = key;
+  state.under.painted({
+    ...picture,
+    frame: frameOf(view, read),
+    zoom,
+    pixels: image.data,
+    mask: shore,
+  });
+}
+
+/** What a picture of the waves shows: the frame and the theme's colours. */
+const frameOf = (view: WaveView, read: (token: string) => string) =>
+  [view.key, ...WAVE_STOPS.map(({ token }) => read(token))].join("|");
+
+/** The frame's picture over `box`, kept to the sea by `shore`. */
+function waveImageFor(
+  view: WaveView,
+  box: PictureBox,
+  shore: Uint8Array,
+  read: (token: string) => string,
+) {
   let filled = carried.get(view.heights);
   if (!filled) {
     filled = carryToCoast(view.grid, view.heights);
     carried.set(view.heights, filled);
   }
-  paintImage(
-    map,
-    WAVE_LAYER,
-    waveImage(view.grid, view.heights, waveRamp(read), 2, {
-      box: {
-        west: nw.lng,
-        east: se.lng,
-        north: nw.lat,
-        south: se.lat,
-        width,
-        height,
-      },
-      carried: filled,
-      shore,
-    }),
-  );
-  state.painted = key;
+  return waveImage(view.grid, view.heights, waveRamp(read), 2, {
+    box,
+    carried: filled,
+    shore,
+  });
 }
 
 /** Draw the frame, and keep it drawn for the view as the camera settles. */
 export function drawWaves(map: MapLibreMap, view: WaveView) {
   let state = shown.get(map);
   if (!state) {
-    const kept: Shown = { view: null, painted: "" };
+    const kept: Shown = {
+      view: null,
+      painted: "",
+      under: createUnderlay(map, {
+        id: `${WAVE_LAYER}-under`,
+        over: WAVE_LAYER,
+        follow: true,
+        redraw: (box) => {
+          const view = kept.view;
+          if (!view) return null;
+          const style = getComputedStyle(map.getContainer());
+          const read = (token: string) => style.getPropertyValue(token);
+          return {
+            frame: frameOf(view, read),
+            pixels: waveImageFor(view, box, box.mask as Uint8Array, read).data,
+          };
+        },
+      }),
+    };
     shown.set(map, kept);
     // Once the camera has settled and the tiles for where it settled are in,
     // not on the move's end: the coast is read from the tiles, and at the end
@@ -146,7 +188,10 @@ export function drawWaves(map: MapLibreMap, view: WaveView) {
 
 export function hideWaves(map: MapLibreMap) {
   const state = shown.get(map);
-  if (state) state.view = null;
+  if (state) {
+    state.view = null;
+    state.under.hide();
+  }
   hideImage(map, WAVE_LAYER);
   mark(map, null);
 }

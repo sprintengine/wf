@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { faceText, seaFace } from "./waveFace";
 import { periodStars, waveStars, type WaveHour } from "./waveStars";
 
 /** Feet to the metres a model gives, a touch over so they round back. */
@@ -53,21 +54,60 @@ describe("the owner's examples (2026-11-15)", () => {
   });
 });
 
-describe("the size", () => {
-  it("under 2 ft is too small, whatever the period", () => {
-    const r = waveStars(hour({ height: ft(1), period: 14 }));
+describe("the owner's example (2026-11-28)", () => {
+  it("2 ft at 10 s straight in, offshore, is a 3–4 ft face, and five", () => {
+    const sea = { height: 0.6, period: 10, direction: 270 };
+    expect(faceText(seaFace(sea, 270), "ft")).toBe("3–4 ft face");
+    // Rated on the sea's own 2 ft it had three stars at most; on its face, five.
+    expect(waveStars(hour({ ...sea, windFrom: 90 }))).toMatchObject({
+      stars: 5,
+      potential: 4,
+    });
+  });
+});
+
+describe("the size, on the face", () => {
+  it("under a 2 ft face is too small, whatever the period", () => {
+    // Half a foot of sea at 14 s stands up to a 1 ft face.
+    const r = waveStars(hour({ height: 0.15, period: 14 }));
     expect(r).toMatchObject({ stars: 0, potential: 0 });
     expect(r?.reasons).toContain("too-small");
+    // A foot at 6 s, the same.
+    expect(waveStars(hour({ height: 0.3, period: 6 }))?.reasons).toContain(
+      "too-small",
+    );
   });
 
-  it("2 ft has three stars at most, the wind's star too", () => {
-    expect(waveStars(hour({ height: ft(2), period: 14 }))).toMatchObject({
+  it("a 2 ft face has three stars at most, the wind's star too", () => {
+    // A foot of sea at 14 s stands up to a 2 ft face.
+    expect(waveStars(hour({ height: 0.3, period: 14 }))).toMatchObject({
       stars: 3,
       potential: 3,
     });
+    const clean = waveStars(hour({ height: 0.3, period: 14, windFrom: 90 }));
+    expect(clean?.stars).toBe(3);
+    expect(clean?.reasons).toContain("small");
+  });
+
+  it("from a 3 ft face any size may have five", () => {
+    // 0.6 m at 12 s, a 3–4 ft face.
+    expect(waveStars(hour({ height: 0.6, period: 12 }))?.potential).toBe(5);
+  });
+
+  it("stands a longer period up taller: the same sea is small at 9 s and not at 12 s", () => {
     expect(
-      waveStars(hour({ height: ft(2), period: 14, windFrom: 90 }))?.stars,
-    ).toBe(3);
+      waveStars(hour({ height: 0.5, period: 9, windFrom: 90 })),
+    ).toMatchObject({ stars: 3, potential: 3 });
+    expect(waveStars(hour({ height: 0.5, period: 12 }))?.reasons).not.toContain(
+      "small",
+    );
+  });
+
+  it("lowers the face of a swell at a slant to the beach", () => {
+    // 0.6 m at 12 s, 60° off straight in: a star off, and a 2–3 ft face.
+    const r = waveStars(hour({ height: 0.6, period: 12, direction: 330 }));
+    expect(r).toMatchObject({ stars: 3, potential: 3 });
+    expect(r?.reasons).toEqual(expect.arrayContaining(["angled", "small"]));
   });
 });
 

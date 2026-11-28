@@ -625,6 +625,18 @@ from; the validators hold the frames to that step and to their precision
   the run it has read. `force5/src/waveLayer.ts` draws the frame for the view,
   the heights carried to the coast and kept to the basemap's sea
   (`force5/src/waveField.ts`).
+- **ECMWF Wave's frames, the default** (28 November 2026). SWAN's crop covers
+  the sea round Ireland and little more, so ECMWF Wave's job publishes frames
+  too, in the same format: `swh` at every step of its ladder (three-hourly to
+  +144 h, six-hourly to +360 h, 85 frames) over the ECMWF wind's own box,
+  30° W–2° E and 44–62° N, 129 × 73 cells at 0.25°, about 37 KB of JSON a
+  frame and 3 MB a run. The reader takes the model as a parameter
+  (`WaveFrameModel`, `waveFrameReader(read, now, model)`), one per model, and
+  ECMWF's is the default; each model carries the heights to the coast as far
+  as its own importer reads a spot's figure (`WAVE_FRAME_SOURCES`: 40 km for
+  ECMWF's coarse cells, 8 km for SWAN's). The frames on a ladder declare no
+  `frameStepHours`: the frame shown is the nearer of the two either side of
+  the hour, three hours apart or six.
 
 ## As built: the blend per square
 

@@ -16,6 +16,12 @@
  * too (HARMONIE's is one tile of about 10 KB), so zooming or panning out never
  * shows blank inside the domain while the new view's tiles load.
  *
+ * A frame holds every tile it has loaded, at every level, for as long as it is
+ * the hour shown, whatever the cache lets go: zoomed in and back out to a view
+ * already seen, it reads nothing again and samples at once. (What looked like
+ * a reload there was the wash's picture, which covered only the zoomed-in
+ * view: see underlay.ts.)
+ *
  * A tile the manifest lists as absent is all missing and is never requested;
  * any other tile exists for every hour, so a failed request is an error.
  *

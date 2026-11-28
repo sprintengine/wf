@@ -172,7 +172,9 @@ hours = [8, 10, 20, 22]     # The 00/12 UTC wave stream, complete with the wind 
 minutes = [45]              # and ~19:35 UTC; 10:45 and 22:45 are retries that download
 timeout_seconds = 1200      # nothing once the slot before has published. ~330 MB a run
                             # with the period bands, about 2.5 min on 1/4 vCPU (measured
-                            # 4 November 2026); Cloudflare stops a run at 1200 s.
+                            # 4 November 2026); Cloudflare stops a run at 1200 s. Its
+                            # wave-height map frames are on by default (no flag): 85,
+                            # ~3 MB, from the swh already downloaded.
 
 [[jobs]]
 id = "tides"

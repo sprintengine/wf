@@ -1,5 +1,6 @@
 from contextlib import redirect_stderr, redirect_stdout
 from datetime import datetime, timedelta, timezone
+import gzip
 import io
 import json
 from pathlib import Path
@@ -12,9 +13,11 @@ import numpy as np
 
 from cadence import ECMWF_HOURS, ECMWF_RANGES, expected_hours
 import fetch_ecmwf_wave
-from fetch_ecmwf_wave import (ALL_VARIABLES, BANDS, DIRECTION, MODEL, NEAREST_LIMIT_KM, SEA,
-                              cadence_for, coverage_for, crop_values, decode, main,
-                              manifest_for, parse_args, read_spot, run_datetime, spot_plans)
+from fetch_ecmwf import BBOX as ECMWF_WIND_BBOX
+from fetch_ecmwf_wave import (ALL_VARIABLES, BANDS, DIRECTION, FRAME_PRECISION, MODEL,
+                              NEAREST_LIMIT_KM, SEA, cadence_for, coverage_for, crop_values,
+                              decode, frame_for, frame_values, main, manifest_for, parse_args,
+                              read_spot, run_datetime, spot_plans)
 from publish_s3 import publish, validate_bundle
 from registry import UNCHANGED_EXIT
 from test_publish_s3 import FakeS3
@@ -98,6 +101,16 @@ class WaveGribTests(unittest.TestCase):
                 self.assertIsNotNone(fields[name][0])
                 self.assertIsNotNone(fields[name][4])
 
+    def test_crops_to_the_ecmwf_wind_box_far_out_in_the_atlantic(self):
+        """The map's waves reach as far west as the ECMWF wind: 30°W, not the shared 18°W."""
+        self.assertEqual(ECMWF_WIND_BBOX, (-30.0, 44.0, 2.0, 62.0))
+        # 30.25°W–29.75°W: the first column lies outside the box and is cropped away.
+        changes = {"longitudeOfFirstGridPointInDegrees": 329.75,
+                   "longitudeOfLastGridPointInDegrees": 330.25}
+        _, _, layout = decode(self.grib(changes=changes), "2026091600", 6, list(ALL_VARIABLES))
+        self.assertEqual((layout[2]["west"], layout[2]["east"], layout[2]["width"]),
+                         (-30.0, -29.75, 2))
+
     def test_publishes_no_wind_units_on_a_wave_grid(self):
         """The shared crop labels its grid m/s; a wave grid declares units per variable."""
         _, _, layout = decode(self.grib(), "2026091600", 6, list(ALL_VARIABLES))
@@ -147,6 +160,41 @@ class WaveGribTests(unittest.TestCase):
             decode(self.grib(["swh"], values={"swh": [MISSING] * 9}), "2026091600", 6, ["swh"])
         self.assertIn("No water", str(caught.exception))
 
+    def test_a_run_publishes_map_frames_unless_told_not_to(self):
+        """main() end to end on GRIB of its own: frames by default, none with --no-frames."""
+        use_catalogue(self, SPOTS)
+        now = datetime.now(timezone.utc)
+        latest = now.replace(minute=0, second=0, microsecond=0, hour=now.hour // 12 * 12)
+        run = latest.strftime("%Y%m%d%H")
+
+        def retrieve(step, target, **_):
+            with open(target, "wb") as stream:
+                for name in SEA:
+                    self.message(stream, name, {"dataDate": int(run[:8]),
+                                                "dataTime": int(run[-2:]) * 100,
+                                                "forecastTime": step})
+
+        for argv, framed in [([], 2), (["--no-frames"], 0)]:
+            with self.subTest(argv=argv), \
+                 patch("fetch_ecmwf_wave.ROOT", self.root), \
+                 patch.dict("os.environ", {"FORCE5_PUBLISHED_RUN": ""}), \
+                 patch("fetch_ecmwf_wave.client") as factory, redirect_stdout(io.StringIO()):
+                factory.return_value.retrieve.side_effect = retrieve
+                main(["--run", run, "--hours", "3", "--no-bands", *argv])
+                weather = self.root / "public" / "weather"
+                pointer = json.loads((weather / f"{MODEL}.json").read_text())
+                self.assertEqual(len(pointer["frames"]), framed)
+                if framed:
+                    self.assertEqual(pointer["frameVariables"], ["swh"])
+                    frame = json.loads((weather / pointer["base"]
+                                        / pointer["frames"][1]["url"]).read_text())
+                    self.assertEqual((frame["model"], frame["hour"], frame["grid"]),
+                                     (MODEL, 3, pointer["grid"]))
+                    # Land is null; the water is the field at a tenth of a metre.
+                    self.assertEqual(frame["swh"][:3], [2, None, 2.2])
+                    self.assertTrue(validate_bundle(self.root / "public", MODEL, 24,
+                                                    latest + timedelta(hours=1)))
+
 
 class WaveCroppingTests(unittest.TestCase):
     def test_a_direction_just_over_a_full_turn_is_normalised_not_rejected(self):
@@ -154,6 +202,12 @@ class WaveCroppingTests(unittest.TestCase):
         values, wet = crop_values("mwd", np.array([360.001, 0.0, 359.9]), MISSING)
         self.assertEqual(values, [0.0, 0.0, 359.9])
         self.assertTrue(all(wet))
+
+    def test_a_frame_rounds_to_its_precision_and_keeps_land_null(self):
+        self.assertEqual(frame_values([1.26, None, 2.0, 0.04, 13.96], 0.1),
+                         [1.3, None, 2, 0, 14])
+        # Written as briefly as JSON allows: 2, not 2.0.
+        self.assertIsInstance(frame_values([2.04], 0.1)[0], int)
 
     def test_land_is_null_and_water_keeps_two_decimals(self):
         values, wet = crop_values("swh", np.array([1.234, MISSING, 2.0]), MISSING)
@@ -254,8 +308,10 @@ class WaveCadenceTests(unittest.TestCase):
 
     def test_argument_defaults_and_refusals(self):
         args = parse_args([])
-        self.assertEqual((args.source, args.hours, args.bands), ("ecmwf", 360, True))
+        self.assertEqual((args.source, args.hours, args.bands, args.frames),
+                         ("ecmwf", 360, True, True))
         self.assertFalse(parse_args(["--no-bands"]).bands)
+        self.assertFalse(parse_args(["--no-frames"]).frames)
         for argv in [["--hours", "1"], ["--hours", "147"], ["--hours", "0"],
                      ["--hours", "400"], ["--workers", "0"]]:
             with self.subTest(argv=argv), redirect_stderr(io.StringIO()):
@@ -279,10 +335,21 @@ class WaveBundleTests(unittest.TestCase):
         self.run_time = datetime(2026, 9, 16, tzinfo=timezone.utc)
         use_catalogue(self, SPOTS)
 
-    def bundle(self, hours=(0, 3, 6), variables=None):
+    def bundle(self, hours=(0, 3, 6), variables=None, framed=False, swh=None):
         variables = variables if variables is not None else list(ALL_VARIABLES)
         grid = {"width": 3, "height": 3, "west": -8.0, "east": -7.5, "north": 54.25,
                 "south": 53.75, "dx": 0.25, "dy": 0.25}
+        frames = []
+        for hour in hours if framed else ():
+            valid = (self.run_time + timedelta(hours=hour)).isoformat().replace("+00:00", "Z")
+            frame = frame_for("2026091600", hour, valid, grid,
+                              {"swh": [1.23, None, 2.0, 2.05, 3.5, 0.0, 4.44, 5.0, 6.06]})
+            if swh is not None:
+                frame["swh"] = swh
+            url = f"weather/framed/{hour:03d}.json"
+            (self.root / url).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / url).write_text(json.dumps(frame))
+            frames.append({"hour": hour, "validTime": valid, "url": url})
         series = {"wet": [], "dry": []}
         for hour in hours:
             valid = (self.run_time + timedelta(hours=hour)).isoformat().replace("+00:00", "Z")
@@ -294,7 +361,7 @@ class WaveBundleTests(unittest.TestCase):
         coverage = {"wet": coverage_for({"mode": "bilinear", "offsetKm": 0.0}, True),
                     "dry": coverage_for({"mode": "none", "offsetKm": None}, False)}
         manifest = manifest_for("2026091600", self.run_time, list(hours), variables,
-                                grid, series, coverage)
+                                grid, series, coverage, frames)
         publish_whole(self.root / "weather", f"{MODEL}.json", manifest, spots=SPOTS)
         return manifest, self.run_time + timedelta(hours=1)
 
@@ -306,8 +373,39 @@ class WaveBundleTests(unittest.TestCase):
                          {"units", "label", "description"})
         self.assertIn("FROM", manifest["directionConvention"])
         self.assertIn("only swell information", manifest["partitionNote"])
-        # No map frames: the spot series is the product, and the horizon is stated.
+        # Unframed, the spot series is the product, and the horizon is stated.
         self.assertEqual((manifest["frames"], manifest["horizonHours"]), ([], 6))
+        self.assertNotIn("frameVariables", manifest)
+
+    def test_map_frames_carry_the_wave_height_at_every_step_of_the_ladder(self):
+        hours = tuple(hour for hour in ECMWF_HOURS if hour <= 150)
+        manifest, now = self.bundle(hours=hours, variables=list(SEA), framed=True)
+        # Three-hourly to +144 h, then six-hourly, as the series.
+        self.assertEqual([frame["hour"] for frame in manifest["frames"]][-3:], [141, 144, 150])
+        self.assertEqual((manifest["frameVariables"], manifest["framePrecision"]),
+                         (["swh"], FRAME_PRECISION))
+        # Frames on the series' own ladder declare no step of their own.
+        self.assertNotIn("frameStepHours", manifest)
+        self.assertIn("Map frames carry the wave height", manifest["processing"])
+        s3 = FakeS3()
+        self.assertEqual(publish(s3, self.root, MODEL, "test", max_age_hours=24, now=now),
+                         "published")
+        written = sorted(key for key in s3.writes if "/frames/" in key)
+        self.assertEqual(len(written), len(hours))
+        self.assertEqual(s3.writes[-1], f"weather/{MODEL}.json")
+        frame = json.loads(gzip.decompress(s3.objects[written[0]]["Body"]))
+        self.assertEqual((frame["model"], frame["hour"], frame["swh"][:4]),
+                         (MODEL, 0, [1.2, None, 2, 2]))
+
+    def test_a_frame_finer_than_its_precision_or_missing_an_hour_is_refused(self):
+        manifest, now = self.bundle(variables=list(SEA), framed=True)
+        self.assertTrue(validate_bundle(self.root, MODEL, 24, now))
+        self.bundle(variables=list(SEA), framed=True, swh=[1.25] * 9)
+        with self.assertRaises(ValueError):
+            validate_bundle(self.root, MODEL, 24, now)
+        with self.assertRaises(ValueError):
+            manifest_for("2026091600", self.run_time, [0, 3, 6], ["swh"], {}, {}, {},
+                         manifest["frames"][:2])
 
     def test_the_bundle_validates_and_publishes_with_the_pointer_last(self):
         _, now = self.bundle()

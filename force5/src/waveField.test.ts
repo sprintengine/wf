@@ -11,6 +11,7 @@ import {
   waveImage,
   waveRamp,
 } from "./waveField";
+import { WAVE_FRAME_SOURCES } from "./waveFrames";
 import type { Grid } from "./weather";
 
 /** The light theme's stops (ui/theme.css), as getComputedStyle reads them. */
@@ -151,6 +152,37 @@ describe("the heights carried to the coast", () => {
   it("gives nothing where nothing is solved", () => {
     const carried = carryToCoast(grid, new Float32Array(75).fill(NaN));
     expect(carried.every((value) => Number.isNaN(value))).toBe(true);
+  });
+});
+
+describe("ECMWF's coarser heights carried to the coast", () => {
+  // ECMWF's 0.25° cells off the west coast: about 28 km north to south and
+  // 16 km east to west at 53° N. Five cells across, five down; the sea in
+  // the top row alone, as it leaves the cells by a shore to its south.
+  const grid: Grid = {
+    width: 5,
+    height: 5,
+    west: -10.5,
+    east: -9.5,
+    north: 53.5,
+    south: 52.5,
+    dx: 0.25,
+    dy: 0.25,
+  };
+  const heights = Float32Array.from({ length: 25 }, (_, i) =>
+    i < 5 ? 3 : NaN,
+  );
+  const at = (values: Float32Array, y: number) => values[y * 5 + 2];
+  const reach = WAVE_FRAME_SOURCES["ecmwf-wave"].coastReachKm;
+
+  it("reach a cell beyond the last one solved, where SWAN's 8 km reach none", () => {
+    const carried = carryToCoast(grid, heights, reach);
+    expect(at(carried, 1)).toBe(3);
+    expect(at(carryToCoast(grid, heights), 1)).toBeNaN();
+  });
+
+  it("stop short of two cells, some 56 km, as far as a card reads ECMWF", () => {
+    expect(at(carryToCoast(grid, heights, reach), 2)).toBeNaN();
   });
 });
 

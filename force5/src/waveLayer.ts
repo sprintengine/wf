@@ -7,8 +7,8 @@
 // again each time the map settles: the heights carried to the coast are
 // kept to the sea the chart draws, read from the basemap's own water
 // (waterMask.ts) for what is on screen. Past the view, where that has not
-// been read, it is SWAN's own sea alone, until the next settle. Under it
-// lies the widest picture painted for the frame (underlay.ts), so a zoom
+// been read, it is the model's own sea alone, until the next settle. Under
+// it lies the widest picture painted for the frame (underlay.ts), so a zoom
 // out shows the waves the view was zoomed in from, not blank, until then.
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { hideImage, paintImage, showImage } from "./imageLayer";
@@ -140,7 +140,7 @@ function waveImageFor(
 ) {
   let filled = carried.get(view.heights);
   if (!filled) {
-    filled = carryToCoast(view.grid, view.heights);
+    filled = carryToCoast(view.grid, view.heights, view.coastReachKm);
     carried.set(view.heights, filled);
   }
   return waveImage(view.grid, view.heights, waveRamp(read), 2, {

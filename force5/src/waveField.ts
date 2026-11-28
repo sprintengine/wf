@@ -1,15 +1,18 @@
 // The map's Waves field: the wave height on the sea at the hour shown, from
-// Irish Shelf SWAN's frames (force5/src/waveFrames.ts), coloured as the
-// finder's cards colour a wave height. Pure: the colours are read from the
-// theme by whoever draws (force5/src/waveLayer.ts) and given, and the legend
-// (src/MapScales.tsx) builds its ramp from the same stops.
+// a wave model's frames (force5/src/waveFrames.ts: ECMWF Wave's or Irish
+// Shelf SWAN's), coloured as the finder's cards colour a wave height. Pure:
+// the colours are read from the theme by whoever draws
+// (force5/src/waveLayer.ts) and given, and the legend (src/MapScales.tsx)
+// builds its ramp from the same stops.
 //
-// SWAN leaves the water next to much of the coast unsolved, as land: most of
-// Dublin Bay, and the first few kilometres off Portmarnock, Malahide, Rush
-// and Skerries. So the heights are carried in from the nearest cell it did
-// solve, 8 km at most (carryToCoast), and the picture is kept to
-// the basemap's own sea, which the layer reads off the chart (WaveShore): the
-// colour reaches the coast the chart draws, and never crosses it.
+// Both models leave the water next to the coast unsolved, as land. SWAN
+// leaves most of Dublin Bay, and the first few kilometres off Portmarnock,
+// Malahide, Rush and Skerries; ECMWF's 0.25° grid leaves a cell or so all
+// round. So the heights are carried in from the nearest cell the model did
+// solve, as far as the view says (`coastReachKm`: 8 km for SWAN, 40 km for
+// ECMWF), and the picture is kept to the basemap's own sea, which the layer
+// reads off the chart (WaveShore): the colour reaches the coast the chart
+// draws, and never crosses it.
 import { WAVE_STOPS } from "./fieldStops";
 import { parseColour } from "./foilDepth";
 import {
@@ -40,6 +43,11 @@ export interface WaveView {
   heights: Float32Array;
   /** The frame's hour, in UTC milliseconds. */
   time: number;
+  /**
+   * How far the heights are carried to the coast, in kilometres: the
+   * model's own (waveFrames.ts, WAVE_FRAME_SOURCES).
+   */
+  coastReachKm: number;
 }
 
 export type WaveRamp = { metres: number; rgba: RainRgba }[];
@@ -65,11 +73,12 @@ export function waveColour(ramp: WaveRamp, metres: number): RainRgba | null {
 
 /**
  * How far the heights are carried from the nearest cell SWAN solved, in
- * kilometres: as far as the ingest looks for a spot's own wet cell
- * (force5/ingest/fetch_mi_swan.py, `searchKm`), so the map colours the water
- * wherever a card reads its figure from SWAN, and no further. Dublin Bay's
- * inner shore is some 5 km from the nearest solved cell, and a pixel there
- * needs the cells round it, a cell further on.
+ * kilometres, where no reach is given: as far as the ingest looks for a
+ * spot's own wet cell (force5/ingest/fetch_mi_swan.py, `searchKm`), so the
+ * map colours the water wherever a card reads its figure from SWAN, and no
+ * further. Dublin Bay's inner shore is some 5 km from the nearest solved
+ * cell, and a pixel there needs the cells round it, a cell further on. A
+ * coarser model's reach is its own (waveFrames.ts, WAVE_FRAME_SOURCES).
  */
 export const COAST_REACH_KM = 8;
 
@@ -134,7 +143,7 @@ export const SHORE_UNKNOWN = 2;
  * The picture drawn for the view rather than the grid: its box, the heights
  * carried to the coast, and the shore under each pixel, row by row from the
  * north. On the sea the carried heights are drawn, on the land nothing, and
- * where the shore is unknown SWAN's own sea alone, as with no shore at all.
+ * where the shore is unknown the model's own sea alone, as with no shore at all.
  */
 export interface WaveShore {
   box: GridBox;

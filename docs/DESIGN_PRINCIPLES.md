@@ -1097,12 +1097,14 @@ field, and a spot found is flown to), and at the top right the Layers and
 the site menu, which is the way back to the Spot finder on every width; the
 List and Map switch is the finder's alone. The field's chips, the zoom
 buttons and the layers' rail are gone from it: a finger pinches, a wheel or
-a trackpad zooms, and the keys zoom the focused map with + and −. Layers
+a trackpad zooms, the keys zoom the focused map with + and −, and the
+Layers ends with a step out and in for a finger that cannot pinch (zooming
+out has no single-pointer way otherwise). Layers
 opens a sheet from the foot of a phone's screen, a box under its button on a
 wider one, with the map unblurred behind it so a choice is seen as it is
 made: the map's colours (Wind, Waves, Weather, Tide or off), the wind model
-the chart draws, the wave model its Waves draw, then the layers in their
-groups. The field's legend stays, small, over the foot's right end, and the
+the chart draws, the wave model its Waves draw, the layers in their groups,
+and the zoom. The field's legend stays, small, over the foot's right end, and the
 model's name at its left opens the Layers at the model. The chart draws a
 model of its own, ECMWF unless another is picked there, because it is
 opened to see the weather coming in off the Atlantic and ECMWF's crop

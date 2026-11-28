@@ -15,8 +15,9 @@
  * force5/ingest/f5tile.py writes), every tile of every level of every hour,
  * with the manifest's `tiles` block saying where they are. Wave and weather
  * frames are JSON. Production publishes them only for the map's layers:
- * ICON-EU weather's rain and cloud every hour and MI SWAN's wave height every
- * three hours, each carrying only those variables (`frameVariables`). The samples
+ * ICON-EU weather's rain and cloud every hour, MI SWAN's wave height every
+ * three hours and ECMWF Wave's at every step of its ladder, each carrying only
+ * those variables (`frameVariables`). The samples
  * keep GFS-Wave's full frames as well, so that the contract's general frame
  * path, which every validator still accepts, keeps a fixture of its own.
  *
@@ -100,6 +101,11 @@ const SYNTHETIC = {
 
 /** The published display box; every riding location sits well inside it. */
 const BOX = { west: -11.0, east: -5.0, north: 56.0, south: 51.0 };
+/**
+ * ECMWF's own wider box (force5/ingest/fetch_ecmwf.py, BBOX), which its wave
+ * frames cover: 30°W to 2°E, 44 to 62°N, far past the display box.
+ */
+const ECMWF_BOX = { west: -30.0, east: 2.0, north: 62.0, south: 44.0 };
 
 const round = (value, decimals) => {
   const factor = 10 ** decimals;
@@ -151,11 +157,11 @@ function onLattice(edge, origin, step) {
  * the browser's tolerance — for any spacing, without dx and dy having to
  * divide the box.
  */
-function gridAt(dx, dy = q3(dx * DY_RATIO)) {
-  const west = onLattice(BOX.west, -180, dx);
-  const north = onLattice(BOX.north, 90, dy);
-  const width = Math.ceil(q3(BOX.east - west) / dx) + 1;
-  const height = Math.ceil(q3(north - BOX.south) / dy) + 1;
+function gridAt(dx, dy = q3(dx * DY_RATIO), box = BOX) {
+  const west = onLattice(box.west, -180, dx);
+  const north = onLattice(box.north, 90, dy);
+  const width = Math.ceil(q3(box.east - west) / dx) + 1;
+  const height = Math.ceil(q3(north - box.south) / dy) + 1;
   return {
     width,
     height,
@@ -735,15 +741,18 @@ function waveBundle(model, spots, runMs, grid) {
       ? 2
       : Math.round(-Math.log10(model.framePrecision[name]));
   const mask = new Array(grid.width * grid.height).fill(false);
+  // A run on a coarse grid over a wide box masks nothing: at 0.25° the
+  // deliberately masked beach shares its cells with its neighbours.
+  const treatments = model.unmasked ? {} : WAVE_COVERAGE;
   // A cell another location reads from stays water: one masked corner is
   // enough to mask a location, and with 149 places on a coarse sample grid a
   // neighbour can share a corner (Kinvara shares one with Rusheen).
   const shared = new Set(
     spots
-      .filter((spot) => WAVE_COVERAGE[spot.id] !== "masked")
+      .filter((spot) => treatments[spot.id] !== "masked")
       .flatMap((spot) => maskCells(grid, spot)),
   );
-  for (const [id, treatment] of Object.entries(WAVE_COVERAGE)) {
+  for (const [id, treatment] of Object.entries(treatments)) {
     if (treatment !== "masked") continue;
     const spot = spots.find((entry) => entry.id === id);
     if (spot)
@@ -755,7 +764,7 @@ function waveBundle(model, spots, runMs, grid) {
     spots.map((spot) => {
       const stencil = corners(grid, spot.lon, spot.lat);
       const wet = stencil !== null && stencil.every((index) => !mask[index]);
-      if (wet === (WAVE_COVERAGE[spot.id] === "masked"))
+      if (wet === (treatments[spot.id] === "masked"))
         throw new Error(
           `Wave mask does not match the declared coverage for ${spot.id}`,
         );
@@ -772,9 +781,15 @@ function waveBundle(model, spots, runMs, grid) {
     const planes = {};
     const framed = hour % frameStep === 0;
     for (const [name, variable] of Object.entries(WAVE_VARIABLES)) {
+      // A wide grid's gradients add up to more than the height's swing: its
+      // lowest corner is floored, so no height is below a calm sea's.
+      const spec =
+        model.heightFloor !== undefined && variable.units === "m"
+          ? { ...variable.spec, floor: model.heightFloor }
+          : variable.spec;
       planes[name] = plane(
         grid,
-        variable.spec,
+        spec,
         hour,
         model.seed + names.indexOf(name) * 0.11,
       );
@@ -824,7 +839,7 @@ function waveBundle(model, spots, runMs, grid) {
   }
   const coverage = Object.fromEntries(
     spots.map((spot) => {
-      const treatment = WAVE_COVERAGE[spot.id] ?? "water";
+      const treatment = treatments[spot.id] ?? "water";
       const note =
         treatment === "masked"
           ? "The sample cell over this location, and every cell reaching it, is land, ice or unresolved. This model cannot say anything about waves here."
@@ -855,6 +870,12 @@ function waveBundle(model, spots, runMs, grid) {
     runTime: iso(runMs),
     generatedAt: iso(runMs),
     stepHours: model.stepHours,
+    ...(model.stepRanges
+      ? {
+          stepRanges: model.stepRanges,
+          horizonHours: hours[hours.length - 1],
+        }
+      : {}),
     ...(model.frameStepHours === undefined
       ? {}
       : {
@@ -1151,6 +1172,8 @@ const FIXTURE_RUNS = {
   // The model day after GFS-Wave's sample run, at 00 UTC as SWAN's always is,
   // so its hours fall in the night midweek GFS-Wave's cover.
   "mi-swan": "2026-09-17T00:00:00Z",
+  // ECMWF's own cycle, as its wave stream shares the wind's.
+  "ecmwf-wave": "2026-09-13T00:00:00Z",
   "icon-eu-weather": "2026-09-16T18:00:00Z",
   "gfs-weather": "2026-09-16T18:00:00Z",
   currents: "2026-09-13T00:00:00Z",
@@ -1299,6 +1322,35 @@ const CATALOGUE = [
     optional: true,
   },
   {
+    // Only with --all (the dev sample and the e2e site): ECMWF Wave as its job
+    // publishes it, a wave-height frame at every step of its ladder at a tenth
+    // of a metre over ECMWF's own box at 0.25°, far past SWAN's crop, for the
+    // map's Waves field (force5/src/waveFrames.ts). The e2e site's run is
+    // ECMWF's sample cycle, two days of it three-hourly, so the sample clock's
+    // evening has frames; production's is fifteen days.
+    id: "ecmwf-wave",
+    file: "ecmwf-wave.json",
+    kind: "wave",
+    name: "ECMWF Wave",
+    seed: 0.59,
+    stepHours: 3,
+    stepRanges: [{ throughHour: 48, stepHours: 3 }],
+    frameVariables: ["swh"],
+    framePrecision: { swh: 0.1 },
+    resolutionKm: 28,
+    box: ECMWF_BOX,
+    unmasked: true,
+    heightFloor: 0.4,
+    spacing: { fixtures: 0.25, live: 0.25, site: 0.25 },
+    live: {
+      stepRanges: [
+        { throughHour: 144, stepHours: 3 },
+        { throughHour: 360, stepHours: 6 },
+      ],
+    },
+    optional: true,
+  },
+  {
     // Hourly, as the adapter fetches it, with the rain and the total cloud in
     // its frames: the chart's Rain layer draws the rain, and the cloud, from a
     // clear corner to most of the sky overcast, is there for the sky.
@@ -1391,12 +1443,13 @@ function build({ profile, now, spacing, all, site }) {
       profile === "fixtures"
         ? Date.parse((site && model.siteRun) || FIXTURE_RUNS[model.id])
         : liveRun(now, model.stepHours === 6 ? 6 : 3, 3);
-    const grid = gridAt(
+    const dx =
       spacing ??
-        (site
-          ? (model.spacing.site ?? model.spacing.fixtures)
-          : model.spacing[profile]),
-    );
+      (site
+        ? (model.spacing.site ?? model.spacing.fixtures)
+        : model.spacing[profile]);
+    // A model with a box of its own is on square cells, as ECMWF's are.
+    const grid = model.box ? gridAt(dx, dx, model.box) : gridAt(dx);
     const { manifest, files, tileFiles, prefix } = BUILDERS[model.kind](
       shaped,
       spots,

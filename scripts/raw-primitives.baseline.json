@@ -1,9 +1,9 @@
 {
   "$comment": "Raw <button>/<input>/<select>/<textarea> in product code outside ui/, per area, that predate the no-raw-primitive rule (scripts/lint-raw-primitives.mjs). The numbers only go down. Regenerate with `node scripts/lint-raw-primitives.mjs --write-baseline` when sections are integrated, and review the diff.",
-  "writtenAt": "2026-10-05",
+  "writtenAt": "2026-11-28",
   "areas": {
     "src": {
-      "button": 8,
+      "button": 5,
       "input": 1,
       "select": 0,
       "textarea": 0

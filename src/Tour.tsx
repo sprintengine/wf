@@ -1,8 +1,7 @@
 /**
- * The tour: seven cards, each with a ring round the real thing on
- * the chart it is about (the lights, a spot's week in the scrub bar, moving
- * through it, the loupe, the map's colours in its dock, the menu, the
- * layers), and a last card that offers Settings.
+ * The tour: five cards, each with a ring round the real thing on the chart
+ * it is about (the lights, the time along its foot, the loupe, the Layers
+ * button, the menu), and a last card that offers Settings.
  * Back, Next, Skip tour, and Escape leaves. Its own chunk, fetched when the
  * tour is taken, from the first visit's offer or the site menu.
  *
@@ -40,14 +39,11 @@ interface Box {
 /** What the tour may do to the chart, and what it was when the tour began. */
 export interface TourProps {
   phone: boolean;
-  /** The spot open in the scrub bar, if any, and a way to open one or close it. */
+  /** The spot chosen on the chart, if any, and a way to choose one or none. */
   spot: string | null;
   onSpot: (id: string | null) => void;
   focusStyle: FocusStyle;
   onFocusStyle: (style: FocusStyle) => void;
-  /** The layers' rail, open or shut. */
-  layers: boolean;
-  onLayers: (open: boolean) => void;
   /** Skipped, or finished; with Customise asked for at the end. */
   onEnd: (customise: boolean) => void;
 }
@@ -55,13 +51,11 @@ export interface TourProps {
 /** Where each card's ring goes: the chart's own classes, in one place. */
 const TARGETS = {
   light: ".spot-marker",
-  bar: ".map-footer .scrub",
   strip: ".scrub .sb-strip",
   // The loupe's sheet is the whole map: its rim and the reading under it are the loupe.
   loupe: [".map-loupe .map-loupe-rim", ".map-loupe .map-loupe-foot-box"],
-  menu: '[data-top-bar] [aria-label="Site menu"]',
-  field: ".map-footer .md-chips",
-  layers: "#map-rail",
+  layers: "[data-chart-tools] [data-layers-button]",
+  menu: '[data-chart-tools] [aria-label="Site menu"]',
 } as const;
 
 const box = (el: Element | null): Box | null => {
@@ -132,47 +126,34 @@ const STEPS: Step[] = [
     },
   },
   {
-    id: "bar",
-    title: "A spot’s week",
-    body: "Tap any spot to see its week along the foot of the chart: the wind and gusts, or the waves or the tide, with a row of pink under them for its stars. Full forecast opens the spot’s page, with every detail hour by hour.",
-    prep: (p, t) => {
-      const id = p.spot ?? t.light;
-      if (id) p.onSpot(id);
-    },
-    target: () => pad(box(document.querySelector(TARGETS.bar)), 2),
-  },
-  {
     id: "time",
     title: "Pick a time",
-    body: "Drag along the week to move through it. The whole map then shows the wind and stars for that time.",
+    body: "Drag the hours along the foot of the chart to move through the week. The whole map then shows the wind and stars for that time. The red line is now.",
     target: () => pad(box(document.querySelector(TARGETS.strip)), 4),
   },
   {
     id: "loupe",
     title: "Which ways you can ride",
     body: "This compass shows which directions you can ride from the spot at the time you picked. You can’t ride towards the striped part, because it is too close to where the wind comes from. Red on the edge means the wind is blowing out to sea.",
-    prep: (p) => p.onFocusStyle("loupe"),
+    prep: (p, t) => {
+      const id = p.spot ?? t.light;
+      if (id) p.onSpot(id);
+      p.onFocusStyle("loupe");
+    },
     target: () =>
       pad(union(TARGETS.loupe.map((s) => box(document.querySelector(s)))), 6),
   },
   {
-    id: "field",
-    title: "The map’s colours",
-    body: "Wind colours the map by the wind’s speed, Weather shows the sky and the rain, and Tide shows how deep the shallow water round the coast is at the hour you picked. One at a time: tap the one that is on again for a plain map.",
-    target: () => pad(box(document.querySelector(TARGETS.field)), 4),
+    id: "layers",
+    title: "Layers",
+    body: "This button chooses what colours the map: the wind, the waves, the weather or the tide. It also picks the forecast model the chart draws, and adds moving wind lines, tidal currents, depths and satellite photos. You don’t need any of this to see the wind and stars.",
+    target: () => pad(box(document.querySelector(TARGETS.layers)), 4),
   },
   {
     id: "menu",
     title: "The menu",
     body: "The menu has the spot finder, which lists the best places to ride this week. It also has Settings, a guide to the map, and this tour.",
     target: () => pad(box(document.querySelector(TARGETS.menu)), 4),
-  },
-  {
-    id: "layers",
-    title: "Map layers",
-    body: "These buttons add more to the map, such as moving wind lines, tidal currents, depth soundings and satellite photos. The layers button by the zoom shows and hides them. You don’t need any of this to see the wind and stars.",
-    prep: (p) => p.onLayers(true),
-    target: () => pad(box(document.querySelector(TARGETS.layers)), 4),
   },
   {
     id: "end",
@@ -195,7 +176,6 @@ export default function Tour(props: TourProps) {
   const [was] = useState(() => ({
     spot: props.spot,
     focusStyle: props.focusStyle,
-    layers: props.layers,
   }));
   const live = useRef(props);
   live.current = props;
@@ -203,7 +183,6 @@ export default function Tour(props: TourProps) {
 
   const end = (customise: boolean) => {
     const p = live.current;
-    p.onLayers(was.layers);
     p.onFocusStyle(was.focusStyle);
     p.onSpot(was.spot);
     p.onEnd(customise);
@@ -216,8 +195,7 @@ export default function Tour(props: TourProps) {
   useEffect(() => {
     const p = live.current;
     // Back or on, whatever an earlier card opened that this one does not need is put away.
-    if (step.id !== "layers") p.onLayers(was.layers);
-    if (at < 3) p.onFocusStyle(was.focusStyle);
+    if (at < 2) p.onFocusStyle(was.focusStyle);
     step.prep?.(p, tour.current);
     setRing(null);
     let stop = false;
@@ -238,7 +216,7 @@ export default function Tour(props: TourProps) {
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
-      // Before the map's own Escape, and the layers' dialog's: it leaves the tour.
+      // Before the map's own Escape: it leaves the tour.
       event.preventDefault();
       event.stopPropagation();
       endRef.current(false);

@@ -16,7 +16,14 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { CloudOff, List, LocateFixed, Map as MapIcon, X } from "lucide-react";
+import {
+  ChevronDown,
+  CloudOff,
+  List,
+  LocateFixed,
+  Map as MapIcon,
+  X,
+} from "lucide-react";
 import { Button } from "../ui/Button";
 import { Empty } from "../ui/Empty";
 import { SpotSearch } from "../ui/SpotSearch";
@@ -70,8 +77,10 @@ import { rideWedge } from "../force5/src/rideWedge";
 import { parseWindLayers, type WindLayers } from "../force5/src/windLayer";
 import { isFocusStyle, loupeRose, type FocusStyle } from "../force5/src/focus";
 import ScrubBar from "./ScrubBar";
-import MapControls from "./MapControls";
-import { LAYER_DEFAULTS } from "./layerGroups";
+import { LAYER_DEFAULTS, layerGroups } from "./layerGroups";
+import LayersSheet, { type LayersPart } from "./LayersSheet";
+import { LayersGlyph } from "./chartGlyphs";
+import MapScales from "./MapScales";
 import {
   FIELD_KEY,
   OLD_FIELD_KEY,
@@ -149,7 +158,11 @@ import {
   type Rect,
 } from "./chartPanel";
 import { openingMapModel, takeEarly } from "../force5/src/boot";
-import { isChartModel, type ChartModel } from "../force5/src/chartModel";
+import {
+  isChartModel,
+  type ChartModel,
+  type ChartWaveModel,
+} from "../force5/src/chartModel";
 import {
   loadManifest,
   MANIFEST_REVALIDATE_MS,
@@ -253,14 +266,12 @@ const WIND_KEY = "wingfoil.map.wind.v2";
 const OLD_WIND_KEY = "wingfoil.map.wind.v1";
 const LAYERS_KEY = "wingfoil.map.layers.v1";
 const FOCUS_KEY = "wingfoil.map.focus.v1";
-/** The layers' rail, open or shut on this device. */
-const RAIL_KEY = "wingfoil.map.rail.v1";
 /** The focus is on the point tapped on the map, not a riding place. */
 const AT_POINT = "@point";
 /**
- * What is open over the chart and shuts on a press away from it: the top
- * bar's search with its results, and the site menu, Settings or the map's
- * information in their dialog.
+ * What is open over the chart and shuts on a press away from it: the
+ * search with its results, and the site menu, the Layers, Settings or the
+ * map's information in their dialog.
  */
 const OVER_THE_CHART = "[data-spot-search-results], dialog[open]";
 
@@ -362,13 +373,11 @@ const afterPaint = (then: () => void) =>
 /**
  * The first stop for the keys on the list and the chart, out of sight until
  * it has the focus: past the menu and the chart's lights to what the page is
- * for (#222). On the full chart, the spot's forecast in the scrub bar, or with
- * none open the search, which finds a spot by its name without the chart.
+ * for (#222). On the full chart, its time, which the arrows then step.
  */
 const SKIP = {
   list: { label: "Skip to the spots", to: "[data-finder-list]" },
-  dock: { label: "Skip to the forecast", to: ".scrub" },
-  search: { label: "Skip to the search", to: "[data-spot-search-field]" },
+  chart: { label: "Skip to the time", to: ".scrub .sb-time" },
 };
 
 function useMedia(query: string) {
@@ -548,13 +557,12 @@ export default function App() {
   );
   const [focusId, setFocusId] = useState<string | null>(null);
   const [picked, setPicked] = useState<Picked | null>(null);
-  // The layers' rail, the one way to the layers: Layers opens and shuts it,
-  // and this device keeps it as it was left.
-  const [railOpen, setRailOpen] = useState(() => store.get(RAIL_KEY) === "1");
-  const pressLayers = () => {
-    setRailOpen(!railOpen);
-    store.set(RAIL_KEY, railOpen ? "0" : "1");
-  };
+  /**
+   * The chart's Layers sheet (src/LayersSheet.tsx), open at its top or at the
+   * chart's model, or null while it is shut; kept while it fades out.
+   */
+  const [layersAt, setLayersAt] = useState<LayersPart | null>(null);
+  const layersShown = useFadeOut(layersAt);
   /** The information dialog's part to open at, or null while it is shut. */
   const [info, setInfo] = useState<InfoSection | null>(null);
   /** The part it is drawn at: kept while it fades out, once shut. */
@@ -1224,6 +1232,14 @@ export default function App() {
         if (isChartModel(shown)) setChartModel(shown);
       });
   };
+  /** The wave model the chart's Waves field draws, picked in its Layers. */
+  const chooseChartWaveModel = (id: ChartWaveModel) =>
+    setPrefs((was) => {
+      if (was.chartWaveModel === id) return was;
+      const next = { ...was, chartWaveModel: id };
+      savePrefs(next);
+      return next;
+    });
   // The map draws the page's own model: the chart's on the full chart, the
   // rider's on the finder (and a model picked elsewhere, in Settings, the
   // account or another tab, moves it too). Once per change: a run that cannot
@@ -1493,9 +1509,13 @@ export default function App() {
     mapIndex > 0 ? (strip[mapIndex - 1]?.time ?? null) : null,
   );
   // The Waves field at the hour the map shows: the nearest three-hourly frame.
+  // On the full chart, from the wave model picked in its Layers
+  // (prefs.chartWaveModel); elsewhere the reader's default.
   const waves = useWaves(
     fieldShown === "waves",
     Number.isFinite(mapAt) ? mapAt : null,
+    // CHART-WAVE-MODEL: uncomment once useWaves takes a wave model.
+    // page === "chart" ? prefs.chartWaveModel : undefined,
   );
   const wavesLine = waves.view
     ? `Shown: the waves at ${dayShort(waves.view.time)} ${clock(waves.view.time)}.`
@@ -1798,13 +1818,10 @@ export default function App() {
   // the compositor, and the map takes its new size once: at the start going
   // out, at the end coming back.
   const workspace = useRef<HTMLElement>(null);
-  // The top bar over both, fixed at the top of the window: the chart beside
-  // the list stands under it, and the full chart opens out below it.
+  // The top bar, fixed at the top of the window: the chart beside the list
+  // stands under it. The full chart is the whole window, the bar put away
+  // under it (map.css), laid out still so the panel is always measured.
   const [bar, setBar] = useState<HTMLElement | null>(null);
-  const barRef = useRef(bar);
-  barRef.current = bar;
-  /** How far down the window the bar reaches: where the full chart begins. */
-  const barBottom = () => barRef.current?.getBoundingClientRect().bottom ?? 0;
   const [panelBox, setPanelBox] = useState<Rect | null>(null);
   useLayoutEffect(() => {
     if (!bar) return;
@@ -1827,18 +1844,10 @@ export default function App() {
   }, [bar]);
   /**
    * The clip that shows only `rect` (in the window) of the full chart's box,
-   * which starts under the bar: the panel the chart opens out from, or
-   * shrinks back to.
+   * the whole window: the panel the chart opens out from, or shrinks back to.
    */
-  const clipToPanel = (rect: Rect) => {
-    const top = barBottom();
-    return clipTo(
-      { ...rect, top: rect.top - top },
-      window.innerWidth,
-      window.innerHeight - top,
-      18,
-    );
-  };
+  const clipToPanel = (rect: Rect) =>
+    clipTo(rect, window.innerWidth, window.innerHeight, 18);
   const panelRef = useRef(panelBox);
   panelRef.current = panelBox;
   /** The panel the chart is opening out from, and its middle, until the next layout. */
@@ -1881,10 +1890,9 @@ export default function App() {
     const map = controls.current?.map;
     const to = panelRef.current;
     if (!splitRef.current || !el || !map || !to) return setPage("finder");
-    // The map's own pixels start under the bar.
     const panelMiddle = {
       x: to.left + to.width / 2,
-      y: to.top - barBottom() + to.height / 2,
+      y: to.top + to.height / 2,
     };
     const middle = map.unproject([panelMiddle.x, panelMiddle.y]);
     backTo.current = { lng: middle.lng, lat: middle.lat };
@@ -1939,11 +1947,10 @@ export default function App() {
       // it was, and glides to the middle of the screen as the box opens
       // round it.
       const shift = () => {
-        const top = barBottom();
         map.panBy(
           [
             window.innerWidth / 2 - (from.left + from.width / 2),
-            top + (window.innerHeight - top) / 2 - (from.top + from.height / 2),
+            window.innerHeight / 2 - (from.top + from.height / 2),
           ],
           { duration: 0 },
         );
@@ -2735,11 +2742,10 @@ export default function App() {
     );
   };
   /**
-   * The phone's and the tablet's two views: a button to the one not shown,
-   * Map on the list and List on either map (the finder's, or the full chart
-   * a phone opens from the menu).
+   * The phone's and the tablet's two views of the finder: a button to the
+   * one not shown, Map on the list and List on its map. The full chart has
+   * none: the site menu is the way back from it to the finder.
    */
-  const toMap = narrowList && !onChart;
   const viewSwitch = (inBar: boolean) => (
     <div
       className={inBar ? "nf-switch in-bar" : "nf-switch"}
@@ -2750,52 +2756,50 @@ export default function App() {
         variant="quiet"
         size="sm"
         onClick={() => {
-          if (narrowList && !onChart) {
-            setNarrowList(false);
-            window.scrollTo(0, 0);
-          } else {
-            // From the phone's full chart, opened from the menu: back to the
-            // finder's list.
-            openList();
-            setNarrowList(true);
-            setPeekId(null);
-          }
+          if (narrowList) window.scrollTo(0, 0);
+          else setPeekId(null);
+          setNarrowList(!narrowList);
         }}
-        data-view={toMap ? "map" : "list"}
+        data-view={narrowList ? "map" : "list"}
       >
         {!inBar &&
-          (toMap ? (
+          (narrowList ? (
             <MapIcon size={14} strokeWidth={1.75} aria-hidden="true" />
           ) : (
             <List size={14} strokeWidth={1.75} aria-hidden="true" />
           ))}
-        {toMap ? "Map" : "List"}
+        {narrowList ? "Map" : "List"}
       </Button>
     </div>
   );
+  /** The search, in the top bar or floating over the full chart. */
+  const spotSearch = (folded: boolean) => (
+    <SpotSearch
+      spots={spots}
+      onPick={pickFound}
+      describe={describeFound}
+      describeLabel="At the hour shown"
+      folded={folded}
+    />
+  );
+  // The top bar is the finder's. Over the full chart it is put away under
+  // the chart (map.css), its search and menu with it, and comes back as the
+  // chart shrinks back beside the list: the chart has its own, floating.
+  const barTools = !onChart || revealing;
   const topBar = (
-    <div className="app-bar">
+    <div className="app-bar" data-put-away={!barTools || undefined}>
       <TopBar
         ref={setBar}
         onHome={openList}
-        search={
-          <SpotSearch
-            spots={spots}
-            onPick={pickFound}
-            describe={describeFound}
-            describeLabel="At the hour shown"
-          />
-        }
+        search={barTools ? spotSearch(false) : undefined}
         actions={phone ? viewSwitch(true) : undefined}
         view={
-          // A phone's way to the chart is the menu's, and back the switch.
+          // A phone's way to the chart is the menu's.
           phone
             ? undefined
-            : onChart
-              ? { to: "spots", href: FINDER_HREF, onClick: openList }
-              : { to: "chart", href: CHART_HREF, onClick: openChart }
+            : { to: "chart", href: CHART_HREF, onClick: openChart }
         }
-        menu={<SiteMenu current={onChart ? "chart" : "finder"} go={menuGo} />}
+        menu={barTools ? <SiteMenu current="finder" go={menuGo} /> : null}
       />
     </div>
   );
@@ -2864,8 +2868,8 @@ export default function App() {
       setFinderPicked(time);
     });
   };
-  /** The map's dock: its field's chips and legend, and the finder's hours. */
-  const mapDock = (hours: boolean) => (
+  /** The finder's map dock: its field's chips and legend, and its hours. */
+  const mapDock = () => (
     <MapDock
       onRoom={setDockRoom}
       field={fieldShown}
@@ -2874,9 +2878,8 @@ export default function App() {
       note={legendNote}
       onField={chooseField}
       phone={phone || !split}
-      where={hours ? "finder" : "chart"}
     >
-      {hours && finderAt >= 0 && (
+      {finderAt >= 0 && (
         <TimeStrip
           stops={finderStops}
           at={finderAt}
@@ -2906,7 +2909,7 @@ export default function App() {
       : narrowList
         ? "hidden"
         : "map";
-  const skip = !onChart ? SKIP.list : dockOpen ? SKIP.dock : SKIP.search;
+  const skip = onChart ? SKIP.chart : SKIP.list;
   /**
    * The full chart's card for the spot open on it, beside its ring and the
    * ring's arrow, a small pointer at them (force5/src/cardPlace.ts). Placed where the camera
@@ -2962,7 +2965,7 @@ export default function App() {
       });
       const walls = [
         ...document.querySelectorAll(
-          ".map-panel [data-map-wall], .map-panel .chart-box, .layer-rail",
+          ".map-panel [data-map-wall], .map-panel .chart-box",
         ),
       ]
         .map((el) => el.getBoundingClientRect())
@@ -3191,7 +3194,7 @@ export default function App() {
                       −
                     </Button>
                   </div>
-                  {mapDock(true)}
+                  {mapDock()}
                   {"geolocation" in navigator && (
                     <div className="zbox chart-box panel-locate" data-map-wall>
                       <Button
@@ -3214,30 +3217,31 @@ export default function App() {
                 </div>
               )}
               {onChart && (
-                <>
-                  <MapControls
-                    onZoomIn={() => controls.current?.zoomIn()}
-                    onZoomOut={() => controls.current?.zoomOut()}
-                    rail={railOpen}
-                    onLayers={pressLayers}
-                    notes={{ currents: currents.note }}
-                    layoutKey={`${barShown ? dockHeight : 0}`}
-                    onCollapse={split ? openList : undefined}
-                    wind={wind}
-                    onWind={chooseWind}
-                    layers={layers}
-                    onLayersChange={(next) =>
-                      chooseLayers({ ...layers, ...next })
-                    }
-                    satellite={layers.satellite}
-                    onSatellite={chooseSatellite}
-                    focusStyle={focusStyle}
-                    onFocusStyle={chooseFocusStyle}
-                  />
-                </>
+                // The chart's three round buttons, floating over it: the
+                // search at the top left, and at the top right the Layers
+                // and the site menu, the way back to the finder.
+                <div className="chart-tools" data-chart-tools>
+                  <div className="ct-search" data-map-wall>
+                    {!revealing && spotSearch(true)}
+                  </div>
+                  <div className="ct-end" data-map-wall>
+                    <Button
+                      icon
+                      aria-label="Layers"
+                      title="Layers"
+                      aria-haspopup="dialog"
+                      aria-expanded={layersAt !== null}
+                      onClick={() => setLayersAt("top")}
+                      data-layers-button
+                    >
+                      <LayersGlyph size={18} />
+                    </Button>
+                    {!revealing && <SiteMenu current="chart" go={menuGo} />}
+                  </div>
+                </div>
               )}
-              {/* After the boxes: the keys reach the menu, the search and the
-                controls before the lights. One map, made once and never
+              {/* After the boxes: the keys reach the search, the Layers and
+                the menu before the lights. One map, made once and never
                 taken down: beside the list it shows the cards in view as
                 pills and every other spot as a bead, at the cards' hour, with
                 no loupe and no scrub bar. */}
@@ -3369,15 +3373,23 @@ export default function App() {
                   className={`map-footer${barShown ? "" : " is-bare"}`}
                   ref={dock}
                 >
-                  {/* The small print rides over the scrub bar's top edge, in its
-                  own layout: never a frame behind it (map.css). */}
-                  {mapDock(false)}
-                  <div className="map-print">
+                  {/* The small print and the field's legend ride over the
+                  scrub bar's top edge, in their own layout: never a frame
+                  behind it (map.css). */}
+                  <div className="map-print" data-map-wall>
                     <InfoPop label="Sources and small print" wide>
                       {sources}
                     </InfoPop>
-                    <span
+                    {/* The model drawn, by name: pressed, the Layers at the
+                    chart's model, to choose another. */}
+                    <Button
+                      variant="quiet"
+                      size="xs"
                       className="map-model"
+                      title="The chart's model: choose another in Layers"
+                      aria-haspopup="dialog"
+                      onClick={() => setLayersAt("model")}
+                      data-map-model
                       data-run-state={staleness}
                       data-reach={
                         handoverName
@@ -3411,8 +3423,22 @@ export default function App() {
                         : staleness === "stale"
                           ? " · older run"
                           : ""}
-                    </span>
+                      <ChevronDown
+                        size={11}
+                        strokeWidth={2}
+                        aria-hidden="true"
+                      />
+                    </Button>
                   </div>
+                  {fieldShown !== "none" && (
+                    <div className="chart-legend" data-map-wall>
+                      <MapScales
+                        field={fieldShown}
+                        note={legendNote}
+                        waveUnits={prefs.waveUnits}
+                      />
+                    </div>
+                  )}
                   {/* With no spot chosen, a plain timeline: the playhead
                   still moves the map's time. */}
                   {barShown && (
@@ -3489,7 +3515,7 @@ export default function App() {
                 peekSpot &&
                 peekOf(peekSpot, "peek", () => setPeekId(null))}
               {!phone && viewSwitch(false)}
-              {!narrowList && mapDock(true)}
+              {!narrowList && mapDock()}
             </div>
           )}
         </>
@@ -3528,8 +3554,6 @@ export default function App() {
               }}
               focusStyle={focusStyle}
               onFocusStyle={setFocusStyle}
-              layers={railOpen}
-              onLayers={setRailOpen}
               onEnd={(customise) => {
                 tourSeen();
                 setGuide(customise ? "settings" : null);
@@ -3560,12 +3584,41 @@ export default function App() {
                 rider: parseRider({ ...prefs.rider, ...r }),
               })
             }
-            // Over the scrub bar and the lane its pill rides in, and on a
-            // phone over the map's dock too, which is the screen's width there.
-            launcherBottom={(phone ? dockRoom : dockHeight) + 24}
-            panelBottom={(phone ? dockRoom : dockHeight) + 12}
+            // Over the scrub bar and the small print over its edge.
+            launcherBottom={dockHeight + 48}
+            panelBottom={dockHeight + 12}
           />
         </Suspense>
+      )}
+      {layersShown && (
+        <LayersSheet
+          open={layersAt !== null}
+          at={layersShown}
+          onClose={() => setLayersAt(null)}
+          field={fieldShown}
+          offered={offered}
+          onField={chooseField}
+          model={prefs.chartModel}
+          onModel={(id) => pickChartModel(id)}
+          starsModel={
+            MODELS.find((m) => m.id === riderModel)?.name ?? riderModel
+          }
+          waveModel={prefs.chartWaveModel}
+          onWaveModel={chooseChartWaveModel}
+          groups={layerGroups({
+            wind,
+            onWind: chooseWind,
+            layers,
+            onLayersChange: (next) => chooseLayers({ ...layers, ...next }),
+            satellite: layers.satellite,
+            onSatellite: chooseSatellite,
+            focusStyle,
+            onFocusStyle: chooseFocusStyle,
+            notes: { currents: currents.note },
+          })}
+          satellite={layers.satellite}
+          onSatellite={chooseSatellite}
+        />
       )}
       {infoShown && (
         <Suspense fallback={null}>

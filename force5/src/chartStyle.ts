@@ -200,7 +200,7 @@ export const WATER_OPACITY = [
 ] as ExpressionSpecification;
 
 /**
- * The chart's layers a switch on the layers' rail turns on and off: the
+ * The chart's layers a switch in the chart's Layers turns on and off: the
  * Depths, every layer drawn from the depth archive (its tints, contours,
  * their figures, the soundings and the land's relief).
  */

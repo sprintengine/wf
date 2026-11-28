@@ -118,12 +118,7 @@ import useRunRefresh, {
   RunRecovery,
   type RunSwap,
 } from "./useRunRefresh";
-import {
-  useMarineModels,
-  useModelAvailability,
-  usePointTide,
-  useSpotTide,
-} from "./useBlend";
+import { useModelAvailability } from "./useBlend";
 import { useRatings } from "./useRatings";
 import { ALL_SQUARES, useSpotSquaresState } from "./useSpotSquares";
 import { blendColumnModels, trustedSpotBlend } from "./spotBlend";
@@ -231,13 +226,11 @@ import {
   pointHandovers,
   type ColumnModel,
 } from "../force5/src/timeline";
-import { freshwaterSpots, tideAt } from "../force5/src/tides";
-import { nearestSpotOnWater } from "../force5/src/pointSource";
+import { tideAt } from "../force5/src/tides";
 import { FEATURES } from "../shared/web/features";
 import { useWarnings } from "./useWarnings";
 import { useWaterQuality } from "./useWaterQuality";
 import { useWindObs } from "../shared/web/useWindObs";
-import { pairStation } from "../force5/src/windObs";
 import { favourites } from "../shared/web/favourites";
 import {
   compass,
@@ -286,7 +279,7 @@ interface TappedAt {
 interface MapEntry {
   mapPoint?: TappedAt;
 }
-/** A point tapped on the map, as the scrub bar names it. */
+/** A point tapped on the map, as its mark names it. */
 interface Picked {
   lon: number;
   lat: number;
@@ -574,8 +567,6 @@ export default function App() {
   );
   /** Settings is kept while it fades out, once shut. */
   const settingsShown = useFadeOut(guide === "settings");
-  /** The wave models, read once the scrub bar first draws the waves. */
-  const [wantMarine, setWantMarine] = useState(false);
   const [savedWind, setWind] = useState<WindLayers>(() =>
     parseWindLayers(store.get(WIND_KEY), store.get(OLD_WIND_KEY)),
   );
@@ -701,8 +692,8 @@ export default function App() {
   const dock = useRef<HTMLDivElement>(null);
   const [dockHeight, setDockHeight] = useState(110);
   /**
-   * The room the map's dock takes at the map's foot (src/MapDock.tsx): over
-   * the scrub bar on the chart, the bar's height with it.
+   * The room the finder's map dock takes at the map's foot (src/MapDock.tsx);
+   * none on the full chart, which has no dock.
    */
   const [dockRoom, setDockRoom] = useState(0);
   const [clockNow, setClockNow] = useState(() => Date.now());
@@ -1339,8 +1330,7 @@ export default function App() {
   /**
    * The wind measured at the weather stations and buoys: the Live wind
    * layer's, on the full chart when the rider turns it on in Layers; and the
-   * readings beside a spot's forecast in the scrub bar and on the finder's
-   * cards, whatever the map. Never on the finder's map: at the country's
+   * readings on the finder's cards, whatever the map. Never on the finder's map: at the country's
    * zoom its tags read as a second set of pills.
    */
   const liveOn = page === "chart" && layers.live;
@@ -1692,32 +1682,15 @@ export default function App() {
       : null;
 
   /* ---- choosing a spot ---- */
-  const spotTide = useSpotTide(picked ? undefined : point?.id);
-  // A tapped point takes its nearest station's tide, as a spot is linked to one.
-  const pointTide = usePointTide(picked);
-  const tide = picked ? pointTide : spotTide;
-  // The riding place a point borrows its waves, weather and sea from: the
-  // nearest on the same water (a lake's for a lake), within 15 km.
-  const pointSource = useMemo(
-    () =>
-      picked
-        ? nearestSpotOnWater(spots, picked.lat, picked.lon, {
-            lake: picked.lake,
-            freshwater: pointTide.manifest
-              ? freshwaterSpots(pointTide.manifest)
-              : null,
-          })
-        : null,
-    [picked, spots, pointTide.manifest],
-  );
   /**
    * Each spot chosen is a step in the page's history, with the spot in its
    * link (`/?spot=keel`, src/openingSpot.ts): the link can be shared, Back
-   * goes to the spot before or, from the first, closes the scrub bar, and Forward
+   * goes to the spot before or, from the first, to none chosen, and Forward
    * comes back. A tapped point is a step too, with the full chart's own link
    * (`/?map`), and the point in the entry's state; a tap after a tap only
    * moves it. Each step counts how far it is from the list the chart was
-   * opened from, if it was (`fromList`), so the List button goes back to it.
+   * opened from, if it was (`fromList`), so the menu's Spot finder goes back
+   * to it.
    */
   const remember = (id: string | null, at?: TappedAt) => {
     const href = spotAddress(location.href, id);
@@ -1743,8 +1716,8 @@ export default function App() {
   };
   /**
    * A light pressed on the full chart. It is drawn as the open spot's at once,
-   * and the scrub bar, the flight and the step in the history wait until that is
-   * painted, the scrub bar drawn as a transition: drawn in the tap's own task, they
+   * and its card, the flight and the step in the history wait until that is
+   * painted, drawn as a transition: drawn in the tap's own task, they
    * held its answer back by a third of a second and more (#250).
    */
   const openLight = (spot: Spot) => {
@@ -1762,7 +1735,7 @@ export default function App() {
     setFocusId(spot.id);
     if (fly) controls.current?.flyTo(spot);
   };
-  /** A tap on the open map: that point's forecast in the scrub bar, and the focus on it. */
+  /** A tap on the open map: the point marked, its name the way to its page, and the focus on it. */
   const pickPoint = (at: TappedAt) => {
     showPoint(at);
     remember(null, at);
@@ -1782,10 +1755,8 @@ export default function App() {
   const clearFocus = () => setFocusId(null);
   /**
    * A tap on the open chart. With a spot or point chosen it lets go of it,
-   * and the scrub bar's forecast with it (the owner's ruling of 2026-11-02:
-   * the bar has no close of its own), and moves nothing. With none, it picks
-   * the point tapped. Beside the list the chart picks nothing: it has no
-   * scrub bar there.
+   * and its card with it, and moves nothing. With none, it picks the point
+   * tapped. Beside the list the chart picks nothing.
    */
   const tapChart = (at: TappedAt) => {
     if (pageRef.current !== "chart") {
@@ -1802,8 +1773,8 @@ export default function App() {
     setFocusId(null);
   };
   /**
-   * The scrub bar's close: no spot nor point, and the chart alone, as a step in
-   * the history like a choice (Back opens the scrub bar again).
+   * No spot nor point chosen, and the chart alone, as a step in the history
+   * like a choice (Back chooses it again).
    */
   const closeDock = () => {
     hideDock();
@@ -1994,9 +1965,9 @@ export default function App() {
     window.setTimeout(() => map.off("resize", settle), 200);
   }, [page]);
 
-  // Back and Forward through the spots and points chosen: the scrub bar follows
+  // Back and Forward through the spots and points chosen: the chart follows
   // the link, and between the list and the full chart, the page does. An
-  // entry that already shows what the scrub bar shows changes nothing (the way
+  // entry that already shows what the chart shows changes nothing (the way
   // back from a page over the map lands on one), so the chart is not flown
   // anywhere it was not.
   const popped = useRef(() => {});
@@ -2246,13 +2217,13 @@ export default function App() {
 
   // Escape is a tap on the open chart from the keys: it shuts what is open
   // over the chart first (the site menu and the search take theirs before
-  // it reaches here), then lets go of the spot or point chosen, then closes
-  // the scrub bar, and then, from the full chart, goes back to the list.
+  // it reaches here), then lets go of the focus, then of the spot or point
+  // chosen, and then, from the full chart, goes back to the list.
   const escaped = useRef(() => {});
   escaped.current = () => {
     if (pageRef.current !== "chart") return;
     if (focusId) clearFocus();
-    else if (dockOpen) closeDock();
+    else if (chosen) closeDock();
     else openList();
   };
   useEffect(() => {
@@ -2315,8 +2286,9 @@ export default function App() {
         : [],
     [!!picked, handable, manifest, strip, clockNow],
   );
+  // Read only for the loupe's rose at the point: nothing else draws its hours.
   const series = usePointSeries(
-    picked ? manifest : null,
+    picked && focusStyle === "loupe" ? manifest : null,
     pickedPoint,
     pointHanded,
   );
@@ -2337,52 +2309,14 @@ export default function App() {
         : undefined,
     [picked, manifest, series.values, series.handed, axis],
   );
-  const dockSpot: Spot | null = picked
-    ? {
-        id: "",
-        name: picked.name,
-        county: picked.coords,
-        lat: picked.lat,
-        lon: picked.lon,
-        note: "",
-        facing: null,
-      }
-    : point;
-
   /**
    * The scrub bar, on the full chart once the opening spot is known and the
-   * strip has hours: always, a plain timeline with no spot chosen. None beside
-   * the list, where the time is the cards'.
+   * strip has hours: the chart's time, and nothing else. None beside the
+   * list, where the time is the cards'.
    */
   const barShown = opened && strip.length > 0 && page === "chart";
-  /** A spot or a point is open in the scrub bar. */
-  const dockOpen = barShown && !!dockSpot;
-  /** The weather station or buoy beside the dock's place, for its readout. */
-  const dockPaired = useMemo(
-    () =>
-      windObs && dockSpot ? pairStation(dockSpot, windObs.stations) : null,
-    [windObs, dockSpot?.lat, dockSpot?.lon],
-  );
-
-  /**
-   * With no spot chosen, the scrub bar's lane: how many of the places rated
-   * have stars at each hour. A warning that takes the stars takes them here.
-   */
-  const ratedSpots = useMemo(() => {
-    if (!barShown || dockSpot || !hours.size) return null;
-    const columns = strip.map(() => ({ spots: 0, best: 0 }));
-    for (const row of hours.values())
-      row.forEach((hour, at) => {
-        const column = columns[at];
-        if (!column || hour?.warning?.replacesRating) return;
-        if (hour?.water?.replacesRating) return;
-        const stars = hour?.rating?.stars ?? 0;
-        if (stars < 1) return;
-        column.spots++;
-        column.best = Math.max(column.best, stars);
-      });
-    return { columns, of: hours.size };
-  }, [barShown, !!dockSpot, version, strip]);
+  /** A spot or a point is chosen on the chart. */
+  const chosen = !!(point || picked);
 
   const pointHours: PlaceHour[] | undefined = picked
     ? pickedHours
@@ -2390,7 +2324,6 @@ export default function App() {
       ? hours.get(point.id)
       : undefined;
 
-  const marine = useMarineModels(wantMarine && mapReady);
   const focusAt =
     focusId === AT_POINT
       ? picked
@@ -2398,9 +2331,9 @@ export default function App() {
         ? point
         : null;
 
-  /* ---- the loupe's ride rose: the scrub bar's hour, at the focus ---- */
-  // What the scrub bar shows, whichever model it comes from, even past the end of
-  // the map's run: the rose reads the place, not the map.
+  /* ---- the loupe's ride rose: the chart's hour, at the focus ---- */
+  // The place's own hour, whichever model it comes from, even past the end
+  // of the map's run: the rose reads the place, not the map.
   const roseHour =
     focusAt && focusStyle === "loupe" ? pointHours?.[selected] : undefined;
   const roseFacing = picked ? null : (point?.facing ?? null);
@@ -2916,17 +2849,17 @@ export default function App() {
    * rests, out of sight through a move.
    */
   const chartCard = useRef<HTMLDivElement>(null);
-  // Not on a phone: the card has no room beside a ring there, and the dock
-  // under the map already says the spot's wind, waves and tide.
-  const cardSpot =
-    onChart && !phone && !picked && point && focusId === point.id
-      ? point
-      : null;
+  // Not on a phone: the card has no room beside a ring there, and the same
+  // small card stands over the scrub bar instead, as the finder's peek.
+  const openSpot =
+    onChart && !picked && point && focusId === point.id ? point : null;
+  const cardSpot = phone ? null : openSpot;
+  const chartPeek = phone ? openSpot : null;
   const [cardAt, setCardAt] = useState<CardPlace | null>(null);
   // The spot a peek or a card is open on, read for itself where the list
   // has not read it (a spot in view past the list's thirty, or on the chart).
   const peekTarget =
-    cardSpot ?? (!onChart && !split && peekId ? spotById.get(peekId) : null);
+    openSpot ?? (!onChart && !split && peekId ? spotById.get(peekId) : null);
   const peekSpots = useMemo(
     () => (peekTarget ? [peekTarget] : []),
     [peekTarget?.id],
@@ -3325,6 +3258,18 @@ export default function App() {
               {onChart &&
                 cardSpot &&
                 peekOf(cardSpot, "card", closeDock, cardAt)}
+              {chartPeek && (
+                <div
+                  className="chart-peek"
+                  style={
+                    {
+                      "--nf-room": `${dockHeight + 34}px`,
+                    } as React.CSSProperties
+                  }
+                >
+                  {peekOf(chartPeek, "peek", closeDock)}
+                </div>
+              )}
               {onChart && (status || (loading && frame)) && (
                 <div
                   className={`frame-status chart-box${modelError || frameError ? " is-error" : ""}`}
@@ -3439,41 +3384,13 @@ export default function App() {
                       />
                     </div>
                   )}
-                  {/* With no spot chosen, a plain timeline: the playhead
-                  still moves the map's time. */}
                   {barShown && (
                     <ScrubBar
                       columns={strip}
                       selected={selected}
                       onSelect={(at) => selectColumn(at)}
                       now={clockNow}
-                      spot={dockSpot}
-                      isPoint={!!picked}
-                      hours={pointHours}
-                      tide={dockSpot ? tide.tide : null}
-                      marine={marine}
-                      onWantMarine={() => setWantMarine(true)}
-                      lender={
-                        picked ? (pointSource?.source?.spot ?? null) : point
-                      }
-                      units={prefs.units}
-                      waveUnits={prefs.waveUnits}
                       nightHours={prefs.nightHours}
-                      measured={dockPaired}
-                      rated={ratedSpots}
-                      href={
-                        !column
-                          ? null
-                          : picked
-                            ? pointHref(
-                                picked.lat,
-                                picked.lon,
-                                column.validTime,
-                              )
-                            : point
-                              ? spotHref(point.id, column.validTime)
-                              : null
-                      }
                       reachable={reachable}
                       onShowOnMap={() =>
                         reachable && column
@@ -3562,7 +3479,7 @@ export default function App() {
           ) : (
             mapReady &&
             onChart &&
-            !dockOpen && (
+            !chosen && (
               <TourPrompt onTour={() => setGuide("tour")} onNo={leaveTour} />
             )
           )}

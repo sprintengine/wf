@@ -39,9 +39,6 @@ import {
 import {
   loadTides,
   tideForSpot,
-  tideForStation,
-  tideSpotNote,
-  tideStationNear,
   type SpotTide,
   type TideManifest,
 } from "../force5/src/tides";
@@ -52,13 +49,6 @@ import {
   type WeatherSource,
   type WeatherStep,
 } from "../force5/src/surface";
-import {
-  handedWaveSource,
-  waveAtAxis,
-  waveSources,
-  type WaveSource,
-  type WaveStep,
-} from "../force5/src/waves";
 import type { Manifest } from "../force5/src/weather";
 import { axisVectors } from "./chart";
 import { direction } from "../force5/src/weather";
@@ -239,41 +229,6 @@ function spotTide(
   return abortable(curve, signal);
 }
 
-/** A station's curve, per manifest, for the points tapped near it. */
-const stationCurves = new WeakMap<
-  TideManifest,
-  Map<string, Promise<Awaited<ReturnType<typeof tideForStation>>>>
->();
-/**
- * The tide for a point that is not a spot: its nearest station's curve (a
- * tap a little way along the same coast reads the same file), or why it has
- * none.
- */
-async function pointTide(
-  manifest: TideManifest,
-  at: TidePoint,
-  signal: AbortSignal,
-): Promise<{ tide: SpotTide | null; note: string | null }> {
-  const near = tideStationNear(manifest, at.lat, at.lon, at.lake);
-  const id = near.station?.id;
-  if (!id) return { tide: null, note: near.reason ?? null };
-  let curves = stationCurves.get(manifest);
-  if (!curves) stationCurves.set(manifest, (curves = new Map()));
-  let curve = curves.get(id);
-  if (!curve) {
-    const loading = tideForStation(manifest, id);
-    curves.set(id, (curve = loading));
-    loading.catch(() => curves!.delete(id));
-  }
-  const found = await abortable(curve, signal);
-  return found
-    ? { tide: { ...found, distanceKm: near.distanceKm }, note: null }
-    : {
-        tide: null,
-        note: "This point's tide station is missing from the predictions.",
-      };
-}
-
 export interface SeaTemperatureState {
   /** What the nearest reporting station measured, or null when none covers it. */
   observed: SpotSeaTemperature | null;
@@ -339,26 +294,6 @@ export function useSpotSeaTemperature(
   return state;
 }
 
-export interface TideState {
-  tide: SpotTide | null;
-  manifest: TideManifest | null;
-  /** Why there is no tide row; a missing manifest is expected, not a fault. */
-  error: string | null;
-  loading: boolean;
-}
-
-/** A point tapped on the map, and whether the basemap has it on a lake. */
-export interface TidePoint {
-  lat: number;
-  lon: number;
-  lake: boolean;
-}
-
-/** The nearest tide station's curve for a named spot, or an explained absence. */
-export function useSpotTide(spotId: string | undefined): TideState {
-  return useTide(spotId, undefined);
-}
-
 /**
  * The tide for each of a list of spots (the spot finder's cards): its
  * nearest station's curve, or null where it has none (no station near
@@ -398,120 +333,6 @@ export function useSpotsTides(
     return () => controller.abort();
   }, [key]);
   return tides;
-}
-
-/**
- * A tapped point's tide: the nearest station's, within the limit the tide
- * publisher links spots to stations by; beyond it, or on a lake, the reason.
- */
-export function usePointTide(at: TidePoint | null | undefined): TideState {
-  return useTide(undefined, at ?? undefined);
-}
-
-function useTide(
-  spotId: string | undefined,
-  at: TidePoint | undefined,
-): TideState {
-  const lat = at?.lat;
-  const lon = at?.lon;
-  const lake = at?.lake ?? false;
-  const [state, setState] = useState<TideState>({
-    tide: null,
-    manifest: null,
-    error: null,
-    loading: !!spotId || !!at,
-  });
-  useEffect(() => {
-    if (!spotId && (lat === undefined || lon === undefined)) {
-      setState({ tide: null, manifest: null, error: null, loading: false });
-      return;
-    }
-    const controller = new AbortController();
-    // Nor another spot's (or point's) tide curve, station or credit.
-    setState({ tide: null, manifest: null, error: null, loading: true });
-    (async () => {
-      const manifest = await tideManifest(controller.signal);
-      if (spotId) {
-        const tide = await spotTide(manifest, spotId, controller.signal);
-        return {
-          manifest,
-          tide,
-          note: tide ? null : tideSpotNote(manifest, spotId),
-        };
-      }
-      const point = { lat: lat!, lon: lon!, lake };
-      return {
-        manifest,
-        ...(await pointTide(manifest, point, controller.signal)),
-      };
-    })()
-      .then(({ manifest, tide, note }) => {
-        if (controller.signal.aborted) return;
-        setState({ tide, manifest, error: note, loading: false });
-      })
-      .catch((error: unknown) => {
-        if (controller.signal.aborted) return;
-        setState({
-          tide: null,
-          manifest: null,
-          error: notPublished(error)
-            ? "Tide predictions are not published yet. Run npm run tides:refresh."
-            : "Tide predictions are unavailable.",
-          loading: false,
-        });
-      });
-    return () => controller.abort();
-  }, [spotId, lat, lon, lake]);
-  return state;
-}
-
-export interface SpotWaves {
-  /**
-   * What the rows read for this spot, or null when no source covers it: the
-   * preferred source, its series going on in the next one's past its end
-   * (`handedWaveSource`).
-   */
-  source: WaveSource | null;
-  /** Whether any wave manifest answered at all, however it covers this spot. */
-  published: boolean;
-  /**
-   * The nearest native wave step per dock column; null where none is close.
-   * Each says the model it came from.
-   */
-  columns: (WaveStep | null)[];
-}
-
-const NO_WAVES: SpotWaves = { source: null, published: false, columns: [] };
-
-/**
- * Waves for one spot on the dock's own columns. The wave manifests come from
- * the same availability sweep the blend uses, so no extra request is made, and
- * the columns hold native forecast steps rather than interpolated sea states.
- * Each source runs as far as its own run does and the next takes over there:
- * one that has ended short of the week leaves the rest to the one after it,
- * not a row of dashes.
- */
-export function useSpotWaves(
-  models: readonly ModelAvailability[],
-  spotId: string | undefined,
-  axis: readonly string[],
-): SpotWaves {
-  const axisKey = axis.length ? `${axis[0]}/${axis.at(-1)}/${axis.length}` : "";
-  const waves = useMemo(
-    () =>
-      models.filter((model) => model.wave !== null).map((model) => model.wave!),
-    [models],
-  );
-  return useMemo(() => {
-    if (!waves.length) return NO_WAVES;
-    const source = handedWaveSource(waveSources(waves, spotId));
-    return {
-      source,
-      published: true,
-      columns: source ? waveAtAxis(source.series, axis) : [],
-    };
-    // axisKey stands in for the axis array, which is rebuilt every render.
-  }, [waves, spotId, axisKey]);
 }
 
 export interface SpotWeather {
@@ -704,15 +525,15 @@ export function useBlend(
       directions: blended
         ? blended.from
         : axis.map((_, at) => {
-        const model = pickModel(from, (id) => {
-          const line = headline.find((l) => l.model === id);
-          return Number.isFinite(line?.speed[at] ?? NaN);
-        });
-        const vector = model ? headVectors.get(model)?.[at] : null;
-        return vector && Math.hypot(vector.u, vector.v) >= 0.1
-          ? direction(vector.u, vector.v)
-          : null;
-      }),
+            const model = pickModel(from, (id) => {
+              const line = headline.find((l) => l.model === id);
+              return Number.isFinite(line?.speed[at] ?? NaN);
+            });
+            const vector = model ? headVectors.get(model)?.[at] : null;
+            return vector && Math.hypot(vector.u, vector.v) >= 0.1
+              ? direction(vector.u, vector.v)
+              : null;
+          }),
       contributing: Array.from(new Set(lines.map((line) => line.model))),
       manifests: usable,
     };

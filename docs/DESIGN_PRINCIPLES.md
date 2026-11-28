@@ -1090,6 +1090,28 @@ stays whole in the data (2026-10-25) and in the hours after the first wind;
 nothing of it is drawn where there is nothing to draw. The table keeps its day
 from midnight.
 
+**2026-11-28 — The full chart is the chart alone.** The owner: on the
+chart the focus is the chart. It has no top bar: three round buttons float
+over it, the size they were, the search at the top left (it opens into the
+field, and a spot found is flown to), and at the top right the Layers and
+the site menu, which is the way back to the Spot finder on every width; the
+List and Map switch is the finder's alone. The field's chips, the zoom
+buttons and the layers' rail are gone from it: a finger pinches, a wheel or
+a trackpad zooms, and the keys zoom the focused map with + and −. Layers
+opens a sheet from the foot of a phone's screen, a box under its button on a
+wider one, with the map unblurred behind it so a choice is seen as it is
+made: the map's colours (Wind, Waves, Weather, Tide or off), the wind model
+the chart draws, the wave model its Waves draw, then the layers in their
+groups. The field's legend stays, small, over the foot's right end, and the
+model's name at its left opens the Layers at the model. The chart draws a
+model of its own, ECMWF unless another is picked there, because it is
+opened to see the weather coming in off the Atlantic and ECMWF's crop
+reaches far out over it; it opens a little west of Ireland for the same
+reason. The rider's model still rates every star and draws the finder's
+map. The foot is the time alone, now a red line on it; a spot chosen is its
+ring and, beside it or on a phone above the foot, its small card, with no
+week drawn under the chart.
+
 ---
 
 ## Still open

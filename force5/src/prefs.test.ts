@@ -71,6 +71,24 @@ describe("display preferences", () => {
     expect(prefs.blendModels).not.toContain("ecmwf-ens");
     expect(prefs.blendModels).not.toContain("ukv");
   });
+  it("draws ECMWF on the chart unless another of its models was kept", () => {
+    expect(defaultPrefs().chartModel).toBe("ecmwf");
+    expect(defaultPrefs().chartWaveModel).toBe("ecmwf-wave");
+    const stored = (value: object) =>
+      loadPrefs(fakeStorage({ [PREFS_KEY]: JSON.stringify(value) }));
+    expect(stored({ chartModel: "gfs" }).chartModel).toBe("gfs");
+    expect(stored({ chartModel: "ukv" }).chartModel).toBe("ecmwf");
+    expect(stored({ chartWaveModel: "mi-swan" }).chartWaveModel).toBe(
+      "mi-swan",
+    );
+    expect(stored({ chartWaveModel: "gfs-wave" }).chartWaveModel).toBe(
+      "ecmwf-wave",
+    );
+    // The chart's model is its own: the rider's, which rates the stars, stays.
+    expect(stored({ chartModel: "icon-eu" }).rider).toEqual(
+      defaultPrefs().rider,
+    );
+  });
   it("keeps a wave model the site publishes, and reads the finest otherwise", () => {
     expect(defaultPrefs().waveModel).toBeNull();
     const stored = (waveModel: unknown) =>
@@ -152,6 +170,8 @@ describe("display preferences", () => {
       units: "km/h",
       view: "candles",
       nightHours: "hide",
+      chartModel: "harmonie",
+      chartWaveModel: "mi-swan",
       blendModels: ["ecmwf", "gfs"],
       rows: { ...defaultPrefs().rows, gust: true, tide: false },
     };

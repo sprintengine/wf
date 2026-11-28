@@ -154,6 +154,30 @@ export function isChartAddress(url: { pathname: string; search: string }) {
   );
 }
 
+/** The map's phone: under this width a spot's link opens its own page. */
+export const PHONE_WIDTH = "(max-width: 720px)";
+
+/**
+ * Whether the page opens on the full chart: an address that asks for it,
+ * save a spot's on a phone, which opens the spot's own page instead (the
+ * owner's ruling of 2026-11-10, src/App.tsx). The page's entry reads it too,
+ * to ask for the chart's own model before the map has arrived
+ * (force5/src/boot.ts `openingMapModel`).
+ */
+export function opensFullChart(
+  url: { pathname: string; search: string },
+  phone: boolean,
+) {
+  return (
+    isChartAddress(url) &&
+    !(
+      phone &&
+      url.pathname === "/" &&
+      new URLSearchParams(url.search).has("spot")
+    )
+  );
+}
+
 /**
  * The full chart's address with `id` as its spot, or with none, the rest of
  * the address kept as it was: `/?spot=keel` with a spot (a spot names the

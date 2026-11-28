@@ -833,3 +833,51 @@ brotli at quality 9 (gzip in brackets), mean over its 85 frames:
 The download is unchanged, 164 MB a run: every field is fetched whole from the global
 grid. The spot squares came out byte for byte the same, and so did every native cell
 inside the old box.
+
+## As built: zooming back out
+
+On a phone, zoomed in on the coloured wind and back out, the wind looked as if it had
+been thrown away and read again. Measured on the e2e site at 390 × 844 (device scale 3,
+touch), pinching in three times by 2.5 and back out the same way, on the finder's map
+and on the full chart, with every request recorded:
+
+- **No forecast data was read again.** Not one wind tile, pointer or spot square asked
+  for on the way out had been asked for before, before or after this change. The tiles
+  on the way out were new ones: on the chart, six native tiles for the column west of
+  the bay at the middle step, a level the opening view never needed. A frame keeps every
+  tile it has loaded in its own slots for as long as its hour is shown, so the cache's
+  96 tiles, which only decide what a new frame starts from, never came into it; the
+  coarser level under a native view stays held too. The cache's size is unchanged: a
+  HARMONIE hour is at most 14 tiles (9 native, 4, 1), so a phone's view at the hour
+  shown and the hours either side is under 45.
+- **The picture was what went.** The wash is one image of the view and a third of it
+  past each edge, painted again once the camera settles. Zoomed in to a bay, that image
+  covers the bay; on the way back out, before the camera settled, everything past it was
+  bare chart, and then the whole coast's wind appeared at once. The Waves field's picture
+  is built the same way and is painted again only once the basemap's tiles for the new
+  view are in, so its blank lasted longer.
+
+So the widest picture painted for the frame shown is kept as a second image under the
+field's own (force5/src/underlay.ts, `wind-wash-under` and `waves-under`), with the part
+the field's own picture covers cut away so the two never draw over each other. On the
+way back out the field reaches the screen's edge throughout, and once the camera settles
+at the view it began from, the field's new picture is that one again and the kept one is
+let go. Where the two pictures meet there can be a soft line a pixel of the kept picture
+wide, while the camera moves; at rest the line lies past the screen's edge, in the
+margin. A new hour or model while zoomed in hides the kept picture at once (it showed
+the last one) and paints it again for the new frame, over the same box with the same
+coast mask, 400 ms after the scrubbing stops: one extra paint per pause, not per hour.
+Its memory is one picture of the widest view: 146 KB of RGBA on a phone, 640 KB on a
+desktop, and its coast mask as much again.
+
+The Weather field is one picture of its whole grid, not of the view, so it never had
+this. Tide's depths are raster tiles, which MapLibre keeps and draws from coarser or
+finer ones while it loads, as it does the basemap. The basemap's own vector tiles are
+the one thing the way out did ask for again, one to four of them, from MapLibre's own
+tile cache letting them go; the tile host sends them with a ten-year `max-age`, so the
+browser answers from its HTTP cache and they are only parsed again.
+
+e2e/tiles.spec.ts zooms in and back out on both maps and checks that nothing the data
+host was asked for is asked for again, and that the wash zoomed in from is kept under the
+view; force5/src/underlay.test.ts holds which picture is kept, what is cut away, and the
+redraw after a new hour.

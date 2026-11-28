@@ -82,3 +82,91 @@ test("the first frame the page asks for is the one it opens on", async ({
     harmonie.frames[at + 1].hour,
   ]);
 });
+
+test.describe("on a phone", () => {
+  test.use({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 3,
+    isMobile: true,
+    hasTouch: true,
+  });
+
+  /** Two fingers spread (`scale` over 1) or closed on the middle of the map. */
+  async function pinch(page: Page, scale: number) {
+    const cdp = await page.context().newCDPSession(page);
+    const box = (await page.locator(".maplibregl-canvas").boundingBox())!;
+    await cdp.send("Input.synthesizePinchGesture", {
+      x: box.x + box.width / 2,
+      y: box.y + box.height / 2,
+      scaleFactor: scale,
+      relativeSpeed: 600,
+      gestureSourceType: "touch",
+    });
+    await cdp.detach();
+  }
+
+  const washed = (page: Page) => page.locator(".maplibregl-map");
+
+  for (const [where, route] of [
+    ["the finder's map", "/"],
+    ["the full chart", "/?map"],
+  ] as const)
+    test(`on ${where}, zooming in and back out reads nothing twice, and the wash zoomed in from stays under the view`, async ({
+      page,
+    }) => {
+      test.setTimeout(90000);
+      // Everything the forecast's data host is asked for: tiles, pointers,
+      // spot squares. The basemap's tiles are MapLibre's to keep, not ours.
+      const asked: string[] = [];
+      page.on("request", (request) => {
+        const { pathname } = new URL(request.url());
+        if (pathname.startsWith("/weather/")) asked.push(pathname);
+      });
+      await page.goto(route);
+      await expect(page.locator(".spot-marker")).toHaveCount(149, {
+        timeout: 30000,
+      });
+      const wind = page.locator('[data-map-field="wind"]').first();
+      if ((await wind.getAttribute("aria-pressed")) !== "true")
+        await wind.click();
+      await expect(wind).toHaveAttribute("aria-pressed", "true");
+      // Settled on the opening view: its tiles in, the wash painted, nothing
+      // kept under it yet.
+      await page.waitForTimeout(3000);
+      await expect(washed(page)).not.toHaveAttribute("data-wash-under");
+      const before = asked.length;
+      expect(before).toBeGreaterThan(0);
+
+      // In three steps, to a bay: the wash of the opening view stays under the
+      // new one, ready for the way back out.
+      for (let step = 0; step < 3; step++) {
+        await pinch(page, 2.5);
+        await page.waitForTimeout(800);
+      }
+      await expect(washed(page)).toHaveAttribute(
+        "data-wash-under",
+        /^\d+\.\d\d$/,
+      );
+      const opening = Number(
+        await washed(page).getAttribute("data-wash-under"),
+      );
+      await page.waitForTimeout(2000);
+
+      // And back out the same way.
+      for (let step = 0; step < 3; step++) {
+        await pinch(page, 0.4);
+        await page.waitForTimeout(800);
+      }
+      await page.waitForTimeout(2000);
+      // Nothing the opening view read, or the zoom in did, is read again.
+      const zooming = asked.slice(before);
+      expect(
+        zooming.filter((path, at) => asked.indexOf(path) < before + at),
+      ).toEqual([]);
+      // Back where it began, the wash painted is the opening one again: what
+      // was kept under it is let go, or (a pinch rarely lands to the
+      // hundredth) is the opening view's still.
+      const under = await washed(page).getAttribute("data-wash-under");
+      if (under !== null) expect(Number(under)).toBeCloseTo(opening, 1);
+    });
+});

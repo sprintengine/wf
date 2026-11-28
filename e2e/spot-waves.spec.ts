@@ -183,6 +183,10 @@ test("over a swell, its own reading, and the other swells fade", async ({
   await expect(card.locator("[data-card-total]")).toContainText(
     /^Sea( · \w+)?(\d+ ft|under 1 ft)(\d+ s)?$/,
   );
+  // And under it the wave's face on the beach.
+  await expect(card.locator('[data-card-row="face"]')).toHaveText(
+    /^Face on the beach(\d+(–\d+)?|<1) ft$/,
+  );
   await expect(
     page.locator('[data-wave-svg] [data-band="swell2"]'),
   ).toHaveAttribute("opacity", "0.4");
@@ -212,19 +216,20 @@ test("Settings says feet or metres, and every wave height follows", async ({
   await expect(svg).toContainText(/\d m/);
 });
 
-test("the Waves card reads the chosen hour: its height, period and way, and its wave stars by day", async ({
+test("the Waves card reads the chosen hour: the wave's face, the swell's height, period and way, and its wave stars by day", async ({
   page,
 }) => {
   await withWaves(page);
   await page.goto("/spot/brandon");
   await expect(heading(page)).toBeVisible({ timeout: 30000 });
   const waves = page.locator("[data-card-waves]");
-  // Now is a night: the sea, and no wave stars, as the graph rates none.
+  // Now is a night: the wave's face first, the swell it comes from under it,
+  // and no wave stars, as the graph rates none.
   await expect(waves.locator('[data-card-figure="waves"]')).toHaveText(
-    /^(\d+|<1) ft · \d+ s$/,
+    /^(\d+(–\d+)?|<1) ft face$/,
   );
   await expect(waves.locator('[data-card-line="waves"]')).toHaveText(
-    /^[NESW]{1,3}\b/,
+    /^(\d+|under 1) ft @ \d+ s swell · [NESW]{1,3}\b/,
   );
   await expect(waves.locator("[data-wave-stars]")).toHaveCount(0);
   // Midday on a day ahead: the wave stars, as pips.
@@ -466,7 +471,7 @@ test.describe("on a phone", () => {
       /^Now · (★[0-5] · )?\d+( g\d+)? kn$/,
     );
     await expect(page.locator('[data-cursor-tag="waves"]')).toHaveText(
-      /^Now · (★[0-5] · )?(under )?\d* ?ft/,
+      /^Now · (★[0-5] · )?(\d+(–\d+)?|under 1) ft face · (\d+|under 1) ft @ \d+ s swell$/,
     );
     // The hours scroll as one: dragging the waves moves the wind.
     await page

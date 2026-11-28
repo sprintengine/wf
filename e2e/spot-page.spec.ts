@@ -947,7 +947,7 @@ test("with no current published, the current's band says so", async ({
   await expect(page.locator('[data-band="current"]')).toHaveCount(0);
 });
 
-test("Table adds the gust factor, the wave period and the rain, and the tide with the launch", async ({
+test("Table adds the gust factor, the wave's face and period and the rain, and the tide with the launch", async ({
   page,
 }) => {
   await page.goto("/spot/brandon");
@@ -957,13 +957,16 @@ test("Table adds the gust factor, the wave period and the rain, and the tide wit
   const table = page.locator("[data-hour-table]");
   await expect(table.locator("thead")).toContainText("Gust factor");
   await expect(table.locator("thead")).toContainText("Period");
-  await expect(table.locator("thead")).toContainText("Waves ft");
+  await expect(table.locator("thead")).toContainText("Face ftWaves ft");
   await expect(table.locator("thead")).toContainText("Rain mm/h");
   await expect(table.locator("[data-gust-cell]").first()).toHaveText(
     /^\d\.\d×$/,
   );
   await expect(table.locator("[data-rain-cell]").first()).toHaveText(
     /^(\d+\.\d|0|<0\.1|–)$/,
+  );
+  await expect(table.locator("[data-face-cell]").first()).toHaveText(
+    /^(\d+(–\d+)?|<1|–)$/,
   );
 });
 

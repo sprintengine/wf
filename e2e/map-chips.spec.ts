@@ -170,9 +170,11 @@ test("Tide's legend: the depth at this tide where the depths are drawn, and a no
 });
 
 test("with no wave frames listed there is no Waves chip", async ({ page }) => {
-  await page.route("**/weather/mi-swan.json", (route) =>
-    route.fulfill({ status: 404, body: "" }),
-  );
+  // Neither wave model with frames is served: ECMWF Wave, the map's, nor SWAN.
+  for (const pointer of ["ecmwf-wave", "mi-swan"])
+    await page.route(`**/weather/${pointer}.json`, (route) =>
+      route.fulfill({ status: 404, body: "" }),
+    );
   await openFinder(page);
   await expect(fieldChips(page).getByRole("button")).toHaveText([
     "Wind",
@@ -213,7 +215,7 @@ test("Waves draws the wave height on the sea, its legend in feet", async ({
   await openFromMenu(page, "About the map");
   await page.getByRole("tab", { name: "Waves" }).click();
   await expect(page.locator("#map-info-waves")).toContainText(
-    "Irish Shelf SWAN",
+    "ECMWF\u2019s wave model",
   );
   expect(errors).toEqual([]);
 });

@@ -119,9 +119,10 @@ export interface LightState {
 
 /**
  * Which spots have a pill: beside the list, the cards in view (`order`); where
- * no list stands beside the map, the best few in view, at least `gap` pixels
- * apart. `field` is what the pills say, so a new field chooses them again. On
- * the full chart, none: every spot is its ring.
+ * no list stands beside the map, the best few in view, spread `gap` pixels
+ * apart where they can be and otherwise only clear of each other
+ * (./pillBest.ts). `field` is what the pills say, so a new field chooses them
+ * again. On the full chart, none: every spot is its ring.
  */
 export type PillMode =
   | { kind: "cards" }

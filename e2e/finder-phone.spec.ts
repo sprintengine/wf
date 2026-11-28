@@ -288,7 +288,7 @@ test("a tap among close spots peeks the nearest, with no list", async ({
   await openMap(page);
   // Two beads within a bead's reach of each other, neither under a pill.
   const at = await page.evaluate(() => {
-    const beads = [
+    const reach = [
       ...document.querySelectorAll<HTMLElement>(".spot-marker.lt-bead"),
     ]
       .filter((el) => !el.classList.contains("lt-under"))
@@ -299,17 +299,21 @@ test("a tap among close spots peeks the nearest, with no list", async ({
           x: r.left + r.width / 2,
           y: r.top + r.height / 2,
         };
-      })
-      .filter((b) => b.y > 80 && b.y < 560 && b.x > 20 && b.x < 370);
+      });
+    const beads = reach.filter(
+      (b) => b.y > 80 && b.y < 560 && b.x > 20 && b.x < 370,
+    );
     for (const a of beads)
-      for (const b of beads)
-        // A quarter of the way from one to the other: the first is nearest.
-        if (a !== b && Math.hypot(a.x - b.x, a.y - b.y) < 14)
-          return {
-            id: a.id,
-            x: a.x + (b.x - a.x) / 4,
-            y: a.y + (b.y - a.y) / 4,
-          };
+      for (const b of beads) {
+        if (a === b || Math.hypot(a.x - b.x, a.y - b.y) >= 14) continue;
+        // A quarter of the way from one to the other, where no third bead
+        // stands nearer: the first is nearest.
+        const x = a.x + (b.x - a.x) / 4;
+        const y = a.y + (b.y - a.y) / 4;
+        const d = Math.hypot(a.x - x, a.y - y);
+        if (reach.every((c) => c === a || Math.hypot(c.x - x, c.y - y) > d))
+          return { id: a.id, x, y };
+      }
     return null;
   });
   expect(at).not.toBeNull();

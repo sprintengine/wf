@@ -893,7 +893,7 @@
   --map-pill-lit-off: #d43a2c;
   /* A spot with no pill beside the list: a bead, a small dot at low strength
      with a thin halo, dark on the white map and off-white on the dark one. */
-  --map-bead: rgba(58, 58, 64, 0.5);
+  --map-bead: rgba(58, 58, 64, 0.58);
   --map-bead-halo: rgba(255, 255, 255, 0.8);
 }
 
@@ -1076,7 +1076,7 @@
   --map-sand: #3a362a;
   --map-wetland: #26302a;
   --map-halo: #0c0c0e;
-  --map-bead: rgba(242, 242, 244, 0.42);
+  --map-bead: rgba(242, 242, 244, 0.5);
   --map-bead-halo: rgba(10, 10, 12, 0.55);
   --color-wave-stars-1: #2b4a1d;
   --color-wave-stars-2: #3d6b25;

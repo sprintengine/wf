@@ -6,7 +6,11 @@ import ReactDOM from "react-dom/client";
 import "./styles.css";
 import "../ui/fonts.css";
 import "../ui/theme.css";
-import { mapFirstRequests, startEarly } from "../force5/src/boot";
+import {
+  mapFirstRequests,
+  openingMapModel,
+  startEarly,
+} from "../force5/src/boot";
 import { FEATURES } from "../shared/web/features";
 import PagesOverMap from "./PagesOverMap";
 import {
@@ -16,6 +20,8 @@ import {
   isMissingPath,
   isSpotPath,
   isSwitchedOffPath,
+  opensFullChart,
+  PHONE_WIDTH,
 } from "../force5/src/siteNav";
 import { openingPath } from "./lastView";
 import { watchTheme } from "../shared/web/theme";
@@ -130,8 +136,15 @@ else if (isMarket || isCommunity || isAi || isSpot || isMissing)
   );
 else {
   // The map's manifest and places, alongside its chunk rather than after it
-  // (force5/src/boot.ts).
-  startEarly(mapFirstRequests());
+  // (force5/src/boot.ts): the full chart's own model where the page opens on
+  // the chart, the rider's on the Spot finder.
+  startEarly(
+    mapFirstRequests(
+      openingMapModel(
+        opensFullChart(window.location, window.matchMedia(PHONE_WIDTH).matches),
+      ),
+    ),
+  );
   // The AI page, /stars and the spot pages open over it from its links, and
   // the way back is the map as it was (src/PagesOverMap.tsx).
   void loadMap().then(({ default: App }) =>

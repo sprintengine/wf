@@ -1,5 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { mapFirstRequests, startEarly, storedMapModel, takeEarly } from "./boot";
+import {
+  mapFirstRequests,
+  openingMapModel,
+  startEarly,
+  storedChartModel,
+  storedMapModel,
+  takeEarly,
+} from "./boot";
 import { PREFS_KEY } from "./prefs";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -70,5 +77,29 @@ describe("takeEarly", () => {
   it("is a no-op where nothing was started", () => {
     vi.stubGlobal("window", {});
     expect(takeEarly("/spots.json")).toBeUndefined();
+  });
+});
+
+describe("storedChartModel", () => {
+  const stored = (value: unknown) => ({
+    getItem: (key: string) =>
+      key === PREFS_KEY ? JSON.stringify(value) : null,
+  });
+  it("opens the chart on ECMWF unless another of its models was kept", () => {
+    expect(storedChartModel(null)).toBe("ecmwf");
+    expect(storedChartModel(stored({}))).toBe("ecmwf");
+    expect(storedChartModel(stored({ chartModel: "icon-eu" }))).toBe("icon-eu");
+    expect(storedChartModel(stored({ chartModel: "ukv" }))).toBe("ecmwf");
+    expect(storedChartModel({ getItem: () => "not json" })).toBe("ecmwf");
+  });
+  it("opens the chart on its own model and the finder on the rider's", () => {
+    const both = stored({
+      chartModel: "gfs",
+      rider: { starsFrom: { model: "harmonie", then: "ecmwf" } },
+    });
+    expect(openingMapModel(true, both)).toBe("gfs");
+    expect(openingMapModel(false, both)).toBe("harmonie");
+    expect(openingMapModel(true, null)).toBe("ecmwf");
+    expect(openingMapModel(false, null)).toBe("harmonie");
   });
 });

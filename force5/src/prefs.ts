@@ -11,6 +11,14 @@ import { parseStarsChoice, withModel, type StarsChoice } from "./lead";
 import { modelEntry, waveModels, windModels } from "./manifests";
 import { WAVE_BLEND } from "./waves";
 import {
+  DEFAULT_CHART_MODEL,
+  DEFAULT_CHART_WAVE_MODEL,
+  parseChartModel,
+  parseChartWaveModel,
+  type ChartModel,
+  type ChartWaveModel,
+} from "./chartModel";
+import {
   DEFAULT_RIDER,
   MAX_WEIGHT_KG,
   MAX_WING_M2,
@@ -99,6 +107,14 @@ export interface Prefs {
    * hour. It moves no star.
    */
   waveModel: string | null;
+  /**
+   * The wind model the full chart draws, chosen in its Layers sheet; ECMWF
+   * unless changed (force5/src/chartModel.ts). Only the chart's: the
+   * finder's map and every star read the rider's model.
+   */
+  chartModel: ChartModel;
+  /** The wave model the full chart's Waves field draws. */
+  chartWaveModel: ChartWaveModel;
   /**
    * Who the stars are rated for: weight, the wings they own, how far up and
    * down the wind they ride, their own star rating (none while ours rates),
@@ -228,6 +244,8 @@ export const defaultPrefs = (): Prefs => ({
   view: "blend",
   nightHours: "show",
   waveModel: null,
+  chartModel: DEFAULT_CHART_MODEL,
+  chartWaveModel: DEFAULT_CHART_WAVE_MODEL,
   rider: DEFAULT_RIDER,
   starsUpdatedAt: null,
   starsAccount: null,
@@ -483,6 +501,8 @@ export function loadPrefs(
         ? (stored.nightHours as NightHours)
         : defaults.nightHours,
       waveModel: parseWaveModel(stored.waveModel),
+      chartModel: parseChartModel(stored.chartModel),
+      chartWaveModel: parseChartWaveModel(stored.chartWaveModel),
       rider: parseRider(rider),
       starsUpdatedAt: isoOrNull(stored.starsUpdatedAt),
       starsAccount:

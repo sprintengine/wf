@@ -24,6 +24,7 @@
  * Deliberately free of React and of every app: the entry imports it.
  */
 import { modelEntry } from "./catalog";
+import { parseChartModel } from "./chartModel";
 import { chosenModel, parseStarsChoice } from "./lead";
 import { forecastUrl } from "./urls";
 
@@ -37,19 +38,30 @@ declare global {
 /** force5/src/prefs.ts `PREFS_KEY`, named again so the entry need not import the preferences. */
 const STORED_PREFS = "force5.prefs.v1";
 
+/** What this device stored under the preferences' key, or null. */
+function storedPrefs(
+  storage: Pick<Storage, "getItem"> | null,
+): Record<string, unknown> | null {
+  const raw = storage?.getItem(STORED_PREFS);
+  const prefs: unknown = raw ? JSON.parse(raw) : null;
+  return prefs && typeof prefs === "object"
+    ? (prefs as Record<string, unknown>)
+    : null;
+}
+
+const localStore = () =>
+  typeof localStorage === "undefined" ? null : localStorage;
+
 /**
- * The model the map opens on: the one the rider picked (force5/src/lead.ts),
- * read straight from what this device stored, HARMONIE if they never did or
- * storage cannot be read. src/App.tsx opens on the same one.
+ * The rider's model, which the Spot finder's map opens on: the one they
+ * picked (force5/src/lead.ts), read straight from what this device stored,
+ * HARMONIE if they never did or storage cannot be read.
  */
 export function storedMapModel(
-  storage: Pick<Storage, "getItem"> | null = typeof localStorage === "undefined"
-    ? null
-    : localStorage,
+  storage: Pick<Storage, "getItem"> | null = localStore(),
 ): string {
   try {
-    const raw = storage?.getItem(STORED_PREFS);
-    const rider = raw ? (JSON.parse(raw) as { rider?: unknown })?.rider : null;
+    const rider = storedPrefs(storage)?.rider;
     return chosenModel(
       rider && typeof rider === "object"
         ? parseStarsChoice((rider as { starsFrom?: unknown }).starsFrom)
@@ -61,8 +73,32 @@ export function storedMapModel(
 }
 
 /**
- * What the map asks for first, as src/App.tsx names it: the rider's model's
- * manifest and the places. Not the blend the lights are rated from
+ * The full chart's own model (force5/src/chartModel.ts), which it opens on:
+ * ECMWF unless the rider picked another in its Layers sheet.
+ */
+export function storedChartModel(
+  storage: Pick<Storage, "getItem"> | null = localStore(),
+): string {
+  try {
+    return parseChartModel(storedPrefs(storage)?.chartModel);
+  } catch {
+    return parseChartModel(undefined);
+  }
+}
+
+/**
+ * The model the page opens its map on: the chart's own on an address that
+ * opens the full chart, the rider's on the Spot finder. src/App.tsx opens on
+ * the same one.
+ */
+export const openingMapModel = (
+  chart: boolean,
+  storage: Pick<Storage, "getItem"> | null = localStore(),
+): string => (chart ? storedChartModel(storage) : storedMapModel(storage));
+
+/**
+ * What the map asks for first, as src/App.tsx names it: the manifest of the
+ * model it opens on (`openingMapModel`) and the places. Not the blend the lights are rated from
  * (src/spotBlend.ts): the lights also wait for MapLibre, the largest file on
  * the page, so asked for here it only shared the line with the dock's
  * manifest and delayed the first paint, for stars no sooner.

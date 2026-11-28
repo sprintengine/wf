@@ -88,8 +88,10 @@ import {
   FINDER_HREF,
   MAP_ASKS,
   OLD_SETTINGS_PARAMS,
+  PHONE_WIDTH,
   asksSettings,
   isChartAddress,
+  opensFullChart,
   mapAsk,
   type MapAsk,
   pointHref,
@@ -146,7 +148,8 @@ import {
   spotsBounds,
   type Rect,
 } from "./chartPanel";
-import { storedMapModel, takeEarly } from "../force5/src/boot";
+import { openingMapModel, takeEarly } from "../force5/src/boot";
+import { isChartModel, type ChartModel } from "../force5/src/chartModel";
 import {
   loadManifest,
   MANIFEST_REVALIDATE_MS,
@@ -283,7 +286,7 @@ interface Picked {
 }
 const degrees = (lat: number, lon: number) =>
   `${Math.abs(lat).toFixed(2)}° ${lat < 0 ? "S" : "N"}, ${Math.abs(lon).toFixed(2)}° ${lon < 0 ? "W" : "E"}`;
-const PHONE = "(max-width: 720px)";
+const PHONE = PHONE_WIDTH;
 /** Beside the list no spot's name stands on the map: its card says it. */
 const NO_NAMES: ReadonlySet<string> = new Set();
 /** No readings yet for the places listed. */
@@ -309,6 +312,15 @@ function pillReading(
     facing,
   };
 }
+/**
+ * What the full chart opens on, west-south, east-north: all of Ireland
+ * (force5/src/chartStyle.ts `IRELAND`) and a couple of degrees of the
+ * Atlantic to its west, so the weather on its way in is in view.
+ */
+const CHART_OPENING: [[number, number], [number, number]] = [
+  [-13, 51.1],
+  [-5.42, 55.42],
+];
 /** Room for the chart beside the spot finder's list, as the home page has it. */
 const SPLIT = "(min-width: 1100px)";
 /** How long the chart takes to open out from beside the list, or back. */
@@ -418,9 +430,7 @@ export default function App() {
   // spot's own page there instead (the owner's ruling of 2026-11-10).
   const phone = useMedia(PHONE);
   const [page, setPage] = useState<Page>(() =>
-    isChartAddress(window.location) && !(phone && spotOnChart(window.location))
-      ? "chart"
-      : "finder",
+    opensFullChart(window.location, phone) ? "chart" : "finder",
   );
   const pageRef = useRef(page);
   pageRef.current = page;
@@ -509,10 +519,14 @@ export default function App() {
     () => signedInHint() || Boolean(import.meta.env.VITE_MARKET_DEV_USER),
   );
   const rider = prefs.rider;
-  // The one model the rider picked: the map draws it, the scrub bar gives its wind
-  // and the stars rate it, ECMWF past the end of its run (force5/src/lead.ts).
-  // A rider on the blend has the map draw the default model, which has frames.
+  // The one model the rider picked: the stars rate it, ECMWF past the end of
+  // its run (force5/src/lead.ts), and the Spot finder's map draws it. A rider
+  // on the blend has that map draw the default model, which has frames.
   const riderModel = mapModelOf(rider.starsFrom) as ModelId;
+  // The full chart draws its own model, ECMWF unless the rider picked another
+  // in its Layers sheet (force5/src/chartModel.ts): it is opened to see the
+  // weather coming in off the Atlantic. It moves no star.
+  const mapModel: ModelId = page === "chart" ? prefs.chartModel : riderModel;
   const [manifest, setManifest] = useState<Manifest | null>(null);
   const [spots, setSpots] = useState<Spot[]>([]);
   const [frame, setFrame] = useState<Frame | null>(null);
@@ -715,17 +729,27 @@ export default function App() {
     const spotsUrl = `${import.meta.env.BASE_URL}spots.json`;
     Promise.all([
       // Through the manifest cache, which the availability sweep reads too: one
-      // download and one parse of the map's model, not one each. The rider's
-      // model, as the page's head asked for it (force5/src/boot.ts); HARMONIE
-      // if theirs cannot be read, and the map says so when it tries again.
+      // download and one parse of the map's model, not one each. The page's
+      // own model, as its head asked for it (force5/src/boot.ts): the chart's
+      // on the full chart, the rider's on the finder. Where it cannot be read,
+      // the rider's, then HARMONIE; the map moves to the page's own once it
+      // can (the effect after `chooseModel`).
       (async () => {
-        const first = storedMapModel();
-        try {
-          return await loadManifest(first, controller.signal);
-        } catch (e) {
-          if (first === "harmonie" || controller.signal.aborted) throw e;
-          return loadManifest("harmonie", controller.signal);
+        const tries = [
+          ...new Set([
+            openingMapModel(pageRef.current === "chart"),
+            openingMapModel(false),
+            "harmonie",
+          ]),
+        ];
+        for (const [at, id] of tries.entries()) {
+          try {
+            return await loadManifest(id, controller.signal);
+          } catch (e) {
+            if (at === tries.length - 1 || controller.signal.aborted) throw e;
+          }
         }
+        throw new Error("No model to open on.");
       })(),
       // Started by the page's head on a map URL (force5/src/boot.ts).
       (
@@ -854,7 +878,7 @@ export default function App() {
     !!pendingModel,
     undefined,
     wantModels || (spotBlend.resolved && !published),
-    riderModel,
+    mapModel,
   );
 
   /* ---- the week's columns, and the strip of them the scrub bar shows ---- */
@@ -1128,7 +1152,16 @@ export default function App() {
   const loading = !frame || handoverDue || !painted;
   const staleness = mapRun ? freshness(mapRun) : "fresh";
 
-  const chooseModel = async (id: ModelId, wanted?: string) => {
+  /**
+   * The map moves to model `id` (at `wanted`, where given). Where its run
+   * cannot be read the map stays on the one it had and says so, and
+   * `failed` puts back whatever choice asked for it.
+   */
+  const chooseModel = async (
+    id: ModelId,
+    wanted?: string,
+    failed?: (shown: string) => void,
+  ) => {
     if (!manifest || !frame || (id === manifest.model && !wanted)) return;
     modelRequest.current?.abort();
     const controller = new AbortController();
@@ -1151,15 +1184,16 @@ export default function App() {
         setModelError(
           `Could not switch to ${MODELS.find((m) => m.id === id)?.name}. ${manifest.modelName} is still shown. ${e instanceof Error ? e.message : ""}`,
         );
-        stayOn(manifest.model);
+        failed?.(manifest.model);
       }
     } finally {
       if (modelRequest.current === controller) setPendingModel(null);
     }
   };
   /**
-   * A switch that failed or was cancelled: the rider's model is the one still
-   * drawn, so the stars never rate a model the map is not showing.
+   * A switch of the rider's own model that failed or was cancelled on the
+   * Spot finder: the rider's model is the one still drawn, so the stars
+   * never rate a model the finder's map is not showing.
    */
   const stayOn = (model: string) =>
     setPrefs((was) => {
@@ -1170,23 +1204,51 @@ export default function App() {
       savePrefs(next);
       return next;
     });
+  /** The chart's own model, picked in its Layers sheet; the stars keep the rider's. */
+  const setChartModel = (id: ChartModel) =>
+    setPrefs((was) => {
+      if (was.chartModel === id) return was;
+      const next = { ...was, chartModel: id };
+      savePrefs(next);
+      return next;
+    });
   /**
-   * The rider picks a model: theirs from now on, for the map, the scrub bar and the
-   * stars alike, and the map moves to it (at `wanted`, where given).
+   * The rider picks the chart's model: the chart's from now on, and the map
+   * moves to it (at `wanted`, where given). A run that cannot be read leaves
+   * the chart's choice on the model still drawn.
    */
-  const pickRiderModel = (id: ModelId, wanted?: string) => {
-    if (id !== chosenModel(rider.starsFrom))
-      changePrefs({ ...prefs, rider: withRiderModel(prefs.rider, id) });
-    void chooseModel(id, wanted);
+  const pickChartModel = (id: ModelId, wanted?: string) => {
+    setChartModel(id);
+    if (pageRef.current === "chart")
+      void chooseModel(id, wanted, (shown) => {
+        if (isChartModel(shown)) setChartModel(shown);
+      });
   };
-  // A model picked elsewhere (Settings, the account, another tab)
-  // moves the map to it too. Once per change: a run that cannot be read leaves
-  // the map on the one it had, says so, and the rider back on it (`stayOn`).
+  // The map draws the page's own model: the chart's on the full chart, the
+  // rider's on the finder (and a model picked elsewhere, in Settings, the
+  // account or another tab, moves it too). Once per change: a run that cannot
+  // be read leaves the map on the one it had and says so. Where the rider's
+  // own pick failed on the finder, they are put back on the model still drawn
+  // (`stayOn`); a move between the pages changes nobody's choice.
+  const mapModelWas = useRef({ model: mapModel, page });
   useEffect(() => {
+    const was = mapModelWas.current;
+    mapModelWas.current = { model: mapModel, page };
     if (!manifest || !frame) return;
-    if (manifest.model === riderModel || pendingModel === riderModel) return;
-    void chooseModel(riderModel);
-  }, [riderModel, !!frame]);
+    if (manifest.model === mapModel) {
+      // Back to the page whose model is drawn while another was on its way:
+      // that one is not wanted now.
+      if (pendingModel) {
+        modelRequest.current?.abort();
+        modelEpoch.current++;
+        setPendingModel(null);
+      }
+      return;
+    }
+    if (pendingModel === mapModel) return;
+    const ridersPick = page === "finder" && was.page === "finder";
+    void chooseModel(mapModel, undefined, ridersPick ? stayOn : undefined);
+  }, [mapModel, page, !!frame]);
   /**
    * A tile of the run on screen could not be read — one the map needs for the
    * view, or one of a bare point's hours: the run may have been replaced and
@@ -1956,10 +2018,17 @@ export default function App() {
   useEffect(() => {
     if (!mapReady) return;
     const map = controls.current?.map;
-    // The full chart opens on the whole of Ireland; beside the list, the
-    // chart is fitted to the places on it (below).
-    if (pageRef.current === "chart") controls.current?.fitIreland(0);
     if (!map) return;
+    // The full chart opens on the whole of Ireland and a little of the
+    // Atlantic west of it, where its weather comes from; beside the list, the
+    // chart is fitted to the places on it (below).
+    if (pageRef.current === "chart")
+      map.fitBounds(CHART_OPENING, {
+        padding: phone
+          ? { top: 64, bottom: 96, left: 12, right: 12 }
+          : { top: 72, bottom: 120, left: 40, right: 40 },
+        duration: 0,
+      });
     const update = (moved?: unknown) => {
       const c = map.getCenter();
       // The finder's "near you" falls back on where the full chart was
@@ -3266,7 +3335,9 @@ export default function App() {
                       onClick={() => {
                         modelRequest.current?.abort();
                         setPendingModel(null);
-                        if (manifest) stayOn(manifest.model);
+                        // The chart's choice goes back to the model drawn.
+                        if (manifest && isChartModel(manifest.model))
+                          setChartModel(manifest.model);
                       }}
                     >
                       Cancel
@@ -3380,7 +3451,7 @@ export default function App() {
                       reachable={reachable}
                       onShowOnMap={() =>
                         reachable && column
-                          ? pickRiderModel(reachable.id, column.validTime)
+                          ? pickChartModel(reachable.id, column.validTime)
                           : undefined
                       }
                     />

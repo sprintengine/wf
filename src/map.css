@@ -1661,14 +1661,15 @@
   position: absolute;
   right: 16px;
   bottom: calc(100% + 10px);
-  max-width: min(280px, calc(100% - 260px));
+  max-width: min(300px, calc(100% - 200px));
   padding: 3px 10px 1px;
   border-radius: var(--radius-surface);
   background: color-mix(in srgb, var(--color-ground) 90%, transparent);
   box-shadow: var(--shadow-float);
 }
 .chart-legend .ml-ramp {
-  flex-basis: 170px;
+  flex: 0 1 196px;
+  min-width: 176px;
 }
 .chart-legend p.map-legend {
   padding-bottom: 2px;
@@ -1723,7 +1724,8 @@
   }
   .chart-legend {
     right: 10px;
-    max-width: calc(100% - 190px);
+    max-width: calc(100% - 124px);
+    padding-inline: 8px;
   }
   /* Under the round buttons, clear of them. */
   .frame-status {

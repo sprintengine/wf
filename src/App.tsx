@@ -3535,6 +3535,9 @@ export default function App() {
           })}
           satellite={layers.satellite}
           onSatellite={chooseSatellite}
+          onZoom={(by) =>
+            by > 0 ? controls.current?.zoomIn() : controls.current?.zoomOut()
+          }
         />
       )}
       {infoShown && (

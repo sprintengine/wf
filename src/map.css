@@ -1267,6 +1267,11 @@
 .chart-tools > * {
   pointer-events: auto;
 }
+/* The search opened, its results over everything on the chart (its foot,
+   a spot's card, Gust), as the top bar's are over the finder. */
+.chart-tools:has([data-spot-search][data-phone]) {
+  z-index: var(--z-index-dialog);
+}
 .ct-end {
   display: flex;
   gap: 8px;

@@ -1,4 +1,6 @@
 import { useEffect, useRef } from "react";
+import { Minus, Plus } from "lucide-react";
+import { Button } from "../ui/Button";
 import { Chip } from "../ui/Chip";
 import { Dialog } from "../ui/Dialog";
 import { Segmented } from "../ui/Segmented";
@@ -41,7 +43,8 @@ export type LayersPart = "top" | "model";
  * the chart's own, never the stars'), then the layers over the chart in
  * their groups (src/layerGroups.tsx): the wind's particles and live wind,
  * the sea's currents and depths, the satellite under the chart, and the
- * loupe round a chosen spot.
+ * loupe round a chosen spot; last, a step of zoom out or in, for a finger
+ * that cannot pinch.
  *
  * The map stays in sight behind it, unblurred, so what a choice does is
  * seen as it is made (map.css `.layers-sheet`).
@@ -61,6 +64,7 @@ export default function LayersSheet({
   groups,
   satellite,
   onSatellite,
+  onZoom,
 }: {
   open: boolean;
   /** The part it opens at. */
@@ -83,6 +87,12 @@ export default function LayersSheet({
   /** The satellite image under the chart: off, or which tide's. */
   satellite: SatelliteOption;
   onSatellite: (option: SatelliteOption) => void;
+  /**
+   * The map zoomed a step out or in. The chart has no zoom buttons over it
+   * (a finger pinches, a wheel turns, the keys zoom the focused map): these
+   * are the one way to zoom out with a single finger and no gesture.
+   */
+  onZoom: (by: 1 | -1) => void;
 }) {
   const body = useRef<HTMLDivElement>(null);
   // Asked for at the chart's model (the model's name over the map): that
@@ -192,6 +202,17 @@ export default function LayersSheet({
             )}
           </section>
         ))}
+        <section className="ls-group" data-layers-group="zoom">
+          <h3 className="ls-name">Zoom</h3>
+          <div className="ls-chips" role="group" aria-label="Zoom">
+            <Button icon aria-label="Zoom out" onClick={() => onZoom(-1)}>
+              <Minus size={18} strokeWidth={1.75} aria-hidden="true" />
+            </Button>
+            <Button icon aria-label="Zoom in" onClick={() => onZoom(1)}>
+              <Plus size={18} strokeWidth={1.75} aria-hidden="true" />
+            </Button>
+          </div>
+        </section>
       </div>
     </Dialog>
   );

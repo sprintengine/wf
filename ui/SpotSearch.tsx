@@ -9,6 +9,9 @@
  *
  * On a phone the field folds into a round button; pressed, it opens as a
  * field the width of the screen over the bar, with the results under it.
+ * Folded (`folded`), as the full chart has it floating over the map, it is
+ * that round button at every width; on a wider screen it opens as a field
+ * in its place, the results under it, and folds again as it loses the focus.
  *
  * What a pick does is the page's: the finder and a spot's page go to the
  * spot's page; the chart flies to the spot and opens it there.
@@ -85,6 +88,21 @@ export const spotSearchStyles = tv({
     status: "sr-only",
     foot: "flex shrink-0 justify-between gap-3 border-0 border-t border-line px-2.5 pt-2 pb-1 font-body text-label text-ink-muted max-wide:hidden",
   },
+  variants: {
+    // The round button at every width; wider than a phone, opened, a field
+    // over the map where the button stands, lifted off it.
+    folded: {
+      true: {
+        field: [
+          "wide:hidden",
+          "group-data-phone/search:wide:absolute group-data-phone/search:wide:top-0 group-data-phone/search:wide:left-0",
+          "group-data-phone/search:wide:z-dialog group-data-phone/search:wide:flex group-data-phone/search:wide:w-100",
+          "group-data-phone/search:wide:bg-ground group-data-phone/search:wide:shadow-sheet",
+        ],
+        open: "wide:inline-flex",
+      },
+    },
+  },
 });
 
 /** The results a query shows at once. */
@@ -104,6 +122,8 @@ export interface SpotSearchProps<S extends Findable> {
   describeLabel?: string;
   /** What Enter does, said at the foot. */
   enterLabel?: string;
+  /** A round button at every width, opening as a field when pressed. */
+  folded?: boolean;
   className?: string;
 }
 
@@ -169,9 +189,10 @@ export function SpotSearch<S extends Findable>({
   describe,
   describeLabel,
   enterLabel = "Enter opens the forecast",
+  folded = false,
   className,
 }: SpotSearchProps<S>) {
-  const s = spotSearchStyles();
+  const s = spotSearchStyles({ folded });
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [phone, setPhone] = useState(false);
@@ -239,12 +260,13 @@ export function SpotSearch<S extends Findable>({
       // Not under a dialog: the page behind it is not the rider's to search.
       if (document.querySelector("dialog[open]")) return;
       event.preventDefault();
-      if (window.matchMedia?.("(max-width: 719px)").matches) setPhone(true);
+      if (folded || window.matchMedia?.("(max-width: 719px)").matches)
+        setPhone(true);
       input.current?.focus();
     };
     window.addEventListener("keydown", slash);
     return () => window.removeEventListener("keydown", slash);
-  }, []);
+  }, [folded]);
 
   // The phone's field takes the focus as it opens over the bar.
   useEffect(() => {
@@ -295,8 +317,13 @@ export function SpotSearch<S extends Findable>({
       onBlur={(event) => {
         const to = event.relatedTarget;
         if (to instanceof Node && root.current?.contains(to)) return;
-        // A phone's search stays open over the bar until it is cancelled.
-        if (!phone) close();
+        // A phone's search stays open over the bar until it is cancelled; a
+        // folded one on a wider screen folds again.
+        if (
+          !phone ||
+          (folded && !window.matchMedia?.("(max-width: 719px)").matches)
+        )
+          close();
       }}
     >
       <div className={s.field()}>

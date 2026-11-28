@@ -757,7 +757,7 @@ export default function WindMap(props: Props) {
     windRef.current?.setPaused(reducedMotion || still.current);
   }, [ready, reducedMotion]);
 
-  // The chart's own layers, from the layers' rail. The depths' source is
+  // The chart's own layers, from its Layers. The depths' source is
   // given its archive the first time they are on, and keeps it.
   useEffect(() => {
     const map = mapRef.current;

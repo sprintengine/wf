@@ -5,24 +5,20 @@ import type { FocusStyle } from "../force5/src/focus";
 import type { WindLayers } from "../force5/src/windLayer";
 import { DEFAULT_WIND } from "../force5/src/windLayers";
 import {
-  ChartGlyph,
-  glyphs,
   CurrentsGlyph,
   HighTideGlyph,
   LiveWindGlyph,
   LoupeGlyph,
   LowTideGlyph,
   ParticlesGlyph,
-  SatelliteGlyph,
   SoundingsGlyph,
 } from "./chartGlyphs";
-import type { InfoSection } from "./mapInfoContext";
 
 /** What the chart draws, and the way to change each part of it. */
 export interface LayerChoices {
   /**
-   * The wind's two layers. The rail switches the particles; the coloured wind
-   * is the Wind field, the dock's (src/MapDock.tsx).
+   * The wind's two layers. Here, the particles; the coloured wind is the
+   * Wind field, chosen beside them in the chart's Layers (src/LayersSheet.tsx).
    */
   wind: WindLayers;
   onWind: (wind: WindLayers) => void;
@@ -77,50 +73,31 @@ export const LAYER_DEFAULTS: {
 export interface LayerTile {
   id: string;
   name: string;
-  /** A few words under the name, read after it as its description. */
-  sub: string;
-  glyph?: ReactNode;
+  glyph: ReactNode;
   on: boolean;
   press: () => void;
   /** The chart part it switches, for the specs and the stored choice. */
   layer?: keyof ChartLayers;
-  /** Its key is in the map's information, behind an "i". */
-  info?: { label: string; at: InfoSection };
   /** What it cannot draw just now, while it is on. */
   note?: string | null;
-  /** A word on what it is drawing, under its name: not a fault, so no dot. */
-  hint?: string | null;
-  /** New to the chart: marked so beside its name. */
-  isNew?: boolean;
-  /**
-   * The group's "none of these": a tile of its own in the panel; on the
-   * layers' rail, pressing the tile that is on instead.
-   */
-  none?: boolean;
 }
 
 export interface LayerGroup {
-  /** For the panel's notes under a group. */
-  id: "wind" | "sea" | "chart" | "ground" | "focus";
+  id: "wind" | "sea" | "ground" | "focus";
   name: string;
-  /** The group's glyph, before its name. */
-  glyph: ReactNode;
-  /** How its tiles combine, in a word or two at the rule's end. */
-  rule: string;
   tiles: LayerTile[];
 }
 
 /**
- * The layers a rider switches on the chart, in the groups and the order the
- * layers' rail (src/LayerRail.tsx) shows them: the wind, the sea, the ground
- * under the chart, and the loupe round the chosen spot. What colours the map
- * (the coloured wind, the rain, the tidal depth) is
- * the dock's field, not the rail's (the ruling of 2026-11-07). Few enough to
- * stand in a column on a phone: the names are always drawn, the depths (their
- * tints, contours, soundings and the land's relief) are one switch under the
- * Sea, off until asked for (the ruling of 2026-11-03), the satellite is one
- * button that goes from high tide to low tide to none, and the loupe is on or
- * off (the range ring went on 2026-11-08).
+ * The layers a rider switches on the full chart, in the groups and the order
+ * its Layers sheet (src/LayersSheet.tsx) shows them: the wind, the sea, the
+ * satellite photo under the chart, and the loupe round the chosen spot. What
+ * colours the map (the coloured wind, the waves, the sky and rain, the tidal
+ * depth) is the field, chosen above them, not a layer (the ruling of
+ * 2026-11-07). The names are always drawn, the depths (their tints, contours,
+ * soundings and the land's relief) are one switch under the Sea, off until
+ * asked for (the ruling of 2026-11-03), the satellite is high tide, low tide
+ * or none, and the loupe is on or off (the range ring went on 2026-11-08).
  */
 export function layerGroups({
   wind,
@@ -133,91 +110,45 @@ export function layerGroups({
   onFocusStyle,
   notes = {},
 }: LayerChoices): LayerGroup[] {
-  const windPart = (
-    key: keyof WindLayers,
-    name: string,
-    sub: string,
-    glyph: ReactNode,
-  ): LayerTile => ({
-    id: `wind-${key}`,
-    name,
-    sub,
-    glyph,
-    on: wind[key],
-    press: () => onWind({ ...wind, [key]: !wind[key] }),
-  });
   const part = (
     key: keyof ChartLayers,
     name: string,
-    sub: string,
     glyph: ReactNode,
-    info?: LayerTile["info"],
   ): LayerTile => ({
     id: key,
     name,
-    sub,
     glyph,
     on: layers[key],
     press: () => onLayersChange({ ...layers, [key]: !layers[key] }),
     layer: key,
     note: layers[key] && key === "currents" ? notes[key] : null,
-    info,
   });
   return [
     {
       id: "wind",
       name: "Wind",
-      glyph: <ChartGlyph glyph={glyphs.wind} size={14} />,
-      rule: "any",
       tiles: [
-        windPart(
-          "particles",
-          "Particles",
-          "Lines moving with it",
-          <ParticlesGlyph size={18} />,
-        ),
         {
-          ...part(
-            "live",
-            "Live wind",
-            "Measured at stations",
-            <LiveWindGlyph size={18} />,
-            { label: "About live wind", at: "wind" },
-          ),
-          isNew: true,
+          id: "wind-particles",
+          name: "Particles",
+          glyph: <ParticlesGlyph size={16} />,
+          on: wind.particles,
+          press: () => onWind({ ...wind, particles: !wind.particles }),
         },
+        part("live", "Live wind", <LiveWindGlyph size={16} />),
       ],
     },
     {
       id: "sea",
       name: "Sea",
-      glyph: <ChartGlyph glyph={glyphs.waves} size={14} />,
-      rule: "any",
       tiles: [
-        {
-          ...part(
-            "currents",
-            "Currents",
-            "Tidal streams",
-            <CurrentsGlyph size={18} />,
-            { label: "About currents", at: "currents" },
-          ),
-          isNew: true,
-        },
-        part(
-          "depths",
-          "Depths",
-          "Contours and soundings",
-          <SoundingsGlyph size={18} />,
-          { label: "About the depths", at: "key" },
-        ),
+        part("currents", "Currents", <CurrentsGlyph size={16} />),
+        part("depths", "Depths", <SoundingsGlyph size={16} />),
       ],
     },
     {
       id: "ground",
-      name: "Ground",
-      glyph: <SatelliteGlyph size={14} />,
-      rule: "a picture under the chart",
+      name: "Satellite photo",
       tiles: [
         {
           id: "satellite",
@@ -225,15 +156,14 @@ export function layerGroups({
             satellite === "low"
               ? "Satellite, low tide"
               : "Satellite, high tide",
-          sub: satellite === "low" ? "The sand bared" : "Sentinel-2",
           glyph:
             satellite === "low" ? (
-              <LowTideGlyph size={18} />
+              <LowTideGlyph size={16} />
             ) : (
-              <HighTideGlyph size={18} />
+              <HighTideGlyph size={16} />
             ),
           on: satellite !== "off",
-          // Off, then high tide, then low, then off again: one button.
+          // Off, then high tide, then low, then off again.
           press: () =>
             onSatellite(
               satellite === "off"
@@ -248,58 +178,15 @@ export function layerGroups({
     {
       id: "focus",
       name: "Round your spot",
-      glyph: <LoupeGlyph size={14} />,
-      rule: "the loupe, or nothing",
       tiles: [
         {
           id: "focus-loupe",
           name: "Loupe",
-          sub: "Headings you hold",
-          glyph: <LoupeGlyph size={18} />,
+          glyph: <LoupeGlyph size={16} />,
           on: focusStyle === "loupe",
           press: () => onFocusStyle(focusStyle === "loupe" ? "off" : "loupe"),
         },
       ],
     },
   ];
-}
-
-/** One of the rail's buttons: a layer's glyph, its name, and its switch. */
-export interface RailItem {
-  id: string;
-  name: string;
-  glyph: ReactNode;
-  on: boolean;
-  /** What it cannot draw just now, said beside its name. */
-  note?: string | null;
-  /** A word on what it is drawing, under its name: not a fault, so no dot. */
-  hint?: string | null;
-  press: () => void;
-}
-
-/**
- * The groups as the layers' rail draws them: a button a layer, with no
- * picture and no words under it. A group's "none of these" has no button of
- * its own there: pressing the layer that is on chooses it instead, as a
- * satellite tide pressed again is no image.
- */
-export function railGroups(groups: LayerGroup[]) {
-  return groups.map((group) => {
-    const none = group.tiles.find((tile) => tile.none);
-    return {
-      id: group.id,
-      name: group.name,
-      items: group.tiles
-        .filter((tile) => !tile.none)
-        .map((tile): RailItem => ({
-          id: tile.id,
-          name: tile.name,
-          glyph: tile.glyph,
-          on: tile.on,
-          note: tile.note,
-          hint: tile.hint,
-          press: tile.on && none ? none.press : tile.press,
-        })),
-    };
-  });
 }

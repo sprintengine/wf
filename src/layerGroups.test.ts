@@ -1,11 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { ChartLayers } from "../force5/src/WindMap";
-import {
-  LAYER_DEFAULTS,
-  layerGroups,
-  railGroups,
-  type LayerChoices,
-} from "./layerGroups";
+import { LAYER_DEFAULTS, layerGroups, type LayerChoices } from "./layerGroups";
 
 const LAYERS: ChartLayers = {
   depths: false,
@@ -30,29 +25,26 @@ function choices(over: Partial<LayerChoices> = {}): LayerChoices {
   };
 }
 
-const item = (rail: ReturnType<typeof railGroups>, id: string) =>
-  rail.flatMap((group) => group.items).find((entry) => entry.id === id)!;
+const item = (groups: ReturnType<typeof layerGroups>, id: string) =>
+  groups.flatMap((group) => group.tiles).find((entry) => entry.id === id)!;
 
-describe("railGroups", () => {
-  it("is the panel's groups and layers, in its order, without a group's none", () => {
+describe("layerGroups", () => {
+  it("names its groups plainly, each layer with its glyph", () => {
     const groups = layerGroups(choices());
-    const rail = railGroups(groups);
-    expect(rail.map((group) => group.name)).toEqual(
-      groups.map((group) => group.name),
-    );
-    for (const [i, group] of rail.entries())
-      expect(group.items.map((entry) => entry.id)).toEqual(
-        groups[i].tiles.filter((tile) => !tile.none).map((tile) => tile.id),
-      );
-    expect(item(rail, "focus-off")).toBeUndefined();
+    expect(groups.map((group) => group.name)).toEqual([
+      "Wind",
+      "Sea",
+      "Satellite photo",
+      "Round your spot",
+    ]);
     expect(
-      rail.every((group) => group.items.every((entry) => entry.glyph)),
+      groups.every((group) => group.tiles.every((entry) => entry.glyph)),
     ).toBe(true);
   });
 
   it("switches a chart part on and off", () => {
     const set = choices();
-    const rail = railGroups(layerGroups(set));
+    const rail = layerGroups(set);
     item(rail, "currents").press();
     expect(set.onLayersChange).toHaveBeenCalledWith({
       ...LAYERS,
@@ -79,10 +71,10 @@ describe("railGroups", () => {
     });
   });
 
-  it("switches the particles alone: the coloured wind is the dock's Wind field", () => {
+  it("switches the particles alone: the coloured wind is the Wind field", () => {
     const set = choices();
-    const rail = railGroups(layerGroups(set));
-    expect(rail[0].items.map((entry) => [entry.name, entry.on])).toEqual([
+    const rail = layerGroups(set);
+    expect(rail[0].tiles.map((entry) => [entry.name, entry.on])).toEqual([
       ["Particles", true],
       ["Live wind", false],
     ]);
@@ -93,7 +85,7 @@ describe("railGroups", () => {
     });
     // Under Wind the coloured wind is kept as it is.
     const washed = choices({ wind: { wash: true, particles: false } });
-    item(railGroups(layerGroups(washed)), "wind-particles").press();
+    item(layerGroups(washed), "wind-particles").press();
     expect(washed.onWind).toHaveBeenLastCalledWith({
       wash: true,
       particles: true,
@@ -103,7 +95,7 @@ describe("railGroups", () => {
   it("has the Live wind layer under the wind, off on the full chart until asked for", () => {
     expect(LAYER_DEFAULTS.layers.live).toBe(false);
     const set = choices();
-    const live = item(railGroups(layerGroups(set)), "live");
+    const live = item(layerGroups(set), "live");
     expect([live.name, live.on]).toEqual(["Live wind", false]);
     live.press();
     expect(set.onLayersChange).toHaveBeenCalledWith({ ...LAYERS, live: true });
@@ -111,16 +103,16 @@ describe("railGroups", () => {
 
   it("switches the loupe on, and off to the range ring", () => {
     const off = choices({ focusStyle: "off" });
-    item(railGroups(layerGroups(off)), "focus-loupe").press();
+    item(layerGroups(off), "focus-loupe").press();
     expect(off.onFocusStyle).toHaveBeenLastCalledWith("loupe");
     const on = choices({ focusStyle: "loupe" });
-    const loupe = item(railGroups(layerGroups(on)), "focus-loupe");
+    const loupe = item(layerGroups(on), "focus-loupe");
     expect(loupe.on).toBe(true);
     loupe.press();
     expect(on.onFocusStyle).toHaveBeenLastCalledWith("off");
   });
 
-  it("goes from high tide to low tide to no satellite on one button", () => {
+  it("goes from high tide to low tide to no satellite", () => {
     const steps = [
       ["off", "high", "Satellite, high tide"],
       ["high", "low", "Satellite, high tide"],
@@ -128,7 +120,7 @@ describe("railGroups", () => {
     ] as const;
     for (const [now, next, name] of steps) {
       const set = choices({ satellite: now });
-      const button = item(railGroups(layerGroups(set)), "satellite");
+      const button = item(layerGroups(set), "satellite");
       expect(button.name).toBe(name);
       expect(button.on).toBe(now !== "off");
       button.press();
@@ -137,10 +129,10 @@ describe("railGroups", () => {
   });
 
   it("has one switch for the depths, and none for the names: they are always drawn", () => {
-    const ids = railGroups(layerGroups(choices())).flatMap((group) =>
-      group.items.map((entry) => entry.id),
+    const ids = layerGroups(choices()).flatMap((group) =>
+      group.tiles.map((entry) => entry.id),
     );
-    // No Coloured wind, Tidal depth or Rain: the dock's field is those.
+    // No Coloured wind, Tidal depth or Rain: the field is those.
     expect(ids).toEqual([
       "wind-particles",
       "live",

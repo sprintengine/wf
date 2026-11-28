@@ -30,8 +30,9 @@ const ICONS: Record<FieldId, ReactNode> = {
 };
 
 /**
- * The map's dock, centred on its foot: what the map is coloured with, and
- * when. Its top row is the fields' lit chips (ui/Chip.tsx `lit`), at most one
+ * The Spot finder's map dock, centred on its foot: what the map is coloured
+ * with, and when. (The full chart chooses its field in its Layers sheet,
+ * src/LayersSheet.tsx, and has no dock.) Its top row is the fields' lit chips (ui/Chip.tsx `lit`), at most one
  * on, and the legend at its right (src/MapScales.tsx); under them, where the
  * page has one, the finder's strip of hours (src/TimeStrip.tsx): the hour in
  * words over a playhead, and the hours a finger scrubs under it. Tide, the
@@ -49,7 +50,6 @@ export default function MapDock({
   note = null,
   waveUnits = "ft",
   phone,
-  where,
   onRoom,
   children,
 }: {
@@ -63,8 +63,6 @@ export default function MapDock({
   /** Why the field draws nothing just now, said quietly in the legend. */
   note?: string | null;
   phone: boolean;
-  /** The page it is on: beside the list, or on the full chart. */
-  where: "finder" | "chart";
   /**
    * The room it takes at the map's foot, from its top to the foot of the box
    * it stands in, as it changes: the map keeps what it fits clear of it.
@@ -95,7 +93,7 @@ export default function MapDock({
       watch.disconnect();
       room.current?.(0);
     };
-  }, [where]);
+  }, []);
   const chips = useRef<HTMLDivElement>(null);
   // The chip Tab stops on: the last one the keys were on, else the one on,
   // else the first.
@@ -146,7 +144,7 @@ export default function MapDock({
     <div
       ref={dock}
       className="map-dock"
-      data-map-dock={where}
+      data-map-dock="finder"
       data-field={field}
       role="group"
       aria-label="Map"

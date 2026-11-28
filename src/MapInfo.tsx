@@ -516,7 +516,7 @@ function WeatherPart({ on, line }: { on: boolean; line: string | null }) {
       <p data-rain-line>
         {on
           ? (line ?? "Reading…")
-          : "Off. Turn it on with the map\u2019s Weather chip."}
+          : "Off. Turn on Weather under the map beside the list, or in Layers on the chart."}
       </p>
       <p>
         From DWD&rsquo;s ICON-EU model: about 6.5 km, its total cloud and its
@@ -560,7 +560,7 @@ function WavesPart({
       <p data-waves-line>
         {on
           ? (line ?? "Reading…")
-          : "Off. Turn it on with the map\u2019s Waves chip."}
+          : "Off. Turn on Waves under the map beside the list, or in Layers on the chart."}
       </p>
       {model === "ecmwf-wave" ? (
         <>
@@ -611,7 +611,7 @@ const SYMBOLS: readonly [ReactNode, string, string][] = [
   [
     <TidalDepthGlyph size={32} />,
     "A drying height",
-    "The map\u2019s Tide chip",
+    "The map\u2019s colours: Tide",
   ],
   [<CurrentsGlyph size={32} />, "A flood stream", "Layers: Currents"],
   [<SatelliteGlyph size={32} />, "A photograph inset", "Layers: Satellite"],
@@ -704,12 +704,15 @@ function StarsPart({
         {starsFrom.model === BLEND_MODEL ? (
           <Key mark={<StarGlyph size={22} />} name="The blend">
             The blend you picked: every model&rsquo;s wind, each weighted by how
-            good it is that far ahead. The map draws HARMONIE.
+            good it is that far ahead. The Spot finder&rsquo;s map draws
+            HARMONIE; the full chart draws the model picked in its Layers.
           </Key>
         ) : (
           <Key mark={<StarGlyph size={22} />} name="One model">
             {then ? `${model}, then ${then} past the end of its run` : model}:
-            the model you picked, the one the map draws, and its own forecast.
+            the model you picked, the one the Spot finder&rsquo;s map draws, and
+            its own forecast. The full chart draws a model of its own, ECMWF
+            unless you pick another in its Layers.
           </Key>
         )}
       </ul>
@@ -725,7 +728,7 @@ function StarsPart({
       <p className="mi-sm">
         Everyone starts from ours (11 · 15–22 · 35 kn). Your own four numbers,
         the shore and how you ride upwind are in Settings, in the menu at the
-        top left; your model is in Display options there. Your weight and wings
+        top right; your model is in Display options there. Your weight and wings
         never change the stars.
       </p>
       <a
@@ -766,7 +769,7 @@ function WindPart() {
             [
               <ColouredWindGlyph size={40} />,
               "Coloured wind",
-              "Its speed laid on the sea: the map\u2019s Wind chip.",
+              "Its speed laid on the sea: the map\u2019s colours, Wind.",
             ],
             [
               <ParticlesGlyph size={40} />,

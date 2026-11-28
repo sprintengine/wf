@@ -28,7 +28,7 @@
  * The navigation is one menu, in one order, wherever it is opened: the
  * forecast, your settings, help, then the site's other sections, Use with AI
  * last (force5/src/siteNav.ts). The chart's layers are not in it: they are
- * the rail beside the zoom (src/LayerRail.tsx).
+ * its Layers sheet (src/LayersSheet.tsx), from the button beside the menu's.
  */
 import { Menu, X } from "lucide-react";
 import {

@@ -954,9 +954,10 @@
   display: none;
 }
 /* A bead: every spot whose card is not in view, the same whatever the map
-   shows. A small off-white dot at low strength, a thin dark halo round it,
-   and a finger's reach all round, where the nearest bead is the one meant
-   (force5/src/lights.ts). Under the pointer or the keys it is its light pill. */
+   shows. A small dot, big enough to say a spot is there at a glance yet well
+   under a pill, a thin halo round it, and a finger's reach all round, where
+   the nearest bead is the one meant (force5/src/lights.ts). Under the pointer
+   or the keys it is its light pill. */
 .map-canvas.is-plain .lt.lt-bead:not(.lit, .sel, :focus-visible) {
   z-index: 1;
 }
@@ -966,14 +967,14 @@
 }
 .map-canvas.is-plain .lt .lt-bead-dot {
   position: absolute;
-  left: calc(50% - 2.25px);
-  top: calc(50% - 2.25px);
+  left: calc(50% - 3.5px);
+  top: calc(50% - 3.5px);
   display: block;
-  width: 4.5px;
-  height: 4.5px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: var(--map-bead);
-  box-shadow: 0 0 0 1.2px var(--map-bead-halo);
+  box-shadow: 0 0 0 1.5px var(--map-bead-halo);
   pointer-events: none;
 }
 .map-canvas.is-plain

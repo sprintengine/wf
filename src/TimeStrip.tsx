@@ -491,16 +491,15 @@ function TimeStrip(props: TimeStripProps) {
               />
             );
           })}
-          {nowX !== null && (
-            <circle
-              className="ts-now"
-              data-strip-now
-              cx={nowX}
-              cy={NOTCH_H - 3}
-              r={2}
-            />
-          )}
         </svg>
+        {/* Now: a red line down the notches and the figures. */}
+        {nowX !== null && (
+          <i
+            className="ts-now"
+            data-strip-now
+            style={{ left: nowX, top: drawHeight }}
+          />
+        )}
         <div
           className="ts-figures"
           style={{ top: drawHeight + NOTCH_H, height: FIGURE_H }}

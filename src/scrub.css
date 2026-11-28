@@ -400,8 +400,16 @@
 .ts-notch.is-past {
   opacity: 0.45;
 }
+/* Now, across the strip under the drawing: a thin line in the warning's red.
+   It slides with the hours, where the playhead stands still. */
 .ts-now {
-  fill: var(--color-ink-2);
+  position: absolute;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--color-warn);
+  pointer-events: none;
 }
 .ts-figures {
   position: absolute;

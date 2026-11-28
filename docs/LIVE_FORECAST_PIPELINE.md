@@ -272,8 +272,8 @@ after it, so an early or half-updated attempt fails cheaply and the retry picks 
 run up. Its registry age limit is 36 hours, which tolerates a day-late run published
 in the morning but still rejects a silently stalled aggregate.
 
-**Wave-height frames.** The map's Waves layer colours the sea by SWAN's wave height,
-so the scheduled job asks for frames: `deploy/local/jobs.toml` gives `mi-swan`
+**Wave-height frames.** The map's Waves layer can colour the sea by SWAN's wave height
+(ECMWF Wave's is its default, below), so the scheduled job asks for frames: `deploy/local/jobs.toml` gives `mi-swan`
 `args = ["--frames", "--frame-step", "3"]`, which the worker passes on to the adapter
 (registry `framesOnRequest`; it refuses `--frames` for any other model). Without
 `--frames` the adapter publishes the spot series alone, as it always has.
@@ -661,7 +661,8 @@ go on.
 same open data — the WAM ocean wave model coupled to IFS — and publishes the
 `kind: "wave"` bundle `weather/ecmwf-wave.json`. The 00 and 12 UTC cycles run to +360 h
 on exactly the wind control's ladder (3-hourly to +144 h, then 6-hourly), 85 frames of
-ten variables at native 0.25° on the shared 81 × 45 crop, not the wind control's wider one. `cadence.expected_hours` now
+ten variables at native 0.25° on the wind control's own wider crop (`fetch_ecmwf.BBOX`,
+30° W–2° E, 44–62° N), 129 × 73 cells. `cadence.expected_hours` now
 holds both `ecmwf` and `ecmwf-wave` to that ladder, whole or stopped early but never
 resampled, so a truncated or interpolated cadence cannot publish under either id.
 
@@ -680,7 +681,8 @@ resampled, so a truncated or interpolated cadence cannot publish under either id
   269–276 MB for the adapter and 48 MB for the worker without a bucket (about 350 MB
   with the S3 client; the container's cgroup, page cache included, peaked at
   600–610 MB). Its disk peaked at 325 MB, the GRIB it caches, and it published 3 MB:
-  149 spots' series in ten squares and the pointer, no frames. Its first run on Cloudflare
+  149 spots' series in ten squares and the pointer (before it published map frames,
+  below, and when its crop was the shared 81 × 45). Its first run on Cloudflare
   itself, the same cycle published to the bucket, took 117 s (124 container seconds,
   105 s downloading, 30 CPU seconds) and peaked at 280 MB for the adapter and 81 MB
   for the worker. Cloudflare stops a run at 1200 s, so the job's timeout is
@@ -700,6 +702,20 @@ resampled, so a truncated or interpolated cadence cannot publish under either id
   `spotCoverage[spot].nearestOffsetKm` with a sentence the UI shows. That is why the
   dock's preference is `met-office-wave`, `mi-swan`, `ibi-wave`, `gfs-wave`, then `ecmwf-wave`: this source earns
   its place by reaching 15 days, not by resolving a beach.
+- **Wave-height map frames, by default.** The map's Waves field draws ECMWF Wave's
+  height by default (force5/src/waveFrames.ts, `DEFAULT_WAVE_FRAME_MODEL`), because
+  its frames cover the whole Atlantic the chart shows, fifteen days out, where SWAN's
+  cover the sea round Ireland for six. Every run publishes a frame at every step of
+  its ladder, `frames/<HHH>.json` at hours 0, 3, …, 144, 150, …, 360 (85), in SWAN's
+  frame format: `swh` alone (`frameVariables: ["swh"]`) over the whole 129 × 73 crop,
+  rounded to 0.1 m (`framePrecision`), land and unsolved cells `null`. The frames are
+  on the series' own ladder, so the pointer declares no `frameStepHours`. They cost
+  no download, since `swh` is fetched for the series anyway: a frame is some 37 KB
+  of JSON and 4 KB compressed (1,103 of its 9,417 cells null, from a live run on
+  28 November 2026), some 3 MB a run. `--no-frames` publishes the series alone. A
+  0.25° grid leaves a cell or so by every shore unsolved, so the map carries the
+  heights in up to 40 km (`NEAREST_LIMIT_KM`, as a spot's figure reaches) where SWAN's
+  are carried 8 km.
 
 ## AWS setup checklist
 
@@ -1528,7 +1544,7 @@ weather/icon-eu-weather.json, weather/icon-eu-weather-RUN-72h-v1-HASH8/  surface
 weather/gfs-weather.json, weather/gfs-weather-RUN-384h-v1-HASH8/  GFS surface weather: rain and cloud frames + squares
 weather/gfs-wave.json, weather/gfs-wave-RUN-240h-v1-HASH8/  GFS-Wave: squares only
 weather/met-office-wave.json, weather/met-office-wave-RUN-60h-v1-HASH8/  Met Office NWS Wave: squares only
-weather/ecmwf-wave.json, weather/ecmwf-wave-RUN-360h-10v-v1-HASH8/  ECMWF Wave: squares only
+weather/ecmwf-wave.json, weather/ecmwf-wave-RUN-360h-10v-v1-HASH8/  ECMWF Wave: squares + 85 wave-height frames
 weather/blend.json, weather/blend-RUN-HOURSh-v2-HASH8/spots/SQUARE.json   every place's blend, by square; no frames
 marine/tides-STATION-FROM-TO-HASH.json     immutable tide curves + high/low events
 marine/tides.json                          current tide pointer + metadata
@@ -1609,9 +1625,10 @@ forecast checks its per-spot data as read back from its squares:
 - `wave` validates a `variables` map and a `spotSeries` per riding location, plus
   optional frames holding one array per gridded variable with `null` for land. `frames`
   may be empty when `spotSeries` is present, and `horizonHours` then declares the last
-  published hour; `frameVariables` may narrow frames to a subset of `variables`. No
-  adapter publishes wave frames any more (GFS-Wave and ECMWF Wave stopped; Irish Shelf
-  SWAN only with its opt-in `--frames`), because nothing reads them.
+  published hour; `frameVariables` may narrow frames to a subset of `variables`. Two
+  adapters publish wave frames, the wave height alone, for the map's Waves field:
+  ECMWF Wave at every step, and Irish Shelf SWAN with its opt-in `--frames`. GFS-Wave
+  stopped, because nothing reads its frames.
 - `weather` runs the same validator as `wave` for surface variables. It allows
   measurements up to 100,000 (hectopascals, millimetres, J/kg) instead of 1,000, and a
   variable may declare `"kind": "code"` for a whole code-table entry such as WMO present

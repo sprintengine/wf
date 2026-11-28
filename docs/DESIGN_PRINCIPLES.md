@@ -1324,12 +1324,14 @@ Wed") in place of its ramp, while the cards and pills keep their sky from the
 other models. The legend is the sky's ramp, night to cloud to clear, and the
 rain's beside it, a few words under each, evenly spaced and never touching.
 
-The Waves field is the wave height on the sea alone, from the Marine
-Institute's Irish Shelf SWAN, a frame every three hours, on the cards' own
-wave-height ramp (`--color-waves-*`), so a metre is the same colour on the map
-and on a card; land and the open sea past the model's grid are left clear.
-Where SWAN leaves the water by the shore unsolved, the nearest solved cell's
-height is carried in, up to 8 km, to the basemap's coast (2026-11-15). Its
+The Waves field is the wave height on the sea alone, from ECMWF Wave over
+the Atlantic (2026-11-28; before, the Marine Institute's Irish Shelf SWAN,
+which can still be drawn), a frame every three hours, then six, on the cards'
+own wave-height ramp (`--color-waves-*`), so a metre is the same colour on
+the map and on a card; land and the open sea past the model's grid are left
+clear. Where the model leaves the water by the shore unsolved, the nearest
+solved cell's height is carried in, as far as a card reads the model's figure
+(8 km for SWAN, 40 km for ECMWF), to the basemap's coast (2026-11-15). Its
 legend reads "Metres" with 0, 1, 2, 3 and 5+. Its chip stands only while the
 model's pointer lists frames, as the page finds once it is idle; the source is
 named in About the map, never in the dock. This replaces, in 2026-11-07, the
@@ -1712,3 +1714,15 @@ what is on screen glides to its new place over the same half second. A
 day's width with the night hidden is a whole day's lit hours, so it no
 longer changes with the model. With less motion asked for, the new model is
 drawn at once, still in place.
+
+**2026-11-28 — Waves on the map cover the Atlantic, from ECMWF Wave.** The
+owner saw the Waves field cover little more than the east coast: SWAN's
+frames are a crop of the sea round Ireland, 11° W to 5° W, while the chart
+reaches 30° W. ECMWF Wave now publishes wave-height frames over the ECMWF
+wind's own box, 30° W to 2° E and 44° N to 62° N, at every step of its
+fifteen days, and the Waves field draws them by default. Its 0.25° cells are
+some 25 km, so by the shore it is the open sea's height, not the beach's: the
+cell by every coast is land to it, and its heights are carried in up to
+40 km, as far as a card reads its figure, to the basemap's coast. SWAN's finer
+frames can still be drawn in its place (src/useWaves.ts takes the model), and
+About the map names the model drawn.

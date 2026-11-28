@@ -1026,6 +1026,18 @@ pills and legends and the finder's bars and the chart's scrub bar included.
 Tide and depth stay in metres, and so does the wave climate under The spot,
 whose numbers are from a different source and its own size classes.
 
+**2026-11-28 — The wave's face leads, the swell beside it.** Riders read a
+sea in face height, so wherever the sea is shown the face it stands up to on
+the beach comes first, "3–4 ft face", and the sea it comes from beside it,
+"2 ft @ 10 s swell" (`force5/src/waveFace.ts`; the formula and its limits in
+docs/STAR_RATINGS.md). The Waves card on a spot page leads with the face, the
+swell, its way and the water on the line under it; the hour's card in the
+Waves graph ends with the face under the sea; the phone's tag reads both; the
+table has a Face column before Waves. The map's wave pill has room for one
+figure and gives the face's range with the period raised ("↙ 3–4ft ¹⁰s"); the
+phone's peek gives the face, then the swell on a quieter line. The graph's
+own figures stay the sea's height, as its line is.
+
 **2026-11-09 — The now band is short, and the graphs carry their own days.**
 The owner asked for "a couple of small cards" and "a little version of our
 satellite image". The Stars now, Wind now and Waves now cards and the picture
@@ -1204,8 +1216,8 @@ bar has Chart) and the line at its foot.
 
 Every card shows four rows, whatever the map shows: Wind, Waves, Sky and Stars.
 Waves is the sea's height hour by hour on its own ramp (`--color-waves-*`, pale
-green to indigo, re-themed so the high end stays strongest), its metres every
-three hours. Sky is the cloud, the sun's yellow at a clear sky to grey under a
+green to indigo, re-themed so the high end stays strongest), with the wave's
+face on the beach every three hours (the middle of the range the pills give). Sky is the cloud, the sun's yellow at a clear sky to grey under a
 full cover (`--color-sky-*`, which mean the weather and do not re-theme), with
 the air's temperature on it and the rain as a strip of the weather's rain blue
 along its foot. Water the open sea's waves do not reach (a lake, a lough, a

@@ -109,6 +109,13 @@ import {
 import { RatingTip } from "../../../ui/RatingTip";
 import { starsText } from "../../../force5/src/stars";
 import { waveStars, type WaveRating } from "../../../force5/src/waveStars";
+import {
+  faceFigure,
+  faceText,
+  seaFace,
+  swellText,
+  type Face,
+} from "../../../force5/src/waveFace";
 import { warningName } from "../Warnings";
 import { noticeWords, restrictionShort } from "../WaterQuality";
 import { NO_RING, RING, tv } from "../../../ui/tv";
@@ -546,6 +553,12 @@ function useHeights() {
     text: (m: number) => waveText(m, units),
     /** A range with its unit: "1–3 ft". */
     range: (low: number, high: number) => waveRange(low, high, units),
+    /** The wave's face as a figure: "3–4" or "0.9–1.2" (force5/src/waveFace.ts). */
+    faceFigure: (face: Face) => faceFigure(face, units),
+    /** The face with its unit: "3–4 ft face". */
+    face: (face: Face) => faceText(face, units),
+    /** The sea it comes from, with its period: "2 ft @ 10 s swell". */
+    swell: (m: number, period: number | null) => swellText(m, period, units),
     unit: units,
   };
 }
@@ -776,6 +789,21 @@ export function SpotReport({
               windFrom: r.hour.wind?.direction_deg ?? null,
               facing,
             })
+          : null;
+      }),
+    [rows, seaShown, facing],
+  );
+  // The wave's face on the beach at each row (force5/src/waveFace.ts): the
+  // figure the Waves card and the hour's card lead with.
+  const waveFaces = useMemo(
+    () =>
+      rows.map((_, i) => {
+        const w = seaShown?.rows[i];
+        return w && w.heightM !== null
+          ? seaFace(
+              { height: w.heightM, period: w.periodS, direction: w.from },
+              facing,
+            )
           : null;
       }),
     [rows, seaShown, facing],
@@ -1084,6 +1112,7 @@ export function SpotReport({
                     seaShown && heroIndex >= 0 ? seaShown.rows[heroIndex] : null
                   }
                   waveRating={heroIndex >= 0 ? waveRated[heroIndex] : null}
+                  waveFace={heroIndex >= 0 ? waveFaces[heroIndex] : null}
                   hasWaves={seaShown !== null}
                   sea={forecast.sea_temperature}
                   now={now}
@@ -1139,6 +1168,7 @@ export function SpotReport({
                 blend={blend}
                 waves={seaShown}
                 waveRated={waveRated}
+                waveFaces={waveFaces}
                 waveModel={waveModel}
                 current={current}
                 rain={rain}
@@ -1167,6 +1197,7 @@ export function SpotReport({
                 rider={rider}
                 rated={!point}
                 rain={rain}
+                facing={facing}
               />
             )}
             {!wide && (
@@ -1501,6 +1532,7 @@ function HourCards({
   at,
   waves,
   waveRating,
+  waveFace,
   hasWaves,
   sea,
   now,
@@ -1521,6 +1553,8 @@ function HourCards({
   waves: WaveRow | null;
   /** The hour's wave stars, or null where it is not rated. */
   waveRating: WaveRating | null;
+  /** The hour's wave face on the beach, or null with no sea read. */
+  waveFace: Face | null;
   /** Whether the place has waves at all (water the open sea reaches). */
   hasWaves: boolean;
   sea: SpotSea | null;
@@ -1667,18 +1701,22 @@ function HourCards({
               <PipRow n={waveRating.stars} waves />
             )}
           </div>
-          <div className={s.cardFigure()} data-card-figure="waves">
+          <div
+            className={s.cardFigure()}
+            data-card-figure="waves"
+            title={
+              waveFace && !waveFace.shoaled
+                ? "No period given: the face is the sea's own height"
+                : undefined
+            }
+          >
             {hasWaves ? (
-              waves?.heightM == null ? (
+              waves?.heightM == null || !waveFace ? (
                 "–"
               ) : (
                 <>
-                  {heights.figure(waves.heightM)}{" "}
-                  <span className={s.cardUnit()}>
-                    {heights.unit}
-                    {waves.periodS != null &&
-                      ` · ${Math.round(waves.periodS)} s`}
-                  </span>
+                  {heights.faceFigure(waveFace)}{" "}
+                  <span className={s.cardUnit()}>{heights.unit} face</span>
                 </>
               )
             ) : (
@@ -1693,8 +1731,16 @@ function HourCards({
           <span className={s.cardLine()} data-card-line="waves">
             {hasWaves ? (
               <>
+                {waves?.heightM != null && (
+                  <span data-card-swell>
+                    {heights.swell(waves.heightM, waves.periodS)}
+                  </span>
+                )}
+                {waves?.heightM != null && waves.from != null && " · "}
                 {waves?.from != null && compass(waves.from)}
-                {waves?.from != null && sea && " · "}
+                {(waves?.heightM != null || waves?.from != null) &&
+                  sea &&
+                  " · "}
                 {seaWords}
                 {waves?.heightM == null &&
                   waves?.from == null &&
@@ -2112,6 +2158,7 @@ function Graph({
   blend,
   waves,
   waveRated,
+  waveFaces,
   waveModel,
   current,
   rain,
@@ -2162,6 +2209,8 @@ function Graph({
   waves: WaveWeek | null;
   /** Each row's wave stars (`useWaveStars`), or null where it is not rated. */
   waveRated: readonly (WaveRating | null)[];
+  /** Each row's wave face on the beach, or null with no sea read. */
+  waveFaces: readonly (Face | null)[];
   /** The rider's wave model, or null for the finest at each hour. */
   waveModel: string | null;
   current: SpotCurrents;
@@ -2997,9 +3046,11 @@ function Graph({
   };
   const tagFigures = (at: Section, r: SpotRow): string => {
     if (at === "waves") {
-      const w = waves?.rows[rows.indexOf(r)];
-      if (!w || w.heightM === null) return "";
-      return `${heights.text(w.heightM)}${w.periodS !== null ? ` ${Math.round(w.periodS)} s` : ""}`;
+      const i = rows.indexOf(r);
+      const w = waves?.rows[i];
+      const face = waveFaces[i];
+      if (!w || w.heightM === null || !face) return "";
+      return `${heights.face(face)} · ${heights.swell(w.heightM, w.periodS)}`;
     }
     const atNow = r === rowAt(rows, now) ? nowMeasured : null;
     const kn = atNow ? atNow.reading.windKn : r.hour.wind?.wind_kn;
@@ -3493,6 +3544,7 @@ function Graph({
   const waveLabel = (band: WaveBand, r: SpotRow): React.ReactNode => {
     const w = waves?.rows[rows.indexOf(r)] ?? null;
     const rating = waveRated[rows.indexOf(r)];
+    const face = waveFaces[rows.indexOf(r)];
     const head = cardHead(
       rating?.stars ? (
         <Stars n={rating.stars} size={11} waves />
@@ -3581,6 +3633,14 @@ function Graph({
           aside={w.periodS !== null ? `${Math.round(w.periodS)} s` : ""}
           data-card-total
         />
+        {face && (
+          <CardRow
+            total
+            name="Face on the beach"
+            figure={`${heights.faceFigure(face)} ${heights.unit}`}
+            data-card-row="face"
+          />
+        )}
         {band === "waves" &&
           w.lowM !== null &&
           w.highM !== null &&
@@ -6010,6 +6070,7 @@ function HourTable({
   rider,
   rated,
   rain,
+  facing,
   switcher,
   aside = null,
   modelTabs = null,
@@ -6024,6 +6085,8 @@ function HourTable({
   /** False at a point on the open water: no stars, no wing, no launch. */
   rated: boolean;
   rain: ReadonlyMap<number, number>;
+  /** The beach's seaward bearing, for the wave's face, or null. */
+  facing: number | null;
   /** The Graph | Table switch, at the Wind heading's right, as over the graphs. */
   switcher: React.ReactNode;
   /** In the Wind heading, before the switch: a phone's Model & rows button. */
@@ -6062,6 +6125,7 @@ function HourTable({
               {rated && (
                 <th className={s.th({ className: s.narrow() })}>Wing</th>
               )}
+              <th className={s.th()}>Face {heights.unit}</th>
               <th className={s.th()}>Waves {heights.unit}</th>
               <th className={s.th({ className: s.narrow() })}>Period</th>
               {turns.length > 0 && <th className={s.th()}>Tide</th>}
@@ -6128,6 +6192,20 @@ function HourTable({
                         : "–"}
                     </td>
                   )}
+                  <td className={s.td()} data-face-cell>
+                    {r.hour.waves?.height_m == null
+                      ? "–"
+                      : heights.faceFigure(
+                          seaFace(
+                            {
+                              height: r.hour.waves.height_m,
+                              period: r.hour.waves.period_s,
+                              direction: r.hour.waves.direction_deg,
+                            },
+                            facing,
+                          ),
+                        )}
+                  </td>
                   <td className={s.td()}>
                     {r.hour.waves?.height_m == null
                       ? "–"

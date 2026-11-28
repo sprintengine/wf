@@ -1,11 +1,11 @@
-"""ECMWF IFS wave open data: an Ireland wave bundle on the same box as the wind.
+"""ECMWF IFS wave open data: an Ireland wave bundle on the ECMWF wind's own box.
 
 The `wave` stream of ECMWF's open data is the IFS-coupled WAM ocean wave model,
 published at 0.25° with no API key, at the 00 and 12 UTC cycles on exactly the
 ladder the wind control uses: 3-hourly to +144h, then 6-hourly to +360h. The
 client handles `stream="wave"` with no special casing — verified against the live
-index on 17 September 2026 — so the whole adapter is the wind importer's crop and
-frame contract plus a land mask.
+index on 17 September 2026 — so the whole adapter is the ECMWF wind importer's crop
+(fetch_ecmwf.BBOX, 30°W–2°E, 44–62°N) and frame contract plus a land mask.
 
 Ten variables are published. `swh`/`mwd`/`mwp`/`pp1d` describe the whole sea.
 The six band heights `h1012`…`h2530` are the significant wave height carried by
@@ -22,6 +22,12 @@ Unlike the wind fields, a wave field is undefined over land: the grid carries a
 bitmap and the cells the model did not solve arrive as its missing value. Those
 are published as `null`, never zero, and a riding location whose own cell is dry
 is read from the nearest cell the model did solve, with the offset recorded.
+
+Map frames carry the wave height alone, at every step of the run, over the whole
+crop: the map's Waves field draws them (force5/src/waveFrames.ts) in the same
+format as Irish Shelf SWAN's frames, so one reader serves both. They cost no
+download, since `swh` is fetched for the spot series anyway, and are small: some
+9,400 cells a frame, rounded to `framePrecision`. `--no-frames` leaves them out.
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -34,10 +40,10 @@ import eccodes as ec
 import numpy as np
 
 from cadence import ECMWF_HOURS, ecmwf_ladder
-from fetch_ecmwf import SOURCE_URL, client
+from fetch_ecmwf import BBOX, SOURCE_URL, client
 from fetch_forecast import ROOT, decode_handle, load_spots, published_in_bucket, spots_file
 from registry import UNCHANGED_EXIT
-from rundir import write_run
+from rundir import frame_name, json_body, write_file, write_run
 import timing
 
 MODEL = "ecmwf-wave"
@@ -80,6 +86,11 @@ BANDS = {
     for index, (low, high) in enumerate(BAND_SECONDS)
 }
 ALL_VARIABLES = {**SEA, **BANDS}
+# What a map frame carries, and what its values are rounded to in their own units
+# (`framePrecision`): a tenth of a metre, as Irish Shelf SWAN's frames, finer than
+# the map's colours can show.
+FRAME_VARIABLES = ("swh",)
+FRAME_PRECISION = {"swh": 0.1}
 BY_ID = {entry["id"]: name for name, entry in ALL_VARIABLES.items()}
 # What the live 0.25° wave headers say, read on 17 September 2026.
 IDENTITY = {"centre": "ecmf", "marsClass": "od", "marsStream": "wave", "dataType": "fc"}
@@ -185,7 +196,7 @@ def decode(path, run, hour, variables, layout=None):
                 raise
             (fields[name], masks[name]), layout, _ = decode_handle(
                 handle, name, run, hour, layout, validate=validate_metadata,
-                convert=lambda field, array: crop_values(field, array, missing))
+                convert=lambda field, array: crop_values(field, array, missing), bbox=BBOX)
     if set(fields) != set(variables):
         raise ValueError(f"Missing ECMWF wave parameter: "
                          f"{sorted(set(variables) - set(fields))}")
@@ -195,6 +206,26 @@ def decode(path, run, hour, variables, layout=None):
     # carries metres, seconds and degrees, declared per variable instead.
     layout[2].pop("units", None)
     return fields, masks, layout
+
+
+def frame_values(values, step):
+    """A published field rounded to a frame's precision, as briefly as JSON writes it."""
+    digits = round(-math.log10(step))
+    output = []
+    for value in values:
+        if value is None:
+            output.append(None)
+            continue
+        value = round(value, digits)
+        output.append(int(value) if value.is_integer() else value)
+    return output
+
+
+def frame_for(run, hour, valid, grid, fields):
+    """One map frame: the run's identity and grid, and each frame variable's cells."""
+    return {"model": MODEL, "run": run, "hour": hour, "validTime": valid, "grid": grid,
+            **{name: frame_values(fields[name], FRAME_PRECISION[name])
+               for name in FRAME_VARIABLES}}
 
 
 def spot_plans(grid, wet, spots):
@@ -302,6 +333,9 @@ def parse_args(argv=None):
                              "(3-hourly to +144h, then 6-hourly to +360h)")
     parser.add_argument("--no-bands", dest="bands", action="store_false",
                         help="Skip the six period-band heights, halving the download")
+    parser.add_argument("--no-frames", dest="frames", action="store_false",
+                        help="Publish the spot series alone, without the wave-height map "
+                             "frames")
     parser.add_argument("--workers", type=int, default=3, help="Concurrent ranged downloads")
     args = parser.parse_args(argv)
     if args.hours not in ECMWF_HOURS[1:]:
@@ -320,11 +354,14 @@ def cadence_for(hours):
     return [{"throughHour": last, "stepHours": 3}]
 
 
-def manifest_for(run, run_time, hours, variables, grid, series, coverage):
+def manifest_for(run, run_time, hours, variables, grid, series, coverage, frames=()):
     ranges = cadence_for(hours)
     if ecmwf_ladder(ranges) != tuple(hours):
         raise ValueError("Published hours are not the ladder the manifest declares")
-    return {
+    frames = list(frames)
+    if frames and [frame["hour"] for frame in frames] != list(hours):
+        raise ValueError("Map frames must be at every published hour")
+    manifest = {
         "schemaVersion": 1, "kind": "wave", "model": MODEL, "modelName": "ECMWF Wave",
         "provider": "ECMWF", "modelDetail": "IFS-coupled WAM ocean wave forecast",
         "resolutionKm": None, "resolutionLabel": "0.25° open-data grid", "run": run,
@@ -333,9 +370,9 @@ def manifest_for(run, run_time, hours, variables, grid, series, coverage):
         "stepHours": ranges[0]["stepHours"], "stepRanges": ranges, "grid": grid,
         "variables": {name: {key: ALL_VARIABLES[name][key] for key in PUBLISHED}
                       for name in variables},
-        # No map frames: nothing reads a wave grid yet, and the spot series is the
-        # product (docs/TILING_DESIGN.md). The horizon is stated instead.
-        "frames": [], "horizonHours": hours[-1],
+        # Frames, when published, are at every hour of the ladder and carry the
+        # wave height alone; the horizon is stated either way.
+        "frames": frames, "horizonHours": hours[-1],
         "spotSeries": series, "spotCoverage": coverage,
         "directionConvention": DIRECTION_CONVENTION, "partitionNote": BAND_NOTE,
         "processing": (
@@ -351,7 +388,11 @@ def manifest_for(run, run_time, hours, variables, grid, series, coverage):
             f"{NEAREST_LIMIT_KM:g} km, unchanged and with the offset recorded in "
             "spotCoverage; directions are interpolated as unit vectors, never as degrees. "
             "At 0.25° a bay is several cells wide at best: this model has no refraction "
-            "round a headland, no breaking waves and no idea that a beach is sheltered."),
+            "round a headland, no breaking waves and no idea that a beach is sheltered. "
+            + (f"Map frames carry the wave height (swh) alone, over the whole crop at every "
+               f"published step, rounded to {FRAME_PRECISION['swh']:g} m; land and unsolved "
+               "cells are null." if frames else
+               "No map frames are published in this run: the spot series is the product.")),
         "sourceUrl": SOURCE_URL,
         "attribution": f"© {run_time.year} European Centre for Medium-Range Weather "
         "Forecasts (ECMWF). This service is based on data and products of the European "
@@ -361,6 +402,10 @@ def manifest_for(run, run_time, hours, variables, grid, series, coverage):
         "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
         "termsUrl": "https://apps.ecmwf.int/datasets/licences/general/",
     }
+    if frames:
+        manifest["frameVariables"] = list(FRAME_VARIABLES)
+        manifest["framePrecision"] = dict(FRAME_PRECISION)
+    return manifest
 
 
 def main(argv=None):
@@ -418,11 +463,17 @@ def main(argv=None):
     signature, grid = decoded[0][2][0], decoded[0][2][2]
     plans = spot_plans(grid, decoded[0][1]["swh"], spots)
     series = {spot["id"]: [] for spot in spots}
+    frames = []
     for hour in hours:
         fields, masks, layout = decoded[hour]
         if layout[0] != signature or layout[2] != grid:
             raise ValueError("ECMWF wave grid changed within the run")
         valid = (run_time + timedelta(hours=hour)).isoformat().replace("+00:00", "Z")
+        if args.frames:
+            # Into the run's staging directory; write_run hashes and names it.
+            name = frame_name(prefix, hour, "json")
+            write_file(output / name, json_body(frame_for(run, hour, valid, grid, fields)))
+            frames.append({"hour": hour, "validTime": valid, "url": f"weather/{name}"})
         for spot in spots:
             plan = plans[spot["id"]]
             series[spot["id"]].append({"hour": hour, "validTime": valid, "values": {
@@ -432,13 +483,15 @@ def main(argv=None):
     coverage = {spot["id"]: coverage_for(
         plans[spot["id"]], series[spot["id"]][0]["values"]["swh"] is not None)
         for spot in spots}
-    manifest = manifest_for(run, run_time, hours, variables, grid, series, coverage)
+    manifest = manifest_for(run, run_time, hours, variables, grid, series, coverage, frames)
     # Only this final write advances the published snapshot.
     write_run(output, f"{MODEL}.json", manifest, prefix, spots)
     modes = [plans[spot["id"]]["mode"] for spot in spots]
     transferred = sum(path.stat().st_size for path in cache.glob("*.grib2"))
-    print(f"Published {len(hours)} ECMWF wave steps to {output / (MODEL + '.json')}; "
-          f"{modes.count('bilinear')} of {len(spots)} spots read directly, "
+    framed = (f", with map frames of {grid['width']} x {grid['height']} cells"
+              if frames else "")
+    print(f"Published {len(hours)} ECMWF wave steps{framed} to "
+          f"{output / (MODEL + '.json')}; {modes.count('bilinear')} of {len(spots)} spots read directly, "
           f"{modes.count('nearest')} from the nearest solved cell, "
           f"{modes.count('none')} with no wave data; "
           f"{transferred / 1e6:.1f} MB of source GRIB cached under {cache}", flush=True)

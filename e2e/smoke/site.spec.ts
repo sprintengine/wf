@@ -56,17 +56,20 @@ test("the chart draws every riding place and reads this deployment's forecast", 
     }, url);
     expect(answer, url).toEqual({ status: 200, json: true });
   }
-  // A first visit is the chart alone, the scrub bar a plain timeline; a
-  // spot brings its week, the wind drawn along it.
-  await expect(page.locator(".scrub .sb-name")).toHaveCount(0);
+  // The chart's foot is a time scrubber alone; a spot chosen brings its
+  // small card, its wind read from this deployment's forecast.
   if (manifests.length) {
+    await expect(page.locator(".scrub")).toBeVisible({ timeout: 30000 });
+    await expect(page.locator(".scrub [data-now]")).toHaveCount(1);
     await page.goto("/?spot=brandon");
-    await expect(page.locator(".scrub[data-ready]")).toBeVisible({
-      timeout: 30000,
-    });
-    await expect(
-      page.locator('.scrub [data-curve="wind"] .sb-line'),
-    ).toHaveAttribute("d", /^M/, { timeout: 30000 });
+    const card = page.locator(
+      '.map-panel .spot-peek[data-spot-peek="brandon"]',
+    );
+    await expect(card).toBeVisible({ timeout: 30000 });
+    await expect(card.locator("[data-peek-open]")).toHaveAttribute(
+      "href",
+      /\/spot\/brandon/,
+    );
   }
   expect(errors).toEqual([]);
 });

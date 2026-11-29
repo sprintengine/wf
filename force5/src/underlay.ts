@@ -56,6 +56,12 @@ export interface Picture extends PictureBox {
 
 /** Hidden after a new frame, the kept picture is drawn again this long after the last. */
 export const REDRAW_MS = 400;
+/**
+ * Replaced by a wider picture of the field's own, the kept one is let go this
+ * long after: MapLibre loads the field's new image a frame or two after it is
+ * given, and till then the old one under it is all that covers the edges.
+ */
+export const LET_GO_MS = 250;
 
 /**
  * Whether `kept` stays under `next` rather than `next` taking its place: when
@@ -248,7 +254,13 @@ export function createUnderlay(
       top = picture;
       if (!keepsUnder(kept, picture)) {
         kept = picture;
-        hide();
+        window.clearTimeout(timer);
+        timer = shown
+          ? window.setTimeout(() => {
+              timer = 0;
+              if (kept === picture) hide();
+            }, LET_GO_MS)
+          : 0;
       } else if (kept.frame === picture.frame) {
         window.clearTimeout(timer);
         timer = 0;

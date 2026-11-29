@@ -68,8 +68,8 @@ export const isWaveFrameModel = (value: unknown): value is WaveFrameModel =>
 
 /** The variable the frames carry. */
 export const WAVE_FRAME_VARIABLE = "swh";
-/** The importer's bound on a published wave height, in metres. */
-export const MAX_WAVE_HEIGHT_M = 25;
+/** The importers' bound on a published wave height, in metres: ECMWF Wave's (SWAN's is 25). */
+export const MAX_WAVE_HEIGHT_M = 30;
 /** How long a read pointer is kept before it is asked for again. */
 export const WAVE_POINTER_MS = 5 * 60000;
 

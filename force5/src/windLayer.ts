@@ -93,8 +93,9 @@ const WASH_SEA = 0.92;
 const WASH_LAND = 0.5;
 const WASH_UNKNOWN = 0.7;
 
-/** What a wash pictures: the model and the hour. */
-const frameKey = (frame: Frame) => `${frame.model}|${frame.validTime}`;
+/** What a wash pictures: the model, its run and the hour. */
+const frameKey = (frame: Frame) =>
+  `${frame.model}|${frame.run}|${frame.validTime}`;
 const merc = (lat: number) =>
   Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
 

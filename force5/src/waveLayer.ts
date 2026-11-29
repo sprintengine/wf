@@ -191,6 +191,8 @@ export function hideWaves(map: MapLibreMap) {
   if (state) {
     state.view = null;
     state.under.hide();
+    // Shown again, it is painted afresh, the kept picture under it with it.
+    state.painted = "";
   }
   hideImage(map, WAVE_LAYER);
   mark(map, null);

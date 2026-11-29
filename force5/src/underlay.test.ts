@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import {
+  LET_GO_MS,
   REDRAW_MS,
   coveredBy,
   createUnderlay,
@@ -192,6 +193,9 @@ describe("the underlay on the map", () => {
     const again = picture("a", 6, IRELAND);
     underlay.painted(again);
     expect(underlay.kept).toBe(again);
+    // Kept under it while the field's new image loads, then let go.
+    expect(underlay.shown).toBe(true);
+    vi.advanceTimersByTime(LET_GO_MS);
     expect(underlay.shown).toBe(false);
     expect(visible("wind-wash-under")).toBe(false);
   });

@@ -1,5 +1,5 @@
 import {
-  FIELD_KEY,
+  CHART_FIELD_KEY,
   expect,
   scrubBar,
   setField,
@@ -91,10 +91,10 @@ async function open(page: Page, ranges: boolean) {
         headers: { "content-type": "application/octet-stream" },
       });
     });
-  // Tide on the map: the tidal depth is drawn.
+  // Tide on the chart's map, which opens on Wind: the tidal depth is drawn.
   await page.addInitScript(
     (key) => localStorage.setItem(key, "tide"),
-    FIELD_KEY,
+    CHART_FIELD_KEY,
   );
   // No flights and no drifting arrows: the same chart, photographed twice,
   // is the same picture.

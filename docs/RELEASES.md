@@ -91,6 +91,13 @@ created with `images.json` (the three digests) and `site.tar.gz`, and the images
 `:nightly` tag moves. Only the newest seven nightly releases are kept; their tags
 stay.
 
+Acceptance fetches HARMONIE and GFS for real. When Met Éireann's data portal is
+down, every nightly and staging fails on HARMONIE whatever the release holds. A
+dispatched nightly or release can then set *acceptance models* to `gfs`: do that
+only while the outage lasts, and only for a release that leaves the HARMONIE
+importer alone (`git diff <production tag> -- force5/ingest`). Scheduled
+nightlies always fetch both.
+
 ## A release
 
 Two buttons, with you in between. Both are *Actions → Release → Run workflow*.

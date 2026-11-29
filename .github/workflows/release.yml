@@ -87,6 +87,14 @@ on:
         required: false
         default: ""
         type: string
+      acceptance_models:
+        description: "nightly and release: the models acceptance fetches for real. Drop HARMONIE only while Met Éireann is down and the release leaves its importer alone"
+        required: true
+        default: harmonie gfs
+        type: choice
+        options:
+          - harmonie gfs
+          - gfs
 
 # Two queues, neither cancelling: a cancelled release can leave a half-moved tag.
 # Release and promote share one, so a promote never runs beside a staging.
@@ -416,6 +424,8 @@ jobs:
       - name: Marketplace API image smoke
         run: scripts/release/market-image-smoke.sh "$(cat digests/market)"
       - name: Real forecasts, a bucket and a browser
+        env:
+          ACCEPTANCE_MODELS: ${{ inputs.acceptance_models }}
         run: scripts/release/acceptance.sh "$(cat digests/forecast)" "$(cat digests/web)"
       - name: Keep the report
         if: failure()
@@ -787,6 +797,8 @@ jobs:
           scripts/release/web-image-smoke.sh "$(jq -r .images.web images.json)"
           scripts/release/market-image-smoke.sh "$(jq -r .images.market images.json)"
       - name: Real forecasts, a bucket and a browser
+        env:
+          ACCEPTANCE_MODELS: ${{ inputs.acceptance_models }}
         run: scripts/release/acceptance.sh "$(jq -r .images.forecast images.json)" "$(jq -r .images.web images.json)"
       - name: Deploy the site to staging
         if: env.PAGES_PROJECT != ''

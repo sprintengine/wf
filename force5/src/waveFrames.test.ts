@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { pointerOf, testGrid, waveManifest } from "./testing";
 import {
+  MAX_WAVE_HEIGHT_M,
   validateWaveFrame,
   waveFrameAt,
   waveFrameManifest,
@@ -224,7 +225,7 @@ describe("a wave frame", () => {
       { ...good, grid: { ...good.grid, width: 4, height: 1 } },
       { ...good, swh: [1, 2, 3] },
       { ...good, swh: [-0.1, 0, 0, 0] },
-      { ...good, swh: [26, 0, 0, 0] },
+      { ...good, swh: [MAX_WAVE_HEIGHT_M + 1, 0, 0, 0] },
       { ...good, swh: [1.25, 0, 0, 0] },
       { ...good, swh: [NaN, 0, 0, 0] },
       { ...good, swh: ["1", 0, 0, 0] as unknown as number[] },

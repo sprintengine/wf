@@ -1246,6 +1246,8 @@ export default function App() {
       savePrefs(next);
       return next;
     });
+  /** The model last picked in the chart's Layers, while it may be loading. */
+  const chartPick = useRef<string | null>(null);
   /** The chart's own model, picked in its Layers sheet; the stars keep the rider's. */
   const setChartModel = (id: ChartModel) =>
     setPrefs((was) => {
@@ -1260,6 +1262,7 @@ export default function App() {
    * the chart's choice on the model still drawn.
    */
   const pickChartModel = (id: ModelId, wanted?: string) => {
+    chartPick.current = id;
     setChartModel(id);
     if (pageRef.current === "chart")
       void chooseModel(id, wanted, (shown) => {
@@ -1281,10 +1284,13 @@ export default function App() {
   // own pick failed on the finder, they are put back on the model still drawn
   // (`stayOn`); a move between the pages changes nobody's choice.
   const mapModelWas = useRef({ model: mapModel, page });
+  const [riderRetry, setRiderRetry] = useState(0);
   useEffect(() => {
+    // Not yet moved on while the first frame is still on its way: a page
+    // left before it came is still the page the switch is from.
+    if (!manifest || !frame) return;
     const was = mapModelWas.current;
     mapModelWas.current = { model: mapModel, page };
-    if (!manifest || !frame) return;
     if (manifest.model === mapModel) {
       // Back to the page whose model is drawn while another was on its way:
       // that one is not wanted now.
@@ -1297,8 +1303,18 @@ export default function App() {
     }
     if (pendingModel === mapModel) return;
     const ridersPick = page === "finder" && was.page === "finder";
-    void chooseModel(mapModel, undefined, ridersPick ? stayOn : undefined);
-  }, [mapModel, page, !!frame]);
+    void chooseModel(
+      mapModel,
+      undefined,
+      ridersPick
+        ? stayOn
+        : page === "finder"
+          ? // Back from the chart, its model still drawn while the stars
+            // rate the rider's: try the rider's again in a while.
+            () => window.setTimeout(() => setRiderRetry((v) => v + 1), 30000)
+          : undefined,
+    );
+  }, [mapModel, page, !!frame, riderRetry]);
   /**
    * A tile of the run on screen could not be read — one the map needs for the
    * view, or one of a bare point's hours: the run may have been replaced and
@@ -3338,10 +3354,17 @@ export default function App() {
                     <button
                       onClick={() => {
                         modelRequest.current?.abort();
-                        setPendingModel(null);
-                        // The chart's choice goes back to the model drawn.
-                        if (manifest && isChartModel(manifest.model))
+                        // A pick in Layers cancelled: the chart's choice goes
+                        // back to the model drawn. The switch made on opening
+                        // the chart changes nobody's choice.
+                        if (
+                          chartPick.current === pendingModel &&
+                          manifest &&
+                          isChartModel(manifest.model)
+                        )
                           setChartModel(manifest.model);
+                        chartPick.current = null;
+                        setPendingModel(null);
                       }}
                     >
                       Cancel

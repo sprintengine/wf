@@ -210,7 +210,7 @@ export const css = {
   "map-pill-lit-cloud": "#9a9aa2",
   "map-pill-lit-night": "#6b6b74",
   "map-pill-lit-off": "#d43a2c",
-  "map-bead": "rgba(58, 58, 64, 0.5)",
+  "map-bead": "rgba(58, 58, 64, 0.58)",
   "map-bead-halo": "rgba(255, 255, 255, 0.8)",
   "color-photo-line": "#ffffff",
   "color-photo-shade": "#06080a",

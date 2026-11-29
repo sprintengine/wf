@@ -95,8 +95,10 @@ Acceptance fetches HARMONIE and GFS for real. When Met Éireann's data portal is
 down, every nightly and staging fails on HARMONIE whatever the release holds. A
 dispatched nightly or release can then set *acceptance models* to `gfs`: do that
 only while the outage lasts, and only for a release that leaves the HARMONIE
-importer alone (`git diff <production tag> -- force5/ingest`). Scheduled
-nightlies always fetch both.
+importer alone (`git diff <production tag> -- force5/ingest`). The site cannot
+boot without HARMONIE, so acceptance then copies production's current HARMONIE
+run into its volume (`scripts/release/seed_from_production.py`) and draws that.
+Scheduled nightlies always fetch both.
 
 ## A release
 

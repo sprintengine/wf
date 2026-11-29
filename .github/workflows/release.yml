@@ -426,6 +426,7 @@ jobs:
       - name: Real forecasts, a bucket and a browser
         env:
           ACCEPTANCE_MODELS: ${{ inputs.acceptance_models }}
+          ACCEPTANCE_SEED_URL: ${{ vars.PRODUCTION_FORECAST_BASE_URL }}
         run: scripts/release/acceptance.sh "$(cat digests/forecast)" "$(cat digests/web)"
       - name: Keep the report
         if: failure()
@@ -799,6 +800,7 @@ jobs:
       - name: Real forecasts, a bucket and a browser
         env:
           ACCEPTANCE_MODELS: ${{ inputs.acceptance_models }}
+          ACCEPTANCE_SEED_URL: ${{ vars.PRODUCTION_FORECAST_BASE_URL }}
         run: scripts/release/acceptance.sh "$(jq -r .images.forecast images.json)" "$(jq -r .images.web images.json)"
       - name: Deploy the site to staging
         if: env.PAGES_PROJECT != ''

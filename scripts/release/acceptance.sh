@@ -18,6 +18,11 @@
 # the worker reads. Adding a feed that is often down (the Marine Institute's tide
 # server answered 504 for an hour on 10 October 2026) would fail releases for a
 # fault in nobody's image.
+# A release dispatched while Met Éireann is down can leave HARMONIE out
+# (ACCEPTANCE_MODELS=gfs). The site cannot boot without HARMONIE, so then
+# ACCEPTANCE_SEED_URL, production's forecast data address, is where the volume
+# gets HARMONIE instead: production's current run, copied as it is served
+# (seed_from_production.py). Only the models fetched are checked fresh.
 # Needs Docker, network access to the providers, and `npm ci` plus Playwright's
 # Chromium for step 4.
 set -euo pipefail
@@ -53,6 +58,16 @@ docker run --rm --user 10001:10001 -v "$RUN:/data" --entrypoint sh "$WEB" \
   # One retry: a provider's mirror answering 5xx for a minute is not a broken image.
   docker run --rm -v "$RUN:/data" "$WORKER" --models $MODELS --step 3 \
     || { echo "Retrying once in 60s"; sleep 60; docker run --rm -v "$RUN:/data" "$WORKER" --models $MODELS --step 3; }
+
+  case " $MODELS " in
+    *" harmonie "*) ;;
+    *)
+      step "Seed HARMONIE from production, which the site boots from"
+      [ -n "${ACCEPTANCE_SEED_URL:-}" ] || { echo "Without HARMONIE, ACCEPTANCE_SEED_URL must name production's data" >&2; exit 1; }
+      docker run --rm -v "$RUN:/data" -v "$ROOT/scripts/release/seed_from_production.py:/seed_from_production.py:ro" \
+        --entrypoint python "$WORKER" /seed_from_production.py --base "$ACCEPTANCE_SEED_URL" harmonie
+      ;;
+  esac
 
   step "Every model fresh and complete"
   docker run --rm -v "$RUN:/data" --entrypoint python "$WORKER" /app/force5/ingest/status.py --models $MODELS

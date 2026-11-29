@@ -42,6 +42,14 @@ export const FIELD_NAMES: Record<FieldId, string> = {
 /** A first visit's map: the tidal depth, the shallows glowing round the coast. */
 export const DEFAULT_FIELD: MapField = "tide";
 
+/**
+ * The full chart's own field, kept apart from the Spot finder's map: the chart
+ * is opened to watch the wind come in off the Atlantic, so it starts on Wind,
+ * and a choice made in its Layers changes the chart alone.
+ */
+export const CHART_FIELD_KEY = "wingfoil.chart.field.v1";
+export const DEFAULT_CHART_FIELD: MapField = "wind";
+
 const isField = (value: unknown): value is MapField =>
   value === "none" || FIELDS.includes(value as FieldId);
 
@@ -62,6 +70,10 @@ export function parseMapField(
   if (isField(older)) return older === "none" ? "tide" : older;
   return wind?.wash ? "wind" : DEFAULT_FIELD;
 }
+
+/** The chart's field from the store, or Wind where it has none. */
+export const parseChartField = (saved: string | null): MapField =>
+  isField(saved) ? saved : DEFAULT_CHART_FIELD;
 
 /**
  * The field after a chip is pressed: that chip's field, or none when it was
@@ -85,15 +97,16 @@ export const offeredFields = (sources: FieldSources): FieldId[] =>
   FIELDS.filter((field) => field !== "waves" || sources.waves);
 
 /**
- * The field the map draws: the rider's, while it is offered; a first visit's
- * while it is not (Waves chosen where no wave frames are), the choice itself
+ * The field the map draws: the rider's, while it is offered; `fallback` (a
+ * first visit's) while it is not (Waves chosen where no wave frames are), the choice itself
  * kept.
  */
 export const shownField = (
   chosen: MapField,
   offered: readonly FieldId[],
+  fallback: MapField = DEFAULT_FIELD,
 ): MapField =>
-  chosen !== "none" && !offered.includes(chosen) ? DEFAULT_FIELD : chosen;
+  chosen !== "none" && !offered.includes(chosen) ? fallback : chosen;
 
 /**
  * The wind's two layers with the field: the coloured wind is the Wind field,

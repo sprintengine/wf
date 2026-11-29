@@ -62,6 +62,7 @@ import { foilArchiveUrl, useFoilDepth } from "./useFoilDepth";
 import { useCurrents } from "./useCurrents";
 import { useRain } from "./useRain";
 import { useWaves, useWavesPublished } from "./useWaves";
+import type { WaveFrameModel } from "../force5/src/waveFrames";
 import type { LightState, PillMode } from "../force5/src/lights";
 import { PHONE_GAP } from "../force5/src/pillBest";
 import { placeCard, type CardPlace } from "../force5/src/cardPlace";
@@ -82,9 +83,13 @@ import LayersSheet, { type LayersPart } from "./LayersSheet";
 import { LayersGlyph } from "./chartGlyphs";
 import MapScales from "./MapScales";
 import {
+  CHART_FIELD_KEY,
+  DEFAULT_CHART_FIELD,
+  DEFAULT_FIELD,
   FIELD_KEY,
   OLD_FIELD_KEY,
   offeredFields,
+  parseChartField,
   parseMapField,
   shownField,
   windWith,
@@ -580,15 +585,43 @@ export default function App() {
       parseWindLayers(store.get(WIND_KEY), store.get(OLD_WIND_KEY)),
     ),
   );
-  // Waves has a chip only once the wave model's pointer lists frames for the
+  // Waves is offered once either wave model's pointer lists frames for the
   // map, asked once the page is idle (src/useWaves.ts).
-  const wavesPublished = useWavesPublished();
+  const ecmwfWaves = useWavesPublished("ecmwf-wave");
+  const swanWaves = useWavesPublished("mi-swan");
+  const wavesPublished = ecmwfWaves || swanWaves;
+  // Which wave model the Waves field draws. The finder's map is zoomed in on
+  // the rider's own coast, where Irish Shelf SWAN's 2.8 km grid reaches into
+  // the bays; the full chart draws the one picked in its Layers, ECMWF's
+  // Atlantic by default. Either stands in for the other while it publishes no
+  // frames (ECMWF Wave's appear only once its importer has run with them).
+  const wavesWanted: WaveFrameModel =
+    page === "chart" ? prefs.chartWaveModel : "mi-swan";
+  const wavesHas = (model: WaveFrameModel) =>
+    model === "ecmwf-wave" ? ecmwfWaves : swanWaves;
+  const wavesOther: WaveFrameModel =
+    wavesWanted === "ecmwf-wave" ? "mi-swan" : "ecmwf-wave";
+  const waveModel =
+    !wavesHas(wavesWanted) && wavesHas(wavesOther) ? wavesOther : wavesWanted;
   const offered = useMemo(
     () => offeredFields({ waves: wavesPublished }),
     [wavesPublished],
   );
-  const fieldShown = shownField(field, offered);
+  // The full chart's field, its own (force5/src/mapField.ts): Wind until the
+  // rider picks another in its Layers.
+  const [chartField, setChartField] = useState<MapField>(() =>
+    parseChartField(store.get(CHART_FIELD_KEY)),
+  );
+  const fieldShown =
+    page === "chart"
+      ? shownField(chartField, offered, DEFAULT_CHART_FIELD)
+      : shownField(field, offered, DEFAULT_FIELD);
   const chooseField = (next: MapField) => {
+    if (page === "chart") {
+      setChartField(next);
+      store.set(CHART_FIELD_KEY, next);
+      return;
+    }
     setField(next);
     store.set(FIELD_KEY, next);
     // The wind's own store says the same, for anything that reads it.
@@ -1508,14 +1541,12 @@ export default function App() {
     mapAt,
     mapIndex > 0 ? (strip[mapIndex - 1]?.time ?? null) : null,
   );
-  // The Waves field at the hour the map shows: the nearest three-hourly frame.
-  // On the full chart, from the wave model picked in its Layers
-  // (prefs.chartWaveModel); elsewhere the reader's default.
+  // The Waves field at the hour the map shows: the nearest frame of the wave
+  // model drawn (`waveModel`, above).
   const waves = useWaves(
     fieldShown === "waves",
     Number.isFinite(mapAt) ? mapAt : null,
-    // CHART-WAVE-MODEL: uncomment once useWaves takes a wave model.
-    // page === "chart" ? prefs.chartWaveModel : undefined,
+    waveModel,
   );
   const wavesLine = waves.view
     ? `Shown: the waves at ${dayShort(waves.view.time)} ${clock(waves.view.time)}.`
@@ -3597,6 +3628,7 @@ export default function App() {
               on: fieldShown === "waves",
               line: wavesLine,
               units: prefs.waveUnits,
+              model: waveModel,
             }}
             sources={sources}
             satellite={satellite.note}

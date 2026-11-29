@@ -111,10 +111,15 @@ test("panning away and back draws the wind where it was at once, reading and pai
   const read = asked.length;
 
   await drag(page, 260, -120);
-  // At once: no settling, no repaint when the camera stops.
+  // At once: no settling, no repaint when the camera stops. The chart's names
+  // are still fading back in as they are placed again, a few per cent of the
+  // screen; a wash drawn only once the camera settled left a third of it bare.
   const back = await page.screenshot({ clip: CLIP });
-  expect(await differs(page, before, back)).toBeLessThan(0.01);
+  expect(await differs(page, before, back)).toBeLessThan(0.05);
   await page.waitForTimeout(1500);
+  expect(
+    await differs(page, before, await page.screenshot({ clip: CLIP })),
+  ).toBeLessThan(0.01);
   expect(await painted(page)).toBe(away);
   expect(asked.slice(read)).toEqual([]);
 });

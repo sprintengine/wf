@@ -18,9 +18,7 @@
  *
  * A frame holds every tile it has loaded, at every level, for as long as it is
  * the hour shown, whatever the cache lets go: zoomed in and back out to a view
- * already seen, it reads nothing again and samples at once. (What looked like
- * a reload there was the wash's picture, which covered only the zoomed-in
- * view: see underlay.ts.)
+ * already seen, it reads nothing again and samples at once.
  *
  * A tile the manifest lists as absent is all missing and is never requested;
  * any other tile exists for every hour, so a failed request is an error.
@@ -37,7 +35,8 @@
  *
  * Decoding runs on the main thread. A 130 × 130 tile with three blocks is
  * 50,700 delta sums, well under a millisecond (force5/src/tiledField.test.ts
- * measures it), against the 5–20 ms the wash itself takes to paint; a worker
+ * measures it), against the few milliseconds a tile of the wash takes to
+ * paint (fieldTiles.ts); a worker
  * would add a second bundle, message passing and a decode path the unit tests
  * could not run, to save less than one frame's budget.
  */
@@ -61,7 +60,11 @@ import {
   type Wind,
 } from "./weather";
 
-/** The wash's sampling step in CSS pixels (windLayer.ts paints one pixel per 5). */
+/**
+ * The finest the wind's cells need be on screen, in CSS pixels: the level a
+ * view (or a tile of the wash, `forTile`) draws at is the coarsest whose cells
+ * are no bigger than this.
+ */
 export const WASH_STEP = 5;
 /** Decoded tiles kept: a phone's view at two hours, and the levels either side. */
 export const TILE_CACHE_SIZE = 96;
@@ -379,6 +382,33 @@ export class TiledField {
     ).then(() => undefined);
   }
 
+  /**
+   * The level a tile of the wash over `view` draws at, once the tiles it needs
+   * are loaded: what `sample` is then given. Unlike `request`, it neither
+   * moves the level the view draws at (the particles') nor pins anything, and
+   * a tile that fails to load leaves the coarser one drawn rather than failing
+   * (the view's own request is what reports it).
+   */
+  async forTile(view: MapView): Promise<number> {
+    const { level, tiles } = this.want(view);
+    const plan = this.levels.find((entry) => entry.level === level)!;
+    const missing = tiles.filter(({ x, y }) => {
+      const at = slotOf(plan, x, y);
+      if (plan.slots[at]) return false;
+      const tile = cached(this.url(level, x, y));
+      if (!tile) return true;
+      plan.slots[at] = tile;
+      this.version++;
+      return false;
+    });
+    await Promise.all(
+      missing.map(({ x, y }) =>
+        this.loadTile(plan, x, y, true).catch(() => undefined),
+      ),
+    );
+    return level;
+  }
+
   /** Load the tiles `view` needs; resolves once they are all drawable. */
   load(
     view: MapView,
@@ -495,9 +525,10 @@ export class TiledField {
   /**
    * Bilinear u, v and gust at (lat, lon) from the best tile loaded, or null
    * where the field has no value or nothing covering the point is loaded.
-   * Level 0 gives exactly `sample()` over the whole frame.
+   * Level 0 gives exactly `sample()` over the whole frame. `level` is tried
+   * first: the view's unless a tile of the wash asks for its own.
    */
-  sample(lat: number, lon: number): Wind | null {
+  sample(lat: number, lon: number, level = this.level): Wind | null {
     const x = (lon - this.grid.west) / this.grid.dx;
     const y = (this.grid.north - lat) / this.grid.dy;
     if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
@@ -512,7 +543,10 @@ export class TiledField {
     )
       return null;
     const levels = this.levels;
-    const start = levels.findIndex((plan) => plan.level === this.level);
+    const start = Math.max(
+      0,
+      levels.findIndex((plan) => plan.level === level),
+    );
     // The wanted level, then coarser, then finer.
     for (let i = start; i < levels.length; i++) {
       const found = this.sampleLevel(levels[i], x, y);

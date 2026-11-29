@@ -1,7 +1,7 @@
 // A field drawn on the chart as one picture: an image source and a raster
-// layer of the same id, for the sky (skyLayer.ts) and the waves
-// (waveLayer.ts). Loaded with them, the first time either has anything to
-// draw.
+// layer of the same id, for the sky (skyLayer.ts), whose picture is its whole
+// grid, painted once an hour. The waves are drawn in map tiles instead
+// (fieldTiles.ts, waveLayer.ts) and kept in the same place by `showImage`.
 //
 // The picture lies over the chart's fills (the land, the sea, the depth
 // tints, a satellite picture, the coloured wind) and under its ink: the
@@ -16,7 +16,9 @@ const UNDER = ["relief", "rivers"];
 const settling = new WeakMap<MapLibreMap, Set<string>>();
 let canvas: HTMLCanvasElement | null = null;
 
-const under = (map: MapLibreMap) => UNDER.find((id) => map.getLayer(id));
+/** The layer a field goes under: the first of the chart's ink it has. */
+export const underInk = (map: MapLibreMap) =>
+  UNDER.find((id) => map.getLayer(id));
 
 /** The layer just over a field's: what it lies under, or "" for none. */
 export function layerOver(map: MapLibreMap, id: string) {
@@ -29,7 +31,7 @@ export function layerOver(map: MapLibreMap, id: string) {
  * (a satellite picture, the coloured wind) would otherwise land over it.
  */
 function settle(map: MapLibreMap, id: string) {
-  const below = under(map);
+  const below = underInk(map);
   if (!below || !map.getLayer(id)) return;
   // Moving a layer is itself a style change: only when it is out of place.
   if (layerOver(map, id) !== below) map.moveLayer(id, below);
@@ -61,11 +63,11 @@ export function paintImage(map: MapLibreMap, id: string, image: GridImage) {
           "raster-resampling": "linear",
         },
       },
-      under(map),
+      underInk(map),
     );
 }
 
-/** Show the field `id`, already painted, and keep it under the ink. */
+/** Show the field `id` (a picture or tiles) and keep it under the ink. */
 export function showImage(map: MapLibreMap, id: string) {
   map.setLayoutProperty(id, "visibility", "visible");
   let ids = settling.get(map);

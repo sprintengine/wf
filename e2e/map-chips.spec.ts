@@ -1,4 +1,5 @@
 import {
+  CHART_FIELD_KEY,
   FIELD_KEY,
   OLD_FIELD_KEY,
   SPOTS_KEY,
@@ -282,7 +283,7 @@ test("the chips are one stop on Tab: the arrows walk them, Space and Enter press
   await expect(wind).toBeFocused();
 });
 
-test("the choice is kept on the device, none too, and is the full chart's as well", async ({
+test("the choice is kept on the device, none too, and the full chart keeps its own", async ({
   page,
 }) => {
   await openFinder(page);
@@ -296,9 +297,9 @@ test("the choice is kept on the device, none too, and is the full chart's as wel
     "true",
     { timeout: 30000 },
   );
-  // The full chart: the same field, chosen in its Layers sheet, with no dock
-  // and no chips, its legend small over the foot; and no Coloured wind,
-  // Tidal depth or Rain among the layers.
+  // The full chart: a field of its own, Wind until it is changed, chosen in
+  // its Layers sheet, with no dock and no chips, its legend small over the
+  // foot; and no Coloured wind, Tidal depth or Rain among the layers.
   await page.goto("/?spot=brandon");
   await expect(page.locator("[data-chart-tools]")).toBeVisible({
     timeout: 30000,
@@ -306,10 +307,10 @@ test("the choice is kept on the device, none too, and is the full chart's as wel
   await expect(mapDock(page)).toHaveCount(0);
   await expect(fieldChips(page)).toHaveCount(0);
   await expect(
-    page.locator('.chart-legend [data-map-legend="weather"]'),
+    page.locator('.chart-legend [data-map-legend="wind"]'),
   ).toBeVisible();
   await openLayers(page);
-  await expect(fieldChoice(page, "Weather")).toHaveAttribute(
+  await expect(fieldChoice(page, "Wind")).toHaveAttribute(
     "aria-pressed",
     "true",
   );
@@ -317,7 +318,8 @@ test("the choice is kept on the device, none too, and is the full chart's as wel
     await expect(
       layersSheet(page).getByRole("button", { name, exact: true }),
     ).toHaveCount(0);
-  // None, the plain map, kept as none, here and on the finder.
+  // None, the plain map, kept as none on the chart, and the finder's own
+  // field left as it was.
   await fieldChoice(page, "Off").click();
   await closeLayers(page);
   await expect(page.locator(".chart-legend")).toHaveCount(0);
@@ -329,12 +331,17 @@ test("the choice is kept on the device, none too, and is the full chart's as wel
     { timeout: 30000 },
   );
   await closeLayers(page);
+  expect(
+    await page.evaluate((key) => localStorage.getItem(key), CHART_FIELD_KEY),
+  ).toBe("none");
   await page.goto("/");
-  await expect(fieldChip(page, "Tide")).toHaveAttribute(
+  await expect(fieldChip(page, "Weather")).toHaveAttribute(
     "aria-pressed",
-    "false",
+    "true",
     { timeout: 30000 },
   );
+  // Pressed again, the finder's field is none too.
+  await fieldChip(page, "Weather").click();
   expect(await pressed(page)).toEqual([]);
   await expect(legend(page)).toHaveCount(0);
   expect(

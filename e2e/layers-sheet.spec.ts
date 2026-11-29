@@ -290,7 +290,11 @@ test("the chart opens on its own model's manifest, the finder on the rider's", a
   asked.length = 0;
   await page.goto("/");
   await expect(page.locator("[data-top-bar]")).toBeVisible();
-  await expect.poll(() => asked[0]).toBe("/weather/harmonie.json");
+  await expect
+    .poll(() =>
+      asked.find((path) => /\/(harmonie|ecmwf|icon-eu|gfs)\.json$/.test(path)),
+    )
+    .toBe("/weather/harmonie.json");
 });
 
 test("the search opens from its round button into a field, and a spot found is flown to and chosen", async ({

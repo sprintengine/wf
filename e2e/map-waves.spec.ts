@@ -1,7 +1,6 @@
 import {
+  CHART_FIELD_KEY,
   expect,
-  fieldChip,
-  mapDock,
   openFromMenu,
   setField,
   test,
@@ -35,7 +34,9 @@ function watch(page: Page) {
 async function openWideChart(page: Page) {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/?map");
-  await expect(mapDock(page)).toBeVisible({ timeout: 30000 });
+  await expect(page.locator("[data-chart-tools]")).toBeVisible({
+    timeout: 30000,
+  });
   await expect(page.locator(".spot-marker").first()).toBeVisible({
     timeout: 30000,
   });
@@ -61,8 +62,12 @@ test("Waves draws ECMWF's wave height out in the Atlantic, past SWAN's crop", as
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   const asked = watch(page);
+  // Plain to begin with: the chart opens on Wind.
+  await page.addInitScript(
+    (key) => localStorage.setItem(key, "none"),
+    CHART_FIELD_KEY,
+  );
   const box = await openWideChart(page);
-  await expect(fieldChip(page, "Waves")).toBeVisible({ timeout: 20000 });
   // The chart's west, out past 20°W at this zoom: SWAN's crop never reaches it.
   const west = {
     x: box.x + 4,
@@ -91,7 +96,9 @@ test("Waves draws ECMWF's wave height out in the Atlantic, past SWAN's crop", as
 
 test("About the map names ECMWF as the wave model drawn", async ({ page }) => {
   await page.goto("/?map");
-  await expect(mapDock(page)).toBeVisible({ timeout: 30000 });
+  await expect(page.locator("[data-chart-tools]")).toBeVisible({
+    timeout: 30000,
+  });
   await openFromMenu(page, "About the map");
   await page.getByRole("tab", { name: "Waves" }).click();
   const part = page.locator("#map-info-waves");

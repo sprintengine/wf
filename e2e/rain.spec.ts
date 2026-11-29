@@ -1,5 +1,5 @@
 import {
-  FIELD_KEY,
+  CHART_FIELD_KEY,
   closeLayers,
   expect,
   fieldChoice,
@@ -108,7 +108,7 @@ test("turned on, it draws the hour shown under the chart's ink, and follows the 
   );
 
   expect(
-    await page.evaluate((key) => localStorage.getItem(key), FIELD_KEY),
+    await page.evaluate((key) => localStorage.getItem(key), CHART_FIELD_KEY),
   ).toBe("weather");
 
   // Off again: nothing drawn, the plain map with no legend.
@@ -152,7 +152,7 @@ test("past ICON-EU's three days the sky and the rain go on from GFS", async ({
 test("its part of About the map says what the hour shows", async ({ page }) => {
   await page.addInitScript(
     (key) => localStorage.setItem(key, "weather"),
-    FIELD_KEY,
+    CHART_FIELD_KEY,
   );
   await page.goto("/?map");
   await expect(page.locator(".spot-marker").first()).toBeVisible({
@@ -180,7 +180,7 @@ test("with no rain published the page still works, and says so", async ({
   );
   await page.addInitScript(
     (key) => localStorage.setItem(key, "weather"),
-    FIELD_KEY,
+    CHART_FIELD_KEY,
   );
   await page.goto("/?map");
   await expect(page.locator(".spot-marker").first()).toBeVisible({

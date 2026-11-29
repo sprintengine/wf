@@ -1,13 +1,12 @@
 import {
   chooseSpot,
-  FIELD_KEY,
+  CHART_FIELD_KEY,
   closeLayers,
   expect,
   fieldChoice,
   layerTile,
   layersSheet,
   openFromMenu,
-  openLayers,
   test,
   timeSlider,
   type Page,
@@ -173,6 +172,11 @@ test("dragging carries the arrows with the map and defers field rebuilds until i
 test("the wind's two layers: the particles on and off by themselves, over the Wind field's colour or not, and remembered", async ({
   page,
 }) => {
+  // The chart opens on the Wind colours; here it starts with the particles
+  // alone, and a choice made is kept across the reload.
+  await page.addInitScript((key) => {
+    if (localStorage.getItem(key) === null) localStorage.setItem(key, "none");
+  }, CHART_FIELD_KEY);
   await instrument(page);
   await expect(page.locator(".spot-marker")).toHaveCount(149, {
     timeout: 30000,
@@ -222,10 +226,14 @@ test("the wind's two layers: the particles on and off by themselves, over the Wi
   await expect(canvas).toHaveAttribute("data-wind", "wash");
   await closeLayers(page);
   expect(
-    await page.evaluate(() => localStorage.getItem("wingfoil.map.wind.v2")),
-  ).toBe(JSON.stringify({ wash: true, particles: false }));
+    JSON.parse(
+      (await page.evaluate(() =>
+        localStorage.getItem("wingfoil.map.wind.v2"),
+      ))!,
+    ).particles,
+  ).toBe(false);
   expect(
-    await page.evaluate((key) => localStorage.getItem(key), FIELD_KEY),
+    await page.evaluate((key) => localStorage.getItem(key), CHART_FIELD_KEY),
   ).toBe("wind");
   await page.reload();
   await expect(canvas).toHaveAttribute("data-wind", "wash");
@@ -254,18 +262,25 @@ const tinted = (page: Page) =>
     return count;
   });
 
-test("an older chart's wind style is read into the two layers", async ({
+test("an older chart's wind style is read into the particles", async ({
   page,
 }) => {
+  // The chart's colours are its own (Wind until changed): plain here, so the
+  // canvas says the particles alone. The old style's colour is the finder's
+  // field now (force5/src/mapField.ts, parseMapField, with its tests).
+  await page.addInitScript(
+    (key) => localStorage.setItem(key, "none"),
+    CHART_FIELD_KEY,
+  );
   await page.goto("/?map");
   const canvas = page.locator(".particle-canvas");
   await expect(canvas).toHaveAttribute("data-wind", "particles");
-  // Ink was the particles alone; the coloured wind is the colour alone now;
+  // Ink was the particles alone; the coloured wind was the colour alone;
   // the coloured arrows wanted the speed in colour and the way in lines.
   for (const [style, wind] of [
     ["ink", "particles"],
-    ["wash", "wash"],
-    ["arrows", "wash particles"],
+    ["wash", ""],
+    ["arrows", "particles"],
   ]) {
     await page.evaluate((style) => {
       localStorage.removeItem("wingfoil.map.wind.v2");
@@ -273,19 +288,12 @@ test("an older chart's wind style is read into the two layers", async ({
     }, style);
     await page.reload();
     await expect(canvas, style).toHaveAttribute("data-wind", wind);
-    // A rider who had the coloured wind on starts on the Wind field.
-    await openLayers(page);
-    await expect(fieldChoice(page, "Wind"), style).toHaveAttribute(
-      "aria-pressed",
-      String(wind.includes("wash")),
-    );
-    await closeLayers(page);
   }
   // The new key wins over the old one once the rider has chosen.
   await openFromMenu(page, "Layers");
   await layerTile(page, "Particles").click();
-  await expect(canvas).toHaveAttribute("data-wind", "wash");
+  await expect(canvas).toHaveAttribute("data-wind", "");
   await closeLayers(page);
   await page.reload();
-  await expect(canvas).toHaveAttribute("data-wind", "wash");
+  await expect(canvas).toHaveAttribute("data-wind", "");
 });

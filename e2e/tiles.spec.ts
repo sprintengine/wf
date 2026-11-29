@@ -1,4 +1,10 @@
-import { chartModelStored, expect, test, type Page } from "./fixtures";
+import {
+  chartModelStored,
+  expect,
+  setField,
+  test,
+  type Page,
+} from "./fixtures";
 import { readSample } from "./sample";
 import { SAMPLE_CLOCK } from "./columns";
 
@@ -130,10 +136,7 @@ test.describe("on a phone", () => {
       await expect(page.locator(".spot-marker")).toHaveCount(149, {
         timeout: 30000,
       });
-      const wind = page.locator('[data-map-field="wind"]').first();
-      if ((await wind.getAttribute("aria-pressed")) !== "true")
-        await wind.click();
-      await expect(wind).toHaveAttribute("aria-pressed", "true");
+      await setField(page, "Wind", true);
       // Settled on the opening view: its tiles in, the wash painted, nothing
       // kept under it yet.
       await page.waitForTimeout(3000);

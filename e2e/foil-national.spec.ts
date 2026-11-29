@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import {
+  CHART_FIELD_KEY,
   closeLayers,
   expect,
   fieldChoice,
@@ -164,7 +165,11 @@ async function open(page: Page, asked: string[]) {
   await page.addInitScript(() =>
     localStorage.setItem("wingfoil.map.focus.v1", "off"),
   );
-  // The layer is on by default: nothing stored.
+  // The chart opens on Wind; these are photographs of the Tide.
+  await page.addInitScript(
+    (key) => localStorage.setItem(key, "tide"),
+    CHART_FIELD_KEY,
+  );
   await page.goto("/?spot=rusheen");
   await expect(page.locator(".map-loading")).toHaveCount(0, { timeout: 30000 });
   await expect(
@@ -307,7 +312,11 @@ test("over the whole chart only the coast's glow is fetched, and its part of Abo
     route.fulfill({ json: index }),
   );
   await page.emulateMedia({ reducedMotion: "reduce" });
-  // The layer is on by default: nothing stored.
+  // The chart on Tide, which it opens on Wind without.
+  await page.addInitScript(
+    (key) => localStorage.setItem(key, "tide"),
+    CHART_FIELD_KEY,
+  );
   await page.goto("/?map");
   await expect(page.locator(".spot-marker").first()).toBeVisible({
     timeout: 30000,

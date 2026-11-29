@@ -424,6 +424,8 @@ export async function setSatellite(
 export const FIELD_KEY = "wingfoil.map.field.v2";
 /** Where it was kept before Tide had a chip, its "none" the shallows glowing. */
 export const OLD_FIELD_KEY = "wingfoil.map.field.v1";
+/** The full chart's own field (force5/src/mapField.ts), Wind by default. */
+export const CHART_FIELD_KEY = "wingfoil.chart.field.v1";
 
 /** A field chip's name. */
 export type FieldName = "Wind" | "Waves" | "Weather" | "Tide";

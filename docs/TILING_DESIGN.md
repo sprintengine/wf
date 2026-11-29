@@ -869,27 +869,29 @@ and on the full chart, with every request recorded:
   is built the same way and is painted again only once the basemap's tiles for the new
   view are in, so its blank lasted longer.
 
-So the widest picture painted for the frame shown is kept as a second image under the
-field's own (force5/src/underlay.ts, `wind-wash-under` and `waves-under`), with the part
-the field's own picture covers cut away so the two never draw over each other. On the
-way back out the field reaches the screen's edge throughout, and once the camera settles
-at the view it began from, the field's new picture is that one again and the kept one is
-let go. Where the two pictures meet there can be a soft line a pixel of the kept picture
-wide, while the camera moves; at rest the line lies past the screen's edge, in the
-margin. A new hour or model while zoomed in hides the kept picture at once (it showed
-the last one) and paints it again for the new frame, over the same box with the same
-coast mask, 400 ms after the scrubbing stops: one extra paint per pause, not per hour.
-Its memory is one picture of the widest view: 146 KB of RGBA on a phone, 640 KB on a
-desktop, and its coast mask as much again.
+A first fix kept the widest picture painted for the frame as a second image under the
+field's own. It was painted at another zoom, with the coast mask read from whatever of
+the basemap was loaded then, so it never quite matched the new picture: a square patch
+and a hard vertical seam (one west of Galway, on a phone) showed where the two met, and
+stayed after the map settled. Panning back to somewhere already seen was still bare
+until the camera stopped and the view was painted again.
 
-The Weather field is one picture of its whole grid, not of the view, so it never had
-this. Tide's depths are raster tiles, which MapLibre keeps and draws from coarser or
-finer ones while it loads, as it does the basemap. The basemap's own vector tiles are
-the one thing the way out did ask for again, one to four of them, from MapLibre's own
-tile cache letting them go; the tile host sends them with a ten-year `max-age`, so the
-browser answers from its HTTP cache and they are only parsed again.
+So the wash and the waves are now map tiles (force5/src/fieldTiles.ts): MapLibre raster
+sources whose tiles are painted in the page, from the frame already held, through a
+`wingfoil-field://` protocol. MapLibre keeps the tiles it has drawn and draws them again
+at once on a pan or zoom back, shows a tile's parent while a zoom's own are painted, and
+asks for the tiles at the edge as they come into view rather than when the camera stops.
+Each tile is painted for one square of the map with that square's own coast, read from
+the basemap's vector tile for the same square (force5/src/tileWater.ts) rather than from
+what happens to be on screen, so neighbouring tiles always meet. A tile's URL carries a
+key for what it shows (the model, run and hour, and for the waves the theme's colours);
+a new hour swaps the source's tiles with `setTiles`, MapLibre keeping each old tile on
+screen until its new one is painted, so a scrub never flashes blank. A tile of the wash
+asks the frame for the wind tiles its own square needs, at its own zoom's level, and is
+painted once they are in. Painting is on the main thread, in turn, a few tiles before
+the page has a frame: 3–8 ms a tile of the wash, 1–6 ms one of the waves.
 
 e2e/tiles.spec.ts zooms in and back out on both maps and checks that nothing the data
-host was asked for is asked for again, and that the wash zoomed in from is kept under the
-view; force5/src/underlay.test.ts holds which picture is kept, what is cut away, and the
-redraw after a new hour.
+host was asked for is asked for again; e2e/map-field-tiles.spec.ts checks that a pan or
+zoom back draws the wash as it was at once, with no tile painted again and nothing read,
+and e2e/map-waves.spec.ts that no wave colour lands on the land.

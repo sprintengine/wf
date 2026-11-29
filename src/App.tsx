@@ -696,6 +696,16 @@ export default function App() {
    * none on the full chart, which has no dock.
    */
   const [dockRoom, setDockRoom] = useState(0);
+  /**
+   * The same, as the dock last said it, for a fit made in a callback: back
+   * beside the list from the full chart (which has no dock), the render the
+   * fit was made in still had none.
+   */
+  const dockRoomRef = useRef(dockRoom);
+  const onDockRoom = useCallback((px: number) => {
+    dockRoomRef.current = px;
+    setDockRoom(px);
+  }, []);
   const [clockNow, setClockNow] = useState(() => Date.now());
   const modelRequest = useRef<AbortController | null>(null);
   const [pendingModel, setPendingModel] = useState<ModelId | null>(null);
@@ -1960,6 +1970,10 @@ export default function App() {
       if (stay) return;
       fitList(600);
       setListFollows(true);
+      // The dock beside the list is drawn again with the list: its strip of
+      // hours can come in a frame after it first says its room, and the fit
+      // is made again clear of it then.
+      refitUntil.current = performance.now() + 1000;
     };
     map.once("resize", settle);
     window.setTimeout(() => map.off("resize", settle), 200);
@@ -2078,11 +2092,17 @@ export default function App() {
     if (!map || !bounds) return;
     map.fitBounds(bounds, {
       // Clear of the dock at the map's foot: a fitted spot never under it.
-      padding: fitPaddingOver(dockRoom),
+      padding: fitPaddingOver(dockRoomRef.current),
       maxZoom: round ? FOIL_FULL_ZOOM : 11,
       duration: reducedMotion ? 0 : duration,
     });
   };
+  /** Until when a change of the dock's room fits the list again (above). */
+  const refitUntil = useRef(0);
+  useEffect(() => {
+    if (performance.now() > refitUntil.current) return;
+    if (pageRef.current === "finder") fitList(600);
+  }, [dockRoom]);
   const locateSeen = useRef(0);
   useEffect(() => {
     if (!mapReady || page !== "finder" || !finderScope) return;
@@ -2808,7 +2828,7 @@ export default function App() {
   /** The finder's map dock: its field's chips and legend, and its hours. */
   const mapDock = () => (
     <MapDock
-      onRoom={setDockRoom}
+      onRoom={onDockRoom}
       field={fieldShown}
       waveUnits={prefs.waveUnits}
       offered={offered}

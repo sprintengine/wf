@@ -104,6 +104,8 @@ test("panning away and back draws the wind where it was at once, reading and pai
   test.setTimeout(90000);
   const asked = watchData(page);
   await openWind(page);
+  // Focused before the first photograph: the map's focus ring is in both.
+  await page.locator(".maplibregl-canvas").focus();
   const before = await page.screenshot({ clip: CLIP });
 
   await pan(page, ["ArrowRight", "ArrowRight", "ArrowDown"]);

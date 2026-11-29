@@ -1,4 +1,4 @@
-import { expect, layersRail, openLayers, test, type Page } from "./fixtures";
+import { expect, layersSheet, openLayers, test, type Page } from "./fixtures";
 
 /**
  * The Currents layer: off on a first visit, and then nothing of it is read,
@@ -21,7 +21,7 @@ function watch(page: Page) {
 
 async function layers(page: Page) {
   await openLayers(page);
-  return layersRail(page);
+  return layersSheet(page);
 }
 
 test("the currents layer is off at first and nothing of it is loaded", async ({
@@ -33,7 +33,7 @@ test("the currents layer is off at first and nothing of it is loaded", async ({
     timeout: 30000,
   });
   const panel = await layers(page);
-  await expect(panel.locator('[data-rail-layer="currents"]')).toHaveAttribute(
+  await expect(panel.locator('[data-layer="currents"]')).toHaveAttribute(
     "aria-pressed",
     "false",
   );
@@ -52,8 +52,8 @@ test("turned on, it reads the run and keeps the rider's choice", async ({
     timeout: 30000,
   });
   const panel = await layers(page);
-  await panel.locator('[data-rail-layer="currents"]').click();
-  await expect(panel.locator('[data-rail-layer="currents"]')).toHaveAttribute(
+  await panel.locator('[data-layer="currents"]').click();
+  await expect(panel.locator('[data-layer="currents"]')).toHaveAttribute(
     "aria-pressed",
     "true",
   );

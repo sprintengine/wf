@@ -1,7 +1,7 @@
-import { barName, expect, scrubBar, test, timeSlider } from "./fixtures";
+import { expect, spotCard, test, timeSlider } from "./fixtures";
 
 for (const width of [800, 1440]) {
-  test(`a light opens its spot in the scrub bar, with no box over the map, at ${width}px`, async ({
+  test(`a light opens its spot's card, with no popup or dialog over the map, at ${width}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 844 });
@@ -15,14 +15,15 @@ for (const width of [800, 1440]) {
     await page.locator("[data-spot-option]").click();
     const pin = page.locator('[data-spot-id="kilcrea"]');
     await expect(pin).toHaveClass(/\bsel\b/);
-    // The scrub bar has the spot: its name and the way to its page, opened
-    // at the hour in hand.
-    const bar = scrubBar(page);
-    await expect(bar).toHaveAttribute("data-spot", "kilcrea");
-    await expect(barName(page)).toHaveText("Kilcrea — Malahide Estuary");
-    await expect(
-      bar.getByRole("link", { name: "Full forecast", exact: true }),
-    ).toHaveAttribute("href", /^\/spot\/kilcrea\?at=/);
+    // Its card beside its ring: its name, the way to its page, opened at the
+    // hour in hand.
+    const card = spotCard(page);
+    await expect(card).toHaveAttribute("data-spot-peek", "kilcrea");
+    await expect(card).toContainText("Kilcrea — Malahide Estuary");
+    await expect(card.locator("[data-peek-open]")).toHaveAttribute(
+      "href",
+      /^\/spot\/kilcrea\?at=/,
+    );
     // And nothing is hung on the light over the chart.
     await expect(page.locator(".maplibregl-popup")).toHaveCount(0);
     await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -36,13 +37,16 @@ for (const width of [800, 1440]) {
     await pin.press("Enter");
     await expect(page.locator(".map-canvas")).toHaveClass(/is-focus/);
     await expect(page.locator(".maplibregl-popup")).toHaveCount(0);
-    // Another spot takes its place in the scrub bar.
+    // Another spot takes its place, and its card with it.
     if (await opener.isVisible()) await opener.click();
     await page
       .getByRole("combobox", { name: "Search spots" })
       .fill("Dollymount");
     await page.locator("[data-spot-option]").click();
-    await expect(barName(page)).toHaveText("Dollymount");
+    await expect(spotCard(page)).toHaveAttribute(
+      "data-spot-peek",
+      "dollymount",
+    );
     await expect(page.locator('[data-spot-id="dollymount"]')).toHaveClass(
       /\bsel\b/,
     );

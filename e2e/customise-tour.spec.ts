@@ -1,21 +1,19 @@
 import { SAMPLE_CLOCK } from "./columns";
 import {
-  barName,
-  barReady,
   expect,
-  layersRail,
   openFromMenu,
   scrubBar,
   siteRow,
+  spotCard,
   test,
   type Page,
 } from "./fixtures";
 
 /**
  * Settings (src/Settings.tsx) and the tour (src/Tour.tsx): Settings saves
- * to the preferences the stars are rated on, so the lights and the spot's
- * week in the scrub bar re-rate as it closes; the tour is offered once, on a first visit, can be
- * skipped, and is never offered again.
+ * to the preferences the stars are rated on, so the lights and the chosen
+ * spot's card re-rate as it closes; the tour is offered once, on a first
+ * visit, can be skipped, and is never offered again.
  *
  * A browser driven by Playwright is never offered the tour
  * (src/tourOffer.ts), so no other spec meets it; these ask for it by
@@ -37,39 +35,18 @@ const lightStars = (page: Page) =>
     return count;
   });
 
-/**
- * The stars' row under the spot's week, as it is drawn: each run of rated
- * hours, and the stars of every hour along it (the shades of its gradient).
- */
-const barStars = (page: Page) =>
-  scrubBar(page)
-    .locator(".sb-strip")
-    .evaluate((strip) =>
-      [
-        ...[...strip.querySelectorAll(".sb-stars rect")].map(
-          (run) => `${run.getAttribute("x")}+${run.getAttribute("width")}`,
-        ),
-        ...[...strip.querySelectorAll('linearGradient[id*="stars"] stop')].map(
-          (stop) =>
-            `${stop.getAttribute("offset")} ${stop.getAttribute("style")}`,
-        ),
-      ].join("|"),
-    );
-
-test("Settings holds the rider's settings on one page and saves them, and the lights and the spot's week re-rate", async ({
+test("Settings holds the rider's settings on one page and saves them, and the lights re-rate", async ({
   page,
 }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.clock.setFixedTime(AFTERNOON);
   await page.goto("/?spot=brandon");
-  await barReady(page);
-  await expect(scrubBar(page).locator(".sb-stars rect").nth(1)).toBeAttached();
+  await expect(spotCard(page)).toBeVisible({ timeout: 30000 });
   await expect(page.locator(".spot-marker.s5").first()).toBeAttached({
     timeout: 30000,
   });
   const lightsBefore = await lightStars(page);
-  const barBefore = await barStars(page);
 
   await openFromMenu(page, "Settings");
   const settings = page.getByRole("dialog", { name: "Settings" });
@@ -343,7 +320,6 @@ test("Settings holds the rider's settings on one page and saves them, and the li
   await expect
     .poll(async () => noStars(await lightStars(page)), { timeout: 30000 })
     .toBeGreaterThan(Math.max(0.5, noStars(lightsBefore)));
-  await expect.poll(() => barStars(page)).not.toBe(barBefore);
 
   const storedMin = () =>
     page.evaluate(
@@ -419,7 +395,7 @@ test("Settings starts from ours over settings stored before 25 October 2026, wit
     ),
   );
   await page.goto("/?spot=brandon");
-  await barReady(page);
+  await expect(spotCard(page)).toBeVisible({ timeout: 30000 });
   await openFromMenu(page, "Settings");
   const settings = page.getByRole("dialog", { name: "Settings" });
   await expect(settings.locator(".st-stepper output")).toContainText("90");
@@ -433,6 +409,9 @@ test("Settings starts from ours over settings stored before 25 October 2026, wit
 });
 
 const card = (page: Page) => page.locator(".tour-card");
+/** The chart's Layers sheet, open (src/LayersSheet.tsx). */
+const layersSheetOpen = (page: Page) =>
+  page.locator("dialog.layers-sheet[open]");
 const prompt = (page: Page) => page.getByRole("dialog", { name: "New here?" });
 const mapUp = (page: Page) =>
   expect(page.locator(".spot-marker").first()).toBeAttached({
@@ -442,6 +421,8 @@ const mapUp = (page: Page) =>
 test("the tour is offered on a first visit, can be skipped, and is not offered again", async ({
   page,
 }) => {
+  // A spot chosen and let go on the way, and a reload.
+  test.slow();
   await page.addInitScript(
     (key) => localStorage.setItem(key, "1"),
     TOUR_TEST_KEY,
@@ -454,26 +435,25 @@ test("the tour is offered on a first visit, can be skipped, and is not offered a
   );
   await prompt(page).getByRole("button", { name: "Take the tour" }).click();
   await expect(prompt(page)).toHaveCount(0);
-  await expect(card(page)).toContainText("Step 1 of 7");
+  await expect(card(page)).toContainText("Step 1 of 5");
   await expect(card(page)).toContainText("Spots on the map");
   // A ring is round a light.
   await expect(page.locator(".tour-ring path")).toBeVisible();
   await card(page).getByRole("button", { name: "Next" }).click();
-  // Tapping a light: the tour opens a spot's week in the scrub bar.
-  await expect(card(page)).toContainText("2 of 7");
-  await expect(page.locator(".scrub[data-spot]")).toBeVisible({
-    timeout: 30000,
-  });
-  await expect(barName(page)).toHaveCount(1);
-  await card(page).getByRole("button", { name: "Back" }).click();
-  await expect(card(page)).toContainText("1 of 7");
+  // The time along the chart's foot.
+  await expect(card(page)).toContainText("2 of 5");
   await card(page).getByRole("button", { name: "Next" }).click();
+  // The loupe: the tour chooses the spot the first card rang, its card open.
+  await expect(card(page)).toContainText("3 of 5");
+  await expect(spotCard(page)).toBeVisible({ timeout: 30000 });
+  await card(page).getByRole("button", { name: "Back" }).click();
+  await expect(card(page)).toContainText("2 of 5");
   await card(page).getByRole("button", { name: "Skip tour" }).click();
   await expect(card(page)).toHaveCount(0);
-  // The chart as it was: no spot was open, so none is, and the scrub bar is
-  // the plain timeline again.
-  await expect(barName(page)).toHaveCount(0);
-  await expect(scrubBar(page)).toHaveClass(/\bis-bare\b/);
+  // The chart as it was: no spot was open, so none is, and its foot is the
+  // time alone.
+  await expect(spotCard(page)).toHaveCount(0);
+  await expect(scrubBar(page)).toBeVisible();
   expect(
     await page.evaluate((key) => localStorage.getItem(key), TOUR_KEY),
   ).toBe("seen");
@@ -488,6 +468,8 @@ test("the tour is offered on a first visit, can be skipped, and is not offered a
 test("No thanks is never asked again; Escape leaves the tour; the menu replays it to the end, and on to Settings", async ({
   page,
 }) => {
+  // Every card, each waiting for its ring.
+  test.slow();
   await page.addInitScript(
     (key) => localStorage.setItem(key, "1"),
     TOUR_TEST_KEY,
@@ -504,22 +486,23 @@ test("No thanks is never asked again; Escape leaves the tour; the menu replays i
 
   // From the menu, at any time; Escape leaves it.
   await openFromMenuRow(page, "Take the tour");
-  await expect(card(page)).toContainText("1 of 7");
+  await expect(card(page)).toContainText("1 of 5");
   await page.keyboard.press("Escape");
   await expect(card(page)).toHaveCount(0);
 
-  // Through every card: the lights, a spot's week, the time, the loupe, the
-  // map's colours in its dock, the menu, the layers.
+  // Through every card: the lights, the time, the loupe, the Layers button
+  // and the menu.
   await openFromMenuRow(page, "Take the tour");
-  const steps = ["lights", "bar", "time", "loupe", "field", "menu", "layers"];
+  const steps = ["lights", "time", "loupe", "layers", "menu"];
   for (const [i, id] of steps.entries()) {
     await expect(page.locator(".tour")).toHaveAttribute("data-step", id);
-    await expect(card(page)).toContainText(`${i + 1} of 7`);
+    await expect(card(page)).toContainText(`${i + 1} of 5`);
     await expect(page.locator(".tour-ring path")).toBeVisible({
       timeout: 15000,
     });
-    // The layers' card opens the rail by the zoom, and rings it.
-    if (id === "layers") await expect(layersRail(page)).toBeVisible();
+    // The Layers card rings its button and opens nothing (the card itself
+    // is a dialog named "Layers" too).
+    if (id === "layers") await expect(layersSheetOpen(page)).toHaveCount(0);
     await card(page)
       .getByRole("button", { name: i === steps.length - 1 ? "Finish" : "Next" })
       .click();
@@ -527,8 +510,8 @@ test("No thanks is never asked again; Escape leaves the tour; the menu replays i
   await expect(page.locator(".tour")).toHaveAttribute("data-step", "end");
   await expect(card(page)).toContainText("That’s the end of the tour");
   await expect(card(page)).not.toContainText("Almanac");
-  // Shut again, as it was before the tour.
-  await expect(layersRail(page)).toBeHidden();
+  // Nothing left open by the tour.
+  await expect(layersSheetOpen(page)).toHaveCount(0);
   await card(page).getByRole("button", { name: "Open Settings" }).click();
   await expect(card(page)).toHaveCount(0);
   await expect(page.getByRole("dialog", { name: "Settings" })).toBeVisible();

@@ -1,5 +1,13 @@
 import { readFileSync } from "node:fs";
-import { expect, openFromMenu, SPOTS_KEY, test, type Page } from "./fixtures";
+import {
+  expect,
+  layersButton,
+  layersSheet,
+  openFromMenu,
+  SPOTS_KEY,
+  test,
+  type Page,
+} from "./fixtures";
 import { SAMPLE_WEATHER } from "./sample";
 
 /**
@@ -236,13 +244,9 @@ test("on the full chart the Live wind layer is a switch under Wind, off until as
   // The rings, not the pills, on the chart.
   await expect(page.locator(".map-canvas.is-plain")).toHaveCount(0);
   await expect(lights(page).first().locator(".lt-pill")).toBeHidden();
-  await page
-    .getByRole("group", { name: "Map controls" })
-    .getByRole("button", { name: "Layers", exact: true })
-    .click();
-  const live = page
-    .getByRole("toolbar", { name: "Layers", exact: true })
-    .getByRole("group", { name: "Wind" })
+  await layersButton(page).click();
+  const live = layersSheet(page)
+    .getByRole("group", { name: "Wind", exact: true })
     .getByRole("button", { name: "Live wind", exact: true });
   await expect(live).toHaveAttribute("aria-pressed", "false");
   await live.click();

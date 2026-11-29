@@ -4,11 +4,12 @@ import {
   closeLayers,
   FIELD_KEY,
   expect,
-  fieldChip,
+  fieldChoice,
   layerTile,
   layersButton,
-  layersRail,
+  layersSheet,
   openFromMenu,
+  openLayers,
   openMenu,
   scrubBar,
   setLayer,
@@ -17,7 +18,7 @@ import {
   test,
 } from "./fixtures";
 
-test("the chart's controls: zoom and Layers on the right, Layers the rail on a phone, the menu by keyboard, with the credits behind the i", async ({
+test("the chart's controls: the search at the top left, Layers and the menu at the top right, the menu by keyboard, with the credits behind the i", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 800, height: 844 });
@@ -25,26 +26,28 @@ test("the chart's controls: zoom and Layers on the right, Layers the rail on a p
   await expect(page.locator(".spot-marker")).toHaveCount(149, {
     timeout: 30000,
   });
-  const controls = page.getByRole("group", { name: "Map controls" });
-  // No "all of Ireland": it flew out further than anyone wanted.
-  await expect(
-    controls.getByRole("button", { name: "Show all of Ireland" }),
-  ).toHaveCount(0);
-  // Zoom, and under it Layers; the chart's other tools are in the site menu.
-  await expect(controls.getByRole("button")).toHaveText(["+", "−", ""]);
-  for (const name of ["Zoom in", "Zoom out", "Layers"])
+  const tools = page.locator("[data-chart-tools]");
+  // No zoom buttons and no "all of Ireland" over the chart: a finger
+  // pinches, a wheel turns, the keys zoom the focused map.
+  for (const name of ["Show all of Ireland", "Zoom in", "Zoom out"])
+    await expect(page.getByRole("button", { name, exact: true })).toHaveCount(
+      0,
+    );
+  // Three round buttons: the search, then Layers and the menu.
+  await expect(tools.getByRole("button")).toHaveCount(3);
+  for (const name of ["Search spots", "Layers", "Site menu"])
     await expect(
-      controls.getByRole("button", { name, exact: true }),
+      tools.getByRole("button", { name, exact: true }),
     ).toBeVisible();
-  // Clear of the head and of the scrub bar.
-  const box = (await controls.boundingBox())!;
+  // Clear of the scrub bar, with no top bar over them.
+  await expect(page.locator("[data-top-bar]")).toBeHidden();
+  const box = (await layersButton(page).boundingBox())!;
   const bar = (await page.locator(".map-footer").boundingBox())!;
-  const head = (await page.locator("[data-top-bar]").boundingBox())!;
   expect(box.y + box.height).toBeLessThan(bar.y);
-  expect(box.y).toBeGreaterThanOrEqual(head.y + head.height);
+  expect(box.y).toBeLessThan(30);
   // The menu is the site's navigation, in its groups, by keyboard, and no
-  // layers in it: they are the rail.
-  const menu = page.getByRole("button", { name: "Site menu" });
+  // layers in it: they are the Layers sheet.
+  const menu = tools.getByRole("button", { name: "Site menu" });
   await menu.focus();
   await page.keyboard.press("Enter");
   await expect(siteRow(page, "Chart")).toBeFocused();
@@ -55,64 +58,64 @@ test("the chart's controls: zoom and Layers on the right, Layers the rail on a p
   await page.keyboard.press("Escape");
   await expect(menu).toBeFocused();
   await expect(menu).toHaveAttribute("aria-expanded", "false");
-  // Layers opens the rail on a phone too: a column of round switches beside
-  // the zoom, in the groups, with no panel behind it.
-  await expect(layersRail(page)).toBeHidden();
+  // Layers opens its sheet, in the groups of src/layerGroups.tsx under the
+  // map's colours and the chart's models.
+  await expect(layersSheet(page)).toHaveCount(0);
   await layersButton(page).click();
   await expect(layersButton(page)).toHaveAttribute("aria-expanded", "true");
-  const rail = layersRail(page);
-  await expect(rail).toBeVisible();
-  await expect(page.getByRole("dialog")).toHaveCount(0);
-  for (const group of ["Wind", "Sea", "Ground", "Round your spot"])
-    await expect(rail.getByRole("group", { name: group })).toBeAttached();
-  // What colours the map is the dock's, not the rail's (the ruling of
-  // 2026-11-07): no Weather group, no Coloured wind, Tidal depth or Rain.
-  await expect(rail.getByRole("group", { name: "Weather" })).toHaveCount(0);
+  const sheet = layersSheet(page);
+  await expect(sheet).toBeVisible();
+  for (const group of [
+    "Map colours",
+    "Wind model",
+    "Wave model",
+    "Wind",
+    "Sea",
+    "Satellite",
+    "Round your spot",
+  ])
+    await expect(
+      sheet.getByRole("group", { name: group, exact: true }),
+    ).toBeAttached();
+  // What colours the map is the field, chosen above the layers, not a layer.
   for (const name of ["Coloured wind", "Tidal depth", "Rain"])
     await expect(layerTile(page, name)).toHaveCount(0);
-  await expect(rail.getByRole("group", { name: "Chart" })).toHaveCount(0);
   // The depths are one switch under the sea, off until a rider asks.
   await expect(
-    rail.getByRole("group", { name: "Sea" }).getByRole("button", {
+    sheet.getByRole("group", { name: "Sea" }).getByRole("button", {
       name: "Depths",
       exact: true,
     }),
   ).toHaveAttribute("aria-pressed", "false");
   // The wind's particles, on at first, and the wind measured at the
   // stations, off on the full chart.
-  const wind = rail.getByRole("group", { name: "Wind" });
-  await expect(wind.getByRole("button")).toHaveCount(2);
-  for (const [i, name] of ["Particles", "Live wind"].entries())
-    await expect(wind.getByRole("button").nth(i)).toHaveAccessibleName(name);
+  const wind = sheet.getByRole("group", { name: "Wind", exact: true });
+  await expect(wind.getByRole("button")).toHaveText(["Particles", "Live wind"]);
   await expect(layerTile(page, "Particles")).toHaveAttribute(
     "aria-pressed",
     "true",
   );
-  // The Wind chip in the dock colours the map, the particles staying on
-  // over it.
-  await fieldChip(page, "Wind").click();
-  await expect(fieldChip(page, "Wind")).toHaveAttribute("aria-pressed", "true");
+  // Wind colours the map, the particles staying on over it.
+  await fieldChoice(page, "Wind").click();
+  await expect(fieldChoice(page, "Wind")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   await expect(layerTile(page, "Particles")).toHaveAttribute(
     "aria-pressed",
     "true",
   );
-  // It stands clear of the scrub bar and the dock over it, scrolling in the
-  // room above them.
-  const railBox = (await rail.boundingBox())!;
-  const dock = (await page.locator(".map-dock").boundingBox())!;
-  expect(railBox.y + railBox.height).toBeLessThanOrEqual(bar.y);
-  expect(railBox.y + railBox.height).toBeLessThanOrEqual(dock.y);
+  await closeLayers(page);
   // A layer switched on stays on.
   await setLayer(page, "Currents", true);
   await page.reload();
-  // The rail is as it was left on this device: open.
-  await expect(layersRail(page)).toBeVisible({ timeout: 30000 });
+  await openLayers(page);
   await expect(layerTile(page, "Currents")).toHaveAttribute(
     "aria-pressed",
     "true",
   );
-  await setLayer(page, "Currents", false);
   await closeLayers(page);
+  await setLayer(page, "Currents", false);
   // The key is in the menu, in a dialog rather than on the chart.
   await openFromMenu(page, "About the map");
   await expect(
@@ -141,7 +144,7 @@ test("the map's information is one dialog over the dimmed chart, from the menu's
     (key) => localStorage.setItem(key, "tide"),
     FIELD_KEY,
   );
-  // And Brandon Bay in the scrub bar, from the link: the stars' link names it.
+  // And Brandon Bay chosen, from the link: the stars' link names it.
   await page.goto("/?spot=brandon");
   await expect(page.locator(".spot-marker")).toHaveCount(149, {
     timeout: 30000,

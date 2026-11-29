@@ -1,4 +1,4 @@
-import { barName, barPill, barReady, expect, test } from "./fixtures";
+import { expect, spotCard, test } from "./fixtures";
 
 test("public riding places are on the chart and the Blast alias finds Kilcrea, with its sources behind the i", async ({
   page,
@@ -13,7 +13,7 @@ test("public riding places are on the chart and the Blast alias finds Kilcrea, w
     await expect(page.locator(`.spot-marker[data-kind="${kind}"]`)).toHaveCount(
       0,
     );
-  // On a phone the top bar's search is a round button that opens the field.
+  // On the full chart the search is a round button that opens the field.
   const opener = page.locator("[data-spot-search-open]");
   if (await opener.isVisible()) await opener.click();
   const search = page.getByRole("combobox", { name: "Search spots" });
@@ -34,12 +34,9 @@ test("public riding places are on the chart and the Blast alias finds Kilcrea, w
   await page.locator("[data-spot-option]").click();
   const blast = page.locator('[data-spot-id="kilcrea"]');
   await expect(blast).toHaveClass(/\bsel\b/);
-  await expect(barName(page)).toHaveText("Kilcrea — Malahide Estuary");
-  // Its week is in, the hour's wind read out over the playhead.
-  await barReady(page);
-  await expect(barPill(page).locator('[data-cell="wind"] b')).toHaveText(
-    /^\d+ kn$/,
-  );
+  // Its card beside its ring, the hour's wind read out in it.
+  await expect(spotCard(page)).toContainText("Kilcrea — Malahide Estuary");
+  await expect(spotCard(page)).toContainText(/\d+\s*kn/, { timeout: 30000 });
   // The chart's own sources, the licences with them.
   await page.getByRole("button", { name: "Sources and small print" }).click();
   await expect(
@@ -52,5 +49,5 @@ test("public riding places are on the chart and the Blast alias finds Kilcrea, w
   await expect(page.locator('[data-spot-id="newtownards"]')).toHaveClass(
     /\bsel\b/,
   );
-  await expect(barName(page)).toHaveText(/Newtownards/);
+  await expect(spotCard(page)).toContainText(/Newtownards/);
 });

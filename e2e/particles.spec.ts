@@ -3,10 +3,11 @@ import {
   FIELD_KEY,
   closeLayers,
   expect,
-  fieldChip,
+  fieldChoice,
   layerTile,
-  layersRail,
+  layersSheet,
   openFromMenu,
+  openLayers,
   test,
   timeSlider,
   type Page,
@@ -163,7 +164,7 @@ test("dragging carries the arrows with the map and defers field rebuilds until i
     .toBeGreaterThan(before.fields);
   await page.setViewportSize({ width: 820, height: 900 });
   await expectResumed(page);
-  // A spot chosen: the scrub bar's slider moves the time.
+  // A spot chosen, and the time moved on the slider at the chart's foot.
   await chooseSpot(page);
   await timeSlider(page).fill("4");
   await expectResumed(page);
@@ -180,12 +181,17 @@ test("the wind's two layers: the particles on and off by themselves, over the Wi
   await expect(canvas).toHaveAttribute("data-wind", "particles");
   await expect.poll(() => inked(page)).toBeGreaterThan(100);
   await openFromMenu(page, "Layers");
-  const panel = layersRail(page);
-  const press = (name: string) =>
-    name === "Wind"
-      ? fieldChip(page, "Wind").click()
-      : panel.getByRole("button", { name, exact: true }).click();
-  // The coloured wind under them, the dock's Wind: the particles keep
+  const panel = layersSheet(page);
+  // Wind in the map's colours, or pressed when it is on, Off; the particles
+  // a switch of their own. The map is in sight behind the sheet.
+  const press = async (name: string) => {
+    if (name !== "Wind")
+      return panel.getByRole("button", { name, exact: true }).click();
+    const wind = fieldChoice(page, "Wind");
+    const on = (await wind.getAttribute("aria-pressed")) === "true";
+    return (on ? fieldChoice(page, "Off") : wind).click();
+  };
+  // The coloured wind under them, the Wind colours: the particles keep
   // drawing, in ink.
   await press("Wind");
   await expect(canvas).toHaveAttribute("data-wind", "wash particles");
@@ -214,6 +220,7 @@ test("the wind's two layers: the particles on and off by themselves, over the Wi
   // stay still once the chart is up again.
   await press("Wind");
   await expect(canvas).toHaveAttribute("data-wind", "wash");
+  await closeLayers(page);
   expect(
     await page.evaluate(() => localStorage.getItem("wingfoil.map.wind.v2")),
   ).toBe(JSON.stringify({ wash: true, particles: false }));
@@ -267,10 +274,12 @@ test("an older chart's wind style is read into the two layers", async ({
     await page.reload();
     await expect(canvas, style).toHaveAttribute("data-wind", wind);
     // A rider who had the coloured wind on starts on the Wind field.
-    await expect(fieldChip(page, "Wind"), style).toHaveAttribute(
+    await openLayers(page);
+    await expect(fieldChoice(page, "Wind"), style).toHaveAttribute(
       "aria-pressed",
       String(wind.includes("wash")),
     );
+    await closeLayers(page);
   }
   // The new key wins over the old one once the rider has chosen.
   await openFromMenu(page, "Layers");

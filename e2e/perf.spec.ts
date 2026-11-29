@@ -1,8 +1,15 @@
-import { backToIreland, chooseSpot, expect, test, type Page } from "./fixtures";
+import {
+  backToIreland,
+  chooseSpot,
+  expect,
+  spotCard,
+  test,
+  type Page,
+} from "./fixtures";
 
 // The map as a rider has it once they choose a spot: every light rated on the
-// whole of Ireland, then Brandon Bay's whole week in the scrub bar, the most
-// it draws (nothing opens a spot's week as the page loads).
+// whole of Ireland, then Brandon Bay chosen, its card beside its ring
+// (nothing chooses a spot as the page loads).
 
 /**
  * Performance budgets: what each page downloads, how often, and whether it
@@ -55,7 +62,7 @@ async function mapReady(page: Page) {
   await expect(page.locator(".spot-marker.pending")).toHaveCount(0, {
     timeout: 30000,
   });
-  // The light tapped, and the bar's week drawn from its hours.
+  // The light tapped, and its card drawn from its hours.
   await chooseSpot(page, "brandon");
 }
 
@@ -89,7 +96,7 @@ for (const [section, route, readsForecast] of [
   });
 }
 
-test("the map asks for its model and its places once each, early", async ({
+test("the chart asks for its own model and its places once each, early", async ({
   page,
 }) => {
   const responses = record(page);
@@ -105,15 +112,17 @@ test("the map asks for its model and its places once each, early", async ({
     held = false;
     await route.continue();
   });
+  // The full chart's own model, ECMWF (force5/src/chartModel.ts), not the
+  // rider's: the one it opens on.
   await page.goto("/?map");
   await mapReady(page);
-  expect(whileHeld).toContain("/weather/harmonie.json");
+  expect(whileHeld).toContain("/weather/ecmwf.json");
   expect(whileHeld).toContain("/spots.json");
   // And once each: the page used to read the manifest twice, once itself
   // and once through the model sweep.
   const count = (p: string) =>
     responses.filter((r) => path(r.url) === p).length;
-  expect(count("/weather/harmonie.json")).toBe(1);
+  expect(count("/weather/ecmwf.json")).toBe(1);
   expect(count("/spots.json")).toBe(1);
 });
 
@@ -233,6 +242,9 @@ test("the home page holds all 149 lights beside the list and stays quick", async
 test("stepping through the forecast answers within an interaction budget", async ({
   page,
 }) => {
+  // Out to the whole of Ireland a step at a time by the keys first
+  // (backToIreland), each step drawn in software on a runner.
+  test.slow();
   await page.addInitScript(() => {
     const worst = ((window as unknown as { __events: number[] }).__events = []);
     new PerformanceObserver((list) => {
@@ -248,8 +260,8 @@ test("stepping through the forecast answers within an interaction budget", async
   });
   await page.goto("/?map");
   await mapReady(page);
-  // Over the whole chart, as this budget was set: the tap that opened the
-  // spot's week flew the chart in to the spot, and a step there redraws its
+  // Over the whole chart, as this budget was set: the tap that chose the
+  // spot flew the chart in to the spot, and a step there redraws its
   // closer, denser tiles, which a headless browser copies back out of WebGL
   // frame by frame (its compositor is software).
   await backToIreland(page);
@@ -274,7 +286,7 @@ test("stepping through the forecast answers within an interaction budget", async
   expect(Math.max(...durations)).toBeLessThan(500);
 });
 
-test("a light pressed is marked at once, and the scrub bar waits for that to be painted", async ({
+test("a light pressed is marked at once, and its card waits for that to be painted", async ({
   page,
 }) => {
   await page.goto("/?map");
@@ -285,7 +297,7 @@ test("a light pressed is marked at once, and the scrub bar waits for that to be 
     timeout: 30000,
   });
   // Read in the task after the tap's: the light already drawn as the open
-  // spot's, and nothing of the spot's week or the flight yet. Drawn in the tap's
+  // spot's, and nothing of the spot's card or the flight yet. Drawn in the tap's
   // own task, they held its answer back by 300 to 600 ms (#250).
   const straight = await page.evaluate(async () => {
     const light = document.querySelector<HTMLElement>(
@@ -295,14 +307,12 @@ test("a light pressed is marked at once, and the scrub bar waits for that to be 
     await new Promise((done) => setTimeout(done));
     return {
       marked: light.classList.contains("sel"),
-      week: !!document.querySelector(".scrub .sb-name"),
+      card: !!document.querySelector(".map-panel .spot-peek"),
       address: location.search,
     };
   });
-  expect(straight).toEqual({ marked: true, week: false, address: "?map" });
-  await expect(
-    page.getByRole("region", { name: "Forecast for Dollymount" }),
-  ).toBeVisible({ timeout: 30000 });
+  expect(straight).toEqual({ marked: true, card: false, address: "?map" });
+  await expect(spotCard(page)).toContainText("Dollymount", { timeout: 30000 });
   await expect(page).toHaveURL(/\?spot=dollymount$/);
   await expect(
     page.locator('.spot-marker[data-spot-id="dollymount"]'),

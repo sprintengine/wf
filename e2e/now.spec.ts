@@ -1,7 +1,7 @@
 import {
-  barPill,
-  barReady,
+  barWhen,
   expect,
+  scrubBar,
   test,
   timeSlider,
   type Page,
@@ -21,6 +21,14 @@ const harmonie = readSample("harmonie");
  * stands at now, and the playhead stands on the hour selected.
  */
 const strip = (page: Page) => page.locator(".scrub .sb-strip");
+
+/** The chart up, its foot the time alone. */
+async function barUp(page: Page) {
+  await expect(scrubBar(page)).toBeVisible({ timeout: 30000 });
+  await expect(strip(page).locator(".sb-past")).toHaveCount(1, {
+    timeout: 30000,
+  });
+}
 
 /** Where the faded past ends, from the strip's left edge; null with none. */
 const pastEnd = (page: Page) =>
@@ -70,7 +78,7 @@ test("the strip opens on now and fades the hours gone, whatever is selected", as
   const now = Date.parse(harmonie.runTime) + 2.5 * 3600000;
   await page.clock.setFixedTime(new Date(now));
   await page.goto("/?spot=brandon");
-  await barReady(page);
+  await barUp(page);
   const columns = stripAt(now);
   const slider = timeSlider(page);
   const opening = Number(await slider.inputValue());
@@ -108,21 +116,18 @@ test("at night the strip opens on the hour now, a night column of its own", asyn
   // 22:00 Irish time on the Sunday. The strip used to cut the night out and
   // open on Monday 07:00, with the selected line drawn there.
   const night = Date.parse(harmonie.runTime) + 8 * 3600000;
-  // The dark is a place's: the night is hatched only with a spot open.
+  // The night is the middle of Ireland's, hatched along the strip.
   await page.clock.setFixedTime(new Date(night));
   await page.goto("/?spot=brandon");
   const slider = timeSlider(page);
   await expect(slider).toHaveAttribute("aria-valuetext", "Sun 13 Sept, 22:00", {
     timeout: 30000,
   });
-  await barReady(page);
+  await barUp(page);
   const at = await slider.inputValue();
   expect(stripAt(night)[Number(at)].time).toBe(night);
-  // The pill reads the hour out, and that it is dark: no stars to give.
-  const pill = barPill(page);
-  await expect(pill).toContainText("Sun 13 22:00");
-  await expect(pill.locator('[data-cell="stars"]')).toHaveText("StarsDark");
-  await expect(pill).not.toHaveAttribute("data-stars");
+  // The hour is read out over the playhead.
+  await expect(barWhen(page)).toHaveText("Sun 13 22:00");
   // And the playhead stands in the night's hatching.
   const x = await headAt(page);
   const nights = await strip(page)
@@ -143,10 +148,16 @@ test("a red line is ruled at the time now, between the hours, and writes nothing
   const now = Date.parse(harmonie.runTime) + 2.5 * 3600000;
   await page.clock.setFixedTime(new Date(now));
   await page.goto("/?spot=brandon");
-  await barReady(page);
+  await barUp(page);
   const mark = strip(page).locator(".sb-now-line[data-now]");
   await expect(mark).toHaveCount(1);
-  // A line, and no words: the days under the strip and the pill say the time.
+  // Red, and the strip's own dot at now is not drawn beside it.
+  expect(await mark.evaluate((line) => getComputedStyle(line).stroke)).toMatch(
+    /^rgb\((2\d\d), (\d{1,2}), (\d{1,2})\)$/,
+  );
+  await expect(strip(page).locator("[data-strip-now]")).toBeHidden();
+  // A line, and no words: the days under the strip and the hour over the
+  // playhead say the time.
   await expect(strip(page).locator("svg text")).toHaveCount(0);
   const columns = stripAt(now);
   const at = columns.findIndex((c) => c.time === now - 1800000);

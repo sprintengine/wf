@@ -5,9 +5,9 @@ import { SAMPLE_WEATHER } from "./sample";
 /**
  * The wind as measured beside the forecast (force5/src/windObs.ts
  * `pairStation`): a spot's nearest weather station or buoy, within 25 km,
- * drawn on the spot page's wind up to now and said by its tag at Now, by
- * the scrub bar's readout at and before now, and by the finder's cards on
- * today. Belmullet's beach has Met Éireann's Belmullet station a kilometre
+ * drawn on the spot page's wind up to now and said by its tag at Now, and
+ * by the finder's cards on today. (The full chart's foot is its time alone,
+ * and reads out no spot's wind.) Belmullet's beach has Met Éireann's Belmullet station a kilometre
  * away; Brandon Bay has none within reach.
  *
  * The readings are the e2e site's synthetic ones, ending at SAMPLE_CLOCK,
@@ -116,24 +116,6 @@ test.describe("on a phone", () => {
       graph(page).locator('[data-measured="ME_03976"] [data-measured-wind]'),
     ).not.toHaveCount(0);
   });
-});
-
-test("the scrub bar's readout says what the station measured at now", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/?spot=belmullet");
-  const wind = page.locator('.scrub [data-cell="wind"]');
-  await expect(wind).toHaveAttribute("data-measured", "ME_03976", {
-    timeout: 30000,
-  });
-  await expect(wind.locator(".sb-label")).toHaveText(
-    "Measured · Belmullet 1 km",
-  );
-  await expect(wind.locator(".sb-value b")).toHaveText(
-    `${kn(BELMULLET.latest.speed)} kn`,
-  );
-  await expect(wind.locator(".sb-swatch.is-measured")).toHaveCount(1);
 });
 
 test("a finder card on today says the wind measured now at its station, and not on another day", async ({

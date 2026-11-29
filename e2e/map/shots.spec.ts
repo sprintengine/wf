@@ -1,12 +1,10 @@
 import {
-  barName,
-  barReady,
+  chooseChartModel,
   expect,
-  layersRail,
-  modelChoice,
+  layersSheet,
   openFromMenu,
   rememberSpot,
-  saveSettings,
+  spotCard,
   SPOTS_KEY,
   test,
   timeSlider,
@@ -44,9 +42,8 @@ import {
 test.use({ reducedMotion: "reduce" });
 
 // Every state but the first visit's is a returning visitor's, with Brandon
-// Bay chosen last. That opens nothing: the scrub bar is a plain timeline
-// until a spot is chosen, so the state about a spot's week chooses Brandon
-// Bay.
+// Bay chosen last. That opens nothing: no spot's card is on the chart until
+// a spot is chosen, so the state about a chosen spot chooses Brandon Bay.
 test.beforeEach(({ page }) => rememberSpot(page, "brandon"));
 
 /** Where a shot lands, relative to the repo root Playwright is run from. */
@@ -60,7 +57,7 @@ const shot = (state: string, width: number) =>
  * the network in every run, and a picture of their tiles is neither ours to
  * commit nor stable across a change of theirs. Hiding the canvas leaves
  * everything the map's own CSS draws: the paper beneath it, the lights, the
- * panels, the dialogs and the scrub bar. The map still loads.
+ * round buttons, the dialogs and the scrub bar. The map still loads.
  */
 async function hideBasemap(page: Page) {
   await page.addInitScript(() => {
@@ -152,17 +149,14 @@ async function shoot(page: Page, state: string, width: number) {
   });
 }
 
-/**
- * The head's search, opened first on a phone, where it is a round button
- * until pressed.
- */
+/** The chart's search, a round button until pressed. */
 async function search(page: Page) {
   const opener = page.locator("[data-spot-search-open]");
   if (await opener.isVisible()) await opener.click();
   return page.getByRole("combobox", { name: "Search spots" });
 }
 
-/** Choose a spot by name, as the head's search does. */
+/** Choose a spot by name, as the search does. */
 async function pick(page: Page, words: string) {
   await (await search(page)).fill(words);
   await page.locator("[data-spot-option]").first().click();
@@ -180,15 +174,13 @@ for (const { width, height } of [
       await shoot(page, "idle", width);
     });
 
-    test("a first visit, with no spot and so a plain timeline", async ({
-      page,
-    }) => {
+    test("a first visit, with no spot and so no card", async ({ page }) => {
       await page.addInitScript(
         (key) => localStorage.removeItem(key),
         SPOTS_KEY,
       );
       await openMap(page);
-      await expect(barName(page)).toHaveCount(0);
+      await expect(spotCard(page)).toHaveCount(0);
       await shoot(page, "first-visit", width);
     });
 
@@ -199,10 +191,10 @@ for (const { width, height } of [
       await shoot(page, "search", width);
     });
 
-    test("layers rail", async ({ page }) => {
+    test("layers sheet", async ({ page }) => {
       await openMap(page);
       await openFromMenu(page, "Layers");
-      await expect(layersRail(page)).toBeVisible();
+      await expect(layersSheet(page)).toBeVisible();
       await shoot(page, "layers", width);
     });
 
@@ -214,17 +206,14 @@ for (const { width, height } of [
       await shoot(page, "spot", width);
     });
 
-    test("a spot's week", async ({ page }) => {
+    test("a spot chosen, its card at a later hour", async ({ page }) => {
       await openMap(page);
       await pick(page, "Brandon Bay");
-      await barReady(page);
+      await expect(spotCard(page)).toBeVisible({ timeout: 30000 });
       await timeSlider(page).fill("12");
-      // The week as it stands, not the focus ring the slider draws round it.
+      // The chart as it stands, not the focus ring the slider draws round it.
       await timeSlider(page).blur();
-      await expect(
-        page.locator('.scrub [data-curve="wind"] .sb-line'),
-      ).toHaveAttribute("d", /^M/);
-      await shoot(page, "week", width);
+      await shoot(page, "card", width);
     });
 
     test("a point tapped on the map", async ({ page }) => {
@@ -253,13 +242,9 @@ for (const { width, height } of [
       await canvas.evaluate(
         (el) => ((el as HTMLElement).style.visibility = ""),
       );
+      // The point marked and named: a place, not a riding spot.
       await expect(page.locator(".pick-mark")).toHaveCount(1);
-      // The point's week in the scrub bar: a place, not a riding spot.
-      await barReady(page);
-      await expect(page.locator(".scrub")).not.toHaveAttribute("data-spot");
-      await expect(
-        page.locator('.scrub [data-curve="wind"] .sb-line'),
-      ).toHaveAttribute("d", /^M/);
+      await expect(spotCard(page)).toHaveCount(0);
       await shoot(page, "point", width);
     });
 
@@ -322,9 +307,7 @@ for (const { width, height } of [
     test("model switch loading", async ({ page }) => {
       await openMap(page);
       await page.route("**/weather/icon-eu-*/t/**", () => {});
-      await openFromMenu(page, "Settings");
-      await modelChoice(page, "icon-eu").click();
-      await saveSettings(page);
+      await chooseChartModel(page, "icon-eu");
       await expect(page.getByRole("button", { name: "Cancel" })).toBeVisible();
       await shoot(page, "model-loading", width);
     });
@@ -334,21 +317,20 @@ for (const { width, height } of [
         route.fulfill({ status: 503, body: "Unavailable" }),
       );
       await openMap(page);
-      await openFromMenu(page, "Settings");
-      await modelChoice(page, "icon-eu").click();
-      await saveSettings(page);
+      await chooseChartModel(page, "icon-eu");
       await expect(page.locator(".frame-status.is-error")).toBeVisible();
       await shoot(page, "warning", width);
     });
 
     test("focus ring", async ({ page }) => {
       await openMap(page);
-      // The first stop for the keys is the skip link, past the menu and the
-      // lights to the search (src/App.tsx), seen only with the focus.
+      // The first stop for the keys is the skip link, past the buttons and
+      // the lights to the chart's time (src/App.tsx), seen only with the
+      // focus.
       await page.keyboard.press("Tab");
       await expect(page.locator("[data-skip-link]")).toBeFocused();
       await expect(page.locator("[data-skip-link]")).toHaveText(
-        "Skip to the search",
+        "Skip to the time",
       );
       await shoot(page, "focus-ring", width);
     });

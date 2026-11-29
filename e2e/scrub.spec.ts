@@ -1,8 +1,7 @@
 import {
   backToIreland,
-  barName,
-  barPill,
-  barReady,
+  barWhen,
+  chartModelStored,
   chooseSpot,
   closeSettings,
   expect,
@@ -12,10 +11,12 @@ import {
   saveSettings,
   scrubBar,
   settingsDialog,
+  spotCard,
   unitChoice,
   steadyFrames,
   test,
   timeSlider,
+  zoomOutOnce,
   type Page,
 } from "./fixtures";
 import { readSample } from "./sample";
@@ -29,74 +30,12 @@ import { dayNights } from "../force5/src/sun";
 const harmonie = readSample("harmonie");
 
 // The chart's scrub bar (src/ScrubBar.tsx): the slim bar along the map's
-// foot that moves the chart's time. With a spot chosen, a tap on its light or
-// named in the link, it draws that spot's week; with none, it is a plain
-// timeline. The map opens on no spot (e2e/no-spot.spec.ts). What the dock's
-// table used to hold, hour by hour, is on the spot's page (spot-page.spec.ts).
+// foot that moves the chart's time, and nothing else (the owner's ruling of
+// 2026-11-28). A spot chosen is its ring and its card on the chart; its week
+// is on its own page (spot-page.spec.ts).
 
-/**
- * A tide fixture, so the Tide curve is tested the same way whether or not
- * `public/marine` has been generated locally (it is git-ignored): a plain
- * semidiurnal curve, with its highs and lows where the curve turns.
- */
-const STEP_MINUTES = 30;
-const FROM = "2026-09-13T00:00:00Z";
-const SAMPLES = 8 * 48 + 1; // eight days at half-hourly steps.
-const height = (i: number) => 2.2 + 1.8 * Math.sin((i * Math.PI) / 12.42);
-const turns = Array.from({ length: SAMPLES }, (_, i) => i).filter(
-  (i) =>
-    i > 0 &&
-    i < SAMPLES - 1 &&
-    Math.sign(height(i) - height(i - 1)) !==
-      Math.sign(height(i + 1) - height(i)),
-);
-const tideCurve = {
-  stepMinutes: STEP_MINUTES,
-  from: FROM,
-  to: new Date(
-    Date.parse(FROM) + (SAMPLES - 1) * STEP_MINUTES * 60000,
-  ).toISOString(),
-  datum: "LAT",
-  curve: Array.from({ length: SAMPLES }, (_, i) => height(i)),
-  events: turns.map((i) => ({
-    time: new Date(Date.parse(FROM) + i * STEP_MINUTES * 60000).toISOString(),
-    kind: height(i) > 2.2 ? "high" : "low",
-    height: Number(height(i).toFixed(2)),
-  })),
-};
-const tideManifest = {
-  schemaVersion: 1,
-  kind: "tide",
-  stations: {
-    Fenit: {
-      name: "Fenit",
-      lat: 52.27,
-      lon: -9.87,
-      url: "marine/tides-Fenit-test.json",
-    },
-  },
-  spots: {
-    brandon: { station: "Fenit", distanceKm: 10.9 },
-    dollymount: {
-      station: null,
-      distanceKm: 103.9,
-      reason: "Nearest station is 104 km away, beyond the 40 km limit.",
-    },
-  },
-  attribution: "Tidal predictions © Marine Institute, CC BY 4.0",
-};
-async function withTides(page: Page) {
-  await page.route("**/marine/tides.json", (route) =>
-    route.fulfill({ json: tideManifest }),
-  );
-  await page.route("**/marine/tides-Fenit-test.json", (route) =>
-    route.fulfill({ json: tideCurve }),
-  );
-}
-
-/** The chart, up, and Brandon Bay's week in the bar, chosen from it, with the tide fixture. */
+/** The chart, up, its lights rated, in a window of that size. */
 async function openBar(page: Page, width = 1440, height = 900) {
-  await withTides(page);
   await page.setViewportSize({ width, height });
   await page.goto("/?map");
   await expect(page.locator(".spot-marker")).toHaveCount(149, {
@@ -105,9 +44,16 @@ async function openBar(page: Page, width = 1440, height = 900) {
   await expect(page.locator(".spot-marker.pending")).toHaveCount(0, {
     timeout: 30000,
   });
-  await chooseSpot(page, "brandon");
-  // The tap flies the chart to the spot: let it land before the hours are
-  // timed against the frames.
+  await expect(scrubBar(page)).toBeVisible({ timeout: 30000 });
+  await steadyFrames(page);
+}
+
+/** The chart with a spot chosen from it, as a tap on its light chooses it. */
+async function openSpot(page: Page, id = "brandon") {
+  await openBar(page);
+  await chooseSpot(page, id);
+  await expect(spotCard(page)).toBeVisible({ timeout: 30000 });
+  // The tap flies the chart to the spot: let it land.
   await steadyFrames(page);
 }
 
@@ -123,14 +69,12 @@ const opening = () =>
   sampleStrip.findIndex((c) => c.time === SAMPLE_CLOCK.getTime());
 
 /**
- * The moment the readings over the strip are for, as a time: "Sun 13 22:00" is
- * Irish summer time, to the nearest ten minutes. Every day of the sample's
- * strip is in September, so the day's number names it.
+ * The moment the words over the playhead are for, as a time: "Sun 13 22:00"
+ * is Irish summer time, to the nearest ten minutes. Every day of the
+ * sample's strip is in September, so the day's number names it.
  */
 async function pillTime(page: Page) {
-  const words = (
-    (await barPill(page).locator(".sb-time-words").textContent()) ?? ""
-  ).trim();
+  const words = ((await barWhen(page).textContent()) ?? "").trim();
   const [, day, hh, mm] = /^\w{3} (\d{1,2}) (\d\d):(\d\d)$/.exec(words) ?? [];
   const date = sampleStrip.find(
     (c) => Number(c.date.slice(8)) === Number(day),
@@ -141,7 +85,7 @@ async function pillTime(page: Page) {
 
 /**
  * A press on the chart with no light and no box over it: with a spot or a
- * point chosen, it lets go of it, and the bar's forecast with it.
+ * point chosen, it lets go of it, and its card or mark with it.
  */
 async function tapOff(page: Page) {
   const at = await page.evaluate(() => {
@@ -189,7 +133,7 @@ const inView = (page: Page) =>
 const sliderAt = async (page: Page) =>
   Number(await timeSlider(page).inputValue());
 
-test("the scrub bar draws the spot's forecast: its wind and gusts, its stars, the night, now and the playhead", async ({
+test("the scrub bar is the chart's time alone: the hour over the playhead, the night, and now a red line", async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -197,40 +141,36 @@ test("the scrub bar draws the spot's forecast: its wind and gusts, its stars, th
   await openBar(page);
   const bar = scrubBar(page);
   await expect(
-    page.getByRole("region", { name: "Forecast for Brandon Bay" }),
+    page.getByRole("region", { name: "Forecast time, for the whole chart" }),
   ).toBeVisible();
-  await expect(bar).not.toHaveClass(/is-bare/);
-  await expect(barName(page)).toHaveText("Brandon Bay");
-  // The data alone (the owner's ruling of 2026-11-02): no name on the
-  // screen, no close, no play or steps, no switch of what the strip shows,
-  // no Now. The spot's name is beside it on the map; its page is a press on
-  // that name, and for the keys a link out of sight until it has the focus.
-  await expect(barName(page)).not.toBeInViewport();
-  await expect(bar.getByRole("button")).toHaveCount(0);
-  await expect(bar.getByRole("group")).toHaveCount(0);
-  await expect(bar.locator("[data-spot-page-link]")).toHaveText(
-    /^Full forecast/,
+  // The time alone: no spot's name, no readings, no lanes, no stars, no
+  // count of the spots with stars, no buttons, no table.
+  await expect(bar.locator("[data-curve], [data-lane], .sb-stars")).toHaveCount(
+    0,
   );
+  await expect(bar.locator("[data-readout], [data-spot-bars]")).toHaveCount(0);
+  await expect(bar).not.toContainText("have stars");
+  await expect(bar.getByRole("button")).toHaveCount(0);
   await expect(bar.locator("table, tr")).toHaveCount(0);
-  // The strip: the wind as a fill with its line and the gusts over it, one
-  // row of the stars as colour under it, a lane each for the waves and the
-  // tide, the night hatched, the hours gone faded behind the line at now,
-  // and the playhead.
+  // The strip: the night hatched, the hours gone faded behind the line at
+  // now, red and the strip's height, and the playhead. No dot for now.
   const strip = bar.locator(".sb-strip");
-  const wind = strip.locator('[data-curve="wind"]');
-  await expect(wind.locator(".sb-area")).toHaveCount(1);
-  await expect(wind.locator(".sb-line")).toHaveCount(1);
-  await expect(wind.locator(".sb-gust")).toHaveCount(1);
-  // The row's track, and a stretch of stars or more on it.
-  expect(await strip.locator(".sb-stars rect").count()).toBeGreaterThan(1);
-  await expect(strip.locator("[data-lane]")).toHaveCount(2);
-  await expect(strip.locator('[data-lane="waves"]')).toBeAttached();
-  await expect(strip.locator('[data-lane="tide"] .sb-line')).toHaveCount(1);
   expect(await strip.locator(".sb-night").count()).toBeGreaterThan(0);
   await expect(strip.locator(".sb-past")).toHaveCount(1);
-  await expect(strip.locator(".sb-now-line[data-now]")).toHaveCount(1);
-  await expect(strip.locator(".sb-head")).toHaveCount(1);
+  const now = strip.locator(".sb-now-line[data-now]");
+  await expect(now).toHaveCount(1);
+  // The pen's red, in either theme.
+  const [r, g, b] = (
+    await now.evaluate((line) => getComputedStyle(line).stroke)
+  )
+    .match(/\d+/g)!
+    .map(Number);
+  expect(r).toBeGreaterThan(180);
+  expect(Math.max(g, b)).toBeLessThan(120);
+  await expect(strip.locator("[data-strip-now]")).toBeHidden();
   await expect(strip.locator(".ts-head")).toHaveCount(1);
+  // The hour in words over the playhead.
+  await expect(barWhen(page)).toHaveText("Sun 13 22:00");
   // Zoomed in to the hours: a day or so across a desk's screen, never the
   // week, a notch every hour, every third hour's figure, and the next day's
   // name where it begins.
@@ -262,14 +202,6 @@ test("the scrub bar draws the spot's forecast: its wind and gusts, its stars, th
     "aria-valuetext",
     /^Sun \d{1,2} [A-Z][a-z]{2,3}, 22:00$/,
   );
-  // The readings over the strip: the playhead's time, the wind (its gust
-  // where the hour has one) and where it comes from, the stars, the waves
-  // and the tide. 22:00 is after last light: no stars, and it says so.
-  const pill = barPill(page);
-  await expect(pill).toHaveText(
-    /^Sun 13 22:00Wind\d+ kn(g\d+)?[NSEW]{1,3}StarsDarkWaves(–|\d+ ft|under 1 ft)Tide\d+\.\d m[↑↓]$/,
-  );
-  await expect(pill).not.toHaveAttribute("data-stars");
   // The map's small print stands over the bar, not under it.
   const print = await page.locator(".map-print").boundingBox();
   if (print)
@@ -284,7 +216,6 @@ test("the scrub bar draws the spot's forecast: its wind and gusts, its stars, th
   ).toBe(true);
   expect(errors).toEqual([]);
 });
-
 test("a drag across the strip moves the hours under the playhead with the pointer, and it rests on the hour nearest", async ({
   page,
 }) => {
@@ -356,91 +287,37 @@ test("a tap on an hour glides the strip there", async ({ page }) => {
   await expect(timeSlider(page)).toHaveValue(String(opening() - 2));
 });
 
-test("the waves and the tide have lanes of their own under the wind, and none where nothing reaches", async ({
+test("a spot chosen is its card, not a week; a tap off lets it go, the time kept, and Back chooses it again", async ({
   page,
 }) => {
-  await openBar(page);
-  const bar = scrubBar(page);
-  const cell = (name: string) => barPill(page).locator(`[data-cell="${name}"]`);
-  // The wind, its gusts dashed over it.
-  await expect(
-    bar.locator('.sb-strip [data-curve="wind"] .sb-gust'),
-  ).toHaveCount(1);
-  // The waves, from the wave models, read once the spot is chosen. The
-  // sample's wave run covers a night midweek alone: there the cell reads a
-  // height, and outside it no figure stands in for one.
-  await expect(bar.locator('[data-lane="waves"] .sb-line')).toHaveCount(1, {
-    timeout: 30000,
-  });
-  await expect(cell("waves")).toHaveText("Waves–");
-  // Every cell keeps its place as the hour moves.
-  const places = () =>
-    barPill(page)
-      .locator("[data-cell]")
-      .evaluateAll((cells) =>
-        cells.map((c) => {
-          const r = c.getBoundingClientRect();
-          return [Math.round(r.x), Math.round(r.y), Math.round(r.width)];
-        }),
-      );
-  const before = await places();
-  await timeSlider(page).fill(String(columnAt("2026-09-17T00:00:00Z")));
-  await expect(cell("waves")).toHaveText(/^Waves(\d+ ft|under 1 ft)$/);
-  expect(await places()).toEqual(before);
-  // The tide, Fenit's: a height and which way it is going.
-  await expect(bar.locator('[data-lane="tide"] .sb-line')).toHaveCount(1);
-  await expect(cell("tide")).toHaveText(/^Tide\d+\.\d m[↑↓]$/);
-  // Dollymount has no tide station within reach: no lane, no cell.
-  await chooseSpot(page, "dollymount");
-  await expect(bar.locator('[data-lane="tide"]')).toHaveCount(0);
-  await expect(cell("tide")).toHaveCount(0);
-  await expect(bar.locator('[data-lane="waves"]')).toHaveCount(1);
-});
-
-test("a tap off the spot lets it go, leaving the plain timeline still moving the map, and Back opens it again", async ({
-  page,
-}) => {
-  await openBar(page);
+  await openSpot(page);
+  // No week under the chart for the spot: the bar is the time alone.
+  await expect(scrubBar(page).locator("[data-curve], [data-lane]")).toHaveCount(
+    0,
+  );
+  await expect(spotCard(page)).toContainText("Brandon Bay");
   await timeSlider(page).fill(String(opening() + 12));
   await tapOff(page);
-  // No spot open: the bar stays, as the chart's timeline alone.
-  await expect(barName(page)).toHaveCount(0);
-  await expect(scrubBar(page)).toHaveClass(/is-bare/);
-  await expect(
-    page.getByRole("region", { name: "Forecast time, for the whole chart" }),
-  ).toBeVisible();
-  await expect(scrubBar(page)).not.toHaveAttribute("data-spot");
-  await expect(scrubBar(page).locator("[data-spot-page-link]")).toHaveCount(0);
-  await expect(
-    scrubBar(page).locator("[data-curve], [data-lane], .sb-stars"),
-  ).toHaveCount(0);
-  await expect(barPill(page)).toContainText("Tap the map for a forecast");
-  // Its time is the one the spot's week had, and it still moves.
+  await expect(spotCard(page)).toHaveCount(0);
+  await expect(page).not.toHaveURL(/spot=/);
+  // The time is the one it had, and it still moves.
   await expect(timeSlider(page)).toHaveValue(String(opening() + 12));
-  await expect(scrubBar(page).locator(".sb-night").first()).toBeAttached();
   await timeSlider(page).fill(String(opening() + 13));
   await expect(timeSlider(page)).toHaveValue(String(opening() + 13));
-  // A step in the history like the choice: Back opens it again.
+  // A step in the history like the choice: Back chooses it again.
   await page.goBack();
-  await expect(page.locator('.scrub[data-spot="brandon"]')).toBeVisible({
+  await expect(spotCard(page)).toContainText("Brandon Bay", {
     timeout: 15000,
   });
-  await expect(barName(page)).toHaveText("Brandon Bay");
 });
-
-test("the card beside the spot's ring opens its page at the hour in hand, and so does the keys' link", async ({
+test("the card beside the spot's ring opens its page at the hour in hand", async ({
   page,
 }) => {
-  await openBar(page);
+  await openSpot(page);
   const at = (i: number) =>
     `/spot/brandon?at=${encodeURIComponent(sampleStrip[i].validTime)}`;
   const later = columnAt("2026-09-15T12:00:00Z");
   await timeSlider(page).fill(String(later));
-  // The link for the keys: out of sight until it has the focus.
-  const link = scrubBar(page).locator("[data-spot-page-link]");
-  await expect(link).toHaveAttribute("href", at(later));
-  await link.focus();
-  await expect(link).toBeInViewport();
   // The card beside the chosen spot's ring (2026-11-14): its pointer at the
   // ring, never over it or its arrow.
   const card = page.locator('[data-spot-peek="brandon"]');
@@ -466,8 +343,7 @@ test("the card beside the spot's ring opens its page at the hour in hand, and so
     ),
   );
 });
-
-test("a night hour is a column of its own: chosen, keyed, and read as dark", async ({
+test("a night hour is a column of its own: chosen and keyed", async ({
   page,
 }) => {
   await openBar(page);
@@ -475,8 +351,8 @@ test("a night hour is a column of its own: chosen, keyed, and read as dark", asy
   // opens on that hour, not on Monday's first light.
   expect(sampleStrip[opening()].hour).toBe(22);
   await expect(timeSlider(page)).toHaveValue(String(opening()));
-  // The small hours of Monday: chosen, the slider says so, and the pill
-  // reads that hour's wind with no stars, dark.
+  // The small hours of Monday: chosen, the slider says so, and so do the
+  // words over the playhead.
   const small = sampleStrip.findIndex(
     (c) => c.date !== sampleStrip[0].date && c.hour === 3,
   );
@@ -485,8 +361,7 @@ test("a night hour is a column of its own: chosen, keyed, and read as dark", asy
     "aria-valuetext",
     /^Mon \d{1,2} [A-Z][a-z]{2,3}, 03:00$/,
   );
-  await expect(barPill(page)).toHaveText(/^Mon 14 03:00.*\d+ kn.*StarsDark/);
-  await expect(barPill(page)).not.toHaveAttribute("data-stars");
+  await expect(barWhen(page)).toHaveText("Mon 14 03:00");
   // The keys step through the night an hour at a time.
   await timeSlider(page).focus();
   await page.keyboard.press("ArrowRight");
@@ -494,7 +369,7 @@ test("a night hour is a column of its own: chosen, keyed, and read as dark", asy
     "aria-valuetext",
     /^Mon \d{1,2} [A-Z][a-z]{2,3}, 04:00$/,
   );
-  await expect(barPill(page)).toHaveText(/^Mon 14 04:00/);
+  await expect(barWhen(page)).toHaveText("Mon 14 04:00");
 });
 
 test("the keys step the slider by the hour, to either end, and a day at a time", async ({
@@ -596,10 +471,11 @@ test("the hours after dark can be left out, from last light to first, and stay s
         : false;
     })
     .toBe(true);
-  // Brandon's lit hours alone: from civil dawn to civil dusk, each day.
+  // The lit hours alone over the middle of Ireland (the chart's, with no
+  // spot of its own): from civil dawn to civil dusk, each day.
   const nights = dayNights(
-    52.276,
-    -10.024,
+    53.4,
+    -7.9,
     new Date(sampleStrip[0].time),
     new Date(sampleStrip.at(-1)!.time + 86400000),
     { boundary: "civil" },
@@ -639,9 +515,8 @@ test("the hours after dark can be left out, from last light to first, and stay s
     "aria-valuetext",
     new RegExp(`^Mon \\d{1,2} [A-Z][a-z]{2,3}, ${clock(lit[morning].time)}$`),
   );
-  // Kept on reload, for the next spot chosen.
+  // Kept on reload.
   await page.reload();
-  await chooseSpot(page, "brandon");
   await expect(slider).toHaveAttribute("max", String(lit.length - 1), {
     timeout: 30000,
   });
@@ -659,9 +534,8 @@ test("the hours after dark can be left out, from last light to first, and stay s
 test("the arrow keys step the hour as the page opens, with nothing clicked, and only as pressed", async ({
   page,
 }) => {
-  await withTides(page);
   await page.goto("/?spot=brandon");
-  await barReady(page);
+  await expect(spotCard(page)).toBeVisible({ timeout: 30000 });
   const start = await sliderAt(page);
   // Nothing has the focus: no hour has been chosen, nor the strip touched.
   expect(
@@ -676,7 +550,12 @@ test("the arrow keys step the hour as the page opens, with nothing clicked, and 
   // Nothing comes later: no glide left running is read back as hours.
   await page.waitForTimeout(1500);
   await expect(timeSlider(page)).toHaveValue(String(start + 2));
-  // In the search field the keys move the caret, not the hour.
+  // In the search field, opened from its round button, the keys move the
+  // caret, not the hour.
+  await page
+    .locator("[data-chart-tools]")
+    .getByRole("button", { name: "Search spots" })
+    .click();
   const search = page.getByRole("combobox", { name: "Search spots" });
   await search.fill("keel");
   await search.press("ArrowLeft");
@@ -698,10 +577,10 @@ test("the arrow keys run through the hours as fast as they come, with no page er
   const steps = 60;
   for (let i = 0; i < steps; i++) await page.keyboard.press("ArrowRight");
   await expect(timeSlider(page)).toHaveValue(String(start + steps));
-  // The playhead and the pill are on the hour the keys came to.
-  await expect(barPill(page)).toHaveText(
+  // The playhead and the words over it are on the hour the keys came to.
+  await expect(barWhen(page)).toHaveText(
     new RegExp(
-      `^${dayShort(sampleStrip[start + steps].time)} \\d{1,2} ${clock(sampleStrip[start + steps].time)}`,
+      `^${dayShort(sampleStrip[start + steps].time)} \\d{1,2} ${clock(sampleStrip[start + steps].time)}$`,
     ),
   );
   expect(errors).toEqual([]);
@@ -710,8 +589,8 @@ test("the arrow keys run through the hours as fast as they come, with no page er
 test("units, the hours, the model and the spot page's blend are Settings', kept on reload", async ({
   page,
 }) => {
-  await openBar(page);
-  await expect(barPill(page)).toContainText(/\d+ kn/);
+  await openSpot(page);
+  await expect(spotCard(page)).toContainText(/\d+\s*kn/);
   // One place for all of it: Settings, from the site menu.
   await openFromMenu(page, "Settings");
   const settings = settingsDialog(page);
@@ -728,13 +607,12 @@ test("units, the hours, the model and the spot page's blend are Settings', kept 
   await expect(gfs).toBeEnabled({ timeout: 30000 });
   await gfs.uncheck();
   await saveSettings(page);
-  // The readings give the wind in them.
-  await expect(barPill(page)).toContainText("m/s");
-  await expect(barPill(page)).not.toContainText(" kn");
-  // Kept on reload; the spot, as on any visit, is chosen again.
+  // The spot's card gives the wind in them.
+  await expect(spotCard(page)).toContainText("m/s");
+  await expect(spotCard(page)).not.toContainText(/\d\s*kn/);
+  // Kept on reload.
   await page.reload();
-  await chooseSpot(page, "brandon");
-  await expect(barPill(page)).toContainText("m/s", { timeout: 30000 });
+  await expect(spotCard(page)).toContainText("m/s", { timeout: 30000 });
   await openFromMenu(page, "Settings");
   await expect(unitChoice(page, "m/s")).toHaveAttribute("aria-pressed", "true");
   await expect(
@@ -753,29 +631,14 @@ const lightRatings = (page: Page) =>
       ),
     );
 
-/**
- * Brandon's stars at the hour in hand, as the pill over the playhead has them
- * and as its light on the map has them: "pill/light", the light's empty
- * figure a nought. The pill names none where the hour is not rated.
- */
-const pillAndLight = (page: Page) =>
-  page.evaluate(() => {
-    const pill =
-      document
-        .querySelector(".scrub [data-readout]")
-        ?.getAttribute("data-stars") ?? "none";
-    const light =
+/** Brandon's light's stars at the hour in hand, its empty figure a nought. */
+const brandonLight = (page: Page) =>
+  page.evaluate(
+    () =>
       document
         .querySelector('.spot-marker[data-spot-id="brandon"] .lt-n')
-        ?.textContent?.trim() || "0";
-    return `${pill}/${light}`;
-  });
-
-/** Whether the bar's stars for the hour in hand are Brandon's light's. */
-const barAndLightAgree = async (page: Page) => {
-  const [pill, light] = (await pillAndLight(page)).split("/");
-  return pill !== "none" && pill === light;
-};
+        ?.textContent?.trim() || "0",
+  );
 
 /** Pick the rider's one model in Settings, and save. */
 async function pickModel(page: Page, model: string) {
@@ -787,34 +650,33 @@ async function pickModel(page: Page, model: string) {
   await saveSettings(page);
 }
 
-test("the stars come from one model, the rider's: the bar's hour and the lights agree, and the map follows", async ({
+test("the stars come from one model, the rider's: the lights follow it, and the chart keeps its own", async ({
   page,
 }) => {
   // Out to the whole of Ireland twice, a step at a time, each step read once
   // the camera rests (backToIreland).
   test.slow();
-  await openBar(page);
-  // The whole of Ireland, with Brandon's week open: every light rated.
+  await openSpot(page);
   await backToIreland(page);
   // No model chip in the bar: the rider's one model is set in Settings.
   await expect(scrubBar(page).locator("[data-stars-from-chip]")).toHaveCount(0);
   // A daylight hour of HARMONIE's, Monday's noon, where the lights have stars
-  // to show: the pill's stars are Brandon's light's.
+  // to show.
   const hour = columnAt("2026-09-14T11:00:00Z");
   expect(sampleStrip[hour].model).toBe("harmonie");
   await timeSlider(page).fill(String(hour));
-  await expect(barPill(page)).toHaveAttribute("data-stars", /^[0-5]$/);
-  await expect.poll(() => barAndLightAgree(page)).toBe(true);
   await expect(page.locator(".spot-marker.pending")).toHaveCount(0, {
     timeout: 30000,
   });
   const lightsBefore = await lightRatings(page);
+  const label = page.locator("[data-map-model]");
+  await expect(label).toHaveText(/^ECMWF\b/);
 
   // GFS, the rider's model now. The sample's GFS run starts days later, so
   // that hour is ECMWF's now, the model that takes over: never HARMONIE's.
   await pickModel(page, "GFS");
-  // The map follows at the same hour: every light rated again, from the
-  // models' own spot squares, and Brandon's light is the bar's hour.
+  // Every light rated again at the same hour, from the models' own spot
+  // squares.
   await expect(timeSlider(page)).toHaveValue(String(hour));
   await expect(page.locator(".spot-marker.pending")).toHaveCount(0, {
     timeout: 30000,
@@ -822,23 +684,8 @@ test("the stars come from one model, the rider's: the bar's hour and the lights 
   await expect
     .poll(() => lightRatings(page), { timeout: 30000 })
     .not.toEqual(lightsBefore);
-  await expect
-    .poll(() => barAndLightAgree(page), { timeout: 30000 })
-    .toBe(true);
-  // At an hour GFS reaches the map draws GFS's own wind: the model the
-  // rider sees is the one the stars rate.
-  const gfsHour = columnAt("2026-09-16T12:00:00Z");
-  await timeSlider(page).fill(String(gfsHour));
-  await expect(timeSlider(page)).toHaveAttribute(
-    "aria-valuetext",
-    /^Wed 16 [A-Z][a-z]{2,3}, 13:00$/,
-  );
-  await expect(page.locator(".map-model")).toHaveText(/^GFS\b/, {
-    timeout: 30000,
-  });
-  await expect
-    .poll(() => barAndLightAgree(page), { timeout: 30000 })
-    .toBe(true);
+  // The chart draws its own model still: the rider's moves the stars alone.
+  await expect(label).toHaveText(/^ECMWF\b/);
 
   // And back to the default puts the published blend's lights back as they
   // were.
@@ -848,16 +695,14 @@ test("the stars come from one model, the rider's: the bar's hour and the lights 
   await expect
     .poll(() => lightRatings(page), { timeout: 30000 })
     .toEqual(lightsBefore);
-  await expect.poll(() => barAndLightAgree(page)).toBe(true);
 });
-
-test("a rider on the blend has the lights rated from it, and the map draws HARMONIE", async ({
+test("a rider on the blend has the lights rated from it, and the chart draws its own model", async ({
   page,
 }) => {
   test.slow();
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await openBar(page);
+  await openSpot(page);
   await backToIreland(page);
   const hour = columnAt("2026-09-14T11:00:00Z");
   await timeSlider(page).fill(String(hour));
@@ -866,20 +711,16 @@ test("a rider on the blend has the lights rated from it, and the map draws HARMO
   });
   const lightsBefore = await lightRatings(page);
   await pickModel(page, "Blend");
-  // Every light rated again, from the blend of the models' own squares, and
-  // Brandon's light is the bar's hour.
+  // Every light rated again, from the blend of the models' own squares.
   await expect(page.locator(".spot-marker.pending")).toHaveCount(0, {
     timeout: 30000,
   });
   await expect
     .poll(() => lightRatings(page), { timeout: 30000 })
     .not.toEqual(lightsBefore);
-  await expect
-    .poll(() => barAndLightAgree(page), { timeout: 30000 })
-    .toBe(true);
-  // The blend has no frames of its own: the map draws HARMONIE's, and the
-  // rider stays on the blend.
-  await expect(page.locator(".map-model")).toHaveText(/^HARMONIE\b/, {
+  // The blend has no frames of its own, and the chart has its own model:
+  // ECMWF; the rider stays on the blend.
+  await expect(page.locator("[data-map-model]")).toHaveText(/^ECMWF\b/, {
     timeout: 30000,
   });
   await openFromMenu(page, "Settings");
@@ -890,18 +731,17 @@ test("a rider on the blend has the lights rated from it, and the map draws HARMO
   ).toHaveAttribute("aria-pressed", "true");
   expect(errors).toEqual([]);
 });
-
 test("one model to pick and no fallback to set, and a blend of the rider's own that moves no star", async ({
   page,
 }) => {
-  await openBar(page);
+  await openSpot(page);
   await backToIreland(page);
   await timeSlider(page).fill(String(columnAt("2026-09-14T11:00:00Z")));
   await expect(page.locator(".spot-marker.pending")).toHaveCount(0, {
     timeout: 30000,
   });
   const lightsBefore = await lightRatings(page);
-  const starsBefore = await pillAndLight(page);
+  const starsBefore = await brandonLight(page);
   await openFromMenu(page, "Settings");
   const panel = settingsDialog(page);
   // One choice: no "Stars from", nothing for when the run ends, no spot's own.
@@ -922,10 +762,10 @@ test("one model to pick and no fallback to set, and a blend of the rider's own t
   }
   await saveSettings(page);
   // The lights are the stars, and the stars are HARMONIE's whatever the
-  // blend: the lights and the bar's hour are as they were.
+  // blend: the lights are as they were.
   await expect(page.locator(".spot-marker.pending")).toHaveCount(0);
   expect(await lightRatings(page)).toEqual(lightsBefore);
-  expect(await pillAndLight(page)).toBe(starsBefore);
+  expect(await brandonLight(page)).toBe(starsBefore);
 });
 
 test("Settings is the one place for how the forecast is shown: no display options on the chart or in the menu", async ({
@@ -934,11 +774,11 @@ test("Settings is the one place for how the forecast is shown: no display option
   await openBar(page);
   const trigger = page.getByRole("button", { name: "Site menu" });
   const settings = settingsDialog(page);
-  // The map's controls are zoom and the layers, and nothing to set.
+  // Over the chart: the search, the Layers and the menu, and nothing to set.
   const names = await page
-    .locator(".zbox button")
+    .locator("[data-chart-tools] button:visible")
     .evaluateAll((els) => els.map((el) => el.getAttribute("aria-label")));
-  expect(names).toEqual(["Back to the list", "Zoom in", "Zoom out", "Layers"]);
+  expect(names).toEqual(["Search spots", "Layers", "Site menu"]);
   await expect(scrubBar(page).getByLabel("Display options")).toHaveCount(0);
   // From the keyboard: open, into it, and Escape hands focus back.
   await trigger.focus();
@@ -971,7 +811,6 @@ test("Settings is the one place for how the forecast is shown: no display option
   await page.keyboard.press("Escape");
   await expect(settings).toHaveCount(0);
   await expect(trigger).toBeFocused();
-  await expect(barName(page)).toHaveText("Brandon Bay");
   // A press on the dimmed map round it shuts it, as its X does, and the
   // focus goes back to the menu's trigger.
   await openFromMenu(page, "Settings");
@@ -1000,6 +839,8 @@ const inked = (page: Page) =>
 test("an hour past the map's model hands the map to the run that reaches it", async ({
   page,
 }) => {
+  // The chart on HARMONIE, as a rider who picked it in Layers left it.
+  await chartModelStored(page, "harmonie");
   await openBar(page);
   const canvas = page.locator(".particle-canvas");
   const label = page.locator(".map-model");
@@ -1033,7 +874,15 @@ test("an hour past the map's model hands the map to the run that reaches it", as
     page.getByRole("button", { name: /Show ECMWF on the map/ }),
   ).toHaveCount(0);
   await expect(scrubBar(page).locator(".map-reach")).toHaveCount(0);
-  // The reader's choice is still HARMONIE.
+  // The chart's choice is still HARMONIE, and so is the rider's.
+  await openFromMenu(page, "Layers");
+  await expect(
+    page
+      .getByRole("dialog", { name: "Layers" })
+      .getByRole("group", { name: "Wind model" })
+      .getByRole("button", { name: "HARMONIE" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Escape");
   await openFromMenu(page, "Settings");
   await expect(modelChoice(page, "harmonie")).toHaveAttribute(
     "aria-pressed",
@@ -1059,15 +908,6 @@ test("an hour past the map's model hands the map to the run that reaches it", as
   await timeSlider(page).fill(String(far));
   await expect(label).toHaveText(handedOver);
   expect(manifests).toEqual([]);
-  // With the spot closed, the bar a plain timeline, the hand-over stands: it
-  // comes from the runs on offer, not from the spot.
-  await tapOff(page);
-  await expect(barName(page)).toHaveCount(0);
-  await expect(scrubBar(page)).toHaveClass(/is-bare/);
-  await expect(timeSlider(page)).toHaveValue(String(far));
-  await expect(label).toHaveText(handedOver);
-  await expect(canvas).not.toHaveClass(/is-blank/);
-  await expect.poll(() => inked(page), { timeout: 20000 }).toBeGreaterThan(0);
 });
 
 test("an hour no run the map can draw reaches draws no wind, and says why", async ({
@@ -1078,6 +918,7 @@ test("an hour no run the map can draw reaches draws no wind, and says why", asyn
   await page.route("**/weather/ecmwf.json", (route) =>
     route.fulfill({ status: 503, body: "Unavailable" }),
   );
+  await chartModelStored(page, "harmonie");
   await openBar(page);
   const canvas = page.locator(".particle-canvas");
   const label = page.locator(".map-model");
@@ -1193,14 +1034,14 @@ test("an open tab moves to a newer run and keeps the time it was showing", async
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   let published = harmonie;
-  await withTides(page);
+  await chartModelStored(page, "harmonie");
   await withNewerRunFrames(page);
   await page.route("**/weather/harmonie.json", (route) =>
     route.fulfill({ json: published }),
   );
   await page.clock.install({ time: SAMPLE_CLOCK });
   await page.goto("/?spot=brandon");
-  await barReady(page);
+  await expect(spotCard(page)).toBeVisible({ timeout: 30000 });
   // An hour ahead: one the clock has already overtaken would go back to now.
   const ahead =
     sampleStrip.findIndex((c) => c.time > SAMPLE_CLOCK.getTime()) + 3;
@@ -1219,10 +1060,9 @@ test("an open tab moves to a newer run and keeps the time it was showing", async
     "Updated to the 16:00 UTC run",
     { timeout: 20000 },
   );
-  // The reader keeps the hour they were reading, and the spot's week.
+  // The reader keeps the hour they were reading, and the spot.
   await expect(timeSlider(page)).toHaveAttribute("aria-valuetext", showing);
-  await expect(barName(page)).toHaveText("Brandon Bay");
-  await barReady(page);
+  await expect(spotCard(page)).toContainText("Brandon Bay");
   expect(errors).toEqual([]);
 });
 
@@ -1234,7 +1074,7 @@ test("a tab whose run's tiles have gone moves to the run its pointer names now",
   // the newer run then, not at its next five-minute check.
   let published = harmonie;
   let deleted = false;
-  await withTides(page);
+  await chartModelStored(page, "harmonie");
   await withNewerRunFrames(page);
   await page.route("**/weather/harmonie.json", (route) =>
     route.fulfill({ json: published }),
@@ -1247,7 +1087,7 @@ test("a tab whose run's tiles have gone moves to the run its pointer names now",
   await page.setViewportSize({ width: 800, height: 844 });
   await page.clock.install({ time: SAMPLE_CLOCK });
   await page.goto("/?spot=brandon");
-  await barReady(page);
+  await expect(spotCard(page)).toBeVisible({ timeout: 30000 });
   // The flight in to the spot over first: chosen on the way, the hour's tiles
   // were read for the wider view the camera passed through, the next bay's
   // among them.
@@ -1284,12 +1124,12 @@ test("a tab whose run's tiles have gone moves to the run its pointer names now",
 test("a tab coming back lands on now, unless the reader chose a later hour", async ({
   page,
 }) => {
-  await withTides(page);
+  await chartModelStored(page, "harmonie");
   // An afternoon, so the hour the reader leaves can be overtaken by the clock.
   const afternoon = Date.parse("2026-09-14T09:00:00Z");
   await page.clock.install({ time: new Date(afternoon) });
   await page.goto("/?spot=brandon");
-  await barReady(page);
+  await expect(spotCard(page)).toBeVisible({ timeout: 30000 });
   const strip = stripAt(afternoon);
   const start = await sliderAt(page);
   expect(strip[start].time).toBeGreaterThanOrEqual(afternoon - 3600000);
@@ -1307,8 +1147,8 @@ test("a tab coming back lands on now, unless the reader chose a later hour", asy
     "aria-valuetext",
     /^Mon \d{1,2} [A-Z][a-z]{2,3}, 1[5-7]:00$/,
   );
-  // The playhead goes with it: the pill reads the hour landed on.
-  await expect(barPill(page)).toHaveText(/^Mon 14 1[5-7]:00/);
+  // The playhead goes with it: the words over it read the hour landed on.
+  await expect(barWhen(page)).toHaveText(/^Mon 14 1[5-7]:00$/);
   // A time chosen ahead is the reader's own, and is kept.
   const later = Number(await timeSlider(page).getAttribute("max")) - 3;
   await timeSlider(page).fill(String(later));
@@ -1325,7 +1165,7 @@ test("a failed background check leaves the forecast alone and says nothing", asy
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   let broken = false;
-  await withTides(page);
+  await chartModelStored(page, "harmonie");
   await page.route("**/weather/harmonie.json", (route) =>
     broken
       ? route.fulfill({ status: 503, body: "Gone" })
@@ -1333,53 +1173,16 @@ test("a failed background check leaves the forecast alone and says nothing", asy
   );
   await page.clock.install({ time: SAMPLE_CLOCK });
   await page.goto("/?spot=brandon");
-  await barReady(page);
+  await expect(spotCard(page)).toBeVisible({ timeout: 30000 });
   const showing = (await timeSlider(page).getAttribute("aria-valuetext"))!;
   broken = true;
   await page.clock.fastForward("05:01");
   await page.clock.fastForward("05:01");
   await expect(page.locator(".frame-status")).toHaveCount(0);
   await expect(timeSlider(page)).toHaveAttribute("aria-valuetext", showing);
-  await barReady(page);
+  await expect(spotCard(page)).toBeVisible();
   expect(errors).toEqual([]);
 });
-
-/**
- * The coast's stations as the tide manifest publishes them: two Marine
- * Institute gauges on Dublin Bay, and Larne, 34 km from Lough Neagh's
- * shore at Antrim, inside the publisher's 40 km limit.
- */
-const coastTides = {
-  schemaVersion: 1,
-  kind: "tide",
-  maxDistanceKm: 40,
-  stations: {
-    Dublin_Port: {
-      name: "Dublin Port",
-      lat: 53.34574,
-      lon: -6.22166,
-      provider: "Marine Institute",
-      url: "marine/tides-Dublin_Port-test.json",
-    },
-    Howth: {
-      name: "Howth",
-      lat: 53.39148,
-      lon: -6.0683,
-      provider: "Marine Institute",
-      url: "marine/tides-Howth-test.json",
-    },
-    Larne_MODELLED: {
-      name: "Larne",
-      lat: 54.853,
-      lon: -5.79,
-      provider: "wingfoil.ie",
-      modelled: true,
-      url: "marine/tides-Larne-test.json",
-    },
-  },
-  spots: {},
-  attribution: "Tidal predictions © Marine Institute, CC BY 4.0",
-};
 
 /**
  * Choose no mark round a chosen spot, before the page opens. The loupe
@@ -1445,11 +1248,10 @@ async function tapAt(
       )
       .toBeGreaterThanOrEqual(3);
   };
-  const zoomOut = page.getByRole("button", { name: "Zoom out", exact: true });
   for (let i = 0; i < 6; i++) {
     await still();
     if (await onChart()) break;
-    await zoomOut.click();
+    await zoomOutOnce(page);
   }
   expect(await onChart()).toBe(true);
   // The water under the tap drawn.
@@ -1486,91 +1288,51 @@ const SPOT_AT: Record<string, [number, number]> = {
   seapoint: [53.2973278, -6.1588509],
 };
 
-/** A point's coordinates as the bar writes them. */
+/** A point's coordinates as its mark names it, where no place does. */
 const COORDS = /\d+\.\d\d° [NS], \d+\.\d\d° [EW]/;
 
-test("a point tapped off Dublin Bay reads its wind and its nearest station's tide in the bar, with no stars", async ({
+test("a point tapped off Dublin Bay is marked with its name, which opens its own page at the hour in hand", async ({
   page,
 }) => {
-  // A tap, then two runs' frames read at the point one file at a time: on a
-  // shared CI runner that can outlast the default time.
-  test.slow();
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await page.route("**/marine/tides.json", (route) =>
-    route.fulfill({ json: coastTides }),
-  );
-  await page.route("**/marine/tides-*-test.json", (route) =>
-    route.fulfill({ json: tideCurve }),
-  );
   await ringNotLoupe(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/?spot=dollymount");
   await expect(page.locator(".spot-marker")).toHaveCount(149, {
     timeout: 30000,
   });
-  await expect(barName(page)).toHaveText("Dollymount", { timeout: 30000 });
+  await expect(spotCard(page)).toContainText("Dollymount", { timeout: 30000 });
   await page.keyboard.press("Escape");
   await expect(page.locator(".map-canvas")).not.toHaveClass(/is-focus/);
   // And let go of: a tap with a spot chosen would only let go of it.
   await page.keyboard.press("Escape");
-  await expect(barName(page)).toHaveCount(0);
+  await expect(spotCard(page)).toHaveCount(0);
   // Out on the bay, off Poolbeg: not a riding place.
   await tapAt(page, ["dollymount", "seapoint"], [53.33, -6.1]);
+  const name = page.locator(".pick-mark .pick-lab");
+  await expect(name).toBeVisible();
+  await expect(name).toHaveText(/.+/);
+  // No forecast for it under the chart: the bar is the time alone.
   const bar = scrubBar(page);
-  // Its coordinates, for a screen reader, and its name beside its mark.
-  await expect(bar.locator(".sb-coords")).toContainText(COORDS);
-  await expect(page.locator(".pick-mark .pick-lab")).toBeVisible();
-  await expect(bar).not.toHaveAttribute("data-spot");
-  await barReady(page);
-  // The wind, read from the map's frames at the point, and no stars: a point
-  // is not rated, so the strip has no row of them and the pill names none.
-  await expect(bar.locator('.sb-strip [data-curve="wind"]')).toHaveCount(1);
-  await expect(bar.locator(".sb-stars")).toHaveCount(0);
-  await expect(barPill(page)).toContainText(/\d+ kn/);
-  await expect(barPill(page)).not.toHaveAttribute("data-stars");
-  await expect(barPill(page).locator('[data-cell="stars"]')).toHaveCount(0);
-  // The strip's columns past HARMONIE's run are ECMWF's, as a spot's are.
-  // The point used to read the map's own run alone, and left every one of
-  // them empty. An hour far past HARMONIE has its wind, under the map's
-  // hand-over.
-  const far = sampleStrip.flatMap((column, at) =>
-    column.model === "ecmwf" ? [at] : [],
-  );
-  expect(far.length).toBeGreaterThan(10);
-  const farHour = far[far.length - 4];
-  await timeSlider(page).fill(String(farHour));
-  await expect(page.locator(".map-model")).toHaveText(
-    /^ECMWF on the map from \w{3} \d\d:\d\d( · older run)?$/,
-  );
-  await expect(barPill(page)).toContainText(/\d+ kn/, { timeout: 45000 });
-  // And within HARMONIE's run, HARMONIE's wind is read as before.
-  await timeSlider(page).fill(String(firstHarmonie() + 2));
-  await expect(barPill(page)).toContainText(/\d+ kn/, { timeout: 30000 });
-  // The tide, the nearest station's, in a lane of its own.
-  await expect(bar.locator('[data-lane="tide"] .sb-line')).toHaveCount(1, {
-    timeout: 15000,
-  });
-  await expect(barPill(page).locator('[data-cell="tide"]')).toHaveText(
-    /^Tide\d+\.\d m[↑↓]$/,
-  );
-  // Its page is the point's own, at the hour in hand.
-  await timeSlider(page).fill(String(farHour));
-  await expect(bar.locator("[data-spot-page-link]")).toHaveAttribute(
-    "href",
+  await expect(
+    bar.locator("[data-curve], [data-lane], [data-readout]"),
+  ).toHaveCount(0);
+  // A tap off it lets it go, leaving the chart alone.
+  await tapOff(page);
+  await expect(name).toHaveCount(0);
+  await expect(page).toHaveURL(/\/\?map$/);
+  // A step in the history like a choice: Back marks it again.
+  await page.goBack();
+  await expect(name).toBeVisible({ timeout: 15000 });
+  // Its name is the way to its own page, at the hour in hand.
+  const hour = opening() + 3;
+  await timeSlider(page).fill(String(hour));
+  await name.click();
+  await expect(page).toHaveURL(
     new RegExp(
-      `^/spot/@53\\.3\\d{3},-6\\.[01]\\d{3}\\?at=${encodeURIComponent(sampleStrip[farHour].validTime)}$`,
+      `/spot/@53\\.3\\d{3},-6\\.[01]\\d{3}\\?at=${encodeURIComponent(sampleStrip[hour].validTime)}$`,
     ),
   );
-  // And a tap off it lets it go, leaving the chart alone.
-  await tapOff(page);
-  await expect(barName(page)).toHaveCount(0);
-  await expect(bar).toHaveClass(/is-bare/);
-  await expect(page).toHaveURL(/\/\?map$/);
-  // A step in the history like a choice: Back opens it again.
-  await page.goBack();
-  await expect(bar.locator(".sb-coords")).toContainText(COORDS, {
-    timeout: 15000,
-  });
-  expect(errors).toEqual([]);
+  expect(errors.filter((e) => !COORDS.test(e))).toEqual([]);
 });

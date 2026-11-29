@@ -1,6 +1,6 @@
 import {
-  barName,
   expect,
+  spotCard,
   siteNav,
   siteRow,
   SITE_ROW_TEXTS,
@@ -1152,7 +1152,7 @@ test.describe("on a desktop", () => {
     await page.getByRole("button", { name: "Site menu" }).click();
     await expect(siteRow(page, "Chart")).toHaveAttribute("href", "/?map");
     await siteRow(page, "Chart").click();
-    await expect(page.locator('[data-view-switch="spots"]')).toBeVisible({
+    await expect(page.locator("[data-chart-tools]")).toBeVisible({
       timeout: 30000,
     });
     await expect(page).toHaveURL(/\/\?map$/);
@@ -1162,13 +1162,13 @@ test.describe("on a desktop", () => {
     await siteRow(page, "Spot finder").click();
     await expect(finder(page)).toBeVisible({ timeout: 30000 });
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.locator('[data-view-switch="spots"]')).toHaveCount(0);
+    await expect(page.locator("[data-chart-tools]")).toHaveCount(0);
 
     // The AI page's menu's Chart is the chart too.
     await page.goto("/ai");
     await page.getByRole("button", { name: "Site menu" }).click();
     await siteRow(page, "Chart").click();
-    await expect(page.locator('[data-view-switch="spots"]')).toBeVisible({
+    await expect(page.locator("[data-chart-tools]")).toBeVisible({
       timeout: 30000,
     });
     await expect(page).toHaveURL(/\/\?map$/);
@@ -1185,7 +1185,7 @@ test.describe("on a desktop", () => {
     await page.getByRole("button", { name: "Site menu" }).click();
     await siteRow(page, "Chart").click();
     await expect(page.locator(".map-under-page")).toHaveCount(0);
-    await expect(page.locator('[data-view-switch="spots"]')).toBeVisible();
+    await expect(page.locator("[data-chart-tools]")).toBeVisible();
     await expect(page).toHaveURL(/\/\?map$/);
     // No page load: the map was kept under the page.
     expect(
@@ -1198,12 +1198,12 @@ test.describe("on a desktop", () => {
   }) => {
     // The full chart last open makes no difference to the root.
     await page.goto("/?map");
-    await expect(page.locator('[data-view-switch="spots"]')).toBeVisible({
+    await expect(page.locator("[data-chart-tools]")).toBeVisible({
       timeout: 30000,
     });
     await page.goto("/");
     await expect(finder(page)).toBeVisible({ timeout: 30000 });
-    await expect(page.locator('[data-view-switch="spots"]')).toHaveCount(0);
+    await expect(page.locator("[data-chart-tools]")).toHaveCount(0);
     // The spot finder's old address is the home page.
     await page.goto("/spots");
     await expect(page).toHaveURL(/\/$/);
@@ -1211,16 +1211,19 @@ test.describe("on a desktop", () => {
     // The chart's old word is the full chart's new one.
     await page.goto("/?chart");
     await expect(page).toHaveURL(/\/\?map$/);
-    await expect(page.locator('[data-view-switch="spots"]')).toBeVisible({
+    await expect(page.locator("[data-chart-tools]")).toBeVisible({
       timeout: 30000,
     });
-    // A link to a spot on the chart is the full chart on it, with its week
-    // in the scrub bar.
+    // A link to a spot on the chart is the full chart on it, its card
+    // beside its ring.
     await page.goto("/?spot=brandon");
-    await expect(barName(page)).toHaveText("Brandon Bay", {
-      timeout: 30000,
-    });
-    await expect(page.locator('[data-view-switch="spots"]')).toBeVisible();
+    await expect(spotCard(page).locator("[data-peek-open]")).toHaveText(
+      "Brandon Bay",
+      {
+        timeout: 30000,
+      },
+    );
+    await expect(page.locator("[data-chart-tools]")).toBeVisible();
   });
 });
 

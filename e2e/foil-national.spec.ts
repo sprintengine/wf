@@ -1,10 +1,12 @@
 import { readFileSync } from "node:fs";
 import {
-  barName,
+  closeLayers,
   expect,
-  fieldChip,
-  mapDock,
+  fieldChoice,
   openFromMenu,
+  openLayers,
+  spotCard,
+  zoomInOnce,
   setField,
   test,
   timeSlider,
@@ -252,7 +254,7 @@ test("a national region draws on its own station's tide, answers a tap, and only
   expect(await differs(page, atLow, off)).toBeGreaterThan(0.05);
   expect(await differs(page, atHigh, atLow)).toBeGreaterThan(0.02);
 
-  // Back on with the Tide chip, at high water: a tap beside the spot, on the
+  // Back on with Tide in the map's colours, at high water: a tap beside the spot, on the
   // flat, is read out as (tide − 1) m of water at Galway's tide.
   await setField(page, "Tide", true);
   await slider.fill(String(high.i));
@@ -263,10 +265,13 @@ test("a national region draws on its own station's tide, answers a tap, and only
   // nothing chosen, picks the point.
   const flat = { x: spot.x + spot.width / 2 + 40, y: spot.y + spot.height / 2 };
   await page.mouse.click(flat.x, flat.y);
-  await expect(barName(page)).toHaveCount(0);
+  await expect(page).not.toHaveURL(/[?&]spot=/);
+  await expect(spotCard(page)).toHaveCount(0);
   await page.waitForTimeout(800);
   await page.mouse.click(flat.x, flat.y);
-  await expect(page.locator(".scrub .sb-coords")).toBeAttached();
+  // The point is marked where it was tapped (hidden here for the
+  // photographs, as the lights are).
+  await expect(page.locator(".pick-mark")).toBeAttached();
   await openFromMenu(page, "About the map");
   await page.getByRole("tab", { name: "Tidal depth" }).click();
   const probe = page.locator(".foil-probe");
@@ -311,10 +316,15 @@ test("over the whole chart only the coast's glow is fetched, and its part of Abo
   expect(asked).toEqual([]);
   expect(glow).toBe(1);
   // Tide, a first visit's field: out here its legend says to zoom in.
-  await expect(fieldChip(page, "Tide")).toHaveAttribute("aria-pressed", "true");
-  await expect(mapDock(page).locator('[data-map-legend="tide"]')).toHaveText(
-    "Zoom in for this hour's depths",
+  await openLayers(page);
+  await expect(fieldChoice(page, "Tide")).toHaveAttribute(
+    "aria-pressed",
+    "true",
   );
+  await closeLayers(page);
+  await expect(
+    page.locator('.chart-legend [data-map-legend="tide"]'),
+  ).toHaveText("Zoom in for this hour's depths");
   await openFromMenu(page, "About the map");
   await page.getByRole("tab", { name: "Tidal depth" }).click();
   await expect(page.locator("[data-foil-far]")).toContainText(
@@ -324,8 +334,8 @@ test("over the whole chart only the coast's glow is fetched, and its part of Abo
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
   // In to a bay's zoom, the index is read.
-  const zoomIn = page.getByRole("button", { name: "Zoom in" });
-  for (let i = 0; i < 3; i++) await zoomIn.click();
+  // The chart has no zoom buttons: the keys zoom the focused map.
+  for (let i = 0; i < 3; i++) await zoomInOnce(page);
   await expect
     .poll(() => asked.some((p) => p.endsWith("/foildepth/index.json")))
     .toBe(true);

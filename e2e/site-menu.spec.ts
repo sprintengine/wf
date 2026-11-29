@@ -1,6 +1,7 @@
 import {
   expect,
-  layersRail,
+  layersButton,
+  layersSheet,
   menuRow,
   openFromMenu,
   rowName,
@@ -96,7 +97,7 @@ test("the menu's navigation is the same on the full chart and on the home page's
     return { rows, marked, own, lists };
   };
   await page.goto("/?map");
-  await expect(page.locator('[data-view-switch="spots"]')).toBeVisible({
+  await expect(page.locator("[data-chart-tools]")).toBeVisible({
     timeout: 30000,
   });
   const chart = await read();
@@ -159,7 +160,7 @@ test("the menu is a drawer from the right, over the dimmed map, with named group
   ).toBeVisible();
   await expect(drawer(page)).toContainText("wingfoil.ie");
   // The site's navigation and sections, and nothing else: no Layers, which
-  // is the rail by the zoom. Each row has its glyph in the margin.
+  // is the chart's own button. Each row has its glyph in the margin.
   const rows = panel(page).getByRole("link");
   await expect(rows).toHaveText(SECTIONS);
   for (const row of await rows.all())
@@ -295,8 +296,8 @@ test("a drag that starts on a row is the drawer's, and a tap on a row still pres
   await settled(page);
   await menuRow(page, "Settings").click();
   await expect(page.getByRole("dialog", { name: "Settings" })).toBeVisible();
-  // And the layers are not in the menu: they are the rail by the zoom.
-  await expect(layersRail(page)).toBeHidden();
+  // And the layers are not in the menu: they are the chart's Layers sheet.
+  await expect(layersSheet(page)).toHaveCount(0);
 });
 
 /**
@@ -374,7 +375,7 @@ test("the menu carries the reader between the map and the marketplace", async ({
 
   await row(page, "Chart").click();
   await page.waitForURL((url) => url.pathname === "/");
-  await expect(page.locator('[data-view-switch="spots"]')).toBeVisible();
+  await expect(page.locator("[data-chart-tools]")).toBeVisible();
   await expect(trigger(page)).toBeVisible();
 });
 
@@ -412,7 +413,7 @@ test("the menu carries the reader into the community and back out of it", async 
 
   await row(page, "Chart").click();
   await page.waitForURL((url) => url.pathname === "/");
-  await expect(page.locator('[data-view-switch="spots"]')).toBeVisible();
+  await expect(page.locator("[data-chart-tools]")).toBeVisible();
 });
 
 test("a direct load of a community URL renders the community and its menu", async ({
@@ -572,16 +573,19 @@ test.describe("on a coarse pointer", () => {
       await page.evaluate(() => window.matchMedia("(pointer: coarse)").matches),
     ).toBe(true);
 
-    const search = page
-      .locator("[data-top-bar]")
-      .getByRole("link", { name: "wingfoil.ie, the Spot finder" });
-    const box = (await search.boundingBox())!;
-    // One pixel inside the name's leading edge, at its middle.
-    const owner = await ownerAt(page, box.x + 1, box.y + box.height / 2);
+    // On the full chart the button beside the menu is Layers.
+    const box = (await layersButton(page).boundingBox())!;
+    // One pixel inside its trailing edge, at its middle.
+    const owner = await ownerAt(
+      page,
+      box.x + box.width - 1,
+      box.y + box.height / 2,
+    );
     expect(owner.onTrigger).toBe(false);
 
-    // And the menu's own middle still belongs to the menu.
+    // And the menu's own middle still belongs to the menu, a thumb's size.
     const menu = (await trigger(page).boundingBox())!;
+    expect(menu.height).toBeGreaterThanOrEqual(44);
     expect(
       (await ownerAt(page, menu.x + menu.width / 2, menu.y + menu.height / 2))
         .onTrigger,

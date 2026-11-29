@@ -1,7 +1,8 @@
 import {
   test as frozen,
   expect,
-  barName,
+  spotCard,
+  timeSlider,
   chooseSpot,
   siteRow,
   SPOTS_KEY,
@@ -171,18 +172,19 @@ test.describe("on a desktop", () => {
     await painted(page);
   });
 
-  test("a spot chosen on the chart opens its week in the scrub bar", async ({
+  test("a spot chosen on the chart opens its card, and the foot is the time alone", async ({
     page,
   }) => {
     await page.goto("/?map");
-    await expect(barName(page)).toHaveCount(0);
+    await expect(spotCard(page)).toHaveCount(0);
     await chooseSpot(page, "brandon");
-    await expect(barName(page)).toHaveText("Brandon Bay");
-    // The wind along the week, and the stars' row under it.
-    await expect(
-      page.locator('.scrub [data-curve="wind"] .sb-line'),
-    ).toHaveAttribute("d", /^M/, { timeout: 30000 });
-    await expect(page.locator(".scrub .sb-stars")).toBeVisible();
+    await expect(spotCard(page)).toContainText("Brandon Bay", {
+      timeout: 30000,
+    });
+    // No week under the chart: its foot is the time, now a red line on it.
+    await expect(page.locator(".scrub [data-curve]")).toHaveCount(0);
+    await expect(page.locator(".scrub [data-now]")).toBeAttached();
+    await expect(timeSlider(page)).toBeAttached();
   });
 
   test("a spot's page draws its week, hour by hour", async ({ page }) => {

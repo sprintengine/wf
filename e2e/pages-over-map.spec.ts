@@ -87,7 +87,9 @@ test("over the home page, the way back is the list, and the chart from there is 
     .click();
   await expect(page).toHaveURL(/\/\?map$/);
   await expect(page.locator(".map-under-page")).toHaveCount(0);
-  await expect(page.locator("[data-top-bar]")).toBeVisible();
+  // The full chart's own round buttons, with no top bar over it.
+  await expect(page.locator("[data-chart-tools]")).toBeVisible();
+  await expect(page.locator("[data-top-bar]")).toBeHidden();
   expect(await kept(page)).toBe(true);
 });
 

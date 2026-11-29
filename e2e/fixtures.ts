@@ -53,56 +53,46 @@ export async function rememberSpot(page: Page, id = "brandon") {
   );
 }
 
-/** The chart's scrub bar (src/ScrubBar.tsx): a plain timeline, or a spot's week. */
+/** The chart's scrub bar (src/ScrubBar.tsx): the chart's time, and nothing else. */
 export const scrubBar = (page: Page) => page.locator(".scrub");
-
-/** The name of the spot or point open in the scrub bar; none with nothing chosen. */
-export const barName = (page: Page) => page.locator(".scrub .sb-name");
 
 /** The chart's time: the scrub bar's slider, a column of the strip per step. */
 export const timeSlider = (page: Page) =>
   page.getByRole("slider", { name: "Forecast time" });
 
+/** The hour in words over the scrub bar's playhead. */
+export const barWhen = (page: Page) => page.locator(".scrub [data-hour-when]");
+
 /**
- * The readings over the strip: the moment the playhead is at, its readings,
- * and the stars of the hour it is on (`data-stars`, none where the hour is
- * not rated).
+ * The spot chosen on the full chart: its card beside its ring on a desktop,
+ * its peek over the scrub bar on a phone (src/SpotPeek.tsx).
  */
-export const barPill = (page: Page) => page.locator(".scrub [data-readout]");
-
-/** The scrub bar has a place's hours in, and draws its week. */
-export async function barReady(page: Page) {
-  await expect(page.locator(".scrub[data-ready]")).toBeVisible({
-    timeout: 30000,
-  });
-}
+export const spotCard = (page: Page) => page.locator(".map-panel .spot-peek");
 
 /**
- * Choose a spot as a rider does, with a tap on its light: the scrub bar
- * opens on its week and the chart flies there. The lights stand close on the
- * whole of Ireland, so the tap goes to the light itself rather than to a
- * point on the screen another light may cover.
+ * Choose a spot as a rider does, with a tap on its light: the chart flies
+ * there, the spot's link is the page's, and its card opens. The lights stand
+ * close on the whole of Ireland, so the tap goes to the light itself rather
+ * than to a point on the screen another light may cover.
  */
 export async function chooseSpot(page: Page, id = "brandon") {
   await page
     .locator(`.spot-marker[data-spot-id="${id}"]`)
     .evaluate((light: HTMLElement) => light.click());
-  await expect(page.locator(`.scrub[data-spot="${id}"]`)).toBeVisible({
+  await expect(page).toHaveURL(new RegExp(`[?&]spot=${id}(&|$)`), {
     timeout: 30000,
   });
-  await barReady(page);
 }
 
 /**
- * Back to the whole of Ireland with the spot still open in the scrub bar, as
- * the map stood
+ * Back to the whole of Ireland with the spot still chosen, as the map stood
  * when a remembered spot opened it: the chart let go of the spot it flew to
  * and zoomed back out until every light is on it, each rated again. For a
  * spec that reads every light, or times the hours over the whole chart.
  */
 export async function backToIreland(page: Page) {
   // Escape lets go of the chart's focus on the spot; pressed again, it would
-  // close the spot's week, and then go back to the list.
+  // let go of the spot, and then go back to the list.
   if (await page.locator(".map-canvas.is-focus").count())
     await page.keyboard.press("Escape");
   await expect(page.locator(".map-canvas")).not.toHaveClass(/is-focus/);
@@ -116,47 +106,79 @@ export async function backToIreland(page: Page) {
   // is the whole map drawn and read back, the page's thread busy for most of
   // it, and a press and a reading from the test each waited on that thread:
   // seconds a step, for a button that never moves.
-  await page
-    .getByRole("button", { name: "Zoom out", exact: true })
-    .evaluate(async (zoomOut: HTMLElement) => {
-      const atRest = () =>
-        new Promise<void>((resolve, reject) => {
-          const until = performance.now() + 10000;
-          const look = () => {
-            if (!document.querySelector(".map-lights.is-moving")) resolve();
-            else if (performance.now() > until)
-              reject(new Error("the camera never came to rest"));
-            else setTimeout(look, 50);
-          };
-          look();
-        });
-      const allOnTheChart = () => {
-        const chart = document
-          .querySelector(".maplibregl-canvas")!
-          .getBoundingClientRect();
-        return [...document.querySelectorAll(".spot-marker")].every((light) => {
-          const r = light.getBoundingClientRect();
-          return (
-            r.left >= chart.left &&
-            r.right <= chart.right &&
-            r.top >= chart.top &&
-            r.bottom <= chart.bottom
-          );
-        });
-      };
+  // Out a step at a time until every light is on the chart, each step read
+  // once the camera rests: through a move the lights are drawn on a canvas,
+  // and their buttons wait where it last rested (force5/src/lights.ts). The
+  // full chart has no zoom buttons: a step is the keys' "−" on the map.
+  //
+  // The whole walk out runs in the page, one round trip for all of it. On
+  // CI's software renderer every frame of a chart still settling from a step
+  // is the whole map drawn and read back, the page's thread busy for most of
+  // it, and a press and a reading from the test each waited on that thread:
+  // seconds a step, for a key that never moves.
+  await page.evaluate(async (key) => {
+    const atRest = () =>
+      new Promise<void>((resolve, reject) => {
+        const until = performance.now() + 10000;
+        const look = () => {
+          if (!document.querySelector(".map-lights.is-moving")) resolve();
+          else if (performance.now() > until)
+            reject(new Error("the camera never came to rest"));
+          else setTimeout(look, 50);
+        };
+        look();
+      });
+    const chart = document.querySelector<HTMLElement>(".maplibregl-canvas")!;
+    const allOnTheChart = () => {
+      const box = chart.getBoundingClientRect();
+      return [...document.querySelectorAll(".spot-marker")].every((light) => {
+        const r = light.getBoundingClientRect();
+        return (
+          r.left >= box.left &&
+          r.right <= box.right &&
+          r.top >= box.top &&
+          r.bottom <= box.bottom
+        );
+      });
+    };
+    await atRest();
+    // The loupe, when chosen, flies a spot in to fit its half-mile rose,
+    // about zoom 13: eight steps out from there is not yet the whole country.
+    for (let i = 0; i < 12 && !allOnTheChart(); i++) {
+      // With Shift, two zooms a step: out to the country in half the steps.
+      chart.dispatchEvent(
+        new KeyboardEvent("keydown", { ...key, shiftKey: true, bubbles: true }),
+      );
       await atRest();
-      // The loupe, when chosen, flies a spot in to fit its half-mile rose,
-      // about zoom 13: eight steps out from there is not yet the whole country.
-      for (let i = 0; i < 12 && !allOnTheChart(); i++) {
-        // The step out begins with the press, and is read once it has ended.
-        zoomOut.click();
-        await atRest();
-      }
-    });
+    }
+  }, ZOOM_OUT_KEY);
   await expect(page.locator(".spot-marker.pending")).toHaveCount(0, {
     timeout: 30000,
   });
 }
+
+/** The keys' zoom on the map, as MapLibre reads them (its keyboard handler). */
+const ZOOM_OUT_KEY = { key: "-", code: "Minus", keyCode: 189 };
+const ZOOM_IN_KEY = { key: "=", code: "Equal", keyCode: 187 };
+
+/**
+ * Zoom the chart a step as the keys do on the map: the full chart has no zoom
+ * buttons (a finger pinches, a wheel turns). Sent in the page, one round
+ * trip, rather than as a press that waits on a busy renderer.
+ */
+async function zoomStep(page: Page, key: typeof ZOOM_OUT_KEY) {
+  await page.locator(".maplibregl-canvas").evaluate((chart, key) => {
+    chart.dispatchEvent(
+      new KeyboardEvent("keydown", { ...key, bubbles: true }),
+    );
+  }, key);
+}
+
+/** Zoom the chart out a step, as "−" on the map does. */
+export const zoomOutOnce = (page: Page) => zoomStep(page, ZOOM_OUT_KEY);
+
+/** Zoom the chart in a step, as "+" on the map does. */
+export const zoomInOnce = (page: Page) => zoomStep(page, ZOOM_IN_KEY);
 
 /**
  * Change the stored rider in the page and say so, as Settings does on Save.
@@ -244,7 +266,7 @@ export const unitChoice = (page: Page, name: string) =>
 /**
  * What the site menu opens over the chart, each a row of its navigation
  * (force5/src/siteNav.ts SITE_NAV_GROUPS), and the layers, which are the
- * rail beside the zoom (src/LayerRail.tsx) rather than a row.
+ * chart's own Layers sheet (src/LayersSheet.tsx) rather than a row.
  */
 export type ChartTool =
   "Settings" | "Layers" | "About the map" | "Take the tour";
@@ -309,42 +331,44 @@ export async function openMenu(page: Page) {
   await expect(drawer).toBeVisible();
   const width = page.viewportSize()!.width;
   await expect
-    .poll(async () => {
-      const box = await drawer.boundingBox();
-      return box && Math.round(box.x + box.width);
-    })
+    .poll(
+      async () => {
+        const box = await drawer.boundingBox();
+        return box && Math.round(box.x + box.width);
+      },
+      { timeout: 15000 },
+    )
     .toBe(width);
   return drawer;
 }
 
-/** The Layers button under the zoom, which opens and shuts the rail. */
+/** The full chart's Layers button, at its top right beside the menu. */
 export const layersButton = (page: Page) =>
-  page.locator(".zbox").getByRole("button", { name: "Layers", exact: true });
+  page
+    .locator("[data-chart-tools]")
+    .getByRole("button", { name: "Layers", exact: true });
 
-/** The layers' rail beside the zoom (src/LayerRail.tsx). */
-export const layersRail = (page: Page) =>
-  page.getByRole("toolbar", { name: "Layers", exact: true });
+/** The chart's Layers sheet (src/LayersSheet.tsx), while it is open. */
+export const layersSheet = (page: Page) =>
+  page.getByRole("dialog", { name: "Layers", exact: true });
 
-/** Open the layers' rail, from the Layers button, if it is not open. */
+/** Open the Layers sheet, from the Layers button, if it is not open. */
 export async function openLayers(page: Page) {
-  const button = layersButton(page);
-  if ((await button.getAttribute("aria-expanded")) !== "true")
-    await button.click();
-  await expect(layersRail(page)).toBeVisible();
+  if (!(await layersSheet(page).isVisible())) await layersButton(page).click();
+  await expect(layersSheet(page)).toBeVisible();
 }
 
-/** Shut the layers' rail, from the Layers button, if it is open. */
+/** Shut the Layers sheet on its close button, if it is open. */
 export async function closeLayers(page: Page) {
-  const button = layersButton(page);
-  if ((await button.getAttribute("aria-expanded")) === "true")
-    await button.click();
-  await expect(layersRail(page)).toBeHidden();
+  const sheet = layersSheet(page);
+  if (await sheet.isVisible())
+    await sheet.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(sheet).toHaveCount(0);
 }
 
 /**
- * Open the layers, the map's information, Settings or
- * the tour as a rider does: the layers from the Layers button by the zoom,
- * the rest from the site menu.
+ * Open the layers, the map's information, Settings or the tour as a rider
+ * does: the layers from the Layers button, the rest from the site menu.
  */
 export async function openFromMenu(page: Page, name: ChartTool) {
   if (name === "Layers") return openLayers(page);
@@ -356,15 +380,16 @@ export async function openFromMenu(page: Page, name: ChartTool) {
 }
 
 /**
- * A layer's button on the rail, by its name: each is a toggle button, its
- * state in `aria-pressed`.
+ * A layer's switch in the open Layers sheet, by its name: each is a toggle
+ * button, its state in `aria-pressed`.
  */
 export const layerTile = (page: Page, name: string) =>
-  layersRail(page).getByRole("button", { name, exact: true });
+  layersSheet(page).getByRole("button", { name, exact: true });
 
 /**
  * Turn a layer on or off, as `check()` and `uncheck()` did a checkbox:
- * pressed only if it is not already as asked, and then it must be.
+ * pressed only if it is not already as asked, and then it must be. The
+ * sheet is shut again after, the chart in reach.
  */
 export async function setLayer(page: Page, name: string, on: boolean) {
   await openLayers(page);
@@ -372,6 +397,24 @@ export async function setLayer(page: Page, name: string, on: boolean) {
   if ((await tile.getAttribute("aria-pressed")) !== String(on))
     await tile.click();
   await expect(tile).toHaveAttribute("aria-pressed", String(on));
+  await closeLayers(page);
+}
+
+/**
+ * The satellite photo under the chart, in the Layers sheet: none, or the
+ * high tide's or the low tide's. The sheet is shut again after.
+ */
+export async function setSatellite(
+  page: Page,
+  option: "No satellite" | "High tide" | "Low tide",
+) {
+  await openLayers(page);
+  const button = layersSheet(page)
+    .getByRole("group", { name: "Satellite", exact: true })
+    .getByRole("button", { name: option, exact: true });
+  await button.click();
+  await expect(button).toHaveAttribute("aria-pressed", "true");
+  await closeLayers(page);
 }
 
 /**
@@ -385,22 +428,38 @@ export const OLD_FIELD_KEY = "wingfoil.map.field.v1";
 /** A field chip's name. */
 export type FieldName = "Wind" | "Waves" | "Weather" | "Tide";
 
-/** The map's dock (src/MapDock.tsx): the field's chips, the legend, the hours. */
+/** The finder's map dock (src/MapDock.tsx): the field's chips, the legend, the hours. */
 export const mapDock = (page: Page) => page.locator(".map-dock");
 
 /** The dock's group of field chips. */
 export const fieldChips = (page: Page) =>
   page.getByRole("group", { name: "Map layer, one at a time" });
 
-/** One of the map's field chips: Wind, Waves, Weather or Tide. */
+/** One of the finder's map's field chips: Wind, Waves, Weather or Tide. */
 export const fieldChip = (page: Page, name: FieldName) =>
   fieldChips(page).getByRole("button", { name, exact: true });
 
+/** The map's colours in the full chart's Layers sheet: a field, or Off. */
+export const fieldChoice = (page: Page, name: FieldName | "Off") =>
+  layersSheet(page)
+    .getByRole("group", { name: "Map colours", exact: true })
+    .getByRole("button", { name, exact: true });
+
 /**
- * Turn a field on or off with its chip: pressed only if it is not already as
- * asked, and then it must be.
+ * Turn a field on or off: on the finder with its chip, pressed only if it is
+ * not already as asked; on the full chart in its Layers sheet, shut again
+ * after. Then it must be as asked.
  */
 export async function setField(page: Page, name: FieldName, on: boolean) {
+  if (await page.locator("[data-chart-tools]").isVisible()) {
+    await openLayers(page);
+    const choice = fieldChoice(page, name);
+    if ((await choice.getAttribute("aria-pressed")) !== String(on))
+      await (on ? choice : fieldChoice(page, "Off")).click();
+    await expect(choice).toHaveAttribute("aria-pressed", String(on));
+    await closeLayers(page);
+    return;
+  }
   const chip = fieldChip(page, name);
   if ((await chip.getAttribute("aria-pressed")) !== String(on))
     await chip.click();
@@ -422,6 +481,44 @@ export async function chooseModel(page: Page, id: string) {
   await openFromMenu(page, "Settings");
   await modelChoice(page, id).click();
   await saveSettings(page);
+}
+
+/**
+ * Open the full chart on `model` rather than its own default, ECMWF: the
+ * chart's model kept on the device before the page's own scripts run, as a
+ * rider who picked it in Layers left it (force5/src/chartModel.ts). For a
+ * spec about a model's run on the chart, HARMONIE's hand-over to ECMWF past
+ * its end among them. The rider's model, and so the stars, are not touched.
+ */
+export async function chartModelStored(page: Page, model = "harmonie") {
+  await page.addInitScript((model) => {
+    const key = "force5.prefs.v1";
+    let stored: Record<string, unknown> = {};
+    try {
+      stored = JSON.parse(localStorage.getItem(key) ?? "{}") ?? {};
+    } catch {
+      stored = {};
+    }
+    if (stored.chartModel === undefined)
+      localStorage.setItem(
+        key,
+        JSON.stringify({ ...stored, chartModel: model }),
+      );
+  }, model);
+}
+
+/**
+ * Ask for the wind model the full chart draws, in its Layers sheet: the
+ * chart's own, apart from the rider's (force5/src/chartModel.ts). Asked, not
+ * had: a run that cannot be read leaves the chart on the one it had.
+ */
+export async function chooseChartModel(page: Page, id: string) {
+  await openLayers(page);
+  await layersSheet(page)
+    .getByRole("group", { name: "Wind model", exact: true })
+    .getByRole("button", { name: modelName(id), exact: true })
+    .click();
+  await closeLayers(page);
 }
 
 /**

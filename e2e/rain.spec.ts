@@ -1,10 +1,11 @@
 import {
   FIELD_KEY,
+  closeLayers,
   expect,
-  barReady,
-  fieldChip,
-  mapDock,
+  fieldChoice,
   openFromMenu,
+  openLayers,
+  scrubBar,
   setField,
   test,
   timeSlider,
@@ -34,6 +35,12 @@ function watch(page: Page) {
 }
 
 const slider = timeSlider;
+/** The chart's legend for its field, small over the scrub bar's edge. */
+const chartLegend = (page: Page) =>
+  page.locator(".chart-legend [data-map-legend]");
+/** The chart is up, its time at its foot. */
+const chartUp = (page: Page) =>
+  expect(scrubBar(page)).toBeVisible({ timeout: 30000 });
 const map = (page: Page) => page.locator(".map-canvas");
 
 /** The hour the map shows, as the rain layer must have it. */
@@ -50,10 +57,12 @@ test("the rain layer is off at first and nothing of it is loaded", async ({
   await expect(page.locator(".spot-marker").first()).toBeVisible({
     timeout: 30000,
   });
-  await expect(fieldChip(page, "Weather")).toHaveAttribute(
+  await openLayers(page);
+  await expect(fieldChoice(page, "Weather")).toHaveAttribute(
     "aria-pressed",
     "false",
   );
+  await closeLayers(page);
   await page.waitForTimeout(500);
   expect(asked).toEqual([]);
   await expect(map(page)).not.toHaveAttribute("data-rain", /./);
@@ -66,10 +75,10 @@ test("turned on, it draws the hour shown under the chart's ink, and follows the 
   page.on("pageerror", (error) => errors.push(error.message));
   const asked = watch(page);
   await page.goto("/?spot=brandon");
-  await barReady(page);
+  await chartUp(page);
   await setField(page, "Weather", true);
-  // The legend at the dock's right is the sky's ramp and the rain's now.
-  const legend = mapDock(page).locator('[data-map-legend="weather"]');
+  // The legend over the foot's right end is the sky's ramp and the rain's now.
+  const legend = page.locator('.chart-legend [data-map-legend="weather"]');
   await expect(legend).toBeVisible();
   await expect(legend).toContainText("Sky");
   await expect(legend).toContainText("Rain");
@@ -104,7 +113,7 @@ test("turned on, it draws the hour shown under the chart's ink, and follows the 
 
   // Off again: nothing drawn, the plain map with no legend.
   await setField(page, "Weather", false);
-  await expect(mapDock(page).locator("[data-map-legend]")).toHaveCount(0);
+  await expect(chartLegend(page)).toHaveCount(0);
   await expect(map(page)).not.toHaveAttribute("data-rain", /./);
   expect(errors).toEqual([]);
 });
@@ -121,7 +130,7 @@ test("past ICON-EU's three days the sky and the rain go on from GFS", async ({
       gfsFrames.push(path);
   });
   await page.goto("/?spot=brandon");
-  await barReady(page);
+  await chartUp(page);
   await setField(page, "Weather", true);
   const target = sampleStrip.findIndex(
     (column) => column.time === Date.parse("2026-09-16T21:00:00Z"),

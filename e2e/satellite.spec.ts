@@ -1,11 +1,13 @@
 import {
   FIELD_KEY,
-  barPill,
   closeLayers,
   expect,
-  layersRail,
+  layersSheet,
   openFromMenu,
+  scrubBar,
+  setSatellite,
   test,
+  zoomInOnce,
   type Page,
 } from "./fixtures";
 
@@ -54,19 +56,18 @@ async function open(page: Page) {
   });
   await page.keyboard.press("Escape"); // the focus's paper, off the estuary
   await expect(page.locator(".map-canvas")).not.toHaveClass(/is-focus/);
-  const zoomIn = page.getByRole("button", { name: "Zoom in" });
-  await zoomIn.click();
-  await zoomIn.click();
+  // The chart has no zoom buttons: the keys zoom the focused map.
+  await zoomInOnce(page);
+  await zoomInOnce(page);
 }
 
 /** The chart, once nothing is on its way and three looks half a second apart agree. */
 async function photograph(page: Page) {
   const map = (await page.locator(".maplibregl-canvas").boundingBox())!;
-  // Clear of the scrub bar, and of the pill over its playhead, which moves
-  // along with the hour.
+  // Clear of the scrub bar, and of the small print over its edge.
   const foot = Math.min(
     (await page.locator(".map-footer").boundingBox())!.y,
-    (await barPill(page).boundingBox())!.y,
+    (await scrubBar(page).boundingBox())!.y,
   );
   const clip = {
     x: map.x + 80,
@@ -115,35 +116,15 @@ async function differs(page: Page, a: Buffer, b: Buffer, by = 40) {
   );
 }
 
-/** The satellite's one button on the layers' rail, under Ground: its name is the tide it shows. */
-const TIDE = {
-  "High tide": "Satellite, high tide",
-  "Low tide": "Satellite, low tide",
-} as const;
-const satelliteButton = (page: Page) =>
-  layersRail(page)
-    .getByRole("group", { name: "Ground" })
-    .locator('[data-rail-layer="satellite"]');
+/** The satellite's choice in the open Layers sheet: none, or a tide's. */
+const satelliteChoice = (page: Page, name: string) =>
+  layersSheet(page)
+    .getByRole("group", { name: "Satellite", exact: true })
+    .getByRole("button", { name, exact: true });
 
-/** Pressed until it shows the tide asked for, or none: high, low, none, and round again. */
-async function choose(page: Page, name: "Off" | "High tide" | "Low tide") {
-  await openFromMenu(page, "Layers");
-  const button = satelliteButton(page);
-  const there = async () => {
-    const on = (await button.getAttribute("aria-pressed")) === "true";
-    return name === "Off"
-      ? !on
-      : on && (await button.getAttribute("aria-label")) === TIDE[name];
-  };
-  for (let i = 0; i < 3 && !(await there()); i++) await button.click();
-  if (name === "Off")
-    await expect(button).toHaveAttribute("aria-pressed", "false");
-  else {
-    await expect(button).toHaveAttribute("aria-pressed", "true");
-    await expect(button).toHaveAccessibleName(TIDE[name]);
-  }
-  await closeLayers(page);
-}
+/** The satellite photo asked for in the Layers sheet: a tide's, or none. */
+const choose = (page: Page, name: "Off" | "High tide" | "Low tide") =>
+  setSatellite(page, name === "Off" ? "No satellite" : name);
 
 test("the satellite image draws at high and at low tide in the Malahide estuary, and is kept", async ({
   page,
@@ -221,8 +202,10 @@ test("the satellite image draws at high and at low tide in the Malahide estuary,
     timeout: 30000,
   });
   await openFromMenu(page, "Layers");
-  await expect(satelliteButton(page)).toHaveAttribute("aria-pressed", "true");
-  await expect(satelliteButton(page)).toHaveAccessibleName(TIDE["Low tide"]);
+  await expect(satelliteChoice(page, "Low tide")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   await closeLayers(page);
 
   // And off again is off, and stays so.

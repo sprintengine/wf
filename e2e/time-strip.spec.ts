@@ -1,16 +1,9 @@
-import {
-  chooseSpot,
-  expect,
-  scrubBar,
-  test,
-  timeSlider,
-  type Page,
-} from "./fixtures";
+import { expect, scrubBar, test, timeSlider, type Page } from "./fixtures";
 import { SAMPLE_CLOCK } from "./columns";
 
 /**
  * The strip of hours a finger scrubs (src/TimeStrip.tsx), on a phone: under
- * the map's chips on the finder's map, and in the chart's scrub bar. About
+ * the map's chips on the finder's map, and the chart's scrub bar, its foot. About
  * eight hours across, a notch for every hour, the playhead still in the
  * middle; the browser's own scroll carries the hours under it, following
  * the finger frame by frame, and comes to rest on an hour.
@@ -174,8 +167,9 @@ test("the chart's strip on a phone is zoomed in to the hours, and a swipe moves 
   await expect(page.locator(".spot-marker")).toHaveCount(149, {
     timeout: 30000,
   });
-  await chooseSpot(page, "brandon");
+  // The chart's foot is its time alone, with no spot chosen as with one.
   const strip = scrubBar(page).locator("[data-time-strip]");
+  await expect(strip).toBeVisible({ timeout: 30000 });
   const across = Number(await strip.getAttribute("data-hours-across"));
   expect(across).toBeGreaterThanOrEqual(6);
   expect(across).toBeLessThanOrEqual(10);

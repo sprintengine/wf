@@ -1,4 +1,4 @@
-import { expect, test } from "./fixtures";
+import { expect, test, zoomInOnce } from "./fixtures";
 import { readSample } from "./sample";
 
 /**
@@ -70,25 +70,12 @@ test("the lights read the blend's squares in view, and nothing where the blend h
       null,
       { polling: 100, timeout: 30000 },
     );
-  // Three steps in, each pressed once the last has ended, all in the page:
-  // on CI's software renderer every frame of the chart settling is the whole
-  // map drawn and read back, and a press from the test waited on it.
-  await page
-    .getByRole("button", { name: "Zoom in" })
-    .evaluate(async (zoomIn: HTMLElement) => {
-      const atRest = () =>
-        new Promise<void>((resolve) => {
-          const look = () =>
-            document.querySelector(".map-lights.is-moving")
-              ? setTimeout(look, 50)
-              : resolve();
-          look();
-        });
-      for (let i = 0; i < 3; i++) {
-        zoomIn.click();
-        await atRest();
-      }
-    });
+  // Three steps in by the keys (the chart has no zoom buttons), each once
+  // the last has ended.
+  for (let i = 0; i < 3; i++) {
+    await zoomInOnce(page);
+    await atRest();
+  }
   await atRest();
   // A drag in two strokes of two steps each: every step waits for a frame of
   // the map, and the chart goes where the pointer goes however many it takes.

@@ -1,10 +1,9 @@
 import {
   allSpotRows,
-  barName,
   expect,
   openFromMenu,
   saveSettings,
-  scrubBar,
+  spotCard,
   test,
   timeSlider,
   type Page,
@@ -632,7 +631,7 @@ test("a map link to a spot that does not exist says so", async ({ page }) => {
   });
   const status = page.locator(".frame-status");
   await expect(status).toContainText("Spot not found: “does-not-exist”.");
-  await expect(barName(page)).toHaveCount(0);
+  await expect(spotCard(page)).toHaveCount(0);
   await status.getByRole("button", { name: "Dismiss" }).click();
   await expect(status).toHaveCount(0);
 });
@@ -643,19 +642,18 @@ async function atHour(page: Page) {
   return encodeURIComponent(sampleStrip[at].validTime);
 }
 
-test("the scrub bar opens the spot page at its hour, for the spot it opens on and one chosen", async ({
+test("a chosen spot's card opens the spot page at the chart's hour, for the spot it opens on and one chosen", async ({
   page,
 }) => {
   await page.goto("/?spot=brandon");
   await expect(page.locator(".spot-marker")).toHaveCount(149, {
     timeout: 30000,
   });
-  // The scrub bar opens on Brandon Bay, from the link, and its Full forecast
-  // (for the keys: on the screen, the spot's name on the map) is the spot's
-  // page at the hour in hand.
-  await expect(barName(page)).toHaveText("Brandon Bay");
-  const link = scrubBar(page).locator("[data-spot-page-link]");
-  await expect(link).toHaveAccessibleName("Full forecast");
+  // The chart opens on Brandon Bay, from the link, its card beside its ring;
+  // the card's name is the spot's page at the hour in hand.
+  const name = spotCard(page).locator("[data-peek-open]");
+  await expect(name).toHaveText("Brandon Bay", { timeout: 30000 });
+  const link = spotCard(page).locator("[data-peek-open]");
   await expect(link).toHaveAttribute(
     "href",
     `/spot/brandon?at=${await atHour(page)}`,
@@ -667,32 +665,32 @@ test("the scrub bar opens the spot page at its hour, for the spot it opens on an
     `/spot/brandon?at=${encodeURIComponent(sampleStrip[20].validTime)}`,
   );
 
-  // A spot chosen on the map is the scrub bar's, with no box over the chart.
-  const opener = page.locator("[data-spot-search-open]");
-  if (await opener.isVisible()) await opener.click();
+  // A spot found with the search is the chart's, its card the only box over
+  // the chart.
+  await page
+    .locator("[data-chart-tools]")
+    .getByRole("button", { name: "Search spots" })
+    .click();
   await page.getByRole("combobox", { name: "Search spots" }).fill("Dollymount");
   await page.locator("[data-spot-option]").first().click();
-  await expect(barName(page)).toHaveText("Dollymount");
+  await expect(name).toHaveText("Dollymount", { timeout: 30000 });
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  const full = scrubBar(page).getByRole("link", {
-    name: "Full forecast",
-    exact: true,
-  });
-  await expect(full).toHaveAttribute(
+  await expect(link).toHaveAttribute(
     "href",
     `/spot/dollymount?at=${await atHour(page)}`,
   );
-  // Out of sight until the keys reach it.
-  await full.focus();
-  await page.keyboard.press("Enter");
+  await link.click();
   await expect(page).toHaveURL(/\/spot\/dollymount\?at=/);
   await expect(
     page.getByRole("heading", { level: 1, name: "Dollymount", exact: true }),
   ).toBeVisible({ timeout: 30000 });
   // And back to the map, on the same place.
-  await page.locator(`[data-top-bar] [data-view-switch="chart"]`).click();
+  // The page's own top bar: the map's is put away under it.
+  await page
+    .locator(`[data-top-bar] [data-view-switch="chart"]:visible`)
+    .click();
   await expect(page).toHaveURL(/\/\?spot=dollymount$/);
-  await expect(barName(page)).toHaveText("Dollymount", {
+  await expect(name).toHaveText("Dollymount", {
     timeout: 30000,
   });
 });

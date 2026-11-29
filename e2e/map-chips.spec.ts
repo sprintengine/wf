@@ -2,12 +2,15 @@ import {
   FIELD_KEY,
   OLD_FIELD_KEY,
   SPOTS_KEY,
+  closeLayers,
   expect,
   fieldChip,
   fieldChips,
-  layersRail,
+  fieldChoice,
+  layersSheet,
   mapDock,
   openFromMenu,
+  openLayers,
   test,
   type Page,
 } from "./fixtures";
@@ -21,8 +24,9 @@ import { irishDate } from "../src/strip";
  * lists frames for the map), Weather and Tide, at most one on, the one on
  * pressed again for none, which is the plain map. Tide, the shallows glowing
  * by their depth at the hour, is a first visit's. The same choice on the
- * finder's map and on the full chart, kept on the device, none too. Beside
- * the list the dock has the strip of hours, which shares the cards' hour.
+ * finder's map and on the full chart, which has no dock and chooses it in
+ * its Layers sheet, kept on the device, none too. Beside the list the dock
+ * has the strip of hours, which shares the cards' hour.
  */
 
 const harmonie = readSample("harmonie");
@@ -211,7 +215,9 @@ test("Waves draws the wave height on the sea, its legend in feet", async ({
   // The source is named in About the map, never in the dock.
   await expect(mapDock(page)).not.toContainText("SWAN");
   await page.goto("/?map");
-  await expect(mapDock(page)).toBeVisible({ timeout: 30000 });
+  await expect(page.locator("[data-chart-tools]")).toBeVisible({
+    timeout: 30000,
+  });
   await openFromMenu(page, "About the map");
   await page.getByRole("tab", { name: "Waves" }).click();
   await expect(page.locator("#map-info-waves")).toContainText(
@@ -290,27 +296,40 @@ test("the choice is kept on the device, none too, and is the full chart's as wel
     "true",
     { timeout: 30000 },
   );
-  // The full chart: the same field, its dock over the week bar, the chips
-  // and the legend alone, and no Coloured wind, Tidal depth or Rain in the
-  // rail.
+  // The full chart: the same field, chosen in its Layers sheet, with no dock
+  // and no chips, its legend small over the foot; and no Coloured wind,
+  // Tidal depth or Rain among the layers.
   await page.goto("/?spot=brandon");
-  await expect(mapDock(page)).toHaveAttribute("data-map-dock", "chart");
-  await expect(fieldChip(page, "Weather")).toHaveAttribute(
+  await expect(page.locator("[data-chart-tools]")).toBeVisible({
+    timeout: 30000,
+  });
+  await expect(mapDock(page)).toHaveCount(0);
+  await expect(fieldChips(page)).toHaveCount(0);
+  await expect(
+    page.locator('.chart-legend [data-map-legend="weather"]'),
+  ).toBeVisible();
+  await openLayers(page);
+  await expect(fieldChoice(page, "Weather")).toHaveAttribute(
     "aria-pressed",
     "true",
   );
-  await expect(mapDock(page).getByRole("slider")).toHaveCount(0);
-  const dock = (await mapDock(page).boundingBox())!;
-  const bar = (await page.locator(".scrub").boundingBox())!;
-  expect(dock.y + dock.height).toBeLessThanOrEqual(bar.y);
-  await openFromMenu(page, "Layers");
   for (const name of ["Coloured wind", "Tidal depth", "Rain"])
     await expect(
-      layersRail(page).getByRole("button", { name, exact: true }),
+      layersSheet(page).getByRole("button", { name, exact: true }),
     ).toHaveCount(0);
-  // None, the plain map, kept as none.
-  await fieldChip(page, "Weather").click();
+  // None, the plain map, kept as none, here and on the finder.
+  await fieldChoice(page, "Off").click();
+  await closeLayers(page);
+  await expect(page.locator(".chart-legend")).toHaveCount(0);
   await page.reload();
+  await openLayers(page);
+  await expect(fieldChoice(page, "Off")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+    { timeout: 30000 },
+  );
+  await closeLayers(page);
+  await page.goto("/");
   await expect(fieldChip(page, "Tide")).toHaveAttribute(
     "aria-pressed",
     "false",

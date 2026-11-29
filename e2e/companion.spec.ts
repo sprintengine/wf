@@ -1,4 +1,4 @@
-import { barName, chooseSpot, expect, test, type Page } from "./fixtures";
+import { chooseSpot, expect, spotCard, test, type Page } from "./fixtures";
 
 /**
  * Gust, the companion, against the real API with its scripted fake model
@@ -55,7 +55,7 @@ test("Gust answers a suggestion with lookups and a spot card, and shows it on th
   await expect(
     page.locator(`.spot-marker.sel[data-spot-id="${id}"]`),
   ).toBeVisible();
-  await expect(barName(page)).toHaveText(name!);
+  await expect(spotCard(page)).toContainText(name!);
   // Showing it moves no conversation along and leaves the panel where it was.
   await expect(panel(page)).toBeVisible();
 });
@@ -112,11 +112,11 @@ test("the conversation survives a reload, and a new chat clears it", async ({
   await expect(panel(page).getByText("Where to, rider?")).toBeVisible();
 });
 
-test("Ctrl+J toggles Gust and Escape closes him without closing the spot's week", async ({
+test("Ctrl+J toggles Gust and Escape closes him without letting go of the spot", async ({
   page,
 }) => {
   await openMap(page);
-  // A spot chosen, so there is a spot's week in the scrub bar to keep open.
+  // A spot chosen, so there is a spot and its card to keep.
   await chooseSpot(page);
   await page.keyboard.press("Control+j");
   await expect(panel(page)).toBeVisible();
@@ -126,24 +126,24 @@ test("Ctrl+J toggles Gust and Escape closes him without closing the spot's week"
   await page.keyboard.press("Escape");
   await expect(panel(page)).toBeHidden();
   await expect(launcher(page)).toBeFocused();
-  await expect(page.locator('.scrub[data-spot="brandon"]')).toBeVisible();
-  await expect(barName(page)).toHaveCount(1);
+  await expect(page).toHaveURL(/[?&]spot=brandon(&|$)/);
+  await expect(spotCard(page)).toBeVisible();
   await page.keyboard.press("Control+j");
   await expect(panel(page)).toBeVisible();
   await page.keyboard.press("Control+j");
   await expect(panel(page)).toBeHidden();
 });
 
-test("the launcher covers none of the map's controls or the scrub bar", async ({
+test("the launcher covers none of the map's controls, its legend or the scrub bar", async ({
   page,
 }) => {
   await openMap(page);
   const box = (await launcher(page).boundingBox())!;
   for (const selector of [
-    ".map-ctrl",
+    "[data-chart-tools]",
     ".map-print",
+    ".chart-legend",
     ".map-footer",
-    "[data-top-bar]",
   ]) {
     const other = (await page.locator(selector).boundingBox())!;
     const overlaps =

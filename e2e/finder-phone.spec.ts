@@ -154,7 +154,7 @@ test("the map opens first, then the list, which has no dock", async ({
   await expect(page.locator(".maplibregl-canvas")).toBeVisible();
 });
 
-test("a phone's full chart is the menu's alone, and List leads back to the finder", async ({
+test("a phone's full chart is the menu's alone, and the menu leads back to the finder", async ({
   page,
 }) => {
   await page.goto("/");
@@ -172,9 +172,14 @@ test("a phone's full chart is the menu's alone, and List leads back to the finde
   await expect(page.locator('.workspace[data-chart="full"]')).toBeVisible({
     timeout: 30000,
   });
-  const controls = page.getByRole("group", { name: "Map controls" });
-  for (const name of ["Zoom in", "Zoom out", "Layers"])
-    await expect(controls.getByRole("button", { name })).toBeVisible();
+  // The chart alone: no top bar, no Map | List, no zoom; its search, Layers
+  // and menu round buttons over it.
+  await expect(bar).toBeHidden();
+  await expect(page.locator("[data-view-switch]:visible")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Zoom in" })).toHaveCount(0);
+  const tools = page.locator("[data-chart-tools]");
+  for (const name of ["Search spots", "Layers", "Site menu"])
+    await expect(tools.getByRole("button", { name })).toBeVisible();
   // The chart's spots are rings, not the map's pills and beads (2026-11-14).
   await expect(page.locator(".spot-marker")).toHaveCount(149);
   await expect(page.locator(".spot-marker.pending")).toHaveCount(0, {
@@ -185,12 +190,13 @@ test("a phone's full chart is the menu's alone, and List leads back to the finde
   ).toBeVisible();
   await expect(page.locator(".spot-marker.lt-pilled")).toHaveCount(0);
   await expect(page.locator(".spot-marker.lt-bead")).toHaveCount(0);
-  // On the chart the switch says List, and takes the rider to the finder's.
-  await expect(bar.locator('a[data-view-switch="spots"]')).toHaveCount(0);
-  await switchTo(page, "List").tap();
+  // The menu's Spot finder takes the rider back to the finder.
+  await tools.getByRole("button", { name: "Site menu" }).tap();
+  await page.getByRole("link", { name: "Spot finder", exact: true }).tap();
   await expect(page).toHaveURL(/\/$/);
   await expect(page.locator('.workspace[data-chart="full"]')).toHaveCount(0);
-  await expect(switchTo(page, "Map")).toBeVisible();
+  await expect(bar).toBeVisible();
+  await expect(switchTo(page, "List")).toBeVisible();
   // A link to a spot on the chart, from elsewhere, opens the spot's own page.
   await page.goto("/?spot=keel");
   await expect(page).toHaveURL(/\/spot\/keel/);

@@ -1,8 +1,9 @@
 import {
-  barName,
-  barPill,
+  barWhen,
+  chartModelStored,
   expect,
   rememberSpot,
+  spotCard,
   scrubBar,
   SPOTS_KEY,
   steadyFrames,
@@ -21,8 +22,9 @@ import {
 } from "../src/strip";
 
 /**
- * The map has no default place, and no spot's week in the scrub bar until a
- * spot is chosen: the bar is a plain timeline that moves the chart's time. Only a
+ * The map has no default place, and no spot chosen until one is tapped or
+ * found: the scrub bar is the chart's time alone, whether a spot is chosen
+ * or not, and a spot chosen is its card beside its ring. Only a
  * link that names a spot opens on it; a remembered or starred spot waits for
  * a tap, and the page opens on the whole of Ireland and every light, the
  * chart alone, at the hour the page opened on (src/openingSpot.ts).
@@ -52,12 +54,15 @@ async function openMap(page: Page, path = "/?map") {
 
 /** Find a spot by name and take the first result. */
 async function findSpot(page: Page, words: string) {
-  // On a phone the top bar's search is a round button that opens the field.
+  // On the full chart the search is a round button that opens the field.
   const opener = page.locator("[data-spot-search-open]");
   if (await opener.isVisible()) await opener.click();
   await page.getByRole("combobox", { name: "Search spots" }).fill(words);
   await page.locator("[data-spot-option]").first().click();
 }
+
+/** The name of the spot chosen, on its card; none with nothing chosen. */
+const chosen = (page: Page) => spotCard(page).locator("[data-peek-open]");
 
 const stored = (page: Page) =>
   page.evaluate(
@@ -91,31 +96,32 @@ for (const [width, height] of [
   [800, 844],
   [1440, 900],
 ]) {
-  test(`a first visit opens on the chart alone, and a spot brings its week at the chart's hour, at ${width}px`, async ({
+  test(`a first visit opens on the chart alone, and a spot brings its card at the chart's hour, at ${width}px`, async ({
     page,
   }) => {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
+    // The chart on HARMONIE, whose frames the hour's tiles are read from
+    // below; ECMWF is the chart's own otherwise.
+    await chartModelStored(page, "harmonie");
     await page.setViewportSize({ width, height });
     await openMap(page);
     expect(await stored(page)).toBeNull();
 
-    // No spot open: the scrub bar is a plain timeline at the foot of the
-    // chart, over it, and the chart has the whole height under the top bar.
-    // No light chosen, none focused.
-    await expect(barName(page)).toHaveCount(0);
+    // No spot open: the scrub bar is the chart's time at its foot, over it,
+    // and the chart has the whole height, with no top bar. No light chosen,
+    // none focused.
+    await expect(chosen(page)).toHaveCount(0);
     await expect(
       page.getByRole("region", { name: "Forecast time, for the whole chart" }),
     ).toBeVisible();
-    await expect(scrubBar(page)).toHaveClass(/\bis-bare\b/);
-    await expect(scrubBar(page)).not.toHaveAttribute("data-spot");
-    await expect(scrubBar(page).locator(".sb-stars")).toHaveCount(0);
+    await expect(scrubBar(page).locator("[data-curve], .sb-stars")).toHaveCount(
+      0,
+    );
     expect(
       await page.evaluate(() => [
         document.querySelector(".maplibregl-canvas")!.getBoundingClientRect()
-          .height +
-          document.querySelector("[data-top-bar]")!.getBoundingClientRect()
-            .height,
+          .height,
         innerHeight,
       ]),
     ).toEqual([height, height]);
@@ -130,12 +136,12 @@ for (const [width, height] of [
     const slider = timeSlider(page);
     await expect(slider).toHaveValue(String(at));
 
-    // A spot chosen: its week, on that same hour.
+    // A spot chosen: its card, on that same hour, and no week under the map.
     await findSpot(page, "Keel");
-    const week = page.getByRole("region", { name: "Forecast for Keel Beach" });
-    await expect(week).toBeVisible();
+    await expect(chosen(page)).toHaveText("Keel Beach");
+    await expect(scrubBar(page).locator("[data-curve]")).toHaveCount(0);
     await expect(slider).toHaveValue(String(at));
-    await expect(barPill(page)).toContainText(pillTime(sampleStrip[at].time));
+    await expect(barWhen(page)).toHaveText(pillTime(sampleStrip[at].time));
 
     // The time: the playhead moves and the slider steps it, and the chart's
     // frame and every light follow. The last HARMONIE hour on the strip is
@@ -155,9 +161,7 @@ for (const [width, height] of [
     await expect(slider).toHaveAttribute("max", String(sampleStrip.length - 1));
     await slider.fill(String(target));
     await expect(slider).toHaveValue(String(target));
-    await expect(barPill(page)).toContainText(
-      pillTime(sampleStrip[target].time),
-    );
+    await expect(barWhen(page)).toHaveText(pillTime(sampleStrip[target].time));
     await expect
       .poll(() => asked.length, { timeout: 15000 })
       .toBeGreaterThan(0);
@@ -179,21 +183,21 @@ test("the spot chosen is remembered, a bare point is not, and neither opens the 
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await openMap(page);
-  await expect(barName(page)).toHaveCount(0);
+  await expect(chosen(page)).toHaveCount(0);
   await findSpot(page, "Keel");
-  await expect(barName(page)).toHaveText("Keel Beach");
+  await expect(chosen(page)).toHaveText("Keel Beach");
   expect(Object.keys((await stored(page)).visits)).toEqual(["keel"]);
 
   // A light chosen on the chart is remembered the same way, over the last.
   await page.locator('[data-spot-id="dollymount"]').dispatchEvent("click");
-  await expect(barName(page)).toHaveText("Dollymount");
+  await expect(chosen(page)).toHaveText("Dollymount");
 
-  // A point on the open sea is not a riding place: it takes the scrub bar,
-  // and is not remembered. (Escape lets go of the chart's focus, then of the
+  // A point on the open sea is not a riding place: it is marked with its
+  // name, and is not remembered. (Escape lets go of the chart's focus, then of the
   // spot: a tap with a spot chosen would only let go of it.)
   await page.keyboard.press("Escape");
   await page.keyboard.press("Escape");
-  await expect(barName(page)).toHaveCount(0);
+  await expect(chosen(page)).toHaveCount(0);
   const canvas = page.locator(".maplibregl-canvas");
   const box = (await canvas.boundingBox())!;
   const water = await page.evaluate((box) => {
@@ -205,12 +209,10 @@ test("the spot chosen is remembered, a bare point is not, and neither opens the 
     return { x: 300, y: 300 };
   }, box);
   await canvas.click({ position: water });
-  // Named by the nearest place or its coordinates, with no stars.
-  await expect(scrubBar(page).locator(".sb-coords")).toContainText(
-    /\d+\.\d\d° [NS], \d+\.\d\d° [EW]/,
-  );
-  await expect(scrubBar(page)).not.toHaveAttribute("data-spot");
-  await expect(scrubBar(page).locator(".sb-stars")).toHaveCount(0);
+  // Marked, named by the nearest place or its coordinates, with no card.
+  await expect(page.locator(".pick-mark .pick-lab")).toHaveText(/\S/);
+  await expect(chosen(page)).toHaveCount(0);
+  await expect(page).toHaveURL(/\/\?map$/);
 
   expect(Object.keys((await stored(page)).visits).sort()).toEqual([
     "dollymount",
@@ -218,13 +220,13 @@ test("the spot chosen is remembered, a bare point is not, and neither opens the 
   ]);
 
   // Remembered on the device, but the next visit opens on the chart alone:
-  // the plain timeline at its foot until a spot is chosen again.
+  // its time at its foot, and no spot until one is chosen again.
   await page.reload();
   await expect(page.locator(".spot-marker")).toHaveCount(149, {
     timeout: 30000,
   });
-  await expect(scrubBar(page)).toHaveClass(/\bis-bare\b/, { timeout: 30000 });
-  await expect(barName(page)).toHaveCount(0);
+  await expect(scrubBar(page)).toBeVisible({ timeout: 30000 });
+  await expect(chosen(page)).toHaveCount(0);
   await expect(page.locator(".spot-marker.sel")).toHaveCount(0);
   await expect(page.locator(".map-canvas")).not.toHaveClass(/is-focus/);
 });
@@ -236,23 +238,23 @@ test("the spot chosen is in the link, by search or light, and Back steps through
   await openMap(page);
   await expect(page).toHaveURL(/\/\?map$/);
   await findSpot(page, "Keel");
-  await expect(barName(page)).toHaveText("Keel Beach");
+  await expect(chosen(page)).toHaveText("Keel Beach");
   await expect(page).toHaveURL(/\/\?spot=keel$/);
   await page.locator('[data-spot-id="dollymount"]').dispatchEvent("click");
-  await expect(barName(page)).toHaveText("Dollymount");
+  await expect(chosen(page)).toHaveText("Dollymount");
   await expect(page).toHaveURL(/\/\?spot=dollymount$/);
   // Back to the spot before, then to the chart alone; Forward again.
   await page.goBack();
   await expect(page).toHaveURL(/\/\?spot=keel$/);
-  await expect(barName(page)).toHaveText("Keel Beach");
+  await expect(chosen(page)).toHaveText("Keel Beach");
   await page.goBack();
   await expect(page).toHaveURL(/\/\?map$/);
-  await expect(barName(page)).toHaveCount(0);
+  await expect(chosen(page)).toHaveCount(0);
   await page.goForward();
-  await expect(barName(page)).toHaveText("Keel Beach");
+  await expect(chosen(page)).toHaveText("Keel Beach");
   // The link opens on the spot it names.
   await page.goto("/?spot=keel");
-  await expect(barName(page)).toHaveText("Keel Beach", { timeout: 30000 });
+  await expect(chosen(page)).toHaveText("Keel Beach", { timeout: 30000 });
 });
 
 test("Back lets go of a tap on the chart still waiting to pick a point: the chart alone at the link with no spot (#90)", async ({
@@ -261,15 +263,15 @@ test("Back lets go of a tap on the chart still waiting to pick a point: the char
   await page.setViewportSize({ width: 800, height: 844 });
   await openMap(page);
   await page.locator('[data-spot-id="tramore"]').dispatchEvent("click");
-  await expect(barName(page)).toHaveText("Tramore", { timeout: 30000 });
+  await expect(chosen(page)).toHaveText("Tramore", { timeout: 30000 });
   // A tap off it lets it go.
   const off = await openChart(page);
   await page.mouse.click(off.x, off.y);
   await expect(page).toHaveURL(/\/\?map$/);
-  await expect(barName(page)).toHaveCount(0);
+  await expect(chosen(page)).toHaveCount(0);
   await page.goBack();
   await expect(page).toHaveURL(/\/\?spot=tramore$/);
-  await expect(barName(page)).toHaveText("Tramore");
+  await expect(chosen(page)).toHaveText("Tramore");
   const open = await openChart(page);
   // A tap there waits a moment for a second before it picks the point: Back
   // within that moment, and then the moment passing, picks nothing.
@@ -277,11 +279,11 @@ test("Back lets go of a tap on the chart still waiting to pick a point: the char
   await page.goBack();
   await page.waitForTimeout(800);
   await expect(page).toHaveURL(/\/\?map$/);
-  await expect(barName(page)).toHaveCount(0);
+  await expect(chosen(page)).toHaveCount(0);
   expect(await page.evaluate(() => history.state)).toBeNull();
 });
 
-test("a spot chosen while a tap on the chart waits to pick its point is the one the scrub bar opens on", async ({
+test("a spot chosen while a tap on the chart waits to pick its point is the one chosen", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -290,10 +292,10 @@ test("a spot chosen while a tap on the chart waits to pick its point is the one 
     const box = (await page.locator(`[data-spot-id="${id}"]`).boundingBox())!;
     return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   };
-  /** The scrub bar a moment after the tap's wait, and the link. */
+  /** The spot's card a moment after the tap's wait, and the link. */
   const settles = async (name: string, id: string) => {
     await page.waitForTimeout(800);
-    await expect(barName(page)).toHaveText(name);
+    await expect(chosen(page)).toHaveText(name);
     await expect(page).toHaveURL(new RegExp(`/\\?spot=${id}$`));
   };
   // A tap on the chart, then at once a light: the light's click stops there,
@@ -322,14 +324,14 @@ test("a spot in the link opens on it, focused; a remembered one waits to be chos
 }) => {
   await rememberSpot(page, "dollymount");
   await openMap(page, "/?spot=keel");
-  await expect(barName(page)).toHaveText("Keel Beach");
+  await expect(chosen(page)).toHaveText("Keel Beach");
   await expect(page.locator(".map-canvas")).toHaveClass(/is-focus/);
   // Opening a link is not choosing, and the remembered spot opens nothing.
   await page.goto("/?map");
   await expect(page.locator(".spot-marker")).toHaveCount(149, {
     timeout: 30000,
   });
-  await expect(barName(page)).toHaveCount(0);
+  await expect(chosen(page)).toHaveCount(0);
   expect(Object.keys((await stored(page)).visits)).toEqual(["dollymount"]);
 });
 
@@ -352,18 +354,15 @@ for (const [width, height] of [
         );
     }, SPOTS_KEY);
     await openMap(page);
-    // The plain timeline alone at the chart's foot: no spot's week.
+    // The chart's time alone at its foot: no spot chosen.
     await expect(
       page.getByRole("region", { name: "Forecast time, for the whole chart" }),
     ).toBeVisible({ timeout: 30000 });
-    await expect(barName(page)).toHaveCount(0);
+    await expect(chosen(page)).toHaveCount(0);
     await expect(page.locator(".spot-marker.sel")).toHaveCount(0);
-    // A tap on a star's light brings its week.
+    // A tap on a star's light chooses it: its card, and its link the page's.
     await page.locator('[data-spot-id="rusheen"]').dispatchEvent("click");
-    await expect(barName(page)).toHaveText("Rusheen Bay");
-    await expect(
-      page.getByRole("region", { name: "Forecast for Rusheen Bay" }),
-    ).toBeVisible();
-    await expect(page.locator(".scrub[data-spot=rusheen]")).toBeVisible();
+    await expect(chosen(page)).toHaveText("Rusheen Bay");
+    await expect(page).toHaveURL(/\/\?spot=rusheen$/);
   });
 }

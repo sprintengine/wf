@@ -1,0 +1,329 @@
+import {
+  chooseChartModel,
+  chooseSpot,
+  closeLayers,
+  expect,
+  layerTile,
+  layersButton,
+  layersSheet,
+  openLayers,
+  openMenu,
+  scrubBar,
+  siteRow,
+  spotCard,
+  test,
+  type Page,
+} from "./fixtures";
+
+/**
+ * The full chart is the chart alone (the owner's ruling of 2026-11-28): no
+ * top bar, three round buttons floating over the map (the search, the Layers
+ * and the site menu), no List switch, no zoom buttons, no field chips and no
+ * layers' rail. Layers opens a sheet (src/LayersSheet.tsx) with the map's
+ * colours, the chart's own wind and wave models and the layers; the chart
+ * draws ECMWF unless another model is picked there, and the stars keep the
+ * rider's model. Its foot is the time alone, with now a red line.
+ */
+
+const PREFS_KEY = "force5.prefs.v1";
+
+const tools = (page: Page) => page.locator("[data-chart-tools]");
+const searchButton = (page: Page) =>
+  tools(page).getByRole("button", { name: "Search spots" });
+const menuButton = (page: Page) =>
+  tools(page).getByRole("button", { name: "Site menu" });
+const storedPrefs = (page: Page) =>
+  page.evaluate(
+    (key) => JSON.parse(localStorage.getItem(key) ?? "{}"),
+    PREFS_KEY,
+  );
+
+async function openChart(page: Page) {
+  await page.goto("/?map");
+  await expect(page.locator(".spot-marker")).toHaveCount(149, {
+    timeout: 30000,
+  });
+  await expect(scrubBar(page)).toBeVisible({ timeout: 30000 });
+}
+
+async function chartAlone(page: Page, touch: number) {
+  await openChart(page);
+  // No top bar: the map is the whole window.
+  await expect(page.locator("[data-top-bar]")).toBeHidden();
+  const panel = (await page.locator(".map-panel").boundingBox())!;
+  const view = page.viewportSize()!;
+  expect(panel).toEqual({ x: 0, y: 0, width: view.width, height: view.height });
+  // Three round buttons, a thumb's size, in the top corners.
+  const buttons = [searchButton(page), layersButton(page), menuButton(page)];
+  const boxes = [];
+  for (const button of buttons) {
+    await expect(button).toBeVisible();
+    const box = (await button.boundingBox())!;
+    expect(box.width).toBeGreaterThanOrEqual(touch);
+    expect(Math.abs(box.width - box.height)).toBeLessThanOrEqual(1);
+    expect(box.y).toBeLessThan(30);
+    boxes.push(box);
+  }
+  const [search, layers, menu] = boxes;
+  expect(search.x).toBeLessThan(30);
+  // Layers beside the menu, the menu at the far right, all in one row.
+  expect(layers.x + layers.width).toBeLessThan(menu.x);
+  expect(menu.x + menu.width).toBeGreaterThan(view.width - 30);
+  expect(layers.y).toBeCloseTo(menu.y, 0);
+  expect(search.y).toBeCloseTo(menu.y, 0);
+  // None of what the chart had over it before.
+  for (const name of ["Zoom in", "Zoom out", "Back to the list"])
+    await expect(page.getByRole("button", { name, exact: true })).toHaveCount(
+      0,
+    );
+  await expect(page.locator("[data-view-switch]:visible")).toHaveCount(0);
+  await expect(
+    page.getByRole("group", { name: "Map layer, one at a time" }),
+  ).toHaveCount(0);
+  await expect(page.getByRole("toolbar", { name: "Layers" })).toHaveCount(0);
+  // The foot is the time alone: no lane of spots with stars, no count.
+  await expect(scrubBar(page)).not.toContainText("spots have stars");
+  await expect(scrubBar(page).locator("[data-spot-bars]")).toHaveCount(0);
+  // Now is a red line on it, not a dot.
+  await expect(scrubBar(page).locator("[data-strip-now]")).toBeHidden();
+  const now = scrubBar(page).locator("[data-now]");
+  await expect(now).toBeAttached();
+  expect(await now.evaluate((line) => getComputedStyle(line).stroke)).toMatch(
+    /^rgb\((2\d\d), (\d+), (\d+)\)$/,
+  );
+}
+
+test("the full chart is the chart alone: three round buttons over it, and the time at its foot", async ({
+  page,
+}) => {
+  await chartAlone(page, 40);
+});
+
+test.describe("on a phone", () => {
+  test.use({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  test("the chart alone on a phone, each button a thumb's size, and Layers a sheet from the foot", async ({
+    page,
+  }) => {
+    await chartAlone(page, 44);
+    await layersButton(page).click();
+    const sheet = layersSheet(page);
+    await expect(sheet).toBeVisible();
+    // Once it has risen into place.
+    await expect
+      .poll(async () => {
+        const box = (await sheet.boundingBox())!;
+        return [box.x, box.width, Math.round(box.y + box.height)];
+      })
+      .toEqual([0, 390, 844]);
+    await closeLayers(page);
+    // A spot tapped: its small card over the foot, not a week under the map.
+    await chooseSpot(page, "brandon");
+    await expect(spotCard(page)).toBeVisible();
+    await expect(spotCard(page)).toContainText("Brandon");
+    const card = (await spotCard(page).boundingBox())!;
+    const foot = (await scrubBar(page).boundingBox())!;
+    expect(card.y + card.height).toBeLessThan(foot.y);
+  });
+});
+
+test("Layers is a sheet of the map's colours, the chart's models and its layers, the map in sight behind it", async ({
+  page,
+}) => {
+  // A good deal switched, and the page read again: more than the default.
+  test.slow();
+  await openChart(page);
+  await layersButton(page).click();
+  const sheet = layersSheet(page);
+  await expect(sheet).toBeVisible();
+  // On a desktop it stands at the top right, under its button.
+  const box = (await sheet.boundingBox())!;
+  const button = (await layersButton(page).boundingBox())!;
+  expect(box.y).toBeGreaterThan(button.y + button.height);
+  expect(box.x + box.width).toBeGreaterThan(1440 - 40);
+  // Its groups, in their order.
+  await expect(sheet.locator("h3")).toHaveText([
+    "Map colours",
+    "Wind model",
+    "Wave model",
+    "Wind",
+    "Sea",
+    "Satellite photo",
+    "Round your spot",
+    "Zoom",
+  ]);
+  const group = (name: string) =>
+    sheet.getByRole("group", { name, exact: true });
+  await expect(group("Map colours").getByRole("button")).toHaveText([
+    "Wind",
+    "Waves",
+    "Weather",
+    "Tide",
+    "Off",
+  ]);
+  await expect(group("Wind model").getByRole("button")).toHaveText([
+    "ECMWF",
+    "HARMONIE",
+    "ICON-EU",
+    "GFS",
+  ]);
+  await expect(
+    group("Wind model").getByRole("button", { name: "ECMWF" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(group("Wave model").getByRole("button")).toHaveText([
+    "ECMWF",
+    "Irish Shelf SWAN",
+  ]);
+  await expect(sheet).toContainText("Your stars use HARMONIE");
+  // The backdrop leaves the map unblurred.
+  const backdrop = await sheet.evaluate((dialog) => {
+    const style = getComputedStyle(dialog, "::backdrop");
+    return [style.backgroundColor, style.backdropFilter];
+  });
+  expect(backdrop).toEqual(["rgba(0, 0, 0, 0)", "none"]);
+
+  // The map's colours: Wind, with its legend over the foot.
+  await group("Map colours").getByRole("button", { name: "Wind" }).click();
+  await expect(page.locator(".chart-legend [data-map-legend]")).toHaveAttribute(
+    "data-map-legend",
+    "wind",
+  );
+  // Off: no legend.
+  await group("Map colours").getByRole("button", { name: "Off" }).click();
+  await expect(page.locator(".chart-legend")).toHaveCount(0);
+  // The layers: the particles on at first, the loupe off; each switches.
+  await expect(layerTile(page, "Particles")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await layerTile(page, "Live wind").click();
+  await expect(layerTile(page, "Live wind")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await layerTile(page, "Loupe").click();
+  await expect(layerTile(page, "Loupe")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await layerTile(page, "Loupe").click();
+  // The satellite: none, the high tide's or the low tide's.
+  await group("Satellite").getByRole("button", { name: "Low tide" }).click();
+  await expect(
+    group("Satellite").getByRole("button", { name: "Low tide" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await group("Satellite")
+    .getByRole("button", { name: "No satellite" })
+    .click();
+  // A step of zoom, for a finger that cannot pinch: the map behind moves,
+  // two lights further apart once it rests.
+  const apart = () =>
+    page.evaluate(() => {
+      const at = (id: string) =>
+        document
+          .querySelector(`.spot-marker[data-spot-id="${id}"]`)!
+          .getBoundingClientRect();
+      const [a, b] = [at("brandon"), at("dollymount")];
+      return Math.hypot(a.x - b.x, a.y - b.y);
+    });
+  const before = await apart();
+  await group("Zoom").getByRole("button", { name: "Zoom in" }).click();
+  await expect.poll(apart).toBeGreaterThan(before * 1.5);
+  // Escape shuts it, and the focus goes back to its button.
+  await page.keyboard.press("Escape");
+  await expect(sheet).toHaveCount(0);
+  await expect(layersButton(page)).toBeFocused();
+  // What was switched is kept.
+  await page.reload();
+  await openLayers(page);
+  await expect(layerTile(page, "Live wind")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(
+    group("Map colours").getByRole("button", { name: "Off" }),
+  ).toHaveAttribute("aria-pressed", "true");
+});
+
+test("the chart draws ECMWF; a model picked in Layers is the chart's alone, and the stars keep the rider's", async ({
+  page,
+}) => {
+  await openChart(page);
+  const label = page.locator("[data-map-model]");
+  await expect(label).toContainText("ECMWF");
+  // The model's name opens the Layers at the model, its choice in hand.
+  await label.click();
+  await expect(layersSheet(page)).toBeVisible();
+  await expect(
+    layersSheet(page)
+      .getByRole("group", { name: "Wind model" })
+      .getByRole("button", { name: "ECMWF" }),
+  ).toBeFocused();
+  await closeLayers(page);
+  await chooseChartModel(page, "harmonie");
+  await expect(label).toContainText("HARMONIE", { timeout: 30000 });
+  const prefs = await storedPrefs(page);
+  expect(prefs.chartModel).toBe("harmonie");
+  // The rider's model, which the stars rate, is untouched.
+  expect(prefs.rider?.starsFrom ?? null).toBeNull();
+  // Back on ECMWF, and kept on the device.
+  await chooseChartModel(page, "ecmwf");
+  await expect(label).toContainText("ECMWF", { timeout: 30000 });
+  await page.reload();
+  await expect(label).toContainText("ECMWF", { timeout: 30000 });
+});
+
+test("the chart opens on its own model's manifest, the finder on the rider's", async ({
+  page,
+}) => {
+  const asked: string[] = [];
+  page.on("request", (request) => {
+    const path = new URL(request.url()).pathname;
+    if (/^\/weather\/[a-z-]+\.json$/.test(path)) asked.push(path);
+  });
+  await openChart(page);
+  // The page's first manifest, before the others are swept: the chart's.
+  expect(asked[0]).toBe("/weather/ecmwf.json");
+  asked.length = 0;
+  await page.goto("/");
+  await expect(page.locator("[data-top-bar]")).toBeVisible();
+  await expect.poll(() => asked[0]).toBe("/weather/harmonie.json");
+});
+
+test("the search opens from its round button into a field, and a spot found is flown to and chosen", async ({
+  page,
+}) => {
+  await openChart(page);
+  const field = page.locator("[data-chart-tools] [data-spot-search-field]");
+  await expect(field).toBeHidden();
+  await searchButton(page).click();
+  await expect(field).toBeVisible();
+  await expect(field).toBeFocused();
+  await field.fill("brandon");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/[?&]spot=brandon(&|$)/);
+  await expect(field).toBeHidden();
+  await expect(spotCard(page)).toBeVisible({ timeout: 30000 });
+  // "/" opens it too, from anywhere on the chart.
+  await page.locator("body").press("/");
+  await expect(field).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(field).toBeHidden();
+});
+
+test("the site menu is the way back to the finder, and there the top bar is back", async ({
+  page,
+}) => {
+  await openChart(page);
+  await openMenu(page);
+  await siteRow(page, "Spot finder").click();
+  // The chart shrinks back beside the list first.
+  await expect(page.locator("[data-chart-tools]")).toHaveCount(0, {
+    timeout: 15000,
+  });
+  await expect(page.locator("[data-top-bar]")).toBeVisible();
+  await expect(page).toHaveURL(/\/$/);
+});

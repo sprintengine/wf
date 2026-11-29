@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "./fixtures";
+import { chartModelStored, expect, test, type Page } from "./fixtures";
 import { readSample } from "./sample";
 import { SAMPLE_CLOCK } from "./columns";
 
@@ -7,6 +7,8 @@ import { SAMPLE_CLOCK } from "./columns";
  * screen needs, and only the tiles in view. The e2e site's HARMONIE is the real
  * grid (scripts/sample-weather.mjs --site), so it has all three levels the
  * production run has: nine native tiles, four at level 1, one at level 2.
+ * The full chart draws ECMWF unless another model is picked in its Layers, so
+ * these open it on HARMONIE, as a rider who picked it there does.
  */
 const harmonie = readSample("harmonie");
 
@@ -36,6 +38,7 @@ test("a desktop showing all of Ireland asks for the native tiles and never an ab
   page,
 }) => {
   const asked = tilesAsked(page);
+  await chartModelStored(page, "harmonie");
   await page.goto("/?map");
   await expect(page.locator(".spot-marker")).toHaveCount(149, {
     timeout: 30000,
@@ -62,6 +65,7 @@ test("the first frame the page asks for is the one it opens on", async ({
   // pair was thrown away on every load.
   await page.setViewportSize({ width: 390, height: 844 });
   const asked = tilesAsked(page);
+  await chartModelStored(page, "harmonie");
   await page.clock.install({ time: SAMPLE_CLOCK });
   await page.goto("/?map");
   await expect(page.locator(".spot-marker")).toHaveCount(149, {

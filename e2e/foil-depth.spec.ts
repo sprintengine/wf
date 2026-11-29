@@ -1,11 +1,11 @@
 import {
   FIELD_KEY,
-  barPill,
   expect,
-  mapDock,
+  scrubBar,
   setField,
   test,
   timeSlider,
+  zoomInOnce,
   type Page,
 } from "./fixtures";
 import { SAMPLE_CLOCK, sampleStrip } from "./columns";
@@ -110,9 +110,9 @@ async function open(page: Page, ranges: boolean) {
   });
   await page.keyboard.press("Escape"); // the focus's paper, off the estuary
   await expect(page.locator(".map-canvas")).not.toHaveClass(/is-focus/);
-  const zoomIn = page.getByRole("button", { name: "Zoom in" });
-  await zoomIn.click();
-  await zoomIn.click();
+  // The chart has no zoom buttons: the keys zoom the focused map.
+  await zoomInOnce(page);
+  await zoomInOnce(page);
 }
 
 /** Archive reads still on their way, per page. */
@@ -133,12 +133,11 @@ function trackArchives(page: Page) {
  */
 async function photograph(page: Page) {
   const map = (await page.locator(".maplibregl-canvas").boundingBox())!;
-  // Clear of the scrub bar, of the pill over its playhead, which moves
-  // along with the hour, and of the map's dock over them, whose chips change.
+  // Clear of the scrub bar, and of the small print and the legend over its
+  // edge, which changes with the field.
   const foot = Math.min(
     (await page.locator(".map-footer").boundingBox())!.y,
-    (await barPill(page).boundingBox())!.y,
-    (await mapDock(page).boundingBox())!.y + 40,
+    (await scrubBar(page).boundingBox())!.y,
   );
   const clip = {
     x: map.x + 80,

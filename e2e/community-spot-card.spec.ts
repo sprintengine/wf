@@ -1,12 +1,5 @@
 import { SAMPLE_CLOCK } from "./columns";
-import {
-  barName,
-  expect,
-  rememberSpot,
-  scrubBar,
-  test,
-  type Page,
-} from "./fixtures";
+import { expect, rememberSpot, spotCard, test, type Page } from "./fixtures";
 import { readSampleRun } from "./sample";
 
 /**
@@ -299,13 +292,12 @@ test("the reading keeps up with the clock on a thread left open, and stands down
 test("the map opens as a plain visit would for a spot it does not hold", async ({
   page,
 }) => {
-  // A first visit: no spot, and so no spot's week in the scrub bar, as on `/`.
+  // A first visit: no spot, and so no spot's card on the chart, as on `/`.
   await page.goto("/?spot=atlantis");
   await expect(page.locator(".spot-marker").first()).toBeAttached({
     timeout: 30000,
   });
-  await expect(barName(page)).toHaveCount(0);
-  await expect(scrubBar(page)).toHaveClass(/\bis-bare\b/);
+  await expect(spotCard(page)).toHaveCount(0);
   await expect(page.locator(".spot-marker.active")).toHaveCount(0);
   // A returning visitor: still nothing until a spot is chosen, as on `/`.
   await rememberSpot(page, "brandon");
@@ -314,6 +306,6 @@ test("the map opens as a plain visit would for a spot it does not hold", async (
   await expect(page.locator(".spot-marker").first()).toBeAttached({
     timeout: 30000,
   });
-  await expect(barName(page)).toHaveCount(0);
+  await expect(spotCard(page)).toHaveCount(0);
   await expect(page.locator(".map-canvas")).not.toHaveClass(/is-focus/);
 });

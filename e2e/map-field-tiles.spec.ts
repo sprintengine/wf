@@ -75,16 +75,17 @@ async function differs(page: Page, a: Buffer, b: Buffer) {
   );
 }
 
-/** Drag the map by (dx, dy), still at the end so it does not glide on. */
-async function drag(page: Page, dx: number, dy: number) {
-  const box = (await page.locator(".maplibregl-canvas").boundingBox())!;
-  const x = box.x + box.width / 2;
-  const y = box.y + box.height / 3;
-  await page.mouse.move(x, y);
-  await page.mouse.down();
-  await page.mouse.move(x + dx, y + dy, { steps: 12 });
-  await page.waitForTimeout(400);
-  await page.mouse.up();
+/**
+ * Pan the map with its own arrow keys, a hundred pixels each: the way back is
+ * exactly the way out, as a drag (which may start on a spot) is not.
+ */
+async function pan(page: Page, keys: string[]) {
+  await page.locator(".maplibregl-canvas").focus();
+  for (const key of keys) {
+    await page.keyboard.press(key);
+    // Each key eases the map over 300 ms.
+    await page.waitForTimeout(350);
+  }
 }
 
 /** The finder's map with the coloured wind on, its tiles painted. */
@@ -105,15 +106,16 @@ test("panning away and back draws the wind where it was at once, reading and pai
   await openWind(page);
   const before = await page.screenshot({ clip: CLIP });
 
-  await drag(page, -260, 120);
+  await pan(page, ["ArrowRight", "ArrowRight", "ArrowDown"]);
   await settled(page);
   const away = await painted(page);
   const read = asked.length;
 
-  await drag(page, 260, -120);
+  await pan(page, ["ArrowLeft", "ArrowLeft", "ArrowUp"]);
   // At once: no settling, no repaint when the camera stops. The chart's names
-  // are still fading back in as they are placed again, a few per cent of the
-  // screen; a wash drawn only once the camera settled left a third of it bare.
+  // may still be fading back in as they are placed again, a few per cent of
+  // the screen; a wash drawn only once the camera settled left a strip of it
+  // bare.
   const back = await page.screenshot({ clip: CLIP });
   expect(await differs(page, before, back)).toBeLessThan(0.05);
   await page.waitForTimeout(1500);

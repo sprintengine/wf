@@ -115,13 +115,11 @@ test.describe("on a phone", () => {
     await cdp.detach();
   }
 
-  const washed = (page: Page) => page.locator(".maplibregl-map");
-
   for (const [where, route] of [
     ["the finder's map", "/"],
     ["the full chart", "/?map"],
   ] as const)
-    test(`on ${where}, zooming in and back out reads nothing twice, and the wash zoomed in from stays under the view`, async ({
+    test(`on ${where}, zooming in and back out reads nothing twice`, async ({
       page,
     }) => {
       test.setTimeout(90000);
@@ -137,26 +135,16 @@ test.describe("on a phone", () => {
         timeout: 30000,
       });
       await setField(page, "Wind", true);
-      // Settled on the opening view: its tiles in, the wash painted, nothing
-      // kept under it yet.
+      // Settled on the opening view: its tiles in, the wash painted.
       await page.waitForTimeout(3000);
-      await expect(washed(page)).not.toHaveAttribute("data-wash-under");
       const before = asked.length;
       expect(before).toBeGreaterThan(0);
 
-      // In three steps, to a bay: the wash of the opening view stays under the
-      // new one, ready for the way back out.
+      // In three steps, to a bay.
       for (let step = 0; step < 3; step++) {
         await pinch(page, 2.5);
         await page.waitForTimeout(800);
       }
-      await expect(washed(page)).toHaveAttribute(
-        "data-wash-under",
-        /^\d+\.\d\d$/,
-      );
-      const opening = Number(
-        await washed(page).getAttribute("data-wash-under"),
-      );
       await page.waitForTimeout(2000);
 
       // And back out the same way.
@@ -170,10 +158,5 @@ test.describe("on a phone", () => {
       expect(
         zooming.filter((path, at) => asked.indexOf(path) < before + at),
       ).toEqual([]);
-      // Back where it began, the wash painted is the opening one again: what
-      // was kept under it is let go, or (a pinch rarely lands to the
-      // hundredth) is the opening view's still.
-      const under = await washed(page).getAttribute("data-wash-under");
-      if (under !== null) expect(Number(under)).toBeCloseTo(opening, 1);
     });
 });

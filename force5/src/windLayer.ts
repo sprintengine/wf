@@ -30,30 +30,38 @@
  * view; lines left off-screen are reborn inside it, and the cloud grows or
  * thins to the new view's size.
  *
- * The wash is an image source covering the view and a margin round it, drawn
- * under the contours and the coast, and kept off the land through a mask made
- * from the basemap's own water polygons; where those have not loaded yet the
- * land gets a fainter wash rather than none. It is as strong zoomed right in
- * as it is over the whole country: a rider who chose it is reading the wind
- * by it, at a spot as much as along the coast.
- *
- * Under it lies the widest wash painted for the hour shown (underlay.ts), cut
- * away where the wash's own picture lies: zoomed in from all of Ireland, a
- * zoom back out shows the coast's wind as it was, past the small picture of
- * the bay, until the camera settles and the wash is painted again; before, it
- * showed blank there, and looked as if the wind had been read again.
+ * The wash is drawn in map tiles (fieldTiles.ts), under the contours and the
+ * coast, each painted once for the hour shown and kept by MapLibre, so a pan
+ * or a zoom back shows it again at once and a zoom shows a tile's parent
+ * while its own is painted. Each tile is fainter on the land, read from the
+ * basemap's own water for its square (tileWater.ts); where that cannot be
+ * read, in between. It is as strong zoomed right in as it is over the whole
+ * country: a rider who chose it is reading the wind by it, at a spot as much
+ * as along the coast.
  *
  * The field is a frame's `TiledField` (tiledField.ts). Each time the camera
- * settles, the layer says what it shows — the wash's box, a third of the view
- * past each edge, and the screen's scale — and the field picks its level and
- * loads the tiles covering that box; until they arrive it samples the best
- * tiles it already holds, and when they do, the field and the wash are drawn
- * again. The next hour's tiles for the same box follow.
+ * settles, the layer says what it shows — the view, a third of it past each
+ * edge, and the screen's scale — and the field picks its level for the
+ * particles and loads the tiles covering that box, the next hour's for the
+ * same box after. A tile of the wash asks for the wind's tiles its own square
+ * needs, at its own zoom's level, and is painted once they are in.
  */
-import type { ImageSource, LngLat, Map as MapLibreMap } from "maplibre-gl";
-import { setMapView, WASH_STEP, type MapView } from "./tiledField";
-import { createUnderlay, type PictureBox } from "./underlay";
-import { waterMask } from "./waterMask";
+import type { LngLat, Map as MapLibreMap } from "maplibre-gl";
+import { setMapView, type MapView } from "./tiledField";
+import {
+  hideFieldTiles,
+  inTurn,
+  overlaps,
+  registerField,
+  releaseField,
+  showFieldTiles,
+  tileBox,
+  tileView,
+  TILE_PIXELS,
+  type Painter,
+  type TileBox,
+} from "./fieldTiles";
+import { WATER, waterInTile } from "./tileWater";
 import { KNOTS } from "./units";
 import { windColor, type Frame } from "./weather";
 import type { WindLayers } from "./windLayers";
@@ -93,7 +101,7 @@ const WASH_SEA = 0.92;
 const WASH_LAND = 0.5;
 const WASH_UNKNOWN = 0.7;
 
-/** What a wash pictures: the model, its run and the hour. */
+/** What the wash's tiles show: the model, its run and the hour. */
 const frameKey = (frame: Frame) =>
   `${frame.model}|${frame.run}|${frame.validTime}`;
 const merc = (lat: number) =>
@@ -135,10 +143,9 @@ function rgbOf(colour: string): [number, number, number] {
 }
 
 /**
- * What the map shows, for the tiles: the box the wash paints — the view and a
- * third of it again past each edge — and CSS pixels per degree at the view's
- * centre, measured through the map's own projection, in the pixels the wash
- * steps in.
+ * What the map shows, for the wind's tiles: the view and a third of it again
+ * past each edge, and CSS pixels per degree at the view's centre, measured
+ * through the map's own projection.
  */
 export function viewOf(map: MapLibreMap): MapView {
   const rect = map.getContainer().getBoundingClientRect();
@@ -158,6 +165,86 @@ export function viewOf(map: MapLibreMap): MapView {
     south: se.lat,
     pxPerLon: Math.hypot(east.x - west.x, east.y - west.y),
     pxPerLat: Math.hypot(south.x - north.x, south.y - north.y),
+  };
+}
+
+/**
+ * The wash over a tile's square, `size` pixels a side, as RGBA: the wind's
+ * colour, strong on the sea and fainter on the land as `water` (tileWater.ts)
+ * says, in between where it is unknown; sampled at `level` (tiledField.ts).
+ */
+export function washPixels(
+  frame: Pick<Frame, "grid" | "field">,
+  box: TileBox,
+  water: Uint8Array | null,
+  level: number,
+  size = TILE_PIXELS,
+) {
+  const pixels = new Uint8ClampedArray(size * size * 4);
+  const yN = merc(box.north),
+    yS = merc(box.south);
+  // The model's own edge fades out rather than stopping in a straight line.
+  const g = frame.grid;
+  const feather = Math.max(g.dx, g.dy) * 6;
+  const edge = (lng: number, lat: number) =>
+    Math.max(
+      0,
+      Math.min(
+        1,
+        (lng - g.west) / feather,
+        (g.east - lng) / feather,
+        (lat - g.south) / feather,
+        (g.north - lat) / feather,
+      ),
+    );
+  for (let y = 0; y < size; y++) {
+    const lat =
+      (2 * Math.atan(Math.exp(yN + ((yS - yN) * (y + 0.5)) / size)) -
+        Math.PI / 2) *
+      (180 / Math.PI);
+    for (let x = 0; x < size; x++) {
+      const lng = box.west + ((box.east - box.west) * (x + 0.5)) / size;
+      const wind = frame.field.sample(lat, lng, level);
+      if (!wind) continue;
+      const kn = Math.hypot(wind.u, wind.v) * KNOTS;
+      const rgb =
+        WASH_LUT[
+          Math.min(WASH_LUT.length - 1, Math.max(0, Math.round(kn * 2)))
+        ];
+      const at = y * size + x;
+      const alpha =
+        (water ? (water[at] & WATER ? WASH_SEA : WASH_LAND) : WASH_UNKNOWN) *
+        edge(lng, lat);
+      pixels[at * 4] = rgb[0];
+      pixels[at * 4 + 1] = rgb[1];
+      pixels[at * 4 + 2] = rgb[2];
+      pixels[at * 4 + 3] = Math.round(alpha * 255);
+    }
+  }
+  return pixels;
+}
+
+/**
+ * The wash's tiles for one hour: each waits for the wind's tiles its square
+ * needs and for its coast, then is painted in turn. `washing` holds the
+ * hour's frame, the newest when the same hour is read again.
+ */
+export function washPainter(
+  map: MapLibreMap,
+  washing: { frame: Frame },
+): Painter {
+  return async (tile, stale) => {
+    const frame = washing.frame;
+    const box = tileBox(tile);
+    if (!overlaps(box, frame.grid)) return null;
+    const [level, water] = await Promise.all([
+      frame.field.forTile(tileView(tile)),
+      waterInTile(map, tile, TILE_PIXELS),
+    ]);
+    if (stale()) return null;
+    return inTurn(() =>
+      stale() ? null : washPixels(frame, box, water, level),
+    );
   };
 }
 
@@ -774,8 +861,6 @@ export function createWindLayer(
       () => {
         if (destroyed || frame !== shown) return;
         resample();
-        washKey = "";
-        queueWash(0);
         shown.field.prefetchNext(view);
       },
       () => {
@@ -786,201 +871,31 @@ export function createWindLayer(
 
   /* ---- the wash ---- */
 
-  const mask = document.createElement("canvas");
-  const image = document.createElement("canvas");
-  let washKey = "";
-  /** The view last painted without a mask, and how often it has been retried. */
-  let unmasked = "";
-  let retries = 0;
-  let washTimer = 0;
-  const washSource = () =>
-    map.getSource("wind-wash") as ImageSource | undefined;
-
-  /** The sea, as the basemap's water polygons drawn into the image's pixels. */
-  const seaMask = (
-    w: number,
-    h: number,
-    toPixel: (lng: number, lat: number) => [number, number],
-  ) => waterMask(map, mask, w, h, toPixel);
+  /** What the wash's tiles show (`frameKey`), and their URL (fieldTiles.ts). */
+  let washFrame = "";
+  let washUrl = "";
+  /** The frame the wash's tiles are painted from: the newest of its hour. */
+  let washing: { frame: Frame } | null = null;
 
   /**
-   * The wash over `box` for `frame`, as RGBA: `sea` the basemap's water drawn
-   * into the same pixels, or null where it has not loaded.
+   * The wash drawn, in tiles, for the hour shown, or hidden. A new hour (or
+   * model, or run) gives its tiles a new key; MapLibre keeps the last hour's
+   * on screen until each is painted.
    */
-  const washPixels = (
-    frame: Frame,
-    box: PictureBox,
-    sea: Uint8ClampedArray | null,
-  ) => {
-    const { width: w, height: h } = box;
-    const pixels = new Uint8ClampedArray(w * h * 4);
-    const yN = merc(box.north),
-      yS = merc(box.south);
-    // The model's own edge fades out rather than stopping in a straight line.
-    const g = frame.grid;
-    const feather = Math.max(g.dx, g.dy) * 6;
-    const edge = (lng: number, lat: number) =>
-      Math.max(
-        0,
-        Math.min(
-          1,
-          (lng - g.west) / feather,
-          (g.east - lng) / feather,
-          (lat - g.south) / feather,
-          (g.north - lat) / feather,
-        ),
-      );
-    for (let y = 0; y < h; y++) {
-      const lat =
-        (2 * Math.atan(Math.exp(yN + ((yS - yN) * (y + 0.5)) / h)) -
-          Math.PI / 2) *
-        (180 / Math.PI);
-      for (let x = 0; x < w; x++) {
-        const lng = box.west + ((box.east - box.west) * (x + 0.5)) / w;
-        const wind = frame.field.sample(lat, lng);
-        if (!wind) continue;
-        const kn = Math.hypot(wind.u, wind.v) * KNOTS;
-        const rgb =
-          WASH_LUT[
-            Math.min(WASH_LUT.length - 1, Math.max(0, Math.round(kn * 2)))
-          ];
-        const i = (y * w + x) * 4;
-        const alpha =
-          (sea ? (sea[i + 3] > 127 ? WASH_SEA : WASH_LAND) : WASH_UNKNOWN) *
-          edge(lng, lat);
-        pixels[i] = rgb[0];
-        pixels[i + 1] = rgb[1];
-        pixels[i + 2] = rgb[2];
-        pixels[i + 3] = Math.round(alpha * 255);
-      }
-    }
-    return pixels;
-  };
-
-  /**
-   * The widest wash painted for the hour shown, kept under the wash's own
-   * (underlay.ts): a zoom out shows it past the wash's edge until the camera
-   * settles and the wash is painted again, rather than blank.
-   */
-  const underlay = createUnderlay(map, {
-    id: "wind-wash-under",
-    over: "wind-wash",
-    redraw: (box) =>
-      frame
-        ? {
-            frame: frameKey(frame),
-            pixels: washPixels(
-              frame,
-              box,
-              box.mask as Uint8ClampedArray | null,
-            ),
-          }
-        : null,
-    // For the page's own tests: the zoom the wash shown past the view's was
-    // painted at, while it is shown.
-    mark: (kept) => {
-      const box = map.getContainer();
-      if (kept) box.dataset.washUnder = kept.zoom.toFixed(2);
-      else delete box.dataset.washUnder;
-    },
-  });
-
-  const paintWash = () => {
-    washTimer = 0;
+  const showWash = () => {
     if (destroyed) return;
-    const on = shown.wash && !!frame;
-    if (map.getLayer("wind-wash"))
-      map.setLayoutProperty("wind-wash", "visibility", on ? "visible" : "none");
-    if (!on || !frame) {
-      underlay.hide();
+    if (!shown.wash || !frame) {
+      hideFieldTiles(map, "wind-wash");
       return;
     }
-    const rect = map.getContainer().getBoundingClientRect();
-    const zoom = map.getZoom();
-    const centre = map.getCenter();
-    // The field's version too: a tile arriving is a new picture of the same hour.
-    const key = `${frameKey(frame)}|${frame.field.version}|${zoom.toFixed(3)}|${centre.lng.toFixed(4)}|${centre.lat.toFixed(4)}|${rect.width}x${rect.height}`;
-    if (key === washKey) return;
-    // A margin a third of the view each way, so a pan shows wash, not paper.
-    const mx = rect.width / 3,
-      my = rect.height / 3;
-    const nw = map.unproject([-mx, -my]);
-    const se = map.unproject([rect.width + mx, rect.height + my]);
-    const px = WASH_STEP;
-    const box: PictureBox = {
-      west: nw.lng,
-      east: se.lng,
-      north: nw.lat,
-      south: se.lat,
-      width: Math.max(2, Math.round((rect.width + 2 * mx) / px)),
-      height: Math.max(2, Math.round((rect.height + 2 * my) / px)),
-    };
-    const yN = merc(box.north),
-      yS = merc(box.south);
-    const toPixel = (lng: number, lat: number): [number, number] => [
-      ((lng - box.west) / (box.east - box.west)) * box.width,
-      ((yN - merc(lat)) / (yN - yS)) * box.height,
-    ];
-    const sea = seaMask(box.width, box.height, toPixel);
-    const pixels = washPixels(frame, box, sea);
-    image.width = box.width;
-    image.height = box.height;
-    const c = image.getContext("2d")!;
-    const data = c.createImageData(box.width, box.height);
-    data.data.set(pixels);
-    c.putImageData(data, 0, 0);
-    const url = image.toDataURL();
-    const coordinates: [
-      [number, number],
-      [number, number],
-      [number, number],
-      [number, number],
-    ] = [
-      [box.west, box.north],
-      [box.east, box.north],
-      [box.east, box.south],
-      [box.west, box.south],
-    ];
-    // A mask drawn before the coast's tiles had loaded is redrawn when they
-    // have, a few times at most: each redraw is itself a render and an idle.
-    washKey = sea ? key : "";
-    if (!sea) {
-      retries = unmasked === key ? retries + 1 : 0;
-      unmasked = key;
-    }
-    const source = washSource();
-    if (source) source.updateImage({ url, coordinates });
-    else {
-      map.addSource("wind-wash", { type: "image", url, coordinates });
-      map.addLayer(
-        {
-          id: "wind-wash",
-          type: "raster",
-          source: "wind-wash",
-          paint: {
-            "raster-opacity": 1,
-            "raster-fade-duration": 0,
-            "raster-resampling": "linear",
-          },
-        },
-        map.getLayer(options.washBefore) ? options.washBefore : undefined,
-      );
-    }
-    underlay.painted({
-      ...box,
-      frame: frameKey(frame),
-      zoom,
-      pixels,
-      mask: sea,
-    });
-  };
-  const queueWash = (delay = 60) => {
-    if (!shown.wash) {
-      paintWash();
-      return;
-    }
-    window.clearTimeout(washTimer);
-    washTimer = window.setTimeout(paintWash, delay);
+    const key = frameKey(frame);
+    if (key !== washFrame || !washing) {
+      if (washUrl) releaseField(washUrl);
+      washing = { frame };
+      washUrl = registerField(map, "wind", washPainter(map, washing));
+      washFrame = key;
+    } else washing.frame = frame;
+    showFieldTiles(map, "wind-wash", washUrl, options.washBefore);
   };
 
   /* ---- wiring ---- */
@@ -996,16 +911,11 @@ export function createWindLayer(
   const onMoveEnd = () => {
     requestTiles();
     resample();
-    queueWash();
-  };
-  const onIdle = () => {
-    if (shown.wash && !washKey && retries < 3) queueWash(0);
   };
   const onVisible = () => restart();
   map.on("move", onMove);
   map.on("moveend", onMoveEnd);
   map.on("resize", onMoveEnd);
-  map.on("idle", onIdle);
   document.addEventListener("visibilitychange", onVisible);
   setMapView(viewOf(map));
 
@@ -1031,7 +941,7 @@ export function createWindLayer(
       // moved since they were asked for.
       requestTiles();
       resample();
-      queueWash(0);
+      showWash();
     },
     setWind(next) {
       const washed = shown.wash;
@@ -1040,10 +950,7 @@ export function createWindLayer(
       // and the canvas cleared. Back on, they are drawn where the camera is,
       // the field resampled if it has moved meanwhile.
       move();
-      if (shown.wash !== washed) {
-        washKey = "";
-        queueWash(0);
-      }
+      if (shown.wash !== washed) showWash();
     },
     setPaused(next) {
       paused = next;
@@ -1055,13 +962,11 @@ export function createWindLayer(
     destroy() {
       destroyed = true;
       cancelAnimationFrame(raf);
-      window.clearTimeout(washTimer);
       window.clearTimeout(blankTimer);
-      underlay.destroy();
+      if (washUrl) releaseField(washUrl);
       map.off("move", onMove);
       map.off("moveend", onMoveEnd);
       map.off("resize", onMoveEnd);
-      map.off("idle", onIdle);
       document.removeEventListener("visibilitychange", onVisible);
       ctx.clearRect(0, 0, width, height);
     },

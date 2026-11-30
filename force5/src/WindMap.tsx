@@ -23,6 +23,7 @@ import {
 import { colourSwaps, rethemeMap } from "./retheme";
 import { THEME_EVENT } from "../../shared/web/theme";
 import { archiveUrl, pmtilesTile } from "./archives";
+import { FIELD_PROTOCOL, fieldTile } from "./fieldTiles";
 import { releaseReplacedColorRamps } from "./colorRelief";
 import { forecastUrl } from "./urls";
 import {
@@ -81,11 +82,14 @@ export { IRELAND };
 let registered = false;
 /**
  * MapLibre reads `pmtiles://` URLs through the pmtiles package, once a page,
- * over the archives archives.ts opens (whether or not the host serves ranges).
+ * over the archives archives.ts opens (whether or not the host serves ranges),
+ * and the coloured fields' tiles through `wingfoil-field://`, painted in the
+ * page (fieldTiles.ts).
  */
 export function registerPmtiles() {
   if (registered) return;
   maplibregl.addProtocol("pmtiles", pmtilesTile);
+  maplibregl.addProtocol(FIELD_PROTOCOL, fieldTile);
   registered = true;
 }
 
@@ -747,7 +751,7 @@ export default function WindMap(props: Props) {
         for (const id of WASH_LAYERS) map.moveLayer(id, under);
     };
     settle();
-    // The wash's layer is added once its first image is ready.
+    // The wash's layer is added the first time it is shown.
     map.on("styledata", settle);
     return () => {
       map.off("styledata", settle);
@@ -938,7 +942,7 @@ export default function WindMap(props: Props) {
     };
   }, [ready, rain]);
 
-  // The waves: likewise one picture under the ink (waveLayer.ts), drawn
+  // The waves: map tiles under the ink (waveLayer.ts), drawn
   // afresh when the theme changes, as its colours do.
   const waveLayer = useRef<typeof import("./waveLayer") | null>(null);
   useEffect(() => {

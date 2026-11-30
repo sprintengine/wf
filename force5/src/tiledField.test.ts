@@ -555,7 +555,9 @@ describe("loading tiles for a view", () => {
     // Back to the hour on screen, or a new frame of it: every tile still there.
     expect(new TiledField(manifest, 0).request(view)).toBeNull();
     // And the next hour's too: the cache made room for both.
-    expect(new TiledField(manifest, 1).request(view, { base: false })).toBeNull();
+    expect(
+      new TiledField(manifest, 1).request(view, { base: false }),
+    ).toBeNull();
     expect(fetcher.mock.calls.length).toBe(asked);
     expect(tileCacheSize()).toBeGreaterThan(TILE_CACHE_SIZE);
     expect(tileCacheSize()).toBeLessThanOrEqual(2 * wanted + 1);
@@ -668,6 +670,50 @@ describe("drawing while tiles load", () => {
       lat,
     )!;
     expect(native).toEqual(expected);
+  });
+
+  it("loads a tile of the wash's own level without moving the view's, nor pinning it", async () => {
+    const served = serve(HARMONIE, [0], harmonie);
+    const field = new TiledField(served.manifest, 0);
+    await field.load(viewAt(HARMONIE, COARSEST));
+    expect(field.level).toBe(2);
+    // A map tile over the bay, zoomed right in: native, for that tile alone.
+    const level = await field.forTile(BAY);
+    expect(level).toBe(0);
+    expect(field.level).toBe(2);
+    const asked = served.asked.filter((url) => url.includes("/t/0/"));
+    expect(asked.length).toBeGreaterThan(0);
+    expect(asked.length).toBeLessThanOrEqual(2);
+    // Sampled at its own level, the tile gets native values; the view's
+    // level still answers from the coarse tile.
+    const whole = { grid: HARMONIE, ...harmonie(0) };
+    const native = sample(
+      {
+        grid: HARMONIE,
+        u: stored(whole.u),
+        v: stored(whole.v),
+        gust: stored(whole.gust!),
+      },
+      -6.1,
+      53.3,
+    )!;
+    expect(field.sample(53.3, -6.1, level)).toEqual(native);
+    expect(field.sample(53.3, -6.1)).not.toEqual(native);
+    // Asked again, it reads nothing more.
+    served.fetcher.mockClear();
+    expect(await field.forTile(BAY)).toBe(0);
+    expect(served.fetcher).not.toHaveBeenCalled();
+  });
+
+  it("paints a tile of the wash from what it has when one of its tiles fails", async () => {
+    const served = serve(HARMONIE, [0], harmonie);
+    const field = new TiledField(served.manifest, 0);
+    await field.load(viewAt(HARMONIE, COARSEST));
+    vi.stubGlobal("fetch", async () => new Response("", { status: 500 }));
+    const level = await field.forTile(BAY);
+    expect(level).toBe(0);
+    // The coarse tile answers in its place.
+    expect(field.sample(53.3, -6.1, level)).not.toBeNull();
   });
 
   it("bumps its version as tiles arrive, so a painter knows to paint again", async () => {

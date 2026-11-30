@@ -77,15 +77,19 @@ async function differs(page: Page, a: Buffer, b: Buffer) {
 
 /**
  * Pan the map with its own arrow keys, a hundred pixels each: the way back is
- * exactly the way out, as a drag (which may start on a spot) is not.
+ * exactly the way out, as a drag (which may start on a spot) is not. The map
+ * is let go of after, so its focus ring, drawn once a key is pressed, is not
+ * in the photographs.
  */
 async function pan(page: Page, keys: string[]) {
-  await page.locator(".maplibregl-canvas").focus();
+  const canvas = page.locator(".maplibregl-canvas");
+  await canvas.focus();
   for (const key of keys) {
     await page.keyboard.press(key);
     // Each key eases the map over 300 ms.
     await page.waitForTimeout(350);
   }
+  await canvas.blur();
 }
 
 /** The finder's map with the coloured wind on, its tiles painted. */
@@ -104,8 +108,6 @@ test("panning away and back draws the wind where it was at once, reading and pai
   test.setTimeout(90000);
   const asked = watchData(page);
   await openWind(page);
-  // Focused before the first photograph: the map's focus ring is in both.
-  await page.locator(".maplibregl-canvas").focus();
   const before = await page.screenshot({ clip: CLIP });
 
   await pan(page, ["ArrowRight", "ArrowRight", "ArrowDown"]);

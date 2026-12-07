@@ -2,7 +2,6 @@ import {
   chooseChartModel,
   closeSettings,
   expect,
-  layersSheet,
   modelChoice,
   openFromMenu,
   openLayers,
@@ -10,6 +9,7 @@ import {
   test,
   timeSlider,
   zoomOutOnce,
+  layerChoice,
 } from "./fixtures";
 import { readSample } from "./sample";
 import { SAMPLE_CLOCK, sampleColumnsWithoutEcmwf, stripAt } from "./columns";
@@ -85,11 +85,7 @@ test("the chart opens on ECMWF, follows the strip's mixed cadence on a narrow sc
     0,
   );
   await openLayers(page);
-  await expect(
-    layersSheet(page)
-      .getByRole("group", { name: "Wind model" })
-      .getByRole("button", { name: "HARMONIE" }),
-  ).toHaveAttribute("aria-pressed", "true");
+  await expect(layerChoice(page, "Wind model")).toHaveValue("harmonie");
   await closeLayers(page);
 });
 
@@ -127,10 +123,6 @@ test("an unavailable or mislabelled ECMWF snapshot leaves the map as it was", as
   const status = page.locator(".frame-status.is-error");
   await expect(status).toBeVisible({ timeout: 30000 });
   await page.getByRole("button", { name: "Dismiss" }).click();
-  const choice = (name: string) =>
-    layersSheet(page)
-      .getByRole("group", { name: "Wind model" })
-      .getByRole("button", { name, exact: true });
   for (const next of [null, { ...ecmwf, model: "wrong" }]) {
     body = next;
     await chooseChartModel(page, "ecmwf");
@@ -138,7 +130,7 @@ test("an unavailable or mislabelled ECMWF snapshot leaves the map as it was", as
     await expect(page.locator(".map-model")).toContainText("HARMONIE");
     // Asked, not had: the chart's choice is back on the model drawn.
     await openLayers(page);
-    await expect(choice("HARMONIE")).toHaveAttribute("aria-pressed", "true");
+    await expect(layerChoice(page, "Wind model")).toHaveValue("harmonie");
     await closeLayers(page);
     await page.getByRole("button", { name: "Dismiss" }).click();
   }

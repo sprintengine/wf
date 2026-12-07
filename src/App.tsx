@@ -79,7 +79,7 @@ import { rideWedge } from "../force5/src/rideWedge";
 import { parseWindLayers, type WindLayers } from "../force5/src/windLayer";
 import { isFocusStyle, loupeRose, type FocusStyle } from "../force5/src/focus";
 import ScrubBar from "./ScrubBar";
-import { LAYER_DEFAULTS, layerGroups } from "./layerGroups";
+import { LAYER_DEFAULTS, layerSwitches } from "./layerGroups";
 import LayersSheet from "./LayersSheet";
 import { LayersGlyph } from "./chartGlyphs";
 import MapScales from "./MapScales";
@@ -3623,13 +3623,11 @@ export default function App() {
           }
           waveModel={prefs.chartWaveModel}
           onWaveModel={chooseChartWaveModel}
-          groups={layerGroups({
+          switches={layerSwitches({
             wind,
             onWind: chooseWind,
             layers,
             onLayersChange: (next) => chooseLayers({ ...layers, ...next }),
-            satellite: layers.satellite,
-            onSatellite: chooseSatellite,
             focusStyle,
             onFocusStyle: chooseFocusStyle,
             notes: { currents: currents.note },

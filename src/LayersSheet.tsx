@@ -1,12 +1,16 @@
-import { Minus, Plus } from "lucide-react";
+import type { ReactNode } from "react";
+import { ChevronDown, Minus, Plus } from "lucide-react";
 import { Button } from "../ui/Button";
-import { Chip } from "../ui/Chip";
 import { Dialog } from "../ui/Dialog";
 import { Segmented } from "../ui/Segmented";
+import { Select } from "../ui/Select";
+import { Switch } from "../ui/Switch";
 import {
   CHART_MODELS,
   CHART_MODEL_NAMES,
   CHART_WAVE_MODELS,
+  isChartModel,
+  parseChartWaveModel,
   type ChartModel,
   type ChartWaveModel,
 } from "../force5/src/chartModel";
@@ -15,8 +19,11 @@ import {
   type FieldId,
   type MapField,
 } from "../force5/src/mapField";
-import type { SatelliteOption } from "../force5/src/satellite";
-import type { LayerGroup } from "./layerGroups";
+import {
+  parseSatelliteOption,
+  type SatelliteOption,
+} from "../force5/src/satellite";
+import type { LayerSwitch } from "./layerGroups";
 
 /** The chart's wave models by name. */
 const WAVE_MODEL_NAMES: Record<ChartWaveModel, string> = {
@@ -24,17 +31,90 @@ const WAVE_MODEL_NAMES: Record<ChartWaveModel, string> = {
   "mi-swan": "Irish Shelf SWAN",
 };
 
+/** The satellite photo under the chart, by name. */
+const SATELLITE_NAMES: Record<SatelliteOption, string> = {
+  off: "Off",
+  high: "High tide",
+  low: "Low tide",
+};
+
+/**
+ * A choice from a few on a row: what is chosen in words at the row's right,
+ * a chevron after it, and the platform's own list behind them
+ * (ui/Select.tsx `face`).
+ */
+function Choice<T extends string>({
+  name,
+  value,
+  names,
+  onChange,
+}: {
+  name: string;
+  value: T;
+  /** Every answer by name, in the order the list shows them. */
+  names: Record<T, string>;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <Select
+      aria-label={name}
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      face={
+        <span className="ls-value">
+          {names[value]}
+          <ChevronDown size={14} strokeWidth={1.75} aria-hidden="true" />
+        </span>
+      }
+    >
+      {(Object.keys(names) as T[]).map((id) => (
+        <option key={id} value={id}>
+          {names[id]}
+        </option>
+      ))}
+    </Select>
+  );
+}
+
+/** One row: its name, a line under it where there is one, its control. */
+function Row({
+  name,
+  note,
+  children,
+  ...rest
+}: {
+  name: string;
+  note?: ReactNode;
+  children: ReactNode;
+  "data-layers-row": string;
+}) {
+  return (
+    <div className="ls-row" {...rest}>
+      <div className="ls-words">
+        <span>{name}</span>
+        {note && (
+          <span className="ls-note" data-layer-note={rest["data-layers-row"]}>
+            {note}
+          </span>
+        )}
+      </div>
+      {children}
+    </div>
+  );
+}
+
 /**
  * The full chart's Layers: a sheet from the foot of a phone's screen, a box
  * under the Layers button on a wider one (ui/Dialog.tsx, as the spot page's
- * "Model & rows" sheet is), in plain groups. What colours the map (the
- * field: Wind, Waves, Weather or Tide, or none), the wind model the chart
- * draws and the wave model its Waves field draws (force5/src/chartModel.ts:
- * the chart's own, never the stars'), then the layers over the chart in
- * their groups (src/layerGroups.tsx): the wind's particles and live wind,
- * the sea's currents and depths, the satellite under the chart, and the
- * loupe round a chosen spot; last, a step of zoom out or in, for a finger
- * that cannot pinch.
+ * "Model & rows" sheet is). What colours the map (the field: Wind, Waves,
+ * Weather or Tide, or none) is one control across its head, every answer in
+ * sight, because the map changes behind the sheet as it is pressed. Under it
+ * is a row for each thing else, its name on the left and its control on the
+ * right: the wind model the chart draws (force5/src/chartModel.ts: the
+ * chart's own, never the stars'), the wave model while the Waves colour the
+ * map, the satellite photo under the chart, a switch for each layer
+ * (src/layerGroups.tsx), and a step of zoom out or in, for a finger that
+ * cannot pinch. No headings: each row names itself.
  *
  * The map stays in sight behind it, unblurred, so what a choice does is
  * seen as it is made (map.css `.layers-sheet`).
@@ -50,7 +130,7 @@ export default function LayersSheet({
   starsModel,
   waveModel,
   onWaveModel,
-  groups,
+  switches,
   satellite,
   onSatellite,
   onZoom,
@@ -69,8 +149,8 @@ export default function LayersSheet({
   /** The wave model the chart's Waves field draws. */
   waveModel: ChartWaveModel;
   onWaveModel: (model: ChartWaveModel) => void;
-  /** The layers' groups (src/layerGroups.tsx). */
-  groups: readonly LayerGroup[];
+  /** The layers, a switch each (src/layerGroups.tsx). */
+  switches: readonly LayerSwitch[];
   /** The satellite image under the chart: off, or which tide's. */
   satellite: SatelliteOption;
   onSatellite: (option: SatelliteOption) => void;
@@ -81,6 +161,12 @@ export default function LayersSheet({
    */
   onZoom: (by: 1 | -1) => void;
 }) {
+  const wind = Object.fromEntries(
+    CHART_MODELS.map((id) => [id, CHART_MODEL_NAMES[id]]),
+  ) as Record<ChartModel, string>;
+  const waves = Object.fromEntries(
+    CHART_WAVE_MODELS.map((id) => [id, WAVE_MODEL_NAMES[id]]),
+  ) as Record<ChartWaveModel, string>;
   return (
     <Dialog
       open={open}
@@ -89,103 +175,92 @@ export default function LayersSheet({
       className="layers-sheet"
     >
       <div className="ls-body" data-layers-sheet>
-        <section className="ls-group" data-layers-group="field">
-          <h3 className="ls-name">Map colours</h3>
-          <Segmented<MapField>
-            aria-label="Map colours"
-            full
-            value={field}
-            onChange={onField}
-            options={[
-              ...offered.map((id) => ({ value: id, label: FIELD_NAMES[id] })),
-              { value: "none" as const, label: "Off" },
-            ]}
-          />
-        </section>
-        <section className="ls-group" data-layers-group="model">
-          <h3 className="ls-name">Wind model</h3>
-          <Segmented<ChartModel>
-            aria-label="Wind model"
-            full
-            value={model}
-            onChange={onModel}
-            options={CHART_MODELS.map((id) => ({
-              value: id,
-              label: CHART_MODEL_NAMES[id],
-            }))}
-          />
-          <p className="ls-note">
-            What this chart draws. Your stars use {starsModel}, set in Settings.
-          </p>
-        </section>
-        <section className="ls-group" data-layers-group="wave-model">
-          <h3 className="ls-name">Wave model</h3>
-          <Segmented<ChartWaveModel>
-            aria-label="Wave model"
-            full
-            value={waveModel}
-            onChange={onWaveModel}
-            options={CHART_WAVE_MODELS.map((id) => ({
-              value: id,
-              label: WAVE_MODEL_NAMES[id],
-            }))}
-          />
-          <p className="ls-note">For the Waves colours.</p>
-        </section>
-        {groups.map((group) => (
-          <section
-            key={group.id}
-            className="ls-group"
-            data-layers-group={group.id}
+        <Segmented<MapField>
+          aria-label="Map colours"
+          full
+          value={field}
+          onChange={onField}
+          options={[
+            ...offered.map((id) => ({ value: id, label: FIELD_NAMES[id] })),
+            { value: "none" as const, label: "Off" },
+          ]}
+        />
+        <div className="ls-rows">
+          <Row
+            name="Wind model"
+            // Said only where the two differ: the chart draws one model, and
+            // the stars are rated from another.
+            note={
+              CHART_MODEL_NAMES[model] === starsModel
+                ? null
+                : `Your stars use ${starsModel}, set in Settings.`
+            }
+            data-layers-row="model"
           >
-            <h3 className="ls-name">{group.name}</h3>
-            {group.id === "ground" ? (
-              <Segmented<SatelliteOption>
-                aria-label="Satellite"
-                full
-                value={satellite}
-                onChange={onSatellite}
-                options={[
-                  { value: "off", label: "No satellite" },
-                  { value: "high", label: "High tide" },
-                  { value: "low", label: "Low tide" },
-                ]}
+            <Choice
+              name="Wind model"
+              value={model}
+              names={wind}
+              onChange={(id) => {
+                if (isChartModel(id)) onModel(id);
+              }}
+            />
+          </Row>
+          {/* The wave model is the Waves colours' alone. */}
+          {field === "waves" && (
+            <Row name="Wave model" data-layers-row="wave-model">
+              <Choice
+                name="Wave model"
+                value={waveModel}
+                names={waves}
+                onChange={(id) => onWaveModel(parseChartWaveModel(id))}
               />
-            ) : (
-              <div className="ls-chips" role="group" aria-label={group.name}>
-                {group.tiles.map((tile) => (
-                  <Chip
-                    key={tile.id}
-                    pressed={tile.on}
-                    icon={tile.glyph}
-                    onClick={tile.press}
-                    data-layer={tile.id}
-                  >
-                    {tile.name}
-                  </Chip>
-                ))}
-              </div>
-            )}
-            {group.tiles.map((tile) =>
-              tile.on && tile.note ? (
-                <p key={tile.id} className="ls-note" data-layer-note={tile.id}>
-                  {tile.note}
-                </p>
-              ) : null,
-            )}
-          </section>
-        ))}
-        <section className="ls-group" data-layers-group="zoom">
-          <h3 className="ls-name">Zoom</h3>
-          <div className="ls-chips" role="group" aria-label="Zoom">
-            <Button icon aria-label="Zoom out" onClick={() => onZoom(-1)}>
-              <Minus size={18} strokeWidth={1.75} aria-hidden="true" />
-            </Button>
-            <Button icon aria-label="Zoom in" onClick={() => onZoom(1)}>
-              <Plus size={18} strokeWidth={1.75} aria-hidden="true" />
-            </Button>
-          </div>
-        </section>
+            </Row>
+          )}
+          <Row name="Satellite photo" data-layers-row="satellite">
+            <Choice
+              name="Satellite photo"
+              value={satellite}
+              names={SATELLITE_NAMES}
+              onChange={(id) => onSatellite(parseSatelliteOption(id))}
+            />
+          </Row>
+          {switches.map((layer) => (
+            <Row
+              key={layer.id}
+              name={layer.name}
+              note={layer.on ? layer.note : null}
+              data-layers-row={layer.id}
+            >
+              <Switch
+                checked={layer.on}
+                onChange={layer.press}
+                aria-label={layer.name}
+                data-layer={layer.id}
+              />
+            </Row>
+          ))}
+          <Row name="Zoom" data-layers-row="zoom">
+            <div className="ls-zoom" role="group" aria-label="Zoom">
+              <Button
+                icon
+                size="sm"
+                aria-label="Zoom out"
+                onClick={() => onZoom(-1)}
+              >
+                <Minus size={16} strokeWidth={1.75} aria-hidden="true" />
+              </Button>
+              <Button
+                icon
+                size="sm"
+                aria-label="Zoom in"
+                onClick={() => onZoom(1)}
+              >
+                <Plus size={16} strokeWidth={1.75} aria-hidden="true" />
+              </Button>
+            </div>
+          </Row>
+        </div>
       </div>
     </Dialog>
   );

@@ -2,13 +2,13 @@ import {
   FIELD_KEY,
   closeLayers,
   expect,
-  layersSheet,
   openFromMenu,
   scrubBar,
   setSatellite,
   test,
   zoomInOnce,
   type Page,
+  layerChoice,
 } from "./fixtures";
 
 /**
@@ -116,15 +116,9 @@ async function differs(page: Page, a: Buffer, b: Buffer, by = 40) {
   );
 }
 
-/** The satellite's choice in the open Layers sheet: none, or a tide's. */
-const satelliteChoice = (page: Page, name: string) =>
-  layersSheet(page)
-    .getByRole("group", { name: "Satellite", exact: true })
-    .getByRole("button", { name, exact: true });
-
 /** The satellite photo asked for in the Layers sheet: a tide's, or none. */
 const choose = (page: Page, name: "Off" | "High tide" | "Low tide") =>
-  setSatellite(page, name === "Off" ? "No satellite" : name);
+  setSatellite(page, name);
 
 test("the satellite image draws at high and at low tide in the Malahide estuary, and is kept", async ({
   page,
@@ -202,10 +196,7 @@ test("the satellite image draws at high and at low tide in the Malahide estuary,
     timeout: 30000,
   });
   await openFromMenu(page, "Layers");
-  await expect(satelliteChoice(page, "Low tide")).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
+  await expect(layerChoice(page, "Satellite photo")).toHaveValue("low");
   await closeLayers(page);
 
   // And off again is off, and stays so.

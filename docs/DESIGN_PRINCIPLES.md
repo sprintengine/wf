@@ -1769,3 +1769,17 @@ layers." The name over the chart's foot, which opened the Layers at the model
 shows its own picker with ECMWF, HARMONIE, ICON-EU and GFS, and the one
 picked is drawn. The Layers keep their own choice of the model, and the two
 say the same.
+
+**2026-12-07 — The chart's Layers are rows, each control at its right.** The
+owner called the sheet "quite messy" and asked whether lists at the right
+would be better than the segmented pickers. It had nine headed groups for
+twelve controls, three kinds of control and two notes, and it scrolled on a
+phone. The map's colours stay one control across its head, every answer in
+sight, because the map changes behind the sheet as it is pressed. Under it
+there is a row for each thing else, its name on the left and its control on
+the right: the wind model and the satellite photo are lists, each layer is a
+switch, and the zoom is its two buttons. There are no headings, and the
+glyphs beside the layers' names are gone. The wave model has a row only
+while the Waves colour the map, and the line about the stars' model is said
+only where it is not the chart's. The owner chose this over lists alone with
+the chips kept. This replaces the groups of 2026-11-15.

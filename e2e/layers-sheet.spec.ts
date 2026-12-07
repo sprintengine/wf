@@ -13,6 +13,7 @@ import {
   spotCard,
   test,
   type Page,
+  layerChoice,
 } from "./fixtures";
 
 /**
@@ -144,17 +145,9 @@ test("Layers is a sheet of the map's colours, the chart's models and its layers,
   const button = (await layersButton(page).boundingBox())!;
   expect(box.y).toBeGreaterThan(button.y + button.height);
   expect(box.x + box.width).toBeGreaterThan(1440 - 40);
-  // Its groups, in their order.
-  await expect(sheet.locator("h3")).toHaveText([
-    "Map colours",
-    "Wind model",
-    "Wave model",
-    "Wind",
-    "Sea",
-    "Satellite photo",
-    "Round your spot",
-    "Zoom",
-  ]);
+  // The map's colours across its head, then a row for each thing else. No
+  // headings: a row names itself.
+  await expect(sheet.locator("h3")).toHaveCount(0);
   const group = (name: string) =>
     sheet.getByRole("group", { name, exact: true });
   await expect(group("Map colours").getByRole("button")).toHaveText([
@@ -164,20 +157,47 @@ test("Layers is a sheet of the map's colours, the chart's models and its layers,
     "Tide",
     "Off",
   ]);
-  await expect(group("Wind model").getByRole("button")).toHaveText([
+  const rows = sheet.locator("[data-layers-row]");
+  const names = [
+    /^Wind model/,
+    /^Satellite photo/,
+    "Particles",
+    "Live wind",
+    "Currents",
+    "Depths",
+    "Loupe round your spot",
+    "Zoom",
+  ];
+  await expect(rows).toHaveText(names);
+  // Each row's control is at its right, and all of them end on one line.
+  const ends = await rows.evaluateAll((all) =>
+    all.map((row) =>
+      Math.round(row.lastElementChild!.getBoundingClientRect().right),
+    ),
+  );
+  expect(new Set(ends).size).toBe(1);
+  // The wind model, a list of the chart's four.
+  await expect(layerChoice(page, "Wind model").locator("option")).toHaveText([
     "ECMWF",
     "HARMONIE",
     "ICON-EU",
     "GFS",
   ]);
-  await expect(
-    group("Wind model").getByRole("button", { name: "ECMWF" }),
-  ).toHaveAttribute("aria-pressed", "true");
-  await expect(group("Wave model").getByRole("button")).toHaveText([
+  await expect(layerChoice(page, "Wind model")).toHaveValue("ecmwf");
+  // The stars' model is said only where it is not the chart's.
+  await expect(rows.first()).toContainText("Your stars use HARMONIE");
+  await layerChoice(page, "Wind model").selectOption("harmonie");
+  await expect(rows.first().locator(".ls-value")).toHaveText("HARMONIE");
+  await expect(rows.first()).not.toContainText("Your stars");
+  await layerChoice(page, "Wind model").selectOption("ecmwf");
+  // The wave model is the Waves colours' alone: no row for it without them.
+  await expect(layerChoice(page, "Wave model")).toHaveCount(0);
+  await group("Map colours").getByRole("button", { name: "Waves" }).click();
+  await expect(layerChoice(page, "Wave model").locator("option")).toHaveText([
     "ECMWF",
     "Irish Shelf SWAN",
   ]);
-  await expect(sheet).toContainText("Your stars use HARMONIE");
+  await expect(rows.nth(1)).toContainText("Wave model");
   // The backdrop leaves the map unblurred.
   const backdrop = await sheet.evaluate((dialog) => {
     const style = getComputedStyle(dialog, "::backdrop");
@@ -196,28 +216,27 @@ test("Layers is a sheet of the map's colours, the chart's models and its layers,
   await expect(page.locator(".chart-legend")).toHaveCount(0);
   // The layers: the particles on at first, the loupe off; each switches.
   await expect(layerTile(page, "Particles")).toHaveAttribute(
-    "aria-pressed",
+    "aria-checked",
     "true",
   );
   await layerTile(page, "Live wind").click();
   await expect(layerTile(page, "Live wind")).toHaveAttribute(
-    "aria-pressed",
+    "aria-checked",
     "true",
   );
-  await layerTile(page, "Loupe").click();
-  await expect(layerTile(page, "Loupe")).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
-  await layerTile(page, "Loupe").click();
+  const loupe = layerTile(page, "Loupe round your spot");
+  await loupe.click();
+  await expect(loupe).toHaveAttribute("aria-checked", "true");
+  await loupe.click();
   // The satellite: none, the high tide's or the low tide's.
-  await group("Satellite").getByRole("button", { name: "Low tide" }).click();
   await expect(
-    group("Satellite").getByRole("button", { name: "Low tide" }),
-  ).toHaveAttribute("aria-pressed", "true");
-  await group("Satellite")
-    .getByRole("button", { name: "No satellite" })
-    .click();
+    layerChoice(page, "Satellite photo").locator("option"),
+  ).toHaveText(["Off", "High tide", "Low tide"]);
+  await layerChoice(page, "Satellite photo").selectOption("low");
+  await expect(
+    rows.filter({ hasText: "Satellite photo" }).locator(".ls-value"),
+  ).toHaveText("Low tide");
+  await layerChoice(page, "Satellite photo").selectOption("off");
   // A step of zoom, for a finger that cannot pinch: the map behind moves,
   // two lights further apart once it rests.
   const apart = () =>
@@ -240,7 +259,7 @@ test("Layers is a sheet of the map's colours, the chart's models and its layers,
   await page.reload();
   await openLayers(page);
   await expect(layerTile(page, "Live wind")).toHaveAttribute(
-    "aria-pressed",
+    "aria-checked",
     "true",
   );
   await expect(

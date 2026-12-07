@@ -394,10 +394,19 @@ const styles = tv({
     kWords: "min-w-0",
     kFigure:
       "ml-auto min-w-6 pl-2 text-right font-semibold text-ink tabular-nums",
+    // The hours' table. On a phone its scroller runs out to the screen's
+    // edge, so a column cut there reads as more to the right rather than as
+    // the end of the card, and the hour stays put while the rest scrolls.
+    // It is clipped, not hidden, so the hour can stick inside the scroller.
+    scroller: "-mr-4 overflow-x-auto wide:mr-0",
+    scrolled: "w-max min-w-full pr-4 wide:pr-0",
     table:
-      "w-full border-collapse overflow-hidden rounded-surface bg-sunken on-card font-body text-body",
-    th: "px-3 pt-3 pb-2.5 text-left font-medium whitespace-nowrap text-ink-muted",
-    td: "border-0 border-t border-line px-3 py-2.5 whitespace-nowrap",
+      "w-full border-collapse overflow-clip rounded-surface bg-sunken on-card font-body text-body tabular-nums",
+    th: "px-3 pt-2.5 pb-2 text-left font-medium whitespace-nowrap text-ink-muted",
+    td: "border-0 border-t border-line px-3 py-1 whitespace-nowrap pointer-coarse:py-1.5",
+    hour: "sticky left-0 bg-sunken",
+    // The wing the hour would take, beside its stars, where there is room.
+    wing: "hidden pl-1 text-ink-2 wide:inline",
     narrow: "hidden wide:table-cell",
     guide: "grid gap-3 wide:grid-cols-2 cards:grid-cols-4",
     // Over the Wind graph on a desktop: the model tabs, a rule, and the
@@ -6163,146 +6172,152 @@ function HourTable({
         {switcher}
       </WeekHead>
       {modelTabs && <div className={s.tabsRow()}>{modelTabs}</div>}
-      <div className="overflow-x-auto">
-        <table className={s.table()} data-hour-table>
-          <thead>
-            <tr>
-              <th className={s.th()}>{date ? dayNames(date, now).long : ""}</th>
-              {rated && <th className={s.th()}>Stars</th>}
-              <th className={s.th()}>Wind {speed.unit}</th>
-              <th className={s.th({ className: s.narrow() })}>Gust factor</th>
-              <th className={s.th()}>From</th>
-              {/* A point reads one model an hour: no range to give. */}
-              {rated && (
-                <th className={s.th({ className: s.narrow() })}>Models</th>
-              )}
-              {rated && (
-                <th className={s.th({ className: s.narrow() })}>Wing</th>
-              )}
-              <th className={s.th()}>Face {heights.unit}</th>
-              <th className={s.th()}>Waves {heights.unit}</th>
-              <th className={s.th({ className: s.narrow() })}>Period</th>
-              {turns.length > 0 && <th className={s.th()}>Tide</th>}
-              <th className={s.th({ className: s.narrow() })}>Air</th>
-              <th className={s.th({ className: s.narrow() })}>Rain mm/h</th>
-            </tr>
-          </thead>
-          <tbody>
-            {light.map((r) => {
-              const w = r.hour.wind;
-              const d = depthAt(r.time);
-              const g = w ? gustReading(w.wind_kn, w.gust_kn, rider) : null;
-              const wet = rowRain(rain, r);
-              return (
-                <tr
-                  key={r.time}
-                  data-hour={new Date(r.time).toISOString()}
-                  className={
-                    !rated || r.rating?.stars ? undefined : "text-ink-muted"
-                  }
-                >
-                  <td className={s.td()}>{clock(r.time)}</td>
-                  {rated && <StarsCell row={r} forecast={forecast} />}
-                  <td className={s.td()}>
-                    <b className="font-semibold text-ink">
-                      {w ? speed.say(w.wind_kn) : "–"}
-                    </b>
-                    {w && speed.gust(w.wind_kn, w.gust_kn) !== null && (
-                      <span className="text-gust-ink">
-                        {" "}
-                        {speed.say(speed.gust(w.wind_kn, w.gust_kn)!)}
-                      </span>
+      <div className={s.scroller()}>
+        <div className={s.scrolled()}>
+          <table className={s.table()} data-hour-table>
+            <thead>
+              <tr>
+                <th className={s.th({ className: s.hour() })}>
+                  {date ? dayNames(date, now).long : ""}
+                </th>
+                {rated && <th className={s.th()}>Stars</th>}
+                <th className={s.th()}>Wind {speed.unit}</th>
+                <th className={s.th({ className: s.narrow() })}>Gust factor</th>
+                <th className={s.th()}>From</th>
+                {/* A point reads one model an hour: no range to give. */}
+                {rated && (
+                  <th className={s.th({ className: s.narrow() })}>Models</th>
+                )}
+                <th className={s.th()}>Face {heights.unit}</th>
+                <th className={s.th()}>Waves {heights.unit}</th>
+                <th className={s.th({ className: s.narrow() })}>Period</th>
+                {turns.length > 0 && <th className={s.th()}>Tide</th>}
+                <th className={s.th({ className: s.narrow() })}>Air</th>
+                <th className={s.th({ className: s.narrow() })}>Rain mm/h</th>
+              </tr>
+            </thead>
+            <tbody>
+              {light.map((r) => {
+                const w = r.hour.wind;
+                const d = depthAt(r.time);
+                const g = w ? gustReading(w.wind_kn, w.gust_kn, rider) : null;
+                const wet = rowRain(rain, r);
+                return (
+                  <tr
+                    key={r.time}
+                    data-hour={new Date(r.time).toISOString()}
+                    className={
+                      !rated || r.rating?.stars ? undefined : "text-ink-muted"
+                    }
+                  >
+                    <td className={s.td({ className: s.hour() })}>
+                      {clock(r.time)}
+                    </td>
+                    {rated && (
+                      <StarsCell
+                        row={r}
+                        forecast={forecast}
+                        wing={
+                          r.rating?.stars
+                            ? `${r.rating.wing.own ?? r.rating.wing.recommended} m²`
+                            : null
+                        }
+                      />
                     )}
-                  </td>
-                  <td
-                    className={s.td({
-                      className: `${s.narrow()} ${
-                        rated && g && g.kind !== "fine" ? "text-gust-ink" : ""
-                      }`,
-                    })}
-                    data-gust-cell={g?.kind}
-                  >
-                    {g ? g.text : "–"}
-                  </td>
-                  <td
-                    className={s.td({
-                      className: isOff(r.shore) ? s.off() : undefined,
-                    })}
-                  >
-                    {w ? compass(w.direction_deg) : "–"}
-                    {shoreWord(r.shore) && ` · ${shoreWord(r.shore)}`}
-                  </td>
-                  {rated && (
-                    <td className={s.td({ className: s.narrow() })}>
-                      {w
-                        ? `${speed.say(w.min_kn)}–${speed.say(w.max_kn)}`
-                        : "–"}
-                    </td>
-                  )}
-                  {rated && (
-                    <td className={s.td({ className: s.narrow() })}>
-                      {r.rating
-                        ? `${r.rating.wing.own ?? r.rating.wing.recommended} m²`
-                        : "–"}
-                    </td>
-                  )}
-                  <td className={s.td()} data-face-cell>
-                    {r.hour.waves?.height_m == null
-                      ? "–"
-                      : heights.faceFigure(
-                          seaFace(
-                            {
-                              height: r.hour.waves.height_m,
-                              period: r.hour.waves.period_s,
-                              direction: r.hour.waves.direction_deg,
-                            },
-                            facing,
-                          ),
-                        )}
-                  </td>
-                  <td className={s.td()}>
-                    {r.hour.waves?.height_m == null
-                      ? "–"
-                      : heights.figure(r.hour.waves.height_m)}
-                  </td>
-                  <td className={s.td({ className: s.narrow() })}>
-                    {r.hour.waves?.period_s == null
-                      ? "–"
-                      : `${r.hour.waves.period_s} s`}
-                  </td>
-                  {turns.length > 0 && (
-                    <td className={s.td()} data-tide-cell>
-                      {tideHeightAt(turns, r.time)?.toFixed(1) ?? "–"} m
-                      {d !== null && (
-                        <span className="text-ink-2">
+                    <td className={s.td()}>
+                      <b className="font-semibold text-ink">
+                        {w ? speed.say(w.wind_kn) : "–"}
+                      </b>
+                      {w && speed.gust(w.wind_kn, w.gust_kn) !== null && (
+                        <span className="text-gust-ink">
                           {" "}
-                          · launch {d.toFixed(1)} m
+                          {speed.say(speed.gust(w.wind_kn, w.gust_kn)!)}
                         </span>
                       )}
                     </td>
-                  )}
-                  <td className={s.td({ className: s.narrow() })}>
-                    {r.hour.weather?.air_c == null
-                      ? "–"
-                      : `${Math.round(r.hour.weather.air_c)}°`}
-                  </td>
-                  <td
-                    className={s.td({ className: s.narrow() })}
-                    data-rain-cell
-                  >
-                    {wet === null
-                      ? "–"
-                      : wet < DRY_MM_PER_HOUR
-                        ? "0"
-                        : wet < 0.1
-                          ? "<0.1"
-                          : wet.toFixed(1)}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+                    <td
+                      className={s.td({
+                        className: `${s.narrow()} ${
+                          rated && g && g.kind !== "fine" ? "text-gust-ink" : ""
+                        }`,
+                      })}
+                      data-gust-cell={g?.kind}
+                    >
+                      {g ? g.text : "–"}
+                    </td>
+                    <td
+                      className={s.td({
+                        className: isOff(r.shore) ? s.off() : undefined,
+                      })}
+                    >
+                      {w ? compass(w.direction_deg) : "–"}
+                      {shoreWord(r.shore) && ` · ${shoreWord(r.shore)}`}
+                    </td>
+                    {rated && (
+                      <td className={s.td({ className: s.narrow() })}>
+                        {w
+                          ? `${speed.say(w.min_kn)}–${speed.say(w.max_kn)}`
+                          : "–"}
+                      </td>
+                    )}
+                    <td className={s.td()} data-face-cell>
+                      {r.hour.waves?.height_m == null
+                        ? "–"
+                        : heights.faceFigure(
+                            seaFace(
+                              {
+                                height: r.hour.waves.height_m,
+                                period: r.hour.waves.period_s,
+                                direction: r.hour.waves.direction_deg,
+                              },
+                              facing,
+                            ),
+                          )}
+                    </td>
+                    <td className={s.td()}>
+                      {r.hour.waves?.height_m == null
+                        ? "–"
+                        : heights.figure(r.hour.waves.height_m)}
+                    </td>
+                    <td className={s.td({ className: s.narrow() })}>
+                      {r.hour.waves?.period_s == null
+                        ? "–"
+                        : `${r.hour.waves.period_s} s`}
+                    </td>
+                    {turns.length > 0 && (
+                      <td className={s.td()} data-tide-cell>
+                        {tideHeightAt(turns, r.time)?.toFixed(1) ?? "–"} m
+                        {d !== null && (
+                          <span className="text-ink-2">
+                            {" "}
+                            · launch {d.toFixed(1)} m
+                          </span>
+                        )}
+                      </td>
+                    )}
+                    <td className={s.td({ className: s.narrow() })}>
+                      {r.hour.weather?.air_c == null
+                        ? "–"
+                        : `${Math.round(r.hour.weather.air_c)}°`}
+                    </td>
+                    <td
+                      className={s.td({ className: s.narrow() })}
+                      data-rain-cell
+                    >
+                      {wet === null
+                        ? "–"
+                        : wet < DRY_MM_PER_HOUR
+                          ? "0"
+                          : wet < 0.1
+                            ? "<0.1"
+                            : wet.toFixed(1)}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
   );
@@ -6318,9 +6333,15 @@ function HourTable({
 function StarsCell({
   row,
   forecast,
+  wing,
 }: {
   row: SpotRow;
   forecast: SpotForecast;
+  /**
+   * The wing the hour would take ("5 m²"), said only where it has stars:
+   * in an hour too light to ride it is the largest size every time.
+   */
+  wing: string | null;
 }) {
   const warned = (row.warning?.ids ?? [])
     .map((id) => forecast.warnings.items.find((item) => item.id === id))
@@ -6362,64 +6383,71 @@ function StarsCell({
           : undefined
       }
     >
-      <RatingTip
-        label={label}
-        detail={
-          <div className="grid gap-1.5" data-hour-tip>
-            {row.warning && (
-              <p className="m-0 flex items-center gap-1.5" data-tip-warning>
-                <NoticeMark level={row.warning.level} />
-                <span>
-                  {warningWords}
-                  {row.warning.replaces_rating
-                    ? ": no stars while it is in force."
-                    : ": the stars stand beside it."}
-                </span>
+      <span className="inline-flex items-center">
+        <RatingTip
+          label={label}
+          detail={
+            <div className="grid gap-1.5" data-hour-tip>
+              {row.warning && (
+                <p className="m-0 flex items-center gap-1.5" data-tip-warning>
+                  <NoticeMark level={row.warning.level} />
+                  <span>
+                    {warningWords}
+                    {row.warning.replaces_rating
+                      ? ": no stars while it is in force."
+                      : ": the stars stand beside it."}
+                  </span>
+                </p>
+              )}
+              {row.water && (
+                <p className="m-0 flex items-center gap-1.5" data-tip-water>
+                  <NoticeMark
+                    level={row.water.replaces_rating ? "water" : "water-advice"}
+                  />
+                  <span>
+                    {watered}
+                    {row.water.replaces_rating
+                      ? ": no stars while it stands."
+                      : ": the stars stand beside it."}
+                  </span>
+                </p>
+              )}
+              <p className="m-0 font-semibold">
+                {taken?.level === "water"
+                  ? "Bathing water notice."
+                  : taken
+                    ? "Met Éireann warning."
+                    : row.rating
+                      ? starsText(row.rating)
+                      : row.hour.daylight
+                        ? "No wind reading."
+                        : "Dark, not rated."}
               </p>
-            )}
-            {row.water && (
-              <p className="m-0 flex items-center gap-1.5" data-tip-water>
-                <NoticeMark
-                  level={row.water.replaces_rating ? "water" : "water-advice"}
-                />
-                <span>
-                  {watered}
-                  {row.water.replaces_rating
-                    ? ": no stars while it stands."
-                    : ": the stars stand beside it."}
-                </span>
-              </p>
-            )}
-            <p className="m-0 font-semibold">
-              {taken?.level === "water"
-                ? "Bathing water notice."
-                : taken
-                  ? "Met Éireann warning."
-                  : row.rating
-                    ? starsText(row.rating)
-                    : row.hour.daylight
-                      ? "No wind reading."
-                      : "Dark, not rated."}
-            </p>
-            {!!row.rating?.reasons.length && (
-              <ul className="m-0 pl-4">
-                {row.rating.reasons.map((reason) => (
-                  <li key={reason}>{reason}</li>
-                ))}
-              </ul>
-            )}
-          </div>
-        }
-      >
-        {taken ? (
-          <NoticeMark level={taken.level}>{taken.word}</NoticeMark>
-        ) : (
-          <span className="inline-flex items-center gap-1.5">
-            {row.rating ? <Stars n={row.rating.stars} size={12} /> : "–"}
-            {beside && <NoticeMark level={beside} />}
+              {!!row.rating?.reasons.length && (
+                <ul className="m-0 pl-4">
+                  {row.rating.reasons.map((reason) => (
+                    <li key={reason}>{reason}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          }
+        >
+          {taken ? (
+            <NoticeMark level={taken.level}>{taken.word}</NoticeMark>
+          ) : (
+            <span className="inline-flex items-center gap-1.5">
+              {row.rating ? <Stars n={row.rating.stars} size={12} /> : "–"}
+              {beside && <NoticeMark level={beside} />}
+            </span>
+          )}
+        </RatingTip>
+        {wing && !taken && (
+          <span className={styles().wing()} data-hour-wing>
+            {wing}
           </span>
         )}
-      </RatingTip>
+      </span>
     </td>
   );
 }

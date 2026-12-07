@@ -239,9 +239,10 @@ test.describe("on a desktop", () => {
         els.map((el) => el.getAttribute("data-bar")),
       ),
     ).toEqual(["wind", "waves", "sky", "stars"]);
+    // Each bar after its glyph, which keeps its name for a hover.
     for (const name of ["Wind", "Waves", "Sky", "Stars"])
       await expect(
-        brandon.locator("[data-day-bars]").getByText(name, { exact: true }),
+        brandon.locator("[data-day-bars]").getByTitle(name, { exact: true }),
       ).toBeVisible();
     await expect(brandon.locator("[data-shown-tick]")).toHaveCount(4);
     // The sky's temperature every three hours.

@@ -1935,3 +1935,12 @@ spot says that nothing has that name and that it may have been renamed; its
 two buttons, All places and Chart, are the ways on, so the sentence that
 named them is gone. The missing page's picture is a broken link rather than
 a compass, because the compass is now the direction's glyph.
+
+**2026-12-07 — The finder's cards name their bars with glyphs.** The four
+bars on each card were named Wind, Waves, Sky and Stars in small grey words.
+Each now stands after the glyph that names it on the spot page's graphs and
+on the map's dock (lines of wind, the waves, the cloud and sun, a star), with
+its word kept for a screen reader and a hover, and the bars are wider for it.
+The dock's chips keep their words beside their glyphs, because the dock is
+where a rider learns what each colour of the map is, and its glyphs now come
+from the same set.

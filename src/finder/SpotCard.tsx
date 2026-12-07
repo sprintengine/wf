@@ -28,6 +28,7 @@ import {
 } from "../../force5/src/windObs";
 import { windCss } from "../../force5/src/windCss";
 import { seaFace } from "../../force5/src/waveFace";
+import { ReadingGlyph } from "../../shared/web/readingGlyphs";
 import { waveStars } from "../../force5/src/waveStars";
 import { spotHref } from "../../force5/src/siteNav";
 import type { Rider } from "../../force5/src/stars";
@@ -78,8 +79,10 @@ export const cardStyles = tv({
       "mr-1.5 inline-block size-1.5 rounded-full bg-buoy align-middle",
     measuredFigure: "font-semibold text-ink tabular-nums",
     star: "self-start",
-    bars: "grid grid-cols-bars items-center gap-x-1.5 gap-y-1",
-    barName: "font-body text-caption font-medium text-ink-muted",
+    // Each bar after its glyph, the one the spot page's graphs and the map's
+    // dock name it by, its word kept for a screen reader and a hover.
+    bars: "grid grid-cols-bars items-center gap-x-2 gap-y-1",
+    barName: "flex items-center text-ink-muted",
     // The wind, the waves and the sky each a bar with figures in it; the
     // stars a thin one under them.
     bar: "relative h-3.5 cursor-pointer rounded-full",
@@ -597,7 +600,9 @@ function DayBars({
       aria-busy={row === undefined || undefined}
       data-day-bars={day.date}
     >
-      <span className={s.barName()}>Wind</span>
+      <span className={s.barName()}>
+        <ReadingGlyph of="wind" name="Wind" size={14} />
+      </span>
       <div
         className={s.bar()}
         style={{ background: wind }}
@@ -612,7 +617,9 @@ function DayBars({
         })}
         {tick}
       </div>
-      <span className={s.barName()}>Waves</span>
+      <span className={s.barName()}>
+        <ReadingGlyph of="waves" name="Waves" size={14} />
+      </span>
       {readings.inland ? (
         <div
           className={s.bar({ className: s.noBar() })}
@@ -647,7 +654,9 @@ function DayBars({
           {tick}
         </div>
       )}
-      <span className={s.barName()}>Sky</span>
+      <span className={s.barName()}>
+        <ReadingGlyph of="sky" name="Sky" size={14} />
+      </span>
       <div
         className={s.bar()}
         style={{ background: skyLayers }}
@@ -661,7 +670,9 @@ function DayBars({
         })}
         {tick}
       </div>
-      <span className={s.barName()}>Stars</span>
+      <span className={s.barName()}>
+        <ReadingGlyph of="stars" name="Stars" size={14} />
+      </span>
       <div
         className={s.bar({ className: s.starsBar() })}
         style={{ background: stars }}
@@ -711,13 +722,21 @@ export function CardSkeleton({ words }: { words?: string }) {
           <Skeleton shape="circle" className={s.ghostStar()} />
         </div>
         <div className={s.bars()}>
-          <span className={s.barName()}>Wind</span>
+          <span className={s.barName()}>
+            <ReadingGlyph of="wind" size={14} />
+          </span>
           <Skeleton shape="block" className={s.ghostBar()} />
-          <span className={s.barName()}>Waves</span>
+          <span className={s.barName()}>
+            <ReadingGlyph of="waves" size={14} />
+          </span>
           <Skeleton shape="block" className={s.ghostBar()} />
-          <span className={s.barName()}>Sky</span>
+          <span className={s.barName()}>
+            <ReadingGlyph of="sky" size={14} />
+          </span>
           <Skeleton shape="block" className={s.ghostBar()} />
-          <span className={s.barName()}>Stars</span>
+          <span className={s.barName()}>
+            <ReadingGlyph of="stars" size={14} />
+          </span>
           <Skeleton shape="block" className={s.ghostThin()} />
           <span />
           <div className={s.hours()} />

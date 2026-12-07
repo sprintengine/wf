@@ -177,13 +177,12 @@ export default function StarsPage() {
         <section className={s.section()} aria-labelledby="forecast">
           <Heading id="forecast">One forecast, your choice</Heading>
           <p className={s.p()}>
-            Every hour is rated from one forecast model&rsquo;s own wind, gust
-            and direction, never from a mix of several: the model you pick to
-            see, on the map and here. Unless you pick another that is HARMONIE,
-            Met &Eacute;ireann&rsquo;s 2 km model, for as far as its run reaches
+            Every hour is rated from the wind, gust and direction of the model
+            you pick to see, on the map and here, or from the blend of them all
+            if you pick Blend. Unless you pick another that is HARMONIE, Met
+            &Eacute;ireann&rsquo;s 2 km model, for as far as its run reaches
             (about two and a half days). Past the end of any model&rsquo;s run
-            ECMWF takes over, which runs fifteen days. Where one hands over to
-            the other, the spot page says so between the hours.
+            ECMWF takes over, which runs fifteen days.
           </p>
           <p className={s.p()}>
             Your stars now come from{" "}

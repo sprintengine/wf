@@ -1875,3 +1875,11 @@ the weight open below the line as before. The page no longer says that the
 spot page marks where one model hands over to the next, which it stopped
 doing on 2026-11-15, nor that the stars never come from a mix of models,
 which Blend does.
+
+**2026-12-07 — About the map's key has the chart's ring.** The key said
+"every mark on the chart" but showed the finder's pills and beads alone,
+told the reader that the chart has pills (it has had a ring for every spot
+since 2026-11-14), and that a tap among close spots "asks which" (it takes
+the nearest since 2026-11-08). It now leads with the ring, drawn as the chart
+draws it, says that the pills and beads are the finder's map's, and says what
+a tap does. The four marks make two even rows.

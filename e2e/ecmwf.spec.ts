@@ -136,10 +136,7 @@ test("an unavailable or mislabelled ECMWF snapshot leaves the map as it was", as
   }
   // The rider's model, which the stars rate, was never touched.
   await openFromMenu(page, "Settings");
-  await expect(modelChoice(page, "harmonie")).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
+  await expect(modelChoice(page)).toHaveValue("harmonie");
   await closeSettings(page);
 });
 

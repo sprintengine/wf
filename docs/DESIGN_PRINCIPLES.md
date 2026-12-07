@@ -1783,3 +1783,22 @@ glyphs beside the layers' names are gone. The wave model has a row only
 while the Waves colour the map, and the line about the stars' model is said
 only where it is not the chart's. The owner chose this over lists alone with
 the chips kept. This replaces the groups of 2026-11-15.
+
+**2026-12-07 — Settings is rows, then the pictures.** Settings had six
+headed parts, each with a line of help, small grey names over its controls
+and a rule between one part and the next, for what is mostly a list of
+values. It now opens as the chart's Layers do: light, dark or auto across
+its head, because the screen changes as it is pressed, and under it a row
+for each value, its name on the left and its control on the right (the
+kit's `SettingRows`). The weight is a stepper. The wind's units, the wave
+height, the hours and the wind's and the waves' models are each a list
+behind a face that says the answer in words. A note under a name says only
+what the control cannot: what the weight is for, and what the chosen model
+is. The three pictures (wind strength, wind direction and riding upwind)
+keep their headings and their one line of help, because each has to say
+how it is dragged, and the models in the blend are a heading and their
+list. Parts are kept apart by space, with no rule. On a desktop the rows
+stand at the left over the wind direction, and the wind strength at the
+right over riding upwind. Nothing that could be set before is gone, and Save
+and Cancel are as they were. This replaces the parts and their help lines
+of 2026-10-26 and the Forecast part of 2026-11-01.

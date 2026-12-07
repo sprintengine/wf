@@ -434,11 +434,11 @@ for (const width of [1440, 390])
     if (phone) await expect(playhead).toContainText("Now");
 
     await openFromMenu(page, "Settings");
-    const hours = page.getByRole("group", { name: "Hours", exact: true });
-    await expect(
-      hours.getByRole("button", { name: "Day and night" }),
-    ).toHaveAttribute("aria-pressed", "true");
-    await hours.getByRole("button", { name: "Daylight only" }).click();
+    const hours = page
+      .getByRole("dialog", { name: "Settings" })
+      .getByRole("combobox", { name: "Hours", exact: true });
+    await expect(hours).toHaveValue("show");
+    await hours.selectOption({ label: "Daylight only" });
     await saveSettings(page);
 
     await page.goto("/spot/brandon");

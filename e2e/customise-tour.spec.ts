@@ -53,15 +53,14 @@ test("Settings holds the rider's settings on one page and saves them, and the li
   await expect(
     settings.getByRole("heading", { name: "Settings", exact: true }),
   ).toBeVisible();
-  // One page, in six parts, the appearance first and the forecast last: no
-  // steps, no spots, no summary.
+  // One page: the appearance and a row for each value first, then the
+  // pictures under their headings, and the blend's models last. No steps,
+  // no spots, no summary.
   await expect(settings.locator(".st-h")).toHaveText([
-    "Appearance",
-    "About you",
     "Wind strength",
     "Wind direction",
     "Riding upwind",
-    "Forecast",
+    "Models in the blend",
   ]);
   for (const name of ["Next", "Back", "Skip"])
     await expect(
@@ -72,29 +71,24 @@ test("Settings holds the rider's settings on one page and saves them, and the li
   await expect(settings.getByLabel("Find a spot")).toHaveCount(0);
   await expect(settings.locator("[data-sample]")).toHaveCount(0);
 
-  // About you: the weight and the units; no levels, no wings.
+  // The weight and the units; no levels, no wings.
   await expect(
-    settings.getByText("Your weight helps us suggest the right wing size."),
+    settings.getByText("For the wing size we suggest."),
   ).toBeVisible();
   await expect(settings.getByRole("button", { name: /^Riding/ })).toHaveCount(
     0,
   );
   await expect(settings.getByLabel("Wings you own")).toHaveCount(0);
   await expect(
-    settings.getByRole("group", { name: "Units" }).getByRole("button", {
-      name: "Knots",
-      exact: true,
-    }),
-  ).toHaveAttribute("aria-pressed", "true");
-  await expect(settings.locator(".st-row .st-kick")).toHaveText([
-    "Weight",
-    "Units",
-    "Wave height",
-    "Model",
-    "Wave model",
-    "Hours",
-    "Models in the blend",
-  ]);
+    settings.getByRole("combobox", { name: "Wind speed", exact: true }),
+  ).toHaveValue("kn");
+  expect(
+    await settings
+      .locator("[data-setting]")
+      .evaluateAll((rows) =>
+        rows.map((row) => row.getAttribute("data-setting")),
+      ),
+  ).toEqual(["weight", "units", "wave-units", "hours", "model", "wave-model"]);
   // The waves' model beside the wind's: the finest at each hour to start.
   await expect(settings.getByLabel("Wave model")).toHaveValue("finest");
   // Everything is ours to start: nothing to reset.
@@ -118,18 +112,24 @@ test("Settings holds the rider's settings on one page and saves them, and the li
   await expect(settings.locator(".st-knob.st-grab")).toHaveCount(2);
   // In metres per second the two read as whole figures, 6 and 18, not the
   // knots converted (5.7 and 18.0), and back in knots they are as they were.
-  const units = settings.getByRole("group", { name: "Units" });
-  await units.getByRole("button", { name: "m/s", exact: true }).click();
+  const units = settings.getByRole("combobox", { name: "Wind speed" });
+  await units.selectOption({ label: "m/s" });
   await expect(floor).toHaveAttribute("aria-valuetext", "6 m/s");
   await expect(settings.locator(".st-knob")).toHaveText(["6", "18"]);
-  await units.getByRole("button", { name: "Knots", exact: true }).click();
+  await units.selectOption({ label: "Knots" });
   await expect(floor).toHaveAttribute("aria-valuetext", "11 kn");
   await expect(much).toHaveAttribute("aria-valuetext", "35 kn");
   await expect(settings.getByRole("group", { name: "Gusty wind" })).toHaveCount(
     0,
   );
+  // A run says its count where it has room for the figure; every run says
+  // it to a screen reader through the strip's own words.
   const strip = settings.locator("[data-star-strip] [data-stars]");
-  await expect(strip).toHaveText(["1", "2", "3", "4", "5", "4", "3", "2", "1"]);
+  expect(
+    await strip.evaluateAll((runs) =>
+      runs.map((run) => run.getAttribute("data-stars")),
+    ),
+  ).toEqual(["1", "2", "3", "4", "5", "4", "3", "2", "1"]);
   await expect(settings.getByText("no stars past here")).toBeVisible();
   await floor.focus();
   // Too light up five is 16, and the sweet spot moves up with it.
@@ -138,7 +138,7 @@ test("Settings holds the rider's settings on one page and saves them, and the li
   await page.keyboard.press("ArrowLeft");
   await expect(floor).toHaveAttribute("aria-valuetext", "15 kn");
   // The strip follows: one star from 15, then a climb to four under 18.
-  await expect(strip.first()).toHaveText("1");
+  await expect(strip.first()).toHaveAttribute("data-stars", "1");
   await expect(
     settings.locator('[data-star-strip] [data-stars="4"]').first(),
   ).toBeVisible();

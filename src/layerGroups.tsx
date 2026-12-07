@@ -1,18 +1,8 @@
-import type { ReactNode } from "react";
 import type { SatelliteOption } from "../force5/src/satellite";
 import type { ChartLayers } from "../force5/src/WindMap";
 import type { FocusStyle } from "../force5/src/focus";
 import type { WindLayers } from "../force5/src/windLayer";
 import { DEFAULT_WIND } from "../force5/src/windLayers";
-import {
-  CurrentsGlyph,
-  HighTideGlyph,
-  LiveWindGlyph,
-  LoupeGlyph,
-  LowTideGlyph,
-  ParticlesGlyph,
-  SoundingsGlyph,
-} from "./chartGlyphs";
 
 /** What the chart draws, and the way to change each part of it. */
 export interface LayerChoices {
@@ -24,9 +14,6 @@ export interface LayerChoices {
   onWind: (wind: WindLayers) => void;
   layers: ChartLayers;
   onLayersChange: (layers: ChartLayers) => void;
-  /** The satellite image under the chart: off, or which tide's. */
-  satellite: SatelliteOption;
-  onSatellite: (option: SatelliteOption) => void;
   /** What is drawn round the chosen spot: the loupe, or nothing. */
   focusStyle: FocusStyle;
   onFocusStyle: (style: FocusStyle) => void;
@@ -69,11 +56,10 @@ export const LAYER_DEFAULTS: {
   focusStyle: "off",
 };
 
-/** One layer: its name, its glyph, whether it is on, and its switch. */
-export interface LayerTile {
+/** One layer: its name, whether it is on, and its switch. */
+export interface LayerSwitch {
   id: string;
   name: string;
-  glyph: ReactNode;
   on: boolean;
   press: () => void;
   /** The chart part it switches, for the specs and the stored choice. */
@@ -82,42 +68,30 @@ export interface LayerTile {
   note?: string | null;
 }
 
-export interface LayerGroup {
-  id: "wind" | "sea" | "ground" | "focus";
-  name: string;
-  tiles: LayerTile[];
-}
-
 /**
- * The layers a rider switches on the full chart, in the groups and the order
- * its Layers sheet (src/LayersSheet.tsx) shows them: the wind, the sea, the
- * satellite photo under the chart, and the loupe round the chosen spot. What
- * colours the map (the coloured wind, the waves, the sky and rain, the tidal
- * depth) is the field, chosen above them, not a layer (the ruling of
- * 2026-11-07). The names are always drawn, the depths (their tints, contours,
- * soundings and the land's relief) are one switch under the Sea, off until
- * asked for (the ruling of 2026-11-03), the satellite is high tide, low tide
- * or none, and the loupe is on or off (the range ring went on 2026-11-08).
+ * The layers a rider switches on the full chart, in the order its Layers
+ * sheet (src/LayersSheet.tsx) lists them, a row each: the wind's particles
+ * and live wind, the sea's currents and depths, and the loupe round the
+ * chosen spot. What colours the map (the coloured wind, the waves, the sky
+ * and rain, the tidal depth) is the field, chosen above them, not a layer
+ * (the ruling of 2026-11-07), and the satellite photo under the chart is a
+ * choice of three, on a row of its own. The names are always drawn, the
+ * depths (their tints, contours, soundings and the land's relief) are one
+ * switch, off until asked for (the ruling of 2026-11-03), and the loupe is on
+ * or off (the range ring went on 2026-11-08).
  */
-export function layerGroups({
+export function layerSwitches({
   wind,
   onWind,
   layers,
   onLayersChange,
-  satellite,
-  onSatellite,
   focusStyle,
   onFocusStyle,
   notes = {},
-}: LayerChoices): LayerGroup[] {
-  const part = (
-    key: keyof ChartLayers,
-    name: string,
-    glyph: ReactNode,
-  ): LayerTile => ({
+}: LayerChoices): LayerSwitch[] {
+  const part = (key: keyof ChartLayers, name: string): LayerSwitch => ({
     id: key,
     name,
-    glyph,
     on: layers[key],
     press: () => onLayersChange({ ...layers, [key]: !layers[key] }),
     layer: key,
@@ -125,68 +99,19 @@ export function layerGroups({
   });
   return [
     {
-      id: "wind",
-      name: "Wind",
-      tiles: [
-        {
-          id: "wind-particles",
-          name: "Particles",
-          glyph: <ParticlesGlyph size={16} />,
-          on: wind.particles,
-          press: () => onWind({ ...wind, particles: !wind.particles }),
-        },
-        part("live", "Live wind", <LiveWindGlyph size={16} />),
-      ],
+      id: "wind-particles",
+      name: "Particles",
+      on: wind.particles,
+      press: () => onWind({ ...wind, particles: !wind.particles }),
     },
+    part("live", "Live wind"),
+    part("currents", "Currents"),
+    part("depths", "Depths"),
     {
-      id: "sea",
-      name: "Sea",
-      tiles: [
-        part("currents", "Currents", <CurrentsGlyph size={16} />),
-        part("depths", "Depths", <SoundingsGlyph size={16} />),
-      ],
-    },
-    {
-      id: "ground",
-      name: "Satellite photo",
-      tiles: [
-        {
-          id: "satellite",
-          name:
-            satellite === "low"
-              ? "Satellite, low tide"
-              : "Satellite, high tide",
-          glyph:
-            satellite === "low" ? (
-              <LowTideGlyph size={16} />
-            ) : (
-              <HighTideGlyph size={16} />
-            ),
-          on: satellite !== "off",
-          // Off, then high tide, then low, then off again.
-          press: () =>
-            onSatellite(
-              satellite === "off"
-                ? "high"
-                : satellite === "high"
-                  ? "low"
-                  : "off",
-            ),
-        },
-      ],
-    },
-    {
-      id: "focus",
-      name: "Round your spot",
-      tiles: [
-        {
-          id: "focus-loupe",
-          name: "Loupe",
-          glyph: <LoupeGlyph size={16} />,
-          on: focusStyle === "loupe",
-          press: () => onFocusStyle(focusStyle === "loupe" ? "off" : "loupe"),
-        },
-      ],
+      id: "focus-loupe",
+      name: "Loupe round your spot",
+      on: focusStyle === "loupe",
+      press: () => onFocusStyle(focusStyle === "loupe" ? "off" : "loupe"),
     },
   ];
 }

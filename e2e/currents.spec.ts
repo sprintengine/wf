@@ -34,7 +34,7 @@ test("the currents layer is off at first and nothing of it is loaded", async ({
   });
   const panel = await layers(page);
   await expect(panel.locator('[data-layer="currents"]')).toHaveAttribute(
-    "aria-pressed",
+    "aria-checked",
     "false",
   );
   await page.waitForTimeout(500);
@@ -54,7 +54,7 @@ test("turned on, it reads the run and keeps the rider's choice", async ({
   const panel = await layers(page);
   await panel.locator('[data-layer="currents"]').click();
   await expect(panel.locator('[data-layer="currents"]')).toHaveAttribute(
-    "aria-pressed",
+    "aria-checked",
     "true",
   );
   // Nothing it cannot draw, so nothing said beside it.

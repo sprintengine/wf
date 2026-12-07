@@ -5,7 +5,6 @@ import {
   chooseSpot,
   closeLayers,
   expect,
-  layersSheet,
   openFromMenu,
   openLayers,
   scrubBar,
@@ -19,6 +18,8 @@ import {
   zoomInOnce,
   zoomOutOnce,
   type Page,
+  layerChoice,
+  layerTile,
 } from "./fixtures";
 import { SAMPLE_CLOCK, sampleStrip, stripAt } from "./columns";
 import { readSample } from "./sample";
@@ -96,10 +97,8 @@ async function openWater(page: Page) {
 async function expectModel(page: Page, name: string) {
   await openLayers(page);
   await expect(
-    layersSheet(page)
-      .getByRole("group", { name: "Wind model", exact: true })
-      .getByRole("button", { name, exact: true }),
-  ).toHaveAttribute("aria-pressed", "true");
+    layerChoice(page, "Wind model").locator("option:checked"),
+  ).toHaveText(name);
   await closeLayers(page);
 }
 
@@ -643,14 +642,9 @@ test("round the chosen spot: a range ring, or a loupe at a true distance, kept a
   await openChart(page, 1440, 900, null);
   // No mark by default; the loupe, from the Layers sheet.
   await openFromMenu(page, "Layers");
-  const choice = layersSheet(page).getByRole("group", {
-    name: "Round your spot",
-  });
-  await expect(choice.getByRole("button", { name: "Loupe" })).toHaveAttribute(
-    "aria-pressed",
-    "false",
-  );
-  await choice.getByRole("button", { name: "Loupe" }).click();
+  const loupe = layerTile(page, "Loupe round your spot");
+  await expect(loupe).toHaveAttribute("aria-checked", "false");
+  await loupe.click();
   await closeLayers(page);
   await findSpot(page, "Dollymount");
   const map = page.locator(".map-canvas");
@@ -697,12 +691,9 @@ test("round the chosen spot: a range ring, or a loupe at a true distance, kept a
   });
   await expect(spotCard(page)).toHaveCount(0);
   await openFromMenu(page, "Layers");
-  await expect(choice.getByRole("button", { name: "Loupe" })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
+  await expect(loupe).toHaveAttribute("aria-checked", "true");
   // Back to no mark: the loupe pressed again.
-  await choice.getByRole("button", { name: "Loupe" }).click();
+  await loupe.click();
   await closeLayers(page);
   await findSpot(page, "Brandon");
   await expect(map).toHaveClass(/is-focus/);

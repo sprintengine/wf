@@ -879,9 +879,8 @@ test("an hour past the map's model hands the map to the run that reaches it", as
   await expect(
     page
       .getByRole("dialog", { name: "Layers" })
-      .getByRole("group", { name: "Wind model" })
-      .getByRole("button", { name: "HARMONIE" }),
-  ).toHaveAttribute("aria-pressed", "true");
+      .getByRole("combobox", { name: "Wind model" }),
+  ).toHaveValue("harmonie");
   await page.keyboard.press("Escape");
   await openFromMenu(page, "Settings");
   await expect(modelChoice(page, "harmonie")).toHaveAttribute(

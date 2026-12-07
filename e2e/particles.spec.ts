@@ -5,7 +5,6 @@ import {
   expect,
   fieldChoice,
   layerTile,
-  layersSheet,
   openFromMenu,
   test,
   timeSlider,
@@ -185,12 +184,10 @@ test("the wind's two layers: the particles on and off by themselves, over the Wi
   await expect(canvas).toHaveAttribute("data-wind", "particles");
   await expect.poll(() => inked(page)).toBeGreaterThan(100);
   await openFromMenu(page, "Layers");
-  const panel = layersSheet(page);
   // Wind in the map's colours, or pressed when it is on, Off; the particles
   // a switch of their own. The map is in sight behind the sheet.
   const press = async (name: string) => {
-    if (name !== "Wind")
-      return panel.getByRole("button", { name, exact: true }).click();
+    if (name !== "Wind") return layerTile(page, name).click();
     const wind = fieldChoice(page, "Wind");
     const on = (await wind.getAttribute("aria-pressed")) === "true";
     return (on ? fieldChoice(page, "Off") : wind).click();

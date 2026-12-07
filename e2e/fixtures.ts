@@ -380,11 +380,17 @@ export async function openFromMenu(page: Page, name: ChartTool) {
 }
 
 /**
- * A layer's switch in the open Layers sheet, by its name: each is a toggle
- * button, its state in `aria-pressed`.
+ * A layer's switch in the open Layers sheet, by its name: each is a switch
+ * at the right of its row, its state in `aria-checked`.
  */
 export const layerTile = (page: Page, name: string) =>
-  layersSheet(page).getByRole("button", { name, exact: true });
+  layersSheet(page).getByRole("switch", { name, exact: true });
+
+/** A choice from a few in the open Layers sheet, by its row's name. */
+export const layerChoice = (
+  page: Page,
+  name: "Wind model" | "Wave model" | "Satellite photo",
+) => layersSheet(page).getByRole("combobox", { name, exact: true });
 
 /**
  * Turn a layer on or off, as `check()` and `uncheck()` did a checkbox:
@@ -394,9 +400,9 @@ export const layerTile = (page: Page, name: string) =>
 export async function setLayer(page: Page, name: string, on: boolean) {
   await openLayers(page);
   const tile = layerTile(page, name);
-  if ((await tile.getAttribute("aria-pressed")) !== String(on))
+  if ((await tile.getAttribute("aria-checked")) !== String(on))
     await tile.click();
-  await expect(tile).toHaveAttribute("aria-pressed", String(on));
+  await expect(tile).toHaveAttribute("aria-checked", String(on));
   await closeLayers(page);
 }
 
@@ -406,14 +412,12 @@ export async function setLayer(page: Page, name: string, on: boolean) {
  */
 export async function setSatellite(
   page: Page,
-  option: "No satellite" | "High tide" | "Low tide",
+  option: "Off" | "High tide" | "Low tide",
 ) {
   await openLayers(page);
-  const button = layersSheet(page)
-    .getByRole("group", { name: "Satellite", exact: true })
-    .getByRole("button", { name: option, exact: true });
-  await button.click();
-  await expect(button).toHaveAttribute("aria-pressed", "true");
+  const choice = layerChoice(page, "Satellite photo");
+  await choice.selectOption({ label: option });
+  await expect(choice.locator("option:checked")).toHaveText(option);
   await closeLayers(page);
 }
 
@@ -516,10 +520,7 @@ export async function chartModelStored(page: Page, model = "harmonie") {
  */
 export async function chooseChartModel(page: Page, id: string) {
   await openLayers(page);
-  await layersSheet(page)
-    .getByRole("group", { name: "Wind model", exact: true })
-    .getByRole("button", { name: modelName(id), exact: true })
-    .click();
+  await layerChoice(page, "Wind model").selectOption(id);
   await closeLayers(page);
 }
 

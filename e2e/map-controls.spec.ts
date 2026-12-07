@@ -58,42 +58,43 @@ test("the chart's controls: the search at the top left, Layers and the menu at t
   await page.keyboard.press("Escape");
   await expect(menu).toBeFocused();
   await expect(menu).toHaveAttribute("aria-expanded", "false");
-  // Layers opens its sheet, in the groups of src/layerGroups.tsx under the
-  // map's colours and the chart's models.
+  // Layers opens its sheet: the map's colours across its head, then a row
+  // for each thing else, its control at its right.
   await expect(layersSheet(page)).toHaveCount(0);
   await layersButton(page).click();
   await expect(layersButton(page)).toHaveAttribute("aria-expanded", "true");
   const sheet = layersSheet(page);
   await expect(sheet).toBeVisible();
-  for (const group of [
-    "Map colours",
-    "Wind model",
-    "Wave model",
-    "Wind",
-    "Sea",
-    "Satellite",
-    "Round your spot",
-  ])
-    await expect(
-      sheet.getByRole("group", { name: group, exact: true }),
-    ).toBeAttached();
+  await expect(
+    sheet.getByRole("group", { name: "Map colours", exact: true }),
+  ).toBeVisible();
+  await expect(sheet.locator("[data-layers-row]")).toHaveText([
+    /^Wind model/,
+    /^Satellite photo/,
+    "Particles",
+    "Live wind",
+    "Currents",
+    "Depths",
+    "Loupe round your spot",
+    "Zoom",
+  ]);
   // What colours the map is the field, chosen above the layers, not a layer.
   for (const name of ["Coloured wind", "Tidal depth", "Rain"])
     await expect(layerTile(page, name)).toHaveCount(0);
-  // The depths are one switch under the sea, off until a rider asks.
-  await expect(
-    sheet.getByRole("group", { name: "Sea" }).getByRole("button", {
-      name: "Depths",
-      exact: true,
-    }),
-  ).toHaveAttribute("aria-pressed", "false");
+  // The depths are one switch, off until a rider asks.
+  await expect(layerTile(page, "Depths")).toHaveAttribute(
+    "aria-checked",
+    "false",
+  );
   // The wind's particles, on at first, and the wind measured at the
   // stations, off on the full chart.
-  const wind = sheet.getByRole("group", { name: "Wind", exact: true });
-  await expect(wind.getByRole("button")).toHaveText(["Particles", "Live wind"]);
   await expect(layerTile(page, "Particles")).toHaveAttribute(
-    "aria-pressed",
+    "aria-checked",
     "true",
+  );
+  await expect(layerTile(page, "Live wind")).toHaveAttribute(
+    "aria-checked",
+    "false",
   );
   // Wind colours the map, the particles staying on over it.
   await fieldChoice(page, "Wind").click();
@@ -102,7 +103,7 @@ test("the chart's controls: the search at the top left, Layers and the menu at t
     "true",
   );
   await expect(layerTile(page, "Particles")).toHaveAttribute(
-    "aria-pressed",
+    "aria-checked",
     "true",
   );
   await closeLayers(page);
@@ -111,7 +112,7 @@ test("the chart's controls: the search at the top left, Layers and the menu at t
   await page.reload();
   await openLayers(page);
   await expect(layerTile(page, "Currents")).toHaveAttribute(
-    "aria-pressed",
+    "aria-checked",
     "true",
   );
   await closeLayers(page);

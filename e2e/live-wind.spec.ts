@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import {
   expect,
   layersButton,
-  layersSheet,
+  layerTile,
   openFromMenu,
   SPOTS_KEY,
   test,
@@ -15,7 +15,7 @@ import { SAMPLE_WEATHER } from "./sample";
  * (force5/src/lights.ts, force5/src/readingPills.ts): each card in view a
  * pill in its stars' colour with its wind, and each weather station and buoy a gold-edged
  * tag at the wind it last measured. On by default beside the list, with no
- * card over the map there; on the full chart, a switch in Layers under Wind,
+ * card over the map there; on the full chart, a switch in Layers,
  * off until asked for, with a card under the pointer or a tap.
  *
  * The readings are the e2e site's synthetic ones (scripts/sample-weather.mjs
@@ -245,12 +245,10 @@ test("on the full chart the Live wind layer is a switch under Wind, off until as
   await expect(page.locator(".map-canvas.is-plain")).toHaveCount(0);
   await expect(lights(page).first().locator(".lt-pill")).toBeHidden();
   await layersButton(page).click();
-  const live = layersSheet(page)
-    .getByRole("group", { name: "Wind", exact: true })
-    .getByRole("button", { name: "Live wind", exact: true });
-  await expect(live).toHaveAttribute("aria-pressed", "false");
+  const live = layerTile(page, "Live wind");
+  await expect(live).toHaveAttribute("aria-checked", "false");
   await live.click();
-  await expect(live).toHaveAttribute("aria-pressed", "true");
+  await expect(live).toHaveAttribute("aria-checked", "true");
   await expect(readings(page)).toHaveCount(STATIONS, { timeout: 30000 });
   // And off again.
   await live.click();

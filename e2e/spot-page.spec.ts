@@ -1822,20 +1822,27 @@ test.describe("on a phone, the model and the rows", () => {
     await expect(page.locator("[data-graph-tabs]")).toHaveCount(0);
     const wind = page.locator('[data-week-section="wind"]');
     const button = wind.locator("[data-rows-button]");
-    await expect(button).toHaveText("Model & rows");
+    await expect(button).toHaveText("Model and rows");
     await expect(page.locator('[data-band="current"]')).toHaveCount(0);
     await button.click();
-    const sheet = page.getByRole("dialog", { name: "Model & rows" });
+    const sheet = page.getByRole("dialog", { name: "Model and rows" });
     await expect(sheet).toBeVisible();
-    await expect(sheet.getByRole("group", { name: "Model" })).toBeVisible();
+    // A row for each: the model's list, then a switch for each graph row,
+    // the waves' named in full.
+    await expect(
+      sheet.getByRole("combobox", { name: "Model", exact: true }),
+    ).toBeVisible();
     await expect(sheet.getByRole("group", { name: "Wind rows" })).toBeVisible();
     await expect(sheet.getByRole("group", { name: "Wave rows" })).toBeVisible();
     // The sheet stands at the foot of the screen.
     const box = (await sheet.boundingBox())!;
     expect(box.y + box.height).toBeGreaterThan(830);
+    await expect(
+      sheet.getByRole("switch", { name: "Wave direction" }),
+    ).toBeVisible();
     await sheet.locator('[data-row-switch="current"]').click();
     await expect(sheet.locator('[data-row-switch="current"]')).toHaveAttribute(
-      "aria-pressed",
+      "aria-checked",
       "true",
     );
     await sheet.getByRole("button", { name: "Close" }).click();
@@ -1860,7 +1867,7 @@ test.describe("on a phone, the model and the rows", () => {
       await page.locator("[data-graph-svg]").getAttribute("width"),
     );
     await page.locator("[data-rows-button]").click();
-    const sheet = page.getByRole("dialog", { name: "Model & rows" });
+    const sheet = page.getByRole("dialog", { name: "Model and rows" });
     // The playhead's line on screen, frame by frame, as the blend comes in.
     const lines = page.evaluate(
       () =>
@@ -1877,9 +1884,8 @@ test.describe("on a phone, the model and the rows", () => {
         }),
     );
     await sheet
-      .getByRole("group", { name: "Model" })
-      .getByRole("button", { name: "Blend" })
-      .click();
+      .getByRole("combobox", { name: "Model", exact: true })
+      .selectOption({ label: "Blend" });
     await sheet.getByRole("button", { name: "Close" }).click();
     const at = await lines;
     // The blend's hours start earlier: the graph is wider, the playhead on

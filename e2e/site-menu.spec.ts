@@ -177,9 +177,10 @@ test("the menu is a drawer from the right, over the dimmed map, with groups name
     await expect(
       panel(page).getByRole("list", { name, exact: true }),
     ).toHaveCount(1);
-  // The page you are on is said in words, and to a screen reader by
-  // aria-current, its name its own.
+  // The page you are on is marked by its pill and its weight, and to a
+  // screen reader by aria-current. Nothing is written beside its name.
   await expect(row(page, "Chart")).toHaveAttribute("aria-current", "page");
+  await expect(row(page, "Chart")).toHaveText("Chart");
   // The Almanac signs it no longer.
   await expect(drawer(page)).not.toContainText("Almanac");
   // The page behind does not scroll while it is open.

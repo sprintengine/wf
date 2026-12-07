@@ -189,7 +189,7 @@ describe("the navigation", () => {
   it("is the forecast, your settings, help, then the sections, Use with AI last, in groups named for a screen reader, each row with its glyph", () => {
     const markup = rows({ current: "chart", features: both });
     expect(names(markup)).toEqual([
-      "ChartYou’re here",
+      "Chart",
       "Spot finder",
       "Settings",
       "About the map",
@@ -248,12 +248,15 @@ describe("the navigation", () => {
     ] as const;
     const drawn = pages.map((current) => rows({ current, features: both }));
     const bare = (markup: string) =>
-      names(markup).map((name) => name.replace(/You’re here|Preview/, ""));
+      names(markup).map((name) => name.replace(/Preview$/, ""));
     for (const markup of drawn) expect(bare(markup)).toEqual(bare(drawn[0]));
     const marked = (markup: string) =>
       [
         ...markup.matchAll(/<a [^>]*aria-current="page"[^>]*>([\s\S]*?)<\/a>/g),
-      ].map((m) => m[1].replace(/<[^>]+>/g, "").replace("You’re here", ""));
+      ].map((m) => m[1].replace(/<[^>]+>/g, "").replace(/Preview$/, ""));
+    // The page you are on is marked by its pill, its weight and
+    // `aria-current`, and nothing is written beside it.
+    for (const markup of drawn) expect(markup).not.toMatch(/You.re here/);
     expect(drawn.map(marked)).toEqual([
       ["Chart"],
       ["Spot finder"],

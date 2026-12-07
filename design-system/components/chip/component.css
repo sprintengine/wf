@@ -1,6 +1,8 @@
 /* Chip — ui/Chip.tsx (chipStyles), rendered in CSS. Consumes --sem-* only.
  *
- * A choice you can press: a soft grey capsule, filled in ink when it is on.
+ * A choice you can press: a capsule outlined in a hairline when it is off,
+ * filled in the hairline's soft grey with its words in ink and semibold when
+ * it is on.
  * In sentence case, never in capitals. A word that only describes something
  * is a Tag (components/tag), not a Chip.
  *
@@ -14,10 +16,10 @@
   box-sizing: border-box;
   height: var(--sem-size-control-sm);
   padding: 0 var(--sem-space-x3);
-  border: 0;
+  border: 1px solid var(--sem-color-line);
   border-radius: var(--sem-radius-full);
-  background: var(--sem-color-well);
-  color: var(--sem-color-ink);
+  background: transparent;
+  color: var(--sem-color-ink-2);
   font-family: var(--sem-font-family-body);
   font-size: var(--sem-font-size-body);
   line-height: var(--sem-font-line-label);
@@ -25,7 +27,7 @@
   white-space: nowrap;
   cursor: pointer;
   touch-action: manipulation;
-  transition-property: color, background-color;
+  transition-property: color, background-color, border-color;
   transition-duration: var(--sem-duration-fast);
 }
 @media (pointer: coarse) {
@@ -36,14 +38,19 @@
 
 .wf-chip:not(:disabled):hover,
 .wf-chip.is-hover {
-  background: var(--sem-color-line);
+  background: var(--sem-color-well);
 }
 
-/* On: filled in ink, so not by colour alone. */
+/* On: the hairline's grey fills it, its edge goes, and its words are in ink
+   and semibold, so on is not said by colour alone. It stays as it is under
+   the pointer, so a hover's grey is never taken for on. */
 .wf-chip[aria-pressed="true"],
-.wf-chip[aria-pressed="true"]:not(:disabled):hover {
-  background: var(--sem-color-inverse);
-  color: var(--sem-color-ink-inverse);
+.wf-chip[aria-pressed="true"]:not(:disabled):hover,
+.wf-chip[aria-pressed="true"].is-hover {
+  border-color: transparent;
+  background: var(--sem-color-line);
+  color: var(--sem-color-ink);
+  font-weight: var(--sem-font-weight-semibold);
 }
 
 .wf-chip:not(:disabled):focus-visible,

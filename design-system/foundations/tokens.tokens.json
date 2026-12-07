@@ -1111,7 +1111,7 @@
         "$extensions": {
           "com.sprintengine": {
             "role": "structure",
-            "use": "Division inside a box, between rows, a chip's ring.",
+            "use": "Division inside a box, between rows; an off chip's outline and an on chip's soft fill.",
             "doNotUse": "To frame a box: a frame is drawn in ink.",
             "modes": {
               "light": "{ref.color.ink.a20}",
@@ -1903,7 +1903,7 @@
         "$extensions": {
           "com.sprintengine": {
             "role": "surface",
-            "use": "A field, chip, tag, segmented well or soft button: the soft grey on the ground, the second grey inside a card (the on-card utility).",
+            "use": "A field, tag, segmented well or soft button, and an off chip under the pointer: the soft grey on the ground, the second grey inside a card (the on-card utility).",
             "modes": {
               "light": "#f5f5f7",
               "dark": "#17171b"

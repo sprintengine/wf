@@ -1,16 +1,18 @@
 # Chip
 
-A choice you can press (`ui/Chip.tsx`, `chipStyles`): a soft grey capsule in
-a row of them, filled in ink when it is on. Or a filter in use, with a cross,
+A choice you can press (`ui/Chip.tsx`, `chipStyles`): a capsule in a row of
+them, outlined in a hairline when it is off and filled in a soft grey when it
+is on. Or a filter in use, with a cross,
 that a press takes away. A word that only describes something is a
 [Tag](../tag/component.md), not a chip.
 
 ## Anatomy
 
 - Chip: `.wf-chip`, a `<button>` 32px tall (`sem.size.control.sm`),
-  `sem.space.x3` across, round-ended, on `sem.color.well` (the soft grey on the ground, the card's second grey `sem.color.raised` on a soft card), no edge.
+  `sem.space.x3` across, round-ended, with no fill and a 1px edge in
+  `sem.color.line`.
 - Label: Inter at `sem.font.size.body`, `sem.font.weight.medium`, in
-  sentence case.
+  `sem.color.ink-2`, in sentence case.
 - Remove mark (optional): `.wf-chip__remove`, a 14px cross after the words, at
   60% so the words lead.
 - Row: `.wf-chip-row`, chips wrapping with `sem.space.x2` between them.
@@ -18,8 +20,13 @@ that a press takes away. A word that only describes something is a
 ## Variants
 
 - **Choice**: `aria-pressed="false"` or `"true"`. On is filled in
-  `sem.color.inverse` with `sem.color.ink-inverse` words. A row of choices
-  can have one on (a single choice) or several (filters).
+  `sem.color.line`, the hairline's soft grey, with no edge and its words in
+  `sem.color.ink` at `sem.font.weight.semibold`. Off is the outline with
+  medium words in `sem.color.ink-2`. So on is told from off by the fill
+  against the outline and by the weight, not by colour alone. It is quiet on
+  purpose: a row of five or six chips that are on must not be the loudest
+  thing on the page (2026-12-07). A row of choices can have one on (a single
+  choice) or several (filters).
 - **Removable**: no `aria-pressed`; the cross says a press clears it ("Spots
   named 'Bally' ×"). Used for a filter in use, next to a quiet Clear.
 - **Lit** (`variant="lit"`, the map's layer chips alone): a small line icon
@@ -31,8 +38,9 @@ that a press takes away. A word that only describes something is a
 
 ## States
 
-- Hover: `sem.color.line` under the pointer (`.is-hover` in the demo); a chip
-  that is on stays filled.
+- Hover: an off chip takes `sem.color.well` under the pointer (`.is-hover`
+  in the demo), lighter than the fill of on and still outlined; a chip that
+  is on stays as it is.
 - Focus: the one ring, `sem.ring.width` of `sem.color.focus`,
   `sem.ring.offset` clear.
 - Disabled: words in `sem.color.ink-disabled`, default cursor.
@@ -51,9 +59,12 @@ that a press takes away. A word that only describes something is a
 ## Accessibility
 
 - A real `<button type="button">` with `aria-pressed` for a choice; on is said
-  by the fill as well as the colour.
+  by the fill against the outline and by the weight, as well as the colour.
 - A removable chip names what it takes away in its words; the cross is
   `aria-hidden`. Give the button an `aria-label` such as "Remove: spots named
   Bally" where the words alone do not say it.
-- Contrast: words 17.3:1 on the light grey, 16.0:1 on the dark; on, 18.8:1
-  and 17.5:1.
+- Contrast: off, the words are 11.3:1 on the white ground and 11.9:1 on the
+  dark one (10.4:1 and 10.8:1 inside a soft card). On, they are 14.6:1 on
+  the fill over white and 12.9:1 over dark (13.4:1 and 11.2:1 inside a
+  card). The fill itself is 1.3:1 against the ground, which is why the
+  weight and the outline say on as well.

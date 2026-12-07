@@ -62,7 +62,7 @@ attribute. Design and check every view in both.
 | `ground`, `card`, `solid` | `#ffffff` / `#0c0c0e` | The page, and a box floating over the map. |
 | `sunken` | `#f5f5f7` / `#17171b` | The soft card: a card, a list of rows, a notice, the current menu row. |
 | `raised` | `#e6e6eb` / `#26262c` | The second grey: a control's fill on a soft card, a plain notice's square. |
-| `well` | `sunken`, or `raised` on a card | The fill every control takes (`bg-well`): a field, a chip, a tag, a segmented well, a soft button. On the ground it is the soft grey; inside a soft card, which carries the `on-card` utility, it is the second grey, so the control stays in sight. |
+| `well` | `sunken`, or `raised` on a card | The fill every control takes (`bg-well`): a field, a tag, a segmented well, a soft button, and an off chip under the pointer. On the ground it is the soft grey; inside a soft card, which carries the `on-card` utility, it is the second grey, so the control stays in sight. |
 | `glass` | ground at 92% | A badge over a photograph only (`Tag tone="glass"`). Never over the map. |
 | `ink` | `#111114` / `#f2f2f4` | Text, and the filled button's fill. |
 | `ink-2` | `#3a3a40` / `#c9c9cf` | Secondary text, a label above a field. |
@@ -126,7 +126,7 @@ from 720px, with `optical-display`.
   page; cards are kept apart by space, not by a rule. A soft card carries the
   `on-card` utility (`Card`, `Rows` and `Notice` do it themselves), which
   turns the controls inside it from the soft grey to the second grey
-  (`bg-well` becomes `raised`): a field, a chip or a segmented well on a card
+  (`bg-well` becomes `raised`): a field, a tag or a segmented well on a card
   never vanishes into it. A control is filled with `bg-well`, never
   `bg-sunken`, so it follows the card it stands on. Over the map a box
   floats instead (`Card kind="float"`: the ground, `shadow-float`, and in dark
@@ -172,14 +172,15 @@ else. Sizes `sm` 32px, `md` 40, `lg` 48; `icon` makes a circle and needs an
 `aria-label`. `pressed` fills a toggle in ink, so on is not said by colour
 alone; `pressed="worded"` is for a toggle that renames itself (Save, Saved).
 
-**Chips and tags.** A `Chip` is a choice you can press: a soft capsule,
-filled in ink when `pressed`, or `removable` for a filter in use; `lit`, for
-the map's layer chips alone, is a ghost that glows in its layer's colour when
-on (`glow` wind, waves, weather or tide; DESIGN_PRINCIPLES.md, 2026-11-07
-and 2026-11-16). A `Tag` is a
-word that only describes something and cannot be pressed (Offshore, Unsure,
-now, coming): `tone` neutral, `off` (red on its tint), `ok`, or `glass` over a
-photograph. If it does nothing when pressed, it is a tag.
+**Chips and tags.** A `Chip` is a choice you can press: a capsule outlined
+in a hairline when it is off, and filled in the hairline's soft grey with its
+words in ink and semibold when `pressed` (2026-12-07), so on is told by the
+fill and the weight, not by colour alone. `removable` is for a filter in use.
+`lit`, for the map's layer chips alone, is a ghost that glows in its layer's
+colour when on (`glow` wind, waves, weather or tide; DESIGN_PRINCIPLES.md,
+2026-11-07 and 2026-11-16). A `Tag` is a word that only describes something
+and cannot be pressed (Offshore, Unsure, now, coming): `tone` neutral, `off`
+(red on its tint), `ok`, or `glass` over a photograph. If it does nothing when pressed, it is a tag.
 
 **Segmented and tabs.** `Segmented` picks one of two to five short options,
 all in view, that change what is shown on the spot (a grey well, the chosen

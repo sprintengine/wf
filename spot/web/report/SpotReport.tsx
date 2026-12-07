@@ -2953,6 +2953,9 @@ function Graph({
    * move the label through the rows; Home goes back to now, Esc lets go.
    */
   const keyBand = useRef<Partial<Record<Section, number>>>({});
+  /** Each section's cursor tag's width as last drawn, to keep it whole. */
+  const tagWidths = useRef<Partial<Record<Section, number>>>({});
+  const [, remeasured] = useState(0);
   const onKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.key === "Escape") {
       if (pinned === null) return;
@@ -3746,7 +3749,14 @@ function Graph({
     (x - half >= from + EDGE_FADE && x + half <= scrolled + width - EDGE_FADE);
   /** What says the hour on a section's rail: Now, and the cursor's tag. */
   const railMarks = (at: Section) => {
-    const half = phone ? 84 : heldHere ? 54 : 44;
+    // Kept inside the hours by its own width once it has been drawn: on a
+    // phone the waves' reading is wider than the wind's, and a guess let it
+    // run under the names' column, cutting off "Now".
+    const tagWidth = tagWidths.current[at];
+    const half = Math.max(
+      phone ? 84 : heldHere ? 54 : 44,
+      tagWidth ? tagWidth / 2 + 4 : 0,
+    );
     return (
       <>
         {seen({ time: now }) &&
@@ -3770,6 +3780,13 @@ function Graph({
               className={s.cursorTag({
                 className: keyFocus ? s.cursorTagFocus() : undefined,
               })}
+              ref={(el) => {
+                const w = el?.offsetWidth;
+                if (!w || Math.abs((tagWidths.current[at] ?? 0) - w) < 2)
+                  return;
+                tagWidths.current[at] = w;
+                remeasured((n) => n + 1);
+              }}
               data-cursor-tag={at}
               data-held={heldHere || undefined}
               data-measured={

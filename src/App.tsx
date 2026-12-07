@@ -2757,9 +2757,12 @@ export default function App() {
       data-map-wall={inBar ? undefined : true}
       data-view-switch
     >
+      {/* In the top bar it is the bar's own outlined button, at the height
+          of the round ones beside it; over the map, a quiet one in the
+          map's dark pill. */}
       <Button
-        variant="quiet"
-        size="sm"
+        variant={inBar ? "outline" : "quiet"}
+        size={inBar ? "md" : "sm"}
         onClick={() => {
           if (narrowList) window.scrollTo(0, 0);
           else setPeekId(null);

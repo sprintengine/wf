@@ -1,4 +1,3 @@
-import { CloudSun, Waves, Wind } from "lucide-react";
 import type { WaveUnits } from "../force5/src/units";
 import {
   useLayoutEffect,
@@ -15,18 +14,19 @@ import {
   type MapField,
 } from "../force5/src/mapField";
 import MapScales from "./MapScales";
-import { TidalDepthGlyph } from "./chartGlyphs";
+import { ReadingGlyph } from "../shared/web/readingGlyphs";
 
 /**
- * Each field's line icon on its chip: lines of wind, waves, the sun and a
- * cloud, and for Tide the tidal depth's own glyph (the water's height over a
- * shelving bed), as About the map draws it.
+ * Each field's glyph on its chip, the one the site names it by everywhere
+ * (shared/web/readingGlyphs.tsx): lines of wind, waves, the sun and a cloud,
+ * and for Tide the tidal depth's own glyph (the water's height over a
+ * shelving bed). The chip's word stands beside it.
  */
 const ICONS: Record<FieldId, ReactNode> = {
-  wind: <Wind size={16} strokeWidth={1.75} />,
-  waves: <Waves size={16} strokeWidth={1.75} />,
-  weather: <CloudSun size={16} strokeWidth={1.75} />,
-  tide: <TidalDepthGlyph size={16} strokeWidth={1.75} />,
+  wind: <ReadingGlyph of="wind" />,
+  waves: <ReadingGlyph of="waves" />,
+  weather: <ReadingGlyph of="sky" />,
+  tide: <ReadingGlyph of="tide" />,
 };
 
 /**

@@ -981,7 +981,8 @@
   --color-night-ground: color-mix(in srgb, var(--color-ink) 4.5%, var(--color-sunken));
   /* The Spot finder's card: its picture, then its name and its two bars. */
   --grid-template-columns-card: 104px minmax(0, 1fr);
-  --grid-template-columns-bars: 36px minmax(0, 1fr);
+  /* Its bars, each after its glyph. */
+  --grid-template-columns-bars: 16px minmax(0, 1fr);
   --container-list: 400px;
   --breakpoint-xwide: 93.75rem;
 }

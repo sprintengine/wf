@@ -1,4 +1,3 @@
-import { ChartSpline } from "lucide-react";
 import {
   Fragment,
   Suspense,
@@ -10,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { Button } from "../ui/Button";
+import { ReadingGlyph } from "../shared/web/readingGlyphs";
 import { Dialog } from "../ui/Dialog";
 import { StarGlyphs } from "../ui/StarGlyphs";
 import { Wordmark } from "../ui/Wordmark";
@@ -27,7 +27,6 @@ import { windBand, type Rider } from "../force5/src/stars";
 import { windColor } from "../force5/src/weather";
 import {
   AboutGlyph,
-  ChartGlyph,
   ColouredWindGlyph,
   CurrentsGlyph,
   HighTideGlyph,
@@ -35,7 +34,6 @@ import {
   LowTideGlyph,
   NamesGlyph,
   ParticlesGlyph,
-  RainGlyph,
   ReliefGlyph,
   SatelliteGlyph,
   SoundingsGlyph,
@@ -43,7 +41,6 @@ import {
   StarGlyph,
   TidalDepthGlyph,
   TintsGlyph,
-  glyphs,
 } from "./chartGlyphs";
 import FoilLegend from "./FoilLegend";
 import { KnotScale } from "./KnotScale";
@@ -83,15 +80,13 @@ const PARTS: readonly Part[] = [
     id: "wind",
     name: "Wind & gusts",
     short: "Wind",
-    glyph: (size) => <ParticlesGlyph size={size} />,
+    glyph: (size) => <ReadingGlyph of="wind" size={size} strokeWidth={1.5} />,
   },
   {
     id: "blend",
     name: "The blend & models",
     short: "Blend",
-    glyph: (size) => (
-      <ChartSpline size={size} strokeWidth={1.5} aria-hidden="true" />
-    ),
+    glyph: (size) => <ReadingGlyph of="models" size={size} strokeWidth={1.5} />,
   },
   {
     id: "foil",
@@ -110,7 +105,7 @@ const PARTS: readonly Part[] = [
     id: "waves",
     name: "Waves",
     short: "Waves",
-    glyph: (size) => <ChartGlyph glyph={glyphs.waves} size={size} />,
+    glyph: (size) => <ReadingGlyph of="waves" size={size} strokeWidth={1.5} />,
   },
   {
     // The Weather field: the sky and the rain over it. Its id is the rain's
@@ -118,7 +113,7 @@ const PARTS: readonly Part[] = [
     id: "rain",
     name: "Weather",
     short: "Weather",
-    glyph: (size) => <RainGlyph size={size} />,
+    glyph: (size) => <ReadingGlyph of="sky" size={size} strokeWidth={1.5} />,
   },
   {
     id: "satellite",
@@ -467,11 +462,10 @@ function MapKey({ scale }: { scale: string }) {
         </ul>
       </div>
       <p className="mi-sm">
-        About the headings you can hold in this hour&rsquo;s wind, out to sea
-        and home, and the way you drift if you fall, dotted. How far into the
-        wind you can ride, and how far below across your course runs (both in
-        Settings), decide how wide the no-go and the course are. Its rim is half
-        a nautical mile (or a kilometre) away. It stands round the chosen spot
+        It shows the headings you can hold in this hour&rsquo;s wind, out to sea
+        and home, and dotted, the way you drift if you fall. Riding upwind, in
+        Settings, sets how wide the no-go and the course are. Its rim is half a
+        nautical mile (or a kilometre) away. It stands round the chosen spot
         while Loupe round your spot is on in Layers.
       </p>
       <h4>

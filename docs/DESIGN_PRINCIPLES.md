@@ -1944,3 +1944,12 @@ its word kept for a screen reader and a hover, and the bars are wider for it.
 The dock's chips keep their words beside their glyphs, because the dock is
 where a rider learns what each colour of the map is, and its glyphs now come
 from the same set.
+
+**2026-12-07 — About the map draws the site's own glyphs.** Its rail drew the
+particles' streaks for Wind & gusts, a rain cloud for Weather and a glyph of
+its own for Waves, where the dock and the spot page draw lines of wind, the
+cloud and sun and lucide's waves. It now draws those, at its rail's stroke,
+so one thing has one glyph everywhere. The paragraph under Round your spot
+began with a fragment ("About the headings you can hold"); it now says what
+the loupe shows in sentences, and names Riding upwind in Settings as what
+sets the no-go's width.

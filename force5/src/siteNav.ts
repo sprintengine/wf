@@ -154,6 +154,25 @@ export function isChartAddress(url: { pathname: string; search: string }) {
   );
 }
 
+/**
+ * Whether the page before this one was the spot finder, from the address the
+ * browser says the reader came from (`document.referrer`): this site's root,
+ * and not the full chart. A spot page's way back then steps back in the
+ * history, so the finder is as the rider left it (its tab, how far down its
+ * list); otherwise it is a link to the finder.
+ */
+export function cameFromFinder(referrer: string, origin: string): boolean {
+  let from: URL;
+  try {
+    from = new URL(referrer);
+  } catch {
+    return false;
+  }
+  return (
+    from.origin === origin && from.pathname === "/" && !isChartAddress(from)
+  );
+}
+
 /** The map's phone: under this width a spot's link opens its own page. */
 export const PHONE_WIDTH = "(max-width: 720px)";
 

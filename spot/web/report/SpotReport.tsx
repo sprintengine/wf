@@ -1,5 +1,5 @@
 /**
- * A riding place as a spot report: the spots around it in a thin strip, its
+ * A riding place as a spot report: the way back to the Spot finder and its
  * name, then the days pinned at the top, the chosen hour on small cards beside a small satellite picture with the
  * chart's loupe, and the graphs, each with the days along its head and the
  * model tabs and the rows' switches over it (or the table), then any weather
@@ -37,7 +37,11 @@ import { POINT_SOURCE_KM } from "../../../force5/src/pointSource";
 import { rainTint, DRY_MM_PER_HOUR } from "../../../force5/src/rain";
 import { shoreFacing } from "../../../force5/src/shoreFacing";
 import { shoreAngle, type ShoreAngle } from "../../../force5/src/stars";
-import { CHART_HREF, spotHref } from "../../../force5/src/siteNav";
+import {
+  FINDER_HREF,
+  cameFromFinder,
+  spotHref,
+} from "../../../force5/src/siteNav";
 import { LEVEL_LABEL, MET_WARNINGS_PAGE } from "../../../force5/src/warnings";
 import { BEACHES_PAGE } from "../../../force5/src/waterQuality";
 import type { Rider } from "../../../force5/src/stars";
@@ -78,6 +82,7 @@ import {
 } from "../../../shared/web/useSpotCurrents";
 import { createPortal } from "react-dom";
 import {
+  ArrowLeft,
   ArrowRight,
   ChevronLeft,
   ChevronRight,
@@ -156,7 +161,6 @@ import {
   rowRain,
   type ModelSeries,
 } from "./detail";
-import { useNearby, type NearbyReading } from "./nearby";
 import { ClimateSections, useSheltered } from "./ClimateSections";
 import { WAVE_BLEND, waveLeadOrder } from "../../../force5/src/waves";
 import {
@@ -201,6 +205,10 @@ const styles = tv({
   slots: {
     main: "flex flex-col pb-12",
     title: "flex items-center justify-between gap-4 pt-2 pb-2",
+    // The way back and the name: the arrow's glyph on the page's left edge,
+    // its round target reaching out past it.
+    lead: "flex min-w-0 items-center gap-1",
+    back: "-ml-2.5 pointer-coarse:-ml-3",
     name: "m-0 font-display text-big-sm font-semibold text-ink wide:text-big",
     acts: "flex shrink-0 items-center gap-2",
     // The hour's cards: the next good window over the four cards (wind,
@@ -236,18 +244,6 @@ const styles = tv({
       "font-body text-body font-medium text-ink underline underline-offset-4 decoration-line",
       RING,
     ],
-    // The spots around, nearest first, the one you are on first of all.
-    nearRow:
-      "mask-fade-end flex items-center gap-1 overflow-x-auto scrollbar-none py-1.5 pr-6 font-body text-body",
-    near: [
-      "flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 whitespace-nowrap text-ink no-underline",
-      "transition-colors duration-fast hover:bg-sunken",
-      RING,
-    ],
-    nearHere: "bg-inverse font-semibold text-ink-inverse hover:bg-inverse",
-    nearName: "font-medium",
-    nearWind: "text-ink-2 tabular-nums",
-    nearAll: "ml-1 shrink-0",
     // A card a day, as many as the forecast reaches: they share the width
     // while they fit, and scroll sideways past it.
     week: "mask-fade-end relative flex min-w-0 flex-1 gap-2 overflow-x-auto scrollbar-none pr-6",
@@ -691,8 +687,6 @@ export function SpotReport({
   // The wind now as that station measured it, while fresh: the Wind
   // card and a phone's tag at Now both say it, so they never disagree.
   const nowMeasured = useMemo(() => measuredNow(paired, now), [paired, now]);
-  const [firstNow] = useState(now);
-  const nearby = useNearby(forecast.nearby, rider, firstNow);
   // The rows after dark, where the rider has hidden them: from last light
   // to first light at the spot.
   const dark = useMemo(
@@ -1057,15 +1051,15 @@ export function SpotReport({
       <WaveUnitsContext.Provider value={waveUnits}>
         <main className={s.main()}>
           <section className={s.title()}>
-            <div className="grid min-w-0 gap-1">
-              <h1 className={s.name()}>{spot.name}</h1>
-              {point && <PointLine point={point} />}
+            <div className={s.lead()}>
+              <BackToFinder />
+              <div className="grid min-w-0 gap-1">
+                <h1 className={s.name()}>{spot.name}</h1>
+                {point && <PointLine point={point} />}
+              </div>
             </div>
             <div className={s.acts()}>{actions}</div>
           </section>
-          {nearby.length > 0 && (
-            <NearbyStrip here={point ? null : spot} readings={nearby} />
-          )}
           <section className="pt-2" aria-labelledby="the-week">
             <h2 className="sr-only" id="the-week">
               The days ahead
@@ -1392,53 +1386,37 @@ function PointGuide({ point }: { point: ReportPoint }) {
 }
 
 /**
- * The spots around, nearest first, in one thin line at the top of the page:
- * each its name, the wind there now and today's best stars for this rider.
- * The spot you are on is first, on a capsule. A point on the water is no
- * spot, so it has none of its own (`here` null). The line scrolls sideways
- * where it does not fit, the cut-off item at its edge saying there is more.
+ * The way back to the Spot finder, an arrow before the name. From the finder
+ * it steps back in the history, so the list is as the rider left it; from
+ * anywhere else (a shared link, the search, the chart) it is a link to it.
  */
-function NearbyStrip({
-  here,
-  readings,
-}: {
-  here: RidingSpot | null;
-  readings: NearbyReading[];
-}) {
-  const speed = useSpeed();
+function BackToFinder() {
   const s = styles();
   return (
-    <nav className={s.nearRow()} aria-label="Nearby" data-nearby-strip>
-      {here && (
-        <a
-          className={s.near({ className: s.nearHere() })}
-          href={spotHref(here.id)}
-          aria-current="page"
-          data-nearby={here.id}
-        >
-          <span>{here.name}</span>
-        </a>
-      )}
-      {readings.map((r) => (
-        <a
-          key={r.id}
-          className={s.near()}
-          href={spotHref(r.id)}
-          data-nearby={r.id}
-        >
-          <span className={s.nearName()}>{r.name}</span>
-          <span className={s.nearWind()}>
-            {r.windKn === null
-              ? `${r.distanceKm} km`
-              : `${speed.say(r.windKn)} ${speed.unit}`.trim()}
-          </span>
-          {r.best !== null && <Stars n={r.best} size={11} />}
-        </a>
-      ))}
-      <a className={s.link({ className: s.nearAll() })} href={CHART_HREF}>
-        All on the chart
-      </a>
-    </nav>
+    <Button
+      icon
+      variant="quiet"
+      href={FINDER_HREF}
+      className={s.back()}
+      aria-label="Back to the Spot finder"
+      data-back
+      onClick={(event: React.MouseEvent<HTMLAnchorElement>) => {
+        if (
+          event.button !== 0 ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.shiftKey ||
+          event.altKey ||
+          window.history.length < 2 ||
+          !cameFromFinder(document.referrer, window.location.origin)
+        )
+          return;
+        event.preventDefault();
+        window.history.back();
+      }}
+    >
+      <ArrowLeft size={20} strokeWidth={1.75} aria-hidden="true" />
+    </Button>
   );
 }
 

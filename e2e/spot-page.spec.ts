@@ -94,18 +94,24 @@ test("a spot page is a spot report: the name, now, the week, one graph, and the 
   for (const card of ["wind", "waves", "tide", "weather"])
     await expect(hero.locator(`[data-card-${card}]`)).toBeVisible();
   await expect(hero).not.toContainText("Water at the launch");
-  // The nearby spots come after the name, and before the days.
+  // The way back to the Spot finder stands before the name, and nothing
+  // stands between the name and the days: no line of the spots around.
+  await expect(
+    page.getByRole("link", { name: "Back to the Spot finder" }),
+  ).toHaveAttribute("href", "/");
+  await expect(page.getByRole("navigation", { name: "Nearby" })).toHaveCount(0);
   const order = await page.evaluate(() => {
-    const top = (sel: string) =>
-      document.querySelector(sel)!.getBoundingClientRect().top;
+    const box = (sel: string) =>
+      document.querySelector(sel)!.getBoundingClientRect();
     return {
-      name: top("h1"),
-      near: top("[data-nearby-strip]"),
-      days: top("[data-day-card]"),
+      back: box("[data-back]").left,
+      name: box("h1").left,
+      nameFoot: box("h1").bottom,
+      days: box("[data-day-card]").top,
     };
   });
-  expect(order.near).toBeGreaterThan(order.name);
-  expect(order.days).toBeGreaterThan(order.near);
+  expect(order.back).toBeLessThan(order.name);
+  expect(order.days).toBeGreaterThan(order.nameFoot);
   // The week, a card a day, and the graph on one clock.
   const days = page.locator("[data-day-card]");
   await expect.poll(() => days.count()).toBeGreaterThan(2);

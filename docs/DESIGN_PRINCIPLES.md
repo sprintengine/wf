@@ -1913,3 +1913,17 @@ figures say "1.4×". On a phone the tag on the Waves graph's playhead says the
 stars and the face only: the sea's height and period are the rows under it.
 The glyphs are one set for the whole site, in shared/web/readingGlyphs.tsx.
 This replaces the names' column of 2026-11-04.
+
+**2026-12-07 — The spot page's cards say what they are with glyphs.** In the
+same pass for fewer words, the four cards of the hour no longer have a name
+over their figures. Each has the glyph that its row has in the graphs: the
+wind's lines, the waves, the tidal depth, and the cloud and sun for the
+weather. A card with only the sea's temperature keeps the word "Water". The
+phone's Model and rows button is its sliders alone, named for a screen
+reader and on a hover, as the finder's own options are. The count of wave
+models beside a phone's Waves heading is gone, and a desktop still names
+them. The graphs' days are named as the day cards name them: "Today 7",
+"Tue 8", "Wed 9", with the hours of daylight beside them on a desktop. The
+heart that keeps a spot is the heart alone at every width, filled when it
+is kept, as on a phone and on the finder's cards. A point on the open water
+says "nearest spot" rather than "nearest riding spot".

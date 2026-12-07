@@ -1813,3 +1813,26 @@ Waves graph's, the three runs kept apart by space. The waves' rows are named
 in full ("Wave direction", "Wave models"), so no heading is needed. The
 sheet and its button are called Model and rows. A desktop keeps the model
 tabs and the chips over each graph.
+
+**2026-12-07 — The phone's List and Map is the top bar's own button.** In
+the top bar the switch had kept the look it has over the map, a dark pill's
+light grey words, which on the white bar read as a control that is turned
+off, and it stood shorter than the round buttons beside it. In the bar it
+is now an outlined button in ink, at their height, as Chart is on a wider
+screen. Over the map it keeps its dark pill.
+
+**2026-12-07 — About the map says each thing once.** The grey asides beside
+a heading stay where they add a unit or a source ("metres below chart
+datum", "knots", "INT 1") and are gone where they only said the heading
+again ("a pill or a bead", "solid, outlined, dots", "either or both"). The
+key's marks have a hairline between one row and the next and none under the
+last, so an odd mark out leaves no rule under an empty cell, and the
+chart's scale stands on a quiet line of its own under the lede.
+
+**2026-12-07 — An hour card's second line may wrap, and an empty Spot
+section has no card.** On a phone the Waves card cut its second line short,
+losing the sea's direction and the water's temperature; each card's second
+line may now take two lines. Under The spot, when nothing is known about the
+launch, "No survey of the seabed reaches this launch yet." stands bare in
+grey under the heading, as an empty state has no frame; the soft card is
+kept for a depth or a note on the shore.

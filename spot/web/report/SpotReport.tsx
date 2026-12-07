@@ -236,8 +236,10 @@ const styles = tv({
       "flex min-w-0 items-baseline gap-1.5 font-body text-lead font-semibold whitespace-nowrap text-ink tabular-nums rail:text-big-sm",
     cardUnit: "text-body font-medium text-ink-2",
     cardGust: "text-gust-ink",
+    // Up to two lines, so a phone's narrow card keeps the waves' sea and
+    // water temperature rather than cutting them off.
     cardLine:
-      "block min-w-0 truncate font-body text-body whitespace-nowrap text-ink-2 tabular-nums",
+      "min-w-0 line-clamp-2 font-body text-body text-ink-2 tabular-nums",
     line: "font-body text-prose text-ink-2",
     off: "text-pen",
     notices: "pt-9",

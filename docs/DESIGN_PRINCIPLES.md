@@ -1927,3 +1927,11 @@ them. The graphs' days are named as the day cards name them: "Today 7",
 heart that keeps a spot is the heart alone at every width, filled when it
 is kept, as on a phone and on the finder's cards. A point on the open water
 says "nearest spot" rather than "nearest riding spot".
+
+**2026-12-07 — The spot index and the empty pages say less.** The index's
+lead is "149 riding places, by county.", and the count beside each county is
+gone, because the county's card lists its places. An address that names no
+spot says that nothing has that name and that it may have been renamed; its
+two buttons, All places and Chart, are the ways on, so the sentence that
+named them is gone. The missing page's picture is a broken link rather than
+a compass, because the compass is now the direction's glyph.

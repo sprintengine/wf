@@ -4,7 +4,7 @@
  * and the community's missing pages draw (ui/Empty.tsx), so a wrong link looks
  * the same wherever it lands, in the rider's own theme.
  */
-import { Compass } from "lucide-react";
+import { Link2Off } from "lucide-react";
 import { CHART_HREF, FINDER_HREF } from "../../force5/src/siteNav";
 import { MISSING_PAGE_TITLE } from "../../site/shared/pageTitle";
 import { useExactTitle } from "../../shared/web/usePageTitle";
@@ -19,7 +19,9 @@ export default function MissingPage() {
         <Empty
           as="h1"
           title="That page does not exist"
-          icon={<Compass size={24} strokeWidth={1.75} />}
+          // A broken link. Not the compass: that is the direction's glyph
+          // (shared/web/readingGlyphs.tsx).
+          icon={<Link2Off size={24} strokeWidth={1.75} />}
           actions={
             <>
               <Button variant="primary" href={FINDER_HREF}>

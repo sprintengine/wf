@@ -124,6 +124,12 @@
   font-size: 15px;
   color: var(--color-ink-2);
 }
+/* The scale the chart is at, on a quieter line of its own under the lede. */
+.mi-lede .mi-fig {
+  display: block;
+  margin-top: 4px;
+  color: var(--color-ink-muted);
+}
 .mi-main h4 {
   display: flex;
   flex-wrap: wrap;
@@ -171,13 +177,17 @@
   padding: 0;
   list-style: none;
 }
+/* A hairline between one row of marks and the next, none under the last,
+   so an odd mark out leaves no rule under an empty cell. */
 .mi-keys li {
   display: grid;
   grid-template-columns: 54px minmax(0, 1fr);
   gap: 12px;
   align-items: center;
   padding: 8px 0;
-  border-bottom: 1px solid var(--color-line);
+}
+.mi-keys li:nth-child(n + 3) {
+  border-top: 1px solid var(--color-line);
 }
 .mi-spec {
   display: grid;
@@ -699,6 +709,9 @@
   }
   .mi-keys {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .mi-keys li:nth-child(2) {
+    border-top: 1px solid var(--color-line);
   }
   .mi-beside {
     grid-template-columns: 96px minmax(0, 1fr);

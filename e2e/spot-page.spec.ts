@@ -959,8 +959,14 @@ test("Table adds the gust factor, the wave's face and period and the rain, and t
   await page.locator("[data-day-card]").nth(1).click();
   await page.getByRole("button", { name: "Table", exact: true }).click();
   const table = page.locator("[data-hour-table]");
-  await expect(table.locator("thead")).toContainText("Gust factor");
-  await expect(table.locator("thead")).toContainText("Period");
+  await expect(table.locator("thead")).toContainText("Gusts");
+  // The columns a row of the graph has are under its glyph, named by it.
+  await expect(
+    table.locator("thead").getByTitle("Period", { exact: true }),
+  ).toBeAttached();
+  await expect(
+    table.locator("thead").getByTitle("Rain", { exact: true }),
+  ).toBeAttached();
   await expect(table.locator("thead")).toContainText("Face ftWaves ft");
   await expect(table.locator("thead")).toContainText("Rain mm/h");
   await expect(table.locator("[data-gust-cell]").first()).toHaveText(

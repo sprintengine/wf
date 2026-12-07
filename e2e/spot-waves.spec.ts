@@ -469,7 +469,7 @@ test.describe("on a phone", () => {
       /^Now · (★[0-5] · )?\d+( g\d+)? kn$/,
     );
     await expect(page.locator('[data-cursor-tag="waves"]')).toHaveText(
-      /^Now · (★[0-5] · )?(\d+(–\d+)?|under 1) ft face · (\d+|under 1) ft @ \d+ s swell$/,
+      /^Now · (★[0-5] · )?(\d+(–\d+)?|under 1) ft face$/,
     );
     // The hours scroll as one: dragging the waves moves the wind.
     await page

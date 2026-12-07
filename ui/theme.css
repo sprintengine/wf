@@ -966,9 +966,11 @@
   --text-name--line-height: 1;
   --text-name--font-weight: 600;
   --text-name--letter-spacing: -0.025em;
-  --grid-template-columns-graph: 72px minmax(0, 1fr);
-  /* The same on a phone: room for "Direction" in the caption's size. */
-  --grid-template-columns-graph-narrow: 68px minmax(0, 1fr);
+  /* The spot page's graphs: a column of the rows' glyphs, each with the unit
+     of its figures under it, beside the hours. */
+  --grid-template-columns-graph: 44px minmax(0, 1fr);
+  /* The same on a phone, where the hours run under it. */
+  --grid-template-columns-graph-narrow: 36px minmax(0, 1fr);
   /* A notice on one thin line. */
   --grid-template-columns-notice-compact: 24px minmax(0, 1fr) auto auto;
   /* The night on a graph: over the day's card, so it is darker than the day

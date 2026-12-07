@@ -1883,3 +1883,33 @@ since 2026-11-14), and that a tap among close spots "asks which" (it takes
 the nearest since 2026-11-08). It now leads with the ring, drawn as the chart
 draws it, says that the pills and beads are the finder's map's, and says what
 a tap does. The four marks make two even rows.
+
+**2026-12-07 — The spot page's graphs name their rows with glyphs.** The
+owner: "I don't like lots of text in menus or on screens. Even in the
+timeline data bars on spot pages I would prefer use glyphs instead of
+writing like "direction", etc." The column at the left of the Wind and Waves
+graphs named each row in a word, with "kn, gust" under Direction. Each row
+now has a glyph there instead: a star for the stars (the wind's and the
+waves'), lines of wind for the wind, a compass for the direction, a chart's
+line for the models, a cloud and the sun for the sky, a drop for the rain,
+the map's tidal depth for the tide, the chart's feathered arrow for the
+current, waves for the waves and a stopwatch for the period. The compass is
+a ring with a needle, so it never reads as one of its row's own arrows.
+Under a glyph stands the unit that its row's figures need: knots under the
+wind's direction, feet under the waves', millimetres under the rain and the
+current's unit under the current. The swells and the wind sea keep their
+words, one word to a line, because no glyph tells a first swell from a
+second. The column is 44 px wide on a desktop and 36 on a phone (it was 72
+and 68), so the hours have more room.
+
+A glyph is the same wherever its row is named, so a rider learns it once. It
+stands beside the row's name on the switches over a desktop's graphs and in
+a phone's Model and rows sheet. It heads the table's column with the unit,
+where the face, the gusts and the air keep their words because they have no
+row. And it stands beside its name in the key's first group, The rows, which
+is where a rider looks one up. Every glyph keeps its word for a screen reader
+and as a pointer's title. The table's "Gust factor" is "Gusts", since its
+figures say "1.4×". On a phone the tag on the Waves graph's playhead says the
+stars and the face only: the sea's height and period are the rows under it.
+The glyphs are one set for the whole site, in shared/web/readingGlyphs.tsx.
+This replaces the names' column of 2026-11-04.

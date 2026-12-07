@@ -118,7 +118,7 @@ export default function StarsPage() {
       <main className={s.main()} ref={chartRef}>
         <Heading
           level="page"
-          lead="We rate every daylight hour out of five stars, from four numbers: ours, unless you have made them your own in Settings, from the site menu."
+          lead="We rate every daylight hour out of five stars."
         >
           How the stars work
         </Heading>
@@ -178,24 +178,23 @@ export default function StarsPage() {
           <Heading id="forecast">One forecast, your choice</Heading>
           <p className={s.p()}>
             Every hour is rated from the wind, gust and direction of the model
-            you pick to see, on the map and here, or from the blend of them all
-            if you pick Blend. Unless you pick another that is HARMONIE, Met
-            &Eacute;ireann&rsquo;s 2 km model, for as far as its run reaches
-            (about two and a half days). Past the end of any model&rsquo;s run
-            ECMWF takes over, which runs fifteen days.
+            you pick, or from the blend of them all. Unless you pick another,
+            that is HARMONIE, Met &Eacute;ireann&rsquo;s 2 km model, as far as
+            its run reaches (about two and a half days). Past the end of any
+            model&rsquo;s run, ECMWF takes over, which runs fifteen days.
           </p>
           <p className={s.p()}>
             Your stars now come from{" "}
             <b className="font-semibold" data-stars-from-text>
               {leadText(starsFromAt(rider.starsFrom))}
             </b>
-            . Change the model above, where its name is, or in Settings: it is
-            the same choice everywhere.
+            . Change the model above or in Settings: it is the same choice
+            everywhere.
           </p>
           <p className={s.p()}>
-            The other models are still shown: as faint ticks against your range
-            in each hour&rsquo;s card, and as how far the models agree. That is
-            context. It never changes the stars.
+            The other models are still shown, as faint ticks against your range
+            in each hour&rsquo;s card and as how far the models agree. They
+            never change the stars.
           </p>
         </section>
 
@@ -205,8 +204,8 @@ export default function StarsPage() {
             The stars come from four numbers: too light, the two ends of the
             sweet spot, and too much, in gusts. Ours are {OURS.wind.min},{" "}
             {OURS.wind.sweetLow}&ndash;{OURS.wind.sweetHigh} and {OURS.wind.max}{" "}
-            knots, and everyone starts from them. Move them in {settings}, from
-            the site menu, and the stars are your own.
+            knots, and everyone starts from them. Move them in {settings} and
+            the stars are your own.
           </p>
           <BandTable rider={rider} />
           <p className={s.p()}>

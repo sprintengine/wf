@@ -129,8 +129,13 @@ const useMyLocation = async (page: Page) => {
 /** Under the width for the list beside the map: the list, from the map. */
 const toList = async (page: Page) => {
   const views = page.locator("[data-view-switch]");
-  const list = views.getByRole("button", { name: "List" });
-  if (await list.count()) await list.click();
+  // The switch is drawn only once the finder has its forecast, which can be
+  // after the page has loaded. Wait for it before reading which view it
+  // offers: read too soon, it is not there, and the list is never opened.
+  const button = views.getByRole("button", { name: /^(List|Map)$/ });
+  await expect(button).toBeVisible({ timeout: 30000 });
+  // It names the view that it leads to: "list" while the map is shown.
+  if ((await button.getAttribute("data-view")) === "list") await button.click();
   await expect(views.getByRole("button", { name: "Map" })).toBeVisible();
 };
 const cards = (page: Page) => page.locator("[data-spot-card]");

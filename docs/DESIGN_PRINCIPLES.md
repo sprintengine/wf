@@ -1848,3 +1848,19 @@ On a phone the table showed the hour, the stars, the wind and its direction,
 and cut off the rest at the page's edge with nothing to say that it scrolled.
 It now runs out to the screen's edge, so the next column shows that there is
 more, and the hour holds still at the left while the rest is scrolled.
+
+**2026-12-07 — A spot's card on the chart, and its peek on a phone, are
+lines with no names.** The card had a column of small grey names (Wind,
+Waves, Weather, Tide) beside figures that already say what they are, a row of
+five dots for no wave stars and another for no wind stars, and the hour in
+words that the scrub bar or the strip of hours says just below. It is now
+the name and the county, then a line each: the wind's arrow, the wind and the
+gust; the wave's face and, under it, the swell; the sky's glyph and the air;
+and the tide's glyph with "Rising tide, high 14:20". The wind's stars stand at
+the end of the wind's line and the wave stars at the end of the waves', each
+only where the hour earns some, or would but for the gusts or the shore; an
+hour with none says "No stars" (or "Dark") once, on the wind's line. A line
+with nothing to show says what is missing in words ("Waves not known", "No
+sea waves here", "No tide here"). The hour is not said on the card. This
+replaces the rows and the foot of the peek of 2026-11-09 and the card of
+2026-11-14.

@@ -266,8 +266,13 @@ test("a pill tapped turns light and peeks; tapped again it opens its spot", asyn
   await expect(
     page.locator(`.spot-marker.sel[data-spot-id="${id}"]`),
   ).toHaveCount(1);
-  for (const row of ["Wind", "Waves", "Weather", "Tide"])
-    await expect(peek(page).getByText(row, { exact: true })).toBeVisible();
+  // A line each for the wind, waves, weather and tide, with no names: each
+  // says what it is by its glyph, unit or words.
+  for (const line of ["wind", "waves", "weather", "tide"])
+    await expect(
+      peek(page).locator(`[data-peek-line="${line}"]`),
+    ).toBeVisible();
+  await expect(peek(page).locator("dt")).toHaveCount(0);
   // A small card, its name the link, and no words about tapping.
   await expect(peek(page).locator("a")).toHaveCount(1);
   await expect(peek(page).locator("[data-peek-open]")).toHaveAttribute(

@@ -36,14 +36,14 @@ test("in Force a chosen spot's card reads the force and the loupe draws its glyp
 }) => {
   await inForce(page);
   await chooseSpot(page, "brandon");
-  // The card's wind at the hour is a force, F0 to F12; no knots.
+  // The card's wind at the hour, on its wind line, is a force, F0 to F12;
+  // no knots.
   const card = spotCard(page);
-  await expect(card).toContainText(/Wind\s*F\d{1,2}(?!\d)/, {
+  const wind = card.locator('[data-peek-line="wind"]');
+  await expect(wind).toContainText(/F\d{1,2}(?!\d)/, {
     timeout: 30000,
   });
-  const force = Number(
-    /Wind\s*F(\d{1,2})/.exec((await card.textContent())!)![1],
-  );
+  const force = Number(/F(\d{1,2})/.exec((await wind.textContent())!)![1]);
   expect(force).toBeGreaterThanOrEqual(0);
   expect(force).toBeLessThanOrEqual(12);
   await expect(card).not.toContainText(/\d ?kn\b/);
@@ -57,9 +57,12 @@ test("in Force a chosen spot's card reads the force and the loupe draws its glyp
   // Kept on reload.
   await page.reload();
   await chooseSpot(page, "brandon");
-  await expect(spotCard(page)).toContainText(/Wind\s*F\d{1,2}(?!\d)/, {
-    timeout: 30000,
-  });
+  await expect(spotCard(page).locator('[data-peek-line="wind"]')).toContainText(
+    /F\d{1,2}(?!\d)/,
+    {
+      timeout: 30000,
+    },
+  );
 });
 
 test("in Force the spot page's figures are forces, written F4", async ({

@@ -13,13 +13,14 @@ import type { Spot } from "../force5/src/weather";
 import { Button } from "../ui/Button";
 import { Link } from "../ui/Link";
 import { StarGlyphs } from "../ui/StarGlyphs";
-import { hourWords } from "./stripHours";
+import { TidalDepthGlyph } from "./chartGlyphs";
 import type { PlaceHour } from "./ratings";
 import { clock } from "./strip";
 
 /**
  * The tide at an hour from a place's high and low waters: which way it is
- * going and the next turn ("Rising, high 14:20"), or null with none known.
+ * going and the next turn ("Rising tide, high 14:20"), or null with none
+ * known. It names the tide, as the card's line has no name beside it.
  */
 export function tideWords(
   tides: readonly TideEvent[],
@@ -27,10 +28,10 @@ export function tideWords(
 ): string | null {
   const next = tides.find((t) => Date.parse(t.time) > time);
   if (!next) return null;
-  return `${next.kind === "high" ? "Rising" : "Falling"}, ${next.kind} ${clock(Date.parse(next.time))}`;
+  return `${next.kind === "high" ? "Rising" : "Falling"} tide, ${next.kind} ${clock(Date.parse(next.time))}`;
 }
 
-/** The wind's row: the arrow, the wind with its unit, and the gust after it. */
+/** The wind's line: the arrow, the wind with its unit, and the gust after it. */
 function windParts(reading: PillReading, units: Units) {
   const parts = pillContent(
     "none",
@@ -43,7 +44,7 @@ function windParts(reading: PillReading, units: Units) {
 }
 
 /**
- * The waves' row: the arrow and the wave's face, as the pill has them, said
+ * The waves' line: the arrow and the wave's face, as the pill has them, said
  * as a face ("3–4 ft face"); the sea's period goes with its height on the
  * line under it.
  */
@@ -54,23 +55,32 @@ function waveParts(reading: PillReading, units: Units, waveUnits: WaveUnits) {
     : parts;
 }
 
-/** One row's figures, drawn as the pills draw them (force5/src/pillContent.ts). */
+/** One line's figures, drawn as the pills draw them (force5/src/pillContent.ts). */
 function Figures({ html }: { html: string }) {
-  return html ? (
-    <span className="sp-fig" dangerouslySetInnerHTML={{ __html: html }} />
-  ) : (
-    <span className="sp-none">Not known</span>
-  );
+  return <span className="sp-fig" dangerouslySetInnerHTML={{ __html: html }} />;
+}
+
+/** What a line says when there is nothing to show: quiet, and in words. */
+function None({ children }: { children: string }) {
+  return <span className="sp-none">{children}</span>;
 }
 
 /**
  * One spot at the hour the map shows, where no list stands beside the map:
- * its name, a link to its page, then its wind, waves, weather and tide, and
- * its stars. On the phone it is a small peek above the dock, opened by a tap
+ * its name, a link to its page, then a line each for its wind, waves, weather
+ * and tide. On the phone it is a small peek above the dock, opened by a tap
  * on a pill, whose second tap opens the spot (`peek`); on the full chart,
  * wider than a phone, a card beside the ring tapped, a small pointer at it
  * (`card`, placed by force5/src/cardPlace.ts), never over it. The figures are
  * the pills' own, so the card and the finder's pills read alike.
+ *
+ * No line has a name: each says what it is by its arrow and unit, its sky's
+ * glyph, or its words ("ft face", "Rising tide"), and a line with nothing to
+ * show says what is missing in words. The wind's stars stand at the end of
+ * the wind's line and the wave stars at the end of the waves', each only where
+ * the hour earns some, or would but for the gusts or the shore; an hour with
+ * no wind stars says so in words, once. The hour itself is not said: it is
+ * over the strip of hours or the scrub bar, just below.
  */
 const SpotPeek = forwardRef<
   HTMLDivElement,
@@ -81,7 +91,6 @@ const SpotPeek = forwardRef<
     tides: readonly TideEvent[];
     /** The hour shown. */
     time: number | null;
-    now: number;
     units: Units;
     waveUnits: WaveUnits;
     kind: "peek" | "card";
@@ -99,7 +108,6 @@ const SpotPeek = forwardRef<
     reading,
     tides,
     time,
-    now,
     units,
     waveUnits,
     kind,
@@ -124,6 +132,7 @@ const SpotPeek = forwardRef<
         })
       : null;
   const tide = time === null ? null : tideWords(tides, time);
+  const weatherKnown = reading.air !== null || reading.sky !== null;
   return (
     <div
       ref={ref}
@@ -152,62 +161,67 @@ const SpotPeek = forwardRef<
           <X size={16} strokeWidth={1.75} aria-hidden="true" />
         </Button>
       </div>
-      <dl className="sp-rows">
-        <dt>Wind</dt>
-        <dd>
-          <Figures html={pillHtml(windParts(reading, units))} />
-        </dd>
-        <dt>Waves</dt>
-        <dd className={sea && !reading.inland ? "sp-waves" : undefined}>
+      <ul className="sp-lines">
+        <li data-peek-line="wind">
+          {reading.windKn === null ? (
+            <None>Wind not known</None>
+          ) : (
+            <Figures html={pillHtml(windParts(reading, units))} />
+          )}
+          {stars && (stars.stars > 0 || stars.potential > stars.stars) ? (
+            <StarGlyphs
+              stars={stars.stars}
+              potential={stars.potential}
+              size={12}
+              className="sp-stars"
+            />
+          ) : hour && reading.windKn !== null ? (
+            <span className="sp-stars sp-none">
+              {hour.daylight ? "No stars" : "Dark"}
+            </span>
+          ) : null}
+        </li>
+        <li data-peek-line="waves" className={sea ? "sp-waves" : undefined}>
           {reading.inland ? (
-            <span className="sp-none">None inland</span>
+            <None>No sea waves here</None>
+          ) : !sea ? (
+            <None>Waves not known</None>
           ) : (
             <>
               <Figures html={pillHtml(waveParts(reading, units, waveUnits))} />
-              {waves && (
+              {waves && (waves.stars > 0 || waves.potential > waves.stars) && (
                 <StarGlyphs
                   stars={waves.stars}
                   potential={waves.potential}
                   size={10}
                   waves
-                  className="sp-wave-stars"
+                  className="sp-stars"
                 />
               )}
-              {sea && (
-                <span className="sp-swell" data-peek-swell>
-                  {swellText(sea.height, sea.period, waveUnits)}
-                </span>
-              )}
+              <span className="sp-swell" data-peek-swell>
+                {swellText(sea.height, sea.period, waveUnits)}
+              </span>
             </>
           )}
-        </dd>
-        <dt>Weather</dt>
-        <dd>
-          <Figures html={pillHtml(pillContent("weather", reading, units))} />
-        </dd>
-        <dt>Tide</dt>
-        <dd>
-          {tide ? (
-            <span>{tide}</span>
+        </li>
+        <li data-peek-line="weather">
+          {weatherKnown ? (
+            <Figures html={pillHtml(pillContent("weather", reading, units))} />
           ) : (
-            <span className="sp-none">No tide here</span>
+            <None>Weather not known</None>
           )}
-        </dd>
-      </dl>
-      <div className="sp-foot">
-        {stars ? (
-          <StarGlyphs
-            stars={stars.stars}
-            potential={stars.potential}
-            size={12}
-          />
-        ) : (
-          <span className="sp-none">
-            {hour && !hour.daylight ? "Dark" : "No stars"}
-          </span>
-        )}
-        {time !== null && <em>{hourWords(time, now)}</em>}
-      </div>
+        </li>
+        <li data-peek-line="tide">
+          {tide ? (
+            <span className="sp-fig">
+              <TidalDepthGlyph size={16} strokeWidth={1.75} />
+              {tide}
+            </span>
+          ) : (
+            <None>No tide here</None>
+          )}
+        </li>
+      </ul>
     </div>
   );
 });

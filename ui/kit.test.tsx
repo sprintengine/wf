@@ -396,16 +396,29 @@ describe("the flat kit's shapes", () => {
     }
   });
 
-  it("a chip is a soft capsule a press fills in ink", () => {
+  it("a chip is a capsule outlined off, and filled in a soft grey with ink words in semibold on", () => {
     const chip = words(chipStyles().base());
     for (const name of [
       "rounded-full",
-      "bg-well",
       "font-body",
+      "border",
+      "border-line",
+      "bg-transparent",
+      "text-ink-2",
+      "font-medium",
+      "not-disabled:hover:bg-well",
+      "aria-pressed:border-transparent",
+      "aria-pressed:bg-line",
+      "aria-pressed:text-ink",
+      "aria-pressed:font-semibold",
+    ])
+      expect(chip, name).toContain(name);
+    // On is a soft fill, not the ink fill of a filled action.
+    for (const name of [
       "aria-pressed:bg-inverse",
       "aria-pressed:text-ink-inverse",
     ])
-      expect(chip, name).toContain(name);
+      expect(chip, name).not.toContain(name);
     expect(chip).toContain(RING.split(" ")[0]);
   });
 
@@ -523,7 +536,6 @@ describe("the flat kit's shapes", () => {
     expect(words(cardStyles({ kind: "float" }))).not.toContain("on-card");
     for (const [name, classes] of [
       ["soft button", buttonStyles({ variant: "soft" })],
-      ["chip", chipStyles().base()],
       ["tag", tagStyles()],
       ["segmented", segmentedStyles().base()],
       ["field", controlStyles().box()],
@@ -534,6 +546,10 @@ describe("the flat kit's shapes", () => {
       expect(words(classes), name).toContain("bg-well");
       expect(words(classes), name).not.toContain("bg-sunken");
     }
+    // A chip is outlined, with no fill of its own: the well is its hover.
+    const chip = words(chipStyles().base());
+    expect(chip).toContain("not-disabled:hover:bg-well");
+    expect(chip.some((c) => c.endsWith("bg-sunken"))).toBe(false);
   });
 
   it("a switch is a flat track that fills in ink when on", () => {
@@ -707,7 +723,7 @@ describe("states", () => {
     expect(words(chipStyles().base())).toEqual(
       expect.arrayContaining([
         "pointer-coarse:before:absolute",
-        "pointer-coarse:before:-inset-y-1.5",
+        "pointer-coarse:before:-inset-y-1.75",
       ]),
     );
     expect(words(segmentedStyles().item())).toEqual(

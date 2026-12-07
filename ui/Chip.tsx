@@ -3,8 +3,12 @@ import type { ButtonHTMLAttributes, ReactNode, Ref } from "react";
 import { DISABLED, RING, tv, type VariantProps } from "./tv";
 
 /*
- * A choice you can press: a soft capsule, filled in ink when it is on. Never
- * in capitals. A word that only describes something is a Tag, not a Chip.
+ * A choice you can press: a capsule outlined in a hairline when it is off,
+ * and filled in a soft grey with its words in ink and semibold when it is on
+ * (the ruling of 2026-12-07). On is said by the fill against the outline and
+ * by the weight, never by the colour alone, and `aria-pressed` with them.
+ * Never in capitals. A word that only describes something is a Tag, not a
+ * Chip.
  *
  * `lit` is the map's layer chips alone (the ruling of 2026-11-07): off, a
  * ghost, no edge and no fill, its line icon and its word muted; on, it glows
@@ -15,14 +19,14 @@ import { DISABLED, RING, tv, type VariantProps } from "./tv";
 export const chipStyles = tv({
   slots: {
     base: [
-      "inline-flex h-control-sm shrink-0 cursor-pointer items-center gap-1.5 rounded-full border-0 bg-well px-3",
-      "font-body text-body font-medium whitespace-nowrap text-ink",
+      "inline-flex h-control-sm shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3",
+      "font-body text-body font-medium whitespace-nowrap",
       "relative touch-manipulation transition-colors duration-fast",
       // A thumb's reach on a touch screen: a band to touch height across it,
-      // so the row keeps its size and nothing around it moves.
-      "pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:-inset-y-1.5",
-      "not-disabled:hover:bg-line",
-      "aria-pressed:bg-inverse aria-pressed:text-ink-inverse not-disabled:aria-pressed:hover:bg-inverse",
+      // so the row keeps its size and nothing around it moves. The band is
+      // laid from inside the 1px edge, so it reaches 7px past each side to
+      // make 44px.
+      "pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:-inset-y-1.75",
       RING,
       DISABLED,
     ],
@@ -31,7 +35,19 @@ export const chipStyles = tv({
   },
   variants: {
     variant: {
-      soft: {},
+      /*
+       * Off, the hairline round it and its words in the second ink, the
+       * control's grey under the pointer. On, the hairline's grey fills it,
+       * its edge goes and its words are in ink and semibold. Under the
+       * pointer it stays as it is, so the grey of a hover is never taken
+       * for on.
+       */
+      soft: {
+        base: [
+          "border-line bg-transparent text-ink-2 not-disabled:hover:bg-well",
+          "aria-pressed:border-transparent aria-pressed:bg-line aria-pressed:font-semibold aria-pressed:text-ink not-disabled:aria-pressed:hover:bg-line",
+        ],
+      },
       lit: {
         base: [
           "group border border-transparent bg-transparent pl-2.5 text-ink-muted",

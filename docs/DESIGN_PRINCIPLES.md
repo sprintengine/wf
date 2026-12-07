@@ -27,10 +27,11 @@ it removes it. In the kit it is `<Button variant="primary">`, filled in ink
 Everything else that can be pressed is outlined (the default), soft (a grey
 fill, a second action in a card) or quiet (no edge until the pointer is over
 it). Over moving water this is not timidity: a screen of filled buttons over
-the map is unreadable. A pressed toggle or chip is filled in ink as well as
-marked `aria-pressed`, and that is not a second filled action. The map's
-layer chips alone glow in their layer's colour instead (`Chip variant="lit"`,
-2026-11-07).
+the map is unreadable. A pressed toggle is filled in ink as well as
+marked `aria-pressed`, and that is not a second filled action. A pressed chip
+is quieter: it is filled in a soft grey with its words in ink and semibold,
+where an off chip is outlined (2026-12-07). The map's layer chips alone glow
+in their layer's colour instead (`Chip variant="lit"`, 2026-11-07).
 
 A destructive confirmation is a dialog, a view of its own, and its answer is
 `variant="danger"`, red words in an outlined button, because what it confirms
@@ -1998,3 +1999,21 @@ phone's Settings had none already: Save is in its head by the close button.
 This reverses the part of the ruling of 2026-10-26 that named Cancel among
 the ways to keep nothing. The owner was asked and chose it today ("use your
 recommendation and go for it").
+
+**2026-12-07 — A pressed chip is quieter.** On a desktop the spot page's
+graphs have a row of switches over each graph, and five or six of them were
+on at once, each filled in ink: they were the loudest thing on the page. A
+chip that is on is now filled in a soft grey, the hairline's grey, with no
+edge and its words in ink and semibold. A chip that is off has no fill, a
+hairline round it and its words in the second ink at medium weight, and it
+takes the control's grey under the pointer. So on is told from off by the
+fill against the outline and by the weight, and not by colour alone; a chip
+that is on stays as it is under the pointer, so a hover is never taken for
+on. The words read at 14.6:1 on the fill in white and 12.9:1 in dark, and
+off at 11.3:1 and 11.9:1. Pressing a chip moves its width by less than a
+pixel. This is every chip of the kit's default kind: the spot page's row
+switches, the finder's fewest stars, and the marketplace's and the
+community's chips where those sections are switched on. The map's layer
+chips (`lit`), the segmented control and a pressed button are as they were.
+The owner was asked and chose it today ("use your recommendation and go for
+it").

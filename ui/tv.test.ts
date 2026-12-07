@@ -455,8 +455,10 @@ describe("ui/Chip.tsx: the lit chip", () => {
       "duration-fast",
     ])
       expect(base.split(" "), name).toContain(name);
-    // The soft chip's ink fill is gone from a lit one.
-    expect(base).not.toContain("aria-pressed:bg-inverse");
+    // The soft chip's outline and grey fill are not a lit one's.
+    expect(base.split(" ")).not.toContain("border-line");
+    expect(base.split(" ")).not.toContain("aria-pressed:bg-line");
+    expect(base.split(" ")).not.toContain("aria-pressed:font-semibold");
     expect(base.split(" ")).not.toContain("bg-well");
     const css = build(["aria-pressed:bg-glow-wind/20", "duration-fast"]);
     expect(css).toMatch(/var\(--color-glow-wind\) 20%/);

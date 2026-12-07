@@ -116,6 +116,7 @@ import {
   type Fold,
 } from "../../../shared/web/afterDark";
 import { RatingTip } from "../../../ui/RatingTip";
+import { ReadingGlyph, type Reading } from "../../../shared/web/readingGlyphs";
 import { starsText } from "../../../force5/src/stars";
 import { waveStars, type WaveRating } from "../../../force5/src/waveStars";
 import {
@@ -334,12 +335,15 @@ const styles = tv({
       "pointer-events-none absolute top-1 z-1 -translate-x-1/2 rounded-full bg-sunken px-1.5 py-0.5 font-body text-label font-semibold whitespace-nowrap text-now",
     // The two arrows at the strip's end that move the hours a day at a time.
     arrows: "flex shrink-0 items-center gap-0.5 max-wide:hidden",
-    // A band's name, in a strip as tall as its band.
+    // A band's glyph, in a strip as tall as its band, the unit of its
+    // figures under it; a band with no glyph (a swell, the wind sea) gives
+    // its name, a word to a line.
     glBand: "absolute inset-x-0",
+    glGlyph: "flex h-4 items-center pl-1.5 text-ink-2 wide:pl-3",
     glUnit:
-      "block h-4 pl-1.5 font-body text-caption leading-4 font-normal whitespace-nowrap text-ink-muted wide:pl-4",
+      "block h-4 pl-1.5 font-body text-caption leading-4 font-normal whitespace-nowrap text-ink-muted wide:pl-3",
     glName: [
-      "block h-4 pl-1.5 font-body text-caption leading-4 font-medium whitespace-nowrap text-ink-muted wide:pl-4",
+      "block pl-1.5 font-body text-caption leading-4 font-medium text-ink-muted wide:pl-3",
     ],
     // Sideways through the hours without a bar drawn over them: a wheel, a
     // drag, the arrows in the head or the strip of days moves them. The
@@ -391,6 +395,7 @@ const styles = tv({
     kList: "m-0 grid list-none gap-1.5 p-0",
     kItem: "flex min-w-0 items-start gap-2.5",
     kMark: "mt-0.5 h-3 w-5 shrink-0 overflow-visible",
+    kGlyph: "flex h-4 w-5 shrink-0 items-center text-ink-2",
     kWords: "min-w-0",
     kFigure:
       "ml-auto min-w-6 pl-2 text-right font-semibold text-ink tabular-nums",
@@ -402,7 +407,9 @@ const styles = tv({
     scrolled: "w-max min-w-full pr-4 wide:pr-0",
     table:
       "w-full border-collapse overflow-clip rounded-surface bg-sunken on-card font-body text-body tabular-nums",
-    th: "px-3 pt-2.5 pb-2 text-left font-medium whitespace-nowrap text-ink-muted",
+    th: "px-3 pt-2.5 pb-2 text-left align-middle font-medium whitespace-nowrap text-ink-muted",
+    // A column's glyph and the unit of its figures, on one line.
+    thGlyph: "inline-flex items-center gap-1.5",
     td: "border-0 border-t border-line px-3 py-1 whitespace-nowrap pointer-coarse:py-1.5",
     hour: "sticky left-0 bg-sunken",
     // The wing the hour would take, beside its stars, where there is room.
@@ -418,6 +425,10 @@ const styles = tv({
     // A phone's sheet of the model and the rows: three runs of rows, kept
     // apart by space.
     sheetPart: "grid gap-4",
+    // A row's name in the sheet, after the glyph the graph draws for it; a
+    // row with no glyph keeps the glyph's room, so the names stand in line.
+    sheetName: "inline-flex items-center gap-3",
+    sheetNoGlyph: "inline-block size-4.5 shrink-0",
     // The tide switch, small, over the picture's corner.
     tideSwitch: "absolute top-2 left-2 z-1 shadow-float",
     gd: "rounded-surface bg-sunken on-card p-4 wide:px-5",
@@ -441,6 +452,23 @@ const styles = tv({
 const SHEET_NAMES: Partial<Record<SpotRowKey, string>> = {
   wdir: "Wave direction",
   wmodels: "Wave models",
+};
+/**
+ * Each row's glyph beside its name on its switch (a chip over a desktop's
+ * graph, a row of the phone's sheet), the glyph the graph's column draws for
+ * it. The swells have none: their name stands alone.
+ */
+const ROW_GLYPH: Partial<Record<SpotRowKey, Reading>> = {
+  stars: "stars",
+  dir: "direction",
+  models: "models",
+  sky: "sky",
+  rain: "rain",
+  tide: "tide",
+  current: "current",
+  wstars: "stars",
+  wdir: "direction",
+  wmodels: "models",
 };
 /** The models a rider reads, by name: the blend first, then each model. */
 const MODEL_NAMES = Object.fromEntries(
@@ -943,6 +971,7 @@ export function SpotReport({
           key={key}
           pressed={rowsOn[key]}
           onClick={() => switchRow(key)}
+          icon={ROW_GLYPH[key] && <ReadingGlyph of={ROW_GLYPH[key]} />}
           data-row-switch={key}
         >
           {name}
@@ -964,7 +993,19 @@ export function SpotReport({
       {list.map(([key, name]) => {
         const full = SHEET_NAMES[key] ?? name;
         return (
-          <SettingRow key={key} name={full}>
+          <SettingRow
+            key={key}
+            name={
+              <span className={s.sheetName()}>
+                {ROW_GLYPH[key] ? (
+                  <ReadingGlyph of={ROW_GLYPH[key]} size={18} />
+                ) : (
+                  <span className={s.sheetNoGlyph()} />
+                )}
+                {full}
+              </span>
+            }
+          >
             <Switch
               checked={rowsOn[key]}
               onChange={() => switchRow(key)}
@@ -2050,6 +2091,20 @@ const WIND_NAME: Record<WindBand, string> = {
   tide: "Tide",
   current: "Current",
 };
+/**
+ * Each wind band's glyph in the names' column, in place of its name, which
+ * the glyph keeps for a screen reader and a hover (shared/web/readingGlyphs).
+ */
+const WIND_GLYPH: Record<WindBand, Reading> = {
+  stars: "stars",
+  wind: "wind",
+  dir: "direction",
+  blend: "models",
+  sky: "sky",
+  rain: "rain",
+  tide: "tide",
+  current: "current",
+};
 
 /**
  * The waves' bands: the wave stars as pips in their green, as the wind's
@@ -2082,6 +2137,18 @@ const WAVE_NAME: Record<WaveBand, string> = {
   period: "Period",
   wblend: "Models",
   ...(Object.fromEntries(PART_ROWS) as Record<PartRow, string>),
+};
+/**
+ * Each wave band's glyph, as the wind's. The swells and the wind sea keep
+ * their words: no glyph tells a first swell from a second, or either from
+ * the sea the wind raises.
+ */
+const WAVE_GLYPH: Partial<Record<WaveBand, Reading>> = {
+  wstars: "stars",
+  waves: "waves",
+  wdir: "direction",
+  period: "period",
+  wblend: "models",
 };
 
 /** An arrow pointing up, turned to a bearing: the wind's, the sea's, the water's. */
@@ -3078,7 +3145,7 @@ function Graph({
   const waveAt = waves && shownAt >= 0 ? waves.rows[shownAt] : null;
   /**
    * A phone's tag says the row's reading after its hour: its stars, then the
-   * wind or the waves.
+   * wind or the wave's face.
    */
   const tagReading = (at: Section, r: SpotRow): string => {
     const n = !r.hour.daylight
@@ -3099,7 +3166,8 @@ function Graph({
       const w = waves?.rows[i];
       const face = waveFaces[i];
       if (!w || w.heightM === null || !face) return "";
-      return `${heights.face(face)} · ${heights.swell(w.heightM, w.periodS)}`;
+      // The face alone: the sea's height and period are the rows under it.
+      return heights.face(face);
     }
     const atNow = r === rowAt(rows, now) ? nowMeasured : null;
     const kn = atNow ? atNow.reading.windKn : r.hour.wind?.wind_kn;
@@ -3969,8 +4037,15 @@ function Graph({
                           ? y + 20
                           : y + Math.min(h, 40) / 2,
                 [y, h],
-                band === "dir" && speed.unit ? `${speed.unit}, gust` : null,
+                band === "dir" && speed.unit
+                  ? speed.unit
+                  : band === "rain"
+                    ? "mm"
+                    : band === "current"
+                      ? unitLabel(currentUnits(units))
+                      : null,
                 lower.open[band] ?? 1,
+                WIND_GLYPH[band],
               ];
             })}
           />
@@ -4327,6 +4402,7 @@ function Graph({
                   [y, h],
                   band === "wdir" ? heights.unit : null,
                   waveStack.open[band] ?? 1,
+                  WAVE_GLYPH[band],
                 ];
               })}
             />
@@ -4393,6 +4469,30 @@ function Graph({
         data-disclosure="key"
       >
         <div className={s.legend()} data-legend>
+          {/* The glyph each row of the graphs is named by, beside its name:
+              where a rider looks one up. Only the rows that are drawn. */}
+          <KeyGroup name="The rows" data-glyph-legend>
+            {(
+              [
+                ["stars", "Stars", !!ROW.stars || !!waveStack?.at.wstars],
+                ["wind", "Wind", true],
+                ["direction", "Direction", !!ROW.dir || !!waveStack?.at.wdir],
+                ["models", "Models", !!ROW.blend || !!waveStack?.at.wblend],
+                ["sky", "Sky", !!ROW.sky],
+                ["rain", "Rain", !!ROW.rain],
+                ["tide", "Tide", !!ROW.tide],
+                ["current", "Current", !!ROW.current],
+                ["waves", "Waves", !!waveStack?.at.waves],
+                ["period", "Period", !!waveStack?.at.period],
+              ] as const
+            )
+              .filter(([, , drawn]) => drawn)
+              .map(([glyph, name]) => (
+                <KeyItem key={glyph} glyph={glyph} data-glyph-key={glyph}>
+                  {name}
+                </KeyItem>
+              ))}
+          </KeyGroup>
           <KeyGroup name="Wind">
             <KeyItem mark="wind">Wind, an hour a bar</KeyItem>
             <KeyItem mark="gust">Gust</KeyItem>
@@ -4563,7 +4663,7 @@ const EDGE_FADE = 12;
  * The band names' column on a phone, as the theme's `graph-narrow`: the hours
  * run under it and start this far in, clear of it.
  */
-const NAMES_NARROW = 68;
+const NAMES_NARROW = 36;
 /** How far the hours move one way before the names fold or come back. */
 const FOLD_AFTER = 4;
 /** A day has to show this many pixels to count as in view, on the strip. */
@@ -4598,6 +4698,7 @@ function BandNames({
     readonly [number, number],
     (string | null)?,
     number?,
+    Reading?,
   ])[];
 }) {
   const s = styles();
@@ -4607,7 +4708,7 @@ function BandNames({
         className={s.glSlide({ className: folded && "-translate-x-full" })}
         data-band-names={folded ? "folded" : "shown"}
       >
-        {bands.map(([name, middle, [y, h], unit, open = 1]) => (
+        {bands.map(([name, middle, [y, h], unit, open = 1, glyph]) => (
           // Cut to the band's open share as it opens or folds, and fading.
           <div
             key={name}
@@ -4621,9 +4722,15 @@ function BandNames({
             }}
           >
             <div style={{ paddingTop: middle - 8 - y }}>
-              <span className={s.glName()} data-band-name={name}>
-                {name}
-              </span>
+              {glyph ? (
+                <span className={s.glGlyph()} data-band-name={name}>
+                  <ReadingGlyph of={glyph} name={name} />
+                </span>
+              ) : (
+                <span className={s.glName()} data-band-name={name}>
+                  {name}
+                </span>
+              )}
               {unit && <span className={s.glUnit()}>{unit}</span>}
             </div>
           </div>
@@ -4765,6 +4872,7 @@ function KeyGroup({
   children: React.ReactNode;
   "data-models-legend"?: boolean;
   "data-wave-models-legend"?: boolean;
+  "data-glyph-legend"?: boolean;
 }) {
   const s = styles();
   return (
@@ -4788,6 +4896,7 @@ function KeyGroup({
  */
 function KeyItem({
   mark,
+  glyph,
   hue,
   stroke,
   dashed = false,
@@ -4796,6 +4905,8 @@ function KeyItem({
   ...data
 }: {
   mark?: KeyMarkKind;
+  /** A row's glyph, as the graph's column draws it, in place of a mark. */
+  glyph?: Reading;
   hue?: string;
   stroke?: string;
   dashed?: boolean;
@@ -4803,31 +4914,38 @@ function KeyItem({
   children: React.ReactNode;
   "data-model-key"?: string;
   "data-measured-key"?: boolean;
+  "data-glyph-key"?: string;
 }) {
   const s = styles();
   return (
     <li className={s.kItem()} {...data}>
-      <svg
-        className={s.kMark()}
-        viewBox="0 0 20 12"
-        aria-hidden="true"
-        data-key-mark={mark ?? "model"}
-      >
-        {mark ? (
-          <KeyMark mark={mark} />
-        ) : (
-          // A model's own line, in its hue (the ruling of 2026-09-16).
-          <path
-            d="M0 6H20"
-            fill="none"
-            stroke={hue}
-            className={stroke}
-            strokeWidth={1.6}
-            strokeLinecap="round"
-            strokeDasharray={dashed ? DASH : undefined}
-          />
-        )}
-      </svg>
+      {glyph ? (
+        <span className={s.kGlyph()}>
+          <ReadingGlyph of={glyph} size={14} />
+        </span>
+      ) : (
+        <svg
+          className={s.kMark()}
+          viewBox="0 0 20 12"
+          aria-hidden="true"
+          data-key-mark={mark ?? "model"}
+        >
+          {mark ? (
+            <KeyMark mark={mark} />
+          ) : (
+            // A model's own line, in its hue (the ruling of 2026-09-16).
+            <path
+              d="M0 6H20"
+              fill="none"
+              stroke={hue}
+              className={stroke}
+              strokeWidth={1.6}
+              strokeLinecap="round"
+              strokeDasharray={dashed ? DASH : undefined}
+            />
+          )}
+        </svg>
+      )}
       <span className={s.kWords()}>{children}</span>
       {figure !== undefined && <b className={s.kFigure()}>{figure}</b>}
     </li>
@@ -6180,20 +6298,52 @@ function HourTable({
                 <th className={s.th({ className: s.hour() })}>
                   {date ? dayNames(date, now).long : ""}
                 </th>
-                {rated && <th className={s.th()}>Stars</th>}
-                <th className={s.th()}>Wind {speed.unit}</th>
-                <th className={s.th({ className: s.narrow() })}>Gust factor</th>
-                <th className={s.th()}>From</th>
+                {/* Each column under the glyph its row has on the graph,
+                    with the unit of its figures; the glyph says its name to
+                    a screen reader and on a hover. The face, the gusts and
+                    the air have no row of their own, so keep their words. */}
+                {rated && (
+                  <th className={s.th()}>
+                    <ReadingGlyph of="stars" name="Stars" />
+                  </th>
+                )}
+                <th className={s.th()}>
+                  <span className={s.thGlyph()}>
+                    <ReadingGlyph of="wind" name="Wind" /> {speed.unit}
+                  </span>
+                </th>
+                <th className={s.th({ className: s.narrow() })}>Gusts</th>
+                <th className={s.th()}>
+                  <ReadingGlyph of="direction" name="Direction" />
+                </th>
                 {/* A point reads one model an hour: no range to give. */}
                 {rated && (
-                  <th className={s.th({ className: s.narrow() })}>Models</th>
+                  <th className={s.th({ className: s.narrow() })}>
+                    <span className={s.thGlyph()}>
+                      <ReadingGlyph of="models" name="Models" /> {speed.unit}
+                    </span>
+                  </th>
                 )}
                 <th className={s.th()}>Face {heights.unit}</th>
-                <th className={s.th()}>Waves {heights.unit}</th>
-                <th className={s.th({ className: s.narrow() })}>Period</th>
-                {turns.length > 0 && <th className={s.th()}>Tide</th>}
+                <th className={s.th()}>
+                  <span className={s.thGlyph()}>
+                    <ReadingGlyph of="waves" name="Waves" /> {heights.unit}
+                  </span>
+                </th>
+                <th className={s.th({ className: s.narrow() })}>
+                  <ReadingGlyph of="period" name="Period" />
+                </th>
+                {turns.length > 0 && (
+                  <th className={s.th()}>
+                    <ReadingGlyph of="tide" name="Tide" />
+                  </th>
+                )}
                 <th className={s.th({ className: s.narrow() })}>Air</th>
-                <th className={s.th({ className: s.narrow() })}>Rain mm/h</th>
+                <th className={s.th({ className: s.narrow() })}>
+                  <span className={s.thGlyph()}>
+                    <ReadingGlyph of="rain" name="Rain" /> mm/h
+                  </span>
+                </th>
               </tr>
             </thead>
             <tbody>

@@ -25,6 +25,7 @@
  * wind's speed, the best, a warning), each from the theme.
  */
 import type { ReactNode } from "react";
+import { STAR_PATH, TidalDepthParts } from "../shared/web/readingGlyphs";
 
 export { ChartGlyph } from "../shared/web/ChartGlyph";
 export * as glyphs from "../shared/web/glyphSet";
@@ -126,10 +127,7 @@ export function AboutGlyph(props: ChartGlyphProps) {
 export function StarGlyph(props: ChartGlyphProps) {
   return (
     <Glyph {...props}>
-      <path
-        d="M12 2.5L14.7 8.9L21.5 9.4L16.3 13.8L18 20.5L12 16.9L6.1 20.6L7.7 13.9L2.5 9.5L9.3 8.9Z"
-        fill="currentColor"
-      />
+      <path d={STAR_PATH} fill="currentColor" />
     </Glyph>
   );
 }
@@ -269,10 +267,7 @@ export function NamesGlyph(props: ChartGlyphProps) {
 export function TidalDepthGlyph(props: ChartGlyphProps) {
   return (
     <Glyph {...props}>
-      <path d="M2.5 6.5C4.5 4.8 6.5 4.8 8.5 6.5S12.5 8.2 14.5 6.5 19 4.8 21.5 6.5" />
-      <path d="M2.5 21L21.5 15.5V21Z" {...tint(0.3)} />
-      <path d="M2.5 21L21.5 15.5" />
-      <path d="M10 9.5V16.6M7.8 11.7L10 9.5L12.2 11.7M7.8 14.6L10 16.8L12.2 14.6" />
+      <TidalDepthParts />
     </Glyph>
   );
 }

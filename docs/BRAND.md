@@ -205,6 +205,14 @@ action on the right, a chevron when the row opens a page; `href` makes a row a
 link and `onClick` a button. For a key, an index of spots, the models, a
 setting with its value, the AI apps.
 
+**Setting rows.** `SettingRows`, `SettingRow` and `SettingChoice`: a sheet's
+settings, one row each, the setting's name on the left and its control on the
+right (a `Switch`, a stepper, or a list behind a face, which says the answer in
+words with a small chevron), a hairline between rows, and no card and no
+headings. A note under a name says only what the control cannot. The chart's
+Layers, Settings and the spot page's Model and rows are drawn with them; a list
+of named things with a value in a card on a page is `Rows`.
+
 **Notices.** `Notice` is something the reader should know, in a soft card: a
 coloured square with its sign, a plain title that says the level in words
 ("Orange wind warning", "Yellow small craft warning for all coasts of

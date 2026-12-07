@@ -1,9 +1,8 @@
-import type { ReactNode } from "react";
-import { ChevronDown, Minus, Plus } from "lucide-react";
+import { Minus, Plus } from "lucide-react";
 import { Button } from "../ui/Button";
 import { Dialog } from "../ui/Dialog";
 import { Segmented } from "../ui/Segmented";
-import { Select } from "../ui/Select";
+import { SettingChoice, SettingRow, SettingRows } from "../ui/SettingRows";
 import { Switch } from "../ui/Switch";
 import {
   CHART_MODELS,
@@ -39,74 +38,9 @@ const SATELLITE_NAMES: Record<SatelliteOption, string> = {
 };
 
 /**
- * A choice from a few on a row: what is chosen in words at the row's right,
- * a chevron after it, and the platform's own list behind them
- * (ui/Select.tsx `face`).
- */
-function Choice<T extends string>({
-  name,
-  value,
-  names,
-  onChange,
-}: {
-  name: string;
-  value: T;
-  /** Every answer by name, in the order the list shows them. */
-  names: Record<T, string>;
-  onChange: (value: string) => void;
-}) {
-  return (
-    <Select
-      aria-label={name}
-      value={value}
-      onChange={(event) => onChange(event.target.value)}
-      face={
-        <span className="ls-value">
-          {names[value]}
-          <ChevronDown size={14} strokeWidth={1.75} aria-hidden="true" />
-        </span>
-      }
-    >
-      {(Object.keys(names) as T[]).map((id) => (
-        <option key={id} value={id}>
-          {names[id]}
-        </option>
-      ))}
-    </Select>
-  );
-}
-
-/** One row: its name, a line under it where there is one, its control. */
-function Row({
-  name,
-  note,
-  children,
-  ...rest
-}: {
-  name: string;
-  note?: ReactNode;
-  children: ReactNode;
-  "data-layers-row": string;
-}) {
-  return (
-    <div className="ls-row" {...rest}>
-      <div className="ls-words">
-        <span>{name}</span>
-        {note && (
-          <span className="ls-note" data-layer-note={rest["data-layers-row"]}>
-            {note}
-          </span>
-        )}
-      </div>
-      {children}
-    </div>
-  );
-}
-
-/**
  * The full chart's Layers: a sheet from the foot of a phone's screen, a box
  * under the Layers button on a wider one (ui/Dialog.tsx, as the spot page's
- * "Model & rows" sheet is). What colours the map (the field: Wind, Waves,
+ * "Model and rows" sheet is). What colours the map (the field: Wind, Waves,
  * Weather or Tide, or none) is one control across its head, every answer in
  * sight, because the map changes behind the sheet as it is pressed. Under it
  * is a row for each thing else, its name on the left and its control on the
@@ -185,8 +119,8 @@ export default function LayersSheet({
             { value: "none" as const, label: "Off" },
           ]}
         />
-        <div className="ls-rows">
-          <Row
+        <SettingRows>
+          <SettingRow
             name="Wind model"
             // Said only where the two differ: the chart draws one model, and
             // the stars are rated from another.
@@ -195,9 +129,10 @@ export default function LayersSheet({
                 ? null
                 : `Your stars use ${starsModel}, set in Settings.`
             }
+            noteProps={{ "data-layer-note": "model" }}
             data-layers-row="model"
           >
-            <Choice
+            <SettingChoice
               name="Wind model"
               value={model}
               names={wind}
@@ -205,31 +140,32 @@ export default function LayersSheet({
                 if (isChartModel(id)) onModel(id);
               }}
             />
-          </Row>
+          </SettingRow>
           {/* The wave model is the Waves colours' alone. */}
           {field === "waves" && (
-            <Row name="Wave model" data-layers-row="wave-model">
-              <Choice
+            <SettingRow name="Wave model" data-layers-row="wave-model">
+              <SettingChoice
                 name="Wave model"
                 value={waveModel}
                 names={waves}
                 onChange={(id) => onWaveModel(parseChartWaveModel(id))}
               />
-            </Row>
+            </SettingRow>
           )}
-          <Row name="Satellite photo" data-layers-row="satellite">
-            <Choice
+          <SettingRow name="Satellite photo" data-layers-row="satellite">
+            <SettingChoice
               name="Satellite photo"
               value={satellite}
               names={SATELLITE_NAMES}
               onChange={(id) => onSatellite(parseSatelliteOption(id))}
             />
-          </Row>
+          </SettingRow>
           {switches.map((layer) => (
-            <Row
+            <SettingRow
               key={layer.id}
               name={layer.name}
               note={layer.on ? layer.note : null}
+              noteProps={{ "data-layer-note": layer.id }}
               data-layers-row={layer.id}
             >
               <Switch
@@ -238,9 +174,9 @@ export default function LayersSheet({
                 aria-label={layer.name}
                 data-layer={layer.id}
               />
-            </Row>
+            </SettingRow>
           ))}
-          <Row name="Zoom" data-layers-row="zoom">
+          <SettingRow name="Zoom" data-layers-row="zoom">
             <div className="ls-zoom" role="group" aria-label="Zoom">
               <Button
                 icon
@@ -259,8 +195,8 @@ export default function LayersSheet({
                 <Plus size={16} strokeWidth={1.75} aria-hidden="true" />
               </Button>
             </div>
-          </Row>
-        </div>
+          </SettingRow>
+        </SettingRows>
       </div>
     </Dialog>
   );

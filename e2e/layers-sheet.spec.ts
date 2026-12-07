@@ -187,7 +187,9 @@ test("Layers is a sheet of the map's colours, the chart's models and its layers,
   // The stars' model is said only where it is not the chart's.
   await expect(rows.first()).toContainText("Your stars use HARMONIE");
   await layerChoice(page, "Wind model").selectOption("harmonie");
-  await expect(rows.first().locator(".ls-value")).toHaveText("HARMONIE");
+  await expect(rows.first().locator("[data-choice-value]")).toHaveText(
+    "HARMONIE",
+  );
   await expect(rows.first()).not.toContainText("Your stars");
   await layerChoice(page, "Wind model").selectOption("ecmwf");
   // The wave model is the Waves colours' alone: no row for it without them.
@@ -234,7 +236,7 @@ test("Layers is a sheet of the map's colours, the chart's models and its layers,
   ).toHaveText(["Off", "High tide", "Low tide"]);
   await layerChoice(page, "Satellite photo").selectOption("low");
   await expect(
-    rows.filter({ hasText: "Satellite photo" }).locator(".ls-value"),
+    rows.filter({ hasText: "Satellite photo" }).locator("[data-choice-value]"),
   ).toHaveText("Low tide");
   await layerChoice(page, "Satellite photo").selectOption("off");
   // A step of zoom, for a finger that cannot pinch: the map behind moves,

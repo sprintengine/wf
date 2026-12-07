@@ -54,6 +54,15 @@ export {
   type SegmentedProps,
 } from "./Segmented";
 export { Select, type SelectProps } from "./Select";
+export {
+  SettingChoice,
+  SettingRow,
+  SettingRows,
+  settingRowsStyles,
+  type SettingChoiceProps,
+  type SettingRowProps,
+  type SettingRowsProps,
+} from "./SettingRows";
 export { Disclosure, type DisclosureProps } from "./Disclosure";
 export { Skeleton, type SkeletonProps } from "./Skeleton";
 export { Slider, type SliderProps } from "./Slider";

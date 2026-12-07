@@ -51,6 +51,9 @@ import {
   SearchField,
   Segmented,
   Select,
+  SettingChoice,
+  SettingRow,
+  SettingRows,
   Skeleton,
   Slider,
   SpotSearch,
@@ -636,6 +639,32 @@ export default function Gallery() {
                 }
               />
             </Rows>
+          </Spec>
+          <Spec label="A sheet's settings, a row each">
+            <SettingRows className="max-w-100">
+              <SettingRow name="Wind speed">
+                <SettingChoice
+                  name="Wind speed"
+                  value={unit}
+                  names={
+                    Object.fromEntries(
+                      UNITS.map((u) => [u.value, u.label]),
+                    ) as Record<typeof unit, string>
+                  }
+                  onChange={setUnit}
+                />
+              </SettingRow>
+              <SettingRow
+                name="Live wind"
+                note="Buoys and stations, the latest reading"
+              >
+                <Switch
+                  checked={live}
+                  onChange={setLive}
+                  aria-label="Live wind"
+                />
+              </SettingRow>
+            </SettingRows>
           </Spec>
           <Spec label="A slider with its value; a number with steps">
             <Field label="Too strong in gusts above" htmlFor="g-gusts">

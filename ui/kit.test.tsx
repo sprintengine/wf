@@ -29,6 +29,7 @@ import { mount, text } from "./render.testkit";
 import { rowsStyles } from "./Rows";
 import { searchFieldStyles } from "./SearchField";
 import { segmentedStyles } from "./Segmented";
+import { settingRowsStyles } from "./SettingRows";
 import { skeletonStyles } from "./Skeleton";
 import { sliderStyles } from "./Slider";
 import { spotSearchStyles } from "./SpotSearch";
@@ -104,6 +105,7 @@ const RECIPES = {
   rowsStyles,
   searchFieldStyles,
   segmentedStyles,
+  settingRowsStyles,
   skeletonStyles,
   sliderStyles,
   spotSearchStyles,
@@ -265,6 +267,9 @@ describe("what ui/ exports", () => {
         "SearchField",
         "Segmented",
         "Select",
+        "SettingChoice",
+        "SettingRow",
+        "SettingRows",
         "Skeleton",
         "Slider",
         "SpotSearch",

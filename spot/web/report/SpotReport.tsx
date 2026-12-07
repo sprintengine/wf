@@ -96,6 +96,10 @@ import {
   Disclosure,
   NoticeMark,
   Segmented,
+  SettingChoice,
+  SettingRow,
+  SettingRows,
+  Switch,
 } from "../../../ui";
 import {
   loadPrefs,
@@ -342,7 +346,7 @@ const styles = tv({
     ],
     // The week's two sections, Wind and then Waves, each under a heading:
     // the title on the left, and on the right Wind's Graph | Table switch
-    // (a phone's Model & rows button before it), and the wave models Waves
+    // (a phone's Model and rows button before it), and the wave models Waves
     // reads. The same in the graphs and the table.
     weekHead:
       "mt-3 mb-1 flex flex-wrap items-center justify-between gap-x-2.5 gap-y-1",
@@ -397,10 +401,9 @@ const styles = tv({
     tabsRule: "h-5 w-px shrink-0 bg-line",
     modelTabs: "max-w-full",
     switches: "flex flex-wrap items-center gap-1.5",
-    // A phone's sheet of the model and the rows.
-    sheetPart: "grid gap-5",
-    sheetGroup: "grid justify-items-start gap-2",
-    sheetName: "font-body text-label font-medium text-ink-muted",
+    // A phone's sheet of the model and the rows: three runs of rows, kept
+    // apart by space.
+    sheetPart: "grid gap-4",
     // The tide switch, small, over the picture's corner.
     tideSwitch: "absolute top-2 left-2 z-1 shadow-float",
     gd: "rounded-surface bg-sunken on-card p-4 wide:px-5",
@@ -419,6 +422,16 @@ const styles = tv({
     },
   },
 });
+
+/** The wave rows' names in the phone's sheet, where no heading says "Waves". */
+const SHEET_NAMES: Partial<Record<SpotRowKey, string>> = {
+  wdir: "Wave direction",
+  wmodels: "Wave models",
+};
+/** The models a rider reads, by name: the blend first, then each model. */
+const MODEL_NAMES = Object.fromEntries(
+  [BLEND_MODEL, ...STARS_MODELS].map((id) => [id, modelName(id)]),
+) as Record<string, string>;
 
 const STAR =
   "M12 2.6l2.75 5.6 6.15.9-4.45 4.35 1.05 6.1L12 16.65l-5.5 2.9 1.05-6.1L3.1 9.1l6.15-.9z";
@@ -923,6 +936,32 @@ export function SpotReport({
       ))}
     </div>
   );
+  // On a phone, the same switches as rows in the sheet, the waves' named in
+  // full ("Wave direction", not "Direction" under a heading).
+  const sheetSwitches = (
+    list: readonly (readonly [SpotRowKey, string, boolean])[],
+    section: "Wind" | "Wave",
+  ) => (
+    <SettingRows
+      role="group"
+      aria-label={`${section} rows`}
+      data-row-switches={section.toLowerCase()}
+    >
+      {list.map(([key, name]) => {
+        const full = SHEET_NAMES[key] ?? name;
+        return (
+          <SettingRow key={key} name={full}>
+            <Switch
+              checked={rowsOn[key]}
+              onChange={() => switchRow(key)}
+              aria-label={full}
+              data-row-switch={key}
+            />
+          </SettingRow>
+        );
+      })}
+    </SettingRows>
+  );
   // The model the rider reads, the one the map draws and the stars rate:
   // the blend first, then each model.
   const model = chosenModel(rider.starsFrom);
@@ -964,7 +1003,7 @@ export function SpotReport({
       data-rows-button
     >
       <SlidersHorizontal size={14} strokeWidth={1.75} aria-hidden="true" />
-      Model &amp; rows
+      Model and rows
     </Button>
   );
   // The row the cards read: the chosen hour's, or now's.
@@ -1197,29 +1236,33 @@ export function SpotReport({
             {!wide && (
               <Dialog
                 open={sheet}
-                title="Model & rows"
+                title="Model and rows"
                 onClose={() => setSheet(false)}
                 // A sheet from the foot of the screen up to the page's own
                 // phone width, not the kit's narrower one.
                 className="max-wide:mb-0 max-wide:w-full max-wide:max-w-none max-wide:rounded-b-none"
               >
+                {/* A row for each, as the chart's Layers are: the model's
+                    list, then a switch for each of the Wind graph's rows,
+                    then the Waves graph's, the three runs kept apart by
+                    space. The wave rows are named in full, so no heading
+                    is needed to tell them from the wind's. */}
                 <div className={s.sheetPart()} data-rows-sheet>
-                  {modelTabs && (
-                    <div className={s.sheetGroup()}>
-                      <span className={s.sheetName()}>Model</span>
-                      {modelTabs}
-                    </div>
+                  {onRider && (
+                    <SettingRows>
+                      <SettingRow name="Model" data-sheet-row="model">
+                        <SettingChoice
+                          name="Model"
+                          value={model}
+                          names={MODEL_NAMES}
+                          onChange={(id) => onRider(withRiderModel(rider, id))}
+                        />
+                      </SettingRow>
+                    </SettingRows>
                   )}
-                  <div className={s.sheetGroup()}>
-                    <span className={s.sheetName()}>Wind rows</span>
-                    {rowSwitches(windSwitches, "Wind")}
-                  </div>
-                  {waveSwitches.length > 0 && (
-                    <div className={s.sheetGroup()}>
-                      <span className={s.sheetName()}>Wave rows</span>
-                      {rowSwitches(waveSwitches, "Wave")}
-                    </div>
-                  )}
+                  {sheetSwitches(windSwitches, "Wind")}
+                  {waveSwitches.length > 0 &&
+                    sheetSwitches(waveSwitches, "Wave")}
                 </div>
               </Dialog>
             )}
@@ -2210,7 +2253,7 @@ function Graph({
   arrowsAt: HTMLDivElement | null;
   /** The Graph | Table switch, at the Wind heading's right. */
   switcher: React.ReactNode;
-  /** In the Wind heading, before the switch: a phone's Model & rows button. */
+  /** In the Wind heading, before the switch: a phone's Model and rows button. */
   aside?: React.ReactNode;
   /** Which rows the rider has switched on (force5.prefs.v1 `spotRows`). */
   rowsOn: Readonly<Record<SpotRowKey, boolean>>;
@@ -6067,7 +6110,7 @@ function HourTable({
   facing: number | null;
   /** The Graph | Table switch, at the Wind heading's right, as over the graphs. */
   switcher: React.ReactNode;
-  /** In the Wind heading, before the switch: a phone's Model & rows button. */
+  /** In the Wind heading, before the switch: a phone's Model and rows button. */
   aside?: React.ReactNode;
   /**
    * The model tabs, on a desktop, under the heading: the model moves the

@@ -1802,3 +1802,14 @@ stand at the left over the wind direction, and the wind strength at the
 right over riding upwind. Nothing that could be set before is gone, and Save
 and Cancel are as they were. This replaces the parts and their help lines
 of 2026-10-26 and the Forecast part of 2026-11-01.
+
+**2026-12-07 — The spot page's Model and rows sheet is rows.** On a phone
+the sheet had three grey names over a model control five answers wide and
+two groups of chips, whose names ("Direction", "Models") said which graph
+they were for only through the name above them. It is now laid out as the
+chart's Layers are: the model is a row with its list behind a face, and
+each row of the graphs is a row with a switch, the Wind graph's and then the
+Waves graph's, the three runs kept apart by space. The waves' rows are named
+in full ("Wave direction", "Wave models"), so no heading is needed. The
+sheet and its button are called Model and rows. A desktop keeps the model
+tabs and the chips over each graph.

@@ -328,7 +328,7 @@ test("Settings holds the rider's settings on one page and saves them, and the li
           .min,
     );
   // Opened again, it starts from what was saved; Escape keeps nothing new,
-  // and nor does Cancel.
+  // and nor does the close button. There is no Cancel beside Save.
   await openFromMenu(page, "Settings");
   await expect(floor).toHaveAttribute("aria-valuetext", "15 kn");
   await floor.focus();
@@ -341,7 +341,10 @@ test("Settings holds the rider's settings on one page and saves them, and the li
   await floor.focus();
   await page.keyboard.press("ArrowLeft");
   await expect(floor).toHaveAttribute("aria-valuetext", "14 kn");
-  await settings.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(
+    settings.getByRole("button", { name: "Cancel", exact: true }),
+  ).toHaveCount(0);
+  await settings.getByRole("button", { name: "Close", exact: true }).click();
   await expect(settings).toHaveCount(0);
   expect(await storedMin()).toBe(15);
 

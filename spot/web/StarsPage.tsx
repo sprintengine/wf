@@ -189,8 +189,8 @@ export default function StarsPage() {
             <b className="font-semibold" data-stars-from-text>
               {leadText(starsFromAt(rider.starsFrom))}
             </b>
-            . Change the model above, under &ldquo;Model&rdquo;, or in Settings:
-            it is the same choice everywhere.
+            . Change the model above, where its name is, or in Settings: it is
+            the same choice everywhere.
           </p>
           <p className={s.p()}>
             The other models are still shown: as faint ticks against your range

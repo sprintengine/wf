@@ -1836,3 +1836,15 @@ line may now take two lines. Under The spot, when nothing is known about the
 launch, "No survey of the seabed reaches this launch yet." stands bare in
 grey under the heading, as an empty state has no frame; the soft card is
 kept for a depth or a note on the shore.
+
+**2026-12-07 — The spot page's table is tighter, keeps its hour, and says
+the wing with the stars.** The rows were about 52 px for one line of text;
+they are about 40 on a desktop, and a touch height on a phone. Figures are set
+at even width, so a column reads digit under digit. The Wing column said the
+same size in every row on a calm day, because the size is held at its largest
+in light wind, the same hours that have no stars. The wing now stands beside
+the stars, in the hours that have stars, on a desktop, and its column is gone.
+On a phone the table showed the hour, the stars, the wind and its direction,
+and cut off the rest at the page's edge with nothing to say that it scrolled.
+It now runs out to the screen's edge, so the next column shows that there is
+more, and the hour holds still at the left while the rest is scrolled.

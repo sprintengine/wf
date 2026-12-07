@@ -122,6 +122,7 @@ export function ReadingGlyph({
   of,
   size = 16,
   name,
+  strokeWidth = READING_STROKE,
   className,
 }: {
   of: Reading;
@@ -131,13 +132,18 @@ export function ReadingGlyph({
    * reader and shown on hover. Left out beside its word.
    */
   name?: string;
+  /**
+   * The family's stroke unless said: About the map draws its rail of
+   * chart glyphs at 1.5, and these stand in that rail at its stroke.
+   */
+  strokeWidth?: number;
   className?: string;
 }) {
   const Icon = LUCIDE[of];
   const drawing = Icon ? (
     <Icon
       size={size}
-      strokeWidth={READING_STROKE}
+      strokeWidth={strokeWidth}
       aria-hidden="true"
       className={className}
     />
@@ -148,7 +154,7 @@ export function ReadingGlyph({
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={READING_STROKE}
+      strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"

@@ -1761,3 +1761,11 @@ is a link to the finder. The line of nearby spots of 2026-11-08 is gone at
 every width, with the forecasts the page read for each of them after it had
 drawn: comparing places is the finder's work, and it is now one tap away. A
 point on the open water still names the nearest riding place under its name.
+
+**2026-12-07 — The chart's model name picks the model.** The owner: "the
+lower left hand wind model picker should pick the models not open the
+layers." The name over the chart's foot, which opened the Layers at the model
+(2026-11-15), is now the list of the chart's models itself: pressed, a phone
+shows its own picker with ECMWF, HARMONIE, ICON-EU and GFS, and the one
+picked is drawn. The Layers keep their own choice of the model, and the two
+say the same.

@@ -1642,10 +1642,10 @@
   font-style: normal;
   font-weight: 700;
 }
-/* The model drawn, by name: a small pill that opens the Layers at the
-   chart's model, its target a thumb's height round it. */
+/* The model drawn, by name: a small pill, the face of the list of the
+   chart's models (ui/Select.tsx `face`), which is laid over it a thumb's
+   height tall. */
 .map-model {
-  position: relative;
   height: 22px;
   min-height: 0;
   gap: 3px;
@@ -1655,11 +1655,6 @@
   color: var(--color-ink-2);
   background: color-mix(in srgb, var(--color-ground) 88%, transparent);
   box-shadow: var(--shadow-float);
-}
-.map-model::before {
-  content: "";
-  position: absolute;
-  inset: -11px -4px;
 }
 /* The field's legend, small, at the right over the scrub bar's top edge. */
 .chart-legend {

@@ -24,8 +24,9 @@ import {
   Map as MapIcon,
   X,
 } from "lucide-react";
-import { Button } from "../ui/Button";
+import { Button, buttonStyles } from "../ui/Button";
 import { Empty } from "../ui/Empty";
+import { Select } from "../ui/Select";
 import { SpotSearch } from "../ui/SpotSearch";
 import { StarGlyphs } from "../ui/StarGlyphs";
 import { TopBar } from "../ui/TopBar";
@@ -79,7 +80,7 @@ import { parseWindLayers, type WindLayers } from "../force5/src/windLayer";
 import { isFocusStyle, loupeRose, type FocusStyle } from "../force5/src/focus";
 import ScrubBar from "./ScrubBar";
 import { LAYER_DEFAULTS, layerGroups } from "./layerGroups";
-import LayersSheet, { type LayersPart } from "./LayersSheet";
+import LayersSheet from "./LayersSheet";
 import { LayersGlyph } from "./chartGlyphs";
 import MapScales from "./MapScales";
 import {
@@ -159,6 +160,8 @@ import {
 } from "./chartPanel";
 import { openingMapModel, takeEarly } from "../force5/src/boot";
 import {
+  CHART_MODELS,
+  CHART_MODEL_NAMES,
   isChartModel,
   type ChartModel,
   type ChartWaveModel,
@@ -556,11 +559,11 @@ export default function App() {
   const [focusId, setFocusId] = useState<string | null>(null);
   const [picked, setPicked] = useState<Picked | null>(null);
   /**
-   * The chart's Layers sheet (src/LayersSheet.tsx), open at its top or at the
-   * chart's model, or null while it is shut; kept while it fades out.
+   * Whether the chart's Layers sheet (src/LayersSheet.tsx) is open; it is
+   * kept drawn while it fades out.
    */
-  const [layersAt, setLayersAt] = useState<LayersPart | null>(null);
-  const layersShown = useFadeOut(layersAt);
+  const [layersOpen, setLayersOpen] = useState(false);
+  const layersShown = useFadeOut(layersOpen);
   /** The information dialog's part to open at, or null while it is shut. */
   const [info, setInfo] = useState<InfoSection | null>(null);
   /** The part it is drawn at: kept while it fades out, once shut. */
@@ -3234,8 +3237,8 @@ export default function App() {
                       aria-label="Layers"
                       title="Layers"
                       aria-haspopup="dialog"
-                      aria-expanded={layersAt !== null}
-                      onClick={() => setLayersAt("top")}
+                      aria-expanded={layersOpen}
+                      onClick={() => setLayersOpen(true)}
                       data-layers-button
                     >
                       <LayersGlyph size={18} />
@@ -3403,55 +3406,76 @@ export default function App() {
                     <InfoPop label="Sources and small print" wide>
                       {sources}
                     </InfoPop>
-                    {/* The model drawn, by name: pressed, the Layers at the
-                    chart's model, to choose another. */}
-                    <Button
-                      variant="quiet"
-                      size="xs"
-                      className="map-model"
-                      title="The chart's model: choose another in Layers"
-                      aria-haspopup="dialog"
-                      onClick={() => setLayersAt("model")}
-                      data-map-model
-                      data-run-state={staleness}
-                      data-reach={
-                        handoverName
-                          ? "handover"
-                          : reachNote
-                            ? "beyond"
-                            : undefined
+                    {/* The model drawn, by name, and the way to choose
+                    another: pressed, the platform's own list of the chart's
+                    models. */}
+                    <Select
+                      aria-label="The chart's wind model"
+                      title="The chart's wind model"
+                      value={prefs.chartModel}
+                      onChange={(event) => {
+                        if (isChartModel(event.target.value))
+                          pickChartModel(event.target.value);
+                      }}
+                      data-map-model-pick
+                      face={
+                        <span
+                          className={buttonStyles({
+                            variant: "quiet",
+                            size: "xs",
+                            className: "map-model",
+                          })}
+                          data-map-model
+                          data-run-state={staleness}
+                          data-reach={
+                            handoverName
+                              ? "handover"
+                              : reachNote
+                                ? "beyond"
+                                : undefined
+                          }
+                        >
+                          {handoverName ? (
+                            // "ECMWF on the map from Sat 09:00"; on a phone, where
+                            // the spot's tools stand beside it, "ECMWF from Sat 09:00".
+                            <>
+                              {handoverName}
+                              <span className="map-model-more">
+                                {" "}
+                                on the map
+                              </span>
+                              {` ${beyond?.side === "before" ? "until" : "from"} ${handoverWhen}`}
+                            </>
+                          ) : reachNote ? (
+                            <>
+                              {reachNote}
+                              <span className="map-model-more">
+                                {" "}
+                                · no wind drawn
+                              </span>
+                            </>
+                          ) : (
+                            (manifest?.modelName ?? "")
+                          )}
+                          {staleness === "expired"
+                            ? " · archived"
+                            : staleness === "stale"
+                              ? " · older run"
+                              : ""}
+                          <ChevronDown
+                            size={11}
+                            strokeWidth={2}
+                            aria-hidden="true"
+                          />
+                        </span>
                       }
                     >
-                      {handoverName ? (
-                        // "ECMWF on the map from Sat 09:00"; on a phone, where
-                        // the spot's tools stand beside it, "ECMWF from Sat 09:00".
-                        <>
-                          {handoverName}
-                          <span className="map-model-more"> on the map</span>
-                          {` ${beyond?.side === "before" ? "until" : "from"} ${handoverWhen}`}
-                        </>
-                      ) : reachNote ? (
-                        <>
-                          {reachNote}
-                          <span className="map-model-more">
-                            {" "}
-                            · no wind drawn
-                          </span>
-                        </>
-                      ) : (
-                        (manifest?.modelName ?? "")
-                      )}
-                      {staleness === "expired"
-                        ? " · archived"
-                        : staleness === "stale"
-                          ? " · older run"
-                          : ""}
-                      <ChevronDown
-                        size={11}
-                        strokeWidth={2}
-                        aria-hidden="true"
-                      />
-                    </Button>
+                      {CHART_MODELS.map((id) => (
+                        <option key={id} value={id}>
+                          {CHART_MODEL_NAMES[id]}
+                        </option>
+                      ))}
+                    </Select>
                   </div>
                   {fieldShown !== "none" && (
                     <div className="chart-legend" data-map-wall>
@@ -3587,9 +3611,8 @@ export default function App() {
       )}
       {layersShown && (
         <LayersSheet
-          open={layersAt !== null}
-          at={layersShown}
-          onClose={() => setLayersAt(null)}
+          open={layersOpen}
+          onClose={() => setLayersOpen(false)}
           field={fieldShown}
           offered={offered}
           onField={chooseField}

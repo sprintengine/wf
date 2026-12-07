@@ -1554,6 +1554,19 @@ describe("the components, rendered", () => {
     expect(select).toMatch(/<svg [^>]*aria-hidden="true"/);
   });
 
+  it("Select with a face keeps the native element, unseen over the face", () => {
+    const select = html(
+      <Select aria-label="Model" defaultValue="a" face={<span>Model A</span>}>
+        <option value="a">A</option>
+      </Select>,
+    );
+    expect(select).toMatch(
+      /<span>Model A<\/span><select [^>]*aria-label="Model"/,
+    );
+    expect(select).toContain("opacity-0");
+    expect(select).not.toContain("bg-well");
+  });
+
   /*
    * The tick is what says checked: a mark that is there or is not, which no
    * colour is needed to read. So the fill under it is the kit's ink and never

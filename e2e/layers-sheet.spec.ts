@@ -254,16 +254,26 @@ test("the chart draws ECMWF; a model picked in Layers is the chart's alone, and 
   await openChart(page);
   const label = page.locator("[data-map-model]");
   await expect(label).toContainText("ECMWF");
-  // The model's name opens the Layers at the model, its choice in hand.
-  await label.click();
-  await expect(layersSheet(page)).toBeVisible();
-  await expect(
-    layersSheet(page)
-      .getByRole("group", { name: "Wind model" })
-      .getByRole("button", { name: "ECMWF" }),
-  ).toBeFocused();
-  await closeLayers(page);
+  // The model's name is the list of the chart's models itself: a model
+  // picked there is drawn, and the Layers never open.
+  const picker = page.getByRole("combobox", { name: "The chart's wind model" });
+  await expect(picker).toHaveValue("ecmwf");
+  // The list lies over the name, so a press on the name lands on it.
+  const [name, list] = await Promise.all([
+    label.boundingBox(),
+    picker.boundingBox(),
+  ]);
+  expect(list!.x).toBeLessThanOrEqual(name!.x);
+  expect(list!.y).toBeLessThanOrEqual(name!.y);
+  expect(list!.x + list!.width).toBeGreaterThanOrEqual(name!.x + name!.width);
+  expect(list!.y + list!.height).toBeGreaterThanOrEqual(name!.y + name!.height);
+  await picker.selectOption("icon-eu");
+  await expect(label).toContainText("ICON-EU", { timeout: 30000 });
+  await expect(layersSheet(page)).toHaveCount(0);
+  expect((await storedPrefs(page)).chartModel).toBe("icon-eu");
+  // The Layers' own choice of the model says the same, and changes it too.
   await chooseChartModel(page, "harmonie");
+  await expect(picker).toHaveValue("harmonie");
   await expect(label).toContainText("HARMONIE", { timeout: 30000 });
   const prefs = await storedPrefs(page);
   expect(prefs.chartModel).toBe("harmonie");

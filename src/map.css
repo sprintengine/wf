@@ -1966,14 +1966,16 @@
   bottom: calc(var(--nf-room, 62px) + 10px);
 }
 /* ---------- a spot's peek and card ---------- */
-/* Its name, its wind, waves, weather and tide, and its stars at the hour
-   (src/SpotPeek.tsx): over the phone's map a small peek at the left above
-   the dock, clear of the locate button; on the full chart a card beside the
-   pill tapped, a small pointer on its edge at the pill. */
+/* Its name, then a line each for its wind, waves, weather and tide at the
+   hour, each line's stars at its end (src/SpotPeek.tsx): over the phone's
+   map a small peek at the left above the dock, clear of the locate button;
+   on the full chart a card beside the ring tapped, a small pointer on its
+   edge at the ring. The lines carry no names: their glyphs, units and words
+   say what they are. */
 .spot-peek {
   position: absolute;
   z-index: 26;
-  padding: 10px 12px;
+  padding: 10px 12px 12px;
   border-radius: var(--radius-surface);
   background: var(--color-ground);
   color: var(--color-ink);
@@ -1986,26 +1988,19 @@
   left: 8px;
   width: min(224px, calc(100% - 84px));
   bottom: calc(var(--nf-room, 62px) + 10px);
-  padding: 6px 10px 8px;
+  padding: 6px 10px 10px;
 }
 .spot-peek.is-peek .sp-head {
   align-items: center;
-  margin-bottom: 2px;
+  margin-bottom: 4px;
 }
-.spot-peek.is-peek .sp-rows {
-  grid-template-columns: 54px minmax(0, 1fr);
-  gap: 0 6px;
-}
-.spot-peek.is-peek .sp-rows dd {
-  min-height: 20px;
-}
-.spot-peek.is-peek .sp-foot {
-  margin-top: 4px;
+.spot-peek.is-peek .sp-lines {
+  gap: 2px;
 }
 .spot-peek.is-card {
   left: 0;
   top: 0;
-  width: 256px;
+  width: 248px;
 }
 .spot-peek.is-card::before {
   content: "";
@@ -2044,7 +2039,7 @@
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
 .sp-name {
   flex: 1;
@@ -2062,21 +2057,18 @@
   color: var(--color-ink-muted);
   font-size: var(--text-caption);
 }
-.sp-rows {
+.sp-lines {
   margin: 0;
+  padding: 0;
+  list-style: none;
   display: grid;
-  grid-template-columns: 64px minmax(0, 1fr);
-  gap: 3px 8px;
-  align-items: center;
+  gap: 4px;
 }
-.sp-rows dt {
-  color: var(--color-ink-muted);
-  font-size: var(--text-caption);
-}
-.sp-rows dd {
-  margin: 0;
+/* A line: its figures at the left, its stars at the right. */
+.sp-lines > li {
   display: flex;
   align-items: center;
+  gap: 8px;
   min-height: 22px;
   font-weight: 600;
   white-space: nowrap;
@@ -2089,6 +2081,7 @@
 .sp-fig svg {
   width: 16px;
   height: 16px;
+  flex: none;
 }
 .sp-fig .lt-pa path {
   stroke: var(--color-ink);
@@ -2107,32 +2100,22 @@
   color: var(--color-ink-muted);
   font-weight: 500;
 }
-/* The wave stars after the sea's figures, in their green. */
-.sp-wave-stars {
-  margin-left: 8px;
+.sp-stars {
+  margin-left: auto;
 }
-/* The waves' row: the face and its stars, then the sea it comes from, its
-   height and period, on a quieter line under them. */
-.sp-rows dd.sp-waves {
+/* The waves' line: the face and its stars, then the sea it comes from, its
+   height and period, on a quieter line under the face's figure. */
+.sp-lines > li.sp-waves {
   flex-wrap: wrap;
+  row-gap: 0;
 }
 .sp-swell {
   flex-basis: 100%;
+  padding-left: 19px;
   color: var(--color-ink-muted);
   font-size: var(--text-caption);
   font-weight: 500;
   line-height: 1.2;
-}
-.sp-foot {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 8px;
-}
-.sp-foot em {
-  font-style: normal;
-  color: var(--color-ink-muted);
-  font-size: var(--text-caption);
 }
 /* The card a search found on the finder, outlined as a lit one is. */
 [data-spot-card][data-found] {

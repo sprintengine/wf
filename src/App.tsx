@@ -3025,7 +3025,6 @@ export default function App() {
         reading={pillReading(hour, read, lightAt, spot.facing ?? null)}
         tides={read?.tides ?? []}
         time={lightColumn ? lightColumn.time : null}
-        now={clockNow}
         units={prefs.units}
         waveUnits={prefs.waveUnits}
         kind={kind}

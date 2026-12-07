@@ -388,9 +388,7 @@ function MapKey({ scale }: { scale: string }) {
         Every mark on the chart, in the chart&rsquo;s own symbols.{" "}
         <span className="mi-fig">{scale}</span>
       </p>
-      <h4>
-        The spots <small>a pill or a bead</small>
-      </h4>
+      <h4>The spots</h4>
       <ul className="mi-keys">
         <Key mark={<i className="mi-pill" />} name="A pill">
           Beside the list, each card in view; on a phone&rsquo;s map and here,
@@ -446,8 +444,8 @@ function MapKey({ scale }: { scale: string }) {
         and home, and the way you drift if you fall, dotted. How far into the
         wind you can ride, and how far below across your course runs (both in
         Settings), decide how wide the no-go and the course are. Its rim is half
-        a nautical mile (or a kilometre) away. Round the chosen spot is a range
-        ring unless you choose the loupe, or nothing, in Layers.
+        a nautical mile (or a kilometre) away. It stands round the chosen spot
+        while Loupe round your spot is on in Layers.
       </p>
       <h4>
         The depths <small>metres below chart datum</small>
@@ -466,7 +464,7 @@ function MapKey({ scale }: { scale: string }) {
       </div>
       <p className="mi-sm">
         Depths in metres below chart datum, drawn with the contours and
-        soundings once you turn on Depths in Layers, under Sea.
+        soundings once you turn on Depths in Layers.
       </p>
       <h4>
         A chart&rsquo;s own symbols <small>INT 1</small>
@@ -678,9 +676,7 @@ function StarsPart({
         cross-offshore costs a star, and offshore is never. An orange or red Met
         Éireann warning stands in place of the stars.
       </p>
-      <h4>
-        Reading them <small>solid, outlined, dots</small>
-      </h4>
+      <h4>Reading them</h4>
       <ul className="mi-keys">
         <Key
           mark={<StarGlyphs stars={3} potential={5} size={10} />}
@@ -732,8 +728,8 @@ function StarsPart({
       <p className="mi-sm">
         Everyone starts from ours (11 · 15–22 · 35 kn). Your own four numbers,
         the shore and how you ride upwind are in Settings, in the menu at the
-        top right; your model is in Display options there. Your weight and wings
-        never change the stars.
+        top right, and so is your model. Your weight and wings never change the
+        stars.
       </p>
       <a
         className="mi-more"
@@ -764,9 +760,7 @@ function WindPart() {
         The scale <small>knots</small>
       </h4>
       <KnotScale />
-      <h4>
-        Two ways to see it <small>either or both</small>
-      </h4>
+      <h4>Two ways to see it</h4>
       <div className="mi-two">
         {(
           [
@@ -951,8 +945,8 @@ function SatellitePart({
   return (
     <>
       <p className="mi-lede">
-        A clear look from space at high and at low water, under the chart. Turn
-        it on in Layers, under Satellite at tide.
+        A clear look from space at high and at low water, under the chart.
+        Choose its tide in Layers, on the Satellite photo row.
       </p>
       <ul className="mi-keys">
         <Key mark={<HighTideGlyph size={28} />} name="High tide">

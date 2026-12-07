@@ -176,9 +176,13 @@ function SpotRoute({ id }: { id: string | null }) {
             icon={<MapPin size={24} strokeWidth={1.75} />}
             actions={
               <>
-                <Button href="/spot">All places</Button>
+                {/* As the missing page's: the way on filled, the chart
+                    quiet beside it. */}
+                <Button variant="primary" href="/spot">
+                  All places
+                </Button>
                 <Button variant="quiet" href={CHART_HREF}>
-                  The chart
+                  Chart
                 </Button>
               </>
             }

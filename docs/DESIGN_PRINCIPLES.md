@@ -1953,3 +1953,14 @@ so one thing has one glyph everywhere. The paragraph under Round your spot
 began with a fragment ("About the headings you can hold"); it now says what
 the loupe shows in sentences, and names Riding upwind in Settings as what
 sets the no-go's width.
+
+**2026-12-07 — Settings' notes and help lines are shorter.** The model's note
+says what the model is and what follows it ("2 km · 2½ days, then ECMWF past
+the end of its run."), not that the map, the wind and the stars are its,
+which choosing it already means. The wave model's note under "Finest at each
+hour" is "The next model takes over as each run ends." The wind strength's
+line is "Drag the ringed handles to where the wind gets too light and too
+strong for you. The stars under them show how each speed is rated." The wind
+direction's line is only how to work it; the winds' own sentences under it
+say which are harder. The weight's note and the riding upwind part are as
+they were.

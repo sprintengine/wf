@@ -117,11 +117,11 @@ import {
 const PARTS = {
   wind: {
     title: "Wind strength",
-    help: "Drag the two ringed handles to where the wind gets too light and too strong for you. The stars underneath show how we will rate each wind speed: best in the middle.",
+    help: "Drag the ringed handles to where the wind gets too light and too strong for you. The stars under them show how each speed is rated.",
   },
   shore: {
     title: "Wind direction",
-    help: "Some winds are harder or less safe. Drag a ringed dot towards the middle to take stars off for that wind.",
+    help: "Drag a ringed dot towards the middle to take stars off for that wind.",
   },
   upwind: {
     title: "Riding upwind",
@@ -497,12 +497,10 @@ function ListPart({ draft, setDraft, unit }: PartProps & { unit: UnitScale }) {
           name="Model"
           note={
             draft.model === BLEND_MODEL
-              ? `Every model, each weighted by how good it is that far ahead, to fifteen days. The wind and the stars are the blend’s; the map draws ${modelName(DEFAULT_MODEL)}.`
-              : `${modelEntry(draft.model)?.detail}. ${
-                  draft.model === FALLBACK_MODEL
-                    ? `The map, the wind and the stars are ${modelName(draft.model)}’s.`
-                    : `The map, the wind and the stars are ${modelName(draft.model)}’s, and ${modelName(FALLBACK_MODEL)}’s past the end of its run.`
-                }`
+              ? `Every model, weighted by how good it is that far ahead, to fifteen days; the map draws ${modelName(DEFAULT_MODEL)}.`
+              : draft.model === FALLBACK_MODEL
+                ? `${modelEntry(draft.model)?.detail}.`
+                : `${modelEntry(draft.model)?.detail}, then ${modelName(FALLBACK_MODEL)} past the end of its run.`
           }
           noteProps={{ "data-model-detail": true }}
           data-setting="model"
@@ -522,8 +520,8 @@ function ListPart({ draft, setDraft, unit }: PartProps & { unit: UnitScale }) {
             draft.waveModel === WAVE_BLEND
               ? "The middle of every wave model’s height, period and direction at each hour, the swells the finest model’s."
               : draft.waveModel
-                ? `${modelEntry(draft.waveModel)?.detail}. The next model’s past the end of its run, and the wave blend beside them.`
-                : "The finest model that reaches each hour, then the next as its run ends, and the wave blend beside them."
+                ? `${modelEntry(draft.waveModel)?.detail}, then the next model past the end of its run.`
+                : "The next model takes over as each run ends."
           }
           noteProps={{ "data-wave-model-detail": true }}
           data-setting="wave-model"

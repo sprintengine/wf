@@ -10,6 +10,7 @@ import {
   SITE_SECTIONS,
   asksChart,
   asksSettings,
+  cameFromFinder,
   siteSections,
   chartAddress,
   isChartAddress,
@@ -416,5 +417,22 @@ describe("isOldFinderPath", () => {
     expect(isOldFinderPath("/spot/keel")).toBe(false);
     expect(isOldFinderPath("/spotsx")).toBe(false);
     expect(isSpotPath("/spots")).toBe(false);
+  });
+});
+
+describe("cameFromFinder", () => {
+  const origin = "https://wingfoil.ie";
+  it("is the site's root, with or without the finder's tab", () => {
+    expect(cameFromFinder("https://wingfoil.ie/", origin)).toBe(true);
+    expect(cameFromFinder("https://wingfoil.ie/?tab=near", origin)).toBe(true);
+  });
+  it("is not the full chart, another page, another site or no page", () => {
+    expect(cameFromFinder("https://wingfoil.ie/?map", origin)).toBe(false);
+    expect(cameFromFinder("https://wingfoil.ie/?spot=keel", origin)).toBe(
+      false,
+    );
+    expect(cameFromFinder("https://wingfoil.ie/spot/keel", origin)).toBe(false);
+    expect(cameFromFinder("https://example.com/", origin)).toBe(false);
+    expect(cameFromFinder("", origin)).toBe(false);
   });
 });

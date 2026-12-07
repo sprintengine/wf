@@ -20,7 +20,6 @@ import { siteSource } from "../../shared/web/forecastSource";
 import {
   pointForecast,
   pointPlace,
-  spotsAround,
   type PointPlace,
 } from "./point";
 import {
@@ -128,11 +127,7 @@ export function useSpotForecast(
         perModel: true,
         from: { model, then },
       });
-      return {
-        kind: "ready",
-        spot,
-        forecast: { ...forecast, nearby: spotsAround(spots, spot) },
-      } as const;
+      return { kind: "ready", spot, forecast } as const;
     })().then(
       (next) => {
         if (current) setState(next);

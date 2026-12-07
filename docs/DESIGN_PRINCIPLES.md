@@ -1750,3 +1750,14 @@ cell by every coast is land to it, and its heights are carried in up to
 40 km, as far as a card reads its figure, to the basemap's coast. SWAN's finer
 frames can still be drawn in its place (src/useWaves.ts takes the model), and
 About the map names the model drawn.
+
+**2026-12-07 — The spot page has a way back, and no line of nearby spots.**
+The owner, on a phone: "there should be a back arrow to go back to the list
+of the spot finder", and the line of other spots under the name "is clutter".
+An arrow now stands before the spot's name. From the finder it steps back in
+the browser's history, so the list is as the rider left it, on the same tab
+and as far down; from anywhere else (a shared link, the search, the chart) it
+is a link to the finder. The line of nearby spots of 2026-11-08 is gone at
+every width, with the forecasts the page read for each of them after it had
+drawn: comparing places is the finder's work, and it is now one tap away. A
+point on the open water still names the nearest riding place under its name.

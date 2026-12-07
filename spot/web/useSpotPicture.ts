@@ -2,7 +2,7 @@
  * A place's satellite picture (satellite.ts), once the list of pictures is
  * read: null until then, and for a place the list has no picture of (or none
  * published yet). The spot report lays the chart's loupe over it
- * (report/PhotoLoupe.tsx), and each nearby spot shows it small.
+ * (report/PhotoLoupe.tsx).
  */
 import { useEffect, useState } from "react";
 import { loadSpotPictures, spotPicture, type SpotPicture } from "./satellite";

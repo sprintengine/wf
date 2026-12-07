@@ -1964,3 +1964,10 @@ strong for you. The stars under them show how each speed is rated." The wind
 direction's line is only how to work it; the winds' own sentences under it
 say which are harder. The weight's note and the riding upwind part are as
 they were.
+
+**2026-12-07 — How the stars work says it once.** The lead is "We rate every
+daylight hour out of five stars.": the line under it already says whose stars
+they are and links Settings, which the lead said again. One forecast, your
+choice and How much wind suits you lose the words that pointed at the site
+menu and at where the model's name is, and "That is context. It never changes
+the stars." is "They never change the stars."

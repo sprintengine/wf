@@ -54,7 +54,6 @@ const styles = tv({
     index: "flex flex-col gap-6 pt-6",
     county: "grid items-start gap-3 wide:grid-cols-shell wide:gap-6",
     countyHead: "wide:pt-3.5",
-    count: "font-body text-body font-normal text-ink-muted tabular-nums",
     places:
       "m-0 grid list-none grid-cols-cards gap-x-6 rounded-surface bg-sunken on-card px-5 py-2 max-wide:px-4",
     place: [
@@ -191,7 +190,7 @@ function SpotRoute({ id }: { id: string | null }) {
               <span className={s.address()}>“{state.id}”</span>.{" "}
               {state.candidates.length
                 ? "Did you mean one of these?"
-                : "It may have been renamed. Every place is on the map, and in the list of all places."}
+                : "It may have been renamed."}
             </p>
             {state.candidates.length > 0 && (
               <Rows className={s.candidates()}>
@@ -277,10 +276,7 @@ function SpotIndex({ spots }: { spots: readonly RidingSpot[] }) {
   }, [spots]);
   return (
     <main className={s.main()}>
-      <Heading
-        level="page"
-        lead={`${spots.length} riding places, by county, each with its forecast hour by hour.`}
-      >
+      <Heading level="page" lead={`${spots.length} riding places, by county.`}>
         Spot forecasts
       </Heading>
       <div className={s.index()}>
@@ -295,11 +291,6 @@ function SpotIndex({ spots }: { spots: readonly RidingSpot[] }) {
               as="h2"
               id={`county-${county}`}
               className={s.countyHead()}
-              aside={
-                <span className={s.count()}>
-                  {places.length} {places.length === 1 ? "place" : "places"}
-                </span>
-              }
             >
               {county}
             </Heading>

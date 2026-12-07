@@ -1980,3 +1980,12 @@ them apart. Each group is still a list named for a screen reader, so nothing
 is lost to one. This reverses the part of the ruling of 2026-11-01 that named
 the menu's groups in grey. The owner was asked and chose it today ("use your
 recommendation and go for it").
+
+**2026-12-07 — The menu's current row says nothing beside its name.** The
+"You're here" at the end of the row for the page you are on is gone. The row
+keeps its soft pill and its semibold, so the page is still marked by more
+than colour, and a screen reader still hears it from `aria-current`. A
+section in preview keeps its quiet "Preview" at the row's end, the page you
+are on or not. This reverses the part of the ruling of 2026-11-01 that put
+"You're here" on the current page's pill. The owner was asked and chose it
+today ("use your recommendation and go for it").

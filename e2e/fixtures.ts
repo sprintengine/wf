@@ -305,17 +305,15 @@ export const SITE_ROWS = [
 ];
 
 /**
- * The rows as their links read: the page you are on says "You’re here" at
- * its end, and a section in preview "Preview", both for the eye only (the
- * accessible names are the rows' own).
+ * The rows as their links read: a section in preview says "Preview" at its
+ * end, for the eye only (the accessible names are the rows' own).
  */
 export const SITE_ROW_TEXTS = SITE_ROWS.map(
-  (name) => new RegExp(`^${name}(You’re here|Preview)?$`),
+  (name) => new RegExp(`^${name}(Preview)?$`),
 );
 
 /** A row's words without what is said for the eye only. */
-export const rowName = (text: string) =>
-  text.replace(/(You’re here|Preview)$/, "");
+export const rowName = (text: string) => text.replace(/Preview$/, "");
 
 /** The site's navigation in the open menu: the same on every page. */
 export const siteNav = (page: Page) =>

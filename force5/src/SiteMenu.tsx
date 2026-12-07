@@ -133,18 +133,18 @@ export const siteMenuStyles = tv({
       RING,
     ],
     glyph: "inline-flex size-5 shrink-0 items-center justify-center text-ink-2",
-    // "You're here", or a quiet "Preview", at the row's end.
-    end: "ml-auto font-body text-label font-medium text-ink-muted",
-    preview: "rounded-full bg-sunken px-2 py-0.5",
+    // A quiet "Preview" at the end of a section's row that is not finished.
+    preview:
+      "ml-auto rounded-full bg-sunken px-2 py-0.5 font-body text-label font-medium text-ink-muted",
     // The one line every page owes a rider.
     foot: "grid shrink-0 gap-3 px-6 pt-3.5 pb-5 max-wide:px-5",
     small: "m-0 font-body text-label leading-normal text-ink-muted",
   },
   variants: {
     /*
-     * The page you are on: on the soft pill and in semibold, with "You're
-     * here" at its end, so the state is not said by colour alone. The
-     * machine-readable half is `aria-current="page"`.
+     * The page you are on: on the soft pill and in semibold, so the state is
+     * not said by colour alone. The machine-readable half is
+     * `aria-current="page"`.
      */
     current: { true: { row: "bg-sunken font-semibold", glyph: "text-ink" } },
   },
@@ -256,22 +256,11 @@ export function SiteNav({
             <ChartGlyph glyph={ROW_GLYPH[id]} />
           </span>
           {label}
-          {/* Said in words for the eye; a screen reader hears the page
-              you are on from `aria-current`, and the row's name stays the
-              page's own. */}
-          {here ? (
-            <span className={s.end()} aria-hidden="true">
-              You’re here
+          {/* For the eye only, so the row's name stays the section's own. */}
+          {preview && (
+            <span className={s.preview()} aria-hidden="true">
+              Preview
             </span>
-          ) : (
-            preview && (
-              <span
-                className={s.end({ className: s.preview() })}
-                aria-hidden="true"
-              >
-                Preview
-              </span>
-            )
           )}
         </a>
       </li>

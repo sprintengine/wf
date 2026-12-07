@@ -380,6 +380,28 @@ function Key({
   );
 }
 
+/**
+ * The chart's ring for a spot, as the chart draws it (force5/src/lights.ts):
+ * three stars' purple, the figure, and the arrow blowing downwind.
+ */
+function RingMark() {
+  return (
+    <svg
+      className="mi-ring lt-key s3"
+      viewBox="-11 -23 22 32"
+      width="22"
+      height="32"
+      aria-hidden="true"
+    >
+      <path className="lt-arrow" d="M0 -9.6V-20.5M-3.4 -16.6L0 -21L3.4 -16.6" />
+      <circle className="lt-ring" r="7.6" />
+      <text className="lt-n" y="3.4" textAnchor="middle">
+        3
+      </text>
+    </svg>
+  );
+}
+
 /** What the lights, the loupe, the depths and the chart's symbols mean. */
 function MapKey({ scale }: { scale: string }) {
   return (
@@ -390,18 +412,23 @@ function MapKey({ scale }: { scale: string }) {
       </p>
       <h4>The spots</h4>
       <ul className="mi-keys">
+        <Key mark={<RingMark />} name="A ring">
+          Every spot on the chart: filled in its stars&rsquo; colour, its figure
+          the stars at the hour and its arrow blowing downwind. Dashed with no
+          stars, struck through in red where the wind is offshore.
+        </Key>
         <Key mark={<i className="mi-pill" />} name="A pill">
-          Beside the list, each card in view; on a phone&rsquo;s map and here,
-          the best five in view. It says what the map shows: the wind with no
-          layer on or with Wind, the waves with Waves, the sky with Weather. A
-          red arrow blows offshore.
+          On the finder&rsquo;s map: beside the list, each card in view; on a
+          phone, the best five in view. It says what the map shows. A red arrow
+          blows offshore.
         </Key>
         <Key mark={<i className="mi-dot" />} name="A bead">
-          Every other spot. Where spots stand close, a tap asks which.
+          Every other spot on the finder&rsquo;s map. Among close spots, a tap
+          takes the nearest.
         </Key>
         <Key mark={<i className="mi-pill is-lit" />} name="The spot you open">
-          Its pill turns light, with a card beside it: its wind, waves, weather,
-          tide and stars at the hour shown.
+          Its pill turns light, or its ring grows, with a card beside it: its
+          wind, waves, weather, tide and stars at the hour shown.
         </Key>
       </ul>
       <h4>

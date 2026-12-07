@@ -2787,6 +2787,8 @@ export default function App() {
       onPick={pickFound}
       describe={describeFound}
       describeLabel="At the hour shown"
+      // A spot picked here is flown to and chosen on the map, not opened.
+      enterLabel="Enter shows it on the map"
       folded={folded}
     />
   );

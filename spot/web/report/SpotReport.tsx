@@ -1284,24 +1284,35 @@ export function SpotReport({
                   The spot
                 </h2>
               </div>
-              <div className={s.guide()}>
-                <div className={s.gd()}>
-                  {forecast.shore_note && <h3 className={s.gdHead()}>Water</h3>}
-                  <p className={s.gdText()}>
-                    {bed && Number.isFinite(bed.z)
-                      ? `1 m deep at the launch above ${(bed.z + 1).toFixed(1)} m of tide.`
-                      : bed
-                        ? "Deep water at the launch at every tide."
-                        : "No survey of the seabed reaches this launch yet."}
-                  </p>
-                </div>
-                {forecast.shore_note && (
+              {/* With nothing known yet, the one line stands bare under the
+                  heading, as an empty state has no frame; a card is for
+                  what there is to read. */}
+              {!bed && !forecast.shore_note ? (
+                <p className={s.gdText({ className: "text-ink-muted" })}>
+                  No survey of the seabed reaches this launch yet.
+                </p>
+              ) : (
+                <div className={s.guide()}>
                   <div className={s.gd()}>
-                    <h3 className={s.gdHead()}>The shore</h3>
-                    <p className={s.gdText()}>{forecast.shore_note}</p>
+                    {forecast.shore_note && (
+                      <h3 className={s.gdHead()}>Water</h3>
+                    )}
+                    <p className={s.gdText()}>
+                      {bed && Number.isFinite(bed.z)
+                        ? `1 m deep at the launch above ${(bed.z + 1).toFixed(1)} m of tide.`
+                        : bed
+                          ? "Deep water at the launch at every tide."
+                          : "No survey of the seabed reaches this launch yet."}
+                    </p>
                   </div>
-                )}
-              </div>
+                  {forecast.shore_note && (
+                    <div className={s.gd()}>
+                      <h3 className={s.gdHead()}>The shore</h3>
+                      <p className={s.gdText()}>{forecast.shore_note}</p>
+                    </div>
+                  )}
+                </div>
+              )}
             </section>
           )}
           {!point && (

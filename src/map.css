@@ -1644,19 +1644,21 @@
 }
 /* The model drawn, by name: a small pill, the face of the list of the
    chart's models (ui/Select.tsx `face`), which is laid over it a thumb's
-   height tall. */
+   height tall. Opaque, as every box over the map is, and at the caption
+   size, the floor for words. */
 .map-model {
   height: 22px;
   min-height: 0;
   gap: 3px;
-  padding: 0 7px;
+  padding: 0 8px;
   border-radius: var(--radius-full);
-  font: 500 10.5px var(--font-mono);
+  font: 500 var(--text-caption) var(--font-mono);
   color: var(--color-ink-2);
-  background: color-mix(in srgb, var(--color-ground) 88%, transparent);
+  background: var(--color-ground);
   box-shadow: var(--shadow-float);
 }
-/* The field's legend, small, at the right over the scrub bar's top edge. */
+/* The field's legend, small, at the right over the scrub bar's top edge,
+   opaque on the map as the model's name is. */
 .chart-legend {
   position: absolute;
   right: 16px;
@@ -1664,7 +1666,7 @@
   max-width: min(300px, calc(100% - 200px));
   padding: 3px 10px 1px;
   border-radius: var(--radius-surface);
-  background: color-mix(in srgb, var(--color-ground) 90%, transparent);
+  background: var(--color-ground);
   box-shadow: var(--shadow-float);
 }
 .chart-legend .ml-ramp {

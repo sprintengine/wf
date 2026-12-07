@@ -5,7 +5,7 @@ import {
   openFromMenu,
   saveSettings,
   test,
-  unitChoice,
+  chooseUnits,
   type Page,
 } from "./fixtures";
 
@@ -140,7 +140,7 @@ test("Dollymount's cross-shore hour: the no-go, out and home, and the wind at th
   // Half a nautical mile with knots; a kilometre with km/h, a little larger.
   const before = await radius(page);
   await openFromMenu(page, "Settings");
-  await unitChoice(page, "km/h").click();
+  await chooseUnits(page, "km/h");
   await saveSettings(page);
   await expect
     .poll(() => labels(page))

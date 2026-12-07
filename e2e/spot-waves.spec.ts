@@ -206,9 +206,8 @@ test("Settings says feet or metres, and every wave height follows", async ({
   await openFromMenu(page, "Settings");
   const settings = page.getByRole("dialog", { name: "Settings" });
   await settings
-    .getByRole("group", { name: "Wave height", exact: true })
-    .getByRole("button", { name: "Metres" })
-    .click();
+    .getByRole("combobox", { name: "Wave height", exact: true })
+    .selectOption({ label: "Metres" });
   await saveSettings(page);
   await page.goto("/spot/brandon");
   await expect(heading(page)).toBeVisible({ timeout: 30000 });
@@ -309,9 +308,8 @@ test("a rider who picks the blends in Settings reads the wind and the waves from
   await openFromMenu(page, "Settings");
   const settings = page.getByRole("dialog", { name: "Settings" });
   await settings
-    .getByRole("group", { name: "Model", exact: true })
-    .getByRole("button", { name: "Blend" })
-    .click();
+    .getByRole("combobox", { name: "Model", exact: true })
+    .selectOption({ label: "Blend" });
   await expect(settings.locator("[data-model-detail]")).toContainText(
     "the map draws HARMONIE",
   );

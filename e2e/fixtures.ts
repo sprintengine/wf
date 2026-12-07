@@ -1,6 +1,5 @@
 import { expect, test as base, type Page } from "@playwright/test";
 import { SAMPLE_CLOCK } from "./columns";
-import { modelName } from "../force5/src/lead";
 
 /**
  * Every e2e test runs at `SAMPLE_CLOCK` unless it says otherwise.
@@ -257,11 +256,17 @@ export async function closeSettings(page: Page) {
   await expect(settingsDialog(page)).toHaveCount(0);
 }
 
-/** A choice of Settings' units, by its name on the button ("Knots", "m/s", "Force"…). */
-export const unitChoice = (page: Page, name: string) =>
-  settingsDialog(page)
-    .getByRole("group", { name: "Units", exact: true })
-    .getByRole("button", { name, exact: true });
+/**
+ * A row's list in Settings, by the row's name ("Wind speed", "Wave height",
+ * "Hours", "Model", "Wave model"): each is the platform's own list behind
+ * the answer's name (ui/SettingRows.tsx `SettingChoice`).
+ */
+export const settingChoice = (page: Page, name: string) =>
+  settingsDialog(page).getByRole("combobox", { name, exact: true });
+
+/** Settings' wind units, by their name in the list ("Knots", "m/s", "Force"…). */
+export const chooseUnits = (page: Page, label: string) =>
+  settingChoice(page, "Wind speed").selectOption({ label });
 
 /**
  * What the site menu opens over the chart, each a row of its navigation
@@ -472,11 +477,8 @@ export async function setField(page: Page, name: FieldName, on: boolean) {
   await expect(chip).toHaveAttribute("aria-pressed", String(on));
 }
 
-/** Settings' choice of model, by a model's id. */
-export const modelChoice = (page: Page, id: string) =>
-  settingsDialog(page)
-    .getByRole("group", { name: "Model", exact: true })
-    .getByRole("button", { name: modelName(id), exact: true });
+/** Settings' list of models: its value is the chosen model's id. */
+export const modelChoice = (page: Page) => settingChoice(page, "Model");
 
 /**
  * Ask for a model the map draws and the stars rate, from Settings, and save.
@@ -485,7 +487,7 @@ export const modelChoice = (page: Page, id: string) =>
  */
 export async function chooseModel(page: Page, id: string) {
   await openFromMenu(page, "Settings");
-  await modelChoice(page, id).click();
+  await modelChoice(page).selectOption(id);
   await saveSettings(page);
 }
 

@@ -1,9 +1,9 @@
 /* "Settings" (src/Settings.tsx): in its own chunk with the dialog, drawn from
    the theme's tokens as the rest of the map's sheets are. The kit's dialog is
-   the box: its head holds the title and the close; the four parts scroll
-   between the head and the foot, which keep still. On a desktop they sit two
-   by two; under 1000px wide they are one column, and on a phone the dialog
-   is the whole screen. */
+   the box: its head holds the title and the close; the rows and the pictures
+   scroll between the head and the foot, which keep still. On a desktop they
+   stand in two columns; under 1000px wide they are one, and on a phone the
+   dialog is the whole screen. */
 .st[open] {
   width: calc(100% - 32px);
   max-width: 1080px;
@@ -29,14 +29,16 @@
   padding: 0 2px;
   overscroll-behavior: contain;
 }
-/* Each part: a heading, one line of help, then its controls, a hairline
-   between them. */
+/* Each part: the rows under the appearance, or a picture under its heading
+   and one line of help. Kept apart by space, with no rule between them. */
 .st-part {
-  padding: 14px 0 18px;
-  border-top: 1px solid var(--color-line);
+  min-width: 0;
+  padding: 4px 0 28px;
 }
-.st-part:first-child {
-  border-top: 0;
+.st-part.is-list {
+  display: grid;
+  align-content: start;
+  gap: 10px;
 }
 .st-h {
   margin: 0;
@@ -71,30 +73,17 @@
   display: flex;
   justify-content: center;
   padding: 6px 0 18px;
-  border-top: 1px solid var(--color-line);
 }
 
-/* ---- 1. about you: the weight and the units side by side, each its name
-   over it ---- */
-.st-rows {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: start;
-  gap: 16px 48px;
-}
-.st-row {
-  display: grid;
-  justify-items: start;
-  gap: 8px;
-}
+/* ---- 1. a row each: the weight's stepper at its row's right ---- */
 .st-stepper {
   display: inline-flex;
   align-items: center;
   gap: 8px;
 }
 .st-stepper output {
-  min-width: 64px;
-  font: 600 var(--text-figure) / 1 var(--font-mono);
+  min-width: 52px;
+  font: 600 var(--text-prose) / 1 var(--font-mono);
   letter-spacing: -0.02em;
   text-align: center;
 }
@@ -104,12 +93,12 @@
   letter-spacing: 0;
   color: var(--color-ink-muted);
 }
-/* In Force, the forces and the knots each runs over. */
+/* In Force, the forces and the knots each runs over, under the rows. */
 .st-bf-key {
   display: flex;
   flex-wrap: wrap;
   gap: 10px 14px;
-  margin: 4px 0 0;
+  margin: 2px 0 0;
   padding: 0;
   list-style: none;
   font: 600 var(--text-body) / 1 var(--font-mono);
@@ -259,11 +248,11 @@
   top: 56px;
   right: 0;
   left: 0;
-  height: 13px;
+  height: 15px;
 }
 .st-strip-star {
   position: absolute;
-  top: 1px;
+  top: 2px;
   left: -14px;
   width: 11px;
   height: 11px;
@@ -277,7 +266,7 @@
   bottom: 0;
   display: grid;
   place-items: center;
-  font: 600 9px / 1 var(--font-mono);
+  font: 600 var(--text-caption) / 1 var(--font-mono);
   font-style: normal;
   color: var(--color-ground);
 }
@@ -301,7 +290,7 @@
 .st-strip-none {
   position: absolute;
   top: 0;
-  font: 500 9px / 13px var(--font-mono);
+  font: 500 var(--text-caption) / 15px var(--font-mono);
   white-space: nowrap;
   color: var(--color-pen-ink);
 }
@@ -637,7 +626,9 @@
 }
 .st-ask {
   display: block;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
+  font: 500 var(--text-body) / 1.4 var(--font-body);
+  color: var(--color-ink);
 }
 .st-answer {
   margin: 8px 0 0;
@@ -645,29 +636,11 @@
   color: var(--color-ink-2);
 }
 
-/* ---- 5. the forecast: the model, the wave model, the hours and the
-   blend's models, each its name over it ---- */
-.st-forecast {
-  display: grid;
-  gap: 18px;
-}
-.st-forecast .st-row {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  min-width: 0;
-}
-.st-note {
-  max-width: 44ch;
-  margin: 0;
-  font: var(--text-body) / 1.4 var(--font-body);
-  color: var(--color-ink-muted);
-}
+/* ---- 5. the models in the blend, under their heading ---- */
 .st-models {
   display: grid;
   align-self: stretch;
-  margin: 0;
+  margin: 10px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -691,23 +664,40 @@
   opacity: 0.35;
 }
 
-/* ---- a desktop: the appearance across the top; under it two by two, about
-   you beside the wind strength, the wind direction beside riding upwind; the
-   forecast across under them, its four choices two by two, the wind's
-   model beside the waves' ---- */
+/* ---- a desktop: two columns. The rows at the left, over the wind
+   direction; the wind strength at the right, over riding upwind; the models
+   in the blend across the foot. ---- */
 @media (min-width: 1000px) {
   .st-body {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 0 40px;
+    grid-template-areas:
+      "list wind"
+      "list upwind"
+      "shore upwind"
+      "blend blend";
+    grid-template-rows: auto auto 1fr auto;
+    gap: 0 48px;
+    align-items: start;
   }
-  .st-part.is-look,
-  .st-part.is-forecast {
-    grid-column: 1 / -1;
+  .st-part.is-list {
+    grid-area: list;
   }
-  .st-forecast {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px 40px;
+  .st-part.is-wind {
+    grid-area: wind;
+  }
+  .st-part.is-shore {
+    grid-area: shore;
+  }
+  .st-part.is-upwind {
+    grid-area: upwind;
+  }
+  .st-part.is-blend {
+    grid-area: blend;
+  }
+  .st-part.is-blend .st-models {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 24px;
   }
   .st-shore {
     grid-template-columns: 220px 1fr;
@@ -734,9 +724,6 @@
      where they stand over the foot of the screen. */
   .st-body {
     padding: 0 0 96px;
-  }
-  .st-row .st-kick + [role="group"] button {
-    padding: 0 9px;
   }
   .st-range {
     margin: 0 8px 0 18px;

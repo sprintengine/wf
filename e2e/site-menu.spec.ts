@@ -477,8 +477,10 @@ test("light, dark or auto first in Settings: dark by default, changed at once, a
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await openFromMenu(page, "Settings");
   const settings = page.getByRole("dialog", { name: "Settings" });
-  // The first of its parts.
-  await expect(settings.locator("h3").first()).toHaveText("Appearance");
+  // At its head, before every row.
+  await expect(
+    settings.locator('[data-part="list"] > :first-child'),
+  ).toHaveAccessibleName("Appearance");
   const appearance = settings.getByRole("group", { name: "Appearance" });
   await expect(
     appearance.getByRole("button", { name: "Dark" }),

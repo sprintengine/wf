@@ -8,7 +8,8 @@ import {
   chooseSpot,
   spotCard,
   saveSettings,
-  unitChoice,
+  chooseUnits,
+  settingChoice,
   expect,
   openFromMenu,
   test,
@@ -25,9 +26,8 @@ async function inForce(page: Page) {
     timeout: 30000,
   });
   await openFromMenu(page, "Settings");
-  const force = unitChoice(page, "Force");
-  await force.click();
-  await expect(force).toHaveAttribute("aria-pressed", "true");
+  await chooseUnits(page, "Force");
+  await expect(settingChoice(page, "Wind speed")).toHaveValue("bft");
   await saveSettings(page);
 }
 

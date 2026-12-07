@@ -1,24 +1,27 @@
 /**
  * "Settings": the site menu's one place for everything a rider sets, on one
- * page, in six parts: how the site looks (light, dark or the device's, which
+ * page. At its head, how the site looks (light, dark or the device's, which
  * applies at once and is kept on the device, not saved with the rest; it
- * was at the foot of the site menu until the owner's ruling of 2026-11-02),
- * about them (weight and units), the wind strength that
- * suits them (two handles, too light and too strong, with the stars they make
- * under the slider), the stars each wind direction takes off, how far up and
- * down the wind they ride (two handles on a circle), and how the forecast is
- * shown (its hours, the one model, the blend's models), which were once a
- * dialog of their own, the display options (the owner's ruling of
- * 2026-11-01: "a single settings page is enough"). Every handle wears the same dashed ring, which says
- * it can be dragged (the owner's ruling of 2026-10-28). It took the place of a six-step
- * wizard (owner's ruling of 2026-10-26: "one modal, so people don't have to
- * keep clicking through"); the controls and pictures are the wizard's.
+ * was at the foot of the site menu until the owner's ruling of 2026-11-02).
+ * Under it a row for each setting that is a value, its name on the left and
+ * its control on the right, as the chart's Layers are (the owner's ruling of
+ * 2026-12-07): the weight, the units of the wind and the waves, the hours the
+ * forecast shows, and the wind's and the waves' models. Then the parts that
+ * are pictures, each under its heading: the wind strength that suits the
+ * rider (two handles, too light and too strong, with the stars they make
+ * under the slider), the stars each wind direction takes off, and how far up
+ * and down the wind they ride (two handles on a circle); and last the models
+ * in the blend. The display options were once a dialog of their own (the
+ * owner's ruling of 2026-11-01: "a single settings page is enough"). Every
+ * handle wears the same dashed ring, which says it can be dragged (the
+ * owner's ruling of 2026-10-28). It took the place of a six-step wizard
+ * (owner's ruling of 2026-10-26: "one modal, so people don't have to keep
+ * clicking through"); the controls and pictures are the wizard's.
  *
  * Everyone starts from ours; "Reset to ours" shows once anything the stars
- * or the course are made of differs from it. On a desktop the appearance
- * runs across the top, the next four parts sit two by two and the forecast
- * runs across under them; on a phone
- * it is the whole screen, one column, and scrolls.
+ * or the course are made of differs from it. On a desktop the rows and the
+ * pictures stand in two columns; on a phone it is the whole screen, one
+ * column, and scrolls.
  *
  * Its own chunk, fetched when it is opened. It edits a draft, and Save keeps
  * it through src/settingsDraft.ts, into the preferences the stars and every
@@ -35,7 +38,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
-import { Moon, Sun } from "lucide-react";
+import { Minus, Moon, Plus, Sun } from "lucide-react";
 import { modelEntry, waveModels } from "../force5/src/catalog";
 import { WAVE_BLEND, waveLeadOrder } from "../force5/src/waves";
 import {
@@ -72,7 +75,7 @@ import { Button } from "../ui/Button";
 import { Checkbox } from "../ui/Checkbox";
 import { Dialog } from "../ui/Dialog";
 import { Segmented } from "../ui/Segmented";
-import { Select } from "../ui/Select";
+import { SettingChoice, SettingRow, SettingRows } from "../ui/SettingRows";
 import {
   WEB_DIRS,
   WEB_R,
@@ -106,16 +109,12 @@ import {
   type Draft,
 } from "./settingsDraft";
 
-/** The six parts, in the order they read, each a heading and one line of help. */
+/**
+ * The parts that are pictures, each a heading and one line that says how to
+ * work it. Everything else is a row each, under the appearance, with no
+ * heading (the chart's Layers are laid out the same way).
+ */
 const PARTS = {
-  look: {
-    title: "Appearance",
-    help: "Light, dark, or as your device is set. It changes at once.",
-  },
-  you: {
-    title: "About you",
-    help: "Your weight helps us suggest the right wing size.",
-  },
   wind: {
     title: "Wind strength",
     help: "Drag the two ringed handles to where the wind gets too light and too strong for you. The stars underneath show how we will rate each wind speed: best in the middle.",
@@ -128,9 +127,9 @@ const PARTS = {
     title: "Riding upwind",
     help: "This shows where you can ride on the map. It does not change your stars. Drag the ringed handles on the circle.",
   },
-  forecast: {
-    title: "Forecast",
-    help: "The hours the forecast shows, the model behind the map and the stars, and the models the blend chart compares.",
+  blend: {
+    title: "Models in the blend",
+    help: null,
   },
 } as const;
 
@@ -196,7 +195,7 @@ export default function Settings({
       <h3 className="st-h" id={`${id}${key}`}>
         {PARTS[key].title}
       </h3>
-      <p className="st-help">{PARTS[key].help}</p>
+      {PARTS[key].help && <p className="st-help">{PARTS[key].help}</p>}
       {children}
     </section>
   );
@@ -246,8 +245,14 @@ export default function Settings({
       }
     >
       <div className="st-body">
-        {part("look", <Appearance />)}
-        {part("you", <YouPart draft={draft} setDraft={setDraft} unit={unit} />)}
+        <section
+          className="st-part is-list"
+          data-part="list"
+          aria-label="Settings"
+        >
+          <Appearance />
+          <ListPart draft={draft} setDraft={setDraft} unit={unit} />
+        </section>
         {part(
           "wind",
           <WindRange
@@ -265,8 +270,8 @@ export default function Settings({
         {part("shore", <ShorePart draft={draft} setDraft={setDraft} />)}
         {part("upwind", <UpwindPart draft={draft} setDraft={setDraft} />)}
         {part(
-          "forecast",
-          <ForecastPart draft={draft} setDraft={setDraft} models={models} />,
+          "blend",
+          <BlendPart draft={draft} setDraft={setDraft} models={models} />,
         )}
         {phone && reset && <div className="st-end">{reset}</div>}
       </div>
@@ -374,6 +379,7 @@ function Appearance() {
   return (
     <Segmented
       aria-label="Appearance"
+      full
       options={APPEARANCE}
       value={choice}
       onChange={(next) => {
@@ -384,85 +390,172 @@ function Appearance() {
   );
 }
 
-/* ---- 1. about you ---- */
+/* ---- 1. a row each: the weight, the units, the hours and the models ---- */
 
-/** The units' names on their buttons: knots in full, the rest as written. */
-const UNIT_NAME: Partial<Record<Units, string>> = { kn: "Knots" };
+/** The units by name, as each row's list gives them. */
+const UNIT_NAMES = Object.fromEntries(
+  UNITS.map((u) => [u.id, u.id === "kn" ? u.name : u.label]),
+) as Record<Units, string>;
+const WAVE_UNIT_NAMES = Object.fromEntries(
+  WAVE_UNITS.map((u) => [u.id, u.name]),
+) as Record<WaveUnits, string>;
+const HOURS_NAMES: Record<NightHours, string> = {
+  show: "Day and night",
+  hide: "Daylight only",
+};
+
+/** The wave model choice's default: the finest model at each hour. */
+const FINEST_WAVES = "finest";
+/** The wave models a rider can pick, in the handover order, finest first. */
+const waveChoices = () =>
+  waveLeadOrder(null).flatMap((id) => {
+    const entry = waveModels().find((m) => m.id === id);
+    return entry ? [entry] : [];
+  });
 
 /**
- * Weight and units, side by side on a desktop, each its name over it.
- * Neither moves a star.
+ * A row for each setting that is a value: its name on the left, its control
+ * on the right, as the chart's Layers are. A line under a name says only
+ * what the control cannot: what the weight is for, and what the chosen
+ * models are. The weight and the units never move a star.
  */
-function YouPart({ draft, setDraft, unit }: PartProps & { unit: UnitScale }) {
+function ListPart({ draft, setDraft, unit }: PartProps & { unit: UnitScale }) {
   const weight = draft.weightKg ?? 80;
+  const models = Object.fromEntries(
+    STARS_CHOICES.map((id) => [id, modelName(id)]),
+  ) as Record<string, string>;
+  const waves = {
+    [FINEST_WAVES]: "Finest at each hour",
+    [WAVE_BLEND]: "Blend",
+    ...Object.fromEntries(waveChoices().map((entry) => [entry.id, entry.name])),
+  } as Record<string, string>;
   return (
-    <div className="st-rows">
-      <div className="st-row">
-        <span className="st-kick">Weight</span>
-        <span className="st-stepper">
-          <Button
-            variant="outline"
-            size="sm"
-            icon
-            aria-label="Lighter"
-            onClick={() =>
-              setDraft({ ...draft, weightKg: Math.max(40, weight - 5) })
+    <>
+      <SettingRows className="st-list">
+        <SettingRow
+          name="Weight"
+          note="For the wing size we suggest."
+          data-setting="weight"
+        >
+          <span className="st-stepper">
+            <Button
+              variant="outline"
+              size="sm"
+              icon
+              aria-label="Lighter"
+              onClick={() =>
+                setDraft({ ...draft, weightKg: Math.max(40, weight - 5) })
+              }
+            >
+              <Minus size={15} strokeWidth={1.75} aria-hidden="true" />
+            </Button>
+            <output aria-live="polite">
+              {weight}
+              <small>kg</small>
+            </output>
+            <Button
+              variant="outline"
+              size="sm"
+              icon
+              aria-label="Heavier"
+              onClick={() =>
+                setDraft({ ...draft, weightKg: Math.min(140, weight + 5) })
+              }
+            >
+              <Plus size={15} strokeWidth={1.75} aria-hidden="true" />
+            </Button>
+          </span>
+        </SettingRow>
+        <SettingRow name="Wind speed" data-setting="units">
+          <SettingChoice<Units>
+            name="Wind speed"
+            value={draft.units}
+            names={UNIT_NAMES}
+            onChange={(units) => setDraft(inUnits({ ...draft, units }))}
+          />
+        </SettingRow>
+        <SettingRow name="Wave height" data-setting="wave-units">
+          <SettingChoice<WaveUnits>
+            name="Wave height"
+            value={draft.waveUnits}
+            names={WAVE_UNIT_NAMES}
+            onChange={(waveUnits) => setDraft({ ...draft, waveUnits })}
+          />
+        </SettingRow>
+        {/* Everywhere the forecast's hours are drawn: the chart's scrub bar,
+            the spot page's graph and the spot finder's days
+            (shared/web/afterDark.ts). */}
+        <SettingRow name="Hours" data-setting="hours">
+          <SettingChoice<NightHours>
+            name="Hours"
+            value={draft.nightHours}
+            names={HOURS_NAMES}
+            onChange={(nightHours) => setDraft({ ...draft, nightHours })}
+          />
+        </SettingRow>
+        <SettingRow
+          name="Model"
+          note={
+            draft.model === BLEND_MODEL
+              ? `Every model, each weighted by how good it is that far ahead, to fifteen days. The wind and the stars are the blend’s; the map draws ${modelName(DEFAULT_MODEL)}.`
+              : `${modelEntry(draft.model)?.detail}. ${
+                  draft.model === FALLBACK_MODEL
+                    ? `The map, the wind and the stars are ${modelName(draft.model)}’s.`
+                    : `The map, the wind and the stars are ${modelName(draft.model)}’s, and ${modelName(FALLBACK_MODEL)}’s past the end of its run.`
+                }`
+          }
+          noteProps={{ "data-model-detail": true }}
+          data-setting="model"
+        >
+          <SettingChoice
+            name="Model"
+            value={draft.model}
+            names={models}
+            onChange={(model) => setDraft({ ...draft, model })}
+          />
+        </SettingRow>
+        {/* The spot page's waves: one model's own at each hour, the blend
+            beside them (spot/web/report/blends.ts). */}
+        <SettingRow
+          name="Wave model"
+          note={
+            draft.waveModel === WAVE_BLEND
+              ? "The middle of every wave model’s height, period and direction at each hour, the swells the finest model’s."
+              : draft.waveModel
+                ? `${modelEntry(draft.waveModel)?.detail}. The next model’s past the end of its run, and the wave blend beside them.`
+                : "The finest model that reaches each hour, then the next as its run ends, and the wave blend beside them."
+          }
+          noteProps={{ "data-wave-model-detail": true }}
+          data-setting="wave-model"
+        >
+          <SettingChoice
+            name="Wave model"
+            value={draft.waveModel ?? FINEST_WAVES}
+            names={waves}
+            onChange={(id) =>
+              setDraft({
+                ...draft,
+                waveModel: id === FINEST_WAVES ? null : id,
+              })
             }
-          >
-            −
-          </Button>
-          <output aria-live="polite">
-            {weight}
-            <small>kg</small>
-          </output>
-          <Button
-            variant="outline"
-            size="sm"
-            icon
-            aria-label="Heavier"
-            onClick={() =>
-              setDraft({ ...draft, weightKg: Math.min(140, weight + 5) })
-            }
-          >
-            +
-          </Button>
-        </span>
-      </div>
-      <div className="st-row">
-        <span className="st-kick">Units</span>
-        <Segmented<Units>
-          aria-label="Units"
-          options={UNITS.map((u) => ({
-            value: u.id,
-            label: <span title={u.name}>{UNIT_NAME[u.id] ?? u.label}</span>,
-          }))}
-          value={draft.units}
-          onChange={(units) => setDraft(inUnits({ ...draft, units }))}
-        />
-        {unit.force && (
-          // The old charts' notation, with the knots each force runs over.
-          <ul className="st-bf-key" aria-label="The forces in knots">
-            {Array.from({ length: 10 }, (_, i) => i + 1).map((force) => (
-              <li key={force}>
-                <BeaufortGlyph force={force} size={16} />
-                <small>
-                  {forceKn(force, "first")}–{forceKn(force, "last")} kn
-                </small>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-      <div className="st-row">
-        <span className="st-kick">Wave height</span>
-        <Segmented<WaveUnits>
-          aria-label="Wave height"
-          options={WAVE_UNITS.map((u) => ({ value: u.id, label: u.name }))}
-          value={draft.waveUnits}
-          onChange={(waveUnits) => setDraft({ ...draft, waveUnits })}
-        />
-      </div>
-    </div>
+            data-wave-model
+          />
+        </SettingRow>
+      </SettingRows>
+      {unit.force && (
+        // The old charts' notation, with the knots each force runs over.
+        <ul className="st-bf-key" aria-label="The forces in knots">
+          {Array.from({ length: 10 }, (_, i) => i + 1).map((force) => (
+            <li key={force}>
+              <BeaufortGlyph force={force} size={16} />
+              <small>
+                {forceKn(force, "first")}–{forceKn(force, "last")} kn
+              </small>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
   );
 }
 
@@ -670,7 +763,7 @@ function WindRange({
               data-stars={r.stars}
               style={{ left: `${left}%`, width: `${right - left}%` }}
             >
-              {((right - left) / 100) * width >= 8 ? r.stars : ""}
+              {((right - left) / 100) * width >= 12 ? r.stars : ""}
             </i>
           );
         })}
@@ -1270,23 +1363,10 @@ function UpwindPart({ draft, setDraft }: PartProps) {
   );
 }
 
-/* ---- 5. the forecast ---- */
+/* ---- 5. the models in the blend ---- */
 
-/**
- * How the forecast is shown: its hours, the one model the map draws and the
- * stars rate, and the models the blend chart draws. Side by side on a
- * desktop. None of them moves a star of the rider's own rating.
- */
-/** The wave model choice's default: the finest model at each hour. */
-const FINEST_WAVES = "finest";
-/** The wave models a rider can pick, in the handover order, finest first. */
-const waveChoices = () =>
-  waveLeadOrder(null).flatMap((id) => {
-    const entry = waveModels().find((m) => m.id === id);
-    return entry ? [entry] : [];
-  });
-
-function ForecastPart({
+/** The models the blend weighs, each with its colour and its reach. */
+function BlendPart({
   draft,
   setDraft,
   models,
@@ -1295,128 +1375,40 @@ function ForecastPart({
     (entry) => entry.planned && entry.kind === "wind",
   );
   return (
-    <div className="st-forecast">
-      <div className="st-row">
-        <span className="st-kick">Model</span>
-        <Segmented<string>
-          aria-label="Model"
-          options={STARS_CHOICES.map((id) => ({
-            value: id,
-            label: modelName(id),
-          }))}
-          value={draft.model}
-          onChange={(model) => setDraft({ ...draft, model })}
-        />
-        <p className="st-note" data-model-detail>
-          {draft.model === BLEND_MODEL
-            ? `Every model, each weighted by how good it is that far ahead, to fifteen days. The wind and the stars are the blend’s; the map draws ${modelName(DEFAULT_MODEL)}.`
-            : `${modelEntry(draft.model)?.detail}. ${
-                draft.model === FALLBACK_MODEL
-                  ? `The map, the wind and the stars are ${modelName(draft.model)}’s.`
-                  : `The map, the wind and the stars are ${modelName(draft.model)}’s, and ${modelName(FALLBACK_MODEL)}’s past the end of its run.`
-              }`}
-        </p>
-      </div>
-      <div className="st-row">
-        <span className="st-kick">Wave model</span>
-        {/* The spot page's waves: one model's own at each hour, the blend
-            beside them (spot/web/report/blends.ts). */}
-        <Select
-          aria-label="Wave model"
-          value={draft.waveModel ?? FINEST_WAVES}
-          onChange={(event) =>
-            setDraft({
-              ...draft,
-              waveModel:
-                event.target.value === FINEST_WAVES ? null : event.target.value,
-            })
-          }
-          data-wave-model
-        >
-          <option value={FINEST_WAVES}>Finest at each hour</option>
-          <option value={WAVE_BLEND}>Blend</option>
-          {waveChoices().map((entry) => (
-            <option key={entry.id} value={entry.id}>
-              {entry.name}
-            </option>
-          ))}
-        </Select>
-        <p className="st-note" data-wave-model-detail>
-          {draft.waveModel === WAVE_BLEND
-            ? "The wave blend: the middle of every wave model’s height, period and direction at each hour, the swells the finest model’s. Where none is published, the finest model at each hour."
-            : draft.waveModel
-              ? `${modelEntry(draft.waveModel)?.detail}. The waves are ${modelName(draft.waveModel)}’s, and the next model’s past the end of its run. The wave blend shows beside them.`
-              : `The finest wave model that reaches each hour, then the next as its run ends: ${waveChoices()
-                  .map((entry) => entry.name)
-                  .join(", ")}. The wave blend shows beside them.`}
-        </p>
-      </div>
-      <div className="st-row">
-        <span className="st-kick">Hours</span>
-        {/* Everywhere the forecast's hours are drawn: the chart's scrub bar,
-            the spot page's graph and the spot finder's days
-            (shared/web/afterDark.ts). */}
-        <Segmented<NightHours>
-          aria-label="Hours"
-          options={[
-            { value: "show", label: "Day and night" },
-            { value: "hide", label: "Daylight only" },
-          ]}
-          value={draft.nightHours}
-          onChange={(nightHours) => setDraft({ ...draft, nightHours })}
-        />
-        <p className="st-note">
-          {draft.nightHours === "show"
-            ? "Every hour, with the night shaded."
-            : "Only the hours from first light to last light."}
-        </p>
-      </div>
-      <div
-        className="st-row st-blend"
-        role="group"
-        aria-label="Models in the blend"
-      >
-        <span className="st-kick">Models in the blend</span>
-        <ul className="st-models">
-          {models.map((model) => (
-            <li key={model.id}>
-              <Checkbox
-                data-model-toggle={model.id}
-                checked={draft.blendModels.includes(model.id)}
-                disabled={!model.available}
-                onChange={(event) =>
-                  setDraft(
-                    withBlendModel(draft, model.id, event.target.checked),
-                  )
-                }
-              >
-                <i
-                  className="st-swatch"
-                  aria-hidden="true"
-                  style={{ background: modelHue(model.id).wind }}
-                />
-                {model.entry.name}
-                <small>
-                  {model.available ? model.entry.detail : "no data"}
-                </small>
-              </Checkbox>
-            </li>
-          ))}
-          {planned.map((entry) => (
-            <li key={entry.id}>
-              <Checkbox disabled checked={false} readOnly>
-                <i
-                  className="st-swatch"
-                  aria-hidden="true"
-                  style={{ background: modelHue(entry.id).wind }}
-                />
-                {entry.name}
-                <small>coming</small>
-              </Checkbox>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
+    <ul className="st-models" role="group" aria-label="Models in the blend">
+      {models.map((model) => (
+        <li key={model.id}>
+          <Checkbox
+            data-model-toggle={model.id}
+            checked={draft.blendModels.includes(model.id)}
+            disabled={!model.available}
+            onChange={(event) =>
+              setDraft(withBlendModel(draft, model.id, event.target.checked))
+            }
+          >
+            <i
+              className="st-swatch"
+              aria-hidden="true"
+              style={{ background: modelHue(model.id).wind }}
+            />
+            {model.entry.name}
+            <small>{model.available ? model.entry.detail : "no data"}</small>
+          </Checkbox>
+        </li>
+      ))}
+      {planned.map((entry) => (
+        <li key={entry.id}>
+          <Checkbox disabled checked={false} readOnly>
+            <i
+              className="st-swatch"
+              aria-hidden="true"
+              style={{ background: modelHue(entry.id).wind }}
+            />
+            {entry.name}
+            <small>coming</small>
+          </Checkbox>
+        </li>
+      ))}
+    </ul>
   );
 }

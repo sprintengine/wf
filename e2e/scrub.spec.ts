@@ -12,7 +12,8 @@ import {
   scrubBar,
   settingsDialog,
   spotCard,
-  unitChoice,
+  chooseUnits,
+  settingChoice,
   steadyFrames,
   test,
   timeSlider,
@@ -451,14 +452,10 @@ test("the hours after dark can be left out, from last light to first, and stay s
     )) as number[];
   const roundTheClock = await dayLines();
   await openFromMenu(page, "Settings");
-  const hours = page.getByRole("group", { name: "Hours", exact: true });
-  await expect(
-    hours.getByRole("button", { name: "Day and night" }),
-  ).toHaveAttribute("aria-pressed", "true");
-  await hours.getByRole("button", { name: "Daylight only" }).click();
-  await expect(
-    hours.getByRole("button", { name: "Daylight only" }),
-  ).toHaveAttribute("aria-pressed", "true");
+  const hours = settingChoice(page, "Hours");
+  await expect(hours).toHaveValue("show");
+  await hours.selectOption({ label: "Daylight only" });
+  await expect(hours).toHaveValue("hide");
   await saveSettings(page);
   // Nothing on the strip is night: no hatching, and the days stand closer,
   // side by side, the line between them.
@@ -522,10 +519,7 @@ test("the hours after dark can be left out, from last light to first, and stay s
   });
   // And back round the clock.
   await openFromMenu(page, "Settings");
-  await page
-    .getByRole("group", { name: "Hours", exact: true })
-    .getByRole("button", { name: "Day and night" })
-    .click();
+  await settingChoice(page, "Hours").selectOption({ label: "Day and night" });
   await saveSettings(page);
   await expect(scrubBar(page).locator(".sb-night").first()).toBeAttached();
   await expect(slider).toHaveAttribute("max", String(sampleStrip.length - 1));
@@ -595,14 +589,12 @@ test("units, the hours, the model and the spot page's blend are Settings', kept 
   await openFromMenu(page, "Settings");
   const settings = settingsDialog(page);
   await expect(settings.locator(".st-h")).toHaveText([
-    "Appearance",
-    "About you",
     "Wind strength",
     "Wind direction",
     "Riding upwind",
-    "Forecast",
+    "Models in the blend",
   ]);
-  await unitChoice(page, "m/s").click();
+  await chooseUnits(page, "m/s");
   const gfs = settings.locator('input[data-model-toggle="gfs"]');
   await expect(gfs).toBeEnabled({ timeout: 30000 });
   await gfs.uncheck();
@@ -614,7 +606,7 @@ test("units, the hours, the model and the spot page's blend are Settings', kept 
   await page.reload();
   await expect(spotCard(page)).toContainText("m/s", { timeout: 30000 });
   await openFromMenu(page, "Settings");
-  await expect(unitChoice(page, "m/s")).toHaveAttribute("aria-pressed", "true");
+  await expect(settingChoice(page, "Wind speed")).toHaveValue("m/s");
   await expect(
     page.locator('input[data-model-toggle="gfs"]'),
   ).not.toBeChecked();
@@ -643,10 +635,7 @@ const brandonLight = (page: Page) =>
 /** Pick the rider's one model in Settings, and save. */
 async function pickModel(page: Page, model: string) {
   await openFromMenu(page, "Settings");
-  await settingsDialog(page)
-    .getByRole("group", { name: "Model", exact: true })
-    .getByRole("button", { name: model, exact: true })
-    .click();
+  await settingChoice(page, "Model").selectOption({ label: model });
   await saveSettings(page);
 }
 
@@ -724,11 +713,7 @@ test("a rider on the blend has the lights rated from it, and the chart draws its
     timeout: 30000,
   });
   await openFromMenu(page, "Settings");
-  await expect(
-    settingsDialog(page)
-      .getByRole("group", { name: "Model", exact: true })
-      .getByRole("button", { name: "Blend" }),
-  ).toHaveAttribute("aria-pressed", "true");
+  await expect(settingChoice(page, "Model")).toHaveValue("blend");
   expect(errors).toEqual([]);
 });
 test("one model to pick and no fallback to set, and a blend of the rider's own that moves no star", async ({
@@ -750,8 +735,8 @@ test("one model to pick and no fallback to set, and a blend of the rider's own t
   await expect(panel.getByRole("group", { name: /^Stars at/ })).toHaveCount(0);
   await expect(
     panel
-      .getByRole("group", { name: "Model", exact: true })
-      .getByRole("button"),
+      .getByRole("combobox", { name: "Model", exact: true })
+      .locator("option"),
   ).toHaveText(["HARMONIE", "ICON-EU", "ECMWF", "GFS", "Blend"]);
   // A blend of the rider's own (the spot page draws it): GFS and ICON-EU
   // left out.
@@ -883,10 +868,7 @@ test("an hour past the map's model hands the map to the run that reaches it", as
   ).toHaveValue("harmonie");
   await page.keyboard.press("Escape");
   await openFromMenu(page, "Settings");
-  await expect(modelChoice(page, "harmonie")).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
+  await expect(modelChoice(page)).toHaveValue("harmonie");
   await closeSettings(page);
   // Back and forth across the seam: both runs are in hand, so no manifest is
   // read again, and the map is HARMONIE's within its hours.

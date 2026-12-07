@@ -1828,7 +1828,9 @@ test.describe("on a phone, the model and the rows", () => {
     await expect(page.locator("[data-graph-tabs]")).toHaveCount(0);
     const wind = page.locator('[data-week-section="wind"]');
     const button = wind.locator("[data-rows-button]");
-    await expect(button).toHaveText("Model and rows");
+    // The sliders alone, named for a screen reader and a hover.
+    await expect(button).toHaveAccessibleName("Model and rows");
+    await expect(button).toHaveText("");
     await expect(page.locator('[data-band="current"]')).toHaveCount(0);
     await button.click();
     const sheet = page.getByRole("dialog", { name: "Model and rows" });

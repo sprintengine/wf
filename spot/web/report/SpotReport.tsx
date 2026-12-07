@@ -1050,15 +1050,19 @@ export function SpotReport({
       </div>
     ) : null;
   const sheetButton = wide ? null : (
+    // The sliders alone, as the finder's own options are: the sheet it
+    // opens is named, and so is the button, to a screen reader and a hover.
     <Button
       size="sm"
       variant="soft"
+      icon
       aria-haspopup="dialog"
+      aria-label="Model and rows"
+      title="Model and rows"
       onClick={() => setSheet(true)}
       data-rows-button
     >
-      <SlidersHorizontal size={14} strokeWidth={1.75} aria-hidden="true" />
-      Model and rows
+      <SlidersHorizontal size={16} strokeWidth={1.75} aria-hidden="true" />
     </Button>
   );
   // The row the cards read: the chosen hour's, or now's.
@@ -1430,7 +1434,7 @@ function PointLine({ point }: { point: ReportPoint }) {
       Open water
       {nearest && (
         <>
-          {" · "}nearest riding spot{" "}
+          {" · "}nearest spot{" "}
           <a
             className={s.link({ className: "text-prose" })}
             href={spotHref(nearest.id)}
@@ -1716,7 +1720,7 @@ function HourCards({
       <div className={s.card()} data-card-wind>
         <div className={s.cardHead()}>
           <span className={s.cardName()} data-wind-label>
-            Wind
+            <ReadingGlyph of="wind" name="Wind" />
             {measured && (
               <span className={s.roSource()} data-wind-source>
                 {" "}
@@ -1783,7 +1787,9 @@ function HourCards({
       {(hasWaves || sea) && (
         <div className={s.card()} data-card-waves>
           <div className={s.cardHead()}>
-            <span className={s.cardName()}>{hasWaves ? "Waves" : "Water"}</span>
+            <span className={s.cardName()}>
+              {hasWaves ? <ReadingGlyph of="waves" name="Waves" /> : "Water"}
+            </span>
             {hasWaves && rated && waveRating && (
               <PipRow n={waveRating.stars} waves />
             )}
@@ -1843,7 +1849,9 @@ function HourCards({
       {turns.length > 0 && (
         <div className={s.card()} data-card-tide>
           <div className={s.cardHead()}>
-            <span className={s.cardName()}>Tide</span>
+            <span className={s.cardName()}>
+              <ReadingGlyph of="tide" name="Tide" />
+            </span>
           </div>
           <div className={s.cardFigure()} data-card-figure="tide">
             {tide === null ? (
@@ -1866,7 +1874,9 @@ function HourCards({
       )}
       <div className={s.card()} data-card-weather>
         <div className={s.cardHead()}>
-          <span className={s.cardName()}>Weather</span>
+          <span className={s.cardName()}>
+            <ReadingGlyph of="sky" name="Weather" />
+          </span>
         </div>
         <div className={s.cardFigure()} data-card-figure="weather">
           {weather?.air_c == null ? "–" : `${Math.round(weather.air_c)}°`}
@@ -3929,10 +3939,9 @@ function Graph({
             );
             if (room < 140) return null;
             const roomy = wide && room >= 270;
-            const title =
-              names.relative === "Today" || names.relative === "Tomorrow"
-                ? `${names.relative}, ${names.short} ${Number(day.date.slice(8, 10))}`
-                : `${names.long} ${Number(day.date.slice(8, 10))}`;
+            // As the day cards over the page name the days: "Today 7",
+            // "Tue 8".
+            const title = `${names.relative === "Today" ? "Today" : names.short} ${Number(day.date.slice(8, 10))}`;
             return (
               <div
                 key={day.date}
@@ -4378,10 +4387,11 @@ function Graph({
       {waves && waveStack && (
         <section aria-labelledby="week-waves" data-week-section="waves">
           <WeekHead id="week-waves" title="Waves" className="mt-6">
-            {waveModels && (
-              <span className={s.weekSub()}>
-                {wide ? waveModels : `${waves.lines.length} models`}
-              </span>
+            {/* The wave models read, named on a desktop. A phone's count of
+                them said nothing a rider acts on; the key names them with
+                their row on. */}
+            {waveModels && wide && (
+              <span className={s.weekSub()}>{waveModels}</span>
             )}
           </WeekHead>
           {waveTabs}

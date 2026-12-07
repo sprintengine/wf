@@ -47,7 +47,6 @@ import { SpotNotices, hasNotices } from "./Notices";
 const styles = tv({
   slots: {
     main: "relative flex flex-col gap-4 pt-7 pb-12 max-sm:pt-5",
-    starWord: "max-sm:sr-only",
     address: "wrap-anywhere text-ink",
     // The index: a county a section, kept apart by space, its name beside
     // its places on a wide screen; the places in one soft card, as many
@@ -225,7 +224,6 @@ function SpotRoute({ id }: { id: string | null }) {
  * page counts as a visit, once.
  */
 function KeepButton({ id, name }: { id: string; name: string }) {
-  const s = styles();
   const store = useMemo(() => favourites(), []);
   const [on, setOn] = useState(() => store.isStarred(id));
   const counted = useRef(false);
@@ -238,16 +236,17 @@ function KeepButton({ id, name }: { id: string; name: string }) {
     return store.subscribe(() => setOn(store.isStarred(id)));
   }, [store, id]);
   return (
+    // The heart alone at every width, as the finder's cards keep a place:
+    // filled when it is kept, and named for a screen reader and a hover.
     <Button
+      icon
       pressed={on ? "worded" : false}
       aria-label={`Save ${name}`}
+      title={on ? "Saved" : "Save"}
       data-keep-star
       onClick={() => setOn(store.toggle(id))}
     >
       <KeepHeart on={on} />
-      <span className={s.starWord()} aria-hidden="true">
-        {on ? "Saved" : "Save"}
-      </span>
     </Button>
   );
 }

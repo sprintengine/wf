@@ -25,7 +25,7 @@
  *
  * Its own chunk, fetched when it is opened. It edits a draft, and Save keeps
  * it through src/settingsDraft.ts, into the preferences the stars and every
- * page read: Cancel, the close button, Escape and the backdrop keep nothing.
+ * page read: the close button, Escape and the backdrop keep nothing.
  */
 import "./settings.css";
 import {
@@ -168,7 +168,7 @@ export interface SettingsProps {
   /** False while it fades out, once shut (ui/Backdrop.tsx `useFadeOut`). */
   open: boolean;
   prefs: Prefs;
-  /** Shut, keeping nothing: Cancel, the close button, Escape, the backdrop. */
+  /** Shut, keeping nothing: the close button, Escape, the backdrop. */
   onClose: () => void;
   /** Save: the preferences to keep. */
   onSave: (prefs: Prefs) => void;
@@ -201,8 +201,9 @@ export default function Settings({
   );
 
   // On a phone the dialog is the screen, and a browser's bars may stand
-  // over its foot: Save goes up in the head, by the close (which is
-  // Cancel), and "Reset to ours" at the end of the parts.
+  // over its foot: Save goes up in the head, by the close, and "Reset to
+  // ours" at the end of the parts. There is no Cancel at any width: the
+  // close button, Escape and the backdrop each shut it keeping nothing.
   const phone = usePhone();
   const reset = differsFromOurs(draft) && (
     <Button
@@ -236,9 +237,6 @@ export default function Settings({
           <div className="st-foot">
             {reset}
             <span className="st-sp" />
-            <Button variant="outline" onClick={onClose}>
-              Cancel
-            </Button>
             {save}
           </div>
         )

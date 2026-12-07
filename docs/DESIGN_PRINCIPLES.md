@@ -1989,3 +1989,12 @@ section in preview keeps its quiet "Preview" at the row's end, the page you
 are on or not. This reverses the part of the ruling of 2026-11-01 that put
 "You're here" on the current page's pill. The owner was asked and chose it
 today ("use your recommendation and go for it").
+
+**2026-12-07 — Settings has no Cancel.** The foot of Settings on a desktop
+is "Reset to ours", when something differs from ours, and Save. Cancel beside
+Save is gone, because the close button, Escape and the backdrop already shut
+it keeping nothing, so Cancel was a fourth way to do the same thing. A
+phone's Settings had none already: Save is in its head by the close button.
+This reverses the part of the ruling of 2026-10-26 that named Cancel among
+the ways to keep nothing. The owner was asked and chose it today ("use your
+recommendation and go for it").

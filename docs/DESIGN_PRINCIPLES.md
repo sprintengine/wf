@@ -1971,3 +1971,12 @@ they are and links Settings, which the lead said again. One forecast, your
 choice and How much wind suits you lose the words that pointed at the site
 menu and at where the model's name is, and "That is context. It never changes
 the stars." is "They never change the stars."
+
+**2026-12-07 — The site menu's groups have no names over them.** The small
+grey names over the menu's groups ("Forecast", "Your settings", "Help" and
+"More from wingfoil.ie") are gone. The groups stay, in the same order, and
+the space before each group, wider than the space between its rows, keeps
+them apart. Each group is still a list named for a screen reader, so nothing
+is lost to one. This reverses the part of the ruling of 2026-11-01 that named
+the menu's groups in grey. The owner was asked and chose it today ("use your
+recommendation and go for it").

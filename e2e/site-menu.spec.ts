@@ -113,7 +113,7 @@ test("the menu's navigation is the same on the full chart and on the home page's
   // No part of a page's own on either, and the same four groups.
   expect(chart.own).toBe(0);
   expect(spots.own).toBe(0);
-  // The four named groups.
+  // The four groups, each a list.
   expect(chart.lists).toBe(4);
   expect(spots.lists).toBe(4);
   // "Wind map" was the chart a second time: it is gone.
@@ -137,7 +137,7 @@ async function settled(page: Page) {
   return (await drawer(page).boundingBox())!;
 }
 
-test("the menu is a drawer from the right, over the dimmed map, with named groups and a glyph on every row", async ({
+test("the menu is a drawer from the right, over the dimmed map, with groups named for a screen reader and a glyph on every row", async ({
   page,
 }) => {
   await page.goto("/?map");
@@ -165,12 +165,18 @@ test("the menu is a drawer from the right, over the dimmed map, with named group
   await expect(rows).toHaveText(SECTIONS);
   for (const row of await rows.all())
     await expect(row.locator("svg")).toHaveCount(1);
-  await expect(panel(page).getByRole("heading")).toHaveText([
+  // The groups are named for a screen reader alone: no name is drawn over
+  // them, and space sets them apart.
+  await expect(panel(page).getByRole("heading")).toHaveCount(0);
+  for (const name of [
     "Forecast",
     "Your settings",
     "Help",
     "More from wingfoil.ie",
-  ]);
+  ])
+    await expect(
+      panel(page).getByRole("list", { name, exact: true }),
+    ).toHaveCount(1);
   // The page you are on is said in words, and to a screen reader by
   // aria-current, its name its own.
   await expect(row(page, "Chart")).toHaveAttribute("aria-current", "page");

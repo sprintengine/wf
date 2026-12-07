@@ -19,9 +19,9 @@
  * of the top bar on every page (ui/TopBar.tsx): a modal <dialog> over the
  * kit's backdrop, so the focus is trapped in it and the page behind is inert.
  * A quiet sheet: the wordmark and a close button at the bar's height, the
- * site's navigation in named groups with one line icon a row and no rules
- * between them, the page you are on on a soft pill with "You're here", and
- * at the foot the one line every page owes a rider. Light, Dark or Auto is
+ * site's navigation in groups that space alone keeps apart, with one line
+ * icon a row and no rules between them, the page you are on on a soft pill,
+ * and at the foot the one line every page owes a rider. Light, Dark or Auto is
  * the first part of Settings (src/Settings.tsx). A finger can push it back
  * off to the right.
  *
@@ -117,9 +117,11 @@ export const siteMenuStyles = tv({
     // a rule, sets it off from the rows.
     head: "flex h-16 shrink-0 items-center justify-between gap-3 pr-3 pl-6 max-wide:h-14 max-wide:pl-5",
     body: "min-h-0 flex-1 overflow-y-auto px-3 pt-1 pb-4",
-    group: "mt-4.5 first:mt-0",
-    groupName: "m-0 px-3 pb-1.5 font-body text-body font-medium text-ink-muted",
-    list: "m-0 flex list-none flex-col gap-0.5 p-0",
+    /*
+     * A group of rows. No name is drawn over it: the space before it, far
+     * wider than the space between its rows, is what sets it apart.
+     */
+    list: "m-0 mt-5 flex list-none flex-col gap-0.5 p-0 first:mt-0",
     /*
      * A row: a name with its line icon, the height of touch, on a soft pill
      * under the pointer. No rule between rows.
@@ -184,8 +186,9 @@ const plainPress = (event: ReactMouseEvent) =>
 
 /**
  * The site's navigation, the same rows in the same order on every page, in
- * its named groups (SITE_NAV_GROUPS), then the site's other sections, Use
- * with AI last. Each is a link with its line icon, and the page you are on is
+ * its groups (SITE_NAV_GROUPS), then the site's other sections, Use with AI
+ * last. Each group is a list named for a screen reader; the eye sees only
+ * the space between them. Each is a link with its line icon, and the page you are on is
  * marked. Only the sections switched on in this build are drawn: with the
  * marketplace or the community off (as production has them,
  * shared/web/features.ts), nothing of it is; on, they say "Preview".
@@ -212,7 +215,6 @@ export function SiteNav({
   onFollow?: () => void;
 }) {
   const styles = siteMenuStyles();
-  const groupId = useId();
   const row = (
     {
       id,
@@ -293,19 +295,10 @@ export function SiteNav({
   let index = 0;
   return (
     <nav aria-label="Site">
-      {groups.map((group, g) => (
-        <section
-          key={group.name}
-          className={styles.group()}
-          aria-labelledby={`${groupId}-${g}`}
-        >
-          <h2 className={styles.groupName()} id={`${groupId}-${g}`}>
-            {group.name}
-          </h2>
-          <ul className={styles.list()}>
-            {group.rows.map((entry) => row(entry, index++))}
-          </ul>
-        </section>
+      {groups.map((group) => (
+        <ul key={group.name} className={styles.list()} aria-label={group.name}>
+          {group.rows.map((entry) => row(entry, index++))}
+        </ul>
       ))}
     </nav>
   );

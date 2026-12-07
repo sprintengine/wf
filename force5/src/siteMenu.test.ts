@@ -186,7 +186,7 @@ describe("the navigation", () => {
     );
   const both = { market: true, community: true };
 
-  it("is the forecast, your settings, help, then the sections, Use with AI last, each named and with its glyph", () => {
+  it("is the forecast, your settings, help, then the sections, Use with AI last, in groups named for a screen reader, each row with its glyph", () => {
     const markup = rows({ current: "chart", features: both });
     expect(names(markup)).toEqual([
       "ChartYou’re here",
@@ -199,15 +199,18 @@ describe("the navigation", () => {
       "CommunityPreview",
       "Use with AI",
     ]);
-    const heads = [...markup.matchAll(/<h2[^>]*>([^<]*)<\/h2>/g)].map(
+    // The groups are named for a screen reader, and no name is drawn over
+    // them: space alone sets them apart.
+    const groups = [...markup.matchAll(/<ul [^>]*aria-label="([^"]*)"/g)].map(
       (m) => m[1],
     );
-    expect(heads).toEqual([
+    expect(groups).toEqual([
       "Forecast",
       "Your settings",
       "Help",
       "More from wingfoil.ie",
     ]);
+    expect(markup).not.toMatch(/<h\d/);
     const links = markup.match(/<a [^>]*>[\s\S]*?<\/a>/g) ?? [];
     for (const link of links) expect(link).toMatch(/<svg[^>]*class="g-set"/);
     for (const glyph of [

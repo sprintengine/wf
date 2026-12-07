@@ -284,17 +284,20 @@ export interface SiteNavRow {
 }
 
 export interface SiteNavGroup {
-  /** The group's short name, in grey over its rows. */
+  /**
+   * The group's short name, for a screen reader. The menu draws no name
+   * over a group: space alone sets the groups apart (2026-12-07).
+   */
   name: string;
   rows: readonly SiteNavRow[];
 }
 
 /**
- * The site's navigation, the same menu on every page, in named groups: the
+ * The site's navigation, the same menu on every page, in groups: the
  * forecast (the chart and the spot finder), the rider's settings (Settings,
  * everything they set in one place), and help (About the map, How the stars work and
- * the tour). The site's other sections follow under "More from wingfoil.ie",
- * Use with AI last of all (SECTIONS_GROUP_NAME). The chart is the map
+ * the tour). The site's other sections follow in a group of their own, Use
+ * with AI last of all (SECTIONS_GROUP_NAME). The chart is the map
  * section's own page, so the sections under these leave the map out: it is
  * here, once, as the chart.
  */
@@ -320,7 +323,7 @@ export const SITE_NAV_GROUPS: readonly SiteNavGroup[] = [
   },
 ];
 
-/** The name over the site's other sections, after the navigation. */
+/** The name of the group of the site's other sections, for a screen reader. */
 export const SECTIONS_GROUP_NAME = "More from wingfoil.ie";
 
 /** Every row of the navigation, in order. */

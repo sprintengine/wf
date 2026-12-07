@@ -296,10 +296,11 @@ on the map).
 **The site menu** is a drawer from the right, where its button is: the
 facing edge rounded to the sheet's corner, one soft shadow, the page dimmed
 under a scrim. Its head is the wordmark and a close button, with space, not a
-rule, under it. The rows are in groups, each under a short grey name in
-sentence case, unruled, 44px tall, with one line icon each. The current page
-sits on a soft grey pill in semibold with "You're here" at its end, and the
-same pill is the hover of the other rows. Light, Dark or Auto is at its foot,
+rule, under it. The rows are in groups, unruled, 44px tall, with one line
+icon each. No name is drawn over a group: a wider space before each group
+than between its rows sets it apart, and each group is a list named for a
+screen reader. The current page sits on a soft grey pill in semibold with
+"You're here" at its end, and the same pill is the hover of the other rows. Light, Dark or Auto is at its foot,
 on every width. A section switched off in the build is not drawn at all.
 
 ## The icon

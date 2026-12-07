@@ -213,6 +213,9 @@ const styles = tv({
     // its round target reaching out past it.
     lead: "flex min-w-0 items-center gap-1",
     back: "-ml-2.5 pointer-coarse:-ml-3",
+    // Under a point's name, its words in line with the name's, past the
+    // arrow (its 40 px target, less the 10 it reaches out, and the gap).
+    pointLine: "m-0 pl-8.5 font-body text-prose text-ink-2 pointer-coarse:pl-9",
     name: "m-0 font-display text-big-sm font-semibold text-ink wide:text-big",
     acts: "flex shrink-0 items-center gap-2",
     // The hour's cards: the next good window over the four cards (wind,
@@ -1092,12 +1095,12 @@ export function SpotReport({
       <WaveUnitsContext.Provider value={waveUnits}>
         <main className={s.main()}>
           <section className={s.title()}>
-            <div className={s.lead()}>
-              <BackToFinder />
-              <div className="grid min-w-0 gap-1">
+            <div className="grid min-w-0 gap-1">
+              <div className={s.lead()}>
+                <BackToFinder />
                 <h1 className={s.name()}>{spot.name}</h1>
-                {point && <PointLine point={point} />}
               </div>
+              {point && <PointLine point={point} />}
             </div>
             <div className={s.acts()}>{actions}</div>
           </section>
@@ -1373,7 +1376,7 @@ function PointLine({ point }: { point: ReportPoint }) {
   const s = styles();
   const nearest = point.nearby[0];
   return (
-    <p className={s.line({ className: "m-0" })} data-point-line>
+    <p className={s.pointLine()} data-point-line>
       Open water
       {nearest && (
         <>

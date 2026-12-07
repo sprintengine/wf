@@ -19,6 +19,10 @@ right.
 
 - **Active** (`--active`): an ink edge, for a filter narrowing the results
   ("County: Dublin" rather than "Any county").
+- **With a face** (`face` in `ui/Select.tsx`): the page's own small chip
+  names the choice in its own words, and the native select is laid unseen
+  over it, a thumb's height tall. The chart's model, over the map, is one.
+  The focus ring is drawn round the face.
 
 ## States
 

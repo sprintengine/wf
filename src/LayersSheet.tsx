@@ -1,4 +1,3 @@
-import { useEffect, useRef } from "react";
 import { Minus, Plus } from "lucide-react";
 import { Button } from "../ui/Button";
 import { Chip } from "../ui/Chip";
@@ -6,6 +5,7 @@ import { Dialog } from "../ui/Dialog";
 import { Segmented } from "../ui/Segmented";
 import {
   CHART_MODELS,
+  CHART_MODEL_NAMES,
   CHART_WAVE_MODELS,
   type ChartModel,
   type ChartWaveModel,
@@ -18,21 +18,11 @@ import {
 import type { SatelliteOption } from "../force5/src/satellite";
 import type { LayerGroup } from "./layerGroups";
 
-/** The chart's wind models by name, as the spot page names them. */
-const MODEL_NAMES: Record<ChartModel, string> = {
-  ecmwf: "ECMWF",
-  harmonie: "HARMONIE",
-  "icon-eu": "ICON-EU",
-  gfs: "GFS",
-};
 /** The chart's wave models by name. */
 const WAVE_MODEL_NAMES: Record<ChartWaveModel, string> = {
   "ecmwf-wave": "ECMWF",
   "mi-swan": "Irish Shelf SWAN",
 };
-
-/** Where the sheet opens: at its top, or at the chart's wind model. */
-export type LayersPart = "top" | "model";
 
 /**
  * The full chart's Layers: a sheet from the foot of a phone's screen, a box
@@ -51,7 +41,6 @@ export type LayersPart = "top" | "model";
  */
 export default function LayersSheet({
   open,
-  at,
   onClose,
   field,
   offered,
@@ -67,8 +56,6 @@ export default function LayersSheet({
   onZoom,
 }: {
   open: boolean;
-  /** The part it opens at. */
-  at: LayersPart;
   onClose: () => void;
   /** The field the map draws, and the fields with a source to draw them. */
   field: MapField;
@@ -94,20 +81,6 @@ export default function LayersSheet({
    */
   onZoom: (by: 1 | -1) => void;
 }) {
-  const body = useRef<HTMLDivElement>(null);
-  // Asked for at the chart's model (the model's name over the map): that
-  // group in view, and its choice holding the focus.
-  useEffect(() => {
-    if (!open || at !== "model") return;
-    const timer = window.setTimeout(() => {
-      const group = body.current?.querySelector<HTMLElement>(
-        '[data-layers-group="model"]',
-      );
-      group?.scrollIntoView({ block: "nearest" });
-      group?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus();
-    }, 60);
-    return () => window.clearTimeout(timer);
-  }, [open, at]);
   return (
     <Dialog
       open={open}
@@ -115,7 +88,7 @@ export default function LayersSheet({
       onClose={onClose}
       className="layers-sheet"
     >
-      <div ref={body} className="ls-body" data-layers-sheet>
+      <div className="ls-body" data-layers-sheet>
         <section className="ls-group" data-layers-group="field">
           <h3 className="ls-name">Map colours</h3>
           <Segmented<MapField>
@@ -138,7 +111,7 @@ export default function LayersSheet({
             onChange={onModel}
             options={CHART_MODELS.map((id) => ({
               value: id,
-              label: MODEL_NAMES[id],
+              label: CHART_MODEL_NAMES[id],
             }))}
           />
           <p className="ls-note">

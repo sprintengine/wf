@@ -1864,3 +1864,14 @@ with nothing to show says what is missing in words ("Waves not known", "No
 sea waves here", "No tide here"). The hour is not said on the card. This
 replaces the rows and the foot of the peek of 2026-11-09 and the card of
 2026-11-14.
+
+**2026-12-07 — How the stars work says who they are for in sentences.**
+The line under the page's lead had small grey names over its controls
+("Stars", "Model") on a desktop, and on a phone, where those were hidden, it
+read "Ours Settings ~80 kg HARMONIE", which says nothing. It is now two short
+sentences with the folds and the link inside them: "Our stars, from
+HARMONIE. Wings sized for ~80 kg. Change the stars in Settings." The model and
+the weight open below the line as before. The page no longer says that the
+spot page marks where one model hands over to the next, which it stopped
+doing on 2026-11-15, nor that the stars never come from a mix of models,
+which Blend does.

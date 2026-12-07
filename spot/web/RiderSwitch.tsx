@@ -1,11 +1,12 @@
 /**
- * Who the stars are rated for, in one line: whose stars they are (ours, or
- * the rider's own) with the way to Settings, where they are changed; the
- * weight and wings behind a fold that opens in place, which size the wing
- * and never move a star; and the rider's model behind another. The same
- * rider as Settings', read and written through the same
- * preference (force5.prefs.v1) and the same validation, so a change here is
- * the rider the map rates for too.
+ * Who the stars are rated for, said as two short sentences with their
+ * controls inside them: whose stars they are (ours, or the rider's own) and
+ * the model they come from, behind a fold; the weight and wings that size the
+ * wing, behind another, which never move a star; and the way to Settings,
+ * where the stars are changed. There are no small names over the controls:
+ * the sentences say what each one is. The same rider as Settings', read and
+ * written through the same preference (force5.prefs.v1) and the same
+ * validation, so a change here is the rider the map rates for too.
  *
  * The stars come from one model, the one the rider picks to see (HARMONIE
  * unless they pick another), and ECMWF's past the end of its run, with no
@@ -35,10 +36,10 @@ import { MONO_LABEL, tv } from "../../ui/tv";
 const styles = tv({
   slots: {
     base: "flex flex-col gap-2",
-    line: "flex flex-wrap items-center gap-x-3 gap-y-2",
-    name: ["text-ink-muted max-sm:sr-only", MONO_LABEL],
-    whose: "font-body text-body font-medium text-ink",
-    more: "tabular-nums",
+    // Two sentences, the folds and the link inline in them.
+    line: "m-0 max-w-reading font-body text-prose text-ink-2",
+    whose: "font-medium text-ink",
+    fold: "gap-0.5 align-baseline text-prose tabular-nums",
     fields: "grid max-w-form grid-cols-2 gap-3",
     field: "flex min-w-0 flex-col gap-1",
     label: ["text-ink-muted", MONO_LABEL],
@@ -68,7 +69,7 @@ function Fold({ open }: { open: boolean }) {
 export const weightText = (rider: Rider) =>
   `${rider.weightKg === null ? "~" : ""}${rider.weightKg ?? ESTIMATE_WEIGHT_KG} kg`;
 
-/** "Ours", or "Your own": whose stars rate the hours, after "Stars". */
+/** "Ours", or "Your own": whose stars rate the hours, after "Stars:". */
 export const starsWhose = (rider: Pick<Rider, "custom">) =>
   rider.custom ? "Your own" : "Ours";
 
@@ -100,26 +101,31 @@ export function RiderSwitch({
     onChange(parseRider({ ...rider, ...change }));
   return (
     <div className={s.base()} role="group" aria-labelledby={`${panel}-for`}>
-      <div className={s.line()}>
-        <span id={`${panel}-for`} className={s.name()}>
-          Stars
+      <p className={s.line()}>
+        <span id={`${panel}-for`} className={s.whose()} data-stars-whose>
+          {rider.custom ? "Your own stars" : "Our stars"}
         </span>
-        {/* Whose stars, and the way to change them: Settings, on the map. */}
-        <span className={s.whose()} data-stars-whose>
-          {starsWhose(rider)}
-        </span>
+        , from{" "}
         <Button
           variant="link"
           size="sm"
-          href={SETTINGS_HREF}
-          data-settings-link
+          className={s.fold()}
+          aria-expanded={fold === "stars"}
+          aria-controls={starsPanel}
+          data-stars-from-chip
+          onClick={() => setFold((was) => (was === "stars" ? null : "stars"))}
         >
-          Settings
+          <span data-stars-from-summary>{modelName(model)}</span>
+          <Fold open={fold === "stars"} />
+          <span className="sr-only">
+            {fold === "stars" ? ": close the models" : ": the model"}
+          </span>
         </Button>
+        . Wings sized for{" "}
         <Button
           variant="link"
           size="sm"
-          className={s.more()}
+          className={s.fold()}
           aria-expanded={open}
           aria-controls={panel}
           data-rider-chip
@@ -132,22 +138,18 @@ export function RiderSwitch({
             {open ? ": close the weight and wings" : ": weight and wings"}
           </span>
         </Button>
-        <span id={`${starsPanel}-from`} className={s.name()}>
-          Model
-        </span>
+        . Change the stars in{" "}
         <Button
           variant="link"
           size="sm"
-          aria-expanded={fold === "stars"}
-          aria-controls={starsPanel}
-          aria-describedby={`${starsPanel}-from`}
-          data-stars-from-chip
-          onClick={() => setFold((was) => (was === "stars" ? null : "stars"))}
+          className={s.fold()}
+          href={SETTINGS_HREF}
+          data-settings-link
         >
-          <span data-stars-from-summary>{modelName(model)}</span>
-          <Fold open={fold === "stars"} />
+          Settings
         </Button>
-      </div>
+        .
+      </p>
       {fold === "stars" && (
         <div id={starsPanel} className={s.choices()}>
           <Segmented<string>

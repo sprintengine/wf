@@ -35,9 +35,12 @@ test("How the stars work sets the rider's own stars beside ours", async ({
     OWN,
   );
   await page.goto("/stars?spot=brandon");
-  await expect(page.locator("[data-stars-whose]")).toHaveText("Your own", {
-    timeout: 30000,
-  });
+  await expect(page.locator("[data-stars-whose]")).toHaveText(
+    "Your own stars",
+    {
+      timeout: 30000,
+    },
+  );
   // Ours and theirs, theirs marked as the one they are rated on.
   const band = page.locator("[data-band-table]");
   await expect(band.locator('[data-band="ours"]')).toContainText("15–22");
@@ -121,7 +124,7 @@ test("a rating stored for a level, before there was one rating, is ours", async 
     ),
   );
   await page.goto("/stars?spot=brandon");
-  await expect(page.locator("[data-stars-whose]")).toHaveText("Ours", {
+  await expect(page.locator("[data-stars-whose]")).toHaveText("Our stars", {
     timeout: 30000,
   });
   // The weight comes over; the level and its rating do not.

@@ -27,6 +27,7 @@
 !public/icon-*.png
 !public/manifest.webmanifest
 !public/weather/**
+!public/landing/**
 !package.json
 !package-lock.json
 # Marketplace API image (market/Dockerfile) builds from this same root context.

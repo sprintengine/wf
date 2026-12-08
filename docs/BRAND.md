@@ -45,6 +45,17 @@ The rules behind it, and the dated rulings, are in
    "model run" in a sentence a rider reads). Read every line aloud: if it
    needs a second read, rewrite it plainer. British and Irish spelling.
 
+## The landing page is the one exception
+
+The landing page (`landing/web`), which a first-time visitor is shown at `/`,
+is dressed to sell the site, and it alone breaks the rules above on purpose.
+Its sections stand on grounds of their own that take turns (pink, paper,
+night and sea), its headings are heavy, it says more in sentences, and the
+models' names float as solid objects. Its colours are still written down in
+`ui/theme.css`, under "landing", and they are the same in both themes. None
+of this is a pattern for any other page: once a visitor opens the forecast,
+everything is flat again.
+
 ## Two themes
 
 **Dark is the default**; white (light) is the other. The rider picks Light,

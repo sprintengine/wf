@@ -324,6 +324,15 @@ async function openVisit(browser, cdp, network, profileName, foil) {
   await context.addInitScript(instrument, {
     layers: foil === "off" ? { foil: false } : null,
   });
+  // The map is what is measured: without this a fresh profile is shown the
+  // landing page at the root (landing/web/visitor.ts).
+  await context.addInitScript(() => {
+    try {
+      localStorage.setItem("wingfoil.visited.v1", "1");
+    } catch {
+      // A page with no storage is taken for a regular's anyway.
+    }
+  });
   const page = await context.newPage();
   const session = await context.newCDPSession(page);
   await session.send("Performance.enable");

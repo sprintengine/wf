@@ -12,6 +12,7 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { redirectFor, renderMissing, renderPath } from "./mcp/pages/document";
 import type { HeadSpot } from "./mcp/pages/head";
+import { OLDER_KEYS, VISITED_KEY, WELCOME_PARAM } from "./landing/web/visitor";
 
 /**
  * The e2e build is a site of its own, served from a scratch tree.
@@ -117,12 +118,41 @@ function preloadTheMap(): Plugin {
           `l.crossOrigin="";l.href=u;` +
           `if(/\\.css$/.test(u)){l.rel="preload";l.as="style"}else l.rel="modulepreload";` +
           `document.head.appendChild(l)}`;
+        // The landing page (landing/web/LandingApp.tsx) stands at the root
+        // for a first-time visitor, and the map is not under it. There its
+        // own chunk, its stylesheet and its first picture are preloaded
+        // and the map is left alone. The test is landing/web/visitor.ts's
+        // `opensLanding`, restated for the head, with the same keys.
+        const landing = chunks.find(
+          (c) =>
+            c.isDynamicEntry &&
+            c.moduleIds.some((id) =>
+              id.endsWith("/landing/web/LandingApp.tsx"),
+            ),
+        );
+        if (!landing) throw new Error("preloadTheMap: no landing chunk");
+        const shown = new Set<string>();
+        reach(landing, shown);
+        const landingUrls = urlsOf(
+          [...shown].filter((name) => !loaded.has(name)),
+        );
+        const firstVisit = process.env.VITE_LANDING_FIRST_VISIT !== "0";
+        const isLanding =
+          `location.pathname==="/"&&(/[?&]${WELCOME_PARAM}(=|&|$)/.test(location.search)||` +
+          `${firstVisit}&&/^\\??$/.test(location.search)&&!function(){` +
+          `try{return ${JSON.stringify([VISITED_KEY, ...OLDER_KEYS])}.some(function(k){return localStorage.getItem(k)!==null})}` +
+          `catch(e){return true}}())`;
+        const picture =
+          `var p=document.createElement("link");p.rel="preload";p.as="image";` +
+          `p.href=${JSON.stringify(`${base}landing/phone-chart.webp`)};p.fetchPriority="high";` +
+          `document.head.appendChild(p)`;
         return [
           {
             tag: "script",
             injectTo: "head",
             children:
-              `if(location.pathname==="/"||location.pathname==="/index.html"){` +
+              `if(${isLanding}){${JSON.stringify(landingUrls)}.forEach(${preload});${picture}}` +
+              `else if(location.pathname==="/"||location.pathname==="/index.html"){` +
               `${JSON.stringify(urls)}.forEach(${preload});` +
               `if(location.pathname==="/"&&/[?&](map|chart|spot)(=|&|$)/.test(location.search))` +
               `${JSON.stringify(urlsOf(chartFiles))}.forEach(${preload})}`,
@@ -181,7 +211,9 @@ function staticData(): Plugin {
       const size = statSync(file).size;
       const ranged = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range ?? "");
       const start = ranged ? Number(ranged[1]) : 0;
-      const end = ranged?.[2] ? Math.min(Number(ranged[2]), size - 1) : size - 1;
+      const end = ranged?.[2]
+        ? Math.min(Number(ranged[2]), size - 1)
+        : size - 1;
       if (start > end) {
         res.statusCode = 416;
         res.setHeader("content-range", `bytes */${size}`);
@@ -190,11 +222,14 @@ function staticData(): Plugin {
       res.statusCode = ranged ? 206 : 200;
       res.setHeader(
         "content-type",
-        file.endsWith(".json") ? "application/json" : "application/octet-stream",
+        file.endsWith(".json")
+          ? "application/json"
+          : "application/octet-stream",
       );
       res.setHeader("accept-ranges", "bytes");
       res.setHeader("content-length", String(end - start + 1));
-      if (ranged) res.setHeader("content-range", `bytes ${start}-${end}/${size}`);
+      if (ranged)
+        res.setHeader("content-range", `bytes ${start}-${end}/${size}`);
       if (req.method === "HEAD") return res.end();
       createReadStream(file, { start, end }).pipe(res);
     };

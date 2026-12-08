@@ -367,10 +367,10 @@ test("the menu carries the reader between the map and the marketplace", async ({
       .getByRole("navigation", { name: "Marketplace" })
       .getByRole("link", { name: "Map", exact: true }),
   ).toHaveCount(0);
-  // The footer link is not beside it, and stays.
+  // The marketplace has no footer, so there is no second link to the map.
   await expect(
     page.getByRole("link", { name: "Back to the wind map" }),
-  ).toBeVisible();
+  ).toHaveCount(0);
 
   await trigger(page).click();
   await expect(panel(page).getByRole("link")).toHaveText(SECTIONS);

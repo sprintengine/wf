@@ -10,7 +10,7 @@ import {
   Share2,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Button, Heading, Row, Rows, Tag } from "../../../ui";
+import { Button, Heading, Tag } from "../../../ui";
 import { buttonStyles } from "../../../ui/Button";
 import { cardStyles } from "../../../ui/Card";
 import { linkStyles } from "../../../ui/Link";
@@ -133,6 +133,15 @@ export const listingStyles = tv({
 
     // ---- the body, and the review form under it
     section: "flex min-w-0 flex-col gap-4",
+    // The particulars, as rows in one soft card: the name on the left, the
+    // value set right, a hairline between rows inside the card. The list is
+    // the marketplace's own because a seller types the values, and a long one
+    // has to wrap, which the end of the kit's Row does not.
+    specs: "m-0 divide-y divide-line rounded-surface bg-sunken px-4",
+    spec: "flex min-w-0 items-baseline justify-between gap-4 py-3",
+    term: "shrink-0 font-body text-prose text-ink-2",
+    value:
+      "m-0 min-w-0 text-right font-body text-prose font-semibold wrap-anywhere",
     form: "grid gap-5",
 
     // ---- the words
@@ -221,17 +230,18 @@ export default function ListingPage({ id }: { id: string }) {
             aria-labelledby="listing-details"
           >
             <Heading id="listing-details">Particulars</Heading>
-            {/* The kit's rows: the name on the left and its value on the
-                right, in one soft card. */}
-            <Rows>
+            <dl className={styles.specs()}>
               {specs.map(
                 ([label, value]) =>
                   value != null &&
                   value !== "" && (
-                    <Row inList key={label} title={label} end={value} />
+                    <div className={styles.spec()} key={label}>
+                      <dt className={styles.term()}>{label}</dt>
+                      <dd className={styles.value()}>{value}</dd>
+                    </div>
                   ),
               )}
-            </Rows>
+            </dl>
           </section>
           <section
             className={styles.section()}

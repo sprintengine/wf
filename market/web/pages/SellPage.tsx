@@ -76,7 +76,7 @@ export const sellStyles = tv({
     /** The way to add more, in the shape of what it will become: a filled
      *  tile with no frame, a shade deeper under the pointer or a dragged file. */
     add: [
-      "relative grid aspect-4/3 cursor-pointer place-items-center overflow-hidden rounded-surface",
+      "relative grid aspect-4/3 cursor-pointer place-items-center overflow-hidden rounded-control",
       "bg-well p-2",
       "text-center text-body text-ink-muted transition-colors duration-fast",
       // A label, not a button, so the site's reset never reaches this hover.
@@ -425,7 +425,12 @@ function ListingForm({
           </Field>
         </div>
         <div className={shared.formRow()}>
-          <Field label="Brand" error={errors.brand} htmlFor="listing-brand">
+          <Field
+            label="Brand"
+            hint="optional"
+            error={errors.brand}
+            htmlFor="listing-brand"
+          >
             <TextInput
               id="listing-brand"
               value={form.brand}
@@ -434,7 +439,12 @@ function ListingForm({
               placeholder="Duotone, Armstrong, F-One…"
             />
           </Field>
-          <Field label="Size" error={errors.sizeLabel} htmlFor="listing-size">
+          <Field
+            label="Size"
+            hint="optional"
+            error={errors.sizeLabel}
+            htmlFor="listing-size"
+          >
             <TextInput
               id="listing-size"
               value={form.sizeLabel}
@@ -443,7 +453,12 @@ function ListingForm({
               placeholder="5m, 95L, 1250cm², 85cm"
             />
           </Field>
-          <Field label="Year" error={errors.year} htmlFor="listing-year">
+          <Field
+            label="Year"
+            hint="optional"
+            error={errors.year}
+            htmlFor="listing-year"
+          >
             <TextInput
               id="listing-year"
               inputMode="numeric"
@@ -510,6 +525,7 @@ function ListingForm({
           </Field>
           <Field
             label="Town or area"
+            hint="optional"
             error={errors.town}
             htmlFor="listing-town"
           >

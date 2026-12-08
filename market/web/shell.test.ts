@@ -942,7 +942,7 @@ describe("sell/me S2: the photo uploader", () => {
   it("fills the tile that adds photos, and draws no frame round it", () => {
     const add = styles.add().split(" ");
     expect(add).toContain("bg-well");
-    expect(add).toContain("rounded-surface");
+    expect(add).toContain("rounded-control");
     expect(add).not.toContain("border-dashed");
     expect(add).not.toContain("border-2");
   });

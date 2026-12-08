@@ -170,6 +170,7 @@ export default function ProfileForm({
         </Field>
         <Field
           label="Phone"
+          hint="optional"
           error={errors.contactPhone}
           htmlFor="profile-phone"
         >

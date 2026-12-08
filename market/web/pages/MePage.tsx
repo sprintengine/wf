@@ -1,4 +1,5 @@
 import {
+  ArrowRight,
   Heart,
   Image as ImageIcon,
   Pencil,
@@ -130,10 +131,10 @@ export default function MePage({ tab }: { tab: string }) {
             to={paths.seller(data.profile.id)}
             className={buttonStyles({ variant: "link", size: "sm" })}
           >
-            Your public page <span aria-hidden="true">→</span>
+            Your public page
+            <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
           </Link>
         }
-        lead={`Signed in as ${data.profile.displayName}.`}
       >
         Your account
       </Heading>

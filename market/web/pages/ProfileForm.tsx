@@ -120,7 +120,6 @@ export default function ProfileForm({
         </Field>
         <Field
           label="Home county"
-          hint="optional"
           error={errors.county}
           htmlFor="profile-county"
         >
@@ -194,7 +193,7 @@ export default function ProfileForm({
       </Checkbox>
       <Field
         label="About you"
-        hint="optional, shown on your seller page"
+        hint="shown on your seller page"
         error={errors.bio}
         htmlFor="profile-bio"
       >

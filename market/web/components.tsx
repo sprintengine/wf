@@ -4,6 +4,7 @@
  */
 import { UserButton } from "@clerk/clerk-react";
 import {
+  ArrowLeft,
   Heart,
   Camera,
   Image as ImageIcon,
@@ -30,7 +31,6 @@ import {
   TopBar,
 } from "../../ui";
 import { buttonStyles } from "../../ui/Button";
-import { linkStyles } from "../../ui/Link";
 import { skeletonStyles } from "../../ui/Skeleton";
 import { tabsStyles } from "../../ui/Tabs";
 import { RING, tv } from "../../ui/tv";
@@ -121,7 +121,7 @@ export function useAsync<T>(fn: () => Promise<T>, deps: unknown[]): Async<T> {
  * The site's one top bar (ui/TopBar.tsx) with the marketplace's own few
  * actions in it. A phone's bar has room for one of them beside the search,
  * Chart and the menu: the way to the account, as an icon. Sell is then the
- * page's own (`SellOnPhone`), and the footer's.
+ * page's own (`SellOnPhone`).
  */
 export const headerStyles = tv({
   slots: {
@@ -871,45 +871,12 @@ export function LoadError({
   );
 }
 
-// ---- footer ------------------------------------------------------------------
+// ---- the way back -----------------------------------------------------------
 
-export const footerStyles = tv({
-  slots: {
-    // The page's foot, kept off the page by space and nothing heavier, and
-    // the last row on the page, so its foot clears a home bar.
-    base: [
-      "mt-16 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 pt-4 pb-safe-6",
-      // A phone has no room for two ends of a row, so they become two rows.
-      "max-wide:mt-12 max-wide:flex-col max-wide:items-start",
-    ],
-    note: "m-0 font-body text-body text-ink-muted",
-    links: "flex flex-wrap gap-x-5 gap-y-2 font-body text-body text-ink-2",
-  },
-});
-
-export function MarketFooter() {
-  const styles = footerStyles();
-  // In a list of nothing but links, ink alone says "link": no underlines.
-  const link = linkStyles({ plain: true });
-  return (
-    <footer className={styles.base()}>
-      <p className={styles.note()}>© {new Date().getFullYear()} wingfoil.ie</p>
-      <nav className={styles.links()} aria-label="Footer">
-        <Link className={link} to={paths.browse()}>
-          Browse gear
-        </Link>
-        <Link className={link} to={paths.sell()}>
-          Sell your gear
-        </Link>
-        <a className={link} href={CHART_HREF}>
-          Back to the wind map
-        </a>
-      </nav>
-    </footer>
-  );
-}
-
-/** The way back to the classifieds, as the chart writes "← Chart". */
+/**
+ * The way back to the classifieds, on a line of its own over the page's head,
+ * with the arrow that a spot's page draws beside its name.
+ */
 export function BackLink({
   to = paths.browse(),
   children = "All listings",
@@ -920,7 +887,8 @@ export function BackLink({
   return (
     <div className={sharedStyles().back()}>
       <Link to={to} className={buttonStyles({ variant: "link", size: "sm" })}>
-        <span aria-hidden="true">←</span> {children}
+        <ArrowLeft size={16} strokeWidth={1.75} aria-hidden="true" />
+        {children}
       </Link>
     </div>
   );

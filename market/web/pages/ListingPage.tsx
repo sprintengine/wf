@@ -30,7 +30,6 @@ import {
   RatingPicker,
   SaveButton,
   SellerRating,
-  Stars,
   TextArea,
   categoryLabel,
   conditionLabel,
@@ -135,11 +134,14 @@ export const listingStyles = tv({
     // ---- the body, and the review form under it
     section: "flex min-w-0 flex-col gap-4",
     // The particulars, as rows in one soft card: the name on the left, the
-    // value set right, a hairline between rows inside the card.
+    // value set right, a hairline between rows inside the card. The list is
+    // the marketplace's own because a seller types the values, and a long one
+    // has to wrap, which the end of the kit's Row does not.
     specs: "m-0 divide-y divide-line rounded-surface bg-sunken px-4",
     spec: "flex min-w-0 items-baseline justify-between gap-4 py-3",
-    term: "font-body text-prose text-ink-2",
-    value: "m-0 text-right font-body text-prose font-semibold wrap-anywhere",
+    term: "shrink-0 font-body text-prose text-ink-2",
+    value:
+      "m-0 min-w-0 text-right font-body text-prose font-semibold wrap-anywhere",
     form: "grid gap-5",
 
     // ---- the words
@@ -467,17 +469,15 @@ export function Aside({
         aria-labelledby="listing-title"
       >
         <div className={styles.stack()}>
-          <div className={styles.tagRow()}>
-            {listing.status !== "active" && (
+          {/* The category and the condition are rows of the particulars, so
+              only a listing that is no longer for sale has a line here. */}
+          {listing.status !== "active" && (
+            <div className={styles.tagRow()}>
               <Tag tone="off">
                 {listing.status === "sold" ? "Sold" : "Removed"}
               </Tag>
-            )}
-            <span className={styles.meta()}>
-              {categoryLabel(listing.category)} ·{" "}
-              {conditionLabel(listing.condition)}
-            </span>
-          </div>
+            </div>
+          )}
           <h1 className={styles.title()} id="listing-title">
             {listing.title}
           </h1>
@@ -623,10 +623,9 @@ export function Aside({
         {error && <Notice level="warn" alert title={error} />}
       </section>
 
+      {/* The face, the name and the rating say whose row this is, so the
+          section is named for a screen reader only. */}
       <section className={styles.section()} aria-label="Seller">
-        <Heading level="card" as="h2">
-          Seller
-        </Heading>
         <Link to={paths.seller(listing.seller.id)} className={styles.seller()}>
           <Avatar name={listing.seller.displayName} />
           <span className={styles.tight()}>
@@ -735,10 +734,7 @@ function ReviewSection({
       className={styles.section()}
       aria-labelledby="listing-review-title"
     >
-      <Heading
-        id="listing-review-title"
-        aside={e.existing && <Stars value={e.existing.rating} size={14} />}
-      >
+      <Heading id="listing-review-title">
         {e.existing
           ? "Your review of this seller"
           : `Rate ${listing.seller.displayName}`}
@@ -758,9 +754,8 @@ function ReviewSection({
             void submit();
           }}
         >
-          <Field label="Rating">
-            <RatingPicker value={rating} onChange={setRating} />
-          </Field>
+          {/* The picker names itself "Rating" for a screen reader. */}
+          <RatingPicker value={rating} onChange={setRating} />
           <Field
             label="What was it like?"
             hint="optional"

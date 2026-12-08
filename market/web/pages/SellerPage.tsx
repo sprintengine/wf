@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Figure, Heading, StarGlyphs } from "../../../ui";
+import { Heading, StarGlyphs } from "../../../ui";
 import { linkStyles } from "../../../ui/Link";
 import { tv } from "../../../ui/tv";
 import { useApi } from "../api";
@@ -12,6 +12,7 @@ import {
   LoadError,
   NotFound,
   PageSkeleton,
+  SellerRating,
   Stars,
   tabStyles,
   useAsync,
@@ -30,20 +31,6 @@ export const sellerStyles = tv({
     column: "flex min-w-0 flex-col gap-5",
     // The seller's own words, in plain prose.
     bio: "m-0 max-w-measure font-body text-prose text-ink-2 whitespace-pre-wrap wrap-anywhere",
-
-    // ---- the figures, as a row of cells in one soft card, a hairline
-    // between them inside it, the figure over its label. On a phone the
-    // rating takes a row of its own and the three counts share the one
-    // under it.
-    stats:
-      "m-0 grid grid-cols-4 rounded-surface bg-sunken max-wide:grid-cols-3",
-    stat: [
-      "flex min-w-0 flex-col-reverse justify-end gap-1 border-0 border-line px-4 py-3.5",
-      "not-first:border-l",
-      "max-wide:first:col-span-3 max-wide:first:border-b max-wide:nth-2:border-l-0",
-    ],
-    statLabel: "font-body text-body text-ink-muted",
-    statValue: "m-0 flex flex-wrap items-center gap-2",
 
     // ---- the rating breakdown: a soft bar filled from the left.
     breakdown: "flex min-w-0 flex-col gap-3",
@@ -117,6 +104,9 @@ export default function SellerPage({ id }: { id: string }) {
               <Heading level="page" id="seller-name">
                 {seller.displayName}
               </Heading>
+              {/* The rating stands under the name. How many are live, sold
+                  and reviewed is in the tabs below. */}
+              <SellerRating seller={seller} size={12} />
               <p className={styles.about()}>
                 Seller since {since}
                 {seller.county ? ` · Co. ${seller.county}` : ""}
@@ -124,27 +114,6 @@ export default function SellerPage({ id }: { id: string }) {
             </div>
           </div>
           {seller.bio && <p className={styles.bio()}>{seller.bio}</p>}
-          <dl className={styles.stats()}>
-            <Stat label="Rating">
-              <span className={styles.statValue()}>
-                <Figure
-                  value={
-                    stats.ratingAvg == null ? "–" : stats.ratingAvg.toFixed(1)
-                  }
-                />
-                <Stars value={stats.ratingAvg} size={12} />
-              </span>
-            </Stat>
-            <Stat label={stats.ratingCount === 1 ? "Review" : "Reviews"}>
-              <Figure value={stats.ratingCount} />
-            </Stat>
-            <Stat label="Sold">
-              <Figure value={stats.soldCount} />
-            </Stat>
-            <Stat label="Live">
-              <Figure value={stats.activeCount} />
-            </Stat>
-          </dl>
         </div>
         <div className={styles.breakdown()}>
           <Heading level="card" as="h2">
@@ -258,23 +227,5 @@ export default function SellerPage({ id }: { id: string }) {
           <Empty title="No reviews yet" />
         ))}
     </>
-  );
-}
-
-function Stat({
-  label,
-  children,
-}: {
-  label: string;
-  children: React.ReactNode;
-}) {
-  const styles = sellerStyles();
-  return (
-    // The label comes first in the source, as a <dl> wants it, and the
-    // figure is drawn over it, as the chart sets a figure over its name.
-    <div className={styles.stat()}>
-      <dt className={styles.statLabel()}>{label}</dt>
-      <dd className={styles.statValue()}>{children}</dd>
-    </div>
   );
 }

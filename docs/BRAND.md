@@ -30,7 +30,7 @@ The rules behind it, and the dated rulings, are in
    else is outlined, soft or quiet.
 6. **Structure by space and soft cards.** Sections are kept apart by space;
    things that belong together sit in a soft card (`bg-sunken
-   rounded-surface`). A hairline (`border-line`) divides rows, and only
+rounded-surface`). A hairline (`border-line`) divides rows, and only
    inside a card.
 7. **The thing shown is marked flat.** The chosen hour is outlined inside its
    column, the open spot's light stands a size up, the time now is a line in ink,
@@ -50,8 +50,7 @@ The rules behind it, and the dated rulings, are in
 The landing page (`landing/web`), which a first-time visitor is shown at `/`,
 is dressed to sell the site, and it alone breaks the rules above on purpose.
 Its sections stand on grounds of their own that take turns (pink, paper,
-night and sea), its headings are heavy, it says more in sentences, and the
-models' names float as solid objects. Its colours are still written down in
+night and sea), its headings are heavy, and it says more in sentences. Its colours are still written down in
 `ui/theme.css`, under "landing", and they are the same in both themes. None
 of this is a pattern for any other page: once a visitor opens the forecast,
 everything is flat again.
@@ -68,29 +67,29 @@ attribute. Design and check every view in both.
 
 ## Colour
 
-| Token | White / dark | Use |
-| --- | --- | --- |
-| `ground`, `card`, `solid` | `#ffffff` / `#0c0c0e` | The page, and a box floating over the map. |
-| `sunken` | `#f5f5f7` / `#17171b` | The soft card: a card, a list of rows, a notice, the current menu row. |
-| `raised` | `#e6e6eb` / `#26262c` | The second grey: a control's fill on a soft card, a plain notice's square. |
-| `well` | `sunken`, or `raised` on a card | The fill every control takes (`bg-well`): a field, a tag, a segmented well, a soft button, and an off chip under the pointer. On the ground it is the soft grey; inside a soft card, which carries the `on-card` utility, it is the second grey, so the control stays in sight. |
-| `glass` | ground at 92% | A badge over a photograph only (`Tag tone="glass"`). Never over the map. |
-| `ink` | `#111114` / `#f2f2f4` | Text, and the filled button's fill. |
-| `ink-2` | `#3a3a40` / `#c9c9cf` | Secondary text, a label above a field. |
-| `ink-muted` | `#64646c` / `#8f8f99` | The floor for words: hints, small print, a group's name. |
-| `line` | ink at 12% | The hairline between rows inside a card, under the top bar, above a dialog's actions. |
-| `line-strong`, `ink-disabled` | `#8b8b94` / `#6b6b74` | A disabled icon, a switch's empty track. Strokes only. |
-| `accent`, `accent-ink` | ink, and the ground on it | The one filled button. |
-| `chart-magenta`, `focus` | `#b0186a` / `#ff5aae` | The best of something (a five-star hour, the spot in view), a quantity's bar (`wash`), the `.ie` of the wordmark, and the focus ring. |
-| `pen` / `pen-ink` | `#d43a2c` / `#ff5b4d`, words `#bf3125` / `#ff7d70` | The red accent: offshore and an `off` tag. `pen` is the mark; words in red take `pen-ink`. |
-| `warn`, `now` / `warn-ground` | `#b02a1f` / `#ff6a5e`, on `#fde8e4` / `#3a1e1b` | Degraded, an error, a field that is wrong, the present instant. |
-| `ok` | `#2a7046` / `#4cc27a` | One liveness mark. |
-| `met-yellow`, `met-orange`, `met-red` | `#f0c419`, `#e67322`, `#c3241c` | Met Éireann's warning levels: the square of a notice, nothing else. Do not re-theme. |
-| `wind-k00` … `wind-k65` | `PALETTE` in `force5/src/weather.ts` | Wind speed and nothing else. Do not re-theme. |
-| `buoy` / `buoy-ink` | `#e9b200`, on it `#1f1800` (9.1:1), both themes | A buoy's yellow: a light on the chart, and the wind measured at a weather station or buoy (the Live wind layer's pills). Words and marks on it take `buoy-ink`. Never text on the ground. |
-| `weather-sun`, `-rain`, `-cloud`, `-night` | sun `#e9b200`, rain `#3a7fb0` | The sky's glyphs. Fills and marks, never words. |
-| `stars-1` … `stars-5` | pale pink to deep magenta | A rider's stars as colour. Never text, never the wind. |
-| `sea*`, `land`, `relief`, `depth`, `basemap-*` | per theme | The map itself. |
+| Token                                          | White / dark                                       | Use                                                                                                                                                                                                                                                                             |
+| ---------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ground`, `card`, `solid`                      | `#ffffff` / `#0c0c0e`                              | The page, and a box floating over the map.                                                                                                                                                                                                                                      |
+| `sunken`                                       | `#f5f5f7` / `#17171b`                              | The soft card: a card, a list of rows, a notice, the current menu row.                                                                                                                                                                                                          |
+| `raised`                                       | `#e6e6eb` / `#26262c`                              | The second grey: a control's fill on a soft card, a plain notice's square.                                                                                                                                                                                                      |
+| `well`                                         | `sunken`, or `raised` on a card                    | The fill every control takes (`bg-well`): a field, a tag, a segmented well, a soft button, and an off chip under the pointer. On the ground it is the soft grey; inside a soft card, which carries the `on-card` utility, it is the second grey, so the control stays in sight. |
+| `glass`                                        | ground at 92%                                      | A badge over a photograph only (`Tag tone="glass"`). Never over the map.                                                                                                                                                                                                        |
+| `ink`                                          | `#111114` / `#f2f2f4`                              | Text, and the filled button's fill.                                                                                                                                                                                                                                             |
+| `ink-2`                                        | `#3a3a40` / `#c9c9cf`                              | Secondary text, a label above a field.                                                                                                                                                                                                                                          |
+| `ink-muted`                                    | `#64646c` / `#8f8f99`                              | The floor for words: hints, small print, a group's name.                                                                                                                                                                                                                        |
+| `line`                                         | ink at 12%                                         | The hairline between rows inside a card, under the top bar, above a dialog's actions.                                                                                                                                                                                           |
+| `line-strong`, `ink-disabled`                  | `#8b8b94` / `#6b6b74`                              | A disabled icon, a switch's empty track. Strokes only.                                                                                                                                                                                                                          |
+| `accent`, `accent-ink`                         | ink, and the ground on it                          | The one filled button.                                                                                                                                                                                                                                                          |
+| `chart-magenta`, `focus`                       | `#b0186a` / `#ff5aae`                              | The best of something (a five-star hour, the spot in view), a quantity's bar (`wash`), the `.ie` of the wordmark, and the focus ring.                                                                                                                                           |
+| `pen` / `pen-ink`                              | `#d43a2c` / `#ff5b4d`, words `#bf3125` / `#ff7d70` | The red accent: offshore and an `off` tag. `pen` is the mark; words in red take `pen-ink`.                                                                                                                                                                                      |
+| `warn`, `now` / `warn-ground`                  | `#b02a1f` / `#ff6a5e`, on `#fde8e4` / `#3a1e1b`    | Degraded, an error, a field that is wrong, the present instant.                                                                                                                                                                                                                 |
+| `ok`                                           | `#2a7046` / `#4cc27a`                              | One liveness mark.                                                                                                                                                                                                                                                              |
+| `met-yellow`, `met-orange`, `met-red`          | `#f0c419`, `#e67322`, `#c3241c`                    | Met Éireann's warning levels: the square of a notice, nothing else. Do not re-theme.                                                                                                                                                                                            |
+| `wind-k00` … `wind-k65`                        | `PALETTE` in `force5/src/weather.ts`               | Wind speed and nothing else. Do not re-theme.                                                                                                                                                                                                                                   |
+| `buoy` / `buoy-ink`                            | `#e9b200`, on it `#1f1800` (9.1:1), both themes    | A buoy's yellow: a light on the chart, and the wind measured at a weather station or buoy (the Live wind layer's pills). Words and marks on it take `buoy-ink`. Never text on the ground.                                                                                       |
+| `weather-sun`, `-rain`, `-cloud`, `-night`     | sun `#e9b200`, rain `#3a7fb0`                      | The sky's glyphs. Fills and marks, never words.                                                                                                                                                                                                                                 |
+| `stars-1` … `stars-5`                          | pale pink to deep magenta                          | A rider's stars as colour. Never text, never the wind.                                                                                                                                                                                                                          |
+| `sea*`, `land`, `relief`, `depth`, `basemap-*` | per theme                                          | The map itself.                                                                                                                                                                                                                                                                 |
 
 **Colour, only here.** The wind-speed scale, the weather's state, a rider's
 stars, Met Éireann's warning levels, the chart's magenta for the best of
@@ -102,11 +101,11 @@ line drawn in ink, and only where the colour says something.
 
 Two faces, self-hosted from `ui/fonts.css`:
 
-| Class | Face | Job |
-| --- | --- | --- |
-| `font-body` | Inter | Everything: headings, sentences, labels, buttons, fields. |
-| `font-mono` | Inter too | Figures and small labels, its digits at even width. The name is kept for the recipes that ask for it. |
-| `font-display` | Fraunces | The wordmark, and a spot's name as the title of its own page. Nothing else: no heading, no name in a list, no title of a dialog. |
+| Class          | Face      | Job                                                                                                                              |
+| -------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `font-body`    | Inter     | Everything: headings, sentences, labels, buttons, fields.                                                                        |
+| `font-mono`    | Inter too | Figures and small labels, its digits at even width. The name is kept for the recipes that ask for it.                            |
+| `font-display` | Fraunces  | The wordmark, and a spot's name as the title of its own page. Nothing else: no heading, no name in a list, no title of a dialog. |
 
 Beyond the wordmark's ".ie" there is no italic serif, and there is no
 handwriting face and no monospaced face.
@@ -114,18 +113,18 @@ handwriting face and no monospaced face.
 The steps (each a size with its own leading, and its weight where it has
 one):
 
-| Step | Size | Use |
-| --- | --- | --- |
-| `text-caption` | 11 | Small figures, the small print. The floor. |
-| `text-eyebrow`, `text-label` | 12, 500 | A column head, an axis tick, a tag, a small control's words (`MONO_LABEL` in `ui/tv.ts`). |
-| `text-body` | 13 | Secondary sentences, a button's words, a row's second line. |
-| `text-prose` | 15 | Sentences, a card's heading, a row's name. |
-| `text-input` | 16 | A field on a touch device. |
-| `text-lead` | 19, 600 | A section's heading, a dialog's title, an empty state's title. |
-| `text-figure` | 19, 600 | The number a row is about. |
-| `text-big`, `text-big-sm` | 40 / 32, 600 | A page's heading (`Heading level="page"`), 32 on a phone. |
-| `text-reading` | 48 | The wind reading, one a view. |
-| `text-wordmark` | 23 / 21 | The wordmark in the top bar, 21 on a phone. |
+| Step                         | Size         | Use                                                                                       |
+| ---------------------------- | ------------ | ----------------------------------------------------------------------------------------- |
+| `text-caption`               | 11           | Small figures, the small print. The floor.                                                |
+| `text-eyebrow`, `text-label` | 12, 500      | A column head, an axis tick, a tag, a small control's words (`MONO_LABEL` in `ui/tv.ts`). |
+| `text-body`                  | 13           | Secondary sentences, a button's words, a row's second line.                               |
+| `text-prose`                 | 15           | Sentences, a card's heading, a row's name.                                                |
+| `text-input`                 | 16           | A field on a touch device.                                                                |
+| `text-lead`                  | 19, 600      | A section's heading, a dialog's title, an empty state's title.                            |
+| `text-figure`                | 19, 600      | The number a row is about.                                                                |
+| `text-big`, `text-big-sm`    | 40 / 32, 600 | A page's heading (`Heading level="page"`), 32 on a phone.                                 |
+| `text-reading`               | 48           | The wind reading, one a view.                                                             |
+| `text-wordmark`              | 23 / 21      | The wordmark in the top bar, 21 on a phone.                                               |
 
 A spot's name on its own page is Fraunces at `text-headline`, `text-name`
 from 720px, with `optical-display`.

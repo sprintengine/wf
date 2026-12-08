@@ -37,7 +37,6 @@ test.describe("the landing page", () => {
       "Find the best spots nearest to you.",
       "Configure your preferred conditions.",
       "See how deep the water is, at every hour of the tide.",
-      "Every model. No paywall.",
       "All of it is free.",
     ]);
     // The map is not under it: the page is a bundle of its own.

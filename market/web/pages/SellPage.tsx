@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight, Camera, X } from "lucide-react";
 import { useEffect, useRef, useState, type DragEvent } from "react";
 import { Button, Heading, Tag } from "../../../ui";
 import { buttonStyles } from "../../../ui/Button";
+import { fieldStyles } from "../../../ui/Field";
 import { RING_WITHIN, tv } from "../../../ui/tv";
 import { ApiRequestError, useApi } from "../api";
 import { useMarketAuth } from "../auth";
@@ -72,14 +73,14 @@ export const sellStyles = tv({
      * taken stays solid, faded, rather than vanishing into the photograph.
      */
     tool: "shadow-marker disabled:bg-ground",
-    /** The way to add more, in the shape of what it will become: dashed, as
-     *  the chart draws what is not there yet. */
+    /** The way to add more, in the shape of what it will become: a filled
+     *  tile with no frame, a shade deeper under the pointer or a dragged file. */
     add: [
-      "relative grid aspect-4/3 cursor-pointer place-items-center overflow-hidden rounded-control",
-      "border-2 border-line-strong border-dashed bg-ground p-2",
+      "relative grid aspect-4/3 cursor-pointer place-items-center overflow-hidden rounded-surface",
+      "bg-well p-2",
       "text-center text-body text-ink-muted transition-colors duration-fast",
       // A label, not a button, so the site's reset never reaches this hover.
-      "hover:bg-sunken hover:text-ink data-over:bg-sunken data-over:text-ink",
+      "hover:bg-raised hover:text-ink data-over:bg-raised data-over:text-ink",
       RING_WITHIN,
     ],
     addLabel: "flex flex-col items-center gap-1.5",
@@ -325,6 +326,7 @@ function ListingForm({
 
   const category = CATEGORIES.find((c) => c.id === form.category);
   const styles = sellStyles();
+  const field = fieldStyles();
   const shared = sharedStyles();
 
   return (
@@ -423,12 +425,7 @@ function ListingForm({
           </Field>
         </div>
         <div className={shared.formRow()}>
-          <Field
-            label="Brand"
-            hint="optional"
-            error={errors.brand}
-            htmlFor="listing-brand"
-          >
+          <Field label="Brand" error={errors.brand} htmlFor="listing-brand">
             <TextInput
               id="listing-brand"
               value={form.brand}
@@ -437,12 +434,7 @@ function ListingForm({
               placeholder="Duotone, Armstrong, F-One…"
             />
           </Field>
-          <Field
-            label="Size"
-            hint="optional"
-            error={errors.sizeLabel}
-            htmlFor="listing-size"
-          >
+          <Field label="Size" error={errors.sizeLabel} htmlFor="listing-size">
             <TextInput
               id="listing-size"
               value={form.sizeLabel}
@@ -451,12 +443,7 @@ function ListingForm({
               placeholder="5m, 95L, 1250cm², 85cm"
             />
           </Field>
-          <Field
-            label="Year"
-            hint="optional"
-            error={errors.year}
-            htmlFor="listing-year"
-          >
+          <Field label="Year" error={errors.year} htmlFor="listing-year">
             <TextInput
               id="listing-year"
               inputMode="numeric"
@@ -523,7 +510,6 @@ function ListingForm({
           </Field>
           <Field
             label="Town or area"
-            hint="optional"
             error={errors.town}
             htmlFor="listing-town"
           >
@@ -540,21 +526,30 @@ function ListingForm({
 
       <section className={styles.section()} aria-labelledby="sell-desc">
         <Heading id="sell-desc">Description</Heading>
-        <Field
-          label="In your words"
-          hint={`${form.description.length}/${LIMITS.descriptionMax}`}
-          error={errors.description}
-          htmlFor="listing-desc"
+        {/* The section's heading is the text area's name, so the kit's Field,
+            which always draws a label, is laid out here without one. */}
+        <div
+          className={field.base()}
+          data-invalid={errors.description ? "" : undefined}
         >
           <TextArea
             id="listing-desc"
+            aria-labelledby="sell-desc"
             value={form.description}
             onChange={(e) => set({ description: e.target.value })}
             maxLength={LIMITS.descriptionMax}
             rows={7}
             placeholder="How long you've had it, how much it's been used, any repairs or marks, what's included, and how you'd like to hand it over."
           />
-        </Field>
+          <small className={field.hint()}>
+            {form.description.length}/{LIMITS.descriptionMax}
+          </small>
+          {errors.description && (
+            <span className={field.error()} role="alert">
+              {errors.description}
+            </span>
+          )}
+        </div>
       </section>
 
       {errors._ && <Notice level="warn" alert title={errors._} />}

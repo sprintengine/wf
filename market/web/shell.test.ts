@@ -15,14 +15,12 @@ import type { Listing } from "../shared/types";
 import {
   Avatar,
   faceStyles,
-  footerStyles,
   GridSkeleton,
   headerStyles,
   ListingCard,
   listingCardStyles,
   ListingGrid,
   listingGridStyles,
-  MarketFooter,
   PageSkeleton,
   RatingPicker,
   ratingStyles,
@@ -93,7 +91,6 @@ const CONVERTED = [
 const RECIPES = {
   browseStyles,
   faceStyles,
-  footerStyles,
   headerStyles,
   listingCardStyles,
   listingGridStyles,
@@ -176,7 +173,6 @@ describe("S1: Tailwind and ui/ only, everywhere in the marketplace", () => {
 
   it("draws nothing of the old stylesheets in the markup it renders", () => {
     const rendered = [
-      html(createElement(MarketFooter)),
       card("active", { saved: true }),
       html(createElement(ListingGrid, { listings: [] })),
       html(createElement(GridSkeleton, { count: 1 })),
@@ -274,13 +270,16 @@ describe("S2: the shell's measures", () => {
   it("keeps every edge that faces the device clear of it", () => {
     const page = shellStyles().page().split(" ");
     expect(page).toContain("px-safe-6");
-    expect(page).toContain("max-wide:px-safe-3");
+    // A phone's gutter is the top bar's, so the page starts under the wordmark.
+    expect(page).toContain("max-wide:px-safe-4");
+    expect(topBarStyles().base()).toContain("max-wide:px-safe-4");
     expect(page).not.toContain("px-6");
-    expect(page).not.toContain("max-wide:px-3");
+    expect(page).not.toContain("max-wide:px-4");
 
     // The header is the site's top bar now, and it keeps the notch clear too.
     expect(topBarStyles().base()).toContain("px-safe-6");
-    expect(footerStyles().base()).toContain("pb-safe-6");
+    // There is no footer, so the page itself is the last row over a home bar.
+    expect(page).toContain("pb-safe-12");
   });
 });
 
@@ -344,10 +343,6 @@ describe("S3: what a phone drops, at 720px", () => {
     );
     // The toggle says 44 outright, as market.css did, rather than by minimum.
     expect(browseStyles().toggle()).toContain("max-wide:h-touch");
-  });
-
-  it("stacks the footer's two ends", () => {
-    expect(footerStyles().base()).toContain("max-wide:flex-col");
   });
 });
 
@@ -869,17 +864,10 @@ describe("S4: accentSell decides which action is filled", () => {
   });
 });
 
-describe("S6: the footer", () => {
-  it("is the year and three plain links, kept off the page by space alone", () => {
-    const out = html(createElement(MarketFooter));
-    expect(out).toMatch(/^<footer class="[^"]*mt-16[^"]*"/);
-    expect(out.slice(0, out.indexOf(">"))).not.toMatch(/border/);
-    expect(out).toContain(`© ${new Date().getFullYear()} wingfoil.ie`);
-    expect(out).toMatch(/<nav class="[^"]*" aria-label="Footer">/);
-    const hrefs = [...out.matchAll(/<a [^>]*href="([^"]*)"/g)].map((m) => m[1]);
-    expect(hrefs).toEqual(["/market", "/market/sell", "/?map"]);
-    // A list of nothing but links needs no underlines.
-    expect(out).toContain("no-underline");
+describe("S6: the foot of the page", () => {
+  it("has no footer, as no other page of the site has one", () => {
+    expect(read("MarketApp.tsx")).not.toMatch(/<footer|MarketFooter/);
+    expect(read("components.tsx")).not.toMatch(/<footer|MarketFooter/);
   });
 });
 
@@ -951,11 +939,12 @@ describe("sell/me S2: the photo uploader", () => {
     expect(styles.add().split(" ")).toContain("aspect-4/3");
   });
 
-  it("marks the tile you add with as an outline, not a tile", () => {
+  it("fills the tile that adds photos, and draws no frame round it", () => {
     const add = styles.add().split(" ");
-    expect(add).toContain("border-dashed");
-    expect(add).toContain("border-2");
-    expect(add).toContain("bg-ground");
+    expect(add).toContain("bg-well");
+    expect(add).toContain("rounded-surface");
+    expect(add).not.toContain("border-dashed");
+    expect(add).not.toContain("border-2");
   });
 
   // An upload still on its way is dimmed, and says so with an attribute

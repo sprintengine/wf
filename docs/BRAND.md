@@ -1,16 +1,26 @@
 # wingfoil.ie's brand
 
-Premium, modern, high quality and flat. A plain ground, soft cards a shade
-off it, one typeface for nearly everything, and colour kept for what it
-means: the wind, the weather, a rider's stars and a warning. Nothing on the
-site imitates paper, print or handwriting.
+Premium, modern and high quality. Dark pages, soft cards a shade off the
+ground, one typeface for nearly everything, and one accent: the pink of the
+wordmark's ".ie". Colour beyond that is kept for what it means: the wind, the
+weather, a rider's stars and a warning.
 
 Every value below lives in `ui/theme.css` and nowhere else (`npm run ui:lint`
 enforces it). The gallery at `/ui` (dev only) shows the kit in both themes.
 The rules behind it, and the dated rulings, are in
 [DESIGN_PRINCIPLES.md](DESIGN_PRINCIPLES.md).
 
-## The rules
+## The landing page
+
+The landing page (`landing/web`), which a first-time visitor is shown at `/`,
+is where the brand is at its loudest. Its sections stand on grounds that take
+turns (pink, paper with fine diagonal lines, night and sea), its headings are
+heavy, and it says what the site does in sentences. Its colours are written
+down in `ui/theme.css`, under "landing", and they are the same in both themes.
+The pages of the app are quieter: they keep to the rules below, so that the
+forecast is what a rider sees.
+
+## The rules for a page of the app
 
 1. **Very little text.** A page says what it has to in figures, a few short
    labels and at most a line or two of sentences. If a sentence can be a
@@ -44,16 +54,6 @@ rounded-surface`). A hairline (`border-line`) divides rows, and only
    and no jargon a newcomer would not know (no "MCP", "server", "blend",
    "model run" in a sentence a rider reads). Read every line aloud: if it
    needs a second read, rewrite it plainer. British and Irish spelling.
-
-## The landing page is the one exception
-
-The landing page (`landing/web`), which a first-time visitor is shown at `/`,
-is dressed to sell the site, and it alone breaks the rules above on purpose.
-Its sections stand on grounds of their own that take turns (pink, paper,
-night and sea), its headings are heavy, and it says more in sentences. Its colours are still written down in
-`ui/theme.css`, under "landing", and they are the same in both themes. None
-of this is a pattern for any other page: once a visitor opens the forecast,
-everything is flat again.
 
 ## Two themes
 
@@ -349,8 +349,8 @@ icons are still cut from `public/favicon.svg` (mobile/scripts/brand-icons.mjs).
 - Don't set a heading, a list's names or a dialog's title in Fraunces, or
   anything but the wordmark's ".ie" in an italic serif.
 - Don't set a label in capitals or space its letters.
-- Don't draw a frame, a double, heavy or ink rule, paper grain, a sheen or a
-  gradient; don't put a hairline between cards or under a heading.
+- Don't draw a frame, a double, heavy or ink rule, a sheen or a gradient on a
+  page of the app; don't put a hairline between cards or under a heading.
 - Don't lift a mark on a card, circle it, or draw or write anything by hand.
 - Don't lay a translucent or blurred panel over the map.
 - Don't use the red accent for emphasis or decoration.

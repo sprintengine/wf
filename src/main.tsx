@@ -24,6 +24,7 @@ import {
   PHONE_WIDTH,
 } from "../force5/src/siteNav";
 import { openingPath } from "./lastView";
+import { hasVisited, markVisited, opensLanding } from "../landing/web/visitor";
 import { watchTheme } from "../shared/web/theme";
 
 // Light or dark, following the system until the rider picks (the head has
@@ -48,6 +49,20 @@ if (isSwitchedOffPath(window.location.pathname, FEATURES))
 const opening = openingPath(window.location.pathname, window.location.search);
 if (opening)
   window.history.replaceState(null, "", opening + window.location.hash);
+
+// The landing page, for a first-time visitor to the root, and for anybody at
+// `/?welcome` (landing/web/visitor.ts): a bundle of its own, so the map is
+// not fetched under it. Every other page leaves its mark on the device, and
+// the root is the Spot finder there from then on. The end-to-end build keeps
+// the bare root for the Spot finder (`VITE_LANDING_FIRST_VISIT=0`), since
+// every one of its tests starts as a first-time visitor.
+const LandingApp = React.lazy(() => import("../landing/web/LandingApp"));
+const isLanding = opensLanding(
+  window.location,
+  hasVisited(),
+  import.meta.env.VITE_LANDING_FIRST_VISIT !== "0",
+);
+if (!isLanding) markVisited();
 
 // The marketplace is its own bundle; the map never loads it and it never
 // loads the map. Everything under /market goes there — which is also what the
@@ -116,11 +131,13 @@ if (Gallery && isGallery)
       </Suspense>
     </React.StrictMode>,
   );
-else if (isMarket || isCommunity || isAi || isSpot || isMissing)
+else if (isLanding || isMarket || isCommunity || isAi || isSpot || isMissing)
   root.render(
     <React.StrictMode>
       <Suspense fallback={null}>
-        {isMissing ? (
+        {isLanding ? (
+          <LandingApp />
+        ) : isMissing ? (
           <MissingPage />
         ) : isMarket ? (
           <MarketApp />

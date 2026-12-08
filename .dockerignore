@@ -27,6 +27,7 @@
 !public/icon-*.png
 !public/manifest.webmanifest
 !public/weather/**
+!public/landing/**
 !package.json
 !package-lock.json
 # Marketplace API image (market/Dockerfile) builds from this same root context.
@@ -42,6 +43,8 @@ market/api/dist
 # The app's star-condition alerts, which the API serves (alerts/api, alerts/shared).
 !alerts/**
 !ai/**
+# The landing page, a lazy bundle of the site.
+!landing/**
 # The spot pages, a lazy bundle of the site.
 !spot/**
 # The site image builds the browser code every section shares (shared/web).

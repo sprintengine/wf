@@ -258,8 +258,16 @@ function Phone() {
   );
 }
 
-export default function AiApp() {
-  useExactTitle(AI_TITLE);
+/**
+ * The stage: the scene, and the ways to add wingfoil.ie beside it. The AI
+ * page is this under the site's top bar. The landing page
+ * (landing/web/LandingApp.tsx) shows it as one of its sections, where it is
+ * a `section` under an `h2`, since that page has a `main` and an `h1` of its
+ * own.
+ */
+export function AiStage({ section = false }: { section?: boolean }) {
+  const Tag = section ? "section" : "main";
+  const Heading = section ? "h2" : "h1";
   const s = styles();
   const url = mcpUrl(API_ROOT, window.location.origin);
   const device = useMemo(
@@ -275,7 +283,27 @@ export default function AiApp() {
   // another is pressed, since the rider reads it on coming back from the app.
   const [copied, setCopied] = useState<Row | null>(null);
   const stage = useRef<HTMLElement>(null);
-  useEffect(() => (stage.current ? startScene(stage.current) : undefined), []);
+  // The scene plans its beats from where the stage stands on the screen, so
+  // as a section further down a page it starts once it has been scrolled to.
+  useEffect(() => {
+    const el = stage.current;
+    if (!el) return;
+    if (!section) return startScene(el);
+    let stop: (() => void) | undefined;
+    const watch = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        watch.disconnect();
+        stop = startScene(el);
+      },
+      { threshold: 0.4 },
+    );
+    watch.observe(el);
+    return () => {
+      watch.disconnect();
+      stop?.();
+    };
+  }, [section]);
 
   const copy = (row: Row) => {
     setCopied(null);
@@ -294,6 +322,101 @@ export default function AiApp() {
     );
 
   return (
+    <Tag className="ai-stage" ref={stage}>
+      <div className="ai-intro" data-scene="intro" aria-hidden="true" />
+      <div className="ai-layout">
+        <div className="ai-head ai-reveal" data-scene="head">
+          <span className="ai-eyebrow">
+            <MessageSquareText size={16} strokeWidth={1.6} aria-hidden="true" />
+            Use with AI
+          </span>
+          <Heading className="ai-h1" data-scene="h1">
+            <span className="ai-wm">
+              wingfoil<span className="ai-wm-ie">.ie</span>
+            </span>{" "}
+            is fully compatible <span className="ai-soft">with your bots.</span>
+          </Heading>
+        </div>
+        <div className="ai-slot" data-scene="slot">
+          <Phone />
+        </div>
+        <p className="ai-sub ai-reveal" data-scene="sub">
+          Ask the AI app you already use where to ride this weekend. It reads
+          the same forecast as the chart: wind, gusts, tide and every spot's
+          stars.
+        </p>
+        <div className="ai-apps">
+          <ul className="ai-list ai-reveal" data-scene="list">
+            {LISTED.map((a) => {
+              const plan = addPlan(a, device, url);
+              return (
+                <li key={a}>
+                  <Button
+                    href={plan.href}
+                    {...away}
+                    variant="quiet"
+                    className={s.row()}
+                    onClick={() => (plan.copies ? copy(a) : setCopied(null))}
+                    data-app={a}
+                  >
+                    <Logo app={a} />
+                    <span>
+                      <span className={s.name()}>Add to {ASSISTANT_NAME[a]}</span>
+                      {line(a)}
+                    </span>
+                    <span className="ai-go">
+                      <ArrowUpRight size={15} strokeWidth={2} aria-hidden="true" />
+                    </span>
+                  </Button>
+                </li>
+              );
+            })}
+            <li>
+              <Button
+                variant="quiet"
+                className={s.row()}
+                onClick={() => copy("other")}
+                data-app="other"
+              >
+                <Logo app="other" />
+                <span>
+                  <span className={s.name({ className: s.other() })}>
+                    Another app
+                  </span>
+                  {line("other")}
+                </span>
+                <span className="ai-go">
+                  <Copy size={15} strokeWidth={1.8} aria-hidden="true" />
+                </span>
+              </Button>
+            </li>
+          </ul>
+          <p className="ai-fine ai-reveal" data-scene="fine">
+            Free and read-only. No account, no sign-in.
+            <span className="ai-tm">
+              Product names and logos are trademarks of their owners, who do
+              not endorse wingfoil.ie.
+            </span>
+          </p>
+        </div>
+      </div>
+      <Button className="ai-replay" data-scene="replay" variant="outline" size="sm">
+        <RotateCcw size={15} strokeWidth={2} aria-hidden="true" />
+        Replay
+      </Button>
+      {/* The copied line, said to a screen reader: a live region that is
+          always there, so the change is heard. */}
+      <p className="sr-only" role="status">
+        {copied ? lineFor(copied) : ""}
+      </p>
+    </Tag>
+  );
+}
+
+export default function AiApp() {
+  useExactTitle(AI_TITLE);
+  const s = styles();
+  return (
     <div className={s.root()}>
       <TopBar
         search={
@@ -304,94 +427,7 @@ export default function AiApp() {
         view={{ to: "chart", href: CHART_HREF }}
         menu={<SiteMenu current="ai" />}
       />
-      <main className="ai-stage" ref={stage}>
-        <div className="ai-intro" data-scene="intro" aria-hidden="true" />
-        <div className="ai-layout">
-          <div className="ai-head ai-reveal" data-scene="head">
-            <span className="ai-eyebrow">
-              <MessageSquareText size={16} strokeWidth={1.6} aria-hidden="true" />
-              Use with AI
-            </span>
-            <h1 className="ai-h1" data-scene="h1">
-              <span className="ai-wm">
-                wingfoil<span className="ai-wm-ie">.ie</span>
-              </span>{" "}
-              is fully compatible <span className="ai-soft">with your bots.</span>
-            </h1>
-          </div>
-          <div className="ai-slot" data-scene="slot">
-            <Phone />
-          </div>
-          <p className="ai-sub ai-reveal" data-scene="sub">
-            Ask the AI app you already use where to ride this weekend. It reads
-            the same forecast as the chart: wind, gusts, tide and every spot's
-            stars.
-          </p>
-          <div className="ai-apps">
-            <ul className="ai-list ai-reveal" data-scene="list">
-              {LISTED.map((a) => {
-                const plan = addPlan(a, device, url);
-                return (
-                  <li key={a}>
-                    <Button
-                      href={plan.href}
-                      {...away}
-                      variant="quiet"
-                      className={s.row()}
-                      onClick={() => (plan.copies ? copy(a) : setCopied(null))}
-                      data-app={a}
-                    >
-                      <Logo app={a} />
-                      <span>
-                        <span className={s.name()}>Add to {ASSISTANT_NAME[a]}</span>
-                        {line(a)}
-                      </span>
-                      <span className="ai-go">
-                        <ArrowUpRight size={15} strokeWidth={2} aria-hidden="true" />
-                      </span>
-                    </Button>
-                  </li>
-                );
-              })}
-              <li>
-                <Button
-                  variant="quiet"
-                  className={s.row()}
-                  onClick={() => copy("other")}
-                  data-app="other"
-                >
-                  <Logo app="other" />
-                  <span>
-                    <span className={s.name({ className: s.other() })}>
-                      Another app
-                    </span>
-                    {line("other")}
-                  </span>
-                  <span className="ai-go">
-                    <Copy size={15} strokeWidth={1.8} aria-hidden="true" />
-                  </span>
-                </Button>
-              </li>
-            </ul>
-            <p className="ai-fine ai-reveal" data-scene="fine">
-              Free and read-only. No account, no sign-in.
-              <span className="ai-tm">
-                Product names and logos are trademarks of their owners, who do
-                not endorse wingfoil.ie.
-              </span>
-            </p>
-          </div>
-        </div>
-        <Button className="ai-replay" data-scene="replay" variant="outline" size="sm">
-          <RotateCcw size={15} strokeWidth={2} aria-hidden="true" />
-          Replay
-        </Button>
-        {/* The copied line, said to a screen reader: a live region that is
-            always there, so the change is heard. */}
-        <p className="sr-only" role="status">
-          {copied ? lineFor(copied) : ""}
-        </p>
-      </main>
+      <AiStage />
     </div>
   );
 }

@@ -43,6 +43,7 @@ const DIRS = [
   "market/web",
   "community/web",
   "ai/web",
+  "landing/web",
   "companion/web",
   "spot/web",
   "force5/src/SiteMenu.tsx",

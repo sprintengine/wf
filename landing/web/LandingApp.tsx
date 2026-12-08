@@ -11,22 +11,14 @@
  *   2. A laptop with the Spot finder on it. The list scrolls and the day
  *      changes.
  *   3. The stars, rated again as a finger drags the lightest wind that the
- *      rider likes.
+ *      rider likes up, and then the strongest down.
  *   4. The tide map, at high water and at low water.
- *   5. The models, as objects that float.
- *   6. The AI page's own stage (ai/web/AiApp.tsx), loaded when it is near.
+ *   5. The AI page's own stage (ai/web/AiApp.tsx), loaded when it is near.
  *
  * The pictures are screenshots of the real site, in public/landing. They are
  * retaken with scripts/landing/shots.mjs.
  */
-import {
-  Suspense,
-  lazy,
-  useEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-} from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import {
   AI_HREF,
   FINDER_HREF,
@@ -52,101 +44,6 @@ const wide = (name: string, full: number, sizes: string) => ({
 });
 const LAPTOP = "(min-width: 1100px) 930px, 85vw";
 const TIDE = "(min-width: 1200px) 1090px, 92vw";
-
-/** The models that the site reads, each with where its object floats. */
-const MODELS: readonly {
-  name: string;
-  wave?: boolean;
-  /** Its place in the field, in percent, on a wide page and on a tall one. */
-  wide: [number, number];
-  tall: [number, number];
-  /** How it is turned, in degrees about X and Y. */
-  turn: [number, number];
-}[] = [
-  { name: "ECMWF", wide: [16, 26], tall: [30, 8], turn: [14, -22] },
-  { name: "HARMONIE", wide: [47, 20], tall: [62, 21], turn: [-10, 16] },
-  { name: "ICON-EU", wide: [80, 28], tall: [32, 34], turn: [12, 24] },
-  { name: "GFS", wide: [30, 66], tall: [74, 46], turn: [-14, -18] },
-  {
-    name: "MI SWAN",
-    wave: true,
-    wide: [9, 78],
-    tall: [28, 58],
-    turn: [10, 20],
-  },
-  {
-    name: "Met Office Wave",
-    wave: true,
-    wide: [56, 62],
-    tall: [56, 70],
-    turn: [-12, 14],
-  },
-  {
-    name: "IBI Wave",
-    wave: true,
-    wide: [88, 70],
-    tall: [26, 82],
-    turn: [14, -20],
-  },
-  {
-    name: "ECMWF Wave",
-    wave: true,
-    wide: [70, 90],
-    tall: [66, 93],
-    turn: [-8, -16],
-  },
-  {
-    name: "GFS-Wave",
-    wave: true,
-    wide: [36, 92],
-    tall: [74, 34],
-    turn: [10, 18],
-  },
-];
-/** How many copies of a name make one object. The last one drawn is its face. */
-const DEPTH = 10;
-
-function Model({
-  model,
-  index,
-  tall,
-}: {
-  model: (typeof MODELS)[number];
-  index: number;
-  tall: boolean;
-}) {
-  const [x, y] = tall ? model.tall : model.wide;
-  const place = {
-    "--x": x,
-    "--y": y,
-    "--rx": model.turn[0],
-    "--ry": model.turn[1],
-    "--d": `${3.4 + (index % 4) * 0.7}s`,
-    "--w": `${index * -0.9}s`,
-  } as CSSProperties;
-  return (
-    <li className={model.wave ? "ld-tk is-wave" : "ld-tk"} style={place}>
-      <i className="ld-tk-shadow" aria-hidden="true" />
-      <span className="ld-tk-float">
-        <span className="ld-tk-body">
-          {Array.from({ length: DEPTH }, (_, i) => {
-            const k = DEPTH - 1 - i;
-            return (
-              <span
-                key={k}
-                className={k ? "ld-tk-l" : "ld-tk-l is-face"}
-                style={{ "--k": k } as CSSProperties}
-                aria-hidden={k ? "true" : undefined}
-              >
-                {model.name}
-              </span>
-            );
-          })}
-        </span>
-      </span>
-    </li>
-  );
-}
 
 /** The phone, with the browser open on wingfoil.ie. The tour fills its page. */
 function Phone() {
@@ -238,17 +135,6 @@ function Phone() {
 export default function LandingApp() {
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => (root.current ? startScenes(root.current) : undefined), []);
-
-  // The models are placed for a wide field or a tall one.
-  const [tall, setTall] = useState(
-    () => window.matchMedia("(max-width: 759px)").matches,
-  );
-  useEffect(() => {
-    const query = window.matchMedia("(max-width: 759px)");
-    const change = () => setTall(query.matches);
-    query.addEventListener("change", change);
-    return () => query.removeEventListener("change", change);
-  }, []);
 
   // The AI page's stage, once the reader is within a screen or so of it.
   const ai = useRef<HTMLDivElement>(null);
@@ -397,13 +283,13 @@ export default function LandingApp() {
               className="ld-rate ld-rise"
               data-scene="rate"
               role="img"
-              aria-label="The wind strength setting. As the lightest wind that the rider likes is dragged from 11 knots to 17, the stars on five spots change."
+              aria-label="The wind strength setting. As the lightest wind that the rider likes is dragged up from 11 knots, and the strongest down from 35, the stars on five spots change."
             >
               <p className="ld-who">
                 Saturday at 14:00{" "}
                 <span>
-                  for a rider who likes <b data-scene="rate-from">11</b> knots
-                  and more
+                  for a rider who likes <b data-scene="rate-from">11</b> to{" "}
+                  <b data-scene="rate-to">35</b> knots
                 </span>
               </p>
               <div className="ld-track" data-scene="rate-track">
@@ -451,23 +337,6 @@ export default function LandingApp() {
               />
             </div>
           </div>
-        </section>
-
-        <section className="ld-ground ld-paper ld-pad" id="models">
-          <div className="ld-wrap">
-            <h2 className="ld-rise">
-              Every model. <em>No paywall.</em>
-            </h2>
-            <p className="ld-lede ld-rise">
-              The finest forecast models usually sit behind a subscription. Here
-              they are all open, side by side, on every spot.
-            </p>
-          </div>
-          <ul className="ld-field" data-scene="field" aria-label="The models">
-            {MODELS.map((model, index) => (
-              <Model key={model.name} model={model} index={index} tall={tall} />
-            ))}
-          </ul>
         </section>
 
         <div className="ld-ai" id="ai" ref={ai}>

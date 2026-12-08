@@ -55,6 +55,16 @@
   background: var(--ld-bg);
   color: var(--ld-fg);
 }
+/* The paper has fine diagonal lines through it, for a little texture. */
+.ld-ground.ld-paper {
+  background:
+    repeating-linear-gradient(
+      45deg,
+      color-mix(in srgb, var(--color-landing-paper-ink) 5%, transparent) 0 1px,
+      transparent 1px 12px
+    ),
+    var(--ld-bg);
+}
 .ld-pink {
   --ld-bg: var(--color-landing-pink);
   --ld-fg: var(--color-landing-ink);
@@ -812,103 +822,6 @@
   opacity: 1;
 }
 
-/* The models: each name is a solid object that floats over the paper and
-   leans towards the pointer. An object is a stack of copies of the word
-   along the Z axis. The back copies are darker and make its sides. */
-.ld-field {
-  position: relative;
-  padding: 0;
-  list-style: none;
-  height: 520px;
-  max-width: 1312px;
-  margin: clamp(12px, 2vw, 28px) auto 0;
-  --ld-tx: 0;
-  --ld-ty: 0;
-}
-@media (min-width: 760px) {
-  .ld-field {
-    height: 400px;
-  }
-}
-.ld-tk {
-  position: absolute;
-  left: calc(var(--x) * 1%);
-  top: calc(var(--y) * 1%);
-  transform: translate(-50%, -50%);
-  perspective: 700px;
-  font-size: clamp(1.6rem, 0.7rem + 3.8vw, 4.2rem);
-  font-weight: 800;
-  letter-spacing: -0.045em;
-  white-space: nowrap;
-  /* The rose, not the pink: a name is words, and they have to be read on
-     the paper. */
-  --ld-face: var(--color-landing-rose);
-  --ld-side: color-mix(
-    in srgb,
-    var(--color-landing-rose),
-    var(--color-landing-shade) 35%
-  );
-}
-.ld-tk.is-wave {
-  --ld-face: var(--color-landing-sea-lit);
-  --ld-side: var(--color-landing-sea);
-  font-size: clamp(1.25rem, 0.6rem + 2.7vw, 2.9rem);
-}
-.ld-tk-float {
-  display: block;
-  animation: ld-float var(--d) ease-in-out infinite alternate;
-  animation-delay: var(--w);
-  animation-play-state: paused;
-}
-.ld-field.is-seen .ld-tk-float {
-  animation-play-state: running;
-}
-@keyframes ld-float {
-  from {
-    transform: translateY(-9px);
-  }
-  to {
-    transform: translateY(9px);
-  }
-}
-.ld-tk-body {
-  position: relative;
-  display: block;
-  transform-style: preserve-3d;
-  transform: rotateX(calc(var(--rx) * 1deg + var(--ld-ty) * -14deg))
-    rotateY(calc(var(--ry) * 1deg + var(--ld-tx) * 18deg));
-  transition: transform 0.5s var(--ld-ease);
-}
-.ld-tk-l {
-  display: block;
-  color: color-mix(
-    in srgb,
-    var(--ld-side),
-    var(--color-landing-shade) calc(var(--k) * 3%)
-  );
-  transform: translateZ(calc(var(--k) * -2.2px));
-}
-.ld-tk-l + .ld-tk-l {
-  position: absolute;
-  inset: 0;
-}
-.ld-tk-l.is-face {
-  color: var(--ld-face);
-}
-.ld-tk-shadow {
-  position: absolute;
-  left: 4%;
-  right: 4%;
-  top: 92%;
-  height: 46%;
-  border-radius: 50%;
-  background: radial-gradient(
-    closest-side,
-    color-mix(in srgb, var(--color-landing-paper-ink) 26%, transparent),
-    transparent
-  );
-}
-
 /* The AI page's own stage stands in as a section (ai/web/AiStage). It needs
    room for its phone before it has loaded. */
 .ld-ai {
@@ -968,11 +881,7 @@
   .ld-mac-list img,
   .ld-mac-day,
   .ld-tide img,
-  .ld-btn,
-  .ld-tk-body {
+  .ld-btn {
     transition: none;
-  }
-  .ld-tk-float {
-    animation: none;
   }
 }

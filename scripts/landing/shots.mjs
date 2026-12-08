@@ -37,6 +37,16 @@ const PHONE = { width: 390, height: 694 };
 const LAPTOP = { width: 1440, height: 900 };
 
 const browser = await chromium.launch();
+/** A browser that has been to the site before, so that `/` is the Spot finder. */
+async function fresh(options) {
+  const context = await browser.newContext(options);
+  await context.addInitScript(() =>
+    localStorage.setItem("wingfoil.visited.v1", "1"),
+  );
+  return context;
+}
+/** Where the laptop's rider is: Donabate, beside the Malahide estuary. */
+const RIDER = { latitude: 53.487, longitude: -6.135 };
 const rects = {};
 
 async function save(page, name, options = {}) {
@@ -83,7 +93,7 @@ async function scrub(page, hours) {
 
 // ---- the phone
 if (ONLY.includes("phone")) {
-  const context = await browser.newContext({
+  const context = await fresh({
     viewport: PHONE,
     deviceScaleFactor: 2,
     isMobile: true,
@@ -135,13 +145,24 @@ if (ONLY.includes("phone")) {
 
 // ---- the laptop
 if (ONLY.includes("laptop")) {
-  const context = await browser.newContext({
+  const context = await fresh({
     viewport: LAPTOP,
     deviceScaleFactor: 1.5,
     colorScheme: "dark",
+    geolocation: RIDER,
+    permissions: ["geolocation"],
   });
   const page = await context.newPage();
   await open(page, "/");
+  await button(page, "Use my location").first().click();
+  await page.waitForTimeout(6000);
+  // Closer, on Donabate and the Malahide estuary.
+  await page.mouse.move(925, 470);
+  for (let i = 0; i < 3; i++) {
+    await page.mouse.wheel(0, -300);
+    await page.waitForTimeout(450);
+  }
+  await page.waitForTimeout(4000);
   await rect("finder.next", button(page, "Next day"));
   await rect("finder.card", page.locator("article"));
   await save(page, "laptop-day-1", { small: 1080 });
@@ -150,13 +171,17 @@ if (ONLY.includes("laptop")) {
     await page.waitForTimeout(2000);
     await save(page, `laptop-day-${day}`, { small: 1080 });
   }
-  const tall = await browser.newContext({
+  const tall = await fresh({
     viewport: { width: LAPTOP.width, height: 2400 },
     deviceScaleFactor: 1.5,
     colorScheme: "dark",
+    geolocation: RIDER,
+    permissions: ["geolocation"],
   });
   const long = await tall.newPage();
   await open(long, "/");
+  await button(long, "Use my location").first().click();
+  await long.waitForTimeout(6000);
   const card = await long.locator("article").first().boundingBox();
   await save(long, "laptop-list", {
     shot: {
@@ -180,7 +205,7 @@ if (ONLY.includes("laptop")) {
 
 // ---- the tide map, at high and low water
 if (ONLY.includes("tide")) {
-  const context = await browser.newContext({
+  const context = await fresh({
     viewport: { width: 1280, height: 800 },
     deviceScaleFactor: 2,
     colorScheme: "dark",

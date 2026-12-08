@@ -283,17 +283,17 @@ const STAR =
 
 /**
  * The site's own rating (force5/src/stars.ts), for a rider whose lightest
- * wind is `min`: the sweet spot keeps the width and the place that ours has
- * above it.
+ * wind is `min` and whose strongest is `max`: the sweet spot keeps the width
+ * and the place that ours has above the lightest wind.
  */
-const band = (min: number): WindBand => ({
+const band = (min: number, max: number): WindBand => ({
   min,
   sweetLow: min + (OURS.wind.sweetLow - OURS.wind.min),
   sweetHigh: min + (OURS.wind.sweetHigh - OURS.wind.min),
-  max: OURS.wind.max,
+  max,
 });
-const starsAt = (kn: number, min: number) =>
-  Math.max(0, Math.min(5, Math.round(windStars(kn, band(min)))));
+const starsAt = (kn: number, min: number, max: number) =>
+  Math.max(0, Math.min(5, Math.round(windStars(kn, band(min, max)))));
 
 function rating(root: HTMLElement) {
   const $ = (name: string) =>
@@ -301,15 +301,14 @@ function rating(root: HTMLElement) {
   const card = root.querySelector<HTMLElement>('[data-scene="rate"]')!;
   const track = $("track");
   const knob = $("knob");
+  const top = $("strong");
+  const hatch = $("hatch");
   const strip = $("band");
   const finger = $("finger");
   const from = $("from");
+  const to = $("to");
   const at = (kn: number) => `${(kn / TRACK) * 100}%`;
-  const strong = OURS.wind.max;
 
-  $("hatch").style.left = at(strong);
-  $("strong").style.left = at(strong);
-  $("strong").textContent = String(strong);
   $("ticks").innerHTML =
     [10, 20, 30, 40]
       .map((kn) => `<span style="left:${at(kn)}">${kn}</span>`)
@@ -320,25 +319,32 @@ function rating(root: HTMLElement) {
   ).join("");
   const rows = [...card.querySelectorAll<HTMLElement>(".ld-st")];
 
-  let shown = -1;
-  function set(value: number) {
-    const light = Math.min(22, Math.max(4, value));
-    knob.style.left = finger.style.left = at(light);
-    const whole = Math.round(light);
-    if (whole === shown) return;
-    shown = whole;
-    knob.textContent = from.textContent = String(whole);
+  /** The two ends as they stand, in knots, and the one that the finger is on. */
+  let light: number = OURS.wind.min;
+  let strong: number = OURS.wind.max;
+  let held: "light" | "strong" = "light";
+  let shown = "";
+  function draw() {
+    knob.style.left = at(light);
+    top.style.left = hatch.style.left = at(strong);
+    finger.style.left = at(held === "light" ? light : strong);
+    const low = Math.round(light);
+    const high = Math.round(strong);
+    if (`${low} ${high}` === shown) return;
+    shown = `${low} ${high}`;
+    knob.textContent = from.textContent = String(low);
+    top.textContent = to.textContent = String(high);
     // The band under the track: the stars that each knot is given, as runs.
     const runs: [number, number][] = [];
-    for (let kn = whole; kn < strong; kn++) {
-      const stars = starsAt(kn, whole);
+    for (let kn = low; kn < high; kn++) {
+      const stars = starsAt(kn, low, high);
       if (!stars) continue;
       const last = runs[runs.length - 1];
       if (last && last[0] === stars) last[1] += 1;
       else runs.push([stars, 1]);
     }
     const length = runs.reduce((sum, [, knots]) => sum + knots, 0);
-    strip.style.left = at(whole);
+    strip.style.left = at(low);
     strip.style.width = at(length);
     strip.innerHTML = runs
       .map(
@@ -348,37 +354,50 @@ function rating(root: HTMLElement) {
       .join("");
     rows.forEach((row, i) =>
       [...row.children].forEach((star, n) =>
-        star.classList.toggle("is-lit", n < starsAt(SPOTS[i][2], whole)),
+        star.classList.toggle("is-lit", n < starsAt(SPOTS[i][2], low, high)),
       ),
     );
   }
-  set(OURS.wind.min);
+  /** Moves one end, and keeps the two a sweet spot and more apart. */
+  function set(end: "light" | "strong", value: number) {
+    held = end;
+    if (end === "light") light = Math.min(strong - 12, Math.max(4, value));
+    else strong = Math.max(light + 12, Math.min(45, value));
+    draw();
+  }
+  draw();
 
   const player = scenePlayer(card, {
     async play(pass, wait) {
-      let value: number = OURS.wind.min;
-      const glide = async (to: number) => {
-        const start = value;
+      const glide = async (end: "light" | "strong", target: number) => {
+        const start = end === "light" ? light : strong;
         for (let t = 0; t <= 1; t += 1 / 36) {
           const eased = t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t);
-          value = start + (to - start) * eased;
-          set(value);
+          set(end, start + (target - start) * eased);
           await wait(34, pass);
         }
-        value = to;
-        set(value);
+        set(end, target);
+      };
+      /** The finger comes down on one end, drags it, and lifts. */
+      const drag = async (end: "light" | "strong", target: number) => {
+        held = end;
+        draw();
+        finger.classList.add("is-on");
+        await wait(350, pass);
+        await glide(end, target);
+        await wait(300, pass);
+        finger.classList.remove("is-on");
       };
       for (;;) {
         await wait(1500, pass);
-        finger.classList.add("is-on");
-        await wait(350, pass);
-        await glide(17);
-        await wait(1500, pass);
-        await glide(7);
-        await wait(1500, pass);
-        await glide(OURS.wind.min);
-        finger.classList.remove("is-on");
-        await wait(1800, pass);
+        await drag("light", 14);
+        await wait(900, pass);
+        await drag("strong", 27);
+        await wait(2200, pass);
+        await drag("strong", OURS.wind.max);
+        await wait(500, pass);
+        await drag("light", OURS.wind.min);
+        await wait(1200, pass);
       }
     },
     still() {
@@ -386,18 +405,21 @@ function rating(root: HTMLElement) {
     },
   });
 
-  // The visitor takes the handle, and the finger lets go for good.
-  const drag = (event: PointerEvent) => {
+  // The visitor takes the nearer handle, and the finger lets go for good.
+  let taken: "light" | "strong" = "light";
+  const knots = (event: PointerEvent) => {
     const box = track.getBoundingClientRect();
-    set(((event.clientX - box.left) / box.width) * TRACK);
+    return ((event.clientX - box.left) / box.width) * TRACK;
   };
   const down = (event: PointerEvent) => {
     player.stop();
+    const kn = knots(event);
+    taken = Math.abs(kn - light) <= Math.abs(kn - strong) ? "light" : "strong";
     track.setPointerCapture(event.pointerId);
-    drag(event);
+    set(taken, kn);
   };
   const move = (event: PointerEvent) => {
-    if (track.hasPointerCapture(event.pointerId)) drag(event);
+    if (track.hasPointerCapture(event.pointerId)) set(taken, knots(event));
   };
   track.addEventListener("pointerdown", down);
   track.addEventListener("pointermove", move);
@@ -410,7 +432,7 @@ function rating(root: HTMLElement) {
   };
 }
 
-/* ------------------------------------------------- the tide and the models */
+/* ------------------------------------------------- -------------- the tide */
 
 /** The tide map goes from high water to low water and back. */
 function tide(root: HTMLElement) {
@@ -426,51 +448,6 @@ function tide(root: HTMLElement) {
       card.classList.remove("is-low");
     },
   });
-}
-
-/**
- * The models float while their field is on screen (the float itself is a CSS
- * animation, which this only lets run), and lean towards the pointer.
- */
-function models(root: HTMLElement) {
-  const field = root.querySelector<HTMLElement>('[data-scene="field"]')!;
-  const watch = new IntersectionObserver((entries) =>
-    field.classList.toggle(
-      "is-seen",
-      entries[entries.length - 1].isIntersecting,
-    ),
-  );
-  watch.observe(field);
-  let frame = 0;
-  const lean = (event: PointerEvent) => {
-    if (frame || event.pointerType === "touch") return;
-    frame = requestAnimationFrame(() => {
-      frame = 0;
-      const box = field.getBoundingClientRect();
-      field.style.setProperty(
-        "--ld-tx",
-        String(((event.clientX - box.left) / box.width - 0.5) * 2),
-      );
-      field.style.setProperty(
-        "--ld-ty",
-        String(((event.clientY - box.top) / box.height - 0.5) * 2),
-      );
-    });
-  };
-  const level = () => {
-    field.style.setProperty("--ld-tx", "0");
-    field.style.setProperty("--ld-ty", "0");
-  };
-  field.addEventListener("pointermove", lean);
-  field.addEventListener("pointerleave", level);
-  return {
-    end() {
-      watch.disconnect();
-      cancelAnimationFrame(frame);
-      field.removeEventListener("pointermove", lean);
-      field.removeEventListener("pointerleave", level);
-    },
-  };
 }
 
 /** Headings rise into place as they are scrolled into view. */
@@ -490,8 +467,6 @@ function rise(root: HTMLElement) {
 
 /** Starts every scene on the page. Returns what stops them all. */
 export function startScenes(root: HTMLElement): () => void {
-  const scenes = [tour, laptop, rating, tide, models, rise].map((scene) =>
-    scene(root),
-  );
+  const scenes = [tour, laptop, rating, tide, rise].map((scene) => scene(root));
   return () => scenes.forEach((scene) => scene.end());
 }

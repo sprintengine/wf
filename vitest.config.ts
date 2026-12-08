@@ -11,6 +11,7 @@ export default defineConfig({
       "community/**/*.test.ts",
       "mcp/**/*.test.ts",
       "ai/**/*.test.ts",
+      "landing/**/*.test.ts",
       "companion/**/*.test.ts",
       "spot/**/*.test.ts",
       "alerts/**/*.test.ts",

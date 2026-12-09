@@ -1,7 +1,7 @@
-import { expect, spotCard, test, timeSlider } from "./fixtures";
+import { expect, chosenName, chosenPlace, test, timeSlider } from "./fixtures";
 
 for (const width of [800, 1440]) {
-  test(`a light opens its spot's card, with no popup or dialog over the map, at ${width}px`, async ({
+  test(`a chosen spot is named in the scrub bar, with no popup or dialog over the map, at ${width}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 844 });
@@ -15,12 +15,10 @@ for (const width of [800, 1440]) {
     await page.locator("[data-spot-option]").click();
     const pin = page.locator('[data-spot-id="kilcrea"]');
     await expect(pin).toHaveClass(/\bsel\b/);
-    // Its card beside its ring: its name, the way to its page, opened at the
-    // hour in hand.
-    const card = spotCard(page);
-    await expect(card).toHaveAttribute("data-spot-peek", "kilcrea");
-    await expect(card).toContainText("Kilcrea — Malahide Estuary");
-    await expect(card.locator("[data-peek-open]")).toHaveAttribute(
+    // The scrub bar's line over the hours: its name, the way to its page,
+    // opened at the hour in hand.
+    await expect(chosenPlace(page)).toContainText("Kilcrea — Malahide Estuary");
+    await expect(chosenName(page)).toHaveAttribute(
       "href",
       /^\/spot\/kilcrea\?at=/,
     );
@@ -37,15 +35,15 @@ for (const width of [800, 1440]) {
     await pin.press("Enter");
     await expect(page.locator(".map-canvas")).toHaveClass(/is-focus/);
     await expect(page.locator(".maplibregl-popup")).toHaveCount(0);
-    // Another spot takes its place, and its card with it.
+    // Another spot takes its place in the scrub bar.
     if (await opener.isVisible()) await opener.click();
     await page
       .getByRole("combobox", { name: "Search spots" })
       .fill("Dollymount");
     await page.locator("[data-spot-option]").click();
-    await expect(spotCard(page)).toHaveAttribute(
-      "data-spot-peek",
-      "dollymount",
+    await expect(chosenName(page)).toHaveAttribute(
+      "href",
+      /^\/spot\/dollymount\?at=/,
     );
     await expect(page.locator('[data-spot-id="dollymount"]')).toHaveClass(
       /\bsel\b/,

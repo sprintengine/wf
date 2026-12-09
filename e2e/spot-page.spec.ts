@@ -3,7 +3,8 @@ import {
   expect,
   openFromMenu,
   saveSettings,
-  spotCard,
+  chosenName,
+  chosenPlace,
   test,
   timeSlider,
   type Page,
@@ -637,7 +638,7 @@ test("a map link to a spot that does not exist says so", async ({ page }) => {
   });
   const status = page.locator(".frame-status");
   await expect(status).toContainText("Spot not found: “does-not-exist”.");
-  await expect(spotCard(page)).toHaveCount(0);
+  await expect(chosenPlace(page)).toHaveCount(0);
   await status.getByRole("button", { name: "Dismiss" }).click();
   await expect(status).toHaveCount(0);
 });
@@ -648,18 +649,18 @@ async function atHour(page: Page) {
   return encodeURIComponent(sampleStrip[at].validTime);
 }
 
-test("a chosen spot's card opens the spot page at the chart's hour, for the spot it opens on and one chosen", async ({
+test("a chosen spot's name in the scrub bar opens the spot page at the chart's hour, for the spot it opens on and one chosen", async ({
   page,
 }) => {
   await page.goto("/?spot=brandon");
   await expect(page.locator(".spot-marker")).toHaveCount(149, {
     timeout: 30000,
   });
-  // The chart opens on Brandon Bay, from the link, its card beside its ring;
-  // the card's name is the spot's page at the hour in hand.
-  const name = spotCard(page).locator("[data-peek-open]");
+  // The chart opens on Brandon Bay, from the link, and the scrub bar names
+  // it; the name is the spot's page at the hour in hand.
+  const name = chosenName(page);
   await expect(name).toHaveText("Brandon Bay", { timeout: 30000 });
-  const link = spotCard(page).locator("[data-peek-open]");
+  const link = chosenName(page);
   await expect(link).toHaveAttribute(
     "href",
     `/spot/brandon?at=${await atHour(page)}`,
@@ -671,8 +672,8 @@ test("a chosen spot's card opens the spot page at the chart's hour, for the spot
     `/spot/brandon?at=${encodeURIComponent(sampleStrip[20].validTime)}`,
   );
 
-  // A spot found with the search is the chart's, its card the only box over
-  // the chart.
+  // A spot found with the search is the chart's, and no box stands over
+  // the chart for it.
   await page
     .locator("[data-chart-tools]")
     .getByRole("button", { name: "Search spots" })

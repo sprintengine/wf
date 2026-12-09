@@ -8,10 +8,13 @@ import {
   fieldChip,
   fieldChips,
   fieldChoice,
+  fieldsButton,
   layersSheet,
   mapDock,
   openFromMenu,
+  openChips,
   openLayers,
+  setField,
   test,
   type Page,
 } from "./fixtures";
@@ -20,14 +23,17 @@ import { readSample } from "./sample";
 import { irishDate } from "../src/strip";
 
 /**
- * The map's field, chosen with the lit chips in its dock (src/MapDock.tsx,
- * force5/src/mapField.ts): Wind, Waves (only while the wave model's pointer
- * lists frames for the map), Weather and Tide, at most one on, the one on
- * pressed again for none, which is the plain map. Tide, the shallows glowing
- * by their depth at the hour, is a first visit's. The same choice on the
- * finder's map and on the full chart, which has no dock and chooses it in
- * its Layers sheet, kept on the device, none too. Beside the list the dock
- * has the strip of hours, which shares the cards' hour.
+ * The map's field (src/MapDock.tsx, force5/src/mapField.ts). At every width
+ * the dock has one round button for it over the right end of the hours, the
+ * glyph of the field that is on. Pressed, it opens the lit chips in its
+ * place, one above the other: Wind, Waves (only while the wave model's
+ * pointer lists frames for the map), Weather and Tide, at most one on, the
+ * one on pressed again for none, which is the plain map. Wind is a first
+ * visit's. The same choice on the finder's map and on the full chart, which
+ * has no dock and chooses it in its Layers sheet, kept on the device, none
+ * too. The legend stands over the row's left end for a moment as the map
+ * opens and after a field is chosen, then goes. Beside the list the dock has
+ * the strip of hours, which shares the cards' hour.
  */
 
 const harmonie = readSample("harmonie");
@@ -35,6 +41,7 @@ const harmonie = readSample("harmonie");
 const AFTERNOON = new Date(SAMPLE_CLOCK.getTime() - 7.5 * 3600000);
 
 const legend = (page: Page) => mapDock(page).locator("[data-map-legend]");
+/** The chips that are pressed, while the chips are open. */
 const pressed = (page: Page) =>
   fieldChips(page)
     .getByRole("button")
@@ -43,6 +50,29 @@ const pressed = (page: Page) =>
         .filter((chip) => chip.getAttribute("aria-pressed") === "true")
         .map((chip) => chip.textContent),
     );
+/** The field that is on, as the round button says it: "wind", or "none". */
+const fieldOn = (page: Page, field: string, timeout = 5000) =>
+  expect(fieldsButton(page)).toHaveAttribute("data-map-fold", field, {
+    timeout,
+  });
+/**
+ * Bring the legend back for a moment, as choosing a field does: the field
+ * that is on is turned off and on again.
+ */
+async function showLegend(
+  page: Page,
+  name: "Wind" | "Waves" | "Weather" | "Tide",
+) {
+  await press(page, name);
+  await press(page, name);
+  await fieldOn(page, name.toLowerCase());
+}
+/** Open the chips and press one: they close again. */
+async function press(page: Page, name: "Wind" | "Waves" | "Weather" | "Tide") {
+  await openChips(page);
+  await fieldChip(page, name).click();
+  await expect(fieldChips(page)).toHaveCount(0);
+}
 const hourTrack = (page: Page) =>
   mapDock(page).getByRole("slider", { name: "Hour" });
 /** The hour the cards' roses stand at, where an hour is picked. */
@@ -81,84 +111,104 @@ function windHoursAsked(page: Page) {
   return asked;
 }
 
-test("beside the list: Wind, Waves, Weather and Tide, Tide on at first, one at a time, and the one on pressed again for none", async ({
+test("beside the list the fields are one round button, Wind on at first; it opens Wind, Waves, Weather and Tide, one at a time, and the one on pressed again for none", async ({
   page,
 }) => {
   await openFinder(page);
-  // The e2e site's wave run lists frames: a Waves chip, once the page is idle.
+  // A first visit: Wind on, the coloured wind. The chips are not in the
+  // row: the button stands over its right end.
+  await fieldOn(page, "wind", 20000);
+  await expect(fieldChips(page)).toHaveCount(0);
+  const canvas = page.locator(".particle-canvas");
+  await expect(canvas).toHaveAttribute("data-wind", "wash");
+  // The legend that stood over the row as the map opened has gone, and it
+  // is never in the row of hours.
+  await expect(legend(page)).toHaveCount(0, { timeout: 8000 });
+  await expect(page.locator('[data-map-key="row"]')).toHaveCount(0);
+  const dock = (await mapDock(page).boundingBox())!;
+  const button = (await fieldsButton(page).boundingBox())!;
+  expect(button.y + button.height).toBeLessThanOrEqual(dock.y);
+  expect(
+    Math.abs(button.x + button.width - (dock.x + dock.width)),
+  ).toBeLessThanOrEqual(2);
+
+  // Pressed, it opens the chips in its place, one above the other. The e2e
+  // site's wave run lists frames: a Waves chip, once the page is idle.
+  await openChips(page);
+  await expect(fieldsButton(page)).toHaveCount(0);
   await expect(fieldChips(page).getByRole("button")).toHaveText(
     ["Wind", "Waves", "Weather", "Tide"],
     { timeout: 20000 },
   );
-  // A first visit: Tide on, the tidal depth's legend.
-  expect(await pressed(page)).toEqual(["Tide"]);
-  for (const name of ["Wind", "Waves", "Weather"] as const)
-    await expect(fieldChip(page, name)).toHaveAttribute(
-      "aria-pressed",
-      "false",
-    );
-  await expect(legend(page)).toHaveAttribute("data-map-legend", "tide");
-  const canvas = page.locator(".particle-canvas");
-  await expect(canvas).toHaveAttribute("data-wind", "");
-
-  // Wind: the coloured wind, and its ramp in the legend.
-  await fieldChip(page, "Wind").click();
   expect(await pressed(page)).toEqual(["Wind"]);
-  await expect(legend(page)).toHaveAttribute("data-map-legend", "wind");
-  await expect(legend(page)).toContainText("Knots");
-  await expect(canvas).toHaveAttribute("data-wind", "wash");
-  // Lit: it glows, a fill and an edge, not the soft chip's ink.
+  let above = 0;
+  for (const chip of await fieldChips(page).getByRole("button").all()) {
+    const box = (await chip.boundingBox())!;
+    expect(box.y).toBeGreaterThanOrEqual(above);
+    expect(box.y + box.height).toBeLessThanOrEqual(dock.y);
+    above = box.y + box.height;
+  }
+  // Lit: the chip that is on glows, a fill and an edge.
   const lit = await fieldChip(page, "Wind").evaluate((el) => {
     const style = getComputedStyle(el);
     return [style.backgroundColor, style.borderTopColor];
   });
   for (const colour of lit) expect(colour).not.toMatch(/^rgba\(0, 0, 0, 0\)$/);
 
-  // Weather in its place: one at a time.
+  // Weather in its place: one at a time, and the chips close.
   await fieldChip(page, "Weather").click();
-  expect(await pressed(page)).toEqual(["Weather"]);
+  await expect(fieldChips(page)).toHaveCount(0);
+  await fieldOn(page, "weather");
   await expect(legend(page)).toHaveAttribute("data-map-legend", "weather");
   await expect(canvas).toHaveAttribute("data-wind", "");
+  await openChips(page);
+  expect(await pressed(page)).toEqual(["Weather"]);
 
   // Pressed again: none, the plain map, with no legend.
   await fieldChip(page, "Weather").click();
-  expect(await pressed(page)).toEqual([]);
+  await fieldOn(page, "none");
   await expect(legend(page)).toHaveCount(0);
-  // Off, the chip is a ghost: no fill and no edge, once the pointer has left
-  // it (under the pointer it takes a faint fill).
-  await page.mouse.move(10, 10);
-  await expect
-    .poll(() =>
-      fieldChip(page, "Weather").evaluate((el) => {
-        const style = getComputedStyle(el);
-        return [style.backgroundColor, style.borderTopColor];
-      }),
-    )
-    .toEqual(["rgba(0, 0, 0, 0)", "rgba(0, 0, 0, 0)"]);
 
-  // Tide back on, and pressed again for the plain map.
-  await fieldChip(page, "Tide").click();
-  expect(await pressed(page)).toEqual(["Tide"]);
+  // Tide on, and pressed again for the plain map.
+  await press(page, "Tide");
+  await fieldOn(page, "tide");
   await expect(legend(page)).toHaveAttribute("data-map-legend", "tide");
-  await fieldChip(page, "Tide").click();
-  expect(await pressed(page)).toEqual([]);
+  await press(page, "Tide");
+  await fieldOn(page, "none");
   await expect(legend(page)).toHaveCount(0);
+
+  // Wind again: its ramp over the row's left end for a moment, then gone.
+  await press(page, "Wind");
+  await expect(legend(page)).toHaveAttribute("data-map-legend", "wind");
+  await expect(legend(page)).toContainText("Knots");
+  await expect(
+    mapDock(page).locator('[data-map-key="over"] [data-map-legend]'),
+  ).toHaveCount(1);
+  await expect(legend(page)).toHaveCount(0, { timeout: 8000 });
 });
 
 test("Tide's legend: the depth at this tide where the depths are drawn, and a note to zoom in out past them", async ({
   page,
 }) => {
+  await page.addInitScript(
+    (key) => localStorage.setItem(key, "tide"),
+    FIELD_KEY,
+  );
   await openFinder(page);
-  await expect(fieldChip(page, "Tide")).toHaveAttribute("aria-pressed", "true");
+  await fieldOn(page, "tide", 20000);
   // Out past the depths' zoom: the shallows' faint glow, and the note.
   const map = (await page.locator(".maplibregl-canvas").boundingBox())!;
   await page.mouse.move(map.x + map.width / 2, map.y + map.height / 2);
   for (let i = 0; i < 12; i++) await page.mouse.wheel(0, 400);
+  await showLegend(page, "Tide");
   await expect(legend(page)).toHaveAttribute("data-map-legend-note");
   await expect(legend(page)).toHaveText("Zoom in for this hour's depths");
   await expect(legend(page).locator(".ml-swatch")).toHaveCount(1);
   // In close: the ramp, dry to deep, the metre a mast needs among its marks.
+  await page.mouse.move(map.x + map.width / 2, map.y + map.height / 2);
   for (let i = 0; i < 16; i++) await page.mouse.wheel(0, -400);
+  await page.waitForTimeout(1500);
+  await showLegend(page, "Tide");
   await expect(legend(page)).not.toHaveAttribute("data-map-legend-note");
   await expect(legend(page)).toContainText("Depth");
   await expect(legend(page).locator(".ml-marks span")).toHaveText([
@@ -181,6 +231,7 @@ test("with no wave frames listed there is no Waves chip", async ({ page }) => {
       route.fulfill({ status: 404, body: "" }),
     );
   await openFinder(page);
+  await openChips(page);
   await expect(fieldChips(page).getByRole("button")).toHaveText([
     "Wind",
     "Weather",
@@ -196,13 +247,15 @@ test("Waves draws the wave height on the sea, its legend in feet", async ({
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await openFinder(page);
+  await openChips(page);
   await expect(fieldChip(page, "Waves")).toBeVisible({ timeout: 20000 });
   await fieldChip(page, "Waves").click();
-  expect(await pressed(page)).toEqual(["Waves"]);
+  await fieldOn(page, "waves");
   await expect(legend(page)).toHaveAttribute("data-map-legend", "waves");
   // The frames reach a few hours only: the ramp, or past their reach a quiet
-  // note in its place.
+  // note in its place. The legend is brought back once the frames are read.
   await page.waitForTimeout(1500);
+  await showLegend(page, "Waves");
   if ((await legend(page).getAttribute("data-map-legend-note")) === null) {
     await expect(legend(page)).toContainText("Feet");
     await expect(legend(page).locator(".ml-marks span")).toHaveText([
@@ -216,7 +269,7 @@ test("Waves draws the wave height on the sea, its legend in feet", async ({
   // The source is named in About the map, never in the dock.
   await expect(mapDock(page)).not.toContainText("SWAN");
   await page.goto("/?map");
-  await expect(page.locator("[data-chart-tools]")).toBeVisible({
+  await expect(page.locator('.workspace[data-chart="full"]')).toBeVisible({
     timeout: 30000,
   });
   await openFromMenu(page, "About the map");
@@ -227,81 +280,85 @@ test("Waves draws the wave height on the sea, its legend in feet", async ({
   expect(errors).toEqual([]);
 });
 
-test("the chips are one stop on Tab: the arrows walk them, Space and Enter press, Escape turns the field off", async ({
+test("the open chips are one stop on Tab: the arrows walk them, Space and Enter press, and Escape closes them with the field left on", async ({
   page,
 }) => {
   await openFinder(page);
+  const button = fieldsButton(page);
   const wind = fieldChip(page, "Wind");
   const waves = fieldChip(page, "Waves");
   const weather = fieldChip(page, "Weather");
   const tide = fieldChip(page, "Tide");
+  await fieldOn(page, "wind", 20000);
+  // Enter on the button opens the chips, the focus on the one that is on:
+  // Wind on a first visit, the group's one stop.
+  await button.focus();
+  await page.keyboard.press("Enter");
   await expect(waves).toBeVisible({ timeout: 20000 });
-  // One stop: the chip that is on, Tide on a first visit.
-  await expect(tide).toHaveAttribute("tabindex", "0");
-  await expect(wind).toHaveAttribute("tabindex", "-1");
-  await tide.focus();
-  await page.keyboard.press("ArrowRight");
   await expect(wind).toBeFocused();
-  await page.keyboard.press("ArrowRight");
+  await expect(wind).toHaveAttribute("tabindex", "0");
+  await expect(tide).toHaveAttribute("tabindex", "-1");
+  // Down and right walk on, and round from the end to the start.
+  await page.keyboard.press("ArrowDown");
   await expect(waves).toBeFocused();
   await page.keyboard.press("ArrowRight");
   await expect(weather).toBeFocused();
-  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowDown");
   await expect(tide).toBeFocused();
-  // Home and End, and round from the start to the end.
-  await page.keyboard.press("Home");
+  await page.keyboard.press("ArrowDown");
   await expect(wind).toBeFocused();
+  // Home and End, and up and left round from the start to the end.
   await page.keyboard.press("End");
   await expect(tide).toBeFocused();
   await page.keyboard.press("Home");
-  await page.keyboard.press("ArrowLeft");
+  await expect(wind).toBeFocused();
+  await page.keyboard.press("ArrowUp");
   await expect(tide).toBeFocused();
   await page.keyboard.press("ArrowLeft");
   await expect(weather).toBeFocused();
-  // Space presses the chip with the focus; Enter another, in its place.
+  // Space presses the chip with the focus: the chips close, the button is
+  // that field, and the focus is back on it.
   await page.keyboard.press("Space");
-  await expect(weather).toHaveAttribute("aria-pressed", "true");
-  await expect(tide).toHaveAttribute("aria-pressed", "false");
+  await expect(fieldChips(page)).toHaveCount(0);
+  await fieldOn(page, "weather");
+  await expect(button).toBeFocused();
+  // Enter presses another, in its place.
+  await page.keyboard.press("Enter");
+  await expect(weather).toBeFocused();
   await page.keyboard.press("Home");
   await expect(wind).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(wind).toHaveAttribute("aria-pressed", "true");
-  await expect(weather).toHaveAttribute("aria-pressed", "false");
-  // Escape: none, the focus where it was.
+  await expect(fieldChips(page)).toHaveCount(0);
+  await fieldOn(page, "wind");
+  // Escape closes the open chips and turns nothing off.
+  await page.keyboard.press("Enter");
+  await expect(wind).toBeFocused();
   await page.keyboard.press("Escape");
-  await expect(wind).toHaveAttribute("aria-pressed", "false");
-  await expect(tide).toHaveAttribute("aria-pressed", "false");
-  await expect(wind).toBeFocused();
-  // Tab leaves the group, and Shift+Tab comes back to the chip it left.
+  await expect(fieldChips(page)).toHaveCount(0);
+  await fieldOn(page, "wind");
+  await expect(button).toBeFocused();
+  // Tab leaves the button, and Shift+Tab comes back to it.
   await page.keyboard.press("Tab");
-  expect(
-    await fieldChips(page).evaluate((el) =>
-      el.contains(document.activeElement),
-    ),
-  ).toBe(false);
+  await expect(button).not.toBeFocused();
   await page.keyboard.press("Shift+Tab");
-  await expect(wind).toBeFocused();
+  await expect(button).toBeFocused();
 });
 
 test("the choice is kept on the device, none too, and the full chart keeps its own", async ({
   page,
 }) => {
   await openFinder(page);
-  await fieldChip(page, "Weather").click();
+  await setField(page, "Weather", true);
   expect(
     await page.evaluate((key) => localStorage.getItem(key), FIELD_KEY),
   ).toBe("weather");
   await page.reload();
-  await expect(fieldChip(page, "Weather")).toHaveAttribute(
-    "aria-pressed",
-    "true",
-    { timeout: 30000 },
-  );
+  await fieldOn(page, "weather", 30000);
   // The full chart: a field of its own, Wind until it is changed, chosen in
   // its Layers sheet, with no dock and no chips, its legend small over the
   // foot; and no Coloured wind, Tidal depth or Rain among the layers.
   await page.goto("/?spot=brandon");
-  await expect(page.locator("[data-chart-tools]")).toBeVisible({
+  await expect(page.locator('.workspace[data-chart="full"]')).toBeVisible({
     timeout: 30000,
   });
   await expect(mapDock(page)).toHaveCount(0);
@@ -335,15 +392,10 @@ test("the choice is kept on the device, none too, and the full chart keeps its o
     await page.evaluate((key) => localStorage.getItem(key), CHART_FIELD_KEY),
   ).toBe("none");
   await page.goto("/");
-  await expect(fieldChip(page, "Weather")).toHaveAttribute(
-    "aria-pressed",
-    "true",
-    { timeout: 30000 },
-  );
+  await fieldOn(page, "weather", 30000);
   // Pressed again, the finder's field is none too.
-  await fieldChip(page, "Weather").click();
-  expect(await pressed(page)).toEqual([]);
-  await expect(legend(page)).toHaveCount(0);
+  await press(page, "Weather");
+  await fieldOn(page, "none");
   expect(
     await page.evaluate((key) => localStorage.getItem(key), FIELD_KEY),
   ).toBe("none");
@@ -357,11 +409,7 @@ test("the choice is kept on the device, none too, and the full chart keeps its o
     [FIELD_KEY, OLD_FIELD_KEY] as const,
   );
   await page.reload();
-  await expect(fieldChip(page, "Tide")).toHaveAttribute(
-    "aria-pressed",
-    "true",
-    { timeout: 30000 },
-  );
+  await fieldOn(page, "tide", 30000);
   // A rider whose stored wind had the colour on, and no field yet, starts on
   // Wind.
   await page.evaluate(
@@ -376,13 +424,7 @@ test("the choice is kept on the device, none too, and the full chart keeps its o
     [FIELD_KEY, OLD_FIELD_KEY] as const,
   );
   await page.reload();
-  await expect(fieldChip(page, "Wind")).toHaveAttribute(
-    "aria-pressed",
-    "true",
-    {
-      timeout: 30000,
-    },
-  );
+  await fieldOn(page, "wind", 30000);
 });
 
 test("beside the list the strip of hours scrubs the list's hour, sharing it with the cards, and with Wind on the map reads that hour's wind", async ({
@@ -439,12 +481,16 @@ test("beside the list the strip of hours scrubs the list's hour, sharing it with
   await expect(page.locator("[data-finder-day]")).toContainText("Tomorrow");
 });
 
-test("with Tide on, a first visit's, a scrub of the strip of hours reads no wind for the map", async ({
+test("with Tide on, a scrub of the strip of hours reads no wind for the map", async ({
   page,
 }) => {
+  await page.addInitScript(
+    (key) => localStorage.setItem(key, "tide"),
+    FIELD_KEY,
+  );
   const asked = windHoursAsked(page);
   await openFinder(page);
-  await expect(legend(page)).toHaveAttribute("data-map-legend", "tide");
+  await fieldOn(page, "tide", 20000);
   await page.waitForTimeout(1500);
   const before = new Set(asked);
   await hourTrack(page).focus();

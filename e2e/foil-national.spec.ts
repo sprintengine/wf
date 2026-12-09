@@ -6,7 +6,7 @@ import {
   fieldChoice,
   openFromMenu,
   openLayers,
-  spotCard,
+  chosenPlace,
   zoomInOnce,
   setField,
   test,
@@ -271,7 +271,7 @@ test("a national region draws on its own station's tide, answers a tap, and only
   const flat = { x: spot.x + spot.width / 2 + 40, y: spot.y + spot.height / 2 };
   await page.mouse.click(flat.x, flat.y);
   await expect(page).not.toHaveURL(/[?&]spot=/);
-  await expect(spotCard(page)).toHaveCount(0);
+  await expect(chosenPlace(page)).toHaveCount(0);
   await page.waitForTimeout(800);
   await page.mouse.click(flat.x, flat.y);
   // The point is marked where it was tapped (hidden here for the

@@ -3,7 +3,7 @@ import {
   chartModelStored,
   expect,
   rememberSpot,
-  spotCard,
+  chosenName,
   scrubBar,
   SPOTS_KEY,
   steadyFrames,
@@ -24,7 +24,7 @@ import {
 /**
  * The map has no default place, and no spot chosen until one is tapped or
  * found: the scrub bar is the chart's time alone, whether a spot is chosen
- * or not, and a spot chosen is its card beside its ring. Only a
+ * or not, and a spot chosen is named in the scrub bar. Only a
  * link that names a spot opens on it; a remembered or starred spot waits for
  * a tap, and the page opens on the whole of Ireland and every light, the
  * chart alone, at the hour the page opened on (src/openingSpot.ts).
@@ -61,8 +61,8 @@ async function findSpot(page: Page, words: string) {
   await page.locator("[data-spot-option]").first().click();
 }
 
-/** The name of the spot chosen, on its card; none with nothing chosen. */
-const chosen = (page: Page) => spotCard(page).locator("[data-peek-open]");
+/** The name of the spot chosen, in the scrub bar; none with nothing chosen. */
+const chosen = (page: Page) => chosenName(page);
 
 const stored = (page: Page) =>
   page.evaluate(
@@ -96,7 +96,7 @@ for (const [width, height] of [
   [800, 844],
   [1440, 900],
 ]) {
-  test(`a first visit opens on the chart alone, and a spot brings its card at the chart's hour, at ${width}px`, async ({
+  test(`a first visit opens on the chart alone, and a spot chosen is named in the scrub bar at the chart's hour, at ${width}px`, async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -136,7 +136,8 @@ for (const [width, height] of [
     const slider = timeSlider(page);
     await expect(slider).toHaveValue(String(at));
 
-    // A spot chosen: its card, on that same hour, and no week under the map.
+    // A spot chosen: its name in the scrub bar, on that same hour, and no
+    // week under the map.
     await findSpot(page, "Keel");
     await expect(chosen(page)).toHaveText("Keel Beach");
     await expect(scrubBar(page).locator("[data-curve]")).toHaveCount(0);
@@ -209,7 +210,8 @@ test("the spot chosen is remembered, a bare point is not, and neither opens the 
     return { x: 300, y: 300 };
   }, box);
   await canvas.click({ position: water });
-  // Marked, named by the nearest place or its coordinates, with no card.
+  // Marked, named by the nearest place or its coordinates, and no spot is
+  // named in the scrub bar.
   await expect(page.locator(".pick-mark .pick-lab")).toHaveText(/\S/);
   await expect(chosen(page)).toHaveCount(0);
   await expect(page).toHaveURL(/\/\?map$/);
@@ -292,7 +294,7 @@ test("a spot chosen while a tap on the chart waits to pick its point is the one 
     const box = (await page.locator(`[data-spot-id="${id}"]`).boundingBox())!;
     return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   };
-  /** The spot's card a moment after the tap's wait, and the link. */
+  /** The spot's name in the scrub bar a moment after the tap's wait, and the link. */
   const settles = async (name: string, id: string) => {
     await page.waitForTimeout(800);
     await expect(chosen(page)).toHaveText(name);
@@ -360,7 +362,8 @@ for (const [width, height] of [
     ).toBeVisible({ timeout: 30000 });
     await expect(chosen(page)).toHaveCount(0);
     await expect(page.locator(".spot-marker.sel")).toHaveCount(0);
-    // A tap on a star's light chooses it: its card, and its link the page's.
+    // A tap on a star's light chooses it: the scrub bar names it, and its
+    // link is the page's.
     await page.locator('[data-spot-id="rusheen"]').dispatchEvent("click");
     await expect(chosen(page)).toHaveText("Rusheen Bay");
     await expect(page).toHaveURL(/\/\?spot=rusheen$/);

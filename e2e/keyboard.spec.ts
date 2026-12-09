@@ -1,4 +1,4 @@
-import { expect, spotCard, test, timeSlider, type Page } from "./fixtures";
+import { expect, chosenPlace, test, timeSlider, type Page } from "./fixtures";
 
 /**
  * The page from the keys alone (#222). The first stop is a skip link, out of
@@ -60,7 +60,7 @@ test("the first stop skips to the chart's time, and the lights are one stop on t
 }) => {
   await page.goto("/?spot=brandon");
   await lightsUp(page, false);
-  await expect(spotCard(page)).toBeVisible({ timeout: 30000 });
+  await expect(chosenPlace(page)).toBeVisible({ timeout: 30000 });
 
   // Out of sight until the keys come to it, and then the first stop.
   const skip = page.locator("[data-skip-link]");
@@ -78,11 +78,10 @@ test("the first stop skips to the chart's time, and the lights are one stop on t
   await expect(timeSlider(page)).toHaveValue(String(at + 1));
 
   // Without it, the time is a dozen presses from the top, past the chart's
-  // three buttons, one light, the card beside its ring (its close and its
-  // link) and the small print.
+  // buttons, one light and the small print.
   await page.reload();
   await lightsUp(page, false);
-  await expect(spotCard(page)).toBeVisible({ timeout: 30000 });
+  await expect(chosenPlace(page)).toBeVisible({ timeout: 30000 });
   const way = await tabsUntil(page, (at) => at.bar);
   expect(way.lights).toBe(1);
   expect(way.presses).toBeLessThan(19);
@@ -128,14 +127,14 @@ test("the arrows walk the lights, Enter opens one, and Escape leaves them", asyn
   await page.keyboard.press("Shift+Tab");
   expect((await focused(page)).light).toBe(to);
 
-  // Enter opens it: its card beside its ring and its link the page's, the
+  // Enter opens it: the scrub bar names it and its link is the page's, the
   // focus still on its light.
   const name = (await focused(page)).name.split(",")[0];
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(new RegExp(`[?&]spot=${to}(&|$)`), {
     timeout: 30000,
   });
-  await expect(spotCard(page)).toContainText(name, { timeout: 30000 });
+  await expect(chosenPlace(page)).toContainText(name, { timeout: 30000 });
   expect((await focused(page)).light).toBe(to);
   await expect(page.locator(".map-canvas.is-focus")).toHaveCount(1);
 
@@ -143,10 +142,10 @@ test("the arrows walk the lights, Enter opens one, and Escape leaves them", asyn
   await page.keyboard.press("Escape");
   await expect(page.locator(".maplibregl-canvas")).toBeFocused();
   await expect(page.locator(".map-canvas.is-focus")).toHaveCount(1);
-  await expect(spotCard(page)).toBeVisible();
+  await expect(chosenPlace(page)).toBeVisible();
 });
 
-test("with no spot open, the first stop skips to the time too, and the search is the next press", async ({
+test("with no spot open, the first stop skips to the time too, and the wordmark and the search are the next presses", async ({
   page,
 }) => {
   // The chart drawn twice.
@@ -157,10 +156,17 @@ test("with no spot open, the first stop skips to the time too, and the search is
   await expect(page.locator("[data-skip-link]")).toHaveText("Skip to the time");
   await page.keyboard.press("Enter");
   await expect(timeSlider(page)).toBeFocused();
-  // From the top, the search's round button is the first stop after it.
+  // From the top, the wordmark on its pill is the first stop after it, and
+  // the search's round button the next.
   await page.reload();
   await lightsUp(page);
   await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await expect(
+    page
+      .locator("[data-chart-tools]")
+      .getByRole("link", { name: "wingfoil.ie, the Spot finder" }),
+  ).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(
     page

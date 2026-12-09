@@ -1,4 +1,4 @@
-import { expect, spotCard, test } from "./fixtures";
+import { expect, chosenPlace, stripRow, test } from "./fixtures";
 
 test("public riding places are on the chart and the Blast alias finds Kilcrea, with its sources behind the i", async ({
   page,
@@ -34,9 +34,12 @@ test("public riding places are on the chart and the Blast alias finds Kilcrea, w
   await page.locator("[data-spot-option]").click();
   const blast = page.locator('[data-spot-id="kilcrea"]');
   await expect(blast).toHaveClass(/\bsel\b/);
-  // Its card beside its ring, the hour's wind read out in it.
-  await expect(spotCard(page)).toContainText("Kilcrea — Malahide Estuary");
-  await expect(spotCard(page)).toContainText(/\d+\s*kn/, { timeout: 30000 });
+  // The scrub bar names it, and its wind is read out in the row under the hours.
+  await expect(chosenPlace(page)).toContainText("Kilcrea — Malahide Estuary");
+  await expect(stripRow(page, "wind").locator(".st-cell").first()).toHaveText(
+    /^\d+$/,
+    { timeout: 30000 },
+  );
   // The chart's own sources, the licences with them.
   await page.getByRole("button", { name: "Sources and small print" }).click();
   await expect(
@@ -49,5 +52,5 @@ test("public riding places are on the chart and the Blast alias finds Kilcrea, w
   await expect(page.locator('[data-spot-id="newtownards"]')).toHaveClass(
     /\bsel\b/,
   );
-  await expect(spotCard(page)).toContainText(/Newtownards/);
+  await expect(chosenPlace(page)).toContainText(/Newtownards/);
 });

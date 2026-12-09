@@ -11,7 +11,8 @@ import {
   setLayer,
   setRider,
   settingsDialog,
-  spotCard,
+  chosenName,
+  chosenPlace,
   steadyFrames,
   test,
   timeSlider,
@@ -40,8 +41,8 @@ const harmonie = readSample("harmonie");
 const pillTime = (time: number) =>
   `${dayShort(time)} ${Number(irishDate(time).slice(8))} ${clock(time)}`;
 
-/** The name on the chosen spot's card over the chart; none with nothing chosen. */
-const cardName = (page: Page) => spotCard(page).locator("[data-peek-open]");
+/** The chosen spot's name in the scrub bar, a link to its page; none with nothing chosen. */
+const cardName = (page: Page) => chosenName(page);
 
 /** The point tapped on the open map: its mark's name, a place's or its coordinates. */
 const pickName = (page: Page) => page.locator(".pick-mark .pick-lab");
@@ -49,7 +50,7 @@ const pickName = (page: Page) => page.locator(".pick-mark .pick-lab");
 /**
  * The chart, up: every light placed and rated over the whole of Ireland,
  * nothing chosen; with `spot`, that spot then chosen with a tap on its
- * light, the chart flown to it and its card beside it.
+ * light, the chart flown to it and the scrub bar naming it.
  */
 export async function openChart(
   page: Page,
@@ -65,7 +66,7 @@ export async function openChart(
   await expect(page.locator(".spot-marker.pending")).toHaveCount(0, {
     timeout: 30000,
   });
-  await expect(spotCard(page)).toHaveCount(0);
+  await expect(chosenPlace(page)).toHaveCount(0);
   if (spot) await chooseSpot(page, spot);
 }
 
@@ -135,11 +136,12 @@ test("the chart opens on paper: its round buttons, the lights and a flush scrub 
   expect(foot.width).toBe(800);
   expect(foot.y + foot.height).toBe(844);
   await expect(page.locator(".map-neat, .nl-t")).toHaveCount(0);
-  // The chart's time in a slim bar over its foot, the strip of hours zoomed
-  // in to them, most of a day across, never the week; the spot chosen is
-  // its card on the chart.
+  // The chart's time in a bar over its foot, the strip of hours zoomed in
+  // to them, most of a day across, never the week. The spot chosen is named
+  // in the bar, with its forecast under the hours, and the bar keeps under
+  // a third of the window.
   const bar = (await scrubBar(page).boundingBox())!;
-  expect(bar.height).toBeLessThan(844 / 6);
+  expect(bar.height).toBeLessThan(844 / 3);
   await expect(cardName(page)).toHaveText("Brandon Bay", { timeout: 30000 });
   const across = Number(
     await scrubBar(page)
@@ -231,7 +233,7 @@ test("finding a spot flies there and focuses it, with no box over the map; Escap
         .evaluate((el) => Number(getComputedStyle(el).opacity)),
     )
     .toBe(1);
-  // Its light is the selected one, a size up, its card beside it.
+  // Its light is the selected one, a size up, and the scrub bar names it.
   await expect(page.locator('[data-spot-id="dollymount"]')).toHaveClass(
     /\bsel\b/,
   );
@@ -259,13 +261,14 @@ test("a tap on the open map marks that point, named, and focuses on it", async (
   const at = await openWater(page);
   await page.locator(".maplibregl-canvas").click({ position: at });
   // Marked where it was, named by the nearest place or its coordinates, not
-  // a riding spot's; no card, and no forecast drawn under the chart.
+  // a riding spot's; no spot is named in the scrub bar, and no week is drawn
+  // under the chart.
   const name = pickName(page);
   await expect(page.locator(".pick-mark")).toHaveCount(1);
   await expect(name).not.toHaveText("");
   await expect(name).not.toHaveText("Brandon Bay");
   await expect(map).toHaveClass(/is-focus/);
-  await expect(spotCard(page)).toHaveCount(0);
+  await expect(chosenName(page)).toHaveCount(0);
   await expect(scrubBar(page).locator("[data-curve]")).toHaveCount(0);
   // A double tap zooms and picks nothing: beside the point, on open water.
   const before = await name.textContent();
@@ -689,7 +692,7 @@ test("round the chosen spot: a range ring, or a loupe at a true distance, kept a
   await expect(page.locator(".spot-marker")).toHaveCount(149, {
     timeout: 30000,
   });
-  await expect(spotCard(page)).toHaveCount(0);
+  await expect(chosenPlace(page)).toHaveCount(0);
   await openFromMenu(page, "Layers");
   await expect(loupe).toHaveAttribute("aria-checked", "true");
   // Back to no mark: the loupe pressed again.
@@ -818,7 +821,7 @@ test("a light off the chart keeps its stars and wind in its name while a spot is
 /*
  * A press on the chart (#109). With a panel or a menu open over it, it shuts
  * that and does nothing else. With nothing open and a spot or a point chosen,
- * it lets go of it, and its card or mark with it, and moves nothing; a light
+ * it lets go of it, and its name in the scrub bar or its mark with it, and moves nothing; a light
  * still chooses its spot. Only with nothing chosen does it pick the
  * point under it.
  */
@@ -927,13 +930,13 @@ for (const device of [
         await expect(page).toHaveURL(/\/\?spot=keel$/);
         await expect(map).toHaveClass(/is-focus/);
         await expect(page.locator(".pick-mark")).toHaveCount(0);
-        // One tap lets go of Keel, its card with it, and picks no point
+        // One tap lets go of Keel, its name in the scrub bar with it, and picks no point
         // where it was.
         const at = await clear(page);
         await press(page, at);
         await expect(map).not.toHaveClass(/is-focus/);
         await page.waitForTimeout(800);
-        await expect(spotCard(page)).toHaveCount(0);
+        await expect(chosenPlace(page)).toHaveCount(0);
         await expect(page.locator(".pick-mark")).toHaveCount(0);
         // With nothing chosen, the next tap picks the point.
         await press(page, at);
@@ -994,7 +997,7 @@ for (const device of [
       await steadyFrames(page);
       const none = async () => {
         await page.waitForTimeout(800);
-        await expect(spotCard(page)).toHaveCount(0);
+        await expect(chosenPlace(page)).toHaveCount(0);
         await expect(page.locator(".pick-mark")).toHaveCount(0);
         await expect(page.locator(".spot-marker.sel")).toHaveCount(0);
         await expect(page).toHaveURL(/\/\?map$/);
@@ -1024,13 +1027,13 @@ for (const device of [
       await page.waitForTimeout(800);
       await expect(map).toHaveClass(/is-focus/);
       await steadyFrames(page);
-      // One press lets go of Keel: the chart's focus goes, and its card
+      // One press lets go of Keel: the chart's focus goes, and its name
       // with it, and no point is picked where the press was.
       const at = await clear(page);
       await press(page, at);
       await expect(map).not.toHaveClass(/is-focus/);
       await page.waitForTimeout(800);
-      await expect(spotCard(page)).toHaveCount(0);
+      await expect(chosenPlace(page)).toHaveCount(0);
       await expect(page).toHaveURL(/\/\?map$/);
       await expect(page.locator(".pick-mark")).toHaveCount(0);
       await expect(page.locator(".map-canvas.is-focus .lt.sel")).toHaveCount(0);
@@ -1047,7 +1050,7 @@ for (const device of [
       await press(page, await clear(page));
       await expect(map).not.toHaveClass(/is-focus/);
       await page.waitForTimeout(800);
-      await expect(spotCard(page)).toHaveCount(0);
+      await expect(chosenPlace(page)).toHaveCount(0);
       await expect(page.locator(".pick-mark")).toHaveCount(0);
 
       // A light still chooses its spot, focused, at one press. Out a step
@@ -1110,10 +1113,10 @@ test("Escape shuts what is open over the chart first, then lets go of the chosen
   // The field folds back into its round button.
   await expect(find).toBeHidden();
   await expect(map).toHaveClass(/is-focus/);
-  // Nothing open: Escape lets go of the focus on Keel, and its card with
-  // it; the link keeps it.
+  // Nothing open: Escape lets go of the focus on Keel, and the scrub bar
+  // names it no more; the link keeps it.
   await page.keyboard.press("Escape");
   await expect(map).not.toHaveClass(/is-focus/);
-  await expect(spotCard(page)).toHaveCount(0);
+  await expect(chosenPlace(page)).toHaveCount(0);
   await expect(page).toHaveURL(/\/\?spot=keel$/);
 });

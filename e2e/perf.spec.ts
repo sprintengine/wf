@@ -2,7 +2,7 @@ import {
   backToIreland,
   chooseSpot,
   expect,
-  spotCard,
+  chosenPlace,
   test,
   type Page,
 } from "./fixtures";
@@ -297,7 +297,7 @@ test("a light pressed is marked at once, and its card waits for that to be paint
     timeout: 30000,
   });
   // Read in the task after the tap's: the light already drawn as the open
-  // spot's, and nothing of the spot's card or the flight yet. Drawn in the tap's
+  // spot's, and nothing of the spot's forecast or the flight yet. Drawn in the tap's
   // own task, they held its answer back by 300 to 600 ms (#250).
   const straight = await page.evaluate(async () => {
     const light = document.querySelector<HTMLElement>(
@@ -307,12 +307,14 @@ test("a light pressed is marked at once, and its card waits for that to be paint
     await new Promise((done) => setTimeout(done));
     return {
       marked: light.classList.contains("sel"),
-      card: !!document.querySelector(".map-panel .spot-peek"),
+      named: !!document.querySelector(".scrub [data-scrub-place]"),
       address: location.search,
     };
   });
-  expect(straight).toEqual({ marked: true, card: false, address: "?map" });
-  await expect(spotCard(page)).toContainText("Dollymount", { timeout: 30000 });
+  expect(straight).toEqual({ marked: true, named: false, address: "?map" });
+  await expect(chosenPlace(page)).toContainText("Dollymount", {
+    timeout: 30000,
+  });
   await expect(page).toHaveURL(/\?spot=dollymount$/);
   await expect(
     page.locator('.spot-marker[data-spot-id="dollymount"]'),

@@ -1733,12 +1733,13 @@ p.map-legend {
     0 0 4px var(--color-ground),
     0 0 8px var(--color-ground);
 }
-/* The field's legend, small and upright, at the right over the scrub bar's
-   top edge, opaque on the map as the model's name is. */
+/* The field's legend, small and upright, at the left over the model's name,
+   clear of whatever stands in the chart's right corner (the companion's
+   launcher), opaque on the map as the model's name is. */
 .chart-legend {
   position: absolute;
-  right: 16px;
-  bottom: calc(100% + 10px);
+  left: 16px;
+  bottom: calc(100% + 48px);
   padding: 10px 12px;
   border-radius: 16px;
   background: var(--map-float);
@@ -1797,7 +1798,7 @@ p.map-legend {
     left: 10px;
   }
   .chart-legend {
-    right: 10px;
+    left: 10px;
   }
   /* Under the round buttons, clear of them. */
   .frame-status {

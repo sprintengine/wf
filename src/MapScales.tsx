@@ -171,39 +171,35 @@ const LEGENDS: Record<
   }),
 };
 
-/** One ramp: its unit before it, the bar, and its marks under it. */
+/** One ramp, upright: its unit over it, the bar from its least at the foot, and its marks beside it. */
 function RampBar({ ramp }: { ramp: Ramp }) {
   return (
-    <>
+    <span className="ml-scale">
       <span className="ml-unit" aria-hidden="true">
         {ramp.unit}
       </span>
       <span className="ml-ramp" aria-hidden="true">
         <span
           className="ml-bar"
-          style={{ background: `linear-gradient(90deg, ${ramp.stops})` }}
+          style={{ background: `linear-gradient(0deg, ${ramp.stops})` }}
         />
         <span className="ml-marks">
-          {ramp.marks.map((mark, i) => (
-            <span
-              key={mark}
-              style={{ left: `${(i / (ramp.marks.length - 1)) * 100}%` }}
-            >
-              {mark}
-            </span>
+          {ramp.marks.map((mark) => (
+            <span key={mark}>{mark}</span>
           ))}
         </span>
       </span>
-    </>
+    </span>
   );
 }
 
 /**
- * The map's legend, at the right of its dock (src/MapDock.tsx): what the
- * colour on the map means just now. With no field on, nothing: the map is
- * plain. With one, its ramp (the sky and the rain beside it, for Weather),
- * each with its unit before it and a few figures under it, evenly spaced so
- * that none touches the next, the first and last held inside its ends. With a
+ * The map's legend, over its foot (src/MapDock.tsx, and the chart's in
+ * src/App.tsx): what the colour on the map means just now. With no field on,
+ * nothing: the map is plain. With one, its ramp, upright so that the foot is
+ * left to the time (the sky and the rain beside it, for Weather), each with
+ * its unit over it and a few figures beside it, evenly spaced, the least at
+ * the foot. With a
  * `note`, the field draws nothing at this hour and the note says why ("Sky map
  * to Wed"), quietly, in the ramp's place; for Tide out past the depths' zoom,
  * the shallows' faint glow as a swatch and the note to zoom in. Never a

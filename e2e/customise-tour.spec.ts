@@ -4,7 +4,7 @@ import {
   openFromMenu,
   scrubBar,
   siteRow,
-  spotCard,
+  chosenPlace,
   test,
   type Page,
 } from "./fixtures";
@@ -42,7 +42,7 @@ test("Settings holds the rider's settings on one page and saves them, and the li
   page.on("pageerror", (error) => errors.push(error.message));
   await page.clock.setFixedTime(AFTERNOON);
   await page.goto("/?spot=brandon");
-  await expect(spotCard(page)).toBeVisible({ timeout: 30000 });
+  await expect(chosenPlace(page)).toBeVisible({ timeout: 30000 });
   await expect(page.locator(".spot-marker.s5").first()).toBeAttached({
     timeout: 30000,
   });
@@ -398,7 +398,7 @@ test("Settings starts from ours over settings stored before 25 October 2026, wit
     ),
   );
   await page.goto("/?spot=brandon");
-  await expect(spotCard(page)).toBeVisible({ timeout: 30000 });
+  await expect(chosenPlace(page)).toBeVisible({ timeout: 30000 });
   await openFromMenu(page, "Settings");
   const settings = page.getByRole("dialog", { name: "Settings" });
   await expect(settings.locator(".st-stepper output")).toContainText("90");
@@ -446,16 +446,17 @@ test("the tour is offered on a first visit, can be skipped, and is not offered a
   // The time along the chart's foot.
   await expect(card(page)).toContainText("2 of 5");
   await card(page).getByRole("button", { name: "Next" }).click();
-  // The loupe: the tour chooses the spot the first card rang, its card open.
+  // The loupe: the tour chooses the spot the first card rang, and the
+  // scrub bar names it.
   await expect(card(page)).toContainText("3 of 5");
-  await expect(spotCard(page)).toBeVisible({ timeout: 30000 });
+  await expect(chosenPlace(page)).toBeVisible({ timeout: 30000 });
   await card(page).getByRole("button", { name: "Back" }).click();
   await expect(card(page)).toContainText("2 of 5");
   await card(page).getByRole("button", { name: "Skip tour" }).click();
   await expect(card(page)).toHaveCount(0);
   // The chart as it was: no spot was open, so none is, and its foot is the
   // time alone.
-  await expect(spotCard(page)).toHaveCount(0);
+  await expect(chosenPlace(page)).toHaveCount(0);
   await expect(scrubBar(page)).toBeVisible();
   expect(
     await page.evaluate((key) => localStorage.getItem(key), TOUR_KEY),

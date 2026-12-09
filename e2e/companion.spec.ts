@@ -1,4 +1,4 @@
-import { chooseSpot, expect, spotCard, test, type Page } from "./fixtures";
+import { chooseSpot, expect, chosenPlace, test, type Page } from "./fixtures";
 
 /**
  * Gust, the companion, against the real API with its scripted fake model
@@ -55,7 +55,7 @@ test("Gust answers a suggestion with lookups and a spot card, and shows it on th
   await expect(
     page.locator(`.spot-marker.sel[data-spot-id="${id}"]`),
   ).toBeVisible();
-  await expect(spotCard(page)).toContainText(name!);
+  await expect(chosenPlace(page)).toContainText(name!);
   // Showing it moves no conversation along and leaves the panel where it was.
   await expect(panel(page)).toBeVisible();
 });
@@ -116,7 +116,7 @@ test("Ctrl+J toggles Gust and Escape closes him without letting go of the spot",
   page,
 }) => {
   await openMap(page);
-  // A spot chosen, so there is a spot and its card to keep.
+  // A spot chosen, so there is a spot, named in the scrub bar, to keep.
   await chooseSpot(page);
   await page.keyboard.press("Control+j");
   await expect(panel(page)).toBeVisible();
@@ -127,7 +127,7 @@ test("Ctrl+J toggles Gust and Escape closes him without letting go of the spot",
   await expect(panel(page)).toBeHidden();
   await expect(launcher(page)).toBeFocused();
   await expect(page).toHaveURL(/[?&]spot=brandon(&|$)/);
-  await expect(spotCard(page)).toBeVisible();
+  await expect(chosenPlace(page)).toBeVisible();
   await page.keyboard.press("Control+j");
   await expect(panel(page)).toBeVisible();
   await page.keyboard.press("Control+j");

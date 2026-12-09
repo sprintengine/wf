@@ -5,6 +5,12 @@
  * stays still in the middle, and the forecast's hours slide under it; the
  * day is lit, the night dark, the hours gone faded, and now is a red line.
  *
+ * With a spot or a point chosen on the chart (`place`), the bar is that
+ * place's forecast too: its name on a small tag over the bar's left end,
+ * with a button that lets it go, and under the hours a column for every third hour
+ * with its stars, wind, sea, sky and tide (src/StripTable.tsx), sliding with
+ * them. A point off a spot has the wind alone.
+ *
  * The strip is the shared strip of hours (src/TimeStrip.tsx): about sixteen
  * hours across a phone and two days or so across a desk's screen, never a
  * week squeezed in, a notch for every hour, every third hour's figure and
@@ -26,8 +32,16 @@ import {
   useMemo,
   useRef,
 } from "react";
-import { Layers3 } from "lucide-react";
+import { Layers3, X } from "lucide-react";
 import { Button } from "../ui/Button";
+import { Link } from "../ui/Link";
+import {
+  StripTable,
+  StripTableKey,
+  tableRows,
+  type StripGeometry,
+  type StripTableData,
+} from "./StripTable";
 import { arrowsFree, hourStep } from "./hourKeys";
 import { daylightOn } from "./ratings";
 import { afterDark, fold, keptShares } from "../shared/web/afterDark";
@@ -58,6 +72,23 @@ export interface ScrubBarProps {
   /** A model that reaches the hour the map's own does not, and its chip. */
   reachable: { id: string; name: string } | null;
   onShowOnMap: () => void;
+  /** The spot or the point chosen on the chart, whose forecast the bar shows. */
+  place?: ScrubPlace | null;
+  /**
+   * The wind of the spots the chart shows, in knots for each column and null
+   * in the dark: the strip's day is coloured with it while no place is chosen.
+   */
+  wind?: readonly (number | null)[];
+}
+
+export interface ScrubPlace {
+  name: string;
+  /** Where it is, said quietly after its name: "Co. Dublin". */
+  where?: string;
+  /** Its own page, for a spot. */
+  href?: string;
+  table: StripTableData;
+  onClose: () => void;
 }
 
 export default function ScrubBar({
@@ -68,7 +99,16 @@ export default function ScrubBar({
   nightHours,
   reachable,
   onShowOnMap,
+  place = null,
+  wind,
 }: ScrubBarProps) {
+  const table = place?.table ?? null;
+  const rows = useMemo(() => (table ? tableRows(table) : []), [table]);
+  const under = useCallback(
+    (g: StripGeometry) =>
+      table ? <StripTable data={table} rows={rows} g={g} /> : null,
+    [table, rows],
+  );
   const stripAxis = useMemo(() => strip.map((c) => c.validTime), [strip]);
 
   // The hours after dark, from last light to first, left out where the
@@ -95,6 +135,10 @@ export default function ScrubBar({
     [shown, strip],
   );
   const stopDays = useMemo(() => stripDays(stops), [stops]);
+  const stopWind = useMemo(
+    () => wind && (shown ? shown.map((at) => wind[at] ?? null) : wind),
+    [wind, shown],
+  );
   const selected = shown ? shownAt(shown, stripSelected) : stripSelected;
   const onSelect = (at: number) =>
     onSelectStrip(shown ? (shown[at] ?? stripSelected) : at);
@@ -223,6 +267,25 @@ export default function ScrubBar({
           </Button>
         </div>
       )}
+      {place && (
+        <div className="sb-place" data-scrub-place>
+          {place.href ? (
+            <Link href={place.href}>{place.name}</Link>
+          ) : (
+            <b>{place.name}</b>
+          )}
+          {place.where && <span>{place.where}</span>}
+          <Button
+            variant="quiet"
+            size="sm"
+            icon
+            aria-label="Close"
+            onClick={place.onClose}
+          >
+            <X size={14} strokeWidth={1.75} aria-hidden="true" />
+          </Button>
+        </div>
+      )}
       <div className="sb-strip">
         <TimeStrip
           stops={stopTimes}
@@ -232,6 +295,17 @@ export default function ScrubBar({
           onPick={pick}
           readout={momentWords}
           nights={nights}
+          wind={place ? undefined : stopWind}
+          under={rows.length ? under : undefined}
+          gutter={
+            table && rows.length ? (
+              <StripTableKey
+                rows={rows}
+                units={table.units}
+                waveUnits={table.waveUnits}
+              />
+            ) : undefined
+          }
         />
       </div>
 

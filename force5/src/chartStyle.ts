@@ -74,6 +74,8 @@ export interface ChartColours {
   sand: string;
   wetland: string;
   halo: string;
+  /** The soft shadow under a depth contour. */
+  shade: string;
   /** One tint per entry of DEPTHS. */
   tints: string[];
 }
@@ -96,6 +98,7 @@ export function chartColours(
     sand: read("--map-sand"),
     wetland: read("--map-wetland"),
     halo: read("--map-halo"),
+    shade: read("--map-shade"),
     tints: DEPTHS.map((d) => read(`--map-d${d}`)),
   };
 }
@@ -111,6 +114,7 @@ const zoomed = (...stops: number[]): ExpressionSpecification =>
 export const DEPTH_BY_ZOOM: Record<string, [string, ExpressionSpecification]> =
   {
     bands: ["fill-opacity", zoomed(7, 0, 9, 0.4, 11, 1)],
+    "contour-shade": ["line-opacity", zoomed(8, 0, 10, 0.12, 12, 0.3)],
     contours: ["line-opacity", zoomed(6, 0.14, 9, 0.22, 11, 0.8)],
     "contours-dashed": ["line-opacity", zoomed(6, 0.1, 9, 0.18, 11, 0.75)],
     "contour-labels": ["text-opacity", zoomed(9, 0, 11, 1)],
@@ -208,6 +212,7 @@ export const CHART_LAYERS = {
   depths: [
     "bands",
     "relief",
+    "contour-shade",
     "contours",
     "contours-dashed",
     "contour-labels",
@@ -345,6 +350,22 @@ export function chartStyle(
           "line-color": c.relief,
           "line-opacity": DEPTH_BY_ZOOM.relief[1],
           "line-width": 0.6,
+        },
+      },
+      // A soft shadow under each contour, a little to its south, so the
+      // sea bed reads as steps down and not as flat lines.
+      {
+        id: "contour-shade",
+        type: "line",
+        ...bathy,
+        "source-layer": "contours",
+        minzoom: 8,
+        paint: {
+          "line-color": c.shade,
+          "line-width": zoomed(8, 3, 12, 9),
+          "line-blur": zoomed(8, 3, 12, 8),
+          "line-translate": [0, 2],
+          "line-opacity": DEPTH_BY_ZOOM["contour-shade"][1],
         },
       },
       // The shallow contours dashed, as a chart draws a line it is less sure of.

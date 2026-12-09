@@ -63,14 +63,56 @@ export const timeSlider = (page: Page) =>
 export const barWhen = (page: Page) => page.locator(".scrub [data-hour-when]");
 
 /**
- * The spot chosen on the full chart: its card beside its ring on a desktop,
- * its peek over the scrub bar on a phone (src/SpotPeek.tsx).
+ * The place chosen on the full chart, as the scrub bar names it: a small line
+ * over the hours with the spot's name, a link to its page, where it is, and a
+ * Close button (src/ScrubBar.tsx `place`). A point off a spot has its name
+ * without a link.
  */
-export const spotCard = (page: Page) => page.locator(".map-panel .spot-peek");
+export const chosenPlace = (page: Page) =>
+  page.locator(".scrub [data-scrub-place]");
+
+/** The chosen spot's name in the scrub bar: the link to its own page. */
+export const chosenName = (page: Page) => chosenPlace(page).getByRole("link");
+
+/**
+ * The chosen place's forecast under the scrub bar's hours (src/StripTable.tsx):
+ * a row for each reading the place has, named by `data-row`.
+ */
+export const stripTable = (page: Page) =>
+  page.locator(".scrub [data-strip-table]");
+
+/**
+ * The scrub bar's strip with no place chosen: its hours are coloured with the
+ * wind of the spots the chart shows, and dark where that wind has none, which
+ * is the night (src/TimeStrip.tsx `wind`).
+ */
+export const stripWind = (page: Page) =>
+  page.locator(".scrub [data-strip-wind]");
+
+/**
+ * The stops along that band, each with its place along the strip's content
+ * in pixels and whether it is the night's dark.
+ */
+export const stripWindStops = (page: Page) =>
+  stripWind(page).evaluate((band: HTMLElement) => {
+    const left = parseFloat(band.style.left);
+    const stops = (band.getAttribute("style") ?? "")
+      .replace(/^.*linear-gradient\(to right, /, "")
+      .split(/px(?:, |\))/)
+      .filter((stop) => / -?[\d.]+$/.test(stop));
+    return stops.map((stop) => ({
+      x: left + parseFloat(/ (-?[\d.]+)$/.exec(stop)![1]),
+      night: /^var\(--strip-[a-z-]*night\)/.test(stop),
+    }));
+  });
+
+/** One row of the chosen place's forecast: "stars", "wind", "gust", "sea" and so on. */
+export const stripRow = (page: Page, row: string) =>
+  stripTable(page).locator(`[data-row="${row}"]`);
 
 /**
  * Choose a spot as a rider does, with a tap on its light: the chart flies
- * there, the spot's link is the page's, and its card opens. The lights stand
+ * there, the spot's link is the page's, and the scrub bar shows its forecast. The lights stand
  * close on the whole of Ireland, so the tap goes to the light itself rather
  * than to a point on the screen another light may cover.
  */
@@ -437,16 +479,20 @@ export const CHART_FIELD_KEY = "wingfoil.chart.field.v1";
 /** A field chip's name. */
 export type FieldName = "Wind" | "Waves" | "Weather" | "Tide";
 
-/** The finder's map dock (src/MapDock.tsx): the field's chips, the legend, the hours. */
+/** The finder's map dock (src/MapDock.tsx): the hours, the legend, and the fields' one round button. */
 export const mapDock = (page: Page) => page.locator(".map-dock");
 
+/** The fields' one round button over the right end of the hours, which says the field that is on. */
+export const fieldsButton = (page: Page) =>
+  mapDock(page).locator("[data-map-fold]");
+
 /**
- * On a narrow dock (a phone) the chips are folded into one round button, so
- * the hours keep the row (src/MapDock.tsx): press it, and they open along the
- * row in the hours' place.
+ * At every width the fields are one round button over the right end of the
+ * hours (src/MapDock.tsx). Press it, and the chips open in its place, one
+ * above the other.
  */
 export async function openChips(page: Page) {
-  const fold = mapDock(page).locator("[data-map-fold]");
+  const fold = fieldsButton(page);
   await expect(fold).toBeVisible({ timeout: 20000 });
   await fold.click();
   await expect(mapDock(page)).toHaveAttribute("data-folded", "open");
@@ -467,13 +513,12 @@ export const fieldChoice = (page: Page, name: FieldName | "Off") =>
     .getByRole("button", { name, exact: true });
 
 /**
- * Turn a field on or off: on the finder with its chip (behind the dock's one
- * button on a phone), pressed only if it is not already as asked; on the full
- * chart in its Layers sheet, shut again
- * after. Then it must be as asked.
+ * Turn a field on or off: on the finder with its chip, behind the dock's one
+ * round button, pressed only if it is not already as asked; on the full chart
+ * in its Layers sheet, shut again after. Then it must be as asked.
  */
 export async function setField(page: Page, name: FieldName, on: boolean) {
-  if (await page.locator("[data-chart-tools]").isVisible()) {
+  if (await layersButton(page).isVisible()) {
     await openLayers(page);
     const choice = fieldChoice(page, name);
     if ((await choice.getAttribute("aria-pressed")) !== String(on))
@@ -482,22 +527,16 @@ export async function setField(page: Page, name: FieldName, on: boolean) {
     await closeLayers(page);
     return;
   }
-  // A narrow dock's chips are folded into one button, which says the field
-  // that is on: opened, the chip is pressed, and they fold again.
-  const fold = mapDock(page).locator("[data-map-fold]");
-  if (await fold.isVisible()) {
-    const id = name.toLowerCase();
-    if (((await fold.getAttribute("data-map-fold")) === id) !== on) {
-      await fold.click();
-      await fieldChip(page, name).click();
-    }
-    await expect(fold).toHaveAttribute("data-map-fold", on ? id : "none");
-    return;
+  // The round button says the field that is on: opened, the chip is pressed,
+  // and the chips close again.
+  const fold = fieldsButton(page);
+  await expect(fold).toBeVisible({ timeout: 20000 });
+  const id = name.toLowerCase();
+  if (((await fold.getAttribute("data-map-fold")) === id) !== on) {
+    await fold.click();
+    await fieldChip(page, name).click();
   }
-  const chip = fieldChip(page, name);
-  if ((await chip.getAttribute("aria-pressed")) !== String(on))
-    await chip.click();
-  await expect(chip).toHaveAttribute("aria-pressed", String(on));
+  await expect(fold).toHaveAttribute("data-map-fold", on ? id : "none");
 }
 
 /** Settings' list of models: its value is the chosen model's id. */

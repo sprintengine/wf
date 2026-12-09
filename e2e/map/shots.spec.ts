@@ -4,7 +4,7 @@ import {
   layersSheet,
   openFromMenu,
   rememberSpot,
-  spotCard,
+  chosenPlace,
   SPOTS_KEY,
   test,
   timeSlider,
@@ -180,7 +180,7 @@ for (const { width, height } of [
         SPOTS_KEY,
       );
       await openMap(page);
-      await expect(spotCard(page)).toHaveCount(0);
+      await expect(chosenPlace(page)).toHaveCount(0);
       await shoot(page, "first-visit", width);
     });
 
@@ -209,7 +209,7 @@ for (const { width, height } of [
     test("a spot chosen, its card at a later hour", async ({ page }) => {
       await openMap(page);
       await pick(page, "Brandon Bay");
-      await expect(spotCard(page)).toBeVisible({ timeout: 30000 });
+      await expect(chosenPlace(page)).toBeVisible({ timeout: 30000 });
       await timeSlider(page).fill("12");
       // The chart as it stands, not the focus ring the slider draws round it.
       await timeSlider(page).blur();
@@ -244,7 +244,7 @@ for (const { width, height } of [
       );
       // The point marked and named: a place, not a riding spot.
       await expect(page.locator(".pick-mark")).toHaveCount(1);
-      await expect(spotCard(page)).toHaveCount(0);
+      await expect(chosenPlace(page)).toHaveCount(0);
       await shoot(page, "point", width);
     });
 

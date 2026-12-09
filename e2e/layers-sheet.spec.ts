@@ -10,7 +10,8 @@ import {
   openMenu,
   scrubBar,
   siteRow,
-  spotCard,
+  chosenPlace,
+  stripRow,
   test,
   type Page,
   layerChoice,
@@ -66,7 +67,14 @@ async function chartAlone(page: Page, touch: number) {
     boxes.push(box);
   }
   const [search, layers, menu] = boxes;
-  expect(search.x).toBeLessThan(30);
+  // The wordmark on its own pill at the top left, and the search beside it.
+  const brand = (await tools(page)
+    .getByRole("link", { name: "wingfoil.ie, the Spot finder" })
+    .boundingBox())!;
+  expect(brand.x).toBeLessThan(30);
+  expect(brand.y).toBeLessThan(30);
+  expect(search.x).toBeGreaterThanOrEqual(brand.x + brand.width);
+  expect(search.x - (brand.x + brand.width)).toBeLessThan(30);
   // Layers beside the menu, the menu at the far right, all in one row.
   expect(layers.x + layers.width).toBeLessThan(menu.x);
   expect(menu.x + menu.width).toBeGreaterThan(view.width - 30);
@@ -93,7 +101,7 @@ async function chartAlone(page: Page, touch: number) {
   ).toMatch(/^rgb\((2\d\d), (\d+), (\d+)\)$/);
 }
 
-test("the full chart is the chart alone: three round buttons over it, and the time at its foot", async ({
+test("the full chart is the chart alone: the wordmark and three round buttons over it, and the time at its foot", async ({
   page,
 }) => {
   await chartAlone(page, 40);
@@ -120,13 +128,17 @@ test.describe("on a phone", () => {
       })
       .toEqual([0, 390, 844]);
     await closeLayers(page);
-    // A spot tapped: its small card over the foot, not a week under the map.
+    // A spot tapped: the scrub bar names it and shows its forecast under
+    // the hours. The chart has no peek over the foot, and no week under it.
     await chooseSpot(page, "brandon");
-    await expect(spotCard(page)).toBeVisible();
-    await expect(spotCard(page)).toContainText("Brandon");
-    const card = (await spotCard(page).boundingBox())!;
+    await expect(chosenPlace(page)).toBeVisible();
+    await expect(chosenPlace(page)).toContainText("Brandon");
+    await expect(stripRow(page, "wind")).toBeVisible();
+    await expect(page.locator("[data-spot-peek]")).toHaveCount(0);
+    const table = (await stripRow(page, "wind").boundingBox())!;
     const foot = (await scrubBar(page).boundingBox())!;
-    expect(card.y + card.height).toBeLessThan(foot.y);
+    expect(table.y).toBeGreaterThanOrEqual(foot.y);
+    expect(table.y + table.height).toBeLessThanOrEqual(foot.y + foot.height);
   });
 });
 
@@ -340,7 +352,7 @@ test("the search opens from its round button into a field, and a spot found is f
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/[?&]spot=brandon(&|$)/);
   await expect(field).toBeHidden();
-  await expect(spotCard(page)).toBeVisible({ timeout: 30000 });
+  await expect(chosenPlace(page)).toBeVisible({ timeout: 30000 });
   // "/" opens it too, from anywhere on the chart.
   await page.locator("body").press("/");
   await expect(field).toBeFocused();

@@ -1,4 +1,3 @@
-import { forwardRef, type CSSProperties } from "react";
 import { X } from "lucide-react";
 import {
   pillContent,
@@ -55,6 +54,15 @@ function waveParts(reading: PillReading, units: Units, waveUnits: WaveUnits) {
     : parts;
 }
 
+/**
+ * The weather's line: the sky and the air's temperature, as the pill has
+ * them, and the rain in the hour said with its unit ("0.1 mm").
+ */
+function weatherParts(reading: PillReading, units: Units) {
+  const parts = pillContent("weather", reading, units);
+  return parts && parts.sup ? { ...parts, sup: `${parts.sup} mm` } : parts;
+}
+
 /** One line's figures, drawn as the pills draw them (force5/src/pillContent.ts). */
 function Figures({ html }: { html: string }) {
   return <span className="sp-fig" dangerouslySetInnerHTML={{ __html: html }} />;
@@ -68,11 +76,10 @@ function None({ children }: { children: string }) {
 /**
  * One spot at the hour the map shows, where no list stands beside the map:
  * its name, a link to its page, then a line each for its wind, waves, weather
- * and tide. On the phone it is a small peek above the dock, opened by a tap
- * on a pill, whose second tap opens the spot (`peek`); on the full chart,
- * wider than a phone, a card beside the ring tapped, a small pointer at it
- * (`card`, placed by force5/src/cardPlace.ts), never over it. The figures are
- * the pills' own, so the card and the finder's pills read alike.
+ * and tide. It is a small peek above the dock, opened by a tap on a pill,
+ * whose second tap opens the spot. The figures are the pills' own, so the
+ * peek and the finder's pills read alike. (The full chart shows a chosen
+ * spot's forecast in its scrub bar, src/ScrubBar.tsx.)
  *
  * No line has a name: each says what it is by its arrow and unit, its sky's
  * glyph, or its words ("ft face", "Rising tide"), and a line with nothing to
@@ -82,42 +89,29 @@ function None({ children }: { children: string }) {
  * no wind stars says so in words, once. The hour itself is not said: it is
  * over the strip of hours or the scrub bar, just below.
  */
-const SpotPeek = forwardRef<
-  HTMLDivElement,
-  {
-    spot: Spot;
-    hour: PlaceHour | undefined;
-    reading: PillReading;
-    tides: readonly TideEvent[];
-    /** The hour shown. */
-    time: number | null;
-    units: Units;
-    waveUnits: WaveUnits;
-    kind: "peek" | "card";
-    /** The spot's own page. */
-    href: string;
-    onClose: () => void;
-    /** Where a card stands, and its pointer's side and place. */
-    style?: CSSProperties;
-    side?: string;
-  }
->(function SpotPeek(
-  {
-    spot,
-    hour,
-    reading,
-    tides,
-    time,
-    units,
-    waveUnits,
-    kind,
-    href,
-    onClose,
-    style,
-    side,
-  },
-  ref,
-) {
+export default function SpotPeek({
+  spot,
+  hour,
+  reading,
+  tides,
+  time,
+  units,
+  waveUnits,
+  href,
+  onClose,
+}: {
+  spot: Spot;
+  hour: PlaceHour | undefined;
+  reading: PillReading;
+  tides: readonly TideEvent[];
+  /** The hour shown. */
+  time: number | null;
+  units: Units;
+  waveUnits: WaveUnits;
+  /** The spot's own page. */
+  href: string;
+  onClose: () => void;
+}) {
   const stars = hour?.rating && hour.daylight ? hour.rating : null;
   // The wave stars, by day, where the sea is read (force5/src/waveStars.ts).
   const sea = reading.sea;
@@ -135,13 +129,10 @@ const SpotPeek = forwardRef<
   const weatherKnown = reading.air !== null || reading.sky !== null;
   return (
     <div
-      ref={ref}
-      className={`spot-peek is-${kind}`}
+      className="spot-peek is-peek"
       role="group"
       aria-label={spot.name}
       data-spot-peek={spot.id}
-      data-side={side}
-      style={style}
     >
       <div className="sp-head">
         <div className="sp-name">
@@ -206,7 +197,7 @@ const SpotPeek = forwardRef<
         </li>
         <li data-peek-line="weather">
           {weatherKnown ? (
-            <Figures html={pillHtml(pillContent("weather", reading, units))} />
+            <Figures html={pillHtml(weatherParts(reading, units))} />
           ) : (
             <None>Weather not known</None>
           )}
@@ -224,6 +215,4 @@ const SpotPeek = forwardRef<
       </ul>
     </div>
   );
-});
-
-export default SpotPeek;
+}

@@ -5,7 +5,9 @@
  * along its foot, every third hour's figure and the day's name where a day
  * begins (src/stripHours.ts). The day is lit and the night is dark behind
  * them (`nights`), so the hour's place in the day is seen without reading
- * it. A playhead stands still in the middle with the hour in words on it,
+ * it. Given a wind (`wind`), the day's hours are that wind's colours on the
+ * map's own scale, and the dark is where it has none. A forecast may stand
+ * under the hours and slide with them (`under`, src/StripTable.tsx). A playhead stands still in the middle with the hour in words on it,
  * and the hours slide under it. The time is the hour under the playhead.
  *
  * The strip is the browser's own scroll: a finger drags it one to one and
@@ -30,13 +32,18 @@ import {
   type KeyboardEvent,
   type MouseEvent,
   type PointerEvent,
+  type ReactNode,
 } from "react";
+import { windCss } from "../force5/src/weather";
+import type { StripGeometry } from "./StripTable";
 import { unfolded, type Fold } from "../shared/web/afterDark";
 import { dayAway, hourWidth, nearestIndex, notches } from "./stripHours";
 
 const HOUR = 3600000;
 /** The strip's height, a control's; the notches along its foot; the figures' line. */
 const STRIP_H = 44;
+/** The hours' line over a forecast's rows: the figures alone, slim. */
+const UNDER_H = 30;
 const NOTCH_H = 7;
 const FIGURE_H = 14;
 /** How long after the rider's own scroll another hour is not glided to. */
@@ -72,6 +79,15 @@ export interface TimeStripProps {
   readout?: (time: number) => string;
   /** The night's stretches, drawn dark behind the hours; the rest is the day. */
   nights?: readonly StripNight[];
+  /**
+   * A wind in knots at each stop, null in the dark: the strip is coloured
+   * with it on the map's wind scale, in place of the lit day.
+   */
+  wind?: readonly (number | null)[];
+  /** What stands under the hours and slides with them: a forecast's rows. */
+  under?: (geometry: StripGeometry) => ReactNode;
+  /** What stands still over the strip's left end beside `under`: its rows' names. */
+  gutter?: ReactNode;
   /** The strip is itself the slider the keys and a screen reader use. */
   slider?: { label: string; valueText: (time: number) => string } | null;
   className?: string;
@@ -85,6 +101,9 @@ function TimeStrip(props: TimeStripProps) {
     now,
     readout,
     nights,
+    wind,
+    under,
+    gutter,
     slider = null,
     className,
   } = props;
@@ -163,9 +182,19 @@ function TimeStrip(props: TimeStripProps) {
     shown: "",
   });
 
-  /** The words over the playhead, written without a render. */
+  /**
+   * The words over the playhead, written without a render; and where the
+   * playhead stands along the content, for the figures the words would half
+   * cover to fade out under them (scrub.css).
+   */
   const say = (time: number) => {
     const el = words.current;
+    const strip = scroller.current;
+    if (el && strip)
+      strip.style.setProperty(
+        "--ts-at",
+        String(Math.round(strip.scrollLeft + strip.clientWidth / 2)),
+      );
     const text = latest.current.readout?.(time) ?? "";
     if (!el || text === motion.current.shown) return;
     motion.current.shown = text;
@@ -251,6 +280,12 @@ function TimeStrip(props: TimeStripProps) {
     const scrolled = () => {
       const { stops, timeAt } = geo.current;
       const s = el.scrollLeft;
+      // Where the playhead stands, through a glide of its own too: the
+      // figures under the words fade by it (scrub.css).
+      el.style.setProperty(
+        "--ts-at",
+        String(Math.round(s + el.clientWidth / 2)),
+      );
       if (m.steer !== null) {
         // A glide of its own: the words already say where it is going.
         if (Math.abs(s - m.steer) > 1) {
@@ -443,95 +478,133 @@ function TimeStrip(props: TimeStripProps) {
   const content = useMemo(() => {
     if (!view) return null;
     const nowX = now >= first && now <= last ? x(now) : null;
+    const lineH = under ? UNDER_H : STRIP_H;
+    // The wind's colours from stop to stop, running into one another as the
+    // wind does, and into the night's dark where it has none.
+    const band = wind
+      ? `linear-gradient(to right, ${stops
+          .map(
+            (time, i) =>
+              `${
+                wind[i] === null || wind[i] === undefined
+                  ? "var(--strip-wind-night)"
+                  : windCss(wind[i]!)
+              } ${(x(time) - x(first)).toFixed(1)}px`,
+          )
+          .join(", ")})`
+      : null;
     return (
-      <div className="ts-content" style={{ width, height: STRIP_H }}>
-        {/* The day, lit from the forecast's first hour to its last, and the
-            night's stretches dark over it. */}
-        <i
-          className="ts-day"
-          style={{ left: x(first), width: Math.max(0, x(last) - x(first)) }}
-        />
-        {nights?.map((night) => {
-          const from = x(Math.max(first, night.from));
-          const to = x(Math.min(last, night.to));
-          return to > from ? (
+      <div className="ts-content" style={{ width }}>
+        <div className="ts-line" style={{ height: lineH }}>
+          {/* The day, lit from the forecast's first hour to its last, and the
+            night's stretches dark over it; or the wind's own colours.
+            Neither over a forecast's rows, which say as much themselves. */}
+          {!under && (
             <i
-              key={night.from}
-              className="ts-night"
-              style={{ left: from, width: to - from }}
-              data-strip-night
+              className={band ? "ts-wind" : "ts-day"}
+              style={{
+                left: x(first),
+                width: Math.max(0, x(last) - x(first)),
+                ...(band ? { backgroundImage: band } : {}),
+              }}
+              data-strip-wind={band ? "" : undefined}
             />
-          ) : null;
-        })}
-        <svg
-          className="ts-notches"
-          width={width}
-          height={NOTCH_H}
-          aria-hidden="true"
-        >
-          {marks.map((mark) => {
-            const mx = Math.round(x(mark.time)) + 0.5;
-            return (
-              <line
-                key={mark.time}
-                className={`ts-notch is-${mark.kind}${mark.time < now - HOUR / 2 ? " is-past" : ""}`}
-                x1={mx}
-                x2={mx}
-                y1={mark.kind === "day" ? 0 : mark.kind === "label" ? 2 : 4}
-                y2={NOTCH_H}
-              />
-            );
-          })}
-        </svg>
-        {/* The hours gone, faded from the forecast's first to now, and now
-            itself: a red line the strip's height. */}
-        {now > first && (
-          <i
-            className="ts-past"
-            style={{
-              left: x(first),
-              width: Math.max(0, x(Math.min(last, now)) - x(first)),
-            }}
-          />
-        )}
-        {nowX !== null && (
-          <i
-            className="ts-now"
-            data-strip-now
-            data-now
-            style={{ left: nowX }}
-          />
-        )}
-        <div
-          className="ts-figures"
-          style={{ top: (STRIP_H - FIGURE_H) / 2, height: FIGURE_H }}
-          aria-hidden="true"
-        >
-          {marks.map((mark) =>
-            mark.text ? (
-              <span
-                key={mark.time}
-                className={`is-${mark.kind}${mark.time < now - HOUR / 2 ? " is-past" : ""}`}
-                style={{ left: x(mark.time) }}
-                data-strip-figure={mark.kind}
-              >
-                {mark.text}
-              </span>
-            ) : null,
           )}
+          {!band &&
+            !under &&
+            nights?.map((night) => {
+              const from = x(Math.max(first, night.from));
+              const to = x(Math.min(last, night.to));
+              return to > from ? (
+                <i
+                  key={night.from}
+                  className="ts-night"
+                  style={{ left: from, width: to - from }}
+                  data-strip-night
+                />
+              ) : null;
+            })}
+          <svg
+            className="ts-notches"
+            width={width}
+            height={NOTCH_H}
+            aria-hidden="true"
+          >
+            {marks.map((mark) => {
+              const mx = Math.round(x(mark.time)) + 0.5;
+              return (
+                <line
+                  key={mark.time}
+                  className={`ts-notch is-${mark.kind}${mark.time < now - HOUR / 2 ? " is-past" : ""}`}
+                  x1={mx}
+                  x2={mx}
+                  y1={mark.kind === "day" ? 0 : mark.kind === "label" ? 2 : 4}
+                  y2={NOTCH_H}
+                />
+              );
+            })}
+          </svg>
+          {/* The hours gone, faded from the forecast's first to now, and now
+            itself: a red line the strip's height. */}
+          {now > first && (
+            <i
+              className="ts-past"
+              style={{
+                left: x(first),
+                width: Math.max(0, x(Math.min(last, now)) - x(first)),
+              }}
+            />
+          )}
+          {nowX !== null && (
+            <i
+              className="ts-now"
+              data-strip-now
+              data-now
+              style={{ left: nowX }}
+            />
+          )}
+          <div
+            className="ts-figures"
+            style={{ top: (lineH - FIGURE_H) / 2, height: FIGURE_H }}
+            aria-hidden="true"
+          >
+            {marks.map((mark) =>
+              mark.text ? (
+                <span
+                  key={mark.time}
+                  className={`is-${mark.kind}${mark.time < now - HOUR / 2 ? " is-past" : ""}`}
+                  style={
+                    {
+                      left: x(mark.time),
+                      "--ts-x": x(mark.time),
+                    } as CSSProperties
+                  }
+                  data-strip-figure={mark.kind}
+                >
+                  {mark.text}
+                </span>
+              ) : null,
+            )}
+          </div>
+          {stops.map((time) => (
+            <i key={time} className="ts-stop" style={{ left: x(time) }} />
+          ))}
         </div>
-        {stops.map((time) => (
-          <i key={time} className="ts-stop" style={{ left: x(time) }} />
-        ))}
+        {under?.({ x, width, hourPx, marks })}
       </div>
     );
-  }, [x, marks, stops, nights, now, first, last, width, view]);
+  }, [x, marks, stops, nights, wind, under, now, first, last, width, view]);
 
   const time = stops[Math.max(0, Math.min(stops.length - 1, at))] ?? now;
   return (
     <div
-      className={`time-strip${className ? ` ${className}` : ""}`}
-      style={{ "--ts-hour": `${hourPx}px` } as CSSProperties}
+      className={`time-strip${under ? " has-under" : ""}${wind ? " has-wind" : ""}${className ? ` ${className}` : ""}`}
+      style={
+        {
+          "--ts-hour": `${hourPx}px`,
+          "--ts-line": `${under ? UNDER_H : STRIP_H}px`,
+        } as CSSProperties
+      }
       data-time-strip
       data-hours-across={
         view ? Math.round((view / hourPx) * 10) / 10 : undefined
@@ -563,6 +636,7 @@ function TimeStrip(props: TimeStripProps) {
         >
           {content}
         </div>
+        {gutter}
         <span className="ts-head" aria-hidden="true" />
         {readout && (
           <span

@@ -6,7 +6,8 @@
  */
 import {
   chooseSpot,
-  spotCard,
+  chosenPlace,
+  stripRow,
   saveSettings,
   chooseUnits,
   settingChoice,
@@ -31,22 +32,24 @@ async function inForce(page: Page) {
   await saveSettings(page);
 }
 
-test("in Force a chosen spot's card reads the force and the loupe draws its glyph", async ({
+test("in Force a chosen spot's forecast in the scrub bar reads forces and the loupe draws its glyph", async ({
   page,
 }) => {
   await inForce(page);
   await chooseSpot(page, "brandon");
-  // The card's wind at the hour, on its wind line, is a force, F0 to F12;
-  // no knots.
-  const card = spotCard(page);
-  const wind = card.locator('[data-peek-line="wind"]');
-  await expect(wind).toContainText(/F\d{1,2}(?!\d)/, {
+  // The scrub bar names the spot, and every figure in its wind row is a
+  // force, F0 to F12, with no bare knots among them.
+  await expect(chosenPlace(page)).toContainText("Brandon Bay", {
     timeout: 30000,
   });
-  const force = Number(/F(\d{1,2})/.exec((await wind.textContent())!)![1]);
-  expect(force).toBeGreaterThanOrEqual(0);
-  expect(force).toBeLessThanOrEqual(12);
-  await expect(card).not.toContainText(/\d ?kn\b/);
+  const wind = stripRow(page, "wind").locator(".st-cell");
+  await expect(wind.first()).toHaveText(/^F\d{1,2}$/, { timeout: 30000 });
+  const figures = await wind.allTextContents();
+  expect(figures.length).toBeGreaterThan(3);
+  for (const figure of figures) {
+    expect(figure).toMatch(/^F\d{1,2}$/);
+    expect(Number(figure.slice(1))).toBeLessThanOrEqual(12);
+  }
 
   // The loupe's foot box: the compass point, then the glyph and the force.
   const reading = page.locator(".map-loupe-reading.is-force");
@@ -57,11 +60,9 @@ test("in Force a chosen spot's card reads the force and the loupe draws its glyp
   // Kept on reload.
   await page.reload();
   await chooseSpot(page, "brandon");
-  await expect(spotCard(page).locator('[data-peek-line="wind"]')).toContainText(
-    /F\d{1,2}(?!\d)/,
-    {
-      timeout: 30000,
-    },
+  await expect(stripRow(page, "wind").locator(".st-cell").first()).toHaveText(
+    /^F\d{1,2}$/,
+    { timeout: 30000 },
   );
 });
 

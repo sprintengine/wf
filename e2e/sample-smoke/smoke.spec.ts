@@ -1,7 +1,8 @@
 import {
   test as frozen,
   expect,
-  spotCard,
+  chosenPlace,
+  stripRow,
   timeSlider,
   chooseSpot,
   siteRow,
@@ -172,15 +173,16 @@ test.describe("on a desktop", () => {
     await painted(page);
   });
 
-  test("a spot chosen on the chart opens its card, and the foot is the time alone", async ({
+  test("a spot chosen on the chart is named in the scrub bar, with its wind under the hours", async ({
     page,
   }) => {
     await page.goto("/?map");
-    await expect(spotCard(page)).toHaveCount(0);
+    await expect(chosenPlace(page)).toHaveCount(0);
     await chooseSpot(page, "brandon");
-    await expect(spotCard(page)).toContainText("Brandon Bay", {
+    await expect(chosenPlace(page)).toContainText("Brandon Bay", {
       timeout: 30000,
     });
+    await expect(stripRow(page, "wind")).toBeVisible();
     // No week under the chart: its foot is the time, now a red line on it.
     await expect(page.locator(".scrub [data-curve]")).toHaveCount(0);
     await expect(page.locator(".scrub [data-now]")).toBeAttached();
@@ -195,12 +197,9 @@ test.describe("on a desktop", () => {
     ).toBeVisible({ timeout: 30000 });
     await expect(page).toHaveTitle(/Brandon Bay/);
     expect(await page.locator("[data-day-card]").count()).toBeGreaterThan(2);
-    // Tomorrow is daylight, every hour of it a row with its stars.
-    const tomorrow = page.locator("[data-day]").nth(1);
-    expect(await tomorrow.locator("tr[data-daylight]").count()).toBeGreaterThan(
-      4,
-    );
-    expect(await tomorrow.locator("[data-stars]").count()).toBeGreaterThan(4);
+    // The week's graph is drawn, and the hours of the week have their stars.
+    await expect(page.locator("[data-graph-svg]").first()).toBeVisible();
+    expect(await page.locator("[data-stars]").count()).toBeGreaterThan(4);
   });
 
   test("an unknown spot's address answers 404, and says so", async ({
@@ -268,6 +267,8 @@ test.describe("on a phone", () => {
     await star(page, ["brandon", "dollymount"]);
     await page.clock.setFixedTime(AFTERNOON);
     await page.goto("/");
+    // A phone opens on the map: the list is a press on List away.
+    await page.locator('[data-view-switch][data-view="list"]:visible').tap();
     await finderReads(page, 2);
   });
 
@@ -290,6 +291,6 @@ test.describe("on a phone", () => {
     await expect(
       page.getByRole("heading", { level: 1, name: "Brandon Bay", exact: true }),
     ).toBeVisible({ timeout: 30000 });
-    expect(await page.locator("[data-day]").count()).toBeGreaterThan(2);
+    expect(await page.locator("[data-day-card]").count()).toBeGreaterThan(2);
   });
 });

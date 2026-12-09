@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "./fixtures";
+import { expect, fieldsButton, setField, test, type Page } from "./fixtures";
 
 /**
  * The finder's map beside the list (force5/src/lights.ts,
@@ -173,15 +173,13 @@ test("at the whole country, Dublin close in and Sligo: a pill for each card in v
   await expect(page.locator(".spot-marker.lt-bead")).toHaveCount(
     149 - whole.pills.length,
   );
-  // With Tide on, a first visit's: the wind's arrow, the wind and its unit,
-  // and the sky.
+  // With Wind on, a first visit's: the wind's arrow, the wind and its unit,
+  // and no sky.
   for (const pill of await pills(page).all()) {
     await expect(pill.locator(".lt-kn")).toHaveText(/^\d+$/);
     await expect(pill.locator(".lt-u")).toHaveText("kn");
   }
-  await expect
-    .poll(() => page.locator(".spot-marker.lt-pilled .lt-sky").count())
-    .toBe(whole.pills.length);
+  await expect(page.locator(".spot-marker.lt-pilled .lt-sky")).toHaveCount(0);
   // No spot's name stands on the map.
   await expect(page.locator(".spot-marker .lt-lab:visible")).toHaveCount(0);
 
@@ -200,18 +198,15 @@ test("at the whole country, Dublin close in and Sligo: a pill for each card in v
   await pillsAreTheCardsInView(page);
 });
 
-test("the pills say what the map shows: the wind and the sky, then Wind, Waves or Weather as chosen", async ({
+test("the pills say what the map shows: the wind on a first visit, the sky and the air with Weather, and the wind and the sky with no field", async ({
   page,
 }) => {
   await country(page);
   await pillsAreTheCardsInView(page);
   const first = pills(page).first();
-  // Tide on, a first visit's: the arrow, the wind with its unit, and the sky
-  // after it, as with none.
-  await expect(first.locator(".lt-u")).toHaveText("kn");
-  await expect(first.locator(".lt-pill > :last-child")).toHaveClass(/lt-sky/);
-  // Wind: the arrow, the wind with its unit and the gust raised, no sky.
-  await page.locator('[data-map-field="wind"]').click();
+  // Wind, a first visit's: the arrow, the wind with its unit and the gust
+  // raised, no sky.
+  await expect(fieldsButton(page)).toHaveAttribute("data-map-fold", "wind");
   await expect(first.locator(".lt-u")).toHaveText("kn");
   await expect(first.locator(".lt-sky")).toHaveCount(0);
   await expect(first.locator(".lt-pa")).toHaveCount(1);
@@ -236,14 +231,15 @@ test("the pills say what the map shows: the wind and the sky, then Wind, Waves o
   await rest(page);
   await pillsAreTheCardsInView(page);
   // Weather: the sky first, beside the air's temperature.
-  await page.locator('[data-map-field="weather"]').click();
+  await setField(page, "Weather", true);
   await expect(first.locator(".lt-pill > :first-child")).toHaveClass(/lt-sky/);
   await expect(first.locator(".lt-kn")).toHaveText(/^-?\d+°$/);
   await expect(first.locator(".lt-pa")).toHaveCount(0);
   await rest(page);
   await pillsAreTheCardsInView(page);
-  // Off again, the plain map: the wind and the sky.
-  await page.locator('[data-map-field="weather"]').click();
+  // Off again, the plain map: the arrow, the wind with its unit, and the
+  // sky after it.
+  await setField(page, "Weather", false);
   await expect(first.locator(".lt-u")).toHaveText("kn");
   await expect(first.locator(".lt-pill > :last-child")).toHaveClass(/lt-sky/);
 });

@@ -160,6 +160,34 @@ test("the map's strip shows about sixteen hours, and a swipe carries them under 
     .toBe(true);
 });
 
+for (const width of [390, 1440]) {
+  test(`the finder's strip is coloured with the wind, with no day or night bands, at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.clock.setFixedTime(AFTERNOON);
+    await page.goto("/");
+    await expect(page.locator(".spot-marker")).toHaveCount(149, {
+      timeout: 30000,
+    });
+    const strip = page.locator(".map-dock [data-time-strip]");
+    await expect(strip).toBeVisible({ timeout: 30000 });
+    const band = strip.locator("[data-strip-wind]");
+    await expect(band).toHaveCount(1);
+    await expect(strip.locator("[data-strip-night], .ts-day")).toHaveCount(0);
+    // Once the spots are rated the band has the wind's colours along it.
+    await expect
+      .poll(
+        () =>
+          band.evaluate(
+            (el) => (el.getAttribute("style") ?? "").split("rgb").length - 1,
+          ),
+        { timeout: 30000 },
+      )
+      .toBeGreaterThan(3);
+  });
+}
+
 test("the chart's strip on a phone is zoomed in to the hours, and a swipe moves the forecast's time", async ({
   page,
 }) => {

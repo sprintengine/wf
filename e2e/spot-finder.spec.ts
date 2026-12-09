@@ -1,7 +1,8 @@
 import {
   expect,
-  spotCard,
+  chosenName,
   siteNav,
+  openMenu,
   siteRow,
   SITE_ROW_TEXTS,
   SPOTS_KEY,
@@ -116,9 +117,7 @@ const useMyLocation = async (page: Page) => {
     return;
   }
   // Under that width the map has it too, over the dock; the list follows.
-  const map = page.locator("[data-view-switch]").getByRole("button", {
-    name: "Map",
-  });
+  const map = page.locator('[data-view-switch][data-view="map"]:visible');
   if (await map.count()) await map.click();
   await page
     .locator("[data-narrow-foot]")
@@ -128,15 +127,18 @@ const useMyLocation = async (page: Page) => {
 };
 /** Under the width for the list beside the map: the list, from the map. */
 const toList = async (page: Page) => {
-  const views = page.locator("[data-view-switch]");
-  // The switch is drawn only once the finder has its forecast, which can be
-  // after the page has loaded. Wait for it before reading which view it
-  // offers: read too soon, it is not there, and the list is never opened.
-  const button = views.getByRole("button", { name: /^(List|Map)$/ });
+  // The switch is one button: List among the buttons floating over the map,
+  // Map in the list's top bar. It is drawn only once the finder has its
+  // forecast, which can be after the page has loaded. Wait for it before
+  // reading which view it offers: read too soon, it is not there, and the
+  // list is never opened.
+  const button = page.locator("[data-view-switch]:visible");
   await expect(button).toBeVisible({ timeout: 30000 });
   // It names the view that it leads to: "list" while the map is shown.
   if ((await button.getAttribute("data-view")) === "list") await button.click();
-  await expect(views.getByRole("button", { name: "Map" })).toBeVisible();
+  await expect(
+    page.locator('[data-view-switch][data-view="map"]:visible'),
+  ).toBeVisible();
 };
 const cards = (page: Page) => page.locator("[data-spot-card]");
 /** The heart at the list's head: on, the favourites; off, the spots in view. */
@@ -390,7 +392,7 @@ test.describe("on a desktop", () => {
     expect(Math.abs(card.height - ghost.height)).toBeLessThan(4);
   });
 
-  test("a card opens the spot's page, its picture too; the top bar's Chart opens the full chart", async ({
+  test("a card opens the spot's page, its picture too; the menu's Chart opens the full chart", async ({
     page,
   }) => {
     await star(page, ["brandon", "keel"]);
@@ -415,14 +417,16 @@ test.describe("on a desktop", () => {
     await expect(
       cards(page).getByRole("link", { name: "Brandon Bay" }),
     ).toHaveAttribute("href", "/spot/brandon");
-    // No Full chart button on the map beside the list: the top bar has Chart.
+    // No Full chart button on the map beside the list, and no Chart in the
+    // top bar: the site menu has Chart.
     await expect(page.getByRole("button", { name: "Full chart" })).toHaveCount(
       0,
     );
-    await page
-      .locator("[data-top-bar]")
-      .getByRole("link", { name: "Chart" })
-      .click();
+    await expect(
+      page.locator("[data-top-bar]").getByRole("link", { name: "Chart" }),
+    ).toHaveCount(0);
+    await openMenu(page);
+    await siteRow(page, "Chart").click();
     await expect(page.locator('.workspace[data-chart="full"]')).toBeVisible({
       timeout: 30000,
     });
@@ -573,10 +577,8 @@ test.describe("on a desktop", () => {
     await expect(finder(page)).toHaveAttribute("data-scope", "near");
     await expect(heart(page)).toHaveAttribute("aria-pressed", "false");
     // Through the full chart and back, the address still names it.
-    await page
-      .locator("[data-top-bar]")
-      .getByRole("link", { name: "Chart" })
-      .click();
+    await openMenu(page);
+    await siteRow(page, "Chart").click();
     await expect(page).toHaveURL(/\/\?map$/);
     await page.goBack();
     await expect(page).toHaveURL(/\/\?tab=near$/);
@@ -1222,15 +1224,12 @@ test.describe("on a desktop", () => {
     await expect(page.locator("[data-chart-tools]")).toBeVisible({
       timeout: 30000,
     });
-    // A link to a spot on the chart is the full chart on it, its card
-    // beside its ring.
+    // A link to a spot on the chart is the full chart on it, the scrub bar
+    // naming it.
     await page.goto("/?spot=brandon");
-    await expect(spotCard(page).locator("[data-peek-open]")).toHaveText(
-      "Brandon Bay",
-      {
-        timeout: 30000,
-      },
-    );
+    await expect(chosenName(page)).toHaveText("Brandon Bay", {
+      timeout: 30000,
+    });
     await expect(page.locator("[data-chart-tools]")).toBeVisible();
   });
 });
@@ -1276,7 +1275,7 @@ test.describe("on a phone", () => {
     hasTouch: true,
   });
 
-  test("the top bar keeps the wordmark, the search, Map | List and the menu in one row", async ({
+  test("the list's top bar keeps the wordmark, the search, Map and the menu in one row", async ({
     page,
   }) => {
     await star(page, ["brandon"]);
@@ -1287,7 +1286,7 @@ test.describe("on a phone", () => {
     const [name, find, views, menu] = [
       (await mark.boundingBox())!,
       (await bar.getByRole("button", { name: "Search spots" }).boundingBox())!,
-      (await bar.locator(".nf-switch").boundingBox())!,
+      (await bar.locator("[data-view-switch]").boundingBox())!,
       (await bar.getByRole("button", { name: "Site menu" }).boundingBox())!,
     ];
     // In one row, in that order, all on the screen; light or dark is in the

@@ -11,7 +11,12 @@ import {
   saveSettings,
   scrubBar,
   settingsDialog,
-  spotCard,
+  chosenName,
+  stripWind,
+  stripWindStops,
+  chosenPlace,
+  stripRow,
+  stripTable,
   chooseUnits,
   settingChoice,
   steadyFrames,
@@ -49,11 +54,17 @@ async function openBar(page: Page, width = 1440, height = 900) {
   await steadyFrames(page);
 }
 
+/** The share of the stops along the strip's wind band that are the night's dark. */
+async function nightShare(page: Page) {
+  const stops = await stripWindStops(page);
+  return stops.filter((stop) => stop.night).length / Math.max(1, stops.length);
+}
+
 /** The chart with a spot chosen from it, as a tap on its light chooses it. */
 async function openSpot(page: Page, id = "brandon") {
   await openBar(page);
   await chooseSpot(page, id);
-  await expect(spotCard(page)).toBeVisible({ timeout: 30000 });
+  await expect(chosenPlace(page)).toBeVisible({ timeout: 30000 });
   // The tap flies the chart to the spot: let it land.
   await steadyFrames(page);
 }
@@ -153,10 +164,21 @@ test("the scrub bar is the chart's time alone: the hour over the playhead, the n
   await expect(bar).not.toContainText("have stars");
   await expect(bar.getByRole("button")).toHaveCount(0);
   await expect(bar.locator("table, tr")).toHaveCount(0);
-  // The strip: the night dark behind the hours, the hours gone faded
-  // behind the line at now, red and the strip's height, and the playhead.
+  // The strip: the day coloured with the wind and the night dark behind the
+  // hours, the hours gone faded behind the line at now, red and the strip's
+  // height, and the playhead.
   const strip = bar.locator(".sb-strip");
-  expect(await strip.locator(".ts-night").count()).toBeGreaterThan(0);
+  await expect(stripWind(page)).toHaveCount(1);
+  await expect
+    .poll(async () => {
+      const stops = await stripWindStops(page);
+      return [
+        stops.some((stop) => stop.night),
+        stops.some((stop) => !stop.night),
+      ];
+    })
+    .toEqual([true, true]);
+  await expect(strip.locator("[data-strip-night]")).toHaveCount(0);
   await expect(strip.locator(".ts-past")).toHaveCount(1);
   const now = strip.locator(".ts-now[data-now]");
   await expect(now).toHaveCount(1);
@@ -287,18 +309,19 @@ test("a tap on an hour glides the strip there", async ({ page }) => {
   await expect(timeSlider(page)).toHaveValue(String(opening() - 2));
 });
 
-test("a spot chosen is its card, not a week; a tap off lets it go, the time kept, and Back chooses it again", async ({
+test("a spot chosen is named in the scrub bar, with no week under the chart; a tap off lets it go, the time kept, and Back chooses it again", async ({
   page,
 }) => {
   await openSpot(page);
-  // No week under the chart for the spot: the bar is the time alone.
+  // No week under the chart for the spot: the bar is the time and the
+  // spot's forecast under its hours.
   await expect(scrubBar(page).locator("[data-curve], [data-lane]")).toHaveCount(
     0,
   );
-  await expect(spotCard(page)).toContainText("Brandon Bay");
+  await expect(chosenPlace(page)).toContainText("Brandon Bay");
   await timeSlider(page).fill(String(opening() + 12));
   await tapOff(page);
-  await expect(spotCard(page)).toHaveCount(0);
+  await expect(chosenPlace(page)).toHaveCount(0);
   await expect(page).not.toHaveURL(/spot=/);
   // The time is the one it had, and it still moves.
   await expect(timeSlider(page)).toHaveValue(String(opening() + 12));
@@ -306,11 +329,58 @@ test("a spot chosen is its card, not a week; a tap off lets it go, the time kept
   await expect(timeSlider(page)).toHaveValue(String(opening() + 13));
   // A step in the history like the choice: Back chooses it again.
   await page.goBack();
-  await expect(spotCard(page)).toContainText("Brandon Bay", {
+  await expect(chosenPlace(page)).toContainText("Brandon Bay", {
     timeout: 15000,
   });
 });
-test("the card beside the spot's ring opens its page at the hour in hand", async ({
+test("a chosen spot's forecast stands under the scrub bar's hours, and Close lets the spot go", async ({
+  page,
+}) => {
+  await openSpot(page);
+  // The spot's name and where it is, a small tag over the strip's left end.
+  const place = chosenPlace(page);
+  await expect(place).toContainText("Brandon Bay");
+  await expect(place).toContainText("Co. Kerry");
+  await expect(
+    scrubBar(page).locator("[data-scrub-place] + .sb-strip"),
+  ).toHaveCount(1);
+  // Under the hours, a row each for the stars, the wind's bearing, the wind
+  // and the gust, each named by a glyph at the strip's left end.
+  await expect(stripTable(page)).toBeVisible();
+  for (const row of ["stars", "from", "wind", "gust"])
+    await expect(stripRow(page, row)).toHaveCount(1);
+  const rows = await stripTable(page)
+    .locator("[data-row]")
+    .evaluateAll((els) => els.map((el) => el.getAttribute("data-row")));
+  const named = await scrubBar(page)
+    .locator(".st-key [data-row]")
+    .evaluateAll((els) => els.map((el) => el.getAttribute("data-row")));
+  expect(named).toEqual(rows);
+  // The wind is a figure for every third hour, along the whole strip.
+  const wind = stripRow(page, "wind").locator(".st-cell");
+  expect(await wind.count()).toBeGreaterThan(8);
+  for (const figure of await wind.allTextContents())
+    expect(figure).toMatch(/^\d+$/);
+  // Over the table the hours' line is slim and plain: the day is not
+  // coloured with the wind, and there are no night bands.
+  await expect(
+    scrubBar(page).locator("[data-strip-wind], [data-strip-night]"),
+  ).toHaveCount(0);
+  const line = (await scrubBar(page).locator(".ts-line").boundingBox())!;
+  expect(line.height).toBe(30);
+  const head = (await scrubBar(page).locator(".ts-head").boundingBox())!;
+  expect(head.height).toBeLessThanOrEqual(line.height);
+  // Close lets the spot go: the tag and the table go, and the strip is the
+  // area's wind again.
+  await place.getByRole("button", { name: "Close" }).click();
+  await expect(place).toHaveCount(0);
+  await expect(stripTable(page)).toHaveCount(0);
+  await expect(page).not.toHaveURL(/spot=/);
+  await expect(page.locator(".spot-marker.sel")).toHaveCount(0);
+  await expect(stripWind(page)).toHaveCount(1);
+});
+
+test("the chosen spot's name in the scrub bar opens its page at the hour in hand", async ({
   page,
 }) => {
   await openSpot(page);
@@ -318,23 +388,13 @@ test("the card beside the spot's ring opens its page at the hour in hand", async
     `/spot/brandon?at=${encodeURIComponent(sampleStrip[i].validTime)}`;
   const later = columnAt("2026-09-15T12:00:00Z");
   await timeSlider(page).fill(String(later));
-  // The card beside the chosen spot's ring (2026-11-14): its pointer at the
-  // ring, never over it or its arrow.
-  const card = page.locator('[data-spot-peek="brandon"]');
-  await expect(card).toBeVisible();
+  // The chosen spot is a ring, not a pill, and the chart has no card for
+  // it: its name stands in the scrub bar's line over the hours.
   const light = page.locator('.spot-marker.sel[data-spot-id="brandon"]');
   await expect(light.locator(".lt-pill")).toBeHidden();
-  const box = (await card.boundingBox())!;
-  for (const mark of [".lt-ring", ".lt-wind"]) {
-    const at = (await light.locator(mark).boundingBox())!;
-    expect(
-      box.x >= at.x + at.width ||
-        box.x + box.width <= at.x ||
-        box.y >= at.y + at.height ||
-        box.y + box.height <= at.y,
-    ).toBe(true);
-  }
-  const open = card.locator("[data-peek-open]");
+  await expect(page.locator("[data-spot-peek]")).toHaveCount(0);
+  const open = chosenName(page);
+  await expect(open).toHaveText("Brandon Bay");
   await expect(open).toHaveAttribute("href", at(later));
   await open.click();
   await expect(page).toHaveURL(
@@ -443,7 +503,8 @@ test("the hours after dark can be left out, from last light to first, and stay s
   const slider = timeSlider(page);
   // Round the clock unless the reader says otherwise, the night dark.
   await expect(slider).toHaveAttribute("max", String(sampleStrip.length - 1));
-  await expect(scrubBar(page).locator(".ts-night").first()).toBeAttached();
+  await expect.poll(() => nightShare(page)).toBeGreaterThan(0.25);
+  const roundTheClockNight = await nightShare(page);
   // Where each day begins along the strip: its name's place.
   const days = scrubBar(page).locator('.sb-strip [data-strip-figure="day"]');
   const dayLines = async () =>
@@ -457,9 +518,11 @@ test("the hours after dark can be left out, from last light to first, and stay s
   await hours.selectOption({ label: "Daylight only" });
   await expect(hours).toHaveValue("hide");
   await saveSettings(page);
-  // Nothing on the strip is night: none of it dark, and the days stand
-  // closer, side by side.
-  await expect(scrubBar(page).locator(".ts-night")).toHaveCount(0);
+  // Far less of the strip is the night's dark, and the days stand closer,
+  // side by side.
+  await expect
+    .poll(() => nightShare(page))
+    .toBeLessThan(roundTheClockNight / 2);
   await expect
     .poll(async () => {
       const lines = await dayLines();
@@ -521,7 +584,7 @@ test("the hours after dark can be left out, from last light to first, and stay s
   await openFromMenu(page, "Settings");
   await settingChoice(page, "Hours").selectOption({ label: "Day and night" });
   await saveSettings(page);
-  await expect(scrubBar(page).locator(".ts-night").first()).toBeAttached();
+  await expect.poll(() => nightShare(page)).toBeGreaterThan(0.25);
   await expect(slider).toHaveAttribute("max", String(sampleStrip.length - 1));
 });
 
@@ -529,7 +592,7 @@ test("the arrow keys step the hour as the page opens, with nothing clicked, and 
   page,
 }) => {
   await page.goto("/?spot=brandon");
-  await expect(spotCard(page)).toBeVisible({ timeout: 30000 });
+  await expect(chosenPlace(page)).toBeVisible({ timeout: 30000 });
   const start = await sliderAt(page);
   // Nothing has the focus: no hour has been chosen, nor the strip touched.
   expect(
@@ -584,7 +647,11 @@ test("units, the hours, the model and the spot page's blend are Settings', kept 
   page,
 }) => {
   await openSpot(page);
-  await expect(spotCard(page)).toContainText(/\d+\s*kn/);
+  // The wind under the hours, in knots at first: the figure where the strip
+  // begins, which is the same hour whatever the units.
+  const figure = stripRow(page, "wind").locator(".st-cell").first();
+  await expect(figure).toHaveText(/^\d+$/, { timeout: 30000 });
+  const knots = Number(await figure.textContent());
   // One place for all of it: Settings, from the site menu.
   await openFromMenu(page, "Settings");
   const settings = settingsDialog(page);
@@ -599,12 +666,15 @@ test("units, the hours, the model and the spot page's blend are Settings', kept 
   await expect(gfs).toBeEnabled({ timeout: 30000 });
   await gfs.uncheck();
   await saveSettings(page);
-  // The spot's card gives the wind in them.
-  await expect(spotCard(page)).toContainText("m/s");
-  await expect(spotCard(page)).not.toContainText(/\d\s*kn/);
+  // The spot's forecast gives the wind in them: about half the knots.
+  const inMetres = async () => Number(await figure.textContent());
+  await expect
+    .poll(async () => Math.abs((await inMetres()) - knots / 1.94384))
+    .toBeLessThanOrEqual(1);
   // Kept on reload.
   await page.reload();
-  await expect(spotCard(page)).toContainText("m/s", { timeout: 30000 });
+  await expect(figure).toHaveText(/^\d+$/, { timeout: 30000 });
+  expect(Math.abs((await inMetres()) - knots / 1.94384)).toBeLessThanOrEqual(1);
   await openFromMenu(page, "Settings");
   await expect(settingChoice(page, "Wind speed")).toHaveValue("m/s");
   await expect(
@@ -1022,7 +1092,7 @@ test("an open tab moves to a newer run and keeps the time it was showing", async
   );
   await page.clock.install({ time: SAMPLE_CLOCK });
   await page.goto("/?spot=brandon");
-  await expect(spotCard(page)).toBeVisible({ timeout: 30000 });
+  await expect(chosenPlace(page)).toBeVisible({ timeout: 30000 });
   // An hour ahead: one the clock has already overtaken would go back to now.
   const ahead =
     sampleStrip.findIndex((c) => c.time > SAMPLE_CLOCK.getTime()) + 3;
@@ -1043,7 +1113,7 @@ test("an open tab moves to a newer run and keeps the time it was showing", async
   );
   // The reader keeps the hour they were reading, and the spot.
   await expect(timeSlider(page)).toHaveAttribute("aria-valuetext", showing);
-  await expect(spotCard(page)).toContainText("Brandon Bay");
+  await expect(chosenPlace(page)).toContainText("Brandon Bay");
   expect(errors).toEqual([]);
 });
 
@@ -1068,7 +1138,7 @@ test("a tab whose run's tiles have gone moves to the run its pointer names now",
   await page.setViewportSize({ width: 800, height: 844 });
   await page.clock.install({ time: SAMPLE_CLOCK });
   await page.goto("/?spot=brandon");
-  await expect(spotCard(page)).toBeVisible({ timeout: 30000 });
+  await expect(chosenPlace(page)).toBeVisible({ timeout: 30000 });
   // The flight in to the spot over first: chosen on the way, the hour's tiles
   // were read for the wider view the camera passed through, the next bay's
   // among them.
@@ -1110,7 +1180,7 @@ test("a tab coming back lands on now, unless the reader chose a later hour", asy
   const afternoon = Date.parse("2026-09-14T09:00:00Z");
   await page.clock.install({ time: new Date(afternoon) });
   await page.goto("/?spot=brandon");
-  await expect(spotCard(page)).toBeVisible({ timeout: 30000 });
+  await expect(chosenPlace(page)).toBeVisible({ timeout: 30000 });
   const strip = stripAt(afternoon);
   const start = await sliderAt(page);
   expect(strip[start].time).toBeGreaterThanOrEqual(afternoon - 3600000);
@@ -1154,14 +1224,14 @@ test("a failed background check leaves the forecast alone and says nothing", asy
   );
   await page.clock.install({ time: SAMPLE_CLOCK });
   await page.goto("/?spot=brandon");
-  await expect(spotCard(page)).toBeVisible({ timeout: 30000 });
+  await expect(chosenPlace(page)).toBeVisible({ timeout: 30000 });
   const showing = (await timeSlider(page).getAttribute("aria-valuetext"))!;
   broken = true;
   await page.clock.fastForward("05:01");
   await page.clock.fastForward("05:01");
   await expect(page.locator(".frame-status")).toHaveCount(0);
   await expect(timeSlider(page)).toHaveAttribute("aria-valuetext", showing);
-  await expect(spotCard(page)).toBeVisible();
+  await expect(chosenPlace(page)).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -1272,6 +1342,40 @@ const SPOT_AT: Record<string, [number, number]> = {
 /** A point's coordinates as its mark names it, where no place does. */
 const COORDS = /\d+\.\d\d° [NS], \d+\.\d\d° [EW]/;
 
+test("a point tapped off a spot has the wind's rows under the hours, and no sea or sky", async ({
+  page,
+}) => {
+  await ringNotLoupe(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/?spot=dollymount");
+  await expect(page.locator(".spot-marker")).toHaveCount(149, {
+    timeout: 30000,
+  });
+  // The spot the link chose has a sky row, which the point will not.
+  await expect(stripRow(page, "sky")).toHaveCount(1, { timeout: 30000 });
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  await expect(chosenPlace(page)).toHaveCount(0);
+  // Out on the bay, off Poolbeg: not a riding place.
+  await tapAt(page, ["dollymount", "seapoint"], [53.33, -6.1]);
+  await expect(page.locator(".pick-mark .pick-lab")).toBeVisible();
+  // The scrub bar names the point, with no link to a spot's page.
+  await expect(chosenPlace(page)).toHaveText(/.+/, { timeout: 30000 });
+  await expect(chosenName(page)).toHaveCount(0);
+  // The wind's bearing, the wind and the gust, and none of a spot's rows.
+  for (const row of ["from", "wind", "gust"])
+    await expect(stripRow(page, row)).toHaveCount(1);
+  await expect(stripRow(page, "wind").locator(".st-cell").first()).toHaveText(
+    /^\d+$/,
+  );
+  for (const row of ["sea", "sky", "air", "tide"])
+    await expect(stripRow(page, row)).toHaveCount(0);
+  // Close lets the point go.
+  await chosenPlace(page).getByRole("button", { name: "Close" }).click();
+  await expect(page.locator(".pick-mark")).toHaveCount(0);
+  await expect(stripTable(page)).toHaveCount(0);
+});
+
 test("a point tapped off Dublin Bay is marked with its name, which opens its own page at the hour in hand", async ({
   page,
 }) => {
@@ -1283,22 +1387,27 @@ test("a point tapped off Dublin Bay is marked with its name, which opens its own
   await expect(page.locator(".spot-marker")).toHaveCount(149, {
     timeout: 30000,
   });
-  await expect(spotCard(page)).toContainText("Dollymount", { timeout: 30000 });
+  await expect(chosenPlace(page)).toContainText("Dollymount", {
+    timeout: 30000,
+  });
   await page.keyboard.press("Escape");
   await expect(page.locator(".map-canvas")).not.toHaveClass(/is-focus/);
   // And let go of: a tap with a spot chosen would only let go of it.
   await page.keyboard.press("Escape");
-  await expect(spotCard(page)).toHaveCount(0);
+  await expect(chosenPlace(page)).toHaveCount(0);
   // Out on the bay, off Poolbeg: not a riding place.
   await tapAt(page, ["dollymount", "seapoint"], [53.33, -6.1]);
   const name = page.locator(".pick-mark .pick-lab");
   await expect(name).toBeVisible();
   await expect(name).toHaveText(/.+/);
-  // No forecast for it under the chart: the bar is the time alone.
+  // No week for it under the chart. The scrub bar names the point, with no
+  // link, since its own name on the chart is the way to its page.
   const bar = scrubBar(page);
   await expect(
     bar.locator("[data-curve], [data-lane], [data-readout]"),
   ).toHaveCount(0);
+  await expect(chosenPlace(page)).toHaveText(/.+/, { timeout: 30000 });
+  await expect(chosenName(page)).toHaveCount(0);
   // A tap off it lets it go, leaving the chart alone.
   await tapOff(page);
   await expect(name).toHaveCount(0);

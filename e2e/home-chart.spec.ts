@@ -4,7 +4,8 @@ import {
   openMenu,
   scrubBar,
   siteRow,
-  spotCard,
+  chosenPlace,
+  stripRow,
   SPOTS_KEY,
   test,
   type Page,
@@ -50,11 +51,13 @@ const seen = (page: Page) =>
       );
     }).length;
   });
-/** The top bar over the list and the chart alike (ui/TopBar.tsx). */
+/** The top bar over the list (ui/TopBar.tsx); a whole-screen map has none. */
 const bar = (page: Page) => page.locator("[data-top-bar]");
-/** The bar's button to the full chart, on the list. */
-const mapButton = (page: Page) =>
-  bar(page).getByRole("link", { name: "Chart", exact: true });
+/** The way to the full chart from the finder: the site menu's Chart. */
+async function toChart(page: Page) {
+  await openMenu(page);
+  await siteRow(page, "Chart").click();
+}
 /**
  * On the full chart: its round buttons floating over it, the top bar put
  * away (the ruling of 2026-11-28).
@@ -241,7 +244,7 @@ test.describe("on a wide screen", () => {
     ).toBe(zoom);
   });
 
-  test("the top bar's Chart opens the same map over the whole screen, every spot and its own buttons; Back, the menu's Spot finder and Escape return to the list", async ({
+  test("the menu's Chart opens the same map over the whole screen, every spot and its own buttons; Back, the menu's Spot finder and Escape return to the list", async ({
     page,
   }) => {
     // Out to the full chart and back four times.
@@ -249,7 +252,7 @@ test.describe("on a wide screen", () => {
     await openHome(page);
     await mark(page);
     const open = async () => {
-      await mapButton(page).click();
+      await toChart(page);
       await expect(page).toHaveURL(/\/\?map$/);
       await expect(onChart(page)).toBeVisible();
       await expect(lights(page)).toHaveCount(149);
@@ -289,18 +292,20 @@ test.describe("on a wide screen", () => {
     await expect(onChart(page)).toBeVisible();
   });
 
-  test("on the full chart a spot opens its card, not a week; the menu's Spot finder takes the reader to the list", async ({
+  test("on the full chart a spot chosen is named in the scrub bar, with no week under the chart; the menu's Spot finder takes the reader to the list", async ({
     page,
   }) => {
     await openHome(page);
-    await mapButton(page).click();
+    await toChart(page);
     await expect(lights(page)).toHaveCount(149);
     await page.locator('.spot-marker[data-spot-id="brandon"]').click();
-    await expect(spotCard(page)).toContainText("Brandon Bay", {
+    await expect(chosenPlace(page)).toContainText("Brandon Bay", {
       timeout: 30000,
     });
     await expect(page).toHaveURL(/\/\?spot=brandon$/);
-    // The foot is the time alone: no week drawn under the chart.
+    // The foot is the time and the spot's forecast under its hours: no week
+    // is drawn under the chart.
+    await expect(stripRow(page, "wind")).toBeVisible();
     await expect(
       scrubBar(page).locator("[data-curve], [data-lane]"),
     ).toHaveCount(0);
@@ -314,7 +319,7 @@ test.describe("on a wide screen", () => {
     page,
   }) => {
     await openHome(page);
-    await mapButton(page).click();
+    await toChart(page);
     await expect(lights(page)).toHaveCount(149);
     await onChart(page).getByRole("button", { name: "Search spots" }).click();
     const find = onChart(page).getByRole("combobox", { name: "Search spots" });
@@ -324,7 +329,7 @@ test.describe("on a wide screen", () => {
       page.getByRole("listbox", { name: "Spots" }).getByRole("option").first(),
     ).toContainText("Keel Beach");
     await find.press("Enter");
-    await expect(spotCard(page)).toContainText("Keel Beach", {
+    await expect(chosenPlace(page)).toContainText("Keel Beach", {
       timeout: 30000,
     });
     await expect(page).toHaveURL(/\/\?spot=keel$/);
@@ -350,12 +355,12 @@ test.describe("on a wide screen", () => {
     await expect(scrubBar(page)).toHaveCount(0);
   });
 
-  test("a link to a spot opens the full chart on it with its card, and the menu's Spot finder goes on to the list", async ({
+  test("a link to a spot opens the full chart on it, named in the scrub bar, and the menu's Spot finder goes on to the list", async ({
     page,
   }) => {
     await star(page, ["brandon"]);
     await page.goto("/?spot=brandon");
-    await expect(spotCard(page)).toContainText("Brandon Bay", {
+    await expect(chosenPlace(page)).toContainText("Brandon Bay", {
       timeout: 30000,
     });
     await expect(onChart(page)).toBeVisible();
@@ -366,7 +371,7 @@ test.describe("on a wide screen", () => {
     // A step on, not back: Back is the chart on the spot again.
     await page.goBack();
     await expect(page).toHaveURL(/\/\?spot=brandon$/);
-    await expect(spotCard(page)).toContainText("Brandon Bay");
+    await expect(chosenPlace(page)).toContainText("Brandon Bay");
   });
 
   test("the locate button lists the spots round the rider, the heart turned off; the chart beside it shows the rider as a blue dot", async ({
@@ -628,7 +633,7 @@ test.describe("with the heart off, the list follows the map beside it", () => {
       .poll(async () => (await seen(page)) === (await pillsInside(page)))
       .toBe(true);
     const before = await headIds(page);
-    await mapButton(page).click();
+    await toChart(page);
     await expect(onChart(page)).toBeVisible();
     await rest(page);
     expect(await headIds(page)).toEqual(before);
@@ -856,7 +861,7 @@ test.describe("under the width for the chart beside the list", () => {
     page,
   }) => {
     await page.goto("/");
-    // The map first, the switch over its dock.
+    // The map first, with List among the buttons floating over its top.
     await expect(page.locator(".maplibregl-canvas")).toHaveCount(1, {
       timeout: 30000,
     });
@@ -864,10 +869,7 @@ test.describe("under the width for the chart beside the list", () => {
       "data-narrow-foot",
       "map",
     );
-    await page
-      .locator("[data-view-switch]")
-      .getByRole("button", { name: "List" })
-      .click();
+    await page.locator('[data-view-switch][data-view="list"]:visible').click();
     await expect(page.locator("[data-narrow-foot]")).toHaveAttribute(
       "data-narrow-foot",
       "list",
@@ -878,14 +880,14 @@ test.describe("under the width for the chart beside the list", () => {
     expect(await cards(page).count()).toBeLessThanOrEqual(30);
   });
 
-  test("the map first, and the bar's Chart to the full chart, the menu the way back", async ({
+  test("the map first, and the menu's Chart to the full chart, the menu the way back", async ({
     page,
   }) => {
     await star(page, ["brandon", "keel"]);
     await page.goto("/");
     await expect(cards(page)).toHaveCount(2, { timeout: 30000 });
     await expect(panel(page)).toBeVisible();
-    await mapButton(page).click();
+    await toChart(page);
     await expect(page).toHaveURL(/\/\?map$/);
     await expect(lights(page)).toHaveCount(149, { timeout: 30000 });
     await expect(onChart(page)).toBeVisible();
@@ -895,7 +897,11 @@ test.describe("under the width for the chart beside the list", () => {
     ).toHaveCount(0);
     await toFinder(page);
     await expect(page).toHaveURL(/\/$/);
-    await expect(mapButton(page)).toBeVisible();
+    // The finder's map again, with its List button and no Layers.
+    await expect(
+      page.locator('[data-view-switch][data-view="list"]:visible'),
+    ).toBeVisible();
+    await expect(layersButton(page)).toHaveCount(0);
   });
 });
 

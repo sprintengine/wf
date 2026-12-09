@@ -3,7 +3,9 @@ import { SAMPLE_CLOCK } from "./columns";
 
 /**
  * The finder under the width for the list beside the map (src/App.tsx
- * `narrow`): Map | List, the map first. On the map the best five spots in
+ * `narrow`): Map | List, the map first, with no top bar over it: the
+ * wordmark, the search, List and the site menu float over its top
+ * (src/App.tsx `mapTools`). On the map the best five spots in
  * view are pills and the rest beads; a pill tapped turns light and opens its
  * peek above the dock, a second tap opens the spot; a tap among close spots
  * peeks the nearest, with no list to choose from; a spot found by the search
@@ -18,8 +20,11 @@ test.use({
 const AFTERNOON = new Date(SAMPLE_CLOCK.getTime() - 7.5 * 3600000);
 
 const foot = (page: Page) => page.locator("[data-narrow-foot]");
+/** The button to the finder's other view: List over the map, Map in the list's top bar. */
 const switchTo = (page: Page, name: "Map" | "List") =>
-  page.locator("[data-view-switch]").getByRole("button", { name });
+  page.locator("[data-view-switch]:visible").filter({ hasText: name });
+/** The buttons floating over the top of a whole-screen map. */
+const tools = (page: Page) => page.locator("[data-chart-tools]");
 const pills = (page: Page) => page.locator(".spot-marker.lt-pilled");
 const peek = (page: Page) => page.locator("[data-spot-peek]");
 
@@ -44,7 +49,7 @@ async function openMap(page: Page) {
     .toBeGreaterThan(0);
 }
 
-test("on the narrowest phone the four chips, opened, still fit the dock, their words without icons", async ({
+test("on the narrowest phone the four chips, opened, stand one above the other over the dock, each its glyph and its word", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 640 });
@@ -53,10 +58,20 @@ test("on the narrowest phone the four chips, opened, still fit the dock, their w
   const chips = foot(page).locator("[data-map-field]");
   await expect(chips).toHaveCount(4, { timeout: 20000 });
   const dockBox = (await foot(page).locator(".map-dock").boundingBox())!;
+  let above = 0;
   for (const chip of await chips.all()) {
     const box = (await chip.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(dockBox.x);
     expect(box.x + box.width).toBeLessThanOrEqual(dockBox.x + dockBox.width);
-    await expect(chip.locator("svg")).toBeHidden();
+    // Each under the one before it, and all of them over the row of hours.
+    expect(box.y).toBeGreaterThanOrEqual(above);
+    expect(box.y + box.height).toBeLessThanOrEqual(dockBox.y);
+    above = box.y + box.height;
+    await expect(chip.locator("svg").first()).toBeVisible();
+    await expect(chip.locator(".md-word")).toBeVisible();
+    expect(await chip.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+      true,
+    );
   }
 });
 
@@ -68,11 +83,12 @@ test("the map opens first, then the list, which has no dock", async ({
   await expect(switchTo(page, "List")).toBeVisible();
   await expect(switchTo(page, "Map")).toHaveCount(0);
   await expect(page.locator(".maplibregl-canvas")).toBeVisible();
-  // The dock is one row a control's height: the field that is on as one
-  // round button, Tide's at first, and the strip of hours beside it with
-  // the hour in words on its playhead. No play, no day arrows (the list's
-  // head steps the days), no legend until a field is chosen, no zoom
-  // buttons, and the map's own locate button.
+  // The dock is one row a control's height, the strip of hours with the
+  // hour in words on its playhead. Over its right end stand the map's own
+  // locate button and, under it, the field that is on as one round button,
+  // Wind's at first. No play, no day arrows (the list's head steps the
+  // days), and no zoom buttons. The legend stands over the row for a moment
+  // as the map opens, and goes.
   const hours = foot(page).locator("[data-time-strip]");
   await expect(hours).toBeVisible();
   await expect(hours.getByRole("button")).toHaveCount(0);
@@ -80,7 +96,7 @@ test("the map opens first, then the list, which has no dock", async ({
     0,
   );
   const fold = foot(page).locator("[data-map-fold]");
-  await expect(fold).toHaveAttribute("data-map-fold", "tide", {
+  await expect(fold).toHaveAttribute("data-map-fold", "wind", {
     timeout: 20000,
   });
   await expect(foot(page).locator("[data-map-field]")).toHaveCount(0);
@@ -90,18 +106,28 @@ test("the map opens first, then the list, which has no dock", async ({
   const trackBox = (await foot(page)
     .locator("[data-hour-track]")
     .boundingBox())!;
-  expect(trackBox.x).toBeGreaterThanOrEqual(foldBox.x + foldBox.width);
-  expect(trackBox.width).toBeGreaterThanOrEqual(390 - 2 * 8 - 44 - 12);
+  // The round button is over the row's right end, and the hours have the
+  // whole row.
+  expect(foldBox.y + foldBox.height).toBeLessThanOrEqual(dockBox.y);
+  expect(
+    Math.abs(foldBox.x + foldBox.width - (dockBox.x + dockBox.width)),
+  ).toBeLessThanOrEqual(2);
+  const locateBox = (await foot(page)
+    .getByRole("button", { name: "Use my location" })
+    .boundingBox())!;
+  expect(locateBox.y + locateBox.height).toBeLessThanOrEqual(foldBox.y);
+  expect(trackBox.width).toBeGreaterThanOrEqual(dockBox.width - 24);
   expect(trackBox.height).toBeGreaterThanOrEqual(44);
-  await expect(page.locator(".map-legend")).toHaveCount(0);
-  // Pressed, the button opens the four chips along the row in the hours'
-  // place, Wind, Waves (once the page is idle), Weather and Tide, every one
-  // inside the dock and none cut short, and the legend over them.
+  await expect(page.locator(".map-legend")).toHaveCount(0, { timeout: 8000 });
+  // Pressed, the button opens the four chips in its place, one above the
+  // other: Wind, Waves (once the page is idle), Weather and Tide, every one
+  // inside the dock's width and none cut short. The hours stay under them.
   await openChips(page);
   const chips = foot(page).locator("[data-map-field]");
   await expect(chips).toHaveCount(4, { timeout: 20000 });
-  await expect(chips.last()).toHaveAttribute("aria-pressed", "true");
-  await expect(hours).toBeHidden();
+  await expect(chips.first()).toHaveAttribute("aria-pressed", "true");
+  await expect(hours).toBeVisible();
+  await expect(fold).toHaveCount(0);
   for (const chip of await chips.all()) {
     const box = (await chip.boundingBox())!;
     expect(box.x).toBeGreaterThanOrEqual(dockBox.x);
@@ -110,19 +136,19 @@ test("the map opens first, then the list, which has no dock", async ({
       true,
     );
   }
+  await expect(page.locator(".map-legend")).toHaveCount(0);
+  // Choosing one closes them: the button is back and is the field chosen,
+  // and its legend stands over the row for a moment and goes.
+  await chips.nth(1).tap();
+  await expect(fold).toHaveAttribute("data-map-fold", "waves");
+  await expect(foot(page).locator("[data-map-field]")).toHaveCount(0);
   await expect(page.locator('[data-map-key="over"] .map-legend')).toBeVisible();
-  // Choosing one closes them: the hours are back, the button is the field
-  // chosen, and its legend stays a moment and goes.
-  await chips.first().tap();
-  await expect(fold).toHaveAttribute("data-map-fold", "wind");
-  await expect(hours).toBeVisible();
-  await expect(page.locator('[data-map-legend="wind"]')).toBeVisible();
   await expect(page.locator(".map-legend")).toHaveCount(0, { timeout: 8000 });
   // And Escape closes them with nothing chosen.
   await openChips(page);
   await page.keyboard.press("Escape");
   await expect(foot(page).locator("[data-map-field]")).toHaveCount(0);
-  await expect(fold).toHaveAttribute("data-map-fold", "wind");
+  await expect(fold).toHaveAttribute("data-map-fold", "waves");
   await expect(page.getByRole("button", { name: "Zoom in" })).toHaveCount(0);
   await expect(
     foot(page).getByRole("button", { name: "Use my location" }),
@@ -143,8 +169,9 @@ test("the map opens first, then the list, which has no dock", async ({
   await page.waitForTimeout(600);
   expect(await pilled(page)).toEqual(before);
 
-  // The list: the head and the cards; the switch in the top bar and the chips
-  // stay where they were, and the hours go, the cards having them.
+  // The list: the head and the cards, under the top bar, with Map in the
+  // bar where List stood over the map. The dock goes with its hours and its
+  // fields, the cards having them.
   const switchBox = (await switchTo(page, "List").boundingBox())!;
   await switchTo(page, "List").tap();
   await expect(foot(page)).toHaveAttribute("data-narrow-foot", "list");
@@ -168,7 +195,8 @@ test("the map opens first, then the list, which has no dock", async ({
   expect(switchAfter.y + switchAfter.height).toBeLessThanOrEqual(
     bar.y + bar.height,
   );
-  expect(Math.abs(switchAfter.x - switchBox.x)).toBeLessThan(2);
+  // Map stands in the bar about where List stood over the map.
+  expect(Math.abs(switchAfter.x - switchBox.x)).toBeLessThan(12);
   // The heart off, the list is the spots the map showed.
   expect(await page.locator("[data-spot-card]").count()).toBeLessThanOrEqual(
     30,
@@ -184,10 +212,19 @@ test("a phone's full chart is the menu's alone, and the menu leads back to the f
   await page.goto("/");
   await expect(switchTo(page, "List")).toBeVisible();
   const bar = page.locator("[data-top-bar]");
-  // The top bar keeps Map | List: no Chart and no Spots in it.
-  await expect(bar.getByRole("link", { name: "Chart" })).toHaveCount(0);
-  await expect(bar.locator('a[data-view-switch="spots"]')).toHaveCount(0);
-  await bar.getByRole("button", { name: "Site menu" }).tap();
+  // The map has the screen, with no top bar: the wordmark, the search, List
+  // and the site menu float over it, and there is no Chart button among them.
+  await expect(bar).toBeHidden();
+  await expect(
+    tools(page).getByRole("link", { name: "wingfoil.ie, the Spot finder" }),
+  ).toBeVisible();
+  for (const name of ["Search spots", "List", "Site menu"])
+    await expect(tools(page).getByRole("button", { name })).toBeVisible();
+  await expect(tools(page).getByRole("button", { name: "Layers" })).toHaveCount(
+    0,
+  );
+  await expect(tools(page).getByText("Chart", { exact: true })).toHaveCount(0);
+  await tools(page).getByRole("button", { name: "Site menu" }).tap();
   await expect(
     page.getByRole("link", { name: "Take the tour", exact: true }),
   ).toHaveCount(0);
@@ -196,14 +233,13 @@ test("a phone's full chart is the menu's alone, and the menu leads back to the f
   await expect(page.locator('.workspace[data-chart="full"]')).toBeVisible({
     timeout: 30000,
   });
-  // The chart alone: no top bar, no Map | List, no zoom; its search, Layers
-  // and menu round buttons over it.
+  // The chart alone: no top bar, no Map | List, no zoom; the wordmark, the
+  // search, Layers and the menu float over it.
   await expect(bar).toBeHidden();
   await expect(page.locator("[data-view-switch]:visible")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Zoom in" })).toHaveCount(0);
-  const tools = page.locator("[data-chart-tools]");
   for (const name of ["Search spots", "Layers", "Site menu"])
-    await expect(tools.getByRole("button", { name })).toBeVisible();
+    await expect(tools(page).getByRole("button", { name })).toBeVisible();
   // The chart's spots are rings, not the map's pills and beads (2026-11-14).
   await expect(page.locator(".spot-marker")).toHaveCount(149);
   await expect(page.locator(".spot-marker.pending")).toHaveCount(0, {
@@ -215,12 +251,14 @@ test("a phone's full chart is the menu's alone, and the menu leads back to the f
   await expect(page.locator(".spot-marker.lt-pilled")).toHaveCount(0);
   await expect(page.locator(".spot-marker.lt-bead")).toHaveCount(0);
   // The menu's Spot finder takes the rider back to the finder.
-  await tools.getByRole("button", { name: "Site menu" }).tap();
+  await tools(page).getByRole("button", { name: "Site menu" }).tap();
   await page.getByRole("link", { name: "Spot finder", exact: true }).tap();
   await expect(page).toHaveURL(/\/$/);
   await expect(page.locator('.workspace[data-chart="full"]')).toHaveCount(0);
-  await expect(bar).toBeVisible();
   await expect(switchTo(page, "List")).toBeVisible();
+  await expect(tools(page).getByRole("button", { name: "Layers" })).toHaveCount(
+    0,
+  );
   // A link to a spot on the chart, from elsewhere, opens the spot's own page.
   await page.goto("/?spot=keel");
   await expect(page).toHaveURL(/\/spot\/keel/);
@@ -362,10 +400,7 @@ test("a spot found by the search is flown to, its pill light, its peek open", as
   page,
 }) => {
   await openMap(page);
-  await page
-    .locator("[data-top-bar]")
-    .getByRole("button", { name: "Search spots" })
-    .tap();
+  await tools(page).getByRole("button", { name: "Search spots" }).tap();
   await page.getByRole("combobox", { name: "Search spots" }).fill("keel");
   await page
     .getByRole("listbox", { name: "Spots" })

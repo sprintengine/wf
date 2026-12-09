@@ -1386,8 +1386,8 @@ changes, never through a scrub, so they hold still while what they say moves.
 Every other spot is a bead, and no spot's name stands on the full chart either.
 A pill tapped turns light and stays a pill: on the phone a peek opens over the
 dock with the spot's wind, waves, weather, tide and stars, and a second tap
-opens the spot; on the chart a card stands beside the pill, a small pointer at
-it and never over it, as the scrub bar opens below (force5/src/cardPlace.ts).
+opens the spot; on the chart the scrub bar becomes the spot's forecast
+(2026-12-09, below), and the chart has no card.
 A tap among close spots means the nearest of them, finger or mouse: there is
 no "Spots here" list to choose from. A spot chosen in the search is flown to, given its light
 pill and chosen: beside the list its card is outlined and brought into view,
@@ -2049,3 +2049,58 @@ through a little (`--map-float`, with a blur behind it).
   pill: the underline says they can be pressed.
 
 The owner saw it as a mock-up and chose it ("let's build this").
+
+**2026-12-09 — Floating controls on a whole-screen map, the wind on the strip
+of hours, and a forecast table on the chart.** The owner looked at the slim
+foot on the live site the same day and asked for more. This entry changes
+parts of the one above.
+
+- **No top bar over a whole-screen map.** On the finder's map, where it has
+  the screen (a phone, a tablet), and on the full chart, the wordmark stands
+  on its own pill at the top left with the search beside it, and the List (or
+  the chart's Layers) and the site menu at the top right. The Chart button is
+  out of the bar: the chart is reached from the menu. Beside the list on a
+  desk's screen the bar stays, and so it does on pages that scroll.
+- **The fields are one round button, at every width.** It stands over the
+  row's right end, under the locate button, and opens the four fields one
+  above the other. The owner did not want them left of the hours at any
+  width, so the fold under 520 px is now the only form, and the hours have
+  the whole row. The finder opens on Wind.
+- **The legend is upright and not in the row.** The owner: the foot is the
+  time's. Each ramp stands upright, its least at the foot, its unit over it
+  and its figures beside it (`src/MapScales.tsx`). On the finder it stands
+  over the row's left end for about three seconds as the map opens and after
+  a field is chosen, then goes, at every width. On the chart it stays, at the
+  left over the model's name.
+- **The strip's day is the wind.** The owner: the lit day read as a wind
+  forecast, and was only the daylight. The day's hours are now coloured with
+  the wind on the map's own scale, and the dark is the night
+  (`src/stripWind.ts`). With a spot's peek open it is that spot's wind. With
+  none, it is the middle wind of the spots the map shows. It was proposed
+  that the spot be named on the strip; the owner ruled that out, since a
+  rider reads it as the area's wind. The chart's strip is coloured the same
+  way while no place is chosen there.
+- **The chart's bar is the chosen place's forecast.** With a spot or a point
+  chosen, a table stands under the hours and slides with them
+  (`src/StripTable.tsx`): a column for every third hour, and rows for the
+  stars, the wind's bearing, the wind and the gust on the wind's colours, the
+  sea, the sky, the air, and the tide's curve with its high and low waters.
+  Each row is named by a glyph at the strip's left end. A point off a spot
+  has the wind's rows alone. The place's name is a small tag over the bar's
+  left end, as wide as its words, and not a bar of its own. With a table the
+  bar runs to the screen's edges and its foot, round at its top alone, so
+  that no room round it is wasted. Over a table the
+  hours' line is slim (30 px) and plain, with no day and night: the table
+  scrolls with it and says the rest. The playhead is the hours' height, and a
+  soft band an hour wide stands behind the figures at the time. This reverses "the chart is the
+  chart alone" of 2026-11-28 for a chosen place: it was put to the owner that
+  the table show only when a place is chosen, and that was agreed. The card
+  beside a chosen spot's ring is gone, and the phone's peek on the chart with
+  it. The owner also raised letting the rider choose the rows; that is not
+  built.
+- **The chosen spot's ring** is much the largest on the chart. A glow round
+  it was tried and the owner did not like it: bigger is enough.
+- **A phone's chart opens on Ireland alone,** the whole coast in view, with
+  no Atlantic to its west: there is no width for it.
+- **The depth contours have a soft shadow** a little to their south
+  (`--map-shade`), so the sea bed reads as steps down.

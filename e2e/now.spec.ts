@@ -2,6 +2,7 @@ import {
   barWhen,
   expect,
   scrubBar,
+  stripWindStops,
   test,
   timeSlider,
   type Page,
@@ -115,9 +116,10 @@ test("at night the strip opens on the hour now, a night column of its own", asyn
   // 22:00 Irish time on the Sunday. The strip used to cut the night out and
   // open on Monday 07:00, with the selected line drawn there.
   const night = Date.parse(harmonie.runTime) + 8 * 3600000;
-  // The night is the middle of Ireland's, hatched along the strip.
+  // With no place chosen the strip's day is coloured with the wind, and the
+  // night is the dark between.
   await page.clock.setFixedTime(new Date(night));
-  await page.goto("/?spot=brandon");
+  await page.goto("/?map");
   const slider = timeSlider(page);
   await expect(slider).toHaveAttribute("aria-valuetext", "Sun 13 Sept, 22:00", {
     timeout: 30000,
@@ -129,18 +131,21 @@ test("at night the strip opens on the hour now, a night column of its own", asyn
   await expect(barWhen(page)).toHaveText("Sun 13 22:00");
   // And the playhead stands in the night's dark.
   const x = await headAt(page);
-  const nights = await strip(page)
-    .locator(".ts-night")
-    .evaluateAll((stretches) =>
-      stretches.map((el) => {
-        const style = (el as HTMLElement).style;
-        return [
-          parseFloat(style.left),
-          parseFloat(style.left) + parseFloat(style.width),
-        ];
-      }),
-    );
-  expect(nights.some(([from, to]) => from < x && x < to)).toBe(true);
+  // Once the spots are rated, some of the strip is the day's wind, and the
+  // stops either side of the playhead are both the night's.
+  await expect
+    .poll(
+      async () => (await stripWindStops(page)).some((stop) => !stop.night),
+      {
+        timeout: 30000,
+      },
+    )
+    .toBe(true);
+  const stops = await stripWindStops(page);
+  const before = stops.filter((stop) => stop.x <= x).at(-1);
+  const after = stops.find((stop) => stop.x >= x);
+  expect(before?.night).toBe(true);
+  expect(after?.night).toBe(true);
 });
 
 test("a red line is ruled at the time now, between the hours, and writes nothing by it", async ({

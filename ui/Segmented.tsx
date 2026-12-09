@@ -32,9 +32,11 @@ export const segmentedStyles = tv({
       // A question with a few answers, across the width it is given.
       lg: { item: "h-9.5 px-4 text-prose" },
     },
-    // Across the whole width it is given, each option an equal share.
+    // Across the whole width it is given, each option an equal share. The
+    // share is the width, so the padding is only the least a word keeps
+    // each side: five short words fit a 320 px phone.
     full: {
-      true: { base: "flex w-full", item: "flex-1 basis-0" },
+      true: { base: "flex w-full", item: "flex-1 basis-0 px-2" },
     },
   },
   defaultVariants: { size: "md" },

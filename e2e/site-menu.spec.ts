@@ -433,7 +433,7 @@ test("a direct load of a community URL renders the community and its menu", asyn
   await expect(row(page, "Community")).toHaveAttribute("aria-current", "page");
 });
 
-test("at 390px the menu shares the top bar's row without wrapping or scrolling", async ({
+test("at 390px the menu shares a row with the map's other floating buttons, without wrapping or scrolling", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -445,19 +445,25 @@ test("at 390px the menu shares the top bar's row without wrapping or scrolling",
         document.documentElement.clientWidth,
     );
 
-  // The top bar: the name, the search, Map | List and the menu on one row,
-  // the menu at the far right.
-  const bar = page.locator("[data-top-bar]");
+  // The map has the screen, with no top bar. Over its top float the name,
+  // the search, List and the menu on one row, the menu at the far right.
+  await expect(page.locator("[data-top-bar]")).toBeHidden();
+  const tools = page.locator("[data-chart-tools]");
+  await expect(tools.locator("[data-view-switch]")).toBeVisible({
+    timeout: 30000,
+  });
   const menu = (await trigger(page).boundingBox())!;
-  const brand = (await bar.getByText("wingfoil.ie").boundingBox())!;
-  const search = (await bar
+  const brand = (await tools.getByText("wingfoil.ie").boundingBox())!;
+  const search = (await tools
     .getByRole("button", { name: "Search spots" })
     .boundingBox())!;
+  const list = (await tools.locator("[data-view-switch]").boundingBox())!;
   expect(
     Math.abs(menu.y + menu.height / 2 - (brand.y + brand.height / 2)),
   ).toBeLessThan(4);
   expect(brand.x + brand.width).toBeLessThanOrEqual(search.x);
-  expect(search.x + search.width).toBeLessThanOrEqual(menu.x);
+  expect(search.x + search.width).toBeLessThanOrEqual(list.x);
+  expect(list.x + list.width).toBeLessThanOrEqual(menu.x);
   expect(menu.x + menu.width).toBeLessThanOrEqual(390);
   expect(await overflow()).toBeLessThanOrEqual(0);
 

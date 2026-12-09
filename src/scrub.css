@@ -263,10 +263,21 @@
    tall as its rows. */
 .time-strip.has-under {
   height: auto;
-  border-radius: 18px;
+  border-radius: 18px 18px 0 0;
+  padding-bottom: env(safe-area-inset-bottom);
 }
 .time-strip.has-under .ts-scroll {
-  border-radius: 18px;
+  border-radius: 18px 18px 0 0;
+}
+/* With a forecast under its hours the bar runs to the screen's edges and its
+   foot, round at its top alone, as a sheet that has come up from the foot:
+   the room a floating pill leaves round itself is the forecast's. Its
+   place's tag keeps the bar's old inset. */
+.scrub:has(.has-under) {
+  margin: 0;
+}
+.scrub:has(.has-under) .sb-place {
+  margin-left: 12px;
 }
 .strip-table {
   position: relative;

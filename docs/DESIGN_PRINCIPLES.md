@@ -2087,7 +2087,9 @@ parts of the one above.
   sea, the sky, the air, and the tide's curve with its high and low waters.
   Each row is named by a glyph at the strip's left end. A point off a spot
   has the wind's rows alone. The place's name is a small tag over the bar's
-  left end, as wide as its words, and not a bar of its own. Over a table the
+  left end, as wide as its words, and not a bar of its own. With a table the
+  bar runs to the screen's edges and its foot, round at its top alone, so
+  that no room round it is wasted. Over a table the
   hours' line is slim (30 px) and plain, with no day and night: the table
   scrolls with it and says the rest. The playhead is the hours' height, and a
   soft band an hour wide stands behind the figures at the time. This reverses "the chart is the

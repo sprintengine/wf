@@ -838,6 +838,12 @@
 .ld-ai .ai-stage {
   min-height: min(100svh, 860px);
 }
+/* On its own page the scene's Replay is pinned to the window's corner. Here
+   the scene is one section of several, so Replay keeps to that section's
+   corner and goes with it, and never stands over another section. */
+.ld-ai .ai-replay {
+  position: absolute;
+}
 
 /* The footer. */
 .ld-foot {

@@ -822,11 +822,44 @@
   object-position: 50% 100%;
   transition: opacity 1.1s ease;
 }
+/* The low water picture lies over the high water one and comes in through a
+   mask in two parts. The map dissolves, so the water is seen to drain. The
+   foot, which holds the hour and its scale, changes in one step half way
+   through: dissolved, the hours of one picture lay on those of the other. */
+@property --ld-tide-map {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --ld-tide-foot {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
 .ld-tide img + img {
-  opacity: 0;
+  --ld-tide-cut: 77.5%;
+  mask-image: linear-gradient(
+    to bottom,
+    color-mix(
+        in srgb,
+        var(--color-landing-night) calc(var(--ld-tide-map) * 100%),
+        transparent
+      )
+      var(--ld-tide-cut),
+    color-mix(
+        in srgb,
+        var(--color-landing-night) calc(var(--ld-tide-foot) * 100%),
+        transparent
+      )
+      var(--ld-tide-cut)
+  );
+  transition:
+    --ld-tide-map 1.1s ease,
+    --ld-tide-foot 0s 0.55s;
 }
 .ld-tide.is-low img + img {
-  opacity: 1;
+  --ld-tide-map: 1;
+  --ld-tide-foot: 1;
 }
 
 /* The AI page's own stage stands in as a section (ai/web/AiStage). It needs
@@ -837,6 +870,12 @@
 }
 .ld-ai .ai-stage {
   min-height: min(100svh, 860px);
+}
+/* On its own page the scene's Replay is pinned to the window's corner. Here
+   the scene is one section of several, so Replay keeps to that section's
+   corner and goes with it, and never stands over another section. */
+.ld-ai .ai-replay {
+  position: absolute;
 }
 
 /* The footer. */

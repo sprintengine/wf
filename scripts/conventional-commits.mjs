@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Every pull request's title, and every commit in it, is a Conventional Commit
 // (https://www.conventionalcommits.org): `type(scope)!: summary`. Pull requests
-// are squash-merged with their title as the commit, so the title is what lands
-// on main. Merge commits (bringing main into a branch) are left alone.
+// are merged with a merge commit, so every commit lands on main as it was
+// written. Merge commits themselves are left alone.
 //
 //   node scripts/conventional-commits.mjs --title "feat(spot): ..." --range origin/main..HEAD
 //

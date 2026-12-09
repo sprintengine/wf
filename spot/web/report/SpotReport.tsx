@@ -431,7 +431,11 @@ const styles = tv({
     sheetName: "inline-flex items-center gap-3",
     sheetNoGlyph: "inline-block size-4.5 shrink-0",
     // The tide switch, small, over the picture's corner.
-    tideSwitch: "absolute top-2 left-2 z-1 shadow-float",
+    tideSwitch: "absolute top-2 left-2 z-1 overflow-visible shadow-float",
+    // A small switch of two short words never scrolls, so it does not clip:
+    // clipped, the kit's reach over and under each option on a touch screen
+    // was cut back to the well, and a thumb had 32px to hit, not 46.
+    shortSwitch: "overflow-visible",
     gd: "rounded-surface bg-sunken on-card p-4 wide:px-5",
     gdHead: "m-0 mb-1.5 font-body text-prose font-semibold text-ink",
     gdText: "m-0 font-body text-prose text-ink-2",
@@ -904,6 +908,7 @@ export function SpotReport({
     <Segmented
       aria-label="View"
       size="sm"
+      className={s.shortSwitch()}
       value={view}
       onChange={(v) => {
         setView(v);

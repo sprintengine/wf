@@ -560,6 +560,9 @@ function ListPart({ draft, setDraft, unit }: PartProps & { unit: UnitScale }) {
 /** The wind scale's ends, in knots: past the highest top a handle can reach. */
 const SCALE_FROM = 0;
 const SCALE_TO = 50;
+/** How far "no stars past here" may run past the scale's end, in pixels: the
+ *  narrowest margin the scale has at its right (src/settings.css). */
+const NONE_SPARE = 8;
 /** A tick every this many of the rider's unit. */
 const TICK: Record<Units, number> = {
   kn: 5,
@@ -652,10 +655,20 @@ function WindRange({
   // On a narrow scale, every other tick is labelled, so the figures never touch.
   const sparse = width > 0 && width / ticks.length < 44;
   const muchLeft = Math.min(x(wind.max) + 24, width - labels.much);
-  const noneLeft = Math.min(x(wind.max) + 6, width - labels.none);
   // The stars by steady wind, a run of one count at a time, each run from
   // half a knot before its first to half a knot past its last.
   const runs = starRuns(wind, SCALE_TO).filter((r) => r.stars);
+  // "no stars past here" starts clear of the last run of stars. On a narrow
+  // scale that takes it a little way into the margin at the right, and where
+  // even the margin has no room for it, it is not shown.
+  const starsEnd = runs.length
+    ? x(Math.min(SCALE_TO, runs[runs.length - 1].to + 0.5))
+    : 0;
+  const noneLeft = Math.max(
+    starsEnd + 4,
+    Math.min(x(wind.max) + 6, width - labels.none),
+  );
+  const noneFits = noneLeft + labels.none <= width + NONE_SPARE;
   return (
     <div className="st-range" ref={host}>
       <div className="st-track">
@@ -763,7 +776,14 @@ function WindRange({
             </i>
           );
         })}
-        <span className="st-strip-none" ref={none} style={{ left: noneLeft }}>
+        <span
+          className="st-strip-none"
+          ref={none}
+          style={{
+            left: noneLeft,
+            visibility: noneFits ? undefined : "hidden",
+          }}
+        >
           no stars past here
         </span>
       </div>

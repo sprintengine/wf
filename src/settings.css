@@ -676,7 +676,10 @@
       "list upwind"
       "shore upwind"
       "blend blend";
-    grid-template-rows: auto auto 1fr auto;
+    /* The third row is never shorter than what stands in it. A part that
+       spans a plain `1fr` row has no least height of its own, so in a dialog
+       that scrolls the upwind picture's readout ran down over the models. */
+    grid-template-rows: auto auto minmax(min-content, 1fr) auto;
     gap: 0 48px;
     align-items: start;
   }

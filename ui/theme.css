@@ -1144,6 +1144,22 @@
   --color-glow-tide-ink: #5cb8e6;
 }
 
+/* ==== map foot ===========================================================
+   What floats at the map's foot (src/MapDock.tsx, src/TimeStrip.tsx): the
+   ground the map shows through a little, and the strip of hours' day and
+   night. The day is the sky's pale blue and the night a deep one, so the
+   two are never taken for a field's colours. */
+:root {
+  --map-float: #ffffffd9;
+  --strip-day: #cfe7fa;
+  --strip-night: #aab3cc;
+}
+:root[data-theme="dark"] {
+  --map-float: #0c0c0ed1;
+  --strip-day: #7fbcec66;
+  --strip-night: #070a16;
+}
+
 /* ==== landing ============================================================
    The landing page (landing/web/LandingApp.tsx, landing/web/landing.css),
    which a first-time visitor is shown at `/`. It is the one page that is

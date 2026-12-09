@@ -118,6 +118,7 @@ import { saveChartCentre } from "./lastView";
 import { InfoPop } from "./InfoPop";
 import MapDock from "./MapDock";
 import TimeStrip from "./TimeStrip";
+import { dayNights } from "../force5/src/sun";
 import { hourWords, nearestIndex } from "./stripHours";
 import useRunRefresh, {
   loadNewerRun,
@@ -2863,6 +2864,16 @@ export default function App() {
       .filter((column) => !dates || dates.includes(column.date))
       .map((column) => column.time);
   }, [strip, finderDays]);
+  // The night's stretches behind the strip's hours, over the middle of
+  // Ireland: the map is an area's, not one spot's.
+  const finderNights = useMemo(() => {
+    const first = finderStops[0];
+    const last = finderStops[finderStops.length - 1];
+    if (first === undefined || last === undefined) return [];
+    return dayNights(53.4, -7.9, new Date(first), new Date(last)).map(
+      (night) => ({ from: night.from.getTime(), to: night.to.getTime() }),
+    );
+  }, [finderStops]);
   const finderAt =
     finderShown === null || !finderStops.length
       ? -1
@@ -2889,7 +2900,6 @@ export default function App() {
       offered={offered}
       note={legendNote}
       onField={chooseField}
-      phone={phone || !split}
     >
       {finderAt >= 0 && (
         <TimeStrip
@@ -2897,6 +2907,7 @@ export default function App() {
           at={finderAt}
           now={clockNow}
           onPick={pickFinderStop}
+          nights={finderNights}
           readout={(time) =>
             hourWords(Math.round(time / 3600000) * 3600000, clockNow)
           }
@@ -2904,7 +2915,6 @@ export default function App() {
             label: "Hour",
             valueText: (time) => hourWords(time, clockNow),
           }}
-          className="md-hours"
         />
       )}
     </MapDock>

@@ -86,12 +86,11 @@ async function chartAlone(page: Page, touch: number) {
   await expect(scrubBar(page)).not.toContainText("spots have stars");
   await expect(scrubBar(page).locator("[data-spot-bars]")).toHaveCount(0);
   // Now is a red line on it, not a dot.
-  await expect(scrubBar(page).locator("[data-strip-now]")).toBeHidden();
   const now = scrubBar(page).locator("[data-now]");
   await expect(now).toBeAttached();
-  expect(await now.evaluate((line) => getComputedStyle(line).stroke)).toMatch(
-    /^rgb\((2\d\d), (\d+), (\d+)\)$/,
-  );
+  expect(
+    await now.evaluate((line) => getComputedStyle(line).backgroundColor),
+  ).toMatch(/^rgb\((2\d\d), (\d+), (\d+)\)$/);
 }
 
 test("the full chart is the chart alone: three round buttons over it, and the time at its foot", async ({

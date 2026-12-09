@@ -136,7 +136,7 @@ test("the chart opens on paper: its round buttons, the lights and a flush scrub 
   expect(foot.y + foot.height).toBe(844);
   await expect(page.locator(".map-neat, .nl-t")).toHaveCount(0);
   // The chart's time in a slim bar over its foot, the strip of hours zoomed
-  // in to them, half a day or so across, never the week; the spot chosen is
+  // in to them, most of a day across, never the week; the spot chosen is
   // its card on the chart.
   const bar = (await scrubBar(page).boundingBox())!;
   expect(bar.height).toBeLessThan(844 / 6);
@@ -146,8 +146,8 @@ test("the chart opens on paper: its round buttons, the lights and a flush scrub 
       .locator("[data-time-strip]")
       .getAttribute("data-hours-across"),
   );
-  expect(across).toBeGreaterThanOrEqual(6);
-  expect(across).toBeLessThanOrEqual(24);
+  expect(across).toBeGreaterThanOrEqual(12);
+  expect(across).toBeLessThanOrEqual(36);
   // Nothing else is on the chart: the rider's spots are in the menu.
   await expect(page.locator(".side")).toHaveCount(0);
   const slider = timeSlider(page);

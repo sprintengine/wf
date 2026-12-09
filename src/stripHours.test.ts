@@ -15,17 +15,17 @@ const HOUR = 3600000;
 const MIDNIGHT = Date.parse("2026-09-12T23:00:00Z");
 
 describe("hourWidth", () => {
-  it("puts about eight hours across a phone", () => {
-    const width = 366;
+  it("puts about sixteen hours across a phone", () => {
+    const width = 322;
     expect(width / hourWidth(width)).toBeCloseTo(HOURS_ACROSS, 0);
-    expect(width / hourWidth(width)).toBeGreaterThanOrEqual(6);
-    expect(width / hourWidth(width)).toBeLessThanOrEqual(10);
+    expect(width / hourWidth(width)).toBeGreaterThanOrEqual(12);
+    expect(width / hourWidth(width)).toBeLessThanOrEqual(18);
   });
 
-  it("puts a day or so across a desk's screen, never a week", () => {
+  it("puts two days or so across a desk's screen, never a week", () => {
     const hours = 1360 / hourWidth(1360);
-    expect(hours).toBeGreaterThan(18);
-    expect(hours).toBeLessThan(36);
+    expect(hours).toBeGreaterThan(36);
+    expect(hours).toBeLessThan(72);
   });
 
   it("has a width before the strip is measured", () => {

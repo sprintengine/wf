@@ -94,20 +94,20 @@ async function swipe(
   );
 }
 
-test("the map's strip shows about eight hours, and a swipe carries them under the playhead smoothly", async ({
+test("the map's strip shows about sixteen hours, and a swipe carries them under the playhead smoothly", async ({
   page,
 }) => {
   await openMap(page);
   const strip = foot(page).locator("[data-time-strip]");
   const scroller = strip.locator(".ts-scroll");
   const when = strip.locator("[data-hour-when]");
-  // About eight hours across the phone, a notch for each.
+  // About sixteen hours across the phone, a notch for each.
   const across = Number(await strip.getAttribute("data-hours-across"));
-  expect(across).toBeGreaterThanOrEqual(6);
-  expect(across).toBeLessThanOrEqual(10);
+  expect(across).toBeGreaterThanOrEqual(12);
+  expect(across).toBeLessThanOrEqual(18);
   const notches = await notchesInView(scroller);
-  expect(notches).toBeGreaterThanOrEqual(6);
-  expect(notches).toBeLessThanOrEqual(11);
+  expect(notches).toBeGreaterThanOrEqual(12);
+  expect(notches).toBeLessThanOrEqual(19);
   await expect(when).toHaveText(/^Today \d\d:00$/);
   const start = await when.textContent();
   const hour = await strip.evaluate((el) =>
@@ -142,7 +142,7 @@ test("the map's strip shows about eight hours, and a swipe carries them under th
   );
 
   // On past midnight it carries on into the next day, and says so.
-  for (let i = 0; i < 3; i++) await swipe(page, scroller, 0.9, 0.1);
+  await swipe(page, scroller, 0.6, 0.45);
   await expect(when).toHaveText(/^Tomorrow \d\d:00$/);
   await expect(slider).toHaveAttribute("aria-valuetext", /^Tomorrow /);
 
@@ -171,8 +171,8 @@ test("the chart's strip on a phone is zoomed in to the hours, and a swipe moves 
   const strip = scrubBar(page).locator("[data-time-strip]");
   await expect(strip).toBeVisible({ timeout: 30000 });
   const across = Number(await strip.getAttribute("data-hours-across"));
-  expect(across).toBeGreaterThanOrEqual(6);
-  expect(across).toBeLessThanOrEqual(10);
+  expect(across).toBeGreaterThanOrEqual(12);
+  expect(across).toBeLessThanOrEqual(22);
   const start = Number(await timeSlider(page).inputValue());
   await swipe(page, strip.locator(".ts-scroll"), 0.85, 0.25);
   await expect

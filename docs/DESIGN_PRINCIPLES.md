@@ -2017,3 +2017,35 @@ community's chips where those sections are switched on. The map's layer
 chips (`lit`), the segmented control and a pressed button are as they were.
 The owner was asked and chose it today ("use your recommendation and go for
 it").
+
+**2026-12-09 — The map's foot is one slim row.** The owner, of the finder's
+map: the dock was a tall slab, four chips stretched across it over a strip of
+hours with the hour in words above that, and it hid too much of the map; the
+chart's foot was a different box again. The foot is now one row a control's
+height (44 px), and each of its parts is its own pill that the map shows
+through a little (`--map-float`, with a blur behind it).
+
+- **The strip of hours** (`src/TimeStrip.tsx`) is one line, on the finder and
+  the chart alike. An hour is 18 to 26 px wide, so about sixteen hours stand
+  across a phone and two days or so across a desk's screen: this reverses the
+  eight hours of 2026-11-14, so that the day and the night either side of the
+  hour are in sight. The day is lit in the sky's pale blue and the night is
+  dark behind the hours (`--strip-day`, `--strip-night`), over the middle of
+  Ireland, since the map is an area's and not one spot's; the colours are the
+  sky's so that they are never taken for a field's. The hour in words is on
+  the playhead itself, not on a line of its own above. The night's hatching
+  and the days' lines on the chart's bar are gone: the dark and the day's
+  name say both.
+- **The chips** (`src/MapDock.tsx`) are their glyphs, and the one that is on
+  has its word beside it. On a dock under 520 px (a phone) they fold into one
+  round button, the glyph of the field that is on, so the hours keep the
+  row; pressed, it opens the four chips along the row in the hours' place,
+  and choosing one closes them.
+- **The legend** has the row's right end where the hours keep 260 px beside
+  it. Where it has not, it stands over the row for about three seconds after
+  a field is chosen, and while the chips are open or pointed at. A phone had
+  no legend at all before.
+- **The chart's model** is small underlined letters beside the "i", with no
+  pill: the underline says they can be pressed.
+
+The owner saw it as a mock-up and chose it ("let's build this").

@@ -16,8 +16,8 @@ const harmonie = readSample("harmonie");
  * a red line is ruled down the strip at the time now. Which hours are gone is
  * the clock's business, never the selection's.
  *
- * Read off the scrub bar's strip (src/ScrubBar.tsx), in its drawing's own
- * pixels: the faded past runs from the drawing's left edge to now, the line
+ * Read off the scrub bar's strip (src/ScrubBar.tsx), in its content's own
+ * pixels: the faded past runs from the forecast's first hour to now, the line
  * stands at now, and the playhead stands on the hour selected.
  */
 const strip = (page: Page) => page.locator(".scrub .sb-strip");
@@ -25,27 +25,27 @@ const strip = (page: Page) => page.locator(".scrub .sb-strip");
 /** The chart up, its foot the time alone. */
 async function barUp(page: Page) {
   await expect(scrubBar(page)).toBeVisible({ timeout: 30000 });
-  await expect(strip(page).locator(".sb-past")).toHaveCount(1, {
+  await expect(strip(page).locator(".ts-past")).toHaveCount(1, {
     timeout: 30000,
   });
 }
 
-/** Where the faded past ends, from the strip's left edge; null with none. */
+/** Where the faded past ends, along the strip's content; null with none. */
 const pastEnd = (page: Page) =>
   strip(page)
-    .locator(".sb-past")
-    .evaluateAll((rects) =>
-      rects.length
-        ? Number(rects[0].getAttribute("x")) +
-          Number(rects[0].getAttribute("width"))
-        : null,
-    );
+    .locator(".ts-past")
+    .evaluateAll((washes) => {
+      const wash = washes[0] as HTMLElement | undefined;
+      return wash
+        ? parseFloat(wash.style.left) + parseFloat(wash.style.width)
+        : null;
+    });
 
 /** Where the now line is ruled. */
 const nowAt = (page: Page) =>
   strip(page)
-    .locator(".sb-now-line[data-now]")
-    .evaluate((line) => Number(line.getAttribute("x1")));
+    .locator(".ts-now[data-now]")
+    .evaluate((line) => parseFloat((line as HTMLElement).style.left));
 
 /**
  * Where the playhead stands along the strip's drawing: it stands still in
@@ -83,9 +83,8 @@ test("the strip opens on now and fades the hours gone, whatever is selected", as
   const slider = timeSlider(page);
   const opening = Number(await slider.inputValue());
   expect(Math.abs(columns[opening].time - now)).toBeLessThanOrEqual(90 * 60000);
-  // Faded from the strip's left edge to the line at now.
+  // Faded from the forecast's first hour to the line at now.
   const fadedToNow = async () => {
-    await expect(strip(page).locator(".sb-past")).toHaveAttribute("x", "0");
     const end = (await pastEnd(page))!;
     expect(end).toBeGreaterThan(0);
     expect(Math.abs(end - (await nowAt(page)))).toBeLessThan(0.5);
@@ -128,15 +127,18 @@ test("at night the strip opens on the hour now, a night column of its own", asyn
   expect(stripAt(night)[Number(at)].time).toBe(night);
   // The hour is read out over the playhead.
   await expect(barWhen(page)).toHaveText("Sun 13 22:00");
-  // And the playhead stands in the night's hatching.
+  // And the playhead stands in the night's dark.
   const x = await headAt(page);
   const nights = await strip(page)
-    .locator(".sb-night")
-    .evaluateAll((rects) =>
-      rects.map((r) => [
-        Number(r.getAttribute("x")),
-        Number(r.getAttribute("x")) + Number(r.getAttribute("width")),
-      ]),
+    .locator(".ts-night")
+    .evaluateAll((stretches) =>
+      stretches.map((el) => {
+        const style = (el as HTMLElement).style;
+        return [
+          parseFloat(style.left),
+          parseFloat(style.left) + parseFloat(style.width),
+        ];
+      }),
     );
   expect(nights.some(([from, to]) => from < x && x < to)).toBe(true);
 });
@@ -149,13 +151,12 @@ test("a red line is ruled at the time now, between the hours, and writes nothing
   await page.clock.setFixedTime(new Date(now));
   await page.goto("/?spot=brandon");
   await barUp(page);
-  const mark = strip(page).locator(".sb-now-line[data-now]");
+  const mark = strip(page).locator(".ts-now[data-now]");
+  // Red, and one line alone.
   await expect(mark).toHaveCount(1);
-  // Red, and the strip's own dot at now is not drawn beside it.
-  expect(await mark.evaluate((line) => getComputedStyle(line).stroke)).toMatch(
-    /^rgb\((2\d\d), (\d{1,2}), (\d{1,2})\)$/,
-  );
-  await expect(strip(page).locator("[data-strip-now]")).toBeHidden();
+  expect(
+    await mark.evaluate((line) => getComputedStyle(line).backgroundColor),
+  ).toMatch(/^rgb\((2\d\d), (\d{1,2}), (\d{1,2})\)$/);
   // A line, and no words: the days under the strip and the hour over the
   // playhead say the time.
   await expect(strip(page).locator("svg text")).toHaveCount(0);

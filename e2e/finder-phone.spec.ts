@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "./fixtures";
+import { expect, openChips, test, type Page } from "./fixtures";
 import { SAMPLE_CLOCK } from "./columns";
 
 /**
@@ -44,11 +44,12 @@ async function openMap(page: Page) {
     .toBeGreaterThan(0);
 }
 
-test("on the narrowest phone the four chips still fit the dock, their words without icons", async ({
+test("on the narrowest phone the four chips, opened, still fit the dock, their words without icons", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await openMap(page);
+  await openChips(page);
   const chips = foot(page).locator("[data-map-field]");
   await expect(chips).toHaveCount(4, { timeout: 20000 });
   const dockBox = (await foot(page).locator(".map-dock").boundingBox())!;
@@ -67,22 +68,40 @@ test("the map opens first, then the list, which has no dock", async ({
   await expect(switchTo(page, "List")).toBeVisible();
   await expect(switchTo(page, "Map")).toHaveCount(0);
   await expect(page.locator(".maplibregl-canvas")).toBeVisible();
-  // The dock: the chips the screen's width, then the strip of hours as wide
-  // as the dock, the hour in words over its playhead; no play, no day
-  // arrows (the list's head steps the days), no legend, no zoom buttons, and
-  // the map's own locate button.
+  // The dock is one row a control's height: the field that is on as one
+  // round button, Tide's at first, and the strip of hours beside it with
+  // the hour in words on its playhead. No play, no day arrows (the list's
+  // head steps the days), no legend until a field is chosen, no zoom
+  // buttons, and the map's own locate button.
   const hours = foot(page).locator("[data-time-strip]");
   await expect(hours).toBeVisible();
   await expect(hours.getByRole("button")).toHaveCount(0);
   await expect(foot(page).getByRole("button", { name: /^Play/ })).toHaveCount(
     0,
   );
+  const fold = foot(page).locator("[data-map-fold]");
+  await expect(fold).toHaveAttribute("data-map-fold", "tide", {
+    timeout: 20000,
+  });
+  await expect(foot(page).locator("[data-map-field]")).toHaveCount(0);
+  const dockBox = (await foot(page).locator(".map-dock").boundingBox())!;
+  expect(dockBox.height).toBeLessThanOrEqual(48);
+  const foldBox = (await fold.boundingBox())!;
+  const trackBox = (await foot(page)
+    .locator("[data-hour-track]")
+    .boundingBox())!;
+  expect(trackBox.x).toBeGreaterThanOrEqual(foldBox.x + foldBox.width);
+  expect(trackBox.width).toBeGreaterThanOrEqual(390 - 2 * 8 - 44 - 12);
+  expect(trackBox.height).toBeGreaterThanOrEqual(44);
+  await expect(page.locator(".map-legend")).toHaveCount(0);
+  // Pressed, the button opens the four chips along the row in the hours'
+  // place, Wind, Waves (once the page is idle), Weather and Tide, every one
+  // inside the dock and none cut short, and the legend over them.
+  await openChips(page);
   const chips = foot(page).locator("[data-map-field]");
-  // Wind, Waves (once the page is idle), Weather and Tide, Tide on at first,
-  // every one inside the dock and none cut short.
   await expect(chips).toHaveCount(4, { timeout: 20000 });
   await expect(chips.last()).toHaveAttribute("aria-pressed", "true");
-  const dockBox = (await foot(page).locator(".map-dock").boundingBox())!;
+  await expect(hours).toBeHidden();
   for (const chip of await chips.all()) {
     const box = (await chip.boundingBox())!;
     expect(box.x).toBeGreaterThanOrEqual(dockBox.x);
@@ -91,14 +110,19 @@ test("the map opens first, then the list, which has no dock", async ({
       true,
     );
   }
-  const chipBox = (await chips.first().boundingBox())!;
-  const trackBox = (await foot(page)
-    .locator("[data-hour-track]")
-    .boundingBox())!;
-  expect(trackBox.y).toBeGreaterThanOrEqual(chipBox.y + chipBox.height);
-  expect(trackBox.width).toBeGreaterThanOrEqual(390 - 2 * 20);
-  expect(trackBox.height).toBeGreaterThanOrEqual(44);
-  await expect(page.locator(".map-legend")).toHaveCount(0);
+  await expect(page.locator('[data-map-key="over"] .map-legend')).toBeVisible();
+  // Choosing one closes them: the hours are back, the button is the field
+  // chosen, and its legend stays a moment and goes.
+  await chips.first().tap();
+  await expect(fold).toHaveAttribute("data-map-fold", "wind");
+  await expect(hours).toBeVisible();
+  await expect(page.locator('[data-map-legend="wind"]')).toBeVisible();
+  await expect(page.locator(".map-legend")).toHaveCount(0, { timeout: 8000 });
+  // And Escape closes them with nothing chosen.
+  await openChips(page);
+  await page.keyboard.press("Escape");
+  await expect(foot(page).locator("[data-map-field]")).toHaveCount(0);
+  await expect(fold).toHaveAttribute("data-map-fold", "wind");
   await expect(page.getByRole("button", { name: "Zoom in" })).toHaveCount(0);
   await expect(
     foot(page).getByRole("button", { name: "Use my location" }),
@@ -243,6 +267,7 @@ test("a spot opened from the map's peek has no pills of the map over it", async 
 
 test("a pill on the map says its figure, listed or not", async ({ page }) => {
   await openMap(page);
+  await openChips(page);
   await foot(page).getByRole("button", { name: "Weather" }).tap();
   await expect
     .poll(

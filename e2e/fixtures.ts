@@ -440,6 +440,18 @@ export type FieldName = "Wind" | "Waves" | "Weather" | "Tide";
 /** The finder's map dock (src/MapDock.tsx): the field's chips, the legend, the hours. */
 export const mapDock = (page: Page) => page.locator(".map-dock");
 
+/**
+ * On a narrow dock (a phone) the chips are folded into one round button, so
+ * the hours keep the row (src/MapDock.tsx): press it, and they open along the
+ * row in the hours' place.
+ */
+export async function openChips(page: Page) {
+  const fold = mapDock(page).locator("[data-map-fold]");
+  await expect(fold).toBeVisible({ timeout: 20000 });
+  await fold.click();
+  await expect(mapDock(page)).toHaveAttribute("data-folded", "open");
+}
+
 /** The dock's group of field chips. */
 export const fieldChips = (page: Page) =>
   page.getByRole("group", { name: "Map layer, one at a time" });
@@ -455,8 +467,9 @@ export const fieldChoice = (page: Page, name: FieldName | "Off") =>
     .getByRole("button", { name, exact: true });
 
 /**
- * Turn a field on or off: on the finder with its chip, pressed only if it is
- * not already as asked; on the full chart in its Layers sheet, shut again
+ * Turn a field on or off: on the finder with its chip (behind the dock's one
+ * button on a phone), pressed only if it is not already as asked; on the full
+ * chart in its Layers sheet, shut again
  * after. Then it must be as asked.
  */
 export async function setField(page: Page, name: FieldName, on: boolean) {
@@ -467,6 +480,18 @@ export async function setField(page: Page, name: FieldName, on: boolean) {
       await (on ? choice : fieldChoice(page, "Off")).click();
     await expect(choice).toHaveAttribute("aria-pressed", String(on));
     await closeLayers(page);
+    return;
+  }
+  // A narrow dock's chips are folded into one button, which says the field
+  // that is on: opened, the chip is pressed, and they fold again.
+  const fold = mapDock(page).locator("[data-map-fold]");
+  if (await fold.isVisible()) {
+    const id = name.toLowerCase();
+    if (((await fold.getAttribute("data-map-fold")) === id) !== on) {
+      await fold.click();
+      await fieldChip(page, name).click();
+    }
+    await expect(fold).toHaveAttribute("data-map-fold", on ? id : "none");
     return;
   }
   const chip = fieldChip(page, name);

@@ -266,8 +266,17 @@
   border-radius: 18px 18px 0 0;
   padding-bottom: env(safe-area-inset-bottom);
 }
+/* The columns fade out before they reach the rows' glyphs at the left, so
+   no figure is read with half of itself hidden under them. */
 .time-strip.has-under .ts-scroll {
   border-radius: 18px 18px 0 0;
+  mask-image: linear-gradient(
+    to right,
+    transparent 46px,
+    black 70px,
+    black calc(100% - 36px),
+    transparent
+  );
 }
 /* With a forecast under its hours the bar runs to the screen's edges and its
    foot, round at its top alone, as a sheet that has come up from the foot:
@@ -396,7 +405,7 @@
   width: 52px;
   padding-right: 10px;
   pointer-events: none;
-  background: linear-gradient(to right, var(--color-ground) 76%, transparent);
+
   color: var(--color-ink-muted);
   font: 500 10px / 1 var(--font-body);
 }

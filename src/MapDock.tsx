@@ -32,13 +32,7 @@ const ICONS: Record<FieldId, ReactNode> = {
   tide: <ReadingGlyph of="tide" />,
 };
 
-/** Under this width the chips fold into one button, so the hours keep the row. */
-const FOLD_UNDER = 520;
-/** The widths the row's parts take: the chips, the least of the hours, a legend. */
-const CHIPS_W = 236;
-const HOURS_W = 260;
-const LEGEND_W = { one: 262, two: 452 };
-/** How long the legend stays after a field is chosen, where it has no room in the row. */
+/** How long the legend stays, as the map opens and after a field is chosen. */
 const KEY_MS = 3200;
 
 /**
@@ -47,24 +41,21 @@ const KEY_MS = 3200;
  * chooses its field in its Layers sheet, src/LayersSheet.tsx, and has no
  * dock.) Each part is its own pill that the map shows through a little.
  *
- * At the left the fields' lit chips (ui/Chip.tsx `lit`), at most one on: each
- * is its glyph, and the one that is on has its word beside it. In the middle,
- * where the page has one, the strip of hours (src/TimeStrip.tsx). At the
- * right the legend (src/MapScales.tsx), where the row has room for it; where
- * it has not, the legend stands over the row for a moment after a field is
- * chosen, and while the pointer or the focus is on the chips. Tide, the
- * shallows coloured by their depth at the hour, is a first visit's; pressing
- * the chip that is on turns it off, to the plain map with no legend.
+ * The row is the strip of hours (src/TimeStrip.tsx), where the page has one,
+ * and it has the whole row: the foot is the time's. The legend
+ * (src/MapScales.tsx) stands over the row's left end for a moment as the map
+ * opens and after a field is chosen, then goes.
  *
- * On a narrow dock (a phone) the chips fold into one round button, the glyph
- * of the field that is on, so the hours keep the row. Pressing it opens the
- * chips along the row in the hours' place, each with its word, and the
- * legend over them; choosing one closes them again, and so do Escape and a
- * press anywhere else.
+ * The fields are one round button over the row's right end, at every width:
+ * the glyph of the field that is on. Pressing it opens the fields' lit chips
+ * (ui/Chip.tsx `lit`) in its place, one above the other, each with its word,
+ * at most one on. Choosing one closes them again, and Escape and a press
+ * anywhere else close them too. Wind is a first visit's; pressing the chip
+ * that is on turns it off, to the plain map with no legend. The page's own
+ * round buttons for the map (`side`, the locate button) stand above it.
  *
- * The chips are one group with one stop on Tab: the arrows walk them, Home
- * and End go to the ends, Space or Enter presses, and Escape turns the field
- * off (or, folded, closes the chips).
+ * The open chips are one group with one stop on Tab: the arrows walk them,
+ * Home and End go to the ends, and Space or Enter presses.
  */
 export default function MapDock({
   field,
@@ -73,6 +64,7 @@ export default function MapDock({
   note = null,
   waveUnits = "ft",
   onRoom,
+  side,
   children,
 }: {
   /** The field the map draws. */
@@ -89,19 +81,19 @@ export default function MapDock({
    * it stands in, as it changes: the map keeps what it fits clear of it.
    */
   onRoom?: (px: number) => void;
+  /** The page's round buttons for the map, over the row's right end. */
+  side?: ReactNode;
   /** The strip of hours, where the page has one. */
   children?: ReactNode;
 }) {
   const dock = useRef<HTMLDivElement>(null);
   const room = useRef(onRoom);
   room.current = onRoom;
-  const [width, setWidth] = useState(0);
   useLayoutEffect(() => {
     const el = dock.current;
     const holder = el?.offsetParent;
     if (!el || !holder) return;
     const measure = () => {
-      setWidth(el.clientWidth);
       room.current?.(
         Math.round(
           holder.getBoundingClientRect().bottom -
@@ -118,28 +110,22 @@ export default function MapDock({
       room.current?.(0);
     };
   }, []);
-  const folded = width > 0 && width < FOLD_UNDER;
-  // The legend has the row's right end where the hours keep their least
-  // beside it; Weather's is two ramps wide.
-  const inRow =
-    width >=
-    CHIPS_W + HOURS_W + (field === "weather" ? LEGEND_W.two : LEGEND_W.one);
-
-  /** Folded, the chips are open along the row. */
+  /** The chips are open, in the button's place. */
   const [open, setOpen] = useState(false);
-  /** The legend over the row: for a moment after a choice, or while the chips are pointed at. */
-  const [flash, setFlash] = useState(false);
-  const [pointed, setPointed] = useState(false);
+  /** The legend over the row, for a moment as the map opens and after a choice. */
+  const [flash, setFlash] = useState(true);
   const flashTimer = useRef(0);
-  useEffect(() => () => window.clearTimeout(flashTimer.current), []);
   const showKey = () => {
     setFlash(true);
     window.clearTimeout(flashTimer.current);
     flashTimer.current = window.setTimeout(() => setFlash(false), KEY_MS);
   };
-  if (!folded && open) setOpen(false);
-  const chipsShown = !folded || open;
-  const keyOver = !inRow && (flash || pointed || (folded && open));
+  useEffect(() => {
+    showKey();
+    return () => window.clearTimeout(flashTimer.current);
+  }, []);
+  // Not while the chips are open: on a phone they would stand on it.
+  const keyOver = !open && flash;
 
   const chips = useRef<HTMLDivElement>(null);
   const fold = useRef<HTMLButtonElement>(null);
@@ -152,8 +138,8 @@ export default function MapDock({
       chips.current
         ?.querySelector<HTMLButtonElement>('[tabindex="0"]')
         ?.focus({ preventScroll: true });
-    else if (folded) fold.current?.focus({ preventScroll: true });
-  }, [open, folded]);
+    else fold.current?.focus({ preventScroll: true });
+  }, [open]);
   // A press anywhere else closes the open chips.
   useEffect(() => {
     if (!open) return;
@@ -182,17 +168,10 @@ export default function MapDock({
     const at = buttons.indexOf(document.activeElement as HTMLButtonElement);
     if (at < 0) return;
     if (event.key === "Escape") {
-      if (folded) {
-        event.preventDefault();
-        event.stopPropagation();
-        setOpen(false);
-        return;
-      }
-      if (field === "none") return;
       event.preventDefault();
       // The map's own Escape (a spot let go) waits for the next one.
       event.stopPropagation();
-      onField("none");
+      setOpen(false);
       return;
     }
     const last = buttons.length - 1;
@@ -215,14 +194,64 @@ export default function MapDock({
     event.stopPropagation();
     buttons[to].focus();
   };
-  const legend = field !== "none" && (inRow || keyOver) && (
-    <div
-      className="md-key map-float"
-      data-map-key={inRow ? "row" : "over"}
-      data-map-wall
-    >
+  const legend = field !== "none" && keyOver && (
+    <div className="md-key map-float" data-map-key="over" data-map-wall>
       <MapScales field={field} note={note} waveUnits={waveUnits} />
     </div>
+  );
+  const chipGroup = (
+    <div
+      ref={chips}
+      className="md-chips map-float"
+      data-map-wall
+      role="group"
+      aria-label="Map layer, one at a time"
+      onKeyDown={keys}
+    >
+      {offered.map((id) => (
+        <Chip
+          key={id}
+          variant="lit"
+          glow={id}
+          icon={ICONS[id]}
+          pressed={field === id}
+          title={FIELD_NAMES[id]}
+          tabIndex={id === stop ? 0 : -1}
+          onFocus={() => setCurrent(id)}
+          onClick={() => {
+            onField(pressField(field, id));
+            setOpen(false);
+            showKey();
+          }}
+          data-map-field={id}
+        >
+          <span className="md-word">{FIELD_NAMES[id]}</span>
+        </Chip>
+      ))}
+    </div>
+  );
+  const foldButton = (
+    <Button
+      ref={fold}
+      variant="quiet"
+      icon
+      className="md-round md-fold map-float"
+      data-map-wall
+      aria-label={
+        field === "none"
+          ? "Map layer: none. Choose one"
+          : `Map layer: ${FIELD_NAMES[field]}. Choose another`
+      }
+      aria-expanded={false}
+      onClick={() => setOpen(true)}
+      data-map-fold={field}
+    >
+      {field === "none" ? (
+        <Layers size={18} strokeWidth={1.75} aria-hidden="true" />
+      ) : (
+        ICONS[field]
+      )}
+    </Button>
   );
   return (
     <div
@@ -230,69 +259,15 @@ export default function MapDock({
       className="map-dock"
       data-map-dock="finder"
       data-field={field}
-      data-folded={folded ? (open ? "open" : "shut") : undefined}
+      data-folded={open ? "open" : "shut"}
       role="group"
       aria-label="Map"
     >
-      {chipsShown ? (
-        <div
-          ref={chips}
-          className="md-chips map-float"
-          role="group"
-          aria-label="Map layer, one at a time"
-          onKeyDown={keys}
-          onPointerEnter={(event) => {
-            if (event.pointerType === "mouse") setPointed(true);
-          }}
-          onPointerLeave={() => setPointed(false)}
-        >
-          {offered.map((id) => (
-            <Chip
-              key={id}
-              variant="lit"
-              glow={id}
-              icon={ICONS[id]}
-              pressed={field === id}
-              title={FIELD_NAMES[id]}
-              tabIndex={id === stop ? 0 : -1}
-              onFocus={() => setCurrent(id)}
-              onClick={() => {
-                onField(pressField(field, id));
-                setOpen(false);
-                showKey();
-              }}
-              data-map-field={id}
-            >
-              <span className="md-word">{FIELD_NAMES[id]}</span>
-            </Chip>
-          ))}
-        </div>
-      ) : (
-        <Button
-          ref={fold}
-          variant="quiet"
-          icon
-          className="md-fold map-float"
-          aria-label={
-            field === "none"
-              ? "Map layer: none. Choose one"
-              : `Map layer: ${FIELD_NAMES[field]}. Choose another`
-          }
-          aria-expanded={false}
-          onClick={() => setOpen(true)}
-          data-map-fold={field}
-        >
-          {field === "none" ? (
-            <Layers size={18} strokeWidth={1.75} aria-hidden="true" />
-          ) : (
-            ICONS[field]
-          )}
-        </Button>
-      )}
-      {/* The hours stay mounted under the open chips: the strip keeps its place. */}
-      <div className="md-hours" hidden={folded && open}>
-        {children}
+      <div className="md-side">
+        {side}
+        {open ? chipGroup : foldButton}
       </div>
+      <div className="md-hours">{children}</div>
       {legend}
     </div>
   );

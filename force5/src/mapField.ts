@@ -39,8 +39,12 @@ export const FIELD_NAMES: Record<FieldId, string> = {
   tide: "Tide",
 };
 
-/** A first visit's map: the tidal depth, the shallows glowing round the coast. */
-export const DEFAULT_FIELD: MapField = "tide";
+/**
+ * A first visit's map: the wind, which colours the whole map at any zoom and
+ * is what the spots' pills say. (The tidal depth draws nothing until the map
+ * is zoomed in to a coast.)
+ */
+export const DEFAULT_FIELD: MapField = "wind";
 
 /**
  * The full chart's own field, kept apart from the Spot finder's map: the chart
@@ -58,8 +62,8 @@ const isField = (value: unknown): value is MapField =>
  * it was, "none" too. One made before Tide had a chip (`older`, the old key)
  * is kept too, but its "none" was the shallows glowing, so it is Tide now.
  * Before the chips there was the wind's Coloured wind layer (`wind`, as
- * windLayers.ts reads it): a rider who had it on starts on Wind, and everyone
- * else on Tide.
+ * windLayers.ts reads it): with it on or off, a rider with no choice kept
+ * starts on Wind.
  */
 export function parseMapField(
   saved: string | null,

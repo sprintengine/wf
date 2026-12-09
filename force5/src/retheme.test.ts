@@ -11,6 +11,7 @@ const light: ChartColours = {
   sand: "#ebe6d6",
   wetland: "#d3dbc8",
   halo: "#ffffff",
+  shade: "#04121c",
   tints: ["#a9cbd8", "#f7f8fa"],
 };
 const dark: ChartColours = {
@@ -19,6 +20,7 @@ const dark: ChartColours = {
   land: "#1b1b1f",
   ink: "#f2f2f4",
   halo: "#0c0c0e",
+  shade: "#04121c",
   tints: ["#2c6c84", "#0f1013"],
 };
 

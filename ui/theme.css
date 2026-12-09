@@ -832,6 +832,8 @@
   --map-tide: #3f6e7e;
   /* The paper a label is haloed in over the chart. */
   --map-halo: #ffffff;
+  /* The soft shadow under a depth contour, dark on either ground. */
+  --map-shade: #04121c;
   /* The rider's own place on the chart, the blue every map draws "you are
      here" in: a dot, never words, and never a wind or a rating. */
   --map-you: #1f6fe0;
@@ -1079,6 +1081,8 @@
   --map-sand: #3a362a;
   --map-wetland: #26302a;
   --map-halo: #0c0c0e;
+  /* The soft shadow under a depth contour, dark on either ground. */
+  --map-shade: #04121c;
   --map-bead: rgba(242, 242, 244, 0.5);
   --map-bead-halo: rgba(10, 10, 12, 0.55);
   --color-wave-stars-1: #2b4a1d;
@@ -1153,11 +1157,15 @@
   --map-float: #ffffffd9;
   --strip-day: #cfe7fa;
   --strip-night: #aab3cc;
+  /* The night on a strip coloured with wind: no blue in it, so it is not taken for a light wind. */
+  --strip-wind-night: #c6c6cb;
 }
 :root[data-theme="dark"] {
   --map-float: #0c0c0ed1;
   --strip-day: #7fbcec66;
   --strip-night: #070a16;
+  /* The night on a strip coloured with wind: no blue in it, so it is not taken for a light wind. */
+  --strip-wind-night: #070a16;
 }
 
 /* ==== landing ============================================================

@@ -10,11 +10,11 @@ import {
 } from "./mapField";
 
 describe("parseMapField", () => {
-  it("opens a first visit on Tide", () => {
-    expect(DEFAULT_FIELD).toBe("tide");
-    expect(parseMapField(null)).toBe("tide");
+  it("opens a first visit on Wind", () => {
+    expect(DEFAULT_FIELD).toBe("wind");
+    expect(parseMapField(null)).toBe("wind");
     expect(parseMapField(null, null, { wash: false, particles: true })).toBe(
-      "tide",
+      "wind",
     );
   });
 
@@ -44,9 +44,9 @@ describe("parseMapField", () => {
     );
   });
 
-  it("reads anything else as Tide", () => {
-    expect(parseMapField("")).toBe("tide");
-    expect(parseMapField('"wind"')).toBe("tide");
+  it("reads anything else as a first visit's", () => {
+    expect(parseMapField("")).toBe("wind");
+    expect(parseMapField('"nonsense"')).toBe("wind");
   });
 });
 
@@ -77,7 +77,7 @@ describe("the fields offered", () => {
 
   it("draws a first visit's field for one not offered, and the rest as chosen", () => {
     const offered = offeredFields({ waves: false });
-    expect(shownField("waves", offered)).toBe("tide");
+    expect(shownField("waves", offered)).toBe("wind");
     expect(shownField("tide", offered)).toBe("tide");
     expect(shownField("wind", offered)).toBe("wind");
     expect(shownField("none", offered)).toBe("none");

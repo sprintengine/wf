@@ -103,6 +103,10 @@
 .ts-content {
   position: relative;
 }
+/* The hours' own line, a control's height; a forecast's rows stand under it. */
+.ts-line {
+  position: relative;
+}
 /* The day, lit, and the night dark over it, each the strip's height. The
    night's ends are soft: dusk and dawn. */
 .ts-day,
@@ -114,6 +118,16 @@
 }
 .ts-day {
   background: var(--strip-day);
+}
+/* The wind's colours in the day's place (src/TimeStrip.tsx `wind`): the
+   map's own, a band along the strip's foot under the figures, so the hours
+   read over the dark as they do at night. */
+.ts-wind {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+  background-color: var(--strip-wind-night);
 }
 .ts-night {
   background: linear-gradient(
@@ -181,7 +195,27 @@
   font-weight: 700;
 }
 .ts-figures span.is-past {
-  opacity: 0.6;
+  --ts-dim: 0.6;
+}
+/* Under the hour's words on the playhead a figure fades out, rather than
+   show half of itself at the words' edge: clear within 54px of the playhead,
+   whole again 10px further out (src/TimeStrip.tsx `--ts-at`). */
+.ts-view:has(.ts-when) .ts-figures span {
+  opacity: calc(
+    var(--ts-dim, 1) *
+      clamp(
+        0,
+        (
+            max(
+                var(--ts-x) - var(--ts-at, -999),
+                var(--ts-at, -999) - var(--ts-x)
+              ) -
+              54
+          ) /
+          10,
+        1
+      )
+  );
 }
 /* Where it comes to rest: each of the forecast's hours. */
 .ts-stop {
@@ -208,7 +242,7 @@
    alike. A finger can take hold of the strip through it. */
 .ts-when {
   position: absolute;
-  top: 50%;
+  top: calc(var(--ts-line, 44px) / 2);
   left: 50%;
   z-index: 2;
   transform: translate(-50%, -50%);
@@ -221,4 +255,207 @@
   font-variant-numeric: tabular-nums;
   color: var(--color-ink-inverse);
   white-space: nowrap;
+}
+
+/* ---- the forecast under the chart's hours (src/StripTable.tsx) ----
+   A column for every third hour, under its figure, and a row for each
+   reading the chosen place has. The strip is then a box, not a pill, and as
+   tall as its rows. */
+.time-strip.has-under {
+  height: auto;
+  border-radius: 18px;
+}
+.time-strip.has-under .ts-scroll {
+  border-radius: 18px;
+}
+.strip-table {
+  position: relative;
+  padding: 2px 0 6px;
+}
+.st-row {
+  position: relative;
+}
+.st-cell {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 500 var(--text-caption) / 1 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+  white-space: nowrap;
+}
+/* After dark the figures are quieter; the wind keeps its colour. */
+.st-cell[data-dark] {
+  opacity: 0.55;
+}
+.st-row:is([data-row="wind"], [data-row="gust"]) .st-cell[data-dark] {
+  opacity: 1;
+}
+/* The hour's stars: their number on the stars' own colour, pale pink for
+   one to deep magenta for five. */
+.st-stars {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  font-weight: 700;
+  font-size: 11px;
+  color: #fff;
+}
+.st-stars[data-stars="0"] {
+  font-weight: 500;
+  color: var(--color-ink-muted);
+}
+.st-stars[data-stars="1"] {
+  background: var(--color-stars-1);
+}
+.st-stars[data-stars="2"] {
+  background: var(--color-stars-2);
+}
+.st-stars[data-stars="3"] {
+  background: var(--color-stars-3);
+}
+.st-stars[data-stars="4"] {
+  background: var(--color-stars-4);
+}
+.st-stars[data-stars="5"] {
+  background: var(--color-stars-5);
+}
+/* The wind and the gust: the map's own wind colour behind the figure, the
+   cells of a row touching so the row reads as one band. */
+.st-wind {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: calc(100% - 2px);
+  font-weight: 700;
+  color: #10131a;
+}
+.st-row[data-row="gust"] .st-wind {
+  font-weight: 500;
+}
+.st-cell .g-arrow path {
+  stroke: var(--color-ink);
+}
+/* The tide: its curve filled in the tide's own colour, and each high and
+   low water's time and height over it. */
+.st-tide svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+}
+.st-tide-fill {
+  fill: color-mix(in srgb, var(--color-glow-tide-ink) 22%, transparent);
+}
+.st-tide-line {
+  fill: none;
+  stroke: var(--color-glow-tide-ink);
+  stroke-width: 1.5;
+}
+.st-water {
+  position: absolute;
+  top: 2px;
+  transform: translateX(-50%);
+  font: 500 11px / 14px var(--font-body);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-muted);
+  white-space: nowrap;
+}
+.st-water b {
+  font-weight: 600;
+  color: var(--color-ink);
+}
+/* The rows' glyphs, still at the strip's left end while the columns slide. */
+.st-key {
+  position: absolute;
+  left: 0;
+  top: calc(var(--ts-line) + 2px);
+  z-index: 2;
+  /* It stands under the hours' own line, whatever is over them. */
+  display: flex;
+  flex-direction: column;
+  width: 52px;
+  padding-right: 10px;
+  pointer-events: none;
+  background: linear-gradient(to right, var(--color-ground) 76%, transparent);
+  color: var(--color-ink-muted);
+  font: 500 10px / 1 var(--font-body);
+}
+.st-key span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+.st-key small {
+  font-size: 9px;
+}
+/* Over a forecast's rows the playhead is the hours' own height, and a soft
+   band a little wider than an hour stands behind the figures at the time,
+   so no line crosses the figures being read. */
+.time-strip.has-under .ts-head {
+  bottom: auto;
+  height: var(--ts-line);
+}
+.time-strip.has-under .ts-view::after {
+  content: "";
+  position: absolute;
+  top: var(--ts-line);
+  bottom: 0;
+  left: 50%;
+  width: calc(var(--ts-hour) + 6px);
+  transform: translateX(-50%);
+  background: color-mix(in srgb, var(--color-ink) 9%, transparent);
+  box-shadow:
+    inset 1px 0 0 color-mix(in srgb, var(--color-ink) 28%, transparent),
+    inset -1px 0 0 color-mix(in srgb, var(--color-ink) 28%, transparent);
+  pointer-events: none;
+}
+/* Whose forecast it is, a small tag over the bar's left end (src/ScrubBar.tsx
+   `place`): the place's name, a link to its page, where it is, and the
+   button that lets it go. It is as wide as its words, so the map shows
+   beside it. */
+.sb-place {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+  height: 28px;
+  margin-bottom: 6px;
+  padding: 0 2px 0 12px;
+  border-radius: var(--radius-pill);
+  background: var(--map-float);
+  box-shadow:
+    var(--shadow-float),
+    inset 0 0 0 1px var(--color-line);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  font: 600 var(--text-caption) / 1 var(--font-body);
+  color: var(--color-ink);
+}
+.sb-place a,
+.sb-place b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: inherit;
+  font-weight: 600;
+}
+.sb-place > span {
+  flex: none;
+  font-weight: 400;
+  font-size: var(--text-caption);
+  color: var(--color-ink-muted);
+}
+.sb-place > button {
+  flex: none;
 }

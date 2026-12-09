@@ -16,20 +16,14 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import {
-  ChevronDown,
-  CloudOff,
-  List,
-  LocateFixed,
-  Map as MapIcon,
-  X,
-} from "lucide-react";
+import { ChevronDown, CloudOff, LocateFixed, X } from "lucide-react";
 import { Button, buttonStyles } from "../ui/Button";
 import { Empty } from "../ui/Empty";
 import { Select } from "../ui/Select";
 import { SpotSearch } from "../ui/SpotSearch";
 import { StarGlyphs } from "../ui/StarGlyphs";
 import { TopBar } from "../ui/TopBar";
+import { Wordmark } from "../ui/Wordmark";
 import type {
   ChartLayers,
   FoilView,
@@ -66,7 +60,6 @@ import { useWaves, useWavesPublished } from "./useWaves";
 import type { WaveFrameModel } from "../force5/src/waveFrames";
 import type { LightState, PillMode } from "../force5/src/lights";
 import { PHONE_GAP } from "../force5/src/pillBest";
-import { placeCard, type CardPlace } from "../force5/src/cardPlace";
 import SpotPeek from "./SpotPeek";
 import {
   pillContent,
@@ -118,7 +111,8 @@ import { saveChartCentre } from "./lastView";
 import { InfoPop } from "./InfoPop";
 import MapDock from "./MapDock";
 import TimeStrip from "./TimeStrip";
-import { dayNights } from "../force5/src/sun";
+import { IRELAND } from "../force5/src/chartStyle";
+import { areaWind, placeWind } from "./stripWind";
 import { hourWords, nearestIndex } from "./stripHours";
 import useRunRefresh, {
   loadNewerRun,
@@ -2064,9 +2058,10 @@ export default function App() {
     if (!map) return;
     // The full chart opens on the whole of Ireland and a little of the
     // Atlantic west of it, where its weather comes from; beside the list, the
-    // chart is fitted to the places on it (below).
+    // chart is fitted to the places on it (below). A phone has no width for
+    // the Atlantic: it opens on Ireland alone, the whole coast in view.
     if (pageRef.current === "chart")
-      map.fitBounds(CHART_OPENING, {
+      map.fitBounds(phone ? IRELAND : CHART_OPENING, {
         padding: phone
           ? { top: 64, bottom: 96, left: 12, right: 12 }
           : { top: 72, bottom: 120, left: 40, right: 40 },
@@ -2357,9 +2352,9 @@ export default function App() {
         : [],
     [!!picked, handable, manifest, strip, clockNow],
   );
-  // Read only for the loupe's rose at the point: nothing else draws its hours.
+  // The point's own hours: the scrub bar's forecast of it, and the loupe's rose.
   const series = usePointSeries(
-    picked && focusStyle === "loupe" ? manifest : null,
+    picked ? manifest : null,
     pickedPoint,
     pointHanded,
   );
@@ -2748,38 +2743,24 @@ export default function App() {
     );
   };
   /**
-   * The phone's and the tablet's two views of the finder: a button to the
-   * one not shown, Map on the list and List on its map. The full chart has
-   * none: the site menu is the way back from it to the finder.
+   * The two views of the finder under the width for the list beside the map:
+   * a button to the one not shown, List among the map's floating buttons and
+   * Map in the list's top bar, at the same place on the screen. The full
+   * chart has none: the site menu is the way back from it to the finder.
    */
-  const viewSwitch = (inBar: boolean) => (
-    <div
-      className={inBar ? "nf-switch in-bar" : "nf-switch"}
-      data-map-wall={inBar ? undefined : true}
+  const viewSwitch = (
+    <Button
+      onClick={() => {
+        if (narrowList) window.scrollTo(0, 0);
+        else setPeekId(null);
+        setNarrowList(!narrowList);
+      }}
+      className="view-switch"
       data-view-switch
+      data-view={narrowList ? "map" : "list"}
     >
-      {/* In the top bar it is the bar's own outlined button, at the height
-          of the round ones beside it; over the map, a quiet one in the
-          map's dark pill. */}
-      <Button
-        variant={inBar ? "outline" : "quiet"}
-        size={inBar ? "md" : "sm"}
-        onClick={() => {
-          if (narrowList) window.scrollTo(0, 0);
-          else setPeekId(null);
-          setNarrowList(!narrowList);
-        }}
-        data-view={narrowList ? "map" : "list"}
-      >
-        {!inBar &&
-          (narrowList ? (
-            <MapIcon size={14} strokeWidth={1.75} aria-hidden="true" />
-          ) : (
-            <List size={14} strokeWidth={1.75} aria-hidden="true" />
-          ))}
-        {narrowList ? "Map" : "List"}
-      </Button>
-    </div>
+      {narrowList ? "Map" : "List"}
+    </Button>
   );
   /** The search, in the top bar or floating over the full chart. */
   const spotSearch = (folded: boolean) => (
@@ -2793,27 +2774,78 @@ export default function App() {
       folded={folded}
     />
   );
-  // The top bar is the finder's. Over the full chart it is put away under
-  // the chart (map.css), its search and menu with it, and comes back as the
-  // chart shrinks back beside the list: the chart has its own, floating.
-  // With the forecast failed there is no chart, and the bar is the page's
-  // head again: its menu the way to the rest of the site.
-  const barTools = !onChart || revealing || failed;
+  // The top bar is the list's. A map that has the whole screen (the full
+  // chart, and the finder's map under the width for the list beside it) has
+  // its own floating buttons instead (`mapTools`), and the bar is put away
+  // under it (map.css), its search and menu with it. It comes back as the
+  // chart shrinks back beside the list. With the forecast failed there is no
+  // map, and the bar is the page's head again: its menu the way to the rest
+  // of the site.
+  const mapAlone = !onChart && !split && !narrowList;
+  const barTools = (!onChart && !mapAlone) || revealing || failed;
   const topBar = (
-    <div className="app-bar" data-put-away={!barTools || undefined}>
+    <div
+      className="app-bar"
+      data-put-away={barTools ? undefined : mapAlone ? "now" : "after"}
+    >
       <TopBar
         ref={setBar}
         onHome={openList}
         search={barTools ? spotSearch(false) : undefined}
-        actions={phone ? viewSwitch(true) : undefined}
-        view={
-          // A phone's way to the chart is the menu's.
-          phone
-            ? undefined
-            : { to: "chart", href: CHART_HREF, onClick: openChart }
-        }
+        actions={!split && !onChart && !failed ? viewSwitch : undefined}
         menu={barTools ? <SiteMenu current="finder" go={menuGo} /> : null}
       />
+    </div>
+  );
+  /**
+   * A whole-screen map's buttons, floating over its top: at the left the
+   * wordmark on its own pill (it goes home) and the search, a round button;
+   * at the right the finder's List or the chart's Layers, and the site menu.
+   */
+  const mapTools = (onChart || mapAlone) && !failed && (
+    <div className="chart-tools" data-chart-tools>
+      <div className="ct-start" data-map-wall>
+        <a
+          href="/"
+          className="ct-brand map-float"
+          aria-label="wingfoil.ie, the Spot finder"
+          onClick={(event) => {
+            if (
+              event.metaKey ||
+              event.ctrlKey ||
+              event.shiftKey ||
+              event.altKey ||
+              event.button !== 0
+            )
+              return;
+            event.preventDefault();
+            openList();
+          }}
+        >
+          <Wordmark />
+        </a>
+        {!revealing && spotSearch(true)}
+      </div>
+      <div className="ct-end" data-map-wall>
+        {onChart ? (
+          <Button
+            icon
+            aria-label="Layers"
+            title="Layers"
+            aria-haspopup="dialog"
+            aria-expanded={layersOpen}
+            onClick={() => setLayersOpen(true)}
+            data-layers-button
+          >
+            <LayersGlyph size={18} />
+          </Button>
+        ) : (
+          viewSwitch
+        )}
+        {!revealing && (
+          <SiteMenu current={onChart ? "chart" : "finder"} go={menuGo} />
+        )}
+      </div>
     </div>
   );
   const lightLink = (spot: Spot) => spotHref(spot.id, lightColumn?.validTime);
@@ -2864,16 +2896,35 @@ export default function App() {
       .filter((column) => !dates || dates.includes(column.date))
       .map((column) => column.time);
   }, [strip, finderDays]);
-  // The night's stretches behind the strip's hours, over the middle of
-  // Ireland: the map is an area's, not one spot's.
-  const finderNights = useMemo(() => {
-    const first = finderStops[0];
-    const last = finderStops[finderStops.length - 1];
-    if (first === undefined || last === undefined) return [];
-    return dayNights(53.4, -7.9, new Date(first), new Date(last)).map(
-      (night) => ({ from: night.from.getTime(), to: night.to.getTime() }),
+  // The wind the strip's day is coloured with: the spot's whose peek is open,
+  // else the middle wind of the spots the map shows (of them all, with none
+  // in view), so the strip says when it blows where the rider is looking.
+  const areaWinds = useMemo(() => {
+    const open = !onChart && peekId ? hours.get(peekId) : undefined;
+    const inView = mapView
+      ? spots.filter(
+          (s) =>
+            s.lon >= mapView.west &&
+            s.lon <= mapView.east &&
+            s.lat >= mapView.south &&
+            s.lat <= mapView.north,
+        )
+      : [];
+    return open
+      ? placeWind(open)
+      : areaWind(
+          hours,
+          (inView.length ? inView : spots).map((s) => s.id),
+          strip.length,
+        );
+  }, [hours, version, onChart, peekId, mapView, spots, strip]);
+  /** The same wind on the finder's own hours: the day it shows. */
+  const finderWind = useMemo(() => {
+    const dates = finderDays ? finderDays.split(",") : null;
+    return strip.flatMap((column, at) =>
+      !dates || dates.includes(column.date) ? [areaWinds[at] ?? null] : [],
     );
-  }, [finderStops]);
+  }, [areaWinds, strip, finderDays]);
   const finderAt =
     finderShown === null || !finderStops.length
       ? -1
@@ -2892,9 +2943,10 @@ export default function App() {
     });
   };
   /** The finder's map dock: its field's chips and legend, and its hours. */
-  const mapDock = () => (
+  const mapDock = (side?: React.ReactNode) => (
     <MapDock
       onRoom={onDockRoom}
+      side={side}
       field={fieldShown}
       waveUnits={prefs.waveUnits}
       offered={offered}
@@ -2907,7 +2959,7 @@ export default function App() {
           at={finderAt}
           now={clockNow}
           onPick={pickFinderStop}
-          nights={finderNights}
+          wind={finderWind}
           readout={(time) =>
             hourWords(Math.round(time / 3600000) * 3600000, clockNow)
           }
@@ -2932,20 +2984,11 @@ export default function App() {
         ? "hidden"
         : "map";
   const skip = onChart ? SKIP.chart : SKIP.list;
-  /**
-   * The full chart's card for the spot open on it, beside its ring and the
-   * ring's arrow, a small pointer at them (force5/src/cardPlace.ts). Placed where the camera
-   * rests, out of sight through a move.
-   */
-  const chartCard = useRef<HTMLDivElement>(null);
-  // Not on a phone: the card has no room beside a ring there, and the same
-  // small card stands over the scrub bar instead, as the finder's peek.
+  // The spot open on the full chart: the scrub bar shows its forecast
+  // (src/ScrubBar.tsx `place`), so the chart has no card of its own for it.
   const openSpot =
     onChart && !picked && point && focusId === point.id ? point : null;
-  const cardSpot = phone ? null : openSpot;
-  const chartPeek = phone ? openSpot : null;
-  const [cardAt, setCardAt] = useState<CardPlace | null>(null);
-  // The spot a peek or a card is open on, read for itself where the list
+  // The spot a peek is open on, or the chart's bar shows, read for itself where the list
   // has not read it (a spot in view past the list's thirty, or on the chart).
   const peekTarget =
     openSpot ?? (!onChart && !split && peekId ? spotById.get(peekId) : null);
@@ -2954,84 +2997,48 @@ export default function App() {
     [peekTarget?.id],
   );
   const peekReadings = useReadings(peekSpots, axis);
-  const cardFoot = Math.max(barShown ? dockHeight : 0, dockRoom);
-  useLayoutEffect(() => {
-    const map = controls.current?.map;
-    if (!cardSpot || !map || !mapReady) return setCardAt(null);
-    const place = () => {
-      const card = chartCard.current;
-      const box = map.getContainer();
-      const light = box.querySelector(
-        `.spot-marker[data-spot-id="${CSS.escape(cardSpot.id)}"]`,
-      );
-      // The ring and its arrow: the card stands clear of both.
-      const marks = [
-        ...(light?.querySelectorAll(":scope > svg :is(.lt-ring, .lt-wind)") ??
-          []),
-      ]
-        .map((el) => el.getBoundingClientRect())
-        .filter((q) => q.width || q.height);
-      if (!card || !marks.length) return setCardAt(null);
-      const f = box.getBoundingClientRect();
-      const mark = {
-        l: Math.min(...marks.map((q) => q.left)) - f.left,
-        t: Math.min(...marks.map((q) => q.top)) - f.top,
-        r: Math.max(...marks.map((q) => q.right)) - f.left,
-        b: Math.max(...marks.map((q) => q.bottom)) - f.top,
-      };
-      const local = (q: DOMRect) => ({
-        l: q.left - f.left,
-        t: q.top - f.top,
-        r: q.right - f.left,
-        b: q.bottom - f.top,
-      });
-      const walls = [
-        ...document.querySelectorAll(
-          ".map-panel [data-map-wall], .map-panel .chart-box",
-        ),
-      ]
-        .map((el) => el.getBoundingClientRect())
-        .filter((q) => q.width && q.height)
-        .map(local);
-      setCardAt(
-        placeCard(
-          mark,
-          card.offsetWidth,
-          card.offsetHeight,
-          {
-            l: 10,
-            t: 10,
-            r: box.clientWidth - 10,
-            b: box.clientHeight - cardFoot - 10,
-          },
-          walls,
-          cardSpot.facing ?? null,
-        ),
-      );
-    };
-    const hide = () => setCardAt(null);
-    // Once the ring stands where the camera rests, a size up as the open one.
-    const soon = window.setTimeout(place, 80);
-    map.on("movestart", hide);
-    map.on("moveend", place);
-    return () => {
-      window.clearTimeout(soon);
-      map.off("movestart", hide);
-      map.off("moveend", place);
-    };
-  }, [cardSpot?.id, mapReady, cardFoot]);
-  /** A spot as its peek or its card shows it, at the hour the map is at. */
-  const peekOf = (
-    spot: Spot,
-    kind: "peek" | "card",
-    onClose: () => void,
-    place?: CardPlace | null,
-  ) => {
+  const tableSpot = openSpot;
+  const tableReadings = tableSpot
+    ? (finderReadings.get(tableSpot.id) ?? peekReadings.get(tableSpot.id))
+    : undefined;
+  const stripTimes = useMemo(() => strip.map((c) => c.time), [strip]);
+  const scrubTable = useMemo(
+    () =>
+      onChart && (tableSpot || picked) && pointHours?.length
+        ? {
+            times: stripTimes,
+            hours: pointHours,
+            readings: tableSpot ? (tableReadings ?? null) : null,
+            units: prefs.units,
+            waveUnits: prefs.waveUnits,
+          }
+        : null,
+    [
+      onChart,
+      tableSpot?.id,
+      picked,
+      pointHours,
+      tableReadings,
+      stripTimes,
+      prefs.units,
+      prefs.waveUnits,
+    ],
+  );
+  const scrubPlace = scrubTable
+    ? {
+        name: tableSpot ? tableSpot.name : (picked?.name ?? ""),
+        where: tableSpot?.county ? `Co. ${tableSpot.county}` : undefined,
+        href: tableSpot ? lightLink(tableSpot) : undefined,
+        table: scrubTable,
+        onClose: closeDock,
+      }
+    : null;
+  /** A spot as its peek shows it, at the hour the map is at. */
+  const peekOf = (spot: Spot, onClose: () => void) => {
     const hour = hours.get(spot.id)?.[lightAt];
     const read = finderReadings.get(spot.id) ?? peekReadings.get(spot.id);
     return (
       <SpotPeek
-        ref={kind === "card" ? chartCard : undefined}
         spot={spot}
         hour={hour}
         reading={pillReading(hour, read, lightAt, spot.facing ?? null)}
@@ -3039,21 +3046,8 @@ export default function App() {
         time={lightColumn ? lightColumn.time : null}
         units={prefs.units}
         waveUnits={prefs.waveUnits}
-        kind={kind}
         href={lightLink(spot)}
         onClose={onClose}
-        side={place?.side}
-        style={
-          kind === "card"
-            ? ({
-                transform: place
-                  ? `translate(${Math.round(place.box.l)}px, ${Math.round(place.box.t)}px)`
-                  : undefined,
-                visibility: place ? undefined : "hidden",
-                "--p": place ? `${Math.round(place.along)}px` : undefined,
-              } as React.CSSProperties)
-            : undefined
-        }
       />
     );
   };
@@ -3237,30 +3231,7 @@ export default function App() {
                   )}
                 </div>
               )}
-              {onChart && (
-                // The chart's three round buttons, floating over it: the
-                // search at the top left, and at the top right the Layers
-                // and the site menu, the way back to the finder.
-                <div className="chart-tools" data-chart-tools>
-                  <div className="ct-search" data-map-wall>
-                    {!revealing && spotSearch(true)}
-                  </div>
-                  <div className="ct-end" data-map-wall>
-                    <Button
-                      icon
-                      aria-label="Layers"
-                      title="Layers"
-                      aria-haspopup="dialog"
-                      aria-expanded={layersOpen}
-                      onClick={() => setLayersOpen(true)}
-                      data-layers-button
-                    >
-                      <LayersGlyph size={18} />
-                    </Button>
-                    {!revealing && <SiteMenu current="chart" go={menuGo} />}
-                  </div>
-                </div>
-              )}
+              {mapTools}
               {/* After the boxes: the keys reach the search, the Layers and
                 the menu before the lights. One map, made once and never
                 taken down: beside the list it shows the cards in view as
@@ -3342,21 +3313,6 @@ export default function App() {
                     }
                   />
                 </Suspense>
-              )}
-              {onChart &&
-                cardSpot &&
-                peekOf(cardSpot, "card", closeDock, cardAt)}
-              {chartPeek && (
-                <div
-                  className="chart-peek"
-                  style={
-                    {
-                      "--nf-room": `${dockHeight + 34}px`,
-                    } as React.CSSProperties
-                  }
-                >
-                  {peekOf(chartPeek, "peek", closeDock)}
-                </div>
               )}
               {onChart && (status || (loading && frame)) && (
                 <div
@@ -3508,6 +3464,8 @@ export default function App() {
                       now={clockNow}
                       nightHours={prefs.nightHours}
                       reachable={reachable}
+                      place={scrubPlace}
+                      wind={areaWinds}
                       onShowOnMap={() =>
                         reachable && column
                           ? pickChartModel(reachable.id, column.validTime)
@@ -3525,30 +3483,30 @@ export default function App() {
               data-narrow-foot={narrowList ? "list" : "map"}
               style={{ "--nf-room": `${dockRoom}px` } as React.CSSProperties}
             >
-              {!narrowList && "geolocation" in navigator && (
-                <div className="zbox chart-box nf-locate" data-map-wall>
-                  <Button
-                    variant="quiet"
-                    size="sm"
-                    icon
-                    aria-label="Use my location"
-                    title="Use my location"
-                    onClick={() => setLocatePresses((n) => n + 1)}
-                    data-locate
-                  >
-                    <LocateFixed
-                      size={16}
-                      strokeWidth={1.75}
-                      aria-hidden="true"
-                    />
-                  </Button>
-                </div>
-              )}
               {!narrowList &&
                 peekSpot &&
-                peekOf(peekSpot, "peek", () => setPeekId(null))}
-              {!phone && viewSwitch(false)}
-              {!narrowList && mapDock()}
+                peekOf(peekSpot, () => setPeekId(null))}
+              {!narrowList &&
+                mapDock(
+                  "geolocation" in navigator && (
+                    <Button
+                      variant="quiet"
+                      icon
+                      className="md-round map-float"
+                      aria-label="Use my location"
+                      title="Use my location"
+                      onClick={() => setLocatePresses((n) => n + 1)}
+                      data-locate
+                      data-map-wall
+                    >
+                      <LocateFixed
+                        size={18}
+                        strokeWidth={1.75}
+                        aria-hidden="true"
+                      />
+                    </Button>
+                  ),
+                )}
             </div>
           )}
         </>

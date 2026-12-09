@@ -54,7 +54,7 @@ import { useWidth } from "./useWidth";
 
 const styles = tv({
   slots: {
-    main: "flex max-w-form flex-col gap-5 pt-7 pb-12 max-sm:pt-5",
+    main: "mx-auto flex w-full max-w-form flex-col gap-5 pt-7 pb-12 max-sm:pt-5",
     // The key: the glyphs in a column of their own, the words beside them,
     // so the lines start together.
     glyphs:
@@ -325,10 +325,10 @@ function BandTable({ rider }: { rider: Rider }) {
       <table className={s.table()} data-band-table>
         <thead>
           <tr>
-            <th className={s.th()}>Stars</th>
-            <th className={s.th()}>Too light</th>
-            <th className={s.th()}>Sweet spot</th>
-            <th className={s.th()}>Too much</th>
+            <th className={s.th({ className: s.wraps() })}>Stars</th>
+            <th className={s.th({ className: s.wraps() })}>Too light</th>
+            <th className={s.th({ className: s.wraps() })}>Sweet spot</th>
+            <th className={s.th({ className: s.wraps() })}>Too much</th>
           </tr>
         </thead>
         <tbody>

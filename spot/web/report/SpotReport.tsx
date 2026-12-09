@@ -228,7 +228,8 @@ const styles = tv({
     // (a Button, its look the cards').
     next: "flex h-auto w-full min-w-0 items-center justify-between gap-3 rounded-surface bg-sunken on-card px-3.5 py-2.5 text-left font-body text-body font-normal text-ink-2",
     nextTap: "not-disabled:hover:bg-line",
-    nextName: "min-w-0 truncate font-semibold text-ink",
+    // Its name goes onto a second line where a narrow phone has no room.
+    nextName: "min-w-0 font-semibold whitespace-normal text-ink",
     nextGo:
       "flex shrink-0 items-center gap-2 font-semibold whitespace-nowrap text-ink tabular-nums",
     cards: "grid min-w-0 grid-cols-2 gap-2 rail:gap-3",
@@ -3228,6 +3229,8 @@ function Graph({
           (t) =>
             t >= start &&
             dublinHour(t) % 24 !== 0 &&
+            // An hour that the window's edge would cut is not drawn.
+            whole(X(t), 9) &&
             (!dark ||
               line.spans.some((span) => t >= span.from && span.to - t >= HOUR)),
         )

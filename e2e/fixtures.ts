@@ -440,6 +440,18 @@ export type FieldName = "Wind" | "Waves" | "Weather" | "Tide";
 /** The finder's map dock (src/MapDock.tsx): the field's chips, the legend, the hours. */
 export const mapDock = (page: Page) => page.locator(".map-dock");
 
+/**
+ * On a narrow dock (a phone) the chips are folded into one round button, so
+ * the hours keep the row (src/MapDock.tsx): press it, and they open along the
+ * row in the hours' place.
+ */
+export async function openChips(page: Page) {
+  const fold = mapDock(page).locator("[data-map-fold]");
+  await expect(fold).toBeVisible({ timeout: 20000 });
+  await fold.click();
+  await expect(mapDock(page)).toHaveAttribute("data-folded", "open");
+}
+
 /** The dock's group of field chips. */
 export const fieldChips = (page: Page) =>
   page.getByRole("group", { name: "Map layer, one at a time" });

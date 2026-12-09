@@ -1,6 +1,7 @@
 /**
  * The strip of hours a finger scrubs (src/TimeStrip.tsx): what is pure about
- * it. The hours stand a fixed width apart, about eight across a phone, and
+ * it. The hours stand a fixed width apart, about sixteen across a phone, so
+ * that the day and the night either side of the hour are in sight, and
  * scroll under a playhead that stays in the middle; the time is wherever the
  * playhead is. A notch for every hour, the hour's figure every third, and the
  * day's name where a day begins.
@@ -13,17 +14,17 @@ import { clock, dayShort, irishDate, irishHour, irishTomorrow } from "./strip";
 const HOUR = 3600000;
 
 /** About this many hours across a phone. */
-export const HOURS_ACROSS = 8;
-/** The width of an hour: never so narrow its notches crowd, nor so wide a day will not fit a desk's screen. */
-export const MIN_HOUR_PX = 40;
-export const MAX_HOUR_PX = 60;
+export const HOURS_ACROSS = 16;
+/** The width of an hour: never so narrow its figures touch, nor so wide a day will not fit beside the map's chips. */
+export const MIN_HOUR_PX = 18;
+export const MAX_HOUR_PX = 26;
 /** Every third hour has its figure under it. */
 export const LABEL_EVERY = 3;
 
 /**
- * How wide an hour is on a strip `width` wide: about eight hours across a
- * phone, and on a wider strip as many more as fit at the widest hour (a day
- * or so across a desk's screen), never a week squeezed in.
+ * How wide an hour is on a strip `width` wide: about sixteen hours across a
+ * phone, and on a wider strip as many more as fit at the widest hour (two
+ * days or so across a desk's screen), never a week squeezed in.
  */
 export function hourWidth(width: number): number {
   if (!(width > 0)) return MAX_HOUR_PX;

@@ -1504,44 +1504,138 @@
 .frame-status.is-error {
   color: var(--color-warn);
 }
-/* The map's dock (src/MapDock.tsx), centred on its foot: the field's lit
-   chips with the legend at their right, and under them the finder's strip
-   of hours (src/TimeStrip.tsx). A floating box: opaque, its corner a
-   card's, a faint edge. On the full chart it stands above the scrub bar. */
+/* What floats over the map's foot: a pill the map shows through a little,
+   with one soft shadow and a faint edge. The dock's chips, its legend and
+   the strip of hours (scrub.css) are each one. */
+.map-float {
+  background: var(--map-float);
+  box-shadow:
+    var(--shadow-float),
+    inset 0 0 0 1px var(--color-line);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+}
+/* The map's dock (src/MapDock.tsx), one row centred on the map's foot: the
+   field's chips, the strip of hours (src/TimeStrip.tsx) and the legend,
+   each its own pill, a control's height. The hours take what the others
+   leave. */
 .map-dock {
   position: absolute;
   left: 50%;
   bottom: 14px;
   z-index: 24;
   transform: translateX(-50%);
-  width: min(640px, calc(100% - 28px));
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 6px 12px 6px 6px;
-  border-radius: var(--radius-surface);
-  background: var(--color-ground);
-  box-shadow:
-    var(--shadow-float),
-    inset 0 0 0 1px var(--color-line);
-}
-.map-footer .map-dock {
-  bottom: calc(100% + 12px);
-}
-.md-what {
+  width: min(980px, calc(100% - 28px));
   display: flex;
   align-items: center;
-  gap: 14px;
-  min-width: 0;
+  gap: 8px;
 }
 .md-chips {
-  display: inline-flex;
+  display: flex;
   flex: none;
-  gap: 4px;
+  align-items: center;
+  gap: 2px;
+  height: 44px;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
 }
-/* The legend at the row's right: a swatch and its name, or a ramp with its
-   unit before it and a few figures under it, the first and last held inside
-   its ends (src/MapScales.tsx). */
+/* A chip is its glyph; the one that is on has its word beside it. The
+   others keep theirs for a screen reader, as .sr-only keeps text. */
+.md-chips > [aria-pressed="false"] {
+  padding-inline: 9px;
+}
+.md-chips > [aria-pressed="false"] .md-word {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.md-hours {
+  flex: 1;
+  min-width: 0;
+}
+.md-hours[hidden] {
+  display: none;
+}
+/* Folded (a phone): one round button, the glyph of the field that is on in
+   its own colour. */
+.md-fold {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-pill);
+}
+.map-dock[data-field="wind"] .md-fold {
+  color: var(--color-glow-wind-ink);
+}
+.map-dock[data-field="waves"] .md-fold {
+  color: var(--color-glow-waves-ink);
+}
+.map-dock[data-field="weather"] .md-fold {
+  color: var(--color-glow-weather-ink);
+}
+.map-dock[data-field="tide"] .md-fold {
+  color: var(--color-glow-tide-ink);
+}
+/* Open, the chips have the row, each with its word, sharing its width. */
+.map-dock[data-folded="open"] .md-chips {
+  flex: 1;
+}
+.map-dock[data-folded="open"] .md-chips > * {
+  flex: 1 1 auto;
+  justify-content: center;
+  padding-inline: 6px;
+}
+.map-dock[data-folded="open"] .md-chips .md-word {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip: auto;
+}
+/* The legend: at the row's right end where it has room, else over the
+   row's left end for a moment (src/MapDock.tsx). */
+.md-key {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+}
+/* A ramp wide enough that its figures never touch. */
+.md-key .ml-ramp {
+  flex: none;
+  width: 150px;
+}
+.md-key[data-map-key="over"] {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 8px);
+  max-width: 100%;
+  animation: md-key-in var(--transition-duration-fast) ease-out;
+}
+@keyframes md-key-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* A ramp wide enough that its figures never touch. */
+  .md-key .ml-ramp {
+    flex: none;
+    width: 150px;
+  }
+  .md-key[data-map-key="over"] {
+    animation: none;
+  }
+}
+/* The legend itself: a swatch and its name, or a ramp with its unit before
+   it and a few figures under it, the first and last held inside its ends
+   (src/MapScales.tsx). */
 .map-legend {
   flex: 1;
   min-width: 0;
@@ -1586,39 +1680,19 @@
 .ml-marks span:last-child {
   transform: translateX(-100%);
 }
-/* The finder's hours under the chips (src/TimeStrip.tsx): the hour over
-   the playhead, and the strip of hours under it. */
-.md-hours {
-  margin: 2px 0 0 6px;
-}
 @media (max-width: 720px) {
-  /* On a phone the dock is the screen's width, its four chips sharing it,
-     each as wide as its word and the rest shared out, so Weather has room. */
-  .map-dock,
-  .map-footer .map-dock {
+  /* On a phone the dock is the screen's width. */
+  .map-dock {
     left: 8px;
     right: 8px;
     width: auto;
     transform: none;
-    padding: 6px;
-  }
-  .md-chips {
-    display: flex;
-    flex: 1;
-  }
-  .md-chips > * {
-    flex: 1 1 auto;
-    justify-content: center;
-    padding-inline: 8px;
-  }
-  .md-hours {
-    margin-left: 0;
   }
 }
-/* On the narrowest phones (320 px) the four chips' words alone fit, so their
-   icons go. */
+/* On the narrowest phones (320 px) the four open chips' words alone fit, so
+   their icons go. */
 @media (max-width: 359px) {
-  .md-chips [aria-hidden="true"]:has(> svg) {
+  .map-dock[data-folded="open"] .md-chips [aria-hidden="true"]:has(> svg) {
     display: none;
   }
 }
@@ -1642,20 +1716,26 @@
   font-style: normal;
   font-weight: 700;
 }
-/* The model drawn, by name: a small pill, the face of the list of the
-   chart's models (ui/Select.tsx `face`), which is laid over it a thumb's
-   height tall. Opaque, as every box over the map is, and at the caption
-   size, the floor for words. */
+/* The model drawn, by name: small underlined letters, which say they can
+   be pressed, the face of the list of the chart's models (ui/Select.tsx
+   `face`), which is laid over them a thumb's height tall. No box: a halo of
+   the ground keeps the letters legible on the wind's colours. At the
+   caption size, the floor for words. */
 .map-model {
   height: 22px;
   min-height: 0;
   gap: 3px;
-  padding: 0 8px;
-  border-radius: var(--radius-full);
-  font: 500 var(--text-caption) var(--font-mono);
-  color: var(--color-ink-2);
-  background: var(--color-ground);
-  box-shadow: var(--shadow-float);
+  padding: 0;
+  border-radius: var(--radius-control);
+  font: 600 var(--text-caption) var(--font-mono);
+  color: var(--color-ink);
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-shadow:
+    0 0 2px var(--color-ground),
+    0 0 4px var(--color-ground),
+    0 0 8px var(--color-ground);
 }
 /* The field's legend, small, at the right over the scrub bar's top edge,
    opaque on the map as the model's name is. */
@@ -1664,10 +1744,14 @@
   right: 16px;
   bottom: calc(100% + 10px);
   max-width: min(300px, calc(100% - 200px));
-  padding: 3px 10px 1px;
-  border-radius: var(--radius-surface);
-  background: var(--color-ground);
-  box-shadow: var(--shadow-float);
+  padding: 3px 12px 1px;
+  border-radius: var(--radius-pill);
+  background: var(--map-float);
+  box-shadow:
+    var(--shadow-float),
+    inset 0 0 0 1px var(--color-line);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
 }
 .chart-legend .ml-ramp {
   flex: 0 1 196px;
@@ -1882,20 +1966,9 @@
   right: 8px;
   bottom: calc(8px + env(safe-area-inset-bottom));
   width: auto;
+  max-width: 980px;
+  margin-inline: auto;
   transform: none;
-  padding: 6px;
-}
-.narrow-foot .md-hours {
-  margin-left: 0;
-}
-.narrow-foot .md-chips {
-  display: flex;
-  flex: 1;
-}
-.narrow-foot .md-chips > * {
-  flex: 1 1 auto;
-  justify-content: center;
-  padding-inline: 8px;
 }
 /* The list: where the switch stands at the foot, a solid strip under it that
    the cards scroll under. */

@@ -1,25 +1,23 @@
 /**
  * A strip of hours a finger scrubs: the map dock's time (src/MapDock.tsx)
- * and the chart's forecast (src/ScrubBar.tsx) alike. About eight hours stand
- * across a phone, a notch for every hour, every third hour's figure and the
- * day's name where a day begins (src/stripHours.ts); a playhead stands still
- * in the middle and the hours slide under it. The time is the hour under the
- * playhead.
+ * and the chart's forecast (src/ScrubBar.tsx) alike. One line, a control's
+ * height: about sixteen hours stand across a phone, a notch for every hour
+ * along its foot, every third hour's figure and the day's name where a day
+ * begins (src/stripHours.ts). The day is lit and the night is dark behind
+ * them (`nights`), so the hour's place in the day is seen without reading
+ * it. A playhead stands still in the middle with the hour in words on it,
+ * and the hours slide under it. The time is the hour under the playhead.
  *
  * The strip is the browser's own scroll: a finger drags it one to one and
  * flings it on with the platform's own momentum, and it comes to rest on an
  * hour the forecast has (`stops`, CSS scroll snapping). The motion never
- * waits on the page: the scroll is read on each of its frames, the words over
+ * waits on the page: the scroll is read on each of its frames, the words on
  * the playhead are written there and then without a render (`readout`), and
  * the page is told the hour (`onPick`) only as the playhead crosses into
  * another, for it to draw that hour's map when it can. A mouse drags it as a
  * finger does, a wheel turns it, a click or a tap on an hour glides there,
  * and as a slider (`slider`) the arrows step an hour, Page Up and Page Down a
  * day, and Home and End go to the ends.
- *
- * Under the notches a drawing of the caller's (`draw`) scrolls with them:
- * the chart's curve of the wind, its stars, waves and tide. It is drawn once
- * for the whole forecast, not once a frame.
  */
 import {
   memo,
@@ -32,15 +30,15 @@ import {
   type KeyboardEvent,
   type MouseEvent,
   type PointerEvent,
-  type ReactNode,
 } from "react";
 import { unfolded, type Fold } from "../shared/web/afterDark";
 import { dayAway, hourWidth, nearestIndex, notches } from "./stripHours";
 
 const HOUR = 3600000;
-/** The notches' row under the drawing, and the figures' under that. */
-const NOTCH_H = 14;
-const FIGURE_H = 15;
+/** The strip's height, a control's; the notches along its foot; the figures' line. */
+const STRIP_H = 44;
+const NOTCH_H = 7;
+const FIGURE_H = 14;
 /** How long after the rider's own scroll another hour is not glided to. */
 const SETTLING_MS = 250;
 /** How long a flung strip may run on, and snap, after the finger lifts. */
@@ -52,16 +50,10 @@ const ANSWER_MS = 1500;
 /** A mouse that moves less than this between press and release clicked. */
 const CLICK_SLOP = 4;
 
-/** Where the hours stand along the strip's content, for a drawing under them. */
-export interface StripGeometry {
-  /** A time's place along the content, in pixels. */
-  x: (time: number) => number;
-  /** The content's width: the forecast, and half the strip's either side. */
-  width: number;
-  /** The strip's own width on the screen. */
-  view: number;
-  /** One hour's width. */
-  hourPx: number;
+/** A stretch of the night, from last light to first. */
+export interface StripNight {
+  from: number;
+  to: number;
 }
 
 export interface TimeStripProps {
@@ -76,12 +68,10 @@ export interface TimeStripProps {
   onPick: (at: number) => void;
   /** The time under the playhead, on every frame the strip moves. */
   onMove?: (time: number) => void;
-  /** The words over the playhead for a time, written as the strip moves; none, no words. */
+  /** The words on the playhead for a time, written as the strip moves; none, no words. */
   readout?: (time: number) => string;
-  /** What scrolls with the hours, over their notches; the same function until it changes. */
-  draw?: (geometry: StripGeometry) => ReactNode;
-  /** How tall the drawing is. */
-  drawHeight?: number;
+  /** The night's stretches, drawn dark behind the hours; the rest is the day. */
+  nights?: readonly StripNight[];
   /** The strip is itself the slider the keys and a screen reader use. */
   slider?: { label: string; valueText: (time: number) => string } | null;
   className?: string;
@@ -94,8 +84,7 @@ function TimeStrip(props: TimeStripProps) {
     at,
     now,
     readout,
-    draw,
-    drawHeight = 0,
+    nights,
     slider = null,
     className,
   } = props;
@@ -127,14 +116,10 @@ function TimeStrip(props: TimeStripProps) {
   const hourPx = hourWidth(view);
   const pad = view / 2;
   const width = Math.ceil(((line.at(last) - a0) / HOUR) * hourPx + view);
-  const geometry = useMemo<StripGeometry>(
-    () => ({
-      x: (time) => pad + ((line.at(time) - a0) / HOUR) * hourPx,
-      width,
-      view,
-      hourPx,
-    }),
-    [line, a0, pad, hourPx, width, view],
+  /** A time's place along the content, in pixels. */
+  const x = useMemo(
+    () => (time: number) => pad + ((line.at(time) - a0) / HOUR) * hourPx,
+    [line, a0, pad, hourPx],
   );
   /** The scroll that puts a time under the playhead, and the time under it at a scroll. */
   const scrollFor = (time: number) => ((line.at(time) - a0) / HOUR) * hourPx;
@@ -457,23 +442,31 @@ function TimeStrip(props: TimeStripProps) {
   );
   const content = useMemo(() => {
     if (!view) return null;
-    const { x } = geometry;
     const nowX = now >= first && now <= last ? x(now) : null;
     return (
-      <div
-        className="ts-content"
-        style={{ width, height: drawHeight + NOTCH_H + FIGURE_H }}
-      >
-        {draw && (
-          <div className="ts-draw" style={{ height: drawHeight }}>
-            {draw(geometry)}
-          </div>
-        )}
+      <div className="ts-content" style={{ width, height: STRIP_H }}>
+        {/* The day, lit from the forecast's first hour to its last, and the
+            night's stretches dark over it. */}
+        <i
+          className="ts-day"
+          style={{ left: x(first), width: Math.max(0, x(last) - x(first)) }}
+        />
+        {nights?.map((night) => {
+          const from = x(Math.max(first, night.from));
+          const to = x(Math.min(last, night.to));
+          return to > from ? (
+            <i
+              key={night.from}
+              className="ts-night"
+              style={{ left: from, width: to - from }}
+              data-strip-night
+            />
+          ) : null;
+        })}
         <svg
           className="ts-notches"
           width={width}
           height={NOTCH_H}
-          style={{ top: drawHeight }}
           aria-hidden="true"
         >
           {marks.map((mark) => {
@@ -484,25 +477,34 @@ function TimeStrip(props: TimeStripProps) {
                 className={`ts-notch is-${mark.kind}${mark.time < now - HOUR / 2 ? " is-past" : ""}`}
                 x1={mx}
                 x2={mx}
-                y1={0}
-                y2={
-                  mark.kind === "day" ? NOTCH_H : mark.kind === "label" ? 10 : 6
-                }
+                y1={mark.kind === "day" ? 0 : mark.kind === "label" ? 2 : 4}
+                y2={NOTCH_H}
               />
             );
           })}
         </svg>
-        {/* Now: a red line down the notches and the figures. */}
+        {/* The hours gone, faded from the forecast's first to now, and now
+            itself: a red line the strip's height. */}
+        {now > first && (
+          <i
+            className="ts-past"
+            style={{
+              left: x(first),
+              width: Math.max(0, x(Math.min(last, now)) - x(first)),
+            }}
+          />
+        )}
         {nowX !== null && (
           <i
             className="ts-now"
             data-strip-now
-            style={{ left: nowX, top: drawHeight }}
+            data-now
+            style={{ left: nowX }}
           />
         )}
         <div
           className="ts-figures"
-          style={{ top: drawHeight + NOTCH_H, height: FIGURE_H }}
+          style={{ top: (STRIP_H - FIGURE_H) / 2, height: FIGURE_H }}
           aria-hidden="true"
         >
           {marks.map((mark) =>
@@ -523,12 +525,12 @@ function TimeStrip(props: TimeStripProps) {
         ))}
       </div>
     );
-  }, [geometry, marks, stops, draw, drawHeight, now, first, last, width, view]);
+  }, [x, marks, stops, nights, now, first, last, width, view]);
 
   const time = stops[Math.max(0, Math.min(stops.length - 1, at))] ?? now;
   return (
     <div
-      className={`time-strip${readout ? " has-when" : ""}${className ? ` ${className}` : ""}`}
+      className={`time-strip${className ? ` ${className}` : ""}`}
       style={{ "--ts-hour": `${hourPx}px` } as CSSProperties}
       data-time-strip
       data-hours-across={
@@ -536,14 +538,6 @@ function TimeStrip(props: TimeStripProps) {
       }
     >
       <div className="ts-view">
-        {readout && (
-          <span
-            ref={words}
-            className="ts-when"
-            data-hour-when
-            aria-hidden="true"
-          />
-        )}
         <div
           ref={scroller}
           className="ts-scroll"
@@ -569,11 +563,15 @@ function TimeStrip(props: TimeStripProps) {
         >
           {content}
         </div>
-        <span
-          className="ts-head"
-          style={{ height: drawHeight + NOTCH_H + 3 }}
-          aria-hidden="true"
-        />
+        <span className="ts-head" aria-hidden="true" />
+        {readout && (
+          <span
+            ref={words}
+            className="ts-when"
+            data-hour-when
+            aria-hidden="true"
+          />
+        )}
       </div>
     </div>
   );

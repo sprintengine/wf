@@ -1,14 +1,14 @@
 /**
- * The full chart's foot: a slim card the full width of the map that moves
+ * The full chart's foot: one slim line the full width of the map that moves
  * the chart's time, and nothing else (the owner's ruling of 2026-11-28: the
- * chart is the chart alone). The hour in words stands over a playhead that
+ * chart is the chart alone). The hour in words stands on a playhead that
  * stays still in the middle, and the forecast's hours slide under it; the
- * hours gone are faded, the night hatched, and now is a red line.
+ * day is lit, the night dark, the hours gone faded, and now is a red line.
  *
- * The strip is the shared strip of hours (src/TimeStrip.tsx): about eight
- * hours across a phone and a day or so across a desk's screen, never a week
- * squeezed in, a notch for every hour, every third hour's figure and the
- * day's name where a day begins. A finger drags the whole forecast under the
+ * The strip is the shared strip of hours (src/TimeStrip.tsx): about sixteen
+ * hours across a phone and two days or so across a desk's screen, never a
+ * week squeezed in, a notch for every hour, every third hour's figure and
+ * the day's name where a day begins. A finger drags the whole forecast under the
  * playhead, one to one and on with the platform's own momentum, and it comes
  * to rest on one of the forecast's hours: the one the map draws. A mouse
  * drags it too, a wheel or a trackpad turns it, and a tap or a click on an
@@ -23,7 +23,6 @@ import {
   startTransition,
   useCallback,
   useEffect,
-  useId,
   useMemo,
   useRef,
 } from "react";
@@ -43,16 +42,11 @@ import {
   timeSpoken,
   type StripColumn,
 } from "./strip";
-import TimeStrip, { type StripGeometry } from "./TimeStrip";
+import TimeStrip from "./TimeStrip";
 import type { NightHours } from "../force5/src/prefs";
 
 /** The night and the days: the middle of Ireland's. */
 const IRELAND_MIDDLE = { lat: 53.4, lon: -7.9 };
-
-/** The drawing over the notches: the night, the days' lines and now. */
-const DRAW_HEIGHT = 14;
-/** How far the line at now runs on below the drawing: the notches' row. */
-const NOW_BELOW = 14;
 
 export interface ScrubBarProps {
   columns: readonly StripColumn[];
@@ -75,7 +69,6 @@ export default function ScrubBar({
   reachable,
   onShowOnMap,
 }: ScrubBarProps) {
-  const id = useId();
   const stripAxis = useMemo(() => strip.map((c) => c.validTime), [strip]);
 
   // The hours after dark, from last light to first, left out where the
@@ -214,23 +207,6 @@ export default function ScrubBar({
     });
     return out;
   }, [strip, daylight, hideNight]);
-  const days = useMemo(() => stripDays(strip), [strip]);
-
-  /** Drawn once for the strip's size, never as the strip moves. */
-  const draw = useCallback(
-    (g: StripGeometry) => (
-      <StripDrawing
-        g={g}
-        id={id}
-        strip={strip}
-        nights={nights}
-        days={days}
-        now={now}
-      />
-    ),
-    [id, strip, nights, days, now],
-  );
-
   return (
     <div
       ref={bar}
@@ -255,8 +231,7 @@ export default function ScrubBar({
           now={now}
           onPick={pick}
           readout={momentWords}
-          draw={draw}
-          drawHeight={DRAW_HEIGHT}
+          nights={nights}
         />
       </div>
 
@@ -283,93 +258,6 @@ export default function ScrubBar({
         }}
       />
     </div>
-  );
-}
-
-/**
- * The drawing along the strip, under its notches: the night hatched, the
- * days' lines, the hours gone faded, and now, a red line the strip's height.
- */
-function StripDrawing({
-  g,
-  id,
-  strip,
-  nights,
-  days,
-  now,
-}: {
-  g: StripGeometry;
-  id: string;
-  strip: readonly StripColumn[];
-  nights: readonly { from: number; to: number }[];
-  days: ReturnType<typeof stripDays>;
-  now: number;
-}) {
-  const { x, width } = g;
-  const first = strip[0]?.time ?? now;
-  const last = strip[strip.length - 1]?.time ?? now;
-  const nowX = x(Math.max(first, Math.min(last, now)));
-  return (
-    <svg width={width} height={DRAW_HEIGHT} aria-hidden="true">
-      <defs>
-        <pattern
-          id={`${id}hatch`}
-          width="5"
-          height="5"
-          patternUnits="userSpaceOnUse"
-          patternTransform="rotate(45)"
-        >
-          <line x1="0" y1="0" x2="0" y2="5" className="sb-hatch" />
-        </pattern>
-      </defs>
-      {nights.map((n) => (
-        <rect
-          key={n.from}
-          className="sb-night"
-          x={x(n.from)}
-          y={0}
-          width={Math.max(0, x(n.to) - x(n.from))}
-          height={DRAW_HEIGHT}
-          fill={`url(#${id}hatch)`}
-        />
-      ))}
-      {days.slice(1).map((d) => {
-        const at = x(
-          strip[d.start].time -
-            (strip[d.start].time - strip[d.start - 1].time) / 2,
-        );
-        return (
-          <line
-            key={d.date}
-            className="sb-day"
-            x1={at}
-            x2={at}
-            y1={0}
-            y2={DRAW_HEIGHT}
-          />
-        );
-      })}
-      {now > first && (
-        <rect
-          className="sb-past"
-          x={0}
-          y={0}
-          width={Math.max(0, nowX)}
-          height={DRAW_HEIGHT}
-        />
-      )}
-      {now >= first && now <= last && (
-        // Down through the notches' row under the drawing, to the figures.
-        <line
-          className="sb-now-line"
-          data-now
-          x1={nowX}
-          x2={nowX}
-          y1={0}
-          y2={DRAW_HEIGHT + NOW_BELOW}
-        />
-      )}
-    </svg>
   );
 }
 

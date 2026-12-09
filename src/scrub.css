@@ -1,16 +1,9 @@
 /* The scrub bar (src/ScrubBar.tsx): the full chart's foot, the full width
-   of the map, inset a little from its edges, and its time alone: the hour in
-   words over the playhead, the strip of hours under it. A floating box,
-   opaque as the chart's other boxes are, one soft shadow and a faint edge. */
+   of the map, inset a little from its edges, and its time alone: the strip
+   of hours, with the hour in words on its playhead. */
 .scrub {
   position: relative;
   margin: 0 12px calc(12px + env(safe-area-inset-bottom));
-  padding: 6px 14px 4px;
-  border-radius: var(--radius-surface);
-  background: var(--color-ground);
-  box-shadow:
-    var(--shadow-float),
-    inset 0 0 0 1px var(--color-line);
   color: var(--color-ink);
   font-family: var(--font-body);
   user-select: none;
@@ -24,35 +17,11 @@
 .sb-strip {
   position: relative;
 }
-.sb-strip svg {
-  display: block;
-  overflow: visible;
-}
 /* The slider is out of sight: its focus ring is drawn on the strip. */
 .scrub:has(.sb-time:focus-visible) .sb-strip {
   outline: 2px solid var(--color-focus);
-  outline-offset: 4px;
-  border-radius: 6px;
-}
-.sb-hatch {
-  stroke: color-mix(in srgb, var(--color-ink) 7%, transparent);
-  stroke-width: 1.5;
-}
-.sb-day {
-  stroke: var(--color-line);
-  stroke-width: 1;
-}
-.sb-past {
-  fill: var(--color-ground);
-  opacity: 0.45;
-}
-/* Now: a red line down the strip, through the notches, never a dot. */
-.sb-now-line {
-  stroke: var(--color-pen);
-  stroke-width: 2;
-}
-.scrub .ts-now {
-  display: none;
+  outline-offset: 3px;
+  border-radius: var(--radius-pill);
 }
 
 /* "Show ECMWF on the map": a chip over the bar's right end, where an hour
@@ -72,36 +41,35 @@
 @media (max-width: 720px) {
   .scrub {
     margin: 0 8px calc(8px + env(safe-area-inset-bottom));
-    padding: 4px 10px 2px;
   }
 }
 
 /* ---- the strip of hours (src/TimeStrip.tsx) ----
-   The map dock's time and the scrub bar's alike: about eight hours across
-   a phone, a notch for each, the browser's own scroll under a playhead that
-   stands still in the middle, coming to rest on an hour. */
+   The map dock's time and the scrub bar's alike: one line a control's
+   height, a floating pill that the map shows through a little (.map-float,
+   map.css). About sixteen hours across a phone, the day lit and the night
+   dark behind them, the browser's own scroll under a playhead that stands
+   still in the middle, coming to rest on an hour. */
 .time-strip {
   position: relative;
   min-width: 0;
-}
-/* The hour in words over the playhead, on the strip itself, so a finger
-   can take hold of the strip there too. */
-.ts-when {
-  position: absolute;
-  inset: 0 0 auto;
-  z-index: 2;
-  height: 20px;
-  pointer-events: none;
-  font: 600 var(--text-body) / 20px var(--font-body);
-  font-variant-numeric: tabular-nums;
-  color: var(--color-ink);
-  text-align: center;
-  white-space: nowrap;
+  height: 44px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--map-float);
+  box-shadow:
+    var(--shadow-float),
+    inset 0 0 0 1px var(--color-line);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
 }
 .ts-view {
   position: relative;
+  height: 100%;
 }
+/* The hours fade out at the strip's ends rather than stopping at an edge. */
 .ts-scroll {
+  height: 100%;
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
@@ -109,7 +77,14 @@
   scrollbar-width: none;
   touch-action: pan-x;
   cursor: grab;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-pill);
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 36px,
+    black calc(100% - 36px),
+    transparent
+  );
 }
 .ts-scroll::-webkit-scrollbar {
   display: none;
@@ -123,46 +98,68 @@
 }
 .ts-scroll:focus-visible {
   outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-}
-.has-when .ts-scroll {
-  padding-top: 22px;
+  outline-offset: -2px;
 }
 .ts-content {
   position: relative;
 }
-.ts-draw {
+/* The day, lit, and the night dark over it, each the strip's height. The
+   night's ends are soft: dusk and dawn. */
+.ts-day,
+.ts-night {
   position: absolute;
-  inset: 0 auto auto 0;
-  width: 100%;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+.ts-day {
+  background: var(--strip-day);
+}
+.ts-night {
+  background: linear-gradient(
+    to right,
+    transparent,
+    var(--strip-night) 14px,
+    var(--strip-night) calc(100% - 14px),
+    transparent
+  );
+}
+/* The hours gone, faded: a wash of the ground over the day and the night. */
+.ts-past {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: color-mix(in srgb, var(--color-ground) 45%, transparent);
+  pointer-events: none;
 }
 .ts-notches {
   position: absolute;
   left: 0;
+  bottom: 0;
   display: block;
   overflow: visible;
 }
 .ts-notch {
-  stroke: color-mix(in srgb, var(--color-ink) 50%, transparent);
+  stroke: color-mix(in srgb, var(--color-ink) 45%, transparent);
   stroke-width: 1;
 }
 .ts-notch.is-label {
-  stroke: color-mix(in srgb, var(--color-ink) 80%, transparent);
+  stroke: color-mix(in srgb, var(--color-ink) 75%, transparent);
 }
 .ts-notch.is-day {
-  stroke: var(--color-ink-2);
+  stroke: var(--color-ink);
 }
 .ts-notch.is-past {
   opacity: 0.45;
 }
-/* Now, across the strip under the drawing: a thin line in the pen's red.
-   It slides with the hours, where the playhead stands still. */
+/* Now, down the strip: a thin line in the pen's red. It slides with the
+   hours, where the playhead stands still. */
 .ts-now {
   position: absolute;
+  top: 0;
   bottom: 0;
   width: 2px;
   margin-left: -1px;
-  border-radius: 1px;
   background: var(--color-pen);
   pointer-events: none;
 }
@@ -173,16 +170,15 @@
 }
 .ts-figures span {
   position: absolute;
-  top: 1px;
+  top: 0;
   transform: translateX(-50%);
-  font: 500 var(--text-caption) / 13px var(--font-body);
+  font: 500 var(--text-caption) / 14px var(--font-body);
   font-variant-numeric: tabular-nums;
-  color: var(--color-ink-muted);
+  color: var(--color-ink);
   white-space: nowrap;
 }
 .ts-figures span.is-day {
-  color: var(--color-ink);
-  font-weight: 600;
+  font-weight: 700;
 }
 .ts-figures span.is-past {
   opacity: 0.6;
@@ -197,37 +193,32 @@
   scroll-snap-align: center;
   pointer-events: none;
 }
-/* The playhead: still, in the middle, over the drawing and the notches,
-   standing a little proud of them. */
+/* The playhead: still, in the middle, the strip's height. */
 .ts-head {
-  position: absolute;
-  top: -3px;
-  left: 50%;
-  width: 2px;
-  margin-left: -1px;
-  border-radius: 1px;
-  background: var(--color-ink);
-  pointer-events: none;
-}
-.has-when .ts-head {
-  top: 19px;
-}
-/* The hours fade out at the strip's ends rather than stopping at an edge. */
-.ts-view::before,
-.ts-view::after {
-  content: "";
   position: absolute;
   top: 0;
   bottom: 0;
-  z-index: 1;
-  width: 28px;
+  left: 50%;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--color-ink);
   pointer-events: none;
 }
-.ts-view::before {
-  left: 0;
-  background: linear-gradient(to right, var(--color-ground), transparent);
-}
-.ts-view::after {
-  right: 0;
-  background: linear-gradient(to left, var(--color-ground), transparent);
+/* The hour in words, on the playhead: ink, so it reads over day and night
+   alike. A finger can take hold of the strip through it. */
+.ts-when {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  transform: translate(-50%, -50%);
+  height: 24px;
+  padding: 0 9px;
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+  pointer-events: none;
+  font: 600 var(--text-caption) / 24px var(--font-body);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-inverse);
+  white-space: nowrap;
 }

@@ -153,36 +153,35 @@ test("the scrub bar is the chart's time alone: the hour over the playhead, the n
   await expect(bar).not.toContainText("have stars");
   await expect(bar.getByRole("button")).toHaveCount(0);
   await expect(bar.locator("table, tr")).toHaveCount(0);
-  // The strip: the night hatched, the hours gone faded behind the line at
-  // now, red and the strip's height, and the playhead. No dot for now.
+  // The strip: the night dark behind the hours, the hours gone faded
+  // behind the line at now, red and the strip's height, and the playhead.
   const strip = bar.locator(".sb-strip");
-  expect(await strip.locator(".sb-night").count()).toBeGreaterThan(0);
-  await expect(strip.locator(".sb-past")).toHaveCount(1);
-  const now = strip.locator(".sb-now-line[data-now]");
+  expect(await strip.locator(".ts-night").count()).toBeGreaterThan(0);
+  await expect(strip.locator(".ts-past")).toHaveCount(1);
+  const now = strip.locator(".ts-now[data-now]");
   await expect(now).toHaveCount(1);
   // The pen's red, in either theme.
   const [r, g, b] = (
-    await now.evaluate((line) => getComputedStyle(line).stroke)
+    await now.evaluate((line) => getComputedStyle(line).backgroundColor)
   )
     .match(/\d+/g)!
     .map(Number);
   expect(r).toBeGreaterThan(180);
   expect(Math.max(g, b)).toBeLessThan(120);
-  await expect(strip.locator("[data-strip-now]")).toBeHidden();
   await expect(strip.locator(".ts-head")).toHaveCount(1);
-  // The hour in words over the playhead.
+  // The hour in words on the playhead.
   await expect(barWhen(page)).toHaveText("Sun 13 22:00");
-  // Zoomed in to the hours: a day or so across a desk's screen, never the
+  // Zoomed in to the hours: two days or so across a desk's screen, never the
   // week, a notch every hour, every third hour's figure, and the next day's
   // name where it begins.
   const across = Number(
     await strip.locator("[data-time-strip]").getAttribute("data-hours-across"),
   );
-  expect(across).toBeGreaterThan(18);
-  expect(across).toBeLessThan(36);
+  expect(across).toBeGreaterThan(36);
+  expect(across).toBeLessThan(72);
   const shown = await inView(page);
-  expect(shown.notches).toBeGreaterThan(18);
-  expect(shown.notches).toBeLessThan(37);
+  expect(shown.notches).toBeGreaterThan(36);
+  expect(shown.notches).toBeLessThan(73);
   expect(shown.figures).toContain("Mon 14");
   expect(shown.figures.filter((f) => /^\d\d$/.test(f)).length).toBeGreaterThan(
     4,
@@ -442,13 +441,14 @@ test("the hours after dark can be left out, from last light to first, and stay s
 }) => {
   await openBar(page);
   const slider = timeSlider(page);
-  // Round the clock unless the reader says otherwise, the night hatched.
+  // Round the clock unless the reader says otherwise, the night dark.
   await expect(slider).toHaveAttribute("max", String(sampleStrip.length - 1));
-  await expect(scrubBar(page).locator(".sb-night").first()).toBeAttached();
-  const days = scrubBar(page).locator(".sb-strip .sb-day");
+  await expect(scrubBar(page).locator(".ts-night").first()).toBeAttached();
+  // Where each day begins along the strip: its name's place.
+  const days = scrubBar(page).locator('.sb-strip [data-strip-figure="day"]');
   const dayLines = async () =>
-    (await days.evaluateAll((lines) =>
-      lines.map((line) => Number(line.getAttribute("x1"))),
+    (await days.evaluateAll((names) =>
+      names.map((name) => parseFloat((name as HTMLElement).style.left)),
     )) as number[];
   const roundTheClock = await dayLines();
   await openFromMenu(page, "Settings");
@@ -457,9 +457,9 @@ test("the hours after dark can be left out, from last light to first, and stay s
   await hours.selectOption({ label: "Daylight only" });
   await expect(hours).toHaveValue("hide");
   await saveSettings(page);
-  // Nothing on the strip is night: no hatching, and the days stand closer,
-  // side by side, the line between them.
-  await expect(scrubBar(page).locator(".sb-night")).toHaveCount(0);
+  // Nothing on the strip is night: none of it dark, and the days stand
+  // closer, side by side.
+  await expect(scrubBar(page).locator(".ts-night")).toHaveCount(0);
   await expect
     .poll(async () => {
       const lines = await dayLines();
@@ -521,7 +521,7 @@ test("the hours after dark can be left out, from last light to first, and stay s
   await openFromMenu(page, "Settings");
   await settingChoice(page, "Hours").selectOption({ label: "Day and night" });
   await saveSettings(page);
-  await expect(scrubBar(page).locator(".sb-night").first()).toBeAttached();
+  await expect(scrubBar(page).locator(".ts-night").first()).toBeAttached();
   await expect(slider).toHaveAttribute("max", String(sampleStrip.length - 1));
 });
 

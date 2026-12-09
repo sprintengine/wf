@@ -2066,9 +2066,12 @@ parts of the one above.
   above the other. The owner did not want them left of the hours at any
   width, so the fold under 520 px is now the only form, and the hours have
   the whole row. The finder opens on Wind.
-- **The legend is not in the row.** The owner: the foot is the time's. The
-  legend stands over the row's left end for about three seconds as the map
-  opens and after a field is chosen, then goes, at every width.
+- **The legend is upright and not in the row.** The owner: the foot is the
+  time's. Each ramp stands upright, its least at the foot, its unit over it
+  and its figures beside it (`src/MapScales.tsx`). On the finder it stands
+  over the row's left end for about three seconds as the map opens and after
+  a field is chosen, then goes, at every width. On the chart it stays, at the
+  right over the bar.
 - **The strip's day is the wind.** The owner: the lit day read as a wind
   forecast, and was only the daylight. The day's hours are now coloured with
   the wind on the map's own scale, and the dark is the night

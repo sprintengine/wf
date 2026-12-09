@@ -1620,17 +1620,8 @@
   bottom: calc(100% + 8px);
   max-width: calc(100% - 52px);
   animation: md-key-in var(--transition-duration-fast) ease-out;
-  display: flex;
-  align-items: center;
-  height: 44px;
-  padding: 0 16px;
-  border-radius: var(--radius-pill);
-}
-/* A ramp wide enough that its figures never touch, narrowing on the
-   narrowest phones. */
-.md-key .ml-ramp {
-  flex: 0 1 150px;
-  min-width: 96px;
+  padding: 10px 12px;
+  border-radius: 16px;
 }
 @keyframes md-key-in {
   from {
@@ -1643,20 +1634,21 @@
     animation: none;
   }
 }
-/* The legend itself: a swatch and its name, or a ramp with its unit before
-   it and a few figures under it, the first and last held inside its ends
+/* The legend itself: a swatch and its name, or a ramp upright with its unit
+   over it and a few figures beside it, the least at the foot
    (src/MapScales.tsx). */
 .map-legend {
-  flex: 1;
-  min-width: 0;
   margin: 0;
   display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-  font: 500 var(--text-caption) / 1.2 var(--font-body);
+  align-items: flex-end;
+  gap: 12px;
+  font: 500 var(--text-caption) / 1 var(--font-body);
   color: var(--color-ink-muted);
   white-space: nowrap;
+}
+p.map-legend {
+  align-items: center;
+  gap: 8px;
 }
 .ml-swatch {
   display: inline-block;
@@ -1665,30 +1657,31 @@
   border-radius: 3px;
   background: var(--color-legend-shallow);
 }
+.ml-scale {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ml-unit {
+  font-size: 11px;
+}
 .ml-ramp {
-  position: relative;
-  flex: 0 1 190px;
-  min-width: 96px;
-  padding-bottom: 14px;
+  display: flex;
+  gap: 6px;
+  height: 120px;
 }
 .ml-bar {
   display: block;
-  height: 6px;
+  width: 6px;
   border-radius: var(--radius-pill);
   /* The rain's light end is see-through: the map's own sea under it. */
   background-color: var(--color-basemap-water);
 }
-.ml-marks span {
-  position: absolute;
-  top: 8px;
-  transform: translateX(-50%);
+.ml-marks {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: space-between;
   font-variant-numeric: tabular-nums;
-}
-.ml-marks span:first-child {
-  transform: none;
-}
-.ml-marks span:last-child {
-  transform: translateX(-100%);
 }
 @media (max-width: 720px) {
   /* On a phone the dock is the screen's width. */
@@ -1697,17 +1690,6 @@
     right: 8px;
     width: auto;
     transform: none;
-  }
-}
-/* On the narrowest phones (320 px) the chart's legend gives its room to the
-   model's name beside it: a shorter ramp. */
-@media (max-width: 359px) {
-  .map-footer .chart-legend {
-    max-width: calc(100% - 140px);
-    padding-inline: 10px;
-  }
-  .map-footer .chart-legend .ml-ramp {
-    min-width: 104px;
   }
 }
 /* Inside .map-footer, standing on the scrub bar's top edge. Not placed from
@@ -1751,28 +1733,20 @@
     0 0 4px var(--color-ground),
     0 0 8px var(--color-ground);
 }
-/* The field's legend, small, at the right over the scrub bar's top edge,
-   opaque on the map as the model's name is. */
+/* The field's legend, small and upright, at the right over the scrub bar's
+   top edge, opaque on the map as the model's name is. */
 .chart-legend {
   position: absolute;
   right: 16px;
   bottom: calc(100% + 10px);
-  max-width: min(300px, calc(100% - 200px));
-  padding: 3px 12px 1px;
-  border-radius: var(--radius-pill);
+  padding: 10px 12px;
+  border-radius: 16px;
   background: var(--map-float);
   box-shadow:
     var(--shadow-float),
     inset 0 0 0 1px var(--color-line);
   backdrop-filter: blur(14px) saturate(1.4);
   -webkit-backdrop-filter: blur(14px) saturate(1.4);
-}
-.chart-legend .ml-ramp {
-  flex: 0 1 196px;
-  min-width: 176px;
-}
-.chart-legend p.map-legend {
-  padding-bottom: 2px;
 }
 .map-model[data-run-state="stale"],
 .map-model[data-run-state="expired"] {
@@ -1824,8 +1798,6 @@
   }
   .chart-legend {
     right: 10px;
-    max-width: calc(100% - 124px);
-    padding-inline: 8px;
   }
   /* Under the round buttons, clear of them. */
   .frame-status {

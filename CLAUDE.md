@@ -53,7 +53,8 @@ Every commit message and every pull request title is a
   change.
 - The summary is in the imperative, at most 100 characters for the whole
   line, with no full stop.
-- Pull requests are squash-merged, and the title becomes the commit on `main`.
+- Pull requests are merged with a merge commit, never squashed, so every
+  commit lands on `main` as it was written.
 
 The pull request workflow (`.github/workflows/pull-request.yml`, running
 `scripts/conventional-commits.mjs`) fails a pull request whose title or

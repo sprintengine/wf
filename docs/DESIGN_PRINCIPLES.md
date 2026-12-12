@@ -2125,3 +2125,20 @@ over one. This replaces the card of 2026-11-15 and the label of 2026-11-08.
 The tag over the playhead still says the hour, its stars and its wind, and
 the hour's cards at the top of the page still follow the hour, as the key's
 figures do.
+
+**2026-12-12 — A phone's peek opens beside its pill, and is smaller.** The
+owner, from a phone: the peek at a spot sat at the bottom left, far from the
+pill that opened it. It now stands beside the pill that was tapped, to its
+right where there is room, else to its left, below it or above it, always
+wholly on the screen, under the controls along the top and over the dock,
+and never over the pill. It keeps beside the pill as the map is moved, and
+stands aside while the pill is off the screen. It grows out of the pill's
+side over the fast duration, and appears at once where less motion is
+asked for. It is much smaller: the name as the link to the spot's page,
+the wind and its gust with the wind's stars, the wave's face with the wave
+stars, and the sky with the air and the tide's next turn ("High 13:10") on
+one line, in a smaller type. The county, the close button and the swell's
+line under the face are gone. A tap away from the spots closes it, as
+Escape does. Where an hour has no stars, nothing is said: no "No stars"
+and no "Dark". A line with nothing to show is left out rather than saying
+what is missing. This replaces the peek of 2026-12-07.

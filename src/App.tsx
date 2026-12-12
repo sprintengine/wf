@@ -3047,9 +3047,29 @@ export default function App() {
         units={prefs.units}
         waveUnits={prefs.waveUnits}
         href={lightLink(spot)}
+        room={peekRoom}
         onClose={onClose}
       />
     );
+  };
+  /**
+   * Where a phone's peek may stand: under the controls along the top of the
+   * map, over the dock at its foot, and clear of the round buttons over the
+   * dock's right end.
+   */
+  const peekRoom = () => {
+    const box = (selector: string) =>
+      document.querySelector(selector)?.getBoundingClientRect();
+    const tools = box("[data-chart-tools]");
+    const dock = box(".narrow-foot .map-dock");
+    const side = box(".narrow-foot .md-side");
+    return {
+      left: 8,
+      right: window.innerWidth - 8,
+      top: (tools?.bottom ?? 0) + 8,
+      bottom: (dock?.top ?? window.innerHeight) - 8,
+      avoid: side ? [side] : [],
+    };
   };
   const peekSpot = narrow && peekId ? spotById.get(peekId) : undefined;
   const skipTo = (event: React.MouseEvent) => {

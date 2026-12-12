@@ -7,7 +7,7 @@ import { SAMPLE_CLOCK } from "./columns";
  * wordmark, the search, List and the site menu float over its top
  * (src/App.tsx `mapTools`). On the map the best five spots in
  * view are pills and the rest beads; a pill tapped turns light and opens its
- * peek above the dock, a second tap opens the spot; a tap among close spots
+ * peek beside it, a second tap opens the spot; a tap among close spots
  * peeks the nearest, with no list to choose from; a spot found by the search
  * is flown to and peeked.
  */
@@ -322,31 +322,43 @@ test("a pill tapped turns light and peeks; tapped again it opens its spot", asyn
   page,
 }) => {
   await openMap(page);
-  const pill = pills(page).first();
-  const id = (await pill.getAttribute("data-spot-id"))!;
-  await pill.locator(".lt-pill").tap();
+  const id = (await pills(page).first().getAttribute("data-spot-id"))!;
+  const pill = page.locator(`.spot-marker[data-spot-id="${id}"] .lt-pill`);
+  await pill.tap();
   await expect(peek(page)).toHaveAttribute("data-spot-peek", id);
   await expect(
     page.locator(`.spot-marker.sel[data-spot-id="${id}"]`),
   ).toHaveCount(1);
-  // A line each for the wind, waves, weather and tide, with no names: each
-  // says what it is by its glyph, unit or words.
-  for (const line of ["wind", "waves", "weather", "tide"])
+  // The wind and the weather, with no names: each says what it is by its
+  // glyph or unit. The sample has no sea or tide, so those lines are left
+  // out, and the peek says nothing in their place.
+  for (const line of ["wind", "weather"])
     await expect(
       peek(page).locator(`[data-peek-line="${line}"]`),
     ).toBeVisible();
-  await expect(peek(page).locator("dt")).toHaveCount(0);
-  // A small card, its name the link, and no words about tapping.
-  await expect(peek(page).locator("a")).toHaveCount(1);
+  await expect(peek(page).locator("[data-peek-line]")).toHaveCount(2);
+  // A small card, its name the link and no other button, and no words about
+  // tapping or about stars it does not have.
+  await expect(peek(page).locator("a, button")).toHaveCount(1);
   await expect(peek(page).locator("[data-peek-open]")).toHaveAttribute(
     "href",
     new RegExp(`/spot/${id}`),
   );
-  await expect(peek(page)).not.toContainText("Tap again");
-  expect((await peek(page).boundingBox())!.width).toBeLessThanOrEqual(256);
-  // Above the dock, and on the screen.
+  await expect(peek(page)).not.toContainText(/Tap again|No stars|Dark|Co\./);
+  expect((await peek(page).boundingBox())!.width).toBeLessThanOrEqual(220);
+  // Beside its pill, clear of it, under the controls at the top, above the
+  // dock, and on the screen.
   const box = (await peek(page).boundingBox())!;
+  const lit = (await pill.boundingBox())!;
+  expect(
+    box.x >= lit.x + lit.width ||
+      box.x + box.width <= lit.x ||
+      box.y >= lit.y + lit.height ||
+      box.y + box.height <= lit.y,
+  ).toBe(true);
+  const toolsBox = (await tools(page).boundingBox())!;
   const dockBox = (await foot(page).locator(".map-dock").boundingBox())!;
+  expect(box.y).toBeGreaterThanOrEqual(toolsBox.y + toolsBox.height);
   expect(box.y + box.height).toBeLessThanOrEqual(dockBox.y);
   expect(box.x).toBeGreaterThanOrEqual(0);
   expect(box.x + box.width).toBeLessThanOrEqual(390);
@@ -394,6 +406,9 @@ test("a tap among close spots peeks the nearest, with no list", async ({
   await page.touchscreen.tap(at!.x, at!.y);
   await expect(peek(page)).toHaveAttribute("data-spot-peek", at!.id);
   await expect(page.locator("[data-spots-here]")).toHaveCount(0);
+  // Escape closes it, as a tap away from the spots does.
+  await page.keyboard.press("Escape");
+  await expect(peek(page)).toHaveCount(0);
 });
 
 test("a spot found by the search is flown to, its pill light, its peek open", async ({

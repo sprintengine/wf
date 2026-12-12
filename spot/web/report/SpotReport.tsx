@@ -363,26 +363,6 @@ const styles = tv({
     weekAside: "ml-auto flex min-w-0 items-center gap-2",
     h3: "m-0 font-body text-lead font-semibold text-ink",
     weekSub: "font-body text-body text-ink-muted",
-    // The hour's card beside the pointer or under a finger: the hour, then
-    // the row under it broken down, a line each, in three columns.
-    hourLabel: [
-      "pointer-events-none absolute z-6 grid w-max max-w-72 -translate-y-1/2 gap-x-3 gap-y-px rounded-control bg-ground px-2.5 py-1.5 shadow-float inset-ring-1 inset-ring-line *:col-span-full",
-      "font-body text-label text-ink tabular-nums",
-    ],
-    hourLabelLine: "flex items-center gap-1.5",
-    hourLabelQuiet: "font-normal text-ink-2",
-    // Its head: the hour, and what the hour is like on its right.
-    cardTop: "mb-0.5 flex items-center justify-between gap-4 whitespace-nowrap",
-    cardSub: "min-w-0 truncate font-normal text-ink-muted",
-    // A line of it, on one line whatever its width, in the card's three
-    // columns (`CARD_COLUMNS`): the name, the figure, and the gust or the
-    // period in a smaller, quieter column of its own.
-    cardRow: "grid grid-cols-subgrid items-center whitespace-nowrap",
-    cardRowName: "flex min-w-0 items-center gap-1.5 font-normal text-ink-2",
-    cardRowFigure: "text-right font-semibold text-ink",
-    cardRowAside: "font-normal text-caption text-ink-muted",
-    // The rule over the hour's own total.
-    cardRule: "my-0.5 h-px bg-line",
     sky: "pointer-events-none absolute left-0 flex items-center gap-1 rounded-control font-body text-caption text-ink-2",
     skyNight: "halo-text opacity-50",
     // The key under the graph: its groups in a row, each a small heading
@@ -848,7 +828,7 @@ export function SpotReport({
     [rows, seaShown, facing],
   );
   // The wave's face on the beach at each row (force5/src/waveFace.ts): the
-  // figure the Waves card and the hour's card lead with.
+  // figure that the Waves card leads with.
   const waveFaces = useMemo(
     () =>
       rows.map((_, i) => {
@@ -1252,7 +1232,6 @@ export function SpotReport({
                 now={now}
                 turns={turns}
                 bed={bed}
-                depthAt={depthAt}
                 onFocus={setFocus}
                 backToNow={backToNow}
                 scrollTo={scrollTo}
@@ -2095,8 +2074,6 @@ const WIND_BANDS = [
   ["current", 38, 8],
 ] as const;
 type WindBand = (typeof WIND_BANDS)[number][0];
-/** The wind's bands, whose card is the hour's wind, model by model. */
-const WIND_CARD = new Set<string>(["stars", "wind", "dir", "blend"]);
 const WIND_NAME: Record<WindBand, string> = {
   stars: "Stars",
   wind: "Wind",
@@ -2174,8 +2151,8 @@ const ARROW = "M0 6V-6M-3.5 -2.5L0 -6.5l3.5 4";
  * The models whose lines are dashed as well as coloured: the global ones.
  * Several lines in one band all cross, and two hues side by side (ECMWF's
  * purple, ICON-EU's blue) are too close for a colour-blind rider, so the
- * coarse global models are dashed and the fine regional ones solid; every
- * value is named in the label and the key besides.
+ * coarse global models are dashed and the fine regional ones solid; the key
+ * names every one besides.
  */
 const DASHED = new Set([
   "ecmwf",
@@ -2273,7 +2250,6 @@ function Graph({
   now,
   turns,
   bed,
-  depthAt,
   onFocus,
   backToNow,
   scrollTo,
@@ -2307,7 +2283,6 @@ function Graph({
   now: number;
   turns: ReturnType<typeof tideTurns>;
   bed: LaunchBed | null;
-  depthAt: (t: number) => number | null;
   onFocus: (t: number | null) => void;
   /** Changes when the top of the page lets go of the hour picked here. */
   backToNow: number;
@@ -2348,7 +2323,7 @@ function Graph({
   /**
    * The weather station or buoy paired with the place (force5/src/windObs.ts
    * `pairStation`), or null: its readings up to now are drawn on the wind,
-   * and its latest is what the label and a phone's tag say at Now.
+   * and its latest is what a phone's tag says at Now.
    */
   measured?: Paired | null;
   /** Its latest reading, while fresh (`measuredNow`): said at Now. */
@@ -2392,7 +2367,6 @@ function Graph({
   const release = () => {
     setPinned(null);
     setHover(null);
-    setCard(null);
   };
   useEffect(
     () => onFocus(hover === null ? null : (rows[hover]?.time ?? null)),
@@ -2690,81 +2664,8 @@ function Graph({
     lastShown.current = shownRow?.time ?? null;
   });
   // With a mouse the hour read out is the one under the pointer, and stays
-  // so as a wheel or a trackpad scrolls the hours along under it. Over a
-  // section, a card beside the pointer lists that section's models.
-  const pointer = useRef<{
-    section: Section;
-    x: number;
-    y: number;
-  } | null>(null);
-  const [card, setCard] = useState<{
-    section: Section;
-    band: string;
-    left: number;
-    /** Level with the band's middle, where the card's middle stands. */
-    top: number;
-    /** The graph's height, inside which the whole card is kept. */
-    limit: number;
-    /** Laid to the left of the hour, out of the way of the graph's edge. */
-    flip: boolean;
-  } | null>(null);
-  // The card's own height as drawn, which a long card (every model, then the
-  // stars) needs to stay inside the graph rather than over the tabs above.
-  const cardEl = useRef<HTMLDivElement>(null);
-  const [cardHeight, setCardHeight] = useState(0);
-  useLayoutEffect(() => {
-    const h = cardEl.current?.offsetHeight ?? 0;
-    if (h !== cardHeight) setCardHeight(h);
-  });
-  /** A section's bands, top to bottom, each with its place. */
-  const bandsOf = (at: Section) => {
-    const stacked: Partial<Record<string, readonly [number, number]>> =
-      at === "wind" ? lower.at : (waveStack?.at ?? {});
-    return Object.entries(stacked) as [string, readonly [number, number]][];
-  };
-  /** The band a height in a section's graph falls in, or the nearest to it. */
-  const bandAt = (at: Section, y: number) => {
-    let best: string | null = null;
-    let distance = Infinity;
-    for (const [band, [top, h]] of bandsOf(at)) {
-      const off = y < top ? top - y : y > top + h ? y - (top + h) : 0;
-      if (off < distance) {
-        distance = off;
-        best = band;
-      }
-    }
-    return best;
-  };
-  /**
-   * The label's place: beside the hour's column, level with the band under
-   * the pointer, or to its left where the column is near the graph's edge.
-   */
-  const placeBand = (at: Section, row: number, band: string) => {
-    const box = (at === "wind" ? gbox : waveBox).current;
-    const svg = (at === "wind" ? windSvg : waveSvg).current;
-    const r = rows[row];
-    const span = bandsOf(at).find(([name]) => name === band)?.[1];
-    if (!box || !svg || !r || !span) return null;
-    const b = box.getBoundingClientRect();
-    const v = svg.getBoundingClientRect();
-    const right = v.left + X(r.time) + r.step * px - b.left;
-    const flip = right + LABEL_GAP + LABEL_WIDTH > b.width - 8;
-    const middle = v.top + span[0] + span[1] / 2 - b.top;
-    return {
-      section: at,
-      band,
-      left: flip ? v.left + X(r.time) - b.left - LABEL_GAP : right + LABEL_GAP,
-      top: middle,
-      limit: b.height,
-      flip,
-    };
-  };
-  const place = (at: Section, row: number, y: number) => {
-    const svg = (at === "wind" ? windSvg : waveSvg).current;
-    if (!svg) return null;
-    const band = bandAt(at, y - svg.getBoundingClientRect().top);
-    return band === null ? null : placeBand(at, row, band);
-  };
+  // so as a wheel or a trackpad scrolls the hours along under it.
+  const pointer = useRef<{ x: number } | null>(null);
   // When an hour picked at the top of the page last scrolled the hours
   // (`follow`).
   const followed = useRef(-Infinity);
@@ -2793,11 +2694,7 @@ function Graph({
     setScrolled(el.scrollLeft);
     paintDayWindow(el.scrollLeft);
     if (phone) {
-      const row = rowAtX(headAt(el.scrollLeft));
-      setHover(row);
-      setCard((was) =>
-        was ? (placeBand(was.section as Section, row, was.band) ?? was) : was,
-      );
+      setHover(rowAtX(headAt(el.scrollLeft)));
     } else if (
       pointer.current &&
       // A scroll the page asked for keeps the hour picked, not the one that
@@ -2814,7 +2711,6 @@ function Graph({
             el.scrollLeft,
         );
       if (pinned === null) setHover(row);
-      if (wide) setCard(place(pointer.current.section, row, pointer.current.y));
     }
   };
   /**
@@ -3035,16 +2931,13 @@ function Graph({
   const shownAt = shownRow ? rows.indexOf(shownRow) : -1;
   const onMove = (at: Section) => (e: React.PointerEvent<SVGSVGElement>) => {
     if (e.pointerType === "touch") return;
-    pointer.current = { section: at, x: e.clientX, y: e.clientY };
+    pointer.current = { x: e.clientX };
     setTagAt(at);
     const box = e.currentTarget.getBoundingClientRect();
-    const row = pinned ?? rowAtX(e.clientX - box.left);
-    if (pinned === null) setHover(row);
-    if (wide) setCard(place(at, row, e.clientY));
+    if (pinned === null) setHover(rowAtX(e.clientX - box.left));
   };
   const onLeave = () => {
     pointer.current = null;
-    setCard(null);
     setHover(pinned);
   };
   /** A click holds the hour under the pointer; a click on it lets it go. */
@@ -3057,10 +2950,9 @@ function Graph({
     setHover(row);
   };
   /**
-   * The arrow keys step the hour, a day with Shift, and hold it; up and down
-   * move the label through the rows; Home goes back to now, Esc lets go.
+   * The arrow keys step the hour, a day with Shift, and hold it; Home goes
+   * back to now, Esc lets go.
    */
-  const keyBand = useRef<Partial<Record<Section, number>>>({});
   /** Each section's cursor tag's width as last drawn, to keep it whole. */
   const tagWidths = useRef<Partial<Record<Section, number>>>({});
   const [, remeasured] = useState(0);
@@ -3076,22 +2968,6 @@ function Graph({
       release();
       const left = phone ? leftFor(X(now)) : Math.max(0, X(now) - px);
       for (const el of scrollers()) el.scrollLeft = left;
-      return;
-    }
-    if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-      const at: Section =
-        e.currentTarget === waveRef.current ? "waves" : "wind";
-      const bands = bandsOf(at);
-      if (!bands.length || shownAt < 0) return;
-      e.preventDefault();
-      const was =
-        keyBand.current[at] ?? (e.key === "ArrowDown" ? -1 : bands.length);
-      const next = Math.max(
-        0,
-        Math.min(bands.length - 1, was + (e.key === "ArrowDown" ? 1 : -1)),
-      );
-      keyBand.current[at] = next;
-      if (wide) setCard(placeBand(at, shownAt, bands[next][0]));
       return;
     }
     const by = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
@@ -3115,8 +2991,6 @@ function Graph({
     }
     setPinned(next);
     setHover(next);
-    if (wide && card)
-      setCard(placeBand(card.section as Section, next, card.band));
     const el = e.currentTarget;
     const x = X(row.time);
     if (
@@ -3234,8 +3108,6 @@ function Graph({
           (t) =>
             t >= start &&
             dublinHour(t) % 24 !== 0 &&
-            // An hour that the window's edge would cut is not drawn.
-            whole(X(t), 9) &&
             (!dark ||
               line.spans.some((span) => t >= span.from && span.to - t >= HOUR)),
         )
@@ -3282,27 +3154,18 @@ function Graph({
     r: SpotRow,
   ): (readonly [number, number])[] => {
     const hour = dublinHour(r.time);
-    const x = mid(r);
     if (at === "waves") {
       const w = waves?.rows[rows.indexOf(r)];
       if (!w || !waveStack || !seen(r)) return [];
       const { wdir, period } = waveStack.at;
       return [
-        wdir && hour % 3 === 0 && !w.held && whole(x, 14) ? wdir : null,
-        period &&
-        hour % 3 === 0 &&
-        !w.held &&
-        w.periodS !== null &&
-        whole(x, 14)
+        wdir && hour % 3 === 0 && !w.held ? wdir : null,
+        period && hour % 3 === 0 && !w.held && w.periodS !== null
           ? period
           : null,
         ...PART_ROWS.map(([key]) => {
           const row = waveStack.at[key];
-          return row &&
-            hour % 6 === 3 &&
-            !w.held &&
-            partOf(w, key) &&
-            whole(x + 10, 28)
+          return row && hour % 6 === 3 && !w.held && partOf(w, key)
             ? ([row[0], 16] as const)
             : null;
         }),
@@ -3310,20 +3173,14 @@ function Graph({
     }
     const rate = rowRain(rain, r);
     return [
-      ROW.dir && r.hour.wind && hour % figureEvery === 0 && whole(x, 20)
-        ? ROW.dir
-        : null,
+      ROW.dir && r.hour.wind && hour % figureEvery === 0 ? ROW.dir : null,
       lower.at.rain &&
       hour % 3 === 0 &&
       rate !== null &&
-      rate >= DRY_MM_PER_HOUR &&
-      whole(x, 14)
+      rate >= DRY_MM_PER_HOUR
         ? ([lower.at.rain[0], 12] as const)
         : null,
-      lower.at.current &&
-      hour % 3 === 0 &&
-      current.columns[rows.indexOf(r)] &&
-      whole(x, 14)
+      lower.at.current && hour % 3 === 0 && current.columns[rows.indexOf(r)]
         ? lower.at.current
         : null,
     ].filter((y): y is readonly [number, number] => y !== null);
@@ -3456,363 +3313,6 @@ function Graph({
     )
       ? "halo"
       : "";
-  /** The card's head: the hour, and on its right what the hour is like. */
-  const cardHead = (sub: React.ReactNode) => (
-    <span className={s.cardTop()}>
-      <span className="font-semibold" data-card-hour>
-        {hourWords}
-      </span>
-      {sub && <span className={s.cardSub()}>{sub}</span>}
-    </span>
-  );
-  /**
-   * What the card says for a band of the Wind section at the hour. On the
-   * wind's bands, a line per model ("ECMWF 12 g21") where the hour is the
-   * blend's (or the band is the models'), then under a rule the hour's own
-   * wind, the blend's or the chosen model's; on the sky and the rain, the
-   * air, how it feels, the rain and the cloud; on the tide and the current,
-   * the tide, its next turn, the current and the launch.
-   */
-  const windLabel = (band: WindBand, r: SpotRow): React.ReactNode => {
-    const w = r.hour.wind;
-    if (WIND_CARD.has(band)) {
-      const atNow = r === rowAt(rows, now) ? nowMeasured : null;
-      const from = w?.direction_deg ?? null;
-      const shore = w ? shoreWord(r.shore) : null;
-      const lead = w?.lead ?? (blendChosen ? BLEND_MODEL : null);
-      const each =
-        (lead === BLEND_MODEL || band === "blend") && models.length > 0;
-      const blended = models.length > 1 ? blend.get(r.time) : undefined;
-      const gustOf = (kn: number, gust: number | null) => {
-        const g = speed.gust(kn, gust);
-        return g === null ? "" : `g${speed.say(g)}`;
-      };
-      const factor = w ? gustReading(w.wind_kn, w.gust_kn, rider) : null;
-      const taken = band === "stars" && !r.rating ? standIn(r) : null;
-      return (
-        <>
-          {cardHead(
-            from !== null && (
-              <span className={isOff(r.shore) ? s.off() : undefined}>
-                {[compass(from), shore].filter(Boolean).join(" · ")}
-              </span>
-            ),
-          )}
-          {!w ? (
-            <span className={s.hourLabelQuiet()}>No wind reading</span>
-          ) : (
-            <>
-              {each &&
-                models.map((m) => {
-                  const p = m.points.find((q) => q.time === r.time);
-                  return p ? (
-                    <CardRow
-                      key={m.id}
-                      mark={<ModelMark wind={m.id} dot />}
-                      name={modelName(m.id)}
-                      figure={speed.say(p.kn)}
-                      aside={gustOf(p.kn, p.gust)}
-                      data-card-model={m.id}
-                    />
-                  ) : null;
-                })}
-              {atNow && (
-                <CardRow
-                  mark={<ModelMark measured />}
-                  name="Measured"
-                  figure={speed.say(atNow.reading.windKn)}
-                  aside={gustOf(atNow.reading.windKn, atNow.reading.gustKn)}
-                  data-card-row="measured"
-                />
-              )}
-              {(each || atNow) &&
-                (band !== "blend" || lead === BLEND_MODEL || blended) && (
-                  <span className={s.cardRule()} />
-                )}
-              {band === "blend" && lead !== BLEND_MODEL ? (
-                // The Models row's own total is the blend it draws.
-                blended && (
-                  <CardRow
-                    total
-                    mark={<ModelMark blend />}
-                    name="Blend"
-                    figure={speed.say(blended.kn)}
-                    aside={speed.unit}
-                    data-card-model="blend"
-                    data-card-total
-                  />
-                )
-              ) : (
-                <CardRow
-                  total
-                  name={lead === BLEND_MODEL ? "Blend" : modelName(lead ?? "")}
-                  figure={speed.say(w.wind_kn)}
-                  aside={[gustOf(w.wind_kn, w.gust_kn), speed.unit]
-                    .filter(Boolean)
-                    .join(" ")}
-                  data-card-total
-                />
-              )}
-              {(band === "wind" || band === "dir") && factor && (
-                <span className={s.hourLabelQuiet()} data-card-gust-factor>
-                  Gust factor {factor.text}
-                </span>
-              )}
-            </>
-          )}
-          {band === "stars" &&
-            (r.rating?.stars ? (
-              <span className={s.hourLabelLine()}>
-                <Stars n={r.rating.stars} size={12} />
-                <span className={s.hourLabelQuiet()}>
-                  wing {r.rating.wing.own ?? r.rating.wing.recommended} m²
-                </span>
-              </span>
-            ) : taken ? (
-              <NoticeMark level={taken.level}>{taken.word}</NoticeMark>
-            ) : (
-              <span className={s.hourLabelQuiet()}>
-                {r.hour.daylight ? "No stars" : dark ? "Twilight" : "Dark"}
-              </span>
-            ))}
-        </>
-      );
-    }
-    if (band === "sky" || band === "rain") {
-      const sky = r.hour.weather;
-      const wet = rowRain(rain, r);
-      const degrees = (c: number | null | undefined) =>
-        c == null ? null : `${Math.round(c)}°`;
-      const lines: [string, string | null, string][] = [
-        ["Air", degrees(sky?.air_c), "air"],
-        ["Feels like", degrees(sky?.feels_like_c), "feels"],
-        [
-          "Rain",
-          wet === null
-            ? null
-            : wet < DRY_MM_PER_HOUR
-              ? "Dry"
-              : `${wet < 0.1 ? "<0.1" : wet.toFixed(1)} mm/h`,
-          "rain",
-        ],
-        [
-          "Cloud",
-          sky?.cloud_pct == null ? null : `${Math.round(sky.cloud_pct)}%`,
-          "cloud",
-        ],
-      ];
-      const shown = lines.filter(([, figure]) => figure !== null);
-      return (
-        <>
-          {cardHead(sky?.description)}
-          {shown.length ? (
-            shown.map(([name, figure, key]) => (
-              <CardRow
-                key={key}
-                name={name}
-                figure={figure}
-                data-card-row={key}
-              />
-            ))
-          ) : (
-            <span className={s.hourLabelQuiet()}>No weather reading</span>
-          )}
-        </>
-      );
-    }
-    // The tide and the current.
-    const at = r === rowAt(rows, now) ? now : r.time;
-    const height = tideHeightAt(turns, at);
-    const next = turns.find((t) => t.time > at);
-    const trend = tideTrend(turns, at);
-    const depth = depthAt(at);
-    const reading = current.columns[rows.indexOf(r)];
-    return (
-      <>
-        {cardHead(trend)}
-        {height === null && depth === null ? (
-          <span className={s.hourLabelQuiet()}>No tide reading</span>
-        ) : (
-          <>
-            {height !== null && (
-              <CardRow
-                name="Tide"
-                figure={`${height.toFixed(1)} m`}
-                data-card-row="tide"
-              />
-            )}
-            {next && height !== null && (
-              <CardRow
-                name={`Next ${next.tide}`}
-                figure={clock(next.time)}
-                data-card-row="turn"
-              />
-            )}
-            {depth !== null && (
-              <CardRow
-                name="Launch"
-                figure={`${depth.toFixed(1)} m`}
-                data-card-row="launch"
-              />
-            )}
-          </>
-        )}
-        {reading ? (
-          <CardRow
-            name={`Current${reading.speed >= MIN_ARROW_MS ? ` · to ${compass(reading.towards)}` : ""}`}
-            figure={currentText(reading.speed, units)}
-            data-card-row="current"
-          />
-        ) : (
-          band === "current" && (
-            <span className={s.hourLabelQuiet()}>{current.note ?? "–"}</span>
-          )
-        )}
-      </>
-    );
-  };
-  /**
-   * What the card says for a band of the Waves section at the hour: on the
-   * models' band each model's height and the blend's; on every other, each
-   * swell and the wind sea, then under a rule the whole sea.
-   */
-  const waveLabel = (band: WaveBand, r: SpotRow): React.ReactNode => {
-    const w = waves?.rows[rows.indexOf(r)] ?? null;
-    const rating = waveRated[rows.indexOf(r)];
-    const face = waveFaces[rows.indexOf(r)];
-    const head = cardHead(
-      rating?.stars ? (
-        <Stars n={rating.stars} size={11} waves />
-      ) : rating || r.hour.daylight ? (
-        "No wave stars"
-      ) : (
-        "Dark"
-      ),
-    );
-    if (band === "wblend") {
-      return (
-        <>
-          {head}
-          {waves?.lines.map((l) => {
-            const own = w?.models[l.id];
-            return own ? (
-              <CardRow
-                key={l.id}
-                mark={<ModelMark wave={l.id} />}
-                name={waveModelName(l.id)}
-                figure={heights.text(own.height_m)}
-                data-card-model={l.id}
-              />
-            ) : null;
-          })}
-          {w?.blendM != null && (
-            <>
-              <span className={s.cardRule()} />
-              <CardRow
-                total
-                name="Blend"
-                figure={heights.text(w.blendM)}
-                data-card-model="blend"
-              />
-            </>
-          )}
-        </>
-      );
-    }
-    if (!w || w.heightM === null)
-      return (
-        <>
-          {head}
-          <span className={s.hourLabelQuiet()}>No wave reading</span>
-        </>
-      );
-    const trains = PART_ROWS.map(([key, name]) => ({
-      key,
-      name,
-      part: partOf(w, key),
-    }));
-    const any = trains.some((t) => t.part);
-    const pointed = band in WAVE_PART ? (band as PartRow) : null;
-    return (
-      <>
-        {head}
-        {trains.map(({ key, name, part }) =>
-          part ? (
-            <CardRow
-              key={key}
-              name={`${name}${part.from !== null ? ` · ${compass(part.from)}` : ""}`}
-              figure={heights.text(part.heightM!)}
-              aside={
-                part.periodS !== null ? `${Math.round(part.periodS)} s` : ""
-              }
-              strong={key === pointed}
-              data-card-part={key}
-            />
-          ) : null,
-        )}
-        {pointed && !partOf(w, pointed) && (
-          <span className={s.hourLabelQuiet()} data-card-part={pointed}>
-            {any
-              ? `No ${WAVE_NAME[pointed].toLowerCase()} this hour`
-              : NO_SWELL_SPLIT}
-          </span>
-        )}
-        {!pointed && !any && (
-          <span className={s.hourLabelQuiet()}>{NO_SWELL_SPLIT}</span>
-        )}
-        <span className={s.cardRule()} />
-        <CardRow
-          total
-          name={`Sea${w.from !== null ? ` · ${compass(w.from)}` : ""}`}
-          figure={heights.text(w.heightM)}
-          aside={w.periodS !== null ? `${Math.round(w.periodS)} s` : ""}
-          data-card-total
-        />
-        {face && (
-          <CardRow
-            total
-            name="Face on the beach"
-            figure={`${heights.faceFigure(face)} ${heights.unit}`}
-            data-card-row="face"
-          />
-        )}
-        {band === "waves" &&
-          w.lowM !== null &&
-          w.highM !== null &&
-          w.highM > w.lowM && (
-            <span className={s.hourLabelQuiet()}>
-              Models {heights.range(w.lowM, w.highM)}
-            </span>
-          )}
-      </>
-    );
-  };
-  const labelFor = (at: Section, where: NonNullable<typeof card>) =>
-    shownRow ? (
-      <div
-        className={s.hourLabel({
-          className: where.flip ? "-translate-x-full" : undefined,
-        })}
-        ref={cardEl}
-        style={{
-          left: where.left,
-          // Its middle level with the band, but the whole card inside the
-          // graph: below its top, above its foot where it is short enough.
-          top: Math.max(
-            4 + cardHeight / 2,
-            Math.min(where.top, where.limit - 4 - cardHeight / 2),
-          ),
-          gridTemplateColumns: CARD_COLUMNS,
-        }}
-        data-card={at}
-        data-card-band={where.band}
-        aria-hidden="true"
-      >
-        {at === "wind"
-          ? windLabel(where.band as WindBand, shownRow)
-          : waveLabel(where.band as WaveBand, shownRow)}
-      </div>
-    ) : null;
   const graphProps = (at: Section) => ({
     className: s.graph(),
     style: { paddingLeft: lead || undefined },
@@ -3829,7 +3329,7 @@ function Graph({
     onBlur: () => setKeyFocus(false),
     tabIndex: 0,
     role: "slider",
-    "aria-label": `${at === "wind" ? "Wind" : "Waves"} graph: the arrow keys move the hour, up and down the rows, Esc lets go`,
+    "aria-label": `${at === "wind" ? "Wind" : "Waves"} graph: the arrow keys move the hour, Esc lets go`,
     "aria-orientation": "horizontal" as const,
     "aria-valuemin": 0,
     "aria-valuemax": rows.length - 1,
@@ -3840,7 +3340,7 @@ function Graph({
   const svgProps = (at: Section) => ({
     onPointerMove: phone ? undefined : onMove(at),
     onPointerLeave: phone ? undefined : onLeave,
-    onClick: phone ? tapRow(at) : onClick,
+    onClick: phone ? undefined : onClick,
     className: "block",
   });
   /** A label's x kept in the window of the hours, `margin` from its edges. */
@@ -3848,16 +3348,6 @@ function Graph({
     Math.min(Math.max(x, from + margin), scrolled + width - margin);
   // Below a figure group's own width, every other one.
   const figureEvery = 3 * px >= 46 ? 3 : 6;
-  /**
-   * Whether a group of figures, `half` either side of `x`, escapes being cut
-   * by the window of hours: wholly past it, or whole inside it and clear of
-   * the fade at its edges. One that would be cut is not drawn; the line and
-   * the area carry on under it.
-   */
-  const whole = (x: number, half: number) =>
-    x + half <= from ||
-    x - half >= scrolled + width ||
-    (x - half >= from + EDGE_FADE && x + half <= scrolled + width - EDGE_FADE);
   /** What says the hour on a section's rail: Now, and the cursor's tag. */
   const railMarks = (at: Section) => {
     // Kept inside the hours by its own width once it has been drawn: on a
@@ -3977,23 +3467,6 @@ function Graph({
       </div>
     </div>
   );
-  /** On a phone, a tap on a row asks it for its label; a second puts it away. */
-  const tapRow = (at: Section) => (e: React.MouseEvent<SVGSVGElement>) => {
-    if (shownAt < 0) return;
-    const next = place(at, shownAt, e.clientY);
-    setCard((was) => (was && next && was.band === next.band ? null : next));
-  };
-  useEffect(() => {
-    if (!phone || !card) return;
-    const away = (e: PointerEvent) => {
-      if (
-        !(e.target as Element).closest("[data-spot-graph], [data-wave-graph]")
-      )
-        setCard(null);
-    };
-    window.addEventListener("pointerdown", away);
-    return () => window.removeEventListener("pointerdown", away);
-  }, [phone, card]);
   const waveModels = waves?.lines.map((l) => waveModelName(l.id)).join(", ");
   // Whether any hour stands its models' dots on its bar.
   const dotted = Object.values(windTo.hours).some((v) => v[3] > 0);
@@ -4088,8 +3561,8 @@ function Graph({
                 {ROW.stars && (
                   <g data-band="stars" {...part("wind", "stars")}>
                     {rows.map((r, i) =>
-                      // Only where there are stars: an hour rated none says so
-                      // in its label, not with a grey dash the length of the
+                      // Only where there are stars: an hour rated none is left
+                      // empty, not drawn with a grey dash the length of the
                       // night.
                       r.rating?.stars && seen(r) ? (
                         <Pips
@@ -4202,11 +3675,7 @@ function Graph({
                         ) : null;
                       })}
                     {windRows
-                      .filter(
-                        (r) =>
-                          dublinHour(r.time) % figureEvery === 0 &&
-                          whole(mid(r), 20),
-                      )
+                      .filter((r) => dublinHour(r.time) % figureEvery === 0)
                       .map((r, i) => (
                         <g key={i}>
                           <g
@@ -4282,17 +3751,12 @@ function Graph({
                     )}
                     {turns
                       .filter(
-                        (t) =>
-                          t.time >= start &&
-                          t.time <= end &&
-                          seen(t) &&
-                          X(t.time) >= from - 34 &&
-                          X(t.time) <= scrolled + width + 34,
+                        (t) => t.time >= start && t.time <= end && seen(t),
                       )
                       .map((t, i) => (
                         <text
                           key={i}
-                          x={clampX(X(t.time), 18)}
+                          x={X(t.time)}
                           y={
                             t.tide === "high"
                               ? TY(t.height) - 6
@@ -4321,7 +3785,6 @@ function Graph({
                   current={current}
                   rain={rain}
                   units={units}
-                  whole={whole}
                   cut={(band) => part("wind", band)}
                 />
                 {nightOver(GH)}
@@ -4365,8 +3828,7 @@ function Graph({
                       (r) =>
                         r.hour.weather &&
                         dublinHour(r.time) % figureEvery === 0 &&
-                        seen(r) &&
-                        whole(mid(r) + 11, 22),
+                        seen(r),
                     )
                     .map((r, i) => (
                       <span
@@ -4389,7 +3851,6 @@ function Graph({
               )}
             </div>
           </div>
-          {card?.section === "wind" && labelFor("wind", card)}
         </div>
       </section>
       {waves && waveStack && (
@@ -4447,9 +3908,7 @@ function Graph({
                     px={px}
                     W={W}
                     hover={hover}
-                    whole={whole}
                     halo={halo}
-                    pointed={card?.section === "waves" ? card.band : null}
                     cut={(band) => part("waves", band)}
                   />
                   {nightOver(waveStack.height)}
@@ -4473,7 +3932,6 @@ function Graph({
                 )}
               </div>
             </div>
-            {card?.section === "waves" && labelFor("waves", card)}
           </div>
         </section>
       )}
@@ -4675,8 +4133,6 @@ const WAVE_PART: Record<string, true> = Object.fromEntries(
 
 /** The height left clear along the top of each plot for the hour's tag. */
 const RAIL = 24;
-/** How far in from a window's edge a figure stands clear of its fade, `mask-fade-x`. */
-const EDGE_FADE = 12;
 /**
  * The band names' column on a phone, as the theme's `graph-narrow`: the hours
  * run under it and start this far in, clear of it.
@@ -4688,11 +4144,6 @@ const FOLD_AFTER = 4;
 const WHOLE_DAY_PX = 48;
 /** How near the cursor's tag can stand to the Now tag before Now gives way. */
 const TAG_CLEAR = 64;
-/** The hour card's columns: the names, the figures, the gusts or periods. */
-const CARD_COLUMNS = "1fr auto auto";
-/** The hour label's widest, and its gap from the hour's column, for placing it. */
-const LABEL_WIDTH = 256;
-const LABEL_GAP = 10;
 
 /**
  * A section's band names, in a column of their own beside the hours, each in
@@ -4755,105 +4206,6 @@ function BandNames({
         ))}
       </div>
     </div>
-  );
-}
-
-/**
- * A line of the hour's card, all on one line: a mark, a name, the figure,
- * and in a smaller, quieter column of its own beside it the gust or the
- * period, so the figures stand in a column down the card. The total, under
- * the card's rule, is in ink; `strong` is the row under the pointer.
- */
-function CardRow({
-  mark,
-  name,
-  figure,
-  aside,
-  total = false,
-  strong = false,
-  ...data
-}: {
-  mark?: React.ReactNode;
-  name: React.ReactNode;
-  figure: React.ReactNode;
-  aside?: string;
-  total?: boolean;
-  strong?: boolean;
-  "data-card-model"?: string;
-  "data-card-part"?: string;
-  "data-card-row"?: string;
-  "data-card-total"?: boolean;
-}) {
-  const s = styles();
-  return (
-    <span className={s.cardRow()} {...data}>
-      <span
-        className={s.cardRowName({
-          className: total || strong ? "text-ink" : undefined,
-        })}
-      >
-        {mark}
-        {name}
-      </span>
-      <b className={s.cardRowFigure()}>{figure}</b>
-      <span className={s.cardRowAside()}>{aside}</span>
-    </span>
-  );
-}
-
-/**
- * A model's line, small, as the graph draws it: in its colour, dashed if it
- * is; or a wind model's dot, as it stands on the Wind row's bars (`dot`), or
- * the measured wind's gold dot (`measured`).
- */
-function ModelMark({
-  wind,
-  wave,
-  blend = false,
-  dot = false,
-  measured = false,
-}: {
-  wind?: string;
-  wave?: string;
-  blend?: boolean;
-  dot?: boolean;
-  measured?: boolean;
-}) {
-  const id = wind ?? wave ?? "";
-  if (dot || measured)
-    return (
-      <svg
-        className="size-2 shrink-0 overflow-visible"
-        viewBox="0 0 8 8"
-        aria-hidden="true"
-      >
-        <circle
-          cx={4}
-          cy={4}
-          r={3.5}
-          fill={wind ? modelHue(wind).wind : undefined}
-          className={measured ? "fill-buoy" : undefined}
-        />
-      </svg>
-    );
-  return (
-    <svg
-      className="h-1.5 w-3.5 shrink-0 overflow-visible"
-      viewBox="0 0 14 6"
-      aria-hidden="true"
-    >
-      <path
-        d="M1 3H13"
-        fill="none"
-        stroke={wind ? modelHue(wind).wind : undefined}
-        className={
-          blend ? "stroke-ink" : wave ? waveHue(wave).stroke : undefined
-        }
-        strokeWidth={blend ? 2.5 : 2}
-        strokeLinecap="round"
-        strokeDasharray={!blend && DASHED.has(id) ? "3 2" : undefined}
-      />
-    </svg>
   );
 }
 
@@ -5417,7 +4769,6 @@ function LowerBands({
   current,
   rain,
   units,
-  whole,
   cut,
 }: {
   rows: readonly SpotRow[];
@@ -5437,8 +4788,6 @@ function LowerBands({
   current: SpotCurrents;
   rain: ReadonlyMap<number, number>;
   units: Units;
-  /** Whether figures `half` either side of `x` escape being cut by the window. */
-  whole: (x: number, half: number) => boolean;
   /** A band's clip and fade while it is part open (`Graph`'s `part`). */
   cut: (band: WindBand) => React.SVGProps<SVGGElement>;
 }) {
@@ -5535,9 +4884,7 @@ function LowerBands({
               })}
               {rows.filter(third).map((r, i) => {
                 const rate = rowRain(rain, r);
-                return rate === null ||
-                  rate < DRY_MM_PER_HOUR ||
-                  !whole(mid(r), 14) ? null : (
+                return rate === null || rate < DRY_MM_PER_HOUR ? null : (
                   <text
                     key={i}
                     x={mid(r)}
@@ -5705,7 +5052,7 @@ function LowerBands({
         <g data-band="current" {...cut("current")}>
           {rows.map((r, i) => {
             const reading = current.columns[i];
-            if (!reading || !third(r) || !whole(mid(r), 14)) return null;
+            if (!reading || !third(r)) return null;
             const [y] = lower.current!;
             return (
               <g key={i}>
@@ -5769,9 +5116,7 @@ function WaveBands({
   px,
   W,
   hover,
-  whole,
   halo,
-  pointed,
   cut,
 }: {
   rows: readonly SpotRow[];
@@ -5785,12 +5130,8 @@ function WaveBands({
   px: number;
   W: number;
   hover: number | null;
-  /** Whether figures `half` either side of `x` escape being cut by the window. */
-  whole: (x: number, half: number) => boolean;
   /** The class that keeps a figure clear of the night's shade at its time. */
   halo: (t: number) => string;
-  /** The row under the pointer: over a swell, the other swells fade. */
-  pointed: string | null;
   /** A band's clip and fade while it is part open (`Graph`'s `part`). */
   cut: (band: WaveBand) => React.SVGProps<SVGGElement>;
 }) {
@@ -5989,7 +5330,7 @@ function WaveBands({
           return (
             <g data-band="wave-direction" {...cut("wdir")}>
               {at
-                .filter((p) => third(p.row) && !p.held && whole(mid(p.row), 14))
+                .filter((p) => third(p.row) && !p.held)
                 .map(({ row, w }, i) => (
                   <g key={i}>
                     {w.from !== null && (
@@ -6048,13 +5389,7 @@ function WaveBands({
           return (
             <g data-band="period" {...cut("period")}>
               {at
-                .filter(
-                  (p) =>
-                    third(p.row) &&
-                    !p.held &&
-                    p.w.periodS !== null &&
-                    whole(mid(p.row), 14),
-                )
+                .filter((p) => third(p.row) && !p.held && p.w.periodS !== null)
                 .map(({ row, w }, i) => (
                   <text
                     key={i}
@@ -6198,14 +5533,7 @@ function WaveBands({
         );
         return (
           <g key={key} {...cut(key)}>
-            <g
-              data-band={key}
-              opacity={
-                pointed && pointed in WAVE_PART && pointed !== key
-                  ? 0.4
-                  : undefined
-              }
-            >
+            <g data-band={key}>
               {lines.map((pts, i) => (
                 <path
                   key={i}
@@ -6220,9 +5548,7 @@ function WaveBands({
                 strokeWidth={1.2}
               />
               {parts
-                .filter(
-                  (p) => sixth(p.row) && !p.held && whole(mid(p.row) + 10, 28),
-                )
+                .filter((p) => sixth(p.row) && !p.held)
                 .map(({ row, part }, i) => (
                   <g key={i}>
                     {part.from !== null && (

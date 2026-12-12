@@ -1949,74 +1949,53 @@ p.map-legend {
   margin-inline: auto;
   transform: none;
 }
-/* ---------- a spot's peek and card ---------- */
-/* Its name, then a line each for its wind, waves, weather and tide at the
-   hour, each line's stars at its end (src/SpotPeek.tsx): over the phone's
-   map a small peek at the left above the dock, clear of the locate button;
-   on the full chart a card beside the ring tapped, a small pointer on its
-   edge at the ring. The lines carry no names: their glyphs, units and words
-   say what they are. */
+/* ---------- a spot's peek ---------- */
+/* A phone's peek at a spot (src/SpotPeek.tsx): its name, then its wind,
+   waves, and sky and tide, a short line each, beside the pill tapped. The
+   lines carry no names: their glyphs, units and words say what they are. It
+   grows out of the pill's side (its `transform-origin`, set where it is
+   placed). */
 .spot-peek {
   position: absolute;
   z-index: 26;
-  padding: 10px 12px 12px;
-  border-radius: var(--radius-surface);
+  display: grid;
+  gap: 1px;
+  width: max-content;
+  max-width: calc(100% - 16px);
+  padding: 5px 9px 6px;
+  border-radius: var(--radius-control);
   background: var(--color-ground);
   color: var(--color-ink);
-  font: 500 var(--text-body) / 1.3 var(--font-body);
+  font: 600 var(--text-label) / 1.25 var(--font-body);
   box-shadow:
     var(--shadow-float),
     inset 0 0 0 1px var(--color-line);
+  animation: spot-peek-in var(--transition-duration-fast)
+    cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
 }
-.spot-peek.is-peek {
-  left: 8px;
-  width: min(224px, calc(100% - 84px));
-  bottom: calc(var(--nf-room, 62px) + 10px);
-  padding: 6px 10px 10px;
+@keyframes spot-peek-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
 }
-.spot-peek.is-peek .sp-head {
-  align-items: center;
-  margin-bottom: 4px;
+@media (prefers-reduced-motion: reduce) {
+  .spot-peek {
+    animation: none;
+  }
 }
-.spot-peek.is-peek .sp-lines {
-  gap: 2px;
-}
-.sp-head {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-.sp-name {
-  flex: 1;
-  min-width: 0;
-}
-.sp-name a {
-  display: block;
+.spot-peek .sp-name {
+  justify-self: start;
   color: var(--color-ink);
-  font-weight: 600;
-  font-size: var(--text-prose);
+  font-size: var(--text-body);
   overflow-wrap: break-word;
 }
-.sp-name span {
-  display: block;
-  color: var(--color-ink-muted);
-  font-size: var(--text-caption);
-}
-.sp-lines {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 4px;
-}
 /* A line: its figures at the left, its stars at the right. */
-.sp-lines > li {
+.sp-line {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 22px;
-  font-weight: 600;
+  min-height: 18px;
   white-space: nowrap;
 }
 .sp-fig {
@@ -2025,8 +2004,8 @@ p.map-legend {
   gap: 3px;
 }
 .sp-fig svg {
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   flex: none;
 }
 .sp-fig .lt-pa path {
@@ -2041,27 +2020,10 @@ p.map-legend {
 .sp-fig .lt-u,
 .sp-fig .lt-gu {
   color: var(--color-ink-muted);
-}
-.sp-none {
-  color: var(--color-ink-muted);
   font-weight: 500;
 }
 .sp-stars {
   margin-left: auto;
-}
-/* The waves' line: the face and its stars, then the sea it comes from, its
-   height and period, on a quieter line under the face's figure. */
-.sp-lines > li.sp-waves {
-  flex-wrap: wrap;
-  row-gap: 0;
-}
-.sp-swell {
-  flex-basis: 100%;
-  padding-left: 19px;
-  color: var(--color-ink-muted);
-  font-size: var(--text-caption);
-  font-weight: 500;
-  line-height: 1.2;
 }
 /* The card a search found on the finder, outlined as a lit one is. */
 [data-spot-card][data-found] {

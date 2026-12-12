@@ -88,7 +88,7 @@ straight dashed line down the hours, with nothing written by it, and the
 dock's head names the model whose forecast the hour in hand is ("★ HARMONIE",
 "★ ECMWF" past the end of its run). The map hands over to ECMWF at the same
 hours (`handoverModel` in `force5/src/timeline.ts`) and its label says so. The spot page puts a handover row in the day's
-table, names the model on the day's header and in each hour's card.
+table and names the model on the day's header.
 
 ## One rating, ours, made your own (v7, 25 October 2026)
 
@@ -493,7 +493,7 @@ They are drawn in their own leaf green, pale to deep, one star to five
 (`--color-wave-stars-1…5`), never the wind's pink nor the sea's height ramp:
 the finder's pills with Waves on, a strip along the foot of a card's Waves
 bar, the phone's peek beside the sea, and a strip heading the spot page's
-Waves section with the stars in the hour's label.
+Waves section.
 
 ### The wave's face (28 November 2026)
 

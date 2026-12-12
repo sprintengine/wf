@@ -153,15 +153,6 @@ test("with the notice in force, the Wind card and the week say why there are no 
   const monday = page.locator('[data-day-card="2026-09-14"]');
   await expect(monday.locator('[data-notice-mark="water"]')).toBeVisible();
   await expect(monday).toContainText("Water");
-  // And the label on the Stars row, on an hour under it.
-  await page.locator("[data-spot-graph]").scrollIntoViewIfNeeded();
-  await monday.click();
-  const graph = (await page.locator("[data-spot-graph]").boundingBox())!;
-  const svg = (await page.locator("[data-graph-svg]").boundingBox())!;
-  await page.mouse.move(graph.x + graph.width * 0.35, svg.y + 18);
-  await expect(
-    page.locator('[data-card="wind"] [data-notice-mark="water"]'),
-  ).toBeVisible();
 });
 
 test("a notices file too old to trust shows none", async ({ page }) => {

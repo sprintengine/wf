@@ -2104,3 +2104,41 @@ parts of the one above.
   no Atlantic to its west: there is no width for it.
 - **The depth contours have a soft shadow** a little to their south
   (`--map-shade`), so the sea bed reads as steps down.
+
+**2026-12-12 — The spot page's figures scroll in from the edge.** The owner,
+from a phone: the figures on the Wind and Waves graphs flickered in and out
+as the hours were scrolled. A figure that the window's edge would cut was not
+drawn (2026-11-09 above), so each one popped into being once it was whole.
+Every figure is now drawn wherever its hour is, and the scroller cuts it at
+the edge as it cuts the bars and the lines, under the same fade. On a phone
+the figures pass under the column of row names until it folds away. The
+tide's times scroll with their turn of the tide too, and are no longer held
+inside the window. What says the hour (the Now tag, the cursor's tag, the
+day names) still stays in sight.
+
+**2026-12-12 — The spot page has no hour's card.** The owner, from a phone:
+the card that stood beside the playhead sat half off the left of the screen,
+and it was never asked for. It is gone at every width, with what only it
+used: a tap on a row on a phone, the up and down arrow keys that moved it
+through the rows, and the fading of the other swells while the pointer was
+over one. This replaces the card of 2026-11-15 and the label of 2026-11-08.
+The tag over the playhead still says the hour, its stars and its wind, and
+the hour's cards at the top of the page still follow the hour, as the key's
+figures do.
+
+**2026-12-12 — A phone's peek opens beside its pill, and is smaller.** The
+owner, from a phone: the peek at a spot sat at the bottom left, far from the
+pill that opened it. It now stands beside the pill that was tapped, to its
+right where there is room, else to its left, below it or above it, always
+wholly on the screen, under the controls along the top and over the dock,
+and never over the pill. It keeps beside the pill as the map is moved, and
+stands aside while the pill is off the screen. It grows out of the pill's
+side over the fast duration, and appears at once where less motion is
+asked for. It is much smaller: the name as the link to the spot's page,
+the wind and its gust with the wind's stars, the wave's face with the wave
+stars, and the sky with the air and the tide's next turn ("High 13:10") on
+one line, in a smaller type. The county, the close button and the swell's
+line under the face are gone. A tap away from the spots closes it, as
+Escape does. Where an hour has no stars, nothing is said: no "No stars"
+and no "Dark". A line with nothing to show is left out rather than saying
+what is missing. This replaces the peek of 2026-12-07.

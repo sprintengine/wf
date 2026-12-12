@@ -2115,3 +2115,13 @@ the figures pass under the column of row names until it folds away. The
 tide's times scroll with their turn of the tide too, and are no longer held
 inside the window. What says the hour (the Now tag, the cursor's tag, the
 day names) still stays in sight.
+
+**2026-12-12 — The spot page has no hour's card.** The owner, from a phone:
+the card that stood beside the playhead sat half off the left of the screen,
+and it was never asked for. It is gone at every width, with what only it
+used: a tap on a row on a phone, the up and down arrow keys that moved it
+through the rows, and the fading of the other swells while the pointer was
+over one. This replaces the card of 2026-11-15 and the label of 2026-11-08.
+The tag over the playhead still says the hour, its stars and its wind, and
+the hour's cards at the top of the page still follow the hour, as the key's
+figures do.

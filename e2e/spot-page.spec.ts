@@ -154,33 +154,6 @@ test("hovering the graph puts the hour on the cursor; a day card moves to its da
   await expect(second).toHaveAttribute("aria-pressed", "true");
 });
 
-test("the label beside the pointer names the row under it, the hour first", async ({
-  page,
-}) => {
-  await allSpotRows(page);
-  await withTides(page);
-  await page.goto("/spot/brandon");
-  await expect(heading(page)).toBeVisible({ timeout: 30000 });
-  const graph = page.locator("[data-spot-graph]");
-  await graph.scrollIntoViewIfNeeded();
-  const box = (await graph.boundingBox())!;
-  const svg = (await page.locator("[data-graph-svg]").boundingBox())!;
-  const card = page.locator('[data-card="wind"]');
-  const x = box.x + box.width * 0.6;
-  // The bands of WIND_BANDS: the wind's figures, the models, the tide.
-  await page.mouse.move(x, svg.y + 163);
-  await expect(card).toHaveAttribute("data-card-band", "dir");
-  await expect(card.locator("[data-card-hour]")).toHaveText(/\d{2}:\d{2}/);
-  await expect(card).toContainText("Gust factor");
-  await expect(card).not.toContainText("Wind blend");
-  await page.mouse.move(x, svg.y + 213);
-  await expect(card).toHaveAttribute("data-card-band", "blend");
-  await expect(card.locator("[data-card-model]").first()).toBeVisible();
-  await page.mouse.move(x, svg.y + 353);
-  await expect(card).toHaveAttribute("data-card-band", "tide");
-  await expect(card).toContainText(/\d\.\d m/);
-});
-
 test("a click holds the hour until it is let go, and the strip follows the hour", async ({
   page,
 }) => {
@@ -921,19 +894,6 @@ test("under the week graph: the wind blend, the gusts, the waves, the current an
   const driest = rain.reduce((a, b) => (b.mm < a.mm ? b : a));
   expect(wettest.tall).toBeGreaterThan(driest.tall);
 
-  // The label says them for the row under the pointer, the factor with the
-  // wind's own figures.
-  await page.locator("[data-spot-graph]").scrollIntoViewIfNeeded();
-  const box = (await page.locator("[data-spot-graph]").boundingBox())!;
-  const svgBox = (await page.locator("[data-graph-svg]").boundingBox())!;
-  const x = box.x + box.width * 0.6;
-  const label = page.locator('[data-card="wind"]');
-  await page.mouse.move(x, svgBox.y + 150);
-  await expect(label.locator("[data-card-gust-factor]")).toContainText(
-    /Gust factor \d\.\d×/,
-  );
-  await page.mouse.move(x, svgBox.y + 410);
-  await expect(label).toHaveAttribute("data-card-band", "current");
   expect(errors).toEqual([]);
 });
 
@@ -1715,87 +1675,6 @@ test("the wind is a bar an hour, pink where it has stars; on the blend each mode
   expect(errors).toEqual([]);
 });
 
-test("the hour's card breaks the hour down: model by model, the sky, the tide", async ({
-  page,
-}) => {
-  await allSpotRows(page);
-  await withTides(page);
-  await page.goto("/spot/brandon");
-  await expect(heading(page)).toBeVisible({ timeout: 30000 });
-  await page
-    .locator('[data-graph-tabs="wind"]')
-    .getByRole("group", { name: "Model" })
-    .getByRole("button", { name: "Blend" })
-    .click();
-  const graph = page.locator("[data-spot-graph]");
-  await graph.scrollIntoViewIfNeeded();
-  const box = (await graph.boundingBox())!;
-  const x = box.x + box.width * 0.4;
-  const band = async (name: string) => {
-    const strip = page
-      .locator('[data-week-section="wind"] [data-band-name]')
-      .filter({ hasText: new RegExp(`^${name}$`) });
-    return (await strip.boundingBox())!.y + 6;
-  };
-  const card = page.locator('[data-card="wind"]');
-
-  // On the wind: a line a model, its gust in a column of its own, then
-  // under a rule the blend's own; every line on one line.
-  await page.mouse.move(x, await band("Wind"));
-  await expect(card).toHaveAttribute("data-card-band", "wind");
-  const lines = card.locator("[data-card-model]");
-  await expect.poll(() => lines.count()).toBeGreaterThanOrEqual(2);
-  await expect(lines.first()).toHaveText(/^[A-Z][\w -]+\d+(g\d+)?$/);
-  await expect(card.locator("[data-card-total]")).toHaveText(
-    /^Blend\d+(g\d+ )?kn$/,
-  );
-  const heights = await card
-    .locator("[data-card-model], [data-card-total]")
-    .evaluateAll((rows) =>
-      rows.map((row) => row.getBoundingClientRect().height),
-    );
-  for (const h of heights) expect(h).toBeLessThan(22);
-  // The figures in one column down the card, the gusts in another.
-  const columns = await card
-    .locator("[data-card-model], [data-card-total]")
-    .evaluateAll((rows) =>
-      rows.map((row) => row.querySelector("b")!.getBoundingClientRect().right),
-    );
-  for (const right of columns) expect(right).toBeCloseTo(columns[0], 0);
-
-  // A long card, every model then the stars, stays inside the graph rather
-  // than over the tabs above it.
-  await page.mouse.move(x, await band("Stars"));
-  await expect(card).toHaveAttribute("data-card-band", "stars");
-  const frame = (await graph.locator("..").boundingBox())!;
-  const long = (await card.boundingBox())!;
-  expect(long.y).toBeGreaterThanOrEqual(frame.y);
-  expect(long.y + long.height).toBeLessThanOrEqual(frame.y + frame.height);
-
-  // On the sky: the air, how it feels, the rain and the cloud.
-  await page.mouse.move(x, await band("Sky"));
-  await expect(card).toHaveAttribute("data-card-band", "sky");
-  await expect(card.locator('[data-card-row="air"]')).toHaveText(/^Air-?\d+°$/);
-  await expect(card.locator('[data-card-row="cloud"]')).toHaveText(
-    /^Cloud\d+%$/,
-  );
-  await expect(card.locator('[data-card-row="rain"]')).toBeAttached();
-  await expect(card.locator("[data-card-model]")).toHaveCount(0);
-
-  // On the tide: the tide, its next turn and the current.
-  await page.mouse.move(x, await band("Tide"));
-  await expect(card).toHaveAttribute("data-card-band", "tide");
-  await expect(card.locator('[data-card-row="tide"]')).toHaveText(
-    /^Tide\d\.\d m$/,
-  );
-  await expect(card.locator('[data-card-row="turn"]')).toHaveText(
-    /^Next (high|low)\d{2}:\d{2}$/,
-  );
-  await expect(card.locator('[data-card-row="current"]')).toContainText(
-    /^Current/,
-  );
-});
-
 test("the table keeps every column, with the model tabs over it", async ({
   page,
 }) => {
@@ -2056,9 +1935,7 @@ test.describe("on a phone, the week graph", () => {
       .toBe(right.x);
   });
 
-  test("a finger reads the hour at the playhead, and a tap asks a row for its label", async ({
-    page,
-  }) => {
+  test("a finger reads the hour at the playhead", async ({ page }) => {
     await withTides(page);
     await page.goto("/spot/brandon");
     await expect(heading(page)).toBeVisible({ timeout: 30000 });
@@ -2088,20 +1965,5 @@ test.describe("on a phone, the week graph", () => {
       expect(hour.pips).toBe(5);
       expect(hour.lit).toBe(hour.stars);
     }
-    // The tide's row brought up the screen, then a tap on it.
-    const svg = page.locator("[data-graph-svg]");
-    await page.evaluate(
-      (to) => scrollBy(0, to),
-      (await svg.boundingBox())!.y + 340 - 400,
-    );
-    const label = page.locator('[data-card="wind"]');
-    const x = (await page.locator("[data-spot-graph]").boundingBox())!.x + 120;
-    const y = (await svg.boundingBox())!.y + 340;
-    await page.touchscreen.tap(x, y);
-    await expect(label).toHaveAttribute("data-card-band", "tide");
-    await expect(label).toContainText(/\d\.\d m/);
-    // A second tap on the row puts the label away.
-    await page.touchscreen.tap(x, y);
-    await expect(label).toHaveCount(0);
   });
 });

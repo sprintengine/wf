@@ -115,7 +115,7 @@ test("the week is a Wind section and a Waves section, on one clock", async ({
   expect(errors).toEqual([]);
 });
 
-test("over a section's Models row, the label lists that section's models and blend, and only those", async ({
+test("one cursor reads one hour, whichever section the pointer is over", async ({
   page,
 }) => {
   await withWaves(page);
@@ -125,26 +125,14 @@ test("over a section's Models row, the label lists that section's models and ble
   await windGraph.scrollIntoViewIfNeeded();
   const windBox = (await windGraph.boundingBox())!;
   await page.mouse.move(windBox.x + windBox.width * 0.15, windBox.y + 213);
-  const windCard = page.locator('[data-card="wind"]');
-  await expect(windCard).toBeVisible();
-  await expect(windCard).toContainText("HARMONIE");
-  await expect(windCard).toContainText("Blend");
-  await expect(windCard).not.toContainText("SWAN");
-  await expect(page.locator('[data-card="waves"]')).toHaveCount(0);
   const tag = page.locator("[data-cursor-tag]");
+  await expect(tag).toHaveCount(1);
   const hour = await tag.textContent();
 
   const waveGraph = page.locator("[data-wave-graph]");
   await waveGraph.scrollIntoViewIfNeeded();
   const waveBox = (await waveGraph.boundingBox())!;
   await page.mouse.move(waveBox.x + waveBox.width * 0.4, waveBox.y + 223);
-  const waveCard = page.locator('[data-card="waves"]');
-  await expect(waveCard).toBeVisible();
-  for (const name of ["Met Office", "MI SWAN", "GFS-Wave", "ECMWF", "Blend"])
-    await expect(waveCard).toContainText(name);
-  await expect(waveCard).not.toContainText("Models range");
-  await expect(waveCard).not.toContainText("HARMONIE");
-  await expect(windCard).toHaveCount(0);
   // One cursor, on one hour, whichever section the pointer is over.
   await expect(tag).toHaveCount(1);
   expect(hour).toBeTruthy();
@@ -157,39 +145,6 @@ test("over a section's Models row, the label lists that section's models and ble
   await waveGraph.focus();
   await page.keyboard.press("ArrowRight");
   await expect(tag).not.toHaveText(over!);
-});
-
-test("over a swell, its own reading, and the other swells fade", async ({
-  page,
-}) => {
-  await withWaves(page);
-  await page.goto("/spot/brandon");
-  await expect(heading(page)).toBeVisible({ timeout: 30000 });
-  const name = page
-    .locator('[data-week-section="waves"] [data-band-name]')
-    .filter({ hasText: "Swell 1" });
-  const graph = page.locator("[data-wave-graph]");
-  await graph.scrollIntoViewIfNeeded();
-  const box = (await graph.boundingBox())!;
-  const y = (await name.boundingBox())!.y + 6;
-  await page.mouse.move(box.x + box.width * 0.4, y);
-  const card = page.locator('[data-card="waves"]');
-  await expect(card).toHaveAttribute("data-card-band", "swell1");
-  await expect(card.locator('[data-card-part="swell1"]')).toContainText(
-    /(ft|under 1)/,
-  );
-  // Each train on a line of its own, then under a rule the whole sea.
-  await expect(card.locator("[data-card-part]").first()).toBeVisible();
-  await expect(card.locator("[data-card-total]")).toContainText(
-    /^Sea( · \w+)?(\d+ ft|under 1 ft)(\d+ s)?$/,
-  );
-  // And under it the wave's face on the beach.
-  await expect(card.locator('[data-card-row="face"]')).toHaveText(
-    /^Face on the beach(\d+(–\d+)?|<1) ft$/,
-  );
-  await expect(
-    page.locator('[data-wave-svg] [data-band="swell2"]'),
-  ).toHaveAttribute("opacity", "0.4");
 });
 
 test("Settings says feet or metres, and every wave height follows", async ({
@@ -259,13 +214,6 @@ test("with no wave blend published, each model's line and the leading model alon
   await expect(page.locator("[data-wave-models-legend]")).not.toContainText(
     "Blend",
   );
-  const graph = page.locator("[data-wave-graph]");
-  await graph.scrollIntoViewIfNeeded();
-  const box = (await graph.boundingBox())!;
-  await page.mouse.move(box.x + box.width * 0.4, box.y + 223);
-  const card = page.locator('[data-card="waves"]');
-  await expect(card).toContainText("MI SWAN");
-  await expect(card).not.toContainText("Blend");
   expect(errors).toEqual([]);
 });
 
@@ -327,9 +275,9 @@ test("a rider who picks the blends in Settings reads the wind and the waves from
     '[data-models-legend] [data-model-key="blend"] b',
   );
   await expect(blendKey).toHaveText(/\d+/);
-  await expect(
-    page.locator('[data-card="wind"] [data-card-total] b'),
-  ).toHaveText((await blendKey.textContent())!);
+  await expect(page.locator('[data-card-figure="wind"]')).toHaveText(
+    new RegExp(`^${await blendKey.textContent()}\\b`),
+  );
   // The waves likewise, where the blend is published.
   await expect(page.locator("[data-wave-legend]")).toContainText(
     "Wave height: the blend",
@@ -406,18 +354,17 @@ test("a rider's ECMWF leads to its end: no flipping between its steps, and a val
   await expect(page.locator("[data-wave-legend]")).toContainText(
     "Wave height: ECMWF Wave",
   );
-  // Far along its six-hourly steps: the card reads it at every hour.
+  // Far along its six-hourly steps: the key reads it at every hour.
   const graph = page.locator("[data-wave-graph]");
   await graph.scrollIntoViewIfNeeded();
   await graph.evaluate((el) => (el.scrollLeft = el.scrollWidth * 0.75));
   const box = (await graph.boundingBox())!;
-  const card = page.locator('[data-card="waves"]');
+  const ecmwf = page.locator(
+    '[data-wave-models-legend] [data-model-key="ecmwf-wave"] b',
+  );
   for (let i = 0; i < 6; i++) {
     await page.mouse.move(box.x + 300 + i * 28, box.y + 223);
-    await expect(card).toBeVisible();
-    await expect(card.locator('[data-card-model="ecmwf-wave"]')).toContainText(
-      /( ft|under 1 ft)/,
-    );
+    await expect(ecmwf).toHaveText(/\S/);
   }
 });
 

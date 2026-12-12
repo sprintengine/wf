@@ -2104,3 +2104,14 @@ parts of the one above.
   no Atlantic to its west: there is no width for it.
 - **The depth contours have a soft shadow** a little to their south
   (`--map-shade`), so the sea bed reads as steps down.
+
+**2026-12-12 — The spot page's figures scroll in from the edge.** The owner,
+from a phone: the figures on the Wind and Waves graphs flickered in and out
+as the hours were scrolled. A figure that the window's edge would cut was not
+drawn (2026-11-09 above), so each one popped into being once it was whole.
+Every figure is now drawn wherever its hour is, and the scroller cuts it at
+the edge as it cuts the bars and the lines, under the same fade. On a phone
+the figures pass under the column of row names until it folds away. The
+tide's times scroll with their turn of the tide too, and are no longer held
+inside the window. What says the hour (the Now tag, the cursor's tag, the
+day names) still stays in sight.

@@ -3234,8 +3234,6 @@ function Graph({
           (t) =>
             t >= start &&
             dublinHour(t) % 24 !== 0 &&
-            // An hour that the window's edge would cut is not drawn.
-            whole(X(t), 9) &&
             (!dark ||
               line.spans.some((span) => t >= span.from && span.to - t >= HOUR)),
         )
@@ -3282,27 +3280,18 @@ function Graph({
     r: SpotRow,
   ): (readonly [number, number])[] => {
     const hour = dublinHour(r.time);
-    const x = mid(r);
     if (at === "waves") {
       const w = waves?.rows[rows.indexOf(r)];
       if (!w || !waveStack || !seen(r)) return [];
       const { wdir, period } = waveStack.at;
       return [
-        wdir && hour % 3 === 0 && !w.held && whole(x, 14) ? wdir : null,
-        period &&
-        hour % 3 === 0 &&
-        !w.held &&
-        w.periodS !== null &&
-        whole(x, 14)
+        wdir && hour % 3 === 0 && !w.held ? wdir : null,
+        period && hour % 3 === 0 && !w.held && w.periodS !== null
           ? period
           : null,
         ...PART_ROWS.map(([key]) => {
           const row = waveStack.at[key];
-          return row &&
-            hour % 6 === 3 &&
-            !w.held &&
-            partOf(w, key) &&
-            whole(x + 10, 28)
+          return row && hour % 6 === 3 && !w.held && partOf(w, key)
             ? ([row[0], 16] as const)
             : null;
         }),
@@ -3310,20 +3299,14 @@ function Graph({
     }
     const rate = rowRain(rain, r);
     return [
-      ROW.dir && r.hour.wind && hour % figureEvery === 0 && whole(x, 20)
-        ? ROW.dir
-        : null,
+      ROW.dir && r.hour.wind && hour % figureEvery === 0 ? ROW.dir : null,
       lower.at.rain &&
       hour % 3 === 0 &&
       rate !== null &&
-      rate >= DRY_MM_PER_HOUR &&
-      whole(x, 14)
+      rate >= DRY_MM_PER_HOUR
         ? ([lower.at.rain[0], 12] as const)
         : null,
-      lower.at.current &&
-      hour % 3 === 0 &&
-      current.columns[rows.indexOf(r)] &&
-      whole(x, 14)
+      lower.at.current && hour % 3 === 0 && current.columns[rows.indexOf(r)]
         ? lower.at.current
         : null,
     ].filter((y): y is readonly [number, number] => y !== null);
@@ -3848,16 +3831,6 @@ function Graph({
     Math.min(Math.max(x, from + margin), scrolled + width - margin);
   // Below a figure group's own width, every other one.
   const figureEvery = 3 * px >= 46 ? 3 : 6;
-  /**
-   * Whether a group of figures, `half` either side of `x`, escapes being cut
-   * by the window of hours: wholly past it, or whole inside it and clear of
-   * the fade at its edges. One that would be cut is not drawn; the line and
-   * the area carry on under it.
-   */
-  const whole = (x: number, half: number) =>
-    x + half <= from ||
-    x - half >= scrolled + width ||
-    (x - half >= from + EDGE_FADE && x + half <= scrolled + width - EDGE_FADE);
   /** What says the hour on a section's rail: Now, and the cursor's tag. */
   const railMarks = (at: Section) => {
     // Kept inside the hours by its own width once it has been drawn: on a
@@ -4202,11 +4175,7 @@ function Graph({
                         ) : null;
                       })}
                     {windRows
-                      .filter(
-                        (r) =>
-                          dublinHour(r.time) % figureEvery === 0 &&
-                          whole(mid(r), 20),
-                      )
+                      .filter((r) => dublinHour(r.time) % figureEvery === 0)
                       .map((r, i) => (
                         <g key={i}>
                           <g
@@ -4282,17 +4251,12 @@ function Graph({
                     )}
                     {turns
                       .filter(
-                        (t) =>
-                          t.time >= start &&
-                          t.time <= end &&
-                          seen(t) &&
-                          X(t.time) >= from - 34 &&
-                          X(t.time) <= scrolled + width + 34,
+                        (t) => t.time >= start && t.time <= end && seen(t),
                       )
                       .map((t, i) => (
                         <text
                           key={i}
-                          x={clampX(X(t.time), 18)}
+                          x={X(t.time)}
                           y={
                             t.tide === "high"
                               ? TY(t.height) - 6
@@ -4321,7 +4285,6 @@ function Graph({
                   current={current}
                   rain={rain}
                   units={units}
-                  whole={whole}
                   cut={(band) => part("wind", band)}
                 />
                 {nightOver(GH)}
@@ -4365,8 +4328,7 @@ function Graph({
                       (r) =>
                         r.hour.weather &&
                         dublinHour(r.time) % figureEvery === 0 &&
-                        seen(r) &&
-                        whole(mid(r) + 11, 22),
+                        seen(r),
                     )
                     .map((r, i) => (
                       <span
@@ -4447,7 +4409,6 @@ function Graph({
                     px={px}
                     W={W}
                     hover={hover}
-                    whole={whole}
                     halo={halo}
                     pointed={card?.section === "waves" ? card.band : null}
                     cut={(band) => part("waves", band)}
@@ -4675,8 +4636,6 @@ const WAVE_PART: Record<string, true> = Object.fromEntries(
 
 /** The height left clear along the top of each plot for the hour's tag. */
 const RAIL = 24;
-/** How far in from a window's edge a figure stands clear of its fade, `mask-fade-x`. */
-const EDGE_FADE = 12;
 /**
  * The band names' column on a phone, as the theme's `graph-narrow`: the hours
  * run under it and start this far in, clear of it.
@@ -5417,7 +5376,6 @@ function LowerBands({
   current,
   rain,
   units,
-  whole,
   cut,
 }: {
   rows: readonly SpotRow[];
@@ -5437,8 +5395,6 @@ function LowerBands({
   current: SpotCurrents;
   rain: ReadonlyMap<number, number>;
   units: Units;
-  /** Whether figures `half` either side of `x` escape being cut by the window. */
-  whole: (x: number, half: number) => boolean;
   /** A band's clip and fade while it is part open (`Graph`'s `part`). */
   cut: (band: WindBand) => React.SVGProps<SVGGElement>;
 }) {
@@ -5535,9 +5491,7 @@ function LowerBands({
               })}
               {rows.filter(third).map((r, i) => {
                 const rate = rowRain(rain, r);
-                return rate === null ||
-                  rate < DRY_MM_PER_HOUR ||
-                  !whole(mid(r), 14) ? null : (
+                return rate === null || rate < DRY_MM_PER_HOUR ? null : (
                   <text
                     key={i}
                     x={mid(r)}
@@ -5705,7 +5659,7 @@ function LowerBands({
         <g data-band="current" {...cut("current")}>
           {rows.map((r, i) => {
             const reading = current.columns[i];
-            if (!reading || !third(r) || !whole(mid(r), 14)) return null;
+            if (!reading || !third(r)) return null;
             const [y] = lower.current!;
             return (
               <g key={i}>
@@ -5769,7 +5723,6 @@ function WaveBands({
   px,
   W,
   hover,
-  whole,
   halo,
   pointed,
   cut,
@@ -5785,8 +5738,6 @@ function WaveBands({
   px: number;
   W: number;
   hover: number | null;
-  /** Whether figures `half` either side of `x` escape being cut by the window. */
-  whole: (x: number, half: number) => boolean;
   /** The class that keeps a figure clear of the night's shade at its time. */
   halo: (t: number) => string;
   /** The row under the pointer: over a swell, the other swells fade. */
@@ -5989,7 +5940,7 @@ function WaveBands({
           return (
             <g data-band="wave-direction" {...cut("wdir")}>
               {at
-                .filter((p) => third(p.row) && !p.held && whole(mid(p.row), 14))
+                .filter((p) => third(p.row) && !p.held)
                 .map(({ row, w }, i) => (
                   <g key={i}>
                     {w.from !== null && (
@@ -6048,13 +5999,7 @@ function WaveBands({
           return (
             <g data-band="period" {...cut("period")}>
               {at
-                .filter(
-                  (p) =>
-                    third(p.row) &&
-                    !p.held &&
-                    p.w.periodS !== null &&
-                    whole(mid(p.row), 14),
-                )
+                .filter((p) => third(p.row) && !p.held && p.w.periodS !== null)
                 .map(({ row, w }, i) => (
                   <text
                     key={i}
@@ -6220,9 +6165,7 @@ function WaveBands({
                 strokeWidth={1.2}
               />
               {parts
-                .filter(
-                  (p) => sixth(p.row) && !p.held && whole(mid(p.row) + 10, 28),
-                )
+                .filter((p) => sixth(p.row) && !p.held)
                 .map(({ row, part }, i) => (
                   <g key={i}>
                     {part.from !== null && (

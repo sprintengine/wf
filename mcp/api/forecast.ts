@@ -2019,8 +2019,8 @@ export const UNITS = {
     "`gust_factor` is the hour's gust_kn over its wind_kn (one model's, the " +
     "one the stars rate), as context: the stars read the gust itself, not " +
     "the factor. A gust past too much (`rider.gust_limit_kn`) leaves the " +
-    `hour no stars; any other gust is read ${GUST_EASE_KN} kn lighter, and where that is ` +
-    "worth fewer stars than the mean wind the hour takes the lower. " +
+    `hour no stars; for any other gust, ${GUST_EASE_KN} kn is taken off and it is rated the same way, ` +
+    "and if the gust gets fewer stars than the mean wind, the hour gets the gust's stars. " +
     GUST_FACTOR_RULE,
   direction: "degrees the wind or waves come FROM (0 = north)",
   waves: "metres (significant height), seconds (peak period)",

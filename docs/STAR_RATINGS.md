@@ -108,10 +108,10 @@ a gust setting: the rest is our model.
 
 ### Two numbers per hour
 
-|               | What it is                                               | Drawn as       |
-| ------------- | -------------------------------------------------------- | -------------- |
-| **Potential** | What the steady wind alone is worth                      | outlined stars |
-| **Stars**     | What is left once the gusts and the shore have their say | solid stars    |
+|               | What it is                                                        | Drawn as       |
+| ------------- | ----------------------------------------------------------------- | -------------- |
+| **Potential** | The stars that the steady wind alone would get                    | outlined stars |
+| **Stars**     | The stars that are left after the gusts and the shore take theirs | solid stars    |
 
 Stars never exceed potential. The outlined stars between them stand for one
 thing only: stars lost to the gusts or to the shore angle (`HourRating.lost`
@@ -469,7 +469,7 @@ facing (`shoreFacing`) and the wind's direction. The spot page rates its own
 headline sea, the rider's wave model's, the same way. The dark is not rated,
 nor water the open sea's waves do not reach.
 
-The period is what a wave is worth (the owner: "longer period is better"):
+The period counts most (the owner: "longer period is better"):
 
 | What is checked | What it does                                                                                                                            |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------- |

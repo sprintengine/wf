@@ -1,6 +1,6 @@
 /**
  * One hour's stars worked through line by line, for "How the stars work":
- * whose four numbers rate it, what the steady wind is worth on them, what the
+ * whose four numbers rate it, how many stars the steady wind gets, what the
  * gusts and the shore take off, down to the solid stars, or none at all for a
  * gust past too much or a wind the rider never rides. It restates rateHour's
  * arithmetic (force5/src/stars.ts) so every step can be shown with its

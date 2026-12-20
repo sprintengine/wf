@@ -24,8 +24,8 @@
 //              offshore is never, for everyone, and cannot be changed.
 //
 // Two numbers per hour, both out of five:
-//   potential  what the steady wind alone is worth to this rider
-//   stars      what is left once the gusts and the shore have their say
+//   potential  the stars that the steady wind alone would get for this rider
+//   stars      the stars that are left after the gusts and the shore take theirs
 // `stars` never exceeds `potential`; the stars between them are drawn as
 // outlines, and only ever stand for stars lost to the gusts or the shore.
 // The rider's weight and wings never move a star.

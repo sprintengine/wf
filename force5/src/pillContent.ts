@@ -121,6 +121,7 @@ export function pillContent(
             period: r.sea.period,
             direction: r.sea.direction,
             windFrom: r.from,
+            windKn: r.windKn,
             facing: r.facing ?? null,
           })
         : null;

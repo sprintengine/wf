@@ -35,6 +35,13 @@ describe("the breaker height (Komar and Gaughan, 1972)", () => {
     );
   });
 
+  it("gives a tiny long swell a small face on its own height, not the chop's", () => {
+    // 1.5 m of chop's height with a 13 s swell's period stands up to over
+    // 7 ft; the swell's own 10 cm at 13 s, to about a foot.
+    expect(breakerHeight(1.5, 13) * FT).toBeGreaterThan(7);
+    expect(faceFeet(faceHeight(0.1, 13))).toBe(1);
+  });
+
   it("is the sea's own height with no period, and nothing of no sea", () => {
     expect(breakerHeight(0.8, null)).toBe(0.8);
     expect(breakerHeight(0, 10)).toBe(0);

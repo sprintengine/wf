@@ -207,6 +207,30 @@ test("a click holds the hour until it is let go, and the strip follows the hour"
   expect(lefts.some((left) => Math.abs(left - frame!.x) < 1)).toBe(true);
 });
 
+test("the strip stays with the days in view when the pointer leaves the graph", async ({
+  page,
+}) => {
+  await withTides(page);
+  await page.goto("/spot/brandon");
+  await expect(heading(page)).toBeVisible({ timeout: 30000 });
+  const graph = page.locator("[data-spot-graph]");
+  await graph.scrollIntoViewIfNeeded();
+  await graph.evaluate((el) => (el.scrollLeft = el.scrollWidth));
+  const box = (await graph.boundingBox())!;
+  const strip = page.getByRole("group", { name: "Days" });
+  // Over the last days, the strip scrolls on to them.
+  await page.mouse.move(box.x + box.width * 0.9, box.y + 80);
+  await expect
+    .poll(() => strip.evaluate((el) => el.scrollLeft))
+    .toBeGreaterThan(0);
+  const left = await strip.evaluate((el) => el.scrollLeft);
+  // Off the graph, as on the way down to the Waves, it stays there: the graph
+  // still shows those days, so the strip does not run back to today.
+  await page.mouse.move(box.x + box.width + 40, box.y - 40);
+  await page.waitForTimeout(300);
+  expect(await strip.evaluate((el) => el.scrollLeft)).toBe(left);
+});
+
 test("the days stay pinned under the site's bar as the page scrolls, with no time slider", async ({
   page,
 }) => {

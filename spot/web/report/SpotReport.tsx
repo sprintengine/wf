@@ -856,7 +856,12 @@ export function SpotReport({
           ),
         )
       : dayAt;
-  const dayStrip = useDayInView(dayOn);
+  // The strip scrolls to the day being read, but not back to today when the
+  // pointer leaves the graph: the graph still shows the days it was moved to,
+  // and the strip keeps them in sight with it.
+  const dayStrip = useDayInView(
+    view === "graph" && focus === null ? null : dayOn,
+  );
   // The one hour the top of the page reads, the picture and the cards alike:
   // the hour picked in the week, or now.
   const heroAtNow = shown === nowRow;
@@ -1943,9 +1948,10 @@ function usePinnedFoot(bar: HTMLElement | null) {
 }
 
 /** Keeps the chosen day in view along the strip, on opening and after. */
-function useDayInView(dayAt: number) {
+function useDayInView(dayAt: number | null) {
   const strip = useRef<HTMLDivElement>(null);
   useEffect(() => {
+    if (dayAt === null) return;
     const row = strip.current;
     const card = row?.children[dayAt] as HTMLElement | undefined;
     if (!row || !card) return;

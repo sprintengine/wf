@@ -125,6 +125,7 @@ import {
   seaFace,
   swellText,
   type Face,
+  type Sea,
 } from "../../../force5/src/waveFace";
 import { warningName } from "../Warnings";
 import { noticeWords, restrictionShort } from "../WaterQuality";
@@ -171,6 +172,7 @@ import { WAVE_BLEND, waveLeadOrder } from "../../../force5/src/waves";
 import {
   PART_ROWS,
   partOf,
+  ratedParts,
   swellShare,
   waveWeek,
   windBlend,
@@ -809,38 +811,55 @@ export function SpotReport({
   const seaShown =
     sheltered === false && waves.rows.some((r) => r !== null) ? waves : null;
 
-  // The wave stars at each row, by day (force5/src/waveStars.ts): the Waves
-  // section's row and the Waves card.
-  const waveRated = useMemo(
+  // The wave stars at each row (force5/src/waveStars.ts): the best of the
+  // sea's partitions, each rated on its own, or the whole sea's where none
+  // can be rated, with the sea that earned them. Every row with a sea is rated, so that the face it
+  // shows does not change at dusk; the stars are shown by day alone.
+  const waveBest = useMemo(
     () =>
       rows.map((r, i) => {
         const w = seaShown?.rows[i];
-        return w && w.heightM !== null && r.hour.daylight
+        return w && w.heightM !== null
           ? waveStars({
               height: w.heightM,
               period: w.periodS,
               direction: w.from,
+              parts: ratedParts(w),
               windFrom: r.hour.wind?.direction_deg ?? null,
+              windKn: r.hour.wind?.wind_kn ?? null,
               facing,
             })
           : null;
       }),
     [rows, seaShown, facing],
   );
+  // The wave stars by day: the Waves section's row and the Waves card.
+  const waveRated = useMemo(
+    () => rows.map((r, i) => (r.hour.daylight ? waveBest[i] : null)),
+    [rows, waveBest],
+  );
+  // The sea at each row that the Waves card and the phone's tag give beside
+  // the stars: the one that earned them, else the whole sea.
+  const waveSeas = useMemo(
+    () =>
+      rows.map((_, i): Sea | null => {
+        const w = seaShown?.rows[i];
+        if (!w || w.heightM === null) return null;
+        return (
+          waveBest[i]?.sea ?? {
+            height: w.heightM,
+            period: w.periodS,
+            direction: w.from,
+          }
+        );
+      }),
+    [rows, seaShown, waveBest],
+  );
   // The wave's face on the beach at each row (force5/src/waveFace.ts): the
   // figure that the Waves card leads with.
   const waveFaces = useMemo(
-    () =>
-      rows.map((_, i) => {
-        const w = seaShown?.rows[i];
-        return w && w.heightM !== null
-          ? seaFace(
-              { height: w.heightM, period: w.periodS, direction: w.from },
-              facing,
-            )
-          : null;
-      }),
-    [rows, seaShown, facing],
+    () => waveSeas.map((sea) => (sea ? seaFace(sea, facing) : null)),
+    [waveSeas, facing],
   );
   const goodWindow = useMemo(() => nextGoodWindow(rows, now), [rows, now]);
   const nowRow = rowAt(rows, now);
@@ -1196,6 +1215,7 @@ export function SpotReport({
                   }
                   waveRating={heroIndex >= 0 ? waveRated[heroIndex] : null}
                   waveFace={heroIndex >= 0 ? waveFaces[heroIndex] : null}
+                  waveSea={heroIndex >= 0 ? waveSeas[heroIndex] : null}
                   hasWaves={seaShown !== null}
                   sea={forecast.sea_temperature}
                   now={now}
@@ -1614,6 +1634,7 @@ function HourCards({
   waves,
   waveRating,
   waveFace,
+  waveSea,
   hasWaves,
   sea,
   now,
@@ -1636,6 +1657,11 @@ function HourCards({
   waveRating: WaveRating | null;
   /** The hour's wave face on the beach, or null with no sea read. */
   waveFace: Face | null;
+  /**
+   * The sea that the face is of: the whole sea, or the swell that earned the
+   * hour's wave stars. Null with no sea read.
+   */
+  waveSea: Sea | null;
   /** Whether the place has waves at all (water the open sea reaches). */
   hasWaves: boolean;
   sea: SpotSea | null;
@@ -1658,6 +1684,9 @@ function HourCards({
   const speed = useSpeed();
   const heights = useHeights();
   const s = styles({ pictured });
+  // Where the sea beside the face comes from: the swell that earned the
+  // stars where one did, else the whole sea.
+  const swellFrom = waveSea ? waveSea.direction : (waves?.from ?? null);
   const wind = measured
     ? {
         kn: measured.reading.windKn,
@@ -1814,16 +1843,14 @@ function HourCards({
           <span className={s.cardLine()} data-card-line="waves">
             {hasWaves ? (
               <>
-                {waves?.heightM != null && (
+                {waveSea && (
                   <span data-card-swell>
-                    {heights.swell(waves.heightM, waves.periodS)}
+                    {heights.swell(waveSea.height, waveSea.period)}
                   </span>
                 )}
-                {waves?.heightM != null && waves.from != null && " · "}
-                {waves?.from != null && compass(waves.from)}
-                {(waves?.heightM != null || waves?.from != null) &&
-                  sea &&
-                  " · "}
+                {waveSea && swellFrom != null && " · "}
+                {swellFrom != null && compass(swellFrom)}
+                {(waveSea || swellFrom != null) && sea && " · "}
                 {seaWords}
                 {waves?.heightM == null &&
                   waves?.from == null &&

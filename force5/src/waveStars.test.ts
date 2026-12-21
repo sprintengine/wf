@@ -1,16 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { faceText, seaFace } from "./waveFace";
+import { faceFeet, faceText, seaFace } from "./waveFace";
 import { periodStars, waveStars, type WaveHour } from "./waveStars";
 
 /** Feet to the metres a model gives, a touch over so they round back. */
 const ft = (feet: number) => (feet + 0.1) / 3.28084;
 
-/** A west-facing beach, the swell straight in from the west, no wind. */
+/**
+ * A west-facing beach, the swell straight in from the west, and a 10 kn wind
+ * from no given direction, which moves nothing.
+ */
 const hour = (over: Partial<WaveHour> = {}): WaveHour => ({
   height: ft(4),
   period: 10,
   direction: 270,
   windFrom: null,
+  windKn: 10,
   facing: 270,
   ...over,
 });
@@ -67,15 +71,23 @@ describe("the owner's example (2026-11-28)", () => {
 });
 
 describe("the size, on the face", () => {
-  it("under a 2 ft face is too small, whatever the period", () => {
-    // Half a foot of sea at 14 s stands up to a 1 ft face.
-    const r = waveStars(hour({ height: 0.15, period: 14 }));
+  it("under a 1 ft face is too small, whatever the period", () => {
+    // 5 cm of sea at 10 s stands up to well under a foot.
+    const r = waveStars(hour({ height: 0.05, period: 10, windFrom: 90 }));
     expect(r).toMatchObject({ stars: 0, potential: 0 });
     expect(r?.reasons).toContain("too-small");
+  });
+
+  it("a 1 ft face has one star at most, the wind's star too", () => {
+    // Half a foot of sea at 14 s stands up to a 1 ft face.
+    const r = waveStars(hour({ height: 0.15, period: 14 }));
+    expect(r).toMatchObject({ stars: 1, potential: 1 });
+    expect(r?.reasons).toContain("small");
+    expect(
+      waveStars(hour({ height: 0.15, period: 14, windFrom: 90 }))?.stars,
+    ).toBe(1);
     // A foot at 6 s, the same.
-    expect(waveStars(hour({ height: 0.3, period: 6 }))?.reasons).toContain(
-      "too-small",
-    );
+    expect(waveStars(hour({ height: 0.3, period: 6 }))?.stars).toBe(1);
   });
 
   it("a 2 ft face has three stars at most, the wind's star too", () => {
@@ -137,13 +149,121 @@ describe("the wind", () => {
     });
   });
 
+  it("is glassy at 5 kn or less, a star on whatever its direction", () => {
+    for (const windFrom of [90, 0, 270, null]) {
+      const r = waveStars(hour({ windKn: 3, windFrom }));
+      expect(r).toMatchObject({ stars: 5, potential: 4 });
+      expect(r?.reasons).toContain("glassy");
+    }
+    expect(waveStars(hour({ windKn: 5, windFrom: 270 }))?.stars).toBe(5);
+    // With the beach's facing unknown, too.
+    expect(waveStars(hour({ windKn: 0, facing: null }))?.stars).toBe(5);
+  });
+
+  it("cleans the faces offshore at 12 kn, a star on", () => {
+    const r = waveStars(hour({ windKn: 12, windFrom: 90 }));
+    expect(r).toMatchObject({ stars: 5, potential: 4 });
+    expect(r?.reasons).toContain("clean");
+    expect(waveStars(hour({ windKn: 15, windFrom: 130 }))?.stars).toBe(5);
+  });
+
+  it("adds nothing offshore over 15 kn", () => {
+    const r = waveStars(hour({ windKn: 25, windFrom: 90 }));
+    expect(r).toMatchObject({ stars: 4, potential: 4 });
+    expect(r?.reasons).toContain("strong-offshore");
+    expect(r?.reasons).not.toContain("clean");
+    expect(waveStars(hour({ windKn: 15.5, windFrom: 130 }))?.stars).toBe(4);
+  });
+
+  it("takes a star off onshore only over 5 kn", () => {
+    expect(waveStars(hour({ windKn: 6, windFrom: 270 }))?.stars).toBe(3);
+    expect(waveStars(hour({ windKn: 30, windFrom: 270 }))?.stars).toBe(3);
+  });
+
+  it("moves nothing with no wind reading", () => {
+    expect(waveStars(hour({ windKn: null, windFrom: 270 }))?.stars).toBe(4);
+    expect(waveStars(hour({ windKn: null, windFrom: 90 }))?.stars).toBe(4);
+  });
+
   it("never lifts chop, nor a swell running past the beach", () => {
     expect(waveStars(hour({ period: 5, windFrom: 90 }))?.stars).toBe(0);
+    expect(waveStars(hour({ period: 5, windKn: 2 }))?.stars).toBe(0);
     expect(waveStars(hour({ direction: 90, windFrom: 90 }))?.stars).toBe(0);
   });
 
   it("never goes past five", () => {
     expect(waveStars(hour({ period: 14, windFrom: 90 }))?.stars).toBe(5);
+  });
+});
+
+describe("each swell on its own", () => {
+  it("rates a 2 ft swell at 12 s under bigger short chop by the swell", () => {
+    const chop = { height: 1.2, period: 4, direction: 270 };
+    const swell = { height: ft(2), period: 12, direction: 270 };
+    // The whole sea alone is chop, and has no stars.
+    expect(waveStars(hour(chop))?.stars).toBe(0);
+    const r = waveStars(hour({ ...chop, parts: [chop, swell] }));
+    expect(r).toMatchObject({ stars: 5, potential: 5, sea: swell });
+    // The face is the swell's own: a 3–4 ft face.
+    expect(faceText(seaFace(r!.sea, 270), "ft")).toBe("3–4 ft face");
+  });
+
+  it("rates a tiny long swell on its own height, not the chop's", () => {
+    const chop = { height: 1.5, period: 4, direction: 270 };
+    const swell = { height: 0.1, period: 13, direction: 270 };
+    const r = waveStars(hour({ ...chop, parts: [chop, swell] }));
+    // A 1 ft face, where 1.5 m at 13 s would stand up to over 7 ft.
+    expect(r).toMatchObject({ stars: 1, potential: 1, sea: swell });
+    expect(r?.reasons).toContain("small");
+    expect(faceText(seaFace(r!.sea, 270), "ft")).toBe("1 ft face");
+  });
+
+  it("no longer gives a big face or full stars to a tiny long swell under big chop", () => {
+    // The whole sea mixes the chop's height with the swell's peak period.
+    const whole = { height: 1.5, period: 13, direction: 270 };
+    expect(waveStars(hour({ ...whole, windFrom: 90 }))?.stars).toBe(5);
+    expect(faceFeet(seaFace(whole, 270))).toBeGreaterThanOrEqual(6);
+    // Its parts: the chop, and 10 cm of swell at 13 s.
+    const chop = { height: 1.5, period: 4, direction: 270 };
+    const swell = { height: 0.1, period: 13, direction: 270 };
+    const r = waveStars(hour({ ...whole, windFrom: 90, parts: [chop, swell] }));
+    expect(r).toMatchObject({ stars: 1, potential: 1, sea: swell });
+    expect(faceFeet(seaFace(r!.sea, 270))).toBe(1);
+  });
+
+  it("leaves the whole sea out wherever a part can be rated", () => {
+    const whole = { height: 1, period: 11, direction: 270 };
+    const part = { height: 0.3, period: 11, direction: 270 };
+    expect(waveStars(hour({ ...whole, parts: [part] }))?.sea).toEqual(part);
+  });
+
+  it("falls back on the whole sea where no part can be rated", () => {
+    const whole = { height: 1, period: 11, direction: 270 };
+    const r = waveStars(
+      hour({
+        ...whole,
+        parts: [{ height: 0.5, period: null, direction: 270 }],
+      }),
+    );
+    expect(r?.sea).toEqual(whole);
+    expect(waveStars(hour({ ...whole, parts: [] }))?.sea).toEqual(whole);
+  });
+
+  it("rates the hour by a part where the whole sea has no period", () => {
+    const swell = { height: 1, period: 11, direction: 270 };
+    expect(waveStars(hour({ period: null, parts: [swell] }))?.sea).toEqual(
+      swell,
+    );
+    expect(waveStars(hour({ period: null, parts: [] }))).toBeNull();
+  });
+
+  it("judges each part's own reach against the beach", () => {
+    // A swell running past the beach is no help, however long.
+    const past = { height: 1, period: 14, direction: 90 };
+    const straight = { height: 1, period: 8, direction: 270 };
+    const r = waveStars(hour({ ...straight, parts: [past, straight] }));
+    expect(r).toMatchObject({ stars: 2, sea: straight });
+    expect(waveStars(hour({ ...straight, parts: [past] }))?.stars).toBe(0);
   });
 });
 

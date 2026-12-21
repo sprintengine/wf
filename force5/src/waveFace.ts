@@ -31,6 +31,15 @@
 // say it and as the sets and lulls of a real sea are: the low end is what the
 // wave stars rate (./waveStars.ts).
 //
+// The formula is for one train of waves, with one height and one period. A
+// whole sea's height and peak period can belong to two different trains: a
+// tall chop's height with a small swell's long period stands up to a face
+// that neither of them makes. So where a sea's partitions are known, the wave
+// stars work out a face for each of them on its own height and period and
+// leave the whole sea out, and the spot page shows the face of the part that
+// earned the stars. Where only the whole sea is known, its face is all there
+// is.
+//
 // Where no period is given the face is the sea's own height, not lifted at
 // all (`shoaled` false), with the angle still taken off.
 //
@@ -109,7 +118,7 @@ export function faceHeight(
   };
 }
 
-/** A sea, as a pill or a card reads it. */
+/** A sea, as a pill or a card reads it: a whole sea or one of its partitions. */
 export interface Sea {
   height: number;
   period: number | null;

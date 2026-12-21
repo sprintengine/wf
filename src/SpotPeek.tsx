@@ -179,6 +179,7 @@ export default function SpotPeek({
           period: sea.period,
           direction: sea.direction,
           windFrom: reading.from,
+          windKn: reading.windKn,
           facing: reading.facing ?? null,
         })
       : null;

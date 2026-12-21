@@ -462,25 +462,45 @@ moves the other: an offshore hour can have five wave stars and no wind stars,
 because it can blow a rider out to sea. The logic is
 `force5/src/waveStars.ts`, pure, with its tests beside it.
 
-An hour is rated on the sea the map's pills and the cards read: the total
-sea's significant height, its peak period and where it comes from, from the
-finest wave model that reaches the spot (`handedWaveSource`), with the beach's
-facing (`shoreFacing`) and the wind's direction. The spot page rates its own
-headline sea, the rider's wave model's, the same way. The dark is not rated,
-nor water the open sea's waves do not reach.
+An hour is rated on the sea that the map's pills and the cards read: the
+total sea's significant height, its peak period and where it comes from, from
+the finest wave model that reaches the spot (`handedWaveSource`), with the
+beach's facing (`shoreFacing`) and the wind's speed and direction. The spot
+page rates its own headline sea, the rider's wave model's, the same way. The
+dark is not rated, nor water the open sea's waves do not reach.
+
+**Each swell on its own (21 December 2026).** A whole sea is one height and
+one peak period, and they can belong to two different trains of waves. Short
+chop with a small long swell under it mixes the chop's height with the
+swell's period and claims a big face; a good 2 ft swell at 12 s under bigger
+short chop is rated as chop and gets nothing. So where an hour carries the
+sea's partitions and at least one of them has a height and a period, each
+such part is rated on its own height, period and direction, the whole sea is
+left out, and the hour has the highest rating (on a tie, the first part's).
+Only where no part can be rated is the whole sea rated. The spot page has the
+parts: the lead wave model's swells and wind sea at each row (`ratedParts` in
+`spot/web/report/blends.ts`), and its Waves card and the phone's tag give the
+face, the height, the period and the way of the part that earned the stars.
+A model's whole swell given as one height with no period cannot be rated on
+its own. The map's pills, the finder's cards and the phone's peek read only
+the whole sea, so they rate the whole sea.
 
 The period is what a wave is worth (the owner: "longer period is better"):
 
-| What is checked | What it does                                                                                                                            |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| Period, whole s | the stars to start from: under 6 none (chop), 6–7 one, 8 two, 9 three, 10–11 four, 12 and over five                                     |
-| Reach           | the swell against the facing: within 45° of straight in, as it is; 45–90°, a star off; past 90°, none (it runs past the beach)          |
-| Wind            | offshore or cross-offshore holds the faces up, a star on; onshore or cross-onshore makes them messy, a star off                         |
-| Size, face ft   | the face's low end (below): under a 2 ft face too small, none; a 2 ft face three stars at most; from a 3 ft face any size may have five |
+| What is checked | What it does                                                                                                                                                                                                                                                                                     |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Period, whole s | the stars to start from: under 6 none (chop), 6–7 one, 8 two, 9 three, 10–11 four, 12 and over five                                                                                                                                                                                              |
+| Reach           | the swell against the facing: within 45° of straight in, as it is; 45–90°, a star off; past 90°, none (it runs past the beach)                                                                                                                                                                   |
+| Wind            | 5 kn or less is glassy, a star on, whatever its direction; offshore or cross-offshore over 5 kn up to 15 kn holds the faces up and cleans them, a star on; offshore or cross-offshore over 15 kn, nothing; onshore or cross-onshore over 5 kn makes them messy, a star off; cross-shore, nothing |
+| Size, face ft   | the face's low end (below): under a 1 ft face too small, none; a 1 ft face one star at most; a 2 ft face three stars at most; from a 3 ft face any size may have five                                                                                                                            |
 
 A star on for the wind only lifts a sea that has a star already: chop is
-chop. Where the facing or the swell's direction is not known, neither the
-reach nor the wind moves a star. Like the wind's, two numbers: `potential`,
+chop. With no wind reading, the wind moves nothing. Where the facing or the
+swell's direction is not known, the reach moves nothing, and the wind's
+direction moves nothing; a glassy hour still has its star, since it needs no
+direction. A strong offshore wind blows into the faces and makes the waves
+hard to catch, so over 15 kn it adds nothing, and its reason is
+`strong-offshore`. Like the wind's, two numbers: `potential`,
 the swell alone (period, reach and size), and `stars`, after the wind.
 
 The owner's examples, held in `waveStars.test.ts`: 2 ft at 5 s is none; 3 to
@@ -538,13 +558,15 @@ and as sets and lulls are; the wave stars rate the low end.
   significant height is the mean of the highest third, so a set can stand
   over the high end.
 
-**The size thresholds, in face terms.** Under a 2 ft face (shin high) none: a
-foil can pump along it, but it is no wave to ride. A 2 ft face (knee to thigh)
-three stars at most: rideable, small. From a 3 ft face (waist high) any size
-may have five: enough to carry a rider down the line. Before, the rule read
-the sea's own height with the same 2 and 3 ft; on the face it is the period
-that moves the line, so a long swell is rated up and a short sea stays about
-where it was:
+**The size thresholds, in face terms.** Under a 1 ft face none: it is no
+wave to ride. A 1 ft face (shin high) one star at most: a foil can ride it,
+and it can be fun. A 2 ft face (knee to thigh) three stars at most: rideable,
+small. From a 3 ft face (waist high) any size may have five: enough to carry
+a rider down the line. (Until 21 December 2026 a face under 2 ft had no
+stars at all.) Before 28 November, the rule read the sea's own height with
+the same 2 and 3 ft; on the face it is the period that moves the line, so a
+long swell is rated up and a short sea stays about where it was. The table
+gives the stars on the face by today's rules, with a light offshore wind:
 
 | Sea, straight in, offshore | Stars on the sea's height | Stars on the face |
 | -------------------------- | ------------------------- | ----------------- |
@@ -552,7 +574,7 @@ where it was:
 | 2 ft at 6 s (0.6 m)        | two                       | two               |
 | 1 ft at 14 s (0.3 m)       | none (too small)          | three (small)     |
 | 1.5 ft at 9 s (0.5 m)      | three (small)             | three (small)     |
-| half a foot at 14 s        | none                      | none              |
+| half a foot at 14 s        | none                      | one (small)       |
 
 ## What would make it better next
 

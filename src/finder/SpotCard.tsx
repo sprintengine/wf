@@ -542,6 +542,7 @@ function DayBars({
           period: sea.period,
           direction: sea.direction,
           windFrom: at(i)?.from ?? null,
+          windKn: at(i)?.windKn ?? null,
           facing,
         })?.stars ?? 0)
       : 0;

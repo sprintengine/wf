@@ -12,6 +12,7 @@ import {
   type PartitionKey,
 } from "../../../force5/src/waves";
 import type { WaveBlendHour, WavePartHour } from "../../../force5/src/waveBlend";
+import type { Sea } from "../../../force5/src/waveFace";
 import type { ForecastHour, ModelWaves } from "../../../mcp/api/forecast";
 
 const HOUR = 3600000;
@@ -317,4 +318,19 @@ export function swellShare(w: WaveRow): number | null {
   const swell = energy("swell1") + energy("swell2") + energy("swell3");
   const sea = energy("windsea");
   return swell + sea > 0 ? swell / (swell + sea) : null;
+}
+
+/**
+ * A row's partitions that the wave stars rate one by one
+ * (force5/src/waveStars.ts): the swells and the wind sea, each with a height
+ * and a period. A model's whole swell given as one height with no period
+ * (`swell`) cannot be rated.
+ */
+export function ratedParts(w: WaveRow): Sea[] {
+  return PART_ROWS.flatMap(([key]) => {
+    const part = w.parts[key];
+    return part && part.heightM !== null && part.periodS !== null
+      ? [{ height: part.heightM, period: part.periodS, direction: part.from }]
+      : [];
+  });
 }

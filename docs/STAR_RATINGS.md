@@ -474,17 +474,16 @@ one peak period, and they can belong to two different trains of waves. Short
 chop with a small long swell under it mixes the chop's height with the
 swell's period and claims a big face; a good 2 ft swell at 12 s under bigger
 short chop is rated as chop and gets nothing. So where an hour carries the
-sea's partitions, each one is rated on its own height, period and direction,
-and so is the whole sea, and the hour has the highest rating (on a tie, the
-whole sea's). The spot page has them: the lead wave model's swells and wind
-sea at each row (`ratedParts` in `spot/web/report/blends.ts`), and its Waves
-card and the phone's tag give the face, the height, the period and the way of
-the sea that earned the stars. Because the whole sea is still rated beside
-its parts, an hour whose peak period is a small swell's, under tall chop, can
-still be rated on the mixed whole sea. A model's whole swell given as one
-height with no period cannot be rated on its own. The map's pills, the
-finder's cards and the phone's peek read only the whole sea, so they rate the
-whole sea.
+sea's partitions and at least one of them has a height and a period, each
+such part is rated on its own height, period and direction, the whole sea is
+left out, and the hour has the highest rating (on a tie, the first part's).
+Only where no part can be rated is the whole sea rated. The spot page has the
+parts: the lead wave model's swells and wind sea at each row (`ratedParts` in
+`spot/web/report/blends.ts`), and its Waves card and the phone's tag give the
+face, the height, the period and the way of the part that earned the stars.
+A model's whole swell given as one height with no period cannot be rated on
+its own. The map's pills, the finder's cards and the phone's peek read only
+the whole sea, so they rate the whole sea.
 
 The period is what a wave is worth (the owner: "longer period is better"):
 

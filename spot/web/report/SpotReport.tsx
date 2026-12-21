@@ -812,8 +812,8 @@ export function SpotReport({
     sheltered === false && waves.rows.some((r) => r !== null) ? waves : null;
 
   // The wave stars at each row (force5/src/waveStars.ts): the best of the
-  // whole sea and each of its partitions, each rated on its own, with the
-  // sea that earned them. Every row with a sea is rated, so that the face it
+  // sea's partitions, each rated on its own, or the whole sea's where none
+  // can be rated, with the sea that earned them. Every row with a sea is rated, so that the face it
   // shows does not change at dusk; the stars are shown by day alone.
   const waveBest = useMemo(
     () =>

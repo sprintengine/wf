@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { faceText, seaFace } from "./waveFace";
+import { faceFeet, faceText, seaFace } from "./waveFace";
 import { periodStars, waveStars, type WaveHour } from "./waveStars";
 
 /** Feet to the metres a model gives, a touch over so they round back. */
@@ -218,12 +218,35 @@ describe("each swell on its own", () => {
     expect(faceText(seaFace(r!.sea, 270), "ft")).toBe("1 ft face");
   });
 
-  it("keeps the whole sea where it rates as well as a part, or better", () => {
+  it("no longer gives a big face or full stars to a tiny long swell under big chop", () => {
+    // The whole sea mixes the chop's height with the swell's peak period.
+    const whole = { height: 1.5, period: 13, direction: 270 };
+    expect(waveStars(hour({ ...whole, windFrom: 90 }))?.stars).toBe(5);
+    expect(faceFeet(seaFace(whole, 270))).toBeGreaterThanOrEqual(6);
+    // Its parts: the chop, and 10 cm of swell at 13 s.
+    const chop = { height: 1.5, period: 4, direction: 270 };
+    const swell = { height: 0.1, period: 13, direction: 270 };
+    const r = waveStars(hour({ ...whole, windFrom: 90, parts: [chop, swell] }));
+    expect(r).toMatchObject({ stars: 1, potential: 1, sea: swell });
+    expect(faceFeet(seaFace(r!.sea, 270))).toBe(1);
+  });
+
+  it("leaves the whole sea out wherever a part can be rated", () => {
+    const whole = { height: 1, period: 11, direction: 270 };
+    const part = { height: 0.3, period: 11, direction: 270 };
+    expect(waveStars(hour({ ...whole, parts: [part] }))?.sea).toEqual(part);
+  });
+
+  it("falls back on the whole sea where no part can be rated", () => {
     const whole = { height: 1, period: 11, direction: 270 };
     const r = waveStars(
-      hour({ ...whole, parts: [{ height: 0.8, period: 11, direction: 270 }] }),
+      hour({
+        ...whole,
+        parts: [{ height: 0.5, period: null, direction: 270 }],
+      }),
     );
     expect(r?.sea).toEqual(whole);
+    expect(waveStars(hour({ ...whole, parts: [] }))?.sea).toEqual(whole);
   });
 
   it("rates the hour by a part where the whole sea has no period", () => {
@@ -237,9 +260,10 @@ describe("each swell on its own", () => {
   it("judges each part's own reach against the beach", () => {
     // A swell running past the beach is no help, however long.
     const past = { height: 1, period: 14, direction: 90 };
-    const r = waveStars(hour({ height: 1, period: 8, parts: [past] }));
-    expect(r).toMatchObject({ stars: 2 });
-    expect(r?.sea.period).toBe(8);
+    const straight = { height: 1, period: 8, direction: 270 };
+    const r = waveStars(hour({ ...straight, parts: [past, straight] }));
+    expect(r).toMatchObject({ stars: 2, sea: straight });
+    expect(waveStars(hour({ ...straight, parts: [past] }))?.stars).toBe(0);
   });
 });
 

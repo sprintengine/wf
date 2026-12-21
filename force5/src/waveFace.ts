@@ -35,9 +35,10 @@
 // whole sea's height and peak period can belong to two different trains: a
 // tall chop's height with a small swell's long period stands up to a face
 // that neither of them makes. So where a sea's partitions are known, the wave
-// stars also work out a face for each of them on its own height and period,
-// and the spot page shows the face of the sea that earned the stars. Where
-// only the whole sea is known, its face is all there is.
+// stars work out a face for each of them on its own height and period and
+// leave the whole sea out, and the spot page shows the face of the part that
+// earned the stars. Where only the whole sea is known, its face is all there
+// is.
 //
 // Where no period is given the face is the sea's own height, not lifted at
 // all (`shoaled` false), with the angle still taken off.

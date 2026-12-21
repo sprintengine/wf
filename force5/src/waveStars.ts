@@ -6,17 +6,17 @@
 // (./shoreFacing.ts) and the wind, so that every surface rates a sea the same
 // way.
 //
-// Each swell is rated on its own, and the hour has the best of them. Where
-// the hour carries the sea's partitions (`parts`: the spot page has the lead
-// wave model's swells and wind sea), each one is rated on its own height,
-// period and direction, and so is the whole sea; the highest rating is the
-// hour's, and its `sea` says which one earned it. Where there are no parts
-// (the map's readings have only the whole sea), the whole sea is rated. A
-// whole sea is one height and one peak period, so it can hide a good swell
-// under bigger chop, which its own partition shows. It can also mix a chop's
-// height with a swell's period, where the swell holds the sea's peak; the
-// whole sea is still rated beside its parts, so that mixed rating can still
-// be the best one.
+// Each swell is rated on its own, and the hour has the best of them. A whole
+// sea is one height and one peak period, and the two can belong to different
+// trains of waves: it can hide a good swell under bigger chop, or mix a
+// chop's height with a small swell's long period into a face that neither
+// makes. So where the hour carries the sea's partitions (`parts`: the spot
+// page has the lead wave model's swells and wind sea) and at least one of
+// them has a height and a period, each such part is rated on its own height,
+// period and direction, and the whole sea is left out. The highest rating is
+// the hour's, and its `sea` says which part earned it. Only where no part can
+// be rated (the map's readings have only the whole sea) is the whole sea
+// rated.
 //
 // The period is what a wave is worth: the longer, the better.
 //
@@ -61,8 +61,9 @@ export interface WaveHour {
   direction: number | null;
   /**
    * The sea's partitions where they are known (its swells and its wind sea),
-   * each with its own height, period and direction. Each is rated on its own
-   * beside the whole sea, and the hour has the best.
+   * each with its own height, period and direction. Where any of them can be
+   * rated, the hour is rated on them alone and has the best; the whole sea is
+   * rated only where none can be.
    */
   parts?: readonly Sea[];
   /** Where the wind comes from, degrees, or null. */
@@ -184,16 +185,16 @@ const beats = (a: WaveRating, b: WaveRating) =>
   a.stars > b.stars || (a.stars === b.stars && a.potential > b.potential);
 
 /**
- * An hour's wave stars: the best of its whole sea and each of its parts,
- * each rated on its own; on a tie, the whole sea, then the first part. Null
- * where none of them has a period to rate it by. A spot that the open sea's
- * waves do not reach has no sea, and no rating.
+ * An hour's wave stars: the best of its parts that have a period, each rated
+ * on its own (on a tie, the first); where none has, the whole sea's. Null
+ * where the whole sea has no period either. A spot that the open sea's waves
+ * do not reach has no sea, and no rating.
  */
 export function waveStars(hour: WaveHour): WaveRating | null {
-  let best = seaStars(hour, hour);
+  let best: WaveRating | null = null;
   for (const part of hour.parts ?? []) {
     const rated = seaStars(part, hour);
     if (rated && (!best || beats(rated, best))) best = rated;
   }
-  return best;
+  return best ?? seaStars(hour, hour);
 }

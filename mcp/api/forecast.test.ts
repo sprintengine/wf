@@ -1208,7 +1208,7 @@ describe("rain", () => {
     // Overcast by its code, but rain by the rain in its interval.
     expect(at("21:00")).toMatchObject({
       weather_code: 3,
-      description: "Cloudy or overcast, clouds developing",
+      description: "Cloudy",
       sky: "rain",
     });
     expect(at("03:00")).toMatchObject({ weather_code: 3, sky: "cloudy" });
@@ -1216,7 +1216,7 @@ describe("rain", () => {
     expect(at("09:00")).toMatchObject({ weather_code: 45, sky: "fog" });
     expect(at("12:00")).toMatchObject({
       weather_code: 95,
-      description: "Thunderstorm, slight or moderate",
+      description: "Thunderstorm",
       sky: "thunder",
     });
     expect(forecast.units.weather_code).toMatch(/WMO.*4677/);

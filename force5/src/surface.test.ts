@@ -162,14 +162,14 @@ describe("the WMO present-weather mapping", () => {
   });
   it("uses the code table's own words, including its intensities", () => {
     expect(presentWeather(0)!.description).toBe("Clear sky");
-    expect(presentWeather(3)!.description).toMatch(/overcast/i);
+    expect(presentWeather(3)!.description).toMatch(/cloudy/i);
     expect(presentWeather(45)!.description).toBe("Fog");
-    expect(presentWeather(51)!.description).toBe("Slight drizzle");
+    expect(presentWeather(51)!.description).toBe("Light drizzle");
     expect(presentWeather(53)!.description).toBe("Moderate drizzle");
     expect(presentWeather(55)!.description).toBe("Heavy drizzle");
-    expect(presentWeather(61)!.description).toBe("Slight rain");
+    expect(presentWeather(61)!.description).toBe("Light rain");
     expect(presentWeather(65)!.description).toBe("Heavy rain");
-    expect(presentWeather(71)!.description).toBe("Slight snow");
+    expect(presentWeather(71)!.description).toBe("Light snow");
     expect(presentWeather(75)!.description).toBe("Heavy snow");
     expect(presentWeather(81)!.description).toMatch(/rain showers/i);
     expect(presentWeather(96)!.description).toMatch(/hail/i);

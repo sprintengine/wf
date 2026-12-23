@@ -62,7 +62,7 @@ import {
 import type { Manifest } from "../force5/src/weather";
 import { axisVectors } from "./chart";
 import { direction } from "../force5/src/weather";
-import { mapCopy } from "../copy/map";
+import * as mapCopy from "../copy/map";
 
 const runOf = (manifest: AnyManifest | null) => manifest?.runTime ?? null;
 /** Two sweeps that say the same thing, so the chart is not rebuilt for nothing. */

@@ -7,7 +7,7 @@ import { Bell, BellOff, BellRing, ChevronDown } from "lucide-react";
 import { tv } from "../../../ui/tv";
 import type { FollowLevel } from "../../shared/types";
 import { Popover, PopoverItem } from "./Popover";
-import { forumCopy } from "../../../copy/forum";
+import * as forumCopy from "../../../copy/forum";
 
 export const followMenuStyles = tv({
   slots: {

@@ -11,7 +11,7 @@ import { RING, tv } from "../../ui/tv";
 import type { Channel } from "../shared/types";
 import type { ChannelsState, RailGroup } from "./hooks";
 import { navigate, paths, routed, type Route } from "./router";
-import { forumCopy } from "../../copy/forum";
+import * as forumCopy from "../../copy/forum";
 
 export const railStyles = tv({
   slots: {

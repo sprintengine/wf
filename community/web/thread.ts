@@ -15,7 +15,7 @@ import {
 } from "../shared/types";
 import { MENTION_PATTERN } from "../shared/validate";
 import { parseInline, plainText } from "./body";
-import { forumCopy } from "../../copy/forum";
+import * as forumCopy from "../../copy/forum";
 import { say } from "../../copy/fill";
 
 // ---- the stream -------------------------------------------------------------

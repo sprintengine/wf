@@ -14,7 +14,7 @@
  */
 import { THEME_EVENT } from "../../shared/web/theme";
 import { windColor, windCss } from "../../force5/src/windPalette";
-import { aiCopy } from "../../copy/ai";
+import * as aiCopy from "../../copy/ai";
 
 /** The line the scene opens with, word by word, its second line softer. */
 const INTRO = [

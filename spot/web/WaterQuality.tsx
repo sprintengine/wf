@@ -13,7 +13,7 @@ import { BEACHES_PAGE } from "../../force5/src/waterQuality";
 import type { WaterAnswer, WaterItem } from "../../mcp/api/waterQuality";
 import { Link, Notice } from "../../ui";
 import { noticeListStyles } from "./Warnings";
-import { spotCopy } from "../../copy/spot";
+import * as spotCopy from "../../copy/spot";
 import { fill } from "../../copy/fillNodes";
 import { say } from "../../copy/fill";
 

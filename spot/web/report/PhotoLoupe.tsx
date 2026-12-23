@@ -18,7 +18,7 @@ import {
   type PictureTide,
   type SpotPicture,
 } from "../satellite";
-import { spotCopy } from "../../../copy/spot";
+import * as spotCopy from "../../../copy/spot";
 import { say } from "../../../copy/fill";
 
 const styles = tv({

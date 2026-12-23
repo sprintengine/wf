@@ -35,7 +35,7 @@ import {
   routed,
   withoutNewThread,
 } from "../router";
-import { forumCopy } from "../../../copy/forum";
+import * as forumCopy from "../../../copy/forum";
 import { fill } from "../../../copy/fillNodes";
 import { say } from "../../../copy/fill";
 
@@ -402,7 +402,7 @@ function NewThreadDialog({
         <p className={styles.where()}>
           {channel && (
             <>
-              <span>{forumCopy.in}</span>
+              <span>{forumCopy.inWord}</span>
               <span className={styles.channel()}>
                 <Hash size={13} strokeWidth={1.75} aria-hidden="true" />
                 {channel.name}

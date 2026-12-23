@@ -26,7 +26,7 @@ import {
 } from "../../force5/src/stars";
 import type { RiderProfile, RiderProfileInput } from "../../site/shared/rider";
 import { request, type ApiSettings } from "./http";
-import { commonCopy } from "../../copy/common";
+import * as commonCopy from "../../copy/common";
 
 /**
  * Said on window whenever the stored preferences change outside a page's own

@@ -1,7 +1,7 @@
 import { Minus, Plus } from "lucide-react";
 import type { ReactNode } from "react";
 import { DISABLED, RING, tv } from "./tv";
-import { commonCopy } from "../copy/common";
+import * as commonCopy from "../copy/common";
 
 /*
  * A number moved in steps: minus, the value with its unit, plus, in a filled

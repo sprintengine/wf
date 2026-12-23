@@ -3,7 +3,7 @@ import type { ChartLayers } from "../force5/src/WindMap";
 import type { FocusStyle } from "../force5/src/focus";
 import type { WindLayers } from "../force5/src/windLayer";
 import { DEFAULT_WIND } from "../force5/src/windLayers";
-import { mapCopy } from "../copy/map";
+import * as mapCopy from "../copy/map";
 
 /** What the chart draws, and the way to change each part of it. */
 export interface LayerChoices {

@@ -8,7 +8,7 @@ import {
 import { useId, useState, type ReactNode } from "react";
 import { Button } from "./Button";
 import { tv, type VariantProps } from "./tv";
-import { commonCopy } from "../copy/common";
+import * as commonCopy from "../copy/common";
 
 /*
  * Something the reader should know, in a quiet card: a coloured square with

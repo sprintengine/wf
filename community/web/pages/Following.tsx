@@ -17,7 +17,7 @@ import { COMMUNITY, PageHead } from "../components/PageHead";
 import { ThreadList } from "../components/ThreadList";
 import { useThreadFeed, type ChannelsState, type FeedSource } from "../hooks";
 import { paths, routed } from "../router";
-import { forumCopy } from "../../../copy/forum";
+import * as forumCopy from "../../../copy/forum";
 
 export const followingStyles = tv({
   slots: {

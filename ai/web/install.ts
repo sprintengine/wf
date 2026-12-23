@@ -7,7 +7,7 @@
  * The server (mcp/api/server.ts) is public and read-only over Streamable HTTP,
  * with no sign-in, so every app needs only its URL.
  */
-import { aiCopy } from "../../copy/ai";
+import * as aiCopy from "../../copy/ai";
 import { say } from "../../copy/fill";
 export const SERVER_NAME = "wingfoil-ie";
 export const DISPLAY_NAME = "wingfoil.ie";

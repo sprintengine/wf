@@ -43,7 +43,7 @@ import { useSpotForecast } from "./useSpotForecast";
 import { atFromSearch } from "./report/detail";
 import { SpotReport, type ReportPoint } from "./report/SpotReport";
 import { SpotNotices, hasNotices } from "./Notices";
-import { spotCopy } from "../../copy/spot";
+import * as spotCopy from "../../copy/spot";
 import { fill } from "../../copy/fillNodes";
 import { say } from "../../copy/fill";
 

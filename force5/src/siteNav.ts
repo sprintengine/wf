@@ -21,7 +21,7 @@
  * and the community each import it, and none drags another along.
  */
 
-import { commonCopy } from "../../copy/common.js";
+import * as commonCopy from "../../copy/common.js";
 export type SiteSectionId = "map" | "market" | "community" | "ai";
 
 export interface SiteSection {

@@ -34,7 +34,7 @@ import {
 import ProfileForm from "./ProfileForm";
 import { Link, paths } from "../router";
 import type { Listing, MePayload } from "../../shared/types";
-import { marketCopy } from "../../../copy/market";
+import * as marketCopy from "../../../copy/market";
 import { fill } from "../../../copy/fillNodes";
 
 const TABS = [

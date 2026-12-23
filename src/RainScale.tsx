@@ -1,7 +1,7 @@
 import { RAIN_KEY_MM } from "../force5/src/rain";
 import { FEET_PER_METRE, type WaveUnits } from "../force5/src/units";
 import { SKY_NIGHT, SKY_STOPS, WAVE_STOPS } from "../force5/src/fieldStops";
-import { mapGuideCopy } from "../copy/mapGuide";
+import * as mapGuideCopy from "../copy/mapGuide";
 import { say } from "../copy/fill";
 
 /**

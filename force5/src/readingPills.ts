@@ -30,7 +30,7 @@ import {
   type WindReading,
   type WindStation,
 } from "./windObs";
-import { forecastCopy } from "../../copy/forecast.js";
+import * as forecastCopy from "../../copy/forecast.js";
 import { say } from "../../copy/fill.js";
 
 export interface ReadingPills {

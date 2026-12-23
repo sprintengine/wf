@@ -4,7 +4,7 @@
 // browser, the Pages worker and Node all load it as it is; surface.ts
 // re-exports it beside the weather bundles' readers.
 
-import { weatherCopy } from "../../copy/weather.js";
+import * as weatherCopy from "../../copy/weather.js";
 /**
  * The nine shapes the dock draws for present weather. A code table has far more
  * entries than a reader can tell apart at 18 pixels, so the groups are the ones

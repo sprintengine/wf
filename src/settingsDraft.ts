@@ -39,7 +39,7 @@ import {
 } from "../force5/src/stars";
 import type { Units, WaveUnits } from "../force5/src/units";
 import { inForces, ratingIsOurs, setDirection } from "../spot/web/yourStars";
-import { settingsCopy } from "../copy/settings";
+import * as settingsCopy from "../copy/settings";
 import { say } from "../copy/fill";
 
 /** What Settings is setting, until Save keeps it. */

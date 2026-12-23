@@ -7,7 +7,7 @@ import { linkStyles } from "../../../ui/Link";
 import { tv } from "../../../ui/tv";
 import type { Member } from "../../shared/types";
 import { parseBody, type Block, type Inline } from "../body";
-import { forumCopy } from "../../../copy/forum";
+import * as forumCopy from "../../../copy/forum";
 
 export const bodyStyles = tv({
   slots: {

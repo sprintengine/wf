@@ -1,6 +1,6 @@
 import { beaufortPath } from "./beaufortPath";
 import { tv } from "./tv";
-import { commonCopy } from "../copy/common";
+import * as commonCopy from "../copy/common";
 import { say } from "../copy/fill";
 
 /*

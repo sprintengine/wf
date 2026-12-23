@@ -9,7 +9,7 @@
  * (mcp/pages/head.ts), and the page sets it again once it runs, so the two
  * never disagree.
  */
-import { searchPagesCopy } from "../../copy/searchPages.js";
+import * as searchPagesCopy from "../../copy/searchPages.js";
 import { say } from "../../copy/fill.js";
 export const pageTitle = (title: string, section: string) =>
   say(searchPagesCopy.titleWingfoilIeSection, { title, section });

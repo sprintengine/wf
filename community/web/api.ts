@@ -35,7 +35,7 @@ import type {
   ThreadPage,
   ThreadView,
 } from "../shared/types";
-import { forumCopy } from "../../copy/forum";
+import * as forumCopy from "../../copy/forum";
 
 /**
  * What POST /uploads answers with: where the bytes go, and the key a message

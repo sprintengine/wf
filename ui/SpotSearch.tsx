@@ -31,7 +31,7 @@ import { favourites } from "../shared/web/favourites";
 import { findSpots, matchIn, type Findable } from "../shared/web/spotSearch";
 import { Button } from "./Button";
 import { NO_RING, tv } from "./tv";
-import { commonCopy } from "../copy/common";
+import * as commonCopy from "../copy/common";
 import { say } from "../copy/fill";
 
 export const spotSearchStyles = tv({

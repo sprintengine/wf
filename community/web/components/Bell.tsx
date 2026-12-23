@@ -18,7 +18,7 @@ import {
   NotificationTools,
   isUnread,
 } from "./NotificationRow";
-import { forumCopy } from "../../../copy/forum";
+import * as forumCopy from "../../../copy/forum";
 import { say } from "../../../copy/fill";
 
 export const bellStyles = tv({

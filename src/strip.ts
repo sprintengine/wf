@@ -17,7 +17,7 @@ import {
   stepsWithin,
 } from "../force5/src/rain";
 import type { DockColumn } from "../force5/src/timeline";
-import { mapCopy } from "../copy/map";
+import * as mapCopy from "../copy/map";
 import { say } from "../copy/fill";
 
 export const TIME_ZONE = "Europe/Dublin";

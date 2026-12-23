@@ -1,55 +1,53 @@
-export const weatherCopy = {
-  // force5/src/presentWeather.ts
-  light: "Light",
-  moderate: "Moderate",
-  heavy: "Heavy",
-  clearSky: "Clear sky",
-  mostlyClear: "Mostly clear",
-  partlyCloudy: "Partly cloudy",
-  cloudy: "Cloudy",
-  smoky: "Smoky",
-  haze: "Haze",
-  dustOrSandInTheAir: "Dust or sand in the air",
-  mist: "Mist",
-  shallowFog: "Shallow fog",
-  lightningButNoThunder: "Lightning, but no thunder",
-  rainNearbyButNotHere: "Rain nearby, but not here",
-  thunderButNoRain: "Thunder, but no rain",
-  suddenStrongGusts: "Sudden strong gusts",
-  funnelCloud: "Funnel cloud",
-  drizzleOrLightSnowInThe: "Drizzle or light snow in the past hour",
-  rainInThePastHour: "Rain in the past hour",
-  snowInThePastHour: "Snow in the past hour",
-  rainAndSnowOrIceInThe: "Rain and snow, or ice, in the past hour",
-  freezingRainInThePastHour: "Freezing rain in the past hour",
-  rainShowersInThePastHour: "Rain showers in the past hour",
-  snowShowersInThePastHour: "Snow showers in the past hour",
-  hailShowersInThePastHour: "Hail showers in the past hour",
-  fogInThePastHour: "Fog in the past hour",
-  thunderstormInThePastHour: "Thunderstorm in the past hour",
-  sandstorm: "Dust storm or sandstorm",
-  blowingSnow: "Blowing snow",
-  fog: "Fog",
-  freezingFog: "Freezing fog",
-  freezingDrizzle: "Freezing drizzle",
-  drizzleAndRain: "Drizzle and rain",
-  freezingRain: "Freezing rain",
-  rainOrDrizzleWithSnow: "Rain or drizzle with snow",
-  tinyIceCrystals: "Tiny ice crystals in the air",
-  lightSnow: "Very light snow",
-  aFewSnowflakes: "A few snowflakes",
-  smallBitsOfIce: "Small bits of ice",
-  lightRainShowers: "Light rain showers",
-  moderateOrHeavyRainShowers: "Moderate or heavy rain showers",
-  veryHeavyRainShowers: "Very heavy rain showers",
-  showersOfRainAndSnow: "Showers of rain and snow",
-  snowShowers: "Snow showers",
-  showersOfSmallHail: "Showers of small hail",
-  hailShowers: "Hail showers",
-  rainNowThunderInThePast: "Rain now, and thunder in the past hour",
-  thunderstorm: "Thunderstorm",
-  thunderstormWithHail: "Thunderstorm with hail",
-  heavyThunderstorm: "Heavy thunderstorm",
-  thunderstormWithSandstorm: "Thunderstorm with a sandstorm",
-  heavyThunderstormWithHail: "Heavy thunderstorm with hail",
-} as const;
+// force5/src/presentWeather.ts
+export const light = "Light";
+export const moderate = "Moderate";
+export const heavy = "Heavy";
+export const clearSky = "Clear sky";
+export const mostlyClear = "Mostly clear";
+export const partlyCloudy = "Partly cloudy";
+export const cloudy = "Cloudy";
+export const smoky = "Smoky";
+export const haze = "Haze";
+export const dustOrSandInTheAir = "Dust or sand in the air";
+export const mist = "Mist";
+export const shallowFog = "Shallow fog";
+export const lightningButNoThunder = "Lightning, but no thunder";
+export const rainNearbyButNotHere = "Rain nearby, but not here";
+export const thunderButNoRain = "Thunder, but no rain";
+export const suddenStrongGusts = "Sudden strong gusts";
+export const funnelCloud = "Funnel cloud";
+export const drizzleOrLightSnowInThe = "Drizzle or light snow in the past hour";
+export const rainInThePastHour = "Rain in the past hour";
+export const snowInThePastHour = "Snow in the past hour";
+export const rainAndSnowOrIceInThe = "Rain and snow, or ice, in the past hour";
+export const freezingRainInThePastHour = "Freezing rain in the past hour";
+export const rainShowersInThePastHour = "Rain showers in the past hour";
+export const snowShowersInThePastHour = "Snow showers in the past hour";
+export const hailShowersInThePastHour = "Hail showers in the past hour";
+export const fogInThePastHour = "Fog in the past hour";
+export const thunderstormInThePastHour = "Thunderstorm in the past hour";
+export const sandstorm = "Dust storm or sandstorm";
+export const blowingSnow = "Blowing snow";
+export const fog = "Fog";
+export const freezingFog = "Freezing fog";
+export const freezingDrizzle = "Freezing drizzle";
+export const drizzleAndRain = "Drizzle and rain";
+export const freezingRain = "Freezing rain";
+export const rainOrDrizzleWithSnow = "Rain or drizzle with snow";
+export const tinyIceCrystals = "Tiny ice crystals in the air";
+export const lightSnow = "Very light snow";
+export const aFewSnowflakes = "A few snowflakes";
+export const smallBitsOfIce = "Small bits of ice";
+export const lightRainShowers = "Light rain showers";
+export const moderateOrHeavyRainShowers = "Moderate or heavy rain showers";
+export const veryHeavyRainShowers = "Very heavy rain showers";
+export const showersOfRainAndSnow = "Showers of rain and snow";
+export const snowShowers = "Snow showers";
+export const showersOfSmallHail = "Showers of small hail";
+export const hailShowers = "Hail showers";
+export const rainNowThunderInThePast = "Rain now, and thunder in the past hour";
+export const thunderstorm = "Thunderstorm";
+export const thunderstormWithHail = "Thunderstorm with hail";
+export const heavyThunderstorm = "Heavy thunderstorm";
+export const thunderstormWithSandstorm = "Thunderstorm with a sandstorm";
+export const heavyThunderstormWithHail = "Heavy thunderstorm with hail";

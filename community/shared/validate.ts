@@ -13,7 +13,7 @@ import {
   type ThreadCursor,
 } from "./types.js";
 import { optionalText, trimmed } from "../../site/shared/validate.js";
-import { forumCopy } from "../../copy/forum.js";
+import * as forumCopy from "../../copy/forum.js";
 import { say } from "../../copy/fill.js";
 
 /** The shape of newId() in market/api/src/ids.ts, which cannot be imported into a browser. */

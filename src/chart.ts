@@ -15,7 +15,7 @@ import {
   type Agreement,
 } from "../force5/src/blend";
 import type { SeriesPoint } from "../force5/src/series";
-import { mapCopy } from "../copy/map";
+import * as mapCopy from "../copy/map";
 
 export interface Point2 {
   x: number;

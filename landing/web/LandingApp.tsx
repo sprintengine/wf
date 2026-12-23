@@ -28,7 +28,7 @@ import {
 import "./landing.css";
 import { startScenes } from "./scenes";
 import { markVisited } from "./visitor";
-import { landingCopy } from "../../copy/landing";
+import * as landingCopy from "../../copy/landing";
 import { fill } from "../../copy/fillNodes";
 
 // The AI page's stage is its own bundle, with a canvas in it. It is asked

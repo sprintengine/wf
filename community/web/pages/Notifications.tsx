@@ -16,7 +16,7 @@ import {
   isUnread,
 } from "../components/NotificationRow";
 import { useBell } from "../hooks";
-import { forumCopy } from "../../../copy/forum";
+import * as forumCopy from "../../../copy/forum";
 
 export const notificationsStyles = tv({
   slots: {

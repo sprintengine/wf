@@ -25,7 +25,7 @@
 // the dock, the spot page, the forecast server (mcp/api, compiled on its own),
 // the alerts and the app all read the same rule.
 import { MODEL_CATALOG } from "./catalog.js";
-import { forecastCopy } from "../../copy/forecast.js";
+import * as forecastCopy from "../../copy/forecast.js";
 
 /**
  * The model that rates an hour, and the one that takes over where its run

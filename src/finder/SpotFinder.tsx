@@ -116,7 +116,7 @@ import {
   pairStation,
   type WindStation,
 } from "../../force5/src/windObs";
-import { finderCopy } from "../../copy/finder";
+import * as finderCopy from "../../copy/finder";
 import { fill } from "../../copy/fillNodes";
 import { say } from "../../copy/fill";
 

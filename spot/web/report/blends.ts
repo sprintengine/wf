@@ -17,7 +17,7 @@ import type {
 } from "../../../force5/src/waveBlend";
 import type { Sea } from "../../../force5/src/waveFace";
 import type { ForecastHour, ModelWaves } from "../../../mcp/api/forecast";
-import { spotCopy } from "../../../copy/spot";
+import * as spotCopy from "../../../copy/spot";
 
 const HOUR = 3600000;
 /**

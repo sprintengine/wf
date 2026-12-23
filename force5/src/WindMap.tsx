@@ -69,7 +69,7 @@ import type { CurrentFeature } from "./currents";
 import type { RainView } from "./rain";
 import type { WaveView } from "./waveField";
 import type { Units } from "./units";
-import { forecastCopy } from "../../copy/forecast.js";
+import * as forecastCopy from "../../copy/forecast.js";
 
 maplibregl.setWorkerUrl(workerUrl);
 maplibregl.setWorkerCount(2);

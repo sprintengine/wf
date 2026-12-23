@@ -18,7 +18,7 @@
  * shows Met Éireann's warnings beside them, as the site already does.
  */
 import { KNOTS } from "./units";
-import { forecastCopy } from "../../copy/forecast.js";
+import * as forecastCopy from "../../copy/forecast.js";
 
 /** Where the `wind-obs` job publishes, under the forecast base. */
 export const WIND_OBS_URL = "marine/wind-observations.json";

@@ -48,7 +48,7 @@ import { RainScale, SkyScale, WaveScale } from "./RainScale";
 import type { InfoSection } from "./mapInfoContext";
 import { riderLine } from "./riderLine";
 import "./mapInfo.css";
-import { mapGuideCopy } from "../copy/mapGuide";
+import * as mapGuideCopy from "../copy/mapGuide";
 import { fill } from "../copy/fillNodes";
 import { say } from "../copy/fill";
 

@@ -7,7 +7,7 @@ import { LEVEL_LABEL, type WarningLevel } from "../../../force5/src/warnings";
 import { NOTICE_MARK } from "../../../force5/src/waterQuality";
 import type { SpotDay, SpotRow } from "../spot";
 import { dayNames } from "../spot";
-import { spotCopy } from "../../../copy/spot";
+import * as spotCopy from "../../../copy/spot";
 import { say } from "../../../copy/fill";
 
 /**

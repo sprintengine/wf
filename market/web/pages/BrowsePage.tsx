@@ -35,7 +35,7 @@ import {
   parseListingQuery,
   parsePriceInput,
 } from "../../shared/validate";
-import { marketCopy } from "../../../copy/market";
+import * as marketCopy from "../../../copy/market";
 import { say } from "../../../copy/fill";
 
 export const browseStyles = tv({

@@ -9,7 +9,7 @@ import { Button } from "../../../ui";
 import { tv } from "../../../ui/tv";
 import type { Message as MessageData } from "../../shared/types";
 import type { StreamRow } from "../thread";
-import { forumCopy } from "../../../copy/forum";
+import * as forumCopy from "../../../copy/forum";
 import { fill } from "../../../copy/fillNodes";
 
 export const streamStyles = tv({

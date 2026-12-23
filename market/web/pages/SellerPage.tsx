@@ -19,7 +19,7 @@ import {
   usePageTitle,
 } from "../components";
 import { Link, paths } from "../router";
-import { marketCopy } from "../../../copy/market";
+import * as marketCopy from "../../../copy/market";
 import { fill } from "../../../copy/fillNodes";
 import { say } from "../../../copy/fill";
 

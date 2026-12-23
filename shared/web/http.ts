@@ -7,7 +7,7 @@
  * through here. (The map reads forecast files, which are not the API's.)
  */
 
-import { commonCopy } from "../../copy/common";
+import * as commonCopy from "../../copy/common";
 import { say } from "../../copy/fill";
 /** Where the API lives. Empty in development, where Vite proxies /api. */
 export const API_ROOT = (

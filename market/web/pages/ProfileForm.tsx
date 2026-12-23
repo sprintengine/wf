@@ -15,7 +15,7 @@ import {
 import { COUNTIES, type Profile, type ProfileInput } from "../../shared/types";
 import { issuesByField, profileInputSchema } from "../../shared/validate";
 import { userInputSchema } from "../../../site/shared/validate";
-import { marketCopy } from "../../../copy/market";
+import * as marketCopy from "../../../copy/market";
 
 export const profileFormStyles = tv({
   slots: {

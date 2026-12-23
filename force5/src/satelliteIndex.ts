@@ -16,7 +16,7 @@
  */
 import { areasInView } from "./foilDepth";
 import { approxMetres, type SatelliteOption } from "./satellite";
-import { forecastCopy } from "../../copy/forecast.js";
+import * as forecastCopy from "../../copy/forecast.js";
 import { say } from "../../copy/fill.js";
 
 export type SatelliteTide = Exclude<SatelliteOption, "off">;

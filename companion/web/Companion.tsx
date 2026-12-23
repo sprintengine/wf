@@ -22,7 +22,7 @@ import {
   type Companion as CompanionState,
   type CompanionContext,
 } from "./useCompanion";
-import { assistantCopy } from "../../copy/assistant";
+import * as assistantCopy from "../../copy/assistant";
 import { fill } from "../../copy/fillNodes";
 import { say } from "../../copy/fill";
 

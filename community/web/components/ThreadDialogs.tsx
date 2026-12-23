@@ -13,7 +13,7 @@ import {
   TextInput,
 } from "../../../ui";
 import { REPORT_REASONS, type ReportReason } from "../api";
-import { forumCopy } from "../../../copy/forum";
+import * as forumCopy from "../../../copy/forum";
 import { say } from "../../../copy/fill";
 
 const NOTE_MAX = 500;

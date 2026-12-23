@@ -32,7 +32,7 @@ import {
   type Stream,
   type Viewer,
 } from "./thread";
-import { forumCopy } from "../../copy/forum";
+import * as forumCopy from "../../copy/forum";
 
 export type ThreadState =
   | { status: "loading" }

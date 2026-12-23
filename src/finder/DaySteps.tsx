@@ -16,7 +16,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "../../ui/Button";
 import { tv } from "../../ui/tv";
 import { dayLong, dayShort, irishDate, irishTomorrow } from "../strip";
-import { finderCopy } from "../../copy/finder";
+import * as finderCopy from "../../copy/finder";
 
 const styles = tv({
   slots: {

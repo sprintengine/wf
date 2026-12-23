@@ -13,7 +13,7 @@
  * layer off (the default) the first load carries none of it.
  */
 
-import { forecastCopy } from "../../copy/forecast.js";
+import * as forecastCopy from "../../copy/forecast.js";
 import { say } from "../../copy/fill.js";
 /** Off, or which tide's image. */
 export type SatelliteOption = "off" | "high" | "low";

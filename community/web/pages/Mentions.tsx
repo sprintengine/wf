@@ -17,7 +17,7 @@ import { ago } from "../components/ThreadRow";
 import { useMentions } from "../hooks";
 import { paths, routed } from "../router";
 import { keepRanges } from "../thread";
-import { forumCopy } from "../../../copy/forum";
+import * as forumCopy from "../../../copy/forum";
 import { fill } from "../../../copy/fillNodes";
 
 export const mentionsStyles = tv({

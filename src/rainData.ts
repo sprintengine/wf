@@ -30,7 +30,7 @@ import {
 import type { BundleFrame } from "../force5/src/variables";
 import { forecastUrl } from "../force5/src/urls";
 import { clock, dayShort } from "./strip";
-import { mapCopy } from "../copy/map";
+import * as mapCopy from "../copy/map";
 import { say } from "../copy/fill";
 
 const MANIFEST_MS = 5 * 60000;

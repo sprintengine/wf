@@ -21,7 +21,7 @@ import {
   type ChatState,
 } from "./chat";
 import { gustMood } from "./mood";
-import { assistantCopy } from "../../copy/assistant";
+import * as assistantCopy from "../../copy/assistant";
 
 export type CompanionContext = Omit<ChatContext, "now">;
 

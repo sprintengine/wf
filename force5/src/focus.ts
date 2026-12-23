@@ -13,7 +13,7 @@ import {
   type Units,
 } from "./units";
 import { compass, windColor } from "./weather";
-import { forecastCopy } from "../../copy/forecast.js";
+import * as forecastCopy from "../../copy/forecast.js";
 
 /** How the map marks the chosen spot's surroundings. */
 export type FocusStyle = "loupe" | "off";

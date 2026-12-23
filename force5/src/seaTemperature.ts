@@ -4,7 +4,7 @@
 // as the water gets. Every reading carries the station it came from and how far
 // that station is, because a buoy 50 km offshore is not the water at a beach.
 import { forecastUrl } from "./urls";
-import { forecastCopy } from "../../copy/forecast.js";
+import * as forecastCopy from "../../copy/forecast.js";
 import { say } from "../../copy/fill.js";
 
 export const SEA_TEMPERATURE_URL = "marine/sea-temperature.json";

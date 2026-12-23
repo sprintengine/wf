@@ -4,7 +4,7 @@
 // place's, on the same water and close enough to say something about it, and
 // the dock says whose they are.
 import { distanceKm } from "./foilDepth";
-import { forecastCopy } from "../../copy/forecast.js";
+import * as forecastCopy from "../../copy/forecast.js";
 import { say } from "../../copy/fill.js";
 
 /**

@@ -30,7 +30,7 @@
  * Licence: CC BY 4.0. Say it is the EPA's (beaches.ie).
  */
 
-import { forecastCopy } from "../../copy/forecast.js";
+import * as forecastCopy from "../../copy/forecast.js";
 import { say } from "../../copy/fill.js";
 /** Where the `water-quality` job publishes, under the forecast base. */
 export const WATER_QUALITY_URL = "marine/water-quality.json";

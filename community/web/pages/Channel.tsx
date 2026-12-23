@@ -31,7 +31,7 @@ import {
 } from "../hooks";
 import { TEAM_STARTS } from "../Rail";
 import { NEW_THREAD, TAG, paths, routed } from "../router";
-import { forumCopy } from "../../../copy/forum";
+import * as forumCopy from "../../../copy/forum";
 import { fill } from "../../../copy/fillNodes";
 import { say } from "../../../copy/fill";
 

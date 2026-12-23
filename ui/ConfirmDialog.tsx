@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Button } from "./Button";
 import { Dialog } from "./Dialog";
-import { commonCopy } from "../copy/common";
+import * as commonCopy from "../copy/common";
 
 export interface ConfirmDialogProps {
   open: boolean;

@@ -44,7 +44,7 @@ import {
 } from "../shared/types";
 import { formatPrice, relativeAge } from "../shared/validate";
 import { ApiRequestError } from "./api";
-import { marketCopy } from "../../copy/market";
+import * as marketCopy from "../../copy/market";
 import { fill } from "../../copy/fillNodes";
 import { say } from "../../copy/fill";
 
@@ -653,7 +653,7 @@ export function ListingCard({
         <h3 className={styles.title()}>{listing.title}</h3>
         <span className={styles.where()}>
           <span className={styles.place()}>
-            <span className={styles.hidden()}>{marketCopy.in} </span>
+            <span className={styles.hidden()}>{marketCopy.inWord} </span>
             {listing.town && (
               <span className={styles.town()}>{listing.town}</span>
             )}

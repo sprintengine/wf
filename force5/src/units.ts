@@ -5,7 +5,7 @@
 // whole force a wind is in. A figure in Force is `knotsIn`/`speedShort`'s; a
 // scale (a chart's axis, a range ring, a tidal stream) has no forces to draw
 // along, so it reads Force in knots (`scaleUnits`).
-import { forecastCopy } from "../../copy/forecast.js";
+import * as forecastCopy from "../../copy/forecast.js";
 import { say } from "../../copy/fill.js";
 export type Units = "kn" | "m/s" | "km/h" | "mph" | "bft";
 

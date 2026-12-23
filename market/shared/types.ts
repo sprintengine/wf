@@ -10,7 +10,7 @@ import {
   type User,
   type UserInput,
 } from "../../site/shared/types.js";
-import { marketCopy } from "../../copy/market.js";
+import * as marketCopy from "../../copy/market.js";
 
 export const CATEGORIES = [
   {
@@ -66,7 +66,7 @@ export const CATEGORY_IDS = CATEGORIES.map((c) => c.id) as CategoryId[];
 export const CONDITIONS = [
   {
     id: "new",
-    label: marketCopy.new,
+    label: marketCopy.newWord,
     hint: marketCopy.unusedPossiblyStillInPackaging,
   },
   {

@@ -5,7 +5,7 @@ import {
   surveyLine,
   type FoilArea,
 } from "../force5/src/foilDepth";
-import { mapGuideCopy } from "../copy/mapGuide";
+import * as mapGuideCopy from "../copy/mapGuide";
 import { fill } from "../copy/fillNodes";
 import { say } from "../copy/fill";
 

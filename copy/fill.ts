@@ -1,8 +1,8 @@
 /**
  * This folder holds the words the site shows, in one file for each part of the
- * site. To change what a rider reads, change it here. Each part has its own
- * file so that a page downloads only its own words. The comment above each
- * group names the file that shows it.
+ * site. To change what a rider reads, change it here. The comment above each
+ * group names the file that shows it. The build writes each sentence into the
+ * code that shows it (vite.config.ts), so a page downloads only its own words.
  *
  * `say` puts values into a sentence from this folder. The gaps are written in curly
  * brackets, "The tide is {height} m", and are named at the place that uses the

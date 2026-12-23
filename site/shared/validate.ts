@@ -5,7 +5,7 @@
  */
 import { z } from "zod";
 import { COUNTIES, RESERVED_HANDLES, USER_LIMITS } from "./types.js";
-import { commonCopy } from "../../copy/common.js";
+import * as commonCopy from "../../copy/common.js";
 import { say } from "../../copy/fill.js";
 
 export const trimmed = (max: number) => z.string().trim().max(max);

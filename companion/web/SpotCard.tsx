@@ -7,7 +7,7 @@ import {
   type SpotCardData,
   type WindowChip,
 } from "../shared/protocol";
-import { assistantCopy } from "../../copy/assistant";
+import * as assistantCopy from "../../copy/assistant";
 import { say } from "../../copy/fill";
 
 /** Solid stars for the rating, outlines for the stars the gusts or the shore took. */

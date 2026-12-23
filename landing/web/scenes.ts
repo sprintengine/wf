@@ -9,7 +9,7 @@
  * `opacity`, so the browser moves it without laying the page out again.
  */
 import { OURS, windStars, type WindBand } from "../../force5/src/stars";
-import { landingCopy } from "../../copy/landing";
+import * as landingCopy from "../../copy/landing";
 
 type Wait = (ms: number, pass: number) => Promise<void>;
 interface Scene {

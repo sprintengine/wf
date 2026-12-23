@@ -18,7 +18,7 @@ import {
 } from "../force5/src/mapField";
 import MapScales from "./MapScales";
 import { ReadingGlyph } from "../shared/web/readingGlyphs";
-import { mapCopy } from "../copy/map";
+import * as mapCopy from "../copy/map";
 import { say } from "../copy/fill";
 
 /**

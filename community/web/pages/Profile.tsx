@@ -41,7 +41,7 @@ import { PageHead } from "../components/PageHead";
 import { ThreadList } from "../components/ThreadList";
 import { useMember } from "../hooks";
 import { ME, SETTINGS_ID, navigate, paths, routed } from "../router";
-import { forumCopy } from "../../../copy/forum";
+import * as forumCopy from "../../../copy/forum";
 import { fill } from "../../../copy/fillNodes";
 import { say } from "../../../copy/fill";
 

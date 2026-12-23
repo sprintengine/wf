@@ -15,7 +15,7 @@ import type { FollowReason, Member, Thread } from "../../shared/types";
 import { MENTION_PATTERN } from "../../shared/validate";
 import { paths, routed } from "../router";
 import { keepRanges } from "../thread";
-import { forumCopy } from "../../../copy/forum";
+import * as forumCopy from "../../../copy/forum";
 import { say } from "../../../copy/fill";
 
 export const threadRowStyles = tv({
@@ -144,7 +144,7 @@ function FreshWords({ fresh }: { fresh: NonNullable<Fresh> }) {
   const styles = threadRowStyles();
   return fresh.kind === "thread" ? (
     <>
-      {forumCopy.new}
+      {forumCopy.newWord}
       <span className={styles.hidden()}> {forumCopy.thread}</span>
     </>
   ) : (

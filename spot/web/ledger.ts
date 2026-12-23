@@ -24,7 +24,7 @@ import {
   type Rider,
   type WindBand,
 } from "../../force5/src/stars";
-import { starsCopy } from "../../copy/stars";
+import * as starsCopy from "../../copy/stars";
 import { say } from "../../copy/fill";
 
 export interface LedgerLine {

@@ -8,7 +8,7 @@ import { Moon, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
 import { THEME_EVENT, currentTheme, toggleTheme } from "../shared/web/theme";
 import { Button } from "./Button";
-import { commonCopy } from "../copy/common";
+import * as commonCopy from "../copy/common";
 
 export function ThemeButton({ className }: { className?: string }) {
   const [dark, setDark] = useState(() => currentTheme() === "dark");

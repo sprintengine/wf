@@ -251,7 +251,7 @@ import {
   savePrefs,
   type Prefs,
 } from "../force5/src/prefs";
-import { mapCopy } from "../copy/map";
+import * as mapCopy from "../copy/map";
 import { fill } from "../copy/fillNodes";
 import { say } from "../copy/fill";
 

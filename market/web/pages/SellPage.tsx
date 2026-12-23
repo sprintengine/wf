@@ -39,7 +39,7 @@ import {
   listingInputSchema,
   parsePriceInput,
 } from "../../shared/validate";
-import { marketCopy } from "../../../copy/market";
+import * as marketCopy from "../../../copy/market";
 import { fill } from "../../../copy/fillNodes";
 import { say } from "../../../copy/fill";
 

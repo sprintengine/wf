@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { CurrentReading } from "../../force5/src/currentReading";
-import { commonCopy } from "../../copy/common";
+import * as commonCopy from "../../copy/common";
 
 export interface SpotCurrents {
   /** One reading per dock column; null where there is none. */

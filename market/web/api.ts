@@ -25,7 +25,7 @@ import type {
   SellerPage,
 } from "../shared/types";
 import { listingQueryToParams } from "../shared/validate";
-import { marketCopy } from "../../copy/market";
+import * as marketCopy from "../../copy/market";
 
 export { ApiRequestError } from "../../shared/web/http";
 

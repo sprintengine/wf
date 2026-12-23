@@ -23,7 +23,7 @@ import {
   type SatelliteOption,
 } from "../force5/src/satellite";
 import type { LayerSwitch } from "./layerGroups";
-import { mapCopy } from "../copy/map";
+import * as mapCopy from "../copy/map";
 import { say } from "../copy/fill";
 
 /** The chart's wave models by name. */

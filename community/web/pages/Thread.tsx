@@ -58,7 +58,7 @@ import {
   type Viewer,
 } from "../thread";
 import { useNow, useThread, useViewer } from "../useThread";
-import { forumCopy } from "../../../copy/forum";
+import * as forumCopy from "../../../copy/forum";
 import { fill } from "../../../copy/fillNodes";
 
 export const threadStyles = tv({

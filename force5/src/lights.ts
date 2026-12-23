@@ -83,7 +83,7 @@ import { placePills, type Box as PillBox, type PillItem } from "./pillPlace";
 import type { Wedge } from "./rideWedge";
 import { speedShort, type Units } from "./units";
 import type { Spot } from "./weather";
-import { forecastCopy } from "../../copy/forecast.js";
+import * as forecastCopy from "../../copy/forecast.js";
 
 export interface LightState {
   /** Solid stars at the hour, or null where it is dark or not rated yet. */

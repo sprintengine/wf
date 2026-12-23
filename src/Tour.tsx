@@ -17,7 +17,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { FocusStyle } from "../force5/src/focus";
 import { Button } from "../ui/Button";
-import { tourCopy } from "../copy/tour";
+import * as tourCopy from "../copy/tour";
 import { say } from "../copy/fill";
 
 /** A box with rounded corners of radius `r`, as one SVG path. */

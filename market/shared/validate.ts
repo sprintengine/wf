@@ -20,7 +20,7 @@ import {
   trimmed,
   userInputSchema,
 } from "../../site/shared/validate.js";
-import { marketCopy } from "../../copy/market.js";
+import * as marketCopy from "../../copy/market.js";
 import { say } from "../../copy/fill.js";
 
 export const photoInputSchema = z

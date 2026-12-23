@@ -10,7 +10,7 @@ import { MISSING_PAGE_TITLE } from "../../site/shared/pageTitle";
 import { useExactTitle } from "../../shared/web/usePageTitle";
 import { Button, Empty } from "../../ui";
 import { SpotFrame } from "./Frame";
-import { spotCopy } from "../../copy/spot";
+import * as spotCopy from "../../copy/spot";
 
 export default function MissingPage() {
   useExactTitle(MISSING_PAGE_TITLE);

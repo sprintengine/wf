@@ -31,7 +31,7 @@
  * or headline, keep them current and remove expired ones.
  */
 import areas from "../../data/locations/warning-areas.json" with { type: "json" };
-import { forecastCopy } from "../../copy/forecast.js";
+import * as forecastCopy from "../../copy/forecast.js";
 
 /** Where the `warnings` job publishes, under the forecast base. */
 export const WARNINGS_URL = "marine/warnings.json";

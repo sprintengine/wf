@@ -27,7 +27,7 @@ import {
   mentionQuery,
   sendsOnEnter,
 } from "../thread";
-import { forumCopy } from "../../../copy/forum";
+import * as forumCopy from "../../../copy/forum";
 import { say } from "../../../copy/fill";
 
 export const composerStyles = tv({

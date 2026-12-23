@@ -1,7 +1,7 @@
 import { Check, CircleAlert, LoaderCircle } from "lucide-react";
 import type { ToolActivity } from "../shared/protocol";
 import { COMPANION_NAME } from "../shared/protocol";
-import { assistantCopy } from "../../copy/assistant";
+import * as assistantCopy from "../../copy/assistant";
 import { say } from "../../copy/fill";
 
 /** What Gust looked up for this answer: running, done or failed. */

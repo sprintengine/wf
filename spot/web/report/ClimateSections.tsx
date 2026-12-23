@@ -41,7 +41,7 @@ import {
   type Climate,
   type SwellSize,
 } from "./climate";
-import { spotYearCopy } from "../../../copy/spotYear";
+import * as spotYearCopy from "../../../copy/spotYear";
 import { fill } from "../../../copy/fillNodes";
 import { say } from "../../../copy/fill";
 

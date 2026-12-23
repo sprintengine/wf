@@ -7,7 +7,7 @@ import { useContext } from "react";
 import { compass } from "../force5/src/weather";
 import { InfoButton } from "./InfoPop";
 import { MapInfoOpen } from "./mapInfoContext";
-import { mapCopy } from "../copy/map";
+import * as mapCopy from "../copy/map";
 
 /** An arrow blowing downwind for a wind from `from` degrees. */
 export function WindArrow({

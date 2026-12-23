@@ -10,7 +10,7 @@ import {
 import { BACKDROP } from "./Backdrop";
 import { Button } from "./Button";
 import { tv, type VariantProps } from "./tv";
-import { commonCopy } from "../copy/common";
+import * as commonCopy from "../copy/common";
 
 export const dialogStyles = tv({
   slots: {

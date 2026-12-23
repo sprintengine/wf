@@ -31,7 +31,7 @@ import {
 import { paths, routed } from "../router";
 import { Body } from "./Body";
 import { ReactionPicker, Reactions } from "./Reactions";
-import { forumCopy } from "../../../copy/forum";
+import * as forumCopy from "../../../copy/forum";
 import { say } from "../../../copy/fill";
 
 export const messageStyles = tv({
@@ -410,7 +410,7 @@ export function Message({
               variant="quiet"
               size="sm"
               icon
-              aria-label={forumCopy.delete}
+              aria-label={forumCopy.deleteIt}
               onClick={() => onDelete(message)}
             >
               <Trash2 size={15} strokeWidth={1.5} aria-hidden="true" />

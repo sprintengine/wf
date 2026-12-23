@@ -10,7 +10,7 @@
  */
 import type { Fold } from "../shared/web/afterDark";
 import { clock, dayShort, irishDate, irishHour, irishTomorrow } from "./strip";
-import { mapCopy } from "../copy/map";
+import * as mapCopy from "../copy/map";
 
 const HOUR = 3600000;
 

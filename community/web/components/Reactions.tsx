@@ -7,7 +7,7 @@ import { SmilePlus } from "lucide-react";
 import { RING, tv } from "../../../ui/tv";
 import { REACTIONS, type Message, type Reaction } from "../../shared/types";
 import { Popover } from "./Popover";
-import { forumCopy } from "../../../copy/forum";
+import * as forumCopy from "../../../copy/forum";
 
 export const reactionStyles = tv({
   slots: {

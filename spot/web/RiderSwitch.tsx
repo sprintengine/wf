@@ -32,7 +32,7 @@ import {
 } from "../../force5/src/stars";
 import { Button, Segmented, TextInput } from "../../ui";
 import { MONO_LABEL, tv } from "../../ui/tv";
-import { starsCopy } from "../../copy/stars";
+import * as starsCopy from "../../copy/stars";
 import { fill } from "../../copy/fillNodes";
 
 const styles = tv({

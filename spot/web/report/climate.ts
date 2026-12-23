@@ -5,7 +5,7 @@
  * scales the spot page's charts of it share.
  */
 
-import { spotYearCopy } from "../../../copy/spotYear";
+import * as spotYearCopy from "../../../copy/spotYear";
 import { say } from "../../../copy/fill";
 /** Wind bands, in knots: 12-16, 16-22, 22-30, 30 and over. */
 export const WIND_EDGES = [12, 16, 22, 30] as const;

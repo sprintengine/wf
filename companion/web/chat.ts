@@ -17,7 +17,7 @@ import {
   type ToolActivity,
   type TurnError,
 } from "../shared/protocol";
-import { assistantCopy } from "../../copy/assistant";
+import * as assistantCopy from "../../copy/assistant";
 
 export type ProposalStatus = "pending" | "saved" | "dismissed";
 

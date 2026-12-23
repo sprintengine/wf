@@ -7,7 +7,7 @@
 import "./tour.css";
 import { useEffect } from "react";
 import { Button } from "../ui/Button";
-import { tourCopy } from "../copy/tour";
+import * as tourCopy from "../copy/tour";
 
 export default function TourPrompt({
   onTour,

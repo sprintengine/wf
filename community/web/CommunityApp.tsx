@@ -42,7 +42,7 @@ import {
   useLocation,
   type Route,
 } from "./router";
-import { forumCopy } from "../../copy/forum";
+import * as forumCopy from "../../copy/forum";
 
 export const shellStyles = tv({
   slots: {

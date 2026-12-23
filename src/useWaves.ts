@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { WaveFrameModel } from "../force5/src/waveFrames";
 import type { WavesAt } from "./waveData";
-import { mapCopy } from "../copy/map";
+import * as mapCopy from "../copy/map";
 
 /**
  * The model read where a caller names none, as force5/src/waveFrames.ts's

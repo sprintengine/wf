@@ -27,7 +27,7 @@ import { forecastUrl } from "./urls";
 import type { BundleFrame } from "./variables";
 import { validateWaveManifest, type WaveManifest } from "./waves";
 import type { Grid } from "./weather";
-import { forecastCopy } from "../../copy/forecast.js";
+import * as forecastCopy from "../../copy/forecast.js";
 
 /** The wave models whose frames the map can draw. */
 export type WaveFrameModel = "ecmwf-wave" | "mi-swan";

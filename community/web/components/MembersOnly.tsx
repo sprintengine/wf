@@ -9,7 +9,7 @@ import { useSiteAuth } from "../../../shared/web/auth";
 import { Button, Empty, Skeleton } from "../../../ui";
 import { tv } from "../../../ui/tv";
 import { paths, routed } from "../router";
-import { forumCopy } from "../../../copy/forum";
+import * as forumCopy from "../../../copy/forum";
 import { say } from "../../../copy/fill";
 
 export const membersOnlyStyles = tv({

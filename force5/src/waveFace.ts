@@ -51,7 +51,7 @@
 // It is the face a surfer would call it, not the bump a foil rides out back.
 
 import { FEET_PER_METRE, waveText, type WaveUnits } from "./units";
-import { forecastCopy } from "../../copy/forecast.js";
+import * as forecastCopy from "../../copy/forecast.js";
 import { say } from "../../copy/fill.js";
 
 /** g, m/s². */

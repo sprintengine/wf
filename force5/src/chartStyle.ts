@@ -22,7 +22,7 @@ import type {
   StyleSpecification,
 } from "maplibre-gl";
 import { basemapColours } from "./basemap";
-import { forecastCopy } from "../../copy/forecast.js";
+import * as forecastCopy from "../../copy/forecast.js";
 
 export const OPENFREEMAP = "https://tiles.openfreemap.org";
 export const TILES_URL = `${OPENFREEMAP}/planet`;

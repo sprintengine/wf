@@ -28,7 +28,7 @@ import { clock } from "./strip";
 import { nearestIndex, type Notch } from "./stripHours";
 import { tideHeight } from "./stripWind";
 import WeatherGlyph from "./WeatherGlyph";
-import { mapCopy } from "../copy/map";
+import * as mapCopy from "../copy/map";
 
 const HOUR = 3600000;
 

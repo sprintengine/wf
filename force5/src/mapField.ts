@@ -11,7 +11,7 @@
  * is shown: the finder's map and the full chart share it.
  */
 import type { WindLayers } from "./windLayers";
-import { forecastCopy } from "../../copy/forecast.js";
+import * as forecastCopy from "../../copy/forecast.js";
 
 /** A field the map can lay over the sea. */
 export type FieldId = "wind" | "waves" | "weather" | "tide";

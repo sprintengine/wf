@@ -1,5 +1,5 @@
 import { ESTIMATE_WEIGHT_KG, windBand, type Rider } from "../force5/src/stars";
-import { mapCopy } from "../copy/map";
+import * as mapCopy from "../copy/map";
 import { say } from "../copy/fill";
 
 /**

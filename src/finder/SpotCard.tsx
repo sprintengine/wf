@@ -49,7 +49,7 @@ import type { PlaceHour } from "../ratings";
 import { clock, type StripColumn } from "../strip";
 import { HOUR, everyThird, type Best, type DayRow } from "./finder";
 import type { Readings } from "./useReadings";
-import { finderCopy } from "../../copy/finder";
+import * as finderCopy from "../../copy/finder";
 import { fill } from "../../copy/fillNodes";
 import { say } from "../../copy/fill";
 

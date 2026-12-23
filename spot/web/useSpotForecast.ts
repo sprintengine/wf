@@ -29,7 +29,7 @@ import {
   dublinDate,
   dublinMidnight,
 } from "./spot";
-import { spotCopy } from "../../copy/spot";
+import * as spotCopy from "../../copy/spot";
 
 export type SpotState =
   | { kind: "loading" }

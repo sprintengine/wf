@@ -28,7 +28,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
-import { commonCopy } from "../../copy/common";
+import * as commonCopy from "../../copy/common";
 
 export type Reading =
   | "stars"

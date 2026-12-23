@@ -35,7 +35,7 @@ import { applyWarnings } from "../../force5/src/warnings";
 import { applyWaterQuality } from "../../force5/src/waterQuality";
 import type { HourWarning } from "../../mcp/api/warnings";
 import type { HourWater } from "../../mcp/api/waterQuality";
-import { spotCopy } from "../../copy/spot";
+import * as spotCopy from "../../copy/spot";
 import { say } from "../../copy/fill";
 
 export const HOUR = 3600000;

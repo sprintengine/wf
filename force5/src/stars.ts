@@ -31,7 +31,7 @@
 // The rider's weight and wings never move a star.
 
 import type { StarsChoice } from "./lead.js";
-import { forecastCopy } from "../../copy/forecast.js";
+import * as forecastCopy from "../../copy/forecast.js";
 import { say } from "../../copy/fill.js";
 
 export interface WindBand {

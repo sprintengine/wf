@@ -59,7 +59,7 @@ import {
   type Manifest,
   type Wind,
 } from "./weather";
-import { forecastCopy } from "../../copy/forecast.js";
+import * as forecastCopy from "../../copy/forecast.js";
 
 /**
  * The finest the wind's cells need be on screen, in CSS pixels: the level a

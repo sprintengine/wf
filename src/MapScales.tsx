@@ -5,7 +5,7 @@ import { depthScale, foilColours } from "../force5/src/foilDepth";
 import { RAIN_STOPS } from "../force5/src/rain";
 // The stops alone, not the drawing: that is fetched once a field is on.
 import { SKY_NIGHT, SKY_STOPS, WAVE_STOPS } from "../force5/src/fieldStops";
-import { mapGuideCopy } from "../copy/mapGuide";
+import * as mapGuideCopy from "../copy/mapGuide";
 import { say } from "../copy/fill";
 
 /** A ramp's colours, and the words under it, evenly spaced. */

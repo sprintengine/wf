@@ -37,7 +37,7 @@ import {
   unitLabel,
   type Units,
 } from "../../force5/src/units";
-import { spotCopy } from "../../copy/spot";
+import * as spotCopy from "../../copy/spot";
 import { say } from "../../copy/fill";
 
 /** One of the rider's units, against the knot the rating is kept in. */

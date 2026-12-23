@@ -1,6 +1,6 @@
 import { CURRENTS_CAVEAT } from "../force5/src/currents";
 import { TIDAL_STREAM_SITES } from "../force5/src/tidalStreams";
-import { mapGuideCopy } from "../copy/mapGuide";
+import * as mapGuideCopy from "../copy/mapGuide";
 import { fill } from "../copy/fillNodes";
 
 /**

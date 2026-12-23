@@ -108,7 +108,7 @@ import {
   withUpwind,
   type Draft,
 } from "./settingsDraft";
-import { settingsCopy } from "../copy/settings";
+import * as settingsCopy from "../copy/settings";
 import { say } from "../copy/fill";
 
 /**

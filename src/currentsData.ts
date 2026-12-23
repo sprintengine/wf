@@ -32,7 +32,7 @@ import { tideForStation, type TideCurve } from "../force5/src/tides";
 import type { Units } from "../force5/src/units";
 import { forecastUrl } from "../force5/src/urls";
 import { tideManifest } from "./useBlend";
-import { mapCopy } from "../copy/map";
+import * as mapCopy from "../copy/map";
 
 const MANIFEST_MS = 5 * 60000;
 /** How many frames are read at once behind the hour shown. */

@@ -18,7 +18,7 @@ import type {
   ThreadPage,
 } from "../shared/types";
 import { ApiRequestError, useApi, type CommunityApi } from "./api";
-import { forumCopy } from "../../copy/forum";
+import * as forumCopy from "../../copy/forum";
 
 /** A category and its channels, as the rail draws them. */
 export interface RailGroup {

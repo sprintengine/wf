@@ -19,7 +19,7 @@ import { Button } from "./Button";
 import { ThemeButton } from "./ThemeButton";
 import { RING, tv } from "./tv";
 import { Wordmark } from "./Wordmark";
-import { commonCopy } from "../copy/common";
+import * as commonCopy from "../copy/common";
 
 export const topBarStyles = tv({
   slots: {

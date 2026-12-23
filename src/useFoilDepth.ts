@@ -12,7 +12,7 @@ import {
 } from "../force5/src/tides";
 import { forecastUrl } from "../force5/src/urls";
 import { tideManifest } from "./useBlend";
-import { mapCopy } from "../copy/map";
+import * as mapCopy from "../copy/map";
 
 export interface FoilDepthState {
   manifest: FoilManifest | null;

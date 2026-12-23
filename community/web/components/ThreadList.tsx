@@ -9,7 +9,7 @@ import { Button, Notice, Skeleton } from "../../../ui";
 import { tv } from "../../../ui/tv";
 import type { FeedState } from "../hooks";
 import { ThreadRow } from "./ThreadRow";
-import { forumCopy } from "../../../copy/forum";
+import * as forumCopy from "../../../copy/forum";
 import { fill } from "../../../copy/fillNodes";
 import { say } from "../../../copy/fill";
 

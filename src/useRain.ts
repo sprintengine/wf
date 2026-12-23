@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { RainAt } from "./rainData";
-import { mapCopy } from "../copy/map";
+import * as mapCopy from "../copy/map";
 
 const OFF: RainAt = { view: null, note: null, reach: null };
 

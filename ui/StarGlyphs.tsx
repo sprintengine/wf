@@ -1,5 +1,5 @@
 import { tv, type VariantProps } from "./tv";
-import { commonCopy } from "../copy/common";
+import * as commonCopy from "../copy/common";
 import { say } from "../copy/fill";
 
 /*

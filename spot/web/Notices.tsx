@@ -19,7 +19,7 @@ import { Button, Link } from "../../ui";
 import { tv } from "../../ui/tv";
 import { WarningNotices } from "./Warnings";
 import { WaterNotices } from "./WaterQuality";
-import { spotCopy } from "../../copy/spot";
+import * as spotCopy from "../../copy/spot";
 import { fill } from "../../copy/fillNodes";
 import { say } from "../../copy/fill";
 

@@ -67,7 +67,7 @@ import {
   type SitePageId,
   type SiteSectionId,
 } from "./siteNav";
-import { forecastCopy } from "../../copy/forecast.js";
+import * as forecastCopy from "../../copy/forecast.js";
 
 /*
  * The one hook left on the menu, and it draws nothing: e2e/site-menu.spec.ts

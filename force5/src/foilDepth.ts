@@ -17,7 +17,7 @@
  * as old as it is. Not for navigation.
  */
 import type { ExpressionSpecification } from "maplibre-gl";
-import { forecastCopy } from "../../copy/forecast.js";
+import * as forecastCopy from "../../copy/forecast.js";
 import { say } from "../../copy/fill.js";
 
 /**

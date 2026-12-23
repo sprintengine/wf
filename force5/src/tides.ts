@@ -3,7 +3,7 @@
 // above the station's own datum, which must be shown with every reading.
 import { distanceKm } from "./foilDepth";
 import { forecastUrl } from "./urls";
-import { forecastCopy } from "../../copy/forecast.js";
+import * as forecastCopy from "../../copy/forecast.js";
 import { say } from "../../copy/fill.js";
 
 export const TIDES_URL = "marine/tides.json";

@@ -1,5 +1,5 @@
 import { PALETTE, windColor } from "../force5/src/weather";
-import { mapGuideCopy } from "../copy/mapGuide";
+import * as mapGuideCopy from "../copy/mapGuide";
 
 /** The bar runs from calm to this, in knots: the storm stops past it are rare. */
 const TOP = 60;

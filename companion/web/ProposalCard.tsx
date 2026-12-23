@@ -2,7 +2,7 @@ import { Check, UserRound } from "lucide-react";
 import { Button } from "../../ui";
 import { riderSummary, type ProfileProposal } from "../shared/protocol";
 import type { ProposalStatus } from "./chat";
-import { assistantCopy } from "../../copy/assistant";
+import * as assistantCopy from "../../copy/assistant";
 import { fill } from "../../copy/fillNodes";
 
 /**

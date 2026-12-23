@@ -11,7 +11,7 @@
 import type { ReactNode } from "react";
 import { Heading } from "../../../ui";
 import { tv } from "../../../ui/tv";
-import { forumCopy } from "../../../copy/forum";
+import * as forumCopy from "../../../copy/forum";
 
 export const pageHeadStyles = tv({
   slots: {

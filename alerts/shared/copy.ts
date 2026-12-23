@@ -9,7 +9,7 @@
 import { compass } from "../../mcp/api/forecast.js";
 import { WEEKDAYS, type AlertMatch, type AlertRule, type Weekday } from "./protocol.js";
 import { hourLabel, WEEKDAY_SHORT, windowLabel } from "./time.js";
-import { alertsCopy } from "../../copy/alerts.js";
+import * as alertsCopy from "../../copy/alerts.js";
 import { say } from "../../copy/fill.js";
 
 export const stars = (n: number) => "★".repeat(Math.max(0, Math.min(5, Math.round(n))));

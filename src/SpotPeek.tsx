@@ -13,7 +13,7 @@ import { StarGlyphs } from "../ui/StarGlyphs";
 import { TidalDepthGlyph } from "./chartGlyphs";
 import type { PlaceHour } from "./ratings";
 import { clock } from "./strip";
-import { mapCopy } from "../copy/map";
+import * as mapCopy from "../copy/map";
 import { say } from "../copy/fill";
 
 /** A box on the screen, in CSS pixels from its top left corner. */

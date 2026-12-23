@@ -207,7 +207,7 @@ import {
   weekStart,
   type DayCard,
 } from "./report";
-import { spotCopy } from "../../../copy/spot";
+import * as spotCopy from "../../../copy/spot";
 import { fill } from "../../../copy/fillNodes";
 import { say } from "../../../copy/fill";
 

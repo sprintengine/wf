@@ -1,6 +1,6 @@
 /** Gust's expression, from what is going on. Pure. */
 
-import { assistantCopy } from "../../copy/assistant";
+import * as assistantCopy from "../../copy/assistant";
 export type GustMood =
   "idle" | "listening" | "thinking" | "success" | "error" | "stoked" | "asleep";
 

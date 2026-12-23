@@ -9,7 +9,7 @@ import type {
 } from "../force5/src/satelliteIndex";
 import type { SatelliteImage } from "../force5/src/WindMap";
 import { forecastUrl } from "../force5/src/urls";
-import { mapCopy } from "../copy/map";
+import * as mapCopy from "../copy/map";
 
 type Index = typeof import("../force5/src/satelliteIndex");
 

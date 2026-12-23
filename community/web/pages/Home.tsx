@@ -20,7 +20,7 @@ import {
   type FeedState,
 } from "../hooks";
 import { NEW_THREAD, QUERY, paths, routed } from "../router";
-import { forumCopy } from "../../../copy/forum";
+import * as forumCopy from "../../../copy/forum";
 import { say } from "../../../copy/fill";
 
 export const homeStyles = tv({

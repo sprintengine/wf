@@ -51,7 +51,7 @@ import { ledger, type Ledger } from "./ledger";
 import { RiderSwitch } from "./RiderSwitch";
 import { HOUR, clock, dayNames, dublinDate } from "./spot";
 import { useWidth } from "./useWidth";
-import { starsCopy } from "../../copy/stars";
+import * as starsCopy from "../../copy/stars";
 import { fill } from "../../copy/fillNodes";
 import { say } from "../../copy/fill";
 
@@ -864,7 +864,7 @@ function OtherTable() {
     <table className={s.table()} data-other-table>
       <thead>
         <tr>
-          <th className={s.th({ className: s.when() })}>{starsCopy.if}</th>
+          <th className={s.th({ className: s.when() })}>{starsCopy.ifWord}</th>
           <th className={s.th()}>{starsCopy.stars}</th>
         </tr>
       </thead>

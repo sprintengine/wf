@@ -8,7 +8,7 @@ import { Button } from "../../../ui";
 import { tv } from "../../../ui/tv";
 import type { Tag } from "../../shared/types";
 import { paths, routed } from "../router";
-import { forumCopy } from "../../../copy/forum";
+import * as forumCopy from "../../../copy/forum";
 
 export const tagPillsStyles = tv({
   slots: {

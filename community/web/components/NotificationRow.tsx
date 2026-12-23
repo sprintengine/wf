@@ -16,7 +16,7 @@ import type { PagedState } from "../hooks";
 import { paths, routed } from "../router";
 import { keepRanges } from "../thread";
 import { ago } from "./ThreadRow";
-import { forumCopy } from "../../../copy/forum";
+import * as forumCopy from "../../../copy/forum";
 import { say } from "../../../copy/fill";
 
 export const notificationRowStyles = tv({

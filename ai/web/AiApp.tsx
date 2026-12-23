@@ -35,7 +35,7 @@ import {
   type Assistant,
 } from "./install";
 import { startScene } from "./scene";
-import { aiCopy } from "../../copy/ai";
+import * as aiCopy from "../../copy/ai";
 import { fill } from "../../copy/fillNodes";
 
 const styles = tv({

@@ -44,7 +44,7 @@ import { windStop } from "../../../shared/web/windStops";
 import { Figure, StarGlyphs } from "../../../ui";
 import { RING, tv, type VariantProps } from "../../../ui/tv";
 import type { Spot } from "./NewThreadDialog";
-import { forumCopy } from "../../../copy/forum";
+import * as forumCopy from "../../../copy/forum";
 import { fill } from "../../../copy/fillNodes";
 import { say } from "../../../copy/fill";
 

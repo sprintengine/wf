@@ -58,7 +58,7 @@ import {
 } from "./strip";
 import TimeStrip from "./TimeStrip";
 import type { NightHours } from "../force5/src/prefs";
-import { mapCopy } from "../copy/map";
+import * as mapCopy from "../copy/map";
 import { fill } from "../copy/fillNodes";
 
 /** The night and the days: the middle of Ireland's. */

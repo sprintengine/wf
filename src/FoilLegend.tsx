@@ -73,7 +73,9 @@ export default function FoilLegend({
       ) : (
         <p className="foil-at">Loading the depths…</p>
       )}
-      <p className="foil-small fk-title">Depth of the water now</p>
+      <p className="foil-small fk-title">
+        Depth of the water at the time on the map
+      </p>
       <div
         className="fk-scale"
         aria-hidden="true"

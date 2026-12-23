@@ -2469,9 +2469,11 @@ export default function App() {
       <ul>
         <li>
           Wind on the map: {manifest?.modelName ?? "HARMONIE"}
-          {manifest ? `, updated ${runLabel(manifest.runTime)}` : ""}
+          {manifest
+            ? `, made from the weather at ${runLabel(manifest.runTime)}`
+            : ""}
           {handing
-            ? `. For later times: ${handing.modelName}, updated ${runLabel(handing.runTime)}`
+            ? `. For later times: ${handing.modelName}, made from the weather at ${runLabel(handing.runTime)}`
             : ""}
         </li>
         <li>Wind for your stars: {leadText(starsFromAt(rider.starsFrom))}</li>

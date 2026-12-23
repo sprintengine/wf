@@ -567,11 +567,12 @@ function WavesPart({
       {model === "ecmwf-wave" ? (
         <>
           <p>
-            The colours show the height of the bigger waves out at sea. The
-            number at each spot is different: it is how tall the front of a wave
-            will be when it reaches the beach. This forecast covers fifteen
-            days. It can&rsquo;t see small bays or headlands, so sheltered
-            places will be calmer than the map shows.
+            The colours show the height of the bigger waves out at sea. On the
+            Spot finder&rsquo;s map, the number at a spot is how tall the front
+            of a wave will be when it reaches the beach. On the full map, the
+            number at a spot is its stars. This forecast covers fifteen days. It
+            can&rsquo;t see small bays or headlands, so sheltered places will be
+            calmer than the map shows.
           </p>
           <p className="ip-small">
             Wave forecast &copy; ECMWF, CC BY 4.0. Do not rely on it for safety.
@@ -580,10 +581,11 @@ function WavesPart({
       ) : (
         <>
           <p>
-            The colours show the height of the bigger waves out at sea. The
-            number at each spot is different: it is how tall the front of a wave
-            will be when it reaches the beach. In a bay or behind a headland,
-            the sea can be calmer or rougher than the map shows.
+            The colours show the height of the bigger waves out at sea. On the
+            Spot finder&rsquo;s map, the number at a spot is how tall the front
+            of a wave will be when it reaches the beach. On the full map, the
+            number at a spot is its stars. In a bay or behind a headland, the
+            sea can be calmer or rougher than the map shows.
           </p>
           <p className="ip-small">
             Wave forecast &copy; Marine Institute, CC BY 4.0. Do not rely on it
@@ -697,7 +699,7 @@ function StarsPart({
           <Key mark={<StarGlyph size={22} />} name={`Your forecast: ${model}`}>
             Your stars and the Spot finder&rsquo;s map use this forecast.
             {then
-              ? ` It covers the first few days, and ${then} covers the days after that.`
+              ? ` When it runs out, we use ${then} for the days after that.`
               : ""}{" "}
             You can choose another one in Settings. The full map has its own
             choice, in Layers.

@@ -725,7 +725,7 @@ function ShelteredSection() {
       <div className={s.card()}>
         <h3 className={s.h3()}>Sheltered water</h3>
         <p className={s.note()}>
-          Waves from the open sea don&rsquo;t reach this spot. The only waves here are small ones made by the wind.
+          Waves from the open sea don&rsquo;t reach this spot. The only waves here are made by the wind, so strong wind can still make it rough.
         </p>
       </div>
     </section>

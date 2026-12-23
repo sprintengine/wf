@@ -167,7 +167,7 @@ const LEGENDS: Record<
       },
     ],
     spoken:
-      "Water depth now: sand colour is dry, pale blue is too shallow for your foil, and strong blue is 1 metre or deeper",
+      "Water depth at the time on the map: sand colour is dry, pale blue is too shallow for your foil, and strong blue is 1 metre or deeper",
   }),
 };
 

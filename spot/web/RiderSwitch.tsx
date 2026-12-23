@@ -170,7 +170,7 @@ export function RiderSwitch({
                 The wind and the stars use the {modelName(model)} forecast
                 {model === FALLBACK_MODEL
                   ? ""
-                  : `. It only covers the first few days, so we use ${modelName(FALLBACK_MODEL)} after that`}
+                  : `. It doesn’t cover all fifteen days, so we use ${modelName(FALLBACK_MODEL)} for the rest`}
                 .
               </>
             )}

@@ -462,9 +462,7 @@ export function SignInToReply() {
         onClick={auth.signIn}
         disabled={auth.provider === "none" || !auth.loaded}
         title={
-          auth.provider === "none"
-            ? "You can&rsquo;t sign in right now"
-            : undefined
+          auth.provider === "none" ? "You can’t sign in right now" : undefined
         }
       >
         <LogIn size={15} strokeWidth={1.75} aria-hidden="true" />
@@ -484,7 +482,7 @@ export function LockedNotice({ reason }: { reason: string | null }) {
         <span className={styles.gateText()}>
           <span className={styles.gateTitle()}>This thread is locked</span>
           <span className={styles.gateMeta()}>
-            {reason ?? "You can&rsquo;t reply to it."}
+            {reason ?? "You can’t reply to it."}
           </span>
         </span>
       </span>

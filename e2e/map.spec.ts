@@ -481,8 +481,12 @@ test("a failed or mislabelled model download leaves the old model on the map", a
   await page.route("**/weather/latest.json", (route) =>
     route.fulfill({ json: harmonie }),
   );
+  const mislabelled = page.waitForResponse("**/weather/latest.json");
   await chooseChartModel(page, "icon-eu");
-  await expect(page.locator(".frame-status")).toContainText("does not match");
+  await mislabelled;
+  await expect(page.locator(".frame-status")).toContainText(
+    "you are still seeing HARMONIE",
+  );
   await expectModel(page, "HARMONIE");
 });
 
@@ -590,7 +594,7 @@ test("a missing snapshot says what a rider can do, and an expired one is labelle
   );
   await page.clock.install({ time: new Date("2030-01-01T12:00:00Z") });
   await page.goto("/?map");
-  await expect(page.locator(".map-model")).toContainText("archived");
+  await expect(page.locator(".map-model")).toContainText("out of date");
 });
 
 test("reduced motion keeps the arrows still, and the time keys still work", async ({

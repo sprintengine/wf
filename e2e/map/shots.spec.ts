@@ -296,7 +296,7 @@ for (const { width, height } of [
       await page.clock.setFixedTime(new Date("2030-01-01T12:00:00Z"));
       await hideBasemap(page);
       await page.goto("/?map");
-      await expect(page.locator(".map-model")).toContainText("archived", {
+      await expect(page.locator(".map-model")).toContainText("out of date", {
         timeout: 30000,
       });
       await expect(page.locator(".spot-marker")).toHaveCount(149);

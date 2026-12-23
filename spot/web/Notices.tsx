@@ -113,8 +113,8 @@ export function SpotNotices({
         {warned && watered && " "}
         {watered && (
           <>
-            Bathing water notices from the EPA, as the council issued them (CC
-            BY 4.0), <Link href={BEACHES_PAGE}>the latest at beaches.ie</Link>.
+            Water quality notices from the EPA (CC BY 4.0),{" "}
+            <Link href={BEACHES_PAGE}>see the latest at beaches.ie</Link>.
           </>
         )}
       </p>

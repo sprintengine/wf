@@ -103,7 +103,6 @@ test("About the map names ECMWF as the wave model drawn", async ({ page }) => {
   await page.getByRole("tab", { name: "Waves" }).click();
   const part = page.locator("#map-info-waves");
   await expect(part).toContainText("ECMWF");
-  await expect(part).toContainText("30°W");
   await expect(part).not.toContainText("Irish Shelf SWAN");
 });
 

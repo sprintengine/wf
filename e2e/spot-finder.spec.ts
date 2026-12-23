@@ -545,7 +545,7 @@ test.describe("on a desktop", () => {
     await setHeart(page, true);
     const empty = page.locator("[data-finder-empty]");
     await expect(empty).toContainText(
-      "No favourites yet. Press the heart on a spot’s card to save it here",
+      "You have no favourites yet. To add one, press the heart on a spot.",
     );
     await expect(cards(page)).toHaveCount(0);
     // Its words hold the link to every place, so the foot does not repeat it.
@@ -800,7 +800,7 @@ test.describe("on a desktop", () => {
     ).toHaveAttribute("aria-pressed", "true");
     // The model: the rider's own, kept, as the spot page sets it.
     await filters(page)
-      .getByRole("group", { name: "Model for the stars" })
+      .getByRole("group", { name: "Forecast model for the stars" })
       .getByRole("button", { name: "ECMWF" })
       .click();
     await expect
@@ -1359,7 +1359,7 @@ test.describe("on a phone", () => {
     await heart(page).tap();
     await expect(heart(page)).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator("[data-finder-empty]")).toContainText(
-      "No favourites yet.",
+      "You have no favourites yet.",
     );
     await heart(page).tap();
     await expect(heart(page)).toHaveAttribute("aria-pressed", "false");

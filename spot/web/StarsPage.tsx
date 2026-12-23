@@ -2,7 +2,7 @@
  * "How the stars work", at /stars: the rating in figures, for the rider the
  * page is set to. The one model the stars come from, the rider's choice, and
  * the others as context only; the four numbers the stars come from (ours, or
- * the rider's own from Settings) and what a steady wind is worth on them;
+ * the rider's own from Settings) and how many stars a steady wind gets;
  * the gusts, read lighter; the five ways the wind meets a beach and what each
  * costs; the warnings that replace the stars; the dark; the wing; and one
  * hour from the live forecast worked through line by line. The arithmetic is
@@ -48,7 +48,7 @@ import { Heading, Link, NoticeMark, Skeleton, StarGlyphs, Tag } from "../../ui";
 import { MONO_LABEL, tv } from "../../ui/tv";
 import { SpotFrame } from "./Frame";
 import { ledger, type Ledger } from "./ledger";
-import { RiderSwitch, riderWords } from "./RiderSwitch";
+import { RiderSwitch } from "./RiderSwitch";
 import { HOUR, clock, dayNames, dublinDate } from "./spot";
 import { useWidth } from "./useWidth";
 
@@ -118,7 +118,7 @@ export default function StarsPage() {
       <main className={s.main()} ref={chartRef}>
         <Heading
           level="page"
-          lead="We rate every daylight hour out of five stars."
+          lead="Stars show you how good the wind will be for riding. One star is poor and five stars is the best."
         >
           How the stars work
         </Heading>
@@ -129,9 +129,8 @@ export default function StarsPage() {
               <StarGlyphs stars={3} potential={5} size={14} />
             </span>
             <span className="col-span-2">
-              Solid stars are the rating. Outlined stars are stars the steady
-              wind earned that the gusts or the shore took off, and nothing
-              else.
+              Count the filled stars. That is the rating. An empty star is one
+              we took off because of strong gusts or the wind&rsquo;s direction.
             </span>
           </li>
           <li className={s.glyph()}>
@@ -139,8 +138,7 @@ export default function StarsPage() {
               <StarGlyphs stars={1} potential={2} size={14} />
             </span>
             <span className="col-span-2">
-              A dot is a star out of reach: not even the steady wind alone would
-              have earned it.
+              A dot means the wind is too light or too strong to get that star.
             </span>
           </li>
           <li className={s.glyph()}>
@@ -148,8 +146,8 @@ export default function StarsPage() {
               <NoticeMark level="orange">Orange warning</NoticeMark>
             </span>
             <span className="col-span-2">
-              An orange or red Met &Eacute;ireann warning replaces the stars for
-              the hours it covers.
+              When Met &Eacute;ireann gives an orange or red weather warning, we
+              show the warning instead of stars.
             </span>
           </li>
           <li className={s.glyph()}>
@@ -157,8 +155,8 @@ export default function StarsPage() {
               <NoticeMark level="water">Water</NoticeMark>
             </span>
             <span className="col-span-2">
-              So does a bathing water prohibition or advice against bathing from
-              the EPA, at a beach near the spot.
+              When people are told not to swim at a beach near the spot, we show
+              this instead of stars.
             </span>
           </li>
           <li className={s.glyph()}>
@@ -168,65 +166,58 @@ export default function StarsPage() {
               Dark
             </span>
             <span className="col-span-2">
-              Hours in the dark are not rated: from sunset to sunrise they are
-              folded away, and draw no stars.
+              We don&rsquo;t give stars between sunset and sunrise.
             </span>
           </li>
         </ul>
 
         <section className={s.section()} aria-labelledby="forecast">
-          <Heading id="forecast">One forecast, your choice</Heading>
+          <Heading id="forecast">Which forecast we use</Heading>
           <p className={s.p()}>
-            Every hour is rated from the wind, gust and direction of the model
-            you pick, or from the blend of them all. Unless you pick another,
-            that is HARMONIE, Met &Eacute;ireann&rsquo;s 2 km model, as far as
-            its run reaches (about two and a half days). Past the end of any
-            model&rsquo;s run, ECMWF takes over, which runs fifteen days.
+            A forecast model is a computer program that predicts the weather. We
+            start you on HARMONIE, the one that Met &Eacute;ireann uses. It has
+            the most detail, but it only covers about two and a half days. For
+            the days after that we use ECMWF, which covers fifteen days.
           </p>
           <p className={s.p()}>
-            Your stars now come from{" "}
+            Your stars use{" "}
             <b className="font-semibold" data-stars-from-text>
               {leadText(starsFromAt(rider.starsFrom))}
             </b>
-            . Change the model above or in Settings: it is the same choice
-            everywhere.
+            . You can choose another model at the top of this page or in{" "}
+            {settings}. If you choose Blend, your stars use an average of all
+            the models.
           </p>
           <p className={s.p()}>
-            The other models are still shown, as faint ticks against your range
-            in each hour&rsquo;s card and as how far the models agree. They
-            never change the stars.
+            We also show you what the other models say. When they all agree, you
+            can trust the forecast more. They don&rsquo;t change your stars.
           </p>
         </section>
 
         <section className={s.section()} aria-labelledby="band">
           <Heading id="band">How much wind suits you</Heading>
           <p className={s.p()}>
-            The stars come from four numbers: too light, the two ends of the
-            sweet spot, and too much, in gusts. Ours are {OURS.wind.min},{" "}
-            {OURS.wind.sweetLow}&ndash;{OURS.wind.sweetHigh} and {OURS.wind.max}{" "}
-            knots, and everyone starts from them. Move them in {settings} and
-            the stars are your own.
+            The sweet spot is the wind that is just right for you. It gets five
+            stars. We start everyone on {OURS.wind.sweetLow} to{" "}
+            {OURS.wind.sweetHigh} knots. Under {OURS.wind.min} knots is too
+            light, and gusts over {OURS.wind.max} knots are too strong. You can
+            change these numbers in {settings}.
           </p>
           <BandTable rider={rider} />
           <p className={s.p()}>
-            A steady wind under too light gets no stars. At too light it gets
-            one, then a star a knot up to four; five through the sweet spot;
-            then fewer, down to one star 5 knots under too much, and none from 3
-            knots under it.
+            As the wind picks up, the stars go up until you reach the sweet
+            spot. When the wind gets stronger than that, they go down again.
           </p>
           <ScoreChart rider={rider} width={width} />
         </section>
 
         <section className={s.section()} aria-labelledby="gusts">
-          <Heading id="gusts">The gusts, read lighter</Heading>
+          <Heading id="gusts">Gusts</Heading>
           <p className={s.p()}>
-            The stars rate the steady wind, the average: it is what holds you up
-            on the foil. A gust past too much leaves the hour no stars at all,
-            not even outlined ones. Otherwise the gust is read {GUST_EASE_KN}{" "}
-            knots lighter, on the same scale as the steady wind, and if that is
-            worth fewer stars the hour takes the lower. The stars it loses that
-            way are drawn as outlines. There is nothing else to set for gusty
-            wind.
+            A gust is a short burst of stronger wind. Strong gusts make riding
+            harder, so they can take stars off. Gusts up to {GUST_EASE_KN} knots
+            above the average wind don&rsquo;t matter. If the gusts are too
+            strong for you, there are no stars at all.
           </p>
           <GustTable rider={rider} />
         </section>
@@ -234,60 +225,56 @@ export default function StarsPage() {
         <section className={s.section()} aria-labelledby="beach">
           <Heading id="beach">Wind direction</Heading>
           <p className={s.p()}>
-            What matters is the angle between the wind and the beach. Onshore
-            wind blows straight in from the sea. Offshore wind blows straight
-            out to sea, and that is the dangerous one: if you fall or break
-            something, it carries you away from land. The arrows show where each
-            wind would carry you.
+            Onshore wind blows from the sea to the beach. Offshore wind blows
+            from the beach out to sea. Offshore wind is dangerous: if you fall
+            in or something breaks, it pushes you away from land. The arrows
+            show where each wind would push you.
           </p>
           <Sectors width={width} />
           <ShoreTable rider={rider} />
           <p className={s.p()}>
-            Cross-offshore takes a star off unless you say otherwise: a drift
-            downwind takes you out, not in. Offshore is never: no stars in any
-            wind, for everyone, because we don&rsquo;t recommend going out in
-            it. The rest cost nothing unless you set them to in {settings}.
-            Stars the shore takes off are drawn as outlines.
+            Offshore wind never gets any stars, because we don&rsquo;t recommend
+            going out in it. Cross-offshore wind loses one star, because it
+            pushes you away from the beach at an angle. The other directions
+            don&rsquo;t lose any. You can change all of these except offshore in{" "}
+            {settings}.
           </p>
         </section>
 
         <section className={s.section()} aria-labelledby="off">
           <Heading id="off">What else changes the stars</Heading>
           <p className={s.p()}>
-            Only the warnings. Outlined stars only ever mean stars lost to the
-            gusts or the shore; everything else is shown beside the stars and
-            leaves them as they are.
+            Serious warnings replace the stars. Nothing else on this list
+            changes them.
           </p>
           <OtherTable />
           <p className={s.small()}>
-            Hover over or tap an hour&rsquo;s stars to see what it lost, and
-            why.
+            On a spot&rsquo;s page, tap any stars in the table to see why they
+            were given.
           </p>
         </section>
 
         <section className={s.section()} aria-labelledby="wing">
           <Heading id="wing">Which wing</Heading>
           <p className={s.p()}>
-            We suggest a wing size for every hour, from your weight. For an
-            80&nbsp;kg rider that is about 5.5&nbsp;m² at 15 knots, 4.5&nbsp;m²
+            We use your weight and the wind speed to suggest a wing size. If you
+            weigh 80&nbsp;kg, that is about 5.5&nbsp;m² at 15 knots, 4.5&nbsp;m²
             at 20 knots and 3&nbsp;m² at 30 knots.
           </p>
           <p className={s.p()}>
-            If you have told us which wings you own, we pick the smallest one
-            that is big enough. Your weight and your wings never change the
-            stars.
+            If you tell us which wings you own, we pick the smallest one that is
+            big enough. Your weight and your wings don&rsquo;t change the stars.
           </p>
         </section>
 
         <section className={s.section()} aria-labelledby="example">
           <Heading id="example">An example</Heading>
           <p className={s.p()}>
-            One hour from the live forecast, worked through step by step.
+            Here is how we worked out the stars for one real time in the
+            forecast.
           </p>
           <WorkedExample spotId={spotId} rider={rider} />
         </section>
-
-        <p className={s.small()}>wingfoil.ie star rating, version 7.</p>
       </main>
     </SpotFrame>
   );
@@ -358,7 +345,8 @@ function BandTable({ rider }: { rider: Rider }) {
         </tbody>
       </table>
       <p className={s.figures()}>
-        In knots, too much in gusts. Your weight does not move them.
+        All in knots. &ldquo;Too much&rdquo; is the strongest gust you are happy
+        with.
       </p>
     </>
   );
@@ -415,8 +403,8 @@ function ScoreChart({ rider, width }: { rider: Rider; width: number }) {
       maxStart - 8 - half,
     ),
   };
-  const whose = rider.custom ? "on your own numbers" : "on ours";
-  const label = `Stars for a steady wind, ${whose}: none below ${knots(band.min)} kn, one at ${knots(band.min)}, five from ${knots(band.sweetLow)} to ${knots(band.sweetHigh)} kn, one at ${knots(band.max - 5)} kn, none from ${knots(band.max - 3)}.`;
+  const whose = rider.custom ? "with your settings" : "with our settings";
+  const label = `Stars for each wind speed, ${whose}: none below ${knots(band.min)} kn, one at ${knots(band.min)}, five from ${knots(band.sweetLow)} to ${knots(band.sweetHigh)} kn, one at ${knots(band.max - 5)} kn, none from ${knots(band.max - 3)}.`;
   const at = (k: number) => Math.round(windStars(k, band));
   return (
     <svg
@@ -596,7 +584,7 @@ function GustTable({ rider }: { rider: Rider }) {
                         />
                         <span aria-hidden="true">
                           {rated.stars}
-                          {outlined > 0 && ` + ${outlined} outlined`}
+                          {outlined > 0 && ` + ${outlined} empty`}
                         </span>
                       </span>
                     </td>
@@ -608,8 +596,7 @@ function GustTable({ rider }: { rider: Rider }) {
         </tbody>
       </table>
       <p className={s.figures()}>
-        In knots, worked out as you read this, with no shore to take anything
-        off.
+        All in knots, before we take anything off for wind direction.
       </p>
     </>
   );
@@ -670,8 +657,8 @@ const SECTORS = [
  * column can wrap a cost but never ends a line on "−1".
  */
 function starsOff(off: number): string {
-  if (!off) return "none";
-  if (off >= NEVER) return "never";
+  if (!off) return "no change";
+  if (off >= NEVER) return "no stars";
   return `−${off} star${off === 1 ? "" : "s"}`;
 }
 
@@ -887,16 +874,13 @@ function ShoreTable({ rider }: { rider: Rider }) {
 function OtherTable() {
   const s = styles();
   const rows: [string, string][] = [
-    ["An orange or red Met Éireann warning", "replaced by the warning"],
-    ["A yellow warning", "shown, nothing off"],
-    [
-      "A bathing water prohibition or advice against bathing",
-      "replaced by the notice",
-    ],
-    ["Any other bathing water notice", "shown, nothing off"],
-    ["The models disagree", "nothing"],
-    ["How far upwind you can ride", "nothing"],
-    ["Your weight, or your wings", "nothing"],
+    ["An orange or red Met Éireann warning", "we show the warning instead"],
+    ["A yellow warning", "no change"],
+    ["People are told not to swim there", "we show the notice instead"],
+    ["Any other water quality notice", "no change"],
+    ["The forecast models disagree", "no change"],
+    ["How far upwind you can ride", "no change"],
+    ["Your weight or your wings", "no change"],
   ];
   return (
     <table className={s.table()} data-other-table>
@@ -942,7 +926,7 @@ function useExample(spotId: string, choice: StarsChoice | undefined): Example {
       if (!spot)
         return {
           kind: "none",
-          message: "No place to take an example from.",
+          message: "We can't show an example right now.",
         } as const;
       const now = Date.now();
       const from = Math.floor(now / HOUR) * HOUR;
@@ -959,7 +943,7 @@ function useExample(spotId: string, choice: StarsChoice | undefined): Example {
         live &&
         setState({
           kind: "none",
-          message: "The forecast could not be read just now.",
+          message: "We couldn't load the forecast. Try again in a few minutes.",
         }),
     );
     return () => {
@@ -1017,8 +1001,8 @@ function WorkedExample({ spotId, rider }: { spotId: string; rider: Rider }) {
   if (!picked)
     return (
       <p className={s.small()}>
-        There is no daylight hour with a forecast at {example.spot.name} in the
-        next two days to show.
+        There is no daytime forecast for {example.spot.name} in the next two
+        days, so we can&rsquo;t show an example.
       </p>
     );
   const { hour, result } = picked;
@@ -1039,8 +1023,8 @@ function WorkedExample({ spotId, rider }: { spotId: string; rider: Rider }) {
           size={14}
           label={starsText(result.rating)}
         />{" "}
-        on the <Link href={spotHref(example.spot.id)}>spot page</Link>. Stars:{" "}
-        {riderWords(rider)}.
+        See the full forecast for{" "}
+        <Link href={spotHref(example.spot.id)}>{example.spot.name}</Link>.
       </p>
     </>
   );

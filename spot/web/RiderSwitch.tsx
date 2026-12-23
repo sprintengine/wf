@@ -69,14 +69,6 @@ function Fold({ open }: { open: boolean }) {
 export const weightText = (rider: Rider) =>
   `${rider.weightKg === null ? "~" : ""}${rider.weightKg ?? ESTIMATE_WEIGHT_KG} kg`;
 
-/** "Ours", or "Your own": whose stars rate the hours, after "Stars:". */
-export const starsWhose = (rider: Pick<Rider, "custom">) =>
-  rider.custom ? "Your own" : "Ours";
-
-/** "Ours · ~80 kg", or "Your own · 80 kg": who the stars are for, after "Stars:". */
-export const riderWords = (rider: Rider) =>
-  `${starsWhose(rider)} · ${weightText(rider)}`;
-
 export function RiderSwitch({
   rider,
   onChange,
@@ -103,9 +95,9 @@ export function RiderSwitch({
     <div className={s.base()} role="group" aria-labelledby={`${panel}-for`}>
       <p className={s.line()}>
         <span id={`${panel}-for`} className={s.whose()} data-stars-whose>
-          {rider.custom ? "Your own stars" : "Our stars"}
+          {rider.custom ? "Stars set by you" : "Our standard stars"}
         </span>
-        , from{" "}
+        , using{" "}
         <Button
           variant="link"
           size="sm"
@@ -118,10 +110,12 @@ export function RiderSwitch({
           <span data-stars-from-summary>{modelName(model)}</span>
           <Fold open={fold === "stars"} />
           <span className="sr-only">
-            {fold === "stars" ? ": close the models" : ": the model"}
+            {fold === "stars"
+              ? ": close the list of forecast models"
+              : ": choose a forecast model"}
           </span>
         </Button>
-        . Wings sized for{" "}
+        . Wing sizes are for{" "}
         <Button
           variant="link"
           size="sm"
@@ -135,7 +129,9 @@ export function RiderSwitch({
           {rider.wings.length > 0 && <span>· {rider.wings.join(", ")} m²</span>}
           <Fold open={open} />
           <span className="sr-only">
-            {open ? ": close the weight and wings" : ": weight and wings"}
+            {open
+              ? ": close your weight and wings"
+              : ": change your weight and wings"}
           </span>
         </Button>
         . Change the stars in{" "}
@@ -165,19 +161,17 @@ export function RiderSwitch({
           <p className={s.note()}>
             {model === BLEND_MODEL ? (
               <>
-                The wind and the stars are the blend of every model, each
-                weighted by how good it is that far ahead. The map draws{" "}
+                The wind and the stars are an average of all the forecast
+                models. The more accurate ones count for more. The map shows{" "}
                 {modelName(DEFAULT_MODEL)}.
               </>
             ) : (
               <>
-                The wind and the stars are {modelName(model)}&rsquo;s own
-                forecast
+                The wind and the stars use the {modelName(model)} forecast
                 {model === FALLBACK_MODEL
-                  ? ", "
-                  : `, and ${modelName(FALLBACK_MODEL)}'s past the end of its run, `}
-                here and on the map. The other models are shown beside it, and
-                never change the stars.
+                  ? ""
+                  : `. It doesn’t cover all fifteen days, so we use ${modelName(FALLBACK_MODEL)} for the rest`}
+                .
               </>
             )}
           </p>
@@ -187,7 +181,7 @@ export function RiderSwitch({
         <div id={panel} className={s.base()}>
           <div className={s.fields()}>
             <label className={s.field()}>
-              <span className={s.label()}>Weight kg</span>
+              <span className={s.label()}>Weight (kg)</span>
               <TextInput
                 type="number"
                 inputMode="numeric"
@@ -204,7 +198,7 @@ export function RiderSwitch({
               />
             </label>
             <label className={s.field()}>
-              <span className={s.label()}>Your wings m²</span>
+              <span className={s.label()}>Your wings (m²)</span>
               <TextInput
                 type="text"
                 inputMode="decimal"
@@ -223,8 +217,8 @@ export function RiderSwitch({
             </label>
           </div>
           <p className={s.note()}>
-            They size the wing for each hour and never change the stars. Kept on
-            this device, and on the map too.
+            We use these to suggest a wing size. They don&rsquo;t change the
+            stars. They are saved on this device.
           </p>
         </div>
       )}

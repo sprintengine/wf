@@ -100,7 +100,7 @@ test("with no current forecast published the page still works, and says so", asy
   });
   const panel = await layers(page);
   await expect(panel.locator('[data-layer-note="currents"]')).toHaveText(
-    "No current forecast is published just now.",
+    "There is no currents forecast right now. Try again later.",
     { timeout: 20000 },
   );
   expect(errors).toEqual([]);

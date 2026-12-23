@@ -24,8 +24,8 @@
 //              offshore is never, for everyone, and cannot be changed.
 //
 // Two numbers per hour, both out of five:
-//   potential  what the steady wind alone is worth to this rider
-//   stars      what is left once the gusts and the shore have their say
+//   potential  the stars that the steady wind alone would get for this rider
+//   stars      the stars that are left after the gusts and the shore take theirs
 // `stars` never exceeds `potential`; the stars between them are drawn as
 // outlines, and only ever stand for stars lost to the gusts or the shore.
 // The rider's weight and wings never move a star.
@@ -494,11 +494,12 @@ function session(windKn: number, band: WindBand): SessionKind {
 
 /** What each shore angle is like, said when it costs a star. */
 const SHORE_REASON: Record<ShoreAngle, string> = {
-  onshore: "Onshore: slow to get out through the chop.",
-  "cross-on": "Cross-onshore: the wind brings you back to the beach.",
-  cross: "Cross-shore: the wind runs along the beach.",
-  "cross-off": "Cross-offshore: a drift downwind takes you out, not in.",
-  offshore: "Offshore wind: we don't recommend going out in it.",
+  onshore: "Onshore wind: it is harder to get out through the waves.",
+  "cross-on": "Cross-onshore wind: it pushes you back towards the beach.",
+  cross: "Cross-shore wind: it blows along the beach.",
+  "cross-off": "Cross-offshore wind: it pushes you away from the beach.",
+  offshore:
+    "Offshore wind: it blows out to sea. We don't recommend going out in it.",
 };
 
 const starWord = (n: number) => `${n} star${n === 1 ? "" : "s"}`;
@@ -551,7 +552,7 @@ export function rateHour(
   const kind = session(mean, band);
   if (gustsOverLimit(hour.gustKn, rider))
     return none(kind === "too-strong" ? kind : "too-gusty", [
-      "Gusts over your limit",
+      "The gusts are too strong for you.",
     ]);
 
   const wind = windStars(mean, band);
@@ -559,14 +560,15 @@ export function rateHour(
   const gust = gustStars(hour.gustKn, band);
   if (gust < wind && Math.round(gust) === 0)
     return none(kind === "too-strong" ? kind : "too-gusty", [
-      "Gusts over your limit",
+      "The gusts are too strong for you.",
     ]);
   const afterGust = clamp(Math.round(Math.min(wind, gust)), 0, potential);
   const stars = Math.max(0, afterGust - cost);
   const lost = { gusts: potential - afterGust, shore: afterGust - stars };
 
   const reasons: string[] = [];
-  if (lost.gusts) reasons.push(`Gusts: ${starWord(lost.gusts)} off.`);
+  if (lost.gusts)
+    reasons.push(`Strong gusts: ${starWord(lost.gusts)} taken off.`);
   if (angle && lost.shore) reasons.push(SHORE_REASON[angle]);
 
   return {

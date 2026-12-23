@@ -170,9 +170,9 @@ export function WarningNotices({
               {item.in_force_now && " · now"}
               {" · "}
               {item.replaces_ratings ? (
-                <strong className={s.effect()}>no stars for these hours</strong>
+                <strong className={s.effect()}>no stars at these times</strong>
               ) : (
-                "stars still shown"
+                "does not change the stars"
               )}
             </Notice>
           </li>

@@ -140,7 +140,7 @@ function SpotRoute({ id }: { id: string | null }) {
           <Empty
             as="h1"
             alert
-            title="The forecast could not be loaded"
+            title="We couldn’t load the forecast"
             icon={<CloudOff size={24} strokeWidth={1.75} />}
             actions={
               <>
@@ -151,14 +151,14 @@ function SpotRoute({ id }: { id: string | null }) {
                   Try again
                 </Button>
                 <Button variant="quiet" href="/spot">
-                  All places
+                  All spots
                 </Button>
               </>
             }
           >
             <p className="m-0">
-              Check your connection. If it is fine, the latest forecast is late
-              reaching us, so try again in a few minutes.
+              Check your internet connection. If it is working, try again in a
+              few minutes.
             </p>
           </Empty>
         </main>
@@ -170,14 +170,14 @@ function SpotRoute({ id }: { id: string | null }) {
               alone on its last line is worse than one that never names it. */}
           <Empty
             as="h1"
-            title="No riding place at this address"
+            title="We couldn’t find this spot"
             icon={<MapPin size={24} strokeWidth={1.75} />}
             actions={
               <>
                 {/* As the missing page's: the way on filled, the chart
                     quiet beside it. */}
                 <Button variant="primary" href="/spot">
-                  All places
+                  All spots
                 </Button>
                 <Button variant="quiet" href={CHART_HREF}>
                   Chart
@@ -190,7 +190,7 @@ function SpotRoute({ id }: { id: string | null }) {
               <span className={s.address()}>“{state.id}”</span>.{" "}
               {state.candidates.length
                 ? "Did you mean one of these?"
-                : "It may have been renamed."}
+                : "Its name may have changed."}
             </p>
             {state.candidates.length > 0 && (
               <Rows className={s.candidates()}>
@@ -276,7 +276,7 @@ function SpotIndex({ spots }: { spots: readonly RidingSpot[] }) {
   }, [spots]);
   return (
     <main className={s.main()}>
-      <Heading level="page" lead={`${spots.length} riding places, by county.`}>
+      <Heading level="page" lead={`${spots.length} spots, listed by county.`}>
         Spot forecasts
       </Heading>
       <div className={s.index()}>

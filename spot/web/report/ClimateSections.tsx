@@ -259,7 +259,7 @@ function monthLabel(i: number, column: number) {
   return column >= 44 ? MONTHS[i].slice(0, 3) : MONTHS[i][0];
 }
 
-/** How often it blows each band of wind, month by month. */
+/** How often the wind is this strong, for each month. */
 function WindMonths({ months, bands, least }: { months: number[][]; bands: string[]; least: string }) {
   const [ref, width] = useWidth<HTMLDivElement>(600);
   // Room above the tallest month for its figure, and no more.
@@ -270,7 +270,7 @@ function WindMonths({ months, bands, least }: { months: number[][]; bands: strin
   const bar = Math.min(34, col * 0.66);
   return (
     <div ref={ref}>
-      <svg className={s.chart()} width={width} height={PLOT_H} aria-label="How often it blows each band of wind, month by month">
+      <svg className={s.chart()} width={width} height={PLOT_H} aria-label="How often the wind is this strong, for each month">
         {[0.25, 0.5, 0.75].filter((v) => v < top).map((v) => (
           <g key={v}>
             <line x1={AXIS_L} x2={width} y1={y(v)} y2={y(v)} className={GRID} />
@@ -591,7 +591,7 @@ function WindSection({ climate, units }: { climate: Climate; units: Units }) {
       <div className={s.pair()}>
         <div className={s.card()}>
           <div className={s.cardTop()}>
-            <h3 className={s.h3()}>How often it blows {least} or more</h3>
+            <h3 className={s.h3()}>How often the wind is {least} or more</h3>
           </div>
           <WindMonths months={climate.wind.months} bands={bands} least={least} />
           <Legend items={parts} />
@@ -632,8 +632,8 @@ function WavesSection({ climate }: { climate: Climate }) {
               <div>
                 <h3 className={s.h3()}>Wave height</h3>
                 <p className={s.note()}>
-                  The whole sea, wind waves and swell together. Bar: from 1 in 10 to 9 in 10 of the readings. Line: the
-                  middle one.
+                  The bar shows the usual range for each month. The line in the middle is a typical day. This counts all
+                  waves, big and small.
                 </p>
               </div>
             </div>
@@ -658,8 +658,8 @@ function WavesSection({ climate }: { climate: Climate }) {
             <div>
               <h3 className={s.h3()}>Days a month with each swell</h3>
               <p className={s.note()}>
-                The swell alone, not the wind&rsquo;s own waves, on days it lasts 6 hours or more. Period: the time between
-                its waves, on average. The longer it is, the more power they carry.
+                Swell is waves that have travelled from far away. The seconds are the time between one wave and the next.
+                More seconds means more powerful waves. We count days when the swell lasts 6 hours or more.
               </p>
             </div>
             <Segmented
@@ -678,8 +678,8 @@ function WavesSection({ climate }: { climate: Climate }) {
             <div>
               <h3 className={s.h3()}>How big each swell is</h3>
               <p className={s.note()}>
-                The swell alone, each day by its typical size. Bar: from 1 in 10 to 9 in 10 of those days. Line: the
-                middle day. Number: days a month.
+                The bar shows the usual range of swell heights. The line in the middle is a typical day. The number is how
+                many days a month have this swell.
               </p>
             </div>
           </div>
@@ -705,8 +705,8 @@ function WavesSection({ climate }: { climate: Climate }) {
         </div>
       </div>
       <p className={s.credit()}>
-        Waves at the wave model&rsquo;s point {waves.km.toFixed(1)} km from the spot, {waves.years[0]} to {waves.years[1]};
-        wind {climate.wind.years[0]} to{" "}
+        Waves are for a place {waves.km.toFixed(1)} km from the spot, from {waves.years[0]} to {waves.years[1]}. Wind is
+        from {climate.wind.years[0]} to{" "}
         {climate.wind.years[1]}. {climate.credit}.
       </p>
     </section>
@@ -725,8 +725,7 @@ function ShelteredSection() {
       <div className={s.card()}>
         <h3 className={s.h3()}>Sheltered water</h3>
         <p className={s.note()}>
-          The open sea&rsquo;s waves don&rsquo;t reach here, so there is no swell to count. What waves there are, the
-          wind raises on the spot: the wind above says how often.
+          Waves from the open sea don&rsquo;t reach this spot. The only waves here are made by the wind, so strong wind can still make it rough.
         </p>
       </div>
     </section>

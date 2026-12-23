@@ -1,6 +1,6 @@
 /**
  * One hour's stars worked through line by line, for "How the stars work":
- * whose four numbers rate it, what the steady wind is worth on them, what the
+ * whose four numbers rate it, how many stars the steady wind gets, what the
  * gusts and the shore take off, down to the solid stars, or none at all for a
  * gust past too much or a wind the rider never rides. It restates rateHour's
  * arithmetic (force5/src/stars.ts) so every step can be shown with its
@@ -10,7 +10,6 @@
  * nothing off; so is the wing, which never moves a star.
  */
 import {
-  GUST_EASE_KN,
   NEVER,
   SHORE_LABEL,
   directionCost,
@@ -49,7 +48,7 @@ export interface LedgerHour {
   agreement: Agreement | null;
 }
 
-const minus = (value: number) => (value === 0 ? "none" : `−${value}`);
+const minus = (value: number) => (value === 0 ? "no change" : `−${value}`);
 const one = (value: number) => value.toFixed(1);
 const knots = (value: number) => String(Number(value.toFixed(1)));
 
@@ -60,8 +59,8 @@ export const fourNumbers = (band: WindBand) =>
 /** The stars an hour comes to, as the ledger's total says them. */
 const totalText = (stars: number, potential: number) =>
   potential > stars
-    ? `${stars} solid, ${potential - stars} outlined`
-    : `${stars} solid`;
+    ? `${stars} of 5, ${potential - stars} taken off`
+    : `${stars} of 5`;
 
 /** Null in the dark or without wind, as rateHour is. */
 export function ledger(
@@ -74,12 +73,12 @@ export function ledger(
   const band = windBand(rider);
   const { windKn, gustKn } = hour;
   const wing = {
-    what: "Wing, which never moves a star",
+    what: "Suggested wing size",
     figure: `${rating.wing.own ?? rating.wing.recommended} m²`,
   };
   const lines: LedgerLine[] = [
     {
-      what: rider.custom ? "Your own stars" : "Ours",
+      what: rider.custom ? "Your wind settings" : "Our wind settings",
       figure: fourNumbers(band),
     },
   ];
@@ -91,38 +90,35 @@ export function ledger(
   const angle = facing === null ? null : shoreAngle(hour.from, facing);
   const cost = angle ? directionCost(rider, angle) : 0;
   const shoreLine = (figure: string): LedgerLine => {
-    const off = Math.round(
-      Math.abs(((((hour.from - facing!) % 360) + 540) % 360) - 180),
-    );
     return {
-      what: `Wind ${SHORE_LABEL[angle!]}, ${off}° from straight onshore`,
+      what: `Wind direction: ${SHORE_LABEL[angle!]}`,
       figure,
     };
   };
 
   // A wind the rider never rides, offshore always: no stars, not even
   // outlined ones, whatever the wind.
-  if (angle && cost >= NEVER) return none(shoreLine("never"));
+  if (angle && cost >= NEVER) return none(shoreLine("no stars"));
 
   // A gust past too much: no stars, not even outlined ones.
   if (gustsOverLimit(gustKn, rider))
     return none({
-      what: `Gusts to ${one(gustKn!)} kn, past too much (${knots(band.max)} kn)`,
+      what: `Gusts of ${one(gustKn!)} kn, over your limit of ${knots(band.max)} kn`,
       figure: "no stars",
     });
 
   const wind = windStars(windKn, band);
   const potential = Math.round(wind);
   lines.push({
-    what: `Steady wind ${one(windKn)} kn`,
-    figure: `${wind.toFixed(1)}, so ${potential}`,
+    what: `Average wind of ${one(windKn)} kn`,
+    figure: `${potential} star${potential === 1 ? "" : "s"}`,
   });
 
   const gust = gustStars(gustKn, band);
   // A gust so strong it leaves nothing, read lighter or not: no stars.
   if (gust < wind && Math.round(gust) === 0)
     return none({
-      what: `Gusts to ${one(gustKn!)} kn: nothing left`,
+      what: `Gusts of ${one(gustKn!)} kn, too strong`,
       figure: "no stars",
     });
   const afterGust = Math.min(
@@ -130,10 +126,7 @@ export function ledger(
     Math.max(0, Math.round(Math.min(wind, gust))),
   );
   lines.push({
-    what:
-      gustKn === null
-        ? "No gusts forecast"
-        : `Gusts to ${one(gustKn)} kn, read ${GUST_EASE_KN} kn lighter: ${one(gustKn - GUST_EASE_KN)} kn`,
+    what: gustKn === null ? "No gust forecast" : `Gusts of ${one(gustKn)} kn`,
     figure: minus(potential - afterGust),
   });
 
@@ -141,19 +134,19 @@ export function ledger(
   else
     lines.push({
       what: "We don't know which way this beach faces",
-      figure: "none",
+      figure: "no change",
     });
 
   // Context, not a cost: the stars are the one model's own.
   if (hour.agreement === "low")
     lines.push({
-      what: "The models disagree: shown, never counted",
-      figure: "none",
+      what: "The forecast models disagree",
+      figure: "no change",
     });
   else if (hour.agreement === "moderate")
     lines.push({
-      what: "The models differ a little: shown, never counted",
-      figure: "none",
+      what: "The forecast models differ a little",
+      figure: "no change",
     });
 
   // Taken off in rateHour's order: the gusts, then the shore.

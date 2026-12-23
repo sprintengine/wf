@@ -90,7 +90,7 @@ test("a spot page is a spot report: the name, now, the week, one graph, and the 
   // wind, the waves, the tide and the weather.
   const hero = page.locator("[data-hero]");
   await expect(hero.locator("[data-next-window]")).toContainText(
-    "Next good window",
+    "Next good time to go",
   );
   for (const card of ["wind", "waves", "tide", "weather"])
     await expect(hero.locator(`[data-card-${card}]`)).toBeVisible();
@@ -123,7 +123,7 @@ test("a spot page is a spot report: the name, now, the week, one graph, and the 
   await expect(page.locator("[data-readout]")).toHaveCount(0);
   // The spot's own notes, and the small print.
   await expect(page.getByRole("heading", { name: "The spot" })).toBeVisible();
-  await expect(page.getByText(/not a safety statement/)).toBeVisible();
+  await expect(page.getByText(/Forecasts can be wrong/)).toBeVisible();
   // Two faces: Fraunces for the name, Inter for the rest.
   const faces = await page.evaluate(() => ({
     name: getComputedStyle(document.querySelector("h1")!).fontFamily,
@@ -613,7 +613,7 @@ test("an unknown spot says so and offers what it may have meant", async ({
   // a link checker does not keep it; the page is the app all the same.
   const missing = await page.goto("/spot/brandon-bay");
   expect(missing?.status()).toBe(404);
-  await expect(page.getByText("No riding place at this address")).toBeVisible({
+  await expect(page.getByText("We couldn’t find this spot")).toBeVisible({
     timeout: 30000,
   });
   await expect(page.getByText("“brandon-bay”")).toBeVisible();
@@ -634,7 +634,9 @@ test("a map link to a spot that does not exist says so", async ({ page }) => {
     timeout: 30000,
   });
   const status = page.locator(".frame-status");
-  await expect(status).toContainText("Spot not found: “does-not-exist”.");
+  await expect(status).toContainText(
+    "We couldn’t find a spot called “does-not-exist”.",
+  );
   await expect(chosenPlace(page)).toHaveCount(0);
   await status.getByRole("button", { name: "Dismiss" }).click();
   await expect(status).toHaveCount(0);
@@ -755,22 +757,24 @@ test("How the stars work draws the four numbers, the gusts, the shore sectors an
     "−1\u00a0star",
   );
   await expect(shore.locator("tr", { hasText: "150–180°" })).toContainText(
-    "never",
+    "no stars",
   );
-  await expect(shore.locator("tr", { hasText: "0–30°" })).toContainText("none");
+  await expect(shore.locator("tr", { hasText: "0–30°" })).toContainText(
+    "no change",
+  );
   // No levels, no gusty-wind setting, no wing that costs a star.
   await expect(page.locator("main")).not.toContainText(
     /Learning|Advanced|very gusty|loses a star/,
   );
   await expect(page.locator("[data-other-table]")).toContainText(
-    "Your weight, or your wings",
+    "Your weight or your wings",
   );
   await expect(
     page.locator("main [data-settings-link]").first(),
   ).toHaveAttribute("href", "/?settings");
   const ledger = page.locator("[data-ledger]");
-  await expect(ledger).toContainText("Steady wind");
-  await expect(ledger).toContainText(/Rating(no stars|\d solid)/);
+  await expect(ledger).toContainText("Average wind");
+  await expect(ledger).toContainText(/Rating(no stars|\d of 5)/);
   expect(errors).toEqual([]);
 });
 
@@ -931,7 +935,7 @@ test("with no current published, the current's band says so", async ({
   await page.goto("/spot/brandon");
   await expect(heading(page)).toBeVisible({ timeout: 30000 });
   await expect(page.locator("[data-current-note]")).toHaveText(
-    "No current forecast is published just now",
+    "There is no currents forecast right now",
   );
   await expect(page.locator('[data-band="current"]')).toHaveCount(0);
 });
@@ -1086,19 +1090,17 @@ test("below the spot: the wind and the waves through the year, with their figure
   await expect(
     page.getByRole("heading", { name: "The waves through the year" }),
   ).toBeVisible();
-  await expect(year).toContainText("How often it blows 12 kn or more");
+  await expect(year).toContainText("How often the wind is 12 kn or more");
   await expect(year).toContainText(
     "Generated using E.U. Copernicus Marine Service Information",
   );
   // Every figure says what it is: the whole sea's height, the swell alone, and where it was read.
-  await expect(year).toContainText(
-    "The whole sea, wind waves and swell together",
-  );
+  await expect(year).toContainText("This counts all waves, big and small");
   await expect(page.locator("[data-climate-candles]")).toContainText(
-    "Bar: from 1 in 10 to 9 in 10 of those days",
+    "The bar shows the usual range of swell heights",
   );
   await expect(year).toContainText(
-    /Waves at the wave model’s point \d+\.\d km from the spot/,
+    /Waves are for a place \d+\.\d km from the spot/,
   );
   // A month's column answers a hover with its figures.
   await page
@@ -1140,7 +1142,7 @@ test("sheltered water says the open sea's waves do not reach it, rather than sho
   const sheltered = page.locator("[data-climate-sheltered]");
   await expect(sheltered).toContainText("Sheltered water");
   await expect(sheltered).toContainText(
-    "The open sea’s waves don’t reach here",
+    "Waves from the open sea don’t reach this spot",
   );
   await expect(page.locator("[data-climate-waves]")).toHaveCount(0);
 });
@@ -1264,7 +1266,7 @@ test("the next good window takes the page to its best hour, and the cards follow
   await expect(heading(page)).toBeVisible({ timeout: 30000 });
   const next = page.locator("[data-next-window]");
   // The first run of hours with three stars or more, its best stars as pips.
-  await expect(next).toContainText("Next good window");
+  await expect(next).toContainText("Next good time to go");
   await expect(next).toContainText(/\w{3} \d{2}:00–\d{2}:00/);
   const best = Number(
     await next.locator("[data-stars]").getAttribute("data-stars"),

@@ -624,8 +624,10 @@ describe("the header's shore", () => {
         kind: "unknown",
         text: FACING_UNKNOWN,
       });
-    expect(FACING_UNKNOWN).toBe("Facing unknown: rated on the wind alone");
-    expect(shoreWords(null, false)).toBe("facing unknown: the wind alone");
+    expect(FACING_UNKNOWN).toBe(
+      "We don't know which way this beach faces, so the stars only use the wind speed",
+    );
+    expect(shoreWords(null, false)).toBe("beach direction not known");
     expect(shoreWords("cross-off", false)).toBe("cross-offshore");
   });
 });

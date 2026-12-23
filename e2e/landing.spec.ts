@@ -31,11 +31,11 @@ test.describe("the landing page", () => {
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto("/?welcome");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-      "The wing foil forecast for Ireland. Every model, free.",
+      "The wing foil forecast for Ireland. Every forecast, free.",
     );
     await expect(page.getByRole("heading", { level: 2 })).toHaveText([
       "Find the best spots nearest to you.",
-      "Configure your preferred conditions.",
+      "Choose the wind you like.",
       "See how deep the water is, at every hour of the tide.",
       "All of it is free.",
     ]);

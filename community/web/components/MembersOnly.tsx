@@ -60,7 +60,10 @@ export function MembersOnly({ what, children }: MembersOnlyProps) {
           community is open to everyone.
         </p>
       ) : (
-        <p>Reading needs no account. This page is a member’s own.</p>
+        <p>
+          You need to sign in to see this page. You can read everything else
+          without an account.
+        </p>
       )}
     </Empty>
   );

@@ -81,9 +81,9 @@ export async function wavesAt(
       view: null,
       note:
         time < first
-          ? `The wave map starts at ${when(first)}.`
+          ? `The wave forecast starts at ${when(first)}.`
           : time > reach
-            ? `The wave map reaches ${when(reach)}; not this hour.`
+            ? `The wave forecast ends at ${when(reach)}.`
             : found.note,
       reach,
     };

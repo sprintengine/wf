@@ -305,7 +305,7 @@ describe("S4: the stars, as the dock and the spot page rate an hour", () => {
         }),
       );
     const markup = view({ now: { stars: 3, potential: 4 } });
-    expect(markup).toContain('aria-label="3 of 5 stars, 4 on the wind alone"');
+    expect(markup).toContain('aria-label="3 of 5 stars, 1 taken off"');
     expect(markup).not.toContain("Best today");
     const dark = view({ now: null });
     expect(dark).toContain(">dark<");

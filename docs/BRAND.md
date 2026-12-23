@@ -53,7 +53,11 @@ rounded-surface`). A hairline (`border-line`) divides rows, and only
    works." No riddles, puns, wordplay, metaphors, clipped or poetic phrasing,
    and no jargon a newcomer would not know (no "MCP", "server", "blend",
    "model run" in a sentence a rider reads). Read every line aloud: if it
-   needs a second read, rewrite it plainer. British and Irish spelling.
+   needs a second read, rewrite it plainer. British and Irish spelling. Stars
+   show how good the wind will be. An hour never "gets", "loses" or "is worth"
+   stars, and there is no "steady wind alone", "past its run" or "reading".
+   An error says what the rider can do, and its technical cause goes to the
+   console.
 
 ## Two themes
 

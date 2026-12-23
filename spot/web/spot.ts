@@ -203,7 +203,8 @@ export function shoreSummary(facing: number | null): string | null {
 }
 
 /** What the header says where a beach's facing is not known. */
-export const FACING_UNKNOWN = "Facing unknown: rated on the wind alone";
+export const FACING_UNKNOWN =
+  "We don't know which way this beach faces, so the stars only use the wind speed";
 
 /**
  * What a spot's header says of its shore: the facing and the winds it wants,
@@ -230,11 +231,7 @@ export const shoreWords = (
   shore: ShoreAngle | null,
   onWater: boolean,
 ): string | null =>
-  shore
-    ? SHORE_LABEL[shore]
-    : onWater
-      ? null
-      : "facing unknown: the wind alone";
+  shore ? SHORE_LABEL[shore] : onWater ? null : "beach direction not known";
 
 // ---- wind -------------------------------------------------------------------
 

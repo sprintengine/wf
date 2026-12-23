@@ -333,7 +333,7 @@ describe("S1: Following", () => {
     );
     expect(out).toContain("Nothing followed yet");
     expect(out).toContain(
-      "Start a thread or reply to one, and it is kept here.",
+      "When you start a thread or reply to one, you will see it here.",
     );
     expect(out).toContain(
       "You follow no channels yet. Press Follow at the top of any channel",

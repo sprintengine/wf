@@ -138,9 +138,7 @@ for (const phone of [true, false]) {
     await expect(
       page.getByRole("img", { name: "5 out of 5" }).first(),
     ).toBeVisible();
-    await expect(
-      page.getByRole("heading", { name: "Particulars" }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Details" })).toBeVisible();
     // How to buy safely, in a quiet notice: its one sign, and no puffin.
     const advice = page.getByRole("complementary", { name: "Buying safely" });
     await expect(advice).toContainText("never send a deposit");

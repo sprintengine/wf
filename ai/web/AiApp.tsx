@@ -341,9 +341,9 @@ export function AiStage({ section = false }: { section?: boolean }) {
           <Phone />
         </div>
         <p className="ai-sub ai-reveal" data-scene="sub">
-          Ask the AI app you already use where to ride this weekend. It reads
-          the same forecast as the chart: wind, gusts, tide and every spot's
-          stars.
+          Ask the AI app you already use where to ride this weekend. It uses
+          the same forecast as our map, with wind, gusts, tide and stars for
+          every spot.
         </p>
         <div className="ai-apps">
           <ul className="ai-list ai-reveal" data-scene="list">

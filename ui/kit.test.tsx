@@ -1985,7 +1985,7 @@ describe("the chart's own primitives", () => {
 
   it("StarGlyphs draws five places: solid, faded, then dots", () => {
     const markup = html(<StarGlyphs stars={3} potential={4} />);
-    expect(markup).toContain('aria-label="3 of 5 stars, 4 on the wind alone"');
+    expect(markup).toContain('aria-label="3 of 5 stars, 1 taken off"');
     expect(markup.match(/<path/g)).toHaveLength(4);
     expect(markup.match(/<circle/g)).toHaveLength(1);
     const narrow = html(
@@ -2025,7 +2025,7 @@ describe("the chart's own primitives", () => {
   it("StarGlyphs leaves the dark unrated, at the width of a rated hour", () => {
     const dark = html(<StarGlyphs stars={null} />);
     const lit = html(<StarGlyphs stars={0} />);
-    expect(dark).toContain('aria-label="Dark: not rated"');
+    expect(dark).toContain('aria-label="No stars at night"');
     expect(dark).not.toMatch(/<path|<circle/);
     expect(dark.match(/width="(\d+)"/)?.[1]).toBe(
       lit.match(/width="(\d+)"/)?.[1],

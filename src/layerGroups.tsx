@@ -100,7 +100,7 @@ export function layerSwitches({
   return [
     {
       id: "wind-particles",
-      name: "Particles",
+      name: "Moving wind lines",
       on: wind.particles,
       press: () => onWind({ ...wind, particles: !wind.particles }),
     },
@@ -109,7 +109,7 @@ export function layerSwitches({
     part("depths", "Depths"),
     {
       id: "focus-loupe",
-      name: "Loupe round your spot",
+      name: "Compass round your spot",
       on: focusStyle === "loupe",
       press: () => onFocusStyle(focusStyle === "loupe" ? "off" : "loupe"),
     },

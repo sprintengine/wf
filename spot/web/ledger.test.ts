@@ -69,18 +69,18 @@ describe("the worked example's ledger", () => {
       DEFAULT_RIDER,
     )!;
     expect(worked.lines).toEqual([
-      { what: "Ours", figure: "11 · 15–22 · 35 kn" },
-      { what: "Steady wind 20.0 kn", figure: "5.0, so 5" },
+      { what: "Our wind settings", figure: "11 · 15–22 · 35 kn" },
+      { what: "Average wind of 20.0 kn", figure: "5 stars" },
       {
-        what: "Gusts to 30.0 kn, read 5 kn lighter: 25.0 kn",
+        what: "Gusts of 30.0 kn",
         figure: "−1",
       },
       {
-        what: "Wind cross-onshore, 45° from straight onshore",
-        figure: "none",
+        what: "Wind direction: cross-onshore",
+        figure: "no change",
       },
-      { what: "Rating", figure: "4 solid, 1 outlined", total: true },
-      { what: "Wing, which never moves a star", figure: "4.5 m²" },
+      { what: "Rating", figure: "4 of 5, 1 taken off", total: true },
+      { what: "Suggested wing size", figure: "4.5 m²" },
     ]);
     expect([worked.stars, worked.potential]).toEqual([4, 5]);
   });
@@ -93,19 +93,19 @@ describe("the worked example's ledger", () => {
     )!;
     expect(worked.lines.slice(2)).toEqual([
       {
-        what: "Gusts to 24.0 kn, read 5 kn lighter: 19.0 kn",
-        figure: "none",
+        what: "Gusts of 24.0 kn",
+        figure: "no change",
       },
       {
-        what: "Wind cross-offshore, 135° from straight onshore",
+        what: "Wind direction: cross-offshore",
         figure: "−1",
       },
       {
-        what: "The models differ a little: shown, never counted",
-        figure: "none",
+        what: "The forecast models differ a little",
+        figure: "no change",
       },
-      { what: "Rating", figure: "4 solid, 1 outlined", total: true },
-      { what: "Wing, which never moves a star", figure: "4.5 m²" },
+      { what: "Rating", figure: "4 of 5, 1 taken off", total: true },
+      { what: "Suggested wing size", figure: "4.5 m²" },
     ]);
   });
 
@@ -117,7 +117,10 @@ describe("the worked example's ledger", () => {
     )!;
     expect([worked.stars, worked.potential]).toEqual([0, 0]);
     expect(worked.lines.slice(1, 3)).toEqual([
-      { what: "Gusts to 36.0 kn, past too much (35 kn)", figure: "no stars" },
+      {
+        what: "Gusts of 36.0 kn, over your limit of 35 kn",
+        figure: "no stars",
+      },
       { what: "Rating", figure: "no stars", total: true },
     ]);
   });
@@ -130,7 +133,7 @@ describe("the worked example's ledger", () => {
     )!;
     expect([worked.stars, worked.potential]).toEqual([0, 0]);
     expect(worked.lines.slice(1, 3)).toEqual([
-      { what: "Wind offshore, 180° from straight onshore", figure: "never" },
+      { what: "Wind direction: offshore", figure: "no stars" },
       { what: "Rating", figure: "no stars", total: true },
     ]);
   });
@@ -142,12 +145,10 @@ describe("the worked example's ledger", () => {
       { weightKg: 95, wings: [], custom: CUSTOM },
     )!;
     expect(worked.lines[0]).toEqual({
-      what: "Your own stars",
+      what: "Your wind settings",
       figure: "13 · 16–20 · 28 kn",
     });
-    expect(worked.lines.map((line) => line.what)).toContain(
-      "Gusts to 27.0 kn, read 5 kn lighter: 22.0 kn",
-    );
+    expect(worked.lines.map((line) => line.what)).toContain("Gusts of 27.0 kn");
     expect(worked.stars).toBe(
       rateHour(
         { windKn: 18, gustKn: 27, from: 135, daylight: true },

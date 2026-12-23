@@ -133,13 +133,12 @@ export function useSpotForecast(
         if (current) setState(next);
       },
       (error: unknown) => {
+        console.error(error);
         if (current)
           setState({
             kind: "error",
             message:
-              error instanceof Error
-                ? error.message
-                : "The forecast could not be read.",
+              "We couldn't load the forecast.",
           });
       },
     );

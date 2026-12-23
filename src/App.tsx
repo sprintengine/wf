@@ -789,14 +789,14 @@ export default function App() {
             if (at === tries.length - 1 || controller.signal.aborted) throw e;
           }
         }
-        throw new Error("No model to open on.");
+        throw new Error("No forecast could be loaded.");
       })(),
       // Started by the page's head on a map URL (force5/src/boot.ts).
       (
         takeEarly(spotsUrl) ??
         fetch(spotsUrl, { signal: controller.signal, cache: "no-cache" })
       ).then(async (r) => {
-        if (!r.ok) throw new Error("The riding places could not be loaded.");
+        if (!r.ok) throw new Error("The spots could not be loaded.");
         return r.json();
       }),
     ])
@@ -1033,7 +1033,7 @@ export default function App() {
     }
     setFrameError("");
     setModelError("");
-    setModelNotice(`Updated to the ${runLabel(next.runTime)} run.`);
+    setModelNotice("The forecast has been updated.");
   };
 
   /* ---- past the reader's run, the run that covers the hour ---- */
@@ -1161,7 +1161,8 @@ export default function App() {
         ).catch(() => null);
         if (!current()) return;
         if (swap) return own ? commitRun(swap) : commitHandover(swap);
-        setFrameError(e.message);
+        console.error(e);
+        setFrameError("We couldn’t load the forecast for this time.");
       });
     return () => controller.abort();
     // The reader's run as well as the drawn one: a newer run of theirs swapped
@@ -1221,8 +1222,9 @@ export default function App() {
       setFrame(next.frame);
     } catch (e) {
       if (!controller.signal.aborted) {
+        console.error(e);
         setModelError(
-          `Could not switch to ${MODELS.find((m) => m.id === id)?.name}. ${manifest.modelName} is still shown. ${e instanceof Error ? e.message : ""}`,
+          `We couldn’t load the ${MODELS.find((m) => m.id === id)?.name} forecast, so you are still seeing ${manifest.modelName}. Try again in a few minutes.`,
         );
         failed?.(manifest.model);
       }
@@ -1563,7 +1565,7 @@ export default function App() {
     waveModel,
   );
   const wavesLine = waves.view
-    ? `Shown: the waves at ${dayShort(waves.view.time)} ${clock(waves.view.time)}.`
+    ? `Showing the waves at ${clock(waves.view.time)} on ${dayShort(waves.view.time)}.`
     : waves.note;
   // Past the frames' reach the field draws nothing, and the legend says how
   // far it goes, quietly ("Sky map to Wed").
@@ -1575,14 +1577,12 @@ export default function App() {
     fieldShown === "tide" && foilFar
       ? FOIL_ZOOM_LEGEND
       : fieldShown === "weather" && !rain.view && past(rain.reach)
-        ? `Sky map to ${dayShort(rain.reach!)}`
+        ? `No weather after ${dayShort(rain.reach!)}`
         : fieldShown === "waves" && !waves.view && past(waves.reach)
-          ? `Wave map to ${dayShort(waves.reach!)}`
+          ? `No waves after ${dayShort(waves.reach!)}`
           : null;
   const rainLine = rain.view
-    ? `Shown: the rain ${dayShort(rain.view.from)} ${clock(rain.view.from)} to ${clock(rain.view.to)}${
-        rain.view.to - rain.view.from > 3600000 ? ", per hour" : ""
-      }.`
+    ? `Showing the rain from ${clock(rain.view.from)} to ${clock(rain.view.to)} on ${dayShort(rain.view.from)}.`
     : rain.note;
   // Read from the stylesheet only once the layer is wanted.
   const foilPalette = useMemo(
@@ -2468,22 +2468,18 @@ export default function App() {
     <>
       <ul>
         <li>
-          Wind: {manifest?.modelName ?? "HARMONIE"} on the map
-          {manifest ? ` (${runLabel(manifest.runTime)} run)` : ""}
-          {handing
-            ? `, ${handing.modelName} (${runLabel(handing.runTime)} run) at the hours it does not reach`
+          Wind on the map: {manifest?.modelName ?? "HARMONIE"}
+          {manifest
+            ? `, made from the weather at ${runLabel(manifest.runTime)}`
             : ""}
-          ; the stars rate one model&rsquo;s own forecast, the one you picked:{" "}
-          {leadText(starsFromAt(rider.starsFrom))} past the end of its run. The
-          blend of {prefs.blendModels.length} models is context beside them and
-          moves no star
+          {handing
+            ? `. For later times: ${handing.modelName}, made from the weather at ${runLabel(handing.runTime)}`
+            : ""}
         </li>
-        <li>Depths: EMODnet Bathymetry, metres below chart datum</li>
+        <li>Wind for your stars: {leadText(starsFromAt(rider.starsFrom))}</li>
+        <li>Sea depths: EMODnet Bathymetry</li>
         {foilState.manifest && (
-          <li>
-            Tidal depth: {foilState.manifest.attribution} Heights above LAT
-            against the tide predictions below.
-          </li>
+          <li>Water depth near the shore: {foilState.manifest.attribution}</li>
         )}
         <li>
           Coast and places: ©{" "}
@@ -2500,7 +2496,7 @@ export default function App() {
           </a>
         </li>
         <li>
-          Waves, finest first, each taking over where the one before ends:{" "}
+          Waves:{" "}
           {WAVE_SOURCE_PREFERENCE.flatMap((id) =>
             waveModels().filter((model) => model.id === id),
           )
@@ -2508,53 +2504,54 @@ export default function App() {
             .join("; ")}
         </li>
         <li>
-          Tides: Marine Institute predictions (CC BY 4.0); in Northern Ireland,
-          wingfoil.ie&rsquo;s own from the Environment Agency&rsquo;s tide
-          gauges (Open Government Licence v3.0) and the EOT20 ocean tide model
-          (DGFI-TUM, CC BY 4.0)
+          Tides: Marine Institute (CC BY 4.0). In Northern Ireland we work them
+          out from the Environment Agency&rsquo;s tide gauges (Open Government
+          Licence v3.0) and EOT20 (DGFI-TUM, CC BY 4.0)
         </li>
         {liveOn && (
           <li>
-            Live wind: measured at Met Éireann&rsquo;s weather stations
-            (contains Met Éireann data, CC BY 4.0) and the Marine
-            Institute&rsquo;s weather buoys (weather buoy data © Marine
-            Institute, CC BY 4.0), hourly, as each network publishes it
+            Live wind: Met Éireann&rsquo;s weather stations (contains Met
+            Éireann data, CC BY 4.0) and the Marine Institute&rsquo;s weather
+            buoys (weather buoy data © Marine Institute, CC BY 4.0)
           </li>
         )}
         {layers.rain && (
           <li>
-            Rain: Deutscher Wetterdienst&rsquo;s ICON-EU model (CC BY 4.0), the
-            rain in each hour, and NOAA&rsquo;s GFS past its three days
+            Rain: Deutscher Wetterdienst&rsquo;s ICON-EU (CC BY 4.0) for the
+            first three days, then NOAA&rsquo;s GFS
           </li>
         )}
         {layers.currents && (
           <li>
-            Currents: the Marine Institute&rsquo;s NE Atlantic ROMS model (CC BY
-            4.0), and channels&rsquo; tidal streams from published pilotage
-            guides; a rough guide, not for safety
+            Currents: the Marine Institute&rsquo;s NE Atlantic model (CC BY 4.0)
+            and published sailing guides. This is a rough guide, so do not rely
+            on it for safety
           </li>
         )}
         <li>
-          Satellite imagery and intertidal heights:{" "}
-          {satellite.attribution ?? SATELLITE_ATTRIBUTION}
+          Satellite photos: {satellite.attribution ?? SATELLITE_ATTRIBUTION}
         </li>
         <li>
-          Places: Fáilte Ireland (CC BY 4.0), OpenStreetMap (ODbL) and linked
-          guides; not verified launches
+          Spots: Fáilte Ireland (CC BY 4.0), OpenStreetMap (ODbL) and linked
+          guides. We have not checked every spot, so check that you can launch
+          there
         </li>
       </ul>
       <p className="ip-small">
-        A model cannot see every headland. Check{" "}
+        Forecasts can be wrong, especially near hills and headlands. Check{" "}
         <a href="https://www.met.ie/warnings" target="_blank" rel="noreferrer">
           Met Éireann warnings
         </a>{" "}
-        and the water before you go. Not for navigation.
+        and look at the water before you go out. Do not use this map for
+        navigation.
       </p>
     </>
   );
 
   const missingStatus =
-    missingSpot === null ? null : `Spot not found: “${missingSpot}”.`;
+    missingSpot === null
+      ? null
+      : `We couldn’t find a spot called “${missingSpot}”.`;
   const status = pendingModel
     ? `Loading ${MODELS.find((m) => m.id === pendingModel)?.name}…`
     : modelError || modelNotice
@@ -2768,7 +2765,7 @@ export default function App() {
       spots={spots}
       onPick={pickFound}
       describe={describeFound}
-      describeLabel="At the hour shown"
+      describeLabel="At the time shown"
       // A spot picked here is flown to and chosen on the map, not opened.
       enterLabel="Enter shows it on the map"
       folded={folded}
@@ -3116,7 +3113,7 @@ export default function App() {
             <Empty
               as="h1"
               alert
-              title="The forecast could not be loaded"
+              title="We couldn’t load the forecast"
               icon={<CloudOff size={24} strokeWidth={1.75} />}
               actions={
                 <>
@@ -3124,14 +3121,14 @@ export default function App() {
                     Try again
                   </Button>
                   <Button variant="quiet" href="/spot">
-                    All places
+                    All spots
                   </Button>
                 </>
               }
             >
               <p className="m-0">
-                Check your connection. If it is fine, the latest forecast is
-                late reaching us, so try again in a few minutes.
+                Check your internet connection. If it is working, try again in a
+                few minutes.
               </p>
             </Empty>
           </main>
@@ -3393,15 +3390,15 @@ export default function App() {
                   scrub bar's top edge, in their own layout: never a frame
                   behind it (map.css). */}
                   <div className="map-print" data-map-wall>
-                    <InfoPop label="Sources and small print" wide>
+                    <InfoPop label="Where our data comes from" wide>
                       {sources}
                     </InfoPop>
                     {/* The model drawn, by name, and the way to choose
                     another: pressed, the platform's own list of the chart's
                     models. */}
                     <Select
-                      aria-label="The chart's wind model"
-                      title="The chart's wind model"
+                      aria-label="Forecast model for the map"
+                      title="Forecast model for the map"
                       value={prefs.chartModel}
                       onChange={(event) => {
                         if (isChartModel(event.target.value))
@@ -3441,16 +3438,16 @@ export default function App() {
                               {reachNote}
                               <span className="map-model-more">
                                 {" "}
-                                · no wind drawn
+                                · no wind forecast
                               </span>
                             </>
                           ) : (
                             (manifest?.modelName ?? "")
                           )}
                           {staleness === "expired"
-                            ? " · archived"
+                            ? " · out of date"
                             : staleness === "stale"
-                              ? " · older run"
+                              ? " · not the latest"
                               : ""}
                           <ChevronDown
                             size={11}

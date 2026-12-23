@@ -147,7 +147,7 @@ describe("satellite", () => {
 
   it("writes the panel's tides one way, both figures in the key's form", () => {
     expect(satelliteTidesLine(ireland.stations[1])).toBe(
-      "Tide in the images at Galway: high ≈4.3 m, low ≈0.9 m",
+      "Tide height in the photos, at Galway: high ≈4.3 m, low ≈0.9 m",
     );
   });
 });

@@ -275,7 +275,7 @@ test("the map's credits name both networks while the readings are shown", async 
   const info = page.getByRole("dialog", { name: "About the map" });
   await info.getByRole("tab", { name: "Sources & credits" }).click();
   await expect(info.getByRole("tabpanel")).toContainText(
-    /Live wind: measured at Met Éireann.s weather stations \(contains Met Éireann data, CC BY 4\.0\) and the Marine Institute.s weather buoys \(weather buoy data © Marine Institute, CC BY 4\.0\)/,
+    /Live wind: Met Éireann.s weather stations \(contains Met Éireann data, CC BY 4\.0\) and the Marine Institute.s weather buoys \(weather buoy data © Marine Institute, CC BY 4\.0\)/,
   );
   // And the wind's part says what the gold pills are.
   await info.getByRole("tab", { name: "Wind & gusts" }).click();

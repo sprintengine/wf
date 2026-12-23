@@ -477,7 +477,7 @@ test.describe("a first visit, with no favourites", () => {
 /** How many spots the map shows, as the note after a capped list says. */
 const inView = async (page: Page) =>
   Number(
-    /(\d+) spots in view/.exec(
+    /(\d+) spots on this part of the map/.exec(
       (await page
         .locator("[data-finder-more]")
         .textContent({ timeout: 1000 })
@@ -675,7 +675,7 @@ test.describe("with the heart off, the list follows the map beside it", () => {
     await wholeChart(page);
     await expect(cards(page)).toHaveCount(30);
     await expect(page.locator("[data-finder-more]")).toHaveText(
-      "149 spots in view, the best 30 here. Zoom in for the rest.",
+      "There are 149 spots on this part of the map. This list shows the best 30. Zoom in to see the rest.",
     );
     const shown = await seen(page);
     expect(shown).toBeGreaterThan(2);

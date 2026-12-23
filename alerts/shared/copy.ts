@@ -65,7 +65,7 @@ export function calledOffCopy(
 ): Copy {
   return {
     title: `Off: ${spotName} ${matchWindow(told)}`,
-    body: `No longer ${stars(rule.minStars)} or better. The forecast moved on.`,
+    body: `The forecast has changed. It is now below ${stars(rule.minStars)}.`,
   };
 }
 

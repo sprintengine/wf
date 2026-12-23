@@ -136,9 +136,9 @@ test("a spot page lists its warnings, and orange and red stand in for the stars"
     tomorrow(12),
   );
   // What a warning does to the stars, on the warning itself.
-  await expect(items.nth(0)).toContainText("no stars for these hours");
-  await expect(items.nth(1)).toContainText("no stars for these hours");
-  await expect(items.nth(2)).toContainText("stars still shown");
+  await expect(items.nth(0)).toContainText("no stars at these times");
+  await expect(items.nth(1)).toContainText("no stars at these times");
+  await expect(items.nth(2)).toContainText("does not change the stars");
   await expect(items.nth(2)).not.toContainText("no stars");
   // No capital chip, no coloured bar down the side.
   await expect(panel).not.toContainText(/ORANGE|YELLOW|RED\b/);
@@ -190,7 +190,7 @@ test("a spot page lists its warnings, and orange and red stand in for the stars"
     .getByRole("tooltip")
     .filter({ hasText: "Met Éireann warning." });
   await expect(tip).toContainText(
-    "Orange wind warning: no stars while it is in force.",
+    "Orange wind warning: there are no stars while this warning lasts.",
   );
   await shot(page, "spot-page-orange-hour");
   await page.keyboard.press("Escape");
@@ -277,7 +277,7 @@ for (const { width, height } of [
         panel.locator("[data-warning-headline]").filter({ hasText: name }),
       ).toHaveText(name);
     await expect(panel).not.toContainText("Status Yellow");
-    await expect(panel.getByText(/stars still shown/)).toHaveCount(4);
+    await expect(panel.getByText(/does not change the stars/)).toHaveCount(4);
     // None takes the stars, so two show and the other two fold behind
     // "more".
     const more = page.locator("[data-notices-more]");

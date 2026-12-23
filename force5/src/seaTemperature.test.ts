@@ -313,9 +313,9 @@ describe("waterText", () => {
     expect(waterText(null, 13.6)).toEqual({
       measured: false,
       value: "~14 °C",
-      detail: "model, not measured",
+      detail: "forecast, not measured",
       short: "model",
-      label: "Water about 14 °C, the model's skin temperature, not measured",
+      label: "Water about 14 °C, a forecast, not measured",
     });
   });
 

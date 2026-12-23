@@ -113,7 +113,7 @@ for (const [width, height] of [
     // none focused.
     await expect(chosen(page)).toHaveCount(0);
     await expect(
-      page.getByRole("region", { name: "Forecast time, for the whole chart" }),
+      page.getByRole("region", { name: "Forecast time for the map" }),
     ).toBeVisible();
     await expect(scrubBar(page).locator("[data-curve], .sb-stars")).toHaveCount(
       0,
@@ -358,7 +358,7 @@ for (const [width, height] of [
     await openMap(page);
     // The chart's time alone at its foot: no spot chosen.
     await expect(
-      page.getByRole("region", { name: "Forecast time, for the whole chart" }),
+      page.getByRole("region", { name: "Forecast time for the map" }),
     ).toBeVisible({ timeout: 30000 });
     await expect(chosen(page)).toHaveCount(0);
     await expect(page.locator(".spot-marker.sel")).toHaveCount(0);

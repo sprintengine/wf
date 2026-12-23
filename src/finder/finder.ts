@@ -432,7 +432,7 @@ export const todayRow = (
   byTime?: ReadonlyMap<number, number>,
 ) => dayRow(strip, place, irishDate(now), now, byTime);
 
-/** The stars an hour is worth, or null for one with none to give (dark, unrated). */
+/** The stars that an hour gets, or null for one that is not rated (in the dark). */
 export const starsAt = (hour: PlaceHour | null | undefined): number | null =>
   hour?.rating ? hour.rating.stars : null;
 

@@ -155,7 +155,7 @@ const LEGENDS: Record<
       { unit: "Rain", stops: rainStops(), marks: ["0.1", "8+ mm/h"] },
     ],
     spoken:
-      "Sky: black at night, grey under cloud, yellow where it is clear. Rain over it in blues, faint at 0.1 millimetres an hour, strong at 8 and over",
+      "Sky: black at night, grey under cloud, yellow where it is clear. Blue is rain, and darker blue is heavier rain",
   }),
   // The water over the shallows at this hour's tide, and where it has dried.
   tide: () => ({
@@ -167,7 +167,7 @@ const LEGENDS: Record<
       },
     ],
     spoken:
-      "Depth of water at this hour's tide: sand where it has dried, pale blue while too shallow for a mast, strong blue from 1 metre, fading out past 6 metres",
+      "Water depth at the time on the map: sand colour is dry, pale blue is too shallow for your foil, and strong blue is 1 metre or deeper",
   }),
 };
 

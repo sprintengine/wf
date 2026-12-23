@@ -127,7 +127,7 @@ describe("a riding place's Current row", () => {
     );
     expect(row).toEqual({
       columns: [],
-      note: "No current model reaches this spot",
+      note: "There is no currents forecast for this spot",
       model: null,
     });
   });
@@ -139,7 +139,7 @@ describe("a riding place's Current row", () => {
       { id: "brandon", lat: 52.27, lon: -10.08 },
       [hourAt(30), hourAt(31)],
     );
-    expect(row.note).toBe("The current forecast does not reach these hours");
+    expect(row.note).toBe("There is no currents forecast for these times");
   });
 
   it("and when no current forecast is published", async () => {
@@ -149,9 +149,9 @@ describe("a riding place's Current row", () => {
       { id: "brandon", lat: 52.27, lon: -10.08 },
       AXIS,
     );
-    expect(spot.note).toBe("No current forecast is published just now");
+    expect(spot.note).toBe("There is no currents forecast right now");
     const point = await pointCurrentRow(52.3, -10.05, AXIS);
-    expect(point.note).toBe("No current forecast is published just now");
+    expect(point.note).toBe("There is no currents forecast right now");
   });
 });
 
@@ -183,7 +183,7 @@ describe("a tapped point's Current row", () => {
     const row = await pointCurrentRow(53.5, -6.2, AXIS);
     expect(row).toEqual({
       columns: [],
-      note: "No current model reaches this point",
+      note: "There is no currents forecast for this place",
       model: null,
     });
     expect(

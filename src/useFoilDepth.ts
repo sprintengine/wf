@@ -22,7 +22,7 @@ export interface FoilDepthState {
 
 const EMPTY: FoilDepthState = { manifest: null, tides: {}, error: null };
 const TIDE_ERROR =
-  "Tide predictions are unavailable, so the depths cannot follow the tide.";
+  "We couldn't load the tides, so we can't show the water depth.";
 
 /**
  * An area's archive, as an absolute URL: under the index's `base` on the data
@@ -66,11 +66,8 @@ export function useFoilDepth(
       })
       .catch((e: unknown) => {
         if (controller.signal.aborted) return;
-        setState({
-          ...EMPTY,
-          error:
-            e instanceof Error ? e.message : "Tidal depth is unavailable.",
-        });
+        console.error(e);
+        setState({ ...EMPTY, error: "We couldn't load the water depth." });
       });
     return () => controller.abort();
   }, [enabled, loaded]);

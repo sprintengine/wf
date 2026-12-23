@@ -133,7 +133,7 @@ export async function rainAt(from: number, to: number): Promise<RainAt> {
   if (!known.length)
     return {
       view: null,
-      note: "No rain forecast is published just now.",
+      note: "There is no weather forecast right now. Try again later.",
       reach: null,
     };
   const reaches = known
@@ -149,8 +149,10 @@ export async function rainAt(from: number, to: number): Promise<RainAt> {
       view: null,
       note:
         starts.length && to < Math.min(...starts)
-          ? `The rain map starts at ${when(Math.min(...starts))}.`
-          : `The rain map reaches ${reach === null ? "no hour" : when(reach)}; not this hour.`,
+          ? `The weather forecast starts at ${when(Math.min(...starts))}.`
+          : reach === null
+            ? "There is no weather forecast for this time."
+            : `The weather forecast ends at ${when(reach)}.`,
       reach,
     };
   const { run, frames: shown } = source;
@@ -180,7 +182,7 @@ export async function rainAt(from: number, to: number): Promise<RainAt> {
   } catch {
     return {
       view: null,
-      note: "This hour's rain could not be read.",
+      note: "We couldn't load the weather for this time.",
       reach,
     };
   }

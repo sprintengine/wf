@@ -20,13 +20,13 @@ export const noticeWords = (item: Pick<WaterItem, "restriction" | "beach">) =>
 
 /**
  * The restriction in two or three words, where it stands in for the stars
- * (the Your stars card): "Bathing prohibited", "Advice not to bathe".
+ * (the Your stars card): "Swimming banned", "Advice not to swim".
  */
 export function restrictionShort(item: Pick<WaterItem, "restriction">) {
   const words = item.restriction.toLowerCase();
-  if (/prohibit/.test(words)) return "Bathing prohibited";
-  if (/advi[cs]e/.test(words)) return "Advice not to bathe";
-  return "Bathing restricted";
+  if (/prohibit/.test(words)) return "Swimming banned";
+  if (/advi[cs]e/.test(words)) return "Advice not to swim";
+  return "Swimming restricted";
 }
 
 /**
@@ -85,7 +85,7 @@ export function WaterNotices({
             {item.replaces_ratings ? (
               <strong className={s.effect()}>no stars while it lasts</strong>
             ) : (
-              "stars still shown"
+              "does not change the stars"
             )}
           </Notice>
         </li>

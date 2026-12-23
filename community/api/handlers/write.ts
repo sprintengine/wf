@@ -96,7 +96,7 @@ export function writeRoutes(r: Router, deps: LiveDeps) {
     const seen = new Set<string>();
     return keys.map((key, position) => {
       if (!keyBelongsTo(key, UPLOAD_PREFIX, userId))
-        fail(400, "invalid", "A photo upload key was not issued to you.", {
+        fail(400, "invalid", "That photo could not be attached. Upload it again.", {
           photoKeys: key,
         });
       if (seen.has(key))
@@ -140,7 +140,7 @@ export function writeRoutes(r: Router, deps: LiveDeps) {
       fail(
         409,
         "archived",
-        "This channel is archived and takes no new threads.",
+        "This channel is closed, so you can't start a thread here.",
       );
     // Staff are made by hand, so a caller with no row yet is not one.
     if (

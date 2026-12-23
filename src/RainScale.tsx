@@ -56,7 +56,7 @@ export function RainScale() {
   return (
     <SwatchScale
       data-rain-key
-      label="Rain scale, millimetres in the hour: faint blue at 0.1, deepening through 0.5, 1, 2 and 4, strong at 8 and over; nothing where it is dry"
+      label="Rain in millimetres an hour: pale blue is light rain, and darker blue is heavier rain, up to 8 or more. There is no blue where it is dry"
       unit="mm/h"
       steps={RAIN_KEY_MM.map((mm) => ({
         colour: SWATCH[mm],

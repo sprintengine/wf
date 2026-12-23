@@ -72,9 +72,9 @@ export const COAST_GLOW_OPACITY = 0.9;
 export const COAST_GLOW_FADE_FROM = 8.9;
 
 /** Beside the layer's name, while the chart is out past FOIL_MIN_ZOOM: not a fault. */
-export const FOIL_ZOOM_NOTE = "Zoom in for this hour's depths.";
+export const FOIL_ZOOM_NOTE = "Zoom in to see the water depth.";
 /** The same in the map's legend, quietly, as its other notes are: no full stop. */
-export const FOIL_ZOOM_LEGEND = "Zoom in for this hour's depths";
+export const FOIL_ZOOM_LEGEND = "Zoom in to see the water depth";
 
 /**
  * How far above the floor the deep colour fades in, in metres: the edge of
@@ -747,8 +747,8 @@ const one = (m: number) => (Math.round(m * 10) / 10).toFixed(1);
  */
 export function levelLine(tide: number, station: string, sea?: number) {
   return sea === undefined
-    ? `tide ${one(tide)} m above LAT at ${station}`
-    : `water ${one(tide)} m above LAT behind the weir (tide ${one(sea)} m at ${station})`;
+    ? `tide ${one(tide)} m at ${station}`
+    : `water level ${one(tide)} m here (tide ${one(sea)} m at ${station})`;
 }
 
 /**
@@ -779,24 +779,24 @@ export function foilReadout(
   const at =
     sea === undefined
       ? `at ${clock} (tide ${one(tide)} m at ${station})`
-      : `at ${clock} (water ${one(tide)} m above LAT behind the weir; tide ${one(sea)} m at ${station})`;
-  if (z === null) return `Not in the water at any tide ${at}.`;
+      : `at ${clock} (water level ${one(tide)} m here, tide ${one(sea)} m at ${station})`;
+  if (z === null) return "This is dry land, even at high tide.";
   if (z === "deep")
-    return `More than ${-floor} m deep at the lowest tide: deep enough at any tide ${at}.`;
+    return `More than ${-floor} m deep, even at the lowest tide. It is always deep enough here.`;
   if (z === "none")
-    return `Nothing drawn here: dry land, or more than ${-floor} m deep at the lowest tide ${at}.`;
+    return `This is either dry land or water that is always more than ${-floor} m deep.`;
   if (z === "unsurveyed")
-    return `Water no survey has sounded: depth not surveyed ${at}.`;
+    return "Nobody has measured how deep the water is here.";
   const bed = typeof z === "object" ? z.estimate : z;
   const note =
     typeof z === "object"
-      ? " No survey has sounded it: the depth is estimated from the surveys round it."
+      ? " This is our estimate, because nobody has measured the depth here."
       : "";
   const water = waterOver(bed, tide);
   const cls = foilClass(bed, tide, clearance);
   if (cls === "dry")
-    return `Dry, ${one(-water)} m above the water ${at}.${note}`;
-  return `~${one(water)} m of water ${at}${cls === "shallow" ? ", too shallow to foil" : ""}.${note}`;
+    return `Dry ground, ${one(-water)} m above the water ${at}.${note}`;
+  return `About ${one(water)} m of water ${at}${cls === "shallow" ? ", too shallow to foil" : ""}.${note}`;
 }
 
 /** The survey line for the caveat, e.g. "INFOMAR 2018, GSI LiDAR 2020". */

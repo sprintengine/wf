@@ -131,13 +131,13 @@ export async function currentsAt(
   if (!manifest)
     return {
       features: streams,
-      note: "No current forecast is published just now.",
+      note: "There is no currents forecast right now. Try again later.",
     };
   const info = currentsFrameAt(manifest, time);
   if (!info)
     return {
       features: streams,
-      note: "The current forecast does not reach this hour.",
+      note: "There is no currents forecast for this time.",
     };
   const frame = read(manifest, info);
   void frame.then(
@@ -150,7 +150,7 @@ export async function currentsAt(
   } catch {
     return {
       features: streams,
-      note: "This hour's current forecast could not be read.",
+      note: "We couldn't load the currents for this time.",
     };
   }
 }
@@ -167,8 +167,8 @@ export interface CurrentRow {
   model: string | null;
 }
 
-const NOT_PUBLISHED = "No current forecast is published just now";
-const NOT_THESE_HOURS = "The current forecast does not reach these hours";
+const NOT_PUBLISHED = "There is no currents forecast right now";
+const NOT_THESE_HOURS = "There is no currents forecast for these times";
 
 const noted = (note: string): CurrentRow => ({
   columns: [],
@@ -217,7 +217,7 @@ export async function spotCurrentRow(
   const steps = Array.isArray(series) ? (series as VariableStep[]) : [];
   // A place with no water within reach of the model is published as nulls.
   if (!steps.some((step) => typeof step?.values?.u === "number"))
-    return noted("No current model reaches this spot");
+    return noted("There is no currents forecast for this spot");
   return reached(currentsAtAxis(steps, axis), manifest);
 }
 
@@ -248,7 +248,7 @@ export async function pointCurrentRow(
     lat,
     lon,
   );
-  if (!cell) return noted("No current model reaches this point");
+  if (!cell) return noted("There is no currents forecast for this place");
   const frames = new Map<string, CurrentsFrame | null>();
   for (let i = 0; i < wanted.length; i += PREFETCH)
     await Promise.all(

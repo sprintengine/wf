@@ -39,7 +39,7 @@ export function useWaves(
         if (live)
           setState({
             view: null,
-            note: "Waves are unavailable just now.",
+            note: "We couldn't load the waves. Try again later.",
             reach: null,
           });
       });

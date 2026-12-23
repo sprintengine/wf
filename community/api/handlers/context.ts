@@ -62,7 +62,7 @@ export async function readJson(c: Context<Env>): Promise<unknown> {
   try {
     return await c.req.json();
   } catch {
-    fail(400, "invalid", "The request body must be JSON.");
+    fail(400, "invalid", "That did not work. Reload the page and try again.");
   }
 }
 
@@ -72,7 +72,7 @@ export function cursorOf(params: URLSearchParams): ThreadCursor | null {
   if (!text) return null;
   const cursor = decodeCursor(text);
   if (!cursor)
-    fail(400, "invalid", "That cursor is not one this API made.", {
+    fail(400, "invalid", "That did not work. Reload the page and try again.", {
       cursor: text,
     });
   return cursor;

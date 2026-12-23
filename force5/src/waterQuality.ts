@@ -288,7 +288,7 @@ export function noticeName(
   return (
     notice.restriction ??
     (notice.kind === "all-season"
-      ? "Bathing restricted for the whole season"
+      ? "Swimming restricted for the whole season"
       : "Bathing restriction")
   );
 }
@@ -302,7 +302,8 @@ const dayFormat = new Intl.DateTimeFormat("en-IE", {
   day: "numeric",
   month: "short",
 });
-const day = (millis: number) => dayFormat.format(new Date(millis)).replace(/,/g, "");
+const day = (millis: number) =>
+  dayFormat.format(new Date(millis)).replace(/,/g, "");
 
 /**
  * When a notice applies, in Irish days: "Sun 14 Sept – Thu 18 Sept", "From

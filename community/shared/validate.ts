@@ -17,7 +17,9 @@ import { optionalText, trimmed } from "../../site/shared/validate.js";
 /** The shape of newId() in market/api/src/ids.ts, which cannot be imported into a browser. */
 export const ID_SHAPE = /^[0-9a-hjkmnp-tv-z]{16}$/;
 
-const id = z.string().regex(ID_SHAPE, "That is not an id");
+const id = z
+  .string()
+  .regex(ID_SHAPE, "That did not work. Reload the page and try again.");
 
 /** A mention as stored in a body: <@user_id>, so a renamed member stays mentioned. */
 export const MENTION_PATTERN = /<@([A-Za-z0-9_-]{1,64})>/g;

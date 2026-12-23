@@ -110,7 +110,7 @@ export function isMissingSpot(
 /** The head of a spot page with no place behind it, as the app titles it. */
 export const MISSING_SPOT: PageHead = {
   title: MISSING_SPOT_TITLE,
-  description: "No riding place has this address on wingfoil.ie.",
+  description: "We couldn't find this spot on wingfoil.ie.",
   url: `${SITE}/spot`,
   noindex: true,
 };
@@ -153,7 +153,7 @@ export function pageHead(
       const name = pointName(point.lat, point.lon);
       return {
         title: pointForecastTitle(name),
-        description: `Hour-by-hour wind and waves on the open water at ${name}, beside the nearest riding place.`,
+        description: `Hour-by-hour wind and waves on the open water at ${name}, near the closest spot.`,
         url: `${SITE}/spot/${pointId(point.lat, point.lon)}`,
         noindex: true,
       };
@@ -171,7 +171,7 @@ export function pageHead(
     return {
       title: STARS_TITLE,
       description:
-        "How wingfoil.ie rates a wing foil hour from one to five stars: the wind, the gusts, the shore and the daylight.",
+        "Stars show how good the wind will be for wing foiling, from 1 to 5. See how wingfoil.ie works them out from the wind, the gusts and the wind direction.",
       url: `${SITE}/stars`,
     };
   if (/^\/ai\/?$/.test(pathname))

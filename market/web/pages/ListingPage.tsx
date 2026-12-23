@@ -229,7 +229,7 @@ export default function ListingPage({ id }: { id: string }) {
             className={styles.section()}
             aria-labelledby="listing-details"
           >
-            <Heading id="listing-details">Particulars</Heading>
+            <Heading id="listing-details">Details</Heading>
             <dl className={styles.specs()}>
               {specs.map(
                 ([label, value]) =>

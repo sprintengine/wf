@@ -35,7 +35,7 @@ export function ProposalCard({
             {proposal.summary}
           </p>
           <p className="m-0 font-body text-body text-ink-2">
-            Stars and wing sizes everywhere on the map follow your profile.
+            We use your profile to suggest wing sizes.
           </p>
         </div>
       </div>

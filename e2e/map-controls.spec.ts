@@ -71,11 +71,11 @@ test("the chart's controls: the search at the top left, Layers and the menu at t
   await expect(sheet.locator("[data-layers-row]")).toHaveText([
     /^Wind model/,
     /^Satellite photo/,
-    "Particles",
+    "Moving wind lines",
     "Live wind",
     "Currents",
     "Depths",
-    "Loupe round your spot",
+    "Compass round your spot",
     "Zoom",
   ]);
   // What colours the map is the field, chosen above the layers, not a layer.
@@ -88,7 +88,7 @@ test("the chart's controls: the search at the top left, Layers and the menu at t
   );
   // The wind's particles, on at first, and the wind measured at the
   // stations, off on the full chart.
-  await expect(layerTile(page, "Particles")).toHaveAttribute(
+  await expect(layerTile(page, "Moving wind lines")).toHaveAttribute(
     "aria-checked",
     "true",
   );
@@ -102,7 +102,7 @@ test("the chart's controls: the search at the top left, Layers and the menu at t
     "aria-pressed",
     "true",
   );
-  await expect(layerTile(page, "Particles")).toHaveAttribute(
+  await expect(layerTile(page, "Moving wind lines")).toHaveAttribute(
     "aria-checked",
     "true",
   );
@@ -121,12 +121,12 @@ test("the chart's controls: the search at the top left, Layers and the menu at t
   await openFromMenu(page, "About the map");
   await expect(
     page.getByRole("dialog", { name: "About the map" }),
-  ).toContainText("Depths in metres below chart datum");
+  ).toContainText("how deep the water is when the tide is at its lowest");
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
   // The credits, linked, behind the i.
-  await page.getByRole("button", { name: "Sources and small print" }).click();
-  const print = page.getByRole("dialog", { name: "Sources and small print" });
+  await page.getByRole("button", { name: "Where our data comes from" }).click();
+  const print = page.getByRole("dialog", { name: "Where our data comes from" });
   await expect(
     print.locator('a[href="https://www.openstreetmap.org/copyright"]'),
   ).toBeVisible();
@@ -134,7 +134,7 @@ test("the chart's controls: the search at the top left, Layers and the menu at t
     print.locator('a[href="https://openfreemap.org/"]'),
   ).toBeVisible();
   await expect(print).toContainText("EMODnet");
-  await expect(print).toContainText("Not for navigation");
+  await expect(print).toContainText("Do not use this map for navigation");
 });
 
 test("the map's information is one dialog over the dimmed chart, from the menu's About", async ({
@@ -166,8 +166,8 @@ test("the map's information is one dialog over the dimmed chart, from the menu's
     "The map’s key",
     "Stars",
     "Wind & gusts",
-    "The blend & models",
-    "Tidal depth",
+    "Forecast models",
+    "Water depth",
     "Currents",
     "Waves",
     "Weather",
@@ -179,7 +179,7 @@ test("the map's information is one dialog over the dimmed chart, from the menu's
     info.getByRole("tab", { name: "The map’s key" }),
   ).toHaveAttribute("aria-selected", "true");
   await expect(info.getByRole("heading", { name: /^The spots/ })).toBeVisible();
-  await info.getByRole("tab", { name: "Tidal depth" }).click();
+  await info.getByRole("tab", { name: "Water depth" }).click();
   await expect(info.getByRole("tabpanel")).toContainText(
     "Deep enough, 1 m or more",
   );
@@ -187,7 +187,9 @@ test("the map's information is one dialog over the dimmed chart, from the menu's
   await page.keyboard.press("ArrowDown");
   await expect(info.getByRole("tab", { name: "Currents" })).toBeFocused();
   await info.getByRole("tab", { name: "Sources & credits" }).click();
-  await expect(info.getByRole("tabpanel")).toContainText("Not for navigation");
+  await expect(info.getByRole("tabpanel")).toContainText(
+    "Do not use this map for navigation",
+  );
   // Every wave model's licence credit, Copernicus Marine's in its own words.
   await expect(info.getByRole("tabpanel")).toContainText(
     "Generated using E.U. Copernicus Marine Service Information; https://doi.org/10.48670/moi-00025",
@@ -211,7 +213,7 @@ test("the map's information is one dialog over the dimmed chart, from the menu's
   await info.getByRole("tab", { name: "Stars" }).click();
   await expect(info.locator("#map-info-stars")).toBeAttached();
   await expect(
-    info.getByRole("link", { name: "How the stars work, in full →" }),
+    info.getByRole("link", { name: "Read more about how the stars work →" }),
   ).toHaveAttribute("href", "/stars?spot=brandon");
 });
 

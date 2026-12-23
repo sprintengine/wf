@@ -63,7 +63,7 @@ test.describe("the spot page", () => {
     // Its own entry in the key's Wind group.
     await page.locator('[data-disclosure="key"] summary').click();
     await expect(page.locator("[data-measured-key]")).toHaveText(
-      "Measured at Belmullet 1 km, wind and gust",
+      "Real wind and gusts, measured at Belmullet 1 km",
     );
   });
 

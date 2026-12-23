@@ -119,13 +119,13 @@ test("a spot page lists its bathing water notice, which stands in for the stars"
   await cell.scrollIntoViewIfNeeded();
   await cell.hover();
   await expect(
-    page.getByRole("tooltip").filter({ hasText: "Bathing water notice." }),
+    page.getByRole("tooltip").filter({ hasText: "Water quality notice." }),
   ).toContainText(
-    "Bathing is prohibited at Portmarnock, Velvet Strand Beach: no stars while it stands.",
+    "Bathing is prohibited at Portmarnock, Velvet Strand Beach: there are no stars while this notice lasts.",
   );
 
   await expect(page.locator("[data-water-quality-source]")).toContainText(
-    "Bathing water notices: the EPA",
+    "Water quality notices: the EPA",
   );
 });
 
@@ -143,7 +143,7 @@ test("with the notice in force, the Wind card and the week say why there are no 
   });
   await page.goto("/spot/portmarnock");
   const card = page.locator("[data-your-stars]");
-  await expect(card).toContainText("Bathing prohibited", { timeout: 30000 });
+  await expect(card).toContainText("Swimming banned", { timeout: 30000 });
   await expect(card.locator('[data-notice-mark="water"]')).toBeVisible();
   await expect(card).not.toContainText("Not rated");
   await expect(page.locator("[data-water-notice]").first()).toContainText(

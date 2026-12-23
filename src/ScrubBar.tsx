@@ -256,7 +256,7 @@ export default function ScrubBar({
       ref={bar}
       className="scrub"
       role="region"
-      aria-label="Forecast time, for the whole chart"
+      aria-label="Forecast time for the map"
       tabIndex={-1}
     >
       {reachable && (

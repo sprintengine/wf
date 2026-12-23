@@ -1,8 +1,8 @@
 import { tv, type VariantProps } from "./tv";
 
 /*
- * An hour's stars, as the chart draws them: solid for what the hour is worth
- * for this rider, an outline for what the wind alone would have given, and a
+ * An hour's stars, as the chart draws them: solid for the stars that the hour
+ * gets for this rider, an outline for each star that the gusts or the shore took away, and a
  * small dot for each of the five it does not reach. Shape carries the
  * difference. The dark is not rated: an empty slot of the same width, so a
  * row of hours stays in line.
@@ -73,7 +73,7 @@ const STAR =
   "M0,-5 L1.47,-2.02 4.76,-1.55 2.38,0.77 2.94,4.05 0,2.5 -2.94,4.05 -2.38,0.77 -4.76,-1.55 -1.47,-2.02Z";
 
 /**
- * "3 of 5 stars, 4 on the wind alone", or "Dark: not rated"; the waves'
+ * "3 of 5 stars, 4 on the wind alone", or "No stars at night"; the waves'
  * "3 of 5 wave stars, 4 on the swell alone".
  */
 export function starsLabel(
@@ -81,11 +81,11 @@ export function starsLabel(
   potential?: number,
   waves = false,
 ): string {
-  if (stars == null) return "Dark: not rated";
+  if (stars == null) return "No stars at night";
   const pot = Math.max(potential ?? stars, stars);
   return (
     `${stars} of 5 ${waves ? "wave stars" : "stars"}` +
-    (pot > stars ? `, ${pot} on the ${waves ? "swell" : "wind"} alone` : "")
+    (pot > stars ? `, ${pot - stars} taken off` : "")
   );
 }
 
@@ -103,7 +103,7 @@ export type StarGlyphsProps = VariantProps<typeof starGlyphsStyles> & {
    */
   slots?: "five" | "potential";
   /**
-   * The stars in their own colours, by how many the hour is worth (pale pink
+   * The stars in their own colours, by how many the hour gets (pale pink
    * for one to deep magenta for five), and the rest of the five outlined in
    * ink rather than dotted: the spot finder's cards, and only there for now.
    * The potential is not drawn.

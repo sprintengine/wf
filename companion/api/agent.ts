@@ -204,11 +204,11 @@ export function friendlyError(error: unknown): {
   )
     return {
       code: "upstream",
-      message: "Gust can't reach the AI service from this server just now.",
+      message: "Gust is not available right now. Try again later.",
     };
   return {
     code: "upstream",
-    message: "Something went wrong reaching the AI service. Try again.",
+    message: "Something went wrong. Try again.",
   };
 }
 
@@ -290,7 +290,7 @@ export async function runTurn(
         data: {
           code: "too_many_steps",
           message:
-            "That took more looking up than Gust can do in one go. Try a narrower question.",
+            "That question was too big for Gust. Try asking about one spot or one day.",
         },
       });
       return;
@@ -374,7 +374,7 @@ export async function runTurn(
           data: uses.length
             ? {
                 code: "truncated",
-                message: "Gust ran out of room mid-lookup. Try asking again.",
+                message: "Gust couldn't finish the answer. Try asking again.",
               }
             : { code: "cut_short", message: "Gust's answer was cut short." },
         });

@@ -265,10 +265,10 @@ for (const { width, height } of [
     test("the small print", async ({ page }) => {
       await openMap(page);
       await page
-        .getByRole("button", { name: "Sources and small print" })
+        .getByRole("button", { name: "Where our data comes from" })
         .click();
       await expect(
-        page.getByRole("dialog", { name: "Sources and small print" }),
+        page.getByRole("dialog", { name: "Where our data comes from" }),
       ).toBeVisible();
       await shoot(page, "small-print", width);
     });
@@ -296,7 +296,7 @@ for (const { width, height } of [
       await page.clock.setFixedTime(new Date("2030-01-01T12:00:00Z"));
       await hideBasemap(page);
       await page.goto("/?map");
-      await expect(page.locator(".map-model")).toContainText("archived", {
+      await expect(page.locator(".map-model")).toContainText("out of date", {
         timeout: 30000,
       });
       await expect(page.locator(".spot-marker")).toHaveCount(149);

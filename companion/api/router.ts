@@ -123,7 +123,7 @@ const nudgeSchema = z.object({
 
 const notConfigured = {
   code: "not_configured",
-  message: "Gust is asleep: the companion is not configured on this server.",
+  message: "Gust is not available right now.",
 };
 
 const switchedOff = {

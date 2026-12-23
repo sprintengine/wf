@@ -18,7 +18,7 @@
 // be rated (the map's readings have only the whole sea) is the whole sea
 // rated.
 //
-// The period is what a wave is worth: the longer, the better.
+// The period counts most: the longer it is, the better the waves.
 //
 //   period     the stars to start from, on the whole seconds the pill shows:
 //              under 6 s none (chop), 6–7 s one, 8 s two, 9 s three, 10–11 s
@@ -43,8 +43,8 @@
 //              3–4 ft face) rates as a 3 ft wave, and 2 ft at 6 s (2–3 ft) as
 //              a small one.
 //
-// Two numbers, as the wind's: `potential`, what the swell is worth with the
-// wind out of it (period, reach and size), and `stars`, after the wind. The
+// Two numbers, as the wind's: `potential`, the stars that the swell alone
+// would get (from its period, reach and size), and `stars`, after the wind. The
 // stars between them, where the wind took one off, are outlined; a wind that
 // adds one lifts the stars over the potential.
 

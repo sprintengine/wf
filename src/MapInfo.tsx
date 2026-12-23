@@ -84,14 +84,14 @@ const PARTS: readonly Part[] = [
   },
   {
     id: "blend",
-    name: "The blend & models",
-    short: "Blend",
+    name: "Forecast models",
+    short: "Models",
     glyph: (size) => <ReadingGlyph of="models" size={size} strokeWidth={1.5} />,
   },
   {
     id: "foil",
-    name: "Tidal depth",
-    short: "Tidal",
+    name: "Water depth",
+    short: "Depth",
     glyph: (size) => <TidalDepthGlyph size={size} />,
     rule: true,
   },
@@ -259,20 +259,18 @@ export default function MapInfo({
     foil: () => (
       <>
         <p className="mi-lede">
-          How deep the water is at the hour shown, so you can see where the mast
-          would touch down.
+          This shows how deep the water is at the time on the map, so you can
+          see where it is too shallow for your foil.
         </p>
-        <h4>
-          The colours <small>depth at this tide</small>
-        </h4>
+        <h4>What the colours mean</h4>
         <FoilLegend {...foil} />
       </>
     ),
     currents: () => (
       <>
         <p className="mi-lede">
-          The tidal streams and the sea&rsquo;s surface current: which way the
-          water runs, and how hard, at the hour shown.
+          This shows which way the water is moving, and how fast, at the time on
+          the map.
         </p>
         <Suspense fallback={<p>Loading…</p>}>
           <CurrentsKey />
@@ -290,7 +288,9 @@ export default function MapInfo({
     ),
     sources: () => (
       <>
-        <p className="mi-lede">Where it all comes from.</p>
+        <p className="mi-lede">
+          These are the organisations whose data we use.
+        </p>
         <div className="mi-sources">{sources}</div>
       </>
     ),
@@ -402,76 +402,73 @@ function MapKey({ scale }: { scale: string }) {
   return (
     <>
       <p className="mi-lede">
-        Every mark on the chart, in the chart&rsquo;s own symbols.{" "}
-        <span className="mi-fig">{scale}</span>
+        What each mark on the map means. <span className="mi-fig">{scale}</span>
       </p>
       <h4>The spots</h4>
       <ul className="mi-keys">
-        <Key mark={<RingMark />} name="A ring">
-          Every spot on the chart: filled in its stars&rsquo; colour, its figure
-          the stars at the hour and its arrow blowing downwind. Dashed with no
-          stars, struck through in red where the wind is offshore.
+        <Key mark={<RingMark />} name="Circle with a number">
+          A place to ride. The number is how many stars it has at the time on
+          the map, and the arrow points the way the wind is blowing. A dashed
+          circle has no stars. A red line through it means the wind is blowing
+          out to sea.
         </Key>
-        <Key mark={<i className="mi-pill" />} name="A pill">
-          On the finder&rsquo;s map: beside the list, each card in view; on a
-          phone, the best five in view. It says what the map shows. A red arrow
-          blows offshore.
+        <Key mark={<i className="mi-pill" />} name="Label with a number">
+          On the Spot finder&rsquo;s map, this shows the wind, waves, weather or
+          tide at a spot, whichever you have chosen. A red arrow means the wind
+          is blowing out to sea.
         </Key>
-        <Key mark={<i className="mi-dot" />} name="A bead">
-          Every other spot on the finder&rsquo;s map. Among close spots, a tap
-          takes the nearest.
+        <Key mark={<i className="mi-dot" />} name="Dot">
+          Another spot on the Spot finder&rsquo;s map. Tap it to see its
+          forecast.
         </Key>
-        <Key mark={<i className="mi-pill is-lit" />} name="The spot you open">
-          Its pill turns light, or its ring grows, with a card beside it: its
-          wind, waves, weather, tide and stars at the hour shown.
+        <Key mark={<i className="mi-pill is-lit" />} name="The spot you picked">
+          The spot you tap stands out from the others. A card beside it shows
+          its wind, waves, weather, tide and stars.
         </Key>
       </ul>
-      <h4>
-        Round your spot <small>the loupe</small>
-      </h4>
+      <h4>The compass round your spot</h4>
       <div className="mi-beside">
         <KeyRose />
         <ul className="mi-legend">
           <li>
             <i className="mi-sw-nogo" aria-hidden="true" />
-            No-go: too close to the wind
+            You can&rsquo;t ride this way: it is too close to the wind
           </li>
           <li>
             <i className="mi-sw-out" aria-hidden="true" />
-            Your tack out to sea
+            The way you can ride out to sea
           </li>
           <li>
             <i className="mi-sw-home" aria-hidden="true" />
-            Your tack home
+            The way you can ride back
           </li>
           <li>
             <i className="mi-sw-slow" aria-hidden="true" />
-            Downwind of your course: you drift, losing ground
+            You can ride this way, but you will drift downwind
           </li>
           <li>
             <i className="mi-sw-off" aria-hidden="true" />
-            Where an offshore wind would carry you, on the rim
+            Red on the edge: the wind is blowing out to sea
           </li>
           <li>
             <i
               aria-hidden="true"
               style={{ background: `rgb(${windColor(16).join(",")})` }}
             />
-            The wind&rsquo;s needle, in its speed&rsquo;s colour
+            The way the wind is blowing. Its colour shows how strong it is
           </li>
         </ul>
       </div>
       <p className="mi-sm">
-        It shows the headings you can hold in this hour&rsquo;s wind, out to sea
-        and home, and dotted, the way you drift if you fall. Riding upwind, in
-        Settings, sets how wide the no-go and the course are. Its rim is half a
-        nautical mile (or a kilometre) away. It stands round the chosen spot
-        while Loupe round your spot is on in Layers.
+        The compass shows which ways you can ride from the spot in this wind.
+        The dotted line is the way you would drift if you fell in. Tell us how
+        well you ride upwind in Settings, and the compass changes to match. You
+        can turn it off in Layers.
       </p>
       <h4>
-        The depths <small>metres below chart datum</small>
+        Depth colours <small>metres at the lowest tide</small>
       </h4>
-      <div className="tints" aria-label="Depth tints">
+      <div className="tints" aria-label="Depth colours">
         {[0, 1, 2, 5, 10, 20, 50].map((d) => (
           <span
             key={d}
@@ -484,12 +481,10 @@ function MapKey({ scale }: { scale: string }) {
         ))}
       </div>
       <p className="mi-sm">
-        Depths in metres below chart datum, drawn with the contours and
-        soundings once you turn on Depths in Layers.
+        These show how deep the water is when the tide is at its lowest. To see
+        them on the map, turn on Depths in Layers.
       </p>
-      <h4>
-        A chart&rsquo;s own symbols <small>INT 1</small>
-      </h4>
+      <h4>Map symbols</h4>
       <ul className="mi-symbols">
         {SYMBOLS.map(([glyph, name, where]) => (
           <li key={name}>
@@ -500,8 +495,7 @@ function MapKey({ scale }: { scale: string }) {
         ))}
       </ul>
       <p className="mi-sm">
-        Drawn as an Admiralty chart draws each thing, from INT 1, its book of
-        symbols.
+        These are the same symbols that sailors&rsquo; charts use.
       </p>
     </>
   );
@@ -515,36 +509,25 @@ function WeatherPart({ on, line }: { on: boolean; line: string | null }) {
   return (
     <>
       <p className="mi-lede">
-        The sky in the hour shown: how much cloud, whether it is dark, and where
-        it rains.
+        This shows cloud, rain and darkness at the time on the map.
       </p>
-      <h4>
-        The sky <small>cloud by day, black by night</small>
-      </h4>
+      <h4>The sky</h4>
       <SkyScale />
       <p>
-        Yellow where the sky is clear, paling through cream to grey under a full
-        cover of cloud. Where the sun is down the sky is black, cloud or none;
-        through dusk and dawn the one shades into the other, so the night is
-        seen crossing the map from the east.
+        Yellow means a clear sky. Grey means it is cloudy. Black means it is
+        night.
       </p>
-      <h4>
-        The rain <small>over the sky, in the hour</small>
-      </h4>
+      <h4>The rain</h4>
       <RainScale />
       <p data-rain-line>
         {on
-          ? (line ?? "Reading…")
-          : "Off. Turn on Weather under the map beside the list, or in Layers on the chart."}
+          ? (line ?? "Loading…")
+          : "Weather is off. To see it, choose Weather on the map or in Layers."}
       </p>
       <p>
-        From DWD&rsquo;s ICON-EU model: about 6.5 km, its total cloud and its
-        rain in each hour, out to about three days from its run; past that from
-        NOAA&rsquo;s GFS, on a coarser quarter-degree grid, hourly to five days
-        and in three-hour steps after. Past the last of them the map draws no
-        sky, and the legend says how far it goes. Dry is left clear of blue. At
-        a three-hour column the sky and the rain are the mean of its hours. A
-        shower a few kilometres across can be missed or put in the wrong place.
+        Blue means rain. The darker the blue, the heavier the rain. The first
+        three days have the most detail, and after that the forecast is rougher.
+        Small showers can be missed or shown in the wrong place.
       </p>
       <p className="ip-small">
         Weather data: Deutscher Wetterdienst (DWD) ICON-EU open data, CC BY 4.0;
@@ -569,55 +552,44 @@ function WavesPart({
   return (
     <>
       <p className="mi-lede">
-        How high the waves are on the sea at the hour shown.
+        This shows how high the waves are out at sea at the time on the map.
       </p>
       <h4>
-        The colours{" "}
+        What the colours mean{" "}
         <small>wave height, {units === "ft" ? "feet" : "metres"}</small>
       </h4>
       <WaveScale units={units} />
       <p data-waves-line>
         {on
-          ? (line ?? "Reading…")
-          : "Off. Turn on Waves under the map beside the list, or in Layers on the chart."}
+          ? (line ?? "Loading…")
+          : "Waves are off. To see them, choose Waves on the map or in Layers."}
       </p>
       {model === "ecmwf-wave" ? (
         <>
           <p>
-            From ECMWF&rsquo;s wave model, run with its global forecast: the
-            significant wave height (the mean of the highest third of the waves)
-            on a grid of about 25 km over the Atlantic, from 30&deg;W to
-            2&deg;E, every three hours for six days, then every six hours to
-            fifteen. The map colours the sea by that height; the spots&rsquo;
-            pills show the wave face a rider meets at the shore. An hour between
-            two of them shows the nearer; the land is left clear. At this size
-            the cells by the shore are land to the model, so the nearest of its
-            cells is carried in, up to 40 km, to reach the coast. Close in, in a
-            bay or behind a headland, it is the open sea&rsquo;s height, not the
-            beach&rsquo;s.
+            The colours show the height of the bigger waves out at sea. On the
+            Spot finder&rsquo;s map, the number at a spot is how tall the front
+            of a wave will be when it reaches the beach. On the full map, the
+            number at a spot is its stars. This forecast covers fifteen days. It
+            can&rsquo;t see small bays or headlands, so sheltered places will be
+            calmer than the map shows.
           </p>
           <p className="ip-small">
-            Wave forecast &copy; ECMWF, CC BY 4.0. Best-endeavours, not for
-            safety-critical use.
+            Wave forecast &copy; ECMWF, CC BY 4.0. Do not rely on it for safety.
           </p>
         </>
       ) : (
         <>
           <p>
-            From the Marine Institute&rsquo;s Irish Shelf SWAN wave model: the
-            significant wave height (the mean of the highest third of the waves)
-            on a grid of about 2.8 km over the sea round Ireland, every three
-            hours. The map colours the sea by that height; the spots&rsquo;
-            pills show the wave face a rider meets at the shore. An hour between
-            two of them shows the nearer; the land is left clear. Where the
-            model leaves the water by the shore unsolved, the nearest of its
-            cells is carried in, up to 8 km, so the colour reaches the coast.
-            Close in, in a bay or behind a headland, the sea can be calmer or
-            rougher than a cell of the grid says.
+            The colours show the height of the bigger waves out at sea. On the
+            Spot finder&rsquo;s map, the number at a spot is how tall the front
+            of a wave will be when it reaches the beach. On the full map, the
+            number at a spot is its stars. In a bay or behind a headland, the
+            sea can be calmer or rougher than the map shows.
           </p>
           <p className="ip-small">
-            Wave forecast &copy; Marine Institute, CC BY 4.0. Best-endeavours,
-            not for safety-critical use.
+            Wave forecast &copy; Marine Institute, CC BY 4.0. Do not rely on it
+            for safety.
           </p>
         </>
       )}
@@ -627,22 +599,22 @@ function WavesPart({
 
 /** The chart's parts, each in the symbol INT 1 gives it, and where it is. */
 const SYMBOLS: readonly [ReactNode, string, string][] = [
-  [<NamesGlyph size={32} />, "A light", "Each spot, and its name"],
-  [<TintsGlyph size={32} />, "Depth tints", "Layers: Depths"],
-  [<SoundingsGlyph size={32} />, "Contours, soundings", "Layers: Depths"],
-  [<ReliefGlyph size={32} />, "Land relief", "Layers: Depths"],
+  [<NamesGlyph size={32} />, "Spot", "Each place to ride, and its name"],
+  [<TintsGlyph size={32} />, "Depth colours", "In Layers: Depths"],
   [
-    <TidalDepthGlyph size={32} />,
-    "A drying height",
-    "The map\u2019s colours: Tide",
+    <SoundingsGlyph size={32} />,
+    "Depth lines and numbers",
+    "In Layers: Depths",
   ],
-  [<CurrentsGlyph size={32} />, "A flood stream", "Layers: Currents"],
-  [<SatelliteGlyph size={32} />, "A photograph inset", "Layers: Satellite"],
+  [<ReliefGlyph size={32} />, "Hills", "In Layers: Depths"],
+  [<TidalDepthGlyph size={32} />, "Dry at low tide", "On the map: Tide"],
+  [<CurrentsGlyph size={32} />, "Current", "In Layers: Currents"],
   [
-    <LoupeGlyph size={32} />,
-    "A compass rose",
-    "Round the chosen spot: the loupe",
+    <SatelliteGlyph size={32} />,
+    "Satellite photo",
+    "In Layers: Satellite photo",
   ],
+  [<LoupeGlyph size={32} />, "Compass", "Round the spot you picked"],
 ];
 
 /** How the stars are given, how to read them, and who they are for. */
@@ -660,15 +632,16 @@ function StarsPart({
   return (
     <>
       <p className="mi-lede">
-        How good an hour is for you, at that spot. Out of five.
+        Stars show how good the wind will be for riding at a spot. One star is
+        poor and five stars is the best.
       </p>
       <div
         className="mi-eq"
         role="img"
-        aria-label="The wind alone, less what the gusts and the shore cost, is your stars"
+        aria-label="We start with stars for the wind speed, then take stars off for gusts and for wind direction"
       >
         <span>
-          <small>The wind alone</small>
+          <small>Wind speed</small>
           <StarGlyphs stars={5} potential={5} size={14} />
         </span>
         <span className="mi-op">−</span>
@@ -678,7 +651,7 @@ function StarsPart({
         </span>
         <span className="mi-op">−</span>
         <span>
-          <small>The shore</small>
+          <small>Direction</small>
           <StarGlyphs stars={1} potential={1} size={14} slots="potential" />
         </span>
         <span className="mi-op">=</span>
@@ -688,69 +661,63 @@ function StarsPart({
         </span>
       </div>
       <p className="mi-sm">
-        The wind alone is the steady wind against four numbers: too light, the
-        sweet spot and too much. None under too light, then a star a knot up to
-        four, five through the sweet spot, and fewer past it: one star 5 kn
-        under too much, none 3 kn under it. A gust is read 5 kn lighter and
-        costs a star when that is worth less; a gust past too much leaves no
-        stars at all. The shore is the wind&rsquo;s angle to the beach:
-        cross-offshore costs a star, and offshore is never. An orange or red Met
-        Éireann warning stands in place of the stars.
+        We start with the wind speed. If it is just right for you, that is five
+        stars. If it is a bit light or a bit strong, there are fewer. Then we
+        take stars off if the gusts are strong, or if the wind could push you
+        away from the beach. There are no stars when the wind blows straight out
+        to sea. When Met Éireann gives an orange or red warning, we show the
+        warning instead of stars.
       </p>
-      <h4>Reading them</h4>
+      <h4>What the stars look like</h4>
       <ul className="mi-keys">
         <Key
           mark={<StarGlyphs stars={3} potential={5} size={10} />}
-          name="Solid"
+          name="Filled star"
         >
-          The rating.
+          Count these. They are the rating.
         </Key>
         <Key
           mark={<StarGlyphs stars={3} potential={5} size={10} />}
-          name="Outlined"
+          name="Empty star"
         >
-          Stars lost to the gusts or to the wind&rsquo;s direction: what the
-          steady wind alone would have earned.
+          A star we took off because of strong gusts or the wind&rsquo;s
+          direction.
         </Key>
-        <Key
-          mark={<StarGlyphs stars={1} potential={2} size={10} />}
-          name="A dot"
-        >
-          A star out of reach: not even the wind speed alone would have earned
-          it.
+        <Key mark={<StarGlyphs stars={1} potential={2} size={10} />} name="Dot">
+          The wind is too light or too strong to get this star.
         </Key>
-        <Key mark={<span className="mi-dark" />} name="Hatched">
-          The dark. Dark hours aren&rsquo;t rated.
+        <Key mark={<span className="mi-dark" />} name="Striped">
+          It is dark. We don&rsquo;t give stars at night.
         </Key>
         {starsFrom.model === BLEND_MODEL ? (
-          <Key mark={<StarGlyph size={22} />} name="The blend">
-            The blend you picked: every model&rsquo;s wind, each weighted by how
-            good it is that far ahead. The Spot finder&rsquo;s map draws
-            HARMONIE; the full chart draws the model picked in its Layers.
+          <Key mark={<StarGlyph size={22} />} name="Your forecast: Blend">
+            Your stars use an average of all the forecasts. The more accurate
+            ones count for more. The map can only show one forecast at a time,
+            so the Spot finder&rsquo;s map shows HARMONIE.
           </Key>
         ) : (
-          <Key mark={<StarGlyph size={22} />} name="One model">
-            {then ? `${model}, then ${then} past the end of its run` : model}:
-            the model you picked, the one the Spot finder&rsquo;s map draws, and
-            its own forecast. The full chart draws a model of its own, ECMWF
-            unless you pick another in its Layers.
+          <Key mark={<StarGlyph size={22} />} name={`Your forecast: ${model}`}>
+            Your stars and the Spot finder&rsquo;s map use this forecast.
+            {then
+              ? ` When it runs out, we use ${then} for the days after that.`
+              : ""}{" "}
+            You can choose another one in Settings. The full map has its own
+            choice, in Layers.
           </Key>
         )}
       </ul>
-      <h4>
-        Rated for you <small>in Settings</small>
-      </h4>
+      <h4>Your settings</h4>
       <p className="mi-fig">Stars: {riderLine(rider)}</p>
       <p className="mi-fig">
-        Stars from {Math.round(band.min)} kn · five at{" "}
-        {Math.round(band.sweetLow)}–{Math.round(band.sweetHigh)} kn · none for
-        gusts over {Math.round(band.max)} kn
+        Stars start at {Math.round(band.min)} kn · five stars at{" "}
+        {Math.round(band.sweetLow)}–{Math.round(band.sweetHigh)} kn · no stars
+        if gusts are over {Math.round(band.max)} kn
       </p>
       <p className="mi-sm">
-        Everyone starts from ours (11 · 15–22 · 35 kn). Your own four numbers,
-        the shore and how you ride upwind are in Settings, in the menu at the
-        top right, and so is your model. Your weight and wings never change the
-        stars.
+        You can change how much wind you like, and which wind directions suit
+        you, in Settings. It is in the menu at the top right. Your weight and
+        your wings only change the wing size we suggest. They don&rsquo;t change
+        the stars.
       </p>
       <a
         className="mi-more"
@@ -760,7 +727,7 @@ function StarsPart({
             : STARS_HREF
         }
       >
-        How the stars work, in full →
+        Read more about how the stars work →
       </a>
     </>
   );
@@ -774,26 +741,25 @@ function WindPart() {
   return (
     <>
       <p className="mi-lede">
-        The wind&rsquo;s colours mean its speed and nothing else, the same for
-        every rider.
+        The colours on the map show how strong the wind is.
       </p>
       <h4>
-        The scale <small>knots</small>
+        Wind speed <small>knots</small>
       </h4>
       <KnotScale />
-      <h4>Two ways to see it</h4>
+      <h4>Two ways to see the wind</h4>
       <div className="mi-two">
         {(
           [
             [
               <ColouredWindGlyph size={40} />,
-              "Coloured wind",
-              "Its speed laid on the sea: the map\u2019s colours, Wind.",
+              "Colours",
+              "The colour of the sea shows how strong the wind is. Choose Wind on the map.",
             ],
             [
               <ParticlesGlyph size={40} />,
-              "Particles",
-              "The default, in Layers: lines moving with the wind, at the hour shown. Over the colour, its speed and its way at a glance.",
+              "Moving wind lines",
+              "The lines move the way the wind is blowing. Turn them on or off in Layers.",
             ],
           ] as const
         ).map(([glyph, name, line]) => (
@@ -806,35 +772,28 @@ function WindPart() {
           </figure>
         ))}
       </div>
-      <h4>
-        A wind&rsquo;s figures <small>the mean, then the gust</small>
-      </h4>
+      <h4>What the numbers mean</h4>
       <div className="mi-beside">
         <span className="mi-wind-fig">
           17<small>g23</small>
         </span>
         <p>
-          The hour&rsquo;s mean wind, then its gust, in your units: the mean is
-          what holds you on the foil, the gust the strongest it blows in the
-          hour.
+          The first number is the average wind speed. The number after the g is
+          the gust, which is the strongest the wind will blow for a few seconds
+          at a time.
         </p>
       </div>
-      <h4>
-        Live wind <small>measured, not forecast</small>
-      </h4>
+      <h4>Live wind</h4>
       <div className="mi-beside">
         <span className="mi-obs" aria-hidden="true">
           14<sup>19</sup>
         </span>
         <p>
-          The gold pills are the wind as it was measured, at Met Éireann&rsquo;s
-          weather stations and the Marine Institute&rsquo;s weather buoys: the
-          last hour&rsquo;s mean, then its strongest gust. Point at one, or tap
-          it, for the station and the time it was measured. A reading over three
-          hours old is faded. A station is not the beach: a headland reads
-          windier than a sheltered bay, and a buoy is far out to sea. Always on
-          beside the Spot finder&rsquo;s list; on the full chart, in Layers,
-          under Wind.
+          The gold labels show real wind, measured at weather stations and at
+          buoys out at sea. The big number is the average wind and the small one
+          is the strongest gust. Tap a label to see where and when it was
+          measured. If it looks faded, it is more than three hours old. The wind
+          at your beach may be different from the wind at the station.
         </p>
       </div>
       <p className="ip-small">
@@ -863,12 +822,14 @@ function BlendPart({
   return (
     <>
       <p className="mi-lede">
-        The blend lays every model&rsquo;s wind over each other, so you can see
-        whether they agree. It is the dock&rsquo;s Blend view.
+        A forecast model is a computer program that predicts the weather.
+        Several weather services run their own, and they don&rsquo;t always
+        agree. When their lines are close together, you can trust the forecast
+        more.
       </p>
       <BlendFigure />
       <h4>
-        The models <small>the stars are the underlined one&rsquo;s</small>
+        The models <small>your stars use the underlined one</small>
       </h4>
       <table className="mi-models">
         <tbody>
@@ -888,7 +849,7 @@ function BlendPart({
                 {entry.id === lead
                   ? "your model"
                   : entry.id === then
-                    ? "past its run"
+                    ? "later days"
                     : ""}
               </td>
             </tr>
@@ -896,10 +857,8 @@ function BlendPart({
         </tbody>
       </table>
       <p className="mi-sm">
-        The models in the blend give the agreement beside the stars, and never
-        change a star. Which are in it is yours to choose, in the display
-        options, under the one model you pick for the map and the stars; ECMWF
-        takes over past the end of its run on its own.
+        You can choose which model your stars use in Settings. If it only covers
+        the first few days, we use ECMWF for the days after that.
       </p>
     </>
   );
@@ -944,10 +903,10 @@ function BlendFigure() {
         strokeWidth="2.4"
       />
       <text x="24" y="142">
-        BUNCHED: THEY AGREE
+        CLOSE: THEY AGREE
       </text>
       <text x="400" y="142">
-        SPREAD: THEY DON&rsquo;T
+        APART: THEY DON&rsquo;T
       </text>
     </svg>
   );
@@ -966,15 +925,15 @@ function SatellitePart({
   return (
     <>
       <p className="mi-lede">
-        A clear look from space at high and at low water, under the chart.
-        Choose its tide in Layers, on the Satellite photo row.
+        See photos of the coast taken from space, at high tide and at low tide.
+        Turn them on in Layers, under Satellite photo.
       </p>
       <ul className="mi-keys">
         <Key mark={<HighTideGlyph size={28} />} name="High tide">
-          The sand covered: where the water reaches.
+          The water covers the sand.
         </Key>
         <Key mark={<LowTideGlyph size={28} />} name="Low tide">
-          The banks, the channels and the flats bared.
+          You can see the sandbanks and channels.
         </Key>
       </ul>
       {(line || error) && (
@@ -984,9 +943,7 @@ function SatellitePart({
       )}
       {tides && <p className="mi-fig">{satelliteTidesLine(tides)}</p>}
       <p className="mi-sm">
-        Sentinel-2&rsquo;s clear looks at that tide, at the nearest tide
-        station; the land is one summer composite in both.{" "}
-        {SATELLITE_TIDES_NOTE}
+        The photos are from the Sentinel-2 satellites. {SATELLITE_TIDES_NOTE}
       </p>
     </>
   );
@@ -999,17 +956,13 @@ function AboutPart() {
       <div className="mi-about">
         <Wordmark size="lg" />
         <p className="mi-lede">
-          The wind for Ireland&rsquo;s wing foilers, read hour by hour, spot by
-          spot.
+          A free wind, wave and tide forecast for wing foiling in Ireland.
         </p>
       </div>
-      <h4>
-        The chart <small>our look</small>
-      </h4>
       <p>
-        A plain chart in dark or white, set in Inter: the chart&rsquo;s magenta
-        for the best, a plain line for the time now, and the hour you are
-        reading outlined.
+        Pick a spot to see how good the wind will be over the next two weeks.
+        This is a forecast, so always look at the water and check the warnings
+        before you go out.
       </p>
     </>
   );

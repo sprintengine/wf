@@ -79,6 +79,6 @@ export function pointSourceNote<S extends { name: string }>(
   if (found.source)
     return `Waves, weather and sea from ${found.source.spot.name}, ${km(found.source.distanceKm)} km`;
   if (found.nearest)
-    return `No waves or weather here: the nearest riding place, ${found.nearest.spot.name}, is ${km(found.nearest.distanceKm)} km away, beyond ${maxKm} km`;
-  return "No waves or weather here: no riding place on this water";
+    return `There is no wave or weather forecast here. The nearest spot, ${found.nearest.spot.name}, is ${km(found.nearest.distanceKm)} km away, and we only show them within ${maxKm} km of a spot`;
+  return "There is no wave or weather forecast here, because there is no spot on this water";
 }

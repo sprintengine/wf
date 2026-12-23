@@ -16,8 +16,8 @@ export default function CurrentsKey() {
           </svg>
         </dt>
         <dd>
-          The model&rsquo;s surface current, where the water runs to: the longer
-          the arrow, the faster. Figures in your units once you zoom in.
+          The arrow points the way the water is moving. A longer arrow means
+          faster water. Zoom in to see the speed.
         </dd>
         <dt>
           <svg width="34" height="20" viewBox="0 0 34 20" aria-hidden="true">
@@ -28,23 +28,22 @@ export default function CurrentsKey() {
           </svg>
         </dt>
         <dd>
-          A channel&rsquo;s flood stream, feathered; its ebb is a plain arrow,
-          and a ring is slack water. Worked out from the tide, below.
+          An arrow with a tail means the tide is coming in through a channel. A
+          plain arrow means it is going out. A circle means the water is nearly
+          still.
         </dd>
       </dl>
       <p>
-        The arrows are the Marine Institute&rsquo;s North East Atlantic ROMS
-        model, tides included, hourly for three days. At 1 to 2 km it has the
-        timing and the direction of the streams, but not a narrow channel or a
-        harbour mouth, so in these the stream comes from the pilotage guides:
-        its spring rate each way and when it turns, scaled by the day&rsquo;s
-        tide.
+        This forecast covers three days and comes from the Marine Institute. It
+        doesn&rsquo;t show narrow channels or harbour mouths well, so for the
+        places below we use published sailing guides instead. The speeds are for
+        the bigger tides.
       </p>
       <ul className="cur-sites">
         {TIDAL_STREAM_SITES.map((site) => (
           <li key={site.id}>
-            <b>{site.name}</b>: flood {site.flood.springKnots} kn, ebb{" "}
-            {site.ebb.springKnots} kn at springs; {site.timing}.{" "}
+            <b>{site.name}</b>: up to {site.flood.springKnots} kn when the tide
+            is coming in, and {site.ebb.springKnots} kn when it is going out.{" "}
             {site.sources.map((source, index) => (
               <span key={source.url}>
                 {index ? ", " : "From "}
@@ -58,8 +57,8 @@ export default function CurrentsKey() {
         ))}
       </ul>
       <p className="ip-small">
-        {CURRENTS_CAVEAT} The Marine Institute says its forecasts must not be
-        used for safety-critical decisions. Model © Marine Institute, CC BY 4.0.
+        {CURRENTS_CAVEAT} The Marine Institute says you must not rely on its
+        forecasts for safety. Forecast © Marine Institute, CC BY 4.0.
       </p>
     </>
   );

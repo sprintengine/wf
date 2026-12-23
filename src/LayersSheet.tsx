@@ -127,7 +127,7 @@ export default function LayersSheet({
             note={
               CHART_MODEL_NAMES[model] === starsModel
                 ? null
-                : `Your stars use ${starsModel}, set in Settings.`
+                : `Your stars use ${starsModel}. You can change that in Settings.`
             }
             noteProps={{ "data-layer-note": "model" }}
             data-layers-row="model"

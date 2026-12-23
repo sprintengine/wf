@@ -142,7 +142,7 @@ export function Home({ channels, onPosted, pathname, search }: HomeProps) {
                 )
               }
             >
-              <p>Nobody has written in. It could be you.</p>
+              <p>Nobody has posted here yet.</p>
             </Empty>
           )
         }

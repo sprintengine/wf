@@ -101,7 +101,7 @@ describe("what comes back", () => {
     reply(200, "<!doctype html>", "text/html");
     const html = await failed(request(settings(null), "GET", "/feed"));
     expect(html.code).toBe("bad-response");
-    expect(html.message).toMatch(/^The community sent a reply/);
+    expect(html.message).toMatch(/^The community could not be loaded/);
   });
 
   it("is offline, with status 0, when the request never landed", async () => {

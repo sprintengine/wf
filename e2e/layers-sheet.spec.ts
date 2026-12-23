@@ -172,11 +172,11 @@ test("Layers is a sheet of the map's colours, the chart's models and its layers,
   const names = [
     /^Wind model/,
     /^Satellite photo/,
-    "Particles",
+    "Moving wind lines",
     "Live wind",
     "Currents",
     "Depths",
-    "Loupe round your spot",
+    "Compass round your spot",
     "Zoom",
   ];
   await expect(rows).toHaveText(names);
@@ -228,7 +228,7 @@ test("Layers is a sheet of the map's colours, the chart's models and its layers,
   await group("Map colours").getByRole("button", { name: "Off" }).click();
   await expect(page.locator(".chart-legend")).toHaveCount(0);
   // The layers: the particles on at first, the loupe off; each switches.
-  await expect(layerTile(page, "Particles")).toHaveAttribute(
+  await expect(layerTile(page, "Moving wind lines")).toHaveAttribute(
     "aria-checked",
     "true",
   );
@@ -237,7 +237,7 @@ test("Layers is a sheet of the map's colours, the chart's models and its layers,
     "aria-checked",
     "true",
   );
-  const loupe = layerTile(page, "Loupe round your spot");
+  const loupe = layerTile(page, "Compass round your spot");
   await loupe.click();
   await expect(loupe).toHaveAttribute("aria-checked", "true");
   await loupe.click();
@@ -288,7 +288,9 @@ test("the chart draws ECMWF; a model picked in Layers is the chart's alone, and 
   await expect(label).toContainText("ECMWF");
   // The model's name is the list of the chart's models itself: a model
   // picked there is drawn, and the Layers never open.
-  const picker = page.getByRole("combobox", { name: "The chart's wind model" });
+  const picker = page.getByRole("combobox", {
+    name: "Forecast model for the map",
+  });
   await expect(picker).toHaveValue("ecmwf");
   // The list lies over the name, so a press on the name lands on it.
   const [name, list] = await Promise.all([

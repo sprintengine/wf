@@ -117,18 +117,18 @@ import {
 const PARTS = {
   wind: {
     title: "Wind strength",
-    help: "Drag the ringed handles to where the wind gets too light and too strong for you. The stars under them show how each speed is rated.",
+    help: "Drag the circles to where the wind gets too light and too strong for you. The stars below show how good each wind speed is for you.",
   },
   shore: {
     title: "Wind direction",
-    help: "Drag a ringed dot towards the middle to take stars off for that wind.",
+    help: "Drag a dot towards the middle to give that wind direction fewer stars.",
   },
   upwind: {
     title: "Riding upwind",
-    help: "This shows where you can ride on the map. It does not change your stars. Drag the ringed handles on the circle.",
+    help: "This shows where you can ride on the map. It does not change your stars. Drag the circles to change it.",
   },
   blend: {
-    title: "Models in the blend",
+    title: "Models to compare",
     help: null,
   },
 } as const;
@@ -423,7 +423,7 @@ function ListPart({ draft, setDraft, unit }: PartProps & { unit: UnitScale }) {
     STARS_CHOICES.map((id) => [id, modelName(id)]),
   ) as Record<string, string>;
   const waves = {
-    [FINEST_WAVES]: "Finest at each hour",
+    [FINEST_WAVES]: "Most detailed",
     [WAVE_BLEND]: "Blend",
     ...Object.fromEntries(waveChoices().map((entry) => [entry.id, entry.name])),
   } as Record<string, string>;
@@ -495,10 +495,10 @@ function ListPart({ draft, setDraft, unit }: PartProps & { unit: UnitScale }) {
           name="Model"
           note={
             draft.model === BLEND_MODEL
-              ? `Every model, weighted by how good it is that far ahead, to fifteen days; the map draws ${modelName(DEFAULT_MODEL)}.`
+              ? `An average of all the forecast models. The map shows ${modelName(DEFAULT_MODEL)}.`
               : draft.model === FALLBACK_MODEL
                 ? `${modelEntry(draft.model)?.detail}.`
-                : `${modelEntry(draft.model)?.detail}, then ${modelName(FALLBACK_MODEL)} past the end of its run.`
+                : `${modelEntry(draft.model)?.detail}, then ${modelName(FALLBACK_MODEL)} for later days.`
           }
           noteProps={{ "data-model-detail": true }}
           data-setting="model"
@@ -516,10 +516,10 @@ function ListPart({ draft, setDraft, unit }: PartProps & { unit: UnitScale }) {
           name="Wave model"
           note={
             draft.waveModel === WAVE_BLEND
-              ? "The middle of every wave model’s height, period and direction at each hour, the swells the finest model’s."
+              ? "The middle value of all the wave forecasts."
               : draft.waveModel
-                ? `${modelEntry(draft.waveModel)?.detail}, then the next model past the end of its run.`
-                : "The next model takes over as each run ends."
+                ? `${modelEntry(draft.waveModel)?.detail}, then another model for later days.`
+                : "We pick the most detailed wave forecast for each day."
           }
           noteProps={{ "data-wave-model-detail": true }}
           data-setting="wave-model"
@@ -560,7 +560,7 @@ function ListPart({ draft, setDraft, unit }: PartProps & { unit: UnitScale }) {
 /** The wind scale's ends, in knots: past the highest top a handle can reach. */
 const SCALE_FROM = 0;
 const SCALE_TO = 50;
-/** How far "no stars past here" may run past the scale's end, in pixels: the
+/** How far "no stars above this" may run past the scale's end, in pixels: the
  *  narrowest margin the scale has at its right (src/settings.css). */
 const NONE_SPARE = 8;
 /** A tick every this many of the rider's unit. */
@@ -658,7 +658,7 @@ function WindRange({
   // The stars by steady wind, a run of one count at a time, each run from
   // half a knot before its first to half a knot past its last.
   const runs = starRuns(wind, SCALE_TO).filter((r) => r.stars);
-  // "no stars past here" starts clear of the last run of stars. On a narrow
+  // "no stars above this" starts clear of the last run of stars. On a narrow
   // scale that takes it a little way into the margin at the right, and where
   // even the margin has no room for it, it is not shown.
   const starsEnd = runs.length
@@ -757,7 +757,7 @@ function WindRange({
         className="st-strip"
         data-star-strip
         role="img"
-        aria-label={`Your stars by steady wind: none below ${said(wind.min, unit)}, five from ${said(wind.sweetLow, unit)} to ${said(wind.sweetHigh, unit)}, none past ${said(wind.max - 3, unit)}.`}
+        aria-label={`Your stars for each wind speed: none below ${said(wind.min, unit)}, five from ${said(wind.sweetLow, unit)} to ${said(wind.sweetHigh, unit)}, none past ${said(wind.max - 3, unit)}.`}
       >
         <svg className="st-strip-star" viewBox="-5.5 -5.5 11 11" aria-hidden>
           <path d={STAR_PATH} />
@@ -784,7 +784,7 @@ function WindRange({
             visibility: noneFits ? undefined : "hidden",
           }}
         >
-          no stars past here
+          no stars above this
         </span>
       </div>
       <div className="st-ticks" aria-hidden="true">
@@ -1391,7 +1391,7 @@ function BlendPart({
     (entry) => entry.planned && entry.kind === "wind",
   );
   return (
-    <ul className="st-models" role="group" aria-label="Models in the blend">
+    <ul className="st-models" role="group" aria-label="Models to compare">
       {models.map((model) => (
         <li key={model.id}>
           <Checkbox

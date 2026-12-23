@@ -128,7 +128,7 @@ const STEPS: Step[] = [
   {
     id: "time",
     title: "Pick a time",
-    body: "Drag the hours along the foot of the chart to move through the week. The whole map then shows the wind and stars for that time. The red line is now.",
+    body: "Drag the times at the bottom of the map to move through the week. The map then shows the wind and stars for that time. The red line is now.",
     target: () => pad(box(document.querySelector(TARGETS.strip)), 4),
   },
   {
@@ -146,7 +146,7 @@ const STEPS: Step[] = [
   {
     id: "layers",
     title: "Layers",
-    body: "This button chooses what colours the map: the wind, the waves, the weather or the tide. It also picks the forecast model the chart draws, and adds moving wind lines, tidal currents, depths and satellite photos. You don’t need any of this to see the wind and stars.",
+    body: "This button chooses what colours the map: the wind, the waves, the weather or the tide. You can also choose which forecast the map shows, and add moving wind lines, tidal currents, depths and satellite photos. You don’t need any of this to see the wind and stars.",
     target: () => pad(box(document.querySelector(TARGETS.layers)), 4),
   },
   {

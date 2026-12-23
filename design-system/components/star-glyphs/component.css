@@ -1,8 +1,8 @@
 /* StarGlyphs — ui/StarGlyphs.tsx (starGlyphsStyles), rendered in CSS.
  * Consumes --sem-* only.
  *
- * An hour's stars as the site draws them: solid for what the hour is worth
- * for this rider, an outline for what the wind alone would have given, and a
+ * An hour's stars as the site draws them: solid for the stars that the hour
+ * gets for this rider, an outline for each star that the gusts or the shore took away, and a
  * small dot for each of the five it does not reach. Shape carries the
  * difference; the tone only repeats it. The dark is not rated: an empty SVG of
  * the same width, so a row of hours stays in line.

@@ -1,8 +1,8 @@
 import { tv, type VariantProps } from "./tv";
 
 /*
- * An hour's stars, as the chart draws them: solid for what the hour is worth
- * for this rider, an outline for what the wind alone would have given, and a
+ * An hour's stars, as the chart draws them: solid for the stars that the hour
+ * gets for this rider, an outline for each star that the gusts or the shore took away, and a
  * small dot for each of the five it does not reach. Shape carries the
  * difference. The dark is not rated: an empty slot of the same width, so a
  * row of hours stays in line.
@@ -103,7 +103,7 @@ export type StarGlyphsProps = VariantProps<typeof starGlyphsStyles> & {
    */
   slots?: "five" | "potential";
   /**
-   * The stars in their own colours, by how many the hour is worth (pale pink
+   * The stars in their own colours, by how many the hour gets (pale pink
    * for one to deep magenta for five), and the rest of the five outlined in
    * ink rather than dotted: the spot finder's cards, and only there for now.
    * The potential is not drawn.

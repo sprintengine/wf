@@ -1,8 +1,8 @@
 # StarGlyphs
 
 An hour's stars as the site draws them everywhere (`ui/StarGlyphs.tsx`,
-`starGlyphsStyles`): solid for what the hour is worth for this rider, an
-outline for what the wind alone would give, and a dot for each of the five it
+`starGlyphsStyles`): solid for the stars that the hour gets for this rider,
+an outline for each star that the gusts or the shore took away, and a dot for each of the five it
 does not reach. The dark is not rated.
 
 ## Anatomy

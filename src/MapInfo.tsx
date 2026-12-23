@@ -691,9 +691,9 @@ function StarsPart({
         The wind alone is the steady wind against four numbers: too light, the
         sweet spot and too much. None under too light, then a star a knot up to
         four, five through the sweet spot, and fewer past it: one star 5 kn
-        under too much, none 3 kn under it. A gust is read 5 kn lighter and
-        costs a star when that is worth less; a gust past too much leaves no
-        stars at all. The shore is the wind&rsquo;s angle to the beach:
+        under too much, none 3 kn under it. We also take 5 kn off the gust
+        and rate it the same way. If the gust gets fewer stars, the hour gets
+        the gust&rsquo;s stars. A gust past too much leaves no stars at all. The shore is the wind&rsquo;s angle to the beach:
         cross-offshore costs a star, and offshore is never. An orange or red Met
         Éireann warning stands in place of the stars.
       </p>

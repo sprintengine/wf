@@ -2,7 +2,7 @@
  * "How the stars work", at /stars: the rating in figures, for the rider the
  * page is set to. The one model the stars come from, the rider's choice, and
  * the others as context only; the four numbers the stars come from (ours, or
- * the rider's own from Settings) and what a steady wind is worth on them;
+ * the rider's own from Settings) and how many stars a steady wind gets;
  * the gusts, read lighter; the five ways the wind meets a beach and what each
  * costs; the warnings that replace the stars; the dark; the wing; and one
  * hour from the live forecast worked through line by line. The arithmetic is
@@ -222,11 +222,11 @@ export default function StarsPage() {
           <p className={s.p()}>
             The stars rate the steady wind, the average: it is what holds you up
             on the foil. A gust past too much leaves the hour no stars at all,
-            not even outlined ones. Otherwise the gust is read {GUST_EASE_KN}{" "}
-            knots lighter, on the same scale as the steady wind, and if that is
-            worth fewer stars the hour takes the lower. The stars it loses that
-            way are drawn as outlines. There is nothing else to set for gusty
-            wind.
+            not even outlined ones. Otherwise we take {GUST_EASE_KN} knots off
+            the gust and rate it on the same scale as the steady wind. If the
+            gust gets fewer stars than the steady wind, the hour gets the
+            gust&rsquo;s stars, and the stars that it loses are drawn as
+            outlines. There is nothing else to set for gusty wind.
           </p>
           <GustTable rider={rider} />
         </section>

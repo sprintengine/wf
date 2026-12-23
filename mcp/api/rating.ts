@@ -122,7 +122,7 @@ export function rateWind(
 export interface HourStars {
   /** Whole stars, 0–5: what the site shows solid. */
   stars: number;
-  /** The stars the wind alone is worth, 0–5: the site's faded stars. */
+  /** The stars that the steady wind alone would get, 0–5: the site's outlined stars. */
   potential: number;
   /** Where `stars` is 0, why, in the site's words; else null. */
   why_no_stars: string | null;

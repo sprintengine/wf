@@ -91,7 +91,7 @@ describe("the sample ICON-EU surface weather bundle", () => {
     expect(presentWeather(series[1].values.ww)).toMatchObject({
       code: 61,
       icon: "rain",
-      description: "Slight rain",
+      description: "Light rain",
     });
   });
   it("labels the skin temperature as the proxy the manifest says it is", () => {

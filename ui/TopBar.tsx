@@ -19,6 +19,7 @@ import { Button } from "./Button";
 import { ThemeButton } from "./ThemeButton";
 import { RING, tv } from "./tv";
 import { Wordmark } from "./Wordmark";
+import * as commonCopy from "../copy/common";
 
 export const topBarStyles = tv({
   slots: {
@@ -97,7 +98,7 @@ export function TopBar({
       <a
         href={home}
         className={s.brand()}
-        aria-label="wingfoil.ie, the Spot finder"
+        aria-label={commonCopy.wingfoilIeTheSpotFinder}
         onClick={
           onHome
             ? (event) => {
@@ -120,7 +121,11 @@ export function TopBar({
             // No full chart on a phone: its map is the finder's.
             className: view.to === "chart" ? "max-wide:hidden" : undefined,
           })}
-          title={view.to === "chart" ? "The full chart" : "The list of spots"}
+          title={
+            view.to === "chart"
+              ? commonCopy.theFullChart
+              : commonCopy.theListOfSpots
+          }
           onClick={
             view.onClick
               ? (event: MouseEvent<HTMLAnchorElement>) => {
@@ -138,7 +143,7 @@ export function TopBar({
             <List size={18} strokeWidth={1.75} aria-hidden="true" />
           )}
           <span className={s.viewWord() || undefined}>
-            {view.to === "chart" ? "Chart" : "Spots"}
+            {view.to === "chart" ? commonCopy.chart : commonCopy.spots}
           </span>
         </Button>
       )}

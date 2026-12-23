@@ -31,6 +31,7 @@
  * or headline, keep them current and remove expired ones.
  */
 import areas from "../../data/locations/warning-areas.json" with { type: "json" };
+import * as forecastCopy from "../../copy/forecast.js";
 
 /** Where the `warnings` job publishes, under the forecast base. */
 export const WARNINGS_URL = "marine/warnings.json";
@@ -56,9 +57,9 @@ export const WARNING_LEVELS: readonly WarningLevel[] = [
 ];
 const RANK: Record<WarningLevel, number> = { yellow: 1, orange: 2, red: 3 };
 export const LEVEL_LABEL: Record<WarningLevel, string> = {
-  yellow: "Yellow",
-  orange: "Orange",
-  red: "Red",
+  yellow: forecastCopy.yellow,
+  orange: forecastCopy.orange,
+  red: forecastCopy.red,
 };
 
 /**
@@ -391,20 +392,20 @@ export function applyWarnings<R, W extends { level: WarningLevel }>(
 // ---- in words ------------------------------------------------------------------
 
 const TYPE_LABEL: Record<string, string> = {
-  wind: "Wind",
-  rain: "Rain",
+  wind: forecastCopy.wind,
+  rain: forecastCopy.rain,
   "rain-flood": "Rain",
-  thunderstorm: "Thunderstorm",
-  fog: "Fog",
+  thunderstorm: forecastCopy.thunderstorm,
+  fog: forecastCopy.fog,
   "snow-ice": "Snow and ice",
   "low-temperature": "Low temperature",
   "high-temperature": "High temperature",
-  gale: "Gale",
+  gale: forecastCopy.gale,
   "small-craft": "Small craft",
-  storm: "Storm",
+  storm: forecastCopy.storm,
   "violent-storm": "Violent storm",
-  coastalevent: "Coastal",
-  advisory: "Advisory",
+  coastalevent: forecastCopy.coastal,
+  advisory: forecastCopy.advisory,
 };
 
 /** The kind of warning, as Met Éireann names it: "Wind", "Small craft". */

@@ -16,6 +16,8 @@
  */
 import { areasInView } from "./foilDepth";
 import { approxMetres, type SatelliteOption } from "./satellite";
+import * as forecastCopy from "../../copy/forecast.js";
+import { say } from "../../copy/fill.js";
 
 export type SatelliteTide = Exclude<SatelliteOption, "off">;
 
@@ -178,8 +180,9 @@ export function satelliteNote(
   station: SatelliteStation | null,
 ): string | null {
   if (option === "off") return null;
-  const which = option === "high" ? "high tide" : "low tide";
+  const which =
+    option === "high" ? forecastCopy.highTide2 : forecastCopy.lowTide2;
   return station
     ? `Satellite: ${which} (${approxMetres(station[option])})`
-    : `Satellite: ${which}`;
+    : say(forecastCopy.satelliteWhich, { which });
 }

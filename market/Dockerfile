@@ -12,6 +12,7 @@ COPY community/ ./community/
 COPY mcp/ ./mcp/
 COPY companion/ ./companion/
 COPY alerts/ ./alerts/
+COPY copy/ ./copy/
 # The MCP server reuses the map's unit and sunrise maths, its shore rule and
 # star ratings, the winds a shore wants, the weather-code table, and the gust
 # factor, feels-like and thunder helpers; Gust (the companion) the star

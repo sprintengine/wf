@@ -21,6 +21,7 @@
  * and the community each import it, and none drags another along.
  */
 
+import * as commonCopy from "../../copy/common.js";
 export type SiteSectionId = "map" | "market" | "community" | "ai";
 
 export interface SiteSection {
@@ -32,10 +33,10 @@ export interface SiteSection {
 
 /** In menu order. The map is the product, so the map is first. */
 export const SITE_SECTIONS: readonly SiteSection[] = [
-  { id: "map", href: "/", label: "Wind map" },
-  { id: "market", href: "/market", label: "Marketplace" },
-  { id: "community", href: "/community", label: "Community" },
-  { id: "ai", href: "/ai", label: "Use with AI" },
+  { id: "map", href: "/", label: commonCopy.windMap },
+  { id: "market", href: "/market", label: commonCopy.marketplace },
+  { id: "community", href: "/community", label: commonCopy.community },
+  { id: "ai", href: "/ai", label: commonCopy.useWithAI },
 ];
 
 /**
@@ -303,28 +304,28 @@ export interface SiteNavGroup {
  */
 export const SITE_NAV_GROUPS: readonly SiteNavGroup[] = [
   {
-    name: "Forecast",
+    name: commonCopy.forecast,
     rows: [
-      { id: "chart", href: CHART_HREF, label: "Chart" },
-      { id: "finder", href: FINDER_HREF, label: "Spot finder" },
+      { id: "chart", href: CHART_HREF, label: commonCopy.chart },
+      { id: "finder", href: FINDER_HREF, label: commonCopy.spotFinder },
     ],
   },
   {
-    name: "Your settings",
-    rows: [{ id: "settings", href: SETTINGS_HREF, label: "Settings" }],
+    name: commonCopy.yourSettings,
+    rows: [{ id: "settings", href: SETTINGS_HREF, label: commonCopy.settings }],
   },
   {
-    name: "Help",
+    name: commonCopy.help,
     rows: [
-      { id: "about", href: askHref("about"), label: "About the map" },
-      { id: "stars", href: "/stars", label: "How the stars work" },
-      { id: "tour", href: askHref("tour"), label: "Take the tour" },
+      { id: "about", href: askHref("about"), label: commonCopy.aboutTheMap },
+      { id: "stars", href: "/stars", label: commonCopy.howTheStarsWork },
+      { id: "tour", href: askHref("tour"), label: commonCopy.takeTheTour },
     ],
   },
 ];
 
 /** The name of the group of the site's other sections, for a screen reader. */
-export const SECTIONS_GROUP_NAME = "More from wingfoil.ie";
+export const SECTIONS_GROUP_NAME = commonCopy.moreFromWingfoilIe;
 
 /** Every row of the navigation, in order. */
 export const SITE_NAV: readonly SiteNavRow[] = SITE_NAV_GROUPS.flatMap(

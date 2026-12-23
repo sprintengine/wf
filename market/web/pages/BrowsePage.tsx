@@ -35,6 +35,8 @@ import {
   parseListingQuery,
   parsePriceInput,
 } from "../../shared/validate";
+import * as marketCopy from "../../../copy/market";
+import { say } from "../../../copy/fill";
 
 export const browseStyles = tv({
   slots: {
@@ -82,7 +84,7 @@ export const browseStyles = tv({
 });
 
 export default function BrowsePage() {
-  usePageTitle("Second-hand wingfoil gear");
+  usePageTitle(marketCopy.secondHandWingfoilGear);
   const api = useApi();
   const { search } = useLocation();
   const query = useMemo(() => parseListingQuery(search), [search]);
@@ -150,8 +152,11 @@ export default function BrowsePage() {
   const priceLabel = () => {
     const min = query.minPriceCents != null ? query.minPriceCents / 100 : null;
     const max = query.maxPriceCents != null ? query.maxPriceCents / 100 : null;
-    if (min != null && max != null) return `€${min} to €${max}`;
-    return min != null ? `From €${min}` : `Up to €${max}`;
+    if (min != null && max != null)
+      return say(marketCopy.minToMax, { min, max });
+    return min != null
+      ? say(marketCopy.fromMin, { min })
+      : say(marketCopy.upToMax, { max: max ?? 0 });
   };
   const tokens: { key: string; label: string; remove: () => void }[] = [];
   if (query.q)
@@ -172,7 +177,7 @@ export default function BrowsePage() {
   if (query.county)
     tokens.push({
       key: "county",
-      label: `Co. ${query.county}`,
+      label: say(marketCopy.coCounty, { county: query.county }),
       remove: () => update({ county: undefined }),
     });
   if (query.condition)
@@ -205,9 +210,11 @@ export default function BrowsePage() {
           level="page"
           id="browse-title"
           aside={<SellOnPhone />}
-          lead={`Second-hand wingfoil gear, bought and sold across all ${COUNTIES.length} counties.`}
+          lead={say(marketCopy.secondHandWingfoilGearBoughtAnd, {
+            count: COUNTIES.length,
+          })}
         >
-          Market
+          {marketCopy.market}
         </Heading>
         <form
           className={styles.search()}
@@ -220,8 +227,8 @@ export default function BrowsePage() {
           <SearchField
             size="lg"
             enterKeyHint="search"
-            aria-label="Search listings"
-            placeholder="Brand, model or size…"
+            aria-label={marketCopy.searchListings}
+            placeholder={marketCopy.brandModelOrSize}
             value={text}
             onChange={(e) => setText(e.target.value)}
           >
@@ -230,7 +237,7 @@ export default function BrowsePage() {
                 variant="quiet"
                 size="sm"
                 icon
-                aria-label="Clear search"
+                aria-label={marketCopy.clearSearch}
                 onClick={() => setText("")}
               >
                 <X size={16} aria-hidden="true" />
@@ -240,12 +247,16 @@ export default function BrowsePage() {
         </form>
       </section>
 
-      <div className={styles.rail()} role="group" aria-label="Category">
+      <div
+        className={styles.rail()}
+        role="group"
+        aria-label={marketCopy.category}
+      >
         <Chip
           pressed={!query.category}
           onClick={() => update({ category: undefined })}
         >
-          All gear
+          {marketCopy.allGear}
         </Chip>
         {CATEGORIES.map((c) => (
           <Chip
@@ -270,17 +281,18 @@ export default function BrowsePage() {
           onClick={() => setFiltersOpen((o) => !o)}
         >
           <SlidersHorizontal size={16} strokeWidth={1.5} aria-hidden="true" />
-          Filters{folded ? ` (${folded})` : ""}
+          {marketCopy.filters}
+          {folded ? ` (${folded})` : ""}
         </Button>
         <div
           className={styles.panel()}
           id="browse-filters"
           role="group"
-          aria-label="Filters"
+          aria-label={marketCopy.filters}
         >
           <Select
             className={styles.select()}
-            aria-label="County"
+            aria-label={marketCopy.county}
             active={Boolean(query.county)}
             value={query.county ?? ""}
             onChange={(e) =>
@@ -289,7 +301,7 @@ export default function BrowsePage() {
               })
             }
           >
-            <option value="">All counties</option>
+            <option value="">{marketCopy.allCounties}</option>
             {COUNTIES.map((c) => (
               <option key={c} value={c}>
                 {c}
@@ -298,7 +310,7 @@ export default function BrowsePage() {
           </Select>
           <Select
             className={styles.select()}
-            aria-label="Condition"
+            aria-label={marketCopy.condition}
             active={Boolean(query.condition)}
             value={query.condition ?? ""}
             onChange={(e) =>
@@ -308,20 +320,24 @@ export default function BrowsePage() {
               })
             }
           >
-            <option value="">Any condition</option>
+            <option value="">{marketCopy.anyCondition}</option>
             {CONDITIONS.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.label}
               </option>
             ))}
           </Select>
-          <div className={styles.price()} role="group" aria-label="Price">
+          <div
+            className={styles.price()}
+            role="group"
+            aria-label={marketCopy.price}
+          >
             <TextInput
               className={styles.priceField()}
-              aria-label="Minimum price in euro"
+              aria-label={marketCopy.minimumPriceInEuro}
               prefix="€"
               inputMode="numeric"
-              placeholder="Min"
+              placeholder={marketCopy.min}
               active={query.minPriceCents != null}
               value={minText}
               onChange={(e) => setMinText(e.target.value)}
@@ -331,10 +347,10 @@ export default function BrowsePage() {
             <span aria-hidden="true">–</span>
             <TextInput
               className={styles.priceField()}
-              aria-label="Maximum price in euro"
+              aria-label={marketCopy.maximumPriceInEuro}
               prefix="€"
               inputMode="numeric"
-              placeholder="Max"
+              placeholder={marketCopy.max}
               active={query.maxPriceCents != null}
               value={maxText}
               onChange={(e) => setMaxText(e.target.value)}
@@ -346,15 +362,15 @@ export default function BrowsePage() {
         <div className={styles.sort()}>
           <Select
             className={styles.sortField()}
-            aria-label="Sort by"
+            aria-label={marketCopy.sortBy}
             value={query.sort}
             onChange={(e) =>
               update({ sort: e.target.value as ListingQuery["sort"] })
             }
           >
-            <option value="newest">Newest first</option>
-            <option value="price-asc">Price: low to high</option>
-            <option value="price-desc">Price: high to low</option>
+            <option value="newest">{marketCopy.newestFirst}</option>
+            <option value="price-asc">{marketCopy.priceLowToHigh}</option>
+            <option value="price-desc">{marketCopy.priceHighToLow}</option>
           </Select>
         </div>
       </div>
@@ -363,8 +379,11 @@ export default function BrowsePage() {
         <div className={styles.head()}>
           <h2 className={styles.count()} aria-live="polite">
             {total == null
-              ? "Loading listings…"
-              : `${total.toLocaleString("en-IE")} listing${total === 1 ? "" : "s"}`}
+              ? marketCopy.loadingListings2
+              : say(marketCopy.countListingS, {
+                  count: total.toLocaleString("en-IE"),
+                  s: total === 1 ? "" : "s",
+                })}
           </h2>
           {tokens.length > 0 && (
             <div className={styles.active()}>
@@ -372,7 +391,9 @@ export default function BrowsePage() {
                 <Chip
                   key={t.key}
                   removable
-                  aria-label={`Remove filter: ${t.label}`}
+                  aria-label={say(marketCopy.removeFilterLabel, {
+                    label: t.label,
+                  })}
                   onClick={t.remove}
                 >
                   {t.label}
@@ -380,7 +401,7 @@ export default function BrowsePage() {
               ))}
               {tokens.length > 1 && (
                 <Button variant="quiet" size="sm" onClick={clearAll}>
-                  Clear all
+                  {marketCopy.clearAll}
                 </Button>
               )}
             </div>
@@ -390,7 +411,7 @@ export default function BrowsePage() {
 
       {result.error ? (
         <LoadError
-          title="The listings could not be loaded"
+          title={marketCopy.theListingsCouldNotBeLoaded}
           message={result.error}
           onRetry={result.reload}
         />
@@ -398,25 +419,29 @@ export default function BrowsePage() {
         <GridSkeleton />
       ) : result.data.items.length === 0 ? (
         <Empty
-          title={active ? "Nothing matches that search" : "No listings yet"}
+          title={
+            active
+              ? marketCopy.nothingMatchesThatSearch
+              : marketCopy.noListingsYet
+          }
           icon={<SearchX size={24} strokeWidth={1.75} />}
           actions={
             active ? (
-              <Button onClick={clearAll}>Clear all filters</Button>
+              <Button onClick={clearAll}>{marketCopy.clearAllFilters}</Button>
             ) : (
               <Link
                 to={paths.sell()}
                 className={buttonStyles({ variant: "outline" })}
               >
-                List your gear
+                {marketCopy.listYourGear}
               </Link>
             )
           }
         >
           <p>
             {active
-              ? "Try a broader search, or take a filter off."
-              : "Be the first to list something you no longer ride."}
+              ? marketCopy.tryABroaderSearchOrTake
+              : marketCopy.beTheFirstToListSomething}
           </p>
         </Empty>
       ) : (

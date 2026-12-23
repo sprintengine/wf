@@ -21,6 +21,7 @@ import {
   type ChatState,
 } from "./chat";
 import { gustMood } from "./mood";
+import * as assistantCopy from "../../copy/assistant";
 
 export type CompanionContext = Omit<ChatContext, "now">;
 
@@ -158,7 +159,7 @@ export function useCompanion(
             event: "error",
             data: {
               code: "interrupted",
-              message: "The answer was cut off. Try again.",
+              message: assistantCopy.theAnswerWasCutOffTry,
             },
           },
         });

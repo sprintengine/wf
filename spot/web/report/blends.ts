@@ -11,9 +11,13 @@ import {
   WAVE_SOURCE_PREFERENCE,
   type PartitionKey,
 } from "../../../force5/src/waves";
-import type { WaveBlendHour, WavePartHour } from "../../../force5/src/waveBlend";
+import type {
+  WaveBlendHour,
+  WavePartHour,
+} from "../../../force5/src/waveBlend";
 import type { Sea } from "../../../force5/src/waveFace";
 import type { ForecastHour, ModelWaves } from "../../../mcp/api/forecast";
+import * as spotCopy from "../../../copy/spot";
 
 const HOUR = 3600000;
 /**
@@ -283,10 +287,10 @@ export function waveWeek(
 
 /** One sea state's partition rows, as the graph names them. */
 export const PART_ROWS = [
-  ["swell1", "Swell 1"],
-  ["swell2", "Swell 2"],
-  ["swell3", "Swell 3"],
-  ["windsea", "Wind sea"],
+  ["swell1", spotCopy.swell1],
+  ["swell2", spotCopy.swell2],
+  ["swell3", spotCopy.swell3],
+  ["windsea", spotCopy.windSea],
 ] as const;
 export type PartRow = (typeof PART_ROWS)[number][0];
 
@@ -295,10 +299,7 @@ export type PartRow = (typeof PART_ROWS)[number][0];
  * swell partition, or where it publishes its swell as one height (Irish Shelf
  * SWAN's), that.
  */
-export function partOf(
-  row: WaveRow | null,
-  key: PartRow,
-): WavePartHour | null {
+export function partOf(row: WaveRow | null, key: PartRow): WavePartHour | null {
   if (!row) return null;
   const part =
     key === "swell1" && row.parts.swell1?.heightM == null

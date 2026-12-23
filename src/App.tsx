@@ -251,6 +251,9 @@ import {
   savePrefs,
   type Prefs,
 } from "../force5/src/prefs";
+import * as mapCopy from "../copy/map";
+import { fill } from "../copy/fillNodes";
+import { say } from "../copy/fill";
 
 /** The wind's two layers, the coloured wind and the particles, as JSON. */
 const WIND_KEY = "wingfoil.map.wind.v2";
@@ -372,8 +375,8 @@ const afterPaint = (then: () => void) =>
  * for (#222). On the full chart, its time, which the arrows then step.
  */
 const SKIP = {
-  list: { label: "Skip to the spots", to: "[data-finder-list]" },
-  chart: { label: "Skip to the time", to: ".scrub .sb-time" },
+  list: { label: mapCopy.skipToTheSpots, to: "[data-finder-list]" },
+  chart: { label: mapCopy.skipToTheTime, to: ".scrub .sb-time" },
 };
 
 function useMedia(query: string) {
@@ -1033,7 +1036,7 @@ export default function App() {
     }
     setFrameError("");
     setModelError("");
-    setModelNotice("The forecast has been updated.");
+    setModelNotice(mapCopy.theForecastHasBeenUpdated);
   };
 
   /* ---- past the reader's run, the run that covers the hour ---- */
@@ -1162,7 +1165,7 @@ export default function App() {
         if (!current()) return;
         if (swap) return own ? commitRun(swap) : commitHandover(swap);
         console.error(e);
-        setFrameError("We couldn’t load the forecast for this time.");
+        setFrameError(mapCopy.weCouldntLoadTheForecastFor);
       });
     return () => controller.abort();
     // The reader's run as well as the drawn one: a newer run of theirs swapped
@@ -1224,7 +1227,10 @@ export default function App() {
       if (!controller.signal.aborted) {
         console.error(e);
         setModelError(
-          `We couldn’t load the ${MODELS.find((m) => m.id === id)?.name} forecast, so you are still seeing ${manifest.modelName}. Try again in a few minutes.`,
+          say(mapCopy.weCouldntLoadTheNameForecast, {
+            name: MODELS.find((m) => m.id === id)?.name ?? id,
+            modelName: manifest.modelName,
+          }),
         );
         failed?.(manifest.model);
       }
@@ -1518,13 +1524,16 @@ export default function App() {
           ? ""
           : `: ${lightColumn ? clock(lightColumn.time) : ""} ${
               s.dark || s.stars === null
-                ? "dark"
-                : `${s.stars} star${s.stars === 1 ? "" : "s"}`
+                ? mapCopy.dark
+                : say(mapCopy.starsStarS, {
+                    stars: s.stars,
+                    s: s.stars === 1 ? "" : "s",
+                  })
             }${s.compass && s.windKn !== null ? `, ${s.compass} ${speedWords(s.windKn, prefs.units)}` : ""}${
               s.mark === "struck"
-                ? ", offshore"
+                ? mapCopy.offshore
                 : s.mark === "cross-off"
-                  ? ", cross-offshore"
+                  ? mapCopy.crossOffshore
                   : ""
             }`
       }`,
@@ -1565,7 +1574,10 @@ export default function App() {
     waveModel,
   );
   const wavesLine = waves.view
-    ? `Showing the waves at ${clock(waves.view.time)} on ${dayShort(waves.view.time)}.`
+    ? say(mapCopy.showingTheWavesAtTimeOn, {
+        time: clock(waves.view.time),
+        time2: dayShort(waves.view.time),
+      })
     : waves.note;
   // Past the frames' reach the field draws nothing, and the legend says how
   // far it goes, quietly ("Sky map to Wed").
@@ -1577,12 +1589,20 @@ export default function App() {
     fieldShown === "tide" && foilFar
       ? FOIL_ZOOM_LEGEND
       : fieldShown === "weather" && !rain.view && past(rain.reach)
-        ? `No weather after ${dayShort(rain.reach!)}`
+        ? say(mapCopy.noWeatherAfterDayShort, {
+            dayShort: dayShort(rain.reach!),
+          })
         : fieldShown === "waves" && !waves.view && past(waves.reach)
-          ? `No waves after ${dayShort(waves.reach!)}`
+          ? say(mapCopy.noWavesAfterDayShort, {
+              dayShort: dayShort(waves.reach!),
+            })
           : null;
   const rainLine = rain.view
-    ? `Showing the rain from ${clock(rain.view.from)} to ${clock(rain.view.to)} on ${dayShort(rain.view.from)}.`
+    ? say(mapCopy.showingTheRainFromFromTo, {
+        from: clock(rain.view.from),
+        to: clock(rain.view.to),
+        day: dayShort(rain.view.from),
+      })
     : rain.note;
   // Read from the stylesheet only once the layer is wanted.
   const foilPalette = useMemo(
@@ -2080,7 +2100,11 @@ export default function App() {
       let n = mpp * 3779.5;
       const p = 10 ** (Math.floor(Math.log10(n)) - 1);
       n = Math.round(n / p) * p;
-      setScale(`Scale 1 : ${n.toLocaleString("en-IE").replace(/,/g, " ")}`);
+      setScale(
+        say(mapCopy.scale1Scale, {
+          scale: n.toLocaleString("en-IE").replace(/,/g, " "),
+        }),
+      );
       const areas = foilAreas.current;
       if (areas) setFoilNearId(nearestArea(areas, c.lng, c.lat)?.id ?? null);
       const b = map.getBounds();
@@ -2424,7 +2448,7 @@ export default function App() {
   /** Where the reader's run stops: said in the label and in the layers. */
   const reachNote =
     manifest && reach && !reach.drawn
-      ? `${manifest.modelName} ${reach.side === "after" ? "ends" : "starts"} ${dayShort(Date.parse(reach.edge))} ${clock(Date.parse(reach.edge))}`
+      ? `${manifest.modelName} ${reach.side === "after" ? mapCopy.ends : mapCopy.starts} ${dayShort(Date.parse(reach.edge))} ${clock(Date.parse(reach.edge))}`
       : null;
   /** The model drawn in its place, by name, once it is drawn or on its way. */
   const handoverName =
@@ -2468,82 +2492,81 @@ export default function App() {
     <>
       <ul>
         <li>
-          Wind on the map: {manifest?.modelName ?? "HARMONIE"}
+          {fill(mapCopy.windOnTheMapModelName, {
+            modelName: manifest?.modelName ?? "HARMONIE",
+          })}
           {manifest
-            ? `, made from the weather at ${runLabel(manifest.runTime)}`
+            ? say(mapCopy.madeFromTheWeatherAtRunTime, {
+                runTime: runLabel(manifest.runTime),
+              })
             : ""}
           {handing
             ? `. For later times: ${handing.modelName}, made from the weather at ${runLabel(handing.runTime)}`
             : ""}
         </li>
-        <li>Wind for your stars: {leadText(starsFromAt(rider.starsFrom))}</li>
-        <li>Sea depths: EMODnet Bathymetry</li>
+        <li>
+          {fill(mapCopy.windForYourStarsLeadText, {
+            leadText: leadText(starsFromAt(rider.starsFrom)),
+          })}
+        </li>
+        <li>{mapCopy.seaDepthsEMODnetBathymetry}</li>
         {foilState.manifest && (
-          <li>Water depth near the shore: {foilState.manifest.attribution}</li>
+          <li>
+            {fill(mapCopy.waterDepthNearTheShoreAttribution, {
+              attribution: foilState.manifest.attribution,
+            })}
+          </li>
         )}
         <li>
-          Coast and places: ©{" "}
-          <a
-            href="https://www.openstreetmap.org/copyright"
-            target="_blank"
-            rel="noreferrer"
-          >
-            OpenStreetMap
-          </a>
-          ,{" "}
+          {fill(mapCopy.coastAndPlacesOpenStreetMap, {
+            openStreetMap: (
+              <a
+                href="https://www.openstreetmap.org/copyright"
+                target="_blank"
+                rel="noreferrer"
+              >
+                {mapCopy.openStreetMap}
+              </a>
+            ),
+          })}{" "}
           <a href="https://openfreemap.org/" target="_blank" rel="noreferrer">
-            OpenFreeMap
+            {mapCopy.openFreeMap}
           </a>
         </li>
         <li>
-          Waves:{" "}
-          {WAVE_SOURCE_PREFERENCE.flatMap((id) =>
-            waveModels().filter((model) => model.id === id),
-          )
-            .map((model) => model.credit ?? model.name)
-            .join("; ")}
+          {fill(mapCopy.wavesSources, {
+            sources: WAVE_SOURCE_PREFERENCE.flatMap((id) =>
+              waveModels().filter((model) => model.id === id),
+            )
+              .map((model) => model.credit ?? model.name)
+              .join("; "),
+          })}
         </li>
-        <li>
-          Tides: Marine Institute (CC BY 4.0). In Northern Ireland we work them
-          out from the Environment Agency&rsquo;s tide gauges (Open Government
-          Licence v3.0) and EOT20 (DGFI-TUM, CC BY 4.0)
-        </li>
-        {liveOn && (
-          <li>
-            Live wind: Met Éireann&rsquo;s weather stations (contains Met
-            Éireann data, CC BY 4.0) and the Marine Institute&rsquo;s weather
-            buoys (weather buoy data © Marine Institute, CC BY 4.0)
-          </li>
-        )}
-        {layers.rain && (
-          <li>
-            Rain: Deutscher Wetterdienst&rsquo;s ICON-EU (CC BY 4.0) for the
-            first three days, then NOAA&rsquo;s GFS
-          </li>
-        )}
+        <li>{mapCopy.tidesMarineInstituteCCBY4}</li>
+        {liveOn && <li>{mapCopy.liveWindMetEireannsWeatherStations}</li>}
+        {layers.rain && <li>{mapCopy.rainDeutscherWetterdienstsICONEUCC}</li>}
         {layers.currents && (
-          <li>
-            Currents: the Marine Institute&rsquo;s NE Atlantic model (CC BY 4.0)
-            and published sailing guides. This is a rough guide, so do not rely
-            on it for safety
-          </li>
+          <li>{mapCopy.currentsTheMarineInstitutesNEAtlantic}</li>
         )}
         <li>
-          Satellite photos: {satellite.attribution ?? SATELLITE_ATTRIBUTION}
+          {fill(mapCopy.satellitePhotosAttribution, {
+            attribution: satellite.attribution ?? SATELLITE_ATTRIBUTION,
+          })}
         </li>
-        <li>
-          Spots: Fáilte Ireland (CC BY 4.0), OpenStreetMap (ODbL) and linked
-          guides. We have not checked every spot, so check that you can launch
-          there
-        </li>
+        <li>{mapCopy.spotsFailteIrelandCCBY4}</li>
       </ul>
       <p className="ip-small">
-        Forecasts can be wrong, especially near hills and headlands. Check{" "}
-        <a href="https://www.met.ie/warnings" target="_blank" rel="noreferrer">
-          Met Éireann warnings
-        </a>{" "}
-        and look at the water before you go out. Do not use this map for
-        navigation.
+        {fill(mapCopy.forecastsCanBeWrongEspeciallyNear, {
+          metEireannWarnings: (
+            <a
+              href="https://www.met.ie/warnings"
+              target="_blank"
+              rel="noreferrer"
+            >
+              {mapCopy.metEireannWarnings}
+            </a>
+          ),
+        })}
       </p>
     </>
   );
@@ -2551,9 +2574,11 @@ export default function App() {
   const missingStatus =
     missingSpot === null
       ? null
-      : `We couldn’t find a spot called “${missingSpot}”.`;
+      : say(mapCopy.weCouldntFindASpotCalled, { missingSpot });
   const status = pendingModel
-    ? `Loading ${MODELS.find((m) => m.id === pendingModel)?.name}…`
+    ? say(mapCopy.loadingName, {
+        name: MODELS.find((m) => m.id === pendingModel)?.name ?? pendingModel,
+      })
     : modelError || modelNotice
       ? modelError || modelNotice
       : frameError
@@ -2756,7 +2781,7 @@ export default function App() {
       data-view-switch
       data-view={narrowList ? "map" : "list"}
     >
-      {narrowList ? "Map" : "List"}
+      {narrowList ? mapCopy.map : mapCopy.list}
     </Button>
   );
   /** The search, in the top bar or floating over the full chart. */
@@ -2805,7 +2830,7 @@ export default function App() {
         <a
           href="/"
           className="ct-brand map-float"
-          aria-label="wingfoil.ie, the Spot finder"
+          aria-label={mapCopy.wingfoilIeTheSpotFinder}
           onClick={(event) => {
             if (
               event.metaKey ||
@@ -2827,8 +2852,8 @@ export default function App() {
         {onChart ? (
           <Button
             icon
-            aria-label="Layers"
-            title="Layers"
+            aria-label={mapCopy.layers}
+            title={mapCopy.layers}
             aria-haspopup="dialog"
             aria-expanded={layersOpen}
             onClick={() => setLayersOpen(true)}
@@ -3024,7 +3049,9 @@ export default function App() {
   const scrubPlace = scrubTable
     ? {
         name: tableSpot ? tableSpot.name : (picked?.name ?? ""),
-        where: tableSpot?.county ? `Co. ${tableSpot.county}` : undefined,
+        where: tableSpot?.county
+          ? say(mapCopy.coCounty, { county: tableSpot.county })
+          : undefined,
         href: tableSpot ? lightLink(tableSpot) : undefined,
         table: scrubTable,
         onClose: closeDock,
@@ -3113,23 +3140,20 @@ export default function App() {
             <Empty
               as="h1"
               alert
-              title="We couldn’t load the forecast"
+              title={mapCopy.weCouldntLoadTheForecast}
               icon={<CloudOff size={24} strokeWidth={1.75} />}
               actions={
                 <>
                   <Button variant="primary" onClick={() => location.reload()}>
-                    Try again
+                    {mapCopy.tryAgain}
                   </Button>
                   <Button variant="quiet" href="/spot">
-                    All spots
+                    {mapCopy.allSpots}
                   </Button>
                 </>
               }
             >
-              <p className="m-0">
-                Check your internet connection. If it is working, try again in a
-                few minutes.
-              </p>
+              <p className="m-0">{mapCopy.checkYourInternetConnectionIfIt}</p>
             </Empty>
           </main>
         </>
@@ -3194,7 +3218,7 @@ export default function App() {
             <section
               className="map-panel"
               aria-label={
-                onChart ? "Wind chart" : "The chart, at the spots on the list"
+                onChart ? mapCopy.windChart : mapCopy.theChartAtTheSpotsOn
               }
             >
               {!onChart && split && (
@@ -3202,15 +3226,15 @@ export default function App() {
                   <div
                     className="zbox chart-box"
                     role="group"
-                    aria-label="Zoom"
+                    aria-label={mapCopy.zoom}
                     data-map-wall
                   >
                     <Button
                       variant="quiet"
                       size="sm"
                       icon
-                      aria-label="Zoom in"
-                      title="Zoom in"
+                      aria-label={mapCopy.zoomIn}
+                      title={mapCopy.zoomIn}
                       onClick={() => controls.current?.zoomIn()}
                     >
                       +
@@ -3219,8 +3243,8 @@ export default function App() {
                       variant="quiet"
                       size="sm"
                       icon
-                      aria-label="Zoom out"
-                      title="Zoom out"
+                      aria-label={mapCopy.zoomOut}
+                      title={mapCopy.zoomOut}
                       onClick={() => controls.current?.zoomOut()}
                     >
                       −
@@ -3233,8 +3257,8 @@ export default function App() {
                         variant="quiet"
                         size="sm"
                         icon
-                        aria-label="Use my location"
-                        title="Use my location"
+                        aria-label={mapCopy.useMyLocation}
+                        title={mapCopy.useMyLocation}
                         onClick={() => setLocatePresses((n) => n + 1)}
                         data-locate
                       >
@@ -3338,7 +3362,12 @@ export default function App() {
                 >
                   <span>
                     {status ??
-                      `Loading ${mapRun && mapTime && !handoverDue ? timeLabel(mapRun.frames[requestedIndex].validTime) : "wind"}…`}
+                      say(mapCopy.loadingWhat, {
+                        what:
+                          mapRun && mapTime && !handoverDue
+                            ? timeLabel(mapRun.frames[requestedIndex].validTime)
+                            : mapCopy.wind,
+                      })}
                   </span>
                   {pendingModel && (
                     <button
@@ -3357,19 +3386,19 @@ export default function App() {
                         setPendingModel(null);
                       }}
                     >
-                      Cancel
+                      {mapCopy.cancel}
                     </button>
                   )}
                   {frameError && !pendingModel && (
                     <button onClick={() => setRetry((v) => v + 1)}>
-                      Retry
+                      {mapCopy.retry}
                     </button>
                   )}
                   {(modelError ||
                     modelNotice ||
                     (missingStatus !== null && status === missingStatus)) && (
                     <button
-                      aria-label="Dismiss"
+                      aria-label={mapCopy.dismiss}
                       onClick={() => {
                         setModelError("");
                         setModelNotice("");
@@ -3390,15 +3419,15 @@ export default function App() {
                   scrub bar's top edge, in their own layout: never a frame
                   behind it (map.css). */}
                   <div className="map-print" data-map-wall>
-                    <InfoPop label="Where our data comes from" wide>
+                    <InfoPop label={mapCopy.whereOurDataComesFrom} wide>
                       {sources}
                     </InfoPop>
                     {/* The model drawn, by name, and the way to choose
                     another: pressed, the platform's own list of the chart's
                     models. */}
                     <Select
-                      aria-label="Forecast model for the map"
-                      title="Forecast model for the map"
+                      aria-label={mapCopy.forecastModelForTheMap}
+                      title={mapCopy.forecastModelForTheMap}
                       value={prefs.chartModel}
                       onChange={(event) => {
                         if (isChartModel(event.target.value))
@@ -3429,25 +3458,25 @@ export default function App() {
                               {handoverName}
                               <span className="map-model-more">
                                 {" "}
-                                on the map
+                                {mapCopy.onTheMap}
                               </span>
-                              {` ${beyond?.side === "before" ? "until" : "from"} ${handoverWhen}`}
+                              {` ${beyond?.side === "before" ? mapCopy.until : mapCopy.from} ${handoverWhen}`}
                             </>
                           ) : reachNote ? (
                             <>
                               {reachNote}
                               <span className="map-model-more">
                                 {" "}
-                                · no wind forecast
+                                {mapCopy.noWindForecast}
                               </span>
                             </>
                           ) : (
                             (manifest?.modelName ?? "")
                           )}
                           {staleness === "expired"
-                            ? " · out of date"
+                            ? mapCopy.outOfDate
                             : staleness === "stale"
-                              ? " · not the latest"
+                              ? mapCopy.notTheLatest
                               : ""}
                           <ChevronDown
                             size={11}
@@ -3510,8 +3539,8 @@ export default function App() {
                       variant="quiet"
                       icon
                       className="md-round map-float"
-                      aria-label="Use my location"
-                      title="Use my location"
+                      aria-label={mapCopy.useMyLocation}
+                      title={mapCopy.useMyLocation}
                       onClick={() => setLocatePresses((n) => n + 1)}
                       data-locate
                       data-map-wall

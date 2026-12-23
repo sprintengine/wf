@@ -10,6 +10,7 @@
  */
 import type { Fold } from "../shared/web/afterDark";
 import { clock, dayShort, irishDate, irishHour, irishTomorrow } from "./strip";
+import * as mapCopy from "../copy/map";
 
 const HOUR = 3600000;
 
@@ -82,9 +83,9 @@ export function hourWords(time: number, now: number): string {
   const date = irishDate(time);
   const day =
     date === irishDate(now)
-      ? "Today"
+      ? mapCopy.today
       : date === irishTomorrow(now)
-        ? "Tomorrow"
+        ? mapCopy.tomorrow
         : dayShort(time);
   return `${day} ${clock(time)}`;
 }

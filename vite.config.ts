@@ -36,6 +36,51 @@ const e2e = Boolean(process.env.E2E_SITE);
 const marketApi = process.env.MARKET_API_PROXY ?? "http://127.0.0.1:8787";
 
 /**
+ * Writes the words from copy/ straight into the code that shows them. Shared
+ * between bundles, each sentence would cost its export and import names too,
+ * and every page would download words that only another page shows. A name this
+ * does not find is left as the import it was, which works the same.
+ */
+function wordsInPlace(): Plugin {
+  const files = new Map<string, Map<string, string>>();
+  const wordsOf = (file: string) => {
+    let words = files.get(file);
+    if (!words) {
+      const source = readFileSync(file, "utf8");
+      words = new Map(
+        [...source.matchAll(/^export const (\w+) =\s+(".*");$/gm)].map((m) => [
+          m[1],
+          m[2],
+        ]),
+      );
+      files.set(file, words);
+    }
+    return words;
+  };
+  return {
+    name: "words-in-place",
+    apply: "build",
+    enforce: "post",
+    transform(code, id) {
+      if (id.includes("/node_modules/") || !code.includes("/copy/")) return;
+      let out = code;
+      for (const [, name, part] of code.matchAll(
+        /import \* as (\w+) from "[./]+\/copy\/(\w+)(?:\.js)?"/g,
+      )) {
+        const words = wordsOf(
+          fileURLToPath(new URL(`./copy/${part}.ts`, import.meta.url)),
+        );
+        out = out.replace(
+          new RegExp(`\\b${name}\\.(\\w+)`, "g"),
+          (whole, key: string) => words.get(key) ?? whole,
+        );
+      }
+      return { code: out, map: null };
+    },
+  };
+}
+
+/**
  * Ask for the map's chunk as the page opens, on the map's paths only.
  *
  * src/main.tsx imports the map (src/App.tsx) dynamically, so that a spot page,
@@ -329,6 +374,7 @@ export default defineConfig({
     staticData(),
     servedPages(),
     missingPage(),
+    wordsInPlace(),
   ],
   publicDir: e2e ? ".e2e/public" : "public",
   build: {

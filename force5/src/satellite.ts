@@ -13,6 +13,8 @@
  * layer off (the default) the first load carries none of it.
  */
 
+import * as forecastCopy from "../../copy/forecast.js";
+import { say } from "../../copy/fill.js";
 /** Off, or which tide's image. */
 export type SatelliteOption = "off" | "high" | "low";
 
@@ -24,9 +26,9 @@ export const SATELLITE_OPTIONS: readonly SatelliteOption[] = [
 
 /** The Layers panel's switch, under its "Satellite at tide" heading. */
 export const SATELLITE_LABEL: Record<SatelliteOption, string> = {
-  off: "Off",
-  high: "High tide",
-  low: "Low tide",
+  off: forecastCopy.off,
+  high: forecastCopy.highTide,
+  low: forecastCopy.lowTide,
 };
 
 /**
@@ -42,10 +44,7 @@ export const SATELLITE_INDEX_PATH = "satellite/index.json";
  * heights in the foil layer come from the same looks at the same tides.
  */
 export const SATELLITE_ATTRIBUTION =
-  "Contains modified Copernicus Sentinel data 2017–2026, composited for " +
-  "wingfoil.ie; tide levels from the Marine Institute (CC BY 4.0), EOT20 " +
-  "(DGFI-TUM, CC BY 4.0) and UK tide gauges via Copernicus Marine and " +
-  "EMODnet Physics.";
+  forecastCopy.containsModifiedCopernicusSentinelData2017;
 
 /** The stored choice, or off for anything else (an older store, a typo). */
 export function parseSatelliteOption(value: unknown): SatelliteOption {
@@ -70,10 +69,12 @@ export function satelliteTidesLine(station: {
   high: number;
   low: number;
 }) {
-  return `Tide height in the photos, at ${station.name}: high ${approxMetres(station.high)}, low ${approxMetres(station.low)}`;
+  return say(forecastCopy.tideHeightInThePhotosAt, {
+    name: station.name,
+    high: approxMetres(station.high),
+    low: approxMetres(station.low),
+  });
 }
 
 /** What those figures are, under them. */
-export const SATELLITE_TIDES_NOTE =
-  "Each one is made from clear photos taken over several years, so it " +
-  "does not show today's tide.";
+export const SATELLITE_TIDES_NOTE = forecastCopy.eachOneIsMadeFromClear;

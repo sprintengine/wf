@@ -1,6 +1,8 @@
 import { RAIN_KEY_MM } from "../force5/src/rain";
 import { FEET_PER_METRE, type WaveUnits } from "../force5/src/units";
 import { SKY_NIGHT, SKY_STOPS, WAVE_STOPS } from "../force5/src/fieldStops";
+import * as mapGuideCopy from "../copy/mapGuide";
+import { say } from "../copy/fill";
 
 /**
  * The fields' keys in About the map: a swatch a step, each in the colour the
@@ -56,7 +58,7 @@ export function RainScale() {
   return (
     <SwatchScale
       data-rain-key
-      label="Rain in millimetres an hour: pale blue is light rain, and darker blue is heavier rain, up to 8 or more. There is no blue where it is dry"
+      label={mapGuideCopy.rainInMillimetresAnHourPale}
       unit="mm/h"
       steps={RAIN_KEY_MM.map((mm) => ({
         colour: SWATCH[mm],
@@ -82,7 +84,7 @@ export function SkyScale() {
   return (
     <SwatchScale
       data-sky-key
-      label="Sky scale, per cent of cloud by day: yellow at 0, paling through 30, 55 and 78 to grey at 100; black at night whatever the cloud"
+      label={mapGuideCopy.skyScalePerCentOfCloud}
       unit="% cloud"
       steps={[
         ...SKY_STOPS.map(({ cloud, token }) => ({
@@ -104,7 +106,11 @@ export function WaveScale({ units = "ft" }: { units?: WaveUnits }) {
   return (
     <SwatchScale
       data-wave-key
-      label={`Wave height scale, ${units === "ft" ? "feet" : "metres"}: faint at 0, stronger through ${heights.slice(1, -1).join(", ")}, strongest at ${last} and over`}
+      label={say(mapGuideCopy.waveHeightScaleFeetOrMetresFaintAt, {
+        feetOrMetres: units === "ft" ? mapGuideCopy.feet : mapGuideCopy.metres,
+        heights: heights.slice(1, -1).join(", "),
+        top: last,
+      })}
       unit={units}
       steps={WAVE_STOPS.map(({ metres, token }) => ({
         colour: laid(token),

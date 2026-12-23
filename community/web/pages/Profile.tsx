@@ -41,6 +41,9 @@ import { PageHead } from "../components/PageHead";
 import { ThreadList } from "../components/ThreadList";
 import { useMember } from "../hooks";
 import { ME, SETTINGS_ID, navigate, paths, routed } from "../router";
+import * as forumCopy from "../../../copy/forum";
+import { fill } from "../../../copy/fillNodes";
+import { say } from "../../../copy/fill";
 
 export const profileStyles = tv({
   slots: {
@@ -168,7 +171,7 @@ export function saveErrors(error: unknown): {
       if ((FIELDS as readonly string[]).includes(name))
         fields[name as FieldName] = detail;
   const message =
-    error instanceof Error ? error.message : "That did not work. Try again.";
+    error instanceof Error ? error.message : forumCopy.thatDidNotWorkTryAgain;
   return { fields, top: Object.keys(fields).length ? null : message };
 }
 
@@ -180,7 +183,7 @@ export function Profile({ handle }: ProfileProps) {
   // `me` is nobody's handle: it is whoever is asking.
   if (handle === ME)
     return (
-      <MembersOnly what="your profile">
+      <MembersOnly what={forumCopy.yourProfile2}>
         <Mine />
       </MembersOnly>
     );
@@ -191,7 +194,9 @@ const Loading = ({ what }: { what: string }) => {
   const styles = profileStyles();
   return (
     <div className={styles.loading()} aria-busy="true">
-      <span className={styles.hidden()}>Loading {what}…</span>
+      <span className={styles.hidden()}>
+        {fill(forumCopy.loadingPage, { page: what })}
+      </span>
       <Skeleton className={styles.short()} />
       <Skeleton />
     </div>
@@ -202,7 +207,7 @@ const Loading = ({ what }: { what: string }) => {
 function Mine() {
   const api = useApi();
   const [failure, setFailure] = useState<string | null>(null);
-  usePageTitle("Your profile", "Community");
+  usePageTitle(forumCopy.yourProfile, forumCopy.community);
   useEffect(() => {
     let current = true;
     api.me().then(
@@ -217,7 +222,7 @@ function Mine() {
           setFailure(
             error instanceof Error
               ? error.message
-              : "Your profile could not be loaded.",
+              : forumCopy.yourProfileCouldNotBeLoaded,
           );
       },
     );
@@ -227,11 +232,11 @@ function Mine() {
   }, [api]);
   if (failure)
     return (
-      <Notice level="warn" alert title="Your profile could not be loaded">
+      <Notice level="warn" alert title={forumCopy.yourProfileCouldNotBeLoaded2}>
         {failure}
       </Notice>
     );
-  return <Loading what="your profile" />;
+  return <Loading what={forumCopy.yourProfile2} />;
 }
 
 function Member({ handle }: ProfileProps) {
@@ -239,22 +244,25 @@ function Member({ handle }: ProfileProps) {
   const styles = profileStyles();
   const { state, reload, loadMore } = useMember(handle);
   usePageTitle(
-    state.status === "ready" ? state.member.displayName : "Member",
-    "Community",
+    state.status === "ready" ? state.member.displayName : forumCopy.member2,
+    forumCopy.community,
   );
 
-  if (state.status === "loading") return <Loading what="the profile" />;
+  if (state.status === "loading")
+    return <Loading what={forumCopy.theProfile} />;
   if (state.status === "missing")
     return (
       <Empty
         as="h1"
-        title="That member does not exist"
+        title={forumCopy.thatMemberDoesNotExist}
         icon={<Compass size={24} strokeWidth={1.75} />}
         actions={
-          <Button {...routed(paths.home())}>Back to the community</Button>
+          <Button {...routed(paths.home())}>
+            {forumCopy.backToTheCommunity}
+          </Button>
         }
       >
-        <p>The link may be old, or they may have changed their handle.</p>
+        <p>{forumCopy.theLinkMayBeOldOr3}</p>
       </Empty>
     );
   if (state.status === "error")
@@ -262,10 +270,10 @@ function Member({ handle }: ProfileProps) {
       <Notice
         level="warn"
         alert
-        title="We could not load this profile"
+        title={forumCopy.weCouldNotLoadThisProfile}
         action={
           <Button size="sm" onClick={reload}>
-            Try again
+            {forumCopy.tryAgain}
           </Button>
         }
       >
@@ -290,7 +298,7 @@ function Member({ handle }: ProfileProps) {
           title={
             <span className={styles.name()}>
               {member.displayName}
-              {member.role === "staff" && <Tag>Staff</Tag>}
+              {member.role === "staff" && <Tag>{forumCopy.staff}</Tag>}
             </span>
           }
         />
@@ -298,7 +306,11 @@ function Member({ handle }: ProfileProps) {
       {member.bio && <p className={styles.bio()}>{member.bio}</p>}
       {own && <Own onSaved={reload} />}
       <Heading>
-        {own ? "Threads you started" : `Threads ${member.displayName} started`}
+        {own
+          ? forumCopy.threadsYouStarted
+          : say(forumCopy.threadsDisplayNameStarted, {
+              displayName: member.displayName,
+            })}
       </Heading>
       <ThreadList
         state={threads}
@@ -308,13 +320,13 @@ function Member({ handle }: ProfileProps) {
         onMore={loadMore}
         empty={
           <Empty
-            title="No threads yet"
+            title={forumCopy.noThreadsYet}
             icon={<MessagesSquare size={24} strokeWidth={1.75} />}
           >
             <p>
               {own
-                ? "The threads you start are listed here."
-                : "They have not started one."}
+                ? forumCopy.theThreadsYouStartAreListed
+                : forumCopy.theyHaveNotStartedOne}
             </p>
           </Empty>
         }
@@ -350,7 +362,7 @@ function Own({ onSaved }: { onSaved: () => void }) {
           setFailure(
             error instanceof Error
               ? error.message
-              : "Your settings could not be loaded.",
+              : forumCopy.yourSettingsCouldNotBeLoaded,
           );
       },
     );
@@ -370,11 +382,15 @@ function Own({ onSaved }: { onSaved: () => void }) {
 
   if (failure)
     return (
-      <Notice level="warn" alert title="Your settings could not be loaded">
+      <Notice
+        level="warn"
+        alert
+        title={forumCopy.yourSettingsCouldNotBeLoaded2}
+      >
         {failure}
       </Notice>
     );
-  if (!user) return <Loading what="your settings" />;
+  if (!user) return <Loading what={forumCopy.yourSettings} />;
 
   const setAutoFollow = async (on: boolean) => {
     setSaving(true);
@@ -383,7 +399,7 @@ function Own({ onSaved }: { onSaved: () => void }) {
       setUser(await api.updateMe(profileInput(user, { autoFollow: on })));
     } catch (e) {
       setSaveFailure(
-        e instanceof Error ? e.message : "That did not work. Try again.",
+        e instanceof Error ? e.message : forumCopy.thatDidNotWorkTryAgain,
       );
     } finally {
       setSaving(false);
@@ -412,7 +428,7 @@ function Own({ onSaved }: { onSaved: () => void }) {
           onClick={() => setEditing(true)}
         >
           <Pencil size={16} strokeWidth={1.75} aria-hidden="true" />
-          <span>Edit profile</span>
+          <span>{forumCopy.editProfile}</span>
         </Button>
       )}
       <div className={styles.settings()}>
@@ -456,15 +472,14 @@ export function FollowSwitch({
     >
       <span className={styles.settingText()}>
         <span className={styles.settingTitle()} id={`${id}-title`}>
-          Follow threads I start or reply to
+          {forumCopy.followThreadsIStartOrReply}
         </span>
         <span className={styles.settingHint()} id={`${id}-hint`}>
-          The bell tells you about replies to a thread you follow. Off, a thread
-          is followed only when you press Follow on it.
+          {forumCopy.theBellTellsYouAboutReplies}
         </span>
       </span>
       <span className={styles.state()} aria-hidden="true">
-        {on ? "On" : "Off"}
+        {on ? forumCopy.on : forumCopy.off}
         <span className={styles.track({ on })}>
           <span className={styles.thumb({ on })} />
         </span>
@@ -516,7 +531,7 @@ function ProfileForm({
       {top && <Notice level="warn" alert title={top} />}
       <div className={styles.pair()}>
         <Field
-          label="Name"
+          label={forumCopy.name}
           htmlFor={`${id}-name`}
           error={errors.displayName}
           hint={`${draft.displayName.length}/${USER_LIMITS.displayNameMax}`}
@@ -530,10 +545,10 @@ function ProfileForm({
           />
         </Field>
         <Field
-          label="Handle"
+          label={forumCopy.handle}
           htmlFor={`${id}-handle`}
           error={errors.handle}
-          hint="For @mentions and this page’s address"
+          hint={forumCopy.forMentionsAndThisPagesAddress}
         >
           <TextInput
             id={`${id}-handle`}
@@ -546,7 +561,11 @@ function ProfileForm({
           />
         </Field>
       </div>
-      <Field label="County" htmlFor={`${id}-county`} error={errors.county}>
+      <Field
+        label={forumCopy.county}
+        htmlFor={`${id}-county`}
+        error={errors.county}
+      >
         <Select
           id={`${id}-county`}
           value={draft.county ?? ""}
@@ -554,7 +573,7 @@ function ProfileForm({
             set({ county: (e.target.value || null) as County | null })
           }
         >
-          <option value="">Not said</option>
+          <option value="">{forumCopy.notSaid}</option>
           {COUNTIES.map((county) => (
             <option key={county} value={county}>
               {county}
@@ -563,7 +582,7 @@ function ProfileForm({
         </Select>
       </Field>
       <Field
-        label="Bio"
+        label={forumCopy.bio}
         htmlFor={`${id}-bio`}
         error={errors.bio}
         hint={`${draft.bio.length}/${USER_LIMITS.bioMax}`}
@@ -578,11 +597,11 @@ function ProfileForm({
       </Field>
       <div className={styles.actions()}>
         <Button variant="quiet" onClick={onCancel} disabled={saving}>
-          Cancel
+          {forumCopy.cancel}
         </Button>
         {/* Outlined: the view's one filled action is the header's New thread. */}
         <Button type="submit" variant="outline" disabled={saving}>
-          {saving ? "Saving…" : "Save profile"}
+          {saving ? forumCopy.saving : forumCopy.saveProfile}
         </Button>
       </div>
     </form>

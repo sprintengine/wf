@@ -3,6 +3,8 @@ import { ArrowUp } from "lucide-react";
 import { Button } from "../../ui";
 import { controlStyles } from "../../ui/control";
 import { COMPANION_NAME, MAX_MESSAGE_CHARS } from "../shared/protocol";
+import * as assistantCopy from "../../copy/assistant";
+import { say } from "../../copy/fill";
 
 /** The message box: Enter sends, Shift+Enter adds a line. */
 export function Composer({
@@ -11,7 +13,9 @@ export function Composer({
   onSend,
   disabled,
   busy,
-  placeholder = `Ask ${COMPANION_NAME} about the wind…`,
+  placeholder = say(assistantCopy.askCompanionNameAboutTheWind, {
+    companionName: COMPANION_NAME,
+  }),
   inputRef,
 }: {
   value: string;
@@ -50,7 +54,9 @@ export function Composer({
             if (typeof inputRef === "function") inputRef(node);
             else if (inputRef) inputRef.current = node;
           }}
-          aria-label={`Message ${COMPANION_NAME}`}
+          aria-label={say(assistantCopy.messageCompanionName, {
+            companionName: COMPANION_NAME,
+          })}
           rows={1}
           maxLength={MAX_MESSAGE_CHARS}
           value={value}
@@ -77,7 +83,7 @@ export function Composer({
           variant="primary"
           size="sm"
           icon
-          aria-label="Send"
+          aria-label={assistantCopy.send}
           disabled={disabled || busy || !value.trim()}
         >
           <ArrowUp size={16} aria-hidden="true" />

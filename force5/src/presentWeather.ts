@@ -4,6 +4,7 @@
 // browser, the Pages worker and Node all load it as it is; surface.ts
 // re-exports it beside the weather bundles' readers.
 
+import * as weatherCopy from "../../copy/weather.js";
 /**
  * The nine shapes the dock draws for present weather. A code table has far more
  * entries than a reader can tell apart at 18 pixels, so the groups are the ones
@@ -23,12 +24,16 @@ export type WeatherIcon =
 export interface PresentWeather {
   code: number;
   icon: WeatherIcon;
-  /** WMO 4677's own words for the code, as one short phrase. */
+  /** What WMO 4677 says the code means, in plain words. */
   description: string;
 }
 
 /** 50–55, 60–65 and 70–75 encode intensity in pairs: slight, moderate, heavy. */
-const INTENSITY = ["Slight", "Moderate", "Heavy"] as const;
+const INTENSITY = [
+  weatherCopy.light,
+  weatherCopy.moderate,
+  weatherCopy.heavy,
+] as const;
 const graded = (noun: string) => (code: number) =>
   `${INTENSITY[Math.floor((code % 10) / 2)]} ${noun}`;
 
@@ -45,58 +50,58 @@ type Entry = [
  * claim a measurement.
  */
 const TABLE: readonly Entry[] = [
-  [0, 0, "clear", "Clear sky"],
-  [1, 1, "partly", "Mainly clear, clouds dissolving"],
-  [2, 2, "partly", "Partly cloudy, state of sky unchanged"],
-  [3, 3, "cloudy", "Cloudy or overcast, clouds developing"],
-  [4, 4, "fog", "Visibility reduced by smoke"],
-  [5, 5, "fog", "Haze"],
-  [6, 9, "fog", "Dust or sand in the air"],
-  [10, 10, "fog", "Mist"],
-  [11, 12, "fog", "Shallow fog"],
-  [13, 13, "thunder", "Lightning visible, no thunder heard"],
-  [14, 16, "rain", "Precipitation in sight, not at this place"],
-  [17, 17, "thunder", "Thunderstorm without precipitation"],
-  [18, 18, "cloudy", "Squalls"],
-  [19, 19, "cloudy", "Funnel cloud"],
-  [20, 20, "drizzle", "Drizzle or snow grains in the past hour"],
-  [21, 21, "rain", "Rain in the past hour"],
-  [22, 22, "snow", "Snow in the past hour"],
-  [23, 23, "snow", "Rain and snow, or ice pellets, in the past hour"],
-  [24, 24, "drizzle", "Freezing drizzle or freezing rain in the past hour"],
-  [25, 25, "showers", "Rain showers in the past hour"],
-  [26, 26, "snow", "Snow showers in the past hour"],
-  [27, 27, "showers", "Hail showers in the past hour"],
-  [28, 28, "fog", "Fog in the past hour"],
-  [29, 29, "thunder", "Thunderstorm in the past hour"],
-  [30, 35, "fog", "Duststorm or sandstorm"],
-  [36, 39, "snow", "Drifting or blowing snow"],
-  [40, 47, "fog", "Fog"],
-  [48, 49, "fog", "Freezing fog, depositing rime"],
+  [0, 0, "clear", weatherCopy.clearSky],
+  [1, 1, "partly", weatherCopy.mostlyClear],
+  [2, 2, "partly", weatherCopy.partlyCloudy],
+  [3, 3, "cloudy", weatherCopy.cloudy],
+  [4, 4, "fog", weatherCopy.smoky],
+  [5, 5, "fog", weatherCopy.haze],
+  [6, 9, "fog", weatherCopy.dustOrSandInTheAir],
+  [10, 10, "fog", weatherCopy.mist],
+  [11, 12, "fog", weatherCopy.shallowFog],
+  [13, 13, "thunder", weatherCopy.lightningButNoThunder],
+  [14, 16, "rain", weatherCopy.rainNearbyButNotHere],
+  [17, 17, "thunder", weatherCopy.thunderButNoRain],
+  [18, 18, "cloudy", weatherCopy.suddenStrongGusts],
+  [19, 19, "cloudy", weatherCopy.funnelCloud],
+  [20, 20, "drizzle", weatherCopy.drizzleOrLightSnowInThe],
+  [21, 21, "rain", weatherCopy.rainInThePastHour],
+  [22, 22, "snow", weatherCopy.snowInThePastHour],
+  [23, 23, "snow", weatherCopy.rainAndSnowOrIceInThe],
+  [24, 24, "drizzle", weatherCopy.freezingRainInThePastHour],
+  [25, 25, "showers", weatherCopy.rainShowersInThePastHour],
+  [26, 26, "snow", weatherCopy.snowShowersInThePastHour],
+  [27, 27, "showers", weatherCopy.hailShowersInThePastHour],
+  [28, 28, "fog", weatherCopy.fogInThePastHour],
+  [29, 29, "thunder", weatherCopy.thunderstormInThePastHour],
+  [30, 35, "fog", weatherCopy.sandstorm],
+  [36, 39, "snow", weatherCopy.blowingSnow],
+  [40, 47, "fog", weatherCopy.fog],
+  [48, 49, "fog", weatherCopy.freezingFog],
   [50, 55, "drizzle", graded("drizzle")],
-  [56, 57, "drizzle", "Freezing drizzle"],
-  [58, 59, "drizzle", "Drizzle and rain"],
+  [56, 57, "drizzle", weatherCopy.freezingDrizzle],
+  [58, 59, "drizzle", weatherCopy.drizzleAndRain],
   [60, 65, "rain", graded("rain")],
-  [66, 67, "rain", "Freezing rain"],
-  [68, 69, "snow", "Rain or drizzle with snow"],
+  [66, 67, "rain", weatherCopy.freezingRain],
+  [68, 69, "snow", weatherCopy.rainOrDrizzleWithSnow],
   [70, 75, "snow", graded("snow")],
-  [76, 76, "snow", "Diamond dust"],
-  [77, 77, "snow", "Snow grains"],
-  [78, 78, "snow", "Isolated snow crystals"],
-  [79, 79, "snow", "Ice pellets"],
-  [80, 80, "showers", "Slight rain showers"],
-  [81, 81, "showers", "Moderate or heavy rain showers"],
-  [82, 82, "showers", "Violent rain showers"],
-  [83, 84, "showers", "Showers of rain and snow"],
-  [85, 86, "snow", "Snow showers"],
-  [87, 88, "showers", "Showers of snow pellets or small hail"],
-  [89, 90, "showers", "Hail showers without thunder"],
-  [91, 94, "thunder", "Precipitation now, thunderstorm in the past hour"],
-  [95, 95, "thunder", "Thunderstorm, slight or moderate"],
-  [96, 96, "thunder", "Thunderstorm with hail"],
-  [97, 97, "thunder", "Heavy thunderstorm"],
-  [98, 98, "thunder", "Thunderstorm with duststorm or sandstorm"],
-  [99, 99, "thunder", "Heavy thunderstorm with hail"],
+  [76, 76, "snow", weatherCopy.tinyIceCrystals],
+  [77, 77, "snow", weatherCopy.lightSnow],
+  [78, 78, "snow", weatherCopy.aFewSnowflakes],
+  [79, 79, "snow", weatherCopy.smallBitsOfIce],
+  [80, 80, "showers", weatherCopy.lightRainShowers],
+  [81, 81, "showers", weatherCopy.moderateOrHeavyRainShowers],
+  [82, 82, "showers", weatherCopy.veryHeavyRainShowers],
+  [83, 84, "showers", weatherCopy.showersOfRainAndSnow],
+  [85, 86, "snow", weatherCopy.snowShowers],
+  [87, 88, "showers", weatherCopy.showersOfSmallHail],
+  [89, 90, "showers", weatherCopy.hailShowers],
+  [91, 94, "thunder", weatherCopy.rainNowThunderInThePast],
+  [95, 95, "thunder", weatherCopy.thunderstorm],
+  [96, 96, "thunder", weatherCopy.thunderstormWithHail],
+  [97, 97, "thunder", weatherCopy.heavyThunderstorm],
+  [98, 98, "thunder", weatherCopy.thunderstormWithSandstorm],
+  [99, 99, "thunder", weatherCopy.heavyThunderstormWithHail],
 ];
 
 /**

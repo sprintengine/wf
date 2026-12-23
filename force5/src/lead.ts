@@ -25,6 +25,7 @@
 // the dock, the spot page, the forecast server (mcp/api, compiled on its own),
 // the alerts and the app all read the same rule.
 import { MODEL_CATALOG } from "./catalog.js";
+import * as forecastCopy from "../../copy/forecast.js";
 
 /**
  * The model that rates an hour, and the one that takes over where its run
@@ -90,7 +91,7 @@ export const isStarsChoice = (id: unknown): id is string =>
 /** The model's name as the site prints it: "HARMONIE", "ECMWF", "GFS", "Blend". */
 export const modelName = (id: string): string =>
   id === BLEND_MODEL
-    ? "Blend"
+    ? forecastCopy.blend
     : (MODEL_CATALOG.find((entry) => entry.id === id)?.name ??
       id.toUpperCase());
 
@@ -151,7 +152,9 @@ export function pickModel(
 export function parseStarsChoice(value: unknown): StarsChoice | undefined {
   if (!value || typeof value !== "object") return undefined;
   const model = (value as Record<string, unknown>).model;
-  return isStarsChoice(model) && model !== DEFAULT_MODEL ? { model } : undefined;
+  return isStarsChoice(model) && model !== DEFAULT_MODEL
+    ? { model }
+    : undefined;
 }
 
 /** Whether a choice is the default: HARMONIE. */

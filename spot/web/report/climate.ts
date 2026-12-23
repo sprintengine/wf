@@ -5,22 +5,41 @@
  * scales the spot page's charts of it share.
  */
 
+import * as spotYearCopy from "../../../copy/spotYear";
+import { say } from "../../../copy/fill";
 /** Wind bands, in knots: 12-16, 16-22, 22-30, 30 and over. */
 export const WIND_EDGES = [12, 16, 22, 30] as const;
 /** The wave rose's periods, in seconds: under 6, 6-9, 9-12, 12 and over. */
-export const ROSE_PERIODS = ["Under 6 s", "6 to 9 s", "9 to 12 s", "Over 12 s"] as const;
+export const ROSE_PERIODS = [
+  spotYearCopy.under6S,
+  spotYearCopy.n6To9S,
+  spotYearCopy.n9To12S,
+  spotYearCopy.over12S,
+] as const;
 /**
  * The swell charts' periods: the rose's without the shortest. The rose's are
  * the whole sea's peak period; these are the swell's own mean period, the
  * wind's waves left out.
  */
-export const SWELL_PERIODS = ["6 to 9 s", "9 to 12 s", "Over 12 s"] as const;
+export const SWELL_PERIODS = [
+  spotYearCopy.n6To9S,
+  spotYearCopy.n9To12S,
+  spotYearCopy.over12S,
+] as const;
 /** The swell chart's sizes, in metres, as the file orders them. */
 export const SWELL_SIZES = [
-  { value: "all", label: "0.3 m +", words: "0.3 m (1 ft) or more" },
-  { value: "small", label: "0.6 to 1.2 m", words: "0.6 to 1.2 m (2 to 4 ft)" },
-  { value: "mid", label: "1.2 to 1.8 m", words: "1.2 to 1.8 m (4 to 6 ft)" },
-  { value: "big", label: "1.8 m +", words: "1.8 m (6 ft) or more" },
+  { value: "all", label: "0.3 m +", words: spotYearCopy.n03M1FtOr },
+  {
+    value: "small",
+    label: spotYearCopy.n06To12M,
+    words: "0.6 to 1.2 m (2 to 4 ft)",
+  },
+  {
+    value: "mid",
+    label: spotYearCopy.n12To18M,
+    words: "1.2 to 1.8 m (4 to 6 ft)",
+  },
+  { value: "big", label: "1.8 m +", words: spotYearCopy.n18M6FtOr },
 ] as const;
 export type SwellSize = (typeof SWELL_SIZES)[number]["value"];
 
@@ -39,8 +58,7 @@ export const MONTHS = [
   "December",
 ] as const;
 
-export const CLIMATE_CREDIT =
-  "Generated using E.U. Copernicus Marine Service Information";
+export const CLIMATE_CREDIT = spotYearCopy.generatedUsingEUCopernicusMarine;
 
 export interface ClimateWind {
   /** The grid cell read, [lat, lon]. */
@@ -105,7 +123,12 @@ export function parseClimate(json: unknown): Climate | null {
   const c = json as Record<string, unknown>;
   const w = c.wind as Record<string, unknown> | undefined;
   if (typeof c.id !== "string" || !w) return null;
-  if (!pair(w.at) || !pair(w.years) || !grid(w.months, 12, 4) || !grid(w.rose, 16, 4))
+  if (
+    !pair(w.at) ||
+    !pair(w.years) ||
+    !grid(w.months, 12, 4) ||
+    !grid(w.rose, 16, 4)
+  )
     return null;
   const out: Climate = {
     id: c.id,
@@ -149,12 +172,13 @@ export function parseClimate(json: unknown): Climate | null {
   return out;
 }
 
-export const climatePath = (id: string) => `climate/${encodeURIComponent(id)}.json`;
+export const climatePath = (id: string) =>
+  `climate/${encodeURIComponent(id)}.json`;
 
 /** A share of the time, as people say it: "38%", "under 1%", "none". */
 export function percent(share: number): string {
   if (share <= 0) return "none";
-  if (share < 0.005) return "under 1%";
+  if (share < 0.005) return spotYearCopy.under1;
   return `${Math.round(share * 100)}%`;
 }
 
@@ -163,10 +187,10 @@ export function daysWords(days: number): string {
   if (days <= 0) return "none";
   if (days < 0.5) {
     const years = Math.round(1 / (days * 12));
-    return years <= 1 ? "under a day" : `1 day in ${years} years`;
+    return years <= 1 ? spotYearCopy.underADay : `1 day in ${years} years`;
   }
-  if (days < 1.5) return "1 day";
-  return `${Math.round(days)} days`;
+  if (days < 1.5) return spotYearCopy.n1Day;
+  return say(spotYearCopy.daysDays, { days: Math.round(days) });
 }
 
 /** The number above a candle: whole days, "1", "<1" or nothing. */
@@ -184,10 +208,14 @@ export function metresWords(m: number): string {
 }
 
 /** Gridlines for a scale from 0: a tidy step and the top it reaches. */
-export function niceScale(max: number, ticks = 4): { step: number; top: number } {
+export function niceScale(
+  max: number,
+  ticks = 4,
+): { step: number; top: number } {
   const raw = Math.max(max, 1e-6) / ticks;
   const mag = 10 ** Math.floor(Math.log10(raw));
-  const step = [1, 2, 2.5, 5, 10].map((k) => k * mag).find((s) => s >= raw) ?? 10 * mag;
+  const step =
+    [1, 2, 2.5, 5, 10].map((k) => k * mag).find((s) => s >= raw) ?? 10 * mag;
   return { step, top: Math.ceil(max / step - 1e-9) * step || step };
 }
 

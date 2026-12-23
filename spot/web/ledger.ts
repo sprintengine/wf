@@ -24,6 +24,8 @@ import {
   type Rider,
   type WindBand,
 } from "../../force5/src/stars";
+import * as starsCopy from "../../copy/stars";
+import { say } from "../../copy/fill";
 
 export interface LedgerLine {
   what: string;
@@ -48,7 +50,8 @@ export interface LedgerHour {
   agreement: Agreement | null;
 }
 
-const minus = (value: number) => (value === 0 ? "no change" : `−${value}`);
+const minus = (value: number) =>
+  value === 0 ? starsCopy.noChange : `−${value}`;
 const one = (value: number) => value.toFixed(1);
 const knots = (value: number) => String(Number(value.toFixed(1)));
 
@@ -59,8 +62,11 @@ export const fourNumbers = (band: WindBand) =>
 /** The stars an hour comes to, as the ledger's total says them. */
 const totalText = (stars: number, potential: number) =>
   potential > stars
-    ? `${stars} of 5, ${potential - stars} taken off`
-    : `${stars} of 5`;
+    ? say(starsCopy.starsOf5PotentialTakenOff, {
+        stars,
+        potential: potential - stars,
+      })
+    : say(starsCopy.starsOf5, { stars });
 
 /** Null in the dark or without wind, as rateHour is. */
 export function ledger(
@@ -73,17 +79,23 @@ export function ledger(
   const band = windBand(rider);
   const { windKn, gustKn } = hour;
   const wing = {
-    what: "Suggested wing size",
+    what: starsCopy.suggestedWingSize,
     figure: `${rating.wing.own ?? rating.wing.recommended} m²`,
   };
   const lines: LedgerLine[] = [
     {
-      what: rider.custom ? "Your wind settings" : "Our wind settings",
+      what: rider.custom
+        ? starsCopy.yourWindSettings
+        : starsCopy.ourWindSettings,
       figure: fourNumbers(band),
     },
   ];
   const none = (line: LedgerLine): Ledger => {
-    lines.push(line, { what: "Rating", figure: "no stars", total: true }, wing);
+    lines.push(
+      line,
+      { what: starsCopy.rating, figure: starsCopy.noStars, total: true },
+      wing,
+    );
     return { lines, stars: 0, potential: 0, rating };
   };
 
@@ -91,68 +103,79 @@ export function ledger(
   const cost = angle ? directionCost(rider, angle) : 0;
   const shoreLine = (figure: string): LedgerLine => {
     return {
-      what: `Wind direction: ${SHORE_LABEL[angle!]}`,
+      what: say(starsCopy.windDirectionDirection, {
+        direction: SHORE_LABEL[angle!],
+      }),
       figure,
     };
   };
 
   // A wind the rider never rides, offshore always: no stars, not even
   // outlined ones, whatever the wind.
-  if (angle && cost >= NEVER) return none(shoreLine("no stars"));
+  if (angle && cost >= NEVER) return none(shoreLine(starsCopy.noStars));
 
   // A gust past too much: no stars, not even outlined ones.
   if (gustsOverLimit(gustKn, rider))
     return none({
-      what: `Gusts of ${one(gustKn!)} kn, over your limit of ${knots(band.max)} kn`,
-      figure: "no stars",
+      what: say(starsCopy.gustsOfGustsKnOverYour, {
+        gusts: one(gustKn!),
+        limit: knots(band.max),
+      }),
+      figure: starsCopy.noStars,
     });
 
   const wind = windStars(windKn, band);
   const potential = Math.round(wind);
   lines.push({
-    what: `Average wind of ${one(windKn)} kn`,
-    figure: `${potential} star${potential === 1 ? "" : "s"}`,
+    what: say(starsCopy.averageWindOfWindKnKn, { windKn: one(windKn) }),
+    figure: say(starsCopy.potentialStarS, {
+      potential,
+      s: potential === 1 ? "" : "s",
+    }),
   });
 
   const gust = gustStars(gustKn, band);
   // A gust so strong it leaves nothing, read lighter or not: no stars.
   if (gust < wind && Math.round(gust) === 0)
     return none({
-      what: `Gusts of ${one(gustKn!)} kn, too strong`,
-      figure: "no stars",
+      what: say(starsCopy.gustsOfGustsKnTooStrong, { gusts: one(gustKn!) }),
+      figure: starsCopy.noStars,
     });
   const afterGust = Math.min(
     potential,
     Math.max(0, Math.round(Math.min(wind, gust))),
   );
   lines.push({
-    what: gustKn === null ? "No gust forecast" : `Gusts of ${one(gustKn)} kn`,
+    what:
+      gustKn === null
+        ? starsCopy.noGustForecast
+        : say(starsCopy.gustsOfGustKnKn, { gustKn: one(gustKn) }),
     figure: minus(potential - afterGust),
   });
 
   if (angle) lines.push(shoreLine(minus(cost)));
   else
     lines.push({
-      what: "We don't know which way this beach faces",
-      figure: "no change",
+      what: starsCopy.weDontKnowWhichWayThis,
+      figure: starsCopy.noChange,
     });
 
   // Context, not a cost: the stars are the one model's own.
   if (hour.agreement === "low")
     lines.push({
-      what: "The forecast models disagree",
-      figure: "no change",
+      what: starsCopy.theForecastModelsDisagree,
+      figure: starsCopy.noChange,
     });
   else if (hour.agreement === "moderate")
     lines.push({
-      what: "The forecast models differ a little",
-      figure: "no change",
+      what: starsCopy.theForecastModelsDifferALittle,
+      figure: starsCopy.noChange,
     });
 
   // Taken off in rateHour's order: the gusts, then the shore.
   const stars = Math.max(0, afterGust - cost);
   lines.push({
-    what: "Rating",
+    what: starsCopy.rating,
     figure: totalText(stars, potential),
     total: true,
   });

@@ -23,6 +23,8 @@ import {
   type SatelliteOption,
 } from "../force5/src/satellite";
 import type { LayerSwitch } from "./layerGroups";
+import * as mapCopy from "../copy/map";
+import { say } from "../copy/fill";
 
 /** The chart's wave models by name. */
 const WAVE_MODEL_NAMES: Record<ChartWaveModel, string> = {
@@ -32,9 +34,9 @@ const WAVE_MODEL_NAMES: Record<ChartWaveModel, string> = {
 
 /** The satellite photo under the chart, by name. */
 const SATELLITE_NAMES: Record<SatelliteOption, string> = {
-  off: "Off",
-  high: "High tide",
-  low: "Low tide",
+  off: mapCopy.off,
+  high: mapCopy.highTide,
+  low: mapCopy.lowTide,
 };
 
 /**
@@ -104,36 +106,36 @@ export default function LayersSheet({
   return (
     <Dialog
       open={open}
-      title="Layers"
+      title={mapCopy.layers}
       onClose={onClose}
       className="layers-sheet"
     >
       <div className="ls-body" data-layers-sheet>
         <Segmented<MapField>
-          aria-label="Map colours"
+          aria-label={mapCopy.mapColours}
           full
           value={field}
           onChange={onField}
           options={[
             ...offered.map((id) => ({ value: id, label: FIELD_NAMES[id] })),
-            { value: "none" as const, label: "Off" },
+            { value: "none" as const, label: mapCopy.off },
           ]}
         />
         <SettingRows>
           <SettingRow
-            name="Wind model"
+            name={mapCopy.windModel}
             // Said only where the two differ: the chart draws one model, and
             // the stars are rated from another.
             note={
               CHART_MODEL_NAMES[model] === starsModel
                 ? null
-                : `Your stars use ${starsModel}. You can change that in Settings.`
+                : say(mapCopy.yourStarsUseStarsModelYouCan, { starsModel })
             }
             noteProps={{ "data-layer-note": "model" }}
             data-layers-row="model"
           >
             <SettingChoice
-              name="Wind model"
+              name={mapCopy.windModel}
               value={model}
               names={wind}
               onChange={(id) => {
@@ -143,18 +145,18 @@ export default function LayersSheet({
           </SettingRow>
           {/* The wave model is the Waves colours' alone. */}
           {field === "waves" && (
-            <SettingRow name="Wave model" data-layers-row="wave-model">
+            <SettingRow name={mapCopy.waveModel} data-layers-row="wave-model">
               <SettingChoice
-                name="Wave model"
+                name={mapCopy.waveModel}
                 value={waveModel}
                 names={waves}
                 onChange={(id) => onWaveModel(parseChartWaveModel(id))}
               />
             </SettingRow>
           )}
-          <SettingRow name="Satellite photo" data-layers-row="satellite">
+          <SettingRow name={mapCopy.satellitePhoto} data-layers-row="satellite">
             <SettingChoice
-              name="Satellite photo"
+              name={mapCopy.satellitePhoto}
               value={satellite}
               names={SATELLITE_NAMES}
               onChange={(id) => onSatellite(parseSatelliteOption(id))}
@@ -176,12 +178,12 @@ export default function LayersSheet({
               />
             </SettingRow>
           ))}
-          <SettingRow name="Zoom" data-layers-row="zoom">
-            <div className="ls-zoom" role="group" aria-label="Zoom">
+          <SettingRow name={mapCopy.zoom} data-layers-row="zoom">
+            <div className="ls-zoom" role="group" aria-label={mapCopy.zoom}>
               <Button
                 icon
                 size="sm"
-                aria-label="Zoom out"
+                aria-label={mapCopy.zoomOut}
                 onClick={() => onZoom(-1)}
               >
                 <Minus size={16} strokeWidth={1.75} aria-hidden="true" />
@@ -189,7 +191,7 @@ export default function LayersSheet({
               <Button
                 icon
                 size="sm"
-                aria-label="Zoom in"
+                aria-label={mapCopy.zoomIn}
                 onClick={() => onZoom(1)}
               >
                 <Plus size={16} strokeWidth={1.75} aria-hidden="true" />

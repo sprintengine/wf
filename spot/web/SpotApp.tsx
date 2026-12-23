@@ -43,6 +43,9 @@ import { useSpotForecast } from "./useSpotForecast";
 import { atFromSearch } from "./report/detail";
 import { SpotReport, type ReportPoint } from "./report/SpotReport";
 import { SpotNotices, hasNotices } from "./Notices";
+import * as spotCopy from "../../copy/spot";
+import { fill } from "../../copy/fillNodes";
+import { say } from "../../copy/fill";
 
 const styles = tv({
   slots: {
@@ -140,7 +143,7 @@ function SpotRoute({ id }: { id: string | null }) {
           <Empty
             as="h1"
             alert
-            title="We couldn’t load the forecast"
+            title={spotCopy.weCouldntLoadTheForecast}
             icon={<CloudOff size={24} strokeWidth={1.75} />}
             actions={
               <>
@@ -148,18 +151,15 @@ function SpotRoute({ id }: { id: string | null }) {
                   variant="primary"
                   onClick={() => setAttempt((n) => n + 1)}
                 >
-                  Try again
+                  {spotCopy.tryAgain}
                 </Button>
                 <Button variant="quiet" href="/spot">
-                  All spots
+                  {spotCopy.allSpots}
                 </Button>
               </>
             }
           >
-            <p className="m-0">
-              Check your internet connection. If it is working, try again in a
-              few minutes.
-            </p>
+            <p className="m-0">{spotCopy.checkYourInternetConnectionIfIt}</p>
           </Empty>
         </main>
       )}
@@ -170,27 +170,28 @@ function SpotRoute({ id }: { id: string | null }) {
               alone on its last line is worse than one that never names it. */}
           <Empty
             as="h1"
-            title="We couldn’t find this spot"
+            title={spotCopy.weCouldntFindThisSpot}
             icon={<MapPin size={24} strokeWidth={1.75} />}
             actions={
               <>
                 {/* As the missing page's: the way on filled, the chart
                     quiet beside it. */}
                 <Button variant="primary" href="/spot">
-                  All spots
+                  {spotCopy.allSpots}
                 </Button>
                 <Button variant="quiet" href={CHART_HREF}>
-                  Chart
+                  {spotCopy.chart}
                 </Button>
               </>
             }
           >
             <p className="m-0">
-              Nothing is called{" "}
-              <span className={s.address()}>“{state.id}”</span>.{" "}
+              {fill(spotCopy.nothingIsCalledId, {
+                id: <span className={s.address()}>“{state.id}”</span>,
+              })}{" "}
               {state.candidates.length
-                ? "Did you mean one of these?"
-                : "Its name may have changed."}
+                ? spotCopy.didYouMeanOneOfThese
+                : spotCopy.itsNameMayHaveChanged}
             </p>
             {state.candidates.length > 0 && (
               <Rows className={s.candidates()}>
@@ -240,8 +241,8 @@ function KeepButton({ id, name }: { id: string; name: string }) {
     <Button
       icon
       pressed={on ? "worded" : false}
-      aria-label={`Save ${name}`}
-      title={on ? "Saved" : "Save"}
+      aria-label={say(spotCopy.saveName, { name })}
+      title={on ? spotCopy.saved : spotCopy.save}
       data-keep-star
       onClick={() => setOn(store.toggle(id))}
     >
@@ -268,7 +269,7 @@ function SpotIndex({ spots }: { spots: readonly RidingSpot[] }) {
   const counties = useMemo(() => {
     const groups = new Map<string, RidingSpot[]>();
     for (const spot of [...spots].sort((a, b) => a.name.localeCompare(b.name)))
-      groups.set(spot.county || "Elsewhere", [
+      groups.set(spot.county || spotCopy.elsewhere, [
         ...(groups.get(spot.county || "Elsewhere") ?? []),
         spot,
       ]);
@@ -276,8 +277,11 @@ function SpotIndex({ spots }: { spots: readonly RidingSpot[] }) {
   }, [spots]);
   return (
     <main className={s.main()}>
-      <Heading level="page" lead={`${spots.length} spots, listed by county.`}>
-        Spot forecasts
+      <Heading
+        level="page"
+        lead={say(spotCopy.countSpotsListedByCounty, { count: spots.length })}
+      >
+        {spotCopy.spotForecasts}
       </Heading>
       <div className={s.index()}>
         {counties.map(([county, places]) => (
@@ -316,7 +320,7 @@ function Loading() {
     <main
       className={s.main()}
       aria-busy="true"
-      aria-label="Loading the forecast"
+      aria-label={spotCopy.loadingTheForecast}
     >
       <Skeleton className="h-10 w-80 max-w-full" />
       <Skeleton className="w-64 max-w-full" />

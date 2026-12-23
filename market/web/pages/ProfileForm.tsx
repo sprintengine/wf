@@ -15,6 +15,7 @@ import {
 import { COUNTIES, type Profile, type ProfileInput } from "../../shared/types";
 import { issuesByField, profileInputSchema } from "../../shared/validate";
 import { userInputSchema } from "../../../site/shared/validate";
+import * as marketCopy from "../../../copy/market";
 
 export const profileFormStyles = tv({
   slots: {
@@ -105,8 +106,8 @@ export default function ProfileForm({
     >
       <div className={shared.formRow()}>
         <Field
-          label="Display name"
-          hint="shown on your listings"
+          label={marketCopy.displayName}
+          hint={marketCopy.shownOnYourListings}
           error={errors.displayName}
           htmlFor="profile-name"
         >
@@ -119,7 +120,7 @@ export default function ProfileForm({
           />
         </Field>
         <Field
-          label="Home county"
+          label={marketCopy.homeCounty}
           error={errors.county}
           htmlFor="profile-county"
         >
@@ -128,7 +129,7 @@ export default function ProfileForm({
             value={form.county}
             onChange={(e) => set({ county: e.target.value })}
           >
-            <option value="">Prefer not to say</option>
+            <option value="">{marketCopy.preferNotToSay}</option>
             {COUNTIES.map((c) => (
               <option key={c} value={c}>
                 {c}
@@ -138,8 +139,8 @@ export default function ProfileForm({
         </Field>
       </div>
       <Field
-        label="Handle"
-        hint="how people mention you; lowercase letters, numbers and hyphens"
+        label={marketCopy.handle}
+        hint={marketCopy.howPeopleMentionYouLowercaseLetters}
         error={errors.handle}
         htmlFor="profile-handle"
       >
@@ -155,8 +156,8 @@ export default function ProfileForm({
       </Field>
       <div className={shared.formRow()}>
         <Field
-          label="Contact email"
-          hint={requireContact ? undefined : "optional until you sell"}
+          label={marketCopy.contactEmail}
+          hint={requireContact ? undefined : marketCopy.optionalUntilYouSell}
           error={errors.contactEmail}
           htmlFor="profile-email"
         >
@@ -169,7 +170,7 @@ export default function ProfileForm({
           />
         </Field>
         <Field
-          label="Phone"
+          label={marketCopy.phone}
           hint="optional"
           error={errors.contactPhone}
           htmlFor="profile-phone"
@@ -189,11 +190,11 @@ export default function ProfileForm({
         disabled={!form.contactPhone}
         onChange={(e) => set({ contactWhatsapp: e.target.checked })}
       >
-        Buyers can WhatsApp this number
+        {marketCopy.buyersCanWhatsAppThisNumber}
       </Checkbox>
       <Field
-        label="About you"
-        hint="shown on your seller page"
+        label={marketCopy.aboutYou}
+        hint={marketCopy.shownOnYourSellerPage}
         error={errors.bio}
         htmlFor="profile-bio"
       >
@@ -202,18 +203,15 @@ export default function ProfileForm({
           value={form.bio}
           onChange={(e) => set({ bio: e.target.value })}
           maxLength={400}
-          placeholder="Where you ride, what you tend to sell, how you like to hand over gear."
+          placeholder={marketCopy.whereYouRideWhatYouTend}
         />
       </Field>
-      <p className={styles.note()}>
-        Only signed-in members can see your contact details, and only when they
-        ask for them on a listing.
-      </p>
+      <p className={styles.note()}>{marketCopy.onlySignedInMembersCanSee}</p>
       {errors._ && <Notice level="warn" alert title={errors._} />}
-      {saved && <Notice title="Profile saved" />}
+      {saved && <Notice title={marketCopy.profileSaved} />}
       <div className={shared.formActions()}>
         <Button type="submit" variant="primary" size="lg" disabled={busy}>
-          {busy ? "Saving…" : (submitLabel ?? "Save profile")}
+          {busy ? marketCopy.saving : (submitLabel ?? marketCopy.saveProfile)}
         </Button>
       </div>
     </form>

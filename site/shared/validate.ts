@@ -5,6 +5,8 @@
  */
 import { z } from "zod";
 import { COUNTIES, RESERVED_HANDLES, USER_LIMITS } from "./types.js";
+import * as commonCopy from "../../copy/common.js";
+import { say } from "../../copy/fill.js";
 
 export const trimmed = (max: number) => z.string().trim().max(max);
 export const optionalText = (max: number) =>
@@ -26,14 +28,16 @@ export const handleSchema = z
   .toLowerCase()
   .min(
     USER_LIMITS.handleMin,
-    `Use a handle of at least ${USER_LIMITS.handleMin} characters`,
+    say(commonCopy.useAHandleOfAtLeast, { handleMin: USER_LIMITS.handleMin }),
   )
   .max(
     USER_LIMITS.handleMax,
-    `Keep your handle to ${USER_LIMITS.handleMax} characters or fewer`,
+    say(commonCopy.keepYourHandleToHandleMaxCharacters, {
+      handleMax: USER_LIMITS.handleMax,
+    }),
   )
-  .regex(HANDLE_PATTERN, "Use only lowercase letters, numbers and hyphens")
-  .refine((h) => !isReservedHandle(h), "That handle is reserved");
+  .regex(HANDLE_PATTERN, commonCopy.useOnlyLowercaseLettersNumbersAnd)
+  .refine((h) => !isReservedHandle(h), commonCopy.thatHandleIsReserved);
 
 export function isReservedHandle(handle: string): boolean {
   return (RESERVED_HANDLES as readonly string[]).includes(handle);
@@ -42,24 +46,21 @@ export function isReservedHandle(handle: string): boolean {
 const phone = z
   .string()
   .trim()
-  .regex(
-    /^\+?[0-9 ()-]{7,20}$/,
-    "Enter a phone number with digits, spaces or a leading +",
-  )
+  .regex(/^\+?[0-9 ()-]{7,20}$/, commonCopy.enterAPhoneNumberWithDigits)
   .transform((s) => s.replace(/[^0-9+]/g, ""));
 
 /** PUT /api/me. Contact is optional here; only publishing a listing asks for it. */
 export const userInputSchema = z.object({
   displayName: trimmed(USER_LIMITS.displayNameMax).min(
     2,
-    "Use a name of at least 2 characters",
+    commonCopy.useANameOfAtLeast,
   ),
   handle: handleSchema.optional(),
   county: county.nullable().optional(),
   contactEmail: z
     .string()
     .trim()
-    .email("Enter a valid email address")
+    .email(commonCopy.enterAValidEmailAddress)
     .max(120)
     .nullable()
     .optional()

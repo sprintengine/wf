@@ -7,6 +7,7 @@ import { SmilePlus } from "lucide-react";
 import { RING, tv } from "../../../ui/tv";
 import { REACTIONS, type Message, type Reaction } from "../../shared/types";
 import { Popover } from "./Popover";
+import * as forumCopy from "../../../copy/forum";
 
 export const reactionStyles = tv({
   slots: {
@@ -75,7 +76,7 @@ export function Reactions({
           type="button"
           className={reactionStyles({ mine }).chip()}
           aria-pressed={mine}
-          aria-label={`${emoji} ${count}, ${mine ? "take yours off" : "add yours"}`}
+          aria-label={`${emoji} ${count}, ${mine ? forumCopy.takeYoursOff : forumCopy.addYours}`}
           onClick={() => onReact(emoji, !mine)}
         >
           <span aria-hidden="true">{emoji}</span>
@@ -132,7 +133,7 @@ export function ReactionPicker({
       size="sm"
       side={side}
       icon
-      aria-label="Add a reaction"
+      aria-label={forumCopy.addAReaction}
       panelLabel="Reactions"
       grid
       onOpenChange={onOpenChange}

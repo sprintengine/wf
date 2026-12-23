@@ -67,6 +67,7 @@ import {
   type SitePageId,
   type SiteSectionId,
 } from "./siteNav";
+import * as forecastCopy from "../../copy/forecast.js";
 
 /*
  * The one hook left on the menu, and it draws nothing: e2e/site-menu.spec.ts
@@ -259,7 +260,7 @@ export function SiteNav({
           {/* For the eye only, so the row's name stays the section's own. */}
           {preview && (
             <span className={s.preview()} aria-hidden="true">
-              Preview
+              {forecastCopy.preview}
             </span>
           )}
         </a>
@@ -283,7 +284,7 @@ export function SiteNav({
   ];
   let index = 0;
   return (
-    <nav aria-label="Site">
+    <nav aria-label={forecastCopy.site}>
       {groups.map((group) => (
         <ul key={group.name} className={styles.list()} aria-label={group.name}>
           {group.rows.map((entry) => row(entry, index++))}
@@ -448,7 +449,7 @@ export function SiteMenu({
         ref={trigger}
         icon
         // The label stays put; `aria-expanded` is what says open or closed.
-        aria-label="Site menu"
+        aria-label={forecastCopy.siteMenu}
         aria-expanded={open}
         // The drawer only exists while it is open (or sliding out).
         aria-controls={open ? drawerId : undefined}
@@ -466,7 +467,7 @@ export function SiteMenu({
           id={drawerId}
           // Focusable, to hold the focus as a mouse or a finger opens it.
           tabIndex={-1}
-          aria-label="Site menu"
+          aria-label={forecastCopy.siteMenu}
           className={styles.drawer()}
           onCancel={(event) => {
             // Escape, where the document's listener did not hear it first.
@@ -508,7 +509,7 @@ export function SiteMenu({
             <Button
               variant="quiet"
               icon
-              aria-label="Close menu"
+              aria-label={forecastCopy.closeMenu}
               onClick={close}
             >
               <X size={18} strokeWidth={1.75} aria-hidden="true" />
@@ -527,8 +528,7 @@ export function SiteMenu({
           </div>
           <div className={styles.foot()}>
             <p className={styles.small()}>
-              Forecasts can be wrong. Always look at the water before you go
-              out.
+              {forecastCopy.forecastsCanBeWrongAlwaysLook}
             </p>
           </div>
         </dialog>

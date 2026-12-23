@@ -15,6 +15,8 @@ import type { FollowReason, Member, Thread } from "../../shared/types";
 import { MENTION_PATTERN } from "../../shared/validate";
 import { paths, routed } from "../router";
 import { keepRanges } from "../thread";
+import * as forumCopy from "../../../copy/forum";
+import { say } from "../../../copy/fill";
 
 export const threadRowStyles = tv({
   slots: {
@@ -93,12 +95,16 @@ const dayMonthYear = new Intl.DateTimeFormat("en-IE", {
 export function ago(iso: string, now: Date = new Date()): string {
   const then = new Date(iso);
   const elapsed = now.getTime() - then.getTime();
-  if (elapsed < MINUTE) return "Just now";
-  if (elapsed < HOUR) return `${Math.floor(elapsed / MINUTE)} min ago`;
-  if (elapsed < DAY) return `${Math.floor(elapsed / HOUR)} h ago`;
+  if (elapsed < MINUTE) return forumCopy.justNow;
+  if (elapsed < HOUR)
+    return say(forumCopy.minutesMinAgo, {
+      minutes: Math.floor(elapsed / MINUTE),
+    });
+  if (elapsed < DAY)
+    return say(forumCopy.hoursHAgo, { hours: Math.floor(elapsed / HOUR) });
   const days = Math.floor(elapsed / DAY);
-  if (days === 1) return "Yesterday";
-  if (days < 7) return `${days} days ago`;
+  if (days === 1) return forumCopy.yesterday;
+  if (days < 7) return say(forumCopy.daysDaysAgo, { days });
   return (
     then.getFullYear() === now.getFullYear() ? dayAndMonth : dayMonthYear
   ).format(then);
@@ -108,10 +114,12 @@ export function ago(iso: string, now: Date = new Date()): string {
 const MOST_NEW = 99;
 
 export const newCount = (unread: number) =>
-  unread > MOST_NEW ? `${MOST_NEW}+ new` : `${unread} new`;
+  unread > MOST_NEW
+    ? say(forumCopy.mostNewNew, { mostNew: MOST_NEW })
+    : say(forumCopy.unreadNew, { unread });
 
 export const replyWords = (count: number) =>
-  count === 1 ? "1 reply" : `${count} replies`;
+  count === 1 ? forumCopy.n1Reply : say(forumCopy.countReplies, { count });
 
 /**
  * What is new on a thread for this reader, in the units the row already
@@ -136,7 +144,8 @@ function FreshWords({ fresh }: { fresh: NonNullable<Fresh> }) {
   const styles = threadRowStyles();
   return fresh.kind === "thread" ? (
     <>
-      New<span className={styles.hidden()}> thread</span>
+      {forumCopy.newWord}
+      <span className={styles.hidden()}> {forumCopy.thread}</span>
     </>
   ) : (
     <>
@@ -150,10 +159,10 @@ function FreshWords({ fresh }: { fresh: NonNullable<Fresh> }) {
 
 /** Why a thread is in the Following feed, as the row says it. */
 export const WHY: Record<FollowReason, string> = {
-  started: "You started this",
-  replied: "You replied",
-  followed: "You follow this thread",
-  channel: "You follow this channel",
+  started: forumCopy.youStartedThis,
+  replied: forumCopy.youReplied,
+  followed: forumCopy.youFollowThisThread,
+  channel: forumCopy.youFollowThisChannel,
 };
 
 /**
@@ -226,7 +235,7 @@ export function ThreadRow({
             <FreshWords fresh={fresh} />
           </span>
         )}
-        <span className={styles.pinnedLabel()}>Pinned</span>
+        <span className={styles.pinnedLabel()}>{forumCopy.pinned}</span>
       </a>
     );
 
@@ -289,7 +298,7 @@ export function ThreadRow({
           <>
             <Figure value={replies} label={replyWords(replies)} />
             <span className={styles.statsLabel()} aria-hidden="true">
-              {replies === 1 ? "reply" : "replies"}
+              {replies === 1 ? forumCopy.reply2 : forumCopy.replies}
             </span>
           </>
         ) : (

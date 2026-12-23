@@ -1,6 +1,8 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "./Button";
 import { tv } from "./tv";
+import * as commonCopy from "../copy/common";
+import { fill } from "../copy/fillNodes";
 
 export const pagerStyles = tv({
   slots: {
@@ -35,17 +37,17 @@ export function Pager({
   if (pages <= 1) return null;
   const styles = pagerStyles();
   return (
-    <nav className={styles.base({ className })} aria-label="Pages">
+    <nav className={styles.base({ className })} aria-label={commonCopy.pages}>
       <Button
         variant="outline"
         size="sm"
         disabled={page <= 1}
         onClick={() => onPage(page - 1)}
       >
-        <ChevronLeft size={16} aria-hidden="true" /> Previous
+        <ChevronLeft size={16} aria-hidden="true" /> {commonCopy.previous}
       </Button>
       <span className={styles.status()} aria-current="page">
-        Page {page} of {pages}
+        {fill(commonCopy.pagePageOfPages, { page, pages })}
       </span>
       <Button
         variant="outline"
@@ -53,7 +55,7 @@ export function Pager({
         disabled={page >= pages}
         onClick={() => onPage(page + 1)}
       >
-        Next <ChevronRight size={16} aria-hidden="true" />
+        {commonCopy.next} <ChevronRight size={16} aria-hidden="true" />
       </Button>
     </nav>
   );

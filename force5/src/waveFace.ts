@@ -51,6 +51,8 @@
 // It is the face a surfer would call it, not the bump a foil rides out back.
 
 import { FEET_PER_METRE, waveText, type WaveUnits } from "./units";
+import * as forecastCopy from "../../copy/forecast.js";
+import { say } from "../../copy/fill.js";
 
 /** g, m/s². */
 const G = 9.81;
@@ -156,7 +158,9 @@ export function faceFigure(face: Face, units: WaveUnits): string {
 /** The face with its unit and its name: "3–4 ft face", "under 1 ft face". */
 export function faceText(face: Face, units: WaveUnits): string {
   const figure = faceFigure(face, units);
-  return figure === "<1" ? `under 1 ${units} face` : `${figure} ${units} face`;
+  return figure === "<1"
+    ? say(forecastCopy.under1UnitsFace, { units })
+    : say(forecastCopy.figureUnitsFace, { figure, units });
 }
 
 /** The sea out at sea, with its period: "2 ft @ 10 s swell", "0.6 m swell". */
@@ -165,5 +169,8 @@ export function swellText(
   period: number | null,
   units: WaveUnits,
 ): string {
-  return `${waveText(height, units)}${period === null ? "" : ` @ ${Math.round(period)} s`} swell`;
+  return say(forecastCopy.heightPeriodSwell, {
+    height: waveText(height, units),
+    period: period === null ? "" : ` @ ${Math.round(period)} s`,
+  });
 }

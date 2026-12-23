@@ -69,6 +69,7 @@ import type { CurrentFeature } from "./currents";
 import type { RainView } from "./rain";
 import type { WaveView } from "./waveField";
 import type { Units } from "./units";
+import * as forecastCopy from "../../copy/forecast.js";
 
 maplibregl.setWorkerUrl(workerUrl);
 maplibregl.setWorkerCount(2);
@@ -473,7 +474,7 @@ export default function WindMap(props: Props) {
         pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
       });
     } catch {
-      setError("The map doesn't work in this browser. Try another browser.");
+      setError(forecastCopy.theMapDoesntWorkInThis);
       return;
     }
     mapRef.current = map;
@@ -504,10 +505,7 @@ export default function WindMap(props: Props) {
     map.touchZoomRotate.disableRotation();
     map.keyboard.disableRotation();
     const loadTimeout = window.setTimeout(
-      () =>
-        setError(
-          "The map is taking too long to load. Check your internet connection and reload the page.",
-        ),
+      () => setError(forecastCopy.theMapIsTakingTooLong),
       20000,
     );
     // A tap on the chart waiting to become a picked point (below). Back or
@@ -560,7 +558,7 @@ export default function WindMap(props: Props) {
         !basemapLoaded &&
         (source === "omt" || url.includes(TILES_URL.replace("https://", "")))
       )
-        setError("Check your connection and try again.");
+        setError(forecastCopy.checkYourConnectionAndTryAgain);
     });
     map.on("load", () => {
       clearTimeout(loadTimeout);
@@ -1161,7 +1159,7 @@ export default function WindMap(props: Props) {
     el.className = "map-you";
     el.setAttribute("role", "img");
     el.setAttribute("aria-label", "You are here");
-    el.title = "You are here";
+    el.title = forecastCopy.youAreHere;
     const marker = new maplibregl.Marker({ element: el })
       .setLngLat([you.lon, you.lat])
       .addTo(map);
@@ -1463,11 +1461,11 @@ export default function WindMap(props: Props) {
         ref={container}
         className="map-canvas"
         role="region"
-        aria-label="Chart of Ireland's coast with the wing foil forecast"
+        aria-label={forecastCopy.chartOfIrelandsCoastWithThe}
       />
       {!ready && !error && (
         <div className="map-loading" role="status">
-          Loading the map…
+          {forecastCopy.loadingTheMap}
         </div>
       )}
       {error && (
@@ -1475,10 +1473,10 @@ export default function WindMap(props: Props) {
           <Notice
             level="warn"
             alert
-            title="We couldn&rsquo;t load the map"
+            title={forecastCopy.weCouldntLoadTheMap}
             action={
               <Button size="sm" onClick={() => location.reload()}>
-                Try again
+                {forecastCopy.tryAgain}
               </Button>
             }
           >

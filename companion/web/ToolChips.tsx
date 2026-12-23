@@ -1,6 +1,8 @@
 import { Check, CircleAlert, LoaderCircle } from "lucide-react";
 import type { ToolActivity } from "../shared/protocol";
 import { COMPANION_NAME } from "../shared/protocol";
+import * as assistantCopy from "../../copy/assistant";
+import { say } from "../../copy/fill";
 
 /** What Gust looked up for this answer: running, done or failed. */
 export function ToolChips({ tools }: { tools: ToolActivity[] }) {
@@ -8,7 +10,9 @@ export function ToolChips({ tools }: { tools: ToolActivity[] }) {
   return (
     <ul
       className="m-0 flex list-none flex-wrap gap-1 p-0"
-      aria-label={`What ${COMPANION_NAME} looked up`}
+      aria-label={say(assistantCopy.whatCompanionNameLookedUp, {
+        companionName: COMPANION_NAME,
+      })}
     >
       {tools.map((tool) => (
         <li
@@ -52,7 +56,7 @@ export function ToolChips({ tools }: { tools: ToolActivity[] }) {
           </span>
           <span className="sr-only">
             {tool.status === "running"
-              ? " (in progress)"
+              ? assistantCopy.inProgress
               : tool.status === "error"
                 ? " (didn't work)"
                 : " (done)"}

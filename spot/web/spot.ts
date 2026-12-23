@@ -35,6 +35,8 @@ import { applyWarnings } from "../../force5/src/warnings";
 import { applyWaterQuality } from "../../force5/src/waterQuality";
 import type { HourWarning } from "../../mcp/api/warnings";
 import type { HourWater } from "../../mcp/api/waterQuality";
+import * as spotCopy from "../../copy/spot";
+import { say } from "../../copy/fill";
 
 export const HOUR = 3600000;
 export const TIME_ZONE = "Europe/Dublin";
@@ -159,7 +161,12 @@ export function dayNames(date: string, now: number): DayNames {
     long,
     date: dayMonth.format(noon),
     full: `${long} ${dayMonthLong.format(noon)}`,
-    relative: date === today ? "Today" : date === tomorrow ? "Tomorrow" : long,
+    relative:
+      date === today
+        ? spotCopy.today
+        : date === tomorrow
+          ? spotCopy.tomorrow
+          : long,
   };
 }
 
@@ -197,14 +204,15 @@ export function shoreSummary(facing: number | null): string | null {
   if (facing === null) return null;
   const arcs = goodWindArcs(facing);
   const best = arcs.length
-    ? ` · best in ${arcs.map(arcText).join(" or ")} winds`
+    ? say(spotCopy.bestInDirectionsWinds, {
+        directions: arcs.map(arcText).join(" or "),
+      })
     : "";
-  return `Faces ${compass(facing)}${best}`;
+  return say(spotCopy.facesFacingBest, { facing: compass(facing), best });
 }
 
 /** What the header says where a beach's facing is not known. */
-export const FACING_UNKNOWN =
-  "We don't know which way this beach faces, so the stars only use the wind speed";
+export const FACING_UNKNOWN = spotCopy.weDontKnowWhichWayThis;
 
 /**
  * What a spot's header says of its shore: the facing and the winds it wants,
@@ -231,7 +239,7 @@ export const shoreWords = (
   shore: ShoreAngle | null,
   onWater: boolean,
 ): string | null =>
-  shore ? SHORE_LABEL[shore] : onWater ? null : "beach direction not known";
+  shore ? SHORE_LABEL[shore] : onWater ? null : spotCopy.beachDirectionNotKnown;
 
 // ---- wind -------------------------------------------------------------------
 
@@ -263,7 +271,7 @@ export const windSay = (knots: number, units: Units): string =>
 /** A speed in knots said in full: "14 kn", or "Force 4". */
 export const windWords = (knots: number, units: Units): string =>
   units === "bft"
-    ? `Force ${beaufort(knots)}`
+    ? say(spotCopy.forceKnots, { knots: beaufort(knots) })
     : `${windIn(knots, units)} ${unitLabel(units)}`;
 
 /** Vector mean of bearings, weighted by speed, so SW and W make WSW, not E. */
@@ -592,16 +600,18 @@ export function foldText(
 ): string {
   const { sunrise, sunset } = sun;
   if (!hasLight && sunset !== null && run[0].time >= sunset)
-    return "Dark for the rest of the day";
+    return spotCopy.darkForTheRestOfThe;
   if (edge === "before" && sunrise !== null && sunrise > run[0].time)
-    return `Before sunrise ${clock(sunrise)}`;
+    return say(spotCopy.beforeSunriseSunrise, { sunrise: clock(sunrise) });
   if (edge === "after" && sunset !== null && sunset <= run[0].time)
-    return `After sunset ${clock(sunset)}`;
+    return say(spotCopy.afterSunsetSunset, { sunset: clock(sunset) });
   // No sun to go by (or one the rows disagree with): the rows' own edges.
   const last = run.at(-1)!;
   return edge === "before"
-    ? `Dark till ${clock(last.time + last.step * HOUR)}`
-    : `Dark from ${clock(run[0].time)}`;
+    ? say(spotCopy.darkTillClock, {
+        clock: clock(last.time + last.step * HOUR),
+      })
+    : say(spotCopy.darkFromTime, { time: clock(run[0].time) });
 }
 
 // ---- tide -------------------------------------------------------------------

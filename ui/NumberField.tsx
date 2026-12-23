@@ -1,6 +1,7 @@
 import { Minus, Plus } from "lucide-react";
 import type { ReactNode } from "react";
 import { DISABLED, RING, tv } from "./tv";
+import * as commonCopy from "../copy/common";
 
 /*
  * A number moved in steps: minus, the value with its unit, plus, in a filled
@@ -49,8 +50,8 @@ export function NumberField({
   onChange,
   unit,
   valueText,
-  less = "Less",
-  more = "More",
+  less = commonCopy.less,
+  more = commonCopy.more,
   className,
   "aria-label": label,
 }: NumberFieldProps) {

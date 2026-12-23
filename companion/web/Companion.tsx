@@ -22,6 +22,9 @@ import {
   type Companion as CompanionState,
   type CompanionContext,
 } from "./useCompanion";
+import * as assistantCopy from "../../copy/assistant";
+import { fill } from "../../copy/fillNodes";
+import { say } from "../../copy/fill";
 
 export interface CompanionProps {
   /** What the rider is looking at: sent with every message. */
@@ -118,10 +121,17 @@ export function Companion({
 
   const nudgeStars = gust.nudge?.best?.stars ?? 0;
   const label = gust.nudging
-    ? `Open ${COMPANION_NAME}: ${gust.nudge!.name} has a ${nudgeStars}-star window, ${gust.nudge!.best!.local}`
+    ? say(assistantCopy.openCompanionNameNameHasANudgeStars, {
+        companionName: COMPANION_NAME,
+        name: gust.nudge!.name,
+        nudgeStars,
+        local: gust.nudge!.best!.local,
+      })
     : gust.open
-      ? `Close ${COMPANION_NAME}`
-      : `Open ${COMPANION_NAME}, your wing-foiling buddy`;
+      ? say(assistantCopy.closeCompanionName, { companionName: COMPANION_NAME })
+      : say(assistantCopy.openCompanionNameYourWingFoilingBuddy, {
+          companionName: COMPANION_NAME,
+        });
 
   if (gust.hidden) return null;
 
@@ -223,20 +233,20 @@ function Panel({
             aria-live="polite"
           >
             {resting
-              ? "Resting until next month"
+              ? assistantCopy.restingUntilNextMonth
               : asleep
-                ? "Not available right now"
+                ? assistantCopy.notAvailableRightNow
                 : gust.busy
-                  ? "Checking the forecast…"
-                  : "Your wing-foiling buddy"}
+                  ? assistantCopy.checkingTheForecast
+                  : assistantCopy.yourWingFoilingBuddy}
           </p>
         </div>
         <Button
           variant="quiet"
           size="sm"
           icon
-          aria-label="New chat"
-          title="New chat"
+          aria-label={assistantCopy.newChat}
+          title={assistantCopy.newChat}
           disabled={empty && !gust.busy}
           onClick={() => {
             gust.newChat();
@@ -249,7 +259,9 @@ function Panel({
           variant="quiet"
           size="sm"
           icon
-          aria-label={`Close ${COMPANION_NAME}`}
+          aria-label={say(assistantCopy.closeCompanionName, {
+            companionName: COMPANION_NAME,
+          })}
           onClick={() => gust.toggle(false)}
         >
           <X size={18} strokeWidth={1.75} aria-hidden="true" />
@@ -296,14 +308,18 @@ function Panel({
           busy={gust.busy}
           placeholder={
             resting
-              ? `${COMPANION_NAME} is resting`
+              ? say(assistantCopy.companionNameIsResting, {
+                  companionName: COMPANION_NAME,
+                })
               : asleep
-                ? `${COMPANION_NAME} is asleep`
+                ? say(assistantCopy.companionNameIsAsleep, {
+                    companionName: COMPANION_NAME,
+                  })
                 : undefined
           }
         />
         <p className="m-0 px-1 font-body text-caption text-ink-muted">
-          Forecasts can be wrong. Always look at the water before you go out.
+          {assistantCopy.forecastsCanBeWrongAlwaysLook}
         </p>
       </footer>
     </section>
@@ -330,15 +346,19 @@ function Resting({ resumes }: { resumes: string | null }) {
     >
       <Character mood="asleep" size={96} />
       <p className="m-0 font-body text-lead tracking-tight text-ink">
-        {COMPANION_NAME} is resting
+        {fill(assistantCopy.companionNameIsResting, {
+          companionName: COMPANION_NAME,
+        })}
       </p>
       <p className="m-0 max-w-reading font-body text-body text-ink-2">
-        He&rsquo;s answered all he can this month
-        {back ? <> and is back on {back}</> : null}. Until then, you can ask
-        Claude, ChatGPT or another AI app. They can use the same forecast.
+        {fill(assistantCopy.hesAnsweredAllHeCanThis, {
+          andBackOn: back ? (
+            <> {fill(assistantCopy.andIsBackOnBack, { back })}</>
+          ) : null,
+        })}
       </p>
       <Button href={AI_HREF} variant="primary">
-        Use wingfoil.ie with your AI
+        {assistantCopy.useWingfoilIeWithYourAI}
       </Button>
     </div>
   );
@@ -352,11 +372,12 @@ function Asleep() {
     >
       <Character mood="asleep" size={96} />
       <p className="m-0 font-body text-lead tracking-tight text-ink">
-        {COMPANION_NAME} is not available
+        {fill(assistantCopy.companionNameIsNotAvailable, {
+          companionName: COMPANION_NAME,
+        })}
       </p>
       <p className="m-0 max-w-reading font-body text-body text-ink-2">
-        You can&rsquo;t ask questions right now. The map, the forecast and the
-        stars all still work.
+        {assistantCopy.youCantAskQuestionsRightNow}
       </p>
     </div>
   );
@@ -374,26 +395,29 @@ function Welcome({
   onShow: (actions: MapAction[]) => void;
 }) {
   const asks = [
-    "Where's best tomorrow?",
-    spotName ? `Is ${spotName} on this weekend?` : "Where's good this weekend?",
-    "What wing should I take?",
-    riderSet ? "Update my rider profile" : "Set up my rider profile",
+    assistantCopy.wheresBestTomorrow,
+    spotName
+      ? say(assistantCopy.isSpotNameOnThisWeekend, { spotName })
+      : assistantCopy.wheresGoodThisWeekend,
+    assistantCopy.whatWingShouldITake,
+    riderSet
+      ? assistantCopy.updateMyRiderProfile
+      : assistantCopy.setUpMyRiderProfile,
   ];
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col items-center gap-2 pt-2 text-center">
         <Character mood={gust.mood} size={84} />
         <p className="m-0 font-body text-lead tracking-tight text-ink">
-          Where do you want to go?
+          {assistantCopy.whereDoYouWantToGo}
         </p>
         <p className="m-0 max-w-reading font-body text-body text-ink-2">
-          Ask me where and when to go. I check the forecast, give you stars for
-          the best times, and can show you on the map.
+          {assistantCopy.askMeWhereAndWhenTo}
         </p>
       </div>
       <ul
         className="m-0 flex list-none flex-col divide-y divide-line overflow-hidden rounded-surface bg-sunken p-0 on-card"
-        aria-label="Suggestions"
+        aria-label={assistantCopy.suggestions}
       >
         {asks.map((ask) => (
           <li key={ask}>
@@ -418,13 +442,13 @@ function Welcome({
       {gust.nudge?.best && (
         <div className="flex flex-col gap-2">
           <p className="m-0 flex items-center gap-1.5 font-body text-body text-ink-muted">
-            Heads up:{" "}
+            {assistantCopy.headsUp}{" "}
             <StarGlyphs
               stars={gust.nudge.best.stars}
               potential={gust.nudge.best.stars}
               size={10}
             />{" "}
-            at {gust.nudge.name}
+            {fill(assistantCopy.atName, { name: gust.nudge.name })}
           </p>
           <SpotCard card={gust.nudge} onShow={onShow} compact />
         </div>
@@ -444,7 +468,11 @@ function Reply({
 }) {
   return (
     <li className="flex flex-col gap-2" aria-busy={message.live || undefined}>
-      <span className="sr-only">{COMPANION_NAME} said</span>
+      <span className="sr-only">
+        {fill(assistantCopy.companionNameSaid, {
+          companionName: COMPANION_NAME,
+        })}
+      </span>
       <ToolChips tools={message.tools} />
       {message.parts.map((part, i) =>
         part.kind === "text" ? (
@@ -507,13 +535,15 @@ function Conversation({
       <div
         role="log"
         aria-live="polite"
-        aria-label={`Conversation with ${COMPANION_NAME}`}
+        aria-label={say(assistantCopy.conversationWithCompanionName, {
+          companionName: COMPANION_NAME,
+        })}
       >
         <ol className="m-0 flex list-none flex-col gap-5 p-0">
           {messages.map((m) =>
             m.role === "user" ? (
               <li key={m.id} className="flex justify-end pl-10">
-                <span className="sr-only">You said</span>
+                <span className="sr-only">{assistantCopy.youSaid}</span>
                 <p className="m-0 rounded-surface bg-sunken px-3.5 py-2.5 font-body text-prose whitespace-pre-wrap text-ink">
                   {m.text}
                 </p>
@@ -529,8 +559,11 @@ function Conversation({
           className="m-0 flex items-center gap-2 font-body text-body text-ink-muted"
           role="status"
         >
-          <Character mood="thinking" size={30} /> {COMPANION_NAME} is{" "}
-          {MOOD_LABEL.thinking}…
+          <Character mood="thinking" size={30} />{" "}
+          {fill(assistantCopy.companionNameIsThinking, {
+            companionName: COMPANION_NAME,
+            thinking: MOOD_LABEL.thinking,
+          })}
         </p>
       )}
       <div ref={end} />

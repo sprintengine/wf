@@ -9,6 +9,7 @@ import type {
 } from "../force5/src/satelliteIndex";
 import type { SatelliteImage } from "../force5/src/WindMap";
 import { forecastUrl } from "../force5/src/urls";
+import * as mapCopy from "../copy/map";
 
 type Index = typeof import("../force5/src/satelliteIndex");
 
@@ -67,7 +68,7 @@ export function useSatellite(
       .catch((e: unknown) => {
         if (controller.signal.aborted) return;
         console.error(e);
-        setError("We couldn't load the satellite photos.");
+        setError(mapCopy.weCouldntLoadTheSatellitePhotos);
       });
     return () => controller.abort();
   }, [wanted]);

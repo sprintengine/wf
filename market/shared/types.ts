@@ -10,52 +10,85 @@ import {
   type User,
   type UserInput,
 } from "../../site/shared/types.js";
+import * as marketCopy from "../../copy/market.js";
 
 export const CATEGORIES = [
-  { id: "wing", label: "Wings", hint: "Inflatable wings, any size" },
-  { id: "board", label: "Boards", hint: "Wing boards, downwind boards" },
+  {
+    id: "wing",
+    label: marketCopy.wings,
+    hint: marketCopy.inflatableWingsAnySize,
+  },
+  {
+    id: "board",
+    label: marketCopy.boards,
+    hint: marketCopy.wingBoardsDownwindBoards,
+  },
   {
     id: "foil",
-    label: "Complete foils",
-    hint: "Mast, fuselage, front wing and stabiliser",
+    label: marketCopy.completeFoils,
+    hint: marketCopy.mastFuselageFrontWingAndStabiliser,
   },
   {
     id: "foil-parts",
-    label: "Foil parts",
-    hint: "Front wings, stabilisers, masts, fuselages",
+    label: marketCopy.foilParts,
+    hint: marketCopy.frontWingsStabilisersMastsFuselages,
   },
-  { id: "wetsuit", label: "Wetsuits", hint: "Wetsuits, boots, gloves, hoods" },
+  {
+    id: "wetsuit",
+    label: marketCopy.wetsuits,
+    hint: marketCopy.wetsuitsBootsGlovesHoods,
+  },
   {
     id: "safety",
-    label: "Harness & safety",
-    hint: "Harnesses, impact vests, helmets, leashes",
+    label: marketCopy.harnessSafety,
+    hint: marketCopy.harnessesImpactVestsHelmetsLeashes,
   },
   {
     id: "accessory",
-    label: "Accessories",
-    hint: "Pumps, bags, repair kits, spares",
+    label: marketCopy.accessories,
+    hint: marketCopy.pumpsBagsRepairKitsSpares,
   },
   {
     id: "package",
-    label: "Complete setups",
-    hint: "Wing, board and foil sold together",
+    label: marketCopy.completeSetups,
+    hint: marketCopy.wingBoardAndFoilSoldTogether,
   },
-  { id: "other", label: "Other", hint: "Anything else wingfoil related" },
+  {
+    id: "other",
+    label: marketCopy.other,
+    hint: marketCopy.anythingElseWingfoilRelated,
+  },
 ] as const;
 
 export type CategoryId = (typeof CATEGORIES)[number]["id"];
 export const CATEGORY_IDS = CATEGORIES.map((c) => c.id) as CategoryId[];
 
 export const CONDITIONS = [
-  { id: "new", label: "New", hint: "Unused, possibly still in packaging" },
+  {
+    id: "new",
+    label: marketCopy.newWord,
+    hint: marketCopy.unusedPossiblyStillInPackaging,
+  },
   {
     id: "like-new",
-    label: "Like new",
-    hint: "Used a handful of times, no marks",
+    label: marketCopy.likeNew,
+    hint: marketCopy.usedAHandfulOfTimesNo,
   },
-  { id: "good", label: "Good", hint: "Normal wear, fully working" },
-  { id: "fair", label: "Fair", hint: "Visible wear or repairs, still works" },
-  { id: "needs-repair", label: "Needs repair", hint: "Sold as seen" },
+  {
+    id: "good",
+    label: marketCopy.good,
+    hint: marketCopy.normalWearFullyWorking,
+  },
+  {
+    id: "fair",
+    label: marketCopy.fair,
+    hint: marketCopy.visibleWearOrRepairsStillWorks,
+  },
+  {
+    id: "needs-repair",
+    label: marketCopy.needsRepair,
+    hint: marketCopy.soldAsSeen,
+  },
 ] as const;
 
 export type ConditionId = (typeof CONDITIONS)[number]["id"];

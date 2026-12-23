@@ -7,6 +7,8 @@
  * The server (mcp/api/server.ts) is public and read-only over Streamable HTTP,
  * with no sign-in, so every app needs only its URL.
  */
+import * as aiCopy from "../../copy/ai";
+import { say } from "../../copy/fill";
 export const SERVER_NAME = "wingfoil-ie";
 export const DISPLAY_NAME = "wingfoil.ie";
 
@@ -172,7 +174,7 @@ export function addPlan(
  * to do. `app` is the app's name, or none for an app the page does not name.
  */
 export function pasteLine(app?: string): string {
-  return `Address copied. Paste it in ${app ?? "your app"}.`;
+  return say(aiCopy.addressCopiedPasteItInApp, { app: app ?? aiCopy.yourApp });
 }
 
 /* ------------------------------------------------- the phone app's lines */
@@ -196,8 +198,8 @@ export const geminiConfig = (url: string) =>
 
 /** Things worth asking, which exercise each tool the server offers. */
 export const EXAMPLE_PROMPTS: readonly string[] = [
-  "When's the next good session after work near me?",
-  "Where's the best wing foiling in Ireland this Saturday, in daylight?",
-  "Is Brandon Bay worth the drive tomorrow afternoon? Do the models agree?",
-  "What's the tide doing at Dollymount when the wind picks up?",
+  aiCopy.whensTheNextGoodSessionAfter,
+  aiCopy.wheresTheBestWingFoilingIn,
+  aiCopy.isBrandonBayWorthTheDrive,
+  aiCopy.whatsTheTideDoingAtDollymount,
 ];

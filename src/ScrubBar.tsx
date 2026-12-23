@@ -58,6 +58,8 @@ import {
 } from "./strip";
 import TimeStrip from "./TimeStrip";
 import type { NightHours } from "../force5/src/prefs";
+import * as mapCopy from "../copy/map";
+import { fill } from "../copy/fillNodes";
 
 /** The night and the days: the middle of Ireland's. */
 const IRELAND_MIDDLE = { lat: 53.4, lon: -7.9 };
@@ -256,14 +258,14 @@ export default function ScrubBar({
       ref={bar}
       className="scrub"
       role="region"
-      aria-label="Forecast time for the map"
+      aria-label={mapCopy.forecastTimeForTheMap}
       tabIndex={-1}
     >
       {reachable && (
         <div className="map-reach" role="status">
           <Button size="sm" className="map-reach-chip" onClick={onShowOnMap}>
             <Layers3 size={13} strokeWidth={1.5} aria-hidden="true" />
-            Show {reachable.name} on the map
+            {fill(mapCopy.showNameOnTheMap, { name: reachable.name })}
           </Button>
         </div>
       )}
@@ -279,7 +281,7 @@ export default function ScrubBar({
             variant="quiet"
             size="sm"
             icon
-            aria-label="Close"
+            aria-label={mapCopy.close}
             onClick={place.onClose}
           >
             <X size={14} strokeWidth={1.75} aria-hidden="true" />
@@ -315,7 +317,7 @@ export default function ScrubBar({
       <input
         type="range"
         className="sr-only sb-time"
-        aria-label="Forecast time"
+        aria-label={mapCopy.forecastTime}
         min={0}
         max={Math.max(0, stops.length - 1)}
         step={1}

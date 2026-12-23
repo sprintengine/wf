@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { RainAt } from "./rainData";
+import * as mapCopy from "../copy/map";
 
 const OFF: RainAt = { view: null, note: null, reach: null };
 
@@ -37,7 +38,7 @@ export function useRain(
         if (live)
           setState({
             view: null,
-            note: "We couldn't load the weather. Try again later.",
+            note: mapCopy.weCouldntLoadTheWeatherTry,
             reach: null,
           });
       });

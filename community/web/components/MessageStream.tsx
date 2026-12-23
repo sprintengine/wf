@@ -9,6 +9,8 @@ import { Button } from "../../../ui";
 import { tv } from "../../../ui/tv";
 import type { Message as MessageData } from "../../shared/types";
 import type { StreamRow } from "../thread";
+import * as forumCopy from "../../../copy/forum";
+import { fill } from "../../../copy/fillNodes";
 
 export const streamStyles = tv({
   slots: {
@@ -84,7 +86,7 @@ export function MessageStream({
         <div className={styles.more()}>
           <span ref={top} className={styles.sentinel()} aria-hidden="true" />
           <Button variant="soft" size="sm" disabled={loading} onClick={onOlder}>
-            {loading ? "Loading…" : "Show earlier replies"}
+            {loading ? forumCopy.loading : forumCopy.showEarlierReplies}
           </Button>
         </div>
       )}
@@ -104,7 +106,9 @@ export function MessageStream({
                 className={styles.divider({ className: styles.since() })}
               >
                 <span className={styles.fresh()}>
-                  {row.count} new since you were last here
+                  {fill(forumCopy.countNewSinceYouWereLast, {
+                    count: row.count,
+                  })}
                 </span>
               </div>
             );
@@ -115,7 +119,7 @@ export function MessageStream({
       {hasNewer && (
         <div className={styles.more()}>
           <Button variant="soft" size="sm" disabled={loading} onClick={onNewer}>
-            {loading ? "Loading…" : "Show later replies"}
+            {loading ? forumCopy.loading : forumCopy.showLaterReplies}
           </Button>
         </div>
       )}

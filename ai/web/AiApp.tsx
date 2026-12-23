@@ -35,6 +35,8 @@ import {
   type Assistant,
 } from "./install";
 import { startScene } from "./scene";
+import * as aiCopy from "../../copy/ai";
+import { fill } from "../../copy/fillNodes";
 
 const styles = tv({
   slots: {
@@ -113,7 +115,7 @@ function Phone() {
     <div
       className="ai-phone"
       role="img"
-      aria-label="A phone running an AI chat app. Asked where to wing foil this Saturday, the assistant answers with a wingfoil.ie wind chart pinned on Rosslare, 18 to 22 knots, four stars."
+      aria-label={aiCopy.aPhoneRunningAnAIChat}
     >
       <span className="ai-key l1" />
       <span className="ai-key l2" />
@@ -147,11 +149,9 @@ function Phone() {
             </svg>
           </span>
           <span className="ttl">
-            <b>Assistant</b>
+            <b>{aiCopy.assistant}</b>
             <span className="ai-conn">
-              <i />
-              wingfoil.ie connected
-            </span>
+              <i />{aiCopy.wingfoilIeConnected}</span>
           </span>
           <span className="ib">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
@@ -163,12 +163,8 @@ function Phone() {
         <div className="ai-msgs">
           <div className="ai-track" data-scene="track">
             <div className="ai-it ai-hello on" data-scene="hello">
-              <b>Good morning</b>
-              Ask anything. wingfoil.ie is on, so I can read the wind, tide and every spot's stars.
-            </div>
-            <div className="ai-it ai-user" data-scene="user">
-              Where should I wing foil this Saturday?
-            </div>
+              <b>{aiCopy.goodMorning}</b>{aiCopy.askAnythingWingfoilIeIsOn}</div>
+            <div className="ai-it ai-user" data-scene="user">{aiCopy.whereShouldIWingFoilThis}</div>
             <div className="ai-it ai-tool" data-scene="tool">
               <span className="ai-av">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
@@ -179,20 +175,16 @@ function Phone() {
                 <span className="g" data-scene="tool-icon">
                   <span className="ai-spin" />
                 </span>
-                <span className="ai-shimmer" data-scene="tool-text">
-                  Checking wingfoil.ie
-                </span>
+                <span className="ai-shimmer" data-scene="tool-text">{aiCopy.checkingWingfoilIe}</span>
               </span>
             </div>
-            <div className="ai-it ai-say" data-scene="say1" data-say>
-              Saturday afternoon at <b>Rosslare</b>. A south-westerly builds all morning and holds <b>18–22 kn</b> from noon, side-shore on the strand.
-            </div>
+            <div className="ai-it ai-say" data-scene="say1" data-say>{fill(aiCopy.saturdayAfternoonAtRosslareASouth, { rosslare: <b>{aiCopy.rosslare}</b>, n1822Kn: <b>18–22 kn</b> })}</div>
             <div className="ai-it ai-card" data-scene="card">
               <div className="ai-card-head">
                 <span className="ai-wm">
                   wingfoil<span className="ai-wm-ie">.ie</span>
                 </span>
-                <span className="ai-card-time">Sat 7 Nov · 14:00</span>
+                <span className="ai-card-time">{aiCopy.sat7Nov1400}</span>
               </div>
               <div className="ai-map" data-scene="map">
                 <canvas data-scene="canvas" />
@@ -200,9 +192,7 @@ function Phone() {
                   <b />
                   <i />
                 </div>
-                <div className="ai-tag" data-scene="tag">
-                  Rosslare
-                  <span className="dot" />
+                <div className="ai-tag" data-scene="tag">{aiCopy.rosslare}<span className="dot" />
                   <span className="k">18–22 kn</span>
                   <span className="dot" />
                   <span className="ai-stars">
@@ -220,17 +210,14 @@ function Phone() {
               </div>
               <div className="ai-card-foot">
                 <div className="top">
-                  <span className="nm">Rosslare Strand</span>
-                  <span className="open">
-                    Open chart <ArrowUpRight size={10} strokeWidth={2.2} />
+                  <span className="nm">{aiCopy.rosslareStrand}</span>
+                  <span className="open">{aiCopy.openChart}{" "}<ArrowUpRight size={10} strokeWidth={2.2} />
                   </span>
                 </div>
                 <div className="ai-hours" data-scene="hours" />
               </div>
             </div>
-            <div className="ai-it ai-say" data-scene="say2" data-say>
-              High water 15:40, so the bar stays covered all afternoon. Brittas Bay is the backup at 15–18 kn.
-            </div>
+            <div className="ai-it ai-say" data-scene="say2" data-say>{aiCopy.highWater1540SoThe}</div>
           </div>
         </div>
         <div className="ai-composer">
@@ -240,9 +227,7 @@ function Phone() {
                 <path d="M12 5v14M5 12h14" />
               </svg>
             </span>
-            <span className="txt ph" data-scene="ctext">
-              Ask anything
-            </span>
+            <span className="txt ph" data-scene="ctext">{aiCopy.askAnything}</span>
             <span className="ai-send" data-scene="send">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 19V5M6 11l6-6 6 6" />
@@ -327,24 +312,17 @@ export function AiStage({ section = false }: { section?: boolean }) {
       <div className="ai-layout">
         <div className="ai-head ai-reveal" data-scene="head">
           <span className="ai-eyebrow">
-            <MessageSquareText size={16} strokeWidth={1.6} aria-hidden="true" />
-            Use with AI
-          </span>
+            <MessageSquareText size={16} strokeWidth={1.6} aria-hidden="true" />{aiCopy.useWithAI}</span>
           <Heading className="ai-h1" data-scene="h1">
-            <span className="ai-wm">
+            {fill(aiCopy.wingfoilIsFullyCompatibleWithYourBots, { wingfoil: <span className="ai-wm">
               wingfoil<span className="ai-wm-ie">.ie</span>
-            </span>{" "}
-            is fully compatible <span className="ai-soft">with your bots.</span>
+            </span>, withYourBots: <span className="ai-soft">{aiCopy.withYourBots}</span> })}
           </Heading>
         </div>
         <div className="ai-slot" data-scene="slot">
           <Phone />
         </div>
-        <p className="ai-sub ai-reveal" data-scene="sub">
-          Ask the AI app you already use where to ride this weekend. It uses
-          the same forecast as our map, with wind, gusts, tide and stars for
-          every spot.
-        </p>
+        <p className="ai-sub ai-reveal" data-scene="sub">{aiCopy.askTheAIAppYouAlready}</p>
         <div className="ai-apps">
           <ul className="ai-list ai-reveal" data-scene="list">
             {LISTED.map((a) => {
@@ -361,7 +339,7 @@ export function AiStage({ section = false }: { section?: boolean }) {
                   >
                     <Logo app={a} />
                     <span>
-                      <span className={s.name()}>Add to {ASSISTANT_NAME[a]}</span>
+                      <span className={s.name()}>{fill(aiCopy.addToAssistant, { assistant: ASSISTANT_NAME[a] })}</span>
                       {line(a)}
                     </span>
                     <span className="ai-go">
@@ -380,9 +358,7 @@ export function AiStage({ section = false }: { section?: boolean }) {
               >
                 <Logo app="other" />
                 <span>
-                  <span className={s.name({ className: s.other() })}>
-                    Another app
-                  </span>
+                  <span className={s.name({ className: s.other() })}>{aiCopy.anotherApp}</span>
                   {line("other")}
                 </span>
                 <span className="ai-go">
@@ -391,19 +367,12 @@ export function AiStage({ section = false }: { section?: boolean }) {
               </Button>
             </li>
           </ul>
-          <p className="ai-fine ai-reveal" data-scene="fine">
-            Free and read-only. No account, no sign-in.
-            <span className="ai-tm">
-              Product names and logos are trademarks of their owners, who do
-              not endorse wingfoil.ie.
-            </span>
+          <p className="ai-fine ai-reveal" data-scene="fine">{aiCopy.freeAndReadOnlyNoAccount}<span className="ai-tm">{aiCopy.productNamesAndLogosAreTrademarks}</span>
           </p>
         </div>
       </div>
       <Button className="ai-replay" data-scene="replay" variant="outline" size="sm">
-        <RotateCcw size={15} strokeWidth={2} aria-hidden="true" />
-        Replay
-      </Button>
+        <RotateCcw size={15} strokeWidth={2} aria-hidden="true" />{aiCopy.replay}</Button>
       {/* The copied line, said to a screen reader: a live region that is
           always there, so the change is heard. */}
       <p className="sr-only" role="status">

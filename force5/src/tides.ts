@@ -3,6 +3,8 @@
 // above the station's own datum, which must be shown with every reading.
 import { distanceKm } from "./foilDepth";
 import { forecastUrl } from "./urls";
+import * as forecastCopy from "../../copy/forecast.js";
+import { say } from "../../copy/fill.js";
 
 export const TIDES_URL = "marine/tides.json";
 /** Fallback layout when a station entry carries no explicit url. */
@@ -191,12 +193,12 @@ export function tideSpotNote(
   spotId: string,
 ): string | null {
   const link = manifest.spots?.[spotId];
-  if (!link) return "This spot is not in the tide predictions.";
+  if (!link) return forecastCopy.thisSpotIsNotInThe2;
   if (link.station === null)
-    return link.reason ?? "No tide station is close enough to this spot.";
+    return link.reason ?? forecastCopy.noTideStationIsCloseEnough;
   return tideStation(manifest, link.station)
     ? null
-    : "This spot's tide station is missing from the predictions.";
+    : forecastCopy.thisSpotsTideStationIsMissing;
 }
 
 /** The spots on water the sea does not reach (a freshwater lake), by id. */
@@ -228,7 +230,7 @@ export function tideCredit(
 export const TIDE_STATION_LIMIT_KM = 40;
 /** fetch_tides.py's PREFER_MI_KM: how much farther a Marine Institute station may be and still win. */
 const PREFER_MI_KM = 5;
-const MARINE_INSTITUTE = "Marine Institute";
+const MARINE_INSTITUTE = forecastCopy.marineInstitute;
 
 export interface PointTideLink {
   /** Null beyond the station limit, or on a freshwater lake. */
@@ -266,7 +268,7 @@ export function tideStationNear(
     return {
       station: null,
       distanceKm: Infinity,
-      reason: "No tide station is close enough to this point.",
+      reason: forecastCopy.noTideStationIsCloseEnough2,
     };
   if (
     nearest.station.provider &&
@@ -280,13 +282,17 @@ export function tideStationNear(
     return {
       station: null,
       distanceKm: km,
-      reason: "No tide: a freshwater lake.",
+      reason: forecastCopy.noTideAFreshwaterLake,
     };
   if (nearest.km > limit)
     return {
       station: null,
       distanceKm: km,
-      reason: `No tide station within ${limit.toFixed(0)} km: the nearest, ${nearest.station.name}, is ${nearest.km.toFixed(0)} km away.`,
+      reason: say(forecastCopy.noTideStationWithinLimitKm, {
+        limit: limit.toFixed(0),
+        name: nearest.station.name,
+        distance: nearest.km.toFixed(0),
+      }),
     };
   return { station: nearest.station, distanceKm: km };
 }
@@ -296,7 +302,10 @@ export function tideStationLine(
   tide: Pick<SpotTide, "station" | "distanceKm">,
 ): string {
   const km = tide.distanceKm;
-  return `${tide.station.name}, ${km < 10 ? km.toFixed(1) : Math.round(km)} km away`;
+  return say(forecastCopy.nameDistanceKmAway, {
+    name: tide.station.name,
+    distance: km < 10 ? km.toFixed(1) : Math.round(km),
+  });
 }
 
 /** Curve for the station nearest a spot, or null when no station is mapped. */

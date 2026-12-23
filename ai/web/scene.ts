@@ -14,13 +14,14 @@
  */
 import { THEME_EVENT } from "../../shared/web/theme";
 import { windColor, windCss } from "../../force5/src/windPalette";
+import * as aiCopy from "../../copy/ai";
 
 /** The line the scene opens with, word by word, its second line softer. */
 const INTRO = [
   ["wingfoil.ie", "is", "fully", "compatible"],
   ["with", "your", "bots."],
 ];
-const QUESTION = "Where should I wing foil this Saturday?";
+const QUESTION = aiCopy.whereShouldIWingFoilThis;
 
 /** The example's hours on the card: the hour, and its wind in knots. */
 export const HOURS: readonly (readonly [number, number])[] = [
@@ -36,39 +37,192 @@ export const HOURS: readonly (readonly [number, number])[] = [
 
 // Ireland and the west of Britain, roughly, as lon/lat: enough for a thumbnail.
 const IRELAND: [number, number][] = [
-  [-7.37, 55.38], [-7.15, 55.25], [-6.95, 55.19], [-6.65, 55.21], [-6.38, 55.24], [-6.15, 55.22], [-6.03, 55.07], [-5.97, 54.98], [-5.8, 54.85], [-5.72, 54.73],
-  [-5.92, 54.63], [-5.7, 54.66], [-5.53, 54.64], [-5.45, 54.48], [-5.43, 54.37], [-5.53, 54.33], [-5.62, 54.25], [-5.88, 54.2], [-6.08, 54.1], [-6.1, 54.01],
-  [-6.35, 53.99], [-6.25, 53.85], [-6.22, 53.72], [-6.13, 53.58], [-6.09, 53.47], [-6.05, 53.39], [-6.22, 53.34], [-6.1, 53.27], [-6.03, 53.12], [-5.99, 52.97],
-  [-6.13, 52.79], [-6.2, 52.6], [-6.3, 52.45], [-6.4, 52.34], [-6.36, 52.27], [-6.36, 52.17], [-6.58, 52.19], [-6.8, 52.17], [-6.93, 52.13], [-7.0, 52.22],
-  [-7.15, 52.14], [-7.6, 52.07], [-7.85, 51.95], [-8.25, 51.8], [-8.53, 51.6], [-8.95, 51.53], [-9.4, 51.48], [-9.82, 51.45], [-9.5, 51.66], [-9.8, 51.62],
-  [-10.15, 51.6], [-9.75, 51.8], [-10.05, 51.78], [-10.35, 51.88], [-10.0, 52.0], [-9.8, 52.09], [-10.2, 52.07], [-10.48, 52.1], [-10.25, 52.23], [-10.15, 52.28],
-  [-10.03, 52.24], [-9.85, 52.27], [-9.72, 52.25], [-9.9, 52.42], [-9.66, 52.55], [-9.35, 52.6], [-9.6, 52.6], [-9.93, 52.56], [-9.65, 52.68],
-  [-9.45, 52.85], [-9.47, 52.96], [-9.3, 53.12], [-9.05, 53.24], [-9.3, 53.24], [-9.6, 53.28], [-9.92, 53.38], [-10.2, 53.45], [-10.12, 53.56], [-9.85, 53.63],
-  [-9.95, 53.75], [-9.65, 53.83], [-9.93, 53.9], [-10.2, 54.0], [-10.08, 54.15], [-10.12, 54.25], [-9.95, 54.3], [-9.6, 54.33], [-9.35, 54.32], [-9.18, 54.22],
-  [-8.85, 54.27], [-8.6, 54.3], [-8.52, 54.4], [-8.45, 54.47], [-8.2, 54.6], [-8.45, 54.62], [-8.75, 54.62], [-8.8, 54.72], [-8.55, 54.82], [-8.45, 54.98],
-  [-8.32, 55.15], [-8.0, 55.2], [-7.75, 55.25], [-7.63, 55.27], [-7.55, 55.12], [-7.45, 55.27],
+  [-7.37, 55.38],
+  [-7.15, 55.25],
+  [-6.95, 55.19],
+  [-6.65, 55.21],
+  [-6.38, 55.24],
+  [-6.15, 55.22],
+  [-6.03, 55.07],
+  [-5.97, 54.98],
+  [-5.8, 54.85],
+  [-5.72, 54.73],
+  [-5.92, 54.63],
+  [-5.7, 54.66],
+  [-5.53, 54.64],
+  [-5.45, 54.48],
+  [-5.43, 54.37],
+  [-5.53, 54.33],
+  [-5.62, 54.25],
+  [-5.88, 54.2],
+  [-6.08, 54.1],
+  [-6.1, 54.01],
+  [-6.35, 53.99],
+  [-6.25, 53.85],
+  [-6.22, 53.72],
+  [-6.13, 53.58],
+  [-6.09, 53.47],
+  [-6.05, 53.39],
+  [-6.22, 53.34],
+  [-6.1, 53.27],
+  [-6.03, 53.12],
+  [-5.99, 52.97],
+  [-6.13, 52.79],
+  [-6.2, 52.6],
+  [-6.3, 52.45],
+  [-6.4, 52.34],
+  [-6.36, 52.27],
+  [-6.36, 52.17],
+  [-6.58, 52.19],
+  [-6.8, 52.17],
+  [-6.93, 52.13],
+  [-7.0, 52.22],
+  [-7.15, 52.14],
+  [-7.6, 52.07],
+  [-7.85, 51.95],
+  [-8.25, 51.8],
+  [-8.53, 51.6],
+  [-8.95, 51.53],
+  [-9.4, 51.48],
+  [-9.82, 51.45],
+  [-9.5, 51.66],
+  [-9.8, 51.62],
+  [-10.15, 51.6],
+  [-9.75, 51.8],
+  [-10.05, 51.78],
+  [-10.35, 51.88],
+  [-10.0, 52.0],
+  [-9.8, 52.09],
+  [-10.2, 52.07],
+  [-10.48, 52.1],
+  [-10.25, 52.23],
+  [-10.15, 52.28],
+  [-10.03, 52.24],
+  [-9.85, 52.27],
+  [-9.72, 52.25],
+  [-9.9, 52.42],
+  [-9.66, 52.55],
+  [-9.35, 52.6],
+  [-9.6, 52.6],
+  [-9.93, 52.56],
+  [-9.65, 52.68],
+  [-9.45, 52.85],
+  [-9.47, 52.96],
+  [-9.3, 53.12],
+  [-9.05, 53.24],
+  [-9.3, 53.24],
+  [-9.6, 53.28],
+  [-9.92, 53.38],
+  [-10.2, 53.45],
+  [-10.12, 53.56],
+  [-9.85, 53.63],
+  [-9.95, 53.75],
+  [-9.65, 53.83],
+  [-9.93, 53.9],
+  [-10.2, 54.0],
+  [-10.08, 54.15],
+  [-10.12, 54.25],
+  [-9.95, 54.3],
+  [-9.6, 54.33],
+  [-9.35, 54.32],
+  [-9.18, 54.22],
+  [-8.85, 54.27],
+  [-8.6, 54.3],
+  [-8.52, 54.4],
+  [-8.45, 54.47],
+  [-8.2, 54.6],
+  [-8.45, 54.62],
+  [-8.75, 54.62],
+  [-8.8, 54.72],
+  [-8.55, 54.82],
+  [-8.45, 54.98],
+  [-8.32, 55.15],
+  [-8.0, 55.2],
+  [-7.75, 55.25],
+  [-7.63, 55.27],
+  [-7.55, 55.12],
+  [-7.45, 55.27],
 ];
 const BRITAIN: [number, number][] = [
-  [0, 57.5], [-5.7, 57.5], [-5.65, 56.9], [-5.9, 56.6], [-5.5, 56.4], [-5.6, 56.1], [-5.7, 55.75], [-5.8, 55.45], [-5.75, 55.3], [-5.5, 55.4],
-  [-5.35, 55.75], [-4.9, 55.9], [-4.7, 55.6], [-4.85, 55.3], [-5.05, 55.05], [-5.1, 54.85], [-4.86, 54.64], [-4.4, 54.8], [-3.8, 54.85], [-3.3, 54.95],
-  [-3.6, 54.6], [-3.65, 54.48], [-3.2, 54.12], [-2.85, 54.05], [-3.05, 53.8], [-3.05, 53.45], [-3.3, 53.35], [-3.85, 53.33], [-4.2, 53.3], [-4.55, 53.4],
-  [-4.62, 53.25], [-4.35, 53.12], [-4.6, 52.95], [-4.78, 52.8], [-4.4, 52.88], [-4.05, 52.72], [-4.08, 52.4], [-4.65, 52.12], [-5.07, 52.03], [-5.3, 51.88],
-  [-5.1, 51.7], [-4.7, 51.65], [-4.3, 51.55], [-3.9, 51.6], [-3.15, 51.45], [-2.7, 51.5], [-3.1, 51.2], [-4.2, 51.2], [-4.53, 51.02], [-5.0, 50.6],
-  [-5.7, 50.07], [-5.2, 49.96], [-4.5, 50.35], [-4.15, 50.33], [0, 50.5],
+  [0, 57.5],
+  [-5.7, 57.5],
+  [-5.65, 56.9],
+  [-5.9, 56.6],
+  [-5.5, 56.4],
+  [-5.6, 56.1],
+  [-5.7, 55.75],
+  [-5.8, 55.45],
+  [-5.75, 55.3],
+  [-5.5, 55.4],
+  [-5.35, 55.75],
+  [-4.9, 55.9],
+  [-4.7, 55.6],
+  [-4.85, 55.3],
+  [-5.05, 55.05],
+  [-5.1, 54.85],
+  [-4.86, 54.64],
+  [-4.4, 54.8],
+  [-3.8, 54.85],
+  [-3.3, 54.95],
+  [-3.6, 54.6],
+  [-3.65, 54.48],
+  [-3.2, 54.12],
+  [-2.85, 54.05],
+  [-3.05, 53.8],
+  [-3.05, 53.45],
+  [-3.3, 53.35],
+  [-3.85, 53.33],
+  [-4.2, 53.3],
+  [-4.55, 53.4],
+  [-4.62, 53.25],
+  [-4.35, 53.12],
+  [-4.6, 52.95],
+  [-4.78, 52.8],
+  [-4.4, 52.88],
+  [-4.05, 52.72],
+  [-4.08, 52.4],
+  [-4.65, 52.12],
+  [-5.07, 52.03],
+  [-5.3, 51.88],
+  [-5.1, 51.7],
+  [-4.7, 51.65],
+  [-4.3, 51.55],
+  [-3.9, 51.6],
+  [-3.15, 51.45],
+  [-2.7, 51.5],
+  [-3.1, 51.2],
+  [-4.2, 51.2],
+  [-4.53, 51.02],
+  [-5.0, 50.6],
+  [-5.7, 50.07],
+  [-5.2, 49.96],
+  [-4.5, 50.35],
+  [-4.15, 50.33],
+  [0, 50.5],
 ];
-const MAN: [number, number][] = [[-4.37, 54.42], [-4.3, 54.25], [-4.6, 54.06], [-4.8, 54.1], [-4.7, 54.3]];
+const MAN: [number, number][] = [
+  [-4.37, 54.42],
+  [-4.3, 54.25],
+  [-4.6, 54.06],
+  [-4.8, 54.1],
+  [-4.7, 54.3],
+];
 const ROSSLARE: [number, number] = [-6.355, 52.255];
 
 /** An illustrative south-westerly over Ireland: where it blows, and how hard. */
 function field(lon: number, lat: number): [number, number, number] {
   const ang =
-    ((36 + 9 * Math.sin((lat - 51) * 1.1) - 7 * Math.cos((lon + 8) * 0.7)) * Math.PI) / 180;
+    ((36 + 9 * Math.sin((lat - 51) * 1.1) - 7 * Math.cos((lon + 8) * 0.7)) *
+      Math.PI) /
+    180;
   const kn =
     12.5 +
     9 * Math.exp(-(((lon + 6.1) / 1.25) ** 2 + ((lat - 52.05) / 0.85) ** 2)) +
     13 * Math.max(0, Math.min(1, (-9.6 - lon) / 3)) +
     5 * Math.exp(-(((lon + 8.6) / 1.8) ** 2 + ((lat - 51.15) / 0.6) ** 2)) -
-    6 * Math.max(0, Math.min(1, (lat - 53.9) / 1.2)) * Math.max(0, Math.min(1, (lon + 7.2) / 1.5)) -
+    6 *
+      Math.max(0, Math.min(1, (lat - 53.9) / 1.2)) *
+      Math.max(0, Math.min(1, (lon + 7.2) / 1.5)) -
     2 * Math.max(0, Math.min(1, (lat - 54.3) / 1.2)) +
     1.6 * Math.sin(lon * 2.3 + lat * 1.7);
   return [Math.cos(ang), Math.sin(ang), kn];
@@ -83,7 +237,12 @@ interface Particle {
 }
 
 /** The card's little chart: the coast, the wind's colours, and lines moving with it. */
-function miniChart(map: HTMLElement, canvas: HTMLCanvasElement, pin: HTMLElement, tag: HTMLElement) {
+function miniChart(
+  map: HTMLElement,
+  canvas: HTMLCanvasElement,
+  pin: HTMLElement,
+  tag: HTMLElement,
+) {
   const ctx = canvas.getContext("2d")!;
   let W = 0;
   let H = 0;
@@ -107,7 +266,10 @@ function miniChart(map: HTMLElement, canvas: HTMLCanvasElement, pin: HTMLElement
     canvas.height = Math.round(H * dpr);
     const kx = Math.cos((53.4 * Math.PI) / 180);
     const [lon0, lon1, lat0, lat1] = [-11.1, -5.0, 55.75, 51.05];
-    const s = Math.min((H - 14) / (lat0 - lat1), (W - 14) / ((lon1 - lon0) * kx));
+    const s = Math.min(
+      (H - 14) / (lat0 - lat1),
+      (W - 14) / ((lon1 - lon0) * kx),
+    );
     const ox = (W - (lon1 - lon0) * kx * s) / 2 - 2;
     const oy = (H - (lat0 - lat1) * s) / 2;
     const to = (lon: number, lat: number): [number, number] => [
@@ -187,7 +349,14 @@ function miniChart(map: HTMLElement, canvas: HTMLCanvasElement, pin: HTMLElement
       p.trail.push([p.x, p.y]);
       if (p.trail.length > 20) p.trail.shift();
       p.age++;
-      if (p.age > p.life || p.x < -10 || p.x > W + 10 || p.y < -10 || p.y > H + 10) born(p);
+      if (
+        p.age > p.life ||
+        p.x < -10 ||
+        p.x > W + 10 ||
+        p.y < -10 ||
+        p.y > H + 10
+      )
+        born(p);
     }
   }
 
@@ -227,7 +396,8 @@ function miniChart(map: HTMLElement, canvas: HTMLCanvasElement, pin: HTMLElement
         const hi = Math.floor(((b + 1) / bands) * (n - 1));
         if (hi <= lo || fade <= 0) continue;
         ctx.moveTo(p.trail[lo][0], p.trail[lo][1]);
-        for (let i = lo + 1; i <= hi; i++) ctx.lineTo(p.trail[i][0], p.trail[i][1]);
+        for (let i = lo + 1; i <= hi; i++)
+          ctx.lineTo(p.trail[i][0], p.trail[i][1]);
       }
       ctx.globalAlpha = (0.06 + 0.16 * b) * washAlpha * (dark ? 1 : 0.9);
       ctx.lineWidth = 0.7 + b * 0.18;
@@ -296,7 +466,12 @@ export function startScene(stage: HTMLElement): () => void {
   const hours = $("hours");
   const toolIcon = $("tool-icon");
   const toolText = $("tool-text");
-  const chart = miniChart(map, $<HTMLCanvasElement>("canvas"), $("pin"), $("tag"));
+  const chart = miniChart(
+    map,
+    $<HTMLCanvasElement>("canvas"),
+    $("pin"),
+    $("tag"),
+  );
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const narrow = matchMedia("(max-width: 899px)");
   let run = 0;
@@ -365,7 +540,9 @@ export function startScene(stage: HTMLElement): () => void {
       return hr;
     }),
   );
-  $("scale-bar").style.background = `linear-gradient(90deg, ${[0, 5, 10, 15, 20, 25, 30, 35, 40]
+  $("scale-bar").style.background = `linear-gradient(90deg, ${[
+    0, 5, 10, 15, 20, 25, 30, 35, 40,
+  ]
     .map(windCss)
     .join(",")})`;
 
@@ -413,7 +590,11 @@ export function startScene(stage: HTMLElement): () => void {
     const Hd = rel(h1);
     const tf = (p: { x: number; y: number; s: number }) =>
       `translate(${p.x}px, ${p.y}px) scale(${p.s})`;
-    const a = { x: (W - iw) / 2, y: (visH - ih) / 2 - (narrow.matches ? 30 : 10), s: 1 };
+    const a = {
+      x: (W - iw) / 2,
+      y: (visH - ih) / 2 - (narrow.matches ? 30 : 10),
+      s: 1,
+    };
     let b: { x: number; y: number; s: number };
     let phoneB = "none";
     if (narrow.matches) {
@@ -426,7 +607,11 @@ export function startScene(stage: HTMLElement): () => void {
       phoneB = `translate(${W / 2 - (P.w * k) / 2 - P.x}px, ${top - P.y}px) scale(${k})`;
     }
     const s = Math.min(Hd.w / iw, Hd.h / ih);
-    const d = { x: Hd.x + (Hd.w - iw * s) / 2, y: Hd.y + (Hd.h - ih * s) / 2, s };
+    const d = {
+      x: Hd.x + (Hd.w - iw * s) / 2,
+      y: Hd.y + (Hd.h - ih * s) / 2,
+      s,
+    };
     return { A: tf(a), B: tf(b), D: tf(d), phoneB, narrow: narrow.matches };
   }
 
@@ -435,11 +620,11 @@ export function startScene(stage: HTMLElement): () => void {
       el.classList.toggle("on", el.dataset.scene === "hello");
     for (const w of track.querySelectorAll(".wd")) w.classList.remove("on");
     track.style.transform = "none";
-    ctext.textContent = "Ask anything";
+    ctext.textContent = aiCopy.askAnything;
     ctext.classList.add("ph");
     send.classList.remove("hot", "press");
     toolIcon.innerHTML = '<span class="ai-spin"></span>';
-    toolText.textContent = "Checking wingfoil.ie";
+    toolText.textContent = aiCopy.checkingWingfoilIe;
     toolText.className = "ai-shimmer";
     map.classList.remove("live", "pinned");
     hours.classList.remove("on");
@@ -472,7 +657,8 @@ export function startScene(stage: HTMLElement): () => void {
     toolIcon.innerHTML =
       '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
     toolText.className = "";
-    toolText.innerHTML = 'Read wingfoil.ie <span class="more">· Sat, 6 spots</span>';
+    toolText.innerHTML =
+      'Read wingfoil.ie <span class="more">· Sat, 6 spots</span>';
   }
 
   /** The last beat, at once: everything in its place, the chart drawn. */
@@ -481,9 +667,11 @@ export function startScene(stage: HTMLElement): () => void {
     stage.classList.add("is-done");
     sizePhone();
     set(intro, null, "0");
-    for (const el of [slot, head, sub, fine, list, ...rows()]) set(el, "none", "1");
+    for (const el of [slot, head, sub, fine, list, ...rows()])
+      set(el, "none", "1");
     resetChat();
-    for (const name of ["user", "tool", "say1", "card", "say2"]) $(name).classList.add("on");
+    for (const name of ["user", "tool", "say1", "card", "say2"])
+      $(name).classList.add("on");
     for (const w of track.querySelectorAll(".wd")) w.classList.add("on");
     toolDone();
     map.classList.add("live", "pinned");
@@ -503,7 +691,13 @@ export function startScene(stage: HTMLElement): () => void {
 
     // Beat 0: an empty stage.
     set(intro, p.A, "1");
-    set(slot, p.phoneB === "none" ? "translateY(60px) scale(0.96)" : `${p.phoneB} translateY(70px)`, "0");
+    set(
+      slot,
+      p.phoneB === "none"
+        ? "translateY(60px) scale(0.96)"
+        : `${p.phoneB} translateY(70px)`,
+      "0",
+    );
     for (const el of [head, sub, fine]) set(el, "translateY(14px)", "0");
     for (const li of rows()) set(li, "translateX(28px)", "0");
     set(list, "translateY(16px)", "0");
@@ -539,7 +733,7 @@ export function startScene(stage: HTMLElement): () => void {
       send.classList.add("press");
       await wait(140, id);
       send.classList.remove("press", "hot");
-      ctext.textContent = "Ask anything";
+      ctext.textContent = aiCopy.askAnything;
       ctext.classList.add("ph");
       show("user");
       await wait(420, id);
@@ -570,8 +764,17 @@ export function startScene(stage: HTMLElement): () => void {
       const t0 = p.narrow ? 0 : 760;
       set(sub, "none", "1", 700, "var(--ai-ease-out)", t0 + 90);
       set(list, "none", "1", 700, "var(--ai-ease-out)", t0 + 140);
-      rows().forEach((li, i) => set(li, "none", "1", 720, "var(--ai-ease-out)", t0 + 200 + i * 75));
-      set(fine, "none", "1", 700, "var(--ai-ease-out)", t0 + 200 + rows().length * 75 + 60);
+      rows().forEach((li, i) =>
+        set(li, "none", "1", 720, "var(--ai-ease-out)", t0 + 200 + i * 75),
+      );
+      set(
+        fine,
+        "none",
+        "1",
+        700,
+        "var(--ai-ease-out)",
+        t0 + 200 + rows().length * 75 + 60,
+      );
       await wait(t0 + 1500, id);
       stage.classList.add("is-done");
       replay.classList.add("on");
@@ -601,12 +804,20 @@ export function startScene(stage: HTMLElement): () => void {
   const SKIP = ["wheel", "touchmove", "pointerdown", "keydown"] as const;
   const onSkip = (event: Event) => {
     if (stage.classList.contains("is-done")) return;
-    if (event instanceof KeyboardEvent && ["Shift", "Control", "Alt", "Meta"].includes(event.key))
+    if (
+      event instanceof KeyboardEvent &&
+      ["Shift", "Control", "Alt", "Meta"].includes(event.key)
+    )
       return;
-    if (event.target instanceof Element && event.target.closest("[data-scene='replay']")) return;
+    if (
+      event.target instanceof Element &&
+      event.target.closest("[data-scene='replay']")
+    )
+      return;
     finalState();
   };
-  for (const type of SKIP) window.addEventListener(type, onSkip, { passive: true });
+  for (const type of SKIP)
+    window.addEventListener(type, onSkip, { passive: true });
 
   if (reduce.matches) finalState();
   else void (document.fonts?.ready ?? Promise.resolve()).then(() => play());

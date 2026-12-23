@@ -58,6 +58,8 @@ import {
   type Viewer,
 } from "../thread";
 import { useNow, useThread, useViewer } from "../useThread";
+import * as forumCopy from "../../../copy/forum";
+import { fill } from "../../../copy/fillNodes";
 
 export const threadStyles = tv({
   slots: {
@@ -106,8 +108,8 @@ export function ThreadPage({ id, onChannel }: ThreadPageProps) {
   const styles = threadStyles();
 
   usePageTitle(
-    state.status === "ready" ? state.thread.title : "Thread",
-    "Community",
+    state.status === "ready" ? state.thread.title : forumCopy.thread2,
+    forumCopy.community,
   );
 
   const slug = state.status === "ready" ? state.thread.channel.slug : null;
@@ -119,7 +121,7 @@ export function ThreadPage({ id, onChannel }: ThreadPageProps) {
   if (state.status === "loading")
     return (
       <div className={styles.loading()} aria-busy="true">
-        <span className={styles.status()}>Loading the thread…</span>
+        <span className={styles.status()}>{forumCopy.loadingTheThread}</span>
         <Skeleton />
         <Skeleton shape="block" />
         <Skeleton />
@@ -130,15 +132,15 @@ export function ThreadPage({ id, onChannel }: ThreadPageProps) {
     return (
       <Empty
         as="h1"
-        title="That thread does not exist"
+        title={forumCopy.thatThreadDoesNotExist}
         icon={<Compass size={24} strokeWidth={1.75} />}
         actions={
           <Button {...routed(paths.home())} variant="primary">
-            Back to the community
+            {forumCopy.backToTheCommunity}
           </Button>
         }
       >
-        <p>The link may be old, or the thread may have been removed.</p>
+        <p>{forumCopy.theLinkMayBeOldOr}</p>
       </Empty>
     );
   if (state.status === "error")
@@ -146,10 +148,10 @@ export function ThreadPage({ id, onChannel }: ThreadPageProps) {
       <Notice
         level="warn"
         alert
-        title="This thread could not be loaded"
+        title={forumCopy.thisThreadCouldNotBeLoaded}
         action={
           <Button size="sm" onClick={data.reload}>
-            Try again
+            {forumCopy.tryAgain}
           </Button>
         }
       >
@@ -326,7 +328,7 @@ function Conversation({
     if (!signedIn) return signIn();
     void attempt(
       data.react(message, emoji, on),
-      "Your reaction could not be saved.",
+      forumCopy.yourReactionCouldNotBeSaved,
     );
   };
   const reply = (message: MessageData) => {
@@ -348,7 +350,7 @@ function Conversation({
     if (!deleting) return;
     const message = deleting;
     setDeleteBusy(true);
-    void attempt(data.remove(message), "The message could not be deleted.")
+    void attempt(data.remove(message), forumCopy.theMessageCouldNotBeDeleted)
       .then((done) => {
         // The opening post is the thread: without it there is no page to stay on.
         if (done && message.seq === 0)
@@ -392,18 +394,18 @@ function Conversation({
         signedIn={signedIn}
         working={working}
         onFollow={(level) =>
-          void attempt(data.follow(level), "That could not be saved.")
+          void attempt(data.follow(level), forumCopy.thatCouldNotBeSaved)
         }
         onReport={() => report(stream.opening)}
         onPin={() =>
           void moderate(
             thread.pinned ? "unpin" : "pin",
-            "The thread could not be pinned.",
+            forumCopy.theThreadCouldNotBePinned,
           )
         }
         onLock={() =>
           locked
-            ? void moderate("unlock", "The thread could not be unlocked.")
+            ? void moderate("unlock", forumCopy.theThreadCouldNotBeUnlocked)
             : setLocking(true)
         }
         onRemove={() => setRemoving(true)}
@@ -447,7 +449,7 @@ function Conversation({
               onClick={() => void data.reachEnd().then(toEnd)}
             >
               <ArrowDown size={14} strokeWidth={1.75} aria-hidden="true" />
-              <span>{arrived} new</span>
+              <span>{fill(forumCopy.arrivedNew, { arrived })}</span>
             </Button>
           )}
         </div>
@@ -462,7 +464,7 @@ function Conversation({
                 size="sm"
                 onClick={() => setFailure(null)}
               >
-                Dismiss
+                {forumCopy.dismiss}
               </Button>
             }
           />
@@ -498,7 +500,9 @@ function Conversation({
       <ConfirmDialog
         open={deleting !== null}
         title={
-          deleting?.seq === 0 ? "Delete this thread?" : "Delete this message?"
+          deleting?.seq === 0
+            ? forumCopy.deleteThisThread
+            : forumCopy.deleteThisMessage
         }
         confirmLabel="Delete"
         busy={deleteBusy}
@@ -507,17 +511,17 @@ function Conversation({
       >
         <p>
           {deleting?.seq === 0
-            ? "Deleting the opening post removes the whole thread, replies and all. This cannot be undone."
-            : "It will show as removed to everyone. This cannot be undone."}
+            ? forumCopy.deletingTheOpeningPostRemovesThe
+            : forumCopy.itWillShowAsRemovedTo}
         </p>
       </ConfirmDialog>
       <ConfirmDialog
         open={removing}
-        title="Remove this thread?"
+        title={forumCopy.removeThisThread}
         confirmLabel="Remove"
         busy={working}
         onConfirm={() =>
-          void moderate("remove", "The thread could not be removed.").then(
+          void moderate("remove", forumCopy.theThreadCouldNotBeRemoved).then(
             (done) => {
               setRemoving(false);
               if (done) navigate(paths.channel(thread.channel.slug));
@@ -526,10 +530,7 @@ function Conversation({
         }
         onCancel={() => setRemoving(false)}
       >
-        <p>
-          Members will no longer be able to open it. The team’s log keeps the
-          record.
-        </p>
+        <p>{forumCopy.membersWillNoLongerBeAble}</p>
       </ConfirmDialog>
     </article>
   );
@@ -584,13 +585,13 @@ export function ThreadHead({
     thread.pinned && (
       <span key="pinned" className={styles.flag()}>
         <Pin size={11} strokeWidth={1.75} aria-hidden="true" />
-        Pinned
+        {forumCopy.pinned}
       </span>
     ),
     locked && (
       <span key="locked" className={styles.flag()}>
         <Lock size={11} strokeWidth={1.75} aria-hidden="true" />
-        Locked
+        {forumCopy.locked}
       </span>
     ),
     ...thread.tags.map((tag) => <span key={tag.id}>{tag.label}</span>),
@@ -620,7 +621,7 @@ export function ThreadHead({
             variant="quiet"
             size="sm"
             icon
-            aria-label={copied ? "Link copied" : "Copy link"}
+            aria-label={copied ? forumCopy.linkCopied : forumCopy.copyLink}
             onClick={copy}
           >
             {copied ? (
@@ -630,14 +631,14 @@ export function ThreadHead({
             )}
           </Button>
           <span className={styles.status()} role="status">
-            {copied ? "Link copied" : ""}
+            {copied ? forumCopy.linkCopied : ""}
           </span>
           {(canReport || viewer.staff) && (
             <Popover
               variant="quiet"
               size="sm"
               icon
-              aria-label="More"
+              aria-label={forumCopy.more}
               panelLabel="Thread actions"
               disabled={working}
               label={
@@ -661,11 +662,16 @@ export function ThreadHead({
                   </PopoverItem>
                 );
                 return [
-                  canReport && item("Report…", onReport),
+                  canReport && item(forumCopy.report2, onReport),
                   // Staff act in place (D21). The API is what holds them to it.
-                  viewer.staff && item(thread.pinned ? "Unpin" : "Pin", onPin),
-                  viewer.staff && item(locked ? "Unlock" : "Lock…", onLock),
-                  viewer.staff && item("Remove thread…", onRemove),
+                  viewer.staff &&
+                    item(
+                      thread.pinned ? forumCopy.unpin : forumCopy.pin,
+                      onPin,
+                    ),
+                  viewer.staff &&
+                    item(locked ? forumCopy.unlock : forumCopy.lock, onLock),
+                  viewer.staff && item(forumCopy.removeThread, onRemove),
                 ];
               }}
             </Popover>

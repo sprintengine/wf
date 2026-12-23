@@ -7,6 +7,7 @@ import { useContext } from "react";
 import { compass } from "../force5/src/weather";
 import { InfoButton } from "./InfoPop";
 import { MapInfoOpen } from "./mapInfoContext";
+import * as mapCopy from "../copy/map";
 
 /** An arrow blowing downwind for a wind from `from` degrees. */
 export function WindArrow({
@@ -49,8 +50,8 @@ export function StarsHelp() {
       <a
         className="help-q"
         href="/stars"
-        aria-label="How the stars work"
-        title="How the stars work"
+        aria-label={mapCopy.howTheStarsWork}
+        title={mapCopy.howTheStarsWork}
       >
         ?
       </a>
@@ -58,7 +59,7 @@ export function StarsHelp() {
   return (
     <InfoButton
       className="help-q"
-      label="How the stars work"
+      label={mapCopy.howTheStarsWork}
       onOpen={() => openInfo("stars")}
     >
       ?

@@ -1,4 +1,5 @@
 import { PALETTE, windColor } from "../force5/src/weather";
+import * as mapGuideCopy from "../copy/mapGuide";
 
 /** The bar runs from calm to this, in knots: the storm stops past it are rare. */
 const TOP = 60;
@@ -21,7 +22,7 @@ export function KnotScale() {
   return (
     <figure
       className="knot-scale"
-      aria-label="Wind colours: blue is under 10 knots, green is 10 to 20, yellow is about 30, red is about 40 and purple is 50 or more"
+      aria-label={mapGuideCopy.windColoursBlueIsUnder10}
     >
       <div className="ks-bar" style={{ background: gradient }} />
       <div className="ks-ticks" aria-hidden="true">

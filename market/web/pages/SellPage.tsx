@@ -39,6 +39,9 @@ import {
   listingInputSchema,
   parsePriceInput,
 } from "../../shared/validate";
+import * as marketCopy from "../../../copy/market";
+import { fill } from "../../../copy/fillNodes";
+import { say } from "../../../copy/fill";
 
 export const sellStyles = tv({
   slots: {
@@ -151,7 +154,7 @@ const fromListing = (l: Listing): FormState => ({
 });
 
 export default function SellPage({ editId }: { editId?: string }) {
-  usePageTitle(editId ? "Edit listing" : "Sell your gear");
+  usePageTitle(editId ? marketCopy.editListing : marketCopy.sellYourGear);
   const api = useApi();
   const auth = useMarketAuth();
   const me = useAsync(
@@ -177,21 +180,17 @@ export default function SellPage({ editId }: { editId?: string }) {
   if (!auth.signedIn) {
     return (
       <section className={styles.stack()}>
-        <Heading
-          level="page"
-          lead="Sign in, so buyers can reach you and you can manage what you list."
-        >
-          Sell your gear
+        <Heading level="page" lead={marketCopy.signInSoBuyersCanReach}>
+          {marketCopy.sellYourGear}
         </Heading>
         {auth.provider === "none" ? (
-          <Notice level="warn" title="Sign-in is not available here">
-            This version of the site has no sign-in, so new listings cannot be
-            posted from it.
+          <Notice level="warn" title={marketCopy.signInIsNotAvailableHere}>
+            {marketCopy.thisVersionOfTheSiteHas}
           </Notice>
         ) : (
           <div className={shared.formActions()}>
             <Button variant="primary" size="lg" onClick={auth.signIn}>
-              Sign in to continue
+              {marketCopy.signInToContinue}
             </Button>
           </div>
         )}
@@ -202,7 +201,7 @@ export default function SellPage({ editId }: { editId?: string }) {
   if (me.error || existing.error || !me.data)
     return (
       <LoadError
-        message={me.error ?? existing.error ?? "Try again in a moment."}
+        message={me.error ?? existing.error ?? marketCopy.tryAgainInAMoment}
         onRetry={() => {
           me.reload();
           existing.reload();
@@ -212,8 +211,8 @@ export default function SellPage({ editId }: { editId?: string }) {
 
   if (editId && existing.data && !existing.data.isOwner) {
     return (
-      <Notice level="warn" title="Only the seller can edit this listing">
-        It is listed under another account.
+      <Notice level="warn" title={marketCopy.onlyTheSellerCanEditThis}>
+        {marketCopy.itIsListedUnderAnotherAccount}
       </Notice>
     );
   }
@@ -224,12 +223,9 @@ export default function SellPage({ editId }: { editId?: string }) {
     return (
       <section className={styles.stack()}>
         <div className={styles.head()}>
-          <p className={styles.meta()}>Step 1 of 2</p>
-          <Heading
-            level="page"
-            lead="Buyers see your name and county on every listing, and your contact details when they ask."
-          >
-            First, how buyers reach you
+          <p className={styles.meta()}>{marketCopy.step1Of2}</p>
+          <Heading level="page" lead={marketCopy.buyersSeeYourNameAndCounty}>
+            {marketCopy.firstHowBuyersReachYou}
           </Heading>
         </div>
         <ProfileForm
@@ -294,13 +290,12 @@ function ListingForm({
 
   const submit = async () => {
     if (form.photos.some((p) => p.busy))
-      return setErrors({ photos: "Wait for the photos to finish uploading." });
+      return setErrors({ photos: marketCopy.waitForThePhotosToFinish });
     const input = build();
     const check = listingInputSchema.safeParse(input);
     const fieldErrors = check.success ? {} : issuesByField(check.error);
     if (input.priceCents < 0)
-      fieldErrors.priceCents =
-        "Enter a price like 450 or 449.99, or 0 for free.";
+      fieldErrors.priceCents = marketCopy.enterAPriceLike450Or;
     if (Object.keys(fieldErrors).length) {
       setErrors(fieldErrors);
       document
@@ -339,14 +334,16 @@ function ListingForm({
       }}
     >
       {existing && (
-        <BackLink to={paths.listing(existing.id)}>Back to listing</BackLink>
+        <BackLink to={paths.listing(existing.id)}>
+          {marketCopy.backToListing}
+        </BackLink>
       )}
       <div className={shared.head()}>
         {!existing && secondStep && (
-          <p className={styles.meta()}>Step 2 of 2</p>
+          <p className={styles.meta()}>{marketCopy.step2Of2}</p>
         )}
         <Heading level="page">
-          {existing ? "Edit listing" : "What are you selling?"}
+          {existing ? marketCopy.editListing : marketCopy.whatAreYouSelling}
         </Heading>
       </div>
 
@@ -356,12 +353,9 @@ function ListingForm({
             id="sell-photos"
             aside={`${form.photos.length} / ${LIMITS.photosPerListing}`}
           >
-            Photos
+            {marketCopy.photos2}
           </Heading>
-          <p className={styles.meta()}>
-            The first is the cover. Show the whole thing, any damage, and the
-            size label.
-          </p>
+          <p className={styles.meta()}>{marketCopy.theFirstIsTheCoverShow}</p>
         </div>
         <PhotoUploader
           photos={form.photos}
@@ -375,19 +369,23 @@ function ListingForm({
       </section>
 
       <section className={styles.section()} aria-labelledby="sell-details">
-        <Heading id="sell-details">Details</Heading>
-        <Field label="Title" error={errors.title} htmlFor="listing-title">
+        <Heading id="sell-details">{marketCopy.details}</Heading>
+        <Field
+          label={marketCopy.title}
+          error={errors.title}
+          htmlFor="listing-title"
+        >
           <TextInput
             id="listing-title"
             value={form.title}
             onChange={(e) => set({ title: e.target.value })}
             maxLength={LIMITS.titleMax}
-            placeholder="e.g. Duotone Unit 5m 2024, great condition"
+            placeholder={marketCopy.eGDuotoneUnit5m2024}
           />
         </Field>
         <div className={shared.formRow()}>
           <Field
-            label="Category"
+            label={marketCopy.category}
             hint={category?.hint}
             error={errors.category}
             htmlFor="listing-category"
@@ -397,7 +395,7 @@ function ListingForm({
               value={form.category}
               onChange={(e) => set({ category: e.target.value })}
             >
-              <option value="">Choose a category</option>
+              <option value="">{marketCopy.chooseACategory}</option>
               {CATEGORIES.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.label}
@@ -406,7 +404,7 @@ function ListingForm({
             </Select>
           </Field>
           <Field
-            label="Condition"
+            label={marketCopy.condition}
             error={errors.condition}
             htmlFor="listing-condition"
           >
@@ -415,7 +413,7 @@ function ListingForm({
               value={form.condition}
               onChange={(e) => set({ condition: e.target.value })}
             >
-              <option value="">Choose a condition</option>
+              <option value="">{marketCopy.chooseACondition}</option>
               {CONDITIONS.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.label}: {c.hint}
@@ -426,7 +424,7 @@ function ListingForm({
         </div>
         <div className={shared.formRow()}>
           <Field
-            label="Brand"
+            label={marketCopy.brand}
             hint="optional"
             error={errors.brand}
             htmlFor="listing-brand"
@@ -436,11 +434,11 @@ function ListingForm({
               value={form.brand}
               onChange={(e) => set({ brand: e.target.value })}
               maxLength={LIMITS.brandMax}
-              placeholder="Duotone, Armstrong, F-One…"
+              placeholder={marketCopy.duotoneArmstrongFOne}
             />
           </Field>
           <Field
-            label="Size"
+            label={marketCopy.size}
             hint="optional"
             error={errors.sizeLabel}
             htmlFor="listing-size"
@@ -450,11 +448,11 @@ function ListingForm({
               value={form.sizeLabel}
               onChange={(e) => set({ sizeLabel: e.target.value })}
               maxLength={LIMITS.sizeMax}
-              placeholder="5m, 95L, 1250cm², 85cm"
+              placeholder={marketCopy.n5m95L1250cm85cm}
             />
           </Field>
           <Field
-            label="Year"
+            label={marketCopy.year}
             hint="optional"
             error={errors.year}
             htmlFor="listing-year"
@@ -473,11 +471,11 @@ function ListingForm({
       </section>
 
       <section className={styles.section()} aria-labelledby="sell-price">
-        <Heading id="sell-price">Price and place</Heading>
+        <Heading id="sell-price">{marketCopy.priceAndPlace}</Heading>
         <div className={shared.formRow()}>
           <Field
-            label="Price"
-            hint="0 for free"
+            label={marketCopy.price}
+            hint={marketCopy.n0ForFree}
             error={errors.priceCents}
             htmlFor="listing-price"
           >
@@ -491,7 +489,7 @@ function ListingForm({
             />
           </Field>
           <Field
-            label="Currency"
+            label={marketCopy.currency}
             error={errors.currency}
             htmlFor="listing-currency"
           >
@@ -509,13 +507,17 @@ function ListingForm({
           </Field>
         </div>
         <div className={shared.formRow()}>
-          <Field label="County" error={errors.county} htmlFor="listing-county">
+          <Field
+            label={marketCopy.county}
+            error={errors.county}
+            htmlFor="listing-county"
+          >
             <Select
               id="listing-county"
               value={form.county}
               onChange={(e) => set({ county: e.target.value })}
             >
-              <option value="">Choose a county</option>
+              <option value="">{marketCopy.chooseACounty}</option>
               {COUNTIES.map((c) => (
                 <option key={c} value={c}>
                   {c}
@@ -524,7 +526,7 @@ function ListingForm({
             </Select>
           </Field>
           <Field
-            label="Town or area"
+            label={marketCopy.townOrArea}
             hint="optional"
             error={errors.town}
             htmlFor="listing-town"
@@ -534,14 +536,14 @@ function ListingForm({
               value={form.town}
               onChange={(e) => set({ town: e.target.value })}
               maxLength={LIMITS.townMax}
-              placeholder="Tralee"
+              placeholder={marketCopy.tralee}
             />
           </Field>
         </div>
       </section>
 
       <section className={styles.section()} aria-labelledby="sell-desc">
-        <Heading id="sell-desc">Description</Heading>
+        <Heading id="sell-desc">{marketCopy.description}</Heading>
         {/* The section's heading is the text area's name, so the kit's Field,
             which always draws a label, is laid out here without one. */}
         <div
@@ -555,7 +557,7 @@ function ListingForm({
             onChange={(e) => set({ description: e.target.value })}
             maxLength={LIMITS.descriptionMax}
             rows={7}
-            placeholder="How long you've had it, how much it's been used, any repairs or marks, what's included, and how you'd like to hand it over."
+            placeholder={marketCopy.howLongYouveHadItHow}
           />
           <small className={field.hint()}>
             {form.description.length}/{LIMITS.descriptionMax}
@@ -571,7 +573,11 @@ function ListingForm({
       {errors._ && <Notice level="warn" alert title={errors._} />}
       <div className={shared.formActions()}>
         <Button type="submit" variant="primary" size="lg" disabled={busy}>
-          {busy ? "Saving…" : existing ? "Save changes" : "Publish listing"}
+          {busy
+            ? marketCopy.saving
+            : existing
+              ? marketCopy.saveChanges
+              : marketCopy.publishListing}
           {!busy && <ArrowRight size={16} aria-hidden="true" />}
         </Button>
         {/* An edit is left the way it was come into, beside the button that
@@ -581,10 +587,12 @@ function ListingForm({
             to={paths.listing(existing.id)}
             className={buttonStyles({ variant: "quiet", size: "lg" })}
           >
-            Cancel
+            {marketCopy.cancel}
           </Link>
         )}
-        <span className={styles.signature()}>as {profile.displayName}</span>
+        <span className={styles.signature()}>
+          {fill(marketCopy.asDisplayName, { displayName: profile.displayName })}
+        </span>
       </div>
     </form>
   );
@@ -676,15 +684,19 @@ function PhotoUploader({
           className={styles.tile()}
           data-busy={p.busy || undefined}
         >
-          <img className={styles.image()} src={p.url} alt={`Photo ${i + 1}`} />
+          <img
+            className={styles.image()}
+            src={p.url}
+            alt={say(marketCopy.photoNumber, { number: i + 1 })}
+          />
           {i === 0 && !p.error && (
             <Tag tone="glass" className={styles.badge()}>
-              Cover
+              {marketCopy.cover}
             </Tag>
           )}
           {p.error && (
             <Tag tone="off" className={styles.badge()} role="alert">
-              Failed
+              {marketCopy.failed}
             </Tag>
           )}
           <div className={styles.tools()}>
@@ -694,7 +706,7 @@ function PhotoUploader({
                 icon
                 size="sm"
                 className={styles.tool()}
-                aria-label="Move photo earlier"
+                aria-label={marketCopy.movePhotoEarlier}
                 disabled={i === 0}
                 onClick={() => move(i, -1)}
               >
@@ -705,7 +717,7 @@ function PhotoUploader({
                 icon
                 size="sm"
                 className={styles.tool()}
-                aria-label="Move photo later"
+                aria-label={marketCopy.movePhotoLater}
                 disabled={i === photos.length - 1}
                 onClick={() => move(i, 1)}
               >
@@ -717,7 +729,7 @@ function PhotoUploader({
               icon
               size="sm"
               className={styles.tool()}
-              aria-label="Remove photo"
+              aria-label={marketCopy.removePhoto}
               onClick={() => remove(p.localId)}
             >
               <X size={14} aria-hidden="true" />
@@ -742,7 +754,7 @@ function PhotoUploader({
             type="file"
             accept="image/*"
             multiple
-            aria-label="Add photos"
+            aria-label={marketCopy.addPhotos}
             onChange={(e) => {
               if (e.target.files) void add(e.target.files);
               e.target.value = "";
@@ -750,7 +762,7 @@ function PhotoUploader({
           />
           <span className={styles.addLabel()}>
             <Camera size={22} strokeWidth={1.5} aria-hidden="true" />
-            <span>Add photos</span>
+            <span>{marketCopy.addPhotos}</span>
           </span>
         </label>
       )}

@@ -51,6 +51,9 @@ import { ledger, type Ledger } from "./ledger";
 import { RiderSwitch } from "./RiderSwitch";
 import { HOUR, clock, dayNames, dublinDate } from "./spot";
 import { useWidth } from "./useWidth";
+import * as starsCopy from "../../copy/stars";
+import { fill } from "../../copy/fillNodes";
+import { say } from "../../copy/fill";
 
 const styles = tv({
   slots: {
@@ -107,7 +110,7 @@ export default function StarsPage() {
   const [chartRef, width] = useWidth<HTMLElement>(640);
   const settings = (
     <Link href={SETTINGS_HREF} data-settings-link>
-      Settings
+      {starsCopy.settings}
     </Link>
   );
 
@@ -116,11 +119,8 @@ export default function StarsPage() {
   return (
     <SpotFrame back={named ? mapSpotHref(named) : CHART_HREF}>
       <main className={s.main()} ref={chartRef}>
-        <Heading
-          level="page"
-          lead="Stars show you how good the wind will be for riding. One star is poor and five stars is the best."
-        >
-          How the stars work
+        <Heading level="page" lead={starsCopy.starsShowYouHowGoodThe}>
+          {starsCopy.howTheStarsWork}
         </Heading>
         <RiderSwitch rider={rider} onChange={changeRider} />
         <ul className={s.glyphs()}>
@@ -129,150 +129,111 @@ export default function StarsPage() {
               <StarGlyphs stars={3} potential={5} size={14} />
             </span>
             <span className="col-span-2">
-              Count the filled stars. That is the rating. An empty star is one
-              we took off because of strong gusts or the wind&rsquo;s direction.
+              {starsCopy.countTheFilledStarsThatIs}
             </span>
           </li>
           <li className={s.glyph()}>
             <span className={s.glyphMark()}>
               <StarGlyphs stars={1} potential={2} size={14} />
             </span>
+            <span className="col-span-2">{starsCopy.aDotMeansTheWindIs}</span>
+          </li>
+          <li className={s.glyph()}>
+            <span className={s.glyphMark()}>
+              <NoticeMark level="orange">{starsCopy.orangeWarning}</NoticeMark>
+            </span>
             <span className="col-span-2">
-              A dot means the wind is too light or too strong to get that star.
+              {starsCopy.whenMetEireannGivesAnOrange}
             </span>
           </li>
           <li className={s.glyph()}>
             <span className={s.glyphMark()}>
-              <NoticeMark level="orange">Orange warning</NoticeMark>
+              <NoticeMark level="water">{starsCopy.water}</NoticeMark>
             </span>
             <span className="col-span-2">
-              When Met &Eacute;ireann gives an orange or red weather warning, we
-              show the warning instead of stars.
-            </span>
-          </li>
-          <li className={s.glyph()}>
-            <span className={s.glyphMark()}>
-              <NoticeMark level="water">Water</NoticeMark>
-            </span>
-            <span className="col-span-2">
-              When people are told not to swim at a beach near the spot, we show
-              this instead of stars.
+              {starsCopy.whenPeopleAreToldNotTo}
             </span>
           </li>
           <li className={s.glyph()}>
             {/* A dark hour draws no stars at all; what stands for it on the
                 spot page is its fold, so that is the mark here. */}
             <span className={s.dark()} aria-hidden="true">
-              Dark
+              {starsCopy.dark}
             </span>
             <span className="col-span-2">
-              We don&rsquo;t give stars between sunset and sunrise.
+              {starsCopy.weDontGiveStarsBetweenSunset}
             </span>
           </li>
         </ul>
 
         <section className={s.section()} aria-labelledby="forecast">
-          <Heading id="forecast">Which forecast we use</Heading>
+          <Heading id="forecast">{starsCopy.whichForecastWeUse}</Heading>
+          <p className={s.p()}>{starsCopy.aForecastModelIsAComputer}</p>
           <p className={s.p()}>
-            A forecast model is a computer program that predicts the weather. We
-            start you on HARMONIE, the one that Met &Eacute;ireann uses. It has
-            the most detail, but it only covers about two and a half days. For
-            the days after that we use ECMWF, which covers fifteen days.
+            {fill(starsCopy.yourStarsUseLeadTextYouCan, {
+              leadText: (
+                <b className="font-semibold" data-stars-from-text>
+                  {leadText(starsFromAt(rider.starsFrom))}
+                </b>
+              ),
+              settings,
+            })}
           </p>
-          <p className={s.p()}>
-            Your stars use{" "}
-            <b className="font-semibold" data-stars-from-text>
-              {leadText(starsFromAt(rider.starsFrom))}
-            </b>
-            . You can choose another model at the top of this page or in{" "}
-            {settings}. If you choose Blend, your stars use an average of all
-            the models.
-          </p>
-          <p className={s.p()}>
-            We also show you what the other models say. When they all agree, you
-            can trust the forecast more. They don&rsquo;t change your stars.
-          </p>
+          <p className={s.p()}>{starsCopy.weAlsoShowYouWhatThe}</p>
         </section>
 
         <section className={s.section()} aria-labelledby="band">
-          <Heading id="band">How much wind suits you</Heading>
+          <Heading id="band">{starsCopy.howMuchWindSuitsYou}</Heading>
           <p className={s.p()}>
-            The sweet spot is the wind that is just right for you. It gets five
-            stars. We start everyone on {OURS.wind.sweetLow} to{" "}
-            {OURS.wind.sweetHigh} knots. Under {OURS.wind.min} knots is too
-            light, and gusts over {OURS.wind.max} knots are too strong. You can
-            change these numbers in {settings}.
+            {fill(starsCopy.theSweetSpotIsTheWind, {
+              sweetLow: OURS.wind.sweetLow,
+              sweetHigh: OURS.wind.sweetHigh,
+              min: OURS.wind.min,
+              max: OURS.wind.max,
+              settings,
+            })}
           </p>
           <BandTable rider={rider} />
-          <p className={s.p()}>
-            As the wind picks up, the stars go up until you reach the sweet
-            spot. When the wind gets stronger than that, they go down again.
-          </p>
+          <p className={s.p()}>{starsCopy.asTheWindPicksUpThe}</p>
           <ScoreChart rider={rider} width={width} />
         </section>
 
         <section className={s.section()} aria-labelledby="gusts">
-          <Heading id="gusts">Gusts</Heading>
+          <Heading id="gusts">{starsCopy.gusts}</Heading>
           <p className={s.p()}>
-            A gust is a short burst of stronger wind. Strong gusts make riding
-            harder, so they can take stars off. Gusts up to {GUST_EASE_KN} knots
-            above the average wind don&rsquo;t matter. If the gusts are too
-            strong for you, there are no stars at all.
+            {fill(starsCopy.aGustIsAShortBurst, { gustEaseKn: GUST_EASE_KN })}
           </p>
           <GustTable rider={rider} />
         </section>
 
         <section className={s.section()} aria-labelledby="beach">
-          <Heading id="beach">Wind direction</Heading>
-          <p className={s.p()}>
-            Onshore wind blows from the sea to the beach. Offshore wind blows
-            from the beach out to sea. Offshore wind is dangerous: if you fall
-            in or something breaks, it pushes you away from land. The arrows
-            show where each wind would push you.
-          </p>
+          <Heading id="beach">{starsCopy.windDirection}</Heading>
+          <p className={s.p()}>{starsCopy.onshoreWindBlowsFromTheSea}</p>
           <Sectors width={width} />
           <ShoreTable rider={rider} />
           <p className={s.p()}>
-            Offshore wind never gets any stars, because we don&rsquo;t recommend
-            going out in it. Cross-offshore wind loses one star, because it
-            pushes you away from the beach at an angle. The other directions
-            don&rsquo;t lose any. You can change all of these except offshore in{" "}
-            {settings}.
+            {fill(starsCopy.offshoreWindNeverGetsAnyStars, { settings })}
           </p>
         </section>
 
         <section className={s.section()} aria-labelledby="off">
-          <Heading id="off">What else changes the stars</Heading>
+          <Heading id="off">{starsCopy.whatElseChangesTheStars}</Heading>
           <p className={s.p()}>
-            Serious warnings replace the stars. Nothing else on this list
-            changes them.
+            {starsCopy.seriousWarningsReplaceTheStarsNothing}
           </p>
           <OtherTable />
-          <p className={s.small()}>
-            On a spot&rsquo;s page, tap any stars in the table to see why they
-            were given.
-          </p>
+          <p className={s.small()}>{starsCopy.onASpotsPageTapAny}</p>
         </section>
 
         <section className={s.section()} aria-labelledby="wing">
-          <Heading id="wing">Which wing</Heading>
-          <p className={s.p()}>
-            We use your weight and the wind speed to suggest a wing size. If you
-            weigh 80&nbsp;kg, that is about 5.5&nbsp;m² at 15 knots, 4.5&nbsp;m²
-            at 20 knots and 3&nbsp;m² at 30 knots.
-          </p>
-          <p className={s.p()}>
-            If you tell us which wings you own, we pick the smallest one that is
-            big enough. Your weight and your wings don&rsquo;t change the stars.
-          </p>
+          <Heading id="wing">{starsCopy.whichWing}</Heading>
+          <p className={s.p()}>{starsCopy.weUseYourWeightAndThe}</p>
+          <p className={s.p()}>{starsCopy.ifYouTellUsWhichWings}</p>
         </section>
 
         <section className={s.section()} aria-labelledby="example">
-          <Heading id="example">An example</Heading>
-          <p className={s.p()}>
-            Here is how we worked out the stars for one real time in the
-            forecast.
-          </p>
+          <Heading id="example">{starsCopy.anExample}</Heading>
+          <p className={s.p()}>{starsCopy.hereIsHowWeWorkedOut}</p>
           <WorkedExample spotId={spotId} rider={rider} />
         </section>
       </main>
@@ -293,12 +254,12 @@ interface Column {
 function columns(rider: Rider): Column[] {
   const ours: Column = {
     key: "ours",
-    name: "Ours",
+    name: starsCopy.ours,
     rider: { ...rider, custom: null },
     you: !rider.custom,
   };
   return rider.custom
-    ? [ours, { key: "own", name: "Your own", rider, you: true }]
+    ? [ours, { key: "own", name: starsCopy.yourOwn, rider, you: true }]
     : [ours];
 }
 
@@ -312,10 +273,18 @@ function BandTable({ rider }: { rider: Rider }) {
       <table className={s.table()} data-band-table>
         <thead>
           <tr>
-            <th className={s.th({ className: s.wraps() })}>Stars</th>
-            <th className={s.th({ className: s.wraps() })}>Too light</th>
-            <th className={s.th({ className: s.wraps() })}>Sweet spot</th>
-            <th className={s.th({ className: s.wraps() })}>Too much</th>
+            <th className={s.th({ className: s.wraps() })}>
+              {starsCopy.stars}
+            </th>
+            <th className={s.th({ className: s.wraps() })}>
+              {starsCopy.tooLight}
+            </th>
+            <th className={s.th({ className: s.wraps() })}>
+              {starsCopy.sweetSpot}
+            </th>
+            <th className={s.th({ className: s.wraps() })}>
+              {starsCopy.tooMuch}
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -328,7 +297,7 @@ function BandTable({ rider }: { rider: Rider }) {
                 data-band={column.key}
               >
                 <td className={s.td()}>
-                  {column.name} {column.you && <Tag>you</Tag>}
+                  {column.name} {column.you && <Tag>{starsCopy.you}</Tag>}
                 </td>
                 <td className={s.td({ className: s.num() })}>
                   {knots(band.min)}
@@ -344,10 +313,7 @@ function BandTable({ rider }: { rider: Rider }) {
           })}
         </tbody>
       </table>
-      <p className={s.figures()}>
-        All in knots. &ldquo;Too much&rdquo; is the strongest gust you are happy
-        with.
-      </p>
+      <p className={s.figures()}>{starsCopy.allInKnotsTooMuchIs}</p>
     </>
   );
 }
@@ -389,12 +355,12 @@ function ScoreChart({ rider, width }: { rider: Rider; width: number }) {
   // line and too much's starts at its own, each kept inside the chart, and
   // the sweet spot's sits between them, clear of both.
   const narrow = W < 520;
-  const minText = `${narrow ? "light" : "too light"} ${knots(band.min)}`;
-  const maxText = `${narrow ? "much" : "too much"} ${knots(band.max)}`;
+  const minText = `${narrow ? starsCopy.light : starsCopy.tooLight2} ${knots(band.min)}`;
+  const maxText = `${narrow ? starsCopy.much : starsCopy.tooMuch2} ${knots(band.max)}`;
   const textWidth = (text: string) => text.length * LABEL_CHAR;
   const minEnd = Math.max(X(0) + textWidth(minText), X(band.min) - 4);
   const maxStart = Math.min(W - 2 - textWidth(maxText), X(band.max) + 4);
-  const half = textWidth("sweet spot") / 2;
+  const half = textWidth(starsCopy.sweetSpot2) / 2;
   const names = {
     min: minEnd,
     max: maxStart,
@@ -403,8 +369,18 @@ function ScoreChart({ rider, width }: { rider: Rider; width: number }) {
       maxStart - 8 - half,
     ),
   };
-  const whose = rider.custom ? "with your settings" : "with our settings";
-  const label = `Stars for each wind speed, ${whose}: none below ${knots(band.min)} kn, one at ${knots(band.min)}, five from ${knots(band.sweetLow)} to ${knots(band.sweetHigh)} kn, one at ${knots(band.max - 5)} kn, none from ${knots(band.max - 3)}.`;
+  const whose = rider.custom
+    ? starsCopy.withYourSettings
+    : starsCopy.withOurSettings;
+  const label = say(starsCopy.starsForEachWindSpeedWhose, {
+    whose,
+    lowest: knots(band.min),
+    oneStarFrom: knots(band.min),
+    fiveFrom: knots(band.sweetLow),
+    fiveTo: knots(band.sweetHigh),
+    oneStarTo: knots(band.max - 5),
+    tooStrong: knots(band.max - 3),
+  });
   const at = (k: number) => Math.round(windStars(k, band));
   return (
     <svg
@@ -475,7 +451,7 @@ function ScoreChart({ rider, width }: { rider: Rider; width: number }) {
         y={Y(5) - 5}
         textAnchor="middle"
       >
-        sweet spot
+        {starsCopy.sweetSpot2}
       </text>
       <text className={c.markText()} x={names.max} y={Y(5) - 5}>
         {maxText}
@@ -532,7 +508,7 @@ function GustTable({ rider }: { rider: Rider }) {
       <table className={s.table()} data-gust-table>
         <thead>
           <tr>
-            <th className={s.th({ className: s.when() })}>Wind</th>
+            <th className={s.th({ className: s.when() })}>{starsCopy.wind}</th>
             {cols.map((column) => (
               <th
                 key={column.key}
@@ -549,8 +525,11 @@ function GustTable({ rider }: { rider: Rider }) {
           {GUST_EXAMPLES.map(({ wind, gust }) => {
             const what =
               gust === null
-                ? `${wind} kn${wind === 32 ? " or more" : ""}, steady`
-                : `${wind} kn gusting ${gust}`;
+                ? say(starsCopy.windKnOrMoreSteady, {
+                    wind,
+                    orMore: wind === 32 ? starsCopy.orMore : "",
+                  })
+                : say(starsCopy.windKnGustingGust, { wind, gust });
             return (
               <tr key={what}>
                 <td className={s.td()}>{what}</td>
@@ -584,7 +563,8 @@ function GustTable({ rider }: { rider: Rider }) {
                         />
                         <span aria-hidden="true">
                           {rated.stars}
-                          {outlined > 0 && ` + ${outlined} empty`}
+                          {outlined > 0 &&
+                            say(starsCopy.outlinedEmpty, { outlined })}
                         </span>
                       </span>
                     </td>
@@ -595,9 +575,7 @@ function GustTable({ rider }: { rider: Rider }) {
           })}
         </tbody>
       </table>
-      <p className={s.figures()}>
-        All in knots, before we take anything off for wind direction.
-      </p>
+      <p className={s.figures()}>{starsCopy.allInKnotsBeforeWeTake}</p>
     </>
   );
 }
@@ -609,7 +587,7 @@ const SECTORS = [
     to: 30,
     name: "onshore",
     key: "onshore",
-    words: "Onshore",
+    words: starsCopy.onshore,
     away: false,
     tint: 0.55,
   },
@@ -618,7 +596,7 @@ const SECTORS = [
     to: 70,
     name: "cross-on",
     key: "crossOn",
-    words: "Cross-onshore",
+    words: starsCopy.crossOnshore,
     away: false,
     tint: 0.32,
   },
@@ -627,7 +605,7 @@ const SECTORS = [
     to: 110,
     name: "cross",
     key: "cross",
-    words: "Cross-shore",
+    words: starsCopy.crossShore,
     away: false,
     tint: 0.16,
   },
@@ -636,7 +614,7 @@ const SECTORS = [
     to: 150,
     name: "cross-off",
     key: "crossOff",
-    words: "Cross-offshore",
+    words: starsCopy.crossOffshore,
     away: true,
     tint: 0.22,
   },
@@ -645,7 +623,7 @@ const SECTORS = [
     to: 180,
     name: "offshore",
     key: "offshore",
-    words: "Offshore",
+    words: starsCopy.offshore,
     away: true,
     tint: 0.42,
   },
@@ -657,9 +635,9 @@ const SECTORS = [
  * column can wrap a cost but never ends a line on "−1".
  */
 function starsOff(off: number): string {
-  if (!off) return "no change";
-  if (off >= NEVER) return "no stars";
-  return `−${off} star${off === 1 ? "" : "s"}`;
+  if (!off) return starsCopy.noChange;
+  if (off >= NEVER) return starsCopy.noStars;
+  return say(starsCopy.offStarS, { off, s: off === 1 ? "" : "s" });
 }
 
 const sectorStyles = tv({
@@ -720,7 +698,7 @@ function Sectors({ width }: { width: number }) {
       height={(size * H) / 320}
       viewBox={`0 0 320 ${H}`}
       role="img"
-      aria-label="Where each wind carries you from the beach, measured from straight onshore: onshore within 30 degrees, in to the land; cross-onshore 30 to 70; cross-shore 70 to 110, along the beach; cross-offshore 110 to 150; offshore from 150 to 180, out to sea."
+      aria-label={starsCopy.whereEachWindCarriesYouFrom}
       data-sectors
     >
       <rect
@@ -807,14 +785,14 @@ function Sectors({ width }: { width: number }) {
         ));
       })}
       <text className={c.seaWord()} x={cx - R - 24} y={cy - R - 10}>
-        Sea
+        {starsCopy.sea}
       </text>
       <text className={c.landWord()} x={cx - R - 24} y={cy + R + 18}>
-        Land
+        {starsCopy.land}
       </text>
       <circle className={c.beach()} cx={cx} cy={cy} r={3} />
       <text className={c.beachWord()} x={cx + 8} y={cy - 6}>
-        beach
+        {starsCopy.beach}
       </text>
     </svg>
   );
@@ -827,7 +805,7 @@ function ShoreTable({ rider }: { rider: Rider }) {
     <table className={s.table()} data-shore-table>
       <thead>
         <tr>
-          <th className={s.th()}>Wind</th>
+          <th className={s.th()}>{starsCopy.wind}</th>
           {cols.map((column) => (
             <th
               key={column.key}
@@ -874,20 +852,20 @@ function ShoreTable({ rider }: { rider: Rider }) {
 function OtherTable() {
   const s = styles();
   const rows: [string, string][] = [
-    ["An orange or red Met Éireann warning", "we show the warning instead"],
-    ["A yellow warning", "no change"],
-    ["People are told not to swim there", "we show the notice instead"],
-    ["Any other water quality notice", "no change"],
-    ["The forecast models disagree", "no change"],
-    ["How far upwind you can ride", "no change"],
-    ["Your weight or your wings", "no change"],
+    [starsCopy.anOrangeOrRedMetEireann, starsCopy.weShowTheWarningInstead],
+    [starsCopy.aYellowWarning, starsCopy.noChange],
+    [starsCopy.peopleAreToldNotToSwim, starsCopy.weShowTheNoticeInstead],
+    [starsCopy.anyOtherWaterQualityNotice, starsCopy.noChange],
+    [starsCopy.theForecastModelsDisagree, starsCopy.noChange],
+    [starsCopy.howFarUpwindYouCanRide, starsCopy.noChange],
+    [starsCopy.yourWeightOrYourWings, starsCopy.noChange],
   ];
   return (
     <table className={s.table()} data-other-table>
       <thead>
         <tr>
-          <th className={s.th({ className: s.when() })}>If</th>
-          <th className={s.th()}>Stars</th>
+          <th className={s.th({ className: s.when() })}>{starsCopy.ifWord}</th>
+          <th className={s.th()}>{starsCopy.stars}</th>
         </tr>
       </thead>
       <tbody>
@@ -926,7 +904,7 @@ function useExample(spotId: string, choice: StarsChoice | undefined): Example {
       if (!spot)
         return {
           kind: "none",
-          message: "We can't show an example right now.",
+          message: starsCopy.weCantShowAnExampleRight,
         } as const;
       const now = Date.now();
       const from = Math.floor(now / HOUR) * HOUR;
@@ -943,7 +921,7 @@ function useExample(spotId: string, choice: StarsChoice | undefined): Example {
         live &&
         setState({
           kind: "none",
-          message: "We couldn't load the forecast. Try again in a few minutes.",
+          message: starsCopy.weCouldntLoadTheForecastTry,
         }),
     );
     return () => {
@@ -1001,8 +979,9 @@ function WorkedExample({ spotId, rider }: { spotId: string; rider: Rider }) {
   if (!picked)
     return (
       <p className={s.small()}>
-        There is no daytime forecast for {example.spot.name} in the next two
-        days, so we can&rsquo;t show an example.
+        {fill(starsCopy.thereIsNoDaytimeForecastFor, {
+          name: example.spot.name,
+        })}
       </p>
     );
   const { hour, result } = picked;
@@ -1023,8 +1002,11 @@ function WorkedExample({ spotId, rider }: { spotId: string; rider: Rider }) {
           size={14}
           label={starsText(result.rating)}
         />{" "}
-        See the full forecast for{" "}
-        <Link href={spotHref(example.spot.id)}>{example.spot.name}</Link>.
+        {fill(starsCopy.seeTheFullForecastForName, {
+          name: (
+            <Link href={spotHref(example.spot.id)}>{example.spot.name}</Link>
+          ),
+        })}
       </p>
     </>
   );

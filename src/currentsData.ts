@@ -32,6 +32,7 @@ import { tideForStation, type TideCurve } from "../force5/src/tides";
 import type { Units } from "../force5/src/units";
 import { forecastUrl } from "../force5/src/urls";
 import { tideManifest } from "./useBlend";
+import * as mapCopy from "../copy/map";
 
 const MANIFEST_MS = 5 * 60000;
 /** How many frames are read at once behind the hour shown. */
@@ -131,13 +132,13 @@ export async function currentsAt(
   if (!manifest)
     return {
       features: streams,
-      note: "There is no currents forecast right now. Try again later.",
+      note: mapCopy.thereIsNoCurrentsForecastRight,
     };
   const info = currentsFrameAt(manifest, time);
   if (!info)
     return {
       features: streams,
-      note: "There is no currents forecast for this time.",
+      note: mapCopy.thereIsNoCurrentsForecastFor,
     };
   const frame = read(manifest, info);
   void frame.then(
@@ -150,7 +151,7 @@ export async function currentsAt(
   } catch {
     return {
       features: streams,
-      note: "We couldn't load the currents for this time.",
+      note: mapCopy.weCouldntLoadTheCurrentsFor,
     };
   }
 }
@@ -167,8 +168,8 @@ export interface CurrentRow {
   model: string | null;
 }
 
-const NOT_PUBLISHED = "There is no currents forecast right now";
-const NOT_THESE_HOURS = "There is no currents forecast for these times";
+const NOT_PUBLISHED = mapCopy.thereIsNoCurrentsForecastRight2;
+const NOT_THESE_HOURS = mapCopy.thereIsNoCurrentsForecastFor2;
 
 const noted = (note: string): CurrentRow => ({
   columns: [],
@@ -217,7 +218,7 @@ export async function spotCurrentRow(
   const steps = Array.isArray(series) ? (series as VariableStep[]) : [];
   // A place with no water within reach of the model is published as nulls.
   if (!steps.some((step) => typeof step?.values?.u === "number"))
-    return noted("There is no currents forecast for this spot");
+    return noted(mapCopy.thereIsNoCurrentsForecastFor3);
   return reached(currentsAtAxis(steps, axis), manifest);
 }
 
@@ -248,7 +249,7 @@ export async function pointCurrentRow(
     lat,
     lon,
   );
-  if (!cell) return noted("There is no currents forecast for this place");
+  if (!cell) return noted(mapCopy.thereIsNoCurrentsForecastFor4);
   const frames = new Map<string, CurrentsFrame | null>();
   for (let i = 0; i < wanted.length; i += PREFETCH)
     await Promise.all(

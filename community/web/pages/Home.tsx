@@ -20,6 +20,8 @@ import {
   type FeedState,
 } from "../hooks";
 import { NEW_THREAD, QUERY, paths, routed } from "../router";
+import * as forumCopy from "../../../copy/forum";
+import { say } from "../../../copy/fill";
 
 export const homeStyles = tv({
   slots: {
@@ -49,8 +51,16 @@ export function newOnPage(state: FeedState): string | null {
     else if (fresh) replies += fresh.count;
   }
   const said = [
-    threads && `${threads} new ${threads === 1 ? "thread" : "threads"}`,
-    replies && `${replies} new ${replies === 1 ? "reply" : "replies"}`,
+    threads &&
+      say(forumCopy.countNewThreads, {
+        count: threads,
+        threads: threads === 1 ? forumCopy.thread : forumCopy.threads,
+      }),
+    replies &&
+      say(forumCopy.countNewReplies, {
+        count: replies,
+        replies: replies === 1 ? forumCopy.reply2 : forumCopy.replies,
+      }),
   ].filter(Boolean);
   return said.length ? said.join(" · ") : null;
 }
@@ -58,7 +68,7 @@ export function newOnPage(state: FeedState): string | null {
 /** "1,284 members", or nothing while there are too few to say so. */
 export function membersLine(count: number | null): string | null {
   if (count === null || count < MEMBERS_SHOWN_FROM) return null;
-  return `${grouped.format(count)} members`;
+  return say(forumCopy.countMembers, { count: grouped.format(count) });
 }
 
 export interface HomeProps {
@@ -78,7 +88,10 @@ export function Home({ channels, onPosted, pathname, search }: HomeProps) {
     [q],
   );
   const feed = useThreadFeed(source);
-  usePageTitle(q ? `Search: ${q}` : "Latest", "Community");
+  usePageTitle(
+    q ? say(forumCopy.searchWords, { words: q }) : forumCopy.latest,
+    forumCopy.community,
+  );
 
   const members = membersLine(
     channels.status === "ready" ? channels.memberCount : null,
@@ -102,7 +115,9 @@ export function Home({ channels, onPosted, pathname, search }: HomeProps) {
             {fresh && <Tag className={styles.fresh()}>{fresh}</Tag>}
           </>
         }
-        title={q ? <span className={styles.query()}>“{q}”</span> : "Latest"}
+        title={
+          q ? <span className={styles.query()}>“{q}”</span> : forumCopy.latest
+        }
         // Signed out: what joining is for, said once and quietly, under the title.
         lede={
           !q &&
@@ -113,36 +128,38 @@ export function Home({ channels, onPosted, pathname, search }: HomeProps) {
       />
       <ThreadList
         state={feed.state}
-        subject={q ? "the search results" : "the latest threads"}
+        subject={q ? forumCopy.theSearchResults : forumCopy.theLatestThreads}
         showChannel
         onRetry={feed.reload}
         onMore={feed.loadMore}
         empty={
           q ? (
             <Empty
-              title={`Nothing found for “${q}”`}
+              title={say(forumCopy.nothingFoundForWords, { words: q })}
               icon={<SearchX size={24} strokeWidth={1.75} />}
               actions={
-                <Button {...routed(paths.home())}>The latest threads</Button>
+                <Button {...routed(paths.home())}>
+                  {forumCopy.theLatestThreads2}
+                </Button>
               }
             >
-              <p>Try fewer words, or other ones.</p>
+              <p>{forumCopy.tryFewerWordsOrOtherOnes}</p>
             </Empty>
           ) : (
             <Empty
-              title="No threads yet"
+              title={forumCopy.noThreadsYet}
               icon={<MessagesSquare size={24} strokeWidth={1.75} />}
               actions={
                 canStart && (
                   // Outlined: the view's filled New thread is the header's, or
                   // the floating one on a phone.
                   <Button {...routed(paths.newThread())}>
-                    Start the first one
+                    {forumCopy.startTheFirstOne}
                   </Button>
                 )
               }
             >
-              <p>Nobody has posted here yet.</p>
+              <p>{forumCopy.nobodyHasPostedHereYet}</p>
             </Empty>
           )
         }

@@ -12,6 +12,7 @@ import { Button, SpotSearch, TopBar } from "../../ui";
 import { RING, tv } from "../../ui/tv";
 import { Bell } from "./components/Bell";
 import { ME, paths, routed } from "./router";
+import * as forumCopy from "../../copy/forum";
 
 export const headerStyles = tv({
   slots: {
@@ -66,7 +67,7 @@ export function Header({
       view={{ to: "chart", href: CHART_HREF }}
       menu={<SiteMenu current="community" />}
       actions={
-        <nav className={styles.actions()} aria-label="Community">
+        <nav className={styles.actions()} aria-label={forumCopy.community}>
           {auth.signedIn ? (
             <>
               {newThread && (
@@ -76,7 +77,7 @@ export function Header({
                   className={styles.newThread()}
                 >
                   <PlusCircle size={18} strokeWidth={1.75} aria-hidden="true" />
-                  <span>New thread</span>
+                  <span>{forumCopy.newThread}</span>
                 </Button>
               )}
               <Bell unread={unread} onUnread={onUnread} pathname={pathname} />
@@ -86,7 +87,7 @@ export function Header({
                   <UserButton>
                     <UserButton.MenuItems>
                       <UserButton.Link
-                        label="Your profile"
+                        label={forumCopy.yourProfile}
                         labelIcon={<UserRound size={15} aria-hidden="true" />}
                         href={paths.member(ME)}
                       />
@@ -108,17 +109,17 @@ export function Header({
           ) : (
             <Button
               variant="quiet"
-              aria-label="Sign in"
+              aria-label={forumCopy.signIn}
               onClick={auth.signIn}
               disabled={auth.provider === "none" || !auth.loaded}
               title={
                 auth.provider === "none"
-                  ? "Signing in is not available on this version of the site"
+                  ? forumCopy.signingInIsNotAvailableOn
                   : undefined
               }
             >
               <LogIn size={18} strokeWidth={1.75} aria-hidden="true" />
-              <span className={styles.label()}>Sign in</span>
+              <span className={styles.label()}>{forumCopy.signIn}</span>
             </Button>
           )}
         </nav>

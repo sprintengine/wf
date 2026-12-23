@@ -4,6 +4,8 @@
 // as the water gets. Every reading carries the station it came from and how far
 // that station is, because a buoy 50 km offshore is not the water at a beach.
 import { forecastUrl } from "./urls";
+import * as forecastCopy from "../../copy/forecast.js";
+import { say } from "../../copy/fill.js";
 
 export const SEA_TEMPERATURE_URL = "marine/sea-temperature.json";
 /** Below freezing point at salinity, above anything Irish waters reach. */
@@ -216,9 +218,9 @@ export function seaTemperatureForSpot(
 
 /** What each network is, in the words the reading and its tooltip use. */
 export const NETWORK_LABEL: Record<SeaTemperatureNetwork, string> = {
-  coastal: "coastal logger",
-  sentinel: "sentinel buoy",
-  buoy: "weather buoy",
+  coastal: forecastCopy.coastalLogger,
+  sentinel: forecastCopy.sentinelBuoy,
+  buoy: forecastCopy.weatherBuoy,
 };
 /** The one word that follows a station's name in its reading. */
 export const NETWORK_WORD: Record<SeaTemperatureNetwork, string> = {
@@ -233,15 +235,15 @@ export const NETWORK_WORD: Record<SeaTemperatureNetwork, string> = {
  * water, and the reading has to be honest about which it is showing.
  */
 export function observationAge(ageHours: number): string {
-  if (!Number.isFinite(ageHours)) return "age unknown";
+  if (!Number.isFinite(ageHours)) return forecastCopy.ageUnknown;
   const minutes = Math.round(ageHours * 60);
   // A reading timestamped slightly ahead of the clock is skew, not the future.
-  if (minutes < 5) return "just now";
-  if (minutes < 90) return `${minutes} min ago`;
+  if (minutes < 5) return forecastCopy.justNow;
+  if (minutes < 90) return say(forecastCopy.minutesMinAgo, { minutes });
   const hours = Math.round(ageHours);
-  if (hours < 36) return `${hours} h ago`;
+  if (hours < 36) return say(forecastCopy.hoursHAgo, { hours });
   const days = Math.round(ageHours / 24);
-  return `${days} day${days === 1 ? "" : "s"} ago`;
+  return say(forecastCopy.daysDaySAgo, { days, s: days === 1 ? "" : "s" });
 }
 
 export interface SeaTemperatureText {
@@ -310,7 +312,12 @@ export function waterText(
       value: text.value,
       detail: text.detail,
       short: distance,
-      label: `Water ${text.value}, measured at the ${station} ${distance} away, ${age}`,
+      label: say(forecastCopy.waterTemperatureMeasuredAtTheStation, {
+        temperature: text.value,
+        station,
+        distance,
+        age,
+      }),
     };
   }
   if (skin === null || !Number.isFinite(skin)) return null;
@@ -318,9 +325,9 @@ export function waterText(
   return {
     measured: false,
     value: `~${degrees} °C`,
-    detail: "forecast, not measured",
+    detail: forecastCopy.forecastNotMeasured,
     short: "model",
-    label: `Water about ${degrees} °C, a forecast, not measured`,
+    label: say(forecastCopy.waterAboutDegreesCAForecast, { degrees }),
   };
 }
 
@@ -400,10 +407,10 @@ export function seaTemperatureNote(
   spotId: string,
 ): string | null {
   const spot = manifest.spots?.[spotId];
-  if (!spot) return "This spot is not in the sea temperature observations.";
+  if (!spot) return forecastCopy.thisSpotIsNotInThe;
   if (spot.station === null)
-    return spot.reason ?? "No sea temperature station is close enough.";
+    return spot.reason ?? forecastCopy.noSeaTemperatureStationIsClose;
   return seaTemperatureStation(manifest, spot.station)
     ? null
-    : "This spot's station is missing from the observations.";
+    : forecastCopy.thisSpotsStationIsMissingFrom;
 }

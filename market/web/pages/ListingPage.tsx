@@ -44,6 +44,9 @@ import type {
   SellerContact,
 } from "../../shared/types";
 import { relativeAge } from "../../shared/validate";
+import * as marketCopy from "../../../copy/market";
+import { fill } from "../../../copy/fillNodes";
+import { say } from "../../../copy/fill";
 
 export const listingStyles = tv({
   slots: {
@@ -170,13 +173,13 @@ export default function ListingPage({ id }: { id: string }) {
   // Bumped when the buyer reveals the seller's contact details: that is what
   // makes them eligible to review, so the review section asks again.
   const [contactShown, setContactShown] = useState(0);
-  usePageTitle(listing ? listing.title : "Listing");
+  usePageTitle(listing ? listing.title : marketCopy.listing);
   const styles = listingStyles();
 
   if (result.notFound)
     return (
       <NotFound
-        title="This listing has gone"
+        title={marketCopy.thisListingHasGone}
         text="It may have sold, or the seller took it down. There is more gear in the listings."
       />
     );
@@ -185,7 +188,7 @@ export default function ListingPage({ id }: { id: string }) {
       <>
         <BackLink />
         <LoadError
-          title="This listing could not be loaded"
+          title={marketCopy.thisListingCouldNotBeLoaded}
           message={result.error}
           onRetry={result.reload}
         />
@@ -201,15 +204,18 @@ export default function ListingPage({ id }: { id: string }) {
     );
 
   const where = listing.town
-    ? `${listing.town}, Co. ${listing.county}`
-    : `Co. ${listing.county}`;
+    ? say(marketCopy.townCoCounty, {
+        town: listing.town,
+        county: listing.county,
+      })
+    : say(marketCopy.coCounty, { county: listing.county });
   const specs: [string, string | number | null][] = [
-    ["Category", categoryLabel(listing.category)],
-    ["Condition", conditionLabel(listing.condition)],
-    ["Brand", listing.brand],
-    ["Size", listing.sizeLabel],
-    ["Year", listing.year],
-    ["Location", where],
+    [marketCopy.category, categoryLabel(listing.category)],
+    [marketCopy.condition, conditionLabel(listing.condition)],
+    [marketCopy.brand, listing.brand],
+    [marketCopy.size, listing.sizeLabel],
+    [marketCopy.year, listing.year],
+    [marketCopy.location, where],
   ];
 
   return (
@@ -229,7 +235,7 @@ export default function ListingPage({ id }: { id: string }) {
             className={styles.section()}
             aria-labelledby="listing-details"
           >
-            <Heading id="listing-details">Details</Heading>
+            <Heading id="listing-details">{marketCopy.details}</Heading>
             <dl className={styles.specs()}>
               {specs.map(
                 ([label, value]) =>
@@ -247,7 +253,7 @@ export default function ListingPage({ id }: { id: string }) {
             className={styles.section()}
             aria-labelledby="listing-description"
           >
-            <Heading id="listing-description">Description</Heading>
+            <Heading id="listing-description">{marketCopy.description}</Heading>
             <p className={styles.prose()}>{listing.description}</p>
           </section>
           {auth.signedIn && !listing.isOwner && (
@@ -270,7 +276,7 @@ function Gallery({ listing }: { listing: Listing }) {
     <div
       role="group"
       aria-roledescription="carousel"
-      aria-label="Photos"
+      aria-label={marketCopy.photos2}
       onKeyDown={(e) => {
         if (count < 2) return;
         if (e.key === "ArrowLeft") step(-1);
@@ -282,14 +288,18 @@ function Gallery({ listing }: { listing: Listing }) {
           <img
             className={styles.photo()}
             src={photo.url}
-            alt={`${listing.title}, photo ${index + 1} of ${count}`}
+            alt={say(marketCopy.titlePhotoIndexOfCount, {
+              title: listing.title,
+              index: index + 1,
+              count,
+            })}
             width={photo.width ?? undefined}
             height={photo.height ?? undefined}
           />
         ) : (
           <div className={styles.noPhoto()}>
             <ImageIcon size={32} strokeWidth={1.25} aria-hidden="true" />
-            <span>The seller has not added photos</span>
+            <span>{marketCopy.theSellerHasNotAddedPhotos}</span>
           </div>
         )}
         {count > 1 && (
@@ -298,7 +308,7 @@ function Gallery({ listing }: { listing: Listing }) {
               variant="outline"
               icon
               className={listingStyles({ side: "prev" }).nav()}
-              aria-label="Previous photo"
+              aria-label={marketCopy.previousPhoto}
               onClick={() => step(-1)}
             >
               <ChevronLeft size={18} strokeWidth={1.5} aria-hidden="true" />
@@ -307,7 +317,7 @@ function Gallery({ listing }: { listing: Listing }) {
               variant="outline"
               icon
               className={listingStyles({ side: "next" }).nav()}
-              aria-label="Next photo"
+              aria-label={marketCopy.nextPhoto}
               onClick={() => step(1)}
             >
               <ChevronRight size={18} strokeWidth={1.5} aria-hidden="true" />
@@ -326,7 +336,10 @@ function Gallery({ listing }: { listing: Listing }) {
               type="button"
               className={styles.thumb()}
               aria-pressed={i === index}
-              aria-label={`Photo ${i + 1} of ${count}`}
+              aria-label={say(marketCopy.photoNumberOfCount, {
+                number: i + 1,
+                count,
+              })}
               onClick={() => setIndex(i)}
             >
               <img
@@ -439,8 +452,11 @@ export function Aside({
   };
 
   const where = listing.town
-    ? `${listing.town}, Co. ${listing.county}`
-    : `Co. ${listing.county}`;
+    ? say(marketCopy.townCoCounty, {
+        town: listing.town,
+        county: listing.county,
+      })
+    : say(marketCopy.coCounty, { county: listing.county });
   const whatsappNumber = contact?.phone
     ?.replace(/^0/, "353")
     .replace(/^\+/, "");
@@ -450,8 +466,8 @@ export function Aside({
       variant="outline"
       icon
       size="lg"
-      aria-label={shared ? "Link copied" : "Share this listing"}
-      title={shared ? "Link copied" : "Share"}
+      aria-label={shared ? marketCopy.linkCopied : marketCopy.shareThisListing}
+      title={shared ? marketCopy.linkCopied : marketCopy.share}
       onClick={share}
     >
       {shared ? (
@@ -474,7 +490,9 @@ export function Aside({
           {listing.status !== "active" && (
             <div className={styles.tagRow()}>
               <Tag tone="off">
-                {listing.status === "sold" ? "Sold" : "Removed"}
+                {listing.status === "sold"
+                  ? marketCopy.sold
+                  : marketCopy.removed}
               </Tag>
             </div>
           )}
@@ -490,7 +508,10 @@ export function Aside({
               />
             </p>
             <p className={styles.meta()}>
-              {where} · Listed {relativeAge(listing.createdAt)}
+              {fill(marketCopy.whereListedCreatedAt, {
+                where,
+                createdAt: relativeAge(listing.createdAt),
+              })}
             </p>
           </div>
         </div>
@@ -506,8 +527,8 @@ export function Aside({
                   className: styles.fill(),
                 })}
               >
-                <Pencil size={16} strokeWidth={1.5} aria-hidden="true" /> Edit
-                listing
+                <Pencil size={16} strokeWidth={1.5} aria-hidden="true" />{" "}
+                {marketCopy.editListing}
               </Link>
               {shareButton}
             </div>
@@ -518,7 +539,7 @@ export function Aside({
                   disabled={statusBusy}
                   onClick={() => setStatus("sold")}
                 >
-                  Mark as sold
+                  {marketCopy.markAsSold}
                 </Button>
               ) : (
                 <Button
@@ -526,7 +547,7 @@ export function Aside({
                   disabled={statusBusy}
                   onClick={() => setStatus("active")}
                 >
-                  Relist
+                  {marketCopy.relist}
                 </Button>
               )}
               <Button
@@ -534,18 +555,24 @@ export function Aside({
                 disabled={statusBusy}
                 onClick={() => setConfirmRemove(true)}
               >
-                Remove listing
+                {marketCopy.removeListing}
               </Button>
             </div>
           </div>
         ) : listing.status !== "active" ? (
-          <Notice title={`This item has been ${listing.status}`}>
-            The seller may have other gear listed.
+          <Notice
+            title={say(marketCopy.thisItemHasBeenStatus, {
+              status: listing.status,
+            })}
+          >
+            {marketCopy.theSellerMayHaveOtherGear}
           </Notice>
         ) : contact ? (
           <div className={styles.contact()} aria-live="polite">
             <Heading level="card" as="h2">
-              Contact {contact.displayName}
+              {fill(marketCopy.contactDisplayName, {
+                displayName: contact.displayName,
+              })}
             </Heading>
             {contact.phone && (
               <a
@@ -564,7 +591,7 @@ export function Aside({
                 rel="noreferrer"
               >
                 <MessageCircle size={16} strokeWidth={1.5} aria-hidden="true" />{" "}
-                WhatsApp
+                {marketCopy.whatsApp}
               </a>
             )}
             {contact.email && (
@@ -589,10 +616,10 @@ export function Aside({
               {/* Short enough to stay on one line beside Save and Share on a
                   phone: the view's one filled action, never in two halves. */}
               {contactBusy
-                ? "Fetching…"
+                ? marketCopy.fetching
                 : auth.signedIn
-                  ? "Contact seller"
-                  : "Sign in to contact"}
+                  ? marketCopy.contactSeller
+                  : marketCopy.signInToContact}
             </Button>
             <SaveButton
               saved={Boolean(listing.saved)}
@@ -615,17 +642,14 @@ export function Aside({
           </div>
         )}
         {auth.provider === "none" && !listing.isOwner && (
-          <p className={styles.quiet()}>
-            Sign-in is not available on this version of the site, so contact
-            details are hidden.
-          </p>
+          <p className={styles.quiet()}>{marketCopy.signInIsNotAvailableOn2}</p>
         )}
         {error && <Notice level="warn" alert title={error} />}
       </section>
 
       {/* The face, the name and the rating say whose row this is, so the
           section is named for a screen reader only. */}
-      <section className={styles.section()} aria-label="Seller">
+      <section className={styles.section()} aria-label={marketCopy.seller}>
         <Link to={paths.seller(listing.seller.id)} className={styles.seller()}>
           <Avatar name={listing.seller.displayName} />
           <span className={styles.tight()}>
@@ -642,34 +666,37 @@ export function Aside({
           />
         </Link>
         <p className={styles.meta()}>
-          {listing.seller.soldCount} sold · Since{" "}
+          {fill(marketCopy.soldCountSoldSince, {
+            soldCount: listing.seller.soldCount,
+          })}{" "}
           {/* The month as well as the year, as the seller's own page says it. */}
           {new Date(listing.seller.memberSince).toLocaleDateString("en-IE", {
             month: "short",
             year: "numeric",
           })}
-          {listing.seller.county ? ` · Co. ${listing.seller.county}` : ""}
+          {listing.seller.county
+            ? say(marketCopy.coCounty2, { county: listing.seller.county })
+            : ""}
         </p>
       </section>
 
       {!listing.isOwner && listing.status === "active" && (
-        <aside aria-label="Buying safely">
-          <Notice title="Meet somewhere public">
-            See the gear before you pay, and never send a deposit to hold it.
+        <aside aria-label={marketCopy.buyingSafely}>
+          <Notice title={marketCopy.meetSomewherePublic}>
+            {marketCopy.seeTheGearBeforeYouPay}
           </Notice>
         </aside>
       )}
 
       <ConfirmDialog
         open={confirmRemove}
-        title="Remove this listing?"
+        title={marketCopy.removeThisListing}
         confirmLabel="Remove listing"
         busy={statusBusy}
         onConfirm={() => setStatus("removed")}
         onCancel={() => setConfirmRemove(false)}
       >
-        It will disappear from the marketplace and its photos will be deleted.
-        This cannot be undone.
+        {marketCopy.itWillDisappearFromTheMarketplace}
       </ConfirmDialog>
     </aside>
   );
@@ -702,7 +729,7 @@ function ReviewSection({
   }, [state.data]);
 
   const submit = async () => {
-    if (!rating) return setError("Pick a star rating first.");
+    if (!rating) return setError(marketCopy.pickAStarRatingFirst);
     setBusy(true);
     setError("");
     try {
@@ -736,15 +763,20 @@ function ReviewSection({
     >
       <Heading id="listing-review-title">
         {e.existing
-          ? "Your review of this seller"
-          : `Rate ${listing.seller.displayName}`}
+          ? marketCopy.yourReviewOfThisSeller
+          : say(marketCopy.rateDisplayName, {
+              displayName: listing.seller.displayName,
+            })}
       </Heading>
       {e.reason === "profile-required" ? (
         <p className={styles.muted()}>
-          <Link to={paths.me("profile")} className={linkStyles()}>
-            Set up your profile
-          </Link>{" "}
-          first, so the seller knows who is reviewing them.
+          {fill(marketCopy.setUpYourProfileFirstSoTheSellerKnows, {
+            setUpYourProfile: (
+              <Link to={paths.me("profile")} className={linkStyles()}>
+                {marketCopy.setUpYourProfile}
+              </Link>
+            ),
+          })}
         </p>
       ) : (
         <form
@@ -757,7 +789,7 @@ function ReviewSection({
           {/* The picker names itself "Rating" for a screen reader. */}
           <RatingPicker value={rating} onChange={setRating} />
           <Field
-            label="What was it like?"
+            label={marketCopy.whatWasItLike}
             hint="optional"
             htmlFor="listing-review-comment"
           >
@@ -766,18 +798,24 @@ function ReviewSection({
               value={comment}
               onChange={(ev) => setComment(ev.target.value)}
               maxLength={600}
-              placeholder="Was the gear as described? Were they easy to deal with?"
+              placeholder={marketCopy.wasTheGearAsDescribedWere}
             />
           </Field>
           {error && <Notice level="warn" alert title={error} />}
           {done && (
-            <Notice title="Thanks, your review is live">
-              It is on {listing.seller.displayName}'s profile now.
+            <Notice title={marketCopy.thanksYourReviewIsLive}>
+              {fill(marketCopy.itIsOnDisplayNameSProfile, {
+                displayName: listing.seller.displayName,
+              })}
             </Notice>
           )}
           <div className={styles.formActions()}>
             <Button type="submit" variant="outline" disabled={busy}>
-              {busy ? "Saving…" : e.existing ? "Update review" : "Post review"}
+              {busy
+                ? marketCopy.saving
+                : e.existing
+                  ? marketCopy.updateReview
+                  : marketCopy.postReview}
             </Button>
           </div>
         </form>

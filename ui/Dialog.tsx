@@ -10,6 +10,7 @@ import {
 import { BACKDROP } from "./Backdrop";
 import { Button } from "./Button";
 import { tv, type VariantProps } from "./tv";
+import * as commonCopy from "../copy/common";
 
 export const dialogStyles = tv({
   slots: {
@@ -267,7 +268,7 @@ export function Dialog({
           <Button
             variant="quiet"
             icon
-            aria-label="Close"
+            aria-label={commonCopy.close}
             disabled={busy}
             onClick={onClose}
           >

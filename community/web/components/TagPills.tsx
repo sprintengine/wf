@@ -8,6 +8,7 @@ import { Button } from "../../../ui";
 import { tv } from "../../../ui/tv";
 import type { Tag } from "../../shared/types";
 import { paths, routed } from "../router";
+import * as forumCopy from "../../../copy/forum";
 
 export const tagPillsStyles = tv({
   slots: {
@@ -41,7 +42,7 @@ export function TagPills({ slug, tags, current }: TagPillsProps) {
   // A channel with no tags has nothing to filter by, and All alone says nothing.
   if (!ordered.length) return null;
   const pills = [
-    { id: null, label: "All" },
+    { id: null, label: forumCopy.all },
     ...ordered.map((tag) => ({
       id: tag.id as string | null,
       label: tag.label,
@@ -49,7 +50,7 @@ export function TagPills({ slug, tags, current }: TagPillsProps) {
   ];
   const styles = tagPillsStyles();
   return (
-    <nav aria-label="Filter by tag" className={styles.nav()}>
+    <nav aria-label={forumCopy.filterByTag} className={styles.nav()}>
       <ul className={styles.base()}>
         {pills.map((pill) => (
           <li key={pill.id ?? "all"} className={styles.item()}>

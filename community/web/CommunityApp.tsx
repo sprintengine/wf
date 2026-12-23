@@ -42,6 +42,7 @@ import {
   useLocation,
   type Route,
 } from "./router";
+import * as forumCopy from "../../copy/forum";
 
 export const shellStyles = tv({
   slots: {
@@ -147,7 +148,7 @@ function Shell() {
               onClick={() => setChannelsOpen(!channelsOpen)}
             >
               <List size={16} strokeWidth={1.75} aria-hidden="true" />
-              <span>Channels</span>
+              <span>{forumCopy.channels}</span>
               <ChevronDown
                 className={styles.chevron()}
                 size={13}
@@ -227,19 +228,19 @@ function Page({
 }
 
 function NotFound() {
-  usePageTitle("Page not found", "Community");
+  usePageTitle(forumCopy.pageNotFound, forumCopy.community);
   return (
     <Empty
       as="h1"
-      title="That page does not exist"
+      title={forumCopy.thatPageDoesNotExist}
       icon={<Compass size={24} strokeWidth={1.75} />}
       actions={
         <Button {...routed(paths.home())} variant="primary">
-          Back to the community
+          {forumCopy.backToTheCommunity}
         </Button>
       }
     >
-      <p>The link may be old, or the thread may have been removed.</p>
+      <p>{forumCopy.theLinkMayBeOldOr}</p>
     </Empty>
   );
 }

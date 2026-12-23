@@ -17,6 +17,8 @@
  * as old as it is. Not for navigation.
  */
 import type { ExpressionSpecification } from "maplibre-gl";
+import * as forecastCopy from "../../copy/forecast.js";
+import { say } from "../../copy/fill.js";
 
 /**
  * A metre of water. Up and flying on a 90 cm to 1 m mast, the board rides
@@ -72,9 +74,9 @@ export const COAST_GLOW_OPACITY = 0.9;
 export const COAST_GLOW_FADE_FROM = 8.9;
 
 /** Beside the layer's name, while the chart is out past FOIL_MIN_ZOOM: not a fault. */
-export const FOIL_ZOOM_NOTE = "Zoom in to see the water depth.";
+export const FOIL_ZOOM_NOTE = forecastCopy.zoomInToSeeTheWater;
 /** The same in the map's legend, quietly, as its other notes are: no full stop. */
-export const FOIL_ZOOM_LEGEND = "Zoom in to see the water depth";
+export const FOIL_ZOOM_LEGEND = forecastCopy.zoomInToSeeTheWater2;
 
 /**
  * How far above the floor the deep colour fades in, in metres: the edge of
@@ -747,7 +749,7 @@ const one = (m: number) => (Math.round(m * 10) / 10).toFixed(1);
  */
 export function levelLine(tide: number, station: string, sea?: number) {
   return sea === undefined
-    ? `tide ${one(tide)} m at ${station}`
+    ? say(forecastCopy.tideTideMAtStation, { tide: one(tide), station })
     : `water level ${one(tide)} m here (tide ${one(sea)} m at ${station})`;
 }
 
@@ -780,23 +782,29 @@ export function foilReadout(
     sea === undefined
       ? `at ${clock} (tide ${one(tide)} m at ${station})`
       : `at ${clock} (water level ${one(tide)} m here, tide ${one(sea)} m at ${station})`;
-  if (z === null) return "This is dry land, even at high tide.";
+  if (z === null) return forecastCopy.thisIsDryLandEvenAt;
   if (z === "deep")
-    return `More than ${-floor} m deep, even at the lowest tide. It is always deep enough here.`;
+    return say(forecastCopy.moreThanMetresMDeepEven, { metres: -floor });
   if (z === "none")
-    return `This is either dry land or water that is always more than ${-floor} m deep.`;
-  if (z === "unsurveyed")
-    return "Nobody has measured how deep the water is here.";
+    return say(forecastCopy.thisIsEitherDryLandOr, { metres: -floor });
+  if (z === "unsurveyed") return forecastCopy.nobodyHasMeasuredHowDeepThe;
   const bed = typeof z === "object" ? z.estimate : z;
   const note =
-    typeof z === "object"
-      ? " This is our estimate, because nobody has measured the depth here."
-      : "";
+    typeof z === "object" ? forecastCopy.thisIsOurEstimateBecauseNobody : "";
   const water = waterOver(bed, tide);
   const cls = foilClass(bed, tide, clearance);
   if (cls === "dry")
-    return `Dry ground, ${one(-water)} m above the water ${at}.${note}`;
-  return `About ${one(water)} m of water ${at}${cls === "shallow" ? ", too shallow to foil" : ""}.${note}`;
+    return say(forecastCopy.dryGroundMetresMAboveThe, {
+      metres: one(-water),
+      time: at,
+      note,
+    });
+  return say(forecastCopy.aboutMetresMOfWaterTime, {
+    metres: one(water),
+    time: at,
+    tooShallow: cls === "shallow" ? forecastCopy.tooShallowToFoil : "",
+    note,
+  });
 }
 
 /** The survey line for the caveat, e.g. "INFOMAR 2018, GSI LiDAR 2020". */

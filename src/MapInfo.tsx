@@ -48,6 +48,9 @@ import { RainScale, SkyScale, WaveScale } from "./RainScale";
 import type { InfoSection } from "./mapInfoContext";
 import { riderLine } from "./riderLine";
 import "./mapInfo.css";
+import * as mapGuideCopy from "../copy/mapGuide";
+import { fill } from "../copy/fillNodes";
+import { say } from "../copy/fill";
 
 /** The Currents layer's key, its own chunk: few readers open it. */
 const CurrentsKey = lazy(() => import("./CurrentsKey"));
@@ -66,72 +69,72 @@ interface Part {
 const PARTS: readonly Part[] = [
   {
     id: "key",
-    name: "The map’s key",
-    short: "Key",
+    name: mapGuideCopy.theMapsKey,
+    short: mapGuideCopy.key,
     glyph: (size) => <LoupeGlyph size={size} />,
   },
   {
     id: "stars",
-    name: "Stars",
-    short: "Stars",
+    name: mapGuideCopy.stars,
+    short: mapGuideCopy.stars,
     glyph: (size) => <StarGlyph size={size} />,
   },
   {
     id: "wind",
-    name: "Wind & gusts",
-    short: "Wind",
+    name: mapGuideCopy.windGusts,
+    short: mapGuideCopy.wind,
     glyph: (size) => <ReadingGlyph of="wind" size={size} strokeWidth={1.5} />,
   },
   {
     id: "blend",
-    name: "Forecast models",
-    short: "Models",
+    name: mapGuideCopy.forecastModels,
+    short: mapGuideCopy.models,
     glyph: (size) => <ReadingGlyph of="models" size={size} strokeWidth={1.5} />,
   },
   {
     id: "foil",
-    name: "Water depth",
-    short: "Depth",
+    name: mapGuideCopy.waterDepth,
+    short: mapGuideCopy.depth,
     glyph: (size) => <TidalDepthGlyph size={size} />,
     rule: true,
   },
   {
     id: "currents",
-    name: "Currents",
-    short: "Currents",
+    name: mapGuideCopy.currents,
+    short: mapGuideCopy.currents,
     glyph: (size) => <CurrentsGlyph size={size} />,
   },
   {
     id: "waves",
-    name: "Waves",
-    short: "Waves",
+    name: mapGuideCopy.waves,
+    short: mapGuideCopy.waves,
     glyph: (size) => <ReadingGlyph of="waves" size={size} strokeWidth={1.5} />,
   },
   {
     // The Weather field: the sky and the rain over it. Its id is the rain's
     // from before the sky was drawn, so the links to it still open it.
     id: "rain",
-    name: "Weather",
-    short: "Weather",
+    name: mapGuideCopy.weather,
+    short: mapGuideCopy.weather,
     glyph: (size) => <ReadingGlyph of="sky" size={size} strokeWidth={1.5} />,
   },
   {
     id: "satellite",
-    name: "Satellite",
-    short: "Satellite",
+    name: mapGuideCopy.satellite,
+    short: mapGuideCopy.satellite,
     glyph: (size) => <SatelliteGlyph size={size} />,
   },
   {
     id: "sources",
-    name: "Sources & credits",
-    short: "Sources",
+    name: mapGuideCopy.sourcesCredits,
+    short: mapGuideCopy.sources,
     glyph: (size) => <SourcesGlyph size={size} />,
     rule: true,
   },
   {
     id: "about",
-    name: "About",
-    short: "About",
+    name: mapGuideCopy.about,
+    short: mapGuideCopy.about,
     glyph: (size) => <AboutGlyph size={size} />,
   },
 ];
@@ -258,21 +261,15 @@ export default function MapInfo({
     blend: () => <BlendPart starsFrom={starsFrom} models={blendModels} />,
     foil: () => (
       <>
-        <p className="mi-lede">
-          This shows how deep the water is at the time on the map, so you can
-          see where it is too shallow for your foil.
-        </p>
-        <h4>What the colours mean</h4>
+        <p className="mi-lede">{mapGuideCopy.thisShowsHowDeepTheWater}</p>
+        <h4>{mapGuideCopy.whatTheColoursMean}</h4>
         <FoilLegend {...foil} />
       </>
     ),
     currents: () => (
       <>
-        <p className="mi-lede">
-          This shows which way the water is moving, and how fast, at the time on
-          the map.
-        </p>
-        <Suspense fallback={<p>Loading…</p>}>
+        <p className="mi-lede">{mapGuideCopy.thisShowsWhichWayTheWater}</p>
+        <Suspense fallback={<p>{mapGuideCopy.loading}</p>}>
           <CurrentsKey />
         </Suspense>
       </>
@@ -289,7 +286,7 @@ export default function MapInfo({
     sources: () => (
       <>
         <p className="mi-lede">
-          These are the organisations whose data we use.
+          {mapGuideCopy.theseAreTheOrganisationsWhoseData}
         </p>
         <div className="mi-sources">{sources}</div>
       </>
@@ -300,7 +297,7 @@ export default function MapInfo({
   return (
     <Dialog
       open={open}
-      title="About the map"
+      title={mapGuideCopy.aboutTheMap}
       size="wide"
       className="map-info"
       onClose={onClose}
@@ -308,7 +305,7 @@ export default function MapInfo({
       <div
         className="mi-nav"
         role="tablist"
-        aria-label="About the map"
+        aria-label={mapGuideCopy.aboutTheMap}
         aria-orientation="vertical"
         onKeyDown={arrows}
       >
@@ -402,73 +399,70 @@ function MapKey({ scale }: { scale: string }) {
   return (
     <>
       <p className="mi-lede">
-        What each mark on the map means. <span className="mi-fig">{scale}</span>
+        {fill(mapGuideCopy.whatEachMarkOnTheMap, {
+          scale: <span className="mi-fig">{scale}</span>,
+        })}
       </p>
-      <h4>The spots</h4>
+      <h4>{mapGuideCopy.theSpots}</h4>
       <ul className="mi-keys">
-        <Key mark={<RingMark />} name="Circle with a number">
-          A place to ride. The number is how many stars it has at the time on
-          the map, and the arrow points the way the wind is blowing. A dashed
-          circle has no stars. A red line through it means the wind is blowing
-          out to sea.
+        <Key mark={<RingMark />} name={mapGuideCopy.circleWithANumber}>
+          {mapGuideCopy.aPlaceToRideTheNumber}
         </Key>
-        <Key mark={<i className="mi-pill" />} name="Label with a number">
-          On the Spot finder&rsquo;s map, this shows the wind, waves, weather or
-          tide at a spot, whichever you have chosen. A red arrow means the wind
-          is blowing out to sea.
+        <Key
+          mark={<i className="mi-pill" />}
+          name={mapGuideCopy.labelWithANumber}
+        >
+          {mapGuideCopy.onTheSpotFindersMapThis}
         </Key>
-        <Key mark={<i className="mi-dot" />} name="Dot">
-          Another spot on the Spot finder&rsquo;s map. Tap it to see its
-          forecast.
+        <Key mark={<i className="mi-dot" />} name={mapGuideCopy.dot}>
+          {mapGuideCopy.anotherSpotOnTheSpotFinders}
         </Key>
-        <Key mark={<i className="mi-pill is-lit" />} name="The spot you picked">
-          The spot you tap stands out from the others. A card beside it shows
-          its wind, waves, weather, tide and stars.
+        <Key
+          mark={<i className="mi-pill is-lit" />}
+          name={mapGuideCopy.theSpotYouPicked}
+        >
+          {mapGuideCopy.theSpotYouTapStandsOut}
         </Key>
       </ul>
-      <h4>The compass round your spot</h4>
+      <h4>{mapGuideCopy.theCompassRoundYourSpot}</h4>
       <div className="mi-beside">
         <KeyRose />
         <ul className="mi-legend">
           <li>
             <i className="mi-sw-nogo" aria-hidden="true" />
-            You can&rsquo;t ride this way: it is too close to the wind
+            {mapGuideCopy.youCantRideThisWayIt}
           </li>
           <li>
             <i className="mi-sw-out" aria-hidden="true" />
-            The way you can ride out to sea
+            {mapGuideCopy.theWayYouCanRideOut}
           </li>
           <li>
             <i className="mi-sw-home" aria-hidden="true" />
-            The way you can ride back
+            {mapGuideCopy.theWayYouCanRideBack}
           </li>
           <li>
             <i className="mi-sw-slow" aria-hidden="true" />
-            You can ride this way, but you will drift downwind
+            {mapGuideCopy.youCanRideThisWayBut}
           </li>
           <li>
             <i className="mi-sw-off" aria-hidden="true" />
-            Red on the edge: the wind is blowing out to sea
+            {mapGuideCopy.redOnTheEdgeTheWind}
           </li>
           <li>
             <i
               aria-hidden="true"
               style={{ background: `rgb(${windColor(16).join(",")})` }}
             />
-            The way the wind is blowing. Its colour shows how strong it is
+            {mapGuideCopy.theWayTheWindIsBlowing}
           </li>
         </ul>
       </div>
-      <p className="mi-sm">
-        The compass shows which ways you can ride from the spot in this wind.
-        The dotted line is the way you would drift if you fell in. Tell us how
-        well you ride upwind in Settings, and the compass changes to match. You
-        can turn it off in Layers.
-      </p>
+      <p className="mi-sm">{mapGuideCopy.theCompassShowsWhichWaysYou}</p>
       <h4>
-        Depth colours <small>metres at the lowest tide</small>
+        {mapGuideCopy.depthColours}{" "}
+        <small>{mapGuideCopy.metresAtTheLowestTide}</small>
       </h4>
-      <div className="tints" aria-label="Depth colours">
+      <div className="tints" aria-label={mapGuideCopy.depthColours}>
         {[0, 1, 2, 5, 10, 20, 50].map((d) => (
           <span
             key={d}
@@ -480,11 +474,8 @@ function MapKey({ scale }: { scale: string }) {
           </span>
         ))}
       </div>
-      <p className="mi-sm">
-        These show how deep the water is when the tide is at its lowest. To see
-        them on the map, turn on Depths in Layers.
-      </p>
-      <h4>Map symbols</h4>
+      <p className="mi-sm">{mapGuideCopy.theseShowHowDeepTheWater}</p>
+      <h4>{mapGuideCopy.mapSymbols}</h4>
       <ul className="mi-symbols">
         {SYMBOLS.map(([glyph, name, where]) => (
           <li key={name}>
@@ -494,9 +485,7 @@ function MapKey({ scale }: { scale: string }) {
           </li>
         ))}
       </ul>
-      <p className="mi-sm">
-        These are the same symbols that sailors&rsquo; charts use.
-      </p>
+      <p className="mi-sm">{mapGuideCopy.theseAreTheSameSymbolsThat}</p>
     </>
   );
 }
@@ -508,30 +497,18 @@ function MapKey({ scale }: { scale: string }) {
 function WeatherPart({ on, line }: { on: boolean; line: string | null }) {
   return (
     <>
-      <p className="mi-lede">
-        This shows cloud, rain and darkness at the time on the map.
-      </p>
-      <h4>The sky</h4>
+      <p className="mi-lede">{mapGuideCopy.thisShowsCloudRainAndDarkness}</p>
+      <h4>{mapGuideCopy.theSky}</h4>
       <SkyScale />
-      <p>
-        Yellow means a clear sky. Grey means it is cloudy. Black means it is
-        night.
-      </p>
-      <h4>The rain</h4>
+      <p>{mapGuideCopy.yellowMeansAClearSkyGrey}</p>
+      <h4>{mapGuideCopy.theRain}</h4>
       <RainScale />
       <p data-rain-line>
-        {on
-          ? (line ?? "Loading…")
-          : "Weather is off. To see it, choose Weather on the map or in Layers."}
+        {on ? (line ?? mapGuideCopy.loading) : mapGuideCopy.weatherIsOffToSeeIt}
       </p>
-      <p>
-        Blue means rain. The darker the blue, the heavier the rain. The first
-        three days have the most detail, and after that the forecast is rougher.
-        Small showers can be missed or shown in the wrong place.
-      </p>
+      <p>{mapGuideCopy.blueMeansRainTheDarkerThe}</p>
       <p className="ip-small">
-        Weather data: Deutscher Wetterdienst (DWD) ICON-EU open data, CC BY 4.0;
-        NOAA/NCEP GFS, public domain.
+        {mapGuideCopy.weatherDataDeutscherWetterdienstDWDICON}
       </p>
     </>
   );
@@ -551,45 +528,32 @@ function WavesPart({
 }) {
   return (
     <>
-      <p className="mi-lede">
-        This shows how high the waves are out at sea at the time on the map.
-      </p>
+      <p className="mi-lede">{mapGuideCopy.thisShowsHowHighTheWaves}</p>
       <h4>
-        What the colours mean{" "}
-        <small>wave height, {units === "ft" ? "feet" : "metres"}</small>
+        {mapGuideCopy.whatTheColoursMean}{" "}
+        <small>
+          {fill(mapGuideCopy.waveHeightFeetOrMetres, {
+            feetOrMetres:
+              units === "ft" ? mapGuideCopy.feet : mapGuideCopy.metres,
+          })}
+        </small>
       </h4>
       <WaveScale units={units} />
       <p data-waves-line>
         {on
-          ? (line ?? "Loading…")
-          : "Waves are off. To see them, choose Waves on the map or in Layers."}
+          ? (line ?? mapGuideCopy.loading)
+          : mapGuideCopy.wavesAreOffToSeeThem}
       </p>
       {model === "ecmwf-wave" ? (
         <>
-          <p>
-            The colours show the height of the bigger waves out at sea. On the
-            Spot finder&rsquo;s map, the number at a spot is how tall the front
-            of a wave will be when it reaches the beach. On the full map, the
-            number at a spot is its stars. This forecast covers fifteen days. It
-            can&rsquo;t see small bays or headlands, so sheltered places will be
-            calmer than the map shows.
-          </p>
-          <p className="ip-small">
-            Wave forecast &copy; ECMWF, CC BY 4.0. Do not rely on it for safety.
-          </p>
+          <p>{mapGuideCopy.theColoursShowTheHeightOf}</p>
+          <p className="ip-small">{mapGuideCopy.waveForecastECMWFCCBY4}</p>
         </>
       ) : (
         <>
-          <p>
-            The colours show the height of the bigger waves out at sea. On the
-            Spot finder&rsquo;s map, the number at a spot is how tall the front
-            of a wave will be when it reaches the beach. On the full map, the
-            number at a spot is its stars. In a bay or behind a headland, the
-            sea can be calmer or rougher than the map shows.
-          </p>
+          <p>{mapGuideCopy.theColoursShowTheHeightOf2}</p>
           <p className="ip-small">
-            Wave forecast &copy; Marine Institute, CC BY 4.0. Do not rely on it
-            for safety.
+            {mapGuideCopy.waveForecastMarineInstituteCCBY}
           </p>
         </>
       )}
@@ -599,22 +563,42 @@ function WavesPart({
 
 /** The chart's parts, each in the symbol INT 1 gives it, and where it is. */
 const SYMBOLS: readonly [ReactNode, string, string][] = [
-  [<NamesGlyph size={32} />, "Spot", "Each place to ride, and its name"],
-  [<TintsGlyph size={32} />, "Depth colours", "In Layers: Depths"],
+  [
+    <NamesGlyph size={32} />,
+    mapGuideCopy.spot,
+    mapGuideCopy.eachPlaceToRideAndIts,
+  ],
+  [
+    <TintsGlyph size={32} />,
+    mapGuideCopy.depthColours,
+    mapGuideCopy.inLayersDepths,
+  ],
   [
     <SoundingsGlyph size={32} />,
-    "Depth lines and numbers",
-    "In Layers: Depths",
+    mapGuideCopy.depthLinesAndNumbers,
+    mapGuideCopy.inLayersDepths,
   ],
-  [<ReliefGlyph size={32} />, "Hills", "In Layers: Depths"],
-  [<TidalDepthGlyph size={32} />, "Dry at low tide", "On the map: Tide"],
-  [<CurrentsGlyph size={32} />, "Current", "In Layers: Currents"],
+  [<ReliefGlyph size={32} />, mapGuideCopy.hills, mapGuideCopy.inLayersDepths],
+  [
+    <TidalDepthGlyph size={32} />,
+    mapGuideCopy.dryAtLowTide,
+    mapGuideCopy.onTheMapTide,
+  ],
+  [
+    <CurrentsGlyph size={32} />,
+    mapGuideCopy.current,
+    mapGuideCopy.inLayersCurrents,
+  ],
   [
     <SatelliteGlyph size={32} />,
-    "Satellite photo",
-    "In Layers: Satellite photo",
+    mapGuideCopy.satellitePhoto,
+    mapGuideCopy.inLayersSatellitePhoto,
   ],
-  [<LoupeGlyph size={32} />, "Compass", "Round the spot you picked"],
+  [
+    <LoupeGlyph size={32} />,
+    mapGuideCopy.compass,
+    mapGuideCopy.roundTheSpotYouPicked,
+  ],
 ];
 
 /** How the stars are given, how to read them, and who they are for. */
@@ -631,94 +615,89 @@ function StarsPart({
   const [model, then] = leadOrder(starsFrom).map(modelName);
   return (
     <>
-      <p className="mi-lede">
-        Stars show how good the wind will be for riding at a spot. One star is
-        poor and five stars is the best.
-      </p>
+      <p className="mi-lede">{mapGuideCopy.starsShowHowGoodTheWind}</p>
       <div
         className="mi-eq"
         role="img"
-        aria-label="We start with stars for the wind speed, then take stars off for gusts and for wind direction"
+        aria-label={mapGuideCopy.weStartWithStarsForThe}
       >
         <span>
-          <small>Wind speed</small>
+          <small>{mapGuideCopy.windSpeed}</small>
           <StarGlyphs stars={5} potential={5} size={14} />
         </span>
         <span className="mi-op">−</span>
         <span>
-          <small>Gusts</small>
+          <small>{mapGuideCopy.gusts}</small>
           <StarGlyphs stars={1} potential={1} size={14} slots="potential" />
         </span>
         <span className="mi-op">−</span>
         <span>
-          <small>Direction</small>
+          <small>{mapGuideCopy.direction}</small>
           <StarGlyphs stars={1} potential={1} size={14} slots="potential" />
         </span>
         <span className="mi-op">=</span>
         <span>
-          <small>Your stars</small>
+          <small>{mapGuideCopy.yourStars}</small>
           <StarGlyphs stars={3} potential={5} size={14} />
         </span>
       </div>
-      <p className="mi-sm">
-        We start with the wind speed. If it is just right for you, that is five
-        stars. If it is a bit light or a bit strong, there are fewer. Then we
-        take stars off if the gusts are strong, or if the wind could push you
-        away from the beach. There are no stars when the wind blows straight out
-        to sea. When Met Éireann gives an orange or red warning, we show the
-        warning instead of stars.
-      </p>
-      <h4>What the stars look like</h4>
+      <p className="mi-sm">{mapGuideCopy.weStartWithTheWindSpeed}</p>
+      <h4>{mapGuideCopy.whatTheStarsLookLike}</h4>
       <ul className="mi-keys">
         <Key
           mark={<StarGlyphs stars={3} potential={5} size={10} />}
-          name="Filled star"
+          name={mapGuideCopy.filledStar}
         >
-          Count these. They are the rating.
+          {mapGuideCopy.countTheseTheyAreTheRating}
         </Key>
         <Key
           mark={<StarGlyphs stars={3} potential={5} size={10} />}
-          name="Empty star"
+          name={mapGuideCopy.emptyStar}
         >
-          A star we took off because of strong gusts or the wind&rsquo;s
-          direction.
+          {mapGuideCopy.aStarWeTookOffBecause}
         </Key>
-        <Key mark={<StarGlyphs stars={1} potential={2} size={10} />} name="Dot">
-          The wind is too light or too strong to get this star.
+        <Key
+          mark={<StarGlyphs stars={1} potential={2} size={10} />}
+          name={mapGuideCopy.dot}
+        >
+          {mapGuideCopy.theWindIsTooLightOr}
         </Key>
-        <Key mark={<span className="mi-dark" />} name="Striped">
-          It is dark. We don&rsquo;t give stars at night.
+        <Key mark={<span className="mi-dark" />} name={mapGuideCopy.striped}>
+          {mapGuideCopy.itIsDarkWeDontGive}
         </Key>
         {starsFrom.model === BLEND_MODEL ? (
-          <Key mark={<StarGlyph size={22} />} name="Your forecast: Blend">
-            Your stars use an average of all the forecasts. The more accurate
-            ones count for more. The map can only show one forecast at a time,
-            so the Spot finder&rsquo;s map shows HARMONIE.
+          <Key
+            mark={<StarGlyph size={22} />}
+            name={mapGuideCopy.yourForecastBlend}
+          >
+            {mapGuideCopy.yourStarsUseAnAverageOf}
           </Key>
         ) : (
-          <Key mark={<StarGlyph size={22} />} name={`Your forecast: ${model}`}>
-            Your stars and the Spot finder&rsquo;s map use this forecast.
-            {then
-              ? ` When it runs out, we use ${then} for the days after that.`
-              : ""}{" "}
-            You can choose another one in Settings. The full map has its own
-            choice, in Layers.
+          <Key
+            mark={<StarGlyph size={22} />}
+            name={say(mapGuideCopy.yourForecastModel, { model })}
+          >
+            {fill(mapGuideCopy.yourStarsAndTheSpotFinders, {
+              thenAnother: then
+                ? say(mapGuideCopy.whenItRunsOutWeUse, { model: then })
+                : "",
+            })}
           </Key>
         )}
       </ul>
-      <h4>Your settings</h4>
-      <p className="mi-fig">Stars: {riderLine(rider)}</p>
+      <h4>{mapGuideCopy.yourSettings}</h4>
       <p className="mi-fig">
-        Stars start at {Math.round(band.min)} kn · five stars at{" "}
-        {Math.round(band.sweetLow)}–{Math.round(band.sweetHigh)} kn · no stars
-        if gusts are over {Math.round(band.max)} kn
+        {fill(mapGuideCopy.starsRider, { rider: riderLine(rider) })}
       </p>
-      <p className="mi-sm">
-        You can change how much wind you like, and which wind directions suit
-        you, in Settings. It is in the menu at the top right. Your weight and
-        your wings only change the wing size we suggest. They don&rsquo;t change
-        the stars.
+      <p className="mi-fig">
+        {fill(mapGuideCopy.starsStartAtMinKnFive, {
+          min: Math.round(band.min),
+          sweetLow: Math.round(band.sweetLow),
+          sweetHigh: Math.round(band.sweetHigh),
+          max: Math.round(band.max),
+        })}
       </p>
+      <p className="mi-sm">{mapGuideCopy.youCanChangeHowMuchWind}</p>
       <a
         className="mi-more"
         href={
@@ -727,7 +706,7 @@ function StarsPart({
             : STARS_HREF
         }
       >
-        Read more about how the stars work →
+        {mapGuideCopy.readMoreAboutHowTheStars}
       </a>
     </>
   );
@@ -740,26 +719,24 @@ const modelName = (id: string) =>
 function WindPart() {
   return (
     <>
-      <p className="mi-lede">
-        The colours on the map show how strong the wind is.
-      </p>
+      <p className="mi-lede">{mapGuideCopy.theColoursOnTheMapShow}</p>
       <h4>
-        Wind speed <small>knots</small>
+        {mapGuideCopy.windSpeed} <small>{mapGuideCopy.knots}</small>
       </h4>
       <KnotScale />
-      <h4>Two ways to see the wind</h4>
+      <h4>{mapGuideCopy.twoWaysToSeeTheWind}</h4>
       <div className="mi-two">
         {(
           [
             [
               <ColouredWindGlyph size={40} />,
-              "Colours",
-              "The colour of the sea shows how strong the wind is. Choose Wind on the map.",
+              mapGuideCopy.colours,
+              mapGuideCopy.theColourOfTheSeaShows,
             ],
             [
               <ParticlesGlyph size={40} />,
-              "Moving wind lines",
-              "The lines move the way the wind is blowing. Turn them on or off in Layers.",
+              mapGuideCopy.movingWindLines,
+              mapGuideCopy.theLinesMoveTheWayThe,
             ],
           ] as const
         ).map(([glyph, name, line]) => (
@@ -772,34 +749,21 @@ function WindPart() {
           </figure>
         ))}
       </div>
-      <h4>What the numbers mean</h4>
+      <h4>{mapGuideCopy.whatTheNumbersMean}</h4>
       <div className="mi-beside">
         <span className="mi-wind-fig">
           17<small>g23</small>
         </span>
-        <p>
-          The first number is the average wind speed. The number after the g is
-          the gust, which is the strongest the wind will blow for a few seconds
-          at a time.
-        </p>
+        <p>{mapGuideCopy.theFirstNumberIsTheAverage}</p>
       </div>
-      <h4>Live wind</h4>
+      <h4>{mapGuideCopy.liveWind}</h4>
       <div className="mi-beside">
         <span className="mi-obs" aria-hidden="true">
           14<sup>19</sup>
         </span>
-        <p>
-          The gold labels show real wind, measured at weather stations and at
-          buoys out at sea. The big number is the average wind and the small one
-          is the strongest gust. Tap a label to see where and when it was
-          measured. If it looks faded, it is more than three hours old. The wind
-          at your beach may be different from the wind at the station.
-        </p>
+        <p>{mapGuideCopy.theGoldLabelsShowRealWind}</p>
       </div>
-      <p className="ip-small">
-        Contains Met Éireann data, CC BY 4.0. Weather buoy data © Marine
-        Institute, CC BY 4.0.
-      </p>
+      <p className="ip-small">{mapGuideCopy.containsMetEireannDataCCBY}</p>
     </>
   );
 }
@@ -821,15 +785,11 @@ function BlendPart({
   );
   return (
     <>
-      <p className="mi-lede">
-        A forecast model is a computer program that predicts the weather.
-        Several weather services run their own, and they don&rsquo;t always
-        agree. When their lines are close together, you can trust the forecast
-        more.
-      </p>
+      <p className="mi-lede">{mapGuideCopy.aForecastModelIsAComputer}</p>
       <BlendFigure />
       <h4>
-        The models <small>your stars use the underlined one</small>
+        {mapGuideCopy.theModels}{" "}
+        <small>{mapGuideCopy.yourStarsUseTheUnderlinedOne}</small>
       </h4>
       <table className="mi-models">
         <tbody>
@@ -847,19 +807,16 @@ function BlendPart({
               <td>{entry.detail}</td>
               <td className="mi-tag">
                 {entry.id === lead
-                  ? "your model"
+                  ? mapGuideCopy.yourModel
                   : entry.id === then
-                    ? "later days"
+                    ? mapGuideCopy.laterDays
                     : ""}
               </td>
             </tr>
           ))}
         </tbody>
       </table>
-      <p className="mi-sm">
-        You can choose which model your stars use in Settings. If it only covers
-        the first few days, we use ECMWF for the days after that.
-      </p>
+      <p className="mi-sm">{mapGuideCopy.youCanChooseWhichModelYour}</p>
     </>
   );
 }
@@ -903,10 +860,10 @@ function BlendFigure() {
         strokeWidth="2.4"
       />
       <text x="24" y="142">
-        CLOSE: THEY AGREE
+        {mapGuideCopy.closeTHEYAGREE}
       </text>
       <text x="400" y="142">
-        APART: THEY DON&rsquo;T
+        {mapGuideCopy.apartTHEYDONT}
       </text>
     </svg>
   );
@@ -924,16 +881,13 @@ function SatellitePart({
 }) {
   return (
     <>
-      <p className="mi-lede">
-        See photos of the coast taken from space, at high tide and at low tide.
-        Turn them on in Layers, under Satellite photo.
-      </p>
+      <p className="mi-lede">{mapGuideCopy.seePhotosOfTheCoastTaken}</p>
       <ul className="mi-keys">
-        <Key mark={<HighTideGlyph size={28} />} name="High tide">
-          The water covers the sand.
+        <Key mark={<HighTideGlyph size={28} />} name={mapGuideCopy.highTide}>
+          {mapGuideCopy.theWaterCoversTheSand}
         </Key>
-        <Key mark={<LowTideGlyph size={28} />} name="Low tide">
-          You can see the sandbanks and channels.
+        <Key mark={<LowTideGlyph size={28} />} name={mapGuideCopy.lowTide}>
+          {mapGuideCopy.youCanSeeTheSandbanksAnd}
         </Key>
       </ul>
       {(line || error) && (
@@ -943,7 +897,9 @@ function SatellitePart({
       )}
       {tides && <p className="mi-fig">{satelliteTidesLine(tides)}</p>}
       <p className="mi-sm">
-        The photos are from the Sentinel-2 satellites. {SATELLITE_TIDES_NOTE}
+        {fill(mapGuideCopy.thePhotosAreFromTheSentinel, {
+          satelliteTidesNote: SATELLITE_TIDES_NOTE,
+        })}
       </p>
     </>
   );
@@ -955,15 +911,9 @@ function AboutPart() {
     <>
       <div className="mi-about">
         <Wordmark size="lg" />
-        <p className="mi-lede">
-          A free wind, wave and tide forecast for wing foiling in Ireland.
-        </p>
+        <p className="mi-lede">{mapGuideCopy.aFreeWindWaveAndTide}</p>
       </div>
-      <p>
-        Pick a spot to see how good the wind will be over the next two weeks.
-        This is a forecast, so always look at the water and check the warnings
-        before you go out.
-      </p>
+      <p>{mapGuideCopy.pickASpotToSeeHow}</p>
     </>
   );
 }

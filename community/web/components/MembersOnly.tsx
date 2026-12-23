@@ -9,6 +9,8 @@ import { useSiteAuth } from "../../../shared/web/auth";
 import { Button, Empty, Skeleton } from "../../../ui";
 import { tv } from "../../../ui/tv";
 import { paths, routed } from "../router";
+import * as forumCopy from "../../../copy/forum";
+import { say } from "../../../copy/fill";
 
 export const membersOnlyStyles = tv({
   slots: {
@@ -31,23 +33,25 @@ export function MembersOnly({ what, children }: MembersOnlyProps) {
   if (!auth.loaded)
     return (
       <div className={styles.loading()} aria-busy="true">
-        <span className={styles.hidden()}>Loading…</span>
+        <span className={styles.hidden()}>{forumCopy.loading}</span>
         <Skeleton className={styles.short()} />
         <Skeleton />
       </div>
     );
   return (
     <Empty
-      title={`Sign in to see ${what}`}
+      title={say(forumCopy.signInToSeePage, { page: what })}
       icon={<LogIn size={24} strokeWidth={1.75} />}
       actions={
         auth.provider === "none" ? (
-          <Button {...routed(paths.home())}>Read the latest threads</Button>
+          <Button {...routed(paths.home())}>
+            {forumCopy.readTheLatestThreads}
+          </Button>
         ) : (
           // Outlined, as in the header: signing in is offered, not pushed.
           <Button onClick={auth.signIn}>
             <LogIn size={16} strokeWidth={1.75} aria-hidden="true" />
-            <span>Sign in</span>
+            <span>{forumCopy.signIn}</span>
           </Button>
         )
       }
@@ -55,15 +59,9 @@ export function MembersOnly({ what, children }: MembersOnlyProps) {
       {auth.provider === "none" ? (
         // A build with no sign-in (a preview, a review): said as a reader
         // would need it, with the way on to what they can still do.
-        <p>
-          Signing in is not available on this version of the site. Reading the
-          community is open to everyone.
-        </p>
+        <p>{forumCopy.signingInIsNotAvailableOn2}</p>
       ) : (
-        <p>
-          You need to sign in to see this page. You can read everything else
-          without an account.
-        </p>
+        <p>{forumCopy.youNeedToSignInTo}</p>
       )}
     </Empty>
   );

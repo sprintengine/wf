@@ -17,6 +17,8 @@ import {
   stepsWithin,
 } from "../force5/src/rain";
 import type { DockColumn } from "../force5/src/timeline";
+import * as mapCopy from "../copy/map";
+import { say } from "../copy/fill";
 
 export const TIME_ZONE = "Europe/Dublin";
 /** The old dock's range: as far as the longest run reaches. */
@@ -78,7 +80,7 @@ export function onDay(time: number, now: number): string {
   const date = irishDate(time);
   if (date === irishDate(now)) return "today";
   if (date === irishTomorrow(now)) return "tomorrow";
-  return `on ${dayLong(time)}`;
+  return say(mapCopy.onTime, { time: dayLong(time) });
 }
 
 export interface StripColumn extends DockColumn {
@@ -318,7 +320,11 @@ export function stripTrack(g: StripGeometry, width: number): StripTrack {
     scrollFor = (c) => ((c - c0) * max) / (cN - c0 || 1);
   } else {
     timeAt = (s) =>
-      s < head ? c0 + 2 * s : s > max - tail ? 2 * s + mid - max + tail : s + mid;
+      s < head
+        ? c0 + 2 * s
+        : s > max - tail
+          ? 2 * s + mid - max + tail
+          : s + mid;
     scrollFor = (c) =>
       c < c0 + 2 * head
         ? (c - c0) / 2
@@ -394,7 +400,13 @@ export function rainColumns(
     const k = stepCovering(intervals, t);
     if (k === null) return null;
     const { start, end } = intervals[k];
-    return { steps: [k], step: k, own: false, end, hours: hoursBetween(start, end) };
+    return {
+      steps: [k],
+      step: k,
+      own: false,
+      end,
+      hours: hoursBetween(start, end),
+    };
   });
   // The latest column inside a longer interval prints it.
   const printed = new Set<number>();

@@ -7,6 +7,8 @@ import { LEVEL_LABEL, type WarningLevel } from "../../../force5/src/warnings";
 import { NOTICE_MARK } from "../../../force5/src/waterQuality";
 import type { SpotDay, SpotRow } from "../spot";
 import { dayNames } from "../spot";
+import * as spotCopy from "../../../copy/spot";
+import { say } from "../../../copy/fill";
 
 /**
  * What stands where an hour's stars would be: an orange or red Met Éireann
@@ -32,7 +34,7 @@ export function standIn(
   if (warning?.replaces_rating && warning.level !== "yellow")
     return {
       level: warning.level,
-      word: `${LEVEL_LABEL[warning.level]} warning`,
+      word: say(spotCopy.colourWarning, { colour: LEVEL_LABEL[warning.level] }),
     };
   if (row.water?.replaces_rating) return { level: "water", word: NOTICE_MARK };
   return null;
@@ -101,7 +103,7 @@ export function dayCard(day: SpotDay, now: number, midnight: number): DayCard {
   const names = dayNames(day.date, now);
   return {
     date: day.date,
-    label: names.relative === "Today" ? "Today" : names.short,
+    label: names.relative === "Today" ? spotCopy.today : names.short,
     day: Number(day.date.slice(8, 10)),
     best: Math.max(0, ...light.map((r) => r.rating?.stars ?? 0)),
     lo: day.windMin === null ? null : Math.round(day.windMin),

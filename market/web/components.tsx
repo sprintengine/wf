@@ -44,6 +44,9 @@ import {
 } from "../shared/types";
 import { formatPrice, relativeAge } from "../shared/validate";
 import { ApiRequestError } from "./api";
+import * as marketCopy from "../../copy/market";
+import { fill } from "../../copy/fillNodes";
+import { say } from "../../copy/fill";
 
 // ---- data helper -----------------------------------------------------------
 
@@ -61,7 +64,7 @@ export interface Async<T> {
 }
 
 export function errorMessage(e: unknown): string {
-  return e instanceof Error ? e.message : "Something went wrong.";
+  return e instanceof Error ? e.message : marketCopy.somethingWentWrong;
 }
 
 export function useAsync<T>(fn: () => Promise<T>, deps: unknown[]): Async<T> {
@@ -157,7 +160,7 @@ export function MarketHeader({ accentSell = false }: { accentSell?: boolean }) {
           link that looks like a button wears the recipe's classes instead:
           one styling, either element.
         */
-        <nav className={styles.actions()} aria-label="Marketplace">
+        <nav className={styles.actions()} aria-label={marketCopy.marketplace}>
           <Link
             className={buttonStyles({
               variant: accentSell ? "primary" : "outline",
@@ -166,18 +169,18 @@ export function MarketHeader({ accentSell = false }: { accentSell?: boolean }) {
             to={paths.sell()}
           >
             <PlusCircle size={18} strokeWidth={1.75} aria-hidden="true" />
-            <span>Sell</span>
+            <span>{marketCopy.sell}</span>
           </Link>
           {auth.signedIn ? (
             <>
               <Link
                 className={buttonStyles({ variant: "quiet" })}
                 to={paths.me()}
-                aria-label="Account"
+                aria-label={marketCopy.account}
               >
                 <UserRound size={18} strokeWidth={1.75} aria-hidden="true" />
                 <span className={styles.label()} aria-hidden="true">
-                  Account
+                  {marketCopy.account}
                 </span>
               </Link>
               {auth.provider === "clerk" ? (
@@ -191,17 +194,17 @@ export function MarketHeader({ accentSell = false }: { accentSell?: boolean }) {
           ) : (
             <Button
               variant="quiet"
-              aria-label="Sign in"
+              aria-label={marketCopy.signIn}
               onClick={auth.signIn}
               disabled={auth.provider === "none" || !auth.loaded}
               title={
                 auth.provider === "none"
-                  ? "Sign-in is not available on this version of the site"
+                  ? marketCopy.signInIsNotAvailableOn
                   : undefined
               }
             >
               <LogIn size={18} strokeWidth={1.75} aria-hidden="true" />
-              <span className={styles.label()}>Sign in</span>
+              <span className={styles.label()}>{marketCopy.signIn}</span>
             </Button>
           )}
         </nav>
@@ -227,7 +230,7 @@ export function SellOnPhone() {
       to={paths.sell()}
     >
       <PlusCircle size={16} strokeWidth={1.75} aria-hidden="true" />
-      <span>Sell</span>
+      <span>{marketCopy.sell}</span>
     </Link>
   );
 }
@@ -290,7 +293,11 @@ export function Stars({
       potential={potential}
       size={size}
       inked
-      label={value == null ? "Not yet rated" : `${value} out of 5`}
+      label={
+        value == null
+          ? marketCopy.notYetRated
+          : say(marketCopy.valueOutOf5, { value })
+      }
     />
   );
 }
@@ -303,12 +310,19 @@ export function RatingPicker({
   onChange: (n: number) => void;
 }) {
   const [hover, setHover] = useState(0);
-  const labels = ["", "Poor", "Fair", "Good", "Very good", "Excellent"];
+  const labels = [
+    "",
+    marketCopy.poor,
+    marketCopy.fair,
+    marketCopy.good,
+    marketCopy.veryGood,
+    marketCopy.excellent,
+  ];
   return (
     <div
       className={ratingStyles().picker()}
       role="radiogroup"
-      aria-label="Rating"
+      aria-label={marketCopy.rating}
       onMouseLeave={() => setHover(0)}
     >
       {[1, 2, 3, 4, 5].map((n) => {
@@ -321,7 +335,11 @@ export function RatingPicker({
             size="md"
             role="radio"
             aria-checked={value === n}
-            aria-label={`${n} star${n === 1 ? "" : "s"}: ${labels[n]}`}
+            aria-label={say(marketCopy.nStarSMeaning, {
+              n,
+              s: n === 1 ? "" : "s",
+              meaning: labels[n],
+            })}
             // The mark says the rating, not the control: a radio is not a
             // toggle, so the box stays quiet.
             className={ratingStyles({ lit }).star()}
@@ -355,17 +373,20 @@ export function SellerRating({
 }) {
   const styles = ratingStyles();
   if (!seller.ratingCount)
-    return <span className={styles.quiet()}>No ratings yet</span>;
+    return <span className={styles.quiet()}>{marketCopy.noRatingsYet}</span>;
   return (
     <span className={styles.summary()}>
       <Stars value={seller.ratingAvg} size={size} />
       <span className={styles.figure()}>
         {seller.ratingAvg?.toFixed(1)}
         <span aria-hidden="true"> · </span>
-        <span className={sr()}> from </span>
+        <span className={sr()}> {marketCopy.from} </span>
         {/* The count says what it counts: a bare "· 1" beside the stars read as
             a second score. */}
-        {seller.ratingCount} review{seller.ratingCount === 1 ? "" : "s"}
+        {fill(marketCopy.ratingCountReview, {
+          ratingCount: seller.ratingCount,
+        })}
+        {seller.ratingCount === 1 ? "" : "s"}
       </span>
     </span>
   );
@@ -397,7 +418,7 @@ export function shortAge(iso: string, now = Date.now()): string {
 /** The age figure, with its words for a screen reader. */
 export function Age({
   iso,
-  prefix = "Listed",
+  prefix = marketCopy.listed,
 }: {
   iso: string;
   prefix?: string;
@@ -603,22 +624,23 @@ export function ListingCard({
         ) : (
           <span className={styles.noPhoto()}>
             <ImageIcon size={24} strokeWidth={1.5} aria-hidden="true" />
-            <span>No photo</span>
+            <span>{marketCopy.noPhoto}</span>
           </span>
         )}
         {showStatus && listing.status !== "active" ? (
           <Tag tone="glass" className={styles.badge()}>
-            {listing.status === "sold" ? "Sold" : "Removed"}
+            {listing.status === "sold" ? marketCopy.sold : marketCopy.removed}
           </Tag>
         ) : listing.saved && !hideSaved ? (
           <Tag tone="glass" className={styles.badge()}>
-            <Heart size={10} fill="currentColor" aria-hidden="true" /> Saved
+            <Heart size={10} fill="currentColor" aria-hidden="true" />{" "}
+            {marketCopy.saved}
           </Tag>
         ) : null}
         {listing.photos.length > 1 && (
           <Tag tone="glass" className={styles.count()}>
             <Camera size={11} strokeWidth={1.5} aria-hidden="true" />
-            <span className={styles.hidden()}>Photos:</span>{" "}
+            <span className={styles.hidden()}>{marketCopy.photos}</span>{" "}
             {listing.photos.length}
           </Tag>
         )}
@@ -626,12 +648,12 @@ export function ListingCard({
       <div className={styles.body()}>
         <div className={styles.head()}>
           <Price listing={listing} />
-          {fresh && <Tag data-fresh>new</Tag>}
+          {fresh && <Tag data-fresh>{marketCopy.new2}</Tag>}
         </div>
         <h3 className={styles.title()}>{listing.title}</h3>
         <span className={styles.where()}>
           <span className={styles.place()}>
-            <span className={styles.hidden()}>In </span>
+            <span className={styles.hidden()}>{marketCopy.inWord} </span>
             {listing.town && (
               <span className={styles.town()}>{listing.town}</span>
             )}
@@ -654,9 +676,13 @@ export function ListingCard({
             // never has: five stars beside "Fair" read as the item's own.
             <span
               className={styles.seller()}
-              title={`Seller rated ${listing.seller.ratingAvg?.toFixed(1)} from ${listing.seller.ratingCount} review${listing.seller.ratingCount === 1 ? "" : "s"}`}
+              title={say(marketCopy.sellerRatedRatingFromCountReview, {
+                rating: listing.seller.ratingAvg?.toFixed(1) ?? "",
+                count: listing.seller.ratingCount,
+                s: listing.seller.ratingCount === 1 ? "" : "s",
+              })}
             >
-              <span>Seller</span>
+              <span>{marketCopy.seller}</span>
               <Stars value={listing.seller.ratingAvg} size={9} />
             </span>
           )}
@@ -706,7 +732,7 @@ export function GridSkeleton({ count = 8 }: { count?: number }) {
     <div
       className={listingGridStyles()}
       aria-busy="true"
-      aria-label="Loading listings"
+      aria-label={marketCopy.loadingListings}
     >
       {Array.from({ length: count }, (_, i) => (
         <div key={i} className={styles.card()} aria-hidden="true">
@@ -803,7 +829,7 @@ export function PageSkeleton() {
         className: styles.skeleton(),
       })}
       aria-busy="true"
-      aria-label="Loading"
+      aria-label={marketCopy.loading}
     />
   );
 }
@@ -814,8 +840,8 @@ export function PageSkeleton() {
  * nothing to retry, so the way on is back to the listings.
  */
 export function NotFound({
-  title = "That page does not exist",
-  text = "The link may be old, or the listing may have been taken down.",
+  title = marketCopy.thatPageDoesNotExist,
+  text = marketCopy.theLinkMayBeOldOr,
 }: {
   title?: string;
   text?: string;
@@ -830,7 +856,7 @@ export function NotFound({
           to={paths.browse()}
           className={buttonStyles({ variant: "primary" })}
         >
-          Browse listings
+          {marketCopy.browseListings}
         </Link>
       }
     >
@@ -844,7 +870,7 @@ export function NotFound({
  * with the retry beside it.
  */
 export function LoadError({
-  title = "This could not be loaded",
+  title = marketCopy.thisCouldNotBeLoaded,
   message,
   onRetry,
 }: {
@@ -860,8 +886,8 @@ export function LoadError({
       action={
         onRetry && (
           <Button size="sm" onClick={onRetry}>
-            <RotateCw size={16} strokeWidth={1.75} aria-hidden="true" /> Try
-            again
+            <RotateCw size={16} strokeWidth={1.75} aria-hidden="true" />{" "}
+            {marketCopy.tryAgain}
           </Button>
         )
       }
@@ -879,7 +905,7 @@ export function LoadError({
  */
 export function BackLink({
   to = paths.browse(),
-  children = "All listings",
+  children = marketCopy.allListings,
 }: {
   to?: string;
   children?: ReactNode;
@@ -924,10 +950,10 @@ export function SaveButton({
         fill={saved ? "currentColor" : "none"}
         aria-hidden="true"
       />
-      {saved ? "Saved" : "Save"}
+      {saved ? marketCopy.saved : marketCopy.save}
     </Button>
   );
 }
 
 export const usePageTitle = (title: string) =>
-  useSitePageTitle(title, "Market");
+  useSitePageTitle(title, marketCopy.market);

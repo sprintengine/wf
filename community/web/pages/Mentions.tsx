@@ -17,6 +17,8 @@ import { ago } from "../components/ThreadRow";
 import { useMentions } from "../hooks";
 import { paths, routed } from "../router";
 import { keepRanges } from "../thread";
+import * as forumCopy from "../../../copy/forum";
+import { fill } from "../../../copy/fillNodes";
 
 export const mentionsStyles = tv({
   slots: {
@@ -61,11 +63,11 @@ export function mentionText(message: Pick<Message, "body" | "mentions">) {
 }
 
 export function Mentions() {
-  usePageTitle("Mentions", "Community");
+  usePageTitle(forumCopy.mentions, forumCopy.community);
   return (
     <>
-      <PageHead dateline={COMMUNITY} title="Mentions" />
-      <MembersOnly what="your mentions">
+      <PageHead dateline={COMMUNITY} title={forumCopy.mentions} />
+      <MembersOnly what={forumCopy.yourMentions}>
         <Mentioned />
       </MembersOnly>
     </>
@@ -88,7 +90,7 @@ export function MentionRow({ item, now }: { item: MentionItem; now?: Date }) {
       <span className={styles.main()}>
         <span className={styles.line()}>
           <span className={styles.strong()}>{message.author.displayName}</span>
-          {" mentioned you in "}
+          {forumCopy.mentionedYouIn2}
           <span className={styles.title()}>{keepRanges(thread.title)}</span>
         </span>
         <span className={styles.body()}>{mentionText(message)}</span>
@@ -126,17 +128,18 @@ function NoMentions() {
   }, [api]);
   return (
     <Empty
-      title="No mentions yet"
+      title={forumCopy.noMentionsYet}
       icon={<AtSign size={24} strokeWidth={1.75} />}
     >
       <p>
         {handle ? (
           <>
-            When someone writes <strong>@{handle}</strong> in a message, it is
-            listed here and the bell tells you.
+            {fill(forumCopy.whenSomeoneWritesHandleInA, {
+              handle: <strong>@{handle}</strong>,
+            })}
           </>
         ) : (
-          "When someone writes @ and your handle in a message, it is listed here and the bell tells you."
+          forumCopy.whenSomeoneWritesAndYourHandle
         )}
       </p>
     </Empty>
@@ -158,7 +161,7 @@ function Mentioned() {
             <Skeleton className={styles.short()} />
           </div>
         ))}
-        <span className={styles.hidden()}>Loading your mentions…</span>
+        <span className={styles.hidden()}>{forumCopy.loadingYourMentions}</span>
       </div>
     );
   if (state.status === "error")
@@ -166,10 +169,10 @@ function Mentioned() {
       <Notice
         level="warn"
         alert
-        title="We could not load your mentions"
+        title={forumCopy.weCouldNotLoadYourMentions}
         action={
           <Button size="sm" onClick={reload}>
-            Try again
+            {forumCopy.tryAgain}
           </Button>
         }
       >
@@ -187,7 +190,7 @@ function Mentioned() {
         ))}
       </ul>
       {state.more.status === "error" && (
-        <Notice level="warn" alert title="We could not load more mentions">
+        <Notice level="warn" alert title={forumCopy.weCouldNotLoadMoreMentions}>
           {state.more.message}
         </Notice>
       )}
@@ -199,10 +202,10 @@ function Mentioned() {
           onClick={loadMore}
         >
           {state.more.status === "loading"
-            ? "Loading…"
+            ? forumCopy.loading
             : state.more.status === "error"
-              ? "Try again"
-              : "Load more"}
+              ? forumCopy.tryAgain
+              : forumCopy.loadMore}
         </Button>
       )}
     </div>

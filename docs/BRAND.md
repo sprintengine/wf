@@ -58,6 +58,8 @@ rounded-surface`). A hairline (`border-line`) divides rows, and only
    stars, and there is no "steady wind alone", "past its run" or "reading".
    An error says what the rider can do, and its technical cause goes to the
    console.
+   The words live in `copy/`, one file for each part of the site, and new text
+   goes there too.
 
 ## Two themes
 

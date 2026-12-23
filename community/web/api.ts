@@ -35,6 +35,7 @@ import type {
   ThreadPage,
   ThreadView,
 } from "../shared/types";
+import * as forumCopy from "../../copy/forum";
 
 /**
  * What POST /uploads answers with: where the bytes go, and the key a message
@@ -59,10 +60,10 @@ function withQuery(path: string, params: Record<string, string | null>) {
 
 /** Why a message is reported. The note beside it is the reporter's own words. */
 export const REPORT_REASONS = [
-  { id: "spam", label: "Spam or selling" },
-  { id: "abuse", label: "Abusive or hateful" },
-  { id: "unsafe", label: "Dangerous advice" },
-  { id: "other", label: "Something else" },
+  { id: "spam", label: forumCopy.spamOrSelling },
+  { id: "abuse", label: forumCopy.abusiveOrHateful },
+  { id: "unsafe", label: forumCopy.dangerousAdvice },
+  { id: "other", label: forumCopy.somethingElse },
 ] as const;
 export type ReportReason = (typeof REPORT_REASONS)[number]["id"];
 
@@ -85,7 +86,7 @@ export class CommunityApi {
   constructor(getToken: () => Promise<string | null>) {
     this.settings = {
       prefix: "/api/community",
-      subject: "The community",
+      subject: forumCopy.theCommunity,
       getToken,
     };
   }
@@ -259,7 +260,7 @@ export class CommunityApi {
       contentType: image.blob.type,
       byteLength: image.blob.size,
     });
-    await sendBytes(slot, image.blob, "The photo upload failed. Try again.");
+    await sendBytes(slot, image.blob, forumCopy.thePhotoUploadFailedTryAgain);
     return { key: slot.key, blob: image.blob };
   }
 }

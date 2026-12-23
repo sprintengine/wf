@@ -1,4 +1,6 @@
 import { tv, type VariantProps } from "./tv";
+import * as commonCopy from "../copy/common";
+import { say } from "../copy/fill";
 
 /*
  * An hour's stars, as the chart draws them: solid for the stars that the hour
@@ -81,11 +83,14 @@ export function starsLabel(
   potential?: number,
   waves = false,
 ): string {
-  if (stars == null) return "No stars at night";
+  if (stars == null) return commonCopy.noStarsAtNight;
   const pot = Math.max(potential ?? stars, stars);
   return (
-    `${stars} of 5 ${waves ? "wave stars" : "stars"}` +
-    (pot > stars ? `, ${pot - stars} taken off` : "")
+    say(commonCopy.countOf5Stars, {
+      count: stars,
+      stars: waves ? commonCopy.waveStars : commonCopy.stars2,
+    }) +
+    (pot > stars ? say(commonCopy.countTakenOff, { count: pot - stars }) : "")
   );
 }
 

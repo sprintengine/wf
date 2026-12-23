@@ -31,6 +31,9 @@ import {
 } from "../hooks";
 import { TEAM_STARTS } from "../Rail";
 import { NEW_THREAD, TAG, paths, routed } from "../router";
+import * as forumCopy from "../../../copy/forum";
+import { fill } from "../../../copy/fillNodes";
+import { say } from "../../../copy/fill";
 
 export const channelStyles = tv({
   slots: {
@@ -98,12 +101,12 @@ export function Channel({
 }: ChannelProps) {
   const styles = channelStyles();
   const listed = findChannel(channels, slug);
-  usePageTitle(listed?.name ?? "Channel", "Community");
+  usePageTitle(listed?.name ?? forumCopy.channel, forumCopy.community);
 
   if (channels.status === "loading")
     return (
       <div className={styles.loading()} aria-busy="true">
-        <span className={styles.hidden()}>Loading the channel…</span>
+        <span className={styles.hidden()}>{forumCopy.loadingTheChannel}</span>
         <Skeleton className={styles.short()} />
         <Skeleton />
       </div>
@@ -111,21 +114,23 @@ export function Channel({
   // The rail beside this says what went wrong, and holds the way to try again.
   if (channels.status === "error")
     return (
-      <Notice level="warn" title="This channel could not be loaded">
-        Press Try again in the list of channels.
+      <Notice level="warn" title={forumCopy.thisChannelCouldNotBeLoaded}>
+        {forumCopy.pressTryAgainInTheList}
       </Notice>
     );
   if (!listed)
     return (
       <Empty
         as="h1"
-        title="That channel does not exist"
+        title={forumCopy.thatChannelDoesNotExist}
         icon={<Compass size={24} strokeWidth={1.75} />}
         actions={
-          <Button {...routed(paths.home())}>Back to the community</Button>
+          <Button {...routed(paths.home())}>
+            {forumCopy.backToTheCommunity}
+          </Button>
         }
       >
-        <p>The link may be old, or the channel may have been archived.</p>
+        <p>{forumCopy.theLinkMayBeOldOr2}</p>
       </Empty>
     );
   return (
@@ -186,7 +191,7 @@ function Listed({
       setFollowed(await api.followChannel(channel.slug, !channel.following));
     } catch (e) {
       setFailure(
-        e instanceof Error ? e.message : "That did not work. Try again.",
+        e instanceof Error ? e.message : forumCopy.thatDidNotWorkTryAgain,
       );
     } finally {
       setFollowing(false);
@@ -208,7 +213,9 @@ function Listed({
               {channel.postPolicy === "staff" && (
                 <span className={styles.policy()}>
                   <Lock size={12} strokeWidth={1.75} aria-hidden="true" />
-                  {TEAM_STARTS}; anyone can reply.
+                  {fill(forumCopy.teamStartsAnyoneCanReply, {
+                    teamStarts: TEAM_STARTS,
+                  })}
                 </span>
               )}
             </span>
@@ -230,7 +237,11 @@ function Listed({
               )}
               {/* Pressed says which; the words stay the same, as a toggle's do. */}
               <span>
-                Follow<span className={styles.followWhat()}> channel</span>
+                {forumCopy.follow}
+                <span className={styles.followWhat()}>
+                  {" "}
+                  {forumCopy.channel2}
+                </span>
               </span>
             </Button>
           )
@@ -240,7 +251,7 @@ function Listed({
       <TagPills slug={channel.slug} tags={channel.tags} current={tagId} />
       <ThreadList
         state={feed.state}
-        subject={`the threads in ${channel.name}`}
+        subject={say(forumCopy.theThreadsInName, { name: channel.name })}
         showChannel={false}
         pinnedLines
         onRetry={feed.reload}
@@ -248,32 +259,32 @@ function Listed({
         empty={
           tag ? (
             <Empty
-              title={`No threads tagged ${tag.label}`}
+              title={say(forumCopy.noThreadsTaggedLabel, { label: tag.label })}
               icon={<Tag size={24} strokeWidth={1.75} />}
               actions={
                 <Button {...routed(paths.channel(channel.slug))}>
-                  Show every thread
+                  {forumCopy.showEveryThread}
                 </Button>
               }
             />
           ) : (
             <Empty
-              title="No threads yet"
+              title={forumCopy.noThreadsYet}
               icon={<MessagesSquare size={24} strokeWidth={1.75} />}
               actions={
                 canStart && (
                   // Outlined: the view's filled New thread is the header's,
                   // or the floating one on a phone.
                   <Button {...routed(paths.newThread(channel.slug))}>
-                    Start the first one
+                    {forumCopy.startTheFirstOne}
                   </Button>
                 )
               }
             >
               <p>
                 {canStart
-                  ? "Nobody has posted here yet."
-                  : "When the site’s team posts here, it will show up first."}
+                  ? forumCopy.nobodyHasPostedHereYet
+                  : forumCopy.whenTheSitesTeamPostsHere}
               </p>
             </Empty>
           )

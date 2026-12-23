@@ -31,6 +31,8 @@
 // The rider's weight and wings never move a star.
 
 import type { StarsChoice } from "./lead.js";
+import * as forecastCopy from "../../copy/forecast.js";
+import { say } from "../../copy/fill.js";
 
 export interface WindBand {
   /** Too light below this: no stars. One star at it. */
@@ -395,11 +397,11 @@ export function noStarsWhy(
 ): string | null {
   switch (rating.session) {
     case "too-light":
-      return "too light";
+      return forecastCopy.tooLight;
     case "too-strong":
-      return "too strong";
+      return forecastCopy.tooStrong;
     case "too-gusty":
-      return "gusts over your limit";
+      return forecastCopy.gustsOverYourLimit;
     case "offshore":
       return "offshore";
     case "never-shore":
@@ -494,15 +496,15 @@ function session(windKn: number, band: WindBand): SessionKind {
 
 /** What each shore angle is like, said when it costs a star. */
 const SHORE_REASON: Record<ShoreAngle, string> = {
-  onshore: "Onshore wind: it is harder to get out through the waves.",
+  onshore: forecastCopy.onshoreWindItIsHarderTo,
   "cross-on": "Cross-onshore wind: it pushes you back towards the beach.",
-  cross: "Cross-shore wind: it blows along the beach.",
+  cross: forecastCopy.crossShoreWindItBlowsAlong,
   "cross-off": "Cross-offshore wind: it pushes you away from the beach.",
-  offshore:
-    "Offshore wind: it blows out to sea. We don't recommend going out in it.",
+  offshore: forecastCopy.offshoreWindItBlowsOutTo,
 };
 
-const starWord = (n: number) => `${n} star${n === 1 ? "" : "s"}`;
+const starWord = (n: number) =>
+  say(forecastCopy.nStarS, { n, s: n === 1 ? "" : "s" });
 
 /**
  * One hour, rated. Null when there is nothing to rate: no wind reading, or dark.
@@ -552,7 +554,7 @@ export function rateHour(
   const kind = session(mean, band);
   if (gustsOverLimit(hour.gustKn, rider))
     return none(kind === "too-strong" ? kind : "too-gusty", [
-      "The gusts are too strong for you.",
+      forecastCopy.theGustsAreTooStrongFor,
     ]);
 
   const wind = windStars(mean, band);
@@ -560,7 +562,7 @@ export function rateHour(
   const gust = gustStars(hour.gustKn, band);
   if (gust < wind && Math.round(gust) === 0)
     return none(kind === "too-strong" ? kind : "too-gusty", [
-      "The gusts are too strong for you.",
+      forecastCopy.theGustsAreTooStrongFor,
     ]);
   const afterGust = clamp(Math.round(Math.min(wind, gust)), 0, potential);
   const stars = Math.max(0, afterGust - cost);
@@ -568,7 +570,11 @@ export function rateHour(
 
   const reasons: string[] = [];
   if (lost.gusts)
-    reasons.push(`Strong gusts: ${starWord(lost.gusts)} taken off.`);
+    reasons.push(
+      say(forecastCopy.strongGustsGustsTakenOff, {
+        gusts: starWord(lost.gusts),
+      }),
+    );
   if (angle && lost.shore) reasons.push(SHORE_REASON[angle]);
 
   return {
@@ -621,8 +627,14 @@ export function bestWindow(
 export function starsText(
   rating: Pick<HourRating, "stars" | "potential">,
 ): string {
-  const solid = `${rating.stars} of 5 star${rating.stars === 1 ? "" : "s"}`;
+  const solid = say(forecastCopy.starsOf5StarS, {
+    stars: rating.stars,
+    s: rating.stars === 1 ? "" : "s",
+  });
   return rating.potential > rating.stars
-    ? `${solid}, ${rating.potential} possible`
+    ? say(forecastCopy.solidPotentialPossible, {
+        solid,
+        potential: rating.potential,
+      })
     : solid;
 }

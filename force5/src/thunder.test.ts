@@ -11,7 +11,7 @@ describe("thunderRisk", () => {
   it("is possible with enough CAPE under showers or rain, or a lot of it under any sky", () => {
     expect(thunderRisk(80, THUNDER_CAPE_WET)?.risk).toBe("possible");
     expect(thunderRisk(61, THUNDER_CAPE_WET + 200)?.why).toMatch(
-      /CAPE 500 J\/kg with slight rain/,
+      /CAPE 500 J\/kg with light rain/,
     );
     expect(thunderRisk(80, THUNDER_CAPE_WET - 1)?.risk).toBe("low");
     expect(thunderRisk(3, THUNDER_CAPE_WET + 200)?.risk).toBe("low");

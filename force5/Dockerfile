@@ -26,6 +26,7 @@ WORKDIR /src
 COPY force5/src/ force5/src/
 COPY force5/blend/ force5/blend/
 COPY src/ src/
+COPY copy/ copy/
 # The run layout the blend is published in (a run directory of spot squares).
 COPY scripts/runs.mjs scripts/runs.mjs
 # The wind blend, and the wave blend (force5/blend/waves.ts), the same way.

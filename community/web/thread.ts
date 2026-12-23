@@ -15,6 +15,8 @@ import {
 } from "../shared/types";
 import { MENTION_PATTERN } from "../shared/validate";
 import { parseInline, plainText } from "./body";
+import * as forumCopy from "../../copy/forum";
+import { say } from "../../copy/fill";
 
 // ---- the stream -------------------------------------------------------------
 
@@ -307,8 +309,8 @@ const plural = (n: number, one: string, many = `${one}s`) =>
 export function dayLabel(iso: string, now: Date): string {
   const then = new Date(iso);
   const days = daysBefore(then, now);
-  if (days <= 0) return "Today";
-  if (days === 1) return "Yesterday";
+  if (days <= 0) return forumCopy.today;
+  if (days === 1) return forumCopy.yesterday;
   if (days < 7) return WEEKDAYS[then.getDay()];
   const date = `${then.getDate()} ${MONTHS[then.getMonth()]}`;
   return then.getFullYear() === now.getFullYear()
@@ -328,9 +330,12 @@ export function messageTime(
   const ageMs = now.getTime() - then.getTime();
   // Within the hour a message is dated as its row in the list was, at both
   // widths: "4 min ago", never "4 minutes ago" here and "4 min" there.
-  if (ageMs < MINUTE) return { long: "just now", short: "just now" };
+  if (ageMs < MINUTE)
+    return { long: forumCopy.justNow2, short: forumCopy.justNow2 };
   if (ageMs < HOUR) {
-    const minutes = `${Math.floor(ageMs / MINUTE)} min ago`;
+    const minutes = say(forumCopy.minutesMinAgo, {
+      minutes: Math.floor(ageMs / MINUTE),
+    });
     return { long: minutes, short: minutes };
   }
   const days = daysBefore(then, now);
@@ -339,7 +344,10 @@ export function messageTime(
   if (days < 7) {
     const weekday = WEEKDAYS[then.getDay()];
     return {
-      long: `${days === 1 ? "Yesterday" : weekday} at ${at}`,
+      long: say(forumCopy.dayAtTime, {
+        day: days === 1 ? forumCopy.yesterday : weekday,
+        time: at,
+      }),
       short: `${weekday.slice(0, 3)} ${at}`,
     };
   }
@@ -347,7 +355,12 @@ export function messageTime(
     then.getFullYear() === now.getFullYear() ? "" : ` ${then.getFullYear()}`;
   const month = MONTHS[then.getMonth()];
   return {
-    long: `${then.getDate()} ${month}${year} at ${at}`,
+    long: say(forumCopy.dayMonthYearAtTime, {
+      day: then.getDate(),
+      month,
+      year,
+      time: at,
+    }),
     short: `${then.getDate()} ${month.slice(0, 3)}${year}`,
   };
 }
@@ -358,14 +371,26 @@ export function messageTime(
  */
 export function ago(iso: string, now: Date): string {
   const ageMs = Math.max(0, now.getTime() - Date.parse(iso));
-  if (ageMs < MINUTE) return "just now";
-  if (ageMs < HOUR) return `${Math.floor(ageMs / MINUTE)} min ago`;
-  if (ageMs < DAY) return `${Math.floor(ageMs / HOUR)} h ago`;
+  if (ageMs < MINUTE) return forumCopy.justNow2;
+  if (ageMs < HOUR)
+    return say(forumCopy.minutesMinAgo, {
+      minutes: Math.floor(ageMs / MINUTE),
+    });
+  if (ageMs < DAY)
+    return say(forumCopy.hoursHAgo, { hours: Math.floor(ageMs / HOUR) });
   const days = Math.floor(ageMs / DAY);
-  if (days < 7) return `${plural(days, "day")} ago`;
-  if (days < 30) return `${plural(Math.floor(days / 7), "week")} ago`;
-  if (days < 365) return `${plural(Math.floor(days / 30), "month")} ago`;
-  return `${plural(Math.floor(days / 365), "year")} ago`;
+  if (days < 7) return say(forumCopy.daysAgo, { days: plural(days, "day") });
+  if (days < 30)
+    return say(forumCopy.timeAgo, {
+      time: plural(Math.floor(days / 7), "week"),
+    });
+  if (days < 365)
+    return say(forumCopy.timeAgo, {
+      time: plural(Math.floor(days / 30), "month"),
+    });
+  return say(forumCopy.timeAgo, {
+    time: plural(Math.floor(days / 365), "year"),
+  });
 }
 
 /** The head's line: "24 replies · 9 riders", and "started 2 days ago" beside it. */
@@ -376,10 +401,12 @@ export function headMeta(
   const replies =
     thread.replyCount > 0
       ? plural(thread.replyCount, "reply", "replies")
-      : "No replies yet";
+      : forumCopy.noRepliesYet;
   return {
     counts: `${replies} · ${plural(thread.participantCount, "rider")}`,
-    started: `started ${ago(thread.createdAt, now)}`,
+    started: say(forumCopy.startedCreatedAt, {
+      createdAt: ago(thread.createdAt, now),
+    }),
   };
 }
 
@@ -515,7 +542,7 @@ export function firstLine(message: Pick<Message, "body" | "mentions">): string {
   const line = message.body.split("\n").find((l) => l.trim()) ?? "";
   return plainText(parseInline(line.trim()), (id) => {
     const member = message.mentions.find((m) => m.id === id);
-    return `@${member ? member.displayName : "member"}`;
+    return `@${member ? member.displayName : forumCopy.member}`;
   });
 }
 

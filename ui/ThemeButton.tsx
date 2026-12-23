@@ -8,6 +8,7 @@ import { Moon, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
 import { THEME_EVENT, currentTheme, toggleTheme } from "../shared/web/theme";
 import { Button } from "./Button";
+import * as commonCopy from "../copy/common";
 
 export function ThemeButton({ className }: { className?: string }) {
   const [dark, setDark] = useState(() => currentTheme() === "dark");
@@ -20,8 +21,8 @@ export function ThemeButton({ className }: { className?: string }) {
     <Button
       icon
       className={className}
-      aria-label={dark ? "Light mode" : "Dark mode"}
-      title={dark ? "Light mode" : "Dark mode"}
+      aria-label={dark ? commonCopy.lightMode : commonCopy.darkMode}
+      title={dark ? commonCopy.lightMode : commonCopy.darkMode}
       onClick={toggleTheme}
       data-theme-button
     >

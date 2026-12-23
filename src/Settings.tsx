@@ -108,6 +108,8 @@ import {
   withUpwind,
   type Draft,
 } from "./settingsDraft";
+import * as settingsCopy from "../copy/settings";
+import { say } from "../copy/fill";
 
 /**
  * The parts that are pictures, each a heading and one line that says how to
@@ -116,19 +118,19 @@ import {
  */
 const PARTS = {
   wind: {
-    title: "Wind strength",
-    help: "Drag the circles to where the wind gets too light and too strong for you. The stars below show how good each wind speed is for you.",
+    title: settingsCopy.windStrength,
+    help: settingsCopy.dragTheCirclesToWhereThe,
   },
   shore: {
-    title: "Wind direction",
-    help: "Drag a dot towards the middle to give that wind direction fewer stars.",
+    title: settingsCopy.windDirection,
+    help: settingsCopy.dragADotTowardsTheMiddle,
   },
   upwind: {
-    title: "Riding upwind",
-    help: "This shows where you can ride on the map. It does not change your stars. Drag the circles to change it.",
+    title: settingsCopy.ridingUpwind,
+    help: settingsCopy.thisShowsWhereYouCanRide,
   },
   blend: {
-    title: "Models to compare",
+    title: settingsCopy.modelsToCompare,
     help: null,
   },
 } as const;
@@ -142,18 +144,18 @@ const SHORE_ORDER: readonly DirectionKey[] = [
   "offshore",
 ];
 const DIRECTION_NAME: Record<DirectionKey, string> = {
-  onshore: "Onshore",
-  crossOn: "Cross-onshore",
-  cross: "Cross-shore",
-  crossOff: "Cross-offshore",
-  offshore: "Offshore",
+  onshore: settingsCopy.onshore,
+  crossOn: settingsCopy.crossOnshore,
+  cross: settingsCopy.crossShore,
+  crossOff: settingsCopy.crossOffshore,
+  offshore: settingsCopy.offshore,
 };
 const DIRECTION_LINE: Record<DirectionKey, string> = {
-  onshore: "Blows straight onto the beach. Choppy, but it brings you back.",
-  crossOn: "Blows in at an angle. The easiest wind to learn in.",
-  cross: "Blows along the beach. Good for most riders.",
-  crossOff: "Blows out at an angle. You drift away from the beach.",
-  offshore: "Blows out to sea. We don't recommend going out in it.",
+  onshore: settingsCopy.blowsStraightOntoTheBeachChoppy,
+  crossOn: settingsCopy.blowsInAtAnAngleThe,
+  cross: settingsCopy.blowsAlongTheBeachGoodFor,
+  crossOff: settingsCopy.blowsOutAtAnAngleYou,
+  offshore: settingsCopy.blowsOutToSeaWeDont,
 };
 /** The picture's names, at the end of each spoke. */
 const DIRECTION_SHORT: Record<DirectionKey, string> = {
@@ -211,7 +213,7 @@ export default function Settings({
       className="st-reset"
       onClick={() => setDraft(resetToOurs(draft))}
     >
-      Reset to ours
+      {settingsCopy.resetToOurs}
     </Button>
   );
   const save = (
@@ -220,7 +222,7 @@ export default function Settings({
       size={phone ? "sm" : undefined}
       onClick={() => onSave(applyDraft(prefs, draft))}
     >
-      Save
+      {settingsCopy.save}
     </Button>
   );
 
@@ -228,7 +230,7 @@ export default function Settings({
     <Dialog
       open={open}
       size="wide"
-      title="Settings"
+      title={settingsCopy.settings}
       className="st"
       onClose={onClose}
       aside={phone ? save : undefined}
@@ -246,7 +248,7 @@ export default function Settings({
         <section
           className="st-part is-list"
           data-part="list"
-          aria-label="Settings"
+          aria-label={settingsCopy.settings}
         >
           <Appearance />
           <ListPart draft={draft} setDraft={setDraft} unit={unit} />
@@ -346,7 +348,7 @@ const APPEARANCE = [
     label: (
       <>
         <Sun size={15} strokeWidth={1.75} aria-hidden="true" />
-        Light
+        {settingsCopy.light}
       </>
     ),
   },
@@ -355,11 +357,11 @@ const APPEARANCE = [
     label: (
       <>
         <Moon size={15} strokeWidth={1.75} aria-hidden="true" />
-        Dark
+        {settingsCopy.dark}
       </>
     ),
   },
-  { value: "system", label: "Auto" },
+  { value: "system", label: settingsCopy.auto },
 ] as const;
 
 /**
@@ -376,7 +378,7 @@ function Appearance() {
   }, []);
   return (
     <Segmented
-      aria-label="Appearance"
+      aria-label={settingsCopy.appearance}
       full
       options={APPEARANCE}
       value={choice}
@@ -398,8 +400,8 @@ const WAVE_UNIT_NAMES = Object.fromEntries(
   WAVE_UNITS.map((u) => [u.id, u.name]),
 ) as Record<WaveUnits, string>;
 const HOURS_NAMES: Record<NightHours, string> = {
-  show: "Day and night",
-  hide: "Daylight only",
+  show: settingsCopy.dayAndNight,
+  hide: settingsCopy.daylightOnly,
 };
 
 /** The wave model choice's default: the finest model at each hour. */
@@ -423,16 +425,16 @@ function ListPart({ draft, setDraft, unit }: PartProps & { unit: UnitScale }) {
     STARS_CHOICES.map((id) => [id, modelName(id)]),
   ) as Record<string, string>;
   const waves = {
-    [FINEST_WAVES]: "Most detailed",
-    [WAVE_BLEND]: "Blend",
+    [FINEST_WAVES]: settingsCopy.mostDetailed,
+    [WAVE_BLEND]: settingsCopy.blend,
     ...Object.fromEntries(waveChoices().map((entry) => [entry.id, entry.name])),
   } as Record<string, string>;
   return (
     <>
       <SettingRows className="st-list">
         <SettingRow
-          name="Weight"
-          note="For the wing size we suggest."
+          name={settingsCopy.weight}
+          note={settingsCopy.forTheWingSizeWeSuggest}
           data-setting="weight"
         >
           <span className="st-stepper">
@@ -440,7 +442,7 @@ function ListPart({ draft, setDraft, unit }: PartProps & { unit: UnitScale }) {
               variant="outline"
               size="sm"
               icon
-              aria-label="Lighter"
+              aria-label={settingsCopy.lighter}
               onClick={() =>
                 setDraft({ ...draft, weightKg: Math.max(40, weight - 5) })
               }
@@ -455,7 +457,7 @@ function ListPart({ draft, setDraft, unit }: PartProps & { unit: UnitScale }) {
               variant="outline"
               size="sm"
               icon
-              aria-label="Heavier"
+              aria-label={settingsCopy.heavier}
               onClick={() =>
                 setDraft({ ...draft, weightKg: Math.min(140, weight + 5) })
               }
@@ -464,17 +466,17 @@ function ListPart({ draft, setDraft, unit }: PartProps & { unit: UnitScale }) {
             </Button>
           </span>
         </SettingRow>
-        <SettingRow name="Wind speed" data-setting="units">
+        <SettingRow name={settingsCopy.windSpeed} data-setting="units">
           <SettingChoice<Units>
-            name="Wind speed"
+            name={settingsCopy.windSpeed}
             value={draft.units}
             names={UNIT_NAMES}
             onChange={(units) => setDraft(inUnits({ ...draft, units }))}
           />
         </SettingRow>
-        <SettingRow name="Wave height" data-setting="wave-units">
+        <SettingRow name={settingsCopy.waveHeight} data-setting="wave-units">
           <SettingChoice<WaveUnits>
-            name="Wave height"
+            name={settingsCopy.waveHeight}
             value={draft.waveUnits}
             names={WAVE_UNIT_NAMES}
             onChange={(waveUnits) => setDraft({ ...draft, waveUnits })}
@@ -483,28 +485,33 @@ function ListPart({ draft, setDraft, unit }: PartProps & { unit: UnitScale }) {
         {/* Everywhere the forecast's hours are drawn: the chart's scrub bar,
             the spot page's graph and the spot finder's days
             (shared/web/afterDark.ts). */}
-        <SettingRow name="Hours" data-setting="hours">
+        <SettingRow name={settingsCopy.hours} data-setting="hours">
           <SettingChoice<NightHours>
-            name="Hours"
+            name={settingsCopy.hours}
             value={draft.nightHours}
             names={HOURS_NAMES}
             onChange={(nightHours) => setDraft({ ...draft, nightHours })}
           />
         </SettingRow>
         <SettingRow
-          name="Model"
+          name={settingsCopy.model}
           note={
             draft.model === BLEND_MODEL
-              ? `An average of all the forecast models. The map shows ${modelName(DEFAULT_MODEL)}.`
+              ? say(settingsCopy.anAverageOfAllTheForecast, {
+                  defaultModel: modelName(DEFAULT_MODEL),
+                })
               : draft.model === FALLBACK_MODEL
                 ? `${modelEntry(draft.model)?.detail}.`
-                : `${modelEntry(draft.model)?.detail}, then ${modelName(FALLBACK_MODEL)} for later days.`
+                : say(settingsCopy.detailThenFallbackModelForLaterDays, {
+                    detail: modelEntry(draft.model)?.detail ?? "",
+                    fallbackModel: modelName(FALLBACK_MODEL),
+                  })
           }
           noteProps={{ "data-model-detail": true }}
           data-setting="model"
         >
           <SettingChoice
-            name="Model"
+            name={settingsCopy.model}
             value={draft.model}
             names={models}
             onChange={(model) => setDraft({ ...draft, model })}
@@ -513,19 +520,21 @@ function ListPart({ draft, setDraft, unit }: PartProps & { unit: UnitScale }) {
         {/* The spot page's waves: one model's own at each hour, the blend
             beside them (spot/web/report/blends.ts). */}
         <SettingRow
-          name="Wave model"
+          name={settingsCopy.waveModel}
           note={
             draft.waveModel === WAVE_BLEND
-              ? "The middle value of all the wave forecasts."
+              ? settingsCopy.theMiddleValueOfAllThe
               : draft.waveModel
-                ? `${modelEntry(draft.waveModel)?.detail}, then another model for later days.`
-                : "We pick the most detailed wave forecast for each day."
+                ? say(settingsCopy.detailThenAnotherModelForLater, {
+                    detail: modelEntry(draft.waveModel)?.detail ?? "",
+                  })
+                : settingsCopy.wePickTheMostDetailedWave
           }
           noteProps={{ "data-wave-model-detail": true }}
           data-setting="wave-model"
         >
           <SettingChoice
-            name="Wave model"
+            name={settingsCopy.waveModel}
             value={draft.waveModel ?? FINEST_WAVES}
             names={waves}
             onChange={(id) =>
@@ -540,7 +549,7 @@ function ListPart({ draft, setDraft, unit }: PartProps & { unit: UnitScale }) {
       </SettingRows>
       {unit.force && (
         // The old charts' notation, with the knots each force runs over.
-        <ul className="st-bf-key" aria-label="The forces in knots">
+        <ul className="st-bf-key" aria-label={settingsCopy.theForcesInKnots}>
           {Array.from({ length: 10 }, (_, i) => i + 1).map((force) => (
             <li key={force}>
               <BeaufortGlyph force={force} size={16} />
@@ -572,8 +581,8 @@ const TICK: Record<Units, number> = {
   bft: 1,
 };
 const HANDLE_NAMES = {
-  min: "Too light below",
-  max: "Too strong in gusts above",
+  min: settingsCopy.tooLightBelow,
+  max: settingsCopy.tooStrongInGustsAbove,
 } as const;
 /** The chart's star, a five-point at radius 5 round the origin. */
 const STAR_PATH =
@@ -699,16 +708,16 @@ function WindRange({
         />
       </div>
       <span className="st-rlab" ref={light} style={{ left: lightLeft }}>
-        Too light
+        {settingsCopy.tooLight}
       </span>
       <span
         className="st-rlab is-mid"
         style={{ left: (x(wind.sweetLow) + x(wind.sweetHigh)) / 2 }}
       >
-        Sweet spot
+        {settingsCopy.sweetSpot}
       </span>
       <span className="st-rlab is-top" ref={much} style={{ left: muchLeft }}>
-        Too strong in gusts
+        {settingsCopy.tooStrongInGusts}
       </span>
       {WIND_ENDS.map((key) => {
         const v = wind[key];
@@ -757,7 +766,12 @@ function WindRange({
         className="st-strip"
         data-star-strip
         role="img"
-        aria-label={`Your stars for each wind speed: none below ${said(wind.min, unit)}, five from ${said(wind.sweetLow, unit)} to ${said(wind.sweetHigh, unit)}, none past ${said(wind.max - 3, unit)}.`}
+        aria-label={say(settingsCopy.yourStarsForEachWindSpeed, {
+          lowest: said(wind.min, unit),
+          fiveFrom: said(wind.sweetLow, unit),
+          fiveTo: said(wind.sweetHigh, unit),
+          highest: said(wind.max - 3, unit),
+        })}
       >
         <svg className="st-strip-star" viewBox="-5.5 -5.5 11 11" aria-hidden>
           <path d={STAR_PATH} />
@@ -784,7 +798,7 @@ function WindRange({
             visibility: noneFits ? undefined : "hidden",
           }}
         >
-          no stars above this
+          {settingsCopy.noStarsAboveThis}
         </span>
       </div>
       <div className="st-ticks" aria-hidden="true">
@@ -929,7 +943,7 @@ function ShoreWeb({
       className="st-web"
       viewBox="-158 -140 316 284"
       role="group"
-      aria-label="Stars by wind direction"
+      aria-label={settingsCopy.starsByWindDirection}
       onPointerMove={move}
       onPointerUp={stop}
       onPointerCancel={stop}
@@ -939,10 +953,10 @@ function ShoreWeb({
       <rect className="st-web-land" x="-158" y="0" width="316" height="144" />
       <line className="st-web-beach" x1="-158" x2="158" y1="0" y2="0" />
       <text className="st-web-word" x="-150" y="-128">
-        Sea
+        {settingsCopy.sea}
       </text>
       <text className="st-web-word" x="-150" y="124">
-        Land
+        {settingsCopy.land}
       </text>
       <circle className="st-web-rim" r={R} />
       {[1, 2, 3, 4].map((n) => (
@@ -1002,7 +1016,9 @@ function ShoreWeb({
             data-dot={key}
             tabIndex={lock ? -1 : 0}
             role="slider"
-            aria-label={`${DIRECTION_NAME[key]}: stars taken off`}
+            aria-label={say(settingsCopy.directionStarsTakenOff, {
+              direction: DIRECTION_NAME[key],
+            })}
             aria-valuemin={0}
             aria-valuemax={NEVER}
             aria-valuenow={off[key]}
@@ -1040,7 +1056,7 @@ function ShoreWeb({
         );
       })}
       <text className="st-web-word" x="0" y="138" textAnchor="middle">
-        Arrows show which way the wind blows
+        {settingsCopy.arrowsShowWhichWayTheWind}
       </text>
     </svg>
   );
@@ -1056,15 +1072,15 @@ function ShoreWeb({
 const UP_ANSWERS = [
   {
     into: 0,
-    name: "Not yet",
-    line: "I can ride across the wind without losing ground.",
+    name: settingsCopy.notYet,
+    line: settingsCopy.iCanRideAcrossTheWind,
   },
   {
     into: 5,
-    name: "A little",
-    line: "I can gain a little ground into the wind.",
+    name: settingsCopy.aLittle,
+    line: settingsCopy.iCanGainALittleGround,
   },
-  { into: 20, name: "Yes", line: "I can ride upwind with no trouble." },
+  { into: 20, name: settingsCopy.yes, line: settingsCopy.iCanRideUpwindWithNo },
 ] as const;
 
 /** The upwind picture's frame: the board at the middle, the wind from the top. */
@@ -1246,16 +1262,16 @@ function UpwindPart({ draft, setDraft }: PartProps) {
         y={(y + (wide ? 3 : -8)).toFixed(1)}
         textAnchor="middle"
       >
-        Ride
+        {settingsCopy.ride}
       </text>
     );
   };
   const answer = UP_ANSWERS.find((a) => a.into === into);
   return (
     <>
-      <span className="st-kick st-ask">Can you ride upwind?</span>
+      <span className="st-kick st-ask">{settingsCopy.canYouRideUpwind}</span>
       <Segmented<string>
-        aria-label="Can you ride upwind?"
+        aria-label={settingsCopy.canYouRideUpwind}
         className="st-up-answers"
         options={UP_ANSWERS.map((a) => ({
           value: String(a.into),
@@ -1265,7 +1281,7 @@ function UpwindPart({ draft, setDraft }: PartProps) {
         onChange={(value) => setDraft(withUpwind(draft, Number(value)))}
       />
       <p className="st-answer" data-answer>
-        {answer?.line ?? "Set by the sliders below."}
+        {answer?.line ?? settingsCopy.setByTheSlidersBelow}
       </p>
       <div className="st-up">
         <svg
@@ -1273,7 +1289,7 @@ function UpwindPart({ draft, setDraft }: PartProps) {
           className="st-up-pic"
           viewBox={`${UP.vx} 0 ${UP.vw} ${UP.vh}`}
           role="group"
-          aria-label="Your courses across the wind"
+          aria-label={settingsCopy.yourCoursesAcrossTheWind}
         >
           <defs>
             <pattern
@@ -1314,10 +1330,10 @@ function UpwindPart({ draft, setDraft }: PartProps) {
           {/* Clear of the handles' rings, which stand on the line when the
             rider rides straight across. */}
           <text className="st-lab" x={cx + r + 22} y={cy + 3}>
-            Across
+            {settingsCopy.across}
           </text>
           <text className="st-lab" x={cx - r - 22} y={cy + 3} textAnchor="end">
-            Across
+            {settingsCopy.across}
           </text>
           <text
             className="st-lab is-strong"
@@ -1325,7 +1341,7 @@ function UpwindPart({ draft, setDraft }: PartProps) {
             y={cy - r * 0.62}
             textAnchor="middle"
           >
-            Can&rsquo;t ride here
+            {settingsCopy.cantRideHere}
           </text>
           {rideLabel(1)}
           {rideLabel(-1)}
@@ -1335,7 +1351,7 @@ function UpwindPart({ draft, setDraft }: PartProps) {
             y={cy + r * 0.55}
             textAnchor="middle"
           >
-            Drift
+            {settingsCopy.drift}
           </text>
           <text
             className="st-lab"
@@ -1343,7 +1359,7 @@ function UpwindPart({ draft, setDraft }: PartProps) {
             y={cy + r * 0.55 + 12}
             textAnchor="middle"
           >
-            You lose ground
+            {settingsCopy.youLoseGround}
           </text>
           {angle(1)}
           {angle(-1)}
@@ -1353,7 +1369,7 @@ function UpwindPart({ draft, setDraft }: PartProps) {
             d={`M${cx - 6} ${cy - r - 14}L${cx + 6} ${cy - r - 14}L${cx} ${cy - r - 3}Z`}
           />
           <text className="st-lab is-strong" x={cx + 10} y="18">
-            Wind
+            {settingsCopy.wind}
           </text>
           <path
             className="st-up-board"
@@ -1367,11 +1383,11 @@ function UpwindPart({ draft, setDraft }: PartProps) {
         <div className="st-angles">
           <div className="st-into" data-upwind>
             <output>{into}°</output>
-            <span>upwind</span>
+            <span>{settingsCopy.upwind}</span>
           </div>
           <div className="st-into is-down" data-downwind>
             <output>{down}°</output>
-            <span>downwind</span>
+            <span>{settingsCopy.downwind}</span>
           </div>
         </div>
       </div>
@@ -1391,7 +1407,11 @@ function BlendPart({
     (entry) => entry.planned && entry.kind === "wind",
   );
   return (
-    <ul className="st-models" role="group" aria-label="Models to compare">
+    <ul
+      className="st-models"
+      role="group"
+      aria-label={settingsCopy.modelsToCompare}
+    >
       {models.map((model) => (
         <li key={model.id}>
           <Checkbox
@@ -1408,7 +1428,9 @@ function BlendPart({
               style={{ background: modelHue(model.id).wind }}
             />
             {model.entry.name}
-            <small>{model.available ? model.entry.detail : "no data"}</small>
+            <small>
+              {model.available ? model.entry.detail : settingsCopy.noData}
+            </small>
           </Checkbox>
         </li>
       ))}
@@ -1421,7 +1443,7 @@ function BlendPart({
               style={{ background: modelHue(entry.id).wind }}
             />
             {entry.name}
-            <small>coming</small>
+            <small>{settingsCopy.coming}</small>
           </Checkbox>
         </li>
       ))}

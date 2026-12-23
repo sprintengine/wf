@@ -9,6 +9,7 @@
  * `opacity`, so the browser moves it without laying the page out again.
  */
 import { OURS, windStars, type WindBand } from "../../force5/src/stars";
+import * as landingCopy from "../../copy/landing";
 
 type Wait = (ms: number, pass: number) => Promise<void>;
 interface Scene {
@@ -108,31 +109,31 @@ const TOUR: readonly {
     img: "phone-chart",
     box: [30, 573, 110, 38],
     y: 436,
-    text: "Forecasts from ECMWF, HARMONIE, ICON-EU and GFS, all free.",
+    text: landingCopy.forecastsFromECMWFHARMONIEICONEU,
   },
   {
     img: "phone-map",
     box: [8, 583, 374, 48],
     y: 446,
-    text: "Wind, waves, weather and tide, on one map of Ireland.",
+    text: landingCopy.windWavesWeatherAndTideOn,
   },
   {
     img: "phone-list",
     box: [8, 120, 374, 166],
     y: 318,
-    text: "Stars show you the best times to go, at every spot.",
+    text: landingCopy.starsShowYouTheBestTimes,
   },
   {
     img: "phone-spot",
     box: [8, 148, 374, 136],
     y: 316,
-    text: "Fifteen days ahead, with the next good window found for you.",
+    text: landingCopy.fifteenDaysAheadWithTheNext,
   },
   {
     img: "phone-models",
     box: [10, 356, 370, 56],
     y: 446,
-    text: "Compare different forecasts for every spot.",
+    text: landingCopy.compareDifferentForecastsForEverySpot,
   },
 ];
 
@@ -270,11 +271,11 @@ function laptop(root: HTMLElement) {
 
 /** The example's spots, and the wind at each at the hour shown, in knots. */
 const SPOTS: readonly (readonly [string, string, number])[] = [
-  ["Keel Beach", "Co. Mayo", 24],
-  ["Bertra Beach", "Co. Mayo", 19],
-  ["Dollymount", "Co. Dublin", 15],
-  ["Tullan Strand", "Co. Donegal", 13],
-  ["Rusheen Bay", "Co. Galway", 11],
+  [landingCopy.keelBeach, landingCopy.coMayo, 24],
+  [landingCopy.bertraBeach, landingCopy.coMayo, 19],
+  [landingCopy.dollymount, landingCopy.coDublin, 15],
+  [landingCopy.tullanStrand, landingCopy.coDonegal, 13],
+  [landingCopy.rusheenBay, landingCopy.coGalway, 11],
 ];
 /** The track's span, in knots. */
 const TRACK = 50;

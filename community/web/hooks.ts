@@ -18,6 +18,7 @@ import type {
   ThreadPage,
 } from "../shared/types";
 import { ApiRequestError, useApi, type CommunityApi } from "./api";
+import * as forumCopy from "../../copy/forum";
 
 /** A category and its channels, as the rail draws them. */
 export interface RailGroup {
@@ -97,7 +98,7 @@ export function useChannels(): { state: ChannelsState; reload: () => void } {
             message:
               error instanceof Error
                 ? error.message
-                : "The channels could not be loaded.",
+                : forumCopy.theChannelsCouldNotBeLoaded2,
           });
       },
     );
@@ -362,8 +363,8 @@ export function usePaged<T>(
 }
 
 const THREAD_WORDS: PagedWords = {
-  failed: "The threads could not be loaded.",
-  moreFailed: "More threads could not be loaded.",
+  failed: forumCopy.theThreadsCouldNotBeLoaded,
+  moreFailed: forumCopy.moreThreadsCouldNotBeLoaded,
 };
 
 /**
@@ -388,8 +389,8 @@ export function useThreadFeed(
 }
 
 const MENTION_WORDS: PagedWords = {
-  failed: "Your mentions could not be loaded.",
-  moreFailed: "More mentions could not be loaded.",
+  failed: forumCopy.yourMentionsCouldNotBeLoaded,
+  moreFailed: forumCopy.moreMentionsCouldNotBeLoaded,
 };
 
 /** The messages that name the member, newest first. */
@@ -404,8 +405,8 @@ export function useMentions(enabled: boolean) {
 }
 
 const NOTIFICATION_WORDS: PagedWords = {
-  failed: "Your notifications could not be loaded.",
-  moreFailed: "More notifications could not be loaded.",
+  failed: forumCopy.yourNotificationsCouldNotBeLoaded2,
+  moreFailed: forumCopy.moreNotificationsCouldNotBeLoaded,
 };
 
 /**
@@ -482,7 +483,7 @@ export function useBell(
         onCount,
         onRefused: (error) => {
           if (!ids)
-            setFailure(messageOf(error, "That did not work. Try again."));
+            setFailure(messageOf(error, forumCopy.thatDidNotWorkTryAgain));
           reload();
         },
       });
@@ -540,7 +541,10 @@ export function useMember(handle: string): {
             ? { status: "missing" }
             : {
                 status: "error",
-                message: messageOf(error, "This profile could not be loaded."),
+                message: messageOf(
+                  error,
+                  forumCopy.thisProfileCouldNotBeLoaded,
+                ),
               },
         );
       },

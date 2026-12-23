@@ -116,6 +116,9 @@ import {
   pairStation,
   type WindStation,
 } from "../../force5/src/windObs";
+import * as finderCopy from "../../copy/finder";
+import { fill } from "../../copy/fillNodes";
+import { say } from "../../copy/fill";
 
 /** How long the list rests after a scroll before its cards in view are read. */
 export const SCROLL_SETTLE_MS = 150;
@@ -178,10 +181,10 @@ const styles = tv({
 
 /** The fewest stars a place is to have on the day shown, as chips. */
 const FEWEST = [
-  { value: 0, label: "Any stars" },
-  { value: 3, label: "3+ stars" },
-  { value: 4, label: "4+ stars" },
-  { value: 5, label: "5 stars" },
+  { value: 0, label: finderCopy.anyStars },
+  { value: 3, label: finderCopy.n3Stars },
+  { value: 4, label: finderCopy.n4Stars },
+  { value: 5, label: finderCopy.n5Stars },
 ] as const;
 
 export interface FinderProps {
@@ -601,13 +604,13 @@ export default function SpotFinder(props: FinderProps) {
           {/* The page's one heading, for a screen reader: the eye has the
               day's row and the cards. A crawler reads its own, in #crawl
               (mcp/pages/crawl.ts). */}
-          <h1 className="sr-only">Wing foil forecast Ireland</h1>
+          <h1 className="sr-only">{finderCopy.wingFoilForecastIreland}</h1>
           <p className="sr-only" id={headId} data-finder-heading>
             {heart
-              ? "Favourites"
+              ? finderCopy.favourites
               : following
-                ? "Spots in view"
-                : "Spots near you"}
+                ? finderCopy.spotsInView
+                : finderCopy.spotsNearYou}
           </p>
           <div className={s.head()}>
             <DaySteps dates={dates} day={day} now={now} onDay={chooseDay} />
@@ -615,9 +618,11 @@ export default function SpotFinder(props: FinderProps) {
               variant="quiet"
               icon
               pressed={heart}
-              aria-label="Favourites"
+              aria-label={finderCopy.favourites}
               title={
-                heart ? "Show the spots on the map" : "Show your favourites"
+                heart
+                  ? finderCopy.showTheSpotsOnTheMap
+                  : finderCopy.showYourFavourites
               }
               onClick={() => chooseScope(heart ? "near" : "favourites")}
               data-finder-heart
@@ -632,7 +637,7 @@ export default function SpotFinder(props: FinderProps) {
             <Button
               variant="quiet"
               icon
-              aria-label={narrowing ? "Filter, on" : "Filter"}
+              aria-label={narrowing ? finderCopy.filterOn : finderCopy.filter}
               aria-haspopup="dialog"
               className={s.filter()}
               onClick={() => setFiltering(true)}
@@ -649,7 +654,7 @@ export default function SpotFinder(props: FinderProps) {
           </div>
           <Dialog
             open={filtering}
-            title="Filter"
+            title={finderCopy.filter}
             onClose={() => setFiltering(false)}
             actions={
               <>
@@ -659,18 +664,20 @@ export default function SpotFinder(props: FinderProps) {
                     onClick={clearNarrowing}
                     data-finder-clear
                   >
-                    Clear
+                    {finderCopy.clear}
                   </Button>
                 )}
                 <Button variant="primary" onClick={() => setFiltering(false)}>
-                  Done
+                  {finderCopy.done}
                 </Button>
               </>
             }
           >
             <div className={s.filters()} data-finder-filters>
               <fieldset className={s.group()}>
-                <legend className={s.groupName()}>Stars {onTheDay}</legend>
+                <legend className={s.groupName()}>
+                  {fill(finderCopy.starsOnTheDay, { onTheDay })}
+                </legend>
                 <div className={s.filterRow()}>
                   {FEWEST.map((choice) => (
                     <Chip
@@ -685,24 +692,26 @@ export default function SpotFinder(props: FinderProps) {
                 </div>
               </fieldset>
               <div className={s.group()}>
-                <p className={s.groupName()}>Sort</p>
+                <p className={s.groupName()}>{finderCopy.sort}</p>
                 <Segmented
-                  aria-label="Order"
+                  aria-label={finderCopy.order}
                   options={[
-                    { value: "best", label: "Best first" },
+                    { value: "best", label: finderCopy.bestFirst },
                     ...(known
-                      ? [{ value: "near" as const, label: "Nearest" }]
+                      ? [{ value: "near" as const, label: finderCopy.nearest }]
                       : []),
-                    { value: "name", label: "A to Z" },
+                    { value: "name", label: finderCopy.aToZ },
                   ]}
                   value={ordered}
                   onChange={setOrder}
                 />
               </div>
               <div className={s.group()}>
-                <p className={s.groupName()}>Forecast model for the stars</p>
+                <p className={s.groupName()}>
+                  {finderCopy.forecastModelForTheStars}
+                </p>
                 <Segmented
-                  aria-label="Forecast model for the stars"
+                  aria-label={finderCopy.forecastModelForTheStars}
                   options={STARS_CHOICES.map((id) => ({
                     value: id,
                     label: modelName(id),
@@ -776,12 +785,17 @@ export default function SpotFinder(props: FinderProps) {
               </ul>
               {total > ranked.length && (
                 <p className={s.more()} data-finder-more>
-                  There are {total} spots on this part of the map. This list
-                  shows{" "}
-                  {arrange === "centre"
-                    ? `the ${ranked.length} nearest the middle`
-                    : `the best ${ranked.length}`}
-                  . Zoom in to see the rest.
+                  {fill(finderCopy.thereAreTotalSpotsOnThis, {
+                    total,
+                    whichOnes:
+                      arrange === "centre"
+                        ? say(finderCopy.theCountNearestTheMiddle, {
+                            count: ranked.length,
+                          })
+                        : say(finderCopy.theBestCount, {
+                            count: ranked.length,
+                          }),
+                  })}
                 </p>
               )}
             </HoverContext.Provider>
@@ -789,33 +803,39 @@ export default function SpotFinder(props: FinderProps) {
             <p className={s.empty()} data-finder-empty>
               {listed.length && fewest > 0 ? (
                 fewest === 5 ? (
-                  `No spot on this list has 5 stars ${onTheDay}.`
+                  say(finderCopy.noSpotOnThisListHas, { onTheDay })
                 ) : (
-                  `No spot on this list has ${fewest} stars or more ${onTheDay}.`
+                  say(finderCopy.noSpotOnThisListHas2, { fewest, onTheDay })
                 )
               ) : heart ? (
                 <>
-                  You have no favourites yet. To add one, press the heart on a
-                  spot. See the{" "}
-                  <Link
-                    href={scopeAddress(window.location.href, "near")}
-                    onClick={(event) => {
-                      if (event.metaKey || event.ctrlKey || event.shiftKey)
-                        return;
-                      event.preventDefault();
-                      chooseScope("near");
-                    }}
-                  >
-                    {beside ? "spots on the map" : "spots nearby"}
-                  </Link>
-                  , or <Link href="/spot">browse every spot</Link>.
+                  {fill(finderCopy.youHaveNoFavouritesYetTo, {
+                    spotsNearby: (
+                      <Link
+                        href={scopeAddress(window.location.href, "near")}
+                        onClick={(event) => {
+                          if (event.metaKey || event.ctrlKey || event.shiftKey)
+                            return;
+                          event.preventDefault();
+                          chooseScope("near");
+                        }}
+                      >
+                        {beside
+                          ? finderCopy.spotsOnTheMap
+                          : finderCopy.spotsNearby}
+                      </Link>
+                    ),
+                    everySpot: (
+                      <Link href="/spot">{finderCopy.browseEverySpot}</Link>
+                    ),
+                  })}
                 </>
               ) : waiting ? (
-                "Finding spots nearby…"
+                finderCopy.findingSpotsNearby
               ) : following ? (
-                "No spots in this part of the map. Zoom out or move the map."
+                finderCopy.noSpotsInThisPartOf
               ) : (
-                "No spots within 30 km of you."
+                finderCopy.noSpotsWithin30KmOf
               )}
             </p>
           )}
@@ -826,7 +846,7 @@ export default function SpotFinder(props: FinderProps) {
           !heart ||
           (listed.length && fewest > 0) ? (
             <p className={s.foot()} data-finder-all>
-              <Link href="/spot">All spots by county</Link>
+              <Link href="/spot">{finderCopy.allSpotsByCounty}</Link>
             </p>
           ) : null}
         </section>

@@ -7,6 +7,7 @@ import { Bell, BellOff, BellRing, ChevronDown } from "lucide-react";
 import { tv } from "../../../ui/tv";
 import type { FollowLevel } from "../../shared/types";
 import { Popover, PopoverItem } from "./Popover";
+import * as forumCopy from "../../../copy/forum";
 
 export const followMenuStyles = tv({
   slots: {
@@ -17,22 +18,22 @@ export const followMenuStyles = tv({
 
 export const FOLLOW_CHOICES: readonly { level: FollowLevel; label: string }[] =
   [
-    { level: "all", label: "Every reply" },
-    { level: "mentions", label: "Mentions only" },
-    { level: "none", label: "Nothing" },
+    { level: "all", label: forumCopy.everyReply },
+    { level: "mentions", label: forumCopy.mentionsOnly },
+    { level: "none", label: forumCopy.nothing },
   ];
 
 /** What the button says for where the viewer stands. */
 export function followLabel(level: FollowLevel | null | undefined): string {
   switch (level) {
     case "all":
-      return "Following · every reply";
+      return forumCopy.followingEveryReply;
     case "mentions":
-      return "Following · mentions only";
+      return forumCopy.followingMentionsOnly;
     case "none":
-      return "Not following";
+      return forumCopy.notFollowing;
     default:
-      return "Follow";
+      return forumCopy.follow;
   }
 }
 

@@ -31,6 +31,8 @@ import { favourites } from "../shared/web/favourites";
 import { findSpots, matchIn, type Findable } from "../shared/web/spotSearch";
 import { Button } from "./Button";
 import { NO_RING, tv } from "./tv";
+import * as commonCopy from "../copy/common";
+import { say } from "../copy/fill";
 
 export const spotSearchStyles = tv({
   slots: {
@@ -188,7 +190,7 @@ export function SpotSearch<S extends Findable>({
   onPick,
   describe,
   describeLabel,
-  enterLabel = "Enter opens the forecast",
+  enterLabel = commonCopy.enterOpensTheForecast,
   folded = false,
   className,
 }: SpotSearchProps<S>) {
@@ -229,7 +231,7 @@ export function SpotSearch<S extends Findable>({
     if (typed)
       return [
         {
-          name: "Spots",
+          name: commonCopy.spots,
           spots: findSpots(spots, query, favState.starred).slice(0, SHOWN),
         },
       ];
@@ -244,8 +246,8 @@ export function SpotSearch<S extends Findable>({
       .filter((x): x is S => !!x && !favState.starred.includes(x.id))
       .slice(0, Math.max(0, OFFERED - starred.length));
     return [
-      { name: "Your spots", spots: starred },
-      { name: "You look at", spots: recent },
+      { name: commonCopy.yourSpots, spots: starred },
+      { name: commonCopy.youLookAt, spots: recent },
     ].filter((g) => g.spots.length);
   }, [spots, query, typed, favState]);
   const options = groups.flatMap((g) => g.spots);
@@ -298,14 +300,14 @@ export function SpotSearch<S extends Findable>({
   }, [showing, at, listId]);
   const status = !spots
     ? failed
-      ? "The spots could not be read just now."
-      : "Loading the spots…"
+      ? commonCopy.theSpotsCouldNotBeRead
+      : commonCopy.loadingTheSpots
     : typed
       ? options.length
         ? options.length === 1
-          ? "1 spot"
-          : `${options.length} spots`
-        : `No spots match “${query.trim()}”`
+          ? commonCopy.n1Spot
+          : say(commonCopy.countSpots, { count: options.length })
+        : say(commonCopy.noSpotsMatchWords, { words: query.trim() })
       : "";
 
   return (
@@ -333,8 +335,8 @@ export function SpotSearch<S extends Findable>({
           type="text"
           inputMode="search"
           className={s.input()}
-          placeholder="Search spots"
-          aria-label="Search spots"
+          placeholder={commonCopy.searchSpots}
+          aria-label={commonCopy.searchSpots}
           role="combobox"
           aria-expanded={showing}
           aria-controls={listId}
@@ -393,7 +395,7 @@ export function SpotSearch<S extends Findable>({
             size="sm"
             icon
             className={s.clear()}
-            aria-label="Clear the search"
+            aria-label={commonCopy.clearTheSearch}
             onClick={() => {
               setQuery("");
               input.current?.focus();
@@ -417,14 +419,14 @@ export function SpotSearch<S extends Findable>({
             close(true);
           }}
         >
-          Cancel
+          {commonCopy.cancel}
         </Button>
       </div>
       <Button
         ref={opener}
         icon
         className={s.open()}
-        aria-label="Search spots"
+        aria-label={commonCopy.searchSpots}
         aria-expanded={phone}
         onClick={() => setPhone(true)}
         data-spot-search-open
@@ -440,7 +442,7 @@ export function SpotSearch<S extends Findable>({
             <div
               role="listbox"
               id={listId}
-              aria-label="Spots"
+              aria-label={commonCopy.spots}
               className={s.list()}
             >
               {groups.map((group, g) => {
@@ -499,7 +501,7 @@ export function SpotSearch<S extends Findable>({
             </div>
           ) : (
             <p className={s.none()} id={listId} data-spot-search-none>
-              {status || "Type a spot’s name or its county."}
+              {status || commonCopy.typeASpotsNameOrIts}
             </p>
           )}
           {spots && options.length > 0 && (

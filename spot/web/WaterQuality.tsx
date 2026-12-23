@@ -13,10 +13,16 @@ import { BEACHES_PAGE } from "../../force5/src/waterQuality";
 import type { WaterAnswer, WaterItem } from "../../mcp/api/waterQuality";
 import { Link, Notice } from "../../ui";
 import { noticeListStyles } from "./Warnings";
+import * as spotCopy from "../../copy/spot";
+import { fill } from "../../copy/fillNodes";
+import { say } from "../../copy/fill";
 
 /** "Bathing is prohibited at Portmarnock, Velvet Strand Beach". */
 export const noticeWords = (item: Pick<WaterItem, "restriction" | "beach">) =>
-  `${item.restriction} at ${item.beach}`;
+  say(spotCopy.restrictionAtBeach, {
+    restriction: item.restriction,
+    beach: item.beach,
+  });
 
 /**
  * The restriction in two or three words, where it stands in for the stars
@@ -24,9 +30,9 @@ export const noticeWords = (item: Pick<WaterItem, "restriction" | "beach">) =>
  */
 export function restrictionShort(item: Pick<WaterItem, "restriction">) {
   const words = item.restriction.toLowerCase();
-  if (/prohibit/.test(words)) return "Swimming banned";
-  if (/advi[cs]e/.test(words)) return "Advice not to swim";
-  return "Swimming restricted";
+  if (/prohibit/.test(words)) return spotCopy.swimmingBanned;
+  if (/advi[cs]e/.test(words)) return spotCopy.adviceNotToSwim;
+  return spotCopy.swimmingRestricted;
 }
 
 /**
@@ -60,7 +66,11 @@ export function WaterNotices({
             compact
             aside={
               <>
-                EPA, CC BY 4.0, <Link href={BEACHES_PAGE}>beaches.ie</Link>
+                {fill(spotCopy.epaCCBY40BeachesIe, {
+                  beachesIe: (
+                    <Link href={BEACHES_PAGE}>{spotCopy.beachesIe}</Link>
+                  ),
+                })}
               </>
             }
             title={item.restriction}
@@ -69,23 +79,28 @@ export function WaterNotices({
               <p className={s.line()}>
                 {item.cause && `${item.cause}. `}
                 {item.beach}
-                {item.km !== undefined && `, ${item.km.toFixed(1)} km away`}
+                {item.km !== undefined &&
+                  say(spotCopy.distanceKmAway, {
+                    distance: item.km.toFixed(1),
+                  })}
                 {item.notice && (
                   <>
                     {" · "}
-                    <Link href={item.notice}>The council&rsquo;s notice</Link>
+                    <Link href={item.notice}>{spotCopy.theCouncilsNotice}</Link>
                   </>
                 )}
               </p>
             }
           >
             {item.when}
-            {item.in_force_now && " · now"}
+            {item.in_force_now && spotCopy.now}
             {" · "}
             {item.replaces_ratings ? (
-              <strong className={s.effect()}>no stars while it lasts</strong>
+              <strong className={s.effect()}>
+                {spotCopy.noStarsWhileItLasts}
+              </strong>
             ) : (
-              "does not change the stars"
+              spotCopy.doesNotChangeTheStars
             )}
           </Notice>
         </li>

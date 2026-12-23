@@ -7,6 +7,7 @@
 import "./tour.css";
 import { useEffect } from "react";
 import { Button } from "../ui/Button";
+import * as tourCopy from "../copy/tour";
 
 export default function TourPrompt({
   onTour,
@@ -21,19 +22,15 @@ export default function TourPrompt({
     return () => window.removeEventListener("keydown", key);
   }, [onNo]);
   return (
-    <div
-      className="tour-prompt"
-      role="dialog"
-      aria-labelledby="tour-prompt-t"
-    >
-      <h3 id="tour-prompt-t">New here?</h3>
-      <p>Take a 30-second tour of how the site works.</p>
+    <div className="tour-prompt" role="dialog" aria-labelledby="tour-prompt-t">
+      <h3 id="tour-prompt-t">{tourCopy.newHere}</h3>
+      <p>{tourCopy.takeA30SecondTourOf}</p>
       <div className="tour-acts">
         <Button variant="primary" onClick={onTour}>
-          Take the tour
+          {tourCopy.takeTheTour}
         </Button>
         <Button variant="quiet" onClick={onNo}>
-          No thanks
+          {tourCopy.noThanks}
         </Button>
       </div>
     </div>

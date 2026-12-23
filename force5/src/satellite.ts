@@ -70,11 +70,10 @@ export function satelliteTidesLine(station: {
   high: number;
   low: number;
 }) {
-  return `Tide in the images at ${station.name}: high ${approxMetres(station.high)}, low ${approxMetres(station.low)}`;
+  return `Tide height in the photos, at ${station.name}: high ${approxMetres(station.high)}, low ${approxMetres(station.low)}`;
 }
 
 /** What those figures are, under them. */
 export const SATELLITE_TIDES_NOTE =
-  "Above chart datum (LAT). Each image blends clear Sentinel-2 passes " +
-  "from several years taken near that tide, so it is not one day's " +
-  "picture, nor today's tide.";
+  "Each one is made from clear photos taken over several years, so it " +
+  "does not show today's tide.";

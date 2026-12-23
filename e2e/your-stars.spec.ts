@@ -36,7 +36,7 @@ test("How the stars work sets the rider's own stars beside ours", async ({
   );
   await page.goto("/stars?spot=brandon");
   await expect(page.locator("[data-stars-whose]")).toHaveText(
-    "Your own stars",
+    "Stars set by you",
     {
       timeout: 30000,
     },
@@ -57,7 +57,7 @@ test("How the stars work sets the rider's own stars beside ours", async ({
     "−1 star",
   );
   await expect(shore.locator("tr", { hasText: "150–180°" })).toContainText(
-    "never",
+    "no stars",
   );
   // The agreed hours, worked out on both: 25 gusting 30 is four of ours,
   // but past their own too much less two knots, none of theirs.
@@ -73,7 +73,7 @@ test("How the stars work sets the rider's own stars beside ours", async ({
     "0",
   );
   await expect(
-    page.locator("[data-ledger] tr", { hasText: "Your own stars" }),
+    page.locator("[data-ledger] tr", { hasText: "Your wind settings" }),
   ).toContainText("13 · 16–20 · 28 kn", { timeout: 30000 });
   expect(errors).toEqual([]);
 });
@@ -124,15 +124,18 @@ test("a rating stored for a level, before there was one rating, is ours", async 
     ),
   );
   await page.goto("/stars?spot=brandon");
-  await expect(page.locator("[data-stars-whose]")).toHaveText("Our stars", {
-    timeout: 30000,
-  });
+  await expect(page.locator("[data-stars-whose]")).toHaveText(
+    "Our standard stars",
+    {
+      timeout: 30000,
+    },
+  );
   // The weight comes over; the level and its rating do not.
   await expect(page.locator("[data-rider-summary]")).toHaveText("90 kg");
   await expect(page.locator('[data-band="own"]')).toHaveCount(0);
   await expect(page.locator('[data-band="ours"]')).toContainText("you");
   await expect(
-    page.locator("[data-ledger] tr", { hasText: "Ours" }),
+    page.locator("[data-ledger] tr", { hasText: "Our wind settings" }),
   ).toContainText("11 · 15–22 · 35 kn", { timeout: 30000 });
   await expect(page.locator("main")).not.toContainText(
     /Learning|Advanced|Riding level/,

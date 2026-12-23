@@ -151,7 +151,7 @@ describe("the spot's shore", () => {
 
   it("still says a beach's facing is unknown where it is", () => {
     expect(headerLine("bertra", "Mayo", null)).toBe(
-      "Facing unknown: rated on the wind alone · Mayo",
+      "We don't know which way this beach faces, so the stars only use the wind speed · Mayo",
     );
     expect(hourShoreCaption("bertra", null, null)).toBe("facing unknown");
   });

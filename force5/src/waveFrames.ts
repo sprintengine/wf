@@ -276,7 +276,7 @@ export function waveFrameReader(
       return {
         manifest: run,
         frame: null,
-        note: "The wave map does not reach this hour.",
+        note: "There is no wave forecast for this time.",
       };
     try {
       return { manifest: run, frame: await frame(run, info), note: null };
@@ -284,7 +284,7 @@ export function waveFrameReader(
       return {
         manifest: run,
         frame: null,
-        note: "This hour's wave map could not be read.",
+        note: "We couldn't load the waves for this time.",
       };
     }
   }

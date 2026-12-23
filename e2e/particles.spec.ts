@@ -200,12 +200,12 @@ test("the wind's two layers: the particles on and off by themselves, over the Wi
   await expect.poll(() => inked(page)).toBeGreaterThan(100);
   expect(await tinted(page)).toBe(0);
   // The particles off: the colour alone, nothing drawn and nothing worked.
-  await press("Particles");
+  await press("Moving wind lines");
   await expect(canvas).toHaveAttribute("data-wind", "wash");
   await expectIdle(page);
   expect(await inked(page)).toBe(0);
   // And back, over the colour, then alone.
-  await press("Particles");
+  await press("Moving wind lines");
   await expect(canvas).toHaveAttribute("data-wind", "wash particles");
   await expectResumed(page);
   await expect.poll(() => inked(page)).toBeGreaterThan(100);
@@ -213,7 +213,7 @@ test("the wind's two layers: the particles on and off by themselves, over the Wi
   await expect(canvas).toHaveAttribute("data-wind", "particles");
   await expectResumed(page);
   // Neither: the plain chart.
-  await press("Particles");
+  await press("Moving wind lines");
   await expect(canvas).toHaveAttribute("data-wind", "");
   await expectIdle(page);
   expect(await inked(page)).toBe(0);
@@ -288,7 +288,7 @@ test("an older chart's wind style is read into the particles", async ({
   }
   // The new key wins over the old one once the rider has chosen.
   await openFromMenu(page, "Layers");
-  await layerTile(page, "Particles").click();
+  await layerTile(page, "Moving wind lines").click();
   await expect(canvas).toHaveAttribute("data-wind", "");
   await closeLayers(page);
   await page.reload();

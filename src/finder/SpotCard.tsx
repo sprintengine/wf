@@ -628,7 +628,7 @@ function DayBars({
         <div
           className={s.bar({ className: s.noBar() })}
           onClick={pick}
-          title="The open sea's waves do not reach this water"
+          title="This spot is sheltered from the sea's waves"
           data-bar="waves"
           data-inland
         >
@@ -639,7 +639,7 @@ function DayBars({
           className={s.bar()}
           style={{ background: waveLayers }}
           onClick={pick}
-          title={`The wave's face on the beach, in ${waveUnits === "ft" ? "feet" : "metres"}`}
+          title={`How tall the waves are at the beach, in ${waveUnits === "ft" ? "feet" : "metres"}`}
           data-bar="waves"
           data-wave-stars={rated.join(",")}
         >

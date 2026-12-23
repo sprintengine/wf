@@ -58,7 +58,7 @@ describe("notification copy", () => {
   it("calls a window off", () => {
     expect(calledOffCopy(match, "Brandon Bay", { minStars: 4 })).toEqual({
       title: "Off: Brandon Bay Sat 14:00–17:00",
-      body: "No longer ★★★★ or better. The forecast moved on.",
+      body: "The forecast has changed. It is now below ★★★★.",
     });
   });
 

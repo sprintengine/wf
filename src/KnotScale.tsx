@@ -21,7 +21,7 @@ export function KnotScale() {
   return (
     <figure
       className="knot-scale"
-      aria-label="Wind scale: blue under 10 kn, green 10 to 20, yellow by 30, red by 40, purple from 50"
+      aria-label="Wind colours: blue is under 10 knots, green is 10 to 20, yellow is about 30, red is about 40 and purple is 50 or more"
     >
       <div className="ks-bar" style={{ background: gradient }} />
       <div className="ks-ticks" aria-hidden="true">

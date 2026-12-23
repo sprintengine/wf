@@ -278,11 +278,11 @@ test("a national region draws on its own station's tide, answers a tap, and only
   // photographs, as the lights are).
   await expect(page.locator(".pick-mark")).toBeAttached();
   await openFromMenu(page, "About the map");
-  await page.getByRole("tab", { name: "Tidal depth" }).click();
+  await page.getByRole("tab", { name: "Water depth" }).click();
   const probe = page.locator(".foil-probe");
   await expect(probe).toBeVisible({ timeout: 10000 });
   const water =
-    /^~(\d+\.\d) m of water at .* \(tide (\d+\.\d) m at Galway\)\.$/.exec(
+    /^About (\d+\.\d) m of water at .* \(tide (\d+\.\d) m at Galway\)\.$/.exec(
       (await probe.innerText()).trim(),
     );
   expect(water, await probe.innerText()).not.toBeNull();
@@ -333,11 +333,11 @@ test("over the whole chart only the coast's glow is fetched, and its part of Abo
   await closeLayers(page);
   await expect(
     page.locator('.chart-legend [data-map-legend="tide"]'),
-  ).toHaveText("Zoom in for this hour's depths");
+  ).toHaveText("Zoom in to see the water depth");
   await openFromMenu(page, "About the map");
-  await page.getByRole("tab", { name: "Tidal depth" }).click();
+  await page.getByRole("tab", { name: "Water depth" }).click();
   await expect(page.locator("[data-foil-far]")).toContainText(
-    "Zoom in for this hour's depths.",
+    "Zoom in to see the water depth.",
   );
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);

@@ -78,7 +78,7 @@ test("the chart opens on ECMWF, follows the strip's mixed cadence on a narrow sc
   );
   // On a phone the label is the short form; the rest is for a screen reader.
   await expect(page.locator(".map-model")).toHaveText(
-    /^ECMWF on the map from \w{3} \d\d:\d\d( · older run)?$/,
+    /^ECMWF on the map from \w{3} \d\d:\d\d( · not the latest)?$/,
   );
   await expect(page.locator(".particle-canvas")).not.toHaveClass(/is-blank/);
   await expect(page.getByRole("button", { name: /on the map$/ })).toHaveCount(

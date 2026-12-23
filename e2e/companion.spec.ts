@@ -26,7 +26,7 @@ test("Gust answers a suggestion with lookups and a spot card, and shows it on th
   await openMap(page);
   await launcher(page).click();
   await expect(panel(page)).toBeVisible();
-  await expect(panel(page).getByText("Where to, rider?")).toBeVisible();
+  await expect(panel(page).getByText("Where do you want to go?")).toBeVisible();
 
   await panel(page)
     .getByRole("button", { name: "Where's best tomorrow?" })
@@ -109,7 +109,7 @@ test("the conversation survives a reload, and a new chat clears it", async ({
   await expect(log.locator("[data-spot-card]")).toHaveCount(1);
 
   await panel(page).getByRole("button", { name: "New chat" }).click();
-  await expect(panel(page).getByText("Where to, rider?")).toBeVisible();
+  await expect(panel(page).getByText("Where do you want to go?")).toBeVisible();
 });
 
 test("Ctrl+J toggles Gust and Escape closes him without letting go of the spot", async ({
@@ -165,7 +165,7 @@ test("asleep when the server has no companion, and says so", async ({
   await expect(launcher(page)).toHaveAttribute("data-mood", "asleep");
   await launcher(page).click();
   await expect(
-    panel(page).getByText("Gust is asleep", { exact: true }),
+    panel(page).getByText("Gust is not available", { exact: true }),
   ).toBeVisible();
   await expect(
     panel(page).getByRole("textbox", { name: "Message Gust" }),

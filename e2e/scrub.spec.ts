@@ -153,7 +153,7 @@ test("the scrub bar is the chart's time alone: the hour over the playhead, the n
   await openBar(page);
   const bar = scrubBar(page);
   await expect(
-    page.getByRole("region", { name: "Forecast time, for the whole chart" }),
+    page.getByRole("region", { name: "Forecast time for the map" }),
   ).toBeVisible();
   // The time alone: no spot's name, no readings, no lanes, no stars, no
   // count of the spots with stars, no buttons, no table.
@@ -659,7 +659,7 @@ test("units, the hours, the model and the spot page's blend are Settings', kept 
     "Wind strength",
     "Wind direction",
     "Riding upwind",
-    "Models in the blend",
+    "Models to compare",
   ]);
   await chooseUnits(page, "m/s");
   const gfs = settings.locator('input[data-model-toggle="gfs"]');
@@ -918,7 +918,7 @@ test("an hour past the map's model hands the map to the run that reaches it", as
   // The sample's ECMWF run is more than eighteen hours old at the sample
   // clock, and the label says so of whichever run it is drawing.
   const handedOver = new RegExp(
-    `^ECMWF on the map from ${from}( · older run)?$`,
+    `^ECMWF on the map from ${from}( · not the latest)?$`,
   );
   await expect(label).toHaveText(handedOver, { timeout: 20000 });
   await expect(label).toHaveAttribute("data-reach", "handover");
@@ -978,7 +978,7 @@ test("an hour no run the map can draw reaches draws no wind, and says why", asyn
   // Never HARMONIE's last frame standing in for the hour.
   await expect(canvas).toHaveClass(/is-blank/, { timeout: 20000 });
   await expect(label).toHaveText(
-    /^HARMONIE ends \w{3} \d\d:\d\d · no wind drawn$/,
+    /^HARMONIE ends \w{3} \d\d:\d\d · no wind forecast$/,
   );
   await expect(label).toHaveAttribute("data-reach", "beyond");
   await expect.poll(() => inked(page), { timeout: 5000 }).toBe(0);
@@ -1108,7 +1108,7 @@ test("an open tab moves to a newer run and keeps the time it was showing", async
   await page.getByRole("button", { name: "Site menu" }).focus();
   await page.clock.fastForward("01:00");
   await expect(page.locator(".frame-status")).toContainText(
-    "Updated to the 16:00 UTC run",
+    "The forecast has been updated",
     { timeout: 20000 },
   );
   // The reader keeps the hour they were reading, and the spot.
@@ -1167,7 +1167,7 @@ test("a tab whose run's tiles have gone moves to the run its pointer names now",
   deleted = true;
   await page.locator('[data-spot-id="dollymount"]').dispatchEvent("click");
   await expect(page.locator(".frame-status")).toContainText(
-    "Updated to the 16:00 UTC run",
+    "The forecast has been updated",
     { timeout: 20000 },
   );
 });

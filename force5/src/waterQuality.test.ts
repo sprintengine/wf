@@ -34,8 +34,9 @@ describe("the published file", () => {
       (m) => ((m.notices as Record<string, unknown>[])[0].kind = "purple"),
       (m) => ((m.notices as Record<string, unknown>[])[0].from = "soon"),
       (m) =>
-        ((m.spots as Record<string, Record<string, unknown>[]>).portmarnock[0].km =
-          "near"),
+        ((
+          m.spots as Record<string, Record<string, unknown>[]>
+        ).portmarnock[0].km = "near"),
     ];
     for (const breakage of breakages) {
       const m = copy() as unknown as Record<string, unknown>;
@@ -47,9 +48,9 @@ describe("the published file", () => {
 
   it("trusts a file for as long as the registry gives the job", () => {
     const run = Date.parse(file.runTime);
-    expect(waterQualityStatus(file, run + WATER_QUALITY_MAX_AGE_HOURS * HOUR)).toBe(
-      "current",
-    );
+    expect(
+      waterQualityStatus(file, run + WATER_QUALITY_MAX_AGE_HOURS * HOUR),
+    ).toBe("current");
     expect(
       waterQualityStatus(file, run + WATER_QUALITY_MAX_AGE_HOURS * HOUR + 1),
     ).toBe("stale");
@@ -82,9 +83,9 @@ describe("a place's notices", () => {
       ["Dun Laoghaire Baths", 0.92],
       ["Seapoint", 1.45],
     ]);
-    expect(harbour.notices.map((n) => [n.notice.kind, n.replacesStars])).toEqual([
-      ["all-season", false],
-    ]);
+    expect(
+      harbour.notices.map((n) => [n.notice.kind, n.replacesStars]),
+    ).toEqual([["all-season", false]]);
   });
 
   it("knows nothing where no bathing water is near, and says nothing when stale", () => {
@@ -94,9 +95,9 @@ describe("a place's notices", () => {
       notices: [],
       maxDistanceKm: 1.5,
     });
-    expect(
-      spotWaterQuality(file, "portmarnock", NOW + 4 * HOUR),
-    ).toMatchObject({ status: "stale", notices: [] });
+    expect(spotWaterQuality(file, "portmarnock", NOW + 4 * HOUR)).toMatchObject(
+      { status: "stale", notices: [] },
+    );
   });
 
   it("drops a notice past its end by the clock", () => {
@@ -160,7 +161,7 @@ describe("in words", () => {
     expect(noticeWhen(closed)).toBe("Sun 14 Sept – Thu 18 Sept");
     const [season] = spotWaterQuality(file, "dun-laoghaire", NOW).notices;
     expect(noticeName(season.notice)).toBe(
-      "Bathing restricted for the whole season",
+      "Swimming restricted for the whole season",
     );
     expect(noticeWhen(season)).toBe("All season, until lifted");
   });

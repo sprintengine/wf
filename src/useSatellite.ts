@@ -66,11 +66,8 @@ export function useSatellite(
       })
       .catch((e: unknown) => {
         if (controller.signal.aborted) return;
-        setError(
-          e instanceof Error
-            ? e.message
-            : "The satellite imagery is unavailable.",
-        );
+        console.error(e);
+        setError("We couldn't load the satellite photos.");
       });
     return () => controller.abort();
   }, [wanted]);

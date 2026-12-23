@@ -164,7 +164,7 @@ test("its part of About the map says what the hour shows", async ({ page }) => {
   await expect(part).toBeVisible();
   await expect(part.locator("[data-rain-key]")).toBeVisible();
   await expect(part.locator("[data-rain-line]")).toHaveText(
-    /^Shown: the rain [A-Z][a-z]{2} \d\d:\d\d to \d\d:\d\d\.$/,
+    /^Showing the rain from \d\d:\d\d to \d\d:\d\d on [A-Z][a-z]{2}\.$/,
     { timeout: 20000 },
   );
 });
@@ -189,7 +189,7 @@ test("with no rain published the page still works, and says so", async ({
   await openFromMenu(page, "About the map");
   await page.getByRole("tab", { name: "Weather" }).click();
   await expect(page.locator("[data-rain-line]")).toHaveText(
-    "No rain forecast is published just now.",
+    "There is no weather forecast right now. Try again later.",
     { timeout: 20000 },
   );
   await expect(map(page)).not.toHaveAttribute("data-rain", /./);

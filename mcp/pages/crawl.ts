@@ -97,7 +97,7 @@ function crumbs(items: { href?: string; name: string }[]) {
   return `<nav aria-label="Breadcrumb"><ol>${lis}</ol></nav>`;
 }
 
-/** Every riding place, counties A to Z, places A to Z inside each. */
+/** Every spot, counties A to Z, places A to Z inside each. */
 function byCounty(
   spots: ReadonlyMap<string, HeadSpot>,
 ): [string, HeadSpot[]][] {
@@ -124,7 +124,7 @@ function countyLists(spots: ReadonlyMap<string, HeadSpot>): string {
 
 function nearbyList(places: readonly HeadSpot[]): string {
   if (!places.length)
-    return `<p>No other riding place is close. ${link("/spot", "All spots by county")}</p>`;
+    return `<p>There is no other spot close by. ${link("/spot", "All spots by county")}</p>`;
   const items = places
     .map((spot) => {
       const where = spot.county ? `, Co. ${spot.county}` : "";
@@ -141,7 +141,7 @@ function notFoundCrawl() {
       { href: "/spot", name: "All spots" },
     ]),
     `<h1>Spot not found</h1>`,
-    `<p>No riding place has this address. ${link("/spot", "All spots by county")}.</p>`,
+    `<p>We couldn't find this spot. ${link("/spot", "All spots by county")}.</p>`,
   ].join("");
 }
 
@@ -156,15 +156,12 @@ export function crawlHtml(
 ): string {
   const count = spots.size;
   const places = count > 0 ? countPhrase(count, "spot", "spots") : "every spot";
-  const riding =
-    count > 0
-      ? countPhrase(count, "riding place", "riding places")
-      : "Every riding place";
+  const riding = count > 0 ? countPhrase(count, "spot", "spots") : "Every spot";
   if (pathname === "/" || pathname === "") {
     return [
       crumbs([{ name: "Wing foil forecast" }]),
       `<h1>Wing foil forecast Ireland</h1>`,
-      `<p>Hourly wind, wave and tide forecasts for ${places} in Ireland, each hour rated in stars. ${link("/spot", count > 0 ? `All ${places} by county` : "All spots by county")}.</p>`,
+      `<p>Hourly wind, wave and tide forecasts for ${places} in Ireland, with stars for the best times to go. ${link("/spot", count > 0 ? `All ${places} by county` : "All spots by county")}.</p>`,
       countyLists(spots),
     ].join("");
   }
@@ -200,7 +197,7 @@ export function crawlHtml(
           { name },
         ]),
         `<h1>${escapeHtml(name)} wing foil forecast</h1>`,
-        `<p>Hour-by-hour wind and waves on the open water at ${escapeHtml(name)}, beside the nearest riding place.</p>`,
+        `<p>Hour-by-hour wind and waves on the open water at ${escapeHtml(name)}, near the closest spot.</p>`,
         nearbyList(near),
       ].join("");
     }
@@ -235,7 +232,7 @@ export function crawlHtml(
         { name: "How the stars work" },
       ]),
       `<h1>How the stars work</h1>`,
-      `<p>How an hour of wind, gusts and shore becomes one to five stars for wing foiling in Ireland.</p>`,
+      `<p>Stars show how good the wind will be for wing foiling, from 1 to 5. See how we work them out.</p>`,
       `<p>${link("/spot", "All spots by county")}</p>`,
     ].join("");
   }

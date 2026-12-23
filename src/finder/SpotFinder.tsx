@@ -700,9 +700,9 @@ export default function SpotFinder(props: FinderProps) {
                 />
               </div>
               <div className={s.group()}>
-                <p className={s.groupName()}>Model for the stars</p>
+                <p className={s.groupName()}>Forecast model for the stars</p>
                 <Segmented
-                  aria-label="Model for the stars"
+                  aria-label="Forecast model for the stars"
                   options={STARS_CHOICES.map((id) => ({
                     value: id,
                     label: modelName(id),
@@ -776,11 +776,12 @@ export default function SpotFinder(props: FinderProps) {
               </ul>
               {total > ranked.length && (
                 <p className={s.more()} data-finder-more>
-                  {total} spots in view,{" "}
+                  There are {total} spots on this part of the map. This list
+                  shows{" "}
                   {arrange === "centre"
-                    ? `the ${ranked.length} nearest the middle here`
-                    : `the best ${ranked.length} here`}
-                  . Zoom in for the rest.
+                    ? `the ${ranked.length} nearest the middle`
+                    : `the best ${ranked.length}`}
+                  . Zoom in to see the rest.
                 </p>
               )}
             </HoverContext.Provider>
@@ -794,9 +795,8 @@ export default function SpotFinder(props: FinderProps) {
                 )
               ) : heart ? (
                 <>
-                  No favourites yet. Press the heart on a spot&rsquo;s card to
-                  save it here, or find one by name with the search at the top.
-                  See the{" "}
+                  You have no favourites yet. To add one, press the heart on a
+                  spot. See the{" "}
                   <Link
                     href={scopeAddress(window.location.href, "near")}
                     onClick={(event) => {

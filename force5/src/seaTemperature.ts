@@ -277,7 +277,7 @@ export interface WaterText {
   measured: boolean;
   /** "14.5 °C" measured; "~14 °C" from the model, which is no closer than that. */
   value: string;
-  /** "M2 buoy, 46 km, 2 h ago", or "model, not measured". */
+  /** "M2 buoy, 46 km, 2 h ago", or "forecast, not measured". */
   detail: string;
   /**
    * What a narrow head keeps beside the value: the station's distance, the one
@@ -318,9 +318,9 @@ export function waterText(
   return {
     measured: false,
     value: `~${degrees} °C`,
-    detail: "model, not measured",
+    detail: "forecast, not measured",
     short: "model",
-    label: `Water about ${degrees} °C, the model's skin temperature, not measured`,
+    label: `Water about ${degrees} °C, a forecast, not measured`,
   };
 }
 

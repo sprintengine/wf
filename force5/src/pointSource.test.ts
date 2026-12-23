@@ -58,10 +58,10 @@ describe("a point's nearest riding place", () => {
     expect(found.source).toBeNull();
     expect(found.nearest?.spot.id).toBe("dollymount");
     expect(pointSourceNote(found)).toBe(
-      `No waves or weather here: the nearest riding place, Dollymount, is 36 km away, beyond ${POINT_SOURCE_KM} km`,
+      `There is no wave or weather forecast here. The nearest spot, Dollymount, is 36 km away, and we only show them within ${POINT_SOURCE_KM} km of a spot`,
     );
     expect(pointSourceNote(nearestSpotOnWater([], 53, -6, sea))).toBe(
-      "No waves or weather here: no riding place on this water",
+      "There is no wave or weather forecast here, because there is no spot on this water",
     );
   });
   it("breaks an exact tie by id", () => {

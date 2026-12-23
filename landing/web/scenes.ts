@@ -108,7 +108,7 @@ const TOUR: readonly {
     img: "phone-chart",
     box: [30, 573, 110, 38],
     y: 436,
-    text: "ECMWF, HARMONIE, ICON-EU and GFS. Every model is free.",
+    text: "Forecasts from ECMWF, HARMONIE, ICON-EU and GFS, all free.",
   },
   {
     img: "phone-map",
@@ -120,7 +120,7 @@ const TOUR: readonly {
     img: "phone-list",
     box: [8, 120, 374, 166],
     y: 318,
-    text: "Every hour of every spot is rated in stars.",
+    text: "Stars show you the best times to go, at every spot.",
   },
   {
     img: "phone-spot",
@@ -132,7 +132,7 @@ const TOUR: readonly {
     img: "phone-models",
     box: [10, 356, 370, 56],
     y: 446,
-    text: "Compare the models hour by hour, on every spot.",
+    text: "Compare different forecasts for every spot.",
   },
 ];
 

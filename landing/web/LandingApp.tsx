@@ -182,11 +182,12 @@ export default function LandingApp() {
           <div className="ld-hero">
             <div>
               <h1>
-                The wing foil forecast for Ireland. <em>Every model, free.</em>
+                The wing foil forecast for Ireland.{" "}
+                <em>Every forecast, free.</em>
               </h1>
               <p>
-                Hourly wind, waves and tide for about 150 spots. Each hour is
-                rated in stars for the way that you ride.
+                See the wind, waves and tide for about 150 spots. Each spot gets
+                1 to 5 stars, so you can see where and when to go.
               </p>
               <div className="ld-actions">
                 <a className="ld-btn" {...open}>
@@ -262,12 +263,11 @@ export default function LandingApp() {
           <div className="ld-wrap ld-split">
             <div>
               <h2 className="ld-rise">
-                Configure your <em>preferred conditions.</em>
+                Choose <em>the wind you like.</em>
               </h2>
               <p className="ld-lede ld-rise">
-                The star ratings are calculated from your own preferences, so
-                you get your own star ratings. Tell us the wind that you like,
-                and every hour at every spot is rated for you.
+                Tell us how much wind you like. We use it to work out the stars,
+                so they show the best times and places for you.
               </p>
               <div className="ld-actions ld-rise">
                 <a
@@ -275,7 +275,7 @@ export default function LandingApp() {
                   href={SETTINGS_HREF}
                   onClick={() => markVisited()}
                 >
-                  Configure
+                  Choose
                 </a>
               </div>
             </div>
@@ -313,9 +313,10 @@ export default function LandingApp() {
               See how deep the water is, <em>at every hour of the tide.</em>
             </h2>
             <p className="ld-lede ld-rise">
-              A foil needs water under it. We chart the depth round the whole
-              coast of Ireland, hour by hour. The bright blue is deep enough to
-              foil in, and the sand is ground that has dried out.
+              Your foil needs deep enough water. The map shows how deep it is
+              around the whole coast of Ireland as the tide comes in and goes
+              out. Bright blue is deep enough to foil in. Sand colour means it
+              is dry.
             </p>
             <div
               className="ld-tide ld-rise"

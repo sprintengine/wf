@@ -11,7 +11,7 @@ export interface SpotCurrents {
 }
 
 const OFF: SpotCurrents = { columns: [], note: null, model: null };
-const READING: SpotCurrents = { ...OFF, note: "Current: reading…" };
+const READING: SpotCurrents = { ...OFF, note: "Loading the current…" };
 
 /** The place the dock is about: a riding place by its id, a point by none. */
 export interface CurrentsPlace {
@@ -61,7 +61,7 @@ export function useSpotCurrents(
           : data.pointCurrentRow(lat!, lon!, columns),
       )
       .then(answer, () =>
-        answer({ ...OFF, note: "Current: could not be read" }),
+        answer({ ...OFF, note: "We couldn't load the current" }),
       );
     return () => {
       live = false;

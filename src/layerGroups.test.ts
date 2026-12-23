@@ -37,11 +37,11 @@ describe("layerSwitches", () => {
     expect(
       layerSwitches(choices()).map((entry) => [entry.id, entry.name]),
     ).toEqual([
-      ["wind-particles", "Particles"],
+      ["wind-particles", "Moving wind lines"],
       ["live", "Live wind"],
       ["currents", "Currents"],
       ["depths", "Depths"],
-      ["focus-loupe", "Loupe round your spot"],
+      ["focus-loupe", "Compass round your spot"],
     ]);
   });
 

@@ -259,7 +259,7 @@ test("a rider who picks the blends in Settings reads the wind and the waves from
     .getByRole("combobox", { name: "Model", exact: true })
     .selectOption({ label: "Blend" });
   await expect(settings.locator("[data-model-detail]")).toContainText(
-    "the map draws HARMONIE",
+    "The map shows HARMONIE",
   );
   await settings.getByLabel("Wave model").selectOption("blend");
   await saveSettings(page);
@@ -280,7 +280,7 @@ test("a rider who picks the blends in Settings reads the wind and the waves from
   );
   // The waves likewise, where the blend is published.
   await expect(page.locator("[data-wave-legend]")).toContainText(
-    "Wave height: the blend",
+    "Wave height: an average of the forecast models",
   );
 });
 

@@ -37,7 +37,7 @@ export function useRain(
         if (live)
           setState({
             view: null,
-            note: "Rain is unavailable just now.",
+            note: "We couldn't load the weather. Try again later.",
             reach: null,
           });
       });

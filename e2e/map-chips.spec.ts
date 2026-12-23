@@ -202,7 +202,7 @@ test("Tide's legend: the depth at this tide where the depths are drawn, and a no
   for (let i = 0; i < 12; i++) await page.mouse.wheel(0, 400);
   await showLegend(page, "Tide");
   await expect(legend(page)).toHaveAttribute("data-map-legend-note");
-  await expect(legend(page)).toHaveText("Zoom in for this hour's depths");
+  await expect(legend(page)).toHaveText("Zoom in to see the water depth");
   await expect(legend(page).locator(".ml-swatch")).toHaveCount(1);
   // In close: the ramp, dry to deep, the metre a mast needs among its marks.
   await page.mouse.move(map.x + map.width / 2, map.y + map.height / 2);
@@ -220,7 +220,7 @@ test("Tide's legend: the depth at this tide where the depths are drawn, and a no
   ]);
   await expect(legend(page)).toHaveAttribute(
     "aria-label",
-    /too shallow for a mast, strong blue from 1 metre/,
+    /too shallow for your foil, and strong blue is 1 metre/,
   );
 });
 
@@ -265,7 +265,8 @@ test("Waves draws the wave height on the sea, its legend in feet", async ({
       "10",
       "16+",
     ]);
-  } else await expect(legend(page)).toHaveText(/^Wave map to [A-Z][a-z]{2}$/);
+  } else
+    await expect(legend(page)).toHaveText(/^No waves after [A-Z][a-z]{2}$/);
   // The source is named in About the map, never in the dock.
   await expect(mapDock(page)).not.toContainText("SWAN");
   await page.goto("/?map");
@@ -275,7 +276,7 @@ test("Waves draws the wave height on the sea, its legend in feet", async ({
   await openFromMenu(page, "About the map");
   await page.getByRole("tab", { name: "Waves" }).click();
   await expect(page.locator("#map-info-waves")).toContainText(
-    "ECMWF\u2019s wave model",
+    "ECMWF, CC BY 4.0",
   );
   expect(errors).toEqual([]);
 });

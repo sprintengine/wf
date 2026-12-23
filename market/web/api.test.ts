@@ -32,7 +32,7 @@ describe("a reply that is not JSON", () => {
     expect(error).not.toBeInstanceOf(SyntaxError);
     expect(error.code).toBe("bad-response");
     expect(error.status).toBe(200);
-    expect(error.message).toMatch(/could not read/);
+    expect(error.message).toMatch(/could not be loaded/);
   });
 
   it("keeps the status when the request failed as well", async () => {

@@ -75,13 +75,13 @@ describe("a warning's notice", () => {
 describe("a bathing water notice, where it stands for the stars", () => {
   it("is said in two or three words", () => {
     expect(restrictionShort({ restriction: "Bathing is prohibited" })).toBe(
-      "Bathing prohibited",
+      "Swimming banned",
     );
     expect(
       restrictionShort({ restriction: "Advice not to swim (bathing)" }),
-    ).toBe("Advice not to bathe");
+    ).toBe("Advice not to swim");
     expect(restrictionShort({ restriction: "Restriction" })).toBe(
-      "Bathing restricted",
+      "Swimming restricted",
     );
   });
 });

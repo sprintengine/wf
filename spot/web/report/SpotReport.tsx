@@ -1356,7 +1356,7 @@ export function SpotReport({
                   what there is to read. */}
               {!bed && !forecast.shore_note ? (
                 <p className={s.gdText({ className: "text-ink-muted" })}>
-                  No survey of the seabed reaches this launch yet.
+                  We don&rsquo;t know how deep the water is here yet.
                 </p>
               ) : (
                 <div className={s.guide()}>
@@ -1366,10 +1366,10 @@ export function SpotReport({
                     )}
                     <p className={s.gdText()}>
                       {bed && Number.isFinite(bed.z)
-                        ? `1 m deep at the launch above ${(bed.z + 1).toFixed(1)} m of tide.`
+                        ? `The water where you launch is at least 1 m deep when the tide is above ${(bed.z + 1).toFixed(1)} m.`
                         : bed
-                          ? "Deep water at the launch at every tide."
-                          : "No survey of the seabed reaches this launch yet."}
+                          ? "The water where you launch is deep at every tide."
+                          : "We don’t know how deep the water is here yet."}
                     </p>
                   </div>
                   {forecast.shore_note && (
@@ -1394,8 +1394,8 @@ export function SpotReport({
           )}
           <div className={s.smallPrint()}>
             <p className="m-0">
-              Model forecasts, not a safety statement. Look at the water before
-              you go out. Times are Irish.
+              Forecasts can be wrong. Always look at the water before you go
+              out. All times are Irish time.
             </p>
             <p className="m-0" data-warnings-source>
               Weather warnings: Met Éireann,{" "}
@@ -1408,8 +1408,8 @@ export function SpotReport({
               .{" "}
               <span data-water-quality-source>
                 {forecast.water_quality.status === "unavailable" &&
-                  "Bathing water notices cannot be read just now, so none are taken into account here. "}
-                Bathing water notices: the EPA,{" "}
+                  "We can't load the water quality notices right now, so check them yourself. "}
+                Water quality notices: the EPA,{" "}
                 <a
                   className={s.link({ className: "text-caption" })}
                   href={BEACHES_PAGE}
@@ -1418,7 +1418,7 @@ export function SpotReport({
                 </a>
                 .
                 {forecast.water_quality.status === "not-monitored" &&
-                  " No bathing water is monitored near here."}
+                  " Nobody tests the water quality near here."}
               </span>
               {picture && ` ${pictureCredit(picture.attribution)}`}
             </p>
@@ -1473,15 +1473,16 @@ function PointGuide({ point }: { point: ReportPoint }) {
     <section className={s.section()} aria-labelledby="the-point">
       <div className={s.sectionHead()}>
         <h2 className={s.h2()} id="the-point">
-          This point
+          About this place
         </h2>
       </div>
       <div className={s.guide()}>
         <div className={s.gd()} data-point-no-stars>
           <h3 className={s.gdHead()}>No stars</h3>
           <p className={s.gdText()}>
-            Stars rate the wind against a shore you launch from, and open water
-            has none. Read the wind, the gusts and the sea for yourself
+            We only give stars to spots where you can launch from the shore.
+            This place is out on the water, so check the wind, gusts and waves
+            yourself
             {nearest ? (
               <>
                 , or see the stars at{" "}
@@ -1496,11 +1497,11 @@ function PointGuide({ point }: { point: ReportPoint }) {
           </p>
         </div>
         <div className={s.gd()}>
-          <h3 className={s.gdHead()}>Where the figures come from</h3>
+          <h3 className={s.gdHead()}>Where this forecast comes from</h3>
           <p className={s.gdText()}>
             {point.lender
-              ? `The wind is this point's own. The waves, the weather and the tide are ${point.lender.name}'s${lent ? `, ${km(lent.distance_km)} km away` : ""}.`
-              : `The wind and the current are this point's own. No riding place is within ${POINT_SOURCE_KM} km to lend it waves, weather or a tide.`}
+              ? `The wind is for this exact place. The waves, weather and tide are for ${point.lender.name}${lent ? `, ${km(lent.distance_km)} km away` : ""}.`
+              : `The wind and the current are for this exact place. We can't show waves, weather or tide, because there is no spot within ${POINT_SOURCE_KM} km.`}
           </p>
         </div>
       </div>
@@ -1593,14 +1594,14 @@ function NextWindow({
   const end = w ? clock(w.to) : "";
   const name = (
     <span className={s.nextName()}>
-      {!w || w.good ? "Next good window" : "Next stars"}
+      {!w || w.good ? "Next good time to go" : "Next time with stars"}
     </span>
   );
   if (!w)
     return (
       <div className={s.next()} data-next-window>
         {name}
-        <span>None in the forecast</span>
+        <span>None in this forecast</span>
       </div>
     );
   return (
@@ -1800,7 +1801,7 @@ function HourCards({
           {wind?.from != null && compass(wind.from)}
           {wind?.from != null && shoreWord(shore) && " · "}
           {wind && shoreWord(shore)}
-          {!wind && "No wind reading"}
+          {!wind && "No wind forecast"}
         </span>
       </div>
       {(hasWaves || sea) && (
@@ -1818,7 +1819,7 @@ function HourCards({
             data-card-figure="waves"
             title={
               waveFace && !waveFace.shoaled
-                ? "No period given: the face is the sea's own height"
+                ? "This is the height of the waves out at sea"
                 : undefined
             }
           >
@@ -1855,7 +1856,7 @@ function HourCards({
                 {waves?.heightM == null &&
                   waves?.from == null &&
                   !sea &&
-                  "No wave reading"}
+                  "No wave forecast"}
               </>
             ) : (
               seaWords
@@ -1885,7 +1886,7 @@ function HourCards({
           <span className={s.cardLine()} data-card-line="tide">
             {turn
               ? `${turn.tide} at ${clock(turn.time)}${dublinDate(turn.time) === dublinDate(at) ? "" : ` ${dayNames(dublinDate(turn.time), now).short}`}`
-              : "No tide reading"}
+              : "No tide forecast"}
           </span>
         </div>
       )}
@@ -1921,7 +1922,7 @@ function HourCards({
               ]
                 .filter(Boolean)
                 .join(" · ") || weather.description
-            : "No weather reading"}
+            : "No weather forecast"}
         </span>
       </div>
     </div>
@@ -2155,7 +2156,7 @@ type WaveBand = (typeof WAVE_BANDS)[number][0];
 /** A swell or wind sea lower than this, in metres, reads as none. */
 const MIN_TRAIN_M = 0.15;
 /** Past the lead model's split: its absence is not a calm sea. */
-const NO_SWELL_SPLIT = "Swell split not forecast this far ahead";
+const NO_SWELL_SPLIT = "There is no swell forecast this far ahead";
 const WAVE_NAME: Record<WaveBand, string> = {
   wstars: "Wave stars",
   waves: "Waves",
@@ -3047,7 +3048,7 @@ function Graph({
       size="xs"
       icon
       className={s.letGo()}
-      aria-label="Let go of this hour"
+      aria-label="Clear the selected time"
       onClick={release}
       data-let-go
     >
@@ -3362,7 +3363,7 @@ function Graph({
     onBlur: () => setKeyFocus(false),
     tabIndex: 0,
     role: "slider",
-    "aria-label": `${at === "wind" ? "Wind" : "Waves"} graph: the arrow keys move the hour, Esc lets go`,
+    "aria-label": `${at === "wind" ? "Wind" : "Waves"} graph: use the arrow keys to change the time and Esc to stop`,
     "aria-orientation": "horizontal" as const,
     "aria-valuemin": 0,
     "aria-valuemax": rows.length - 1,
@@ -3838,7 +3839,7 @@ function Graph({
                     style={{ left: stickAt(12) }}
                     data-current-note
                   >
-                    {current.note ?? "Current: reading…"}
+                    {current.note ?? "Loading the current…"}
                   </span>
                 </div>
               )}
@@ -4003,17 +4004,15 @@ function Graph({
               ))}
           </KeyGroup>
           <KeyGroup name="Wind">
-            <KeyItem mark="wind">Wind, an hour a bar</KeyItem>
+            <KeyItem mark="wind">Average wind, one bar for each hour</KeyItem>
             <KeyItem mark="gust">Gust</KeyItem>
-            {rated && <KeyItem mark="stars">An hour with stars</KeyItem>}
+            {rated && <KeyItem mark="stars">This hour has stars</KeyItem>}
             {dotted && (
-              <KeyItem mark="dots">
-                Each model&rsquo;s wind, on the blend
-              </KeyItem>
+              <KeyItem mark="dots">Wind from each forecast model</KeyItem>
             )}
             {readings.length > 0 && (
               <KeyItem mark="measured" data-measured-key>
-                Measured at {pairedName(measured!)}, wind and gust
+                Real wind and gusts, measured at {pairedName(measured!)}
               </KeyItem>
             )}
           </KeyGroup>
@@ -4053,14 +4052,14 @@ function Graph({
                 </KeyItem>
               )}
               {ROW.blend && models.length > 1 && (
-                <KeyItem mark="spread">Where models disagree</KeyItem>
+                <KeyItem mark="spread">How far apart the models are</KeyItem>
               )}
             </KeyGroup>
           )}
           {rated && ROW.dir && (
             <KeyGroup name="Gusts">
-              <KeyItem mark="costs">Costs a star</KeyItem>
-              <KeyItem mark="over">Past too much: no stars</KeyItem>
+              <KeyItem mark="costs">Strong enough to lose a star</KeyItem>
+              <KeyItem mark="over">Too strong for you: no stars</KeyItem>
             </KeyGroup>
           )}
           {(!dark ||
@@ -4072,12 +4071,13 @@ function Graph({
               {ROW.rain && <KeyItem mark="rain">Rain, mm/h</KeyItem>}
               {ROW.current && (
                 <KeyItem mark="current">
-                  Current: where it runs, in {unitLabel(currentUnits(units))}
+                  Which way the water moves, and its speed in{" "}
+                  {unitLabel(currentUnits(units))}
                 </KeyItem>
               )}
               {ROW.tide && deepAt !== null && (
                 <KeyItem mark="depth">
-                  1 m of water or more at the launch
+                  Water is at least 1 m deep where you launch
                 </KeyItem>
               )}
             </KeyGroup>
@@ -4088,18 +4088,20 @@ function Graph({
             <KeyGroup name="Waves">
               <KeyItem mark="sea">
                 {waveModel === WAVE_BLEND
-                  ? "Wave height: the blend, the finest model where it has none"
+                  ? "Wave height: an average of the forecast models"
                   : waveModel
-                    ? `Wave height: ${waveModelName(waveModel)}, and the next model past its run`
-                    : "Wave height: the finest model at each hour"}
+                    ? `Wave height: ${waveModelName(waveModel)}, then another model for later days`
+                    : "Wave height: the most detailed forecast for each day"}
               </KeyItem>
               {waves.rows.some((w) => w && swellShare(w) !== null) && (
-                <KeyItem mark="windsea">Swell below, wind sea above</KeyItem>
+                <KeyItem mark="windsea">
+                  Bottom: swell from far away. Top: waves made by the wind here
+                </KeyItem>
               )}
               {waveStack.at.wdir && (
                 <KeyItem mark="waves">
-                  Arrow: where they run; figure:{" "}
-                  {heights.unit === "ft" ? "feet" : "metres"}
+                  The arrow shows which way the waves are going. The number is
+                  the height in {heights.unit === "ft" ? "feet" : "metres"}
                 </KeyItem>
               )}
             </KeyGroup>
@@ -4141,14 +4143,15 @@ function Graph({
                   </KeyItem>
                 )}
                 {waves.lines.length > 1 && (
-                  <KeyItem mark="spread">Where models disagree</KeyItem>
+                  <KeyItem mark="spread">How far apart the models are</KeyItem>
                 )}
               </KeyGroup>
             )}
             {PART_ROWS.some(([key]) => waveStack.at[key]) && (
               <KeyGroup name="Swell">
                 <KeyItem mark="swell">
-                  Each train: how high, its period, where it runs
+                  For each swell: its height, the seconds between waves, and
+                  which way it is going
                 </KeyItem>
               </KeyGroup>
             )}
@@ -5880,7 +5883,7 @@ function StarsCell({
       .map((id) => forecast.water_quality.items.find((item) => item.id === id))
       .filter((item) => item !== undefined)
       .map(noticeWords)
-      .join("; ") || "Bathing water notice";
+      .join("; ") || "Water quality notice";
   const taken = standIn(row);
   const beside = besideMark(row);
   const warningWords = row.warning
@@ -5888,14 +5891,14 @@ function StarsCell({
     : "";
   const label = `${clock(row.time)}: ${
     taken?.level === "water"
-      ? `no stars: ${watered}`
+      ? `no stars, ${watered}`
       : taken
-        ? `no stars: ${warningWords}`
+        ? `no stars, ${warningWords}`
         : row.rating
           ? starsText(row.rating)
           : row.hour.daylight
-            ? "no wind reading"
-            : "dark, not rated"
+            ? "no wind forecast"
+            : "no stars at night"
   }${row.warning && !row.warning.replaces_rating ? `; ${warningWords}` : ""}${row.water && taken?.level !== "water" ? `; ${watered}` : ""}`;
   return (
     <td
@@ -5921,8 +5924,8 @@ function StarsCell({
                   <span>
                     {warningWords}
                     {row.warning.replaces_rating
-                      ? ": no stars while it is in force."
-                      : ": the stars stand beside it."}
+                      ? ": there are no stars while this warning lasts."
+                      : ": this doesn't change the stars."}
                   </span>
                 </p>
               )}
@@ -5934,21 +5937,21 @@ function StarsCell({
                   <span>
                     {watered}
                     {row.water.replaces_rating
-                      ? ": no stars while it stands."
-                      : ": the stars stand beside it."}
+                      ? ": there are no stars while this notice lasts."
+                      : ": this doesn't change the stars."}
                   </span>
                 </p>
               )}
               <p className="m-0 font-semibold">
                 {taken?.level === "water"
-                  ? "Bathing water notice."
+                  ? "Water quality notice."
                   : taken
                     ? "Met Éireann warning."
                     : row.rating
                       ? starsText(row.rating)
                       : row.hour.daylight
-                        ? "No wind reading."
-                        : "Dark, not rated."}
+                        ? "No wind forecast."
+                        : "We don't give stars at night."}
               </p>
               {!!row.rating?.reasons.length && (
                 <ul className="m-0 pl-4">

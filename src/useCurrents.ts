@@ -38,7 +38,7 @@ export function useCurrents(
         if (live)
           setState({
             features: [],
-            note: "Currents are unavailable just now.",
+            note: "We couldn't load the currents. Try again later.",
           });
       });
     return () => {

@@ -313,7 +313,7 @@ describe("gusts", () => {
   it("past too much leave the hour no stars, outlines too, and say so", () => {
     const r = rate(18, 36);
     expect(r).toMatchObject({ stars: 0, potential: 0, session: "too-gusty" });
-    expect(r.reasons).toEqual(["Gusts over your limit"]);
+    expect(r.reasons).toEqual(["The gusts are too strong for you."]);
     expect(gustsOverLimit(35, DEFAULT_RIDER)).toBe(false);
     expect(gustsOverLimit(35.1, DEFAULT_RIDER)).toBe(true);
     expect(gustsOverLimit(null, DEFAULT_RIDER)).toBe(false);
@@ -330,7 +330,7 @@ describe("gusts", () => {
       potential: 5,
       lost: { gusts: 1, shore: 0 },
     });
-    expect(r.reasons).toEqual(["Gusts: 1 star off."]);
+    expect(r.reasons).toEqual(["Strong gusts: 1 star taken off."]);
     expect(rate(20, 27).reasons).toEqual([]);
   });
   it("cost nothing up to the sweet spot's top plus 5", () => {
@@ -361,7 +361,7 @@ describe("the shore", () => {
       lost: { gusts: 0, shore: 1 },
     });
     expect(x.reasons).toEqual([
-      "Cross-offshore: a drift downwind takes you out, not in.",
+      "Cross-offshore wind: it pushes you away from the beach.",
     ]);
   });
   it("is never offshore, whatever the rating says", () => {

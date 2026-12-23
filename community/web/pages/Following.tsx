@@ -177,8 +177,8 @@ function Followed({ channels, onFollowed }: FollowingProps) {
             }
           >
             <p>
-              Start a thread or reply to one, and it is kept here. The bell
-              tells you when it moves.
+              When you start a thread or reply to one, you will see it here. The
+              bell tells you when there is a new reply.
             </p>
           </Empty>
         }

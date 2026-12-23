@@ -84,7 +84,7 @@ export async function request<T>(
         res.status,
         "bad-response",
         res.ok
-          ? `${api.subject} sent a reply this page could not read. Try again in a moment.`
+          ? `${api.subject} could not be loaded. Try again in a moment.`
           : unavailable(api.subject, res.status),
       );
     }

@@ -341,24 +341,22 @@ describe("areas", () => {
 describe("foilReadout", () => {
   it("says the water over a tapped point at the hour", () => {
     expect(foilReadout(0.8, 3.1, "18:00", "Howth")).toBe(
-      "~2.3 m of water at 18:00 (tide 3.1 m at Howth).",
+      "About 2.3 m of water at 18:00 (tide 3.1 m at Howth).",
     );
     expect(foilReadout(2.2, 3.1, "18:00", "Howth")).toBe(
-      "~0.9 m of water at 18:00 (tide 3.1 m at Howth), too shallow to foil.",
+      "About 0.9 m of water at 18:00 (tide 3.1 m at Howth), too shallow to foil.",
     );
     expect(foilReadout(1.4, 0.6, "06:00", "Howth")).toBe(
-      "Dry, 0.8 m above the water at 06:00 (tide 0.6 m at Howth).",
+      "Dry ground, 0.8 m above the water at 06:00 (tide 0.6 m at Howth).",
     );
-    expect(foilReadout(null, 0.6, "06:00", "Howth")).toMatch(
-      /Not in the water/,
-    );
+    expect(foilReadout(null, 0.6, "06:00", "Howth")).toMatch(/dry land/);
     expect(foilReadout("unsurveyed", 0.6, "06:00", "Howth")).toMatch(
-      /depth not surveyed/,
+      /Nobody has measured/,
     );
   });
   it("says when the depth is an estimate", () => {
     expect(foilReadout({ estimate: 1.26 }, 3.06, "17:40", "Howth")).toBe(
-      "~1.8 m of water at 17:40 (tide 3.1 m at Howth). No survey has sounded it: the depth is estimated from the surveys round it.",
+      "About 1.8 m of water at 17:40 (tide 3.1 m at Howth). This is our estimate, because nobody has measured the depth here.",
     );
   });
 });
@@ -432,15 +430,15 @@ describe("a basin behind a weir", () => {
       ).toThrow();
   });
   it("says the basin's level and the sea's tide", () => {
-    expect(levelLine(3.1, "Howth")).toBe("tide 3.1 m above LAT at Howth");
+    expect(levelLine(3.1, "Howth")).toBe("tide 3.1 m at Howth");
     expect(levelLine(3.06, "Howth", 0.6)).toBe(
-      "water 3.1 m above LAT behind the weir (tide 0.6 m at Howth)",
+      "water level 3.1 m here (tide 0.6 m at Howth)",
     );
     expect(foilReadout("unsurveyed", 3.06, "17:40", "Howth", 1, 0.8)).toBe(
-      "Water no survey has sounded: depth not surveyed at 17:40 (water 3.1 m above LAT behind the weir; tide 0.8 m at Howth).",
+      "Nobody has measured how deep the water is here.",
     );
     expect(foilReadout(1.2, 3.06, "17:40", "Howth", 1, 0.8)).toMatch(
-      /^~1\.9 m of water at 17:40 \(water 3\.1 m/,
+      /^About 1\.9 m of water at 17:40 \(water level 3\.1 m/,
     );
   });
 });
@@ -616,10 +614,10 @@ describe("the national regions", () => {
 
   it("says a tapped point is deep enough, or that nothing is drawn there", () => {
     expect(foilReadout("deep", 0.6, "06:00", "Howth", 1, undefined, -5)).toBe(
-      "More than 5 m deep at the lowest tide: deep enough at any tide at 06:00 (tide 0.6 m at Howth).",
+      "More than 5 m deep, even at the lowest tide. It is always deep enough here.",
     );
     expect(foilReadout("none", 0.6, "06:00", "Howth")).toMatch(
-      /^Nothing drawn here: dry land, or more than 5 m deep/,
+      /^This is either dry land or water that is always more than 5 m deep/,
     );
   });
 });

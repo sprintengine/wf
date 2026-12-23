@@ -244,7 +244,7 @@ function MyListings({
           </Link>
         }
       >
-        <p>Gear you no longer ride is gear someone else is looking for.</p>
+        <p>Sell the gear you no longer use.</p>
       </Empty>
     );
   }

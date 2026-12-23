@@ -41,9 +41,9 @@ test("public riding places are on the chart and the Blast alias finds Kilcrea, w
     { timeout: 30000 },
   );
   // The chart's own sources, the licences with them.
-  await page.getByRole("button", { name: "Sources and small print" }).click();
+  await page.getByRole("button", { name: "Where our data comes from" }).click();
   await expect(
-    page.getByRole("dialog", { name: "Sources and small print" }),
+    page.getByRole("dialog", { name: "Where our data comes from" }),
   ).toContainText("CC BY 4.0");
   await page.keyboard.press("Escape");
   if (await opener.isVisible()) await opener.click();

@@ -112,8 +112,7 @@ export function Channel({
   if (channels.status === "error")
     return (
       <Notice level="warn" title="This channel could not be loaded">
-        The list of channels says what went wrong, and holds the way to try
-        again.
+        Press Try again in the list of channels.
       </Notice>
     );
   if (!listed)
@@ -273,7 +272,7 @@ function Listed({
             >
               <p>
                 {canStart
-                  ? "Nobody has written in here. It could be you."
+                  ? "Nobody has posted here yet."
                   : "When the site’s team posts here, it will show up first."}
               </p>
             </Empty>

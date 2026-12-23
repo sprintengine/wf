@@ -527,8 +527,8 @@ export function SiteMenu({
           </div>
           <div className={styles.foot()}>
             <p className={styles.small()}>
-              Model forecasts, not a safety statement. Look at the water before
-              you go out.
+              Forecasts can be wrong. Always look at the water before you go
+              out.
             </p>
           </div>
         </dialog>

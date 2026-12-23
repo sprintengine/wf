@@ -73,7 +73,7 @@ const STAR =
   "M0,-5 L1.47,-2.02 4.76,-1.55 2.38,0.77 2.94,4.05 0,2.5 -2.94,4.05 -2.38,0.77 -4.76,-1.55 -1.47,-2.02Z";
 
 /**
- * "3 of 5 stars, 4 on the wind alone", or "Dark: not rated"; the waves'
+ * "3 of 5 stars, 4 on the wind alone", or "No stars at night"; the waves'
  * "3 of 5 wave stars, 4 on the swell alone".
  */
 export function starsLabel(
@@ -81,11 +81,11 @@ export function starsLabel(
   potential?: number,
   waves = false,
 ): string {
-  if (stars == null) return "Dark: not rated";
+  if (stars == null) return "No stars at night";
   const pot = Math.max(potential ?? stars, stars);
   return (
     `${stars} of 5 ${waves ? "wave stars" : "stars"}` +
-    (pot > stars ? `, ${pot} on the ${waves ? "swell" : "wind"} alone` : "")
+    (pot > stars ? `, ${pot - stars} taken off` : "")
   );
 }
 

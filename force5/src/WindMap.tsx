@@ -473,9 +473,7 @@ export default function WindMap(props: Props) {
         pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
       });
     } catch {
-      setError(
-        "The map needs WebGL. Enable hardware acceleration or try another browser.",
-      );
+      setError("The map doesn't work in this browser. Try another browser.");
       return;
     }
     mapRef.current = map;
@@ -508,7 +506,7 @@ export default function WindMap(props: Props) {
     const loadTimeout = window.setTimeout(
       () =>
         setError(
-          "The chart is taking too long to load. Check your connection and reload.",
+          "The map is taking too long to load. Check your internet connection and reload the page.",
         ),
       20000,
     );
@@ -1469,7 +1467,7 @@ export default function WindMap(props: Props) {
       />
       {!ready && !error && (
         <div className="map-loading" role="status">
-          Drawing the chart…
+          Loading the map…
         </div>
       )}
       {error && (
@@ -1477,7 +1475,7 @@ export default function WindMap(props: Props) {
           <Notice
             level="warn"
             alert
-            title="The chart could not be loaded"
+            title="We couldn&rsquo;t load the map"
             action={
               <Button size="sm" onClick={() => location.reload()}>
                 Try again

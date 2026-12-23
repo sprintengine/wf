@@ -463,7 +463,7 @@ export function SignInToReply() {
         disabled={auth.provider === "none" || !auth.loaded}
         title={
           auth.provider === "none"
-            ? "Sign-in is not configured on this build"
+            ? "You can&rsquo;t sign in right now"
             : undefined
         }
       >
@@ -484,7 +484,7 @@ export function LockedNotice({ reason }: { reason: string | null }) {
         <span className={styles.gateText()}>
           <span className={styles.gateTitle()}>This thread is locked</span>
           <span className={styles.gateMeta()}>
-            {reason ?? "It takes no new replies."}
+            {reason ?? "You can&rsquo;t reply to it."}
           </span>
         </span>
       </span>

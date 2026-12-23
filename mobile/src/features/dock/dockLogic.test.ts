@@ -162,7 +162,7 @@ describe("rows", () => {
     const none = { observed: null, manifest: null, note: null, loading: false };
     const model = moreCells(columns, waves, weather, none, T0);
     expect(model).not.toHaveProperty("sea");
-    expect(model.water).toMatchObject({ measured: false, value: "~14 °C", detail: "model, not measured" });
+    expect(model.water).toMatchObject({ measured: false, value: "~14 °C", detail: "forecast, not measured" });
     const observed = {
       station: { id: "M2", name: "M2", lat: 53.5, lon: -5.4, network: "buoy" as const },
       distanceKm: 45.5,

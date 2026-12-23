@@ -302,11 +302,11 @@ describe("the wave frame reader", () => {
       "mi-swan",
     );
     expect((await reader.at(RUN + 20 * HOUR)).note).toBe(
-      "The wave map does not reach this hour.",
+      "There is no wave forecast for this time.",
     );
     const missing = await reader.at(RUN + 6 * HOUR);
     expect(missing.frame).toBeNull();
-    expect(missing.note).toBe("This hour's wave map could not be read.");
+    expect(missing.note).toBe("We couldn't load the waves for this time.");
   });
 
   it("reads ECMWF's frames where no model is named", async () => {

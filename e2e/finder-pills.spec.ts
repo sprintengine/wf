@@ -125,11 +125,17 @@ async function country(page: Page) {
   await rest(page);
   const more = page.locator("[data-finder-more]");
   for (let i = 0; i < 5; i++) {
-    if (/^149 /.test((await more.textContent().catch(() => "")) ?? "")) break;
+    if (
+      /^There are 149 /.test((await more.textContent().catch(() => "")) ?? "")
+    )
+      break;
     await panel(page).getByRole("button", { name: "Zoom out" }).click();
     await rest(page);
   }
-  await expect(more).toHaveText(/^149 spots in view/, { timeout: 30000 });
+  await expect(more).toHaveText(
+    /^There are 149 spots on this part of the map/,
+    { timeout: 30000 },
+  );
 }
 
 /** In round a spot, a double click at a time on the open map beside it. */

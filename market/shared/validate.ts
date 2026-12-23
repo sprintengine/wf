@@ -29,7 +29,7 @@ export const photoInputSchema = z
     height: z.number().int().positive().max(20000).nullable().optional(),
   })
   .refine((p) => Boolean(p.id) !== Boolean(p.key), {
-    message: "A photo is either an existing id or a new upload key, not both",
+    message: "That photo could not be added. Upload it again",
   });
 
 export const listingInputSchema = z.object({
@@ -54,7 +54,7 @@ export const listingInputSchema = z.object({
   year: z
     .number()
     .int()
-    .min(2010, "Wingfoiling gear predates 2010 only in spirit")
+    .min(2010, "Enter a year from 2010 onwards")
     .max(new Date().getUTCFullYear() + 1)
     .nullable()
     .optional(),
@@ -62,7 +62,7 @@ export const listingInputSchema = z.object({
     .number()
     .int()
     .min(0)
-    .max(LIMITS.priceCentsMax, "That price is above the marketplace ceiling"),
+    .max(LIMITS.priceCentsMax, "That price is too high"),
   currency: z.enum(CURRENCIES),
   county: z.enum(county.options, {
     error: "Choose the county the gear is in",

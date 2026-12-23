@@ -60,7 +60,7 @@ test("Settings holds the rider's settings on one page and saves them, and the li
     "Wind strength",
     "Wind direction",
     "Riding upwind",
-    "Models in the blend",
+    "Models to compare",
   ]);
   for (const name of ["Next", "Back", "Skip"])
     await expect(
@@ -130,7 +130,7 @@ test("Settings holds the rider's settings on one page and saves them, and the li
       runs.map((run) => run.getAttribute("data-stars")),
     ),
   ).toEqual(["1", "2", "3", "4", "5", "4", "3", "2", "1"]);
-  await expect(settings.getByText("no stars past here")).toBeVisible();
+  await expect(settings.getByText("no stars above this")).toBeVisible();
   await floor.focus();
   // Too light up five is 16, and the sweet spot moves up with it.
   await page.keyboard.press("PageUp");

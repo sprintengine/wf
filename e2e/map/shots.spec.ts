@@ -265,10 +265,10 @@ for (const { width, height } of [
     test("the small print", async ({ page }) => {
       await openMap(page);
       await page
-        .getByRole("button", { name: "Sources and small print" })
+        .getByRole("button", { name: "Where our data comes from" })
         .click();
       await expect(
-        page.getByRole("dialog", { name: "Sources and small print" }),
+        page.getByRole("dialog", { name: "Where our data comes from" }),
       ).toBeVisible();
       await shoot(page, "small-print", width);
     });

@@ -208,9 +208,9 @@ test.describe("on a desktop", () => {
   }) => {
     const answer = await page.goto("/spot/no-such-place");
     expect(answer?.status()).toBe(404);
-    await expect(page.getByText("No riding place at this address")).toBeVisible(
-      { timeout: 30000 },
-    );
+    await expect(page.getByText("We couldn’t find this spot")).toBeVisible({
+      timeout: 30000,
+    });
     // The 404 itself is the browser's to report, and is this test's point.
     errors.splice(
       0,

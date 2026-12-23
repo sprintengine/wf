@@ -474,7 +474,7 @@ test("a failed or mislabelled model download leaves the old model on the map", a
   await openChart(page);
   await chooseChartModel(page, "icon-eu");
   await expect(page.locator(".frame-status")).toContainText(
-    "HARMONIE is still shown",
+    "you are still seeing HARMONIE",
   );
   await expectModel(page, "HARMONIE");
   await page.unroute("**/weather/latest.json");
@@ -512,7 +512,7 @@ test("a model switch that fails or is cancelled cannot relabel what is drawn", a
   );
   await chooseChartModel(page, "harmonie");
   await expect(page.locator(".frame-status")).toContainText(
-    "ICON-EU is still shown",
+    "you are still seeing ICON-EU",
   );
   await expectModel(page, "ICON-EU");
   await page.unroute(noonTiles);
@@ -576,7 +576,7 @@ test("a missing snapshot says what a rider can do, and an expired one is labelle
   );
   await page.goto("/?map");
   const failure = page.getByRole("alert");
-  await expect(failure).toContainText("The forecast could not be loaded");
+  await expect(failure).toContainText("We couldn’t load the forecast");
   await expect(failure).not.toContainText("npm");
   await expect(
     failure.getByRole("button", { name: "Try again" }),
@@ -645,7 +645,7 @@ test("round the chosen spot: a range ring, or a loupe at a true distance, kept a
   await openChart(page, 1440, 900, null);
   // No mark by default; the loupe, from the Layers sheet.
   await openFromMenu(page, "Layers");
-  const loupe = layerTile(page, "Loupe round your spot");
+  const loupe = layerTile(page, "Compass round your spot");
   await expect(loupe).toHaveAttribute("aria-checked", "false");
   await loupe.click();
   await closeLayers(page);

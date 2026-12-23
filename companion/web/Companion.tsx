@@ -225,7 +225,7 @@ function Panel({
             {resting
               ? "Resting until next month"
               : asleep
-                ? "Asleep: not configured on this server"
+                ? "Not available right now"
                 : gust.busy
                   ? "Checking the forecast…"
                   : "Your wing-foiling buddy"}
@@ -303,7 +303,7 @@ function Panel({
           }
         />
         <p className="m-0 px-1 font-body text-caption text-ink-muted">
-          Forecasts, not promises. Check the launch and conditions yourself.
+          Forecasts can be wrong. Always look at the water before you go out.
         </p>
       </footer>
     </section>
@@ -334,9 +334,8 @@ function Resting({ resumes }: { resumes: string | null }) {
       </p>
       <p className="m-0 max-w-reading font-body text-body text-ink-2">
         He&rsquo;s answered all he can this month
-        {back ? <> and is back on {back}</> : null}. Until then, bring your own
-        AI: wingfoil.ie works in Claude, ChatGPT and more, with the same
-        forecast {COMPANION_NAME} reads.
+        {back ? <> and is back on {back}</> : null}. Until then, you can ask
+        Claude, ChatGPT or another AI app. They can use the same forecast.
       </p>
       <Button href={AI_HREF} variant="primary">
         Use wingfoil.ie with your AI
@@ -353,11 +352,11 @@ function Asleep() {
     >
       <Character mood="asleep" size={96} />
       <p className="m-0 font-body text-lead tracking-tight text-ink">
-        {COMPANION_NAME} is asleep
+        {COMPANION_NAME} is not available
       </p>
       <p className="m-0 max-w-reading font-body text-body text-ink-2">
-        The companion isn&rsquo;t configured on this server, so there&rsquo;s
-        nobody to answer. The map, the dock and the stars all work as usual.
+        You can&rsquo;t ask questions right now. The map, the forecast and the
+        stars all still work.
       </p>
     </div>
   );
@@ -385,11 +384,11 @@ function Welcome({
       <div className="flex flex-col items-center gap-2 pt-2 text-center">
         <Character mood={gust.mood} size={84} />
         <p className="m-0 font-body text-lead tracking-tight text-ink">
-          Where to, rider?
+          Where do you want to go?
         </p>
         <p className="m-0 max-w-reading font-body text-body text-ink-2">
-          Ask me where and when to go. I read every model&rsquo;s forecast, rate
-          it for you in stars, and can put it on the map.
+          Ask me where and when to go. I check the forecast, give you stars for
+          the best times, and can show you on the map.
         </p>
       </div>
       <ul

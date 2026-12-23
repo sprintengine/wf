@@ -41,6 +41,9 @@ import {
   type Climate,
   type SwellSize,
 } from "./climate";
+import { spotYearCopy } from "../../../copy/spotYear";
+import { fill } from "../../../copy/fillNodes";
+import { say } from "../../../copy/fill";
 
 const styles = tv({
   slots: {
@@ -270,7 +273,7 @@ function WindMonths({ months, bands, least }: { months: number[][]; bands: strin
   const bar = Math.min(34, col * 0.66);
   return (
     <div ref={ref}>
-      <svg className={s.chart()} width={width} height={PLOT_H} aria-label="How often the wind is this strong, for each month">
+      <svg className={s.chart()} width={width} height={PLOT_H} aria-label={spotYearCopy.howOftenTheWindIsThis}>
         {[0.25, 0.5, 0.75].filter((v) => v < top).map((v) => (
           <g key={v}>
             <line x1={AXIS_L} x2={width} y1={y(v)} y2={y(v)} className={GRID} />
@@ -309,7 +312,7 @@ function WindMonths({ months, bands, least }: { months: number[][]; bands: strin
               <Target
                 title={MONTHS[i]}
                 rows={[
-                  { label: `${least} or more`, value: percent(total) },
+                  { label: say(spotYearCopy.heightOrMore, { height: least }), value: percent(total) },
                   ...m.map((v, b) => ({
                     label: bands[b],
                     value: percent(v / 1000),
@@ -381,9 +384,9 @@ function Rose({
               ) : null;
             })}
             <Target
-              title={`${what} from the ${COMPASS16[i]}`}
+              title={say(spotYearCopy.whatFromTheDirection, { what, direction: COMPASS16[i] })}
               rows={[
-                { label: "All of it", value: percent(total / 1000) },
+                { label: spotYearCopy.allOfIt, value: percent(total / 1000) },
                 ...r.map((v, b) => ({
                   label: parts[b].label,
                   value: percent(v / 1000),
@@ -457,10 +460,10 @@ function Candles({
           const x = AXIS_L + col * i + (col - bar) / 2;
           const d = days?.[i];
           const rowsTip: TipRow[] = [];
-          if (d !== undefined) rowsTip.push({ label: "Days a month", value: daysWords(d) });
+          if (d !== undefined) rowsTip.push({ label: spotYearCopy.daysAMonth, value: daysWords(d) });
           if (mid !== null && lo !== null && hi !== null) {
-            rowsTip.push({ label: "Middle", value: metresWords(mid) });
-            rowsTip.push({ label: "8 in 10 between", value: `${lo.toFixed(1)} and ${hi.toFixed(1)} m` });
+            rowsTip.push({ label: spotYearCopy.middle, value: metresWords(mid) });
+            rowsTip.push({ label: spotYearCopy.n8In10Between, value: say(spotYearCopy.lowAndHighM, { low: lo.toFixed(1), high: hi.toFixed(1) }) });
           }
           return (
             <g key={i}>
@@ -491,7 +494,7 @@ function Candles({
               <text x={x + bar / 2} y={height - 6} textAnchor="middle" className={TICK}>
                 {monthLabel(i, col)}
               </text>
-              <Target title={title(i)} rows={rowsTip.length ? rowsTip : [{ label: "Days a month", value: "none" }]}>
+              <Target title={title(i)} rows={rowsTip.length ? rowsTip : [{ label: spotYearCopy.daysAMonth, value: "none" }]}>
                 {(t) => <rect {...t} x={AXIS_L + col * i} width={col} y={0} height={height - AXIS_B} />}
               </Target>
             </g>
@@ -515,7 +518,7 @@ function SwellLines({ series, sizeWords }: { series: number[][]; sizeWords: stri
   for (let v = 0; v <= top + 1e-9; v += step) ticks.push(v);
   return (
     <div ref={ref}>
-      <svg className={s.chart()} width={width} height={PLOT_H} aria-label={`Days a month with each period of swell, ${sizeWords}`}>
+      <svg className={s.chart()} width={width} height={PLOT_H} aria-label={say(spotYearCopy.daysAMonthWithEachPeriod, { sizeWords })}>
         {ticks.map((v) => (
           <g key={v}>
             <line x1={AXIS_L} x2={width} y1={y(v)} y2={y(v)} className={GRID} />
@@ -565,15 +568,15 @@ function SwellLines({ series, sizeWords }: { series: number[][]; sizeWords: stri
 function windBands(units: Units) {
   // Force's figures are bands of their own; there the knots are clearer.
   const u: Units = units === "bft" ? "kn" : units;
-  const say = (kn: number) => windSay(kn, u);
+  const wind = (kn: number) => windSay(kn, u);
   const unit = unitLabel(u);
   return {
-    least: `${say(WIND_EDGES[0])} ${unit}`,
+    least: `${wind(WIND_EDGES[0])} ${unit}`,
     bands: [
-      `${say(12)} to ${say(16)} ${unit}`,
-      `${say(16)} to ${say(22)} ${unit}`,
-      `${say(22)} to ${say(30)} ${unit}`,
-      `Over ${say(30)} ${unit}`,
+      say(spotYearCopy.windToWind2Unit, { wind: wind(12), wind2: wind(16), unit }),
+      say(spotYearCopy.windToWind2Unit, { wind: wind(16), wind2: wind(22), unit }),
+      say(spotYearCopy.windToWind2Unit, { wind: wind(22), wind2: wind(30), unit }),
+      say(spotYearCopy.overWindUnit, { wind: wind(30), unit }),
     ],
   };
 }
@@ -584,23 +587,21 @@ function WindSection({ climate, units }: { climate: Climate; units: Units }) {
   return (
     <section className={s.section()} aria-labelledby="wind-year" data-climate-wind>
       <div className={s.head()}>
-        <h2 className={s.h2()} id="wind-year">
-          The wind through the year
-        </h2>
+        <h2 className={s.h2()} id="wind-year">{spotYearCopy.theWindThroughTheYear}</h2>
       </div>
       <div className={s.pair()}>
         <div className={s.card()}>
           <div className={s.cardTop()}>
-            <h3 className={s.h3()}>How often the wind is {least} or more</h3>
+            <h3 className={s.h3()}>{fill(spotYearCopy.howOftenTheWindIsSpeed, { speed: least })}</h3>
           </div>
           <WindMonths months={climate.wind.months} bands={bands} least={least} />
           <Legend items={parts} />
         </div>
         <div className={s.card()}>
           <div className={s.cardTop()}>
-            <h3 className={s.h3()}>Where the wind comes from</h3>
+            <h3 className={s.h3()}>{spotYearCopy.whereTheWindComesFrom}</h3>
           </div>
-          <Rose rose={climate.wind.rose} label="Where the wind comes from" what="Wind" parts={parts} />
+          <Rose rose={climate.wind.rose} label={spotYearCopy.whereTheWindComesFrom} what={spotYearCopy.wind} parts={parts} />
         </div>
       </div>
     </section>
@@ -621,20 +622,15 @@ function WavesSection({ climate }: { climate: Climate }) {
   return (
     <section className={s.section()} aria-labelledby="waves-year" data-climate-waves>
       <div className={s.head()}>
-        <h2 className={s.h2()} id="waves-year">
-          The waves through the year
-        </h2>
+        <h2 className={s.h2()} id="waves-year">{spotYearCopy.theWavesThroughTheYear}</h2>
       </div>
       <div className={s.stack()}>
         <div className={s.pair()}>
           <div className={s.card()}>
             <div className={s.cardTop()}>
               <div>
-                <h3 className={s.h3()}>Wave height</h3>
-                <p className={s.note()}>
-                  The bar shows the usual range for each month. The line in the middle is a typical day. This counts all
-                  waves, big and small.
-                </p>
+                <h3 className={s.h3()}>{spotYearCopy.waveHeight}</h3>
+                <p className={s.note()}>{spotYearCopy.theBarShowsTheUsualRange}</p>
               </div>
             </div>
             <Candles
@@ -642,28 +638,25 @@ function WavesSection({ climate }: { climate: Climate }) {
               top={heightTop}
               fill="fill-sea-1"
               title={(i) => MONTHS[i]}
-              label="Wave height, month by month"
+              label={spotYearCopy.waveHeightMonthByMonth}
             />
           </div>
           <div className={s.card()}>
             <div className={s.cardTop()}>
-              <h3 className={s.h3()}>Where the waves come from</h3>
+              <h3 className={s.h3()}>{spotYearCopy.whereTheWavesComeFrom}</h3>
             </div>
-            <Rose rose={waves.rose} label="Where the waves come from" what="Waves" parts={roseParts} />
+            <Rose rose={waves.rose} label={spotYearCopy.whereTheWavesComeFrom} what={spotYearCopy.waves} parts={roseParts} />
             <Legend items={roseParts.map((p) => ({ label: p.label, className: p.className.replace("fill-", "bg-") }))} />
           </div>
         </div>
         <div className={s.card()} data-climate-swell>
           <div className={s.cardTop()}>
             <div>
-              <h3 className={s.h3()}>Days a month with each swell</h3>
-              <p className={s.note()}>
-                Swell is waves that have travelled from far away. The seconds are the time between one wave and the next.
-                More seconds means more powerful waves. We count days when the swell lasts 6 hours or more.
-              </p>
+              <h3 className={s.h3()}>{spotYearCopy.daysAMonthWithEachSwell}</h3>
+              <p className={s.note()}>{spotYearCopy.swellIsWavesThatHaveTravelled}</p>
             </div>
             <Segmented
-              aria-label="Size of swell"
+              aria-label={spotYearCopy.sizeOfSwell}
               size="sm"
               value={size}
               onChange={setSize}
@@ -676,11 +669,8 @@ function WavesSection({ climate }: { climate: Climate }) {
         <div className={s.card()} data-climate-candles>
           <div className={s.cardTop()}>
             <div>
-              <h3 className={s.h3()}>How big each swell is</h3>
-              <p className={s.note()}>
-                The bar shows the usual range of swell heights. The line in the middle is a typical day. The number is how
-                many days a month have this swell.
-              </p>
+              <h3 className={s.h3()}>{spotYearCopy.howBigEachSwellIs}</h3>
+              <p className={s.note()}>{spotYearCopy.theBarShowsTheUsualRange2}</p>
             </div>
           </div>
           <div className={s.panels()}>
@@ -696,19 +686,15 @@ function WavesSection({ climate }: { climate: Climate }) {
                   top={candleTop}
                   fill={PERIOD_FILL[p + 1]}
                   height={210}
-                  title={(i) => `${MONTHS[i]}, swell ${label.toLowerCase()}`}
-                  label={`How big swell of ${label.toLowerCase()} is, month by month`}
+                  title={(i) => say(spotYearCopy.monthSwellSize, { month: MONTHS[i], size: label.toLowerCase() })}
+                  label={say(spotYearCopy.howBigSwellOfPeriodIs, { period: label.toLowerCase() })}
                 />
               </div>
             ))}
           </div>
         </div>
       </div>
-      <p className={s.credit()}>
-        Waves are for a place {waves.km.toFixed(1)} km from the spot, from {waves.years[0]} to {waves.years[1]}. Wind is
-        from {climate.wind.years[0]} to{" "}
-        {climate.wind.years[1]}. {climate.credit}.
-      </p>
+      <p className={s.credit()}>{fill(spotYearCopy.wavesAreForAPlaceDistance, { distance: waves.km.toFixed(1), wavesFrom: waves.years[0], wavesTo: waves.years[1], windFrom: climate.wind.years[0], windTo: climate.wind.years[1], credit: climate.credit })}</p>
     </section>
   );
 }
@@ -718,15 +704,11 @@ function ShelteredSection() {
   return (
     <section className={s.section()} aria-labelledby="waves-year" data-climate-sheltered>
       <div className={s.head()}>
-        <h2 className={s.h2()} id="waves-year">
-          The waves through the year
-        </h2>
+        <h2 className={s.h2()} id="waves-year">{spotYearCopy.theWavesThroughTheYear}</h2>
       </div>
       <div className={s.card()}>
-        <h3 className={s.h3()}>Sheltered water</h3>
-        <p className={s.note()}>
-          Waves from the open sea don&rsquo;t reach this spot. The only waves here are made by the wind, so strong wind can still make it rough.
-        </p>
+        <h3 className={s.h3()}>{spotYearCopy.shelteredWater}</h3>
+        <p className={s.note()}>{spotYearCopy.wavesFromTheOpenSeaDont}</p>
       </div>
     </section>
   );
@@ -755,9 +737,7 @@ export function ClimateSections({ spotId, units }: { spotId: string; units: Unit
         ) : (
           <>
             {climate.sheltered && <ShelteredSection />}
-            <p className={s.credit()}>
-              Wind {climate.wind.years[0]} to {climate.wind.years[1]}. {climate.credit}.
-            </p>
+            <p className={s.credit()}>{fill(spotYearCopy.windFromToToCredit, { from: climate.wind.years[0], to: climate.wind.years[1], credit: climate.credit })}</p>
           </>
         )}
       </div>

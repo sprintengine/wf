@@ -1,0 +1,67 @@
+export const finderCopy = {
+  // src/finder/DaySteps.tsx
+  today: "Today",
+  tomorrow: "Tomorrow",
+  day: "Day",
+  previousDay: "Previous day",
+  nextDay: "Next day",
+
+  // src/finder/SpotCard.tsx
+  satelliteViewOfNameCoCounty: "Satellite view of {name}, Co. {county}",
+  satelliteViewOfName: "Satellite view of {name}",
+  saveName: "Save {name}",
+  saved: "Saved",
+  save: "Save",
+  measuredAt: "measured at",
+  nowWindUnitMeasuredAtDotStation: "Now {wind}{unit}{measuredAt}{dot}{station}",
+  measuredAtPairedTime: "Measured at {paired}, {time}",
+  wind: "Wind",
+  waves: "Waves",
+  thisSpotIsShelteredFromThe: "This spot is sheltered from the sea's waves",
+  feet: "feet",
+  metres: "metres",
+  howTallTheWavesAreAt:
+    "How tall the waves are at the beach, in {feetOrMetres}",
+  sky: "Sky",
+  stars: "Stars",
+
+  // src/finder/SpotFinder.tsx
+  anyStars: "Any stars",
+  n3Stars: "3+ stars",
+  n4Stars: "4+ stars",
+  n5Stars: "5 stars",
+  wingFoilForecastIreland: "Wing foil forecast Ireland",
+  favourites: "Favourites",
+  spotsInView: "Spots in view",
+  spotsNearYou: "Spots near you",
+  showTheSpotsOnTheMap: "Show the spots on the map",
+  showYourFavourites: "Show your favourites",
+  filterOn: "Filter, on",
+  filter: "Filter",
+  clear: "Clear",
+  done: "Done",
+  starsOnTheDay: "Stars {onTheDay}",
+  sort: "Sort",
+  order: "Order",
+  bestFirst: "Best first",
+  nearest: "Nearest",
+  aToZ: "A to Z",
+  forecastModelForTheStars: "Forecast model for the stars",
+  theCountNearestTheMiddle: "the {count} nearest the middle",
+  theBestCount: "the best {count}",
+  thereAreTotalSpotsOnThis:
+    "There are {total} spots on this part of the map. This list shows {whichOnes}. Zoom in to see the rest.",
+  noSpotOnThisListHas: "No spot on this list has 5 stars {onTheDay}.",
+  noSpotOnThisListHas2:
+    "No spot on this list has {fewest} stars or more {onTheDay}.",
+  spotsOnTheMap: "spots on the map",
+  spotsNearby: "spots nearby",
+  browseEverySpot: "browse every spot",
+  youHaveNoFavouritesYetTo:
+    "You have no favourites yet. To add one, press the heart on a spot. See the {spotsNearby}, or {everySpot}.",
+  findingSpotsNearby: "Finding spots nearby…",
+  noSpotsInThisPartOf:
+    "No spots in this part of the map. Zoom out or move the map.",
+  noSpotsWithin30KmOf: "No spots within 30 km of you.",
+  allSpotsByCounty: "All spots by county",
+} as const;

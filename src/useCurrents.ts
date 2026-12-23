@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { CurrentFeature } from "../force5/src/currents";
 import type { Units } from "../force5/src/units";
+import { mapCopy } from "../copy/map";
 
 export interface CurrentsState {
   /** The arrows of the hour shown, or null until they are read. */
@@ -38,7 +39,7 @@ export function useCurrents(
         if (live)
           setState({
             features: [],
-            note: "We couldn't load the currents. Try again later.",
+            note: mapCopy.weCouldntLoadTheCurrentsTry,
           });
       });
     return () => {

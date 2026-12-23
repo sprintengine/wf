@@ -35,6 +35,9 @@ import {
   routed,
   withoutNewThread,
 } from "../router";
+import { forumCopy } from "../../../copy/forum";
+import { fill } from "../../../copy/fillNodes";
+import { say } from "../../../copy/fill";
 
 export const newThreadStyles = tv({
   slots: {
@@ -114,7 +117,8 @@ export interface Spot {
   lon?: number;
 }
 
-export const spotLabel = (spot: Spot) => `${spot.name}, Co. ${spot.county}`;
+export const spotLabel = (spot: Spot) =>
+  say(forumCopy.nameCoCounty, { name: spot.name, county: spot.county });
 
 /** The spots in the order a reader looks for one: by name. */
 export function spotOptions(spots: readonly Spot[]): Spot[] {
@@ -183,7 +187,7 @@ interface PhotoItem {
 }
 
 const errorMessage = (error: unknown) =>
-  error instanceof Error ? error.message : "That did not work. Try again.";
+  error instanceof Error ? error.message : forumCopy.thatDidNotWorkTryAgain;
 
 export interface NewThreadProps {
   /** The page's URL, from `useLocation`: `?new=1` in it is the asking. */
@@ -350,7 +354,7 @@ function NewThreadDialog({
       spotId: spotId || null,
     };
     const found: typeof errors = checkThread(input);
-    if (!into) found.into = "Pick the channel this belongs in";
+    if (!into) found.into = forumCopy.pickTheChannelThisBelongsIn;
     setErrors(found);
     if (!into || Object.values(found).some(Boolean)) return;
     setPosting(true);
@@ -375,13 +379,13 @@ function NewThreadDialog({
     <Dialog
       open
       size="wide"
-      title="Start a thread"
+      title={forumCopy.startAThread}
       busy={posting}
       onClose={onClose}
       actions={
         <>
           <Button variant="outline" disabled={posting} onClick={onClose}>
-            Cancel
+            {forumCopy.cancel}
           </Button>
           <Button
             type="submit"
@@ -389,7 +393,7 @@ function NewThreadDialog({
             variant="primary"
             disabled={posting || uploading}
           >
-            {posting ? "Posting…" : "Post thread"}
+            {posting ? forumCopy.posting : forumCopy.postThread}
           </Button>
         </>
       }
@@ -398,7 +402,7 @@ function NewThreadDialog({
         <p className={styles.where()}>
           {channel && (
             <>
-              <span>in</span>
+              <span>{forumCopy.in}</span>
               <span className={styles.channel()}>
                 <Hash size={13} strokeWidth={1.75} aria-hidden="true" />
                 {channel.name}
@@ -406,13 +410,21 @@ function NewThreadDialog({
               {auth.identity.name && <span aria-hidden="true">·</span>}
             </>
           )}
-          {auth.identity.name && <span>posting as {auth.identity.name}</span>}
+          {auth.identity.name && (
+            <span>
+              {fill(forumCopy.postingAsName, { name: auth.identity.name })}
+            </span>
+          )}
         </p>
 
         {failure && <Notice level="warn" alert title={failure} />}
 
         {!channel && (
-          <Field label="Channel" htmlFor={ids.into} error={errors.into}>
+          <Field
+            label={forumCopy.channel}
+            htmlFor={ids.into}
+            error={errors.into}
+          >
             <Select
               ref={firstSelect}
               id={ids.into}
@@ -425,7 +437,7 @@ function NewThreadDialog({
                 mended("into");
               }}
             >
-              <option value="">Pick a channel</option>
+              <option value="">{forumCopy.pickAChannel}</option>
               {choices.map((c) => (
                 <option key={c.id} value={c.slug}>
                   {c.name}
@@ -436,7 +448,7 @@ function NewThreadDialog({
         )}
 
         <Field
-          label="Title"
+          label={forumCopy.title}
           hint={`${title.length} / ${LIMITS.titleMax}`}
           htmlFor={ids.title}
           error={errors.title}
@@ -456,11 +468,17 @@ function NewThreadDialog({
 
         {into && into.tags.length > 0 && (
           <Field
-            label="Tags"
-            hint={`Up to ${LIMITS.tagsPerThread}`}
+            label={forumCopy.tags}
+            hint={say(forumCopy.upToTagsPerThread, {
+              tagsPerThread: LIMITS.tagsPerThread,
+            })}
             error={errors.tagIds}
           >
-            <div className={styles.tags()} role="group" aria-label="Tags">
+            <div
+              className={styles.tags()}
+              role="group"
+              aria-label={forumCopy.tags}
+            >
               {[...into.tags]
                 .sort((a, b) => a.position - b.position)
                 .map((tag) => {
@@ -485,7 +503,7 @@ function NewThreadDialog({
         )}
 
         <Field
-          label="What’s on your mind?"
+          label={forumCopy.whatsOnYourMind}
           htmlFor={ids.body}
           error={errors.body}
         >
@@ -502,8 +520,10 @@ function NewThreadDialog({
         </Field>
 
         <Field
-          label="Photos"
-          hint={`Optional, up to ${LIMITS.photosPerMessage}`}
+          label={forumCopy.photos}
+          hint={say(forumCopy.optionalUpToPhotosPerMessage, {
+            photosPerMessage: LIMITS.photosPerMessage,
+          })}
           error={errors.photoKeys}
         >
           <ul className={styles.photos()}>
@@ -512,7 +532,7 @@ function NewThreadDialog({
                 <img
                   className={newThreadStyles({ busy: photo.busy }).image()}
                   src={photo.url}
-                  alt={`Photo ${i + 1}`}
+                  alt={say(forumCopy.photoNumber, { number: i + 1 })}
                 />
                 {photo.error && (
                   <span className={styles.failed()} role="alert">
@@ -523,7 +543,9 @@ function NewThreadDialog({
                   variant="outline"
                   size="sm"
                   icon
-                  aria-label={`Remove photo ${i + 1}`}
+                  aria-label={say(forumCopy.removePhotoNumber, {
+                    number: i + 1,
+                  })}
                   className={styles.remove()}
                   onClick={() => remove(photo)}
                 >
@@ -536,7 +558,7 @@ function NewThreadDialog({
                 <button
                   type="button"
                   className={styles.add()}
-                  aria-label="Add photos"
+                  aria-label={forumCopy.addPhotos}
                   onClick={() => file.current?.click()}
                 >
                   <ImagePlus size={20} strokeWidth={1.75} aria-hidden="true" />
@@ -558,9 +580,9 @@ function NewThreadDialog({
 
         {spots.length > 0 && (
           <Field
-            label="Spot"
+            label={forumCopy.spot}
             // Short enough to leave air beside SPOT on a phone's line.
-            hint="Optional. Shows its wind and stars."
+            hint={forumCopy.optionalShowsItsWindAndStars}
             htmlFor={ids.spot}
             error={errors.spotId}
           >
@@ -572,7 +594,7 @@ function NewThreadDialog({
                 mended("spotId");
               }}
             >
-              <option value="">No spot</option>
+              <option value="">{forumCopy.noSpot}</option>
               {spots.map((spot) => (
                 <option key={spot.id} value={spot.id}>
                   {spotLabel(spot)}
@@ -602,7 +624,7 @@ export function NewThreadPill({ to }: NewThreadPillProps) {
       className={styles.fab()}
     >
       <Plus size={18} strokeWidth={1.75} aria-hidden="true" />
-      New thread
+      {forumCopy.newThread}
     </Button>
   );
 }

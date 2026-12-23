@@ -4,6 +4,8 @@
 // place's, on the same water and close enough to say something about it, and
 // the dock says whose they are.
 import { distanceKm } from "./foilDepth";
+import { forecastCopy } from "../../copy/forecast.js";
+import { say } from "../../copy/fill.js";
 
 /**
  * Whether the basemap's water under a tap is a lake, from the classes of the
@@ -77,8 +79,15 @@ export function pointSourceNote<S extends { name: string }>(
   maxKm = POINT_SOURCE_KM,
 ): string {
   if (found.source)
-    return `Waves, weather and sea from ${found.source.spot.name}, ${km(found.source.distanceKm)} km`;
+    return say(forecastCopy.wavesWeatherAndSeaFromName, {
+      name: found.source.spot.name,
+      distanceKm: km(found.source.distanceKm),
+    });
   if (found.nearest)
-    return `There is no wave or weather forecast here. The nearest spot, ${found.nearest.spot.name}, is ${km(found.nearest.distanceKm)} km away, and we only show them within ${maxKm} km of a spot`;
-  return "There is no wave or weather forecast here, because there is no spot on this water";
+    return say(forecastCopy.thereIsNoWaveOrWeather, {
+      name: found.nearest.spot.name,
+      distanceKm: km(found.nearest.distanceKm),
+      maxKm,
+    });
+  return forecastCopy.thereIsNoWaveOrWeather2;
 }

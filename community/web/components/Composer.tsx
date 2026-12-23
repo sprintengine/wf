@@ -27,6 +27,8 @@ import {
   mentionQuery,
   sendsOnEnter,
 } from "../thread";
+import { forumCopy } from "../../../copy/forum";
+import { say } from "../../../copy/fill";
 
 export const composerStyles = tv({
   slots: {
@@ -195,7 +197,7 @@ export function Composer({
           setError(
             reason instanceof Error
               ? reason.message
-              : "Your reply could not be sent.",
+              : forumCopy.yourReplyCouldNotBeSent,
           ),
       )
       .finally(() => setBusy(false));
@@ -233,7 +235,11 @@ export function Composer({
     const chosen = [...(event.target.files ?? [])];
     event.target.value = "";
     if (chosen.length > room)
-      setError(`Attach ${LIMITS.photosPerMessage} photos or fewer.`);
+      setError(
+        say(forumCopy.attachPhotosPerMessagePhotosOrFewer2, {
+          photosPerMessage: LIMITS.photosPerMessage,
+        }),
+      );
     else setError(null);
     for (const file of chosen.slice(0, Math.max(0, room))) {
       const id = nextId.current++;
@@ -253,7 +259,7 @@ export function Composer({
           setError(
             reason instanceof Error
               ? reason.message
-              : "The photo upload failed. Try again.",
+              : forumCopy.thePhotoUploadFailedTryAgain,
           );
         },
       );
@@ -282,7 +288,7 @@ export function Composer({
   return (
     <form
       className={styles.base()}
-      aria-label="Reply"
+      aria-label={forumCopy.reply}
       onSubmit={(event) => {
         event.preventDefault();
         send();
@@ -293,7 +299,7 @@ export function Composer({
           id={listId}
           className={styles.matches()}
           role="listbox"
-          aria-label="Mention someone"
+          aria-label={forumCopy.mentionSomeone}
         >
           {matches.map((member) => (
             <li
@@ -321,7 +327,7 @@ export function Composer({
       )}
       {replyingTo && (
         <div className={styles.replying()}>
-          <span className={styles.replyingLabel()}>Replying to</span>
+          <span className={styles.replyingLabel()}>{forumCopy.replyingTo}</span>
           <span className={styles.replyingName()}>
             {replyingTo.author.displayName}
           </span>
@@ -330,7 +336,7 @@ export function Composer({
             variant="quiet"
             size="sm"
             icon
-            aria-label="Cancel replying to this message"
+            aria-label={forumCopy.cancelReplyingToThisMessage}
             onClick={onCancelReply}
           >
             <X size={15} strokeWidth={1.75} aria-hidden="true" />
@@ -345,10 +351,12 @@ export function Composer({
           maxLength={LIMITS.bodyMax}
           placeholder={
             replyingTo
-              ? `Reply to ${replyingTo.author.displayName}…`
-              : "Reply to the thread…"
+              ? say(forumCopy.replyToDisplayName, {
+                  displayName: replyingTo.author.displayName,
+                })
+              : forumCopy.replyToTheThread
           }
-          aria-label="Your reply"
+          aria-label={forumCopy.yourReply}
           aria-autocomplete="list"
           aria-controls={matches.length ? listId : undefined}
           aria-activedescendant={active ? `${listId}-${active.id}` : undefined}
@@ -365,7 +373,7 @@ export function Composer({
           onKeyDown={onKeyDown}
         />
         {photos.length > 0 && (
-          <ul className={styles.photos()} aria-label="Photos to send">
+          <ul className={styles.photos()} aria-label={forumCopy.photosToSend}>
             {photos.map((photo, i) => (
               <li
                 key={photo.id}
@@ -385,7 +393,9 @@ export function Composer({
                   size="sm"
                   icon
                   className={styles.photoRemove()}
-                  aria-label={`Remove photo ${i + 1}`}
+                  aria-label={say(forumCopy.removePhotoNumber, {
+                    number: i + 1,
+                  })}
                   onClick={() => detach(photo)}
                 >
                   <X size={13} strokeWidth={1.75} aria-hidden="true" />
@@ -415,7 +425,7 @@ export function Composer({
           variant="quiet"
           size="sm"
           icon
-          aria-label="Add photos"
+          aria-label={forumCopy.addPhotos}
           disabled={busy || photos.length >= LIMITS.photosPerMessage}
           onClick={() => files.current?.click()}
         >
@@ -425,7 +435,7 @@ export function Composer({
           variant="quiet"
           size="sm"
           icon
-          aria-label="Mention someone"
+          aria-label={forumCopy.mentionSomeone}
           disabled={busy}
           onClick={startMention}
         >
@@ -438,7 +448,7 @@ export function Composer({
           className={styles.send()}
           disabled={!ready}
         >
-          <span>{busy ? "Sending…" : "Reply"}</span>
+          <span>{busy ? forumCopy.sending : forumCopy.reply}</span>
           <Send size={14} strokeWidth={1.75} aria-hidden="true" />
         </Button>
       </div>
@@ -453,8 +463,12 @@ export function SignInToReply() {
   return (
     <div className={styles.gate()}>
       <span className={styles.gateText()}>
-        <span className={styles.gateTitle()}>Join the conversation</span>
-        <span className={styles.gateMeta()}>Reading is open to everyone.</span>
+        <span className={styles.gateTitle()}>
+          {forumCopy.joinTheConversation}
+        </span>
+        <span className={styles.gateMeta()}>
+          {forumCopy.readingIsOpenToEveryone}
+        </span>
       </span>
       {/* Sign-in comes back to this address, so to this thread. */}
       <Button
@@ -462,11 +476,11 @@ export function SignInToReply() {
         onClick={auth.signIn}
         disabled={auth.provider === "none" || !auth.loaded}
         title={
-          auth.provider === "none" ? "You can’t sign in right now" : undefined
+          auth.provider === "none" ? forumCopy.youCantSignInRightNow : undefined
         }
       >
         <LogIn size={15} strokeWidth={1.75} aria-hidden="true" />
-        <span>Sign in to reply</span>
+        <span>{forumCopy.signInToReply}</span>
       </Button>
     </div>
   );
@@ -480,9 +494,11 @@ export function LockedNotice({ reason }: { reason: string | null }) {
       <span className={styles.locked()}>
         <Lock size={18} strokeWidth={1.75} aria-hidden="true" />
         <span className={styles.gateText()}>
-          <span className={styles.gateTitle()}>This thread is locked</span>
+          <span className={styles.gateTitle()}>
+            {forumCopy.thisThreadIsLocked}
+          </span>
           <span className={styles.gateMeta()}>
-            {reason ?? "You can’t reply to it."}
+            {reason ?? forumCopy.youCantReplyToIt}
           </span>
         </span>
       </span>

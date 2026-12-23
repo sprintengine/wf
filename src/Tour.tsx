@@ -17,6 +17,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { FocusStyle } from "../force5/src/focus";
 import { Button } from "../ui/Button";
+import { tourCopy } from "../copy/tour";
+import { say } from "../copy/fill";
 
 /** A box with rounded corners of radius `r`, as one SVG path. */
 function roundBox(x: number, y: number, w: number, h: number, r: number) {
@@ -111,8 +113,8 @@ interface Step {
 const STEPS: Step[] = [
   {
     id: "lights",
-    title: "Spots on the map",
-    body: "Each mark on the map is a place to ride. The number inside is how good the riding is there, from 1 to 5 stars. A small dot has no stars at that time. Zoom in to see the arrow that shows the way the wind is blowing.",
+    title: tourCopy.spotsOnTheMap,
+    body: tourCopy.eachMarkOnTheMapIs,
     prep: (p) => p.spot && p.onSpot(null),
     target: (t) => {
       const light =
@@ -127,14 +129,14 @@ const STEPS: Step[] = [
   },
   {
     id: "time",
-    title: "Pick a time",
-    body: "Drag the times at the bottom of the map to move through the week. The map then shows the wind and stars for that time. The red line is now.",
+    title: tourCopy.pickATime,
+    body: tourCopy.dragTheTimesAtTheBottom,
     target: () => pad(box(document.querySelector(TARGETS.strip)), 4),
   },
   {
     id: "loupe",
-    title: "Which ways you can ride",
-    body: "This compass shows which directions you can ride from the spot at the time you picked. You can’t ride towards the striped part, because it is too close to where the wind comes from. Red on the edge means the wind is blowing out to sea.",
+    title: tourCopy.whichWaysYouCanRide,
+    body: tourCopy.thisCompassShowsWhichDirectionsYou,
     prep: (p, t) => {
       const id = p.spot ?? t.light;
       if (id) p.onSpot(id);
@@ -145,20 +147,20 @@ const STEPS: Step[] = [
   },
   {
     id: "layers",
-    title: "Layers",
-    body: "This button chooses what colours the map: the wind, the waves, the weather or the tide. You can also choose which forecast the map shows, and add moving wind lines, tidal currents, depths and satellite photos. You don’t need any of this to see the wind and stars.",
+    title: tourCopy.layers,
+    body: tourCopy.thisButtonChoosesWhatColoursThe,
     target: () => pad(box(document.querySelector(TARGETS.layers)), 4),
   },
   {
     id: "menu",
-    title: "The menu",
-    body: "The menu has the spot finder, which lists the best places to ride this week. It also has Settings, a guide to the map, and this tour.",
+    title: tourCopy.theMenu,
+    body: tourCopy.theMenuHasTheSpotFinder,
     target: () => pad(box(document.querySelector(TARGETS.menu)), 4),
   },
   {
     id: "end",
-    title: "That’s the end of the tour",
-    body: "You can make the stars match how you ride. In Settings, set your weight, the units for wind speed, the wind you like, which wind directions work for you, and how far upwind you ride.",
+    title: tourCopy.thatsTheEndOfTheTour,
+    body: tourCopy.youCanMakeTheStarsMatch,
     final: true,
   },
 ];
@@ -325,7 +327,12 @@ export default function Tour(props: TourProps) {
       >
         <div className="tour-k">
           <span>
-            {step.final ? "Tour finished" : `Step ${at + 1} of ${COUNT}`}
+            {step.final
+              ? tourCopy.tourFinished
+              : say(tourCopy.stepNumberOfCount, {
+                  number: at + 1,
+                  count: COUNT,
+                })}
           </span>
           <Button
             variant="quiet"
@@ -333,7 +340,7 @@ export default function Tour(props: TourProps) {
             className="tour-skip"
             onClick={() => end(false)}
           >
-            {step.final ? "Close" : "Skip tour"}
+            {step.final ? tourCopy.close : tourCopy.skipTour}
           </Button>
         </div>
         <div className="tour-say">
@@ -354,13 +361,13 @@ export default function Tour(props: TourProps) {
           <span className="tour-sp" />
           {at > 0 && !step.final && (
             <Button variant="outline" size="sm" onClick={() => setAt(at - 1)}>
-              Back
+              {tourCopy.back}
             </Button>
           )}
           {step.final ? (
             <>
               <Button variant="outline" size="sm" onClick={() => end(false)}>
-                Done
+                {tourCopy.done}
               </Button>
               <Button
                 ref={next}
@@ -368,7 +375,7 @@ export default function Tour(props: TourProps) {
                 size="sm"
                 onClick={() => end(true)}
               >
-                Open Settings
+                {tourCopy.openSettings}
               </Button>
             </>
           ) : (
@@ -378,7 +385,7 @@ export default function Tour(props: TourProps) {
               size="sm"
               onClick={() => setAt(at + 1)}
             >
-              {at === COUNT - 1 ? "Finish" : "Next"}
+              {at === COUNT - 1 ? tourCopy.finish : tourCopy.next}
             </Button>
           )}
         </div>

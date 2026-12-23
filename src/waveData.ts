@@ -20,6 +20,8 @@ import {
 } from "../force5/src/waveFrames";
 import type { WaveView } from "../force5/src/waveField";
 import { clock, dayShort } from "./strip";
+import { mapCopy } from "../copy/map";
+import { say } from "../copy/fill";
 
 async function json(url: string) {
   const response = await fetch(url);
@@ -81,9 +83,9 @@ export async function wavesAt(
       view: null,
       note:
         time < first
-          ? `The wave forecast starts at ${when(first)}.`
+          ? say(mapCopy.theWaveForecastStartsAtFirst, { first: when(first) })
           : time > reach
-            ? `The wave forecast ends at ${when(reach)}.`
+            ? say(mapCopy.theWaveForecastEndsAtReach, { reach: when(reach) })
             : found.note,
       reach,
     };

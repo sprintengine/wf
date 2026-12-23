@@ -28,6 +28,7 @@ import { clock } from "./strip";
 import { nearestIndex, type Notch } from "./stripHours";
 import { tideHeight } from "./stripWind";
 import WeatherGlyph from "./WeatherGlyph";
+import { mapCopy } from "../copy/map";
 
 const HOUR = 3600000;
 
@@ -105,7 +106,7 @@ function GustGlyph() {
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <title>Gust</title>
+      <title>{mapCopy.gust}</title>
       <path d="M3 7h7M3 12h17M16 8l4 4-4 4M3 17h5" />
     </svg>
   );

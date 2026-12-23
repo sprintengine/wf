@@ -39,6 +39,8 @@ import {
 } from "../force5/src/stars";
 import type { Units, WaveUnits } from "../force5/src/units";
 import { inForces, ratingIsOurs, setDirection } from "../spot/web/yourStars";
+import { settingsCopy } from "../copy/settings";
+import { say } from "../copy/fill";
 
 /** What Settings is setting, until Save keeps it. */
 export interface Draft {
@@ -151,10 +153,10 @@ export function withShore(draft: Draft, key: DirectionKey, off: number): Draft {
 /** What a wind direction costs, in words: "Full stars", "1 star off", "No stars". */
 export const offWords = (off: number) =>
   off >= NEVER
-    ? "No stars"
+    ? settingsCopy.noStars
     : off <= 0
-      ? "Full stars"
-      : `${off} star${off === 1 ? "" : "s"} off`;
+      ? settingsCopy.fullStars
+      : say(settingsCopy.offStarSOff, { off, s: off === 1 ? "" : "s" });
 
 /* ---- the course ---- */
 

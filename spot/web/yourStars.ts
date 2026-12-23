@@ -37,6 +37,8 @@ import {
   unitLabel,
   type Units,
 } from "../../force5/src/units";
+import { spotCopy } from "../../copy/spot";
+import { say } from "../../copy/fill";
 
 /** One of the rider's units, against the knot the rating is kept in. */
 export interface UnitScale {
@@ -76,7 +78,9 @@ export const shown = (kn: number, unit: UnitScale) =>
 
 /** A speed written out with its unit: "15 kn", "Force 5". */
 export const said = (kn: number, unit: UnitScale) =>
-  unit.force ? `Force ${beaufort(kn)}` : `${shown(kn, unit)} ${unit.label}`;
+  unit.force
+    ? say(spotCopy.forceForce, { force: beaufort(kn) })
+    : `${shown(kn, unit)} ${unit.label}`;
 
 /** A figure in the rider's unit, snapped to the step, back in knots to the tenth. */
 export function knotsOf(value: number, unit: UnitScale): number {
@@ -332,7 +336,7 @@ const safe = (rating: CustomRating) => parseCustomRating(rating) ?? rating;
 
 /** What a way of wind costs, as the wizard says it: "no cost", "−1★", "never". */
 export const costLabel = (off: number) =>
-  off >= NEVER ? "never" : off <= 0 ? "no cost" : `−${off}★`;
+  off >= NEVER ? "never" : off <= 0 ? spotCopy.noCost : `−${off}★`;
 
 /**
  * The stars the four handles make by steady wind, whole stars, as runs of
@@ -402,11 +406,11 @@ export const EXAMPLES: readonly [number, number, DirectionKey][] = [
 
 /** How the examples and the "Together" picker name each direction. */
 export const DIRECTION_NAME: Record<DirectionKey, string> = {
-  offshore: "Offshore",
-  crossOff: "Cross-offshore",
-  cross: "Cross-shore",
-  crossOn: "Cross-onshore",
-  onshore: "Onshore",
+  offshore: spotCopy.offshore,
+  crossOff: spotCopy.crossOffshore,
+  cross: spotCopy.crossShore,
+  crossOn: spotCopy.crossOnshore,
+  onshore: spotCopy.onshore,
 };
 export const DIRECTION_WORD: Record<DirectionKey, string> = {
   onshore: "onshore",

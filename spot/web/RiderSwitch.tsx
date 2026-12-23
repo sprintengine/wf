@@ -32,6 +32,8 @@ import {
 } from "../../force5/src/stars";
 import { Button, Segmented, TextInput } from "../../ui";
 import { MONO_LABEL, tv } from "../../ui/tv";
+import { starsCopy } from "../../copy/stars";
+import { fill } from "../../copy/fillNodes";
 
 const styles = tv({
   slots: {
@@ -94,62 +96,76 @@ export function RiderSwitch({
   return (
     <div className={s.base()} role="group" aria-labelledby={`${panel}-for`}>
       <p className={s.line()}>
-        <span id={`${panel}-for`} className={s.whose()} data-stars-whose>
-          {rider.custom ? "Stars set by you" : "Our standard stars"}
-        </span>
-        , using{" "}
-        <Button
-          variant="link"
-          size="sm"
-          className={s.fold()}
-          aria-expanded={fold === "stars"}
-          aria-controls={starsPanel}
-          data-stars-from-chip
-          onClick={() => setFold((was) => (was === "stars" ? null : "stars"))}
-        >
-          <span data-stars-from-summary>{modelName(model)}</span>
-          <Fold open={fold === "stars"} />
-          <span className="sr-only">
-            {fold === "stars"
-              ? ": close the list of forecast models"
-              : ": choose a forecast model"}
-          </span>
-        </Button>
-        . Wing sizes are for{" "}
-        <Button
-          variant="link"
-          size="sm"
-          className={s.fold()}
-          aria-expanded={open}
-          aria-controls={panel}
-          data-rider-chip
-          onClick={() => setFold((was) => (was === "rider" ? null : "rider"))}
-        >
-          <span data-rider-summary>{weightText(rider)}</span>
-          {rider.wings.length > 0 && <span>· {rider.wings.join(", ")} m²</span>}
-          <Fold open={open} />
-          <span className="sr-only">
-            {open
-              ? ": close your weight and wings"
-              : ": change your weight and wings"}
-          </span>
-        </Button>
-        . Change the stars in{" "}
-        <Button
-          variant="link"
-          size="sm"
-          className={s.fold()}
-          href={SETTINGS_HREF}
-          data-settings-link
-        >
-          Settings
-        </Button>
-        .
+        {fill(starsCopy.whoseStarsUsingForecastWingSizesAre, {
+          whoseStars: (
+            <span id={`${panel}-for`} className={s.whose()} data-stars-whose>
+              {rider.custom
+                ? starsCopy.starsSetByYou
+                : starsCopy.ourStandardStars}
+            </span>
+          ),
+          forecast: (
+            <Button
+              variant="link"
+              size="sm"
+              className={s.fold()}
+              aria-expanded={fold === "stars"}
+              aria-controls={starsPanel}
+              data-stars-from-chip
+              onClick={() =>
+                setFold((was) => (was === "stars" ? null : "stars"))
+              }
+            >
+              <span data-stars-from-summary>{modelName(model)}</span>
+              <Fold open={fold === "stars"} />
+              <span className="sr-only">
+                {fold === "stars"
+                  ? ": close the list of forecast models"
+                  : ": choose a forecast model"}
+              </span>
+            </Button>
+          ),
+          weight: (
+            <Button
+              variant="link"
+              size="sm"
+              className={s.fold()}
+              aria-expanded={open}
+              aria-controls={panel}
+              data-rider-chip
+              onClick={() =>
+                setFold((was) => (was === "rider" ? null : "rider"))
+              }
+            >
+              <span data-rider-summary>{weightText(rider)}</span>
+              {rider.wings.length > 0 && (
+                <span>· {rider.wings.join(", ")} m²</span>
+              )}
+              <Fold open={open} />
+              <span className="sr-only">
+                {open
+                  ? ": close your weight and wings"
+                  : ": change your weight and wings"}
+              </span>
+            </Button>
+          ),
+          settings: (
+            <Button
+              variant="link"
+              size="sm"
+              className={s.fold()}
+              href={SETTINGS_HREF}
+              data-settings-link
+            >
+              {starsCopy.settings}
+            </Button>
+          ),
+        })}
       </p>
       {fold === "stars" && (
         <div id={starsPanel} className={s.choices()}>
           <Segmented<string>
-            aria-label="Model"
+            aria-label={starsCopy.model}
             className={s.models()}
             value={model}
             onChange={(id) => onChange(withRiderModel(rider, id))}
@@ -161,17 +177,19 @@ export function RiderSwitch({
           <p className={s.note()}>
             {model === BLEND_MODEL ? (
               <>
-                The wind and the stars are an average of all the forecast
-                models. The more accurate ones count for more. The map shows{" "}
-                {modelName(DEFAULT_MODEL)}.
+                {fill(starsCopy.theWindAndTheStarsAre, {
+                  defaultModel: modelName(DEFAULT_MODEL),
+                })}
               </>
             ) : (
               <>
-                The wind and the stars use the {modelName(model)} forecast
-                {model === FALLBACK_MODEL
-                  ? ""
-                  : `. It doesn’t cover all fifteen days, so we use ${modelName(FALLBACK_MODEL)} for the rest`}
-                .
+                {fill(starsCopy.theWindAndTheStarsUse, {
+                  model: modelName(model),
+                  thenAnother:
+                    model === FALLBACK_MODEL
+                      ? ""
+                      : `. It doesn’t cover all fifteen days, so we use ${modelName(FALLBACK_MODEL)} for the rest`,
+                })}
               </>
             )}
           </p>
@@ -181,7 +199,7 @@ export function RiderSwitch({
         <div id={panel} className={s.base()}>
           <div className={s.fields()}>
             <label className={s.field()}>
-              <span className={s.label()}>Weight (kg)</span>
+              <span className={s.label()}>{starsCopy.weightKg}</span>
               <TextInput
                 type="number"
                 inputMode="numeric"
@@ -198,7 +216,7 @@ export function RiderSwitch({
               />
             </label>
             <label className={s.field()}>
-              <span className={s.label()}>Your wings (m²)</span>
+              <span className={s.label()}>{starsCopy.yourWingsM}</span>
               <TextInput
                 type="text"
                 inputMode="decimal"
@@ -216,10 +234,7 @@ export function RiderSwitch({
               />
             </label>
           </div>
-          <p className={s.note()}>
-            We use these to suggest a wing size. They don&rsquo;t change the
-            stars. They are saved on this device.
-          </p>
+          <p className={s.note()}>{starsCopy.weUseTheseToSuggestA}</p>
         </div>
       )}
     </div>

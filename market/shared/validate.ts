@@ -20,6 +20,8 @@ import {
   trimmed,
   userInputSchema,
 } from "../../site/shared/validate.js";
+import { marketCopy } from "../../copy/market.js";
+import { say } from "../../copy/fill.js";
 
 export const photoInputSchema = z
   .object({
@@ -29,32 +31,29 @@ export const photoInputSchema = z
     height: z.number().int().positive().max(20000).nullable().optional(),
   })
   .refine((p) => Boolean(p.id) !== Boolean(p.key), {
-    message: "That photo could not be added. Upload it again",
+    message: marketCopy.thatPhotoCouldNotBeAdded,
   });
 
 export const listingInputSchema = z.object({
-  title: trimmed(LIMITS.titleMax).min(
-    4,
-    "Give the listing a title of at least 4 characters",
-  ),
+  title: trimmed(LIMITS.titleMax).min(4, marketCopy.giveTheListingATitleOf),
   description: trimmed(LIMITS.descriptionMax).min(
     20,
-    "Describe the item in at least 20 characters: age, use, damage, what is included",
+    marketCopy.describeTheItemInAtLeast,
   ),
   // The form starts these three on "Choose…", so an empty one is the seller
   // not having chosen yet: say that, not zod's list of every allowed id.
   category: z.enum(CATEGORY_IDS as [string, ...string[]], {
-    error: "Choose what kind of gear this is",
+    error: marketCopy.chooseWhatKindOfGearThis,
   }),
   condition: z.enum(CONDITION_IDS as [string, ...string[]], {
-    error: "Choose the condition it is in",
+    error: marketCopy.chooseTheConditionItIsIn,
   }),
   brand: optionalText(LIMITS.brandMax),
   sizeLabel: optionalText(LIMITS.sizeMax),
   year: z
     .number()
     .int()
-    .min(2010, "Enter a year from 2010 onwards")
+    .min(2010, marketCopy.enterAYearFrom2010Onwards)
     .max(new Date().getUTCFullYear() + 1)
     .nullable()
     .optional(),
@@ -62,10 +61,10 @@ export const listingInputSchema = z.object({
     .number()
     .int()
     .min(0)
-    .max(LIMITS.priceCentsMax, "That price is too high"),
+    .max(LIMITS.priceCentsMax, marketCopy.thatPriceIsTooHigh),
   currency: z.enum(CURRENCIES),
   county: z.enum(county.options, {
-    error: "Choose the county the gear is in",
+    error: marketCopy.chooseTheCountyTheGearIs,
   }),
   town: optionalText(LIMITS.townMax),
   photos: z.array(photoInputSchema).max(LIMITS.photosPerListing),
@@ -81,8 +80,7 @@ export type ListingInputParsed = z.infer<typeof listingInputSchema>;
 export const profileInputSchema = userInputSchema.refine(
   (p) => p.contactEmail || p.contactPhone,
   {
-    message:
-      "Buyers need at least one way to reach you: an email or a phone number",
+    message: marketCopy.buyersNeedAtLeastOneWay,
     path: ["contactEmail"],
   },
 );
@@ -91,8 +89,8 @@ export const reviewInputSchema = z.object({
   rating: z
     .number()
     .int()
-    .min(1, "Pick between 1 and 5 stars")
-    .max(5, "Pick between 1 and 5 stars"),
+    .min(1, marketCopy.pickBetween1And5Stars)
+    .max(5, marketCopy.pickBetween1And5Stars),
   comment: optionalText(LIMITS.reviewCommentMax),
 });
 
@@ -167,7 +165,7 @@ const SYMBOL: Record<Currency, string> = { EUR: "€", GBP: "£" };
 
 /** "€1,250" for whole amounts, "€1,249.50" otherwise, "Free" for zero. */
 export function formatPrice(cents: number, currency: Currency): string {
-  if (cents === 0) return "Free";
+  if (cents === 0) return marketCopy.free;
   const whole = Math.floor(cents / 100);
   const minor = cents % 100;
   const grouped = whole.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
@@ -187,17 +185,23 @@ export function parsePriceInput(text: string): number | null {
 /** Human "3 days ago" style age for listing cards. */
 export function relativeAge(iso: string, now = Date.now()): string {
   const seconds = Math.max(0, Math.round((now - Date.parse(iso)) / 1000));
-  if (seconds < 60) return "just now";
+  if (seconds < 60) return marketCopy.justNow;
   const minutes = Math.round(seconds / 60);
-  if (minutes < 60) return `${minutes} min ago`;
+  if (minutes < 60) return say(marketCopy.minutesMinAgo, { minutes });
   const hours = Math.round(minutes / 60);
-  if (hours < 24) return `${hours} hour${hours === 1 ? "" : "s"} ago`;
+  if (hours < 24)
+    return say(marketCopy.hoursHourSAgo, { hours, s: hours === 1 ? "" : "s" });
   const days = Math.round(hours / 24);
-  if (days < 30) return `${days} day${days === 1 ? "" : "s"} ago`;
+  if (days < 30)
+    return say(marketCopy.daysDaySAgo, { days, s: days === 1 ? "" : "s" });
   const months = Math.round(days / 30);
-  if (months < 12) return `${months} month${months === 1 ? "" : "s"} ago`;
+  if (months < 12)
+    return say(marketCopy.monthsMonthSAgo, {
+      months,
+      s: months === 1 ? "" : "s",
+    });
   const years = Math.round(months / 12);
-  return `${years} year${years === 1 ? "" : "s"} ago`;
+  return say(marketCopy.yearsYearSAgo, { years, s: years === 1 ? "" : "s" });
 }
 
 /** Flatten zod issues into { field: message } for a form. */

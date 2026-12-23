@@ -15,6 +15,7 @@ import {
   type Agreement,
 } from "../force5/src/blend";
 import type { SeriesPoint } from "../force5/src/series";
+import { mapCopy } from "../copy/map";
 
 export interface Point2 {
   x: number;
@@ -442,10 +443,10 @@ export function vectorMean(
 /** Plain words for an agreement label; colour never carries this on its own. */
 export function agreementLabel(agreement: Agreement | null): string {
   return agreement === "high"
-    ? "models agree"
+    ? mapCopy.modelsAgree
     : agreement === "moderate"
-      ? "some spread"
+      ? mapCopy.someSpread
       : agreement === "low"
-        ? "models disagree"
-        : "no data";
+        ? mapCopy.modelsDisagree
+        : mapCopy.noData;
 }

@@ -19,6 +19,9 @@ import { Button, Link } from "../../ui";
 import { tv } from "../../ui/tv";
 import { WarningNotices } from "./Warnings";
 import { WaterNotices } from "./WaterQuality";
+import { spotCopy } from "../../copy/spot";
+import { fill } from "../../copy/fillNodes";
+import { say } from "../../copy/fill";
 
 const styles = tv({
   slots: {
@@ -84,7 +87,7 @@ export function SpotNotices({
   return (
     <section className={s.group()} aria-labelledby="notices-title" data-notices>
       <h2 className="sr-only" id="notices-title">
-        Warnings and notices
+        {spotCopy.warningsAndNotices}
       </h2>
       <WarningNotices warnings={warnings} folded={folded} />
       <WaterNotices water={water} folded={folded} />
@@ -100,21 +103,29 @@ export function SpotNotices({
           data-notices-more
           onClick={() => setOpen((was) => !was)}
         >
-          {open ? "Show fewer" : `Show ${more.size} more`}
+          {open
+            ? spotCopy.showFewer
+            : say(spotCopy.showCountMore, { count: more.size })}
         </Button>
       )}
       <p className={s.foot()} data-notices-source>
         {warned && (
           <>
-            Met Éireann, CC BY 4.0, <Link href={MET_WARNINGS_PAGE}>met.ie</Link>
-            .
+            {fill(spotCopy.metEireannCCBY40, {
+              metIe: <Link href={MET_WARNINGS_PAGE}>{spotCopy.metIe}</Link>,
+            })}
           </>
         )}
         {warned && watered && " "}
         {watered && (
           <>
-            Water quality notices from the EPA (CC BY 4.0),{" "}
-            <Link href={BEACHES_PAGE}>see the latest at beaches.ie</Link>.
+            {fill(spotCopy.waterQualityNoticesFromTheEPA, {
+              seeTheLatestAtBeachesIe: (
+                <Link href={BEACHES_PAGE}>
+                  {spotCopy.seeTheLatestAtBeachesIe}
+                </Link>
+              ),
+            })}
           </>
         )}
       </p>

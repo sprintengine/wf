@@ -13,6 +13,8 @@ import {
   TextInput,
 } from "../../../ui";
 import { REPORT_REASONS, type ReportReason } from "../api";
+import { forumCopy } from "../../../copy/forum";
+import { say } from "../../../copy/fill";
 
 const NOTE_MAX = 500;
 const REASON_MAX = 200;
@@ -59,7 +61,7 @@ export function ReportDialog({
       .then(
         () => setSent(true),
         (failure: unknown) =>
-          setError(said(failure, "The report could not be sent.")),
+          setError(said(failure, forumCopy.theReportCouldNotBeSent)),
       )
       .finally(() => setBusy(false));
   };
@@ -67,31 +69,35 @@ export function ReportDialog({
   return (
     <Dialog
       open={open}
-      title={sent ? "Thanks, that has been sent" : `Report ${author}’s message`}
+      title={
+        sent
+          ? forumCopy.thanksThatHasBeenSent
+          : say(forumCopy.reportAuthorSMessage, { author })
+      }
       busy={busy}
       onClose={onClose}
       actions={
         sent ? (
           <Button variant="primary" onClick={onClose}>
-            Done
+            {forumCopy.done}
           </Button>
         ) : (
           <>
             <Button variant="outline" disabled={busy} onClick={onClose}>
-              Cancel
+              {forumCopy.cancel}
             </Button>
             <Button variant="primary" disabled={busy} onClick={send}>
-              {busy ? "Sending…" : "Send report"}
+              {busy ? forumCopy.sending : forumCopy.sendReport}
             </Button>
           </>
         )
       }
     >
       {sent ? (
-        <p>The site’s team will look at it. Nobody else is told.</p>
+        <p>{forumCopy.theSitesTeamWillLookAt}</p>
       ) : (
         <>
-          <Field label="What is wrong with it?" htmlFor={reasonId}>
+          <Field label={forumCopy.whatIsWrongWithIt} htmlFor={reasonId}>
             <Select
               id={reasonId}
               value={reason}
@@ -108,8 +114,8 @@ export function ReportDialog({
             </Select>
           </Field>
           <Field
-            label="Anything to add?"
-            hint="Optional"
+            label={forumCopy.anythingToAdd}
+            hint={forumCopy.optional}
             htmlFor={noteId}
             error={error ?? undefined}
           >
@@ -152,7 +158,7 @@ export function LockDialog({ open, onLock, onClose }: LockDialogProps) {
     setError(null);
     onLock(reason.trim())
       .then(onClose, (failure: unknown) =>
-        setError(said(failure, "The thread could not be locked.")),
+        setError(said(failure, forumCopy.theThreadCouldNotBeLocked)),
       )
       .finally(() => setBusy(false));
   };
@@ -160,27 +166,27 @@ export function LockDialog({ open, onLock, onClose }: LockDialogProps) {
   return (
     <Dialog
       open={open}
-      title="Lock this thread"
+      title={forumCopy.lockThisThread}
       busy={busy}
       onClose={onClose}
       actions={
         <>
           <Button variant="outline" disabled={busy} onClick={onClose}>
-            Cancel
+            {forumCopy.cancel}
           </Button>
           <Button
             variant="primary"
             disabled={busy || !reason.trim()}
             onClick={lock}
           >
-            {busy ? "Locking…" : "Lock thread"}
+            {busy ? forumCopy.locking : forumCopy.lockThread}
           </Button>
         </>
       }
     >
       <Field
-        label="Why?"
-        hint="Everyone sees this"
+        label={forumCopy.why}
+        hint={forumCopy.everyoneSeesThis}
         htmlFor={reasonId}
         error={error ?? undefined}
       >

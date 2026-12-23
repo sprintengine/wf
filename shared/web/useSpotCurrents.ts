@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { CurrentReading } from "../../force5/src/currentReading";
+import { commonCopy } from "../../copy/common";
 
 export interface SpotCurrents {
   /** One reading per dock column; null where there is none. */
@@ -11,7 +12,7 @@ export interface SpotCurrents {
 }
 
 const OFF: SpotCurrents = { columns: [], note: null, model: null };
-const READING: SpotCurrents = { ...OFF, note: "Loading the current…" };
+const READING: SpotCurrents = { ...OFF, note: commonCopy.loadingTheCurrent };
 
 /** The place the dock is about: a riding place by its id, a point by none. */
 export interface CurrentsPlace {
@@ -61,7 +62,7 @@ export function useSpotCurrents(
           : data.pointCurrentRow(lat!, lon!, columns),
       )
       .then(answer, () =>
-        answer({ ...OFF, note: "We couldn't load the current" }),
+        answer({ ...OFF, note: commonCopy.weCouldntLoadTheCurrent }),
       );
     return () => {
       live = false;

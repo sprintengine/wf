@@ -1,4 +1,6 @@
 import { ESTIMATE_WEIGHT_KG, windBand, type Rider } from "../force5/src/stars";
+import { mapCopy } from "../copy/map";
+import { say } from "../copy/fill";
 
 /**
  * Who the stars are for, in figures: "ours · best 15–22 kn", or "your own
@@ -7,5 +9,11 @@ import { ESTIMATE_WEIGHT_KG, windBand, type Rider } from "../force5/src/stars";
 export function riderLine(rider: Rider) {
   const band = windBand(rider);
   const kg = rider.weightKg ?? ESTIMATE_WEIGHT_KG;
-  return `${rider.custom ? "your own stars" : "ours"} · best ${Math.round(band.sweetLow)}–${Math.round(band.sweetHigh)} kn · ${rider.weightKg === null ? "~" : ""}${kg} kg`;
+  return say(mapCopy.whoseBestLowHighKnAbout, {
+    whose: rider.custom ? mapCopy.yourOwnStars : mapCopy.ours,
+    low: Math.round(band.sweetLow),
+    high: Math.round(band.sweetHigh),
+    about: rider.weightKg === null ? "~" : "",
+    weight: kg,
+  });
 }

@@ -17,6 +17,7 @@ import { COMMUNITY, PageHead } from "../components/PageHead";
 import { ThreadList } from "../components/ThreadList";
 import { useThreadFeed, type ChannelsState, type FeedSource } from "../hooks";
 import { paths, routed } from "../router";
+import { forumCopy } from "../../../copy/forum";
 
 export const followingStyles = tv({
   slots: {
@@ -43,11 +44,11 @@ export interface FollowingProps {
 }
 
 export function Following(props: FollowingProps) {
-  usePageTitle("Following", "Community");
+  usePageTitle(forumCopy.following, forumCopy.community);
   return (
     <>
-      <PageHead dateline={COMMUNITY} title="Following" />
-      <MembersOnly what="what you follow">
+      <PageHead dateline={COMMUNITY} title={forumCopy.following} />
+      <MembersOnly what={forumCopy.whatYouFollow}>
         <Followed {...props} />
       </MembersOnly>
     </>
@@ -86,7 +87,7 @@ function Followed({ channels, onFollowed }: FollowingProps) {
       });
     } catch (e) {
       setFailure(
-        e instanceof Error ? e.message : "That did not work. Try again.",
+        e instanceof Error ? e.message : forumCopy.thatDidNotWorkTryAgain,
       );
     } finally {
       setBusy(null);
@@ -105,7 +106,7 @@ function Followed({ channels, onFollowed }: FollowingProps) {
     <>
       <div className={styles.channels()}>
         <span className={styles.label()} id="followed-channels">
-          Channels
+          {forumCopy.channels}
         </span>
         {managed
           ? managed.map((channel) => (
@@ -134,13 +135,12 @@ function Followed({ channels, onFollowed }: FollowingProps) {
         {/* The Follow it names is on every channel's page, at every width. */}
         {!managed && !last.current.length && channels.status === "ready" && (
           <p className={styles.none()}>
-            You follow no channels yet. Press Follow at the top of any channel
-            to hear about its new threads.
+            {forumCopy.youFollowNoChannelsYetPress}
           </p>
         )}
         {managed ? (
           <Button variant="quiet" size="sm" onClick={done}>
-            Done
+            {forumCopy.done}
           </Button>
         ) : (
           last.current.length > 0 && (
@@ -149,14 +149,14 @@ function Followed({ channels, onFollowed }: FollowingProps) {
               size="sm"
               onClick={() => setManaged(last.current)}
             >
-              Manage
+              {forumCopy.manage}
             </Button>
           )
         )}
       </div>
       {managed && (
-        <Notice title="A filled channel is one you follow">
-          Press it to stop hearing about its new threads.
+        <Notice title={forumCopy.aFilledChannelIsOneYou}>
+          {forumCopy.pressItToStopHearingAbout}
         </Notice>
       )}
       {failure && <Notice level="warn" alert title={failure} />}
@@ -168,18 +168,15 @@ function Followed({ channels, onFollowed }: FollowingProps) {
         onMore={feed.loadMore}
         empty={
           <Empty
-            title="Nothing followed yet"
+            title={forumCopy.nothingFollowedYet}
             icon={<BellRing size={24} strokeWidth={1.75} />}
             actions={
               <Button {...routed(paths.home())}>
-                Browse the latest threads
+                {forumCopy.browseTheLatestThreads}
               </Button>
             }
           >
-            <p>
-              When you start a thread or reply to one, you will see it here. The
-              bell tells you when there is a new reply.
-            </p>
+            <p>{forumCopy.whenYouStartAThreadOr}</p>
           </Empty>
         }
       />

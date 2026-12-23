@@ -11,6 +11,7 @@
  * is shown: the finder's map and the full chart share it.
  */
 import type { WindLayers } from "./windLayers";
+import { forecastCopy } from "../../copy/forecast.js";
 
 /** A field the map can lay over the sea. */
 export type FieldId = "wind" | "waves" | "weather" | "tide";
@@ -33,10 +34,10 @@ export const FIELDS: readonly FieldId[] = ["wind", "waves", "weather", "tide"];
 
 /** A field's name on its chip and in the legend. */
 export const FIELD_NAMES: Record<FieldId, string> = {
-  wind: "Wind",
-  waves: "Waves",
-  weather: "Weather",
-  tide: "Tide",
+  wind: forecastCopy.wind,
+  waves: forecastCopy.waves,
+  weather: forecastCopy.weather,
+  tide: forecastCopy.tide,
 };
 
 /**

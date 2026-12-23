@@ -2,6 +2,8 @@ import { Check, UserRound } from "lucide-react";
 import { Button } from "../../ui";
 import { riderSummary, type ProfileProposal } from "../shared/protocol";
 import type { ProposalStatus } from "./chat";
+import { assistantCopy } from "../../copy/assistant";
+import { fill } from "../../copy/fillNodes";
 
 /**
  * A profile change Gust has prepared. Nothing is saved until the rider taps
@@ -21,7 +23,7 @@ export function ProposalCard({
   return (
     <article
       className="flex flex-col gap-3 rounded-surface bg-sunken p-4 font-body text-ink on-card"
-      aria-label="Rider profile proposal"
+      aria-label={assistantCopy.riderProfileProposal}
     >
       <div className="flex items-start gap-3">
         <span className="grid size-8 shrink-0 place-items-center rounded-full bg-ground text-ink-2">
@@ -29,23 +31,23 @@ export function ProposalCard({
         </span>
         <div className="grid min-w-0 gap-0.5">
           <p className="m-0 font-body text-body text-ink-muted">
-            Rider profile
+            {assistantCopy.riderProfile}
           </p>
           <p className="m-0 font-body text-prose font-semibold">
             {proposal.summary}
           </p>
           <p className="m-0 font-body text-body text-ink-2">
-            We use your profile to suggest wing sizes.
+            {assistantCopy.weUseYourProfileToSuggest}
           </p>
         </div>
       </div>
       {status === "pending" ? (
         <div className="flex gap-2">
           <Button size="sm" onClick={onConfirm}>
-            Confirm
+            {assistantCopy.confirm}
           </Button>
           <Button variant="quiet" size="sm" onClick={onDismiss}>
-            Not now
+            {assistantCopy.notNow}
           </Button>
         </div>
       ) : (
@@ -55,11 +57,13 @@ export function ProposalCard({
         >
           {status === "saved" ? (
             <>
-              <Check size={14} className="text-ok" aria-hidden="true" /> Saved:{" "}
-              {riderSummary(proposal.rider)}
+              <Check size={14} className="text-ok" aria-hidden="true" />{" "}
+              {fill(assistantCopy.savedRider, {
+                rider: riderSummary(proposal.rider),
+              })}
             </>
           ) : (
-            "Not saved."
+            assistantCopy.notSaved
           )}
         </p>
       )}

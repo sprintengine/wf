@@ -34,12 +34,14 @@ import {
 import ProfileForm from "./ProfileForm";
 import { Link, paths } from "../router";
 import type { Listing, MePayload } from "../../shared/types";
+import { marketCopy } from "../../../copy/market";
+import { fill } from "../../../copy/fillNodes";
 
 const TABS = [
-  { id: "listings", label: "My listings" },
-  { id: "saved", label: "Saved" },
-  { id: "reviews", label: "Reviews" },
-  { id: "profile", label: "Profile" },
+  { id: "listings", label: marketCopy.myListings },
+  { id: "saved", label: marketCopy.saved },
+  { id: "reviews", label: marketCopy.reviews },
+  { id: "profile", label: marketCopy.profile },
 ];
 
 export const meStyles = tv({
@@ -82,7 +84,7 @@ export const meStyles = tv({
 });
 
 export default function MePage({ tab }: { tab: string }) {
-  usePageTitle("My account");
+  usePageTitle(marketCopy.myAccount);
   const api = useApi();
   const auth = useMarketAuth();
   const me = useAsync(
@@ -98,25 +100,25 @@ export default function MePage({ tab }: { tab: string }) {
   if (!auth.signedIn) {
     return (
       <Empty
-        title="Sign in to see your account"
+        title={marketCopy.signInToSeeYourAccount}
         icon={<UserRound size={24} strokeWidth={1.75} />}
         actions={
           auth.provider !== "none" && (
             <Button variant="primary" size="lg" onClick={auth.signIn}>
-              Sign in
+              {marketCopy.signIn}
             </Button>
           )
         }
       >
-        <p>Your listings, saved gear and reviews all live here.</p>
+        <p>{marketCopy.yourListingsSavedGearAndReviews}</p>
       </Empty>
     );
   }
   if (me.error || !me.data)
     return (
       <LoadError
-        title="Your account could not be loaded"
-        message={me.error ?? "Try again in a moment."}
+        title={marketCopy.yourAccountCouldNotBeLoaded}
+        message={me.error ?? marketCopy.tryAgainInAMoment}
         onRetry={me.reload}
       />
     );
@@ -131,14 +133,18 @@ export default function MePage({ tab }: { tab: string }) {
             to={paths.seller(data.profile.id)}
             className={buttonStyles({ variant: "link", size: "sm" })}
           >
-            Your public page
+            {marketCopy.yourPublicPage}
             <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
           </Link>
         }
       >
-        Your account
+        {marketCopy.yourAccount}
       </Heading>
-      <div className={tabs.list()} role="tablist" aria-label="Account sections">
+      <div
+        className={tabs.list()}
+        role="tablist"
+        aria-label={marketCopy.accountSections}
+      >
         {TABS.map((t) => (
           <Link
             key={t.id}
@@ -162,18 +168,18 @@ export default function MePage({ tab }: { tab: string }) {
           <ListingGrid listings={data.saved} showStatus hideSaved />
         ) : (
           <Empty
-            title="Nothing saved yet"
+            title={marketCopy.nothingSavedYet}
             icon={<Heart size={24} strokeWidth={1.75} />}
             actions={
               <Link
                 to={paths.browse()}
                 className={buttonStyles({ variant: "outline" })}
               >
-                Browse gear
+                {marketCopy.browseGear}
               </Link>
             }
           >
-            <p>Tap Save on a listing to keep an eye on it here.</p>
+            <p>{marketCopy.tapSaveOnAListingTo}</p>
           </Empty>
         ))}
       {current === "reviews" && <ReviewsGiven data={data} />}
@@ -233,18 +239,19 @@ function MyListings({
   if (!data.listings.length) {
     return (
       <Empty
-        title="You have nothing listed"
+        title={marketCopy.youHaveNothingListed}
         icon={<Tag size={24} strokeWidth={1.75} />}
         actions={
           <Link
             to={paths.sell()}
             className={buttonStyles({ variant: "primary" })}
           >
-            <PlusCircle size={16} aria-hidden="true" /> List something
+            <PlusCircle size={16} aria-hidden="true" />{" "}
+            {marketCopy.listSomething}
           </Link>
         }
       >
-        <p>Sell the gear you no longer use.</p>
+        <p>{marketCopy.sellTheGearYouNoLonger}</p>
       </Empty>
     );
   }
@@ -285,13 +292,14 @@ function MyListings({
                     the age of a live ad. */}
                 {listing.status === "sold" && listing.soldAt ? (
                   <>
-                    Sold <Age iso={listing.soldAt} prefix="" />
+                    {marketCopy.sold} <Age iso={listing.soldAt} prefix="" />
                   </>
                 ) : (
                   <Age iso={listing.createdAt} />
                 )}
                 {" · "}
-                {enquiries} enquir{enquiries === 1 ? "y" : "ies"}
+                {enquiries}{" "}
+                {enquiries === 1 ? marketCopy.enquiry : marketCopy.enquiries}
               </span>
             </span>
           </span>
@@ -301,7 +309,8 @@ function MyListings({
             to={paths.edit(listing.id)}
             className={buttonStyles({ variant: "outline", size: "sm" })}
           >
-            <Pencil size={14} strokeWidth={1.5} aria-hidden="true" /> Edit
+            <Pencil size={14} strokeWidth={1.5} aria-hidden="true" />{" "}
+            {marketCopy.edit}
           </Link>
           {listing.status === "active" ? (
             <Button
@@ -310,7 +319,7 @@ function MyListings({
               disabled={busy === listing.id}
               onClick={() => setStatus(listing, "sold")}
             >
-              Mark as sold
+              {marketCopy.markAsSold}
             </Button>
           ) : (
             <Button
@@ -319,7 +328,7 @@ function MyListings({
               disabled={busy === listing.id}
               onClick={() => setStatus(listing, "active")}
             >
-              Relist
+              {marketCopy.relist}
             </Button>
           )}
           <Button
@@ -328,7 +337,7 @@ function MyListings({
             disabled={busy === listing.id}
             onClick={() => setRemoving(listing)}
           >
-            Remove
+            {marketCopy.remove}
           </Button>
         </span>
       </li>
@@ -339,14 +348,15 @@ function MyListings({
     <div className={styles.stack()}>
       <ConfirmDialog
         open={removing != null}
-        title="Remove this listing?"
+        title={marketCopy.removeThisListing}
         confirmLabel="Remove listing"
         busy={busy != null}
         onConfirm={() => removing && setStatus(removing, "removed")}
         onCancel={() => setRemoving(null)}
       >
-        “{removing?.title}” will disappear from the marketplace and its photos
-        will be deleted. This cannot be undone.
+        {fill(marketCopy.titleWillDisappearFromTheMarketplace, {
+          title: removing?.title,
+        })}
       </ConfirmDialog>
       {error && <Notice level="warn" alert title={error} />}
       <section className={styles.group()} aria-labelledby="me-live">
@@ -357,22 +367,24 @@ function MyListings({
               to={paths.sell()}
               className={buttonStyles({ variant: "outline", size: "sm" })}
             >
-              <PlusCircle size={14} strokeWidth={1.5} aria-hidden="true" /> New
-              listing
+              <PlusCircle size={14} strokeWidth={1.5} aria-hidden="true" />{" "}
+              {marketCopy.newListing}
             </Link>
           }
         >
-          Live ({active.length})
+          {fill(marketCopy.liveCount, { count: active.length })}
         </Heading>
         {active.length ? (
           <ul className={styles.list()}>{active.map((l) => row(l))}</ul>
         ) : (
-          <p className={styles.about()}>Nothing live right now.</p>
+          <p className={styles.about()}>{marketCopy.nothingLiveRightNow}</p>
         )}
       </section>
       {sold.length > 0 && (
         <section className={styles.group()} aria-labelledby="me-sold">
-          <Heading id="me-sold">Sold ({sold.length})</Heading>
+          <Heading id="me-sold">
+            {fill(marketCopy.soldCount, { count: sold.length })}
+          </Heading>
           <ul className={styles.list()}>{sold.map((l) => row(l))}</ul>
         </section>
       )}
@@ -385,18 +397,18 @@ function ReviewsGiven({ data }: { data: MePayload }) {
   if (!data.reviewsGiven.length) {
     return (
       <Empty
-        title="You have not reviewed anyone yet"
+        title={marketCopy.youHaveNotReviewedAnyoneYet}
         icon={<Star size={24} strokeWidth={1.75} />}
       >
-        <p>
-          After you contact a seller you can rate how the sale went, from their
-          listing page.
-        </p>
+        <p>{marketCopy.afterYouContactASellerYou}</p>
       </Empty>
     );
   }
   return (
-    <ul className={styles.reviews()} aria-label="Reviews you have given">
+    <ul
+      className={styles.reviews()}
+      aria-label={marketCopy.reviewsYouHaveGiven}
+    >
       {data.reviewsGiven.map((r) => (
         <li key={r.id} className={styles.review()}>
           <div className={styles.reviewHead()}>
@@ -406,7 +418,7 @@ function ReviewsGiven({ data }: { data: MePayload }) {
             </span>
           </div>
           <p className={styles.about()}>
-            On{" "}
+            {marketCopy.on}{" "}
             <Link to={paths.listing(r.listingId)} className={linkStyles()}>
               {r.listingTitle}
             </Link>

@@ -18,6 +18,8 @@ import {
   NotificationTools,
   isUnread,
 } from "./NotificationRow";
+import { forumCopy } from "../../../copy/forum";
+import { say } from "../../../copy/fill";
 
 export const bellStyles = tv({
   slots: {
@@ -216,7 +218,9 @@ export function Bell({ unread, onUnread, pathname }: BellProps) {
         icon
         className={styles.bell()}
         aria-label={
-          unread > 0 ? `Notifications, ${unread} unread` : "Notifications"
+          unread > 0
+            ? say(forumCopy.notificationsUnreadUnread, { unread })
+            : forumCopy.notifications
         }
         // Only where a press opens something: elsewhere it is a link and no more.
         aria-haspopup={wide && !onPage ? "dialog" : undefined}
@@ -230,7 +234,7 @@ export function Bell({ unread, onUnread, pathname }: BellProps) {
         <div
           ref={panel}
           role="dialog"
-          aria-label="Notifications"
+          aria-label={forumCopy.notifications}
           tabIndex={-1}
           className={styles.panel()}
           // A link inside it was followed, even to the page already open.
@@ -239,7 +243,7 @@ export function Bell({ unread, onUnread, pathname }: BellProps) {
           }}
         >
           <div className={styles.head()}>
-            <h2 className={styles.title()}>Notifications</h2>
+            <h2 className={styles.title()}>{forumCopy.notifications}</h2>
             <NotificationTools allRead={allRead} onMarkAll={rows.markAll} />
           </div>
           {rows.failure && <Notice level="warn" alert title={rows.failure} />}
@@ -251,7 +255,7 @@ export function Bell({ unread, onUnread, pathname }: BellProps) {
             onRetry={rows.reload}
           />
           <a {...routed(paths.notifications())} className={styles.foot()}>
-            See all notifications
+            {forumCopy.seeAllNotifications}
           </a>
         </div>
       )}

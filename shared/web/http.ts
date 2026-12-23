@@ -7,6 +7,8 @@
  * through here. (The map reads forecast files, which are not the API's.)
  */
 
+import { commonCopy } from "../../copy/common";
+import { say } from "../../copy/fill";
 /** Where the API lives. Empty in development, where Vite proxies /api. */
 export const API_ROOT = (
   (import.meta.env.VITE_MARKET_API_URL as string | undefined) ?? ""
@@ -41,8 +43,8 @@ export interface ApiSettings {
 /** What a reader is told when the API answers with nothing of its own to say. */
 const unavailable = (subject: string, status: number) =>
   status >= 500
-    ? `${subject} is not responding right now. Try again in a moment.`
-    : `That did not work (error ${status}). Try again in a moment.`;
+    ? say(commonCopy.subjectIsNotRespondingRightNow, { subject })
+    : say(commonCopy.thatDidNotWorkErrorStatus, { status });
 
 export async function request<T>(
   api: ApiSettings,
@@ -65,7 +67,7 @@ export async function request<T>(
     throw new ApiRequestError(
       0,
       "offline",
-      `${api.subject} could not be reached. Check your connection.`,
+      say(commonCopy.subjectCouldNotBeReachedCheck, { subject: api.subject }),
     );
   }
   if (res.status === 204) return undefined as T;
@@ -84,7 +86,7 @@ export async function request<T>(
         res.status,
         "bad-response",
         res.ok
-          ? `${api.subject} could not be loaded. Try again in a moment.`
+          ? say(commonCopy.subjectCouldNotBeLoadedTry, { subject: api.subject })
           : unavailable(api.subject, res.status),
       );
     }

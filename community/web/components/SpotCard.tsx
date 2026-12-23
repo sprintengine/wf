@@ -44,6 +44,9 @@ import { windStop } from "../../../shared/web/windStops";
 import { Figure, StarGlyphs } from "../../../ui";
 import { RING, tv, type VariantProps } from "../../../ui/tv";
 import type { Spot } from "./NewThreadDialog";
+import { forumCopy } from "../../../copy/forum";
+import { fill } from "../../../copy/fillNodes";
+import { say } from "../../../copy/fill";
 
 export const spotCardStyles = tv({
   slots: {
@@ -155,7 +158,7 @@ export function readingLine(reading: SpotReading): string {
     .join(" · ");
 }
 
-const WHERE = "Forecast on the wind map";
+const WHERE = forumCopy.forecastOnTheWindMap;
 
 /** What the stars make of the spot's hour now, for the reader's rider. */
 export interface SpotOutlook {
@@ -234,15 +237,17 @@ export function SpotCardView({ spot, reading, outlook }: SpotCardViewProps) {
     <a className={styles.base()} href={mapSpotHref(spot.id)}>
       <span className={styles.head()}>
         <span className={styles.name()}>{spot.name}</span>
-        <span className={styles.county()}>Co. {spot.county}</span>
+        <span className={styles.county()}>
+          {fill(forumCopy.coCounty, { county: spot.county })}
+        </span>
         <span className={styles.go()} aria-hidden="true">
-          Chart
+          {forumCopy.chart}
           <ArrowRight size={12} strokeWidth={1.5} />
         </span>
       </span>
       {reading ? (
         <span className={styles.now()}>
-          <span className={styles.label()}>Now</span>
+          <span className={styles.label()}>{forumCopy.now}</span>
           {outlook &&
             (outlook.now ? (
               <StarGlyphs
@@ -251,17 +256,20 @@ export function SpotCardView({ spot, reading, outlook }: SpotCardViewProps) {
                 size={12}
               />
             ) : (
-              <span className={styles.dark()}>dark</span>
+              <span className={styles.dark()}>{forumCopy.dark}</span>
             ))}
           <span className={styles.swatch()} aria-hidden="true" />
           <Figure
             value={reading.knots}
             sup={reading.gustKnots ?? undefined}
             unit="kn"
-            label={`${reading.knots} knots now, ${readingLine(reading)}`}
+            label={say(forumCopy.knotsKnotsNowReading, {
+              knots: reading.knots,
+              reading: readingLine(reading),
+            })}
           />
           <span className={styles.from()} aria-hidden="true">
-            {reading.from ?? "Calm"}
+            {reading.from ?? forumCopy.calm}
           </span>
           {/* Said where the figures above are the wind's and not the link's. */}
           <span className={styles.hidden()}>. {WHERE}</span>

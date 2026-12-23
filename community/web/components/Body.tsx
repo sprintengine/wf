@@ -7,6 +7,7 @@ import { linkStyles } from "../../../ui/Link";
 import { tv } from "../../../ui/tv";
 import type { Member } from "../../shared/types";
 import { parseBody, type Block, type Inline } from "../body";
+import { forumCopy } from "../../../copy/forum";
 
 export const bodyStyles = tv({
   slots: {
@@ -29,7 +30,7 @@ export const bodyStyles = tv({
 /** Who a mention names. Someone the message does not carry is still a mention. */
 export function mentionName(id: string, mentions: readonly Member[]): string {
   const member = mentions.find((m) => m.id === id);
-  return `@${member ? member.displayName : "member"}`;
+  return `@${member ? member.displayName : forumCopy.member}`;
 }
 
 function inline(

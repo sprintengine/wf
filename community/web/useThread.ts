@@ -32,6 +32,7 @@ import {
   type Stream,
   type Viewer,
 } from "./thread";
+import { forumCopy } from "../../copy/forum";
 
 export type ThreadState =
   | { status: "loading" }
@@ -159,7 +160,7 @@ export function useThread(id: string) {
                 message:
                   error instanceof Error
                     ? error.message
-                    : "The thread could not be loaded.",
+                    : forumCopy.theThreadCouldNotBeLoaded,
               },
         );
       },
@@ -211,7 +212,7 @@ export function useThread(id: string) {
         setFailure(
           error instanceof Error
             ? error.message
-            : "Those messages could not be loaded.",
+            : forumCopy.thoseMessagesCouldNotBeLoaded,
         );
       } finally {
         busy.current = false;

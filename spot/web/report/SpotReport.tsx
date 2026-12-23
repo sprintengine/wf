@@ -207,6 +207,9 @@ import {
   weekStart,
   type DayCard,
 } from "./report";
+import { spotCopy } from "../../../copy/spot";
+import { fill } from "../../../copy/fillNodes";
+import { say } from "../../../copy/fill";
 
 const styles = tv({
   slots: {
@@ -437,8 +440,8 @@ const styles = tv({
 
 /** The wave rows' names in the phone's sheet, where no heading says "Waves". */
 const SHEET_NAMES: Partial<Record<SpotRowKey, string>> = {
-  wdir: "Wave direction",
-  wmodels: "Wave models",
+  wdir: spotCopy.waveDirection,
+  wmodels: spotCopy.waveModels,
 };
 /**
  * Each row's glyph beside its name on its switch (a chip over a desktop's
@@ -547,7 +550,10 @@ export function Stars({
     <span
       className="inline-flex items-center gap-px align-middle"
       role="img"
-      aria-label={`${n} of 5 ${waves ? "wave stars" : "stars"}`}
+      aria-label={say(spotCopy.countOf5Stars, {
+        count: n,
+        stars: waves ? spotCopy.waveStars : spotCopy.stars,
+      })}
       data-stars={waves ? undefined : n}
       data-wave-stars={waves ? n : undefined}
     >
@@ -910,7 +916,7 @@ export function SpotReport({
   const [arrowsAt, setArrowsAt] = useState<HTMLDivElement | null>(null);
   const viewSwitch = (
     <Segmented
-      aria-label="View"
+      aria-label={spotCopy.view}
       size="sm"
       className={s.shortSwitch()}
       value={view}
@@ -920,8 +926,8 @@ export function SpotReport({
         setFollow(null);
       }}
       options={[
-        { value: "graph", label: "Graph" },
-        { value: "table", label: "Table" },
+        { value: "graph", label: spotCopy.graph },
+        { value: "table", label: spotCopy.table },
       ]}
     />
   );
@@ -947,22 +953,22 @@ export function SpotReport({
   );
   const windSwitches = (
     [
-      ["stars", "Stars", !point],
-      ["dir", "Direction", true],
-      ["models", "Models", models.length > 0],
-      ["sky", "Sky", true],
-      ["rain", "Rain", true],
-      ["tide", "Tide", true],
-      ["current", "Current", true],
+      ["stars", spotCopy.stars2, !point],
+      ["dir", spotCopy.direction, true],
+      ["models", spotCopy.models, models.length > 0],
+      ["sky", spotCopy.sky, true],
+      ["rain", spotCopy.rain, true],
+      ["tide", spotCopy.tide, true],
+      ["current", spotCopy.current, true],
     ] as const
   ).filter(([, , has]) => has);
   const waveSwitches = seaShown
     ? (
         [
-          ["wstars", "Wave stars", !point],
-          ["wdir", "Direction", true],
-          ["wmodels", "Models", true],
-          ["swells", "Swells", hasSwells],
+          ["wstars", spotCopy.waveStars2, !point],
+          ["wdir", spotCopy.direction, true],
+          ["wmodels", spotCopy.models, true],
+          ["swells", spotCopy.swells, hasSwells],
         ] as const
       ).filter(([, , has]) => has)
     : [];
@@ -973,7 +979,7 @@ export function SpotReport({
     <div
       className={s.switches()}
       role="group"
-      aria-label={`${section} rows`}
+      aria-label={say(spotCopy.sectionRows, { section })}
       data-row-switches={section.toLowerCase()}
     >
       {list.map(([key, name]) => (
@@ -997,7 +1003,7 @@ export function SpotReport({
   ) => (
     <SettingRows
       role="group"
-      aria-label={`${section} rows`}
+      aria-label={say(spotCopy.sectionRows, { section })}
       data-row-switches={section.toLowerCase()}
     >
       {list.map(([key, name]) => {
@@ -1032,7 +1038,7 @@ export function SpotReport({
   const model = chosenModel(rider.starsFrom);
   const modelTabs = onRider ? (
     <Segmented<string>
-      aria-label="Model"
+      aria-label={spotCopy.model}
       size="sm"
       className={s.modelTabs()}
       value={model}
@@ -1050,13 +1056,13 @@ export function SpotReport({
     <div className={s.tabsRow()} data-graph-tabs="wind">
       {modelTabs}
       {modelTabs && <span className={s.tabsRule()} aria-hidden="true" />}
-      {rowSwitches(windSwitches, "Wind")}
+      {rowSwitches(windSwitches, spotCopy.wind)}
     </div>
   ) : null;
   const waveTabs =
     wide && waveSwitches.length > 0 ? (
       <div className={s.tabsRow()} data-graph-tabs="waves">
-        {rowSwitches(waveSwitches, "Wave")}
+        {rowSwitches(waveSwitches, spotCopy.wave)}
       </div>
     ) : null;
   const sheetButton = wide ? null : (
@@ -1067,8 +1073,8 @@ export function SpotReport({
       variant="soft"
       icon
       aria-haspopup="dialog"
-      aria-label="Model and rows"
-      title="Model and rows"
+      aria-label={spotCopy.modelAndRows}
+      title={spotCopy.modelAndRows}
       onClick={() => setSheet(true)}
       data-rows-button
     >
@@ -1170,7 +1176,7 @@ export function SpotReport({
           </section>
           <section className="pt-2" aria-labelledby="the-week">
             <h2 className="sr-only" id="the-week">
-              The days ahead
+              {spotCopy.theDaysAhead}
             </h2>
             <div className={s.whenBar()} ref={setWhenBar} data-when-bar>
               <div className={s.weekRow()}>
@@ -1178,7 +1184,7 @@ export function SpotReport({
                   ref={dayStrip}
                   className={s.week()}
                   role="group"
-                  aria-label="Days"
+                  aria-label={spotCopy.days}
                 >
                   {cards.map((card, i) => (
                     <DayButton
@@ -1237,14 +1243,14 @@ export function SpotReport({
                   measured={loupeMeasured?.paired.station.id}
                 >
                   <Segmented
-                    aria-label="Tide in the picture"
+                    aria-label={spotCopy.tideInThePicture}
                     size="sm"
                     className={s.tideSwitch()}
                     value={tide}
                     onChange={(t) => setTide(t)}
                     options={[
-                      { value: "high", label: "High tide" },
-                      { value: "low", label: "Low tide" },
+                      { value: "high", label: spotCopy.highTide },
+                      { value: "low", label: spotCopy.lowTide },
                     ]}
                   />
                 </PhotoLoupe>
@@ -1305,7 +1311,7 @@ export function SpotReport({
             {!wide && (
               <Dialog
                 open={sheet}
-                title="Model and rows"
+                title={spotCopy.modelAndRows}
                 onClose={() => setSheet(false)}
                 // A sheet from the foot of the screen up to the page's own
                 // phone width, not the kit's narrower one.
@@ -1319,9 +1325,9 @@ export function SpotReport({
                 <div className={s.sheetPart()} data-rows-sheet>
                   {onRider && (
                     <SettingRows>
-                      <SettingRow name="Model" data-sheet-row="model">
+                      <SettingRow name={spotCopy.model} data-sheet-row="model">
                         <SettingChoice
-                          name="Model"
+                          name={spotCopy.model}
                           value={model}
                           names={MODEL_NAMES}
                           onChange={(id) => onRider(withRiderModel(rider, id))}
@@ -1329,9 +1335,9 @@ export function SpotReport({
                       </SettingRow>
                     </SettingRows>
                   )}
-                  {sheetSwitches(windSwitches, "Wind")}
+                  {sheetSwitches(windSwitches, spotCopy.wind)}
                   {waveSwitches.length > 0 &&
-                    sheetSwitches(waveSwitches, "Wave")}
+                    sheetSwitches(waveSwitches, spotCopy.wave)}
                 </div>
               </Dialog>
             )}
@@ -1348,7 +1354,7 @@ export function SpotReport({
             <section className={s.section()} aria-labelledby="the-spot">
               <div className={s.sectionHead()}>
                 <h2 className={s.h2()} id="the-spot">
-                  The spot
+                  {spotCopy.theSpot}
                 </h2>
               </div>
               {/* With nothing known yet, the one line stands bare under the
@@ -1356,25 +1362,27 @@ export function SpotReport({
                   what there is to read. */}
               {!bed && !forecast.shore_note ? (
                 <p className={s.gdText({ className: "text-ink-muted" })}>
-                  We don&rsquo;t know how deep the water is here yet.
+                  {spotCopy.weDontKnowHowDeepThe}
                 </p>
               ) : (
                 <div className={s.guide()}>
                   <div className={s.gd()}>
                     {forecast.shore_note && (
-                      <h3 className={s.gdHead()}>Water</h3>
+                      <h3 className={s.gdHead()}>{spotCopy.water}</h3>
                     )}
                     <p className={s.gdText()}>
                       {bed && Number.isFinite(bed.z)
-                        ? `The water where you launch is at least 1 m deep when the tide is above ${(bed.z + 1).toFixed(1)} m.`
+                        ? say(spotCopy.theWaterWhereYouLaunchIs, {
+                            metres: (bed.z + 1).toFixed(1),
+                          })
                         : bed
-                          ? "The water where you launch is deep at every tide."
-                          : "We don’t know how deep the water is here yet."}
+                          ? spotCopy.theWaterWhereYouLaunchIs2
+                          : spotCopy.weDontKnowHowDeepThe}
                     </p>
                   </div>
                   {forecast.shore_note && (
                     <div className={s.gd()}>
-                      <h3 className={s.gdHead()}>The shore</h3>
+                      <h3 className={s.gdHead()}>{spotCopy.theShore}</h3>
                       <p className={s.gdText()}>{forecast.shore_note}</p>
                     </div>
                   )}
@@ -1385,7 +1393,7 @@ export function SpotReport({
           {!point && (
             <section className={s.section()}>
               <Disclosure
-                title="The wind and waves through the year"
+                title={spotCopy.theWindAndWavesThroughThe}
                 data-disclosure="year"
               >
                 <ClimateSections spotId={spot.id} units={units} />
@@ -1393,32 +1401,33 @@ export function SpotReport({
             </section>
           )}
           <div className={s.smallPrint()}>
-            <p className="m-0">
-              Forecasts can be wrong. Always look at the water before you go
-              out. All times are Irish time.
-            </p>
+            <p className="m-0">{spotCopy.forecastsCanBeWrongAlwaysLook}</p>
             <p className="m-0" data-warnings-source>
-              Weather warnings: Met Éireann,{" "}
-              <a
-                className={s.link({ className: "text-caption" })}
-                href={MET_WARNINGS_PAGE}
-              >
-                met.ie/warnings
-              </a>
-              .{" "}
+              {fill(spotCopy.weatherWarningsMetEireannMetIeWarnings, {
+                metIeWarnings: (
+                  <a
+                    className={s.link({ className: "text-caption" })}
+                    href={MET_WARNINGS_PAGE}
+                  >
+                    {spotCopy.metIeWarnings}
+                  </a>
+                ),
+              })}{" "}
               <span data-water-quality-source>
                 {forecast.water_quality.status === "unavailable" &&
-                  "We can't load the water quality notices right now, so check them yourself. "}
-                Water quality notices: the EPA,{" "}
-                <a
-                  className={s.link({ className: "text-caption" })}
-                  href={BEACHES_PAGE}
-                >
-                  beaches.ie
-                </a>
-                .
+                  spotCopy.weCantLoadTheWaterQuality}
+                {fill(spotCopy.waterQualityNoticesTheEPABeachesIe, {
+                  beachesIe: (
+                    <a
+                      className={s.link({ className: "text-caption" })}
+                      href={BEACHES_PAGE}
+                    >
+                      {spotCopy.beachesIe}
+                    </a>
+                  ),
+                })}
                 {forecast.water_quality.status === "not-monitored" &&
-                  " Nobody tests the water quality near here."}
+                  spotCopy.nobodyTestsTheWaterQualityNear}
               </span>
               {picture && ` ${pictureCredit(picture.attribution)}`}
             </p>
@@ -1441,18 +1450,22 @@ function PointLine({ point }: { point: ReportPoint }) {
   const nearest = point.nearby[0];
   return (
     <p className={s.pointLine()} data-point-line>
-      Open water
+      {spotCopy.openWater}
       {nearest && (
         <>
-          {" · "}nearest spot{" "}
-          <a
-            className={s.link({ className: "text-prose" })}
-            href={spotHref(nearest.id)}
-            data-nearest-spot={nearest.id}
-          >
-            {nearest.name}
-          </a>
-          , {km(nearest.distance_km)} km
+          {" "}
+          {fill(spotCopy.nearestSpotNameDistanceKmKm, {
+            name: (
+              <a
+                className={s.link({ className: "text-prose" })}
+                href={spotHref(nearest.id)}
+                data-nearest-spot={nearest.id}
+              >
+                {nearest.name}
+              </a>
+            ),
+            distance_km: km(nearest.distance_km),
+          })}
         </>
       )}
     </p>
@@ -1473,23 +1486,23 @@ function PointGuide({ point }: { point: ReportPoint }) {
     <section className={s.section()} aria-labelledby="the-point">
       <div className={s.sectionHead()}>
         <h2 className={s.h2()} id="the-point">
-          About this place
+          {spotCopy.aboutThisPlace}
         </h2>
       </div>
       <div className={s.guide()}>
         <div className={s.gd()} data-point-no-stars>
-          <h3 className={s.gdHead()}>No stars</h3>
+          <h3 className={s.gdHead()}>{spotCopy.noStars}</h3>
           <p className={s.gdText()}>
-            We only give stars to spots where you can launch from the shore.
-            This place is out on the water, so check the wind, gusts and waves
-            yourself
+            {spotCopy.weOnlyGiveStarsToSpots}
             {nearest ? (
               <>
-                , or see the stars at{" "}
-                <a className={s.link()} href={spotHref(nearest.id)}>
-                  {nearest.name}
-                </a>
-                .
+                {fill(spotCopy.orSeeTheStarsAtName, {
+                  name: (
+                    <a className={s.link()} href={spotHref(nearest.id)}>
+                      {nearest.name}
+                    </a>
+                  ),
+                })}
               </>
             ) : (
               "."
@@ -1497,11 +1510,20 @@ function PointGuide({ point }: { point: ReportPoint }) {
           </p>
         </div>
         <div className={s.gd()}>
-          <h3 className={s.gdHead()}>Where this forecast comes from</h3>
+          <h3 className={s.gdHead()}>{spotCopy.whereThisForecastComesFrom}</h3>
           <p className={s.gdText()}>
             {point.lender
-              ? `The wind is for this exact place. The waves, weather and tide are for ${point.lender.name}${lent ? `, ${km(lent.distance_km)} km away` : ""}.`
-              : `The wind and the current are for this exact place. We can't show waves, weather or tide, because there is no spot within ${POINT_SOURCE_KM} km.`}
+              ? say(spotCopy.theWindIsForThisExact, {
+                  name: point.lender.name,
+                  distance: lent
+                    ? say(spotCopy.distanceKmKmAway, {
+                        distance_km: km(lent.distance_km),
+                      })
+                    : "",
+                })
+              : say(spotCopy.theWindAndTheCurrentAre, {
+                  pointSourceKm: POINT_SOURCE_KM,
+                })}
           </p>
         </div>
       </div>
@@ -1522,7 +1544,7 @@ function BackToFinder() {
       variant="quiet"
       href={FINDER_HREF}
       className={s.back()}
-      aria-label="Back to the Spot finder"
+      aria-label={spotCopy.backToTheSpotFinder}
       data-back
       onClick={(event: React.MouseEvent<HTMLAnchorElement>) => {
         if (
@@ -1556,7 +1578,10 @@ function PipRow({ n, waves = false }: { n: number; waves?: boolean }) {
       height={11}
       viewBox="0 0 34 11"
       role="img"
-      aria-label={`${n} of 5 ${waves ? "wave stars" : "stars"}`}
+      aria-label={say(spotCopy.countOf5Stars, {
+        count: n,
+        stars: waves ? spotCopy.waveStars : spotCopy.stars,
+      })}
       className="shrink-0"
       data-stars={waves ? undefined : n}
       data-wave-stars={waves ? n : undefined}
@@ -1594,14 +1619,14 @@ function NextWindow({
   const end = w ? clock(w.to) : "";
   const name = (
     <span className={s.nextName()}>
-      {!w || w.good ? "Next good time to go" : "Next time with stars"}
+      {!w || w.good ? spotCopy.nextGoodTimeToGo : spotCopy.nextTimeWithStars}
     </span>
   );
   if (!w)
     return (
       <div className={s.next()} data-next-window>
         {name}
-        <span>None in this forecast</span>
+        <span>{spotCopy.noneInThisForecast}</span>
       </div>
     );
   return (
@@ -1718,7 +1743,7 @@ function HourCards({
       </span>
     </NoticeMark>
   ) : row && !row.hour.daylight ? (
-    <span>Dark</span>
+    <span>{spotCopy.dark}</span>
   ) : (
     <PipRow n={row?.rating?.stars ?? 0} />
   );
@@ -1730,9 +1755,17 @@ function HourCards({
   const seaWords = sea && (
     <span
       data-sea-temperature
-      title={`Measured ${observationAge((now - Date.parse(sea.time)) / 3600000)} at the ${sea.station} ${NETWORK_LABEL[sea.network as SeaTemperatureNetwork] ?? "station"}, ${sea.distance_km < 10 ? sea.distance_km.toFixed(1) : Math.round(sea.distance_km)} km from here`}
+      title={say(spotCopy.measuredAgeAtTheNameKind, {
+        age: observationAge((now - Date.parse(sea.time)) / 3600000),
+        name: sea.station,
+        kind: NETWORK_LABEL[sea.network as SeaTemperatureNetwork] ?? "station",
+        distance:
+          sea.distance_km < 10
+            ? sea.distance_km.toFixed(1)
+            : Math.round(sea.distance_km),
+      })}
     >
-      water {sea.celsius.toFixed(1)} °C
+      {fill(spotCopy.waterDegreesC, { degrees: sea.celsius.toFixed(1) })}
     </span>
   );
   return (
@@ -1740,7 +1773,7 @@ function HourCards({
       <div className={s.card()} data-card-wind>
         <div className={s.cardHead()}>
           <span className={s.cardName()} data-wind-label>
-            <ReadingGlyph of="wind" name="Wind" />
+            <ReadingGlyph of="wind" name={spotCopy.wind} />
             {measured && (
               <span className={s.roSource()} data-wind-source>
                 {" "}
@@ -1801,14 +1834,18 @@ function HourCards({
           {wind?.from != null && compass(wind.from)}
           {wind?.from != null && shoreWord(shore) && " · "}
           {wind && shoreWord(shore)}
-          {!wind && "No wind forecast"}
+          {!wind && spotCopy.noWindForecast}
         </span>
       </div>
       {(hasWaves || sea) && (
         <div className={s.card()} data-card-waves>
           <div className={s.cardHead()}>
             <span className={s.cardName()}>
-              {hasWaves ? <ReadingGlyph of="waves" name="Waves" /> : "Water"}
+              {hasWaves ? (
+                <ReadingGlyph of="waves" name={spotCopy.waves} />
+              ) : (
+                spotCopy.water
+              )}
             </span>
             {hasWaves && rated && waveRating && (
               <PipRow n={waveRating.stars} waves />
@@ -1819,7 +1856,7 @@ function HourCards({
             data-card-figure="waves"
             title={
               waveFace && !waveFace.shoaled
-                ? "This is the height of the waves out at sea"
+                ? spotCopy.thisIsTheHeightOfThe
                 : undefined
             }
           >
@@ -1829,7 +1866,9 @@ function HourCards({
               ) : (
                 <>
                   {heights.faceFigure(waveFace)}{" "}
-                  <span className={s.cardUnit()}>{heights.unit} face</span>
+                  <span className={s.cardUnit()}>
+                    {fill(spotCopy.unitFace, { unit: heights.unit })}
+                  </span>
                 </>
               )
             ) : (
@@ -1856,7 +1895,7 @@ function HourCards({
                 {waves?.heightM == null &&
                   waves?.from == null &&
                   !sea &&
-                  "No wave forecast"}
+                  spotCopy.noWaveForecast}
               </>
             ) : (
               seaWords
@@ -1868,7 +1907,7 @@ function HourCards({
         <div className={s.card()} data-card-tide>
           <div className={s.cardHead()}>
             <span className={s.cardName()}>
-              <ReadingGlyph of="tide" name="Tide" />
+              <ReadingGlyph of="tide" name={spotCopy.tide} />
             </span>
           </div>
           <div className={s.cardFigure()} data-card-figure="tide">
@@ -1885,15 +1924,22 @@ function HourCards({
           </div>
           <span className={s.cardLine()} data-card-line="tide">
             {turn
-              ? `${turn.tide} at ${clock(turn.time)}${dublinDate(turn.time) === dublinDate(at) ? "" : ` ${dayNames(dublinDate(turn.time), now).short}`}`
-              : "No tide forecast"}
+              ? say(spotCopy.tideAtTimeDay, {
+                  tide: turn.tide,
+                  time: clock(turn.time),
+                  day:
+                    dublinDate(turn.time) === dublinDate(at)
+                      ? ""
+                      : ` ${dayNames(dublinDate(turn.time), now).short}`,
+                })
+              : spotCopy.noTideForecast}
           </span>
         </div>
       )}
       <div className={s.card()} data-card-weather>
         <div className={s.cardHead()}>
           <span className={s.cardName()}>
-            <ReadingGlyph of="sky" name="Weather" />
+            <ReadingGlyph of="sky" name={spotCopy.weather} />
           </span>
         </div>
         <div className={s.cardFigure()} data-card-figure="weather">
@@ -1922,7 +1968,7 @@ function HourCards({
               ]
                 .filter(Boolean)
                 .join(" · ") || weather.description
-            : "No weather forecast"}
+            : spotCopy.noWeatherForecast}
         </span>
       </div>
     </div>
@@ -2040,7 +2086,9 @@ function DayButton({
               <>
                 <NoticeMark level={card.notice.level} />
                 <span className="sr-only">
-                  {card.notice.word}, no stars for some hours
+                  {fill(spotCopy.noticeNoStarsForSomeHours, {
+                    notice: card.notice.word,
+                  })}
                 </span>
               </>
             )}
@@ -2109,14 +2157,14 @@ const WIND_BANDS = [
 ] as const;
 type WindBand = (typeof WIND_BANDS)[number][0];
 const WIND_NAME: Record<WindBand, string> = {
-  stars: "Stars",
-  wind: "Wind",
-  dir: "Direction",
-  blend: "Models",
-  sky: "Sky",
-  rain: "Rain",
-  tide: "Tide",
-  current: "Current",
+  stars: spotCopy.stars2,
+  wind: spotCopy.wind,
+  dir: spotCopy.direction,
+  blend: spotCopy.models,
+  sky: spotCopy.sky,
+  rain: spotCopy.rain,
+  tide: spotCopy.tide,
+  current: spotCopy.current,
 };
 /**
  * Each wind band's glyph in the names' column, in place of its name, which
@@ -2156,13 +2204,13 @@ type WaveBand = (typeof WAVE_BANDS)[number][0];
 /** A swell or wind sea lower than this, in metres, reads as none. */
 const MIN_TRAIN_M = 0.15;
 /** Past the lead model's split: its absence is not a calm sea. */
-const NO_SWELL_SPLIT = "There is no swell forecast this far ahead";
+const NO_SWELL_SPLIT = spotCopy.thereIsNoSwellForecastThis;
 const WAVE_NAME: Record<WaveBand, string> = {
-  wstars: "Wave stars",
-  waves: "Waves",
-  wdir: "Direction",
-  period: "Period",
-  wblend: "Models",
+  wstars: spotCopy.waveStars2,
+  waves: spotCopy.waves,
+  wdir: spotCopy.direction,
+  period: spotCopy.period,
+  wblend: spotCopy.models,
   ...(Object.fromEntries(PART_ROWS) as Record<PartRow, string>),
 };
 /**
@@ -2222,8 +2270,9 @@ const waveHue = (id: string) =>
 /** A wave model's name, as Settings and the layers list give it. */
 const waveModelName = (id: string) =>
   id === WAVE_BLEND
-    ? "Blend"
-    : (modelEntry(id)?.name ?? (id === "ibi-wave" ? "Copernicus IBI" : id));
+    ? spotCopy.blend
+    : (modelEntry(id)?.name ??
+      (id === "ibi-wave" ? spotCopy.copernicusIBI : id));
 
 /** Whether the page is laid out for a desktop (the theme's `wide`), kept current. */
 function useWide() {
@@ -3039,7 +3088,7 @@ function Graph({
   const isNow = shownRow === rowAt(rows, now);
   const hourWords =
     isNow || !shownRow
-      ? "Now"
+      ? spotCopy.now2
       : `${dayNames(dublinDate(shownRow.time), shownRow.time).short} ${clock(shownRow.time)}`;
   const heldHere = pinned !== null && hover === pinned;
   const letGo = (
@@ -3048,7 +3097,7 @@ function Graph({
       size="xs"
       icon
       className={s.letGo()}
-      aria-label="Clear the selected time"
+      aria-label={spotCopy.clearTheSelectedTime}
       onClick={release}
       data-let-go
     >
@@ -3063,7 +3112,7 @@ function Graph({
     : (hoverRow ?? (keyFocus ? shownRow : null));
   const tagWords = tagRow
     ? tagRow === rowAt(rows, now)
-      ? "Now"
+      ? spotCopy.now2
       : `${dayNames(dublinDate(tagRow.time), tagRow.time).short} ${clock(tagRow.time)}`
     : "";
   const waveAt = waves && shownAt >= 0 ? waves.rows[shownAt] : null;
@@ -3403,7 +3452,7 @@ function Graph({
               style={{ left: Math.max(X(now), from + 18) }}
               data-now-tag={at}
             >
-              Now
+              {spotCopy.now2}
             </span>
           )}
         {tagRow && (phone || tagAt === at) && (
@@ -3473,7 +3522,7 @@ function Graph({
             const roomy = wide && room >= 270;
             // As the day cards over the page name the days: "Today 7",
             // "Tue 8".
-            const title = `${names.relative === "Today" ? "Today" : names.short} ${Number(day.date.slice(8, 10))}`;
+            const title = `${names.relative === "Today" ? spotCopy.today : names.short} ${Number(day.date.slice(8, 10))}`;
             return (
               <div
                 key={day.date}
@@ -3513,7 +3562,7 @@ function Graph({
               variant="quiet"
               size="sm"
               icon
-              aria-label="Earlier days"
+              aria-label={spotCopy.earlierDays}
               disabled={scrolled <= 1}
               onClick={() => stepDay(-1)}
               data-hours-back
@@ -3524,7 +3573,7 @@ function Graph({
               variant="quiet"
               size="sm"
               icon
-              aria-label="Later days"
+              aria-label={spotCopy.laterDays}
               disabled={scrolled >= W - width - 1}
               onClick={() => stepDay(1)}
               data-hours-on
@@ -3535,7 +3584,7 @@ function Graph({
           arrowsAt,
         )}
       <section aria-labelledby="week-wind" data-week-section="wind">
-        <WeekHead id="week-wind" title="Wind">
+        <WeekHead id="week-wind" title={spotCopy.wind}>
           {aside}
           {switcher}
         </WeekHead>
@@ -3839,7 +3888,7 @@ function Graph({
                     style={{ left: stickAt(12) }}
                     data-current-note
                   >
-                    {current.note ?? "Loading the current…"}
+                    {current.note ?? spotCopy.loadingTheCurrent}
                   </span>
                 </div>
               )}
@@ -3889,7 +3938,7 @@ function Graph({
       </section>
       {waves && waveStack && (
         <section aria-labelledby="week-waves" data-week-section="waves">
-          <WeekHead id="week-waves" title="Waves" className="mt-6">
+          <WeekHead id="week-waves" title={spotCopy.waves} className="mt-6">
             {/* The wave models read, named on a desktop. A phone's count of
                 them said nothing a rider acts on; the key names them with
                 their row on. */}
@@ -3972,7 +4021,7 @@ function Graph({
       {/* One key for both sections, in groups as the graph's bands run, each
           mark drawn as the graph draws it. Closed until it is asked for. */}
       <Disclosure
-        title="Key"
+        title={spotCopy.key}
         as="span"
         small
         className="px-1 pt-3 wide:px-4"
@@ -3981,19 +4030,31 @@ function Graph({
         <div className={s.legend()} data-legend>
           {/* The glyph each row of the graphs is named by, beside its name:
               where a rider looks one up. Only the rows that are drawn. */}
-          <KeyGroup name="The rows" data-glyph-legend>
+          <KeyGroup name={spotCopy.theRows} data-glyph-legend>
             {(
               [
-                ["stars", "Stars", !!ROW.stars || !!waveStack?.at.wstars],
-                ["wind", "Wind", true],
-                ["direction", "Direction", !!ROW.dir || !!waveStack?.at.wdir],
-                ["models", "Models", !!ROW.blend || !!waveStack?.at.wblend],
-                ["sky", "Sky", !!ROW.sky],
-                ["rain", "Rain", !!ROW.rain],
-                ["tide", "Tide", !!ROW.tide],
-                ["current", "Current", !!ROW.current],
-                ["waves", "Waves", !!waveStack?.at.waves],
-                ["period", "Period", !!waveStack?.at.period],
+                [
+                  "stars",
+                  spotCopy.stars2,
+                  !!ROW.stars || !!waveStack?.at.wstars,
+                ],
+                ["wind", spotCopy.wind, true],
+                [
+                  "direction",
+                  spotCopy.direction,
+                  !!ROW.dir || !!waveStack?.at.wdir,
+                ],
+                [
+                  "models",
+                  spotCopy.models,
+                  !!ROW.blend || !!waveStack?.at.wblend,
+                ],
+                ["sky", spotCopy.sky, !!ROW.sky],
+                ["rain", spotCopy.rain, !!ROW.rain],
+                ["tide", spotCopy.tide, !!ROW.tide],
+                ["current", spotCopy.current, !!ROW.current],
+                ["waves", spotCopy.waves, !!waveStack?.at.waves],
+                ["period", spotCopy.period, !!waveStack?.at.period],
               ] as const
             )
               .filter(([, , drawn]) => drawn)
@@ -4003,16 +4064,22 @@ function Graph({
                 </KeyItem>
               ))}
           </KeyGroup>
-          <KeyGroup name="Wind">
-            <KeyItem mark="wind">Average wind, one bar for each hour</KeyItem>
-            <KeyItem mark="gust">Gust</KeyItem>
-            {rated && <KeyItem mark="stars">This hour has stars</KeyItem>}
+          <KeyGroup name={spotCopy.wind}>
+            <KeyItem mark="wind">{spotCopy.averageWindOneBarForEach}</KeyItem>
+            <KeyItem mark="gust">{spotCopy.gust}</KeyItem>
+            {rated && (
+              <KeyItem mark="stars">{spotCopy.thisHourHasStars}</KeyItem>
+            )}
             {dotted && (
-              <KeyItem mark="dots">Wind from each forecast model</KeyItem>
+              <KeyItem mark="dots">
+                {spotCopy.windFromEachForecastModel}
+              </KeyItem>
             )}
             {readings.length > 0 && (
               <KeyItem mark="measured" data-measured-key>
-                Real wind and gusts, measured at {pairedName(measured!)}
+                {fill(spotCopy.realWindAndGustsMeasuredAt, {
+                  pairedName: pairedName(measured!),
+                })}
               </KeyItem>
             )}
           </KeyGroup>
@@ -4048,66 +4115,71 @@ function Graph({
                   })()}
                   data-model-key="blend"
                 >
-                  Blend
+                  {spotCopy.blend}
                 </KeyItem>
               )}
               {ROW.blend && models.length > 1 && (
-                <KeyItem mark="spread">How far apart the models are</KeyItem>
+                <KeyItem mark="spread">
+                  {spotCopy.howFarApartTheModelsAre}
+                </KeyItem>
               )}
             </KeyGroup>
           )}
           {rated && ROW.dir && (
-            <KeyGroup name="Gusts">
-              <KeyItem mark="costs">Strong enough to lose a star</KeyItem>
-              <KeyItem mark="over">Too strong for you: no stars</KeyItem>
+            <KeyGroup name={spotCopy.gusts}>
+              <KeyItem mark="costs">{spotCopy.strongEnoughToLoseAStar}</KeyItem>
+              <KeyItem mark="over">{spotCopy.tooStrongForYouNoStars}</KeyItem>
             </KeyGroup>
           )}
           {(!dark ||
             ROW.rain ||
             ROW.current ||
             (ROW.tide && deepAt !== null)) && (
-            <KeyGroup name="Sky and water" wide>
-              {!dark && <KeyItem mark="dark">Dark</KeyItem>}
-              {ROW.rain && <KeyItem mark="rain">Rain, mm/h</KeyItem>}
+            <KeyGroup name={spotCopy.skyAndWater} wide>
+              {!dark && <KeyItem mark="dark">{spotCopy.dark}</KeyItem>}
+              {ROW.rain && <KeyItem mark="rain">{spotCopy.rainMmH}</KeyItem>}
               {ROW.current && (
                 <KeyItem mark="current">
-                  Which way the water moves, and its speed in{" "}
-                  {unitLabel(currentUnits(units))}
+                  {fill(spotCopy.whichWayTheWaterMovesAnd, {
+                    unitLabel: unitLabel(currentUnits(units)),
+                  })}
                 </KeyItem>
               )}
               {ROW.tide && deepAt !== null && (
-                <KeyItem mark="depth">
-                  Water is at least 1 m deep where you launch
-                </KeyItem>
+                <KeyItem mark="depth">{spotCopy.waterIsAtLeast1M}</KeyItem>
               )}
             </KeyGroup>
           )}
         </div>
         {waves && waveStack && (
           <div className={s.legend()} data-wave-legend>
-            <KeyGroup name="Waves">
+            <KeyGroup name={spotCopy.waves}>
               <KeyItem mark="sea">
                 {waveModel === WAVE_BLEND
-                  ? "Wave height: an average of the forecast models"
+                  ? spotCopy.waveHeightAnAverageOfThe
                   : waveModel
-                    ? `Wave height: ${waveModelName(waveModel)}, then another model for later days`
-                    : "Wave height: the most detailed forecast for each day"}
+                    ? say(spotCopy.waveHeightWaveModelThenAnotherModel, {
+                        waveModel: waveModelName(waveModel),
+                      })
+                    : spotCopy.waveHeightTheMostDetailedForecast}
               </KeyItem>
               {waves.rows.some((w) => w && swellShare(w) !== null) && (
                 <KeyItem mark="windsea">
-                  Bottom: swell from far away. Top: waves made by the wind here
+                  {spotCopy.bottomSwellFromFarAwayTop}
                 </KeyItem>
               )}
               {waveStack.at.wdir && (
                 <KeyItem mark="waves">
-                  The arrow shows which way the waves are going. The number is
-                  the height in {heights.unit === "ft" ? "feet" : "metres"}
+                  {fill(spotCopy.theArrowShowsWhichWayThe, {
+                    feetOrMetres:
+                      heights.unit === "ft" ? spotCopy.feet : spotCopy.metres,
+                  })}
                 </KeyItem>
               )}
             </KeyGroup>
             {waveStack.at.wblend && (
               <KeyGroup
-                name={`Models, ${heights.unit}`}
+                name={say(spotCopy.modelsUnit, { unit: heights.unit })}
                 wide
                 data-wave-models-legend
               >
@@ -4139,19 +4211,20 @@ function Graph({
                     }
                     data-model-key="blend"
                   >
-                    Blend
+                    {spotCopy.blend}
                   </KeyItem>
                 )}
                 {waves.lines.length > 1 && (
-                  <KeyItem mark="spread">How far apart the models are</KeyItem>
+                  <KeyItem mark="spread">
+                    {spotCopy.howFarApartTheModelsAre}
+                  </KeyItem>
                 )}
               </KeyGroup>
             )}
             {PART_ROWS.some(([key]) => waveStack.at[key]) && (
-              <KeyGroup name="Swell">
+              <KeyGroup name={spotCopy.swell}>
                 <KeyItem mark="swell">
-                  For each swell: its height, the seconds between waves, and
-                  which way it is going
+                  {spotCopy.forEachSwellItsHeightThe}
                 </KeyItem>
               </KeyGroup>
             )}
@@ -5113,7 +5186,7 @@ function LowerBands({
                   data-current={currentFigure(reading.speed, units)}
                 >
                   <title>
-                    {`${currentText(reading.speed, units)}${reading.speed >= MIN_ARROW_MS ? ` towards ${compass(reading.towards)}` : ""}${current.model ? ` · ${current.model}` : ""}`}
+                    {`${currentText(reading.speed, units)}${reading.speed >= MIN_ARROW_MS ? say(spotCopy.towardsTowards, { towards: compass(reading.towards) }) : ""}${current.model ? ` · ${current.model}` : ""}`}
                   </title>
                   {currentFigure(reading.speed, units)}
                 </text>
@@ -5665,7 +5738,7 @@ function HourTable({
   const light = rows.filter((r) => r.hour.daylight);
   return (
     <section aria-labelledby="week-wind" data-week-section="table">
-      <WeekHead id="week-wind" title="Wind">
+      <WeekHead id="week-wind" title={spotCopy.wind}>
         {aside}
         {switcher}
       </WeekHead>
@@ -5684,44 +5757,52 @@ function HourTable({
                     the air have no row of their own, so keep their words. */}
                 {rated && (
                   <th className={s.th()}>
-                    <ReadingGlyph of="stars" name="Stars" />
+                    <ReadingGlyph of="stars" name={spotCopy.stars2} />
                   </th>
                 )}
                 <th className={s.th()}>
                   <span className={s.thGlyph()}>
-                    <ReadingGlyph of="wind" name="Wind" /> {speed.unit}
+                    <ReadingGlyph of="wind" name={spotCopy.wind} /> {speed.unit}
                   </span>
                 </th>
-                <th className={s.th({ className: s.narrow() })}>Gusts</th>
+                <th className={s.th({ className: s.narrow() })}>
+                  {spotCopy.gusts}
+                </th>
                 <th className={s.th()}>
-                  <ReadingGlyph of="direction" name="Direction" />
+                  <ReadingGlyph of="direction" name={spotCopy.direction} />
                 </th>
                 {/* A point reads one model an hour: no range to give. */}
                 {rated && (
                   <th className={s.th({ className: s.narrow() })}>
                     <span className={s.thGlyph()}>
-                      <ReadingGlyph of="models" name="Models" /> {speed.unit}
+                      <ReadingGlyph of="models" name={spotCopy.models} />{" "}
+                      {speed.unit}
                     </span>
                   </th>
                 )}
-                <th className={s.th()}>Face {heights.unit}</th>
+                <th className={s.th()}>
+                  {fill(spotCopy.faceUnit, { unit: heights.unit })}
+                </th>
                 <th className={s.th()}>
                   <span className={s.thGlyph()}>
-                    <ReadingGlyph of="waves" name="Waves" /> {heights.unit}
+                    <ReadingGlyph of="waves" name={spotCopy.waves} />{" "}
+                    {heights.unit}
                   </span>
                 </th>
                 <th className={s.th({ className: s.narrow() })}>
-                  <ReadingGlyph of="period" name="Period" />
+                  <ReadingGlyph of="period" name={spotCopy.period} />
                 </th>
                 {turns.length > 0 && (
                   <th className={s.th()}>
-                    <ReadingGlyph of="tide" name="Tide" />
+                    <ReadingGlyph of="tide" name={spotCopy.tide} />
                   </th>
                 )}
-                <th className={s.th({ className: s.narrow() })}>Air</th>
+                <th className={s.th({ className: s.narrow() })}>
+                  {spotCopy.air}
+                </th>
                 <th className={s.th({ className: s.narrow() })}>
                   <span className={s.thGlyph()}>
-                    <ReadingGlyph of="rain" name="Rain" /> mm/h
+                    <ReadingGlyph of="rain" name={spotCopy.rain} /> mm/h
                   </span>
                 </th>
               </tr>
@@ -5820,7 +5901,9 @@ function HourTable({
                         {d !== null && (
                           <span className="text-ink-2">
                             {" "}
-                            · launch {d.toFixed(1)} m
+                            {fill(spotCopy.launchMetresM, {
+                              metres: d.toFixed(1),
+                            })}
                           </span>
                         )}
                       </td>
@@ -5883,22 +5966,23 @@ function StarsCell({
       .map((id) => forecast.water_quality.items.find((item) => item.id === id))
       .filter((item) => item !== undefined)
       .map(noticeWords)
-      .join("; ") || "Water quality notice";
+      .join("; ") || spotCopy.waterQualityNotice;
   const taken = standIn(row);
   const beside = besideMark(row);
   const warningWords = row.warning
-    ? warned || `${LEVEL_LABEL[row.warning.level]} warning`
+    ? warned ||
+      say(spotCopy.colourWarning, { colour: LEVEL_LABEL[row.warning.level] })
     : "";
   const label = `${clock(row.time)}: ${
     taken?.level === "water"
-      ? `no stars, ${watered}`
+      ? say(spotCopy.noStarsWatered, { watered })
       : taken
-        ? `no stars, ${warningWords}`
+        ? say(spotCopy.noStarsWarningWords, { warningWords })
         : row.rating
           ? starsText(row.rating)
           : row.hour.daylight
-            ? "no wind forecast"
-            : "no stars at night"
+            ? spotCopy.noWindForecast2
+            : spotCopy.noStarsAtNight
   }${row.warning && !row.warning.replaces_rating ? `; ${warningWords}` : ""}${row.water && taken?.level !== "water" ? `; ${watered}` : ""}`;
   return (
     <td
@@ -5944,14 +6028,14 @@ function StarsCell({
               )}
               <p className="m-0 font-semibold">
                 {taken?.level === "water"
-                  ? "Water quality notice."
+                  ? spotCopy.waterQualityNotice2
                   : taken
-                    ? "Met Éireann warning."
+                    ? spotCopy.metEireannWarning
                     : row.rating
                       ? starsText(row.rating)
                       : row.hour.daylight
-                        ? "No wind forecast."
-                        : "We don't give stars at night."}
+                        ? spotCopy.noWindForecast3
+                        : spotCopy.weDontGiveStarsAtNight}
               </p>
               {!!row.rating?.reasons.length && (
                 <ul className="m-0 pl-4">

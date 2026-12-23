@@ -11,6 +11,7 @@ import { RING, tv } from "../../ui/tv";
 import type { Channel } from "../shared/types";
 import type { ChannelsState, RailGroup } from "./hooks";
 import { navigate, paths, routed, type Route } from "./router";
+import { forumCopy } from "../../copy/forum";
 
 export const railStyles = tv({
   slots: {
@@ -76,7 +77,7 @@ const channelKey = (slug: string) => `c:${slug}`;
  * What the lock on a channel means. Only the start of a thread is the team's:
  * anyone can reply in one, so "staff only" would say too much.
  */
-export const TEAM_STARTS = "Only the team starts threads here";
+export const TEAM_STARTS = forumCopy.onlyTheTeamStartsThreadsHere;
 
 /** Past four a count is filled; up to four it is quiet. Both are a number. */
 const LOUD_FROM = 5;
@@ -203,29 +204,35 @@ export function Rail({ state, reload, current, className, id }: RailProps) {
     if (q) navigate(paths.home(new URLSearchParams({ q })));
   };
   return (
-    <nav id={id} className={styles.base({ className })} aria-label="Channels">
+    <nav
+      id={id}
+      className={styles.base({ className })}
+      aria-label={forumCopy.channels}
+    >
       <form role="search" onSubmit={search}>
         <SearchField
           name="q"
           size="md"
-          placeholder="Search the community"
-          aria-label="Search the community"
+          placeholder={forumCopy.searchTheCommunity}
+          aria-label={forumCopy.searchTheCommunity}
         />
       </form>
       <ul className={styles.list()}>
         <Row to={paths.home()} current={current === "home"}>
-          Latest
+          {forumCopy.latest}
         </Row>
         <Row to={paths.following()} current={current === "following"}>
-          Following
+          {forumCopy.following}
         </Row>
         <Row to={paths.mentions()} current={current === "mentions"}>
-          Mentions
+          {forumCopy.mentions}
         </Row>
       </ul>
       {state.status === "loading" && (
         <div className={styles.loading()} aria-busy="true">
-          <span className={styles.hidden()}>Loading the channels…</span>
+          <span className={styles.hidden()}>
+            {forumCopy.loadingTheChannels}
+          </span>
           <Skeleton />
           <Skeleton />
           <Skeleton />
@@ -237,10 +244,10 @@ export function Rail({ state, reload, current, className, id }: RailProps) {
           level="warn"
           alert
           stacked
-          title="The channels could not be loaded"
+          title={forumCopy.theChannelsCouldNotBeLoaded}
           action={
             <Button size="sm" onClick={reload}>
-              Try again
+              {forumCopy.tryAgain}
             </Button>
           }
         >

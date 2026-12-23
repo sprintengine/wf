@@ -7,6 +7,8 @@ import {
   type SpotCardData,
   type WindowChip,
 } from "../shared/protocol";
+import { assistantCopy } from "../../copy/assistant";
+import { say } from "../../copy/fill";
 
 /** Solid stars for the rating, outlines for the stars the gusts or the shore took. */
 export function Stars({
@@ -88,8 +90,8 @@ export function SpotCard({ card, onShow, compact = false }: SpotCardProps) {
           variant="outline"
           size="sm"
           icon
-          aria-label={`Show ${card.name} on the map`}
-          title="Show on map"
+          aria-label={say(assistantCopy.showNameOnTheMap, { name: card.name })}
+          title={assistantCopy.showOnMap}
           onClick={() => show(best)}
         >
           <MapPin size={16} strokeWidth={1.75} aria-hidden="true" />
@@ -123,7 +125,7 @@ export function SpotCard({ card, onShow, compact = false }: SpotCardProps) {
           </p>
           <dl className="m-0 grid grid-cols-3 gap-2 border-0 border-t border-line pt-2">
             <Fact
-              label="Wind"
+              label={assistantCopy.wind}
               value={
                 <Figure
                   value={Math.round(best.wind_kn)}
@@ -131,12 +133,20 @@ export function SpotCard({ card, onShow, compact = false }: SpotCardProps) {
                     best.gust_kn === null ? undefined : Math.round(best.gust_kn)
                   }
                   unit="kn"
-                  label={`${best.wind_kn} knots${best.gust_kn === null ? "" : `, gusting ${best.gust_kn}`}`}
+                  label={say(assistantCopy.windKnotsGusts, {
+                    wind: best.wind_kn,
+                    gusts:
+                      best.gust_kn === null
+                        ? ""
+                        : say(assistantCopy.gustingGustKn, {
+                            gust_kn: best.gust_kn,
+                          }),
+                  })}
                 />
               }
             />
             <Fact
-              label="From"
+              label={assistantCopy.from}
               value={
                 <span className="inline-flex items-center gap-1 font-body text-body font-semibold">
                   <ArrowDown
@@ -150,7 +160,11 @@ export function SpotCard({ card, onShow, compact = false }: SpotCardProps) {
               }
             />
             <Fact
-              label={best.own_wing_m2 !== null ? "Your wing" : "Wing"}
+              label={
+                best.own_wing_m2 !== null
+                  ? assistantCopy.yourWing
+                  : assistantCopy.wing
+              }
               value={
                 <Figure value={best.own_wing_m2 ?? best.wing_m2} unit="m²" />
               }
@@ -177,7 +191,7 @@ export function SpotCard({ card, onShow, compact = false }: SpotCardProps) {
       {card.windows.length > 0 && (
         <div className="flex flex-col gap-1">
           <p className="m-0 font-body text-body text-ink-muted">
-            Other windows
+            {assistantCopy.otherWindows}
           </p>
           <ul className="m-0 flex list-none flex-wrap gap-1 p-0">
             {card.windows.map((w) => (
@@ -187,7 +201,11 @@ export function SpotCard({ card, onShow, compact = false }: SpotCardProps) {
                   size="sm"
                   className="gap-1.5 tabular-nums"
                   onClick={() => show(w)}
-                  aria-label={`Show ${card.name} at ${w.local}, ${w.stars} stars`}
+                  aria-label={say(assistantCopy.showNameAtLocalStarsStars, {
+                    name: card.name,
+                    local: w.local,
+                    stars: w.stars,
+                  })}
                 >
                   {w.local.replace(/^(\w+), \d+ \w+, /, "$1 ")}
                   <Stars stars={w.stars} size={8} />
@@ -201,14 +219,14 @@ export function SpotCard({ card, onShow, compact = false }: SpotCardProps) {
       <footer className="flex flex-wrap items-center gap-2">
         <Button variant="outline" size="sm" onClick={() => show(best)}>
           <MapPin size={16} strokeWidth={1.75} aria-hidden="true" />
-          Show on map
+          {assistantCopy.showOnMap}
         </Button>
         <Button
           variant="link"
           size="sm"
           href={`/spot/${encodeURIComponent(card.id)}`}
         >
-          Spot page
+          {assistantCopy.spotPage}
           <ArrowUpRight size={14} strokeWidth={1.75} aria-hidden="true" />
         </Button>
         <span className="ml-auto font-body text-label text-ink-muted tabular-nums">

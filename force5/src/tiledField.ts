@@ -59,6 +59,7 @@ import {
   type Manifest,
   type Wind,
 } from "./weather";
+import { forecastCopy } from "../../copy/forecast.js";
 
 /**
  * The finest the wind's cells need be on screen, in CSS pixels: the level a
@@ -165,7 +166,7 @@ export function clearTileCache() {
 /** For tests and the perf probe: how many decoded tiles are held. */
 export const tileCacheSize = () => cache.size;
 
-const UNAVAILABLE = "This forecast frame could not be loaded. Try again.";
+const UNAVAILABLE = forecastCopy.thisForecastFrameCouldNotBe;
 
 /**
  * One tile, from the cache or the network. `keep: false` reads through the

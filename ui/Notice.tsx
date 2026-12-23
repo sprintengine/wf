@@ -8,6 +8,7 @@ import {
 import { useId, useState, type ReactNode } from "react";
 import { Button } from "./Button";
 import { tv, type VariantProps } from "./tv";
+import { commonCopy } from "../copy/common";
 
 /*
  * Something the reader should know, in a quiet card: a coloured square with
@@ -119,7 +120,7 @@ export function Notice({
   children,
   details,
   defaultOpen = false,
-  detailsLabel = "Details",
+  detailsLabel = commonCopy.details,
   action,
   stacked = false,
   compact = false,

@@ -18,6 +18,8 @@ import {
   type PictureTide,
   type SpotPicture,
 } from "../satellite";
+import { spotCopy } from "../../../copy/spot";
+import { say } from "../../../copy/fill";
 
 const styles = tv({
   slots: {
@@ -77,7 +79,9 @@ export function PhotoLoupe({
               src={picture.urls[t]}
               alt={
                 t === tide
-                  ? `From above at ${t} tide, north up, with the wind drawn over it.`
+                  ? say(spotCopy.fromAboveAtHighOrLowTideNorth, {
+                      highOrLow: t,
+                    })
                   : ""
               }
               loading="lazy"

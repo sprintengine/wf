@@ -27,6 +27,7 @@ config.watchFolders = [
   path.join(repo, "mcp", "api"),
   path.join(repo, "ai", "web"),
   path.join(repo, "alerts", "shared"),
+  path.join(repo, "copy"),
   path.join(repo, "data", "locations"),
   path.join(repo, "public"),
 ].filter((dir) => fs.existsSync(dir));

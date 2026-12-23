@@ -31,6 +31,8 @@ import {
 import { paths, routed } from "../router";
 import { Body } from "./Body";
 import { ReactionPicker, Reactions } from "./Reactions";
+import { forumCopy } from "../../../copy/forum";
+import { say } from "../../../copy/fill";
 
 export const messageStyles = tv({
   slots: {
@@ -160,7 +162,7 @@ function ReplyTo({
       />
       <span className={styles.replyToName()}>{target.author.displayName}</span>
       <span className={styles.replyToLine()}>
-        {target.removed ? "Removed message" : target.excerpt}
+        {target.removed ? forumCopy.removedMessage : target.excerpt}
       </span>
     </a>
   );
@@ -189,14 +191,14 @@ function EditForm({
       setError(
         reason instanceof Error
           ? reason.message
-          : "The edit could not be saved.",
+          : forumCopy.theEditCouldNotBeSaved,
       );
     });
   };
   return (
     <div className={styles.edit()}>
       <TextArea
-        aria-label="Edit your message"
+        aria-label={forumCopy.editYourMessage}
         value={text}
         disabled={busy}
         autoFocus
@@ -215,10 +217,10 @@ function EditForm({
           disabled={busy || !text.trim()}
           onClick={save}
         >
-          Save
+          {forumCopy.save}
         </Button>
         <Button variant="quiet" size="sm" disabled={busy} onClick={onCancel}>
-          Cancel
+          {forumCopy.cancel}
         </Button>
       </div>
     </div>
@@ -237,7 +239,10 @@ function Photos({ message }: { message: MessageData }) {
           href={photo.url}
           target="_blank"
           rel="noopener"
-          aria-label={`Photo ${i + 1} of ${message.photos.length}, full size`}
+          aria-label={say(forumCopy.photoNumberOfCountFullSize, {
+            number: i + 1,
+            count: message.photos.length,
+          })}
         >
           <img
             className={styles.photoImage()}
@@ -259,7 +264,7 @@ function content(message: MessageData, staff: boolean): ReactNode {
   if (message.status === "removed")
     return (
       <>
-        <p className={styles.removed()}>This message was removed.</p>
+        <p className={styles.removed()}>{forumCopy.thisMessageWasRemoved}</p>
         {/* The API keeps the words for staff, and for nobody else. */}
         {staff && message.body && (
           <Body body={message.body} mentions={message.mentions} />
@@ -355,7 +360,7 @@ export function Message({
         <div
           className={styles.tools()}
           role="toolbar"
-          aria-label="Message actions"
+          aria-label={forumCopy.messageActions}
         >
           {/* The card has its picker beside its chips. */}
           {!opening && (
@@ -372,7 +377,7 @@ export function Message({
               variant="quiet"
               size="sm"
               icon
-              aria-label="Reply to this message"
+              aria-label={forumCopy.replyToThisMessage}
               onClick={() => onReply(message)}
             >
               <Reply size={15} strokeWidth={1.5} aria-hidden="true" />
@@ -383,7 +388,7 @@ export function Message({
               variant="quiet"
               size="sm"
               icon
-              aria-label="Report"
+              aria-label={forumCopy.report}
               onClick={() => onReport(message)}
             >
               <Flag size={15} strokeWidth={1.5} aria-hidden="true" />
@@ -394,7 +399,7 @@ export function Message({
               variant="quiet"
               size="sm"
               icon
-              aria-label="Edit"
+              aria-label={forumCopy.edit}
               onClick={() => setEditing(true)}
             >
               <Pencil size={15} strokeWidth={1.5} aria-hidden="true" />
@@ -405,7 +410,7 @@ export function Message({
               variant="quiet"
               size="sm"
               icon
-              aria-label="Delete"
+              aria-label={forumCopy.delete}
               onClick={() => onDelete(message)}
             >
               <Trash2 size={15} strokeWidth={1.5} aria-hidden="true" />
@@ -464,14 +469,14 @@ function Byline({
       >
         {message.author.displayName}
       </a>
-      {started && <Tag>Started the thread</Tag>}
+      {started && <Tag>{forumCopy.startedTheThread}</Tag>}
       <span className={styles.when()}>
         {message.editedAt && message.status === "visible" && (
           <span
             className={styles.time()}
             title={new Date(message.editedAt).toLocaleString()}
           >
-            (edited)
+            {forumCopy.edited}
           </span>
         )}
         <Time iso={message.createdAt} now={now} />

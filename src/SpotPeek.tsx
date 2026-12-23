@@ -13,6 +13,8 @@ import { StarGlyphs } from "../ui/StarGlyphs";
 import { TidalDepthGlyph } from "./chartGlyphs";
 import type { PlaceHour } from "./ratings";
 import { clock } from "./strip";
+import { mapCopy } from "../copy/map";
+import { say } from "../copy/fill";
 
 /** A box on the screen, in CSS pixels from its top left corner. */
 export interface Box {
@@ -95,7 +97,12 @@ function windParts(reading: PillReading, units: Units) {
     units,
   );
   return parts && reading.gustKn !== null && reading.windKn !== null
-    ? { ...parts, sup: `gust ${speedShort(reading.gustKn, units)}` }
+    ? {
+        ...parts,
+        sup: say(mapCopy.gustGustKn, {
+          gustKn: speedShort(reading.gustKn, units),
+        }),
+      }
     : parts;
 }
 
@@ -103,7 +110,7 @@ function windParts(reading: PillReading, units: Units) {
 function waveParts(reading: PillReading, units: Units, waveUnits: WaveUnits) {
   const parts = pillContent("waves", reading, units, waveUnits);
   return parts && parts.unit
-    ? { ...parts, unit: `${parts.unit} face`, sup: null }
+    ? { ...parts, unit: say(mapCopy.unitFace, { unit: parts.unit }), sup: null }
     : parts;
 }
 
@@ -284,7 +291,7 @@ export default function SpotPeek({
           {turn && (
             <span className="sp-fig" data-peek-line="tide">
               <TidalDepthGlyph size={14} strokeWidth={1.75} />
-              {turn.kind === "high" ? "High" : "Low"}{" "}
+              {turn.kind === "high" ? mapCopy.high : mapCopy.low}{" "}
               {clock(Date.parse(turn.time))}
             </span>
           )}

@@ -11,6 +11,7 @@
 import type { ReactNode } from "react";
 import { Heading } from "../../../ui";
 import { tv } from "../../../ui/tv";
+import { forumCopy } from "../../../copy/forum";
 
 export const pageHeadStyles = tv({
   slots: {
@@ -68,4 +69,4 @@ export function PageHead({
 }
 
 /** Over the title of a page that is the community's own, not a channel's. */
-export const COMMUNITY = "Community";
+export const COMMUNITY = forumCopy.community;

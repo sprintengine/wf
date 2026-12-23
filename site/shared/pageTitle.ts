@@ -9,44 +9,50 @@
  * (mcp/pages/head.ts), and the page sets it again once it runs, so the two
  * never disagree.
  */
+import { searchPagesCopy } from "../../copy/searchPages.js";
+import { say } from "../../copy/fill.js";
 export const pageTitle = (title: string, section: string) =>
-  `${title} — wingfoil.ie ${section}`;
+  say(searchPagesCopy.titleWingfoilIeSection, { title, section });
 
 /** A forecast page's title: the subject, then the site. */
-export const forecastTitle = (lead: string) => `${lead} | wingfoil.ie`;
+export const forecastTitle = (lead: string) =>
+  say(searchPagesCopy.leadWingfoilIe, { lead });
 
 export const homeTitle = (count: number) =>
   forecastTitle(
     count > 0
-      ? `Wing foil forecast Ireland: ${count} spots rated hourly`
-      : "Wing foil forecast Ireland: spots rated hourly",
+      ? say(searchPagesCopy.wingFoilForecastIrelandCountSpots, { count })
+      : searchPagesCopy.wingFoilForecastIrelandSpotsRated,
   );
 
 export const spotIndexTitle = (count: number) =>
   forecastTitle(
     count > 0
-      ? `Wing foil spots in Ireland: ${count} places by county`
-      : "Wing foil spots in Ireland by county",
+      ? say(searchPagesCopy.wingFoilSpotsInIrelandCount, { count })
+      : searchPagesCopy.wingFoilSpotsInIrelandBy,
   );
 
 /** A riding place: "Dollymount wing foil forecast, Co. Dublin: wind, tide & stars". */
 export const spotForecastTitle = (name: string, county?: string | null) =>
   forecastTitle(
-    `${name} wing foil forecast${county ? `, Co. ${county}` : ""}: wind, tide & stars`,
+    say(searchPagesCopy.nameWingFoilForecastCountyWind, {
+      name,
+      county: county ? say(searchPagesCopy.coCounty, { county }) : "",
+    }),
   );
 
 /** A point on the water, which is kept out of search. */
 export const pointForecastTitle = (name: string) =>
-  forecastTitle(`${name} wing foil forecast: wind and waves`);
+  forecastTitle(say(searchPagesCopy.nameWingFoilForecastWindAnd, { name }));
 
 export const STARS_TITLE = forecastTitle(
-  "How the stars work: wing foil ratings for Ireland",
+  searchPagesCopy.howTheStarsWorkWingFoil,
 );
 
 export const AI_TITLE = forecastTitle(
-  "Ireland wing foil forecast for an AI assistant",
+  searchPagesCopy.irelandWingFoilForecastForAn,
 );
 
-export const MISSING_SPOT_TITLE = forecastTitle("Spot not found");
+export const MISSING_SPOT_TITLE = forecastTitle(searchPagesCopy.spotNotFound);
 
-export const MISSING_PAGE_TITLE = forecastTitle("Page not found");
+export const MISSING_PAGE_TITLE = forecastTitle(searchPagesCopy.pageNotFound);

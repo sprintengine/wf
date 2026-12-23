@@ -22,6 +22,7 @@ import type {
   StyleSpecification,
 } from "maplibre-gl";
 import { basemapColours } from "./basemap";
+import { forecastCopy } from "../../copy/forecast.js";
 
 export const OPENFREEMAP = "https://tiles.openfreemap.org";
 export const TILES_URL = `${OPENFREEMAP}/planet`;
@@ -289,7 +290,7 @@ export function chartStyle(
         ...(bathySource ? { url: bathySource } : {}),
         minzoom: 5,
         maxzoom: 12,
-        attribution: "EMODnet Bathymetry",
+        attribution: forecastCopy.eMODnetBathymetry,
       },
     },
     layers: depthsShown([

@@ -5,6 +5,8 @@ import { depthScale, foilColours } from "../force5/src/foilDepth";
 import { RAIN_STOPS } from "../force5/src/rain";
 // The stops alone, not the drawing: that is fetched once a field is on.
 import { SKY_NIGHT, SKY_STOPS, WAVE_STOPS } from "../force5/src/fieldStops";
+import { mapGuideCopy } from "../copy/mapGuide";
+import { say } from "../copy/fill";
 
 /** A ramp's colours, and the words under it, evenly spaced. */
 interface Ramp {
@@ -121,13 +123,12 @@ const LEGENDS: Record<
   wind: () => ({
     ramps: [
       {
-        unit: "Knots",
+        unit: mapGuideCopy.knots2,
         stops: windStops(),
         marks: ["0", "10", "20", "30", "40"],
       },
     ],
-    spoken:
-      "Wind in knots: blue under 10, green 10 to 20, yellow by 30, red by 40",
+    spoken: mapGuideCopy.windInKnotsBlueUnder10,
   }),
   // The wave height's own ramp, the one the finder's cards draw.
   waves: (waveUnits) => {
@@ -138,36 +139,48 @@ const LEGENDS: Record<
     return {
       ramps: [
         {
-          unit: feet ? "Feet" : "Metres",
+          unit: feet ? mapGuideCopy.feet2 : mapGuideCopy.metres2,
           stops: waveStops(),
           marks: marks.map((m, i) =>
             i === marks.length - 1 ? `${m}+` : `${m}`,
           ),
         },
       ],
-      spoken: `Wave height in ${feet ? "feet" : "metres"}: faint at 0, stronger through ${marks[1]}, ${marks[2]} and ${marks[3]}, strongest at ${marks[4]} and over`,
+      spoken: say(mapGuideCopy.waveHeightInFeetOrMetresFaintAt, {
+        feetOrMetres: feet ? mapGuideCopy.feet : mapGuideCopy.metres,
+        first: marks[1],
+        second: marks[2],
+        third: marks[3],
+        top: marks[4],
+      }),
     };
   },
   // The sky by its cloud and the sun, and the rain an hour laid over it.
   weather: () => ({
     ramps: [
-      { unit: "Sky", stops: skyStops(), marks: ["Night", "Cloud", "Clear"] },
-      { unit: "Rain", stops: rainStops(), marks: ["0.1", "8+ mm/h"] },
+      {
+        unit: mapGuideCopy.sky,
+        stops: skyStops(),
+        marks: [mapGuideCopy.night, mapGuideCopy.cloud, mapGuideCopy.clear],
+      },
+      {
+        unit: mapGuideCopy.rain,
+        stops: rainStops(),
+        marks: ["0.1", "8+ mm/h"],
+      },
     ],
-    spoken:
-      "Sky: black at night, grey under cloud, yellow where it is clear. Blue is rain, and darker blue is heavier rain",
+    spoken: mapGuideCopy.skyBlackAtNightGreyUnder,
   }),
   // The water over the shallows at this hour's tide, and where it has dried.
   tide: () => ({
     ramps: [
       {
-        unit: "Depth",
+        unit: mapGuideCopy.depth,
         stops: tideStops(),
-        marks: ["Dry", "0", "1 m", "3 m", "6 m+"],
+        marks: [mapGuideCopy.dry, "0", "1 m", "3 m", "6 m+"],
       },
     ],
-    spoken:
-      "Water depth at the time on the map: sand colour is dry, pale blue is too shallow for your foil, and strong blue is 1 metre or deeper",
+    spoken: mapGuideCopy.waterDepthAtTheTimeOn,
   }),
 };
 

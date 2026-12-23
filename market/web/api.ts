@@ -25,6 +25,7 @@ import type {
   SellerPage,
 } from "../shared/types";
 import { listingQueryToParams } from "../shared/validate";
+import { marketCopy } from "../../copy/market";
 
 export { ApiRequestError } from "../../shared/web/http";
 
@@ -34,7 +35,7 @@ export class MarketApi {
   constructor(getToken: () => Promise<string | null>) {
     this.settings = {
       prefix: "/api/market",
-      subject: "The marketplace",
+      subject: marketCopy.theMarketplace,
       getToken,
     };
   }
@@ -100,7 +101,7 @@ export class MarketApi {
       byteLength: image.blob.size,
     });
     onProgress?.(0.3);
-    await sendBytes(slot, image.blob, "The photo upload failed. Try again.");
+    await sendBytes(slot, image.blob, marketCopy.thePhotoUploadFailedTryAgain);
     onProgress?.(1);
     return {
       key: slot.key,

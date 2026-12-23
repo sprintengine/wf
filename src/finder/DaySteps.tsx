@@ -16,6 +16,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "../../ui/Button";
 import { tv } from "../../ui/tv";
 import { dayLong, dayShort, irishDate, irishTomorrow } from "../strip";
+import { finderCopy } from "../../copy/finder";
 
 const styles = tv({
   slots: {
@@ -43,9 +44,9 @@ export function dayWords(
   const noon = Date.parse(`${date}T12:00:00Z`);
   const name =
     date === irishDate(now)
-      ? "Today"
+      ? finderCopy.today
       : date === irishTomorrow(now)
-        ? "Tomorrow"
+        ? finderCopy.tomorrow
         : dayLong(noon);
   const day = dayMonth.format(new Date(noon));
   return {
@@ -93,7 +94,7 @@ export function DaySteps({
     <div
       className={s.base()}
       role="group"
-      aria-label="Day"
+      aria-label={finderCopy.day}
       onKeyDown={keys}
       data-finder-days
     >
@@ -102,7 +103,7 @@ export function DaySteps({
         variant="quiet"
         icon
         size="sm"
-        aria-label="Previous day"
+        aria-label={finderCopy.previousDay}
         disabled={at <= 0}
         onClick={() => step(-1)}
         data-day-step="back"
@@ -118,7 +119,7 @@ export function DaySteps({
         variant="quiet"
         icon
         size="sm"
-        aria-label="Next day"
+        aria-label={finderCopy.nextDay}
         disabled={at >= dates.length - 1}
         onClick={() => step(1)}
         data-day-step="on"

@@ -9,6 +9,9 @@ import { Button, Notice, Skeleton } from "../../../ui";
 import { tv } from "../../../ui/tv";
 import type { FeedState } from "../hooks";
 import { ThreadRow } from "./ThreadRow";
+import { forumCopy } from "../../../copy/forum";
+import { fill } from "../../../copy/fillNodes";
+import { say } from "../../../copy/fill";
 
 export const threadListStyles = tv({
   slots: {
@@ -95,7 +98,9 @@ export function ThreadList({
             <Skeleton className={styles.short()} />
           </div>
         ))}
-        <span className={styles.hidden()}>Loading {subject}…</span>
+        <span className={styles.hidden()}>
+          {fill(forumCopy.loadingSubject, { subject })}
+        </span>
       </div>
     );
 
@@ -104,10 +109,10 @@ export function ThreadList({
       <Notice
         level="warn"
         alert
-        title={`We could not load ${subject}`}
+        title={say(forumCopy.weCouldNotLoadSubject, { subject })}
         action={
           <Button size="sm" onClick={onRetry}>
-            Try again
+            {forumCopy.tryAgain}
           </Button>
         }
       >
@@ -135,7 +140,7 @@ export function ThreadList({
         <Notice
           level="warn"
           alert
-          title={`We could not load more of ${subject}`}
+          title={say(forumCopy.weCouldNotLoadMoreOf, { subject })}
         >
           {state.more.message}
         </Notice>
@@ -149,10 +154,10 @@ export function ThreadList({
           onClick={onMore}
         >
           {state.more.status === "loading"
-            ? "Loading…"
+            ? forumCopy.loading
             : state.more.status === "error"
-              ? "Try again"
-              : "Load more"}
+              ? forumCopy.tryAgain
+              : forumCopy.loadMore}
         </Button>
       )}
     </div>

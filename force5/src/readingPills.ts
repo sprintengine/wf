@@ -30,6 +30,8 @@ import {
   type WindReading,
   type WindStation,
 } from "./windObs";
+import { forecastCopy } from "../../copy/forecast.js";
+import { say } from "../../copy/fill.js";
 
 export interface ReadingPills {
   /** Draw these stations' latest readings at `now`, or none (null). */
@@ -69,20 +71,35 @@ export function readingWords(
   now: number,
 ) {
   const gust =
-    r.gustKn === null ? "" : `, gusting ${speedShort(r.gustKn, units)}`;
-  const from = r.from === null ? "" : `, from ${compassWord(r.from)}`;
-  const stale = isStale(r, now) ? ", over 3 hours ago" : "";
-  return `${station.name}, ${NETWORK_NAME[station.network]}: ${speedWords(r.windKn, units)}${gust}${from}, measured ${measuredAt(r.time)}${stale}`;
+    r.gustKn === null
+      ? ""
+      : say(forecastCopy.gustingGustKn, {
+          gustKn: speedShort(r.gustKn, units),
+        });
+  const from =
+    r.from === null
+      ? ""
+      : say(forecastCopy.fromDirection, { direction: compassWord(r.from) });
+  const stale = isStale(r, now) ? forecastCopy.over3HoursAgo : "";
+  return say(forecastCopy.stationKindWindGustsDirectionMeasured, {
+    station: station.name,
+    kind: NETWORK_NAME[station.network],
+    wind: speedWords(r.windKn, units),
+    gusts: gust,
+    direction: from,
+    time: measuredAt(r.time),
+    old: stale,
+  });
 }
 
 const POINTS: Record<string, string> = {
-  N: "the north",
+  N: forecastCopy.theNorth,
   NE: "the north-east",
-  E: "the east",
+  E: forecastCopy.theEast,
   SE: "the south-east",
-  S: "the south",
+  S: forecastCopy.theSouth,
   SW: "the south-west",
-  W: "the west",
+  W: forecastCopy.theWest,
   NW: "the north-west",
 };
 /** "the west", or the sixteen-point name as it is ("WSW") where it has no word. */
@@ -128,7 +145,10 @@ export function createReadingPills(map: maplibregl.Map): ReadingPills {
       part(
         "div",
         `map-card-when${stale ? " is-stale" : ""}`,
-        `Measured ${measuredAt(r.time)}${stale ? ", over 3 hours ago" : ""}`,
+        say(forecastCopy.measuredTimeOld, {
+          time: measuredAt(r.time),
+          old: stale ? forecastCopy.over3HoursAgo : "",
+        }),
       ),
       part("div", "map-card-credit", OBS_CREDIT[pill.station.network]),
     );

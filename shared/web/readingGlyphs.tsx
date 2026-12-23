@@ -28,6 +28,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
+import { commonCopy } from "../../copy/common";
 
 export type Reading =
   | "stars"
@@ -43,16 +44,16 @@ export type Reading =
 
 /** Each reading's word: its glyph's name for a screen reader and a hover. */
 export const READING_NAME: Record<Reading, string> = {
-  stars: "Stars",
-  wind: "Wind",
-  direction: "Direction",
-  models: "Models",
-  sky: "Sky",
-  rain: "Rain",
-  tide: "Tide",
-  current: "Current",
-  waves: "Waves",
-  period: "Period",
+  stars: commonCopy.stars,
+  wind: commonCopy.wind,
+  direction: commonCopy.direction,
+  models: commonCopy.models,
+  sky: commonCopy.sky,
+  rain: commonCopy.rain,
+  tide: commonCopy.tide,
+  current: commonCopy.current,
+  waves: commonCopy.waves,
+  period: commonCopy.period,
 };
 
 /** The stroke of the family, lucide's as the site draws it. */

@@ -12,6 +12,7 @@ import {
 } from "../force5/src/tides";
 import { forecastUrl } from "../force5/src/urls";
 import { tideManifest } from "./useBlend";
+import { mapCopy } from "../copy/map";
 
 export interface FoilDepthState {
   manifest: FoilManifest | null;
@@ -22,7 +23,7 @@ export interface FoilDepthState {
 
 const EMPTY: FoilDepthState = { manifest: null, tides: {}, error: null };
 const TIDE_ERROR =
-  "We couldn't load the tides, so we can't show the water depth.";
+  mapCopy.weCouldntLoadTheTidesSo;
 
 /**
  * An area's archive, as an absolute URL: under the index's `base` on the data
@@ -67,7 +68,7 @@ export function useFoilDepth(
       .catch((e: unknown) => {
         if (controller.signal.aborted) return;
         console.error(e);
-        setState({ ...EMPTY, error: "We couldn't load the water depth." });
+        setState({ ...EMPTY, error: mapCopy.weCouldntLoadTheWaterDepth });
       });
     return () => controller.abort();
   }, [enabled, loaded]);

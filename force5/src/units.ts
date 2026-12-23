@@ -5,6 +5,8 @@
 // whole force a wind is in. A figure in Force is `knotsIn`/`speedShort`'s; a
 // scale (a chart's axis, a range ring, a tidal stream) has no forces to draw
 // along, so it reads Force in knots (`scaleUnits`).
+import { forecastCopy } from "../../copy/forecast.js";
+import { say } from "../../copy/fill.js";
 export type Units = "kn" | "m/s" | "km/h" | "mph" | "bft";
 
 /** The units a straight scale can be drawn in: everything but Force. */
@@ -21,11 +23,11 @@ const FACTORS: Record<Units, number> = {
 };
 
 export const UNITS: readonly { id: Units; label: string; name: string }[] = [
-  { id: "kn", label: "kn", name: "Knots" },
-  { id: "m/s", label: "m/s", name: "Metres per second" },
-  { id: "km/h", label: "km/h", name: "Kilometres per hour" },
-  { id: "mph", label: "mph", name: "Miles per hour" },
-  { id: "bft", label: "Force", name: "Force" },
+  { id: "kn", label: "kn", name: forecastCopy.knots },
+  { id: "m/s", label: "m/s", name: forecastCopy.metresPerSecond },
+  { id: "km/h", label: "km/h", name: forecastCopy.kilometresPerHour },
+  { id: "mph", label: "mph", name: forecastCopy.milesPerHour },
+  { id: "bft", label: forecastCopy.force, name: forecastCopy.force },
 ];
 
 export const isUnits = (value: unknown): value is Units =>
@@ -54,8 +56,8 @@ export const WAVE_UNITS: readonly {
   label: string;
   name: string;
 }[] = [
-  { id: "ft", label: "ft", name: "Feet" },
-  { id: "m", label: "m", name: "Metres" },
+  { id: "ft", label: "ft", name: forecastCopy.feet },
+  { id: "m", label: "m", name: forecastCopy.metres },
 ];
 
 export const isWaveUnits = (value: unknown): value is WaveUnits =>
@@ -78,7 +80,7 @@ export function waveFigure(metres: number, units: WaveUnits): string {
 export function waveText(metres: number, units: WaveUnits): string {
   if (units === "m") return `${metres.toFixed(1)} m`;
   const feet = Math.round(metres * FEET_PER_METRE);
-  return feet < 1 ? "under 1 ft" : `${feet} ft`;
+  return feet < 1 ? forecastCopy.under1Ft : `${feet} ft`;
 }
 
 /** Two heights as a range with its unit: "1–3 ft", "<1–2 ft", "0.5–0.9 m". */
@@ -129,7 +131,7 @@ export const speedShort = (knots: number, units: Units) =>
 /** A speed held in knots, as it is read aloud: "14 knots", "Force 4". */
 export const speedWords = (knots: number, units: Units) =>
   units === "bft"
-    ? `Force ${beaufort(knots)}`
+    ? say(forecastCopy.forceKnots, { knots: beaufort(knots) })
     : `${knotsIn(knots, units)} ${unitName(units)}`;
 
 /** The unit as it is read aloud: "knots", "metres per second", "force". */
@@ -148,6 +150,9 @@ export function formatSpeed(
     !Number.isFinite(metresPerSecond)
   )
     return "—";
-  if (units === "bft") return `Force ${beaufort(metresPerSecond * KNOTS)}`;
+  if (units === "bft")
+    return say(forecastCopy.forceBeaufort, {
+      beaufort: beaufort(metresPerSecond * KNOTS),
+    });
   return `${convert(metresPerSecond, units).toFixed(digits)} ${unitLabel(units)}`;
 }

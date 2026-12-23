@@ -29,6 +29,7 @@ import {
   dublinDate,
   dublinMidnight,
 } from "./spot";
+import { spotCopy } from "../../copy/spot";
 
 export type SpotState =
   | { kind: "loading" }
@@ -138,7 +139,7 @@ export function useSpotForecast(
           setState({
             kind: "error",
             message:
-              "We couldn't load the forecast.",
+              spotCopy.weCouldntLoadTheForecast2,
           });
       },
     );

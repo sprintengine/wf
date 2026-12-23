@@ -1,5 +1,7 @@
 import { beaufortPath } from "./beaufortPath";
 import { tv } from "./tv";
+import { commonCopy } from "../copy/common";
+import { say } from "../copy/fill";
 
 /*
  * A wind in forces, as the old charts wrote it: the staff and its feathers
@@ -18,7 +20,8 @@ export const beaufortGlyphStyles = tv({
 });
 
 /** "Force 5": a force as it is written out and read aloud. */
-export const forceLabel = (force: number) => `Force ${force}`;
+export const forceLabel = (force: number) =>
+  say(commonCopy.forceForce, { force });
 
 export interface BeaufortGlyphProps {
   /** The force, 0 to 12. */

@@ -17,6 +17,7 @@ import {
   type ToolActivity,
   type TurnError,
 } from "../shared/protocol";
+import { assistantCopy } from "../../copy/assistant";
 
 export type ProposalStatus = "pending" | "saved" | "dismissed";
 
@@ -320,7 +321,7 @@ export function loadMessages(store: Store | null = session()): Message[] {
               live: false,
               error: m.error ?? {
                 code: "interrupted",
-                message: "This answer was interrupted.",
+                message: assistantCopy.thisAnswerWasInterrupted,
               },
             }
           : m,

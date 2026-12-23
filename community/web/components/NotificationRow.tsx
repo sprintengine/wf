@@ -16,6 +16,8 @@ import type { PagedState } from "../hooks";
 import { paths, routed } from "../router";
 import { keepRanges } from "../thread";
 import { ago } from "./ThreadRow";
+import { forumCopy } from "../../../copy/forum";
+import { say } from "../../../copy/fill";
 
 export const notificationRowStyles = tv({
   slots: {
@@ -80,27 +82,28 @@ export function whoParts(
   row: Pick<Notification, "actors" | "actorCount">,
 ): LinePart[] {
   const names = row.actors.slice(0, NAMED).map((m) => m.displayName);
-  if (!names.length) return [{ text: "Someone" }];
+  if (!names.length) return [{ text: forumCopy.someone }];
   const others = Math.max(row.actorCount, names.length) - names.length;
   const strong = names.map((text): LinePart => ({ text, strong: true }));
-  const rest = others === 1 ? "1 other" : `${others} others`;
+  const rest =
+    others === 1 ? forumCopy.n1Other : say(forumCopy.othersOthers, { others });
   if (others > 0)
     return [
       ...strong.flatMap((part, i) => (i ? [{ text: ", " }, part] : [part])),
-      { text: ` and ${rest}` },
+      { text: say(forumCopy.andRest, { rest }) },
     ];
   return strong.flatMap((part, i) => (i ? [{ text: " and " }, part] : [part]));
 }
 
 const DID: Record<Notification["kind"], (row: Notification) => string> = {
-  reply: () => "replied in",
-  mention: () => "mentioned you in",
+  reply: () => forumCopy.repliedIn,
+  mention: () => forumCopy.mentionedYouIn,
   thread: () => "started",
   reaction: (row) =>
     row.emoji
-      ? `reacted ${row.emoji} to your message in`
-      : "reacted to your message in",
-  report: () => "reported a message in",
+      ? say(forumCopy.reactedEmojiToYourMessageIn, { emoji: row.emoji })
+      : forumCopy.reactedToYourMessageIn,
+  report: () => forumCopy.reportedAMessageIn,
 };
 
 /** The row's sentence: who, what they did, and the thread it happened in. */
@@ -110,7 +113,7 @@ export function lineParts(row: Notification): LinePart[] {
     { text: ` ${DID[row.kind](row)} ` },
     row.thread
       ? { text: keepRanges(row.thread.title), strong: true }
-      : { text: "a thread that is gone" },
+      : { text: forumCopy.aThreadThatIsGone },
   ];
 }
 
@@ -125,14 +128,14 @@ export function kindLabel(row: Notification): string | null {
       const fresh = isUnread(row) ? "new " : "";
       return row.count === 1
         ? `1 ${fresh}reply`
-        : `${row.count} ${fresh}replies`;
+        : say(forumCopy.countFreshReplies, { count: row.count, fresh });
     }
     case "mention":
-      return "Mention";
+      return forumCopy.mention;
     case "thread":
       return row.thread?.channel.name ?? null;
     case "report":
-      return "Report";
+      return forumCopy.report;
     default:
       return null;
   }
@@ -208,7 +211,7 @@ export function NotificationRow({
       </span>
       {unread && (
         <span className={styles.dot()}>
-          <span className={styles.hidden()}>Unread</span>
+          <span className={styles.hidden()}>{forumCopy.unread}</span>
         </span>
       )}
     </a>
@@ -239,7 +242,9 @@ export function NotificationRows({
   if (state.status === "loading")
     return (
       <div aria-busy="true">
-        <span className={styles.hidden()}>Loading your notifications…</span>
+        <span className={styles.hidden()}>
+          {forumCopy.loadingYourNotifications}
+        </span>
         {[0, 1, 2].map((n) => (
           <div key={n} className={styles.loading()}>
             <Skeleton shape="circle" />
@@ -256,10 +261,10 @@ export function NotificationRows({
       <Notice
         level="warn"
         alert
-        title="Your notifications could not be loaded"
+        title={forumCopy.yourNotificationsCouldNotBeLoaded}
         action={
           <Button size="sm" onClick={onRetry}>
-            Try again
+            {forumCopy.tryAgain}
           </Button>
         }
       >
@@ -268,10 +273,7 @@ export function NotificationRows({
     );
   if (!state.items.length)
     return (
-      <p className={styles.nothing()}>
-        Nothing new. Replies to what you follow, and mentions of you, show up
-        here.
-      </p>
+      <p className={styles.nothing()}>{forumCopy.nothingNewRepliesToWhatYou}</p>
     );
   return (
     <ul className={styles.list()}>
@@ -299,14 +301,14 @@ export function NotificationTools({
   return (
     <div className={styles.tools()}>
       <Button variant="quiet" size="sm" disabled={allRead} onClick={onMarkAll}>
-        Mark all read
+        {forumCopy.markAllRead}
       </Button>
       <Button
         {...routed(paths.settings())}
         variant="quiet"
         size="sm"
         icon
-        aria-label="Notification settings"
+        aria-label={forumCopy.notificationSettings}
       >
         <Settings size={16} strokeWidth={1.75} aria-hidden="true" />
       </Button>

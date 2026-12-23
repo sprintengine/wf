@@ -16,6 +16,7 @@ import {
   isUnread,
 } from "../components/NotificationRow";
 import { useBell } from "../hooks";
+import { forumCopy } from "../../../copy/forum";
 
 export const notificationsStyles = tv({
   slots: {
@@ -32,12 +33,12 @@ export interface NotificationsProps {
 
 export function Notifications(props: NotificationsProps) {
   const { signedIn } = useSiteAuth();
-  usePageTitle("Notifications", "Community");
+  usePageTitle(forumCopy.notifications, forumCopy.community);
   return (
     <>
       {/* Signed in, the head is the inbox's own: it carries Mark all read. */}
       {!signedIn && <Head />}
-      <MembersOnly what="your notifications">
+      <MembersOnly what={forumCopy.yourNotifications}>
         <Inbox {...props} />
       </MembersOnly>
     </>
@@ -49,7 +50,7 @@ function Head({ tools, unread }: { tools?: ReactNode; unread?: number }) {
     <PageHead
       dateline={COMMUNITY}
       figures={unread ? `${unread} unread` : undefined}
-      title="Notifications"
+      title={forumCopy.notifications}
       actions={tools}
     />
   );
@@ -80,7 +81,7 @@ function Inbox({ unread, onUnread }: NotificationsProps) {
           <Notice
             level="warn"
             alert
-            title="The older notifications could not be loaded"
+            title={forumCopy.theOlderNotificationsCouldNotBe}
           >
             {state.more.message}
           </Notice>
@@ -93,10 +94,10 @@ function Inbox({ unread, onUnread }: NotificationsProps) {
             onClick={rows.loadMore}
           >
             {state.more.status === "loading"
-              ? "Loading…"
+              ? forumCopy.loading
               : state.more.status === "error"
-                ? "Try again"
-                : "Load more"}
+                ? forumCopy.tryAgain
+                : forumCopy.loadMore}
           </Button>
         )}
       </div>

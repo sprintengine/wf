@@ -62,6 +62,7 @@ import {
 import type { Manifest } from "../force5/src/weather";
 import { axisVectors } from "./chart";
 import { direction } from "../force5/src/weather";
+import { mapCopy } from "../copy/map";
 
 const runOf = (manifest: AnyManifest | null) => manifest?.runTime ?? null;
 /** Two sweeps that say the same thing, so the chart is not rebuilt for nothing. */
@@ -270,7 +271,7 @@ async function pointTide(
     ? { tide: { ...found, distanceKm: near.distanceKm }, note: null }
     : {
         tide: null,
-        note: "This point's tide station is missing from the predictions.",
+        note: mapCopy.thisPointsTideStationIsMissing,
       };
 }
 
@@ -330,7 +331,7 @@ export function useSpotSeaTemperature(
           // timeout or a dropped connection is not the reader's to fix with npm.
           note: notPublished(error)
             ? "Sea temperature observations are not published yet. Run npm run sea:refresh."
-            : "Sea temperature observations are unavailable.",
+            : mapCopy.seaTemperatureObservationsAreUnavailable,
           loading: false,
         });
       });
@@ -456,7 +457,7 @@ function useTide(
           manifest: null,
           error: notPublished(error)
             ? "Tide predictions are not published yet. Run npm run tides:refresh."
-            : "Tide predictions are unavailable.",
+            : mapCopy.tidePredictionsAreUnavailable,
           loading: false,
         });
       });
@@ -704,15 +705,15 @@ export function useBlend(
       directions: blended
         ? blended.from
         : axis.map((_, at) => {
-        const model = pickModel(from, (id) => {
-          const line = headline.find((l) => l.model === id);
-          return Number.isFinite(line?.speed[at] ?? NaN);
-        });
-        const vector = model ? headVectors.get(model)?.[at] : null;
-        return vector && Math.hypot(vector.u, vector.v) >= 0.1
-          ? direction(vector.u, vector.v)
-          : null;
-      }),
+            const model = pickModel(from, (id) => {
+              const line = headline.find((l) => l.model === id);
+              return Number.isFinite(line?.speed[at] ?? NaN);
+            });
+            const vector = model ? headVectors.get(model)?.[at] : null;
+            return vector && Math.hypot(vector.u, vector.v) >= 0.1
+              ? direction(vector.u, vector.v)
+              : null;
+          }),
       contributing: Array.from(new Set(lines.map((line) => line.model))),
       manifests: usable,
     };

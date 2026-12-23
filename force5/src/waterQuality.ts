@@ -30,6 +30,8 @@
  * Licence: CC BY 4.0. Say it is the EPA's (beaches.ie).
  */
 
+import { forecastCopy } from "../../copy/forecast.js";
+import { say } from "../../copy/fill.js";
 /** Where the `water-quality` job publishes, under the forecast base. */
 export const WATER_QUALITY_URL = "marine/water-quality.json";
 /**
@@ -288,13 +290,13 @@ export function noticeName(
   return (
     notice.restriction ??
     (notice.kind === "all-season"
-      ? "Swimming restricted for the whole season"
-      : "Bathing restriction")
+      ? forecastCopy.swimmingRestrictedForTheWholeSeason
+      : forecastCopy.bathingRestriction)
   );
 }
 
 /** The word a notice's mark has room for, in a star cell. */
-export const NOTICE_MARK = "Water";
+export const NOTICE_MARK = forecastCopy.water;
 
 const dayFormat = new Intl.DateTimeFormat("en-IE", {
   timeZone: "Europe/Dublin",
@@ -315,15 +317,18 @@ export function noticeWhen(
   },
 ): string {
   if (n.notice.kind === "all-season" && !Number.isFinite(n.from))
-    return "All season, until lifted";
+    return forecastCopy.allSeasonUntilLifted;
   const start = Number.isFinite(n.from) ? day(n.from) : null;
   if (Number.isFinite(n.until))
     // `until` is the end of the last day: name that day.
-    return `${start ?? "Until"}${start ? " – " : " "}${day(n.until - 1)}`;
+    return `${start ?? forecastCopy.until}${start ? " – " : " "}${day(n.until - 1)}`;
   const expected = n.notice.expectedDays
-    ? `, expected to last ${n.notice.expectedDays} day${n.notice.expectedDays === 1 ? "" : "s"}`
+    ? say(forecastCopy.expectedToLastExpectedDaysDayS, {
+        expectedDays: n.notice.expectedDays,
+        s: n.notice.expectedDays === 1 ? "" : "s",
+      })
     : "";
   return start
-    ? `From ${start}${expected}, until lifted`
-    : `Until lifted${expected}`;
+    ? say(forecastCopy.fromStartExpectedUntilLifted, { start, expected })
+    : say(forecastCopy.untilLiftedExpected, { expected });
 }

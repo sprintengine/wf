@@ -27,6 +27,7 @@ import { forecastUrl } from "./urls";
 import type { BundleFrame } from "./variables";
 import { validateWaveManifest, type WaveManifest } from "./waves";
 import type { Grid } from "./weather";
+import { forecastCopy } from "../../copy/forecast.js";
 
 /** The wave models whose frames the map can draw. */
 export type WaveFrameModel = "ecmwf-wave" | "mi-swan";
@@ -269,14 +270,14 @@ export function waveFrameReader(
       return {
         manifest: null,
         frame: null,
-        note: "No wave map is published just now.",
+        note: forecastCopy.noWaveMapIsPublishedJust,
       };
     const info = waveFrameAt(run, time);
     if (!info)
       return {
         manifest: run,
         frame: null,
-        note: "There is no wave forecast for this time.",
+        note: forecastCopy.thereIsNoWaveForecastFor,
       };
     try {
       return { manifest: run, frame: await frame(run, info), note: null };
@@ -284,7 +285,7 @@ export function waveFrameReader(
       return {
         manifest: run,
         frame: null,
-        note: "We couldn't load the waves for this time.",
+        note: forecastCopy.weCouldntLoadTheWavesFor,
       };
     }
   }

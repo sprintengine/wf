@@ -83,6 +83,7 @@ import { placePills, type Box as PillBox, type PillItem } from "./pillPlace";
 import type { Wedge } from "./rideWedge";
 import { speedShort, type Units } from "./units";
 import type { Spot } from "./weather";
+import { forecastCopy } from "../../copy/forecast.js";
 
 export interface LightState {
   /** Solid stars at the hour, or null where it is dark or not rated yet. */
@@ -1092,7 +1093,7 @@ export function createLights(
           s && !s.pending && s.compass !== null && s.windKn !== null
             ? // The wind and the shore, not the stars: the ring's figure
               // says those, and "0★" under a dashed "0" read as a glitch.
-              `${s.compass} ${speedShort(s.windKn, units)}${s.mark ? ` · ${s.mark === "struck" ? "offshore" : "cross-off"}` : ""}`
+              `${s.compass} ${speedShort(s.windKn, units)}${s.mark ? ` · ${s.mark === "struck" ? forecastCopy.offshore : "cross-off"}` : ""}`
             : "";
         dirty = true;
       }

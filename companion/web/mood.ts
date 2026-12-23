@@ -1,5 +1,6 @@
 /** Gust's expression, from what is going on. Pure. */
 
+import { assistantCopy } from "../../copy/assistant";
 export type GustMood =
   "idle" | "listening" | "thinking" | "success" | "error" | "stoked" | "asleep";
 
@@ -40,6 +41,6 @@ export const MOOD_LABEL: Record<GustMood, string> = {
   thinking: "thinking",
   success: "happy",
   error: "concerned",
-  stoked: "stoked about a good window",
+  stoked: assistantCopy.stokedAboutAGoodWindow,
   asleep: "asleep",
 };

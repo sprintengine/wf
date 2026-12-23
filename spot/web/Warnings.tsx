@@ -19,6 +19,9 @@ import {
 import type { WarningItem, WarningsAnswer } from "../../mcp/api/warnings";
 import { Link, Notice } from "../../ui";
 import { tv } from "../../ui/tv";
+import { spotCopy } from "../../copy/spot";
+import { fill } from "../../copy/fillNodes";
+import { say } from "../../copy/fill";
 
 export const noticeListStyles = tv({
   slots: {
@@ -67,7 +70,11 @@ export function warningTitle(
 export const warningName = (
   item: Pick<WarningItem, "level" | "type" | "marine">,
 ) =>
-  `${LEVEL_LABEL[item.level]} ${warningKind(item).toLowerCase()} warning${item.marine ? " (marine)" : ""}`;
+  say(spotCopy.colourKindWarningMarine, {
+    colour: LEVEL_LABEL[item.level],
+    kind: warningKind(item).toLowerCase(),
+    marine: item.marine ? " (marine)" : "",
+  });
 
 /**
  * When a warning applies, in Irish time, as the second line says it:
@@ -127,8 +134,8 @@ export function WarningNotices({
               compact
               aside={
                 <>
-                  Met Éireann, CC BY 4.0,{" "}
-                  <Link href={MET_WARNINGS_PAGE}>met.ie</Link>
+                  {spotCopy.metEireannCCBY402}{" "}
+                  <Link href={MET_WARNINGS_PAGE}>{spotCopy.metIe}</Link>
                 </>
               }
               title={
@@ -150,7 +157,7 @@ export function WarningNotices({
                     {warningTitle(item)}
                   </p>
                   <p className={s.line()}>
-                    {warningKind(item)} warning
+                    {fill(spotCopy.kindWarning, { kind: warningKind(item) })}
                     {item.marine ? " (marine)" : ""}
                     {item.areas.length > 0 && `: ${item.areas.join(", ")}`}
                   </p>
@@ -165,14 +172,17 @@ export function WarningNotices({
                 </div>
               }
             >
-              <time dateTime={item.onset}>{when.onset}</time> to{" "}
-              <time dateTime={item.expiry}>{when.expiry}</time>
-              {item.in_force_now && " · now"}
-              {" · "}
+              {fill(spotCopy.onsetToExpiryInForceNow, {
+                onset: <time dateTime={item.onset}>{when.onset}</time>,
+                expiry: <time dateTime={item.expiry}>{when.expiry}</time>,
+                in_force_now: item.in_force_now && spotCopy.now,
+              })}{" "}
               {item.replaces_ratings ? (
-                <strong className={s.effect()}>no stars at these times</strong>
+                <strong className={s.effect()}>
+                  {spotCopy.noStarsAtTheseTimes}
+                </strong>
               ) : (
-                "does not change the stars"
+                spotCopy.doesNotChangeTheStars
               )}
             </Notice>
           </li>

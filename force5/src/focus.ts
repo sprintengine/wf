@@ -13,6 +13,7 @@ import {
   type Units,
 } from "./units";
 import { compass, windColor } from "./weather";
+import { forecastCopy } from "../../copy/forecast.js";
 
 /** How the map marks the chosen spot's surroundings. */
 export type FocusStyle = "loupe" | "off";
@@ -297,7 +298,7 @@ export function roseDrawing(
       fill: sectorPath(rose.nogo, 0, r),
       edges: [ray(rose.nogo.from, 0, r), ray(rose.nogo.to, 0, r)],
     };
-    if (names) label(mid(rose.nogo), r * 0.6, "No-go", "name", 3);
+    if (names) label(mid(rose.nogo), r * 0.6, forecastCopy.noGo, "name", 3);
   }
   for (const reach of rose?.reaches ?? []) {
     const isOut = reach.kind === "out";
@@ -320,7 +321,7 @@ export function roseDrawing(
   }
   if (rose?.slow) {
     out.slow = arcPath(rose.slow, r - 3);
-    if (figures) label(mid(rose.slow), r * 0.86, "Slow", "faint", 4);
+    if (figures) label(mid(rose.slow), r * 0.86, forecastCopy.slow, "faint", 4);
   }
   if (rose?.drift != null) {
     const tip = r * 0.66;
@@ -331,9 +332,9 @@ export function roseDrawing(
     };
     if (names) {
       const kind = rose.driftOut ? "warn" : "name";
-      label(rose.drift, r * 0.45, "Drift", kind, 15);
+      label(rose.drift, r * 0.45, forecastCopy.drift, kind, 15);
       if (rose.driftOut && figures)
-        label(rose.drift, r * 0.45, "Out to sea", kind, 27);
+        label(rose.drift, r * 0.45, forecastCopy.outToSea, kind, 27);
     }
   }
   if (scale) {
@@ -477,11 +478,11 @@ export interface LoupeRose {
 
 /** The shore relation as the foot box writes it. */
 export const RELATION: Record<NonNullable<Rose["shore"]>, string> = {
-  onshore: "On",
+  onshore: forecastCopy.on,
   "cross-on": "Cross-on",
-  cross: "Cross",
+  cross: forecastCopy.cross,
   "cross-off": "Cross-off",
-  offshore: "Off",
+  offshore: forecastCopy.off,
 };
 
 /**

@@ -10,6 +10,7 @@ import { MISSING_PAGE_TITLE } from "../../site/shared/pageTitle";
 import { useExactTitle } from "../../shared/web/usePageTitle";
 import { Button, Empty } from "../../ui";
 import { SpotFrame } from "./Frame";
+import { spotCopy } from "../../copy/spot";
 
 export default function MissingPage() {
   useExactTitle(MISSING_PAGE_TITLE);
@@ -18,22 +19,22 @@ export default function MissingPage() {
       <main>
         <Empty
           as="h1"
-          title="That page does not exist"
+          title={spotCopy.thatPageDoesNotExist}
           // A broken link. Not the compass: that is the direction's glyph
           // (shared/web/readingGlyphs.tsx).
           icon={<Link2Off size={24} strokeWidth={1.75} />}
           actions={
             <>
               <Button variant="primary" href={FINDER_HREF}>
-                Spot finder
+                {spotCopy.spotFinder}
               </Button>
               <Button variant="quiet" href={CHART_HREF}>
-                Chart
+                {spotCopy.chart}
               </Button>
             </>
           }
         >
-          <p className="m-0">The link may be old or mistyped.</p>
+          <p className="m-0">{spotCopy.theLinkMayBeOldOr}</p>
         </Empty>
       </main>
     </SpotFrame>

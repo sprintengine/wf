@@ -3,6 +3,7 @@ import type { ChartLayers } from "../force5/src/WindMap";
 import type { FocusStyle } from "../force5/src/focus";
 import type { WindLayers } from "../force5/src/windLayer";
 import { DEFAULT_WIND } from "../force5/src/windLayers";
+import { mapCopy } from "../copy/map";
 
 /** What the chart draws, and the way to change each part of it. */
 export interface LayerChoices {
@@ -100,16 +101,16 @@ export function layerSwitches({
   return [
     {
       id: "wind-particles",
-      name: "Moving wind lines",
+      name: mapCopy.movingWindLines,
       on: wind.particles,
       press: () => onWind({ ...wind, particles: !wind.particles }),
     },
-    part("live", "Live wind"),
-    part("currents", "Currents"),
-    part("depths", "Depths"),
+    part("live", mapCopy.liveWind),
+    part("currents", mapCopy.currents),
+    part("depths", mapCopy.depths),
     {
       id: "focus-loupe",
-      name: "Compass round your spot",
+      name: mapCopy.compassRoundYourSpot,
       on: focusStyle === "loupe",
       press: () => onFocusStyle(focusStyle === "loupe" ? "off" : "loupe"),
     },

@@ -30,6 +30,8 @@ import {
 import type { BundleFrame } from "../force5/src/variables";
 import { forecastUrl } from "../force5/src/urls";
 import { clock, dayShort } from "./strip";
+import { mapCopy } from "../copy/map";
+import { say } from "../copy/fill";
 
 const MANIFEST_MS = 5 * 60000;
 /** How many hours after the one shown are read behind it, and before it. */
@@ -133,7 +135,7 @@ export async function rainAt(from: number, to: number): Promise<RainAt> {
   if (!known.length)
     return {
       view: null,
-      note: "There is no weather forecast right now. Try again later.",
+      note: mapCopy.thereIsNoWeatherForecastRight,
       reach: null,
     };
   const reaches = known
@@ -149,10 +151,14 @@ export async function rainAt(from: number, to: number): Promise<RainAt> {
       view: null,
       note:
         starts.length && to < Math.min(...starts)
-          ? `The weather forecast starts at ${when(Math.min(...starts))}.`
+          ? say(mapCopy.theWeatherForecastStartsAtTime, {
+              time: when(Math.min(...starts)),
+            })
           : reach === null
-            ? "There is no weather forecast for this time."
-            : `The weather forecast ends at ${when(reach)}.`,
+            ? mapCopy.thereIsNoWeatherForecastFor
+            : say(mapCopy.theWeatherForecastEndsAtReach, {
+                reach: when(reach),
+              }),
       reach,
     };
   const { run, frames: shown } = source;
@@ -182,7 +188,7 @@ export async function rainAt(from: number, to: number): Promise<RainAt> {
   } catch {
     return {
       view: null,
-      note: "We couldn't load the weather for this time.",
+      note: mapCopy.weCouldntLoadTheWeatherFor,
       reach,
     };
   }

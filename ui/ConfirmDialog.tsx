@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Button } from "./Button";
 import { Dialog } from "./Dialog";
+import { commonCopy } from "../copy/common";
 
 export interface ConfirmDialogProps {
   open: boolean;
@@ -37,7 +38,7 @@ export function ConfirmDialog({
       actions={
         <>
           <Button variant="outline" disabled={busy} onClick={onCancel}>
-            Cancel
+            {commonCopy.cancel}
           </Button>
           <Button variant="danger" disabled={busy} onClick={onConfirm}>
             {confirmLabel}

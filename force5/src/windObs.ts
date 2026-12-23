@@ -18,6 +18,7 @@
  * shows Met Éireann's warnings beside them, as the site already does.
  */
 import { KNOTS } from "./units";
+import { forecastCopy } from "../../copy/forecast.js";
 
 /** Where the `wind-obs` job publishes, under the forecast base. */
 export const WIND_OBS_URL = "marine/wind-observations.json";
@@ -203,7 +204,9 @@ export const measuredAt = (time: number) => HOUR_MINUTE.format(new Date(time));
 
 /** "a weather buoy" or "a weather station": what a station is, in a word or two. */
 export const stationKind = (station: WindStation) =>
-  station.kind === "buoy" ? "Weather buoy" : "Weather station";
+  station.kind === "buoy"
+    ? forecastCopy.weatherBuoy2
+    : forecastCopy.weatherStation;
 
 /* ---- a spot's own station ---- */
 

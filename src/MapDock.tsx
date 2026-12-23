@@ -18,6 +18,8 @@ import {
 } from "../force5/src/mapField";
 import MapScales from "./MapScales";
 import { ReadingGlyph } from "../shared/web/readingGlyphs";
+import { mapCopy } from "../copy/map";
+import { say } from "../copy/fill";
 
 /**
  * Each field's glyph on its chip, the one the site names it by everywhere
@@ -205,7 +207,7 @@ export default function MapDock({
       className="md-chips map-float"
       data-map-wall
       role="group"
-      aria-label="Map layer, one at a time"
+      aria-label={mapCopy.mapLayerOneAtATime}
       onKeyDown={keys}
     >
       {offered.map((id) => (
@@ -239,8 +241,10 @@ export default function MapDock({
       data-map-wall
       aria-label={
         field === "none"
-          ? "Map layer: none. Choose one"
-          : `Map layer: ${FIELD_NAMES[field]}. Choose another`
+          ? mapCopy.mapLayerNoneChooseOne
+          : say(mapCopy.mapLayerLayerChooseAnother, {
+              layer: FIELD_NAMES[field],
+            })
       }
       aria-expanded={false}
       onClick={() => setOpen(true)}
@@ -261,7 +265,7 @@ export default function MapDock({
       data-field={field}
       data-folded={open ? "open" : "shut"}
       role="group"
-      aria-label="Map"
+      aria-label={mapCopy.map}
     >
       <div className="md-side">
         {side}

@@ -143,7 +143,7 @@ describe("the drawer", () => {
   });
 
   it("has the wordmark and a close button at its head, with no rule under them", () => {
-    expect(SOURCE).toContain('aria-label="Close menu"');
+    expect(SOURCE).toContain("aria-label={forecastCopy.closeMenu}");
     expect(SOURCE).toContain("<Wordmark />");
     expect(siteMenuStyles().head()).not.toMatch(/border/);
   });

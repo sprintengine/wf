@@ -13,13 +13,13 @@ import {
   type ThreadCursor,
 } from "./types.js";
 import { optionalText, trimmed } from "../../site/shared/validate.js";
+import { forumCopy } from "../../copy/forum.js";
+import { say } from "../../copy/fill.js";
 
 /** The shape of newId() in market/api/src/ids.ts, which cannot be imported into a browser. */
 export const ID_SHAPE = /^[0-9a-hjkmnp-tv-z]{16}$/;
 
-const id = z
-  .string()
-  .regex(ID_SHAPE, "That did not work. Reload the page and try again.");
+const id = z.string().regex(ID_SHAPE, forumCopy.thatDidNotWorkReloadThe);
 
 /** A mention as stored in a body: <@user_id>, so a renamed member stays mentioned. */
 export const MENTION_PATTERN = /<@([A-Za-z0-9_-]{1,64})>/g;
@@ -41,31 +41,37 @@ export function isReaction(emoji: string): emoji is Reaction {
 }
 
 const body = trimmed(LIMITS.bodyMax)
-  .min(1, "Write something first")
+  .min(1, forumCopy.writeSomethingFirst)
   .refine((b) => mentionIds(b).length <= LIMITS.mentionsPerMessage, {
-    message: `Mention ${LIMITS.mentionsPerMessage} people or fewer in one message`,
+    message: say(forumCopy.mentionMentionsPerMessagePeopleOrFewerIn, {
+      mentionsPerMessage: LIMITS.mentionsPerMessage,
+    }),
   });
 
 const photoKeys = z
   .array(z.string().min(1).max(200))
   .max(
     LIMITS.photosPerMessage,
-    `Attach ${LIMITS.photosPerMessage} photos or fewer`,
+    say(forumCopy.attachPhotosPerMessagePhotosOrFewer, {
+      photosPerMessage: LIMITS.photosPerMessage,
+    }),
   )
   .default([]);
 
 const distinct = (ids: string[]) => new Set(ids).size === ids.length;
 
 export const threadInputSchema = z.object({
-  title: trimmed(LIMITS.titleMax).min(
-    4,
-    "Give the thread a title of at least 4 characters",
-  ),
+  title: trimmed(LIMITS.titleMax).min(4, forumCopy.giveTheThreadATitleOf),
   body,
   tagIds: z
     .array(id)
-    .max(LIMITS.tagsPerThread, `Pick ${LIMITS.tagsPerThread} tags or fewer`)
-    .refine(distinct, "Pick each tag once")
+    .max(
+      LIMITS.tagsPerThread,
+      say(forumCopy.pickTagsPerThreadTagsOrFewer, {
+        tagsPerThread: LIMITS.tagsPerThread,
+      }),
+    )
+    .refine(distinct, forumCopy.pickEachTagOnce)
     .default([]),
   photoKeys,
   spotId: z.string().trim().min(1).max(80).nullable().optional(),
@@ -113,7 +119,10 @@ export const reportInputSchema = z.object({
 
 /** POST /threads/:id/lock: the reason is shown to everyone who opens the thread. */
 export const lockInputSchema = z.object({
-  reason: trimmed(LIMITS.modReasonMax).min(1, "Say why the thread is locked"),
+  reason: trimmed(LIMITS.modReasonMax).min(
+    1,
+    forumCopy.sayWhyTheThreadIsLocked,
+  ),
 });
 
 /** POST /threads/:id/remove: the reason goes in the log and nowhere else. */

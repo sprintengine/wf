@@ -19,6 +19,9 @@ import {
   usePageTitle,
 } from "../components";
 import { Link, paths } from "../router";
+import { marketCopy } from "../../../copy/market";
+import { fill } from "../../../copy/fillNodes";
+import { say } from "../../../copy/fill";
 
 export const sellerStyles = tv({
   slots: {
@@ -54,7 +57,7 @@ export default function SellerPage({ id }: { id: string }) {
   const api = useApi();
   const result = useAsync(() => api.getSeller(id), [api, id]);
   const page = result.data;
-  usePageTitle(page ? page.seller.displayName : "Seller");
+  usePageTitle(page ? page.seller.displayName : marketCopy.seller);
   const [tab, setTab] = useState<"active" | "sold" | "reviews">("active");
   const styles = sellerStyles();
   const tabs = tabStyles();
@@ -62,7 +65,7 @@ export default function SellerPage({ id }: { id: string }) {
   if (result.notFound)
     return (
       <NotFound
-        title="No seller here"
+        title={marketCopy.noSellerHere}
         text="The link may be old, or the seller may have closed their account."
       />
     );
@@ -71,7 +74,7 @@ export default function SellerPage({ id }: { id: string }) {
       <>
         <BackLink />
         <LoadError
-          title="This seller could not be loaded"
+          title={marketCopy.thisSellerCouldNotBeLoaded}
           message={result.error}
           onRetry={result.reload}
         />
@@ -108,8 +111,10 @@ export default function SellerPage({ id }: { id: string }) {
                   and reviewed is in the tabs below. */}
               <SellerRating seller={seller} size={12} />
               <p className={styles.about()}>
-                Seller since {since}
-                {seller.county ? ` · Co. ${seller.county}` : ""}
+                {fill(marketCopy.sellerSinceSince, { since })}
+                {seller.county
+                  ? say(marketCopy.coCounty2, { county: seller.county })
+                  : ""}
               </p>
             </div>
           </div>
@@ -117,13 +122,13 @@ export default function SellerPage({ id }: { id: string }) {
         </div>
         <div className={styles.breakdown()}>
           <Heading level="card" as="h2">
-            Ratings
+            {marketCopy.ratings}
           </Heading>
           {stats.ratingCount ? (
             <div
               className={styles.histogram()}
               role="table"
-              aria-label="Star rating breakdown"
+              aria-label={marketCopy.starRatingBreakdown}
             >
               {[5, 4, 3, 2, 1].map((n) => (
                 <div key={n} role="row" style={{ display: "contents" }}>
@@ -132,7 +137,10 @@ export default function SellerPage({ id }: { id: string }) {
                       stars={n}
                       size={10}
                       inked
-                      label={`${n} star${n === 1 ? "" : "s"}`}
+                      label={say(marketCopy.nStarS, {
+                        n,
+                        s: n === 1 ? "" : "s",
+                      })}
                     />
                   </span>
                   <span className={styles.bar()} role="cell" aria-hidden="true">
@@ -151,19 +159,24 @@ export default function SellerPage({ id }: { id: string }) {
             </div>
           ) : (
             <p className={styles.about()}>
-              No reviews yet. Buyers who get in touch through a listing can rate{" "}
-              {seller.displayName}.
+              {fill(marketCopy.noReviewsYetBuyersWhoGet, {
+                displayName: seller.displayName,
+              })}
             </p>
           )}
         </div>
       </section>
 
-      <div className={tabs.list()} role="tablist" aria-label="Seller history">
+      <div
+        className={tabs.list()}
+        role="tablist"
+        aria-label={marketCopy.sellerHistory}
+      >
         {(
           [
-            ["active", "Live", stats.activeCount],
-            ["sold", "Sold", stats.soldCount],
-            ["reviews", "Reviews", stats.ratingCount],
+            ["active", marketCopy.live, stats.activeCount],
+            ["sold", marketCopy.sold, stats.soldCount],
+            ["reviews", marketCopy.reviews, stats.ratingCount],
           ] as const
         ).map(([key, label, count]) => (
           <button
@@ -184,19 +197,23 @@ export default function SellerPage({ id }: { id: string }) {
         (page.active.length ? (
           <ListingGrid listings={page.active} hideSeller />
         ) : (
-          <Empty title="Nothing live right now">
-            <p>When {seller.displayName} lists something, it will show here.</p>
+          <Empty title={marketCopy.nothingLiveRightNow2}>
+            <p>
+              {fill(marketCopy.whenDisplayNameListsSomethingItWill, {
+                displayName: seller.displayName,
+              })}
+            </p>
           </Empty>
         ))}
       {tab === "sold" &&
         (page.sold.length ? (
           <ListingGrid listings={page.sold} showStatus hideSeller />
         ) : (
-          <Empty title="No sales recorded yet" />
+          <Empty title={marketCopy.noSalesRecordedYet} />
         ))}
       {tab === "reviews" &&
         (page.reviews.length ? (
-          <ul className={styles.reviews()} aria-label="Reviews">
+          <ul className={styles.reviews()} aria-label={marketCopy.reviews}>
             {page.reviews.map((r) => (
               <li key={r.id} className={styles.review()}>
                 <div className={styles.between()}>
@@ -211,7 +228,7 @@ export default function SellerPage({ id }: { id: string }) {
                   </span>
                 </div>
                 <p className={styles.about()}>
-                  About{" "}
+                  {marketCopy.about}{" "}
                   <Link
                     to={paths.listing(r.listingId)}
                     className={linkStyles()}
@@ -224,7 +241,7 @@ export default function SellerPage({ id }: { id: string }) {
             ))}
           </ul>
         ) : (
-          <Empty title="No reviews yet" />
+          <Empty title={marketCopy.noReviewsYet} />
         ))}
     </>
   );

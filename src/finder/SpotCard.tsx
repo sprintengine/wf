@@ -49,6 +49,9 @@ import type { PlaceHour } from "../ratings";
 import { clock, type StripColumn } from "../strip";
 import { HOUR, everyThird, type Best, type DayRow } from "./finder";
 import type { Readings } from "./useReadings";
+import { finderCopy } from "../../copy/finder";
+import { fill } from "../../copy/fillNodes";
+import { say } from "../../copy/fill";
 
 export const cardStyles = tv({
   slots: {
@@ -191,8 +194,11 @@ export function SpotPicture({
           height={shown.height}
           alt={
             spot.county
-              ? `Satellite view of ${spot.name}, Co. ${spot.county}`
-              : `Satellite view of ${spot.name}`
+              ? say(finderCopy.satelliteViewOfNameCoCounty, {
+                  name: spot.name,
+                  county: spot.county,
+                })
+              : say(finderCopy.satelliteViewOfName, { name: spot.name })
           }
           loading="lazy"
           decoding="async"
@@ -237,8 +243,8 @@ export function SaveToggle({
       icon
       pressed={on ? "worded" : false}
       className={className}
-      aria-label={`Save ${spot.name}`}
-      title={on ? "Saved" : "Save"}
+      aria-label={say(finderCopy.saveName, { name: spot.name })}
+      title={on ? finderCopy.saved : finderCopy.save}
       onClick={(event) => {
         event.stopPropagation();
         onToggle();
@@ -363,19 +369,27 @@ export function SpotCard(props: SpotCardProps) {
               <span
                 className={s.measured()}
                 data-card-measured={measured.paired.station.id}
-                title={`Measured at ${pairedName(measured.paired)}, ${measuredAt(measured.reading.time)}`}
+                title={say(finderCopy.measuredAtPairedTime, {
+                  paired: pairedName(measured.paired),
+                  time: measuredAt(measured.reading.time),
+                })}
               >
                 <i className={s.measuredMark()} aria-hidden="true" />
-                Now{" "}
-                <b className={s.measuredFigure()}>
-                  {speedShort(measured.reading.windKn, units)}
-                  {measured.reading.gustKn !== null &&
-                    ` g${speedShort(measured.reading.gustKn, units)}`}
-                </b>
-                {units === "bft" ? "" : ` ${unitLabel(units)}`}
-                <span className="sr-only"> measured at</span>
-                <span aria-hidden="true"> · </span>
-                {pairedName(measured.paired)}
+                {fill(finderCopy.nowWindUnitMeasuredAtDotStation, {
+                  wind: (
+                    <b className={s.measuredFigure()}>
+                      {speedShort(measured.reading.windKn, units)}
+                      {measured.reading.gustKn !== null &&
+                        ` g${speedShort(measured.reading.gustKn, units)}`}
+                    </b>
+                  ),
+                  unit: units === "bft" ? "" : ` ${unitLabel(units)}`,
+                  measuredAt: (
+                    <span className="sr-only"> {finderCopy.measuredAt}</span>
+                  ),
+                  dot: <span aria-hidden="true"> · </span>,
+                  station: pairedName(measured.paired),
+                })}
               </span>
             )}
           </div>
@@ -605,7 +619,7 @@ function DayBars({
       data-day-bars={day.date}
     >
       <span className={s.barName()}>
-        <ReadingGlyph of="wind" name="Wind" size={14} />
+        <ReadingGlyph of="wind" name={finderCopy.wind} size={14} />
       </span>
       <div
         className={s.bar()}
@@ -622,13 +636,13 @@ function DayBars({
         {tick}
       </div>
       <span className={s.barName()}>
-        <ReadingGlyph of="waves" name="Waves" size={14} />
+        <ReadingGlyph of="waves" name={finderCopy.waves} size={14} />
       </span>
       {readings.inland ? (
         <div
           className={s.bar({ className: s.noBar() })}
           onClick={pick}
-          title="This spot is sheltered from the sea's waves"
+          title={finderCopy.thisSpotIsShelteredFromThe}
           data-bar="waves"
           data-inland
         >
@@ -639,7 +653,10 @@ function DayBars({
           className={s.bar()}
           style={{ background: waveLayers }}
           onClick={pick}
-          title={`How tall the waves are at the beach, in ${waveUnits === "ft" ? "feet" : "metres"}`}
+          title={say(finderCopy.howTallTheWavesAreAt, {
+            feetOrMetres:
+              waveUnits === "ft" ? finderCopy.feet : finderCopy.metres,
+          })}
           data-bar="waves"
           data-wave-stars={rated.join(",")}
         >
@@ -659,7 +676,7 @@ function DayBars({
         </div>
       )}
       <span className={s.barName()}>
-        <ReadingGlyph of="sky" name="Sky" size={14} />
+        <ReadingGlyph of="sky" name={finderCopy.sky} size={14} />
       </span>
       <div
         className={s.bar()}
@@ -675,7 +692,7 @@ function DayBars({
         {tick}
       </div>
       <span className={s.barName()}>
-        <ReadingGlyph of="stars" name="Stars" size={14} />
+        <ReadingGlyph of="stars" name={finderCopy.stars} size={14} />
       </span>
       <div
         className={s.bar({ className: s.starsBar() })}

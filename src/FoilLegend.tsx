@@ -5,6 +5,9 @@ import {
   surveyLine,
   type FoilArea,
 } from "../force5/src/foilDepth";
+import { mapGuideCopy } from "../copy/mapGuide";
+import { fill } from "../copy/fillNodes";
+import { say } from "../copy/fill";
 
 /**
  * The key to the tidal-depth layer, in the map's information dialog
@@ -47,13 +50,12 @@ export default function FoilLegend({
   return (
     <div className="foil-key">
       {!on ? (
-        <p className="foil-at">
-          Water depth is off. To see it, choose Tide on the map.
-        </p>
+        <p className="foil-at">{mapGuideCopy.waterDepthIsOffToSee}</p>
       ) : far ? (
         <p className="foil-at" data-foil-far>
-          You are zoomed too far out to see how deep the water is.{" "}
-          {FOIL_ZOOM_NOTE}
+          {fill(mapGuideCopy.youAreZoomedTooFarOut, {
+            foilZoomNote: FOIL_ZOOM_NOTE,
+          })}
         </p>
       ) : error ? (
         <p className="foil-at is-error" role="status">
@@ -67,15 +69,13 @@ export default function FoilLegend({
           data-foil-sea={sea ?? tide ?? ""}
         >
           {tide === null
-            ? `There is no tide forecast at ${station} for ${when}.`
+            ? say(mapGuideCopy.thereIsNoTideForecastAt, { station, time: when })
             : `${when} · ${levelLine(tide, station, sea ?? undefined)}`}
         </p>
       ) : (
-        <p className="foil-at">Loading the depths…</p>
+        <p className="foil-at">{mapGuideCopy.loadingTheDepths}</p>
       )}
-      <p className="foil-small fk-title">
-        Depth of the water at the time on the map
-      </p>
+      <p className="foil-small fk-title">{mapGuideCopy.depthOfTheWaterAtThe}</p>
       <div
         className="fk-scale"
         aria-hidden="true"
@@ -91,26 +91,24 @@ export default function FoilLegend({
         <span style={{ left: "100%" }}>6 m+</span>
       </div>
       <p className="foil-small" data-foil-floor>
-        This changes as the tide comes in and goes out. We leave out water that
-        is more than {-floor} m deep at the lowest tide, because it is always
-        deep enough.
+        {fill(mapGuideCopy.thisChangesAsTheTideComes, { metres: -floor })}
       </p>
       <ul>
         <li>
           <i className="fk fk-enough" aria-hidden="true" />
-          Deep enough, {clearance} m or more
+          {fill(mapGuideCopy.deepEnoughClearanceMOrMore, { clearance })}
         </li>
         <li>
           <i className="fk fk-shallow" aria-hidden="true" />
-          Too shallow for your foil
+          {mapGuideCopy.tooShallowForYourFoil}
         </li>
         <li>
           <i className="fk fk-line" aria-hidden="true" />
-          The edge of the water
+          {mapGuideCopy.theEdgeOfTheWater}
         </li>
         <li>
           <i className="fk fk-dry" aria-hidden="true" />
-          Dry sand or rock
+          {mapGuideCopy.drySandOrRock}
         </li>
       </ul>
       {on &&
@@ -118,16 +116,13 @@ export default function FoilLegend({
         (readout ? (
           <p className="foil-probe">{readout}</p>
         ) : (
-          <p className="foil-small">
-            Tap the water on the map to see how deep it is.
-          </p>
+          <p className="foil-small">{mapGuideCopy.tapTheWaterOnTheMap}</p>
         ))}
       <p className="foil-small">
-        These depths are a guide only. Wind, weather and waves can make the
-        water deeper or shallower. Where nobody has measured the depth, we
-        estimate it, and we tell you when you tap there. Do not use this for
-        navigation.
-        {on && area ? ` Depths from ${surveyLine(area)}.` : ""}
+        {mapGuideCopy.theseDepthsAreAGuideOnly}
+        {on && area
+          ? say(mapGuideCopy.depthsFromArea, { area: surveyLine(area) })
+          : ""}
       </p>
     </div>
   );

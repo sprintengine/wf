@@ -49,6 +49,8 @@ market/api/dist
 !spot/**
 # The site image builds the browser code every section shares (shared/web).
 !shared/**
+# The words the site shows, which the site, the API and the blend import.
+!copy/**
 # ...and the Tailwind theme src/main.tsx imports (ui/theme.css).
 !ui/**
 !tsconfig.json

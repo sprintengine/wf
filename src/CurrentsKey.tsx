@@ -1,5 +1,7 @@
 import { CURRENTS_CAVEAT } from "../force5/src/currents";
 import { TIDAL_STREAM_SITES } from "../force5/src/tidalStreams";
+import { mapGuideCopy } from "../copy/mapGuide";
+import { fill } from "../copy/fillNodes";
 
 /**
  * The Currents layer's part of the map's information: what its arrows are,
@@ -15,10 +17,7 @@ export default function CurrentsKey() {
             <path className="cur-k-model" d="M4 10H29M23 6.5L30 10L23 13.5" />
           </svg>
         </dt>
-        <dd>
-          The arrow points the way the water is moving. A longer arrow means
-          faster water. Zoom in to see the speed.
-        </dd>
+        <dd>{mapGuideCopy.theArrowPointsTheWayThe}</dd>
         <dt>
           <svg width="34" height="20" viewBox="0 0 34 20" aria-hidden="true">
             <path
@@ -27,26 +26,20 @@ export default function CurrentsKey() {
             />
           </svg>
         </dt>
-        <dd>
-          An arrow with a tail means the tide is coming in through a channel. A
-          plain arrow means it is going out. A circle means the water is nearly
-          still.
-        </dd>
+        <dd>{mapGuideCopy.anArrowWithATailMeans}</dd>
       </dl>
-      <p>
-        This forecast covers three days and comes from the Marine Institute. It
-        doesn&rsquo;t show narrow channels or harbour mouths well, so for the
-        places below we use published sailing guides instead. The speeds are for
-        the bigger tides.
-      </p>
+      <p>{mapGuideCopy.thisForecastCoversThreeDaysAnd}</p>
       <ul className="cur-sites">
         {TIDAL_STREAM_SITES.map((site) => (
           <li key={site.id}>
-            <b>{site.name}</b>: up to {site.flood.springKnots} kn when the tide
-            is coming in, and {site.ebb.springKnots} kn when it is going out.{" "}
+            {fill(mapGuideCopy.nameUpToSpringKnotsKnWhen, {
+              name: <b>{site.name}</b>,
+              springKnots: site.flood.springKnots,
+              springKnots2: site.ebb.springKnots,
+            })}{" "}
             {site.sources.map((source, index) => (
               <span key={source.url}>
-                {index ? ", " : "From "}
+                {index ? ", " : mapGuideCopy.from}
                 <a href={source.url} target="_blank" rel="noreferrer">
                   {source.title.split(":")[0]}
                 </a>
@@ -57,8 +50,9 @@ export default function CurrentsKey() {
         ))}
       </ul>
       <p className="ip-small">
-        {CURRENTS_CAVEAT} The Marine Institute says you must not rely on its
-        forecasts for safety. Forecast © Marine Institute, CC BY 4.0.
+        {fill(mapGuideCopy.currentsCaveatTheMarineInstituteSaysYou, {
+          currentsCaveat: CURRENTS_CAVEAT,
+        })}
       </p>
     </>
   );

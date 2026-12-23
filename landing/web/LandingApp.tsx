@@ -28,6 +28,8 @@ import {
 import "./landing.css";
 import { startScenes } from "./scenes";
 import { markVisited } from "./visitor";
+import { landingCopy } from "../../copy/landing";
+import { fill } from "../../copy/fillNodes";
 
 // The AI page's stage is its own bundle, with a canvas in it. It is asked
 // for when the reader has scrolled near it.
@@ -52,7 +54,7 @@ function Phone() {
       className="ld-phone"
       data-scene="phone"
       role="img"
-      aria-label="A phone showing wingfoil.ie: the wind chart of Ireland, the Spot finder, a spot's forecast and the models side by side."
+      aria-label={landingCopy.aPhoneShowingWingfoilIeThe}
     >
       <span className="ld-key l1" />
       <span className="ld-key l2" />
@@ -115,7 +117,7 @@ function Phone() {
                   <path d="M15 5l-7 7 7 7" />
                 </svg>
               </i>
-              <span>wingfoil.ie</span>
+              <span>{landingCopy.wingfoilIe}</span>
               <i>
                 <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <circle cx="5" cy="12" r="1.8" />
@@ -166,35 +168,32 @@ export default function LandingApp() {
             <a
               className="ld-mark"
               {...open}
-              aria-label="wingfoil.ie, the Spot finder"
+              aria-label={landingCopy.wingfoilIeTheSpotFinder}
             >
               wingfoil<i>.ie</i>
             </a>
-            <nav aria-label="This page">
-              <a href="#stars">Your stars</a>
-              <a href="#tides">Tides</a>
-              <a href="#ai">Use with AI</a>
+            <nav aria-label={landingCopy.thisPage}>
+              <a href="#stars">{landingCopy.yourStars}</a>
+              <a href="#tides">{landingCopy.tides}</a>
+              <a href="#ai">{landingCopy.useWithAI}</a>
               <a className="ld-btn is-small" {...open}>
-                Open the forecast
+                {landingCopy.openTheForecast}
               </a>
             </nav>
           </header>
           <div className="ld-hero">
             <div>
               <h1>
-                The wing foil forecast for Ireland.{" "}
-                <em>Every forecast, free.</em>
+                {landingCopy.theWingFoilForecastForIreland}{" "}
+                <em>{landingCopy.everyForecastFree}</em>
               </h1>
-              <p>
-                See the wind, waves and tide for about 150 spots. Each spot gets
-                1 to 5 stars, so you can see where and when to go.
-              </p>
+              <p>{landingCopy.seeTheWindWavesAndTide}</p>
               <div className="ld-actions">
                 <a className="ld-btn" {...open}>
-                  Open the forecast
+                  {landingCopy.openTheForecast}
                 </a>
                 <span className="ld-free">
-                  It’s free, and there is no account.
+                  {landingCopy.itsFreeAndThereIsNo}
                 </span>
               </div>
             </div>
@@ -205,17 +204,18 @@ export default function LandingApp() {
         <section className="ld-ground ld-paper ld-pad" id="finder">
           <div className="ld-wrap">
             <h2 className="ld-rise">
-              Find the best spots <em>nearest to you.</em>
+              {fill(landingCopy.findTheBestSpotsNearestToYou, {
+                nearestToYou: <em>{landingCopy.nearestToYou}</em>,
+              })}
             </h2>
             <p className="ld-lede ld-rise">
-              The Spot finder lists the spots near you with the best one first,
-              for any day of the next two weeks.
+              {landingCopy.theSpotFinderListsTheSpots}
             </p>
             <div
               className="ld-mac ld-rise"
               data-scene="mac"
               role="img"
-              aria-label="A laptop showing the Spot finder: a list of spots beside a map of Ireland, each spot with its wind, waves, weather and stars through the day."
+              aria-label={landingCopy.aLaptopShowingTheSpotFinder}
             >
               <div className="ld-mac-lid">
                 <div className="ld-mac-screen">
@@ -263,11 +263,12 @@ export default function LandingApp() {
           <div className="ld-wrap ld-split">
             <div>
               <h2 className="ld-rise">
-                Choose <em>the wind you like.</em>
+                {fill(landingCopy.chooseTheWindYouLike, {
+                  theWindYouLike: <em>{landingCopy.theWindYouLike}</em>,
+                })}
               </h2>
               <p className="ld-lede ld-rise">
-                Tell us how much wind you like. We use it to work out the stars,
-                so they show the best times and places for you.
+                {landingCopy.tellUsHowMuchWindYou}
               </p>
               <div className="ld-actions ld-rise">
                 <a
@@ -275,7 +276,7 @@ export default function LandingApp() {
                   href={SETTINGS_HREF}
                   onClick={() => markVisited()}
                 >
-                  Choose
+                  {landingCopy.choose}
                 </a>
               </div>
             </div>
@@ -283,13 +284,15 @@ export default function LandingApp() {
               className="ld-rate ld-rise"
               data-scene="rate"
               role="img"
-              aria-label="The wind strength setting. As the lightest wind that the rider likes is dragged up from 11 knots, and the strongest down from 35, the stars on five spots change."
+              aria-label={landingCopy.theWindStrengthSettingAsThe}
             >
               <p className="ld-who">
-                Saturday at 14:00{" "}
+                {landingCopy.saturdayAt1400}{" "}
                 <span>
-                  for a rider who likes <b data-scene="rate-from">11</b> to{" "}
-                  <b data-scene="rate-to">35</b> knots
+                  {fill(landingCopy.forARiderWhoLikesLowest, {
+                    lowest: <b data-scene="rate-from">11</b>,
+                    highest: <b data-scene="rate-to">35</b>,
+                  })}
                 </span>
               </p>
               <div className="ld-track" data-scene="rate-track">
@@ -310,19 +313,20 @@ export default function LandingApp() {
         <section className="ld-ground ld-sea ld-pad" id="tides">
           <div className="ld-wrap">
             <h2 className="ld-rise">
-              See how deep the water is, <em>at every hour of the tide.</em>
+              {fill(landingCopy.seeHowDeepTheWaterIs, {
+                atEveryHourOfTheTide: (
+                  <em>{landingCopy.atEveryHourOfTheTide}</em>
+                ),
+              })}
             </h2>
             <p className="ld-lede ld-rise">
-              Your foil needs deep enough water. The map shows how deep it is
-              around the whole coast of Ireland as the tide comes in and goes
-              out. Bright blue is deep enough to foil in. Sand colour means it
-              is dry.
+              {landingCopy.yourFoilNeedsDeepEnoughWater}
             </p>
             <div
               className="ld-tide ld-rise"
               data-scene="tide"
               role="img"
-              aria-label="The tide map of Dublin Bay. At high water the shallows are blue. At low water the same ground is drawn as dry sand."
+              aria-label={landingCopy.theTideMapOfDublinBay}
             >
               <img
                 {...wide("tide-high", 1684, TIDE)}
@@ -351,27 +355,29 @@ export default function LandingApp() {
         <div className="ld-end ld-ground ld-pink">
           <div className="ld-wrap">
             <h2 className="ld-rise">
-              All of it is <em>free.</em>
+              {fill(landingCopy.allOfItIsFree, {
+                free: <em>{landingCopy.free}</em>,
+              })}
             </h2>
             <p className="ld-lede ld-rise">
-              There is no account, no trial and no premium tier.
+              {landingCopy.thereIsNoAccountNoTrial}
             </p>
             <div className="ld-actions ld-rise">
               <a className="ld-btn" {...open}>
-                Open the forecast
+                {landingCopy.openTheForecast}
               </a>
             </div>
             <footer className="ld-foot">
               <a
                 className="ld-mark"
                 {...open}
-                aria-label="wingfoil.ie, the Spot finder"
+                aria-label={landingCopy.wingfoilIeTheSpotFinder}
               >
                 wingfoil<i>.ie</i>
               </a>
-              <nav aria-label="More about the site">
-                <a href={STARS_HREF}>How the stars work</a>
-                <a href={AI_HREF}>Use with AI</a>
+              <nav aria-label={landingCopy.moreAboutTheSite}>
+                <a href={STARS_HREF}>{landingCopy.howTheStarsWork}</a>
+                <a href={AI_HREF}>{landingCopy.useWithAI}</a>
               </nav>
             </footer>
           </div>

@@ -9,6 +9,8 @@
 import { compass } from "../../mcp/api/forecast.js";
 import { WEEKDAYS, type AlertMatch, type AlertRule, type Weekday } from "./protocol.js";
 import { hourLabel, WEEKDAY_SHORT, windowLabel } from "./time.js";
+import { alertsCopy } from "../../copy/alerts.js";
+import { say } from "../../copy/fill.js";
 
 export const stars = (n: number) => "★".repeat(Math.max(0, Math.min(5, Math.round(n))));
 
@@ -22,9 +24,9 @@ export const matchWindow = (m: Pick<AlertMatch, "start" | "end">) =>
 /** "WSW 18–22 kn, gusts 26. Your 5.0 m wing." */
 export function matchFigures(m: AlertMatch): string {
   const wind = `${m.from === null ? "" : `${compass(m.from)} `}${range(m.windKn)} kn`;
-  const gust = m.gustKn !== null && m.gustKn > m.windKn[1] ? `, gusts ${m.gustKn}` : "";
+  const gust = m.gustKn !== null && m.gustKn > m.windKn[1] ? say(alertsCopy.gustsGustKn, { gustKn: m.gustKn }) : "";
   const wing =
-    m.wing === null ? "" : ` ${m.ownWing ? "Your" : "About a"} ${m.wing.toFixed(1)} m wing.`;
+    m.wing === null ? "" : say(alertsCopy.yourOrAboutMetresMWing, { yourOrAbout: m.ownWing ? alertsCopy.your : alertsCopy.aboutA, metres: m.wing.toFixed(1) });
   return `${wind}${gust}.${wing}`;
 }
 
@@ -49,11 +51,11 @@ export function updateCopy(
 ): Copy {
   const was =
     told.stars !== m.stars
-      ? `Was ${stars(told.stars)}.`
-      : `Was ${matchWindow(told)}.`;
+      ? say(alertsCopy.wasStars, { stars: stars(told.stars) })
+      : say(alertsCopy.wasTold, { told: matchWindow(told) });
   return {
     title: `${spotName} ${stars(m.stars)} ${matchWindow(m)}`,
-    body: `Update. ${was} ${matchFigures(m)}`,
+    body: say(alertsCopy.updateWasM, { was, m: matchFigures(m) }),
   };
 }
 
@@ -64,8 +66,8 @@ export function calledOffCopy(
   rule: Pick<AlertRule, "minStars">,
 ): Copy {
   return {
-    title: `Off: ${spotName} ${matchWindow(told)}`,
-    body: `The forecast has changed. It is now below ${stars(rule.minStars)}.`,
+    title: say(alertsCopy.offSpotNameTold, { spotName, told: matchWindow(told) }),
+    body: say(alertsCopy.theForecastHasChangedItIs, { minStars: stars(rule.minStars) }),
   };
 }
 
@@ -73,9 +75,9 @@ export function calledOffCopy(
 export function digestCopy(lines: readonly { spotName: string; match: AlertMatch }[]): Copy {
   const least = Math.min(...lines.map((l) => l.match.stars));
   const shown = lines.slice(0, 4).map((l) => `${l.spotName} ${matchWindow(l.match)}`);
-  const more = lines.length > shown.length ? ` and ${lines.length - shown.length} more` : "";
+  const more = lines.length > shown.length ? say(alertsCopy.andCountMore, { count: lines.length - shown.length }) : "";
   return {
-    title: `${stars(least)} at ${lines.length} spots`,
+    title: say(alertsCopy.starsAtCountSpots, { stars: stars(least), count: lines.length }),
     body: `${shown.join(" · ")}${more}.`,
   };
 }
@@ -87,10 +89,10 @@ export function appUpdateCopy(
   over: { title?: string; body?: string } = {},
 ): Copy {
   return {
-    title: over.title ?? `Wingfoil ${version}`,
+    title: over.title ?? say(alertsCopy.wingfoilVersion, { version }),
     body:
       over.body ??
-      `A new version is out. Update from ${platform === "ios" ? "the App Store" : "Google Play"}.`,
+      say(alertsCopy.aNewVersionIsOutUpdate, { appStore: platform === "ios" ? "the App Store" : "Google Play" }),
   };
 }
 
@@ -103,10 +105,10 @@ const same = (a: readonly Weekday[], b: readonly Weekday[]) =>
 
 /** "Every day", "Weekends", "Weekdays" or "Mon, Wed, Sat". */
 export function daysSummary(days: readonly Weekday[]): string {
-  if (same(days, WEEKDAYS)) return "Every day";
-  if (same(days, WEEKENDS)) return "Weekends";
-  if (same(days, WEEKDAYS_ONLY)) return "Weekdays";
-  if (!days.length) return "No days";
+  if (same(days, WEEKDAYS)) return alertsCopy.everyDay;
+  if (same(days, WEEKENDS)) return alertsCopy.weekends;
+  if (same(days, WEEKDAYS_ONLY)) return alertsCopy.weekdays;
+  if (!days.length) return alertsCopy.noDays;
   return WEEKDAYS.filter((d) => days.includes(d))
     .map((d) => WEEKDAY_SHORT[d])
     .join(", ");
@@ -114,8 +116,8 @@ export function daysSummary(days: readonly Weekday[]): string {
 
 /** "09:00–18:00", or "Daylight" for the whole day (night is never rated). */
 export const hoursSummary = (fromHour: number, toHour: number) =>
-  fromHour <= 0 && toHour >= 24 ? "Daylight" : `${hourLabel(fromHour)}–${hourLabel(toHour)}`;
+  fromHour <= 0 && toHour >= 24 ? alertsCopy.daylight : `${hourLabel(fromHour)}–${hourLabel(toHour)}`;
 
 /** "Weekends · 09:00–18:00 · 2 h or more" */
 export const ruleSummary = (rule: Pick<AlertRule, "days" | "fromHour" | "toHour" | "minHours">) =>
-  `${daysSummary(rule.days)} · ${hoursSummary(rule.fromHour, rule.toHour)} · ${rule.minHours} h or more`;
+  say(alertsCopy.daysFromHourMinHoursHOrMore, { days: daysSummary(rule.days), fromHour: hoursSummary(rule.fromHour, rule.toHour), minHours: rule.minHours });

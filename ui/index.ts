@@ -30,6 +30,7 @@ export { Count, type CountProps } from "./Count";
 export { Dialog, type DialogProps } from "./Dialog";
 export { Empty, type EmptyProps } from "./Empty";
 export { Field, type FieldProps } from "./Field";
+export { FileButton, type FileButtonProps } from "./FileButton";
 export { Heading, headingStyles, type HeadingProps } from "./Heading";
 export { Figure, type FigureProps } from "./Figure";
 export { Link, type LinkProps } from "./Link";

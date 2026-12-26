@@ -83,12 +83,12 @@ class WindIcon extends WatchUi.Drawable {
     function draw(dc as Graphics.Dc) as Void {
         var x = dc.getWidth() / 2;
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(x, dc.getHeight() * 0.34, Graphics.FONT_MEDIUM, Forecast.number(_row, "wind").toString(), Paint.CENTRE);
+        dc.drawText(x, dc.getHeight() * 0.34, Graphics.FONT_MEDIUM, Units.wind(Forecast.number(_row, "wind")), Paint.CENTRE);
         Paint.arrow(dc, x, dc.getHeight() * 0.74, dc.getHeight() * 0.15, _row["dir"] as String);
     }
 }
 
-//! Three lines of a list, with a picture in the corner's window. What the lines
+//! A few lines of a list, with a picture in the corner's window. What the lines
 //! say is the kind of row's own.
 class ForecastItem extends WatchUi.CustomMenuItem {
     //! From one line to the next, as a share of the font's height.
@@ -97,11 +97,15 @@ class ForecastItem extends WatchUi.CustomMenuItem {
     protected const STAR = 0.32;
     protected const AFTER = 1.65;
     protected var _row as Dictionary;
+    private var _waves as BitmapType?;
 
     function initialize(id as String?, icon as Drawable, row as Dictionary) {
         CustomMenuItem.initialize(id, {});
         setIcon(icon);
         _row = row;
+        if (row["sea"] != null) {
+            _waves = WatchUi.loadResource(Rez.Drawables.waves) as BitmapType;
+        }
     }
 
     function draw(dc as Graphics.Dc) as Void {
@@ -121,14 +125,36 @@ class ForecastItem extends WatchUi.CustomMenuItem {
         return x + dc.getTextWidthInPixels(text + " ", font);
     }
 
+    //! The wind at `y` and the waves on the next line, each with its stars.
+    protected function conditions(dc as Graphics.Dc, x as Numeric, y as Numeric, line as Numeric) as Void {
+        var font = Graphics.FONT_XTINY;
+        // The figures start in line under each other, and so do the stars.
+        var start = line * AFTER;
+        var stars = Paint.wind(dc, x, y, font, _row, start);
+        var waves = _waves;
+        if (waves != null) {
+            var sea = _row["sea"] as Dictionary;
+            var text = Units.waves((sea["low"] as Numeric).toFloat(), (sea["high"] as Numeric).toFloat());
+            if (sea["period"] != null) {
+                text += " " + Forecast.number(sea, "period") + "s";
+            }
+            dc.drawBitmap(x, y + line - waves.getHeight() / 2, waves);
+            words(dc, x + start, y + line, font, text);
+            var end = x + start + dc.getTextWidthInPixels(text, font);
+            stars = end > stars ? end : stars;
+            Paint.stars(dc, stars + line * 0.4, y + line, line * STAR, Forecast.number(sea, "stars"), Paint.GREEN);
+        }
+        Paint.stars(dc, stars + line * 0.4, y, line * STAR, Forecast.number(_row, "stars"), Paint.PINK);
+    }
+
     protected function words(dc as Graphics.Dc, x as Numeric, y as Numeric, font as Graphics.FontDefinition, text as String) as Void {
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         dc.drawText(x, y, font, text, Paint.LEFT);
     }
 }
 
-//! A spot: its name, then its best window's time and weather, then the wind and
-//! stars of it.
+//! A spot: its name, then its best window's time and weather, then the wind
+//! and the waves of it.
 class SpotItem extends ForecastItem {
     private var _sky as BitmapType?;
 
@@ -138,6 +164,8 @@ class SpotItem extends ForecastItem {
     }
 
     protected function lines(dc as Graphics.Dc, x as Numeric, y as Numeric, line as Numeric) as Void {
+        // Four lines about the middle, or three where there are no waves.
+        y -= _row["sea"] != null ? line / 2 : 0;
         title(dc, x, y - line, _row["name"] as String);
         var start = x + line * AFTER;
         var sky = _sky;
@@ -146,8 +174,7 @@ class SpotItem extends ForecastItem {
         }
         words(dc, start, y, Graphics.FONT_XTINY, Forecast.clock(Forecast.number(_row, "from"))
             + "-" + Forecast.clock(Forecast.number(_row, "to")));
-        var after = Paint.wind(dc, x, y + line, Graphics.FONT_XTINY, _row, line * AFTER);
-        Paint.stars(dc, after + line * 0.4, y + line, line * STAR, Forecast.number(_row, "stars"), Paint.PINK);
+        conditions(dc, x, y + line, line);
     }
 }
 
@@ -175,16 +202,12 @@ module Sky {
 class HourItem extends ForecastItem {
     private var _time as String;
     private var _sky as BitmapType?;
-    private var _waves as BitmapType?;
 
     function initialize(hour as Dictionary, time as String, tides as Array<Dictionary>) {
         ForecastItem.initialize(null, tides.size() == 0 ? new WindIcon(hour)
             : new TideIcon(tides, Forecast.number(hour, "t")), hour);
         _time = time;
         _sky = Sky.icon(hour["sky"] as String?);
-        if (hour["sea"] != null) {
-            _waves = WatchUi.loadResource(Rez.Drawables.waves) as BitmapType;
-        }
     }
 
     protected function lines(dc as Graphics.Dc, x as Numeric, y as Numeric, line as Numeric) as Void {
@@ -198,31 +221,15 @@ class HourItem extends ForecastItem {
         if (_row["air"] != null) {
             words(dc, after, y - line, font, Forecast.number(_row, "air") + "\u00B0");
         }
-        // The figures start in line under each other, and so do the stars.
-        var start = line * AFTER;
-        var stars = Paint.wind(dc, x, y, font, _row, start);
-        var waves = _waves;
-        if (waves != null) {
-            var sea = _row["sea"] as Dictionary;
-            var text = Units.waves((sea["low"] as Numeric).toFloat(), (sea["high"] as Numeric).toFloat());
-            if (sea["period"] != null) {
-                text += " " + Forecast.number(sea, "period") + "s";
-            }
-            dc.drawBitmap(x, y + line - waves.getHeight() / 2, waves);
-            words(dc, x + start, y + line, font, text);
-            var end = x + start + dc.getTextWidthInPixels(text, font);
-            stars = end > stars ? end : stars;
-            Paint.stars(dc, stars + line * 0.4, y + line, line * STAR, Forecast.number(sea, "stars"), Paint.GREEN);
-        }
-        Paint.stars(dc, stars + line * 0.4, y, line * STAR, Forecast.number(_row, "stars"), Paint.PINK);
+        conditions(dc, x, y, line);
     }
 }
 
-//! A list with room for a row's three lines, whatever size the screen is.
+//! A list with room for a row's `lines`, whatever size the screen is.
 class ForecastMenu extends WatchUi.CustomMenu {
-    function initialize(name as String, day as String, note as String?) {
+    function initialize(name as String, day as String, note as String?, lines as Number) {
         var line = Graphics.getFontHeight(Graphics.FONT_XTINY);
-        CustomMenu.initialize((line * 4.4).toNumber(), Graphics.COLOR_BLACK, {
+        CustomMenu.initialize((line * (lines * 1.35 + 0.35)).toNumber(), Graphics.COLOR_BLACK, {
             :title => new ListTitle(name, day, note),
             :titleItemHeight => (System.getDeviceSettings().screenHeight * (note != null ? 0.44 : 0.36)).toNumber()
         });
@@ -234,7 +241,7 @@ class NearbyMenu extends ForecastMenu {
     function initialize(answer as Dictionary, note as String?, day as Number) {
         var days = Forecast.ahead(Forecast.rows(answer, "days"), "to", 0);
         var its = day < days.size() ? days[day] : {} as Dictionary;
-        ForecastMenu.initialize("Nearby", its.isEmpty() ? "" : Forecast.dayName(Forecast.number(its, "from")), note);
+        ForecastMenu.initialize("Nearby", its.isEmpty() ? "" : Forecast.dayName(Forecast.number(its, "from")), note, 4);
         var all = Forecast.rows(its, "spots");
         var spots = Forecast.ahead(all, "to", 0);
         for (var i = 0; i < spots.size(); i++) {
@@ -311,7 +318,7 @@ class SpotMenu extends ForecastMenu {
             }
         }
         next = after;
-        ForecastMenu.initialize(answer["name"] as String, day != null ? day : "", note);
+        ForecastMenu.initialize(answer["name"] as String, day != null ? day : "", note, 3);
         for (var i = 0; i < items.size(); i++) {
             addItem(items[i]);
         }

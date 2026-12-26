@@ -66,6 +66,7 @@ describe("the nearby spots", () => {
       ),
     );
     expect(today.spots.some((s) => s.sky !== null)).toBe(true);
+    expect(today.spots.some((s) => s.sea !== null)).toBe(true);
     // Every window is inside its own day's light.
     for (const day of nearby.days)
       for (const s of day.spots) {
@@ -74,7 +75,7 @@ describe("the nearby spots", () => {
       }
     expect(nearby.searched).toBe(found.searched_spots);
     // A glance has 32 KB for everything.
-    expect(text.length).toBeLessThan(3000);
+    expect(text.length).toBeLessThan(4000);
   });
 
   it("round the place to about a kilometre and are never cached", async () => {

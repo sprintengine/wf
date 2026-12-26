@@ -51,3 +51,6 @@ public-data/foildepth/*/tide-*.pmtiles
 
 # wrangler pages dev (local MCP worker checks)
 .wrangler/
+
+# The watch app's build (garmin/README.md).
+garmin/bin/

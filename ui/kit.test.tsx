@@ -26,7 +26,7 @@ import { linkStyles } from "./Link";
 import { noticeMarkStyles, noticeStyles } from "./Notice";
 import { numberFieldStyles } from "./NumberField";
 import { pagerStyles } from "./Pager";
-import { popoverStyles } from "./Popover";
+import { fitAlign, popoverStyles } from "./Popover";
 import { pressableStyles } from "./Pressable";
 import { ratingTipStyles } from "./RatingTip";
 import { mount, text } from "./render.testkit";
@@ -2150,5 +2150,11 @@ describe("the parts the pages used to draw for themselves", () => {
     const faint = html(<StarGlyphs stars={3} rest="faint" />);
     expect(faint).not.toContain("<circle");
     expect(faint.match(/fill-line/g)).toHaveLength(2);
+  });
+
+  it("a menu hangs from its other edge where it would run off the screen", () => {
+    expect(fitAlign("end", { left: -210, right: 72 }, 390)).toBe("start");
+    expect(fitAlign("start", { left: 200, right: 420 }, 390)).toBe("end");
+    expect(fitAlign("end", { left: 90, right: 372 }, 390)).toBe("end");
   });
 });

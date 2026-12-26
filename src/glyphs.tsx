@@ -3,10 +3,7 @@
  * the theme through src/map.css: an arrow blowing downwind, and the red star
  * a rider keeps a spot with.
  */
-import { useContext } from "react";
 import { compass } from "../force5/src/weather";
-import { InfoButton } from "../ui/InfoButton";
-import { MapInfoOpen } from "./mapInfoContext";
 
 /** An arrow blowing downwind for a wind from `from` degrees. */
 export function WindArrow({
@@ -34,26 +31,6 @@ export function WindArrow({
         />
       </g>
     </svg>
-  );
-}
-
-/**
- * The "?" by the stars: how they work, in the map's information dialog, which
- * links on to the page that works them through. Anywhere the dialog is not,
- * the page itself.
- */
-export function StarsHelp() {
-  const openInfo = useContext(MapInfoOpen);
-  if (!openInfo)
-    return (
-      <InfoButton label="How the stars work" href="/stars">
-        ?
-      </InfoButton>
-    );
-  return (
-    <InfoButton label="How the stars work" onOpen={() => openInfo("stars")}>
-      ?
-    </InfoButton>
   );
 }
 

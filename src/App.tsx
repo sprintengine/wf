@@ -52,7 +52,7 @@ import {
 } from "../force5/src/foilDepth";
 import { elevationAt } from "../force5/src/foilProbe";
 import { useFadeOut } from "../ui/Backdrop";
-import { MapInfoOpen, type InfoSection } from "./mapInfoContext";
+import type { InfoSection } from "./mapInfoContext";
 import { foilArchiveUrl, useFoilDepth } from "./useFoilDepth";
 import { useCurrents } from "./useCurrents";
 import { useRain } from "./useRain";
@@ -3682,5 +3682,5 @@ export default function App() {
     </div>
   );
   // The "?"s by the stars, in the panel, open the dialog too.
-  return <MapInfoOpen.Provider value={setInfo}>{shell}</MapInfoOpen.Provider>;
+  return shell;
 }

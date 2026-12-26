@@ -1,10 +1,9 @@
 /**
  * A channel's tags as its one filter: All, then each tag. Links, so the tag
- * rides in the URL and a filtered channel can be sent to someone. They look as
- * the kit's choice chips do: soft, and the one that is on filled in ink as
- * well as said with `aria-current`.
+ * rides in the URL and a filtered channel can be sent to someone. They are the
+ * kit's chips, the one that is on filled as well as said with `aria-current`.
  */
-import { Button } from "../../../ui";
+import { Chip } from "../../../ui";
 import { tv } from "../../../ui/tv";
 import type { Tag } from "../../shared/types";
 import { paths, routed } from "../router";
@@ -53,14 +52,12 @@ export function TagPills({ slug, tags, current }: TagPillsProps) {
       <ul className={styles.base()}>
         {pills.map((pill) => (
           <li key={pill.id ?? "all"} className={styles.item()}>
-            <Button
+            <Chip
               {...routed(paths.channel(slug, pill.id))}
-              variant="soft"
-              size="sm"
               pressed={current === pill.id}
             >
               {pill.label}
-            </Button>
+            </Chip>
           </li>
         ))}
       </ul>

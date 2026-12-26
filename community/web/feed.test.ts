@@ -336,11 +336,11 @@ describe("S2: a channel", () => {
     ]);
     expect(pills[0].href).toBe("/community/c/wings");
     expect(pills[2].href).toBe(`/community/c/wings?tag=${picked.id}`);
-    // The one that is on is said, and filled in ink: never colour alone.
+    // The one that is on is said, filled and heavier: never colour alone.
     const on = pills.filter((p) => p.attributes.includes("aria-current"));
     expect(on.map((p) => p.label)).toEqual([picked.label]);
-    expect(on[0].attributes).toContain("bg-inverse");
-    expect(on[0].attributes).toContain("text-ink-inverse");
+    expect(on[0].attributes).toMatch(/[ "]bg-line[ "]/);
+    expect(on[0].attributes).toContain("font-semibold");
   });
 
   it("draws no filter for a channel with no tags, and reads a stray tag as All", () => {

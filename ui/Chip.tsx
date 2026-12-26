@@ -1,5 +1,10 @@
 import { X } from "lucide-react";
-import type { ButtonHTMLAttributes, ReactNode, Ref } from "react";
+import type {
+  AnchorHTMLAttributes,
+  ButtonHTMLAttributes,
+  ReactNode,
+  Ref,
+} from "react";
 import { DISABLED, RING, tv, type VariantProps } from "./tv";
 
 /*
@@ -20,7 +25,7 @@ export const chipStyles = tv({
   slots: {
     base: [
       "inline-flex h-control-sm shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3",
-      "font-body text-body font-medium whitespace-nowrap",
+      "font-body text-body font-medium whitespace-nowrap no-underline",
       "relative touch-manipulation transition-colors duration-fast",
       // A thumb's reach on a touch screen: a band to touch height across it,
       // so the row keeps its size and nothing around it moves. The band is
@@ -76,44 +81,57 @@ export const chipStyles = tv({
         icon: "group-aria-pressed:text-glow-tide-ink",
       },
     },
+    // A chip that is a link is on by being the current one. A link cannot be
+    // pressed, so its fill is written for it rather than read from the state,
+    // and last, over the fill the variant gives it.
+    current: {
+      true: {
+        base: "border-transparent bg-line font-semibold text-ink not-disabled:hover:bg-line",
+      },
+    },
   },
   defaultVariants: { variant: "soft", glow: "none" },
 });
 
-export type ChipProps = Omit<
+interface Shared extends Omit<VariantProps<typeof chipStyles>, "current"> {
+  /** On, for a choice; omit it for a filter in use that a press takes away. */
+  pressed?: boolean;
+  /** A filter in use: the cross that says a press takes it away. */
+  removable?: boolean;
+  /** A small line icon before the word: a lit chip's, in its glow when on. */
+  icon?: ReactNode;
+  children: ReactNode;
+}
+
+type AsButton = Omit<
   ButtonHTMLAttributes<HTMLButtonElement>,
   "aria-pressed" | "children"
-> &
-  VariantProps<typeof chipStyles> & {
-    /** On, for a choice; omit it for a filter in use that a press takes away. */
-    pressed?: boolean;
-    /** A filter in use: the cross that says a press takes it away. */
-    removable?: boolean;
-    /** A small line icon before the word: a lit chip's, in its glow when on. */
-    icon?: ReactNode;
-    children: ReactNode;
-    ref?: Ref<HTMLButtonElement>;
-  };
+> & { href?: undefined; ref?: Ref<HTMLButtonElement> };
+
+/** With an `href`, a choice that rides in the address: a link, not a button. */
+type AsLink = Omit<
+  AnchorHTMLAttributes<HTMLAnchorElement>,
+  "aria-current" | "children"
+> & { href: string; ref?: Ref<HTMLAnchorElement> };
+
+export type ChipProps = Shared & (AsButton | AsLink);
 
 /** A choice in a row of them, or a filter in use that a press clears. */
-export function Chip({
-  pressed,
-  removable = false,
-  variant,
-  glow,
-  icon,
-  className,
-  children,
-  ...props
-}: ChipProps) {
-  const styles = chipStyles({ variant, glow });
-  return (
-    <button
-      type="button"
-      {...props}
-      className={styles.base({ className })}
-      aria-pressed={pressed}
-    >
+export function Chip(props: ChipProps) {
+  const {
+    pressed,
+    removable = false,
+    variant,
+    glow,
+    icon,
+    className,
+    children,
+    ...rest
+  } = props;
+  const link = rest.href !== undefined;
+  const styles = chipStyles({ variant, glow, current: link && pressed });
+  const body = (
+    <>
       {icon && (
         <span className={styles.icon()} aria-hidden="true">
           {icon}
@@ -123,6 +141,26 @@ export function Chip({
       {removable && (
         <X className={styles.remove()} size={14} aria-hidden="true" />
       )}
+    </>
+  );
+  if (rest.href !== undefined)
+    return (
+      <a
+        {...rest}
+        className={styles.base({ className })}
+        aria-current={pressed ? "true" : undefined}
+      >
+        {body}
+      </a>
+    );
+  return (
+    <button
+      type="button"
+      {...rest}
+      className={styles.base({ className })}
+      aria-pressed={pressed}
+    >
+      {body}
     </button>
   );
 }

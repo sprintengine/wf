@@ -2157,4 +2157,18 @@ describe("the parts the pages used to draw for themselves", () => {
     expect(fitAlign("start", { left: 200, right: 420 }, 390)).toBe("end");
     expect(fitAlign("end", { left: 90, right: 372 }, 390)).toBe("end");
   });
+
+  it("a chip with an address is a link, on by being the current one", () => {
+    const on = html(
+      <Chip href="/community/c/foils" pressed>
+        All
+      </Chip>,
+    );
+    expect(on).toMatch(/^<a [^>]*aria-current="true"/);
+    expect(on).not.toContain("aria-pressed=");
+    expect(on).toMatch(/[ "]bg-line[ "]/);
+    const off = html(<Chip href="/community/c/foils">All</Chip>);
+    expect(off).not.toContain("aria-current");
+    expect(off).not.toMatch(/[ "]bg-line[ "]/);
+  });
 });

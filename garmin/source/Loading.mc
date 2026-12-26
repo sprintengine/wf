@@ -29,6 +29,14 @@ class Loader {
     function open(answer as Dictionary, error as String?) as Void {
     }
 
+    //! What to say of an answer: why it is not what was asked for, and its age.
+    protected function noteOn(answer as Dictionary, why as String?) as String? {
+        if (why == null && answer["stale"] != true) {
+            return null;
+        }
+        return (why != null ? why : "Old forecast") + "\nFrom " + Forecast.when(Forecast.number(answer, "run"));
+    }
+
     //! The last answer kept, for when there is no new one.
     function last() as Dictionary? {
         return null;
@@ -64,7 +72,8 @@ class NearbyLoader extends Loader {
     private const RECENT = 3600;
     private const PATIENCE_MS = 15000;
     private var _timer as Timer.Timer = new Timer.Timer();
-    private var _title as String = "Near you";
+    //! Whether the list is for where the rider was, not where they are.
+    private var _lost as Boolean = false;
 
     function initialize() {
         Loader.initialize();
@@ -108,24 +117,24 @@ class NearbyLoader extends Loader {
     function onPosition(info as Position.Info) as Void {
         var place = placeOf(info);
         if (place != null) {
-            ask(place, "Near you");
+            ask(place, false);
         }
     }
 
     function onWaited() as Void {
         var place = lastPlace();
         if (place != null) {
-            ask(place, "Last place");
+            ask(place, true);
         }
     }
 
-    private function ask(place as Array<String>, title as String) as Void {
+    private function ask(place as Array<String>, lost as Boolean) as Void {
         var view = _view;
         stop();
         if (view == null || !view.shown) {
             return;
         }
-        _title = title;
+        _lost = lost;
         Application.Storage.setValue("place", place as Array<Application.Storage.ValueType>);
         view.say("Getting the forecast");
         Forecast.nearby(place, method(:onAnswer));
@@ -137,20 +146,26 @@ class NearbyLoader extends Loader {
     }
 
     function last() as Dictionary? {
+        // It was kept wherever the rider last had a signal.
+        _lost = true;
         return Forecast.kept("nearby");
     }
 
     function open(answer as Dictionary, error as String?) as Void {
-        WatchUi.switchToView(new NearbyMenu(_title, answer, error), new NearbyDelegate(), WatchUi.SLIDE_IMMEDIATE);
+        var note = noteOn(answer, _lost ? "Last place" : null);
+        WatchUi.switchToView(new NearbyMenu(answer, note, 0), new NearbyDelegate(answer, note, 0), WatchUi.SLIDE_IMMEDIATE);
     }
 }
 
 class SpotLoader extends Loader {
     private var _id as String;
+    private var _from as Number;
 
-    function initialize(id as String) {
+    //! `from` is in the day to open.
+    function initialize(id as String, from as Number) {
         Loader.initialize();
         _id = id;
+        _from = from;
     }
 
     function start() as Void {
@@ -168,7 +183,9 @@ class SpotLoader extends Loader {
     }
 
     function open(answer as Dictionary, error as String?) as Void {
-        WatchUi.switchToView(new SpotMenu(answer, error), new Menu2InputDelegate(), WatchUi.SLIDE_IMMEDIATE);
+        var note = noteOn(answer, error);
+        var menu = new SpotMenu(answer, note, _from);
+        WatchUi.switchToView(menu, new SpotDelegate(answer, note, menu.next), WatchUi.SLIDE_IMMEDIATE);
     }
 }
 

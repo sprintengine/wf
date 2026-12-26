@@ -55,12 +55,15 @@ module Paint {
         dc.fillPolygon(turned);
     }
 
-    //! The wind from `x`: its speed, its gust, and its arrow.
-    function wind(dc as Graphics.Dc, x as Numeric, y as Numeric, font as Graphics.FontDefinition, row as Dictionary) as Void {
+    //! The wind from `x`: its speed, its gust, and its arrow. It returns where
+    //! the next words can start.
+    function wind(dc as Graphics.Dc, x as Numeric, y as Numeric, font as Graphics.FontDefinition, row as Dictionary) as Numeric {
         var words = Forecast.wind(row);
         var r = dc.getFontHeight(font) * 0.4;
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         dc.drawText(x, y, font, words, LEFT);
-        arrow(dc, x + dc.getTextWidthInPixels(words, font) + r * 2, y, r, row["dir"] as String);
+        var middle = x + dc.getTextWidthInPixels(words, font) + r * 2;
+        arrow(dc, middle, y, r, row["dir"] as String);
+        return middle + r * 2;
     }
 }

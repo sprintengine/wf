@@ -154,13 +154,23 @@ describe("one spot", () => {
       (h: { light: string; wind: unknown }) => h.light !== "dark" && h.wind,
     );
     expect(spot.hours.length).toBeGreaterThan(0);
-    expect(spot.hours.map((h) => [h.t, h.stars])).toEqual(
-      light.map((h: { time: string; rating: { stars: number } | null }) => [
-        Date.parse(h.time) / 1000,
-        h.rating?.stars ?? null,
-      ]),
+    expect(spot.hours.map((h) => [h.t, h.stars, h.sky])).toEqual(
+      light.map(
+        (h: {
+          time: string;
+          rating: { stars: number } | null;
+          weather: { sky: string } | null;
+        }) => [
+          Date.parse(h.time) / 1000,
+          h.rating?.stars ?? null,
+          h.weather?.sky ?? null,
+        ],
+      ),
     );
-    expect(text.length).toBeLessThan(5000);
+    expect(spot.hours.some((h) => h.waves !== null && h.air !== null)).toBe(
+      true,
+    );
+    expect(text.length).toBeLessThan(6000);
   });
 
   it("answers 404 for a spot that does not exist", async () => {

@@ -56,10 +56,26 @@ module Forecast {
 
     //! "Today 14:00", or "Sun 14:00".
     function when(seconds as Number) as String {
-        var time = Gregorian.info(new Time.Moment(seconds), Time.FORMAT_MEDIUM);
-        var today = Gregorian.info(Time.now(), Time.FORMAT_MEDIUM);
-        var same = time.day == today.day && time.month.equals(today.month);
-        return (same ? "Today" : time.day_of_week.toString()) + " " + clock(seconds);
+        var its = day(seconds);
+        return (its.equals(day(Time.now().value())) ? "Today" : its) + " " + clock(seconds);
+    }
+
+    //! "Sun". A forecast covers two days, so no two of its days share a name.
+    function day(seconds as Number) as String {
+        return Gregorian.info(new Time.Moment(seconds), Time.FORMAT_MEDIUM).day_of_week as String;
+    }
+
+    //! Which way the tide is going at a time, from the high and low waters
+    //! round it, or null where the spot has none.
+    function tide(tides as Array<Dictionary>, seconds as Number) as String? {
+        for (var i = 0; i < tides.size(); i++) {
+            if (number(tides[i], "t") > seconds) {
+                return tides[i]["high"] == true ? "tide rising" : "tide falling";
+            }
+        }
+        // After the last one, it goes the other way.
+        return tides.size() == 0 ? null
+            : tides[tides.size() - 1]["high"] == true ? "tide falling" : "tide rising";
     }
 
     function clock(seconds as Number) as String {

@@ -84,13 +84,21 @@ export interface WatchSpot extends Run {
     stars: number | null;
     /** A weather warning or a bathing water notice covers the hour. */
     notice: boolean;
+    /** Wave height, metres to one place; null where no wave model reaches. */
+    waves: number | null;
+    /** Whole degrees Celsius. */
+    air: number | null;
+    /** The site's sky glyph for the hour, a word: "rain", "cloudy". */
+    sky: string | null;
   })[];
   tides: { t: number; high: boolean; m: number }[];
 }
 
 const seconds = (time: string) => Math.round(Date.parse(time) / 1000);
-const whole = (knots: number | null) =>
-  knots === null ? null : Math.round(knots);
+const whole = (value: number | null) =>
+  value === null ? null : Math.round(value);
+const tenth = (value: number | null | undefined) =>
+  value == null ? null : Math.round(value * 10) / 10;
 /** Two decimal places: about a kilometre. */
 const coarse = (degrees: number) => Math.round(degrees * 100) / 100;
 
@@ -195,6 +203,9 @@ export function createWatchRouter(deps: WatchDeps) {
                 dir: h.wind.direction,
                 shore: h.shore ?? null,
                 notice: Boolean(h.warning || h.water),
+                waves: tenth(h.waves?.height_m),
+                air: whole(h.weather?.air_c ?? null),
+                sky: h.weather?.sky ?? null,
               },
             ]
           : [],
@@ -204,7 +215,7 @@ export function createWatchRouter(deps: WatchDeps) {
           ? tides.events.map((e) => ({
               t: seconds(e.time),
               high: e.tide === "high",
-              m: Math.round(e.height_m * 10) / 10,
+              m: tenth(e.height_m)!,
             }))
           : [],
     };

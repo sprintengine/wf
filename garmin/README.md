@@ -1,8 +1,8 @@
 # The watch app
 
 wingfoil.ie on a Garmin watch: the spots near you ranked by their stars, each
-spot's hours, and a glance with the best spot near you. It shows the stars, the
-wind and its direction, and nothing more.
+spot's hours, and a glance with the best spot near you. An hour shows its stars,
+its wind, its waves, its weather and which way the tide is going.
 
 The forecast comes from `/api/watch` ([`mcp/api/watch.ts`](../mcp/api/watch.ts)),
 through the phone. The watch rounds its place to about a kilometre before it

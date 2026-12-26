@@ -254,6 +254,7 @@ describe("what ui/ exports", () => {
         "Disclosure",
         "Empty",
         "Field",
+        "FileButton",
         "Figure",
         "Heading",
         "Link",

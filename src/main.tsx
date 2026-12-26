@@ -20,6 +20,7 @@ import {
   isMissingPath,
   isSpotPath,
   isSwitchedOffPath,
+  isTrackPath,
   opensFullChart,
   PHONE_WIDTH,
 } from "../force5/src/siteNav";
@@ -88,6 +89,12 @@ const isAi = isAiPath(window.location.pathname);
 const SpotApp = React.lazy(() => import("../spot/web/SpotApp"));
 const isSpot = isSpotPath(window.location.pathname);
 
+// A rider's own session on the chart, at /track, from a file they open
+// (spot/web/track): a bundle of its own, which loads the map only once there
+// is a track to draw.
+const TrackPage = React.lazy(() => import("../spot/web/track/TrackPage"));
+const isTrack = isTrackPath(window.location.pathname);
+
 // An address nothing answers: the site's missing page, in the usual top bar.
 // It stands in the spot bundle, which holds that bar without the map.
 const MissingPage = React.lazy(() => import("../spot/web/MissingPage"));
@@ -131,7 +138,15 @@ if (Gallery && isGallery)
       </Suspense>
     </React.StrictMode>,
   );
-else if (isLanding || isMarket || isCommunity || isAi || isSpot || isMissing)
+else if (
+  isLanding ||
+  isMarket ||
+  isCommunity ||
+  isAi ||
+  isSpot ||
+  isTrack ||
+  isMissing
+)
   root.render(
     <React.StrictMode>
       <Suspense fallback={null}>
@@ -145,6 +160,8 @@ else if (isLanding || isMarket || isCommunity || isAi || isSpot || isMissing)
           <CommunityApp />
         ) : isAi ? (
           <AiApp />
+        ) : isTrack ? (
+          <TrackPage />
         ) : (
           <SpotApp />
         )}

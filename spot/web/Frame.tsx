@@ -22,20 +22,27 @@ const styles = tv({
     // report's day cards pin under it.
     pinned: "sticky top-0",
   },
+  variants: {
+    // A page that is one window tall, for a chart that takes what is left.
+    fill: { true: { root: "h-dvh", page: "min-h-0" } },
+  },
 });
 
 export function SpotFrame({
   back,
   pinned = false,
+  fill = false,
   children,
 }: {
   /** Where the bar's Chart button goes: the full chart, on this spot. */
   back: string;
   /** Whether the bar stays at the top of the screen: a spot's report. */
   pinned?: boolean;
+  /** Whether the page is one window tall and does not scroll: a chart. */
+  fill?: boolean;
   children: ReactNode;
 }) {
-  const s = styles();
+  const s = styles({ fill });
   return (
     <div className={s.root()}>
       <TopBar

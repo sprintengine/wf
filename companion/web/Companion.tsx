@@ -1,6 +1,12 @@
 import { useEffect, useRef, type CSSProperties, type RefObject } from "react";
 import { CircleAlert, SquarePen, X } from "lucide-react";
-import { Button, Notice, Pressable, Row, Rows, StarGlyphs } from "../../ui";
+// Part by part, not from the kit's index: Gust loads with the map, and the
+// index would bring every part of the kit with it.
+import { Button } from "../../ui/Button";
+import { Notice } from "../../ui/Notice";
+import { Pressable } from "../../ui/Pressable";
+import { Row, Rows } from "../../ui/Rows";
+import { StarGlyphs } from "../../ui/StarGlyphs";
 import { AI_HREF } from "../../force5/src/siteNav";
 import { loadPrefs, parseRider, saveRider } from "../../force5/src/prefs";
 import {

@@ -1,6 +1,7 @@
 import { useEffect, useRef, type Ref } from "react";
 import { ArrowUp } from "lucide-react";
-import { Button, TextArea } from "../../ui";
+import { Button } from "../../ui/Button";
+import { TextArea } from "../../ui/TextArea";
 import { COMPANION_NAME, MAX_MESSAGE_CHARS } from "../shared/protocol";
 
 /** The message box: Enter sends, Shift+Enter adds a line. */

@@ -24,6 +24,9 @@ export const starGlyphsStyles = tv({
     solid: "fill-current",
     faded: "fill-none stroke-current opacity-50",
     dot: "fill-current opacity-25",
+    // The rest of the five as whole stars, faint, where there is room to read
+    // a rating as five stars (`rest: "faint"`).
+    unlit: "fill-line",
     // The coloured way: the earned stars in their colour with a faint ink
     // edge, the rest of the five outlined in ink, fainter still with none.
     earned: "stroke-ink/55",
@@ -35,7 +38,7 @@ export const starGlyphsStyles = tv({
     tone: {
       ink: { base: "text-ink" },
       // On an ink fill: a selected column, a light.
-      inverse: { base: "text-ink-inverse" },
+      inverse: { base: "text-ink-inverse", unlit: "fill-line-strong" },
       // The best of the week, where magenta marks it.
       magenta: { base: "text-chart-magenta" },
     },
@@ -109,6 +112,11 @@ export type StarGlyphsProps = VariantProps<typeof starGlyphsStyles> & {
    * The potential is not drawn.
    */
   coloured?: boolean;
+  /**
+   * How the stars an hour falls short of are drawn, with all five places: a
+   * `"dot"` each, the chart's way and the default, or a `"faint"` star.
+   */
+  rest?: "dot" | "faint";
   /** Not a rider's stars (a seller's rating): the solid stars in ink. */
   inked?: boolean;
   /**
@@ -133,6 +141,7 @@ export function StarGlyphs({
   tone,
   coloured = false,
   inked = false,
+  rest = "dot",
   waves = false,
   label,
   className,
@@ -205,6 +214,15 @@ export function StarGlyphs({
                 d={STAR}
                 strokeWidth={0.95 / k}
                 transform={`translate(${x} ${y + 0.4}) scale(${k})`}
+              />
+            );
+          if (rest === "faint")
+            return (
+              <path
+                key={i}
+                className={styles.unlit()}
+                d={STAR}
+                transform={at}
               />
             );
           return (

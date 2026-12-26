@@ -5,7 +5,7 @@
  */
 import { useContext } from "react";
 import { compass } from "../force5/src/weather";
-import { InfoButton } from "./InfoPop";
+import { InfoButton } from "../ui/InfoButton";
 import { MapInfoOpen } from "./mapInfoContext";
 
 /** An arrow blowing downwind for a wind from `from` degrees. */
@@ -46,21 +46,12 @@ export function StarsHelp() {
   const openInfo = useContext(MapInfoOpen);
   if (!openInfo)
     return (
-      <a
-        className="help-q"
-        href="/stars"
-        aria-label="How the stars work"
-        title="How the stars work"
-      >
+      <InfoButton label="How the stars work" href="/stars">
         ?
-      </a>
+      </InfoButton>
     );
   return (
-    <InfoButton
-      className="help-q"
-      label="How the stars work"
-      onOpen={() => openInfo("stars")}
-    >
+    <InfoButton label="How the stars work" onOpen={() => openInfo("stars")}>
       ?
     </InfoButton>
   );

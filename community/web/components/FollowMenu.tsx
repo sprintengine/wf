@@ -4,9 +4,9 @@
  * later reply does not follow the thread again.
  */
 import { Bell, BellOff, BellRing, ChevronDown } from "lucide-react";
+import { Popover, PopoverItem } from "../../../ui";
 import { tv } from "../../../ui/tv";
 import type { FollowLevel } from "../../shared/types";
-import { Popover, PopoverItem } from "./Popover";
 
 export const followMenuStyles = tv({
   slots: {

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Heading, StarGlyphs } from "../../../ui";
+import { Heading, StarGlyphs, Tabs } from "../../../ui";
 import { linkStyles } from "../../../ui/Link";
 import { tv } from "../../../ui/tv";
 import { useApi } from "../api";
@@ -14,7 +14,6 @@ import {
   PageSkeleton,
   SellerRating,
   Stars,
-  tabStyles,
   useAsync,
   usePageTitle,
 } from "../components";
@@ -57,7 +56,6 @@ export default function SellerPage({ id }: { id: string }) {
   usePageTitle(page ? page.seller.displayName : "Seller");
   const [tab, setTab] = useState<"active" | "sold" | "reviews">("active");
   const styles = sellerStyles();
-  const tabs = tabStyles();
 
   if (result.notFound)
     return (
@@ -158,27 +156,16 @@ export default function SellerPage({ id }: { id: string }) {
         </div>
       </section>
 
-      <div className={tabs.list()} role="tablist" aria-label="Seller history">
-        {(
-          [
-            ["active", "Live", stats.activeCount],
-            ["sold", "Sold", stats.soldCount],
-            ["reviews", "Reviews", stats.ratingCount],
-          ] as const
-        ).map(([key, label, count]) => (
-          <button
-            key={key}
-            type="button"
-            role="tab"
-            aria-selected={tab === key}
-            aria-label={`${label} (${count})`}
-            className={tabs.tab()}
-            onClick={() => setTab(key)}
-          >
-            {label} <span className={tabs.count()}>{count}</span>
-          </button>
-        ))}
-      </div>
+      <Tabs
+        aria-label="Seller history"
+        value={tab}
+        onChange={setTab}
+        tabs={[
+          { value: "active", label: "Live", count: stats.activeCount },
+          { value: "sold", label: "Sold", count: stats.soldCount },
+          { value: "reviews", label: "Reviews", count: stats.ratingCount },
+        ]}
+      />
 
       {tab === "active" &&
         (page.active.length ? (

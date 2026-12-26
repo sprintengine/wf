@@ -12,6 +12,8 @@ the same.
 - Tab: `.wf-tabs__tab`, a `<button role="tab">`, Inter at
   `sem.font.size.prose`, `sem.font.weight.medium`, in `sem.color.ink-2`,
   `sem.space.x2` by `sem.space.x3`, round-ended.
+- Count (`count` in the kit): how many the tab holds, a small grey figure after
+  its words, said as "Sold (3)".
 - Current: `aria-selected="true"`, on `sem.color.well` in
   `sem.color.ink`.
 - Panel: the content each tab shows, a `role="tabpanel"` the tab points at

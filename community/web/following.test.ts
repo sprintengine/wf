@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { switchStyles } from "../../ui/Switch";
 import type { User } from "../../site/shared/types";
 import { isReservedHandle } from "../../site/shared/validate";
 import { SEED_CATEGORIES, SEED_CHANNELS } from "../api/seed";
@@ -1059,25 +1060,27 @@ describe("S6: a member's profile", () => {
     expect(asked).not.toHaveBeenCalled();
   });
 
-  it("the switch is a switch: a role, a state in words, and where the bell's link lands", () => {
+  it("the switch is a switch: a role, a state, and where the bell's link lands", () => {
     const on = html(
       createElement(FollowSwitch, { on: true, onChange: () => {} }),
     );
     expect(on).toMatch(
       new RegExp(
-        `<button type="button" role="switch" id="${SETTINGS_ID}" aria-checked="true"`,
+        `<button type="button" role="switch" id="${SETTINGS_ID}" aria-checked="true"[^>]*group/switch`,
       ),
     );
     expect(on).toContain("Follow threads I start or reply to");
-    expect(on).toMatch(/>On<span/);
     const off = html(
       createElement(FollowSwitch, { on: false, onChange: () => {} }),
     );
     expect(off).toContain('aria-checked="false"');
-    expect(off).toMatch(/>Off<span/);
     // The thumb moves as well as the track filling: never colour alone.
-    expect(on).toContain("translate-x-4.5");
-    expect(off).not.toContain("translate-x-4.5");
+    expect(switchStyles().thumb()).toContain(
+      "group-aria-checked/switch:translate-x-4.5",
+    );
+    // And no "On" or "Off" beside it (design-system/components/switch).
+    expect(on).not.toMatch(/>On</);
+    expect(off).not.toMatch(/>Off</);
   });
 
   it("sends the whole row back, so a change here resets nothing of the marketplace's", () => {

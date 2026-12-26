@@ -3341,7 +3341,9 @@ export default function App() {
                       `Loading ${mapRun && mapTime && !handoverDue ? timeLabel(mapRun.frames[requestedIndex].validTime) : "wind"}…`}
                   </span>
                   {pendingModel && (
-                    <button
+                    <Button
+                      variant="soft"
+                      size="sm"
                       onClick={() => {
                         modelRequest.current?.abort();
                         // A pick in Layers cancelled: the chart's choice goes
@@ -3358,17 +3360,24 @@ export default function App() {
                       }}
                     >
                       Cancel
-                    </button>
+                    </Button>
                   )}
                   {frameError && !pendingModel && (
-                    <button onClick={() => setRetry((v) => v + 1)}>
+                    <Button
+                      variant="soft"
+                      size="sm"
+                      onClick={() => setRetry((v) => v + 1)}
+                    >
                       Retry
-                    </button>
+                    </Button>
                   )}
                   {(modelError ||
                     modelNotice ||
                     (missingStatus !== null && status === missingStatus)) && (
-                    <button
+                    <Button
+                      variant="quiet"
+                      size="sm"
+                      icon
                       aria-label="Dismiss"
                       onClick={() => {
                         setModelError("");
@@ -3376,8 +3385,8 @@ export default function App() {
                         setMissingSpot(null);
                       }}
                     >
-                      <X size={13} aria-hidden="true" />
-                    </button>
+                      <X size={14} strokeWidth={1.75} aria-hidden="true" />
+                    </Button>
                   )}
                 </div>
               )}
@@ -3390,7 +3399,7 @@ export default function App() {
                   scrub bar's top edge, in their own layout: never a frame
                   behind it (map.css). */}
                   <div className="map-print" data-map-wall>
-                    <InfoPop label="Where our data comes from" wide>
+                    <InfoPop label="Where our data comes from" wide tone="ink">
                       {sources}
                     </InfoPop>
                     {/* The model drawn, by name, and the way to choose

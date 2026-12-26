@@ -6,8 +6,8 @@
  */
 import { Check } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { Button, type ButtonProps } from "../../../ui";
-import { RING, tv } from "../../../ui/tv";
+import { Button, type ButtonProps } from "./Button";
+import { RING, tv } from "./tv";
 
 export const popoverStyles = tv({
   slots: {

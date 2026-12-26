@@ -68,7 +68,7 @@
   padding: 0 12px;
   border: 0;
   border-radius: var(--radius-control);
-  font: 500 14px var(--font-body);
+  font: 500 var(--text-prose) var(--font-body);
   text-align: left;
   color: var(--color-ink-2);
 }
@@ -106,7 +106,7 @@
   overflow-y: auto;
   padding: 24px 32px 32px 20px;
   color: var(--color-ink);
-  font-size: 14.5px;
+  font-size: var(--text-prose);
   line-height: 1.4;
 }
 .mi-main:focus-visible {
@@ -115,13 +115,13 @@
 }
 .mi-main h3 {
   margin: 0 0 6px;
-  font: 600 28px/1.1 var(--font-body);
+  font: 600 var(--text-title) / 1.1 var(--font-body);
   letter-spacing: -0.02em;
 }
 .mi-lede {
   max-width: 58ch;
   margin: 0 0 18px;
-  font-size: 15px;
+  font-size: var(--text-prose);
   color: var(--color-ink-2);
 }
 /* The scale the chart is at, on a quieter line of its own under the lede. */
@@ -137,11 +137,11 @@
   align-items: baseline;
   gap: 2px 10px;
   margin: 28px 0 10px;
-  font: 600 17px/1.3 var(--font-body);
+  font: 600 var(--text-lead) / 1.2 var(--font-body);
   letter-spacing: -0.01em;
 }
 .mi-main h4 small {
-  font: 400 13px var(--font-body);
+  font: 400 var(--text-body) var(--font-body);
   letter-spacing: 0;
   color: var(--color-ink-muted);
 }
@@ -152,7 +152,7 @@
 .mi-main .ip-small {
   max-width: 64ch;
   margin-top: 8px;
-  font-size: 13px;
+  font-size: var(--text-body);
   color: var(--color-ink-muted);
 }
 .mi-main a {
@@ -161,11 +161,11 @@
 .mi-more {
   display: inline-block;
   margin-top: 12px;
-  font: 500 13px var(--font-body);
+  font: 500 var(--text-body) var(--font-body);
   text-underline-offset: 3px;
 }
 .mi-fig {
-  font: 500 13px var(--font-body);
+  font: 500 var(--text-body) var(--font-body);
 }
 
 /* A grid of marks, each beside its name and a line on it. */
@@ -196,11 +196,11 @@
 }
 .mi-keys b {
   display: block;
-  font: 600 14px var(--font-body);
+  font: 600 var(--text-prose) var(--font-body);
 }
 .mi-keys li > span:last-child > span {
   display: block;
-  font-size: 13px;
+  font-size: var(--text-body);
   line-height: 1.3;
   color: var(--color-ink-muted);
 }
@@ -218,7 +218,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 14px;
+  font-size: var(--text-body);
 }
 .mi-legend li {
   display: flex;
@@ -277,11 +277,11 @@
   gap: 4px;
 }
 .mi-eq small {
-  font: 400 12px var(--font-body);
+  font: 400 var(--text-label) var(--font-body);
   color: var(--color-ink-muted);
 }
 .mi-eq .mi-op {
-  font: 400 22px var(--font-body);
+  font: 400 var(--text-lead) var(--font-body);
   color: var(--color-ink-muted);
 }
 .mi-dark {
@@ -311,21 +311,21 @@
 }
 .mi-two figcaption {
   margin-top: 6px;
-  font: 600 13px var(--font-body);
+  font: 600 var(--text-body) var(--font-body);
 }
 .mi-two figcaption small {
   display: block;
-  font: 400 12.5px var(--font-body);
+  font: 400 var(--text-label) var(--font-body);
   color: var(--color-ink-muted);
 }
 .mi-wind-fig {
-  font: 600 30px var(--font-mono);
+  font: 600 var(--text-title) var(--font-mono);
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
 }
 .mi-wind-fig small {
   margin-left: 2px;
-  font: 500 14px var(--font-mono);
+  font: 500 var(--text-prose) var(--font-mono);
   color: var(--color-ink-muted);
 }
 /* A Live wind pill, as the map draws one (src/map.css .obs). */
@@ -338,13 +338,13 @@
   border-radius: var(--radius-mark);
   background: var(--color-buoy);
   color: var(--color-buoy-ink);
-  font: 600 16px/1 var(--font-mono);
+  font: 600 var(--text-input) / 1 var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 .mi-obs sup {
   align-self: flex-start;
   margin: 6px 0 0 1px;
-  font-size: 10px;
+  font-size: var(--text-caption);
   font-weight: 500;
   vertical-align: baseline;
 }
@@ -364,7 +364,7 @@
 .mi-models {
   width: 100%;
   border-collapse: collapse;
-  font: 13px var(--font-body);
+  font: var(--text-body) var(--font-body);
 }
 .mi-models td {
   padding: 7px 4px;
@@ -388,7 +388,7 @@
   text-underline-offset: 3px;
 }
 .mi-models .mi-tag {
-  font: 400 12px var(--font-body);
+  font: 400 var(--text-label) var(--font-body);
   color: var(--color-ink-muted);
 }
 
@@ -409,10 +409,10 @@
   color: var(--color-ink);
 }
 .mi-symbols b {
-  font: 600 14px var(--font-body);
+  font: 600 var(--text-prose) var(--font-body);
 }
 .mi-symbols span {
-  font: 400 12.5px/1.3 var(--font-body);
+  font: 400 var(--text-body) / 1.3 var(--font-body);
   color: var(--color-ink-muted);
 }
 
@@ -430,7 +430,7 @@
 .mi-sources li {
   padding: 9px 0;
   border-bottom: 1px solid var(--color-line);
-  font-size: 14px;
+  font-size: var(--text-body);
   color: var(--color-ink-2);
 }
 .mi-sources .ip-small {
@@ -438,7 +438,7 @@
   padding: 12px 16px;
   border-radius: var(--radius-surface);
   background: var(--color-warn-ground);
-  font-size: 14px;
+  font-size: var(--text-body);
   color: var(--color-ink);
 }
 
@@ -462,12 +462,12 @@
 .mi-main .tints span {
   flex: 1;
   height: 18px;
-  font: 400 10px/18px var(--font-body);
+  font: 400 var(--text-caption) / 18px var(--font-body);
   text-align: center;
   color: var(--color-ink-2);
 }
 .mi-main .k-sat {
-  font: 500 12px var(--font-body);
+  font: 500 var(--text-label) var(--font-body);
 }
 .mi-main .k-sat.is-error {
   color: var(--color-warn);
@@ -515,7 +515,7 @@
   gap: 4px 8px;
   align-items: center;
   margin: 0 0 8px;
-  font-size: 13px;
+  font-size: var(--text-body);
   line-height: 1.2;
 }
 .cur-key dt {
@@ -543,12 +543,12 @@
 }
 /* The tidal depth's key (src/FoilLegend.tsx). */
 .foil-key {
-  font-size: 14px;
+  font-size: var(--text-body);
   line-height: 1.4;
 }
 .foil-key .foil-at {
   margin: 0 0 6px;
-  font: 500 11px var(--font-mono);
+  font: 500 var(--text-caption) var(--font-mono);
   color: var(--color-ink);
 }
 .foil-key .foil-at.is-error {
@@ -598,7 +598,7 @@
   position: relative;
   height: 14px;
   margin: 2px 0 6px;
-  font: 500 10px var(--font-mono);
+  font: 500 var(--text-caption) var(--font-mono);
   color: var(--color-ink-muted);
 }
 .foil-key .fk-ticks span {
@@ -615,11 +615,11 @@
 }
 .foil-key .foil-probe {
   margin: 6px 0 0;
-  font: 500 11px var(--font-mono);
+  font: 500 var(--text-caption) var(--font-mono);
 }
 .foil-key .foil-small {
   margin: 6px 0 0;
-  font-size: 13px;
+  font-size: var(--text-body);
   color: var(--color-ink-muted);
 }
 
@@ -690,7 +690,7 @@
     height: 56px;
     min-height: 56px;
     padding: 6px 8px 4px;
-    font: 500 12px var(--font-body);
+    font: 500 var(--text-label) var(--font-body);
     white-space: nowrap;
   }
   .mi-tab .mi-name {
@@ -703,9 +703,6 @@
     grid-column: 1;
     grid-row: 3;
     padding: 16px 16px max(24px, env(safe-area-inset-bottom));
-  }
-  .mi-main h3 {
-    font-size: 24px;
   }
   .mi-keys {
     grid-template-columns: minmax(0, 1fr);

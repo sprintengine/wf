@@ -30,6 +30,8 @@ does not reach. The dark is not rated.
   stars filled in `sem.color.stars.1` … `sem.color.stars.5` by how many, with
   a faint edge, and the rest of the five outlined in the ink colour (fainter with
   none); no potential, no dots.
+- Faint (`rest="faint"`, the spot page): the stars an hour falls short of as
+  whole stars in `sem.color.line`, in place of dots.
 - Size: 9.5, 10 (the dock), 12 (the default), 14.
 
 ## States

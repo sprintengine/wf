@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { useSiteAuth } from "../../../shared/web/auth";
 import { usePageTitle } from "../../../shared/web/usePageTitle";
 import { Avatar, Button, Empty, Notice, Skeleton } from "../../../ui";
-import { RING, tv } from "../../../ui/tv";
+import { RING_INSIDE, tv } from "../../../ui/tv";
 import type { MentionItem, Message } from "../../shared/types";
 import { useApi } from "../api";
 import { MENTION_PATTERN } from "../../shared/validate";
@@ -27,8 +27,7 @@ export const mentionsStyles = tv({
     row: [
       "group flex items-start gap-3 px-4 py-4 text-ink no-underline transition-colors duration-fast",
       "not-disabled:hover:bg-line max-rail:py-3",
-      RING,
-      "not-disabled:focus-visible:-outline-offset-2",
+      RING_INSIDE,
     ],
     main: "grid min-w-0 flex-1 gap-1",
     line: "m-0 font-body text-prose text-ink-2",

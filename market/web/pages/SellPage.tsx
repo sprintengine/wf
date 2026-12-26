@@ -1,9 +1,9 @@
 import { ArrowLeft, ArrowRight, Camera, X } from "lucide-react";
-import { useEffect, useRef, useState, type DragEvent } from "react";
-import { Button, Heading, Tag } from "../../../ui";
+import { useEffect, useRef, useState } from "react";
+import { Button, FileTile, Heading, Tag } from "../../../ui";
 import { buttonStyles } from "../../../ui/Button";
 import { fieldStyles } from "../../../ui/Field";
-import { RING_WITHIN, tv } from "../../../ui/tv";
+import { tv } from "../../../ui/tv";
 import { ApiRequestError, useApi } from "../api";
 import { useMarketAuth } from "../auth";
 import {
@@ -73,19 +73,8 @@ export const sellStyles = tv({
      * taken stays solid, faded, rather than vanishing into the photograph.
      */
     tool: "shadow-marker disabled:bg-ground",
-    /** The way to add more, in the shape of what it will become: a filled
-     *  tile with no frame, a shade deeper under the pointer or a dragged file. */
-    add: [
-      "relative grid aspect-4/3 cursor-pointer place-items-center overflow-hidden rounded-control",
-      "bg-well p-2",
-      "text-center text-body text-ink-muted transition-colors duration-fast",
-      // A label, not a button, so the site's reset never reaches this hover.
-      "hover:bg-raised hover:text-ink data-over:bg-raised data-over:text-ink",
-      RING_WITHIN,
-    ],
-    addLabel: "flex flex-col items-center gap-1.5",
-    /** The native file input, over the whole tile and invisible on it. */
-    addInput: "absolute inset-0 cursor-pointer opacity-0",
+    /** The way to add more, in the shape of what it will become. */
+    add: "aspect-4/3",
   },
 });
 
@@ -598,8 +587,6 @@ function PhotoUploader({
   onChange: (p: PhotoItem[]) => void;
 }) {
   const api = useApi();
-  const input = useRef<HTMLInputElement>(null);
-  const [over, setOver] = useState(false);
   const latest = useRef(photos);
   latest.current = photos;
   const styles = sellStyles();
@@ -625,9 +612,9 @@ function PhotoUploader({
       ),
     );
 
-  const add = async (files: FileList | File[]) => {
+  const add = async (files: File[]) => {
     const room = LIMITS.photosPerListing - latest.current.length;
-    const picked = Array.from(files).slice(0, Math.max(0, room));
+    const picked = files.slice(0, Math.max(0, room));
     const items: PhotoItem[] = picked.map((file) => ({
       localId: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
       url: URL.createObjectURL(file),
@@ -660,12 +647,6 @@ function PhotoUploader({
     const [item] = next.splice(index, 1);
     next.splice(index + delta, 0, item);
     commit(next);
-  };
-
-  const drop = (e: DragEvent) => {
-    e.preventDefault();
-    setOver(false);
-    if (e.dataTransfer.files.length) void add(e.dataTransfer.files);
   };
 
   return (
@@ -726,33 +707,16 @@ function PhotoUploader({
         </div>
       ))}
       {photos.length < LIMITS.photosPerListing && (
-        <label
+        <FileTile
           className={styles.add()}
-          data-over={over || undefined}
-          onDragOver={(e) => {
-            e.preventDefault();
-            setOver(true);
-          }}
-          onDragLeave={() => setOver(false)}
-          onDrop={drop}
+          accept="image/*"
+          multiple
+          aria-label="Add photos"
+          onFiles={(files) => void add(files)}
         >
-          <input
-            ref={input}
-            className={styles.addInput()}
-            type="file"
-            accept="image/*"
-            multiple
-            aria-label="Add photos"
-            onChange={(e) => {
-              if (e.target.files) void add(e.target.files);
-              e.target.value = "";
-            }}
-          />
-          <span className={styles.addLabel()}>
-            <Camera size={22} strokeWidth={1.5} aria-hidden="true" />
-            <span>Add photos</span>
-          </span>
-        </label>
+          <Camera size={22} strokeWidth={1.5} aria-hidden="true" />
+          <span>Add photos</span>
+        </FileTile>
       )}
     </div>
   );

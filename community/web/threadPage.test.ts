@@ -16,12 +16,13 @@ import {
 import { FOLLOW_CHOICES, followLabel } from "./components/FollowMenu";
 import { Message, type MessageProps } from "./components/Message";
 import { MessageStream } from "./components/MessageStream";
-import { popoverStyles } from "./components/Popover";
+import { buttonStyles } from "../../ui/Button";
+import { chipStyles } from "../../ui/Chip";
+import { popoverStyles } from "../../ui/Popover";
 import {
   ReactionFaces,
   Reactions,
   reactionChips,
-  reactionStyles,
 } from "./components/Reactions";
 import { ThreadHead, ThreadPage } from "./pages/Thread";
 import type { StreamRow, Viewer } from "./thread";
@@ -332,7 +333,7 @@ describe("S6: reactions", () => {
     expect(reactionChips(message())).toEqual([]);
   });
 
-  it("yours is filled in ink, and pressed", () => {
+  it("is the kit's chip: yours is filled, and pressed", () => {
     const markup = html(
       createElement(Reactions, { message: reacted, onReact: noop }),
     );
@@ -340,11 +341,11 @@ describe("S6: reactions", () => {
       (m) => m[0],
     );
     expect(mine).toContain('aria-pressed="true"');
-    for (const name of ["bg-inverse", "text-ink-inverse"])
+    // The fill and the weight say it (the ruling of 2026-12-07).
+    for (const name of ["aria-pressed:bg-line", "aria-pressed:font-semibold"])
       expect(mine).toContain(name);
     expect(theirs).toContain('aria-pressed="false"');
     expect(theirs).toContain("border-line");
-    expect(theirs).not.toMatch(/[\s"]bg-inverse/);
     expect(markup).toContain("12");
   });
 
@@ -431,8 +432,13 @@ describe("S8, S9, S11: the reply slot", () => {
 
   it("what a finger presses is 44px: a person an @ offers, a face, a chip, a menu row", () => {
     expect(composerStyles().match()).toContain("pointer-coarse:min-h-touch");
-    expect(reactionStyles().face()).toContain("pointer-coarse:size-touch");
-    expect(reactionStyles().chip()).toContain("pointer-coarse:min-h-touch");
+    // A face is an icon button and a reaction a chip: the kit's own reach.
+    const face = buttonStyles({ variant: "quiet", size: "sm", icon: true });
+    expect(face).toContain("pointer-coarse:min-h-touch");
+    expect(face).toContain("pointer-coarse:min-w-touch");
+    expect(chipStyles().base()).toContain(
+      "pointer-coarse:before:-inset-y-1.75",
+    );
     expect(popoverStyles().item()).toContain("pointer-coarse:min-h-touch");
   });
 

@@ -15,7 +15,9 @@ filled box, taller.
 
 ## Variants
 
-- None.
+- Message box (`grow` in the kit): one line tall, growing with what is written
+  up to 240px and then scrolling, with a send button beside the words or
+  pictures under them, inside the box.
 
 ## States
 

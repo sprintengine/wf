@@ -30,6 +30,8 @@ import {
   Empty,
   Heading,
   Notice,
+  Popover,
+  PopoverItem,
   Skeleton,
 } from "../../../ui";
 import { tv } from "../../../ui/tv";
@@ -43,7 +45,6 @@ import { Composer, LockedNotice, SignInToReply } from "../components/Composer";
 import { FollowMenu } from "../components/FollowMenu";
 import { Message } from "../components/Message";
 import { MessageStream } from "../components/MessageStream";
-import { Popover, PopoverItem } from "../components/Popover";
 import { SpotCard } from "../components/SpotCard";
 import { LockDialog, ReportDialog } from "../components/ThreadDialogs";
 import { messageSeq, navigate, paths, routed, useLocation } from "../router";

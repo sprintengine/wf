@@ -18,7 +18,6 @@ import { streamStyles } from "./components/MessageStream";
 import { newThreadStyles } from "./components/NewThreadDialog";
 import { notificationRowStyles } from "./components/NotificationRow";
 import { pageHeadStyles } from "./components/PageHead";
-import { popoverStyles } from "./components/Popover";
 import { reactionStyles } from "./components/Reactions";
 import { spotCardStyles } from "./components/SpotCard";
 import { tagPillsStyles } from "./components/TagPills";
@@ -61,7 +60,6 @@ const RECIPES = {
   notificationRowStyles,
   notificationsStyles,
   pageHeadStyles,
-  popoverStyles,
   profileStyles,
   railStyles,
   reactionStyles,

@@ -8,17 +8,10 @@
  * set heavier: it says where this reply is going.
  */
 import { AtSign, Image as ImageIcon, Lock, LogIn, Send, X } from "lucide-react";
-import {
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type ChangeEvent,
-  type KeyboardEvent,
-} from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { useSiteAuth } from "../../../shared/web/auth";
-import { Avatar, Button } from "../../../ui";
-import { HOVER, NO_RING, RING_WITHIN, tv } from "../../../ui/tv";
+import { Avatar, Button, FileButton, TextArea } from "../../../ui";
+import { HOVER, tv } from "../../../ui/tv";
 import { LIMITS, type Member, type Message } from "../../shared/types";
 import {
   applyMention,
@@ -38,15 +31,6 @@ export const composerStyles = tv({
     replyingLabel: "shrink-0",
     replyingName: "shrink-0 font-semibold text-ink",
     replyingLine: "min-w-0 flex-1 truncate",
-    // The field: filled, as the kit's fields are, with the soft ring on focus.
-    box: ["grid gap-2 rounded-control bg-sunken px-3.5 py-2.5", RING_WITHIN],
-    input: [
-      "field-sizing-content max-h-60 min-h-control-md w-full resize-none border-0 bg-transparent p-0",
-      // The input step everywhere: under 16px a focused field makes a phone
-      // zoom the page, and a reply is easier written at the size it is read.
-      "font-body text-input leading-normal text-ink placeholder:text-ink-muted placeholder:opacity-100",
-      NO_RING,
-    ],
     photos: "m-0 flex list-none flex-wrap gap-2 p-0",
     // A thumbnail: a control's corner, the picture cut to it.
     photo: "relative size-18 overflow-hidden rounded-control bg-ground",
@@ -58,7 +42,6 @@ export const composerStyles = tv({
     error: "m-0 text-body text-warn",
     bar: "flex items-center gap-0.5",
     send: "ml-auto",
-    hiddenInput: "hidden",
     // The people an @ offers, over the field: the kit's floating card,
     // padded clear of its corner.
     matches:
@@ -125,7 +108,6 @@ export function Composer({
   const styles = composerStyles();
   const desktop = useDesktop();
   const field = useRef<HTMLTextAreaElement>(null);
-  const files = useRef<HTMLInputElement>(null);
   const nextId = useRef(0);
   const listId = useId();
   const [text, setText] = useState("");
@@ -228,10 +210,8 @@ export function Composer({
     }
   };
 
-  const attach = (event: ChangeEvent<HTMLInputElement>) => {
+  const attach = (chosen: File[]) => {
     const room = LIMITS.photosPerMessage - photos.length;
-    const chosen = [...(event.target.files ?? [])];
-    event.target.value = "";
     if (chosen.length > room)
       setError(`Attach ${LIMITS.photosPerMessage} photos or fewer.`);
     else setError(null);
@@ -337,90 +317,82 @@ export function Composer({
           </Button>
         </div>
       )}
-      <div className={styles.box()}>
-        <textarea
-          ref={field}
-          className={styles.input()}
-          rows={1}
-          maxLength={LIMITS.bodyMax}
-          placeholder={
-            replyingTo
-              ? `Reply to ${replyingTo.author.displayName}…`
-              : "Reply to the thread…"
-          }
-          aria-label="Your reply"
-          aria-autocomplete="list"
-          aria-controls={matches.length ? listId : undefined}
-          aria-activedescendant={active ? `${listId}-${active.id}` : undefined}
-          value={text}
-          // Not disabled, which would drop the focus a sent reply keeps.
-          readOnly={busy}
-          onChange={(event) => {
-            setText(event.target.value);
-            setCaret(event.target.selectionStart);
-            setRow(0);
-            setDismissed(null);
-          }}
-          onSelect={(event) => setCaret(event.currentTarget.selectionStart)}
-          onKeyDown={onKeyDown}
-        />
-        {photos.length > 0 && (
-          <ul className={styles.photos()} aria-label="Photos to send">
-            {photos.map((photo, i) => (
-              <li
-                key={photo.id}
-                className={styles.photo({
-                  className: photo.key ? undefined : styles.photoBusy(),
-                })}
-                aria-busy={!photo.key || undefined}
-              >
-                {photo.previewUrl && (
-                  <img
-                    className={styles.photoImage()}
-                    src={photo.previewUrl}
-                    alt=""
-                  />
-                )}
-                <Button
-                  size="sm"
-                  icon
-                  className={styles.photoRemove()}
-                  aria-label={`Remove photo ${i + 1}`}
-                  onClick={() => detach(photo)}
+      <TextArea
+        ref={field}
+        grow
+        rows={1}
+        maxLength={LIMITS.bodyMax}
+        placeholder={
+          replyingTo
+            ? `Reply to ${replyingTo.author.displayName}…`
+            : "Reply to the thread…"
+        }
+        aria-label="Your reply"
+        aria-autocomplete="list"
+        aria-controls={matches.length ? listId : undefined}
+        aria-activedescendant={active ? `${listId}-${active.id}` : undefined}
+        value={text}
+        // Not disabled, which would drop the focus a sent reply keeps.
+        readOnly={busy}
+        onChange={(event) => {
+          setText(event.target.value);
+          setCaret(event.target.selectionStart);
+          setRow(0);
+          setDismissed(null);
+        }}
+        onSelect={(event) => setCaret(event.currentTarget.selectionStart)}
+        onKeyDown={onKeyDown}
+        under={
+          photos.length > 0 && (
+            <ul className={styles.photos()} aria-label="Photos to send">
+              {photos.map((photo, i) => (
+                <li
+                  key={photo.id}
+                  className={styles.photo({
+                    className: photo.key ? undefined : styles.photoBusy(),
+                  })}
+                  aria-busy={!photo.key || undefined}
                 >
-                  <X size={13} strokeWidth={1.75} aria-hidden="true" />
-                </Button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+                  {photo.previewUrl && (
+                    <img
+                      className={styles.photoImage()}
+                      src={photo.previewUrl}
+                      alt=""
+                    />
+                  )}
+                  <Button
+                    size="sm"
+                    icon
+                    className={styles.photoRemove()}
+                    aria-label={`Remove photo ${i + 1}`}
+                    onClick={() => detach(photo)}
+                  >
+                    <X size={13} strokeWidth={1.75} aria-hidden="true" />
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      />
       {error && (
         <p className={styles.error()} role="alert">
           {error}
         </p>
       )}
       <div className={styles.bar()}>
-        <input
-          ref={files}
-          className={styles.hiddenInput()}
-          type="file"
-          accept="image/*"
-          multiple
-          tabIndex={-1}
-          aria-hidden="true"
-          onChange={attach}
-        />
-        <Button
+        <FileButton
           variant="quiet"
           size="sm"
           icon
+          accept="image/*"
+          multiple
           aria-label="Add photos"
           disabled={busy || photos.length >= LIMITS.photosPerMessage}
-          onClick={() => files.current?.click()}
+          onFiles={attach}
         >
           <ImageIcon size={16} strokeWidth={1.75} aria-hidden="true" />
-        </Button>
+        </FileButton>
         <Button
           variant="quiet"
           size="sm"

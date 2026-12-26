@@ -4,36 +4,16 @@
  * refuses anything outside it.
  */
 import { SmilePlus } from "lucide-react";
-import { RING, tv } from "../../../ui/tv";
+import { Button, Chip, Popover } from "../../../ui";
+import { tv } from "../../../ui/tv";
 import { REACTIONS, type Message, type Reaction } from "../../shared/types";
-import { Popover } from "./Popover";
 
 export const reactionStyles = tv({
   slots: {
-    base: "flex flex-wrap items-center gap-1",
-    // An outlined capsule, as the kit's outlined button is, so it reads on the
-    // opening post's soft card and on the ground alike: the face, then its
-    // count.
-    chip: [
-      "inline-flex h-7 cursor-pointer items-center gap-1 rounded-full border border-line bg-transparent px-2",
-      "font-body text-label font-semibold text-ink-2 tabular-nums transition-colors duration-fast",
-      "not-disabled:hover:bg-line pointer-coarse:min-h-touch pointer-coarse:px-3",
-      RING,
-    ],
-    face: [
-      "grid size-control-sm cursor-pointer place-items-center rounded-full text-prose",
-      "not-disabled:hover:bg-sunken pointer-coarse:size-touch",
-      RING,
-    ],
-  },
-  variants: {
-    // Yours: filled in ink, as a pressed chip is, and said with aria-pressed.
-    mine: {
-      true: {
-        chip: "border-transparent bg-inverse text-ink-inverse not-disabled:hover:bg-inverse",
-        face: "bg-sunken ring-1 ring-line-strong",
-      },
-    },
+    base: "flex flex-wrap items-center gap-1.5",
+    count: "tabular-nums",
+    // A face is read as a picture: a step up from a button's words.
+    face: "text-prose",
   },
 });
 
@@ -70,17 +50,17 @@ export function Reactions({
   return (
     <div className={styles.base({ className })}>
       {chips.map(({ emoji, count, mine }) => (
-        <button
+        <Chip
           key={emoji}
-          type="button"
-          className={reactionStyles({ mine }).chip()}
-          aria-pressed={mine}
+          pressed={mine}
           aria-label={`${emoji} ${count}, ${mine ? "take yours off" : "add yours"}`}
           onClick={() => onReact(emoji, !mine)}
         >
           <span aria-hidden="true">{emoji}</span>
-          <span aria-hidden="true">{count}</span>
-        </button>
+          <span aria-hidden="true" className={styles.count()}>
+            {count}
+          </span>
+        </Chip>
       ))}
       {picker && (
         <ReactionPicker mine={message.myReactions ?? []} onReact={onReact} />
@@ -105,16 +85,18 @@ export function ReactionFaces({
   return REACTIONS.map((emoji) => {
     const on = mine.includes(emoji);
     return (
-      <button
+      <Button
         key={emoji}
-        type="button"
-        className={reactionStyles({ mine: on }).face()}
-        aria-pressed={on}
+        variant="quiet"
+        size="sm"
+        icon
+        className={reactionStyles().face()}
+        pressed={on}
         aria-label={emoji}
         onClick={() => onReact(emoji, !on)}
       >
         {emoji}
-      </button>
+      </Button>
     );
   });
 }

@@ -113,8 +113,9 @@ Two buttons, with you in between. Both are *Actions → Release → Run workflow
      project's `staging` branch, pointed at `STAGING_FORECAST_BASE_URL`, and the
      smoke suite runs against `STAGING_SITE_URL`.
      The build carries `_worker.js` (mcp/pages/worker.ts) and `_routes.json`,
-     so Pages itself answers the MCP endpoint at `/api/mcp`, reading the same
-     data as the map, and serves the map, the spot index, the spot pages,
+     so Pages itself answers the MCP endpoint at `/api/mcp` and the watch
+     forecast under `/api/watch` (mcp/api/watch.ts), reading the same data as
+     the map, and serves the map, the spot index, the spot pages,
      `/stars` and `/ai` under their own title, description and crawlable text
      (mcp/pages/head.ts, mcp/pages/document.ts). `/spots` redirects to `/`.
      `/market` and `/community` stay the app and are kept out of search.

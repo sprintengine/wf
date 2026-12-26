@@ -54,28 +54,23 @@ module Forecast {
         return left;
     }
 
-    //! "Today 14:00", or "Sun 14:00".
+    //! "14:00" for today, or "Sun 14:00".
     function when(seconds as Number) as String {
         var its = day(seconds);
-        return (its.equals(day(Time.now().value())) ? "Today" : its) + " " + clock(seconds);
+        // By the date, since an old forecast can be from this day last week.
+        var since = seconds - Time.today().value();
+        return (since >= 0 && its.equals(day(Time.now().value())) ? "" : its + " ") + clock(seconds);
     }
 
-    //! "Sun". A forecast covers two days, so no two of its days share a name.
+    //! "Today", or "Sunday".
+    function dayName(seconds as Number) as String {
+        return seconds >= Time.today().value() && day(seconds).equals(day(Time.now().value())) ? "Today"
+            : Gregorian.info(new Time.Moment(seconds), Time.FORMAT_LONG).day_of_week as String;
+    }
+
+    //! "Sun". A forecast covers three days, so no two of its days share a name.
     function day(seconds as Number) as String {
         return Gregorian.info(new Time.Moment(seconds), Time.FORMAT_MEDIUM).day_of_week as String;
-    }
-
-    //! Which way the tide is going at a time, from the high and low waters
-    //! round it, or null where the spot has none.
-    function tide(tides as Array<Dictionary>, seconds as Number) as String? {
-        for (var i = 0; i < tides.size(); i++) {
-            if (number(tides[i], "t") > seconds) {
-                return tides[i]["high"] == true ? "tide rising" : "tide falling";
-            }
-        }
-        // After the last one, it goes the other way.
-        return tides.size() == 0 ? null
-            : tides[tides.size() - 1]["high"] == true ? "tide falling" : "tide rising";
     }
 
     function clock(seconds as Number) as String {
@@ -83,9 +78,9 @@ module Forecast {
         return time.hour.format("%02d") + ":" + time.min.format("%02d");
     }
 
-    //! "17g28 kn".
+    //! "17g28", in the rider's units.
     function wind(row as Dictionary) as String {
-        var gust = row["gust"] != null ? "g" + number(row, "gust") : "";
-        return number(row, "wind").toString() + gust + " kn";
+        var gust = row["gust"] != null ? "g" + Units.wind(number(row, "gust")) : "";
+        return Units.wind(number(row, "wind")) + gust;
     }
 }

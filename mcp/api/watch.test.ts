@@ -14,8 +14,8 @@ import {
 // Early on a day the fixtures' models reach, so that daylight lies ahead.
 const NOW = FIXTURE_NOW - 12 * 3600000;
 
-function harness(source = fixtureSource()) {
-  const deps = { source, now: () => NOW };
+function harness(source = fixtureSource(), at = NOW) {
+  const deps = { source, now: () => at };
   const app = new Hono();
   app.route("/api/watch", createWatchRouter(deps));
   app.route("/api/mcp", createMcpRouter(deps));
@@ -48,24 +48,33 @@ describe("the nearby spots", () => {
     expect(res.status).toBe(200);
     const text = await res.text();
     const nearby = JSON.parse(text) as WatchNearby;
+    expect(nearby.days).toHaveLength(3);
+    const today = nearby.days[0];
     const found = await tool("find_wind", {
       near: { lat: 53.35, lon: -6.26 },
       max_km: NEARBY_MAX_KM,
-      hours: 48,
+      hours: Math.ceil((nearby.days[1].from - today.from) / 3600),
       limit: NEARBY_LIMIT,
     });
-    expect(nearby.spots.length).toBeGreaterThan(0);
-    expect(nearby.spots.map((s) => [s.id, s.stars, s.shore])).toEqual(
+    expect(today.spots.length).toBeGreaterThan(0);
+    expect(today.spots.map((s) => [s.id, s.stars])).toEqual(
       found.spots.map(
-        (s: {
-          spot: { id: string };
-          best_window: { stars: number; shore: string | null };
-        }) => [s.spot.id, s.best_window.stars, s.best_window.shore],
+        (s: { spot: { id: string }; best_window: { stars: number } }) => [
+          s.spot.id,
+          s.best_window.stars,
+        ],
       ),
     );
+    expect(today.spots.some((s) => s.sky !== null)).toBe(true);
+    // Every window is inside its own day's light.
+    for (const day of nearby.days)
+      for (const s of day.spots) {
+        expect(s.from).toBeGreaterThanOrEqual(day.from);
+        expect(s.to).toBeLessThanOrEqual(day.to);
+      }
     expect(nearby.searched).toBe(found.searched_spots);
     // A glance has 32 KB for everything.
-    expect(text.length).toBeLessThan(1500);
+    expect(text.length).toBeLessThan(3000);
   });
 
   it("round the place to about a kilometre and are never cached", async () => {
@@ -118,17 +127,30 @@ describe("the nearby spots", () => {
       return (await (await get(path)).json()) as WatchNearby;
     };
     const yellow = await under("yellow");
-    expect(yellow.withheld).toBe(false);
-    expect(yellow.spots.some((s) => s.notice)).toBe(true);
+    expect(yellow.days[0].withheld).toBe(false);
+    expect(yellow.days[0].spots.length).toBeGreaterThan(0);
     const orange = await under("orange");
-    expect(orange).toMatchObject({ withheld: true, spots: [] });
+    expect(orange.days[0]).toMatchObject({ withheld: true, spots: [] });
     expect(orange.searched).toBeGreaterThan(0);
   });
 
   it("tell no spots in range from no wind", async () => {
     const { get } = harness();
     const res = await get("/nearby?lat=40&lon=-20");
-    expect(await res.json()).toMatchObject({ searched: 0, spots: [] });
+    expect(await res.json()).toMatchObject({
+      searched: 0,
+      days: [{ spots: [] }, { spots: [] }, { spots: [] }],
+    });
+  });
+
+  it("start with tomorrow once today's light has gone", async () => {
+    const late = Date.parse(
+      `${new Date(NOW).toISOString().slice(0, 10)}T22:30:00Z`,
+    );
+    const { get } = harness(fixtureSource(), late);
+    const res = await get("/nearby?lat=53.35&lon=-6.26");
+    const { days } = (await res.json()) as WatchNearby;
+    expect(days[0].from * 1000).toBeGreaterThan(late);
   });
 
   it("refuse a place that is not one", async () => {
@@ -147,7 +169,7 @@ describe("one spot", () => {
     const spot = JSON.parse(text) as WatchSpot;
     const forecast = await tool("get_spot_forecast", {
       spot: "dollymount",
-      hours: 48,
+      hours: 72,
       step_hours: 1,
     });
     const light = forecast.hours.filter(
@@ -155,22 +177,38 @@ describe("one spot", () => {
     );
     expect(spot.hours.length).toBeGreaterThan(0);
     expect(spot.hours.map((h) => [h.t, h.stars, h.sky])).toEqual(
-      light.map(
-        (h: {
-          time: string;
-          rating: { stars: number } | null;
-          weather: { sky: string } | null;
-        }) => [
-          Date.parse(h.time) / 1000,
-          h.rating?.stars ?? null,
-          h.weather?.sky ?? null,
-        ],
-      ),
+      light
+        .slice(0, spot.hours.length)
+        .map(
+          (h: {
+            time: string;
+            rating: { stars: number } | null;
+            weather: { sky: string } | null;
+          }) => [
+            Date.parse(h.time) / 1000,
+            h.rating?.stars ?? null,
+            h.weather?.sky ?? null,
+          ],
+        ),
     );
-    expect(spot.hours.some((h) => h.waves !== null && h.air !== null)).toBe(
-      true,
-    );
+    const seas = spot.hours.flatMap((h) => h.sea ?? []);
+    expect(seas.length).toBeGreaterThan(0);
+    for (const sea of seas) {
+      expect(sea.high).toBeGreaterThan(sea.low);
+      expect(sea.stars).toBeLessThanOrEqual(5);
+    }
+    expect(spot.hours.some((h) => h.air !== null)).toBe(true);
     expect(text.length).toBeLessThan(6000);
+  });
+
+  it("has no waves on water that the open sea's do not reach", async () => {
+    // The spot's year, which leaves the waves out only there.
+    const { get } = harness(
+      fixtureSource({ "climate/dollymount.json": { id: "dollymount" } }),
+    );
+    const spot = (await (await get("/spots/dollymount")).json()) as WatchSpot;
+    expect(spot.hours.length).toBeGreaterThan(0);
+    expect(spot.hours.every((h) => h.sea === null)).toBe(true);
   });
 
   it("answers 404 for a spot that does not exist", async () => {

@@ -1,8 +1,17 @@
 # The watch app
 
 wingfoil.ie on a Garmin watch: the spots near you ranked by their stars, each
-spot's hours, and a glance with the best spot near you. An hour shows its stars,
-its wind, its waves, its weather and which way the tide is going.
+spot's hours, and a glance with the best spot near you. Each list is one day's:
+its last row opens the next day, and the back button returns. An hour shows its
+weather, its wind with the wind's stars in pink, and its waves with the wave
+stars in green. The round window in the corner fills with the tide, behind an
+arrow that points up as it comes in.
+
+The wind is in knots and the waves are in feet. "Units", at the end of the list
+of spots, changes either of them.
+
+The weather and wave icons in `resources/icons` are copies of the site's own
+glyphs (`shared/web/glyphSet.ts`), in its dark theme's colours.
 
 The forecast comes from `/api/watch` ([`mcp/api/watch.ts`](../mcp/api/watch.ts)),
 through the phone. The watch rounds its place to about a kilometre before it

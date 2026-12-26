@@ -6,6 +6,9 @@ import Toybox.Math;
 (:glance)
 module Paint {
     const PINK = 0xFF5AAE;
+    //! The wave stars' green, as pink is the wind's.
+    const GREEN = 0x93C96A;
+    const SEA = 0x1F6F9F;
     const ALARM = 0xFF7D70;
     const QUIET = 0xAAAAB4;
     //! Where a line starts, as a share of the width: clear of the round edge.
@@ -29,8 +32,8 @@ module Paint {
     }
 
     //! A row of stars from `left`, centred on `y`.
-    function stars(dc as Graphics.Dc, left as Numeric, y as Numeric, r as Numeric, count as Number) as Void {
-        dc.setColor(PINK, Graphics.COLOR_TRANSPARENT);
+    function stars(dc as Graphics.Dc, left as Numeric, y as Numeric, r as Numeric, count as Number, colour as Number) as Void {
+        dc.setColor(colour, Graphics.COLOR_TRANSPARENT);
         for (var i = 0; i < count; i++) {
             star(dc, left + r * 1.2 + i * r * 2.4, y, r);
         }
@@ -55,15 +58,13 @@ module Paint {
         dc.fillPolygon(turned);
     }
 
-    //! The wind from `x`: its speed, its gust, and its arrow. It returns where
-    //! the next words can start.
-    function wind(dc as Graphics.Dc, x as Numeric, y as Numeric, font as Graphics.FontDefinition, row as Dictionary) as Numeric {
+    //! The wind from `x`: its arrow, its speed and its gust. The words start
+    //! `after` along. It returns where they end.
+    function wind(dc as Graphics.Dc, x as Numeric, y as Numeric, font as Graphics.FontDefinition, row as Dictionary, after as Numeric) as Numeric {
         var words = Forecast.wind(row);
-        var r = dc.getFontHeight(font) * 0.4;
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(x, y, font, words, LEFT);
-        var middle = x + dc.getTextWidthInPixels(words, font) + r * 2;
-        arrow(dc, middle, y, r, row["dir"] as String);
-        return middle + r * 2;
+        arrow(dc, x + after * 0.42, y, dc.getFontHeight(font) * 0.4, row["dir"] as String);
+        dc.drawText(x + after, y, font, words, LEFT);
+        return x + after + dc.getTextWidthInPixels(words, font);
     }
 }

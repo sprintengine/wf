@@ -9,6 +9,7 @@ import {
   isOldFinderPath,
   isMarketPath,
   isSpotPath,
+  isTrackPath,
 } from "../force5/src/siteNav";
 
 /**
@@ -44,6 +45,7 @@ describe("the SPA fallback", () => {
           isCommunityPath(path) ||
           isAiPath(path) ||
           isSpotPath(path) ||
+          isTrackPath(path) ||
           isOldFinderPath(path),
         from,
       ).toBe(true);

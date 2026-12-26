@@ -67,9 +67,9 @@ module Forecast {
         return time.hour.format("%02d") + ":" + time.min.format("%02d");
     }
 
-    //! "17g28 kn WSW".
+    //! "17g28 kn".
     function wind(row as Dictionary) as String {
         var gust = row["gust"] != null ? "g" + number(row, "gust") : "";
-        return number(row, "wind").toString() + gust + " kn " + (row["dir"] as String);
+        return number(row, "wind").toString() + gust + " kn";
     }
 }

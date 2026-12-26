@@ -87,6 +87,12 @@ import {
 } from "../../force5/src/presentWeather.js";
 import type { ForecastSource } from "./httpSource.js";
 import {
+  SHELTERED_NOTE,
+  isSheltered,
+  rateWaves,
+  type WaveRatingFields,
+} from "./waves.js";
+import {
   NOT_RATED,
   bestDirections,
   hourStars,
@@ -939,7 +945,7 @@ export function lightAt(spot: RidingSpot, time: number): Light {
 }
 
 /** First light, sunrise, sunset and last light of an Irish day ("2026-10-25"). */
-export function daySun(spot: RidingSpot, date: string) {
+export function daySun(spot: Pick<RidingSpot, "lat" | "lon">, date: string) {
   // An Irish day's light all falls inside the UTC day of the same date.
   const sun = sunTimes(spot.lat, spot.lon, new Date(`${date}T12:00:00Z`));
   const ms = (value: Date | null) => (value ? value.getTime() : null);
@@ -1365,7 +1371,7 @@ export interface ModelWaves {
    */
   parts?: Partial<Record<PartitionKey, WavePart>>;
 }
-export interface HourWaves {
+export interface HourWaves extends Partial<WaveRatingFields> {
   height_m: number | null;
   period_s: number | null;
   direction_deg: number | null;
@@ -1870,6 +1876,7 @@ export interface ForecastHour {
    * null where a beach's facing is unknown.
    */
   shore?: SpotShore | null;
+  /** Null where no wave model reaches the hour, or none of its waves the spot. */
   waves?: HourWaves | null;
   weather?: HourWeather | null;
   /** Where an ensemble reaches the spot: the spread of its members. */
@@ -1922,6 +1929,8 @@ export interface SpotForecast {
   shore_type?: ShoreType;
   /** What the shore type means for the stars and the offshore filter, where it is not a beach. */
   shore_note?: string;
+  /** Why no hour has waves, on sheltered water. Only where `rateWaves` was asked for. */
+  waves_note?: string;
   /** The other spots within NEARBY_KM: often the same beach or water. */
   nearby?: NearbySpot[];
   /**
@@ -2023,7 +2032,21 @@ export const UNITS = {
     "and if the gust gets fewer stars than the mean wind, the hour gets the gust's stars. " +
     GUST_FACTOR_RULE,
   direction: "degrees the wind or waves come FROM (0 = north)",
-  waves: "metres (significant height), seconds (peak period)",
+  waves:
+    "`height_m`, `period_s` and `direction_deg` are the whole sea out from the " +
+    "beach: significant height in metres, peak period in seconds. " +
+    "`face_min_m` to `face_max_m` is how high the wave stands on the beach " +
+    "when it breaks, and `face_ft` is the same in feet, as the spot page " +
+    "gives it. It is an estimate for an open beach: a reef, a sandbank and " +
+    "the tide change it. `wave_stars` (0–5) say how good the waves are and " +
+    "nothing about the wind; `wave_potential` is the stars before the wind. " +
+    "Both come only between sunrise and sunset. `wave_reasons` say why: " +
+    "chop (a period under 6 s), too-small, small, sheltered (the swell runs " +
+    "past the beach), angled, glassy, clean, strong-offshore (the wind adds " +
+    "nothing) or messy (an onshore wind). Where the model splits the sea, each " +
+    "swell and the wind sea is rated on its own, and `rated_swell` is the one " +
+    "with the most stars, which the face is of. `waves` is null on sheltered " +
+    "water (`waves_note`) and where no wave model reaches the hour",
   temperature: "°C",
   rain:
     "mm: the weather model's own total over the `rain_interval_hours` " +
@@ -2117,12 +2140,17 @@ export async function spotForecast(
     from?: StarsFrom;
     /** Rate every hour for this rider, as the spot page does, and pick each day's best window. */
     rider?: Rider;
+    /**
+     * Give every hour's waves their face and their stars, as the spot page
+     * does, and no waves on sheltered water (./waves.ts).
+     */
+    rateWaves?: boolean;
   },
 ): Promise<SpotForecast> {
   // Only the one square that holds the spot is read, of each model.
   const square = [spotSquare(spot.lat, spot.lon)];
-  const [wind, waves, weather, tides, sea, warned, notices] = await Promise.all(
-    [
+  const [wind, waves, weather, tides, sea, warned, notices, sheltered] =
+    await Promise.all([
       loadWind(source, options.now, square),
       loadWaves(source, options.now, square),
       loadWeather(source, options.now, square),
@@ -2130,16 +2158,19 @@ export async function spotForecast(
       spotSea(source, spot.id),
       loadWarnings(source),
       loadWaterQuality(source),
-    ],
-  );
+      options.rateWaves ? isSheltered(source, spot.id) : false,
+    ]);
   const warnings = placeWarnings(warned, spot, options.now);
   const water = spotWaterQuality(notices, spot.id, options.now);
   const { lines, outside } = spotWindLines(wind.loaded, spot.id);
   const memberLines = spotMemberLines(wind.loaded, spot.id);
-  const waveSource = handedSource(waves.loaded, spot.id, ["swh"]);
-  const waveModels = options.perModel
-    ? waveModelSteps(waves.loaded, spot.id)
-    : [];
+  const waveSource = sheltered
+    ? null
+    : handedSource(waves.loaded, spot.id, ["swh"]);
+  const waveModels =
+    options.perModel || options.rateWaves
+      ? waveModelSteps(waves.loaded, spot.id)
+      : [];
   const sky = spotSky(weather.loaded, spot.id);
   const weatherSource = sky?.source ?? null;
   const facing = shoreFacing(spot.id);
@@ -2160,8 +2191,26 @@ export async function spotForecast(
       shore: kind === "on-water" ? "on-water" : shoreOf(facing, wind),
     };
     if (waveSource) hour.waves = hourWaves(waveSource, time);
-    if (hour.waves && waveModels.length)
-      hour.waves.by_model = hourWaveModels(waveModels, time);
+    else if (sheltered) hour.waves = null;
+    if (hour.waves && waveModels.length) {
+      const models = hourWaveModels(waveModels, time);
+      if (options.rateWaves) {
+        // The whole sea and its parts are both the first model's, as on the
+        // spot page. At a handover the nearest step can be the next model's.
+        const lead = Object.values(models)[0];
+        if (lead)
+          hour.waves = {
+            height_m: lead.height_m,
+            period_s: lead.period_s,
+            direction_deg: lead.direction_deg,
+          };
+        Object.assign(
+          hour.waves,
+          rateWaves(hour.waves, lead?.parts, wind, hour.daylight, facing),
+        );
+      }
+      if (options.perModel) hour.waves.by_model = models;
+    }
     if (weatherSource) {
       hour.weather = hourWeather(weatherSource, time, rain[row]);
       // The mean wind the hour is rated on, never the gust.
@@ -2214,6 +2263,7 @@ export async function spotForecast(
     shore_facing_deg: facing,
     shore_type: kind,
     ...(note && { shore_note: note }),
+    ...(sheltered && { waves_note: SHELTERED_NOTE }),
     best_directions: bestDirections(facing),
     ...(options.rider && { rider: riderUsed(options.rider) }),
     ...(best && { best_windows: best }),

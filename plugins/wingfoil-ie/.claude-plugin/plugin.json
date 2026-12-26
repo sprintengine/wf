@@ -1,7 +1,7 @@
 {
   "name": "wingfoil-ie",
   "displayName": "wingfoil.ie",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Wind, wave and tide forecasts for wing foiling spots in Ireland: ask where and when it will be good, and how sure the forecast is.",
   "author": {
     "name": "wingfoil.ie",

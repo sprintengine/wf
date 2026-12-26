@@ -105,6 +105,14 @@ export function isSpotPath(pathname: string): boolean {
   return SPOT_PATH.test(pathname);
 }
 
+/** `/track`, a rider's own session on the chart: a bundle of its own. */
+export const TRACK_HREF = "/track";
+const TRACK_PATH = /^\/track(\/|$)/;
+
+export function isTrackPath(pathname: string): boolean {
+  return TRACK_PATH.test(pathname);
+}
+
 /**
  * The spot finder, the home page: the rider's riding places as cards, the
  * best of their week first, each with today hour by hour and the next five
@@ -349,6 +357,7 @@ export const OWN_BUNDLE_PATHS: readonly RegExp[] = [
   COMMUNITY_PATH,
   AI_PATH,
   SPOT_PATH,
+  TRACK_PATH,
 ];
 
 /**
@@ -462,4 +471,5 @@ export const APP_ROUTES: readonly string[] = [
   "/spot",
   STARS_HREF,
   OLD_FINDER_HREF,
+  TRACK_HREF,
 ];

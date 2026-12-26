@@ -43,3 +43,5 @@
 /stars/*        /  200
 /spots          /  200
 /spots/*        /  200
+/track          /  200
+/track/*        /  200

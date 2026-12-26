@@ -1,6 +1,7 @@
 /**
  * The HTTP surface. The marketplace lives under /api/market, the community
- * under /api/community, the forecast for AI assistants under /api/mcp, Gust
+ * under /api/community, the forecast for AI assistants under /api/mcp and for
+ * a watch under /api/watch, Gust
  * the in-app companion under /api/companion, the app's star-condition
  * alerts under /api/alerts and the site's own routes (/api/me) beside them, so
  * the same routes work behind a same-origin proxy in development and on their
@@ -35,6 +36,7 @@ import {
   type CompanionDeps,
 } from "../../../companion/api/router.js";
 import { createMcpRouter } from "../../../mcp/api/server.js";
+import { createWatchRouter } from "../../../mcp/api/watch.js";
 import type { ForecastSource } from "../../../mcp/api/source.js";
 import {
   blockSuspended,
@@ -598,8 +600,10 @@ export function createApp(deps: AppDeps) {
       limiter: deps.limiter,
     }),
   );
-  if (deps.forecast)
+  if (deps.forecast) {
     app.route("/api/mcp", createMcpRouter({ source: deps.forecast }));
+    app.route("/api/watch", createWatchRouter({ source: deps.forecast }));
+  }
   app.route(
     "/api/companion",
     createCompanionRouter({

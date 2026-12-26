@@ -48,8 +48,8 @@
 // stars between them, where the wind took one off, are outlined; a wind that
 // adds one lifts the stars over the potential.
 
-import { shoreAngle } from "./stars";
-import { apart, faceFeet, faceHeight, type Sea } from "./waveFace";
+import { shoreAngle } from "./stars.js";
+import { apart, faceFeet, faceHeight, seaFace, type Sea } from "./waveFace.js";
 
 /** One hour's sea at a spot, and the wind over it. */
 export interface WaveHour {
@@ -180,13 +180,19 @@ function seaStars(sea: Sea, hour: WaveHour): WaveRating | null {
   };
 }
 
-/** Whether rating `a` beats `b`: more stars, then more potential. */
-const beats = (a: WaveRating, b: WaveRating) =>
-  a.stars > b.stars || (a.stars === b.stars && a.potential > b.potential);
+/**
+ * Whether rating `a` beats `b`: more stars, then more potential, then the
+ * taller face, so that a small swell never stands for a big sea beside it.
+ */
+function beats(a: WaveRating, b: WaveRating, facing: number | null): boolean {
+  if (a.stars !== b.stars) return a.stars > b.stars;
+  if (a.potential !== b.potential) return a.potential > b.potential;
+  return seaFace(a.sea, facing).height > seaFace(b.sea, facing).height;
+}
 
 /**
  * An hour's wave stars: the best of its parts that have a period, each rated
- * on its own (on a tie, the first); where none has, the whole sea's. Null
+ * on its own (on a tie, the taller face); where none has, the whole sea's. Null
  * where the whole sea has no period either. A spot that the open sea's waves
  * do not reach has no sea, and no rating.
  */
@@ -194,7 +200,7 @@ export function waveStars(hour: WaveHour): WaveRating | null {
   let best: WaveRating | null = null;
   for (const part of hour.parts ?? []) {
     const rated = seaStars(part, hour);
-    if (rated && (!best || beats(rated, best))) best = rated;
+    if (rated && (!best || beats(rated, best, hour.facing))) best = rated;
   }
   return best ?? seaStars(hour, hour);
 }

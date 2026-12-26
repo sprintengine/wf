@@ -7,11 +7,7 @@
  *
  * Never imports Node, so the browser can load it.
  */
-import {
-  SPOT_CARD_URI,
-  parsePictureList,
-  spotCardData,
-} from "../app/card.js";
+import { SPOT_CARD_URI, parsePictureList, spotCardData } from "../app/card.js";
 import { z } from "zod";
 import {
   GUST_FACTOR_RULE,
@@ -77,8 +73,7 @@ export interface ToolDeps {
  * carry a card for the AI app to draw beside it (mcp/app/card.ts).
  */
 export type ToolOutcome =
-  | { ok: true; value: unknown; card?: unknown }
-  | { ok: false; message: string };
+  { ok: true; value: unknown; card?: unknown } | { ok: false; message: string };
 
 export interface ForecastTool<Shape extends z.ZodRawShape = z.ZodRawShape> {
   name: string;
@@ -118,6 +113,7 @@ export const INSTRUCTIONS = `wingfoil.ie forecasts wind, waves and tides for win
 - \`shore\` says how the wind meets the spot's beach: onshore, cross-on, cross, cross-off or offshore (the same rule wingfoil.ie's stars use). Offshore and cross-off wind carry a rider who falls away from the beach out to sea: always warn about them. find_wind leaves dead offshore hours out unless allow_offshore is set. Some spots are on the water (\`shore_type\` "on-water", e.g. Malahide Estuary): riders launch and ride in the middle of the water, so \`shore\` is "on-water", onshore and offshore don't apply and the offshore filter doesn't either; say so, and that the rider must judge the wind against the shore they launch from and the one it would blow them to. A null shore means a beach's facing is unknown, so say offshore wind can't be ruled out there. \`nearby\` names other spots within 1.5 km, often the same beach or water.
 - To answer "can I go?" and "when?", use the stars: each hour's \`rating\` in get_spot_forecast, and each find_wind session's, is wingfoil.ie's own rating, ours, the same code and the same numbers as the spot page (stars 0–5; \`potential\` is the stars that the steady wind alone would get, and the stars between the two are the ones that the gusts or the shore took away, which the site draws as outlines). ${STARS_IN_WORDS} Say the stars are wingfoil.ie's, \`rider.label\` ("Ours · ~80 kg"); a rider who has made the stars their own in Settings on the site may see others there. Zero stars is a no: say why from \`why_no_stars\` (too light, too strong, gusts over your limit, offshore). \`best_windows\` gives each day's best stretch, ended by last light, with its tides: quote its local time and stars. \`best_directions\` are the winds the beach wants. Never rate an hour higher than the site does.
 - Gusts: \`gust_factor\` is gust ÷ mean, as context; the stars read the gust itself. Under ${GUST_FACTOR_MIN_WIND_KN} kn of mean wind there is none (\`why_no_gust_factor\` says so): read the gust in knots. A gust over the rider's limit (\`rider.gust_limit_kn\`) leaves the hour no stars, so find_wind never counts such an hour. Mention gusty sessions. When someone has a tighter gust limit, pass max_gust_kn or max_gust_factor.
+- Waves: say the face first, as \`face_ft\` gives it ("a 3–4 ft face"), then the swell behind it (\`rated_swell\`, else \`height_m\` and \`period_s\`). When \`height_m\` is much bigger than the rated swell, say that a bigger sea is running too. The face is an estimate for an open beach: reefs, sandbanks and the tide change it. \`wave_stars\` say how good the waves are, apart from the wind's stars, and never mean "go": an hour can have five wave stars and be blowing offshore, or be under a warning. The warning, the notice and the wind's stars come first. \`waves_note\` means sheltered water, which the open sea's waves do not reach; it does not mean flat water.
 - Safety comes before stars: a thunder risk, an official warning, or offshore wind outweighs any rating.
 - Light: a session ends by last light (civil dusk, in \`sun\`), not at sunset and never after dark; quote last light as the time to be off the water. find_wind's sessions already stop there.
 - Fog: wherever an hour's or a session's \`visibility\` is poor or fog, say that boats and people on the shore may not see the rider and the rider may lose sight of the shore and channel markers. Models forecast fog poorly, so never promise clear air.
@@ -140,7 +136,8 @@ export const UNITS_BRIEF = {
   wind: "knots",
   direction: "degrees the wind or waves come FROM (0 = north)",
   time: "`time` is UTC; `local` is Irish time, ending IST (UTC+1) or GMT (UTC+0)",
-  waves: "metres (significant height), seconds (peak period)",
+  waves:
+    "`height_m` (significant height), `period_s` (peak) and `direction_deg` are the whole sea; `face_min_m` to `face_max_m`, or `face_ft` in feet, is the wave breaking on the beach; `wave_stars` (0–5, by day only) are the waves' own, never the wind's; `rated_swell` is the swell that the face and stars are of",
   temperature: "°C; `feels_like_c` is the wind chill in the mean wind",
   rain: "mm, the model's total over `rain_interval_hours`, on the row it ends (null on the rows before it): add rows up for a period",
   rain_chance:
@@ -159,7 +156,7 @@ const EXPLAIN_ARG = {
     .boolean()
     .optional()
     .describe(
-      "Also give the notes that are the same on every call (about 9 KB): what each field means in full (`units`), how the forecast is made (`method`) and each source's attribution and licence. Default false: read them once if you need them, not on every call.",
+      "Also give the notes that are the same on every call (up to 10 KB): what each field means in full (`units`), how the forecast is made (`method`) and each source's attribution and licence. Default false: read them once if you need them, not on every call.",
     ),
 };
 
@@ -374,7 +371,7 @@ export const getSpotForecast = tool({
   title: "Spot forecast",
   ui: SPOT_CARD_URI,
   description:
-    "Hour-by-hour forecast for one spot, each hour rated in stars (0-5) exactly as wingfoil.ie's spot page rates it (ours, the same for every rider: `rider.label` 'Ours · ~80 kg'), with why an hour has no stars, each day's best window and the winds the beach wants (`best_directions`): wind speed, gusts, gust factor and direction from one weather model, the one wingfoil.ie rates its stars from (HARMONIE while it reaches the hour, then ECMWF, unless `model` names another, which ECMWF then follows), with the range across every model and how well they agree as context, how the wind meets the shore (onshore to offshore), plus waves, air temperature and how cold it feels in the mean wind (`feels_like_c`, a wind chill), rain and the chance of it (`rain_chance_pct`), visibility (`visibility_km`, and `visibility`: good, moderate, poor or fog), a thunder and lightning risk (`thunder_risk`), the sky in words (`description` and `sky`, as wingfoil.ie's sky glyph has it; `weather_code` is WMO 4677), how light each hour is (`light`: day, twilight or dark), each day's first light, sunrise, sunset and last light, high and low tides and the latest sea temperature, Met Éireann's official warnings for the spot (`warnings`, and `warning` on each hour one covers: under orange or red the hour has no stars and is never rideable), and the EPA's bathing water notices near it (`water_quality`, and `water` on each hour one covers: under a prohibition or advice against bathing the hour has no stars). Rain is the weather model's own total over an interval (`rain_interval_hours`: an hour for ICON-EU, so each hourly row has its own hour's rain; three hours for GFS far ahead), given once on the row where its interval ends and null on any hours before it inside the interval, so add rain_mm up over the rows for a period's rain. `rain_chance_pct` covers the same interval on the same row, from every weather model that reaches it: use it to say how likely rain is, since a rain_mm of 0 from one model is not a promise of a dry hour. Answer size: about 5–7 KB with one row (most of it the warnings in force, given whole), then about 0.75 KB a row, 1 KB with per_model: about 20 KB for the default 48 hours (16 rows), 45 KB for 240 hours at step_hours 6 and 190 KB at step_hours 1, so ask for the hours the question needs. explain adds about 7 KB.",
+    "Hour-by-hour forecast for one spot, each hour rated in stars (0-5) exactly as wingfoil.ie's spot page rates it (ours, the same for every rider: `rider.label` 'Ours · ~80 kg'), with why an hour has no stars, each day's best window and the winds the beach wants (`best_directions`): wind speed, gusts, gust factor and direction from one weather model, the one wingfoil.ie rates its stars from (HARMONIE while it reaches the hour, then ECMWF, unless `model` names another, which ECMWF then follows), with the range across every model and how well they agree as context, how the wind meets the shore (onshore to offshore), plus the waves (the height, period and direction of the sea, the height of the wave face on the beach, `face_ft`, and `wave_stars`, which rate the waves alone and never mean the hour can be ridden; null on sheltered water, with `waves_note`), air temperature and how cold it feels in the mean wind (`feels_like_c`, a wind chill), rain and the chance of it (`rain_chance_pct`), visibility (`visibility_km`, and `visibility`: good, moderate, poor or fog), a thunder and lightning risk (`thunder_risk`), the sky in words (`description` and `sky`, as wingfoil.ie's sky glyph has it; `weather_code` is WMO 4677), how light each hour is (`light`: day, twilight or dark), each day's first light, sunrise, sunset and last light, high and low tides and the latest sea temperature, Met Éireann's official warnings for the spot (`warnings`, and `warning` on each hour one covers: under orange or red the hour has no stars and is never rideable), and the EPA's bathing water notices near it (`water_quality`, and `water` on each hour one covers: under a prohibition or advice against bathing the hour has no stars). Rain is the weather model's own total over an interval (`rain_interval_hours`: an hour for ICON-EU, so each hourly row has its own hour's rain; three hours for GFS far ahead), given once on the row where its interval ends and null on any hours before it inside the interval, so add rain_mm up over the rows for a period's rain. `rain_chance_pct` covers the same interval on the same row, from every weather model that reaches it: use it to say how likely rain is, since a rain_mm of 0 from one model is not a promise of a dry hour. Answer size: about 5–7 KB with one row (most of it the warnings in force, given whole), then about 1 KB a row, 2.5 KB with per_model: about 25 KB for the default 48 hours (16 rows), 55 KB for 240 hours at step_hours 6 and 240 KB at step_hours 1, so ask for the hours the question needs. explain adds about 10 KB.",
   inputSchema: {
     spot: z
       .string()
@@ -427,6 +424,7 @@ export const getSpotForecast = tool({
     const models = modelArg(model);
     const forecast = await spotForecast(deps.source, match.spot, window, {
       perModel: per_model,
+      rateWaves: true,
       now: at,
       from: models,
       rider: riderOf(args),
@@ -465,25 +463,28 @@ export const getSpotForecast = tool({
           )
         : null,
     });
-    return answer({
-      spot: where,
-      window: span,
-      ...(note && { note }),
-      ...(nearby.length && { nearby }),
-      ...rest,
-      units: explain ? units : UNITS_BRIEF,
-      hours: rows.map((row) =>
-        row.warning
-          ? {
-              ...row,
-              warning: { ...row.warning, ids: row.warning.ids.map(idOf) },
-            }
-          : row,
-      ),
-      warnings,
-      sources: explain ? sources : briefSources(sources),
-      ...(explain && { method }),
-    }, card);
+    return answer(
+      {
+        spot: where,
+        window: span,
+        ...(note && { note }),
+        ...(nearby.length && { nearby }),
+        ...rest,
+        units: explain ? units : UNITS_BRIEF,
+        hours: rows.map((row) =>
+          row.warning
+            ? {
+                ...row,
+                warning: { ...row.warning, ids: row.warning.ids.map(idOf) },
+              }
+            : row,
+        ),
+        warnings,
+        sources: explain ? sources : briefSources(sources),
+        ...(explain && { method }),
+      },
+      card,
+    );
   },
 });
 

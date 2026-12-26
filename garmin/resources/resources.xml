@@ -1,0 +1,19 @@
+<resources>
+    <strings>
+        <string id="AppName">wingfoil.ie</string>
+    </strings>
+    <drawables>
+        <bitmap id="LauncherIcon" filename="icon.svg"/>
+        <!-- The site's own glyphs (shared/web/glyphSet.ts), in its dark theme's colours. -->
+        <bitmap id="clear" filename="icons/clear.svg" scaleX="8.5%" scaleRelativeTo="screen"/>
+        <bitmap id="partly" filename="icons/partly.svg" scaleX="8.5%" scaleRelativeTo="screen"/>
+        <bitmap id="cloudy" filename="icons/cloudy.svg" scaleX="8.5%" scaleRelativeTo="screen"/>
+        <bitmap id="fog" filename="icons/fog.svg" scaleX="8.5%" scaleRelativeTo="screen"/>
+        <bitmap id="drizzle" filename="icons/drizzle.svg" scaleX="8.5%" scaleRelativeTo="screen"/>
+        <bitmap id="rain" filename="icons/rain.svg" scaleX="8.5%" scaleRelativeTo="screen"/>
+        <bitmap id="showers" filename="icons/showers.svg" scaleX="8.5%" scaleRelativeTo="screen"/>
+        <bitmap id="thunder" filename="icons/thunder.svg" scaleX="8.5%" scaleRelativeTo="screen"/>
+        <bitmap id="snow" filename="icons/snow.svg" scaleX="8.5%" scaleRelativeTo="screen"/>
+        <bitmap id="waves" filename="icons/waves.svg" scaleX="8.5%" scaleRelativeTo="screen"/>
+    </drawables>
+</resources>

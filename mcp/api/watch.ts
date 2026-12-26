@@ -94,8 +94,9 @@ export interface WatchDay {
     stars: number;
     from: number;
     to: number;
-    /** The sky in the middle of the window, as an hour's. */
+    /** The sky and the waves in the middle of the window, as an hour's. */
     sky: string | null;
+    sea: WatchSea | null;
   })[];
 }
 
@@ -199,20 +200,31 @@ export function createWatchRouter(deps: WatchDeps) {
   const r = new Hono();
   const now = () => (deps.now ?? Date.now)();
 
-  const skyAt = async (
+  /** The sky and the waves in the middle of a spot's best window. */
+  const middleOf = async (
     spot: RidingSpot,
     best: { from: string; to: string },
     at: number,
   ) => {
     const middle = (Date.parse(best.from) + Date.parse(best.to)) / 2;
     const from = Math.floor(middle / HOUR) * HOUR;
-    const { hours } = await spotForecast(
-      deps.source,
-      spot,
-      { from, to: from + HOUR, stepHours: 1 },
-      { now: at, rider: riderOf() },
-    );
-    return hours[0]?.weather?.sky ?? null;
+    const [forecast, calm] = await Promise.all([
+      spotForecast(
+        deps.source,
+        spot,
+        { from, to: from + HOUR, stepHours: 1 },
+        { now: at, rider: riderOf() },
+      ),
+      sheltered(deps.source, spot.id),
+    ]);
+    const hour = forecast.hours[0];
+    return {
+      sky: hour?.weather?.sky ?? null,
+      sea:
+        calm || !hour?.wind
+          ? null
+          : seaOf(hour.waves, hour.wind, forecast.shore_facing_deg ?? null),
+    };
   };
 
   r.get("/nearby", async (c) => {
@@ -257,7 +269,7 @@ export function createWatchRouter(deps: WatchDeps) {
             day.spots.flatMap(({ spot, best_window: best }) =>
               best
                 ? [
-                    skyAt(spot, best, at).then((sky) => ({
+                    middleOf(spot, best, at).then((middle) => ({
                       id: spot.id,
                       name: spot.name,
                       stars: best.stars ?? 0,
@@ -266,7 +278,7 @@ export function createWatchRouter(deps: WatchDeps) {
                       wind: Math.round(best.wind_kn),
                       gust: whole(best.gust_kn),
                       dir: best.direction,
-                      sky,
+                      ...middle,
                     })),
                   ]
                 : [],

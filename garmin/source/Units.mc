@@ -13,7 +13,7 @@ module Units {
             case 1: return Math.round(knots * 1.852).format("%d");
             case 2: return Math.round(knots * 1.15078).format("%d");
             case 3: return Math.round(knots * 0.514444).format("%d");
-            case 4: return "F" + force(knots);
+            case 4: return force(knots).toString();
         }
         return knots.toString();
     }

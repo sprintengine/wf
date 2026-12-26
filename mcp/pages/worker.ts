@@ -6,7 +6,7 @@
  * Production has no API server, only the static site, so without this every
  * client the /ai page sends to https://wingfoil.ie/api/mcp got Pages' 404 page
  * for a GET and an empty 405 for a POST. `_routes.json` (public/) runs this
- * worker for /api/mcp alone; every other path is a static file, with
+ * worker for the paths it names; every other path is a static file, with
  * `_redirects` and `_headers` applied as before, and costs no invocation.
  *
  * Files are read where the map reads them: the ingest output (`weather/`,
@@ -15,6 +15,9 @@
  * staging's data on staging and production's in production; everything else
  * (`riding-locations.json`) from the site's own files. A site with no such tag
  * (a development build) reads both from itself.
+ *
+ * It answers the watch app's short forecast under /api/watch too
+ * (mcp/api/watch.ts), from the same files.
  *
  * It also answers the map, the spot index, the spot pages, /stars and /ai
  * with index.html under their own title, description and a short document a
@@ -28,6 +31,7 @@
 import { Hono } from "hono";
 import { httpSource, type ForecastSource } from "../api/httpSource.js";
 import { createMcpRouter } from "../api/server.js";
+import { createWatchRouter } from "../api/watch.js";
 import { redirectFor, renderPath } from "./document.js";
 import {
   isMissingSpot,
@@ -76,12 +80,14 @@ function appFor(request: Request, env: Env): Promise<Hono> {
       json: (path) => from(path).json(path),
       forget: (path) => from(path).forget?.(path),
     };
-    return new Hono().route(
-      "/api/mcp",
-      // The spot card links to this site, and loads its pictures from the
-      // data host the map reads.
-      createMcpRouter({ source, site: origin, dataBase }),
-    );
+    return new Hono()
+      .route(
+        "/api/mcp",
+        // The spot card links to this site, and loads its pictures from the
+        // data host the map reads.
+        createMcpRouter({ source, site: origin, dataBase }),
+      )
+      .route("/api/watch", createWatchRouter({ source }));
   })().catch((error) => {
     app = undefined;
     throw error;
@@ -156,6 +162,8 @@ export default {
       url.pathname = "/api/mcp";
       return mcp.fetch(new Request(url, request));
     }
+    if (url.pathname.startsWith("/api/watch/"))
+      return (await appFor(request, env)).fetch(request);
     const dest = redirectFor(url);
     if (dest) return Response.redirect(dest.toString(), 301);
     return (await withPage(request, env)) ?? env.ASSETS.fetch(request);

@@ -29,6 +29,9 @@ import { OLDER_KEYS, VISITED_KEY, WELCOME_PARAM } from "./landing/web/visitor";
 // runs in Node, and nothing else in the typed sources touches `process`.
 declare const process: { env: Record<string, string | undefined> };
 const e2e = Boolean(process.env.E2E_SITE);
+// `npm run screens` reads which components a page drew from the browser's
+// coverage, so its build keeps every function whole and says where it came from.
+const screens = Boolean(process.env.SCREENS);
 
 // In development the marketplace API runs as its own process (npm run
 // market:api); proxying /api keeps the browser on one origin so no CORS or
@@ -333,6 +336,7 @@ export default defineConfig({
   publicDir: e2e ? ".e2e/public" : "public",
   build: {
     outDir: e2e ? ".e2e/dist" : "dist",
+    ...(screens ? { minify: false, sourcemap: true } : {}),
     rollupOptions: {
       output: {
         // MapLibre and React change far less often than the site: in chunks of

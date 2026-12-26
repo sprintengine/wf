@@ -36,7 +36,7 @@ import { FRAME_COUNT, PHOTO, photo } from "./photos";
  */
 
 /** shared/web/auth.tsx DEV_USER_KEY, which cannot be imported without the identity provider's package. */
-const DEV_USER_KEY = "wingfoil:dev-user";
+export const DEV_USER_KEY = "wingfoil:dev-user";
 
 /** Who the baseline is: dev identities, as e2e/community/people.ts explains. */
 export const SELLER = "maeve";
@@ -236,7 +236,9 @@ function over(request: APIRequestContext, who: string) {
   };
 }
 
-async function makeBaseline(request: APIRequestContext): Promise<Baseline> {
+export async function makeBaseline(
+  request: APIRequestContext,
+): Promise<Baseline> {
   const seller = over(request, SELLER);
   const buyer = over(request, BUYER);
 
@@ -343,7 +345,7 @@ export type Shoot = (
  * stamps from its own wall clock replaced, so a recapture next month draws the
  * same two lines as this one.
  */
-async function pinMemberSince(page: Page) {
+export async function pinMemberSince(page: Page) {
   await page.route(/\/api\/market\/(?!uploads\/)/, async (route) => {
     const reply = await route.fetch();
     await route.fulfill({

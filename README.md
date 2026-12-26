@@ -46,6 +46,7 @@ npm run test:e2e   # the full Playwright suite
 - [Live forecast pipeline](docs/LIVE_FORECAST_PIPELINE.md) and [the data plan](docs/FORECAST_DATA_PLAN.md)
 - [Star ratings](docs/STAR_RATINGS.md) and [model verification](docs/VERIFICATION.md)
 - [Design system](docs/DESIGN_SYSTEM.md) and [design principles](docs/DESIGN_PRINCIPLES.md)
+- [Every screen, photographed](docs/SCREENS.md): `npm run screens`
 - [Builds and releases](docs/RELEASES.md)
 - [Listing the AI plugin](docs/AI_PLUGIN_LISTING.md) in Anthropic's and OpenAI's directories
 - [The iOS and Android app](docs/MOBILE.md): running it, its release train and how riders get updates

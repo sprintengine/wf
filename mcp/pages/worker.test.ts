@@ -137,6 +137,21 @@ describe("the Pages worker", () => {
   });
 });
 
+describe("the watch forecast", () => {
+  it("is answered here, from the site's spots and the forecast base", async () => {
+    const data = vi.fn(async () => new Response("Not found", { status: 404 }));
+    vi.stubGlobal("fetch", data);
+    const { env, asked } = assets({ "riding-locations.json": SPOTS });
+    const get = (path: string) =>
+      worker.fetch(new Request(`https://wingfoil.test/api/watch${path}`), env);
+    expect((await get("/spots/nowhere")).status).toBe(404);
+    // The place is known, but the base has no forecast for it.
+    expect((await get("/spots/dollymount")).status).toBe(503);
+    expect(asked).toContain("/riding-locations.json");
+    expect(data).toHaveBeenCalled();
+  });
+});
+
 describe("the pages with heads of their own", () => {
   /** The real index.html and riding places, as Pages would serve them. */
   const html = readFileSync(

@@ -2194,18 +2194,21 @@ export async function spotForecast(
     else if (sheltered) hour.waves = null;
     if (hour.waves && waveModels.length) {
       const models = hourWaveModels(waveModels, time);
-      if (options.rateWaves)
-        // The first model's own parts, as the spot page rates them.
+      if (options.rateWaves) {
+        // The whole sea and its parts are both the first model's, as on the
+        // spot page. At a handover the nearest step can be the next model's.
+        const lead = Object.values(models)[0];
+        if (lead)
+          hour.waves = {
+            height_m: lead.height_m,
+            period_s: lead.period_s,
+            direction_deg: lead.direction_deg,
+          };
         Object.assign(
           hour.waves,
-          rateWaves(
-            hour.waves,
-            Object.values(models)[0]?.parts,
-            wind,
-            hour.daylight,
-            facing,
-          ),
+          rateWaves(hour.waves, lead?.parts, wind, hour.daylight, facing),
         );
+      }
       if (options.perModel) hour.waves.by_model = models;
     }
     if (weatherSource) {

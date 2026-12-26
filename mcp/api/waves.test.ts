@@ -96,7 +96,7 @@ describe("a spot's waves", () => {
       `weather/${pointer.base}spots/n52w008.json`,
     )) as Record<string, unknown>;
     const { mpww, ...variables } = pointer.variables;
-    const base = "met-office-wave-2026091618-3h-v1-0a1b2c3d/";
+    const base = "met-office-wave-2026091618-5h-v1-0a1b2c3d/";
     return fixtureSource({
       "weather/met-office-wave.json": {
         ...pointer,
@@ -104,14 +104,14 @@ describe("a spot's waves", () => {
         modelName: "Met Office Wave",
         variables: { ...variables, ppww: mpww },
         frames: [],
-        horizonHours: 3,
+        horizonHours: 5,
         base,
       },
       [`weather/${base}spots/n52w008.json`]: {
         ...square,
         model: "met-office-wave",
         spotSeries: {
-          dollymount: [0, 3].map((hour) => ({
+          dollymount: [0, 3, 5].map((hour) => ({
             hour,
             validTime: new Date(FIXTURE_NOW + hour * HOUR).toISOString(),
             values: {
@@ -136,7 +136,7 @@ describe("a spot's waves", () => {
     return spotForecast(
       source,
       spot,
-      windowFor(FIXTURE_NOW, { hours: 9, stepHours: 3 }),
+      windowFor(FIXTURE_NOW, { hours: 12, stepHours: 3 }),
       { now: FIXTURE_NOW, rateWaves: true, perModel },
     );
   };
@@ -150,11 +150,18 @@ describe("a spot's waves", () => {
       period_s: 9,
       direction_deg: 120,
     });
-    // GFS-Wave's own wind sea, its period under its own name.
-    expect(hours[2].waves?.rated_swell).toEqual({
-      height_m: 1.7,
-      period_s: 6,
-      direction_deg: 298,
+    // An hour past its last step, where GFS-Wave has a step of its own: the
+    // whole sea and the swell are still the one model's.
+    expect(hours[2].waves).toMatchObject({
+      height_m: 1,
+      period_s: 9,
+      direction_deg: 120,
+      rated_swell: { height_m: 0.9, period_s: 9, direction_deg: 120 },
+    });
+    // Then GFS-Wave's own, its wind sea's period under its own name.
+    expect(hours[3].waves).toMatchObject({
+      height_m: 1.6,
+      rated_swell: { height_m: 1.59, period_s: 4.9, direction_deg: 295 },
     });
   });
 
@@ -177,7 +184,12 @@ describe("a spot's waves", () => {
       true,
     );
     expect(forecast.waves_note).toBe(SHELTERED_NOTE);
-    expect(forecast.hours.map((h) => h.waves)).toEqual([null, null, null]);
+    expect(forecast.hours.map((h) => h.waves)).toEqual([
+      null,
+      null,
+      null,
+      null,
+    ]);
     expect(forecast.sources.waves).toBeNull();
   });
 });

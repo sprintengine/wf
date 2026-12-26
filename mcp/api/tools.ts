@@ -7,11 +7,7 @@
  *
  * Never imports Node, so the browser can load it.
  */
-import {
-  SPOT_CARD_URI,
-  parsePictureList,
-  spotCardData,
-} from "../app/card.js";
+import { SPOT_CARD_URI, parsePictureList, spotCardData } from "../app/card.js";
 import { z } from "zod";
 import {
   GUST_FACTOR_RULE,
@@ -77,8 +73,7 @@ export interface ToolDeps {
  * carry a card for the AI app to draw beside it (mcp/app/card.ts).
  */
 export type ToolOutcome =
-  | { ok: true; value: unknown; card?: unknown }
-  | { ok: false; message: string };
+  { ok: true; value: unknown; card?: unknown } | { ok: false; message: string };
 
 export interface ForecastTool<Shape extends z.ZodRawShape = z.ZodRawShape> {
   name: string;
@@ -465,25 +460,28 @@ export const getSpotForecast = tool({
           )
         : null,
     });
-    return answer({
-      spot: where,
-      window: span,
-      ...(note && { note }),
-      ...(nearby.length && { nearby }),
-      ...rest,
-      units: explain ? units : UNITS_BRIEF,
-      hours: rows.map((row) =>
-        row.warning
-          ? {
-              ...row,
-              warning: { ...row.warning, ids: row.warning.ids.map(idOf) },
-            }
-          : row,
-      ),
-      warnings,
-      sources: explain ? sources : briefSources(sources),
-      ...(explain && { method }),
-    }, card);
+    return answer(
+      {
+        spot: where,
+        window: span,
+        ...(note && { note }),
+        ...(nearby.length && { nearby }),
+        ...rest,
+        units: explain ? units : UNITS_BRIEF,
+        hours: rows.map((row) =>
+          row.warning
+            ? {
+                ...row,
+                warning: { ...row.warning, ids: row.warning.ids.map(idOf) },
+              }
+            : row,
+        ),
+        warnings,
+        sources: explain ? sources : briefSources(sources),
+        ...(explain && { method }),
+      },
+      card,
+    );
   },
 });
 

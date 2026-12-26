@@ -2,7 +2,7 @@
 
 wingfoil.ie's forecast for an AI assistant: wind, waves and tides for every
 wing foiling spot in Ireland, each hour rated in stars as the spot page rates
-it. The plugin adds one thing, the wingfoil.ie MCP server at
+it, and its waves with their face height and their own stars. The plugin adds one thing, the wingfoil.ie MCP server at
 `https://wingfoil.ie/api/mcp` (source in [`mcp/`](../../mcp)). It is public
 and read-only, with no account and nothing to configure.
 
@@ -29,12 +29,12 @@ for each chat app.
 
 ## Tools
 
-| Tool                | What it answers                                                                                             |
-| ------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `find_wind`         | Where to go: spots ranked by their stars over a window, near a place or in chosen counties                  |
-| `get_spot_forecast` | When to go: one spot hour by hour, with stars, shore, waves, tides, rain, light, warnings and water quality |
-| `list_spots`        | Which spots there are, by county                                                                            |
-| `forecast_sources`  | Which weather models are live and how fresh each run is                                                     |
+| Tool                | What it answers                                                                                                            |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `find_wind`         | Where to go: spots ranked by their stars over a window, near a place or in chosen counties                                 |
+| `get_spot_forecast` | When to go: one spot hour by hour, with stars, shore, waves and wave stars, tides, rain, light, warnings and water quality |
+| `list_spots`        | Which spots there are, by county                                                                                           |
+| `forecast_sources`  | Which weather models are live and how fresh each run is                                                                    |
 
 Things worth asking:
 

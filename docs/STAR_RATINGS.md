@@ -482,7 +482,9 @@ parts: the lead wave model's swells and wind sea at each row (`ratedParts` in
 `spot/web/report/blends.ts`), and its Waves card and the phone's tag give the
 face, the height, the period and the way of the part that earned the stars.
 A model's whole swell given as one height with no period cannot be rated on
-its own. The map's pills, the finder's cards and the phone's peek read only
+its own. The forecast server (`mcp/api/waves.ts`) rates the same parts the
+same way: `get_spot_forecast` gives each hour's face, `wave_stars` and the
+`rated_swell` that earned them, and the watch shows the same. The map's pills, the finder's cards and the phone's peek read only
 the whole sea, so they rate the whole sea.
 
 The period counts most (the owner: "longer period is better"):
@@ -589,5 +591,6 @@ gives the stars on the face by today's rules, with a light offshore wind:
    for them in Settings (a "too big" for one), the primary swell's own
    height and period where the model splits it, and a shore break warning
    for beginners.
-5. **The forecast server.** `get_spot_forecast` and `find_wind` could return
-   the stars, so an assistant can answer "where is it five stars on Saturday".
+5. **Waves in `find_wind`.** `get_spot_forecast` gives the wave stars, but
+   `find_wind` ranks by the wind's stars and says nothing of the waves, so an
+   assistant cannot answer "where are the best waves on Saturday".

@@ -70,7 +70,7 @@ const spotLines = counties.flatMap(([county, list]) => [
 const llms = [
   "# wingfoil.ie",
   "",
-  `> Hourly wing foil forecasts for ${places.length} spots in Ireland, the Republic and Northern Ireland. Each hour is rated in stars from the wind, the gusts and the shore. Speeds are knots. Times on the site are Irish local time.`,
+  `> Hourly wing foil forecasts for ${places.length} spots in Ireland, the Republic and Northern Ireland. Each hour is rated in stars from the wind, the gusts and the shore. The waves have stars of their own, and a face height. Speeds are knots. Times on the site are Irish local time.`,
   "",
   "The forecast is one model's own: HARMONIE, from Met Éireann, for about the next 60 hours, then ECMWF. It is not bias-corrected against observations, and it is never a statement that conditions are safe. Offshore wind, an official warning or a bathing-water notice can rule a session out whatever the stars say. Last light ends a session.",
   "",

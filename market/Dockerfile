@@ -21,7 +21,7 @@ COPY alerts/ ./alerts/
 # water notices (waterQuality.ts) need nothing more. The spot pages' heads
 # (mcp/pages/head.ts) name a point on the water by siteNav.ts's rule, and the
 # wave models' own partitions are read by wavePartitions.ts's names; a rider
-# who rates from the blend is rated by windBlend.ts. The watch's waves are rated
+# who rates from the blend is rated by windBlend.ts. The waves are rated
 # and sized by waveStars.ts and waveFace.ts.
 COPY force5/src/units.ts force5/src/sun.ts force5/src/stars.ts force5/src/weights.ts \
      force5/src/spotData.ts force5/src/squares.ts force5/src/lead.ts \

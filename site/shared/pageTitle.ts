@@ -47,6 +47,8 @@ export const AI_TITLE = forecastTitle(
   "Ireland wing foil forecast for an AI assistant",
 );
 
+export const TRACK_TITLE = forecastTitle("Your session on the chart");
+
 export const MISSING_SPOT_TITLE = forecastTitle("Spot not found");
 
 export const MISSING_PAGE_TITLE = forecastTitle("Page not found");

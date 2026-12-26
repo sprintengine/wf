@@ -98,7 +98,7 @@ export function registerPmtiles() {
  * (urls.ts): a versioned, immutable file read by range, not one the site
  * serves whole.
  */
-const bathyUrl = () =>
+export const bathyUrl = () =>
   archiveUrl(new URL(forecastUrl(BATHY_PATH), window.location.href).href);
 
 /** Which parts of the chart are drawn. */

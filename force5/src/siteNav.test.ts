@@ -397,7 +397,7 @@ describe("isSwitchedOffPath", () => {
 });
 
 describe("APP_ROUTES", () => {
-  it("is every section with a bundle of its own, then the spot page, the stars and the spot finder", () => {
+  it("is every section with a bundle of its own, then the spot page, the stars, the spot finder and the track", () => {
     expect(APP_ROUTES).toEqual([
       "/market",
       "/community",
@@ -405,6 +405,7 @@ describe("APP_ROUTES", () => {
       "/spot",
       "/stars",
       "/spots",
+      "/track",
     ]);
   });
 });

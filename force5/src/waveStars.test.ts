@@ -231,6 +231,17 @@ describe("each swell on its own", () => {
     expect(faceFeet(seaFace(r!.sea, 270))).toBe(1);
   });
 
+  it("gives a tie to the taller face, whichever comes first", () => {
+    // Lahinch, 26 December 2026: both have five stars by their period.
+    const big = { height: 2.52, period: 11.9, direction: 270 };
+    const small = { height: 0.66, period: 11.9, direction: 270 };
+    for (const parts of [
+      [small, big],
+      [big, small],
+    ])
+      expect(waveStars(hour({ height: 2.6, parts }))?.sea).toEqual(big);
+  });
+
   it("leaves the whole sea out wherever a part can be rated", () => {
     const whole = { height: 1, period: 11, direction: 270 };
     const part = { height: 0.3, period: 11, direction: 270 };

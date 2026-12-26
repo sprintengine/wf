@@ -476,7 +476,7 @@ swell's period and claims a big face; a good 2 ft swell at 12 s under bigger
 short chop is rated as chop and gets nothing. So where an hour carries the
 sea's partitions and at least one of them has a height and a period, each
 such part is rated on its own height, period and direction, the whole sea is
-left out, and the hour has the highest rating (on a tie, the first part's).
+left out, and the hour has the highest rating (on a tie, the part with the taller face).
 Only where no part can be rated is the whole sea rated. The spot page has the
 parts: the lead wave model's swells and wind sea at each row (`ratedParts` in
 `spot/web/report/blends.ts`), and its Waves card and the phone's tag give the

@@ -12,7 +12,6 @@
  */
 import { Hono } from "hono";
 import { z } from "zod";
-import { irishMidnight } from "../../force5/src/timeline.js";
 import { seaFace } from "../../force5/src/waveFace.js";
 import { waveStars } from "../../force5/src/waveStars.js";
 import { DEFAULT_STARS_FROM, leadModels } from "../../force5/src/lead.js";
@@ -186,9 +185,11 @@ function daysFrom(at: number, place: { lat: number; lon: number }) {
   const days: { from: number; to: number; dark: number }[] = [];
   const hourNow = windowFor(at).from;
   for (let from = hourNow; days.length < DAYS;) {
-    const midnight = irishMidnight(from);
-    const next = irishMidnight(midnight + 26 * HOUR);
-    const dark = daySun(place, dublinDate(from)).lastLight ?? next;
+    const date = dublinDate(from);
+    // Midnight in Ireland is always on the hour.
+    let next = from + HOUR;
+    while (dublinDate(next) === date) next += HOUR;
+    const dark = daySun(place, date).lastLight ?? next;
     if (dark > at) days.push({ from, to: next, dark });
     from = next;
   }

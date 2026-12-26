@@ -50,7 +50,7 @@
 // highest third of the waves, so a set wave can stand over the high end.
 // It is the face a surfer would call it, not the bump a foil rides out back.
 
-import { FEET_PER_METRE, waveText, type WaveUnits } from "./units";
+import { FEET_PER_METRE, waveText, type WaveUnits } from "./units.js";
 
 /** g, m/s². */
 const G = 9.81;

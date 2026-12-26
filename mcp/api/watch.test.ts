@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { describe, expect, it } from "vitest";
+import type { HourWaves } from "./forecast";
 import { createMcpRouter } from "./server";
 import { WARNINGS_URL } from "../../force5/src/warnings";
 import { FIXTURE_NOW, fixtureSource } from "./testing";
@@ -191,6 +192,19 @@ describe("one spot", () => {
             h.weather?.sky ?? null,
           ],
         ),
+    );
+    // The same face and wave stars as an agent is given, of the same swell.
+    expect(spot.hours.map((h) => h.sea)).toEqual(
+      light.slice(0, spot.hours.length).map((h: { waves: HourWaves | null }) =>
+        h.waves
+          ? {
+              low: h.waves.face_min_m,
+              high: h.waves.face_max_m,
+              period: Math.round((h.waves.rated_swell ?? h.waves).period_s!),
+              stars: h.waves.wave_stars ?? 0,
+            }
+          : null,
+      ),
     );
     const seas = spot.hours.flatMap((h) => h.sea ?? []);
     expect(seas.length).toBeGreaterThan(0);

@@ -12,8 +12,6 @@
  */
 import { Hono } from "hono";
 import { z } from "zod";
-import { seaFace } from "../../force5/src/waveFace.js";
-import { waveStars } from "../../force5/src/waveStars.js";
 import { DEFAULT_STARS_FROM, leadModels } from "../../force5/src/lead.js";
 import {
   daySun,
@@ -50,7 +48,7 @@ interface WatchSea {
   high: number;
   /** Peak period, whole seconds. */
   period: number | null;
-  /** The wave stars, which are apart from the wind's. */
+  /** The wave stars, which are apart from the wind's; 0 outside daylight. */
   stars: number;
 }
 
@@ -120,46 +118,19 @@ export interface WatchSpot extends Run {
 const seconds = (time: string) => Math.round(Date.parse(time) / 1000);
 const whole = (value: number | null) =>
   value === null ? null : Math.round(value);
-const hundredth = (value: number) => Math.round(value * 100) / 100;
 /** Two decimal places: about a kilometre. */
-const coarse = hundredth;
+const coarse = (value: number) => Math.round(value * 100) / 100;
 
-/**
- * Whether a spot is out of the open sea's waves. The spot's year has no waves on
- * sheltered water, and only there (spot/web/report/climate.ts, `sheltered`).
- */
-async function sheltered(source: ForecastSource, id: string) {
-  try {
-    const year = await source.json(`climate/${id}.json`);
-    return typeof year === "object" && year !== null && !("waves" in year);
-  } catch {
-    return false;
-  }
-}
-
-function seaOf(
-  waves: HourWaves | null | undefined,
-  wind: { wind_kn: number; direction_deg: number },
-  facing: number | null,
-): WatchSea | null {
-  if (waves?.height_m == null) return null;
-  const sea = {
-    height: waves.height_m,
-    period: waves.period_s,
-    direction: waves.direction_deg,
-  };
-  const face = seaFace(sea, facing);
-  const rated = waveStars({
-    ...sea,
-    windFrom: wind.direction_deg,
-    windKn: wind.wind_kn,
-    facing,
-  });
+/** An hour's waves in the watch's own shape, from the MCP's (./waves.ts). */
+function seaOf(waves: HourWaves | null | undefined): WatchSea | null {
+  if (waves?.face_min_m === undefined || waves.face_max_m === undefined)
+    return null;
   return {
-    low: hundredth(face.low),
-    high: hundredth(face.high),
-    period: whole(sea.period),
-    stars: rated?.stars ?? 0,
+    low: waves.face_min_m,
+    high: waves.face_max_m,
+    // Of the swell that the face and the stars are of.
+    period: whole((waves.rated_swell ?? waves).period_s),
+    stars: waves.wave_stars ?? 0,
   };
 }
 
@@ -209,22 +180,16 @@ export function createWatchRouter(deps: WatchDeps) {
   ) => {
     const middle = (Date.parse(best.from) + Date.parse(best.to)) / 2;
     const from = Math.floor(middle / HOUR) * HOUR;
-    const [forecast, calm] = await Promise.all([
-      spotForecast(
-        deps.source,
-        spot,
-        { from, to: from + HOUR, stepHours: 1 },
-        { now: at, rider: riderOf() },
-      ),
-      sheltered(deps.source, spot.id),
-    ]);
+    const forecast = await spotForecast(
+      deps.source,
+      spot,
+      { from, to: from + HOUR, stepHours: 1 },
+      { now: at, rider: riderOf(), rateWaves: true },
+    );
     const hour = forecast.hours[0];
     return {
       sky: hour?.weather?.sky ?? null,
-      sea:
-        calm || !hour?.wind
-          ? null
-          : seaOf(hour.waves, hour.wind, forecast.shore_facing_deg ?? null),
+      sea: seaOf(hour?.waves),
     };
   };
 
@@ -297,15 +262,12 @@ export function createWatchRouter(deps: WatchDeps) {
     if (!spot) return c.json({ error: "no_spot" }, 404);
     const at = now();
     const days = daysFrom(at, spot);
-    const [forecast, calm] = await Promise.all([
-      spotForecast(
-        deps.source,
-        spot,
-        { from: days[0].from, to: days[days.length - 1].to, stepHours: 1 },
-        { now: at, rider: riderOf() },
-      ),
-      sheltered(deps.source, spot.id),
-    ]);
+    const forecast = await spotForecast(
+      deps.source,
+      spot,
+      { from: days[0].from, to: days[days.length - 1].to, stepHours: 1 },
+      { now: at, rider: riderOf(), rateWaves: true },
+    );
     const runs = forecast.sources.wind;
     if (!forecastReach(runs)) return c.json(NO_FORECAST, 503);
     const { tides } = forecast;
@@ -322,9 +284,7 @@ export function createWatchRouter(deps: WatchDeps) {
                 wind: Math.round(h.wind.wind_kn),
                 gust: whole(h.wind.gust_kn),
                 dir: h.wind.direction,
-                sea: calm
-                  ? null
-                  : seaOf(h.waves, h.wind, forecast.shore_facing_deg ?? null),
+                sea: seaOf(h.waves),
                 air: whole(h.weather?.air_c ?? null),
                 sky: h.weather?.sky ?? null,
               },

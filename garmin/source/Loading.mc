@@ -1,9 +1,11 @@
 import Toybox.Application;
+import Toybox.Communications;
 import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.PersistedContent;
 import Toybox.Position;
 import Toybox.Time;
+import Toybox.Timer;
 import Toybox.WatchUi;
 
 //! Something to fetch: it says what it is doing through its view, and opens
@@ -17,6 +19,10 @@ class Loader {
     }
 
     function start() as Void {
+    }
+
+    //! The rider has left, or the list is open.
+    function stop() as Void {
     }
 
     //! The list for an answer; `error` is why it is an old one, or null.
@@ -41,7 +47,7 @@ class Loader {
             open(data, null);
             return;
         }
-        var why = code == -104 ? "No phone connection" : "No forecast (" + code + ")";
+        var why = code == Communications.BLE_CONNECTION_UNAVAILABLE ? "No phone" : "Error " + code;
         var old = last();
         if (old != null) {
             open(old, why);
@@ -51,36 +57,75 @@ class Loader {
     }
 }
 
+//! Asks for the spots near the rider. A place that is over an hour old may be
+//! the coast that they have since driven away from, so the GPS is then given a
+//! few seconds; without it the last place is used, and the list says so.
 class NearbyLoader extends Loader {
+    private const RECENT = 3600;
+    private const PATIENCE_MS = 15000;
+    private var _timer as Timer.Timer = new Timer.Timer();
+    private var _title as String = "Near you";
+
     function initialize() {
         Loader.initialize();
     }
 
     function start() as Void {
         var info = Position.getInfo();
-        if (info.accuracy != Position.QUALITY_NOT_AVAILABLE && info.position != null) {
+        var when = info.when;
+        if (placeOf(info) != null && when != null && Time.now().value() - when.value() < RECENT) {
             onPosition(info);
             return;
         }
-        // The GPS is slow and costs battery, so it is the last resort.
-        var place = Application.Storage.getValue("place");
-        if (place instanceof Array) {
-            Forecast.nearby(place as Array<String>, method(:onAnswer));
-            return;
-        }
-        (_view as LoadingView).say("Finding where you are.\nStay outside.");
+        (_view as LoadingView).say("Finding where you are");
         Position.enableLocationEvents(Position.LOCATION_ONE_SHOT, method(:onPosition));
+        if (lastPlace() != null) {
+            _timer.start(method(:onWaited), PATIENCE_MS, false);
+        }
+    }
+
+    function stop() as Void {
+        _timer.stop();
+        Position.enableLocationEvents(Position.LOCATION_DISABLE, method(:onPosition));
+    }
+
+    //! Two decimal places, about a kilometre: no more leaves the watch.
+    private function placeOf(info as Position.Info) as Array<String>? {
+        var position = info.position;
+        if (info.accuracy == Position.QUALITY_NOT_AVAILABLE || position == null) {
+            return null;
+        }
+        var degrees = position.toDegrees();
+        return [degrees[0].format("%.2f"), degrees[1].format("%.2f")] as Array<String>;
+    }
+
+    private function lastPlace() as Array<String>? {
+        var place = placeOf(Position.getInfo());
+        var kept = Application.Storage.getValue("place");
+        return place != null ? place : kept instanceof Array ? kept as Array<String> : null;
     }
 
     function onPosition(info as Position.Info) as Void {
+        var place = placeOf(info);
+        if (place != null) {
+            ask(place, "Near you");
+        }
+    }
+
+    function onWaited() as Void {
+        var place = lastPlace();
+        if (place != null) {
+            ask(place, "Last place");
+        }
+    }
+
+    private function ask(place as Array<String>, title as String) as Void {
         var view = _view;
-        var position = info.position;
-        if (view == null || !view.shown || position == null) {
+        stop();
+        if (view == null || !view.shown) {
             return;
         }
-        // Two decimal places, about a kilometre: no more leaves the watch.
-        var degrees = position.toDegrees();
-        var place = [degrees[0].format("%.2f"), degrees[1].format("%.2f")] as Array<String>;
+        _title = title;
         Application.Storage.setValue("place", place as Array<Application.Storage.ValueType>);
         view.say("Getting the forecast");
         Forecast.nearby(place, method(:onAnswer));
@@ -96,7 +141,7 @@ class NearbyLoader extends Loader {
     }
 
     function open(answer as Dictionary, error as String?) as Void {
-        WatchUi.switchToView(new NearbyMenu(answer, error), new NearbyDelegate(), WatchUi.SLIDE_IMMEDIATE);
+        WatchUi.switchToView(new NearbyMenu(_title, answer, error), new NearbyDelegate(), WatchUi.SLIDE_IMMEDIATE);
     }
 }
 
@@ -147,6 +192,7 @@ class LoadingView extends WatchUi.View {
 
     function onHide() as Void {
         shown = false;
+        _loader.stop();
     }
 
     function say(text as String) as Void {

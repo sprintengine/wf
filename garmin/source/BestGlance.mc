@@ -54,6 +54,6 @@ class BestGlance extends WatchUi.GlanceView {
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         dc.drawText(Paint.starsWidth(stars, r) + r, middle, font,
             Forecast.when(Forecast.number(best, "from")), Paint.LEFT);
-        dc.drawText(0, middle + line, font, Forecast.wind(best), Paint.LEFT);
+        Paint.wind(dc, 0, middle + line, font, best);
     }
 }

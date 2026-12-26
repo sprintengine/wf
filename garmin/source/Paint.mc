@@ -35,4 +35,32 @@ module Paint {
             star(dc, left + r * 1.2 + i * r * 2.4, y, r);
         }
     }
+
+    //! An arrow the way that the wind blows, as on the site's map: a west wind,
+    //! "W", points east. `r` is half its length.
+    function arrow(dc as Graphics.Dc, x as Numeric, y as Numeric, r as Numeric, from as String) as Void {
+        var points = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
+            "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"] as Array<String>;
+        var angle = Math.PI * (points.indexOf(from) / 8.0 + 1);
+        var sin = Math.sin(angle);
+        var cos = Math.cos(angle);
+        // Pointing up: the tip, the right barb, the notch and the left barb.
+        var shape = [[0, -1], [0.58, 1], [0, 0.6], [-0.58, 1]] as Array<Array<Numeric> >;
+        var turned = [] as Array<Graphics.Point2D>;
+        for (var i = 0; i < shape.size(); i++) {
+            var across = shape[i][0] * r;
+            var down = shape[i][1] * r;
+            turned.add([x + across * cos - down * sin, y + across * sin + down * cos]);
+        }
+        dc.fillPolygon(turned);
+    }
+
+    //! The wind from `x`: its speed, its gust, and its arrow.
+    function wind(dc as Graphics.Dc, x as Numeric, y as Numeric, font as Graphics.FontDefinition, row as Dictionary) as Void {
+        var words = Forecast.wind(row);
+        var r = dc.getFontHeight(font) * 0.4;
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(x, y, font, words, LEFT);
+        arrow(dc, x + dc.getTextWidthInPixels(words, font) + r * 2, y, r, row["dir"] as String);
+    }
 }

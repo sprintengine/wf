@@ -48,19 +48,18 @@ class LineItem extends WatchUi.CustomMenuItem {
 //! The wind in the round window that these watches cut out of a list's corner,
 //! for the row that the rider is on.
 class WindIcon extends WatchUi.Drawable {
-    private var _knots as Number;
+    private var _row as Dictionary;
 
-    function initialize(knots as Number) {
+    function initialize(row as Dictionary) {
         Drawable.initialize({});
-        _knots = knots;
+        _row = row;
     }
 
     function draw(dc as Graphics.Dc) as Void {
         var x = dc.getWidth() / 2;
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(x, dc.getHeight() * 0.4, Graphics.FONT_MEDIUM, _knots.toString(), Paint.CENTRE);
-        dc.setColor(Paint.QUIET, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(x, dc.getHeight() * 0.76, Graphics.FONT_XTINY, "kn", Paint.CENTRE);
+        dc.drawText(x, dc.getHeight() * 0.34, Graphics.FONT_MEDIUM, Forecast.number(_row, "wind").toString(), Paint.CENTRE);
+        Paint.arrow(dc, x, dc.getHeight() * 0.74, dc.getHeight() * 0.15, _row["dir"] as String);
     }
 }
 
@@ -70,15 +69,15 @@ class RatedItem extends WatchUi.CustomMenuItem {
     private var _title as String;
     private var _stars as Number;
     private var _words as String;
-    private var _wind as String;
+    private var _row as Dictionary;
 
     function initialize(id as String?, title as String, row as Dictionary, words as String) {
         CustomMenuItem.initialize(id, {});
-        setIcon(new WindIcon(Forecast.number(row, "wind")));
+        setIcon(new WindIcon(row));
         _title = title;
         _stars = Forecast.number(row, "stars");
         _words = words;
-        _wind = Forecast.wind(row);
+        _row = row;
     }
 
     function draw(dc as Graphics.Dc) as Void {
@@ -97,8 +96,7 @@ class RatedItem extends WatchUi.CustomMenuItem {
             dc.setColor(Paint.QUIET, Graphics.COLOR_TRANSPARENT);
             dc.drawText(x, y, Graphics.FONT_XTINY, "No stars", Paint.LEFT);
         }
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(x, y + line, Graphics.FONT_XTINY, _wind, Paint.LEFT);
+        Paint.wind(dc, x, y + line, Graphics.FONT_XTINY, _row);
     }
 }
 
@@ -114,17 +112,20 @@ class ForecastMenu extends WatchUi.CustomMenu {
 }
 
 class NearbyMenu extends ForecastMenu {
-    function initialize(answer as Dictionary, error as String?) {
-        ForecastMenu.initialize("Near you", answer, error);
-        var spots = Forecast.ahead(Forecast.rows(answer, "spots"), "to", 0);
+    function initialize(title as String, answer as Dictionary, error as String?) {
+        ForecastMenu.initialize(title, answer, error);
+        var all = Forecast.rows(answer, "spots");
+        var spots = Forecast.ahead(all, "to", 0);
         for (var i = 0; i < spots.size(); i++) {
             var spot = spots[i];
             addItem(new RatedItem(spot["id"] as String, spot["name"] as String, spot,
                 Forecast.when(Forecast.number(spot, "from"))));
         }
         if (spots.size() == 0) {
-            // An empty list must not read as no wind when a storm emptied it.
+            // An empty list must not read as no wind when a storm emptied it, or
+            // when it is an old one whose times have all passed.
             addItem(new LineItem(answer["withheld"] as Boolean ? "Warning in force.\nSee wingfoil.ie"
+                : all.size() > 0 ? "This forecast\nhas run out"
                 : Forecast.number(answer, "searched") == 0 ? "No spots near you"
                 : "No good wind\nin the next two days"));
         }

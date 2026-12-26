@@ -7,6 +7,8 @@ wind and its direction, and nothing more.
 The forecast comes from `/api/watch` ([`mcp/api/watch.ts`](../mcp/api/watch.ts)),
 through the phone. The watch rounds its place to about a kilometre before it
 sends it, and keeps the last answer for when the phone is away.
+If the watch has no fix from the last hour, it gives the GPS 15 seconds, then uses
+the last place and says so.
 
 ## Building it
 

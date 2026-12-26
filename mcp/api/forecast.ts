@@ -939,7 +939,7 @@ export function lightAt(spot: RidingSpot, time: number): Light {
 }
 
 /** First light, sunrise, sunset and last light of an Irish day ("2026-10-25"). */
-export function daySun(spot: RidingSpot, date: string) {
+export function daySun(spot: Pick<RidingSpot, "lat" | "lon">, date: string) {
   // An Irish day's light all falls inside the UTC day of the same date.
   const sun = sunTimes(spot.lat, spot.lon, new Date(`${date}T12:00:00Z`));
   const ms = (value: Date | null) => (value ? value.getTime() : null);

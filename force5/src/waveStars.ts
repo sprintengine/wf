@@ -48,8 +48,8 @@
 // stars between them, where the wind took one off, are outlined; a wind that
 // adds one lifts the stars over the potential.
 
-import { shoreAngle } from "./stars";
-import { apart, faceFeet, faceHeight, type Sea } from "./waveFace";
+import { shoreAngle } from "./stars.js";
+import { apart, faceFeet, faceHeight, type Sea } from "./waveFace.js";
 
 /** One hour's sea at a spot, and the wind over it. */
 export interface WaveHour {

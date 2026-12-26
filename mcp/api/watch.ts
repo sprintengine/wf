@@ -56,6 +56,12 @@ interface Run {
 export interface WatchNearby extends Run {
   /** How many spots are in range, so that no wind differs from no spots. */
   searched: number;
+  /**
+   * An orange or red warning, or a notice against bathing, stands somewhere in
+   * range. Its hours have no stars, so a spot can be missing from the list
+   * because of it: the watch must say so, and not that there is no wind.
+   */
+  withheld: boolean;
   spots: (Wind & {
     id: string;
     name: string;
@@ -134,6 +140,9 @@ export function createWatchRouter(deps: WatchDeps) {
     const answer: WatchNearby = {
       ...runOf(found.sources),
       searched: found.searched,
+      withheld: [...found.warnings.items, ...found.water_quality.items].some(
+        (item) => item.replaces_ratings,
+      ),
       spots: found.spots.flatMap((s) => {
         const best = s.best_window;
         if (!best) return [];

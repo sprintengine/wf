@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { describe, expect, it } from "vitest";
 import { createMcpRouter } from "./server";
+import { WARNINGS_URL } from "../../force5/src/warnings";
 import { FIXTURE_NOW, fixtureSource } from "./testing";
 import {
   NEARBY_LIMIT,
@@ -73,6 +74,55 @@ describe("the nearby spots", () => {
     const coarse = await get("/nearby?lat=53.35&lon=-6.26");
     expect(await exact.json()).toEqual(await coarse.json());
     expect(exact.headers.get("Cache-Control")).toBe("no-store");
+  });
+
+  it("say when a warning, not a lack of wind, has emptied the list", async () => {
+    const iso = (hours: number) =>
+      new Date(NOW + hours * 3600000).toISOString();
+    const path = "/nearby?lat=53.37&lon=-6.14";
+    const under = async (level: "yellow" | "orange") => {
+      const { get } = harness(
+        fixtureSource({
+          [WARNINGS_URL]: {
+            schemaVersion: 1,
+            kind: "warnings",
+            model: "warnings",
+            run: iso(0).slice(0, 13).replace(/[-T]/g, ""),
+            runTime: iso(0),
+            generatedAt: iso(0),
+            warnings: [
+              {
+                id: 1,
+                capId: "test",
+                type: "Wind",
+                severity: "Severe",
+                certainty: "Likely",
+                level,
+                issued: iso(-1),
+                updated: iso(-1),
+                onset: iso(-1),
+                expiry: iso(72),
+                headline: "Wind warning for Ireland",
+                description: "",
+                status: "Warning",
+                // Every county, by its FIPS code.
+                regions: Array.from(
+                  { length: 31 },
+                  (_, i) => `EI${String(i + 1).padStart(2, "0")}`,
+                ),
+              },
+            ],
+          },
+        }),
+      );
+      return (await (await get(path)).json()) as WatchNearby;
+    };
+    const yellow = await under("yellow");
+    expect(yellow.withheld).toBe(false);
+    expect(yellow.spots.some((s) => s.notice)).toBe(true);
+    const orange = await under("orange");
+    expect(orange).toMatchObject({ withheld: true, spots: [] });
+    expect(orange.searched).toBeGreaterThan(0);
   });
 
   it("tell no spots in range from no wind", async () => {

@@ -3,32 +3,49 @@ import { tv, type VariantProps } from "./tv";
 
 export const avatarStyles = tv({
   slots: {
-    // A monogram on the soft grey, in Inter.
-    base: "inline-grid shrink-0 place-items-center overflow-hidden rounded-full bg-well font-body leading-none font-semibold text-ink-2",
+    // One letter, in Inter, on the member's own colour.
+    base: "inline-grid shrink-0 place-items-center overflow-hidden rounded-full bg-well font-body leading-none font-semibold text-face-ink",
     image: "size-full object-cover",
   },
   variants: {
     size: {
-      sm: { base: "size-control-sm text-caption" },
-      md: { base: "size-control-md text-body" },
+      xs: { base: "size-7 text-label" },
+      sm: { base: "size-control-sm text-body" },
+      md: { base: "size-control-md text-lead" },
       lg: { base: "size-18 text-title" },
+      // A member's own page.
+      xl: { base: "size-33 text-reading max-rail:size-18 max-rail:text-title" },
+    },
+    tone: {
+      1: { base: "bg-face-1" },
+      2: { base: "bg-face-2" },
+      3: { base: "bg-face-3" },
+      4: { base: "bg-face-4" },
     },
   },
   defaultVariants: { size: "md" },
 });
 
-/** Up to two letters: the first of the first word and of the last. */
-export function initials(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  if (!words.length) return "?";
-  const letters =
-    words.length === 1 ? [words[0]] : [words[0], words[words.length - 1]];
-  return letters.map((word) => [...word][0].toUpperCase()).join("");
+type Tone = NonNullable<VariantProps<typeof avatarStyles>["tone"]>;
+const TONES: readonly Tone[] = [1, 2, 3, 4];
+
+/** The first letter of the name. */
+export function initial(name: string): string {
+  const letter = [...name.trim()][0];
+  return letter ? letter.toUpperCase() : "?";
 }
 
-export type AvatarProps = VariantProps<typeof avatarStyles> & {
+/** The colour a name has, the same one everywhere it is drawn. */
+function toneOf(name: string): Tone {
+  let sum = 0;
+  for (const letter of name.trim().toLowerCase())
+    sum = (sum * 31 + letter.codePointAt(0)!) >>> 0;
+  return TONES[sum % TONES.length];
+}
+
+export type AvatarProps = Omit<VariantProps<typeof avatarStyles>, "tone"> & {
   name: string;
-  /** The member's photo. Initials stand in where there is none, or it fails. */
+  /** The member's photo. Their letter stands in where there is none, or it fails. */
   src?: string | null;
   className?: string;
 };
@@ -39,19 +56,59 @@ export type AvatarProps = VariantProps<typeof avatarStyles> & {
  */
 export function Avatar({ name, src, size, className }: AvatarProps) {
   const [broken, setBroken] = useState<string | null>(null);
-  const styles = avatarStyles({ size });
+  const photo = src && broken !== src ? src : null;
+  const styles = avatarStyles({ size, tone: photo ? undefined : toneOf(name) });
   return (
     <span className={styles.base({ className })} aria-hidden="true">
-      {src && broken !== src ? (
+      {photo ? (
         <img
           className={styles.image()}
-          src={src}
+          src={photo}
           alt=""
-          onError={() => setBroken(src)}
+          onError={() => setBroken(photo)}
         />
       ) : (
-        initials(name)
+        initial(name)
       )}
+    </span>
+  );
+}
+
+const facesStyles = tv({
+  slots: {
+    base: "inline-flex shrink-0 -space-x-1.5",
+    face: "ring-2",
+  },
+  variants: {
+    // What they stand on, which is what cuts one out of the next.
+    on: {
+      ground: { face: "ring-ground" },
+      sunken: { face: "ring-sunken" },
+    },
+  },
+});
+
+export interface FacesProps {
+  people: readonly { id?: string; name: string; src?: string | null }[];
+  on: "ground" | "sunken";
+  size?: AvatarProps["size"];
+  className?: string;
+}
+
+/** A few people in a row, overlapped: who is in a thread, beside how many. */
+export function Faces({ people, on, size = "xs", className }: FacesProps) {
+  const styles = facesStyles({ on });
+  return (
+    <span aria-hidden="true" className={styles.base({ className })}>
+      {people.map((person) => (
+        <Avatar
+          key={person.id ?? person.name}
+          name={person.name}
+          src={person.src}
+          size={size}
+          className={styles.face()}
+        />
+      ))}
     </span>
   );
 }

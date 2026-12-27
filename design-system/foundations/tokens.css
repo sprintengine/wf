@@ -89,6 +89,11 @@
   --ref-color-night-land: #1b1b1f;
   --ref-color-night-relief: #6b6b74;
   --ref-color-night-basemap-water: #0f1013;
+  --ref-color-face-1: #8fb8d6;
+  --ref-color-face-2: #c3aee0;
+  --ref-color-face-3: #dcc48a;
+  --ref-color-face-4: #9cc8ae;
+  --ref-color-face-ink: #0c0c0e;
   --ref-font-family-display: "Fraunces Variable", Fraunces, Georgia, "Times New Roman", serif;
   --ref-font-family-body: "Inter Variable", Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --ref-font-family-mono: "Inter Variable", Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -231,6 +236,11 @@
   --sem-color-status-danger: var(--ref-color-warm-700);
   --sem-color-raised: #e6e6eb;
   --sem-color-well: #f5f5f7;
+  --sem-color-face-1: var(--ref-color-face-1);
+  --sem-color-face-2: var(--ref-color-face-2);
+  --sem-color-face-3: var(--ref-color-face-3);
+  --sem-color-face-4: var(--ref-color-face-4);
+  --sem-color-face-ink: var(--ref-color-face-ink);
   --sem-font-family-display: var(--ref-font-family-display);
   --sem-font-family-body: var(--ref-font-family-body);
   --sem-font-family-mono: var(--ref-font-family-mono);

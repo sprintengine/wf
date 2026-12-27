@@ -86,7 +86,8 @@ const {
   TextInput,
   TopBar,
   Wordmark,
-  initials,
+  Faces,
+  initial,
 } = kit;
 
 const RECIPES = {
@@ -266,6 +267,7 @@ describe("what ui/ exports", () => {
         "Dialog",
         "Disclosure",
         "Empty",
+        "Faces",
         "Field",
         "FileButton",
         "FileTile",
@@ -341,7 +343,7 @@ describe("what ui/ exports", () => {
     ["NoticeMark", noticeMarkStyles, "size", ["sm", "md"]],
     ["Wordmark", wordmarkStyles, "size", ["md", "lg"]],
     ["StarGlyphs", starGlyphsStyles, "tone", ["ink", "inverse", "magenta"]],
-    ["Avatar", avatarStyles, "size", ["sm", "md", "lg"]],
+    ["Avatar", avatarStyles, "size", ["xs", "sm", "md", "lg", "xl"]],
     ["RatingTip", ratingTipStyles, "size", ["md", "sm"]],
   ] as const)("%s has %s: %j", (_, recipe, variant, values) => {
     const variants = (recipe as unknown as { variants: Record<string, object> })
@@ -1322,18 +1324,35 @@ describe("the components, rendered", () => {
     expect(html(<Card kind="float" />)).toContain("shadow-float");
   });
 
-  it("Avatar draws initials, or the photo with no second telling", () => {
-    expect(initials("Aoife Ní Bhriain")).toBe("AB");
-    expect(initials("  conor ")).toBe("C");
-    expect(initials("")).toBe("?");
+  it("Avatar draws a letter on the member's own colour, or the photo, with no second telling", () => {
+    expect(initial("Aoife Ní Bhriain")).toBe("A");
+    expect(initial("  conor ")).toBe("C");
+    expect(initial("")).toBe("?");
+    const colour = (name: string) =>
+      /bg-face-\d/.exec(html(<Avatar name={name} />))![0];
+    // One member is one colour, at any size, however the name is spaced.
+    expect(colour("cian")).toBe(colour(" Cian "));
+    expect(
+      new Set(["aoife", "cian", "Fionn Casey", "Niamh", "Tomás"].map(colour))
+        .size,
+    ).toBeGreaterThan(2);
     expect(html(<Avatar name="Aoife Byrne" />)).toMatch(
-      /^<span [^>]*aria-hidden="true">AB<\/span>$/,
+      /^<span [^>]*aria-hidden="true">A<\/span>$/,
     );
     const photo = html(<Avatar name="Aoife Byrne" src="/a.jpg" size="lg" />);
     expect(photo).toContain(
       '<img class="size-full object-cover" src="/a.jpg" alt=""/>',
     );
-    expect(photo).not.toContain("AB");
+    expect(photo).not.toContain(">A<");
+    expect(photo).not.toContain("bg-face");
+  });
+
+  it("Faces overlaps a few people, each cut out of the next, and says nothing", () => {
+    const row = html(
+      <Faces people={[{ name: "Aoife" }, { name: "Cian" }]} on="sunken" />,
+    );
+    expect(row.match(/ring-sunken/g)).toHaveLength(2);
+    expect(row).toMatch(/^<span aria-hidden="true"/);
   });
 
   it("Count draws nothing for zero and stops counting at 99", () => {

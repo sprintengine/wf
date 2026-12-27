@@ -1,8 +1,7 @@
 /**
- * The spot a thread names, as the chart writes a spot up: its name, the
- * county in a grey line, and, when the map's
- * data can be had, the hour now in figures (its stars, the wind and the gust
- * raised over it, where it comes from). No verdict on the day: a rider goes
+ * The spot a thread names, or a member rides most: the spot from above with
+ * the ride rose on it, its name, the county in grey, and, when the map's data
+ * can be had, the hour now (its stars, the wind and where it comes from). No verdict on the day: a rider goes
  * by the hours, and the chart has them.
  * The whole card is the way to the spot on the chart.
  *
@@ -16,7 +15,7 @@
  * the reader has set on the map. Without it the card is the name and the link,
  * which is all it has to be.
  */
-import { ArrowRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { readForecastJson } from "../../../force5/src/manifests";
 import { loadPrefs } from "../../../force5/src/prefs";
@@ -40,39 +39,56 @@ import {
   type WindSpotData,
 } from "../../../force5/src/weather";
 import { mapSpotHref } from "../../../force5/src/siteNav";
+import {
+  SpotPicture,
+  type PicturedHour,
+} from "../../../shared/web/SpotPicture";
 import { windStop } from "../../../shared/web/windStops";
-import { Figure, StarGlyphs } from "../../../ui";
+import { StarGlyphs } from "../../../ui";
 import { RING, tv, type VariantProps } from "../../../ui/tv";
 import type { Spot } from "./NewThreadDialog";
 
 export const spotCardStyles = tv({
   slots: {
     // A box of its own inside the opening post's soft card: the ground, a
-    // box's corner, and no rule and no shadow.
+    // box's corner, and no rule and no shadow. The spot from above at its
+    // left, what it is and its hour now beside it.
     base: [
-      "group grid min-h-touch max-w-measure gap-2 rounded-surface bg-ground px-4 py-3 font-body text-ink no-underline",
-      "max-rail:px-3",
+      "group flex min-h-touch max-w-measure items-center gap-3 rounded-surface bg-ground p-2 pr-4 font-body text-ink no-underline",
       RING,
     ],
+    picture: "size-16 shrink-0 rounded-control",
+    text: "grid min-w-0 flex-1 gap-1",
+    kind: "font-body text-body text-ink-muted",
     head: "flex min-w-0 items-baseline gap-2",
     name: [
       "min-w-0 truncate font-body text-prose font-semibold decoration-1 underline-offset-3",
       "group-hover:underline",
     ],
-    county: "shrink-0 font-body text-body text-ink-muted",
-    // Where the card goes, set right: Chart ->, as the spot page's way back.
-    go: "ml-auto inline-flex shrink-0 items-center gap-1 self-center font-body text-body font-medium text-ink",
-    // The hour now, in figures, on a hairline.
-    now: "flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 border-0 border-t border-line pt-2",
+    county: "shrink-0 font-body text-body text-ink-muted max-rail:hidden",
+    go: "shrink-0 text-ink-muted",
+    // The hour now, in figures.
+    now: "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1",
     // Wind is data: the swatch takes the ramp, and the number stays in ink.
-    swatch: "h-5 w-1.5 shrink-0 rounded-full",
+    swatch: "h-4 w-1.5 shrink-0 rounded-full",
+    figure: "font-body text-prose font-semibold text-ink tabular-nums",
     from: "font-body text-body text-ink-2",
-    label: "font-body text-body text-ink-muted",
     dark: "font-body text-body text-ink-muted",
     meta: "font-body text-body text-ink-muted",
     hidden: "sr-only",
   },
   variants: {
+    // On a member's page: a card of its own, the picture across its head.
+    wide: {
+      true: {
+        base: "max-w-none flex-col items-stretch gap-0 overflow-hidden bg-sunken p-0 on-card",
+        picture: "h-38 w-full rounded-none",
+        text: "flex-none gap-1.5 px-4.5 pt-3.5 pb-4.5",
+        name: "text-lead",
+        county: "max-rail:inline",
+        go: "hidden",
+      },
+    },
     // The wind ramp's stops, as the theme names them. Written out: a class
     // name put together as the page runs is one the stylesheet never gets.
     wind: {
@@ -161,6 +177,8 @@ const WHERE = "Forecast on the wind map";
 export interface SpotOutlook {
   /** The hour now, rated. Null in the dark, or with no wind to rate. */
   now: Pick<HourRating, "stars" | "potential"> | null;
+  /** The same hour's wind, for the rose on the spot's picture. */
+  hour?: PicturedHour | null;
 }
 
 const HOUR_MS = 3600000;
@@ -192,83 +210,111 @@ export function spotOutlook(
           new Date(times[0]),
           new Date(times[times.length - 1] + HOUR_MS),
         );
-  const rate = (at: number) => {
+  const windAt = (at: number) => {
     const hour = hours[at];
     const time = times[at];
-    return rateHour(
-      {
-        windKn: speed(hour) * KNOTS,
-        gustKn:
-          typeof hour.gust === "number" && Number.isFinite(hour.gust)
-            ? hour.gust * KNOTS
-            : null,
-        from: direction(hour.u, hour.v),
-        agreement: null,
-        daylight: !nights.some(
-          (night) => time >= night.from.getTime() && time < night.to.getTime(),
-        ),
-      },
-      { facing },
-      rider,
-    );
+    return {
+      windKn: speed(hour) * KNOTS,
+      gustKn:
+        typeof hour.gust === "number" && Number.isFinite(hour.gust)
+          ? hour.gust * KNOTS
+          : null,
+      from: direction(hour.u, hour.v),
+      daylight: !nights.some(
+        (night) => time >= night.from.getTime() && time < night.to.getTime(),
+      ),
+    };
   };
 
   const nearest = nearestFrame(hours, now);
   const covered = Math.abs(times[nearest] - now) <= NOW_WINDOW_MS;
-  const rated = covered ? rate(nearest) : null;
-  return { now: rated && { stars: rated.stars, potential: rated.potential } };
+  if (!covered) return { now: null };
+  const hour = windAt(nearest);
+  const rated = rateHour({ ...hour, agreement: null }, { facing }, rider);
+  return {
+    now: rated && { stars: rated.stars, potential: rated.potential },
+    hour,
+  };
 }
 
 export interface SpotCardViewProps {
   spot: Spot;
   reading: SpotReading | null;
   outlook?: SpotOutlook | null;
+  /** What the spot is here, over its name, on a card of its own: "Home spot". */
+  kind?: string;
 }
 
 /** The card as drawn. The whole of it is one link to the map. */
-export function SpotCardView({ spot, reading, outlook }: SpotCardViewProps) {
+export function SpotCardView({
+  spot,
+  reading,
+  outlook,
+  kind,
+}: SpotCardViewProps) {
   const styles = spotCardStyles({
     wind: reading ? windStop(reading.knots) : undefined,
+    wide: kind !== undefined,
   });
+  const { rider, units } = loadPrefs();
   return (
     <a className={styles.base()} href={mapSpotHref(spot.id)}>
-      <span className={styles.head()}>
-        <span className={styles.name()}>{spot.name}</span>
-        <span className={styles.county()}>Co. {spot.county}</span>
-        <span className={styles.go()} aria-hidden="true">
-          Chart
-          <ArrowRight size={12} strokeWidth={1.5} />
-        </span>
-      </span>
-      {reading ? (
-        <span className={styles.now()}>
-          <span className={styles.label()}>Now</span>
-          {outlook &&
-            (outlook.now ? (
-              <StarGlyphs
-                stars={outlook.now.stars}
-                potential={outlook.now.potential}
-                size={12}
-              />
-            ) : (
-              <span className={styles.dark()}>dark</span>
-            ))}
-          <span className={styles.swatch()} aria-hidden="true" />
-          <Figure
-            value={reading.knots}
-            sup={reading.gustKnots ?? undefined}
-            unit="kn"
-            label={`${reading.knots} knots now, ${readingLine(reading)}`}
-          />
-          <span className={styles.from()} aria-hidden="true">
-            {reading.from ?? "Calm"}
-          </span>
-          {/* Said where the figures above are the wind's and not the link's. */}
-          <span className={styles.hidden()}>. {WHERE}</span>
-        </span>
-      ) : (
-        <span className={styles.meta()}>{WHERE}</span>
+      {spot.lat !== undefined && spot.lon !== undefined && (
+        <SpotPicture
+          spot={{
+            ...spot,
+            lat: spot.lat,
+            lon: spot.lon,
+            facing: shoreFacing(spot.id),
+          }}
+          hour={outlook?.hour ?? null}
+          rider={rider}
+          units={units}
+          className={styles.picture()}
+        />
       )}
+      <span className={styles.text()}>
+        {kind && <span className={styles.kind()}>{kind}</span>}
+        <span className={styles.head()}>
+          <span className={styles.name()}>{spot.name}</span>
+          <span className={styles.county()}>Co. {spot.county}</span>
+        </span>
+        {reading ? (
+          <span className={styles.now()}>
+            {outlook &&
+              (outlook.now ? (
+                <StarGlyphs
+                  stars={outlook.now.stars}
+                  potential={outlook.now.potential}
+                  size={14}
+                />
+              ) : (
+                <span className={styles.dark()}>Dark now</span>
+              ))}
+            <span className={styles.swatch()} aria-hidden="true" />
+            <span
+              className={styles.figure()}
+              role="img"
+              aria-label={`${reading.knots} knots now, ${readingLine(reading)}`}
+            >
+              {reading.knots} kn
+            </span>
+            <span className={styles.from()} aria-hidden="true">
+              {reading.from ?? "Calm"}
+            </span>
+            {/* Said where the figures above are the wind's and not the link's. */}
+            <span className={styles.hidden()}>. {WHERE}</span>
+          </span>
+        ) : (
+          <span className={styles.meta()}>{WHERE}</span>
+        )}
+      </span>
+      <ChevronRight
+        className={styles.go()}
+        size={18}
+        strokeWidth={1.75}
+        aria-hidden="true"
+      />
     </a>
   );
 }
@@ -432,13 +478,16 @@ export function useSpotCard(
 export function SpotCard({
   spotId,
   now,
+  kind,
 }: {
   spotId: string | null;
+  /** What the spot is, where the card stands alone: "Home spot". */
+  kind?: string;
   /** The page's clock, so the reading keeps up with it. */
   now: Date;
 }) {
   const { spot, reading, outlook } = useSpotCard(spotId, now.getTime());
   return spot ? (
-    <SpotCardView spot={spot} reading={reading} outlook={outlook} />
+    <SpotCardView spot={spot} reading={reading} outlook={outlook} kind={kind} />
   ) : null;
 }

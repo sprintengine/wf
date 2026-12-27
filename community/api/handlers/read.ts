@@ -57,6 +57,10 @@ const profileOf = (user: User, messages: number): MemberProfile => ({
   role: user.role,
   county: user.county,
   bio: user.bio,
+  homeSpot: user.homeSpot,
+  wings: user.wings,
+  board: user.board,
+  foil: user.foil,
   joinedAt: user.createdAt,
   messages,
 });

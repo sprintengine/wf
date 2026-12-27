@@ -238,7 +238,7 @@ def main():
         "height": a.height,
         "attribution": attribution,
         # Cut with enhance(): the pages draw these as they are, and lift
-        # an older set's hazy pictures themselves (spot/web/satellite.ts).
+        # an older set's hazy pictures themselves (shared/web/satellite.ts).
         "enhanced": not a.plain,
         "imagery": {area["id"]: area["base"] for area in areas if area["base"]},
         "spots": listed,

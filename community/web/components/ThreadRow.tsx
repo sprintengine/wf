@@ -1,15 +1,15 @@
 /**
- * A thread, as a row of a list: a grey line over it (its channel, its tags),
- * the title, the last thing said in it, and one line of who started it, how
- * many replied and when it last moved. The whole row is one link to the thread.
+ * A thread, as a row of a list: the face of who started it, the title, the
+ * last thing said in it, and a grey line of who by, where it was posted and
+ * when it last moved. Beside the rail a row ends with the faces of who is in
+ * it and how many replies it has. The whole row is one link to the thread.
  *
- * One markup for both widths. Beside the rail a row ends in a thumbnail and
- * a column of figures; below the rail breakpoint those stand down and the same
- * figures are written into the byline.
+ * One markup for both widths. Below the rail breakpoint the thumbnail and the
+ * faces stand down, and the count alone ends the row.
  */
 import { Pin } from "lucide-react";
 import type { ReactNode } from "react";
-import { Figure } from "../../../ui";
+import { Avatar, Faces, Figure } from "../../../ui";
 import { RING_INSIDE, tv } from "../../../ui/tv";
 import type { FollowReason, Member, Thread } from "../../shared/types";
 import { MENTION_PATTERN } from "../../shared/validate";
@@ -20,40 +20,32 @@ export const threadRowStyles = tv({
   slots: {
     // A row in the list's soft card (ThreadList), a wash under the pointer.
     row: [
-      "group flex items-start gap-5 px-4 py-4 text-ink no-underline transition-colors duration-fast",
+      "group flex items-start gap-4 px-4 py-4 text-ink no-underline transition-colors duration-fast",
       "not-disabled:hover:bg-line max-rail:gap-3 max-rail:py-3",
       RING_INSIDE,
     ],
+    face: "shrink-0",
     main: "grid min-w-0 flex-1 gap-1",
-    // The grey line over the title: where it was posted.
-    dateline:
-      "m-0 flex min-w-0 items-baseline gap-2 font-body text-body text-ink-muted tabular-nums",
-    where: "flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2",
-    channel: "font-medium text-ink-2",
+    // The grey line under it all: who by, where it was posted, and when.
+    byline:
+      "m-0 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1 font-body text-body text-ink-muted tabular-nums",
+    // On a phone the face says it, and the line stays one line.
+    by: "inline-flex gap-2 max-rail:sr-only",
     why: "text-ink-2",
-    when: "shrink-0 whitespace-nowrap",
     title: [
       "m-0 flex items-baseline gap-2 font-body text-prose leading-tight font-medium text-balance text-ink-2",
       "decoration-1 underline-offset-3 group-hover:underline",
     ],
     dot: "size-2 shrink-0 -translate-y-0.5 rounded-full bg-accent",
     titleText: "min-w-0",
-    preview: "m-0 truncate font-body text-body text-ink-muted",
-    byline:
-      "m-0 flex flex-wrap items-baseline gap-x-2 gap-y-1 font-body text-body text-ink-muted tabular-nums",
-    by: "font-medium text-ink-2",
-    // The figures, written into the byline: only where the column is not drawn.
-    inline: "rail:hidden",
+    preview: "m-0 truncate font-body text-body text-ink-2",
     // A thumbnail: a control's corner.
     thumb:
       "h-14.25 w-19 shrink-0 rounded-control bg-ground object-cover max-rail:hidden",
-    // The column of figures: replies, and how many of them are new.
-    stats:
-      "grid w-20 shrink-0 justify-items-end gap-1 pt-4 text-right max-rail:hidden",
-    statsLabel: "font-body text-label text-ink-muted",
-    // Where a thread has no replies yet, a blank of the figure's height holds
-    // its place, so the tag under it stands at the same height on every row.
-    blank: "invisible grid justify-items-end gap-1",
+    // At the row's end: who is in it, how many replies, and how many are new.
+    stats: "flex shrink-0 items-center gap-4 self-center",
+    faces: "max-rail:hidden",
+    count: "grid min-w-8 justify-items-end gap-1.5",
     fresh:
       "inline-flex h-5.5 items-center rounded-full bg-inverse px-2 font-body text-label font-medium leading-none whitespace-nowrap text-ink-inverse tabular-nums",
     hidden: "sr-only",
@@ -232,48 +224,37 @@ export function ThreadRow({
   const replies = thread.replyCount;
   return (
     <a {...to} className={styles.row()}>
+      <Avatar
+        name={thread.author.displayName}
+        src={thread.author.avatarUrl}
+        className={styles.face()}
+      />
       <div className={styles.main()}>
-        <p className={styles.dateline()}>
-          <span className={styles.where()}>
-            {dot(
-              [
-                showChannel && (
-                  <span key="channel" className={styles.channel()}>
-                    {thread.channel.name}
-                  </span>
-                ),
-                ...thread.tags.map((tag) => (
-                  <span key={tag.id}>{tag.label}</span>
-                )),
-                thread.why && (
-                  <span key="why" className={styles.why()}>
-                    {WHY[thread.why]}
-                  </span>
-                ),
-              ].filter(Boolean),
-            )}
-          </span>
-        </p>
         <h2 className={styles.title()}>
           {fresh && <span className={styles.dot()} aria-hidden="true" />}
           <span className={styles.titleText()}>{title}</span>
         </h2>
         {preview && <p className={styles.preview()}>{preview}</p>}
         <p className={styles.byline()}>
-          <span className={styles.by()}>{thread.author.displayName}</span>
-          {replies > 0 && (
-            <span className={styles.inline()}>· {replyWords(replies)}</span>
-          )}
-          <span className={styles.when()}>
-            <span aria-hidden="true">· </span>
-            <time dateTime={thread.lastMessageAt}>
-              {ago(thread.lastMessageAt, now)}
-            </time>
+          <span className={styles.by()}>
+            <span>{thread.author.displayName}</span>
+            <span aria-hidden="true">·</span>
           </span>
-          {fresh && (
-            <span className={styles.fresh({ className: styles.inline() })}>
-              <FreshWords fresh={fresh} />
-            </span>
+          {dot(
+            [
+              showChannel && <span key="channel">{thread.channel.name}</span>,
+              ...thread.tags.map((tag) => (
+                <span key={tag.id}>{tag.label}</span>
+              )),
+              thread.why && (
+                <span key="why" className={styles.why()}>
+                  {WHY[thread.why]}
+                </span>
+              ),
+              <time key="when" dateTime={thread.lastMessageAt}>
+                {ago(thread.lastMessageAt, now)}
+              </time>,
+            ].filter(Boolean),
           )}
         </p>
       </div>
@@ -285,28 +266,31 @@ export function ThreadRow({
           loading="lazy"
         />
       )}
-      <div className={styles.stats()}>
-        {replies > 0 ? (
-          <>
-            <Figure value={replies} label={replyWords(replies)} />
-            <span className={styles.statsLabel()} aria-hidden="true">
-              {replies === 1 ? "reply" : "replies"}
-            </span>
-          </>
-        ) : (
-          fresh && (
-            <span className={styles.blank()} aria-hidden="true">
-              <Figure value="0" />
-              <span className={styles.statsLabel()}>{"\u00a0"}</span>
-            </span>
-          )
-        )}
-        {fresh && (
-          <span className={styles.fresh()}>
-            <FreshWords fresh={fresh} />
+      {(replies > 0 || fresh) && (
+        <div className={styles.stats()}>
+          {replies > 0 && thread.participants.length > 0 && (
+            <Faces
+              className={styles.faces()}
+              on="sunken"
+              people={thread.participants.slice(0, 3).map((member) => ({
+                id: member.id,
+                name: member.displayName,
+                src: member.avatarUrl,
+              }))}
+            />
+          )}
+          <span className={styles.count()}>
+            {replies > 0 && (
+              <Figure value={replies} label={replyWords(replies)} />
+            )}
+            {fresh && (
+              <span className={styles.fresh()}>
+                <FreshWords fresh={fresh} />
+              </span>
+            )}
           </span>
-        )}
-      </div>
+        </div>
+      )}
     </a>
   );
 }

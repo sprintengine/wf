@@ -10,6 +10,10 @@ interface UserRow {
   avatar_url: string | null;
   county: string | null;
   bio: string | null;
+  home_spot: string | null;
+  wings: string | null;
+  board: string | null;
+  foil: string | null;
   role: string;
   suspended_until: Date | null;
   contact_email: string | null;
@@ -30,6 +34,10 @@ function toUser(r: UserRow): User {
     avatarUrl: r.avatar_url,
     county: r.county as User["county"],
     bio: r.bio,
+    homeSpot: r.home_spot,
+    wings: r.wings,
+    board: r.board,
+    foil: r.foil,
     role: r.role as User["role"],
     suspendedUntil: r.suspended_until ? iso(r.suspended_until) : null,
     contactEmail: r.contact_email,
@@ -88,6 +96,10 @@ export function pgUsersRepo(sql: Sql): UsersRepo {
             contact_whatsapp = ${input.contactWhatsapp ?? false},
             bio = ${input.bio ?? null},
             auto_follow = coalesce(${input.autoFollow ?? null}, auto_follow),
+            home_spot = ${input.homeSpot === undefined ? sql`home_spot` : input.homeSpot},
+            wings = ${input.wings === undefined ? sql`wings` : input.wings},
+            board = ${input.board === undefined ? sql`board` : input.board},
+            foil = ${input.foil === undefined ? sql`foil` : input.foil},
             updated_at = now()
           where id = ${id}
           returning *`;

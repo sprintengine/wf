@@ -399,10 +399,11 @@ describe("S3: a thread row", () => {
     expect(out).toMatch(
       /<h2 class="[^"]*font-body[^"]*">.*5m or 6m as a one-wing quiver\?.*<\/h2>/,
     );
-    expect(out).toMatch(/<span class="[^"]*font-medium[^"]*">Aoife K<\/span>/);
+    expect(out).toMatch(/<span>Aoife K<\/span>/);
     expect(out).not.toMatch(/font-display|italic|uppercase/);
-    // A list of threads, not of faces: the byline names them.
-    expect(out).not.toContain(">AK</span>");
+    // Her face at its head, and at its end three of who is in it.
+    expect(out.match(/bg-face-\d/g)).toHaveLength(1 + 3);
+    expect(out).toContain(">A</span>");
   });
 
   it("says unread in weight, a dot and a count, and none of them when read", () => {
@@ -457,13 +458,11 @@ describe("S3: a thread row", () => {
     expect(newOnPage({ status: "loading" })).toBeNull();
   });
 
-  it("keeps the pill at one height in the column, replies or none", () => {
-    // No replies: a blank of the figure's height stands where it would be.
+  it("ends with nothing where there are no replies and nothing is new", () => {
     const quiet = row(thread("n", { unread: 1, lastReadSeq: null }));
-    expect(quiet).toMatch(/<span class="invisible[^"]*" aria-hidden="true">/);
+    expect(quiet).toContain('New<span class="sr-only"> thread</span>');
     expect(quiet).not.toMatch(/repl(y|ies)/);
-    // Nothing new and no replies: the column holds nothing at all.
-    expect(row(thread("a"))).not.toContain("invisible");
+    expect(row(thread("a"))).not.toContain("self-center");
   });
 
   it("previews the last message on one line, led by who said it", () => {
@@ -530,18 +529,14 @@ describe("S3: a thread row", () => {
 });
 
 describe("S4: on a phone", () => {
-  it("the row is compact: no thumbnail or column, the numbers in the line instead", () => {
+  it("the row is compact: no thumbnail and no faces but the author's, the count at its end", () => {
     const styles = threadRowStyles();
     expect(styles.thumb()).toContain("max-rail:hidden");
-    expect(styles.stats()).toContain("max-rail:hidden");
-    expect(styles.inline()).toBe("rail:hidden");
+    expect(styles.faces()).toBe("max-rail:hidden");
     expect(styles.row()).toContain("max-rail:py-3");
-    // Both tellings are in the markup; a width shows one of them.
     const out = row(thread("q", { replyCount: 3, unread: 2 }));
-    expect(out.match(/2 new/g)).toHaveLength(2);
-    expect(out).toMatch(
-      /<span class="rail:hidden">·[^<]*(<!-- -->)?3 replies<\/span>/,
-    );
+    expect(out.match(/2 new/g)).toHaveLength(1);
+    expect(out).toContain('aria-label="3 replies"');
   });
 
   it("the tag pills are one line that scrolls", () => {

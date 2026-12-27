@@ -33,6 +33,21 @@ setup("make the world the screens show", async ({ request, browser }) => {
   );
   await cian.reply(locked, "Thanks, that saved me a walk.");
 
+  // One member has said where they ride, and on what.
+  const saved = await request.put("/api/me", {
+    headers: { Authorization: `Bearer dev:${CIAN}` },
+    data: {
+      displayName: CIAN,
+      county: "Dublin",
+      bio: "Dollymount most evenings, Sandymount when it is west.",
+      homeSpot: "dollymount",
+      wings: "4 and 5 m",
+      board: "90 litres",
+      foil: "1300 front wing",
+    },
+  });
+  expect(saved.status(), "a profile with a home spot").toBe(200);
+
   // The busy one, on a spot: posted whole, since `startThread` names no spot.
   const posted = await request.post(
     "/api/community/channels/spots-and-conditions/threads",

@@ -1,6 +1,6 @@
 /**
- * A member: their face, name, handle, county and bio, and the threads they
- * started. Public, like the threads. On your own there are two things more: the
+ * A member: their face, name, handle, county and bio, the spot they ride most
+ * and what they ride, and the threads they started. Public, like the threads. On your own there are two things more: the
  * form that edits the profile, and the one setting following has.
  *
  * The row is the site's (`/api/me`), one for the marketplace and the community.
@@ -23,6 +23,7 @@ import { userInputSchema } from "../../../site/shared/validate";
 import {
   Avatar,
   Button,
+  Card,
   Empty,
   Field,
   Heading,
@@ -39,20 +40,32 @@ import { tv } from "../../../ui/tv";
 import type { MemberProfile } from "../../shared/types";
 import { ApiRequestError, useApi } from "../api";
 import { MembersOnly } from "../components/MembersOnly";
+import { spotLabel, useSpotOptions } from "../components/NewThreadDialog";
 import { PageHead } from "../components/PageHead";
+import { SpotCard } from "../components/SpotCard";
 import { ThreadList } from "../components/ThreadList";
 import { useMember } from "../hooks";
+import { useNow } from "../useThread";
 import { ME, SETTINGS_ID, navigate, paths, routed } from "../router";
 
 export const profileStyles = tv({
   slots: {
-    head: "flex items-end gap-5 max-rail:gap-3",
-    face: "shrink-0 max-rail:size-control-lg max-rail:text-lead",
-    text: "min-w-0 flex-1",
+    head: "flex items-center gap-7 max-rail:gap-4",
+    text: "grid min-w-0 flex-1 justify-items-start gap-3",
     name: "inline-flex flex-wrap items-center gap-2",
     bio: "m-0 max-w-reading font-body text-prose whitespace-pre-line text-ink-2",
+    // The spot they ride most beside what they ride.
+    about: "grid gap-4 rail:grid-cols-2",
+    rides: "flex flex-col gap-1",
+    ridesName: "font-body text-body text-ink-muted",
+    ridesRows: "m-0 flex flex-1 flex-col divide-y divide-line",
+    ridesRow:
+      "flex min-h-13 flex-1 items-center justify-between gap-4 font-body text-prose",
+    ridesWhat: "font-semibold text-ink",
+    ridesValue: "m-0 min-w-0 text-right text-ink-2",
     form: "grid gap-5",
     pair: "grid gap-5 rail:grid-cols-2",
+    trio: "grid gap-5 rail:grid-cols-3",
     actions: "flex flex-wrap items-center justify-end gap-2",
     edit: "self-start",
     loading: "grid gap-3",
@@ -86,6 +99,10 @@ export interface ProfileDraft {
   handle: string;
   county: County | null;
   bio: string;
+  homeSpot: string;
+  wings: string;
+  board: string;
+  foil: string;
 }
 
 export const draftOf = (user: User): ProfileDraft => ({
@@ -93,6 +110,10 @@ export const draftOf = (user: User): ProfileDraft => ({
   handle: user.handle,
   county: user.county,
   bio: user.bio ?? "",
+  homeSpot: user.homeSpot ?? "",
+  wings: user.wings ?? "",
+  board: user.board ?? "",
+  foil: user.foil ?? "",
 });
 
 /**
@@ -113,11 +134,24 @@ export function profileInput(
     contactPhone: user.contactPhone,
     contactWhatsapp: user.contactWhatsapp,
     autoFollow: user.autoFollow,
+    homeSpot: user.homeSpot,
+    wings: user.wings,
+    board: user.board,
+    foil: user.foil,
     ...changes,
   };
 }
 
-const FIELDS = ["displayName", "handle", "county", "bio"] as const;
+const FIELDS = [
+  "displayName",
+  "handle",
+  "county",
+  "bio",
+  "homeSpot",
+  "wings",
+  "board",
+  "foil",
+] as const;
 type FieldName = (typeof FIELDS)[number];
 export type ProfileErrors = Partial<Record<FieldName, string>>;
 
@@ -255,25 +289,22 @@ function Member({ handle }: ProfileProps) {
   return (
     <>
       <div className={styles.head()}>
-        <Avatar
-          name={member.displayName}
-          src={member.avatarUrl}
-          size="lg"
-          className={styles.face()}
-        />
-        <PageHead
-          className={styles.text()}
-          dateline={memberLine(member)}
-          title={
-            <span className={styles.name()}>
-              {member.displayName}
-              {member.role === "staff" && <Tag>Staff</Tag>}
-            </span>
-          }
-        />
+        <Avatar name={member.displayName} src={member.avatarUrl} size="xl" />
+        <div className={styles.text()}>
+          <PageHead
+            dateline={memberLine(member)}
+            title={
+              <span className={styles.name()}>
+                {member.displayName}
+                {member.role === "staff" && <Tag>Staff</Tag>}
+              </span>
+            }
+          />
+          {member.bio && <p className={styles.bio()}>{member.bio}</p>}
+          <Gear id={member.id} />
+        </div>
       </div>
-      {member.bio && <p className={styles.bio()}>{member.bio}</p>}
-      <Gear id={member.id} />
+      <About member={member} />
       {own && <Own onSaved={reload} />}
       <Heading>
         {own ? "Threads you started" : `Threads ${member.displayName} started`}
@@ -318,6 +349,39 @@ function Member({ handle }: ProfileProps) {
   );
 }
 
+/** What a member rides, and what the form shows as an answer to each. */
+const RIDES = [
+  { key: "wings", name: "Wings", example: "4 and 5 m" },
+  { key: "board", name: "Board", example: "90 litres" },
+  { key: "foil", name: "Foil", example: "1300 front wing" },
+] as const;
+
+/** The spot they ride most and what they ride, as far as they have said. */
+function About({ member }: { member: MemberProfile }) {
+  const styles = profileStyles();
+  const now = useNow();
+  const rides = RIDES.filter(({ key }) => member[key]);
+  if (!member.homeSpot && !rides.length) return null;
+  return (
+    <div className={styles.about()}>
+      <SpotCard spotId={member.homeSpot} now={now} kind="Home spot" />
+      {rides.length > 0 && (
+        <Card className={styles.rides()}>
+          <span className={styles.ridesName()}>Rides</span>
+          <dl className={styles.ridesRows()}>
+            {rides.map(({ key, name }) => (
+              <div key={key} className={styles.ridesRow()}>
+                <dt className={styles.ridesWhat()}>{name}</dt>
+                <dd className={styles.ridesValue()}>{member[key]}</dd>
+              </div>
+            ))}
+          </dl>
+        </Card>
+      )}
+    </div>
+  );
+}
+
 /**
  * The way to what they have for sale, where there is any: the account is one
  * for the marketplace and the community. Nothing is said while it is asked,
@@ -341,7 +405,7 @@ function Gear({ id }: { id: string }) {
   return (
     <Button size="sm" className={styles.edit()} href={`/market/seller/${id}`}>
       <ForSale size={15} strokeWidth={1.75} aria-hidden="true" />
-      {count} for sale
+      {count === 1 ? "1 thing for sale" : `${count} things for sale`}
     </Button>
   );
 }
@@ -487,6 +551,7 @@ function ProfileForm({
   const api = useApi();
   const styles = profileStyles();
   const id = useId();
+  const spots = useSpotOptions();
   const [draft, setDraft] = useState(() => draftOf(user));
   const [errors, setErrors] = useState<ProfileErrors>({});
   const [top, setTop] = useState<string | null>(null);
@@ -578,6 +643,47 @@ function ProfileForm({
           onChange={(e) => set({ bio: e.target.value })}
         />
       </Field>
+      {spots.length > 0 && (
+        <Field
+          label="Home spot"
+          optional
+          htmlFor={`${id}-spot`}
+          error={errors.homeSpot}
+          hint="The one you ride most. Shown with its wind and stars."
+        >
+          <Select
+            id={`${id}-spot`}
+            value={draft.homeSpot}
+            onChange={(e) => set({ homeSpot: e.target.value })}
+          >
+            <option value="">Not said</option>
+            {spots.map((spot) => (
+              <option key={spot.id} value={spot.id}>
+                {spotLabel(spot)}
+              </option>
+            ))}
+          </Select>
+        </Field>
+      )}
+      <div className={styles.trio()}>
+        {RIDES.map(({ key, name, example }) => (
+          <Field
+            key={key}
+            label={name}
+            optional
+            htmlFor={`${id}-${key}`}
+            error={errors[key]}
+          >
+            <TextInput
+              id={`${id}-${key}`}
+              value={draft[key]}
+              placeholder={example}
+              maxLength={USER_LIMITS.gearMax}
+              onChange={(e) => set({ [key]: e.target.value })}
+            />
+          </Field>
+        ))}
+      </div>
       <div className={styles.actions()}>
         <Button variant="quiet" onClick={onCancel} disabled={saving}>
           Cancel

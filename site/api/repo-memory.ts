@@ -14,6 +14,10 @@ export interface MemoryUsersRepo extends UsersRepo {
   staff(): User[];
 }
 
+/** What was sent, or what stands where nothing was. */
+const kept = (sent: string | null | undefined, was: string | null) =>
+  sent === undefined ? was : sent;
+
 export function memoryUsersRepo(
   now: () => Date = () => new Date(),
 ): MemoryUsersRepo {
@@ -49,6 +53,10 @@ export function memoryUsersRepo(
         avatarUrl: row.avatarUrl,
         county: null,
         bio: null,
+        homeSpot: null,
+        wings: null,
+        board: null,
+        foil: null,
         role: "member",
         suspendedUntil: null,
         contactEmail: null,
@@ -79,6 +87,10 @@ export function memoryUsersRepo(
         contactWhatsapp: input.contactWhatsapp ?? false,
         bio: input.bio ?? null,
         autoFollow: input.autoFollow ?? existing.autoFollow,
+        homeSpot: kept(input.homeSpot, existing.homeSpot),
+        wings: kept(input.wings, existing.wings),
+        board: kept(input.board, existing.board),
+        foil: kept(input.foil, existing.foil),
         updatedAt: now().toISOString(),
       };
       users.set(id, user);

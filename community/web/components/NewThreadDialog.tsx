@@ -111,6 +111,29 @@ export function spotOptions(spots: readonly Spot[]): Spot[] {
   return [...spots].sort((a, b) => a.name.localeCompare(b.name, "en-IE"));
 }
 
+/**
+ * The spots to pick from, by name: the map's own file. Empty until it is read,
+ * and without it, when a field that asks for one is simply not drawn.
+ */
+export function useSpotOptions(): Spot[] {
+  const [spots, setSpots] = useState<Spot[]>([]);
+  useEffect(() => {
+    let current = true;
+    fetch(`${import.meta.env.BASE_URL}riding-locations.json`)
+      .then((reply) => (reply.ok ? reply.json() : []))
+      .then(
+        (list: Spot[]) => {
+          if (current && Array.isArray(list)) setSpots(spotOptions(list));
+        },
+        () => {},
+      );
+    return () => {
+      current = false;
+    };
+  }, []);
+  return spots;
+}
+
 const FIELDS = ["title", "tagIds", "body", "photoKeys", "spotId"] as const;
 type FieldName = (typeof FIELDS)[number];
 export type FieldErrors = Partial<Record<FieldName, string>>;
@@ -264,29 +287,13 @@ function NewThreadDialog({
   const [body, setBody] = useState("");
   const [spotId, setSpotId] = useState(at ?? "");
   const [photos, setPhotos] = useState<PhotoItem[]>([]);
-  const [spots, setSpots] = useState<Spot[]>([]);
+  const spots = useSpotOptions();
   const [errors, setErrors] = useState<FieldErrors & { into?: string }>({});
   const [failure, setFailure] = useState<string | null>(null);
   const [posting, setPosting] = useState(false);
   // A field that is being mended stops saying what was wrong with it.
   const mended = (name: keyof typeof errors) =>
     setErrors((now) => (now[name] ? { ...now, [name]: undefined } : now));
-
-  // The spots are the map's own file. Without it the field is simply not drawn.
-  useEffect(() => {
-    let current = true;
-    fetch(`${import.meta.env.BASE_URL}riding-locations.json`)
-      .then((reply) => (reply.ok ? reply.json() : []))
-      .then(
-        (list: Spot[]) => {
-          if (current && Array.isArray(list)) setSpots(spotOptions(list));
-        },
-        () => {},
-      );
-    return () => {
-      current = false;
-    };
-  }, []);
 
   const latest = useRef(photos);
   latest.current = photos;

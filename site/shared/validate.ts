@@ -72,6 +72,14 @@ export const userInputSchema = z.object({
   bio: optionalText(USER_LIMITS.bioMax),
   // No default: the marketplace's profile form never sends it, and must not reset it.
   autoFollow: z.boolean().optional(),
+  // Nor of what they ride, which only the community's profile page edits.
+  homeSpot: optionalText(USER_LIMITS.spotIdMax).refine(
+    (id) => !id || HANDLE_PATTERN.test(id),
+    "Pick a spot from the list",
+  ),
+  wings: optionalText(USER_LIMITS.gearMax),
+  board: optionalText(USER_LIMITS.gearMax),
+  foil: optionalText(USER_LIMITS.gearMax),
 });
 
 export type UserInputParsed = z.infer<typeof userInputSchema>;

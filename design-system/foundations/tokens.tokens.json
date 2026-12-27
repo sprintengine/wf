@@ -455,6 +455,33 @@
           "$value": "#0f1013",
           "$description": "Proposed night chart: deep water on the basemap."
         }
+      },
+      "face": {
+        "1": {
+          "$type": "color",
+          "$value": "#8fb8d6",
+          "$description": "A member's face with no photo: soft blue. Its letter is near-black, over 9:1 on it."
+        },
+        "2": {
+          "$type": "color",
+          "$value": "#c3aee0",
+          "$description": "A member's face with no photo: soft lavender. Its letter is near-black, over 9:1 on it."
+        },
+        "3": {
+          "$type": "color",
+          "$value": "#dcc48a",
+          "$description": "A member's face with no photo: soft sand. Its letter is near-black, over 9:1 on it."
+        },
+        "4": {
+          "$type": "color",
+          "$value": "#9cc8ae",
+          "$description": "A member's face with no photo: soft green. Its letter is near-black, over 9:1 on it."
+        },
+        "ink": {
+          "$type": "color",
+          "$value": "#0c0c0e",
+          "$description": "The letter on a member's face."
+        }
       }
     },
     "font": {
@@ -1939,6 +1966,68 @@
             "modes": {
               "light": "#f5f5f7",
               "dark": "#17171b"
+            }
+          }
+        }
+      },
+      "face": {
+        "1": {
+          "$type": "color",
+          "$value": "{ref.color.face.1}",
+          "$description": "A face, soft blue. --color-face-1. Not re-themed.",
+          "$extensions": {
+            "com.sprintengine": {
+              "role": "data",
+              "use": "The disc behind a member's letter, picked by their name (ui/Avatar.tsx), so one member is one colour everywhere.",
+              "doNotUse": "As text, a category, a state or decoration."
+            }
+          }
+        },
+        "2": {
+          "$type": "color",
+          "$value": "{ref.color.face.2}",
+          "$description": "A face, soft lavender. --color-face-2. Not re-themed.",
+          "$extensions": {
+            "com.sprintengine": {
+              "role": "data",
+              "use": "The disc behind a member's letter, picked by their name (ui/Avatar.tsx), so one member is one colour everywhere.",
+              "doNotUse": "As text, a category, a state or decoration."
+            }
+          }
+        },
+        "3": {
+          "$type": "color",
+          "$value": "{ref.color.face.3}",
+          "$description": "A face, soft sand. --color-face-3. Not re-themed.",
+          "$extensions": {
+            "com.sprintengine": {
+              "role": "data",
+              "use": "The disc behind a member's letter, picked by their name (ui/Avatar.tsx), so one member is one colour everywhere.",
+              "doNotUse": "As text, a category, a state or decoration."
+            }
+          }
+        },
+        "4": {
+          "$type": "color",
+          "$value": "{ref.color.face.4}",
+          "$description": "A face, soft green. --color-face-4. Not re-themed.",
+          "$extensions": {
+            "com.sprintengine": {
+              "role": "data",
+              "use": "The disc behind a member's letter, picked by their name (ui/Avatar.tsx), so one member is one colour everywhere.",
+              "doNotUse": "As text, a category, a state or decoration."
+            }
+          }
+        },
+        "ink": {
+          "$type": "color",
+          "$value": "{ref.color.face.ink}",
+          "$description": "The letter on a face. --color-face-ink. Not re-themed.",
+          "$extensions": {
+            "com.sprintengine": {
+              "role": "data",
+              "use": "The letter on a face's disc, in both themes.",
+              "doNotUse": "On any other ground."
             }
           }
         }

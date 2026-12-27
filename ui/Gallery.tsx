@@ -28,6 +28,7 @@ import {
 } from "../shared/web/theme";
 import {
   Avatar,
+  Faces,
   BeaufortGlyph,
   Button,
   Card,
@@ -187,6 +188,10 @@ const SWATCHES: [string, string][] = [
   ["stars-3", "bg-stars-3"],
   ["stars-4", "bg-stars-4"],
   ["stars-5", "bg-stars-5"],
+  ["face-1", "bg-face-1"],
+  ["face-2", "bg-face-2"],
+  ["face-3", "bg-face-3"],
+  ["face-4", "bg-face-4"],
 ];
 
 const UNITS = [
@@ -1235,6 +1240,10 @@ export default function Gallery() {
               <Avatar name="Aoife Byrne" />
               <Avatar name="Aoife Byrne" size="lg" />
               <Avatar name="Niamh Walsh" src="/no-such-photo.jpg" />
+              <Faces
+                people={["Aoife", "Cian", "Fionn"].map((name) => ({ name }))}
+                on="ground"
+              />
               <Count value={4} label="unread" />
               <Count value={120} />
               <Count value={3} tone="quiet" />

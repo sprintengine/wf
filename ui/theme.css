@@ -56,8 +56,10 @@
 /* The site menu, which every bundle draws, is written in utilities too. Its
    one file, not force5/src: that is the map's own code, and unscanned. */
 @source "../force5/src/SiteMenu.tsx";
-/* The one loupe, on the spot page and the finder's cards alike. */
+/* The one loupe, and the small picture of a spot with it on: the spot page,
+   the finder and the community alike. */
 @source "../shared/web/Loupe.tsx";
+@source "../shared/web/SpotPicture.tsx";
 /* The spot finder, a page of the map's bundle written in utilities (src/finder),
    and none of the chart's own sources beside it. */
 @source "../src/finder";
@@ -254,6 +256,15 @@
   --color-stars-3: #bd3d84;
   --color-stars-4: #a01f6c;
   --color-stars-5: #7c0f55;
+
+  /* A member's face with no photo: one of four soft colours, picked by their
+     name, behind one near-black letter (ruling of 2026-12-27). The same in
+     both themes: a member is the same colour to everyone. */
+  --color-face-1: #8fb8d6;
+  --color-face-2: #c3aee0;
+  --color-face-3: #dcc48a;
+  --color-face-4: #9cc8ae;
+  --color-face-ink: #0c0c0e;
 
   /* ---- type ------------------------------------------------------------ */
 

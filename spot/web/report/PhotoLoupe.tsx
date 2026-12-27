@@ -17,7 +17,7 @@ import {
   loupeFrame,
   type PictureTide,
   type SpotPicture,
-} from "../satellite";
+} from "../../../shared/web/satellite";
 
 const styles = tv({
   slots: {

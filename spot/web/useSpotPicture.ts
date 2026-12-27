@@ -5,7 +5,11 @@
  * (report/PhotoLoupe.tsx).
  */
 import { useEffect, useState } from "react";
-import { loadSpotPictures, spotPicture, type SpotPicture } from "./satellite";
+import {
+  loadSpotPictures,
+  spotPicture,
+  type SpotPicture,
+} from "../../shared/web/satellite";
 
 export function useSpotPicture(spot: {
   id: string;

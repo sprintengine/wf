@@ -127,7 +127,7 @@ test("a thread with a spot shows its name, its wind now and the way to the map",
   await expect(
     card(page)
       .getByRole("img", { name: /of 5 stars/ })
-      .or(card(page).getByText("dark", { exact: true }))
+      .or(card(page).getByText("Dark now", { exact: true }))
       .first(),
   ).toBeVisible();
 

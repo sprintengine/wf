@@ -1151,6 +1151,27 @@ The page opens the way the rider left it.
 - **A day's card** has a line each for its name, its stars and its wind, and a
   bar for each part of the day. The day shown has an outline.
 
+**2026-12-27 — The finder: one wind bar a spot, and names on the map.** The
+owner picked the design. A card had four thin bars, each named by a symbol, and
+none said when to go. It says now, in this order: the spot, its best stars on
+the day and the hours that have them; the wind, large, a block for each three
+hours in the wind's own colour; and a line of words for the waves, the tide's
+next turn and the weather at the hour shown. This replaces the card's bars for
+the waves, the sky and the stars, and the ruling of 2026-10-28 that left the
+tide off a card.
+
+- **The hour shown is a ringed block.** Pressing a block picks its hour on
+  every card and on the map, and the arrow keys go from block to block.
+- **A pill on the map says the spot's name,** after its stars as a figure in a
+  disc of their colour and before the wind. The pill is dark whatever its
+  stars. A long name keeps its first words. This replaces the pills filled in
+  the stars' colour, the gust and the wave period on them, and the rule that no
+  spot's name stands on the finder's map. Beads have no name still.
+- **On a phone, a pill tapped opens the spot's card,** the list's own, over the
+  strip of hours. The map moves up where the card would cover the spot, and
+  its round buttons stand over the card. This replaces the small peek beside
+  the pill.
+
 ## Still open
 
 - **Preflight.** Tailwind's reset stays out (D3). Tried on 2026-09-22 with the

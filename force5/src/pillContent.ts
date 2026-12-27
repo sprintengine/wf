@@ -6,22 +6,22 @@
  * - None, and Tide (the shallows' depth, which has no figure at a spot): an
  *   arrow the way the wind blows, the wind with its unit, and the sky
  *   ("↗ 13 kn" and a cloud).
- * - Wind: the arrow, the wind with its unit, and the gust raised beside it
- *   ("↗ 13kn ¹⁹").
+ * - Wind: the arrow and the wind with its unit ("↗ 13kn").
  * - Waves: an arrow the way the sea runs, the wave's face on the beach
- *   (./waveFace.ts) with its unit, feet or metres, and the sea's peak period
- *   raised beside it ("↙ 3–4ft ¹⁰s"): the face, not the sea's own height, as
+ *   (./waveFace.ts) with its unit, feet or metres ("↙ 3–4ft"): the face, not
+ *   the sea's own height, as
  *   the pill has room for one figure and riders read faces. A spot the open
  *   sea's waves do not reach has no wave pill.
  * - Weather: the sky beside the air's temperature, and the rain in the hour
  *   raised beside it while it rains.
  *
- * Filled in the spot's stars' own colour, pink to purple as the chart's rings
- * are, where the wind's stars are what the pill speaks for (`tint`): with no
- * field, Wind, Weather or Tide. A wave pill is filled in its wave stars' green
- * instead (./waveStars.ts), pale to deep, one star to five. A pill with no
- * stars of its kind at the hour, or after dark, stays neutral, dark with light
- * words.
+ * Before all of it, the spot's stars as a figure in a disc and its name
+ * (`pillHtml`). The disc is in the stars' own colour, pink to purple as the
+ * chart's rings are, where the wind's stars are what the pill speaks for
+ * (`tint`): with no field, Wind, Weather or Tide. A wave pill's is in its wave
+ * stars' green instead (./waveStars.ts), pale to deep, one star to five. An
+ * hour with no stars has a grey 0, and one after dark no disc. The pill itself
+ * is dark with light words.
  * The arrow alone may be red, for a wind blowing off the shore. Pure: the field, the reading and the units in, the
  * parts out, for lights.ts to draw and for a test to read.
  */
@@ -63,7 +63,7 @@ export interface PillReading {
 }
 
 /** What a pill is filled by: the wind's stars, the wave stars, or nothing. */
-export type PillTint = "stars" | `waves${1 | 2 | 3 | 4 | 5}` | null;
+export type PillTint = "stars" | `waves${0 | 1 | 2 | 3 | 4 | 5}` | null;
 
 /** The parts of a pill, in the order they stand. */
 export interface PillParts {
@@ -75,10 +75,10 @@ export interface PillParts {
   figure: string;
   /** Its unit, small, or null. */
   unit: string | null;
-  /** A second figure, raised and quieter: the gust, the period, the rain. */
+  /** A second figure, raised and quieter: the rain. */
   sup: string | null;
   /**
-   * The colour the pill takes (src/map.css): its spot's stars' (`.lt-tint`,
+   * The colour the pill's disc takes (src/map.css): its spot's stars' (`.lt-tint`,
    * with the light's stars), its wave stars' (`.lt-wave.ws1…5`), or none.
    */
   tint: PillTint;
@@ -132,9 +132,9 @@ export function pillContent(
         ? faceFigure(seaFace(r.sea, r.facing ?? null), waveUnits)
         : "–",
       unit: r.sea ? waveUnits : null,
-      sup: r.sea?.period == null ? null : `${Math.round(r.sea.period)}s`,
-      tint: rated?.stars
-        ? (`waves${rated.stars}` as `waves${1 | 2 | 3 | 4 | 5}`)
+      sup: null,
+      tint: rated
+        ? (`waves${rated.stars}` as `waves${0 | 1 | 2 | 3 | 4 | 5}`)
         : null,
     };
   }
@@ -157,10 +157,7 @@ export function pillContent(
       sky: null,
       figure: wind,
       unit,
-      sup:
-        r.windKn === null || r.gustKn === null
-          ? null
-          : speedShort(r.gustKn, units),
+      sup: null,
       tint: "stars",
     };
   return {
@@ -202,12 +199,35 @@ function glyphPart(part: GlyphDef[number]): string {
     : `<circle cx="${part.cx}" cy="${part.cy}" r="${part.r}"${attrs}/>`;
 }
 
+/** The most letters of a spot's name that a pill has room for. */
+const NAME_ROOM = 18;
+
+/** A spot's name on its pill: its first words, where the whole is too long. */
+export function pillName(name: string): string {
+  if (name.length <= NAME_ROOM) return name;
+  // The dots take a letter's room.
+  const cut = name.slice(0, NAME_ROOM - 1);
+  const words = cut.slice(0, Math.max(0, cut.lastIndexOf(" ")));
+  return `${(words.length > 5 ? words : cut).replace(/[\s,(–—-]+$/, "")}…`;
+}
+
 /**
- * A pill's parts as its markup: the arrow, the figure, its unit, the raised
- * figure and the sky, in the order the field has them. Coloured by the
- * stylesheet (src/map.css), lit or not.
+ * The stars a pill's disc says: its wave stars with Waves on, else the wind's
+ * (`stars`, null in the dark or before it is rated, for no disc).
  */
-export function pillHtml(p: PillParts | null): string {
+export const pillStars = (p: PillParts, stars: number | null) =>
+  p.tint === "stars" ? stars : p.tint ? Number(p.tint.slice(5)) : null;
+
+/**
+ * A pill's parts as its markup: the stars in their disc and the spot's name,
+ * then the arrow, the figure, its unit, the raised figure and the sky, in the
+ * order the field has them. Coloured by the stylesheet (src/map.css), lit or
+ * not.
+ */
+export function pillHtml(
+  p: PillParts | null,
+  spot: { name: string; stars: number | null },
+): string {
   if (!p) return "";
   const sky = p.sky
     ? `<svg class="lt-sky" viewBox="0 0 24 24">${skyGlyph(p.sky.icon, p.sky.dark).map(glyphPart).join("")}</svg>`
@@ -217,7 +237,10 @@ export function pillHtml(p: PillParts | null): string {
       ? ""
       : `<svg class="lt-pa" viewBox="-6 -6 12 12"><g transform="rotate(${p.arrow})"><path d="${PILL_ARROW}"/></g></svg>`;
   const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const stars = pillStars(p, spot.stars);
   return [
+    stars === null ? "" : `<b class="lt-disc">${stars}</b>`,
+    `<span class="lt-name">${esc(pillName(spot.name))}</span>`,
     p.sky?.first ? sky : "",
     arrow,
     `<b class="lt-kn">${esc(p.figure)}</b>`,

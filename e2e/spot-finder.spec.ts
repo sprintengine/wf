@@ -141,6 +141,9 @@ const toList = async (page: Page) => {
   ).toBeVisible();
 };
 const cards = (page: Page) => page.locator("[data-spot-card]");
+/** The block each card's hour is in, on its wind. */
+const hoursOn = (page: Page) =>
+  cards(page).locator('[data-block][aria-pressed="true"]');
 /** The heart at the list's head: on, the favourites; off, the spots in view. */
 const heart = (page: Page) =>
   page
@@ -229,31 +232,25 @@ test.describe("on a desktop", () => {
       .boundingBox())!;
     expect(chart.x).toBeGreaterThan(a.x + a.width);
     expect(chart.width).toBeGreaterThan(900);
-    // A card: its picture, its name and county, and the day's wind, waves,
-    // sky and stars as four bars, in that order, with the hour shown ticked
-    // on them.
+    // A card: its picture, its name and county, its best stars and the hours
+    // that have them; under them the day's wind, a block for each three
+    // hours, the hour shown pressed; and the rest of that hour in a line.
     const brandon = cards(page).filter({ hasText: "Brandon Bay" });
     await expect(brandon).toContainText("Co. Kerry");
-    const rows = brandon.locator("[data-bar]");
-    await expect(rows).toHaveCount(4);
-    expect(
-      await rows.evaluateAll((els) =>
-        els.map((el) => el.getAttribute("data-bar")),
-      ),
-    ).toEqual(["wind", "waves", "sky", "stars"]);
-    // Each bar after its glyph, which says its name when it is asked.
-    for (const name of ["Wind", "Waves", "Sky", "Stars"]) {
-      const glyph = brandon
-        .locator("[data-day-bars]")
-        .getByRole("button", { name, exact: true });
-      await glyph.hover();
-      await expect(glyph.locator("[data-glyph-said]")).toHaveText(name);
-    }
-    await expect(brandon.locator("[data-shown-tick]")).toHaveCount(4);
-    // The sky's temperature every three hours.
-    await expect(brandon.locator('[data-bar="sky"] b').first()).toHaveText(
-      /^-?\d+°$/,
+    await expect(brandon.locator("[data-card-best]")).toHaveText(
+      /^\d\d:\d\d–\d\d:\d\d$|^No stars today$/,
     );
+    const blocks = brandon.locator("[data-bar='wind'] [data-block]");
+    expect(await blocks.count()).toBeGreaterThan(3);
+    await expect(blocks.first()).toHaveText(/^\d+\d\d$/);
+    await expect(blocks.first()).toHaveAttribute(
+      "aria-label",
+      /^\d\d:00, \d+ kn$/,
+    );
+    await expect(hoursOn(page)).toHaveCount(4);
+    await expect(
+      brandon.locator('[data-card-reading="weather"]'),
+    ).toContainText(/-?\d+°$/);
     expect(errors).toEqual([]);
   });
 
@@ -264,10 +261,7 @@ test.describe("on a desktop", () => {
     await openFinder(page);
     await rated(page);
     const tick = (card: number) =>
-      cards(page)
-        .nth(card)
-        .locator('[data-bar="stars"] [data-shown-tick]')
-        .getAttribute("style");
+      hoursOn(page).nth(card).getAttribute("data-block");
     const before = [await tick(0), await tick(1)];
     const bar = cards(page).nth(0).locator('[data-bar="wind"]');
     const box = (await bar.boundingBox())!;
@@ -275,6 +269,13 @@ test.describe("on a desktop", () => {
     await expect(page.locator("[data-picked-hour]")).toHaveCount(2);
     await expect.poll(() => tick(0)).not.toBe(before[0]);
     expect(await tick(1)).toBe(await tick(0));
+    // The arrow keys go on from the block, the focus with them.
+    const pressed = await tick(0);
+    await hoursOn(page).nth(0).focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(hoursOn(page).nth(0)).toBeFocused();
+    await expect.poll(() => tick(0)).not.toBe(pressed);
+    await expect(page).toHaveURL(/\/$/);
   });
 
   test("the day steps through today and the five days after it, on every card and the chart", async ({
@@ -304,7 +305,7 @@ test.describe("on a desktop", () => {
       .textContent();
     expect(opening).toMatch(/^\d\d:00$/);
     await expect.poll(() => mapHour(page)).toBe(opening);
-    await expect(cards(page).locator("[data-shown-tick]")).toHaveCount(12);
+    await expect(hoursOn(page)).toHaveCount(3);
     await expect(earlier(page)).toBeEnabled();
     // A press on the bars picks an hour of tomorrow's, on every card.
     const bar = cards(page).nth(0).locator('[data-bar="wind"]');
@@ -346,13 +347,13 @@ test.describe("on a desktop", () => {
     await expect(shownDay(page)).toContainText("Tomorrow");
     expect(await barsOn(page)).toEqual([SAMPLE_TOMORROW]);
     await expect.poll(() => mapHour(page)).toMatch(/^\d\d:00$/);
-    await expect(cards(page).locator("[data-shown-tick]")).toHaveCount(8);
+    await expect(hoursOn(page)).toHaveCount(2);
     // Back to today: its rows ended at dusk, so no card ticks its last
     // hour for the hour now, and the pills stand at the hour now, nearest.
     await earlier(page).click();
     await expect(shownDay(page)).toContainText("Today");
     await expect.poll(() => barsOn(page)).toEqual([SAMPLE_DAY]);
-    await expect(cards(page).locator("[data-shown-tick]")).toHaveCount(0);
+    await expect(hoursOn(page)).toHaveCount(0);
     await expect.poll(() => mapHour(page)).toBe("22:00");
   });
 
@@ -366,7 +367,7 @@ test.describe("on a desktop", () => {
     await expect(finder(page)).toBeVisible({ timeout: 30000 });
     await rated(page);
     await expect.poll(() => mapHour(page)).toBe("15:00");
-    await expect(cards(page).locator("[data-shown-tick]")).toHaveCount(8);
+    await expect(hoursOn(page)).toHaveCount(2);
   });
 
   test("while the places and their hours load, the cards hold their shape and say so", async ({
@@ -444,7 +445,7 @@ test.describe("on a desktop", () => {
     await expect(rim).toHaveCSS("stroke", "rgb(255, 255, 255)");
   });
 
-  test("the waves in whole feet, and water the sea's waves do not reach keeps its Waves row, empty", async ({
+  test("the waves in whole feet, and water the sea's waves do not reach says no waves", async ({
     page,
   }) => {
     // GFS-Wave alone: the sample's SWAN run, which the finder would read
@@ -470,26 +471,16 @@ test.describe("on a desktop", () => {
     for (let i = 0; i < 3; i++) await later(page).click();
     const brandon = cards(page).filter({ hasText: "Brandon Bay" });
     const keel = cards(page).filter({ hasText: "Keel Beach" });
-    const sea = brandon.locator('[data-bar="waves"]');
-    await expect(sea.locator("b").first()).toHaveText(/^(\d+|<1)$/, {
-      timeout: 30000,
-    });
-    await expect(sea).not.toHaveAttribute("data-inland");
-    const lough = keel.locator('[data-bar="waves"]');
-    await expect(lough).toHaveAttribute("data-inland");
-    await expect(lough.locator("b")).toHaveCount(0);
-    // The row is kept, the same height as the others, and still picks an
-    // hour; the sky is drawn whatever the sea.
-    expect((await lough.boundingBox())!.height).toBeCloseTo(
-      (await sea.boundingBox())!.height,
-      0,
+    await brandon.locator("[data-block]").last().click();
+    await expect(brandon.locator('[data-card-reading="waves"]')).toHaveText(
+      /^Waves (\d+(–\d+)?|<1) ft$/,
+      { timeout: 30000 },
     );
-    await expect(keel.locator('[data-bar="sky"] b').first()).toHaveText(
-      /^-?\d+°$/,
+    await expect(keel.locator('[data-card-reading="waves"]')).toHaveCount(0);
+    // The weather is said whatever the sea.
+    await expect(keel.locator('[data-card-reading="weather"]')).toContainText(
+      /-?\d+°$/,
     );
-    const box = (await lough.boundingBox())!;
-    await page.mouse.click(box.x + box.width * 0.3, box.y + box.height / 2);
-    await expect(page.locator("[data-picked-hour]")).toHaveCount(2);
   });
 
   test("a card's star unstars it, and the list follows", async ({ page }) => {
@@ -996,7 +987,7 @@ test.describe("on a desktop", () => {
       .toBe(JSON.stringify({ refused: true }));
   });
 
-  test("high and low water are left off the cards, a place with a tide or without (the owner's ruling of 2026-10-28)", async ({
+  test("a card says the tide's next turn, and nothing where no tide is known", async ({
     page,
   }) => {
     // Brandon's station has published turns today; Keel has none.
@@ -1037,10 +1028,10 @@ test.describe("on a desktop", () => {
     const keel = cards(page).filter({ hasText: "Keel Beach" });
     await rated(page);
     await expect(brandon.locator('[data-bar="wind"]')).toBeVisible();
-    await expect(brandon.locator("[data-tide-time], [data-tide]")).toHaveCount(
-      0,
+    await expect(brandon.locator('[data-card-reading="tide"]')).toHaveText(
+      /^(High|Low) tide \d\d:\d\d$/,
     );
-    await expect(keel.locator("[data-tide-time], [data-tide]")).toHaveCount(0);
+    await expect(keel.locator('[data-card-reading="tide"]')).toHaveCount(0);
   });
 
   test("is in the site menu, the home page, and the chart is in its menu", async ({
@@ -1334,7 +1325,7 @@ test.describe("on a phone", () => {
     const a = (await cards(page).first().boundingBox())!;
     expect(a.x).toBeGreaterThanOrEqual(0);
     expect(a.x + a.width).toBeLessThanOrEqual(390);
-    const bar = cards(page).first().locator('[data-bar="stars"]');
+    const bar = cards(page).first().locator('[data-bar="wind"]');
     const box = (await bar.boundingBox())!;
     await page.mouse.click(box.x + box.width * 0.3, box.y + box.height / 2);
     await expect(page.locator("[data-picked-hour]")).toHaveCount(2);

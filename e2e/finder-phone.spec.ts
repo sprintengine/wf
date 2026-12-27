@@ -318,7 +318,7 @@ test("a pill on the map says its figure, listed or not", async ({ page }) => {
     .not.toContain("–");
 });
 
-test("a pill tapped turns light and peeks; tapped again it opens its spot", async ({
+test("a pill tapped turns light and opens its card; tapped again it opens its spot", async ({
   page,
 }) => {
   await openMap(page);
@@ -329,39 +329,38 @@ test("a pill tapped turns light and peeks; tapped again it opens its spot", asyn
   await expect(
     page.locator(`.spot-marker.sel[data-spot-id="${id}"]`),
   ).toHaveCount(1);
-  // The wind and the weather, with no names: each says what it is by its
-  // glyph or unit. The sample has no sea or tide, so those lines are left
-  // out, and the peek says nothing in their place.
-  for (const line of ["wind", "weather"])
-    await expect(
-      peek(page).locator(`[data-peek-line="${line}"]`),
-    ).toBeVisible();
-  await expect(peek(page).locator("[data-peek-line]")).toHaveCount(2);
-  // A small card, its name the link and no other button, and no words about
-  // tapping or about stars it does not have.
-  await expect(peek(page).locator("a, button")).toHaveCount(1);
-  await expect(peek(page).locator("[data-peek-open]")).toHaveAttribute(
+  // The card is the list's own: the spot's name the link to its page, its
+  // wind in blocks, and the hour's weather.
+  const card = peek(page).locator(`[data-spot-card="${id}"]`);
+  await expect(card.getByRole("link")).toHaveAttribute(
     "href",
     new RegExp(`/spot/${id}`),
   );
-  await expect(peek(page)).not.toContainText(/Tap again|No stars|Dark|Co\./);
-  expect((await peek(page).boundingBox())!.width).toBeLessThanOrEqual(220);
-  // Beside its pill, clear of it, under the controls at the top, above the
-  // dock, and on the screen.
+  await expect(card.locator("[data-block]").first()).toBeVisible();
+  await expect(card.locator('[data-card-reading="weather"]')).toBeVisible();
+  // Over the strip of hours and on the screen, its pill clear of it, and the
+  // map's round buttons over it.
+  await expect
+    .poll(async () => {
+      const box = (await peek(page).boundingBox())!;
+      const lit = (await pill.boundingBox())!;
+      return lit.y + lit.height <= box.y;
+    })
+    .toBe(true);
   const box = (await peek(page).boundingBox())!;
-  const lit = (await pill.boundingBox())!;
-  expect(
-    box.x >= lit.x + lit.width ||
-      box.x + box.width <= lit.x ||
-      box.y >= lit.y + lit.height ||
-      box.y + box.height <= lit.y,
-  ).toBe(true);
-  const toolsBox = (await tools(page).boundingBox())!;
   const dockBox = (await foot(page).locator(".map-dock").boundingBox())!;
-  expect(box.y).toBeGreaterThanOrEqual(toolsBox.y + toolsBox.height);
+  const locate = (await page.locator("[data-locate]:visible").boundingBox())!;
   expect(box.y + box.height).toBeLessThanOrEqual(dockBox.y);
+  expect(locate.y + locate.height).toBeLessThanOrEqual(box.y);
   expect(box.x).toBeGreaterThanOrEqual(0);
   expect(box.x + box.width).toBeLessThanOrEqual(390);
+  // An hour pressed on its wind is the map's hour.
+  await card.locator("[data-block]").last().tap();
+  await expect(card.locator("[data-block]").last()).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(page).toHaveURL(/\/$/);
   // Tapped again, a moment on, its spot.
   await page.waitForTimeout(500);
   await page.locator(`.spot-marker[data-spot-id="${id}"] .lt-pill`).tap();

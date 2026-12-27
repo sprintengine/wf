@@ -13,7 +13,8 @@
  * rider is pointing at, has open or has the keys on stays a button.
  *
  * On the plain map a light is a pill or a bead (./lights.ts): a pill's
- * picture is its box, its notch, its arrow, its sky and its figures, a bead's
+ * picture is its box, its notch, its stars' disc, its name, its arrow, its sky
+ * and its figures, a bead's
  * its dot and halo, from their own computed styles, in place of the ring and
  * the arrow beside it. A pill moved off its spot is drawn off it as much.
  *
@@ -253,9 +254,12 @@ function pillSprite(
   const path = svg?.querySelector("path");
   const pathCs = path ? getComputedStyle(path) : null;
   const sky = pill.querySelector<SVGElement>("svg.lt-sky");
-  const parts = [...pill.querySelectorAll<HTMLElement>("b, sup, .lt-u")].filter(
-    (p) => p.textContent,
-  );
+  const parts = [
+    ...pill.querySelectorAll<HTMLElement>("b, sup, .lt-u, .lt-name"),
+  ].filter((p) => p.textContent);
+  // The stars' disc, under its figure.
+  const disc = pill.querySelector<HTMLElement>(".lt-disc");
+  const discFill = disc ? getComputedStyle(disc).backgroundColor : "";
   const notch = pill.dataset.n ?? "";
   const along = notch ? px(pill.style.getPropertyValue("--n")) : 0;
   const key = [
@@ -268,9 +272,8 @@ function pillSprite(
     cs.borderTopStyle,
     cs.borderTopLeftRadius,
     cs.transform,
-    shown
-      ? `${turn!.getAttribute("transform")}|${pathCs!.stroke}|${getComputedStyle(svg!).backgroundColor}`
-      : "",
+    shown ? `${turn!.getAttribute("transform")}|${pathCs!.stroke}` : "",
+    discFill,
     ...parts.map((p) => `${p.textContent}|${getComputedStyle(p).color}`),
     sky ? `${sky.innerHTML}|${getComputedStyle(sky).color}` : "",
     notch ? `${notch}${along}` : "",
@@ -340,19 +343,24 @@ function pillSprite(
         );
         g.save();
         g.translate(r.left - at.x + r.width / 2, r.top - at.y + r.height / 2);
-        // The ground's disc an offshore arrow sits on (src/map.css).
-        const disc = getComputedStyle(svg!).backgroundColor;
-        if (disc && disc !== "transparent" && disc !== "rgba(0, 0, 0, 0)") {
-          g.beginPath();
-          g.arc(0, 0, r.width / 2 + 1.5, 0, 2 * Math.PI);
-          g.fillStyle = disc;
-          g.fill();
-        }
         g.scale(k, k);
         g.rotate((deg * Math.PI) / 180);
         strokeAs(g, pathCs);
         g.stroke(new Path2D(PILL_ARROW));
         g.restore();
+      }
+      if (disc) {
+        const r = disc.getBoundingClientRect();
+        g.beginPath();
+        g.arc(
+          r.left - at.x + r.width / 2,
+          r.top - at.y + r.height / 2,
+          r.width / 2,
+          0,
+          2 * Math.PI,
+        );
+        g.fillStyle = discFill;
+        g.fill();
       }
       for (const p of parts) text(g, p, p.getBoundingClientRect(), at, dpr);
     },

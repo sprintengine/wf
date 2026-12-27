@@ -58,8 +58,10 @@ const styles = tv({
     // its places on a wide screen; the places in one soft card, as many
     // columns of plain links as fit.
     index: "flex flex-col gap-6 pt-6",
+    jumps:
+      "flex gap-2 pt-4 max-wide:-mx-4 max-wide:scrollbar-none max-wide:overflow-x-auto max-wide:px-4 wide:flex-wrap",
     county: "grid items-start gap-3 wide:grid-cols-shell wide:gap-6",
-    countyHead: "wide:pt-3.5",
+    countyHead: "scroll-mt-24 wide:pt-3.5",
     places:
       "m-0 grid list-none grid-cols-cards gap-x-6 rounded-surface bg-sunken on-card px-5 py-2 max-wide:px-4",
     place: [
@@ -289,13 +291,37 @@ function SpotIndex({ spots }: { spots: readonly RidingSpot[] }) {
       ]);
     return [...groups].sort(([a], [b]) => a.localeCompare(b));
   }, [spots]);
+  // The rider's own places first, in the order they kept them.
+  const kept = useMemo(
+    () =>
+      favourites()
+        .get()
+        .starred.flatMap((id) => spots.find((spot) => spot.id === id) ?? []),
+    [spots],
+  );
+  const groups: [string, readonly RidingSpot[]][] = kept.length
+    ? [["Your favourites", kept], ...counties]
+    : counties;
   return (
     <main className={s.main()}>
       <Heading level="page" lead={`${spots.length} spots, listed by county.`}>
         Spot forecasts
       </Heading>
+      {/* A long page: each county a press away from its top. */}
+      <nav className={s.jumps()} aria-label="Counties" data-county-jumps>
+        {counties.map(([county]) => (
+          <Button
+            key={county}
+            variant="soft"
+            size="sm"
+            href={`#county-${county}`}
+          >
+            {county}
+          </Button>
+        ))}
+      </nav>
       <div className={s.index()}>
-        {counties.map(([county, places]) => (
+        {groups.map(([county, places]) => (
           <section
             key={county}
             className={s.county()}

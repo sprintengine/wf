@@ -2182,3 +2182,8 @@ missing from a form were four red slabs. The edge and the words are enough.
 of saved gear and the way in to selling each end in what else is for sale
 (`MoreGear`); a member who follows no channel is shown the busiest four, each
 a press away.
+
+**2026-12-27 — The list of every spot has a way down it.** It opens with the
+counties as buttons that jump to their cards, and with the rider's own places
+first where they have kept any. A point on the open water names its nearest
+spot on a button, with the distance.

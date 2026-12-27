@@ -86,6 +86,7 @@ import {
   ArrowRight,
   ChevronLeft,
   ChevronRight,
+  MapPin,
   SlidersHorizontal,
   X as Cross,
 } from "lucide-react";
@@ -221,7 +222,8 @@ const styles = tv({
     back: "-ml-2.5 pointer-coarse:-ml-3",
     // Under a point's name, its words in line with the name's, past the
     // arrow (its 40 px target, less the 10 it reaches out, and the gap).
-    pointLine: "m-0 pl-8.5 font-body text-prose text-ink-2 pointer-coarse:pl-9",
+    pointLine:
+      "m-0 flex flex-wrap items-center gap-x-3 gap-y-2 pt-1 pl-8.5 font-body text-prose text-ink-2 pointer-coarse:pl-9",
     name: "m-0 font-display text-big-sm font-semibold text-ink wide:text-big",
     acts: "flex shrink-0 items-center gap-2",
     // The hour's cards: the next good window over the four cards (wind,
@@ -1443,22 +1445,24 @@ function PointLine({ point }: { point: ReportPoint }) {
   const s = styles();
   const nearest = point.nearby[0];
   return (
-    <p className={s.pointLine()} data-point-line>
-      Open water
+    <div className={s.pointLine()} data-point-line>
+      <span>Open water</span>
       {nearest && (
-        <>
-          {" · "}nearest spot{" "}
-          <a
-            className={s.link({ className: "text-prose" })}
-            href={spotHref(nearest.id)}
-            data-nearest-spot={nearest.id}
-          >
-            {nearest.name}
-          </a>
-          , {km(nearest.distance_km)} km
-        </>
+        <Button
+          variant="outline"
+          size="sm"
+          href={spotHref(nearest.id)}
+          data-nearest-spot={nearest.id}
+        >
+          <MapPin size={14} strokeWidth={1.75} aria-hidden="true" />
+          <span className="sr-only">Nearest spot: </span>
+          {nearest.name}
+          <span className="font-normal text-ink-muted">
+            {km(nearest.distance_km)} km
+          </span>
+        </Button>
       )}
-    </p>
+    </div>
   );
 }
 

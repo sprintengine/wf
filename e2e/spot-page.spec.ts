@@ -1043,7 +1043,7 @@ test("a point on the open water has a page: its wind, no stars, and the nearest 
   );
   // The nearest riding place, named and linked, and no star to keep a point by.
   const nearest = page.locator("[data-point-line] a[data-nearest-spot]");
-  await expect(nearest).toHaveText("Garrywilliam Point");
+  await expect(nearest).toContainText("Garrywilliam Point");
   await expect(nearest).toHaveAttribute("href", "/spot/garrywilliam-point");
   await expect(page.locator("[data-point-line]")).toContainText(/\d\.\d km/);
   await expect(page.locator("[data-keep-star]")).toHaveCount(0);

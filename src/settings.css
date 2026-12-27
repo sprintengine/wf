@@ -51,6 +51,14 @@
   scroll-margin-top: 56px;
   padding: 4px 0 28px;
 }
+/* A picture and what it sets, on a frame of its own: five things to set, told
+   apart at a glance. The rows have their hairlines and need none. */
+.st-part:not(.is-list) {
+  margin-bottom: 20px;
+  padding: 18px 20px 20px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-surface);
+}
 .st-part.is-list {
   display: grid;
   align-content: start;
@@ -699,11 +707,12 @@
        spans a plain `1fr` row has no least height of its own, so in a dialog
        that scrolls the upwind picture's readout ran down over the models. */
     grid-template-rows: auto auto minmax(min-content, 1fr) auto;
-    gap: 0 48px;
+    gap: 0 24px;
     align-items: start;
   }
   .st-part.is-list {
     grid-area: list;
+    padding-inline: 4px;
   }
   .st-part.is-wind {
     grid-area: wind;
@@ -721,9 +730,15 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     column-gap: 24px;
   }
+  /* The web over its words, at a size its own words are read at: beside
+     them it was so small that they were half the size of the page's. */
   .st-shore {
-    grid-template-columns: 220px 1fr;
-    gap: 18px;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .st-web {
+    justify-self: center;
+    max-width: 380px;
   }
 }
 
@@ -747,8 +762,11 @@
   .st-body {
     padding: 0 0 96px;
   }
+  .st-part:not(.is-list) {
+    padding: 14px 14px 16px;
+  }
   .st-range {
-    margin: 0 8px 0 18px;
+    margin: 0 4px 0 14px;
   }
   .st-knob {
     min-width: 30px;

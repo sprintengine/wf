@@ -16,7 +16,7 @@ export const settingRowsStyles = tv({
   slots: {
     list: "grid",
     row: [
-      "flex min-h-11.5 items-center justify-between gap-3 py-1.25",
+      "flex min-h-11.5 items-center justify-between gap-3 py-2",
       "font-body text-body leading-tight font-medium text-ink",
       "not-first:border-t not-first:border-line",
     ],

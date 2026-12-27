@@ -26,8 +26,8 @@ const styles = tv({
     name: "text-body text-ink-muted",
     amount: "m-0 pt-0.5",
     chart: "relative flex min-h-0 flex-1 flex-col",
-    // Clear of the chart's credit, which has the other corner.
-    key: "absolute bottom-3 left-3 flex items-center gap-4 px-3 py-2 text-label text-ink",
+    // At the top, clear of the chart’s credit along the foot of a phone.
+    key: "absolute top-3 left-3 flex items-center gap-4 px-3 py-2 text-label text-ink",
     band: "flex items-center gap-1.5 whitespace-nowrap tabular-nums",
     stroke: "h-1 w-5 rounded-full",
     other: "ml-auto wide:order-last",

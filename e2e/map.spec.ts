@@ -595,6 +595,14 @@ test("a missing snapshot says what a rider can do, and an expired one is labelle
   await page.clock.install({ time: new Date("2030-01-01T12:00:00Z") });
   await page.goto("/?map");
   await expect(page.locator(".map-model")).toContainText("out of date");
+  // The next model is a press away, not a hunt through a list.
+  const instead = page.locator("[data-instead]");
+  await expect(instead).toHaveText(/^Use /);
+  const named = (await instead.textContent())!.replace("Use ", "");
+  await instead.click();
+  await expect(page.locator(".map-model")).toContainText(named, {
+    timeout: 20000,
+  });
 });
 
 test("reduced motion keeps the arrows still, and the time keys still work", async ({

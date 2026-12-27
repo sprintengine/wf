@@ -431,3 +431,24 @@ test("a spot found by the search is flown to, its pill light, its peek open", as
   ).toBeInViewport();
   expect(new URL(page.url()).pathname).toBe("/");
 });
+
+test("use my location names the nearest spot over the map, until it is closed", async ({
+  page,
+}) => {
+  await page.context().grantPermissions(["geolocation"]);
+  await page.context().setGeolocation({ latitude: 53.35, longitude: -6.26 });
+  await openMap(page);
+  const near = page.locator("[data-near-you]");
+  await expect(near).toHaveCount(0);
+  await page.locator("[data-locate]:visible").tap();
+  await expect(near).toContainText(/\d+ km from you/);
+  await expect(near.getByRole("link")).toHaveAttribute("href", /\/spot\//);
+  // Its whole name is read, not the start of it.
+  expect(
+    await near
+      .getByRole("link")
+      .evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+  ).toBe(true);
+  await near.getByRole("button", { name: "Close" }).tap();
+  await expect(near).toHaveCount(0);
+});

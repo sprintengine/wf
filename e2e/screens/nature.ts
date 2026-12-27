@@ -55,6 +55,41 @@ const STATIONS = {
   },
 };
 
+/**
+ * The sample's GFS-Wave starts three days after its clock, so that a test can
+ * see a sea that is not there yet. For a picture it is brought back four days:
+ * the same run, every date in it moved, so the cards, the pills and the chart
+ * have a sea to show.
+ */
+const WAVES_BACK = 4;
+const earlier = (body: string) =>
+  body.replace(
+    /(2026-?09-?)(\d\d)(?=T\d\d|\d\d")/g,
+    (_, month: string, day: string) =>
+      month + String(Number(day) - WAVES_BACK).padStart(2, "0"),
+  );
+
+/** The sea at every spot by the sample's clock, and on the finder's map. */
+export async function seaNow(page: Page) {
+  await page.route(
+    /\/weather\/gfs-wave[^/]*(\.json|\/spots\/.*\.json)$/,
+    async (route) => {
+      const reply = await route.fetch();
+      await route.fulfill({
+        response: reply,
+        body: earlier(await reply.text()),
+      });
+    },
+  );
+  // SWAN's frames start later still: the map falls back on ECMWF's.
+  await page.route("**/weather/mi-swan.json", (route) =>
+    route.fulfill({ status: 404, body: "" }),
+  );
+  await page.route("**/weather/wave-blend.json", (route) =>
+    route.fulfill({ status: 404, body: "" }),
+  );
+}
+
 const file = (name: string) => `tides-${name.replace(" ", "-")}-screens.json`;
 
 export async function seaAndSky(page: Page) {

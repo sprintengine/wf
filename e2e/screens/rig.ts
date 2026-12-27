@@ -6,7 +6,7 @@ import { THEME_KEY } from "../../shared/web/theme";
 import { SAMPLE_CLOCK } from "../columns";
 import { DEV_USER_KEY, pinMemberSince } from "../market/fixtures";
 import { withWaves } from "../waveFixtures";
-import { seaAndSky } from "./nature";
+import { seaAndSky, seaNow } from "./nature";
 import { OUT, type World } from "./world";
 
 /**
@@ -339,7 +339,10 @@ export async function withRig(
         [DEV_USER_KEY, options.as] as const,
       );
     const page = await context.newPage();
-    if (options.clock === "forecast") await page.clock.setFixedTime(AFTERNOON);
+    if (options.clock === "forecast") {
+      await page.clock.setFixedTime(AFTERNOON);
+      await seaNow(page);
+    }
     if (options.clock === "spot") {
       await page.clock.setFixedTime(MORNING);
       // Whole wave runs at Brandon Bay, in place of the sample's few hours. A

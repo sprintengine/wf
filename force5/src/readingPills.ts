@@ -38,6 +38,8 @@ export interface ReadingPills {
     now: number,
     units: Units,
   ): void;
+  /** Let go of an open card: a spot has been chosen, which the map is now about. */
+  letGo(): void;
   destroy(): void;
 }
 
@@ -234,6 +236,7 @@ export function createReadingPills(map: maplibregl.Map): ReadingPills {
       }
       card.place();
     },
+    letGo: card.hide,
     destroy() {
       card.destroy();
       for (const pill of pills.values()) pill.marker.remove();

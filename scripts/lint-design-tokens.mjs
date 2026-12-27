@@ -101,6 +101,8 @@ const MAP = {
   "--color-met-orange": "sem.color.met-orange",
   "--color-met-red": "sem.color.met-red",
   "--color-now": "sem.color.now",
+  "--color-wind-ink": "sem.color.wind.ink",
+  "--color-wind-ink-deep": "sem.color.wind.ink-deep",
   "--color-wind-k00": "sem.color.wind.k00",
   "--color-wind-k05": "sem.color.wind.k05",
   "--color-wind-k09": "sem.color.wind.k09",

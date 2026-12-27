@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { expect, SPOTS_KEY, test, type Page } from "./fixtures";
+import { openSpotDays, expect, SPOTS_KEY, test, type Page } from "./fixtures";
 import { SAMPLE_WEATHER } from "./sample";
 
 /**
@@ -24,6 +24,8 @@ const BELMULLET = OBS.stations.ME_03976;
 
 const graph = (page: Page) => page.locator("[data-graph-svg]");
 const windTag = (page: Page) => page.locator('[data-cursor-tag="wind"]');
+
+test.beforeEach(({ page }) => openSpotDays(page));
 
 test.describe("the spot page", () => {
   test.use({ viewport: { width: 1440, height: 1000 } });

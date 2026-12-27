@@ -189,6 +189,16 @@ const COMPASS = [
 export const compass = (degrees: number) =>
   COMPASS[((Math.round(degrees / 22.5) % 16) + 16) % 16];
 
+const POINTS = { N: "north", E: "east", S: "south", W: "west" } as const;
+/** The compass point in words: "east", "south-west", "east-north-east". */
+export const compassWords = (degrees: number) => {
+  const [first, ...rest] = [...compass(degrees)].map(
+    (letter) => POINTS[letter as keyof typeof POINTS],
+  );
+  // Two letters are one point ("south-west"), and a third goes before it.
+  return [first, ...rest].join("-");
+};
+
 /**
  * "Faces WNW · best in SSW–WSW or NNW–NE winds": the shore in one line, from
  * the same angles the stars rate it on. Null where the facing is not known.

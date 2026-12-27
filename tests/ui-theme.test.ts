@@ -114,6 +114,9 @@ const COLOURS: Record<string, string> = {
   "now-marker": "#bf6546",
   gust: "#e0803a",
   "gust-ink": "#a34d12",
+  // A figure on the wind's own colour.
+  "wind-ink": "#0c0c0e",
+  "wind-ink-deep": "#ffffff",
   night: "color-mix(in srgb, #111114 4.5%, transparent)",
   "night-hatch": "color-mix(in srgb, #111114 6%, transparent)",
   "night-ground": "color-mix(in srgb, #111114 4.5%, #f5f5f7)",

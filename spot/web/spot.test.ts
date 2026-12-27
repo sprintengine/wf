@@ -10,6 +10,7 @@ import {
   clock,
   clockZone,
   compass,
+  compassWords,
   darkRuns,
   dayLeadText,
   dayLeads,
@@ -75,6 +76,16 @@ const hour = (
   local: iso,
   daylight,
   wind: knots === null ? null : wind(knots, deg),
+});
+
+describe("a direction in words", () => {
+  it("says each compass point in full, joined by hyphens", () => {
+    expect(compassWords(0)).toBe("north");
+    expect(compassWords(45)).toBe("north-east");
+    expect(compassWords(67.5)).toBe("east-north-east");
+    expect(compassWords(247.5)).toBe("west-south-west");
+    expect(compassWords(359)).toBe("north");
+  });
 });
 
 describe("Irish time", () => {

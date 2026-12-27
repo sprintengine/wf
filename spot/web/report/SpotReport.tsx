@@ -8,7 +8,6 @@
  * stars as stars.
  */
 import {
-  createContext,
   memo,
   useCallback,
   useContext,
@@ -36,7 +35,6 @@ import { modelEntry, modelHue } from "../../../force5/src/manifests";
 import { POINT_SOURCE_KM } from "../../../force5/src/pointSource";
 import { rainTint, DRY_MM_PER_HOUR } from "../../../force5/src/rain";
 import { shoreFacing } from "../../../force5/src/shoreFacing";
-import { shoreAngle, type ShoreAngle } from "../../../force5/src/stars";
 import {
   askAboutSpot,
   FINDER_HREF,
@@ -49,20 +47,11 @@ import type { Rider } from "../../../force5/src/stars";
 import {
   FEET_PER_METRE,
   unitLabel,
-  waveFigure,
-  waveRange,
-  waveText,
   type Units,
   type WaveUnits,
 } from "../../../force5/src/units";
-import {
-  NETWORK_LABEL,
-  observationAge,
-  type SeaTemperatureNetwork,
-} from "../../../force5/src/seaTemperature";
 import { windCss } from "../../../force5/src/windCss";
 import {
-  measuredAt,
   measuredNow,
   pairStation,
   pairedName,
@@ -75,7 +64,6 @@ import type {
   NearbySpot,
   RidingSpot,
   SpotForecast,
-  SpotSea,
 } from "../../../mcp/api/forecast";
 import {
   useSpotCurrents,
@@ -84,7 +72,6 @@ import {
 import { createPortal } from "react-dom";
 import {
   ArrowLeft,
-  ArrowRight,
   ChevronLeft,
   ChevronRight,
   MapPin,
@@ -99,7 +86,6 @@ import {
   NoticeMark,
   Pressable,
   Segmented,
-  StarGlyphs,
   SettingChoice,
   SettingRow,
   SettingRows,
@@ -107,10 +93,13 @@ import {
 } from "../../../ui";
 import {
   loadPrefs,
+  saveSpotReading,
   saveSpotRows,
   withRiderModel,
   type NightHours,
+  type DayRowKey,
   type SpotRowKey,
+  type SpotView,
 } from "../../../force5/src/prefs";
 import {
   afterDark,
@@ -125,16 +114,9 @@ import { GlyphName } from "../../../shared/web/GlyphName";
 import { ReadingGlyph, type Reading } from "../../../shared/web/readingGlyphs";
 import { starsText } from "../../../force5/src/stars";
 import { waveStars, type WaveRating } from "../../../force5/src/waveStars";
-import {
-  faceFigure,
-  faceText,
-  seaFace,
-  swellText,
-  type Face,
-  type Sea,
-} from "../../../force5/src/waveFace";
+import { seaFace, type Face, type Sea } from "../../../force5/src/waveFace";
 import { warningName } from "../Warnings";
-import { noticeWords, restrictionShort } from "../WaterQuality";
+import { noticeWords } from "../WaterQuality";
 import { NO_RING, RING, tv } from "../../../ui/tv";
 import { useClickLeavesNoRing } from "../../../ui/useClickLeavesNoRing";
 import { SkyGlyph } from "../glyphs";
@@ -148,17 +130,13 @@ import {
   dayNames,
   dublinDate,
   nextGoodWindow,
-  type StarWindow,
   dublinHour,
   dublinMidnight,
   forecastDays,
   groupDays,
-  gustShown,
-  windSay,
   spotRows,
   tideCurve,
   tideHeightAt,
-  tideTrend,
   tideTurns,
   type DaySun,
   type SpotRow,
@@ -174,6 +152,9 @@ import {
   rowRain,
   type ModelSeries,
 } from "./detail";
+import { DayGraph } from "./DayGraph";
+import { HourCard } from "./HourCard";
+import { dayHours } from "./dayHours";
 import { ClimateSections, useSheltered } from "./ClimateSections";
 import { WAVE_BLEND, waveLeadOrder } from "../../../force5/src/waves";
 import {
@@ -196,6 +177,15 @@ import {
 } from "../../../force5/src/waveBlend";
 import { PhotoLoupe } from "./PhotoLoupe";
 import {
+  Stars,
+  UnitsContext,
+  WaveUnitsContext,
+  isOff,
+  shoreWord,
+  useHeights,
+  useSpeed,
+} from "./said";
+import {
   EASE_OUT_CSS,
   OPEN_MS,
   stack,
@@ -208,6 +198,7 @@ import {
 import {
   besideMark,
   dayCard,
+  dayParts,
   rowAt,
   smoothPath,
   standIn,
@@ -228,34 +219,13 @@ const styles = tv({
     pointLine:
       "m-0 flex flex-wrap items-center gap-x-3 gap-y-2 pt-1 pl-8.5 font-body text-prose text-ink-2 pointer-coarse:pl-9",
     name: "m-0 font-display text-big-sm font-semibold text-ink wide:text-big",
+    // Beside the name where there is room for both.
+    county:
+      "ml-2 hidden self-end pb-1 font-body text-prose whitespace-nowrap text-ink-muted wide:inline",
     acts: "flex shrink-0 items-center gap-2",
-    // The hour's cards: the next good window over the four cards (wind,
-    // waves, tide and weather at the chosen hour), and the picture under them
-    // on a phone, beside them wider, its foot level with theirs.
-    hero: "mt-2 grid gap-2 rail:gap-3",
-    heroCards: "grid min-w-0 content-start gap-2 rail:gap-3",
-    // The next good window: a bar the width of the cards, a tap goes to it
-    // (a Button, its look the cards').
-    next: "flex h-auto w-full min-w-0 items-center justify-between gap-3 rounded-surface bg-sunken on-card px-3.5 py-2.5 text-left font-body text-body font-normal text-ink-2",
-    nextTap: "not-disabled:hover:bg-line",
-    // Its name goes onto a second line where a narrow phone has no room.
-    nextName: "min-w-0 font-semibold whitespace-normal text-ink",
-    nextGo:
-      "flex shrink-0 items-center gap-2 font-semibold whitespace-nowrap text-ink tabular-nums",
-    cards: "grid min-w-0 grid-cols-2 gap-2 rail:gap-3",
-    card: "flex min-w-0 flex-col gap-0.5 rounded-surface bg-sunken on-card px-3.5 pt-2.5 pb-2",
-    cardHead:
-      "flex min-h-4.5 min-w-0 items-center justify-between gap-2 font-body text-label text-ink-muted",
-    cardName: "flex min-w-0 items-center gap-2",
-    cardFigure:
-      "flex min-w-0 items-baseline gap-1.5 font-body text-lead font-semibold whitespace-nowrap text-ink tabular-nums rail:text-big-sm",
-    cardUnit: "text-body font-medium text-ink-2",
-    cardGust: "text-gust-ink",
-    // Up to two lines, so a phone's narrow card keeps the waves' sea and
-    // water temperature rather than cutting them off.
-    cardLine:
-      "min-w-0 line-clamp-2 font-body text-body text-ink-2 tabular-nums",
-    line: "font-body text-prose text-ink-2",
+    // The chosen hour's card, and the picture under it on a phone, beside it
+    // wider, its foot level with the card's.
+    hero: "mt-2 grid gap-3",
     off: "text-pen-ink",
     alerts: "grid gap-1.5 pt-1 pb-2",
     notices: "pt-9",
@@ -270,12 +240,11 @@ const styles = tv({
     // while they fit, and scroll sideways past it.
     week: "mask-fade-end relative flex min-w-0 flex-1 gap-2 overflow-x-auto scrollbar-none pr-6",
     weekRow: "flex items-center gap-1.5",
-    // The days, pinned under the site's bar as the page scrolls, the width
-    // of the page (`top` is the bar's height).
-    whenBar: [
-      "sticky top-16 z-panel -mx-4 border-0 border-b border-line bg-ground px-4 pt-2 pb-2.5",
-      "max-wide:top-14 wide:-mx-6 wide:px-6",
-    ],
+    // The days, the width of the page. Over the days on one timeline they are
+    // pinned under the site's bar as the page scrolls (`top` is its height).
+    whenBar: "-mx-4 px-4 pt-2 pb-2.5 wide:-mx-6 wide:px-6",
+    whenPinned:
+      "sticky top-16 z-panel border-0 border-b border-line bg-ground max-wide:top-14",
     // The outline round the days the graph has on screen, laid over the
     // strip and slid along it as the graph scrolls (`paintDayWindow`).
     dayWindow:
@@ -288,6 +257,15 @@ const styles = tv({
     ],
     // The day the chosen hour is in: the whole card in ink.
     dayOn: "bg-inverse text-ink-inverse hover:bg-inverse",
+    dayTall: [
+      "flex min-w-29 flex-1 shrink-0 flex-col items-start gap-1.5 overflow-hidden rounded-surface bg-sunken on-card px-3 pt-2.5",
+      "hover:bg-line wide:min-w-36",
+    ],
+    // The day shown, in an outline and a step lighter.
+    dayTallOn: "bg-line inset-ring-2 inset-ring-ink",
+    // The wind through the day, a bar for each part of it, in its colour.
+    dayBars: "mt-auto flex h-8 w-full items-end gap-0.5",
+    dayBar: "min-w-0 flex-1 rounded-t-mark",
     dayLine: "flex min-w-0 items-center justify-between gap-2",
     dayName:
       "justify-self-start font-body text-body font-semibold whitespace-nowrap",
@@ -297,8 +275,6 @@ const styles = tv({
       "font-body text-caption font-normal text-ink-muted group-aria-pressed:text-ink-inverse group-aria-pressed:opacity-70",
     // The curve runs to the card's edges, along its foot.
     spark: "-mx-2 block h-4 w-auto justify-self-stretch",
-    // Where the wind at Now was measured: quiet, on the card's label.
-    roSource: "min-w-0 truncate font-normal",
     // The band names in a column of their own beside the hours, so no name
     // ever sits over an hour's figures. On a phone the hours run under the
     // column, the full width of the card, and the names fold away to the
@@ -372,6 +348,7 @@ const styles = tv({
     // reads. The same in the graphs and the table.
     weekHead:
       "mt-3 mb-1 flex flex-wrap items-center justify-between gap-x-2.5 gap-y-1",
+    weekTitle: "flex min-w-0 flex-wrap items-baseline gap-x-3",
     weekAside: "ml-auto flex min-w-0 items-center gap-2",
     h3: "m-0 font-body text-lead font-semibold text-ink",
     weekSub: "font-body text-body text-ink-muted",
@@ -434,14 +411,8 @@ const styles = tv({
       "grid gap-1.5 pt-8 font-body text-label leading-normal font-normal text-ink-muted",
   },
   variants: {
-    // With a picture: the picture beside the cards; without, the cards in a
-    // row across a wide page, sharing it however many there are.
-    pictured: {
-      true: { hero: "wide:grid-cols-hero" },
-      false: {
-        cards: "rail:grid-flow-col rail:grid-cols-none rail:auto-cols-fr",
-      },
-    },
+    // With a picture, it stands beside the card.
+    pictured: { true: { hero: "wide:grid-cols-hero" } },
   },
 });
 
@@ -515,94 +486,6 @@ function Pips({
     </g>
   );
 }
-
-/**
- * The star rating, as stars: filled in the rating's colour, the rest faint;
- * the wave stars (`waves`) in their green.
- */
-export function Stars({
-  n,
-  size = 13,
-  waves = false,
-  inverse = false,
-}: {
-  n: number;
-  size?: number;
-  waves?: boolean;
-  /** On an inked ground: the chosen day's card. */
-  inverse?: boolean;
-}) {
-  return (
-    <span
-      className="inline-flex align-middle"
-      data-stars={waves ? undefined : n}
-      data-wave-stars={waves ? n : undefined}
-    >
-      <StarGlyphs
-        stars={n}
-        // The kit's star fills its size; these stand clear of the words.
-        size={Math.round(size * 0.8)}
-        waves={waves}
-        rest="faint"
-        tone={inverse ? "inverse" : undefined}
-      />
-    </span>
-  );
-}
-
-/** The rider's wind units, for every figure the report writes. */
-const UnitsContext = createContext<Units>("kn");
-function useSpeed() {
-  const units = useContext(UnitsContext);
-  return {
-    /** "16", or "F4" in Force. */
-    say: (kn: number) => windSay(kn, units),
-    /** The figure alone, for a row that names its unit: "16", or "4" in Force. */
-    bare: (kn: number) => windSay(kn, units).replace(/^F/, ""),
-    /** "11–21", or "F4–F5"; one figure where both ends read the same. */
-    range: (low: number, high: number) => {
-      const [a, b] = [windSay(low, units), windSay(high, units)];
-      return a === b ? a : `${a}–${b}`;
-    },
-    /** The gust worth writing beside a wind, or null. */
-    gust: (kn: number, gust: number | null) => gustShown(kn, gust, units),
-    /** "kn", "mph"…; nothing in Force, whose figures say it. */
-    unit: units === "bft" ? "" : unitLabel(units),
-    /** What a row of bare figures is in: "kn", "Force". */
-    rowUnit: unitLabel(units),
-  };
-}
-
-/** The rider's wave units, for every height the report writes. */
-const WaveUnitsContext = createContext<WaveUnits>("ft");
-function useHeights() {
-  const units = useContext(WaveUnitsContext);
-  return {
-    /** The figure in a row: "3", "<1" or "0.7". */
-    figure: (m: number) => waveFigure(m, units),
-    /** With its unit: "3 ft", "under 1 ft" or "0.7 m". */
-    text: (m: number) => waveText(m, units),
-    /** A range with its unit: "1–3 ft". */
-    range: (low: number, high: number) => waveRange(low, high, units),
-    /** The wave's face as a figure: "3–4" or "0.9–1.2" (force5/src/waveFace.ts). */
-    faceFigure: (face: Face) => faceFigure(face, units),
-    /** The face with its unit: "3–4 ft face". */
-    face: (face: Face) => faceText(face, units),
-    /** The sea it comes from, with its period: "2 ft @ 10 s swell". */
-    swell: (m: number, period: number | null) => swellText(m, period, units),
-    unit: units,
-  };
-}
-
-const isOff = (shore: ShoreAngle | null | undefined) =>
-  shore === "offshore" || shore === "cross-off";
-const shoreWord = (shore: ShoreAngle | null | undefined) =>
-  !shore ? null : shore === "cross" ? "cross-shore" : shore;
-/** The shore a measured wind blows at, where the shore and the wind say. */
-const measuredShore = (m: MeasuredReading, facing: number | null) =>
-  facing === null || m.reading.from === null
-    ? null
-    : shoreAngle(m.reading.from, facing);
 
 /**
  * A point on the open water, where the report is a point's
@@ -755,7 +638,16 @@ export function SpotReport({
   const [focus, setFocus] = useState<number | null>(
     opening === null ? null : rows[opening].time,
   );
-  const [view, setView] = useState<"graph" | "table">("graph");
+  const [view, setViewNow] = useState<SpotView>(() => loadPrefs().spotView);
+  const [added, setAdded] = useState(() => loadPrefs().dayRows);
+  const addRow = (key: DayRowKey) => {
+    const next = added.includes(key)
+      ? added.filter((k) => k !== key)
+      : [...added, key];
+    setAdded(next);
+    saveSpotReading({ dayRows: next });
+  };
+  const wide = useWide();
   const [tidePicked, setTide] = useState<PictureTide | null>(null);
   const [dayAt, setDayAt] = useState(() => {
     if (opening === null) return 0;
@@ -869,7 +761,7 @@ export function SpotReport({
   // The day the strip marks: the day of the hour read out in the graph, the
   // pressed day in the table.
   const dayOn =
-    view === "graph"
+    view === "days"
       ? Math.max(
           0,
           days.findIndex(
@@ -881,7 +773,7 @@ export function SpotReport({
   // pointer leaves the graph: the graph still shows the days it was moved to,
   // and the strip keeps them in sight with it.
   const dayStrip = useDayInView(
-    view === "graph" && focus === null ? null : dayOn,
+    view === "days" && focus === null ? null : dayOn,
   );
   // The one hour the top of the page reads, the picture and the cards alike:
   // the hour picked in the week, or now.
@@ -891,7 +783,7 @@ export function SpotReport({
   // The day cards, pinned under the site's bar; what else holds to the top
   // of the screen holds under them.
   const [whenBar, setWhenBar] = useState<HTMLDivElement | null>(null);
-  const pinnedAt = usePinnedFoot(whenBar);
+  const pinnedAt = usePinnedFoot(view === "days" ? whenBar : null);
   // What the page scrolls into view (a jump to the week, the keys' focus)
   // lands under the pinned bars, not behind them.
   useEffect(() => {
@@ -917,12 +809,16 @@ export function SpotReport({
       className={s.shortSwitch()}
       value={view}
       onChange={(v) => {
-        setView(v);
+        // One day, or its table, opens on the day the graph was reading.
+        setDayAt(dayOn);
+        setViewNow(v);
+        saveSpotReading({ spotView: v });
         // A graph drawn again does not replay the last hour picked.
         setFollow(null);
       }}
       options={[
-        { value: "graph", label: "Graph" },
+        { value: "day", label: "One day" },
+        { value: "days", label: wide ? "Three days" : "All days" },
         { value: "table", label: "Table" },
       ]}
     />
@@ -935,7 +831,6 @@ export function SpotReport({
     setRowsOn(next);
     saveSpotRows(next);
   };
-  const wide = useWide();
   const [sheet, setSheet] = useState(false);
   // Grown past a phone's width, the sheet is gone: it does not come back
   // unasked when the window narrows again.
@@ -1076,6 +971,23 @@ export function SpotReport({
   // The row the cards read: the chosen hour's, or now's.
   const heroRow = shown ?? nowRow;
   const heroIndex = heroRow ? rows.indexOf(heroRow) : -1;
+  // The one day's hours, each with its place in the forecast.
+  const oneDay = useMemo(
+    () =>
+      dayHours(days[dayAt]?.day.rows ?? [], now).map((row) => ({
+        row,
+        at: rows.indexOf(row),
+      })),
+    [days, dayAt, rows, now],
+  );
+  const dayTitle = days[dayAt]
+    ? `${dayNames(days[dayAt].day.date, now).long} ${Number(days[dayAt].day.date.slice(8))}`
+    : "";
+  const light = days[dayAt]?.sun;
+  const lightText =
+    light?.firstLight && light.lastLight
+      ? `Light from ${clock(light.firstLight)} to ${clock(light.lastLight)}`
+      : undefined;
   // A day pressed in the strip, or today: the week lets go of a held hour.
   const [backToNow, setBackToNow] = useState(0);
   // A day pressed: the whole page goes to it, at the hour the rider has picked
@@ -1159,6 +1071,9 @@ export function SpotReport({
           <div className={s.lead()}>
             <BackToFinder />
             <h1 className={s.name()}>{spot.name}</h1>
+            {!point && spot.county && (
+              <span className={s.county()}>Co. {spot.county}</span>
+            )}
           </div>
           {point && <PointLine point={point} />}
         </div>
@@ -1184,7 +1099,13 @@ export function SpotReport({
             <h2 className="sr-only" id="the-week">
               The days ahead
             </h2>
-            <div className={s.whenBar()} ref={setWhenBar} data-when-bar>
+            <div
+              className={s.whenBar({
+                className: view === "days" ? s.whenPinned() : undefined,
+              })}
+              ref={setWhenBar}
+              data-when-bar
+            >
               <div className={s.weekRow()}>
                 <div
                   ref={dayStrip}
@@ -1197,11 +1118,12 @@ export function SpotReport({
                       key={card.date}
                       card={card}
                       rated={!point}
+                      tall={view !== "days"}
                       on={i === dayOn}
                       onClick={() => chooseDay(i)}
                     />
                   ))}
-                  {view === "graph" && (
+                  {view === "days" && (
                     <div
                       ref={dayWindow}
                       className={s.dayWindow()}
@@ -1214,31 +1136,28 @@ export function SpotReport({
               </div>
             </div>
             <div className={s.hero({ pictured: !!picture })} data-hero>
-              <div className={s.heroCards()}>
-                {!point && (
-                  <NextWindow window={goodWindow} now={now} onPick={pickHour} />
-                )}
-                <HourCards
-                  pictured={!!picture}
-                  row={heroRow}
-                  at={heroAt}
-                  waves={
-                    seaShown && heroIndex >= 0 ? seaShown.rows[heroIndex] : null
-                  }
-                  waveRating={heroIndex >= 0 ? waveRated[heroIndex] : null}
-                  waveFace={heroIndex >= 0 ? waveFaces[heroIndex] : null}
-                  waveSea={heroIndex >= 0 ? waveSeas[heroIndex] : null}
-                  hasWaves={seaShown !== null}
-                  sea={forecast.sea_temperature}
-                  now={now}
-                  rated={!point}
-                  facing={facing}
-                  measured={heroAtNow ? nowMeasured : null}
-                  turns={turns}
-                  rain={rain}
-                  forecast={forecast}
-                />
-              </div>
+              <HourCard
+                row={heroRow}
+                at={heroAt}
+                atNow={heroAtNow}
+                next={goodWindow}
+                onPick={pickHour}
+                waves={
+                  seaShown && heroIndex >= 0 ? seaShown.rows[heroIndex] : null
+                }
+                waveRating={heroIndex >= 0 ? waveRated[heroIndex] : null}
+                waveFace={heroIndex >= 0 ? waveFaces[heroIndex] : null}
+                waveSea={heroIndex >= 0 ? waveSeas[heroIndex] : null}
+                hasWaves={seaShown !== null}
+                sea={forecast.sea_temperature}
+                now={now}
+                rated={!point}
+                facing={facing}
+                measured={heroAtNow ? nowMeasured : null}
+                turns={turns}
+                rain={rain}
+                forecast={forecast}
+              />
               {picture && (
                 <PhotoLoupe
                   picture={picture}
@@ -1262,7 +1181,38 @@ export function SpotReport({
                 </PhotoLoupe>
               )}
             </div>
-            {view === "graph" ? (
+            {view === "day" ? (
+              <section aria-labelledby="the-day" data-week-section="day">
+                <WeekHead
+                  id="the-day"
+                  className="mt-6 mb-2.5"
+                  title={dayTitle}
+                  note={lightText}
+                >
+                  {viewSwitch}
+                </WeekHead>
+                <DayGraph
+                  hours={oneDay}
+                  chosen={heroRow?.time ?? null}
+                  wide={wide}
+                  units={units}
+                  rated={!point}
+                  turns={turns}
+                  waves={seaShown?.rows ?? null}
+                  faces={waveFaces}
+                  rain={rain}
+                  current={current}
+                  models={models}
+                  added={added}
+                  onAdd={addRow}
+                  onHour={(time) => {
+                    setFocus(time);
+                    setTide(null);
+                  }}
+                  modelTabs={modelTabs}
+                />
+              </section>
+            ) : view === "days" ? (
               <Graph
                 rows={rows}
                 days={days}
@@ -1565,358 +1515,6 @@ function BackToFinder() {
   );
 }
 
-/**
- * The next good window (`nextGoodWindow`): its best stars and its hours, a
- * tap taking the page's hour to its best; with none ahead, the next stars at
- * all, and with none of those, that there are none.
- */
-function NextWindow({
-  window: w,
-  now,
-  onPick,
-}: {
-  window: StarWindow | null;
-  now: number;
-  onPick: (time: number) => void;
-}) {
-  const s = styles();
-  const end = w ? clock(w.to) : "";
-  const name = (
-    <span className={s.nextName()}>
-      {!w || w.good ? "Next good time" : "Next time with stars"}
-    </span>
-  );
-  if (!w)
-    return (
-      <div className={s.next()} data-next-window>
-        {name}
-        <span>None in this forecast</span>
-      </div>
-    );
-  return (
-    <Button
-      variant="quiet"
-      className={s.next({ className: s.nextTap() })}
-      onClick={() => onPick(w.best)}
-      data-next-window
-    >
-      {name}
-      <span className={s.nextGo()}>
-        <Stars n={w.stars} />
-        {dayNames(dublinDate(w.from), now).short} {clock(w.from)}–
-        {end === "00:00" ? "24:00" : end}
-        <ArrowRight size={15} aria-hidden="true" />
-      </span>
-    </Button>
-  );
-}
-
-/**
- * The chosen hour (now, where none is chosen) in four small cards: the wind,
- * with its stars; the waves, with theirs, and the water's temperature; the
- * tide; and the weather. At now the wind is the paired station's reading,
- * where it has a fresh one.
- */
-function HourCards({
-  pictured,
-  row,
-  at,
-  waves,
-  waveRating,
-  waveFace,
-  waveSea,
-  hasWaves,
-  sea,
-  now,
-  rated,
-  facing,
-  measured,
-  turns,
-  rain,
-  forecast,
-}: {
-  /** Beside the picture: two by two, else four across on a wide screen. */
-  pictured: boolean;
-  /** The chosen hour's row, or null where the week has none. */
-  row: SpotRow | null;
-  /** The moment the cards read: the hour chosen, or now itself. */
-  at: number;
-  /** The waves at the hour, as the Waves section has them, or null. */
-  waves: WaveRow | null;
-  /** The hour's wave stars, or null where it is not rated. */
-  waveRating: WaveRating | null;
-  /** The hour's wave face on the beach, or null with no sea read. */
-  waveFace: Face | null;
-  /**
-   * The sea that the face is of: the whole sea, or the swell that earned the
-   * hour's wave stars. Null with no sea read.
-   */
-  waveSea: Sea | null;
-  /** Whether the place has waves at all (water the open sea reaches). */
-  hasWaves: boolean;
-  sea: SpotSea | null;
-  now: number;
-  /** False at a point on the open water: no shore, so no stars. */
-  rated: boolean;
-  /** The way the shore faces, or null where it has none. */
-  facing: number | null;
-  /**
-   * The paired station's latest reading, fresh (`measuredNow`), at now
-   * only, or null: the card says it, and where it is from, in place of the
-   * forecast's.
-   */
-  measured: MeasuredReading | null;
-  turns: ReturnType<typeof tideTurns>;
-  /** The rain in each hour, mm/h, by the hour's time (`rainPerHour`). */
-  rain: ReadonlyMap<number, number>;
-  forecast: SpotForecast;
-}) {
-  const speed = useSpeed();
-  const heights = useHeights();
-  const s = styles({ pictured });
-  // Where the sea beside the face comes from: the swell that earned the
-  // stars where one did, else the whole sea.
-  const swellFrom = waveSea ? waveSea.direction : (waves?.from ?? null);
-  const wind = measured
-    ? {
-        kn: measured.reading.windKn,
-        gust: measured.reading.gustKn,
-        from: measured.reading.from,
-      }
-    : row?.hour.wind
-      ? {
-          kn: row.hour.wind.wind_kn,
-          gust: row.hour.wind.gust_kn,
-          from: row.hour.wind.direction_deg as number | null,
-        }
-      : null;
-  const shore = measured ? measuredShore(measured, facing) : row?.shore;
-  const gust = wind ? speed.gust(wind.kn, wind.gust) : null;
-  const taken = row && !row.rating ? standIn(row) : null;
-  const watered = (row?.water?.ids ?? [])
-    .map((id) => forecast.water_quality.items.find((item) => item.id === id))
-    .find((item) => item?.replaces_ratings);
-  // The wind's stars, or what stands in their place: a warning or a notice
-  // that keeps riders off the water, or the dark.
-  const stars = !rated ? null : taken ? (
-    <NoticeMark level={taken.level} className="min-w-0">
-      <span className="truncate">
-        {taken.level === "water" && watered
-          ? restrictionShort(watered)
-          : taken.word}
-      </span>
-    </NoticeMark>
-  ) : row && !row.hour.daylight ? (
-    <span>Dark</span>
-  ) : (
-    <Stars n={row?.rating?.stars ?? 0} />
-  );
-  const tide = turns.length ? tideHeightAt(turns, at) : null;
-  const trend = tide === null ? null : tideTrend(turns, at);
-  const turn = tide === null ? null : turns.find((t) => t.time > at);
-  const weather = row?.hour.weather ?? null;
-  const wet = row ? rowRain(rain, row) : null;
-  const seaWords = sea && (
-    <span
-      data-sea-temperature
-      title={`Measured ${observationAge((now - Date.parse(sea.time)) / 3600000)} at the ${sea.station} ${NETWORK_LABEL[sea.network as SeaTemperatureNetwork] ?? "station"}, ${sea.distance_km < 10 ? sea.distance_km.toFixed(1) : Math.round(sea.distance_km)} km from here`}
-    >
-      water {sea.celsius.toFixed(1)} °C
-    </span>
-  );
-  return (
-    <div className={s.cards()} data-hour-cards>
-      <div className={s.card()} data-card-wind>
-        <div className={s.cardHead()}>
-          <span className={s.cardName()} data-wind-label>
-            <GlyphName of="wind" />
-            {measured && (
-              <span className={s.roSource()} data-wind-source>
-                {pairedName(measured.paired)},{" "}
-                {measuredAt(measured.reading.time)}
-              </span>
-            )}
-          </span>
-          {stars && <span data-your-stars>{stars}</span>}
-        </div>
-        <div
-          className={s.cardFigure()}
-          data-card-figure="wind"
-          data-measured={measured ? measured.paired.station.id : undefined}
-        >
-          {wind ? (
-            <>
-              {/* Spaced in the words a screen reader reads, not on screen:
-                  the flex gap spaces them there. */}
-              {speed.say(wind.kn)}{" "}
-              {gust !== null && (
-                <span className={s.cardGust()}>g{speed.say(gust)} </span>
-              )}
-              {speed.unit && <span className={s.cardUnit()}>{speed.unit}</span>}
-              {wind.from !== null && (
-                <svg
-                  width={16}
-                  height={16}
-                  viewBox="-8 -8 16 16"
-                  aria-hidden="true"
-                  className="shrink-0 self-center"
-                >
-                  <path
-                    d={ARROW}
-                    transform={`rotate(${wind.from + 180})`}
-                    className={
-                      isOff(shore)
-                        ? "fill-none stroke-pen"
-                        : "fill-none stroke-ink"
-                    }
-                    strokeWidth={1.8}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              )}
-            </>
-          ) : (
-            "–"
-          )}
-        </div>
-        <span
-          className={s.cardLine({
-            className: isOff(shore) ? s.off() : undefined,
-          })}
-          data-card-line="wind"
-        >
-          {wind?.from != null && compass(wind.from)}
-          {wind?.from != null && shoreWord(shore) && " · "}
-          {wind && shoreWord(shore)}
-          {!wind && "No wind forecast"}
-        </span>
-      </div>
-      {(hasWaves || sea) && (
-        <div className={s.card()} data-card-waves>
-          <div className={s.cardHead()}>
-            <span className={s.cardName()}>
-              {hasWaves ? <GlyphName of="waves" /> : "Water"}
-            </span>
-            {hasWaves && rated && waveRating && (
-              <Stars n={waveRating.stars} waves />
-            )}
-          </div>
-          <div
-            className={s.cardFigure()}
-            data-card-figure="waves"
-            title={
-              waveFace && !waveFace.shoaled
-                ? "This is the height of the waves out at sea"
-                : undefined
-            }
-          >
-            {hasWaves ? (
-              waves?.heightM == null || !waveFace ? (
-                "–"
-              ) : (
-                <>
-                  {heights.faceFigure(waveFace)}{" "}
-                  <span className={s.cardUnit()}>{heights.unit} face</span>
-                </>
-              )
-            ) : (
-              sea && (
-                <>
-                  {sea.celsius.toFixed(1)}{" "}
-                  <span className={s.cardUnit()}>°C</span>
-                </>
-              )
-            )}
-          </div>
-          <span className={s.cardLine()} data-card-line="waves">
-            {hasWaves ? (
-              <>
-                {waveSea && (
-                  <span data-card-swell>
-                    {heights.swell(waveSea.height, waveSea.period)}
-                  </span>
-                )}
-                {waveSea && swellFrom != null && " · "}
-                {swellFrom != null && compass(swellFrom)}
-                {(waveSea || swellFrom != null) && sea && " · "}
-                {seaWords}
-                {waves?.heightM == null &&
-                  waves?.from == null &&
-                  !sea &&
-                  "No wave forecast"}
-              </>
-            ) : (
-              seaWords
-            )}
-          </span>
-        </div>
-      )}
-      {turns.length > 0 && (
-        <div className={s.card()} data-card-tide>
-          <div className={s.cardHead()}>
-            <span className={s.cardName()}>
-              <GlyphName of="tide" />
-            </span>
-          </div>
-          <div className={s.cardFigure()} data-card-figure="tide">
-            {tide === null ? (
-              "–"
-            ) : (
-              <>
-                {tide.toFixed(1)}{" "}
-                <span className={s.cardUnit()}>
-                  m{trend && ` ${trend === "rising" ? "↑" : "↓"} ${trend}`}
-                </span>
-              </>
-            )}
-          </div>
-          <span className={s.cardLine()} data-card-line="tide">
-            {turn
-              ? `${turn.tide} at ${clock(turn.time)}${dublinDate(turn.time) === dublinDate(at) ? "" : ` ${dayNames(dublinDate(turn.time), now).short}`}`
-              : "No tide forecast"}
-          </span>
-        </div>
-      )}
-      <div className={s.card()} data-card-weather>
-        <div className={s.cardHead()}>
-          <span className={s.cardName()}>
-            <GlyphName of="sky" name="Weather" />
-          </span>
-        </div>
-        <div className={s.cardFigure()} data-card-figure="weather">
-          {weather?.air_c == null ? "–" : `${Math.round(weather.air_c)}°`}
-          {weather && (
-            <span className="self-center">
-              <SkyGlyph
-                weather={weather}
-                size={20}
-                dark={!row?.hour.daylight}
-              />
-            </span>
-          )}
-        </div>
-        <span className={s.cardLine()} data-card-line="weather">
-          {weather
-            ? [
-                weather.feels_like_c == null
-                  ? null
-                  : `feels ${Math.round(weather.feels_like_c)}°`,
-                wet === null
-                  ? null
-                  : wet < DRY_MM_PER_HOUR
-                    ? "dry"
-                    : `${wet < 0.1 ? "<0.1" : wet.toFixed(1)} mm/h`,
-              ]
-                .filter(Boolean)
-                .join(" · ") || weather.description
-            : "No weather forecast"}
-        </span>
-      </div>
-    </div>
-  );
-}
-
 /** Where a day or the next stars sends the week: that day, at that hour. */
 interface WeekMove {
   day: number;
@@ -1985,17 +1583,79 @@ function useDayInView(dayAt: number | null) {
 function DayButton({
   card,
   rated,
+  tall,
   on,
   onClick,
 }: {
   card: DayCard;
   /** False at a point on the open water: the day has no stars to show. */
   rated: boolean;
+  /**
+   * Over one day or its table: the stars, the wind and a bar for each part
+   * of the day, a line each. Over the days on one timeline the strip is
+   * pinned, so its cards are lower.
+   */
+  tall: boolean;
   on: boolean;
   onClick: () => void;
 }) {
   const speed = useSpeed();
   const s = styles();
+  const stars =
+    card.notice && !card.best ? (
+      <NoticeMark level={card.notice.level}>{card.notice.word}</NoticeMark>
+    ) : !rated ? null : (
+      <span className="inline-flex items-center gap-1.5">
+        <Stars n={card.best} size={tall ? 16 : 11} inverse={on && !tall} />
+        {card.notice && (
+          <>
+            <NoticeMark level={card.notice.level} />
+            <span className="sr-only">
+              {card.notice.word}, no stars for some hours
+            </span>
+          </>
+        )}
+      </span>
+    );
+  const name = (
+    <span className={s.dayName()}>
+      {card.label}
+      <span className={s.dayDate()}>{card.day}</span>
+    </span>
+  );
+  const wind =
+    card.lo === null || card.hi === null ? "–" : speed.range(card.lo, card.hi);
+  if (tall)
+    return (
+      <Pressable
+        className={s.dayTall({ className: on ? s.dayTallOn() : undefined })}
+        aria-pressed={on}
+        onClick={onClick}
+        data-day-card={card.date}
+      >
+        {name}
+        {stars}
+        <span className={s.range()}>
+          {wind} {speed.unit}
+        </span>
+        <span className={s.dayBars()} aria-hidden="true">
+          {dayParts(card.spark).map((kn, i) => (
+            <span
+              key={i}
+              className={s.dayBar()}
+              style={
+                kn === null
+                  ? undefined
+                  : {
+                      height: `${Math.min(1, Math.max(kn / 32, 0.12)) * 100}%`,
+                      background: windCss(kn),
+                    }
+              }
+            />
+          ))}
+        </span>
+      </Pressable>
+    );
   const gid = `spark-${card.date}`;
   const pts = card.spark
     .filter((p) => p.hour >= 5 && p.hour <= 20)
@@ -2013,36 +1673,16 @@ function DayButton({
       onClick={onClick}
       data-day-card={card.date}
     >
-      <span className={s.dayName()}>
-        {card.label}
-        <span className={s.dayDate()}>{card.day}</span>
-      </span>
+      {name}
       <span className={s.dayLine()}>
-        {card.notice && !card.best ? (
-          <NoticeMark level={card.notice.level}>{card.notice.word}</NoticeMark>
-        ) : !rated ? null : (
-          <span className="inline-flex items-center gap-1.5">
-            <Stars n={card.best} size={11} inverse={on} />
-            {card.notice && (
-              <>
-                <NoticeMark level={card.notice.level} />
-                <span className="sr-only">
-                  {card.notice.word}, no stars for some hours
-                </span>
-              </>
-            )}
-          </span>
-        )}
+        {stars}
         {/* On a phone a rated day's card has room for its stars alone. */}
         <span
           className={s.range({
             className: rated ? "max-wide:hidden" : undefined,
           })}
         >
-          {card.lo === null || card.hi === null
-            ? "–"
-            : speed.range(card.lo, card.hi)}{" "}
-          <span className={s.small()}>{speed.unit}</span>
+          {wind} <span className={s.small()}>{speed.unit}</span>
         </span>
       </span>
       <svg
@@ -2290,20 +1930,26 @@ const nightSpans = (sun: DaySun, midnight: number) =>
 function WeekHead({
   id,
   title,
+  note,
   className,
   children,
 }: {
   id: string;
   title: string;
+  /** Beside the title, quieter. */
+  note?: string;
   className?: string;
   children?: React.ReactNode;
 }) {
   const s = styles();
   return (
     <div className={s.weekHead({ className })}>
-      <h3 className={s.h3()} id={id}>
-        {title}
-      </h3>
+      <div className={s.weekTitle()}>
+        <h3 className={s.h3()} id={id}>
+          {title}
+        </h3>
+        {note && <span className={s.weekSub()}>{note}</span>}
+      </div>
       <div className={s.weekAside()}>{children}</div>
     </div>
   );

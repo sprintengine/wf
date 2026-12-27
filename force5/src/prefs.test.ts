@@ -9,6 +9,7 @@ import {
   savePrefs,
   setRow,
   saveRider,
+  saveSpotReading,
   saveSpotRows,
   withCustomStars,
   withRiderModel,
@@ -457,6 +458,25 @@ describe("the spot page's graph rows", () => {
     expect(rows.models).toBe(true);
     expect(rows.tide).toBe(true);
     expect("bogus" in rows).toBe(false);
+  });
+});
+
+describe("how the spot page is read", () => {
+  it("opens on one day with no row added", () => {
+    expect(defaultPrefs().spotView).toBe("day");
+    expect(defaultPrefs().dayRows).toEqual([]);
+  });
+
+  it("is kept for the next visit, real views and rows alone", () => {
+    const storage = fakeStorage();
+    saveSpotReading({ spotView: "days", dayRows: ["swells"] }, storage);
+    expect(loadPrefs(storage).spotView).toBe("days");
+    expect(loadPrefs(storage).dayRows).toEqual(["swells"]);
+    const odd = fakeStorage({
+      [PREFS_KEY]: JSON.stringify({ spotView: "x", dayRows: ["rain", "y"] }),
+    });
+    expect(loadPrefs(odd).spotView).toBe("day");
+    expect(loadPrefs(odd).dayRows).toEqual(["rain"]);
   });
 });
 

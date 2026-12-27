@@ -1131,6 +1131,26 @@ graph. A last day with no wind in its daylight is left out.
 how deep the water is, a button opens a new thread in Spots and conditions with
 the spot chosen.
 
+**2026-12-27 — The spot page opens on one day, large.** The owner picked the
+design. The page led with four small cards and a graph of three days whose
+rows were named by symbols. It opens now on one day: a column for each hour of
+daylight, a row for each reading, and every row named in words with its unit.
+The hour pressed is the page's hour, and the card over it says the wind large,
+with its stars, the way it meets the shore in a sentence, and the waves, the
+tide and the weather under it. Where this and the rulings of 2026-11-09,
+2026-11-15 and 2026-12-07 on the spot page differ, this one holds for the
+page's first view; the days on one timeline ("Three days", "All days" on a
+phone) keep theirs, with the strip pinned over them, and so does the table.
+The page opens the way the rider left it.
+
+- **The stars are a number in a disc** of the stars' own colour, one to each
+  hour. The wind's bars are in the wind's own colours, with the gust as a
+  fainter bar behind; magenta stays off them.
+- **Rows few riders use wait under the day:** rain, the current, the swells
+  and each model's own wind. What is added stays on the next visit.
+- **A day's card** has a line each for its name, its stars and its wind, and a
+  bar for each part of the day. The day shown has an outline.
+
 ## Still open
 
 - **Preflight.** Tailwind's reset stays out (D3). Tried on 2026-09-22 with the

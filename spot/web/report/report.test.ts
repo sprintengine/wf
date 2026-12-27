@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dayCard, rowAt, smoothPath, weekStart } from "./report";
+import { dayCard, dayParts, rowAt, smoothPath, weekStart } from "./report";
 
 const HOUR = 3600000;
 const row = (time: number) => ({ time }) as never;
@@ -27,6 +27,21 @@ describe("the spot report's sums", () => {
     expect(weekStart(rows, 1.5 * HOUR, 0)).toBe(1.5 * HOUR);
     // No wind at all: the first day's start.
     expect(weekStart([wind(0, null)], 0, 5 * HOUR)).toBe(0);
+  });
+
+  it("reads a day's wind in five parts of three hours, and says which it has none for", () => {
+    const at = (hour: number, kn: number) => ({ hour, kn }) as never;
+    expect(dayParts([at(6, 10), at(7, 12), at(8, 14), at(15, 20)])).toEqual([
+      12,
+      null,
+      null,
+      20,
+      null,
+    ]);
+    // Before 06:00 and from 21:00 on belong to none of them.
+    expect(dayParts([at(5, 30), at(21, 30)]).every((p) => p === null)).toBe(
+      true,
+    );
   });
 
   it("draws a curve that passes through every point", () => {

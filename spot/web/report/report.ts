@@ -125,6 +125,19 @@ export function dayCard(day: SpotDay, now: number, midnight: number): DayCard {
   };
 }
 
+/**
+ * The wind through a day's light, in five parts of three hours from 06:00:
+ * the mean of each, or null where the forecast has none.
+ */
+export function dayParts(spark: DayCard["spark"]): (number | null)[] {
+  return [6, 9, 12, 15, 18].map((from) => {
+    const part = spark.filter((p) => p.hour >= from && p.hour < from + 3);
+    return part.length
+      ? part.reduce((sum, p) => sum + p.kn, 0) / part.length
+      : null;
+  });
+}
+
 /** A smooth curve through points, as cubic Béziers (Catmull-Rom). */
 export function smoothPath(
   points: readonly (readonly [number, number])[],

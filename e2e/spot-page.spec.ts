@@ -90,7 +90,7 @@ test("a spot page is a spot report: the name, now, the week, one graph, and the 
   // wind, the waves, the tide and the weather.
   const hero = page.locator("[data-hero]");
   await expect(hero.locator("[data-next-window]")).toContainText(
-    "Next good time to go",
+    "Next good time",
   );
   for (const card of ["wind", "waves", "tide", "weather"])
     await expect(hero.locator(`[data-card-${card}]`)).toBeVisible();
@@ -1266,7 +1266,7 @@ test("the next good window takes the page to its best hour, and the cards follow
   await expect(heading(page)).toBeVisible({ timeout: 30000 });
   const next = page.locator("[data-next-window]");
   // The first run of hours with three stars or more, its best stars as pips.
-  await expect(next).toContainText("Next good time to go");
+  await expect(next).toContainText("Next good time");
   await expect(next).toContainText(/\w{3} \d{2}:00–\d{2}:00/);
   const best = Number(
     await next.locator("[data-stars]").getAttribute("data-stars"),

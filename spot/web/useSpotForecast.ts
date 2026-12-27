@@ -17,11 +17,7 @@ import {
 import type { ForecastSource } from "../../mcp/api/httpSource";
 import { pointFromId } from "../../force5/src/siteNav";
 import { siteSource } from "../../shared/web/forecastSource";
-import {
-  pointForecast,
-  pointPlace,
-  type PointPlace,
-} from "./point";
+import { pointForecast, pointPlace, type PointPlace } from "./point";
 import {
   REPORT_DAYS,
   HOUR,
@@ -82,8 +78,17 @@ let shared: ForecastSource | null = null;
 export const source = () => (shared ??= siteSource());
 
 /**
- * The place's forecast, read again when the rider picks another model: the page already drawn stays while it is read, so a change of
- * model does not blank the page.
+ * Whether any hour has a wind. With none, no model could be read, and the
+ * page is an error and not a forecast of calm.
+ */
+export const hasWind = (forecast: Pick<SpotForecast, "hours">) =>
+  forecast.hours.some((hour) => hour.wind);
+
+/**
+ * The place's forecast, read again when the rider picks another model: the
+ * page already drawn stays while it is read, so a change of model does not
+ * blank the page. One with no wind to show does not stay: Try again is seen
+ * to try.
  */
 export function useSpotForecast(
   id: string | null,
@@ -95,7 +100,9 @@ export function useSpotForecast(
   useEffect(() => {
     let current = true;
     setState((was) =>
-      was.kind === "ready" && was.spot.id === id ? was : { kind: "loading" },
+      was.kind === "ready" && was.spot.id === id && hasWind(was.forecast)
+        ? was
+        : { kind: "loading" },
     );
     (async () => {
       const spots = await loadSpots(source());
@@ -137,8 +144,7 @@ export function useSpotForecast(
         if (current)
           setState({
             kind: "error",
-            message:
-              "We couldn't load the forecast.",
+            message: "We couldn't load the forecast.",
           });
       },
     );

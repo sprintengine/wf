@@ -1,7 +1,8 @@
 /**
  * A riding place's own page, at /spot/<id>: the spot report
- * (report/SpotReport.tsx), with its warnings and notices (Notices.tsx) under
- * the wind and the waves. `src/main.tsx` lazy-loads it, so it never carries the map,
+ * (report/SpotReport.tsx), with the warnings that take the
+ * stars (Notices.tsx) over it and the other notices under the wind and the
+ * waves. `src/main.tsx` lazy-loads it, so it never carries the map,
  * MapLibre or the other sections; it reads the published forecast through
  * the MCP server's own reduction, so the page and an agent can never be told
  * two different forecasts.
@@ -39,10 +40,15 @@ import { SpotFrame } from "./Frame";
 import { KeepHeart } from "./glyphs";
 import { loadSpotPictures } from "./satellite";
 import StarsPage from "./StarsPage";
-import { useSpotForecast } from "./useSpotForecast";
+import { hasWind, useSpotForecast } from "./useSpotForecast";
 import { atFromSearch } from "./report/detail";
 import { SpotReport, type ReportPoint } from "./report/SpotReport";
-import { SpotNotices, hasNotices } from "./Notices";
+import {
+  SpotNotices,
+  hasNotices,
+  noticesOf,
+  type NoticesPart,
+} from "./Notices";
 
 const styles = tv({
   slots: {
@@ -137,30 +143,7 @@ function SpotRoute({ id }: { id: string | null }) {
       {state.kind === "loading" && <Loading />}
       {state.kind === "error" && (
         <main className={s.main()}>
-          <Empty
-            as="h1"
-            alert
-            title="We couldn’t load the forecast"
-            icon={<CloudOff size={24} strokeWidth={1.75} />}
-            actions={
-              <>
-                <Button
-                  variant="primary"
-                  onClick={() => setAttempt((n) => n + 1)}
-                >
-                  Try again
-                </Button>
-                <Button variant="quiet" href="/spot">
-                  All spots
-                </Button>
-              </>
-            }
-          >
-            <p className="m-0">
-              Check your internet connection. If it is working, try again in a
-              few minutes.
-            </p>
-          </Empty>
+          <NoForecast as="h1" onRetry={() => setAttempt((n) => n + 1)} />
         </main>
       )}
       {state.kind === "unknown" && (
@@ -210,9 +193,41 @@ function SpotRoute({ id }: { id: string | null }) {
           point={state.point ?? null}
           rider={rider}
           onRider={changeRider}
+          onRetry={() => setAttempt((n) => n + 1)}
         />
       )}
     </SpotFrame>
+  );
+}
+
+/**
+ * The forecast did not load: the whole page where not even the place is
+ * known, or what stands under the place's name where only its wind is
+ * missing. Never a page of empty meters, which reads as no wind.
+ */
+function NoForecast({ as, onRetry }: { as: "h1" | "h2"; onRetry: () => void }) {
+  return (
+    <Empty
+      as={as}
+      alert
+      title="We couldn’t load the forecast"
+      icon={<CloudOff size={24} strokeWidth={1.75} />}
+      actions={
+        <>
+          <Button variant="primary" onClick={onRetry}>
+            Try again
+          </Button>
+          <Button variant="quiet" href="/spot">
+            All spots
+          </Button>
+        </>
+      }
+    >
+      <p className="m-0">
+        Check your internet connection. If it is working, try again in a few
+        minutes.
+      </p>
+    </Empty>
   );
 }
 
@@ -332,6 +347,7 @@ function SpotPage({
   point,
   rider,
   onRider,
+  onRetry,
 }: {
   spot: RidingSpot;
   forecast: SpotForecast;
@@ -339,6 +355,8 @@ function SpotPage({
   point: ReportPoint | null;
   rider: Rider;
   onRider: (rider: Rider) => void;
+  /** Reads the forecast again, where no wind came with it. */
+  onRetry: () => void;
 }) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -355,6 +373,12 @@ function SpotPage({
   // The hour a link opens the week at (`?at=`, siteNav's spotHref), read
   // once: the week opens there, and then it is the rider's.
   const [at] = useState(() => atFromSearch(window.location.search));
+  const notices = (part: NoticesPart) => {
+    const of = noticesOf(part, forecast.warnings, forecast.water_quality);
+    return (
+      hasNotices(of.warnings, of.water) && <SpotNotices part={part} {...of} />
+    );
+  };
   return (
     <SpotReport
       spot={spot}
@@ -370,13 +394,10 @@ function SpotPage({
       point={point}
       onRider={onRider}
       actions={point ? null : <KeepButton id={spot.id} name={spot.name} />}
-      notices={
-        hasNotices(forecast.warnings, forecast.water_quality) && (
-          <SpotNotices
-            warnings={forecast.warnings}
-            water={forecast.water_quality}
-          />
-        )
+      alerts={notices("taking")}
+      notices={notices("rest")}
+      failed={
+        hasWind(forecast) ? undefined : <NoForecast as="h2" onRetry={onRetry} />
       }
     />
   );

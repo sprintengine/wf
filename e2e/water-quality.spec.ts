@@ -70,7 +70,7 @@ test("a spot page lists its bathing water notice, which stands in for the stars"
 
   const group = page.locator("[data-notices]");
   await expect(
-    group.getByRole("heading", { name: "Warnings and notices" }),
+    group.getByRole("heading", { name: "Warnings" }),
   ).toBeVisible();
   const panel = group.locator("[data-water-quality]");
   const items = panel.locator("[data-water-notice]");

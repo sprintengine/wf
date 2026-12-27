@@ -1,21 +1,19 @@
 /**
- * The spot page's warnings and notices, one thin line each under the wind and
- * the waves (riders open the page for the forecast; the hours a warning
- * touches carry its mark there): Met Éireann's weather warnings
- * (./Warnings.tsx), then the EPA's bathing water notices (./WaterQuality.tsx),
- * under one sentence-case label, with the two sources sharing a line of small
- * print underneath. Nothing with neither.
+ * The spot page's warnings and notices, one thin line each: Met Éireann's
+ * weather warnings (./Warnings.tsx), then the EPA's bathing water notices
+ * (./WaterQuality.tsx). Nothing with neither.
  *
- * A stormy day can bring four or five, and they should not bury what follows:
- * every one that takes the stars is shown, the others until two are, and the
- * rest open from a "more" under them.
+ * They stand in two places. The ones that take the stars (an orange or a red
+ * warning, a ban on bathing) are over the forecast (`part="taking"`), since
+ * they answer the question the page is opened with. The rest are under the
+ * wind and the waves (`part="rest"`), and past two of them the others open
+ * from a "more". Each line names its source where there is room, and the
+ * page's small print names both, with their licence.
  */
 import { useState } from "react";
-import { MET_WARNINGS_PAGE } from "../../force5/src/warnings";
-import { BEACHES_PAGE } from "../../force5/src/waterQuality";
 import type { WarningsAnswer } from "../../mcp/api/warnings";
 import type { WaterAnswer } from "../../mcp/api/waterQuality";
-import { Button, Link } from "../../ui";
+import { Button } from "../../ui";
 import { tv } from "../../ui/tv";
 import { WarningNotices } from "./Warnings";
 import { WaterNotices } from "./WaterQuality";
@@ -24,8 +22,6 @@ const styles = tv({
   slots: {
     group: "grid gap-1.5",
     more: "justify-self-start",
-    // On the widest windows each line ends in its own source instead.
-    foot: "m-0 mt-0.5 font-body text-label leading-normal text-ink-muted cards:hidden",
   },
 });
 
@@ -37,64 +33,95 @@ export const hasNotices = (warnings: WarningsAnswer, water: WaterAnswer) =>
 /** How many notices show before the rest fold behind "more". */
 export const NOTICES_SHOWN = 2;
 
+/** Which of the notices: the ones that take the stars, or the others. */
+export type NoticesPart = "taking" | "rest";
+
+/** The warnings and notices of one part, the rest left out. */
+export function noticesOf(
+  part: NoticesPart,
+  warnings: WarningsAnswer,
+  water: WaterAnswer,
+): { warnings: WarningsAnswer; water: WaterAnswer } {
+  const taking = part === "taking";
+  return {
+    warnings:
+      warnings.status === "current"
+        ? {
+            ...warnings,
+            items: warnings.items.filter((w) => w.replaces_ratings === taking),
+          }
+        : warnings,
+    water:
+      water.status === "current"
+        ? {
+            ...water,
+            items: water.items.filter((n) => n.replaces_ratings === taking),
+          }
+        : water,
+  };
+}
+
 /**
  * The notices kept behind "more", as `w:<id>` (a warning) and `n:<id>` (a
- * bathing water notice): none that takes the stars, and none of the first
- * `shown`.
+ * bathing water notice): past the first `shown`.
  */
 export function foldedNotices(
   warnings: WarningsAnswer,
   water: WaterAnswer,
   shown = NOTICES_SHOWN,
 ): Set<string> {
-  const all = [
-    ...(warnings.status === "current" ? warnings.items : []).map((item) => ({
-      key: `w:${item.id}`,
-      takes: item.replaces_ratings,
-    })),
-    ...(water.status === "current" ? water.items : []).map((item) => ({
-      key: `n:${item.id}`,
-      takes: item.replaces_ratings,
-    })),
-  ];
-  let room = shown - all.filter((n) => n.takes).length;
-  const folded = new Set<string>();
-  for (const n of all) {
-    if (n.takes) continue;
-    if (room > 0) room--;
-    else folded.add(n.key);
-  }
-  return folded;
+  return new Set(
+    [
+      ...(warnings.status === "current" ? warnings.items : []).map(
+        (item) => `w:${item.id}`,
+      ),
+      ...(water.status === "current" ? water.items : []).map(
+        (item) => `n:${item.id}`,
+      ),
+    ].slice(shown),
+  );
 }
 
 export function SpotNotices({
+  part,
   warnings,
   water,
 }: {
+  part: NoticesPart;
+  /** That part's own (`noticesOf`). */
   warnings: WarningsAnswer;
   water: WaterAnswer;
 }) {
   const s = styles();
   const [open, setOpen] = useState(false);
-  if (!hasNotices(warnings, water)) return null;
-  const more = foldedNotices(warnings, water);
+  const taking = part === "taking";
+  // None that takes the stars is ever folded away.
+  const more = taking ? new Set<string>() : foldedNotices(warnings, water);
   const folded = open ? undefined : more;
   const warned = warnings.status === "current" && warnings.items.length > 0;
   const watered = water.status === "current" && water.items.length > 0;
+  const title = `notices-title-${part}`;
   return (
-    <section className={s.group()} aria-labelledby="notices-title" data-notices>
-      <h2 className="sr-only" id="notices-title">
-        Warnings and notices
+    <section className={s.group()} aria-labelledby={title} data-notices={part}>
+      <h2 className="sr-only" id={title}>
+        {taking ? "Warnings" : "Other warnings and notices"}
       </h2>
-      <WarningNotices warnings={warnings} folded={folded} />
-      <WaterNotices water={water} folded={folded} />
+      <WarningNotices
+        id={`warnings-${part}`}
+        warnings={warnings}
+        folded={folded}
+      />
+      <WaterNotices id={`water-${part}`} water={water} folded={folded} />
       {more.size > 0 && (
         <Button
           variant="quiet"
           size="sm"
           className={s.more()}
           aria-expanded={open}
-          aria-controls={[warned && "warnings", watered && "water-quality"]
+          aria-controls={[
+            warned && `warnings-${part}`,
+            watered && `water-${part}`,
+          ]
             .filter(Boolean)
             .join(" ")}
           data-notices-more
@@ -103,21 +130,6 @@ export function SpotNotices({
           {open ? "Show fewer" : `Show ${more.size} more`}
         </Button>
       )}
-      <p className={s.foot()} data-notices-source>
-        {warned && (
-          <>
-            Met Éireann, CC BY 4.0, <Link href={MET_WARNINGS_PAGE}>met.ie</Link>
-            .
-          </>
-        )}
-        {warned && watered && " "}
-        {watered && (
-          <>
-            Water quality notices from the EPA (CC BY 4.0),{" "}
-            <Link href={BEACHES_PAGE}>see the latest at beaches.ie</Link>.
-          </>
-        )}
-      </p>
     </section>
   );
 }

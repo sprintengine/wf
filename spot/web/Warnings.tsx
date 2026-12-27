@@ -100,9 +100,12 @@ export function warningWhen(item: Pick<WarningItem, "onset" | "expiry">): {
  */
 export function WarningNotices({
   warnings,
+  id,
   folded,
 }: {
   warnings: WarningsAnswer;
+  /** The list's own id: "more" names it. */
+  id: string;
   folded?: ReadonlySet<string>;
 }) {
   const s = noticeListStyles();
@@ -110,7 +113,7 @@ export function WarningNotices({
   return (
     <ul
       className={s.list()}
-      id="warnings"
+      id={id}
       data-warnings
       hidden={warnings.items.every((item) => folded?.has(`w:${item.id}`))}
     >

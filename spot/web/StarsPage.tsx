@@ -44,7 +44,15 @@ import {
 import { siteSource } from "../../shared/web/forecastSource";
 import { STARS_TITLE } from "../../site/shared/pageTitle";
 import { useExactTitle } from "../../shared/web/usePageTitle";
-import { Heading, Link, NoticeMark, Skeleton, StarGlyphs, Tag } from "../../ui";
+import {
+  Heading,
+  Link,
+  NoticeMark,
+  Skeleton,
+  Slider,
+  StarGlyphs,
+  Tag,
+} from "../../ui";
 import { MONO_LABEL, tv } from "../../ui/tv";
 import { SpotFrame } from "./Frame";
 import { ledger, type Ledger } from "./ledger";
@@ -57,6 +65,12 @@ const styles = tv({
     main: "mx-auto flex w-full max-w-form flex-col gap-5 pt-7 pb-12 max-sm:pt-5",
     // The key: the glyphs in a column of their own, the words beside them,
     // so the lines start together.
+    // The stars of a wind the reader sets: the answer large, over the two
+    // sliders it comes from.
+    tryIt: "grid gap-5 rounded-surface bg-sunken on-card p-4 wide:p-5",
+    tryStars: "flex min-h-9 flex-wrap items-center gap-x-4 gap-y-1",
+    tryWords: "font-body text-body text-ink-2",
+    tryRow: "grid gap-1.5 font-body text-body font-medium text-ink-2",
     glyphs:
       "m-0 grid list-none grid-cols-meter items-center gap-x-3 gap-y-2.5 rounded-surface bg-sunken on-card p-4 font-body text-body text-ink-2 wide:px-5",
     glyph: "col-span-3 grid grid-cols-subgrid items-center",
@@ -123,6 +137,7 @@ export default function StarsPage() {
           How the stars work
         </Heading>
         <RiderSwitch rider={rider} onChange={changeRider} />
+        <TryWind rider={rider} />
         <ul className={s.glyphs()}>
           <li className={s.glyph()}>
             <span className={s.glyphMark()}>
@@ -277,6 +292,78 @@ export default function StarsPage() {
         </section>
       </main>
     </SpotFrame>
+  );
+}
+
+/** The strongest wind and gust the reader can set. */
+const TRY_MAX_KN = 45;
+
+/**
+ * The stars of any wind: the reader moves the wind and the gust, and the
+ * stars follow, for the rider the page is set to. By day, straight onto a
+ * beach that costs nothing, so the two sliders are all there is to it.
+ */
+function TryWind({ rider }: { rider: Rider }) {
+  const s = styles();
+  const band = windBand(rider);
+  const [wind, setWind] = useState(() => Math.round(band.sweetLow));
+  const [gusts, setGusts] = useState(() => Math.round(band.sweetLow) + 3);
+  // A gust is never under the wind it is a gust of.
+  const gust = Math.max(wind, gusts);
+  const rated = rateHour(
+    { windKn: wind, gustKn: gust, from: null, daylight: true },
+    { facing: null },
+    rider,
+  )!;
+  const words =
+    gust > band.max
+      ? "The gusts are too strong"
+      : wind < band.min
+        ? "The wind is too light"
+        : rated.potential > rated.stars
+          ? "The gusts take some off"
+          : wind > band.sweetHigh
+            ? "Stronger than your sweet spot"
+            : wind < band.sweetLow
+              ? "Lighter than your sweet spot"
+              : "In your sweet spot";
+  return (
+    <section className={s.tryIt()} aria-label="Try a wind" data-try-wind>
+      <div className={s.tryStars()} aria-live="polite">
+        <StarGlyphs
+          stars={rated.stars}
+          potential={rated.potential}
+          rest="faint"
+          size={28}
+          label={starsText(rated)}
+        />
+        <span className={s.tryWords()}>{words}</span>
+      </div>
+      <label className={s.tryRow()}>
+        Wind
+        <Slider
+          min={0}
+          max={TRY_MAX_KN}
+          value={wind}
+          onChange={setWind}
+          unit=" kn"
+          aria-label="Wind"
+          aria-valuetext={`${wind} knots`}
+        />
+      </label>
+      <label className={s.tryRow()}>
+        Gusts
+        <Slider
+          min={0}
+          max={TRY_MAX_KN}
+          value={gust}
+          onChange={setGusts}
+          unit=" kn"
+          aria-label="Gusts"
+          aria-valuetext={`${gust} knots`}
+        />
+      </label>
+    </section>
   );
 }
 

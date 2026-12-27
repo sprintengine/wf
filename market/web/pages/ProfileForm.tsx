@@ -106,7 +106,7 @@ export default function ProfileForm({
       <div className={shared.formRow()}>
         <Field
           label="Display name"
-          hint="shown on your listings"
+          hint="Shown on your listings"
           error={errors.displayName}
           htmlFor="profile-name"
         >
@@ -139,7 +139,7 @@ export default function ProfileForm({
       </div>
       <Field
         label="Handle"
-        hint="how people mention you; lowercase letters, numbers and hyphens"
+        hint="How people mention you: small letters, numbers and hyphens"
         error={errors.handle}
         htmlFor="profile-handle"
       >
@@ -156,7 +156,7 @@ export default function ProfileForm({
       <div className={shared.formRow()}>
         <Field
           label="Contact email"
-          hint={requireContact ? undefined : "optional until you sell"}
+          hint={requireContact ? undefined : "Needed once you sell"}
           error={errors.contactEmail}
           htmlFor="profile-email"
         >
@@ -170,7 +170,7 @@ export default function ProfileForm({
         </Field>
         <Field
           label="Phone"
-          hint="optional"
+          optional
           error={errors.contactPhone}
           htmlFor="profile-phone"
         >
@@ -193,7 +193,7 @@ export default function ProfileForm({
       </Checkbox>
       <Field
         label="About you"
-        hint="shown on your seller page"
+        hint="Shown on your seller page"
         error={errors.bio}
         htmlFor="profile-bio"
       >

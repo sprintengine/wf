@@ -6,6 +6,7 @@ import {
   PlusCircle,
   Star,
   Tag,
+  Trash2,
   UserRound,
 } from "lucide-react";
 import { useState } from "react";
@@ -21,6 +22,7 @@ import {
   Empty,
   ListingGrid,
   LoadError,
+  MoreGear,
   Notice,
   PageSkeleton,
   Price,
@@ -97,19 +99,22 @@ export default function MePage({ tab }: { tab: string }) {
   if (!auth.loaded || (me.loading && !me.data)) return <PageSkeleton />;
   if (!auth.signedIn) {
     return (
-      <Empty
-        title="Sign in to see your account"
-        icon={<UserRound size={24} strokeWidth={1.75} />}
-        actions={
-          auth.provider !== "none" && (
-            <Button variant="primary" size="lg" onClick={auth.signIn}>
-              Sign in
-            </Button>
-          )
-        }
-      >
-        <p>Your listings, saved gear and reviews all live here.</p>
-      </Empty>
+      <>
+        <Heading level="page">Your account</Heading>
+        <Empty
+          title="Sign in to see your account"
+          icon={<UserRound size={24} strokeWidth={1.75} />}
+          actions={
+            auth.provider !== "none" && (
+              <Button variant="primary" size="lg" onClick={auth.signIn}>
+                Sign in
+              </Button>
+            )
+          }
+        >
+          <p>Your listings, saved gear and reviews all live here.</p>
+        </Empty>
+      </>
     );
   }
   if (me.error || !me.data)
@@ -159,7 +164,15 @@ export default function MePage({ tab }: { tab: string }) {
       )}
       {current === "saved" &&
         (data.saved.length ? (
-          <ListingGrid listings={data.saved} showStatus hideSaved />
+          <>
+            <ListingGrid listings={data.saved} showStatus hideSaved />
+            {data.saved.length < 5 && (
+              <MoreGear
+                title="New on the market"
+                not={[...data.saved, ...data.listings].map((l) => l.id)}
+              />
+            )}
+          </>
         ) : (
           <Empty
             title="Nothing saved yet"
@@ -325,10 +338,13 @@ function MyListings({
           <Button
             variant="quiet"
             size="sm"
+            icon
+            aria-label={`Remove ${listing.title}`}
+            title="Remove"
             disabled={busy === listing.id}
             onClick={() => setRemoving(listing)}
           >
-            Remove
+            <Trash2 size={16} strokeWidth={1.5} aria-hidden="true" />
           </Button>
         </span>
       </li>

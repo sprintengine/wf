@@ -10,6 +10,7 @@ import {
   BackLink,
   Field,
   LoadError,
+  MoreGear,
   Notice,
   PageSkeleton,
   Select,
@@ -184,6 +185,7 @@ export default function SellPage({ editId }: { editId?: string }) {
             </Button>
           </div>
         )}
+        <MoreGear title="For sale now" />
       </section>
     );
   }
@@ -259,6 +261,7 @@ function ListingForm({
   );
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
   const set = (patch: Partial<FormState>) =>
     setForm((f) => ({ ...f, ...patch }));
 
@@ -292,9 +295,13 @@ function ListingForm({
         "Enter a price like 450 or 449.99, or 0 for free.";
     if (Object.keys(fieldErrors).length) {
       setErrors(fieldErrors);
-      document
-        .querySelector<HTMLElement>("[data-invalid='true']")
-        ?.scrollIntoView({ block: "center", behavior: "smooth" });
+      // Once the fields have been marked, and not before: the first of them
+      // is often a long way above the button that was pressed.
+      requestAnimationFrame(() =>
+        formRef.current
+          ?.querySelector<HTMLElement>("[data-invalid]")
+          ?.scrollIntoView({ block: "center", behavior: "smooth" }),
+      );
       return;
     }
     setErrors({});
@@ -320,6 +327,7 @@ function ListingForm({
 
   return (
     <form
+      ref={formRef}
       className={styles.page()}
       noValidate
       onSubmit={(e) => {
@@ -416,7 +424,7 @@ function ListingForm({
         <div className={shared.formRow()}>
           <Field
             label="Brand"
-            hint="optional"
+            optional
             error={errors.brand}
             htmlFor="listing-brand"
           >
@@ -430,7 +438,7 @@ function ListingForm({
           </Field>
           <Field
             label="Size"
-            hint="optional"
+            optional
             error={errors.sizeLabel}
             htmlFor="listing-size"
           >
@@ -444,7 +452,7 @@ function ListingForm({
           </Field>
           <Field
             label="Year"
-            hint="optional"
+            optional
             error={errors.year}
             htmlFor="listing-year"
           >
@@ -514,7 +522,7 @@ function ListingForm({
           </Field>
           <Field
             label="Town or area"
-            hint="optional"
+            optional
             error={errors.town}
             htmlFor="listing-town"
           >
@@ -558,7 +566,7 @@ function ListingForm({
       </section>
 
       {errors._ && <Notice level="warn" alert title={errors._} />}
-      <div className={shared.formActions()}>
+      <div className={shared.formActions({ sticky: existing != null })}>
         <Button type="submit" variant="primary" size="lg" disabled={busy}>
           {busy ? "Saving…" : existing ? "Save changes" : "Publish listing"}
           {!busy && <ArrowRight size={16} aria-hidden="true" />}

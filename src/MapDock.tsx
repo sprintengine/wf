@@ -1,4 +1,4 @@
-import type { WaveUnits } from "../force5/src/units";
+import type { Units, WaveUnits } from "../force5/src/units";
 import {
   useEffect,
   useLayoutEffect,
@@ -63,6 +63,7 @@ export default function MapDock({
   onField,
   note = null,
   waveUnits = "ft",
+  units = "kn",
   onRoom,
   side,
   children,
@@ -71,6 +72,8 @@ export default function MapDock({
   field: MapField;
   /** The wave scale's unit (Settings). */
   waveUnits?: WaveUnits;
+  /** The wind scale's unit (Settings). */
+  units?: Units;
   /** The fields with a chip: those with a source to draw them. */
   offered: readonly FieldId[];
   onField: (field: MapField) => void;
@@ -196,7 +199,12 @@ export default function MapDock({
   };
   const legend = field !== "none" && keyOver && (
     <div className="md-key map-float" data-map-key="over" data-map-wall>
-      <MapScales field={field} note={note} waveUnits={waveUnits} />
+      <MapScales
+        field={field}
+        note={note}
+        waveUnits={waveUnits}
+        units={units}
+      />
     </div>
   );
   const chipGroup = (

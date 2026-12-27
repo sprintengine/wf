@@ -36,6 +36,15 @@ test("in Force a chosen spot's forecast in the scrub bar reads forces and the lo
   page,
 }) => {
   await inForce(page);
+  // The map's scale is in forces too, on the same colours.
+  await expect(page.locator(".chart-legend .ml-unit")).toHaveText("Force");
+  await expect(page.locator(".chart-legend .ml-marks span")).toHaveText([
+    "0",
+    "3",
+    "5",
+    "7",
+    "8",
+  ]);
   await chooseSpot(page, "brandon");
   // The scrub bar names the spot, and every figure in its wind row is a
   // force, F0 to F12, with no bare knots among them.
@@ -78,4 +87,8 @@ test("in Force the spot page's figures are forces, written F4", async ({
     /F\d+–F\d+/,
   );
   await expect(now).not.toContainText(/\bkn\b/);
+  // The graph's row names the unit once, its figures bare.
+  await expect(
+    page.locator('[data-week-section="wind"] [data-wind-figure]').first(),
+  ).toHaveText(/^\d{1,2}/);
 });

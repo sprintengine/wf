@@ -1,5 +1,13 @@
 import { PALETTE, windColor } from "../force5/src/weather";
-import { FEET_PER_METRE, type WaveUnits } from "../force5/src/units";
+import {
+  FEET_PER_METRE,
+  UNITS,
+  isForce,
+  speedShort,
+  unitName,
+  type Units,
+  type WaveUnits,
+} from "../force5/src/units";
 import type { MapField } from "../force5/src/mapField";
 import { depthScale, foilColours } from "../force5/src/foilDepth";
 import { RAIN_STOPS } from "../force5/src/rain";
@@ -27,6 +35,7 @@ const percent = (t: number) => `${(t * 100).toFixed(1)}%`;
 
 /** The wind's ramp from calm to 40 kn, generated from PALETTE stop for stop. */
 const WIND_TOP = 40;
+const WIND_MARKS = [0, 10, 20, 30, 40] as const;
 const windStops = () =>
   [...PALETTE.map(([kn]) => kn).filter((kn) => kn < WIND_TOP), WIND_TOP]
     .map((kn) => `rgb(${windColor(kn).join(" ")}) ${percent(kn / WIND_TOP)}`)
@@ -116,19 +125,26 @@ const rainStops = () =>
 
 const LEGENDS: Record<
   Exclude<MapField, "none">,
-  (waveUnits: WaveUnits) => Legend
+  (waveUnits: WaveUnits, units: Units) => Legend
 > = {
-  wind: () => ({
-    ramps: [
-      {
-        unit: "Knots",
-        stops: windStops(),
-        marks: ["0", "10", "20", "30", "40"],
-      },
-    ],
-    spoken:
-      "Wind in knots: blue under 10, green 10 to 20, yellow by 30, red by 40",
-  }),
+  // The ramp is the palette's, in knots; its marks are the rider's own unit.
+  wind: (_, units) => {
+    const marks = WIND_MARKS.map((kn) =>
+      speedShort(kn, units).replace(/^F/, ""),
+    );
+    const [, light, fair, strong, gale] = marks;
+    const { label, name } = UNITS.find(({ id }) => id === units)!;
+    return {
+      ramps: [
+        {
+          unit: units === "kn" ? name : isForce(units) ? "Force" : label,
+          stops: windStops(),
+          marks,
+        },
+      ],
+      spoken: `Wind in ${unitName(units)}: blue under ${light}, green ${light} to ${fair}, yellow by ${strong}, red by ${gale}`,
+    };
+  },
   // The wave height's own ramp, the one the finder's cards draw.
   waves: (waveUnits) => {
     const feet = waveUnits === "ft";
@@ -210,10 +226,13 @@ export default function MapScales({
   field,
   note = null,
   waveUnits = "ft",
+  units = "kn",
 }: {
   field: MapField;
   note?: string | null;
   waveUnits?: WaveUnits;
+  /** The unit the wind's marks are in (Settings). */
+  units?: Units;
 }) {
   if (field === "none") return null;
   if (note)
@@ -223,7 +242,7 @@ export default function MapScales({
         {note}
       </p>
     );
-  const legend = LEGENDS[field](waveUnits);
+  const legend = LEGENDS[field](waveUnits, units);
   return (
     <figure
       className="map-legend"

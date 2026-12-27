@@ -80,6 +80,13 @@ describe("a cell's colour", () => {
     expect(wet[3]).toBeGreaterThan(dry[3]);
   });
 
+  it("is grey under rain, never the sun's yellow through blue", () => {
+    const wet = skyColour(palette, 0, 0, 0.5)!;
+    expect(wet[2]).toBeGreaterThan(wet[0]);
+    const drizzle = skyColour(palette, 0, 0, 0.1)!;
+    expect(drizzle[0] - drizzle[2]).toBeLessThan(80);
+  });
+
   it("is nothing where the cloud is unknown and it is dry, the rain alone where wet", () => {
     expect(skyColour(palette, null, 0, 0)).toBeNull();
     expect(skyColour(palette, NaN, 0, 0)).toBeNull();

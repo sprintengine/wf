@@ -115,6 +115,8 @@ export function Link({
 
 /** The search parameter that asks for the new-thread dialog. */
 export const NEW_THREAD = "new";
+/** The tag that dialog opens with, where the way in named one. */
+export const ABOUT = "about";
 /** The one that narrows a channel to a tag, and the one that carries a search. */
 export const TAG = "tag";
 export const QUERY = "q";
@@ -131,6 +133,7 @@ export const SETTINGS_ID = "following-settings";
 export function withoutNewThread(pathname: string, search: URLSearchParams) {
   const rest = new URLSearchParams(search);
   rest.delete(NEW_THREAD);
+  rest.delete(ABOUT);
   const q = rest.toString();
   return q ? `${pathname}?${q}` : pathname;
 }
@@ -169,6 +172,6 @@ export const paths = {
    * Starting a thread is a dialog over the channel it will land in, or over
    * home. It is a URL so that a sign-in on the way comes back to it.
    */
-  newThread: (slug?: string) =>
-    `${slug ? `${BASE}/c/${slug}` : BASE}?${NEW_THREAD}=1`,
+  newThread: (slug?: string, tagId?: string) =>
+    `${slug ? `${BASE}/c/${slug}` : BASE}?${NEW_THREAD}=1${tagId ? `&${ABOUT}=${tagId}` : ""}`,
 };

@@ -744,6 +744,16 @@ describe("S6: signed out", () => {
         new URLSearchParams("tag=t1&new=1"),
       ),
     ).toBe("/community/c/wings?tag=t1");
+    // The tag a first thread is started about goes with the asking.
+    expect(paths.newThread("wings", "t1")).toBe(
+      "/community/c/wings?new=1&about=t1",
+    );
+    expect(
+      withoutNewThread(
+        "/community/c/wings",
+        new URLSearchParams("new=1&about=t1"),
+      ),
+    ).toBe("/community/c/wings");
     expect(withoutNewThread("/community", new URLSearchParams("new=1"))).toBe(
       "/community",
     );

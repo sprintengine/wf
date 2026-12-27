@@ -4,6 +4,9 @@ import type { FocusStyle } from "../force5/src/focus";
 import type { WindLayers } from "../force5/src/windLayer";
 import { DEFAULT_WIND } from "../force5/src/windLayers";
 
+/** The currents and the depths are drawn from the zoom the spots are (force5/src/WindMap.tsx). */
+const CLOSER_IN = "Drawn when you zoom in to a bay";
+
 /** What the chart draws, and the way to change each part of it. */
 export interface LayerChoices {
   /**
@@ -64,15 +67,15 @@ export interface LayerSwitch {
   press: () => void;
   /** The chart part it switches, for the specs and the stored choice. */
   layer?: keyof ChartLayers;
-  /** What it cannot draw just now, while it is on. */
+  /** What it draws, where the name does not say; or what it cannot draw just now, while it is on. */
   note?: string | null;
 }
 
 /**
  * The layers a rider switches on the full chart, in the order its Layers
- * sheet (src/LayersSheet.tsx) lists them, a row each: the wind's particles
- * and live wind, the sea's currents and depths, and the loupe round the
- * chosen spot. What colours the map (the coloured wind, the waves, the sky
+ * sheet (src/LayersSheet.tsx) lists them, a row each: the wind measured
+ * at the stations, the sea's currents and depths, the wind's particles, and
+ * the loupe round the chosen spot. What colours the map (the coloured wind, the waves, the sky
  * and rain, the tidal depth) is the field, chosen above them, not a layer
  * (the ruling of 2026-11-07), and the satellite photo under the chart is a
  * choice of three, on a row of its own. The names are always drawn, the
@@ -89,24 +92,28 @@ export function layerSwitches({
   onFocusStyle,
   notes = {},
 }: LayerChoices): LayerSwitch[] {
-  const part = (key: keyof ChartLayers, name: string): LayerSwitch => ({
+  const part = (
+    key: keyof ChartLayers,
+    name: string,
+    note: string,
+  ): LayerSwitch => ({
     id: key,
     name,
     on: layers[key],
     press: () => onLayersChange({ ...layers, [key]: !layers[key] }),
     layer: key,
-    note: layers[key] && key === "currents" ? notes[key] : null,
+    note: (layers[key] && key === "currents" && notes[key]) || note,
   });
   return [
+    part("live", "Measured wind", "At weather stations and buoys"),
+    part("currents", "Currents", CLOSER_IN),
+    part("depths", "Depths", CLOSER_IN),
     {
       id: "wind-particles",
       name: "Moving wind lines",
       on: wind.particles,
       press: () => onWind({ ...wind, particles: !wind.particles }),
     },
-    part("live", "Live wind"),
-    part("currents", "Currents"),
-    part("depths", "Depths"),
     {
       id: "focus-loupe",
       name: "Compass round your spot",

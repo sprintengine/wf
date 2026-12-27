@@ -1399,7 +1399,7 @@ export default function App() {
   const rated = useSpotSquaresState(windOnly, ownSquares, true);
   const warnings = useWarnings();
   /**
-   * The wind measured at the weather stations and buoys: the Live wind
+   * The wind measured at the weather stations and buoys: the Measured wind
    * layer's, on the full chart when the rider turns it on in Layers; and the
    * readings on the finder's cards, whatever the map. Never on the finder's map: at the country's
    * zoom its tags read as a second set of pills.
@@ -2552,7 +2552,7 @@ export default function App() {
         </div>
         {liveOn && (
           <div>
-            <dt>Live wind</dt>
+            <dt>Measured wind</dt>
             <dd>
               Met Éireann&rsquo;s weather stations (contains Met Éireann data,
               CC BY 4.0) and the Marine Institute&rsquo;s weather buoys (weather
@@ -2917,8 +2917,8 @@ export default function App() {
         {onChart ? (
           <Button
             icon
-            aria-label="Layers"
-            title="Layers"
+            aria-label="On the map"
+            title="On the map"
             aria-haspopup="dialog"
             aria-expanded={layersOpen}
             onClick={() => setLayersOpen(true)}
@@ -3631,7 +3631,7 @@ export default function App() {
             >
               {!narrowList && peekSpot && peekOf(peekSpot)}
               {!narrowList && nearYou && !peekSpot && (
-                <div className="sb-place near-you" role="status" data-near-you>
+                <div className="near-you map-float" role="status" data-near-you>
                   <Link href={lightLink(nearYou.spot)}>
                     {nearYou.spot.name}
                   </Link>

@@ -186,7 +186,7 @@ export interface MapInfoProps {
  * the left, the chosen part beside it; on a phone the rail is a row of tabs
  * over it. One dialog over the blurred chart, so none of it sits on the map,
  * in a chunk of its own fetched when it first opens. A "?" by the stars, or
- * a layer's "i" in Layers, opens it at its own part.
+ * a layer's "i" under On the map, opens it at its own part.
  */
 export default function MapInfo({
   at,
@@ -406,6 +406,11 @@ function MapKey({ scale }: { scale: string }) {
       </p>
       <h4>The spots</h4>
       <ul className="mi-keys">
+        <Key mark={<i className="mi-pill" />} name="County">
+          From far out, each county has one label. The number is the most stars
+          any of its spots has, and under the name is the wind across them.
+          Press it to see its spots.
+        </Key>
         <Key mark={<RingMark />} name="Circle with a number">
           A place to ride. The number is how many stars it has at the time on
           the map, and the arrow points the way the wind is blowing. A dashed
@@ -463,7 +468,7 @@ function MapKey({ scale }: { scale: string }) {
         The compass shows which ways you can ride from the spot in this wind.
         The dotted line is the way you would drift if you fell in. Tell us how
         well you ride upwind in Settings, and the compass changes to match. You
-        can turn it off in Layers.
+        can turn it off under On the map.
       </p>
       <h4>
         Depth colours <small>metres at the lowest tide</small>
@@ -482,7 +487,7 @@ function MapKey({ scale }: { scale: string }) {
       </div>
       <p className="mi-sm">
         These show how deep the water is when the tide is at its lowest. To see
-        them on the map, turn on Depths in Layers.
+        them on the map, turn on Depths under On the map.
       </p>
       <h4>Map symbols</h4>
       <ul className="mi-symbols">
@@ -522,7 +527,7 @@ function WeatherPart({ on, line }: { on: boolean; line: string | null }) {
       <p data-rain-line>
         {on
           ? (line ?? "Loading…")
-          : "Weather is off. To see it, choose Weather on the map or in Layers."}
+          : "Weather is off. To see it, choose Weather on the map."}
       </p>
       <p>
         Blue means rain. The darker the blue, the heavier the rain. The first
@@ -562,7 +567,7 @@ function WavesPart({
       <p data-waves-line>
         {on
           ? (line ?? "Loading…")
-          : "Waves are off. To see them, choose Waves on the map or in Layers."}
+          : "Waves are off. To see them, choose Waves on the map."}
       </p>
       {model === "ecmwf-wave" ? (
         <>
@@ -600,19 +605,19 @@ function WavesPart({
 /** The chart's parts, each in the symbol INT 1 gives it, and where it is. */
 const SYMBOLS: readonly [ReactNode, string, string][] = [
   [<NamesGlyph size={32} />, "Spot", "Each place to ride, and its name"],
-  [<TintsGlyph size={32} />, "Depth colours", "In Layers: Depths"],
+  [<TintsGlyph size={32} />, "Depth colours", "Under On the map: Depths"],
   [
     <SoundingsGlyph size={32} />,
     "Depth lines and numbers",
-    "In Layers: Depths",
+    "Under On the map: Depths",
   ],
-  [<ReliefGlyph size={32} />, "Hills", "In Layers: Depths"],
+  [<ReliefGlyph size={32} />, "Hills", "Under On the map: Depths"],
   [<TidalDepthGlyph size={32} />, "Dry at low tide", "On the map: Tide"],
-  [<CurrentsGlyph size={32} />, "Current", "In Layers: Currents"],
+  [<CurrentsGlyph size={32} />, "Current", "Under On the map: Currents"],
   [
     <SatelliteGlyph size={32} />,
     "Satellite photo",
-    "In Layers: Satellite photo",
+    "Under On the map: Satellite photo",
   ],
   [<LoupeGlyph size={32} />, "Compass", "Round the spot you picked"],
 ];
@@ -702,7 +707,7 @@ function StarsPart({
               ? ` When it runs out, we use ${then} for the days after that.`
               : ""}{" "}
             You can choose another one in Settings. The full map has its own
-            choice, in Layers.
+            choice, under On the map.
           </Key>
         )}
       </ul>
@@ -759,7 +764,7 @@ function WindPart() {
             [
               <ParticlesGlyph size={40} />,
               "Moving wind lines",
-              "The lines move the way the wind is blowing. Turn them on or off in Layers.",
+              "The lines move the way the wind is blowing. Turn them on or off under On the map.",
             ],
           ] as const
         ).map(([glyph, name, line]) => (
@@ -783,7 +788,7 @@ function WindPart() {
           at a time.
         </p>
       </div>
-      <h4>Live wind</h4>
+      <h4>Measured wind</h4>
       <div className="mi-beside">
         <span className="mi-obs" aria-hidden="true">
           14<sup>19</sup>
@@ -926,7 +931,7 @@ function SatellitePart({
     <>
       <p className="mi-lede">
         See photos of the coast taken from space, at high tide and at low tide.
-        Turn them on in Layers, under Satellite photo.
+        Turn them on under On the map, at Satellite photo.
       </p>
       <ul className="mi-keys">
         <Key mark={<HighTideGlyph size={28} />} name="High tide">

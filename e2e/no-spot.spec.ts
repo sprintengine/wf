@@ -1,3 +1,4 @@
+import { momentWords } from "../src/stripHours";
 import {
   barWhen,
   chartModelStored,
@@ -10,16 +11,11 @@ import {
   test,
   timeSlider,
   type Page,
+  openCounty,
 } from "./fixtures";
-import { sampleStrip, stripAt } from "./columns";
+import { SAMPLE_CLOCK, sampleStrip, stripAt } from "./columns";
 import { readSample } from "./sample";
-import {
-  clock,
-  dayShort,
-  irishDate,
-  openingColumn,
-  timeSpoken,
-} from "../src/strip";
+import { clock, openingColumn, timeSpoken } from "../src/strip";
 
 /**
  * The map has no default place, and no spot chosen until one is tapped or
@@ -70,9 +66,8 @@ const stored = (page: Page) =>
     SPOTS_KEY,
   );
 
-/** The pill's words for a column's time: "Sun 13 22:00". */
-const pillTime = (time: number) =>
-  `${dayShort(time)} ${Number(irishDate(time).slice(8))} ${clock(time)}`;
+/** The bar's words for a column's time: "Today, 22:00". */
+const pillTime = (time: number) => momentWords(time, SAMPLE_CLOCK.getTime());
 const brandon = (page: Page) => page.locator('[data-spot-id="brandon"]');
 
 /** A point on the open chart: water or land, clear of the lights and the boxes over it. */
@@ -290,6 +285,13 @@ test("a spot chosen while a tap on the chart waits to pick its point is the one 
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await openMap(page);
+  // In to a coast, where the spots are; a county pressed in a tap's wait
+  // takes the press the same way.
+  const sea = await openChart(page);
+  await page.mouse.click(sea.x, sea.y);
+  await openCounty(page, "Waterford");
+  await page.waitForTimeout(800);
+  await expect(chosen(page)).toHaveCount(0);
   const light = async (id: string) => {
     const box = (await page.locator(`[data-spot-id="${id}"]`).boundingBox())!;
     return { x: box.x + box.width / 2, y: box.y + box.height / 2 };

@@ -1,5 +1,5 @@
 /**
- * The Live wind layer: each weather station and buoy as a small gold pill at
+ * The Measured wind layer: each weather station and buoy as a small gold pill at
  * its place on the map, with the wind it last measured (./windObs): an arrow
  * blowing downwind, the speed, and the gust raised beside it. A reading over
  * READING_FRESH_HOURS old is faded; one past READING_SHOWN_HOURS is not drawn.

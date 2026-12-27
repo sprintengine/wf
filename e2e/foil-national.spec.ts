@@ -318,7 +318,7 @@ test("over the whole chart only the coast's glow is fetched, and its part of Abo
     CHART_FIELD_KEY,
   );
   await page.goto("/?map");
-  await expect(page.locator(".spot-marker").first()).toBeVisible({
+  await expect(page.locator(".county").first()).toBeVisible({
     timeout: 30000,
   });
   await page.waitForTimeout(1000);

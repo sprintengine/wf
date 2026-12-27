@@ -1,4 +1,11 @@
-import { expect, chosenPlace, test, timeSlider, type Page } from "./fixtures";
+import {
+  openCounty,
+  expect,
+  chosenPlace,
+  test,
+  timeSlider,
+  type Page,
+} from "./fixtures";
 
 /**
  * The page from the keys alone (#222). The first stop is a skip link, out of
@@ -93,6 +100,7 @@ test("the arrows walk the lights, Enter opens one, and Escape leaves them", asyn
 }) => {
   await page.goto("/?map");
   await lightsUp(page);
+  await openCounty(page, "Kerry");
   const first = await tabsUntil(page, (at) => !!at.light);
   expect(first.lights).toBe(1);
   const from = (await focused(page)).light!;
@@ -143,6 +151,29 @@ test("the arrows walk the lights, Enter opens one, and Escape leaves them", asyn
   await expect(page.locator(".maplibregl-canvas")).toBeFocused();
   await expect(page.locator(".map-canvas.is-focus")).toHaveCount(1);
   await expect(chosenPlace(page)).toBeVisible();
+});
+
+test("from far out the counties are one stop: the arrows walk them, and Enter goes in to one's spots", async ({
+  page,
+}) => {
+  await page.goto("/?map");
+  await lightsUp(page);
+  const county = () =>
+    page.evaluate(
+      () => (document.activeElement as HTMLElement).dataset.county ?? null,
+    );
+  await expect(page.locator('.county[tabindex="0"]')).toHaveCount(1);
+  await page.locator('.county[data-county="Donegal"]').focus();
+  await page.keyboard.press("ArrowDown");
+  expect(await county()).not.toBe("Donegal");
+  expect(await county()).not.toBeNull();
+  await page.keyboard.press("Tab");
+  expect(await county()).toBeNull();
+  await page.locator('.county[data-county="Kerry"]').focus();
+  await page.keyboard.press("Enter");
+  // In at its coast, the focus goes to a spot there.
+  await expect(page.locator(".map-canvas.z-lo")).toHaveCount(0);
+  await expect.poll(async () => (await focused(page)).light).not.toBeNull();
 });
 
 test("with no spot open, the first stop skips to the time too, and the wordmark and the search are the next presses", async ({

@@ -1,7 +1,6 @@
 import { Minus, Plus } from "lucide-react";
 import { Button } from "../ui/Button";
 import { Dialog } from "../ui/Dialog";
-import { Segmented } from "../ui/Segmented";
 import { SettingChoice, SettingRow, SettingRows } from "../ui/SettingRows";
 import { Switch } from "../ui/Switch";
 import {
@@ -13,15 +12,12 @@ import {
   type ChartModel,
   type ChartWaveModel,
 } from "../force5/src/chartModel";
-import {
-  FIELD_NAMES,
-  type FieldId,
-  type MapField,
-} from "../force5/src/mapField";
+import type { FieldId, MapField } from "../force5/src/mapField";
 import {
   parseSatelliteOption,
   type SatelliteOption,
 } from "../force5/src/satellite";
+import FieldPictures from "./FieldPictures";
 import type { LayerSwitch } from "./layerGroups";
 
 /** The chart's wave models by name. */
@@ -38,17 +34,17 @@ const SATELLITE_NAMES: Record<SatelliteOption, string> = {
 };
 
 /**
- * The full chart's Layers: a sheet from the foot of a phone's screen, a box
- * under the Layers button on a wider one (ui/Dialog.tsx, as the spot page's
+ * What is on the full chart, "On the map": a sheet from the foot of a phone's screen, a box
+ * under its button on a wider one (ui/Dialog.tsx, as the spot page's
  * "Model and rows" sheet is). What colours the map (the field: Wind, Waves,
- * Weather or Tide, or none) is one control across its head, every answer in
- * sight, because the map changes behind the sheet as it is pressed. Under it
- * is a row for each thing else, its name on the left and its control on the
- * right: the wind model the chart draws (force5/src/chartModel.ts: the
- * chart's own, never the stars'), the wave model while the Waves colour the
- * map, the satellite photo under the chart, a switch for each layer
- * (src/layerGroups.tsx), and a step of zoom out or in, for a finger that
- * cannot pinch. No headings: each row names itself.
+ * Weather or Tide, or none) is chosen by its picture at the head
+ * (src/FieldPictures.tsx), because the map changes behind the sheet as it is
+ * pressed. Under it is a row for each thing else, its name on the left and
+ * its control on the right: a switch for each layer (src/layerGroups.tsx),
+ * the satellite photo under the chart, the wind model the chart draws
+ * (force5/src/chartModel.ts: the chart's own, never the stars'), the wave
+ * model while the Waves colour the map, and a step of zoom out or in, for a
+ * finger that cannot pinch. No headings: each row names itself.
  *
  * The map stays in sight behind it, unblurred, so what a choice does is
  * seen as it is made (map.css `.layers-sheet`).
@@ -104,22 +100,37 @@ export default function LayersSheet({
   return (
     <Dialog
       open={open}
-      title="Layers"
+      title="On the map"
       onClose={onClose}
       className="layers-sheet"
     >
       <div className="ls-body" data-layers-sheet>
-        <Segmented<MapField>
-          aria-label="Map colours"
-          full
-          value={field}
-          onChange={onField}
-          options={[
-            ...offered.map((id) => ({ value: id, label: FIELD_NAMES[id] })),
-            { value: "none" as const, label: "Off" },
-          ]}
-        />
+        <FieldPictures field={field} offered={offered} onField={onField} />
         <SettingRows>
+          {switches.map((layer) => (
+            <SettingRow
+              key={layer.id}
+              name={layer.name}
+              note={layer.note}
+              noteProps={{ "data-layer-note": layer.id }}
+              data-layers-row={layer.id}
+            >
+              <Switch
+                checked={layer.on}
+                onChange={layer.press}
+                aria-label={layer.name}
+                data-layer={layer.id}
+              />
+            </SettingRow>
+          ))}
+          <SettingRow name="Satellite photo" data-layers-row="satellite">
+            <SettingChoice
+              name="Satellite photo"
+              value={satellite}
+              names={SATELLITE_NAMES}
+              onChange={(id) => onSatellite(parseSatelliteOption(id))}
+            />
+          </SettingRow>
           <SettingRow
             name="Wind model"
             // Said only where the two differ: the chart draws one model, and
@@ -152,30 +163,6 @@ export default function LayersSheet({
               />
             </SettingRow>
           )}
-          <SettingRow name="Satellite photo" data-layers-row="satellite">
-            <SettingChoice
-              name="Satellite photo"
-              value={satellite}
-              names={SATELLITE_NAMES}
-              onChange={(id) => onSatellite(parseSatelliteOption(id))}
-            />
-          </SettingRow>
-          {switches.map((layer) => (
-            <SettingRow
-              key={layer.id}
-              name={layer.name}
-              note={layer.on ? layer.note : null}
-              noteProps={{ "data-layer-note": layer.id }}
-              data-layers-row={layer.id}
-            >
-              <Switch
-                checked={layer.on}
-                onChange={layer.press}
-                aria-label={layer.name}
-                data-layer={layer.id}
-              />
-            </SettingRow>
-          ))}
           <SettingRow name="Zoom" data-layers-row="zoom">
             <div className="ls-zoom" role="group" aria-label="Zoom">
               <Button

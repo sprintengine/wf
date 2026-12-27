@@ -2,7 +2,7 @@
  * The wind as measured at the weather stations and buoys: the `wind-obs`
  * job's file (force5/src/windObs.ts), read once something wants it and again
  * every five minutes while the tab is in view, as the warnings are. Null
- * until it has been read, and whenever it cannot be: the Live wind layer and
+ * until it has been read, and whenever it cannot be: the Measured wind layer and
  * the timelines then show no readings, and the forecast as before.
  */
 import { useEffect, useState } from "react";

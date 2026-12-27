@@ -537,63 +537,45 @@
     z-index: 6;
   }
 }
-/* From the national zoom a coast has no room for a full ring at every spot:
-   a rated spot is a ring large enough to read its figure, with its arrow, and
-   everything else steps down to a dot. */
-.map-canvas.z-lo .lt svg {
-  transform: scale(1.12);
-}
-/* A dot: no stars at this hour, or a ring that would stand on a better one
-   (force5/src/lights.ts `thinRings`). It keeps its colour, red where it is
-   offshore. On the keys it is the full ring again; under a mouse it grows
-   and says its name. */
-.map-canvas.z-lo:not(.is-plain)
-  .lt:is(.s0, .pending, .dark, .off):not(.sel, :focus-visible)
-  svg,
+/* A dot: a ring that would stand on a better one (force5/src/lights.ts
+   `thinRings`). It keeps its colour, red where it is offshore. On the keys it
+   is the full ring again; under a mouse it grows and says its name. */
 .map-canvas .lt.lt-thin:not(.sel, :focus-visible) svg {
   transform: scale(0.42);
 }
-.map-canvas.z-lo:not(.is-plain)
-  .lt:is(.s0, .pending, .dark, .off):not(.sel, :focus-visible)
-  :is(.lt-n, .lt-strike, .lt-wind),
 .map-canvas
   .lt.lt-thin:not(.sel, :focus-visible)
   :is(.lt-n, .lt-strike, .lt-wind) {
   display: none;
 }
-.map-canvas.z-lo:not(.is-plain)
-  .lt:is(.s0, .pending, .dark):not(.sel, :focus-visible)
-  .lt-ring,
 .map-canvas
   .lt.lt-thin:is(.s0, .pending, .dark):not(.sel, :focus-visible)
   .lt-ring {
   fill: color-mix(in srgb, var(--color-ink) 58%, var(--color-ground));
   stroke: none;
 }
-.map-canvas.z-lo:not(.is-plain) .lt.off:not(.sel, :focus-visible) .lt-ring,
 .map-canvas .lt.lt-thin.off:not(.sel, :focus-visible) .lt-ring {
   fill: var(--color-pen);
   stroke: none;
 }
 /* A dot stands under the rings beside it, never on one, but under the mouse
    or the keys, where its name is over them. */
-.map-canvas .lt.lt-thin:not(.sel, :focus-visible),
-.map-canvas.z-lo:not(.is-plain)
-  .lt:is(.s0, .pending, .dark, .off):not(.sel, :focus-visible) {
+.map-canvas .lt.lt-thin:not(.sel, :focus-visible) {
   z-index: 2;
 }
 @media (hover: hover) and (pointer: fine) {
-  .map-canvas.z-lo:not(.is-plain)
-    .lt:is(.s0, .pending, .dark, .off):not(.sel, :focus-visible):hover
-    svg,
   .map-canvas .lt.lt-thin:not(.sel, :focus-visible):hover svg {
     transform: scale(0.72);
   }
-  .map-canvas .lt.lt-thin:not(.sel, :focus-visible):hover,
-  .map-canvas.z-lo:not(.is-plain)
-    .lt:is(.s0, .pending, .dark, .off):not(.sel, :focus-visible):hover {
+  .map-canvas .lt.lt-thin:not(.sel, :focus-visible):hover {
     z-index: 6;
   }
+}
+/* From far out the counties' labels stand for the spots (below): only the
+   open spot keeps its ring. */
+.map-canvas.z-lo.has-counties .lt:not(.sel),
+.map-canvas.z-lo.has-counties .lights-canvas {
+  visibility: hidden;
 }
 /* The ring the keys are on, over its neighbours and named on its label:
    walking the rings with the arrows, the name says where the keys are. */
@@ -814,22 +796,27 @@
    chart's rings' pink to purple, one star to five (--color-stars-1…5), its
    figure in ink on the two pinks and in paper on the three purples, as the
    rings' figures are. */
+.county.s1,
 .map-canvas.is-plain .lt.lt-tint.s1 {
   --tint: var(--color-stars-1);
   --tint-ink: var(--color-ink);
 }
+.county.s2,
 .map-canvas.is-plain .lt.lt-tint.s2 {
   --tint: var(--color-stars-2);
   --tint-ink: var(--color-ink);
 }
+.county.s3,
 .map-canvas.is-plain .lt.lt-tint.s3 {
   --tint: var(--color-stars-3);
   --tint-ink: var(--color-ground);
 }
+.county.s4,
 .map-canvas.is-plain .lt.lt-tint.s4 {
   --tint: var(--color-stars-4);
   --tint-ink: var(--color-ground);
 }
+.county.s5,
 .map-canvas.is-plain .lt.lt-tint.s5 {
   --tint: var(--color-stars-5);
   --tint-ink: var(--color-ground);
@@ -955,7 +942,100 @@
   display: none;
 }
 
-/* ---------- the Live wind layer ---------- */
+/* ---------- the counties, from far out ---------- */
+/* One label a county (force5/src/countyLabels.ts): the most stars any of its
+   spots has, its name, and the wind across them. The finder's pill a size up,
+   with a second line. Closer in the spots' own rings stand in its place. */
+.county {
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  height: 42px;
+  padding: 0 12px 0 5px;
+  border: 1px solid var(--map-pill-edge);
+  border-radius: var(--radius-pill);
+  background: var(--map-pill);
+  color: var(--map-pill-ink);
+  font: 600 var(--text-body) / 1.15 var(--font-body);
+  text-align: left;
+  white-space: nowrap;
+  box-shadow: var(--shadow-marker);
+  cursor: pointer;
+}
+.map-canvas:not(.z-lo) .county,
+.county.is-out {
+  display: none;
+}
+.county-stars {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--tint, var(--map-pill-none));
+  color: var(--tint-ink, var(--map-pill-ink));
+  font-size: var(--text-prose);
+  font-weight: 700;
+}
+.county-moon {
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+}
+.county-words {
+  display: grid;
+}
+.county-name {
+  font-weight: 600;
+}
+.county-wind {
+  color: var(--map-pill-ink-2);
+  font-size: var(--text-caption);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.county .map-arrow,
+.map-canvas.z-lo .county .map-arrow {
+  width: 14px;
+  height: 14px;
+}
+/* No room beside its coast for the words: its stars alone. */
+.county.is-small {
+  height: 34px;
+  padding: 0;
+  border: 0;
+}
+.county.is-small :is(.county-words, .map-arrow) {
+  display: none;
+}
+@media (pointer: coarse) {
+  .county.is-small::before {
+    content: "";
+    position: absolute;
+    inset: -5px;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .county:hover {
+    z-index: 6;
+    background: var(--map-pill-lit);
+    color: var(--map-pill-lit-ink);
+  }
+  .county:hover .county-wind {
+    color: var(--map-pill-lit-ink-2);
+  }
+}
+.county:focus-visible {
+  z-index: 6;
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* ---------- the Measured wind layer ---------- */
 /* A weather station or buoy, at the wind it last measured
    (force5/src/readingPills.ts): a small gold pill, squarer than a spot's,
    under the spots' lights. Faded once the reading is over three hours old. */
@@ -1478,16 +1558,35 @@
   color: var(--color-warn);
 }
 /* The spot nearest the rider, once they have said where they are, over the
-   map where no list stands beside it: the tag the chart puts on a place. */
-.sb-place.near-you {
+   map where no list stands beside it: a small tag, the map showing beside it. */
+.near-you {
   position: absolute;
   top: 72px;
   left: 50%;
   z-index: 24;
+  display: flex;
+  align-items: center;
+  gap: 6px;
   width: max-content;
   max-width: calc(100% - 32px);
-  margin: 0;
+  height: 28px;
+  padding: 0 2px 0 12px;
+  border-radius: var(--radius-pill);
   transform: translateX(-50%);
+  font: 600 var(--text-caption) / 1 var(--font-body);
+  color: var(--color-ink);
+}
+.near-you a {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: inherit;
+  font-weight: 600;
+}
+.near-you > span {
+  flex: none;
+  font-weight: 400;
+  color: var(--color-ink-muted);
 }
 /* What floats over the map's foot: a pill the map shows through a little,
    with one soft shadow and a faint edge. The dock's chips, its legend and

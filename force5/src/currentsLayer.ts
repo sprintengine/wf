@@ -128,6 +128,8 @@ export function drawCurrents(map: MapLibreMap, features: CurrentFeature[]) {
         id: CURRENTS_LAYER,
         type: "symbol",
         source: SOURCE,
+        // Not from far out, where the arrows of one bay lie on another's.
+        minzoom: 7.3,
         layout: {
           "icon-image": ["concat", "cur-", ["get", "kind"]],
           "icon-rotate": ["get", "towards"],

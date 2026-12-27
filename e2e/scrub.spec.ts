@@ -81,13 +81,17 @@ const opening = () =>
   sampleStrip.findIndex((c) => c.time === SAMPLE_CLOCK.getTime());
 
 /**
- * The moment the words over the playhead are for, as a time: "Sun 13 22:00"
- * is Irish summer time, to the nearest ten minutes. Every day of the
- * sample's strip is in September, so the day's number names it.
+ * The moment the bar's words are for, as a time: "Today, 22:00"
+ * is Irish summer time, to the nearest ten minutes, and the sample's today
+ * is that Sunday. Every day of its strip is in September, so the day's number
+ * names it.
  */
 async function pillTime(page: Page) {
   const words = ((await barWhen(page).textContent()) ?? "").trim();
-  const [, day, hh, mm] = /^\w{3} (\d{1,2}) (\d\d):(\d\d)$/.exec(words) ?? [];
+  const [, named, hh, mm] =
+    /^(Today|Tomorrow|\w{3} \d{1,2}), (\d\d):(\d\d)$/.exec(words) ?? [];
+  const day =
+    named === "Today" ? 13 : named === "Tomorrow" ? 14 : named?.slice(4);
   const date = sampleStrip.find(
     (c) => Number(c.date.slice(8)) === Number(day),
   )?.date;
@@ -123,7 +127,7 @@ const hourWidth = (page: Page) =>
       parseFloat(getComputedStyle(el).getPropertyValue("--ts-hour")),
     );
 
-/** The notches and the figures under the strip that are in its view. */
+/** The figures under the strip that are in its view. */
 const inView = (page: Page) =>
   scrubBar(page)
     .locator(".ts-scroll")
@@ -132,20 +136,56 @@ const inView = (page: Page) =>
       const seen = (r: DOMRect) =>
         r.left + r.width / 2 >= box.left && r.left + r.width / 2 <= box.right;
       return {
-        notches: [...el.querySelectorAll(".ts-notch")].filter((n) =>
-          seen(n.getBoundingClientRect()),
-        ).length,
         figures: [...el.querySelectorAll<HTMLElement>("[data-strip-figure]")]
           .filter((f) => seen(f.getBoundingClientRect()))
           .map((f) => f.textContent ?? ""),
       };
     });
 
+/** The block the ring stands round, by its place in the strip, or -1. */
+const ringed = (page: Page) =>
+  scrubBar(page)
+    .locator("[data-strip-wind]")
+    .evaluate((blocks) => {
+      const ring = blocks.querySelector(".ts-ring")!.getBoundingClientRect();
+      return [...blocks.querySelectorAll("[data-block]")].findIndex((block) => {
+        const b = block.getBoundingClientRect();
+        return (
+          ring.left <= b.left &&
+          ring.right >= b.right &&
+          ring.left > b.left - 6 &&
+          ring.right < b.right + 6 &&
+          ring.left >= 0 &&
+          ring.right <= innerWidth
+        );
+      });
+    });
+
+/** The middle of the chosen hour's block on the screen. */
+const chosenX = async (page: Page) => {
+  const ring = (await scrubBar(page).locator(".ts-ring").boundingBox())!;
+  return ring.x + ring.width / 2;
+};
+
+/**
+ * How far the strip scrolls for an hour: less than the hour is wide, as the
+ * chosen one moves across the bar too (src/stripHours.ts `spread`).
+ */
+const hourScroll = (page: Page) =>
+  scrubBar(page)
+    .locator(".ts-scroll")
+    .evaluate((el, at) => {
+      const [a, b] = [...el.querySelectorAll<HTMLElement>(".ts-stop")]
+        .slice(at, at + 2)
+        .map((stop) => parseFloat(stop.style.left));
+      return b - a;
+    }, opening());
+
 /** The slider's value, as a number. */
 const sliderAt = async (page: Page) =>
   Number(await timeSlider(page).inputValue());
 
-test("the scrub bar is the chart's time alone: the hour over the playhead, the night, and now a red line", async ({
+test("the scrub bar is the chart's time alone, from edge to edge: the hour in words, a block for each in its wind's colour, and now a red line", async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -179,7 +219,7 @@ test("the scrub bar is the chart's time alone: the hour over the playhead, the n
     })
     .toEqual([true, true]);
   await expect(strip.locator("[data-strip-night]")).toHaveCount(0);
-  await expect(strip.locator(".ts-past")).toHaveCount(1);
+  expect(await strip.locator(".ts-block.is-past").count()).toBeGreaterThan(0);
   const now = strip.locator(".ts-now[data-now]");
   await expect(now).toHaveCount(1);
   // The pen's red, in either theme.
@@ -190,30 +230,35 @@ test("the scrub bar is the chart's time alone: the hour over the playhead, the n
     .map(Number);
   expect(r).toBeGreaterThan(180);
   expect(Math.max(g, b)).toBeLessThan(120);
-  await expect(strip.locator(".ts-head")).toHaveCount(1);
-  // The hour in words on the playhead.
-  await expect(barWhen(page)).toHaveText("Sun 13 22:00");
-  // Zoomed in to the hours: two days or so across a desk's screen, never the
-  // week, a notch every hour, every third hour's figure, and the next day's
-  // name where it begins.
+  // The hour in words heads it.
+  await expect(barWhen(page)).toHaveText("Today, 22:00");
+  // Zoomed in to the hours: a day and a half or so across a desk's screen,
+  // never the week, every third hour's figure, and the next day's name where
+  // it begins.
   const across = Number(
     await strip.locator("[data-time-strip]").getAttribute("data-hours-across"),
   );
-  expect(across).toBeGreaterThan(36);
-  expect(across).toBeLessThan(72);
+  expect(across).toBeGreaterThan(24);
+  expect(across).toBeLessThan(48);
   const shown = await inView(page);
-  expect(shown.notches).toBeGreaterThan(36);
-  expect(shown.notches).toBeLessThan(73);
   expect(shown.figures).toContain("Mon 14");
   expect(shown.figures.filter((f) => /^\d\d$/.test(f)).length).toBeGreaterThan(
     4,
   );
-  // The playhead stands in the strip's middle.
-  const view = (await strip.locator(".ts-scroll").boundingBox())!;
-  const head = (await strip.locator(".ts-head").boundingBox())!;
-  expect(
-    Math.abs(head.x + head.width / 2 - (view.x + view.width / 2)),
-  ).toBeLessThan(2);
+  // The bar runs from one edge of the screen to the other and to its foot,
+  // and its hours fill it: no bare room at either end.
+  expect(await bar.boundingBox()).toMatchObject({ x: 0, width: 1440 });
+  const filled = async () =>
+    strip.locator("[data-block]").evaluateAll((blocks) => {
+      const boxes = blocks.map((block) => block.getBoundingClientRect());
+      return [
+        Math.min(...boxes.map((b) => b.left)) <= 14,
+        Math.max(...boxes.map((b) => b.right)) >= innerWidth - 14,
+      ];
+    });
+  expect(await filled()).toEqual([true, true]);
+  // The chosen hour's block is ringed.
+  await expect.poll(() => ringed(page)).toBe(opening());
   // The time is a slider still, out of sight, for the keys and a screen
   // reader: a step a column of the strip, named by its day and hour.
   const slider = timeSlider(page);
@@ -244,12 +289,12 @@ test("a drag across the strip moves the hours under the playhead with the pointe
   await openBar(page);
   const scroller = scrubBar(page).locator(".ts-scroll");
   const box = (await scroller.boundingBox())!;
-  const hour = await hourWidth(page);
-  const y = box.y + box.height / 2;
-  const x = box.x + box.width / 2;
+  const hour = await hourScroll(page);
+  const y = box.y + 12;
+  const x = await chosenX(page);
   const start = await pillTime(page);
   // A drag of an hour and a third to the left: the hours go with the
-  // pointer, and the playhead reads a time between the hours.
+  // pointer, and the words read a time between the hours.
   await page.mouse.move(x, y);
   await page.mouse.down();
   await page.mouse.move(x - hour * 0.66, y, { steps: 4 });
@@ -263,7 +308,11 @@ test("a drag across the strip moves the hours under the playhead with the pointe
   await expect.poll(() => pillTime(page)).toBe(start + 3600000);
   await expect(timeSlider(page)).toHaveValue(String(opening() + 1));
   // And a click further along glides there.
-  await page.mouse.click(x + hour * 3, y);
+  await steadyFrames(page);
+  await page.mouse.click(
+    (await chosenX(page)) + (await hourWidth(page)) * 3,
+    y,
+  );
   await expect.poll(() => pillTime(page)).toBe(start + 4 * 3600000);
   await expect(timeSlider(page)).toHaveValue(String(opening() + 4));
 });
@@ -274,7 +323,7 @@ test("a wheel or a trackpad across the strip turns the hours, on through the for
   await openBar(page);
   const scroller = scrubBar(page).locator(".ts-scroll");
   const box = (await scroller.boundingBox())!;
-  const hour = await hourWidth(page);
+  const hour = await hourScroll(page);
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   const start = await pillTime(page);
   // A trackpad's sideways scroll of a few hours: the strip goes with it,
@@ -301,10 +350,7 @@ test("a tap on an hour glides the strip there", async ({ page }) => {
   const box = (await scroller.boundingBox())!;
   const hour = await hourWidth(page);
   const start = await pillTime(page);
-  await page.mouse.click(
-    box.x + box.width / 2 - hour * 2,
-    box.y + box.height / 2,
-  );
+  await page.mouse.click((await chosenX(page)) - hour * 2, box.y + 12);
   await expect.poll(() => pillTime(page)).toBe(start - 2 * 3600000);
   await expect(timeSlider(page)).toHaveValue(String(opening() - 2));
 });
@@ -337,12 +383,12 @@ test("a chosen spot's forecast stands under the scrub bar's hours, and Close let
   page,
 }) => {
   await openSpot(page);
-  // The spot's name and where it is, a small tag over the strip's left end.
+  // The spot's name and where it is, beside the hour over the strip.
   const place = chosenPlace(page);
   await expect(place).toContainText("Brandon Bay");
   await expect(place).toContainText("Co. Kerry");
   await expect(
-    scrubBar(page).locator("[data-scrub-place] + .sb-strip"),
+    scrubBar(page).locator(".ts-title [data-scrub-place]"),
   ).toHaveCount(1);
   // Under the hours, a row each for the stars, the wind's bearing, the wind
   // and the gust, each named by a glyph at the strip's left end.
@@ -421,7 +467,7 @@ test("a night hour is a column of its own: chosen and keyed", async ({
     "aria-valuetext",
     /^Mon \d{1,2} [A-Z][a-z]{2,3}, 03:00$/,
   );
-  await expect(barWhen(page)).toHaveText("Mon 14 03:00");
+  await expect(barWhen(page)).toHaveText("Tomorrow, 03:00");
   // The keys step through the night an hour at a time.
   await timeSlider(page).focus();
   await page.keyboard.press("ArrowRight");
@@ -429,7 +475,7 @@ test("a night hour is a column of its own: chosen and keyed", async ({
     "aria-valuetext",
     /^Mon \d{1,2} [A-Z][a-z]{2,3}, 04:00$/,
   );
-  await expect(barWhen(page)).toHaveText("Mon 14 04:00");
+  await expect(barWhen(page)).toHaveText("Tomorrow, 04:00");
 });
 
 test("the keys step the slider by the hour, to either end, and a day at a time", async ({
@@ -480,7 +526,7 @@ test("the strip runs fifteen days, and the keys carry it to the last of them", a
     "aria-valuetext",
     new RegExp(`^\\w+ \\d{1,2} \\w+, ${clock(lastColumn.time)}$`),
   );
-  // The strip glides on to the last hour, the playhead still in its middle.
+  // The strip glides on to the last hour, at the bar's right end, ringed.
   await expect.poll(() => pillTime(page)).toBe(lastColumn.time);
   await expect
     .poll(() =>
@@ -489,11 +535,7 @@ test("the strip runs fifteen days, and the keys carry it to the last of them", a
         .evaluate((el) => el.scrollWidth - el.clientWidth - el.scrollLeft),
     )
     .toBeLessThan(2);
-  const view = (await scrubBar(page).locator(".ts-scroll").boundingBox())!;
-  const head = (await scrubBar(page).locator(".ts-head").boundingBox())!;
-  expect(
-    Math.abs(head.x + head.width / 2 - (view.x + view.width / 2)),
-  ).toBeLessThan(2);
+  await expect.poll(() => ringed(page)).toBe(sampleStrip.length - 1);
 });
 
 test("the hours after dark can be left out, from last light to first, and stay so", async ({
@@ -637,7 +679,7 @@ test("the arrow keys run through the hours as fast as they come, with no page er
   // The playhead and the words over it are on the hour the keys came to.
   await expect(barWhen(page)).toHaveText(
     new RegExp(
-      `^${dayShort(sampleStrip[start + steps].time)} \\d{1,2} ${clock(sampleStrip[start + steps].time)}$`,
+      `^${dayShort(sampleStrip[start + steps].time)} \\d{1,2}, ${clock(sampleStrip[start + steps].time)}$`,
     ),
   );
   expect(errors).toEqual([]);
@@ -833,7 +875,7 @@ test("Settings is the one place for how the forecast is shown: no display option
   const names = await page
     .locator("[data-chart-tools] button:visible")
     .evaluateAll((els) => els.map((el) => el.getAttribute("aria-label")));
-  expect(names).toEqual(["Search spots", "Layers", "Site menu"]);
+  expect(names).toEqual(["Search spots", "On the map", "Site menu"]);
   await expect(scrubBar(page).getByLabel("Display options")).toHaveCount(0);
   // From the keyboard: open, into it, and Escape hands focus back.
   await trigger.focus();
@@ -933,7 +975,7 @@ test("an hour past the map's model hands the map to the run that reaches it", as
   await openFromMenu(page, "Layers");
   await expect(
     page
-      .getByRole("dialog", { name: "Layers" })
+      .getByRole("dialog", { name: "On the map" })
       .getByRole("combobox", { name: "Wind model" }),
   ).toHaveValue("harmonie");
   await page.keyboard.press("Escape");
@@ -1198,8 +1240,8 @@ test("a tab coming back lands on now, unless the reader chose a later hour", asy
     "aria-valuetext",
     /^Mon \d{1,2} [A-Z][a-z]{2,3}, 1[5-7]:00$/,
   );
-  // The playhead goes with it: the words over it read the hour landed on.
-  await expect(barWhen(page)).toHaveText(/^Mon 14 1[5-7]:00$/);
+  // The bar goes with it: its words read the hour landed on.
+  await expect(barWhen(page)).toHaveText(/^Today, 1[5-7]:00$/);
   // A time chosen ahead is the reader's own, and is kept.
   const later = Number(await timeSlider(page).getAttribute("max")) - 3;
   await timeSlider(page).fill(String(later));

@@ -37,7 +37,7 @@ async function openWideChart(page: Page) {
   await expect(page.locator("[data-chart-tools]")).toBeVisible({
     timeout: 30000,
   });
-  await expect(page.locator(".spot-marker").first()).toBeVisible({
+  await expect(page.locator(".county").first()).toBeVisible({
     timeout: 30000,
   });
   const box = (await map(page).boundingBox())!;

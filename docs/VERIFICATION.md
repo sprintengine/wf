@@ -19,7 +19,7 @@ and write its archive, and without one they read and write the work directory's
 
 ## On the site
 
-The readings are also shown, as the Live wind layer (`force5/src/windObs.ts`,
+The readings are also shown, as the Measured wind layer (`force5/src/windObs.ts`,
 `force5/src/readingPills.ts`): each station and buoy a gold pill on the map with its
 latest reading in the rider's units, and a card under the pointer or a tap with the
 station, its network, the wind, gust and direction, the time measured and the network's

@@ -31,6 +31,56 @@ export function hourWidth(width: number): number {
   return Math.min(MAX_HOUR_PX, Math.max(MIN_HOUR_PX, width / HOURS_ACROSS));
 }
 
+/** The chart's own bar: about this many hours across a phone, and the widest and narrowest block. */
+const BLOCKS_ACROSS = 13;
+const MIN_BLOCK_PX = 24;
+const MAX_BLOCK_PX = 48;
+
+/**
+ * How wide an hour's block is on the chart's bar: a finger's width on a
+ * phone, about half a day across it, and a day and a half across a desk's.
+ */
+export function blockWidth(width: number): number {
+  if (!(width > 0)) return MAX_BLOCK_PX;
+  return width < 720
+    ? Math.max(MIN_BLOCK_PX, width / BLOCKS_ACROSS)
+    : Math.min(MAX_BLOCK_PX, Math.max(30, width / 36));
+}
+
+/** Hours laid from edge to edge of a strip. */
+export interface Spread {
+  hourPx: number;
+  /** The first hour's place along the content. */
+  lead: number;
+  /** The content's whole width. */
+  width: number;
+  /** How far the strip scrolls for each pixel the hours run. */
+  scale: number;
+}
+
+/**
+ * `hours` hours laid from `lead` at the left to `trail` at the right of a
+ * strip `view` wide, with no bare room at either end. The scroll runs the
+ * whole forecast while the chosen hour's own place crosses from the one end
+ * to the other, so a scroll is a little shorter than the hours it passes
+ * (`scale`). A forecast too short to scroll far has its hours wider, so a
+ * finger always has half a strip or more to move.
+ */
+export function spread(
+  view: number,
+  hours: number,
+  hour: number,
+  lead: number,
+  trail: number,
+): Spread {
+  if (!(view > 0) || !(hours > 0))
+    return { hourPx: hour, lead, width: Math.ceil(view), scale: 1 };
+  const hourPx = Math.max(hour, (1.5 * view - lead - trail) / hours);
+  const span = hours * hourPx;
+  const width = Math.ceil(lead + span + trail);
+  return { hourPx, lead, width, scale: (width - view) / span };
+}
+
 /** One hour's notch on the strip. */
 export interface Notch {
   time: number;
@@ -87,6 +137,19 @@ export function hourWords(time: number, now: number): string {
         ? "Tomorrow"
         : dayShort(time);
   return `${day} ${clock(time)}`;
+}
+
+/** "Today, 13:20", "Tomorrow, 09:00", "Sat 18, 18:00": a moment on the chart's bar, to ten minutes. */
+export function momentWords(time: number, now: number): string {
+  const at = Math.round(time / 600000) * 600000;
+  const date = irishDate(at);
+  const day =
+    date === irishDate(now)
+      ? "Today"
+      : date === irishTomorrow(now)
+        ? "Tomorrow"
+        : dayWords(at);
+  return `${day}, ${clock(at)}`;
 }
 
 /** The index of the time in `times` (ascending) nearest `time`. */

@@ -61,6 +61,7 @@
 /* The spot finder, a page of the map's bundle written in utilities (src/finder),
    and none of the chart's own sources beside it. */
 @source "../src/finder";
+@source "../src/FieldPictures.tsx";
 
 /*
  * `static`: every value below is written into `:root`, used by a utility class

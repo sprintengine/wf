@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import * as maplibregl from "maplibre-gl";
 import type {
   ExpressionSpecification,
@@ -32,6 +32,11 @@ import {
   type Lights,
   type PillMode,
 } from "./lights";
+import {
+  countiesOf,
+  createCountyLabels,
+  type CountyLabels,
+} from "./countyLabels";
 import { createReadingPills, type ReadingPills } from "./readingPills";
 import type { WindStation } from "./windObs";
 import {
@@ -117,7 +122,7 @@ export interface ChartLayers {
   /** The rain in the hour shown (force5/src/rain.ts), off unless asked for. */
   rain: boolean;
   /**
-   * The Live wind layer: the weather stations' and buoys' latest readings
+   * The Measured wind layer: the weather stations' and buoys' latest readings
    * (./readingPills.ts). Its readings are the page's to fetch and pass in
    * (`readings`); this says only whether the rider asked for them.
    */
@@ -255,7 +260,7 @@ type Props = {
    */
   plain?: boolean;
   /**
-   * The Live wind layer: the weather stations and buoys with the wind each
+   * The Measured wind layer: the weather stations and buoys with the wind each
    * last measured by `now` (./readingPills.ts), or null with the layer off.
    */
   readings?: { stations: readonly WindStation[]; now: number } | null;
@@ -292,6 +297,13 @@ type Props = {
   onSatelliteLoading?: (loading: boolean) => void;
 };
 
+/**
+ * Closer in than this the full chart draws its spots, its currents and its
+ * depths; further out, a label for each county (./countyLabels.ts).
+ */
+const SPOTS_FROM = 7.3;
+/** The closest a press on a county flies: its coast, not one beach. */
+const COUNTY_ZOOM = 10;
 /** The satellite image's opacity, once its tiles are in. */
 const SATELLITE_OPACITY = 0.92;
 /** How long a newly loaded satellite image takes to fade in over the old. */
@@ -538,7 +550,8 @@ export default function WindMap(props: Props) {
     // spot's own light: its click stops at the light (./lights), so the
     // map's own never hears of it.
     const onLight = (event: MouseEvent) => {
-      if (!(event.target as Element | null)?.closest?.(".spot-marker")) return;
+      if (!(event.target as Element | null)?.closest?.(".spot-marker, .county"))
+        return;
       cancelPick();
       // A key on a light chooses it whatever was pressed before.
       if (shutting && event.detail) event.stopPropagation();
@@ -547,7 +560,7 @@ export default function WindMap(props: Props) {
     const zoomClass = () => {
       const z = map.getZoom();
       const el = map.getContainer();
-      el.classList.toggle("z-lo", z < 7.3);
+      el.classList.toggle("z-lo", z < SPOTS_FROM);
       el.classList.toggle("z-hi", z >= 8.6);
     };
     map.on("zoom", zoomClass);
@@ -774,12 +787,17 @@ export default function WindMap(props: Props) {
     if (layers.depths && bathy && !bathy.url) bathy.setUrl(bathyUrl());
     for (const [key, ids] of Object.entries(CHART_LAYERS))
       for (const id of ids)
-        if (map.getLayer(id))
+        if (map.getLayer(id)) {
           map.setLayoutProperty(
             id,
             "visibility",
             layers[key as keyof typeof CHART_LAYERS] ? "visible" : "none",
           );
+          // Not from far out, where a coast is a few pixels of them.
+          const { minzoom = 0, maxzoom = 24 } = map.getLayer(id)!;
+          if (minzoom < SPOTS_FROM)
+            map.setLayerZoomRange(id, SPOTS_FROM, maxzoom);
+        }
     map.getContainer().classList.toggle("no-names", !layers.names);
   }, [ready, layers]);
 
@@ -1123,6 +1141,52 @@ export default function WindMap(props: Props) {
 
   // The plain map's pills, from the map box's class (src/map.css).
   const plain = !!props.plain;
+
+  // The full chart's counties, from far out.
+  const countiesRef = useRef<CountyLabels | null>(null);
+  const counties = useMemo(
+    () => (plain ? null : countiesOf(spots, lights)),
+    [plain, spots, lights],
+  );
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map || plain) return;
+    countiesRef.current = createCountyLabels(map, (county, keys) => {
+      const bounds = new maplibregl.LngLatBounds();
+      for (const s of county.spots) bounds.extend([s.lon, s.lat]);
+      const { bottomInset: foot, reducedMotion: still } = latest.current;
+      const room = map.getContainer().clientWidth < 720 ? 44 : 90;
+      const to = map.cameraForBounds(bounds, {
+        padding: { top: 90, left: room, right: room, bottom: foot + 40 },
+        maxZoom: COUNTY_ZOOM,
+      });
+      if (!to) return;
+      // The label is gone once the spots are drawn: the keys go to the first.
+      if (keys)
+        map.once("moveend", () =>
+          map
+            .getContainer()
+            .querySelector<HTMLElement>('.lt[tabindex="0"]')
+            ?.focus(),
+        );
+      map.easeTo({
+        ...to,
+        zoom: Math.max(to.zoom ?? 0, SPOTS_FROM + 0.1),
+        duration: still ? 0 : 900,
+      });
+    });
+    countiesRef.current.foot(latest.current.bottomInset);
+    return () => {
+      countiesRef.current?.destroy();
+      countiesRef.current = null;
+    };
+  }, [ready, plain]);
+  useEffect(() => {
+    if (counties) countiesRef.current?.update(counties, units);
+  }, [ready, counties, units]);
+  useEffect(() => {
+    countiesRef.current?.foot(bottomInset);
+  }, [ready, plain, bottomInset]);
   useEffect(() => {
     const map = mapRef.current;
     if (!ready || !map) return;
@@ -1136,7 +1200,7 @@ export default function WindMap(props: Props) {
       );
   }, [ready, plain]);
 
-  // The Live wind layer: made the first time it has readings, then written
+  // The Measured wind layer: made the first time it has readings, then written
   // to in place.
   const readingsRef = useRef<ReadingPills | null>(null);
   const readings = props.readings ?? null;

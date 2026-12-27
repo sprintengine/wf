@@ -328,7 +328,7 @@
   font: 500 var(--text-prose) var(--font-mono);
   color: var(--color-ink-muted);
 }
-/* A Live wind pill, as the map draws one (src/map.css .obs). */
+/* A Measured wind pill, as the map draws one (src/map.css .obs). */
 .mi-obs {
   display: inline-flex;
   align-items: center;

@@ -29,7 +29,7 @@ test("the LiDAR layer is gone, and a rider who had it on reads none of it", asyn
     ),
   );
   await page.goto("/?map");
-  await expect(page.locator(".spot-marker").first()).toBeVisible({
+  await expect(page.locator(".county").first()).toBeVisible({
     timeout: 30000,
   });
   await openFromMenu(page, "Layers");

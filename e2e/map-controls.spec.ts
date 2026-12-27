@@ -35,7 +35,7 @@ test("the chart's controls: the search at the top left, Layers and the menu at t
     );
   // Three round buttons: the search, then Layers and the menu.
   await expect(tools.getByRole("button")).toHaveCount(3);
-  for (const name of ["Search spots", "Layers", "Site menu"])
+  for (const name of ["Search spots", "On the map", "Site menu"])
     await expect(
       tools.getByRole("button", { name, exact: true }),
     ).toBeVisible();
@@ -53,7 +53,7 @@ test("the chart's controls: the search at the top left, Layers and the menu at t
   await expect(siteRow(page, "Chart")).toBeFocused();
   await expect(siteNav(page).getByRole("link")).toHaveText(SITE_ROW_TEXTS);
   await expect(
-    page.getByRole("dialog", { name: "Site menu" }).getByText("Layers"),
+    page.getByRole("dialog", { name: "Site menu" }).getByText("On the map"),
   ).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(menu).toBeFocused();
@@ -66,16 +66,16 @@ test("the chart's controls: the search at the top left, Layers and the menu at t
   const sheet = layersSheet(page);
   await expect(sheet).toBeVisible();
   await expect(
-    sheet.getByRole("group", { name: "Map colours", exact: true }),
+    sheet.getByRole("group", { name: "Colour the sea by", exact: true }),
   ).toBeVisible();
   await expect(sheet.locator("[data-layers-row]")).toHaveText([
-    /^Wind model/,
-    /^Satellite photo/,
+    /^Measured wind/,
+    /^Currents/,
+    /^Depths/,
     "Moving wind lines",
-    "Live wind",
-    "Currents",
-    "Depths",
     "Compass round your spot",
+    /^Satellite photo/,
+    /^Wind model/,
     "Zoom",
   ]);
   // What colours the map is the field, chosen above the layers, not a layer.
@@ -92,7 +92,7 @@ test("the chart's controls: the search at the top left, Layers and the menu at t
     "aria-checked",
     "true",
   );
-  await expect(layerTile(page, "Live wind")).toHaveAttribute(
+  await expect(layerTile(page, "Measured wind")).toHaveAttribute(
     "aria-checked",
     "false",
   );

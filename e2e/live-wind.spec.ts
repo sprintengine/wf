@@ -7,11 +7,12 @@ import {
   SPOTS_KEY,
   test,
   type Page,
+  openCounty,
 } from "./fixtures";
 import { SAMPLE_WEATHER } from "./sample";
 
 /**
- * The plain map beside the Spot finder's list, and the Live wind layer
+ * The plain map beside the Spot finder's list, and the Measured wind layer
  * (force5/src/lights.ts, force5/src/readingPills.ts): each card in view a
  * pill in its stars' colour with its wind, and each weather station and buoy a gold-edged
  * tag at the wind it last measured. On by default beside the list, with no
@@ -180,7 +181,8 @@ test("on the full chart a reading's card says whose, what and when", async ({
   );
   await page.goto("/?map");
   await expect(readings(page)).toHaveCount(STATIONS, { timeout: 30000 });
-  await page.waitForTimeout(1000);
+  // From far out a county's label has the station's place.
+  await openCounty(page, "Galway");
   const mace = OBS.stations.ME_03963.latest;
   const pill = reading(page, "ME_03963");
   // Under the pointer: the card, beside the pill.
@@ -239,7 +241,7 @@ test("on the full chart a reading's card says whose, what and when", async ({
   await expect(card(page)).toBeHidden();
 });
 
-test("on the full chart the Live wind layer is a switch under Wind, off until asked for", async ({
+test("on the full chart the Measured wind layer is a switch under Wind, off until asked for", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -251,7 +253,7 @@ test("on the full chart the Live wind layer is a switch under Wind, off until as
   await expect(page.locator(".map-canvas.is-plain")).toHaveCount(0);
   await expect(lights(page).first().locator(".lt-pill")).toBeHidden();
   await layersButton(page).click();
-  const live = layerTile(page, "Live wind");
+  const live = layerTile(page, "Measured wind");
   await expect(live).toHaveAttribute("aria-checked", "false");
   await live.click();
   await expect(live).toHaveAttribute("aria-checked", "true");
@@ -281,9 +283,11 @@ test("the map's credits name both networks while the readings are shown", async 
   const info = page.getByRole("dialog", { name: "About the map" });
   await info.getByRole("tab", { name: "Sources & credits" }).click();
   await expect(info.getByRole("tabpanel")).toContainText(
-    /Live wind\s*Met Éireann.s weather stations \(contains Met Éireann data, CC BY 4\.0\) and the Marine Institute.s weather buoys \(weather buoy data © Marine Institute, CC BY 4\.0\)/,
+    /Measured wind\s*Met Éireann.s weather stations \(contains Met Éireann data, CC BY 4\.0\) and the Marine Institute.s weather buoys \(weather buoy data © Marine Institute, CC BY 4\.0\)/,
   );
   // And the wind's part says what the gold pills are.
   await info.getByRole("tab", { name: "Wind & gusts" }).click();
-  await expect(info.getByRole("heading", { name: /^Live wind/ })).toBeVisible();
+  await expect(
+    info.getByRole("heading", { name: /^Measured wind/ }),
+  ).toBeVisible();
 });

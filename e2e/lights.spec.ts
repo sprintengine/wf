@@ -1,4 +1,4 @@
-import { expect, steadyFrames, test, type Page } from "./fixtures";
+import { expect, steadyFrames, test, type Page, openCounty } from "./fixtures";
 import { SAMPLE_CLOCK } from "./columns";
 
 /**
@@ -43,13 +43,11 @@ test("through a move the lights are drawn on a canvas, and the buttons come back
   page.on("pageerror", (error) => errors.push(error.message));
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/?map");
-  await expect(page.locator(".spot-marker").first()).toBeVisible({
-    timeout: 30000,
-  });
   await expect(page.locator(".spot-marker.pending")).toHaveCount(0, {
     timeout: 30000,
   });
-  await steadyFrames(page);
+  // Close enough in for the spots: from far out the counties stand for them.
+  await openCounty(page, "Kerry");
   const before = await centre(page);
   expect(await painted(page, before)).toBe(0);
 
@@ -112,9 +110,42 @@ test("on the full chart every spot is its rated ring with its wind's arrow, and 
   await expect(page.locator(".spot-marker.lt-bead")).toHaveCount(0);
   await expect(page.locator(".spot-marker .lt-pill:visible")).toHaveCount(0);
 
+  // From far out a label for each county stands for its spots: the most
+  // stars any of them has, its name, and the wind across them. No spot's own
+  // ring is seen, and no two labels stand on each other.
+  await expect(page.locator(".map-canvas.z-lo")).toHaveCount(1);
+  await expect(page.locator(".spot-marker:visible")).toHaveCount(0);
+  const kerry = page.locator('.county[data-county="Kerry"]');
+  await expect(kerry).toBeVisible();
+  await expect(kerry).toHaveText(/^[0-5]Kerry\d+(–\d+)? kn$/);
+  await expect(kerry).toHaveAttribute(
+    "aria-label",
+    /^Kerry, \d+ spots: (no stars|up to \d stars?), .*knots, from [NESW]+$/,
+  );
+  const boxes = await page.locator(".county:visible").evaluateAll((els) =>
+    els.map((el) => {
+      const { left, top, right, bottom } = el.getBoundingClientRect();
+      return { left, top, right, bottom };
+    }),
+  );
+  expect(boxes.length).toBeGreaterThan(10);
+  for (const [i, a] of boxes.entries())
+    for (const b of boxes.slice(i + 1))
+      expect(
+        a.right <= b.left ||
+          b.right <= a.left ||
+          a.bottom <= b.top ||
+          b.bottom <= a.top,
+      ).toBe(true);
+  // Pressed, the chart flies to its coast, and its spots are there.
+  await openCounty(page, "Kerry");
+  await expect(page.locator(".county:visible")).toHaveCount(0);
+  await expect(
+    page.locator('.spot-marker[data-spot-id="brandon"]'),
+  ).toBeVisible();
+
   // A rated ring: filled in its stars' colour, its figure the stars, its
-  // arrow the wind, even from the national zoom; and no two full rings stand
-  // on each other there.
+  // arrow the wind; and no two full rings stand on each other.
   const rings = await lights.evaluateAll((els) =>
     els
       .filter((el) => /\bs[1-5]\b/.test(el.className))
@@ -135,7 +166,6 @@ test("on the full chart every spot is its rated ring with its wind's arrow, and 
       }),
   );
   expect(rings.length).toBeGreaterThan(10);
-  await expect(page.locator(".map-canvas.z-lo")).toHaveCount(1);
   const fills = new Map<number, string>();
   for (const ring of rings) {
     expect(ring.figure).toBe(String(ring.stars));

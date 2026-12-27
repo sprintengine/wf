@@ -1,9 +1,8 @@
-/* The scrub bar (src/ScrubBar.tsx): the full chart's foot, the full width
-   of the map, inset a little from its edges, and its time alone: the strip
-   of hours, with the hour in words on its playhead. */
+/* The scrub bar (src/ScrubBar.tsx): the full chart's foot, from one edge of
+   the screen to the other and down to its foot, round at its top alone: the
+   hour in words, and the hours under it. */
 .scrub {
   position: relative;
-  margin: 0 12px calc(12px + env(safe-area-inset-bottom));
   color: var(--color-ink);
   font-family: var(--font-body);
   user-select: none;
@@ -21,14 +20,14 @@
 .scrub:has(.sb-time:focus-visible) .sb-strip {
   outline: 2px solid var(--color-focus);
   outline-offset: 3px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-dialog) var(--radius-dialog) 0 0;
 }
 
 /* "Show ECMWF on the map": a chip over the bar's right end, where an hour
    is past the map's own model and another reaches it. */
 .map-reach {
   position: absolute;
-  right: 0;
+  right: 12px;
   bottom: calc(100% + 8px);
 }
 .map-reach-chip {
@@ -38,14 +37,8 @@
   border-color: var(--color-ink);
 }
 
-@media (max-width: 720px) {
-  .scrub {
-    margin: 0 8px calc(8px + env(safe-area-inset-bottom));
-  }
-}
-
 /* ---- the strip of hours (src/TimeStrip.tsx) ----
-   The map dock's time and the scrub bar's alike: one line a control's
+   The map dock's time, and the scrub bar's (.is-titled, below): one line a control's
    height, a floating pill that the map shows through a little (.map-float,
    map.css). About sixteen hours across a phone, the day lit and the night
    dark behind them, the browser's own scroll under a playhead that stands
@@ -273,36 +266,96 @@
   white-space: nowrap;
 }
 
-/* ---- the forecast under the chart's hours (src/StripTable.tsx) ----
-   A column for every third hour, under its figure, and a row for each
-   reading the chosen place has. The strip is then a box, not a pill, and as
-   tall as its rows. */
-.time-strip.has-under {
+/* ---- the chart's own bar (`title`) ----
+   The hour in words and what stands beside it, a block for each hour under
+   them, and the figures under those. The hours run to both edges, so nothing
+   fades out at the ends. */
+.time-strip.is-titled {
   height: auto;
   border-radius: var(--radius-dialog) var(--radius-dialog) 0 0;
+  padding-bottom: calc(8px + env(safe-area-inset-bottom));
+}
+.is-titled .ts-view {
+  height: auto;
+}
+.is-titled .ts-scroll {
+  border-radius: 0;
+  mask-image: none;
+}
+.ts-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  height: 40px;
+  padding: 2px 8px 0 14px;
+  font: 400 var(--text-label) / 20px var(--font-body);
+  color: var(--color-ink-muted);
+}
+.ts-moment {
+  flex: none;
+  font: 700 var(--text-body) / 20px var(--font-body);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+}
+.ts-blocks {
+  position: absolute;
+  inset: 3px 0 auto;
+}
+.ts-block {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  margin-left: 1px;
+  border-radius: var(--radius-mark);
+  /* The dark, where the bar has no wind to show. */
+  background: var(--strip-wind-night);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+}
+.ts-block[data-block="wind"] {
+  box-shadow: none;
+}
+.ts-block.is-past {
+  opacity: 0.45;
+}
+.is-titled:not(.has-under) .ts-line {
+  padding-top: 3px;
+}
+.is-titled:not(.has-under) .ts-notches {
+  display: none;
+}
+.is-titled:not(.has-under) .ts-figures {
+  margin-top: 3px;
+}
+.is-titled:not(.has-under) .ts-now {
+  top: 0;
+  bottom: auto;
+  height: calc(var(--ts-block) + 6px);
+}
+/* The ring round the chosen hour's block, a little proud of it (src/
+   TimeStrip.tsx `stand`). */
+.ts-ring {
+  position: absolute;
+  inset-block: -3px;
+  box-sizing: border-box;
+  border: 2.5px solid var(--color-ink);
+  border-radius: var(--radius-mark);
+}
+/* Over a forecast's rows the playhead moves with the time. */
+.is-titled .ts-head {
+  left: var(--ts-head, 0);
+}
+
+/* ---- the forecast under the chart's hours (src/StripTable.tsx) ----
+   A column for every third hour, under its figure, and a row for each
+   reading the chosen place has. The strip is as tall as its rows. */
+.time-strip.has-under {
   padding-bottom: env(safe-area-inset-bottom);
 }
 /* The columns fade out before they reach the rows' glyphs at the left, so
    no figure is read with half of itself hidden under them. */
 .time-strip.has-under .ts-scroll {
-  border-radius: var(--radius-dialog) var(--radius-dialog) 0 0;
-  mask-image: linear-gradient(
-    to right,
-    transparent 46px,
-    black 70px,
-    black calc(100% - 36px),
-    transparent
-  );
-}
-/* With a forecast under its hours the bar runs to the screen's edges and its
-   foot, round at its top alone, as a sheet that has come up from the foot:
-   the room a floating pill leaves round itself is the forecast's. Its
-   place's tag keeps the bar's old inset. */
-.scrub:has(.has-under) {
-  margin: 0;
-}
-.scrub:has(.has-under) .sb-place {
-  margin-left: 12px;
+  mask-image: linear-gradient(to right, transparent 46px, black 70px);
 }
 .strip-table {
   position: relative;
@@ -409,16 +462,10 @@
   font-weight: 600;
   color: var(--color-ink);
 }
-/* The rows' glyphs, still at the strip's left end while the columns slide;
-   where the forecast's first hour stands further in, beside that, so that a
-   row and what names it are never a hand's width apart. */
+/* The rows' glyphs, still at the strip's left end while the columns slide. */
 .st-key {
   position: absolute;
-  left: max(
-    0px,
-    50% - (var(--ts-at, 0) - var(--ts-first, 0)) * 1px - 1.5 * var(--ts-hour) -
-      58px
-  );
+  left: 0;
   top: calc(var(--ts-line) + 2px);
   z-index: 2;
   /* It stands under the hours' own line, whatever is over them. */
@@ -452,7 +499,7 @@
   position: absolute;
   top: var(--ts-line);
   bottom: 0;
-  left: 50%;
+  left: var(--ts-head, 0);
   width: calc(var(--ts-hour) + 6px);
   transform: translateX(-50%);
   background: color-mix(in srgb, var(--color-ink) 9%, transparent);
@@ -461,43 +508,29 @@
     inset -1px 0 0 color-mix(in srgb, var(--color-ink) 28%, transparent);
   pointer-events: none;
 }
-/* Whose forecast it is, a small tag over the bar's left end (src/ScrubBar.tsx
+/* Whose forecast it is, beside the hour in the bar's title (src/ScrubBar.tsx
    `place`): the place's name, a link to its page, where it is, and the
-   button that lets it go. It is as wide as its words, so the map shows
-   beside it. */
+   button that lets it go. */
 .sb-place {
   display: flex;
   align-items: center;
   gap: 6px;
-  width: fit-content;
-  max-width: 100%;
-  height: 28px;
-  margin-bottom: 6px;
-  padding: 0 2px 0 12px;
-  border-radius: var(--radius-pill);
-  background: var(--map-float);
-  box-shadow:
-    var(--shadow-float),
-    inset 0 0 0 1px var(--color-line);
-  backdrop-filter: blur(14px) saturate(1.4);
-  -webkit-backdrop-filter: blur(14px) saturate(1.4);
-  font: 600 var(--text-caption) / 1 var(--font-body);
+  min-width: 0;
+  flex: 1;
   color: var(--color-ink);
 }
-.sb-place a,
-.sb-place b {
+.sb-place > :is(a, .sb-name) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   color: inherit;
   font-weight: 600;
 }
-.sb-place > span {
+.sb-place > span:not(.sb-name) {
   flex: none;
-  font-weight: 400;
-  font-size: var(--text-caption);
   color: var(--color-ink-muted);
 }
 .sb-place > button {
   flex: none;
+  margin-left: auto;
 }

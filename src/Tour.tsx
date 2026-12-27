@@ -51,6 +51,7 @@ export interface TourProps {
 /** Where each card's ring goes: the chart's own classes, in one place. */
 const TARGETS = {
   light: ".spot-marker",
+  county: ".map-canvas.z-lo .county:not(.is-out, .is-small)",
   strip: ".scrub .sb-strip",
   // The loupe's sheet is the whole map: its rim and the reading under it are the loupe.
   loupe: [".map-loupe .map-loupe-rim", ".map-loupe .map-loupe-foot-box"],
@@ -80,22 +81,22 @@ const union = (boxes: (Box | null)[]): Box | null => {
 const pad = (b: Box | null, by: number) =>
   b && { x: b.x - by, y: b.y - by, w: b.w + by * 2, h: b.h + by * 2 };
 
-/** The best light on the screen, by the stars it shows: the one the first card rings. */
-function bestLight(): HTMLElement | null {
+/** The best of these marks on the screen, by the stars it shows. */
+function best(marks: string): HTMLElement | null {
   const stars = (el: Element) => {
     for (let n = 5; n >= 0; n--) if (el.classList.contains(`s${n}`)) return n;
     return -1;
   };
   const W = innerWidth;
   const H = innerHeight;
-  let best: HTMLElement | null = null;
-  for (const el of document.querySelectorAll<HTMLElement>(TARGETS.light)) {
+  let top: HTMLElement | null = null;
+  for (const el of document.querySelectorAll<HTMLElement>(marks)) {
     const b = box(el);
     // Clear of the head and the scrub bar, where a ring can be seen whole.
     if (!b || b.x < 40 || b.x > W - 60 || b.y < 110 || b.y > H * 0.62) continue;
-    if (!best || stars(el) > stars(best)) best = el;
+    if (!top || stars(el) > stars(top)) top = el;
   }
-  return best;
+  return top;
 }
 
 interface Step {
@@ -112,7 +113,7 @@ const STEPS: Step[] = [
   {
     id: "lights",
     title: "Spots on the map",
-    body: "Each mark on the map is a place to ride. The number inside is how good the riding is there, from 1 to 5 stars. A small dot has no stars at that time. Zoom in to see the arrow that shows the way the wind is blowing.",
+    body: "Each label on the map is a county. The number is how good the riding is at its best spot, from 1 to 5 stars, and under the name is the wind. Press a county to see every spot there, each with its own stars and an arrow for the wind.",
     prep: (p) => p.spot && p.onSpot(null),
     target: (t) => {
       const light =
@@ -120,9 +121,10 @@ const STEPS: Step[] = [
           document.querySelector(
             `${TARGETS.light}[data-spot-id="${t.light}"]`,
           )) ||
-        bestLight();
+        best(TARGETS.light);
       t.light = (light as HTMLElement | null)?.dataset.spotId ?? null;
-      return pad(box(light), 12);
+      // From far out a county's label stands for its spots.
+      return pad(box(best(TARGETS.county)), 6) ?? pad(box(light), 12);
     },
   },
   {
@@ -145,7 +147,7 @@ const STEPS: Step[] = [
   },
   {
     id: "layers",
-    title: "Layers",
+    title: "On the map",
     body: "This button chooses what colours the map: the wind, the waves, the weather or the tide. You can also choose which forecast the map shows, and add moving wind lines, tidal currents, depths and satellite photos. You don’t need any of this to see the wind and stars.",
     target: () => pad(box(document.querySelector(TARGETS.layers)), 4),
   },

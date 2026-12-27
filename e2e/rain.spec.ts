@@ -54,7 +54,7 @@ test("the rain layer is off at first and nothing of it is loaded", async ({
 }) => {
   const asked = watch(page);
   await page.goto("/?map");
-  await expect(page.locator(".spot-marker").first()).toBeVisible({
+  await expect(page.locator(".county").first()).toBeVisible({
     timeout: 30000,
   });
   await openLayers(page);
@@ -155,7 +155,7 @@ test("its part of About the map says what the hour shows", async ({ page }) => {
     CHART_FIELD_KEY,
   );
   await page.goto("/?map");
-  await expect(page.locator(".spot-marker").first()).toBeVisible({
+  await expect(page.locator(".county").first()).toBeVisible({
     timeout: 30000,
   });
   await openFromMenu(page, "About the map");
@@ -183,7 +183,7 @@ test("with no rain published the page still works, and says so", async ({
     CHART_FIELD_KEY,
   );
   await page.goto("/?map");
-  await expect(page.locator(".spot-marker").first()).toBeVisible({
+  await expect(page.locator(".county").first()).toBeVisible({
     timeout: 30000,
   });
   await openFromMenu(page, "About the map");

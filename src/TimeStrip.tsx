@@ -7,8 +7,16 @@
  * them (`nights`), so the hour's place in the day is seen without reading
  * it. Given a wind (`wind`), the day's hours are that wind's colours on the
  * map's own scale, and the dark is where it has none. A forecast may stand
- * under the hours and slide with them (`under`, src/StripTable.tsx). A playhead stands still in the middle with the hour in words on it,
- * and the hours slide under it. The time is the hour under the playhead.
+ * under the hours and slide with them (`under`, src/StripTable.tsx). A
+ * playhead stands still in the middle with the hour in words on it, and the
+ * hours slide under it. The time is the hour under the playhead.
+ *
+ * With a title (`title`, the chart's own bar) the hours fill the strip from
+ * edge to edge: a block for each in its wind's colour, a ring round the
+ * chosen one, and the hour in words over them beside the title. No room is
+ * left bare at either end, so the ring is not still: it stands at the left
+ * at the forecast's first hour and at the right at its last, and the hours
+ * slide the rest of the way (`spread`, src/stripHours.ts).
  *
  * The strip is the browser's own scroll: a finger drags it one to one and
  * flings it on with the platform's own momentum, and it comes to rest on an
@@ -37,13 +45,26 @@ import {
 import { windCss } from "../force5/src/weather";
 import type { StripGeometry } from "./StripTable";
 import { unfolded, type Fold } from "../shared/web/afterDark";
-import { dayAway, hourWidth, nearestIndex, notches } from "./stripHours";
+import {
+  blockWidth,
+  dayAway,
+  hourWidth,
+  nearestIndex,
+  notches,
+  spread,
+} from "./stripHours";
 
 const HOUR = 3600000;
 /** The strip's height, a control's; the notches along its foot; the figures' line. */
 const STRIP_H = 44;
 /** The hours' line over a forecast's rows: the figures alone, slim. */
 const UNDER_H = 30;
+/** The hours' line under a title: the blocks, and the figures under them. */
+const BLOCK_H = 24;
+const TITLED_H = 42;
+/** The strip's own inset from its ends under a title, and beside a forecast's row names. */
+const INSET = 12;
+const KEY_ROOM = 92;
 const NOTCH_H = 7;
 const FIGURE_H = 14;
 /** How long after the rider's own scroll another hour is not glided to. */
@@ -88,6 +109,12 @@ export interface TimeStripProps {
   under?: (geometry: StripGeometry) => ReactNode;
   /** What stands still over the strip's left end beside `under`: its rows' names. */
   gutter?: ReactNode;
+  /**
+   * What stands beside the hour in words, over the hours: what the blocks'
+   * colours are of, or whose forecast it is. The strip is then the chart's
+   * bar, its hours from edge to edge.
+   */
+  title?: ReactNode;
   /** The strip is itself the slider the keys and a screen reader use. */
   slider?: { label: string; valueText: (time: number) => string } | null;
   className?: string;
@@ -104,6 +131,7 @@ function TimeStrip(props: TimeStripProps) {
     wind,
     under,
     gutter,
+    title,
     slider = null,
     className,
   } = props;
@@ -112,6 +140,7 @@ function TimeStrip(props: TimeStripProps) {
 
   const scroller = useRef<HTMLDivElement>(null);
   const words = useRef<HTMLSpanElement>(null);
+  const ring = useRef<HTMLElement>(null);
   const [view, setView] = useState(0);
   useLayoutEffect(() => {
     const el = scroller.current;
@@ -132,20 +161,52 @@ function TimeStrip(props: TimeStripProps) {
     [given, first, last],
   );
   const a0 = line.at(first);
-  const hourPx = hourWidth(view);
-  const pad = view / 2;
-  const width = Math.ceil(((line.at(last) - a0) / HOUR) * hourPx + view);
+  const titled = title !== undefined;
+  const rows = !!under;
+  const hours = (line.at(last) - a0) / HOUR;
+  const { hourPx, lead, width, scale } = useMemo(() => {
+    if (!titled) {
+      const hourPx = hourWidth(view);
+      return {
+        hourPx,
+        lead: view / 2,
+        width: Math.ceil(hours * hourPx + view),
+        scale: 1,
+      };
+    }
+    const hour = rows ? hourWidth(view) : blockWidth(view);
+    return spread(
+      view,
+      hours,
+      hour,
+      rows ? KEY_ROOM : INSET + hour / 2,
+      INSET + hour / 2,
+    );
+  }, [titled, rows, view, hours]);
   /** A time's place along the content, in pixels. */
   const x = useMemo(
-    () => (time: number) => pad + ((line.at(time) - a0) / HOUR) * hourPx,
-    [line, a0, pad, hourPx],
+    () => (time: number) => lead + ((line.at(time) - a0) / HOUR) * hourPx,
+    [line, a0, lead, hourPx],
   );
   /** The scroll that puts a time under the playhead, and the time under it at a scroll. */
-  const scrollFor = (time: number) => ((line.at(time) - a0) / HOUR) * hourPx;
+  const hourScroll = hourPx * scale;
+  const scrollFor = (time: number) =>
+    ((line.at(time) - a0) / HOUR) * hourScroll;
   const timeAt = (scroll: number) =>
-    line.time(a0 + (Math.max(0, scroll) / hourPx) * HOUR);
-  const geo = useRef({ scrollFor, timeAt, stops });
-  geo.current = { scrollFor, timeAt, stops };
+    line.time(a0 + (Math.max(0, scroll) / hourScroll) * HOUR);
+  /** Where the playhead stands along the content at a scroll. */
+  const headAt = (scroll: number) =>
+    titled ? lead + scroll / scale : scroll + view / 2;
+  /** A stop's block under a title: from halfway to the stop before to halfway to the one after. */
+  const blockAt = (i: number) => {
+    const here = x(stops[i]);
+    const before = i > 0 ? (here - x(stops[i - 1])) / 2 : hourPx / 2;
+    const after =
+      i < stops.length - 1 ? (x(stops[i + 1]) - here) / 2 : hourPx / 2;
+    return { left: here - before, width: before + after };
+  };
+  const geo = useRef({ scrollFor, timeAt, headAt, blockAt, stops });
+  geo.current = { scrollFor, timeAt, headAt, blockAt, stops };
 
   /* ---- the strip's motion ---- */
 
@@ -183,18 +244,27 @@ function TimeStrip(props: TimeStripProps) {
   });
 
   /**
-   * The words over the playhead, written without a render; and where the
-   * playhead stands along the content, for the figures the words would half
-   * cover to fade out under them (scrub.css).
+   * Where the playhead stands along the content, for the figures its words
+   * would half cover to fade out under them (scrub.css), and under a title for
+   * the ring round the chosen hour's block.
    */
+  const stand = (strip: HTMLDivElement) => {
+    const s = strip.scrollLeft;
+    const at = geo.current.headAt(s);
+    const view = strip.parentElement!;
+    view.style.setProperty("--ts-at", String(Math.round(at)));
+    if (titled) view.style.setProperty("--ts-head", `${(at - s).toFixed(1)}px`);
+    const { stops, timeAt, blockAt } = geo.current;
+    if (!ring.current || !stops.length) return;
+    const { left, width } = blockAt(nearestIndex(stops, timeAt(s)));
+    ring.current.style.left = `${left}px`;
+    ring.current.style.width = `${width}px`;
+  };
+  /** The words over the playhead, written without a render. */
   const say = (time: number) => {
     const el = words.current;
     const strip = scroller.current;
-    if (el && strip)
-      strip.parentElement!.style.setProperty(
-        "--ts-at",
-        String(Math.round(strip.scrollLeft + strip.clientWidth / 2)),
-      );
+    if (el && strip) stand(strip);
     const text = latest.current.readout?.(time) ?? "";
     if (!el || text === motion.current.shown) return;
     motion.current.shown = text;
@@ -270,8 +340,8 @@ function TimeStrip(props: TimeStripProps) {
     const { stops, timeAt } = geo.current;
     glide(nearestIndex(stops, timeAt(el.scrollLeft)));
   };
-  const glideRef = useRef({ glide, settle, watchSteer });
-  glideRef.current = { glide, settle, watchSteer };
+  const glideRef = useRef({ glide, settle, watchSteer, stand });
+  glideRef.current = { glide, settle, watchSteer, stand };
 
   useEffect(() => {
     const el = scroller.current;
@@ -282,10 +352,7 @@ function TimeStrip(props: TimeStripProps) {
       const s = el.scrollLeft;
       // Where the playhead stands, through a glide of its own too: the
       // figures under the words fade by it (scrub.css).
-      el.parentElement!.style.setProperty(
-        "--ts-at",
-        String(Math.round(s + el.clientWidth / 2)),
-      );
+      glideRef.current.stand(el);
       if (m.steer !== null) {
         // A glide of its own: the words already say where it is going.
         if (Math.abs(s - m.steer) > 1) {
@@ -362,7 +429,7 @@ function TimeStrip(props: TimeStripProps) {
   // little behind, is not chosen again; nor is anything while the rider's
   // finger is on it, since the page will have the hour the rider leaves.
   // A new size, a new forecast or a new timeline is a new layout.
-  const laid = useMemo(() => ({}), [view, line, stops]);
+  const laid = useMemo(() => ({}), [view, line, stops, titled, rows]);
   useLayoutEffect(() => {
     const el = scroller.current;
     const m = motion.current;
@@ -443,8 +510,8 @@ function TimeStrip(props: TimeStripProps) {
     }
     const el = event.currentTarget;
     const box = el.getBoundingClientRect();
-    const scroll = el.scrollLeft + (event.clientX - box.left - box.width / 2);
-    glide(nearestIndex(stops, timeAt(scroll)));
+    const across = el.scrollLeft + event.clientX - box.left - lead;
+    glide(nearestIndex(stops, timeAt(across * scale)));
   };
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const from = motion.current.at < 0 ? at : motion.current.at;
@@ -478,28 +545,36 @@ function TimeStrip(props: TimeStripProps) {
   const content = useMemo(() => {
     if (!view) return null;
     const nowX = now >= first && now <= last ? x(now) : null;
-    const lineH = under ? UNDER_H : STRIP_H;
+    const lineH = under ? UNDER_H : titled ? TITLED_H : STRIP_H;
+    const blocks = titled && !under;
     // The wind's colours from stop to stop, running into one another as the
     // wind does, and into the night's dark where it has none.
-    const band = wind
-      ? `linear-gradient(to right, ${stops
-          .map(
-            (time, i) =>
-              `${
-                wind[i] === null || wind[i] === undefined
-                  ? "var(--strip-wind-night)"
-                  : windCss(wind[i]!)
-              } ${(x(time) - x(first)).toFixed(1)}px`,
-          )
-          .join(", ")})`
-      : null;
+    const band =
+      wind && !blocks
+        ? `linear-gradient(to right, ${stops
+            .map(
+              (time, i) =>
+                `${
+                  wind[i] === null || wind[i] === undefined
+                    ? "var(--strip-wind-night)"
+                    : windCss(wind[i]!)
+                } ${(x(time) - x(first)).toFixed(1)}px`,
+            )
+            .join(", ")})`
+        : null;
     return (
-      <div className="ts-content" style={{ width }}>
+      // A forecast's rows and the bare hours are two strips with ends of their
+      // own: the one is drawn in the other's place, not stretched into it.
+      <div
+        key={under ? "rows" : "hours"}
+        className="ts-content"
+        style={{ width }}
+      >
         <div className="ts-line" style={{ height: lineH }}>
           {/* The day, lit from the forecast's first hour to its last, and the
             night's stretches dark over it; or the wind's own colours.
             Neither over a forecast's rows, which say as much themselves. */}
-          {!under && (
+          {!under && !blocks && (
             <i
               className={band ? "ts-wind" : "ts-day"}
               style={{
@@ -510,8 +585,39 @@ function TimeStrip(props: TimeStripProps) {
               data-strip-wind={band ? "" : undefined}
             />
           )}
+          {/* Under a title, a block for each stop. */}
+          {blocks && (
+            <div
+              className="ts-blocks"
+              style={{ height: BLOCK_H }}
+              data-strip-wind=""
+            >
+              {stops.map((time, i) => {
+                const { left, width } = blockAt(i);
+                const knots = wind?.[i] ?? null;
+                return (
+                  <i
+                    key={time}
+                    className={
+                      time < now - HOUR / 2 ? "ts-block is-past" : "ts-block"
+                    }
+                    style={{
+                      left,
+                      width: width - 2,
+                      background: knots === null ? undefined : windCss(knots),
+                    }}
+                    data-block={knots === null ? "dark" : "wind"}
+                  />
+                );
+              })}
+              {/* The ring slides with the blocks, and steps from one to the
+                next as the time does (`stand`). */}
+              <i ref={ring} className="ts-ring" />
+            </div>
+          )}
           {!band &&
             !under &&
+            !blocks &&
             nights?.map((night) => {
               const from = x(Math.max(first, night.from));
               const to = x(Math.min(last, night.to));
@@ -545,15 +651,19 @@ function TimeStrip(props: TimeStripProps) {
             })}
           </svg>
           {/* Past either end the strip is bare, and says why. */}
-          <span className="ts-end is-first" style={{ left: x(first) }}>
-            Forecast starts
-          </span>
-          <span className="ts-end is-last" style={{ left: x(last) }}>
-            Forecast ends
-          </span>
+          {!titled && (
+            <>
+              <span className="ts-end is-first" style={{ left: x(first) }}>
+                Forecast starts
+              </span>
+              <span className="ts-end is-last" style={{ left: x(last) }}>
+                Forecast ends
+              </span>
+            </>
+          )}
           {/* The hours gone, faded from the forecast's first to now, and now
             itself: a red line the strip's height. */}
-          {now > first && (
+          {now > first && !blocks && (
             <i
               className="ts-past"
               style={{
@@ -572,7 +682,10 @@ function TimeStrip(props: TimeStripProps) {
           )}
           <div
             className="ts-figures"
-            style={{ top: (lineH - FIGURE_H) / 2, height: FIGURE_H }}
+            style={{
+              top: blocks ? BLOCK_H + 4 : (lineH - FIGURE_H) / 2,
+              height: FIGURE_H,
+            }}
             aria-hidden="true"
           >
             {marks.map((mark) =>
@@ -594,22 +707,41 @@ function TimeStrip(props: TimeStripProps) {
             )}
           </div>
           {stops.map((time) => (
-            <i key={time} className="ts-stop" style={{ left: x(time) }} />
+            <i
+              key={time}
+              className="ts-stop"
+              style={{ left: scrollFor(time) + view / 2 }}
+            />
           ))}
         </div>
         {under?.({ x, width, hourPx, marks })}
       </div>
     );
-  }, [x, marks, stops, nights, wind, under, now, first, last, width, view]);
+  }, [
+    x,
+    marks,
+    stops,
+    nights,
+    wind,
+    under,
+    now,
+    first,
+    last,
+    width,
+    view,
+    titled,
+    hourScroll,
+  ]);
 
   const time = stops[Math.max(0, Math.min(stops.length - 1, at))] ?? now;
   return (
     <div
-      className={`time-strip${under ? " has-under" : ""}${wind ? " has-wind" : ""}${className ? ` ${className}` : ""}`}
+      className={`time-strip${titled ? " is-titled" : ""}${under ? " has-under" : ""}${wind ? " has-wind" : ""}${className ? ` ${className}` : ""}`}
       style={
         {
           "--ts-hour": `${hourPx}px`,
-          "--ts-line": `${under ? UNDER_H : STRIP_H}px`,
+          "--ts-line": `${under ? UNDER_H : titled ? TITLED_H : STRIP_H}px`,
+          "--ts-block": `${BLOCK_H}px`,
           "--ts-first": Math.round(x(first)),
         } as CSSProperties
       }
@@ -618,6 +750,17 @@ function TimeStrip(props: TimeStripProps) {
         view ? Math.round((view / hourPx) * 10) / 10 : undefined
       }
     >
+      {titled && (
+        <div className="ts-title">
+          <b
+            ref={words}
+            className="ts-moment"
+            data-hour-when
+            aria-hidden="true"
+          />
+          {title}
+        </div>
+      )}
       <div className="ts-view">
         <div
           ref={scroller}
@@ -647,8 +790,8 @@ function TimeStrip(props: TimeStripProps) {
           {content}
         </div>
         {gutter}
-        <span className="ts-head" aria-hidden="true" />
-        {readout && (
+        {(!titled || rows) && <span className="ts-head" aria-hidden="true" />}
+        {readout && !titled && (
           <span
             ref={words}
             className="ts-when"

@@ -161,22 +161,27 @@ test("Layers is a sheet of the map's colours, the chart's models and its layers,
   await expect(sheet.locator("h3")).toHaveCount(0);
   const group = (name: string) =>
     sheet.getByRole("group", { name, exact: true });
-  await expect(group("Map colours").getByRole("button")).toHaveText([
+  await expect(group("Colour the sea by").getByRole("button")).toHaveText([
+    "Off",
     "Wind",
     "Waves",
     "Weather",
     "Tide",
-    "Off",
   ]);
+  // Each is a picture of its colours, four of them over its name.
+  await expect(
+    sheet.locator('[data-field-picture="wind"] i').first(),
+  ).toBeVisible();
+  await expect(sheet.locator("[data-field-picture] i")).toHaveCount(16);
   const rows = sheet.locator("[data-layers-row]");
   const names = [
-    /^Wind model/,
-    /^Satellite photo/,
+    /^Measured wind/,
+    /^Currents/,
+    /^Depths/,
     "Moving wind lines",
-    "Live wind",
-    "Currents",
-    "Depths",
     "Compass round your spot",
+    /^Satellite photo/,
+    /^Wind model/,
     "Zoom",
   ];
   await expect(rows).toHaveText(names);
@@ -195,22 +200,23 @@ test("Layers is a sheet of the map's colours, the chart's models and its layers,
     "GFS",
   ]);
   await expect(layerChoice(page, "Wind model")).toHaveValue("ecmwf");
+  const modelRow = sheet.locator('[data-layers-row="model"]');
   // The stars' model is said only where it is not the chart's.
-  await expect(rows.first()).toContainText("Your stars use HARMONIE");
+  await expect(modelRow).toContainText("Your stars use HARMONIE");
   await layerChoice(page, "Wind model").selectOption("harmonie");
-  await expect(rows.first().locator("[data-choice-value]")).toHaveText(
-    "HARMONIE",
-  );
-  await expect(rows.first()).not.toContainText("Your stars");
+  await expect(modelRow.locator("[data-choice-value]")).toHaveText("HARMONIE");
+  await expect(modelRow).not.toContainText("Your stars");
   await layerChoice(page, "Wind model").selectOption("ecmwf");
   // The wave model is the Waves colours' alone: no row for it without them.
   await expect(layerChoice(page, "Wave model")).toHaveCount(0);
-  await group("Map colours").getByRole("button", { name: "Waves" }).click();
+  await group("Colour the sea by")
+    .getByRole("button", { name: "Waves" })
+    .click();
   await expect(layerChoice(page, "Wave model").locator("option")).toHaveText([
     "ECMWF",
     "Irish Shelf SWAN",
   ]);
-  await expect(rows.nth(1)).toContainText("Wave model");
+  await expect(rows.nth(7)).toContainText("Wave model");
   // The backdrop leaves the map unblurred.
   const backdrop = await sheet.evaluate((dialog) => {
     const style = getComputedStyle(dialog, "::backdrop");
@@ -219,21 +225,23 @@ test("Layers is a sheet of the map's colours, the chart's models and its layers,
   expect(backdrop).toEqual(["rgba(0, 0, 0, 0)", "none"]);
 
   // The map's colours: Wind, with its legend over the foot.
-  await group("Map colours").getByRole("button", { name: "Wind" }).click();
+  await group("Colour the sea by")
+    .getByRole("button", { name: "Wind" })
+    .click();
   await expect(page.locator(".chart-legend [data-map-legend]")).toHaveAttribute(
     "data-map-legend",
     "wind",
   );
   // Off: no legend.
-  await group("Map colours").getByRole("button", { name: "Off" }).click();
+  await group("Colour the sea by").getByRole("button", { name: "Off" }).click();
   await expect(page.locator(".chart-legend")).toHaveCount(0);
   // The layers: the particles on at first, the loupe off; each switches.
   await expect(layerTile(page, "Moving wind lines")).toHaveAttribute(
     "aria-checked",
     "true",
   );
-  await layerTile(page, "Live wind").click();
-  await expect(layerTile(page, "Live wind")).toHaveAttribute(
+  await layerTile(page, "Measured wind").click();
+  await expect(layerTile(page, "Measured wind")).toHaveAttribute(
     "aria-checked",
     "true",
   );
@@ -271,12 +279,12 @@ test("Layers is a sheet of the map's colours, the chart's models and its layers,
   // What was switched is kept.
   await page.reload();
   await openLayers(page);
-  await expect(layerTile(page, "Live wind")).toHaveAttribute(
+  await expect(layerTile(page, "Measured wind")).toHaveAttribute(
     "aria-checked",
     "true",
   );
   await expect(
-    group("Map colours").getByRole("button", { name: "Off" }),
+    group("Colour the sea by").getByRole("button", { name: "Off" }),
   ).toHaveAttribute("aria-pressed", "true");
 });
 

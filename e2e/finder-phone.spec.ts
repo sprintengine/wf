@@ -220,9 +220,9 @@ test("a phone's full chart is the menu's alone, and the menu leads back to the f
   ).toBeVisible();
   for (const name of ["Search spots", "List", "Site menu"])
     await expect(tools(page).getByRole("button", { name })).toBeVisible();
-  await expect(tools(page).getByRole("button", { name: "Layers" })).toHaveCount(
-    0,
-  );
+  await expect(
+    tools(page).getByRole("button", { name: "On the map" }),
+  ).toHaveCount(0);
   await expect(tools(page).getByText("Chart", { exact: true })).toHaveCount(0);
   await tools(page).getByRole("button", { name: "Site menu" }).tap();
   await expect(
@@ -238,16 +238,15 @@ test("a phone's full chart is the menu's alone, and the menu leads back to the f
   await expect(bar).toBeHidden();
   await expect(page.locator("[data-view-switch]:visible")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Zoom in" })).toHaveCount(0);
-  for (const name of ["Search spots", "Layers", "Site menu"])
+  for (const name of ["Search spots", "On the map", "Site menu"])
     await expect(tools(page).getByRole("button", { name })).toBeVisible();
-  // The chart's spots are rings, not the map's pills and beads (2026-11-14).
+  // From far out the chart has a label for each county, and none of the map's
+  // pills and beads (2026-11-14, 2026-12-27).
   await expect(page.locator(".spot-marker")).toHaveCount(149);
   await expect(page.locator(".spot-marker.pending")).toHaveCount(0, {
     timeout: 30000,
   });
-  await expect(
-    page.locator(".spot-marker .lt-ring:visible").first(),
-  ).toBeVisible();
+  await expect(page.locator(".county:visible").first()).toBeVisible();
   await expect(page.locator(".spot-marker.lt-pilled")).toHaveCount(0);
   await expect(page.locator(".spot-marker.lt-bead")).toHaveCount(0);
   // The menu's Spot finder takes the rider back to the finder.
@@ -256,9 +255,9 @@ test("a phone's full chart is the menu's alone, and the menu leads back to the f
   await expect(page).toHaveURL(/\/$/);
   await expect(page.locator('.workspace[data-chart="full"]')).toHaveCount(0);
   await expect(switchTo(page, "List")).toBeVisible();
-  await expect(tools(page).getByRole("button", { name: "Layers" })).toHaveCount(
-    0,
-  );
+  await expect(
+    tools(page).getByRole("button", { name: "On the map" }),
+  ).toHaveCount(0);
   // A link to a spot on the chart, from elsewhere, opens the spot's own page.
   await page.goto("/?spot=keel");
   await expect(page).toHaveURL(/\/spot\/keel/);

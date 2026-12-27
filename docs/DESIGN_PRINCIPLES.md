@@ -1172,6 +1172,23 @@ tide off a card.
   its round buttons stand over the card. This replaces the small peek beside
   the pill.
 
+**2026-12-27 — From far out the chart has a label for each county.** A hundred
+and fifty rings said that there are many spots. One pill a county says where it
+is good: the most stars any of its spots has, its name, the wind across them
+and the way it blows. No label stands on another. One with no room is its stars
+alone. A press flies to the coast, where every spot has its own ring. Currents
+and depths are drawn there too, not before.
+
+**2026-12-27 — The chart's time runs from edge to edge.** This replaces the
+playhead in the middle, and the bare ends it left, on the chart. The hour is in
+words at the left, and under it is a block for each hour in its wind's colour,
+the chosen one ringed. A chosen place's name stands beside the hour. The
+finder's strip beside its map keeps its playhead.
+
+**2026-12-27 — What is on the map is chosen by its picture.** The panel is "On
+the map", not "Layers". The four fields are four pictures of their own colours.
+Each switch says where it draws. The wind at the stations is "Measured wind".
+
 ## Still open
 
 - **Preflight.** Tailwind's reset stays out (D3). Tried on 2026-09-22 with the

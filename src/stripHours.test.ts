@@ -6,6 +6,8 @@ import {
   dayAway,
   hourWidth,
   hourWords,
+  momentWords,
+  spread,
   nearestIndex,
   notches,
 } from "./stripHours";
@@ -109,5 +111,34 @@ describe("nearestIndex and dayAway", () => {
     expect(dayAway(times, 8, -1)).toBe(3);
     expect(dayAway(times, 9, 1)).toBe(9);
     expect(dayAway(times, 0, -1)).toBe(0);
+  });
+});
+
+describe("momentWords", () => {
+  it("names today and tomorrow, then the day and its date, to ten minutes", () => {
+    const now = MIDNIGHT + 13 * HOUR;
+    expect(momentWords(MIDNIGHT + 16 * HOUR, now)).toBe("Today, 16:00");
+    expect(momentWords(MIDNIGHT + 16.3 * HOUR, now)).toBe("Today, 16:20");
+    expect(momentWords(MIDNIGHT + 33 * HOUR, now)).toBe("Tomorrow, 09:00");
+    expect(momentWords(MIDNIGHT + 57 * HOUR, now)).toMatch(
+      /^Tue \d{1,2}, 09:00$/,
+    );
+  });
+});
+
+describe("spread", () => {
+  it("lays the hours from edge to edge, the scroll running the whole of them", () => {
+    const { hourPx, lead, width, scale } = spread(400, 100, 30, 27, 27);
+    expect([hourPx, lead, width]).toEqual([30, 27, 3054]);
+    // Scrolled to the end, the last hour is at the right, its trail clear.
+    const scroll = 100 * hourPx * scale;
+    expect(scroll).toBeCloseTo(width - 400);
+    expect(lead + 100 * hourPx - scroll).toBeCloseTo(400 - 27);
+  });
+  it("widens the hours of a short forecast, so there is always room to scroll", () => {
+    const { hourPx, width, scale } = spread(1000, 10, 30, 27, 27);
+    expect(hourPx).toBeGreaterThan(30);
+    expect(width).toBe(1500);
+    expect(scale).toBeGreaterThan(0.3);
   });
 });

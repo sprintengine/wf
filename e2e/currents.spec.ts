@@ -29,7 +29,7 @@ test("the currents layer is off at first and nothing of it is loaded", async ({
 }) => {
   const asked = watch(page);
   await page.goto("/?map");
-  await expect(page.locator(".spot-marker").first()).toBeVisible({
+  await expect(page.locator(".county").first()).toBeVisible({
     timeout: 30000,
   });
   const panel = await layers(page);
@@ -48,7 +48,7 @@ test("turned on, it reads the run and keeps the rider's choice", async ({
   page.on("pageerror", (error) => errors.push(error.message));
   const asked = watch(page);
   await page.goto("/?map");
-  await expect(page.locator(".spot-marker").first()).toBeVisible({
+  await expect(page.locator(".county").first()).toBeVisible({
     timeout: 30000,
   });
   const panel = await layers(page);
@@ -58,7 +58,9 @@ test("turned on, it reads the run and keeps the rider's choice", async ({
     "true",
   );
   // Nothing it cannot draw, so nothing said beside it.
-  await expect(panel.locator('[data-layer-note="currents"]')).toHaveCount(0);
+  await expect(panel.locator('[data-layer-note="currents"]')).toHaveText(
+    "Drawn when you zoom in to a bay",
+  );
   await expect
     .poll(
       () => asked.filter((path) => /frames\/\d{3}\.json$/.test(path)).length,
@@ -95,7 +97,7 @@ test("with no current forecast published the page still works, and says so", asy
     ),
   );
   await page.goto("/?map");
-  await expect(page.locator(".spot-marker").first()).toBeVisible({
+  await expect(page.locator(".county").first()).toBeVisible({
     timeout: 30000,
   });
   const panel = await layers(page);

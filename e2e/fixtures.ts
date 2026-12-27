@@ -82,29 +82,36 @@ export const stripTable = (page: Page) =>
   page.locator(".scrub [data-strip-table]");
 
 /**
- * The scrub bar's strip with no place chosen: its hours are coloured with the
- * wind of the spots the chart shows, and dark where that wind has none, which
- * is the night (src/TimeStrip.tsx `wind`).
+ * The scrub bar's hours with no place chosen: a block for each in the colour
+ * of the wind of the spots the chart shows, and dark where that wind has
+ * none, which is the night (src/TimeStrip.tsx `title`).
  */
 export const stripWind = (page: Page) =>
   page.locator(".scrub [data-strip-wind]");
 
 /**
- * The stops along that band, each with its place along the strip's content
- * in pixels and whether it is the night's dark.
+ * Those blocks, each with its left end's place along the strip's content in
+ * pixels and whether it is the night's dark.
  */
 export const stripWindStops = (page: Page) =>
-  stripWind(page).evaluate((band: HTMLElement) => {
-    const left = parseFloat(band.style.left);
-    const stops = (band.getAttribute("style") ?? "")
-      .replace(/^.*linear-gradient\(to right, /, "")
-      .split(/px(?:, |\))/)
-      .filter((stop) => / -?[\d.]+$/.test(stop));
-    return stops.map((stop) => ({
-      x: left + parseFloat(/ (-?[\d.]+)$/.exec(stop)![1]),
-      night: /^var\(--strip-[a-z-]*night\)/.test(stop),
-    }));
-  });
+  stripWind(page)
+    .locator("[data-block]")
+    .evaluateAll((blocks) =>
+      blocks.map((block) => ({
+        x: parseFloat((block as HTMLElement).style.left),
+        night: block.getAttribute("data-block") === "dark",
+      })),
+    );
+
+/**
+ * The chart from far out has a label for each county and no spot's ring
+ * (force5/src/countyLabels.ts): press one, and wait for its spots.
+ */
+export async function openCounty(page: Page, name: string) {
+  await page.locator(`.county[data-county="${name}"]`).click();
+  await expect(page.locator(".map-canvas.z-lo")).toHaveCount(0);
+  await steadyFrames(page);
+}
 
 /** One row of the chosen place's forecast: "stars", "wind", "gust", "sea" and so on. */
 export const stripRow = (page: Page, row: string) =>
@@ -396,11 +403,11 @@ export async function openMenu(page: Page) {
 export const layersButton = (page: Page) =>
   page
     .locator("[data-chart-tools]")
-    .getByRole("button", { name: "Layers", exact: true });
+    .getByRole("button", { name: "On the map", exact: true });
 
 /** The chart's Layers sheet (src/LayersSheet.tsx), while it is open. */
 export const layersSheet = (page: Page) =>
-  page.getByRole("dialog", { name: "Layers", exact: true });
+  page.getByRole("dialog", { name: "On the map", exact: true });
 
 /** Open the Layers sheet, from the Layers button, if it is not open. */
 export async function openLayers(page: Page) {
@@ -514,7 +521,7 @@ export const fieldChip = (page: Page, name: FieldName) =>
 /** The map's colours in the full chart's Layers sheet: a field, or Off. */
 export const fieldChoice = (page: Page, name: FieldName | "Off") =>
   layersSheet(page)
-    .getByRole("group", { name: "Map colours", exact: true })
+    .getByRole("group", { name: "Colour the sea by", exact: true })
     .getByRole("button", { name, exact: true });
 
 /**

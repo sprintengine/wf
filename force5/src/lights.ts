@@ -196,13 +196,8 @@ const MANAGED = [
   "ws5",
 ];
 
-/**
- * Half what a full ring takes on the chart, a little clear: from the national
- * zoom, where it is a size up (src/map.css) and its arrow needs room beside
- * the next one, and closer in.
- */
-const FAR_REACH = 15;
-const NEAR_REACH = 10;
+/** Half what a full ring takes on the chart, a little clear. */
+const RING_REACH = 10;
 /** Half a ring as it is drawn, for what must not stand on it. */
 const RING_HALF = 9;
 /** How long a frame of a move may spend making the lights' pictures. */
@@ -472,7 +467,7 @@ export function createLights(
   /** The dock's room at the map's foot (`foot`). */
   let footRoom = 0;
   /**
-   * The Live wind layer's readings beside the list (./readingPills.ts): a
+   * The Measured wind layer's readings beside the list (./readingPills.ts): a
    * pill has the place, and so do the map's names and a reading kept before
    * it, so nothing stands on anything; one the map's edge or the dock would
    * cut is not shown. Read again whenever the map rests, as the readings
@@ -487,12 +482,20 @@ export function createLights(
     const beside = pillMode.kind === "cards";
     const taken = beside ? [...pillBoxes, ...names()] : [...pillBoxes];
     if (pillMode.kind === "rings") {
+      // From far out the counties' labels stand for the rings.
       const far = box.classList.contains("z-lo");
+      if (far)
+        for (const label of box.querySelectorAll(".county:not(.is-out)")) {
+          const r = label.getBoundingClientRect();
+          taken.push({
+            l: r.left - frame.left,
+            t: r.top - frame.top,
+            r: r.right - frame.left,
+            b: r.bottom - frame.top,
+          });
+        }
       for (const { el, x, y } of entries.values())
-        if (
-          !isThin(el) &&
-          (!far || el.matches(".s1, .s2, .s3, .s4, .s5, .sel"))
-        )
+        if (!isThin(el) && (!far || el.matches(".sel")))
           taken.push({
             l: x - RING_HALF,
             t: y - RING_HALF,
@@ -548,29 +551,21 @@ export function createLights(
   /**
    * A crowded coast on the full chart: a ring that would stand on a better one
    * steps down to a dot of its own colour (./lightHit `thinLights`), the open
-   * spot's never. From the national zoom only the rated have a full ring to
-   * lose: the rest are dots already (src/map.css). Closer in, every spot has
-   * one, and a dashed ring with no stars gives way to a rated one beside it.
+   * spot's never, and a dashed ring with no stars gives way to a rated one
+   * beside it.
    */
   const thinRings = () => {
-    const far = map.getContainer().classList.contains("z-lo");
-    const reach = far ? FAR_REACH : NEAR_REACH;
     const thin =
       pillMode.kind === "rings"
         ? thinLights(
-            [...entries]
-              .filter(
-                ([, { el }]) =>
-                  !far || el.matches(".s1, .s2, .s3, .s4, .s5, .sel"),
-              )
-              .map(([id, { el, x, y }]) => ({
-                id,
-                x,
-                y,
-                halfW: reach,
-                halfH: reach,
-                rank: ringRank(el),
-              })),
+            [...entries].map(([id, { el, x, y }]) => ({
+              id,
+              x,
+              y,
+              halfW: RING_REACH,
+              halfH: RING_REACH,
+              rank: ringRank(el),
+            })),
           )
         : new Set<string>();
     for (const [id, entry] of entries) {

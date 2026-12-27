@@ -26,7 +26,7 @@ const strip = (page: Page) => page.locator(".scrub .sb-strip");
 /** The chart up, its foot the time alone. */
 async function barUp(page: Page) {
   await expect(scrubBar(page)).toBeVisible({ timeout: 30000 });
-  await expect(strip(page).locator(".ts-past")).toHaveCount(1, {
+  await expect(strip(page).locator(".ts-now")).toHaveCount(1, {
     timeout: 30000,
   });
 }
@@ -48,14 +48,15 @@ const nowAt = (page: Page) =>
     .locator(".ts-now[data-now]")
     .evaluate((line) => parseFloat((line as HTMLElement).style.left));
 
-/**
- * Where the playhead stands along the strip's drawing: it stands still in
- * the middle of the strip, and the drawing scrolls under it.
- */
+/** Where the playhead stands along the strip's drawing, as it scrolls under it. */
 const headAt = (page: Page) =>
   strip(page)
     .locator(".ts-scroll")
-    .evaluate((el) => el.scrollLeft + el.clientWidth / 2);
+    .evaluate(
+      (el) =>
+        el.scrollLeft +
+        parseFloat(el.parentElement!.style.getPropertyValue("--ts-head")),
+    );
 
 /** The playhead on a column of the strip, and where it stands there. */
 async function headOn(page: Page, at: number) {
@@ -82,8 +83,11 @@ test("the strip opens on now and fades the hours gone, whatever is selected", as
   await barUp(page);
   const columns = stripAt(now);
   const slider = timeSlider(page);
-  const opening = Number(await slider.inputValue());
-  expect(Math.abs(columns[opening].time - now)).toBeLessThanOrEqual(90 * 60000);
+  await expect
+    .poll(async () =>
+      Math.abs(columns[Number(await slider.inputValue())].time - now),
+    )
+    .toBeLessThanOrEqual(90 * 60000);
   // Faded from the forecast's first hour to the line at now.
   const fadedToNow = async () => {
     const end = (await pastEnd(page))!;
@@ -127,8 +131,8 @@ test("at night the strip opens on the hour now, a night column of its own", asyn
   await barUp(page);
   const at = await slider.inputValue();
   expect(stripAt(night)[Number(at)].time).toBe(night);
-  // The hour is read out over the playhead.
-  await expect(barWhen(page)).toHaveText("Sun 13 22:00");
+  // The hour is read out over the hours.
+  await expect(barWhen(page)).toHaveText("Today, 22:00");
   // And the playhead stands in the night's dark.
   const x = await headAt(page);
   // Once the spots are rated, some of the strip is the day's wind, and the

@@ -1,24 +1,23 @@
 /**
- * The full chart's foot: one slim line the full width of the map that moves
- * the chart's time, and nothing else (the owner's ruling of 2026-11-28: the
- * chart is the chart alone). The hour in words stands on a playhead that
- * stays still in the middle, and the forecast's hours slide under it; the
- * day is lit, the night dark, the hours gone faded, and now is a red line.
+ * The full chart's foot: a bar from one edge of the screen to the other
+ * that moves the chart's time, and nothing else (the owner's ruling of
+ * 2026-11-28: the chart is the chart alone). The hour in words heads it, and
+ * under that is a block for each hour in its wind's colour, the chosen one
+ * ringed, the hours gone faded, and now a red line.
  *
  * With a spot or a point chosen on the chart (`place`), the bar is that
- * place's forecast too: its name on a small tag over the bar's left end,
- * with a button that lets it go, and under the hours a column for every third hour
- * with its stars, wind, sea, sky and tide (src/StripTable.tsx), sliding with
- * them. A point off a spot has the wind alone.
+ * place's forecast too: its name beside the hour, with a button that lets it
+ * go, and under the hours a column for every third hour with its stars, wind,
+ * sea, sky and tide (src/StripTable.tsx), sliding with them. A point off a
+ * spot has the wind alone.
  *
- * The strip is the shared strip of hours (src/TimeStrip.tsx): about sixteen
- * hours across a phone and two days or so across a desk's screen, never a
- * week squeezed in, a notch for every hour, every third hour's figure and
- * the day's name where a day begins. A finger drags the whole forecast under the
- * playhead, one to one and on with the platform's own momentum, and it comes
- * to rest on one of the forecast's hours: the one the map draws. A mouse
- * drags it too, a wheel or a trackpad turns it, and a tap or a click on an
- * hour glides there. The keys step whole hours (Left and Right) and days
+ * The strip is the shared strip of hours (src/TimeStrip.tsx): about half a
+ * day across a phone and a day and a half across a desk's screen, never a
+ * week squeezed in, every third hour's figure and the day's name where a day
+ * begins. A finger drags the forecast along with the platform's own momentum,
+ * and it comes to rest on one of the forecast's hours: the one the map draws.
+ * A mouse drags it too, a wheel or a trackpad turns it, and a tap or a click
+ * on an hour chooses it. The keys step whole hours (Left and Right) and days
  * (with Shift, or Page Up and Page Down).
  *
  * With the hours after dark hidden (Settings, shared/web/afterDark.ts) the
@@ -46,16 +45,14 @@ import { arrowsFree, hourStep } from "./hourKeys";
 import { daylightOn } from "./ratings";
 import { afterDark, fold, keptShares } from "../shared/web/afterDark";
 import {
-  clock,
-  dayShort,
   dayStep,
-  irishDate,
   shownAt,
   shownColumns,
   stripDays,
   timeSpoken,
   type StripColumn,
 } from "./strip";
+import { momentWords } from "./stripHours";
 import TimeStrip from "./TimeStrip";
 import type { NightHours } from "../force5/src/prefs";
 
@@ -108,6 +105,29 @@ export default function ScrubBar({
     (g: StripGeometry) =>
       table ? <StripTable data={table} rows={rows} g={g} /> : null,
     [table, rows],
+  );
+  const readout = useCallback((time: number) => momentWords(time, now), [now]);
+  /** Beside the hour: whose forecast stands under it, or what its colours are of. */
+  const title = place ? (
+    <div className="sb-place" data-scrub-place>
+      {place.href ? (
+        <Link href={place.href}>{place.name}</Link>
+      ) : (
+        <span className="sb-name">{place.name}</span>
+      )}
+      {place.where && <span>{place.where}</span>}
+      <Button
+        variant="quiet"
+        size="sm"
+        icon
+        aria-label="Close"
+        onClick={place.onClose}
+      >
+        <X size={14} strokeWidth={1.75} aria-hidden="true" />
+      </Button>
+    </div>
+  ) : (
+    <span>Wind</span>
   );
   const stripAxis = useMemo(() => strip.map((c) => c.validTime), [strip]);
 
@@ -267,25 +287,6 @@ export default function ScrubBar({
           </Button>
         </div>
       )}
-      {place && (
-        <div className="sb-place" data-scrub-place>
-          {place.href ? (
-            <Link href={place.href}>{place.name}</Link>
-          ) : (
-            <b>{place.name}</b>
-          )}
-          {place.where && <span>{place.where}</span>}
-          <Button
-            variant="quiet"
-            size="sm"
-            icon
-            aria-label="Close"
-            onClick={place.onClose}
-          >
-            <X size={14} strokeWidth={1.75} aria-hidden="true" />
-          </Button>
-        </div>
-      )}
       <div className="sb-strip">
         <TimeStrip
           stops={stopTimes}
@@ -293,7 +294,8 @@ export default function ScrubBar({
           at={selected}
           now={now}
           onPick={pick}
-          readout={momentWords}
+          readout={readout}
+          title={title}
           nights={nights}
           wind={place ? undefined : stopWind}
           under={rows.length ? under : undefined}
@@ -333,10 +335,4 @@ export default function ScrubBar({
       />
     </div>
   );
-}
-
-/** "Wed 4 13:40": the playhead's moment, to the nearest ten minutes. */
-export function momentWords(time: number): string {
-  const rounded = Math.round(time / 600000) * 600000;
-  return `${dayShort(rounded)} ${Number(irishDate(rounded).slice(8))} ${clock(rounded)}`;
 }

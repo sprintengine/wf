@@ -37,10 +37,10 @@ describe("layerSwitches", () => {
     expect(
       layerSwitches(choices()).map((entry) => [entry.id, entry.name]),
     ).toEqual([
-      ["wind-particles", "Moving wind lines"],
-      ["live", "Live wind"],
+      ["live", "Measured wind"],
       ["currents", "Currents"],
       ["depths", "Depths"],
+      ["wind-particles", "Moving wind lines"],
       ["focus-loupe", "Compass round your spot"],
     ]);
   });
@@ -88,11 +88,11 @@ describe("layerSwitches", () => {
     });
   });
 
-  it("has the Live wind layer, off on the full chart until asked for", () => {
+  it("has the Measured wind layer, off on the full chart until asked for", () => {
     expect(LAYER_DEFAULTS.layers.live).toBe(false);
     const set = choices();
     const live = item(layerSwitches(set), "live");
-    expect([live.name, live.on]).toEqual(["Live wind", false]);
+    expect([live.name, live.on]).toEqual(["Measured wind", false]);
     live.press();
     expect(set.onLayersChange).toHaveBeenCalledWith({ ...LAYERS, live: true });
   });
@@ -110,7 +110,9 @@ describe("layerSwitches", () => {
 
   it("says what the currents cannot draw, while they are on", () => {
     const notes = { currents: "No currents at this hour" };
-    expect(item(layerSwitches(choices({ notes })), "currents").note).toBe(null);
+    expect(item(layerSwitches(choices({ notes })), "currents").note).toBe(
+      "Drawn when you zoom in to a bay",
+    );
     const on = choices({ layers: { ...LAYERS, currents: true }, notes });
     expect(item(layerSwitches(on), "currents").note).toBe(
       "No currents at this hour",

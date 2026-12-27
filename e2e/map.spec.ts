@@ -1,3 +1,4 @@
+import { momentWords } from "../src/stripHours";
 import {
   barWhen,
   chartModelStored,
@@ -21,10 +22,11 @@ import {
   type Page,
   layerChoice,
   layerTile,
+  openCounty,
 } from "./fixtures";
 import { SAMPLE_CLOCK, sampleStrip, stripAt } from "./columns";
 import { readSample } from "./sample";
-import { clock, dayShort, irishDate } from "../src/strip";
+import { clock } from "../src/strip";
 import { readFileSync } from "node:fs";
 
 const manifest = readSample("latest");
@@ -37,9 +39,8 @@ const BATHY_PATH = /BATHY_PATH = "([^"]+)"/.exec(
 )![1];
 const harmonie = readSample("harmonie");
 
-/** The words over the scrub bar's playhead for a column's time: "Sun 13 22:00". */
-const pillTime = (time: number) =>
-  `${dayShort(time)} ${Number(irishDate(time).slice(8))} ${clock(time)}`;
+/** The scrub bar's words for a column's time: "Today, 22:00". */
+const pillTime = (time: number) => momentWords(time, SAMPLE_CLOCK.getTime());
 
 /** The chosen spot's name in the scrub bar, a link to its page; none with nothing chosen. */
 const cardName = (page: Page) => chosenName(page);
@@ -120,7 +121,7 @@ test("the chart opens on paper: its round buttons, the lights and a flush scrub 
   await expect(
     tools.getByRole("button", { name: "Search spots" }),
   ).toBeVisible();
-  for (const name of ["Layers", "Site menu"])
+  for (const name of ["On the map", "Site menu"])
     await expect(tools.getByRole("button", { name })).toBeVisible();
   for (const box of ["[data-chart-tools] button", ".scrub"]) {
     const filter = await page
@@ -328,10 +329,9 @@ test("a click just off a light's ring chooses it, and the nearest light wins", a
   page,
 }) => {
   await openChart(page, 1440, 900, null);
-  // A step in, so that lights stand apart: over the whole of Ireland, above
-  // the scrub bar, the most room any has is under 40 px. Read once the
-  // camera rests, where the lights' buttons are placed.
-  await zoomInOnce(page);
+  // In to a coast, where the spots are and stand apart. Read once the camera
+  // rests, where the lights' buttons are placed.
+  await openCounty(page, "Kerry");
   await page.waitForTimeout(300);
   await page.waitForFunction(
     () => !document.querySelector(".map-lights.is-moving"),
@@ -356,6 +356,8 @@ test("a click just off a light's ring chooses it, and the nearest light wins", a
       document.querySelector(".scrub")!.getBoundingClientRect().top - 40;
     const alone = lights.find(
       (l) =>
+        l.x > 100 &&
+        l.x < innerWidth - 100 &&
         l.y > top &&
         l.y < bottom &&
         lights.every((o) => o === l || Math.hypot(o.x - l.x, o.y - l.y) > 40),

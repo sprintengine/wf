@@ -617,6 +617,12 @@ export function memoryRepo(
         )
         .filter((t) => !query.tagId || t.tagIds.includes(query.tagId))
         .filter((t) => !query.authorId || t.authorId === query.authorId)
+        .filter(
+          (t) =>
+            !query.repliedBy ||
+            (t.authorId !== query.repliedBy &&
+              visible(t.id).some((m) => m.authorId === query.repliedBy)),
+        )
         .filter((t) => !terms.length || matches(t, terms))
         .sort(order)
         .filter((t) => !cursor || order(cursor, t) < 0);

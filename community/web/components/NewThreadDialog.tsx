@@ -23,6 +23,7 @@ import { LIMITS, type Channel, type ThreadInput } from "../../shared/types";
 import { threadInputSchema } from "../../shared/validate";
 import { ApiRequestError, useApi } from "../api";
 import {
+  ABOUT,
   NEW_THREAD,
   navigate,
   paths,
@@ -219,6 +220,7 @@ export function NewThread({
   return (
     <NewThreadDialog
       channel={channel}
+      about={search.get(ABOUT)}
       channels={channels}
       onClose={close}
       onPosted={onPosted}
@@ -228,11 +230,14 @@ export function NewThread({
 
 function NewThreadDialog({
   channel,
+  about,
   channels,
   onClose,
   onPosted,
 }: {
   channel: Channel | null;
+  /** The tag asked for on the way in, if the channel has it. */
+  about: string | null;
   channels: readonly Channel[];
   onClose: () => void;
   onPosted: () => void;
@@ -248,7 +253,9 @@ function NewThreadDialog({
   const into = channel ?? choices.find((c) => c.slug === slug) ?? null;
 
   const [title, setTitle] = useState("");
-  const [tagIds, setTagIds] = useState<string[]>([]);
+  const [tagIds, setTagIds] = useState<string[]>(() =>
+    channel?.tags.some((tag) => tag.id === about) ? [about!] : [],
+  );
   const [body, setBody] = useState("");
   const [spotId, setSpotId] = useState("");
   const [photos, setPhotos] = useState<PhotoItem[]>([]);

@@ -8,7 +8,7 @@
  * edited here; it is sent back as it came, because that PUT resets what it is
  * not sent.
  */
-import { Compass, MessagesSquare, Pencil } from "lucide-react";
+import { Compass, MessagesSquare, Pencil, Tag as ForSale } from "lucide-react";
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { useSiteAuth } from "../../../shared/web/auth";
 import { usePageTitle } from "../../../shared/web/usePageTitle";
@@ -250,7 +250,7 @@ function Member({ handle }: ProfileProps) {
       </Notice>
     );
 
-  const { member, threads } = state;
+  const { member, threads, replied } = state;
   const own = auth.signedIn && auth.userId === member.id;
   return (
     <>
@@ -273,6 +273,7 @@ function Member({ handle }: ProfileProps) {
         />
       </div>
       {member.bio && <p className={styles.bio()}>{member.bio}</p>}
+      <Gear id={member.id} />
       {own && <Own onSaved={reload} />}
       <Heading>
         {own ? "Threads you started" : `Threads ${member.displayName} started`}
@@ -296,7 +297,52 @@ function Member({ handle }: ProfileProps) {
           </Empty>
         }
       />
+      {replied.status === "ready" && replied.items.length > 0 && (
+        <>
+          <Heading>
+            {own
+              ? "Threads you replied in"
+              : `Threads ${member.displayName} replied in`}
+          </Heading>
+          <ThreadList
+            state={replied}
+            subject="the threads they replied in"
+            showChannel
+            onRetry={reload}
+            onMore={loadMore}
+            empty={null}
+          />
+        </>
+      )}
     </>
+  );
+}
+
+/**
+ * The way to what they have for sale, where there is any: the account is one
+ * for the marketplace and the community. Nothing is said while it is asked,
+ * or where it could not be.
+ */
+function Gear({ id }: { id: string }) {
+  const styles = profileStyles();
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    const asking = new AbortController();
+    fetch(`/api/market/sellers/${id}`, { signal: asking.signal })
+      .then((reply) => (reply.ok ? reply.json() : null))
+      .then(
+        (page: { stats: { activeCount: number } } | null) =>
+          setCount(page?.stats.activeCount ?? 0),
+        () => {},
+      );
+    return () => asking.abort();
+  }, [id]);
+  if (!count) return null;
+  return (
+    <Button size="sm" className={styles.edit()} href={`/market/seller/${id}`}>
+      <ForSale size={15} strokeWidth={1.75} aria-hidden="true" />
+      {count} for sale
+    </Button>
   );
 }
 

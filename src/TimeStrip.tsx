@@ -191,7 +191,7 @@ function TimeStrip(props: TimeStripProps) {
     const el = words.current;
     const strip = scroller.current;
     if (el && strip)
-      strip.style.setProperty(
+      strip.parentElement!.style.setProperty(
         "--ts-at",
         String(Math.round(strip.scrollLeft + strip.clientWidth / 2)),
       );
@@ -282,7 +282,7 @@ function TimeStrip(props: TimeStripProps) {
       const s = el.scrollLeft;
       // Where the playhead stands, through a glide of its own too: the
       // figures under the words fade by it (scrub.css).
-      el.style.setProperty(
+      el.parentElement!.style.setProperty(
         "--ts-at",
         String(Math.round(s + el.clientWidth / 2)),
       );
@@ -544,6 +544,13 @@ function TimeStrip(props: TimeStripProps) {
               );
             })}
           </svg>
+          {/* Past either end the strip is bare, and says why. */}
+          <span className="ts-end is-first" style={{ left: x(first) }}>
+            Forecast starts
+          </span>
+          <span className="ts-end is-last" style={{ left: x(last) }}>
+            Forecast ends
+          </span>
           {/* The hours gone, faded from the forecast's first to now, and now
             itself: a red line the strip's height. */}
           {now > first && (
@@ -603,6 +610,7 @@ function TimeStrip(props: TimeStripProps) {
         {
           "--ts-hour": `${hourPx}px`,
           "--ts-line": `${under ? UNDER_H : STRIP_H}px`,
+          "--ts-first": Math.round(x(first)),
         } as CSSProperties
       }
       data-time-strip

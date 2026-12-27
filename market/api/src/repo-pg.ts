@@ -76,6 +76,7 @@ interface ReviewRow {
   id: string;
   listing_id: string;
   listing_title: string;
+  listing_photo: string | null;
   rating: number;
   comment: string | null;
   reviewer_id: string;
@@ -93,6 +94,7 @@ function toReview(r: ReviewRow): Review {
     id: r.id,
     listingId: r.listing_id,
     listingTitle: r.listing_title,
+    listingPhoto: r.listing_photo,
     rating: r.rating,
     comment: r.comment,
     reviewer: { id: r.reviewer_id, displayName: r.reviewer_name },
@@ -159,7 +161,10 @@ export function pgRepo(sql: Db): Repo {
 
   const reviewSelect = sql`
     select r.id, r.listing_id, l.title as listing_title, r.rating, r.comment,
-           r.reviewer_id, rp.display_name as reviewer_name, r.created_at
+           r.reviewer_id, rp.display_name as reviewer_name, r.created_at,
+           (select ph.url from market_listing_photos ph
+            where ph.listing_id = r.listing_id
+            order by ph.position, ph.created_at limit 1) as listing_photo
     from market_reviews r
     join market_listings l on l.id = r.listing_id
     join users rp on rp.id = r.reviewer_id`;

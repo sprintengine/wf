@@ -1150,6 +1150,9 @@ export default function WindMap(props: Props) {
     readingsRef.current ??= createReadingPills(map);
     readingsRef.current.update(readings.stations, readings.now, units);
   }, [ready, readings, units]);
+  useEffect(() => {
+    if (selectedId) readingsRef.current?.letGo();
+  }, [selectedId]);
   useEffect(
     () => () => {
       readingsRef.current?.destroy();

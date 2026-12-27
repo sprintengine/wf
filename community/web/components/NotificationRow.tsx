@@ -46,9 +46,9 @@ export const notificationRowStyles = tv({
     hidden: "sr-only",
   },
   variants: {
-    // Unread is a dot, heavier words and a word a screen reader hears: never
+    // Unread is a filled row, a dot, heavier words and a word a screen reader hears: never
     // colour alone.
-    unread: { true: { text: "text-ink" } },
+    unread: { true: { row: "bg-well", text: "text-ink" } },
     // What the rows stand on: the bell's floating card, where a hairline
     // parts them, or the page, where they are rows in one soft card.
     on: {

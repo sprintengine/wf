@@ -96,6 +96,16 @@ export function cloudColour(
 }
 
 /**
+ * The cloud the sky is drawn with where it rains: rain falls from cloud, so a
+ * wet cell greys toward a full cover as the rain over it strengthens (`rain`,
+ * its alpha), whatever the frame's rounded mean says. A blue laid on the sun's
+ * yellow is olive, which is no weather at all.
+ */
+const FULL_COVER_AT = 0.2;
+export const cloudUnderRain = (cloud: number, rain: number) =>
+  cloud + (100 - cloud) * Math.min(1, Math.max(0, rain) / FULL_COVER_AT);
+
+/**
  * A colour laid over another, both [r, g, b, a] with a from 0 to 1: the
  * painter's "over". Either may be null, for nothing.
  */
@@ -119,14 +129,18 @@ export function skyColour(
   dark: number,
   mmPerHour: number,
 ): RainRgba | null {
-  const day = cloudColour(palette.cloud, cloud);
+  const rain = rainColour(palette.rain, mmPerHour);
+  const day = cloudColour(
+    palette.cloud,
+    cloud === null ? null : cloudUnderRain(cloud, rain?.[3] ?? 0),
+  );
   const sky: RainRgba | null = day && [
     day[0] + (palette.night[0] - day[0]) * dark,
     day[1] + (palette.night[1] - day[1]) * dark,
     day[2] + (palette.night[2] - day[2]) * dark,
     SKY_ALPHA,
   ];
-  return over(rainColour(palette.rain, mmPerHour), sky);
+  return over(rain, sky);
 }
 
 /**
@@ -213,7 +227,9 @@ export function skyImage(
       // The sky, then the rain over it, as `skyColour` mixes them; where the
       // cloud is unknown, the rain alone.
       const base =
-        c === c ? day[Math.round(Math.min(100, Math.max(0, c)))]! : null;
+        c === c
+          ? day[Math.round(Math.min(100, Math.max(0, cloudUnderRain(c, ra))))]!
+          : null;
       const d = base ? sampleAt(dark, w, layout, row, col) : 0;
       const sa = base ? SKY_ALPHA * (1 - ra) : 0;
       const a = ra + sa;

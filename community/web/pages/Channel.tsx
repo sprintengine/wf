@@ -15,7 +15,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useSiteAuth } from "../../../shared/web/auth";
 import { usePageTitle } from "../../../shared/web/usePageTitle";
 import type { UserRole } from "../../../site/shared/types";
-import { Button, Empty, Notice, Skeleton } from "../../../ui";
+import { Button, Chip, Empty, Notice, Skeleton } from "../../../ui";
 import { tv } from "../../../ui/tv";
 import type { Channel as ChannelData } from "../../shared/types";
 import { useApi } from "../api";
@@ -43,6 +43,8 @@ export const channelStyles = tv({
     // "Follow" is said at every width, so it never reads as the header's
     // bell beside it; "channel" is the word a phone can do without.
     followWhat: "max-rail:sr-only",
+    // A first thread, by what it could be about.
+    ideas: "flex flex-wrap justify-center gap-2",
     loading: "grid gap-3",
     short: "w-1/3",
     hidden: "sr-only",
@@ -272,9 +274,23 @@ function Listed({
             >
               <p>
                 {canStart
-                  ? "Nobody has posted here yet."
+                  ? channel.tags.length
+                    ? "Nobody has posted here yet. What would you like to write about?"
+                    : "Nobody has posted here yet."
                   : "When the site’s team posts here, it will show up first."}
               </p>
+              {canStart && channel.tags.length > 0 && (
+                <div className={styles.ideas()}>
+                  {channel.tags.map((idea) => (
+                    <Chip
+                      key={idea.id}
+                      {...routed(paths.newThread(channel.slug, idea.id))}
+                    >
+                      {idea.label}
+                    </Chip>
+                  ))}
+                </div>
+              )}
             </Empty>
           )
         }

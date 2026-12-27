@@ -299,13 +299,25 @@ export function drawFoot(foot: SVGGElement, loupe: LoupeRose | null) {
   });
 }
 
-/** The reading's mono advance: IBM Plex Mono at 13px is 0.6em a character. */
+/** A character of the reading, where the drawn words cannot be measured. */
 const READING_ADVANCE = 7.8;
+/** The room between a word, its space after it, and a glyph. */
+const GLYPH_GAP = 2;
+/** Where a word of the reading ends, in the face it is drawn in. */
+function endOf(word: Element, from: number) {
+  const words = word as SVGTSpanElement;
+  const n = word.textContent?.length ?? 0;
+  try {
+    return words.getEndPositionOfChar(n - 1).x;
+  } catch {
+    return from + n * READING_ADVANCE;
+  }
+}
 
 /**
  * The reading in Force: "SW", the wind's glyph and force, and the gust's
  * small after a "g". The words are one line of text with room left in it
- * (`dx`) where each glyph stands, the glyphs placed by the mono advance.
+ * (`dx`) where each glyph stands, the glyphs placed by the words' own width.
  */
 function drawForces(
   foot: SVGGElement,
@@ -322,9 +334,11 @@ function drawForces(
     x,
     y: 4.5,
   });
-  write(svgEl(text, "tspan"), `${from} `);
-  const bigX = x + (from.length + 1) * READING_ADVANCE;
-  write(svgEl(text, "tspan", { dx: big.width + 1 }), String(wind));
+  const point = svgEl(text, "tspan");
+  write(point, `${from} `);
+  const bigX = endOf(point, x) + GLYPH_GAP;
+  const force = svgEl(text, "tspan", { dx: GLYPH_GAP + big.width + 1 });
+  write(force, String(wind));
   const glyph = (
     d: ReturnType<typeof beaufortPath>,
     at: number,
@@ -344,10 +358,11 @@ function drawForces(
   };
   glyph(big, bigX, -8);
   if (small && gust !== null) {
-    write(svgEl(text, "tspan"), " g");
-    write(svgEl(text, "tspan", { dx: small.width + 1 }), String(gust));
+    const letter = svgEl(text, "tspan", { dx: GLYPH_GAP });
+    write(letter, " g");
     const smallX =
-      bigX + big.width + 1 + (String(wind).length + 2) * READING_ADVANCE;
+      endOf(letter, endOf(force, bigX + big.width) + GLYPH_GAP) + 1;
+    write(svgEl(text, "tspan", { dx: small.width + 2 }), String(gust));
     glyph(small, smallX, -5);
   }
 }

@@ -18,6 +18,7 @@ import {
 } from "react";
 import { ChevronDown, CloudOff, LocateFixed, X } from "lucide-react";
 import { Button, buttonStyles } from "../ui/Button";
+import { Link } from "../ui/Link";
 import { Empty } from "../ui/Empty";
 import { Select } from "../ui/Select";
 import { SpotSearch } from "../ui/SpotSearch";
@@ -510,6 +511,8 @@ export default function App() {
   const [finderPicked, setFinderPicked] = useState<number | null>(null);
   /** Presses of the locate button on the map beside the list. */
   const [locatePresses, setLocatePresses] = useState(0);
+  /** The press whose answer, the nearest spot, the rider has closed. */
+  const [nearClosed, setNearClosed] = useState(0);
   /** Where the rider is, once their browser has said: the blue dot. */
   const [riderAt, setRiderAt] = useState<{ lat: number; lon: number } | null>(
     null,
@@ -1582,7 +1585,9 @@ export default function App() {
         ? `No weather after ${dayShort(rain.reach!)}`
         : fieldShown === "waves" && !waves.view && past(waves.reach)
           ? `No waves after ${dayShort(waves.reach!)}`
-          : null;
+          : fieldShown === "waves" && !waves.view && waves.note
+            ? "No wave map for this time"
+            : null;
   const rainLine = rain.view
     ? `Showing the rain from ${clock(rain.view.from)} to ${clock(rain.view.to)} on ${dayShort(rain.view.from)}.`
     : rain.note;
@@ -2602,16 +2607,24 @@ export default function App() {
     missingSpot === null
       ? null
       : `We couldn’t find a spot called “${missingSpot}”.`;
+  /** The chart's next model, offered where the one drawn is out of date. */
+  const instead =
+    CHART_MODELS.find(
+      (id) =>
+        id !== (mapRun ?? manifest)?.model &&
+        models.some((model) => model.id === id && model.available),
+    ) ?? null;
+  const expiredStatus =
+    staleness === "expired"
+      ? `The ${(mapRun ?? manifest)?.modelName ?? "wind"} forecast is out of date.${instead ? "" : " Try again later."}`
+      : null;
   const status = pendingModel
     ? `Loading ${MODELS.find((m) => m.id === pendingModel)?.name}…`
     : modelError || modelNotice
       ? modelError || modelNotice
       : frameError
         ? frameError
-        : (missingStatus ??
-          (staleness === "expired"
-            ? `The ${(mapRun ?? manifest)?.modelName ?? "wind"} forecast is out of date. Pick another model.`
-            : null));
+        : (missingStatus ?? expiredStatus);
 
   /* ---- the ways between the list and the full chart ---- */
   /**
@@ -2999,6 +3012,7 @@ export default function App() {
       side={side}
       field={fieldShown}
       waveUnits={prefs.waveUnits}
+      units={prefs.units}
       offered={offered}
       note={legendNote}
       onField={chooseField}
@@ -3083,6 +3097,17 @@ export default function App() {
         onClose: closeDock,
       }
     : null;
+  /**
+   * The spot nearest the rider, named over the map after a press of the
+   * locate button where no list says it, until they close it or press again.
+   */
+  const nearYou = useMemo(
+    () =>
+      riderAt && locatePresses > nearClosed
+        ? (nearestSpots(spots, riderAt, 1)[0] ?? null)
+        : null,
+    [riderAt, locatePresses, nearClosed, spots],
+  );
   /** A spot as its peek shows it, at the hour the map is at. */
   const peekOf = (spot: Spot, onClose: () => void) => {
     const hour = hours.get(spot.id)?.[lightAt];
@@ -3425,6 +3450,16 @@ export default function App() {
                       Retry
                     </Button>
                   )}
+                  {instead && status === expiredStatus && (
+                    <Button
+                      variant="soft"
+                      size="sm"
+                      onClick={() => pickChartModel(instead)}
+                      data-instead={instead}
+                    >
+                      Use {CHART_MODEL_NAMES[instead]}
+                    </Button>
+                  )}
                   {meantSpot && status === missingStatus && (
                     <Button
                       variant="soft"
@@ -3543,6 +3578,7 @@ export default function App() {
                         field={fieldShown}
                         note={legendNote}
                         waveUnits={prefs.waveUnits}
+                        units={prefs.units}
                       />
                     </div>
                   )}
@@ -3576,6 +3612,23 @@ export default function App() {
               {!narrowList &&
                 peekSpot &&
                 peekOf(peekSpot, () => setPeekId(null))}
+              {!narrowList && nearYou && !peekSpot && (
+                <div className="sb-place near-you" role="status" data-near-you>
+                  <Link href={lightLink(nearYou.spot)}>
+                    {nearYou.spot.name}
+                  </Link>
+                  <span>{Math.max(1, Math.round(nearYou.km))} km from you</span>
+                  <Button
+                    variant="quiet"
+                    size="sm"
+                    icon
+                    aria-label="Close"
+                    onClick={() => setNearClosed(locatePresses)}
+                  >
+                    <X size={14} strokeWidth={1.75} aria-hidden="true" />
+                  </Button>
+                </div>
+              )}
               {!narrowList &&
                 mapDock(
                   "geolocation" in navigator && (

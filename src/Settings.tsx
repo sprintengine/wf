@@ -186,6 +186,7 @@ export default function Settings({
   const [draft, setDraft] = useState<Draft>(() => draftOf(prefs));
   const unit = unitScale(draft.units);
   const id = useId();
+  const body = useRef<HTMLDivElement>(null);
   const part = (key: keyof typeof PARTS, children: ReactNode) => (
     <section
       className={`st-part is-${key}`}
@@ -242,7 +243,24 @@ export default function Settings({
         )
       }
     >
-      <div className="st-body">
+      <div className="st-body" ref={body}>
+        {/* One column is a long one: each picture a press away from its top. */}
+        <nav className="st-jumps" aria-label="Parts of Settings">
+          {(Object.keys(PARTS) as (keyof typeof PARTS)[]).map((key) => (
+            <Button
+              key={key}
+              variant="soft"
+              size="sm"
+              onClick={() =>
+                body.current
+                  ?.querySelector(`[data-part="${key}"]`)
+                  ?.scrollIntoView({ block: "start" })
+              }
+            >
+              {PARTS[key].title}
+            </Button>
+          ))}
+        </nav>
         <section
           className="st-part is-list"
           data-part="list"

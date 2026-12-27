@@ -660,6 +660,20 @@ function contract(name: string, backend: () => Backend) {
         ).toEqual([]);
       });
 
+      it("narrows to the threads one member replied in and did not start", async () => {
+        const hers = await start(aoife, "Hers");
+        const his = await start(cian, "His");
+        await start(cian, "His, unanswered");
+        await reply(aoife, hers.id, "Her own, again");
+        await reply(aoife, his.id, "A reply");
+        expect(
+          titles((await repo.listThreads({ repliedBy: aoife }, null)).items),
+        ).toEqual(["His"]);
+        expect(
+          (await repo.listThreads({ repliedBy: niamh }, null)).items,
+        ).toEqual([]);
+      });
+
       it("ends on a full last page without promising another", async () => {
         for (let i = 1; i <= 4; i++) await start(aoife, `Thread ${i}`);
         const one = await repo.listThreads({ limit: 2 }, null);

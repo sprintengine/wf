@@ -266,6 +266,8 @@ export interface ThreadQuery {
   q?: string;
   /** Only the threads this member started: their profile's list. */
   authorId?: string;
+  /** Only the threads this member has a message in and did not start. */
+  repliedBy?: string;
   /** Only what the viewer follows, each with its `why`. Nothing without a viewer. */
   following?: boolean;
   cursor?: ThreadCursor | null;
@@ -278,10 +280,15 @@ export interface ThreadPage {
   nextCursor: string | null;
 }
 
-/** GET /members/:handle: the profile, and a page of the threads they started. */
+/**
+ * GET /members/:handle: the profile, a page of the threads they started, and
+ * with the first page the few they last replied in.
+ */
 export interface MemberView {
   member: MemberProfile;
   threads: ThreadPage;
+  /** The latest of others' threads they have replied in. None with a cursor. */
+  replied: Thread[];
 }
 
 /** Messages page by seq, in either direction or around a position. */

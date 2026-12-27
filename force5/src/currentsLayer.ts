@@ -146,7 +146,8 @@ export function drawCurrents(map: MapLibreMap, features: CurrentFeature[]) {
             3,
             1.45,
           ],
-          "icon-padding": 3,
+          // Fewer of them from afar, where they are a drift and not a reading.
+          "icon-padding": ["interpolate", ["linear"], ["zoom"], 6, 16, 9, 3],
           "symbol-sort-key": ["get", "rank"],
           // The model's figures only once there is room for them; a
           // channel's always. Never at the cost of its arrow.
@@ -164,6 +165,15 @@ export function drawCurrents(map: MapLibreMap, features: CurrentFeature[]) {
           "text-optional": true,
         },
         paint: {
+          "icon-opacity": [
+            "interpolate",
+            ["linear"],
+            ["zoom"],
+            6,
+            ["case", model, 0.45, 1],
+            9,
+            1,
+          ],
           "text-color": ["case", model, c.depth, c.ink],
           "text-halo-color": c.paper,
           "text-halo-width": 1.5,

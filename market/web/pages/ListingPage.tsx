@@ -69,6 +69,10 @@ export const listingStyles = tv({
       "relative grid aspect-4/3 place-items-center overflow-hidden",
       "rounded-surface bg-sunken text-ink-muted",
     ],
+    // With no photo there is nothing to show large: a band that says so, and
+    // the price is in sight under it.
+    noFrame:
+      "grid place-items-center rounded-surface bg-sunken px-4 py-8 text-ink-muted",
     // Contained, not cropped: a board photographed end-on is the whole point.
     photo: "block size-full object-contain",
     noPhoto: "flex min-w-0 flex-col items-center gap-2 text-body",
@@ -285,7 +289,7 @@ function Gallery({ listing }: { listing: Listing }) {
         if (e.key === "ArrowRight") step(1);
       }}
     >
-      <div className={styles.frame()}>
+      <div className={photo ? styles.frame() : styles.noFrame()}>
         {photo ? (
           <img
             className={styles.photo()}

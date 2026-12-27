@@ -71,7 +71,6 @@ import { modelName, STARS_CHOICES } from "../../force5/src/lead";
 import { isChartAddress } from "../../force5/src/siteNav";
 import { Heart, SlidersHorizontal } from "lucide-react";
 import { Button } from "../../ui/Button";
-import { Chip } from "../../ui/Chip";
 import { Dialog } from "../../ui/Dialog";
 import { Link } from "../../ui/Link";
 import { Segmented } from "../../ui/Segmented";
@@ -90,6 +89,8 @@ import {
   dayOpening,
   dayRow,
   listFor,
+  OFFERED_COUNT,
+  offeredSpots,
   nearestHour,
   openingDay,
   openingScope,
@@ -160,15 +161,16 @@ const styles = tv({
     dot: "pointer-events-none absolute top-1 right-1 size-2 rounded-full bg-pen",
     // The filter sheet: a group a heading, its choices under it.
     filters: "grid gap-5",
-    group: "m-0 grid gap-2 border-0 p-0",
-    groupName: "m-0 p-0 font-body text-body font-medium text-ink-muted",
-    filterRow: "flex flex-wrap items-center gap-2",
+    group: "grid gap-2",
+    groupName: "m-0 font-body text-body font-medium text-ink-muted",
     // One card a row beside the chart; alone on a wide window, two, so a
     // card's hours never stretch across the screen.
     cards: "m-0 grid list-none grid-cols-1 items-start gap-2 p-0",
     cardsAlone: "rail:grid-cols-2",
     empty:
       "rounded-surface bg-sunken on-card px-4 py-3.5 text-prose leading-normal text-ink-2",
+    // Over the spots an empty Favourites offers.
+    offer: "m-0 px-0.5 pb-3 text-prose leading-normal text-ink-2",
     // After the cards, when the map shows more than the list holds.
     more: "m-0 px-0.5 pt-3 text-body leading-normal text-ink-muted",
     // The way to every place, by county, quiet at the list's foot.
@@ -176,12 +178,12 @@ const styles = tv({
   },
 });
 
-/** The fewest stars a place is to have on the day shown, as chips. */
+/** The fewest stars a place is to have on the day shown. */
 const FEWEST = [
-  { value: 0, label: "Any stars" },
-  { value: 3, label: "3+ stars" },
-  { value: 4, label: "4+ stars" },
-  { value: 5, label: "5 stars" },
+  { value: "0", label: "Any stars" },
+  { value: "3", label: "3+ stars" },
+  { value: "4", label: "4+ stars" },
+  { value: "5", label: "5 stars" },
 ] as const;
 
 export interface FinderProps {
@@ -393,8 +395,7 @@ export default function SpotFinder(props: FinderProps) {
   // The places themselves not read yet (src/App.tsx reads them with the
   // forecast's first manifest): the shapes of the cards to come, not the
   // empty list's words.
-  const placesDue =
-    spots.length === 0 && !waiting && (scope === "near" || starred.length > 0);
+  const placesDue = spots.length === 0 && !waiting;
   // Beside the chart, the heart off is what the chart shows; before it has a
   // view, and anywhere else, the list as ever.
   const following =
@@ -404,14 +405,28 @@ export default function SpotFinder(props: FinderProps) {
   const widthKm = following ? viewWidthKm(view!) : 0;
   const arrange = following ? arrangementFor(widthKm) : "best";
   const leadGap = widthKm * LEAD_GAP;
+  // No favourites yet: a few spots to make one of, each with its heart.
+  const offering = heart && starred.length === 0;
   const listed = useMemo(
     () =>
       waiting
         ? []
-        : following
-          ? spotsInView(spots, view!, known ? place.at : null)
-          : listFor(scope, spots, starred, place.at, known),
-    [scope, spots, starred, place.at, known, waiting, following, view],
+        : offering
+          ? offeredSpots(spots, place.at, known)
+          : following
+            ? spotsInView(spots, view!, known ? place.at : null)
+            : listFor(scope, spots, starred, place.at, known),
+    [
+      scope,
+      spots,
+      starred,
+      offering,
+      place.at,
+      known,
+      waiting,
+      following,
+      view,
+    ],
   );
   const placeLat = known ? place.at.lat : null;
   const placeLon = known ? place.at.lon : null;
@@ -669,24 +684,20 @@ export default function SpotFinder(props: FinderProps) {
             }
           >
             <div className={s.filters()} data-finder-filters>
-              <fieldset className={s.group()}>
-                <legend className={s.groupName()}>Stars {onTheDay}</legend>
-                <div className={s.filterRow()}>
-                  {FEWEST.map((choice) => (
-                    <Chip
-                      key={choice.value}
-                      pressed={fewest === choice.value}
-                      onClick={() => setFewest(choice.value)}
-                      data-finder-stars={choice.value}
-                    >
-                      {choice.label}
-                    </Chip>
-                  ))}
-                </div>
-              </fieldset>
+              <div className={s.group()}>
+                <p className={s.groupName()}>Stars {onTheDay}</p>
+                <Segmented<string>
+                  full
+                  aria-label={`Stars ${onTheDay}`}
+                  options={FEWEST}
+                  value={String(fewest)}
+                  onChange={(value) => setFewest(Number(value))}
+                />
+              </div>
               <div className={s.group()}>
                 <p className={s.groupName()}>Sort</p>
                 <Segmented
+                  full
                   aria-label="Order"
                   options={[
                     { value: "best", label: "Best first" },
@@ -702,6 +713,7 @@ export default function SpotFinder(props: FinderProps) {
               <div className={s.group()}>
                 <p className={s.groupName()}>Forecast model for the stars</p>
                 <Segmented
+                  full
                   aria-label="Forecast model for the stars"
                   options={STARS_CHOICES.map((id) => ({
                     value: id,
@@ -713,13 +725,19 @@ export default function SpotFinder(props: FinderProps) {
               </div>
             </div>
           </Dialog>
+          {offering && !placesDue && (
+            <p className={s.offer()} data-finder-offer>
+              You have no favourites yet. Press the heart on a spot to keep it
+              here.
+            </p>
+          )}
           {placesDue ? (
             <div className={grid} data-finder-loading>
               {Array.from(
                 {
                   length: Math.min(
                     4,
-                    scope === "near" ? 4 : Math.max(1, starred.length),
+                    scope === "near" ? 4 : starred.length || OFFERED_COUNT,
                   ),
                 },
                 (_, k) => (
@@ -787,48 +805,21 @@ export default function SpotFinder(props: FinderProps) {
             </HoverContext.Provider>
           ) : (
             <p className={s.empty()} data-finder-empty>
-              {listed.length && fewest > 0 ? (
-                fewest === 5 ? (
-                  `No spot on this list has 5 stars ${onTheDay}.`
-                ) : (
-                  `No spot on this list has ${fewest} stars or more ${onTheDay}.`
-                )
-              ) : heart ? (
-                <>
-                  You have no favourites yet. To add one, press the heart on a
-                  spot. See the{" "}
-                  <Link
-                    href={scopeAddress(window.location.href, "near")}
-                    onClick={(event) => {
-                      if (event.metaKey || event.ctrlKey || event.shiftKey)
-                        return;
-                      event.preventDefault();
-                      chooseScope("near");
-                    }}
-                  >
-                    {beside ? "spots on the map" : "spots nearby"}
-                  </Link>
-                  , or <Link href="/spot">browse every spot</Link>.
-                </>
-              ) : waiting ? (
-                "Finding spots nearby…"
-              ) : following ? (
-                "No spots in this part of the map. Zoom out or move the map."
-              ) : (
-                "No spots within 30 km of you."
-              )}
+              {listed.length && fewest > 0
+                ? fewest === 5
+                  ? `No spot on this list has 5 stars ${onTheDay}.`
+                  : `No spot on this list has ${fewest} stars or more ${onTheDay}.`
+                : waiting
+                  ? "Finding spots nearby…"
+                  : following
+                    ? "No spots in this part of the map. Zoom out or move the map."
+                    : "No spots within 30 km of you."}
             </p>
           )}
-          {/* Every place, by county: a link the list always has, but for the
-              empty favourites, whose words already hold one. */}
-          {placesDue ||
-          ranked.length ||
-          !heart ||
-          (listed.length && fewest > 0) ? (
-            <p className={s.foot()} data-finder-all>
-              <Link href="/spot">All spots by county</Link>
-            </p>
-          ) : null}
+          {/* Every place, by county: a link the list always has. */}
+          <p className={s.foot()} data-finder-all>
+            <Link href="/spot">All spots by county</Link>
+          </p>
         </section>
         {/* The room the chart stands in beside the list (src/App.tsx). */}
         {beside && <div className="finder-side" aria-hidden="true" />}

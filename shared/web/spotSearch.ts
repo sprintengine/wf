@@ -44,6 +44,51 @@ export function findSpots<S extends Findable>(
     );
 }
 
+/** How many single letters apart two words are: added, dropped or changed. */
+function lettersApart(a: string, b: string): number {
+  let row = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++)
+      next[j] = Math.min(
+        row[j] + 1,
+        next[j - 1] + 1,
+        row[j - 1] + Number(a[i - 1] !== b[j - 1]),
+      );
+    row = next;
+  }
+  return row[b.length];
+}
+
+/**
+ * The places a query that names none may have meant, closest first: a letter
+ * in four may be wrong, against the whole name, the name without its spaces,
+ * or as much of it as was typed. None for a query of under four letters, or
+ * for one nothing is close to.
+ */
+export function closeSpots<S extends Findable>(
+  spots: readonly S[],
+  query: string,
+): S[] {
+  const letters = (s: string) => fold(s).replace(/[^a-z0-9]/g, "");
+  const q = letters(query);
+  if (q.length < 4) return [];
+  const most = Math.floor(q.length / 4);
+  return spots
+    .map((spot) => ({
+      spot,
+      apart: Math.min(
+        ...[spot.name, ...(spot.aliases ?? [])].flatMap((name) => {
+          const n = letters(name);
+          return [lettersApart(q, n), lettersApart(q, n.slice(0, q.length))];
+        }),
+      ),
+    }))
+    .filter(({ apart }) => apart <= most)
+    .sort((a, b) => a.apart - b.apart || a.spot.name.localeCompare(b.spot.name))
+    .map(({ spot }) => spot);
+}
+
 /**
  * Where the query falls in a name, as [start, end) in the name's own
  * characters, accents and case let go of; null where it is not in it.

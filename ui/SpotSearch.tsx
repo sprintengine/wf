@@ -28,8 +28,14 @@ import {
   type ReactNode,
 } from "react";
 import { favourites } from "../shared/web/favourites";
-import { findSpots, matchIn, type Findable } from "../shared/web/spotSearch";
+import {
+  closeSpots,
+  findSpots,
+  matchIn,
+  type Findable,
+} from "../shared/web/spotSearch";
 import { Button } from "./Button";
+import { Link } from "./Link";
 import { NO_RING, tv } from "./tv";
 
 export const spotSearchStyles = tv({
@@ -83,7 +89,7 @@ export const spotSearchStyles = tv({
     county: "min-w-0 truncate font-body text-label text-ink-muted",
     detail:
       "flex shrink-0 flex-col items-end gap-0.75 font-body text-body font-semibold text-ink",
-    none: "px-2.5 py-4 font-body text-prose text-ink-2",
+    none: "grid justify-items-start gap-2 px-2.5 py-4 font-body text-prose text-ink-2",
     // Said to a screen reader as the results change.
     status: "sr-only",
     foot: "flex shrink-0 justify-between gap-3 border-0 border-t border-line px-2.5 pt-2 pb-1 font-body text-label text-ink-muted max-wide:hidden",
@@ -107,6 +113,8 @@ export const spotSearchStyles = tv({
 
 /** The results a query shows at once. */
 const SHOWN = 8;
+/** The names offered for one that is near them but is none of them. */
+const CLOSE = 3;
 /** The rider's own spots offered with nothing typed. */
 const OFFERED = 6;
 
@@ -226,13 +234,17 @@ export function SpotSearch<S extends Findable>({
   const typed = query.trim().length > 0;
   const groups: Group<S>[] = useMemo(() => {
     if (!spots) return [];
-    if (typed)
+    if (typed) {
+      const found = findSpots(spots, query, favState.starred);
       return [
-        {
-          name: "Spots",
-          spots: findSpots(spots, query, favState.starred).slice(0, SHOWN),
-        },
+        found.length
+          ? { name: "Spots", spots: found.slice(0, SHOWN) }
+          : {
+              name: "Did you mean",
+              spots: closeSpots(spots, query).slice(0, CLOSE),
+            },
       ];
+    }
     const byId = new Map(spots.map((spot) => [spot.id, spot]));
     const starred = favState.starred
       .map((x) => byId.get(x))
@@ -302,9 +314,7 @@ export function SpotSearch<S extends Findable>({
       : "Loading the spots…"
     : typed
       ? options.length
-        ? options.length === 1
-          ? "1 spot"
-          : `${options.length} spots`
+        ? `${groups[0].name === "Did you mean" ? "No spot has that name. Did you mean one of these: " : ""}${options.length === 1 ? "1 spot" : `${options.length} spots`}`
         : `No spots match “${query.trim()}”`
       : "";
 
@@ -498,9 +508,12 @@ export function SpotSearch<S extends Findable>({
               })}
             </div>
           ) : (
-            <p className={s.none()} id={listId} data-spot-search-none>
-              {status || "Type a spot’s name or its county."}
-            </p>
+            <div className={s.none()} id={listId}>
+              <p className={s.words()} data-spot-search-none>
+                {status || "Type a spot’s name or its county."}
+              </p>
+              {spots && typed && <Link href="/spot">All spots by county</Link>}
+            </div>
           )}
           {spots && options.length > 0 && (
             <div className={s.foot()} aria-hidden="true">

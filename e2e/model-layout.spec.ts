@@ -19,7 +19,7 @@ const geometry = (page: Page) =>
       strip: rect(".scrub .sb-strip"),
       search: rect("[data-chart-tools] [data-spot-search-open]"),
       layers: rect("[data-chart-tools] [data-layers-button]"),
-      print: rect(".map-print .info-i"),
+      print: rect(".map-print button"),
     };
   });
 

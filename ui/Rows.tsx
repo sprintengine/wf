@@ -6,7 +6,7 @@ import type {
   Ref,
 } from "react";
 import { ChevronRight } from "lucide-react";
-import { RING, tv } from "./tv";
+import { RING_INSIDE, tv } from "./tv";
 
 /*
  * A list of rows in one soft card, a hairline between them inside it: the
@@ -21,7 +21,11 @@ export const rowsStyles = tv({
       "font-body text-ink no-underline",
     ],
     // A row that goes somewhere or does something: a wash under the pointer.
-    action: ["cursor-pointer transition-colors duration-fast not-disabled:hover:bg-line", RING, "focus-visible:-outline-offset-2"],
+    action: [
+      "cursor-pointer transition-colors duration-fast not-disabled:hover:bg-line",
+      // The card clips what overflows it.
+      RING_INSIDE,
+    ],
     lead: "grid shrink-0 place-items-center text-ink-2",
     main: "grid min-w-0 flex-1 gap-0.5",
     title: "text-prose leading-tight font-semibold text-ink",
@@ -30,6 +34,10 @@ export const rowsStyles = tv({
     chevron: "text-ink-muted",
   },
   variants: {
+    // A short list in a narrow panel, one line a row: a thumb tall, no more.
+    dense: {
+      true: { row: "min-h-touch px-4 py-2.5", title: "font-medium" },
+    },
     dim: { true: { title: "text-ink-muted", detail: "text-ink-muted" } },
   },
 });
@@ -53,6 +61,8 @@ interface RowContent {
   end?: ReactNode;
   /** A chevron at the end: a row that opens a page. */
   chevron?: boolean;
+  /** One line a row, in a narrow panel. */
+  dense?: boolean;
   /** Not available: the words in grey. */
   dim?: boolean;
 }
@@ -84,12 +94,13 @@ export function Row(props: RowProps & { inList?: boolean }) {
     detail,
     end,
     chevron,
+    dense,
     dim,
     className,
     inList = false,
     ...rest
   } = props;
-  const s = rowsStyles({ dim });
+  const s = rowsStyles({ dense, dim });
   const body = (
     <>
       {lead && <span className={s.lead()}>{lead}</span>}

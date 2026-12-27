@@ -2,40 +2,7 @@ import { useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useFadeOut } from "../ui/Backdrop";
 import { Dialog } from "../ui/Dialog";
-
-/**
- * The small round button an explanation is behind: an "i" for the small
- * print, or the "?" by the stars (`className="help-q"`). Whatever it opens is
- * a dialog, so it says so.
- */
-export function InfoButton({
-  label,
-  onOpen,
-  open,
-  className = "info-i",
-  children = "i",
-}: {
-  label: string;
-  onOpen: () => void;
-  /** Whether its own dialog is open, where it has one of its own. */
-  open?: boolean;
-  className?: string;
-  children?: ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      className={className}
-      aria-label={label}
-      title={label}
-      aria-haspopup="dialog"
-      aria-expanded={open}
-      onClick={onOpen}
-    >
-      {children}
-    </button>
-  );
-}
+import { InfoButton, type InfoButtonProps } from "../ui/InfoButton";
 
 /**
  * The small print, behind an "i": sources, caveats and what a figure means,
@@ -49,17 +16,25 @@ export function InfoPop({
   label,
   children,
   wide = false,
+  tone,
 }: {
   label: string;
   children: ReactNode;
   wide?: boolean;
+  /** `ink` over the map. */
+  tone?: InfoButtonProps["tone"];
 }) {
   const [open, setOpen] = useState(false);
   // Kept while it fades out, once closed.
   const shown = useFadeOut(open);
   return (
     <>
-      <InfoButton label={label} open={open} onOpen={() => setOpen(true)} />
+      <InfoButton
+        label={label}
+        tone={tone}
+        open={open}
+        onOpen={() => setOpen(true)}
+      />
       {shown &&
         createPortal(
           <Dialog

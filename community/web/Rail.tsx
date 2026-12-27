@@ -6,7 +6,14 @@
  */
 import { ChevronDown, Lock } from "lucide-react";
 import { useId, useState, type FormEvent, type ReactNode } from "react";
-import { Button, Count, Notice, SearchField, Skeleton } from "../../ui";
+import {
+  Button,
+  Count,
+  Notice,
+  Pressable,
+  SearchField,
+  Skeleton,
+} from "../../ui";
 import { RING, tv } from "../../ui/tv";
 import type { Channel } from "../shared/types";
 import type { ChannelsState, RailGroup } from "./hooks";
@@ -20,9 +27,8 @@ export const railStyles = tv({
     heading: "m-0",
     // A category: a plain grey label that folds its channels away.
     head: [
-      "group flex min-h-control-sm w-full cursor-pointer items-center justify-start gap-1 rounded-control border-0 bg-transparent px-3",
-      "font-body text-label text-ink-muted pointer-coarse:min-h-touch not-disabled:hover:bg-transparent not-disabled:hover:text-ink",
-      RING,
+      "group flex min-h-control-sm w-full items-center justify-start gap-1 rounded-control px-3",
+      "text-label text-ink-muted pointer-coarse:min-h-touch not-disabled:hover:bg-transparent not-disabled:hover:text-ink",
     ],
     chevron:
       "-rotate-90 transition-transform duration-fast group-aria-expanded:rotate-0 motion-reduce:transition-none",
@@ -156,8 +162,7 @@ function Group({
   return (
     <section className={styles.group()}>
       <h2 className={styles.heading()}>
-        <button
-          type="button"
+        <Pressable
           className={styles.head()}
           aria-expanded={open}
           // The controlled element only exists while the list does.
@@ -171,7 +176,7 @@ function Group({
             aria-hidden="true"
           />
           {group.category.name}
-        </button>
+        </Pressable>
       </h2>
       {open && (
         <ul id={listId} className={styles.list()}>

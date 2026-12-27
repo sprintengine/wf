@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
 import { ArrowDown, ArrowUpRight, MapPin, TriangleAlert } from "lucide-react";
-import { Button, Figure, StarGlyphs, Tag } from "../../ui";
+import { Button } from "../../ui/Button";
+import { Figure } from "../../ui/Figure";
+import { StarGlyphs } from "../../ui/StarGlyphs";
+import { Tag } from "../../ui/Tag";
 import {
   starsName,
   type MapAction,

@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { Field, TextInput } from "../../ui";
 import { buttonStyles } from "../../ui/Button";
+import { fileTileStyles } from "../../ui/FileButton";
 import { checkboxStyles } from "../../ui/Checkbox";
 import { controlStyles } from "../../ui/control";
 import { fieldStyles } from "../../ui/Field";
@@ -104,7 +105,6 @@ const RECIPES = {
   priceStyles,
   sellOnPhoneStyles,
   shellStyles,
-  tabStyles,
 };
 
 type Classes = string | readonly Classes[] | { [key: string]: Classes } | null;
@@ -562,8 +562,8 @@ describe("the tabs, on the seller's page and the account", () => {
     expect(tab).toContain("not-disabled:focus-visible:-outline-offset-2");
     expect(tab).not.toContain("not-disabled:focus-visible:outline-offset-2");
     expect(tab).toContain("not-disabled:focus-visible:outline-2");
-    expect(tabStyles().list().split(" ")).toContain("overflow-x-auto");
-    expect(tabStyles().list().split(" ")).toContain("scrollbar-none");
+    expect(tabStyles().base().split(" ")).toContain("overflow-x-auto");
+    expect(tabStyles().base().split(" ")).toContain("scrollbar-none");
   });
 
   it("is the kit's tab: the one being read on a soft pill, in ink", () => {
@@ -575,7 +575,7 @@ describe("the tabs, on the seller's page and the account", () => {
   });
 
   it("is the one recipe both pages draw their tabs with", () => {
-    expect(read("pages/SellerPage.tsx")).toContain("tabs.tab()");
+    expect(read("pages/SellerPage.tsx")).toMatch(/<Tabs\b/);
     expect(read("pages/MePage.tsx")).toContain("tabs.tab()");
     expect(read("pages/MePage.tsx")).toMatch(/<Link[\s\S]*?role="tab"/);
     expect(read("pages/MePage.tsx")).toContain(
@@ -940,7 +940,7 @@ describe("sell/me S2: the photo uploader", () => {
   });
 
   it("fills the tile that adds photos, and draws no frame round it", () => {
-    const add = styles.add().split(" ");
+    const add = fileTileStyles().base().split(" ");
     expect(add).toContain("bg-well");
     expect(add).toContain("rounded-control");
     expect(add).not.toContain("border-dashed");

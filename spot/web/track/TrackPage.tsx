@@ -55,7 +55,7 @@ export default function TrackPage() {
 
   const file = {
     accept: ".gpx,application/gpx+xml,application/xml,text/xml",
-    onFile: (chosen: File) => void open(chosen),
+    onFiles: ([chosen]: File[]) => void open(chosen),
   };
 
   return (

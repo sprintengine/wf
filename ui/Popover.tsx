@@ -5,9 +5,16 @@
  * and Escape, a press outside or focus leaving closes it.
  */
 import { Check } from "lucide-react";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { Button, type ButtonProps } from "../../../ui";
-import { RING, tv } from "../../../ui/tv";
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { Button, type ButtonProps } from "./Button";
+import { RING, tv } from "./tv";
 
 export const popoverStyles = tv({
   slots: {
@@ -100,9 +107,23 @@ export function PopoverItem({
   );
 }
 
+/** How close a panel may come to the screen's edge. */
+const MARGIN = 8;
+
+/** The edge a panel hangs from: the other one where this runs off the screen. */
+export function fitAlign(
+  align: "start" | "end",
+  panel: { left: number; right: number },
+  width: number,
+): "start" | "end" {
+  if (align === "end" && panel.left < MARGIN) return "start";
+  if (align === "start" && panel.right > width - MARGIN) return "end";
+  return align;
+}
+
 export function Popover({
   label,
-  align,
+  align = "end",
   side,
   grid,
   panelLabel,
@@ -117,7 +138,8 @@ export function Popover({
   const root = useRef<HTMLSpanElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
-  const styles = popoverStyles({ align, side, grid });
+  const [fitted, setFitted] = useState(align);
+  const styles = popoverStyles({ align: fitted, side, grid });
 
   const setOpen = (next: boolean) => {
     setOpenState(next);
@@ -129,6 +151,12 @@ export function Popover({
     setOpen(false);
     button.current?.focus();
   };
+
+  // Measured before it is painted, from the edge it was asked to hang from.
+  useLayoutEffect(() => {
+    const box = open ? panel.current?.getBoundingClientRect() : undefined;
+    setFitted(box ? fitAlign(align, box, window.innerWidth) : align);
+  }, [open, align]);
 
   useEffect(() => {
     if (!open) return;

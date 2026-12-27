@@ -18,12 +18,16 @@ import { disclosureStyles } from "./Disclosure";
 import { emptyStyles } from "./Empty";
 import { fieldStyles } from "./Field";
 import { figureStyles } from "./Figure";
+import { fileTileStyles } from "./FileButton";
 import { headingStyles } from "./Heading";
 import * as kit from "./index";
+import { infoButtonStyles } from "./InfoButton";
 import { linkStyles } from "./Link";
 import { noticeMarkStyles, noticeStyles } from "./Notice";
 import { numberFieldStyles } from "./NumberField";
 import { pagerStyles } from "./Pager";
+import { fitAlign, popoverStyles } from "./Popover";
+import { pressableStyles } from "./Pressable";
 import { ratingTipStyles } from "./RatingTip";
 import { mount, text } from "./render.testkit";
 import { rowsStyles } from "./Rows";
@@ -39,7 +43,7 @@ import { tabsStyles } from "./Tabs";
 import { tagStyles } from "./Tag";
 import { UI, compileTheme, holds, selector } from "./theme.testkit";
 import { topBarStyles } from "./TopBar";
-import { MONO_LABEL, NO_RING, RING, RING_WITHIN } from "./tv";
+import { MONO_LABEL, NO_RING, RING, RING_INSIDE, RING_WITHIN } from "./tv";
 import { wordmarkStyles } from "./Wordmark";
 
 const {
@@ -61,7 +65,11 @@ const {
   Notice,
   NoticeMark,
   NumberField,
+  FileButton,
+  FileTile,
+  InfoButton,
   Pager,
+  Pressable,
   Row,
   Rows,
   SearchField,
@@ -71,6 +79,7 @@ const {
   Slider,
   StarGlyphs,
   Switch,
+  SwitchRow,
   Tabs,
   Tag,
   TextArea,
@@ -95,12 +104,16 @@ const RECIPES = {
   emptyStyles,
   fieldStyles,
   figureStyles,
+  fileTileStyles,
   headingStyles,
+  infoButtonStyles,
   linkStyles,
   noticeMarkStyles,
   noticeStyles,
   numberFieldStyles,
   pagerStyles,
+  popoverStyles,
+  pressableStyles,
   ratingTipStyles,
   rowsStyles,
   searchFieldStyles,
@@ -255,13 +268,18 @@ describe("what ui/ exports", () => {
         "Empty",
         "Field",
         "FileButton",
+        "FileTile",
         "Figure",
         "Heading",
+        "InfoButton",
         "Link",
         "Notice",
         "NoticeMark",
         "NumberField",
         "Pager",
+        "Popover",
+        "PopoverItem",
+        "Pressable",
         "RatingTip",
         "Row",
         "Rows",
@@ -276,6 +294,7 @@ describe("what ui/ exports", () => {
         "SpotSearch",
         "StarGlyphs",
         "Switch",
+        "SwitchRow",
         "Tabs",
         "Tag",
         "TextArea",
@@ -303,6 +322,7 @@ describe("what ui/ exports", () => {
   it.each([
     ["Button", buttonStyles, "variant", [...VARIANTS]],
     ["Button", buttonStyles, "size", ["xs", "sm", "md", "lg"]],
+    ["InfoButton", infoButtonStyles, "tone", ["outline", "ink"]],
     ["Button", buttonStyles, "icon", ["true"]],
     ["Button", buttonStyles, "pressed", ["true", "worded"]],
     ["Card", cardStyles, "kind", ["soft", "float"]],
@@ -597,15 +617,23 @@ describe("states", () => {
       ["link", linkStyles()],
       ["chip", chipStyles().base()],
       ["segmented", segmentedStyles().item()],
-      ["tab", tabsStyles().tab()],
       ["switch", switchStyles().base()],
       ["number step", numberFieldStyles().step()],
       ["number value", numberFieldStyles().value()],
-      ["row", rowsStyles().action()],
+      ["info button", infoButtonStyles()],
+      ["pressable", pressableStyles()],
+      ["popover's row", popoverStyles().item()],
       ["rating tip", ratingTipStyles().trigger()],
       ["top bar's wordmark", topBarStyles().brand()],
     ] as const)
       expect(classes, name).toContain(RING);
+    // A tab's list and a row's card clip what overflows them, so theirs is
+    // inside. Written with the ring's own weight, or the ring outranks it.
+    for (const [name, classes] of [
+      ["tab", tabsStyles().tab()],
+      ["row", rowsStyles().action()],
+    ] as const)
+      expect(classes, name).toContain(RING_INSIDE);
   });
 
   // The slider is a native range: the theme draws its ring, the same one.
@@ -640,7 +668,7 @@ describe("states", () => {
       ...RING.split(" "),
       ...RING_WITHIN.split(" "),
       NO_RING,
-      "focus-visible:-outline-offset-2",
+      ...RING_INSIDE.split(" "),
     ]);
     const rings = new Set([
       "ring-1",
@@ -2031,5 +2059,116 @@ describe("the chart's own primitives", () => {
     expect(dark.match(/width="(\d+)"/)?.[1]).toBe(
       lit.match(/width="(\d+)"/)?.[1],
     );
+  });
+});
+
+describe("the parts the pages used to draw for themselves", () => {
+  it("an info button says what it opens, or is a link", () => {
+    const button = html(<InfoButton label="Sources" open onOpen={() => {}} />);
+    expect(button).toMatch(/aria-haspopup="dialog" aria-expanded="true"/);
+    expect(button).toContain('aria-label="Sources"');
+    expect(html(<InfoButton label="Stars" href="/stars" />)).toMatch(
+      /^<a [^>]*href="\/stars"/,
+    );
+  });
+
+  it("a switch row is one switch, named and described by its words", () => {
+    const row = html(
+      <SwitchRow title="Follow" detail="Why" checked onChange={() => {}} />,
+    );
+    expect(row.match(/<button/g)).toHaveLength(1);
+    expect(row).toMatch(/role="switch"[^>]*aria-checked="true"/);
+    const [, title] = row.match(/aria-labelledby="([^"]+)"/)!;
+    const [, detail] = row.match(/aria-describedby="([^"]+)"/)!;
+    expect(row).toContain(`<span id="${title}">Follow</span>`);
+    expect(row).toContain(`<span id="${detail}">Why</span>`);
+  });
+
+  it("a tab says how many it holds in its name", () => {
+    const tabs = html(
+      <Tabs
+        aria-label="History"
+        value="live"
+        onChange={() => {}}
+        tabs={[
+          { value: "live", label: "Live", count: 0 },
+          { value: "all", label: "All" },
+        ]}
+      />,
+    );
+    expect(tabs).toContain('aria-label="Live (0)"');
+    expect(tabs.match(/aria-label="All/g)).toBeNull();
+  });
+
+  it("a message box grows from one line, with its button and pictures inside", () => {
+    const box = html(
+      <TextArea grow end={<Button>Send</Button>} under={<i>pictures</i>} />,
+    );
+    expect(box).toContain("field-sizing-content");
+    expect(box).not.toContain("min-h-34.5");
+    expect(box).toMatch(/<\/textarea><i>pictures<\/i><\/div><button/);
+  });
+
+  it("a file button hands over what was chosen, and forgets it", () => {
+    const got: string[][] = [];
+    const tile = mount(
+      <FileTile
+        aria-label="Add photos"
+        multiple
+        onFiles={(files) => got.push(files.map((f) => f.name))}
+      >
+        Add
+      </FileTile>,
+    );
+    const choose = (...names: string[]) => {
+      const currentTarget = {
+        files: names.map((name) => ({ name })),
+        value: "x",
+      };
+      const input = tile.one((node) => node.type === "input");
+      tile.fire(input, "onChange", { currentTarget });
+      return currentTarget;
+    };
+    expect(choose("a.jpg", "b.jpg").value).toBe("");
+    expect(got).toEqual([["a.jpg", "b.jpg"]]);
+    // Nothing chosen is not a choice.
+    choose();
+    expect(got).toHaveLength(1);
+    expect(html(<FileButton onFiles={() => {}}>Choose</FileButton>)).toMatch(
+      /<input type="file" hidden=""/,
+    );
+  });
+
+  it("a pressable is a button that draws nothing of its own", () => {
+    const thing = html(<Pressable aria-pressed>card</Pressable>);
+    expect(thing).toMatch(/^<button type="button" aria-pressed="true"/);
+    expect(words(pressableStyles())).toContain("bg-transparent");
+  });
+
+  it("stars short of five are dots, or faint stars where asked", () => {
+    expect(html(<StarGlyphs stars={3} />).match(/<circle/g)).toHaveLength(2);
+    const faint = html(<StarGlyphs stars={3} rest="faint" />);
+    expect(faint).not.toContain("<circle");
+    expect(faint.match(/fill-line/g)).toHaveLength(2);
+  });
+
+  it("a menu hangs from its other edge where it would run off the screen", () => {
+    expect(fitAlign("end", { left: -210, right: 72 }, 390)).toBe("start");
+    expect(fitAlign("start", { left: 200, right: 420 }, 390)).toBe("end");
+    expect(fitAlign("end", { left: 90, right: 372 }, 390)).toBe("end");
+  });
+
+  it("a chip with an address is a link, on by being the current one", () => {
+    const on = html(
+      <Chip href="/community/c/foils" pressed>
+        All
+      </Chip>,
+    );
+    expect(on).toMatch(/^<a [^>]*aria-current="true"/);
+    expect(on).not.toContain("aria-pressed=");
+    expect(on).toMatch(/[ "]bg-line[ "]/);
+    const off = html(<Chip href="/community/c/foils">All</Chip>);
+    expect(off).not.toContain("aria-current");
+    expect(off).not.toMatch(/[ "]bg-line[ "]/);
   });
 });

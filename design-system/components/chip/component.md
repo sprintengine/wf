@@ -27,6 +27,8 @@ that a press takes away. A word that only describes something is a
   purpose: a row of five or six chips that are on must not be the loudest
   thing on the page (2026-12-07). A row of choices can have one on (a single
   choice) or several (filters).
+- **Link** (`href` in the kit): a choice that rides in the address, such as a
+  channel's tag. An `<a>`, drawn the same, on with `aria-current="true"`.
 - **Removable**: no `aria-pressed`; the cross says a press clears it ("Spots
   named 'Bally' ×"). Used for a filter in use, next to a quiet Clear.
 - **Lit** (`variant="lit"`, the map's layer chips alone): a small line icon

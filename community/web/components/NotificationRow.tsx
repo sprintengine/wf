@@ -10,7 +10,7 @@
  */
 import { AtSign, Flag, Hash, MessageCircle, Settings } from "lucide-react";
 import { Avatar, Button, Notice, Skeleton } from "../../../ui";
-import { RING, tv } from "../../../ui/tv";
+import { RING_INSIDE, tv } from "../../../ui/tv";
 import type { Notification } from "../../shared/types";
 import type { PagedState } from "../hooks";
 import { paths, routed } from "../router";
@@ -23,8 +23,7 @@ export const notificationRowStyles = tv({
     row: [
       "group flex items-start gap-3 rounded-control px-3 py-3 text-ink no-underline transition-colors duration-fast",
       "not-disabled:hover:bg-line",
-      RING,
-      "not-disabled:focus-visible:-outline-offset-2",
+      RING_INSIDE,
     ],
     // Two faces, the first named on top: overlapped by a quarter at most, so
     // the second's initials are still read, and each cut out of the other by a

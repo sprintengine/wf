@@ -39,12 +39,18 @@ import {
   Empty,
   Field,
   Figure,
+  FileButton,
+  FileTile,
   Heading,
+  InfoButton,
   Link,
   Notice,
   NoticeMark,
   NumberField,
   Pager,
+  Popover,
+  PopoverItem,
+  Pressable,
   RatingTip,
   Row,
   Rows,
@@ -59,6 +65,7 @@ import {
   SpotSearch,
   StarGlyphs,
   Switch,
+  SwitchRow,
   Tabs,
   Tag,
   TextArea,
@@ -93,6 +100,7 @@ const PARTS: [string, string][] = [
   ["k-empty", "Empty state"],
   ["k-dialog", "Dialog and sheet"],
   ["k-top", "Top bar"],
+  ["k-shared", "Menus, pictures, messages"],
   ["k-more", "Cards, figures and the rest"],
 ];
 
@@ -228,6 +236,7 @@ export default function Gallery() {
   const [saved, setSaved] = useState(false);
   const [whatsapp, setWhatsapp] = useState(true);
   const [page, setPage] = useState(2);
+  const [follow, setFollow] = useState(true);
   const [picked, setPicked] = useState<string | null>(null);
   const [dialog, setDialog] = useState<"find" | "confirm" | null>(null);
   const [busy, setBusy] = useState(false);
@@ -1076,6 +1085,86 @@ export default function Gallery() {
                 }
               />
             </div>
+          </Spec>
+        </Part>
+
+        <Part
+          id="k-shared"
+          title="Menus, pictures and messages"
+          why="A small menu under its button, the round button an explanation is behind, the ways to add a file, a message box, and a row that is a switch."
+        >
+          <Spec label="Popover: a list of choices">
+            <Line>
+              <Popover label="Following" align="start" panelLabel="Following">
+                {(close) => (
+                  <>
+                    <PopoverItem chosen onClick={close}>
+                      Every reply
+                    </PopoverItem>
+                    <PopoverItem onClick={close}>Mentions only</PopoverItem>
+                  </>
+                )}
+              </Popover>
+            </Line>
+          </Spec>
+          <Spec label="Info button: on the page, and over the map">
+            <Line>
+              <InfoButton label="Where our data comes from" onOpen={() => {}} />
+              <InfoButton label="How the stars work" href="#k-shared">
+                ?
+              </InfoButton>
+              <InfoButton
+                label="Where our data comes from, over the map"
+                tone="ink"
+                onOpen={() => {}}
+              />
+            </Line>
+          </Spec>
+          <Spec label="File button, and a tile among pictures">
+            <Line>
+              <FileButton onFiles={() => {}}>Choose a file</FileButton>
+              <FileTile
+                aria-label="Add photos"
+                className="h-18 w-24"
+                multiple
+                onFiles={() => {}}
+              >
+                <Plus size={20} strokeWidth={1.75} aria-hidden="true" />
+              </FileTile>
+            </Line>
+          </Spec>
+          <Spec label="Message box: one line, growing as it is written">
+            <TextArea
+              grow
+              rows={1}
+              aria-label="Your reply"
+              placeholder="Reply to the thread…"
+              end={
+                <Button variant="soft" size="sm">
+                  Reply
+                </Button>
+              }
+            />
+          </Spec>
+          <Spec label="Switch row: press anywhere on it">
+            <Rows as="div">
+              <SwitchRow
+                title="Follow threads I reply to"
+                detail="The bell tells you about new replies."
+                checked={follow}
+                onChange={setFollow}
+              />
+            </Rows>
+          </Spec>
+          <Spec label="Pressable: a thing that is itself pressed">
+            <Line>
+              <Pressable
+                aria-pressed
+                className="grid h-18 w-24 place-items-center rounded-control bg-sunken text-body"
+              >
+                A day
+              </Pressable>
+            </Line>
           </Spec>
         </Part>
 

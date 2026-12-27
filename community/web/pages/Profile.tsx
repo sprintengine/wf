@@ -27,13 +27,15 @@ import {
   Field,
   Heading,
   Notice,
+  Rows,
   Select,
   Skeleton,
+  SwitchRow,
   Tag,
   TextArea,
   TextInput,
 } from "../../../ui";
-import { RING, tv } from "../../../ui/tv";
+import { tv } from "../../../ui/tv";
 import type { MemberProfile } from "../../shared/types";
 import { ApiRequestError, useApi } from "../api";
 import { MembersOnly } from "../components/MembersOnly";
@@ -53,35 +55,9 @@ export const profileStyles = tv({
     pair: "grid gap-5 rail:grid-cols-2",
     actions: "flex flex-wrap items-center justify-end gap-2",
     edit: "self-start",
-    // The one setting, as a row in a soft card (ui/Rows).
-    settings: "grid gap-2 rounded-surface bg-sunken p-1 on-card",
-    // The whole row is the switch: a target a thumb finds.
-    setting: [
-      "flex min-h-14 w-full cursor-pointer items-center justify-between gap-5 rounded-control border-0 bg-transparent px-3 py-3 text-left font-body text-ink",
-      "disabled:cursor-default",
-      RING,
-    ],
-    settingText: "grid min-w-0 gap-0.5",
-    settingTitle: "text-prose leading-tight font-semibold text-ink",
-    settingHint: "text-body text-ink-2",
-    state: "flex shrink-0 items-center gap-2 text-body text-ink-muted",
-    // The kit's switch (ui/Switch), drawn inside the row that is the switch.
-    track:
-      "relative inline-block h-6.5 w-11 shrink-0 rounded-full bg-line-strong transition-colors duration-fast motion-reduce:transition-none",
-    thumb:
-      "absolute top-0.75 left-0.75 size-5 rounded-full bg-ground shadow-control transition-transform duration-fast motion-reduce:transition-none",
     loading: "grid gap-3",
     short: "w-1/3",
     hidden: "sr-only",
-  },
-  variants: {
-    // On is the thumb across, a filled track and the word: never colour alone.
-    on: {
-      true: {
-        track: "bg-inverse",
-        thumb: "translate-x-4.5",
-      },
-    },
   },
 });
 
@@ -415,13 +391,11 @@ function Own({ onSaved }: { onSaved: () => void }) {
           <span>Edit profile</span>
         </Button>
       )}
-      <div className={styles.settings()}>
-        <FollowSwitch
-          on={user.autoFollow}
-          disabled={saving}
-          onChange={setAutoFollow}
-        />
-      </div>
+      <FollowSwitch
+        on={user.autoFollow}
+        disabled={saving}
+        onChange={setAutoFollow}
+      />
       {saveFailure && <Notice level="warn" alert title={saveFailure} />}
     </>
   );
@@ -440,36 +414,17 @@ export function FollowSwitch({
   disabled?: boolean;
   onChange: (on: boolean) => void;
 }) {
-  const styles = profileStyles();
-  const id = useId();
   return (
-    <button
-      type="button"
-      role="switch"
-      id={SETTINGS_ID}
-      aria-checked={on}
-      aria-labelledby={`${id}-title`}
-      aria-describedby={`${id}-hint`}
-      disabled={disabled}
-      className={styles.setting()}
-      onClick={() => onChange(!on)}
-    >
-      <span className={styles.settingText()}>
-        <span className={styles.settingTitle()} id={`${id}-title`}>
-          Follow threads I start or reply to
-        </span>
-        <span className={styles.settingHint()} id={`${id}-hint`}>
-          The bell tells you about replies to a thread you follow. Off, a thread
-          is followed only when you press Follow on it.
-        </span>
-      </span>
-      <span className={styles.state()} aria-hidden="true">
-        {on ? "On" : "Off"}
-        <span className={styles.track({ on })}>
-          <span className={styles.thumb({ on })} />
-        </span>
-      </span>
-    </button>
+    <Rows as="div">
+      <SwitchRow
+        id={SETTINGS_ID}
+        checked={on}
+        disabled={disabled}
+        onChange={onChange}
+        title="Follow threads I start or reply to"
+        detail="The bell tells you about replies to a thread you follow. Off, a thread is followed only when you press Follow on it."
+      />
+    </Rows>
   );
 }
 

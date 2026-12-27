@@ -15,6 +15,12 @@ export const switchStyles = tv({
       "pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:-inset-y-2.25",
       RING,
     ],
+    // The same track where the switch is the row it stands in (ui/SwitchRow).
+    drawn: [
+      "relative inline-block h-6.5 w-11 shrink-0 rounded-full bg-line-strong",
+      "transition-colors duration-fast motion-reduce:transition-none",
+      "group-aria-checked/switch:bg-inverse group-disabled/switch:opacity-40",
+    ],
     thumb: [
       "pointer-events-none absolute top-0.75 left-0.75 size-5 rounded-full bg-ground shadow-control",
       "transition-transform duration-fast motion-reduce:transition-none",

@@ -27,6 +27,8 @@ export const controlStyles = tv({
       "pointer-coarse:text-input",
       NO_RING,
     ],
+    // A message, over the pictures going with it.
+    stack: "grid min-w-0 flex-1 gap-2 pb-2.5",
     // A unit or a currency sign, or the select's chevron.
     adornment: "shrink-0 font-body text-body text-ink-muted",
   },
@@ -44,11 +46,21 @@ export const controlStyles = tv({
         // bundle always drew a text area.
         input: "min-h-34.5 resize-y py-3 leading-normal",
       },
+      // One line that grows as it is written, then scrolls.
+      message: {
+        box: "items-end",
+        input:
+          "field-sizing-content max-h-60 min-h-10.5 resize-none self-center py-2.5 leading-normal",
+      },
       select: {
         box: "relative",
         input: "cursor-pointer appearance-none pr-6 text-ellipsis",
         adornment: "pointer-events-none absolute right-3 font-normal",
       },
+    },
+    // A button inside the box, at its end: the box closes up round it.
+    ended: {
+      true: { box: "gap-1 py-1 pr-1", input: "max-h-30 min-h-8 py-1.5" },
     },
   },
   defaultVariants: { kind: "text" },

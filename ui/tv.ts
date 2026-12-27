@@ -87,6 +87,13 @@ export const tv = createTV({
 export const RING =
   "not-disabled:focus-visible:outline-2 not-disabled:focus-visible:outline-offset-2 not-disabled:focus-visible:outline-focus";
 
+/**
+ * The same ring drawn inside the control, for one whose parent clips what
+ * overflows it: a row in its card, a tab in a list that scrolls sideways.
+ */
+export const RING_INSIDE =
+  "not-disabled:focus-visible:outline-2 not-disabled:focus-visible:-outline-offset-2 not-disabled:focus-visible:outline-focus";
+
 /** The same ring on a box whose field holds the focus, which then draws none. */
 export const RING_WITHIN =
   "focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus";

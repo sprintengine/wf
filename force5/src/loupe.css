@@ -55,7 +55,7 @@
   stroke-width: 1.1;
 }
 .map-loupe-north {
-  font: 600 11px var(--font-body);
+  font: 600 var(--text-caption) var(--font-body);
   fill: var(--loupe-ink);
 }
 /* The ride rose in the loupe's glass (force5/src/focus.ts roseDrawing):
@@ -141,7 +141,7 @@
 }
 .map-rose-label,
 .map-dial-words {
-  font: 600 11px var(--font-body);
+  font: 600 var(--text-caption) var(--font-body);
   fill: var(--loupe-ink);
   paint-order: stroke;
   stroke: var(--loupe-paper);
@@ -197,7 +197,7 @@
   display: none;
 }
 .map-loupe-reading {
-  font: 600 13px var(--font-body);
+  font: 600 var(--text-body) var(--font-body);
   fill: var(--loupe-foot-ink);
 }
 /* In Force: the wind's glyph beside its force, the gust's smaller. */
@@ -211,7 +211,7 @@
   fill: var(--loupe-foot-ink);
 }
 .map-loupe-relation {
-  font: 500 11px var(--font-body);
+  font: 500 var(--text-caption) var(--font-body);
   fill: var(--loupe-foot-ink);
   fill-opacity: 0.75;
 }

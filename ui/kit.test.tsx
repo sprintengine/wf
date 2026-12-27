@@ -26,7 +26,7 @@ import { linkStyles } from "./Link";
 import { noticeMarkStyles, noticeStyles } from "./Notice";
 import { numberFieldStyles } from "./NumberField";
 import { pagerStyles, pagesShown } from "./Pager";
-import { fitAlign, fitShift, popoverStyles } from "./Popover";
+import { fitShift, popoverStyles } from "./Popover";
 import { pressableStyles } from "./Pressable";
 import { ratingTipStyles } from "./RatingTip";
 import { mount, text } from "./render.testkit";
@@ -2167,11 +2167,7 @@ describe("the parts the pages used to draw for themselves", () => {
     expect(faint.match(/fill-line/g)).toHaveLength(2);
   });
 
-  it("a menu hangs from its other edge where it would run off the screen", () => {
-    expect(fitAlign("end", { left: -210, right: 72 }, 390)).toBe("start");
-    expect(fitAlign("start", { left: 200, right: 420 }, 390)).toBe("end");
-    expect(fitAlign("end", { left: 90, right: 372 }, 390)).toBe("end");
-    // One too wide for either edge is moved the rest of the way.
+  it("a menu is moved clear of the edge it would run off", () => {
     expect(fitShift({ left: 196, right: 478 }, 390)).toBe(-96);
     expect(fitShift({ left: -86, right: 196 }, 390)).toBe(94);
     expect(fitShift({ left: 90, right: 372 }, 390)).toBe(0);

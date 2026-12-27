@@ -99,4 +99,16 @@ test("on a phone: every face a reaction can be is on the screen", async ({
   await expect(
     aoife.getByRole("button", { name: "👍 1, take yours off" }),
   ).toBeVisible();
+
+  // A reply's button stands further right, where neither edge leaves room.
+  await sendReply(aoife, "Three, then a pause.");
+  const reply = message(aoife, "Three, then a pause.");
+  await reply.dispatchEvent("pointerdown", { pointerType: "touch" });
+  await expect(
+    reply.getByRole("toolbar", { name: "Message actions" }),
+  ).toHaveCSS("opacity", "1");
+  await reply.dispatchEvent("pointerup", { pointerType: "touch" });
+  await reply.getByRole("button", { name: "Add a reaction" }).tap();
+  for (const face of await faces.getByRole("button").all())
+    await expect(face).toBeInViewport({ ratio: 1 });
 });

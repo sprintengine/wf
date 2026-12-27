@@ -115,17 +115,6 @@ export function PopoverItem({
 /** How close a panel may come to the screen's edge. */
 const MARGIN = 8;
 
-/** The edge a panel hangs from: the other one where this runs off the screen. */
-export function fitAlign(
-  align: "start" | "end",
-  panel: { left: number; right: number },
-  width: number,
-): "start" | "end" {
-  if (align === "end" && panel.left < MARGIN) return "start";
-  if (align === "start" && panel.right > width - MARGIN) return "end";
-  return align;
-}
-
 /**
  * How far a panel has to be moved to stand clear of both edges of the screen:
  * a wide one hung from a button in the middle of a phone runs off whichever
@@ -139,6 +128,12 @@ export function fitShift(
     return Math.max(width - MARGIN - panel.right, MARGIN - panel.left);
   return Math.max(0, MARGIN - panel.left);
 }
+
+/**
+ * The page's own width. A phone widens `innerWidth` to take in whatever runs
+ * off the side, which here is the very panel being measured.
+ */
+const screenWidth = () => document.documentElement.clientWidth;
 
 export function Popover({
   label,
@@ -157,9 +152,8 @@ export function Popover({
   const root = useRef<HTMLSpanElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
-  const [fitted, setFitted] = useState(align);
   const [shift, setShift] = useState(0);
-  const styles = popoverStyles({ align: fitted, side, grid });
+  const styles = popoverStyles({ align, side, grid });
 
   const setOpen = (next: boolean) => {
     setOpenState(next);
@@ -172,23 +166,11 @@ export function Popover({
     button.current?.focus();
   };
 
-  // Measured before it is painted, from the edge it was asked to hang from.
+  // Measured before it is painted, as it hangs: closed, it is moved by nothing.
   useLayoutEffect(() => {
     const box = open ? panel.current?.getBoundingClientRect() : undefined;
-    setFitted(box ? fitAlign(align, box, window.innerWidth) : align);
-    setShift(0);
+    setShift(box ? fitShift(box, screenWidth()) : 0);
   }, [open, align]);
-  useLayoutEffect(() => {
-    const box = open ? panel.current?.getBoundingClientRect() : undefined;
-    // From where it hangs, so less what it has been moved already.
-    if (box)
-      setShift(
-        fitShift(
-          { left: box.left - shift, right: box.right - shift },
-          window.innerWidth,
-        ),
-      );
-  }, [open, fitted, shift]);
 
   useEffect(() => {
     if (!open) return;

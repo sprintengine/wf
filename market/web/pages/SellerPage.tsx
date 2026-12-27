@@ -90,9 +90,10 @@ export default function SellerPage({ id }: { id: string }) {
 
   const { seller, stats } = page;
   const total = stats.ratingCount || 1;
-  // Five bars drawn over one or two reviews say less than the words do.
+  // Five bars drawn over one or two reviews say less than the words do. The
+  // Reviews tab has the words themselves, so there the bars are drawn.
   const latest =
-    stats.ratingCount < FEW_REVIEWS
+    stats.ratingCount < FEW_REVIEWS && tab !== "reviews"
       ? page.reviews.find((r) => r.comment)
       : undefined;
   const since = new Date(seller.memberSince).toLocaleDateString("en-IE", {

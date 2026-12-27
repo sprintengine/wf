@@ -2202,3 +2202,35 @@ notification not yet read is a filled row as well as a dot.
 **2026-12-27 — A tapped point's name has a box.** Its position and its wind
 lay as bare words over the lights. They stand on the ground, as every box over
 the map does.
+
+**2026-12-27 — A measured wind is edged in gold, not filled with it.** The Live
+wind tags were solid gold and louder than the spots' own lights. The ground is
+now the page's and the gold is the edge: still the one mark of a measured wind,
+and second to the stars. From afar the currents' arrows are fewer and fainter.
+
+**2026-12-27 — Rain falls from cloud.** On the Weather field a wet cell greys
+toward a full cover before its blue is laid on. Blue over the sun's yellow was
+olive.
+
+**2026-12-27 — A scale is in the rider's unit.** The wind's legend said knots
+whatever Settings had. Its colours are the same; its marks are the rider's.
+
+**2026-12-27 — The strip of hours says where it ends.** Past the forecast's
+first and last hours the strip is bare, with "Forecast starts" and "Forecast
+ends" beside the edge. A chosen place's row glyphs stand beside its first hour.
+
+**2026-12-27 — A graph with every row on has lines between its rows.** One
+hairline over the models, the sky, the rain and each swell. A row
+of figures names its unit once, so Force writes 4 there, not F4. A week with no
+wave stars says so in the row.
+
+**2026-12-27 — Settings frames each picture.** Still one page with nothing to
+click through, as ruled: each picture and what it sets has a frame, and the
+wind direction web is over its words at a size its own words can be read at.
+
+**2026-12-27 — The map names the nearest spot.** After "Use my location", where
+no list stands beside the map, a tag names the nearest spot and its distance.
+A forecast that is out of date offers the next model on a button.
+
+**2026-12-27 — A profile shows where someone talks.** Under the threads a member
+started stand the latest five they replied in.

@@ -2,13 +2,13 @@ import {
   openSpotDays,
   allSpotRows,
   expect,
-  openFromMenu,
   saveSettings,
   chosenName,
   chosenPlace,
   test,
   timeSlider,
   type Page,
+  openSetting,
 } from "./fixtures";
 import { SAMPLE_CLOCK, sampleStrip } from "./columns";
 import { withWaves } from "./waveFixtures";
@@ -434,7 +434,7 @@ for (const width of [1440, 390])
     await expect(legend).toContainText("Dark");
     if (phone) await expect(playhead).toContainText("Now");
 
-    await openFromMenu(page, "Settings");
+    await openSetting(page, "Forecast");
     const hours = page
       .getByRole("dialog", { name: "Settings" })
       .getByRole("combobox", { name: "Hours", exact: true });

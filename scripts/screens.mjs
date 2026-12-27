@@ -57,7 +57,6 @@ const EXCUSED = {
   "ui/Gallery.tsx#Spec": "dev only",
   "ui/Gallery.tsx#Line": "dev only",
   "ui/Card.tsx#Card": "only the gallery uses it",
-  "ui/NumberField.tsx#NumberField": "only the gallery uses it",
   "ui/Backdrop.tsx#Backdrop": "nothing draws it; the pages take its styles",
   "community/web/router.tsx#Link": "nothing draws it",
   "src/chartGlyphs.tsx#LiveWindGlyph": "nothing draws it",

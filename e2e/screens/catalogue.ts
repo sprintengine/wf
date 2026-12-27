@@ -14,6 +14,7 @@ import {
   openMenu,
   setField,
   settingsDialog,
+  settingsPart,
   SPOTS_KEY,
   timeSlider,
 } from "../fixtures";
@@ -508,22 +509,19 @@ const CHART: Screen[] = [
       await chart(rig);
       await openFromMenu(page, "Settings");
       const settings = settingsDialog(page);
-      for (const part of await settings.locator("[data-part]").all()) {
-        await part.scrollIntoViewIfNeeded();
-        await part.evaluate((el) => el.scrollIntoView({ block: "start" }));
-        await snap((await part.getAttribute("data-part"))!);
+      await snap("list");
+      const parts = [
+        ["About you", "about"],
+        ["Units", "units"],
+        ["Forecast", "forecast"],
+        ["Wind strength", "wind"],
+        ["Wind direction", "shore"],
+        ["Riding upwind", "upwind"],
+      ] as const;
+      for (const [name, id] of parts) {
+        await settingsPart(page, name);
+        await snap(id);
       }
-      for (const [label, name] of [
-        ["Too light below", "lightest"],
-        ["Too strong in gusts above", "strongest"],
-      ]) {
-        await sweep(settings.getByRole("slider", { name: label }), name);
-      }
-      for (const dot of await settings.locator("[data-dot][role=slider]").all())
-        await sweep(dot, `direction-${await dot.getAttribute("data-dot")}`, {
-          // Five alike: one is photographed, and every one is moved.
-          snap: (await dot.getAttribute("data-dot")) === "cross",
-        });
       const answers = settings.getByRole("group", {
         name: "Can you ride upwind?",
       });
@@ -540,6 +538,18 @@ const CHART: Screen[] = [
           settings.getByRole("slider", { name: label }).first(),
           name,
         );
+      await settingsPart(page, "Wind strength");
+      for (const [label, name] of [
+        ["Too light below", "lightest"],
+        ["Too strong in gusts above", "strongest"],
+      ])
+        await sweep(settings.getByRole("slider", { name: label }), name);
+      await settingsPart(page, "Wind direction");
+      for (const dot of await settings.locator("[data-dot][role=slider]").all())
+        await sweep(dot, `direction-${await dot.getAttribute("data-dot")}`, {
+          // Five alike: one is photographed, and every one is moved.
+          snap: (await dot.getAttribute("data-dot")) === "cross",
+        });
     },
   },
   {
@@ -552,7 +562,10 @@ const CHART: Screen[] = [
       await chart(rig);
       await snap("chart");
       await openFromMenu(page, "Settings");
+      await settingsPart(page, "Units");
       await snap("settings");
+      await settingsPart(page, "Wind strength");
+      await snap("settings-wind");
       await spot(rig, "brandon");
       await snap("spot");
     },

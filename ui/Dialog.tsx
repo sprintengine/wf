@@ -164,6 +164,8 @@ export type DialogProps = VariantProps<typeof dialogStyles> & {
    * are titled each by its own question): read instead of the title.
    */
   label?: string;
+  /** Before the title: the way back, in a dialog of more than one screen. */
+  lead?: ReactNode;
   /** A figure in the head, between the title and the close button. */
   aside?: ReactNode;
   /** Asked for by Escape, by a click on the backdrop and by the close button. */
@@ -196,6 +198,7 @@ export function Dialog({
   open,
   title,
   label,
+  lead,
   aside,
   onClose,
   busy = false,
@@ -259,6 +262,7 @@ export function Dialog({
     >
       <span className={styles.grabber()} aria-hidden="true" />
       <div className={styles.head()}>
+        {lead}
         <h2 className={styles.title()} id={titleId}>
           {title}
         </h2>

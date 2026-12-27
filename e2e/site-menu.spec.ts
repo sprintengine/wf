@@ -3,12 +3,12 @@ import {
   layersButton,
   layersSheet,
   menuRow,
-  openFromMenu,
   rowName,
   SITE_ROW_TEXTS,
   SITE_ROWS,
   test,
   type Page,
+  openSetting,
 } from "./fixtures";
 
 /**
@@ -483,17 +483,13 @@ test("at 390px the menu shares a row with the map's other floating buttons, with
   expect(await overflow()).toBeLessThanOrEqual(0);
 });
 
-test("light, dark or auto first in Settings: dark by default, changed at once, and the choice kept", async ({
+test("light, dark or auto in Settings: dark by default, changed at once, and the choice kept", async ({
   page,
 }) => {
   await page.goto("/?map");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await openFromMenu(page, "Settings");
+  await openSetting(page, "About you");
   const settings = page.getByRole("dialog", { name: "Settings" });
-  // At its head, before every row.
-  await expect(
-    settings.locator('[data-part="list"] > :first-child'),
-  ).toHaveAccessibleName("Appearance");
   const appearance = settings.getByRole("group", { name: "Appearance" });
   await expect(
     appearance.getByRole("button", { name: "Dark" }),
@@ -510,7 +506,7 @@ test("light, dark or auto first in Settings: dark by default, changed at once, a
   await expect(page.locator("html")).not.toHaveAttribute("data-theme", /.+/);
   // Auto follows the device.
   await page.emulateMedia({ colorScheme: "dark" });
-  await openFromMenu(page, "Settings");
+  await openSetting(page, "About you");
   await page
     .getByRole("dialog", { name: "Settings" })
     .getByRole("group", { name: "Appearance" })

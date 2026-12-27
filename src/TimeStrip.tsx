@@ -632,7 +632,11 @@ function TimeStrip(props: TimeStripProps) {
                 "aria-valuetext": slider.valueText(time),
                 onKeyDown,
               }
-            : {})}
+            : // The bar beside this has the slider a keyboard and a screen
+              // reader use, and an empty strip has nothing else to say.
+              !under
+              ? { "aria-hidden": true }
+              : {})}
         >
           {content}
         </div>

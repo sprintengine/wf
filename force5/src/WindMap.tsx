@@ -196,7 +196,13 @@ type Props = {
   /** The loupe's ride rose for the dock's hour at the focus, or null with no wind to show. */
   rose: LoupeRose | null;
   /** A point tapped on the open map, marked where it was tapped. */
-  picked: { lon: number; lat: number; name: string } | null;
+  picked: {
+    lon: number;
+    lat: number;
+    name: string;
+    /** The wind there at the hour shown, in words: "15 kn NW". */
+    wind?: string;
+  } | null;
   /** The wind's two layers, the coloured wind and the particles, each on or off. */
   wind: WindLayers;
   layers: ChartLayers;
@@ -1433,6 +1439,7 @@ export default function WindMap(props: Props) {
   const roseKey = rose ? JSON.stringify(rose) : "";
   useEffect(() => redrawRose.current(), [roseKey]);
 
+  const pickWind = useRef<HTMLElement | null>(null);
   // The point tapped on the open map, marked where it was, with its name
   // beside it as a chosen light's is: pressed, the point's own page.
   useEffect(() => {
@@ -1448,6 +1455,11 @@ export default function WindMap(props: Props) {
       event.stopPropagation();
       latest.current.onOpenPage?.({ lon: picked.lon, lat: picked.lat });
     });
+    const wind = document.createElement("span");
+    wind.className = "pick-wind";
+    wind.textContent = picked.wind ?? "";
+    pickWind.current = wind;
+    name.append(wind);
     el.append(name);
     const marker = new maplibregl.Marker({ element: el, anchor: "center" })
       .setLngLat([picked.lon, picked.lat])
@@ -1456,6 +1468,10 @@ export default function WindMap(props: Props) {
       marker.remove();
     };
   }, [ready, picked?.lon, picked?.lat, picked?.name]);
+  // The wind there follows the hour, its mark left where it is.
+  useEffect(() => {
+    if (pickWind.current) pickWind.current.textContent = picked?.wind ?? "";
+  }, [picked?.wind]);
 
   return (
     <>

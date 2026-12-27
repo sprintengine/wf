@@ -195,10 +195,13 @@ const MANAGED = [
 
 /**
  * Half what a full ring takes on the chart, a little clear: from the national
- * zoom, where it is a size up (src/map.css), and closer in.
+ * zoom, where it is a size up (src/map.css) and its arrow needs room beside
+ * the next one, and closer in.
  */
-const FAR_REACH = 12;
+const FAR_REACH = 15;
 const NEAR_REACH = 10;
+/** Half a ring as it is drawn, for what must not stand on it. */
+const RING_HALF = 9;
 /** How long a frame of a move may spend making the lights' pictures. */
 const BUDGET_MS = 4;
 
@@ -475,10 +478,25 @@ export function createLights(
   const thinReadings = () => {
     const box = map.getContainer();
     const frame = box.getBoundingClientRect();
-    // Away from the list a reading gives way to a pill only: on the full
-    // chart, with no pills, to nothing but another reading.
+    // Away from the list a reading gives way to a pill, and on the full
+    // chart, with no pills, to a spot's ring: the spots are what the chart is
+    // for, and a reading under one has its place back closer in.
     const beside = pillMode.kind === "cards";
     const taken = beside ? [...pillBoxes, ...names()] : [...pillBoxes];
+    if (pillMode.kind === "rings") {
+      const far = box.classList.contains("z-lo");
+      for (const { el, x, y } of entries.values())
+        if (
+          !isThin(el) &&
+          (!far || el.matches(".s1, .s2, .s3, .s4, .s5, .sel"))
+        )
+          taken.push({
+            l: x - RING_HALF,
+            t: y - RING_HALF,
+            r: x + RING_HALF,
+            b: y + RING_HALF,
+          });
+    }
     for (const reading of box.querySelectorAll<HTMLElement>(".obs-mark")) {
       const r = reading.getBoundingClientRect();
       const at = {

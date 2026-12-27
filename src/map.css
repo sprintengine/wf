@@ -171,6 +171,11 @@
 .map-error > div {
   background: var(--color-ground);
 }
+/* The lights step back behind it: they stand on no coast, and the words are
+   what there is to read. */
+.map-canvas:has(~ .map-error) .lt {
+  opacity: 0.25;
+}
 /* The forecast did not load: the state under the usual top bar. */
 .forecast-failed {
   position: absolute;
@@ -388,7 +393,7 @@
   stroke-width: 1.1;
 }
 .lt-n {
-  font: 600 9.5px var(--font-mono);
+  font: 600 var(--text-caption) var(--font-mono);
   fill: var(--color-ink);
 }
 .lt-strike {
@@ -704,15 +709,15 @@
 /* The unit, small, after the figure. */
 .lt-u {
   margin: 0 1px 0 -1px;
-  font-size: 10px;
+  font-size: var(--text-caption);
   font-weight: 500;
   color: var(--map-pill-ink-2);
 }
 /* The gust, the period or the rain, raised: smaller, and a step quieter. */
 .lt-gu {
   align-self: flex-start;
-  margin: 5px 0 0 -1px;
-  font-size: 9px;
+  margin: 3px 0 0 -1px;
+  font-size: var(--text-caption);
   font-weight: 500;
   line-height: 1;
   color: var(--map-pill-ink-2);
@@ -928,8 +933,8 @@
   font-size: var(--text-caption);
 }
 .map-canvas.is-plain.z-lo .lt .lt-gu {
-  margin-top: 4px;
-  font-size: 8.5px;
+  margin-top: 2px;
+  font-size: var(--text-caption);
 }
 .map-canvas.is-plain.z-lo .lt .lt-pill svg.lt-sky {
   width: 14px;
@@ -1039,8 +1044,8 @@
 }
 .obs sup {
   align-self: flex-start;
-  margin: 4px 0 0;
-  font-size: 8.5px;
+  margin: 2px 0 0;
+  font-size: var(--text-caption);
   font-weight: 500;
   line-height: 1;
   vertical-align: baseline;
@@ -1058,7 +1063,7 @@
 .map-canvas.z-lo .obs {
   height: 18px;
   padding: 0 5px 0 3px;
-  font-size: 10px;
+  font-size: var(--text-caption);
 }
 .map-canvas.z-lo .obs sup {
   display: none;
@@ -1344,7 +1349,7 @@
 .g-chart .g-fig {
   fill: currentColor;
   stroke: none;
-  font: italic 500 8.5px var(--font-body);
+  font: italic 500 var(--text-caption) var(--font-body);
 }
 .g-chart .g-fig-lg {
   font-size: var(--text-label);
@@ -1426,9 +1431,40 @@
 }
 /* What an "i" opens (src/InfoPop.tsx), and the map's information
    (src/MapInfo.tsx): the kit's dialog, with the chart's small print in it. */
-.info-pop ul {
+/* Where our data comes from: what it is, and whose, a row each. */
+.src-list {
   margin: 0;
-  padding-left: 18px;
+}
+.src-list > div {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  gap: 2px 16px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--color-line);
+  font: var(--text-body) / 1.45 var(--font-body);
+}
+.src-list > div:last-child {
+  border-bottom: 0;
+}
+.src-list dt {
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.src-list dd {
+  margin: 0;
+  color: var(--color-ink-2);
+  overflow-wrap: anywhere;
+}
+.src-line {
+  display: block;
+}
+.src-line + .src-line {
+  margin-top: 4px;
+}
+@media (max-width: 719px) {
+  .src-list > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .info-pop a {
   color: inherit;
@@ -1466,7 +1502,7 @@
   align-items: center;
   max-width: min(440px, calc(100vw - 32px));
   padding: 6px 12px;
-  font: 500 var(--text-caption) var(--font-mono);
+  font: 500 var(--text-body) / 1.35 var(--font-body);
 }
 .frame-status.is-error {
   color: var(--color-warn);
@@ -1764,6 +1800,13 @@ p.map-legend {
     0 0 5px var(--map-halo);
   pointer-events: auto;
   cursor: pointer;
+}
+/* The wind there, under its name. */
+.pick-wind {
+  display: block;
+  margin-top: 3px;
+  font: 600 var(--text-prose) / 1.15 var(--font-body);
+  font-variant-numeric: tabular-nums;
 }
 @media (hover: hover) and (pointer: fine) {
   .pick-lab:hover {

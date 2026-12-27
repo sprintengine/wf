@@ -101,6 +101,7 @@ import {
   isChartAddress,
   opensFullChart,
   mapAsk,
+  mapSpotHref,
   type MapAsk,
   pointHref,
   spotHref,
@@ -231,6 +232,7 @@ import {
 } from "../force5/src/timeline";
 import { tideAt } from "../force5/src/tides";
 import { FEATURES } from "../shared/web/features";
+import { closeSpots, findSpots } from "../shared/web/spotSearch";
 import { useWarnings } from "./useWarnings";
 import { useWaterQuality } from "./useWaterQuality";
 import { useWindObs } from "../shared/web/useWindObs";
@@ -2382,6 +2384,12 @@ export default function App() {
    */
   const barShown = opened && strip.length > 0 && page === "chart";
   /** A spot or a point is chosen on the chart. */
+  /** The wind at the point tapped, at the hour shown, said beside its mark. */
+  const pickedNow = pickedHours?.[selected];
+  const pickedWind =
+    pickedNow?.windKn == null
+      ? undefined
+      : `${speedWords(pickedNow.windKn, prefs.units)}${pickedNow.from === null ? "" : ` ${compass(pickedNow.from)}`}`;
   const chosen = !!(point || picked);
 
   const pointHours: PlaceHour[] | undefined = picked
@@ -2466,77 +2474,111 @@ export default function App() {
 
   const sources = (
     <>
-      <ul>
-        <li>
-          Wind on the map: {manifest?.modelName ?? "HARMONIE"}
-          {manifest
-            ? `, made from the weather at ${runLabel(manifest.runTime)}`
-            : ""}
-          {handing
-            ? `. For later times: ${handing.modelName}, made from the weather at ${runLabel(handing.runTime)}`
-            : ""}
-        </li>
-        <li>Wind for your stars: {leadText(starsFromAt(rider.starsFrom))}</li>
-        <li>Sea depths: EMODnet Bathymetry</li>
+      <dl className="src-list">
+        <div>
+          <dt>Wind on the map</dt>
+          <dd>
+            {manifest?.modelName ?? "HARMONIE"}
+            {manifest
+              ? `, made from the weather at ${runLabel(manifest.runTime)}`
+              : ""}
+            {handing
+              ? `. For later times: ${handing.modelName}, made from the weather at ${runLabel(handing.runTime)}`
+              : ""}
+          </dd>
+        </div>
+        <div>
+          <dt>Wind for your stars</dt>
+          <dd>{leadText(starsFromAt(rider.starsFrom))}</dd>
+        </div>
+        <div>
+          <dt>Sea depths</dt>
+          <dd>EMODnet Bathymetry</dd>
+        </div>
         {foilState.manifest && (
-          <li>Water depth near the shore: {foilState.manifest.attribution}</li>
+          <div>
+            <dt>Water depth near the shore</dt>
+            <dd>{foilState.manifest.attribution}</dd>
+          </div>
         )}
-        <li>
-          Coast and places: ©{" "}
-          <a
-            href="https://www.openstreetmap.org/copyright"
-            target="_blank"
-            rel="noreferrer"
-          >
-            OpenStreetMap
-          </a>
-          ,{" "}
-          <a href="https://openfreemap.org/" target="_blank" rel="noreferrer">
-            OpenFreeMap
-          </a>
-        </li>
-        <li>
-          Waves:{" "}
-          {WAVE_SOURCE_PREFERENCE.flatMap((id) =>
-            waveModels().filter((model) => model.id === id),
-          )
-            .map((model) => model.credit ?? model.name)
-            .join("; ")}
-        </li>
-        <li>
-          Tides: Marine Institute (CC BY 4.0). In Northern Ireland we work them
-          out from the Environment Agency&rsquo;s tide gauges (Open Government
-          Licence v3.0) and EOT20 (DGFI-TUM, CC BY 4.0)
-        </li>
+        <div>
+          <dt>Coast and places</dt>
+          <dd>
+            ©{" "}
+            <a
+              href="https://www.openstreetmap.org/copyright"
+              target="_blank"
+              rel="noreferrer"
+            >
+              OpenStreetMap
+            </a>
+            ,{" "}
+            <a href="https://openfreemap.org/" target="_blank" rel="noreferrer">
+              OpenFreeMap
+            </a>
+          </dd>
+        </div>
+        <div>
+          <dt>Waves</dt>
+          <dd>
+            {WAVE_SOURCE_PREFERENCE.flatMap((id) =>
+              waveModels().filter((model) => model.id === id),
+            ).map((model) => (
+              <span key={model.id} className="src-line">
+                {model.credit ?? model.name}
+              </span>
+            ))}
+          </dd>
+        </div>
+        <div>
+          <dt>Tides</dt>
+          <dd>
+            Marine Institute (CC BY 4.0). In Northern Ireland we work them out
+            from the Environment Agency&rsquo;s tide gauges (Open Government
+            Licence v3.0) and EOT20 (DGFI-TUM, CC BY 4.0)
+          </dd>
+        </div>
         {liveOn && (
-          <li>
-            Live wind: Met Éireann&rsquo;s weather stations (contains Met
-            Éireann data, CC BY 4.0) and the Marine Institute&rsquo;s weather
-            buoys (weather buoy data © Marine Institute, CC BY 4.0)
-          </li>
+          <div>
+            <dt>Live wind</dt>
+            <dd>
+              Met Éireann&rsquo;s weather stations (contains Met Éireann data,
+              CC BY 4.0) and the Marine Institute&rsquo;s weather buoys (weather
+              buoy data © Marine Institute, CC BY 4.0)
+            </dd>
+          </div>
         )}
         {layers.rain && (
-          <li>
-            Rain: Deutscher Wetterdienst&rsquo;s ICON-EU (CC BY 4.0) for the
-            first three days, then NOAA&rsquo;s GFS
-          </li>
+          <div>
+            <dt>Rain</dt>
+            <dd>
+              Deutscher Wetterdienst&rsquo;s ICON-EU (CC BY 4.0) for the first
+              three days, then NOAA&rsquo;s GFS
+            </dd>
+          </div>
         )}
         {layers.currents && (
-          <li>
-            Currents: the Marine Institute&rsquo;s NE Atlantic model (CC BY 4.0)
-            and published sailing guides. This is a rough guide, so do not rely
-            on it for safety
-          </li>
+          <div>
+            <dt>Currents</dt>
+            <dd>
+              the Marine Institute&rsquo;s NE Atlantic model (CC BY 4.0) and
+              published sailing guides. This is a rough guide, so do not rely on
+              it for safety
+            </dd>
+          </div>
         )}
-        <li>
-          Satellite photos: {satellite.attribution ?? SATELLITE_ATTRIBUTION}
-        </li>
-        <li>
-          Spots: Fáilte Ireland (CC BY 4.0), OpenStreetMap (ODbL) and linked
-          guides. We have not checked every spot, so check that you can launch
-          there
-        </li>
-      </ul>
+        <div>
+          <dt>Satellite photos</dt>
+          <dd>{satellite.attribution ?? SATELLITE_ATTRIBUTION}</dd>
+        </div>
+        <div>
+          <dt>Spots</dt>
+          <dd>
+            Fáilte Ireland (CC BY 4.0), OpenStreetMap (ODbL) and linked guides.
+            We have not checked every spot, so check that you can launch there
+          </dd>
+        </div>
+      </dl>
       <p className="ip-small">
         Forecasts can be wrong, especially near hills and headlands. Check{" "}
         <a href="https://www.met.ie/warnings" target="_blank" rel="noreferrer">
@@ -2548,6 +2590,14 @@ export default function App() {
     </>
   );
 
+  /** The spot a link's name is nearest to, where it names none we have. */
+  const meantSpot = useMemo(() => {
+    if (missingSpot === null) return null;
+    const words = missingSpot.replace(/[-_]+/g, " ");
+    return (
+      findSpots(spots, words, [])[0] ?? closeSpots(spots, words)[0] ?? null
+    );
+  }, [missingSpot, spots]);
   const missingStatus =
     missingSpot === null
       ? null
@@ -2558,7 +2608,10 @@ export default function App() {
       ? modelError || modelNotice
       : frameError
         ? frameError
-        : missingStatus;
+        : (missingStatus ??
+          (staleness === "expired" && !loading
+            ? `The ${mapRun?.modelName ?? "wind"} forecast is out of date. Pick another model.`
+            : null));
 
   /* ---- the ways between the list and the full chart ---- */
   /**
@@ -3279,6 +3332,7 @@ export default function App() {
                             lon: picked.lon,
                             lat: picked.lat,
                             name: picked.name,
+                            wind: pickedWind,
                           }
                         : null
                     }
@@ -3369,6 +3423,16 @@ export default function App() {
                       onClick={() => setRetry((v) => v + 1)}
                     >
                       Retry
+                    </Button>
+                  )}
+                  {meantSpot && status === missingStatus && (
+                    <Button
+                      variant="soft"
+                      size="sm"
+                      href={mapSpotHref(meantSpot.id)}
+                      data-meant-spot={meantSpot.id}
+                    >
+                      {meantSpot.name}
                     </Button>
                   )}
                   {(modelError ||

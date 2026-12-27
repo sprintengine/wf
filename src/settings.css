@@ -350,7 +350,7 @@
   stroke-width: 1.5;
 }
 .st-web-word {
-  font: 500 9px var(--font-mono);
+  font: 500 var(--text-caption) var(--font-body);
   fill: var(--color-ink-muted);
 }
 .st-web-rim {
@@ -363,7 +363,7 @@
   stroke: color-mix(in srgb, var(--color-ink) 13%, transparent);
 }
 .st-web-step {
-  font: 500 7px var(--font-mono);
+  font: 500 var(--text-caption) var(--font-body);
   fill: var(--color-ink-muted);
 }
 .st-web-spoke {
@@ -380,7 +380,7 @@
   stroke: var(--color-pen);
 }
 .st-web-name {
-  font: 500 8.5px var(--font-mono);
+  font: 500 var(--text-caption) var(--font-body);
   fill: var(--color-ink-2);
 }
 .st-web-name.is-danger {
@@ -492,7 +492,7 @@
   opacity: 0.55;
 }
 .st-lab {
-  font: 500 9px var(--font-mono);
+  font: 500 var(--text-caption) var(--font-body);
   fill: var(--color-ink-muted);
 }
 .st-lab.is-strong {

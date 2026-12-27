@@ -394,7 +394,7 @@
   gap: 5px;
   margin-top: 2px;
   color: var(--color-ink-muted);
-  font-size: 10.5px;
+  font-size: var(--text-caption);
   font-weight: 500;
 }
 .ai-conn i {
@@ -587,7 +587,7 @@
 }
 .ai-card-time {
   color: var(--color-ink-muted);
-  font-size: 10.5px;
+  font-size: var(--text-caption);
   font-weight: 500;
 }
 .ai-map {
@@ -667,7 +667,7 @@
   border-radius: 8px;
   background: var(--color-ground);
   box-shadow: var(--shadow-float);
-  font-size: 10.5px;
+  font-size: var(--text-caption);
   font-weight: 600;
   letter-spacing: -0.005em;
   white-space: nowrap;
@@ -710,7 +710,7 @@
   border-radius: 7px;
   background: var(--color-glass);
   color: var(--color-ink-2);
-  font-size: 8.5px;
+  font-size: var(--text-caption);
   font-weight: 500;
 }
 .ai-scale .bar {
@@ -738,7 +738,7 @@
   align-items: center;
   gap: 3px;
   color: var(--color-ink-muted);
-  font-size: 10.5px;
+  font-size: var(--text-caption);
   font-weight: 500;
 }
 .ai-hours {
@@ -772,7 +772,7 @@
 .ai-hr .h {
   margin-top: 3px;
   color: var(--color-ink-muted);
-  font-size: 9px;
+  font-size: var(--text-caption);
   font-weight: 500;
 }
 .ai-hr.best .bx {

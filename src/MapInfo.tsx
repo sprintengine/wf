@@ -314,7 +314,7 @@ export default function MapInfo({
       >
         {PARTS.map((p) => (
           <Fragment key={p.id}>
-            {p.rule && <hr />}
+            {p.rule && <hr role="presentation" />}
             <Button
               ref={(el: HTMLButtonElement | null) => {
                 tabs.current[p.id] = el;

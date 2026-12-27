@@ -906,17 +906,18 @@ function ShoreWeb({
   };
   const label = (key: DirectionKey, a: number) => {
     const side = Math.abs(a) === 90;
-    // Straight out and straight in: centred past the arrow. On a slant: the
+    // Along the beach: under its dot and the ring round it. Straight out and
+    // straight in: centred past the arrow. On a slant: the
     // name beside the arrow, running away from it, so the longer names clear it.
     const slant = !side && a % 180 !== 0;
-    const [x, y] = polar(a, side ? R + 4 : slant ? R + 14 : R + 19);
+    const [x, y] = polar(a, side ? R + 10 : slant ? R + 14 : R + 19);
     const out = a > 0 ? 1 : -1;
     return (
       <text
         key={`l${a}`}
         className={`st-web-name${key === "offshore" || key === "crossOff" ? " is-danger" : ""}`}
         x={f1(slant ? x + out * 8 : x)}
-        y={f1(side ? 14 : y + 3)}
+        y={f1(side ? 23 : y + 3)}
         textAnchor={side || slant ? (out > 0 ? "start" : "end") : "middle"}
       >
         {DIRECTION_SHORT[key]}
@@ -948,10 +949,10 @@ function ShoreWeb({
       {[1, 2, 3, 4].map((n) => (
         <circle key={n} className="st-web-ring" r={webRadius(n)} />
       ))}
-      <text className="st-web-step" x="4" y={-R + 10}>
+      <text className="st-web-step" x="4" y={-R + 12}>
         0★
       </text>
-      <text className="st-web-step" x="4" y={f1(-webRadius(2) + 9)}>
+      <text className="st-web-step" x="4" y={f1(-webRadius(2) + 12)}>
         −2★
       </text>
       {SPOKES.map(({ key, a }) => {
@@ -1340,7 +1341,7 @@ function UpwindPart({ draft, setDraft }: PartProps) {
           <text
             className="st-lab"
             x={cx}
-            y={cy + r * 0.55 + 12}
+            y={cy + r * 0.55 + 14}
             textAnchor="middle"
           >
             You lose ground
@@ -1391,7 +1392,7 @@ function BlendPart({
     (entry) => entry.planned && entry.kind === "wind",
   );
   return (
-    <ul className="st-models" role="group" aria-label="Models to compare">
+    <ul className="st-models" aria-label="Models to compare">
       {models.map((model) => (
         <li key={model.id}>
           <Checkbox

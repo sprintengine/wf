@@ -73,13 +73,15 @@ export function SpotCard({ card, onShow, compact = false }: SpotCardProps) {
             </span>
           </p>
           {best ? (
-            <p className="m-0 flex items-center gap-1.5 truncate font-body text-body text-ink-2 tabular-nums">
-              <Stars stars={best.stars} potential={best.potential} size={9} />
-              {best.local.replace(/^(\w+), \d+ \w+, /, "$1 ")} · {best.wind_kn}{" "}
-              kn {best.direction} · {best.own_wing_m2 ?? best.wing_m2} m²
-              {offshore && (
-                <span className="text-pen-ink"> · {best.shore}</span>
-              )}
+            // Its facts wrap between them on a narrow panel, none cut off.
+            <p className="m-0 flex flex-wrap items-center gap-x-1.5 font-body text-body text-ink-2 tabular-nums">
+              <Stars stars={best.stars} potential={best.potential} size={11} />
+              <span>{best.local.replace(/^(\w+), \d+ \w+, /, "$1 ")}</span>
+              <span>
+                {best.wind_kn} kn {best.direction} ·{" "}
+                {best.own_wing_m2 ?? best.wing_m2} m²
+              </span>
+              {offshore && <span className="text-pen-ink">{best.shore}</span>}
             </p>
           ) : (
             <p className="m-0 font-body text-body text-ink-muted">
@@ -193,7 +195,7 @@ export function SpotCard({ card, onShow, compact = false }: SpotCardProps) {
                   aria-label={`Show ${card.name} at ${w.local}, ${w.stars} stars`}
                 >
                   {w.local.replace(/^(\w+), \d+ \w+, /, "$1 ")}
-                  <Stars stars={w.stars} size={8} />
+                  <Stars stars={w.stars} size={10} />
                 </Button>
               </li>
             ))}

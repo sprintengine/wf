@@ -78,14 +78,11 @@ fails.
 ### Components
 
 The kit's parts are listed in `ui/index.ts`, and BRAND.md says when to use
-each. The bundle has a component folder for avatar, beaufort-glyph, button,
-checkbox, chip, count, dialog, empty, field, figure, link, notice, pager,
-search-field, segmented, select, skeleton, star-glyphs, tag, text-area,
-text-input and wordmark, and for the map's own hour-cell, shore-compass,
-spot-light, tide-label and wind-figure. The kit's newer parts are not in the
-bundle yet: `Card`, `Disclosure`, `Heading`, `Rows`, `SettingRows`, `Switch`, `Slider`,
-`NumberField`, `Tabs`, `TopBar`, `SpotSearch`, `ThemeButton` and `RatingTip`. Until they are,
-the kit's own files and the `/ui` gallery are their reference.
+each. The bundle has a component folder for most of them, listed under
+`contents.components` in `design-system/design-system.json`, and for the map's
+own hour-cell, shore-compass, spot-light, tide-label and wind-figure. The
+kit's `Disclosure`, `SettingRows`, `ThemeButton`, `RatingTip` and `Pressable`
+have none yet: the kit's own files and the `/ui` gallery are their reference.
 
 ## The rules it enforces in the project
 
@@ -101,6 +98,11 @@ the kit's own files and the `/ui` gallery are their reference.
   the number fails too, naming the number to write. When the sections being
   rebuilt are integrated, regenerate it from the merged tree and review the
   diff: `node scripts/lint-raw-primitives.mjs --write-baseline`.
+- `scripts/lint-css-scale.mjs` and its probe: hand-written CSS takes its type
+  sizes, corners, colours and shadows from the theme. What is off the scale is
+  counted per stylesheet in `scripts/css-scale.baseline.json`, which only goes
+  down: mostly lettering inside a drawing, and the landing and AI pages' own
+  display type. `--report` lists every one.
 - `design-system/scripts/lint.mjs`: the bundle's own gate (no colour literals
   in components, no `--ref-*` outside the tokens, full metadata on every
   token).

@@ -5,26 +5,20 @@
  * the dialog's one filled action.
  */
 import { Hash, ImagePlus, Plus, X } from "lucide-react";
-import {
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type ChangeEvent,
-  type FormEvent,
-} from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { useSiteAuth, type SiteAuth } from "../../../shared/web/auth";
 import {
   Button,
   Chip,
   Dialog,
   Field,
+  FileTile,
   Notice,
   Select,
   TextArea,
   TextInput,
 } from "../../../ui";
-import { RING, tv } from "../../../ui/tv";
+import { tv } from "../../../ui/tv";
 import { LIMITS, type Channel, type ThreadInput } from "../../shared/types";
 import { threadInputSchema } from "../../shared/validate";
 import { ApiRequestError, useApi } from "../api";
@@ -52,13 +46,7 @@ export const newThreadStyles = tv({
     remove: "absolute top-1 right-1 shadow-marker",
     failed:
       "absolute inset-x-0 bottom-0 bg-warn-ground px-1 text-center text-caption text-warn",
-    add: [
-      "grid h-18 w-24 cursor-pointer place-items-center rounded-control border border-dashed border-line-strong bg-ground text-ink-muted",
-      "transition-colors duration-fast not-disabled:hover:bg-sunken not-disabled:hover:text-ink",
-      "disabled:cursor-default disabled:opacity-100",
-      RING,
-    ],
-    file: "hidden",
+    add: "h-18 w-24",
     // The way in on a phone, where the header does not carry one.
     fab: "fixed right-3 bottom-5 z-popover shadow-marker rail:hidden",
   },
@@ -305,15 +293,9 @@ function NewThreadDialog({
   const firstSelect = useRef<HTMLSelectElement>(null);
   useEffect(() => (firstSelect.current ?? firstInput.current)?.focus(), []);
 
-  const file = useRef<HTMLInputElement>(null);
   const room = LIMITS.photosPerMessage - photos.length;
-  const add = async (event: ChangeEvent<HTMLInputElement>) => {
-    const picked = Array.from(event.target.files ?? []).slice(
-      0,
-      Math.max(0, room),
-    );
-    // Cleared so that picking the same file again is still a change.
-    event.target.value = "";
+  const add = async (files: File[]) => {
+    const picked = files.slice(0, Math.max(0, room));
     const items: PhotoItem[] = picked.map((f) => ({
       localId: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
       url: URL.createObjectURL(f),
@@ -533,27 +515,18 @@ function NewThreadDialog({
             ))}
             {room > 0 && (
               <li>
-                <button
-                  type="button"
+                <FileTile
                   className={styles.add()}
+                  accept="image/*"
+                  multiple
                   aria-label="Add photos"
-                  onClick={() => file.current?.click()}
+                  onFiles={(files) => void add(files)}
                 >
                   <ImagePlus size={20} strokeWidth={1.75} aria-hidden="true" />
-                </button>
+                </FileTile>
               </li>
             )}
           </ul>
-          <input
-            ref={file}
-            className={styles.file()}
-            type="file"
-            accept="image/*"
-            multiple
-            tabIndex={-1}
-            aria-hidden="true"
-            onChange={add}
-          />
         </Field>
 
         {spots.length > 0 && (

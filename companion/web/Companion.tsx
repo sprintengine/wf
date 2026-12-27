@@ -1,8 +1,13 @@
 import { useEffect, useRef, type CSSProperties, type RefObject } from "react";
 import { CircleAlert, SquarePen, X } from "lucide-react";
-import { Button, Notice, StarGlyphs } from "../../ui";
+// Part by part, not from the kit's index: Gust loads with the map, and the
+// index would bring every part of the kit with it.
+import { Button } from "../../ui/Button";
+import { Notice } from "../../ui/Notice";
+import { Pressable } from "../../ui/Pressable";
+import { Row, Rows } from "../../ui/Rows";
+import { StarGlyphs } from "../../ui/StarGlyphs";
 import { AI_HREF } from "../../force5/src/siteNav";
-import { RING } from "../../ui/tv";
 import { loadPrefs, parseRider, saveRider } from "../../force5/src/prefs";
 import {
   COMPANION_NAME,
@@ -127,16 +132,14 @@ export function Companion({
 
   return (
     <div className="gust-root contents" style={style}>
-      <button
+      <Pressable
         ref={launcher}
-        type="button"
         className={[
           // The kit's floating card, round: the ground with the float shadow,
           // and in dark a faint edge, over the map as a box over it is.
-          "gust-launcher group grid size-16 cursor-pointer place-items-center rounded-full border-0",
+          "gust-launcher group grid size-16 place-items-center rounded-full",
           "bg-ground shadow-float dark:ring-1 dark:ring-line",
           "not-disabled:hover:bg-ground not-disabled:hover:-translate-y-0.5",
-          RING,
         ].join(" ")}
         data-open={gust.open}
         data-mood={gust.mood}
@@ -160,7 +163,7 @@ export function Companion({
             />
           </span>
         )}
-      </button>
+      </Pressable>
       {gust.open && (
         <Panel
           gust={gust}
@@ -391,30 +394,18 @@ function Welcome({
           the best times, and can show you on the map.
         </p>
       </div>
-      <ul
-        className="m-0 flex list-none flex-col divide-y divide-line overflow-hidden rounded-surface bg-sunken p-0 on-card"
-        aria-label="Suggestions"
-      >
+      <Rows aria-label="Suggestions">
         {asks.map((ask) => (
-          <li key={ask}>
-            <button
-              type="button"
-              className={[
-                "flex min-h-touch w-full cursor-pointer items-center gap-2 border-0 bg-transparent px-4 py-2.5 text-left font-body text-prose text-ink",
-                "transition-colors duration-fast not-disabled:hover:bg-line",
-                RING,
-                "focus-visible:-outline-offset-2",
-              ].join(" ")}
-              onClick={() => void gust.send(ask)}
-            >
-              <span className="min-w-0 flex-1">{ask}</span>
-              <span aria-hidden="true" className="text-ink-muted">
-                →
-              </span>
-            </button>
-          </li>
+          <Row
+            key={ask}
+            inList
+            dense
+            title={ask}
+            chevron
+            onClick={() => void gust.send(ask)}
+          />
         ))}
-      </ul>
+      </Rows>
       {gust.nudge?.best && (
         <div className="flex flex-col gap-2">
           <p className="m-0 flex items-center gap-1.5 font-body text-body text-ink-muted">

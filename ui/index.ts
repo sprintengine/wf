@@ -30,9 +30,15 @@ export { Count, type CountProps } from "./Count";
 export { Dialog, type DialogProps } from "./Dialog";
 export { Empty, type EmptyProps } from "./Empty";
 export { Field, type FieldProps } from "./Field";
-export { FileButton, type FileButtonProps } from "./FileButton";
+export {
+  FileButton,
+  FileTile,
+  type FileButtonProps,
+  type FileTileProps,
+} from "./FileButton";
 export { Heading, headingStyles, type HeadingProps } from "./Heading";
 export { Figure, type FigureProps } from "./Figure";
+export { InfoButton, type InfoButtonProps } from "./InfoButton";
 export { Link, type LinkProps } from "./Link";
 export {
   Notice,
@@ -41,11 +47,15 @@ export {
   type NoticeMarkProps,
   type NoticeProps,
 } from "./Notice";
-export {
-  NumberField,
-  type NumberFieldProps,
-} from "./NumberField";
+export { NumberField, type NumberFieldProps } from "./NumberField";
 export { Pager, type PagerProps } from "./Pager";
+export {
+  Popover,
+  PopoverItem,
+  type PopoverItemProps,
+  type PopoverProps,
+} from "./Popover";
+export { Pressable, type PressableProps } from "./Pressable";
 export { RatingTip, ratingTipStyles, type RatingTipProps } from "./RatingTip";
 export { Row, Rows, type RowProps, type RowsProps } from "./Rows";
 export { SearchField, type SearchFieldProps } from "./SearchField";
@@ -70,6 +80,7 @@ export { Slider, type SliderProps } from "./Slider";
 export { SpotSearch, loadPlaces, type SpotSearchProps } from "./SpotSearch";
 export { StarGlyphs, starsLabel, type StarGlyphsProps } from "./StarGlyphs";
 export { Switch, type SwitchProps } from "./Switch";
+export { SwitchRow, type SwitchRowProps } from "./SwitchRow";
 export { Tabs, type TabItem, type TabsProps } from "./Tabs";
 export { Tag, type TagProps } from "./Tag";
 export { TextArea, type TextAreaProps } from "./TextArea";

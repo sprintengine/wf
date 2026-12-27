@@ -10,7 +10,7 @@
 import { Pin } from "lucide-react";
 import type { ReactNode } from "react";
 import { Figure } from "../../../ui";
-import { RING, tv } from "../../../ui/tv";
+import { RING_INSIDE, tv } from "../../../ui/tv";
 import type { FollowReason, Member, Thread } from "../../shared/types";
 import { MENTION_PATTERN } from "../../shared/validate";
 import { paths, routed } from "../router";
@@ -22,8 +22,7 @@ export const threadRowStyles = tv({
     row: [
       "group flex items-start gap-5 px-4 py-4 text-ink no-underline transition-colors duration-fast",
       "not-disabled:hover:bg-line max-rail:gap-3 max-rail:py-3",
-      RING,
-      "not-disabled:focus-visible:-outline-offset-2",
+      RING_INSIDE,
     ],
     main: "grid min-w-0 flex-1 gap-1",
     // The grey line over the title: where it was posted, and when it last moved.
@@ -61,8 +60,7 @@ export const threadRowStyles = tv({
     pinned: [
       "group flex min-h-touch items-center gap-3 px-4 py-2 text-prose text-ink no-underline transition-colors duration-fast",
       "not-disabled:hover:bg-line",
-      RING,
-      "not-disabled:focus-visible:-outline-offset-2",
+      RING_INSIDE,
     ],
     pin: "shrink-0 text-ink-muted",
     pinnedTitle:

@@ -725,21 +725,11 @@ export function GridSkeleton({ count = 8 }: { count?: number }) {
 // ---- tabs --------------------------------------------------------------------
 
 /*
- * The account's sections and a seller's history: the kit's tabs (ui/Tabs),
- * a row of words with the current one on a soft pill. The account's are links
- * the marketplace's router follows, which the kit's Tabs (buttons) cannot be,
- * so both pages wear its recipe here. How many a tab holds is a figure in it.
+ * The account's sections: links the marketplace's router follows, which the
+ * kit's Tabs (buttons) cannot be, so they wear its recipe. A seller's history
+ * is the kit's Tabs itself.
  */
-export const tabStyles = tv({
-  extend: tabsStyles,
-  slots: {
-    list: "flex max-w-full gap-1 overflow-x-auto scrollbar-none",
-    // The row clips what overflows it, so the ring goes inside the tab, and
-    // a thumb gets the kit's minimum.
-    tab: "not-disabled:focus-visible:-outline-offset-2 pointer-coarse:min-h-touch",
-    count: "font-mono text-label text-ink-muted tabular-nums",
-  },
-});
+export const tabStyles = tabsStyles;
 
 // ---- the kit's own, under the names the pages already call them -------------
 

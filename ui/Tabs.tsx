@@ -1,5 +1,5 @@
 import { useRef, type KeyboardEvent, type ReactNode } from "react";
-import { RING, tv, type VariantProps } from "./tv";
+import { RING_INSIDE, tv, type VariantProps } from "./tv";
 
 /*
  * The parts of one page or dialog: a row of words, the current one on a soft
@@ -14,10 +14,12 @@ export const tabsStyles = tv({
       "font-body text-prose font-medium whitespace-nowrap text-ink-2 no-underline",
       "transition-colors duration-fast not-disabled:hover:bg-well",
       "aria-selected:bg-well aria-selected:text-ink",
-      RING,
       // Inside the control, so a list that scrolls sideways does not clip it.
-      "focus-visible:-outline-offset-2",
+      RING_INSIDE,
+      "pointer-coarse:min-h-touch",
     ],
+    // How many the tab holds.
+    count: "font-mono text-label text-ink-muted tabular-nums",
   },
   variants: {
     vertical: {
@@ -32,6 +34,8 @@ export const tabsStyles = tv({
 export interface TabItem<T extends string> {
   value: T;
   label: ReactNode;
+  /** How many it holds, a figure after its words, said as "Sold (3)". */
+  count?: number;
   /** The panel this tab shows, by id, for `aria-controls`. */
   controls?: string;
 }
@@ -89,12 +93,20 @@ export function Tabs<T extends string>({
             type="button"
             role="tab"
             aria-selected={selected}
+            aria-label={
+              tab.count !== undefined && typeof tab.label === "string"
+                ? `${tab.label} (${tab.count})`
+                : undefined
+            }
             aria-controls={tab.controls}
             tabIndex={selected ? 0 : -1}
             className={styles.tab()}
             onClick={() => onChange(tab.value)}
           >
             {tab.label}
+            {tab.count !== undefined && (
+              <span className={styles.count()}>{tab.count}</span>
+            )}
           </button>
         );
       })}

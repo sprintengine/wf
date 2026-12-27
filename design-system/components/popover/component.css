@@ -1,0 +1,59 @@
+/* Popover — ui/Popover.tsx (popoverStyles), rendered in CSS. Consumes --sem-*
+ * only. The panel is drawn open and in flow, for the catalog; in the product it
+ * hangs 4px from its trigger. `.is-focus` holds the ring still. */
+
+.wf-popover {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sem-space-x0-5);
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 176px;
+  padding: 6px;
+  border-radius: var(--sem-radius-surface);
+  background: var(--sem-color-ground);
+  box-shadow: var(--sem-shadow-float);
+}
+[data-mode="dark"] .wf-popover {
+  box-shadow:
+    var(--sem-shadow-float),
+    0 0 0 1px var(--sem-color-line);
+}
+.wf-popover__item {
+  display: flex;
+  align-items: center;
+  gap: var(--sem-space-x2);
+  width: 100%;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--sem-radius-control);
+  background: transparent;
+  color: var(--sem-color-ink-2);
+  font-family: var(--sem-font-family-body);
+  font-size: var(--sem-font-size-body);
+  font-weight: var(--sem-font-weight-medium);
+  text-align: left;
+  cursor: pointer;
+}
+.wf-popover__item:hover {
+  background: var(--sem-color-sunken);
+  color: var(--sem-color-ink);
+}
+.wf-popover__item.is-chosen {
+  color: var(--sem-color-ink);
+  font-weight: var(--sem-font-weight-semibold);
+}
+.wf-popover__check {
+  margin-left: auto;
+}
+.wf-popover__item:focus-visible,
+.wf-popover__item.is-focus {
+  outline: var(--sem-ring-width) solid var(--sem-color-focus);
+  outline-offset: var(--sem-ring-offset);
+}
+@media (pointer: coarse) {
+  .wf-popover__item {
+    min-height: var(--sem-size-touch);
+  }
+}

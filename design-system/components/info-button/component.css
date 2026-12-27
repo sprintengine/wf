@@ -1,0 +1,48 @@
+/* Info button — ui/InfoButton.tsx (infoButtonStyles), rendered in CSS.
+ * Consumes --sem-* only. `.is-focus` holds the ring still for the catalog. */
+
+.wf-info-button {
+  position: relative;
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid var(--sem-color-line-strong);
+  border-radius: var(--sem-radius-full);
+  background: var(--sem-color-ground);
+  color: var(--sem-color-ink-muted);
+  font-family: var(--sem-font-family-body);
+  font-size: var(--sem-font-size-label);
+  font-weight: var(--sem-font-weight-semibold);
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+}
+.wf-info-button:hover,
+.wf-info-button[aria-expanded="true"] {
+  border-color: var(--sem-color-ink);
+  color: var(--sem-color-ink);
+}
+.wf-info-button--ink,
+.wf-info-button--ink:hover {
+  width: var(--sem-space-x5);
+  height: var(--sem-space-x5);
+  border-color: var(--sem-color-ink);
+  background: var(--sem-color-ink);
+  color: var(--sem-color-ink-inverse);
+}
+.wf-info-button:focus-visible,
+.wf-info-button.is-focus {
+  outline: var(--sem-ring-width) solid var(--sem-color-focus);
+  outline-offset: var(--sem-ring-offset);
+}
+/* A thumb's reach on a touch screen: an invisible band to touch size. */
+@media (pointer: coarse) {
+  .wf-info-button::before {
+    content: "";
+    position: absolute;
+    inset: -13px;
+  }
+}

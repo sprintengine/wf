@@ -206,13 +206,27 @@ between them. More than five options, or long ones: a `Select`.
 **Switch, slider, number.** `Switch` is on or off, taking effect at once (a
 layer, a model in the blend); a choice that waits for Save is a `Checkbox`.
 `Slider` is a value along a range, its value and unit said beside it.
-`NumberField` steps a number with minus and plus (weight).
+`SwitchRow` is a row of a soft card that is itself the switch, with no "On" or
+"Off" beside it. `NumberField` steps a number with minus and plus (weight).
 
 **Fields.** `Field` puts the label above in grey and a hint under the control;
 an error is said in words as well as in the warm ground. `TextInput`,
 `TextArea`, `Select` and `SearchField` are filled in the soft grey, with no
 rule round them; in focus they take an ink edge and a soft ring. `active`
 gives a filter that narrows the results an ink edge.
+
+**Menus and explanations.** `Popover` and `PopoverItem`: a small menu under
+its button, for two to six short choices or actions. `InfoButton` is the small
+round "i" or "?" an explanation is behind; `tone="ink"` over the map.
+
+**Files and messages.** `FileButton` asks for a file; `FileTile` does it as a
+tile among pictures, and takes a file dropped on it. `TextArea grow` is a
+message box: one line that grows as it is written, with a send button (`end`)
+or the message's pictures (`under`) inside it.
+
+**Pressable.** For a thing that is itself what is pressed (a photograph's
+thumbnail, a day's card): the ring and the reset, and no look of its own. If
+its words are what is pressed, it is a `Button`, a `Chip` or a `Row`.
 
 **Rows.** `Rows` and `Row`: a list of rows in one soft card, a hairline
 between them. The name in Inter semibold, a grey line under it, the value or

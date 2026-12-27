@@ -78,3 +78,25 @@ test("on a phone: the latest, a channel, a thread, a reply", async ({
   await aoife.reload();
   await expect(message(aoife, "Look where you want to go")).toBeVisible();
 });
+
+test("on a phone: every face a reaction can be is on the screen", async ({
+  as,
+  member,
+}) => {
+  const thread = await member(CIAN).startThread(
+    "technique",
+    unique("Pumping onto the foil"),
+    "How many pumps does it take you?",
+  );
+  const aoife = await as(AOIFE);
+  await aoife.goto(thread.path);
+  await aoife.getByRole("button", { name: "Add a reaction" }).first().tap();
+  const faces = aoife.getByRole("group", { name: "Reactions" });
+  await expect(faces.getByRole("button")).toHaveCount(12);
+  for (const face of await faces.getByRole("button").all())
+    await expect(face).toBeInViewport({ ratio: 1 });
+  await faces.getByRole("button", { name: "👍" }).tap();
+  await expect(
+    aoife.getByRole("button", { name: "👍 1, take yours off" }),
+  ).toBeVisible();
+});

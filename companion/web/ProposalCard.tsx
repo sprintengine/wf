@@ -1,5 +1,5 @@
 import { Check, UserRound } from "lucide-react";
-import { Button } from "../../ui";
+import { Button } from "../../ui/Button";
 import { riderSummary, type ProfileProposal } from "../shared/protocol";
 import type { ProposalStatus } from "./chat";
 

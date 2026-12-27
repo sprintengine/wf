@@ -138,7 +138,7 @@ export default function MePage({ tab }: { tab: string }) {
       >
         Your account
       </Heading>
-      <div className={tabs.list()} role="tablist" aria-label="Account sections">
+      <div className={tabs.base()} role="tablist" aria-label="Account sections">
         {TABS.map((t) => (
           <Link
             key={t.id}

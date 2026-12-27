@@ -561,7 +561,7 @@
   stroke-width: 2;
 }
 .st-up-deg {
-  font: 600 11px var(--font-mono);
+  font: 600 var(--text-caption) var(--font-mono);
   fill: var(--color-chart-magenta);
 }
 /* The course's downwind edge, in ink: the second angle. */

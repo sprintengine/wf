@@ -95,7 +95,9 @@ import {
   Dialog,
   Disclosure,
   NoticeMark,
+  Pressable,
   Segmented,
+  StarGlyphs,
   SettingChoice,
   SettingRow,
   SettingRows,
@@ -274,9 +276,8 @@ const styles = tv({
     // A day's card, small enough to stay pinned at the top: its name, its
     // best stars and its wind's range on one line, and the day's wind curve.
     day: [
-      "group grid min-w-24 flex-1 shrink-0 content-start gap-1 overflow-hidden rounded-surface border-0 bg-sunken on-card px-2 pt-1.5 text-left text-ink wide:min-w-36",
-      "cursor-pointer transition-colors duration-fast hover:bg-line",
-      RING,
+      "group grid min-w-24 flex-1 shrink-0 content-start gap-1 overflow-hidden rounded-surface bg-sunken on-card px-2 pt-1.5 wide:min-w-36",
+      "hover:bg-line",
     ],
     // The day the chosen hour is in: the whole card in ink.
     dayOn: "bg-inverse text-ink-inverse hover:bg-inverse",
@@ -462,26 +463,6 @@ const MODEL_NAMES = Object.fromEntries(
   [BLEND_MODEL, ...STARS_MODELS].map((id) => [id, modelName(id)]),
 ) as Record<string, string>;
 
-const STAR =
-  "M12 2.6l2.75 5.6 6.15.9-4.45 4.35 1.05 6.1L12 16.65l-5.5 2.9 1.05-6.1L3.1 9.1l6.15-.9z";
-const STAR_FILL = [
-  "fill-line",
-  "fill-stars-1",
-  "fill-stars-2",
-  "fill-stars-3",
-  "fill-stars-4",
-  "fill-stars-5",
-];
-/** The wave stars' greens (force5/src/waveStars.ts), one to five. */
-const WAVE_STAR_FILL = [
-  "fill-line",
-  "fill-wave-stars-1",
-  "fill-wave-stars-2",
-  "fill-wave-stars-3",
-  "fill-wave-stars-4",
-  "fill-wave-stars-5",
-];
-
 /** A pip's height and the gap over it, in the graph's stars bands. */
 const PIP = 3;
 const PIP_GAP = 1.5;
@@ -538,30 +519,23 @@ export function Stars({
   n: number;
   size?: number;
   waves?: boolean;
-  /** On an inked ground (the chosen day's card): the unlit stars stronger. */
+  /** On an inked ground: the chosen day's card. */
   inverse?: boolean;
 }) {
-  const fill = waves ? WAVE_STAR_FILL : STAR_FILL;
-  const unlit = inverse ? "fill-line-strong" : fill[0];
   return (
     <span
-      className="inline-flex items-center gap-px align-middle"
-      role="img"
-      aria-label={`${n} of 5 ${waves ? "wave stars" : "stars"}`}
+      className="inline-flex align-middle"
       data-stars={waves ? undefined : n}
       data-wave-stars={waves ? n : undefined}
     >
-      {[1, 2, 3, 4, 5].map((k) => (
-        <svg
-          key={k}
-          width={size}
-          height={size}
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-        >
-          <path d={STAR} className={k <= n ? fill[n] : unlit} />
-        </svg>
-      ))}
+      <StarGlyphs
+        stars={n}
+        // The kit's star fills its size; these stand clear of the words.
+        size={Math.round(size * 0.8)}
+        waves={waves}
+        rest="faint"
+        tone={inverse ? "inverse" : undefined}
+      />
     </span>
   );
 }
@@ -2019,8 +1993,7 @@ function DayButton({
         ] as const,
     );
   return (
-    <button
-      type="button"
+    <Pressable
       className={s.day({ className: on ? s.dayOn() : undefined })}
       aria-pressed={on}
       onClick={onClick}
@@ -2085,7 +2058,7 @@ function DayButton({
           />
         )}
       </svg>
-    </button>
+    </Pressable>
   );
 }
 

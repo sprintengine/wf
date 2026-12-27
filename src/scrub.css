@@ -263,13 +263,13 @@
    tall as its rows. */
 .time-strip.has-under {
   height: auto;
-  border-radius: 18px 18px 0 0;
+  border-radius: var(--radius-dialog) var(--radius-dialog) 0 0;
   padding-bottom: env(safe-area-inset-bottom);
 }
 /* The columns fade out before they reach the rows' glyphs at the left, so
    no figure is read with half of itself hidden under them. */
 .time-strip.has-under .ts-scroll {
-  border-radius: 18px 18px 0 0;
+  border-radius: var(--radius-dialog) var(--radius-dialog) 0 0;
   mask-image: linear-gradient(
     to right,
     transparent 46px,
@@ -325,7 +325,7 @@
   height: 18px;
   border-radius: 50%;
   font-weight: 700;
-  font-size: 11px;
+  font-size: var(--text-caption);
   color: #fff;
 }
 .st-stars[data-stars="0"] {
@@ -384,7 +384,7 @@
   position: absolute;
   top: 2px;
   transform: translateX(-50%);
-  font: 500 11px / 14px var(--font-body);
+  font: 500 var(--text-caption) / 14px var(--font-body);
   font-variant-numeric: tabular-nums;
   color: var(--color-ink-muted);
   white-space: nowrap;

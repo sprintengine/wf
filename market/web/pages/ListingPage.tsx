@@ -10,7 +10,7 @@ import {
   Share2,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Button, Heading, Tag } from "../../../ui";
+import { Button, Heading, Pressable, Tag } from "../../../ui";
 import { buttonStyles } from "../../../ui/Button";
 import { cardStyles } from "../../../ui/Card";
 import { linkStyles } from "../../../ui/Link";
@@ -76,8 +76,7 @@ export const listingStyles = tv({
     count: "absolute right-3 bottom-3",
     thumbs: "-mx-1 mt-2 flex gap-2 overflow-x-auto scrollbar-none p-1",
     /*
-     * A thumbnail is the one control on this page ui/ has no part for, so it
-     * carries the kit's ring by hand. It is 76 by 57, four to three like the
+     * A thumbnail is the picture itself, pressed (ui/Pressable). It is 76 by 57, four to three like the
      * picture it stands for, which is well past the coarse-pointer minimum,
      * so it asks for none. It takes a control's corner, the picture cut to it,
      * and the ring follows the corner. The chosen one is outlined in ink as
@@ -87,14 +86,13 @@ export const listingStyles = tv({
      * `button:enabled:hover` does not lay its wash over it.
      */
     thumb: [
-      "w-19 shrink-0 cursor-pointer overflow-hidden rounded-control border-0 bg-sunken p-0",
+      "w-19 shrink-0 overflow-hidden rounded-control bg-sunken",
       "aspect-4/3 opacity-65 transition-opacity duration-fast",
       "not-disabled:hover:bg-sunken not-disabled:hover:opacity-100",
       "focus-visible:opacity-100",
       // The focus ring takes the chosen one's place while it is there.
       "aria-pressed:opacity-100 aria-pressed:not-focus-visible:outline-2",
       "aria-pressed:not-focus-visible:outline-offset-1 aria-pressed:not-focus-visible:outline-ink",
-      RING,
     ],
     thumbImage: "block size-full object-cover",
 
@@ -321,9 +319,8 @@ function Gallery({ listing }: { listing: Listing }) {
       {count > 1 && (
         <div className={styles.thumbs()}>
           {listing.photos.map((p, i) => (
-            <button
+            <Pressable
               key={p.id}
-              type="button"
               className={styles.thumb()}
               aria-pressed={i === index}
               aria-label={`Photo ${i + 1} of ${count}`}
@@ -335,7 +332,7 @@ function Gallery({ listing }: { listing: Listing }) {
                 alt=""
                 loading="lazy"
               />
-            </button>
+            </Pressable>
           ))}
         </div>
       )}

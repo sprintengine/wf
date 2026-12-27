@@ -253,7 +253,7 @@ const styles = tv({
     cardLine:
       "min-w-0 line-clamp-2 font-body text-body text-ink-2 tabular-nums",
     line: "font-body text-prose text-ink-2",
-    off: "text-pen",
+    off: "text-pen-ink",
     alerts: "grid gap-1.5 pt-1 pb-2",
     notices: "pt-9",
     sectionHead: "mb-3.5 flex flex-wrap items-center justify-between gap-2.5",

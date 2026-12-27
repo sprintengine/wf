@@ -2187,3 +2187,18 @@ a press away.
 counties as buttons that jump to their cards, and with the rider's own places
 first where they have kept any. A point on the open water names its nearest
 spot on a button, with the distance.
+
+**2026-12-27 — Settings has ways down it.** It is still one dialog and one
+page. Under 1000px, where its parts are one long column, a row of buttons
+stays over them and jumps to each picture. Two columns need none.
+
+**2026-12-27 — What a thing is about is shown, not only named.** A review the
+rider gave has the item's photo beside it. A listing with no photo has a band
+that says so, not a picture's worth of grey. An empty channel offers its own
+tags as ways to begin, and each opens the new thread with that tag chosen. A
+member with gear for sale has a button to it on their community profile. A
+notification not yet read is a filled row as well as a dot.
+
+**2026-12-27 — A tapped point's name has a box.** Its position and its wind
+lay as bare words over the lights. They stand on the ground, as every box over
+the map does.

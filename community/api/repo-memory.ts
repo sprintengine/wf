@@ -11,6 +11,7 @@ import {
   ReplyTargetError,
   ThreadClosedError,
   excerpt,
+  named,
   mentionLine,
   pageLimit,
   redact,
@@ -277,7 +278,17 @@ export function memoryRepo(
             id: target.id,
             seq: target.seq,
             author: member(target.authorId),
-            excerpt: target.status === "removed" ? "" : excerpt(target.body),
+            excerpt:
+              target.status === "removed"
+                ? ""
+                : excerpt(
+                    named(
+                      target.body,
+                      new Map(
+                        target.mentionIds.map((id) => [id, member(id).handle]),
+                      ),
+                    ),
+                  ),
             removed: target.status === "removed",
           }
         : null,

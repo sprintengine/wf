@@ -4,7 +4,7 @@
  * first. Each row says why it is there. A thread is followed by starting it or
  * replying to it (D19), so this page is mostly a member's own conversations.
  */
-import { BellRing, Hash } from "lucide-react";
+import { BellRing, Hash, Plus } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { useSiteAuth } from "../../../shared/web/auth";
 import { usePageTitle } from "../../../shared/web/usePageTitle";
@@ -32,6 +32,22 @@ export function followedChannels(state: ChannelsState): Channel[] {
   return state.groups.flatMap((group) =>
     group.channels.filter((channel) => channel.following),
   );
+}
+
+/** How many channels are suggested to a member who follows none. */
+const SUGGESTED = 4;
+
+/** The channels with the most in them, for somebody who follows none. */
+export function suggestedChannels(state: ChannelsState): Channel[] {
+  if (state.status !== "ready") return [];
+  return state.groups
+    .flatMap((group) => group.channels)
+    .filter((channel) => channel.status === "active" && !channel.following)
+    .sort(
+      (a, b) =>
+        b.threadCount - a.threadCount || b.followerCount - a.followerCount,
+    )
+    .slice(0, SUGGESTED);
 }
 
 const FOLLOWING: FeedSource = { kind: "following" };
@@ -92,6 +108,22 @@ function Followed({ channels, onFollowed }: FollowingProps) {
       setBusy(null);
     }
   };
+  /** Follow a suggested one: it becomes a pill, and its threads join the list. */
+  const start = async (channel: Channel) => {
+    setBusy(channel.slug);
+    setFailure(null);
+    try {
+      await api.followChannel(channel.slug, true);
+      onFollowed();
+      feed.reload();
+    } catch (e) {
+      setFailure(
+        e instanceof Error ? e.message : "That did not work. Try again.",
+      );
+    } finally {
+      setBusy(null);
+    }
+  };
   const done = () => {
     setManaged(null);
     if (!off.size) return;
@@ -131,12 +163,24 @@ function Followed({ channels, onFollowed }: FollowingProps) {
                 {channel.name}
               </Button>
             ))}
-        {/* The Follow it names is on every channel's page, at every width. */}
+        {/* None yet: the busiest few, each a press away from being one. */}
         {!managed && !last.current.length && channels.status === "ready" && (
-          <p className={styles.none()}>
-            You follow no channels yet. Press Follow at the top of any channel
-            to hear about its new threads.
-          </p>
+          <>
+            <span className={styles.none()}>you might follow</span>
+            {suggestedChannels(channels).map((channel) => (
+              <Button
+                key={channel.id}
+                variant="outline"
+                size="sm"
+                disabled={busy === channel.slug}
+                aria-label={`Follow ${channel.name}`}
+                onClick={() => start(channel)}
+              >
+                <Plus size={14} strokeWidth={1.75} aria-hidden="true" />
+                {channel.name}
+              </Button>
+            ))}
+          </>
         )}
         {managed ? (
           <Button variant="quiet" size="sm" onClick={done}>

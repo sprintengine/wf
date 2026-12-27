@@ -336,9 +336,9 @@ describe("S1: Following", () => {
     expect(out).toContain(
       "When you start a thread or reply to one, you will see it here.",
     );
-    expect(out).toContain(
-      "You follow no channels yet. Press Follow at the top of any channel",
-    );
+    // The busiest channels, each a press away from being followed.
+    expect(out).toContain("you might follow");
+    expect(out.match(/aria-label="Follow [^"]+"/g)).toHaveLength(4);
     expect(out).not.toContain(">Manage<");
     expect(filled(out)).toEqual([]);
   });
@@ -921,6 +921,7 @@ const profile: MemberProfile = {
   county: "Dublin",
   bio: "Dollymount most evenings.\n82 kg, 95 L.",
   joinedAt: "2026-09-02T09:00:00Z",
+  messages: 12,
 };
 
 const user: User = {
@@ -964,12 +965,12 @@ describe("S6: a member's profile", () => {
     ]);
   });
 
-  it("says the handle, the county and when they joined", () => {
+  it("says the handle, the county, when they joined and how much they have written", () => {
     expect(memberLine(profile)).toBe(
-      "@aoife-k · Dublin · Joined September 2026",
+      "@aoife-k · Dublin · Joined September 2026 · 12 messages",
     );
     expect(memberLine({ ...profile, county: null })).toBe(
-      "@aoife-k · Joined September 2026",
+      "@aoife-k · Joined September 2026 · 12 messages",
     );
   });
 

@@ -66,14 +66,15 @@ const monthAndYear = new Intl.DateTimeFormat("en-IE", {
   year: "numeric",
 });
 
-/** "@aoife-k · Dublin · Joined September 2026". */
+/** "@aoife-k · Dublin · Joined September 2026 · 12 messages". */
 export function memberLine(
-  member: Pick<MemberProfile, "handle" | "county" | "joinedAt">,
+  member: Pick<MemberProfile, "handle" | "county" | "joinedAt" | "messages">,
 ): string {
   return [
     `@${member.handle}`,
     member.county,
     `Joined ${monthAndYear.format(new Date(member.joinedAt))}`,
+    member.messages === 1 ? "1 message" : `${member.messages} messages`,
   ]
     .filter(Boolean)
     .join(" · ");

@@ -1,7 +1,7 @@
 /**
- * A thread, as a row of a list: a grey line over it (its channel, its tags,
- * when it last moved), the title, the last thing said in it, and who started
- * it. The whole row is one link to the thread.
+ * A thread, as a row of a list: a grey line over it (its channel, its tags),
+ * the title, the last thing said in it, and one line of who started it, how
+ * many replied and when it last moved. The whole row is one link to the thread.
  *
  * One markup for both widths. Beside the rail a row ends in a thumbnail and
  * a column of figures; below the rail breakpoint those stand down and the same
@@ -25,7 +25,7 @@ export const threadRowStyles = tv({
       RING_INSIDE,
     ],
     main: "grid min-w-0 flex-1 gap-1",
-    // The grey line over the title: where it was posted, and when it last moved.
+    // The grey line over the title: where it was posted.
     dateline:
       "m-0 flex min-w-0 items-baseline gap-2 font-body text-body text-ink-muted tabular-nums",
     where: "flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2",
@@ -253,9 +253,6 @@ export function ThreadRow({
               ].filter(Boolean),
             )}
           </span>
-          <time className={styles.when()} dateTime={thread.lastMessageAt}>
-            {ago(thread.lastMessageAt, now)}
-          </time>
         </p>
         <h2 className={styles.title()}>
           {fresh && <span className={styles.dot()} aria-hidden="true" />}
@@ -267,6 +264,12 @@ export function ThreadRow({
           {replies > 0 && (
             <span className={styles.inline()}>· {replyWords(replies)}</span>
           )}
+          <span className={styles.when()}>
+            <span aria-hidden="true">· </span>
+            <time dateTime={thread.lastMessageAt}>
+              {ago(thread.lastMessageAt, now)}
+            </time>
+          </span>
           {fresh && (
             <span className={styles.fresh({ className: styles.inline() })}>
               <FreshWords fresh={fresh} />

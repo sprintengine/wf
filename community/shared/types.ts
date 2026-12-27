@@ -116,6 +116,8 @@ export interface MemberProfile extends Member {
   bio: string | null;
   /** When their row was made: "Joined September 2026". */
   joinedAt: string;
+  /** How many messages of theirs can be read here, opening posts included. */
+  messages: number;
 }
 
 export interface Category {

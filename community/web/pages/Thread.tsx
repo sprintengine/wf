@@ -650,9 +650,14 @@ export function ThreadHead({
               }
             >
               {(close) => {
-                const item = (label: string, act: () => void) => (
+                const item = (
+                  label: string,
+                  act: () => void,
+                  danger = false,
+                ) => (
                   <PopoverItem
                     key={label}
+                    danger={danger}
                     onClick={() => {
                       close();
                       act();
@@ -666,7 +671,7 @@ export function ThreadHead({
                   // Staff act in place (D21). The API is what holds them to it.
                   viewer.staff && item(thread.pinned ? "Unpin" : "Pin", onPin),
                   viewer.staff && item(locked ? "Unlock" : "Lock…", onLock),
-                  viewer.staff && item("Remove thread…", onRemove),
+                  viewer.staff && item("Remove thread…", onRemove, true),
                 ];
               }}
             </Popover>

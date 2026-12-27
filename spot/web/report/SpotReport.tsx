@@ -553,6 +553,8 @@ function useSpeed() {
   return {
     /** "16", or "F4" in Force. */
     say: (kn: number) => windSay(kn, units),
+    /** The figure alone, for a row that names its unit: "16", or "4" in Force. */
+    bare: (kn: number) => windSay(kn, units).replace(/^F/, ""),
     /** "11–21", or "F4–F5"; one figure where both ends read the same. */
     range: (low: number, high: number) => {
       const [a, b] = [windSay(low, units), windSay(high, units)];
@@ -562,6 +564,8 @@ function useSpeed() {
     gust: (kn: number, gust: number | null) => gustShown(kn, gust, units),
     /** "kn", "mph"…; nothing in Force, whose figures say it. */
     unit: units === "bft" ? "" : unitLabel(units),
+    /** What a row of bare figures is in: "kn", "Force". */
+    rowUnit: unitLabel(units),
   };
 }
 
@@ -2151,6 +2155,50 @@ const WAVE_GLYPH: Partial<Record<WaveBand, Reading>> = {
   wblend: "models",
 };
 
+/**
+ * The bands with a hairline over them, so that with every row on each is told
+ * from the one above. The first bands need none: the stars stand over the
+ * bars they rate, and the figures under the bars they are read from. Nor do
+ * the tide, whose water has an edge of its own, and the current under it.
+ */
+const WIND_RULED: readonly WindBand[] = ["blend", "sky", "rain"];
+const WAVE_RULED: readonly WaveBand[] = [
+  "wblend",
+  "swell1",
+  "swell2",
+  "swell3",
+  "windsea",
+];
+/** How far over its band a hairline stands. */
+const RULE_OVER = 5;
+function BandRules<Band extends string>({
+  at,
+  bands,
+  W,
+}: {
+  at: Partial<Record<Band, readonly [number, number]>>;
+  bands: readonly Band[];
+  W: number;
+}) {
+  return (
+    <g data-band-rules>
+      {bands.map((band) => {
+        const y = at[band]?.[0];
+        return y === undefined ? null : (
+          <line
+            key={band}
+            x1={0}
+            x2={W}
+            y1={y - RULE_OVER}
+            y2={y - RULE_OVER}
+            className="stroke-line"
+          />
+        );
+      })}
+    </g>
+  );
+}
+
 /** An arrow pointing up, turned to a bearing: the wind's, the sea's, the water's. */
 const ARROW = "M0 6V-6M-3.5 -2.5L0 -6.5l3.5 4";
 
@@ -3534,8 +3582,8 @@ function Graph({
                           ? y + 20
                           : y + Math.min(h, 40) / 2,
                 [y, h],
-                band === "dir" && speed.unit
-                  ? speed.unit
+                band === "dir"
+                  ? speed.rowUnit
                   : band === "rain"
                     ? "mm"
                     : band === "current"
@@ -3565,6 +3613,7 @@ function Graph({
                   )}
                 </defs>
                 {frame(GH, ay, true)}
+                <BandRules at={ROW} bands={WIND_RULED} W={W} />
                 {ROW.stars && (
                   <g data-band="stars" {...part("wind", "stars")}>
                     {rows.map((r, i) =>
@@ -3707,7 +3756,7 @@ function Graph({
                             className={`fill-ink font-body text-body font-semibold tabular-nums ${halo(r.time)}`}
                             data-wind-figure={speed.say(r.hour.wind!.wind_kn)}
                           >
-                            {speed.say(r.hour.wind!.wind_kn)}
+                            {speed.bare(r.hour.wind!.wind_kn)}
                             {speed.gust(
                               r.hour.wind!.wind_kn,
                               r.hour.wind!.gust_kn,
@@ -3723,7 +3772,7 @@ function Graph({
                                   )!,
                                 )}
                               >
-                                {speed.say(
+                                {speed.bare(
                                   speed.gust(
                                     r.hour.wind!.wind_kn,
                                     r.hour.wind!.gust_kn,
@@ -3904,10 +3953,12 @@ function Graph({
                 >
                   <defs>{clips("waves")}</defs>
                   {frame(waveStack.height, waveStack.axis, false)}
+                  <BandRules at={waveStack.at} bands={WAVE_RULED} W={W} />
                   <WaveBands
                     rows={rows}
                     waves={waves}
                     rated={waveRated}
+                    now={now}
                     seen={seen}
                     apart={apart}
                     bands={waveStack.at}
@@ -5122,6 +5173,7 @@ function WaveBands({
   rows,
   waves,
   rated,
+  now,
   seen,
   apart,
   bands,
@@ -5136,6 +5188,8 @@ function WaveBands({
   waves: WaveWeek;
   /** Each row's wave stars, or null where it is not rated. */
   rated: readonly (WaveRating | null)[];
+  /** The time now, which the graph opens on. */
+  now: number;
   seen: (row: Pick<SpotRow, "time">) => boolean;
   apart: (a: number, b: number) => boolean;
   bands: Stack<WaveBand>["at"];
@@ -5376,9 +5430,21 @@ function WaveBands({
       {bands.wstars &&
         (() => {
           const [y] = bands.wstars;
-          // Only where there are stars, as the wind's pips.
+          // Only where there are stars, as the wind's pips; a week with none
+          // says so once, or its row would look like one that failed to load.
+          const none = !rows.some((r, i) => rated[i]?.stars && seen(r));
           return (
             <g data-band="wstars" {...cut("wstars")}>
+              {none && (
+                <text
+                  x={Math.max(0, X(now)) + 12}
+                  y={y + 14}
+                  className={`fill-ink-muted ${caption}`}
+                  data-wave-stars-none
+                >
+                  No wave stars in these days
+                </text>
+              )}
               {rows.map((r, i) => {
                 const n = rated[i]?.stars ?? 0;
                 return n && seen(r) ? (

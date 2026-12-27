@@ -1786,7 +1786,8 @@ p.map-legend {
       no-repeat;
   pointer-events: none;
 }
-/* Its name beside it, as a chosen light's: pressed, the point's page. */
+/* Its name beside it on a box of its own, clear of the lights it stands
+   among: pressed, the point's page. */
 .pick-lab {
   position: absolute;
   left: 22px;
@@ -1795,10 +1796,12 @@ p.map-legend {
   font: 600 var(--text-label) / 1.15 var(--font-body);
   color: var(--color-ink);
   white-space: nowrap;
-  text-shadow:
-    0 0 2px var(--map-halo),
-    0 0 3px var(--map-halo),
-    0 0 5px var(--map-halo);
+  padding: 6px 10px;
+  border-radius: var(--radius-control);
+  background: var(--color-ground);
+  box-shadow:
+    var(--shadow-float),
+    0 0 0 1px var(--color-line);
   pointer-events: auto;
   cursor: pointer;
 }

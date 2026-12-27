@@ -29,10 +29,26 @@
   padding: 0 2px;
   overscroll-behavior: contain;
 }
+/* The ways down to the pictures, kept over the parts as they scroll: a
+   phone's width slides them sideways. Two columns show the pictures at once,
+   and need none. */
+.st-jumps {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  background: var(--color-ground);
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 4px 4px 12px;
+}
 /* Each part: the rows under the appearance, or a picture under its heading
    and one line of help. Kept apart by space, with no rule between them. */
 .st-part {
   min-width: 0;
+  /* Clear of the row of jumps over it. */
+  scroll-margin-top: 56px;
   padding: 4px 0 28px;
 }
 .st-part.is-list {
@@ -668,6 +684,9 @@
    direction; the wind strength at the right, over riding upwind; the models
    in the blend across the foot. ---- */
 @media (min-width: 1000px) {
+  .st-jumps {
+    display: none;
+  }
   .st-body {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

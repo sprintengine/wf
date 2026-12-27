@@ -119,6 +119,8 @@ export interface Review {
   id: string;
   listingId: string;
   listingTitle: string;
+  /** The first photo of the listing it is about, if it has one. */
+  listingPhoto: string | null;
   rating: number;
   comment: string | null;
   reviewer: { id: string; displayName: string };

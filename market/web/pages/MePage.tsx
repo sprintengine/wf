@@ -76,7 +76,8 @@ export const meStyles = tv({
 
     /** One after another, as rows in one soft card. */
     reviews: "m-0 list-none divide-y divide-line rounded-surface bg-sunken p-0",
-    review: "flex flex-col gap-2 px-4 py-3.5",
+    review: "flex items-start gap-3 px-4 py-3.5",
+    reviewText: "flex min-w-0 grow flex-col gap-2",
     reviewHead: "flex flex-wrap items-center justify-between gap-2",
     about: "m-0 text-body text-ink-muted",
     comment: "m-0 max-w-measure text-prose whitespace-pre-wrap wrap-anywhere",
@@ -415,19 +416,33 @@ function ReviewsGiven({ data }: { data: MePayload }) {
     <ul className={styles.reviews()} aria-label="Reviews you have given">
       {data.reviewsGiven.map((r) => (
         <li key={r.id} className={styles.review()}>
-          <div className={styles.reviewHead()}>
-            <Stars value={r.rating} size={12} />
-            <span className={styles.about()}>
-              <Age iso={r.createdAt} prefix="Reviewed" />
-            </span>
+          <span className={styles.thumb()}>
+            {r.listingPhoto ? (
+              <img
+                className={styles.thumbImage()}
+                src={r.listingPhoto}
+                alt=""
+                loading="lazy"
+              />
+            ) : (
+              <ImageIcon size={20} strokeWidth={1.5} aria-hidden="true" />
+            )}
+          </span>
+          <div className={styles.reviewText()}>
+            <div className={styles.reviewHead()}>
+              <Stars value={r.rating} size={12} />
+              <span className={styles.about()}>
+                <Age iso={r.createdAt} prefix="Reviewed" />
+              </span>
+            </div>
+            <p className={styles.about()}>
+              On{" "}
+              <Link to={paths.listing(r.listingId)} className={linkStyles()}>
+                {r.listingTitle}
+              </Link>
+            </p>
+            {r.comment && <p className={styles.comment()}>{r.comment}</p>}
           </div>
-          <p className={styles.about()}>
-            On{" "}
-            <Link to={paths.listing(r.listingId)} className={linkStyles()}>
-              {r.listingTitle}
-            </Link>
-          </p>
-          {r.comment && <p className={styles.comment()}>{r.comment}</p>}
         </li>
       ))}
     </ul>

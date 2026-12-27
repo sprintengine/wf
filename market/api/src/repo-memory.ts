@@ -95,6 +95,10 @@ export function memoryRepo(
     id: r.id,
     listingId: r.listingId,
     listingTitle: listings.get(r.listingId)?.listing.title ?? "",
+    listingPhoto:
+      [...(listings.get(r.listingId)?.photos ?? [])].sort(
+        (a, b) => a.position - b.position,
+      )[0]?.url ?? null,
     rating: r.rating,
     comment: r.comment,
     reviewer: {

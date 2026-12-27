@@ -1,3 +1,4 @@
+import { ChevronRight } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   pillContent,
@@ -250,6 +251,7 @@ export default function SpotPeek({
     >
       <Link href={href} className="sp-name" data-peek-open>
         {spot.name}
+        <ChevronRight size={14} strokeWidth={2} aria-hidden="true" />
       </Link>
       {reading.windKn !== null && (
         <div className="sp-line" data-peek-line="wind">

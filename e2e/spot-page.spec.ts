@@ -1,4 +1,5 @@
 import {
+  openSpotDays,
   allSpotRows,
   expect,
   openFromMenu,
@@ -72,6 +73,8 @@ const ratings = (page: Page) =>
 
 const heading = (page: Page) =>
   page.getByRole("heading", { level: 1, name: "Brandon Bay", exact: true });
+
+test.beforeEach(({ page }) => openSpotDays(page));
 
 test("a spot page is a spot report: the name, now, the week, one graph, and the spot", async ({
   page,
@@ -484,7 +487,7 @@ test("Table shows the day's hours with their stars, wind, sea and launch", async
   await expect.poll(() => table.locator("tbody tr").count()).toBeGreaterThan(3);
   await expect(table.locator("thead")).toContainText("Wind kn");
   await expect(table.locator("[data-stars]").first()).toBeAttached();
-  await page.getByRole("button", { name: "Graph", exact: true }).click();
+  await page.getByRole("button", { name: "Three days", exact: true }).click();
   await expect(page.locator("[data-graph-svg]")).toBeVisible();
 });
 
@@ -1158,9 +1161,18 @@ test("a point on the open water has no year of its own", async ({ page }) => {
 
 /** The figures in a wind, in order: "3 g5 kn W" is ["3", "5"]. */
 const figures = (text: string | null) => (text ?? "").match(/\d+/g) ?? [];
-/** The compass point a wind is from, the first one in its text. */
+/**
+ * The compass point a wind is from: "ENE", or the card's words for it,
+ * "From the east-north-east".
+ */
 const point = (text: string | null) =>
-  (text ?? "").match(/\b[NESW]{1,3}\b/)?.[0] ?? null;
+  (text ?? "").match(/\b[NESW]{1,3}\b/)?.[0] ??
+  (text ?? "")
+    .match(/\b(?:north|east|south|west)(?:-(?:north|east|south|west))*/)?.[0]
+    .split("-")
+    .map((word) => word[0].toUpperCase())
+    .join("") ??
+  null;
 
 for (const [id, station] of [
   ["belmullet", "ME_03976"],
@@ -1204,7 +1216,7 @@ for (const [id, station] of [
       await expect(readWind).toHaveAttribute("data-measured", station);
       await expect(picture).toHaveAttribute("data-measured", station);
       await expect(card.locator("[data-wind-source]")).toHaveText(
-        "Belmullet 1 km, 22:00",
+        "Measured at Belmullet 1 km, 22:00",
       );
     } else {
       // No station within reach: both the forecast, from nowhere else.
@@ -1244,13 +1256,13 @@ async function expectSameWind(page: Page) {
   // And the same shore as the card's, in the foot's own word.
   const relation: Record<string, string> = {
     onshore: "On",
-    "cross-on": "Cross-on",
+    "cross-onshore": "Cross-on",
     "cross-shore": "Cross",
-    "cross-off": "Cross-off",
+    "cross-offshore": "Cross-off",
     offshore: "Off",
   };
   const shore = (line ?? "").match(
-    /(cross-shore|cross-off|cross-on|offshore|onshore)/,
+    /(cross-shore|cross-offshore|cross-onshore|offshore|onshore)/,
   )?.[0];
   if (shore) expect(footText).toMatch(new RegExp(`${relation[shore]}$`));
 }
@@ -1289,10 +1301,10 @@ test("the next good window takes the page to its best hour, and the cards follow
   await expect(page.locator("[data-card-tide]")).not.toHaveText(tide!);
   // The tide and the weather at that hour, in full.
   await expect(page.locator('[data-card-figure="tide"]')).toHaveText(
-    /^\d\.\d m [↑↓] (rising|falling)$/,
+    /^\d\.\d m$/,
   );
   await expect(page.locator('[data-card-line="tide"]')).toHaveText(
-    /^(high|low) at \d{2}:\d{2}( \w{3})?$/,
+    /^(Rising|Falling) to \d{2}:\d{2}( \w{3})?$/,
   );
   // The air, then the sky glyph's own words.
   await expect(page.locator('[data-card-figure="weather"]')).toHaveText(

@@ -215,6 +215,10 @@
   --color-wind-k50: #9b2f86;
   --color-wind-k60: #5a2368;
   --color-wind-k65: #231628;
+  /* A figure printed on the wind's own colour, which does not re-theme: dark
+     up to a gale, light on the deep reds and purples past it. */
+  --color-wind-ink: #0c0c0e;
+  --color-wind-ink-deep: #ffffff;
 
   /* Two marks that say what they are rather than which palette they came from,
      so the palette does not move them: the dashed line the map and the dock
@@ -970,13 +974,18 @@
   --text-big-sm--line-height: 1.05;
   --text-big-sm--font-weight: 600;
   --text-big-sm--letter-spacing: -0.03em;
+  /* The wind at the chosen hour, the largest figure on a spot's page. */
+  --text-wind: 68px;
+  --text-wind--line-height: 0.95;
+  --text-wind--font-weight: 700;
+  --text-wind--letter-spacing: -0.045em;
   --text-name: 54px;
   --text-name--line-height: 1;
   --text-name--font-weight: 600;
   --text-name--letter-spacing: -0.025em;
-  /* The hour's cards and the picture beside them: the picture no wider than
-     lets the whole rose stand in it, clear of the reading at its foot. */
-  --grid-template-columns-hero: minmax(0, 1fr) minmax(0, min(50%, 480px));
+  /* The hour's card and the picture beside it, the picture a little wider so
+     the whole rose stands in it, clear of the reading at its foot. */
+  --grid-template-columns-hero: minmax(0, 1fr) minmax(0, 1.15fr);
   /* The spot page's graphs: a column of the rows' glyphs, each with the unit
      of its figures under it, beside the hours. */
   --grid-template-columns-graph: 44px minmax(0, 1fr);

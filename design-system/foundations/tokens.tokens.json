@@ -312,6 +312,16 @@
           "$type": "color",
           "$value": "#231628",
           "$description": "Wind speed stop at 65 kn (PALETTE in force5/src/weather.ts)."
+        },
+        "ink": {
+          "$type": "color",
+          "$value": "#0c0c0e",
+          "$description": "A figure on the wind's colours up to a gale. 4.9:1 on the 9 kn blue."
+        },
+        "ink-deep": {
+          "$type": "color",
+          "$value": "#ffffff",
+          "$description": "A figure on the wind's deep reds and purples. 5.3:1 at 45 kn."
         }
       },
       "night": {
@@ -1789,6 +1799,28 @@
               "role": "data",
               "use": "Wind speed, and nothing else.",
               "doNotUse": "For a category, a state, a rating or decoration."
+            }
+          }
+        },
+        "ink": {
+          "$type": "color",
+          "$value": "{ref.color.wind.ink}",
+          "$description": "A figure on the wind's colours up to a gale. --color-wind-ink. Does not re-theme.",
+          "$extensions": {
+            "com.sprintengine": {
+              "role": "data",
+              "use": "A wind figure printed on its own colour, up to 43 kn."
+            }
+          }
+        },
+        "ink-deep": {
+          "$type": "color",
+          "$value": "{ref.color.wind.ink-deep}",
+          "$description": "A figure on the wind's deep reds and purples. --color-wind-ink-deep. Does not re-theme.",
+          "$extensions": {
+            "com.sprintengine": {
+              "role": "data",
+              "use": "A wind figure printed on its own colour, from 43 kn."
             }
           }
         }

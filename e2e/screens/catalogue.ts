@@ -88,7 +88,14 @@ const spotTitle = (page: Page) => page.getByRole("heading", { level: 1 });
 
 async function spot({ page }: Rig, id: string, path = `/spot/${id}`) {
   await page.goto(path);
-  await expect(page.locator("[data-graph-svg]").first()).toBeVisible(SLOW);
+  await expect(page.locator("[data-day-graph]")).toBeVisible(SLOW);
+}
+
+/** A spot's page with its days on one timeline. */
+async function spotDays(rig: Rig, id: string) {
+  await spot(rig, id);
+  await rig.page.getByRole("button", { name: /^(Three|All) days$/ }).click();
+  await expect(rig.page.locator("[data-graph-svg]").first()).toBeVisible(SLOW);
 }
 
 const gust = (page: Page) => page.getByRole("dialog", { name: "Gust" });
@@ -711,6 +718,17 @@ const SPOT: Screen[] = [
       await snap("tomorrow");
       await days.last().click();
       await snap("last-day");
+    },
+  },
+  {
+    section: "spot",
+    id: "days",
+    title: "A spot's days on one timeline",
+    clock: "spot",
+    async visit(rig) {
+      const { page, snap } = rig;
+      await spotDays(rig, "brandon");
+      await snap("whole", { full: true });
       // The graph is the page's slider: the arrow keys move its hour.
       for (const name of ["Wind", "Waves"]) {
         const graph = page.getByRole("slider", { name: `${name} graph` });
@@ -722,13 +740,27 @@ const SPOT: Screen[] = [
   },
   {
     section: "spot",
+    id: "day-rows",
+    title: "A spot's day with every row added",
+    clock: "spot",
+    async visit(rig) {
+      const { page, snap } = rig;
+      await spot(rig, "brandon");
+      await page.locator("[data-day-card]").nth(1).click();
+      for (const add of await page.locator("[data-day-add]").all())
+        await add.click();
+      await snap("whole", { full: true });
+    },
+  },
+  {
+    section: "spot",
     id: "all-rows",
     title: "A spot's graphs with every row on, and their key",
     clock: "spot",
     async visit(rig) {
       const { page, snap } = rig;
       await allSpotRows(page);
-      await spot(rig, "brandon");
+      await spotDays(rig, "brandon");
       await page.locator('[data-disclosure="key"] summary').click();
       await snap("whole", { full: true });
     },
@@ -740,7 +772,7 @@ const SPOT: Screen[] = [
     sizes: ["phone"],
     clock: "spot",
     async visit(rig) {
-      await spot(rig, "brandon");
+      await spotDays(rig, "brandon");
       await rig.page.locator("[data-rows-button]").first().click();
       await expect(rig.page.locator("[data-rows-sheet]")).toBeVisible();
       await rig.snap("open");

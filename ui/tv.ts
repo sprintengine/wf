@@ -25,6 +25,7 @@ export const THEME_NAMES = {
     "title",
     "headline",
     "reading",
+    "wind",
     "wordmark",
     "wordmark-sm",
     // The AI page's own (ui/theme.css, under its banner).

@@ -594,6 +594,23 @@ export async function chooseChartModel(page: Page, id: string) {
 }
 
 /**
+ * The spot page opened on its days on one timeline, as a rider who left it
+ * there finds it: for a spec about those graphs. It opens on one day unless
+ * asked otherwise (force5/src/prefs.ts `spotView`).
+ */
+export async function openSpotDays(page: Page) {
+  await page.addInitScript(() => {
+    const key = "force5.prefs.v1";
+    const stored = JSON.parse(localStorage.getItem(key) ?? "{}");
+    if (!stored.spotView)
+      localStorage.setItem(
+        key,
+        JSON.stringify({ ...stored, spotView: "days" }),
+      );
+  });
+}
+
+/**
  * Every row of the spot page's graphs switched on before the page loads, the
  * models, the current and the swells among them (they start off,
  * force5/src/prefs.ts `DEFAULT_SPOT_ROWS`), merged into whatever else is

@@ -61,6 +61,8 @@
   --ref-color-wind-k50: #9b2f86;
   --ref-color-wind-k60: #5a2368;
   --ref-color-wind-k65: #231628;
+  --ref-color-wind-ink: #0c0c0e;
+  --ref-color-wind-ink-deep: #ffffff;
   --ref-color-night-ground: #0c0c0e;
   --ref-color-night-sheet: #17171b;
   --ref-color-night-glass: #0c0c0eeb;
@@ -220,6 +222,8 @@
   --sem-color-wind-k50: var(--ref-color-wind-k50);
   --sem-color-wind-k60: var(--ref-color-wind-k60);
   --sem-color-wind-k65: var(--ref-color-wind-k65);
+  --sem-color-wind-ink: var(--ref-color-wind-ink);
+  --sem-color-wind-ink-deep: var(--ref-color-wind-ink-deep);
   --sem-color-bg-app: var(--ref-color-paper-100);
   --sem-color-text-primary: var(--ref-color-ink-900);
   --sem-color-text-muted: var(--ref-color-ink-600);

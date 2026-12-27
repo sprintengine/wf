@@ -563,7 +563,13 @@ function TimeStrip(props: TimeStripProps) {
             .join(", ")})`
         : null;
     return (
-      <div className="ts-content" style={{ width }}>
+      // A forecast's rows and the bare hours are two strips with ends of their
+      // own: the one is drawn in the other's place, not stretched into it.
+      <div
+        key={under ? "rows" : "hours"}
+        className="ts-content"
+        style={{ width }}
+      >
         <div className="ts-line" style={{ height: lineH }}>
           {/* The day, lit from the forecast's first hour to its last, and the
             night's stretches dark over it; or the wind's own colours.

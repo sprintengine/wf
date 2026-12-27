@@ -1497,6 +1497,7 @@
   top: 18px;
   transform: translateX(-50%);
   z-index: 22;
+  width: max-content;
   display: flex;
   gap: 10px;
   align-items: center;

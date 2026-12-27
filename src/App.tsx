@@ -2609,8 +2609,8 @@ export default function App() {
       : frameError
         ? frameError
         : (missingStatus ??
-          (staleness === "expired" && !loading
-            ? `The ${mapRun?.modelName ?? "wind"} forecast is out of date. Pick another model.`
+          (staleness === "expired"
+            ? `The ${(mapRun ?? manifest)?.modelName ?? "wind"} forecast is out of date. Pick another model.`
             : null));
 
   /* ---- the ways between the list and the full chart ---- */

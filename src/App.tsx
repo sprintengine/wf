@@ -2561,7 +2561,7 @@ export default function App() {
           <div>
             <dt>Currents</dt>
             <dd>
-              the Marine Institute&rsquo;s NE Atlantic model (CC BY 4.0) and
+              The Marine Institute&rsquo;s NE Atlantic model (CC BY 4.0) and
               published sailing guides. This is a rough guide, so do not rely on
               it for safety
             </dd>

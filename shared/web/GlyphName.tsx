@@ -15,10 +15,10 @@ import { READING_NAME, ReadingGlyph, type Reading } from "./readingGlyphs";
 
 const styles = tv({
   slots: {
-    // A thumb's reach round a small glyph, drawn as nothing: the 24px a
-    // target needs in its own box, taken back from the line it stands in.
+    // A thumb's reach round a small glyph, drawn as nothing, so the line it
+    // stands in is no taller for it.
     base: [
-      "relative -m-0.75 inline-flex shrink-0 cursor-help items-center p-0.75 text-ink-2",
+      "relative inline-flex shrink-0 cursor-help items-center text-ink-2",
       "before:absolute before:-inset-2.5",
     ],
     tag: [

@@ -1204,7 +1204,7 @@ for (const [id, station] of [
       await expect(readWind).toHaveAttribute("data-measured", station);
       await expect(picture).toHaveAttribute("data-measured", station);
       await expect(card.locator("[data-wind-source]")).toHaveText(
-        "· Belmullet 1 km, 22:00",
+        "Belmullet 1 km, 22:00",
       );
     } else {
       // No station within reach: both the forecast, from nowhere else.

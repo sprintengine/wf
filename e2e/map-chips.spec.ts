@@ -246,27 +246,25 @@ test("Waves draws the wave height on the sea, its legend in feet", async ({
 }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
+  // The sample's SWAN starts days after its clock; ECMWF's frames cover it,
+  // and stand in where SWAN publishes none.
+  await page.route("**/weather/mi-swan.json", (route) =>
+    route.fulfill({ status: 404, body: "" }),
+  );
   await openFinder(page);
   await openChips(page);
   await expect(fieldChip(page, "Waves")).toBeVisible({ timeout: 20000 });
   await fieldChip(page, "Waves").click();
   await fieldOn(page, "waves");
   await expect(legend(page)).toHaveAttribute("data-map-legend", "waves");
-  // The frames reach a few hours only: the ramp, or past their reach a quiet
-  // note in its place. The legend is brought back once the frames are read.
-  await page.waitForTimeout(1500);
-  await showLegend(page, "Waves");
-  if ((await legend(page).getAttribute("data-map-legend-note")) === null) {
-    await expect(legend(page)).toContainText("Feet");
-    await expect(legend(page).locator(".ml-marks span")).toHaveText([
-      "0",
-      "3",
-      "7",
-      "10",
-      "16+",
-    ]);
-  } else
-    await expect(legend(page)).toHaveText(/^No waves after [A-Z][a-z]{2}$/);
+  await expect(legend(page)).toContainText("Feet");
+  await expect(legend(page).locator(".ml-marks span")).toHaveText([
+    "0",
+    "3",
+    "7",
+    "10",
+    "16+",
+  ]);
   // The source is named in About the map, never in the dock.
   await expect(mapDock(page)).not.toContainText("SWAN");
   await page.goto("/?map");
@@ -279,6 +277,20 @@ test("Waves draws the wave height on the sea, its legend in feet", async ({
     "ECMWF, CC BY 4.0",
   );
   expect(errors).toEqual([]);
+});
+
+test("Waves with no frame for the hour says so in the legend, in place of a scale for an empty sea", async ({
+  page,
+}) => {
+  // The sample's SWAN starts days after its clock.
+  await openFinder(page);
+  await openChips(page);
+  await expect(fieldChip(page, "Waves")).toBeVisible({ timeout: 20000 });
+  await fieldChip(page, "Waves").click();
+  await fieldOn(page, "waves");
+  await page.waitForTimeout(1500);
+  await showLegend(page, "Waves");
+  await expect(legend(page)).toHaveText("No wave map for this time");
 });
 
 test("the open chips are one stop on Tab: the arrows walk them, Space and Enter press, and Escape closes them with the field left on", async ({

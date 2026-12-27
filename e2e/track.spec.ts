@@ -36,10 +36,12 @@ test("draws the track of a file, and sends it nowhere", async ({ page }) => {
     .locator("input[type=file]")
     .setInputFiles(file("session.gpx", gpx()));
   await expect(page.getByRole("heading", { level: 1 })).toContainText("13 Sep");
-  await expect(page.getByText("kn top speed")).toBeVisible();
+  await expect(page.getByText("Top speed")).toBeVisible();
   const chart = page.getByRole("region", { name: "Your session on the chart" });
   await expect(chart).toHaveAttribute("data-drawn", "");
   await expect(chart.locator("canvas")).toBeVisible();
+  // The key says the speeds each colour of the line is drawn at.
+  await expect(page.getByText(/^\d+–\d+ kn$/)).toBeVisible();
   expect(sent).toEqual([]);
 });
 
@@ -53,5 +55,5 @@ test("says so when a file has no track, and takes another", async ({
     "This file has no track in it",
   );
   await input.setInputFiles(file("session.gpx", gpx()));
-  await expect(page.getByText("kn top speed")).toBeVisible();
+  await expect(page.getByText("Top speed")).toBeVisible();
 });

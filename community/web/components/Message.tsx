@@ -1,8 +1,8 @@
 /**
  * One message. The opening post is the one soft card of the page; a reply
  * stands on the ground under it, kept from the next by space. Both carry the
- * same things: a byline (the face, the name, the time), the body set for
- * reading, photos, reactions, and the actions that show on hover, on focus
+ * same things: the face at the left, and beside it the name and the time over
+ * the body set for reading, photos, reactions, and the actions that show on hover, on focus
  * and on a long press.
  */
 import { Flag, Pencil, Reply, Trash2 } from "lucide-react";
@@ -35,7 +35,7 @@ import { ReactionPicker, Reactions } from "./Reactions";
 export const messageStyles = tv({
   slots: {
     base: [
-      "group relative flex scroll-mt-24 flex-col gap-2 rounded-surface font-body",
+      "group relative flex scroll-mt-24 items-start gap-3 rounded-surface font-body",
       "transition-colors duration-base motion-reduce:transition-none",
     ],
     // The message it answers, quoted above it beside a soft bar.
@@ -47,8 +47,9 @@ export const messageStyles = tv({
     replyToIcon: "shrink-0 self-center",
     replyToName: "shrink-0 font-semibold text-ink-2",
     replyToLine: "min-w-0 truncate",
-    // The byline: the face, the name, and the time set right.
-    head: "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1",
+    face: "shrink-0",
+    // The name and the time, over the words.
+    head: "flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1",
     // The name is the way to the member's profile: a link in ink, said as one
     // on hover and focus, as the chart's other names are.
     name: [
@@ -57,10 +58,10 @@ export const messageStyles = tv({
       RING,
     ],
     time: "font-body text-body whitespace-nowrap text-ink-muted tabular-nums",
-    when: "ml-auto flex items-baseline gap-2",
+    when: "flex items-baseline gap-2",
     timeLong: "max-rail:hidden",
     timeShort: "rail:hidden",
-    column: "flex min-w-0 flex-col gap-2",
+    column: "flex min-w-0 flex-1 flex-col gap-1.5",
     removed: "m-0 text-prose text-ink-muted",
     photos: "grid max-w-dialog grid-cols-2 gap-2",
     // A thumbnail of the photograph: a control's corner, the picture cut to it.
@@ -81,7 +82,7 @@ export const messageStyles = tv({
     // The one card: the opening post, on the soft ground.
     opening: {
       true: {
-        base: "gap-3 bg-sunken p-5 on-card max-rail:p-4",
+        base: "bg-sunken p-5 on-card max-rail:p-4",
         column: "gap-3",
         tools: "top-3 right-3",
       },
@@ -413,14 +414,20 @@ export function Message({
           )}
         </div>
       )}
-      {message.replyTo && <ReplyTo target={message.replyTo} onJump={onJump} />}
-      <Byline
-        message={message}
-        now={now}
-        opening={opening}
-        started={!opening && author.id === startedBy}
+      <Avatar
+        name={author.displayName}
+        src={author.avatarUrl}
+        className={styles.face()}
       />
       <div className={styles.column()}>
+        {message.replyTo && (
+          <ReplyTo target={message.replyTo} onJump={onJump} />
+        )}
+        <Byline
+          message={message}
+          now={now}
+          started={!opening && author.id === startedBy}
+        />
         {editing ? (
           <EditForm
             message={message}
@@ -443,21 +450,14 @@ function Byline({
   message,
   now,
   started = false,
-  opening = false,
 }: {
   message: MessageData;
   now: Date;
   started?: boolean;
-  opening?: boolean;
 }) {
-  const styles = messageStyles({ opening });
+  const styles = messageStyles();
   return (
     <div className={styles.head()}>
-      <Avatar
-        name={message.author.displayName}
-        src={message.author.avatarUrl}
-        size={opening ? "md" : "sm"}
-      />
       <a
         {...routed(paths.member(message.author.handle))}
         className={styles.name()}

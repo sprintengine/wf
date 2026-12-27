@@ -1999,6 +1999,21 @@ describe("community API: a member's profile", () => {
       }),
     });
     expect(put.status).toBe(200);
+    // What they ride is the profile page's: a form that does not send it, as
+    // the marketplace's does not, leaves it as it was.
+    const save = (body: object) =>
+      app.request("/api/me", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer dev:aoife",
+        },
+        body: JSON.stringify({ displayName: "Aoife K", ...body }),
+      });
+    expect((await save({ homeSpot: "Not a spot" })).status).toBe(400);
+    const kept = { county: "Dublin", bio: "Dollymount most days." };
+    await save({ ...kept, homeSpot: "dollymount", wings: " 4 and 5 m " });
+    expect((await save(kept)).status).toBe(200);
 
     const r = await call("GET", "/members/aoife");
     expect(r.status).toBe(200);
@@ -2011,6 +2026,10 @@ describe("community API: a member's profile", () => {
       role: "member",
       county: "Dublin",
       bio: "Dollymount most days.",
+      homeSpot: "dollymount",
+      wings: "4 and 5 m",
+      board: null,
+      foil: null,
       joinedAt: expect.any(String),
       messages: 1,
     });

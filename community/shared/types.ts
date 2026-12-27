@@ -4,7 +4,7 @@
  * Everything here is plain data. Nothing imports React, Node or a database,
  * so both sides can depend on it without pulling in the other's runtime.
  */
-import type { County, UserRole } from "../../site/shared/types.js";
+import type { County, Rides, UserRole } from "../../site/shared/types.js";
 
 export const LIMITS = {
   titleMax: 120,
@@ -111,7 +111,7 @@ export interface Member {
  * themselves. Built field by field from their `users` row, so nothing else of
  * that row can ride along.
  */
-export interface MemberProfile extends Member {
+export interface MemberProfile extends Member, Rides {
   county: County | null;
   bio: string | null;
   /** When their row was made: "Joined September 2026". */

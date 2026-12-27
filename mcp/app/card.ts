@@ -100,7 +100,7 @@ export function parsePictureList(json: unknown): SpotPictureList | null {
   return m;
 }
 
-/** A point's place on the web map's world at a zoom, in pixels (as spot/web/satellite.ts). */
+/** A point's place on the web map's world at a zoom, in pixels (as shared/web/satellite.ts). */
 function worldPixel(lon: number, lat: number, zoom: number) {
   const size = 256 * 2 ** zoom;
   const s = Math.sin((Math.max(-85.05, Math.min(85.05, lat)) * Math.PI) / 180);

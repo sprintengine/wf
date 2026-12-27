@@ -120,7 +120,7 @@ import { noticeWords } from "../WaterQuality";
 import { NO_RING, RING, tv } from "../../../ui/tv";
 import { useClickLeavesNoRing } from "../../../ui/useClickLeavesNoRing";
 import { SkyGlyph } from "../glyphs";
-import { pictureCredit, type PictureTide } from "../satellite";
+import { pictureCredit, type PictureTide } from "../../../shared/web/satellite";
 import {
   REPORT_DAYS,
   HOUR,

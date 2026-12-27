@@ -28,6 +28,7 @@ import {
   Button,
   ConfirmDialog,
   Empty,
+  Faces,
   Heading,
   Notice,
   Popover,
@@ -70,7 +71,7 @@ export const threadStyles = tv({
     title: "max-w-measure",
     // Under the title: what the thread comes to, in a grey line.
     metaRow:
-      "m-0 flex flex-wrap items-baseline gap-x-2 gap-y-1 font-body text-body text-ink-muted tabular-nums",
+      "m-0 flex flex-wrap items-center gap-x-2 gap-y-1 font-body text-body text-ink-muted tabular-nums",
     flag: "inline-flex items-center gap-1 font-semibold text-ink",
     started: "max-rail:hidden",
     actions: "flex items-center gap-1",
@@ -682,6 +683,15 @@ export function ThreadHead({
         {keepRanges(thread.title)}
       </Heading>
       <p className={styles.metaRow()}>
+        <Faces
+          on="ground"
+          size="sm"
+          people={thread.participants.slice(0, 3).map((member) => ({
+            id: member.id,
+            name: member.displayName,
+            src: member.avatarUrl,
+          }))}
+        />
         {parts.flatMap((part, i) =>
           i
             ? [

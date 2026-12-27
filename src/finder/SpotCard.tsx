@@ -11,18 +11,15 @@
  * only the heart and the bar, which picks an hour, do anything else.
  *
  * The picture is the spot page's own, cut from the chart's satellite
- * composites (spot/web/satellite.ts), loaded lazily as the card scrolls in;
+ * composites (shared/web/satellite.ts), loaded lazily as the card scrolls in;
  * the rose is the loupe's (force5/src/focus.ts), at the loupe's distance,
  * for the hour picked on the day's row, or the hour the day stands at.
  *
  * The same card stands over a phone's map for the spot tapped there
  * (src/SpotPeek.tsx).
  */
-import { useEffect, useState, type KeyboardEvent, type ReactNode } from "react";
+import type { KeyboardEvent } from "react";
 import { Heart } from "lucide-react";
-import { faintRose, loupeRose, roseScale } from "../../force5/src/focus";
-import { Loupe } from "../../shared/web/Loupe";
-import { useSize } from "../../shared/web/useSize";
 import { speedShort, unitLabel } from "../../force5/src/units";
 import {
   measuredAt,
@@ -45,13 +42,7 @@ import { Skeleton } from "../../ui/Skeleton";
 import { StarGlyphs } from "../../ui/StarGlyphs";
 import { Tag } from "../../ui/Tag";
 import { tv } from "../../ui/tv";
-import {
-  inFrame,
-  lift,
-  loadSpotPictures,
-  spotPicture,
-  type SpotPictures,
-} from "../../spot/web/satellite";
+import { SpotPicture } from "../../shared/web/SpotPicture";
 import type { PlaceHour } from "../ratings";
 import { clock, type StripColumn } from "../strip";
 import { dayBlocks, goodHours, type Best, type DayRow } from "./finder";
@@ -66,9 +57,7 @@ export const cardStyles = tv({
       "transition duration-fast motion-reduce:transition-none hover:inset-ring-1 hover:inset-ring-line-strong",
     ],
     pictureBox: "relative block w-full self-start",
-    picture: "relative aspect-square overflow-hidden rounded-control bg-sea-1",
-    framed: "rounded-control",
-    image: "absolute inset-0 block size-full object-cover",
+    picture: "aspect-square rounded-control",
     at: "pointer-events-none absolute right-1 bottom-1 px-1.5 py-0 text-eyebrow font-semibold",
     km: "pointer-events-none absolute top-1 left-1 px-1.5 py-0 text-eyebrow font-semibold",
     head: "flex min-w-0 items-start gap-2",
@@ -116,102 +105,6 @@ export const cardStyles = tv({
     ghostLine: "my-1 w-48 max-w-full",
   },
 });
-
-/** The list of pictures, read once a page; null until it is, and with none published. */
-function useSpotPictures(): SpotPictures | null {
-  const [pictures, setPictures] = useState<SpotPictures | null>(null);
-  useEffect(() => {
-    let live = true;
-    void loadSpotPictures().then((p) => live && setPictures(p));
-    return () => {
-      live = false;
-    };
-  }, []);
-  return pictures;
-}
-
-/**
- * The place from above, north up, with the ride rose on it for the hour. No
- * picture published (or one that will not load): the rose on the sea's tint.
- */
-export function SpotPicture({
-  spot,
-  hour,
-  rider,
-  units,
-  className,
-  children,
-}: {
-  spot: Spot;
-  hour: PlaceHour | null;
-  rider: Rider;
-  units: Units;
-  className?: string;
-  children?: ReactNode;
-}) {
-  const s = cardStyles();
-  const pictures = useSpotPictures();
-  const picture = pictures ? spotPicture(pictures, spot) : null;
-  const [failed, setFailed] = useState(false);
-  const [ref, size] = useSize<HTMLDivElement>();
-  const shown = picture && !failed ? picture : null;
-  const place = size && shown ? inFrame(shown, size.width, size.height) : null;
-  const short = size ? Math.min(size.width, size.height) : 0;
-  // The loupe's distance, where the picture says how far that is, held to
-  // a third of the frame so the place around it shows; a third of it with
-  // no picture to measure against.
-  const r = place
-    ? Math.min(
-        0.33 * short,
-        roseScale(units).metres / place.metresPerScreenPixel,
-      )
-    : 0.33 * short;
-  const loupe =
-    hour && hour.windKn !== null
-      ? loupeRose(rider, hour, spot.facing ?? null, units)
-      : null;
-  const faint = hour ? faintRose(rider, hour, spot.facing ?? null) : null;
-  return (
-    <div
-      className={s.picture({ className })}
-      ref={ref}
-      data-spot-picture
-      data-rose-from={loupe ? Math.round(loupe.rose.windFrom) : undefined}
-    >
-      {shown && (
-        <img
-          className={s.image({ className: lift(shown) })}
-          src={shown.urls.high}
-          width={shown.width}
-          height={shown.height}
-          alt={
-            spot.county
-              ? `Satellite view of ${spot.name}, Co. ${spot.county}`
-              : `Satellite view of ${spot.name}`
-          }
-          loading="lazy"
-          decoding="async"
-          onError={() => setFailed(true)}
-        />
-      )}
-      {size && r > 0 && (
-        <Loupe
-          width={size.width}
-          height={size.height}
-          cx={place ? place.x : size.width / 2}
-          cy={place ? place.y : size.height / 2}
-          r={r}
-          loupe={loupe}
-          faint={faint}
-          scale={null}
-          small
-          className="pointer-events-none"
-        />
-      )}
-      {children}
-    </div>
-  );
-}
 
 /** The heart a rider saves a place with, as the market saves a listing. */
 export function SaveToggle({
@@ -325,7 +218,7 @@ export function SpotCard(props: SpotCardProps) {
           hour={roseAt === null ? null : (row?.[roseAt] ?? null)}
           rider={rider}
           units={units}
-          className={s.framed()}
+          className={s.picture()}
         >
           {km !== null && (
             <Tag tone="glass" className={s.km()} data-km>

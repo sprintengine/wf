@@ -1208,6 +1208,14 @@ the next, with an arrow back.
   ring of 2026-10-28: at this size a handle says itself that it moves.
 - **Save is in the head at every width.** There is no foot.
 
+**2026-12-27 — A member is a face.** Where no picture was given, the face is
+one letter, dark on one of four quiet colours, and a name always has the same
+one. A thread's row starts with the face of who started it and ends with who is
+in it; a message has its face at the left and its words beside. A profile shows
+the member's home spot with its picture, stars and wind now, and the wings,
+board and foil they ride. All four are the member's to fill in, and what is
+left empty is not shown.
+
 ## Still open
 
 - **Preflight.** Tailwind's reset stays out (D3). Tried on 2026-09-22 with the

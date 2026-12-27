@@ -131,6 +131,11 @@ const COLOURS: Record<string, string> = {
   "stars-3": "#bd3d84",
   "stars-4": "#a01f6c",
   "stars-5": "#7c0f55",
+  "face-1": "#8fb8d6",
+  "face-2": "#c3aee0",
+  "face-3": "#dcc48a",
+  "face-4": "#9cc8ae",
+  "face-ink": "#0c0c0e",
   // The wave stars as colour, one to five, and nothing else.
   "wave-stars-1": "#c2e3a0",
   "wave-stars-2": "#93c96a",

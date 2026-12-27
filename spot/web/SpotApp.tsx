@@ -38,7 +38,7 @@ import { Button, Empty, Heading, Row, Rows, Skeleton } from "../../ui";
 import { RING, tv } from "../../ui/tv";
 import { SpotFrame } from "./Frame";
 import { KeepHeart } from "./glyphs";
-import { loadSpotPictures } from "./satellite";
+import { loadSpotPictures } from "../../shared/web/satellite";
 import StarsPage from "./StarsPage";
 import { hasWind, useSpotForecast } from "./useSpotForecast";
 import { atFromSearch } from "./report/detail";

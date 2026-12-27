@@ -920,6 +920,10 @@ const profile: MemberProfile = {
   handle: "aoife-k",
   county: "Dublin",
   bio: "Dollymount most evenings.\n82 kg, 95 L.",
+  homeSpot: null,
+  wings: "4 and 5 m",
+  board: null,
+  foil: null,
   joinedAt: "2026-09-02T09:00:00Z",
   messages: 12,
 };
@@ -931,6 +935,10 @@ const user: User = {
   avatarUrl: null,
   county: "Dublin",
   bio: "Dollymount most evenings.",
+  homeSpot: "dollymount",
+  wings: "4 and 5 m",
+  board: null,
+  foil: null,
   role: "member",
   suspendedUntil: null,
   contactEmail: "aoife@example.com",
@@ -988,6 +996,9 @@ describe("S6: a member's profile", () => {
     expect(out).toMatch(/<h2 [^>]*>Threads Aoife K started<\/h2>/);
     expect(out).toContain("Thread a");
     expect(out).toContain("Thread b");
+    // What they ride, as far as they have said.
+    expect(out).toMatch(/<dt [^>]*>Wings<\/dt><dd [^>]*>4 and 5 m<\/dd>/);
+    expect(out).not.toContain(">Board<");
     // Somebody else's: nothing of the owner's.
     expect(out).not.toContain("your settings");
     expect(out).not.toContain("Edit profile");
@@ -1095,6 +1106,10 @@ describe("S6: a member's profile", () => {
       contactPhone: "+353871234567",
       contactWhatsapp: true,
       autoFollow: false,
+      homeSpot: "dollymount",
+      wings: "4 and 5 m",
+      board: null,
+      foil: null,
     });
     const edited = profileInput(user, {
       ...draftOf(user),

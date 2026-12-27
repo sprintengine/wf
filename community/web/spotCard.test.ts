@@ -95,7 +95,6 @@ describe("S1: the name, the county and the way to the map", () => {
       /<span class="[^"]*text-ink-muted[^"]*">Co. Dublin<\/span>/,
     );
     expect(markup).not.toMatch(/font-display|italic|uppercase/);
-    expect(markup).toContain("Chart");
     expect(markup).toContain("Forecast on the wind map");
   });
 
@@ -104,9 +103,9 @@ describe("S1: the name, the county and the way to the map", () => {
       createElement(SpotCardView, { spot: dollymount, reading: reading() }),
     );
     expect(/<a [^>]*>/.exec(markup)?.[0]).toContain("min-h-touch");
-    // The wind in figures, the gust raised over it, and the same in words.
+    // The wind in a figure, and the whole of it in words, the gust with it.
     expect(markup).toMatch(
-      /aria-label="19 knots now, WSW · gusting 26 kn">.*?>19<\/span>.*?>26<\/span>.*?>kn<\/span>/,
+      /aria-label="19 knots now, WSW · gusting 26 kn">19(<!-- -->)? kn<\/span>/,
     );
     expect(markup).toMatch(/>WSW<\/span>/);
     expect(markup).toMatch(/sr-only[^>]*>\. Forecast on the wind map/);
@@ -245,9 +244,7 @@ describe("S3: the swatch takes the ramp, the number stays in ink", () => {
     );
     expect(markup).not.toMatch(/text-wind-/);
     expect(/<a [^>]*>/.exec(markup)?.[0]).toContain("text-ink");
-    expect(markup).toMatch(
-      /tabular-nums" role="img"[^>]*><span class="text-figure">19</,
-    );
+    expect(markup).toMatch(/text-ink tabular-nums" role="img"[^>]*>19/);
     expect(markup).not.toContain("style=");
   });
 });
@@ -308,7 +305,7 @@ describe("S4: the stars, as the dock and the spot page rate an hour", () => {
     expect(markup).toContain('aria-label="3 of 5 stars, 1 taken off"');
     expect(markup).not.toContain("Best today");
     const dark = view({ now: null });
-    expect(dark).toContain(">dark<");
+    expect(dark).toContain(">Dark now<");
   });
 });
 

@@ -3,7 +3,6 @@
  * exports, and see where you rode. The file is read in the page and is never
  * sent anywhere or kept.
  */
-import { Route } from "lucide-react";
 import { Suspense, lazy, useState } from "react";
 import { CHART_HREF } from "../../../force5/src/siteNav";
 import { useExactTitle } from "../../../shared/web/usePageTitle";
@@ -85,10 +84,11 @@ export default function TrackPage() {
     onFiles: ([chosen]: File[]) => void open(chosen),
   };
 
+  const drawn = session !== null && !failed;
   return (
-    <SpotFrame back={CHART_HREF} fill>
-      <main className={s.page()}>
-        {session && !failed ? (
+    <SpotFrame back={CHART_HREF} fill={drawn} bleed={!drawn}>
+      <main className={drawn ? s.page() : undefined}>
+        {session && drawn ? (
           <>
             <div className={s.head()}>
               <h1 className={s.day()}>{day.format(session.start)}</h1>
@@ -125,11 +125,11 @@ export default function TrackPage() {
         ) : (
           <Empty
             as="h1"
+            wide
             title={
               failed ? "This file has no track in it" : "See where you rode"
             }
             alert={failed}
-            icon={<Route size={24} strokeWidth={1.75} />}
             actions={
               <FileButton {...file} variant="primary">
                 Choose a file

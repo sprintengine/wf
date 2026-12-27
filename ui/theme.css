@@ -60,6 +60,7 @@
    the finder and the community alike. */
 @source "../shared/web/Loupe.tsx";
 @source "../shared/web/SpotPicture.tsx";
+@source "../shared/web/BestToday.tsx";
 /* The spot finder, a page of the map's bundle written in utilities (src/finder),
    and none of the chart's own sources beside it. */
 @source "../src/finder";
@@ -265,6 +266,15 @@
   --color-face-3: #dcc48a;
   --color-face-4: #9cc8ae;
   --color-face-ink: #0c0c0e;
+
+  /* The sea at dusk over an empty or a missing page (ui/SeaScene.tsx): one
+     picture, so the same in both themes. */
+  --color-scene-sky: #12262c;
+  --color-scene-land: #0c1a1f;
+  --color-scene-sea-1: #17505a;
+  --color-scene-sea-2: #13434c;
+  --color-scene-sea-3: #103840;
+  --color-scene-sun: #ff9ad3;
 
   /* ---- type ------------------------------------------------------------ */
 

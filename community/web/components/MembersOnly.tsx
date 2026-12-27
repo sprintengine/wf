@@ -39,7 +39,6 @@ export function MembersOnly({ what, children }: MembersOnlyProps) {
   return (
     <Empty
       title={`Sign in to see ${what}`}
-      icon={<LogIn size={24} strokeWidth={1.75} />}
       actions={
         auth.provider === "none" ? (
           <Button {...routed(paths.home())}>Read the latest threads</Button>

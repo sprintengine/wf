@@ -10,10 +10,11 @@
  * (whose way back is to its own channel), and fold away again once one is
  * chosen.
  */
-import { ChevronDown, Compass, List } from "lucide-react";
+import { ChevronDown, List } from "lucide-react";
 import { useEffect, useState } from "react";
 import { SiteAuthProvider } from "../../shared/web/auth";
 import { RiderSync } from "../../shared/web/useRiderSync";
+import { ReadInstead } from "./components/ReadInstead";
 import { usePageTitle } from "../../shared/web/usePageTitle";
 import { Button, Empty } from "../../ui";
 import { tv } from "../../ui/tv";
@@ -232,7 +233,7 @@ function NotFound() {
     <Empty
       as="h1"
       title="That page does not exist"
-      icon={<Compass size={24} strokeWidth={1.75} />}
+      instead={<ReadInstead />}
       actions={
         <Button {...routed(paths.home())} variant="primary">
           Back to the community

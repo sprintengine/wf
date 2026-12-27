@@ -971,8 +971,8 @@ describe("sell/me S4: the whole-page sign-in gate", () => {
     expect(out).toContain(
       "Your listings, saved gear and reviews all live here",
     );
-    // The kit's Empty is a pane with a round icon well above its title.
-    expect(out).toMatch(/<span class="[^"]*rounded-full[^"]*" aria-hidden/);
+    // The kit's Empty has the sea at dusk over its title.
+    expect(out).toMatch(/<div class="[^"]*bg-scene-sky[^"]*" aria-hidden/);
     expect(out).not.toMatch(OLD_CLASS);
   });
 

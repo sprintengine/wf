@@ -3,14 +3,7 @@
  * threads in the one order there is: pinned first, then most recent activity,
  * so a reply bumps a thread.
  */
-import {
-  BellPlus,
-  BellRing,
-  Compass,
-  Lock,
-  MessagesSquare,
-  Tag,
-} from "lucide-react";
+import { BellPlus, BellRing, Lock } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useSiteAuth } from "../../../shared/web/auth";
 import { usePageTitle } from "../../../shared/web/usePageTitle";
@@ -21,6 +14,7 @@ import type { Channel as ChannelData } from "../../shared/types";
 import { useApi } from "../api";
 import { NewThread, NewThreadPill } from "../components/NewThreadDialog";
 import { PageHead } from "../components/PageHead";
+import { ReadInstead } from "../components/ReadInstead";
 import { currentTag, TagPills } from "../components/TagPills";
 import { ThreadList } from "../components/ThreadList";
 import {
@@ -44,7 +38,7 @@ export const channelStyles = tv({
     // bell beside it; "channel" is the word a phone can do without.
     followWhat: "max-rail:sr-only",
     // A first thread, by what it could be about.
-    ideas: "flex flex-wrap justify-center gap-2",
+    ideas: "flex flex-wrap gap-2",
     loading: "grid gap-3",
     short: "w-1/3",
     hidden: "sr-only",
@@ -122,7 +116,7 @@ export function Channel({
       <Empty
         as="h1"
         title="That channel does not exist"
-        icon={<Compass size={24} strokeWidth={1.75} />}
+        instead={<ReadInstead />}
         actions={
           <Button {...routed(paths.home())}>Back to the community</Button>
         }
@@ -251,7 +245,6 @@ function Listed({
           tag ? (
             <Empty
               title={`No threads tagged ${tag.label}`}
-              icon={<Tag size={24} strokeWidth={1.75} />}
               actions={
                 <Button {...routed(paths.channel(channel.slug))}>
                   Show every thread
@@ -261,7 +254,6 @@ function Listed({
           ) : (
             <Empty
               title="No threads yet"
-              icon={<MessagesSquare size={24} strokeWidth={1.75} />}
               actions={
                 canStart && (
                   // Outlined: the view's filled New thread is the header's,

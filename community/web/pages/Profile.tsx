@@ -8,7 +8,7 @@
  * edited here; it is sent back as it came, because that PUT resets what it is
  * not sent.
  */
-import { Compass, MessagesSquare, Pencil, Tag as ForSale } from "lucide-react";
+import { Pencil, Tag as ForSale } from "lucide-react";
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { useSiteAuth } from "../../../shared/web/auth";
 import { usePageTitle } from "../../../shared/web/usePageTitle";
@@ -40,6 +40,7 @@ import { tv } from "../../../ui/tv";
 import type { MemberProfile } from "../../shared/types";
 import { ApiRequestError, useApi } from "../api";
 import { MembersOnly } from "../components/MembersOnly";
+import { ReadInstead } from "../components/ReadInstead";
 import { spotLabel, useSpotOptions } from "../components/NewThreadDialog";
 import { PageHead } from "../components/PageHead";
 import { SpotCard } from "../components/SpotCard";
@@ -260,7 +261,7 @@ function Member({ handle }: ProfileProps) {
       <Empty
         as="h1"
         title="That member does not exist"
-        icon={<Compass size={24} strokeWidth={1.75} />}
+        instead={<ReadInstead />}
         actions={
           <Button {...routed(paths.home())}>Back to the community</Button>
         }
@@ -316,10 +317,7 @@ function Member({ handle }: ProfileProps) {
         onRetry={reload}
         onMore={loadMore}
         empty={
-          <Empty
-            title="No threads yet"
-            icon={<MessagesSquare size={24} strokeWidth={1.75} />}
-          >
+          <Empty title="No threads yet">
             <p>
               {own
                 ? "The threads you start are listed here."

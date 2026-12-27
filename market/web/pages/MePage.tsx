@@ -1,13 +1,9 @@
 import {
   ArrowRight,
-  Heart,
   Image as ImageIcon,
   Pencil,
   PlusCircle,
-  Star,
-  Tag,
   Trash2,
-  UserRound,
 } from "lucide-react";
 import { useState } from "react";
 import { Button, Heading } from "../../../ui";
@@ -104,7 +100,6 @@ export default function MePage({ tab }: { tab: string }) {
         <Heading level="page">Your account</Heading>
         <Empty
           title="Sign in to see your account"
-          icon={<UserRound size={24} strokeWidth={1.75} />}
           actions={
             auth.provider !== "none" && (
               <Button variant="primary" size="lg" onClick={auth.signIn}>
@@ -177,7 +172,7 @@ export default function MePage({ tab }: { tab: string }) {
         ) : (
           <Empty
             title="Nothing saved yet"
-            icon={<Heart size={24} strokeWidth={1.75} />}
+            instead={<MoreGear title="New on the market" />}
             actions={
               <Link
                 to={paths.browse()}
@@ -248,7 +243,6 @@ function MyListings({
     return (
       <Empty
         title="You have nothing listed"
-        icon={<Tag size={24} strokeWidth={1.75} />}
         actions={
           <Link
             to={paths.sell()}
@@ -401,10 +395,7 @@ function ReviewsGiven({ data }: { data: MePayload }) {
   const styles = meStyles();
   if (!data.reviewsGiven.length) {
     return (
-      <Empty
-        title="You have not reviewed anyone yet"
-        icon={<Star size={24} strokeWidth={1.75} />}
-      >
+      <Empty title="You have not reviewed anyone yet">
         <p>
           After you contact a seller you can rate how the sale went, from their
           listing page.

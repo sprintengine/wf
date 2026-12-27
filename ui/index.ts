@@ -29,6 +29,7 @@ export { ConfirmDialog, type ConfirmDialogProps } from "./ConfirmDialog";
 export { Count, type CountProps } from "./Count";
 export { Dialog, type DialogProps } from "./Dialog";
 export { Empty, type EmptyProps } from "./Empty";
+export { SeaScene } from "./SeaScene";
 export { Field, type FieldProps } from "./Field";
 export {
   FileButton,

@@ -4,7 +4,7 @@
  * first. Each row says why it is there. A thread is followed by starting it or
  * replying to it (D19), so this page is mostly a member's own conversations.
  */
-import { BellRing, Hash, Plus } from "lucide-react";
+import { Hash, Plus } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { useSiteAuth } from "../../../shared/web/auth";
 import { usePageTitle } from "../../../shared/web/usePageTitle";
@@ -13,6 +13,7 @@ import { tv } from "../../../ui/tv";
 import type { Channel } from "../../shared/types";
 import { useApi } from "../api";
 import { MembersOnly } from "../components/MembersOnly";
+import { ReadInstead } from "../components/ReadInstead";
 import { COMMUNITY, PageHead } from "../components/PageHead";
 import { ThreadList } from "../components/ThreadList";
 import { useThreadFeed, type ChannelsState, type FeedSource } from "../hooks";
@@ -213,7 +214,7 @@ function Followed({ channels, onFollowed }: FollowingProps) {
         empty={
           <Empty
             title="Nothing followed yet"
-            icon={<BellRing size={24} strokeWidth={1.75} />}
+            instead={<ReadInstead />}
             actions={
               <Button {...routed(paths.home())}>
                 Browse the latest threads

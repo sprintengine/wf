@@ -1216,6 +1216,20 @@ the member's home spot with its picture, stars and wind now, and the wings,
 board and foil they ride. All four are the member's to fill in, and what is
 left empty is not shown.
 
+**2026-12-27 — An empty page is the sea at dusk, and a way on.** Nothing
+here yet, nothing found, a page that is missing and one that did not load all
+open on one drawing: a headland, the sun half down and its light on the water,
+with no rider, wing or board. It replaces the round grey icon, and everything
+under it starts at the left. On a page that is nothing else it runs from edge
+to edge; in a column it is as wide as the column.
+
+- **There is something to open under it.** A missing page has the three spots
+  with the most stars today, one to a county, with the hours that have them.
+  In the community it is the threads with new replies, or the latest; in the
+  marketplace, what is new.
+- **The drawing's colours are its own** (`scene-*`), the same in both themes,
+  and are used nowhere else.
+
 ## Still open
 
 - **Preflight.** Tailwind's reset stays out (D3). Tried on 2026-09-22 with the

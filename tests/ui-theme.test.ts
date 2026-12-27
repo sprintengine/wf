@@ -136,6 +136,13 @@ const COLOURS: Record<string, string> = {
   "face-3": "#dcc48a",
   "face-4": "#9cc8ae",
   "face-ink": "#0c0c0e",
+  // The sea at dusk over an empty page, and nothing else.
+  "scene-sky": "#12262c",
+  "scene-land": "#0c1a1f",
+  "scene-sea-1": "#17505a",
+  "scene-sea-2": "#13434c",
+  "scene-sea-3": "#103840",
+  "scene-sun": "#ff9ad3",
   // The wave stars as colour, one to five, and nothing else.
   "wave-stars-1": "#c2e3a0",
   "wave-stars-2": "#93c96a",

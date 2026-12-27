@@ -10,7 +10,6 @@
  * /spot with no id is the index of every place, by county; /stars is "How
  * the stars work" (StarsPage.tsx), the bundle's other page.
  */
-import { CloudOff, MapPin } from "lucide-react";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { starsFromAt } from "../../force5/src/lead";
 import { loadPrefs, saveRider } from "../../force5/src/prefs";
@@ -33,6 +32,7 @@ import {
   spotForecastTitle,
   spotIndexTitle,
 } from "../../site/shared/pageTitle";
+import { BestToday } from "../../shared/web/BestToday";
 import { useExactTitle } from "../../shared/web/usePageTitle";
 import { Button, Empty, Heading, Row, Rows, Skeleton } from "../../ui";
 import { RING, tv } from "../../ui/tv";
@@ -141,22 +141,34 @@ function SpotRoute({ id }: { id: string | null }) {
     <SpotFrame
       back={id && !pointFromId(id) ? mapSpotHref(id) : CHART_HREF}
       pinned={state.kind === "ready"}
+      bleed={state.kind === "error" || state.kind === "unknown"}
     >
       {state.kind === "loading" && <Loading />}
       {state.kind === "error" && (
-        <main className={s.main()}>
+        <main>
           <NoForecast as="h1" onRetry={() => setAttempt((n) => n + 1)} />
         </main>
       )}
       {state.kind === "unknown" && (
-        <main className={s.main()}>
+        <main>
           {/* The address goes in the line under the title, not in it: an
               address breaks at its hyphens, and a title that leaves "all”"
               alone on its last line is worse than one that never names it. */}
           <Empty
             as="h1"
+            wide
             title="We couldn’t find this spot"
-            icon={<MapPin size={24} strokeWidth={1.75} />}
+            instead={
+              state.candidates.length > 0 ? (
+                <Rows className={s.candidates()}>
+                  {state.candidates.map((spot) => (
+                    <PlaceRow key={spot.id} spot={spot} />
+                  ))}
+                </Rows>
+              ) : (
+                <BestToday />
+              )
+            }
             actions={
               <>
                 {/* As the missing page's: the way on filled, the chart
@@ -177,13 +189,6 @@ function SpotRoute({ id }: { id: string | null }) {
                 ? "Did you mean one of these?"
                 : "Its name may have changed."}
             </p>
-            {state.candidates.length > 0 && (
-              <Rows className={s.candidates()}>
-                {state.candidates.map((spot) => (
-                  <PlaceRow key={spot.id} spot={spot} />
-                ))}
-              </Rows>
-            )}
           </Empty>
         </main>
       )}
@@ -211,9 +216,9 @@ function NoForecast({ as, onRetry }: { as: "h1" | "h2"; onRetry: () => void }) {
   return (
     <Empty
       as={as}
+      wide={as === "h1"}
       alert
       title="We couldn’t load the forecast"
-      icon={<CloudOff size={24} strokeWidth={1.75} />}
       actions={
         <>
           <Button variant="primary" onClick={onRetry}>

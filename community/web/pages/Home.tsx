@@ -3,7 +3,6 @@
  * room. Each row names its channel. The rail's search lands here too, as the
  * same list narrowed by `?q=`.
  */
-import { MessagesSquare, SearchX } from "lucide-react";
 import { useMemo } from "react";
 import { useSiteAuth } from "../../../shared/web/auth";
 import { usePageTitle } from "../../../shared/web/usePageTitle";
@@ -121,7 +120,6 @@ export function Home({ channels, onPosted, pathname, search }: HomeProps) {
           q ? (
             <Empty
               title={`Nothing found for “${q}”`}
-              icon={<SearchX size={24} strokeWidth={1.75} />}
               actions={
                 <Button {...routed(paths.home())}>The latest threads</Button>
               }
@@ -131,7 +129,6 @@ export function Home({ channels, onPosted, pathname, search }: HomeProps) {
           ) : (
             <Empty
               title="No threads yet"
-              icon={<MessagesSquare size={24} strokeWidth={1.75} />}
               actions={
                 canStart && (
                   // Outlined: the view's filled New thread is the header's, or

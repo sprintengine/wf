@@ -2,7 +2,6 @@
  * Mentions: every message that names the member, newest first. Each row is one
  * link to the message, inside its thread.
  */
-import { AtSign } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useSiteAuth } from "../../../shared/web/auth";
 import { usePageTitle } from "../../../shared/web/usePageTitle";
@@ -12,6 +11,7 @@ import type { MentionItem, Message } from "../../shared/types";
 import { useApi } from "../api";
 import { MENTION_PATTERN } from "../../shared/validate";
 import { MembersOnly } from "../components/MembersOnly";
+import { ReadInstead } from "../components/ReadInstead";
 import { COMMUNITY, PageHead } from "../components/PageHead";
 import { ago } from "../components/ThreadRow";
 import { useMentions } from "../hooks";
@@ -124,10 +124,7 @@ function NoMentions() {
     };
   }, [api]);
   return (
-    <Empty
-      title="No mentions yet"
-      icon={<AtSign size={24} strokeWidth={1.75} />}
-    >
+    <Empty title="No mentions yet" instead={<ReadInstead />}>
       <p>
         {handle ? (
           <>

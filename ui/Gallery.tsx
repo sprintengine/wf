@@ -13,7 +13,6 @@ import {
   ChevronLeft,
   Copy,
   Heart,
-  MapPin,
   Menu,
   Plus,
   RotateCw,
@@ -954,12 +953,11 @@ export default function Gallery() {
         <Part
           id="k-empty"
           title="Empty state"
-          why="For nothing found, not found and could not load. Centred, with no frame round it; the title in Inter. A load error is a notice with Try again."
+          why="For nothing found, not found and could not load. The sea at dusk, then the title in Inter, a line, something worth opening instead and at most two buttons. A part of a page that failed is a notice with Try again."
         >
           <Spec label="Not found, with the way on">
             <Empty
               title="No riding place at this address"
-              icon={<MapPin size={24} strokeWidth={1.75} />}
               actions={
                 <>
                   <Button variant="primary" href="#k-empty">

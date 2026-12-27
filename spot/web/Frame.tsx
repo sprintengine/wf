@@ -17,7 +17,7 @@ const styles = tv({
   slots: {
     root: "flex min-h-dvh flex-col bg-ground font-body text-prose text-ink antialiased",
     // The same edge as the bar's, so the wordmark and the page line up.
-    page: "flex w-full flex-1 flex-col px-safe-4 wide:px-safe-6",
+    page: "flex w-full flex-1 flex-col",
     // On a spot's report the bar stays at the top of the screen, and the
     // report's day cards pin under it.
     pinned: "sticky top-0",
@@ -25,6 +25,8 @@ const styles = tv({
   variants: {
     // A page that is one window tall, for a chart that takes what is left.
     fill: { true: { root: "h-dvh", page: "min-h-0" } },
+    // A page that opens on a picture from edge to edge (Empty, wide).
+    bleed: { false: { page: "px-safe-4 wide:px-safe-6" } },
   },
 });
 
@@ -32,6 +34,7 @@ export function SpotFrame({
   back,
   pinned = false,
   fill = false,
+  bleed = false,
   children,
 }: {
   /** Where the bar's Chart button goes: the full chart, on this spot. */
@@ -40,9 +43,11 @@ export function SpotFrame({
   pinned?: boolean;
   /** Whether the page is one window tall and does not scroll: a chart. */
   fill?: boolean;
+  /** Whether what is on it runs to the screen's edges: a missing page. */
+  bleed?: boolean;
   children: ReactNode;
 }) {
-  const s = styles({ fill });
+  const s = styles({ fill, bleed });
   return (
     <div className={s.root()}>
       <TopBar

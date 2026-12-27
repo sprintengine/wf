@@ -1,4 +1,4 @@
-import { SearchX, SlidersHorizontal, X } from "lucide-react";
+import { SlidersHorizontal, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Button,
@@ -22,6 +22,7 @@ import {
   conditionLabel,
   useAsync,
   usePageTitle,
+  MoreGear,
 } from "../components";
 import { Link, navigate, paths, useLocation } from "../router";
 import {
@@ -399,7 +400,7 @@ export default function BrowsePage() {
       ) : result.data.items.length === 0 ? (
         <Empty
           title={active ? "Nothing matches that search" : "No listings yet"}
-          icon={<SearchX size={24} strokeWidth={1.75} />}
+          instead={active && <MoreGear title="New on the market" />}
           actions={
             active ? (
               <Button onClick={clearAll}>Clear all filters</Button>

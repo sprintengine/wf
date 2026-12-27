@@ -27,7 +27,6 @@ import {
   type Rider,
 } from "../../../force5/src/stars";
 import { loadSpotSquares, spotSquare } from "../../../force5/src/spotData";
-import { dayNights } from "../../../force5/src/sun";
 import { forecastUrl } from "../../../force5/src/urls";
 import {
   KNOTS,
@@ -43,6 +42,7 @@ import {
   SpotPicture,
   type PicturedHour,
 } from "../../../shared/web/SpotPicture";
+import { spotHours, type SpotSeries } from "../../../shared/web/spotHours";
 import { windStop } from "../../../shared/web/windStops";
 import { StarGlyphs } from "../../../ui";
 import { RING, tv, type VariantProps } from "../../../ui/tv";
@@ -181,8 +181,6 @@ export interface SpotOutlook {
   hour?: PicturedHour | null;
 }
 
-const HOUR_MS = 3600000;
-
 /**
  * The hour now, rated as the dock rates an hour: the run's wind and gust,
  * where it blows from against the way the shore faces, and the dark left
@@ -196,40 +194,12 @@ export function spotOutlook(
   rider: Rider,
   facing: number | null = shoreFacing(place.id),
 ): SpotOutlook {
-  const hours = (series ?? []).filter(
-    (hour) => Number.isFinite(hour.u) && Number.isFinite(hour.v),
-  );
+  const hours = spotHours(series, place);
   if (!hours.length) return { now: null };
-  const times = hours.map((hour) => Date.parse(hour.validTime));
-  const nights =
-    place.lat === undefined || place.lon === undefined
-      ? []
-      : dayNights(
-          place.lat,
-          place.lon,
-          new Date(times[0]),
-          new Date(times[times.length - 1] + HOUR_MS),
-        );
-  const windAt = (at: number) => {
-    const hour = hours[at];
-    const time = times[at];
-    return {
-      windKn: speed(hour) * KNOTS,
-      gustKn:
-        typeof hour.gust === "number" && Number.isFinite(hour.gust)
-          ? hour.gust * KNOTS
-          : null,
-      from: direction(hour.u, hour.v),
-      daylight: !nights.some(
-        (night) => time >= night.from.getTime() && time < night.to.getTime(),
-      ),
-    };
-  };
-
-  const nearest = nearestFrame(hours, now);
-  const covered = Math.abs(times[nearest] - now) <= NOW_WINDOW_MS;
-  if (!covered) return { now: null };
-  const hour = windAt(nearest);
+  const hour = hours.reduce((near, next) =>
+    Math.abs(next.time - now) < Math.abs(near.time - now) ? next : near,
+  );
+  if (Math.abs(hour.time - now) > NOW_WINDOW_MS) return { now: null };
   const rated = rateHour({ ...hour, agreement: null }, { facing }, rider);
   return {
     now: rated && { stars: rated.stars, potential: rated.potential },
@@ -319,8 +289,6 @@ export function SpotCardView({
   );
 }
 
-/** One spot's hours, as its spot square holds them. */
-type SpotSeries = WindSpotData["spotForecasts"][string];
 /** Where the map's model is published; its run directory is relative to it. */
 const HARMONIE = "weather/harmonie.json";
 

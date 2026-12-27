@@ -482,6 +482,38 @@
           "$value": "#0c0c0e",
           "$description": "The letter on a member's face."
         }
+      },
+      "scene": {
+        "sky": {
+          "$type": "color",
+          "$value": "#12262c",
+          "$description": "The sea at dusk over an empty page: the sky."
+        },
+        "land": {
+          "$type": "color",
+          "$value": "#0c1a1f",
+          "$description": "The sea at dusk over an empty page: the headland."
+        },
+        "sea-1": {
+          "$type": "color",
+          "$value": "#17505a",
+          "$description": "The sea at dusk over an empty page: the sea at the horizon."
+        },
+        "sea-2": {
+          "$type": "color",
+          "$value": "#13434c",
+          "$description": "The sea at dusk over an empty page: the first waves."
+        },
+        "sea-3": {
+          "$type": "color",
+          "$value": "#103840",
+          "$description": "The sea at dusk over an empty page: the nearest waves."
+        },
+        "sun": {
+          "$type": "color",
+          "$value": "#ff9ad3",
+          "$description": "The sea at dusk over an empty page: the sun and its light on the water."
+        }
       }
     },
     "font": {
@@ -2028,6 +2060,80 @@
               "role": "data",
               "use": "The letter on a face's disc, in both themes.",
               "doNotUse": "On any other ground."
+            }
+          }
+        }
+      },
+      "scene": {
+        "sky": {
+          "$type": "color",
+          "$value": "{ref.color.scene.sky}",
+          "$description": "The sea at dusk, the sky. --color-scene-sky. Not re-themed.",
+          "$extensions": {
+            "com.sprintengine": {
+              "role": "decoration",
+              "use": "The drawing at the head of an empty or missing page (ui/SeaScene.tsx), and nowhere else.",
+              "doNotUse": "As text, data, a state, or any other surface."
+            }
+          }
+        },
+        "land": {
+          "$type": "color",
+          "$value": "{ref.color.scene.land}",
+          "$description": "The sea at dusk, the headland. --color-scene-land. Not re-themed.",
+          "$extensions": {
+            "com.sprintengine": {
+              "role": "decoration",
+              "use": "The drawing at the head of an empty or missing page (ui/SeaScene.tsx), and nowhere else.",
+              "doNotUse": "As text, data, a state, or any other surface."
+            }
+          }
+        },
+        "sea-1": {
+          "$type": "color",
+          "$value": "{ref.color.scene.sea-1}",
+          "$description": "The sea at dusk, the sea at the horizon. --color-scene-sea-1. Not re-themed.",
+          "$extensions": {
+            "com.sprintengine": {
+              "role": "decoration",
+              "use": "The drawing at the head of an empty or missing page (ui/SeaScene.tsx), and nowhere else.",
+              "doNotUse": "As text, data, a state, or any other surface."
+            }
+          }
+        },
+        "sea-2": {
+          "$type": "color",
+          "$value": "{ref.color.scene.sea-2}",
+          "$description": "The sea at dusk, the first waves. --color-scene-sea-2. Not re-themed.",
+          "$extensions": {
+            "com.sprintengine": {
+              "role": "decoration",
+              "use": "The drawing at the head of an empty or missing page (ui/SeaScene.tsx), and nowhere else.",
+              "doNotUse": "As text, data, a state, or any other surface."
+            }
+          }
+        },
+        "sea-3": {
+          "$type": "color",
+          "$value": "{ref.color.scene.sea-3}",
+          "$description": "The sea at dusk, the nearest waves. --color-scene-sea-3. Not re-themed.",
+          "$extensions": {
+            "com.sprintengine": {
+              "role": "decoration",
+              "use": "The drawing at the head of an empty or missing page (ui/SeaScene.tsx), and nowhere else.",
+              "doNotUse": "As text, data, a state, or any other surface."
+            }
+          }
+        },
+        "sun": {
+          "$type": "color",
+          "$value": "{ref.color.scene.sun}",
+          "$description": "The sea at dusk, the sun and its light on the water. --color-scene-sun. Not re-themed.",
+          "$extensions": {
+            "com.sprintengine": {
+              "role": "decoration",
+              "use": "The drawing at the head of an empty or missing page (ui/SeaScene.tsx), and nowhere else.",
+              "doNotUse": "As text, data, a state, or any other surface."
             }
           }
         }

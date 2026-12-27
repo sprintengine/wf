@@ -16,7 +16,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { ChevronDown, CloudOff, LocateFixed, X } from "lucide-react";
+import { ChevronDown, LocateFixed, X } from "lucide-react";
 import { Button, buttonStyles } from "../ui/Button";
 import { Link } from "../ui/Link";
 import { Empty } from "../ui/Empty";
@@ -3230,9 +3230,9 @@ export default function App() {
           <main className="forecast-failed">
             <Empty
               as="h1"
+              wide
               alert
               title="We couldn’t load the forecast"
-              icon={<CloudOff size={24} strokeWidth={1.75} />}
               actions={
                 <>
                   <Button variant="primary" onClick={() => location.reload()}>

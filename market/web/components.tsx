@@ -11,7 +11,6 @@ import {
   LogIn,
   PlusCircle,
   RotateCw,
-  SearchX,
   UserRound,
 } from "lucide-react";
 import { useEffect, useId, useState, type ReactNode } from "react";
@@ -806,8 +805,6 @@ export const sharedStyles = tv({
   slots: {
     /** A form's measure, where it stands on a page wider than it. */
     formWidth: "w-full max-w-form",
-    /** The row of ways out of an empty state. */
-    emptyActions: "flex flex-wrap justify-center gap-2",
     /** The whole page, while there is nothing of it to draw yet. */
     skeleton: "min-h-69",
     /** A column of fields, read down. */
@@ -869,7 +866,7 @@ export function NotFound({
     <Empty
       as="h1"
       title={title}
-      icon={<SearchX size={24} strokeWidth={1.75} />}
+      instead={<MoreGear title="New on the market" />}
       actions={
         <Link
           to={paths.browse()}

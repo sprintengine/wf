@@ -8,7 +8,6 @@ import {
   ArrowDown,
   ArrowLeft,
   Check,
-  Compass,
   Link as LinkIcon,
   Lock,
   MoreHorizontal,
@@ -43,6 +42,7 @@ import type {
   Thread,
 } from "../../shared/types";
 import { Composer, LockedNotice, SignInToReply } from "../components/Composer";
+import { ReadInstead } from "../components/ReadInstead";
 import { FollowMenu } from "../components/FollowMenu";
 import { Message } from "../components/Message";
 import { MessageStream } from "../components/MessageStream";
@@ -133,7 +133,7 @@ export function ThreadPage({ id, onChannel }: ThreadPageProps) {
       <Empty
         as="h1"
         title="That thread does not exist"
-        icon={<Compass size={24} strokeWidth={1.75} />}
+        instead={<ReadInstead />}
         actions={
           <Button {...routed(paths.home())} variant="primary">
             Back to the community

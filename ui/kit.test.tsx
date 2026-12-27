@@ -31,6 +31,7 @@ import { pressableStyles } from "./Pressable";
 import { ratingTipStyles } from "./RatingTip";
 import { mount, text } from "./render.testkit";
 import { rowsStyles } from "./Rows";
+import { seaSceneStyles } from "./SeaScene";
 import { searchFieldStyles } from "./SearchField";
 import { segmentedStyles } from "./Segmented";
 import { settingRowsStyles } from "./SettingRows";
@@ -118,6 +119,7 @@ const RECIPES = {
   ratingTipStyles,
   rowsStyles,
   searchFieldStyles,
+  seaSceneStyles,
   segmentedStyles,
   settingRowsStyles,
   skeletonStyles,
@@ -285,6 +287,7 @@ describe("what ui/ exports", () => {
         "RatingTip",
         "Row",
         "Rows",
+        "SeaScene",
         "SearchField",
         "Segmented",
         "Select",
@@ -564,7 +567,6 @@ describe("the flat kit's shapes", () => {
       ["field", controlStyles().box()],
       ["search", searchFieldStyles().base()],
       ["number", numberFieldStyles().base()],
-      ["empty's icon", emptyStyles().icon()],
     ] as const) {
       expect(words(classes), name).toContain("bg-well");
       expect(words(classes), name).not.toContain("bg-sunken");
@@ -1536,7 +1538,7 @@ describe("the components, rendered", () => {
     );
   });
 
-  it("Empty has no frame: a round icon, an Inter title, a line, two buttons", () => {
+  it("Empty has no frame: the sea at dusk, an Inter title, a line, two buttons", () => {
     const markup = html(
       <Empty
         title="No riding place at this address"
@@ -1552,8 +1554,9 @@ describe("the components, rendered", () => {
     expect(markup).toContain(">Dollymount</button>");
     const s = emptyStyles();
     expect(s.base()).not.toMatch(/border|shadow|bg-|rounded/);
-    expect(words(s.icon())).toEqual(
-      expect.arrayContaining(["rounded-full", "bg-well"]),
+    // The sea at dusk over it, a picture and not words.
+    expect(markup).toMatch(
+      /^<div class="[^"]*"><div class="[^"]*bg-scene-sky[^"]*" aria-hidden="true"><svg/,
     );
     expect(s.title()).not.toMatch(/italic|font-display/);
     expect(html(<Empty title="Not found" as="h1" />)).toMatch(/<h1 class="/);

@@ -117,6 +117,8 @@ export function Link({
 export const NEW_THREAD = "new";
 /** The tag that dialog opens with, where the way in named one. */
 export const ABOUT = "about";
+/** The spot it opens with, from that spot's own page. */
+export const AT_SPOT = "spot";
 /** The one that narrows a channel to a tag, and the one that carries a search. */
 export const TAG = "tag";
 export const QUERY = "q";
@@ -134,6 +136,7 @@ export function withoutNewThread(pathname: string, search: URLSearchParams) {
   const rest = new URLSearchParams(search);
   rest.delete(NEW_THREAD);
   rest.delete(ABOUT);
+  rest.delete(AT_SPOT);
   const q = rest.toString();
   return q ? `${pathname}?${q}` : pathname;
 }

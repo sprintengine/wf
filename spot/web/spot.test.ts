@@ -19,6 +19,7 @@ import {
   dublinDate,
   dublinMidnight,
   goodWindArcs,
+  forecastDays,
   groupDays,
   gustJumps,
   hoursZone,
@@ -46,6 +47,7 @@ import {
   FACING_UNKNOWN,
   shoreHeading,
   shoreWords,
+  summariseDay,
 } from "./spot";
 
 const wind = (knots: number, deg = 270, gust: number | null = null) =>
@@ -433,6 +435,29 @@ describe("days", () => {
     };
     expect(foldText("before", before, none, true)).toBe("Dark till 08:00");
     expect(foldText("after", after, none, true)).toBe("Dark from 20:00");
+  });
+});
+
+describe("the days there is a forecast for", () => {
+  const day = (date: string, windMax: number | null, hasWind = true) => ({
+    ...summariseDay(date, []),
+    windMax,
+    hasWind,
+  });
+  it("ends before a day whose wind stops before its first light", () => {
+    const days = [
+      day("2026-09-26", 9),
+      day("2026-09-27", 15),
+      day("2026-09-28", null),
+    ];
+    expect(forecastDays(days).map((d) => d.date)).toEqual([
+      "2026-09-26",
+      "2026-09-27",
+    ]);
+  });
+  it("keeps the one day there is, though its daylight is over", () => {
+    expect(forecastDays([day("2026-09-26", null)])).toHaveLength(1);
+    expect(forecastDays([day("2026-09-26", null, false)])).toEqual([]);
   });
 });
 

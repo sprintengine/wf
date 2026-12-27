@@ -1117,6 +1117,20 @@ week drawn under the chart.
 
 ---
 
+**2026-12-27 — A session's line says how fast.** On /track the line was one
+colour from end to end. It is drawn in three, each a third of the session's
+top speed: grey, ink and, for the fastest, the chart's magenta, which marks
+the best of something. The wind's ramp stays the wind's. A key on the map
+gives the speeds, and each figure over it stands under its name.
+
+**2026-12-27 — The spot page's days end with the forecast.** A run that ends in
+the small hours gave the strip one more day, a card of dashes over an empty
+graph. A last day with no wind in its daylight is left out.
+
+**2026-12-27 — An unknown depth can be told.** Where the spot page does not know
+how deep the water is, a button opens a new thread in Spots and conditions with
+the spot chosen.
+
 ## Still open
 
 - **Preflight.** Tailwind's reset stays out (D3). Tried on 2026-09-22 with the

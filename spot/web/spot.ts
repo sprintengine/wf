@@ -495,6 +495,17 @@ export function groupDays(rows: readonly SpotRow[]): SpotDay[] {
   return [...byDate].map(([date, dayRows]) => summariseDay(date, dayRows));
 }
 
+/**
+ * The days there is a forecast to show for. The model's last run can end in
+ * the small hours of one more day: with no wind in its daylight that day would
+ * be a card of dashes, so the strip ends on the day before it.
+ */
+export function forecastDays(days: readonly SpotDay[]): SpotDay[] {
+  const kept = days.filter((day) => day.hasWind);
+  while (kept.length > 1 && kept.at(-1)!.windMax === null) kept.pop();
+  return kept;
+}
+
 export function summariseDay(date: string, rows: SpotRow[]): SpotDay {
   const light = rows.filter((row) => row.hour.daylight && row.hour.wind);
   const winds = light.map((row) => row.hour.wind!);

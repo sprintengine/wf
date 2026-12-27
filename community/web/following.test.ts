@@ -945,6 +945,7 @@ const memberReady = (threads: Thread[]): MemberState => ({
   status: "ready",
   member: profile,
   threads: readyFeed(threads),
+  replied: readyFeed([]),
 });
 
 const memberOf = (state: MemberState) => () => ({

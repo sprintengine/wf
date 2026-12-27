@@ -504,7 +504,12 @@ export type MemberState =
   | { status: "error"; message: string }
   /** Nobody has that handle. */
   | { status: "missing" }
-  | { status: "ready"; member: MemberProfile; threads: FeedState };
+  | {
+      status: "ready";
+      member: MemberProfile;
+      threads: FeedState;
+      replied: FeedState;
+    };
 
 /**
  * A member's profile and the threads they started. One read brings both, so the
@@ -531,6 +536,10 @@ export function useMember(handle: string): {
             status: "ready",
             member: view.member,
             threads: appendPage({ status: "loading" }, view.threads),
+            replied: appendPage(
+              { status: "loading" },
+              { items: view.replied, nextCursor: null },
+            ),
           });
       },
       (error: unknown) => {

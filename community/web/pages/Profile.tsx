@@ -250,7 +250,7 @@ function Member({ handle }: ProfileProps) {
       </Notice>
     );
 
-  const { member, threads } = state;
+  const { member, threads, replied } = state;
   const own = auth.signedIn && auth.userId === member.id;
   return (
     <>
@@ -297,6 +297,23 @@ function Member({ handle }: ProfileProps) {
           </Empty>
         }
       />
+      {replied.status === "ready" && replied.items.length > 0 && (
+        <>
+          <Heading>
+            {own
+              ? "Threads you replied in"
+              : `Threads ${member.displayName} replied in`}
+          </Heading>
+          <ThreadList
+            state={replied}
+            subject="the threads they replied in"
+            showChannel
+            onRetry={reload}
+            onMore={loadMore}
+            empty={null}
+          />
+        </>
+      )}
     </>
   );
 }

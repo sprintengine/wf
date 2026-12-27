@@ -833,6 +833,11 @@ export function pgRepo(sql: Db, now: () => Date = () => new Date()): Repo {
           select 1 from community_thread_tags tt
           where tt.thread_id = t.id and tt.tag_id = ${query.tagId})`);
       if (query.authorId) conditions.push(sql`t.author_id = ${query.authorId}`);
+      if (query.repliedBy)
+        conditions.push(sql`(t.author_id <> ${query.repliedBy} and exists (
+          select 1 from community_messages rm
+          where rm.thread_id = t.id and rm.status = 'visible'
+            and rm.author_id = ${query.repliedBy}))`);
       if (q)
         conditions.push(sql`(
           to_tsvector('english', t.title) @@ websearch_to_tsquery('english', ${q})

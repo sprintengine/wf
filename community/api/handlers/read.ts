@@ -46,6 +46,9 @@ function windowOf(params: URLSearchParams): MessageWindow {
 }
 
 /** Named field by field: contact details and the rest of the row stay where they are. */
+/** How many of the threads a member replied in their profile shows. */
+const REPLIED_SHOWN = 5;
+
 const profileOf = (user: User, messages: number): MemberProfile => ({
   id: user.id,
   handle: user.handle,
@@ -161,15 +164,21 @@ export function readRoutes(r: Router, deps: CommunityDeps) {
         ? await people.users.getUserByHandle(handle)
         : null;
     if (!user) fail(404, "not_found", "There is no such member.");
+    const cursor = cursorOf(new URL(c.req.url).searchParams);
+    const [messages, threads, replied] = await Promise.all([
+      repo.countMessagesBy(user.id),
+      repo.listThreads({ authorId: user.id, cursor }, c.var.userId),
+      cursor
+        ? null
+        : repo.listThreads(
+            { repliedBy: user.id, limit: REPLIED_SHOWN },
+            c.var.userId,
+          ),
+    ]);
     const view: MemberView = {
-      member: profileOf(user, await repo.countMessagesBy(user.id)),
-      threads: await repo.listThreads(
-        {
-          authorId: user.id,
-          cursor: cursorOf(new URL(c.req.url).searchParams),
-        },
-        c.var.userId,
-      ),
+      member: profileOf(user, messages),
+      threads,
+      replied: replied?.items ?? [],
     };
     return c.json(view);
   });

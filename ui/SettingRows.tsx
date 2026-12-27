@@ -21,7 +21,7 @@ export const settingRowsStyles = tv({
       "not-first:border-t not-first:border-line",
     ],
     words: "grid min-w-0 gap-0.5",
-    note: "text-label leading-normal font-normal text-ink-muted",
+    note: "text-body leading-normal font-normal text-ink-muted",
     // What is chosen, in words, with a chevron: the face of its list.
     value:
       "inline-flex items-center gap-1 font-normal whitespace-nowrap text-ink-2",

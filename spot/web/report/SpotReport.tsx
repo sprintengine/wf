@@ -1373,7 +1373,7 @@ export function SpotReport({
                   </p>
                   {FEATURES.community && (
                     <Button size="sm" href={askAboutSpot(spot.id)}>
-                      Tell other riders
+                      Tell us if you know
                     </Button>
                   )}
                 </div>

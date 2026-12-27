@@ -2,7 +2,7 @@
  * Its buttons are the Button component's classes (components/button/
  * component.css): small outlined buttons, disabled at either end.
  *
- * Previous and next, and the page in view between them. Nothing at all is
+ * Previous and next, and the pages between them. Nothing at all is
  * drawn when everything fits on one page. */
 
 .wf-pager {
@@ -13,11 +13,20 @@
   padding-top: var(--sem-space-x2);
 }
 
-/* "Page 2 of 7": small, grey, with tabular figures. */
-.wf-pager__status {
-  color: var(--sem-color-ink-muted);
-  font-family: var(--sem-font-family-body);
-  font-size: var(--sem-font-size-caption);
-  line-height: var(--sem-font-line-caption);
+/* The pages themselves: figures of even width, the one in view on the soft
+ * grey. */
+.wf-pager__pages {
+  display: flex;
+  align-items: center;
+  gap: var(--sem-space-x1);
+}
+.wf-pager__page {
   font-variant-numeric: tabular-nums;
+}
+
+/* Two pages or more left out. */
+.wf-pager__gap {
+  color: var(--sem-color-ink-muted);
+  font-size: var(--sem-font-size-label);
+  line-height: var(--sem-font-line-label);
 }

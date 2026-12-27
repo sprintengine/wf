@@ -24,7 +24,7 @@ filled box, taller.
 - Focus: the ink edge and a soft ring of the accent round the box
   (`.is-focus` in the demo).
 - Invalid: `aria-invalid="true"`, or inside an invalid Field: the warm edge
-  and ground.
+  on the same ground.
 - Disabled: words in `sem.color.ink-disabled`, the box at 60%.
 
 ## Usage

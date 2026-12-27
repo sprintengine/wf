@@ -19,6 +19,19 @@
   font-weight: var(--sem-font-weight-medium);
 }
 
+.wf-field__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sem-space-x2);
+}
+
+.wf-field__optional {
+  color: var(--sem-color-ink-muted);
+  font-size: var(--sem-font-size-label);
+  line-height: var(--sem-font-line-label);
+}
+
 .wf-field__hint {
   color: var(--sem-color-ink-muted);
   font-size: var(--sem-font-size-body);

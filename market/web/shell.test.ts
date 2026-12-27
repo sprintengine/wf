@@ -896,7 +896,7 @@ describe("sell/me S1: a field is the kit's, and wrong is never colour alone", ()
    * over — a warm border, a warm ground, and the message underneath, which
    * carries `role="alert"` so it reaches a screen reader as well.
    */
-  it("says wrong in the border, the ground and the words", () => {
+  it("says wrong in the border and the words", () => {
     const out = html(
       createElement(Field, {
         label: "Price",
@@ -909,7 +909,6 @@ describe("sell/me S1: a field is the kit's, and wrong is never colour alone", ()
     expect(out).toMatch(/role="alert">Enter a price like 450</);
     const box = controlStyles().box();
     expect(box).toContain("group-data-invalid/field:border-warn");
-    expect(box).toContain("group-data-invalid/field:bg-warn-ground");
     expect(fieldStyles().error()).toContain("text-warn");
   });
 

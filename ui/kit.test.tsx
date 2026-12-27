@@ -25,8 +25,8 @@ import { infoButtonStyles } from "./InfoButton";
 import { linkStyles } from "./Link";
 import { noticeMarkStyles, noticeStyles } from "./Notice";
 import { numberFieldStyles } from "./NumberField";
-import { pagerStyles } from "./Pager";
-import { fitAlign, popoverStyles } from "./Popover";
+import { pagerStyles, pagesShown } from "./Pager";
+import { fitAlign, fitShift, popoverStyles } from "./Popover";
 import { pressableStyles } from "./Pressable";
 import { ratingTipStyles } from "./RatingTip";
 import { mount, text } from "./render.testkit";
@@ -1550,12 +1550,23 @@ describe("the components, rendered", () => {
       <Pager page={1} pageSize={20} total={45} onPage={noop} />,
     );
     expect(first).toContain("Page 1 of 3");
-    expect(first.match(/<button[^>]*>/g)![0]).toContain('disabled=""');
-    expect(first.match(/<button[^>]*>/g)![1]).not.toContain('disabled=""');
+    const buttons = (s: string) => s.match(/<button[^>]*>/g)!;
+    expect(buttons(first)).toHaveLength(5);
+    expect(buttons(first)[0]).toContain('disabled=""');
+    expect(buttons(first)[1]).toContain('aria-current="page"');
+    expect(buttons(first).at(-1)).not.toContain('disabled=""');
     const last = html(
       <Pager page={3} pageSize={20} total={45} onPage={noop} />,
     );
-    expect(last.match(/<button[^>]*>/g)![1]).toContain('disabled=""');
+    expect(buttons(last).at(-1)).toContain('disabled=""');
+  });
+
+  it("Pager writes every page while they are few, and the ends when not", () => {
+    expect(pagesShown(2, 3)).toEqual([1, 2, 3]);
+    expect(pagesShown(1, 12)).toEqual([1, 2, null, 12]);
+    expect(pagesShown(6, 12)).toEqual([1, null, 5, 6, 7, null, 12]);
+    // A gap of one page is that page, not three dots over it.
+    expect(pagesShown(4, 12)).toEqual([1, 2, 3, 4, 5, null, 12]);
   });
 
   it("Field names its control, hints under it and says what is wrong", () => {
@@ -1577,12 +1588,16 @@ describe("the components, rendered", () => {
     );
     expect(wrong).toContain('data-invalid=""');
     expect(wrong).toMatch(/role="alert">Give it a title</);
-    expect(words(controlStyles().box())).toEqual(
-      expect.arrayContaining([
-        "group-data-invalid/field:border-warn",
-        "group-data-invalid/field:bg-warn-ground",
-      ]),
+    expect(words(controlStyles().box())).toContain(
+      "group-data-invalid/field:border-warn",
     );
+    const free = html(
+      <Field label="Size" optional htmlFor="t">
+        <TextInput id="t" />
+      </Field>,
+    );
+    // Beside the name, not in it: the control is still called "Size".
+    expect(free).toMatch(/>Size<\/label><span[^>]*>Optional</);
   });
 
   it("TextInput, TextArea and Select keep the native element", () => {
@@ -2156,6 +2171,10 @@ describe("the parts the pages used to draw for themselves", () => {
     expect(fitAlign("end", { left: -210, right: 72 }, 390)).toBe("start");
     expect(fitAlign("start", { left: 200, right: 420 }, 390)).toBe("end");
     expect(fitAlign("end", { left: 90, right: 372 }, 390)).toBe("end");
+    // One too wide for either edge is moved the rest of the way.
+    expect(fitShift({ left: 196, right: 478 }, 390)).toBe(-96);
+    expect(fitShift({ left: -86, right: 196 }, 390)).toBe(94);
+    expect(fitShift({ left: 90, right: 372 }, 390)).toBe(0);
   });
 
   it("a chip with an address is a link, on by being the current one", () => {

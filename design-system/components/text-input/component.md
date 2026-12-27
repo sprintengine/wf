@@ -26,8 +26,8 @@ A one-line text field (`ui/TextInput.tsx`, on the kit's control box in
   colour at 20%); the bare input draws no ring of its own (`.is-focus` in the
   demo).
 - Invalid: `aria-invalid="true"` on the input, or inside an invalid
-  [Field](../field/component.md): a `sem.color.warn` edge on
-  `sem.color.warn-ground`.
+  [Field](../field/component.md): a `sem.color.warn` edge on the
+  same ground.
 - Disabled: words in `sem.color.ink-disabled`, the box at 60%.
 
 ## Usage
@@ -42,6 +42,6 @@ A one-line text field (`ui/TextInput.tsx`, on the kit's control box in
 
 - The Field's label names the input; the hint and error are tied to it with
   `aria-describedby`.
-- Wrong is said in the Field's words as well as the warm edge and ground.
+- Wrong is said in the Field's words as well as the warm edge.
 - Contrast: typed words 17.3:1 (light) and 16.0:1 (dark); placeholder 4.8:1
   and 5.6:1.

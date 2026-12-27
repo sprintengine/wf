@@ -9,6 +9,10 @@ A label, the control it names, a hint, and what is wrong if anything is
 - Label: `.wf-field__label`, a `<label for>` above the control, Inter at
   `sem.font.size.body`, `sem.font.weight.medium`, in `sem.color.ink-2`, in
   sentence case. Never capitals, never tracked.
+- Optional (where it may be left empty): `.wf-field__optional`, the word
+  "Optional" at the end of the label's line (`.wf-field__head` holds the two),
+  at `sem.font.size.label` in `sem.color.ink-muted`. It is beside the label,
+  not in it, so the control's name stays its own.
 - Control: a [Text input](../text-input/component.md),
   [Select](../select/component.md), [Text area](../text-area/component.md),
   [Slider](../slider/component.md) or
@@ -23,7 +27,7 @@ A label, the control it names, a hint, and what is wrong if anything is
 ## Variants
 
 - **Invalid** (`.wf-field--invalid`, the product's `data-invalid`): the error
-  line shows and the control inside turns warm.
+  line shows and the control inside takes the warm edge.
 
 ## States
 

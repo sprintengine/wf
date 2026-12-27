@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { runsOf, sessionOf, type TrackPoint } from "./track";
+import { runsOf, sessionOf, speedLines, type TrackPoint } from "./track";
 
 /** Due north from Dollymount, one point a second, at a steady speed. */
 const north = (
@@ -49,5 +49,26 @@ describe("a session", () => {
   it("is nothing without a line to draw", () => {
     expect(sessionOf([])).toBeNull();
     expect(sessionOf(north(0, 5))).toBeNull();
+  });
+});
+
+describe("the line's speeds", () => {
+  it("cuts the track where the speed changes, and leaves no gap", () => {
+    const slow = north(120, 2);
+    const fast = north(120, 10, slow.at(-1));
+    const session = sessionOf([...slow, ...fast.slice(1)])!;
+    const lines = speedLines(session);
+    expect(lines.map((line) => line.band)).toEqual([0, 1, 2]);
+    for (let i = 1; i < lines.length; i++)
+      expect(lines[i].points[0]).toBe(lines[i - 1].points.at(-1));
+    expect(lines[0].points[0]).toBe(slow[0]);
+    expect(lines.at(-1)!.points.at(-1)).toBe(fast.at(-1));
+  });
+
+  it("draws nothing across a pause", () => {
+    const before = north(60, 5);
+    const after = north(60, 5, { lat: 53.5, time: 600_000 });
+    const lines = speedLines(sessionOf([...before, ...after])!);
+    expect(lines.map((line) => line.points.length)).toEqual([61, 61]);
   });
 });

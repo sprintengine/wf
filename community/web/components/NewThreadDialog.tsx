@@ -24,6 +24,7 @@ import { threadInputSchema } from "../../shared/validate";
 import { ApiRequestError, useApi } from "../api";
 import {
   ABOUT,
+  AT_SPOT,
   NEW_THREAD,
   navigate,
   paths,
@@ -221,6 +222,7 @@ export function NewThread({
     <NewThreadDialog
       channel={channel}
       about={search.get(ABOUT)}
+      at={search.get(AT_SPOT)}
       channels={channels}
       onClose={close}
       onPosted={onPosted}
@@ -231,6 +233,7 @@ export function NewThread({
 function NewThreadDialog({
   channel,
   about,
+  at,
   channels,
   onClose,
   onPosted,
@@ -238,6 +241,8 @@ function NewThreadDialog({
   channel: Channel | null;
   /** The tag asked for on the way in, if the channel has it. */
   about: string | null;
+  /** The spot the way in named. */
+  at: string | null;
   channels: readonly Channel[];
   onClose: () => void;
   onPosted: () => void;
@@ -257,7 +262,7 @@ function NewThreadDialog({
     channel?.tags.some((tag) => tag.id === about) ? [about!] : [],
   );
   const [body, setBody] = useState("");
-  const [spotId, setSpotId] = useState("");
+  const [spotId, setSpotId] = useState(at ?? "");
   const [photos, setPhotos] = useState<PhotoItem[]>([]);
   const [spots, setSpots] = useState<Spot[]>([]);
   const [errors, setErrors] = useState<FieldErrors & { into?: string }>({});

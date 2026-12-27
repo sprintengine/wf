@@ -38,6 +38,7 @@ import { rainTint, DRY_MM_PER_HOUR } from "../../../force5/src/rain";
 import { shoreFacing } from "../../../force5/src/shoreFacing";
 import { shoreAngle, type ShoreAngle } from "../../../force5/src/stars";
 import {
+  askAboutSpot,
   FINDER_HREF,
   cameFromFinder,
   spotHref,
@@ -119,6 +120,7 @@ import {
   type Fold,
 } from "../../../shared/web/afterDark";
 import { RatingTip } from "../../../ui/RatingTip";
+import { FEATURES } from "../../../shared/web/features";
 import { GlyphName } from "../../../shared/web/GlyphName";
 import { ReadingGlyph, type Reading } from "../../../shared/web/readingGlyphs";
 import { starsText } from "../../../force5/src/stars";
@@ -149,6 +151,7 @@ import {
   type StarWindow,
   dublinHour,
   dublinMidnight,
+  forecastDays,
   groupDays,
   gustShown,
   windSay,
@@ -426,6 +429,7 @@ const styles = tv({
     gd: "rounded-surface bg-sunken on-card p-4 wide:px-5",
     gdHead: "m-0 mb-1.5 font-body text-prose font-semibold text-ink",
     gdText: "m-0 font-body text-prose text-ink-2",
+    unknown: "flex flex-wrap items-center gap-x-4 gap-y-3",
     smallPrint:
       "grid gap-1.5 pt-8 font-body text-label leading-normal font-normal text-ink-muted",
   },
@@ -687,8 +691,7 @@ export function SpotReport({
   );
   const days = useMemo(
     () =>
-      groupDays(rows)
-        .filter((d) => d.hasWind)
+      forecastDays(groupDays(rows))
         .slice(0, REPORT_DAYS)
         .map((day) => ({
           day,
@@ -1364,9 +1367,16 @@ export function SpotReport({
                   heading, as an empty state has no frame; a card is for
                   what there is to read. */}
               {!bed && !forecast.shore_note ? (
-                <p className={s.gdText({ className: "text-ink-muted" })}>
-                  We don&rsquo;t know how deep the water is here yet.
-                </p>
+                <div className={s.unknown()}>
+                  <p className={s.gdText({ className: "text-ink-muted" })}>
+                    We don&rsquo;t know how deep the water is here yet.
+                  </p>
+                  {FEATURES.community && (
+                    <Button size="sm" href={askAboutSpot(spot.id)}>
+                      Tell us if you know
+                    </Button>
+                  )}
+                </div>
               ) : (
                 <div className={s.guide()}>
                   <div className={s.gd()}>

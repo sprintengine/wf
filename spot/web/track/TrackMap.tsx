@@ -1,7 +1,8 @@
 /**
  * A session's track on the site's chart: the chart's own style and depths
- * (force5/src/chartStyle.ts) with one line over them, and a dot where the
- * session started.
+ * (force5/src/chartStyle.ts) with the track over them, drawn grey,
+ * then ink, then the chart's magenta as the board goes faster, and a dot where the session
+ * started.
  */
 import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
@@ -14,7 +15,7 @@ import {
 import { bathyUrl, registerPmtiles } from "../../../force5/src/WindMap";
 import { THEME_EVENT } from "../../../shared/web/theme";
 import { tv } from "../../../ui/tv";
-import type { Session } from "./track";
+import { speedLines, type Session } from "./track";
 
 const styles = tv({
   base: "min-h-0 flex-1 overflow-hidden rounded-surface",
@@ -23,15 +24,21 @@ const styles = tv({
 function draw(map: maplibregl.Map, session: Session) {
   const root = getComputedStyle(document.documentElement);
   const read = (name: string) => root.getPropertyValue(name).trim();
-  const lines = session.runs.map((run) => run.map((p) => [p.lon, p.lat]));
+  const [first] = session.runs[0];
   map.addSource("track", {
     type: "geojson",
     // Every point as it was recorded: thinned out, a turn becomes a corner.
     tolerance: 0,
     data: {
-      type: "Feature",
-      properties: {},
-      geometry: { type: "MultiLineString", coordinates: lines },
+      type: "FeatureCollection",
+      features: speedLines(session).map(({ band, points }) => ({
+        type: "Feature",
+        properties: { band },
+        geometry: {
+          type: "LineString",
+          coordinates: points.map((p) => [p.lon, p.lat]),
+        },
+      })),
     },
   });
   map.addSource("track-start", {
@@ -39,7 +46,7 @@ function draw(map: maplibregl.Map, session: Session) {
     data: {
       type: "Feature",
       properties: {},
-      geometry: { type: "Point", coordinates: lines[0][0] },
+      geometry: { type: "Point", coordinates: [first.lon, first.lat] },
     },
   });
   const layout = { "line-cap": "round", "line-join": "round" } as const;
@@ -48,14 +55,26 @@ function draw(map: maplibregl.Map, session: Session) {
     type: "line",
     source: "track",
     layout,
-    paint: { "line-color": read("--color-ground"), "line-width": 5 },
+    paint: { "line-color": read("--color-ground"), "line-width": 6 },
   });
   map.addLayer({
     id: "track",
     type: "line",
     source: "track",
-    layout,
-    paint: { "line-color": read("--color-accent-hover"), "line-width": 2.5 },
+    // The fast reaches over the slow ones, where they cross.
+    layout: { ...layout, "line-sort-key": ["get", "band"] },
+    paint: {
+      "line-color": [
+        "match",
+        ["get", "band"],
+        0,
+        read("--color-ink-muted"),
+        1,
+        read("--color-ink"),
+        read("--color-chart-magenta"),
+      ],
+      "line-width": 3.5,
+    },
   });
   map.addLayer({
     id: "track-start",
@@ -64,7 +83,7 @@ function draw(map: maplibregl.Map, session: Session) {
     paint: {
       "circle-color": read("--color-ground"),
       "circle-radius": 5,
-      "circle-stroke-color": read("--color-accent-hover"),
+      "circle-stroke-color": read("--color-ink"),
       "circle-stroke-width": 3,
     },
   });

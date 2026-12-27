@@ -70,6 +70,66 @@ export interface Session {
   topKnots: number | null;
 }
 
+/** The bands a track is drawn in: each a third of the session's top speed. */
+export const SPEED_BANDS = 3;
+
+export interface SpeedLine {
+  /** 0, the slowest, to `SPEED_BANDS - 1`. */
+  band: number;
+  points: TrackPoint[];
+}
+
+/**
+ * The runs cut where the speed crosses into another band, each a share of the
+ * session's top speed, so that a slow day still shows its fast reaches. A
+ * point's speed is held over the ten seconds round it, as the top speed is,
+ * so that one bad fix does not speckle the line. Neighbours share the point
+ * they meet at, so nothing is left undrawn between them.
+ */
+export function speedLines({
+  runs,
+  topKnots,
+}: Pick<Session, "runs" | "topKnots">): SpeedLine[] {
+  const lines: SpeedLine[] = [];
+  for (const run of runs) {
+    const covered = coveredBy(run);
+    let from = 0;
+    let to = 0;
+    for (let i = 1; i < run.length; i++) {
+      const middle = (run[i - 1].time + run[i].time) / 2;
+      while (from < i - 1 && middle - run[from].time > TOP_SPEED_MS / 2) from++;
+      to = Math.max(to, i);
+      while (
+        to < run.length - 1 &&
+        run[to + 1].time - middle <= TOP_SPEED_MS / 2
+      )
+        to++;
+      const seconds = (run[to].time - run[from].time) / 1000;
+      const knots = seconds
+        ? ((covered[to] - covered[from]) / seconds) * KNOTS
+        : 0;
+      const band = topKnots
+        ? Math.min(
+            SPEED_BANDS - 1,
+            Math.floor((knots / topKnots) * SPEED_BANDS),
+          )
+        : SPEED_BANDS - 1;
+      const line = lines.at(-1);
+      if (i > 1 && line?.band === band) line.points.push(run[i]);
+      else lines.push({ band, points: [run[i - 1], run[i]] });
+    }
+  }
+  return lines;
+}
+
+/** The distance covered by each point, so that any stretch is a subtraction. */
+function coveredBy(run: readonly TrackPoint[]): number[] {
+  const covered = [0];
+  for (let i = 1; i < run.length; i++)
+    covered.push(covered[i - 1] + metresBetween(run[i - 1], run[i]));
+  return covered;
+}
+
 /** The session in a track, or null where there is no line to draw. */
 export function sessionOf(points: readonly TrackPoint[]): Session | null {
   const runs = runsOf(points);
@@ -77,10 +137,7 @@ export function sessionOf(points: readonly TrackPoint[]): Session | null {
   let metres = 0;
   let top: number | null = null;
   for (const run of runs) {
-    // The distance covered by each point, so that any stretch is a subtraction.
-    const covered = [0];
-    for (let i = 1; i < run.length; i++)
-      covered.push(covered[i - 1] + metresBetween(run[i - 1], run[i]));
+    const covered = coveredBy(run);
     metres += covered.at(-1)!;
     let from = 0;
     for (let to = 1; to < run.length; to++) {

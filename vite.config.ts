@@ -324,8 +324,34 @@ function missingPage(): Plugin {
 
 // Tailwind is configured in CSS, not here: ui/theme.css is the theme and the
 // list of directories scanned for class names. There is no tailwind.config.js.
+/**
+ * How a place was researched (when, and how sure of it we are) is kept with
+ * the place in data/locations and checked by the tests. No page reads it, so
+ * it is not sent to one: some 15 kB of every rider's first download.
+ */
+const RESEARCH_ONLY = new Set([
+  "retrievedAt",
+  "verificationStatus",
+  "launchVerified",
+]);
+
+function placesWithoutResearch(): Plugin {
+  return {
+    name: "places-without-research",
+    enforce: "pre",
+    transform(code, id) {
+      if (!/\/data\/locations\/[^/]+\.json$/.test(id)) return null;
+      const kept = JSON.parse(code, (key, value: unknown) =>
+        RESEARCH_ONLY.has(key) ? undefined : value,
+      ) as unknown;
+      return { code: JSON.stringify(kept), map: null };
+    },
+  };
+}
+
 export default defineConfig({
   plugins: [
+    placesWithoutResearch(),
     react(),
     tailwindcss(),
     preloadTheMap(),

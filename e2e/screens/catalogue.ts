@@ -244,7 +244,8 @@ const FINDER: Screen[] = [
       const heart = rig.page.locator("[data-finder-heart]");
       if ((await heart.getAttribute("aria-pressed")) !== "true")
         await heart.click();
-      await expect(rig.page.locator("[data-finder-empty]")).toBeVisible(SLOW);
+      await expect(rig.page.locator("[data-finder-offer]")).toBeVisible(SLOW);
+      await expect(cards(rig.page)).toHaveCount(4, SLOW);
       await rig.snap("empty");
     },
   },
@@ -261,7 +262,7 @@ const FINDER: Screen[] = [
       const dialog = page.getByRole("dialog", { name: "Filter" });
       await expect(dialog).toBeVisible();
       await snap("open");
-      await dialog.locator('[data-finder-stars="5"]').click();
+      await dialog.getByRole("button", { name: "5 stars" }).click();
       await snap("narrowed");
       await dialog.getByRole("button", { name: "Done" }).click();
       await snap("result");
@@ -806,7 +807,7 @@ const SPOT: Screen[] = [
       const { page, snap } = rig;
       await warnings(page);
       await spot(rig, "brandon");
-      const notices = page.locator("[data-notices]");
+      const notices = page.locator('[data-notices="taking"]');
       await expect(notices).toBeVisible(SLOW);
       await snap("whole", { full: true });
       await notices.getByRole("button", { name: "Details" }).first().click();
@@ -872,10 +873,12 @@ const SPOT: Screen[] = [
     id: "stars",
     title: "How the stars work",
     clock: "spot",
-    async visit({ page, snap }) {
+    async visit({ page, snap, sweep }) {
       await page.goto("/stars");
       await expect(page.locator("[data-ledger]")).toBeVisible(SLOW);
       await snap("top");
+      for (const name of ["Wind", "Gusts"])
+        await sweep(page.getByRole("slider", { name }), name.toLowerCase());
       await snap("whole", { full: true });
     },
   },

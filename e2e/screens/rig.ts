@@ -56,7 +56,14 @@ export interface Frame {
   unsettled: string[];
   seen: Seen[];
   measured: Measured;
-  axe: { id: string; impact: string; help: string; nodes: number }[];
+  axe: {
+    id: string;
+    impact: string;
+    help: string;
+    nodes: number;
+    /** The first of them, as a selector. */
+    first: string;
+  }[];
 }
 
 export interface Measured {
@@ -415,6 +422,7 @@ export async function withRig(
           impact: v.impact ?? "",
           help: v.help,
           nodes: v.nodes.length,
+          first: String(v.nodes[0]?.target ?? ""),
         })),
       });
     };

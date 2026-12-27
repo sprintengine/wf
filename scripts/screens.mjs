@@ -58,8 +58,6 @@ const EXCUSED = {
   "ui/Gallery.tsx#Line": "dev only",
   "ui/Card.tsx#Card": "only the gallery uses it",
   "ui/NumberField.tsx#NumberField": "only the gallery uses it",
-  "ui/Slider.tsx#Slider": "only the gallery uses it",
-  "ui/Tabs.tsx#Tabs": "only the gallery uses it; the pages take its styles",
   "ui/Backdrop.tsx#Backdrop": "nothing draws it; the pages take its styles",
   "community/web/router.tsx#Link": "nothing draws it",
   "src/chartGlyphs.tsx#LiveWindGlyph": "nothing draws it",
@@ -67,7 +65,6 @@ const EXCUSED = {
   "src/chartGlyphs.tsx#RainGlyph": "nothing draws it",
   "src/chartGlyphs.tsx#SurveyGlyph": "nothing draws it",
   "src/chartGlyphs.tsx#TourGlyph": "nothing draws it",
-  "src/glyphs.tsx#StarsHelp": "nothing draws it",
   // The hosted sign-in needs a key, and the suite signs in without one.
   "shared/web/auth.tsx#ClerkBridge": "needs the sign-in provider's key",
 };

@@ -13,15 +13,19 @@ export const controlStyles = tv({
       "flex min-h-11 min-w-0 items-center gap-2.5 rounded-control border border-transparent bg-well px-3.5",
       "font-body text-ink transition-colors duration-fast",
       "focus-within:border-ink focus-within:ring-3 focus-within:ring-focus/20",
-      // Wrong is said by the Field's message as well as by the warm ground.
-      "group-data-invalid/field:border-warn group-data-invalid/field:bg-warn-ground",
-      "has-aria-invalid:border-warn has-aria-invalid:bg-warn-ground",
-      "has-disabled:text-ink-disabled has-disabled:opacity-60",
+      // Wrong is said by the Field's message as well as by the warm edge. The
+      // ground stays the field's own: a form with four things missing was
+      // four red slabs, which read as an alarm rather than as a list.
+      "group-data-invalid/field:border-warn",
+      "has-aria-invalid:border-warn",
     ],
     input: [
       "w-full min-w-0 flex-1 self-stretch border-0 bg-transparent p-0",
       "font-body text-prose font-normal text-inherit",
       "placeholder:text-ink-muted placeholder:opacity-100 disabled:cursor-default",
+      // On the field, not its box: a box holds a send button too, and one with
+      // nothing to send yet is still a box to write in.
+      "disabled:text-ink-disabled disabled:opacity-60",
       // A focused field under 16px makes a phone zoom the page, so on a touch
       // device a field takes the input step, which is 16.
       "pointer-coarse:text-input",

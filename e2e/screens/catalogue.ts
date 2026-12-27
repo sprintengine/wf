@@ -1,0 +1,1271 @@
+import type { Page } from "@playwright/test";
+import {
+  chartModelStored,
+  allSpotRows,
+  chooseChartModel,
+  chooseSpot,
+  expect,
+  fieldsButton,
+  layersSheet,
+  layerTile,
+  openChips,
+  openFromMenu,
+  openLayers,
+  openMenu,
+  setField,
+  settingsDialog,
+  SPOTS_KEY,
+  timeSlider,
+} from "../fixtures";
+import { AOIFE, CIAN, STAFF } from "../community/people";
+import { BUYER, NEWCOMER, SELLER } from "../market/fixtures";
+import { AFTERNOON, MORNING, type ClockAt, type Rig, type Size } from "./rig";
+
+/**
+ * Every screen of the site, and how a visitor gets to it.
+ *
+ * A screen is a page, or a page with something open over it. One `visit` may
+ * take several pictures of it: a slider at each end, a list and then nothing
+ * found. Put a new page, dialog or slider here when it is built; until it is,
+ * `npm run screens` fails and names the component nobody photographed.
+ */
+export interface Screen {
+  section: string;
+  id: string;
+  title: string;
+  /** The dev identity the browser is. Left out, nobody is signed in. */
+  as?: string;
+  /** Left out, both. */
+  sizes?: Size[];
+  /**
+   * What the page's clock is: the sample forecast's day (the default), a few
+   * days after the listings were posted, or the real time.
+   */
+  clock?: ClockAt;
+  visit: (rig: Rig) => Promise<void>;
+}
+
+/** shared/web/riderSync.ts SIGNED_IN_KEY, which a test cannot import: it reads the build. */
+const SIGNED_IN_KEY = "wingfoil:signed-in";
+
+const SLOW = { timeout: 45000 };
+
+/** Favourites kept before the page's own scripts run. */
+const star = (page: Page, ids: string[]) =>
+  page.addInitScript(
+    ([key, ids]) => {
+      if (localStorage.getItem(key) === null)
+        localStorage.setItem(key, JSON.stringify({ starred: ids, visits: {} }));
+    },
+    [SPOTS_KEY, ids] as const,
+  );
+
+const prefs = (page: Page, stored: Record<string, unknown>) =>
+  page.addInitScript((stored) => {
+    localStorage.setItem("force5.prefs.v1", JSON.stringify(stored));
+  }, stored);
+
+const cards = (page: Page) => page.locator("li [data-spot-card]");
+
+/** The Spot finder. A phone opens on its map, the list a switch away. */
+async function finder({ page, phone }: Rig, on: "list" | "map" = "list") {
+  await page.goto("/");
+  await expect(page.locator("[data-spot-finder]")).toBeAttached(SLOW);
+  if (phone && on === "list")
+    await page.locator('[data-view-switch][data-view="list"]:visible').tap();
+  if (!phone || on === "map")
+    await expect(page.locator(".spot-marker").first()).toBeAttached(SLOW);
+}
+
+/** The full chart, every light placed and Gust in his corner. */
+async function chart({ page }: Rig, path = "/?map") {
+  await page.goto(path);
+  await expect(page.locator(".spot-marker").nth(100)).toBeAttached(SLOW);
+  await expect(page.locator(".gust-launcher")).toBeVisible(SLOW);
+}
+
+const spotTitle = (page: Page) => page.getByRole("heading", { level: 1 });
+
+async function spot({ page }: Rig, id: string, path = `/spot/${id}`) {
+  await page.goto(path);
+  await expect(page.locator("[data-graph-svg]").first()).toBeVisible(SLOW);
+}
+
+const gust = (page: Page) => page.getByRole("dialog", { name: "Gust" });
+
+async function openSearch(page: Page) {
+  const opener = page.locator("[data-spot-search-open]:visible");
+  if (await opener.count()) await opener.first().click();
+  return page.getByRole("combobox", { name: "Search spots" });
+}
+
+const iso = (hours: number) =>
+  new Date(MORNING.getTime() + hours * 3600000).toISOString();
+
+/** A yellow, an orange and a red warning at Brandon Bay, as Met Éireann's file has them. */
+async function warnings(page: Page) {
+  const runTime = iso(-1).slice(0, 14) + "00:00.000Z";
+  const one = (
+    level: string,
+    severity: string,
+    headline: string,
+    from: number,
+    until: number,
+  ) => ({
+    id: 1,
+    capId: `screens.${level}`,
+    type: "Wind",
+    severity,
+    certainty: "Likely",
+    status: "Warning",
+    issued: iso(-3),
+    updated: iso(-3),
+    description:
+      "<p>Southwest winds veering westerly will reach gale force 8 or higher at times.</p>",
+    level,
+    headline,
+    onset: iso(from),
+    expiry: iso(until),
+    regions: ["EI11"],
+  });
+  await page.route("**/marine/warnings.json", (route) =>
+    route.fulfill({
+      json: {
+        schemaVersion: 1,
+        kind: "warnings",
+        model: "warnings",
+        run: runTime.slice(0, 13).replace(/[-T]/g, ""),
+        runTime,
+        generatedAt: runTime.replace(":00.000Z", ":25.000Z"),
+        sourceUrl: "https://www.met.ie/Open_Data/json/warning_ALL.json",
+        attribution: "Weather warnings from Met Éireann (met.ie), CC BY 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
+        warnings: [
+          one(
+            "yellow",
+            "Moderate",
+            "Status Yellow - Wind warning for Kerry",
+            1,
+            5,
+          ),
+          one(
+            "orange",
+            "Severe",
+            "Status Orange - Wind warning for Kerry",
+            20,
+            23,
+          ),
+          one("red", "Extreme", "Status Red - Wind warning for Kerry", 23, 26),
+        ],
+      },
+    }),
+  );
+}
+
+/** Ten minutes of reaching off Dollymount, a point a second. */
+function gpx() {
+  const start = AFTERNOON.getTime() - 3 * 3600000;
+  const points = Array.from({ length: 601 }, (_, i) => {
+    const leg = Math.floor(i / 100);
+    const along = leg % 2 ? 100 - (i % 100) : i % 100;
+    return `<trkpt lat="${53.355 + along * 0.00005 + leg * 0.0003}" lon="${-6.13 + along * 0.0001}"><time>${new Date(start + i * 1000).toISOString()}</time></trkpt>`;
+  });
+  return `<?xml version="1.0"?><gpx xmlns="http://www.topografix.com/GPX/1/1" version="1.1"><trk><trkseg>${points.join("")}</trkseg></trk></gpx>`;
+}
+
+const trackFile = (text: string) => ({
+  name: "session.gpx",
+  mimeType: "application/gpx+xml",
+  buffer: Buffer.from(text),
+});
+
+const FAVOURITES = ["brandon", "dollymount", "keel", "tramore"];
+
+const LANDING: Screen[] = [
+  {
+    section: "landing",
+    id: "welcome",
+    title: "The landing page",
+    async visit({ page, snap }) {
+      await page.goto("/?welcome");
+      await expect(spotTitle(page)).toBeVisible(SLOW);
+      await snap("top");
+      // Its last section is drawn once the reader is near it.
+      await page.locator("#ai").scrollIntoViewIfNeeded();
+      await expect(
+        page.locator("#ai").getByRole("heading").first(),
+      ).toBeVisible(SLOW);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await snap("whole", { full: true });
+    },
+  },
+];
+
+const FINDER: Screen[] = [
+  {
+    section: "finder",
+    id: "favourites",
+    title: "Spot finder, the rider's favourites",
+    async visit(rig) {
+      const { page, snap } = rig;
+      await star(page, FAVOURITES);
+      await finder(rig);
+      await expect(cards(page)).toHaveCount(4, SLOW);
+      await snap("today");
+      // The hours on a card are pressed to pick one.
+      const bar = cards(page).first().locator('[data-bar="wind"]');
+      const box = (await bar.boundingBox())!;
+      await bar.click({ position: { x: box.width * 0.75, y: box.height / 2 } });
+      await snap("hour-picked");
+      const next = page.getByRole("button", { name: "Next day" });
+      await next.click();
+      await snap("tomorrow");
+      for (let i = 0; i < 20 && (await next.isEnabled()); i++)
+        await next.click();
+      await snap("last-day");
+    },
+  },
+  {
+    section: "finder",
+    id: "nearby",
+    title: "Spot finder, the spots on the map",
+    async visit(rig) {
+      await finder(rig);
+      await expect(cards(rig.page).first()).toBeVisible(SLOW);
+      await rig.snap("list");
+    },
+  },
+  {
+    section: "finder",
+    id: "no-favourites",
+    title: "Spot finder with no favourites yet",
+    async visit(rig) {
+      await finder(rig);
+      const heart = rig.page.locator("[data-finder-heart]");
+      if ((await heart.getAttribute("aria-pressed")) !== "true")
+        await heart.click();
+      await expect(rig.page.locator("[data-finder-offer]")).toBeVisible(SLOW);
+      await expect(cards(rig.page)).toHaveCount(4, SLOW);
+      await rig.snap("empty");
+    },
+  },
+  {
+    section: "finder",
+    id: "filter",
+    title: "Spot finder's filter",
+    async visit(rig) {
+      const { page, snap } = rig;
+      await star(page, FAVOURITES);
+      await finder(rig);
+      await expect(cards(page)).toHaveCount(4, SLOW);
+      await page.locator("[data-finder-filter]").click();
+      const dialog = page.getByRole("dialog", { name: "Filter" });
+      await expect(dialog).toBeVisible();
+      await snap("open");
+      await dialog.getByRole("button", { name: "5 stars" }).click();
+      await snap("narrowed");
+      await dialog.getByRole("button", { name: "Done" }).click();
+      await snap("result");
+    },
+  },
+  {
+    section: "finder",
+    id: "map-fields",
+    title: "The finder's map, each of its layers",
+    async visit(rig) {
+      const { page, snap } = rig;
+      await star(page, FAVOURITES);
+      await finder(rig, "map");
+      await expect(fieldsButton(page)).toBeVisible(SLOW);
+      await snap("opening");
+      await openChips(page);
+      await snap("layers-open");
+      await page.keyboard.press("Escape");
+      for (const field of ["Wind", "Waves", "Weather", "Tide"] as const) {
+        await setField(page, field, true);
+        await snap(field.toLowerCase());
+      }
+      await rig.sweep(page.getByRole("slider", { name: "Hour" }), "hour");
+    },
+  },
+  {
+    section: "finder",
+    id: "peek",
+    title: "A spot peeked at on the phone's map",
+    sizes: ["phone"],
+    async visit(rig) {
+      const { page, snap } = rig;
+      await star(page, FAVOURITES);
+      await finder(rig, "map");
+      await page
+        .locator('.spot-marker[data-spot-id="brandon"]')
+        .evaluate((light: HTMLElement) => light.click());
+      await expect(page.locator("[data-spot-peek]")).toBeVisible(SLOW);
+      await snap("open");
+    },
+  },
+  {
+    section: "finder",
+    id: "location",
+    title: "Spot finder at the rider's own location",
+    async visit(rig) {
+      const { page, snap } = rig;
+      await page.context().grantPermissions(["geolocation"]);
+      await page
+        .context()
+        .setGeolocation({ latitude: 53.35, longitude: -6.26 });
+      await finder(rig, "map");
+      await page.locator("[data-locate]:visible").first().click();
+      await snap("found");
+    },
+  },
+  {
+    section: "finder",
+    id: "search",
+    title: "The search in the top bar",
+    async visit(rig) {
+      const { page, snap } = rig;
+      await star(page, FAVOURITES);
+      await finder(rig);
+      const field = await openSearch(page);
+      await field.fill("Dublin");
+      await expect(page.locator("[data-spot-option]").first()).toBeVisible();
+      await snap("results");
+      await field.fill("zzzz");
+      await snap("nothing-found");
+    },
+  },
+  {
+    section: "finder",
+    id: "menu",
+    title: "The site menu",
+    async visit(rig) {
+      await star(rig.page, FAVOURITES);
+      await finder(rig);
+      await openMenu(rig.page);
+      await rig.snap("open");
+    },
+  },
+  {
+    section: "finder",
+    id: "loading",
+    title: "The Spot finder before its spots have come",
+    async visit(rig) {
+      const { page, snap } = rig;
+      await star(page, FAVOURITES);
+      // Known to have signed in before, so the account is asked too.
+      await page.addInitScript(
+        (key) => localStorage.setItem(key, "1"),
+        SIGNED_IN_KEY,
+      );
+      await page.route("**/spots.json", () => {});
+      await page.route("**/weather/**", () => {});
+      await page.goto("/");
+      if (rig.phone)
+        await page
+          .locator('[data-view-switch][data-view="list"]:visible')
+          .tap();
+      await expect(page.locator("[data-card-skeleton]").first()).toBeVisible(
+        SLOW,
+      );
+      await snap("skeletons");
+    },
+  },
+];
+
+const CHART: Screen[] = [
+  {
+    section: "chart",
+    id: "chart",
+    title: "The full chart, and its time from end to end",
+    async visit(rig) {
+      await chart(rig);
+      await rig.snap("now");
+      await rig.sweep(timeSlider(rig.page), "time");
+    },
+  },
+  {
+    section: "chart",
+    id: "layers",
+    title: "Layers, and what each map colour draws",
+    async visit(rig) {
+      const { page, snap } = rig;
+      await chart(rig);
+      await openLayers(page);
+      await snap("sheet");
+      await layersSheet(page)
+        .getByRole("button", { name: "Zoom out" })
+        .scrollIntoViewIfNeeded();
+      await snap("sheet-foot");
+      await page.keyboard.press("Escape");
+      for (const field of ["Waves", "Weather", "Tide"] as const) {
+        await setField(page, field, true);
+        await snap(field.toLowerCase());
+      }
+    },
+  },
+  {
+    section: "chart",
+    id: "layers-on",
+    title: "The chart with every layer on",
+    async visit(rig) {
+      const { page, snap } = rig;
+      await chart(rig);
+      await openLayers(page);
+      const switches = layersSheet(page).getByRole("switch");
+      for (const name of await switches.evaluateAll((all) =>
+        all.map((el) => el.getAttribute("aria-label")!),
+      )) {
+        const tile = layerTile(page, name);
+        if ((await tile.getAttribute("aria-checked")) !== "true")
+          await tile.click();
+      }
+      await snap("sheet");
+      await page.keyboard.press("Escape");
+      await snap("chart");
+      const station = page.locator(".obs").first();
+      if (await station.count()) {
+        await station.evaluate((el: HTMLElement) => el.click());
+        await snap("station");
+      }
+      await chooseSpot(page, "dollymount");
+      await snap("spot");
+    },
+  },
+  {
+    section: "chart",
+    id: "spot-chosen",
+    title: "A spot chosen on the chart",
+    // A phone opens the spot's own page instead.
+    sizes: ["desktop"],
+    async visit(rig) {
+      const { page, snap } = rig;
+      await chart(rig);
+      await chooseSpot(page, "brandon");
+      await snap("now");
+      await timeSlider(page).fill("12");
+      await snap("later");
+    },
+  },
+  {
+    section: "chart",
+    id: "point",
+    title: "A point on the open water chosen on the chart",
+    async visit(rig) {
+      const { page, phone, snap } = rig;
+      await chart(rig);
+      await page.locator(".maplibregl-canvas").click({
+        position: phone ? { x: 24, y: 420 } : { x: 260, y: 460 },
+      });
+      await expect(page.locator(".pick-mark")).toHaveCount(1, SLOW);
+      await snap("chosen");
+    },
+  },
+  {
+    section: "chart",
+    id: "about",
+    title: "About the map, every part of it",
+    async visit(rig) {
+      const { page, snap } = rig;
+      await chart(rig);
+      await openFromMenu(page, "About the map");
+      const tabs = page
+        .getByRole("dialog", { name: "About the map" })
+        .getByRole("tab");
+      const count = await tabs.count();
+      for (let i = 0; i < count; i++) {
+        await tabs.nth(i).click();
+        await snap((await tabs.nth(i).getAttribute("id"))!.split("-").pop()!);
+      }
+    },
+  },
+  {
+    section: "chart",
+    id: "sources",
+    title: "Where our data comes from",
+    async visit(rig) {
+      await chart(rig);
+      await rig.page
+        .getByRole("button", { name: "Where our data comes from" })
+        .click();
+      await rig.snap("open");
+    },
+  },
+  {
+    section: "chart",
+    id: "settings",
+    title: "Settings, and each of its sliders",
+    async visit(rig) {
+      const { page, snap, sweep } = rig;
+      await chart(rig);
+      await openFromMenu(page, "Settings");
+      const settings = settingsDialog(page);
+      for (const part of await settings.locator("[data-part]").all()) {
+        await part.scrollIntoViewIfNeeded();
+        await part.evaluate((el) => el.scrollIntoView({ block: "start" }));
+        await snap((await part.getAttribute("data-part"))!);
+      }
+      for (const [label, name] of [
+        ["Too light below", "lightest"],
+        ["Too strong in gusts above", "strongest"],
+      ]) {
+        await sweep(settings.getByRole("slider", { name: label }), name);
+      }
+      for (const dot of await settings.locator("[data-dot][role=slider]").all())
+        await sweep(dot, `direction-${await dot.getAttribute("data-dot")}`, {
+          // Five alike: one is photographed, and every one is moved.
+          snap: (await dot.getAttribute("data-dot")) === "cross",
+        });
+      const answers = settings.getByRole("group", {
+        name: "Can you ride upwind?",
+      });
+      const count = await answers.getByRole("button").count();
+      for (let i = 0; i < count; i++) {
+        await answers.getByRole("button").nth(i).click();
+        await snap(`upwind-answer-${i + 1}`);
+      }
+      for (const [label, name] of [
+        ["How far upwind you can ride", "upwind"],
+        ["How far downwind you will ride", "downwind"],
+      ])
+        await sweep(
+          settings.getByRole("slider", { name: label }).first(),
+          name,
+        );
+    },
+  },
+  {
+    section: "chart",
+    id: "force",
+    title: "The chart, a spot and Settings read in Force",
+    async visit(rig) {
+      const { page, snap } = rig;
+      await prefs(page, { version: 3, units: "bft" });
+      await chart(rig);
+      await snap("chart");
+      await openFromMenu(page, "Settings");
+      await snap("settings");
+      await spot(rig, "brandon");
+      await snap("spot");
+    },
+  },
+  {
+    section: "chart",
+    id: "tour",
+    title: "The first visit's offer, and the tour",
+    async visit(rig) {
+      const { page, snap } = rig;
+      await page.addInitScript(() =>
+        localStorage.setItem("wingfoil.tour.e2e", "1"),
+      );
+      await page.goto("/?map");
+      const offer = page.getByRole("dialog", { name: "New here?" });
+      await expect(offer).toBeVisible(SLOW);
+      await snap("offer");
+      await offer.getByRole("button", { name: "Take the tour" }).click();
+      const card = page.locator(".tour-card");
+      for (let step = 1; step < 8; step++) {
+        await expect(card).toBeVisible(SLOW);
+        await snap(`step-${step}`);
+        const next = card.getByRole("button", { name: "Next" });
+        if (!(await next.count())) break;
+        await next.click();
+      }
+    },
+  },
+  {
+    section: "chart",
+    id: "gust",
+    title: "Gust, the companion",
+    async visit(rig) {
+      const { page, snap } = rig;
+      await chart(rig);
+      await page.locator(".gust-launcher").click();
+      await expect(gust(page)).toBeVisible();
+      await snap("greeting");
+      await gust(page)
+        .getByRole("button", { name: "Where's best tomorrow?" })
+        .click();
+      await expect(
+        gust(page).getByText(/your best bet|Nothing's looking rideable/),
+      ).toBeVisible(SLOW);
+      await snap("answer");
+      const box = gust(page).getByRole("textbox", { name: "Message Gust" });
+      await box.fill("I'm 85 kg and ride a 4, 5 and 6 m");
+      await box.press("Enter");
+      await expect(
+        gust(page).getByRole("article", { name: "Rider profile proposal" }),
+      ).toBeVisible(SLOW);
+      await snap("proposal");
+    },
+  },
+  {
+    section: "chart",
+    id: "gust-asleep",
+    title: "Gust when he is not available",
+    async visit(rig) {
+      const { page, snap } = rig;
+      await page.route("**/api/companion/status", (route) =>
+        route.fulfill({ json: { configured: false, fake: false } }),
+      );
+      await chart(rig);
+      await page.locator(".gust-launcher").click();
+      await snap("open");
+      // His month's answers used up in the middle of a chat.
+      await page.unroute("**/api/companion/status");
+      await page.route("**/api/companion/chat", (route) =>
+        route.fulfill({
+          status: 503,
+          json: {
+            code: "budget_exhausted",
+            message: "Gust has answered all he can this month.",
+            resumes: "2026-10-01T00:00:00.000Z",
+          },
+        }),
+      );
+      await chart(rig);
+      await page.locator(".gust-launcher").click();
+      await gust(page)
+        .getByRole("button", { name: "Where's best tomorrow?" })
+        .click();
+      await expect(
+        gust(page).getByText("Gust is resting", { exact: true }),
+      ).toBeVisible(SLOW);
+      await snap("resting");
+    },
+  },
+  {
+    section: "chart",
+    id: "trouble",
+    title: "The chart when something is wrong",
+    async visit(rig) {
+      const { page, snap } = rig;
+      await chart(rig);
+      // A model that never comes, and one that cannot be read.
+      await page.route("**/weather/icon-eu-*/t/**", () => {});
+      await chooseChartModel(page, "icon-eu");
+      await snap("loading-a-model");
+      await page.clock.setFixedTime(new Date("2030-01-01T12:00:00Z"));
+      await page.goto("/?map");
+      await expect(page.locator(".map-model")).toContainText(
+        "out of date",
+        SLOW,
+      );
+      await snap("out-of-date");
+    },
+  },
+  {
+    section: "chart",
+    id: "no-basemap",
+    title: "The chart when the map cannot load",
+    async visit({ page, snap }) {
+      await page.route("https://tiles.openfreemap.org/planet", (route) =>
+        route.fulfill({ status: 503, body: "Unavailable" }),
+      );
+      await page.goto("/?map");
+      await expect(page.locator(".map-error")).toBeVisible(SLOW);
+      await snap("error");
+    },
+  },
+  {
+    section: "chart",
+    id: "missing-spot",
+    title: "A link to a spot the chart does not have",
+    // A phone opens the spot's page, which says so itself.
+    sizes: ["desktop"],
+    async visit(rig) {
+      await chart(rig, "/?spot=no-such-place");
+      await expect(rig.page.locator(".frame-status")).toBeVisible(SLOW);
+      await rig.snap("notice");
+    },
+  },
+  {
+    section: "chart",
+    id: "handover",
+    title: "The chart past the end of its model",
+    async visit(rig) {
+      const { page, snap } = rig;
+      await chartModelStored(page, "harmonie");
+      await chart(rig);
+      const slider = timeSlider(page);
+      await slider.fill((await slider.getAttribute("max"))!);
+      await snap("last-hour");
+    },
+  },
+];
+
+const SPOT: Screen[] = [
+  {
+    section: "spot",
+    id: "week",
+    title: "A spot's page, hour by hour through its week",
+    clock: "spot",
+    async visit(rig) {
+      const { page, snap } = rig;
+      await spot(rig, "brandon");
+      await snap("top");
+      await snap("whole", { full: true });
+      const days = page.locator("[data-day-card]");
+      await days.nth(1).click();
+      await snap("tomorrow");
+      await days.last().click();
+      await snap("last-day");
+      // The graph is the page's slider: the arrow keys move its hour.
+      for (const name of ["Wind", "Waves"]) {
+        const graph = page.getByRole("slider", { name: `${name} graph` });
+        await rig.sweep(graph, `${name.toLowerCase()}-hour`, {
+          snap: name === "Wind",
+        });
+      }
+    },
+  },
+  {
+    section: "spot",
+    id: "all-rows",
+    title: "A spot's graphs with every row on, and their key",
+    clock: "spot",
+    async visit(rig) {
+      const { page, snap } = rig;
+      await allSpotRows(page);
+      await spot(rig, "brandon");
+      await page.locator('[data-disclosure="key"] summary').click();
+      await snap("whole", { full: true });
+    },
+  },
+  {
+    section: "spot",
+    id: "rows-sheet",
+    title: "Model and rows, the phone's sheet",
+    sizes: ["phone"],
+    clock: "spot",
+    async visit(rig) {
+      await spot(rig, "brandon");
+      await rig.page.locator("[data-rows-button]").first().click();
+      await expect(rig.page.locator("[data-rows-sheet]")).toBeVisible();
+      await rig.snap("open");
+    },
+  },
+  {
+    section: "spot",
+    id: "table",
+    title: "A spot's hours as a table",
+    clock: "spot",
+    async visit(rig) {
+      const { page, snap } = rig;
+      await spot(rig, "brandon");
+      await page.getByRole("button", { name: "Table", exact: true }).click();
+      await page.locator("[data-day-card]").nth(1).click();
+      await expect(page.locator("tr[data-hour]").first()).toBeVisible(SLOW);
+      await snap("whole", { full: true });
+      const rated = page.locator("td[data-stars] button").first();
+      await rated.scrollIntoViewIfNeeded();
+      await rated.click();
+      await snap("why-these-stars");
+    },
+  },
+  {
+    section: "spot",
+    id: "year",
+    title: "The wind and waves through the year",
+    clock: "spot",
+    async visit(rig) {
+      const { page, snap } = rig;
+      await spot(rig, "brandon");
+      await page.locator('[data-disclosure="year"] summary').click();
+      await expect(page.locator("[data-climate-waves]")).toBeVisible(SLOW);
+      await page
+        .locator('[data-disclosure="year"]')
+        .evaluate((el) => el.scrollIntoView({ block: "start" }));
+      await snap("open");
+      await snap("whole", { full: true });
+      const month = page.locator("[data-climate-wind] svg [tabindex]").first();
+      if (await month.count()) {
+        await month.focus();
+        await snap("a-month");
+      }
+    },
+  },
+  {
+    section: "spot",
+    id: "sheltered",
+    title: "A sheltered spot, with no swell of its own",
+    clock: "spot",
+    async visit(rig) {
+      const { page, snap } = rig;
+      await spot(rig, "cork-harbour");
+      await page.locator('[data-disclosure="year"] summary').click();
+      await expect(page.locator("[data-climate-sheltered]")).toBeVisible(SLOW);
+      await snap("whole", { full: true });
+    },
+  },
+  {
+    section: "spot",
+    id: "warnings",
+    title: "A spot under Met Éireann's warnings",
+    clock: "spot",
+    async visit(rig) {
+      const { page, snap } = rig;
+      await warnings(page);
+      await spot(rig, "brandon");
+      const notices = page.locator('[data-notices="taking"]');
+      await expect(notices).toBeVisible(SLOW);
+      await snap("whole", { full: true });
+      await notices.getByRole("button", { name: "Details" }).first().click();
+      await notices.scrollIntoViewIfNeeded();
+      await snap("details");
+    },
+  },
+  {
+    section: "spot",
+    id: "open-water",
+    title: "A point on the open water",
+    clock: "spot",
+    async visit(rig) {
+      await spot(rig, "@52.3000,-10.1000");
+      await rig.snap("whole", { full: true });
+    },
+  },
+  {
+    section: "spot",
+    id: "index",
+    title: "Every spot, by county",
+    clock: "spot",
+    async visit({ page, snap }) {
+      await page.goto("/spot");
+      await expect(spotTitle(page)).toBeVisible(SLOW);
+      await snap("top");
+      await snap("whole", { full: true });
+    },
+  },
+  {
+    section: "spot",
+    id: "not-found",
+    title: "A spot that is not there",
+    clock: "spot",
+    async visit({ page, snap }) {
+      await page.goto("/spot/brandon-bay");
+      await expect(page.getByText("We couldn’t find this spot")).toBeVisible(
+        SLOW,
+      );
+      await snap("suggestions");
+    },
+  },
+  {
+    section: "spot",
+    id: "failed",
+    title: "A spot whose forecast cannot load",
+    clock: "spot",
+    async visit({ page, snap }) {
+      await page.route("**/weather/**", (route) => route.abort());
+      await page.goto("/spot/brandon");
+      await expect(spotTitle(page)).toBeVisible(SLOW);
+      await snap("no-forecast", { full: true });
+      await page.route("**/riding-locations.json", (route) => route.abort());
+      await page.goto("/spot/brandon");
+      await expect(page.getByRole("button", { name: "Try again" })).toBeVisible(
+        SLOW,
+      );
+      await snap("nothing-loads");
+    },
+  },
+  {
+    section: "spot",
+    id: "stars",
+    title: "How the stars work",
+    clock: "spot",
+    async visit({ page, snap, sweep }) {
+      await page.goto("/stars");
+      await expect(page.locator("[data-ledger]")).toBeVisible(SLOW);
+      await snap("top");
+      for (const name of ["Wind", "Gusts"])
+        await sweep(page.getByRole("slider", { name }), name.toLowerCase());
+      await snap("whole", { full: true });
+    },
+  },
+];
+
+const OTHER: Screen[] = [
+  {
+    section: "other",
+    id: "track",
+    title: "A rider's session on the chart",
+    async visit({ page, snap }) {
+      await page.goto("/track");
+      const input = page.locator("input[type=file]");
+      await expect(spotTitle(page)).toBeVisible(SLOW);
+      await snap("empty");
+      await input.setInputFiles(trackFile("not a track"));
+      await snap("no-track");
+      await input.setInputFiles(trackFile(gpx()));
+      await expect(
+        page.getByRole("region", { name: "Your session on the chart" }),
+      ).toHaveAttribute("data-drawn", "", SLOW);
+      await snap("session");
+    },
+  },
+  {
+    section: "other",
+    id: "ai",
+    title: "Use with AI",
+    async visit({ page, snap }) {
+      await page.goto("/ai");
+      await expect(page.locator("[data-app]").first()).toBeVisible(SLOW);
+      await snap("top");
+      await snap("whole", { full: true });
+    },
+  },
+  {
+    section: "other",
+    id: "missing",
+    title: "A page that is not there",
+    async visit({ page, snap }) {
+      await page.goto("/no-such-page");
+      await expect(spotTitle(page)).toBeVisible(SLOW);
+      await snap("page");
+    },
+  },
+];
+
+/** A page of the marketplace, whole. */
+const market = (
+  id: string,
+  title: string,
+  as: string | undefined,
+  path: string | ((rig: Rig) => string),
+  more?: (rig: Rig) => Promise<void>,
+): Screen => ({
+  section: "market",
+  id,
+  title,
+  as,
+  clock: "market",
+  async visit(rig) {
+    await rig.page.goto(typeof path === "string" ? path : path(rig));
+    await expect(
+      rig.page.getByRole("main").getByRole("heading").first(),
+    ).toBeVisible(SLOW);
+    await rig.snap("page", { full: true });
+    await more?.(rig);
+  },
+});
+
+const MARKET: Screen[] = [
+  market("browse", "Marketplace", BUYER, "/market", async (rig) => {
+    const { page, phone, snap } = rig;
+    if (phone) {
+      await page.getByRole("button", { name: /^Filters/ }).click();
+      await snap("filters");
+    }
+    await page.goto("/market?q=drysuit");
+    await expect(page.getByText("0 listings")).toBeVisible(SLOW);
+    await snap("nothing-found");
+  }),
+  {
+    section: "market",
+    id: "browse-pages",
+    title: "Marketplace with more than a page of listings",
+    as: BUYER,
+    clock: "market",
+    async visit({ page, snap }) {
+      // The few that are posted, said to be the first page of three.
+      await page.route(/\/api\/market\/listings(\?|$)/, async (route) => {
+        const response = await route.fetch();
+        const json = await response.json();
+        await route.fulfill({ response, json: { ...json, total: 45 } });
+      });
+      await page.goto("/market");
+      const pager = page.getByRole("button", { name: "Next", exact: true });
+      await expect(pager).toBeVisible(SLOW);
+      await pager.scrollIntoViewIfNeeded();
+      await snap("foot");
+    },
+  },
+  market(
+    "listing",
+    "A listing",
+    BUYER,
+    ({ world }) => `/market/listing/${world.market.featured.id}`,
+  ),
+  market(
+    "listing-contacted",
+    "A listing the buyer has asked about and reviewed",
+    BUYER,
+    ({ world }) => `/market/listing/${world.market.reviewed.id}`,
+    async ({ page, snap }) => {
+      await page.getByRole("button", { name: "Contact seller" }).click();
+      await expect(page.getByText("Contact Maeve Doyle")).toBeVisible(SLOW);
+      await snap("contact", { full: true });
+    },
+  ),
+  market(
+    "listing-no-photo",
+    "A listing with no photo",
+    BUYER,
+    ({ world }) => `/market/listing/${world.market.noPhoto.id}`,
+  ),
+  market(
+    "listing-sold",
+    "A listing that is sold",
+    BUYER,
+    ({ world }) => `/market/listing/${world.market.sold.id}`,
+  ),
+  market(
+    "listing-signed-out",
+    "A listing, signed out",
+    undefined,
+    ({ world }) => `/market/listing/${world.market.featured.id}`,
+  ),
+  market(
+    "listing-owner",
+    "The seller's own listing",
+    SELLER,
+    ({ world }) => `/market/listing/${world.market.featured.id}`,
+    async ({ page, snap }) => {
+      await page.getByRole("button", { name: "Remove listing" }).click();
+      await expect(
+        page.getByRole("heading", { name: "Remove this listing?" }),
+      ).toBeVisible();
+      await snap("remove-dialog");
+    },
+  ),
+  market("sell", "Sell something", SELLER, "/market/sell", async (rig) => {
+    await rig.page.getByRole("button", { name: "Publish listing" }).click();
+    await rig.page.evaluate(() => window.scrollTo(0, 0));
+    await rig.snap("errors", { full: true });
+  }),
+  market(
+    "sell-edit",
+    "Edit a listing",
+    SELLER,
+    ({ world }) => `/market/listing/${world.market.featured.id}/edit`,
+  ),
+  market("sell-first", "Selling for the first time", NEWCOMER, "/market/sell"),
+  market("sell-signed-out", "Selling, signed out", undefined, "/market/sell"),
+  market("me-listings", "My listings", SELLER, "/market/me"),
+  market(
+    "failed",
+    "The marketplace when it cannot load",
+    BUYER,
+    "/market",
+    async ({ page, snap }) => {
+      await page.route("**/api/market/**", (route) => route.abort());
+      await page.goto("/market");
+      await snap("error");
+    },
+  ),
+  market("me-saved", "My saved listings", BUYER, "/market/me/saved"),
+  market("me-reviews", "My reviews", BUYER, "/market/me/reviews"),
+  market("me-profile", "My profile", SELLER, "/market/me/profile"),
+  market("me-signed-out", "My account, signed out", undefined, "/market/me"),
+  market(
+    "seller",
+    "A seller's page",
+    BUYER,
+    ({ world }) => `/market/seller/${world.market.sellerId}`,
+    async ({ page, snap }) => {
+      for (const tab of ["Sold (1)", "Reviews (1)"]) {
+        await page.getByRole("tab", { name: tab }).click();
+        await snap(tab.split(" ")[0].toLowerCase(), { full: true });
+      }
+    },
+  ),
+  market(
+    "not-found",
+    "A marketplace page that is not there",
+    BUYER,
+    "/market/no-such-page",
+  ),
+];
+
+/** A page of the community. */
+const community = (
+  id: string,
+  title: string,
+  as: string | undefined,
+  path: string | ((rig: Rig) => string),
+  more?: (rig: Rig) => Promise<void>,
+): Screen => ({
+  section: "community",
+  id,
+  title,
+  as,
+  clock: "wall",
+  async visit(rig) {
+    await rig.page.goto(typeof path === "string" ? path : path(rig));
+    await expect(rig.page.getByRole("main")).toBeVisible(SLOW);
+    await rig.snap("page", { full: true });
+    await more?.(rig);
+  },
+});
+
+const COMMUNITY: Screen[] = [
+  community(
+    "home",
+    "Community, signed in",
+    AOIFE,
+    "/community",
+    async (rig) => {
+      const { page, phone, snap } = rig;
+      if (phone) {
+        await page.getByRole("button", { name: "Channels" }).click();
+        await snap("channels");
+      } else {
+        await page.getByRole("link", { name: /^Notifications/ }).click();
+        await expect(
+          page.getByRole("dialog", { name: "Notifications" }),
+        ).toBeVisible();
+        await snap("bell");
+      }
+      await page.goto("/community?q=zzzz");
+      await expect(page.getByText(/Nothing found for/)).toBeVisible(SLOW);
+      await snap("nothing-found");
+    },
+  ),
+  community(
+    "home-signed-out",
+    "Community, signed out",
+    undefined,
+    "/community",
+  ),
+  community("channel", "A channel", AOIFE, "/community/c/spots-and-conditions"),
+  community("channel-empty", "A quiet channel", AOIFE, "/community/c/foils"),
+  community(
+    "new-thread",
+    "Start a thread",
+    AOIFE,
+    "/community/c/spots-and-conditions?new=1",
+    async ({ page, snap }) => {
+      await page.getByRole("button", { name: "Post thread" }).click();
+      await snap("errors");
+    },
+  ),
+  community(
+    "thread",
+    "A thread on a spot",
+    AOIFE,
+    ({ world }) => world.thread.path,
+    async ({ page, phone, snap }) => {
+      await page.getByRole("button", { name: /^Following/ }).click();
+      await snap("follow-menu");
+      await page.keyboard.press("Escape");
+      const message = (words: string) =>
+        page.locator('article[id^="m-"]').filter({ hasText: words });
+      /** A message's tools come to a pointer over it, or a finger held on it. */
+      const tools = async (words: string) => {
+        const one = message(words);
+        await one.scrollIntoViewIfNeeded();
+        if (phone) {
+          await one.dispatchEvent("pointerdown", { pointerType: "touch" });
+          await expect(
+            one.getByRole("toolbar", { name: "Message actions" }),
+          ).toHaveCSS("opacity", "1");
+          await one.dispatchEvent("pointerup", { pointerType: "touch" });
+        } else await one.hover();
+        return one;
+      };
+      const theirs = await tools("mussel beds");
+      await snap("message-tools");
+      await theirs.getByRole("button", { name: "Add a reaction" }).click();
+      await snap("reactions");
+      await page.keyboard.press("Escape");
+      await (
+        await tools("mussel beds")
+      )
+        .getByRole("button", { name: "Report" })
+        .click();
+      await snap("report");
+      await page.keyboard.press("Escape");
+      const mine = await tools("Saturday it is");
+      await mine.getByRole("button", { name: "Edit", exact: true }).click();
+      await snap("editing");
+      await page.keyboard.press("Escape");
+      await (
+        await tools("either side of low")
+      )
+        .getByRole("button", { name: "Reply to this message" })
+        .click();
+      await snap("replying");
+    },
+  ),
+  community(
+    "thread-signed-out",
+    "A thread, signed out",
+    undefined,
+    ({ world }) => world.thread.path,
+  ),
+  community(
+    "thread-staff",
+    "A thread, for the site's team",
+    STAFF,
+    ({ world }) => world.thread.path,
+    async ({ page, snap }) => {
+      const more = page.getByRole("button", { name: "More", exact: true });
+      const item = (name: string) =>
+        page
+          .getByRole("group", { name: "Thread actions" })
+          .getByRole("button", { name });
+      await more.click();
+      await snap("actions");
+      await item("Lock…").click();
+      await snap("lock-dialog");
+      await page.keyboard.press("Escape");
+      await more.click();
+      await item("Remove thread…").click();
+      await snap("remove-dialog");
+    },
+  ),
+  community(
+    "thread-locked",
+    "A locked thread",
+    AOIFE,
+    ({ world }) => world.locked.path,
+  ),
+  community(
+    "thread-missing",
+    "A thread that is not there",
+    AOIFE,
+    "/community/t/0000000000000000",
+  ),
+  community("following", "What I follow", AOIFE, "/community/following"),
+  community("mentions", "My mentions", AOIFE, "/community/mentions"),
+  community("mentions-none", "No mentions yet", CIAN, "/community/mentions"),
+  community(
+    "notifications",
+    "My notifications",
+    AOIFE,
+    "/community/notifications",
+  ),
+  community(
+    "members-only",
+    "A member's page, signed out",
+    undefined,
+    "/community/following",
+  ),
+  community(
+    "profile-own",
+    "My profile",
+    AOIFE,
+    "/community/u/me",
+    async ({ page, snap }) => {
+      await page.getByRole("button", { name: "Edit profile" }).click();
+      await snap("editing", { full: true });
+    },
+  ),
+  community("profile", "Somebody's profile", AOIFE, `/community/u/${CIAN}`),
+  community(
+    "not-found",
+    "A community page that is not there",
+    AOIFE,
+    "/community/no/such/page",
+  ),
+];
+
+export const SCREENS: readonly Screen[] = [
+  ...LANDING,
+  ...FINDER,
+  ...CHART,
+  ...SPOT,
+  ...OTHER,
+  ...MARKET,
+  ...COMMUNITY,
+];

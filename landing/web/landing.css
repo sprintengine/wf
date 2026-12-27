@@ -734,7 +734,6 @@
 }
 .ld-knob.is-strong {
   border-color: var(--color-warn);
-  color: var(--color-warn);
   box-shadow: 0 0 0 5px var(--color-landing-night);
 }
 .ld-finger {

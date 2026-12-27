@@ -62,6 +62,12 @@ test("home, a channel, a thread and the new-thread dialog have no serious or cri
     await expect(
       aoife.getByRole("dialog", { name: "Start a thread" }),
     ).toBeVisible();
+    // Read once it has faded in: halfway there, all its words are faint.
+    await aoife
+      .getByRole("dialog", { name: "Start a thread" })
+      .evaluate((dialog) =>
+        Promise.all(dialog.getAnimations().map((fade) => fade.finished)),
+      );
     expect(await worst(aoife)).toEqual([]);
   });
 });

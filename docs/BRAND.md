@@ -210,7 +210,8 @@ layer, a model in the blend); a choice that waits for Save is a `Checkbox`.
 "Off" beside it. `NumberField` steps a number with minus and plus (weight).
 
 **Fields.** `Field` puts the label above in grey and a hint under the control;
-an error is said in words as well as in the warm ground. `TextInput`,
+an error is said in words as well as in the warm edge, and a field that may
+be left empty says "Optional" beside its label. `TextInput`,
 `TextArea`, `Select` and `SearchField` are filled in the soft grey, with no
 rule round them; in focus they take an ink edge and a soft ring. `active`
 gives a filter that narrows the results an ink edge.

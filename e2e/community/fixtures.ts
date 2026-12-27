@@ -49,7 +49,7 @@ export interface Member {
   readAll(): Promise<void>;
 }
 
-function memberOver(request: APIRequestContext, name: string): Member {
+export function memberOver(request: APIRequestContext, name: string): Member {
   const headers = { Authorization: `Bearer dev:${name}` };
   const post = async (path: string, data: unknown) => {
     const reply = await request.post(`/api/community${path}`, {

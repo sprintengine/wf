@@ -57,7 +57,6 @@
 .wf-text-area:has([aria-invalid="true"]),
 .wf-field--invalid .wf-text-area {
   border-color: var(--sem-color-warn);
-  background: var(--sem-color-warn-ground);
 }
 .wf-text-area:has(:disabled) {
   color: var(--sem-color-ink-disabled);

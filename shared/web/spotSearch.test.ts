@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Spot } from "../../force5/src/weather";
-import { findSpots, matchIn } from "./spotSearch";
+import { closeSpots, findSpots, matchIn } from "./spotSearch";
 
 const place = (id: string, name: string, extra: Partial<Spot> = {}): Spot =>
   ({ id, name, lat: 53, lon: -9, ...extra }) as Spot;
@@ -41,6 +41,17 @@ describe("finding a spot by name", () => {
       "brandon",
       "keel",
     ]);
+  });
+});
+
+describe("a name typed nearly right", () => {
+  it("offers the names a letter or two away", () => {
+    expect(ids(closeSpots(spots, "Brendon"))).toEqual(["brandon"]);
+    expect(ids(closeSpots(spots, "kele beach"))).toEqual(["keel"]);
+  });
+  it("offers nothing for a name nothing is close to, or a few letters", () => {
+    expect(closeSpots(spots, "zzzzzz")).toEqual([]);
+    expect(closeSpots(spots, "kel")).toEqual([]);
   });
 });
 

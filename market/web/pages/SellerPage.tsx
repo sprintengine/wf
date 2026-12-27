@@ -19,6 +19,9 @@ import {
 } from "../components";
 import { Link, paths } from "../router";
 
+/** How many reviews it takes before their spread is worth drawing. */
+const FEW_REVIEWS = 3;
+
 export const sellerStyles = tv({
   slots: {
     // The seller, and the breakdown of their rating beside them: three to two
@@ -33,6 +36,7 @@ export const sellerStyles = tv({
 
     // ---- the rating breakdown: a soft bar filled from the left.
     breakdown: "flex min-w-0 flex-col gap-3",
+    quote: "m-0 flex flex-col gap-2",
     histogram: "grid grid-cols-meter items-center gap-x-3 gap-y-2",
     bar: "h-2 overflow-hidden rounded-full bg-sunken",
     fill: "block h-full rounded-full bg-ink-2",
@@ -86,6 +90,12 @@ export default function SellerPage({ id }: { id: string }) {
 
   const { seller, stats } = page;
   const total = stats.ratingCount || 1;
+  // Five bars drawn over one or two reviews say less than the words do. The
+  // Reviews tab has the words themselves, so there the bars are drawn.
+  const latest =
+    stats.ratingCount < FEW_REVIEWS && tab !== "reviews"
+      ? page.reviews.find((r) => r.comment)
+      : undefined;
   const since = new Date(seller.memberSince).toLocaleDateString("en-IE", {
     month: "short",
     year: "numeric",
@@ -115,9 +125,18 @@ export default function SellerPage({ id }: { id: string }) {
         </div>
         <div className={styles.breakdown()}>
           <Heading level="card" as="h2">
-            Ratings
+            {latest ? "Latest review" : "Ratings"}
           </Heading>
-          {stats.ratingCount ? (
+          {latest ? (
+            <figure className={styles.quote()}>
+              <blockquote className={styles.prose()}>
+                {latest.comment}
+              </blockquote>
+              <figcaption className={styles.about()}>
+                {latest.reviewer.displayName}, about {latest.listingTitle}
+              </figcaption>
+            </figure>
+          ) : stats.ratingCount ? (
             <div
               className={styles.histogram()}
               role="table"

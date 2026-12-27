@@ -57,7 +57,8 @@ const styles = tv({
       "flex flex-wrap justify-center gap-x-4 gap-y-1.5 pt-2 font-body text-caption text-ink-2",
     key: "mr-1.5 inline-block size-2.5 rounded-control align-middle",
     panels: "grid gap-4 wide:grid-cols-3",
-    panelHead: "flex items-center gap-1.5 font-body text-body font-semibold text-ink",
+    panelHead:
+      "flex items-center gap-1.5 font-body text-body font-semibold text-ink",
     stack: "grid gap-3",
     credit: "m-0 pt-3 font-body text-caption text-ink-muted",
     // The floating card: the rating card's look (ui/RatingTip.tsx).
@@ -76,10 +77,17 @@ const FIGURE = "fill-ink-2 font-body text-caption font-semibold";
 const GRID = "stroke-line";
 const HIT = "fill-transparent hover:fill-ink/5";
 
-/** The wave periods' colours, shortest to longest: the sea's, then the accent for the long swell. */
-const PERIOD_FILL = ["fill-sea-2", "fill-sea-1", "fill-depth", "fill-chart-magenta"];
-const PERIOD_STROKE = ["stroke-sea-2", "stroke-sea-1", "stroke-depth", "stroke-chart-magenta"];
-const PERIOD_KEY = ["bg-sea-2", "bg-sea-1", "bg-depth", "bg-chart-magenta"];
+/** The wave periods' colours, shortest to longest: one
+ * range of the sea's blues, the ink at its strong end, so the longer the swell
+ * the more it stands out, and no hue says something else. */
+const PERIOD_FILL = ["fill-sea-2", "fill-sea-1", "fill-depth", "fill-ink"];
+const PERIOD_STROKE = [
+  "stroke-sea-2",
+  "stroke-sea-1",
+  "stroke-depth",
+  "stroke-ink",
+];
+const PERIOD_KEY = ["bg-sea-2", "bg-sea-1", "bg-depth", "bg-ink"];
 /** The wind bands' colours: the wind palette at each band's middle. */
 const WIND_MID = [14, 19, 26, 34];
 
@@ -161,7 +169,9 @@ const TIP_MARGIN = 12;
 
 function TipCard({ tip }: { tip: Tip }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [place, setPlace] = useState<{ left: number; top: number } | null>(null);
+  const [place, setPlace] = useState<{ left: number; top: number } | null>(
+    null,
+  );
   useLayoutEffect(() => {
     const box = ref.current;
     if (!box) return;
@@ -189,7 +199,13 @@ function TipCard({ tip }: { tip: Tip }) {
         <div key={i} className={s.tipRow()}>
           <span
             className={`${s.key({ className: "mr-0" })} ${r.key?.className ?? ""}`}
-            style={r.key?.color ? { background: r.key.color } : r.key ? undefined : { visibility: "hidden" }}
+            style={
+              r.key?.color
+                ? { background: r.key.color }
+                : r.key
+                  ? undefined
+                  : { visibility: "hidden" }
+            }
           />
           <span className={s.tipLabel()}>{r.label}</span>
           <span className={s.tipValue()}>{r.value}</span>
@@ -233,7 +249,11 @@ function Target({
   return <>{children(useTarget(title, rows))}</>;
 }
 
-function Legend({ items }: { items: { label: string; className?: string; color?: string }[] }) {
+function Legend({
+  items,
+}: {
+  items: { label: string; className?: string; color?: string }[];
+}) {
   return (
     <div className={s.legend()}>
       {items.map((it) => (
@@ -260,25 +280,54 @@ function monthLabel(i: number, column: number) {
 }
 
 /** How often the wind is this strong, for each month. */
-function WindMonths({ months, bands, least }: { months: number[][]; bands: string[]; least: string }) {
+function WindMonths({
+  months,
+  bands,
+  least,
+}: {
+  months: number[][];
+  bands: string[];
+  least: string;
+}) {
   const [ref, width] = useWidth<HTMLDivElement>(600);
   // Room above the tallest month for its figure, and no more.
-  const top = Math.max(0.3, ...months.map((m) => m.reduce((a, b) => a + b, 0) / 1000 + 0.08));
+  const top = Math.max(
+    0.3,
+    ...months.map((m) => m.reduce((a, b) => a + b, 0) / 1000 + 0.08),
+  );
   const plot = PLOT_H - AXIS_B - 16;
   const y = (v: number) => 16 + plot * (1 - v / top);
   const col = (width - AXIS_L) / 12;
   const bar = Math.min(34, col * 0.66);
   return (
     <div ref={ref}>
-      <svg className={s.chart()} width={width} height={PLOT_H} aria-label="How often the wind is this strong, for each month">
-        {[0.25, 0.5, 0.75].filter((v) => v < top).map((v) => (
-          <g key={v}>
-            <line x1={AXIS_L} x2={width} y1={y(v)} y2={y(v)} className={GRID} />
-            <text x={AXIS_L - 8} y={y(v) + 4} textAnchor="end" className={TICK}>
-              {v * 100}%
-            </text>
-          </g>
-        ))}
+      <svg
+        className={s.chart()}
+        width={width}
+        height={PLOT_H}
+        aria-label="How often the wind is this strong, for each month"
+      >
+        {[0.25, 0.5, 0.75]
+          .filter((v) => v < top)
+          .map((v) => (
+            <g key={v}>
+              <line
+                x1={AXIS_L}
+                x2={width}
+                y1={y(v)}
+                y2={y(v)}
+                className={GRID}
+              />
+              <text
+                x={AXIS_L - 8}
+                y={y(v) + 4}
+                textAnchor="end"
+                className={TICK}
+              >
+                {v * 100}%
+              </text>
+            </g>
+          ))}
         {months.map((m, i) => {
           const x = AXIS_L + col * i + (col - bar) / 2;
           let acc = 0;
@@ -300,10 +349,20 @@ function WindMonths({ months, bands, least }: { months: number[][]; bands: strin
                   />
                 ) : null;
               })}
-              <text x={x + bar / 2} y={y(total) - 6} textAnchor="middle" className={FIGURE}>
+              <text
+                x={x + bar / 2}
+                y={y(total) - 6}
+                textAnchor="middle"
+                className={FIGURE}
+              >
                 {Math.round(total * 100)}%
               </text>
-              <text x={x + bar / 2} y={PLOT_H - 6} textAnchor="middle" className={TICK}>
+              <text
+                x={x + bar / 2}
+                y={PLOT_H - 6}
+                textAnchor="middle"
+                className={TICK}
+              >
                 {monthLabel(i, col)}
               </text>
               <Target
@@ -317,7 +376,15 @@ function WindMonths({ months, bands, least }: { months: number[][]; bands: strin
                   })),
                 ]}
               >
-                {(t) => <rect {...t} x={AXIS_L + col * i} width={col} y={0} height={PLOT_H - AXIS_B} />}
+                {(t) => (
+                  <rect
+                    {...t}
+                    x={AXIS_L + col * i}
+                    width={col}
+                    y={0}
+                    height={PLOT_H - AXIS_B}
+                  />
+                )}
               </Target>
             </g>
           );
@@ -327,7 +394,14 @@ function WindMonths({ months, bands, least }: { months: number[][]; bands: strin
   );
 }
 
-function wedge(cx: number, cy: number, r0: number, r1: number, a0: number, a1: number) {
+function wedge(
+  cx: number,
+  cy: number,
+  r0: number,
+  r1: number,
+  a0: number,
+  a1: number,
+) {
   const pt = (r: number, a: number) => {
     const t = (a * Math.PI) / 180;
     return [cx + r * Math.sin(t), cy - r * Math.cos(t)];
@@ -358,9 +432,20 @@ function Rose({
   const R = c - 18;
   const most = Math.max(...rose.map((r) => r.reduce((a, b) => a + b, 0)), 1);
   return (
-    <svg className="mx-auto block" width={size} height={size} aria-label={label}>
+    <svg
+      className="mx-auto block"
+      width={size}
+      height={size}
+      aria-label={label}
+    >
       {[1 / 3, 2 / 3, 1].map((f) => (
-        <circle key={f} cx={c} cy={c} r={R * f} className={`fill-none ${GRID}`} />
+        <circle
+          key={f}
+          cx={c}
+          cy={c}
+          r={R * f}
+          className={`fill-none ${GRID}`}
+        />
       ))}
       {rose.map((r, i) => {
         let acc = 0;
@@ -387,11 +472,19 @@ function Rose({
                 ...r.map((v, b) => ({
                   label: parts[b].label,
                   value: percent(v / 1000),
-                  key: { className: parts[b].className?.replace("fill-", "bg-"), color: parts[b].color },
+                  key: {
+                    className: parts[b].className?.replace("fill-", "bg-"),
+                    color: parts[b].color,
+                  },
                 })),
               ]}
             >
-              {(t) => <path {...t} d={wedge(c, c, 0, R + 6, i * 22.5 - 11.25, i * 22.5 + 11.25)} />}
+              {(t) => (
+                <path
+                  {...t}
+                  d={wedge(c, c, 0, R + 6, i * 22.5 - 11.25, i * 22.5 + 11.25)}
+                />
+              )}
             </Target>
           </g>
         );
@@ -441,10 +534,16 @@ function Candles({
   const col = (width - AXIS_L) / 12;
   const bar = Math.min(30, col * 0.6);
   const ticks: number[] = [];
-  for (let v = 0; v <= top + 1e-9; v += step) ticks.push(Math.round(v * 100) / 100);
+  for (let v = 0; v <= top + 1e-9; v += step)
+    ticks.push(Math.round(v * 100) / 100);
   return (
     <div ref={ref}>
-      <svg className={s.chart()} width={width} height={height} aria-label={label}>
+      <svg
+        className={s.chart()}
+        width={width}
+        height={height}
+        aria-label={label}
+      >
         {ticks.map((v) => (
           <g key={v}>
             <line x1={AXIS_L} x2={width} y1={y(v)} y2={y(v)} className={GRID} />
@@ -457,10 +556,14 @@ function Candles({
           const x = AXIS_L + col * i + (col - bar) / 2;
           const d = days?.[i];
           const rowsTip: TipRow[] = [];
-          if (d !== undefined) rowsTip.push({ label: "Days a month", value: daysWords(d) });
+          if (d !== undefined)
+            rowsTip.push({ label: "Days a month", value: daysWords(d) });
           if (mid !== null && lo !== null && hi !== null) {
             rowsTip.push({ label: "Middle", value: metresWords(mid) });
-            rowsTip.push({ label: "8 in 10 between", value: `${lo.toFixed(1)} and ${hi.toFixed(1)} m` });
+            rowsTip.push({
+              label: "8 in 10 between",
+              value: `${lo.toFixed(1)} and ${hi.toFixed(1)} m`,
+            });
           }
           return (
             <g key={i}>
@@ -473,9 +576,18 @@ function Candles({
                     height={Math.max(2, y(lo) - y(hi))}
                     rx={3}
                     className={fill}
-                    fillOpacity={d === undefined ? 1 : 0.4 + 0.6 * Math.min(1, d / 8)}
+                    fillOpacity={
+                      d === undefined ? 1 : 0.4 + 0.6 * Math.min(1, d / 8)
+                    }
                   />
-                  <line x1={x - 2} x2={x + bar + 2} y1={y(mid)} y2={y(mid)} className="stroke-ink" strokeWidth={2} />
+                  <line
+                    x1={x - 2}
+                    x2={x + bar + 2}
+                    y1={y(mid)}
+                    y2={y(mid)}
+                    className="stroke-ink"
+                    strokeWidth={2}
+                  />
                 </>
               )}
               {d !== undefined && (
@@ -488,11 +600,31 @@ function Candles({
                   {daysFigure(d)}
                 </text>
               )}
-              <text x={x + bar / 2} y={height - 6} textAnchor="middle" className={TICK}>
+              <text
+                x={x + bar / 2}
+                y={height - 6}
+                textAnchor="middle"
+                className={TICK}
+              >
                 {monthLabel(i, col)}
               </text>
-              <Target title={title(i)} rows={rowsTip.length ? rowsTip : [{ label: "Days a month", value: "none" }]}>
-                {(t) => <rect {...t} x={AXIS_L + col * i} width={col} y={0} height={height - AXIS_B} />}
+              <Target
+                title={title(i)}
+                rows={
+                  rowsTip.length
+                    ? rowsTip
+                    : [{ label: "Days a month", value: "none" }]
+                }
+              >
+                {(t) => (
+                  <rect
+                    {...t}
+                    x={AXIS_L + col * i}
+                    width={col}
+                    y={0}
+                    height={height - AXIS_B}
+                  />
+                )}
               </Target>
             </g>
           );
@@ -503,7 +635,13 @@ function Candles({
 }
 
 /** Days a month with each period of swell: a line for each. */
-function SwellLines({ series, sizeWords }: { series: number[][]; sizeWords: string }) {
+function SwellLines({
+  series,
+  sizeWords,
+}: {
+  series: number[][];
+  sizeWords: string;
+}) {
   const [ref, width] = useWidth<HTMLDivElement>(900);
   const max = Math.max(4, ...series.flat());
   const { step, top } = niceScale(max, 4);
@@ -515,7 +653,12 @@ function SwellLines({ series, sizeWords }: { series: number[][]; sizeWords: stri
   for (let v = 0; v <= top + 1e-9; v += step) ticks.push(v);
   return (
     <div ref={ref}>
-      <svg className={s.chart()} width={width} height={PLOT_H} aria-label={`Days a month with each period of swell, ${sizeWords}`}>
+      <svg
+        className={s.chart()}
+        width={width}
+        height={PLOT_H}
+        aria-label={`Days a month with each period of swell, ${sizeWords}`}
+      >
         {ticks.map((v) => (
           <g key={v}>
             <line x1={AXIS_L} x2={width} y1={y(v)} y2={y(v)} className={GRID} />
@@ -534,7 +677,13 @@ function SwellLines({ series, sizeWords }: { series: number[][]; sizeWords: stri
               strokeLinecap="round"
             />
             {row.map((v, i) => (
-              <circle key={i} cx={x(i)} cy={y(v)} r={3.5} className={PERIOD_FILL[p + 1]} />
+              <circle
+                key={i}
+                cx={x(i)}
+                cy={y(v)}
+                r={3.5}
+                className={PERIOD_FILL[p + 1]}
+              />
             ))}
           </g>
         ))}
@@ -551,7 +700,15 @@ function SwellLines({ series, sizeWords }: { series: number[][]; sizeWords: stri
                 key: { className: PERIOD_KEY[p + 1] },
               }))}
             >
-              {(t) => <rect {...t} x={AXIS_L + col * i} width={col} y={0} height={PLOT_H - AXIS_B} />}
+              {(t) => (
+                <rect
+                  {...t}
+                  x={AXIS_L + col * i}
+                  width={col}
+                  y={0}
+                  height={PLOT_H - AXIS_B}
+                />
+              )}
             </Target>
           </g>
         ))}
@@ -580,9 +737,16 @@ function windBands(units: Units) {
 
 function WindSection({ climate, units }: { climate: Climate; units: Units }) {
   const { least, bands } = windBands(units);
-  const parts = bands.map((label, b) => ({ label, color: windCss(WIND_MID[b]) }));
+  const parts = bands.map((label, b) => ({
+    label,
+    color: windCss(WIND_MID[b]),
+  }));
   return (
-    <section className={s.section()} aria-labelledby="wind-year" data-climate-wind>
+    <section
+      className={s.section()}
+      aria-labelledby="wind-year"
+      data-climate-wind
+    >
       <div className={s.head()}>
         <h2 className={s.h2()} id="wind-year">
           The wind through the year
@@ -593,14 +757,23 @@ function WindSection({ climate, units }: { climate: Climate; units: Units }) {
           <div className={s.cardTop()}>
             <h3 className={s.h3()}>How often the wind is {least} or more</h3>
           </div>
-          <WindMonths months={climate.wind.months} bands={bands} least={least} />
+          <WindMonths
+            months={climate.wind.months}
+            bands={bands}
+            least={least}
+          />
           <Legend items={parts} />
         </div>
         <div className={s.card()}>
           <div className={s.cardTop()}>
             <h3 className={s.h3()}>Where the wind comes from</h3>
           </div>
-          <Rose rose={climate.wind.rose} label="Where the wind comes from" what="Wind" parts={parts} />
+          <Rose
+            rose={climate.wind.rose}
+            label="Where the wind comes from"
+            what="Wind"
+            parts={parts}
+          />
         </div>
       </div>
     </section>
@@ -611,15 +784,25 @@ function WavesSection({ climate }: { climate: Climate }) {
   const waves = climate.waves!;
   const [size, setSize] = useState<SwellSize>("all");
   const sizeIndex = SWELL_SIZES.findIndex((z) => z.value === size);
-  const heightTop = niceScale(Math.max(...waves.height.map((h) => h[2])), 4).top;
+  const heightTop = niceScale(
+    Math.max(...waves.height.map((h) => h[2])),
+    4,
+  ).top;
   // Room above the tallest candle for its day count.
   const candleTop = niceScale(
     Math.max(0.5, ...waves.candles.flat().map((c: Candle) => c[3] ?? 0)) * 1.12,
     4,
   ).top;
-  const roseParts = ROSE_PERIODS.map((label, b) => ({ label, className: PERIOD_FILL[b] }));
+  const roseParts = ROSE_PERIODS.map((label, b) => ({
+    label,
+    className: PERIOD_FILL[b],
+  }));
   return (
-    <section className={s.section()} aria-labelledby="waves-year" data-climate-waves>
+    <section
+      className={s.section()}
+      aria-labelledby="waves-year"
+      data-climate-waves
+    >
       <div className={s.head()}>
         <h2 className={s.h2()} id="waves-year">
           The waves through the year
@@ -632,8 +815,8 @@ function WavesSection({ climate }: { climate: Climate }) {
               <div>
                 <h3 className={s.h3()}>Wave height</h3>
                 <p className={s.note()}>
-                  The bar shows the usual range for each month. The line in the middle is a typical day. This counts all
-                  waves, big and small.
+                  The bar shows the usual range for each month. The line in the
+                  middle is a typical day. This counts all waves, big and small.
                 </p>
               </div>
             </div>
@@ -649,8 +832,18 @@ function WavesSection({ climate }: { climate: Climate }) {
             <div className={s.cardTop()}>
               <h3 className={s.h3()}>Where the waves come from</h3>
             </div>
-            <Rose rose={waves.rose} label="Where the waves come from" what="Waves" parts={roseParts} />
-            <Legend items={roseParts.map((p) => ({ label: p.label, className: p.className.replace("fill-", "bg-") }))} />
+            <Rose
+              rose={waves.rose}
+              label="Where the waves come from"
+              what="Waves"
+              parts={roseParts}
+            />
+            <Legend
+              items={roseParts.map((p) => ({
+                label: p.label,
+                className: p.className.replace("fill-", "bg-"),
+              }))}
+            />
           </div>
         </div>
         <div className={s.card()} data-climate-swell>
@@ -658,8 +851,10 @@ function WavesSection({ climate }: { climate: Climate }) {
             <div>
               <h3 className={s.h3()}>Days a month with each swell</h3>
               <p className={s.note()}>
-                Swell is waves that have travelled from far away. The seconds are the time between one wave and the next.
-                More seconds means more powerful waves. We count days when the swell lasts 6 hours or more.
+                Swell is waves that have travelled from far away. The seconds
+                are the time between one wave and the next. More seconds means
+                more powerful waves. We count days when the swell lasts 6 hours
+                or more.
               </p>
             </div>
             <Segmented
@@ -667,19 +862,31 @@ function WavesSection({ climate }: { climate: Climate }) {
               size="sm"
               value={size}
               onChange={setSize}
-              options={SWELL_SIZES.map((z) => ({ value: z.value, label: z.label }))}
+              options={SWELL_SIZES.map((z) => ({
+                value: z.value,
+                label: z.label,
+              }))}
             />
           </div>
-          <SwellLines series={waves.swell[sizeIndex]} sizeWords={SWELL_SIZES[sizeIndex].words} />
-          <Legend items={SWELL_PERIODS.map((label, p) => ({ label, className: PERIOD_KEY[p + 1] }))} />
+          <SwellLines
+            series={waves.swell[sizeIndex]}
+            sizeWords={SWELL_SIZES[sizeIndex].words}
+          />
+          <Legend
+            items={SWELL_PERIODS.map((label, p) => ({
+              label,
+              className: PERIOD_KEY[p + 1],
+            }))}
+          />
         </div>
         <div className={s.card()} data-climate-candles>
           <div className={s.cardTop()}>
             <div>
               <h3 className={s.h3()}>How big each swell is</h3>
               <p className={s.note()}>
-                The bar shows the usual range of swell heights. The line in the middle is a typical day. The number is how
-                many days a month have this swell.
+                The bar shows the usual range of swell heights. The line in the
+                middle is a typical day. The number is how many days a month
+                have this swell.
               </p>
             </div>
           </div>
@@ -687,11 +894,15 @@ function WavesSection({ climate }: { climate: Climate }) {
             {SWELL_PERIODS.map((label, p) => (
               <div key={label}>
                 <div className={s.panelHead()}>
-                  <span className={`${s.key({ className: "mr-0" })} ${PERIOD_KEY[p + 1]}`} />
+                  <span
+                    className={`${s.key({ className: "mr-0" })} ${PERIOD_KEY[p + 1]}`}
+                  />
                   {label}
                 </div>
                 <Candles
-                  rows={waves.candles[p].map((c) => [c[1], c[2], c[3]] as const)}
+                  rows={waves.candles[p].map(
+                    (c) => [c[1], c[2], c[3]] as const,
+                  )}
                   days={waves.candles[p].map((c) => c[0])}
                   top={candleTop}
                   fill={PERIOD_FILL[p + 1]}
@@ -705,9 +916,9 @@ function WavesSection({ climate }: { climate: Climate }) {
         </div>
       </div>
       <p className={s.credit()}>
-        Waves are for a place {waves.km.toFixed(1)} km from the spot, from {waves.years[0]} to {waves.years[1]}. Wind is
-        from {climate.wind.years[0]} to{" "}
-        {climate.wind.years[1]}. {climate.credit}.
+        Waves are for a place {waves.km.toFixed(1)} km from the spot, from{" "}
+        {waves.years[0]} to {waves.years[1]}. Wind is from{" "}
+        {climate.wind.years[0]} to {climate.wind.years[1]}. {climate.credit}.
       </p>
     </section>
   );
@@ -716,7 +927,11 @@ function WavesSection({ climate }: { climate: Climate }) {
 /** In place of the waves where the sea's do not reach: said, rather than left out. */
 function ShelteredSection() {
   return (
-    <section className={s.section()} aria-labelledby="waves-year" data-climate-sheltered>
+    <section
+      className={s.section()}
+      aria-labelledby="waves-year"
+      data-climate-sheltered
+    >
       <div className={s.head()}>
         <h2 className={s.h2()} id="waves-year">
           The waves through the year
@@ -725,7 +940,8 @@ function ShelteredSection() {
       <div className={s.card()}>
         <h3 className={s.h3()}>Sheltered water</h3>
         <p className={s.note()}>
-          Waves from the open sea don&rsquo;t reach this spot. The only waves here are made by the wind, so strong wind can still make it rough.
+          Waves from the open sea don&rsquo;t reach this spot. The only waves
+          here are made by the wind, so strong wind can still make it rough.
         </p>
       </div>
     </section>
@@ -736,7 +952,13 @@ function ShelteredSection() {
  * The spot's year, or nothing until (and unless) its file has come: the
  * page above never waits for it.
  */
-export function ClimateSections({ spotId, units }: { spotId: string; units: Units }) {
+export function ClimateSections({
+  spotId,
+  units,
+}: {
+  spotId: string;
+  units: Units;
+}) {
   const climate = useClimate(spotId);
   const [tip, setTip] = useState<Tip | null>(null);
   useEffect(() => {
@@ -756,7 +978,8 @@ export function ClimateSections({ spotId, units }: { spotId: string; units: Unit
           <>
             {climate.sheltered && <ShelteredSection />}
             <p className={s.credit()}>
-              Wind {climate.wind.years[0]} to {climate.wind.years[1]}. {climate.credit}.
+              Wind {climate.wind.years[0]} to {climate.wind.years[1]}.{" "}
+              {climate.credit}.
             </p>
           </>
         )}

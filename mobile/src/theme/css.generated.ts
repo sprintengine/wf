@@ -255,6 +255,7 @@ export const css = {
   "text-name--line-height": "1",
   "text-name--font-weight": "600",
   "text-name--letter-spacing": "-0.025em",
+  "grid-template-columns-hero": "minmax(0, 1fr) minmax(0, min(50%, 480px))",
   "grid-template-columns-graph": "44px minmax(0, 1fr)",
   "grid-template-columns-graph-narrow": "36px minmax(0, 1fr)",
   "grid-template-columns-notice-compact": "24px minmax(0, 1fr) auto auto",

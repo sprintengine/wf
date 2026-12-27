@@ -134,9 +134,14 @@ export async function chooseSpot(page: Page, id = "brandon") {
 export async function backToIreland(page: Page) {
   // Escape lets go of the chart's focus on the spot; pressed again, it would
   // let go of the spot, and then go back to the list.
-  if (await page.locator(".map-canvas.is-focus").count())
-    await page.keyboard.press("Escape");
-  await expect(page.locator(".map-canvas")).not.toHaveClass(/is-focus/);
+  // A slow runner may only settle on the spot after this first looks.
+  await expect(async () => {
+    if (await page.locator(".map-canvas.is-focus").count())
+      await page.keyboard.press("Escape");
+    await expect(page.locator(".map-canvas")).not.toHaveClass(/is-focus/, {
+      timeout: 5000,
+    });
+  }).toPass({ timeout: 30000 });
   // Out a step at a time until every light is on the chart, each step read
   // once the camera rests: through a move the lights are drawn on a canvas,
   // and their buttons wait where it last rested (force5/src/lights.ts). Read

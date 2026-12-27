@@ -1806,6 +1806,19 @@ code {
   font-weight: var(--sem-font-weight-medium);
 }
 
+.wf-field__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sem-space-x2);
+}
+
+.wf-field__optional {
+  color: var(--sem-color-ink-muted);
+  font-size: var(--sem-font-size-label);
+  line-height: var(--sem-font-line-label);
+}
+
 .wf-field__hint {
   color: var(--sem-color-ink-muted);
   font-size: var(--sem-font-size-body);
@@ -2581,7 +2594,7 @@ code {
  * Its buttons are the Button component's classes (components/button/
  * component.css): small outlined buttons, disabled at either end.
  *
- * Previous and next, and the page in view between them. Nothing at all is
+ * Previous and next, and the pages between them. Nothing at all is
  * drawn when everything fits on one page. */
 
 .wf-pager {
@@ -2592,13 +2605,22 @@ code {
   padding-top: var(--sem-space-x2);
 }
 
-/* "Page 2 of 7": small, grey, with tabular figures. */
-.wf-pager__status {
-  color: var(--sem-color-ink-muted);
-  font-family: var(--sem-font-family-body);
-  font-size: var(--sem-font-size-caption);
-  line-height: var(--sem-font-line-caption);
+/* The pages themselves: figures of even width, the one in view on the soft
+ * grey. */
+.wf-pager__pages {
+  display: flex;
+  align-items: center;
+  gap: var(--sem-space-x1);
+}
+.wf-pager__page {
   font-variant-numeric: tabular-nums;
+}
+
+/* Two pages or more left out. */
+.wf-pager__gap {
+  color: var(--sem-color-ink-muted);
+  font-size: var(--sem-font-size-label);
+  line-height: var(--sem-font-line-label);
 }
 
 /* components/popover/component.css */
@@ -3008,7 +3030,6 @@ code {
 .wf-select:has([aria-invalid="true"]),
 .wf-field--invalid .wf-select {
   border-color: var(--sem-color-warn);
-  background: var(--sem-color-warn-ground);
 }
 
 .wf-select:has(:disabled) {
@@ -3996,7 +4017,6 @@ code {
 .wf-text-area:has([aria-invalid="true"]),
 .wf-field--invalid .wf-text-area {
   border-color: var(--sem-color-warn);
-  background: var(--sem-color-warn-ground);
 }
 .wf-text-area:has(:disabled) {
   color: var(--sem-color-ink-disabled);
@@ -4080,7 +4100,6 @@ code {
 .wf-text-input:has([aria-invalid="true"]),
 .wf-field--invalid .wf-text-input {
   border-color: var(--sem-color-warn);
-  background: var(--sem-color-warn-ground);
 }
 
 .wf-text-input:has(:disabled) {
@@ -11306,7 +11325,7 @@ code {
             <div class="wf-text-input"><input class="wf-text-input__input" id="fd-d-name" value="Aoife" /></div>
           </div>
           <div class="wf-field">
-            <label class="wf-field__label" for="fd-d-home">Your home spot</label>
+            <div class="wf-field__head"><label class="wf-field__label" for="fd-d-home">Your home spot</label><span class="wf-field__optional">Optional</span></div>
             <div class="wf-text-input"><input class="wf-text-input__input" id="fd-d-home" placeholder="e.g. Dollymount" aria-describedby="fd-d-home-hint" /></div>
             <small class="wf-field__hint" id="fd-d-home-hint">It comes first in the finder.</small>
           </div>
@@ -11338,9 +11357,9 @@ code {
 <div class="catalog-doc">
 <p>A label, the control it names, a hint, and what is wrong if anything is (<code>ui/Field.tsx</code>, <code>fieldStyles</code>).</p>
 <h4>Anatomy</h4>
-<ul><li>Field: <code>.wf-field</code>, a grid with <code>sem.space.x2</code> between its parts.</li><li>Label: <code>.wf-field__label</code>, a <code>&lt;label for&gt;</code> above the control, Inter at <code>sem.font.size.body</code>, <code>sem.font.weight.medium</code>, in <code>sem.color.ink-2</code>, in sentence case. Never capitals, never tracked.</li><li>Control: a [Text input](../text-input/component.md), [Select](../select/component.md), [Text area](../text-area/component.md), [Slider](../slider/component.md) or [Number field](../number-field/component.md).</li><li>Hint (optional): <code>.wf-field__hint</code>, a line under the control in <code>sem.color.ink-muted</code>.</li><li>Error (optional): <code>.wf-field__error</code>, what is wrong in words, in <code>sem.color.warn</code>, under the control.</li><li>Grid (optional): <code>.wf-field-grid</code>, fields side by side where there is room (<code>sem.grid.fields</code>).</li></ul>
+<ul><li>Field: <code>.wf-field</code>, a grid with <code>sem.space.x2</code> between its parts.</li><li>Label: <code>.wf-field__label</code>, a <code>&lt;label for&gt;</code> above the control, Inter at <code>sem.font.size.body</code>, <code>sem.font.weight.medium</code>, in <code>sem.color.ink-2</code>, in sentence case. Never capitals, never tracked.</li><li>Optional (where it may be left empty): <code>.wf-field__optional</code>, the word &quot;Optional&quot; at the end of the label's line (<code>.wf-field__head</code> holds the two), at <code>sem.font.size.label</code> in <code>sem.color.ink-muted</code>. It is beside the label, not in it, so the control's name stays its own.</li><li>Control: a [Text input](../text-input/component.md), [Select](../select/component.md), [Text area](../text-area/component.md), [Slider](../slider/component.md) or [Number field](../number-field/component.md).</li><li>Hint (optional): <code>.wf-field__hint</code>, a line under the control in <code>sem.color.ink-muted</code>.</li><li>Error (optional): <code>.wf-field__error</code>, what is wrong in words, in <code>sem.color.warn</code>, under the control.</li><li>Grid (optional): <code>.wf-field-grid</code>, fields side by side where there is room (<code>sem.grid.fields</code>).</li></ul>
 <h4>Variants</h4>
-<ul><li><strong>Invalid</strong> (<code>.wf-field--invalid</code>, the product's <code>data-invalid</code>): the error line shows and the control inside turns warm.</li></ul>
+<ul><li><strong>Invalid</strong> (<code>.wf-field--invalid</code>, the product's <code>data-invalid</code>): the error line shows and the control inside takes the warm edge.</li></ul>
 <h4>States</h4>
 <ul><li>The field itself has none; the control carries hover, focus and disabled.</li></ul>
 <h4>Usage</h4>
@@ -11368,6 +11387,19 @@ code {
   font-size: var(--sem-font-size-body);
   line-height: var(--sem-font-line-body);
   font-weight: var(--sem-font-weight-medium);
+}
+
+.wf-field__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sem-space-x2);
+}
+
+.wf-field__optional {
+  color: var(--sem-color-ink-muted);
+  font-size: var(--sem-font-size-label);
+  line-height: var(--sem-font-line-label);
 }
 
 .wf-field__hint {
@@ -11455,7 +11487,7 @@ code {
             &lt;div class=&quot;wf-text-input&quot;&gt;&lt;input class=&quot;wf-text-input__input&quot; id=&quot;fd-d-name&quot; value=&quot;Aoife&quot; /&gt;&lt;/div&gt;
           &lt;/div&gt;
           &lt;div class=&quot;wf-field&quot;&gt;
-            &lt;label class=&quot;wf-field__label&quot; for=&quot;fd-d-home&quot;&gt;Your home spot&lt;/label&gt;
+            &lt;div class=&quot;wf-field__head&quot;&gt;&lt;label class=&quot;wf-field__label&quot; for=&quot;fd-d-home&quot;&gt;Your home spot&lt;/label&gt;&lt;span class=&quot;wf-field__optional&quot;&gt;Optional&lt;/span&gt;&lt;/div&gt;
             &lt;div class=&quot;wf-text-input&quot;&gt;&lt;input class=&quot;wf-text-input__input&quot; id=&quot;fd-d-home&quot; placeholder=&quot;e.g. Dollymount&quot; aria-describedby=&quot;fd-d-home-hint&quot; /&gt;&lt;/div&gt;
             &lt;small class=&quot;wf-field__hint&quot; id=&quot;fd-d-home-hint&quot;&gt;It comes first in the finder.&lt;/small&gt;
           &lt;/div&gt;
@@ -13729,13 +13761,13 @@ code {
       <p class="demo__label">A middle page</p>
       <nav class="wf-pager" aria-label="Pages">
         <button class="wf-button wf-button--sm" type="button"><svg class="wf-button__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg> Previous</button>
-        <span class="wf-pager__status" aria-current="page">Page 2 of 7</span>
+        <span class="wf-pager__pages"><button class="wf-button wf-button--quiet wf-button--sm wf-button--icon wf-pager__page" type="button" aria-label="Page 1">1</button><button class="wf-button wf-button--soft wf-button--sm wf-button--icon wf-pager__page" type="button" aria-label="Page 2" aria-current="page">2</button><button class="wf-button wf-button--quiet wf-button--sm wf-button--icon wf-pager__page" type="button" aria-label="Page 3">3</button><span class="wf-pager__gap" aria-hidden="true">…</span><button class="wf-button wf-button--quiet wf-button--sm wf-button--icon wf-pager__page" type="button" aria-label="Page 7">7</button></span>
         <button class="wf-button wf-button--sm is-hover" type="button">Next <svg class="wf-button__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
       </nav>
       <p class="demo__label">The first page</p>
       <nav class="wf-pager" aria-label="Pages">
         <button class="wf-button wf-button--sm" type="button" disabled><svg class="wf-button__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg> Previous</button>
-        <span class="wf-pager__status" aria-current="page">Page 1 of 7</span>
+        <span class="wf-pager__pages"><button class="wf-button wf-button--soft wf-button--sm wf-button--icon wf-pager__page" type="button" aria-label="Page 1" aria-current="page">1</button><button class="wf-button wf-button--quiet wf-button--sm wf-button--icon wf-pager__page" type="button" aria-label="Page 2">2</button><span class="wf-pager__gap" aria-hidden="true">…</span><button class="wf-button wf-button--quiet wf-button--sm wf-button--icon wf-pager__page" type="button" aria-label="Page 7">7</button></span>
         <button class="wf-button wf-button--sm is-focus" type="button">Next <svg class="wf-button__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
       </nav>
     </section>
@@ -13744,15 +13776,15 @@ code {
       <h2 class="demo__head">Pager in light</h2>
       <nav class="wf-pager" aria-label="Pages">
         <button class="wf-button wf-button--sm" type="button"><svg class="wf-button__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg> Previous</button>
-        <span class="wf-pager__status" aria-current="page">Page 7 of 7</span>
+        <span class="wf-pager__pages"><button class="wf-button wf-button--quiet wf-button--sm wf-button--icon wf-pager__page" type="button" aria-label="Page 1">1</button><span class="wf-pager__gap" aria-hidden="true">…</span><button class="wf-button wf-button--quiet wf-button--sm wf-button--icon wf-pager__page" type="button" aria-label="Page 6">6</button><button class="wf-button wf-button--soft wf-button--sm wf-button--icon wf-pager__page" type="button" aria-label="Page 7" aria-current="page">7</button></span>
         <button class="wf-button wf-button--sm" type="button" disabled>Next <svg class="wf-button__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
       </nav>
     </section>
 </div>
 <div class="catalog-doc">
-<p>Previous and next through a long list, with the page in view between them (<code>ui/Pager.tsx</code>, <code>pagerStyles</code>). Its buttons are the Button component's small outlined ones.</p>
+<p>Previous and next through a long list, with its pages between them (<code>ui/Pager.tsx</code>, <code>pagerStyles</code>). Its buttons are the Button component's small outlined ones.</p>
 <h4>Anatomy</h4>
-<ul><li>Container: <code>.wf-pager</code>, a <code>nav</code> labelled &quot;Pages&quot;, a centred row <code>sem.space.x3</code> apart, <code>sem.space.x2</code> above.</li><li>Previous: <code>.wf-button.wf-button--sm</code>, a 16px left chevron before its words.</li><li>Status: <code>.wf-pager__status</code>, &quot;Page 2 of 7&quot; in Inter at <code>sem.font.size.caption</code>, tabular, <code>sem.color.ink-muted</code>.</li><li>Next: the same button, a 16px right chevron after its words.</li></ul>
+<ul><li>Container: <code>.wf-pager</code>, a <code>nav</code> labelled &quot;Pages&quot;, a centred row <code>sem.space.x3</code> apart, <code>sem.space.x2</code> above.</li><li>Previous: <code>.wf-button.wf-button--sm</code>, a 16px left chevron before its words.</li><li>Pages: <code>.wf-pager__pages</code>, small icon-sized buttons, tabular: the first, the last, the one in view and its neighbours. The one in view is soft, the rest quiet.</li><li>Gap: <code>.wf-pager__gap</code>, &quot;…&quot;, for two pages or more left out.</li><li>Next: the same button, a 16px right chevron after its words.</li></ul>
 <h4>Variants</h4>
 <ul><li>None. One page or none to turn to draws nothing at all: an empty list is one page.</li></ul>
 <h4>States</h4>
@@ -13760,14 +13792,14 @@ code {
 <h4>Usage</h4>
 <ul><li>Under a list of listings, threads or mentions, centred under its column.</li><li>Count pages from one.</li><li>No filled button here: the pager is never the view's one action.</li></ul>
 <h4>Accessibility</h4>
-<ul><li>A <code>nav</code> with <code>aria-label=&quot;Pages&quot;</code>; the status carries <code>aria-current=&quot;page&quot;</code>.</li><li>The chevrons are <code>aria-hidden</code>; the words name the buttons.</li><li>Disabled ends are real <code>disabled</code> buttons, skipped by the tab order; on a coarse pointer each button is at least <code>sem.size.touch</code> tall.</li><li>Contrast: the status 5.2:1 (light) and 6.1:1 (dark).</li></ul>
+<ul><li>A <code>nav</code> with <code>aria-label=&quot;Pages&quot;</code>; the page in view carries <code>aria-current=&quot;page&quot;</code>, and &quot;Page 2 of 7&quot; is said as it changes.</li><li>The chevrons are <code>aria-hidden</code>; the words name the buttons.</li><li>Disabled ends are real <code>disabled</code> buttons, skipped by the tab order; on a coarse pointer each button is at least <code>sem.size.touch</code> tall.</li><li>Each page is named &quot;Page 3&quot;, not a bare figure. On a phone Previous and Next are their chevrons, with the words kept for a screen reader.</li></ul>
 </div>
 </div>
 <details class="catalog-source"><summary>components/pager/component.css</summary><pre><code>/* Pager — ui/Pager.tsx (pagerStyles), rendered in CSS. Consumes --sem-* only.
  * Its buttons are the Button component's classes (components/button/
  * component.css): small outlined buttons, disabled at either end.
  *
- * Previous and next, and the page in view between them. Nothing at all is
+ * Previous and next, and the pages between them. Nothing at all is
  * drawn when everything fits on one page. */
 
 .wf-pager {
@@ -13778,13 +13810,22 @@ code {
   padding-top: var(--sem-space-x2);
 }
 
-/* &quot;Page 2 of 7&quot;: small, grey, with tabular figures. */
-.wf-pager__status {
-  color: var(--sem-color-ink-muted);
-  font-family: var(--sem-font-family-body);
-  font-size: var(--sem-font-size-caption);
-  line-height: var(--sem-font-line-caption);
+/* The pages themselves: figures of even width, the one in view on the soft
+ * grey. */
+.wf-pager__pages {
+  display: flex;
+  align-items: center;
+  gap: var(--sem-space-x1);
+}
+.wf-pager__page {
   font-variant-numeric: tabular-nums;
+}
+
+/* Two pages or more left out. */
+.wf-pager__gap {
+  color: var(--sem-color-ink-muted);
+  font-size: var(--sem-font-size-label);
+  line-height: var(--sem-font-line-label);
 }
 </code></pre></details>
 <details class="catalog-source"><summary>components/pager/component.html (demo)</summary><pre><code>&lt;!doctype html&gt;
@@ -13848,13 +13889,13 @@ code {
       &lt;p class=&quot;demo__label&quot;&gt;A middle page&lt;/p&gt;
       &lt;nav class=&quot;wf-pager&quot; aria-label=&quot;Pages&quot;&gt;
         &lt;button class=&quot;wf-button wf-button--sm&quot; type=&quot;button&quot;&gt;&lt;svg class=&quot;wf-button__icon&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;m15 18-6-6 6-6&quot; /&gt;&lt;/svg&gt; Previous&lt;/button&gt;
-        &lt;span class=&quot;wf-pager__status&quot; aria-current=&quot;page&quot;&gt;Page 2 of 7&lt;/span&gt;
+        &lt;span class=&quot;wf-pager__pages&quot;&gt;&lt;button class=&quot;wf-button wf-button--quiet wf-button--sm wf-button--icon wf-pager__page&quot; type=&quot;button&quot; aria-label=&quot;Page 1&quot;&gt;1&lt;/button&gt;&lt;button class=&quot;wf-button wf-button--soft wf-button--sm wf-button--icon wf-pager__page&quot; type=&quot;button&quot; aria-label=&quot;Page 2&quot; aria-current=&quot;page&quot;&gt;2&lt;/button&gt;&lt;button class=&quot;wf-button wf-button--quiet wf-button--sm wf-button--icon wf-pager__page&quot; type=&quot;button&quot; aria-label=&quot;Page 3&quot;&gt;3&lt;/button&gt;&lt;span class=&quot;wf-pager__gap&quot; aria-hidden=&quot;true&quot;&gt;…&lt;/span&gt;&lt;button class=&quot;wf-button wf-button--quiet wf-button--sm wf-button--icon wf-pager__page&quot; type=&quot;button&quot; aria-label=&quot;Page 7&quot;&gt;7&lt;/button&gt;&lt;/span&gt;
         &lt;button class=&quot;wf-button wf-button--sm is-hover&quot; type=&quot;button&quot;&gt;Next &lt;svg class=&quot;wf-button__icon&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;m9 18 6-6-6-6&quot; /&gt;&lt;/svg&gt;&lt;/button&gt;
       &lt;/nav&gt;
       &lt;p class=&quot;demo__label&quot;&gt;The first page&lt;/p&gt;
       &lt;nav class=&quot;wf-pager&quot; aria-label=&quot;Pages&quot;&gt;
         &lt;button class=&quot;wf-button wf-button--sm&quot; type=&quot;button&quot; disabled&gt;&lt;svg class=&quot;wf-button__icon&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;m15 18-6-6 6-6&quot; /&gt;&lt;/svg&gt; Previous&lt;/button&gt;
-        &lt;span class=&quot;wf-pager__status&quot; aria-current=&quot;page&quot;&gt;Page 1 of 7&lt;/span&gt;
+        &lt;span class=&quot;wf-pager__pages&quot;&gt;&lt;button class=&quot;wf-button wf-button--soft wf-button--sm wf-button--icon wf-pager__page&quot; type=&quot;button&quot; aria-label=&quot;Page 1&quot; aria-current=&quot;page&quot;&gt;1&lt;/button&gt;&lt;button class=&quot;wf-button wf-button--quiet wf-button--sm wf-button--icon wf-pager__page&quot; type=&quot;button&quot; aria-label=&quot;Page 2&quot;&gt;2&lt;/button&gt;&lt;span class=&quot;wf-pager__gap&quot; aria-hidden=&quot;true&quot;&gt;…&lt;/span&gt;&lt;button class=&quot;wf-button wf-button--quiet wf-button--sm wf-button--icon wf-pager__page&quot; type=&quot;button&quot; aria-label=&quot;Page 7&quot;&gt;7&lt;/button&gt;&lt;/span&gt;
         &lt;button class=&quot;wf-button wf-button--sm is-focus&quot; type=&quot;button&quot;&gt;Next &lt;svg class=&quot;wf-button__icon&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;m9 18 6-6-6-6&quot; /&gt;&lt;/svg&gt;&lt;/button&gt;
       &lt;/nav&gt;
     &lt;/section&gt;
@@ -13863,7 +13904,7 @@ code {
       &lt;h2 class=&quot;demo__head&quot;&gt;Pager in light&lt;/h2&gt;
       &lt;nav class=&quot;wf-pager&quot; aria-label=&quot;Pages&quot;&gt;
         &lt;button class=&quot;wf-button wf-button--sm&quot; type=&quot;button&quot;&gt;&lt;svg class=&quot;wf-button__icon&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;m15 18-6-6 6-6&quot; /&gt;&lt;/svg&gt; Previous&lt;/button&gt;
-        &lt;span class=&quot;wf-pager__status&quot; aria-current=&quot;page&quot;&gt;Page 7 of 7&lt;/span&gt;
+        &lt;span class=&quot;wf-pager__pages&quot;&gt;&lt;button class=&quot;wf-button wf-button--quiet wf-button--sm wf-button--icon wf-pager__page&quot; type=&quot;button&quot; aria-label=&quot;Page 1&quot;&gt;1&lt;/button&gt;&lt;span class=&quot;wf-pager__gap&quot; aria-hidden=&quot;true&quot;&gt;…&lt;/span&gt;&lt;button class=&quot;wf-button wf-button--quiet wf-button--sm wf-button--icon wf-pager__page&quot; type=&quot;button&quot; aria-label=&quot;Page 6&quot;&gt;6&lt;/button&gt;&lt;button class=&quot;wf-button wf-button--soft wf-button--sm wf-button--icon wf-pager__page&quot; type=&quot;button&quot; aria-label=&quot;Page 7&quot; aria-current=&quot;page&quot;&gt;7&lt;/button&gt;&lt;/span&gt;
         &lt;button class=&quot;wf-button wf-button--sm&quot; type=&quot;button&quot; disabled&gt;Next &lt;svg class=&quot;wf-button__icon&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;m9 18 6-6-6-6&quot; /&gt;&lt;/svg&gt;&lt;/button&gt;
       &lt;/nav&gt;
     &lt;/section&gt;
@@ -14833,7 +14874,7 @@ code {
 <h4>Variants</h4>
 <ul><li><strong>Active</strong> (<code>--active</code>): an ink edge, for a filter narrowing the results (&quot;County: Dublin&quot; rather than &quot;Any county&quot;).</li><li><strong>With a face</strong> (<code>face</code> in <code>ui/Select.tsx</code>): the page's own small chip names the choice in its own words, and the native select is laid unseen over it, a thumb's height tall. The chart's model, over the map, is one. The focus ring is drawn round the face.</li></ul>
 <h4>States</h4>
-<ul><li>Focus: the ink edge and a soft ring of the accent round the box (<code>.is-focus</code> in the demo).</li><li>Invalid: <code>aria-invalid=&quot;true&quot;</code>, or inside an invalid Field: the warm edge and ground.</li><li>Disabled: words in <code>sem.color.ink-disabled</code>, the box at 60%.</li></ul>
+<ul><li>Focus: the ink edge and a soft ring of the accent round the box (<code>.is-focus</code> in the demo).</li><li>Invalid: <code>aria-invalid=&quot;true&quot;</code>, or inside an invalid Field: the warm edge on the same ground.</li><li>Disabled: words in <code>sem.color.ink-disabled</code>, the box at 60%.</li></ul>
 <h4>Usage</h4>
 <ul><li>Inside a [Field](../field/component.md) with a visible label.</li><li>For a choice from many (a county, a model, a sort order with more than five answers). Up to five short answers that fit on one line read better as a [Segmented](../segmented/component.md) control.</li><li>The first option says what nothing chosen means: &quot;Any county&quot;.</li></ul>
 <h4>Accessibility</h4>
@@ -14914,7 +14955,6 @@ code {
 .wf-select:has([aria-invalid=&quot;true&quot;]),
 .wf-field--invalid .wf-select {
   border-color: var(--sem-color-warn);
-  background: var(--sem-color-warn-ground);
 }
 
 .wf-select:has(:disabled) {
@@ -17840,7 +17880,7 @@ code {
 <h4>Variants</h4>
 <ul><li>Message box (<code>grow</code> in the kit): one line tall, growing with what is written up to 240px and then scrolling, with a send button beside the words or pictures under them, inside the box.</li></ul>
 <h4>States</h4>
-<ul><li>Focus: the ink edge and a soft ring of the accent round the box (<code>.is-focus</code> in the demo).</li><li>Invalid: <code>aria-invalid=&quot;true&quot;</code>, or inside an invalid Field: the warm edge and ground.</li><li>Disabled: words in <code>sem.color.ink-disabled</code>, the box at 60%.</li></ul>
+<ul><li>Focus: the ink edge and a soft ring of the accent round the box (<code>.is-focus</code> in the demo).</li><li>Invalid: <code>aria-invalid=&quot;true&quot;</code>, or inside an invalid Field: the warm edge on the same ground.</li><li>Disabled: words in <code>sem.color.ink-disabled</code>, the box at 60%.</li></ul>
 <h4>Usage</h4>
 <ul><li>Inside a [Field](../field/component.md) with a visible label; a hint says how long or what to cover (&quot;What's included, its condition, where it can be collected&quot;).</li><li>For a listing's description, a report, a message. One line of text is a [Text input](../text-input/component.md).</li></ul>
 <h4>Accessibility</h4>
@@ -17906,7 +17946,6 @@ code {
 .wf-text-area:has([aria-invalid=&quot;true&quot;]),
 .wf-field--invalid .wf-text-area {
   border-color: var(--sem-color-warn);
-  background: var(--sem-color-warn-ground);
 }
 .wf-text-area:has(:disabled) {
   color: var(--sem-color-ink-disabled);
@@ -18064,11 +18103,11 @@ code {
 <h4>Variants</h4>
 <ul><li><strong>Active</strong> (<code>--active</code>): an ink edge, for a filter that is narrowing the results as opposed to sitting at &quot;any&quot;.</li><li><strong>With an adornment</strong>: &quot;€&quot; ahead of a price, &quot;kg&quot; after a weight.</li></ul>
 <h4>States</h4>
-<ul><li>Focus: the ink edge and a soft ring of the accent round the box (the focus colour at 20%); the bare input draws no ring of its own (<code>.is-focus</code> in the demo).</li><li>Invalid: <code>aria-invalid=&quot;true&quot;</code> on the input, or inside an invalid [Field](../field/component.md): a <code>sem.color.warn</code> edge on <code>sem.color.warn-ground</code>.</li><li>Disabled: words in <code>sem.color.ink-disabled</code>, the box at 60%.</li></ul>
+<ul><li>Focus: the ink edge and a soft ring of the accent round the box (the focus colour at 20%); the bare input draws no ring of its own (<code>.is-focus</code> in the demo).</li><li>Invalid: <code>aria-invalid=&quot;true&quot;</code> on the input, or inside an invalid [Field](../field/component.md): a <code>sem.color.warn</code> edge on the same ground.</li><li>Disabled: words in <code>sem.color.ink-disabled</code>, the box at 60%.</li></ul>
 <h4>Usage</h4>
 <ul><li>Always inside a Field with a visible label.</li><li>Placeholder text is an example, not the label: &quot;e.g. Dollymount&quot;.</li><li>No underline-only fields, no frames: the grey fill says &quot;write here&quot;.</li><li>The fill is <code>sem.color.well</code>: the soft grey on the ground, the card's second grey (<code>sem.color.raised</code>) inside a soft card, so a field shows on either.</li></ul>
 <h4>Accessibility</h4>
-<ul><li>The Field's label names the input; the hint and error are tied to it with <code>aria-describedby</code>.</li><li>Wrong is said in the Field's words as well as the warm edge and ground.</li><li>Contrast: typed words 17.3:1 (light) and 16.0:1 (dark); placeholder 4.8:1 and 5.6:1.</li></ul>
+<ul><li>The Field's label names the input; the hint and error are tied to it with <code>aria-describedby</code>.</li><li>Wrong is said in the Field's words as well as the warm edge.</li><li>Contrast: typed words 17.3:1 (light) and 16.0:1 (dark); placeholder 4.8:1 and 5.6:1.</li></ul>
 </div>
 </div>
 <details class="catalog-source"><summary>components/text-input/component.css</summary><pre><code>/* Text input — ui/TextInput.tsx on the kit's control box (ui/control.ts),
@@ -18147,7 +18186,6 @@ code {
 .wf-text-input:has([aria-invalid=&quot;true&quot;]),
 .wf-field--invalid .wf-text-input {
   border-color: var(--sem-color-warn);
-  background: var(--sem-color-warn-ground);
 }
 
 .wf-text-input:has(:disabled) {

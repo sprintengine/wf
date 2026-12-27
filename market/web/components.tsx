@@ -14,7 +14,7 @@ import {
   SearchX,
   UserRound,
 } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import { SiteMenu } from "../../force5/src/SiteMenu";
 import { CHART_HREF, spotHref } from "../../force5/src/siteNav";
 import { usePageTitle as useSitePageTitle } from "../../shared/web/usePageTitle";
@@ -23,6 +23,7 @@ import {
   Button,
   Empty,
   Figure,
+  Heading,
   Notice,
   Skeleton,
   SpotSearch,
@@ -43,7 +44,7 @@ import {
   type SellerSummary,
 } from "../shared/types";
 import { formatPrice, relativeAge } from "../shared/validate";
-import { ApiRequestError } from "./api";
+import { ApiRequestError, useApi } from "./api";
 
 // ---- data helper -----------------------------------------------------------
 
@@ -657,7 +658,7 @@ export function ListingCard({
               title={`Seller rated ${listing.seller.ratingAvg?.toFixed(1)} from ${listing.seller.ratingCount} review${listing.seller.ratingCount === 1 ? "" : "s"}`}
             >
               <span>Seller</span>
-              <Stars value={listing.seller.ratingAvg} size={9} />
+              <Stars value={listing.seller.ratingAvg} size={11} />
             </span>
           )}
         </div>
@@ -722,6 +723,54 @@ export function GridSkeleton({ count = 8 }: { count?: number }) {
   );
 }
 
+/**
+ * What else is for sale, under a page that would otherwise be the end of the
+ * road: a sold listing, one saved thing, the way in to selling. The newest of
+ * the same kind, or the newest of anything where there is none. Nothing at
+ * all while it loads or if it cannot: it is a way on, not what was asked for.
+ */
+export function MoreGear({
+  title,
+  category,
+  not = [],
+}: {
+  title: string;
+  category?: Listing["category"];
+  /** The listings already on the page. */
+  not?: string[];
+}) {
+  const api = useApi();
+  const skip = not.join();
+  const { data } = useAsync(async () => {
+    const newest = async (of?: Listing["category"]) =>
+      (await api.listListings({ sort: "newest", category: of })).items
+        .filter((l) => l.status === "active" && !not.includes(l.id))
+        .slice(0, 4);
+    const same = category ? await newest(category) : [];
+    return same.length ? same : newest();
+  }, [api, category, skip]);
+  const id = useId();
+  if (!data?.length) return null;
+  return (
+    <section className={sharedStyles().more()} aria-labelledby={id}>
+      <Heading
+        id={id}
+        aside={
+          <Link
+            to={paths.browse()}
+            className={buttonStyles({ variant: "link", size: "sm" })}
+          >
+            All listings
+          </Link>
+        }
+      >
+        {title}
+      </Heading>
+      <ListingGrid listings={data} />
+    </section>
+  );
+}
+
 // ---- tabs --------------------------------------------------------------------
 
 /*
@@ -770,12 +819,18 @@ export const sharedStyles = tv({
     formRow: "grid grid-cols-fields gap-x-3 gap-y-5",
     /** What a form is answered with, and whatever is said beside it. */
     formActions: "flex flex-wrap items-center gap-x-3 gap-y-2",
+    /** What else is for sale, at the foot of a page. */
+    more: "flex min-w-0 flex-col gap-4 pt-4",
     /** A grey line over or under a heading: where, since when, which step. */
     meta: "m-0 font-body text-body text-ink-muted",
     /** A page's head: the way back, the heading and what stands under it. */
     head: "flex min-w-0 flex-col gap-2",
     /** The way back, on a line of its own. */
     back: "flex",
+  },
+  variants: {
+    /** A long form's way out, kept in reach at the foot of the screen. */
+    sticky: { true: { formActions: "sticky bottom-0 z-1 bg-ground py-3" } },
   },
 });
 

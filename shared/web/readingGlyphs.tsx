@@ -39,7 +39,8 @@ export type Reading =
   | "tide"
   | "current"
   | "waves"
-  | "period";
+  | "period"
+  | "swells";
 
 /** Each reading's word: its glyph's name for a screen reader and a hover. */
 export const READING_NAME: Record<Reading, string> = {
@@ -53,6 +54,7 @@ export const READING_NAME: Record<Reading, string> = {
   current: "Current",
   waves: "Waves",
   period: "Period",
+  swells: "Swells",
 };
 
 /** The stroke of the family, lucide's as the site draws it. */
@@ -98,6 +100,16 @@ function CurrentParts() {
   );
 }
 
+/** The swells: long rounded backs, one behind another, not the chop of `waves`. */
+function SwellParts() {
+  return (
+    <>
+      <path d="M2.5 11C6 11 7 5.5 11 5.5S16.5 11 21.5 11" />
+      <path d="M2.5 18.5C6 18.5 7 13 11 13S16.5 18.5 21.5 18.5" />
+    </>
+  );
+}
+
 function StarParts() {
   return <path d={STAR_PATH} fill="currentColor" />;
 }
@@ -116,6 +128,7 @@ const DRAWN: Partial<Record<Reading, () => ReactNode>> = {
   stars: StarParts,
   tide: TidalDepthParts,
   current: CurrentParts,
+  swells: SwellParts,
 };
 
 export function ReadingGlyph({

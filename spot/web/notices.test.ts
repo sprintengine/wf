@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { foldedNotices } from "./Notices";
+import { foldedNotices, noticesOf } from "./Notices";
 import { besideMark, standIn } from "./report/report";
 import { headlineText, warningTitle, warningWhen } from "./Warnings";
 import { restrictionShort } from "./WaterQuality";
@@ -138,16 +138,35 @@ describe("the notices a stormy day folds", () => {
   it("shows two, and keeps the rest behind more", () => {
     expect([...foldedNotices(answer(["yellow", "yellow"]), none)]).toEqual([]);
     expect([
-      ...foldedNotices(answer(["yellow", "yellow", "yellow", "yellow"]), none),
-    ]).toEqual(["w:2", "w:3"]);
+      ...foldedNotices(answer(["yellow", "yellow", "yellow"]), water([false])),
+    ]).toEqual(["w:2", "n:0"]);
   });
+});
 
-  it("never folds one that takes the stars", () => {
-    expect([
-      ...foldedNotices(answer(["red", "orange", "yellow"]), water([true])),
-    ]).toEqual(["w:2"]);
-    expect([
-      ...foldedNotices(answer(["orange", "yellow"]), water([false])),
-    ]).toEqual(["n:0"]);
+describe("where a notice stands", () => {
+  const warnings = {
+    status: "current",
+    items: [
+      { id: "red", replaces_ratings: true },
+      { id: "yellow", replaces_ratings: false },
+    ],
+  } as never;
+  const water = {
+    status: "current",
+    items: [
+      { id: "advice", replaces_ratings: false },
+      { id: "ban", replaces_ratings: true },
+    ],
+  } as never;
+  const ids = (part: "taking" | "rest") => {
+    const of = noticesOf(part, warnings, water);
+    return [of.warnings, of.water].map(
+      (a) => a.status === "current" && a.items.map((item) => item.id),
+    );
+  };
+
+  it("is over the forecast where it takes the stars, and under it where not", () => {
+    expect(ids("taking")).toEqual([["red"], ["ban"]]);
+    expect(ids("rest")).toEqual([["yellow"], ["advice"]]);
   });
 });

@@ -1557,7 +1557,7 @@ the reason in the wave stars' label of the entry above.
 **2026-11-15 — The spot page's day and hour pinned at the top.** The owner
 approved a redesign of the spot page that keeps its stacked Wind and Waves
 graphs on one timeline, their figures, the days ahead, the loupe on the
-picture and the warnings below the data, and adds a dashboard's navigation,
+picture and adds a dashboard's navigation,
 cards, filters and motion. It comes in four steps; this is the first. The
 day cards and a time slider sit in a bar that stays pinned under the site's
 bar as the page scrolls through the forecast (the site's bar stays at the top
@@ -1587,13 +1587,13 @@ The second step of the redesign above. Under the pinned bar, "Stars now",
 that read the page's chosen hour (now, where none is chosen), so the slider,
 a day card, a held hour or the pointer on a graph moves them as it moves the
 graphs. The bar names the first run of hours ahead with three stars or more
-each, its best stars as pips and its hours ("Mon 15:00–16:00 →"); a tap takes
+each, its best stars and its hours ("Mon 15:00–16:00 →"); a tap takes
 the page's hour to the first of its best hours. With no such run ahead it
 names the next hours with any stars ("Next stars"), and with none of those
-says so. The cards: Wind (its stars as five pips, or "Dark", or the warning or
+says so. The cards: Wind (its stars, or "Dark", or the warning or
 notice that takes them away; the speed with the gust in the gust's colour,
 the unit, an arrow the way it blows; "SE · cross-shore", in the warning red
-when offshore or cross-offshore), Waves (the wave stars' pips, the height in
+when offshore or cross-offshore), Waves (the wave stars, the height in
 the rider's units with the period, the direction and the water's measured
 temperature; "Water" with the temperature alone where no waves reach), Tide
 (the height, rising or falling, the next high or low and its time) and
@@ -1898,9 +1898,8 @@ current, waves for the waves and a stopwatch for the period. The compass is
 a ring with a needle, so it never reads as one of its row's own arrows.
 Under a glyph stands the unit that its row's figures need: knots under the
 wind's direction, feet under the waves', millimetres under the rain and the
-current's unit under the current. The swells and the wind sea keep their
-words, one word to a line, because no glyph tells a first swell from a
-second. The column is 44 px wide on a desktop and 36 on a phone (it was 72
+current's unit under the current. The swells share one glyph, two crests
+rolling in (2026-12-27). The column is 44 px wide on a desktop and 36 on a phone (it was 72
 and 68), so the hours have more room.
 
 A glyph is the same wherever its row is named, so a rider learns it once. It
@@ -1909,7 +1908,7 @@ a phone's Model and rows sheet. It heads the table's column with the unit,
 where the face, the gusts and the air keep their words because they have no
 row. And it stands beside its name in the key's first group, The rows, which
 is where a rider looks one up. Every glyph keeps its word for a screen reader
-and as a pointer's title. The table's "Gust factor" is "Gusts", since its
+and says it to a pointer or a tap (2026-12-27). The table's "Gust factor" is "Gusts", since its
 figures say "1.4×". On a phone the tag on the Waves graph's playhead says the
 stars and the face only: the sea's height and period are the rows under it.
 The glyphs are one set for the whole site, in shared/web/readingGlyphs.tsx.
@@ -2142,3 +2141,49 @@ line under the face are gone. A tap away from the spots closes it, as
 Escape does. Where an hour has no stars, nothing is said: no "No stars"
 and no "Dark". A line with nothing to show is left out rather than saying
 what is missing. This replaces the peek of 2026-12-07.
+
+**2026-12-27 — A glyph says its word when it is asked.** Every glyph that
+names a row, a card or a bar (`shared/web/GlyphName.tsx`) shows its word on a
+small ink tag under a pointer, and for two seconds after a tap. A browser's own
+title never came on a phone, where the glyphs were the only names there were.
+Nothing is written beside a glyph at rest: the ruling of 2026-12-07 stands.
+
+**2026-12-27 — Stars are drawn one way.** The spot page's cards and its Next
+good time drew the stars as pips while everything else drew stars. The pips are
+gone: a rating is `StarGlyphs` wherever it stands, one place excepted, the
+rings and pills of the map, which are too small for five of anything.
+
+**2026-12-27 — A warning that takes the stars away stands over the forecast.**
+A red wind warning sat under both graphs, so a rider met five blank hours and
+no reason. What takes stars away now comes first on a spot's page; the other
+warnings and notices stay under the graphs, as before.
+
+**2026-12-27 — A page with no forecast says so.** A forecast that did not
+arrive read as a week with no wind. The spot page gives the reason and a Try
+again in place of the report. A chart's model that is out of date says so at
+the top of the screen, with the way to another.
+
+**2026-12-27 — On the whole country, the lights come first.** The chart's rings
+keep further apart, a live reading gives way to a ring it would touch, and the
+currents step back, so with every layer on the spots are still what is read.
+
+**2026-12-27 — The heart with nothing saved offers spots.** The four nearest
+the rider, or the map's middle, stand in the list as cards, each with its heart to press,
+under one line that says what the heart does. It used to be that line alone.
+
+**2026-12-27 — One control for a choice of one.** The finder's filter mixed
+pills with a segmented bar for the same kind of question. All three are
+segmented bars; pills are for choices that add up (a thread's tags).
+
+**2026-12-27 — A wrong field has a warm edge, not a warm ground.** Four things
+missing from a form were four red slabs. The edge and the words are enough.
+
+**2026-12-27 — No page is the end of the road.** A sold listing, a short list
+of saved gear and the way in to selling each end in what else is for sale
+(`MoreGear`); a member who follows no channel is shown the busiest four, each
+a press away.
+
+**2026-12-27 — The list of every spot has a way down it.** It opens with the
+counties as buttons that jump to their cards, and with the rider's own places
+first where they have kept any. A point on the open water names its nearest
+spot on a button, with the distance.

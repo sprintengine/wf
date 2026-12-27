@@ -508,9 +508,7 @@ describe("S3: a thread row", () => {
 
   it("dates the row, and shows a 76 by 57 thumbnail when there is a photo", () => {
     const out = row(busy);
-    expect(out).toMatch(
-      /<time class="[^"]*" dateTime="[^"]+">4 min ago<\/time>/,
-    );
+    expect(out).toMatch(/<time dateTime="[^"]+">4 min ago<\/time>/);
     expect(out).toMatch(
       /<img class="[^"]*h-14\.25 w-19[^"]*" src="\/uploads\/a\.jpg" alt=""/,
     );
@@ -1133,7 +1131,7 @@ describe("ACCEPT: one filled action per view", () => {
     expect(out).toContain("Up to 3");
     expect(out).toContain("What’s on your mind?");
     expect(out).toContain('aria-label="Add photos"');
-    expect(out).toContain("Optional, up to 4");
+    expect(out).toContain("Up to 4");
     // Over a channel there is no channel to pick.
     expect(out).not.toContain("Pick a channel");
     const home = await pageAs("aoife", "home", {

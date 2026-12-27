@@ -483,9 +483,36 @@ function NewThreadDialog({
           />
         </Field>
 
+        {spots.length > 0 && (
+          <Field
+            label="Spot"
+            optional
+            hint="Shows its wind and stars in the thread."
+            htmlFor={ids.spot}
+            error={errors.spotId}
+          >
+            <Select
+              id={ids.spot}
+              value={spotId}
+              onChange={(e) => {
+                setSpotId(e.target.value);
+                mended("spotId");
+              }}
+            >
+              <option value="">No spot</option>
+              {spots.map((spot) => (
+                <option key={spot.id} value={spot.id}>
+                  {spotLabel(spot)}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        )}
+
         <Field
           label="Photos"
-          hint={`Optional, up to ${LIMITS.photosPerMessage}`}
+          optional
+          hint={`Up to ${LIMITS.photosPerMessage}`}
           error={errors.photoKeys}
         >
           <ul className={styles.photos()}>
@@ -528,32 +555,6 @@ function NewThreadDialog({
             )}
           </ul>
         </Field>
-
-        {spots.length > 0 && (
-          <Field
-            label="Spot"
-            // Short enough to leave air beside SPOT on a phone's line.
-            hint="Optional. Shows its wind and stars."
-            htmlFor={ids.spot}
-            error={errors.spotId}
-          >
-            <Select
-              id={ids.spot}
-              value={spotId}
-              onChange={(e) => {
-                setSpotId(e.target.value);
-                mended("spotId");
-              }}
-            >
-              <option value="">No spot</option>
-              {spots.map((spot) => (
-                <option key={spot.id} value={spot.id}>
-                  {spotLabel(spot)}
-                </option>
-              ))}
-            </Select>
-          </Field>
-        )}
       </form>
     </Dialog>
   );

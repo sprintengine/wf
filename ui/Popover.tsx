@@ -26,7 +26,7 @@ export const popoverStyles = tv({
       "absolute z-popover flex w-max min-w-44 flex-col gap-0.5 rounded-surface bg-ground p-1.5 font-body shadow-float animate-menu-in motion-reduce:animate-none dark:ring-1 dark:ring-line",
     // A row of a panel that is a list of choices: a wash under the pointer.
     item: [
-      "flex min-h-control-md w-full cursor-pointer items-center gap-2 rounded-control border-0 bg-transparent px-2.5 text-left font-body text-body font-medium whitespace-nowrap text-ink-2",
+      "flex min-h-control-md w-full cursor-pointer items-center justify-start gap-2 rounded-control border-0 bg-transparent px-2.5 text-left font-body text-body font-medium whitespace-nowrap text-ink-2",
       "pointer-coarse:min-h-touch not-disabled:hover:bg-sunken not-disabled:hover:text-ink",
       RING,
     ],
@@ -42,6 +42,8 @@ export const popoverStyles = tv({
     },
     // The picker is a grid of faces, not a list of words.
     grid: { true: { panel: "min-w-0 grid grid-cols-6 gap-0.5" } },
+    // It takes something away: the warm ink, as the kit's danger button has.
+    danger: { true: { item: "text-warn not-disabled:hover:text-warn" } },
     // The choice that stands: heavier, and ticked.
     chosen: { true: { item: "font-semibold text-ink" } },
   },
@@ -73,6 +75,8 @@ export type PopoverProps = TriggerProps & {
 export interface PopoverItemProps {
   /** One of several, and the one that stands: said with `aria-current` and a tick. */
   chosen?: boolean;
+  /** It removes something for good, and says so in the warm ink. */
+  danger?: boolean;
   disabled?: boolean;
   onClick: () => void;
   children: ReactNode;
@@ -81,11 +85,12 @@ export interface PopoverItemProps {
 /** A row of a panel that lists choices or actions. */
 export function PopoverItem({
   chosen,
+  danger,
   disabled,
   onClick,
   children,
 }: PopoverItemProps) {
-  const styles = popoverStyles({ chosen: chosen === true });
+  const styles = popoverStyles({ chosen: chosen === true, danger });
   return (
     <button
       type="button"
@@ -110,16 +115,25 @@ export function PopoverItem({
 /** How close a panel may come to the screen's edge. */
 const MARGIN = 8;
 
-/** The edge a panel hangs from: the other one where this runs off the screen. */
-export function fitAlign(
-  align: "start" | "end",
+/**
+ * How far a panel has to be moved to stand clear of both edges of the screen:
+ * a wide one hung from a button in the middle of a phone runs off whichever
+ * edge it is hung from.
+ */
+export function fitShift(
   panel: { left: number; right: number },
   width: number,
-): "start" | "end" {
-  if (align === "end" && panel.left < MARGIN) return "start";
-  if (align === "start" && panel.right > width - MARGIN) return "end";
-  return align;
+): number {
+  if (panel.right > width - MARGIN)
+    return Math.max(width - MARGIN - panel.right, MARGIN - panel.left);
+  return Math.max(0, MARGIN - panel.left);
 }
+
+/**
+ * The page's own width. A phone widens `innerWidth` to take in whatever runs
+ * off the side, which here is the very panel being measured.
+ */
+const screenWidth = () => document.documentElement.clientWidth;
 
 export function Popover({
   label,
@@ -138,8 +152,8 @@ export function Popover({
   const root = useRef<HTMLSpanElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
-  const [fitted, setFitted] = useState(align);
-  const styles = popoverStyles({ align: fitted, side, grid });
+  const [shift, setShift] = useState(0);
+  const styles = popoverStyles({ align, side, grid });
 
   const setOpen = (next: boolean) => {
     setOpenState(next);
@@ -152,10 +166,10 @@ export function Popover({
     button.current?.focus();
   };
 
-  // Measured before it is painted, from the edge it was asked to hang from.
+  // Measured before it is painted, as it hangs: closed, it is moved by nothing.
   useLayoutEffect(() => {
     const box = open ? panel.current?.getBoundingClientRect() : undefined;
-    setFitted(box ? fitAlign(align, box, window.innerWidth) : align);
+    setShift(box ? fitShift(box, screenWidth()) : 0);
   }, [open, align]);
 
   useEffect(() => {
@@ -208,6 +222,7 @@ export function Popover({
           ref={panel}
           id={panelId}
           className={styles.panel()}
+          style={shift ? { translate: `${shift}px 0` } : undefined}
           role="group"
           aria-label={panelLabel}
           // One engine does not focus a button that is pressed: the focus

@@ -241,11 +241,14 @@ test.describe("on a desktop", () => {
         els.map((el) => el.getAttribute("data-bar")),
       ),
     ).toEqual(["wind", "waves", "sky", "stars"]);
-    // Each bar after its glyph, which keeps its name for a hover.
-    for (const name of ["Wind", "Waves", "Sky", "Stars"])
-      await expect(
-        brandon.locator("[data-day-bars]").getByTitle(name, { exact: true }),
-      ).toBeVisible();
+    // Each bar after its glyph, which says its name when it is asked.
+    for (const name of ["Wind", "Waves", "Sky", "Stars"]) {
+      const glyph = brandon
+        .locator("[data-day-bars]")
+        .getByRole("button", { name, exact: true });
+      await glyph.hover();
+      await expect(glyph.locator("[data-glyph-said]")).toHaveText(name);
+    }
     await expect(brandon.locator("[data-shown-tick]")).toHaveCount(4);
     // The sky's temperature every three hours.
     await expect(brandon.locator('[data-bar="sky"] b').first()).toHaveText(
@@ -543,23 +546,21 @@ test.describe("on a desktop", () => {
     });
     await expect(cards(page).first()).toContainText(/\d+ km.*Co\. /);
     await setHeart(page, true);
-    const empty = page.locator("[data-finder-empty]");
-    await expect(empty).toContainText(
-      "You have no favourites yet. To add one, press the heart on a spot.",
+    await expect(page.locator("[data-finder-offer]")).toHaveText(
+      "You have no favourites yet. Press the heart on a spot to keep it here.",
     );
-    await expect(cards(page)).toHaveCount(0);
-    // Its words hold the link to every place, so the foot does not repeat it.
-    await expect(all).toHaveCount(0);
-    // And a way from it to a spot to star: the top bar's search, Nearby,
-    // or every spot's page.
+    // The four nearest, each with its heart to press, and every place below.
+    await expect(cards(page)).toHaveCount(4);
+    await expect(cards(page).first()).toContainText(/\d+ km/);
+    await expect(all).toHaveCount(1);
     await expect(search(page)).toBeVisible();
-    await expect(
-      empty.getByRole("link", { name: "browse every spot" }),
-    ).toHaveAttribute("href", "/spot");
-    await empty.getByRole("link", { name: "spots nearby" }).click();
-    await expect(finder(page)).toHaveAttribute("data-scope", "near");
-    await expect(page).toHaveURL(/\/\?tab=near$/);
-    await expect(cards(page).filter({ hasText: "Dollymount" })).toHaveCount(1);
+    // Pressed, it is the one favourite, and the offer has done its work.
+    const offered = cards(page).first();
+    const name = (await offered.getAttribute("aria-label")) ?? "";
+    await offered.getByRole("button", { name: `Save ${name}` }).click();
+    await expect(page.locator("[data-finder-offer]")).toHaveCount(0);
+    await expect(cards(page)).toHaveCount(1);
+    await expect(cards(page).first()).toContainText(name);
   });
 
   test("the heart is in the address: pressed, reloaded, linked to, and kept through the full chart", async ({
@@ -1358,7 +1359,7 @@ test.describe("on a phone", () => {
     });
     await heart(page).tap();
     await expect(heart(page)).toHaveAttribute("aria-pressed", "true");
-    await expect(page.locator("[data-finder-empty]")).toContainText(
+    await expect(page.locator("[data-finder-offer]")).toContainText(
       "You have no favourites yet.",
     );
     await heart(page).tap();

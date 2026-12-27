@@ -21,6 +21,12 @@ const MAP_SHOTS = /map\/shots\.spec\.ts$/;
 /** The marketplace's visual baseline, which sets its own widths and writes files. */
 const MARKET_SHOTS = /market\/shots\.spec\.ts$/;
 /**
+ * Every screen of the site, photographed and checked for gaps (docs/SCREENS.md).
+ * `npm run screens` alone sets SCREENS and runs it.
+ */
+const SCREENS = /screens\//;
+const screens = Boolean(process.env.SCREENS);
+/**
  * The deployed-site smoke suite, for a site somebody else serves on the real
  * clock (playwright.smoke.config.ts), never this config's frozen sample.
  */
@@ -55,7 +61,14 @@ export default defineConfig({
   projects: [
     {
       name: "desktop",
-      testIgnore: [PHONE, MAP_SHOTS, MARKET_SHOTS, SMOKE, SAMPLE_SMOKE],
+      testIgnore: [
+        PHONE,
+        MAP_SHOTS,
+        MARKET_SHOTS,
+        SCREENS,
+        SMOKE,
+        SAMPLE_SMOKE,
+      ],
     },
     {
       name: "smoke",
@@ -64,6 +77,20 @@ export default defineConfig({
     },
     ...(process.env.MAP_SHOTS
       ? [{ name: "map-shots", testMatch: MAP_SHOTS }]
+      : []),
+    // The world the screens show is made once, by a project of its own, since
+    // every worker reads the same API.
+    ...(screens
+      ? [
+          { name: "screens-world", testMatch: /screens\/world\.setup\.ts$/ },
+          {
+            name: "screens",
+            testMatch: /screens\/screens\.spec\.ts$/,
+            dependencies: ["screens-world"],
+            fullyParallel: true,
+            timeout: 150000,
+          },
+        ]
       : []),
     {
       name: "phone",
@@ -132,7 +159,8 @@ export default defineConfig({
       url: `http://127.0.0.1:${port}`,
       env: { MARKET_API_PROXY: api },
       timeout: 180000,
-      reuseExistingServer: !process.env.CI,
+      // The screens need a build of their own, with source maps (vite.config.ts).
+      reuseExistingServer: !process.env.CI && !screens,
     },
   ],
 });

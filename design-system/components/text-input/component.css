@@ -74,7 +74,6 @@
 .wf-text-input:has([aria-invalid="true"]),
 .wf-field--invalid .wf-text-input {
   border-color: var(--sem-color-warn);
-  background: var(--sem-color-warn-ground);
 }
 
 .wf-text-input:has(:disabled) {

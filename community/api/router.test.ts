@@ -1383,6 +1383,18 @@ describe("community API: bodies and mentions", () => {
     ]);
   });
 
+  it("quotes a reply with the names in it, never the tokens", async () => {
+    const { startThread, reply, settle } = harness();
+    // A new member names nobody yet.
+    await settle("aoife", "brian");
+    const thread = await startThread("aoife");
+    const first = await reply(thread.id, "Ask <@dev_aoife> first.", "brian");
+    const second = await reply(thread.id, "I will do that.", "ciara", {
+      replyToId: first.id,
+    });
+    expect(second.replyTo?.excerpt).toBe("Ask @aoife first.");
+  });
+
   it("refuses a mention of nobody, and more than five", async () => {
     const { call, startThread, reply, settle } = harness();
     await settle("aoife");
@@ -2000,6 +2012,7 @@ describe("community API: a member's profile", () => {
       county: "Dublin",
       bio: "Dollymount most days.",
       joinedAt: expect.any(String),
+      messages: 1,
     });
     expect(JSON.stringify(r.body)).not.toContain("example.test");
     expect(JSON.stringify(r.body)).not.toContain("35385");

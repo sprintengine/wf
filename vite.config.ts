@@ -29,6 +29,9 @@ import { OLDER_KEYS, VISITED_KEY, WELCOME_PARAM } from "./landing/web/visitor";
 // runs in Node, and nothing else in the typed sources touches `process`.
 declare const process: { env: Record<string, string | undefined> };
 const e2e = Boolean(process.env.E2E_SITE);
+// `npm run screens` reads which components a page drew from the browser's
+// coverage, so its build keeps every function whole and says where it came from.
+const screens = Boolean(process.env.SCREENS);
 
 // In development the marketplace API runs as its own process (npm run
 // market:api); proxying /api keeps the browser on one origin so no CORS or
@@ -321,8 +324,34 @@ function missingPage(): Plugin {
 
 // Tailwind is configured in CSS, not here: ui/theme.css is the theme and the
 // list of directories scanned for class names. There is no tailwind.config.js.
+/**
+ * How a place was researched (when, and how sure of it we are) is kept with
+ * the place in data/locations and checked by the tests. No page reads it, so
+ * it is not sent to one: some 15 kB of every rider's first download.
+ */
+const RESEARCH_ONLY = new Set([
+  "retrievedAt",
+  "verificationStatus",
+  "launchVerified",
+]);
+
+function placesWithoutResearch(): Plugin {
+  return {
+    name: "places-without-research",
+    enforce: "pre",
+    transform(code, id) {
+      if (!/\/data\/locations\/[^/]+\.json$/.test(id)) return null;
+      const kept = JSON.parse(code, (key, value: unknown) =>
+        RESEARCH_ONLY.has(key) ? undefined : value,
+      ) as unknown;
+      return { code: JSON.stringify(kept), map: null };
+    },
+  };
+}
+
 export default defineConfig({
   plugins: [
+    placesWithoutResearch(),
     react(),
     tailwindcss(),
     preloadTheMap(),
@@ -333,6 +362,7 @@ export default defineConfig({
   publicDir: e2e ? ".e2e/public" : "public",
   build: {
     outDir: e2e ? ".e2e/dist" : "dist",
+    ...(screens ? { minify: false, sourcemap: true } : {}),
     rollupOptions: {
       output: {
         // MapLibre and React change far less often than the site: in chunks of

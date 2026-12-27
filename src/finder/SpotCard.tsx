@@ -28,6 +28,7 @@ import {
 } from "../../force5/src/windObs";
 import { windCss } from "../../force5/src/windCss";
 import { seaFace } from "../../force5/src/waveFace";
+import { GlyphName } from "../../shared/web/GlyphName";
 import { ReadingGlyph } from "../../shared/web/readingGlyphs";
 import { waveStars } from "../../force5/src/waveStars";
 import { spotHref } from "../../force5/src/siteNav";
@@ -83,21 +84,21 @@ export const cardStyles = tv({
     measuredFigure: "font-semibold text-ink tabular-nums",
     star: "self-start",
     // Each bar after its glyph, the one the spot page's graphs and the map's
-    // dock name it by, its word kept for a screen reader and a hover.
-    bars: "grid grid-cols-bars items-center gap-x-2 gap-y-1",
-    barName: "flex items-center text-ink-muted",
+    // dock name it by, its word kept for a screen reader, and said under a pointer or a tap.
+    bars: "grid grid-cols-bars items-center gap-x-2.5 gap-y-1",
+    barName: "flex items-center",
     // The wind, the waves and the sky each a bar with figures in it; the
     // stars a thin one under them.
-    bar: "relative h-3.5 cursor-pointer rounded-full",
+    bar: "relative h-4.5 cursor-pointer rounded-full",
     starsBar: "h-1.5",
     // Water the open sea's waves do not reach: the row kept, empty.
     noBar: "bg-line",
     barNum:
-      "pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2 font-body text-caption leading-none font-semibold text-photo-shade",
+      "pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2 font-body text-label leading-none font-semibold text-photo-shade tabular-nums",
     // A figure at either end of a bar, held inside it rather than centred
     // over the rounded end.
-    barNumFirst: "left-1 translate-x-0",
-    barNumLast: "right-1 left-auto translate-x-0",
+    barNumFirst: "left-1.5 translate-x-0",
+    barNumLast: "right-1.5 left-auto translate-x-0",
     // A wave's figure on the deep end of the ramp, which is the light theme's
     // high seas and the dark theme's flat ones.
     barNumLight: "text-photo-line",
@@ -108,7 +109,7 @@ export const cardStyles = tv({
     tick: "pointer-events-none absolute -top-1 h-1 w-0.5 -translate-x-1/2 rounded-t-full",
     tickNow: "bg-ink",
     tickBest: "bg-chart-magenta",
-    hours: "relative h-3.5 font-body text-caption text-ink-muted",
+    hours: "relative h-4 font-body text-label font-normal text-ink-muted",
     hour: "absolute -translate-x-1/2",
     // A card while the places are read: the shapes of its parts, each the
     // size the card's own will be, so nothing moves when it lands.
@@ -117,7 +118,7 @@ export const cardStyles = tv({
     ghostWords: "m-0 font-body text-prose text-ink-muted",
     ghostMeta: "w-24",
     ghostStar: "size-control-sm shrink-0 pointer-coarse:size-touch",
-    ghostBar: "h-3.5 min-h-0 w-full rounded-full",
+    ghostBar: "h-4.5 min-h-0 w-full rounded-full",
     ghostThin: "h-1.5 min-h-0 w-full rounded-full",
   },
 });
@@ -605,7 +606,7 @@ function DayBars({
       data-day-bars={day.date}
     >
       <span className={s.barName()}>
-        <ReadingGlyph of="wind" name="Wind" size={14} />
+        <GlyphName of="wind" size={16} />
       </span>
       <div
         className={s.bar()}
@@ -622,7 +623,7 @@ function DayBars({
         {tick}
       </div>
       <span className={s.barName()}>
-        <ReadingGlyph of="waves" name="Waves" size={14} />
+        <GlyphName of="waves" size={16} />
       </span>
       {readings.inland ? (
         <div
@@ -659,7 +660,7 @@ function DayBars({
         </div>
       )}
       <span className={s.barName()}>
-        <ReadingGlyph of="sky" name="Sky" size={14} />
+        <GlyphName of="sky" size={16} />
       </span>
       <div
         className={s.bar()}
@@ -675,7 +676,7 @@ function DayBars({
         {tick}
       </div>
       <span className={s.barName()}>
-        <ReadingGlyph of="stars" name="Stars" size={14} />
+        <GlyphName of="stars" size={16} />
       </span>
       <div
         className={s.bar({ className: s.starsBar() })}
@@ -727,19 +728,19 @@ export function CardSkeleton({ words }: { words?: string }) {
         </div>
         <div className={s.bars()}>
           <span className={s.barName()}>
-            <ReadingGlyph of="wind" size={14} />
+            <ReadingGlyph of="wind" size={16} />
           </span>
           <Skeleton shape="block" className={s.ghostBar()} />
           <span className={s.barName()}>
-            <ReadingGlyph of="waves" size={14} />
+            <ReadingGlyph of="waves" size={16} />
           </span>
           <Skeleton shape="block" className={s.ghostBar()} />
           <span className={s.barName()}>
-            <ReadingGlyph of="sky" size={14} />
+            <ReadingGlyph of="sky" size={16} />
           </span>
           <Skeleton shape="block" className={s.ghostBar()} />
           <span className={s.barName()}>
-            <ReadingGlyph of="stars" size={14} />
+            <ReadingGlyph of="stars" size={16} />
           </span>
           <Skeleton shape="block" className={s.ghostThin()} />
           <span />

@@ -23,6 +23,7 @@ import {
   ConfirmDialog,
   Field,
   LoadError,
+  MoreGear,
   NotFound,
   Notice,
   PageSkeleton,
@@ -103,6 +104,8 @@ export const listingStyles = tv({
     tight: "flex min-w-0 flex-col gap-1",
     tagRow: "flex flex-wrap items-center gap-x-2 gap-y-1",
     actions: "flex items-center gap-2",
+    // What cannot be undone stands apart from what can.
+    last: "ml-auto",
     /*
      * The action takes whatever the row has left after the controls beside it,
      * and on a phone that is less than its words: they wrap onto a second line
@@ -253,6 +256,13 @@ export default function ListingPage({ id }: { id: string }) {
           )}
         </div>
       </article>
+      {!listing.isOwner && (
+        <MoreGear
+          title={listing.status === "active" ? "More gear" : "Still for sale"}
+          category={listing.category}
+          not={[listing.id]}
+        />
+      )}
     </>
   );
 }
@@ -528,6 +538,7 @@ export function Aside({
               )}
               <Button
                 variant="quiet"
+                className={styles.last()}
                 disabled={statusBusy}
                 onClick={() => setConfirmRemove(true)}
               >
@@ -544,6 +555,17 @@ export function Aside({
             <Heading level="card" as="h2">
               Contact {contact.displayName}
             </Heading>
+            {contact.whatsapp && whatsappNumber && (
+              <a
+                className={buttonStyles({ variant: "primary", size: "lg" })}
+                href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`Hi, I'm interested in your wingfoil.ie listing: ${listing.title}`)}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <MessageCircle size={16} strokeWidth={1.5} aria-hidden="true" />
+                WhatsApp
+              </a>
+            )}
             {contact.phone && (
               <a
                 className={linkStyles({ className: styles.contactRow() })}
@@ -551,17 +573,6 @@ export function Aside({
               >
                 <Phone size={16} strokeWidth={1.5} aria-hidden="true" />{" "}
                 {contact.phone}
-              </a>
-            )}
-            {contact.whatsapp && whatsappNumber && (
-              <a
-                className={linkStyles({ className: styles.contactRow() })}
-                href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`Hi, I'm interested in your wingfoil.ie listing: ${listing.title}`)}`}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <MessageCircle size={16} strokeWidth={1.5} aria-hidden="true" />{" "}
-                WhatsApp
               </a>
             )}
             {contact.email && (
@@ -755,7 +766,7 @@ function ReviewSection({
           <RatingPicker value={rating} onChange={setRating} />
           <Field
             label="What was it like?"
-            hint="optional"
+            optional
             htmlFor="listing-review-comment"
           >
             <TextArea

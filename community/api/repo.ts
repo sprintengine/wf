@@ -248,6 +248,13 @@ export interface Repo {
   close(): Promise<void>;
 }
 
+/** A body as it is read: every <@user_id> token becomes the @name it stands for. */
+export const named = (body: string, names: ReadonlyMap<string, string>) =>
+  body.replace(
+    MENTION_PATTERN,
+    (_, id: string) => `@${names.get(id) ?? "member"}`,
+  );
+
 /** The first line of a body, cut to fit a list row or a quoted reply. */
 export function excerpt(body: string, max = 140): string {
   const line = body.trim().split(/\s*\n/, 1)[0] ?? "";
@@ -267,13 +274,7 @@ export function mentionLine(
 ): string {
   const lines = body.trim().split(/\s*\n/);
   const line = lines.find((l) => l.includes(`<@${userId}>`)) ?? lines[0] ?? "";
-  return excerpt(
-    line.replace(
-      MENTION_PATTERN,
-      (_, id: string) => `@${names.get(id) ?? "member"}`,
-    ),
-    max,
-  );
+  return excerpt(named(line, names), max);
 }
 
 /** How many of a row's people the bell gets in full. */

@@ -6,6 +6,7 @@ import {
   ReplyTargetError,
   ThreadClosedError,
   excerpt,
+  named,
   mentionLine,
   pageLimit,
   redact,
@@ -450,6 +451,10 @@ export function pgRepo(sql: Db, now: () => Date = () => new Date()): Repo {
   ): Promise<Message[]> {
     if (!rows.length) return [];
     const ids = sql(rows.map((r) => r.id));
+    // The messages replied to as well: the line quoted from one names people.
+    const said = sql([
+      ...new Set(rows.flatMap((r) => [r.id, r.reply_to_id ?? r.id])),
+    ]);
     const [photoRows, mentionRows] = await Promise.all([
       sql<PhotoDbRow[]>`
         select ph.message_id as owner_id, ph.id, ph.url, ph.width, ph.height
@@ -460,7 +465,7 @@ export function pgRepo(sql: Db, now: () => Date = () => new Date()): Repo {
                u.handle as u_handle, u.display_name as u_display_name,
                u.avatar_url as u_avatar_url, u.role as u_role
         from community_mentions mn join users u on u.id = mn.user_id
-        where mn.message_id in ${ids} order by u.id collate "C"`,
+        where mn.message_id in ${said} order by u.id collate "C"`,
     ]);
     const photos = groupBy(photoRows);
     const mentions = groupBy(mentionRows);
@@ -482,7 +487,19 @@ export function pgRepo(sql: Db, now: () => Date = () => new Date()): Repo {
                 seq: r.r_seq ?? 0,
                 author: toMember(r.r_author_id, r, "r"),
                 excerpt:
-                  r.r_status === "removed" ? "" : excerpt(r.r_body ?? ""),
+                  r.r_status === "removed"
+                    ? ""
+                    : excerpt(
+                        named(
+                          r.r_body ?? "",
+                          new Map(
+                            (mentions.get(r.reply_to_id) ?? []).map((m) => [
+                              m.user_id,
+                              m.u_handle ?? "member",
+                            ]),
+                          ),
+                        ),
+                      ),
                 removed: r.r_status === "removed",
               }
             : null,
@@ -815,8 +832,7 @@ export function pgRepo(sql: Db, now: () => Date = () => new Date()): Repo {
         conditions.push(sql`exists (
           select 1 from community_thread_tags tt
           where tt.thread_id = t.id and tt.tag_id = ${query.tagId})`);
-      if (query.authorId)
-        conditions.push(sql`t.author_id = ${query.authorId}`);
+      if (query.authorId) conditions.push(sql`t.author_id = ${query.authorId}`);
       if (q)
         conditions.push(sql`(
           to_tsvector('english', t.title) @@ websearch_to_tsquery('english', ${q})

@@ -152,6 +152,26 @@ export function listFor<S extends Spot>(
   });
 }
 
+/** How many spots an empty Favourites offers. */
+export const OFFERED_COUNT = 4;
+
+/**
+ * The spots an empty Favourites offers, each with its heart to press: the
+ * nearest to `at`, however far, with the distance where `at` is the rider's
+ * own place.
+ */
+export function offeredSpots<S extends Spot>(
+  spots: readonly S[],
+  at: LatLon | null,
+  own: boolean,
+): { spot: S; km: number | null }[] {
+  if (!at) return [];
+  return nearestSpots(spots, at, OFFERED_COUNT).map(({ spot, km }) => ({
+    spot,
+    km: own ? km : null,
+  }));
+}
+
 /**
  * How wide a view is, in kilometres across its middle: the list's order
  * changes with it (`arrangementFor`), whatever the zoom that made it.

@@ -2,11 +2,8 @@
   "$comment": "Values off the theme's scale in hand-written CSS, per stylesheet (scripts/lint-css-scale.mjs). The numbers only go down.",
   "files": {
     "ai/web/ai.css": {
-      "size": 25,
+      "size": 19,
       "corner": 12
-    },
-    "companion/web/gust.css": {
-      "size": 1
     },
     "landing/web/landing.css": {
       "size": 20,
@@ -14,19 +11,16 @@
       "shadow": 5
     },
     "src/map.css": {
-      "size": 7,
       "corner": 3
     },
     "src/mapInfo.css": {
-      "size": 1,
       "corner": 4
     },
     "src/scrub.css": {
-      "size": 2,
       "colour": 2
     },
     "src/settings.css": {
-      "size": 5
+      "size": 1
     },
     "src/styles.css": {
       "size": 1

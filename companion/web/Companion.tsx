@@ -153,11 +153,13 @@ export function Companion({
         {gust.nudging && !gust.open && (
           <span
             aria-hidden="true"
-            className="absolute -top-1 -left-1 flex rounded-full bg-inverse px-2 py-1 shadow-control"
+            className="absolute -top-2 right-1/2 flex items-center gap-1.5 rounded-full bg-inverse px-2.5 py-1 font-body text-label whitespace-nowrap text-ink-inverse shadow-control"
           >
+            {/* His tip, not the hour on screen: whose stars, and when. */}
+            {gust.nudge!.best!.local.replace(/^(\w+), .*$/, "$1")}
             <StarGlyphs
               stars={nudgeStars}
-              size={9}
+              size={11}
               slots="potential"
               tone="inverse"
             />

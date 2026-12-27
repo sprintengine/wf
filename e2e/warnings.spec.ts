@@ -108,11 +108,20 @@ test("a spot page lists its warnings, and orange and red stand in for the stars"
   await page.goto("/spot/brandon");
   await expect(heading(page)).toBeVisible({ timeout: 30000 });
 
-  const group = page.locator("[data-notices]");
-  await expect(
-    group.getByRole("heading", { name: "Warnings and notices" }),
-  ).toBeVisible();
-  const panel = group.locator("[data-warnings]");
+  // The two that take the stars are over the forecast, where they are read
+  // before it; the other is under it.
+  const taking = page.locator('[data-notices="taking"]');
+  await expect(taking.getByRole("heading", { name: "Warnings" })).toBeVisible();
+  await expect(taking.locator("[data-warning]")).toHaveCount(2);
+  const week = page.locator('section[aria-labelledby="the-week"]');
+  const weekBox = (await week.boundingBox())!;
+  expect((await taking.boundingBox())!.y).toBeLessThan(weekBox.y);
+  const rest = page.locator('[data-notices="rest"]');
+  await expect(rest.locator("[data-warning]")).toHaveCount(1);
+  expect((await rest.boundingBox())!.y).toBeGreaterThanOrEqual(
+    weekBox.y + weekBox.height,
+  );
+  const panel = page.locator("[data-warnings]");
   // Highest level first, a notice each: a plain title that says the level in
   // words (Met Éireann's "Status Red - " said once, not twice), its validity
   // in Irish time, and what it does to the stars. Its kind and Met Éireann's
@@ -141,7 +150,8 @@ test("a spot page lists its warnings, and orange and red stand in for the stars"
   await expect(items.nth(2)).toContainText("does not change the stars");
   await expect(items.nth(2)).not.toContainText("no stars");
   // No capital chip, no coloured bar down the side.
-  await expect(panel).not.toContainText(/ORANGE|YELLOW|RED\b/);
+  for (const list of await panel.all())
+    await expect(list).not.toContainText(/ORANGE|YELLOW|RED\b/);
   // The kind and the description, every word kept, folded underneath.
   const words = items.nth(1).getByText("• Large coastal waves");
   await expect(words).toBeHidden();
@@ -153,7 +163,7 @@ test("a spot page lists its warnings, and orange and red stand in for the stars"
   await expect(words).toBeVisible();
   // The source, at the end of each line on a window this wide.
   await expect(
-    group.getByRole("link", { name: "met.ie", exact: true }).first(),
+    taking.getByRole("link", { name: "met.ie", exact: true }).first(),
   ).toHaveAttribute("href", "https://www.met.ie/warnings");
   await shot(page, "spot-page-warnings");
 

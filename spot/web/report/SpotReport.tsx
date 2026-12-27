@@ -86,6 +86,7 @@ import {
   ArrowRight,
   ChevronLeft,
   ChevronRight,
+  MapPin,
   SlidersHorizontal,
   X as Cross,
 } from "lucide-react";
@@ -118,6 +119,7 @@ import {
   type Fold,
 } from "../../../shared/web/afterDark";
 import { RatingTip } from "../../../ui/RatingTip";
+import { GlyphName } from "../../../shared/web/GlyphName";
 import { ReadingGlyph, type Reading } from "../../../shared/web/readingGlyphs";
 import { starsText } from "../../../force5/src/stars";
 import { waveStars, type WaveRating } from "../../../force5/src/waveStars";
@@ -220,7 +222,8 @@ const styles = tv({
     back: "-ml-2.5 pointer-coarse:-ml-3",
     // Under a point's name, its words in line with the name's, past the
     // arrow (its 40 px target, less the 10 it reaches out, and the gap).
-    pointLine: "m-0 pl-8.5 font-body text-prose text-ink-2 pointer-coarse:pl-9",
+    pointLine:
+      "m-0 flex flex-wrap items-center gap-x-3 gap-y-2 pt-1 pl-8.5 font-body text-prose text-ink-2 pointer-coarse:pl-9",
     name: "m-0 font-display text-big-sm font-semibold text-ink wide:text-big",
     acts: "flex shrink-0 items-center gap-2",
     // The hour's cards: the next good window over the four cards (wind,
@@ -239,8 +242,8 @@ const styles = tv({
     cards: "grid min-w-0 grid-cols-2 gap-2 rail:gap-3",
     card: "flex min-w-0 flex-col gap-0.5 rounded-surface bg-sunken on-card px-3.5 pt-2.5 pb-2",
     cardHead:
-      "flex min-h-4 min-w-0 items-center justify-between gap-2 font-body text-label text-ink-muted",
-    cardName: "min-w-0 truncate",
+      "flex min-h-4.5 min-w-0 items-center justify-between gap-2 font-body text-label text-ink-muted",
+    cardName: "flex min-w-0 items-center gap-2",
     cardFigure:
       "flex min-w-0 items-baseline gap-1.5 font-body text-lead font-semibold whitespace-nowrap text-ink tabular-nums rail:text-big-sm",
     cardUnit: "text-body font-medium text-ink-2",
@@ -250,7 +253,8 @@ const styles = tv({
     cardLine:
       "min-w-0 line-clamp-2 font-body text-body text-ink-2 tabular-nums",
     line: "font-body text-prose text-ink-2",
-    off: "text-pen",
+    off: "text-pen-ink",
+    alerts: "grid gap-1.5 pt-1 pb-2",
     notices: "pt-9",
     sectionHead: "mb-3.5 flex flex-wrap items-center justify-between gap-2.5",
     h2: "m-0 font-body text-lead font-semibold text-ink",
@@ -291,14 +295,16 @@ const styles = tv({
     // The curve runs to the card's edges, along its foot.
     spark: "-mx-2 block h-4 w-auto justify-self-stretch",
     // Where the wind at Now was measured: quiet, on the card's label.
-    roSource: "font-normal",
+    roSource: "min-w-0 truncate font-normal",
     // The band names in a column of their own beside the hours, so no name
     // ever sits over an hour's figures. On a phone the hours run under the
     // column, the full width of the card, and the names fold away to the
     // left while the hours are moved on and come back as they are moved back
     // (`folded`); the hours start clear of the column (`NAMES_NARROW`).
     gbox: "relative grid grid-cols-graph-narrow rounded-surface bg-sunken on-card pb-1.5 wide:grid-cols-graph",
-    gl: "relative max-wide:pointer-events-none max-wide:z-2 max-wide:col-start-1 max-wide:row-start-2 max-wide:overflow-clip",
+    // Clipped on the left alone, where the names fold away on a phone: a
+    // glyph's word opens out to the right, over the hours.
+    gl: "relative z-2 max-wide:pointer-events-none max-wide:clip-start max-wide:col-start-1 max-wide:row-start-2",
     glSlide: [
       "h-full rounded-bl-surface border-0 border-r border-line bg-sunken",
       "transition-transform duration-fast motion-reduce:transition-none",
@@ -371,7 +377,7 @@ const styles = tv({
     // The key under the graph: its groups in a row, each a small heading
     // over its marks, every mark drawn at one size; two to a row on a phone.
     legend: [
-      "grid grid-cols-2 gap-x-6 gap-y-5 px-1 pt-5 font-body text-caption text-ink-2",
+      "grid grid-cols-2 gap-x-6 gap-y-5 px-1 pt-5 font-body text-label font-normal text-ink-2",
       "wide:flex wide:flex-wrap wide:gap-x-14 wide:px-4",
     ],
     kGroup: "grid min-w-0 content-start gap-2",
@@ -387,7 +393,7 @@ const styles = tv({
     // edge, so a column cut there reads as more to the right rather than as
     // the end of the card, and the hour stays put while the rest scrolls.
     // It is clipped, not hidden, so the hour can stick inside the scroller.
-    scroller: "-mr-4 overflow-x-auto wide:mr-0",
+    scroller: "-mr-4 overflow-x-auto max-wide:mask-fade-end wide:mr-0",
     scrolled: "w-max min-w-full pr-4 wide:pr-0",
     table:
       "w-full border-collapse overflow-clip rounded-surface bg-sunken on-card font-body text-body tabular-nums",
@@ -409,10 +415,8 @@ const styles = tv({
     // A phone's sheet of the model and the rows: three runs of rows, kept
     // apart by space.
     sheetPart: "grid gap-4",
-    // A row's name in the sheet, after the glyph the graph draws for it; a
-    // row with no glyph keeps the glyph's room, so the names stand in line.
+    // A row's name in the sheet, after the glyph the graph draws for it.
     sheetName: "inline-flex items-center gap-3",
-    sheetNoGlyph: "inline-block size-4.5 shrink-0",
     // The tide switch, small, over the picture's corner.
     tideSwitch: "absolute top-2 left-2 z-1 overflow-visible shadow-float",
     // A small switch of two short words never scrolls, so it does not clip:
@@ -422,13 +426,14 @@ const styles = tv({
     gd: "rounded-surface bg-sunken on-card p-4 wide:px-5",
     gdHead: "m-0 mb-1.5 font-body text-prose font-semibold text-ink",
     gdText: "m-0 font-body text-prose text-ink-2",
-    smallPrint: "grid gap-1 pt-8 font-body text-caption text-ink-muted",
+    smallPrint:
+      "grid gap-1.5 pt-8 font-body text-label leading-normal font-normal text-ink-muted",
   },
   variants: {
     // With a picture: the picture beside the cards; without, the cards in a
     // row across a wide page, sharing it however many there are.
     pictured: {
-      true: { hero: "wide:grid-cols-2" },
+      true: { hero: "wide:grid-cols-hero" },
       false: {
         cards: "rail:grid-flow-col rail:grid-cols-none rail:auto-cols-fr",
       },
@@ -444,9 +449,9 @@ const SHEET_NAMES: Partial<Record<SpotRowKey, string>> = {
 /**
  * Each row's glyph beside its name on its switch (a chip over a desktop's
  * graph, a row of the phone's sheet), the glyph the graph's column draws for
- * it. The swells have none: their name stands alone.
+ * it.
  */
-const ROW_GLYPH: Partial<Record<SpotRowKey, Reading>> = {
+const ROW_GLYPH: Record<SpotRowKey, Reading> = {
   stars: "stars",
   dir: "direction",
   models: "models",
@@ -457,6 +462,7 @@ const ROW_GLYPH: Partial<Record<SpotRowKey, Reading>> = {
   wstars: "stars",
   wdir: "direction",
   wmodels: "models",
+  swells: "swells",
 };
 /** The models a rider reads, by name: the blend first, then each model. */
 const MODEL_NAMES = Object.fromEntries(
@@ -547,6 +553,11 @@ function useSpeed() {
   return {
     /** "16", or "F4" in Force. */
     say: (kn: number) => windSay(kn, units),
+    /** "11–21", or "F4–F5"; one figure where both ends read the same. */
+    range: (low: number, high: number) => {
+      const [a, b] = [windSay(low, units), windSay(high, units)];
+      return a === b ? a : `${a}–${b}`;
+    },
     /** The gust worth writing beside a wind, or null. */
     gust: (kn: number, gust: number | null) => gustShown(kn, gust, units),
     /** "kn", "mph"…; nothing in Force, whose figures say it. */
@@ -609,7 +620,9 @@ export function SpotReport({
   point = null,
   onRider,
   actions,
+  alerts,
   notices,
+  failed,
 }: {
   spot: RidingSpot;
   forecast: SpotForecast;
@@ -645,7 +658,15 @@ export function SpotReport({
    */
   onRider?: (rider: Rider) => void;
   actions?: React.ReactNode;
+  /**
+   * What changes whether to go at all: a warning or a notice that takes the
+   * stars. Over everything else.
+   */
+  alerts?: React.ReactNode;
+  /** The other warnings and notices, under the wind and the waves. */
   notices?: React.ReactNode;
+  /** What stands in place of the report where no wind came to show. */
+  failed?: React.ReactNode;
 }) {
   const s = styles();
   useClickLeavesNoRing();
@@ -955,7 +976,7 @@ export function SpotReport({
           key={key}
           pressed={rowsOn[key]}
           onClick={() => switchRow(key)}
-          icon={ROW_GLYPH[key] && <ReadingGlyph of={ROW_GLYPH[key]} />}
+          icon={<ReadingGlyph of={ROW_GLYPH[key]} />}
           data-row-switch={key}
         >
           {name}
@@ -981,11 +1002,7 @@ export function SpotReport({
             key={key}
             name={
               <span className={s.sheetName()}>
-                {ROW_GLYPH[key] ? (
-                  <ReadingGlyph of={ROW_GLYPH[key]} size={18} />
-                ) : (
-                  <span className={s.sheetNoGlyph()} />
-                )}
+                <ReadingGlyph of={ROW_GLYPH[key]} size={18} />
                 {full}
               </span>
             }
@@ -1128,20 +1145,34 @@ export function SpotReport({
       : "low";
   const tide = tidePicked ?? tideShown;
 
+  const head = (
+    <>
+      <section className={s.title()}>
+        <div className="grid min-w-0 gap-1">
+          <div className={s.lead()}>
+            <BackToFinder />
+            <h1 className={s.name()}>{spot.name}</h1>
+          </div>
+          {point && <PointLine point={point} />}
+        </div>
+        <div className={s.acts()}>{actions}</div>
+      </section>
+      {alerts && <div className={s.alerts()}>{alerts}</div>}
+    </>
+  );
+  if (failed)
+    return (
+      <main className={s.main()}>
+        {head}
+        {failed}
+      </main>
+    );
+
   return (
     <UnitsContext.Provider value={units}>
       <WaveUnitsContext.Provider value={waveUnits}>
         <main className={s.main()}>
-          <section className={s.title()}>
-            <div className="grid min-w-0 gap-1">
-              <div className={s.lead()}>
-                <BackToFinder />
-                <h1 className={s.name()}>{spot.name}</h1>
-              </div>
-              {point && <PointLine point={point} />}
-            </div>
-            <div className={s.acts()}>{actions}</div>
-          </section>
+          {head}
           <section className="pt-2" aria-labelledby="the-week">
             <h2 className="sr-only" id="the-week">
               The days ahead
@@ -1311,9 +1342,9 @@ export function SpotReport({
             )}
           </section>
 
-          {/* The warnings and notices come after the wind and the waves,
-              which are what a rider opens the page for; the hours they
-              touch already carry their marks. */}
+          {/* The notices that leave the stars alone come after the wind and
+              the waves, which are what a rider opens the page for; the ones
+              that take the stars are at the top (`alerts`). */}
           {notices && <div className={s.notices()}>{notices}</div>}
 
           {point ? (
@@ -1372,9 +1403,9 @@ export function SpotReport({
               out. All times are Irish time.
             </p>
             <p className="m-0" data-warnings-source>
-              Weather warnings: Met Éireann,{" "}
+              Weather warnings: Met Éireann (CC BY 4.0),{" "}
               <a
-                className={s.link({ className: "text-caption" })}
+                className={s.link({ className: "text-label" })}
                 href={MET_WARNINGS_PAGE}
               >
                 met.ie/warnings
@@ -1383,9 +1414,9 @@ export function SpotReport({
               <span data-water-quality-source>
                 {forecast.water_quality.status === "unavailable" &&
                   "We can't load the water quality notices right now, so check them yourself. "}
-                Water quality notices: the EPA,{" "}
+                Water quality notices: the EPA (CC BY 4.0),{" "}
                 <a
-                  className={s.link({ className: "text-caption" })}
+                  className={s.link({ className: "text-label" })}
                   href={BEACHES_PAGE}
                 >
                   beaches.ie
@@ -1414,22 +1445,24 @@ function PointLine({ point }: { point: ReportPoint }) {
   const s = styles();
   const nearest = point.nearby[0];
   return (
-    <p className={s.pointLine()} data-point-line>
-      Open water
+    <div className={s.pointLine()} data-point-line>
+      <span>Open water</span>
       {nearest && (
-        <>
-          {" · "}nearest spot{" "}
-          <a
-            className={s.link({ className: "text-prose" })}
-            href={spotHref(nearest.id)}
-            data-nearest-spot={nearest.id}
-          >
-            {nearest.name}
-          </a>
-          , {km(nearest.distance_km)} km
-        </>
+        <Button
+          variant="outline"
+          size="sm"
+          href={spotHref(nearest.id)}
+          data-nearest-spot={nearest.id}
+        >
+          <MapPin size={14} strokeWidth={1.75} aria-hidden="true" />
+          <span className="sr-only">Nearest spot: </span>
+          {nearest.name}
+          <span className="font-normal text-ink-muted">
+            {km(nearest.distance_km)} km
+          </span>
+        </Button>
       )}
-    </p>
+    </div>
   );
 }
 
@@ -1519,38 +1552,6 @@ function BackToFinder() {
 }
 
 /**
- * An hour's stars on a card: five pips in a row, as many lit as it has, in
- * the stars' pink or the wave stars' green, as the graph counts them.
- */
-function PipRow({ n, waves = false }: { n: number; waves?: boolean }) {
-  const lit = waves ? "fill-wave-stars-4" : "fill-stars-4";
-  return (
-    <svg
-      width={34}
-      height={11}
-      viewBox="0 0 34 11"
-      role="img"
-      aria-label={`${n} of 5 ${waves ? "wave stars" : "stars"}`}
-      className="shrink-0"
-      data-stars={waves ? undefined : n}
-      data-wave-stars={waves ? n : undefined}
-    >
-      {[0, 1, 2, 3, 4].map((k) => (
-        <rect
-          key={k}
-          x={k * 7}
-          y={0}
-          width={5}
-          height={11}
-          rx={1}
-          className={k < n ? lit : "fill-line"}
-        />
-      ))}
-    </svg>
-  );
-}
-
-/**
  * The next good window (`nextGoodWindow`): its best stars and its hours, a
  * tap taking the page's hour to its best; with none ahead, the next stars at
  * all, and with none of those, that there are none.
@@ -1568,7 +1569,7 @@ function NextWindow({
   const end = w ? clock(w.to) : "";
   const name = (
     <span className={s.nextName()}>
-      {!w || w.good ? "Next good time to go" : "Next time with stars"}
+      {!w || w.good ? "Next good time" : "Next time with stars"}
     </span>
   );
   if (!w)
@@ -1587,7 +1588,7 @@ function NextWindow({
     >
       {name}
       <span className={s.nextGo()}>
-        <PipRow n={w.stars} />
+        <Stars n={w.stars} />
         {dayNames(dublinDate(w.from), now).short} {clock(w.from)}–
         {end === "00:00" ? "24:00" : end}
         <ArrowRight size={15} aria-hidden="true" />
@@ -1694,7 +1695,7 @@ function HourCards({
   ) : row && !row.hour.daylight ? (
     <span>Dark</span>
   ) : (
-    <PipRow n={row?.rating?.stars ?? 0} />
+    <Stars n={row?.rating?.stars ?? 0} />
   );
   const tide = turns.length ? tideHeightAt(turns, at) : null;
   const trend = tide === null ? null : tideTrend(turns, at);
@@ -1714,11 +1715,10 @@ function HourCards({
       <div className={s.card()} data-card-wind>
         <div className={s.cardHead()}>
           <span className={s.cardName()} data-wind-label>
-            <ReadingGlyph of="wind" name="Wind" />
+            <GlyphName of="wind" />
             {measured && (
               <span className={s.roSource()} data-wind-source>
-                {" "}
-                · {pairedName(measured.paired)},{" "}
+                {pairedName(measured.paired)},{" "}
                 {measuredAt(measured.reading.time)}
               </span>
             )}
@@ -1782,10 +1782,10 @@ function HourCards({
         <div className={s.card()} data-card-waves>
           <div className={s.cardHead()}>
             <span className={s.cardName()}>
-              {hasWaves ? <ReadingGlyph of="waves" name="Waves" /> : "Water"}
+              {hasWaves ? <GlyphName of="waves" /> : "Water"}
             </span>
             {hasWaves && rated && waveRating && (
-              <PipRow n={waveRating.stars} waves />
+              <Stars n={waveRating.stars} waves />
             )}
           </div>
           <div
@@ -1842,7 +1842,7 @@ function HourCards({
         <div className={s.card()} data-card-tide>
           <div className={s.cardHead()}>
             <span className={s.cardName()}>
-              <ReadingGlyph of="tide" name="Tide" />
+              <GlyphName of="tide" />
             </span>
           </div>
           <div className={s.cardFigure()} data-card-figure="tide">
@@ -1867,7 +1867,7 @@ function HourCards({
       <div className={s.card()} data-card-weather>
         <div className={s.cardHead()}>
           <span className={s.cardName()}>
-            <ReadingGlyph of="sky" name="Weather" />
+            <GlyphName of="sky" name="Weather" />
           </span>
         </div>
         <div className={s.cardFigure()} data-card-figure="weather">
@@ -2027,7 +2027,7 @@ function DayButton({
         >
           {card.lo === null || card.hi === null
             ? "–"
-            : `${speed.say(card.lo)}–${speed.say(card.hi)}`}{" "}
+            : speed.range(card.lo, card.hi)}{" "}
           <span className={s.small()}>{speed.unit}</span>
         </span>
       </span>
@@ -4202,7 +4202,11 @@ function BandNames({
             <div style={{ paddingTop: middle - 8 - y }}>
               {glyph ? (
                 <span className={s.glGlyph()} data-band-name={name}>
-                  <ReadingGlyph of={glyph} name={name} />
+                  <GlyphName
+                    of={glyph}
+                    name={name}
+                    className="pointer-events-auto"
+                  />
                 </span>
               ) : (
                 <span className={s.glName()} data-band-name={name}>
@@ -4300,7 +4304,7 @@ function KeyItem({
     <li className={s.kItem()} {...data}>
       {glyph ? (
         <span className={s.kGlyph()}>
-          <ReadingGlyph of={glyph} size={14} />
+          <ReadingGlyph of={glyph} />
         </span>
       ) : (
         <svg
@@ -5758,9 +5762,7 @@ function HourTable({
                     </td>
                     {rated && (
                       <td className={s.td({ className: s.narrow() })}>
-                        {w
-                          ? `${speed.say(w.min_kn)}–${speed.say(w.max_kn)}`
-                          : "–"}
+                        {w ? speed.range(w.min_kn, w.max_kn) : "–"}
                       </td>
                     )}
                     <td className={s.td()} data-face-cell>

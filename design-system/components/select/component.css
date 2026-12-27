@@ -72,7 +72,6 @@
 .wf-select:has([aria-invalid="true"]),
 .wf-field--invalid .wf-select {
   border-color: var(--sem-color-warn);
-  background: var(--sem-color-warn-ground);
 }
 
 .wf-select:has(:disabled) {

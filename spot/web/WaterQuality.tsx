@@ -35,9 +35,12 @@ export function restrictionShort(item: Pick<WaterItem, "restriction">) {
  */
 export function WaterNotices({
   water,
+  id,
   folded,
 }: {
   water: WaterAnswer;
+  /** The list's own id: "more" names it. */
+  id: string;
   folded?: ReadonlySet<string>;
 }) {
   const s = noticeListStyles();
@@ -45,7 +48,7 @@ export function WaterNotices({
   return (
     <ul
       className={s.list()}
-      id="water-quality"
+      id={id}
       data-water-quality
       hidden={water.items.every((item) => folded?.has(`n:${item.id}`))}
     >

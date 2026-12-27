@@ -1,6 +1,6 @@
 # Pager
 
-Previous and next through a long list, with the page in view between them
+Previous and next through a long list, with its pages between them
 (`ui/Pager.tsx`, `pagerStyles`). Its buttons are the Button component's small
 outlined ones.
 
@@ -9,8 +9,10 @@ outlined ones.
 - Container: `.wf-pager`, a `nav` labelled "Pages", a centred row
   `sem.space.x3` apart, `sem.space.x2` above.
 - Previous: `.wf-button.wf-button--sm`, a 16px left chevron before its words.
-- Status: `.wf-pager__status`, "Page 2 of 7" in Inter at
-  `sem.font.size.caption`, tabular, `sem.color.ink-muted`.
+- Pages: `.wf-pager__pages`, small icon-sized buttons, tabular: the first,
+  the last, the one in view and its neighbours. The one in view is soft, the
+  rest quiet.
+- Gap: `.wf-pager__gap`, "…", for two pages or more left out.
 - Next: the same button, a 16px right chevron after its words.
 
 ## Variants
@@ -32,8 +34,10 @@ outlined ones.
 
 ## Accessibility
 
-- A `nav` with `aria-label="Pages"`; the status carries `aria-current="page"`.
+- A `nav` with `aria-label="Pages"`; the page in view carries
+  `aria-current="page"`, and "Page 2 of 7" is said as it changes.
 - The chevrons are `aria-hidden`; the words name the buttons.
 - Disabled ends are real `disabled` buttons, skipped by the tab order; on a
   coarse pointer each button is at least `sem.size.touch` tall.
-- Contrast: the status 5.2:1 (light) and 6.1:1 (dark).
+- Each page is named "Page 3", not a bare figure. On a phone Previous and
+  Next are their chevrons, with the words kept for a screen reader.

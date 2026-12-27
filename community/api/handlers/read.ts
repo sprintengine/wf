@@ -46,7 +46,7 @@ function windowOf(params: URLSearchParams): MessageWindow {
 }
 
 /** Named field by field: contact details and the rest of the row stay where they are. */
-const profileOf = (user: User): MemberProfile => ({
+const profileOf = (user: User, messages: number): MemberProfile => ({
   id: user.id,
   handle: user.handle,
   displayName: user.displayName,
@@ -55,6 +55,7 @@ const profileOf = (user: User): MemberProfile => ({
   county: user.county,
   bio: user.bio,
   joinedAt: user.createdAt,
+  messages,
 });
 
 export function readRoutes(r: Router, deps: CommunityDeps) {
@@ -161,7 +162,7 @@ export function readRoutes(r: Router, deps: CommunityDeps) {
         : null;
     if (!user) fail(404, "not_found", "There is no such member.");
     const view: MemberView = {
-      member: profileOf(user),
+      member: profileOf(user, await repo.countMessagesBy(user.id)),
       threads: await repo.listThreads(
         {
           authorId: user.id,

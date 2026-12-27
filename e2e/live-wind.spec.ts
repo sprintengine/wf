@@ -59,7 +59,7 @@ async function openHome(page: Page, ids = ["brandon", "dollymount", "keel"]) {
 test.describe("beside the list", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  test("each card in view is a pill in its stars' colour with its wind, in place of a ring, and keeps its hover and click", async ({
+  test("each card in view is a pill with its stars, its name and its wind, in place of a ring, and keeps its hover and click", async ({
     page,
   }) => {
     await openHome(page);
@@ -68,7 +68,7 @@ test.describe("beside the list", () => {
       0,
       { timeout: 30000 },
     );
-    // Each pill's fill, by its stars at the hour (s0 to s5, or dark).
+    // Each pill's disc, by its stars at the hour (s0 to s5, or dark).
     const fills = new Map<string, Set<string>>();
     for (const light of await pills(page).all()) {
       await expect(light.locator(".lt-pill")).toBeVisible();
@@ -81,26 +81,32 @@ test.describe("beside the list", () => {
         "transform",
         /^rotate\(-?\d+\)$/,
       );
-      // A pill, wider than it is tall, and 26 px tall at this zoom or 22 further out.
+      // A pill, wider than it is tall, and 32 px tall at this zoom or 28 further out.
       const box = (await light.boundingBox())!;
       expect(box.width).toBeGreaterThan(box.height);
-      expect([22, 26]).toContain(Math.round(box.height));
+      expect([28, 32]).toContain(Math.round(box.height));
       const level =
         (await light.getAttribute("class"))!.match(/\b(s[0-5]|dark)\b/)?.[1] ??
         "";
       const fill = await light
-        .locator(".lt-pill")
-        .evaluate((el) => getComputedStyle(el).backgroundColor);
+        .locator(".lt-disc")
+        .evaluateAll((els) =>
+          els.map((el) => getComputedStyle(el).backgroundColor).join(),
+        );
       fills.set(level, (fills.get(level) ?? new Set()).add(fill));
     }
-    // One fill for each number of stars: the stars' colour, not the neutral
-    // dark, where it has stars (src/map.css `.lt-tint`).
+    // One colour of disc for each number of stars, grey with none, and no
+    // disc after dark (src/map.css `.lt-disc`).
     for (const [level, fill] of fills) {
       expect(fill.size).toBe(1);
-      if (/^s[1-5]$/.test(level))
-        expect([...fill][0]).not.toBe("rgb(12, 12, 14)");
-      else expect([...fill][0]).toBe("rgb(12, 12, 14)");
+      if (level === "dark") expect([...fill][0]).toBe("");
+      else if (level === "s0") expect([...fill][0]).toBe("rgb(74, 74, 85)");
+      else expect([...fill][0]).toMatch(/^rgb/);
     }
+    const discs = [...fills].filter(([level]) => level !== "dark");
+    expect(new Set(discs.map(([, fill]) => [...fill][0])).size).toBe(
+      discs.length,
+    );
     // A card under the pointer lights its pill; a pill pressed opens its spot.
     await cards(page).filter({ hasText: "Keel Beach" }).hover();
     await expect(page.locator('.spot-marker[data-spot-id="keel"]')).toHaveClass(

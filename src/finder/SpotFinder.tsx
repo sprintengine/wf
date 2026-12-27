@@ -1,8 +1,9 @@
 /**
  * The spot finder, the home page at /: where is good for this rider, on one
  * day at a time. The spots as cards: each the place from above with the ride
- * rose on it, and the day hour by hour from first light to last as four bars,
- * the wind, the waves, the sky and the stars (src/finder/SpotCard.tsx).
+ * rose on it, its best stars on the day and the hours that have them, the
+ * day's wind as one large bar, and the waves, the tide and the weather in a
+ * line of words (src/finder/SpotCard.tsx).
  *
  * Over the cards, one row: ‹ Today ›, a heart and a filter button. The day
  * steps through today and the five days after it (src/finder/DaySteps.tsx). It
@@ -200,8 +201,6 @@ export interface FinderProps {
   rider: Rider;
   units: Units;
   waveUnits: WaveUnits;
-  reducedMotion: boolean;
-  phone: boolean;
   /**
    * The places the finder lists, which it needs rated, and which list (the
    * tab), so the chart beside it is fitted again when the list is another:
@@ -287,8 +286,6 @@ export default function SpotFinder(props: FinderProps) {
     rider,
     units,
     waveUnits,
-    reducedMotion,
-    phone,
     onWant,
     beside = false,
     mapped = false,
@@ -782,8 +779,6 @@ export default function SpotFinder(props: FinderProps) {
                         units={units}
                         waveUnits={waveUnits}
                         starred={starred.includes(item.spot.id)}
-                        phone={phone}
-                        reducedMotion={reducedMotion}
                         onToggleStar={() => onToggleStar(item.spot.id)}
                         onPick={(time) => setPicked(pickHour(time, standing))}
                         best={item.best}

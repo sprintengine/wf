@@ -891,6 +891,7 @@
      for each. An offshore arrow is the pen's red, a step deeper on the light
      pill. */
   --map-pill: #0c0c0e;
+  --map-pill-none: #4a4a55;
   --map-pill-edge: #6b6b74;
   --map-pill-ink: #f2f2f4;
   --map-pill-ink-2: #c9c9cf;
@@ -999,10 +1000,8 @@
   --color-night: color-mix(in srgb, var(--color-ink) 4.5%, transparent);
   --color-night-hatch: color-mix(in srgb, var(--color-ink) 6%, transparent);
   --color-night-ground: color-mix(in srgb, var(--color-ink) 4.5%, var(--color-sunken));
-  /* The Spot finder's card: its picture, then its name and its two bars. */
-  --grid-template-columns-card: 104px minmax(0, 1fr);
-  /* Its bars, each after its glyph. */
-  --grid-template-columns-bars: 16px minmax(0, 1fr);
+  /* The Spot finder's card: its picture, then its name and its best hours. */
+  --grid-template-columns-card: 84px minmax(0, 1fr);
   --container-list: 400px;
   --breakpoint-xwide: 93.75rem;
 }

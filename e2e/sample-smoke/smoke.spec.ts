@@ -97,7 +97,7 @@ async function finderReads(page: Page, count: number) {
     )
     .toBe(true);
   // The heart on, the favourites; today, over the cards, and each card the
-  // day hour by hour in four rows, the wind's a figure every three hours.
+  // day's wind in blocks of three hours.
   await expect(
     page
       .locator("[data-finder-list]")
@@ -105,8 +105,9 @@ async function finderReads(page: Page, count: number) {
   ).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("[data-finder-day]")).toContainText("Today");
   const brandon = cards(page).filter({ hasText: "Brandon Bay" });
-  await expect(brandon.locator("[data-bar]")).toHaveCount(4);
-  await expect(brandon.locator('[data-bar="wind"] b').first()).toHaveText(/\d/);
+  await expect(
+    brandon.locator('[data-bar="wind"] [data-block]').first(),
+  ).toHaveText(/\d/);
 }
 
 /**

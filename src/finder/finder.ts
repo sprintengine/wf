@@ -444,6 +444,66 @@ export function everyThird(
   });
 }
 
+/** A stretch of a day's row that a card draws as one block. */
+export interface DayBlock {
+  /** The hour it is written at, whose reading it says. */
+  hour: RowHour;
+  /** From the first of its hours to the end of its last. */
+  from: number;
+  to: number;
+}
+
+/**
+ * A day's row in blocks, one from each hour it is written at (`everyThird`)
+ * to the next, the hours before the first with the first.
+ */
+export function dayBlocks(hours: readonly RowHour[]): DayBlock[] {
+  const marked = everyThird(hours);
+  const starts = hours.flatMap((_, i) => (marked[i] ? [i] : []));
+  return starts.map((at, k) => ({
+    hour: hours[at],
+    from: hours[k === 0 ? 0 : at].time,
+    to: hours[starts[k + 1]]?.time ?? hours[hours.length - 1].time + HOUR,
+  }));
+}
+
+/** The hours a card gives beside its stars. */
+export interface GoodHours {
+  stars: number;
+  from: number;
+  to: number;
+}
+
+/**
+ * A day's most stars and the longest run of hours that has them, the first of
+ * them on a tie; today, from the hour now on, as `bestStars` counts them. Null
+ * with no stars on the day.
+ */
+export function goodHours(
+  day: DayRow,
+  row: readonly (PlaceHour | null | undefined)[],
+  now: number,
+): GoodHours | null {
+  const current = hourOf(now);
+  const stars = day.hours.map((h) =>
+    h.at === null || h.time < current ? 0 : (starsAt(row[h.at]) ?? 0),
+  );
+  const most = Math.max(0, ...stars);
+  if (!most) return null;
+  let best: GoodHours | null = null;
+  let run: GoodHours | null = null;
+  day.hours.forEach((h, i) => {
+    if (stars[i] !== most) {
+      run = null;
+      return;
+    }
+    const to = day.hours[i + 1]?.time ?? h.time + HOUR;
+    run = { stars: most, from: run?.from ?? h.time, to };
+    if (!best || run.to - run.from > best.to - best.from) best = run;
+  });
+  return best;
+}
+
 /** Today at a place: its row of hours (`dayRow`). */
 export const todayRow = (
   strip: readonly Pick<StripColumn, "time">[],

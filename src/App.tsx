@@ -61,13 +61,16 @@ import { useWaves, useWavesPublished } from "./useWaves";
 import type { WaveFrameModel } from "../force5/src/waveFrames";
 import type { LightState, PillMode } from "../force5/src/lights";
 import { PHONE_GAP } from "../force5/src/pillBest";
-import SpotPeek from "./SpotPeek";
 import {
   pillContent,
   pillFigure,
   type PillReading,
 } from "../force5/src/pillContent";
-import { useReadings, type Readings } from "./finder/useReadings";
+import {
+  NO_READINGS as NOTHING_READ,
+  useReadings,
+  type Readings,
+} from "./finder/useReadings";
 import { speedWords } from "../force5/src/units";
 import { rideWedge } from "../force5/src/rideWedge";
 import { parseWindLayers, type WindLayers } from "../force5/src/windLayer";
@@ -200,6 +203,8 @@ const AccountRider = lazy(() => import("../shared/web/AccountRider"));
 const SpotFinder = lazy(() =>
   import("./finder/SpotFinder").then((m) => ({ default: memo(m.default) })),
 );
+// A phone's card for the spot tapped, the finder's own.
+const SpotPeek = lazy(() => import("./SpotPeek"));
 // The chart itself, and MapLibre with it: a chunk of its own, so the list
 // on the home page is drawn before the map is downloaded and read. An
 // address that opens on the full chart asks for it at once.
@@ -742,6 +747,8 @@ export default function App() {
     dockRoomRef.current = px;
     setDockRoom(px);
   }, []);
+  /** The room a phone's card for a spot takes over the dock (src/SpotPeek.tsx). */
+  const [peekRoom, setPeekRoom] = useState(0);
   const [clockNow, setClockNow] = useState(() => Date.now());
   const modelRequest = useRef<AbortController | null>(null);
   const [pendingModel, setPendingModel] = useState<ModelId | null>(null);
@@ -2249,7 +2256,7 @@ export default function App() {
   };
   /**
    * A light pressed on the finder's map under the width for the list beside
-   * it: the first tap turns its pill light and opens its peek above the
+   * it: the first tap turns its pill light and opens its card above the
    * dock, the second opens the spot.
    */
   const pressOnPhoneMap = (spot: Spot) => {
@@ -2779,6 +2786,23 @@ export default function App() {
     }, 150);
     return () => window.clearInterval(timer);
   }, [peekId, split, page]);
+  // The spot whose card opens over the phone's map kept in sight above it:
+  // the map moved up by what the card would hide, once it is at rest.
+  useEffect(() => {
+    const map = controls.current?.map;
+    const spot = peekId && !split ? spotById.get(peekId) : undefined;
+    if (!map || !spot || !peekRoom) return;
+    const lift = () => {
+      const { y } = map.project([spot.lon, spot.lat]);
+      const foot =
+        map.getContainer().clientHeight - dockRoomRef.current - peekRoom - 40;
+      if (y > foot)
+        map.panBy([0, y - foot], { duration: reducedMotion ? 0 : 300 });
+    };
+    if (!map.isMoving()) return lift();
+    void map.once("moveend", lift);
+    return () => void map.off("moveend", lift);
+  }, [peekId, split, peekRoom > 0]);
   // The peek and the found spot let go where they no longer mean anything.
   // A window narrowed from the list beside the map stays on the list.
   const splitWas = useRef(split);
@@ -3005,6 +3029,9 @@ export default function App() {
       setFinderPicked(time);
     });
   };
+  /** An hour picked on the card over a phone's map: the strip's own. */
+  const pickFinderHour = (time: number) =>
+    pickFinderStop(nearestIndex(finderStops, time));
   /** The finder's map dock: its field's chips and legend, and its hours. */
   const mapDock = (side?: React.ReactNode) => (
     <MapDock
@@ -3108,44 +3135,34 @@ export default function App() {
         : null,
     [riderAt, locatePresses, nearClosed, spots],
   );
-  /** A spot as its peek shows it, at the hour the map is at. */
-  const peekOf = (spot: Spot, onClose: () => void) => {
-    const hour = hours.get(spot.id)?.[lightAt];
-    const read = finderReadings.get(spot.id) ?? peekReadings.get(spot.id);
-    return (
+  /** A spot's card over the phone's map, at the hour the map is at. */
+  const peekOf = (spot: Spot) => (
+    <Suspense fallback={null}>
       <SpotPeek
+        key={spot.id}
         spot={spot}
-        hour={hour}
-        reading={pillReading(hour, read, lightAt, spot.facing ?? null)}
-        tides={read?.tides ?? []}
-        time={lightColumn ? lightColumn.time : null}
+        row={hours.get(spot.id)}
+        strip={strip}
+        readings={
+          finderReadings.get(spot.id) ??
+          peekReadings.get(spot.id) ??
+          NOTHING_READ
+        }
+        picked={finderPicked}
+        shown={lightColumn?.time ?? clockNow}
+        roseAt={lightColumn ? lightAt : null}
+        now={clockNow}
+        rider={rider}
         units={prefs.units}
         waveUnits={prefs.waveUnits}
-        href={lightLink(spot)}
-        room={peekRoom}
-        onClose={onClose}
+        starred={starred.includes(spot.id)}
+        onToggleStar={() => onToggleStar(spot.id)}
+        onPick={pickFinderHour}
+        onRoom={setPeekRoom}
+        onClose={() => setPeekId(null)}
       />
-    );
-  };
-  /**
-   * Where a phone's peek may stand: under the controls along the top of the
-   * map, over the dock at its foot, and clear of the round buttons over the
-   * dock's right end.
-   */
-  const peekRoom = () => {
-    const box = (selector: string) =>
-      document.querySelector(selector)?.getBoundingClientRect();
-    const tools = box("[data-chart-tools]");
-    const dock = box(".narrow-foot .map-dock");
-    const side = box(".narrow-foot .md-side");
-    return {
-      left: 8,
-      right: window.innerWidth - 8,
-      top: (tools?.bottom ?? 0) + 8,
-      bottom: (dock?.top ?? window.innerHeight) - 8,
-      avoid: side ? [side] : [],
-    };
-  };
+    </Suspense>
+  );
   const peekSpot = narrow && peekId ? spotById.get(peekId) : undefined;
   const skipTo = (event: React.MouseEvent) => {
     event.preventDefault();
@@ -3236,8 +3253,6 @@ export default function App() {
                   rider={rider}
                   units={prefs.units}
                   waveUnits={prefs.waveUnits}
-                  reducedMotion={reducedMotion}
-                  phone={phone}
                   onWant={onWant}
                   beside={split}
                   mapped={!split}
@@ -3384,7 +3399,7 @@ export default function App() {
                     // Under the width for the list, over the switch above it too.
                     bottomInset={
                       narrow
-                        ? dockRoom + 48
+                        ? dockRoom + 48 + peekRoom
                         : Math.max(barShown ? dockHeight : 0, dockRoom)
                     }
                     phone={phone}
@@ -3607,11 +3622,14 @@ export default function App() {
             <div
               className="narrow-foot"
               data-narrow-foot={narrowList ? "list" : "map"}
-              style={{ "--nf-room": `${dockRoom}px` } as React.CSSProperties}
+              style={
+                {
+                  "--nf-room": `${dockRoom}px`,
+                  "--nf-peek": `${peekRoom}px`,
+                } as React.CSSProperties
+              }
             >
-              {!narrowList &&
-                peekSpot &&
-                peekOf(peekSpot, () => setPeekId(null))}
+              {!narrowList && peekSpot && peekOf(peekSpot)}
               {!narrowList && nearYou && !peekSpot && (
                 <div className="sb-place near-you" role="status" data-near-you>
                   <Link href={lightLink(nearYou.spot)}>

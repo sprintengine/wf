@@ -179,14 +179,16 @@ test("at the whole country, Dublin close in and Sligo: a pill for each card in v
   await expect(page.locator(".spot-marker.lt-bead")).toHaveCount(
     149 - whole.pills.length,
   );
-  // With Wind on, a first visit's: the wind's arrow, the wind and its unit,
-  // and no sky.
+  // With Wind on, a first visit's: the spot's stars and name, the wind's
+  // arrow, the wind and its unit, and no sky.
   for (const pill of await pills(page).all()) {
     await expect(pill.locator(".lt-kn")).toHaveText(/^\d+$/);
     await expect(pill.locator(".lt-u")).toHaveText("kn");
+    await expect(pill.locator(".lt-disc")).toHaveText(/^[0-5]$/);
+    await expect(pill.locator(".lt-name")).toHaveText(/\S/);
   }
   await expect(page.locator(".spot-marker.lt-pilled .lt-sky")).toHaveCount(0);
-  // No spot's name stands on the map.
+  // A bead has no name: only a pill says its spot's.
   await expect(page.locator(".spot-marker .lt-lab:visible")).toHaveCount(0);
 
   await closeIn(page, "dollymount", 3);
@@ -210,14 +212,13 @@ test("the pills say what the map shows: the wind on a first visit, the sky and t
   await country(page);
   await pillsAreTheCardsInView(page);
   const first = pills(page).first();
-  // Wind, a first visit's: the arrow, the wind with its unit and the gust
-  // raised, no sky.
+  // Wind, a first visit's: the arrow and the wind with its unit, no sky.
   await expect(fieldsButton(page)).toHaveAttribute("data-map-fold", "wind");
   await expect(first.locator(".lt-u")).toHaveText("kn");
   await expect(first.locator(".lt-sky")).toHaveCount(0);
   await expect(first.locator(".lt-pa")).toHaveCount(1);
   await expect(first.locator(".lt-kn")).toHaveText(/^\d+$/);
-  // Filled in its stars' colour, not the neutral dark (src/map.css).
+  // Its stars' disc in their colour, not the neutral dark (src/map.css).
   await expect(first).toHaveClass(/\bs[1-5]\b.*\blt-tint\b/);
   const neutral = await page.evaluate(() => {
     const probe = document.createElement("div");
@@ -230,15 +231,15 @@ test("the pills say what the map shows: the wind on a first visit, the sky and t
   await expect
     .poll(() =>
       first
-        .locator(".lt-pill")
+        .locator(".lt-disc")
         .evaluate((el) => getComputedStyle(el).backgroundColor),
     )
     .not.toBe(neutral);
   await rest(page);
   await pillsAreTheCardsInView(page);
-  // Weather: the sky first, beside the air's temperature.
+  // Weather: the sky after the name, beside the air's temperature.
   await setField(page, "Weather", true);
-  await expect(first.locator(".lt-pill > :first-child")).toHaveClass(/lt-sky/);
+  await expect(first.locator(".lt-name + .lt-sky")).toHaveCount(1);
   await expect(first.locator(".lt-kn")).toHaveText(/^-?\d+°$/);
   await expect(first.locator(".lt-pa")).toHaveCount(0);
   await rest(page);
@@ -295,7 +296,7 @@ for (const theme of ["dark", "light"] as const)
     const ids = await pills(page).evaluateAll((els) =>
       els.map((el) => (el as HTMLElement).dataset.spotId!),
     );
-    // Each in its stars' colour, or the neutral dark with none; never light.
+    // Each the neutral dark; never light.
     const rest: Record<string, string> = {};
     for (const id of ids) {
       rest[id] = await fill(id);

@@ -15,11 +15,13 @@ import {
   cardDates,
   chooseCards,
   columnsByTime,
+  dayBlocks,
   dayLight,
   dayOpening,
   dayRow,
   distanceKm,
   everyThird,
+  goodHours,
   listFor,
   middayColumn,
   nearSpots,
@@ -267,6 +269,51 @@ describe("today's row of hours", () => {
     const row = todayRow(strip, DUBLIN, now)!;
     expect(row.hours[0].at).toBeNull();
     expect(row.hours.find((h) => irishHour(h.time) === 10)!.at).toBe(0);
+  });
+});
+
+describe("a card's day", () => {
+  // Sunday 25 October 2026, 07:00 Irish (and UTC) time; light 07:15 to 17:10.
+  const now = Date.parse("2026-10-25T07:00:00Z");
+  const start = Date.parse("2026-10-25T00:00:00Z");
+  const strip = stripColumns(
+    Array.from({ length: 48 }, (_, i) => ({
+      validTime: new Date(start + i * HOUR).toISOString(),
+      model: "x",
+    })),
+    now,
+  );
+  const day = dayRow(strip, DUBLIN, "2026-10-25", now)!;
+  const rated = (stars: Record<number, number>) =>
+    strip.map((c) => hour(stars[irishHour(c.time)] ?? 0));
+
+  it("draws the wind in blocks of three hours that leave no hour out", () => {
+    const blocks = dayBlocks(day.hours);
+    expect(blocks.map((b) => irishHour(b.hour.time) % 3)).toEqual(
+      blocks.map(() => 0),
+    );
+    expect(blocks[0].from).toBe(day.hours[0].time);
+    blocks.slice(1).forEach((b, i) => expect(b.from).toBe(blocks[i].to));
+    expect(blocks.at(-1)!.to).toBe(day.hours.at(-1)!.time + HOUR);
+    expect(dayBlocks([])).toEqual([]);
+  });
+
+  it("gives the longest run of the day's most stars", () => {
+    const good = goodHours(
+      day,
+      rated({ 9: 4, 10: 3, 12: 4, 13: 4, 14: 4, 15: 2 }),
+      now,
+    )!;
+    expect(good.stars).toBe(4);
+    expect([good.from, good.to].map(irishHour)).toEqual([12, 15]);
+  });
+
+  it("has none with no stars, and none that are over", () => {
+    expect(goodHours(day, rated({}), now)).toBeNull();
+    const noon = Date.parse("2026-10-25T12:00:00Z");
+    expect(goodHours(day, rated({ 9: 5, 10: 5 }), noon)).toBeNull();
+    const rest = goodHours(day, rated({ 11: 3, 12: 3, 13: 3 }), noon)!;
+    expect([rest.from, rest.to].map(irishHour)).toEqual([12, 14]);
   });
 });
 

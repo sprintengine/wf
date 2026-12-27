@@ -1,25 +1,29 @@
 /**
- * A place on the spot finder, a row: its picture from above, small and
- * square, with the ride rose on it; beside it the name and county with the
- * heart a rider keeps it by, and the day shown (today, or the day stepped to)
- * hour by hour as four bars, the wind, the waves, the sky and the stars
- * (`DayBars`), whatever the map beside the list shows.
+ * A place on the spot finder: its picture from above, small and square, with
+ * the ride rose on it; beside it the name, the county, its best stars on the
+ * day shown and the hours that have them, with the heart a rider keeps it by.
+ * Under them the day's wind as one large bar, three hours to a block, each its
+ * speed in the wind's own colour (`WindBar`), and a line of words for the
+ * waves, the tide's next turn and the weather at the hour shown.
  *
  * Pressing the card, its picture too, opens the place's own page (the
  * owner's ruling of 2026-11-02: the chart is a button away in the top bar);
- * only the star and the bars, which pick an hour, do anything else.
+ * only the heart and the bar, which picks an hour, do anything else.
  *
  * The picture is the spot page's own, cut from the chart's satellite
  * composites (spot/web/satellite.ts), loaded lazily as the card scrolls in;
  * the rose is the loupe's (force5/src/focus.ts), at the loupe's distance,
  * for the hour picked on the day's row, or the hour the day stands at.
+ *
+ * The same card stands over a phone's map for the spot tapped there
+ * (src/SpotPeek.tsx).
  */
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Heart } from "lucide-react";
 import { faintRose, loupeRose, roseScale } from "../../force5/src/focus";
 import { Loupe } from "../../shared/web/Loupe";
 import { useSize } from "../../shared/web/useSize";
-import { speedShort, unitLabel, waveFigure } from "../../force5/src/units";
+import { speedShort, unitLabel } from "../../force5/src/units";
 import {
   measuredAt,
   pairedName,
@@ -27,17 +31,19 @@ import {
   type WindReading,
 } from "../../force5/src/windObs";
 import { windCss } from "../../force5/src/windCss";
-import { seaFace } from "../../force5/src/waveFace";
-import { GlyphName } from "../../shared/web/GlyphName";
+import { faceFigure, seaFace } from "../../force5/src/waveFace";
+import { ChartGlyph } from "../../shared/web/ChartGlyph";
+import { skyGlyph } from "../../shared/web/glyphSet";
 import { ReadingGlyph } from "../../shared/web/readingGlyphs";
-import { waveStars } from "../../force5/src/waveStars";
 import { spotHref } from "../../force5/src/siteNav";
 import type { Rider } from "../../force5/src/stars";
 import type { Units, WaveUnits } from "../../force5/src/units";
 import type { Spot } from "../../force5/src/weather";
 import { Button } from "../../ui/Button";
-import { Tag } from "../../ui/Tag";
+import { Pressable } from "../../ui/Pressable";
 import { Skeleton } from "../../ui/Skeleton";
+import { StarGlyphs } from "../../ui/StarGlyphs";
+import { Tag } from "../../ui/Tag";
 import { tv } from "../../ui/tv";
 import {
   inFrame,
@@ -48,16 +54,15 @@ import {
 } from "../../spot/web/satellite";
 import type { PlaceHour } from "../ratings";
 import { clock, type StripColumn } from "../strip";
-import { HOUR, everyThird, type Best, type DayRow } from "./finder";
+import { dayBlocks, goodHours, type Best, type DayRow } from "./finder";
 import type { Readings } from "./useReadings";
 
 export const cardStyles = tv({
   slots: {
-    // A row on a quiet card: the picture small and square, so the 10 m
-    // satellite stays sharp, beside the name and the day's wind, waves, sky
-    // and stars as four gradients.
+    // On a quiet card: the picture small and square, so the 10 m satellite
+    // stays sharp, beside the name and the day's best; the wind under both.
     card: [
-      "group/card relative grid min-w-0 cursor-pointer grid-cols-card gap-x-3.5 rounded-surface bg-sunken p-2.5",
+      "group/card relative grid min-w-0 cursor-pointer grid-cols-card gap-x-3.5 gap-y-3 rounded-surface bg-sunken p-3.5",
       "transition duration-fast motion-reduce:transition-none hover:inset-ring-1 hover:inset-ring-line-strong",
     ],
     pictureBox: "relative block w-full self-start",
@@ -65,52 +70,41 @@ export const cardStyles = tv({
     framed: "rounded-control",
     image: "absolute inset-0 block size-full object-cover",
     at: "pointer-events-none absolute right-1 bottom-1 px-1.5 py-0 text-eyebrow font-semibold",
-    km: "pointer-events-none absolute top-1.5 left-1.5 px-1.5 py-0 text-eyebrow font-semibold",
-    body: "flex min-w-0 flex-col gap-2",
-    head: "flex items-center gap-2",
-    names: "flex min-w-0 flex-1 flex-col",
-    // On the narrowest phones the name is set a size smaller, so a long
-    // place name keeps to its column; a word still wider than that breaks.
-    // ui-lint-allow: the theme has no breakpoint under a common phone's width.
-    name: "m-0 line-clamp-2 min-w-0 font-body text-prose wrap-break-word max-[360px]:text-body leading-tight font-semibold text-ink",
+    km: "pointer-events-none absolute top-1 left-1 px-1.5 py-0 text-eyebrow font-semibold",
+    head: "flex min-w-0 items-start gap-2",
+    names: "flex min-w-0 flex-1 flex-col gap-0.5",
+    name: "m-0 line-clamp-2 min-w-0 font-body text-lead leading-tight font-semibold wrap-break-word text-ink",
     nameLink:
       "rounded-control text-ink no-underline not-disabled:hover:text-chart-magenta",
     meta: "truncate font-body text-body text-ink-muted",
-    // The wind measured now at the nearest station, after the county: a
-    // small square of the readings' gold, the figures, and where.
-    measured: "mt-0.5 truncate font-body text-caption text-ink-2",
+    // The day's best stars, and the hours that have them.
+    best: "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 font-body text-body text-ink-muted",
+    bestHours: "font-semibold whitespace-nowrap text-ink tabular-nums",
+    // The wind measured now at the nearest station: a small square of the
+    // readings' gold, the figures, and where.
+    measured: "truncate font-body text-label text-ink-2",
     measuredMark:
       "mr-1.5 inline-block size-1.5 rounded-full bg-buoy align-middle",
     measuredFigure: "font-semibold text-ink tabular-nums",
-    star: "self-start",
-    // Each bar after its glyph, the one the spot page's graphs and the map's
-    // dock name it by, its word kept for a screen reader, and said under a pointer or a tap.
-    bars: "grid grid-cols-bars items-center gap-x-2.5 gap-y-1",
-    barName: "flex items-center",
-    // The wind, the waves and the sky each a bar with figures in it; the
-    // stars a thin one under them.
-    bar: "relative h-4.5 cursor-pointer rounded-full",
-    starsBar: "h-1.5",
-    // Water the open sea's waves do not reach: the row kept, empty.
-    noBar: "bg-line",
-    barNum:
-      "pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2 font-body text-label leading-none font-semibold text-photo-shade tabular-nums",
-    // A figure at either end of a bar, held inside it rather than centred
-    // over the rounded end.
-    barNumFirst: "left-1.5 translate-x-0",
-    barNumLast: "right-1.5 left-auto translate-x-0",
-    // A wave's figure on the deep end of the ramp, which is the light theme's
-    // high seas and the dark theme's flat ones.
-    barNumLight: "text-photo-line",
-    barNumDarkLight: "dark:text-photo-line",
-    barNumDarkShade: "dark:text-photo-shade",
-    // A notch over the bar, clear of the figures in it: ink for the hour now,
-    // magenta for the day's best on a day ahead.
-    tick: "pointer-events-none absolute -top-1 h-1 w-0.5 -translate-x-1/2 rounded-t-full",
-    tickNow: "bg-ink",
-    tickBest: "bg-chart-magenta",
-    hours: "relative h-4 font-body text-label font-normal text-ink-muted",
-    hour: "absolute -translate-x-1/2",
+    star: "-mt-1.5 -mr-1.5",
+    // The day's wind, a block for each three hours with its hour under it.
+    wind: "col-span-2 grid auto-cols-fr grid-flow-col gap-0.5",
+    block:
+      "group/block flex min-w-0 cursor-pointer flex-col items-stretch gap-1 text-center font-body",
+    speed: [
+      "flex h-9 items-center justify-center rounded-mark text-prose font-semibold text-wind-ink tabular-nums",
+      "group-first/block:rounded-l-control group-last/block:rounded-r-control",
+    ],
+    speedDeep: "text-wind-ink-deep",
+    speedNone: "bg-line text-ink-muted",
+    // The block the page's hour is in, ringed inside itself.
+    speedOn: "inset-ring-2 inset-ring-ink",
+    hour: "text-label text-ink-muted tabular-nums",
+    hourOn: "font-semibold text-ink",
+    // The waves, the tide and the weather, each its glyph and a figure.
+    line: "col-span-2 m-0 flex min-h-5 flex-wrap items-center gap-x-4 gap-y-1 font-body text-body text-ink-2 tabular-nums",
+    reading: "inline-flex items-center gap-1.5 whitespace-nowrap",
+    glyph: "shrink-0 text-ink-muted",
     // A card while the places are read: the shapes of its parts, each the
     // size the card's own will be, so nothing moves when it lands.
     ghostPicture: "aspect-square min-h-0 w-full",
@@ -118,8 +112,8 @@ export const cardStyles = tv({
     ghostWords: "m-0 font-body text-prose text-ink-muted",
     ghostMeta: "w-24",
     ghostStar: "size-control-sm shrink-0 pointer-coarse:size-touch",
-    ghostBar: "h-4.5 min-h-0 w-full rounded-full",
-    ghostThin: "h-1.5 min-h-0 w-full rounded-full",
+    ghostWind: "col-span-2 mb-4.5 h-9 min-h-0 w-full rounded-control",
+    ghostLine: "my-1 w-48 max-w-full",
   },
 });
 
@@ -276,12 +270,10 @@ export interface SpotCardProps {
   units: Units;
   waveUnits: WaveUnits;
   starred: boolean;
-  phone: boolean;
-  reducedMotion: boolean;
   onToggleStar: () => void;
   onPick: (time: number) => void;
-  /** Its best on the day shown, which put it where it is on the list. */
-  best: Best;
+  /** On the list, its best on the day shown, which put it where it is. */
+  best?: Best;
   /**
    * On today, its nearest weather station or buoy and the wind it measured
    * last, while fresh (force5/src/windObs.ts); else null.
@@ -311,6 +303,7 @@ export function SpotCard(props: SpotCardProps) {
   } = props;
   const s = cardStyles();
   const href = spotHref(spot.id);
+  const good = day && row ? goodHours(day, row, props.now) : null;
   const where = [spot.county ? `Co. ${spot.county}` : null]
     .filter(Boolean)
     .join(" · ");
@@ -318,8 +311,8 @@ export function SpotCard(props: SpotCardProps) {
     <article
       className={s.card()}
       data-spot-card={spot.id}
-      data-best={best.stars}
-      data-best-day={best.day ?? undefined}
+      data-best={best?.stars}
+      data-best-day={best?.day ?? undefined}
       aria-label={spot.name}
       onClick={(event) => {
         if ((event.target as Element).closest("button, a, [data-bar]")) return;
@@ -351,352 +344,234 @@ export function SpotCard(props: SpotCardProps) {
           )}
         </SpotPicture>
       </div>
-      <div className={s.body()}>
-        <div className={s.head()}>
-          <div className={s.names()}>
-            <h3 className={s.name()}>
-              <a className={s.nameLink()} href={href}>
-                {spot.name}
-              </a>
-            </h3>
-            {where && <span className={s.meta()}>{where}</span>}
-            {measured && (
-              <span
-                className={s.measured()}
-                data-card-measured={measured.paired.station.id}
-                title={`Measured at ${pairedName(measured.paired)}, ${measuredAt(measured.reading.time)}`}
-              >
-                <i className={s.measuredMark()} aria-hidden="true" />
-                Now{" "}
-                <b className={s.measuredFigure()}>
-                  {speedShort(measured.reading.windKn, units)}
-                  {measured.reading.gustKn !== null &&
-                    ` g${speedShort(measured.reading.gustKn, units)}`}
-                </b>
-                {units === "bft" ? "" : ` ${unitLabel(units)}`}
-                <span className="sr-only"> measured at</span>
-                <span aria-hidden="true"> · </span>
-                {pairedName(measured.paired)}
-              </span>
-            )}
-          </div>
-          <SaveToggle
-            spot={spot}
-            on={starred}
-            onToggle={onToggleStar}
-            className={s.star()}
-          />
+      <div className={s.head()}>
+        <div className={s.names()}>
+          <h3 className={s.name()}>
+            <a className={s.nameLink()} href={href}>
+              {spot.name}
+            </a>
+          </h3>
+          {where && <span className={s.meta()}>{where}</span>}
+          {day && row && (
+            <span className={s.best()} data-card-best>
+              {good ? (
+                <>
+                  <StarGlyphs stars={good.stars} size={14} rest="faint" />
+                  <span className={s.bestHours()}>
+                    {clock(good.from)}–{clock(good.to)}
+                  </span>
+                </>
+              ) : (
+                `No stars ${isToday ? "today" : "this day"}`
+              )}
+            </span>
+          )}
+          {measured && (
+            <span
+              className={s.measured()}
+              data-card-measured={measured.paired.station.id}
+              title={`Measured at ${pairedName(measured.paired)}, ${measuredAt(measured.reading.time)}`}
+            >
+              <i className={s.measuredMark()} aria-hidden="true" />
+              Now{" "}
+              <b className={s.measuredFigure()}>
+                {speedShort(measured.reading.windKn, units)}
+                {measured.reading.gustKn !== null &&
+                  ` g${speedShort(measured.reading.gustKn, units)}`}
+              </b>
+              {units === "bft" ? "" : ` ${unitLabel(units)}`}
+              <span className="sr-only"> measured at</span>
+              <span aria-hidden="true"> · </span>
+              {pairedName(measured.paired)}
+            </span>
+          )}
         </div>
-        {day && (
-          <DayBars
+        <SaveToggle
+          spot={spot}
+          on={starred}
+          onToggle={onToggleStar}
+          className={s.star()}
+        />
+      </div>
+      {day && (
+        <>
+          <WindBar
             day={day}
             row={row}
-            readings={props.readings}
             shown={shown}
-            isToday={isToday}
             units={units}
-            waveUnits={waveUnits}
-            facing={spot.facing ?? null}
             onPick={onPick}
           />
-        )}
-      </div>
+          <ReadingLine
+            readings={props.readings}
+            at={roseAt}
+            time={shown}
+            dark={roseAt !== null && row?.[roseAt]?.daylight === false}
+            facing={spot.facing ?? null}
+            waveUnits={waveUnits}
+          />
+        </>
+      )}
     </article>
   );
 }
 
-const STARS_CSS = [
-  "var(--color-line)",
-  "var(--color-stars-1)",
-  "var(--color-stars-2)",
-  "var(--color-stars-3)",
-  "var(--color-stars-4)",
-  "var(--color-stars-5)",
-];
-
-/** A value on a ramp of tokens, between the two stops either side of it. */
-function rampCss(stops: readonly (readonly [number, string])[], v: number) {
-  if (v <= stops[0][0]) return `var(${stops[0][1]})`;
-  for (let i = 1; i < stops.length; i++) {
-    const [to, name] = stops[i];
-    if (v > to) continue;
-    const [from, below] = stops[i - 1];
-    const share = Math.round(((v - from) / (to - from)) * 100);
-    return `color-mix(in oklab, var(${name}) ${share}%, var(${below}))`;
-  }
-  return `var(${stops[stops.length - 1][1]})`;
-}
-
-/** The waves' height ramp, metres (ui/theme.css `--color-waves-*`). */
-const WAVES: readonly (readonly [number, string])[] = [
-  [0, "--color-waves-m0"],
-  [0.5, "--color-waves-m05"],
-  [1, "--color-waves-m1"],
-  [2, "--color-waves-m2"],
-  [3, "--color-waves-m3"],
-  [5, "--color-waves-m5"],
-  [8, "--color-waves-m8"],
-];
-
-/** The sky by its cloud, per cent (ui/theme.css `--color-sky-*`). */
-const SKY: readonly (readonly [number, string])[] = [
-  [0, "--color-sky-c0"],
-  [30, "--color-sky-c30"],
-  [55, "--color-sky-c55"],
-  [78, "--color-sky-c78"],
-  [100, "--color-sky-c100"],
-];
-
-export const wavesCss = (metres: number) => rampCss(WAVES, metres);
-export const skyCss = (cloud: number) => rampCss(SKY, cloud);
+/** From this wind on, the ramp is deep enough for light figures. */
+const DEEP_KN = 43;
 
 /**
- * The rain in an hour as a strip under the sky: none under 0.1 mm, then the
- * weather's rain blue, stronger as it gets heavier (light under 0.5 mm,
- * moderate under 2 mm, then heavy).
+ * The day's wind as one bar, first light to last, a block for each three
+ * hours: its speed in the wind's own colour with the hour under it. The block
+ * that the page's hour is in is ringed; none is for an hour off either end
+ * (today after dark, or before first light). A press on a block picks its
+ * hour on every card; the arrow keys go from block to block.
  */
-export function rainCss(mm: number | null | undefined): string {
-  if (mm == null || mm < 0.1) return "transparent";
-  const share = mm < 0.5 ? 45 : mm < 2 ? 70 : 100;
-  return `color-mix(in srgb, var(--color-weather-rain) ${share}%, transparent)`;
-}
-
-/** How tall the rain's strip is, under the sky's bar. */
-const RAIN_STRIP = "4px";
-/** How tall the wave stars' strip is, under the waves' bar. */
-const WAVE_STARS_STRIP = "4px";
-
-/**
- * The wave stars as a strip under the waves' bar (force5/src/waveStars.ts):
- * nothing with none, then their green, pale to deep, one star to five.
- */
-export const waveStarsCss = (stars: number | null | undefined) =>
-  stars ? `var(--color-wave-stars-${Math.min(5, stars)})` : "transparent";
-
-/**
- * The day's hours, first light to last, as four bars: the wind in its own
- * colours with its speed every three hours; the sea's height in theirs, with
- * the wave's face on the beach every three hours (force5/src/waveFace.ts, the
- * middle of the face the pills give as a range) and the wave stars' green as
- * a strip along its foot, kept empty on water the open sea's waves do not
- * reach; the sky,
- * yellow for a clear sky to grey under cloud, with the air's temperature and
- * the rain as a blue strip along its foot; and the stars in theirs. A notch
- * marks the hour shown, where it is on the row: none for an hour off either
- * end (today after dark, or before first light), never the last hour standing
- * in for it. A press on any bar picks the hour under it, of this day's, on
- * every card.
- */
-function DayBars({
+function WindBar({
   day,
   row,
-  readings,
   shown,
-  isToday,
   units,
-  waveUnits,
-  facing,
   onPick,
 }: {
   day: DayRow;
   row: readonly PlaceHour[] | undefined;
-  readings: Readings;
   shown: number;
-  isToday: boolean;
   units: Units;
-  waveUnits: WaveUnits;
-  /** The beach's seaward bearing, for the wave stars. */
-  facing: number | null;
   onPick: (time: number) => void;
 }) {
   const s = cardStyles();
-  const hours = day.hours;
-  if (!hours.length) return null;
-  const n = hours.length;
-  const pos = (i: number) => `${(((i + 0.5) / n) * 100).toFixed(1)}%`;
-  const at = (i: number) => {
-    const k = hours[i].at;
-    return k === null ? null : (row?.[k] ?? null);
-  };
-  /** A reading at the row's `i`th hour, or null. */
-  const read = <T,>(values: readonly (T | null)[], i: number): T | null => {
-    const k = hours[i].at;
-    return k === null ? null : (values[k] ?? null);
-  };
-  const gradient = (colour: (i: number) => string) =>
-    `linear-gradient(90deg, ${hours.map((_, i) => `${colour(i)} ${pos(i)}`).join(", ")})`;
-  const wind = gradient((i) => {
-    const h = at(i);
-    return h?.windKn == null ? "var(--color-line)" : windCss(h.windKn);
-  });
-  const waves = gradient((i) => {
-    const sea = read(readings.sea, i);
-    return sea ? wavesCss(sea.height) : "var(--color-line)";
-  });
-  // The wave stars at each hour, for the strip under the waves; the dark at
-  // either end is never rated.
-  const rated = hours.map((h, i) => {
-    const sea = read(readings.sea, i);
-    return sea && !h.dark
-      ? (waveStars({
-          height: sea.height,
-          period: sea.period,
-          direction: sea.direction,
-          windFrom: at(i)?.from ?? null,
-          windKn: at(i)?.windKn ?? null,
-          facing,
-        })?.stars ?? 0)
-      : 0;
-  });
-  const waveLayers = rated.some((n) => n > 0)
-    ? `${gradient((i) => waveStarsCss(rated[i]))} bottom / 100% ${WAVE_STARS_STRIP} no-repeat, ${waves}`
-    : waves;
-  const sky = gradient((i) => {
-    const cloud = read(readings.cloud, i);
-    return cloud === null ? "var(--color-line)" : skyCss(cloud);
-  });
-  const raining = hours.some((_, i) => (read(readings.rain, i) ?? 0) >= 0.1);
-  const skyLayers = raining
-    ? `${gradient((i) => rainCss(read(readings.rain, i)))} bottom / 100% ${RAIN_STRIP} no-repeat, ${sky}`
-    : sky;
-  const stars = gradient((i) => STARS_CSS[at(i)?.rating?.stars ?? 0]);
-  const marked = everyThird(hours);
-  // The column whose hour (or step, where the run is coarser) holds it.
-  const shownAt = hours.findIndex(
-    (h, i) => h.time <= shown && shown < (hours[i + 1]?.time ?? h.time + HOUR),
-  );
-  const pick = (event: React.MouseEvent<HTMLDivElement>) => {
+  const blocks = dayBlocks(day.hours);
+  if (!blocks.length) return null;
+  const on = blocks.findIndex((b) => b.from <= shown && shown < b.to);
+  const step = (event: KeyboardEvent<HTMLElement>, i: number) => {
+    const by =
+      event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0;
+    const to = blocks[i + by];
+    if (!by || !to) return;
+    event.preventDefault();
     event.stopPropagation();
-    const box = event.currentTarget.getBoundingClientRect();
-    const i = Math.min(
-      n - 1,
-      Math.max(0, Math.floor(((event.clientX - box.left) / box.width) * n)),
-    );
-    onPick(hours[i].time);
+    onPick(to.hour.time);
+    event.currentTarget.parentElement
+      ?.querySelector<HTMLElement>(`[data-block="${to.hour.time}"]`)
+      ?.focus();
   };
-  const tick =
-    shownAt < 0 ? null : (
-      <i
-        className={s.tick({ className: isToday ? s.tickNow() : s.tickBest() })}
-        style={{ left: pos(shownAt) }}
-        data-shown-tick
-      />
-    );
-  /** A figure every three hours, where `say` has one for the hour. */
-  const figures = (
-    say: (i: number) => { text: string; className?: string } | null,
-  ) =>
-    hours.map((h, i) => {
-      const figure = marked[i] ? say(i) : null;
-      const end = i === 0 ? s.barNumFirst() : i === n - 1 ? s.barNumLast() : "";
-      return figure ? (
-        <b
-          key={h.time}
-          className={s.barNum({ className: [figure.className, end].join(" ") })}
-          style={end ? undefined : { left: pos(i) }}
-        >
-          {figure.text}
-        </b>
-      ) : null;
-    });
   return (
     <div
-      className={s.bars()}
+      className={s.wind()}
+      role="group"
+      aria-label="Wind"
       aria-busy={row === undefined || undefined}
+      data-bar="wind"
       data-day-bars={day.date}
     >
-      <span className={s.barName()}>
-        <GlyphName of="wind" size={16} />
-      </span>
-      <div
-        className={s.bar()}
-        style={{ background: wind }}
-        onClick={pick}
-        data-bar="wind"
-      >
-        {figures((i) => {
-          const p = at(i);
-          return p?.windKn == null
-            ? null
-            : { text: speedShort(p.windKn, units) };
-        })}
-        {tick}
-      </div>
-      <span className={s.barName()}>
-        <GlyphName of="waves" size={16} />
-      </span>
-      {readings.inland ? (
-        <div
-          className={s.bar({ className: s.noBar() })}
-          onClick={pick}
-          title="This spot is sheltered from the sea's waves"
-          data-bar="waves"
-          data-inland
-        >
-          {tick}
-        </div>
-      ) : (
-        <div
-          className={s.bar()}
-          style={{ background: waveLayers }}
-          onClick={pick}
-          title={`How tall the waves are at the beach, in ${waveUnits === "ft" ? "feet" : "metres"}`}
-          data-bar="waves"
-          data-wave-stars={rated.join(",")}
-        >
-          {figures((i) => {
-            const sea = read(readings.sea, i);
-            if (!sea) return null;
-            const h = sea.height;
-            return {
-              text: waveFigure(seaFace(sea, facing).height, waveUnits),
-              className: [
-                h >= 2.2 ? s.barNumLight() : "",
-                h >= 1.6 ? s.barNumDarkShade() : s.barNumDarkLight(),
-              ].join(" "),
-            };
-          })}
-          {tick}
-        </div>
-      )}
-      <span className={s.barName()}>
-        <GlyphName of="sky" size={16} />
-      </span>
-      <div
-        className={s.bar()}
-        style={{ background: skyLayers }}
-        onClick={pick}
-        data-bar="sky"
-        data-rain={raining || undefined}
-      >
-        {figures((i) => {
-          const air = read(readings.air, i);
-          return air === null ? null : { text: `${Math.round(air)}°` };
-        })}
-        {tick}
-      </div>
-      <span className={s.barName()}>
-        <GlyphName of="stars" size={16} />
-      </span>
-      <div
-        className={s.bar({ className: s.starsBar() })}
-        style={{ background: stars }}
-        onClick={pick}
-        data-bar="stars"
-      >
-        {tick}
-      </div>
-      <span />
-      <div className={s.hours()} aria-hidden="true">
-        {hours.map((h, i) =>
-          marked[i] ? (
-            <span key={h.time} className={s.hour()} style={{ left: pos(i) }}>
-              {clock(h.time).slice(0, 2)}
+      {blocks.map(({ hour }, i) => {
+        const kn = (hour.at === null ? null : row?.[hour.at]?.windKn) ?? null;
+        const time = clock(hour.time);
+        return (
+          <Pressable
+            key={hour.time}
+            className={s.block()}
+            tabIndex={i === Math.max(on, 0) ? 0 : -1}
+            aria-pressed={i === on}
+            aria-label={`${time}, ${kn === null ? "no wind forecast" : `${speedShort(kn, units)}${units === "bft" ? "" : ` ${unitLabel(units)}`}`}`}
+            onClick={() => onPick(hour.time)}
+            onKeyDown={(event) => step(event, i)}
+            data-block={hour.time}
+          >
+            <span
+              className={s.speed({
+                className: [
+                  kn === null
+                    ? s.speedNone()
+                    : kn >= DEEP_KN
+                      ? s.speedDeep()
+                      : undefined,
+                  i === on ? s.speedOn() : undefined,
+                ],
+              })}
+              style={kn === null ? undefined : { background: windCss(kn) }}
+            >
+              {kn === null ? "–" : speedShort(kn, units)}
             </span>
-          ) : null,
-        )}
-      </div>
+            <span
+              className={s.hour({
+                className: i === on ? s.hourOn() : undefined,
+              })}
+            >
+              {time.slice(0, 2)}
+            </span>
+          </Pressable>
+        );
+      })}
     </div>
+  );
+}
+
+/**
+ * The rest of the hour shown, in a line of words: the wave's face on the beach
+ * (left out
+ * on water the open sea's waves do not reach), the tide's next turn, and the sky with the air. What is not
+ * read is left out.
+ */
+function ReadingLine({
+  readings,
+  at,
+  time,
+  dark,
+  facing,
+  waveUnits,
+}: {
+  readings: Readings;
+  /** The strip's column of the hour shown, or null with none. */
+  at: number | null;
+  time: number;
+  dark: boolean;
+  /** The beach's seaward bearing, for the wave's face. */
+  facing: number | null;
+  waveUnits: WaveUnits;
+}) {
+  const s = cardStyles();
+  const sea =
+    at === null || readings.inland ? null : (readings.sea[at] ?? null);
+  const turn = readings.tides.find((t) => Date.parse(t.time) > time);
+  const sky = at === null ? null : (readings.sky[at] ?? null);
+  const air = at === null ? null : (readings.air[at] ?? null);
+  return (
+    <p className={s.line()} data-card-line>
+      {sea && (
+        <span
+          className={s.reading()}
+          title="How tall the waves are at the beach"
+          data-card-reading="waves"
+        >
+          <ReadingGlyph of="waves" size={16} className={s.glyph()} />
+          <span className="sr-only">Waves </span>
+          {faceFigure(seaFace(sea, facing), waveUnits)} {waveUnits}
+        </span>
+      )}
+      {turn && (
+        <span className={s.reading()} data-card-reading="tide">
+          <ReadingGlyph of="tide" size={16} className={s.glyph()} />
+          {turn.kind === "high" ? "High tide" : "Low tide"}{" "}
+          {clock(Date.parse(turn.time))}
+        </span>
+      )}
+      {(sky || air !== null) && (
+        <span className={s.reading()} data-card-reading="weather">
+          {sky ? (
+            <ChartGlyph
+              glyph={skyGlyph(sky.icon, dark)}
+              size={18}
+              title={sky.description}
+              className="shrink-0"
+            />
+          ) : (
+            <ReadingGlyph of="sky" size={16} className={s.glyph()} />
+          )}
+          {air !== null && `${Math.round(air)}°`}
+        </span>
+      )}
+    </p>
   );
 }
 
@@ -714,39 +589,19 @@ export function CardSkeleton({ words }: { words?: string }) {
       data-card-skeleton
     >
       <Skeleton shape="block" className={s.ghostPicture()} />
-      <div className={s.body()}>
-        <div className={s.head()}>
-          <div className={s.names()}>
-            {words ? (
-              <p className={s.ghostWords()}>{words}</p>
-            ) : (
-              <Skeleton className={s.ghostName()} />
-            )}
-            <Skeleton className={s.ghostMeta()} />
-          </div>
-          <Skeleton shape="circle" className={s.ghostStar()} />
+      <div className={s.head()}>
+        <div className={s.names()}>
+          {words ? (
+            <p className={s.ghostWords()}>{words}</p>
+          ) : (
+            <Skeleton className={s.ghostName()} />
+          )}
+          <Skeleton className={s.ghostMeta()} />
         </div>
-        <div className={s.bars()}>
-          <span className={s.barName()}>
-            <ReadingGlyph of="wind" size={16} />
-          </span>
-          <Skeleton shape="block" className={s.ghostBar()} />
-          <span className={s.barName()}>
-            <ReadingGlyph of="waves" size={16} />
-          </span>
-          <Skeleton shape="block" className={s.ghostBar()} />
-          <span className={s.barName()}>
-            <ReadingGlyph of="sky" size={16} />
-          </span>
-          <Skeleton shape="block" className={s.ghostBar()} />
-          <span className={s.barName()}>
-            <ReadingGlyph of="stars" size={16} />
-          </span>
-          <Skeleton shape="block" className={s.ghostThin()} />
-          <span />
-          <div className={s.hours()} />
-        </div>
+        <Skeleton shape="circle" className={s.ghostStar()} />
       </div>
+      <Skeleton shape="block" className={s.ghostWind()} />
+      <Skeleton className={s.ghostLine()} />
     </div>
   );
 }

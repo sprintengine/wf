@@ -1189,6 +1189,25 @@ finder's strip beside its map keeps its playhead.
 the map", not "Layers". The four fields are four pictures of their own colours.
 Each switch says where it draws. The wind at the stations is "Measured wind".
 
+**2026-12-27 — Settings shows one setting at a time, with your week beside
+it.** The owner chose this from mock-ups. It replaces the one long page, its
+two columns, the row of buttons down it and the frames round its pictures. At
+the left is every setting with what it stands at; beside the list is the one
+chosen, its name large. On a phone the list is the first screen and a setting
+the next, with an arrow back.
+
+- **What a setting does is shown under it.** The wind's strength and direction
+  have your next seven days at a spot of yours, a day a disc, rated again as a
+  handle moves. The weight has the wing we suggest in five winds, and the units
+  have four winds read in them.
+- **The wind has one scale:** the stars in their colours, with their counts in
+  it, and two large round handles. The same two figures are under it on
+  steppers, for a finger that wants one knot.
+- **A handle is a disc of ink with the ground round it,** on the wind's scale,
+  the direction web and the upwind circle. This replaces the dashed magenta
+  ring of 2026-10-28: at this size a handle says itself that it moves.
+- **Save is in the head at every width.** There is no foot.
+
 ## Still open
 
 - **Preflight.** Tailwind's reset stays out (D3). Tried on 2026-09-22 with the

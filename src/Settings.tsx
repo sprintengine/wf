@@ -1,27 +1,18 @@
 /**
- * "Settings": the site menu's one place for everything a rider sets, on one
- * page. At its head, how the site looks (light, dark or the device's, which
- * applies at once and is kept on the device, not saved with the rest; it
- * was at the foot of the site menu until the owner's ruling of 2026-11-02).
- * Under it a row for each setting that is a value, its name on the left and
- * its control on the right, as the chart's Layers are (the owner's ruling of
- * 2026-12-07): the weight, the units of the wind and the waves, the hours the
- * forecast shows, and the wind's and the waves' models. Then the parts that
- * are pictures, each under its heading: the wind strength that suits the
- * rider (two handles, too light and too strong, with the stars they make
- * under the slider), the stars each wind direction takes off, and how far up
- * and down the wind they ride (two handles on a circle); and last the models
- * in the blend. The display options were once a dialog of their own (the
- * owner's ruling of 2026-11-01: "a single settings page is enough"). Every
- * handle wears the same dashed ring, which says it can be dragged (the
- * owner's ruling of 2026-10-28). It took the place of a six-step wizard
- * (owner's ruling of 2026-10-26: "one modal, so people don't have to keep
- * clicking through"); the controls and pictures are the wizard's.
+ * "Settings": the site menu's one place for everything a rider sets, one
+ * setting at a time. At its left is every setting with what it stands at now
+ * ("Wind strength, 11 to 35 kn"); beside that list, the chosen one alone, its
+ * name large, one line of help and its control. On a phone the list is the
+ * first screen and a setting the next, with an arrow back (docs/
+ * DESIGN_PRINCIPLES.md, 2026-12-27).
+ *
+ * Under a setting that moves the stars stands the rider's week at a spot of
+ * theirs, a day a disc, rated again as a handle moves: what a setting does
+ * is seen, not explained.
  *
  * Everyone starts from ours; "Reset to ours" shows once anything the stars
- * or the course are made of differs from it. On a desktop the rows and the
- * pictures stand in two columns; on a phone it is the whole screen, one
- * column, and scrolls.
+ * or the course are made of differs from it. How the site looks applies at
+ * once and is kept on the device, not saved with the rest.
  *
  * Its own chunk, fetched when it is opened. It edits a draft, and Save keeps
  * it through src/settingsDraft.ts, into the preferences the stars and every
@@ -32,13 +23,14 @@ import {
   useEffect,
   useId,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
-import { Minus, Moon, Plus, Sun } from "lucide-react";
+import { ArrowLeft, ChevronRight, Moon, Sun } from "lucide-react";
 import { modelEntry, waveModels } from "../force5/src/catalog";
 import { WAVE_BLEND, waveLeadOrder } from "../force5/src/waves";
 import {
@@ -55,7 +47,13 @@ import {
 } from "../force5/src/manifests";
 import type { NightHours, Prefs } from "../force5/src/prefs";
 import { DOWNWIND_MAX, UPWIND_MAX } from "../force5/src/rideWedge";
-import { NEVER, type DirectionKey } from "../force5/src/stars";
+import {
+  ESTIMATE_WEIGHT_KG,
+  NEVER,
+  wingSize,
+  type DirectionKey,
+  type Rider,
+} from "../force5/src/stars";
 import {
   UNITS,
   WAVE_UNITS,
@@ -74,6 +72,8 @@ import { BeaufortGlyph } from "../ui/BeaufortGlyph";
 import { Button } from "../ui/Button";
 import { Checkbox } from "../ui/Checkbox";
 import { Dialog } from "../ui/Dialog";
+import { NumberField } from "../ui/NumberField";
+import { Pressable } from "../ui/Pressable";
 import { Segmented } from "../ui/Segmented";
 import { SettingChoice, SettingRow, SettingRows } from "../ui/SettingRows";
 import {
@@ -99,6 +99,7 @@ import {
   applyDraft,
   differsFromOurs,
   draftOf,
+  draftRider,
   inUnits,
   offWords,
   resetToOurs,
@@ -109,15 +110,17 @@ import {
   type Draft,
 } from "./settingsDraft";
 
-/**
- * The parts that are pictures, each a heading and one line that says how to
- * work it. Everything else is a row each, under the appearance, with no
- * heading (the chart's Layers are laid out the same way).
- */
+/** The settings, in the order the list gives them, each with its line of help. */
 const PARTS = {
+  about: { title: "About you", help: "How the site looks, and your weight." },
+  units: { title: "Units", help: "What the wind and the waves are read in." },
+  forecast: {
+    title: "Forecast",
+    help: "Which forecast your stars come from, and the hours you see.",
+  },
   wind: {
     title: "Wind strength",
-    help: "Drag the circles to where the wind gets too light and too strong for you. The stars below show how good each wind speed is for you.",
+    help: "Drag a circle to where the wind gets too light or too strong for you.",
   },
   shore: {
     title: "Wind direction",
@@ -125,13 +128,13 @@ const PARTS = {
   },
   upwind: {
     title: "Riding upwind",
-    help: "This shows where you can ride on the map. It does not change your stars. Drag the circles to change it.",
-  },
-  blend: {
-    title: "Models to compare",
-    help: null,
+    help: "Drag the circles to where you can ride. The map shows it. It does not change your stars.",
   },
 } as const;
+type PartKey = keyof typeof PARTS;
+const PART_KEYS = Object.keys(PARTS) as PartKey[];
+/** The one a wide screen opens on: what the stars are made of first. */
+const OPENS_ON: PartKey = "wind";
 
 /** The five wind directions, onshore first, as the list gives them. */
 const SHORE_ORDER: readonly DirectionKey[] = [
@@ -164,6 +167,16 @@ const DIRECTION_SHORT: Record<DirectionKey, string> = {
   offshore: "offshore",
 };
 
+/** The week shown under a setting that moves the stars. */
+export interface SettingsWeek {
+  /** The spot's name. */
+  spot: string;
+  /** The days, by their short names, today first. */
+  days: readonly string[];
+  /** The most stars each day has for this rider; -1 with no forecast. */
+  rate: (rider: Rider) => readonly number[];
+}
+
 export interface SettingsProps {
   /** False while it fades out, once shut (ui/Backdrop.tsx `useFadeOut`). */
   open: boolean;
@@ -174,6 +187,8 @@ export interface SettingsProps {
   onSave: (prefs: Prefs) => void;
   /** The wind models, and whether each one's forecast could be read. */
   models: readonly ModelAvailability[];
+  /** The rider's week at a spot of theirs; null until one is rated. */
+  week: SettingsWeek | null;
 }
 
 export default function Settings({
@@ -182,47 +197,73 @@ export default function Settings({
   onClose,
   onSave,
   models,
+  week,
 }: SettingsProps) {
   const [draft, setDraft] = useState<Draft>(() => draftOf(prefs));
   const unit = unitScale(draft.units);
   const id = useId();
-  const body = useRef<HTMLDivElement>(null);
-  const part = (key: keyof typeof PARTS, children: ReactNode) => (
-    <section
-      className={`st-part is-${key}`}
-      data-part={key}
-      aria-labelledby={`${id}${key}`}
-    >
-      <h3 className="st-h" id={`${id}${key}`}>
-        {PARTS[key].title}
-      </h3>
-      {PARTS[key].help && <p className="st-help">{PARTS[key].help}</p>}
-      {children}
-    </section>
-  );
-
-  // On a phone the dialog is the screen, and a browser's bars may stand
-  // over its foot: Save goes up in the head, by the close, and "Reset to
-  // ours" at the end of the parts. There is no Cancel at any width: the
-  // close button, Escape and the backdrop each shut it keeping nothing.
   const phone = usePhone();
-  const reset = differsFromOurs(draft) && (
-    <Button
-      variant="quiet"
-      className="st-reset"
-      onClick={() => setDraft(resetToOurs(draft))}
-    >
-      Reset to ours
-    </Button>
-  );
-  const save = (
-    <Button
-      variant="primary"
-      size={phone ? "sm" : undefined}
-      onClick={() => onSave(applyDraft(prefs, draft))}
-    >
-      Save
-    </Button>
+  const [theme, setTheme] = useThemeChoice();
+  // Null until one is picked: a phone then shows the list, and a wide screen,
+  // which has room for both, the wind.
+  const [picked, setPicked] = useState<PartKey | null>(null);
+  const part = picked ?? (phone ? null : OPENS_ON);
+  const pane = useRef<HTMLElement>(null);
+  const list = useRef<HTMLElement>(null);
+  // On a phone one screen takes the other's place, so the focus goes with it.
+  const moved = useRef<PartKey | "list" | null>(null);
+  useEffect(() => {
+    const to = moved.current;
+    moved.current = null;
+    pane.current?.scrollTo?.({ top: 0 });
+    if (!to || !phone) return;
+    if (part) pane.current?.querySelector<HTMLElement>("h3")?.focus();
+    else
+      list.current
+        ?.querySelector<HTMLElement>(`[data-go="${to}"]`)
+        ?.focus({ preventScroll: true });
+  }, [part, phone]);
+  const go = (to: PartKey) => {
+    moved.current = to;
+    setPicked(to);
+  };
+  const back = () => {
+    moved.current = part;
+    setPicked(null);
+  };
+
+  const values = partValues(draft, unit, theme);
+  const rail = (
+    <nav className="st-rail" aria-label="All settings" ref={list}>
+      <ul>
+        {PART_KEYS.map((key) => (
+          <li key={key}>
+            <Pressable
+              className="st-go"
+              data-go={key}
+              aria-current={part === key ? "true" : undefined}
+              onClick={() => go(key)}
+            >
+              <span>
+                <b>{PARTS[key].title}</b>
+                <small>{values[key]}</small>
+              </span>
+              <ChevronRight size={18} strokeWidth={1.75} aria-hidden="true" />
+            </Pressable>
+          </li>
+        ))}
+      </ul>
+      {differsFromOurs(draft) && (
+        <Button
+          variant="quiet"
+          size="sm"
+          className="st-reset"
+          onClick={() => setDraft(resetToOurs(draft))}
+        >
+          Reset to ours
+        </Button>
+      )}
+    </nav>
   );
 
   return (
@@ -232,66 +273,129 @@ export default function Settings({
       title="Settings"
       className="st"
       onClose={onClose}
-      aside={phone ? save : undefined}
-      actions={
-        phone ? undefined : (
-          <div className="st-foot">
-            {reset}
-            <span className="st-sp" />
-            {save}
-          </div>
-        )
+      lead={
+        phone && part ? (
+          <Button variant="quiet" icon aria-label="All settings" onClick={back}>
+            <ArrowLeft size={18} strokeWidth={1.75} aria-hidden="true" />
+          </Button>
+        ) : undefined
+      }
+      aside={
+        <Button
+          variant="primary"
+          onClick={() => onSave(applyDraft(prefs, draft))}
+        >
+          Save
+        </Button>
       }
     >
-      <div className="st-body" ref={body}>
-        {/* One column is a long one: each picture a press away from its top. */}
-        <nav className="st-jumps" aria-label="Parts of Settings">
-          {(Object.keys(PARTS) as (keyof typeof PARTS)[]).map((key) => (
-            <Button
-              key={key}
-              variant="soft"
-              size="sm"
-              onClick={() =>
-                body.current
-                  ?.querySelector(`[data-part="${key}"]`)
-                  ?.scrollIntoView({ block: "start" })
-              }
-            >
-              {PARTS[key].title}
-            </Button>
-          ))}
-        </nav>
+      {(!phone || !part) && rail}
+      {part && (
         <section
-          className="st-part is-list"
-          data-part="list"
-          aria-label="Settings"
+          className="st-pane"
+          data-part={part}
+          aria-labelledby={`${id}h`}
+          ref={pane}
         >
-          <Appearance />
-          <ListPart draft={draft} setDraft={setDraft} unit={unit} />
+          <h3 className="st-h" id={`${id}h`} tabIndex={-1}>
+            {PARTS[part].title}
+          </h3>
+          <p className="st-help">{PARTS[part].help}</p>
+          {part === "about" ? (
+            <AboutPart
+              draft={draft}
+              setDraft={setDraft}
+              unit={unit}
+              rider={draftRider(draft, prefs.rider)}
+              theme={theme}
+              onTheme={setTheme}
+            />
+          ) : part === "units" ? (
+            <UnitsPart draft={draft} setDraft={setDraft} unit={unit} />
+          ) : part === "forecast" ? (
+            <ForecastPart draft={draft} setDraft={setDraft} models={models} />
+          ) : part === "wind" ? (
+            <WindPart draft={draft} setDraft={setDraft} unit={unit} />
+          ) : part === "shore" ? (
+            <ShorePart draft={draft} setDraft={setDraft} />
+          ) : (
+            <UpwindPart draft={draft} setDraft={setDraft} />
+          )}
+          {week && (part === "wind" || part === "shore") && (
+            <WeekCard week={week} rider={draftRider(draft, prefs.rider)} />
+          )}
         </section>
-        {part(
-          "wind",
-          <WindRange
-            wind={draft.custom.wind}
-            units={draft.units}
-            unit={unit}
-            onMove={(key, kn) =>
-              setDraft({
-                ...draft,
-                custom: moveWindEnd(draft.custom, key, kn, draft.units),
-              })
-            }
-          />,
-        )}
-        {part("shore", <ShorePart draft={draft} setDraft={setDraft} />)}
-        {part("upwind", <UpwindPart draft={draft} setDraft={setDraft} />)}
-        {part(
-          "blend",
-          <BlendPart draft={draft} setDraft={setDraft} models={models} />,
-        )}
-        {phone && reset && <div className="st-end">{reset}</div>}
-      </div>
+      )}
     </Dialog>
+  );
+}
+
+/** What each setting stands at, in the few words its row in the list has room for. */
+function partValues(
+  draft: Draft,
+  unit: UnitScale,
+  theme: ThemeChoice,
+): Record<PartKey, string> {
+  const { min, max } = draft.custom.wind;
+  const never = SHORE_ORDER.filter(
+    (key) => draft.custom.direction[key] >= NEVER,
+  );
+  return {
+    about: `${draft.weightKg ?? ESTIMATE_WEIGHT_KG} kg, ${theme === "system" ? "auto" : theme}`,
+    units: `${UNIT_NAMES[draft.units]}, ${WAVE_UNIT_NAMES[draft.waveUnits].toLowerCase()}`,
+    forecast: modelName(draft.model),
+    wind: unit.force
+      ? `${said(min, unit)} to ${shown(max, unit)}`
+      : `${shown(min, unit)} to ${said(max, unit)}`,
+    shore:
+      never.length === 1
+        ? `No ${DIRECTION_NAME[never[0]].toLowerCase()}`
+        : `No stars in ${never.length} of ${SHORE_ORDER.length}`,
+    upwind:
+      UP_ANSWERS.find((answer) => answer.into === draft.upwind)?.name ??
+      `${draft.upwind}° upwind`,
+  };
+}
+
+/**
+ * The rider's next seven days at a spot of theirs, each the most stars it has
+ * in its light, in a disc of their colour: rated from the draft, so it moves
+ * with a handle.
+ */
+function WeekCard({ week, rider }: { week: SettingsWeek; rider: Rider }) {
+  const key = JSON.stringify(rider.custom ?? null);
+  const stars = useMemo(() => week.rate(rider), [week, key]);
+  return (
+    <section
+      className="st-card st-week"
+      aria-label={`Your week at ${week.spot}`}
+      data-week
+    >
+      <div className="st-card-head">
+        <h4>Your week at {week.spot}</h4>
+        <span>Changes as you drag</span>
+      </div>
+      <ol>
+        {week.days.map((day, i) => (
+          <li key={day}>
+            <span>{day}</span>
+            <b
+              className={`st-disc is-s${Math.max(0, stars[i])}`}
+              data-stars={stars[i]}
+            >
+              {stars[i] < 0 ? "–" : stars[i]}
+              <span className="sr-only">
+                {stars[i] < 0
+                  ? "no forecast"
+                  : stars[i] === 1
+                    ? "star"
+                    : "stars"}
+              </span>
+            </b>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }
 
@@ -356,7 +460,7 @@ function Speed({
   );
 }
 
-/* ---- 0. appearance ---- */
+/* ---- about the rider ---- */
 
 const APPEARANCE = [
   {
@@ -380,33 +484,92 @@ const APPEARANCE = [
   { value: "system", label: "Auto" },
 ] as const;
 
-/**
- * Light, dark, or the device's (auto), kept on this device
- * (shared/web/theme.ts) the moment it is pressed. On a phone the top bar has
- * no room for its theme button, so this is the choice there.
- */
-function Appearance() {
+/** The rider's choice of light, dark or the device's, and how to change it. */
+function useThemeChoice(): [ThemeChoice, (next: ThemeChoice) => void] {
   const [choice, setChoice] = useState<ThemeChoice>(themeChoice);
   useEffect(() => {
     const follow = () => setChoice(themeChoice());
     window.addEventListener(THEME_EVENT, follow);
     return () => window.removeEventListener(THEME_EVENT, follow);
   }, []);
+  const choose = (next: ThemeChoice) => {
+    chooseTheme(next);
+    setChoice(next);
+  };
+  return [choice, choose];
+}
+
+/** The winds the card under the weight names a wing for, in knots. */
+const WING_WINDS = [12, 16, 20, 25, 30] as const;
+
+/**
+ * How the site looks, kept on this device (shared/web/theme.ts) the moment it
+ * is pressed (on a phone the top bar has no room for its theme button, so
+ * this is the choice there), and the rider's weight, over what it is for: the
+ * wing we suggest in each wind.
+ */
+function AboutPart({
+  draft,
+  setDraft,
+  unit,
+  rider,
+  theme,
+  onTheme,
+}: PartProps & {
+  unit: UnitScale;
+  rider: Rider;
+  theme: ThemeChoice;
+  onTheme: (next: ThemeChoice) => void;
+}) {
+  const weight = draft.weightKg ?? ESTIMATE_WEIGHT_KG;
   return (
-    <Segmented
-      aria-label="Appearance"
-      full
-      options={APPEARANCE}
-      value={choice}
-      onChange={(next) => {
-        chooseTheme(next);
-        setChoice(next);
-      }}
-    />
+    <>
+      <SettingRows>
+        <SettingRow name="Appearance" data-setting="appearance">
+          <Segmented
+            aria-label="Appearance"
+            options={APPEARANCE}
+            value={theme}
+            onChange={onTheme}
+          />
+        </SettingRow>
+        <SettingRow name="Weight" data-setting="weight">
+          <NumberField
+            aria-label="Weight"
+            value={weight}
+            min={40}
+            max={140}
+            step={5}
+            unit="kg"
+            valueText={`${weight} kilograms`}
+            less="Lighter"
+            more="Heavier"
+            onChange={(weightKg) => setDraft({ ...draft, weightKg })}
+          />
+        </SettingRow>
+      </SettingRows>
+      <section className="st-card st-readings" aria-label="Your wing">
+        <div className="st-card-head">
+          <h4>Your wing</h4>
+          <span>The size we suggest</span>
+        </div>
+        <ol>
+          {WING_WINDS.map((kn) => (
+            <li key={kn}>
+              <span>{said(kn, unit)}</span>
+              <b>
+                {wingSize(rider, kn)}
+                <small> m²</small>
+              </b>
+            </li>
+          ))}
+        </ol>
+      </section>
+    </>
   );
 }
 
-/* ---- 1. a row each: the weight, the units, the hours and the models ---- */
+/* ---- the units ---- */
 
 /** The units by name, as each row's list gives them. */
 const UNIT_NAMES = Object.fromEntries(
@@ -420,68 +583,23 @@ const HOURS_NAMES: Record<NightHours, string> = {
   hide: "Daylight only",
 };
 
-/** The wave model choice's default: the finest model at each hour. */
-const FINEST_WAVES = "finest";
-/** The wave models a rider can pick, in the handover order, finest first. */
-const waveChoices = () =>
-  waveLeadOrder(null).flatMap((id) => {
-    const entry = waveModels().find((m) => m.id === id);
-    return entry ? [entry] : [];
-  });
+/** Four winds a rider knows by name, for the card that reads them out. */
+const NAMED_WINDS = [
+  { name: "Light", kn: 8 },
+  { name: "Good", kn: 18 },
+  { name: "Strong", kn: 28 },
+  { name: "Gale", kn: 36 },
+] as const;
 
 /**
- * A row for each setting that is a value: its name on the left, its control
- * on the right, as the chart's Layers are. A line under a name says only
- * what the control cannot: what the weight is for, and what the chosen
- * models are. The weight and the units never move a star.
+ * The units of the wind and the waves, over how they read: four winds in the
+ * unit chosen, or in Force the old charts' notation with the knots each force
+ * runs over.
  */
-function ListPart({ draft, setDraft, unit }: PartProps & { unit: UnitScale }) {
-  const weight = draft.weightKg ?? 80;
-  const models = Object.fromEntries(
-    STARS_CHOICES.map((id) => [id, modelName(id)]),
-  ) as Record<string, string>;
-  const waves = {
-    [FINEST_WAVES]: "Most detailed",
-    [WAVE_BLEND]: "Blend",
-    ...Object.fromEntries(waveChoices().map((entry) => [entry.id, entry.name])),
-  } as Record<string, string>;
+function UnitsPart({ draft, setDraft, unit }: PartProps & { unit: UnitScale }) {
   return (
     <>
-      <SettingRows className="st-list">
-        <SettingRow
-          name="Weight"
-          note="For the wing size we suggest."
-          data-setting="weight"
-        >
-          <span className="st-stepper">
-            <Button
-              variant="outline"
-              size="sm"
-              icon
-              aria-label="Lighter"
-              onClick={() =>
-                setDraft({ ...draft, weightKg: Math.max(40, weight - 5) })
-              }
-            >
-              <Minus size={15} strokeWidth={1.75} aria-hidden="true" />
-            </Button>
-            <output aria-live="polite">
-              {weight}
-              <small>kg</small>
-            </output>
-            <Button
-              variant="outline"
-              size="sm"
-              icon
-              aria-label="Heavier"
-              onClick={() =>
-                setDraft({ ...draft, weightKg: Math.min(140, weight + 5) })
-              }
-            >
-              <Plus size={15} strokeWidth={1.75} aria-hidden="true" />
-            </Button>
-          </span>
-        </SettingRow>
+      <SettingRows>
         <SettingRow name="Wind speed" data-setting="units">
           <SettingChoice<Units>
             name="Wind speed"
@@ -498,6 +616,72 @@ function ListPart({ draft, setDraft, unit }: PartProps & { unit: UnitScale }) {
             onChange={(waveUnits) => setDraft({ ...draft, waveUnits })}
           />
         </SettingRow>
+      </SettingRows>
+      <section className="st-card st-readings" aria-label="How winds read">
+        <div className="st-card-head">
+          <h4>How winds read</h4>
+        </div>
+        {unit.force ? (
+          <ul className="st-bf-key" aria-label="The forces in knots">
+            {Array.from({ length: 10 }, (_, i) => i + 1).map((force) => (
+              <li key={force}>
+                <BeaufortGlyph force={force} size={16} />
+                <small>
+                  {forceKn(force, "first")}–{forceKn(force, "last")} kn
+                </small>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <ol>
+            {NAMED_WINDS.map(({ name, kn }) => (
+              <li key={name}>
+                <span>{name}</span>
+                <b>
+                  {shown(kn, unit)}
+                  <small> {unit.label}</small>
+                </b>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
+    </>
+  );
+}
+
+/* ---- the forecast ---- */
+
+/** The wave model choice's default: the finest model at each hour. */
+const FINEST_WAVES = "finest";
+/** The wave models a rider can pick, in the handover order, finest first. */
+const waveChoices = () =>
+  waveLeadOrder(null).flatMap((id) => {
+    const entry = waveModels().find((m) => m.id === id);
+    return entry ? [entry] : [];
+  });
+
+/**
+ * The hours the forecast shows, the wind's and the waves' models, and the
+ * models the spot page compares. A line under a name says only what the
+ * control cannot: what the chosen models are.
+ */
+function ForecastPart({
+  draft,
+  setDraft,
+  models: windModels,
+}: PartProps & { models: readonly ModelAvailability[] }) {
+  const models = Object.fromEntries(
+    STARS_CHOICES.map((id) => [id, modelName(id)]),
+  ) as Record<string, string>;
+  const waves = {
+    [FINEST_WAVES]: "Most detailed",
+    [WAVE_BLEND]: "Blend",
+    ...Object.fromEntries(waveChoices().map((entry) => [entry.id, entry.name])),
+  } as Record<string, string>;
+  return (
+    <>
+      <SettingRows>
         {/* Everywhere the forecast's hours are drawn: the chart's scrub bar,
             the spot page's graph and the spot finder's days
             (shared/web/afterDark.ts). */}
@@ -556,55 +740,89 @@ function ListPart({ draft, setDraft, unit }: PartProps & { unit: UnitScale }) {
           />
         </SettingRow>
       </SettingRows>
-      {unit.force && (
-        // The old charts' notation, with the knots each force runs over.
-        <ul className="st-bf-key" aria-label="The forces in knots">
-          {Array.from({ length: 10 }, (_, i) => i + 1).map((force) => (
-            <li key={force}>
-              <BeaufortGlyph force={force} size={16} />
-              <small>
-                {forceKn(force, "first")}–{forceKn(force, "last")} kn
-              </small>
-            </li>
-          ))}
-        </ul>
-      )}
+      <div className="st-compare">
+        <h4>Models to compare</h4>
+        <BlendPart draft={draft} setDraft={setDraft} models={windModels} />
+      </div>
     </>
   );
 }
 
-/* ---- 2. the wind ---- */
+/* ---- the wind ---- */
 
-/** The wind scale's ends, in knots: past the highest top a handle can reach. */
-const SCALE_FROM = 0;
+/** The wind scale's end, in knots: past the highest top a handle can reach. */
 const SCALE_TO = 50;
-/** How far "no stars above this" may run past the scale's end, in pixels: the
- *  narrowest margin the scale has at its right (src/settings.css). */
-const NONE_SPARE = 8;
-/** A tick every this many of the rider's unit. */
+/** A figure under the scale every this many of the rider's unit. */
 const TICK: Record<Units, number> = {
-  kn: 5,
-  mph: 5,
-  "km/h": 10,
+  kn: 10,
+  mph: 10,
+  "km/h": 20,
   "m/s": 5,
   bft: 1,
 };
-const HANDLE_NAMES = {
-  min: "Too light below",
-  max: "Too strong in gusts above",
+/** The width a run of stars needs to have its count in it, in pixels. */
+const RUN_ROOM = 18;
+const HANDLES = {
+  min: {
+    slider: "Too light below",
+    label: "Too light",
+    field: "Lowest wind",
+    less: "Lower the lowest wind",
+    more: "Raise the lowest wind",
+  },
+  max: {
+    slider: "Too strong in gusts above",
+    label: "Too strong",
+    field: "Highest gust",
+    less: "Lower the highest gust",
+    more: "Raise the highest gust",
+  },
 } as const;
-/** The chart's star, a five-point at radius 5 round the origin. */
-const STAR_PATH =
-  "M0,-5 L1.47,-2.02 4.76,-1.55 2.38,0.77 2.94,4.05 0,2.5 -2.94,4.05 -2.38,0.77 -4.76,-1.55 -1.47,-2.02Z";
+
+/** The scale with its two handles, and the same two figures a step at a time. */
+function WindPart({ draft, setDraft, unit }: PartProps & { unit: UnitScale }) {
+  const move = (key: "min" | "max", kn: number) =>
+    setDraft({
+      ...draft,
+      custom: moveWindEnd(draft.custom, key, kn, draft.units),
+    });
+  const wind = draft.custom.wind;
+  return (
+    <>
+      <WindRange wind={wind} units={draft.units} unit={unit} onMove={move} />
+      <div className="st-ends">
+        {WIND_ENDS.map((key) => {
+          const value = Number(shown(wind[key], unit));
+          return (
+            <div key={key} data-end={key}>
+              <span>{HANDLES[key].field}</span>
+              <NumberField
+                aria-label={HANDLES[key].field}
+                value={value}
+                min={0}
+                max={Number(shown(WIND_TOP, unit))}
+                unit={unit.force ? undefined : unit.label}
+                valueText={said(wind[key], unit)}
+                less={HANDLES[key].less}
+                more={HANDLES[key].more}
+                onChange={(next) =>
+                  move(key, stepped(wind[key], next - value, unit))
+                }
+              />
+            </div>
+          );
+        })}
+      </div>
+    </>
+  );
+}
 
 /**
- * One axis: the rider's two ends on a scale in knots, shown in their unit
- * (too light, and too much, which a gust may not pass, hatched in the pen's
- * red past it), and the sweet spot worked out between them; right under the
- * track, read-only, the stars those make by steady wind; then the figures,
- * once. Two handles, dragged or moved a step at a time from the keyboard;
- * where they may go, and the sweet spot, are yourStars.ts's
- * (`moveWindEnd`), on whole figures of the rider's unit.
+ * One scale: the stars each steady wind has, in their own colours with their
+ * counts, and the rider's two ends on it, too light and too strong, which a
+ * gust may not pass. Two handles, dragged or moved a step at a time from the
+ * keyboard; where they may go, and the sweet spot between them, are
+ * yourStars.ts's (`moveWindEnd`), on whole figures of the rider's unit.
  */
 function WindRange({
   wind,
@@ -618,197 +836,131 @@ function WindRange({
   onMove: (key: "min" | "max", kn: number) => void;
 }) {
   const host = useRef<HTMLDivElement>(null);
-  const light = useRef<HTMLSpanElement>(null);
-  const much = useRef<HTMLSpanElement>(null);
-  const none = useRef<HTMLSpanElement>(null);
+  const words = useRef<Record<"min" | "max", HTMLSpanElement | null>>({
+    min: null,
+    max: null,
+  });
   const [width, setWidth] = useState(0);
-  const [labels, setLabels] = useState({ light: 70, much: 130, none: 110 });
+  const [wide, setWide] = useState({ min: 60, max: 70 });
   useLayoutEffect(() => {
     const el = host.current!;
     const seen = new ResizeObserver(() => setWidth(el.clientWidth));
     seen.observe(el);
     setWidth(el.clientWidth);
+    setWide({
+      min: words.current.min?.offsetWidth ?? 60,
+      max: words.current.max?.offsetWidth ?? 70,
+    });
     return () => seen.disconnect();
   }, []);
-  // The labels' widths, to keep them on the scale whatever its width.
-  useLayoutEffect(() => {
-    const next = {
-      light: light.current?.offsetWidth ?? 0,
-      much: much.current?.offsetWidth ?? 0,
-      none: none.current?.offsetWidth ?? 0,
-    };
-    if (
-      next.light !== labels.light ||
-      next.much !== labels.much ||
-      next.none !== labels.none
-    )
-      setLabels(next);
-  });
-  const pc = (kn: number) =>
-    ((Math.min(kn, SCALE_TO) - SCALE_FROM) / (SCALE_TO - SCALE_FROM)) * 100;
+  const pc = (kn: number) => (Math.min(kn, SCALE_TO) / SCALE_TO) * 100;
   const x = (kn: number) => (pc(kn) / 100) * width;
   const at = (clientX: number) => {
     const box = host.current!.getBoundingClientRect();
-    return (
-      SCALE_FROM + ((clientX - box.left) / box.width) * (SCALE_TO - SCALE_FROM)
-    );
+    return ((clientX - box.left) / box.width) * SCALE_TO;
   };
   const ticks = unit.force
-    ? forceTicks(SCALE_FROM + 1, SCALE_TO).map(({ kn, force }) => ({
+    ? forceTicks(0, SCALE_TO).map(({ kn, force }) => ({
         kn,
         label: String(force),
       }))
     : Array.from(
         {
-          length: Math.floor((SCALE_TO * unit.perKn) / TICK[units] + 1e-9),
+          length: Math.floor((SCALE_TO * unit.perKn) / TICK[units] + 1e-9) + 1,
         },
-        (_, i) => {
-          const value = (i + 1) * TICK[units];
-          return { kn: value / unit.perKn, label: String(value) };
-        },
+        (_, i) => ({
+          kn: (i * TICK[units]) / unit.perKn,
+          label: String(i * TICK[units]),
+        }),
       );
-  // Too light ends short of its handle; too much starts past its own, or
-  // keeps to the scale's end where there is no room.
-  const lightLeft = Math.max(0, x(wind.min) - 24 - labels.light);
-  // On a narrow scale, every other tick is labelled, so the figures never touch.
-  const sparse = width > 0 && width / ticks.length < 44;
-  const muchLeft = Math.min(x(wind.max) + 24, width - labels.much);
+  // Each label over its handle, and beside the other where the two are close.
+  const apart = (wide.min + wide.max) / 2 + 12;
+  const spare = Math.max(0, apart - (x(wind.max) - x(wind.min))) / 2;
+  const over = { min: x(wind.min) - spare, max: x(wind.max) + spare };
   // The stars by steady wind, a run of one count at a time, each run from
   // half a knot before its first to half a knot past its last.
   const runs = starRuns(wind, SCALE_TO).filter((r) => r.stars);
-  // "no stars above this" starts clear of the last run of stars. On a narrow
-  // scale that takes it a little way into the margin at the right, and where
-  // even the margin has no room for it, it is not shown.
-  const starsEnd = runs.length
-    ? x(Math.min(SCALE_TO, runs[runs.length - 1].to + 0.5))
-    : 0;
-  const noneLeft = Math.max(
-    starsEnd + 4,
-    Math.min(x(wind.max) + 6, width - labels.none),
-  );
-  const noneFits = noneLeft + labels.none <= width + NONE_SPARE;
   return (
     <div className="st-range" ref={host}>
-      <div className="st-track">
-        <i
-          className="st-zone is-ok"
-          style={{
-            left: `${pc(wind.min)}%`,
-            width: `${pc(wind.sweetLow) - pc(wind.min)}%`,
-          }}
-        />
-        <i
-          className="st-zone is-sweet"
-          style={{
-            left: `${pc(wind.sweetLow)}%`,
-            width: `${pc(wind.sweetHigh) - pc(wind.sweetLow)}%`,
-          }}
-        />
-        <i
-          className="st-zone is-ok"
-          style={{
-            left: `${pc(wind.sweetHigh)}%`,
-            width: `${pc(wind.max) - pc(wind.sweetHigh)}%`,
-          }}
-        />
-        <i
-          className="st-zone is-over"
-          style={{ left: `${pc(wind.max)}%`, right: 0 }}
-        />
-      </div>
-      <span className="st-rlab" ref={light} style={{ left: lightLeft }}>
-        Too light
-      </span>
-      <span
-        className="st-rlab is-mid"
-        style={{ left: (x(wind.sweetLow) + x(wind.sweetHigh)) / 2 }}
-      >
-        Sweet spot
-      </span>
-      <span className="st-rlab is-top" ref={much} style={{ left: muchLeft }}>
-        Too strong in gusts
-      </span>
-      {WIND_ENDS.map((key) => {
-        const v = wind[key];
-        return (
-          <span
-            key={key}
-            role="slider"
-            tabIndex={0}
-            aria-label={HANDLE_NAMES[key]}
-            aria-valuemin={2}
-            aria-valuemax={WIND_TOP}
-            aria-valuenow={v}
-            aria-valuetext={said(v, unit)}
-            className={`st-knob st-grab${key === "max" ? " is-top" : ""}`}
-            style={{ left: x(v) }}
-            onPointerDown={(event) => {
-              event.preventDefault();
-              event.currentTarget.setPointerCapture(event.pointerId);
-              event.currentTarget.focus();
-            }}
-            onPointerMove={(event) => {
-              if (event.currentTarget.hasPointerCapture(event.pointerId))
-                onMove(key, knotsOf(at(event.clientX) * unit.perKn, unit));
-            }}
-            onKeyDown={(event) => {
-              const by = (
-                {
-                  ArrowLeft: -1,
-                  ArrowDown: -1,
-                  ArrowRight: 1,
-                  ArrowUp: 1,
-                  PageDown: -5,
-                  PageUp: 5,
-                } as Record<string, number>
-              )[event.key];
-              if (!by) return;
-              event.preventDefault();
-              onMove(key, stepped(v, by, unit));
-            }}
-          >
-            <Speed kn={v} unit={unit} size={13} />
-          </span>
-        );
-      })}
       <div
-        className="st-strip"
+        className="st-track"
         data-star-strip
         role="img"
         aria-label={`Your stars for each wind speed: none below ${said(wind.min, unit)}, five from ${said(wind.sweetLow, unit)} to ${said(wind.sweetHigh, unit)}, none past ${said(wind.max - 3, unit)}.`}
       >
-        <svg className="st-strip-star" viewBox="-5.5 -5.5 11 11" aria-hidden>
-          <path d={STAR_PATH} />
-        </svg>
         {runs.map((r) => {
           const left = pc(Math.max(0, r.from - 0.5));
           const right = pc(Math.min(SCALE_TO, r.to + 0.5));
           return (
             <i
               key={r.from}
-              className={`st-strip-run is-s${r.stars}`}
+              className={`st-run is-s${r.stars}`}
               data-stars={r.stars}
               style={{ left: `${left}%`, width: `${right - left}%` }}
             >
-              {((right - left) / 100) * width >= 12 ? r.stars : ""}
+              {((right - left) / 100) * width >= RUN_ROOM ? r.stars : ""}
             </i>
           );
         })}
-        <span
-          className="st-strip-none"
-          ref={none}
-          style={{
-            left: noneLeft,
-            visibility: noneFits ? undefined : "hidden",
-          }}
-        >
-          no stars above this
-        </span>
       </div>
+      {WIND_ENDS.map((key) => {
+        const v = wind[key];
+        return (
+          <span key={key}>
+            <span
+              className="st-over"
+              ref={(el) => {
+                words.current[key] = el;
+              }}
+              style={{ left: over[key] }}
+              aria-hidden="true"
+            >
+              {HANDLES[key].label}
+            </span>
+            <span
+              role="slider"
+              tabIndex={0}
+              aria-label={HANDLES[key].slider}
+              aria-valuemin={2}
+              aria-valuemax={WIND_TOP}
+              aria-valuenow={v}
+              aria-valuetext={said(v, unit)}
+              className="st-knob"
+              style={{ left: x(v) }}
+              onPointerDown={(event) => {
+                event.preventDefault();
+                event.currentTarget.setPointerCapture(event.pointerId);
+                event.currentTarget.focus();
+              }}
+              onPointerMove={(event) => {
+                if (event.currentTarget.hasPointerCapture(event.pointerId))
+                  onMove(key, knotsOf(at(event.clientX) * unit.perKn, unit));
+              }}
+              onKeyDown={(event) => {
+                const by = (
+                  {
+                    ArrowLeft: -1,
+                    ArrowDown: -1,
+                    ArrowRight: 1,
+                    ArrowUp: 1,
+                    PageDown: -5,
+                    PageUp: 5,
+                  } as Record<string, number>
+                )[event.key];
+                if (!by) return;
+                event.preventDefault();
+                onMove(key, stepped(v, by, unit));
+              }}
+            >
+              <Speed kn={v} unit={unit} size={20} />
+            </span>
+          </span>
+        );
+      })}
       <div className="st-ticks" aria-hidden="true">
         {ticks.map((t, i) => (
           <span key={t.kn} style={{ left: `${pc(t.kn)}%` }}>
-            {sparse && (ticks.length - 1 - i) % 2 ? "" : t.label}
+            {t.label}
             {i === ticks.length - 1 && !unit.force ? ` ${unit.label}` : ""}
           </span>
         ))}
@@ -817,7 +969,7 @@ function WindRange({
   );
 }
 
-/* ---- 3. stars by wind direction ---- */
+/* ---- stars by wind direction ---- */
 
 /** The padlock beside offshore's "No stars": no dot moves it. */
 function Lock() {
@@ -1002,15 +1154,12 @@ function ShoreWeb({
         const dot = (
           <>
             <circle className="st-dot-hit" cx={f1(x)} cy={f1(y)} r="14" />
-            <circle className="st-dot-ring" cx={f1(x)} cy={f1(y)} r="10" />
-            {!lock && (
-              <circle className="st-grab-ring" cx={f1(x)} cy={f1(y)} r="12.5" />
-            )}
+            <circle className="st-ring" cx={f1(x)} cy={f1(y)} r="13.5" />
             <circle
               className={`st-dot-face${never ? " is-never" : ""}`}
               cx={f1(x)}
               cy={f1(y)}
-              r="6.5"
+              r={lock ? "6.5" : "9.5"}
             />
           </>
         );
@@ -1065,7 +1214,7 @@ function ShoreWeb({
   );
 }
 
-/* ---- 4. upwind ---- */
+/* ---- upwind ---- */
 
 /**
  * The three quick answers, in degrees into the wind past straight across it
@@ -1202,8 +1351,8 @@ function UpwindPart({ draft, setDraft }: PartProps) {
         {...slider}
       >
         <circle cx={x} cy={y} r="18" className="st-up-edge-hit" />
-        <circle cx={x} cy={y} r="12.5" className="st-grab-ring" />
-        <circle cx={x} cy={y} r="7.5" className="st-up-edge-dot" />
+        <circle cx={x} cy={y} r="15" className="st-ring" />
+        <circle cx={x} cy={y} r="9" className="st-up-edge-dot" />
       </g>
     );
   };
@@ -1284,7 +1433,7 @@ function UpwindPart({ draft, setDraft }: PartProps) {
         onChange={(value) => setDraft(withUpwind(draft, Number(value)))}
       />
       <p className="st-answer" data-answer>
-        {answer?.line ?? "Set by the sliders below."}
+        {answer?.line ?? "Set by the circles below."}
       </p>
       <div className="st-up">
         <svg
@@ -1398,7 +1547,7 @@ function UpwindPart({ draft, setDraft }: PartProps) {
   );
 }
 
-/* ---- 5. the models in the blend ---- */
+/* ---- the models in the blend ---- */
 
 /** The models the blend weighs, each with its colour and its reach. */
 function BlendPart({

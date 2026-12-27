@@ -1,329 +1,313 @@
 /* "Settings" (src/Settings.tsx): in its own chunk with the dialog, drawn from
    the theme's tokens as the rest of the map's sheets are. The kit's dialog is
-   the box: its head holds the title and the close; the rows and the pictures
-   scroll between the head and the foot, which keep still. On a desktop they
-   stand in two columns; under 1000px wide they are one, and on a phone the
-   dialog is the whole screen. */
+   the box: its head holds the title, Save and the close. Under it the list of
+   settings stands beside the chosen one, each scrolling alone. On a phone the
+   dialog is the whole screen, and shows one or the other. */
 .st[open] {
   width: calc(100% - 32px);
-  max-width: 1080px;
-  max-height: calc(100dvh - 32px);
+  max-width: 940px;
+  height: min(720px, 100dvh - 32px);
+  max-height: none;
 }
-/* The kit's head (the title and the close) and its foot keep still; the body
-   holds the parts, which scroll in .st-body. The kit's body grows from its
-   content's height (ui/Dialog.tsx), and .st-body does too, not from none
-   (`flex: 1` is a basis of 0), so it cannot fold to nothing in a box with no
-   height of its own, only shrink to scroll. */
+.st > div:nth-of-type(1) {
+  padding: 14px 16px 14px 28px;
+  border-bottom: 1px solid var(--color-line);
+}
 .st > div:nth-of-type(2) {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: 230px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  align-content: stretch;
   gap: 0;
   min-height: 0;
   overflow: hidden;
-  padding-bottom: 0;
+  padding: 0;
 }
-.st-body {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow: auto;
-  padding: 0 2px;
-  overscroll-behavior: contain;
-}
-/* The ways down to the pictures, kept over the parts as they scroll: a
-   phone's width slides them sideways. Two columns show the pictures at once,
-   and need none. */
-.st-jumps {
-  position: sticky;
-  top: 0;
-  z-index: 3;
+
+/* ---- the list: each setting, and what it stands at ---- */
+.st-rail {
   display: flex;
-  background: var(--color-ground);
-  gap: 6px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  padding: 4px 4px 12px;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 20px 16px;
+  border-right: 1px solid var(--color-line);
 }
-/* Each part: the rows under the appearance, or a picture under its heading
-   and one line of help. Kept apart by space, with no rule between them. */
-.st-part {
-  min-width: 0;
-  /* Clear of the row of jumps over it. */
-  scroll-margin-top: 56px;
-  padding: 4px 0 28px;
-}
-/* A picture and what it sets, on a frame of its own: five things to set, told
-   apart at a glance. The rows have their hairlines and need none. */
-.st-part:not(.is-list) {
-  margin-bottom: 20px;
-  padding: 18px 20px 20px;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-surface);
-}
-.st-part.is-list {
+.st-rail ul {
   display: grid;
-  align-content: start;
-  gap: 10px;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.st .st-go {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: var(--radius-control);
+}
+.st-go > span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.st-go b {
+  font: 500 var(--text-prose) / 1.3 var(--font-body);
+}
+.st-go small {
+  font: var(--text-body) / 1.35 var(--font-body);
+  color: var(--color-ink-muted);
+}
+.st-go svg {
+  display: none;
+  flex: none;
+  color: var(--color-ink-muted);
+}
+.st .st-go[aria-current] {
+  background: var(--color-well);
+}
+.st-go[aria-current] b {
+  font-weight: 600;
+}
+.st-go[aria-current] small {
+  color: var(--color-ink-2);
+}
+@media (hover: hover) and (pointer: fine) {
+  .st .st-go:not([aria-current]):hover {
+    background: var(--color-line);
+  }
+}
+.st .st-reset {
+  align-self: flex-start;
+  margin-top: auto;
+  color: var(--color-ink-2);
+}
+
+/* ---- the chosen one ---- */
+.st-pane {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 28px 32px 0;
+}
+/* Room past the last thing in it, which a scrolling box leaves out of its
+   own padding. */
+.st-pane::after {
+  content: "";
+  flex: none;
+  height: 28px;
+}
+.st-pane > * {
+  flex: none;
 }
 .st-h {
   margin: 0;
-  font: 600 var(--text-prose) / 1.3 var(--font-body);
+  outline: none;
+  font: 700 var(--text-title) / 1.1 var(--font-body);
+  letter-spacing: -0.025em;
   color: var(--color-ink);
 }
 .st-help {
   max-width: 60ch;
-  margin: 4px 0 14px;
-  font: var(--text-body) / 1.4 var(--font-body);
+  margin: 8px 0 24px;
+  font: var(--text-prose) / 1.45 var(--font-body);
   color: var(--color-ink-2);
 }
-.st-kick {
-  font: 500 var(--text-eyebrow) / 1.4 var(--font-mono);
-  color: var(--color-ink-muted);
-}
-.st-foot {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: 8px;
-}
-.st .st-reset {
-  padding: 0 6px;
-  color: var(--color-ink-muted);
-}
-.st-sp {
-  flex: 1;
-}
-/* A phone's "Reset to ours", after the last part. */
-.st-end {
-  display: flex;
-  justify-content: center;
-  padding: 6px 0 18px;
+.st-pane h4 {
+  margin: 0;
+  font: 600 var(--text-prose) / 1.3 var(--font-body);
+  color: var(--color-ink);
 }
 
-/* ---- 1. a row each: the weight's stepper at its row's right ---- */
-.st-stepper {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+/* ---- a card at the foot of a setting: what it comes to ---- */
+.st-card {
+  display: grid;
+  gap: 14px;
+  margin-top: auto;
+  padding: 16px 18px 18px;
+  border-radius: var(--radius-surface);
+  background: var(--color-sunken);
 }
-.st-stepper output {
-  min-width: 52px;
-  font: 600 var(--text-prose) / 1 var(--font-mono);
-  letter-spacing: -0.02em;
-  text-align: center;
+.st-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
 }
-.st-stepper small {
-  margin-left: 2px;
-  font: 400 var(--text-caption) var(--font-mono);
-  letter-spacing: 0;
+.st-card-head > span {
+  font: var(--text-body) / 1.3 var(--font-body);
+  white-space: nowrap;
   color: var(--color-ink-muted);
 }
-/* In Force, the forces and the knots each runs over, under the rows. */
+.st-card ol {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.st-card ol > li {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+.st-card li > span {
+  font: 500 var(--text-body) / 1.3 var(--font-body);
+  color: var(--color-ink-2);
+}
+.st-readings {
+  margin-top: 28px;
+}
+.st-readings li > b {
+  font: 600 var(--text-lead) / 1.2 var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+.st-readings li > b small {
+  font: 500 var(--text-body) var(--font-body);
+  color: var(--color-ink-muted);
+}
+/* The week keeps in sight under a setting longer than its box, so a handle
+   and what it does are seen together. */
+.st-week {
+  position: sticky;
+  bottom: 28px;
+  z-index: 2;
+}
+.st-week::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 -28px;
+  z-index: -1;
+  border-radius: var(--radius-surface) var(--radius-surface) 0 0;
+  background: linear-gradient(
+    var(--color-sunken) calc(100% - 42px),
+    var(--color-ground) calc(100% - 42px)
+  );
+  clip-path: inset(calc(100% - 28px) 0 0);
+}
+.st-disc {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--color-well);
+  font: 700 var(--text-lead) / 1 var(--font-body);
+  color: var(--color-ink);
+}
+.is-s1:is(.st-disc, .st-run) {
+  background: var(--color-stars-1);
+  color: var(--color-ink);
+}
+.is-s2:is(.st-disc, .st-run) {
+  background: var(--color-stars-2);
+  color: var(--color-ink);
+}
+.is-s3:is(.st-disc, .st-run) {
+  background: var(--color-stars-3);
+  color: var(--color-ground);
+}
+:root[data-theme="dark"] .is-s3:is(.st-disc, .st-run) {
+  color: var(--color-ink);
+}
+.is-s4:is(.st-disc, .st-run) {
+  background: var(--color-stars-4);
+  color: var(--color-ground);
+}
+.is-s5:is(.st-disc, .st-run) {
+  background: var(--color-stars-5);
+  color: var(--color-ground);
+}
+
+/* In Force, the forces and the knots each runs over. */
 .st-bf-key {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 14px;
-  margin: 2px 0 0;
+  gap: 14px 18px;
+  margin: 0;
   padding: 0;
   list-style: none;
-  font: 600 var(--text-body) / 1 var(--font-mono);
+  font: 600 var(--text-body) / 1 var(--font-body);
 }
 .st-bf-key small {
   display: block;
-  margin-top: 3px;
-  font: 500 var(--text-eyebrow) / 1 var(--font-mono);
+  margin-top: 4px;
+  font: 500 var(--text-eyebrow) / 1 var(--font-body);
   text-align: center;
   color: var(--color-ink-muted);
 }
 
-/* ---- 2. the wind ---- */
+/* ---- the wind ---- */
+/* Every handle Settings has, on the wind's scale, the direction web and the
+   upwind circle, is one thing: a disc of ink with the ground round it. */
 .st-range {
+  --knob: 52px;
   position: relative;
-  height: 96px;
-  margin: 0 14px;
+  height: 128px;
+  margin: 8px 16px 0;
   user-select: none;
   touch-action: pan-y;
 }
 .st-track {
   position: absolute;
-  top: 34px;
-  right: 0;
-  left: 0;
-  height: 16px;
+  inset: 40px 0 auto;
+  height: 40px;
   overflow: hidden;
-  border-radius: var(--radius-pill);
-  background: var(--color-sunken);
+  border-radius: var(--radius-control);
+  background: var(--color-well);
 }
-.st-zone {
+.st-run {
   position: absolute;
   top: 0;
   bottom: 0;
+  display: grid;
+  place-items: center;
+  font: 700 var(--text-prose) / 1 var(--font-body);
 }
-.st-zone.is-ok {
-  background: color-mix(in srgb, var(--color-ink) 20%, var(--color-sunken));
-}
-.st-zone.is-sweet {
-  background: var(--color-ink);
-}
-/* Past the top: a gust here and the hour has no stars. */
-.st-zone.is-over {
-  background: repeating-linear-gradient(
-    -45deg,
-    var(--color-pen) 0 1.5px,
-    transparent 1.5px 5px
-  );
-}
-.st-rlab {
+.st-over {
   position: absolute;
-  top: 4px;
-  font: 500 var(--text-eyebrow) var(--font-mono);
+  top: 0;
+  font: 500 var(--text-body) / 1.4 var(--font-body);
   white-space: nowrap;
-  color: var(--color-ink-muted);
-}
-.st-rlab.is-mid {
+  color: var(--color-ink-2);
   transform: translateX(-50%);
-}
-.st-rlab.is-top {
-  color: var(--color-pen-ink);
 }
 .st-knob {
   position: absolute;
-  top: 28px;
+  top: 60px;
   z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 40px;
-  height: 28px;
-  padding: 0 6px;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-pill);
-  background: var(--color-ground);
-  box-shadow: var(--shadow-control);
-  font: 600 var(--text-caption) / 1 var(--font-mono);
-  color: var(--color-ink);
-  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  width: var(--knob);
+  height: var(--knob);
+  border-radius: 50%;
+  background: var(--color-ink);
+  box-shadow: 0 0 0 5px var(--color-ground);
+  font: 700 var(--text-lead) / 1 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ground);
+  transform: translate(-50%, -50%);
   cursor: grab;
   touch-action: none;
 }
 .st-knob:active {
   cursor: grabbing;
 }
-.st-knob.is-top {
-  border-color: var(--color-pen-ink);
-  color: var(--color-pen-ink);
-}
-/* A finger's target round the drawn knob. */
-.st-knob::after {
-  content: "";
-  position: absolute;
-  inset: -9px -4px;
-}
 .st-knob:focus-visible {
   outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-}
-/* Every handle Settings has, the wind's knobs, the direction web's dots and
-   the upwind circle's edges, wears the same dashed ring in the chart's
-   magenta: it says the thing in it can be dragged (owner's ruling of
-   2026-10-28). Under the pointer or while it is held, the ring is whole. */
-.st-grab {
-  outline: 1.5px dashed var(--color-chart-magenta);
-  outline-offset: 3px;
-}
-.st-grab:active,
-.st-grab:focus-visible {
-  outline-style: solid;
-}
-@media (hover: hover) and (pointer: fine) {
-  .st-grab:hover {
-    outline-style: solid;
-  }
-}
-.st-grab-ring {
-  fill: none;
-  stroke: var(--color-chart-magenta);
-  stroke-width: 1.5;
-  stroke-dasharray: 3 2.4;
-  pointer-events: none;
-}
-.st-dot:active .st-grab-ring,
-.st-up-edge:active .st-grab-ring {
-  stroke-dasharray: none;
-}
-@media (hover: hover) and (pointer: fine) {
-  .st-dot:hover .st-grab-ring,
-  .st-up-edge:hover .st-grab-ring {
-    stroke-dasharray: none;
-  }
-}
-/* The upwind edges' focus: the ring drawn whole in the focus colour. */
-.st-up-edge:focus {
-  outline: none;
-}
-.st-up-edge:focus-visible .st-grab-ring {
-  stroke: var(--color-focus);
-  stroke-width: 2.5;
-  stroke-dasharray: none;
-}
-/* The stars the handles make, by steady wind: read-only, right under the
-   track, on its axis, each run in the stars' own colour with its count. */
-.st-strip {
-  position: absolute;
-  top: 56px;
-  right: 0;
-  left: 0;
-  height: 15px;
-}
-.st-strip-star {
-  position: absolute;
-  top: 2px;
-  left: -14px;
-  width: 11px;
-  height: 11px;
-  fill: var(--color-stars-5);
-  stroke: color-mix(in srgb, var(--color-ink) 55%, transparent);
-  stroke-width: 0.8;
-}
-.st-strip-run {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  display: grid;
-  place-items: center;
-  font: 600 var(--text-caption) / 1 var(--font-mono);
-  font-style: normal;
-  color: var(--color-ground);
-}
-.st-strip-run.is-s1 {
-  background: var(--color-stars-1);
-  color: var(--color-ink);
-}
-.st-strip-run.is-s2 {
-  background: var(--color-stars-2);
-  color: var(--color-ink);
-}
-.st-strip-run.is-s3 {
-  background: var(--color-stars-3);
-}
-.st-strip-run.is-s4 {
-  background: var(--color-stars-4);
-}
-.st-strip-run.is-s5 {
-  background: var(--color-stars-5);
-}
-.st-strip-none {
-  position: absolute;
-  top: 0;
-  font: 500 var(--text-caption) / 15px var(--font-mono);
-  white-space: nowrap;
-  color: var(--color-pen-ink);
+  outline-offset: 5px;
 }
 .st-ticks {
   position: absolute;
-  top: 80px;
-  right: 0;
-  left: 0;
-  font: 500 var(--text-eyebrow) var(--font-mono);
+  inset: 98px 0 auto;
+  font: var(--text-body) / 1.3 var(--font-body);
+  font-variant-numeric: tabular-nums;
   color: var(--color-ink-muted);
 }
 .st-ticks span {
@@ -331,22 +315,23 @@
   white-space: nowrap;
   transform: translateX(-50%);
 }
-.st-ticks span::before {
-  content: "";
-  position: absolute;
-  top: -6px;
-  left: 50%;
-  height: 4px;
-  border-left: 1px solid var(--color-ink);
+.st-ends {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+  margin: 12px 0 28px;
 }
-.st-ticks span:last-child {
-  transform: translateX(-85%);
+.st-ends > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 500 var(--text-prose) / 1.3 var(--font-body);
+  color: var(--color-ink);
 }
-.st-ticks span:last-child::before {
-  left: 85%;
-}
-/* ---- 3. stars by wind direction ---- */
+
+/* ---- stars by wind direction ---- */
 .st-shore {
+  margin-bottom: 24px;
   display: grid;
   grid-template-columns: 300px 1fr;
   align-items: stretch;
@@ -438,19 +423,22 @@
     fill: color-mix(in srgb, var(--color-ink) 7%, transparent);
   }
 }
-.st-dot-ring {
+/* The one focus ring, drawn round a handle: an outline does not follow a
+   circle inside a picture. */
+.st-ring {
   fill: none;
   stroke: none;
+  pointer-events: none;
 }
-/* The one focus ring, drawn round the dot: an outline does not follow a circle. */
-.st-dot:focus-visible .st-dot-ring {
+.st-dot:focus-visible .st-ring,
+.st-up-edge:focus-visible .st-ring {
   stroke: var(--color-focus);
   stroke-width: 2;
 }
 .st-dot-face {
   fill: var(--color-ink);
   stroke: var(--color-ground);
-  stroke-width: 2;
+  stroke-width: 3;
 }
 .st-dot-face.is-never {
   fill: var(--color-pen);
@@ -509,7 +497,7 @@
   color: var(--color-ink-2);
 }
 
-/* ---- 4. upwind ---- */
+/* ---- upwind ---- */
 .st-hatch {
   stroke: var(--color-ink);
   stroke-width: 0.8;
@@ -549,7 +537,7 @@
 .st-up-pic {
   display: block;
   width: 100%;
-  max-width: 460px;
+  max-width: 380px;
   touch-action: pan-y;
   user-select: none;
 }
@@ -605,6 +593,7 @@
   fill: var(--color-ink);
 }
 .st-up-edge {
+  outline: none;
   cursor: grab;
   touch-action: none;
 }
@@ -622,11 +611,7 @@
 .st-up-edge-dot {
   fill: var(--color-ink);
   stroke: var(--color-ground);
-  stroke-width: 2;
-}
-.st-up-edge.is-down .st-up-edge-dot {
-  fill: var(--color-ground);
-  stroke: var(--color-ink);
+  stroke-width: 3;
 }
 .st-angles {
   display: flex;
@@ -660,7 +645,7 @@
   color: var(--color-ink-2);
 }
 
-/* ---- 5. the models in the blend, under their heading ---- */
+/* ---- the models to compare ---- */
 .st-models {
   display: grid;
   align-self: stretch;
@@ -688,68 +673,16 @@
   opacity: 0.35;
 }
 
-/* ---- a desktop: two columns. The rows at the left, over the wind
-   direction; the wind strength at the right, over riding upwind; the models
-   in the blend across the foot. ---- */
-@media (min-width: 1000px) {
-  .st-jumps {
-    display: none;
-  }
-  .st-body {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-areas:
-      "list wind"
-      "list upwind"
-      "shore upwind"
-      "blend blend";
-    /* The third row is never shorter than what stands in it. A part that
-       spans a plain `1fr` row has no least height of its own, so in a dialog
-       that scrolls the upwind picture's readout ran down over the models. */
-    grid-template-rows: auto auto minmax(min-content, 1fr) auto;
-    gap: 0 24px;
-    align-items: start;
-  }
-  .st-part.is-list {
-    grid-area: list;
-    padding-inline: 4px;
-  }
-  .st-part.is-wind {
-    grid-area: wind;
-  }
-  .st-part.is-shore {
-    grid-area: shore;
-  }
-  .st-part.is-upwind {
-    grid-area: upwind;
-  }
-  .st-part.is-blend {
-    grid-area: blend;
-  }
-  .st-part.is-blend .st-models {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    column-gap: 24px;
-  }
-  /* The web over its words, at a size its own words are read at: beside
-     them it was so small that they were half the size of the page's. */
-  .st-shore {
-    grid-template-columns: 1fr;
-    gap: 10px;
-  }
-  .st-web {
-    justify-self: center;
-    max-width: 380px;
-  }
+.st-compare {
+  margin-top: 28px;
 }
 
-/* ---- a phone: the dialog is the screen, and every part one column ---- */
+/* ---- a phone: the dialog is the screen, the list and then a setting ---- */
 @media (max-width: 719px) {
   .st[open] {
     width: 100%;
     max-width: none;
     height: 100dvh;
-    min-height: 0;
-    max-height: 100dvh;
     margin: 0;
     border-radius: 0;
   }
@@ -757,33 +690,76 @@
   .st > span:first-child {
     display: none;
   }
-  /* Room past the last part, so it scrolls clear of a browser's bars
-     where they stand over the foot of the screen. */
-  .st-body {
-    padding: 0 0 96px;
+  .st > div:nth-of-type(1) {
+    padding: 10px 8px 10px 16px;
   }
-  .st-part:not(.is-list) {
-    padding: 14px 14px 16px;
+  .st > div:nth-of-type(1):has([aria-label="All settings"]) {
+    gap: 4px;
+    padding-left: 6px;
+  }
+  .st > div:nth-of-type(2) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* Room past the last row, so it scrolls clear of a browser's bars where
+     they stand over the foot of the screen. */
+  .st-rail {
+    padding: 8px 16px 40px;
+    border-right: 0;
+  }
+  .st-rail ul {
+    gap: 0;
+  }
+  .st-rail li:not(:first-child) {
+    border-top: 1px solid var(--color-line);
+  }
+  .st .st-go {
+    min-height: 68px;
+    padding: 10px 2px;
+    border-radius: 0;
+  }
+  .st-go svg {
+    display: block;
+  }
+  .st .st-reset {
+    margin-top: 16px;
+  }
+  .st-pane {
+    padding: 24px 16px 0;
+  }
+  .st-pane::after {
+    height: 20px;
+  }
+  .st-week {
+    bottom: 20px;
+    padding: 14px;
+  }
+  .st-week::after {
+    bottom: -20px;
+    clip-path: inset(calc(100% - 20px) 0 0);
+  }
+  .st-week .st-card-head > span {
+    display: none;
   }
   .st-range {
-    margin: 0 4px 0 14px;
+    --knob: 46px;
+    margin-inline: 0 14px;
   }
-  .st-knob {
-    min-width: 30px;
-    height: 26px;
-    margin-top: 1px;
-    padding: 0 4px;
+  .st-ends {
+    display: grid;
+    gap: 0;
+  }
+  .st-ends > div {
+    justify-content: space-between;
+    min-height: 64px;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .st-ends > div:first-child {
+    border-top: 1px solid var(--color-line);
   }
   .st-shore {
     grid-template-columns: 1fr;
     gap: 14px;
-  }
-  .st-up {
-    gap: 6px;
-    margin-top: 12px;
-  }
-  .st-dirs li {
-    padding: 7px 0;
+    margin-bottom: 20px;
   }
   .st-web {
     justify-self: center;

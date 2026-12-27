@@ -147,7 +147,7 @@ import {
   openingColumn,
   stripColumns,
 } from "./strip";
-import { nearSpots, nearestSpots } from "./finder/finder";
+import { bestStars, cardDates, nearSpots, nearestSpots } from "./finder/finder";
 import { ridingLocations } from "./locations";
 import { openingSpot, spotAddress } from "./openingSpot";
 import {
@@ -222,6 +222,7 @@ const Tour = lazy(() => import("./Tour"));
 const TourPrompt = lazy(() => import("./TourPrompt"));
 import type { MapAction } from "../companion/shared/protocol";
 import { parseRider, withRiderModel } from "../force5/src/prefs";
+import type { Rider } from "../force5/src/stars";
 import {
   announcePrefs,
   onPrefsChange,
@@ -1412,7 +1413,7 @@ export default function App() {
     [liveOn, windObs, clockNow],
   );
   const water = useWaterQuality();
-  const { hours, version } = useRatings(
+  const { hours, version, rateAs } = useRatings(
     rated.models,
     prefs.blendModels,
     places,
@@ -1428,6 +1429,28 @@ export default function App() {
     warnings,
     water,
   );
+  // Settings' week: the open spot's, else a spot of the rider's own, else one
+  // near them, the first of them whose hours are in hand.
+  const settingsWeek = useMemo(() => {
+    if (!settingsShown) return null;
+    const place = [...(point ? [point.id] : []), ...starred, ...first]
+      .filter((id) => hours.get(id)?.length)
+      .map((id) => places.find((entry) => entry.id === id))
+      .find(Boolean);
+    const spot = place && spots.find((entry) => entry.id === place.id);
+    if (!place || !spot) return null;
+    const dates = cardDates(clockNow, 7);
+    return {
+      spot: spot.name,
+      days: dates.map((date) => dayShort(Date.parse(`${date}T12:00:00Z`))),
+      rate: (as: Rider) => {
+        const row = rateAs(place, as) ?? undefined;
+        return dates.map(
+          (date) => bestStars(row, strip, [date], clockNow).stars,
+        );
+      },
+    };
+  }, [settingsShown, version, point?.id, first, places, strip, clockNow]);
   // Beside the list, the lights are at the hour the cards show; on the full
   // chart, at the chart's own.
   const panelAt = useMemo(
@@ -3683,6 +3706,7 @@ export default function App() {
             open={guide === "settings"}
             prefs={prefs}
             models={models.filter((model) => model.entry.kind === "wind")}
+            week={settingsWeek}
             onClose={() => setGuide(null)}
             onSave={(next) => {
               changePrefs(next);

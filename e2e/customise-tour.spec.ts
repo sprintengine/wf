@@ -7,6 +7,8 @@ import {
   chosenPlace,
   test,
   type Page,
+  settingsPart,
+  chooseUnits,
 } from "./fixtures";
 
 /**
@@ -53,15 +55,21 @@ test("Settings holds the rider's settings on one page and saves them, and the li
   await expect(
     settings.getByRole("heading", { name: "Settings", exact: true }),
   ).toBeVisible();
-  // One page: the appearance and a row for each value first, then the
-  // pictures under their headings, and the blend's models last. No steps,
-  // no spots, no summary.
-  await expect(settings.locator(".st-h")).toHaveText([
-    "Wind strength",
-    "Wind direction",
-    "Riding upwind",
-    "Models to compare",
+  // Every setting in a list with what it stands at, and the wind's strength
+  // beside it. No steps, no spots, no summary.
+  await expect(
+    settings
+      .getByRole("navigation", { name: "All settings" })
+      .getByRole("button"),
+  ).toHaveText([
+    "About you80 kg, dark",
+    "UnitsKnots, feet",
+    "ForecastHARMONIE",
+    "Wind strength11 to 35 kn",
+    "Wind directionNo offshore",
+    "Riding upwindNot yet",
   ]);
+  await expect(settings.locator(".st-h")).toHaveText(["Wind strength"]);
   for (const name of ["Next", "Back", "Skip"])
     await expect(
       settings.getByRole("button", { name, exact: true }),
@@ -71,36 +79,39 @@ test("Settings holds the rider's settings on one page and saves them, and the li
   await expect(settings.getByLabel("Find a spot")).toHaveCount(0);
   await expect(settings.locator("[data-sample]")).toHaveCount(0);
 
-  // The weight and the units; no levels, no wings.
-  await expect(
-    settings.getByText("For the wing size we suggest."),
-  ).toBeVisible();
-  await expect(settings.getByRole("button", { name: /^Riding/ })).toHaveCount(
-    0,
-  );
+  // The weight, over the wings we suggest for it; no levels, no quiver.
+  await settingsPart(page, "About you");
+  const wings = settings.getByRole("region", { name: "Your wing" });
+  const forEighty = await wings.textContent();
   await expect(settings.getByLabel("Wings you own")).toHaveCount(0);
-  await expect(
-    settings.getByRole("combobox", { name: "Wind speed", exact: true }),
-  ).toHaveValue("kn");
-  expect(
-    await settings
+  const rows = () =>
+    settings
       .locator("[data-setting]")
       .evaluateAll((rows) =>
         rows.map((row) => row.getAttribute("data-setting")),
-      ),
-  ).toEqual(["weight", "units", "wave-units", "hours", "model", "wave-model"]);
+      );
+  expect(await rows()).toEqual(["appearance", "weight"]);
+  await settingsPart(page, "Units");
+  expect(await rows()).toEqual(["units", "wave-units"]);
+  await expect(
+    settings.getByRole("combobox", { name: "Wind speed", exact: true }),
+  ).toHaveValue("kn");
+  await settingsPart(page, "Forecast");
+  expect(await rows()).toEqual(["hours", "model", "wave-model"]);
   // The waves' model beside the wind's: the finest at each hour to start.
   await expect(settings.getByLabel("Wave model")).toHaveValue("finest");
   // Everything is ours to start: nothing to reset.
   const reset = settings.getByRole("button", { name: "Reset to ours" });
   await expect(reset).toHaveCount(0);
+  await settingsPart(page, "About you");
   await settings.getByRole("button", { name: "Heavier" }).click();
+  await expect(wings).not.toHaveText(forEighty!);
   // Weight is the rider's own, never ours to reset.
   await expect(reset).toHaveCount(0);
 
   // The wind: two handles, ours 11 and 35, the sweet spot (15–22) worked
-  // out between them, and the stars they make right under the track; no
-  // gust setting.
+  // out between them, and the stars they make on the track; no gust setting.
+  await settingsPart(page, "Wind strength");
   const floor = settings.getByRole("slider", { name: "Too light below" });
   const much = settings.getByRole("slider", {
     name: "Too strong in gusts above",
@@ -108,15 +119,24 @@ test("Settings holds the rider's settings on one page and saves them, and the li
   await expect(floor).toHaveAttribute("aria-valuetext", "11 kn");
   await expect(much).toHaveAttribute("aria-valuetext", "35 kn");
   await expect(settings.locator(".st-knob")).toHaveCount(2);
-  // Each handle wears the ring that says it can be dragged.
-  await expect(settings.locator(".st-knob.st-grab")).toHaveCount(2);
+  // The rider's week at the open spot, a day a disc.
+  const week = settings.getByRole("region", {
+    name: "Your week at Brandon Bay",
+  });
+  const days = () =>
+    week
+      .locator("[data-stars]")
+      .evaluateAll((all) => all.map((day) => day.getAttribute("data-stars")));
+  await expect(week.locator("[data-stars]")).toHaveCount(7);
+  const weekBefore = await days();
   // In metres per second the two read as whole figures, 6 and 18, not the
   // knots converted (5.7 and 18.0), and back in knots they are as they were.
-  const units = settings.getByRole("combobox", { name: "Wind speed" });
-  await units.selectOption({ label: "m/s" });
+  await chooseUnits(page, "m/s");
+  await settingsPart(page, "Wind strength");
   await expect(floor).toHaveAttribute("aria-valuetext", "6 m/s");
   await expect(settings.locator(".st-knob")).toHaveText(["6", "18"]);
-  await units.selectOption({ label: "Knots" });
+  await chooseUnits(page, "Knots");
+  await settingsPart(page, "Wind strength");
   await expect(floor).toHaveAttribute("aria-valuetext", "11 kn");
   await expect(much).toHaveAttribute("aria-valuetext", "35 kn");
   await expect(settings.getByRole("group", { name: "Gusty wind" })).toHaveCount(
@@ -130,7 +150,6 @@ test("Settings holds the rider's settings on one page and saves them, and the li
       runs.map((run) => run.getAttribute("data-stars")),
     ),
   ).toEqual(["1", "2", "3", "4", "5", "4", "3", "2", "1"]);
-  await expect(settings.getByText("no stars above this")).toBeVisible();
   await floor.focus();
   // Too light up five is 16, and the sweet spot moves up with it.
   await page.keyboard.press("PageUp");
@@ -143,9 +162,22 @@ test("Settings holds the rider's settings on one page and saves them, and the li
     settings.locator('[data-star-strip] [data-stars="4"]').first(),
   ).toBeVisible();
   await expect(reset).toBeVisible();
+  // So do the steppers under it, which move the same two ends.
+  const field = settings.getByRole("spinbutton", { name: "Lowest wind" });
+  await expect(field).toHaveAttribute("aria-valuenow", "15");
+  await settings.getByRole("button", { name: "Raise the lowest wind" }).click();
+  await expect(floor).toHaveAttribute("aria-valuetext", "16 kn");
+  await settings.getByRole("button", { name: "Lower the lowest wind" }).click();
+  await expect(floor).toHaveAttribute("aria-valuetext", "15 kn");
+  // And the week is rated again, for a rider who needs far more wind.
+  for (let i = 0; i < 3; i++) await floor.press("PageUp");
+  await expect.poll(days).not.toEqual(weekBefore);
+  while ((await floor.getAttribute("aria-valuetext")) !== "15 kn")
+    await floor.press("ArrowLeft");
 
   // Stars by wind direction: whole stars, a dot dragged to the middle is
   // no stars, each dot is a slider from the keyboard, and offshore is locked.
+  await settingsPart(page, "Wind direction");
   const dot = (name: string) =>
     settings.getByRole("slider", {
       name: `${name}: stars taken off`,
@@ -214,6 +246,7 @@ test("Settings holds the rider's settings on one page and saves them, and the li
   // Upwind: straight across and Not yet to start, the course to 10°
   // downwind; two angles, each set by its handles on the picture (the
   // right-hand one a slider from the keyboard), and no sliders beside it.
+  await settingsPart(page, "Riding upwind");
   const answers = settings.getByRole("group", { name: "Can you ride upwind?" });
   const into = settings.locator("[data-upwind] output");
   const below = settings.locator("[data-downwind] output");
@@ -229,7 +262,7 @@ test("Settings holds the rider's settings on one page and saves them, and the li
   await expect(settings.locator(".st-up-pic")).toContainText("You lose ground");
   await expect(settings.locator(".st-up-pic")).not.toContainText(/slow/i);
   await expect(settings.locator(".st-slide")).toHaveCount(0);
-  await expect(settings.locator(".st-up-pic .st-grab-ring")).toHaveCount(4);
+  await expect(settings.locator(".st-up-pic .st-up-edge-dot")).toHaveCount(4);
   // Straight across: no magenta angle, only the course's 10° downwind.
   await expect(settings.locator(".st-up-deg:not(.is-down)")).toHaveCount(0);
   await expect(settings.locator(".st-up-deg.is-down")).toHaveText([
@@ -364,6 +397,37 @@ test("Settings holds the rider's settings on one page and saves them, and the li
   expect(errors).toEqual([]);
 });
 
+test("on a phone Settings is the list, then one setting with a way back", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/?settings");
+  const settings = page.getByRole("dialog", { name: "Settings" });
+  const list = settings.getByRole("navigation", { name: "All settings" });
+  await expect(list).toBeVisible({ timeout: 30000 });
+  await expect(settings.locator(".st-pane")).toHaveCount(0);
+  await list.getByRole("button", { name: /^Wind strength/ }).click();
+  await expect(list).toHaveCount(0);
+  await expect(
+    settings.getByRole("heading", { name: "Wind strength" }),
+  ).toBeFocused();
+  await settings
+    .getByRole("slider", { name: "Too light below" })
+    .press("ArrowRight");
+  // Back on the list, on the row it was opened from, with what it is now.
+  await settings.getByRole("button", { name: "All settings" }).click();
+  const row = list.getByRole("button", { name: /^Wind strength/ });
+  await expect(row).toBeFocused();
+  await expect(row).toContainText("12 to 35 kn");
+  await expect(
+    settings.getByRole("button", { name: "Reset to ours" }),
+  ).toBeVisible();
+  // Nothing in it is wider than the screen.
+  expect(
+    await settings.evaluate((el) => el.scrollWidth - el.clientWidth),
+  ).toBeLessThanOrEqual(0);
+});
+
 test("Settings starts from ours over settings stored before 25 October 2026, without a fault", async ({
   page,
 }) => {
@@ -401,7 +465,11 @@ test("Settings starts from ours over settings stored before 25 October 2026, wit
   await expect(chosenPlace(page)).toBeVisible({ timeout: 30000 });
   await openFromMenu(page, "Settings");
   const settings = page.getByRole("dialog", { name: "Settings" });
-  await expect(settings.locator(".st-stepper output")).toContainText("90");
+  await settingsPart(page, "About you");
+  await expect(
+    settings.getByRole("spinbutton", { name: "Weight" }),
+  ).toHaveAttribute("aria-valuenow", "90");
+  await settingsPart(page, "Wind strength");
   await expect(
     settings.getByRole("button", { name: "Reset to ours" }),
   ).toHaveCount(0);

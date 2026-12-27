@@ -291,10 +291,40 @@ export async function steadyFrames(page: Page) {
 export const settingsDialog = (page: Page) =>
   page.getByRole("dialog", { name: "Settings" });
 
+/** The settings, by their names in its list. */
+export type SettingsPart =
+  | "About you"
+  | "Units"
+  | "Forecast"
+  | "Wind strength"
+  | "Wind direction"
+  | "Riding upwind";
+
 /**
- * Keep what was set in Settings: its Save, in the foot on a desktop and in
- * the head on a phone. It shuts as it saves.
+ * Show one setting in Settings, already open: by its row in the list, which
+ * on a phone is a screen back from any setting.
  */
+export async function settingsPart(page: Page, name: SettingsPart) {
+  const settings = settingsDialog(page);
+  await expect(settings).toBeVisible();
+  const back = settings.getByRole("button", { name: "All settings" });
+  if (await back.count()) await back.click();
+  await settings
+    .getByRole("navigation", { name: "All settings" })
+    .getByRole("button", { name: new RegExp(`^${name}`) })
+    .click();
+  await expect(
+    settings.getByRole("heading", { name, exact: true }),
+  ).toBeVisible();
+}
+
+/** Open Settings from the site menu, at one setting. */
+export async function openSetting(page: Page, name: SettingsPart) {
+  await openFromMenu(page, "Settings");
+  await settingsPart(page, name);
+}
+
+/** Keep what was set in Settings: the Save in its head. It shuts as it saves. */
 export async function saveSettings(page: Page) {
   await settingsDialog(page)
     .getByRole("button", { name: "Save", exact: true })
@@ -319,8 +349,10 @@ export const settingChoice = (page: Page, name: string) =>
   settingsDialog(page).getByRole("combobox", { name, exact: true });
 
 /** Settings' wind units, by their name in the list ("Knots", "m/s", "Force"…). */
-export const chooseUnits = (page: Page, label: string) =>
-  settingChoice(page, "Wind speed").selectOption({ label });
+export async function chooseUnits(page: Page, label: string) {
+  await settingsPart(page, "Units");
+  await settingChoice(page, "Wind speed").selectOption({ label });
+}
 
 /**
  * What the site menu opens over the chart, each a row of its navigation
@@ -560,7 +592,7 @@ export const modelChoice = (page: Page) => settingChoice(page, "Model");
  * had.
  */
 export async function chooseModel(page: Page, id: string) {
-  await openFromMenu(page, "Settings");
+  await openSetting(page, "Forecast");
   await modelChoice(page).selectOption(id);
   await saveSettings(page);
 }

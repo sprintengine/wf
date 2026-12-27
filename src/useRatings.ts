@@ -136,12 +136,15 @@ export function useRatings(
   loaded: readonly string[] | null = null,
   warnings: WarningsManifest | null = null,
   water: WaterQualityManifest | null = null,
-): { hours: ReadonlyMap<string, PlaceHour[]>; version: number } {
+): {
+  hours: ReadonlyMap<string, PlaceHour[]>;
+  version: number;
+  /** One place's row for another rider: Settings' week, as a handle moves. */
+  rateAs: (place: RatedPlace, rider: Rider) => PlaceHour[] | null;
+} {
   const manifests = useMemo<Manifest[]>(
     () =>
-      models
-        .filter((model) => model.wind !== null)
-        .map((model) => model.wind!),
+      models.filter((model) => model.wind !== null).map((model) => model.wind!),
     [models],
   );
   const table = useRef(new Map<string, PlaceHour[]>());
@@ -170,11 +173,9 @@ export function useRatings(
       : null;
   // And the same for the bathing water notices.
   const trustedWater =
-    water && waterQualityStatus(water, Date.now()) === "current"
-      ? water
-      : null;
-  const hoursFor = (place: RatedPlace) =>
-    ratePlace(place, axis, rider, {
+    water && waterQualityStatus(water, Date.now()) === "current" ? water : null;
+  const hoursFor = (place: RatedPlace, as: Rider = rider) =>
+    ratePlace(place, axis, as, {
       published,
       manifests,
       blendModels,
@@ -186,7 +187,9 @@ export function useRatings(
   // The runs the rows are worked out from: the published blend's sources,
   // or the models'. Not the squares read from them, which come and go.
   const runKey = [
-    ...(published ? published.sources.map((src) => `${src.id}@${src.run}`) : []),
+    ...(published
+      ? published.sources.map((src) => `${src.id}@${src.run}`)
+      : []),
     ...(!published
       ? manifests.map((manifest) => `${manifest.model}@${manifest.run}`)
       : []),
@@ -271,15 +274,7 @@ export function useRatings(
       clearTimeout(handle);
     };
     // The keys stand in for the arrays, which are rebuilt every render.
-  }, [
-    source,
-    blendKey,
-    places,
-    axisKey,
-    riderKey,
-    loadedKey,
-    runKey,
-  ]);
+  }, [source, blendKey, places, axisKey, riderKey, loadedKey, runKey]);
 
   // A place asked for first after the run began is done at once.
   useEffect(() => {
@@ -297,5 +292,5 @@ export function useRatings(
     if (added) setVersion((v) => v + 1);
   }, [firstKey, source, axisKey, riderKey, blendKey, loadedKey]);
 
-  return { hours: table.current, version };
+  return { hours: table.current, version, rateAs: hoursFor };
 }

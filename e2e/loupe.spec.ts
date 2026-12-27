@@ -7,6 +7,7 @@ import {
   test,
   chooseUnits,
   type Page,
+  openSetting,
 } from "./fixtures";
 
 /**
@@ -223,12 +224,8 @@ test("degrees into the wind and below across: set in Settings, they move the cou
   await expect(rose(page).locator(".map-rose-slow")).toHaveCount(1);
 
   const upwind = async () => {
-    await openFromMenu(page, "Settings");
+    await openSetting(page, "Riding upwind");
     const settings = page.getByRole("dialog", { name: "Settings" });
-    // The fourth of its five parts, on the one page.
-    await expect(
-      settings.getByRole("heading", { name: "Riding upwind" }),
-    ).toBeVisible();
     return settings;
   };
   const wizard = await upwind();

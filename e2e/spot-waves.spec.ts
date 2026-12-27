@@ -2,10 +2,10 @@ import {
   openSpotDays,
   allSpotRows,
   expect,
-  openFromMenu,
   saveSettings,
   test,
   type Page,
+  openSetting,
 } from "./fixtures";
 import { MODELS, withWaves } from "./waveFixtures";
 
@@ -161,7 +161,7 @@ test("Settings says feet or metres, and every wave height follows", async ({
   await expect(waves).toContainText(/( ft|under 1 ft)/);
   const svg = page.locator("[data-wave-svg]");
   await expect(svg).not.toContainText(/\d m/);
-  await openFromMenu(page, "Settings");
+  await openSetting(page, "Units");
   const settings = page.getByRole("dialog", { name: "Settings" });
   await settings
     .getByRole("combobox", { name: "Wave height", exact: true })
@@ -256,7 +256,7 @@ test("a rider who picks the blends in Settings reads the wind and the waves from
   await withWaves(page);
   await page.goto("/spot/brandon");
   await expect(heading(page)).toBeVisible({ timeout: 30000 });
-  await openFromMenu(page, "Settings");
+  await openSetting(page, "Forecast");
   const settings = page.getByRole("dialog", { name: "Settings" });
   await settings
     .getByRole("combobox", { name: "Model", exact: true })

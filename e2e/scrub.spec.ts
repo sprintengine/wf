@@ -24,6 +24,8 @@ import {
   timeSlider,
   zoomOutOnce,
   type Page,
+  openSetting,
+  settingsPart,
 } from "./fixtures";
 import { readSample } from "./sample";
 import { SAMPLE_CLOCK, sampleStrip, stripAt } from "./columns";
@@ -554,7 +556,7 @@ test("the hours after dark can be left out, from last light to first, and stay s
       names.map((name) => parseFloat((name as HTMLElement).style.left)),
     )) as number[];
   const roundTheClock = await dayLines();
-  await openFromMenu(page, "Settings");
+  await openSetting(page, "Forecast");
   const hours = settingChoice(page, "Hours");
   await expect(hours).toHaveValue("show");
   await hours.selectOption({ label: "Daylight only" });
@@ -623,7 +625,7 @@ test("the hours after dark can be left out, from last light to first, and stay s
     timeout: 30000,
   });
   // And back round the clock.
-  await openFromMenu(page, "Settings");
+  await openSetting(page, "Forecast");
   await settingChoice(page, "Hours").selectOption({ label: "Day and night" });
   await saveSettings(page);
   await expect.poll(() => nightShare(page)).toBeGreaterThan(0.25);
@@ -697,13 +699,8 @@ test("units, the hours, the model and the spot page's blend are Settings', kept 
   // One place for all of it: Settings, from the site menu.
   await openFromMenu(page, "Settings");
   const settings = settingsDialog(page);
-  await expect(settings.locator(".st-h")).toHaveText([
-    "Wind strength",
-    "Wind direction",
-    "Riding upwind",
-    "Models to compare",
-  ]);
   await chooseUnits(page, "m/s");
+  await settingsPart(page, "Forecast");
   const gfs = settings.locator('input[data-model-toggle="gfs"]');
   await expect(gfs).toBeEnabled({ timeout: 30000 });
   await gfs.uncheck();
@@ -717,8 +714,9 @@ test("units, the hours, the model and the spot page's blend are Settings', kept 
   await page.reload();
   await expect(figure).toHaveText(/^\d+$/, { timeout: 30000 });
   expect(Math.abs((await inMetres()) - knots / 1.94384)).toBeLessThanOrEqual(1);
-  await openFromMenu(page, "Settings");
+  await openSetting(page, "Units");
   await expect(settingChoice(page, "Wind speed")).toHaveValue("m/s");
+  await settingsPart(page, "Forecast");
   await expect(
     page.locator('input[data-model-toggle="gfs"]'),
   ).not.toBeChecked();
@@ -746,7 +744,7 @@ const brandonLight = (page: Page) =>
 
 /** Pick the rider's one model in Settings, and save. */
 async function pickModel(page: Page, model: string) {
-  await openFromMenu(page, "Settings");
+  await openSetting(page, "Forecast");
   await settingChoice(page, "Model").selectOption({ label: model });
   await saveSettings(page);
 }
@@ -824,7 +822,7 @@ test("a rider on the blend has the lights rated from it, and the chart draws its
   await expect(page.locator("[data-map-model]")).toHaveText(/^ECMWF\b/, {
     timeout: 30000,
   });
-  await openFromMenu(page, "Settings");
+  await openSetting(page, "Forecast");
   await expect(settingChoice(page, "Model")).toHaveValue("blend");
   expect(errors).toEqual([]);
 });
@@ -839,7 +837,7 @@ test("one model to pick and no fallback to set, and a blend of the rider's own t
   });
   const lightsBefore = await lightRatings(page);
   const starsBefore = await brandonLight(page);
-  await openFromMenu(page, "Settings");
+  await openSetting(page, "Forecast");
   const panel = settingsDialog(page);
   // One choice: no "Stars from", nothing for when the run ends, no spot's own.
   await expect(panel).not.toContainText(/stars from/i);
@@ -979,7 +977,7 @@ test("an hour past the map's model hands the map to the run that reaches it", as
       .getByRole("combobox", { name: "Wind model" }),
   ).toHaveValue("harmonie");
   await page.keyboard.press("Escape");
-  await openFromMenu(page, "Settings");
+  await openSetting(page, "Forecast");
   await expect(modelChoice(page)).toHaveValue("harmonie");
   await closeSettings(page);
   // Back and forth across the seam: both runs are in hand, so no manifest is

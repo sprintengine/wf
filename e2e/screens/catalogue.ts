@@ -162,12 +162,13 @@ async function warnings(page: Page) {
   );
 }
 
-/** Ten minutes of reaching off Dollymount, a point a second. */
+/** Ten minutes of reaching off Dollymount, a point a second, slow at the turns. */
 function gpx() {
   const start = AFTERNOON.getTime() - 3 * 3600000;
   const points = Array.from({ length: 601 }, (_, i) => {
     const leg = Math.floor(i / 100);
-    const along = leg % 2 ? 100 - (i % 100) : i % 100;
+    const reach = 35 * (1 - Math.cos(((i % 100) / 100) * Math.PI));
+    const along = leg % 2 ? 70 - reach : reach;
     return `<trkpt lat="${53.355 + along * 0.00005 + leg * 0.0003}" lon="${-6.13 + along * 0.0001}"><time>${new Date(start + i * 1000).toISOString()}</time></trkpt>`;
   });
   return `<?xml version="1.0"?><gpx xmlns="http://www.topografix.com/GPX/1/1" version="1.1"><trk><trkseg>${points.join("")}</trkseg></trk></gpx>`;

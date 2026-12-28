@@ -1131,7 +1131,7 @@ graph. A last day with no wind in its daylight is left out.
 how deep the water is, a button opens a new thread in Spots and conditions with
 the spot chosen.
 
-**2026-12-27 — The finder: one wind bar a spot, and names on the map.** The
+**2026-12-27 — The finder: one wind bar a spot.** The
 owner picked the design. A card had four thin bars, each named by a symbol, and
 none said when to go. It says now, in this order: the spot, its best stars on
 the day and the hours that have them; the wind, large, a block for each three
@@ -1142,11 +1142,6 @@ tide off a card.
 
 - **The hour shown is a ringed block.** Pressing a block picks its hour on
   every card and on the map, and the arrow keys go from block to block.
-- **A pill on the map says the spot's name,** after its stars as a figure in a
-  disc of their colour and before the wind. The pill is dark whatever its
-  stars. A long name keeps its first words. This replaces the pills filled in
-  the stars' colour, the gust and the wave period on them, and the rule that no
-  spot's name stands on the finder's map. Beads have no name still.
 - **On a phone, a pill tapped opens the spot's card,** the list's own, over the
   strip of hours. The map moves up where the card would cover the spot, and
   its round buttons stand over the card. This replaces the small peek beside
@@ -1209,6 +1204,12 @@ to edge; in a column it is as wide as the column.
   marketplace, what is new.
 - **The drawing's colours are its own** (`scene-*`), the same in both themes,
   and are used nowhere else.
+
+**2026-12-28 — The finder's pills are small, and say no name.** For a day each
+pill on the finder's map said its spot's name after its stars, and a long name
+ended in three dots. The owner: "big massive pill things". They are as they
+were: an arrow, the wind and its gust, filled in the stars' colour. A pill
+pressed or pointed at has the name on its card.
 
 ## Still open
 

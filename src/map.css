@@ -597,8 +597,7 @@
 
 /* ---------- the finder's map: pills and beads ---------- */
 /* On the finder's map (`is-plain` on the map's box) a spot is a pill or a
-   bead (force5/src/lights.ts). A pill says the spot's stars, its name and the
-   map's figure for it. Beside
+   bead (force5/src/lights.ts), and no spot's name stands on the map. Beside
    the list, a pill is a card in view; on the phone's map, one of the best few
    in view. A pill's button is the pill, moved off its spot with it where it
    was placed clear of another; a bead's is a small square on its spot, and
@@ -632,15 +631,15 @@
   top: 50%;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 3px;
   box-sizing: border-box;
-  height: 32px;
-  padding: 0 11px 0 4px;
+  height: 26px;
+  padding: 0 7px;
   border: 1px solid var(--map-pill-edge);
   border-radius: var(--radius-pill);
   background: var(--map-pill);
   color: var(--map-pill-ink);
-  font: 600 var(--text-body) / 1 var(--font-body);
+  font: 600 var(--text-label) / 1 var(--font-mono);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   box-shadow: var(--shadow-marker);
@@ -686,25 +685,7 @@
 .map-canvas.is-plain .lt:is(.off, .xoff) .lt-pa path {
   stroke: var(--map-pill-off);
 }
-/* The spot's stars at the hour, a figure in a disc of their colour: grey with
-   none; no disc after dark, and the name keeps clear of the end without it. */
-.lt-disc {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: var(--tint, var(--map-pill-none));
-  color: var(--tint-ink, var(--map-pill-ink));
-  font-weight: 600;
-}
-.lt-name:first-child {
-  margin-left: 7px;
-}
 .lt-kn {
-  margin-left: -1px;
   font-weight: 600;
 }
 /* The unit, small, after the figure. */
@@ -714,7 +695,7 @@
   font-weight: 500;
   color: var(--map-pill-ink-2);
 }
-/* The rain, raised: smaller, and a step quieter. */
+/* The gust, the period or the rain, raised: smaller, and a step quieter. */
 .lt-gu {
   align-self: flex-start;
   margin: 3px 0 0 -1px;
@@ -792,56 +773,106 @@
   border-top: 0;
   border-right: 0;
 }
-/* The disc in its stars' colour (force5/src/pillContent.ts `tint`): the
-   chart's rings' pink to purple, one star to five (--color-stars-1…5), its
-   figure in ink on the two pinks and in paper on the three purples, as the
-   rings' figures are. */
+/* A pill in its stars' colour (force5/src/pillContent.ts `tint`): the chart's
+   rings' pink to purple, one star to five (--color-stars-1…5), edged a step
+   deeper, its words in ink on the two pinks and in paper on the three
+   purples, as the rings' figures are. With no stars, after dark, or saying
+   the sea, it stays neutral. Under the pointer it still turns light. */
 .county.s1,
 .map-canvas.is-plain .lt.lt-tint.s1 {
   --tint: var(--color-stars-1);
+  --tint-edge: var(--color-stars-2);
   --tint-ink: var(--color-ink);
 }
 .county.s2,
 .map-canvas.is-plain .lt.lt-tint.s2 {
   --tint: var(--color-stars-2);
+  --tint-edge: var(--color-stars-3);
   --tint-ink: var(--color-ink);
 }
 .county.s3,
 .map-canvas.is-plain .lt.lt-tint.s3 {
   --tint: var(--color-stars-3);
+  --tint-edge: var(--color-stars-4);
   --tint-ink: var(--color-ground);
 }
 .county.s4,
 .map-canvas.is-plain .lt.lt-tint.s4 {
   --tint: var(--color-stars-4);
+  --tint-edge: var(--color-stars-5);
   --tint-ink: var(--color-ground);
 }
 .county.s5,
 .map-canvas.is-plain .lt.lt-tint.s5 {
   --tint: var(--color-stars-5);
+  --tint-edge: var(--color-ink);
   --tint-ink: var(--color-ground);
 }
-/* With Waves on, in its wave stars' green instead
+/* With Waves on, a pill in its wave stars' green instead
    (force5/src/waveStars.ts, --color-wave-stars-1…5), the same way. */
 .map-canvas.is-plain .lt.lt-wave.ws1 {
   --tint: var(--color-wave-stars-1);
+  --tint-edge: var(--color-wave-stars-2);
   --tint-ink: var(--color-ink);
 }
 .map-canvas.is-plain .lt.lt-wave.ws2 {
   --tint: var(--color-wave-stars-2);
+  --tint-edge: var(--color-wave-stars-3);
   --tint-ink: var(--color-ink);
 }
 .map-canvas.is-plain .lt.lt-wave.ws3 {
   --tint: var(--color-wave-stars-3);
+  --tint-edge: var(--color-wave-stars-4);
   --tint-ink: var(--color-ground);
 }
 .map-canvas.is-plain .lt.lt-wave.ws4 {
   --tint: var(--color-wave-stars-4);
+  --tint-edge: var(--color-wave-stars-5);
   --tint-ink: var(--color-ground);
 }
 .map-canvas.is-plain .lt.lt-wave.ws5 {
   --tint: var(--color-wave-stars-5);
+  --tint-edge: var(--color-ink);
   --tint-ink: var(--color-ground);
+}
+.map-canvas.is-plain
+  .lt:is(.lt-tint:is(.s1, .s2, .s3, .s4, .s5), .lt-wave):not(
+    .lit,
+    .sel,
+    :focus-visible
+  )
+  .lt-pill {
+  background: var(--tint);
+  border-color: var(--tint-edge);
+  color: var(--tint-ink);
+}
+.map-canvas.is-plain
+  .lt:is(.lt-tint:is(.s1, .s2, .s3, .s4, .s5), .lt-wave):not(
+    .lit,
+    .sel,
+    :focus-visible
+  )
+  .lt-pill[data-n]::after {
+  border-color: var(--tint-edge);
+}
+.map-canvas.is-plain
+  .lt:is(.lt-tint:is(.s1, .s2, .s3, .s4, .s5), .lt-wave):not(
+    .lit,
+    .sel,
+    :focus-visible
+  )
+  :is(.lt-u, .lt-gu) {
+  color: color-mix(in srgb, var(--tint-ink) 80%, var(--tint));
+}
+/* A cross-offshore hour keeps stars, and its red arrow would sink into the
+   pink: it stands on a disc of the neutral pill's dark, as the canvas draws
+   it through a move (force5/src/lightsCanvas.ts). */
+.map-canvas.is-plain
+  .lt.lt-tint.xoff:is(.s1, .s2, .s3, .s4, .s5):not(.lit, .sel, :focus-visible)
+  .lt-pa {
+  border-radius: 50%;
+  background: var(--map-pill);
+  box-shadow: 0 0 0 1.5px var(--map-pill);
 }
 /* Under the pointer, the keys, or its card: the pill turns light, with dark
    words, in either theme, and stands over the rest. No ring, no growth. */
@@ -884,14 +915,13 @@
 }
 /* Further out, a size down. */
 .map-canvas.is-plain.z-lo .lt .lt-pill {
-  gap: 4px;
-  height: 28px;
-  padding: 0 9px 0 4px;
-  font-size: var(--text-label);
+  height: 22px;
+  padding: 0 6px;
+  font-size: var(--text-caption);
 }
-.map-canvas.is-plain.z-lo .lt .lt-disc {
-  width: 20px;
-  height: 20px;
+.map-canvas.is-plain.z-lo .lt .lt-gu {
+  margin-top: 2px;
+  font-size: var(--text-caption);
 }
 .map-canvas.is-plain.z-lo .lt .lt-pill svg.lt-sky {
   width: 14px;
@@ -944,7 +974,7 @@
 
 /* ---------- the counties, from far out ---------- */
 /* One label a county (force5/src/countyLabels.ts): the most stars any of its
-   spots has, its name, and the wind across them. The finder's pill a size up,
+   spots has, its name, and the wind across them. Larger than the finder's pill,
    with a second line. Closer in the spots' own rings stand in its place. */
 .county {
   z-index: 3;

@@ -34,8 +34,8 @@
  * with its arrow. Every spot stays on the chart. No spot's name stands there:
  * a ring under the mouse or the keys says its name beside it.
  *
- * On the finder's map a spot is a pill, which says its stars and its name, or
- * a bead, which says nothing. Beside the Spot finder's list (`mode` "cards") a pill is a card the
+ * On the finder's map a spot is a pill or a bead, and no spot's name stands on
+ * the map. Beside the Spot finder's list (`mode` "cards") a pill is a card the
  * rider can see: each card at least half in the list's view has its pill
  * (`order`, its place among them), always. Where no list stands beside the
  * map, on the phone's map (`mode` "best"), the best few
@@ -94,7 +94,7 @@ export interface LightState {
   from: number | null;
   /** The wind, in knots whatever the rider's units: `speedShort` writes it. */
   windKn: number | null;
-  /** The gust, in knots, or null. */
+  /** The gust, in knots, or null: the plain map's pill raises it beside the wind. */
   gustKn?: number | null;
   compass: string | null;
   mark: "struck" | "cross-off" | null;
@@ -154,8 +154,6 @@ interface Entry {
   /** The pill, on the plain map, and what it says. */
   pill: HTMLElement;
   pillSays: string;
-  /** Its markup as last written, its stars and its name with it. */
-  pillHtml: string;
   /** Its place among the pills, or null: a bead. */
   order: number | null;
   /** What the best few are chosen by: its stars, a favourite, the figure. */
@@ -188,7 +186,6 @@ const MANAGED = [
   "lt-thin",
   "lt-tint",
   "lt-wave",
-  "ws0",
   "ws1",
   "ws2",
   "ws3",
@@ -960,7 +957,6 @@ export function createLights(
       sub: el.querySelector<HTMLElement>(".lt-lab i")!,
       pill: el.querySelector<HTMLElement>(".lt-pill")!,
       pillSays: "",
-      pillHtml: "",
       order: null,
       stars: null,
       favourite: false,
@@ -1095,14 +1091,10 @@ export function createLights(
           entry.arrow.style.display = "";
         } else entry.arrow.style.display = "none";
         // The plain map's pill: what it says, and its place among the pills.
-        entry.pillSays = pillKey(s?.pill ?? null);
-        const html = pillHtml(s?.pill ?? null, {
-          name: spot.name,
-          stars: entry.stars,
-        });
-        if (html !== entry.pillHtml) {
-          entry.pillHtml = html;
-          entry.pill.innerHTML = html;
+        const says = pillKey(s?.pill ?? null);
+        if (says !== entry.pillSays) {
+          entry.pillSays = says;
+          entry.pill.innerHTML = pillHtml(s?.pill ?? null);
         }
         entry.order = s?.order ?? null;
         if (w && level.startsWith("s")) {

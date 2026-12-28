@@ -4,8 +4,6 @@ import {
   pillFigure,
   pillHtml,
   pillKey,
-  pillName,
-  pillStars,
   type PillReading,
 } from "./pillContent";
 
@@ -74,13 +72,13 @@ describe("with no field on", () => {
 });
 
 describe("with Wind on", () => {
-  it("is the arrow and the wind with its unit", () => {
+  it("is the arrow, the wind with its unit and the gust raised", () => {
     expect(pillContent("wind", reading(), "kn")).toEqual({
       arrow: 45,
       sky: null,
       figure: "13",
       unit: "kn",
-      sup: null,
+      sup: "20",
       tint: "stars",
     });
   });
@@ -92,17 +90,23 @@ describe("with Wind on", () => {
     });
     expect(pillContent("wind", reading(), "bft")?.unit).toBeNull();
   });
+
+  it("raises no gust where none is given", () => {
+    expect(pillContent("wind", reading({ gustKn: null }), "kn")?.sup).toBe(
+      null,
+    );
+  });
 });
 
 describe("with Waves on", () => {
-  it("is the sea's arrow and the wave's face with its unit", () => {
+  it("is the sea's arrow, the wave's face with its unit, and the period", () => {
     // 1.24 m at 8.4 s breaks at about 1.7 m: a 1.5–2.0 m face.
     expect(pillContent("waves", reading(), "kn", "m")).toEqual({
       arrow: 90,
       sky: null,
       figure: "1.5–2.0",
       unit: "m",
-      sup: null,
+      sup: "8s",
       // 8 s is two wave stars; with no facing, neither reach nor wind moves it.
       tint: "waves2",
     });
@@ -117,7 +121,7 @@ describe("with Waves on", () => {
     expect(
       pillContent("waves", reading({ facing: 270, from: 270 }), "kn")?.tint,
     ).toBe("waves1");
-    // Chop is no stars; the dark is not rated.
+    // Chop is no stars, and no colour; nor is the dark.
     expect(
       pillContent(
         "waves",
@@ -127,7 +131,7 @@ describe("with Waves on", () => {
         }),
         "kn",
       )?.tint,
-    ).toBe("waves0");
+    ).toBeNull();
     expect(
       pillContent("waves", reading({ facing: 270, dark: true }), "kn")?.tint,
     ).toBeNull();
@@ -207,50 +211,26 @@ describe("a pill's key", () => {
 });
 
 describe("a pill's markup", () => {
-  const keel = { name: "Keel Beach", stars: 4 };
-
-  it("says the wind's stars, or with Waves on the wave stars", () => {
-    const wind = pillContent("wind", reading(), "kn")!;
-    expect(pillStars(wind, 4)).toBe(4);
-    expect(pillStars(wind, 0)).toBe(0);
-    // After dark, or before it is rated: no disc.
-    expect(pillStars(wind, null)).toBeNull();
-    expect(pillStars(pillContent("waves", reading(), "kn")!, 4)).toBe(2);
-    expect(
-      pillStars(pillContent("waves", reading({ dark: true }), "kn")!, 4),
-    ).toBeNull();
-  });
-
-  it("gives a long name its first words", () => {
-    expect(pillName("Keel Beach")).toBe("Keel Beach");
-    expect(pillName("Cork Harbour — lower")).toBe("Cork Harbour…");
-    expect(pillName("Ballinskelligsbeach strand")).toBe("Ballinskelligsbea…");
-  });
-
   it("stands its parts in the field's order", () => {
-    const none = pillHtml(pillContent("none", reading(), "kn"), keel);
+    const none = pillHtml(pillContent("none", reading(), "kn"));
     expect(none).toMatch(
-      /^<b class="lt-disc">4<\/b><span class="lt-name">Keel Beach<\/span><svg class="lt-pa"[^]*<g transform="rotate\(45\)">[^]*<b class="lt-kn">13<\/b><span class="lt-u">kn<\/span><svg class="lt-sky"/,
+      /^<svg class="lt-pa"[^]*<g transform="rotate\(45\)">[^]*<b class="lt-kn">13<\/b><span class="lt-u">kn<\/span><svg class="lt-sky"/,
     );
     const weather = pillHtml(
       pillContent("weather", reading({ rain: 0.5, sky: "rain" }), "kn"),
-      { name: "Keel Beach", stars: null },
     );
     expect(weather).toMatch(
-      /^<span class="lt-name">Keel Beach<\/span><svg class="lt-sky"[^]*<b class="lt-kn">12°<\/b><sup class="lt-gu">0.5<\/sup>$/,
+      /^<svg class="lt-sky"[^]*<b class="lt-kn">12°<\/b><sup class="lt-gu">0.5<\/sup>$/,
     );
   });
 
   it("colours the sky by class, for the stylesheet", () => {
-    const html = pillHtml(
-      pillContent("none", reading({ sky: "clear" }), "kn"),
-      keel,
-    );
+    const html = pillHtml(pillContent("none", reading({ sky: "clear" }), "kn"));
     expect(html).toContain('class="f-sun"');
   });
 
   it("is nothing for no pill", () => {
-    expect(pillHtml(null, keel)).toBe("");
+    expect(pillHtml(null)).toBe("");
   });
 });
 

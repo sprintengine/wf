@@ -10,7 +10,6 @@ import {
   clock,
   clockZone,
   compass,
-  compassWords,
   darkRuns,
   dayLeadText,
   dayLeads,
@@ -37,7 +36,6 @@ import {
   spotRows,
   tideCurve,
   tideHeightAt,
-  tideTrend,
   windArcs,
   gustShown,
   windIn,
@@ -76,16 +74,6 @@ const hour = (
   local: iso,
   daylight,
   wind: knots === null ? null : wind(knots, deg),
-});
-
-describe("a direction in words", () => {
-  it("says each compass point in full, joined by hyphens", () => {
-    expect(compassWords(0)).toBe("north");
-    expect(compassWords(45)).toBe("north-east");
-    expect(compassWords(67.5)).toBe("east-north-east");
-    expect(compassWords(247.5)).toBe("west-south-west");
-    expect(compassWords(359)).toBe("north");
-  });
 });
 
 describe("Irish time", () => {
@@ -504,12 +492,6 @@ describe("tide", () => {
     );
     expect(curve[0].time).toBe(turns[0].time);
     expect(curve.at(-1)!.time).toBeLessThanOrEqual(turns[2].time);
-  });
-
-  it("knows whether it is coming in or going out", () => {
-    expect(tideTrend(turns, t("2026-10-09T05:00:00Z"))).toBe("falling");
-    expect(tideTrend(turns, t("2026-10-09T12:00:00Z"))).toBe("rising");
-    expect(tideTrend(turns, t("2026-10-09T01:00:00Z"))).toBeNull();
   });
 });
 

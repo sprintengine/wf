@@ -104,15 +104,3 @@ export function useHeights() {
 
 export const isOff = (shore: ShoreAngle | null | undefined) =>
   shore === "offshore" || shore === "cross-off";
-export const shoreWord = (shore: ShoreAngle | null | undefined) =>
-  !shore ? null : shore === "cross" ? "cross-shore" : shore;
-const SHORE_WORDS: Record<ShoreAngle, string> = {
-  onshore: "onshore",
-  "cross-on": "cross-onshore",
-  cross: "cross-shore",
-  "cross-off": "cross-offshore",
-  offshore: "offshore",
-};
-/** The same in full, for a sentence. */
-export const shoreWords = (shore: ShoreAngle | null | undefined) =>
-  shore ? SHORE_WORDS[shore] : null;

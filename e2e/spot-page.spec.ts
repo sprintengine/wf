@@ -1258,18 +1258,9 @@ test.describe("on the graph", () => {
 
   /** The figures in a wind, in order: "3 g5 kn W" is ["3", "5"]. */
   const figures = (text: string | null) => (text ?? "").match(/\d+/g) ?? [];
-  /**
-   * The compass point a wind is from: "ENE", or the card's words for it,
-   * "From the east-north-east".
-   */
+  /** The compass point a wind is from: "ENE". */
   const point = (text: string | null) =>
-    (text ?? "").match(/\b[NESW]{1,3}\b/)?.[0] ??
-    (text ?? "")
-      .match(/\b(?:north|east|south|west)(?:-(?:north|east|south|west))*/)?.[0]
-      .split("-")
-      .map((word) => word[0].toUpperCase())
-      .join("") ??
-    null;
+    (text ?? "").match(/\b[NESW]{1,3}\b/)?.[0] ?? null;
 
   for (const [id, station] of [
     ["belmullet", "ME_03976"],
@@ -1348,7 +1339,9 @@ test.describe("on the graph", () => {
       .locator("[data-photo-loupe] [data-loupe-foot]")
       .textContent();
     expect(figures(footText)).toEqual(figures(readText));
-    const line = await card.locator('[data-card-line="wind"]').textContent();
+    // The card draws the wind's way, and says it to a screen reader.
+    const line = await card.locator("[data-glyph-name]").textContent();
+    expect(point(line)).not.toBeNull();
     expect(point(footText)).toBe(point(line));
     // And the same shore as the card's, in the foot's own word.
     const relation: Record<string, string> = {
@@ -1403,7 +1396,7 @@ test.describe("on the graph", () => {
       /^\d\.\d m$/,
     );
     await expect(page.locator('[data-card-line="tide"]')).toHaveText(
-      /^(Rising|Falling) to \d{2}:\d{2}( \w{3})?$/,
+      /^Next (high|low) \d{2}:\d{2}( \w{3})?$/,
     );
     // The air, then the sky glyph's own words.
     await expect(page.locator('[data-card-figure="weather"]')).toHaveText(

@@ -1,6 +1,6 @@
 /**
  * The chosen hour (now, where none is chosen) on one card: the wind large,
- * its stars and the way it blows at the shore in words, then the waves, the
+ * the way it blows at the shore drawn beside it, its stars, then the waves, the
  * tide and the weather in a row under it. At now the wind is the paired
  * station's reading, where it has a fresh one. In the card's head, the hour,
  * and the next good time as the way to it.
@@ -28,11 +28,9 @@ import { SkyGlyph } from "../glyphs";
 import {
   clock,
   compass,
-  compassWords,
   dayNames,
   dublinDate,
   tideHeightAt,
-  tideTrend,
   type SpotRow,
   type StarWindow,
   type TideTurn,
@@ -41,7 +39,8 @@ import { restrictionShort } from "../WaterQuality";
 import type { WaveRow } from "./blends";
 import { rowRain } from "./detail";
 import { standIn } from "./report";
-import { Stars, isOff, shoreWords, useHeights, useSpeed } from "./said";
+import { Stars, useHeights, useSpeed } from "./said";
+import { ShoreWind } from "./ShoreWind";
 
 const styles = tv({
   slots: {
@@ -62,7 +61,6 @@ const styles = tv({
     // the card holds still as the hour changes.
     stars: "flex h-7 min-w-0 items-center",
     line: "font-body text-prose text-ink-2",
-    off: "text-pen-ink",
     foot: "mt-auto grid auto-cols-fr grid-flow-col gap-3 border-0 border-t border-line pt-4",
     part: "flex min-w-0 flex-col gap-1",
     name: "flex items-center gap-2 font-body text-body text-ink-muted",
@@ -72,8 +70,6 @@ const styles = tv({
     small: "font-body text-body text-ink-2 tabular-nums",
   },
 });
-
-const ARROW = "M0 6V-6M-3.5 -2.5L0 -6.5l3.5 4";
 
 /**
  * The next good window: the first run of hours ahead with three stars or
@@ -221,7 +217,6 @@ export function HourCard({
     <Stars n={row?.rating?.stars ?? 0} size={28} />
   );
   const tide = turns.length ? tideHeightAt(turns, at) : null;
-  const trend = tide === null ? null : tideTrend(turns, at);
   const turn = tide === null ? null : turns.find((t) => t.time > at);
   const weather = row?.hour.weather ?? null;
   const wet = row ? rowRain(rain, row) : null;
@@ -261,24 +256,12 @@ export function HourCard({
             </span>
           )}
           {wind?.from != null && (
-            <svg
-              width={36}
-              height={36}
-              viewBox="-8 -8 16 16"
-              aria-hidden="true"
-              className="shrink-0"
-            >
-              <path
-                d={ARROW}
-                transform={`rotate(${wind.from + 180})`}
-                className={
-                  isOff(shore) ? "fill-none stroke-pen" : "fill-none stroke-ink"
-                }
-                strokeWidth={1.4}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
+            <ShoreWind
+              from={wind.from}
+              facing={facing}
+              shore={shore ?? null}
+              size={44}
+            />
           )}
         </div>
         {stars && (
@@ -286,17 +269,11 @@ export function HourCard({
             {stars}
           </div>
         )}
-        <span
-          className={s.line({
-            className: isOff(shore) ? s.off() : undefined,
-          })}
-          data-card-line="wind"
-        >
-          {wind?.from != null && `From the ${compassWords(wind.from)}`}
-          {wind?.from != null && shoreWords(shore) && ", "}
-          {wind && shoreWords(shore)}
-          {!wind && "No wind forecast"}
-        </span>
+        {!wind && (
+          <span className={s.line()} data-card-line="wind">
+            No wind forecast
+          </span>
+        )}
         {measured && (
           <span className={s.small()} data-wind-source>
             Measured at {pairedName(measured.paired)},{" "}
@@ -375,7 +352,7 @@ export function HourCard({
             </div>
             <span className={s.small()} data-card-line="tide">
               {turn
-                ? `${trend === "rising" ? "Rising" : "Falling"} to ${clock(turn.time)}${dublinDate(turn.time) === dublinDate(at) ? "" : ` ${dayNames(dublinDate(turn.time), now).short}`}`
+                ? `Next ${turn.tide} ${clock(turn.time)}${dublinDate(turn.time) === dublinDate(at) ? "" : ` ${dayNames(dublinDate(turn.time), now).short}`}`
                 : "No tide forecast"}
             </span>
           </div>

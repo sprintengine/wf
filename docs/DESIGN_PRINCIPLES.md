@@ -1237,6 +1237,12 @@ stands alone.
 light are not said in the table's head: its rows are those hours. The stars
 stand beside the time.
 
+**2026-12-28 — The hour's card draws the wind's way too.** The owner, of "From
+the east-north-east, cross-onshore": "Remove this slop text." The card has the
+table's arrow over land and sea beside its figure, and no sentence under the
+stars. Of "Falling to 15:28": "What does falling to mean?" The tide says its
+next turn, "Next low 15:28".
+
 ## Still open
 
 - **Preflight.** Tailwind's reset stays out (D3). Tried on 2026-09-22 with the

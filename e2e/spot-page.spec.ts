@@ -1,5 +1,4 @@
 import {
-  openSpotDays,
   allSpotRows,
   expect,
   saveSettings,
@@ -73,8 +72,6 @@ const ratings = (page: Page) =>
 
 const heading = (page: Page) =>
   page.getByRole("heading", { level: 1, name: "Brandon Bay", exact: true });
-
-test.beforeEach(({ page }) => openSpotDays(page));
 
 test("a spot page is a spot report: the name, now, the week, one graph, and the spot", async ({
   page,
@@ -474,7 +471,7 @@ for (const width of [1440, 390])
     }
   });
 
-test("Table shows the day's hours with their stars, wind, sea and launch", async ({
+test("Table shows three days' hours with their stars, wind, sea and launch", async ({
   page,
 }) => {
   await withTides(page);
@@ -484,10 +481,48 @@ test("Table shows the day's hours with their stars, wind, sea and launch", async
   await page.getByRole("button", { name: "Table", exact: true }).click();
   const table = page.locator("[data-hour-table]");
   await expect(table).toBeVisible();
-  await expect.poll(() => table.locator("tbody tr").count()).toBeGreaterThan(3);
-  await expect(table.locator("thead")).toContainText("Wind kn");
+  // Three days from the one pressed, each under its own head, which names the
+  // columns too; the outline over the strip is round the same three.
+  const pressed = page.locator("[data-day-card]").nth(1);
+  const heads = table.locator("[data-table-day]");
+  await expect(heads).toHaveCount(3);
+  await expect(heads.first()).toHaveAttribute(
+    "data-table-day",
+    (await pressed.getAttribute("data-day-card"))!,
+  );
+  await expect(heads.last()).toContainText("Wind kn");
+  expect(await table.locator("[data-hour]").count()).toBeGreaterThan(9);
+  const frame = (await page.locator("[data-day-window]").boundingBox())!;
+  const third = (await page.locator("[data-day-card]").nth(3).boundingBox())!;
+  expect(frame.x).toBeCloseTo((await pressed.boundingBox())!.x, 0);
+  expect(frame.x + frame.width).toBeCloseTo(third.x + third.width, 0);
+  // Another day pressed starts the table there, and the view is kept.
+  await page.locator("[data-day-card]").nth(2).click();
+  await expect(heads.first()).toHaveAttribute(
+    "data-table-day",
+    (await page
+      .locator("[data-day-card]")
+      .nth(2)
+      .getAttribute("data-day-card"))!,
+  );
+  // Pressed from far down the table, the day is brought under the strip.
+  await heads.last().evaluate((el) => el.scrollIntoView());
+  await pressed.click();
+  await expect(heads.first()).toHaveAttribute(
+    "data-table-day",
+    (await pressed.getAttribute("data-day-card"))!,
+  );
+  const foot = await page
+    .locator("[data-when-bar]")
+    .evaluate((el) => el.getBoundingClientRect().bottom);
+  await expect
+    .poll(async () => (await heads.first().boundingBox())!.y - foot)
+    .toBeGreaterThanOrEqual(-1);
+  expect((await heads.first().boundingBox())!.y - foot).toBeLessThan(20);
+  await page.reload();
+  await expect(table).toBeVisible({ timeout: 30000 });
   await expect(table.locator("[data-stars]").first()).toBeAttached();
-  await page.getByRole("button", { name: "Three days", exact: true }).click();
+  await page.getByRole("button", { name: "Graph", exact: true }).click();
   await expect(page.locator("[data-graph-svg]")).toBeVisible();
 });
 
@@ -951,16 +986,28 @@ test("Table adds the gust factor, the wave's face and period and the rain, and t
   await page.locator("[data-day-card]").nth(1).click();
   await page.getByRole("button", { name: "Table", exact: true }).click();
   const table = page.locator("[data-hour-table]");
-  await expect(table.locator("thead")).toContainText("Gusts");
+  await expect(table.locator("[data-table-day]").first()).toContainText(
+    "Gusts",
+  );
   // The columns a row of the graph has are under its glyph, named by it.
   await expect(
-    table.locator("thead").getByTitle("Period", { exact: true }),
+    table
+      .locator("[data-table-day]")
+      .first()
+      .getByRole("button", { name: "Period", exact: true }),
   ).toBeAttached();
   await expect(
-    table.locator("thead").getByTitle("Rain", { exact: true }),
+    table
+      .locator("[data-table-day]")
+      .first()
+      .getByRole("button", { name: "Rain", exact: true }),
   ).toBeAttached();
-  await expect(table.locator("thead")).toContainText("Face ftWaves ft");
-  await expect(table.locator("thead")).toContainText("Rain mm/h");
+  await expect(table.locator("[data-table-day]").first()).toContainText(
+    "Face ftWaves ft",
+  );
+  await expect(table.locator("[data-table-day]").first()).toContainText(
+    "Rain mm/h",
+  );
   await expect(table.locator("[data-gust-cell]").first()).toHaveText(
     /^\d\.\d×$/,
   );
@@ -1041,9 +1088,7 @@ test("a point on the open water has a page: its wind, no stars, and the nearest 
   for (const where of ["[data-hero]", "[data-day-card]"])
     await expect(page.locator(`${where} [data-stars]`)).toHaveCount(0);
   await page.getByRole("button", { name: "Table", exact: true }).click();
-  await expect(page.locator("[data-hour-table] thead")).not.toContainText(
-    "Stars",
-  );
+  await expect(page.locator("[data-hour-table]")).not.toContainText("Stars");
   // The nearest riding place, named and linked, and no star to keep a point by.
   const nearest = page.locator("[data-point-line] a[data-nearest-spot]");
   await expect(nearest).toContainText("Garrywilliam Point");
@@ -1726,7 +1771,7 @@ test("the table keeps every column, with the model tabs over it", async ({
   const table = page.locator("[data-hour-table]");
   await expect(table).toBeVisible();
   // The rows' switches are the graphs': the table still gives the rain.
-  await expect(table.locator("th", { hasText: "Rain" })).toHaveCount(1);
+  await expect(table.locator("th", { hasText: "Rain" })).toHaveCount(3);
   await expect(page.locator("[data-row-switch]")).toHaveCount(0);
   await expect(page.getByRole("group", { name: "Model" })).toBeVisible();
 });

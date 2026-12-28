@@ -1,5 +1,4 @@
 import {
-  openSpotDays,
   allSpotRows,
   expect,
   saveSettings,
@@ -20,8 +19,6 @@ const heading = (page: Page) =>
 // Every row on, the wave models and the swells among them (they start off):
 // these specs are about what the rows draw.
 test.beforeEach(({ page }) => allSpotRows(page));
-
-test.beforeEach(({ page }) => openSpotDays(page));
 
 test("the week is a Wind section and a Waves section, on one clock", async ({
   page,
@@ -238,7 +235,7 @@ test("a rider's own wave model leads the waves", async ({ page }) => {
   await page.addInitScript(() =>
     localStorage.setItem(
       "force5.prefs.v1",
-      JSON.stringify({ version: 3, spotView: "days", waveModel: "gfs-wave" }),
+      JSON.stringify({ version: 3, waveModel: "gfs-wave" }),
     ),
   );
   await withWaves(page);
@@ -341,7 +338,7 @@ test("a rider's ECMWF leads to its end: no flipping between its steps, and a val
   await page.addInitScript(() =>
     localStorage.setItem(
       "force5.prefs.v1",
-      JSON.stringify({ version: 3, spotView: "days", waveModel: "ecmwf-wave" }),
+      JSON.stringify({ version: 3, waveModel: "ecmwf-wave" }),
     ),
   );
   // Over the prefs just written: the rows on again.

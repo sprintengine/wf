@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_RIDER } from "../../force5/src/stars";
-import { bestOf, pickBest, type BestSpot } from "./bestToday";
+import { bestOf, pickBest, type BestSpot } from "./bestSpot";
 import type { SpotHour } from "./spotHours";
 
 const HOUR = 3600000;

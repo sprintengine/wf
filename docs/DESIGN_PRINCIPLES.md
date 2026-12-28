@@ -1131,26 +1131,6 @@ graph. A last day with no wind in its daylight is left out.
 how deep the water is, a button opens a new thread in Spots and conditions with
 the spot chosen.
 
-**2026-12-27 — The spot page opens on one day, large.** The owner picked the
-design. The page led with four small cards and a graph of three days whose
-rows were named by symbols. It opens now on one day: a column for each hour of
-daylight, a row for each reading, and every row named in words with its unit.
-The hour pressed is the page's hour, and the card over it says the wind large,
-with its stars, the way it meets the shore in a sentence, and the waves, the
-tide and the weather under it. Where this and the rulings of 2026-11-09,
-2026-11-15 and 2026-12-07 on the spot page differ, this one holds for the
-page's first view; the days on one timeline ("Three days", "All days" on a
-phone) keep theirs, with the strip pinned over them, and so does the table.
-The page opens the way the rider left it.
-
-- **The stars are a number in a disc** of the stars' own colour, one to each
-  hour. The wind's bars are in the wind's own colours, with the gust as a
-  fainter bar behind; magenta stays off them.
-- **Rows few riders use wait under the day:** rain, the current, the swells
-  and each model's own wind. What is added stays on the next visit.
-- **A day's card** has a line each for its name, its stars and its wind, and a
-  bar for each part of the day. The day shown has an outline.
-
 **2026-12-27 — The finder: one wind bar a spot, and names on the map.** The
 owner picked the design. A card had four thin bars, each named by a symbol, and
 none said when to go. It says now, in this order: the spot, its best stars on
@@ -2347,3 +2327,20 @@ A forecast that is out of date offers the next model on a button.
 
 **2026-12-27 — A profile shows where someone talks.** Under the threads a member
 started stand the latest five they replied in.
+
+**2026-12-28 — The spot page has a graph and a table, and no view of one day.**
+The owner: "it just adds extra complexity and it doesn't really give us
+anything extra". A day drawn large was a second design of the same hours, with
+its own rows, names and filters. The page opens on the graph, and the switch in
+the Wind heading says Graph and Table.
+
+- **The card for the hour stays** over both, from the design of 2026-12-27: the
+  wind large, the way it meets the shore in a sentence, and the waves, the tide
+  and the weather under it.
+- **The table holds three days,** from the day pressed, one under the other.
+  Each day's head repeats the columns' glyphs, so a reader far down still knows
+  what a figure is, and a glyph pressed says its word.
+- **One card a day, in both views,** in the strip pinned under the site's bar.
+  Its wind is a bar for each part of the day, in the wind's colours. The day
+  read is a step lighter, not solid ink, and one outline is round the days the
+  graph shows or the table holds.

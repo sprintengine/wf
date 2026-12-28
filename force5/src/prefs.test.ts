@@ -462,21 +462,19 @@ describe("the spot page's graph rows", () => {
 });
 
 describe("how the spot page is read", () => {
-  it("opens on one day with no row added", () => {
-    expect(defaultPrefs().spotView).toBe("day");
-    expect(defaultPrefs().dayRows).toEqual([]);
+  it("opens on the graph", () => {
+    expect(defaultPrefs().spotView).toBe("graph");
   });
 
-  it("is kept for the next visit, real views and rows alone", () => {
+  it("is kept for the next visit, and a view that is gone opens the graph", () => {
     const storage = fakeStorage();
-    saveSpotReading({ spotView: "days", dayRows: ["swells"] }, storage);
-    expect(loadPrefs(storage).spotView).toBe("days");
-    expect(loadPrefs(storage).dayRows).toEqual(["swells"]);
-    const odd = fakeStorage({
-      [PREFS_KEY]: JSON.stringify({ spotView: "x", dayRows: ["rain", "y"] }),
-    });
-    expect(loadPrefs(odd).spotView).toBe("day");
-    expect(loadPrefs(odd).dayRows).toEqual(["rain"]);
+    saveSpotReading({ spotView: "table" }, storage);
+    expect(loadPrefs(storage).spotView).toBe("table");
+    for (const spotView of ["day", "days", "x"])
+      expect(
+        loadPrefs(fakeStorage({ [PREFS_KEY]: JSON.stringify({ spotView }) }))
+          .spotView,
+      ).toBe("graph");
   });
 });
 

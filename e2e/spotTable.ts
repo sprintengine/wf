@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 
 /**
- * The spot report shows one day's hours in its Table at a time
+ * The spot report's Table holds three days, from the one pressed
  * (spot/web/report/SpotReport.tsx): press the day's card, then Table.
  */
 export async function openDay(page: Page, iso: string) {
@@ -10,5 +10,6 @@ export async function openDay(page: Page, iso: string) {
   }).format(new Date(iso));
   await page.locator(`[data-day-card="${date}"]`).click();
   const table = page.getByRole("button", { name: "Table", exact: true });
-  if ((await table.getAttribute("aria-pressed")) !== "true") await table.click();
+  if ((await table.getAttribute("aria-pressed")) !== "true")
+    await table.click();
 }

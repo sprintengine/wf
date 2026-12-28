@@ -10,7 +10,7 @@ import { shoreFacing } from "../../force5/src/shoreFacing";
 import { spotHref } from "../../force5/src/siteNav";
 import { StarGlyphs } from "../../ui/StarGlyphs";
 import { RING, tv } from "../../ui/tv";
-import { bestToday, type BestSpot } from "./bestToday";
+import { bestToday, type BestSpot } from "./bestSpot";
 import { SpotPicture } from "./SpotPicture";
 
 export const bestTodayStyles = tv({

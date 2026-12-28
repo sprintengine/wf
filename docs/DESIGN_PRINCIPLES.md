@@ -1211,6 +1211,11 @@ ended in three dots. The owner: "big massive pill things". They are as they
 were: an arrow, the wind and its gust, filled in the stars' colour. A pill
 pressed or pointed at has the name on its card.
 
+**2026-12-28 — The spot page opens on the table.** The owner: "maybe we should
+try having the default being just the table style of view". It says every hour's
+wind, gust, waves, tide and weather as a figure. The graph is a press away, and
+a rider who picks it finds it there next time.
+
 ## Still open
 
 - **Preflight.** Tailwind's reset stays out (D3). Tried on 2026-09-22 with the
@@ -2332,8 +2337,8 @@ started stand the latest five they replied in.
 **2026-12-28 — The spot page has a graph and a table, and no view of one day.**
 The owner: "it just adds extra complexity and it doesn't really give us
 anything extra". A day drawn large was a second design of the same hours, with
-its own rows, names and filters. The page opens on the graph, and the switch in
-the Wind heading says Graph and Table.
+its own rows, names and filters. The switch in the Wind heading says Table and
+Graph.
 
 - **The card for the hour stays** over both, from the design of 2026-12-27: the
   wind large, the way it meets the shore in a sentence, and the waves, the tide

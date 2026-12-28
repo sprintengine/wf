@@ -462,19 +462,26 @@ describe("the spot page's graph rows", () => {
 });
 
 describe("how the spot page is read", () => {
-  it("opens on the graph", () => {
-    expect(defaultPrefs().spotView).toBe("graph");
+  it("opens on the table", () => {
+    expect(defaultPrefs().spotView).toBe("table");
   });
 
-  it("is kept for the next visit, and a view that is gone opens the graph", () => {
+  it("is kept for the next visit, and a view that is gone opens the table", () => {
     const storage = fakeStorage();
+    saveSpotReading({ spotView: "graph" }, storage);
+    expect(loadPrefs(storage).spotView).toBe("graph");
     saveSpotReading({ spotView: "table" }, storage);
     expect(loadPrefs(storage).spotView).toBe("table");
-    for (const spotView of ["day", "days", "x"])
+    for (const spotHours of ["day", "days", "x"])
       expect(
-        loadPrefs(fakeStorage({ [PREFS_KEY]: JSON.stringify({ spotView }) }))
+        loadPrefs(fakeStorage({ [PREFS_KEY]: JSON.stringify({ spotHours }) }))
           .spotView,
-      ).toBe("graph");
+      ).toBe("table");
+  });
+
+  it("is not taken from what an earlier version stored unasked", () => {
+    const old = JSON.stringify({ spotView: "graph" });
+    expect(loadPrefs(fakeStorage({ [PREFS_KEY]: old })).spotView).toBe("table");
   });
 });
 

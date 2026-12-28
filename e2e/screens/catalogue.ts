@@ -17,6 +17,7 @@ import {
   settingsPart,
   SPOTS_KEY,
   timeSlider,
+  openOnGraph,
 } from "../fixtures";
 import { AOIFE, CIAN, STAFF } from "../community/people";
 import { BUYER, NEWCOMER, SELLER } from "../market/fixtures";
@@ -88,6 +89,7 @@ async function chart({ page }: Rig, path = "/?map") {
 const spotTitle = (page: Page) => page.getByRole("heading", { level: 1 });
 
 async function spot({ page }: Rig, id: string, path = `/spot/${id}`) {
+  await openOnGraph(page);
   await page.goto(path);
   await expect(page.locator("[data-graph-svg]").first()).toBeVisible(SLOW);
 }

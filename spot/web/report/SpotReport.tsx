@@ -820,8 +820,8 @@ export function SpotReport({
         setFollow(null);
       }}
       options={[
-        { value: "graph", label: "Graph" },
         { value: "table", label: "Table" },
+        { value: "graph", label: "Graph" },
       ]}
     />
   );

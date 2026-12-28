@@ -76,9 +76,9 @@ export type SpotRowKey =
  */
 export type NightHours = "show" | "hide";
 export const NIGHT_HOURS: readonly NightHours[] = ["show", "hide"];
-/** How the spot page shows its hours: the graphs, or a table. */
+/** How the spot page shows its hours: a table, or the graphs. */
 export type SpotView = "graph" | "table";
-export const SPOT_VIEWS: readonly SpotView[] = ["graph", "table"];
+export const SPOT_VIEWS: readonly SpotView[] = ["table", "graph"];
 
 export interface Prefs {
   rows: Record<RowKey, boolean>;
@@ -242,7 +242,7 @@ export const defaultPrefs = (): Prefs => ({
     tide: true,
   },
   spotRows: { ...DEFAULT_SPOT_ROWS },
-  spotView: "graph",
+  spotView: "table",
   touchedRows: [],
   units: "kn",
   waveUnits: "ft",
@@ -461,6 +461,7 @@ export function loadPrefs(
   try {
     const stored = JSON.parse(raw) as Partial<Prefs> & {
       blendKnown?: unknown;
+      spotHours?: unknown;
       version?: unknown;
     };
     if (!stored || typeof stored !== "object") return defaults;
@@ -496,8 +497,10 @@ export function loadPrefs(
     return {
       rows: mergeRows(stored.rows, defaults.rows),
       spotRows: mergeSpotRows(stored.spotRows, defaults.spotRows),
-      spotView: SPOT_VIEWS.includes(stored.spotView as SpotView)
-        ? (stored.spotView as SpotView)
+      // `spotView` itself was once stored with every other change, chosen or
+      // not, so it is not read.
+      spotView: SPOT_VIEWS.includes(stored.spotHours as SpotView)
+        ? (stored.spotHours as SpotView)
         : defaults.spotView,
       touchedRows: Array.isArray(stored.touchedRows)
         ? ROW_KEYS.filter((key) => stored.touchedRows!.includes(key))
@@ -553,6 +556,13 @@ export function savePrefs(
       PREFS_KEY,
       JSON.stringify({
         ...prefs,
+        // Kept only where it is not the default, so that a new default
+        // reaches everyone who has not chosen.
+        spotView: undefined,
+        spotHours:
+          prefs.spotView === defaultPrefs().spotView
+            ? undefined
+            : prefs.spotView,
         version: PREFS_VERSION,
         blendKnown: windModels().map((model) => model.id),
       }),

@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { expect, SPOTS_KEY, test, type Page } from "./fixtures";
+import { expect, openOnGraph, SPOTS_KEY, test, type Page } from "./fixtures";
 import { SAMPLE_WEATHER } from "./sample";
 
 /**
@@ -27,6 +27,7 @@ const windTag = (page: Page) => page.locator('[data-cursor-tag="wind"]');
 
 test.describe("the spot page", () => {
   test.use({ viewport: { width: 1440, height: 1000 } });
+  test.beforeEach(({ page }) => openOnGraph(page));
 
   test("draws the station's wind and gust up to now beside the forecast, with its name and distance in the key", async ({
     page,
@@ -104,6 +105,7 @@ test.describe("on a phone", () => {
     isMobile: true,
     hasTouch: true,
   });
+  test.beforeEach(({ page }) => openOnGraph(page));
 
   test("the spot page's tag and graph say the measured wind too", async ({
     page,

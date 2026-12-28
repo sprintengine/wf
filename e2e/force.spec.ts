@@ -5,7 +5,6 @@
  * charts' glyph and the force; the spot page), and a scale stays in knots.
  */
 import {
-  openSpotDays,
   chooseSpot,
   chosenPlace,
   stripRow,
@@ -80,7 +79,6 @@ test("in Force the spot page's figures are forces, written F4", async ({
   page,
 }) => {
   // Before the settings are saved: a save writes every choice down.
-  await openSpotDays(page);
   await inForce(page);
   await page.goto("/spot/brandon");
   // Now's wind, and the week's ranges, in forces; no knots anywhere.

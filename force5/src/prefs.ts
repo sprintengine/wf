@@ -76,20 +76,9 @@ export type SpotRowKey =
  */
 export type NightHours = "show" | "hide";
 export const NIGHT_HOURS: readonly NightHours[] = ["show", "hide"];
-/**
- * How the spot page shows its hours: one day, large; the days on one timeline
- * ("days"); or a day as a table.
- */
-export type SpotView = "day" | "days" | "table";
-export const SPOT_VIEWS: readonly SpotView[] = ["day", "days", "table"];
-/** The rows a rider can add under the spot page's one day. */
-export type DayRowKey = "rain" | "current" | "swells" | "models";
-export const DAY_ROW_KEYS: readonly DayRowKey[] = [
-  "rain",
-  "current",
-  "swells",
-  "models",
-];
+/** How the spot page shows its hours: the graphs, or a table. */
+export type SpotView = "graph" | "table";
+export const SPOT_VIEWS: readonly SpotView[] = ["graph", "table"];
 
 export interface Prefs {
   rows: Record<RowKey, boolean>;
@@ -97,8 +86,6 @@ export interface Prefs {
   spotRows: Record<SpotRowKey, boolean>;
   /** How the spot page shows its hours, as the rider last left it. */
   spotView: SpotView;
-  /** The rows added under the spot page's one day; none unless chosen. */
-  dayRows: readonly DayRowKey[];
   /**
    * Rows the reader has switched by hand. Everything else follows its default,
    * and a default may depend on what the spot actually has rather than on a
@@ -255,8 +242,7 @@ export const defaultPrefs = (): Prefs => ({
     tide: true,
   },
   spotRows: { ...DEFAULT_SPOT_ROWS },
-  spotView: "day",
-  dayRows: [],
+  spotView: "graph",
   touchedRows: [],
   units: "kn",
   waveUnits: "ft",
@@ -382,7 +368,7 @@ export function saveSpotRows(
 
 /** How the rider reads the spot page, saved over what is stored now. */
 export function saveSpotReading(
-  reading: Partial<Pick<Prefs, "spotView" | "dayRows">>,
+  reading: Partial<Pick<Prefs, "spotView">>,
   storage: PrefsStorage | null = browserStorage(),
 ): Prefs {
   const next: Prefs = { ...loadPrefs(storage), ...reading };
@@ -513,9 +499,6 @@ export function loadPrefs(
       spotView: SPOT_VIEWS.includes(stored.spotView as SpotView)
         ? (stored.spotView as SpotView)
         : defaults.spotView,
-      dayRows: Array.isArray(stored.dayRows)
-        ? DAY_ROW_KEYS.filter((key) => stored.dayRows!.includes(key))
-        : defaults.dayRows,
       touchedRows: Array.isArray(stored.touchedRows)
         ? ROW_KEYS.filter((key) => stored.touchedRows!.includes(key))
         : defaults.touchedRows,

@@ -97,7 +97,6 @@ import {
   saveSpotRows,
   withRiderModel,
   type NightHours,
-  type DayRowKey,
   type SpotRowKey,
   type SpotView,
 } from "../../../force5/src/prefs";
@@ -139,6 +138,7 @@ import {
   tideHeightAt,
   tideTurns,
   type DaySun,
+  type SpotDay,
   type SpotRow,
 } from "../spot";
 import { useSpotPicture } from "../useSpotPicture";
@@ -152,9 +152,7 @@ import {
   rowRain,
   type ModelSeries,
 } from "./detail";
-import { DayGraph } from "./DayGraph";
 import { HourCard } from "./HourCard";
-import { dayHours } from "./dayHours";
 import { ClimateSections, useSheltered } from "./ClimateSections";
 import { WAVE_BLEND, waveLeadOrder } from "../../../force5/src/waves";
 import {
@@ -240,41 +238,33 @@ const styles = tv({
     // while they fit, and scroll sideways past it.
     week: "mask-fade-end relative flex min-w-0 flex-1 gap-2 overflow-x-auto scrollbar-none pr-6",
     weekRow: "flex items-center gap-1.5",
-    // The days, the width of the page. Over the days on one timeline they are
-    // pinned under the site's bar as the page scrolls (`top` is its height).
-    whenBar: "-mx-4 px-4 pt-2 pb-2.5 wide:-mx-6 wide:px-6",
-    whenPinned:
+    // The days, the width of the page, pinned under the site's bar as the
+    // page scrolls (`top` is its height).
+    whenBar: [
+      "-mx-4 px-4 pt-2 pb-2.5 wide:-mx-6 wide:px-6",
       "sticky top-16 z-panel border-0 border-b border-line bg-ground max-wide:top-14",
-    // The outline round the days the graph has on screen, laid over the
-    // strip and slid along it as the graph scrolls (`paintDayWindow`).
+    ],
+    // The outline round the days the graph has on screen or the table holds,
+    // laid over the strip and slid along it as they move (`frameDays`).
     dayWindow:
       "pointer-events-none absolute top-0 bottom-0 z-1 rounded-surface inset-ring-2 inset-ring-ink-2",
     // A day's card, small enough to stay pinned at the top: its name, its
-    // best stars and its wind's range on one line, and the day's wind curve.
+    // best stars and its wind's range on one line, and the day's wind in bars.
     day: [
-      "group grid min-w-24 flex-1 shrink-0 content-start gap-1 overflow-hidden rounded-surface bg-sunken on-card px-2 pt-1.5 wide:min-w-36",
+      "grid min-w-24 flex-1 shrink-0 content-start gap-1 overflow-hidden rounded-surface bg-sunken on-card px-2 pt-1.5 wide:min-w-36",
       "hover:bg-line",
     ],
-    // The day the chosen hour is in: the whole card in ink.
-    dayOn: "bg-inverse text-ink-inverse hover:bg-inverse",
-    dayTall: [
-      "flex min-w-29 flex-1 shrink-0 flex-col items-start gap-1.5 overflow-hidden rounded-surface bg-sunken on-card px-3 pt-2.5",
-      "hover:bg-line wide:min-w-36",
-    ],
-    // The day shown, in an outline and a step lighter.
-    dayTallOn: "bg-line inset-ring-2 inset-ring-ink",
+    // The day the chosen hour is in, a step lighter inside the outline.
+    dayOn: "bg-line",
     // The wind through the day, a bar for each part of it, in its colour.
-    dayBars: "mt-auto flex h-8 w-full items-end gap-0.5",
+    dayBars: "flex h-4 w-full items-end gap-0.5",
     dayBar: "min-w-0 flex-1 rounded-t-mark",
     dayLine: "flex min-w-0 items-center justify-between gap-2",
     dayName:
       "justify-self-start font-body text-body font-semibold whitespace-nowrap",
     dayDate: "ml-1 font-normal opacity-70",
     range: "font-body text-body font-semibold whitespace-nowrap",
-    small:
-      "font-body text-caption font-normal text-ink-muted group-aria-pressed:text-ink-inverse group-aria-pressed:opacity-70",
-    // The curve runs to the card's edges, along its foot.
-    spark: "-mx-2 block h-4 w-auto justify-self-stretch",
+    small: "font-body text-caption font-normal text-ink-muted",
     // The band names in a column of their own beside the hours, so no name
     // ever sits over an hour's figures. On a phone the hours run under the
     // column, the full width of the card, and the names fold away to the
@@ -381,7 +371,13 @@ const styles = tv({
     // A column's glyph and the unit of its figures, on one line.
     thGlyph: "inline-flex items-center gap-1.5",
     td: "border-0 border-t border-line px-3 py-1 whitespace-nowrap pointer-coarse:py-1.5",
-    hour: "sticky left-0 bg-sunken",
+    hour: "sticky left-0 z-2 bg-sunken",
+    // A day's head in the table: its name over its hours, beside the columns'
+    // glyphs, so both are at hand however far down the days are read.
+    // The days after the first stand clear of the one above.
+    tableDay: "border-0 border-line not-first:border-t",
+    dayRowName: "font-semibold text-ink",
+    dayRowLight: "ml-1.5 font-normal text-ink-muted max-wide:hidden",
     // The wing the hour would take, beside its stars, where there is room.
     wing: "hidden pl-1 text-ink-2 wide:inline",
     narrow: "hidden wide:table-cell",
@@ -639,14 +635,6 @@ export function SpotReport({
     opening === null ? null : rows[opening].time,
   );
   const [view, setViewNow] = useState<SpotView>(() => loadPrefs().spotView);
-  const [added, setAdded] = useState(() => loadPrefs().dayRows);
-  const addRow = (key: DayRowKey) => {
-    const next = added.includes(key)
-      ? added.filter((k) => k !== key)
-      : [...added, key];
-    setAdded(next);
-    saveSpotReading({ dayRows: next });
-  };
   const wide = useWide();
   const [tidePicked, setTide] = useState<PictureTide | null>(null);
   const [dayAt, setDayAt] = useState(() => {
@@ -761,7 +749,7 @@ export function SpotReport({
   // The day the strip marks: the day of the hour read out in the graph, the
   // pressed day in the table.
   const dayOn =
-    view === "days"
+    view === "graph"
       ? Math.max(
           0,
           days.findIndex(
@@ -773,17 +761,32 @@ export function SpotReport({
   // pointer leaves the graph: the graph still shows the days it was moved to,
   // and the strip keeps them in sight with it.
   const dayStrip = useDayInView(
-    view === "days" && focus === null ? null : dayOn,
+    view === "graph" && focus === null ? null : dayOn,
   );
   // The one hour the top of the page reads, the picture and the cards alike:
   // the hour picked in the week, or now.
   const heroAtNow = shown === nowRow;
   const heroAt = heroAtNow || !shown ? now : shown.time;
   const dayWindow = useRef<HTMLDivElement>(null);
+  // Over the table, the outline is round the days it holds; over the graph,
+  // the graph moves it as it scrolls (`paintDayWindow`).
+  useLayoutEffect(() => {
+    if (view !== "table") return;
+    const frame = () =>
+      frameDays(
+        dayWindow.current,
+        dayStrip.current,
+        dayAt,
+        Math.min(dayAt + TABLE_DAYS, days.length) - 1,
+      );
+    frame();
+    window.addEventListener("resize", frame);
+    return () => window.removeEventListener("resize", frame);
+  }, [view, dayAt, days.length, dayStrip]);
   // The day cards, pinned under the site's bar; what else holds to the top
   // of the screen holds under them.
   const [whenBar, setWhenBar] = useState<HTMLDivElement | null>(null);
-  const pinnedAt = usePinnedFoot(view === "days" ? whenBar : null);
+  const pinnedAt = usePinnedFoot(whenBar);
   // What the page scrolls into view (a jump to the week, the keys' focus)
   // lands under the pinned bars, not behind them.
   useEffect(() => {
@@ -809,7 +812,7 @@ export function SpotReport({
       className={s.shortSwitch()}
       value={view}
       onChange={(v) => {
-        // One day, or its table, opens on the day the graph was reading.
+        // The table opens on the day the graph was reading.
         setDayAt(dayOn);
         setViewNow(v);
         saveSpotReading({ spotView: v });
@@ -817,8 +820,7 @@ export function SpotReport({
         setFollow(null);
       }}
       options={[
-        { value: "day", label: "One day" },
-        { value: "days", label: wide ? "Three days" : "All days" },
+        { value: "graph", label: "Graph" },
         { value: "table", label: "Table" },
       ]}
     />
@@ -971,23 +973,6 @@ export function SpotReport({
   // The row the cards read: the chosen hour's, or now's.
   const heroRow = shown ?? nowRow;
   const heroIndex = heroRow ? rows.indexOf(heroRow) : -1;
-  // The one day's hours, each with its place in the forecast.
-  const oneDay = useMemo(
-    () =>
-      dayHours(days[dayAt]?.day.rows ?? [], now).map((row) => ({
-        row,
-        at: rows.indexOf(row),
-      })),
-    [days, dayAt, rows, now],
-  );
-  const dayTitle = days[dayAt]
-    ? `${dayNames(days[dayAt].day.date, now).long} ${Number(days[dayAt].day.date.slice(8))}`
-    : "";
-  const light = days[dayAt]?.sun;
-  const lightText =
-    light?.firstLight && light.lastLight
-      ? `Light from ${clock(light.firstLight)} to ${clock(light.lastLight)}`
-      : undefined;
   // A day pressed in the strip, or today: the week lets go of a held hour.
   const [backToNow, setBackToNow] = useState(0);
   // A day pressed: the whole page goes to it, at the hour the rider has picked
@@ -1099,13 +1084,7 @@ export function SpotReport({
             <h2 className="sr-only" id="the-week">
               The days ahead
             </h2>
-            <div
-              className={s.whenBar({
-                className: view === "days" ? s.whenPinned() : undefined,
-              })}
-              ref={setWhenBar}
-              data-when-bar
-            >
+            <div className={s.whenBar()} ref={setWhenBar} data-when-bar>
               <div className={s.weekRow()}>
                 <div
                   ref={dayStrip}
@@ -1118,19 +1097,16 @@ export function SpotReport({
                       key={card.date}
                       card={card}
                       rated={!point}
-                      tall={view !== "days"}
                       on={i === dayOn}
                       onClick={() => chooseDay(i)}
                     />
                   ))}
-                  {view === "days" && (
-                    <div
-                      ref={dayWindow}
-                      className={s.dayWindow()}
-                      data-day-window
-                      aria-hidden="true"
-                    />
-                  )}
+                  <div
+                    ref={dayWindow}
+                    className={s.dayWindow()}
+                    data-day-window
+                    aria-hidden="true"
+                  />
                 </div>
                 <div ref={setArrowsAt} className={s.arrows()} />
               </div>
@@ -1181,38 +1157,7 @@ export function SpotReport({
                 </PhotoLoupe>
               )}
             </div>
-            {view === "day" ? (
-              <section aria-labelledby="the-day" data-week-section="day">
-                <WeekHead
-                  id="the-day"
-                  className="mt-6 mb-2.5"
-                  title={dayTitle}
-                  note={lightText}
-                >
-                  {viewSwitch}
-                </WeekHead>
-                <DayGraph
-                  hours={oneDay}
-                  chosen={heroRow?.time ?? null}
-                  wide={wide}
-                  units={units}
-                  rated={!point}
-                  turns={turns}
-                  waves={seaShown?.rows ?? null}
-                  faces={waveFaces}
-                  rain={rain}
-                  current={current}
-                  models={models}
-                  added={added}
-                  onAdd={addRow}
-                  onHour={(time) => {
-                    setFocus(time);
-                    setTide(null);
-                  }}
-                  modelTabs={modelTabs}
-                />
-              </section>
-            ) : view === "days" ? (
+            {view === "graph" ? (
               <Graph
                 rows={rows}
                 days={days}
@@ -1253,8 +1198,7 @@ export function SpotReport({
                 switcher={viewSwitch}
                 aside={sheetButton}
                 modelTabs={wide ? modelTabs : null}
-                rows={days[dayAt]?.day.rows ?? []}
-                date={days[dayAt]?.day.date ?? ""}
+                days={days.slice(dayAt, dayAt + TABLE_DAYS)}
                 now={now}
                 turns={turns}
                 depthAt={depthAt}
@@ -1580,22 +1524,36 @@ function useDayInView(dayAt: number | null) {
   return strip;
 }
 
+/**
+ * Lays the outline over the strip round the days from `first` to `last`, and
+ * says where it stands; null with nothing to lay it over.
+ */
+function frameDays(
+  frame: HTMLElement | null,
+  row: HTMLElement | null,
+  first: number,
+  last: number,
+): { from: number; to: number } | null {
+  const tiles = row?.querySelectorAll<HTMLElement>("[data-day-card]");
+  const a = tiles?.[first];
+  const b = tiles?.[last];
+  if (!frame || !a || !b) return null;
+  const from = a.offsetLeft;
+  const to = b.offsetLeft + b.offsetWidth;
+  frame.style.left = `${from}px`;
+  frame.style.width = `${Math.max(0, to - from)}px`;
+  return { from, to };
+}
+
 function DayButton({
   card,
   rated,
-  tall,
   on,
   onClick,
 }: {
   card: DayCard;
   /** False at a point on the open water: the day has no stars to show. */
   rated: boolean;
-  /**
-   * Over one day or its table: the stars, the wind and a bar for each part
-   * of the day, a line each. Over the days on one timeline the strip is
-   * pinned, so its cards are lower.
-   */
-  tall: boolean;
   on: boolean;
   onClick: () => void;
 }) {
@@ -1606,7 +1564,7 @@ function DayButton({
       <NoticeMark level={card.notice.level}>{card.notice.word}</NoticeMark>
     ) : !rated ? null : (
       <span className="inline-flex items-center gap-1.5">
-        <Stars n={card.best} size={tall ? 16 : 11} inverse={on && !tall} />
+        <Stars n={card.best} size={11} />
         {card.notice && (
           <>
             <NoticeMark level={card.notice.level} />
@@ -1625,47 +1583,6 @@ function DayButton({
   );
   const wind =
     card.lo === null || card.hi === null ? "–" : speed.range(card.lo, card.hi);
-  if (tall)
-    return (
-      <Pressable
-        className={s.dayTall({ className: on ? s.dayTallOn() : undefined })}
-        aria-pressed={on}
-        onClick={onClick}
-        data-day-card={card.date}
-      >
-        {name}
-        {stars}
-        <span className={s.range()}>
-          {wind} {speed.unit}
-        </span>
-        <span className={s.dayBars()} aria-hidden="true">
-          {dayParts(card.spark).map((kn, i) => (
-            <span
-              key={i}
-              className={s.dayBar()}
-              style={
-                kn === null
-                  ? undefined
-                  : {
-                      height: `${Math.min(1, Math.max(kn / 32, 0.12)) * 100}%`,
-                      background: windCss(kn),
-                    }
-              }
-            />
-          ))}
-        </span>
-      </Pressable>
-    );
-  const gid = `spark-${card.date}`;
-  const pts = card.spark
-    .filter((p) => p.hour >= 5 && p.hour <= 20)
-    .map(
-      (p) =>
-        [
-          ((p.hour - 5) / 15) * 100,
-          26 - (Math.min(p.kn, 32) / 32) * 22,
-        ] as const,
-    );
   return (
     <Pressable
       className={s.day({ className: on ? s.dayOn() : undefined })}
@@ -1685,33 +1602,22 @@ function DayButton({
           {wind} <span className={s.small()}>{speed.unit}</span>
         </span>
       </span>
-      <svg
-        className={s.spark()}
-        viewBox="0 0 100 26"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        <defs>
-          <linearGradient id={gid}>
-            {card.spark
-              .filter((p) => p.hour >= 5 && p.hour <= 20)
-              .map((p, i) => (
-                <stop
-                  key={i}
-                  offset={`${((p.hour - 5) / 15) * 100}%`}
-                  stopColor={windCss(p.kn)}
-                />
-              ))}
-          </linearGradient>
-        </defs>
-        {pts.length > 1 && (
-          <path
-            d={`${smoothPath(pts)}L100,26L0,26Z`}
-            fill={`url(#${gid})`}
-            fillOpacity={0.85}
+      <span className={s.dayBars()} aria-hidden="true">
+        {dayParts(card.spark).map((kn, i) => (
+          <span
+            key={i}
+            className={s.dayBar()}
+            style={
+              kn === null
+                ? undefined
+                : {
+                    height: `${Math.min(1, Math.max(kn / 32, 0.12)) * 100}%`,
+                    background: windCss(kn),
+                  }
+            }
           />
-        )}
-      </svg>
+        ))}
+      </span>
     </Pressable>
   );
 }
@@ -2432,7 +2338,6 @@ function Graph({
     const frame = dayWindow.current;
     const row = strip.current;
     if (!frame || !row) return;
-    const tiles = [...row.querySelectorAll<HTMLElement>("[data-day-card]")];
     const showing = days.map(({ midnight }) => {
       const from = X(midnight);
       const to = X(midnight + 24 * HOUR);
@@ -2441,16 +2346,12 @@ function Graph({
     });
     const first = showing.indexOf(true);
     const last = showing.lastIndexOf(true);
-    const a = tiles[first]?.offsetLeft;
-    const end = tiles[last];
-    if (a === undefined || !end) return;
-    const b = end.offsetLeft + end.offsetWidth;
-    frame.style.left = `${a}px`;
-    frame.style.width = `${Math.max(0, b - a)}px`;
+    const at = frameDays(frame, row, first, last);
+    if (!at) return;
     // The hours moved past what the strip shows: the strip follows.
-    if (a < row.scrollLeft) row.scrollLeft = a;
-    else if (b > row.scrollLeft + row.clientWidth)
-      row.scrollLeft = b - row.clientWidth;
+    if (at.from < row.scrollLeft) row.scrollLeft = at.from;
+    else if (at.to > row.scrollLeft + row.clientWidth)
+      row.scrollLeft = at.to - row.clientWidth;
   };
   useEffect(
     () => paintDayWindow(ref.current?.scrollLeft ?? 0),
@@ -5320,10 +5221,14 @@ function WaveBands({
   );
 }
 
+/** A day of the table: its hours, and its first and last light. */
+type TableDay = { day: SpotDay; sun: DaySun };
+/** How many days the table holds, from the day pressed. */
+const TABLE_DAYS = 3;
+
 function HourTable({
   forecast,
-  rows,
-  date,
+  days,
   now,
   turns,
   depthAt,
@@ -5336,8 +5241,8 @@ function HourTable({
   modelTabs = null,
 }: {
   forecast: SpotForecast;
-  rows: SpotRow[];
-  date: string;
+  /** The days it holds, one under the other. */
+  days: readonly TableDay[];
   now: number;
   turns: ReturnType<typeof tideTurns>;
   depthAt: (t: number) => number | null;
@@ -5361,7 +5266,6 @@ function HourTable({
   const speed = useSpeed();
   const heights = useHeights();
   const s = styles();
-  const light = rows.filter((r) => r.hour.daylight);
   return (
     <section aria-labelledby="week-wind" data-week-section="table">
       <WeekHead id="week-wind" title="Wind">
@@ -5372,177 +5276,204 @@ function HourTable({
       <div className={s.scroller()}>
         <div className={s.scrolled()}>
           <table className={s.table()} data-hour-table>
-            <thead>
-              <tr>
-                <th className={s.th({ className: s.hour() })}>
-                  {date ? dayNames(date, now).long : ""}
-                </th>
-                {/* Each column under the glyph its row has on the graph,
+            {days.map(({ day, sun }, i) => {
+              const names = dayNames(day.date, now);
+              const th = (className = "") =>
+                s.th({ className: i ? `pt-8 ${className}` : className });
+              const light = day.rows.filter((r) => r.hour.daylight);
+              return (
+                <tbody key={day.date} className={s.tableDay()}>
+                  <tr data-table-day={day.date}>
+                    <th
+                      scope="rowgroup"
+                      className={th(`${s.hour()} ${s.dayRowName()}`)}
+                    >
+                      {names.relative === "Today" ? "Today" : names.short}{" "}
+                      {Number(day.date.slice(8, 10))}
+                      {sun.firstLight && sun.lastLight && (
+                        <span className={s.dayRowLight()}>
+                          {clock(sun.firstLight)}–{clock(sun.lastLight)}
+                        </span>
+                      )}
+                    </th>
+                    {/* Each column under the glyph its row has on the graph,
                     with the unit of its figures; the glyph says its name to
                     a screen reader and on a hover. The face, the gusts and
                     the air have no row of their own, so keep their words. */}
-                {rated && (
-                  <th className={s.th()}>
-                    <ReadingGlyph of="stars" name="Stars" />
-                  </th>
-                )}
-                <th className={s.th()}>
-                  <span className={s.thGlyph()}>
-                    <ReadingGlyph of="wind" name="Wind" /> {speed.unit}
-                  </span>
-                </th>
-                <th className={s.th({ className: s.narrow() })}>Gusts</th>
-                <th className={s.th()}>
-                  <ReadingGlyph of="direction" name="Direction" />
-                </th>
-                {/* A point reads one model an hour: no range to give. */}
-                {rated && (
-                  <th className={s.th({ className: s.narrow() })}>
-                    <span className={s.thGlyph()}>
-                      <ReadingGlyph of="models" name="Models" /> {speed.unit}
-                    </span>
-                  </th>
-                )}
-                <th className={s.th()}>Face {heights.unit}</th>
-                <th className={s.th()}>
-                  <span className={s.thGlyph()}>
-                    <ReadingGlyph of="waves" name="Waves" /> {heights.unit}
-                  </span>
-                </th>
-                <th className={s.th({ className: s.narrow() })}>
-                  <ReadingGlyph of="period" name="Period" />
-                </th>
-                {turns.length > 0 && (
-                  <th className={s.th()}>
-                    <ReadingGlyph of="tide" name="Tide" />
-                  </th>
-                )}
-                <th className={s.th({ className: s.narrow() })}>Air</th>
-                <th className={s.th({ className: s.narrow() })}>
-                  <span className={s.thGlyph()}>
-                    <ReadingGlyph of="rain" name="Rain" /> mm/h
-                  </span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {light.map((r) => {
-                const w = r.hour.wind;
-                const d = depthAt(r.time);
-                const g = w ? gustReading(w.wind_kn, w.gust_kn, rider) : null;
-                const wet = rowRain(rain, r);
-                return (
-                  <tr
-                    key={r.time}
-                    data-hour={new Date(r.time).toISOString()}
-                    className={
-                      !rated || r.rating?.stars ? undefined : "text-ink-muted"
-                    }
-                  >
-                    <td className={s.td({ className: s.hour() })}>
-                      {clock(r.time)}
-                    </td>
                     {rated && (
-                      <StarsCell
-                        row={r}
-                        forecast={forecast}
-                        wing={
-                          r.rating?.stars
-                            ? `${r.rating.wing.own ?? r.rating.wing.recommended} m²`
-                            : null
-                        }
-                      />
+                      <th scope="col" className={th()}>
+                        <GlyphName of="stars" size={16} />
+                      </th>
                     )}
-                    <td className={s.td()}>
-                      <b className="font-semibold text-ink">
-                        {w ? speed.say(w.wind_kn) : "–"}
-                      </b>
-                      {w && speed.gust(w.wind_kn, w.gust_kn) !== null && (
-                        <span className="text-gust-ink">
-                          {" "}
-                          {speed.say(speed.gust(w.wind_kn, w.gust_kn)!)}
+                    <th scope="col" className={th()}>
+                      <span className={s.thGlyph()}>
+                        <GlyphName of="wind" size={16} /> {speed.unit}
+                      </span>
+                    </th>
+                    <th scope="col" className={th(s.narrow())}>
+                      Gusts
+                    </th>
+                    <th scope="col" className={th()}>
+                      <GlyphName of="direction" size={16} />
+                    </th>
+                    {/* A point reads one model an hour: no range to give. */}
+                    {rated && (
+                      <th scope="col" className={th(s.narrow())}>
+                        <span className={s.thGlyph()}>
+                          <GlyphName of="models" size={16} /> {speed.unit}
                         </span>
-                      )}
-                    </td>
-                    <td
-                      className={s.td({
-                        className: `${s.narrow()} ${
-                          rated && g && g.kind !== "fine" ? "text-gust-ink" : ""
-                        }`,
-                      })}
-                      data-gust-cell={g?.kind}
-                    >
-                      {g ? g.text : "–"}
-                    </td>
-                    <td
-                      className={s.td({
-                        className: isOff(r.shore) ? s.off() : undefined,
-                      })}
-                    >
-                      {w ? compass(w.direction_deg) : "–"}
-                      {shoreWord(r.shore) && ` · ${shoreWord(r.shore)}`}
-                    </td>
-                    {rated && (
-                      <td className={s.td({ className: s.narrow() })}>
-                        {w ? speed.range(w.min_kn, w.max_kn) : "–"}
-                      </td>
+                      </th>
                     )}
-                    <td className={s.td()} data-face-cell>
-                      {r.hour.waves?.height_m == null
-                        ? "–"
-                        : heights.faceFigure(
-                            seaFace(
-                              {
-                                height: r.hour.waves.height_m,
-                                period: r.hour.waves.period_s,
-                                direction: r.hour.waves.direction_deg,
-                              },
-                              facing,
-                            ),
-                          )}
-                    </td>
-                    <td className={s.td()}>
-                      {r.hour.waves?.height_m == null
-                        ? "–"
-                        : heights.figure(r.hour.waves.height_m)}
-                    </td>
-                    <td className={s.td({ className: s.narrow() })}>
-                      {r.hour.waves?.period_s == null
-                        ? "–"
-                        : `${r.hour.waves.period_s} s`}
-                    </td>
+                    <th scope="col" className={th()}>
+                      Face {heights.unit}
+                    </th>
+                    <th scope="col" className={th()}>
+                      <span className={s.thGlyph()}>
+                        <GlyphName of="waves" size={16} /> {heights.unit}
+                      </span>
+                    </th>
+                    <th scope="col" className={th(s.narrow())}>
+                      <GlyphName of="period" size={16} />
+                    </th>
                     {turns.length > 0 && (
-                      <td className={s.td()} data-tide-cell>
-                        {tideHeightAt(turns, r.time)?.toFixed(1) ?? "–"} m
-                        {d !== null && (
-                          <span className="text-ink-2">
-                            {" "}
-                            · launch {d.toFixed(1)} m
-                          </span>
-                        )}
-                      </td>
+                      <th scope="col" className={th()}>
+                        <GlyphName of="tide" size={16} />
+                      </th>
                     )}
-                    <td className={s.td({ className: s.narrow() })}>
-                      {r.hour.weather?.air_c == null
-                        ? "–"
-                        : `${Math.round(r.hour.weather.air_c)}°`}
-                    </td>
-                    <td
-                      className={s.td({ className: s.narrow() })}
-                      data-rain-cell
-                    >
-                      {wet === null
-                        ? "–"
-                        : wet < DRY_MM_PER_HOUR
-                          ? "0"
-                          : wet < 0.1
-                            ? "<0.1"
-                            : wet.toFixed(1)}
-                    </td>
+                    <th scope="col" className={th(s.narrow())}>
+                      Air
+                    </th>
+                    <th scope="col" className={th(s.narrow())}>
+                      <span className={s.thGlyph()}>
+                        <GlyphName of="rain" size={16} /> mm/h
+                      </span>
+                    </th>
                   </tr>
-                );
-              })}
-            </tbody>
+                  {light.map((r) => {
+                    const w = r.hour.wind;
+                    const d = depthAt(r.time);
+                    const g = w
+                      ? gustReading(w.wind_kn, w.gust_kn, rider)
+                      : null;
+                    const wet = rowRain(rain, r);
+                    return (
+                      <tr
+                        key={r.time}
+                        data-hour={new Date(r.time).toISOString()}
+                        className={
+                          !rated || r.rating?.stars
+                            ? undefined
+                            : "text-ink-muted"
+                        }
+                      >
+                        <td className={s.td({ className: s.hour() })}>
+                          {clock(r.time)}
+                        </td>
+                        {rated && (
+                          <StarsCell
+                            row={r}
+                            forecast={forecast}
+                            wing={
+                              r.rating?.stars
+                                ? `${r.rating.wing.own ?? r.rating.wing.recommended} m²`
+                                : null
+                            }
+                          />
+                        )}
+                        <td className={s.td()}>
+                          <b className="font-semibold text-ink">
+                            {w ? speed.say(w.wind_kn) : "–"}
+                          </b>
+                          {w && speed.gust(w.wind_kn, w.gust_kn) !== null && (
+                            <span className="text-gust-ink">
+                              {" "}
+                              {speed.say(speed.gust(w.wind_kn, w.gust_kn)!)}
+                            </span>
+                          )}
+                        </td>
+                        <td
+                          className={s.td({
+                            className: `${s.narrow()} ${
+                              rated && g && g.kind !== "fine"
+                                ? "text-gust-ink"
+                                : ""
+                            }`,
+                          })}
+                          data-gust-cell={g?.kind}
+                        >
+                          {g ? g.text : "–"}
+                        </td>
+                        <td
+                          className={s.td({
+                            className: isOff(r.shore) ? s.off() : undefined,
+                          })}
+                        >
+                          {w ? compass(w.direction_deg) : "–"}
+                          {shoreWord(r.shore) && ` · ${shoreWord(r.shore)}`}
+                        </td>
+                        {rated && (
+                          <td className={s.td({ className: s.narrow() })}>
+                            {w ? speed.range(w.min_kn, w.max_kn) : "–"}
+                          </td>
+                        )}
+                        <td className={s.td()} data-face-cell>
+                          {r.hour.waves?.height_m == null
+                            ? "–"
+                            : heights.faceFigure(
+                                seaFace(
+                                  {
+                                    height: r.hour.waves.height_m,
+                                    period: r.hour.waves.period_s,
+                                    direction: r.hour.waves.direction_deg,
+                                  },
+                                  facing,
+                                ),
+                              )}
+                        </td>
+                        <td className={s.td()}>
+                          {r.hour.waves?.height_m == null
+                            ? "–"
+                            : heights.figure(r.hour.waves.height_m)}
+                        </td>
+                        <td className={s.td({ className: s.narrow() })}>
+                          {r.hour.waves?.period_s == null
+                            ? "–"
+                            : `${r.hour.waves.period_s} s`}
+                        </td>
+                        {turns.length > 0 && (
+                          <td className={s.td()} data-tide-cell>
+                            {tideHeightAt(turns, r.time)?.toFixed(1) ?? "–"} m
+                            {d !== null && (
+                              <span className="text-ink-2">
+                                {" "}
+                                · launch {d.toFixed(1)} m
+                              </span>
+                            )}
+                          </td>
+                        )}
+                        <td className={s.td({ className: s.narrow() })}>
+                          {r.hour.weather?.air_c == null
+                            ? "–"
+                            : `${Math.round(r.hour.weather.air_c)}°`}
+                        </td>
+                        <td
+                          className={s.td({ className: s.narrow() })}
+                          data-rain-cell
+                        >
+                          {wet === null
+                            ? "–"
+                            : wet < DRY_MM_PER_HOUR
+                              ? "0"
+                              : wet < 0.1
+                                ? "<0.1"
+                                : wet.toFixed(1)}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              );
+            })}
           </table>
         </div>
       </div>

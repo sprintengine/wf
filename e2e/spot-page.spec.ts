@@ -505,6 +505,20 @@ test("Table shows three days' hours with their stars, wind, sea and launch", asy
       .nth(2)
       .getAttribute("data-day-card"))!,
   );
+  // Pressed from far down the table, the day is brought under the strip.
+  await heads.last().evaluate((el) => el.scrollIntoView());
+  await pressed.click();
+  await expect(heads.first()).toHaveAttribute(
+    "data-table-day",
+    (await pressed.getAttribute("data-day-card"))!,
+  );
+  const foot = await page
+    .locator("[data-when-bar]")
+    .evaluate((el) => el.getBoundingClientRect().bottom);
+  await expect
+    .poll(async () => (await heads.first().boundingBox())!.y - foot)
+    .toBeGreaterThanOrEqual(-1);
+  expect((await heads.first().boundingBox())!.y - foot).toBeLessThan(20);
   await page.reload();
   await expect(table).toBeVisible({ timeout: 30000 });
   await expect(table.locator("[data-stars]").first()).toBeAttached();

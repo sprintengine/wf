@@ -1199,6 +1199,8 @@ export function SpotReport({
                 aside={sheetButton}
                 modelTabs={wide ? modelTabs : null}
                 days={days.slice(dayAt, dayAt + TABLE_DAYS)}
+                pressed={scrollTo}
+                pinnedAt={pinnedAt}
                 now={now}
                 turns={turns}
                 depthAt={depthAt}
@@ -5229,6 +5231,8 @@ const TABLE_DAYS = 3;
 function HourTable({
   forecast,
   days,
+  pressed,
+  pinnedAt,
   now,
   turns,
   depthAt,
@@ -5243,6 +5247,10 @@ function HourTable({
   forecast: SpotForecast;
   /** The days it holds, one under the other. */
   days: readonly TableDay[];
+  /** The last day pressed in the strip, a new one for each press. */
+  pressed: WeekMove | null;
+  /** The foot of what is pinned over the page. */
+  pinnedAt: number;
   now: number;
   turns: ReturnType<typeof tideTurns>;
   depthAt: (t: number) => number | null;
@@ -5266,6 +5274,17 @@ function HourTable({
   const speed = useSpeed();
   const heights = useHeights();
   const s = styles();
+  // A day pressed from far down the table is brought under the pinned strip:
+  // it is the table's first now, and would be out of sight above.
+  const table = useRef<HTMLTableElement>(null);
+  const answered = useRef(pressed);
+  useLayoutEffect(() => {
+    if (answered.current === pressed) return;
+    answered.current = pressed;
+    const top = table.current?.getBoundingClientRect().top;
+    if (top !== undefined && top < pinnedAt)
+      window.scrollBy({ top: top - pinnedAt, behavior: "instant" });
+  }, [pressed, pinnedAt]);
   return (
     <section aria-labelledby="week-wind" data-week-section="table">
       <WeekHead id="week-wind" title="Wind">
@@ -5275,7 +5294,7 @@ function HourTable({
       {modelTabs && <div className={s.tabsRow()}>{modelTabs}</div>}
       <div className={s.scroller()}>
         <div className={s.scrolled()}>
-          <table className={s.table()} data-hour-table>
+          <table ref={table} className={s.table()} data-hour-table>
             {days.map(({ day, sun }, i) => {
               const names = dayNames(day.date, now);
               const th = (className = "") =>

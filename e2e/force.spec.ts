@@ -15,6 +15,7 @@ import {
   openFromMenu,
   test,
   type Page,
+  openOnGraph,
 } from "./fixtures";
 
 async function inForce(page: Page) {
@@ -79,6 +80,7 @@ test("in Force the spot page's figures are forces, written F4", async ({
   page,
 }) => {
   // Before the settings are saved: a save writes every choice down.
+  await openOnGraph(page);
   await inForce(page);
   await page.goto("/spot/brandon");
   // Now's wind, and the week's ranges, in forces; no knots anywhere.

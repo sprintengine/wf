@@ -295,15 +295,15 @@ for (const { width, height } of [
     await expect(more).toHaveText("Show 2 more");
     await expect(more).toHaveAttribute("aria-expanded", "false");
     // They sit under the wind and the waves and their key, before the
-    // spot's own notes: the forecast is what the page opens on.
+    // year's: the forecast is what the page opens on.
     const group = page.locator("[data-notices]");
     const week = page.locator('section[aria-labelledby="the-week"]');
     const weekBox = (await week.boundingBox())!;
     const groupBox = (await group.boundingBox())!;
     expect(groupBox.y).toBeGreaterThanOrEqual(weekBox.y + weekBox.height);
-    const spotNotes = page.getByRole("heading", { level: 2, name: "The spot" });
+    const year = page.locator('[data-disclosure="year"]');
     expect(groupBox.y + groupBox.height).toBeLessThanOrEqual(
-      (await spotNotes.boundingBox())!.y,
+      (await year.boundingBox())!.y,
     );
     // Scrolled to, the two and the way to the rest fit the width, whole.
     await group.scrollIntoViewIfNeeded();

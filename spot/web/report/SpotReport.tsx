@@ -36,7 +36,6 @@ import { POINT_SOURCE_KM } from "../../../force5/src/pointSource";
 import { rainTint, DRY_MM_PER_HOUR } from "../../../force5/src/rain";
 import { shoreFacing } from "../../../force5/src/shoreFacing";
 import {
-  askAboutSpot,
   FINDER_HREF,
   cameFromFinder,
   spotHref,
@@ -108,7 +107,6 @@ import {
   type Fold,
 } from "../../../shared/web/afterDark";
 import { RatingTip } from "../../../ui/RatingTip";
-import { FEATURES } from "../../../shared/web/features";
 import { GlyphName } from "../../../shared/web/GlyphName";
 import { ReadingGlyph, type Reading } from "../../../shared/web/readingGlyphs";
 import { starsText } from "../../../force5/src/stars";
@@ -141,9 +139,9 @@ import {
   type SpotDay,
   type SpotRow,
 } from "../spot";
+import { ShoreWind } from "./ShoreWind";
 import { useSpotPicture } from "../useSpotPicture";
 import { useWidth } from "../useWidth";
-import { launchBed, launchDepth, type LaunchBed } from "./launch";
 import {
   gustReading,
   modelSeries,
@@ -179,7 +177,6 @@ import {
   UnitsContext,
   WaveUnitsContext,
   isOff,
-  shoreWord,
   useHeights,
   useSpeed,
 } from "./said";
@@ -371,13 +368,13 @@ const styles = tv({
     // A column's glyph and the unit of its figures, on one line.
     thGlyph: "inline-flex items-center gap-1.5",
     td: "border-0 border-t border-line px-3 py-1 whitespace-nowrap pointer-coarse:py-1.5",
-    hour: "sticky left-0 z-2 bg-sunken",
+    // As narrow as its words: the room goes to the figures.
+    hour: "sticky left-0 z-2 w-px bg-sunken",
     // A day's head in the table: its name over its hours, beside the columns'
     // glyphs, so both are at hand however far down the days are read.
     // The days after the first stand clear of the one above.
     tableDay: "border-0 border-line not-first:border-t",
     dayRowName: "font-semibold text-ink",
-    dayRowLight: "ml-1.5 font-normal text-ink-muted max-wide:hidden",
     // The wing the hour would take, beside its stars, where there is room.
     wing: "hidden pl-1 text-ink-2 wide:inline",
     narrow: "hidden wide:table-cell",
@@ -402,7 +399,6 @@ const styles = tv({
     gd: "rounded-surface bg-sunken on-card p-4 wide:px-5",
     gdHead: "m-0 mb-1.5 font-body text-prose font-semibold text-ink",
     gdText: "m-0 font-body text-prose text-ink-2",
-    unknown: "flex flex-wrap items-center gap-x-4 gap-y-3",
     smallPrint:
       "grid gap-1.5 pt-8 font-body text-label leading-normal font-normal text-ink-muted",
   },
@@ -585,20 +581,6 @@ export function SpotReport({
   );
   const turns = useMemo(() => tideTurns(forecast), [forecast]);
   const tideAt = useMemo(() => (t: number) => tideHeightAt(turns, t), [turns]);
-  const [bed, setBed] = useState<LaunchBed | null>(null);
-  useEffect(() => {
-    // A point has no launch, so no water at one.
-    if (point) return;
-    let current = true;
-    void launchBed(spot, facing).then((b) => current && setBed(b));
-    return () => {
-      current = false;
-    };
-  }, [spot, facing, point]);
-  const depthAt = useMemo(
-    () => (t: number) => (bed ? launchDepth(bed, tideAt, t) : null),
-    [bed, tideAt],
-  );
   const picture = useSpotPicture(spot);
   // The nearest weather station or buoy, whose readings stand beside the
   // forecast: its name and distance go wherever they are shown.
@@ -820,8 +802,8 @@ export function SpotReport({
         setFollow(null);
       }}
       options={[
-        { value: "graph", label: "Graph" },
         { value: "table", label: "Table" },
+        { value: "graph", label: "Graph" },
       ]}
     />
   );
@@ -1163,7 +1145,6 @@ export function SpotReport({
                 days={days}
                 now={now}
                 turns={turns}
-                bed={bed}
                 onFocus={setFocus}
                 backToNow={backToNow}
                 scrollTo={scrollTo}
@@ -1203,7 +1184,6 @@ export function SpotReport({
                 pinnedAt={pinnedAt}
                 now={now}
                 turns={turns}
-                depthAt={depthAt}
                 rider={rider}
                 rated={!point}
                 rain={rain}
@@ -1253,49 +1233,20 @@ export function SpotReport({
           {point ? (
             <PointGuide point={point} />
           ) : (
-            <section className={s.section()} aria-labelledby="the-spot">
-              <div className={s.sectionHead()}>
-                <h2 className={s.h2()} id="the-spot">
-                  The spot
-                </h2>
-              </div>
-              {/* With nothing known yet, the one line stands bare under the
-                  heading, as an empty state has no frame; a card is for
-                  what there is to read. */}
-              {!bed && !forecast.shore_note ? (
-                <div className={s.unknown()}>
-                  <p className={s.gdText({ className: "text-ink-muted" })}>
-                    We don&rsquo;t know how deep the water is here yet.
-                  </p>
-                  {FEATURES.community && (
-                    <Button size="sm" href={askAboutSpot(spot.id)}>
-                      Tell us if you know
-                    </Button>
-                  )}
+            forecast.shore_note && (
+              <section className={s.section()} aria-labelledby="the-spot">
+                <div className={s.sectionHead()}>
+                  <h2 className={s.h2()} id="the-spot">
+                    The spot
+                  </h2>
                 </div>
-              ) : (
                 <div className={s.guide()}>
                   <div className={s.gd()}>
-                    {forecast.shore_note && (
-                      <h3 className={s.gdHead()}>Water</h3>
-                    )}
-                    <p className={s.gdText()}>
-                      {bed && Number.isFinite(bed.z)
-                        ? `The water where you launch is at least 1 m deep when the tide is above ${(bed.z + 1).toFixed(1)} m.`
-                        : bed
-                          ? "The water where you launch is deep at every tide."
-                          : "We don’t know how deep the water is here yet."}
-                    </p>
+                    <p className={s.gdText()}>{forecast.shore_note}</p>
                   </div>
-                  {forecast.shore_note && (
-                    <div className={s.gd()}>
-                      <h3 className={s.gdHead()}>The shore</h3>
-                      <p className={s.gdText()}>{forecast.shore_note}</p>
-                    </div>
-                  )}
                 </div>
-              )}
-            </section>
+              </section>
+            )
           )}
           {!point && (
             <section className={s.section()}>
@@ -1868,7 +1819,6 @@ function Graph({
   days,
   now,
   turns,
-  bed,
   onFocus,
   backToNow,
   scrollTo,
@@ -1901,7 +1851,6 @@ function Graph({
   days: { day: { date: string }; sun: DaySun; midnight: number }[];
   now: number;
   turns: ReturnType<typeof tideTurns>;
-  bed: LaunchBed | null;
   onFocus: (t: number | null) => void;
   /** Changes when the top of the page lets go of the hour picked here. */
   backToNow: number;
@@ -2489,7 +2438,7 @@ function Graph({
     .filter((run) => run.length > 1)
     .map((run) => smoothPath(run.map((r) => [rx(r), Y(r.windKn)] as const)))
     .join("");
-  // The tide's scale, where its row is (kept for the launch's depth too).
+  // The tide's scale, where its row is.
   const [ty, th] = ROW.tide ?? [0, 60];
   const tideMax = Math.max(4.5, ...turns.map((t) => t.height)) + 0.3;
   const TY = (m: number) => ty + th - (m / tideMax) * (th - 6);
@@ -2498,8 +2447,6 @@ function Graph({
     (p) => [X(p.time), TY(p.height)],
     ty + th,
   );
-  const deepAt =
-    bed && Number.isFinite(bed.z) && !bed.area.level ? bed.z + 1 : null;
   const ay = lower.axis;
   const hoverRow = hover === null ? null : rows[hover];
   useEffect(() => {
@@ -3163,14 +3110,7 @@ function Graph({
                 {...svgProps("wind")}
                 data-graph-svg
               >
-                <defs>
-                  {clips("wind")}
-                  {deepAt !== null && (
-                    <clipPath id="spot-deep">
-                      <rect x={0} y={0} width={W} height={TY(deepAt)} />
-                    </clipPath>
-                  )}
-                </defs>
+                <defs>{clips("wind")}</defs>
                 {frame(GH, ay, true)}
                 <BandRules at={ROW} bands={WIND_RULED} W={W} />
                 {ROW.stars && (
@@ -3348,15 +3288,11 @@ function Graph({
                   <g data-band="tide" {...part("wind", "tide")}>
                     {curve.line && (
                       <>
-                        <path d={curve.area} className="fill-sea-3" />
-                        {deepAt !== null && (
-                          <path
-                            d={curve.area}
-                            className="fill-depth"
-                            fillOpacity={0.9}
-                            clipPath="url(#spot-deep)"
-                          />
-                        )}
+                        <path
+                          d={curve.area}
+                          className="fill-depth"
+                          fillOpacity={0.9}
+                        />
                         <path
                           d={curve.line}
                           className="fill-none stroke-ink-2"
@@ -3645,10 +3581,7 @@ function Graph({
               <KeyItem mark="over">Too strong for you: no stars</KeyItem>
             </KeyGroup>
           )}
-          {(!dark ||
-            ROW.rain ||
-            ROW.current ||
-            (ROW.tide && deepAt !== null)) && (
+          {(!dark || ROW.rain || ROW.current) && (
             <KeyGroup name="Sky and water" wide>
               {!dark && <KeyItem mark="dark">Dark</KeyItem>}
               {ROW.rain && <KeyItem mark="rain">Rain, mm/h</KeyItem>}
@@ -3656,11 +3589,6 @@ function Graph({
                 <KeyItem mark="current">
                   Which way the water moves, and its speed in{" "}
                   {unitLabel(currentUnits(units))}
-                </KeyItem>
-              )}
-              {ROW.tide && deepAt !== null && (
-                <KeyItem mark="depth">
-                  Water is at least 1 m deep where you launch
                 </KeyItem>
               )}
             </KeyGroup>
@@ -3845,7 +3773,6 @@ type KeyMarkKind =
   | "over"
   | "waves"
   | "current"
-  | "depth"
   | "dark"
   | "rain"
   | "blend"
@@ -4066,18 +3993,6 @@ function KeyMark({ mark }: { mark: KeyMarkKind }) {
             strokeLinejoin="round"
           />
         </g>
-      );
-    case "depth":
-      return (
-        <rect
-          x={0}
-          y={1}
-          width={20}
-          height={10}
-          rx={2}
-          className="fill-depth"
-          fillOpacity={0.9}
-        />
       );
     case "dark":
       return (
@@ -5235,7 +5150,6 @@ function HourTable({
   pinnedAt,
   now,
   turns,
-  depthAt,
   rider,
   rated,
   rain,
@@ -5253,9 +5167,8 @@ function HourTable({
   pinnedAt: number;
   now: number;
   turns: ReturnType<typeof tideTurns>;
-  depthAt: (t: number) => number | null;
   rider: Rider;
-  /** False at a point on the open water: no stars, no wing, no launch. */
+  /** False at a point on the open water: no stars and no wing. */
   rated: boolean;
   rain: ReadonlyMap<number, number>;
   /** The beach's seaward bearing, for the wave's face, or null. */
@@ -5295,7 +5208,7 @@ function HourTable({
       <div className={s.scroller()}>
         <div className={s.scrolled()}>
           <table ref={table} className={s.table()} data-hour-table>
-            {days.map(({ day, sun }, i) => {
+            {days.map(({ day }, i) => {
               const names = dayNames(day.date, now);
               const th = (className = "") =>
                 s.th({ className: i ? `pt-8 ${className}` : className });
@@ -5309,11 +5222,6 @@ function HourTable({
                     >
                       {names.relative === "Today" ? "Today" : names.short}{" "}
                       {Number(day.date.slice(8, 10))}
-                      {sun.firstLight && sun.lastLight && (
-                        <span className={s.dayRowLight()}>
-                          {clock(sun.firstLight)}–{clock(sun.lastLight)}
-                        </span>
-                      )}
                     </th>
                     {/* Each column under the glyph its row has on the graph,
                     with the unit of its figures; the glyph says its name to
@@ -5370,7 +5278,6 @@ function HourTable({
                   </tr>
                   {light.map((r) => {
                     const w = r.hour.wind;
-                    const d = depthAt(r.time);
                     const g = w
                       ? gustReading(w.wind_kn, w.gust_kn, rider)
                       : null;
@@ -5422,13 +5329,16 @@ function HourTable({
                         >
                           {g ? g.text : "–"}
                         </td>
-                        <td
-                          className={s.td({
-                            className: isOff(r.shore) ? s.off() : undefined,
-                          })}
-                        >
-                          {w ? compass(w.direction_deg) : "–"}
-                          {shoreWord(r.shore) && ` · ${shoreWord(r.shore)}`}
+                        <td className={s.td()} data-wind-way>
+                          {w ? (
+                            <ShoreWind
+                              from={w.direction_deg}
+                              facing={facing}
+                              shore={r.shore}
+                            />
+                          ) : (
+                            "–"
+                          )}
                         </td>
                         {rated && (
                           <td className={s.td({ className: s.narrow() })}>
@@ -5462,12 +5372,6 @@ function HourTable({
                         {turns.length > 0 && (
                           <td className={s.td()} data-tide-cell>
                             {tideHeightAt(turns, r.time)?.toFixed(1) ?? "–"} m
-                            {d !== null && (
-                              <span className="text-ink-2">
-                                {" "}
-                                · launch {d.toFixed(1)} m
-                              </span>
-                            )}
                           </td>
                         )}
                         <td className={s.td({ className: s.narrow() })}>

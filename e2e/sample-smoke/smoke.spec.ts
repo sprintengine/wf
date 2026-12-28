@@ -198,9 +198,12 @@ test.describe("on a desktop", () => {
     ).toBeVisible({ timeout: 30000 });
     await expect(page).toHaveTitle(/Brandon Bay/);
     expect(await page.locator("[data-day-card]").count()).toBeGreaterThan(2);
-    // The week is drawn, and the days have their stars.
-    await expect(page.locator("[data-graph-svg]").first()).toBeVisible();
+    // The table is up, and the hours and the days have their stars; the graph
+    // is a press away.
+    await expect(page.locator("[data-hour-table]")).toBeVisible();
     expect(await page.locator("[data-stars]").count()).toBeGreaterThan(4);
+    await page.getByRole("button", { name: "Graph", exact: true }).click();
+    await expect(page.locator("[data-graph-svg]").first()).toBeVisible();
   });
 
   test("an unknown spot's address answers 404, and says so", async ({

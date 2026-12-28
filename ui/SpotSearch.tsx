@@ -84,9 +84,9 @@ export const spotSearchStyles = tv({
       "aria-selected:bg-well",
     ],
     words: "grid min-w-0 flex-1 gap-0.5",
-    name: "min-w-0 truncate font-body text-prose font-semibold text-ink",
+    name: "min-w-0 font-body text-prose leading-tight wrap-break-word font-semibold text-ink",
     mark: "bg-transparent text-inherit underline decoration-chart-magenta decoration-2 underline-offset-3",
-    county: "min-w-0 truncate font-body text-label text-ink-muted",
+    county: "min-w-0 font-body text-label text-ink-muted",
     detail:
       "flex shrink-0 flex-col items-end gap-0.75 font-body text-body font-semibold text-ink",
     none: "grid justify-items-start gap-2 px-2.5 py-4 font-body text-prose text-ink-2",

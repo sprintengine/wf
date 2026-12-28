@@ -24,7 +24,7 @@ export const bestTodayStyles = tv({
     ],
     picture: "size-16 shrink-0 rounded-control",
     text: "grid min-w-0 gap-1.5",
-    name: "truncate text-prose font-semibold decoration-1 underline-offset-3 group-hover:underline",
+    name: "text-prose leading-tight wrap-break-word font-semibold decoration-1 underline-offset-3 group-hover:underline",
     when: "flex flex-wrap items-center gap-x-2 gap-y-1 text-body text-ink-2 tabular-nums",
   },
 });

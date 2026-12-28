@@ -209,7 +209,7 @@ export function HourCard({
   // that keeps riders off the water, or the dark.
   const stars = !rated ? null : taken ? (
     <NoticeMark level={taken.level} className="min-w-0">
-      <span className="truncate">
+      <span>
         {taken.level === "water" && watered
           ? restrictionShort(watered)
           : taken.word}

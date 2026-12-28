@@ -394,11 +394,8 @@ describe("S5: what the card does, and what it does not", () => {
     expect(out).toMatch(/^<a href="\/market\/listing\/l1"/);
     expect(out).toMatch(/class="[^"]*font-mono[^"]*tabular-nums[^"]*">.*€380/);
     expect(out).toContain("<h3");
-    // The town and the county, each in a span of its own: on a phone the town
-    // gives way and the county, the one a buyer filters on, stays whole.
-    expect(out).toMatch(
-      /<span class="truncate">Castlegregory<\/span><span class="shrink-0">,\u00a0Kerry<\/span>/,
-    );
+    // The town and the county, both whole.
+    expect(out).toMatch(/<span>Castlegregory, <\/span><span>Kerry<\/span>/);
     // The stars beside the condition say whose they are.
     expect(out).toMatch(/>Seller<\/span><svg[^>]*aria-label="4.5 out of 5"/);
     // Two photos, so the count badge, and the seller's stars, said in words.

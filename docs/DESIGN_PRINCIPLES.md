@@ -1127,10 +1127,6 @@ gives the speeds, and each figure over it stands under its name.
 the small hours gave the strip one more day, a card of dashes over an empty
 graph. A last day with no wind in its daylight is left out.
 
-**2026-12-27 — An unknown depth can be told.** Where the spot page does not know
-how deep the water is, a button opens a new thread in Spots and conditions with
-the spot chosen.
-
 **2026-12-27 — The finder: one wind bar a spot.** The
 owner picked the design. A card had four thin bars, each named by a symbol, and
 none said when to go. It says now, in this order: the spot, its best stars on
@@ -1210,6 +1206,36 @@ pill on the finder's map said its spot's name after its stars, and a long name
 ended in three dots. The owner: "big massive pill things". They are as they
 were: an arrow, the wind and its gust, filled in the stars' colour. A pill
 pressed or pointed at has the name on its card.
+
+**2026-12-28 — The spot page opens on the table.** The owner: "maybe we should
+try having the default being just the table style of view". It says every hour's
+wind, gust, waves, tide and weather as a figure. The graph is a press away, and
+a rider who picks it finds it there next time.
+
+**2026-12-28 — A name is never cut off with three dots.** The owner: "really
+annoying". A spot's, a listing's or a thread's name goes on to a second line,
+and its card grows. So do the county, the station and the town beside it. Only
+the opening words of a message, on the way to the whole of it, end in dots,
+after two or three lines. The weather warning's one line keeps its own ruling (#220).
+
+**2026-12-28 — The spot page says no depth at the launch.** The owner: "I just
+want rid of this launch stuff". The tide's height stays, in the table and on
+the graph. The depth beside it is gone from the table, and so are the line on
+the tide at which the launch has a metre of water, its key, and the sentence
+under The spot. With them goes the button that asked riders for an unknown
+depth. The spot stands on the page only where there is a note on its shore.
+
+**2026-12-28 — The table draws the wind's way.** The Direction column on a
+spot's table is a picture and not words: a round patch of the coast, north up,
+the sea blue and the land grey, with an arrow the way the wind is going. Into
+the land is onshore, along the shoreline is cross-shore, out over the sea is
+offshore, and an offshore arrow is red. The words are said to a screen reader,
+and on a hover or a tap. Where the shore's facing is not known the arrow
+stands alone.
+
+**2026-12-28 — A table's first column is as narrow as its times.** The hours of
+light are not said in the table's head: its rows are those hours. The stars
+stand beside the time.
 
 ## Still open
 
@@ -2332,8 +2358,8 @@ started stand the latest five they replied in.
 **2026-12-28 — The spot page has a graph and a table, and no view of one day.**
 The owner: "it just adds extra complexity and it doesn't really give us
 anything extra". A day drawn large was a second design of the same hours, with
-its own rows, names and filters. The page opens on the graph, and the switch in
-the Wind heading says Graph and Table.
+its own rows, names and filters. The switch in the Wind heading says Table and
+Graph.
 
 - **The card for the hour stays** over both, from the design of 2026-12-27: the
   wind large, the way it meets the shore in a sentence, and the waves, the tide

@@ -44,9 +44,9 @@ export const messageStyles = tv({
       "not-disabled:hover:text-ink",
       RING,
     ],
-    replyToIcon: "shrink-0 self-center",
+    replyToIcon: "mt-1 shrink-0 self-start",
     replyToName: "shrink-0 font-semibold text-ink-2",
-    replyToLine: "min-w-0 truncate",
+    replyToLine: "line-clamp-3 min-w-0",
     face: "shrink-0",
     // The name and the time, over the words.
     head: "flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1",

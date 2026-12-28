@@ -520,9 +520,8 @@
   color: var(--color-ink);
 }
 .sb-place > :is(a, .sb-name) {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  min-width: 0;
+  line-height: 1.15;
   color: inherit;
   font-weight: 600;
 }

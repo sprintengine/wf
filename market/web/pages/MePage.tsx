@@ -64,7 +64,7 @@ export const meStyles = tv({
     thumbImage: "block size-full object-cover group-data-sold:grayscale",
     itemText: "flex min-w-0 flex-col gap-1",
     itemTitle:
-      "truncate font-body text-prose font-semibold decoration-1 underline-offset-3 group-hover:underline",
+      "font-body text-prose leading-tight font-semibold wrap-break-word decoration-1 underline-offset-3 group-hover:underline",
     itemFigures: "flex flex-wrap items-baseline gap-x-3 gap-y-1",
     actions: "flex flex-wrap items-center gap-2",
 

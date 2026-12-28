@@ -665,3 +665,27 @@ export async function allSpotRows(page: Page) {
     localStorage.setItem(key, JSON.stringify({ ...stored, spotRows: on }));
   });
 }
+
+/**
+ * The spot page opened on its graph, as a rider who chose it finds it: the
+ * page opens on the table unless asked (force5/src/prefs.ts `spotView`). For
+ * a spec about the graphs.
+ */
+export async function openOnGraph(page: Page) {
+  await page.addInitScript(() => {
+    const key = "force5.prefs.v1";
+    let stored: Record<string, unknown> = {};
+    try {
+      stored = JSON.parse(localStorage.getItem(key) ?? "{}") ?? {};
+    } catch {
+      stored = {};
+    }
+    // Once: a test that then picks the table keeps it on the next page.
+    if (sessionStorage.getItem("e2e.graph")) return;
+    sessionStorage.setItem("e2e.graph", "1");
+    localStorage.setItem(
+      key,
+      JSON.stringify({ ...stored, spotHours: "graph" }),
+    );
+  });
+}

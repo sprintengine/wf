@@ -38,7 +38,7 @@ export const threadRowStyles = tv({
     ],
     dot: "size-2 shrink-0 -translate-y-0.5 rounded-full bg-accent",
     titleText: "min-w-0",
-    preview: "m-0 truncate font-body text-body text-ink-2",
+    preview: "m-0 line-clamp-2 font-body text-body text-ink-2",
     // A thumbnail: a control's corner.
     thumb:
       "h-14.25 w-19 shrink-0 rounded-control bg-ground object-cover max-rail:hidden",
@@ -56,7 +56,7 @@ export const threadRowStyles = tv({
     ],
     pin: "shrink-0 text-ink-muted",
     pinnedTitle:
-      "min-w-0 flex-1 truncate font-body font-semibold decoration-1 underline-offset-3 group-hover:underline",
+      "min-w-0 flex-1 font-body leading-tight font-semibold wrap-break-word decoration-1 underline-offset-3 group-hover:underline",
     pinnedLabel: "shrink-0 font-body text-body text-ink-muted",
   },
   variants: {

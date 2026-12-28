@@ -465,14 +465,14 @@ describe("S3: a thread row", () => {
     expect(row(thread("a"))).not.toContain("self-center");
   });
 
-  it("previews the last message on one line, led by who said it", () => {
+  it("previews the last message on two lines at most, led by who said it", () => {
     expect(row(busy)).toMatch(
-      /<p class="[^"]*truncate[^"]*">Cian M: Not cowardly at all\.<\/p>/,
+      /<p class="[^"]*line-clamp-2[^"]*">Cian M: Not cowardly at all\.<\/p>/,
     );
     // The opening post is the author's own, who is named under it.
     expect(previewLine(thread("a"))).toBe("I’m buying my first wing.");
     expect(previewLine(thread("a", { preview: null }))).toBeNull();
-    expect(row(thread("a", { preview: null }))).not.toContain("truncate");
+    expect(row(thread("a", { preview: null }))).not.toContain("line-clamp-2");
   });
 
   it("names a mentioned member it knows, and never shows a raw token", () => {

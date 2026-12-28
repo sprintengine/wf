@@ -34,7 +34,7 @@ export const notificationRowStyles = tv({
     line: "m-0",
     strong:
       "font-body font-semibold text-ink decoration-1 underline-offset-3 group-hover:underline",
-    quote: "m-0 truncate text-body text-ink-muted",
+    quote: "m-0 line-clamp-2 text-body text-ink-muted",
     meta: "m-0 flex items-center gap-1 font-body text-body text-ink-muted tabular-nums",
     dot: "mt-2 size-2 shrink-0 rounded-full bg-accent",
     list: "m-0 grid list-none p-0",

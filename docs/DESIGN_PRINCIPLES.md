@@ -1216,6 +1216,12 @@ try having the default being just the table style of view". It says every hour's
 wind, gust, waves, tide and weather as a figure. The graph is a press away, and
 a rider who picks it finds it there next time.
 
+**2026-12-28 — A name is never cut off with three dots.** The owner: "really
+annoying". A spot's, a listing's or a thread's name goes on to a second line,
+and its card grows. So do the county, the station and the town beside it. Only
+the opening words of a message, on the way to the whole of it, end in dots,
+after two or three lines. The weather warning's one line keeps its own ruling (#220).
+
 ## Still open
 
 - **Preflight.** Tailwind's reset stays out (D3). Tried on 2026-09-22 with the

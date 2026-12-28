@@ -62,16 +62,16 @@ export const cardStyles = tv({
     km: "pointer-events-none absolute top-1 left-1 px-1.5 py-0 text-eyebrow font-semibold",
     head: "flex min-w-0 items-start gap-2",
     names: "flex min-w-0 flex-1 flex-col gap-0.5",
-    name: "m-0 line-clamp-2 min-w-0 font-body text-lead leading-tight font-semibold wrap-break-word text-ink",
+    name: "m-0 min-w-0 font-body text-lead leading-tight font-semibold wrap-break-word text-ink",
     nameLink:
       "rounded-control text-ink no-underline not-disabled:hover:text-chart-magenta",
-    meta: "truncate font-body text-body text-ink-muted",
+    meta: "font-body text-body text-ink-muted",
     // The day's best stars, and the hours that have them.
     best: "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 font-body text-body text-ink-muted",
     bestHours: "font-semibold whitespace-nowrap text-ink tabular-nums",
     // The wind measured now at the nearest station: a small square of the
     // readings' gold, the figures, and where.
-    measured: "truncate font-body text-label text-ink-2",
+    measured: "font-body text-label text-ink-2",
     measuredMark:
       "mr-1.5 inline-block size-1.5 rounded-full bg-buoy align-middle",
     measuredFigure: "font-semibold text-ink tabular-nums",

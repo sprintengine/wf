@@ -661,7 +661,7 @@ describe("S4: a row of the bell", () => {
     );
     const out = drawn(row);
     expect(out).toContain("Not cowardly at all, @Aoife K.");
-    expect(out).toMatch(/class="[^"]*truncate[^"]*"/);
+    expect(out).toMatch(/class="[^"]*line-clamp-2[^"]*"/);
     expect(out).toContain("Mention · ");
     expect(out).toContain("lucide-at-sign");
   });

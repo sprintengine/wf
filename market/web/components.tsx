@@ -523,19 +523,14 @@ export const listingCardStyles = tv({
     body: "flex flex-1 flex-col gap-1",
     // The price, and "new" beside it on the one card it marks.
     head: "flex min-h-7 items-center gap-2",
-    // The name of the thing, never more than two lines.
+    // The name of the thing, whole.
     title:
-      "m-0 line-clamp-2 font-body text-prose leading-tight font-semibold text-balance",
+      "m-0 wrap-break-word font-body text-prose leading-tight font-semibold text-balance",
     // Where it is and how long it has been up, in a grey line.
     where:
       "flex min-w-0 items-baseline justify-between gap-2 text-body text-ink-muted",
-    // On a phone the line runs out: the town gives way, the county stays,
-    // because the county is what a buyer filters on.
-    place: "flex min-w-0",
-    town: "truncate",
-    county: "shrink-0",
+    place: "min-w-0",
     meta: "mt-auto flex min-w-0 items-center justify-between gap-2 text-body text-ink-muted",
-    condition: "truncate",
     seller: "flex shrink-0 items-center gap-1",
     hidden: "sr-only",
     // The three lines of a placeholder, as long as what they stand for.
@@ -632,23 +627,13 @@ export function ListingCard({
         <span className={styles.where()}>
           <span className={styles.place()}>
             <span className={styles.hidden()}>In </span>
-            {listing.town && (
-              <span className={styles.town()}>{listing.town}</span>
-            )}
-            {/* The comma travels with the county, so a cut town still reads
-                "Castlegregor…, Kerry". A plain space would be trimmed at the
-                start of a flex item; this one is not. */}
-            <span className={styles.county()}>
-              {listing.town ? ",\u00a0" : ""}
-              {listing.county}
-            </span>
+            {listing.town && <span>{listing.town}, </span>}
+            <span>{listing.county}</span>
           </span>
           <Age iso={listing.createdAt} />
         </span>
         <div className={styles.meta()}>
-          <span className={styles.condition()}>
-            {conditionLabel(listing.condition)}
-          </span>
+          <span>{conditionLabel(listing.condition)}</span>
           {listing.seller.ratingCount > 0 && !hideSeller && (
             // Whose stars they are is written, not left to a hover a phone
             // never has: five stars beside "Fair" read as the item's own.

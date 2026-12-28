@@ -27,10 +27,10 @@ export const composerStyles = tv({
     base: [
       "relative grid gap-2 border-0 border-t border-line bg-ground pt-3 pb-safe-3 font-body",
     ],
-    replying: "flex min-w-0 items-center gap-2 pl-1 text-body text-ink-muted",
+    replying: "flex min-w-0 items-baseline gap-2 pl-1 text-body text-ink-muted",
     replyingLabel: "shrink-0",
     replyingName: "shrink-0 font-semibold text-ink",
-    replyingLine: "min-w-0 flex-1 truncate",
+    replyingLine: "line-clamp-2 min-w-0 flex-1",
     photos: "m-0 flex list-none flex-wrap gap-2 p-0",
     // A thumbnail: a control's corner, the picture cut to it.
     photo: "relative size-18 overflow-hidden rounded-control bg-ground",

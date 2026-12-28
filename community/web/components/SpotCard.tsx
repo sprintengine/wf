@@ -60,9 +60,9 @@ export const spotCardStyles = tv({
     picture: "size-16 shrink-0 rounded-control",
     text: "grid min-w-0 flex-1 gap-1",
     kind: "font-body text-body text-ink-muted",
-    head: "flex min-w-0 items-baseline gap-2",
+    head: "flex min-w-0 flex-wrap items-baseline gap-2",
     name: [
-      "min-w-0 truncate font-body text-prose font-semibold decoration-1 underline-offset-3",
+      "min-w-0 font-body text-prose leading-tight wrap-break-word font-semibold decoration-1 underline-offset-3",
       "group-hover:underline",
     ],
     county: "shrink-0 font-body text-body text-ink-muted max-rail:hidden",

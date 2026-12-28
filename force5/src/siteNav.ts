@@ -39,13 +39,6 @@ export const SITE_SECTIONS: readonly SiteSection[] = [
 ];
 
 /**
- * A new thread about a spot, from the spot's own page: the channel where riders
- * say where to launch, with the spot chosen (community/web/router.tsx reads it).
- */
-export const askAboutSpot = (id: string) =>
-  `/community/c/spots-and-conditions?new=1&spot=${encodeURIComponent(id)}`;
-
-/**
  * The menu's sections with the switched-off ones left out (the features are
  * passed in, shared/web/features.ts, so this module stays free of the build's
  * environment: vite.config.ts imports it).

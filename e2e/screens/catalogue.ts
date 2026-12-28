@@ -88,10 +88,17 @@ async function chart({ page }: Rig, path = "/?map") {
 
 const spotTitle = (page: Page) => page.getByRole("heading", { level: 1 });
 
+/** A spot's page on its graph. */
 async function spot({ page }: Rig, id: string, path = `/spot/${id}`) {
   await openOnGraph(page);
   await page.goto(path);
   await expect(page.locator("[data-graph-svg]").first()).toBeVisible(SLOW);
+}
+
+/** A spot's page as it opens: on the table. */
+async function spotAsOpened({ page }: Rig, id: string) {
+  await page.goto(`/spot/${id}`);
+  await expect(page.locator("tr[data-hour]").first()).toBeVisible(SLOW);
 }
 
 const gust = (page: Page) => page.getByRole("dialog", { name: "Gust" });
@@ -718,9 +725,14 @@ const SPOT: Screen[] = [
     clock: "spot",
     async visit(rig) {
       const { page, snap } = rig;
-      await spot(rig, "brandon");
+      await spotAsOpened(rig, "brandon");
       await snap("top");
       await snap("whole", { full: true });
+      const rated = page.locator("td[data-stars] button").first();
+      await rated.scrollIntoViewIfNeeded();
+      await rated.click();
+      await snap("why-these-stars");
+      await page.keyboard.press("Escape");
       const days = page.locator("[data-day-card]");
       await days.nth(1).click();
       await snap("tomorrow");
@@ -748,20 +760,6 @@ const SPOT: Screen[] = [
   },
   {
     section: "spot",
-    id: "day-rows",
-    title: "A spot's day with every row added",
-    clock: "spot",
-    async visit(rig) {
-      const { page, snap } = rig;
-      await spot(rig, "brandon");
-      await page.locator("[data-day-card]").nth(1).click();
-      for (const add of await page.locator("[data-day-add]").all())
-        await add.click();
-      await snap("whole", { full: true });
-    },
-  },
-  {
-    section: "spot",
     id: "all-rows",
     title: "A spot's graphs with every row on, and their key",
     clock: "spot",
@@ -784,24 +782,6 @@ const SPOT: Screen[] = [
       await rig.page.locator("[data-rows-button]").first().click();
       await expect(rig.page.locator("[data-rows-sheet]")).toBeVisible();
       await rig.snap("open");
-    },
-  },
-  {
-    section: "spot",
-    id: "table",
-    title: "A spot's hours as a table",
-    clock: "spot",
-    async visit(rig) {
-      const { page, snap } = rig;
-      await spot(rig, "brandon");
-      await page.getByRole("button", { name: "Table", exact: true }).click();
-      await page.locator("[data-day-card]").nth(1).click();
-      await expect(page.locator("tr[data-hour]").first()).toBeVisible(SLOW);
-      await snap("whole", { full: true });
-      const rated = page.locator("td[data-stars] button").first();
-      await rated.scrollIntoViewIfNeeded();
-      await rated.click();
-      await snap("why-these-stars");
     },
   },
   {

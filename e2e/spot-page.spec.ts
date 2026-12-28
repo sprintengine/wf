@@ -145,8 +145,8 @@ test.describe("on the graph", () => {
     await expect(page.locator("[data-graph-svg]")).toBeVisible();
     // No bar of readings over the graph on a desktop: the label says the hour.
     await expect(page.locator("[data-readout]")).toHaveCount(0);
-    // The spot's own notes, and the small print.
-    await expect(page.getByRole("heading", { name: "The spot" })).toBeVisible();
+    // No depth at the launch, and the small print.
+    await expect(page.getByText(/launch/)).toHaveCount(0);
     await expect(page.getByText(/Forecasts can be wrong/)).toBeVisible();
     // Two faces: Fraunces for the name, Inter for the rest.
     const faces = await page.evaluate(() => ({
@@ -505,7 +505,7 @@ test.describe("on the graph", () => {
       }
     });
 
-  test("Table shows three days' hours with their stars, wind, sea and launch", async ({
+  test("Table shows three days' hours with their stars, wind and sea", async ({
     page,
   }) => {
     await withTides(page);
@@ -1018,9 +1018,10 @@ test.describe("on the graph", () => {
     await expect(page.locator('[data-band="current"]')).toHaveCount(0);
   });
 
-  test("Table adds the gust factor, the wave's face and period and the rain, and the tide with the launch", async ({
+  test("Table adds the gust factor, the wave's face and period and the rain, and the tide's height alone", async ({
     page,
   }) => {
+    await withTides(page);
     await page.goto("/spot/brandon");
     await expect(heading(page)).toBeVisible({ timeout: 30000 });
     await page.locator("[data-day-card]").nth(1).click();
@@ -1047,6 +1048,14 @@ test.describe("on the graph", () => {
     );
     await expect(table.locator("[data-table-day]").first()).toContainText(
       "Rain mm/h",
+    );
+    // The wind's way is a picture, which says its words to a screen reader.
+    await expect(table.locator("[data-wind-way]").first()).toHaveText(
+      /^[NESW]{1,3}, (onshore|cross-onshore|cross-shore|cross-offshore|offshore)$/,
+    );
+    await expect(table.locator("[data-shore-wind]").first()).toBeVisible();
+    await expect(table.locator("[data-tide-cell]").first()).toHaveText(
+      /^(\d\.\d|–) m$/,
     );
     await expect(table.locator("[data-gust-cell]").first()).toHaveText(
       /^\d\.\d×$/,
@@ -1155,7 +1164,7 @@ test.describe("on the graph", () => {
     const year = page.locator("[data-climate]");
     await expect(year).toBeAttached({ timeout: 30000 });
     await year.scrollIntoViewIfNeeded();
-    // After everything the page had: the spot's notes come first, the small print last.
+    // After everything the page had: the graphs come first, the small print last.
     const order = await page.evaluate(() => {
       const at = (sel: string) => {
         const el = document.querySelector(sel);
@@ -1164,13 +1173,13 @@ test.describe("on the graph", () => {
           : -1;
       };
       return {
-        spot: at("#the-spot"),
+        wind: at('[data-week-section="wind"]'),
         year: at("[data-climate]"),
         print: at("[data-warnings-source]"),
       };
     });
-    expect(order.spot).toBeGreaterThan(-1);
-    expect(order.year).toBeGreaterThan(order.spot);
+    expect(order.wind).toBeGreaterThan(-1);
+    expect(order.year).toBeGreaterThan(order.wind);
     expect(order.print).toBeGreaterThan(order.year);
     await expect(
       page.getByRole("heading", { name: "The wind through the year" }),

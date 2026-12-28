@@ -8,7 +8,7 @@
  * It is no stop for the Tab key: a screen reader has the word already, in the
  * text, and a graph's rail of ten would be ten stops that do nothing else.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Pressable } from "../../ui";
 import { tv } from "../../ui/tv";
 import { READING_NAME, ReadingGlyph, type Reading } from "./readingGlyphs";
@@ -42,6 +42,23 @@ export function GlyphName({
   size?: number;
   className?: string;
 }) {
+  return (
+    <GlyphSaid name={name} className={className}>
+      <ReadingGlyph of={of} size={size} />
+    </GlyphSaid>
+  );
+}
+
+/** Any small picture that says its words the same way. */
+export function GlyphSaid({
+  name,
+  className,
+  children,
+}: {
+  name: string;
+  className?: string;
+  children: ReactNode;
+}) {
   const s = styles();
   const [said, setSaid] = useState<"over" | "tapped" | null>(null);
   useEffect(() => {
@@ -60,7 +77,7 @@ export function GlyphName({
       onClick={() => setSaid((was) => was ?? "tapped")}
       data-glyph-name
     >
-      <ReadingGlyph of={of} size={size} />
+      {children}
       <span className="sr-only">{name}</span>
       {said && (
         <span className={s.tag()} aria-hidden="true" data-glyph-said>

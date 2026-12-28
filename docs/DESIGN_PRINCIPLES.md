@@ -1127,10 +1127,6 @@ gives the speeds, and each figure over it stands under its name.
 the small hours gave the strip one more day, a card of dashes over an empty
 graph. A last day with no wind in its daylight is left out.
 
-**2026-12-27 — An unknown depth can be told.** Where the spot page does not know
-how deep the water is, a button opens a new thread in Spots and conditions with
-the spot chosen.
-
 **2026-12-27 — The finder: one wind bar a spot.** The
 owner picked the design. A card had four thin bars, each named by a symbol, and
 none said when to go. It says now, in this order: the spot, its best stars on
@@ -1221,6 +1217,25 @@ annoying". A spot's, a listing's or a thread's name goes on to a second line,
 and its card grows. So do the county, the station and the town beside it. Only
 the opening words of a message, on the way to the whole of it, end in dots,
 after two or three lines. The weather warning's one line keeps its own ruling (#220).
+
+**2026-12-28 — The spot page says no depth at the launch.** The owner: "I just
+want rid of this launch stuff". The tide's height stays, in the table and on
+the graph. The depth beside it is gone from the table, and so are the line on
+the tide at which the launch has a metre of water, its key, and the sentence
+under The spot. With them goes the button that asked riders for an unknown
+depth. The spot stands on the page only where there is a note on its shore.
+
+**2026-12-28 — The table draws the wind's way.** The Direction column on a
+spot's table is a picture and not words: a round patch of the coast, north up,
+the sea blue and the land grey, with an arrow the way the wind is going. Into
+the land is onshore, along the shoreline is cross-shore, out over the sea is
+offshore, and an offshore arrow is red. The words are said to a screen reader,
+and on a hover or a tap. Where the shore's facing is not known the arrow
+stands alone.
+
+**2026-12-28 — A table's first column is as narrow as its times.** The hours of
+light are not said in the table's head: its rows are those hours. The stars
+stand beside the time.
 
 ## Still open
 

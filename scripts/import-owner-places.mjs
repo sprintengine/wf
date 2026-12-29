@@ -82,6 +82,11 @@ for (const [id, entry] of Object.entries(editor.spots ?? {})) {
   overrides[id] = override;
 }
 
+// A move the owner agreed to outside the editor stays until the editor has its
+// own word on that place.
+for (const [id, override] of Object.entries(previous.overrides ?? {}))
+  if (override.agreed && !(id in overrides)) overrides[id] = override;
+
 // ---- county lookup -------------------------------------------------------
 const OVERPASS = [
   "https://overpass-api.de/api/interpreter",

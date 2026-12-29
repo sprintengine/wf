@@ -42,8 +42,8 @@ function setup(over: Partial<AlertsDeps> = {}) {
       // Cross-shore 18 kn on Saturday 14:00–17:00 Irish time.
       brandon: (t) =>
         t >= Date.parse("2026-10-17T13:00:00Z") && t < Date.parse("2026-10-17T16:00:00Z")
-          ? { wind: 18, gust: 22, from: 190 }
-          : { wind: 3, gust: 5, from: 190 },
+          ? { wind: 18, gust: 22, from: 215 }
+          : { wind: 3, gust: 5, from: 215 },
     },
   });
   const r = createAlertsRouter({

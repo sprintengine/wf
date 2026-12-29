@@ -146,7 +146,7 @@ describe("get_spot_forecast", () => {
     expect(result.spot).toMatchObject({
       id: "brandon",
       name: "Brandon Bay",
-      shore_facing_deg: 101,
+      shore_facing_deg: 306,
     });
     expect(result.rider).toEqual({
       stars: "Ours",

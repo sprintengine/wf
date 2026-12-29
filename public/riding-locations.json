@@ -3,8 +3,8 @@
     "id": "brandon",
     "name": "Brandon Bay",
     "county": "Kerry",
-    "lat": 52.276,
-    "lon": -10.024
+    "lat": 52.274,
+    "lon": -10.041
   },
   {
     "id": "dollymount",
@@ -444,8 +444,8 @@
     "id": "clogherhead",
     "name": "Clogherhead",
     "county": "Louth",
-    "lat": 53.7996517,
-    "lon": -6.2446772
+    "lat": 53.7887,
+    "lon": -6.242
   },
   {
     "id": "termonfeckin",
@@ -654,8 +654,8 @@
     "id": "red-barn",
     "name": "Red Barn — Youghal",
     "county": "Cork",
-    "lat": 51.9491458,
-    "lon": -7.8424189
+    "lat": 51.925,
+    "lon": -7.8726
   },
   {
     "id": "ballycotton",
@@ -906,8 +906,8 @@
     "id": "glin",
     "name": "Glin — Shannon Estuary",
     "county": "Limerick",
-    "lat": 52.588609,
-    "lon": -9.2939272
+    "lat": 52.5735,
+    "lon": -9.283
   },
   {
     "id": "liscannor",

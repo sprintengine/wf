@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "source": "wingfoil.ie site owner",
-  "note": "Positions placed by the site's owner from their own knowledge of riding these places, not copied from any guide or map. They win over every other coordinate for the same id. `overrides` holds the owner's moves (`moved`, with lat/lon), confirmations (`ok`) and removals (`remove`) of public places by id; `records` holds places the owner added, each keyed to the editor id it came from (`editorId`) so a re-import keeps its slug. Written by `npm run spots:owner`; edit the owner's spot editor rather than this file.",
+  "note": "Positions placed by the site's owner from their own knowledge of riding these places, not copied from any guide or map. They win over every other coordinate for the same id. `overrides` holds the owner's moves (`moved`, with lat/lon), confirmations (`ok`) and removals (`remove`) of public places by id; `records` holds places the owner added, each keyed to the editor id it came from (`editorId`) so a re-import keeps its slug. A move with an `agreed` date is one the owner agreed to outside the editor: a re-import keeps it until the editor has its own word on that place. Written by `npm run spots:owner`; edit the owner's spot editor rather than this file.",
   "licence": "AGPL-3.0-only",
   "editorUpdatedAt": "2026-10-12T12:01:16.079Z",
   "overrides": {
@@ -54,6 +54,30 @@
       "status": "moved",
       "lat": 53.455592,
       "lon": -6.167131
+    },
+    "brandon": {
+      "status": "moved",
+      "lat": 52.274,
+      "lon": -10.041,
+      "agreed": "2026-12-29"
+    },
+    "glin": {
+      "status": "moved",
+      "lat": 52.5735,
+      "lon": -9.283,
+      "agreed": "2026-12-29"
+    },
+    "clogherhead": {
+      "status": "moved",
+      "lat": 53.7887,
+      "lon": -6.242,
+      "agreed": "2026-12-29"
+    },
+    "red-barn": {
+      "status": "moved",
+      "lat": 51.925,
+      "lon": -7.8726,
+      "agreed": "2026-12-29"
     }
   },
   "records": [

@@ -335,9 +335,15 @@ bearings; and White Strand Doonbeg set to unknown, because the computed NE
 looks wrong and no direction is safer than the wrong one. The sixth is
 Skerries — South Strand (ESE, 105°, square to the beach's high-water line):
 its pin sits on the sand beside Red Island's neck, and the harbour and North
-Beach behind the neck pull the computed bearing round to NE (50°). Worth
-checking next: **Brandon Bay** (computed E, from a pin on the Maharees neck)
-and the other places left without a facing, listed by `strength` in the file.
+Beach behind the neck pull the computed bearing round to NE (50°). Four
+more came on 29 December 2026 with pins moved off the wrong shore: Brandon Bay
+(NW, 306°, was computed E from a pin on the Tralee Bay side of the Maharees
+neck), Glin (NNW, 337°, was on the Clare side of the estuary), Clogherhead
+(ESE, 115°, was north of the head) and Red Barn (ESE, 120°, was in Youghal).
+Their bearings are read off the EMODnet coastline at the new pins; the other
+places with a facing were compared with the same coastline that day, but for
+the five on lakes it does not cover. Worth checking next: those five, and the
+places left without a facing, listed by `strength` in the file.
 
 The same facing draws the loupe's ride rose on the map: the tack out to sea,
 the tack home, the no-go and the drift, on angles shared with the light's

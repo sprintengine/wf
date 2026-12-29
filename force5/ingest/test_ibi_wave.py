@@ -4,7 +4,8 @@ fixtures/ibi-wave-20261104.json holds what the adapter reads from the Marine Dat
 Store, recorded on 4 November 2026 at 20:54 UTC: the catalogue, the November
 listing of the day files, the stores' consolidated metadata and coordinates, the
 land-sea mask, and the real series of three spots' cells for the 216 hours then
-published from 00 UTC that day. The wave chunks themselves (about 90 MB) are not
+published from 00 UTC that day. (Aughacasla's was recorded as Brandon Bay's,
+whose pin stood on that side of the Maharees until 29 December 2026.) The wave chunks themselves (about 90 MB) are not
 kept: the fake store makes them up, packed with the store's own codec and scaling,
 and puts those three cells' real values back.
 

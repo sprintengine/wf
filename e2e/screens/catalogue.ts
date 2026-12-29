@@ -787,23 +787,15 @@ const SPOT: Screen[] = [
   {
     section: "spot",
     id: "year",
-    title: "The wind and waves through the year",
+    title: "The History tab: a usual month's wind and waves",
     clock: "spot",
     async visit(rig) {
       const { page, snap } = rig;
       await spot(rig, "brandon");
-      await page.locator('[data-disclosure="year"] summary').click();
+      await page.getByRole("button", { name: "History", exact: true }).click();
       await expect(page.locator("[data-climate-waves]")).toBeVisible(SLOW);
-      await page
-        .locator('[data-disclosure="year"]')
-        .evaluate((el) => el.scrollIntoView({ block: "start" }));
       await snap("open");
       await snap("whole", { full: true });
-      const month = page.locator("[data-climate-wind] svg [tabindex]").first();
-      if (await month.count()) {
-        await month.focus();
-        await snap("a-month");
-      }
     },
   },
   {
@@ -814,7 +806,7 @@ const SPOT: Screen[] = [
     async visit(rig) {
       const { page, snap } = rig;
       await spot(rig, "cork-harbour");
-      await page.locator('[data-disclosure="year"] summary').click();
+      await page.getByRole("button", { name: "History", exact: true }).click();
       await expect(page.locator("[data-climate-sheltered]")).toBeVisible(SLOW);
       await snap("whole", { full: true });
     },

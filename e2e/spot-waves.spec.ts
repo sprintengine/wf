@@ -391,17 +391,17 @@ test("with no GFS-Wave at the place, the waves carry on to ECMWF's last step", a
   expect(await lastBar(page)).toBeCloseTo(end, -1);
 });
 
-test("sheltered water has no Waves section, as it has no waves through the year", async ({
+test("sheltered water has no Waves section, and its history says why", async ({
   page,
 }) => {
   await page.goto("/spot/malahide-estuary");
   await expect(page.locator("[data-graph-svg]")).toBeVisible({
     timeout: 30000,
   });
-  await page.locator('[data-disclosure="year"] summary').click();
-  await expect(page.locator("[data-climate-sheltered]")).toBeAttached();
   await expect(page.locator('[data-week-section="waves"]')).toHaveCount(0);
   await expect(page.locator("[data-readout-sea]")).toHaveCount(0);
+  await page.getByRole("button", { name: "History", exact: true }).click();
+  await expect(page.locator("[data-climate-sheltered]")).toBeVisible();
 });
 
 test.describe("on a phone", () => {
@@ -444,9 +444,9 @@ test.describe("on a phone", () => {
     await expect(page.locator("[data-graph-svg]")).toBeVisible({
       timeout: 30000,
     });
-    await page.locator('[data-disclosure="year"] summary').click();
-    await expect(page.locator("[data-climate-sheltered]")).toBeAttached();
     await expect(page.locator('[data-cursor-tag="waves"]')).toHaveCount(0);
     await expect(page.locator('[data-week-section="waves"]')).toHaveCount(0);
+    await page.getByRole("button", { name: "History", exact: true }).click();
+    await expect(page.locator("[data-climate-sheltered]")).toBeVisible();
   });
 });

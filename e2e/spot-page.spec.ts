@@ -145,9 +145,10 @@ test.describe("on the graph", () => {
     await expect(page.locator("[data-graph-svg]")).toBeVisible();
     // No bar of readings over the graph on a desktop: the label says the hour.
     await expect(page.locator("[data-readout]")).toHaveCount(0);
-    // No depth at the launch, and the small print.
+    // No depth at the launch, and only the data sources, closed, at the foot.
     await expect(page.getByText(/launch/)).toHaveCount(0);
-    await expect(page.getByText(/Forecasts can be wrong/)).toBeVisible();
+    await expect(page.getByText("Data sources")).toBeVisible();
+    await expect(page.getByText(/CC BY 4\.0/)).toBeHidden();
     // Two faces: Fraunces for the name, Inter for the rest.
     const faces = await page.evaluate(() => ({
       name: getComputedStyle(document.querySelector("h1")!).fontFamily,
@@ -624,6 +625,7 @@ test.describe("on the graph", () => {
     await expect(shown).toHaveAttribute("src", /brandon-low\.webp$/);
     await loupe.getByRole("button", { name: "High tide" }).click();
     await expect(loupe).toHaveAttribute("data-tide", "high");
+    await page.locator('[data-disclosure="sources"] summary').click();
     await expect(page.getByText(/Copernicus Sentinel data/)).toBeVisible();
     expect(errors).toEqual([]);
   });
@@ -1132,7 +1134,9 @@ test.describe("on the graph", () => {
     await expect(page.locator("[data-graph-svg] path").first()).toBeAttached();
     // No stars anywhere: not now, not in the week, not in an hour.
     await expect(page.locator("[data-your-stars]")).toHaveCount(0);
-    await expect(page.locator("[data-point-no-stars]")).toBeVisible();
+    await expect(page.locator("[data-point-guide]")).toContainText(
+      "Waves, weather and tide from Garrywilliam Point",
+    );
     await expect(page.locator("[data-next-window]")).toHaveCount(0);
     for (const where of ["[data-hero]", "[data-day-card]"])
       await expect(page.locator(`${where} [data-stars]`)).toHaveCount(0);
@@ -1151,109 +1155,70 @@ test.describe("on the graph", () => {
     expect(errors).toEqual([]);
   });
 
-  test("below the spot: the wind and the waves through the year, with their figures on hover", async ({
+  test("the History tab: a usual month's wind and waves, a figure on every bar", async ({
     page,
   }) => {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await withTides(page);
     await page.goto("/spot/brandon");
-    // Kept for whoever asks: nothing of it is read until it is opened.
-    await expect(page.locator("[data-climate]")).toHaveCount(0);
-    await page.locator('[data-disclosure="year"] summary').click();
-    const year = page.locator("[data-climate]");
-    await expect(year).toBeAttached({ timeout: 30000 });
-    await year.scrollIntoViewIfNeeded();
-    // After everything the page had: the graphs come first, the small print last.
-    const order = await page.evaluate(() => {
-      const at = (sel: string) => {
-        const el = document.querySelector(sel);
-        return el
-          ? Array.from(document.querySelectorAll("main *")).indexOf(el)
-          : -1;
-      };
-      return {
-        wind: at('[data-week-section="wind"]'),
-        year: at("[data-climate]"),
-        print: at("[data-warnings-source]"),
-      };
+    await expect(page.locator("[data-graph-svg]")).toBeVisible({
+      timeout: 30000,
     });
-    expect(order.wind).toBeGreaterThan(-1);
-    expect(order.year).toBeGreaterThan(order.wind);
-    expect(order.print).toBeGreaterThan(order.year);
+    // Nothing of it is read until it is asked for, and then it stands where
+    // the forecast stood.
+    await expect(page.locator("[data-climate]")).toHaveCount(0);
+    await page.getByRole("button", { name: "History", exact: true }).click();
+    await expect(page.locator("[data-climate]")).toBeVisible();
+    await expect(page.locator("[data-graph-svg]")).toHaveCount(0);
+    for (const name of [
+      "Average days a month over 12 kn",
+      "Average wind direction",
+      "Average wave height in feet",
+      "Average wave direction",
+      "Average days a month with powerful swell",
+    ])
+      await expect(page.getByRole("heading", { name })).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: "The wind through the year" }),
+      page.getByRole("img", {
+        name: /^Average days a month over 12 kn: January \d+, /,
+      }),
     ).toBeVisible();
-    await expect(
-      page.getByRole("heading", { name: "The waves through the year" }),
-    ).toBeVisible();
-    await expect(year).toContainText("How often the wind is 12 kn or more");
-    await expect(year).toContainText(
-      "Generated using E.U. Copernicus Marine Service Information",
-    );
-    // Every figure says what it is: the whole sea's height, the swell alone, and where it was read.
-    await expect(year).toContainText("This counts all waves, big and small");
-    await expect(page.locator("[data-climate-candles]")).toContainText(
-      "The bar shows the usual range of swell heights",
-    );
-    await expect(year).toContainText(
-      /Waves are for a place \d+\.\d km from the spot/,
-    );
-    // A month's column answers a hover with its figures.
-    await page
-      .locator("[data-climate-wind] rect[data-tip-target]")
-      .first()
-      .hover();
+    // A wedge of the compass answers a hover with its share of the time.
+    await page.locator("[data-climate-wind] [data-tip-target]").first().hover();
     const tip = page.locator("[data-climate-tip]");
-    await expect(tip).toContainText("January");
-    await expect(tip).toContainText("12 kn or more");
-    // The swell's sizes: another size, another chart.
-    const swell = page.locator("[data-climate-swell]");
-    const before = await swell
-      .locator("polyline")
-      .first()
-      .getAttribute("points");
-    await swell.getByRole("button", { name: "1.2 to 1.8 m" }).click();
-    await expect(
-      swell.getByRole("button", { name: "1.2 to 1.8 m" }),
-    ).toHaveAttribute("aria-pressed", "true");
-    expect(
-      await swell.locator("polyline").first().getAttribute("points"),
-    ).not.toBe(before);
-    await page
-      .locator("[data-climate-candles] rect[data-tip-target]")
-      .first()
-      .hover();
-    await expect(tip).toContainText("Days a month");
+    await expect(tip).toContainText("Wind from the N");
+    await expect(tip).toContainText("of the time");
+    // A day picked goes back to the forecast.
+    await page.locator("[data-day-card]").nth(1).click();
+    await expect(page.locator("[data-climate]")).toHaveCount(0);
+    await expect(page.locator("[data-graph-svg]")).toBeVisible();
     expect(errors).toEqual([]);
   });
 
-  test("sheltered water says the open sea's waves do not reach it, rather than showing them", async ({
+  test("a sheltered spot's history has its wind, and no waves", async ({
     page,
   }) => {
     await withTides(page);
     await page.goto("/spot/malahide-estuary");
-    await page.locator('[data-disclosure="year"] summary').click();
-    const year = page.locator("[data-climate]");
-    await expect(year).toBeAttached({ timeout: 30000 });
-    await expect(
-      page.getByRole("heading", { name: "The wind through the year" }),
-    ).toBeVisible();
-    const sheltered = page.locator("[data-climate-sheltered]");
-    await expect(sheltered).toContainText("Sheltered water");
-    await expect(sheltered).toContainText(
-      "Waves from the open sea don’t reach this spot",
+    await page.getByRole("button", { name: "History", exact: true }).click();
+    await expect(page.locator("[data-climate-wind]")).toBeVisible({
+      timeout: 30000,
+    });
+    await expect(page.locator("[data-climate-sheltered]")).toContainText(
+      "Sheltered from the open sea",
     );
     await expect(page.locator("[data-climate-waves]")).toHaveCount(0);
   });
 
-  test("a point on the open water has no year of its own", async ({ page }) => {
+  test("a point on the open water has no history", async ({ page }) => {
     await page.goto("/spot/@52.3000,-10.1000");
     await expect(
-      page.getByRole("heading", { level: 1, name: "52.30° N, 10.10° W" }),
+      page.getByRole("button", { name: "Table", exact: true }),
     ).toBeVisible({ timeout: 30000 });
-    await expect(page.locator("[data-climate]")).toHaveCount(0);
-    await expect(page.locator('[data-disclosure="year"]')).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: "History", exact: true }),
+    ).toHaveCount(0);
   });
 
   /** The figures in a wind, in order: "3 g5 kn W" is ["3", "5"]. */

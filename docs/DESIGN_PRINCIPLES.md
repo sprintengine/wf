@@ -1243,6 +1243,21 @@ table's arrow over land and sea beside its figure, and no sentence under the
 stars. Of "Falling to 15:28": "What does falling to mean?" The tide says its
 next turn, "Next low 15:28".
 
+**2026-12-29 — The spot page has a History tab.** The owner, of the year's
+charts folded under the forecast: "this should be like a tab", and of the
+charts themselves: "It's hard to really understand what this graph is
+actually saying." Table, Graph and History share one switch. History has a
+bar a month with its figure on it, under a title that says what is counted:
+days a month over 12 kn (three hours in a row between 08:00 and 20:00), average wave height, days with powerful swell (12 s and
+over). A compass shows the direction of each, in one colour. Every title says "average", the owner's word. No bands, no
+ranges, no notes. It is not remembered: a page opens on its forecast, and
+picking a day goes back to it.
+
+**2026-12-29 — The foot of the spot page is its data sources.** The owner, of
+"Check the water before you go out" and a notice that the water notices were
+not loading: "Get rid of this at the bottom here." What stays is a closed
+"Data sources", since the licences ask for the credit.
+
 ## Still open
 
 - **Preflight.** Tailwind's reset stays out (D3). Tried on 2026-09-22 with the

@@ -69,9 +69,7 @@ test("a spot page lists its bathing water notice, which stands in for the stars"
   ).toBeVisible({ timeout: 30000 });
 
   const group = page.locator("[data-notices]");
-  await expect(
-    group.getByRole("heading", { name: "Warnings" }),
-  ).toBeVisible();
+  await expect(group.getByRole("heading", { name: "Warnings" })).toBeVisible();
   const panel = group.locator("[data-water-quality]");
   const items = panel.locator("[data-water-notice]");
   await expect(items).toHaveCount(1);
@@ -124,8 +122,9 @@ test("a spot page lists its bathing water notice, which stands in for the stars"
     "Bathing is prohibited at Portmarnock, Velvet Strand Beach: there are no stars while this notice lasts.",
   );
 
-  await expect(page.locator("[data-water-quality-source]")).toContainText(
-    "Water quality notices: the EPA",
+  await page.locator('[data-disclosure="sources"] summary').click();
+  await expect(page.locator('[data-disclosure="sources"]')).toContainText(
+    "Water quality: EPA",
   );
 });
 

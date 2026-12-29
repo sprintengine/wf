@@ -80,6 +80,62 @@ class WaveSummary(unittest.TestCase):
         self.assertEqual(w["candles"][0][0][0], 0.0)  # and no 6 to 9 s swell for the 8 s wind sea
 
 
+    def test_the_mean_is_of_every_reading_and_not_the_typical_one(self):
+        t = series()
+        n = len(t)
+        hs = np.ones(n)
+        january = b.months_of(t) == 1
+        hs[np.flatnonzero(january)[::4]] = 3.0   # one reading in four is a big sea
+        none = [np.zeros(n), np.zeros(n)]
+        w = b.wave_summary(t, hs, np.full(n, 7.0), np.full(n, 90.0), none, none)
+        self.assertEqual(w["mean"], [1.5] + [1.0] * 11)
+        self.assertEqual(w["height"][0][1], 1.0)
+
+
+class WindDays(unittest.TestCase):
+    HOUR = 3600
+
+    def year(self, windy, year=2001, knots=12.0):
+        """A calm year's hourly series, `knots` at the given (month, day, UTC hour)s."""
+        t0 = int(datetime(year, 1, 1, tzinfo=timezone.utc).timestamp())
+        t = t0 + np.arange(365 * 24) * self.HOUR
+        kn = np.full(len(t), 5.0)
+        for m, d, h in windy:
+            kn[(int(datetime(year, m, d, h, tzinfo=timezone.utc).timestamp()) - t0) // self.HOUR] = knots
+        return t, kn
+
+    def test_three_hours_in_a_row_make_a_day_and_two_do_not(self):
+        t, kn = self.year([(1, 5, h) for h in (10, 11, 12)] + [(1, 9, h) for h in (10, 11, 13, 14)])
+        self.assertEqual(b.wind_days(t, kn), [1.0] + [0.0] * 11)
+
+    def test_just_under_twelve_knots_does_not_count(self):
+        t, kn = self.year([(1, 5, h) for h in range(8, 20)], knots=11.9)
+        self.assertEqual(b.wind_days(t, kn), [0.0] * 12)
+
+    def test_the_daytime_is_eight_to_eight_in_winter(self):
+        inside = [(1, 5, h) for h in (8, 9, 10)] + [(1, 6, h) for h in (17, 18, 19)]
+        outside = [(1, 9, h) for h in (6, 7, 8, 9)] + [(1, 10, h) for h in (18, 19, 20, 21)]
+        self.assertEqual(b.wind_days(*self.year(inside))[0], 2.0)
+        self.assertEqual(b.wind_days(*self.year(outside))[0], 0.0)
+
+    def test_the_daytime_is_an_hour_earlier_by_utc_in_summer(self):
+        inside = [(7, 5, h) for h in (7, 8, 9)] + [(7, 6, h) for h in (16, 17, 18)]
+        outside = [(7, 9, h) for h in (5, 6, 7, 8)] + [(7, 10, h) for h in (17, 18, 19, 20)]
+        self.assertEqual(b.wind_days(*self.year(inside))[6], 2.0)
+        self.assertEqual(b.wind_days(*self.year(outside))[6], 0.0)
+
+    def test_a_part_month_counts_for_the_days_it_holds(self):
+        t, kn = self.year([(1, d, h) for d in range(22, 27) for h in (10, 11, 12)])
+        k = t >= int(datetime(2001, 1, 22, tzinfo=timezone.utc).timestamp())
+        self.assertEqual(b.wind_days(t[k], kn[k])[0], 15.5)   # five days of the ten on record
+
+    def test_a_day_with_a_missing_daytime_hour_is_left_out(self):
+        t, kn = self.year([(1, 5, h) for h in (10, 11, 12)])
+        k = np.ones(len(t), bool)
+        k[4 * 24 + 15] = False
+        self.assertEqual(b.wind_days(t[k], kn[k])[0], 0.0)
+
+
 class Overrides(unittest.TestCase):
     def test_no_spot_is_both_sheltered_and_open(self):
         self.assertFalse(set(b.SHELTERED) & set(b.OPEN))

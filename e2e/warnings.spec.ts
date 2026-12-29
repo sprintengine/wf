@@ -215,8 +215,9 @@ test("a spot page lists its warnings, and orange and red stand in for the stars"
   await row(page, at(27 + 11)).scrollIntoViewIfNeeded();
   await shot(page, "spot-page-red-hours");
 
-  // The footer always links Met Éireann's warnings.
-  await expect(page.locator("[data-warnings-source]")).toContainText(
+  // The data sources always link Met Éireann's warnings.
+  await page.locator('[data-disclosure="sources"] summary').click();
+  await expect(page.locator('[data-disclosure="sources"]')).toContainText(
     "Weather warnings: Met Éireann",
   );
 });
@@ -295,15 +296,15 @@ for (const { width, height } of [
     await expect(more).toHaveText("Show 2 more");
     await expect(more).toHaveAttribute("aria-expanded", "false");
     // They sit under the wind and the waves and their key, before the
-    // year's: the forecast is what the page opens on.
+    // data sources: the forecast is what the page opens on.
     const group = page.locator("[data-notices]");
     const week = page.locator('section[aria-labelledby="the-week"]');
     const weekBox = (await week.boundingBox())!;
     const groupBox = (await group.boundingBox())!;
     expect(groupBox.y).toBeGreaterThanOrEqual(weekBox.y + weekBox.height);
-    const year = page.locator('[data-disclosure="year"]');
+    const sources = page.locator('[data-disclosure="sources"]');
     expect(groupBox.y + groupBox.height).toBeLessThanOrEqual(
-      (await year.boundingBox())!.y,
+      (await sources.boundingBox())!.y,
     );
     // Scrolled to, the two and the way to the rest fit the width, whole.
     await group.scrollIntoViewIfNeeded();
@@ -352,9 +353,9 @@ test("a warnings file too old to trust shows nothing but the link to met.ie", as
   await expect(page.locator("[data-day-card]").nth(1)).toBeVisible();
   await expect(page.locator("[data-warnings]")).toHaveCount(0);
   await expect(page.locator("[data-hour-warning]")).toHaveCount(0);
+  const sources = page.locator('[data-disclosure="sources"]');
+  await sources.locator("summary").click();
   await expect(
-    page
-      .locator("[data-warnings-source]")
-      .getByRole("link", { name: "met.ie/warnings" }),
+    sources.getByRole("link", { name: "Met Éireann" }),
   ).toHaveAttribute("href", "https://www.met.ie/warnings");
 });

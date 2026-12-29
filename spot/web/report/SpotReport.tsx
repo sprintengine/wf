@@ -32,7 +32,6 @@ import {
   modelName,
 } from "../../../force5/src/lead";
 import { modelEntry, modelHue } from "../../../force5/src/manifests";
-import { POINT_SOURCE_KM } from "../../../force5/src/pointSource";
 import { rainTint, DRY_MM_PER_HOUR } from "../../../force5/src/rain";
 import { shoreFacing } from "../../../force5/src/shoreFacing";
 import {
@@ -224,8 +223,6 @@ const styles = tv({
     off: "text-pen-ink",
     alerts: "grid gap-1.5 pt-1 pb-2",
     notices: "pt-9",
-    sectionHead: "mb-3.5 flex flex-wrap items-center justify-between gap-2.5",
-    h2: "m-0 font-body text-lead font-semibold text-ink",
     section: "pt-9",
     link: [
       "font-body text-body font-medium text-ink underline underline-offset-4 decoration-line",
@@ -378,7 +375,6 @@ const styles = tv({
     // The wing the hour would take, beside its stars, where there is room.
     wing: "hidden pl-1 text-ink-2 wide:inline",
     narrow: "hidden wide:table-cell",
-    guide: "grid gap-3 wide:grid-cols-2 cards:grid-cols-4",
     // Over the Wind graph on a desktop: the model tabs, a rule, and the
     // rows' switches; over the Waves graph, its rows' switches.
     tabsRow: "mb-2 flex flex-wrap items-center gap-x-3 gap-y-2",
@@ -396,9 +392,7 @@ const styles = tv({
     // clipped, the kit's reach over and under each option on a touch screen
     // was cut back to the well, and a thumb had 32px to hit, not 46.
     shortSwitch: "overflow-visible",
-    gd: "rounded-surface bg-sunken on-card p-4 wide:px-5",
-    gdHead: "m-0 mb-1.5 font-body text-prose font-semibold text-ink",
-    gdText: "m-0 font-body text-prose text-ink-2",
+    line: "m-0 pt-4 font-body text-body text-ink-muted",
     smallPrint:
       "grid gap-1.5 pt-8 font-body text-label leading-normal font-normal text-ink-muted",
   },
@@ -616,6 +610,8 @@ export function SpotReport({
   const [focus, setFocus] = useState<number | null>(
     opening === null ? null : rows[opening].time,
   );
+  // Asked for, never remembered: a page opens on its forecast.
+  const [history, setHistory] = useState(false);
   const [view, setViewNow] = useState<SpotView>(() => loadPrefs().spotView);
   const wide = useWide();
   const [tidePicked, setTide] = useState<PictureTide | null>(null);
@@ -792,8 +788,10 @@ export function SpotReport({
       aria-label="View"
       size="sm"
       className={s.shortSwitch()}
-      value={view}
+      value={history ? "history" : view}
       onChange={(v) => {
+        setHistory(v === "history");
+        if (v === "history") return;
         // The table opens on the day the graph was reading.
         setDayAt(dayOn);
         setViewNow(v);
@@ -804,6 +802,7 @@ export function SpotReport({
       options={[
         { value: "table", label: "Table" },
         { value: "graph", label: "Graph" },
+        ...(point ? [] : [{ value: "history" as const, label: "History" }]),
       ]}
     />
   );
@@ -961,6 +960,7 @@ export function SpotReport({
   // on the clock, else midday, as the finder opens a day. Today is the hour now.
   const chooseDay = (i: number) => {
     const date = days[i].day.date;
+    setHistory(false);
     setDayAt(i);
     setTide(null);
     if (date === dublinDate(now)) {
@@ -1139,7 +1139,14 @@ export function SpotReport({
                 </PhotoLoupe>
               )}
             </div>
-            {view === "graph" ? (
+            {history ? (
+              <section data-week-section="history">
+                <WeekHead id="week-wind" title="Wind">
+                  {viewSwitch}
+                </WeekHead>
+                <ClimateSections spotId={spot.id} units={units} />
+              </section>
+            ) : view === "graph" ? (
               <Graph
                 rows={rows}
                 days={days}
@@ -1234,60 +1241,41 @@ export function SpotReport({
             <PointGuide point={point} />
           ) : (
             forecast.shore_note && (
-              <section className={s.section()} aria-labelledby="the-spot">
-                <div className={s.sectionHead()}>
-                  <h2 className={s.h2()} id="the-spot">
-                    The spot
-                  </h2>
-                </div>
-                <div className={s.guide()}>
-                  <div className={s.gd()}>
-                    <p className={s.gdText()}>{forecast.shore_note}</p>
-                  </div>
-                </div>
-              </section>
+              <p className={s.line()} data-shore-note>
+                Offshore wind isn&rsquo;t rated here
+              </p>
             )
           )}
-          {!point && (
-            <section className={s.section()}>
-              <Disclosure
-                title="The wind and waves through the year"
-                data-disclosure="year"
-              >
-                <ClimateSections spotId={spot.id} units={units} />
-              </Disclosure>
-            </section>
-          )}
           <div className={s.smallPrint()}>
-            <p className="m-0">
-              Forecasts can be wrong. Always look at the water before you go
-              out. All times are Irish time.
-            </p>
-            <p className="m-0" data-warnings-source>
-              Weather warnings: Met Éireann (CC BY 4.0),{" "}
-              <a
-                className={s.link({ className: "text-label" })}
-                href={MET_WARNINGS_PAGE}
-              >
-                met.ie/warnings
-              </a>
-              .{" "}
-              <span data-water-quality-source>
-                {forecast.water_quality.status === "unavailable" &&
-                  "We can't load the water quality notices right now, so check them yourself. "}
-                Water quality notices: the EPA (CC BY 4.0),{" "}
+            <Disclosure
+              small
+              as="span"
+              title="Data sources"
+              data-disclosure="sources"
+            >
+              <p className="m-0">
+                Weather warnings:{" "}
+                <a
+                  className={s.link({ className: "text-label" })}
+                  href={MET_WARNINGS_PAGE}
+                >
+                  Met Éireann
+                </a>{" "}
+                (CC BY 4.0). Water quality:{" "}
                 <a
                   className={s.link({ className: "text-label" })}
                   href={BEACHES_PAGE}
                 >
-                  beaches.ie
-                </a>
-                .
-                {forecast.water_quality.status === "not-monitored" &&
-                  " Nobody tests the water quality near here."}
-              </span>
-              {picture && ` ${pictureCredit(picture.attribution)}`}
-            </p>
+                  EPA
+                </a>{" "}
+                (CC BY 4.0)
+                {forecast.water_quality.status === "unavailable" &&
+                  ", not loading right now"}
+                .{picture && ` ${pictureCredit(picture.attribution)}.`}
+                {!point &&
+                  " History: generated using E.U. Copernicus Marine Service Information."}
+              </p>
+            </Disclosure>
           </div>
         </main>
       </WaveUnitsContext.Provider>
@@ -1332,48 +1320,15 @@ function PointLine({ point }: { point: ReportPoint }) {
  * waves, weather and tide it reads, the wind being its own.
  */
 function PointGuide({ point }: { point: ReportPoint }) {
-  const s = styles();
-  const nearest = point.nearby[0];
   const lent = point.lender
     ? point.nearby.find((n) => n.id === point.lender!.id)
     : undefined;
   return (
-    <section className={s.section()} aria-labelledby="the-point">
-      <div className={s.sectionHead()}>
-        <h2 className={s.h2()} id="the-point">
-          About this place
-        </h2>
-      </div>
-      <div className={s.guide()}>
-        <div className={s.gd()} data-point-no-stars>
-          <h3 className={s.gdHead()}>No stars</h3>
-          <p className={s.gdText()}>
-            We only give stars to spots where you can launch from the shore.
-            This place is out on the water, so check the wind, gusts and waves
-            yourself
-            {nearest ? (
-              <>
-                , or see the stars at{" "}
-                <a className={s.link()} href={spotHref(nearest.id)}>
-                  {nearest.name}
-                </a>
-                .
-              </>
-            ) : (
-              "."
-            )}
-          </p>
-        </div>
-        <div className={s.gd()}>
-          <h3 className={s.gdHead()}>Where this forecast comes from</h3>
-          <p className={s.gdText()}>
-            {point.lender
-              ? `The wind is for this exact place. The waves, weather and tide are for ${point.lender.name}${lent ? `, ${km(lent.distance_km)} km away` : ""}.`
-              : `The wind and the current are for this exact place. We can't show waves, weather or tide, because there is no spot within ${POINT_SOURCE_KM} km.`}
-          </p>
-        </div>
-      </div>
-    </section>
+    <p className={styles().line()} data-point-guide>
+      {point.lender
+        ? `Waves, weather and tide from ${point.lender.name}${lent ? `, ${km(lent.distance_km)} km away` : ""}`
+        : "Wind and current only"}
+    </p>
   );
 }
 

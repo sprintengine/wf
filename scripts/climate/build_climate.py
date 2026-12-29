@@ -36,13 +36,19 @@ period (Tm01) and sized by its height. A day has a band's swell when it has stay
 0.3 m or more for two readings in a row (6 hours), and the day's size is its typical
 reading of it.
 
-    pip install copernicusmarine xarray netCDF4 numpy
-    copernicusmarine login
+Two plain averages stand beside them. `wind.days` is the days a month with wind to
+ride in: at least DAY_RUN hourly readings in a row at 12 knots or more, each reading
+standing for the hour it opens, all between 08:00 and 20:00 Irish time. It is the share
+of the month's days on record, times the month's length, so the part months at either
+end of the record count for what they hold. `waves.mean` is the mean of the wave height.
+
+    pip install numcodecs numpy requests
     python scripts/climate/build_climate.py --cache <dir> --out public/climate
 
 The spots are the site's own list, public/riding-locations.json (`npm run spots:export`),
 and the line to the sea needs the repository's node packages (`npm ci`) and the
 basemap's tiles, fetched once into the system's temporary directory.
+Copernicus Marine's stores are read over plain HTTPS (marine.py), with no account.
 The downloads are kept in --cache, so a second run only fetches what is new.
 """
 import argparse
@@ -50,13 +56,17 @@ import json
 import math
 import os
 import threading
-import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 
 import numpy as np
 
+import marine
+
+WIND_PRODUCT = "WIND_GLO_PHY_L4_MY_012_006"
 WIND_DATASET = "cmems_obs-wind_glo_phy_my_l4_0.125deg_PT1H"
+WAVE_PRODUCT = "NWSHELF_REANALYSIS_WAV_004_015"
 WAVE_DATASET = "MetO-NWS-WAV-RAN"
 WAVE_STATIC = "cmems_mod_nws_wav_my_1.5km-3D_static"
 BOX = dict(minimum_latitude=51.0, maximum_latitude=55.8, minimum_longitude=-11.2, maximum_longitude=-5.0)
@@ -65,6 +75,11 @@ WAVE_START, WAVE_END = "2000-01-01T00:00:00", "2026-06-30T21:00:00"
 
 KNOTS = 1.943844
 WIND_BANDS = [12, 16, 22, 30]          # knots: 12-16, 16-22, 22-30, 30 and over
+# A day to ride: this many hours in a row at the lowest band or more, in daytime hours.
+DAY_RUN = 3
+DAY_HOURS = range(8, 20)               # the readings at 08:00 to 19:00, each for its hour
+IRISH = ZoneInfo("Europe/Dublin")
+MONTH_DAYS = [31, 28.25, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 PERIOD_BANDS = [(6, 9), (9, 12), (12, 99)]
 ROSE_PERIODS = [6, 9, 12]              # under 6, 6-9, 9-12, 12 and over
 # Metres: 1 ft and over, 2-4 ft, 4-6 ft, 6 ft and over. Nothing under a foot counts anywhere:
@@ -95,32 +110,27 @@ OPEN = {
 }
 
 
-def open_nc(path):
-    import xarray as xr  # here, so the tests need numpy only
-    return xr.open_dataset(path)
-
-
 def km(lat1, lon1, lat2, lon2):
     return math.hypot((lat2 - lat1) * 111.2, (lon2 - lon1) * 111.2 * math.cos(math.radians((lat1 + lat2) / 2)))
 
 
 def grids(cache):
     """The wave model's open water and depth, and the wind grid's cells, over Ireland."""
-    import copernicusmarine as cm
-    static = os.path.join(cache, "wave_static.nc")
-    if not os.path.exists(static):
-        cm.subset(dataset_id=WAVE_STATIC, variables=["deptho", "mask"], **BOX,
-                  output_directory=cache, output_filename="wave_static.nc", overwrite=True)
-    wind = os.path.join(cache, "wind_grid.nc")
-    if not os.path.exists(wind):
-        cm.subset(dataset_id=WIND_DATASET, variables=["eastward_wind"], **BOX,
-                  start_datetime="2020-01-15T12:00:00", end_datetime="2020-01-15T12:00:00",
-                  output_directory=cache, output_filename="wind_grid.nc", overwrite=True)
-    w = open_nc(static)
-    depth = w["deptho"].values
-    wet = np.isfinite(depth) & (np.nan_to_num(w["mask"].values.squeeze()) > 0)
-    v = open_nc(wind)
-    return (w["latitude"].values, w["longitude"].values, wet, depth), (v["latitude"].values, v["longitude"].values)
+    path = os.path.join(cache, "grids.npz")
+    if not os.path.exists(path):
+        def box(store):
+            la, lo = store.axis("latitude"), store.axis("longitude")
+            rows = marine.inside(la, BOX["minimum_latitude"], BOX["maximum_latitude"])
+            cols = marine.inside(lo, BOX["minimum_longitude"], BOX["maximum_longitude"])
+            return la[slice(*rows)], lo[slice(*cols)], rows, cols
+        static = marine.Store(marine.store(WAVE_PRODUCT, WAVE_STATIC, "static"))
+        la, lo, rows, cols = box(static)
+        depth = static.read("deptho", [rows, cols])
+        mask = static.read("mask", [(0, 1), rows, cols])[0]
+        wla, wlo, _, _ = box(series_store(WIND_PRODUCT, WIND_DATASET)[0])
+        save(path, la=la, lo=lo, depth=depth, wet=np.isfinite(depth) & (np.nan_to_num(mask) > 0), wla=wla, wlo=wlo)
+    g = np.load(path)
+    return (g["la"], g["lo"], g["wet"], g["depth"]), (g["wla"], g["wlo"])
 
 
 def wave_candidates(spot, wave):
@@ -186,29 +196,39 @@ def wind_cell(spot, wind, wave, coastal):
 
 _locks: dict = {}
 _locks_lock = threading.Lock()
+_stores: dict = {}
 
 
-def fetch(dataset, variables, lat, lon, start, end, path, tries=4):
-    """One cell's series, downloaded once however many spots share the cell."""
+def lock_for(key):
     with _locks_lock:
-        lock = _locks.setdefault(path, threading.Lock())
-    with lock:
-        if os.path.exists(path):
-            return path
-        import copernicusmarine as cm
-        tmp = path + ".part.nc"
-        for attempt in range(tries):
-            try:
-                cm.subset(dataset_id=dataset, variables=variables, minimum_latitude=lat, maximum_latitude=lat,
-                          minimum_longitude=lon, maximum_longitude=lon, start_datetime=start, end_datetime=end,
-                          output_directory=os.path.dirname(path), output_filename=os.path.basename(tmp),
-                          overwrite=True, service="arco-time-series", disable_progress_bar=True)
-                os.replace(tmp, path)
-                return path
-            except Exception:
-                if attempt == tries - 1:
-                    raise
-                time.sleep(20 * (attempt + 1))
+        return _locks.setdefault(key, threading.Lock())
+
+
+def save(path, **arrays):
+    tmp = path + ".part.npz"
+    np.savez_compressed(tmp, **arrays)
+    os.replace(tmp, path)
+
+
+def series_store(product, dataset):
+    """A dataset's store of long series, opened once, with its axes."""
+    with lock_for(dataset):
+        if dataset not in _stores:
+            store = marine.Store(marine.store(product, dataset, "geoChunked"))
+            _stores[dataset] = (store, *(store.axis(n) for n in ("time", "latitude", "longitude")))
+        return _stores[dataset]
+
+
+def fetch(product, dataset, variables, lat, lon, start, end, path):
+    """One cell's series, downloaded once however many spots share the cell."""
+    with lock_for(path):
+        if not os.path.exists(path):
+            store, times, la, lo = series_store(product, dataset)
+            span = marine.inside(times, marine.seconds(start), marine.seconds(end))
+            i, j = int(np.abs(la - lat).argmin()), int(np.abs(lo - lon).argmin())
+            save(path, time=times[slice(*span)],
+                 **{v: store.read(v, [span, (i, i + 1), (j, j + 1)])[:, 0, 0] for v in variables})
+        return path
 
 
 def months_of(times):
@@ -227,12 +247,31 @@ def sector16(direction):
     return (np.round(direction / 22.5).astype(int)) % 16
 
 
+def wind_days(t, kn):
+    """Days a month with DAY_RUN hours in a row at the lowest band or more in the Irish
+    daytime, from one cell's hourly series: times (unix seconds) and knots. A day with
+    any of its daytime readings missing is left out altogether."""
+    # Irish time is UTC or UTC+1, and changes at 01:00 UTC on a Sunday, never in the daytime.
+    day, inv = np.unique(day_keys(t), return_inverse=True)
+    noon = [datetime.fromtimestamp(int(d) * 86400 + 43200, timezone.utc) for d in day]
+    offset = np.array([int(n.astimezone(IRISH).utcoffset().total_seconds()) // 3600 for n in noon])
+    hour = (t % 86400) // 3600 + offset[inv]
+    table = np.full((len(day), len(DAY_HOURS)), np.nan)
+    k = (hour >= DAY_HOURS[0]) & (hour <= DAY_HOURS[-1])
+    table[inv[k], hour[k] - DAY_HOURS[0]] = kn[k]
+    whole = np.isfinite(table).all(axis=1)
+    windy = table >= WIND_BANDS[0]
+    runs = np.lib.stride_tricks.sliding_window_view(windy, DAY_RUN, axis=1).all(axis=2).any(axis=1)
+    mon = np.array([n.month for n in noon])
+    return [round(float(runs[whole & (mon == m)].mean() * MONTH_DAYS[m - 1]), 1) for m in range(1, 13)]
+
+
 def wind_stats(path):
-    ds = open_nc(path).squeeze()
-    t = ds["time"].values.astype("datetime64[s]").astype(np.int64)
-    kn = np.hypot(ds["eastward_wind"].values, ds["northward_wind"].values) * KNOTS
+    ds = np.load(path)
+    t, east, north = ds["time"], ds["eastward_wind"], ds["northward_wind"]
+    kn = np.hypot(east, north) * KNOTS
     # Where the wind blows from: the vector points where it blows to.
-    frm = (np.degrees(np.arctan2(-ds["eastward_wind"].values, -ds["northward_wind"].values)) + 360) % 360
+    frm = (np.degrees(np.arctan2(-east, -north)) + 360) % 360
     ok = np.isfinite(kn)
     t, kn, frm = t[ok], kn[ok], frm[ok]
     band = np.searchsorted(WIND_BANDS, kn, side="right")      # 0 under 12, 1..4 the bands
@@ -245,7 +284,7 @@ def wind_stats(path):
     sec = sector16(frm)
     rose = [[per_mille(((band == b) & (sec == s)).sum() / len(kn)) for b in range(1, 5)] for s in range(16)]
     years = [int(datetime.fromtimestamp(t[0], timezone.utc).year), int(datetime.fromtimestamp(t[-1], timezone.utc).year)]
-    return {"years": years, "months": months, "rose": rose}
+    return {"years": years, "months": months, "rose": rose, "days": wind_days(t, kn)}
 
 
 WAVE_VARS = ["VHM0", "VTPK", "VMDR", "VHM0_SW1", "VTM01_SW1", "VHM0_SW2", "VTM01_SW2"]
@@ -277,10 +316,9 @@ def lasting(flag, times, readings=PERSIST, step=3 * 3600):
 
 
 def wave_stats(path):
-    ds = open_nc(path).squeeze()
-    t = ds["time"].values.astype("datetime64[s]").astype(np.int64)
-    return wave_summary(t, ds["VHM0"].values, ds["VTPK"].values, ds["VMDR"].values,
-                        [ds[h].values for h, _ in SWELLS], [ds[tm].values for _, tm in SWELLS])
+    ds = np.load(path)
+    return wave_summary(ds["time"], ds["VHM0"], ds["VTPK"], ds["VMDR"],
+                        [ds[h] for h, _ in SWELLS], [ds[tm] for _, tm in SWELLS])
 
 
 def wave_summary(t, hs, tp, frm, heights, periods):
@@ -302,6 +340,8 @@ def wave_summary(t, hs, tp, frm, heights, periods):
     for m in range(1, 13):
         v = hs[mon == m]
         height.append([round(float(np.percentile(v, q)), 2) for q in (10, 50, 90)])
+
+    mean = [round(float(hs[mon == m].mean()), 2) for m in range(1, 13)]
 
     big = hs >= MIN_M
     sec = sector16(frm)
@@ -332,7 +372,7 @@ def wave_summary(t, hs, tp, frm, heights, periods):
                 row.append([d, None, None, None])
         candles.append(row)
     years = [int(datetime.fromtimestamp(t[0], timezone.utc).year), int(datetime.fromtimestamp(t[-1], timezone.utc).year)]
-    return {"years": years, "height": height, "rose": rose, "swell": swell, "candles": candles}
+    return {"years": years, "height": height, "rose": rose, "swell": swell, "candles": candles, "mean": mean}
 
 
 def main():
@@ -361,12 +401,12 @@ def main():
     def job(item):
         s, wc, nc = item
         out = {"id": s["id"], "credit": "Generated using E.U. Copernicus Marine Service Information"}
-        wpath = fetch(WIND_DATASET, ["eastward_wind", "northward_wind"], nc[1], nc[2], WIND_START, WIND_END,
-                      os.path.join(a.cache, f"wind_{nc[1]:.4f}_{nc[2]:.4f}.nc"))
+        wpath = fetch(WIND_PRODUCT, WIND_DATASET, ["eastward_wind", "northward_wind"], nc[1], nc[2], WIND_START, WIND_END,
+                      os.path.join(a.cache, f"wind_{nc[1]:.4f}_{nc[2]:.4f}.npz"))
         out["wind"] = {"at": [round(nc[1], 3), round(nc[2], 3)], **wind_stats(wpath)}
         if wc is not None:
-            vpath = fetch(WAVE_DATASET, WAVE_VARS, wc[1], wc[2], WAVE_START, WAVE_END,
-                          os.path.join(a.cache, f"swell_{wc[1]:.4f}_{wc[2]:.4f}.nc"))
+            vpath = fetch(WAVE_PRODUCT, WAVE_DATASET, WAVE_VARS, wc[1], wc[2], WAVE_START, WAVE_END,
+                          os.path.join(a.cache, f"swell_{wc[1]:.4f}_{wc[2]:.4f}.npz"))
             out["waves"] = {"at": [round(wc[1], 4), round(wc[2], 4)], "km": round(wc[0], 1), **wave_stats(vpath)}
         else:
             # Sheltered water: the page says so rather than showing the open sea's waves.

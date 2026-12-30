@@ -24,7 +24,9 @@ as the open water upwind lets them grow (`fetch`, measured every 10 degrees).
 `beach.ts` is for the open sea: each swell and the wind's own chop come from the
 finest wave model that divides the sea off the beach (`splitSea` in `webcams.ts`),
 `solver.worker.ts` bends, slows and shelters each swell over the real seabed, and
-the page's own wave height off the beach scales the whole. White horses come from the wind and gust speeds. The darker
+the page's own wave height off the beach scales the whole. A wave breaks from the
+crest down in about twice its height of water, sooner with the wind behind it, and
+stays a white roller to the beach. White horses come from the wind and gust speeds. The darker
 gusts cross the water at the wind's speed; where each one is, is random, as the
 forecast says only how strong the hour's gusts are.
 

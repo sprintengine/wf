@@ -111,6 +111,7 @@ in UTC. The shipped schedule is:
 | `ecmwf-wave`      | 08/10/20/22 at :45 | the 00/12 wave stream, out with the wind; ~330 MB a run; retries |
 | `tides`           | 01:05 daily        | predictions, not a forecast cycle                     |
 | `sea-temperature` | every 3 h at :15   | Marine Institute observations, newest reading         |
+| `shelf-temperature` | off              | Met Office sea temperature for Britain, not shown yet; ~85 MB a run |
 | `wind-obs`        | every hour at :50  | Met Éireann and buoy wind observations, last 72 h     |
 | `warnings`        | every hour at :25  | Met Éireann's weather warnings, copied unaltered      |
 | `water-quality`   | every hour at :40  | the EPA's bathing water notices near riding places    |

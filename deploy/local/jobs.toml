@@ -199,6 +199,14 @@ minutes = [15]              # plenty for hourly buoys. Shares :15 with mi-swan,
 timeout_seconds = 900       # which the one-job-at-a-time loop serialises.
 
 [[jobs]]
+id = "shelf-temperature"
+models = ["shelf-temperature"]
+hours = [9, 12, 16]         # One run a day, in the store by about 08:55 UTC; the later two
+minutes = [20]              # are retries that download nothing once 09:20 has published.
+timeout_seconds = 1200      # ~85 MB for the British places.
+enabled = false             # For Britain; the site does not show it yet.
+
+[[jobs]]
 id = "blend"
 models = ["blend", "wave-blend"]
 minutes = [5]               # Hourly, from whatever the wind jobs have published by

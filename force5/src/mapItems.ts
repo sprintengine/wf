@@ -48,7 +48,7 @@ export interface PlacedItem extends MapItem {
   source: string;
 }
 
-/** Said on the map's box once the spots' pills or the counties' labels are laid out. */
+/** Said on the map's box once the spots' pills are laid out. */
 export const MARKS_EVENT = "marks-laid";
 
 const sources = new Map<string, readonly MapItem[]>();

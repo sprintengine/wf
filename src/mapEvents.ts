@@ -15,6 +15,7 @@ const KEY = "wingfoil.map-shown.v1";
 export interface ShownOnMap {
   events: boolean;
   lostFound: boolean;
+  sessions: boolean;
 }
 
 export interface MapEventsState extends ShownOnMap {
@@ -31,6 +32,7 @@ function kept(): ShownOnMap {
   return {
     events: was?.events !== false,
     lostFound: was?.lostFound !== false,
+    sessions: was?.sessions !== false,
   };
 }
 
@@ -43,10 +45,13 @@ export const mapEventsState = (): MapEventsState =>
 export function changeMapEvents(change: Partial<MapEventsState>): void {
   const next = { ...mapEventsState(), ...change };
   state = next;
-  if ("events" in change || "lostFound" in change)
+  if ("events" in change || "lostFound" in change || "sessions" in change)
     try {
-      const { events, lostFound } = next;
-      localStorage.setItem(KEY, JSON.stringify({ events, lostFound }));
+      const { events, lostFound, sessions } = next;
+      localStorage.setItem(
+        KEY,
+        JSON.stringify({ events, lostFound, sessions }),
+      );
     } catch {
       // Kept for this visit only.
     }

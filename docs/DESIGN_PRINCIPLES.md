@@ -2488,8 +2488,12 @@ try had. An event stands on its own day, and at the hours it is on its ring is
 pink and glows slowly. What was lost or found in the last 14 days stands on the
 map the same way.
 
-- **One round button on either map** (the calendar) shows or hides them and adds
-  one. The full chart's sheet has the same switches under "Show on the map".
+- **Only on the Spot Finder's map.** The owner: "we don't want these to appear on
+  the chart. The chart is for, just the data." The same goes for shared sessions
+  and for lost and found: nothing riders put on the map is on the full chart,
+  and a link to one opens the Spot Finder's map on it.
+- **One round button on that map** (the calendar) shows or hides events, shared
+  sessions and lost and found, and adds one.
 - **Nobody is named.** A card says the brand or club and how many are going,
   never who.
 - **One card at a time.** An event's and a session's open in the same place, so

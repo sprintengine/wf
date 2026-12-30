@@ -205,17 +205,17 @@ Sea seaAt(vec2 p, float reach){
   float im = dot(A0, sin(p0)) + dot(A1, sin(p1));
   // real crests are short: each swell comes in as humps a few tens of metres long that shift about as they run in
   float n1 = n2(p * 0.0031 + uTime * vec2(0.0011, 0.0007)), n3 = n2(p.yx * 0.0078 - uTime * vec2(0.0016, 0.0012));
-  float env = length(vec2(re, im)) * mix(0.35, 2.65, clamp(0.62 * n1 + 0.38 * n3, 0.0, 1.0));
+  float env = length(vec2(re, im)) * mix(0.35, 2.15, clamp(0.62 * n1 + 0.38 * n3, 0.0, 1.0));
   float psi = atan(im, re) + 4.6 * (n1 - 0.5) + 2.6 * (n3 - 0.5);
   psi = mod(psi + 3.14159, 6.28318) - 3.14159;
   // a wave stands no higher than the water under it lets it
   float big = sqrt(dot(A0, A0) + dot(A1, A1));
   float lim = 0.5 * uStand * max(d + 0.22 * min(big, 2.0), 0.0) + 0.02;
   float over = env / lim;
-  float brk = smoothstep(0.50, 0.86, over);
+  float brk = smoothstep(0.66, 1.05, over);
   float e = lim * (1.0 - exp(-over * (1.0 + 0.35 * over)));
   float steep = clamp(e / max(d, 0.4) * 1.9, 0.0, 0.8);
-  float ps = psi + 0.55 * brk * (1.0 - cos(psi));
+  float ps = psi + 0.95 * brk * (1.0 - cos(psi));
   float c1 = cos(ps);
   float shape = c1 + steep * 0.42 * (2.0 * c1 * c1 - 1.0) - steep * 0.12;
   o.d = vec3(0.0, e * shape, 0.0);
@@ -324,35 +324,31 @@ void main(){
   float inF = smoothstep(0.5, 0.47, max(ed.x, ed.y));
   vec4 fm = texture(uFoam, fu);
   float psi = vI.y, along = az * dist;
-  // a line of white water from the photo: laid along the crest, and through the wave from its toe to the foam behind it
-  float skew = n2(vec2(along * 0.055, uTime * 0.03)) - 0.5, jag = n2(vec2(along * 0.21, uTime * 0.11 + 0.4)) - 0.5;
-  float ll = texture(uLine, vec2(along / 19.0 + uTime * 0.021, clamp(0.60 - psi * 0.17, 0.02, 0.98))).r;
-  float crumb = texture(uFroth, vec2(along / 5.5, psi * 0.35 + uTime * 0.10)).r * 0.6 + n2(vec2(along * 0.47, psi * 0.30 + uTime * 0.23)) * 0.6 - 0.1;
-  float patchy = n2(vec2(along * 0.010, uTime * 0.013) + p * 0.003) + 0.45 * skew + 0.30 * jag;
-  // Spilling waves crumble from the top. Wind behind them (uAgainst below 0) knocks them over early and all along;
-  // wind in their face holds them up, so fewer break at a time and the white stays near the crest.
-  float wide = mix(1.05, 0.50, clamp(uAgainst, 0.0, 1.0)) + 0.7 * jag + 0.5 * skew;
-  float some = smoothstep(0.0, 0.20, patchy + 0.10 * vI.x - mix(0.20, 0.42, clamp(uAgainst * 0.5 + 0.5, 0.0, 1.0)));
-  // tumbling water is lumps the size of a fist to a football, lit on top and dark beneath
+  // A wave breaks a stretch at a time: the white starts at the crest, pours down the front (psi above 0) and,
+  // once the wave has collapsed, reaches its foot. Behind the crest is only what it leaves.
+  float sect = 0.68 * n2(vec2(along * 0.0034, uTime * 0.006) + p * 0.0008) + 0.32 * n2(vec2(along * 0.013, uTime * 0.016));
+  float broke = smoothstep(0.0, 0.22, vI.x * mix(1.15, 0.92, clamp(uAgainst, 0.0, 1.0)) - sect * 1.12);
   // (sizes are as seen: two scales, blended by distance, so that none is stretched along the line of sight)
   float high = vW.y - uTide, up = high + (uEye.y - uTide) * lr, oct = lr * 2.0, o0 = floor(oct), mixO = smoothstep(0.25, 0.75, oct - o0);
   vec4 l0 = lumps(vec2(az * exp(o0 * 0.5), up)), l1 = lumps(vec2(az * exp((o0 + 1.0) * 0.5), up)), lm = mix(l0, l1, mixO);
   float rough3 = lm.x;
-  float front = vI.x * smoothstep(-wide - 0.10, -wide + 0.12, psi + 0.9 * (rough3 - 0.5)) * smoothstep(0.75, 0.15, psi + 1.3 * (rough3 - 0.5)) * some;
-  float back = vI.x * smoothstep(-3.1, -0.6, psi) * step(psi, 0.6);
-  float old = mix(back * 0.5, fm.g, inF);
+  float ragged = psi + 0.55 * (rough3 - 0.5), foot = mix(0.10, 0.62, broke * vI.x);
+  float front = broke * smoothstep(-0.34, -0.12, ragged) * smoothstep(foot + 0.12, foot - 0.12, ragged);
+  float old = fm.g * inF;
   float lace = texture(uFroth, p / 11.0 + n2(p * 0.031) * 0.06).r * 0.5 + texture(uFroth, p / 4.3 + 0.2).r * 0.5;
-  float f = smoothstep(0.22, 0.52, front * (0.45 + 1.10 * rough3 + 0.25 * ll));
-  // what a broken wave leaves behind it: a net of foam that opens and goes
-  float left = clamp(old * (0.7 + 0.9 * smoothstep(0.15, 0.6, vI.w)), 0.0, 1.0);
-  f = max(f, smoothstep(0.98 - 0.62 * left, 1.12 - 0.55 * left, 0.25 + lace) * 0.70 * smoothstep(0.02, 0.15, left));
+  float f = smoothstep(0.25, 0.60, front * (0.62 + 0.76 * rough3));
+  // what a broken wave leaves behind it: a thin net of foam that opens and goes
+  float net = smoothstep(1.02 - 0.55 * old, 1.20 - 0.50 * old, 0.28 + lace) * smoothstep(0.05, 0.45, old);
+  f = max(f, net * 0.42);
   // the last run up the sand: a thin broken line, and lace left behind it
   float wob = n2(vec2(along * 0.021, uTime * 0.02)) - 0.5, fine = n2(vec2(along * 0.33, uTime * 0.09)) * 0.6 + n2(vec2(along * 0.95, uTime * 0.13)) * 0.4;
   float lip = smoothstep(0.050 + 0.05 * wob, 0.012, depth - 0.02 * fine) * smoothstep(0.30, 0.60, fine + 0.55 * wob);
   float trail = smoothstep(0.24, 0.05, depth) * smoothstep(0.46, 0.78, lace + 0.5 * wob);
   f = max(f, max(lip * 0.85, trail * 0.5) * smoothstep(0.02, 0.12, vI.w + 0.03));
-  float shade = clamp(0.66 + 2.6 * (rough3 - 0.5) + 4.2 * lm.y, 0.0, 1.0);
+  float down = clamp((ragged + 0.2) / (foot + 0.2), 0.0, 1.0);                          // 0 at the crest, 1 at the foot
+  float shade = clamp(0.74 - 0.26 * down + 2.0 * (rough3 - 0.5) + 3.6 * lm.y, 0.0, 1.0);
   vec3 white = mix(vec3(0.13, 0.15, 0.16), vec3(0.92, 0.91, 0.89) * mix(1.0, 0.86, uGrey), shade) * light;
+  c *= 1.0 - 0.38 * smoothstep(0.15, 0.6, vI.x) * smoothstep(foot - 0.1, foot + 0.15, psi) * smoothstep(foot + 1.1, foot + 0.35, psi) * smoothstep(0.08, 0.4, vI.w);   // the wall of water under the white
   c = mix(c, white, clamp(f, 0.0, 0.96));
   // the air between
   vec3 air = plate(vec2(plateUv(-V).x, 0.306), 4.0);
@@ -366,10 +362,9 @@ void main(){
   vec2 p = uBoxF.xy + (vUv - 0.5) * 2.0 * uBoxF.z;
   Sea s = seaAt(p, 30.0);
   vec2 was = texture(uPrev, vUv).rg;
-  float front = s.brk * smoothstep(-0.75, -0.1, s.psi) * smoothstep(1.05, 0.45, s.psi) * smoothstep(0.10, 0.40, s.env);
-  front *= 0.62 + 0.75 * n2(p * 0.011 + uTime * 0.004);
+  float front = smoothstep(0.35, 0.9, s.brk) * smoothstep(-0.4, -0.1, s.psi) * smoothstep(0.7, 0.4, s.psi) * smoothstep(0.08, 0.35, s.env);
   float fresh = max(front, was.r * exp(-uDt / 1.3));
-  float old = max(fresh * 0.95, was.g * exp(-uDt / 10.0));
+  float old = max(fresh * 0.95, was.g * exp(-uDt / 3.6));
   if (s.depth < -1.2) { fresh = 0.0; old = 0.0; }
   o = vec4(fresh, old, 0.0, 1.0);
 }`;
@@ -396,7 +391,7 @@ void main(){
   float share = clamp(3.84e-6 * pow(U, 3.41), 0.0, 0.12) * smoothstep(0.05, 0.18, young);
   float q = pow(s1, 1.75), dens = uCapN / (0.5 * uFan.y * (R1 * R1 - R0 * R0)) * (1.0 / (1.75 * pow(max(s1, 1e-4), 0.75)));   // how thickly they are sown here
   float want = share / each / dens;
-  float on = step(s4, want) * step(0.7, depth);
+  float on = step(s4, want) * step(0.7, depth) * step(3.0, U);
   float grow = smoothstep(0.0, 0.18, a) * smoothstep(1.0, 0.45, a);
   Sea s = seaAt(p, max(r * 0.02, 1.0));
   vec3 view = normalize(vec3(p.x - uEye.x, 0.0, p.y - uEye.z)), side = vec3(-view.z, 0.0, view.x);

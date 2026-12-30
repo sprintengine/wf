@@ -2557,6 +2557,11 @@ the bars of wind along each card's foot, whose tops were all that showed. A
 phone's card gives the wind's range in their place. The day being read is
 filled a step lighter, and so is a chosen trophy on the leaderboards.
 
+**2026-12-30 — A recorded ride is an activity.** The owner: "let's call it
+activity". Every page, message and button says activity, never session or run.
+The code, the address of the API and the tables keep the name session. A
+session is still what the forecast finds, and what riders plan together.
+
 **2026-12-30 — The finder steps through ten days.** The owner: "Why does Spot
 Finder only go 5 days ahead? We have all this other data." It was six days by a
 number of ours, not by the data; ten is as far as the waves come with their

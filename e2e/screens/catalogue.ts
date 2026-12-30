@@ -943,10 +943,10 @@ const OTHER: Screen[] = [
       await snap("no-track");
       await input.setInputFiles(trackFile(gpx()));
       await expect(
-        page.getByRole("region", { name: "Your session on the chart" }),
+        page.getByRole("region", { name: "Your activity on the chart" }),
       ).toHaveAttribute("data-drawn", "", SLOW);
       await snap("session");
-      await page.getByRole("button", { name: "Share your session" }).click();
+      await page.getByRole("button", { name: "Share your activity" }).click();
       await expect(page.locator("[data-session-picture]")).toBeVisible(SLOW);
       await snap("picture");
     },

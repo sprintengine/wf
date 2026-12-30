@@ -33,8 +33,9 @@ asks a HEAD only to say whether the bucket or the CDN is to blame.
 
 **The site**, when --site is given: it answers 200 with the
 `wingfoil:forecast-base` meta naming this data domain, the first content-hashed
-script it names under /assets/ is cached as immutable, and the data domain allows
-that origin (CORS) on a pointer. No browser.
+script it names under /assets/ is cached as immutable, the picture a chat shows of
+a shared spot page is drawn, and the data domain allows that origin (CORS) on a
+pointer. No browser.
 
 The result is a Markdown table (stdout, and --summary for $GITHUB_STEP_SUMMARY)
 and --json for the `issue` command, which opens, updates or closes the single
@@ -81,6 +82,9 @@ IMMUTABLE_MIN_AGE_SECONDS = 86400
 TILE_URL = "t/{level}/{x}/{y}/{hour}.bin"
 TILE_ENCODINGS = ("br", "gzip")
 FORECAST_BASE_META = "wingfoil:forecast-base"
+# A spot page whose shared picture is asked for, and how a PNG begins.
+SHARED_PAGE = "/spot/brandon"
+PNG = b"\x89PNG\r\n\x1a\n"
 USER_AGENT = "wingfoil-production-monitor (+https://github.com/sprintengine/wf)"
 
 ISSUE_TITLE = "Production monitor: forecast data problem"
@@ -458,6 +462,20 @@ def check_site(http, site, base, live):
                    else answer.describe())
         if problem:
             row.problem("assets", f"{url} {problem}")
+    # The picture a chat shows of a shared spot, drawn by the site's own worker
+    # (share/api/share.ts) at the address the page's head names.
+    page = urllib.parse.urljoin(site, SHARED_PAGE)
+    response = http.get_text(page)
+    named = re.search(r'<meta\s+property="og:image"\s+content="([^"]*)"',
+                      response.text if response.status == 200 else "")
+    row.checked += 1
+    if not named:
+        row.problem("picture", f"{page} {'names no og:image' if response.status == 200 else response.describe()}")
+    else:
+        answer = http.request("GET", named.group(1))
+        row.checked += 1
+        if answer.status != 200 or not (answer.body or b"").startswith(PNG):
+            row.problem("picture", f"{named.group(1)} {answer.describe() if answer.status != 200 else 'is not a PNG'}")
     if live:
         parts = urllib.parse.urlsplit(site)
         origin = f"{parts.scheme}://{parts.netloc}"

@@ -128,7 +128,7 @@ export function LeaderboardsPage({ reader }: { reader: Reader }) {
         level="page"
         aside={
           <Segmented
-            aria-label="Sessions from"
+            aria-label="Activities from"
             options={PERIODS.map((value) => ({
               value,
               label: PERIOD_WORDS[value],
@@ -179,9 +179,7 @@ export function LeaderboardsPage({ reader }: { reader: Reader }) {
         </>
       )}
       <p className={s.note()}>
-        Published sessions count, once their track has been checked to be on the
-        water. Top speed is the fastest ten seconds.{" "}
-        <Link href={DASHBOARD_HREF}>Your sessions</Link>
+        <Link href={DASHBOARD_HREF}>Your activities</Link>
       </p>
     </main>
   );
@@ -227,7 +225,7 @@ function Standings({ board, standings, mine }: Leaderboard & { board: Board }) {
         <Heading
           aside={
             <Button href={DASHBOARD_HREF} variant="soft">
-              Publish a session
+              Publish an activity
             </Button>
           }
         >

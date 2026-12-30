@@ -99,7 +99,7 @@ export function SessionDialog({
       <Dialog
         open
         size="wide"
-        title={`${session.spotName ?? "Session"}, ${sessionDay(session.day)}`}
+        title={`${session.spotName ?? "Activity"}, ${sessionDay(session.day)}`}
         busy={busy}
         onClose={onClose}
         actions={
@@ -137,7 +137,7 @@ export function SessionDialog({
               <TrackMap
                 frame={lines}
                 drawing={{ lines, start: null }}
-                label="The session on the chart"
+                label="The activity on the chart"
               />
             ) : (
               <Skeleton className={s.waiting()} />
@@ -168,7 +168,7 @@ export function SessionDialog({
           <Rows as="div">
             <SwitchRow
               title="Publish"
-              detail="On your profile and the leaderboards, for other members"
+              detail="On your profile and the leaderboards"
               checked={session.published}
               disabled={busy}
               onChange={(published) => change({ published })}
@@ -178,7 +178,7 @@ export function SessionDialog({
               detail={
                 session.until
                   ? timeLeft(session.until, Date.now())
-                  : "For everyone, for 24 hours"
+                  : "For 24 hours"
               }
               checked={session.until !== null}
               disabled={busy}
@@ -197,13 +197,13 @@ export function SessionDialog({
       </Dialog>
       <ConfirmDialog
         open={asking}
-        title="Delete this session?"
+        title="Delete this activity?"
         confirmLabel="Delete"
         busy={busy}
         onConfirm={() => run(api.remove(session.id).then(onRemove))}
         onCancel={() => setAsking(false)}
       >
-        It goes for good, with its place on the leaderboards.
+        This cannot be undone.
       </ConfirmDialog>
     </>
   );

@@ -91,7 +91,7 @@ function draw(map: maplibregl.Map, drawing: Drawing) {
 export default function TrackMap({
   frame,
   drawing,
-  label = "Your session on the chart",
+  label = "Your activity on the chart",
 }: {
   /** The lines to keep in sight. Others are another chart. */
   frame: readonly TrackLine[];

@@ -159,7 +159,7 @@ describe("SITE_SECTIONS", () => {
       { id: "market", href: "/market", label: "Marketplace" },
       { id: "community", href: "/community", label: "Community" },
       { id: "lost-found", href: "/lost-and-found", label: "Lost and found" },
-      { id: "sessions", href: "/dashboard", label: "Your sessions" },
+      { id: "sessions", href: "/dashboard", label: "Your activities" },
       { id: "leaderboards", href: "/leaderboards", label: "Leaderboards" },
       { id: "ai", href: "/ai", label: "Use with AI" },
     ]);

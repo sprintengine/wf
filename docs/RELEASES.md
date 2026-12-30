@@ -384,6 +384,7 @@ the last step is done once for the two:
    | `VITE_FEATURE_COMMENTS` | `1`, for the comments on spots and everything else that takes them |
    | `VITE_FEATURE_LOST_FOUND` | `1`, for lost and found |
    | `VITE_FEATURE_EVENTS` | `1`, for events on the map |
+   | `VITE_FEATURE_WEBCAM` | `1`, for the webcams on the spot pages and the landing page |
    | `VITE_FEATURE_SESSIONS` | `1`, for riders' activities, profiles and leaderboards |
    | `VITE_SITE_OWNER` | the name of who runs the site, for /privacy and /terms |
    | `VITE_CONTACT_EMAIL` | `hello@example.com`, for /privacy and /support |

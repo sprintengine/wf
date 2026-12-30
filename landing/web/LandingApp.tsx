@@ -28,6 +28,7 @@ import {
   SETTINGS_HREF,
   STARS_HREF,
 } from "../../force5/src/siteNav";
+import { FEATURES } from "../../shared/web/features";
 import { Community, SHOWS_COMMUNITY } from "./Community";
 import "./landing.css";
 import { FIRST_SCREEN, startScenes } from "./scenes";
@@ -56,7 +57,7 @@ function Phone() {
       className="ld-phone"
       data-scene="phone"
       role="img"
-      aria-label="A phone showing wingfoil.ie: the map of Ireland, the Spot finder, a spot's forecast and webcam, and the models side by side."
+      aria-label={`A phone showing wingfoil.ie: the map of Ireland, the Spot finder,${FEATURES.webcam ? " a spot's forecast and webcam," : ""} and the models side by side.`}
     >
       <span className="ld-key l1" />
       <span className="ld-key l2" />
@@ -345,36 +346,38 @@ export default function LandingApp() {
           </div>
         </section>
 
-        <section className="ld-ground ld-night ld-pad" id="webcam">
-          <div className="ld-wrap">
-            <h2 className="ld-rise">
-              See the water <em>before you go.</em>
-            </h2>
-            <p className="ld-lede ld-rise">
-              Some spots have a webcam that we draw from the forecast, so it can
-              show you tomorrow too. It’s a model, not a live camera.
-            </p>
-            <div className="ld-cam ld-rise" data-scene="webcam">
-              <picture>
-                <source
-                  media="(max-width: 699px)"
-                  srcSet={shot("webcam-sm")}
-                  width="358"
-                  height="288"
-                />
-                <img
-                  src={shot("webcam")}
-                  alt="The Malahide estuary, looking south over the water, with the waves and the light that the forecast gives. Its label says that it is a model."
-                  width="1056"
-                  height="594"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </picture>
-              <video muted loop playsInline aria-hidden="true" />
+        {FEATURES.webcam && (
+          <section className="ld-ground ld-night ld-pad" id="webcam">
+            <div className="ld-wrap">
+              <h2 className="ld-rise">
+                See the water <em>before you go.</em>
+              </h2>
+              <p className="ld-lede ld-rise">
+                Some spots have a webcam that we draw from the forecast, so it
+                can show you tomorrow too. It’s a model, not a live camera.
+              </p>
+              <div className="ld-cam ld-rise" data-scene="webcam">
+                <picture>
+                  <source
+                    media="(max-width: 699px)"
+                    srcSet={shot("webcam-sm")}
+                    width="358"
+                    height="288"
+                  />
+                  <img
+                    src={shot("webcam")}
+                    alt="The Malahide estuary, looking south over the water, with the waves and the light that the forecast gives. Its label says that it is a model."
+                    width="1056"
+                    height="594"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </picture>
+                <video muted loop playsInline aria-hidden="true" />
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
 
         {SHOWS_COMMUNITY && <Community />}
 

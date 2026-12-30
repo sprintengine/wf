@@ -118,6 +118,7 @@ import { noticeWords } from "../WaterQuality";
 import { NO_RING, RING, tv } from "../../../ui/tv";
 import { useClickLeavesNoRing } from "../../../ui/useClickLeavesNoRing";
 import { SkyGlyph } from "../glyphs";
+import { FEATURES } from "../../../shared/web/features";
 import { pictureCredit, type PictureTide } from "../../../shared/web/satellite";
 import {
   REPORT_DAYS,
@@ -583,7 +584,7 @@ export function SpotReport({
   const turns = useMemo(() => tideTurns(forecast), [forecast]);
   const tideAt = useMemo(() => (t: number) => tideHeightAt(turns, t), [turns]);
   const picture = useSpotPicture(spot);
-  const webcam = webcamOf(spot.id);
+  const webcam = FEATURES.webcam ? webcamOf(spot.id) : null;
   const [cornerView, setCornerView] = useState<"webcam" | "satellite">(
     "webcam",
   );

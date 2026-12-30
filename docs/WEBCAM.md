@@ -6,6 +6,9 @@ stands beside the hour's cards, in the satellite picture's place, and follows
 the hour the page shows. It says what it is wherever it is drawn: "Force 5
 model" and the forecast hour.
 
+It is there only in a build with `VITE_FEATURE_WEBCAM=1` (`shared/web/features.ts`),
+and so is the landing page's section on it.
+
 - `spot/web/webcam/webcams.ts` lists the spots that have one, picks the hour
   (after dark, the next one with the sun up) and turns the page's row into what
   the engine takes.

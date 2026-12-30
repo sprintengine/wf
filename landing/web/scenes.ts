@@ -124,12 +124,16 @@ const TOUR: readonly {
     y: 436,
     text: "Stars show you the best times to go, at every spot.",
   },
-  {
-    img: "phone-spot",
-    box: [12, 376, 366, 296],
-    y: 262,
-    text: "A webcam drawn from the forecast, at some spots.",
-  },
+  ...(FEATURES.webcam
+    ? [
+        {
+          img: "phone-spot",
+          box: [12, 376, 366, 296] as [number, number, number, number],
+          y: 262,
+          text: "A webcam drawn from the forecast, at some spots.",
+        },
+      ]
+    : []),
   {
     img: "phone-models",
     box: [10, 562, 370, 56],
@@ -463,7 +467,8 @@ function tide(root: HTMLElement) {
  * only where the server sends it in parts. Without it the picture stands.
  */
 function webcam(root: HTMLElement) {
-  const card = root.querySelector<HTMLElement>('[data-scene="webcam"]')!;
+  const card = root.querySelector<HTMLElement>('[data-scene="webcam"]');
+  if (!card) return { end() {} };
   const film = card.querySelector("video")!;
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   let url: string | null = null;

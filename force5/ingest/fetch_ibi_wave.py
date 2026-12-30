@@ -326,7 +326,7 @@ def fetch_json(session, url):
 def hours_since(units):
     """(seconds per unit, epoch) from a CF time unit such as "hours since 1950-01-01"."""
     match = re.fullmatch(r"(seconds|minutes|hours|days) since (\d{4}-\d{2}-\d{2})"
-                         r"(?:[ T]00:00(?::00)?)?Z?", units.strip())
+                         r"(?:[ T]00:00(?::00)?)?(?:Z|\+00:00)?", units.strip())
     if not match:
         raise ValueError(f"Unreadable time units {units!r}")
     seconds = {"seconds": 1, "minutes": 60, "hours": 3600, "days": 86400}[match.group(1)]

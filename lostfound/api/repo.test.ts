@@ -1,23 +1,16 @@
 /**
- * One contract, two stores: the memory repo always, and Postgres when
- * DATABASE_URL is set (npm run market:db), in a schema of its own made by the
- * real migrations and dropped afterwards.
+ * One contract, two stores: the memory repo, and SQLite with the site's own
+ * schema, a fresh database for every test.
  */
-import postgres from "postgres";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import {
-  LOST_FOUND_LEDGER,
-  LOST_FOUND_MIGRATIONS_DIR,
-  migrate,
-  type Db,
-} from "../../market/api/src/db";
+import { beforeEach, describe, expect, it } from "vitest";
+import { freshDb } from "../../market/api/src/db-node";
 import { newId } from "../../market/api/src/ids";
 import type { UsersRepo } from "../../site/api/repo";
 import { memoryUsersRepo } from "../../site/api/repo-memory";
-import { pgUsersRepo } from "../../site/api/repo-pg";
+import { sqliteUsersRepo } from "../../site/api/repo-sqlite";
 import type { LostFoundRepo, NewReport } from "./repo";
 import { memoryLostFoundRepo } from "./repo-memory";
-import { pgLostFoundRepo } from "./repo-pg";
+import { sqliteLostFoundRepo } from "./repo-sqlite";
 
 type Store = { repo: LostFoundRepo; users: UsersRepo };
 
@@ -191,33 +184,10 @@ contract("memory repo", async () => {
   return { users, repo: memoryLostFoundRepo(users, makeClock()) };
 });
 
-const url = process.env.DATABASE_URL;
-
-describe.skipIf(!url)("Postgres", () => {
-  const schema = `lostfound_test_${Date.now().toString(36)}`;
-  let sql: Db;
-
-  beforeAll(async () => {
-    sql = postgres(url!, {
-      max: 5,
-      onnotice: () => {},
-      connection: { search_path: schema },
-    });
-    await sql`create schema ${sql(schema)}`;
-    await migrate(sql);
-    const run = () =>
-      migrate(sql, LOST_FOUND_MIGRATIONS_DIR, LOST_FOUND_LEDGER);
-    expect(await run()).toEqual(["0001_init.sql"]);
-    expect(await run()).toEqual([]);
-  }, 60_000);
-
-  afterAll(async () => {
-    await sql`drop schema ${sql(schema)} cascade`;
-    await sql.end({ timeout: 5 });
-  });
-
-  contract("Postgres repo", async () => {
-    await sql`truncate users cascade`;
-    return { users: pgUsersRepo(sql), repo: pgLostFoundRepo(sql, makeClock()) };
-  });
+contract("SQLite", async () => {
+  const sql = await freshDb();
+  return {
+    users: sqliteUsersRepo(sql),
+    repo: sqliteLostFoundRepo(sql, makeClock()),
+  };
 });

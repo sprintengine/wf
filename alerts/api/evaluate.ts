@@ -1,6 +1,6 @@
 /**
- * The evaluator: every fifteen minutes (ALERTS_EVALUATE=1, one instance at a
- * time under an advisory lock), it reads the blend's pointer and, when the
+ * The evaluator: every fifteen minutes (market/api/cloudflare/worker.ts has
+ * the clock), it reads the blend's pointer and, when the
  * run has changed or a device or its rules have, rates each device's spots for
  * its rider, matches its rules (alerts/shared/match.ts) and decides what to
  * say (`planDevice`). Then it sends what is due, reads Expo's receipts and
@@ -42,7 +42,6 @@ import {
 import { deadToken, type ExpoMessage, type PushClient } from "./push.js";
 import type { AlertsRepo, DevicePlan, DeviceRow, Notice, OutboxMessage, OutboxRow } from "./repo.js";
 
-export const EVALUATE_EVERY_MS = 15 * 60_000;
 /** Updates one window may send after the first word (called-off aside). */
 export const MAX_UPDATES = 2;
 /** This many new windows due at once for one device go as one notification. */
@@ -405,55 +404,40 @@ export async function announce(
 }
 
 /**
- * Runs `evaluateOnce` now and every EVALUATE_EVERY_MS, under `lock` so that
- * of several instances one evaluates at a time. Returns a stop function.
+ * The evaluator's one thread of work: a pass, or an announcement going out,
+ * and never two at once. What finds it busy is let go, as the pass under way
+ * or the next one does the same.
  */
-export function startEvaluator(
-  deps: EvaluatorDeps,
-  options: {
-    lock: <T>(work: () => Promise<T>) => Promise<T | null>;
-    everyMs?: number;
-    firstAfterMs?: number;
-  },
-): () => void {
+export function createEvaluator(deps: EvaluatorDeps) {
   const log = deps.log ?? console.log;
-  let running = false;
-  const tick = async () => {
-    if (running) return;
-    running = true;
+  let busy = false;
+  const alone = async (work: () => Promise<void>) => {
+    if (busy) return;
+    busy = true;
     try {
-      const report = await options.lock(() => evaluateOnce(deps));
-      if (report && (report.planned || report.sent || report.skipped))
-        log(
-          `alerts: run ${report.run ?? "-"}, ${report.evaluated} devices, ` +
-            `${report.planned} planned, ${report.sent} sent${report.skipped ? ` (${report.skipped})` : ""}`,
-        );
+      await work();
     } catch (error) {
       log(`alerts: evaluator failed: ${String(error)}`);
     } finally {
-      running = false;
+      busy = false;
     }
   };
-  const first = setTimeout(() => void tick(), options.firstAfterMs ?? 30_000);
-  const timer = setInterval(() => void tick(), options.everyMs ?? EVALUATE_EVERY_MS);
-  first.unref?.();
-  timer.unref?.();
-  return () => {
-    clearTimeout(first);
-    clearInterval(timer);
+  return {
+    /** Plans for whatever changed, and sends what is due. */
+    pass: () =>
+      alone(async () => {
+        const report = await evaluateOnce(deps);
+        if (report.planned || report.sent || report.skipped)
+          log(
+            `alerts: run ${report.run ?? "-"}, ${report.evaluated} devices, ` +
+              `${report.planned} planned, ${report.sent} sent${report.skipped ? ` (${report.skipped})` : ""}`,
+          );
+      }),
+    /** Only sends what is due. */
+    send: () =>
+      alone(async () => {
+        await deliver(deps);
+      }),
   };
 }
-
-/** One process, one evaluator: the lock memory mode uses. */
-export function memoryLock() {
-  let held = false;
-  return async <T>(work: () => Promise<T>): Promise<T | null> => {
-    if (held) return null;
-    held = true;
-    try {
-      return await work();
-    } finally {
-      held = false;
-    }
-  };
-}
+export type Evaluator = ReturnType<typeof createEvaluator>;

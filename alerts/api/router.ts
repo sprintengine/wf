@@ -12,10 +12,10 @@
  *   GET    /devices/me/preview     the next windows each rule matches, as evaluated here
  *   POST   /announce               an app-update note (Bearer ALERTS_ADMIN_TOKEN)
  */
-import { getConnInfo } from "@hono/node-server/conninfo";
 import { Hono, type Context, type Next } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import type { z } from "zod";
+import { clientIp } from "../../market/api/src/clientIp.js";
 import { createLimiter, type Limiter, type Rates } from "../../community/api/limits.js";
 import type { ForecastSource } from "../../mcp/api/source.js";
 import { matchRule } from "../shared/match.js";
@@ -79,16 +79,6 @@ const PREVIEW_BLEND_MS = 5 * MINUTE;
 const TOUCH_EVERY_MS = HOUR;
 
 type Env = { Variables: { device: DeviceRow } };
-
-function clientIp(c: Context): string {
-  const forwarded = c.req.header("x-forwarded-for")?.split(",")[0]?.trim();
-  if (forwarded) return forwarded;
-  try {
-    return getConnInfo(c).remote.address ?? "unknown";
-  } catch {
-    return "unknown";
-  }
-}
 
 export const deviceView = (d: DeviceRow): DeviceView => ({
   id: d.id,

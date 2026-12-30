@@ -1,7 +1,7 @@
 /**
- * The categories, the ten channels and their tags, as migrations/0001_init.sql
+ * The categories, the ten channels and their tags, as schema.ts
  * inserts them. The memory repo starts from this, and repo.test.ts holds the
- * Postgres repo to the same list, so the two cannot drift apart unnoticed.
+ * SQLite repo to the same list, so the two cannot drift apart unnoticed.
  * Adding a channel is a migration plus a line here; there is no screen for it.
  */
 import { createHash } from "node:crypto";

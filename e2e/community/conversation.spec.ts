@@ -13,20 +13,11 @@ import {
  * S3 and S4: two people, two browser contexts, one thread.
  *
  * Aoife's page runs on a clock the test steps, so the bell's minute (D19) is
- * a line here and not a wait. Everything else on it (the stream, the reply
- * arriving) is the page's own doing: it is never reloaded after it opens the
- * thread, and `stayed` holds it to that.
+ * a line here and not a wait. A reply shows on her page when she loads it
+ * again.
  */
 
 const MINUTE = 60_000;
-
-/** A page that has been loaded since this was set has lost it. */
-const stay = (page: Page) =>
-  page.evaluate(() => {
-    (window as { stayed?: boolean }).stayed = true;
-  });
-const stayed = (page: Page) =>
-  page.evaluate(() => (window as { stayed?: boolean }).stayed === true);
 
 /**
  * Steps the bell's clock a minute on, waits for the count it then asks for and
@@ -42,7 +33,7 @@ async function nextCount(page: Page): Promise<number> {
   return (await (await counted).json()).count;
 }
 
-test("a thread, a reply that arrives live, the bell, a mention, and a thread set to nothing", async ({
+test("a thread, a reply, the bell, a mention, and a thread set to nothing", async ({
   as,
   member,
 }) => {
@@ -93,29 +84,25 @@ test("a thread, a reply that arrives live, the bell, a mention, and a thread set
   };
 
   await test.step("the thread grows past the window, and she reads from its top", async () => {
-    // Her own words, which notify nobody. They arrive on the open page.
+    // Her own words, which notify nobody.
     await member(AOIFE).reply(
       thread,
       ...Array.from({ length: 16 }, (_, i) => `Tide note ${i + 1}`),
     );
-    await expect(message(aoife, "Tide note 16")).toBeVisible();
-    // Away from the end: what arrives now is unread, as it is for anyone who
+    await aoife.reload();
+    await expect(message(aoife, "Tide note 16")).toBeAttached();
+    // Away from the end: what comes now is unread, as it is for anyone who
     // has the thread open and is looking at something else in it.
     await aoife.evaluate(() => window.scrollTo({ top: 0 }));
-    await stay(aoife);
     await expect(bell(aoife)).toHaveAccessibleName("Notifications");
   });
 
   const cian = await as(CIAN);
   await cian.goto(thread.path);
 
-  await test.step("S3: cian replies, and it is on her open page and then in her bell", async () => {
+  await test.step("S3: cian replies, and it is in her bell and on her page once she loads it again", async () => {
     await sendReply(cian, "Rideable, but mind the mussel beds.");
     await expect(message(cian, "mind the mussel beds")).toBeVisible();
-
-    await expect(message(aoife, "mind the mussel beds")).toBeAttached();
-    await expect(aoife.getByRole("button", { name: "1 new" })).toBeVisible();
-    expect(await stayed(aoife)).toBe(true);
 
     // The bell asks once a minute. Until the minute passes it has not heard.
     await expect(bell(aoife)).toHaveAccessibleName("Notifications");
@@ -145,7 +132,6 @@ test("a thread, a reply that arrives live, the bell, a mention, and a thread set
       .click();
     await expect(message(cian, "marked on the chart")).toContainText("@aoife");
 
-    await expect(message(aoife, "marked on the chart")).toBeAttached();
     expect(await nextCount(aoife)).toBe(2);
     await expect(bell(aoife)).toHaveAccessibleName("Notifications, 2 unread");
 
@@ -176,10 +162,11 @@ test("a thread, a reply that arrives live, the bell, a mention, and a thread set
     ).toBeVisible();
 
     await sendReply(cian, "Low water is half four tomorrow.");
-    // It still arrives: the thread is open. It is the bell that stays quiet.
-    await expect(message(aoife, "half four tomorrow")).toBeAttached();
     expect(await nextCount(aoife)).toBe(0);
     await expect(bell(aoife)).toHaveAccessibleName("Notifications");
-    expect(await stayed(aoife)).toBe(true);
+    // The reply is there all the same: it is the bell that stays quiet.
+    await aoife.reload();
+    await expect(message(aoife, "mind the mussel beds")).toBeAttached();
+    await expect(message(aoife, "half four tomorrow")).toBeAttached();
   });
 });

@@ -1,4 +1,4 @@
-/** A SessionsRepo on plain maps, with the Postgres one's semantics. */
+/** A SessionsRepo on plain maps, with the SQLite one's semantics. */
 import type { MemoryUsersRepo } from "../../site/api/repo-memory.js";
 import {
   SAME_KM,

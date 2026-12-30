@@ -43,6 +43,7 @@ DESCRIPTIONS = {
     "ecmwf": "ECMWF IFS 15-day",
     "ecmwf-ens": "ECMWF ensemble (beyond HARMONIE)",
     "aifs": "ECMWF AIFS (machine-learned)",
+    "ukv": "UKV 2 km wind (Met Office)",
     "ecmwf-wave": "ECMWF waves",
     "gfs": "GFS (NOAA)",
     "gefs": "GEFS ensemble (NOAA)",
@@ -71,8 +72,8 @@ DESCRIPTIONS = {
 # silently stops updating. Every enabled job was measured on 11 October 2026
 # (deploy/home-compute/README.md, "What a job uses"): the peak resident memory
 # of the worker and its adapter together, which the worker now reports in each
-# event's `resources`, is 130-390 MB (MEASURED_PEAK_MB), so the ceilings are at
-# least twice that and mostly three times. The page cache is not counted against
+# event's `resources`, is 130-390 MB (MEASURED_PEAK_MB), and ECMWF's 510 MB since
+# its crop became the North Atlantic, so the ceilings are about twice that or more. The page cache is not counted against
 # a job: Linux reclaims it at the ceiling (the HARMONIE, ICON-EU and ECMWF
 # adapters each ran whole in the image under a 384 MB limit). Every job is
 # CPU-light, under 40 CPU seconds a run (ECMWF waves, which decode 850 GRIB
@@ -88,7 +89,7 @@ DESCRIPTIONS = {
 # Cloudflare's `basic` container (1/4 vCPU, 1 GiB, 4 GB), whose memory and disk
 # are billed for the whole run; Home Compute's executor picks the smallest size
 # that fits.
-MODEL = {"cpu": "1", "memory": "1Gb", "disk": "2Gb"}       # Peaks 290-390 MB.
+MODEL = {"cpu": "1", "memory": "1Gb", "disk": "2Gb"}       # Peaks 290-510 MB.
 FORECAST = {"cpu": "1", "memory": "512Mb", "disk": "2Gb"}  # Peaks of about 225 MB.
 FEED = {"cpu": "1", "memory": "512Mb", "disk": "2Gb"}      # Peaks of 130-220 MB.
 # The retired adapters were never measured: they keep the 4 GB the worker was
@@ -102,6 +103,8 @@ RESOURCES = {
     "ecmwf-wave": MODEL,
     # About 430 MB a run held in memory a file at a time, four files at once.
     "met-office-wave": MODEL,
+    # An hour's three files at a time, decoded on the native 2 km grid.
+    "ukv": MODEL,
     "icon-eu-weather": FORECAST, "gfs": FORECAST,
     # Its whole 384 h run's series are in memory before they are written.
     "gfs-weather": MODEL,
@@ -126,11 +129,13 @@ RESOURCES = {
 # 276 MB for the adapter and 48 MB for the worker without a bucket. Its first run on
 # Cloudflare itself, publishing to the bucket, peaked at 280 + 81 = 361 MB.
 MEASURED_PEAK_MB = {
-    "harmonie": 290, "icon-eu": 335, "ecmwf": 315, "gfs-wave": 360, "ecmwf-wave": 365,
+    "harmonie": 290, "icon-eu": 335, "ecmwf": 510, "gfs-wave": 360, "ecmwf-wave": 365,
     "icon-eu-weather": 225, "gfs": 230, "verify": 225, "gfs-weather": 355,
     "mi-swan": 190, "currents": 240, "blend": 185, "forecast-archive": 140,
     "tides": 135, "sea-temperature": 135, "wind-obs": 135, "warnings": 135,
     "water-quality": 155, "ibi-wave": 290, "met-office-wave": 390,
+    # A live 55-frame run on Linux on 30 December 2026: 483 MB for the adapter.
+    "ukv": 555,
     # Not yet measured in the image: the worker's 72 MB and the 148 MB peak of the
     # bundled force5/blend/waves.ts over a full-size synthetic run (GFS-Wave's ten
     # days and SWAN's six at every riding place), measured natively on 4 November 2026.

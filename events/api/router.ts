@@ -5,15 +5,17 @@
  *
  *   GET    /                  the events on some days (?from, ?to: YYYY-MM-DD)
  *   GET    /:id               one of them, as its own link asks
- *   POST   /uploads           a slot for an event's picture
+ *   POST   /uploads           a slot for an event's picture, or a photo
  *   POST   /                  put an event up
  *   DELETE /:id               its author, or the site's team
  *   PUT    /:id/going         "I'm going"
  *   DELETE /:id/going         not any more
+ *   POST   /:id/photos        photos, from its author and whoever is going
+ *   DELETE /:id/photos/:photo whoever added it, its author, or the site's team
  *   POST   /:id/flag          tell the site's team about it
  *   DELETE /:id/flags         the site's team: looked at, and it stays
  *
- * Nobody is named: neither who put an event up nor who is going, only the
+ * Nobody is named: neither who put an event up, who is going nor who added a photo, only the
  * brand or club its author gave and how many.
  */
 import { Hono, type Context } from "hono";
@@ -38,11 +40,13 @@ import {
   DETAILS_MAX,
   EVENT_KINDS,
   KEPT_DAYS,
+  PHOTOS_EACH,
+  PHOTOS_MAX,
   TITLE_MAX,
   type EventsList,
   type MapEvent,
 } from "../shared/types.js";
-import type { EventRow, EventsRepo } from "./repo.js";
+import type { EventRow, EventsRepo, PhotoRow } from "./repo.js";
 
 export type EventsAction = "event" | "going" | "upload" | "flag";
 
@@ -59,7 +63,7 @@ const DAY = 24 * 3600 * 1000;
 export const EVENTS_RATES: Record<EventsAction, readonly Rate[]> = {
   event: [{ max: 10, perMs: DAY }],
   going: [{ max: 100, perMs: DAY }],
-  upload: [{ max: 20, perMs: DAY }],
+  upload: [{ max: 60, perMs: DAY }],
   flag: [{ max: 10, perMs: DAY }],
 };
 
@@ -100,6 +104,12 @@ const eventSchema = z
     path: ["to"],
     message: "It ends before it starts",
   });
+const photosSchema = z.object({
+  photoKeys: z
+    .array(z.string())
+    .min(1)
+    .max(PHOTOS_EACH, `Add up to ${PHOTOS_EACH} at once`),
+});
 const daysSchema = z.object({ from: day, to: day });
 
 type Env = { Variables: AuthVariables };
@@ -135,14 +145,32 @@ export function createEventsRouter({
     userId: string | null,
     going: ReadonlySet<string>,
     staff: boolean,
+    photos: readonly PhotoRow[],
   ): MapEvent => ({
     ...row,
     spotName: placeName(row.spotId),
     photoUrl: photoKey ? storage.publicUrl(photoKey) : null,
+    photos: photos
+      .filter((p) => p.eventId === row.id)
+      .map((p) => ({
+        id: p.id,
+        url: storage.publicUrl(p.photoKey),
+        mine: p.userId === userId,
+      })),
     iAmGoing: going.has(row.id),
     mine: authorId === userId,
     ...(staff ? { flags } : {}),
   });
+
+  /** One event, whole, as the reader sees it. */
+  const viewOne = async (row: EventRow, userId: string | null) => {
+    const [staff, going, photos] = await Promise.all([
+      isStaff(userId),
+      userId === null ? new Set<string>() : repo.goingTo(userId),
+      repo.photosOf([row.id]),
+    ]);
+    return view(row, userId, going, staff, photos);
+  };
 
   const eventOf = async (c: Context<Env>): Promise<EventRow> => {
     const id = c.req.param("id") ?? "";
@@ -161,22 +189,18 @@ export function createEventsRouter({
       isStaff(userId),
       userId === null ? new Set<string>() : repo.goingTo(userId),
     ]);
+    const photos = await repo.photosOf(rows.map((row) => row.id));
     const list: EventsList = {
-      events: rows.map((row) => view(row, userId, going, staff)),
+      events: rows.map((row) => view(row, userId, going, staff, photos)),
     };
     c.header("Cache-Control", "private, no-store");
     return c.json(list);
   });
 
   r.get("/:id", async (c) => {
-    const { userId } = c.var;
     const row = await eventOf(c);
-    const [staff, going] = await Promise.all([
-      isStaff(userId),
-      userId === null ? new Set<string>() : repo.goingTo(userId),
-    ]);
     c.header("Cache-Control", "private, no-store");
-    return c.json(view(row, userId, going, staff));
+    return c.json(await viewOne(row, c.var.userId));
   });
 
   r.post("/uploads", requireAuth, jsonBody, async (c) => {
@@ -206,7 +230,7 @@ export function createEventsRouter({
     await ensureUser(people, userId);
     await drop(await repo.expire(dayOf(at - KEPT_DAYS * DAY)));
     const row = await repo.add({ ...input, id: newId(), authorId: userId });
-    return c.json(view(row, userId, new Set(), false), 201);
+    return c.json(view(row, userId, new Set(), false, []), 201);
   });
 
   r.delete("/:id", requireAuth, async (c) => {
@@ -214,8 +238,7 @@ export function createEventsRouter({
     const row = await eventOf(c);
     if (row.authorId !== userId && !(await isStaff(userId)))
       fail(403, "forbidden", "Only the person who added it can take it down.");
-    await repo.remove(row.id);
-    await drop([row.photoKey]);
+    await drop(await repo.remove(row.id));
     return c.body(null, 204);
   });
 
@@ -231,6 +254,62 @@ export function createEventsRouter({
   r.delete("/:id/going", requireAuth, async (c) => {
     const row = await eventOf(c);
     await repo.setGoing(row.id, c.var.userId!, false);
+    return c.body(null, 204);
+  });
+
+  r.post("/:id/photos", requireAuth, jsonBody, async (c) => {
+    const userId = c.var.userId!;
+    const row = await eventOf(c);
+    const { photoKeys } = photosSchema.parse(await readBody(c));
+    if (row.authorId !== userId && !(await repo.goingTo(userId)).has(row.id))
+      fail(403, "forbidden", "Say you’re going first, then add your photos.");
+    const there = await repo.photosOf([row.id]);
+    const taken = new Set([row.photoKey, ...there.map((p) => p.photoKey)]);
+    if (
+      new Set(photoKeys).size !== photoKeys.length ||
+      photoKeys.some(
+        (key) => taken.has(key) || !keyBelongsTo(key, EVENTS_PREFIX, userId),
+      )
+    )
+      fail(400, "invalid", "A photo did not upload. Add them again.");
+    const theirs = there.filter((p) => p.userId === userId).length;
+    if (theirs + photoKeys.length > PHOTOS_EACH)
+      fail(400, "invalid", `You can add ${PHOTOS_EACH} photos to an event.`);
+    if (there.length + photoKeys.length > PHOTOS_MAX)
+      fail(400, "invalid", "This event has all the photos it can hold.");
+    const addedAt = now();
+    await repo.addPhotos(
+      photoKeys.map((photoKey, i) => ({
+        id: newId(),
+        eventId: row.id,
+        userId,
+        photoKey,
+        // A moment apart, so that they stay in the order they were chosen in.
+        addedAt: new Date(addedAt.getTime() + i),
+      })),
+    );
+    return c.json(await viewOne(row, userId), 201);
+  });
+
+  r.delete("/:id/photos/:photo", requireAuth, async (c) => {
+    const userId = c.var.userId!;
+    const row = await eventOf(c);
+    const photo = (await repo.photosOf([row.id])).find(
+      (p) => p.id === c.req.param("photo"),
+    );
+    if (!photo) fail(404, "not_found", "That photo has been removed.");
+    if (
+      photo.userId !== userId &&
+      row.authorId !== userId &&
+      !(await isStaff(userId))
+    )
+      fail(
+        403,
+        "forbidden",
+        "Only whoever added it, or the event’s organiser, can remove it.",
+      );
+    await repo.removePhoto(photo.id);
+    await drop([photo.photoKey]);
     return c.body(null, 204);
   });
 

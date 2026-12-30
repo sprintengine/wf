@@ -163,8 +163,7 @@ export function RiderSwitch({
             {model === BLEND_MODEL ? (
               <>
                 The wind and the stars are an average of all the forecast
-                models. The more accurate ones count for more. The map shows{" "}
-                {modelName(DEFAULT_MODEL)}.
+                models. The more accurate ones count for more.
               </>
             ) : model === DEFAULT_MODEL ? (
               <>

@@ -1744,8 +1744,12 @@ p.map-legend {
   flex-direction: column;
   gap: 6px;
 }
-.ml-unit {
+.ml-unit,
+.ml-source {
   font-size: var(--text-caption);
+}
+.ml-source {
+  color: var(--color-ink);
 }
 .ml-ramp {
   display: flex;

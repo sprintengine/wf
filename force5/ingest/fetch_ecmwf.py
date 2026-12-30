@@ -5,11 +5,12 @@ manifest is written only after all 85 frames have passed GRIB validation.
 
 Its crop is its own, `BBOX` below, wider than the box the other models share
 (fetch_forecast.BBOX): fifteen days is long enough for a storm to cross the
-Atlantic, and the chart can show it coming only where the grid reaches. Each
+Atlantic, and the map can show it coming only where the grid reaches. Each
 field is downloaded whole (global, by HTTP range per field), so a wider crop
-costs no more download, only larger tiles.
+costs no more download, only more tiles.
 """
 import argparse
+from array import array
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 import os
@@ -27,11 +28,12 @@ from rundir import write_run
 import timing
 
 SOURCE_URL = "https://www.ecmwf.int/en/forecasts/datasets/open-data"
-# West, south, east, north. About 12° more of the Atlantic west of Ireland than the
-# shared box (-18, 48, 2, 59), and 3-4° more to the north and south: in whole degrees,
-# so the edges sit on the 0.25° lattice (f5tile.lattice_origin). The chart's panning
-# limit (force5/src/chartStyle.ts, CHART_BOUNDS) is drawn round this box.
-BBOX = (-30.0, 44.0, 2.0, 62.0)
+# West, south, east, north: the North Atlantic, from the American coast to the
+# Baltic and from the tropics to the Norwegian Sea, in whole degrees, so the edges
+# sit on the 0.25° lattice (f5tile.lattice_origin). The maps' panning limit
+# (force5/src/chartStyle.ts, CHART_BOUNDS) stands just inside this box. The waves keep a smaller
+# one (fetch_ecmwf_wave.BBOX): their frames are whole files, not tiles.
+BBOX = (-80.0, 20.0, 20.0, 70.0)
 # The oldest run this imports: the limit the worker validates it against and
 # status.py reads. Fetched once a day, a 00 UTC run is the newest for about 33 h
 # before the next morning's replaces it, so 24 would refuse a run still in service.
@@ -104,6 +106,15 @@ def decode_wind(path, run, hour, layout=None):
     if layout[2]["dx"] != 0.25 or layout[2]["dy"] != 0.25:
         raise ValueError("Expected the 0.25-degree open-data grid")
     return fields, layout
+
+
+def packed(values):
+    """A cropped field as plain doubles: 8 bytes a value, where a list takes 32.
+
+    A run holds all 85 hours of three fields until its last download is in, and at
+    this crop that is 20 million values: 160 MB packed, over 600 MB as lists.
+    """
+    return array("d", values)
 
 
 def gust_parameter(hour):
@@ -182,9 +193,9 @@ def main():
                                                  **cycle).strftime("%Y%m%d%H")
     run_time = run_datetime(run)
     output = ROOT / "public" / "weather"
-    # v3: the wider crop. A run a v2 attempt left on disk is downloaded again
+    # v4: the North Atlantic crop. A run a v3 attempt left on disk is downloaded again
     # rather than published at the old size (fetch_forecast.already_published).
-    prefix = f"ecmwf-{run}-360h-v3"
+    prefix = f"ecmwf-{run}-360h-v4"
     published = already_published(output / "ecmwf.json", run, prefix) if not args.run else False
     if published == PUBLISHED_IN_BUCKET:
         # Before the age check: the run the site already serves is never news,
@@ -203,30 +214,40 @@ def main():
     cache = ROOT / ".cache" / "ecmwf" / run
     cache.mkdir(parents=True, exist_ok=True)
 
+    # The first hour's crop, reused for the rest: working it out reads the whole
+    # globe's coordinates, and an hour on another grid is refused (decode_handle).
+    known = []
+
+    def decode_hour(path, hour):
+        fields, layout = decode_wind(path, run, hour, known[0] if known else None)
+        return {name: packed(values) for name, values in fields.items()}, layout
+
     def download(hour):
         path = cache / f"{hour:03d}.grib2"
         # Validate cached data too; a corrupt cache entry must never publish.
         if path.exists():
             try:
-                return hour, decode_wind(path, run, hour)
+                return hour, decode_hour(path, hour)
             except Exception:
                 print(f"Re-fetching invalid cached frame +{hour:03d}h", flush=True)
         temporary = path.with_suffix(".download")
         client(args.source).retrieve(date=run[:8], time=int(run[-2:]), step=hour,
                                      stream="oper", type="fc", param=["10u", "10v"],
                                      target=str(temporary))
-        decoded = decode_wind(temporary, run, hour)
+        decoded = decode_hour(temporary, hour)
         os.replace(temporary, path)
         print(f"  Validated +{hour:03d}h", flush=True)
         return hour, decoded
 
     timing.start("download", workers=3)
+    decoded = dict([download(ECMWF_HOURS[0])])
+    known.append(decoded[ECMWF_HOURS[0]][1])
     with ThreadPoolExecutor(max_workers=3) as pool:
-        decoded = dict(pool.map(download, ECMWF_HOURS))
+        decoded.update(pool.map(download, ECMWF_HOURS[1:]))
     def fetch_gust(hour):
-        result = download_gust(cache, args.source, run, hour, decoded[hour][1])
-        print(f"  Validated gust +{hour:03d}h: {result[1]}", flush=True)
-        return hour, result
+        gust, interval = download_gust(cache, args.source, run, hour, decoded[hour][1])
+        print(f"  Validated gust +{hour:03d}h: {interval}", flush=True)
+        return hour, (None if gust is None else packed(gust), interval)
     with ThreadPoolExecutor(max_workers=2) as pool:
         gusts = dict(pool.map(fetch_gust, ECMWF_HOURS))
     timing.start("decode")

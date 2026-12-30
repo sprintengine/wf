@@ -165,3 +165,34 @@ highest predicted level over the window) and `lowestMetres`, metres above the
 station's LAT, plus `lagOf`/`lagMinutes` for Strangford Lough. There is no
 `odMalinOffsetMetres`: Northern Ireland's land datum is OD Belfast (above).
 The 18.6-year HAT is each station's `hatMetres` in `tide_stations_ni.json`.
+
+# Britain's tides
+
+`build_gb.py` makes Britain's constants by the same method, into
+`force5/ingest/tide_stations_gb.json`. **Nothing publishes or shows them yet.**
+There are 142 stations: 36 gauges of the UK National Tide Gauge Network,
+each from a month of the Environment Agency's levels to 30 December 2026, and
+106 EOT20 points between them. Gauges with too few readings that month (Mumbles,
+Stornoway, Barmouth, Jersey and the Wash) are EOT20 points. Every British sea
+spot has a station within 40 km.
+
+`validation-gb.json` tests both kinds against the gauges' own readings, weather
+included. A gauge's constants were refitted without its last eight days and
+tested on those; EOT20 was tested on the whole month.
+
+| Middle of the 36 gauges (RMS) | At a gauge | EOT20 alone |
+| ----------------------------- | ---------- | ----------- |
+| Height                        | 0.18 m     | 0.22 m      |
+| Time of high water            | 7 min      | 11 min      |
+| Gauges within 15 min on that  | 34         | 25          |
+
+Not good enough to show as they are:
+
+- **Bournemouth to Weymouth.** The tide there has a double or very flat high or
+  low water, so the time of the turn is out by 26 to 70 minutes. A stand should
+  be shown as a stand, not as one time.
+- **The upper Bristol Channel** (Hinkley Point, Newport, Avonmouth): heights
+  miss by 0.4 to 0.5 m, on a range of over 14 m, and a
+  month's fit puts the highest tide up to a metre above EOT20's. A longer record is needed.
+- **EOT20 inside estuaries and narrows**, such as the Humber, the Solent and
+  Lowestoft: high water is 25 to 32 minutes out at the gauges there.

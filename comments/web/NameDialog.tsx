@@ -3,14 +3,14 @@
  * here, with the way to sign out.
  */
 import { useEffect, useId, useState } from "react";
-import type { SiteAuth } from "../../../shared/web/auth";
-import { request, type ApiSettings } from "../../../shared/web/http";
+import type { SiteAuth } from "../../shared/web/auth";
+import { request, type ApiSettings } from "../../shared/web/http";
 import {
   USER_LIMITS,
   type User,
   type UserInput,
-} from "../../../site/shared/types";
-import { Button, Dialog, Field, TextInput } from "../../../ui";
+} from "../../site/shared/types";
+import { Button, Dialog, Field, TextInput } from "../../ui";
 
 const said = (reason: unknown) =>
   reason instanceof Error ? reason.message : "That did not work. Try again.";

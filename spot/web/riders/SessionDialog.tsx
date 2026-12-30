@@ -2,51 +2,28 @@
  * One session, opened: its route on the chart and its figures. Its rider says
  * here who else may see it, takes a picture of it to post, and can delete it; another member can report it.
  */
-import { Suspense, lazy, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { sharedSessionHref } from "../../../force5/src/siteNav";
 import type {
   SavedSession,
   SessionChange,
   SharedLine,
 } from "../../../sessions/shared/types";
-import {
-  allFigures,
-  bandSpeeds,
-  sessionDay,
-  timeLeft,
-} from "../../../sessions/shared/words";
+import { sessionDay, timeLeft } from "../../../sessions/shared/words";
 import { said } from "../../../shared/web/http";
 import type { SessionsApi } from "../../../shared/web/sessionsApi";
 import {
   Button,
   ConfirmDialog,
   Dialog,
-  Figure,
   Link,
   Rows,
-  Skeleton,
   SwitchRow,
 } from "../../../ui";
-import { tv } from "../../../ui/tv";
+import { SessionRide } from "./SessionRide";
 import { SessionPictureButton } from "../track/SessionPicture";
 
-const TrackMap = lazy(() => import("../track/TrackMap"));
-
-const styles = tv({
-  slots: {
-    chart: "relative flex h-80 flex-col max-wide:h-64",
-    waiting: "h-full w-full",
-    key: "m-0 flex flex-wrap gap-4 text-label text-ink-2 tabular-nums",
-    band: "flex items-center gap-1.5",
-    stroke: "h-1 w-5 rounded-full",
-    figures: "m-0 grid grid-cols-specs gap-x-6 gap-y-4",
-    name: "text-body text-ink-muted",
-    amount: "m-0 pt-0.5",
-    error: "m-0 text-body text-warn",
-  },
-});
-
-const COLOURS = ["bg-ink-muted", "bg-ink", "bg-chart-magenta"];
+const ERROR = "m-0 text-body text-warn";
 
 export function SessionDialog({
   api,
@@ -67,7 +44,6 @@ export function SessionDialog({
   onRemove: () => void;
   onClose: () => void;
 }) {
-  const s = styles();
   const [lines, setLines] = useState<SharedLine[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [asking, setAsking] = useState(false);
@@ -131,39 +107,7 @@ export function SessionDialog({
           )
         }
       >
-        <div className={s.chart()}>
-          <Suspense fallback={<Skeleton className={s.waiting()} />}>
-            {lines ? (
-              <TrackMap
-                frame={lines}
-                drawing={{ lines, start: null }}
-                label="The activity on the chart"
-              />
-            ) : (
-              <Skeleton className={s.waiting()} />
-            )}
-          </Suspense>
-        </div>
-        {session.topKnots !== null && (
-          <p className={s.key()} aria-label="Speeds on the route">
-            {bandSpeeds(session.topKnots).map((speeds, i) => (
-              <span key={speeds} className={s.band()}>
-                <span className={s.stroke({ className: COLOURS[i] })} />
-                {speeds}
-              </span>
-            ))}
-          </p>
-        )}
-        <dl className={s.figures()}>
-          {allFigures(session).map(([name, value, unit]) => (
-            <div key={name}>
-              <dt className={s.name()}>{name}</dt>
-              <dd className={s.amount()}>
-                <Figure value={value} unit={unit} />
-              </dd>
-            </div>
-          ))}
-        </dl>
+        <SessionRide session={session} lines={lines} />
         {own && (
           <Rows as="div">
             <SwitchRow
@@ -187,10 +131,10 @@ export function SessionDialog({
           </Rows>
         )}
         {session.until && (
-          <Link href={sharedSessionHref(session.id)}>See it on the map</Link>
+          <Link href={sharedSessionHref(session.id)}>Its page</Link>
         )}
         {error !== null && (
-          <p className={s.error()} role="alert">
+          <p className={ERROR} role="alert">
             {error}
           </p>
         )}

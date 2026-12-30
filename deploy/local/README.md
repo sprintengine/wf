@@ -93,6 +93,7 @@ in UTC. The shipped schedule is:
 | `harmonie`        | 05/08/11/16/19/23 at :35 | six fixed slots, each taking the run from 2 h 35 m before; ~826 MB a run, 17 h age limit |
 | `icon-eu`         | 03/09/15 at :30    | the 00, 06 and 12 UTC cycles; 30 h age limit          |
 | `icon-eu-weather` | 03 at :40          | once a day, the 00 UTC cycle, hourly steps; 30 h age limit |
+| `ukv`             | off                | Met Office 2 km wind for Britain, not shown yet; ~216 MB a run |
 | `ecmwf`           | 08/10/20/22 at :20 | the 00 and 12 UTC runs, out ~07:35 and ~19:35; retries |
 | `harmonie-eps`    | off                | lagged control members; enable knowingly              |
 | `ecmwf-ens`       | off (retired)      | 00 UTC run, 10 members, +60h–+144h when enabled       |

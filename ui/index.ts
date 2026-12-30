@@ -30,6 +30,12 @@ export { Count, type CountProps } from "./Count";
 export { Dialog, type DialogProps } from "./Dialog";
 export { Empty, type EmptyProps } from "./Empty";
 export { SeaScene } from "./SeaScene";
+export {
+  Excerpt,
+  FadeText,
+  type ExcerptProps,
+  type FadeTextProps,
+} from "./FadeText";
 export { Field, type FieldProps } from "./Field";
 export {
   FileButton,

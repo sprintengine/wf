@@ -660,6 +660,105 @@
 }
 
 /*
+ * One line of words that may be too long for its place (ui/FadeText.tsx). The
+ * component measures it: `data-over` where it is too long, `--fade-run` how
+ * far it has to run and `--fade-time` how long that takes. The fades are
+ * lengths of their own so that they can move: at rest the end fades, and once
+ * the line has run across, the start does.
+ *
+ * It runs for a pointer over the line, or over the link, button or label it is
+ * in, and for the keyboard on one. For a finger, which cannot hover, and for a
+ * reader who asks for less motion, the words wrap instead.
+ */
+@property --fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@utility fade-text {
+  white-space: normal;
+  overflow-wrap: break-word;
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    overflow: hidden;
+    white-space: nowrap;
+    & > span {
+      display: inline-block;
+      vertical-align: top;
+      transition: transform var(--transition-duration-base) ease;
+    }
+    &[data-over] {
+      --fade-end: 2.5em;
+      mask-image: linear-gradient(
+        to right,
+        transparent,
+        black var(--fade-start),
+        black calc(100% - var(--fade-end)),
+        transparent
+      );
+      transition:
+        --fade-start var(--transition-duration-base) ease,
+        --fade-end var(--transition-duration-base) ease;
+    }
+    &[data-over]:hover,
+    :is(a, button, label, summary):hover &[data-over],
+    :is(a, button, summary):focus-visible &[data-over],
+    &[data-over]:has(:focus-visible) {
+      --fade-start: 1.5em;
+      --fade-end: 0px;
+      /* A moment first, so a pointer on its way past sets nothing going. */
+      transition:
+        --fade-start var(--transition-duration-base) ease 300ms,
+        --fade-end var(--transition-duration-base) ease
+          calc(var(--fade-time) + 50ms);
+      & > span {
+        transform: translateX(var(--fade-run));
+        transition: transform var(--fade-time) linear 300ms;
+      }
+    }
+  }
+}
+
+/* A small chart's credits (spot/web/track/TrackMap.tsx), in the theme's own
+   colours: the map library draws them black on white in both. */
+@utility map-credits {
+  &.maplibregl-map .maplibregl-ctrl-attrib {
+    background-color: var(--color-ground);
+    color: var(--color-ink-2);
+  }
+  &.maplibregl-map .maplibregl-ctrl-attrib a {
+    color: inherit;
+  }
+  &.maplibregl-map .maplibregl-ctrl-attrib-button {
+    background-color: transparent;
+    [data-theme="dark"] & {
+      filter: invert(1);
+    }
+  }
+}
+
+/* The choice a select shows (ui/control.ts): a long one fades before the
+   chevron, and the platform's own list has it whole. */
+@utility fade-select {
+  mask-image: linear-gradient(
+    to left,
+    transparent 24px,
+    black calc(24px + 2em)
+  );
+}
+
+/* The last words of an excerpt, where there is more of it (ui/FadeText.tsx). */
+@utility fade-tail {
+  display: inline-block;
+  max-width: 100%;
+  mask-image: linear-gradient(to right, black, transparent);
+}
+
+/*
  * The kit's slider (ui/Slider.tsx): a native range input drawn as a thin
  * track filled in the ink colour up to the thumb (`--range-fill`, set by the
  * component), and a round white thumb with a soft shadow. Two spellings of

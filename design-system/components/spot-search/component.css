@@ -147,12 +147,9 @@
 }
 .wf-spot-search__name {
   min-width: 0;
-  overflow: hidden;
   color: var(--sem-color-ink);
   font-size: var(--sem-font-size-prose);
   font-weight: var(--sem-font-weight-semibold);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 /* The letters typed, found in the name. */
 .wf-spot-search__mark {
@@ -165,11 +162,8 @@
 }
 .wf-spot-search__county {
   min-width: 0;
-  overflow: hidden;
   color: var(--sem-color-ink-muted);
   font-size: var(--sem-font-size-label);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 /* The right of a result, where it is cheap: today's wind and stars. */
 .wf-spot-search__detail {

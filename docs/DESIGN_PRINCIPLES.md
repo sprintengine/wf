@@ -202,6 +202,28 @@ for less motion (`motion-reduce:`, or `prefers-reduced-motion` in the theme's
 utilities), and the scrim's blur goes solid for one who asks for less
 transparency.
 
+**Words that do not fit.** Words are never cut off with three dots. A name, a
+place or a sentence wraps, and its box grows. Where a line cannot grow (a row
+of a side list, a podium's step, a chip), it is a `FadeText`: it fades out at
+its end, and runs across to show the rest while the pointer is over it or over
+the link or button it is in, and while the keyboard is on that. A finger cannot
+hover, and some readers ask for less motion: for both, a `FadeText` wraps and
+hides nothing. The start of something longer, whose whole is a press away (a
+message under its thread's title), is an `Excerpt`: it wraps, and only its last
+words fade. `npm run ui:lint` refuses `truncate`, `line-clamp-*` and
+`text-overflow: ellipsis`.
+
+**No status dots.** A state is said in words, with weight or a filled tag
+behind them ("New", "2 new", "Reported"), or by the control itself being
+filled. Never a small coloured dot: not for unread, not for a filter in use,
+not for live, not for a step reached. A place's bead on the map and the unlit
+places of the stars are not states, and stay.
+
+**Every width.** A screen is looked at on a small phone (320px), a phone (390),
+a tablet (820), a laptop (1440) and a wide monitor (1920). At each, nothing
+lies over anything else, nothing is cut off, and the page does not scroll
+sideways.
+
 **Hover** is for a mouse. `hover:` only applies under
 `(hover: hover) and (pointer: fine)`, so a finger's tap never leaves a control
 inked; a hover in plain CSS goes inside the same `@media` (the map's
@@ -227,6 +249,9 @@ stylesheets do, and `tests/ui-theme.test.ts` checks them).
 - Don't write a verdict or advice on the chart, the dock, the finder or the
   spot page. Highlight the hours that matter and say what the figures are; the
   rider reads them.
+- Don't cut words off with three dots. Let them wrap, or use `FadeText` or
+  `Excerpt`.
+- Don't mark a state with a dot. Say it in words.
 - Don't restyle a focus ring.
 - Don't let colour be the only carrier of a state. Status says the status in
   words (a notice says its level); markers carry kind as shape; a pressed
@@ -1214,9 +1239,9 @@ a rider who picks it finds it there next time.
 
 **2026-12-28 — A name is never cut off with three dots.** The owner: "really
 annoying". A spot's, a listing's or a thread's name goes on to a second line,
-and its card grows. So do the county, the station and the town beside it. Only
-the opening words of a message, on the way to the whole of it, end in dots,
-after two or three lines. The weather warning's one line keeps its own ruling (#220).
+and its card grows. So do the county, the station and the town beside it. (The opening words of a
+message, and the weather warning's one line, fade since the ruling of
+2026-12-30 below.)
 
 **2026-12-28 — The spot page says no depth at the launch.** The owner: "I just
 want rid of this launch stuff". The tide's height stays, in the table and on
@@ -2489,3 +2514,19 @@ A session is now kept until its rider deletes it. /dashboard has their own,
   asks for less motion.
 - **The figures come first, and large.** The bars by month and the routes are
   what is under them.
+
+**2026-12-30 — Words fade at the end and run across, and there are no status
+dots.** The owner, of sentences "chopped off with 3 dots": "text kind of fades
+out, and then if you hover over it, it scrolls across. That's a good pattern."
+And: "I also don't want any status dots anywhere." The rules are "Words that do
+not fit" and "No status dots" above.
+
+- **On a touch screen, and for a reader who asks for less motion, the words
+  wrap.** There is no hover to reveal them with, and a line that moves by
+  itself is a distraction, so nothing is hidden in the first place.
+- **The line waits a moment, then moves at a pace it can be read at,** and goes
+  back when the pointer leaves.
+- **Gone with the dots:** the one on an unread thread and an unread
+  notification (it says "New"), the one on the Spot finder's filter (the button
+  is filled), the tour's row of them (it says "Step 2 of 5" already), and the
+  one before a card's measured wind (it says "Now").

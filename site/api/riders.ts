@@ -31,6 +31,8 @@ export interface RidersRepo {
    * must exist.
    */
   put(userId: string, input: RiderProfileInput): Promise<RiderProfile>;
+  /** Deletes what is kept: the account is being deleted. */
+  forget(userId: string): Promise<void>;
 }
 
 /** The same, on a map: for tests and for running the API with no database. */
@@ -46,6 +48,9 @@ export function memoryRidersRepo(users: UsersRepo): RidersRepo {
       if (!was || Date.parse(was.updatedAt!) < Date.parse(input.updatedAt))
         kept.set(id, structuredClone(profileOf(input)));
       return get(id);
+    },
+    async forget(id) {
+      kept.delete(id);
     },
   };
 }

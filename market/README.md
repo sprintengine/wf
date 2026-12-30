@@ -180,7 +180,8 @@ All routes are under `/api/market`. Authenticated routes take
 
 Beside `/api/market`, the same process serves the site's own `GET /api/me`
 and `PUT /api/me` (`site/api/router.ts`): your `users` row, whichever section
-you are in. Every write route answers 403 `suspended` while the caller's
+you are in. `DELETE /api/me` deletes the account everywhere, the sign-in at Clerk
+included, which needs `CLERK_SECRET_KEY` (`site/api/forget.ts`). Every write route answers 403 `suspended` while the caller's
 `suspended_until` is in the future.
 
 It also serves `GET /api/me/rider` and `PUT /api/me/rider`

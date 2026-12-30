@@ -64,3 +64,31 @@ test("the house rules open from the rail and from a new thread", async ({
     page.getByRole("dialog").getByRole("link", { name: "House rules" }),
   ).toHaveAttribute("href", "/community/rules");
 });
+
+test("a member deletes their account, and what they wrote stays under no name", async ({
+  as,
+  member,
+}) => {
+  const leaver = "muireann";
+  const thread = await member(leaver).startThread(
+    "general",
+    unique("Lost my leash"),
+    "Somewhere near the slip.",
+  );
+  const page = await as(leaver);
+  await page.goto(`/community/u/${leaver}`);
+  await page.getByRole("button", { name: "Delete account…" }).click();
+  await page
+    .getByRole("dialog", { name: "Delete your account?" })
+    .getByRole("button", { name: "Delete account" })
+    .click();
+  await expect(page).toHaveURL(/\/$/);
+
+  const reader = await as(AOIFE);
+  await reader.goto(thread.path);
+  const words = message(reader, "Somewhere near the slip.");
+  await expect(words).toContainText("Former member");
+  await expect(words).not.toContainText(leaver);
+  await reader.goto(`/community/u/${leaver}`);
+  await expect(reader.getByText("That member does not exist")).toBeVisible();
+});

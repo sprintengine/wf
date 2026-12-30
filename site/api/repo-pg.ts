@@ -1,5 +1,11 @@
 import type { Sql } from "postgres";
-import { HandleTakenError, type NewUser, type UsersRepo } from "./repo.js";
+import {
+  FORMER_MEMBER,
+  HandleTakenError,
+  type NewUser,
+  type UsersRepo,
+} from "./repo.js";
+import { newId } from "../../market/api/src/ids.js";
 import type { User } from "../shared/types.js";
 import type { UserInputParsed } from "../shared/validate.js";
 
@@ -60,13 +66,13 @@ export function pgUsersRepo(sql: Sql): UsersRepo {
 
     async getUserByHandle(handle) {
       const rows = await sql<UserRow[]>`
-        select * from users where handle = ${handle}`;
+        select * from users where handle = ${handle} and deleted_at is null`;
       return rows.length ? toUser(rows[0]) : null;
     },
 
     async countUsers() {
       const rows = await sql<{ count: number }[]>`
-        select count(*)::int as count from users`;
+        select count(*)::int as count from users where deleted_at is null`;
       return rows[0].count;
     },
 
@@ -110,6 +116,24 @@ export function pgUsersRepo(sql: Sql): UsersRepo {
         update users set suspended_until = ${until}, updated_at = now()
         where id = ${id} returning *`;
       return rows.length ? toUser(rows[0]) : null;
+    },
+
+    async forgetUser(id) {
+      await sql`
+        update users set
+          display_name = ${FORMER_MEMBER}, handle = ${`gone-${newId()}`},
+          avatar_url = null, county = null, bio = null,
+          home_spot = null, wings = null, board = null, foil = null,
+          contact_email = null,
+          role = 'member', suspended_until = null,
+          deleted_at = now(), updated_at = now()
+        where id = ${id} and deleted_at is null`;
+    },
+
+    async isForgotten(id) {
+      const rows = await sql`
+        select 1 from users where id = ${id} and deleted_at is not null`;
+      return rows.length > 0;
     },
   };
 }

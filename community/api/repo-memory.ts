@@ -960,6 +960,24 @@ export function memoryRepo(
       ).length;
     },
 
+    async forgetMember(userId) {
+      const keys: string[] = [];
+      for (const m of messages.values()) {
+        if (m.authorId !== userId) continue;
+        keys.push(...m.photos.map((p) => p.storageKey));
+        m.photos = [];
+        if (m.status === "removed") m.body = "";
+      }
+      for (const r of reports) if (r.reporterId === userId) r.note = null;
+      for (let i = notifications.length - 1; i >= 0; i--)
+        if (notifications[i].userId === userId) notifications.splice(i, 1);
+      for (const kept of [reads, channelSeen, follows])
+        for (const k of [...kept.keys()])
+          if (k.startsWith(key(userId, ""))) kept.delete(k);
+      for (const c of channels.values()) recountChannel(c.id);
+      return keys;
+    },
+
     async close() {},
   };
 }

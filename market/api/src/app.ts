@@ -44,6 +44,7 @@ import {
 import { createMcpRouter } from "../../../mcp/api/server.js";
 import { createWatchRouter } from "../../../mcp/api/watch.js";
 import type { ForecastSource } from "../../../mcp/api/source.js";
+import { signOutForgotten } from "../../../site/api/forget.js";
 import {
   blockSuspended,
   createSiteRouter,
@@ -132,6 +133,7 @@ export function createApp(deps: AppDeps) {
   const { repo, people, storage } = deps;
   const now = deps.now ?? (() => new Date());
   const limiter = deps.marketLimiter ?? createMarketLimiter(now);
+  const riders = deps.riders ?? memoryRidersRepo(people.users);
   const app = new Hono<Env>();
   const features: Features = {
     gust: true,
@@ -176,6 +178,7 @@ export function createApp(deps: AppDeps) {
       }),
     );
     app.use(path, optionalAuth(deps.verify));
+    app.use(path, signOutForgotten(people.users));
   }
 
   // Gust is public and carries no credentials, but the site may call it from
@@ -776,10 +779,18 @@ export function createApp(deps: AppDeps) {
     }),
   );
   if (deps.alerts) app.route("/api/alerts", createAlertsRouter(deps.alerts));
+  app.route("/api", createRiderRouter(people, riders));
   app.route(
     "/api",
-    createRiderRouter(people, deps.riders ?? memoryRidersRepo(people.users)),
+    createSiteRouter({
+      people,
+      riders,
+      sections: [
+        (id) => repo.forgetSeller(id),
+        (id) => deps.community.forgetMember(id),
+      ],
+      deletePhoto: (key) => storage.delete(key),
+    }),
   );
-  app.route("/api", createSiteRouter(people));
   return app;
 }

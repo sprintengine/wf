@@ -4,6 +4,8 @@ import { clerkVerifier, devVerifier } from "./auth.js";
 import {
   ALERTS_LEDGER,
   ALERTS_MIGRATIONS_DIR,
+  COMMENTS_LEDGER,
+  COMMENTS_MIGRATIONS_DIR,
   COMMUNITY_LEDGER,
   COMMUNITY_MIGRATIONS_DIR,
   COMPANION_LEDGER,
@@ -33,6 +35,9 @@ import {
   type UsageLedger,
 } from "../../../companion/api/budget.js";
 import { pgLedger } from "../../../companion/api/budget-pg.js";
+import type { CommentsRepo } from "../../../comments/api/repo.js";
+import { memoryCommentsRepo } from "../../../comments/api/repo-memory.js";
+import { pgCommentsRepo } from "../../../comments/api/repo-pg.js";
 import { memoryHub, pgHub } from "../../../community/api/hub.js";
 import { memoryRepo as memoryCommunityRepo } from "../../../community/api/repo-memory.js";
 import { pgRepo as pgCommunityRepo } from "../../../community/api/repo-pg.js";
@@ -48,6 +53,7 @@ async function main() {
   let repo, community, users, hub;
   let ledger: UsageLedger;
   let riders: RidersRepo;
+  let comments: CommentsRepo;
   let alertsRepo: AlertsRepo;
   let alertsLock: <T>(work: () => Promise<T>) => Promise<T | null>;
   if (config.db.mode === "postgres") {
@@ -72,6 +78,14 @@ async function main() {
     const ranAlerts = await migrate(sql, ALERTS_MIGRATIONS_DIR, ALERTS_LEDGER);
     if (ranAlerts.length)
       console.log(`alerts: applied migrations ${ranAlerts.join(", ")}`);
+    const ranComments = await migrate(
+      sql,
+      COMMENTS_MIGRATIONS_DIR,
+      COMMENTS_LEDGER,
+    );
+    if (ranComments.length)
+      console.log(`comments: applied migrations ${ranComments.join(", ")}`);
+    comments = pgCommentsRepo(sql);
     alertsRepo = pgAlertsRepo(sql);
     alertsLock = pgEvaluatorLock(sql);
     ledger = pgLedger(sql);
@@ -93,6 +107,7 @@ async function main() {
     riders = memoryRidersRepo(memoryUsers);
     hub = memoryHub();
     ledger = memoryLedger();
+    comments = memoryCommentsRepo(memoryUsers);
     alertsRepo = memoryAlertsRepo();
     alertsLock = memoryLock();
   }
@@ -148,6 +163,9 @@ async function main() {
   if (!features.community)
     console.warn("market: FEATURE_COMMUNITY is not 1, /api/community is off");
 
+  if (!features.comments)
+    console.warn("market: FEATURE_COMMENTS is not 1, /api/comments is off");
+
   // Star-condition alerts for the app: rules and devices always served when
   // switched on; evaluated and sent only where ALERTS_EVALUATE=1.
   const alertsDeps = {
@@ -171,6 +189,7 @@ async function main() {
     community,
     people: { users, identity },
     riders,
+    comments: { repo: comments },
     verify,
     storage,
     storagePrefix: config.storage.prefix,

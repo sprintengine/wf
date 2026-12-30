@@ -112,20 +112,20 @@ class RideView extends WatchUi.View {
         var info = Activity.getActivityInfo();
         var x = dc.getWidth() / 2;
         var h = dc.getHeight();
-        dc.drawText(x, h * 0.12, Graphics.FONT_SMALL, Recorder.clock(info != null ? info.timerTime : null), Paint.CENTRE);
-        dc.drawText(x, h * 0.38, Graphics.FONT_NUMBER_THAI_HOT,
+        dc.drawText(x, h * 0.1, Graphics.FONT_SMALL, Recorder.clock(info != null ? info.timerTime : null), Paint.CENTRE);
+        dc.drawText(x, h * 0.34, Graphics.FONT_NUMBER_THAI_HOT,
             recorder.ready() ? Recorder.knots(info != null ? info.currentSpeed : null) : "--", Paint.CENTRE);
-        figure(dc, dc.getWidth() * 0.3, h * 0.7, recorder.jibes.toString(), recorder.jibes == 1 ? "jibe" : "jibes", Paint.PINK);
-        figure(dc, dc.getWidth() * 0.7, h * 0.7, Recorder.km(info != null ? info.elapsedDistance : null), "km", Graphics.COLOR_WHITE);
+        figure(dc, dc.getWidth() * 0.32, h * 0.68, recorder.jibes.toString(), recorder.jibes == 1 ? "jibe" : "jibes", Paint.PINK);
+        figure(dc, dc.getWidth() * 0.68, h * 0.68, Recorder.km(info != null ? info.elapsedDistance : null), "km", Graphics.COLOR_WHITE);
         dc.setColor(Paint.QUIET, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(x, h * 0.57, Graphics.FONT_XTINY, recorder.ready() ? "knots" : "Finding GPS", Paint.CENTRE);
+        dc.drawText(x, h * 0.56, Graphics.FONT_XTINY, recorder.ready() ? "knots" : "Finding GPS", Paint.CENTRE);
     }
 
     private function figure(dc as Graphics.Dc, x as Numeric, y as Numeric, value as String, name as String, colour as Number) as Void {
         dc.setColor(colour, Graphics.COLOR_TRANSPARENT);
         dc.drawText(x, y, Graphics.FONT_NUMBER_MILD, value, Paint.CENTRE);
         dc.setColor(Paint.QUIET, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(x, y + dc.getFontHeight(Graphics.FONT_NUMBER_MILD) * 0.62, Graphics.FONT_XTINY, name, Paint.CENTRE);
+        dc.drawText(x, y + dc.getFontHeight(Graphics.FONT_NUMBER_MILD) * 0.5, Graphics.FONT_XTINY, name, Paint.CENTRE);
     }
 }
 

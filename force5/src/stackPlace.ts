@@ -41,9 +41,10 @@ export interface Circle {
 
 /**
  * The circles before a stack is opened. Behind a pill each is the pill's
- * height and follows on from its end, so the curves match; it goes to the left
- * where the right is off the map or on another pill. With no pill the first
- * stands on the spot.
+ * height and follows on from its end, so the curves match. They go to the left
+ * where the right is off the map or on another pill, and are fewer where there
+ * is room for only some; with no room at all they stand on a neighbour before
+ * they go off the map. With no pill the first stands on the spot.
  */
 export function circles(
   count: number,
@@ -60,9 +61,9 @@ export function circles(
       cut: null,
     }));
   const step = Math.round(pill.h * 0.6);
-  const clear = (side: 1 | -1) => {
+  const fits = (side: 1 | -1, count: number, clear: boolean) => {
     const near = at.x + (side * pill.w) / 2;
-    const far = near + side * n * step;
+    const far = near + side * count * step;
     const box = {
       l: Math.min(near, far),
       r: Math.max(near, far),
@@ -72,14 +73,23 @@ export function circles(
     return (
       box.l >= room.l + 2 &&
       box.r <= room.r - 2 &&
-      !others.some((other) => hits(other, box))
+      !(clear && others.some((other) => hits(other, box)))
     );
   };
-  const side = clear(1) || !clear(-1) ? 1 : -1;
-  return Array.from({ length: n }, (_, i) => ({
-    x: side * (pill.w / 2 - pill.h / 2 + (i + 1) * step),
+  const sides = [1, -1] as const;
+  let side: 1 | -1 | undefined;
+  let shown = n;
+  for (; shown; shown--)
+    if ((side = sides.find((way) => fits(way, shown, true)))) break;
+  if (!side) {
+    shown = n;
+    side = sides.find((way) => fits(way, n, false)) ?? 1;
+  }
+  const to = side;
+  return Array.from({ length: shown }, (_, i) => ({
+    x: to * (pill.w / 2 - pill.h / 2 + (i + 1) * step),
     size: pill.h,
-    cut: pill.h / 2 - side * step,
+    cut: pill.h / 2 - to * step,
   }));
 }
 

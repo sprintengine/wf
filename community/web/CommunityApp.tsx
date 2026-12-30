@@ -48,12 +48,13 @@ import {
 export const shellStyles = tv({
   slots: {
     root: "flex min-h-dvh flex-col bg-ground font-body text-prose text-ink",
-    // The marketplace's page measure, and its narrower gutter on a phone.
-    page: "mx-auto flex w-full max-w-page flex-1 flex-col px-6 max-rail:px-3",
+    // The width of the window, on the bar's own edges, as the spot page is:
+    // the rail stands under the wordmark.
+    page: "flex w-full flex-1 flex-col px-safe-4 wide:px-safe-6",
     // On a phone the rows sit at the top: stretched, the grid would hand its
     // spare height to the row the Channels control is in.
     shell:
-      "grid flex-1 grid-cols-1 items-start gap-10 pt-8 pb-12 max-rail:content-start max-rail:gap-5 max-rail:pt-5 rail:grid-cols-shell",
+      "grid flex-1 grid-cols-1 items-start gap-10 pt-7 pb-12 max-rail:content-start max-rail:gap-5 max-rail:pt-5 rail:grid-cols-shell",
     rail: "",
     main: "flex min-w-0 flex-col gap-6",
     // The way to the channels where they are not beside the page, a finger's

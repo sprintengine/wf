@@ -361,14 +361,12 @@ export function createApp(deps: AppDeps) {
    * Publishing a listing is the one thing on the site that needs a way to
    * reach you, so this is where it is asked for, not when the row is made.
    */
-  function requireContact(
-    seller: { contactEmail: string | null; contactPhone: string | null } | null,
-  ) {
+  function requireContact(seller: { contactEmail: string | null } | null) {
     if (!seller || !hasContact(seller)) {
       fail(
         409,
         "contact_required",
-        "Add an email or a phone number to your profile first, so buyers can reach you.",
+        "Add a contact email to your profile first, so buyers can reach you.",
       );
     }
   }
@@ -465,7 +463,7 @@ export function createApp(deps: AppDeps) {
       listing.seller.id !== userId &&
       !(await repo.hasEnquired(userId, listing.id))
     ) {
-      // Enough for anyone buying, and too few to collect everyone's number.
+      // Enough for anyone buying, and too few to collect everyone's address.
       if (
         (await repo.countEnquiriesBy(userId, dayStart(now()))) >=
         LIMITS.contactsPerDay
@@ -479,8 +477,6 @@ export function createApp(deps: AppDeps) {
     const contact: SellerContact = {
       displayName: profile.displayName,
       email: profile.contactEmail,
-      phone: profile.contactPhone,
-      whatsapp: profile.contactWhatsapp && Boolean(profile.contactPhone),
       listingId: listing.id,
     };
     return c.json(contact);

@@ -13,8 +13,8 @@ vi.mock("@clerk/backend", () => ({
 }));
 
 const named =
-  (name: string | null, avatarUrl: string | null = null): IdentityLookup =>
-  async () => ({ name, avatarUrl });
+  (name: string | null): IdentityLookup =>
+  async () => ({ name });
 
 describe("handles", () => {
   it("slugifies a name into the handle shape", () => {
@@ -60,16 +60,15 @@ describe("handles", () => {
 describe("ensureUser", () => {
   it("creates the row once, from what the identity provider knows", async () => {
     const users = memoryUsersRepo();
-    const identity = vi.fn(named("Aoife K", "https://img.test/aoife.jpg"));
+    const identity = vi.fn(named("Aoife K"));
     const first = await ensureUser({ users, identity }, "user_1");
     expect(first).toMatchObject({
       id: "user_1",
       handle: "aoife-k",
       displayName: "Aoife K",
-      avatarUrl: "https://img.test/aoife.jpg",
+      avatarUrl: null,
       role: "member",
       contactEmail: null,
-      contactPhone: null,
     });
 
     const second = await ensureUser({ users, identity }, "user_1");
@@ -102,14 +101,16 @@ describe("ensureUser", () => {
     expect(made.displayName).toBe("Admin");
   });
 
-  it("falls back to a placeholder when there is no usable name", async () => {
+  it("makes a nickname up when they chose none, which says nothing of them", async () => {
     const users = memoryUsersRepo();
     const people = { users, identity: named(null) };
+    const random = vi.spyOn(Math, "random").mockReturnValue(0.5);
     expect(await ensureUser(people, "user_1")).toMatchObject({
-      handle: "member",
-      displayName: "Member",
+      handle: "rider-5500",
+      displayName: "Rider 5500",
     });
-    expect((await ensureUser(people, "user_2")).handle).toBe("member-2");
+    expect((await ensureUser(people, "user_2")).handle).toBe("rider-5500-2");
+    random.mockRestore();
   });
 
   it("returns the one row when two first requests race", async () => {
@@ -132,7 +133,7 @@ describe("ensureUser", () => {
     expect(made).toMatchObject({ handle: "brian", displayName: "brian" });
   });
 
-  it("takes the name and picture the provider holds", async () => {
+  it("takes the username they chose, and never a real name or a photo", async () => {
     getUser.mockResolvedValueOnce({
       fullName: "Aoife Kelly",
       firstName: "Aoife",
@@ -141,23 +142,19 @@ describe("ensureUser", () => {
       imageUrl: "https://img.test/aoife.jpg",
     });
     expect(await clerkIdentity("sk_test_x")("user_1")).toEqual({
-      name: "Aoife Kelly",
-      avatarUrl: "https://img.test/aoife.jpg",
+      name: "aoifek",
     });
     expect(getUser).toHaveBeenLastCalledWith("user_1");
 
-    // No full name: the username will do. The provider's stock picture is not theirs.
+    // No username: nothing is taken in its place.
     getUser.mockResolvedValueOnce({
-      fullName: null,
-      firstName: null,
-      username: "aoifek",
-      hasImage: false,
-      imageUrl: "https://img.test/default.png",
+      fullName: "Aoife Kelly",
+      firstName: "Aoife",
+      username: null,
+      hasImage: true,
+      imageUrl: "https://img.test/aoife.jpg",
     });
-    expect(await clerkIdentity("sk_test_x")("user_1")).toEqual({
-      name: "aoifek",
-      avatarUrl: null,
-    });
+    expect(await clerkIdentity("sk_test_x")("user_1")).toEqual({ name: null });
   });
 
   it("still makes the row when the provider cannot be reached", async () => {
@@ -169,8 +166,8 @@ describe("ensureUser", () => {
       "user_1",
     );
     expect(made).toMatchObject({
-      handle: "member",
-      displayName: "Member",
+      handle: expect.stringMatching(/^rider-\d{4}$/),
+      displayName: expect.stringMatching(/^Rider \d{4}$/),
       avatarUrl: null,
     });
     expect(warn).toHaveBeenCalledTimes(1);
@@ -180,7 +177,6 @@ describe("ensureUser", () => {
   it("has nothing to ask with when only a JWT key is configured", async () => {
     expect(await clerkIdentity(null)("user_1")).toEqual({
       name: null,
-      avatarUrl: null,
     });
   });
 });

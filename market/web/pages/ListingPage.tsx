@@ -5,9 +5,7 @@ import {
   Flag,
   Image as ImageIcon,
   Mail,
-  MessageCircle,
   Pencil,
-  Phone,
   Share2,
 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -45,7 +43,7 @@ import type {
   ReviewEligibility,
   SellerContact,
 } from "../../shared/types";
-import { relativeAge, whatsappNumber } from "../../shared/validate";
+import { relativeAge } from "../../shared/validate";
 import { ReportDialog } from "./ReportDialog";
 
 export const listingStyles = tv({
@@ -124,8 +122,8 @@ export const listingStyles = tv({
     formActions: "flex flex-wrap items-center gap-x-3 gap-y-2",
     // The ways to reach the seller, once asked for: under a hairline in the card.
     contact: "grid gap-3 border-0 border-t border-line pt-4",
-    contactRow:
-      "inline-flex items-center gap-2 font-mono text-body wrap-anywhere",
+    /** An address longer than the card is wide goes onto a second line. */
+    address: "m-0 text-body text-ink-muted wrap-anywhere select-all",
 
     // ---- the seller, in the same column
     seller: [
@@ -573,34 +571,22 @@ export function Aside({
             <Heading level="card" as="h2">
               Contact {contact.displayName}
             </Heading>
-            {contact.whatsapp && contact.phone && (
-              <a
-                className={buttonStyles({ variant: "primary", size: "lg" })}
-                href={`https://wa.me/${whatsappNumber(contact.phone)}?text=${encodeURIComponent(`Hi, I'm interested in your wingfoil.ie listing: ${listing.title}`)}`}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <MessageCircle size={16} strokeWidth={1.5} aria-hidden="true" />
-                WhatsApp
-              </a>
-            )}
-            {contact.phone && (
-              <a
-                className={linkStyles({ className: styles.contactRow() })}
-                href={`tel:${contact.phone}`}
-              >
-                <Phone size={16} strokeWidth={1.5} aria-hidden="true" />{" "}
-                {contact.phone}
-              </a>
-            )}
-            {contact.email && (
-              <a
-                className={linkStyles({ className: styles.contactRow() })}
-                href={`mailto:${contact.email}?subject=${encodeURIComponent(`wingfoil.ie: ${listing.title}`)}`}
-              >
-                <Mail size={16} strokeWidth={1.5} aria-hidden="true" />{" "}
-                {contact.email}
-              </a>
+            {contact.email ? (
+              <>
+                <a
+                  className={buttonStyles({ variant: "primary", size: "lg" })}
+                  href={`mailto:${contact.email}?subject=${encodeURIComponent(`wingfoil.ie: ${listing.title}`)}`}
+                >
+                  <Mail size={16} strokeWidth={1.5} aria-hidden="true" />
+                  Email the seller
+                </a>
+                {/* Written out too, for anyone whose mail is not on this device. */}
+                <p className={styles.address()}>{contact.email}</p>
+              </>
+            ) : (
+              <p className={styles.address()}>
+                The seller has not left an email address.
+              </p>
             )}
           </div>
         ) : (

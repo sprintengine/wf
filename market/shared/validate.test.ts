@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { issuesByField, listingInputSchema, whatsappNumber } from "./validate";
+import { issuesByField, listingInputSchema } from "./validate";
 
 /**
  * The sell form starts category, condition and county on "Choose…", so an
@@ -29,19 +29,5 @@ describe("a listing with nothing chosen", () => {
     expect(fields.category).toBe("Choose what kind of gear this is");
     expect(fields.condition).toBe("Choose the condition it is in");
     expect(fields.county).toBe("Choose the county the gear is in");
-  });
-});
-
-describe("a phone number for WhatsApp", () => {
-  it.each([
-    ["0871234567", "353871234567"],
-    ["+353871234567", "353871234567"],
-    ["00353871234567", "353871234567"],
-    ["07911123456", "447911123456"],
-    ["+447911123456", "447911123456"],
-    // A Sligo landline, which is one digit short of a Northern mobile.
-    ["0719123456", "353719123456"],
-  ])("%s is %s", (typed, sent) => {
-    expect(whatsappNumber(typed)).toBe(sent);
   });
 });

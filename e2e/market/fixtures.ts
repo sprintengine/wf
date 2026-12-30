@@ -246,8 +246,6 @@ export async function makeBaseline(
     displayName: "Maeve Doyle",
     county: "Kerry",
     contactEmail: "maeve@example.com",
-    contactPhone: "087 123 4567",
-    contactWhatsapp: true,
     bio: "Out in the Maharees most weekends since 2018. Everything here is my own gear, ridden and looked after, and I am happy to let you try it before you buy.",
   });
   // The reviewer needs a name of their own, or the review section asks for a

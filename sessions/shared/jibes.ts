@@ -4,8 +4,8 @@
  * they rode: a rider who comes back to where they started has gained upwind on
  * the straights what they lost in the turns and the falls.
  */
-import { KNOTS } from "../../../force5/src/units";
-import type { TrackPoint } from "./track";
+import { KNOTS } from "../../force5/src/units.js";
+import type { TrackPoint } from "./track.js";
 
 /** Metres east and north. */
 type Vector = [east: number, north: number];

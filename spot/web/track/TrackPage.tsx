@@ -7,6 +7,20 @@
  */
 import { Suspense, lazy, useMemo, useState } from "react";
 import { CHART_HREF } from "../../../force5/src/siteNav";
+import {
+  HIDES,
+  newBlur,
+  onTheMap,
+  sessionInput,
+  sharedLines,
+  type Hide,
+} from "../../../sessions/shared/cut";
+import {
+  SPEED_BANDS,
+  sessionOf,
+  speedLines,
+  type Session,
+} from "../../../sessions/shared/track";
 import type { SavedSession } from "../../../sessions/shared/types";
 import { bandSpeeds, sessionFigures } from "../../../sessions/shared/words";
 import { useAccount } from "../../../shared/web/account";
@@ -18,26 +32,8 @@ import { Button, Card, Empty, FileButton, Figure } from "../../../ui";
 import { tv } from "../../../ui/tv";
 import { SpotFrame } from "../Frame";
 import { SaveCard } from "./SaveCard";
-import {
-  HIDES,
-  forgetWaiting,
-  keepWaiting,
-  newBlur,
-  onTheMap,
-  sessionInput,
-  sharedLines,
-  takeWaiting,
-  type Hide,
-} from "./share";
-import {
-  SPEED_BANDS,
-  gpxSport,
-  onLand,
-  readGpx,
-  sessionOf,
-  speedLines,
-  type Session,
-} from "./track";
+import { gpxSport, onLand, readGpx } from "./gpx";
+import { forgetWaiting, keepWaiting, takeWaiting } from "./waiting";
 
 const TrackMap = lazy(() => import("./TrackMap"));
 // The sign-in, for a rider who shares, or has signed in here before.

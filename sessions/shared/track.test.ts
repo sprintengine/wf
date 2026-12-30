@@ -1,12 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  gpxSport,
-  onLand,
-  runsOf,
-  sessionOf,
-  speedLines,
-  type TrackPoint,
-} from "./track";
+import { runsOf, sessionOf, speedLines, type TrackPoint } from "./track";
 
 /** Due north from Dollymount, one point a second, at a steady speed. */
 const north = (
@@ -88,16 +81,5 @@ describe("the line's speeds", () => {
     const after = north(60, 5, { lat: 53.5, time: 600_000 });
     const lines = speedLines(sessionOf([...before, ...after])!);
     expect(lines.map((line) => line.points.length)).toEqual([61, 61]);
-  });
-});
-
-describe("what the file says was done", () => {
-  it("turns away a ride on land, and nothing on the water", () => {
-    const type = (name: string) => gpxSport(`<trk><type>${name}</type></trk>`);
-    for (const land of ["cycling", "Running", "walking", "driving"])
-      expect(onLand(type(land))).toBe(true);
-    for (const water of ["wind_surfing", "Wingfoil", "kite_surfing", "other"])
-      expect(onLand(type(water))).toBe(false);
-    expect(onLand(gpxSport("<trk></trk>"))).toBe(false);
   });
 });

@@ -6,7 +6,7 @@
  * leaderboards, and to put it on the map for everyone, for a day (`onMap`).
  *
  * What is sent is only what is drawn and counted. The file, the clock times in
- * it and the ends of the track (spot/web/track/share.ts) stay on the rider's
+ * it and the ends of the track (cut.ts) stay on the rider's
  * device.
  */
 
@@ -35,7 +35,7 @@ export const onTheCoast = (lon: number, lat: number) =>
 /** Longitude, then latitude. */
 export type Position = [number, number];
 
-/** A stretch ridden at one of the track's speeds (spot/web/track/track.ts `SPEED_BANDS`). */
+/** A stretch ridden at one of the track's speeds (track.ts `SPEED_BANDS`). */
 export interface SharedLine {
   band: number;
   points: Position[];
@@ -137,4 +137,11 @@ export interface Leaderboard {
   standings: Standing[];
   /** The reader's own place, wherever it is, or null with none. */
   mine: Standing | null;
+}
+
+/** A watch that sends its rides to its rider's list (sessions/shared/watch.ts). */
+export interface LinkedWatch {
+  id: string;
+  /** The day it was linked, YYYY-MM-DD in Ireland. */
+  linked: string;
 }

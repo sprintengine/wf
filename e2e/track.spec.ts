@@ -2,7 +2,7 @@ import { expect, test } from "./fixtures";
 
 /**
  * A rider's session on the chart (/track): a GPX file is opened in the page
- * and drawn there. The figures are tested in spot/web/track/track.test.ts;
+ * and drawn there. The figures are tested in sessions/shared/track.test.ts;
  * this is that a file is read, drawn, and goes nowhere.
  */
 

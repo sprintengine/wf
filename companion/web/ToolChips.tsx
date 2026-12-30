@@ -1,4 +1,5 @@
 import { Check, CircleAlert, LoaderCircle } from "lucide-react";
+import { FadeText } from "../../ui/FadeText";
 import type { ToolActivity } from "../shared/protocol";
 import { COMPANION_NAME } from "../shared/protocol";
 
@@ -17,12 +18,11 @@ export function ToolChips({ tools }: { tools: ToolActivity[] }) {
           className={[
             // The kit's tag (ui/Tag): a word in a soft capsule, the pen's red
             // on its tint for a lookup that failed.
-            "inline-flex h-5.5 max-w-full items-center gap-1.5 rounded-full px-2 font-body text-label font-medium",
+            "inline-flex min-h-5.5 max-w-full items-center gap-1.5 rounded-control px-2 py-0.5 font-body text-label font-medium",
             tool.status === "error"
               ? "bg-warn-ground text-pen-ink"
               : "bg-sunken text-ink-2",
           ].join(" ")}
-          title={tool.summary}
         >
           {tool.status === "running" ? (
             <LoaderCircle
@@ -46,10 +46,10 @@ export function ToolChips({ tools }: { tools: ToolActivity[] }) {
               aria-hidden="true"
             />
           )}
-          <span className="truncate">
+          <FadeText>
             {tool.status === "done" && tool.summary ? tool.summary : tool.label}
             {tool.status === "running" && "…"}
-          </span>
+          </FadeText>
           <span className="sr-only">
             {tool.status === "running"
               ? " (in progress)"

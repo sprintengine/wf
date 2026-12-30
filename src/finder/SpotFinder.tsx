@@ -12,9 +12,9 @@
  * first on a narrow screen, on today and the hour now at any hour. The filter
  * opens a sheet with the fewest stars a place is to have, the list's order
  * (the best first, the nearest, A to Z) and the model the stars are rated
- * from (the rider's own, as the spot page and Settings set it); a dot on the
- * button says the list is narrowed or reordered. A spot is found by name with
- * the top bar's search (ui/SpotSearch.tsx).
+ * from (the rider's own, as the spot page and Settings set it); the
+ * button is filled while the list is narrowed or reordered. A spot is found by
+ * name with the top bar's search (ui/SpotSearch.tsx).
  *
  * The heart is what the list holds (2026-11-07). On, it is the rider's
  * favourites, wherever the map is, and pressing it fits the map beside the
@@ -158,8 +158,6 @@ const styles = tv({
     // The list's head, one row: the day, the heart and the filter.
     head: "flex items-center gap-1.5 px-0.5 pb-3",
     filter: "relative shrink-0",
-    // On the filter button: the list is narrowed or reordered.
-    dot: "pointer-events-none absolute top-1 right-1 size-2 rounded-full bg-pen",
     // The filter sheet: a group a heading, its choices under it.
     filters: "grid gap-5",
     group: "grid gap-2",
@@ -645,6 +643,7 @@ export default function SpotFinder(props: FinderProps) {
               variant="quiet"
               icon
               aria-label={narrowing ? "Filter, on" : "Filter"}
+              pressed={narrowing || undefined}
               aria-haspopup="dialog"
               className={s.filter()}
               onClick={() => setFiltering(true)}
@@ -656,7 +655,6 @@ export default function SpotFinder(props: FinderProps) {
                 strokeWidth={1.75}
                 aria-hidden="true"
               />
-              {narrowing && <i className={s.dot()} aria-hidden="true" />}
             </Button>
           </div>
           <Dialog

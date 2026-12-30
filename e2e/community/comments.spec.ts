@@ -1,12 +1,14 @@
 import type { APIRequestContext, Page } from "@playwright/test";
+import { sharedSessionHref } from "../../force5/src/siteNav";
+import { SAMPLE_CLOCK } from "../columns";
 import { dublinDate } from "../../spot/web/spot";
 import { AOIFE, CIAN, STAFF } from "./people";
 import { expect, test, unique } from "./fixtures";
 
 /**
  * Comments on everything that is not a spot (spot-comments.spec.ts), against
- * the real API: a lost thing and a listing have them on their own
- * pages.
+ * the real API: an event, an activity, a lost thing and a listing have
+ * them on their own pages, and an activity in its rider's dashboard too.
  */
 const SLOW = { timeout: 30000 };
 
@@ -126,6 +128,78 @@ test("a lost thing has its comments on its page, for members to write", async ({
 
   // Off the maps the other specs read.
   const gone = await page.request.delete(`/api/lost-found/${id}`, {
+    headers: { Authorization: `Bearer dev:${AOIFE}` },
+  });
+  expect(gone.status()).toBe(204);
+});
+
+test("an event has its comments on its page", async ({ as, page }) => {
+  const id = await post(page.request, AOIFE, "/events", {
+    kind: "cleanup",
+    title: unique("Beach clean"),
+    spotId: "tramore",
+    day: "2026-09-14",
+    from: "11:00",
+    to: "14:00",
+    by: null,
+    details: "",
+    photoKey: null,
+  });
+  const cian = await as(CIAN);
+  for (const reader of [cian, page])
+    await reader.clock.setFixedTime(SAMPLE_CLOCK);
+  await cian.goto(`/event/${id}`);
+  await say(cian, "Is there parking for a van?");
+  await fits(cian);
+  await page.goto(`/event/${id}`);
+  await expect(comments(page)).toContainText(
+    "Is there parking for a van?",
+    SLOW,
+  );
+  const gone = await page.request.delete(`/api/events/${id}`, {
+    headers: { Authorization: `Bearer dev:${AOIFE}` },
+  });
+  expect(gone.status()).toBe(204);
+});
+
+test("an activity has its comments on its page, and where its rider keeps it", async ({
+  as,
+  page,
+}) => {
+  const id = await post(page.request, AOIFE, "/sessions", {
+    day: "2026-09-12",
+    km: 21.4,
+    minutes: 131,
+    topKnots: 22,
+    jibes: 9,
+    published: true,
+    onMap: true,
+    lines: [
+      {
+        band: 1,
+        points: Array.from({ length: 30 }, (_, i) => [
+          -6.13 + i * 0.0008,
+          53.355 + (i % 5) * 0.0006,
+        ]),
+      },
+    ],
+  });
+  const cian = await as(CIAN);
+  await cian.goto(sharedSessionHref(id));
+  await say(cian, "Lovely line out past the wall");
+  await fits(cian);
+
+  const aoife = await as(AOIFE);
+  await aoife.goto("/dashboard");
+  await aoife.getByRole("button", { name: "Sign in" }).click(SLOW);
+  await aoife
+    .locator("[data-ride]")
+    .filter({ hasText: "12 Sept" })
+    .first()
+    .click(SLOW);
+  await expect(comments(aoife)).toContainText("Lovely line out past the wall");
+
+  const gone = await page.request.delete(`/api/sessions/${id}`, {
     headers: { Authorization: `Bearer dev:${AOIFE}` },
   });
   expect(gone.status()).toBe(204);

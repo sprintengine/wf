@@ -1,0 +1,135 @@
+import { describe, expect, it } from "vitest";
+import type { WaveRow } from "../report/blends";
+import type { SpotRow } from "../spot";
+import { crop, sunAt, waves } from "./engine/sea";
+import { conditionsAt, litHour, webcamOf } from "./webcams";
+
+const HOUR = 3600_000;
+const START = Date.UTC(2026, 11, 30, 12);
+
+function row(
+  i: number,
+  { daylight = true, wind = {}, weather = {} }: Record<string, unknown> = {},
+): SpotRow {
+  return {
+    time: START + i * HOUR,
+    step: 1,
+    hour: {
+      daylight,
+      wind: wind && { wind_kn: 20, gust_kn: 30, direction_deg: 225, ...wind },
+      weather: weather && { cloud_pct: 40, visibility_km: 12, ...weather },
+    },
+  } as unknown as SpotRow;
+}
+const estuary = webcamOf("kilcrea")!;
+const beach = webcamOf("donabate")!;
+
+describe("the spots with a webcam", () => {
+  it("are the ones with a photo, and no other", () => {
+    expect(webcamOf("malahide-estuary")).toBe(estuary);
+    expect(beach.title).toBe("Donabate beach");
+    expect(webcamOf("brandon")).toBeNull();
+    expect(webcamOf("constructor")).toBeNull();
+  });
+});
+
+describe("litHour", () => {
+  const dark = { daylight: false };
+  it("is the hour itself by day, and after dark the next with the sun up", () => {
+    const rows = [row(0), row(1, dark), row(2, dark), row(3)];
+    expect(litHour(rows, 0)).toBe(0);
+    expect(litHour(rows, 1)).toBe(3);
+  });
+  it("is the last one where the forecast ends in the dark", () => {
+    expect(litHour([row(0), row(1), row(2, dark)], 2)).toBe(1);
+  });
+  it("passes over an hour with no wind, and is null with none to draw", () => {
+    expect(litHour([row(0, { wind: null }), row(1)], 0)).toBe(1);
+    expect(litHour([row(0, dark)], 0)).toBeNull();
+    expect(litHour([row(0)], -1)).toBeNull();
+  });
+});
+
+describe("conditionsAt", () => {
+  it("takes the row's wind, sky and rain in SI units", () => {
+    const c = conditionsAt(estuary, row(0), null, 1.5, () => 3)!;
+    expect(c.wind).toBeCloseTo(10.29, 2);
+    expect(c.gust).toBeCloseTo(15.43, 2);
+    expect(c).toMatchObject({ from: 225, cloud: 0.4, rain: 1.5, vis: 12000 });
+  });
+  it("never gusts under the wind, and guesses a gust the model lacks", () => {
+    const at = (gust_kn: number | null) =>
+      conditionsAt(estuary, row(0, { wind: { gust_kn } }), null, 0, () => 3)!;
+    expect(at(10).gust).toBe(at(10).wind);
+    expect(at(null).gust).toBeCloseTo(at(null).wind * 1.3);
+  });
+  it("raises the lagoon with the tide of an hour before, above its sill only", () => {
+    const tide = (high: number) => (t: number) => (t < START ? high : 0);
+    const rise = (high: number) =>
+      conditionsAt(estuary, row(0), null, 0, tide(high))!.rise;
+    expect(rise(2)).toBe(0);
+    expect(rise(4.06)).toBeCloseTo(0.6);
+    expect(conditionsAt(beach, row(0), null, 0, tide(5))!.rise).toBe(0);
+  });
+  it("reads the open sea from its own model and the beach from the headline", () => {
+    const wave = {
+      heightM: 0.4,
+      periodS: 4,
+      from: 120,
+      models: {
+        "ecmwf-wave": {
+          height_m: 1.3,
+          period_s: 6,
+          direction_deg: 190,
+          parts: {
+            swell1: { height_m: 0.5, period_s: 9, direction_deg: 170 },
+            swell2: { height_m: 0.2, period_s: null, direction_deg: 90 },
+          },
+        },
+      },
+    } as unknown as WaveRow;
+    expect(conditionsAt(beach, row(0), wave, 0, () => 3)).toMatchObject({
+      beach: 0.4,
+      hs: 1.3,
+      tp: 6,
+      dp: 190,
+      swells: [{ h: 0.5, t: 9, from: 170 }],
+    });
+  });
+  it("is nothing without a wind", () => {
+    expect(
+      conditionsAt(beach, row(0, { wind: null }), null, 0, () => 3),
+    ).toBeNull();
+  });
+});
+
+describe("the water", () => {
+  it("is as high as the wind and the open water make it", () => {
+    const height = (wind: number, fetch: number) => {
+      const sea = waves(wind, fetch, 0, 1.5);
+      const energy = [...sea.A, ...sea.B].reduce((e, w) => e + w.a ** 2 / 2, 0);
+      return 4 * Math.sqrt(energy);
+    };
+    expect(height(10, 1500)).toBeGreaterThan(height(5, 1500));
+    expect(height(10, 1500)).toBeGreaterThan(height(10, 400));
+    expect(height(10, 1500)).toBeGreaterThan(0.1);
+    expect(height(10, 1500)).toBeLessThan(0.4);
+  });
+  it("stays inside the photo in a frame of any shape", () => {
+    const frame = { x: 1168, x0: 345, x1: 1996, y0: 400, y1: 1328 };
+    for (const aspect of [0.8, 1.24, 16 / 9, 2.26, 3]) {
+      const c = crop(frame, aspect);
+      expect(c.x0).toBeGreaterThanOrEqual(frame.x0 - 0.01);
+      expect(c.x1).toBeLessThanOrEqual(frame.x1 + 0.01);
+      expect(c.y0).toBeGreaterThanOrEqual(frame.y0);
+      expect(c.y1).toBeLessThanOrEqual(frame.y1);
+      expect((c.x1 - c.x0) / (c.y1 - c.y0)).toBeCloseTo(aspect);
+    }
+  });
+  it("has the sun low in the south at noon in December", () => {
+    const sun = sunAt(Date.UTC(2026, 11, 30, 12, 27), 53.47, -6.17);
+    expect(sun.el).toBeGreaterThan(12);
+    expect(sun.el).toBeLessThan(15);
+    expect(Math.abs(sun.az - 180)).toBeLessThan(2);
+  });
+});

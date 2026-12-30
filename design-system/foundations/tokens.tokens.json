@@ -3278,6 +3278,17 @@
           }
         }
       },
+      "dialog-picture": {
+        "$type": "dimension",
+        "$value": "1080px",
+        "$description": "--container-dialog-picture.",
+        "$extensions": {
+          "com.sprintengine": {
+            "role": "measure",
+            "use": "The width of a dialog round one large picture."
+          }
+        }
+      },
       "reading": {
         "$type": "dimension",
         "$value": "44ch",

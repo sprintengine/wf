@@ -210,6 +210,7 @@ const MAP = {
   "--blur-scrim": "sem.blur.scrim",
   "--container-dialog": "sem.container.dialog",
   "--container-dialog-wide": "sem.container.dialog-wide",
+  "--container-dialog-picture": "sem.container.dialog-picture",
   "--container-reading": "sem.container.reading",
   "--container-measure": "sem.container.measure",
   "--container-page": "sem.container.page",

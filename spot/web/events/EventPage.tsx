@@ -29,6 +29,7 @@ import {
 import { eventPicture } from "../../../share/shared/links";
 import { ShareButton } from "../../../shared/web/ShareDialog";
 import { eventsApi } from "../../../shared/web/eventsApi";
+import { FEATURES } from "../../../shared/web/features";
 import { ApiRequestError, said } from "../../../shared/web/http";
 import { useExactTitle } from "../../../shared/web/usePageTitle";
 import { forecastTitle } from "../../../site/shared/pageTitle";
@@ -46,6 +47,7 @@ import { dublinDate } from "../spot";
 import { usePress } from "../../../shared/web/usePress";
 import { EventPhotos } from "./EventPhotos";
 
+const Comments = lazy(() => import("../../../comments/web/Comments"));
 const AccountRider = lazy(() => import("../../../shared/web/AccountRider"));
 
 const styles = tv({
@@ -66,7 +68,7 @@ const styles = tv({
 export default function EventPage() {
   const s = styles();
   const id = eventIdFromPath(window.location.pathname);
-  const { reader, asked, getToken, press } = usePress();
+  const { reader, asked, auth, loadAccount, getToken, press } = usePress();
   const token = useRef(getToken);
   token.current = getToken;
   const api = useMemo(() => eventsApi(() => token.current()), []);
@@ -262,6 +264,18 @@ export default function EventPage() {
               </p>
             )}
           </div>
+          {FEATURES.comments && (
+            <Suspense fallback={null}>
+              <Comments
+                className="pt-3"
+                on={{ kind: "events", id: event.id }}
+                auth={auth}
+                asked={asked}
+                onSignIn={loadAccount}
+                now={Date.now()}
+              />
+            </Suspense>
+          )}
           <ConfirmDialog
             open={removing}
             title="Take this event down?"

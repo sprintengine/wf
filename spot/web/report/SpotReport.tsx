@@ -142,6 +142,8 @@ import {
 } from "../spot";
 import { ShoreWind } from "./ShoreWind";
 import { useSpotPicture } from "../useSpotPicture";
+import { WebcamCard } from "../webcam/WebcamCard";
+import { conditionsAt, litHour, webcamOf } from "../webcam/webcams";
 import { useWidth } from "../useWidth";
 import {
   gustReading,
@@ -384,7 +386,11 @@ const styles = tv({
     // A row's name in the sheet, after the glyph the graph draws for it.
     sheetName: "inline-flex items-center gap-3",
     // The tide switch, small, over the picture's corner.
-    tideSwitch: "absolute top-2 left-2 z-1 overflow-visible shadow-float",
+    // The controls over the picture's top corners, one under the other where
+    // the picture is too narrow for both.
+    corner:
+      "pointer-events-none absolute inset-x-2 top-2 z-1 flex flex-wrap justify-between gap-2 *:pointer-events-auto",
+    cornerSwitch: "overflow-visible shadow-float",
     // A small switch of two short words never scrolls, so it does not clip:
     // clipped, the kit's reach over and under each option on a touch screen
     // was cut back to the well, and a thumb had 32px to hit, not 46.
@@ -577,6 +583,11 @@ export function SpotReport({
   const turns = useMemo(() => tideTurns(forecast), [forecast]);
   const tideAt = useMemo(() => (t: number) => tideHeightAt(turns, t), [turns]);
   const picture = useSpotPicture(spot);
+  const webcam = webcamOf(spot.id);
+  const [cornerView, setCornerView] = useState<"webcam" | "satellite">(
+    "webcam",
+  );
+  const [webcamFailed, setWebcamFailed] = useState(false);
   // The nearest weather station or buoy, whose readings stand beside the
   // forecast: its name and distance go wherever they are shown.
   const obs = useWindObs();
@@ -949,6 +960,37 @@ export function SpotReport({
   // The row the cards read: the chosen hour's, or now's.
   const heroRow = shown ?? nowRow;
   const heroIndex = heroRow ? rows.indexOf(heroRow) : -1;
+  // The webcam's hour is the cards', or in the dark the nearest lit one.
+  const webcamIndex = webcam && !webcamFailed ? litHour(rows, heroIndex) : null;
+  const webcamRow = webcamIndex === null ? null : rows[webcamIndex];
+  const webcamConditions =
+    webcam && webcamRow
+      ? conditionsAt(
+          webcam,
+          webcamRow,
+          seaShown?.rows[webcamIndex!] ?? null,
+          rowRain(rain, webcamRow),
+          tideAt,
+        )
+      : null;
+  const webcamDay = webcamRow
+    ? dayNames(dublinDate(webcamRow.time), now)
+    : null;
+  const pictureSwitch = webcamConditions && picture && (
+    <Segmented
+      aria-label="Picture"
+      size="sm"
+      className={s.cornerSwitch()}
+      value={cornerView}
+      onChange={(v) => setCornerView(v)}
+      options={[
+        { value: "webcam", label: "Webcam" },
+        { value: "satellite", label: "Satellite" },
+      ]}
+    />
+  );
+  const webcamShown =
+    webcamConditions !== null && (cornerView === "webcam" || !picture);
   // A day pressed in the strip, or today: the week lets go of a held hour.
   const [backToNow, setBackToNow] = useState(0);
   // A day pressed: the whole page goes to it, at the hour the rider has picked
@@ -1089,7 +1131,10 @@ export function SpotReport({
                 <div ref={setArrowsAt} className={s.arrows()} />
               </div>
             </div>
-            <div className={s.hero({ pictured: !!picture })} data-hero>
+            <div
+              className={s.hero({ pictured: !!picture || webcamShown })}
+              data-hero
+            >
               <HourCard
                 row={heroRow}
                 at={heroAt}
@@ -1112,7 +1157,29 @@ export function SpotReport({
                 rain={rain}
                 forecast={forecast}
               />
-              {picture && (
+              {webcamShown && webcam && webcamRow?.hour.wind && (
+                <WebcamCard
+                  webcam={webcam}
+                  conditions={webcamConditions}
+                  wind={{
+                    kn: webcamRow.hour.wind.wind_kn,
+                    gust: webcamRow.hour.wind.gust_kn,
+                    from: webcamRow.hour.wind.direction_deg,
+                  }}
+                  when={
+                    dublinDate(webcamRow.time) === dublinDate(now)
+                      ? clock(webcamRow.time)
+                      : `${webcamDay!.short} ${clock(webcamRow.time)}`
+                  }
+                  day={`${webcamDay!.short} ${webcamDay!.date}, ${clock(webcamRow.time)}`}
+                  onFail={() => setWebcamFailed(true)}
+                >
+                  {pictureSwitch && (
+                    <div className={s.corner()}>{pictureSwitch}</div>
+                  )}
+                </WebcamCard>
+              )}
+              {picture && !webcamShown && (
                 <PhotoLoupe
                   picture={picture}
                   tide={tide}
@@ -1121,17 +1188,20 @@ export function SpotReport({
                   scale={scale}
                   measured={loupeMeasured?.paired.station.id}
                 >
-                  <Segmented
-                    aria-label="Tide in the picture"
-                    size="sm"
-                    className={s.tideSwitch()}
-                    value={tide}
-                    onChange={(t) => setTide(t)}
-                    options={[
-                      { value: "high", label: "High tide" },
-                      { value: "low", label: "Low tide" },
-                    ]}
-                  />
+                  <div className={s.corner()}>
+                    {pictureSwitch}
+                    <Segmented
+                      aria-label="Tide in the picture"
+                      size="sm"
+                      className={s.cornerSwitch()}
+                      value={tide}
+                      onChange={(t) => setTide(t)}
+                      options={[
+                        { value: "high", label: "High tide" },
+                        { value: "low", label: "Low tide" },
+                      ]}
+                    />
+                  </div>
                 </PhotoLoupe>
               )}
             </div>
@@ -1273,6 +1343,7 @@ export function SpotReport({
                 {forecast.water_quality.status === "unavailable" &&
                   ", not loading right now"}
                 .{picture && ` ${pictureCredit(picture.attribution)}.`}
+                {webcam?.credits && ` Seabed: ${webcam.credits}.`}
                 {!point &&
                   " History: generated using E.U. Copernicus Marine Service Information."}
               </p>

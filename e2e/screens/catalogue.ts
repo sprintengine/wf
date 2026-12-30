@@ -1003,16 +1003,12 @@ const RIDERS: Screen[] = [
   {
     section: "riders",
     id: "event",
-    title: "An event on the map, and adding one",
+    title: "An event's page, and adding one",
     as: AOIFE,
     async visit({ page, world, snap }) {
-      await page.goto(`/?event=${world.event}`);
-      await expect(page.locator("[data-event-card]")).toBeVisible(SLOW);
-      await snap("card");
-      await page
-        .locator("[data-event-card]")
-        .getByRole("button", { name: "Close" })
-        .click();
+      await page.goto(`/event/${world.event}`);
+      await expect(page.locator("[data-event-page]")).toBeVisible(SLOW);
+      await snap("page", { full: true });
       await page.goto("/");
       await page.locator("[data-events-menu]:visible button").first().click();
       await snap("menu");
@@ -1103,13 +1099,15 @@ const RIDERS: Screen[] = [
   {
     section: "riders",
     id: "shared-session",
-    title: "A shared session, open on the map",
+    title: "A shared activity's page",
     as: CIAN,
     clock: "wall",
     async visit({ page, world, snap }) {
-      await page.goto(`/?session=${world.shared}`);
-      await expect(page.locator("[data-session-card]")).toBeVisible(SLOW);
-      await snap("card");
+      await page.goto(`/activity/${world.shared}`);
+      await expect(
+        page.locator("[data-session-page] [data-drawn]"),
+      ).toBeVisible(SLOW);
+      await snap("page", { full: true });
     },
   },
 ];

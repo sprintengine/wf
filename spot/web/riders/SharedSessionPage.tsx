@@ -23,6 +23,7 @@ import {
 } from "../../../force5/src/siteNav";
 import type { SharedLine, SharedSession } from "../../../sessions/shared/types";
 import { sessionDay, timeLeft } from "../../../sessions/shared/words";
+import { FEATURES } from "../../../shared/web/features";
 import { said } from "../../../shared/web/http";
 import { sessionsApi } from "../../../shared/web/sessionsApi";
 import { usePress } from "../../../shared/web/usePress";
@@ -40,6 +41,7 @@ import { tv } from "../../../ui/tv";
 import { SpotFrame } from "../Frame";
 import { SessionRide } from "./SessionRide";
 
+const Comments = lazy(() => import("../../../comments/web/Comments"));
 const AccountRider = lazy(() => import("../../../shared/web/AccountRider"));
 
 const styles = tv({
@@ -55,7 +57,7 @@ const styles = tv({
 export default function SharedSessionPage() {
   const s = styles();
   const id = sharedSessionFromPath(window.location.pathname);
-  const { reader, asked, getToken, press } = usePress();
+  const { reader, asked, auth, loadAccount, getToken, press } = usePress();
   const token = useRef(getToken);
   token.current = getToken;
   const api = useMemo(() => sessionsApi(() => token.current()), []);
@@ -201,6 +203,18 @@ export default function SharedSessionPage() {
                 {session.flags ? `, reported by ${session.flags}` : ""}
               </p>
             </div>
+          )}
+          {FEATURES.comments && session && (
+            <Suspense fallback={null}>
+              <Comments
+                className="pt-3"
+                on={{ kind: "activities", id: session.id }}
+                auth={auth}
+                asked={asked}
+                onSignIn={loadAccount}
+                now={Date.now()}
+              />
+            </Suspense>
           )}
           {session && (
             <ConfirmDialog

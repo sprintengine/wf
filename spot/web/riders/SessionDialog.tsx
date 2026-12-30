@@ -2,7 +2,7 @@
  * One session, opened: its route on the chart and its figures. Its rider says
  * here who else may see it, takes a picture of it to post, and can delete it; another member can report it.
  */
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import { sharedSessionHref } from "../../../force5/src/siteNav";
 import type {
   SavedSession,
@@ -10,6 +10,8 @@ import type {
   SharedLine,
 } from "../../../sessions/shared/types";
 import { sessionDay, timeLeft } from "../../../sessions/shared/words";
+import { useAccount } from "../../../shared/web/account";
+import { FEATURES } from "../../../shared/web/features";
 import { said } from "../../../shared/web/http";
 import type { SessionsApi } from "../../../shared/web/sessionsApi";
 import {
@@ -22,6 +24,8 @@ import {
 } from "../../../ui";
 import { SessionRide } from "./SessionRide";
 import { SessionPictureButton } from "../track/SessionPicture";
+
+const Comments = lazy(() => import("../../../comments/web/Comments"));
 
 const ERROR = "m-0 text-body text-warn";
 
@@ -68,6 +72,7 @@ export function SessionDialog({
   }, [api, session.id]);
   const change = (what: SessionChange) =>
     run(api.change(session.id, what).then(onChange));
+  const auth = useAccount();
   const staff = session.flags !== undefined;
 
   return (
@@ -132,6 +137,18 @@ export function SessionDialog({
         )}
         {session.until && (
           <Link href={sharedSessionHref(session.id)}>Its page</Link>
+        )}
+        {FEATURES.comments && (
+          <Suspense fallback={null}>
+            <Comments
+              className="pt-3"
+              on={{ kind: "activities", id: session.id }}
+              auth={auth}
+              asked
+              onSignIn={() => {}}
+              now={Date.now()}
+            />
+          </Suspense>
         )}
         {error !== null && (
           <p className={ERROR} role="alert">

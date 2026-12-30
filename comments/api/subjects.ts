@@ -8,6 +8,7 @@ import type { EventsRepo } from "../../events/api/repo.js";
 import {
   eventHref,
   lostFoundHref,
+  riderHref,
   sharedSessionHref,
   spotHref,
 } from "../../force5/src/siteNav.js";
@@ -15,7 +16,7 @@ import type { LostFoundRepo } from "../../lostfound/api/repo.js";
 import { maySeeReport } from "../../lostfound/api/router.js";
 import { reportTitle } from "../../lostfound/shared/types.js";
 import type { SessionsRepo } from "../../sessions/api/repo.js";
-import { maySeeSession } from "../../sessions/api/router.js";
+import { isOnMapAt, maySeeSession } from "../../sessions/api/router.js";
 import type { People } from "../../site/api/users.js";
 import type { CommentKind } from "../shared/types.js";
 import type { FindSubject, Reader } from "./router.js";
@@ -44,7 +45,11 @@ export function subjectsOf(sections: {
       const rider = await people.users.getUser(row.userId);
       return {
         name: `${rider?.displayName ?? "A rider"}’s activity`,
-        href: sharedSessionHref(id),
+        // Its own page is there while it is on the map; its rider's has it after.
+        href:
+          rider && !isOnMapAt(row, sessions!.now())
+            ? riderHref(rider.handle)
+            : sharedSessionHref(id),
       };
     },
     async "lost-found"(id, reader) {

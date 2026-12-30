@@ -261,6 +261,18 @@ describe("lost and found", () => {
   });
 });
 
+describe("events on the map", () => {
+  it("cost the map a button: the card, the form and the sign-in are in others", () => {
+    const map = [...staticGraph("src/App.tsx")];
+    expect(map).toContain("src/EventsMenu.tsx");
+    for (const later of ["MapEvents.tsx", "EventCard.tsx", "AddEvent.tsx"])
+      expect(map).not.toContain(`src/${later}`);
+    expect([...staticGraph("src/MapEvents.tsx")]).not.toContain(
+      "@clerk/clerk-react",
+    );
+  });
+});
+
 // The map and the spot page explain an hour's stars with one component. It
 // is the kit's, which both may import, because neither may import the other.
 describe("the stars' explanation", () => {

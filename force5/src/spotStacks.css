@@ -107,6 +107,10 @@
 .stack-circle.is-tucked > b {
   font-size: var(--text-caption);
 }
+/* With no pill they lie one on the other: under the first, only an edge shows. */
+.stack-circle.is-under > :is(b, svg) {
+  display: none;
+}
 .stack-glow {
   position: absolute;
   border-radius: 50%;

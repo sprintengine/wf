@@ -20,6 +20,13 @@ import { SAMPLE_CLOCK } from "./columns";
 export const test = base.extend<{ page: Page }>({
   page: async ({ page }, use) => {
     await page.clock.setFixedTime(SAMPLE_CLOCK);
+    // What the community's specs leave at the spots stands on no other map.
+    await page.route(/\/api\/events\?/, (route) =>
+      route.fulfill({ json: { events: [] } }),
+    );
+    await page.route(/\/api\/lost-found\/map/, (route) =>
+      route.fulfill({ json: { reports: [] } }),
+    );
     await use(page);
   },
 });

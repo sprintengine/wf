@@ -1,4 +1,4 @@
-import type { HTMLAttributes } from "react";
+import type { HTMLAttributes, Ref } from "react";
 import { tv, type VariantProps } from "./tv";
 
 /*
@@ -23,7 +23,7 @@ export const cardStyles = tv({
 });
 
 export type CardProps = HTMLAttributes<HTMLDivElement> &
-  VariantProps<typeof cardStyles>;
+  VariantProps<typeof cardStyles> & { ref?: Ref<HTMLDivElement> };
 
 /** The box content sits in: on a page, or over the map. */
 export function Card({ kind, pad, className, ...props }: CardProps) {

@@ -22,6 +22,7 @@ import type { LightState } from "./lights";
 import {
   MARKS_EVENT,
   mapItems,
+  pressItem,
   onMapItems,
   type ItemFace,
   type PlacedItem,
@@ -360,7 +361,7 @@ export function createSpotStacks(
     row.append(circleOf(item.face, item.live), words);
     row.addEventListener("click", () => {
       close();
-      item.onPress(item.id);
+      pressItem(item);
     });
     return row;
   };
@@ -375,12 +376,16 @@ export function createSpotStacks(
       const el = circleOf(face, live);
       const size = circle.size;
       el.style.cssText += `;left:${circle.x - size / 2}px;top:${-size / 2}px;width:${size}px;height:${size}px;z-index:${seen.length - i}`;
+      // Room for one letter where only an edge of it shows, or for three.
+      if (
+        "letters" in face &&
+        (circle.cut !== null || [...face.letters].length > 3)
+      )
+        el.querySelector("b")!.textContent = [...face.letters][0] ?? "";
+      if (circle.cut === null && i > 0) el.classList.add("is-under");
       if (circle.cut !== null) {
         el.classList.add("is-tucked");
         el.classList.toggle("is-left", circle.x < 0);
-        // Only an edge of it shows: room for one letter.
-        if ("letters" in face)
-          el.querySelector("b")!.textContent = [...face.letters][0] ?? "";
         // A hair of the map between the two curves.
         const hole = size / 2 + 1.5;
         el.style.maskImage = `radial-gradient(circle at ${circle.cut}px 50%, transparent ${hole}px, black ${hole + 0.6}px)`;
@@ -414,7 +419,7 @@ export function createSpotStacks(
       // The only thing there: the press is for it.
       if (!mark && items.length === 1) {
         close();
-        items[0].onPress(items[0].id);
+        pressItem(items[0]);
         return;
       }
       if (pinned === place.key) {

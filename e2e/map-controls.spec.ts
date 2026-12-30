@@ -33,9 +33,9 @@ test("the chart's controls: the search at the top left, Layers and the menu at t
     await expect(page.getByRole("button", { name, exact: true })).toHaveCount(
       0,
     );
-  // Three round buttons: the search, then Layers and the menu.
-  await expect(tools.getByRole("button")).toHaveCount(3);
-  for (const name of ["Search spots", "On the map", "Site menu"])
+  // Four round buttons: the search, then Layers, Events and the menu.
+  await expect(tools.getByRole("button")).toHaveCount(4);
+  for (const name of ["Search spots", "On the map", "Events", "Site menu"])
     await expect(
       tools.getByRole("button", { name, exact: true }),
     ).toBeVisible();

@@ -152,9 +152,7 @@ test("a published session is on the leaderboards and the rider's page, until it 
   const rider = await as("orla");
   await rider.goto("/dashboard");
   await rider.getByRole("button", { name: "Sign in" }).click(SLOW);
-  await expect(rider.getByText("Your activities will be here")).toBeVisible(
-    SLOW,
-  );
+  await expect(rider.getByText("No activities yet")).toBeVisible(SLOW);
   await openFile(rider);
   await save(rider, []);
   await rider.getByRole("link", { name: "See your activities" }).click();
@@ -212,7 +210,7 @@ test("a published session is on the leaderboards and the rider's page, until it 
     .getByRole("dialog", { name: "Delete this activity?" })
     .getByRole("button", { name: "Delete" })
     .click();
-  await expect(rider.getByText("Your activities will be here")).toBeVisible();
+  await expect(rider.getByText("No activities yet")).toBeVisible();
   await cian.goto("/riders/orla");
   await expect(cian.getByText("No published activities here")).toBeVisible(
     SLOW,
@@ -230,7 +228,9 @@ test("the line is drawn again as more of its ends is hidden", async ({
   await cian.getByRole("button", { name: "Save this activity" }).click();
   await cian.getByRole("button", { name: "1 km" }).click();
   await cian.getByLabel(/Publish it/).check();
-  await expect(cian.locator("[data-save]")).toContainText(/line above|nothing/);
+  await expect(cian.locator("[data-save]")).toContainText(
+    /see this line|nothing/,
+  );
   await cian.getByRole("button", { name: "Cancel" }).click();
   await expect(cian.locator("[data-save]")).toHaveCount(0);
   await expect(chart).toBeVisible();

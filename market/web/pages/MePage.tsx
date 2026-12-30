@@ -117,9 +117,7 @@ export default function MePage({ tab }: { tab: string }) {
               </Button>
             )
           }
-        >
-          <p>Your listings, saved gear and reviews all live here.</p>
-        </Empty>
+        ></Empty>
       </>
     );
   }
@@ -191,9 +189,7 @@ export default function MePage({ tab }: { tab: string }) {
                 Browse gear
               </Link>
             }
-          >
-            <p>Tap Save on a listing to keep an eye on it here.</p>
-          </Empty>
+          ></Empty>
         ))}
       {current === "reviews" && <ReviewsGiven data={data} />}
       {current === "reports" && <ReportsTab />}
@@ -263,9 +259,7 @@ function MyListings({
             <PlusCircle size={16} aria-hidden="true" /> List something
           </Link>
         }
-      >
-        <p>Sell the gear you no longer use.</p>
-      </Empty>
+      ></Empty>
     );
   }
 
@@ -424,14 +418,7 @@ function MyListings({
 function ReviewsGiven({ data }: { data: MePayload }) {
   const styles = meStyles();
   if (!data.reviewsGiven.length) {
-    return (
-      <Empty title="You have not reviewed anyone yet">
-        <p>
-          After you contact a seller you can rate how the sale went, from their
-          listing page.
-        </p>
-      </Empty>
-    );
+    return <Empty title="You have not reviewed anyone yet" />;
   }
   return (
     <ul className={styles.reviews()} aria-label="Reviews you have given">

@@ -83,12 +83,7 @@ export default function ReportsTab() {
       />
     );
   if (!result.data) return <PageSkeleton />;
-  if (!result.data.length)
-    return (
-      <Empty title="No reports to look at">
-        <p>When a member reports a listing, it waits here for you.</p>
-      </Empty>
-    );
+  if (!result.data.length) return <Empty title="No reports to look at" />;
 
   return (
     <>
@@ -302,8 +297,8 @@ function SuspendDialog({
       }
     >
       <p>
-        Their listings are hidden, and they cannot list, review or post in the
-        community until it ends.
+        Until it ends they cannot list, review or post, and their listings are
+        hidden.
       </p>
       <Field label="For how long?" htmlFor={id} error={error || undefined}>
         <Select

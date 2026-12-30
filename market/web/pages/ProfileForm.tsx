@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Button } from "../../../ui";
-import { tv } from "../../../ui/tv";
 import { ApiRequestError, useApi } from "../api";
 import { useMarketAuth } from "../auth";
 import {
@@ -15,13 +14,6 @@ import {
 import { COUNTIES, type Profile, type ProfileInput } from "../../shared/types";
 import { issuesByField, profileInputSchema } from "../../shared/validate";
 import { userInputSchema } from "../../../site/shared/validate";
-
-export const profileFormStyles = tv({
-  slots: {
-    /** The line about who can see a contact detail, under the fields. */
-    note: "m-0 text-body text-ink-muted",
-  },
-});
 
 interface Props {
   profile: Profile;
@@ -86,7 +78,6 @@ export default function ProfileForm({
   };
 
   const shared = sharedStyles();
-  const styles = profileFormStyles();
 
   return (
     <form
@@ -100,7 +91,7 @@ export default function ProfileForm({
       <div className={shared.formRow()}>
         <Field
           label="Display name"
-          hint="Shown on your listings. A nickname is fine"
+          hint="A nickname is fine"
           error={errors.displayName}
           htmlFor="profile-name"
         >
@@ -133,7 +124,7 @@ export default function ProfileForm({
       </div>
       <Field
         label="Handle"
-        hint="How people mention you: small letters, numbers and hyphens"
+        hint="Small letters, numbers and hyphens"
         error={errors.handle}
         htmlFor="profile-handle"
       >
@@ -149,11 +140,7 @@ export default function ProfileForm({
       </Field>
       <Field
         label="Contact email"
-        hint={
-          requireContact
-            ? "Any address you like: it need not be the one you sign in with"
-            : "Needed once you sell"
-        }
+        hint={"Members see it only when they ask for it on a listing"}
         error={errors.contactEmail}
         htmlFor="profile-email"
       >
@@ -167,7 +154,7 @@ export default function ProfileForm({
       </Field>
       <Field
         label="About you"
-        hint="Shown on your seller page"
+
         error={errors.bio}
         htmlFor="profile-bio"
       >
@@ -176,13 +163,9 @@ export default function ProfileForm({
           value={form.bio}
           onChange={(e) => set({ bio: e.target.value })}
           maxLength={400}
-          placeholder="Where you ride, what you tend to sell, how you like to hand over gear."
         />
       </Field>
-      <p className={styles.note()}>
-        Only signed-in members can see your email, and only when they ask for it
-        on a listing.
-      </p>
+
       {errors._ && <Notice level="warn" alert title={errors._} />}
       {saved && <Notice title="Profile saved" />}
       <div className={shared.formActions()}>

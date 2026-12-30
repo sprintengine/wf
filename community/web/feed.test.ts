@@ -16,7 +16,7 @@ import {
   checkThread,
   fieldErrors,
   newThreadStep,
-  newThreadStyles,
+  NewThreadPill,
   postable,
   spotLabel,
   spotOptions,
@@ -41,6 +41,7 @@ import {
   type ChannelsState,
   type FeedState,
 } from "./hooks";
+import { shellStyles } from "./CommunityApp";
 import { canStartThread, countsLine } from "./pages/Channel";
 import { MEMBERS_SHOWN_FROM, membersLine, newOnPage } from "./pages/Home";
 import { matchRoute, paths, withoutNewThread } from "./router";
@@ -406,15 +407,14 @@ describe("S3: a thread row", () => {
     expect(out).toContain(">A</span>");
   });
 
-  it("says unread in weight, a dot and a count, and none of them when read", () => {
+  it("says unread in weight and a count, never a dot, and none of them when read", () => {
     const unread = row(busy);
     expect(unread).toMatch(/<h2 class="[^"]*font-semibold[^"]*"/);
-    expect(unread).toMatch(/<span class="[^"]*bg-accent[^"]*" aria-hidden/);
+    expect(unread).not.toContain("bg-accent");
     expect(unread).toContain("2 new");
     const read = row({ ...busy, unread: 0 });
     expect(read).toMatch(/<h2 class="[^"]*font-medium[^"]*"/);
     expect(read).not.toMatch(/<h2 class="[^"]*font-semibold/);
-    expect(read).not.toContain("bg-accent");
     expect(read).not.toContain(" new<");
     // Signed out there is no unread to say.
     expect(row({ ...busy, unread: undefined })).not.toContain(" new<");
@@ -465,14 +465,13 @@ describe("S3: a thread row", () => {
     expect(row(thread("a"))).not.toContain("self-center");
   });
 
-  it("previews the last message on two lines at most, led by who said it", () => {
+  it("previews the last message, led by who said it", () => {
     expect(row(busy)).toMatch(
-      /<p class="[^"]*line-clamp-2[^"]*">Cian M: Not cowardly at all\.<\/p>/,
+      /<p [^>]*><span [^>]*>Cian M: Not cowardly at all\.<\/span><\/p>/,
     );
     // The opening post is the author's own, who is named under it.
     expect(previewLine(thread("a"))).toBe("I’m buying my first wing.");
     expect(previewLine(thread("a", { preview: null }))).toBeNull();
-    expect(row(thread("a", { preview: null }))).not.toContain("line-clamp-2");
   });
 
   it("names a mentioned member it knows, and never shows a raw token", () => {
@@ -546,11 +545,13 @@ describe("S4: on a phone", () => {
     expect(tagPillsStyles().item()).toContain("shrink-0");
   });
 
-  it("New thread floats, filled, only where the header does not carry it", () => {
-    const fab = newThreadStyles().fab();
-    expect(fab).toContain("fixed");
-    expect(fab).toContain("rail:hidden");
-    expect(fab).toContain("shadow-marker");
+  it("New thread is in the row beside Channels, and floats over nothing", () => {
+    const bar = shellStyles().bar();
+    expect(bar).toContain("rail:hidden");
+    expect(bar).not.toMatch(/fixed|absolute|sticky/);
+    const out = html(createElement(NewThreadPill, { to: "/community?new=1" }));
+    expect(out).toContain("bg-accent");
+    expect(out).not.toMatch(/fixed|absolute|shadow-marker/);
   });
 });
 
@@ -847,8 +848,8 @@ describe("S7: a page with nothing to list", () => {
     const start = quiet(out, "Start the first one");
     expect(start).toContain('href="/community?new=1"');
     expect(start).not.toContain("bg-accent");
-    // The floating New thread is still the one filled control.
-    expect(filled(out)).toHaveLength(1);
+    // The filled New thread is the shell's, beside Channels or in the header.
+    expect(filled(out)).toHaveLength(0);
   });
 
   it("a channel says so too, and its Start the first one opens the dialog over it", async () => {
@@ -864,7 +865,7 @@ describe("S7: a page with nothing to list", () => {
     const start = quiet(out, "Start the first one");
     expect(start).toContain('href="/community/c/wings?new=1"');
     expect(start).not.toContain("bg-accent");
-    expect(filled(out)).toHaveLength(1);
+    expect(filled(out)).toHaveLength(0);
   });
 
   it("a staff-only channel with nothing in it offers a member no way to start one", async () => {
@@ -981,7 +982,6 @@ describe("S8 and the pages", () => {
     expect(out).toContain('aria-label="Filter by tag"');
     // The one order needs no saying: the newest activity is at the top.
     expect(out).not.toContain("Most recent activity first");
-    expect(out).toContain('href="/community/c/wings?new=1"');
   });
 
   it("says Follow channel is on by pressing it, not by changing its words", async () => {
@@ -1084,19 +1084,14 @@ describe("ACCEPT: one filled action per view", () => {
     ["home", { pathname: "/community" }],
     ["channel", { slug: "wings", role: null, pathname: "/community/c/wings" }],
   ] as const)(
-    "%s: the page's one filled control is the floating New thread, below the rail breakpoint only",
+    "%s: the page fills nothing of its own: New thread is the shell's",
     async (page, props) => {
       const out = await pageAs("aoife", page, {
         ...props,
         channels: channelsReady,
         search: new URLSearchParams(),
       });
-      // The header's is the other one, and carries max-rail:hidden
-      // (shell.test.ts): at any width exactly one of the two is drawn.
-      const found = filled(out);
-      expect(found).toHaveLength(1);
-      expect(found[0]).toContain("rail:hidden");
-      expect(found[0]).not.toContain("max-rail:hidden");
+      expect(filled(out)).toHaveLength(0);
     },
   );
 

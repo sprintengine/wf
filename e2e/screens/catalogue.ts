@@ -21,7 +21,14 @@ import {
 } from "../fixtures";
 import { AOIFE, CIAN, STAFF } from "../community/people";
 import { BUYER, NEWCOMER, SELLER } from "../market/fixtures";
-import { AFTERNOON, MORNING, type ClockAt, type Rig, type Size } from "./rig";
+import {
+  AFTERNOON,
+  MORNING,
+  SIGNED_IN_KEY,
+  type ClockAt,
+  type Rig,
+  type Size,
+} from "./rig";
 
 /**
  * Every screen of the site, and how a visitor gets to it.
@@ -46,9 +53,6 @@ export interface Screen {
   clock?: ClockAt;
   visit: (rig: Rig) => Promise<void>;
 }
-
-/** shared/web/riderSync.ts SIGNED_IN_KEY, which a test cannot import: it reads the build. */
-const SIGNED_IN_KEY = "wingfoil:signed-in";
 
 const SLOW = { timeout: 45000 };
 
@@ -990,6 +994,126 @@ const OTHER: Screen[] = [
   },
 ];
 
+/** Words in the page that say it has loaded. */
+const loaded = (page: Page) =>
+  expect(page.locator("main [aria-busy=true]")).toHaveCount(0, SLOW);
+
+/** What riders do on the site: their events, sessions, comments and losses. */
+const RIDERS: Screen[] = [
+  {
+    section: "riders",
+    id: "event",
+    title: "An event on the map, and adding one",
+    as: AOIFE,
+    async visit({ page, world, snap }) {
+      await page.goto(`/?event=${world.event}`);
+      await expect(page.locator("[data-event-card]")).toBeVisible(SLOW);
+      await snap("card");
+      await page
+        .locator("[data-event-card]")
+        .getByRole("button", { name: "Close" })
+        .click();
+      await page.goto("/");
+      await page.locator("[data-events-menu]:visible button").first().click();
+      await snap("menu");
+      await page.getByRole("button", { name: "Add an event" }).click();
+      await expect(
+        page.getByRole("dialog", { name: "Add an event" }),
+      ).toBeVisible(SLOW);
+      await snap("form");
+    },
+  },
+  {
+    section: "riders",
+    id: "lost-and-found",
+    title: "Lost and found, with one of mine and its answers",
+    as: AOIFE,
+    clock: "wall",
+    async visit({ page, world, snap }) {
+      await page.goto("/lost-and-found");
+      await expect(page.locator("[data-answer]").first()).toBeVisible(SLOW);
+      await snap("list", { full: true });
+      await page.goto(`/lost-and-found/${world.report}`);
+      await expect(page.locator("[data-report]").first()).toBeVisible(SLOW);
+      await snap("one", { full: true });
+      await page.getByRole("button", { name: "I lost something" }).click();
+      await expect(page.getByRole("dialog").first()).toBeVisible(SLOW);
+      await snap("form");
+    },
+  },
+  {
+    section: "riders",
+    id: "comments",
+    title: "Comments on a spot",
+    as: AOIFE,
+    clock: "spot",
+    async visit({ page, snap }) {
+      await page.goto("/spot/brandon#comments");
+      await expect(page.locator("[data-comment]").first()).toBeVisible(SLOW);
+      await page.locator("[data-comments]").scrollIntoViewIfNeeded();
+      await snap("list");
+      await page
+        .getByRole("button", { name: /^Report .* comment$/ })
+        .first()
+        .click();
+      await snap("report");
+    },
+  },
+  {
+    section: "riders",
+    id: "dashboard",
+    title: "My dashboard, with a season on it",
+    as: AOIFE,
+    clock: "wall",
+    async visit({ page, snap }) {
+      await page.goto("/dashboard");
+      await expect(page.locator("[data-ride]").first()).toBeVisible(SLOW);
+      await snap("whole", { full: true });
+      await page.locator("[data-ride]").first().click();
+      await expect(page.getByRole("dialog").first()).toBeVisible(SLOW);
+      await snap("one");
+    },
+  },
+  {
+    section: "riders",
+    id: "rider",
+    title: "Another rider's page",
+    as: AOIFE,
+    clock: "wall",
+    async visit({ page, snap }) {
+      await page.goto("/riders/oisin");
+      await loaded(page);
+      await snap("whole", { full: true });
+    },
+  },
+  {
+    section: "riders",
+    id: "leaderboards",
+    title: "The leaderboards, contested",
+    as: AOIFE,
+    clock: "wall",
+    async visit({ page, snap }) {
+      await page.goto("/leaderboards");
+      await expect(
+        page.getByRole("group", { name: "Leaderboard" }),
+      ).toBeVisible(SLOW);
+      await snap("whole", { full: true });
+    },
+  },
+  {
+    section: "riders",
+    id: "shared-session",
+    title: "A shared session, open on the map",
+    as: CIAN,
+    clock: "wall",
+    async visit({ page, world, snap }) {
+      await page.goto(`/?session=${world.shared}`);
+      await expect(page.locator("[data-session-card]")).toBeVisible(SLOW);
+      await snap("card");
+    },
+  },
+];
+
 /** A page of the marketplace, whole. */
 const market = (
   id: string,
@@ -1182,9 +1306,10 @@ const COMMUNITY: Screen[] = [
     AOIFE,
     "/community",
     async (rig) => {
-      const { page, phone, snap } = rig;
-      if (phone) {
-        await page.getByRole("button", { name: "Channels" }).click();
+      const { page, snap } = rig;
+      const channels = page.getByRole("button", { name: "Channels" });
+      if (await channels.isVisible()) {
+        await channels.click();
         await snap("channels");
       } else {
         await page.getByRole("link", { name: /^Notifications/ }).click();
@@ -1221,7 +1346,7 @@ const COMMUNITY: Screen[] = [
     "A thread on a spot",
     AOIFE,
     ({ world }) => world.thread.path,
-    async ({ page, phone, snap }) => {
+    async ({ page, touch, snap }) => {
       await page.getByRole("button", { name: /^Following/ }).click();
       await snap("follow-menu");
       await page.keyboard.press("Escape");
@@ -1231,7 +1356,7 @@ const COMMUNITY: Screen[] = [
       const tools = async (words: string) => {
         const one = message(words);
         await one.scrollIntoViewIfNeeded();
-        if (phone) {
+        if (touch) {
           await one.dispatchEvent("pointerdown", { pointerType: "touch" });
           await expect(
             one.getByRole("toolbar", { name: "Message actions" }),
@@ -1354,6 +1479,7 @@ export const SCREENS: readonly Screen[] = [
   ...CHART,
   ...SPOT,
   ...OTHER,
+  ...RIDERS,
   ...MARKET,
   ...COMMUNITY,
 ];

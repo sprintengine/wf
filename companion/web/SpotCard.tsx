@@ -30,7 +30,7 @@ function Fact({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
       <dt className="font-body text-body text-ink-muted">{label}</dt>
-      <dd className="m-0 truncate">{value}</dd>
+      <dd className="m-0">{value}</dd>
     </div>
   );
 }
@@ -65,7 +65,7 @@ export function SpotCard({ card, onShow, compact = false }: SpotCardProps) {
       >
         <div className="min-w-0 flex-1">
           <p className="m-0 flex items-baseline gap-2">
-            <span className="truncate font-body text-prose leading-tight font-semibold">
+            <span className="min-w-0 font-body text-prose leading-tight font-semibold">
               {card.name}
             </span>
             <span className="shrink-0 font-body text-body text-ink-muted">
@@ -109,7 +109,7 @@ export function SpotCard({ card, onShow, compact = false }: SpotCardProps) {
     >
       <header className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <h3 className="m-0 truncate font-body text-prose leading-tight font-semibold">
+          <h3 className="m-0 font-body text-prose leading-tight font-semibold">
             {card.name}
           </h3>
           <p className="m-0 font-body text-body text-ink-muted">

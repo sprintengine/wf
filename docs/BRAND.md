@@ -104,7 +104,7 @@ attribute. Design and check every view in both.
 | `ok`                                           | `#2a7046` / `#4cc27a`                              | One liveness mark.                                                                                                                                                                                                                                                              |
 | `met-yellow`, `met-orange`, `met-red`          | `#f0c419`, `#e67322`, `#c3241c`                    | Met Éireann's warning levels: the square of a notice, nothing else. Do not re-theme.                                                                                                                                                                                            |
 | `wind-k00` … `wind-k65`                        | `PALETTE` in `force5/src/weather.ts`               | Wind speed and nothing else. Do not re-theme.                                                                                                                                                                                                                                   |
-| `buoy` / `buoy-ink`                            | `#e9b200`, on it `#1f1800` (9.1:1), both themes    | A buoy's yellow: a light on the chart, and the wind measured at a weather station or buoy (the Measured wind layer's pills). Words and marks on it take `buoy-ink`. Never text on the ground.                                                                                       |
+| `buoy` / `buoy-ink`                            | `#e9b200`, on it `#1f1800` (9.1:1), both themes    | A buoy's yellow: a light on the chart, and the wind measured at a weather station or buoy (the Measured wind layer's pills). Words and marks on it take `buoy-ink`. Never text on the ground.                                                                                   |
 | `weather-sun`, `-rain`, `-cloud`, `-night`     | sun `#e9b200`, rain `#3a7fb0`                      | The sky's glyphs. Fills and marks, never words.                                                                                                                                                                                                                                 |
 | `stars-1` … `stars-5`                          | pale pink to deep magenta                          | A rider's stars as colour. Never text, never the wind.                                                                                                                                                                                                                          |
 | `sea*`, `land`, `relief`, `depth`, `basemap-*` | per theme                                          | The map itself.                                                                                                                                                                                                                                                                 |
@@ -209,6 +209,12 @@ colour when on (`glow` wind, waves, weather or tide; DESIGN_PRINCIPLES.md,
 2026-11-07 and 2026-11-16). A `Tag` is a word that only describes something
 and cannot be pressed (Offshore, Unsure, now, coming): `tone` neutral, `off`
 (red on its tint), `ok`, or `glass` over a photograph. If it does nothing when pressed, it is a tag.
+
+**Words that do not fit.** `FadeText` is one line that fades out at its end and
+runs across under the pointer; on a touch screen, and for a reader who asks for
+less motion, it wraps. `Excerpt` is the start of something longer: it wraps,
+and its last words fade where there is more. Everything else simply wraps.
+Nothing ends in three dots.
 
 **Segmented and tabs.** `Segmented` picks one of two to five short options,
 all in view, that change what is shown on the spot (a grey well, the chosen
@@ -379,6 +385,7 @@ icons are still cut from `public/favicon.svg` (mobile/scripts/brand-icons.mjs).
 ## Don't
 
 - Don't write a colour, a px or a font name outside `ui/theme.css`.
+- Don't cut words off with three dots, and don't mark a state with a dot.
 - Don't put a second filled button on a view.
 - Don't set a heading, a list's names or a dialog's title in Fraunces, or
   anything but the wordmark's ".ie" in an italic serif.

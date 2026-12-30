@@ -9,7 +9,7 @@
  */
 import { Pin } from "lucide-react";
 import type { ReactNode } from "react";
-import { Avatar, Faces, Figure } from "../../../ui";
+import { Avatar, Excerpt, Faces, Figure } from "../../../ui";
 import { RING_INSIDE, tv } from "../../../ui/tv";
 import type { FollowReason, Member, Thread } from "../../shared/types";
 import { MENTION_PATTERN } from "../../shared/validate";
@@ -36,9 +36,8 @@ export const threadRowStyles = tv({
       "m-0 flex items-baseline gap-2 font-body text-prose leading-tight font-medium text-balance text-ink-2",
       "decoration-1 underline-offset-3 group-hover:underline",
     ],
-    dot: "size-2 shrink-0 -translate-y-0.5 rounded-full bg-accent",
     titleText: "min-w-0",
-    preview: "m-0 line-clamp-2 font-body text-body text-ink-2",
+    preview: "m-0 font-body text-body text-ink-2",
     // A thumbnail: a control's corner.
     thumb:
       "h-14.25 w-19 shrink-0 rounded-control bg-ground object-cover max-rail:hidden",
@@ -60,7 +59,7 @@ export const threadRowStyles = tv({
     pinnedLabel: "shrink-0 font-body text-body text-ink-muted",
   },
   variants: {
-    // Unread is weight, a dot and a count, never colour alone.
+    // Unread is weight and a count in words, never a dot or colour alone.
     unread: { true: { title: "font-semibold text-ink" } },
   },
 });
@@ -231,10 +230,13 @@ export function ThreadRow({
       />
       <div className={styles.main()}>
         <h2 className={styles.title()}>
-          {fresh && <span className={styles.dot()} aria-hidden="true" />}
           <span className={styles.titleText()}>{title}</span>
         </h2>
-        {preview && <p className={styles.preview()}>{preview}</p>}
+        {preview && (
+          <p className={styles.preview()}>
+            <Excerpt text={preview} />
+          </p>
+        )}
         <p className={styles.byline()}>
           <span className={styles.by()}>
             <span>{thread.author.displayName}</span>

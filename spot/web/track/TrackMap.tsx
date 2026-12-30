@@ -31,7 +31,7 @@ import { tv } from "../../../ui/tv";
 export { pictureChart } from "./pictureChart";
 
 const styles = tv({
-  base: "min-h-0 flex-1 overflow-hidden rounded-surface",
+  base: "map-credits min-h-0 flex-1 overflow-hidden rounded-surface",
 });
 
 const collection = <F,>(features: F[]) => ({

@@ -167,17 +167,12 @@ export default function SellPage({ editId }: { editId?: string }) {
   if (!auth.signedIn) {
     return (
       <section className={styles.stack()}>
-        <Heading
-          level="page"
-          lead="Sign in, so buyers can reach you and you can manage what you list."
-        >
-          Sell your gear
-        </Heading>
+        <Heading level="page">Sell your gear</Heading>
         {auth.provider === "none" ? (
-          <Notice level="warn" title="Sign-in is not available here">
-            This version of the site has no sign-in, so new listings cannot be
-            posted from it.
-          </Notice>
+          <Notice
+            level="warn"
+            title="Sign-in is not available on this version of the site"
+          />
         ) : (
           <div className={shared.formActions()}>
             <Button variant="primary" size="lg" onClick={auth.signIn}>
@@ -203,9 +198,7 @@ export default function SellPage({ editId }: { editId?: string }) {
 
   if (editId && existing.data && !existing.data.isOwner) {
     return (
-      <Notice level="warn" title="Only the seller can edit this listing">
-        It is listed under another account.
-      </Notice>
+      <Notice level="warn" title="Only the seller can edit this listing" />
     );
   }
 
@@ -216,12 +209,7 @@ export default function SellPage({ editId }: { editId?: string }) {
       <section className={styles.stack()}>
         <div className={styles.head()}>
           <p className={styles.meta()}>Step 1 of 2</p>
-          <Heading
-            level="page"
-            lead="Buyers see your name and county on every listing, and your email when they ask."
-          >
-            First, how buyers reach you
-          </Heading>
+          <Heading level="page">First, how buyers reach you</Heading>
         </div>
         <ProfileForm
           profile={me.data.profile}
@@ -356,10 +344,7 @@ function ListingForm({
           >
             Photos
           </Heading>
-          <p className={styles.meta()}>
-            The first is the cover. Show the whole thing, any damage, and the
-            size label.
-          </p>
+          <p className={styles.meta()}>The first is the cover</p>
         </div>
         <PhotoUploader
           photos={form.photos}
@@ -380,7 +365,7 @@ function ListingForm({
             value={form.title}
             onChange={(e) => set({ title: e.target.value })}
             maxLength={LIMITS.titleMax}
-            placeholder="e.g. Duotone Unit 5m 2024, great condition"
+            placeholder="e.g. Duotone Unit 5m, 2024"
           />
         </Field>
         <div className={shared.formRow()}>
@@ -553,7 +538,7 @@ function ListingForm({
             onChange={(e) => set({ description: e.target.value })}
             maxLength={LIMITS.descriptionMax}
             rows={7}
-            placeholder="How long you've had it, how much it's been used, any repairs or marks, what's included, and how you'd like to hand it over."
+            placeholder="Age, use, repairs, what’s included"
           />
           <small className={field.hint()}>
             {form.description.length}/{LIMITS.descriptionMax}

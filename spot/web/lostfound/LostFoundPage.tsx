@@ -15,7 +15,6 @@ import {
   useState,
 } from "react";
 import {
-  reportTitle,
   type Answer,
   type Kind,
   type Mine,
@@ -244,10 +243,7 @@ export default function LostFoundPage() {
     <SpotFrame back={CHART_HREF}>
       <main className={s.main()}>
         <div className={s.section()}>
-          <Heading
-            level="page"
-            lead="Found something at a spot, or left something behind? Post it here. Nobody sees your name."
-          >
+          <Heading level="page" lead="Nobody sees your name.">
             Lost and found
           </Heading>
           <div className={s.acts()}>
@@ -461,7 +457,7 @@ function Given({ kind, answer }: { kind: Kind; answer: Answer }) {
       {answer.state !== "yes" && (
         <p className={s.quiet()}>
           {answer.state === "waiting"
-            ? `Waiting for the ${them} to answer. Come back here to see what they say.`
+            ? `Waiting for the ${them} to answer`
             : `The ${them} said no`}
         </p>
       )}
@@ -521,8 +517,7 @@ function Sure({
         onCancel={onClose}
       >
         <p className="m-0">
-          It’s deleted, with any answers and email addresses. If you’ve found a
-          match, wait until you’ve been in touch.
+          It’s deleted, with any answers and email addresses.
         </p>
         {problem}
       </ConfirmDialog>
@@ -546,11 +541,7 @@ function Sure({
           </>
         }
       >
-        <p className="m-0">
-          The site’s team will look at “
-          {flagging ? reportTitle(flagging) : null}”. The person who posted it
-          isn’t told.
-        </p>
+        <p className="m-0">Only the site’s team sees it.</p>
         {problem}
       </Dialog>
     </>

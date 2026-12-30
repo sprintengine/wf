@@ -189,13 +189,7 @@ export default function ListingPage({ id }: { id: string }) {
   usePageTitle(listing ? listing.title : "Listing");
   const styles = listingStyles();
 
-  if (result.notFound)
-    return (
-      <NotFound
-        title="This listing has gone"
-        text="It may have sold, or the seller took it down. There is more gear in the listings."
-      />
-    );
+  if (result.notFound) return <NotFound title="This listing has gone" />;
   if (result.error) {
     return (
       <>
@@ -577,9 +571,7 @@ export function Aside({
             </div>
           </div>
         ) : listing.status !== "active" ? (
-          <Notice title={`This item has been ${listing.status}`}>
-            The seller may have other gear listed.
-          </Notice>
+          <Notice title={`This item has been ${listing.status}`} />
         ) : contact ? (
           <div className={styles.contact()} aria-live="polite">
             <Heading level="card" as="h2">
@@ -793,7 +785,7 @@ function ReviewSection({
           <Link to={paths.me("profile")} className={linkStyles()}>
             Set up your profile
           </Link>{" "}
-          first, so the seller knows who is reviewing them.
+          first
         </p>
       ) : (
         <form
@@ -815,7 +807,6 @@ function ReviewSection({
               value={comment}
               onChange={(ev) => setComment(ev.target.value)}
               maxLength={600}
-              placeholder="Was the gear as described? Were they easy to deal with?"
             />
           </Field>
           {error && <Notice level="warn" alert title={error} />}

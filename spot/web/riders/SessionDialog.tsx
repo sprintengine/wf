@@ -112,7 +112,7 @@ export function SessionDialog({
           <Rows as="div">
             <SwitchRow
               title="Publish"
-              detail="On your profile and the leaderboards, for other members"
+              detail="On your profile and the leaderboards"
               checked={session.published}
               disabled={busy}
               onChange={(published) => change({ published })}
@@ -122,7 +122,7 @@ export function SessionDialog({
               detail={
                 session.until
                   ? timeLeft(session.until, Date.now())
-                  : "For everyone, for 24 hours"
+                  : "For 24 hours"
               }
               checked={session.until !== null}
               disabled={busy}
@@ -147,7 +147,7 @@ export function SessionDialog({
         onConfirm={() => run(api.remove(session.id).then(onRemove))}
         onCancel={() => setAsking(false)}
       >
-        It goes for good, with its place on the leaderboards.
+        This cannot be undone.
       </ConfirmDialog>
     </>
   );

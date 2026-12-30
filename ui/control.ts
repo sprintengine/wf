@@ -58,7 +58,7 @@ export const controlStyles = tv({
       },
       select: {
         box: "relative",
-        input: "cursor-pointer appearance-none pr-6 text-ellipsis",
+        input: "cursor-pointer fade-select appearance-none pr-6",
         adornment: "pointer-events-none absolute right-3 font-normal",
       },
     },

@@ -751,7 +751,7 @@
   );
 }
 
-/* The last words of an excerpt, where there is more of it (ui/FadeText.tsx). */
+/* The last words of an excerpt, where there is more of it (ui/Excerpt.tsx). */
 @utility fade-tail {
   display: inline-block;
   max-width: 100%;

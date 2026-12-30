@@ -32,6 +32,7 @@ import { Home } from "./pages/Home";
 import { Mentions } from "./pages/Mentions";
 import { Notifications } from "./pages/Notifications";
 import { Profile } from "./pages/Profile";
+import { Rules } from "./pages/Rules";
 import { ThreadPage } from "./pages/Thread";
 import { Rail, railCurrent } from "./Rail";
 import {
@@ -220,6 +221,8 @@ function Page({
       );
     case "member":
       return <Profile handle={route.handle} />;
+    case "rules":
+      return <Rules />;
     case "not-found":
       return <NotFound />;
     default:

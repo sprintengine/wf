@@ -294,17 +294,24 @@ describe("the navigation", () => {
   });
 
   it("leaves them out as production builds it, with no feature switched on", () => {
-    // No build of the site sets VITE_FEATURE_MARKET or VITE_FEATURE_COMMUNITY
-    // but the end-to-end suite's (package.json, preview:e2e); this test runs
-    // without them, as production does.
+    // Only the end-to-end suite's build switches them on in the repository
+    // (package.json, preview:e2e). A release takes them from the repository's
+    // variables, unset until the owner sets them (docs/RELEASES.md), so
+    // nothing merged can switch a section on by itself.
     expect(FEATURES.market).toBe(false);
     expect(FEATURES.community).toBe(false);
     expect(rows({ current: "ai" })).not.toMatch(/Marketplace|Community/);
-    for (const path of [
-      ".github/workflows/release.yml",
-      "deploy/local/Dockerfile.web",
-    ])
-      expect(read(path), path).not.toMatch(/VITE_FEATURE_(MARKET|COMMUNITY)/);
+    expect(read("deploy/local/Dockerfile.web")).not.toMatch(
+      /VITE_FEATURE_(MARKET|COMMUNITY)/,
+    );
+    const set = [
+      ...read(".github/workflows/release.yml").matchAll(
+        /(VITE_FEATURE_\w+):\s*(.*)/g,
+      ),
+    ];
+    expect(set.length).toBeGreaterThan(0);
+    for (const [, name, value] of set)
+      expect(value, name).toBe(`\${{ vars.${name} }}`);
   });
 
   it("has no rows of a page's own: the chart's layers are its rail", () => {

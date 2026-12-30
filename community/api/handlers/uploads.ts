@@ -17,8 +17,10 @@ import { presignRequestSchema } from "../../../market/shared/validate.js";
 
 export function uploadRoutes(r: Router, { storage }: CommunityDeps) {
   r.post("/uploads", requireAuth, jsonBody, async (c) => {
-    const { contentType } = presignRequestSchema.parse(await readJson(c));
+    const { contentType, byteLength } = presignRequestSchema.parse(
+      await readJson(c),
+    );
     const key = storage.keyFor(c.var.userId!, contentType, UPLOAD_PREFIX);
-    return c.json(await storage.presign(key, contentType));
+    return c.json(await storage.presign(key, contentType, byteLength));
   });
 }

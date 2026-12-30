@@ -27,7 +27,12 @@ export interface Storage {
    */
   keyFor(userId: string, contentType: string, prefix?: string): string;
   publicUrl(key: string): string;
-  presign(key: string, contentType: string): Promise<PresignResponse>;
+  /** A link that takes this many bytes of this type, and nothing else. */
+  presign(
+    key: string,
+    contentType: string,
+    byteLength: number,
+  ): Promise<PresignResponse>;
   delete(key: string): Promise<void>;
   /** The local driver serves and accepts uploads itself; s3 has no routes. */
   local?: LocalHandlers;
@@ -83,15 +88,21 @@ export function s3Storage(config: Config["storage"]): Storage {
     keyFor: (userId, contentType, prefix = config.prefix) =>
       makeKey(prefix, userId, contentType),
     publicUrl: (key) => `${base}/${key}`,
-    async presign(key, contentType) {
+    async presign(key, contentType, byteLength) {
       const uploadUrl = await getSignedUrl(
         client,
         new PutObjectCommand({
           Bucket: bucket,
           Key: key,
           ContentType: contentType,
+          ContentLength: byteLength,
         }),
-        { expiresIn: 300 },
+        // Both are signed, so the bucket refuses a page posing as a photo and
+        // a file larger than the one that was declared.
+        {
+          expiresIn: 300,
+          signableHeaders: new Set(["host", "content-type", "content-length"]),
+        },
       );
       return {
         key,

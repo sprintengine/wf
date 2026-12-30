@@ -12,6 +12,7 @@ import {
   type Listing,
   type ListingQuery,
   type ListingStatus,
+  type ReportReason,
   type Review,
   type SellerPage,
 } from "../../shared/types.js";
@@ -35,6 +36,7 @@ interface ListingRow {
   created_at: Date;
   updated_at: Date;
   sold_at: Date | null;
+  takedown_reason: string | null;
   display_name: string;
   seller_county: string | null;
   seller_since: Date;
@@ -62,6 +64,18 @@ interface SellerRow {
   county: string | null;
   bio: string | null;
   created_at: Date;
+  suspended_until: Date | null;
+}
+
+interface ReportRow {
+  id: string;
+  listing_id: string;
+  reason: string;
+  note: string | null;
+  reporter_id: string;
+  reporter_name: string;
+  created_at: Date;
+  seller_suspended_until: Date | null;
 }
 
 interface StatsRow {
@@ -88,6 +102,10 @@ const iso = (d: Date) => d.toISOString();
 const num = (v: string | number | null | undefined) =>
   v == null ? 0 : Number(v);
 const avg = (v: string | null | undefined) => (v == null ? null : Number(v));
+
+/** A suspension still running, or null. */
+const suspension = (until: Date | null) =>
+  until && until.getTime() > Date.now() ? iso(until) : null;
 
 function toReview(r: ReviewRow): Review {
   return {
@@ -139,6 +157,7 @@ function toListing(
       ratingCount: num(r.rating_count),
       soldCount: num(r.sold_count),
     },
+    takedownReason: r.takedown_reason ?? undefined,
   };
   return withViewer(listing, viewerId, r.saved);
 }
@@ -158,6 +177,9 @@ export function pgRepo(sql: Db): Repo {
     from market_listings l
     join users p on p.id = l.seller_id
     left join market_seller_stats st on st.user_id = l.seller_id`;
+
+  // `p` is the seller, as `from` joins them.
+  const standing = sql`(p.suspended_until is null or p.suspended_until <= now())`;
 
   const reviewSelect = sql`
     select r.id, r.listing_id, l.title as listing_title, r.rating, r.comment,
@@ -245,7 +267,7 @@ export function pgRepo(sql: Db): Repo {
       const rows = await sql<ListingRow[]>`
         ${select(viewerId)}, count(*) over() as total
         ${from}
-        where l.status = 'active'
+        where l.status = 'active' and ${standing}
         ${query.category ? sql`and l.category = ${query.category}` : sql``}
         ${query.county ? sql`and l.county = ${query.county}` : sql``}
         ${query.condition ? sql`and l.condition = ${query.condition}` : sql``}
@@ -315,7 +337,8 @@ export function pgRepo(sql: Db): Repo {
     async listBySeller(sellerId) {
       const rows = await sql<ListingRow[]>`
         ${select(sellerId)} ${from}
-        where l.seller_id = ${sellerId} and l.status <> 'removed'
+        where l.seller_id = ${sellerId}
+          and (l.status <> 'removed' or l.takedown_reason is not null)
         order by l.created_at desc`;
       return hydrate(rows, sellerId);
     },
@@ -328,7 +351,7 @@ export function pgRepo(sql: Db): Repo {
 
     async getSellerPage(sellerId, viewerId): Promise<SellerPage | null> {
       const sellers = await sql<SellerRow[]>`
-        select id, display_name, county, bio, created_at from users where id = ${sellerId}`;
+        select id, display_name, county, bio, created_at, suspended_until from users where id = ${sellerId}`;
       if (!sellers.length) return null;
       const p = sellers[0];
       const [stats] = await sql<
@@ -336,7 +359,7 @@ export function pgRepo(sql: Db): Repo {
       >`select * from market_seller_stats where user_id = ${sellerId}`;
       const [active, sold, reviews, ratings] = await Promise.all([
         sql<ListingRow[]>`${select(viewerId)} ${from}
-          where l.seller_id = ${sellerId} and l.status = 'active' order by l.created_at desc`,
+          where l.seller_id = ${sellerId} and l.status = 'active' and ${standing} order by l.created_at desc`,
         sql<ListingRow[]>`${select(viewerId)} ${from}
           where l.seller_id = ${sellerId} and l.status = 'sold' order by l.sold_at desc nulls last limit 24`,
         sql<
@@ -358,7 +381,9 @@ export function pgRepo(sql: Db): Repo {
           bio: p.bio,
         },
         stats: {
-          activeCount: num(stats?.active_count),
+          activeCount: suspension(p.suspended_until)
+            ? 0
+            : num(stats?.active_count),
           soldCount: num(stats?.sold_count),
           listingCount: num(stats?.listing_count),
           ratingAvg: avg(stats?.rating_avg),
@@ -375,7 +400,7 @@ export function pgRepo(sql: Db): Repo {
       const rows = await sql<ListingRow[]>`
         ${select(userId)} ${from}
         join market_saved s on s.listing_id = l.id and s.user_id = ${userId}
-        where l.status <> 'removed'
+        where l.status <> 'removed' and ${standing}
         order by s.created_at desc`;
       return hydrate(rows, userId);
     },
@@ -392,6 +417,13 @@ export function pgRepo(sql: Db): Repo {
     async recordEnquiry(userId, listingId) {
       await sql`insert into market_contact_reveals (user_id, listing_id) values (${userId}, ${listingId})
                 on conflict do nothing`;
+    },
+
+    async countEnquiriesBy(userId, since) {
+      const [row] = await sql<{ n: string }[]>`
+        select count(*)::text as n from market_contact_reveals
+        where user_id = ${userId} and created_at >= ${since}`;
+      return Number(row.n);
     },
 
     async hasEnquired(userId, listingId) {
@@ -435,6 +467,81 @@ export function pgRepo(sql: Db): Repo {
       const rows = await sql<ReviewRow[]>`${reviewSelect}
         where r.reviewer_id = ${reviewerId} order by r.created_at desc`;
       return rows.map(toReview);
+    },
+
+    async addReport(report) {
+      await sql`
+        insert into market_reports (id, listing_id, reporter_id, reason, note)
+        values (${report.id}, ${report.listingId}, ${report.reporterId}, ${report.reason}, ${report.note})
+        on conflict (listing_id, reporter_id) where resolved_at is null
+        do update set reason = excluded.reason, note = excluded.note`;
+    },
+
+    async countReportsBy(reporterId, since) {
+      const [row] = await sql<{ n: string }[]>`
+        select count(*)::text as n from market_reports
+        where reporter_id = ${reporterId} and created_at >= ${since}`;
+      return Number(row.n);
+    },
+
+    async openReports() {
+      const reports = await sql<ReportRow[]>`
+        select r.id, r.listing_id, r.reason, r.note, r.reporter_id, r.created_at,
+               rp.display_name as reporter_name,
+               p.suspended_until as seller_suspended_until
+        from market_reports r
+        join users rp on rp.id = r.reporter_id
+        join market_listings l on l.id = r.listing_id
+        join users p on p.id = l.seller_id
+        where r.resolved_at is null and r.listing_id in (
+          select listing_id from market_reports where resolved_at is null
+          group by listing_id order by min(created_at), listing_id limit 100)
+        order by r.created_at, r.id`;
+      const byListing = new Map<string, ReportRow[]>();
+      for (const row of reports)
+        byListing.set(row.listing_id, [
+          ...(byListing.get(row.listing_id) ?? []),
+          row,
+        ]);
+      if (!byListing.size) return [];
+      const rows = await sql<
+        ListingRow[]
+      >`${select(null)} ${from} where l.id in ${sql([...byListing.keys()])}`;
+      const listings = new Map(
+        (await hydrate(rows, null)).map((l) => [l.id, l]),
+      );
+      return [...byListing].map(([id, rs]) => ({
+        listing: listings.get(id)!,
+        reports: rs.map((r) => ({
+          id: r.id,
+          reason: r.reason as ReportReason,
+          note: r.note,
+          reporter: { id: r.reporter_id, displayName: r.reporter_name },
+          createdAt: iso(r.created_at),
+        })),
+        sellerSuspendedUntil: suspension(rs[0].seller_suspended_until),
+      }));
+    },
+
+    async resolveReports(listingId, outcome) {
+      await sql`update market_reports set resolved_at = now(), outcome = ${outcome}
+                where listing_id = ${listingId} and resolved_at is null`;
+    },
+
+    async takeDown(listingId, reason) {
+      await sql.begin(async (tx) => {
+        await tx`update market_listings
+                 set status = 'removed', takedown_reason = ${reason},
+                     updated_at = now(), sold_at = null
+                 where id = ${listingId}`;
+        await tx`delete from market_listing_photos where listing_id = ${listingId}`;
+      });
+    },
+
+    async addModLog(entry) {
+      await sql`
+        insert into market_mod_log (id, actor_id, action, target_type, target_id, reason)
+        values (${entry.id}, ${entry.actorId}, ${entry.action}, ${entry.targetType}, ${entry.targetId}, ${entry.reason})`;
     },
 
     async close() {

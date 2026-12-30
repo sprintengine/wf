@@ -426,7 +426,7 @@ describe("marketplace API", () => {
       (
         await call(
           "PUT",
-          `/listings/${listing.id}/saved`,
+          `/listings/${theirs.id}/saved`,
           { saved: true },
           "brian",
         )
@@ -573,6 +573,155 @@ describe("site API: /api/me", () => {
     expect(
       (await request("GET", "/api/me", undefined, "brian")).body.handle,
     ).toBe("brian");
+  });
+});
+
+describe("reports, takedowns and limits", () => {
+  async function listed() {
+    const h = harness();
+    await h.call("PUT", "/me", profile, "aoife");
+    const { body } = await h.call("POST", "/listings", wing(), "aoife");
+    await h.request("GET", "/api/me", undefined, "sorcha");
+    h.users.peek("dev_sorcha")!.role = "staff";
+    return { ...h, id: (body as Listing).id };
+  }
+  const report = { reason: "scam", note: "Same photos as another ad" };
+
+  it("takes a report from a member, not the seller or a stranger", async () => {
+    const { call, id } = await listed();
+    const path = `/listings/${id}/report`;
+    expect((await call("POST", path, report)).status).toBe(401);
+    expect((await call("POST", path, report, "aoife")).status).toBe(403);
+    expect((await call("POST", path, { reason: "x" }, "brian")).status).toBe(
+      400,
+    );
+    expect((await call("POST", path, report, "brian")).status).toBe(201);
+    expect((await call("POST", path, report, "brian")).status).toBe(201);
+    const { body } = await call("GET", "/reports", undefined, "sorcha");
+    expect(body).toHaveLength(1);
+    expect(body[0].reports).toHaveLength(1);
+    expect(body[0].reports[0]).toMatchObject(report);
+  });
+
+  it("lets nobody but staff read reports or act on them", async () => {
+    const { call, id } = await listed();
+    for (const [method, path, body] of [
+      ["GET", "/reports", undefined],
+      ["POST", `/listings/${id}/takedown`, { reason: "A scam" }],
+      ["POST", `/listings/${id}/dismiss-reports`, undefined],
+      ["PUT", "/sellers/dev_aoife/suspend", { until: null }],
+    ] as const) {
+      expect((await call(method, path, body)).status).toBe(401);
+      expect((await call(method, path, body, "brian")).status).toBe(403);
+    }
+  });
+
+  it("takes a listing down for good, and tells only its seller why", async () => {
+    const { call, id } = await listed();
+    await call("POST", `/listings/${id}/report`, report, "brian");
+    const reason = "The photos are from another ad";
+    const r = await call(
+      "POST",
+      `/listings/${id}/takedown`,
+      { reason },
+      "sorcha",
+    );
+    expect(r.status).toBe(200);
+    expect((await call("GET", "/listings")).body.total).toBe(0);
+    expect(
+      (await call("GET", `/listings/${id}`, undefined, "brian")).status,
+    ).toBe(404);
+    expect((await call("GET", "/reports", undefined, "sorcha")).body).toEqual(
+      [],
+    );
+    const own = await call("GET", `/listings/${id}`, undefined, "aoife");
+    expect(own.body.takedownReason).toBe(reason);
+    const staff = await call("GET", `/listings/${id}`, undefined, "sorcha");
+    expect(staff.body.takedownReason).toBeUndefined();
+    const relist = await call(
+      "POST",
+      `/listings/${id}/status`,
+      { status: "active" },
+      "aoife",
+    );
+    expect(relist.body.error).toBe("taken_down");
+    expect(
+      (await call("PUT", `/listings/${id}`, wing(), "aoife")).body.error,
+    ).toBe("taken_down");
+  });
+
+  it("dismisses reports and leaves the listing up", async () => {
+    const { call, id } = await listed();
+    await call("POST", `/listings/${id}/report`, report, "brian");
+    await call("POST", `/listings/${id}/dismiss-reports`, undefined, "sorcha");
+    expect((await call("GET", "/reports", undefined, "sorcha")).body).toEqual(
+      [],
+    );
+    expect((await call("GET", "/listings")).body.total).toBe(1);
+  });
+
+  it("hides a suspended seller's listings until it is lifted", async () => {
+    const { call, id } = await listed();
+    await call("PUT", `/listings/${id}/saved`, { saved: true }, "brian");
+    const until = new Date(Date.now() + 86_400_000).toISOString();
+    const suspend = (to: string | null, who = "dev_aoife") =>
+      call("PUT", `/sellers/${who}/suspend`, { until: to }, "sorcha");
+    expect((await suspend(until)).status).toBe(200);
+    expect((await suspend(until, "dev_sorcha")).status).toBe(403);
+    expect((await call("GET", "/listings")).body.total).toBe(0);
+    expect(
+      (await call("GET", `/listings/${id}/contact`, undefined, "brian")).status,
+    ).toBe(404);
+    expect((await call("GET", "/me", undefined, "brian")).body.saved).toEqual(
+      [],
+    );
+    const page = (await call("GET", "/sellers/dev_aoife")).body as SellerPage;
+    expect([page.active.length, page.stats.activeCount]).toEqual([0, 0]);
+    expect((await call("POST", "/listings", wing(), "aoife")).status).toBe(403);
+    await suspend(null);
+    expect((await call("GET", "/listings")).body.total).toBe(1);
+  });
+
+  it("counts reports and contact details by the day", async () => {
+    const { call, repo, id } = await listed();
+    for (let i = 0; i < 30; i++)
+      await repo.recordEnquiry("dev_brian", `other-${i}`);
+    const contact = () =>
+      call("GET", `/listings/${id}/contact`, undefined, "brian");
+    expect((await contact()).status).toBe(429);
+    // One already asked for is never refused.
+    await repo.recordEnquiry("dev_brian", id);
+    expect((await contact()).status).toBe(200);
+
+    for (let i = 0; i < 5; i++)
+      await repo.addReport({
+        id: `r${i}`,
+        listingId: `other-${i}`,
+        reporterId: "dev_brian",
+        reason: "scam",
+        note: null,
+      });
+    expect(
+      (await call("POST", `/listings/${id}/report`, report, "brian")).status,
+    ).toBe(429);
+  });
+
+  it("limits how many listings go up in an hour", async () => {
+    const { call } = await listed();
+    const seen = [];
+    for (let i = 0; i < 26; i++) {
+      const r = await call("POST", "/listings", wing(), "aoife");
+      seen.push(r.status);
+      if (r.status === 201)
+        await call(
+          "POST",
+          `/listings/${r.body.id}/status`,
+          { status: "removed" },
+          "aoife",
+        );
+    }
+    expect(seen.slice(0, 24).every((s) => s === 201)).toBe(true);
+    expect(seen.at(-1)).toBe(429);
   });
 });
 

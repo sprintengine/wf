@@ -71,6 +71,19 @@ export type Currency = (typeof CURRENCIES)[number];
 export const LISTING_STATUSES = ["active", "sold", "removed"] as const;
 export type ListingStatus = (typeof LISTING_STATUSES)[number];
 
+/** Why a member reports a listing. `other` leans on the note. */
+export const REPORT_REASONS = [
+  { id: "scam", label: "It looks like a scam" },
+  { id: "stolen", label: "The gear may be stolen" },
+  { id: "not-allowed", label: "It is not wingfoil gear" },
+  { id: "offensive", label: "It is offensive" },
+  { id: "other", label: "Something else" },
+] as const;
+export type ReportReason = (typeof REPORT_REASONS)[number]["id"];
+export const REPORT_REASON_IDS = REPORT_REASONS.map(
+  (r) => r.id,
+) as ReportReason[];
+
 export const SORTS = ["newest", "price-asc", "price-desc"] as const;
 export type Sort = (typeof SORTS)[number];
 
@@ -83,6 +96,11 @@ export const LIMITS = {
   displayNameMax: USER_LIMITS.displayNameMax,
   bioMax: USER_LIMITS.bioMax,
   reviewCommentMax: 600,
+  reportNoteMax: 500,
+  takedownReasonMax: 200,
+  reportsPerDay: 5,
+  /** Sellers one member can ask for the contact details of in a day. */
+  contactsPerDay: 30,
   photosPerListing: 8,
   activeListingsPerSeller: 20,
   /** Bytes accepted per photo after the client has resized it. */
@@ -179,6 +197,29 @@ export interface Listing {
   /** Only present when the request carried a signed-in viewer. */
   saved?: boolean;
   isOwner?: boolean;
+  /** Why the site's team took it down. Only its seller is told. */
+  takedownReason?: string;
+}
+
+export interface ReportInput {
+  reason: ReportReason;
+  note?: string | null;
+}
+
+export interface ListingReport {
+  id: string;
+  reason: ReportReason;
+  note: string | null;
+  reporter: { id: string; displayName: string };
+  createdAt: string;
+}
+
+/** A listing with reports the site's team has yet to settle. Staff only. */
+export interface ReportedListing {
+  listing: Listing;
+  reports: ListingReport[];
+  /** Until when its seller is suspended, if they are. */
+  sellerSuspendedUntil: string | null;
 }
 
 /** A seller is a person of the site: the marketplace keeps no profile of its own. */

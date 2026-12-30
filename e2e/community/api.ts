@@ -71,6 +71,7 @@ function main() {
     authMode: "dev",
     hub,
     limiter: { take: () => {} },
+    marketLimiter: { take: () => {} },
     forecast: dirSource(".e2e/public"),
     companion: {
       client: config.companion.fake ? fakeClient({ delayMs: 15 }) : null,

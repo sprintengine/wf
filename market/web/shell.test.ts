@@ -41,6 +41,7 @@ import { browseStyles } from "./pages/BrowsePage";
 import { gated, listingStyles } from "./pages/ListingPage";
 import { meStyles } from "./pages/MePage";
 import { profileFormStyles } from "./pages/ProfileForm";
+import { reportsStyles } from "./pages/ReportsTab";
 import { sellerStyles } from "./pages/SellerPage";
 import { sellStyles } from "./pages/SellPage";
 
@@ -86,6 +87,7 @@ const CONVERTED = [
   "pages/ListingPage.tsx",
   "pages/MePage.tsx",
   "pages/ProfileForm.tsx",
+  "pages/ReportsTab.tsx",
   "pages/SellerPage.tsx",
   "pages/SellPage.tsx",
 ];
@@ -99,6 +101,7 @@ const RECIPES = {
   meStyles,
   profileFormStyles,
   ratingStyles,
+  reportsStyles,
   sellerStyles,
   sellStyles,
   sharedStyles,
@@ -249,8 +252,8 @@ describe("S1: Tailwind and ui/ only, everywhere in the marketplace", () => {
 });
 
 describe("S2: the shell's measures", () => {
-  it("is 1200px wide, and a form inside it is 760", () => {
-    expect(shellStyles().page()).toContain("max-w-page");
+  it("is as wide as a spot's page, and a form inside it is 760", () => {
+    expect(shellStyles().page()).not.toContain("max-w-page");
     expect(shellStyles({ narrow: true }).main()).toContain("max-w-form");
     expect(shellStyles().main()).not.toContain("max-w-form");
   });

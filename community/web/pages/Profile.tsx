@@ -11,6 +11,7 @@
 import { Pencil, Tag as ForSale } from "lucide-react";
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { useSiteAuth } from "../../../shared/web/auth";
+import { FEATURES } from "../../../shared/web/features";
 import { usePageTitle } from "../../../shared/web/usePageTitle";
 import {
   COUNTIES,
@@ -44,6 +45,7 @@ import { ReadInstead } from "../components/ReadInstead";
 import { spotLabel, useSpotOptions } from "../components/NewThreadDialog";
 import { PageHead } from "../components/PageHead";
 import { SpotCard } from "../components/SpotCard";
+import { Suspension } from "../components/Suspension";
 import { ThreadList } from "../components/ThreadList";
 import { useMember } from "../hooks";
 import { useNow } from "../useThread";
@@ -302,11 +304,12 @@ function Member({ handle }: ProfileProps) {
             }
           />
           {member.bio && <p className={styles.bio()}>{member.bio}</p>}
-          <Gear id={member.id} />
+          {FEATURES.market && <Gear id={member.id} />}
         </div>
       </div>
       <About member={member} />
       {own && <Own onSaved={reload} />}
+      <Suspension member={member} />
       <Heading>
         {own ? "Threads you started" : `Threads ${member.displayName} started`}
       </Heading>
@@ -386,19 +389,21 @@ function About({ member }: { member: MemberProfile }) {
  * or where it could not be.
  */
 function Gear({ id }: { id: string }) {
+  const api = useApi();
   const styles = profileStyles();
   const [count, setCount] = useState(0);
   useEffect(() => {
-    const asking = new AbortController();
-    fetch(`/api/market/sellers/${id}`, { signal: asking.signal })
-      .then((reply) => (reply.ok ? reply.json() : null))
-      .then(
-        (page: { stats: { activeCount: number } } | null) =>
-          setCount(page?.stats.activeCount ?? 0),
-        () => {},
-      );
-    return () => asking.abort();
-  }, [id]);
+    let current = true;
+    api.forSaleBy(id).then(
+      (n) => {
+        if (current) setCount(n);
+      },
+      () => {},
+    );
+    return () => {
+      current = false;
+    };
+  }, [api, id]);
   if (!count) return null;
   return (
     <Button size="sm" className={styles.edit()} href={`/market/seller/${id}`}>

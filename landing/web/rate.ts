@@ -7,7 +7,7 @@
  *
  * The screens are drawn as Settings draws them (src/Settings.tsx), and the
  * stars are the site's own (force5/src/stars.ts). The angle moves no star: it
- * is the course that the map draws, and the screen says so.
+ * is the course that the map draws, so the last screen is that map.
  */
 import {
   NEVER,
@@ -194,11 +194,15 @@ function angleSvg(up: number, down: number) {
 /** What a finger can hold. */
 type Handle = "light" | "strong" | "up" | "down" | DirectionKey;
 
-/** Plays the card. `onStep` is told which screen it is on, from 0. */
+/**
+ * Plays the card. `onStep` is told which screen it is on, from 0, and `onRide`
+ * the angles that the map shows.
+ */
 export function rate(
   card: HTMLElement,
   play: typeof scenePlayer,
   onStep: (step: number) => void,
+  onRide: (angles: { up: number; down: number }) => void,
 ) {
   const $ = (name: string) =>
     card.querySelector<HTMLElement>(`[data-scene="rate-${name}"]`)!;
@@ -310,6 +314,12 @@ export function rate(
     onStep(step);
     draw();
   }
+  /** The map, for a rider part of the way from our angles to their own. */
+  const map = (part: number) => {
+    const from = ours();
+    const mix = (a: number, b: number) => Math.round(a + (b - a) * part);
+    onRide({ up: mix(from.up, now.up), down: mix(from.down, now.down) });
+  };
   const lift = () => fingers.forEach((f) => f.classList.remove("is-on"));
   show(0);
 
@@ -348,7 +358,17 @@ export function rate(
         await drag("up", 20);
         await wait(700, pass);
         await drag("down", 30);
-        await wait(2600, pass);
+        await wait(1700, pass);
+        // The map as it was, and then with the angles just set.
+        map(0);
+        show(3);
+        await wait(1700, pass);
+        for (let part = 0; part < 1; part += 1 / 24) {
+          map(part);
+          await wait(40, pass);
+        }
+        map(1);
+        await wait(3600, pass);
         now = ours();
         show(0);
       }
@@ -453,6 +473,7 @@ export function rate(
     /** Opens a screen from its tab. */
     open(next: number) {
       player.stop();
+      map(1);
       show(next);
     },
     end() {

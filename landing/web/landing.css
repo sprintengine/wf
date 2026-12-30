@@ -265,7 +265,6 @@
   gap: 10px;
   height: auto;
   padding-block: 0;
-  padding-left: 0.6em;
   border-radius: var(--radius-full);
   font-size: inherit;
   background: var(--color-landing-card);
@@ -273,22 +272,12 @@
 }
 .ld-bots {
   display: flex;
-}
-.ld-bots i {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--color-landing-card);
-  box-shadow: 0 0 0 1.5px var(--ld-rule);
-}
-.ld-bots i + i {
-  margin-left: -6px;
+  align-items: center;
+  gap: 7px;
 }
 .ld-bots :is(img, b) {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   object-fit: contain;
 }
 /* A mark in one colour, drawn through its shape in black. */
@@ -298,8 +287,9 @@
 }
 /* The blossom has room round it in its own file. */
 .ld-bots .is-wide {
-  width: 27px;
-  height: 27px;
+  width: 30px;
+  height: 30px;
+  margin: -6px;
 }
 .ld-hero {
   display: grid;
@@ -836,6 +826,25 @@
 }
 .ld-up-head {
   fill: var(--color-landing-night-ink);
+}
+/* The spot from above, filling the screen under its line. */
+.ld-slide > div:last-child {
+  display: flex;
+  flex-direction: column;
+}
+.ld-ride {
+  position: relative;
+  flex: 1;
+  min-height: 320px;
+  overflow: hidden;
+  border-radius: var(--radius-surface);
+}
+.ld-ride img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .ld-angles {
   display: flex;

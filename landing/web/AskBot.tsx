@@ -1,7 +1,7 @@
 /**
  * The button beside "Open the forecast": it copies a prompt that connects the
  * rider's own bot to the site's MCP server (ai/web/install.ts `botPrompt`),
- * under the marks of the bots that take one.
+ * beside the marks of the bots that take one.
  */
 import { useEffect, useState } from "react";
 import { ASSISTANTS, botPrompt, mcpUrl } from "../../ai/web/install";
@@ -52,18 +52,17 @@ export function AskBot() {
         onClick={() => void copy()}
       >
         <span className="ld-bots" aria-hidden="true">
-          {ASSISTANTS.map((bot) => (
-            <i key={bot}>
-              {LOGO[bot].mono ? (
-                <b
-                  className={LOGO[bot].wide ? "is-wide" : undefined}
-                  style={{ maskImage: `url(${logoSrc(bot)})` }}
-                />
-              ) : (
-                <img src={logoSrc(bot)} alt="" />
-              )}
-            </i>
-          ))}
+          {ASSISTANTS.map((bot) =>
+            LOGO[bot].mono ? (
+              <b
+                key={bot}
+                className={LOGO[bot].wide ? "is-wide" : undefined}
+                style={{ maskImage: `url(${logoSrc(bot)})` }}
+              />
+            ) : (
+              <img key={bot} src={logoSrc(bot)} alt="" />
+            ),
+          )}
         </span>
         {said ? SAYS[said] : ASK}
       </Button>

@@ -6,7 +6,7 @@
 //
 //   node scripts/landing/shots.mjs                     from https://wingfoil.ie
 //   node scripts/landing/shots.mjs --base http://127.0.0.1:4173
-//   node scripts/landing/shots.mjs --only phone,tide   some of them: phone, laptop, tide, community
+//   node scripts/landing/shots.mjs --only phone,tide   some of them: phone, laptop, tide, community, keel
 //   node scripts/landing/shots.mjs --hour 13           the hour of today that the pages are told it is
 //
 // The phone's and the laptop's stand in for the site itself, which runs there
@@ -32,6 +32,7 @@ import {
   copyFileSync,
   mkdirSync,
   mkdtempSync,
+  readFileSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
@@ -360,6 +361,18 @@ if (ONLY.includes("tide")) {
   ]);
   rmSync(frames, { recursive: true });
   await context.close();
+}
+
+// ---- Keel Beach from above, under the settings card's ride circle: the site's
+// own satellite picture of it
+if (ONLY.includes("keel")) {
+  const list = JSON.parse(
+    readFileSync(join(OUT, "../satellite/spots.json"), "utf8"),
+  );
+  const { high } = list.spots.find((spot) => spot.id === "keel");
+  const picture = await fetch(`${DATA}${list.base}${high}`);
+  if (!picture.ok) throw new Error(`${high}: ${picture.status}`);
+  writeFileSync(join(OUT, "keel.webp"), await picture.bytes());
 }
 
 // ---- the community's pages, with made-up riders on them

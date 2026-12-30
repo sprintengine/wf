@@ -39,7 +39,7 @@ test.describe("the landing page", () => {
       "See how deep the water is, at every hour of the tide.",
       "Personalise your star ratings.",
       "By the community, for the community.",
-      "One spot for all your spots.",
+      "Your number one spot for wing foiling in Ireland.",
     ]);
     // The map is not under it: the page is a bundle of its own.
     await expect(page.locator(".maplibregl-canvas")).toHaveCount(0);
@@ -67,7 +67,7 @@ test.describe("the landing page", () => {
     // Scrolled to its foot, so the pictures further down are asked for.
     await page.locator(".ld-foot").scrollIntoViewIfNeeded();
     const pictures = page.locator('.ld img[src^="/landing/"]');
-    await expect(pictures).toHaveCount(9);
+    await expect(pictures).toHaveCount(10);
     await expect
       .poll(() =>
         pictures.evaluateAll((imgs) =>
@@ -111,7 +111,7 @@ test.describe("the landing page", () => {
     await card.scrollIntoViewIfNeeded();
     // The onshore dot, dragged in to three stars off: Strandhill's five
     // stars at 20 knots are two.
-    await card.getByRole("button", { name: "Wind direction" }).click();
+    await card.getByRole("button", { name: "Direction" }).click();
     const lit = card.locator('[data-scene="rate-shores"] .ld-spot').nth(1);
     await expect(lit.locator("svg.is-lit")).toHaveCount(5);
     const drag = async (name: string, dot: number, up: number) => {
@@ -131,10 +131,17 @@ test.describe("the landing page", () => {
     await drag("web", 6, 60 / 380);
     await expect(lit.locator("svg.is-lit")).toHaveCount(2);
     // The upwind edge, dragged up from straight across the wind.
-    await card.getByRole("button", { name: "Riding angle" }).click();
+    await card.getByRole("button", { name: "Angle" }).click();
     await expect(card.locator('[data-scene="rate-up"]')).toHaveText("0°");
     await drag("angle", 0, 60 / 312);
     await expect(card.locator('[data-scene="rate-up"]')).toHaveText("27°");
+    // And the map shows the angles that were set.
+    await card.getByRole("button", { name: "On the map" }).click();
+    await expect(card.locator(".ld-ride")).toHaveAttribute(
+      "data-ride",
+      "27 10",
+    );
+    await expect(card.locator(".ld-ride [data-loupe]")).toBeInViewport();
   });
 
   test("a press copies the prompt that connects the rider's bot", async ({

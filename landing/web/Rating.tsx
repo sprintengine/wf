@@ -1,27 +1,32 @@
 /**
  * The landing page's picture of the rider's settings, a tab and a screen for
  * each: how much wind they like, the stars that they give each wind direction,
- * and the angle that they can wing foil at. A finger sets one screen, the card
- * slides to the next, and so on round (landing/web/rate.ts).
+ * and the angle that they can wing foil at. Then a spot on the map, with that
+ * angle on it. A finger sets one screen, the card slides to the next, and so
+ * on round (landing/web/rate.ts).
  */
 import { useEffect, useRef, useState } from "react";
 import { Segmented } from "../../ui";
 import { rate } from "./rate";
+import { RideMap } from "./RideMap";
 import { scenePlayer } from "./scenes";
 
 const STEPS = [
-  { value: "strength", label: "Wind strength" },
-  { value: "direction", label: "Wind direction" },
-  { value: "angle", label: "Riding angle" },
+  { value: "strength", label: "Strength" },
+  { value: "direction", label: "Direction" },
+  { value: "angle", label: "Angle" },
+  { value: "map", label: "On the map" },
 ] as const;
 
 export function Rating() {
   const card = useRef<HTMLDivElement>(null);
   const scene = useRef<ReturnType<typeof rate>>(null);
   const [step, setStep] = useState(0);
+  /** The angles that the map shows, in degrees. */
+  const [ride, setRide] = useState({ up: 0, down: 10 });
   useEffect(() => {
     if (!card.current) return;
-    scene.current = rate(card.current, scenePlayer, setStep);
+    scene.current = rate(card.current, scenePlayer, setStep, setRide);
     return () => scene.current?.end();
   }, []);
   return (
@@ -94,7 +99,7 @@ export function Rating() {
             role="img"
             aria-label="The riding angle setting: a board with the wind coming from the top, and the part of the circle that the rider can wing foil in. The edges are dragged to 20 degrees upwind and 30 degrees downwind."
           >
-            <p className="ld-who">Your riding angle, drawn on the map</p>
+            <p className="ld-who">The angle you can wing foil at</p>
             <div className="ld-pic" data-scene="rate-angle">
               <svg viewBox="-6 0 312 300">
                 <g />
@@ -109,6 +114,14 @@ export function Rating() {
                 <b data-scene="rate-down">10°</b> downwind
               </span>
             </p>
+          </div>
+          <div
+            aria-hidden={step !== 3}
+            role="img"
+            aria-label="Keel Beach from above, with a circle on it that shows where the rider can go in a west wind: out to sea on one side and home on the other. It opens wider for the angles that they set."
+          >
+            <p className="ld-who">Where you can ride at Keel Beach</p>
+            <RideMap {...ride} />
           </div>
         </div>
       </div>

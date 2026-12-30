@@ -50,10 +50,7 @@ function EventTile() {
     <article className="ld-tile is-event ld-rise">
       <div className="ld-tile-words">
         <h3>Schedule events</h3>
-        <p>
-          Put yours on the map, add a picture, and see how many riders are
-          going.
-        </p>
+        <p>Set up events and share them with your buddies.</p>
       </div>
       {/* The events slide out of their spot once it is scrolled to
           (landing/web/scenes.ts), and are out already for less motion. */}
@@ -166,8 +163,8 @@ function ActivityTile() {
       <div className="ld-tile-words">
         <h3>Track your activities</h3>
         <p>
-          Record on your Garmin and open the file here, to see where you went,
-          how fast, and every jibe.
+          See where you went, how fast, and every jibe. We’re building support
+          for a variety of wearables.
         </p>
       </div>
       <div className="ld-tile-page">

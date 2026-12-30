@@ -61,7 +61,7 @@ function EventTile() {
         className="ld-tile-map"
         data-scene="events"
         src={shot("community-events")}
-        alt="The Spot finder's map of Dublin Bay. Out of Dollymount slides a list: its wind, a rider's activity, a group session, a beach clean and a lesson."
+        alt="The Spot finder's map of Dublin Bay. Out of Dollymount slides a list: its wind, a group session and a beach clean."
         width="440"
         height="660"
         loading="lazy"

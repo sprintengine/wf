@@ -503,15 +503,10 @@ if (ONLY.includes("community")) {
     });
     const sessions = [
       activity("saoirse", "Saoirse", "burrow-beach", "Burrow Beach"),
-      activity("tadhg", "Tadhg", "dollymount", "Dollymount", {
-        minutes: 98,
-        topKnots: 22.4,
-      }),
     ];
     const events = [
       ["session", "Sunset session", "14:00", "16:30"],
       ["cleanup", "Bull Island clean-up", "11:00", "12:30"],
-      ["lesson", "Try a wing", "12:00", "15:00"],
     ].map(([kind, title, from, to], i) => ({
       ...{ id: `event-${i}`, kind, title, day, from, to },
       ...{ spotId: "dollymount", spotName: "Dollymount" },

@@ -3,6 +3,7 @@ import { AOIFE, CIAN, STAFF } from "../community/people";
 import { memberOver, type ThreadRef } from "../community/fixtures";
 import { BUYER, expect, makeBaseline } from "../market/fixtures";
 import { test as setup } from "@playwright/test";
+import { makeRiders } from "./riders";
 import { saveWorld } from "./world";
 
 /** The marketplace and the community as a rider would find them: in use. */
@@ -94,6 +95,9 @@ setup("make the world the screens show", async ({ request, browser }) => {
   });
   expect(lock.ok(), "the staff lock a thread").toBe(true);
 
+  // Last: it gives the riders their long names, for the threads above too.
+  const riders = await makeRiders(request);
+
   // Asked in a browser, since that is what has to reach it.
   const page = await browser.newPage();
   const basemap = await page
@@ -102,5 +106,5 @@ setup("make the world the screens show", async ({ request, browser }) => {
     .catch(() => false);
   await page.close();
 
-  saveWorld({ market, thread, locked, basemap });
+  saveWorld({ market, thread, locked, basemap, ...riders });
 });

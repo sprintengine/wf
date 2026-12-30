@@ -13,6 +13,10 @@ export interface World {
   thread: ThreadRef;
   /** One the staff have locked. */
   locked: ThreadRef;
+  /** An event on the sample forecast's day, a report with answers, and a shared session. */
+  event: string;
+  report: string;
+  shared: string;
   /** False where the basemap's host cannot be reached: the maps have no coast. */
   basemap: boolean;
 }

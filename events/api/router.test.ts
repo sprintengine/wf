@@ -216,6 +216,89 @@ describe("going", () => {
   });
 });
 
+describe("photos", () => {
+  const key = (user: string, n: number) =>
+    `events/dev_${user}/${String(n).padStart(16, "0")}.jpg`;
+  const keys = (user: string, count: number, from = 0) =>
+    Array.from({ length: count }, (_, i) => key(user, from + i));
+
+  it("are its author's and those going's to add, in order, naming nobody", async () => {
+    const h = harness();
+    const { id } = await h.add();
+    const add = (user: string | undefined, photoKeys: unknown) =>
+      h.call("POST", `/${id}/photos`, user, { photoKeys });
+    expect((await add(undefined, keys("cian", 1))).status).toBe(401);
+    expect((await add("cian", keys("cian", 1))).status).toBe(403);
+    await h.call("PUT", `/${id}/going`, "cian");
+    const res = await add("cian", keys("cian", 2));
+    expect(res.status).toBe(201);
+    expect(((await res.json()) as MapEvent).photos).toMatchObject([
+      { url: `https://photos.example/${key("cian", 0)}`, mine: true },
+      { url: `https://photos.example/${key("cian", 1)}`, mine: true },
+    ]);
+    h.wait(1);
+    expect((await add("aoife", keys("aoife", 1))).status).toBe(201);
+    const [event] = await h.list("aoife");
+    expect(event.photos.map((p) => p.mine)).toEqual([false, false, true]);
+    expect(Object.keys(event.photos[0]).sort()).toEqual(["id", "mine", "url"]);
+  });
+
+  it("are the person's own uploads, once each, ten a person", async () => {
+    const h = harness();
+    const { id } = await h.add();
+    await h.call("PUT", `/${id}/going`, "cian");
+    const add = (photoKeys: unknown) =>
+      h.status("POST", `/${id}/photos`, "cian", { photoKeys });
+    for (const wrong of [
+      [],
+      "one",
+      keys("aoife", 1),
+      [key("cian", 1), key("cian", 1)],
+      ["market/dev_cian/0123456789abcdef.jpg"],
+      keys("cian", 11),
+    ])
+      expect(await add(wrong), JSON.stringify(wrong)).toBe(400);
+    expect(await add(keys("cian", 9))).toBe(201);
+    expect(await add(keys("cian", 1))).toBe(400);
+    expect(await add(keys("cian", 2, 20))).toBe(400);
+    expect(await add(keys("cian", 1, 20))).toBe(201);
+    expect((await h.list())[0].photos).toHaveLength(10);
+  });
+
+  it("are removed by whoever added one, its organiser or the team", async () => {
+    const h = harness();
+    await h.staff("saoirse");
+    const { id } = await h.add();
+    await h.call("PUT", `/${id}/going`, "cian");
+    await h.call("POST", `/${id}/photos`, "cian", {
+      photoKeys: keys("cian", 3),
+    });
+    // No longer going: what they added stays, and stays theirs.
+    await h.call("DELETE", `/${id}/going`, "cian");
+    const [{ photos }] = await h.list();
+    const remove = (n: number, user?: string) =>
+      h.status("DELETE", `/${id}/photos/${photos[n].id}`, user);
+    expect(await remove(0)).toBe(401);
+    expect(await remove(0, "niamh")).toBe(403);
+    expect(await remove(0, "cian")).toBe(204);
+    expect(await remove(0, "cian")).toBe(404);
+    expect(await remove(1, "aoife")).toBe(204);
+    expect(await remove(2, "saoirse")).toBe(204);
+    expect(h.deleted).toEqual(keys("cian", 3));
+    expect((await h.list())[0].photos).toEqual([]);
+  });
+
+  it("go when the event does", async () => {
+    const h = harness();
+    const { id } = await h.add();
+    await h.call("POST", `/${id}/photos`, "aoife", {
+      photoKeys: keys("aoife", 2),
+    });
+    expect(await h.status("DELETE", `/${id}`, "aoife")).toBe(204);
+    expect(h.deleted).toEqual([PHOTO, ...keys("aoife", 2)]);
+  });
+});
+
 describe("taking one down", () => {
   it("is for its author and the site's team, and takes the picture", async () => {
     const h = harness();

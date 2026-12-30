@@ -17,8 +17,8 @@ export interface Scene {
 
 export interface SceneOptions {
   canvas: HTMLCanvasElement;
-  /** One picture and no movement, for a reader who asks for less motion. */
-  still: boolean;
+  /** The device cannot keep up, so the picture has stopped as if it were paused. */
+  onStopped: () => void;
   /** The first picture is on the canvas. */
   onReady: () => void;
 }
@@ -60,7 +60,7 @@ export const GLINTS = /* glsl */ `
 float hash1(vec2 p){ p = fract(p * vec2(0.1031, 0.1137)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float glints(vec3 N, vec3 V, vec3 sun, float mss, vec2 at){
   vec3 H = normalize(V + sun); vec2 off = H.xz / max(H.y, 0.05) - N.xz / max(N.y, 0.05);
-  float like = 0.5 * exp(-dot(off, off) / (mss * 3.2 + 0.0004)), sum = 0.0; if (like < 0.002) return 0.0;
+  float like = 0.30 * exp(-dot(off, off) / (mss * 2.6 + 0.0004)), sum = 0.0; if (like < 0.002) return 0.0;
   for (int k = 0; k < 2; k++) {
     vec2 g = at * vec2(300.0, 560.0) * (k == 0 ? 1.0 : 0.61) + float(k) * 17.3, id = floor(g);
     float h = hash1(id), t = uTime * (3.0 + 3.0 * h) + h * 40.0, n = floor(t);
@@ -144,13 +144,13 @@ const LADDER = [
 ];
 export function clock({
   canvas,
-  still,
+  onStopped,
   ready,
   size,
   step,
 }: {
   canvas: HTMLCanvasElement;
-  still: boolean;
+  onStopped: () => void;
   ready: () => boolean;
   size: (lines: number) => boolean;
   step: (dt: number) => void;
@@ -162,24 +162,31 @@ export function clock({
     last = 0,
     frame = 0,
     visible = true,
-    held = false,
+    paused = false,
     due = true;
   if (software(canvas)) {
-    still = true;
+    paused = true;
+    onStopped();
     rung = LADDER.length - 1;
   }
   const eye = new IntersectionObserver((e) => {
     visible = e[e.length - 1].isIntersecting;
   });
   eye.observe(canvas);
+  const stop = () => {
+    paused = true;
+    seen = slow = stuck = 0;
+    onStopped();
+  };
   const tick = (now: number) => {
     frame = requestAnimationFrame(tick);
-    if (!ready() || !visible || held || document.hidden) {
+    if (!ready() || !visible || document.hidden) {
       last = now;
       return;
     }
     const { lines, every } = LADDER[rung];
-    if (still) {
+    if (paused) {
+      last = now;
       if (size(lines) || due) {
         due = false;
         step(0.04);
@@ -189,19 +196,20 @@ export function clock({
     const gap = now - last;
     if (gap < every - 4) return;
     stuck = gap > 400 && last ? stuck + 1 : 0;
-    if (stuck === 3 || (stuck && gap > 1500)) still = true;
+    if (stuck === 3 || (stuck && gap > 1500)) stop();
     if (gap < 500) {
       seen++;
       if (gap > Math.max(95, every * 1.6)) slow++;
       if (seen === 30) {
         if (slow > 14) {
           if (rung < LADDER.length - 1) rung++;
-          else still = true;
+          else stop();
         }
         seen = slow = 0;
       }
     }
     last = now;
+    due = false;
     size(lines);
     step(clamp(gap / 1000, 0.001, 0.25));
   };
@@ -210,8 +218,9 @@ export function clock({
     draw() {
       due = true;
     },
+    /** Stop the water where it is, or let it go on. A new hour is still drawn, once. */
     rest(on: boolean) {
-      held = on;
+      paused = on;
     },
     stop() {
       cancelAnimationFrame(frame);

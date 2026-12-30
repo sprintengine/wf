@@ -450,7 +450,7 @@ const box = (g: Box) => new THREE.Vector4(g.x, -g.y, g.half, g.n);
 
 export async function beach({
   canvas,
-  still,
+  onStopped,
   onReady,
 }: SceneOptions): Promise<Scene> {
   const loader = new THREE.TextureLoader();
@@ -975,7 +975,7 @@ export async function beach({
   }
   const frames = clock({
     canvas,
-    still,
+    onStopped,
     ready: () => cond !== null && !warming,
     size,
     step,

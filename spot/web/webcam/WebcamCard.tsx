@@ -43,7 +43,7 @@ export function WebcamCard({
   const picture = { webcam, conditions, wind, when, onFail };
   return (
     <figure className={s.root()} data-webcam>
-      <WebcamPicture {...picture} held={large} />
+      <WebcamPicture {...picture} held={large} beside />
       <Pressable
         className={s.open()}
         aria-label={`See ${webcam.title} larger`}

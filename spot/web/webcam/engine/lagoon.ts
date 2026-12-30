@@ -190,7 +190,7 @@ void main(){
 }`;
 export async function lagoon({
   canvas,
-  still,
+  onStopped,
   onReady,
 }: SceneOptions): Promise<Scene> {
   const ph = SPOT.photo,
@@ -423,7 +423,7 @@ export async function lagoon({
   }
   const frames = clock({
     canvas,
-    still,
+    onStopped,
     ready: () => ready,
     size,
     step,

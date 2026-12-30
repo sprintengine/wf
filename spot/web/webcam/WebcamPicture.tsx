@@ -3,8 +3,9 @@
  * arrow and what the picture is. The engine is fetched and started once the
  * picture is in sight, so the forecast comes first.
  */
+import { Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Force5, Tag } from "../../../ui";
+import { Force5, Pressable, Tag } from "../../../ui";
 import { tv } from "../../../ui/tv";
 import { stillWanted } from "../report/opening";
 import { useHeights, useSpeed } from "../report/said";
@@ -23,8 +24,17 @@ const styles = tv({
     said: "ml-auto flex flex-col items-end gap-1",
     wind: "h-7 gap-1.5 pr-2.5 pl-1.5 tabular-nums",
     label: "h-7 px-2.5",
+    // Over the card's own press target, with a thumb's 44px round it.
+    play: [
+      "absolute top-2 z-1 grid size-control-sm place-items-center rounded-full bg-glass text-ink backdrop-blur-glass",
+      "reduced-transparency:bg-solid reduced-transparency:backdrop-filter-none",
+      "pointer-coarse:before:absolute pointer-coarse:before:-inset-1.5",
+    ],
   },
-  variants: { drawn: { true: { canvas: "opacity-100" } } },
+  variants: {
+    drawn: { true: { canvas: "opacity-100" } },
+    beside: { true: { play: "right-12" }, false: { play: "right-2" } },
+  },
 });
 
 export interface WebcamWind {
@@ -62,6 +72,7 @@ export function WebcamPicture({
   wind,
   when,
   held = false,
+  beside = false,
   onFail,
 }: {
   webcam: Webcam;
@@ -71,12 +82,16 @@ export function WebcamPicture({
   when: string;
   /** Hold the picture still, as while a larger one is open over it. */
   held?: boolean;
+  /** Another mark is in the top right corner, so play and pause stands beside it. */
+  beside?: boolean;
   /** This browser cannot draw it. */
   onFail: () => void;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [scene, setScene] = useState<Scene | null>(null);
   const [drawn, setDrawn] = useState(false);
+  // A reader who asks for less motion starts with it paused.
+  const [playing, setPlaying] = useState(() => !stillWanted());
   const failed = useRef(onFail);
   useEffect(() => {
     failed.current = onFail;
@@ -93,7 +108,9 @@ export function WebcamPicture({
         if (!current) return;
         const made = await engine({
           canvas: element,
-          still: stillWanted(),
+          onStopped: () => {
+            if (current) setPlaying(false);
+          },
           onReady: () => {
             if (current) setDrawn(true);
           },
@@ -126,8 +143,8 @@ export function WebcamPicture({
     scene?.set(JSON.parse(key) as Conditions);
   }, [scene, key]);
   useEffect(() => {
-    scene?.rest(held);
-  }, [scene, held]);
+    scene?.rest(held || !playing);
+  }, [scene, held, playing]);
 
   const speed = useSpeed();
   const gust = speed.gust(wind.kn, wind.gust);
@@ -136,7 +153,7 @@ export function WebcamPicture({
   const { beach } = conditions,
     parts = [...conditions.swells, conditions.chop ?? []].flat(),
     main = parts.sort((a, b) => b.h - a.h)[0];
-  const s = styles({ drawn });
+  const s = styles({ drawn, beside });
   return (
     <div className={s.root()} data-webcam-picture data-drawn={drawn}>
       <canvas
@@ -145,6 +162,21 @@ export function WebcamPicture({
         role="img"
         aria-label={webcam.alt}
       />
+      {drawn && (
+        <Pressable
+          className={s.play()}
+          aria-label={playing ? "Pause the webcam" : "Play the webcam"}
+          title={playing ? "Pause" : "Play"}
+          onClick={() => setPlaying(!playing)}
+          data-webcam-play
+        >
+          {playing ? (
+            <Pause size={16} aria-hidden="true" />
+          ) : (
+            <Play size={16} aria-hidden="true" />
+          )}
+        </Pressable>
+      )}
       <div className={s.foot()}>
         <Tag tone="glass" className={s.label()} data-webcam-label>
           <span>

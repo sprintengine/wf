@@ -2416,3 +2416,23 @@ or less anonymous?" Nobody is asked for a real name. A new member starts under
 the username they chose, or under a made-up one such as "Rider 4821", and their
 circle is an initial. The name and the photo that come with a Google or an
 Apple sign-in are never shown, or read.
+
+**2026-12-30 — The finder's map has a time picker for its one day.** The owner,
+of the coloured pill of hours over the map: "it's not the full width and it's
+not optimally using the space". Then: "we don't really need a forecast here as
+well because we've got it on the left-hand side … All we really need here is a
+time picker". It replaces the finder's strip of hours of 2026-11-14 and the
+wind along it; the full chart keeps its strip (`src/TimeStrip.tsx`).
+
+- **One day, first light to last** (`src/DayScrub.tsx`), the day the list
+  shows. A thumb with the hour on it is dragged along a plain track; the hours
+  gone are fainter, and now is the red line. It follows the finger and comes to
+  rest on an hour the forecast has.
+- **A solid bar the width of the map, on its bottom edge,** in the page's own
+  ground. Not a shade fading up over the map: the map's colours are the wind,
+  and a shade over them changes what they say.
+- **No forecast in it.** The wind by the hour is on the cards.
+- **The legend stays, beside the list,** over the fields' button at the right.
+  On a phone's map it is still there for a moment and goes.
+- **On a phone's map the day and its steps are over the hours,** the list's head
+  being off the screen.

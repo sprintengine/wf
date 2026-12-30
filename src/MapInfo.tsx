@@ -695,10 +695,10 @@ function StarsPart({
           It is dark. We don&rsquo;t give stars at night.
         </Key>
         {starsFrom.model === BLEND_MODEL ? (
-          <Key mark={<StarGlyph size={22} />} name="Your forecast: Blend">
-            Your stars use an average of all the forecasts. The more accurate
-            ones count for more. The map can only show one forecast at a time,
-            so the Spot finder&rsquo;s map shows HARMONIE.
+          <Key mark={<StarGlyph size={22} />} name="Your forecast: Force 5">
+            Your stars use our own model, an average of all the forecasts. The
+            more accurate ones count for more. The map can only show one
+            forecast at a time, so the Spot finder&rsquo;s map shows HARMONIE.
           </Key>
         ) : (
           <Key mark={<StarGlyph size={22} />} name={`Your forecast: ${model}`}>
@@ -833,6 +833,13 @@ function BlendPart({
         more.
       </p>
       <BlendFigure />
+      <h4>Force 5, our own model</h4>
+      <p>
+        The thick line is Force 5, our own wind and wave model. It takes the
+        weather services&rsquo; forecasts and works out one from them. For the
+        wind, the ones that have been more accurate in Ireland count for more.
+        You can choose it for your stars in Settings.
+      </p>
       <h4>
         The models <small>your stars use the underlined one</small>
       </h4>
@@ -964,6 +971,11 @@ function AboutPart() {
           A free wind, wave and tide forecast for wing foiling in Ireland.
         </p>
       </div>
+      <p>
+        It includes Force 5, the wind and wave model we built. Force 5 works out
+        one forecast from those of several weather services. We also work out
+        how deep the water is, from the tide and our own map of the seabed.
+      </p>
       <p>
         Pick a spot to see how good the wind will be over the next two weeks.
         This is a forecast, so always look at the water and check the warnings

@@ -65,12 +65,12 @@ describe("the one model the stars come from", () => {
 describe("the blend as a choice", () => {
   it("is offered after the models, and hands over to nothing", () => {
     expect(STARS_CHOICES).toEqual([...STARS_MODELS, "blend"]);
-    expect(modelName(BLEND_MODEL)).toBe("Blend");
+    expect(modelName(BLEND_MODEL)).toBe("Force 5");
     expect(starsFromAt({ model: "blend" })).toEqual({
       model: "blend",
       then: "blend",
     });
-    expect(leadText(starsFromAt({ model: "blend" }))).toBe("Blend");
+    expect(leadText(starsFromAt({ model: "blend" }))).toBe("Force 5");
     // Worked out from every model it blends.
     expect(leadModels(starsFromAt({ model: "blend" }))).toEqual(STARS_MODELS);
     expect(leadModels(DEFAULT_STARS_FROM)).toEqual(["harmonie", "ecmwf"]);

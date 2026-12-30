@@ -809,7 +809,7 @@ test("a rider on the blend has the lights rated from it, and the chart draws its
     timeout: 30000,
   });
   const lightsBefore = await lightRatings(page);
-  await pickModel(page, "Blend");
+  await pickModel(page, "Force 5");
   // Every light rated again, from the blend of the models' own squares.
   await expect(page.locator(".spot-marker.pending")).toHaveCount(0, {
     timeout: 30000,
@@ -847,7 +847,7 @@ test("one model to pick and no fallback to set, and a blend of the rider's own t
     panel
       .getByRole("combobox", { name: "Model", exact: true })
       .locator("option"),
-  ).toHaveText(["HARMONIE", "ICON-EU", "ECMWF", "GFS", "Blend"]);
+  ).toHaveText(["HARMONIE", "ICON-EU", "ECMWF", "GFS", "Force 5"]);
   // A blend of the rider's own (the spot page draws it): GFS and ICON-EU
   // left out.
   for (const id of ["gfs", "icon-eu"]) {

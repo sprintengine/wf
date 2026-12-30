@@ -161,9 +161,9 @@ export function RiderSwitch({
           <p className={s.note()}>
             {model === BLEND_MODEL ? (
               <>
-                The wind and the stars are an average of all the forecast
-                models. The more accurate ones count for more. The map shows{" "}
-                {modelName(DEFAULT_MODEL)}.
+                Force 5 is our own model. The wind and the stars are an average
+                of all the forecasts, and the more accurate ones count for more.
+                The map shows {modelName(DEFAULT_MODEL)}.
               </>
             ) : (
               <>

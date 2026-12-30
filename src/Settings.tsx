@@ -35,6 +35,7 @@ import { modelEntry, waveModels } from "../force5/src/catalog";
 import { WAVE_BLEND, waveLeadOrder } from "../force5/src/waves";
 import {
   BLEND_MODEL,
+  FORCE5,
   DEFAULT_MODEL,
   FALLBACK_MODEL,
   STARS_CHOICES,
@@ -676,7 +677,7 @@ function ForecastPart({
   ) as Record<string, string>;
   const waves = {
     [FINEST_WAVES]: "Most detailed",
-    [WAVE_BLEND]: "Blend",
+    [WAVE_BLEND]: FORCE5,
     ...Object.fromEntries(waveChoices().map((entry) => [entry.id, entry.name])),
   } as Record<string, string>;
   return (
@@ -697,7 +698,7 @@ function ForecastPart({
           name="Model"
           note={
             draft.model === BLEND_MODEL
-              ? `An average of all the forecast models. The map shows ${modelName(DEFAULT_MODEL)}.`
+              ? `Our own model: an average of all the forecasts. The map shows ${modelName(DEFAULT_MODEL)}.`
               : draft.model === FALLBACK_MODEL
                 ? `${modelEntry(draft.model)?.detail}.`
                 : `${modelEntry(draft.model)?.detail}, then ${modelName(FALLBACK_MODEL)} for later days.`
@@ -718,7 +719,7 @@ function ForecastPart({
           name="Wave model"
           note={
             draft.waveModel === WAVE_BLEND
-              ? "The middle value of all the wave forecasts."
+              ? "Our own model: the middle value of all the wave forecasts."
               : draft.waveModel
                 ? `${modelEntry(draft.waveModel)?.detail}, then another model for later days.`
                 : "We pick the most detailed wave forecast for each day."

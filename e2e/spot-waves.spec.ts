@@ -114,7 +114,7 @@ test("the week is a Wind section and a Waves section, on one clock", async ({
   ).toBeTruthy();
   await page.locator('[data-disclosure="key"] summary').click();
   const legend = page.locator("[data-wave-models-legend]");
-  for (const name of ["Met Office", "MI SWAN", "GFS-Wave", "ECMWF", "Blend"])
+  for (const name of ["Met Office", "MI SWAN", "GFS-Wave", "ECMWF", "Force 5"])
     await expect(legend).toContainText(name);
   expect(errors).toEqual([]);
 });
@@ -216,7 +216,7 @@ test("with no wave blend published, each model's line and the leading model alon
   ).toBeGreaterThan(40);
   await page.locator('[data-disclosure="key"] summary').click();
   await expect(page.locator("[data-wave-models-legend]")).not.toContainText(
-    "Blend",
+    "Force 5",
   );
   expect(errors).toEqual([]);
 });
@@ -261,7 +261,7 @@ test("a rider who picks the blends in Settings reads the wind and the waves from
   const settings = page.getByRole("dialog", { name: "Settings" });
   await settings
     .getByRole("combobox", { name: "Model", exact: true })
-    .selectOption({ label: "Blend" });
+    .selectOption({ label: "Force 5" });
   await expect(settings.locator("[data-model-detail]")).toContainText(
     "The map shows HARMONIE",
   );

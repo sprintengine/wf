@@ -87,10 +87,17 @@ export const STARS_CHOICES: readonly string[] = [...STARS_MODELS, BLEND_MODEL];
 export const isStarsChoice = (id: unknown): id is string =>
   isStarsModel(id) || id === BLEND_MODEL;
 
-/** The model's name as the site prints it: "HARMONIE", "ECMWF", "GFS", "Blend". */
+/**
+ * Our own forecast, as the site names it: every model we use worked out
+ * together. The pickers and keys give it as one more model beside HARMONIE
+ * and the rest. The code calls it the blend.
+ */
+export const FORCE5 = "Force 5";
+
+/** The model's name as the site prints it: "HARMONIE", "ECMWF", "GFS", "Force 5". */
 export const modelName = (id: string): string =>
   id === BLEND_MODEL
-    ? "Blend"
+    ? FORCE5
     : (MODEL_CATALOG.find((entry) => entry.id === id)?.name ??
       id.toUpperCase());
 
@@ -151,7 +158,9 @@ export function pickModel(
 export function parseStarsChoice(value: unknown): StarsChoice | undefined {
   if (!value || typeof value !== "object") return undefined;
   const model = (value as Record<string, unknown>).model;
-  return isStarsChoice(model) && model !== DEFAULT_MODEL ? { model } : undefined;
+  return isStarsChoice(model) && model !== DEFAULT_MODEL
+    ? { model }
+    : undefined;
 }
 
 /** Whether a choice is the default: HARMONIE. */

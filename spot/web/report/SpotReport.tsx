@@ -27,6 +27,7 @@ import {
 import { faintRose, loupeRose, roseScale } from "../../../force5/src/focus";
 import {
   BLEND_MODEL,
+  FORCE5,
   STARS_MODELS,
   chosenModel,
   modelName,
@@ -1712,7 +1713,7 @@ const waveHue = (id: string) =>
 /** A wave model's name, as Settings and the layers list give it. */
 const waveModelName = (id: string) =>
   id === WAVE_BLEND
-    ? "Blend"
+    ? FORCE5
     : (modelEntry(id)?.name ?? (id === "ibi-wave" ? "Copernicus IBI" : id));
 
 /** Whether the page is laid out for a desktop (the theme's `wide`), kept current. */
@@ -3527,7 +3528,7 @@ function Graph({
                   })()}
                   data-model-key="blend"
                 >
-                  Blend
+                  {FORCE5}
                 </KeyItem>
               )}
               {ROW.blend && models.length > 1 && (
@@ -3610,7 +3611,7 @@ function Graph({
                     }
                     data-model-key="blend"
                   >
-                    Blend
+                    {FORCE5}
                   </KeyItem>
                 )}
                 {waves.lines.length > 1 && (

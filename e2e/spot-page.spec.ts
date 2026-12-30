@@ -1448,7 +1448,7 @@ test.describe("on the graph", () => {
     // The model the rider reads, the blend first: HARMONIE unless they chose.
     const models = tabs.getByRole("group", { name: "Model" });
     await expect(models.getByRole("button")).toHaveText([
-      "Blend",
+      "Force 5",
       "HARMONIE",
       "ICON-EU",
       "ECMWF",
@@ -1723,7 +1723,7 @@ test.describe("on the graph", () => {
       .locator('[data-graph-tabs="wind"]')
       .getByRole("group", { name: "Model" });
     const moving = barsOver(page, 1500);
-    await models.getByRole("button", { name: "Blend" }).click();
+    await models.getByRole("button", { name: "Force 5" }).click();
     const blend = eased(await moving, inView);
     expect(blend.widths[1]).toBeGreaterThan(blend.widths[0]);
     expect(blend.shared).toBeGreaterThan(20);
@@ -1764,7 +1764,7 @@ test.describe("on the graph", () => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.waitForTimeout(600);
     const still = barsOver(page, 1500);
-    await models.getByRole("button", { name: "Blend" }).click();
+    await models.getByRole("button", { name: "Force 5" }).click();
     const atOnce = eased(await still, inView);
     expect(atOnce.widths[1]).toBeGreaterThan(atOnce.widths[0]);
     expect(atOnce.grew).toBeGreaterThan(5);
@@ -1887,7 +1887,7 @@ test.describe("on the graph", () => {
       );
       await sheet
         .getByRole("combobox", { name: "Model", exact: true })
-        .selectOption({ label: "Blend" });
+        .selectOption({ label: "Force 5" });
       await sheet.getByRole("button", { name: "Close" }).click();
       const at = await lines;
       // The blend's hours start earlier: the graph is wider, the playhead on

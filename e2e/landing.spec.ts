@@ -46,6 +46,15 @@ test.describe("the landing page", () => {
     expect(errors).toEqual([]);
   });
 
+  test("Force 5 links to what it is, on the stars page", async ({ page }) => {
+    await page.goto("/?welcome");
+    await page.getByRole("link", { name: "Force 5", exact: true }).click();
+    await expect(page).toHaveURL(/\/stars#force-5$/);
+    await expect(
+      page.getByRole("heading", { name: "Force 5, our own model" }),
+    ).toBeInViewport();
+  });
+
   test("its pictures of the site are all there", async ({ page }) => {
     await page.goto("/?welcome");
     // Scrolled to its foot, so the pictures further down are asked for.

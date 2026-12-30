@@ -125,6 +125,14 @@ export default function StarsPage() {
     </Link>
   );
 
+  // The page is drawn after the browser has looked for the part a link names
+  // (/stars#force-5), so it is brought into view here.
+  useEffect(() => {
+    const part = window.location.hash.slice(1);
+    const heading = part ? document.getElementById(part) : null;
+    (heading?.closest("section") ?? heading)?.scrollIntoView();
+  }, []);
+
   // Back to the spot the reader came from, or to the chart as it opens: the
   // worked example's place is not one to send them to.
   return (
@@ -200,12 +208,27 @@ export default function StarsPage() {
               {leadText(starsFromAt(rider.starsFrom))}
             </b>
             . You can choose another model at the top of this page or in{" "}
-            {settings}. If you choose Blend, your stars use an average of all
-            the models.
+            {settings}.
           </p>
           <p className={s.p()}>
             We also show you what the other models say. When they all agree, you
             can trust the forecast more. They don&rsquo;t change your stars.
+          </p>
+        </section>
+
+        <section className={s.section()} aria-labelledby="force-5">
+          <Heading id="force-5">Force 5, our own model</Heading>
+          <p className={s.p()}>
+            Force 5 is the wind and wave model we built for this site. It takes
+            the forecasts from all the weather services we use and works out one
+            forecast from them. For the wind, the ones that have been more
+            accurate in Ireland count for more. If you choose Force 5, your
+            stars use it too.
+          </p>
+          <p className={s.p()}>
+            We also work out how deep the water is at each hour, from the tide
+            and our own map of the seabed and beaches. We made that map from
+            depth surveys and satellite images.
           </p>
         </section>
 

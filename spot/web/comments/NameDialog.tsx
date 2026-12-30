@@ -1,6 +1,6 @@
 /**
- * The nickname a member's comments carry, seen and changed here, with the way
- * to sign out.
+ * The nickname a member's comments and shared sessions carry, seen and changed
+ * here, with the way to sign out.
  */
 import { useEffect, useId, useState } from "react";
 import type { SiteAuth } from "../../../shared/web/auth";
@@ -18,11 +18,14 @@ const said = (reason: unknown) =>
 export function NameDialog({
   open,
   auth,
+  hint = "Shown beside your comments",
   onSaved,
   onClose,
 }: {
   open: boolean;
   auth: SiteAuth;
+  /** Where the name is shown. */
+  hint?: string;
   onSaved: () => void;
   onClose: () => void;
 }) {
@@ -98,7 +101,7 @@ export function NameDialog({
     >
       <Field
         label="Nickname"
-        hint="Shown beside your comments"
+        hint={hint}
         htmlFor={id}
         error={error ?? undefined}
       >

@@ -379,8 +379,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      # The marketplace, the community, the comments on the spot pages and lost
-      # and found are off
+      # The marketplace, the community, the comments on the spot pages, lost
+      # and found and the sessions shared on the map are off
       # until their variables are set ("Switching on the community and the
       # marketplace", docs/RELEASES.md).
       # Everything here ends up in the public JavaScript: no secret belongs.
@@ -390,10 +390,11 @@ jobs:
           VITE_FEATURE_COMMUNITY: ${{ vars.VITE_FEATURE_COMMUNITY }}
           VITE_FEATURE_COMMENTS: ${{ vars.VITE_FEATURE_COMMENTS }}
           VITE_FEATURE_LOST_FOUND: ${{ vars.VITE_FEATURE_LOST_FOUND }}
+          VITE_FEATURE_SESSIONS: ${{ vars.VITE_FEATURE_SESSIONS }}
           VITE_CLERK_PUBLISHABLE_KEY: ${{ vars.VITE_CLERK_PUBLISHABLE_KEY }}
           VITE_MARKET_API_URL: ${{ vars.VITE_MARKET_API_URL }}
         run: |
-          case "$VITE_FEATURE_MARKET$VITE_FEATURE_COMMUNITY$VITE_FEATURE_COMMENTS$VITE_FEATURE_LOST_FOUND" in *1*)
+          case "$VITE_FEATURE_MARKET$VITE_FEATURE_COMMUNITY$VITE_FEATURE_COMMENTS$VITE_FEATURE_LOST_FOUND$VITE_FEATURE_SESSIONS" in *1*)
             : "${VITE_CLERK_PUBLISHABLE_KEY:?is needed once a section with accounts is on}"
             : "${VITE_MARKET_API_URL:?is needed once a section with accounts is on}"
           esac

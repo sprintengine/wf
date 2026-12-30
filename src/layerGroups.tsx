@@ -35,6 +35,8 @@ export const LAYER_DEFAULTS: {
   wind: WindLayers;
   layers: ChartLayers;
   satellite: SatelliteOption;
+  /** The sessions riders have shared (src/SharedSessions.tsx). */
+  sessions: boolean;
   focusStyle: FocusStyle;
 } = {
   wind: DEFAULT_WIND,
@@ -56,6 +58,7 @@ export const LAYER_DEFAULTS: {
     live: false,
   },
   satellite: "off",
+  sessions: true,
   focusStyle: "off",
 };
 

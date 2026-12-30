@@ -3,7 +3,8 @@
  *
  * Each is off unless its variable is "1" at build time: VITE_FEATURE_GUST,
  * VITE_FEATURE_MARKET, VITE_FEATURE_COMMUNITY, VITE_FEATURE_COMMENTS (the
- * comments on the spot pages), VITE_FEATURE_LOST_FOUND. Off, a section leaves the site
+ * comments on the spot pages), VITE_FEATURE_LOST_FOUND, VITE_FEATURE_SESSIONS
+ * (sessions shared on the map). Off, a section leaves the site
  * menu, its paths send the reader on to the map at `/` (src/main.tsx), and
  * Gust never appears. The API has the same
  * switches without the VITE_ (market/api/src/env.ts), so a section that is
@@ -15,6 +16,7 @@ export interface SiteFeatures {
   community: boolean;
   comments: boolean;
   lostFound: boolean;
+  sessions: boolean;
 }
 
 const on = (value: string | undefined) => value === "1";
@@ -25,4 +27,5 @@ export const FEATURES: Readonly<SiteFeatures> = {
   community: on(import.meta.env.VITE_FEATURE_COMMUNITY),
   comments: on(import.meta.env.VITE_FEATURE_COMMENTS),
   lostFound: on(import.meta.env.VITE_FEATURE_LOST_FOUND),
+  sessions: on(import.meta.env.VITE_FEATURE_SESSIONS),
 };

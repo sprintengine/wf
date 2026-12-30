@@ -14,6 +14,7 @@ COPY companion/ ./companion/
 COPY alerts/ ./alerts/
 COPY comments/ ./comments/
 COPY lostfound/ ./lostfound/
+COPY sessions/ ./sessions/
 # The MCP server reuses the map's unit and sunrise maths, its shore rule and
 # star ratings, the winds a shore wants, the weather-code table, and the gust
 # factor, feels-like and thunder helpers; Gust (the companion) the star
@@ -54,6 +55,7 @@ COPY companion/api/migrations ./companion/api/migrations
 COPY alerts/api/migrations ./alerts/api/migrations
 COPY comments/api/migrations ./comments/api/migrations
 COPY lostfound/api/migrations ./lostfound/api/migrations
+COPY sessions/api/migrations ./sessions/api/migrations
 USER 10001:10001
 EXPOSE 8787
 # Only used with MARKET_STORAGE=local; mount a volume here.

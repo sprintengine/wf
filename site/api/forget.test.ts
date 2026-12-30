@@ -14,6 +14,8 @@ import {
   COMMUNITY_MIGRATIONS_DIR,
   LOST_FOUND_LEDGER,
   LOST_FOUND_MIGRATIONS_DIR,
+  SESSIONS_LEDGER,
+  SESSIONS_MIGRATIONS_DIR,
   migrate,
 } from "../../market/api/src/db";
 import { newId } from "../../market/api/src/ids";
@@ -26,6 +28,9 @@ import { pgCommentsRepo } from "../../comments/api/repo-pg";
 import type { LostFoundRepo } from "../../lostfound/api/repo";
 import { memoryLostFoundRepo } from "../../lostfound/api/repo-memory";
 import { pgLostFoundRepo } from "../../lostfound/api/repo-pg";
+import type { SessionsRepo } from "../../sessions/api/repo";
+import { memorySessionsRepo } from "../../sessions/api/repo-memory";
+import { pgSessionsRepo } from "../../sessions/api/repo-pg";
 import { devIdentity } from "./identity";
 import { memoryUsersRepo } from "./repo-memory";
 import { pgUsersRepo } from "./repo-pg";
@@ -39,6 +44,7 @@ interface Backend extends Pick<AppDeps, "repo" | "community" | "comments"> {
   /** The words of a spot comment in the store, a removed one's too. */
   storedComment(id: string): Promise<string | null>;
   lostFound: LostFoundRepo;
+  sessions: SessionsRepo;
 }
 
 /** The comments of one spot. */
@@ -70,6 +76,7 @@ function contract(name: string, make: () => Promise<Backend>) {
       const app = createApp({
         ...backend,
         lostFound: { repo: backend.lostFound },
+        sessions: { repo: backend.sessions },
         people: {
           users: backend.users,
           identity: devIdentity(),
@@ -201,6 +208,30 @@ function contract(name: string, make: () => Promise<Backend>) {
         photoKey: foundKey,
         authorId: "dev_aoife",
       });
+      const longAgo = new Date(0);
+      await backend.sessions.add(
+        {
+          id: newId(),
+          userId: "dev_aoife",
+          day: "2026-10-18",
+          km: 12,
+          minutes: 60,
+          topKnots: 20,
+          at: [-6.13, 53.35],
+          lines: [
+            {
+              band: 1,
+              points: [
+                [-6.13, 53.35],
+                [-6.12, 53.36],
+              ],
+            },
+          ],
+        },
+        longAgo,
+        3,
+      );
+      expect(await backend.sessions.list(longAgo, 9)).toHaveLength(1);
       const followers = async () =>
         (await call("GET", "/community/channels")).body.channels.find(
           (c: { slug: string }) => c.slug === "wings",
@@ -218,6 +249,7 @@ function contract(name: string, make: () => Promise<Backend>) {
       expect(await members()).toBe(before - 1);
       expect(await followers()).toBe(0);
       expect(await backend.lostFound.byAuthor("dev_aoife")).toEqual([]);
+      expect(await backend.sessions.list(longAgo, 9)).toEqual([]);
       expect((await call("GET", "/community/members/aoife-k")).status).toBe(
         404,
       );
@@ -349,6 +381,7 @@ contract("memory repos", async () => {
     repo: memoryRepo(users),
     community: memoryCommunityRepo(users),
     lostFound: memoryLostFoundRepo(users),
+    sessions: memorySessionsRepo(users),
   };
 });
 
@@ -374,6 +407,7 @@ describe.skipIf(!url)("on Postgres", () => {
     await migrate(sql, COMMUNITY_MIGRATIONS_DIR, COMMUNITY_LEDGER);
     await migrate(sql, COMMENTS_MIGRATIONS_DIR, COMMENTS_LEDGER);
     await migrate(sql, LOST_FOUND_MIGRATIONS_DIR, LOST_FOUND_LEDGER);
+    await migrate(sql, SESSIONS_MIGRATIONS_DIR, SESSIONS_LEDGER);
     return {
       comments: { repo: pgCommentsRepo(sql), limiter: { take: () => {} } },
       storedComment: async (id) => {
@@ -386,6 +420,7 @@ describe.skipIf(!url)("on Postgres", () => {
       repo: pgRepo(sql),
       community: pgCommunityRepo(sql),
       lostFound: pgLostFoundRepo(sql),
+      sessions: pgSessionsRepo(sql),
     };
   });
 });

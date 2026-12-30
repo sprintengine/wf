@@ -223,6 +223,14 @@ somebody gives is sent only to the one person they agreed to share it with, and
 a report is deleted, with the answers to it, when it is taken down or after 180
 days.
 
+With `FEATURE_SESSIONS=1` it serves the sessions riders share on the map under
+`/api/sessions` ([`sessions/api/router.ts`](../sessions/api/router.ts) lists the
+routes), in tables of their own (`shared_sessions`, `shared_session_flags`,
+ledger `sessions_migrations`). A rider shares one at `/track` in a site built
+with `VITE_FEATURE_SESSIONS=1`, and it is on the map for 24 hours, then deleted.
+The watch's file is never sent: the page sends the line with its ends cut off,
+the day, and the distance, time and top speed.
+
 Photo flow: the browser resizes, calls `POST /uploads`, `PUT`s the bytes to
 the returned URL, then includes `{ key, width, height }` in the listing. The
 API only accepts keys it issued to that user (`market/<userId>/…`). Photos

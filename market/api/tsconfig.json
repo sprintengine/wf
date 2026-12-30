@@ -30,7 +30,9 @@
     "../../comments/api",
     "../../comments/shared",
     "../../lostfound/api",
-    "../../lostfound/shared"
+    "../../lostfound/shared",
+    "../../sessions/api",
+    "../../sessions/shared"
   ],
   "exclude": [
     "src/**/*.test.ts",
@@ -42,6 +44,7 @@
     "../../alerts/**/*.test.ts",
     "../../comments/**/*.test.ts",
     "../../lostfound/**/*.test.ts",
+    "../../sessions/**/*.test.ts",
     "../../alerts/api/testing.ts",
     "../../mcp/api/testing.ts"
   ]

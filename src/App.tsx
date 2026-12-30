@@ -174,7 +174,6 @@ import {
 import { openingMapModel, takeEarly } from "../force5/src/boot";
 import {
   CHART_MODELS,
-  CHART_MODEL_NAMES,
   FINDER_MODEL,
   isChartModel,
   type ChartModel,
@@ -1273,7 +1272,7 @@ export default function App() {
       if (!controller.signal.aborted) {
         console.error(e);
         setModelError(
-          `We couldn’t load the ${MODELS.find((m) => m.id === id)?.name} forecast, so you are still seeing ${manifest.modelName}. Try again in a few minutes.`,
+          `We couldn’t load the ${modelName(id)} forecast, so you are still seeing ${manifest.modelName}. Try again in a few minutes.`,
         );
         failed?.(manifest.model);
       }
@@ -1283,14 +1282,17 @@ export default function App() {
   };
   /** The model last picked in the chart's Layers, while it may be loading. */
   const chartPick = useRef<string | null>(null);
-  /** The chart's own model, picked in its Layers sheet; the stars keep the rider's. */
-  const setChartModel = (id: ChartModel) =>
+  /** A choice of the chart's own, over whatever the preferences are by then. */
+  const keepChart = (
+    choice: Partial<Pick<Prefs, "chartModel" | "chartWaveModel">>,
+  ) =>
     setPrefs((was) => {
-      if (was.chartModel === id) return was;
-      const next = { ...was, chartModel: id };
+      const next = { ...was, ...choice };
       savePrefs(next);
       return next;
     });
+  /** The chart's own model, picked in its Layers sheet; the stars keep the rider's. */
+  const setChartModel = (id: ChartModel) => keepChart({ chartModel: id });
   /**
    * The rider picks the chart's model: the chart's from now on, and the map
    * moves to it (at `wanted`, where given). A run that cannot be read leaves
@@ -1306,12 +1308,7 @@ export default function App() {
   };
   /** The wave model the chart's Waves field draws, picked in its Layers. */
   const chooseChartWaveModel = (id: ChartWaveModel) =>
-    setPrefs((was) => {
-      if (was.chartWaveModel === id) return was;
-      const next = { ...was, chartWaveModel: id };
-      savePrefs(next);
-      return next;
-    });
+    keepChart({ chartWaveModel: id });
   // The map draws the page's own model: the chart's on the full chart, ECMWF
   // on the finder. Once per change: a run that cannot be read leaves the map
   // on the one it had and says so.
@@ -2495,9 +2492,7 @@ export default function App() {
   /** The model drawn in its place, by name, once it is drawn or on its way. */
   const handoverName =
     beyondMap && (handing || handoverDue)
-      ? (handing?.modelName ??
-        MODELS.find((m) => m.id === handoverId)?.name ??
-        null)
+      ? (handing?.modelName ?? (handoverId && modelName(handoverId)))
       : null;
   /**
    * When the hand-over starts (or, before the reader's run, when it stops):
@@ -2664,20 +2659,19 @@ export default function App() {
   const instead =
     CHART_MODELS.find(
       (id) =>
-        id !== (mapRun ?? manifest)?.model &&
+        id !== mapRun?.model &&
         models.some((model) => model.id === id && model.available),
     ) ?? null;
   const expiredStatus =
     staleness === "expired"
-      ? `The ${(mapRun ?? manifest)?.modelName ?? "wind"} forecast is out of date.${instead ? "" : " Try again later."}`
+      ? `The ${mapRun?.modelName ?? "wind"} forecast is out of date.${instead ? "" : " Try again later."}`
       : null;
   const status = pendingModel
-    ? `Loading ${MODELS.find((m) => m.id === pendingModel)?.name}…`
-    : modelError || modelNotice
-      ? modelError || modelNotice
-      : frameError
-        ? frameError
-        : (missingStatus ?? expiredStatus);
+    ? `Loading ${modelName(pendingModel)}…`
+    : modelError ||
+      modelNotice ||
+      frameError ||
+      (missingStatus ?? expiredStatus);
 
   /* ---- the ways between the list and the full chart ---- */
   /**
@@ -3530,7 +3524,7 @@ export default function App() {
                       onClick={() => pickChartModel(instead)}
                       data-instead={instead}
                     >
-                      Use {CHART_MODEL_NAMES[instead]}
+                      Use {modelName(instead)}
                     </Button>
                   )}
                   {meantSpot && status === missingStatus && (
@@ -3640,7 +3634,7 @@ export default function App() {
                     >
                       {CHART_MODELS.map((id) => (
                         <option key={id} value={id}>
-                          {CHART_MODEL_NAMES[id]}
+                          {modelName(id)}
                         </option>
                       ))}
                     </Select>
@@ -3813,7 +3807,7 @@ export default function App() {
           onField={chooseField}
           model={prefs.chartModel}
           onModel={(id) => pickChartModel(id)}
-          starsModel={modelName(chosenModel(rider.starsFrom))}
+          starsModel={chosenModel(rider.starsFrom)}
           starsChoice={choiceName(chosenModel(rider.starsFrom))}
           waveModel={prefs.chartWaveModel}
           onWaveModel={chooseChartWaveModel}

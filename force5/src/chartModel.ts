@@ -20,14 +20,6 @@ export const DEFAULT_CHART_MODEL: ChartModel = "ecmwf";
 /** The model the Spot finder's map draws, whatever the rider's stars are rated from. */
 export const FINDER_MODEL: ChartModel = "ecmwf";
 
-/** The chart's wind models by name, as the spot page names them. */
-export const CHART_MODEL_NAMES: Record<ChartModel, string> = {
-  ecmwf: "ECMWF",
-  harmonie: "HARMONIE",
-  "icon-eu": "ICON-EU",
-  gfs: "GFS",
-};
-
 /** The wave models the chart's Waves field can draw, ECMWF's first. */
 export const CHART_WAVE_MODELS = ["ecmwf-wave", "mi-swan"] as const;
 export type ChartWaveModel = (typeof CHART_WAVE_MODELS)[number];

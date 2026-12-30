@@ -71,14 +71,59 @@ function EventTile() {
   );
 }
 
+/** A sports watch that is recording, drawn plain: no maker's name or screen. */
+function Watch() {
+  return (
+    <svg
+      className="ld-watch"
+      viewBox="0 0 200 320"
+      role="img"
+      aria-label="A round sports watch, recording: 18.9 knots, 30.8 kilometres and 1 hour 13 minutes."
+    >
+      <path
+        className="is-strap"
+        d="M58 84 66 12q1-12 13-12h42q12 0 13 12l8 72zM58 236l8 72q1 12 13 12h42q12 0 13-12l8-72z"
+      />
+      <g className="is-button">
+        <rect x="4" y="112" width="14" height="20" rx="5" />
+        <rect x="0" y="150" width="14" height="20" rx="5" />
+        <rect x="4" y="188" width="14" height="20" rx="5" />
+        <rect x="182" y="112" width="14" height="20" rx="5" />
+        <rect x="182" y="188" width="14" height="20" rx="5" />
+      </g>
+      <circle className="is-case" cx="100" cy="160" r="92" />
+      <circle className="is-bezel" cx="100" cy="160" r="82" />
+      <circle className="is-face" cx="100" cy="160" r="72" />
+      <g textAnchor="middle">
+        <text className="is-small" x="100" y="116">
+          1:13:04
+        </text>
+        <text className="is-speed" x="100" y="171">
+          18.9
+        </text>
+        <text className="is-unit" x="100" y="187">
+          knots
+        </text>
+        <text className="is-small" x="100" y="213">
+          30.8 km
+        </text>
+      </g>
+    </svg>
+  );
+}
+
 function ActivityTile() {
   return (
     <article className="ld-tile is-activity ld-rise">
       <div className="ld-tile-words">
         <h3>Track your activities</h3>
-        <p>See where you went, how fast, and every jibe.</p>
+        <p>
+          Record on your Garmin and open the file here, to see where you went,
+          how fast, and every jibe.
+        </p>
       </div>
       <div className="ld-tile-page">
+        <Watch />
         <Shot
           name="community-activity"
           alt="A rider's activity near Burrow Beach: the route on the chart in the colours of its speeds, and under it the distance, the time, the top speed and the jibes."
@@ -118,7 +163,7 @@ export function Community() {
         </h2>
         <p className="ld-lede ld-rise">
           {FEATURES.events
-            ? "Meet other riders, share your pictures and see how you compare. It’s all free."
+            ? "Meet other riders, share your pictures and see how you compare."
             : "Keep your activities and see how you compare with other riders. It’s all free."}
         </p>
         <div className="ld-tiles">

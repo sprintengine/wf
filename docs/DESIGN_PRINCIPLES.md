@@ -814,8 +814,8 @@ its brand page (`public/logos/`), with no line under it until a press has
 something to say; one-colour marks take the ink, black on light and white on
 dark, as their makers ask. A line under the list says the marks are their
 owners' and that none of them endorses the site. Le Chat is Mistral Vibe since
-Mistral renamed it. Claude waits off the list for Anthropic's approval of its
-mark.
+Mistral renamed it. Claude and Claude Code are listed with a plain sign until
+Anthropic has approved its mark.
 
 **2026-11-03 — The spot finder steps through the days, and after dark opens
 on tomorrow.** The owner, at 19:59 on a November evening: every card's tick

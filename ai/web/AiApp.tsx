@@ -15,7 +15,7 @@
  * thing left to do. The last row copies the address for an app the page does
  * not name. The endpoint is mcp/api/server.ts.
  */
-import { ArrowUpRight, Copy, Link2, MessageSquareText, RotateCcw } from "lucide-react";
+import { ArrowUpRight, Copy, Link2, MessageSquareText, RotateCcw, SquareTerminal } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { SiteMenu } from "../../force5/src/SiteMenu";
 import { CHART_HREF, spotHref } from "../../force5/src/siteNav";
@@ -33,6 +33,7 @@ import {
   mcpUrl,
   pasteLine,
   type Assistant,
+  claudeCodeCommand,
 } from "./install";
 import { startScene } from "./scene";
 
@@ -51,24 +52,18 @@ const styles = tv({
   },
 });
 
-/** A row of the list: an app, or the last, for any other. */
-type Row = Assistant | "other";
-
-/**
- * The apps the page lists. Claude is left off until Anthropic has approved
- * its mark here, as its trademark guidelines ask; ai/web/install.ts still
- * knows how to add wingfoil.ie to it.
- */
-const LISTED: readonly Assistant[] = ASSISTANTS.filter((a) => a !== "claude");
+/** A row of the list: an app, Claude Code by its command, or any other app. */
+type Row = Assistant | "claude-code" | "other";
 
 /**
  * Each app's mark, its maker's own file, unaltered. A mark its maker draws in
  * one colour only is drawn through its shape in the ink, black on light and
- * white on dark, as each maker asks; the others are drawn as they are.
+ * white on dark, as each maker asks; the others are drawn as they are. Claude
+ * has a plain sign, not its mark, until Anthropic has approved the mark here, as
+ * its trademark guidelines ask.
  */
-const LOGO: Record<Assistant, { file: string; mono?: boolean; wide?: boolean }> = {
+const LOGO: Record<Exclude<Assistant, "claude">, { file: string; mono?: boolean; wide?: boolean }> = {
   chatgpt: { file: "openai-blossom.svg", mono: true, wide: true },
-  claude: { file: "claude-spark.svg" },
   grok: { file: "grok-logomark.svg", mono: true },
   perplexity: { file: "perplexity-symbol.svg", mono: true },
   lechat: { file: "mistral-icon.svg" },
@@ -81,6 +76,14 @@ function Logo({ app }: { app: Row }) {
         <Link2 size={18} strokeWidth={1.7} aria-hidden="true" />
       </span>
     );
+  if (app === "claude" || app === "claude-code") {
+    const Sign = app === "claude" ? MessageSquareText : SquareTerminal;
+    return (
+      <span className="ai-logo">
+        <Sign size={18} strokeWidth={1.7} aria-hidden="true" />
+      </span>
+    );
+  }
   const { file, mono, wide } = LOGO[app];
   // Not under /ai/: public/_redirects hands every /ai/* to the app.
   const src = `/logos/${file}`;
@@ -307,13 +310,15 @@ export function AiStage({ section = false }: { section?: boolean }) {
 
   const copy = (row: Row) => {
     setCopied(null);
-    void navigator.clipboard?.writeText(url).then(
+    void navigator.clipboard?.writeText(row === "claude-code" ? claudeCodeCommand(url) : url).then(
       () => setCopied(row),
       () => {},
     );
   };
   const lineFor = (row: Row) =>
-    pasteLine(row === "other" ? undefined : ASSISTANT_NAME[row]);
+    row === "claude-code"
+      ? "Command copied. Paste it in your terminal."
+      : pasteLine(row === "other" ? undefined : ASSISTANT_NAME[row]);
   const line = (row: Row) =>
     copied === row && (
       <span className={s.line()} data-line>
@@ -347,7 +352,7 @@ export function AiStage({ section = false }: { section?: boolean }) {
         </p>
         <div className="ai-apps">
           <ul className="ai-list ai-reveal" data-scene="list">
-            {LISTED.map((a) => {
+            {ASSISTANTS.map((a) => {
               const plan = addPlan(a, device, url);
               return (
                 <li key={a}>
@@ -371,25 +376,31 @@ export function AiStage({ section = false }: { section?: boolean }) {
                 </li>
               );
             })}
-            <li>
-              <Button
-                variant="quiet"
-                className={s.row()}
-                onClick={() => copy("other")}
-                data-app="other"
-              >
-                <Logo app="other" />
-                <span>
-                  <span className={s.name({ className: s.other() })}>
-                    Another app
+            {(["claude-code", "other"] as const).map((row) => (
+              <li key={row}>
+                <Button
+                  variant="quiet"
+                  className={s.row()}
+                  onClick={() => copy(row)}
+                  data-app={row}
+                >
+                  <Logo app={row} />
+                  <span>
+                    {row === "other" ? (
+                      <span className={s.name({ className: s.other() })}>
+                        Another app
+                      </span>
+                    ) : (
+                      <span className={s.name()}>Add to Claude Code</span>
+                    )}
+                    {line(row)}
                   </span>
-                  {line("other")}
-                </span>
-                <span className="ai-go">
-                  <Copy size={15} strokeWidth={1.8} aria-hidden="true" />
-                </span>
-              </Button>
-            </li>
+                  <span className="ai-go">
+                    <Copy size={15} strokeWidth={1.8} aria-hidden="true" />
+                  </span>
+                </Button>
+              </li>
+            ))}
           </ul>
           <p className="ai-fine ai-reveal" data-scene="fine">
             Free and read-only. No account, no sign-in.

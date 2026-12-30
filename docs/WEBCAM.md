@@ -42,6 +42,14 @@ The photos were taken with the sun up. With a low sun (`lowSun`, `LOW_SUN` in
 picture is a little darker, and the shore loses its sunlit faces and hard shadows,
 as it does under cloud.
 
+## On the landing page
+
+The landing page runs the site itself on a phone and on a laptop
+(`landing/web/live.ts`), and each opens a spot with a webcam: Donabate on the
+phone and Kilcrea on the laptop. They are frames of the spot's page, so nothing
+here is drawn twice. The pictures that stand until they are drawn are retaken with
+`scripts/landing/shots.mjs`.
+
 ## Another spot
 
 It needs a photo from the shore, level and wide, by day, with nobody in it, one more on

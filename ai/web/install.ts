@@ -180,7 +180,7 @@ export function pasteLine(app?: string): string {
 /*
  * What the phone app's AI screen hands out besides
  * (mobile/src/features/settings/settingsLogic.ts): the lines a coding agent
- * takes, and questions worth asking. The web page shows none of them.
+ * takes, and questions worth asking. The web page offers Claude Code's alone.
  */
 
 export const claudeCodeCommand = (url: string) =>

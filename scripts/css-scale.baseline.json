@@ -6,9 +6,9 @@
       "corner": 12
     },
     "landing/web/landing.css": {
-      "size": 20,
-      "corner": 15,
-      "shadow": 5
+      "size": 18,
+      "corner": 10,
+      "shadow": 4
     },
     "src/map.css": {
       "corner": 3

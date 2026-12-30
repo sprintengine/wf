@@ -279,7 +279,7 @@ export default function LandingApp() {
         <div className="ld-end ld-ground ld-pink">
           <div className="ld-wrap">
             <h2 className="ld-rise">
-              Your number one spot <em>for wing foiling in Ireland.</em>
+              One spot <em>for all your spots.</em>
             </h2>
             <div className="ld-actions ld-rise">
               <a className="ld-btn" {...open}>

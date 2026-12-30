@@ -21,7 +21,7 @@ import { fadeTextStyles } from "./FadeText";
 import { fieldStyles } from "./Field";
 import { figureStyles } from "./Figure";
 import { fileTileStyles } from "./FileButton";
-import { force5MarkStyles, force5Styles } from "./Force5";
+import { force5Styles } from "./Force5";
 import { headingStyles } from "./Heading";
 import * as kit from "./index";
 import { infoButtonStyles } from "./InfoButton";
@@ -66,7 +66,6 @@ const {
   Field,
   Figure,
   Force5,
-  Force5Mark,
   Heading,
   Link,
   Notice,
@@ -115,7 +114,6 @@ const RECIPES = {
   fieldStyles,
   figureStyles,
   fileTileStyles,
-  force5MarkStyles,
   force5Styles,
   headingStyles,
   infoButtonStyles,
@@ -292,7 +290,6 @@ describe("what ui/ exports", () => {
         "Field",
         "FileButton",
         "Force5",
-        "Force5Mark",
         "FileTile",
         "Figure",
         "Heading",
@@ -2041,12 +2038,6 @@ describe("the chart's own primitives", () => {
     const short = html(<Force5 short />);
     expect(short.replace(/<[^>]+>/g, "")).toBe("Force 5");
     expect(short).toMatch(/<span class="[^"]*opacity-0">orce </);
-  });
-
-  it("Force5Mark is the F and the 5 in a ring, and decoration", () => {
-    const markup = html(<Force5Mark />);
-    expect(markup).toMatch(/^<span class="[^"]*rounded-full[^"]*" aria-hidden/);
-    expect(markup).toContain("fill-chart-magenta");
   });
 
   it("Figure puts the number first, the gust raised and the unit small", () => {

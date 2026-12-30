@@ -51,12 +51,6 @@
   color: var(--ld-accent);
 }
 
-/* The logo of Force 5, and its name lettered. */
-.ld-force5 {
-  display: flex;
-  align-items: center;
-  gap: 0.28em;
-}
 /* On the pink its 5 is white, as the wordmark's ".ie" is there. */
 .ld-nav nav svg {
   fill: var(--color-landing-night-ink);

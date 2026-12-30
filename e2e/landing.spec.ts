@@ -39,7 +39,7 @@ test.describe("the landing page", () => {
       "See how deep the water is, at every hour of the tide.",
       "Personalise your star ratings.",
       "By the community, for the community.",
-      "Your number one spot for wing foiling in Ireland.",
+      "One spot for all your spots.",
     ]);
     // The map is not under it: the page is a bundle of its own.
     await expect(page.locator(".maplibregl-canvas")).toHaveCount(0);

@@ -41,6 +41,8 @@ test("a rider shares a session, everyone sees it, and its rider takes it down", 
   page,
   as,
 }) => {
+  // Several pages of the map, in two browsers.
+  test.slow();
   const aoife = await as(AOIFE);
   const sent: string[] = [];
   aoife.on("request", (request) => {
@@ -92,15 +94,15 @@ test("a rider shares a session, everyone sees it, and its rider takes it down", 
   await expect(card(page)).toHaveCount(0);
   await expect(page).not.toHaveURL(/session=/);
 
-  // At its spot, among what is there: the forecast first, then the session.
-  const stack = page.locator('.stack[data-stack="spot:dollymount"]');
-  const row = page.getByRole("button", { name: /^aoife 40 min, top/ });
-  await expect(stack).toBeVisible(SLOW);
+  // With the whole country in view it is behind its county's label, which is
+  // the first row of the list it opens to.
+  await page.goto("/?map");
+  const stack = page.locator('.stack[data-stack="county:Dublin"]');
+  const row = page.getByRole("button", { name: /^aoife\s*40 min, top/ });
+  await expect(stack.locator(".stack-press")).toBeVisible(SLOW);
+  await expect(row).toBeHidden();
   await stack.locator(".stack-press").press("Enter");
-  await expect(stack.locator("[data-row]").first()).toHaveAttribute(
-    "data-row",
-    "forecast",
-  );
+  await expect(stack.locator("[data-row]")).toHaveText([/^Dublin/, /aoife40 min, top/]);
   await row.click();
   await expect(card(page)).toBeVisible();
   await expect(row).toBeHidden();

@@ -1,10 +1,12 @@
 /**
- * The models the full chart draws, chosen in its Layers sheet and kept apart
- * from the rider's own model (force5/src/lead.ts), which rates every star:
- * the chart is opened to watch the weather coming in off the Atlantic, so it
- * draws ECMWF, whose crop reaches far out over the ocean, unless the rider
- * picks another. The Spot finder's map, the list, the spot pages and every
- * star keep the rider's model.
+ * The models the maps draw, kept apart from the rider's own model
+ * (force5/src/lead.ts), which rates every star and gives every spot its wind.
+ *
+ * The Spot finder's map draws ECMWF (`FINDER_MODEL`), always: its crop is the
+ * North Atlantic, where the finer models' are a box round Ireland, and it
+ * reaches fifteen days. The full chart draws it too, unless the rider picks
+ * another in its Layers sheet. The list, the pills on either map, the spot
+ * pages and every star keep the rider's model.
  *
  * Kept free of the map's code: the page's entry reads it (force5/src/boot.ts)
  * to ask for the chart's manifest before the map has arrived.
@@ -14,6 +16,9 @@
 export const CHART_MODELS = ["ecmwf", "harmonie", "icon-eu", "gfs"] as const;
 export type ChartModel = (typeof CHART_MODELS)[number];
 export const DEFAULT_CHART_MODEL: ChartModel = "ecmwf";
+
+/** The model the Spot finder's map draws, whatever the rider's stars are rated from. */
+export const FINDER_MODEL: ChartModel = "ecmwf";
 
 /** The chart's wind models by name, as the spot page names them. */
 export const CHART_MODEL_NAMES: Record<ChartModel, string> = {

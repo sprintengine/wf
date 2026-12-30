@@ -16,7 +16,6 @@ import { ChevronDown } from "lucide-react";
 import { useId, useState } from "react";
 import {
   BLEND_MODEL,
-  DEFAULT_MODEL,
   FALLBACK_MODEL,
   STARS_CHOICES,
   chosenModel,
@@ -162,8 +161,7 @@ export function RiderSwitch({
             {model === BLEND_MODEL ? (
               <>
                 The wind and the stars are an average of all the forecast
-                models. The more accurate ones count for more. The map shows{" "}
-                {modelName(DEFAULT_MODEL)}.
+                models. The more accurate ones count for more.
               </>
             ) : (
               <>

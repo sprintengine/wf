@@ -35,7 +35,6 @@ import { modelEntry, waveModels } from "../force5/src/catalog";
 import { WAVE_BLEND, waveLeadOrder } from "../force5/src/waves";
 import {
   BLEND_MODEL,
-  DEFAULT_MODEL,
   FALLBACK_MODEL,
   STARS_CHOICES,
   modelName,
@@ -697,7 +696,7 @@ function ForecastPart({
           name="Model"
           note={
             draft.model === BLEND_MODEL
-              ? `An average of all the forecast models. The map shows ${modelName(DEFAULT_MODEL)}.`
+              ? "An average of all the forecast models."
               : draft.model === FALLBACK_MODEL
                 ? `${modelEntry(draft.model)?.detail}.`
                 : `${modelEntry(draft.model)?.detail}, then ${modelName(FALLBACK_MODEL)} for later days.`

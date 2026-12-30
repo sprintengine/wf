@@ -697,19 +697,24 @@ function StarsPart({
         {starsFrom.model === BLEND_MODEL ? (
           <Key mark={<StarGlyph size={22} />} name="Your forecast: Blend">
             Your stars use an average of all the forecasts. The more accurate
-            ones count for more. The map can only show one forecast at a time,
-            so the Spot finder&rsquo;s map shows HARMONIE.
+            ones count for more.
           </Key>
         ) : (
           <Key mark={<StarGlyph size={22} />} name={`Your forecast: ${model}`}>
-            Your stars and the Spot finder&rsquo;s map use this forecast.
+            Your stars and the wind at each spot use this forecast.
             {then
               ? ` When it runs out, we use ${then} for the days after that.`
               : ""}{" "}
-            You can choose another one in Settings. The full map has its own
-            choice, under On the map.
+            You can choose another one in Settings.
           </Key>
         )}
+        <Key mark={<ColouredWindGlyph size={22} />} name="The map: ECMWF">
+          The colours on the Spot finder&rsquo;s map are from ECMWF, because it
+          covers the whole Atlantic. It has less detail near the coast, so the
+          number at a spot can be different from the colour under it. For a
+          spot, go by its number. The full map has its own choice, under On the
+          map.
+        </Key>
       </ul>
       <h4>Your settings</h4>
       <p className="mi-fig">Stars: {riderLine(rider)}</p>

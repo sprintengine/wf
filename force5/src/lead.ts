@@ -2,9 +2,9 @@
 //
 // The ruling of 19 October 2026: the stars come from one model, the rider's
 // choice, never from a blend of several. Since 23 October 2026 that choice is
-// the one model the rider picks to see: the map draws it, the dock and the
-// spot page give its wind, and the stars rate it (HARMONIE unless they pick
-// another). Past the end of its run ECMWF takes over, on its own and with no
+// the one model the rider picks to see: every spot's wind is from it, and the
+// stars rate it (HARMONIE unless they pick another). The maps draw a model of
+// their own since 30 December 2026 (force5/src/chartModel.ts). Past the end of its run ECMWF takes over, on its own and with no
 // setting for it, because ECMWF runs fifteen days and HARMONIE some two and a
 // half; ECMWF itself has nothing to hand over to. Every hour is rated from
 // the first of those two that reaches it, on its own wind, gust and
@@ -18,8 +18,7 @@
 // of every model that reaches it, each model's own wind, gust and direction
 // weighted as the chart's blend weights it (force5/src/windBlend.ts). It
 // reaches as far as any model does, so it hands over to nothing. The default
-// stays HARMONIE, then ECMWF; the map, which draws one model's frames, draws
-// the default's for a rider on the blend.
+// stays HARMONIE, then ECMWF.
 //
 // Plain data and arithmetic with no imports beyond the catalogue, so the map,
 // the dock, the spot page, the forecast server (mcp/api, compiled on its own),
@@ -97,15 +96,6 @@ export const modelName = (id: string): string =>
 /** The one model the rider picked, HARMONIE if they never did. */
 export const chosenModel = (choice: StarsChoice | null | undefined): string =>
   choice?.model ?? DEFAULT_MODEL;
-
-/**
- * The model the map draws for a choice: the one chosen, or for the blend,
- * which has no frames of its own, the default's.
- */
-export const mapModelOf = (choice: StarsChoice | null | undefined): string => {
-  const model = chosenModel(choice);
-  return model === BLEND_MODEL ? DEFAULT_MODEL : model;
-};
 
 /**
  * The models an hour is worked out from for `from`: the chosen one and the one

@@ -2489,3 +2489,13 @@ A session is now kept until its rider deletes it. /dashboard has their own,
   asks for less motion.
 - **The figures come first, and large.** The bars by month and the routes are
   what is under them.
+
+**2026-12-30 — The Spot finder's map is the whole Atlantic.** The owner: "I just
+don't like that there's just a wee small square box cut around Ireland and you
+can't see further out into the Atlantic". The finder's map draws ECMWF, from
+the American coast to the Baltic, and pans and zooms out over all of it with no
+edge to the colour. It opens on the spots, as before. A spot's own wind and
+stars stay the rider's model's (HARMONIE, then ECMWF), so the colour and a pill
+over it can differ: the legend says "ECMWF" over its ramp, the one source a
+legend names, and About the map says to go by the spot's number. This replaces
+the rulings that the finder's map draws the rider's model.

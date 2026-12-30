@@ -4,7 +4,6 @@ import {
   DEFAULT_STARS_FROM,
   STARS_CHOICES,
   leadModels,
-  mapModelOf,
   FALLBACK_MODEL,
   STARS_MODELS,
   chosenModel,
@@ -76,12 +75,9 @@ describe("the blend as a choice", () => {
     expect(leadModels(DEFAULT_STARS_FROM)).toEqual(["harmonie", "ecmwf"]);
   });
 
-  it("is kept as a rider's choice, and has the map draw the default", () => {
+  it("is kept as a rider's choice", () => {
     expect(parseStarsChoice({ model: "blend" })).toEqual({ model: "blend" });
     expect(withModel("blend")).toEqual({ model: "blend" });
-    expect(mapModelOf({ model: "blend" })).toBe("harmonie");
-    expect(mapModelOf({ model: "gfs" })).toBe("gfs");
-    expect(mapModelOf(undefined)).toBe("harmonie");
   });
 });
 

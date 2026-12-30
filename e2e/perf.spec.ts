@@ -91,7 +91,7 @@ for (const [section, route, readsForecast] of [
       expect(
         responses
           .map((r) => path(r.url))
-          .filter((p) => p === "/weather/harmonie.json" || p === "/spots.json"),
+          .filter((p) => p === "/weather/ecmwf.json" || p === "/spots.json"),
       ).toEqual([]);
   });
 }

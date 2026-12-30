@@ -40,22 +40,22 @@ export const IRELAND: [[number, number], [number, number]] = [
 ];
 
 /**
- * How far the chart pans, west-south, east-north: ECMWF IFS's crop, the widest
- * any model publishes (30°W–2°E, 44–62°N, force5/ingest/fetch_ecmwf.py BBOX),
- * and a degree more north and south, so a rider on ECMWF can look out over the
- * Atlantic at what is coming. A model with a smaller box draws nothing past
- * its edge (windLayer.ts): the chart is plain there, not wrong.
+ * How far the maps pan, west-south, east-north: the North Atlantic. It is
+ * ECMWF IFS's crop, the widest any model publishes (80°W–20°E, 20–70°N,
+ * force5/ingest/fetch_ecmwf.py BBOX), less the two degrees over which its
+ * colour fades out (windLayer.ts), so on ECMWF the wind has no edge to be
+ * seen. A model with a smaller box draws nothing past its own: the chart is
+ * plain there, not wrong.
  */
 export const CHART_BOUNDS: [[number, number], [number, number]] = [
-  [-30, 43],
-  [2, 63],
+  [-78, 22],
+  [18, 68],
 ];
 /**
- * The furthest out the chart zooms. On a phone CHART_BOUNDS stops it first,
- * at about 4.1, with the whole height of the box on screen; on a desktop the
- * box's width does, at about 5.
+ * The furthest out the maps zoom. A phone sees some 50° of longitude there
+ * and a desktop's full chart the whole ocean, where CHART_BOUNDS stops it.
  */
-export const CHART_MIN_ZOOM = 4;
+export const CHART_MIN_ZOOM = 3;
 
 const FONT = ["Noto Sans Italic"];
 const FONT_UP = ["Noto Sans Regular"];

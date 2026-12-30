@@ -43,6 +43,15 @@ gives the blend beside every hour's headline (`blend_kn`), which is what the
 spot page's Models row draws; for a rider on the blend, the Wind row's bars
 are its wind, each model's own a dot on them.
 
+**30 December 2026: the Spot finder's map draws ECMWF, whatever the rider's
+model.** The finer models are a box round Ireland, and the owner wants the wind
+across the Atlantic. The choice still gives every spot its wind and its stars,
+on the pills and the cards as on the spot page; it no longer colours the map
+(`FINDER_MODEL`, `force5/src/chartModel.ts`). The two can disagree: over one
+run of 30 December, HARMONIE and ECMWF were 2.4 kn apart at the middle spot and
+hour, and over 5 kn apart in 18% of them. So the map's legend names ECMWF, and
+About the map says to go by the spot's number.
+
 The rule is `force5/src/lead.ts` (`starsFromAt`, `leadFor`, `pickModel`,
 `leadModels`), shared by every surface that rates:
 
@@ -61,8 +70,7 @@ It is set in Settings ("Model", in its Forecast part), the map's
 Layers ("Model, for the map and the stars"), the model tabs over the spot
 page's Wind graph (in a phone's Model & rows sheet), the stars page's rider
 line, and the app's Settings → Model; all of them set the
-same choice, and the map moves to it. The map opens on it (`storedMapModel` in
-`force5/src/boot.ts`), so a rider on HARMONIE downloads nothing new. A choice
+same choice. A choice
 saved before 23 October keeps its model; what it said for after the run's end
 (`then`) and for spots of their own (`spots`) is dropped (`parseStarsChoice`).
 Like the weight it stays on the device; only a rider's own star

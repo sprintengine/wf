@@ -193,68 +193,49 @@ the app back.
 
 ### The forecast jobs
 
-A promote does not move the forecast jobs. Since 18 October 2026 every job runs
-on Cloudflare Containers through Home Compute's hosted control plane (its
-scheduler is hc-core); the Mac mini is drained and kept as a fallback. Each job
-is pinned to the worker image's multi-platform ghcr digest, and Cloudflare cannot
-pull from ghcr.io, so after each promote the new image is copied into
-Cloudflare's registry, hc-core is deployed with it, and every job is pointed at
-the new digest. Until then production keeps running the previous release's
-image. From a Home Compute checkout on its `main` (Home Compute's
-[docs/cloudflare-containers.md](https://github.com/sprintengine/home-compute/blob/main/docs/cloudflare-containers.md)
-and [docs/deploy.md](https://github.com/sprintengine/home-compute/blob/main/docs/deploy.md)
-have the detail):
+Since 18 October 2026 every job runs on Cloudflare Containers through Home
+Compute's hosted control plane (its scheduler is hc-core). A promote does not move
+them: each job is pinned to the worker image's digest, so production keeps running
+the previous release's image until the jobs are updated. That is a workflow, and
+needs nobody's computer: *Actions → Forecast jobs → Run workflow*
+(`.github/workflows/forecast-jobs.yml`).
 
-1. **The digest.** `crane digest ghcr.io/sprintengine/wingfoil-forecast:<date>`
-   (image tags have no `v`: release `v2026.10.23.2` is `:2026.10.23.2`), after
-   `gh auth token | crane auth login ghcr.io -u <github user> --password-stdin`
-   with a token that has `read:packages`. Check that `crane config … --platform
-   linux/amd64` has `org.opencontainers.image.revision` set to the release's commit.
-2. **Copy it to Cloudflare** (`npx wrangler login` first), without deploying:
-   `cloud/scripts/set-container-image.sh ghcr.io/sprintengine/wingfoil-forecast:<date>`.
-   It copies the linux/amd64 image (several minutes for the worker image) and
-   rewrites the three image lines in `cloud/wrangler.core.jsonc`; `git diff`
-   should show nothing else.
-3. **Pick a quiet window.** A run whose pinned digest is not the deployed image
-   fails at once rather than waiting, so swap between slots: from :25 to :45 in
-   an hour with no job at :20 to :45 (00, 01 and 02 UTC with today's
-   `jobs.toml`, since HARMONIE and its blend take :35 and :45 at 05, 08, 11, 16,
-   19 and 23 UTC, and hourly jobs such as the wind observations take :50). Start the admin session,
-   `HC_ADMIN=http://127.0.0.1:8790; cloud/scripts/local-admin.sh` (or use an
-   Access service token against hc-web), and check that `GET $HC_ADMIN/v1/snapshot`
-   lists no `activeRuns`.
-4. **Swap.** Drain the executor so nothing starts mid-swap
-   (`PATCH $HC_ADMIN/v1/machines/m_cloudflarecontainer0000000 {"drain":true}`),
-   deploy hc-core (`npx wrangler deploy -c wrangler.core.jsonc` from `cloud/`),
-   point every Cloudflare job at the new digest
-   (`PATCH $HC_ADMIN/v1/jobs/<id>/image {"image":"ghcr.io/sprintengine/wingfoil-forecast@sha256:<digest>"}`),
-   then undrain (`{"drain":false}`). Runs that came due meanwhile start at the
-   next cron minute.
-5. **Commit the image lines** (and any preset change) to Home Compute's `main`
-   through a pull request, so the next hc-core deploy does not put the old image
-   back.
-6. **A new job** in `deploy/local/jobs.toml` is not added by any of this. Run
-   `deploy/schedules.py --check`, then import only the new jobs from
-   `deploy/home-compute/home-compute.json` with Home Compute's
-   `node src/cli.mjs cloud import <file> --preset wingfoil --image ghcr.io/sprintengine/wingfoil-forecast@sha256:<digest> --dry-run`
-   (then again without `--dry-run`; the import never touches jobs that are not in
-   the file). Cloudflare refuses a run longer than 1200 s and the import gives a
-   job its total timeout less its queue time, so set the new job's
-   `timeouts.runSeconds` to 1200 or less with `PUT $HC_ADMIN/v1/jobs/<id>`
-   (`If-Match: <revision>`). Add its model to the preset's `freshness` map
-   (`presets/wingfoil.json`, the `maxAgeHours` of `force5/ingest/registry.py`) for
-   the stale alert. Start its first run with `POST $HC_ADMIN/v1/jobs/<id>/run`.
-   **A changed job** is not updated by the import either, which only adds jobs:
-   when a release changes an existing job's arguments or timeout in
-   `deploy/local/jobs.toml`, set the job's parameters (as `task.parameters` in
-   `deploy/home-compute/home-compute.json` lists them) and its timeout by hand
-   with `PUT $HC_ADMIN/v1/jobs/<id>` (`If-Match: <revision>`), after the image
-   swap so the new arguments never reach an old image. The first release with
-   Irish Shelf SWAN's wave-height frames is one: `mi-swan` needs `--frames
-   --frame-step 3` after `--models mi-swan` (an older worker refuses them) and a
-   timeout of 1200 s, or it goes on publishing no frames.
-7. **Check** the jobs' next runs on the dashboard, then run the production
-   monitor (*Actions → Production monitor → Run workflow*).
+| Action | What it does |
+| --- | --- |
+| `status` | Lists every job: where it runs, its image, and how its last run ended, with the error. Changes nothing. |
+| `update` | Moves every job to the newest release's image, or the release named, then starts the jobs named in `run`. |
+| `run` | Starts the jobs named in `run` now, for example `icon-eu,water-quality`. |
+
+**What an update does** (`scripts/release/forecast-jobs.mjs`). Cloudflare cannot
+pull from ghcr.io, so it first copies the image into Cloudflare's registry. A run
+whose pinned digest is not the deployed image fails at once, so it then drains the
+executor (runs that come due wait), lets the current runs finish, deploys hc-core
+with the new image, points every job at the new digest and undrains. It undrains
+even when a step fails. Any hour will do. If a job could not be moved, the run
+fails and names it: run the same update again.
+
+**Setting it up**, once: a Cloudflare API token (*My Profile → API Tokens → Create
+Custom Token*) for the one account, with *Account › Workers Scripts: Edit*,
+*Account › Containers: Edit*, *Account › D1: Edit* and *Account › Account
+Settings: Read*. Save it as the secret `CLOUDFLARE_JOBS_API_TOKEN` of the
+`production` environment. It is separate from `CLOUDFLARE_API_TOKEN`, which can
+only deploy the site. The account's ID is the `CLOUDFLARE_ACCOUNT_ID` variable the
+site already uses.
+
+**hc-core's image lines.** The update writes them in its own checkout of Home
+Compute and does not commit them. Do not deploy hc-core by hand from Home
+Compute's `main`, which still names an older image: every job would fail until the
+next update.
+
+**A new or changed job** in `deploy/local/jobs.toml` is not carried by an update.
+It takes Home Compute's `cloud import` of `deploy/home-compute/home-compute.json`
+with `--preset wingfoil`, dry run first, after the update, so new arguments never
+reach an old image. Cloudflare refuses a run longer than 1200 s, so the job's
+`timeouts.runSeconds` must be 1200 or less, and a new model needs its `maxAgeHours`
+in Home Compute's `presets/wingfoil.json` for the stale alert.
+
+**Afterwards**, run `status` once the next slots have passed, then the production
+monitor (*Actions → Production monitor → Run workflow*).
 
 **The Mac mini fallback.** `deploy/home-compute/macmini.sh pull [image]` pulls
 the released image (`:production` by default; Colima is linux/arm64, so it takes

@@ -1,0 +1,159 @@
+import { describe, expect, it } from "vitest";
+// @ts-expect-error -- a plain script, tested through its exports
+import {
+  client,
+  EXECUTOR,
+  jobList,
+  runNow,
+  statusTable,
+  update,
+} from "../scripts/release/forecast-jobs.mjs";
+
+const OLD = `ghcr.io/sprintengine/wingfoil-forecast@sha256:${"a".repeat(64)}`;
+const NEW = `ghcr.io/sprintengine/wingfoil-forecast@sha256:${"b".repeat(64)}`;
+const cloud = { requireLabels: { runtime: "cloudflare-container" } };
+const job = (id: string, extra = {}) => ({
+  id,
+  image: OLD,
+  placement: cloud,
+  enabled: true,
+  ...extra,
+});
+
+/** A control plane that records each call; `busy` is how many snapshots still show a run going. */
+function plane({
+  busy = 0,
+  jobs = [job("gfs"), job("tides")],
+  refuse = "",
+} = {}) {
+  const calls: string[] = [];
+  const api = async (
+    method: string,
+    path: string,
+    body?: Record<string, unknown>,
+  ) => {
+    calls.push(`${method} ${path}${body ? ` ${JSON.stringify(body)}` : ""}`);
+    if (refuse && path.includes(refuse)) throw new Error("HTTP 409");
+    const running = path === "/v1/snapshot" && busy-- > 0;
+    return {
+      jobs,
+      activeRuns: [
+        { job: "tides", phase: "due" },
+        ...(running
+          ? [{ job: "gfs", phase: "running", machine: EXECUTOR }]
+          : []),
+      ],
+    };
+  };
+  return { api, calls };
+}
+const drain = (on: boolean) => `PATCH /v1/machines/${EXECUTOR} {"drain":${on}}`;
+const quiet = { log: () => {}, wait: async () => {} };
+
+describe("update", () => {
+  it("drains, waits for the runs going, deploys, moves every job, then undrains", async () => {
+    const { api, calls } = plane({ busy: 2 });
+    await update(api, NEW, () => calls.push("deploy"), quiet);
+    expect(calls).toEqual([
+      drain(true),
+      "GET /v1/snapshot",
+      "GET /v1/snapshot",
+      "GET /v1/snapshot",
+      "deploy",
+      "GET /v1/snapshot",
+      `PATCH /v1/jobs/gfs/image {"image":"${NEW}"}`,
+      `PATCH /v1/jobs/tides/image {"image":"${NEW}"}`,
+      drain(false),
+    ]);
+  });
+
+  it("leaves other images and jobs off Cloudflare alone", async () => {
+    const jobs = [
+      job("gfs"),
+      job("else", { image: "docker.io/library/alpine:3" }),
+      job("own", { placement: {} }),
+    ];
+    const { api, calls } = plane({ jobs });
+    await update(api, NEW, () => {}, quiet);
+    expect(calls.filter((call) => call.includes("/image"))).toHaveLength(1);
+  });
+
+  it("undrains and moves no job when the deploy fails", async () => {
+    const { api, calls } = plane();
+    const deploy = () => {
+      throw new Error("no");
+    };
+    await expect(update(api, NEW, deploy, quiet)).rejects.toThrow("no");
+    expect(calls.at(-1)).toBe(drain(false));
+    expect(calls.some((call) => call.includes("/image"))).toBe(false);
+  });
+
+  it("does not deploy over a run that never ends", async () => {
+    const { api, calls } = plane({ busy: 99 });
+    await expect(
+      update(api, NEW, () => calls.push("deploy"), {
+        ...quiet,
+        pollMs: 1,
+        limitMs: 3,
+      }),
+    ).rejects.toThrow("gfs");
+    expect(calls).not.toContain("deploy");
+    expect(calls.at(-1)).toBe(drain(false));
+  });
+
+  it("moves the other jobs when one is refused, and names it", async () => {
+    const { api, calls } = plane({ refuse: "jobs/gfs" });
+    await expect(update(api, NEW, () => {}, quiet)).rejects.toThrow("gfs");
+    expect(calls).toContain(`PATCH /v1/jobs/tides/image {"image":"${NEW}"}`);
+  });
+
+  it("refuses a tag before touching anything", async () => {
+    const { api, calls } = plane();
+    await expect(
+      update(
+        api,
+        "ghcr.io/sprintengine/wingfoil-forecast:production",
+        () => {},
+        quiet,
+      ),
+    ).rejects.toThrow("sha256");
+    expect(calls).toEqual([]);
+  });
+});
+
+it("starts the named jobs, or none when one is unknown", async () => {
+  const good = plane();
+  await runNow(good.api, jobList("gfs, tides"), quiet);
+  expect(good.calls.slice(1)).toEqual([
+    "POST /v1/jobs/gfs/run {}",
+    "POST /v1/jobs/tides/run {}",
+  ]);
+  const bad = plane();
+  await expect(runNow(bad.api, ["gfs", "nope"], quiet)).rejects.toThrow("nope");
+  expect(bad.calls).toEqual(["GET /v1/snapshot"]);
+});
+
+it("says which jobs are not on Cloudflare, without naming where they are", () => {
+  const table = statusTable({
+    jobs: [
+      job("gfs", { lastOutcome: "failed", lastError: "a | b\nc" }),
+      job("own", {
+        placement: { preferMachines: ["mac-mini"] },
+        machine: "mac-mini",
+      }),
+    ],
+  });
+  expect(table).toContain("a \\| b c");
+  expect(table).toContain("| own | **not Cloudflare** |");
+  expect(table).not.toContain("mac-mini");
+});
+
+it("reports an API refusal with its message", async () => {
+  const api = client(
+    "http://plane/",
+    async () => new Response('{"error":"gone"}', { status: 409 }),
+  );
+  await expect(api("GET", "/v1/snapshot")).rejects.toThrow(
+    "GET /v1/snapshot: HTTP 409: gone",
+  );
+});

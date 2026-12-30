@@ -15,7 +15,13 @@ import { StarGlyphs } from "../ui/StarGlyphs";
 import { Wordmark } from "../ui/Wordmark";
 import { MODEL_CATALOG, modelHue } from "../force5/src/catalog";
 import { DEPTHS } from "../force5/src/chartStyle";
-import { BLEND_MODEL, leadOrder, type StarsFrom } from "../force5/src/lead";
+import {
+  BLEND_MODEL,
+  DEFAULT_MODEL,
+  choiceName,
+  leadOrder,
+  type StarsFrom,
+} from "../force5/src/lead";
 import {
   SATELLITE_TIDES_NOTE,
   satelliteTidesLine,
@@ -700,8 +706,14 @@ function StarsPart({
             ones count for more.
           </Key>
         ) : (
-          <Key mark={<StarGlyph size={22} />} name={`Your forecast: ${model}`}>
+          <Key
+            mark={<StarGlyph size={22} />}
+            name={`Your forecast: ${choiceName(starsFrom.model)}`}
+          >
             Your stars and the wind at each spot use this forecast.
+            {starsFrom.model === DEFAULT_MODEL
+              ? ` Force 5 is our own forecast. It starts with ${model}.`
+              : ""}
             {then
               ? ` When it runs out, we use ${then} for the days after that.`
               : ""}{" "}
@@ -838,6 +850,12 @@ function BlendPart({
         more.
       </p>
       <BlendFigure />
+      <h4>Force 5, our wind and wave model</h4>
+      <p>
+        Force 5 is the forecast we start you on. For the wind, it uses HARMONIE
+        for the first two and a half days and ECMWF after that. For the waves,
+        it uses the most detailed forecast there is for each day.
+      </p>
       <h4>
         The models <small>your stars use the underlined one</small>
       </h4>
@@ -969,6 +987,11 @@ function AboutPart() {
           A free wind, wave and tide forecast for wing foiling in Ireland.
         </p>
       </div>
+      <p>
+        The forecast is Force 5, our wind and wave model. We build it from the
+        forecasts of the weather services. We also work out how deep the water
+        is, from the tide and our own map of the seabed.
+      </p>
       <p>
         Pick a spot to see how good the wind will be over the next two weeks.
         This is a forecast, so always look at the water and check the warnings

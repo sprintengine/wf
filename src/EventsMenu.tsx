@@ -1,6 +1,7 @@
 /**
- * The map's button for what riders put on it: what is shown, an event to add,
- * and lost and found's own page. One button wherever a map's tools stand.
+ * The Spot Finder's button for what riders put on its map: what is shown, an
+ * event to add, and lost and found's own page. The full chart has none of it:
+ * that is for the data alone.
  */
 import { CalendarDays } from "lucide-react";
 import { useSyncExternalStore } from "react";
@@ -11,31 +12,34 @@ import { SwitchRow } from "../ui/SwitchRow";
 import { changeMapEvents, mapEventsState, onMapEvents } from "./mapEvents";
 import "./mapEvents.css";
 
-export const EVENTS_MENU = FEATURES.events || FEATURES.lostFound;
+export const EVENTS_MENU =
+  FEATURES.events || FEATURES.lostFound || FEATURES.sessions;
 
 export default function EventsMenu({
   at,
 }: {
-  /** The foot of a phone's map, a wide map beside the list, or the full chart. */
-  at: "dock" | "panel" | "chart";
+  /** The foot of a phone's map, or a wide map beside the list. */
+  at: "dock" | "panel";
 }) {
   const shown = useSyncExternalStore(onMapEvents, mapEventsState);
-  const name = FEATURES.events ? "Events" : "Lost and found";
+  const name = FEATURES.events
+    ? "Events"
+    : FEATURES.lostFound
+      ? "Lost and found"
+      : "Sessions";
   return (
     <div
       className={
-        at === "chart"
-          ? "events-menu"
-          : at === "dock"
-            ? "events-menu md-round map-float"
-            : "events-menu chart-box panel-events"
+        at === "dock"
+          ? "events-menu md-round map-float"
+          : "events-menu chart-box panel-events"
       }
       data-map-wall
       data-events-menu
     >
       <Popover
         icon
-        variant={at === "chart" ? undefined : "quiet"}
+        variant="quiet"
         aria-label={name}
         label={<CalendarDays size={18} strokeWidth={1.75} aria-hidden="true" />}
         panelLabel={name}
@@ -57,6 +61,14 @@ export default function EventsMenu({
                 title="Lost and found"
                 checked={shown.lostFound}
                 onChange={(lostFound) => changeMapEvents({ lostFound })}
+              />
+            )}
+            {FEATURES.sessions && (
+              <SwitchRow
+                className="events-switch"
+                title="Sessions"
+                checked={shown.sessions}
+                onChange={(sessions) => changeMapEvents({ sessions })}
               />
             )}
             {FEATURES.events && (

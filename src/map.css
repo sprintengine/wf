@@ -2204,9 +2204,6 @@ p.map-legend {
   display: grid;
   gap: 6px;
 }
-.ls-shown {
-  margin-top: 18px;
-}
 .ls-zoom {
   display: flex;
   gap: 6px;

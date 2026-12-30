@@ -157,8 +157,8 @@ test("Layers is a sheet of the map's colours, the chart's models and its layers,
   expect(box.y).toBeGreaterThan(button.y + button.height);
   expect(box.x + box.width).toBeGreaterThan(1440 - 40);
   // The map's colours across its head, then a row for each thing else. A
-  // row names itself: the one heading is over what riders put on the map.
-  await expect(sheet.locator("h3")).toHaveText(["Show on the map"]);
+  // row names itself: no headings.
+  await expect(sheet.locator("h3")).toHaveCount(0);
   const group = (name: string) =>
     sheet.getByRole("group", { name, exact: true });
   await expect(group("Colour the sea by").getByRole("button")).toHaveText([
@@ -183,9 +183,6 @@ test("Layers is a sheet of the map's colours, the chart's models and its layers,
     /^Satellite photo/,
     /^Wind model/,
     "Zoom",
-    /^Sessions/,
-    /^Events/,
-    /^Lost and found/,
   ];
   await expect(rows).toHaveText(names);
   // Each row's control is at its right, and all of them end on one line.
@@ -205,7 +202,7 @@ test("Layers is a sheet of the map's colours, the chart's models and its layers,
   await expect(layerChoice(page, "Wind model")).toHaveValue("ecmwf");
   const modelRow = sheet.locator('[data-layers-row="model"]');
   // The stars' model is said only where it is not the chart's.
-  await expect(modelRow).toContainText("Your stars use HARMONIE");
+  await expect(modelRow).toContainText("Your stars use Force 5");
   await layerChoice(page, "Wind model").selectOption("harmonie");
   await expect(modelRow.locator("[data-choice-value]")).toHaveText("HARMONIE");
   await expect(modelRow).not.toContainText("Your stars");

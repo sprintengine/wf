@@ -263,7 +263,7 @@ test("a rider who picks the blends in Settings reads the wind and the waves from
     .getByRole("combobox", { name: "Model", exact: true })
     .selectOption({ label: "Blend" });
   await expect(settings.locator("[data-model-detail]")).toContainText(
-    "The map shows HARMONIE",
+    "An average of all the forecast models",
   );
   await settings.getByLabel("Wave model").selectOption("blend");
   await saveSettings(page);

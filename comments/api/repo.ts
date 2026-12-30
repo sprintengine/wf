@@ -40,4 +40,9 @@ export interface CommentsRepo {
   clearReports(id: string): Promise<void>;
   /** The spots with reported comments still up, and how many, most first. */
   reported(): Promise<{ spotId: string; count: number }[]>;
+  /**
+   * The member deleted their account: the words of their removed comments go.
+   * The ones still up stay, under the name `users` now gives them.
+   */
+  forgetMember(userId: string): Promise<void>;
 }

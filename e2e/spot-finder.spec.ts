@@ -14,7 +14,7 @@ import { SAMPLE_CLOCK } from "./columns";
 /**
  * The spot finder, the home page (src/finder): the rider's places as cards,
  * the best on the day shown first, each with its picture and rose, and the
- * day hour by hour from first light to last; ‹ Today › steps through the six
+ * day hour by hour from first light to last; ‹ Today › steps through ten
  * days, and after dark it opens on tomorrow. No timeline, not tied to the
  * chart's time; on a wide screen the chart stands beside it
  * (e2e/home-chart.spec.ts). The heart at the list's head on, the rider's
@@ -287,7 +287,7 @@ test.describe("on a desktop", () => {
     await expect(page).toHaveURL(/\/$/);
   });
 
-  test("the day steps through today and the five days after it, on every card and the chart", async ({
+  test("the day steps through today and the nine days after it, on every card and the chart", async ({
     page,
   }) => {
     await star(page, ["brandon", "keel", "dollymount"]);
@@ -326,13 +326,23 @@ test.describe("on a desktop", () => {
     // The arrow keys step it from either button; at the last day its arrow
     // is off and the focus stays in the control.
     await later(page).focus();
+    // The sixth day is said as the others are; past it the forecast is less
+    // certain, and the day says so with its date.
+    const far = page.locator("[data-day-far]");
     for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowRight");
+    await expect(shownDay(page)).not.toContainText(/Today|Tomorrow/);
+    await expect(far).toHaveCount(0);
+    await page.keyboard.press("ArrowRight");
+    await expect(far).toHaveText(/^\d+ \w+, less certain$/);
+    await expect(hoursOn(page)).toHaveCount(3);
+    for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowRight");
+    await expect(far).toHaveCount(1);
     await expect(later(page)).toBeDisabled();
     await expect(earlier(page)).toBeFocused();
     await expect(shownDay(page)).not.toContainText(/Today|Tomorrow/);
     await expect.poll(() => mapHour(page)).toMatch(/^\d\d:\d\d$/);
     // Back to today, with Enter on the other arrow and the left key.
-    for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowLeft");
+    for (let i = 0; i < 8; i++) await page.keyboard.press("ArrowLeft");
     await expect(shownDay(page)).toContainText("Tomorrow");
     await page.keyboard.press("Enter");
     await expect(shownDay(page)).toHaveAttribute("data-finder-day", SAMPLE_DAY);

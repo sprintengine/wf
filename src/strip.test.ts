@@ -28,8 +28,11 @@ describe("a day in words", () => {
   it("says today, tomorrow, or the weekday", () => {
     expect(onDay(Date.parse("2026-11-03T20:00:00Z"), now)).toBe("today");
     expect(onDay(Date.parse("2026-11-04T10:00:00Z"), now)).toBe("tomorrow");
-    expect(onDay(Date.parse("2026-11-05T13:00:00Z"), now)).toBe(
-      "on Thursday",
+    expect(onDay(Date.parse("2026-11-05T13:00:00Z"), now)).toBe("on Thursday");
+    // The weekdays come round again: from the sixth day on, its date too.
+    expect(onDay(Date.parse("2026-11-08T13:00:00Z"), now)).toBe("on Sunday");
+    expect(onDay(Date.parse("2026-11-12T13:00:00Z"), now)).toBe(
+      "on Thursday 12 Nov",
     );
   });
 
@@ -90,7 +93,11 @@ describe("stripColumns", () => {
     expect(new Set(steps.slice(80))).toEqual(new Set([6]));
     // A six-hourly day is four columns, midnight to evening.
     const days = stripDays(strip);
-    expect(strip.slice(days[7].start, days[7].start + days[7].count).map((c) => c.hour)).toEqual([0, 6, 12, 18]);
+    expect(
+      strip
+        .slice(days[7].start, days[7].start + days[7].count)
+        .map((c) => c.hour),
+    ).toEqual([0, 6, 12, 18]);
   });
 
   it("drops the days outside the strip, and only those", () => {
@@ -107,7 +114,9 @@ describe("openingColumn", () => {
     Date.parse("2026-10-05T10:00:00Z"),
   );
   it("opens on now, by day", () => {
-    expect(strip[openingColumn(strip, Date.parse("2026-10-05T12:10:00Z"))].hour).toBe(13);
+    expect(
+      strip[openingColumn(strip, Date.parse("2026-10-05T12:10:00Z"))].hour,
+    ).toBe(13);
     expect(nearestColumn(strip, Date.parse("2026-10-05T06:00:00Z"))).toBe(7);
   });
   it("opens on now at night too, not on the next morning", () => {
@@ -355,9 +364,11 @@ describe("rainColumns", () => {
     // 03:00 and 04:00 hidden: 05:00 follows 02:00 on the dock, but its own
     // hours start at the strip's column before it, 04:00.
     const times = ["01:00", "02:00", "05:00"].map(clock);
-    expect(
-      rainColumns(times, hourly).map((c) => c && c.steps),
-    ).toEqual([[1], [2], [3, 4, 5]]);
+    expect(rainColumns(times, hourly).map((c) => c && c.steps)).toEqual([
+      [1],
+      [2],
+      [3, 4, 5],
+    ]);
     const out = rainColumns(times, hourly, [
       undefined,
       undefined,

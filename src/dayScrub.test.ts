@@ -29,6 +29,12 @@ describe("scrubHours", () => {
       9, 12, 15,
     ]);
   });
+  it("has the steps either side of the light where only one is in it", () => {
+    const coarse = strip.filter((_, i) => i % 6 === 0);
+    expect(clocks(scrubHours(coarse, MIDDLE, "2026-12-31", at(12)))).toEqual([
+      6, 12, 18,
+    ]);
+  });
   it("has none where the forecast has none", () => {
     expect(scrubHours(strip, MIDDLE, "2027-01-20", at(12))).toEqual([]);
   });

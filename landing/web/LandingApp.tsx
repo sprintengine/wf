@@ -179,8 +179,8 @@ export default function LandingApp() {
                 <em>Free, by riders, for riders.</em>
               </h1>
               <p>
-                See the wind, waves and tide for about 150 spots. Each spot gets
-                1 to 5 stars, so you can see where and when to go.
+                Specialist wing foiling forecasts and simulated conditions, all
+                natively integrated with your bots.
               </p>
               <div className="ld-actions">
                 <a className="ld-btn" {...open}>

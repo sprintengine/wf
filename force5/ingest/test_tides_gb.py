@@ -11,6 +11,7 @@ import harmonics
 import tides_ni
 
 HERE = Path(__file__).resolve().parent
+VALIDATION = HERE.parent.parent / "scripts" / "tides" / "validation-gb.json"
 
 
 class BritishTideTests(unittest.TestCase):
@@ -45,8 +46,9 @@ class BritishTideTests(unittest.TestCase):
         self.assertGreaterEqual(kinds["gauge"], 50)
         self.assertEqual(kinds["shelf"], 4)
 
+    @unittest.skipUnless(VALIDATION.exists(), "scripts/tides is not in the worker image")
     def test_a_year_at_a_gauge_beats_the_global_model_on_fortnights_it_never_saw(self):
-        gauges = json.loads((HERE.parents[1] / "scripts" / "tides" / "validation-gb.json").read_text())["gauges"]
+        gauges = json.loads(VALIDATION.read_text())["gauges"]
 
         def middle(method, *path):
             values = []

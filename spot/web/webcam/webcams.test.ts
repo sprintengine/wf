@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { WaveRow } from "../report/blends";
 import type { SpotRow } from "../spot";
-import { crop, lowSun, sunAt, waves } from "./engine/sea";
+import { spectrum } from "./engine/ocean";
+import { crop, lowSun, sunAt, windSea } from "./engine/sea";
 import { conditionsAt, webcamOf } from "./webcams";
 
 const HOUR = 3600_000;
@@ -140,14 +141,22 @@ describe("conditionsAt", () => {
 describe("the water", () => {
   it("is as high as the wind and the open water make it", () => {
     const height = (wind: number, fetch: number) => {
-      const sea = waves(wind, fetch, 0, 1.5);
-      const energy = [...sea.A, ...sea.B].reduce((e, w) => e + w.a ** 2 / 2, 0);
-      return 4 * Math.sqrt(energy);
+      const sea = spectrum({ ...windSea(wind, fetch), to: 0, depth: 2, wind });
+      const energy = [sea.A, sea.B]
+        .flatMap(({ waves }) => [...waves])
+        .reduce((e, a) => e + (a * a) / 4, 0);
+      expect(4 * Math.sqrt(energy)).toBeCloseTo(sea.h, 2);
+      return sea.h;
     };
     expect(height(10, 1500)).toBeGreaterThan(height(5, 1500));
     expect(height(10, 1500)).toBeGreaterThan(height(10, 400));
     expect(height(10, 1500)).toBeGreaterThan(0.1);
     expect(height(10, 1500)).toBeLessThan(0.4);
+  });
+  it("lies still without wind", () => {
+    const calm = spectrum({ h: 0.2, t: 2, to: 0, depth: 2, wind: 0 });
+    expect(calm.h).toBe(0);
+    expect(calm.A.waves.every((a) => a === 0)).toBe(true);
   });
   it("stays inside the photo in a frame of any shape", () => {
     const frame = { x: 1168, x0: 345, x1: 1996, y0: 400, y1: 1328 };

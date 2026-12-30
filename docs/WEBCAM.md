@@ -11,10 +11,13 @@ model" and the forecast hour.
 - `spot/web/webcam/WebcamCard.tsx` and `WebcamPicture.tsx` are the card, its
   large picture, the label and the wind's arrow. The arrow is turned to the way
   the camera faces, so it points the way the wind blows over the water in view.
+  So is the small compass beside it. Play and pause is in the middle, as on a
+  video: out of sight while it plays, until the pointer is over the picture or a
+  finger taps it.
 - `spot/web/webcam/engine/` draws it, with three.js. It is fetched only for
   these spots, once the picture is in sight, and stops while it is out of sight.
   A browser that cannot draw it gets the satellite picture; a reader who asks
-  for less motion gets one still.
+  for less motion gets one still, until they press play.
 
 ## The water
 
@@ -34,10 +37,30 @@ forecast says only how strong the hour's gusts are.
 
 The light on the waves is worked out from their slope: the photo's sky reflected
 where they lean away, the water's own colour where they lean towards the camera.
+The wind's waves are a full spectrum, not a handful of sine waves. `ocean.ts`
+sums two square tiles of sea, about 65,000 waves in each, with a fast Fourier
+transform on the graphics card every frame. Each wave's height comes from the
+forecast wind sea (its height, its period and the way it runs), each travels at
+the speed its length and the depth give it, and the crests are drawn sharper than
+the troughs. Both beaches use it: on the lagoon it is all of the sea, on the open
+beach it is the chop that rides on the swell.
+
 Two small textures from the photo add what is too fine to simulate, `far.png` on
 the lagoon beyond 30 metres and `chop.jpg` on the open sea. Both fade out as the
 wind drops. With no wind there are no wind waves either: the lagoon lies still,
 and an open beach has only its swell.
+
+Where the sun is in front of the camera, small faces of the water throw it back:
+each is a point that flashes and goes, more of them where the water already leans
+the right way (`GLINTS` in `sea.ts`).
+
+## The camera
+
+`camera.ts` does to the picture what a cheap webcam does: a little dried salt on
+the lens, grain, too much sharpening, and real video compression, in blocks of 16
+by 16 that carry only what changed since the last frame. It sends about fifteen
+pictures a second. A device that falls behind gets fewer lines, then fewer
+pictures a second, and at last a still one (`LADDER` in `sea.ts`).
 
 ## The light
 

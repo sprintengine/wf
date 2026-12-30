@@ -118,8 +118,8 @@ void main(){
   // The breaking travels with the wave.
   vec2 way = vec2(0.5 * (c.y + r.y), 0.5 * (c.z + t.z)); way = way.x < -0.02 ? normalize(way) : vec2(-1.0, 0.0);
   float was = texture(uWas, vUv - way * fast * DT / uSurfSize.xy).w * ${Math.exp(-STEP / 0.6).toFixed(4)};
-  float uneven = n2(surfPlace(vUv) * 0.0061 + uTime * vec2(0.0031, 0.0023));
-  float from = mix(uBreak * mix(0.72, 1.30, uneven), 0.35 * uBreak, smoothstep(0.1, 0.35, was));
+  vec2 pl = surfPlace(vUv); float uneven = clamp(0.5 + 1.5 * (0.45 * n2(pl * 0.0061 + uTime * vec2(0.0031, 0.0023)) + 0.55 * n2(pl.yx * 0.024 + uTime * vec2(-0.0027, 0.0041)) - 0.5), 0.0, 1.0);
+  float from = mix(uBreak * mix(0.70, 1.65, uneven), 0.42 * uBreak, smoothstep(0.1, 0.35, was));
   float rise = (e - c.x) / DT / fast;
   float now = max(smoothstep(from, from * 1.25, rise), smoothstep(0.03, 0.07, rise) * smoothstep(0.24, 0.36, e / max(dc, 0.10) * mix(1.15, 0.8, uneven)) * step(dc, 1.4)) * step(0.05, e + dc) * smoothstep(1.0, 0.94, vUv.x);
   o = vec4(e, c.y, c.z, max(now, was) * step(0.02, e + dc));

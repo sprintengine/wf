@@ -1164,6 +1164,7 @@ export function SpotReport({
                   conditions={webcamConditions}
                   wind={{
                     kn: webcamRow.hour.wind.wind_kn,
+                    gust: webcamRow.hour.wind.gust_kn,
                     from: webcamRow.hour.wind.direction_deg,
                   }}
                   when={

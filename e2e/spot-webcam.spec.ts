@@ -30,7 +30,7 @@ test("a spot with a webcam draws its hour, and opens it large", async ({
   // The sample's now is a night: the picture is of that hour, in the dark.
   await expect(label(page)).toHaveText(/^Force 5 model · \d{2}:00 forecast$/);
   await expect(webcam(page).locator("[data-webcam-wind]")).toHaveText(
-    /^\d+ kn$/,
+    /^\d+ kn(, gusts \d+)? from [NESW]{1,3}$/,
   );
   // Another day picked, another hour drawn.
   await page.locator("[data-day-card]").nth(2).click();

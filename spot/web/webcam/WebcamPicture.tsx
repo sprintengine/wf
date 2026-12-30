@@ -8,6 +8,7 @@ import { Force5, Tag } from "../../../ui";
 import { tv } from "../../../ui/tv";
 import { stillWanted } from "../report/opening";
 import { useHeights, useSpeed } from "../report/said";
+import { compass } from "../spot";
 import type { Conditions } from "./conditions";
 import type { Scene } from "./engine/sea";
 import type { Webcam } from "./webcams";
@@ -17,8 +18,9 @@ const styles = tv({
     root: "absolute inset-0 overflow-hidden bg-photo-shade",
     canvas:
       "absolute inset-0 size-full opacity-0 transition-opacity duration-base",
-    // One line. The cards beside it say the gusts and where it all comes from.
-    foot: "pointer-events-none absolute inset-x-2 bottom-2 flex items-end justify-between gap-2",
+    // Wraps upward: the wind over the label where both do not fit on a line.
+    foot: "pointer-events-none absolute inset-x-2 bottom-2 flex flex-wrap-reverse items-start justify-between gap-2",
+    said: "ml-auto flex flex-col items-end gap-1",
     wind: "h-7 gap-1.5 pr-2.5 pl-1.5 tabular-nums",
     label: "h-7 px-2.5",
   },
@@ -27,6 +29,7 @@ const styles = tv({
 
 export interface WebcamWind {
   kn: number;
+  gust: number | null;
   /** The bearing it comes from. */
   from: number;
 }
@@ -127,8 +130,12 @@ export function WebcamPicture({
   }, [scene, held]);
 
   const speed = useSpeed();
+  const gust = speed.gust(wind.kn, wind.gust);
   const heights = useHeights();
-  const { beach } = conditions;
+  // The height is all the waves together; the period and way are the biggest part's.
+  const { beach } = conditions,
+    parts = [...conditions.swells, conditions.chop ?? []].flat(),
+    main = parts.sort((a, b) => b.h - a.h)[0];
   const s = styles({ drawn });
   return (
     <div className={s.root()} data-webcam-picture data-drawn={drawn}>
@@ -144,15 +151,25 @@ export function WebcamPicture({
             <Force5 short /> model · {when} forecast
           </span>
         </Tag>
-        <Tag tone="glass" className={s.wind()} data-webcam-wind>
-          <Arrow from={wind.from} facing={webcam.facing} />
-          <span>
-            {speed.say(wind.kn)} {speed.unit}
-            {webcam.sill === null &&
-              beach !== null &&
-              ` · ${heights.text(beach)}`}
-          </span>
-        </Tag>
+        <div className={s.said()}>
+          {webcam.sill === null && beach !== null && (
+            <Tag tone="glass" className={s.wind()} data-webcam-waves>
+              {main && <Arrow from={main.from} facing={webcam.facing} />}
+              <span>
+                Waves {heights.text(beach)}
+                {main && `, ${Math.round(main.t)} s from ${compass(main.from)}`}
+              </span>
+            </Tag>
+          )}
+          <Tag tone="glass" className={s.wind()} data-webcam-wind>
+            <Arrow from={wind.from} facing={webcam.facing} />
+            <span>
+              {speed.say(wind.kn)} {speed.unit}
+              {gust !== null && `, gusts ${speed.say(gust)}`} from{" "}
+              {compass(wind.from)}
+            </span>
+          </Tag>
+        </div>
       </div>
     </div>
   );

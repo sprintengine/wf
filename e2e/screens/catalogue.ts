@@ -680,13 +680,13 @@ const CHART: Screen[] = [
   {
     section: "chart",
     id: "no-basemap",
-    title: "The chart when the map cannot load",
+    title: "The chart when the land under it cannot load",
     async visit({ page, snap }) {
       await page.route("https://tiles.openfreemap.org/planet", (route) =>
         route.fulfill({ status: 503, body: "Unavailable" }),
       );
       await page.goto("/?map");
-      await expect(page.locator(".map-error")).toBeVisible(SLOW);
+      await expect(page.locator(".map-bare")).toBeVisible(SLOW);
       await snap("error");
     },
   },

@@ -1,3 +1,4 @@
+import type { Route } from "@playwright/test";
 import { momentWords } from "../src/stripHours";
 import {
   barWhen,
@@ -637,26 +638,42 @@ test("reduced motion keeps the arrows still, and the time keys still work", asyn
   await expect(slider).toHaveValue("1");
 });
 
-test("an unavailable basemap says so, and the scrub bar still moves the time", async ({
-  page,
-}) => {
-  await page.route("https://tiles.openfreemap.org/planet", (route) =>
-    route.fulfill({ status: 503, body: "Unavailable" }),
-  );
-  // A spot in the link: the chart opens on it with no basemap drawn.
-  await page.goto("/?spot=brandon");
-  await expect(page.locator(".map-error")).toBeVisible({ timeout: 30000 });
-  await expect(
-    page.locator(".map-error").getByRole("button", { name: "Try again" }),
-  ).toBeVisible();
-  await expect(page).toHaveURL(/[?&]spot=brandon$/);
-  const slider = timeSlider(page);
-  const start = Number(await slider.inputValue());
-  await slider.focus();
-  await slider.press("ArrowRight");
-  await expect(slider).toHaveValue(String(start + 1));
-  await expect(barWhen(page)).toHaveText(pillTime(sampleStrip[start + 1].time));
-});
+for (const [how, answer] of [
+  [
+    "is down",
+    (route: Route) => route.fulfill({ status: 503, body: "Unavailable" }),
+  ],
+  // Never answered: what a service that hangs looks like.
+  ["hangs", () => {}],
+] as const)
+  test(`the wind, the spots and the scrub bar are there when the basemap ${how}`, async ({
+    page,
+  }) => {
+    await page.route("https://tiles.openfreemap.org/**", answer);
+    // A spot in the link: the chart opens on it with no basemap drawn.
+    await page.goto("/?spot=brandon");
+    await expect(page.locator(".spot-marker")).toHaveCount(149, {
+      timeout: 15000,
+    });
+    await expect(page.locator(".particle-canvas")).toHaveAttribute(
+      "data-wind",
+      /wash|particles/,
+    );
+    await expect(page.locator(".map-loading")).toHaveCount(0);
+    await expect(page.locator(".map-error")).toHaveCount(0);
+    const bare = page.locator(".map-bare");
+    await expect(bare).toBeVisible({ timeout: 15000 });
+    await expect(bare.getByRole("button", { name: "Try again" })).toBeVisible();
+    await expect(page).toHaveURL(/[?&]spot=brandon$/);
+    const slider = timeSlider(page);
+    const start = Number(await slider.inputValue());
+    await slider.focus();
+    await slider.press("ArrowRight");
+    await expect(slider).toHaveValue(String(start + 1));
+    await expect(barWhen(page)).toHaveText(
+      pillTime(sampleStrip[start + 1].time),
+    );
+  });
 
 test("round the chosen spot: a range ring, or a loupe at a true distance, kept as chosen", async ({
   page,

@@ -288,7 +288,7 @@ for (const { width, height } of [
         route.fulfill({ status: 503, body: "Unavailable" }),
       );
       await page.goto("/?map");
-      await expect(page.locator(".map-error")).toBeVisible({ timeout: 30000 });
+      await expect(page.locator(".map-bare")).toBeVisible({ timeout: 30000 });
       await shoot(page, "error", width);
     });
 

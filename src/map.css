@@ -168,8 +168,27 @@
     var(--shadow-float),
     0 0 0 1px var(--color-line);
 }
-.map-error > div {
+.map-error > div,
+.map-bare > div {
   background: var(--color-ground);
+}
+/* The land did not load: said at the map's foot, or under a phone's top bar,
+   where its foot has the scale. The wind and the lights are all there. */
+.map-bare {
+  position: absolute;
+  bottom: calc(var(--map-foot) + 24px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 8;
+  width: min(380px, calc(100% - 32px));
+  border-radius: var(--radius-surface);
+  box-shadow: var(--shadow-float);
+}
+@media (max-width: 719px) {
+  .map-bare {
+    top: 68px;
+    bottom: auto;
+  }
 }
 /* The lights step back behind it: they stand on no coast, and the words are
    what there is to read. */

@@ -15,7 +15,7 @@
  * thing left to do. The last row copies the address for an app the page does
  * not name. The endpoint is mcp/api/server.ts.
  */
-import { ArrowUpRight, Copy, Link2, MessageSquareText, RotateCcw, SquareTerminal } from "lucide-react";
+import { ArrowUpRight, Copy, Link2, MessageSquareText, RotateCcw } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { SiteMenu } from "../../force5/src/SiteMenu";
 import { CHART_HREF, spotHref } from "../../force5/src/siteNav";
@@ -58,11 +58,11 @@ type Row = Assistant | "claude-code" | "other";
 /**
  * Each app's mark, its maker's own file, unaltered. A mark its maker draws in
  * one colour only is drawn through its shape in the ink, black on light and
- * white on dark, as each maker asks; the others are drawn as they are. Claude
- * has a plain sign, not its mark, until Anthropic has approved the mark here, as
- * its trademark guidelines ask.
+ * white on dark, as each maker asks; the others are drawn as they are.
  */
-const LOGO: Record<Exclude<Assistant, "claude">, { file: string; mono?: boolean; wide?: boolean }> = {
+const LOGO: Record<Exclude<Row, "other">, { file: string; mono?: boolean; wide?: boolean }> = {
+  claude: { file: "claude.svg" },
+  "claude-code": { file: "claude-code.svg" },
   chatgpt: { file: "openai-blossom.svg", mono: true, wide: true },
   grok: { file: "grok-logomark.svg", mono: true },
   perplexity: { file: "perplexity-symbol.svg", mono: true },
@@ -76,14 +76,6 @@ function Logo({ app }: { app: Row }) {
         <Link2 size={18} strokeWidth={1.7} aria-hidden="true" />
       </span>
     );
-  if (app === "claude" || app === "claude-code") {
-    const Sign = app === "claude" ? MessageSquareText : SquareTerminal;
-    return (
-      <span className="ai-logo">
-        <Sign size={18} strokeWidth={1.7} aria-hidden="true" />
-      </span>
-    );
-  }
   const { file, mono, wide } = LOGO[app];
   // Not under /ai/: public/_redirects hands every /ai/* to the app.
   const src = `/logos/${file}`;

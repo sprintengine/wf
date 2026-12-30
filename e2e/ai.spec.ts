@@ -35,8 +35,7 @@ test("the line, then a row for each app with its maker's mark", async ({
     "Add to Claude Code",
     "Another app",
   ]);
-  // Each app's mark is its maker's own file, and it is there. Claude has a plain
-  // sign until Anthropic has approved its mark here.
+  // Each app's mark is its maker's own file, and it is there.
   const marks = await page
     .locator(".ai-logo img, .ai-logo .mono")
     .evaluateAll((els) =>
@@ -48,15 +47,19 @@ test("the line, then a row for each app with its maker's mark", async ({
     );
   expect(marks).toEqual([
     "url(/logos/openai-blossom.svg)",
+    "/logos/claude.svg",
     "url(/logos/grok-logomark.svg)",
     "url(/logos/perplexity-symbol.svg)",
     "/logos/mistral-icon.svg",
+    "/logos/claude-code.svg",
   ]);
   for (const file of [
     "openai-blossom",
     "grok-logomark",
     "perplexity-symbol",
     "mistral-icon",
+    "claude",
+    "claude-code",
   ])
     expect((await page.request.get(`/logos/${file}.svg`)).status()).toBe(200);
   await expect(page.locator("main")).toContainText(

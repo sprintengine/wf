@@ -45,6 +45,7 @@ import { siteSource } from "../../shared/web/forecastSource";
 import { STARS_TITLE } from "../../site/shared/pageTitle";
 import { useExactTitle } from "../../shared/web/usePageTitle";
 import {
+  Force5,
   Heading,
   Link,
   NoticeMark,
@@ -195,7 +196,9 @@ export default function StarsPage() {
         </ul>
 
         <section className={s.section()} aria-labelledby="force-5">
-          <Heading id="force-5">Force 5, our wind and wave model</Heading>
+          <Heading id="force-5">
+            <Force5 />, our wind and wave model
+          </Heading>
           <p className={s.p()}>
             Force 5 is the forecast we start you on. We build it from the
             forecasts of the weather services, so you have one forecast for the

@@ -354,6 +354,10 @@
   --text-wordmark--line-height: 1;
   --text-wordmark-sm: 21px;
   --text-wordmark-sm--line-height: 1;
+  /* The Force 5 lettering against the Inter it is set in: Fraunces' small
+     letters are smaller, so it stands a little larger. */
+  --text-force5: 1.12em;
+  --text-force5--line-height: 1;
 
   /* The three leadings, for the few places a step's own is not the one wanted:
      a card's title takes the prose size at the tight leading. `leading-none`
@@ -519,6 +523,8 @@
   /* Heights, as named spacing: `h-control-md`, `min-h-touch`. A tap target is
      never shorter than touch. */
   --spacing-control-sm: 32px;
+  /* The 5 of Force 5: as tall as Fraunces' capitals. */
+  --spacing-force5: 0.716em;
   --spacing-control-md: 40px;
   --spacing-control-lg: 48px;
   --spacing-touch: 44px;

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "wingfoil",
   "version": "0.2.0",
-  "summary": "wingfoil.ie, premium, modern and flat. Dark is the default theme and light the other; every surface works in both. Inter for everything, Fraunces only for the wordmark and a spot's name as the title of its own page. Sentence case everywhere. Structure by space and soft cards, hairlines only inside a card; boxes over the map float on a soft shadow. One filled button a view; chips are choices you press, tags are words that describe. The accent marks the best of something once and is the focus ring; wind colours mean wind speed. No paper texture, frames, heavy or double rules, hand-drawn marks or mascot. Figures over prose, mobile first.",
+  "summary": "wingfoil.ie, premium, modern and flat. Dark is the default theme and light the other; every surface works in both. Inter for everything, Fraunces only for the wordmark, the Force 5 lettering and a spot's name as the title of its own page. Sentence case everywhere. Structure by space and soft cards, hairlines only inside a card; boxes over the map float on a soft shadow. One filled button a view; chips are choices you press, tags are words that describe. The accent marks the best of something once and is the focus ring; wind colours mean wind speed. No paper texture, frames, heavy or double rules, hand-drawn marks or mascot. Figures over prose, mobile first.",
   "modes": [
     "light",
     "dark"

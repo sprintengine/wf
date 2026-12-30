@@ -16,7 +16,7 @@
 //
 // The log is public, as this repository is: print job ids, states and the jobs'
 // own errors, never a machine's name or a setting.
-import { spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { appendFileSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
@@ -26,10 +26,23 @@ const RUNTIME = "cloudflare-container";
 const REPOSITORY = /^ghcr\.io\/[a-z0-9-]+\/wingfoil-forecast(?=[:@]|$)/;
 const PINNED = /^ghcr\.io\/[a-z0-9-]+\/wingfoil-forecast@sha256:[0-9a-f]{64}$/;
 
-/** A client for the admin API; an answer that is not 2xx throws with its message. */
-export function client(base, fetcher = fetch) {
+/**
+ * A client for the admin API; an answer that is not 2xx throws with its message.
+ * A connection that fails is tried again, except a POST, which may have started a run.
+ */
+export function client(base, fetcher = fetch, wait = sleep) {
+  const send = async (url, options) => {
+    for (let attempt = 1; ; attempt++) {
+      try {
+        return await fetcher(url, options);
+      } catch (error) {
+        if (options.method === "POST" || attempt === 4) throw error;
+        await wait(attempt * 1000);
+      }
+    }
+  };
   return async (method, path, body) => {
-    const response = await fetcher(`${base.replace(/\/+$/, "")}${path}`, {
+    const response = await send(`${base.replace(/\/+$/, "")}${path}`, {
       method,
       headers: {
         accept: "application/json",
@@ -59,6 +72,20 @@ const shortImage = (image) =>
   image?.match(/@sha256:([0-9a-f]{12})/)?.[1] ??
   image?.split(":").at(-1) ??
   "?";
+
+/**
+ * Run the deploy, and throw if it fails. Not spawnSync: that stops this process
+ * noticing that the admin API has closed its idle connection, and the next call
+ * then fails on it, with the new image live and no job moved.
+ */
+export async function command(program, args) {
+  const code = await new Promise((resolve, reject) => {
+    const child = spawn(program, args, { stdio: "inherit" });
+    child.on("error", reject);
+    child.on("close", (status, signal) => resolve(signal ?? status));
+  }).catch((error) => error.message);
+  if (code !== 0) throw new Error(`The deploy failed (${code})`);
+}
 
 /** Every forecast job as a Markdown table: where it runs, its image, how its last run ended. */
 export function statusTable(snapshot) {
@@ -164,23 +191,17 @@ export async function runNow(api, ids, { log = console.log } = {}) {
 
 export const jobList = (text) => (text ?? "").split(/[\s,]+/).filter(Boolean);
 
-async function main([command, ...args]) {
+async function main([action, ...args]) {
   const api = client(process.env.HC_ADMIN ?? "http://127.0.0.1:8790");
-  if (command === "status") {
+  if (action === "status") {
     const table = statusTable(await api("GET", "/v1/snapshot"));
     console.log(table);
     if (process.env.GITHUB_STEP_SUMMARY)
       appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${table}\n`);
-  } else if (command === "update" && args[1] === "--" && args.length > 2) {
+  } else if (action === "update" && args[1] === "--" && args.length > 2) {
     const [image, , program, ...rest] = args;
-    await update(api, image, () => {
-      const { status, error } = spawnSync(program, rest, { stdio: "inherit" });
-      if (error || status !== 0)
-        throw new Error(
-          `The deploy failed (${error?.message ?? `exit ${status}`})`,
-        );
-    });
-  } else if (command === "run" && jobList(args[0]).length) {
+    await update(api, image, () => command(program, rest));
+  } else if (action === "run" && jobList(args[0]).length) {
     await runNow(api, jobList(args[0]));
   } else {
     throw new Error(

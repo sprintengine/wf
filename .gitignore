@@ -41,7 +41,7 @@ public/marine/
 # SprintEngine Studio workspace files (plugin.json, marketplace.json): app-owned, per machine.
 .sprintengine/
 
-# Home Compute on the Mac mini: controller state, written at runtime.
+# What a local Home Compute scheduler left in older checkouts.
 deploy/home-compute/state/
 
 # The blend job's bundle, built inside the forecast image (force5/Dockerfile).

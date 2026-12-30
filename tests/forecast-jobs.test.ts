@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 // @ts-expect-error -- a plain script, tested through its exports
 import {
   client,
+  command,
   EXECUTOR,
   jobList,
   runNow,
@@ -156,4 +157,34 @@ it("reports an API refusal with its message", async () => {
   await expect(api("GET", "/v1/snapshot")).rejects.toThrow(
     "GET /v1/snapshot: HTTP 409: gone",
   );
+});
+
+describe("a deploy that outlasts the connection", () => {
+  it("lets the deploy run without blocking, and throws when it fails", async () => {
+    let ticks = 0;
+    const timer = setInterval(() => ticks++, 10);
+    await command(process.execPath, ["-e", "setTimeout(() => {}, 300)"]);
+    clearInterval(timer);
+    expect(ticks).toBeGreaterThan(3);
+    await expect(
+      command(process.execPath, ["-e", "process.exit(3)"]),
+    ).rejects.toThrow("The deploy failed (3)");
+    await expect(command("no-such-program", [])).rejects.toThrow("ENOENT");
+  });
+
+  it("tries a lost connection again, but never a POST", async () => {
+    let tries = 0;
+    const flaky = async () => {
+      if (++tries === 1) throw new TypeError("fetch failed");
+      return new Response("{}");
+    };
+    const api = client("http://admin", flaky, async () => {});
+    await api("GET", "/v1/snapshot");
+    expect(tries).toBe(2);
+    tries = 0;
+    await expect(api("POST", "/v1/jobs/gfs/run", {})).rejects.toThrow(
+      "fetch failed",
+    );
+    expect(tries).toBe(1);
+  });
 });

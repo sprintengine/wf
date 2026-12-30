@@ -23,14 +23,14 @@ dispatch "promote" ──► production ──► v2026.10.11 (release)
                        the staged files, checked byte for byte
                        same digests :production, :latest
                        the same site build to Pages production, smoke-tested
-                       Mac mini pulls :production
+                       then *Forecast jobs*, `update`, for the forecast worker
 ```
 
 ## The artifacts
 
 | Image | Built from | What runs it |
 | --- | --- | --- |
-| `ghcr.io/sprintengine/wingfoil-forecast` | `force5/Dockerfile` | Every ingest job: the Mac mini or Cloudflare Containers (both through Home Compute), the Compose stack |
+| `ghcr.io/sprintengine/wingfoil-forecast` | `force5/Dockerfile` | Every ingest job: Cloudflare Containers (through Home Compute), the Compose stack |
 | `ghcr.io/sprintengine/wingfoil-web` | `deploy/local/Dockerfile.web` | The self-hosted site (`deploy/local`) |
 | `ghcr.io/sprintengine/wingfoil-market` | `market/Dockerfile` | The marketplace/community/Gust API (Railway), off unless asked |
 
@@ -237,12 +237,6 @@ in Home Compute's `presets/wingfoil.json` for the stale alert.
 **Afterwards**, run `status` once the next slots have passed, then the production
 monitor (*Actions → Production monitor → Run workflow*).
 
-**The Mac mini fallback.** `deploy/home-compute/macmini.sh pull [image]` pulls
-the released image (`:production` by default; Colima is linux/arm64, so it takes
-that platform from the manifest list) and tags it `wingfoil-forecast:local` for
-jobs placed on the Mac mini. `macmini.sh image` builds from the checkout when you
-are trying something out.
-
 ## The production monitor
 
 `.github/workflows/monitor.yml` runs `scripts/release/monitor.py` at 41 minutes
@@ -316,7 +310,7 @@ a promote moves the image tags only.
 2. **Packages**: after the first nightly, open each of the three packages
    (*Your profile → Packages*), set them **public**, and check *Manage Actions
    access* lists this repository with write access. Public packages are what let
-   the Mac mini (and anyone self-hosting) pull without a token.
+   anyone self-hosting pull without a token.
 3. **Cloudflare Pages** (when the site goes live): create a Pages project with
    direct uploads (no Git connection: the workflow uploads the tested build), its
    production branch `main`. Then set, under *Settings → Secrets and variables →

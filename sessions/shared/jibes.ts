@@ -16,8 +16,12 @@ const STRAIGHT_S = 6;
 const REACH_S = HALF_TURN_S + STRAIGHT_S;
 /** From one reach to the other, at least: less is a change of course. */
 const TURN_DEGREES = 90;
-/** Slower than this at any moment of the turn, the rider was off the foil. */
-const FOILING_KNOTS = 6;
+/**
+ * Slower than this at any moment of the turn, the rider was off the foil. In
+ * recorded rides the slowest moment of a turn is mostly under 3 knots, a fall,
+ * or over 5.
+ */
+const FOILING_KNOTS = 5;
 /** Fixes further apart than this cannot show a turn. */
 const SPARSE_MS = 8_000;
 /** A track that ends this share of its length away was ridden one way: downwind. */

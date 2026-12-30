@@ -262,10 +262,9 @@ describe("lost and found", () => {
 });
 
 describe("events on the map", () => {
-  it("cost the map a button: the form, the pages and the sign-in are in others", () => {
+  it("are in bundles of their own: the button, the form and the sign-in", () => {
     const map = [...staticGraph("src/App.tsx")];
-    expect(map).toContain("src/EventsMenu.tsx");
-    for (const later of ["MapEvents.tsx", "AddEvent.tsx"])
+    for (const later of ["EventsMenu.tsx", "MapEvents.tsx", "AddEvent.tsx"])
       expect(map).not.toContain(`src/${later}`);
     expect([...staticGraph("src/MapEvents.tsx")]).not.toContain(
       "@clerk/clerk-react",

@@ -148,8 +148,7 @@ import {
   openingColumn,
   stripColumns,
 } from "./strip";
-import EventsMenu, { EVENTS_MENU } from "./EventsMenu";
-import { mapEventsState, onMapEvents } from "./mapEvents";
+import { EVENTS_MENU, mapEventsState, onMapEvents } from "./shownOnMap";
 import {
   IRELAND_CENTRE,
   bestStars,
@@ -214,6 +213,7 @@ const SpotFinder = lazy(() =>
   import("./finder/SpotFinder").then((m) => ({ default: memo(m.default) })),
 );
 // What riders put on the map, where the build has any of it switched on.
+const EventsMenu = lazy(() => import("./EventsMenu"));
 const MapEvents = lazy(() => import("./MapEvents"));
 // The sessions riders have shared, where the build has them switched on.
 const SharedSessions = lazy(() => import("./SharedSessions"));
@@ -3369,7 +3369,11 @@ export default function App() {
                       </Button>
                     </div>
                   )}
-                  {EVENTS_MENU && <EventsMenu at="panel" />}
+                  {EVENTS_MENU && !onChart && (
+                    <Suspense fallback={null}>
+                      <EventsMenu at="panel" />
+                    </Suspense>
+                  )}
                 </div>
               )}
               {mapTools}
@@ -3694,7 +3698,11 @@ export default function App() {
               {!narrowList &&
                 mapDock(
                   <>
-                    {EVENTS_MENU && <EventsMenu at="dock" />}
+                    {EVENTS_MENU && !onChart && (
+                      <Suspense fallback={null}>
+                        <EventsMenu at="dock" />
+                      </Suspense>
+                    )}
                     {"geolocation" in navigator && (
                       <Button
                         variant="quiet"

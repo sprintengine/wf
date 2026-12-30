@@ -23,14 +23,9 @@ import { eventsApi, lostAndFound } from "../shared/web/eventsApi";
 import { FEATURES } from "../shared/web/features";
 import { usePress } from "../shared/web/usePress";
 import { reportDays } from "../spot/web/lostfound/days";
-import {
-  changeMapEvents,
-  eventFace,
-  eventLine,
-  mapEventsState,
-  onMapEvents,
-} from "./mapEvents";
+import { eventFace, eventLine } from "./mapEvents";
 import { MAP_BACK_EVENT, openOverMap } from "./PagesOverMap";
+import { changeMapEvents, mapEventsState, onMapEvents } from "./shownOnMap";
 import { clock, irishDate } from "./strip";
 
 const AccountRider = lazy(() => import("../shared/web/AccountRider"));

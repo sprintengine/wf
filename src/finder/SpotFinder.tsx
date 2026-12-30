@@ -2,7 +2,7 @@
  * The spot finder, the home page at /: where is good for this rider, on one
  * day at a time. The spots as cards: each the place from above with the ride
  * rose on it, its best stars on the day and the hours that have them, the
- * day's wind as one large bar, and the waves, the tide and the weather in a
+ * day's wind and gusts as a graph by the hour, and the waves, the tide and the weather in a
  * line of words (src/finder/SpotCard.tsx).
  *
  * Over the cards, one row: ‹ Today ›, a heart and a filter button. The day

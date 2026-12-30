@@ -1,30 +1,17 @@
 """Britain's committed tide constants (scripts/tides/build_gb.py). Nothing publishes them yet."""
 from datetime import datetime, timedelta, timezone
-import json
-import math
 from pathlib import Path
 import unittest
 
 import tides_ni
 
 HERE = Path(__file__).resolve().parent
-SPOTS = HERE.parents[1] / "data/locations/gb-riding-places.json"
-
-
-def km(a, b):
-    return 111.2 * math.hypot((a["lon"] - b["lon"]) * math.cos(math.radians(a["lat"])), a["lat"] - b["lat"])
 
 
 class BritishTideTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.stations = tides_ni.load(HERE / "tide_stations_gb.json")["stations"]
-
-    def test_every_sea_spot_has_a_station_near_enough(self):
-        for spot in json.loads(SPOTS.read_text())["records"]:
-            if spot["waterType"] in ("sea", "estuary"):
-                nearest = min(km(spot, station) for station in self.stations.values())
-                self.assertLess(nearest, 40, spot["id"])
 
     def test_no_station_shares_an_id_with_northern_ireland(self):
         self.assertFalse(set(self.stations) & set(tides_ni.load()["stations"]))

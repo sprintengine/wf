@@ -11,12 +11,23 @@ type Place = {
   sports: string[];
   sportsEvidence: string;
   sourceId: string;
+  waterType: string;
   launchVerified: boolean;
 };
 const read = (path: string) =>
   JSON.parse(readFileSync(new URL(`../${path}`, import.meta.url), "utf8"));
 const places: Place[] = read("data/locations/gb-riding-places.json").records;
 const shown: { id: string }[] = read("public/riding-locations.json");
+
+const stations: { lat: number; lon: number }[] = Object.values(
+  read("force5/ingest/tide_stations_gb.json").stations,
+);
+const km = (a: { lat: number; lon: number }, b: typeof a) =>
+  111.2 *
+  Math.hypot(
+    (a.lon - b.lon) * Math.cos((a.lat * Math.PI) / 180),
+    a.lat - b.lat,
+  );
 
 describe("the British riding places", () => {
   it("have ids of their own, none of them on the site", () => {
@@ -48,5 +59,14 @@ describe("the British riding places", () => {
       expect(place.launchVerified, place.id).toBe(false);
       expect(place.sourceId, place.id).toMatch(/^(node|way|relation)\/\d+$/);
     }
+  });
+
+  it("have a tide station near enough, on the sea", () => {
+    for (const place of places)
+      if (["sea", "estuary"].includes(place.waterType))
+        expect(
+          Math.min(...stations.map((station) => km(place, station))),
+          place.id,
+        ).toBeLessThan(40);
   });
 });

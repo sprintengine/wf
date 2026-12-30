@@ -19,6 +19,7 @@ import {
   DEFAULT_MODEL,
   FALLBACK_MODEL,
   STARS_CHOICES,
+  choiceName,
   chosenModel,
   modelName,
 } from "../../force5/src/lead";
@@ -107,7 +108,7 @@ export function RiderSwitch({
           data-stars-from-chip
           onClick={() => setFold((was) => (was === "stars" ? null : "stars"))}
         >
-          <span data-stars-from-summary>{modelName(model)}</span>
+          <span data-stars-from-summary>{choiceName(model)}</span>
           <Fold open={fold === "stars"} />
           <span className="sr-only">
             {fold === "stars"
@@ -155,7 +156,7 @@ export function RiderSwitch({
             onChange={(id) => onChange(withRiderModel(rider, id))}
             options={STARS_CHOICES.map((id) => ({
               value: id,
-              label: modelName(id),
+              label: choiceName(id),
             }))}
           />
           <p className={s.note()}>
@@ -164,6 +165,12 @@ export function RiderSwitch({
                 The wind and the stars are an average of all the forecast
                 models. The more accurate ones count for more. The map shows{" "}
                 {modelName(DEFAULT_MODEL)}.
+              </>
+            ) : model === DEFAULT_MODEL ? (
+              <>
+                Force 5 is our own forecast. The wind and the stars use{" "}
+                {modelName(DEFAULT_MODEL)} for the first two and a half days,
+                then {modelName(FALLBACK_MODEL)}.
               </>
             ) : (
               <>

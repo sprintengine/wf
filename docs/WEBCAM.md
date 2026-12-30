@@ -4,7 +4,8 @@ A photo taken at the spot, with the water in it drawn from the forecast: the
 shore, the land and the sky are the photo's, and only the water moves. It
 stands beside the hour's cards, in the satellite picture's place, and follows
 the hour the page shows. It says what it is wherever it is drawn: "Force 5
-model" and the forecast hour.
+model" and the forecast hour, with the wind's arrow and speed and, on the open
+sea, the height of the waves.
 
 - `spot/web/webcam/webcams.ts` lists the spots that have one, picks the hour
   (after dark, the next one with the sun up) and turns the page's row into what
@@ -51,7 +52,9 @@ as it does under cloud.
 
 The landing page runs the site itself on a phone and on a laptop
 (`landing/web/live.ts`), and each opens a spot with a webcam: Donabate on the
-phone and Kilcrea on the laptop. They are frames of the spot's page, so nothing
+phone and Kilcrea on the laptop, both at today's best hour (`?at=best`,
+`bestHour` in `spot/web/spot.ts`): by day, and with the fullest tide of the hours
+within a star of the best. They are frames of the spot's page, so nothing
 here is drawn twice. The pictures that stand until they are drawn are retaken with
 `scripts/landing/shots.mjs`.
 

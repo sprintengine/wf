@@ -5,7 +5,7 @@ import { defineConfig } from "@playwright/test";
 // testing each other's build.
 const port = Number(process.env.PREVIEW_PORT || 4173);
 // The community suite's API, on a port of its own for the same reason. Not
-// 8787, where a developer's `npm run market:api` may be up over Postgres.
+// 8787, where a developer's `npm run market:api` may be up.
 const apiPort = Number(process.env.PORT || 8797);
 const api = `http://127.0.0.1:${apiPort}`;
 
@@ -128,14 +128,12 @@ export default defineConfig({
   webServer: [
     {
       // The real API over the memory repos and dev identities (D23), booted by
-      // e2e/community/api.ts, which refuses any other mode. Never reused: what
+      // e2e/community/api.ts, which refuses any other sign-in. Never reused: what
       // answers on that port must be this run's own, empty and in memory.
       command: "npx tsx e2e/community/api.ts",
       url: `${api}/api/community/meta`,
       env: {
-        MARKET_DB: "memory",
         MARKET_AUTH_MODE: "dev",
-        MARKET_STORAGE: "local",
         MARKET_UPLOAD_DIR: ".cache/e2e-uploads",
         // Gust answers from its script, never the Claude API (companion/api/fake.ts).
         COMPANION_FAKE: "1",

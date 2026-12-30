@@ -7,7 +7,7 @@ import {
   jsonBody,
   lookups,
   readJson,
-  type LiveDeps,
+  type LimitedDeps,
   type Router,
 } from "./context.js";
 import { dayStart, rateLimited, untilTomorrowMs } from "../limits.js";
@@ -18,7 +18,7 @@ import { fail } from "../../../market/api/src/errors.js";
 import { newId } from "../../../market/api/src/ids.js";
 import { ensureUser } from "../../../site/api/users.js";
 
-export function reportRoutes(r: Router, deps: LiveDeps) {
+export function reportRoutes(r: Router, deps: LimitedDeps) {
   const { repo, people, limiter } = deps;
   const now = deps.now ?? (() => new Date());
   const find = lookups(repo);

@@ -2,7 +2,7 @@
 
 A forum inside wingfoil.ie, shaped like a chat community rather than a vote-ranked link board:
 the site sets up channels, members start threads in them, and a thread is one
-flat, live conversation. It runs on the marketplace's backend (Hono, Postgres,
+flat conversation. It runs on the marketplace's backend (Hono, SQLite,
 Clerk) and is drawn with the Force5 design system.
 
 Status: **proposal, nothing built.** Revised 20 September 2026 after the
@@ -36,7 +36,7 @@ The smallest thing that is honestly a forum. The mockups show this and nothing m
   the whole site: the name and avatar on your listings are the ones on your posts.
 - The safety floor: report (which lands in your bell), staff can remove, lock
   and pin in place, rate limits, new-member limits. No moderator screens.
-- Search over titles and bodies (Postgres full text; an index, not a feature).
+- Search over titles and bodies (SQLite full text; an index, not a feature).
 
 **Cut in review, and what would bring each back**
 
@@ -213,19 +213,19 @@ Set aside, as **map work with its own plan**, not forum work:
 
 From `market/` (see `market/README.md`):
 
-- Hono on `@hono/node-server`, one long-lived Node process, Postgres 16 through
-  postgres.js tagged templates, no ORM. Railway hosts it.
-- A `Repo` interface with a Postgres and an in-memory implementation, so the
+- Hono in one Cloudflare Durable Object, with its SQLite database inside it,
+  read through tagged templates, no ORM.
+- A `Repo` interface with a SQLite and an in-memory implementation, so the
   whole API is tested through `app.request()` with no database.
 - `optionalAuth` on the whole subtree, `requireAuth` per route. The API reads
   only the `sub` of a Clerk session token. `Bearer dev:name` in dev and tests.
 - zod schemas in `market/shared/validate.ts`, run by both the form and the server.
 - `fail(status, code, message, details)` and one `onError`; errors are always
   `{ error, message, details? }`.
-- Numbered SQL files applied on boot under an advisory lock. Tables prefixed
+- Numbered schema steps applied at start. Tables prefixed
   `market_`.
 - 16-character Crockford ids, checked against a pattern before any query.
-- Presigned direct-to-bucket photo upload, keys namespaced per user.
+- Photos uploaded to a signed link, keys namespaced per user.
 
 What it does not have, and the forum needs: cursor pagination (the market pages
 by offset), any realtime transport, moderation or roles, rate limiting, avatars,
@@ -240,21 +240,18 @@ A new top-level `community/` beside `market/`, same three parts:
 
 ```
 community/shared/   types.ts, validate.ts      imported by API and browser
-community/api/      router.ts repo.ts repo-pg.ts repo-memory.ts hub.ts limits.ts
-community/api/migrations/  0001_init.sql ...
+community/api/      router.ts repo.ts repo-sqlite.ts repo-memory.ts schema.ts limits.ts
 community/web/      the React bundle
 ```
 
 **One process, one database.** `community/api/router.ts` exports
-`createCommunityRouter(deps)`, and `market/api/src/index.ts` mounts it at
+`createCommunityRouter(deps)`, and `market/api/src/app.ts` mounts it at
 `/api/community` next to `/api/market`. It reuses `auth.ts`, `db.ts`, `ids.ts`,
-`storage.ts` and `env.ts` as they are. A second Railway service would double the
-connection pool and the deploy for no gain at this size; the router boundary
-means it can be split out later without touching a handler.
+`storage.ts` and `env.ts` as they are. A second service would double the deploy for no
+gain at this size; the router boundary means it can be split out later without
+touching a handler.
 
-Two small changes to shared plumbing: `migrate(sql, dir, ledger)` takes the
-ledger table name so `community_migrations` sits beside `market_migrations`, and
-the storage key prefix becomes a parameter (`community/<userId>/<id>.jpg`).
+One small change to shared plumbing: the storage key prefix becomes a parameter (`community/<userId>/<id>.jpg`).
 
 ### 6.2 Data model
 
@@ -398,7 +395,6 @@ Base `/api/community`. Reading is public; writing needs a Clerk session.
 | PUT | `/messages/:id/reactions/:emoji` | required | `{ on: boolean }` |
 | PUT | `/threads/:id/follow` | required | `{ level }` |
 | PUT | `/threads/:id/read` | required | `{ seq }` |
-| GET | `/threads/:id/events` | none | **SSE**: new, edited and removed messages, reactions |
 | GET | `/notifications/count` | required | The bell's number. Polled on load, on focus, and each minute |
 | GET, PUT | `/notifications`, `/notifications/read` | required | The list; mark read |
 | POST | `/messages/:id/report` | required | Reason and a note. Saved, and notified to staff in the bell |
@@ -409,30 +405,11 @@ Base `/api/community`. Reading is public; writing needs a Clerk session.
 | POST | `/threads/:id/(pin\|lock\|remove)` | staff | In place, from the thread's menu. Each writes the mod log |
 | PUT | `/members/:id/suspend` | staff | `{ until }` |
 
-### 6.4 Live updates
+### 6.4 New replies
 
-One thing is live: **new replies in the thread you have open.** Everything else
-is fetched when you navigate, when the tab regains focus, or once a minute (the
-bell, the rail's unread counts).
-
-**Server-sent events, fed by Postgres `LISTEN/NOTIFY`.** The browser only
-listens; everything it sends is an ordinary request. So there is no WebSocket
-server to run and nothing new to host.
-
-- A write commits, then `NOTIFY community, '{"t":"msg","thread":"…","seq":25}'`.
-  Ids only: the payload cap is 8 KB and the client fetches what it needs.
-- `hub.ts` holds **one** listening connection per process (postgres.js
-  `sql.listen`) and fans out to the open SSE responses in memory. It works
-  unchanged if a second API instance is ever added.
-- The stream is public, like the thread, so plain `EventSource` works and no
-  token is involved.
-- A comment line every 25 seconds keeps proxies from closing the stream. On
-  reconnect the client asks for `messages?after=<last seq it has>`, so a dropped
-  connection loses nothing.
-
-If this proves awkward behind Railway or Caddy, the fallback is the same
-`messages?after=` request every ten seconds while a thread is open. The client
-code barely changes, which is why `seq` is worth having.
+Nothing is live. What a reader sees is fetched when they open or refresh a page,
+when the tab regains focus, or once a minute (the bell, the rail's unread
+counts).
 
 ### 6.5 Trust and safety
 
@@ -586,9 +563,9 @@ before it is public is the one thing worth doing ahead of time.
 
 Tests follow the market: Vitest over `app.request()` against the memory repo,
 with a fake storage and `dev:` bearer tokens. Two additions the market does not
-have and this needs: a Postgres-backed run of the same suite (cursor paging and
+have and this needs: a SQLite-backed run of the same suite (cursor paging and
 `seq` allocation under concurrency are exactly what a Map will not catch), and
-Playwright coverage of post, reply and live arrival across two browser contexts.
+Playwright coverage of post and reply across two browser contexts.
 
 ## 11. Decisions
 
@@ -630,13 +607,10 @@ than discussed.
 
 **One prerequisite that is not ours to define.** The forum rides on the
 marketplace API. Before the forum can be public, that API has to be running in
-production: the Railway service and Postgres, production Clerk keys
-(`CLERK_SECRET_KEY` or `CLERK_JWT_KEY`, `CLERK_AUTHORIZED_PARTIES`), the photo
-bucket, `MARKET_CORS_ORIGINS`. Development needs none of it (`npm run market:db`
-and `dev:` tokens). Worth confirming early that Railway holds a server-sent
-event stream open; the ten-second fallback in 6.4 exists in case it does not.
+production ("The API" in [RELEASES.md](RELEASES.md)). Development needs none of
+it, only `dev:` tokens.
 
-**Your staff account.** Your Clerk user id, to set `role = 'staff'` by hand.
+**Your staff account.** Your Clerk user id, for `SITE_STAFF`.
 
 **Names.** A member has a *display name* ("Aoife K"), taken from Clerk on first
 post and editable, and a unique *handle* (`aoife-k`) for @mentions and profile

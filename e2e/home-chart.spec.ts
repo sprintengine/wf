@@ -582,7 +582,10 @@ async function wholeChart(page: Page) {
   await page.goto("/");
   await expect(cards(page).first()).toBeVisible({ timeout: 30000 });
   await expect(lights(page)).toHaveCount(149, { timeout: 30000 });
-  for (let i = 0; i < 4; i++) {
+  // Only until they are: the map zooms out to the whole Atlantic, where the
+  // country is a few pixels and its spots stand on each other.
+  await rest(page);
+  for (let i = 0; i < 4 && (await inView(page)) < 149; i++) {
     await button(page, "Zoom out").click();
     await rest(page);
   }

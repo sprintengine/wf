@@ -699,7 +699,7 @@ function ForecastPart({
           name="Model"
           note={
             draft.model === BLEND_MODEL
-              ? `An average of all the forecast models. The map shows ${modelName(DEFAULT_MODEL)}.`
+              ? "An average of all the forecast models."
               : draft.model === DEFAULT_MODEL
                 ? `${modelName(DEFAULT_MODEL)} for the first 2½ days, then ${modelName(FALLBACK_MODEL)}.`
                 : draft.model === FALLBACK_MODEL

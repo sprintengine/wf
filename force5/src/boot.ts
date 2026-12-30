@@ -24,8 +24,7 @@
  * Deliberately free of React and of every app: the entry imports it.
  */
 import { modelEntry } from "./catalog";
-import { parseChartModel } from "./chartModel";
-import { chosenModel, parseStarsChoice } from "./lead";
+import { FINDER_MODEL, parseChartModel } from "./chartModel";
 import { forecastUrl } from "./urls";
 
 declare global {
@@ -53,26 +52,6 @@ const localStore = () =>
   typeof localStorage === "undefined" ? null : localStorage;
 
 /**
- * The rider's model, which the Spot finder's map opens on: the one they
- * picked (force5/src/lead.ts), read straight from what this device stored,
- * HARMONIE if they never did or storage cannot be read.
- */
-export function storedMapModel(
-  storage: Pick<Storage, "getItem"> | null = localStore(),
-): string {
-  try {
-    const rider = storedPrefs(storage)?.rider;
-    return chosenModel(
-      rider && typeof rider === "object"
-        ? parseStarsChoice((rider as { starsFrom?: unknown }).starsFrom)
-        : undefined,
-    );
-  } catch {
-    return chosenModel(undefined);
-  }
-}
-
-/**
  * The full chart's own model (force5/src/chartModel.ts), which it opens on:
  * ECMWF unless the rider picked another in its Layers sheet.
  */
@@ -88,13 +67,13 @@ export function storedChartModel(
 
 /**
  * The model the page opens its map on: the chart's own on an address that
- * opens the full chart, the rider's on the Spot finder. src/App.tsx opens on
- * the same one.
+ * opens the full chart, ECMWF on the Spot finder. src/App.tsx opens on the
+ * same one.
  */
 export const openingMapModel = (
   chart: boolean,
   storage: Pick<Storage, "getItem"> | null = localStore(),
-): string => (chart ? storedChartModel(storage) : storedMapModel(storage));
+): string => (chart ? storedChartModel(storage) : FINDER_MODEL);
 
 /**
  * What the map asks for first, as src/App.tsx names it: the manifest of the
@@ -103,8 +82,8 @@ export const openingMapModel = (
  * the page, so asked for here it only shared the line with the dock's
  * manifest and delayed the first paint, for stars no sooner.
  */
-export const mapFirstRequests = (model = storedMapModel()): string[] => [
-  forecastUrl(modelEntry(model)?.manifestUrl ?? "weather/harmonie.json"),
+export const mapFirstRequests = (model: string = FINDER_MODEL): string[] => [
+  forecastUrl(modelEntry(model)?.manifestUrl ?? "weather/ecmwf.json"),
   `${import.meta.env.BASE_URL}spots.json`,
 ];
 

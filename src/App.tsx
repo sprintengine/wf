@@ -172,7 +172,7 @@ import {
 import { openingMapModel, takeEarly } from "../force5/src/boot";
 import {
   CHART_MODELS,
-  CHART_MODEL_NAMES,
+  FINDER_MODEL,
   isChartModel,
   type ChartModel,
   type ChartWaveModel,
@@ -186,11 +186,10 @@ import {
 import { WAVE_SOURCE_PREFERENCE } from "../force5/src/waves";
 import { runLabel } from "../force5/src/revalidate";
 import {
-  BLEND_MODEL,
   choiceName,
   chosenModel,
   leadText,
-  mapModelOf,
+  modelName,
   starsFromAt,
 } from "../force5/src/lead";
 import {
@@ -556,14 +555,11 @@ export default function App() {
     () => signedInHint() || Boolean(import.meta.env.VITE_MARKET_DEV_USER),
   );
   const rider = prefs.rider;
-  // The one model the rider picked: the stars rate it, ECMWF past the end of
-  // its run (force5/src/lead.ts), and the Spot finder's map draws it. A rider
-  // on the blend has that map draw the default model, which has frames.
-  const riderModel = mapModelOf(rider.starsFrom) as ModelId;
-  // The full chart draws its own model, ECMWF unless the rider picked another
-  // in its Layers sheet (force5/src/chartModel.ts): it is opened to see the
-  // weather coming in off the Atlantic. It moves no star.
-  const mapModel: ModelId = page === "chart" ? prefs.chartModel : riderModel;
+  // The maps draw a model of their own, apart from the one the rider's stars
+  // and every spot's wind come from (force5/src/chartModel.ts): ECMWF, whose
+  // grid is the whole North Atlantic, on the Spot finder; on the full chart
+  // too, unless the rider picked another in its Layers sheet.
+  const mapModel: ModelId = page === "chart" ? prefs.chartModel : FINDER_MODEL;
   const [manifest, setManifest] = useState<Manifest | null>(null);
   const [spots, setSpots] = useState<Spot[]>([]);
   const [frame, setFrame] = useState<Frame | null>(null);
@@ -806,8 +802,8 @@ export default function App() {
       // Through the manifest cache, which the availability sweep reads too: one
       // download and one parse of the map's model, not one each. The page's
       // own model, as its head asked for it (force5/src/boot.ts): the chart's
-      // on the full chart, the rider's on the finder. Where it cannot be read,
-      // the rider's, then HARMONIE; the map moves to the page's own once it
+      // on the full chart, ECMWF on the finder. Where it cannot be read,
+      // ECMWF, then HARMONIE; the map moves to the page's own once it
       // can (the effect after `chooseModel`).
       (async () => {
         const tries = [
@@ -1279,7 +1275,7 @@ export default function App() {
       if (!controller.signal.aborted) {
         console.error(e);
         setModelError(
-          `We couldn’t load the ${MODELS.find((m) => m.id === id)?.name} forecast, so you are still seeing ${manifest.modelName}. Try again in a few minutes.`,
+          `We couldn’t load the ${modelName(id)} forecast, so you are still seeing ${manifest.modelName}. Try again in a few minutes.`,
         );
         failed?.(manifest.model);
       }
@@ -1287,30 +1283,19 @@ export default function App() {
       if (modelRequest.current === controller) setPendingModel(null);
     }
   };
-  /**
-   * A switch of the rider's own model that failed or was cancelled on the
-   * Spot finder: the rider's model is the one still drawn, so the stars
-   * never rate a model the finder's map is not showing.
-   */
-  const stayOn = (model: string) =>
-    setPrefs((was) => {
-      // The blend is no model's frames: the map drawing another leaves it be.
-      if (chosenModel(was.rider.starsFrom) === BLEND_MODEL) return was;
-      if (chosenModel(was.rider.starsFrom) === model) return was;
-      const next = { ...was, rider: withRiderModel(was.rider, model) };
-      savePrefs(next);
-      return next;
-    });
   /** The model last picked in the chart's Layers, while it may be loading. */
   const chartPick = useRef<string | null>(null);
-  /** The chart's own model, picked in its Layers sheet; the stars keep the rider's. */
-  const setChartModel = (id: ChartModel) =>
+  /** A choice of the chart's own, over whatever the preferences are by then. */
+  const keepChart = (
+    choice: Partial<Pick<Prefs, "chartModel" | "chartWaveModel">>,
+  ) =>
     setPrefs((was) => {
-      if (was.chartModel === id) return was;
-      const next = { ...was, chartModel: id };
+      const next = { ...was, ...choice };
       savePrefs(next);
       return next;
     });
+  /** The chart's own model, picked in its Layers sheet; the stars keep the rider's. */
+  const setChartModel = (id: ChartModel) => keepChart({ chartModel: id });
   /**
    * The rider picks the chart's model: the chart's from now on, and the map
    * moves to it (at `wanted`, where given). A run that cannot be read leaves
@@ -1326,26 +1311,13 @@ export default function App() {
   };
   /** The wave model the chart's Waves field draws, picked in its Layers. */
   const chooseChartWaveModel = (id: ChartWaveModel) =>
-    setPrefs((was) => {
-      if (was.chartWaveModel === id) return was;
-      const next = { ...was, chartWaveModel: id };
-      savePrefs(next);
-      return next;
-    });
-  // The map draws the page's own model: the chart's on the full chart, the
-  // rider's on the finder (and a model picked elsewhere, in Settings, the
-  // account or another tab, moves it too). Once per change: a run that cannot
-  // be read leaves the map on the one it had and says so. Where the rider's
-  // own pick failed on the finder, they are put back on the model still drawn
-  // (`stayOn`); a move between the pages changes nobody's choice.
-  const mapModelWas = useRef({ model: mapModel, page });
-  const [riderRetry, setRiderRetry] = useState(0);
+    keepChart({ chartWaveModel: id });
+  // The map draws the page's own model: the chart's on the full chart, ECMWF
+  // on the finder. Once per change: a run that cannot be read leaves the map
+  // on the one it had and says so.
+  const [finderRetry, setFinderRetry] = useState(0);
   useEffect(() => {
-    // Not yet moved on while the first frame is still on its way: a page
-    // left before it came is still the page the switch is from.
     if (!manifest || !frame) return;
-    const was = mapModelWas.current;
-    mapModelWas.current = { model: mapModel, page };
     if (manifest.model === mapModel) {
       // Back to the page whose model is drawn while another was on its way:
       // that one is not wanted now.
@@ -1357,19 +1329,16 @@ export default function App() {
       return;
     }
     if (pendingModel === mapModel) return;
-    const ridersPick = page === "finder" && was.page === "finder";
     void chooseModel(
       mapModel,
       undefined,
-      ridersPick
-        ? stayOn
-        : page === "finder"
-          ? // Back from the chart, its model still drawn while the stars
-            // rate the rider's: try the rider's again in a while.
-            () => window.setTimeout(() => setRiderRetry((v) => v + 1), 30000)
-          : undefined,
+      page === "finder"
+        ? // Back from the chart, its model still drawn: try the finder's
+          // again in a while.
+          () => window.setTimeout(() => setFinderRetry((v) => v + 1), 30000)
+        : undefined,
     );
-  }, [mapModel, page, !!frame, riderRetry]);
+  }, [mapModel, page, !!frame, finderRetry]);
   /**
    * A tile of the run on screen could not be read — one the map needs for the
    * view, or one of a bare point's hours: the run may have been replaced and
@@ -2526,9 +2495,7 @@ export default function App() {
   /** The model drawn in its place, by name, once it is drawn or on its way. */
   const handoverName =
     beyondMap && (handing || handoverDue)
-      ? (handing?.modelName ??
-        MODELS.find((m) => m.id === handoverId)?.name ??
-        null)
+      ? (handing?.modelName ?? (handoverId && modelName(handoverId)))
       : null;
   /**
    * When the hand-over starts (or, before the reader's run, when it stops):
@@ -2695,20 +2662,19 @@ export default function App() {
   const instead =
     CHART_MODELS.find(
       (id) =>
-        id !== (mapRun ?? manifest)?.model &&
+        id !== mapRun?.model &&
         models.some((model) => model.id === id && model.available),
     ) ?? null;
   const expiredStatus =
     staleness === "expired"
-      ? `The ${(mapRun ?? manifest)?.modelName ?? "wind"} forecast is out of date.${instead ? "" : " Try again later."}`
+      ? `The ${mapRun?.modelName ?? "wind"} forecast is out of date.${instead ? "" : " Try again later."}`
       : null;
   const status = pendingModel
-    ? `Loading ${MODELS.find((m) => m.id === pendingModel)?.name}…`
-    : modelError || modelNotice
-      ? modelError || modelNotice
-      : frameError
-        ? frameError
-        : (missingStatus ?? expiredStatus);
+    ? `Loading ${modelName(pendingModel)}…`
+    : modelError ||
+      modelNotice ||
+      frameError ||
+      (missingStatus ?? expiredStatus);
 
   /* ---- the ways between the list and the full chart ---- */
   /**
@@ -2793,8 +2759,8 @@ export default function App() {
     return () => window.removeEventListener(MAP_ASK_EVENT, heard);
   }, [answer]);
   const onToggleStar = useCallback((id: string) => fav.toggle(id), [fav]);
-  // A model picked on the list: the rider's from now on, as from the
-  // Settings or the spot page, and the map moves to it (above).
+  // A model picked on the list: the rider's stars and wind from now on, as
+  // from the Settings or the spot page.
   const prefsRef = useRef(prefs);
   prefsRef.current = prefs;
   const onFinderModel = useCallback((id: string) => {
@@ -3101,6 +3067,7 @@ export default function App() {
       units={prefs.units}
       offered={offered}
       note={legendNote}
+      source={frame ? modelName(frame.model) : null}
       onField={chooseField}
       keyStays={split}
     >
@@ -3554,7 +3521,7 @@ export default function App() {
                       onClick={() => pickChartModel(instead)}
                       data-instead={instead}
                     >
-                      Use {CHART_MODEL_NAMES[instead]}
+                      Use {modelName(instead)}
                     </Button>
                   )}
                   {meantSpot && status === missingStatus && (
@@ -3664,7 +3631,7 @@ export default function App() {
                     >
                       {CHART_MODELS.map((id) => (
                         <option key={id} value={id}>
-                          {CHART_MODEL_NAMES[id]}
+                          {modelName(id)}
                         </option>
                       ))}
                     </Select>
@@ -3837,9 +3804,7 @@ export default function App() {
           onField={chooseField}
           model={prefs.chartModel}
           onModel={(id) => pickChartModel(id)}
-          starsModel={
-            MODELS.find((m) => m.id === riderModel)?.name ?? riderModel
-          }
+          starsModel={chosenModel(rider.starsFrom)}
           starsChoice={choiceName(chosenModel(rider.starsFrom))}
           waveModel={prefs.chartWaveModel}
           onWaveModel={chooseChartWaveModel}

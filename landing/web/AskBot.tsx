@@ -48,7 +48,7 @@ export function AskBot() {
     <>
       <Button
         variant="quiet"
-        className="ld-btn is-line ld-bot"
+        className="ld-btn ld-bot"
         onClick={() => void copy()}
       >
         <span className="ld-bots" aria-hidden="true">

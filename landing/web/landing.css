@@ -268,8 +268,8 @@
   padding-left: 0.6em;
   border-radius: var(--radius-full);
   font-size: inherit;
-  background: transparent;
-  color: var(--ld-fg);
+  background: var(--color-landing-card);
+  color: var(--color-landing-ink);
 }
 .ld-bots {
   display: flex;
@@ -281,7 +281,7 @@
   height: 28px;
   border-radius: 50%;
   background: var(--color-landing-card);
-  box-shadow: 0 0 0 1.5px var(--ld-fg);
+  box-shadow: 0 0 0 1.5px var(--ld-rule);
 }
 .ld-bots i + i {
   margin-left: -6px;

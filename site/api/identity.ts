@@ -16,6 +16,9 @@ export interface Identity {
 
 export type IdentityLookup = (userId: string) => Promise<Identity>;
 
+/** Deletes the account at the identity provider: its email, name and sessions. */
+export type IdentityRemoval = (userId: string) => Promise<void>;
+
 const UNKNOWN: Identity = { name: null };
 
 /**
@@ -36,6 +39,20 @@ export function clerkIdentity(secretKey: string | null): IdentityLookup {
         err instanceof Error ? err.message : err,
       );
       return UNKNOWN;
+    }
+  };
+}
+
+/** Null where there is no key to ask with: such an API cannot delete an account whole. */
+export function clerkRemoval(secretKey: string | null): IdentityRemoval | null {
+  if (!secretKey) return null;
+  const clerk = createClerkClient({ secretKey });
+  return async (userId) => {
+    try {
+      await clerk.users.deleteUser(userId);
+    } catch (err) {
+      // Already gone: an earlier try got this far.
+      if ((err as { status?: number }).status !== 404) throw err;
     }
   };
 }

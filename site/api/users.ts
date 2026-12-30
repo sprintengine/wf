@@ -4,7 +4,7 @@
  * username they chose, or under a made-up nickname such as "Rider 4821". The
  * handle is made from it, and both are theirs to change afterwards.
  */
-import type { IdentityLookup } from "./identity.js";
+import type { IdentityLookup, IdentityRemoval } from "./identity.js";
 import type { UsersRepo } from "./repo.js";
 import { USER_LIMITS, type User } from "../shared/types.js";
 import { isReservedHandle } from "../shared/validate.js";
@@ -12,6 +12,8 @@ import { isReservedHandle } from "../shared/validate.js";
 export interface People {
   users: UsersRepo;
   identity: IdentityLookup;
+  /** Left out or null, accounts cannot be deleted here, and DELETE /me says so. */
+  removeIdentity?: IdentityRemoval | null;
 }
 
 const FALLBACK_HANDLE = "member";

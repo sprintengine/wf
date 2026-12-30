@@ -438,6 +438,26 @@ export function memoryRepo(
     // Kept for the record in the database, and read by no route.
     async addModLog() {},
 
+    async forgetSeller(userId) {
+      saved.delete(userId);
+      for (const key of [...enquiries.keys()])
+        if (key.startsWith(`${userId}\n`)) enquiries.delete(key);
+      for (const r of reports) if (r.reporterId === userId) r.note = null;
+      const keys: string[] = [];
+      for (const s of listings.values()) {
+        if (s.sellerId !== userId) continue;
+        keys.push(...s.photos.map((p) => p.storageKey));
+        s.photos = [];
+        s.listing = {
+          ...s.listing,
+          status: "removed",
+          description: "",
+          town: null,
+        };
+      }
+      return keys;
+    },
+
     async close() {},
   };
 }

@@ -6,6 +6,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { useState } from "react";
+import { DeleteAccount } from "../../../shared/web/DeleteAccount";
 import { Button, Heading } from "../../../ui";
 import { buttonStyles } from "../../../ui/Button";
 import { linkStyles } from "../../../ui/Link";
@@ -205,6 +206,7 @@ export default function MePage({ tab }: { tab: string }) {
               me.setData((d) => (d ? { ...d, profile } : d))
             }
           />
+          <DeleteAccount />
         </section>
       )}
     </>

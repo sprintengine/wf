@@ -50,7 +50,7 @@ export const newThreadStyles = tv({
       "absolute inset-x-0 bottom-0 bg-warn-ground px-1 text-center text-caption text-warn",
     add: "h-18 w-24",
     // The way in on a phone, where the header does not carry one.
-    fab: "fixed right-3 bottom-5 z-popover shadow-marker rail:hidden",
+    fab: "fixed right-4 bottom-5 z-popover shadow-marker wide:right-6 rail:hidden",
   },
   variants: {
     // Still on its way to storage.

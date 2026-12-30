@@ -61,6 +61,7 @@ function main() {
         },
       },
       identity: devIdentity(),
+      removeIdentity: async () => {},
     },
     verify: devVerifier(),
     storage: localStorage(config.storage, config.publicUrl),

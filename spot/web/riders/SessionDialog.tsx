@@ -99,7 +99,7 @@ export function SessionDialog({
       <Dialog
         open
         size="wide"
-        title={`${session.spotName ?? "Session"}, ${sessionDay(session.day)}`}
+        title={`${session.spotName ?? "Activity"}, ${sessionDay(session.day)}`}
         busy={busy}
         onClose={onClose}
         actions={
@@ -137,7 +137,7 @@ export function SessionDialog({
               <TrackMap
                 frame={lines}
                 drawing={{ lines, start: null }}
-                label="The session on the chart"
+                label="The activity on the chart"
               />
             ) : (
               <Skeleton className={s.waiting()} />
@@ -197,7 +197,7 @@ export function SessionDialog({
       </Dialog>
       <ConfirmDialog
         open={asking}
-        title="Delete this session?"
+        title="Delete this activity?"
         confirmLabel="Delete"
         busy={busy}
         onConfirm={() => run(api.remove(session.id).then(onRemove))}

@@ -68,7 +68,7 @@ export function WatchDialog({
     >
       {linked ? (
         <p className="m-0" role="status">
-          Your watch is linked. When you save a session on it, it comes here
+          Your watch is linked. When you save an activity on it, it comes here
           through your phone, and only you can see it.
         </p>
       ) : (

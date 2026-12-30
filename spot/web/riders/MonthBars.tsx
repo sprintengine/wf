@@ -39,7 +39,7 @@ export function MonthBars({ months }: { months: readonly Month[] }) {
         aside={
           <span aria-hidden="true">
             {names(month, "long")}, {sessions}{" "}
-            {sessions === 1 ? "session" : "sessions"}{" "}
+            {sessions === 1 ? "activity" : "activities"}{" "}
             <Figure size="sm" value={km.toFixed(0)} unit="km" />
           </span>
         }

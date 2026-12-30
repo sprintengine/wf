@@ -46,14 +46,14 @@ const styles = tv({
     cup: "flex h-full w-full items-center justify-start gap-4 rounded-surface bg-sunken p-4 text-left transition-colors duration-fast hover:bg-raised max-wide:flex-col max-wide:items-start max-wide:gap-3",
     cupWords: "grid min-w-0 gap-1.5",
     cupName: "text-body text-ink-2",
-    cupWho: "truncate text-prose font-semibold text-ink",
+    cupWho: "wrap-anywhere text-prose font-semibold text-ink",
     standings: "grid items-start gap-x-12 gap-y-6",
     podium:
       "m-0 mx-auto grid w-full max-w-form list-none grid-cols-3 items-end gap-2 p-0 wide:gap-4",
     face: "ring-3 ring-offset-3 ring-offset-ground",
     others: "grid gap-3",
     step: "grid min-w-0 justify-items-center gap-3 text-center",
-    who: "w-full truncate text-prose font-semibold wide:text-lead",
+    who: "w-full wrap-anywhere text-prose font-semibold wide:text-lead",
     amount: "text-ink",
     block:
       "grid w-full origin-bottom place-items-center rounded-t-surface border-0 border-t-4 bg-sunken text-title text-ink-2 motion-safe:animate-rise",
@@ -124,7 +124,7 @@ export function LeaderboardsPage({ reader }: { reader: Reader }) {
         level="page"
         aside={
           <Segmented
-            aria-label="Sessions from"
+            aria-label="Activities from"
             options={PERIODS.map((value) => ({
               value,
               label: PERIOD_WORDS[value],
@@ -175,9 +175,9 @@ export function LeaderboardsPage({ reader }: { reader: Reader }) {
         </>
       )}
       <p className={s.note()}>
-        Published sessions count, once their track has been checked to be on the
-        water. Top speed is the fastest ten seconds.{" "}
-        <Link href={DASHBOARD_HREF}>Your sessions</Link>
+        Published activities count, once their track has been checked to be on
+        the water. Top speed is the fastest ten seconds.{" "}
+        <Link href={DASHBOARD_HREF}>Your activities</Link>
       </p>
     </main>
   );
@@ -221,7 +221,7 @@ function Standings({ board, standings, mine }: Leaderboard & { board: Board }) {
         <Heading
           aside={
             <Button href={DASHBOARD_HREF} variant="soft">
-              Publish a session
+              Publish an activity
             </Button>
           }
         >

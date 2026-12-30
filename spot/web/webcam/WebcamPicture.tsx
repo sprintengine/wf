@@ -119,7 +119,7 @@ export function WebcamPicture({
       />
       <div className={s.foot()}>
         <Tag tone="glass" className={s.label()} data-webcam-label>
-          Force 5 simulation · {when} forecast
+          Force 5 model · {when} forecast
         </Tag>
         <Tag tone="glass" className={s.wind()} data-webcam-wind>
           {/* The page's wind arrow (report/ShoreWind.tsx), turned to the view:

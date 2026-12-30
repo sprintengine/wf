@@ -4,7 +4,7 @@ A photo taken at the spot, with the water in it drawn from the forecast: the
 shore, the land and the sky are the photo's, and only the water moves. It
 stands beside the hour's cards, in the satellite picture's place, and follows
 the hour the page shows. It says what it is wherever it is drawn: "Force 5
-simulation" and the forecast hour.
+model" and the forecast hour.
 
 - `spot/web/webcam/webcams.ts` lists the spots that have one, picks the hour
   (after dark, the next one with the sun up) and turns the page's row into what

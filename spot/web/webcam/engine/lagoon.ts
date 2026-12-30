@@ -105,10 +105,11 @@ void main(){
   vec2 toEye = normalize(V.xz);                       // faces that lean to the eye fill most of a low view
   s -= toEye * sig * mix(0.10, 0.62, far);
   vec3 N = normalize(vec3(-s.x, 1.0, -s.y)); float nv = dot(N, V);
-  if (nv < 0.04) { N = normalize(N + V * (0.05 - nv)); nv = 0.05; }
+  float ruffled = clamp(sqrt(uMss) / 0.05, 0.0, 1.0), least = mix(0.002, 0.05, ruffled);       // still water is a mirror, down to the far shore
+  if (nv < 0.8 * least) { N = normalize(N + V * (least - nv)); nv = least; }
   float sg = sig * mix(0.40, 0.62, far), F = 0.02 + 0.98 * pow(1.0 - nv, 5.0 * exp(-2.69 * sg)) / (1.0 + 22.7 * pow(sg, 1.5));   // on rough water: Bruneton and others (2010)
   vec3 R = reflect(-V, N); float up = max(R.y, 0.0) + 0.004, hz = max(length(R.xz), 0.15);
-  float fwd = max(R.z, 0.25); vec2 t = vec2(clamp(R.x / fwd, -1.3, 1.3), 0.05 + 0.35 * sg + up / hz);
+  float fwd = max(R.z, 0.25); vec2 t = vec2(clamp(R.x / fwd, -1.3, 1.3), 0.05 * ruffled + 0.35 * sg + up / hz);
   vec3 sky = back(vec2(t.x, min(t.y, 0.44)), mix(3.0, 5.0, far));
   sky *= mix(vec3(1.0), mix(vec3(0.62, 0.72, 0.86), vec3(0.85), uGrey), smoothstep(0.30, 1.3, t.y));      // above the picture the sky goes on, deeper
   sky *= mix(vec3(1.02, 1.12, 1.24), vec3(1.38, 1.40, 1.42), uGrey);
@@ -145,7 +146,7 @@ void main(){
   float size = (0.16 + 0.5 * s3 * s3 * s3) * clamp(uHs / 0.16, 0.55, 3.0), each = size * size * 1.3 / (1.0 + 1.6 * smoothstep(13.0, 20.0, U));
   float share = clamp(3.84e-6 * pow(max(U, 0.01), 3.41), 0.0, 0.09) * mix(0.14, 2.6, smoothstep(9.5, 19.0, U)) * mix(uNear * uNear, 1.0, clamp(r / 350.0, 0.0, 1.0));            // short water breaks less of itself
   float dens = uCapN / (2.0 * uFanA * r * r * log(R1 / R0));
-  float on = step(s4, share / each / dens), grow = smoothstep(0.0, 0.2, a) * smoothstep(1.0, 0.4, a), px = r * uPix;
+  float on = step(s4, share / each / dens) * step(3.0, U), grow = smoothstep(0.0, 0.2, a) * smoothstep(1.0, 0.4, a), px = r * uPix;
   float hgt = size * 0.24 * grow, wide = size * (0.9 + 0.7 * a), show = min(1.0, hgt / (0.8 * px)) * min(1.0, wide / (0.7 * px));
   hgt = max(hgt, 0.8 * px); wide = max(wide, 0.7 * px);
   float y = textureLod(uA, p / uTile.x, 3.0).r * 0.74 + 0.02; vec2 side = vec2(cos(an), -sin(an));

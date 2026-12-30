@@ -1,6 +1,6 @@
 /**
  * The spot finder's arithmetic, apart from the page: which places it lists,
- * the six days it steps through and the one it opens on, a day's row of
+ * the ten days it steps through and the one it opens on, a day's row of
  * hours from first light to last, each day's daylight, the best stars a
  * place has on the day shown and the order that puts the places in, and the
  * hour a rider picks. Pure, so it is tested without a page;
@@ -9,7 +9,7 @@
  * The finder reads the chart's own table of rated hours (src/useRatings.ts)
  * on the chart's own strip of columns (src/strip.ts): a star here is the
  * chart's star and the dock's, for this rider. It is not tied to the chart's
- * time: the page is one of today and the five days after it, whatever hour
+ * time: the page is one of today and the nine days after it, whatever hour
  * the chart was left on.
  */
 import { sunTimes } from "../../force5/src/sun";
@@ -44,8 +44,18 @@ export const NEAREST_COUNT = 12;
  */
 export const MAX_CARDS = 30;
 
-/** Today and the five days after it: the days the finder steps through. */
-export const CARD_DAYS = 6;
+/**
+ * Today and the nine days after it: the days the finder steps through, as far
+ * as the waves come with their swell (the wind runs to fifteen).
+ */
+export const CARD_DAYS = 10;
+
+/**
+ * How many of those days, from today, the finder shows without a word of
+ * doubt. After them ECMWF, which rates them, steps six hours at a time, and
+ * the day is said to be less certain (src/finder/DaySteps.tsx).
+ */
+export const NEAR_DAYS = 6;
 
 /** The middle of Ireland: where the finder looks with nothing else to go on. */
 export const IRELAND_CENTRE: LatLon = { lat: 53.4, lon: -7.9 };
@@ -469,8 +479,9 @@ export interface GoodHours {
 
 /**
  * A day's most stars and the longest run of hours that has them, the first of
- * them on a tie; today, from the hour now on, as `bestStars` counts them. Null
- * with no stars on the day.
+ * them on a tie; today, from the hour now on, as `bestStars` counts them. It
+ * ends with the day's light, though the forecast's next step may be hours on.
+ * Null with no stars on the day.
  */
 export function goodHours(
   day: DayRow,
@@ -483,6 +494,7 @@ export function goodHours(
   );
   const most = Math.max(0, ...stars);
   if (!most) return null;
+  const dark = hourOf(day.lastLight) + HOUR;
   let best: GoodHours | null = null;
   let run: GoodHours | null = null;
   day.hours.forEach((h, i) => {
@@ -490,7 +502,8 @@ export function goodHours(
       run = null;
       return;
     }
-    const to = day.hours[i + 1]?.time ?? h.time + HOUR;
+    const next = day.hours[i + 1]?.time ?? h.time + HOUR;
+    const to = Math.min(next, Math.max(dark, h.time + HOUR));
     run = { stars: most, from: run?.from ?? h.time, to };
     if (!best || run.to - run.from > best.to - best.from) best = run;
   });

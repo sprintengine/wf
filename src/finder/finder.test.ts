@@ -197,8 +197,8 @@ describe("favourites", () => {
   });
 });
 
-describe("the six days", () => {
-  it("are today and the five after it, across the clocks going back", () => {
+describe("the ten days", () => {
+  it("are today and the nine after it, across the clocks going back", () => {
     // Saturday 24 October 2026, 23:30 Irish summer time; the clocks go back
     // at 02:00 on the Sunday, a day of 25 hours.
     expect(cardDates(Date.parse("2026-10-24T22:30:00Z"))).toEqual([
@@ -208,6 +208,10 @@ describe("the six days", () => {
       "2026-10-27",
       "2026-10-28",
       "2026-10-29",
+      "2026-10-30",
+      "2026-10-31",
+      "2026-11-01",
+      "2026-11-02",
     ]);
   });
 
@@ -314,6 +318,27 @@ describe("a card's day", () => {
     )!;
     expect(good.stars).toBe(4);
     expect([good.from, good.to].map(irishHour)).toEqual([12, 15]);
+  });
+
+  it("end with the light, not at a step in the night", () => {
+    const steps = [6, 12, 18, 24].map((h) => ({
+      time: Date.parse("2026-10-25T00:00:00Z") + h * HOUR,
+    }));
+    const before = Date.parse("2026-10-24T12:00:00Z");
+    const coarse = dayRow(steps, DUBLIN, "2026-10-25", before)!;
+    const good = goodHours(coarse, [null, hour(4), null, null], before)!;
+    // Last light is about 17:40; the next step is 18:00.
+    expect([good.from, good.to].map(irishHour)).toEqual([12, 18]);
+    const autumn = [6, 12, 18, 24].map((h) => ({
+      time: Date.parse("2026-09-21T00:00:00Z") + h * HOUR,
+    }));
+    const long = dayRow(autumn, DUBLIN, "2026-09-21", before - 40 * 24 * HOUR)!;
+    const late = goodHours(
+      long,
+      [null, null, hour(5), null],
+      before - 40 * 24 * HOUR,
+    )!;
+    expect([late.from, late.to].map(irishHour)).toEqual([19, 21]);
   });
 
   it("has none with no stars, and none that are over", () => {
@@ -541,9 +566,9 @@ describe("the order", () => {
         now,
       ),
     ).toEqual({ stars: 3, day: 0 });
-    // Past the sixth day, nothing.
+    // Past the tenth day, nothing.
     expect(
-      bestStars(row({ "2026-10-31T12:00:00Z": 5 }), strip, dates, now),
+      bestStars(row({ "2026-11-04T12:00:00Z": 5 }), strip, dates, now),
     ).toEqual({ stars: 0, day: null });
     // Of one day, as the finder asks of the day shown: that day's best.
     expect(

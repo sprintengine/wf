@@ -43,6 +43,7 @@ DESCRIPTIONS = {
     "ecmwf": "ECMWF IFS 15-day",
     "ecmwf-ens": "ECMWF ensemble (beyond HARMONIE)",
     "aifs": "ECMWF AIFS (machine-learned)",
+    "ukv": "UKV 2 km wind (Met Office)",
     "ecmwf-wave": "ECMWF waves",
     "gfs": "GFS (NOAA)",
     "gefs": "GEFS ensemble (NOAA)",
@@ -102,6 +103,8 @@ RESOURCES = {
     "ecmwf-wave": MODEL,
     # About 430 MB a run held in memory a file at a time, four files at once.
     "met-office-wave": MODEL,
+    # An hour's three files at a time, decoded on the native 2 km grid.
+    "ukv": MODEL,
     "icon-eu-weather": FORECAST, "gfs": FORECAST,
     # Its whole 384 h run's series are in memory before they are written.
     "gfs-weather": MODEL,
@@ -131,6 +134,8 @@ MEASURED_PEAK_MB = {
     "mi-swan": 190, "currents": 240, "blend": 185, "forecast-archive": 140,
     "tides": 135, "sea-temperature": 135, "wind-obs": 135, "warnings": 135,
     "water-quality": 155, "ibi-wave": 290, "met-office-wave": 390,
+    # A live 55-frame run on Linux on 30 December 2026: 483 MB for the adapter.
+    "ukv": 555,
     # Not yet measured in the image: the worker's 72 MB and the 148 MB peak of the
     # bundled force5/blend/waves.ts over a full-size synthetic run (GFS-Wave's ten
     # days and SWAN's six at every riding place), measured natively on 4 November 2026.

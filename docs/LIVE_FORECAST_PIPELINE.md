@@ -552,6 +552,25 @@ with `gustMissingHours: [0]`. The window stays one hour at three-hourly cadence,
 frame describes the hour before it and not the whole gap; these are interval maxima and
 must not be compared with the instantaneous gusts GFS and GEFS publish.
 
+### Met Office UKV (Britain, off)
+
+`--models ukv` runs `fetch_ukv.py`, the Met Office's 2 km UK model, for the British
+site. **Its job ships disabled**, and the site's catalogue marks it `planned`, so
+nothing runs or fetches it. It publishes `weather/ukv.json`.
+
+- **Source.** The anonymous S3 bucket `met-office-atmospheric-model-data` (eu-west-2,
+  [registry entry](https://registry.opendata.aws/met-office-uk-deterministic/)),
+  CC BY-SA 4.0. It is free and unsupported, so nothing may depend on it alone.
+- **Runs.** The three-hourly runs reach +54 h and are listed about 3 h 30 m late. The
+  other hours stop at +12 h and are not used. A run whose files are not all listed is
+  passed over for the one before.
+- **Fields.** 10 m speed and direction, and the highest gust in the hour ending at each
+  time, which the Met Office publishes only to +54 h. Bearings are from true north.
+- **Grid.** 2 km equal-area cells resampled to 0.025° × 0.02° over 11°W–2.2°E, 49–61°N:
+  Britain, Ireland, Orkney, Shetland and the Channel Islands.
+- **Cost.** There is no subset to ask for. The 09 UTC run of 30 December 2026 was 164
+  files and 216 MB, and took 69 s, 483 MB of memory and 403 MB of disk for 55 hourly frames.
+
 ### AIFS Single (ECMWF's AI model)
 
 **Retired** (10 October 2026): the job ships

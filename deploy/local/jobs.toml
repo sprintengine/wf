@@ -47,6 +47,14 @@ minutes = [40]
 timeout_seconds = 3300
 
 [[jobs]]
+id = "ukv"
+models = ["ukv"]
+hours = [4, 10, 16, 22]     # 00/06/12/18 UTC runs, listed ~3 h 30 m after run time.
+minutes = [15]              # ~216 MB a run, all of it needed: 164 files, no subset.
+timeout_seconds = 3300
+enabled = false             # For Britain; the site does not show it yet.
+
+[[jobs]]
 id = "ecmwf"
 models = ["ecmwf"]
 hours = [8, 10, 20, 22]     # Twice a day: the 00 and 12 UTC runs, the two that reach 15

@@ -173,6 +173,7 @@ export const MODEL_CATALOG: readonly ModelEntry[] = [
     detail: "2 km",
     manifestUrl: "weather/ukv.json",
     kind: "wind",
+    staleAfterHours: 18,
     hue: { wind: "#5b6f8f", gust: "#d98f3a" },
     mapCapable: true,
     planned: true,

@@ -347,7 +347,7 @@ def build_constants(data, since=None):
                 "method": (f"Harmonic analysis of the Environment Agency's 15-minute levels at the "
                            f"{s['name']} gauge, {iso(used[0])[:16]}Z to {iso(used[-1])[:16]}Z "
                            f"({(used[-1] - used[0]) / 86400:.1f} days, {len(used)} readings; {spikes} spikes and "
-                           "the gauge's dropouts left out), solving {', '.join(SOLVED)}; the rest inferred from "
+                           f"the gauge's dropouts left out), solving {', '.join(SOLVED)}; the rest inferred from "
                            "EOT20's ratios to them at the gauge, and SA, SSA, MM and MF taken from EOT20."),
                 "gauge": {"provider": "Environment Agency (UK National Tide Gauge Network)",
                           "measure": f"{EA}/{GAUGES[gauge]['local']}", "from": iso(used[0]), "to": iso(used[-1]),

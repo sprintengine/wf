@@ -273,6 +273,10 @@
   height: 15px;
   stroke-width: 1.7;
 }
+.stack-row > .stack-circle .county-moon {
+  fill: currentColor;
+  stroke: none;
+}
 .stack-words {
   min-width: 0;
   overflow-wrap: anywhere;

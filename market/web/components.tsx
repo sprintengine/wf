@@ -844,7 +844,7 @@ export function PageSkeleton() {
  */
 export function NotFound({
   title = "That page does not exist",
-  text = "The link may be old, or the listing may have been taken down.",
+  text,
 }: {
   title?: string;
   text?: string;

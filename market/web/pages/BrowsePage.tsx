@@ -202,12 +202,7 @@ export default function BrowsePage() {
   return (
     <>
       <section className={styles.hero()} aria-labelledby="browse-title">
-        <Heading
-          level="page"
-          id="browse-title"
-          aside={<SellOnPhone />}
-          lead={`Second-hand wingfoil gear, bought and sold across all ${COUNTIES.length} counties.`}
-        >
+        <Heading level="page" id="browse-title" aside={<SellOnPhone />}>
           Market
         </Heading>
         <form
@@ -413,13 +408,7 @@ export default function BrowsePage() {
               </Link>
             )
           }
-        >
-          <p>
-            {active
-              ? "Try a broader search, or take a filter off."
-              : "Be the first to list something you no longer ride."}
-          </p>
-        </Empty>
+        ></Empty>
       ) : (
         <>
           <ListingGrid

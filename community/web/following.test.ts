@@ -320,7 +320,7 @@ describe("S1: Following", () => {
     expect(filled(out)).toEqual([]);
   });
 
-  it("with nothing followed, explains how following works", async () => {
+  it("with nothing followed, says so and offers what to follow", async () => {
     const none: ChannelsState = {
       status: "ready",
       groups: railGroups(SEED_CATEGORIES, SEED_CHANNELS),
@@ -333,9 +333,6 @@ describe("S1: Following", () => {
       { useThreadFeed: paged(readyFeed([])) },
     );
     expect(out).toContain("Nothing followed yet");
-    expect(out).toContain(
-      "When you start a thread or reply to one, you will see it here.",
-    );
     // The busiest channels, each a press away from being followed.
     expect(out).toContain("you might follow");
     expect(out.match(/aria-label="Follow [^"]+"/g)).toHaveLength(4);
@@ -715,7 +712,7 @@ describe("S4: a row of the bell", () => {
     const failed = rows({ status: "error", message: "No luck." });
     expect(failed).toContain("No luck.");
     expect(failed).toMatch(/<button [^>]*>Try again<\/button>/);
-    expect(rows(readyRows([]))).toContain("Nothing new.");
+    expect(rows(readyRows([]))).toContain("Nothing new");
   });
 });
 
@@ -1008,7 +1005,7 @@ describe("S6: a member's profile", () => {
     );
     expect(own).toContain("Loading your settings…");
     expect(own).toMatch(/<h2 [^>]*>Threads you started<\/h2>/);
-    expect(own).toContain("The threads you start are listed here.");
+    expect(own).toContain("No threads yet");
     const signedOut = await pageAs(
       null,
       "Profile",

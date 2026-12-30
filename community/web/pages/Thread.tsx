@@ -149,9 +149,7 @@ export function ThreadPage({ id, onChannel }: ThreadPageProps) {
             Back to the community
           </Button>
         }
-      >
-        <p>The link may be old, or the thread may have been removed.</p>
-      </Empty>
+      ></Empty>
     );
   if (state.status === "error")
     return (
@@ -519,8 +517,8 @@ function Conversation({
       >
         <p>
           {deleting?.seq === 0
-            ? "Deleting the opening post removes the whole thread, replies and all. This cannot be undone."
-            : "It will show as removed to everyone. This cannot be undone."}
+            ? "The replies go with it. This cannot be undone."
+            : "This cannot be undone."}
         </p>
       </ConfirmDialog>
       <ConfirmDialog
@@ -538,10 +536,7 @@ function Conversation({
         }
         onCancel={() => setRemoving(false)}
       >
-        <p>
-          Members will no longer be able to open it. The team’s log keeps the
-          record.
-        </p>
+        <p>Members will no longer be able to open it.</p>
       </ConfirmDialog>
     </article>
   );

@@ -429,7 +429,6 @@ export function SignInToReply() {
     <div className={styles.gate()}>
       <span className={styles.gateText()}>
         <span className={styles.gateTitle()}>Join the conversation</span>
-        <span className={styles.gateMeta()}>Reading is open to everyone.</span>
       </span>
       {/* Sign-in comes back to this address, so to this thread. */}
       <Button
@@ -456,9 +455,7 @@ export function LockedNotice({ reason }: { reason: string | null }) {
         <Lock size={18} strokeWidth={1.75} aria-hidden="true" />
         <span className={styles.gateText()}>
           <span className={styles.gateTitle()}>This thread is locked</span>
-          <span className={styles.gateMeta()}>
-            {reason ?? "You can’t reply to it."}
-          </span>
+          {reason && <span className={styles.gateMeta()}>{reason}</span>}
         </span>
       </span>
     </div>

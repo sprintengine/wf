@@ -267,9 +267,7 @@ function Member({ handle }: ProfileProps) {
         actions={
           <Button {...routed(paths.home())}>Back to the community</Button>
         }
-      >
-        <p>The link may be old, or they may have changed their handle.</p>
-      </Empty>
+      ></Empty>
     );
   if (state.status === "error")
     return (
@@ -319,15 +317,7 @@ function Member({ handle }: ProfileProps) {
         showChannel
         onRetry={reload}
         onMore={loadMore}
-        empty={
-          <Empty title="No threads yet">
-            <p>
-              {own
-                ? "The threads you start are listed here."
-                : "They have not started one."}
-            </p>
-          </Empty>
-        }
+        empty={<Empty title="No threads yet" />}
       />
       {replied.status === "ready" && replied.items.length > 0 && (
         <>
@@ -535,7 +525,6 @@ export function FollowSwitch({
         disabled={disabled}
         onChange={onChange}
         title="Follow threads I start or reply to"
-        detail="The bell tells you about replies to a thread you follow. Off, a thread is followed only when you press Follow on it."
       />
     </Rows>
   );
@@ -598,12 +587,7 @@ function ProfileForm({
             onChange={(e) => set({ displayName: e.target.value })}
           />
         </Field>
-        <Field
-          label="Handle"
-          htmlFor={`${id}-handle`}
-          error={errors.handle}
-          hint="For @mentions and this page’s address"
-        >
+        <Field label="Handle" htmlFor={`${id}-handle`} error={errors.handle}>
           <TextInput
             id={`${id}-handle`}
             prefix="@"
@@ -651,7 +635,6 @@ function ProfileForm({
           optional
           htmlFor={`${id}-spot`}
           error={errors.homeSpot}
-          hint="The one you ride most. Shown with its wind and stars."
         >
           <Select
             id={`${id}-spot`}

@@ -101,13 +101,6 @@ export function Home({ channels, onPosted, pathname, search }: HomeProps) {
           </>
         }
         title={q ? <span className={styles.query()}>“{q}”</span> : "Latest"}
-        // Signed out: what joining is for, said once and quietly, under the title.
-        lede={
-          !q &&
-          auth.loaded &&
-          !auth.signedIn &&
-          "Reading is open to everyone. Sign in to post, follow threads and hear when someone replies."
-        }
       />
       <ThreadList
         state={feed.state}
@@ -122,9 +115,7 @@ export function Home({ channels, onPosted, pathname, search }: HomeProps) {
               actions={
                 <Button {...routed(paths.home())}>The latest threads</Button>
               }
-            >
-              <p>Try fewer words, or other ones.</p>
-            </Empty>
+            ></Empty>
           ) : (
             <Empty
               title="No threads yet"
@@ -137,9 +128,7 @@ export function Home({ channels, onPosted, pathname, search }: HomeProps) {
                   </Button>
                 )
               }
-            >
-              <p>Nobody has posted here yet.</p>
-            </Empty>
+            ></Empty>
           )
         }
       />

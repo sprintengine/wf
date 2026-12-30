@@ -522,7 +522,7 @@ function NewThreadDialog({
           <Field
             label="Spot"
             optional
-            hint="Shows its wind and stars in the thread."
+
             htmlFor={ids.spot}
             error={errors.spotId}
           >

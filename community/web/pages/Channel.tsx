@@ -120,9 +120,7 @@ export function Channel({
         actions={
           <Button {...routed(paths.home())}>Back to the community</Button>
         }
-      >
-        <p>The link may be old, or the channel may have been archived.</p>
-      </Empty>
+      ></Empty>
     );
   return (
     <Listed
@@ -264,13 +262,6 @@ function Listed({
                 )
               }
             >
-              <p>
-                {canStart
-                  ? channel.tags.length
-                    ? "Nobody has posted here yet. What would you like to write about?"
-                    : "Nobody has posted here yet."
-                  : "When the site’s team posts here, it will show up first."}
-              </p>
               {canStart && channel.tags.length > 0 && (
                 <div className={styles.ideas()}>
                   {channel.tags.map((idea) => (

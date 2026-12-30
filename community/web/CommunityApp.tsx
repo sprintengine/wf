@@ -250,8 +250,6 @@ function NotFound() {
           Back to the community
         </Button>
       }
-    >
-      <p>The link may be old, or the thread may have been removed.</p>
-    </Empty>
+    ></Empty>
   );
 }

@@ -265,12 +265,7 @@ export function NotificationRows({
       </Notice>
     );
   if (!state.items.length)
-    return (
-      <p className={styles.nothing()}>
-        Nothing new. Replies to what you follow, and mentions of you, show up
-        here.
-      </p>
-    );
+    return <p className={styles.nothing()}>Nothing new</p>;
   return (
     <ul className={styles.list()}>
       {state.items.slice(0, limit).map((row) => (

@@ -94,6 +94,18 @@ export const modelName = (id: string): string =>
     : (MODEL_CATALOG.find((entry) => entry.id === id)?.name ??
       id.toUpperCase());
 
+/**
+ * The site's own forecast, the one a rider starts on: HARMONIE while it
+ * reaches the hour, then ECMWF, as one. Only the choice has the name. An hour
+ * or a line that is one model's keeps that model's own (`modelName`), and the
+ * blend is a separate choice.
+ */
+export const FORCE5 = "Force 5";
+
+/** What a choice is called where a rider picks it: "Force 5", "ICON-EU", "Blend". */
+export const choiceName = (id: string): string =>
+  id === DEFAULT_MODEL ? FORCE5 : modelName(id);
+
 /** The one model the rider picked, HARMONIE if they never did. */
 export const chosenModel = (choice: StarsChoice | null | undefined): string =>
   choice?.model ?? DEFAULT_MODEL;
@@ -151,7 +163,9 @@ export function pickModel(
 export function parseStarsChoice(value: unknown): StarsChoice | undefined {
   if (!value || typeof value !== "object") return undefined;
   const model = (value as Record<string, unknown>).model;
-  return isStarsChoice(model) && model !== DEFAULT_MODEL ? { model } : undefined;
+  return isStarsChoice(model) && model !== DEFAULT_MODEL
+    ? { model }
+    : undefined;
 }
 
 /** Whether a choice is the default: HARMONIE. */

@@ -7,7 +7,7 @@
  * /api/comments, lost and found under /api/lost-found, the sessions
  * riders save under /api/sessions, events under /api/events and the site's own routes (/api/me) beside them, so
  * the same routes work behind a same-origin proxy in development and on their
- * own Railway domain in production.
+ * own address in production.
  */
 import { Hono, type Context, type Next } from "hono";
 import { bodyLimit } from "hono/body-limit";
@@ -25,7 +25,12 @@ import type { Features } from "./env.js";
 import { ID_PATTERN, newId } from "./ids.js";
 import { createMarketLimiter, type MarketLimiter } from "./limits.js";
 import type { ModLogEntry, PhotoRow, Repo } from "./repo.js";
-import { keyBelongsTo, type Storage } from "./storage.js";
+import {
+  createUploadsRouter,
+  keyBelongsTo,
+  UPLOADS_PATH,
+  type Storage,
+} from "./storage.js";
 import {
   createAlertsRouter,
   type AlertsDeps,
@@ -46,7 +51,6 @@ import {
   createEventsRouter,
   type EventsDeps,
 } from "../../../events/api/router.js";
-import type { Hub } from "../../../community/api/hub.js";
 import {
   dayStart,
   rateLimited,
@@ -114,8 +118,6 @@ export interface AppDeps {
   authMode: "clerk" | "dev";
   /** The clock that edit windows and rate limits are measured on. Tests move it. */
   now?: () => Date;
-  /** Where the community announces a committed write to its open threads. */
-  hub?: Hub;
   /** The community's rate limits. Left out, the real ones; see community/api/limits.ts. */
   limiter?: Limiter;
   /** The marketplace's own. Left out, the real ones; see limits.ts. */
@@ -155,6 +157,15 @@ type Env = { Variables: AuthVariables };
 
 const JSON_LIMIT = 64 * 1024;
 
+/** The site's own origin may call the API, and no other site's pages. */
+export const siteCors = (origin: string[] | "*") =>
+  cors({
+    origin,
+    allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allowHeaders: ["Authorization", "Content-Type"],
+    maxAge: 600,
+  });
+
 export function createApp(deps: AppDeps) {
   const { repo, people, storage } = deps;
   const now = deps.now ?? (() => new Date());
@@ -174,8 +185,7 @@ export function createApp(deps: AppDeps) {
   };
 
   // A section that is switched off. The marketplace keeps its health check,
-  // which the container's HEALTHCHECK reads, and the photos it serves in
-  // local storage mode, which the community's messages use too.
+  // and the photos under it, which every section's pictures are served from.
   const off =
     (what: string, keep: RegExp | null) => async (c: Context, next: Next) => {
       if (keep?.test(c.req.path)) return next();
@@ -211,15 +221,7 @@ export function createApp(deps: AppDeps) {
     "/api/me",
     "/api/me/*",
   ]) {
-    app.use(
-      path,
-      cors({
-        origin: deps.corsOrigins === "*" ? "*" : deps.corsOrigins,
-        allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-        allowHeaders: ["Authorization", "Content-Type"],
-        maxAge: 600,
-      }),
-    );
+    app.use(path, siteCors(deps.corsOrigins));
     app.use(path, optionalAuth(deps.verify));
     app.use(path, signOutForgotten(people.users));
   }
@@ -760,41 +762,8 @@ export function createApp(deps: AppDeps) {
     },
   );
 
-  if (storage.local) {
-    const local = storage.local;
-    const keyOf = (path: string) =>
-      decodeURIComponent(path.replace(/^\/api\/market\/uploads\//, ""));
-
-    r.put(
-      "/uploads/*",
-      bodyLimit({ maxSize: LIMITS.photoBytesMax }),
-      async (c) => {
-        const key = keyOf(c.req.path);
-        const url = new URL(c.req.url);
-        if (
-          !local.verify(
-            key,
-            url.searchParams.get("expires") ?? "",
-            url.searchParams.get("signature") ?? "",
-          )
-        ) {
-          fail(403, "forbidden", "This upload link is invalid or has expired.");
-        }
-        await local.write(key, new Uint8Array(await c.req.arrayBuffer()));
-        return c.body(null, 204);
-      },
-    );
-
-    r.get("/uploads/*", async (c) => {
-      const file = await local.read(keyOf(c.req.path));
-      if (!file) return c.notFound();
-      return c.body(new Uint8Array(file.body), 200, {
-        "Content-Type": file.contentType,
-        "Cache-Control": "public, max-age=31536000, immutable",
-      });
-    });
-  }
-
+  if (storage.uploads)
+    app.route(UPLOADS_PATH, createUploadsRouter(storage.uploads));
   app.route("/api/market", r);
   app.route(
     "/api/community",
@@ -804,7 +773,6 @@ export function createApp(deps: AppDeps) {
       storage,
       authMode: deps.authMode,
       now: deps.now,
-      hub: deps.hub,
       limiter: deps.limiter,
     }),
   );

@@ -30,12 +30,12 @@
 !public/landing/**
 !package.json
 !package-lock.json
-# Marketplace API image (market/Dockerfile) builds from this same root context.
+# The marketplace's pages, and the API's types the site shares.
 !market/**
 market/api/dist
-# The API imports the site's users module (site/api, site/shared).
+# What the site knows of its members (site/shared).
 !site/**
-# And runs the community's migrations at boot (community/api, community/shared).
+# The forum (community/web, community/shared).
 !community/**
 # The MCP server, Gust and the AI page, which the API serves and the site imports.
 !mcp/**

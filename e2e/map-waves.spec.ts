@@ -6,6 +6,7 @@ import {
   test,
   type Page,
 } from "./fixtures";
+import { CHART_BOUNDS } from "../force5/src/chartStyle";
 import { readSample } from "./sample";
 
 /**
@@ -30,7 +31,7 @@ function watch(page: Page) {
   return asked;
 }
 
-/** The chart zoomed right out, to ECMWF's whole box. */
+/** The chart zoomed right out, to all of CHART_BOUNDS. */
 async function openWideChart(page: Page) {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/?map");
@@ -68,12 +69,15 @@ test("Waves draws ECMWF's wave height out in the Atlantic, past SWAN's crop", as
     CHART_FIELD_KEY,
   );
   const box = await openWideChart(page);
-  // The chart's west, out past 20°W at this zoom: SWAN's crop never reaches it.
+  // From 29 to 21°W, the chart's whole width being CHART_BOUNDS (78°W to 18°E)
+  // zoomed right out: inside the waves' own box, and far past SWAN's crop.
+  const [[chartWest], [chartEast]] = CHART_BOUNDS;
+  const across = box.width / (chartEast - chartWest);
   const west = {
-    x: box.x + 4,
-    y: box.y + box.height * 0.3,
-    width: box.width * 0.15,
-    height: box.height * 0.3,
+    x: box.x + (-29 - chartWest) * across,
+    y: box.y + box.height * 0.4,
+    width: 8 * across,
+    height: box.height * 0.2,
   };
   const plain = await page.screenshot({ clip: west });
   await setField(page, "Waves", true);

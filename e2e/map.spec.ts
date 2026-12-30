@@ -574,12 +574,16 @@ test("a missing frame keeps the map on its last good frame and offers a retry", 
 test("a missing snapshot says what a rider can do, and an expired one is labelled", async ({
   page,
 }) => {
-  // The chart on HARMONIE, kept on this device: with its snapshot missing,
-  // and the rider's the same, there is nothing to open on.
+  // The chart on HARMONIE, kept on this device: with its snapshot missing the
+  // map opens on ECMWF, and with ECMWF's missing too there is nothing to open.
   await chartModelStored(page, "harmonie");
+  const missing = { status: 404, body: "Missing" };
   await page.route("**/weather/harmonie.json", (route) =>
-    route.fulfill({ status: 404, body: "Missing" }),
+    route.fulfill(missing),
   );
+  await page.goto("/?map");
+  await expect(page.locator(".map-model")).toContainText("ECMWF");
+  await page.route("**/weather/ecmwf.json", (route) => route.fulfill(missing));
   await page.goto("/?map");
   const failure = page.getByRole("alert");
   await expect(failure).toContainText("We couldn’t load the forecast");
@@ -590,6 +594,7 @@ test("a missing snapshot says what a rider can do, and an expired one is labelle
   // The site menu is still in reach, the way on to the rest of the site.
   await expect(page.getByRole("button", { name: "Site menu" })).toBeVisible();
   await page.unroute("**/weather/harmonie.json");
+  await page.unroute("**/weather/ecmwf.json");
   await page.goto("/?map");
   await expect(page.locator(".map-model")).toHaveText(
     new RegExp(`^${harmonie.modelName}`),

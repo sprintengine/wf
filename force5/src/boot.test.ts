@@ -4,7 +4,6 @@ import {
   openingMapModel,
   startEarly,
   storedChartModel,
-  storedMapModel,
   takeEarly,
 } from "./boot";
 import { PREFS_KEY } from "./prefs";
@@ -46,21 +45,9 @@ describe("startEarly", () => {
   });
 });
 
-describe("storedMapModel", () => {
-  const stored = (value: unknown) => ({
-    getItem: (key: string) =>
-      key === PREFS_KEY ? JSON.stringify(value) : null,
-  });
-  it("opens on the model the rider picked, HARMONIE otherwise", () => {
-    expect(storedMapModel(null)).toBe("harmonie");
-    expect(storedMapModel(stored({}))).toBe("harmonie");
-    expect(
-      storedMapModel(stored({ rider: { starsFrom: { model: "gfs", then: "harmonie" } } })),
-    ).toBe("gfs");
-    expect(storedMapModel(stored({ rider: { starsFrom: { model: "ukv" } } }))).toBe(
-      "harmonie",
-    );
-    expect(storedMapModel({ getItem: () => "not json" })).toBe("harmonie");
+describe("mapFirstRequests", () => {
+  it("asks for the finder's own model unless the page opens on another", () => {
+    expect(mapFirstRequests()[0]).toBe("/weather/ecmwf.json");
     expect(mapFirstRequests("icon-eu")[0]).toBe("/weather/latest.json");
   });
 });
@@ -92,14 +79,14 @@ describe("storedChartModel", () => {
     expect(storedChartModel(stored({ chartModel: "ukv" }))).toBe("ecmwf");
     expect(storedChartModel({ getItem: () => "not json" })).toBe("ecmwf");
   });
-  it("opens the chart on its own model and the finder on the rider's", () => {
+  it("opens the chart on its own model and the finder on ECMWF, whatever the rider's stars use", () => {
     const both = stored({
       chartModel: "gfs",
       rider: { starsFrom: { model: "harmonie", then: "ecmwf" } },
     });
     expect(openingMapModel(true, both)).toBe("gfs");
-    expect(openingMapModel(false, both)).toBe("harmonie");
+    expect(openingMapModel(false, both)).toBe("ecmwf");
     expect(openingMapModel(true, null)).toBe("ecmwf");
-    expect(openingMapModel(false, null)).toBe("harmonie");
+    expect(openingMapModel(false, null)).toBe("ecmwf");
   });
 });

@@ -221,7 +221,7 @@ else if (
 else {
   // The map's manifest and places, alongside its chunk rather than after it
   // (force5/src/boot.ts): the full chart's own model where the page opens on
-  // the chart, the rider's on the Spot finder.
+  // the chart, ECMWF on the Spot finder.
   startEarly(
     mapFirstRequests(
       openingMapModel(

@@ -1,11 +1,11 @@
-"""ECMWF IFS wave open data: an Ireland wave bundle on the ECMWF wind's own box.
+"""ECMWF IFS wave open data: an Ireland wave bundle, far out into the Atlantic.
 
 The `wave` stream of ECMWF's open data is the IFS-coupled WAM ocean wave model,
 published at 0.25° with no API key, at the 00 and 12 UTC cycles on exactly the
 ladder the wind control uses: 3-hourly to +144h, then 6-hourly to +360h. The
 client handles `stream="wave"` with no special casing — verified against the live
-index on 17 September 2026 — so the whole adapter is the ECMWF wind importer's crop
-(fetch_ecmwf.BBOX, 30°W–2°E, 44–62°N) and frame contract plus a land mask.
+index on 17 September 2026 — so the whole adapter is a crop (`BBOX`, 30°W–2°E,
+44–62°N) and the ECMWF wind importer's frame contract plus a land mask.
 
 Ten variables are published. `swh`/`mwd`/`mwp`/`pp1d` describe the whole sea.
 The six band heights `h1012`…`h2530` are the significant wave height carried by
@@ -40,13 +40,17 @@ import eccodes as ec
 import numpy as np
 
 from cadence import ECMWF_HOURS, ecmwf_ladder
-from fetch_ecmwf import BBOX, SOURCE_URL, client
+from fetch_ecmwf import SOURCE_URL, client
 from fetch_forecast import ROOT, decode_handle, load_spots, published_in_bucket, spots_file
 from registry import UNCHANGED_EXIT
 from rundir import frame_name, json_body, write_file, write_run
 import timing
 
 MODEL = "ecmwf-wave"
+# West, south, east, north, in whole degrees. Smaller than the wind's
+# (fetch_ecmwf.BBOX): a wave frame is one JSON file for the whole box, not tiles,
+# so a phone downloads every cell of it whatever it is looking at.
+BBOX = (-30.0, 44.0, 2.0, 62.0)
 # Two cycles a day, published roughly eight hours after run time; a run is at most
 # a day old when its successor is due, like the wind control.
 MAX_AGE_HOURS = 24

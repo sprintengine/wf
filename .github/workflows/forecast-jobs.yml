@@ -8,6 +8,7 @@ name: Forecast jobs
 #   update   move every job to a release's forecast image (the newest release, or
 #            the one named), then start any jobs named in `run`
 #   run      start the jobs named in `run` now
+#   logs     the end of the last run's output, for the jobs named in `run`. Changes nothing
 #
 # Needs the CLOUDFLARE_JOBS_API_TOKEN secret and the CLOUDFLARE_ACCOUNT_ID
 # variable. The log is public, as the repository is.
@@ -17,14 +18,14 @@ on:
       action:
         description: What to do
         type: choice
-        options: [status, update, run]
+        options: [status, update, run, logs]
         default: status
       release:
         description: "update: the release to move to, like v2026.12.29 (empty: the newest)"
         type: string
         default: ""
       run:
-        description: "update or run: jobs to start now, like icon-eu,water-quality"
+        description: "update or run: jobs to start now; logs: jobs to read, like icon-eu,water-quality"
         type: string
         default: ""
 
@@ -118,6 +119,7 @@ jobs:
             $jobs update "$IMAGE" -- bash -o pipefail -c 'npm --prefix home-compute/cloud exec -- \
               wrangler deploy -c home-compute/cloud/wrangler.core.jsonc 2>&1 | sed -E "s#[A-Za-z0-9.-]+\.workers\.dev#<worker>#g"'
           fi
+          if [ "$ACTION" = logs ]; then $jobs logs "$RUN"; exit; fi
           if [ "$ACTION" != status ] && [ -n "$RUN" ]; then $jobs run "$RUN"; fi
           if [ "$ACTION" = run ] && [ -z "$RUN" ]; then echo "::error::Name the jobs to run"; exit 1; fi
           $jobs status

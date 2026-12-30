@@ -1,0 +1,382 @@
+/**
+ * Deleting an account, through the whole API: against the memory repos always
+ * and against Postgres when DATABASE_URL is set (npm run market:db), in a
+ * schema of its own made by the real migrations and dropped afterwards.
+ */
+import postgres from "postgres";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createApp, type AppDeps } from "../../market/api/src/app";
+import { devVerifier } from "../../market/api/src/auth";
+import {
+  COMMUNITY_LEDGER,
+  COMMUNITY_MIGRATIONS_DIR,
+  LOST_FOUND_LEDGER,
+  LOST_FOUND_MIGRATIONS_DIR,
+  SESSIONS_LEDGER,
+  SESSIONS_MIGRATIONS_DIR,
+  migrate,
+} from "../../market/api/src/db";
+import { newId } from "../../market/api/src/ids";
+import { memoryRepo } from "../../market/api/src/repo-memory";
+import { pgRepo } from "../../market/api/src/repo-pg";
+import { memoryRepo as memoryCommunityRepo } from "../../community/api/repo-memory";
+import { pgRepo as pgCommunityRepo } from "../../community/api/repo-pg";
+import type { LostFoundRepo } from "../../lostfound/api/repo";
+import { memoryLostFoundRepo } from "../../lostfound/api/repo-memory";
+import { pgLostFoundRepo } from "../../lostfound/api/repo-pg";
+import type { SessionsRepo } from "../../sessions/api/repo";
+import { memorySessionsRepo } from "../../sessions/api/repo-memory";
+import { pgSessionsRepo } from "../../sessions/api/repo-pg";
+import { devIdentity } from "./identity";
+import { memoryUsersRepo } from "./repo-memory";
+import { pgUsersRepo } from "./repo-pg";
+import type { UsersRepo } from "./repo";
+import { memoryRidersRepo, type RidersRepo } from "./riders";
+import { pgRidersRepo } from "./riders-pg";
+
+interface Backend extends Pick<AppDeps, "repo" | "community"> {
+  users: UsersRepo;
+  riders: RidersRepo;
+  lostFound: LostFoundRepo;
+  sessions: SessionsRepo;
+}
+
+const LISTING = {
+  title: "5m wing, one season",
+  description: "Small repair at the tip.",
+  category: "wing",
+  condition: "good",
+  priceCents: 45000,
+  currency: "EUR",
+  county: "Dublin",
+  town: "Clontarf",
+};
+
+function contract(name: string, make: () => Promise<Backend>) {
+  describe(name, () => {
+    let backend: Backend;
+    beforeAll(async () => {
+      backend = await make();
+    });
+
+    /** The app, and what it asked the world outside to delete. */
+    function open(removal: "works" | "fails once" | "none" = "works") {
+      const photos: string[] = [];
+      const identities: string[] = [];
+      let fail = removal === "fails once";
+      const app = createApp({
+        ...backend,
+        lostFound: { repo: backend.lostFound },
+        sessions: { repo: backend.sessions },
+        people: {
+          users: backend.users,
+          identity: devIdentity(),
+          removeIdentity:
+            removal === "none"
+              ? null
+              : async (id) => {
+                  if (fail) {
+                    fail = false;
+                    throw new Error("The provider is down");
+                  }
+                  identities.push(id);
+                },
+        },
+        storage: {
+          keyFor: (user: string, _type: string, prefix = "market") =>
+            `${prefix}/${user}/${newId()}.jpg`,
+          publicUrl: (key: string) => `https://cdn.test/${key}`,
+          presign: async () => ({}) as never,
+          delete: async (key: string) => void photos.push(key),
+        } as never,
+        verify: devVerifier(),
+        storagePrefix: "market",
+        corsOrigins: "*",
+        authMode: "dev",
+        limiter: { take: () => {} },
+      });
+      const call = async (
+        method: string,
+        path: string,
+        user?: string,
+        body?: unknown,
+      ) => {
+        const res = await app.request(`/api${path}`, {
+          method,
+          headers: {
+            ...(body ? { "Content-Type": "application/json" } : {}),
+            ...(user ? { Authorization: `Bearer dev:${user}` } : {}),
+          },
+          body: body ? JSON.stringify(body) : undefined,
+        });
+        const text = await res.text();
+        return { status: res.status, body: text ? JSON.parse(text) : null };
+      };
+      return { call, photos, identities };
+    }
+
+    it("deletes the person everywhere, and leaves their words to a former member", async () => {
+      const { call, photos, identities } = open();
+      const me = {
+        displayName: "Aoife Kelly",
+        handle: "aoife-k",
+        county: "Dublin",
+        bio: "Dollymount most days.",
+        contactEmail: "aoife@example.com",
+        wings: "4 and 5 m",
+      };
+      expect((await call("PUT", "/me", "aoife", me)).status).toBe(200);
+      const at = "2026-10-18T10:00:00.000Z";
+      await call("PUT", "/me/rider", "aoife", {
+        customStars: null,
+        updatedAt: at,
+      });
+      const listingKey = `market/dev_aoife/${newId()}.jpg`;
+      const listing = await call("POST", "/market/listings", "aoife", {
+        ...LISTING,
+        photos: [{ key: listingKey, width: 10, height: 10 }],
+      });
+      expect(listing.status).toBe(201);
+      // A report they sent on someone else's ad, with words of their own.
+      await call("PUT", "/me", "brian", {
+        displayName: "Brian",
+        contactEmail: "brian@example.com",
+      });
+      const theirs = await call("POST", "/market/listings", "brian", {
+        ...LISTING,
+        photos: [
+          { key: `market/dev_brian/${newId()}.jpg`, width: 10, height: 10 },
+        ],
+      });
+      expect(theirs.status).toBe(201);
+      const reported = await call(
+        "POST",
+        `/market/listings/${theirs.body.id}/report`,
+        "aoife",
+        { reason: "other", note: "He lives beside Kelly" },
+      );
+      expect(reported.status).toBeLessThan(300);
+      const messageKey = `community/dev_aoife/${newId()}.jpg`;
+      const thread = await call(
+        "POST",
+        "/community/channels/wings/threads",
+        "aoife",
+        {
+          title: "Is a 4m enough?",
+          body: "For seventy kilos.",
+          photoKeys: [messageKey],
+        },
+      );
+      expect(thread.status).toBe(201);
+      const second = await call(
+        "POST",
+        `/community/threads/${thread.body.id}/messages`,
+        "aoife",
+        { body: "My number is private" },
+      );
+      expect(second.status).toBe(201);
+      await call("DELETE", `/community/messages/${second.body.id}`, "aoife");
+      await call("PUT", "/community/channels/wings/follow", "aoife", {
+        on: true,
+      });
+      const reply = await call(
+        "POST",
+        `/community/threads/${thread.body.id}/messages`,
+        "brian",
+        { body: "Plenty." },
+      );
+      expect(reply.status).toBe(201);
+      const foundKey = `lost-found/dev_aoife/${newId()}.jpg`;
+      await backend.lostFound.add({
+        id: newId(),
+        kind: "found",
+        item: "wing",
+        spotId: "keel",
+        from: "2026-10-18",
+        to: "2026-10-18",
+        hidden: true,
+        details: "Red, 5 m",
+        photoKey: foundKey,
+        authorId: "dev_aoife",
+      });
+      const longAgo = new Date(0);
+      await backend.sessions.add(
+        {
+          id: newId(),
+          userId: "dev_aoife",
+          day: "2026-10-18",
+          km: 12,
+          minutes: 60,
+          topKnots: 20,
+          at: [-6.13, 53.35],
+          lines: [
+            {
+              band: 1,
+              points: [
+                [-6.13, 53.35],
+                [-6.12, 53.36],
+              ],
+            },
+          ],
+        },
+        longAgo,
+        3,
+      );
+      expect(await backend.sessions.list(longAgo, 9)).toHaveLength(1);
+      const followers = async () =>
+        (await call("GET", "/community/channels")).body.channels.find(
+          (c: { slug: string }) => c.slug === "wings",
+        ).followerCount;
+      expect(await followers()).toBe(1);
+      const members = async () =>
+        (await call("GET", "/community/meta")).body.memberCount;
+      const before = await members();
+
+      expect((await call("DELETE", "/me")).status).toBe(401);
+      expect((await call("DELETE", "/me", "aoife")).status).toBe(204);
+
+      expect(identities).toEqual(["dev_aoife"]);
+      expect(photos.sort()).toEqual([messageKey, listingKey, foundKey].sort());
+      expect(await members()).toBe(before - 1);
+      expect(await followers()).toBe(0);
+      expect(await backend.lostFound.byAuthor("dev_aoife")).toEqual([]);
+      expect(await backend.sessions.list(longAgo, 9)).toEqual([]);
+      expect((await call("GET", "/community/members/aoife-k")).status).toBe(
+        404,
+      );
+      expect(
+        (await call("GET", `/market/listings/${listing.body.id}`)).status,
+      ).toBe(404);
+      expect(await backend.riders.get("dev_aoife")).toEqual({
+        customStars: null,
+        updatedAt: null,
+      });
+
+      // Even what staff can read holds nothing of who they were.
+      const view = await call(
+        "GET",
+        `/community/threads/${thread.body.id}`,
+        "brian",
+      );
+      expect(view.body.opening).toMatchObject({
+        body: "For seventy kilos.",
+        photos: [],
+        author: { displayName: "Former member", avatarUrl: null },
+      });
+      const row = await backend.users.getUser("dev_aoife");
+      expect(JSON.stringify([row, view.body])).not.toMatch(
+        /Kelly|aoife-k|example\.com|Dollymount|4 and 5/,
+      );
+      const messages = await backend.community.listMessages(
+        thread.body.id,
+        { after: -1 },
+        null,
+      );
+      expect(JSON.stringify(messages)).not.toContain("My number");
+
+      // The report still counts, without the words.
+      const reports = (await backend.repo.openReports()).flatMap(
+        (listing) => listing.reports,
+      );
+      expect(reports).toMatchObject([
+        { note: null, reporter: { displayName: "Former member" } },
+      ]);
+
+      // The session that is left is nobody's, and makes no new row.
+      expect((await call("GET", "/me", "aoife")).status).toBe(401);
+      expect(
+        (
+          await call(
+            "POST",
+            `/community/threads/${thread.body.id}/messages`,
+            "aoife",
+            { body: "Still here" },
+          )
+        ).status,
+      ).toBe(401);
+      // The handle is free again, and nobody else was touched.
+      expect(
+        (
+          await call("PUT", "/me", "brian", {
+            displayName: "Brian",
+            handle: "aoife-k",
+          })
+        ).status,
+      ).toBe(200);
+    });
+
+    it("is finished by asking again when the sign-in could not be deleted", async () => {
+      const { call, identities } = open("fails once");
+      await call("GET", "/me", "ciara");
+      const first = await call("DELETE", "/me", "ciara");
+      expect([first.status, first.body.error]).toEqual([502, "identity"]);
+      expect(await backend.users.isForgotten("dev_ciara")).toBe(true);
+      expect((await call("DELETE", "/me", "ciara")).status).toBe(204);
+      expect(identities).toEqual(["dev_ciara"]);
+    });
+
+    it("touches nothing where the sign-in cannot be deleted at all", async () => {
+      const { call } = open("none");
+      await call("GET", "/me", "donal");
+      expect((await call("DELETE", "/me", "donal")).status).toBe(503);
+      expect((await call("GET", "/me", "donal")).body.displayName).toBe(
+        "donal",
+      );
+    });
+
+    it("lets a suspended member leave", async () => {
+      const { call } = open();
+      await call("GET", "/me", "eoin");
+      await backend.users.setSuspendedUntil(
+        "dev_eoin",
+        new Date("2099-01-01T00:00:00Z"),
+      );
+      expect((await call("DELETE", "/me", "eoin")).status).toBe(204);
+    });
+  });
+}
+
+contract("memory repos", async () => {
+  const users = memoryUsersRepo();
+  return {
+    users,
+    riders: memoryRidersRepo(users),
+    repo: memoryRepo(users),
+    community: memoryCommunityRepo(users),
+    lostFound: memoryLostFoundRepo(users),
+    sessions: memorySessionsRepo(users),
+  };
+});
+
+const url = process.env.DATABASE_URL;
+describe.skipIf(!url)("on Postgres", () => {
+  const schema = `forget_${newId()}`;
+  const admin = url ? postgres(url, { max: 1, onnotice: () => {} }) : null!;
+  const sql = url
+    ? postgres(url, {
+        max: 5,
+        onnotice: () => {},
+        connection: { search_path: schema },
+      })
+    : null!;
+  afterAll(async () => {
+    await sql.end();
+    await admin`drop schema if exists ${admin(schema)} cascade`;
+    await admin.end();
+  });
+  contract("Postgres repos", async () => {
+    await admin`create schema ${admin(schema)}`;
+    await migrate(sql);
+    await migrate(sql, COMMUNITY_MIGRATIONS_DIR, COMMUNITY_LEDGER);
+    await migrate(sql, LOST_FOUND_MIGRATIONS_DIR, LOST_FOUND_LEDGER);
+    await migrate(sql, SESSIONS_MIGRATIONS_DIR, SESSIONS_LEDGER);
+    return {
+      users: pgUsersRepo(sql),
+      riders: pgRidersRepo(sql),
+      repo: pgRepo(sql),
+      community: pgCommunityRepo(sql),
+      lostFound: pgLostFoundRepo(sql),
+      sessions: pgSessionsRepo(sql),
+    };
+  });
+});

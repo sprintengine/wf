@@ -17,7 +17,7 @@ export const tagPillsStyles = tv({
     // out to the screen's edges so a pill is not cut off at the gutter.
     base: [
       "m-0 flex list-none flex-wrap gap-1 p-0",
-      "max-rail:-mx-3 max-rail:flex-nowrap max-rail:overflow-x-auto max-rail:px-3 max-rail:py-1",
+      "max-wide:-mx-4 max-wide:scrollbar-none max-wide:flex-nowrap max-wide:overflow-x-auto max-wide:px-4 max-wide:py-1",
     ],
     item: "shrink-0",
   },

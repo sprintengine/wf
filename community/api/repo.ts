@@ -245,6 +245,13 @@ export interface Repo {
   /** Threads this person started since `since`, removed ones included. */
   countThreadsBy(authorId: string, since: Date): Promise<number>;
 
+  /**
+   * A deleted account: their photos, follows, bell and reading marks go. What
+   * they wrote stays, under the name their row then has, but for the words of
+   * messages already removed and of the reports they sent. Answers the photos' storage keys. Idempotent.
+   */
+  forgetMember(userId: string): Promise<string[]>;
+
   close(): Promise<void>;
 }
 

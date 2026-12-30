@@ -1286,6 +1286,29 @@ export function pgRepo(sql: Db, now: () => Date = () => new Date()): Repo {
       return num(row.n);
     },
 
+    async forgetMember(userId) {
+      return sql.begin(async (tx) => {
+        const photos = await tx<{ storage_key: string }[]>`
+          delete from community_message_photos p using community_messages m
+          where m.id = p.message_id and m.author_id = ${userId}
+          returning p.storage_key`;
+        await tx`
+          update community_messages set body = ''
+          where author_id = ${userId} and status = 'removed'`;
+        await tx`update community_reports set note = null where reporter_id = ${userId}`;
+        await tx`delete from community_notifications where user_id = ${userId}`;
+        await tx`delete from community_reads where user_id = ${userId}`;
+        await tx`delete from community_channel_seen where user_id = ${userId}`;
+        const followed = await tx<{ target_id: string }[]>`
+          delete from community_follows where user_id = ${userId}
+          returning case when target_type = 'channel' then target_id end as target_id`;
+        // In one order, so two of these at once cannot wait on each other.
+        const channelIds = followed.map((f) => f.target_id).filter(Boolean);
+        for (const id of channelIds.sort()) await recountFollowers(tx, id);
+        return photos.map((p) => p.storage_key);
+      });
+    },
+
     async close() {
       await sql.end({ timeout: 5 });
     },

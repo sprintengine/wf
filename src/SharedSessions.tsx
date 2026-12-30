@@ -10,6 +10,7 @@ import * as maplibregl from "maplibre-gl";
 import { Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { AVATARS_EVENT } from "../force5/src/countyLabels";
 import { SESSION_PARAM, tidySearch } from "../force5/src/siteNav";
 import {
   addTrackLayers,
@@ -206,12 +207,21 @@ export default function SharedSessions({
     const bounds = new maplibregl.LngLatBounds();
     for (const line of lines) for (const p of line.points) bounds.extend(p);
     const { clientWidth: width, clientHeight: height } = map.getContainer();
+    // Clear of the card: beside it on a wide map, under it on a narrow one,
+    // with room for the avatar over the route.
+    const card = document.querySelector<HTMLElement>("[data-session-card]");
+    const avatar = 56;
     const side = Math.min(60, width / 8);
+    const bottom = Math.min(190, height * 0.25);
+    const wide = width >= 900;
+    const under = card ? card.offsetTop + card.offsetHeight + avatar : 0;
     map.fitBounds(bounds, {
       padding: {
-        top: Math.min(230, height * 0.32),
-        bottom: Math.min(190, height * 0.25),
-        left: side,
+        top: wide
+          ? 72 + avatar
+          : Math.max(0, Math.min(under, height - bottom - 120)),
+        bottom,
+        left: wide && card ? card.offsetLeft + card.offsetWidth + 24 : side,
         right: side,
       },
       maxZoom: 13.5,
@@ -242,6 +252,13 @@ export default function SharedSessions({
       sessions: ids.map((id) => byId.get(id)!),
     }));
   }, [map, there, open, zoom]);
+  // The counties' labels make room for them (force5/src/countyLabels.ts).
+  useEffect(() => {
+    const say = () =>
+      void map.getContainer().dispatchEvent(new Event(AVATARS_EVENT));
+    say();
+    return say;
+  }, [map, marks]);
   const press = (sessions: readonly SharedSession[]) => {
     if (sessions.length === 1) {
       setGone(false);

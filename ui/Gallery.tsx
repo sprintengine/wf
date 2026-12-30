@@ -238,7 +238,7 @@ export default function Gallery() {
   const [gusts, setGusts] = useState(35);
   const [weight, setWeight] = useState(80);
   const [saved, setSaved] = useState(false);
-  const [whatsapp, setWhatsapp] = useState(true);
+  const [emails, setEmails] = useState(true);
   const [page, setPage] = useState(2);
   const [follow, setFollow] = useState(true);
   const [picked, setPicked] = useState<string | null>(null);
@@ -736,12 +736,12 @@ export default function Gallery() {
               <TextArea id="g-body" placeholder="Say it plainly…" />
             </Field>
             <Checkbox
-              checked={whatsapp}
-              onChange={(event) => setWhatsapp(event.target.checked)}
+              checked={emails}
+              onChange={(event) => setEmails(event.target.checked)}
             >
-              Buyers can message this number
+              Email me about replies
             </Checkbox>
-            <Checkbox disabled>Add a phone number first</Checkbox>
+            <Checkbox disabled>Add an email address first</Checkbox>
             <Field label="Spot" htmlFor="g-off">
               <TextInput id="g-off" defaultValue="Dollymount" disabled />
             </Field>

@@ -11,6 +11,7 @@
 import { Pencil, Tag as ForSale } from "lucide-react";
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { useSiteAuth } from "../../../shared/web/auth";
+import { DeleteAccount } from "../../../shared/web/DeleteAccount";
 import { FEATURES } from "../../../shared/web/features";
 import { usePageTitle } from "../../../shared/web/usePageTitle";
 import {
@@ -66,11 +67,12 @@ export const profileStyles = tv({
       "flex min-h-13 flex-1 items-center justify-between gap-4 font-body text-prose",
     ridesWhat: "font-semibold text-ink",
     ridesValue: "m-0 min-w-0 text-right text-ink-2",
-    form: "grid gap-5",
+    form: "grid max-w-form gap-5",
     pair: "grid gap-5 rail:grid-cols-2",
     trio: "grid gap-5 rail:grid-cols-3",
     actions: "flex flex-wrap items-center justify-end gap-2",
     edit: "self-start",
+    account: "flex flex-wrap items-center gap-1",
     loading: "grid gap-3",
     short: "w-1/3",
     hidden: "sr-only",
@@ -134,8 +136,6 @@ export function profileInput(
     county: user.county,
     bio: user.bio,
     contactEmail: user.contactEmail,
-    contactPhone: user.contactPhone,
-    contactWhatsapp: user.contactWhatsapp,
     autoFollow: user.autoFollow,
     homeSpot: user.homeSpot,
     wings: user.wings,
@@ -496,14 +496,13 @@ function Own({ onSaved }: { onSaved: () => void }) {
           }}
         />
       ) : (
-        <Button
-          size="sm"
-          className={styles.edit()}
-          onClick={() => setEditing(true)}
-        >
-          <Pencil size={16} strokeWidth={1.75} aria-hidden="true" />
-          <span>Edit profile</span>
-        </Button>
+        <div className={styles.account()}>
+          <Button size="sm" onClick={() => setEditing(true)}>
+            <Pencil size={16} strokeWidth={1.75} aria-hidden="true" />
+            <span>Edit profile</span>
+          </Button>
+          <DeleteAccount />
+        </div>
       )}
       <FollowSwitch
         on={user.autoFollow}
@@ -586,7 +585,7 @@ function ProfileForm({
       {top && <Notice level="warn" alert title={top} />}
       <div className={styles.pair()}>
         <Field
-          label="Name"
+          label="Nickname"
           htmlFor={`${id}-name`}
           error={errors.displayName}
           hint={`${draft.displayName.length}/${USER_LIMITS.displayNameMax}`}
@@ -595,7 +594,7 @@ function ProfileForm({
             id={`${id}-name`}
             value={draft.displayName}
             maxLength={USER_LIMITS.displayNameMax}
-            autoComplete="name"
+            autoComplete="nickname"
             onChange={(e) => set({ displayName: e.target.value })}
           />
         </Field>

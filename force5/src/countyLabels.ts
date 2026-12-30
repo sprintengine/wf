@@ -220,6 +220,9 @@ interface Label {
   at: Placed | null;
 }
 
+/** On the map's box: riders' avatars came, went or moved, and the labels make room. */
+export const AVATARS_EVENT = "avatars";
+
 /** The top bar's room, and the screen's edges'. */
 const TOP_ROOM = 68;
 const EDGE = 8;
@@ -293,7 +296,7 @@ export function createCountyLabels(
     if (!frame.width || !frame.height) return;
     const walls = [
       ...document.querySelectorAll("[data-map-wall]"),
-      ...box.querySelectorAll(".lt.sel, .map-you"),
+      ...box.querySelectorAll(".lt.sel, .map-you, .session-mark"),
     ].flatMap((wall) => {
       const r = wall.getBoundingClientRect();
       return r.width && r.height
@@ -393,6 +396,7 @@ export function createCountyLabels(
     });
   };
   map.on("moveend", layout);
+  box.addEventListener(AVATARS_EVENT, queue);
 
   return {
     update(counties, u) {
@@ -439,6 +443,7 @@ export function createCountyLabels(
     destroy() {
       cancelAnimationFrame(queued);
       map.off("moveend", layout);
+      box.removeEventListener(AVATARS_EVENT, queue);
       box.classList.remove("has-counties");
       for (const { marker } of labels.values()) marker.remove();
       labels.clear();

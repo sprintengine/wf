@@ -544,6 +544,23 @@ export function pgRepo(sql: Db): Repo {
         values (${entry.id}, ${entry.actorId}, ${entry.action}, ${entry.targetType}, ${entry.targetId}, ${entry.reason})`;
     },
 
+    async forgetSeller(userId) {
+      return sql.begin(async (tx) => {
+        await tx`delete from market_saved where user_id = ${userId}`;
+        await tx`delete from market_contact_reveals where user_id = ${userId}`;
+        await tx`update market_reports set note = null where reporter_id = ${userId}`;
+        await tx`
+          update market_listings
+          set status = 'removed', description = '', town = null, updated_at = now()
+          where seller_id = ${userId}`;
+        const photos = await tx<{ storage_key: string }[]>`
+          delete from market_listing_photos p using market_listings l
+          where l.id = p.listing_id and l.seller_id = ${userId}
+          returning p.storage_key`;
+        return photos.map((p) => p.storage_key);
+      });
+    },
+
     async close() {
       await sql.end({ timeout: 5 });
     },

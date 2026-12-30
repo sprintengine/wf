@@ -942,8 +942,6 @@ const user: User = {
   role: "member",
   suspendedUntil: null,
   contactEmail: "aoife@example.com",
-  contactPhone: "+353871234567",
-  contactWhatsapp: true,
   autoFollow: true,
   createdAt: "2026-09-02T09:00:00Z",
   updatedAt: "2026-09-02T09:00:00Z",
@@ -1103,8 +1101,6 @@ describe("S6: a member's profile", () => {
       county: "Dublin",
       bio: "Dollymount most evenings.",
       contactEmail: "aoife@example.com",
-      contactPhone: "+353871234567",
-      contactWhatsapp: true,
       autoFollow: false,
       homeSpot: "dollymount",
       wings: "4 and 5 m",
@@ -1118,7 +1114,7 @@ describe("S6: a member's profile", () => {
     });
     expect(edited.displayName).toBe("Aoife Kelly");
     expect(edited.county).toBeNull();
-    expect(edited.contactPhone).toBe("+353871234567");
+    expect(edited.contactEmail).toBe("aoife@example.com");
     expect(edited.autoFollow).toBe(true);
     expect(checkProfile(edited)).toEqual({});
   });

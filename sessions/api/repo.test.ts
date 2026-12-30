@@ -128,6 +128,16 @@ function contract(name: string, fresh: () => Promise<Store>) {
       await repo.flag(made.id, "dev_cian");
       expect((await repo.get(made.id, LONG_AGO))!.flags).toBe(1);
     });
+
+    it("forgets a person: their sessions and flags, and nobody else's", async () => {
+      const theirs = (await add({ userId: "dev_cian" }))!;
+      const kept = (await add())!;
+      await repo.flag(kept.id, "dev_cian");
+      await repo.forget("dev_cian");
+      expect(await repo.get(theirs.id, LONG_AGO)).toBeNull();
+      expect(await repo.lines(theirs.id, LONG_AGO)).toBeNull();
+      expect((await repo.get(kept.id, LONG_AGO))!.flags).toBe(0);
+    });
   });
 }
 

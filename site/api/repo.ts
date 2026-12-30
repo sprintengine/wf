@@ -15,6 +15,9 @@ export interface NewUser {
   avatarUrl: string | null;
 }
 
+/** What a deleted account's row is called, wherever its words still stand. */
+export const FORMER_MEMBER = "Former member";
+
 /** Thrown by updateUser when the handle asked for belongs to someone else. */
 export class HandleTakenError extends Error {
   constructor(public handle: string) {
@@ -24,7 +27,7 @@ export class HandleTakenError extends Error {
 
 export interface UsersRepo {
   getUser(id: string): Promise<User | null>;
-  /** The owner of a handle, for a profile's URL. Handles are stored lowercase. */
+  /** The owner of a handle, for a profile's URL. Handles are stored lowercase. A deleted account has none. */
   getUserByHandle(handle: string): Promise<User | null>;
   /**
    * Inserts the row, or returns null and changes nothing when either the id
@@ -35,6 +38,12 @@ export interface UsersRepo {
   updateUser(id: string, input: UserInputParsed): Promise<User | null>;
   /** Null lifts the suspension. */
   setSuspendedUntil(id: string, until: Date | null): Promise<User | null>;
-  /** Everyone with a row: the community's member count. */
+  /**
+   * Empties the row of everything about the person and renames it, for good.
+   * The row itself stays: threads and reviews point at it. Idempotent.
+   */
+  forgetUser(id: string): Promise<void>;
+  isForgotten(id: string): Promise<boolean>;
+  /** Everyone with an account: the community's member count. */
   countUsers(): Promise<number>;
 }

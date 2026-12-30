@@ -1,6 +1,6 @@
 /**
- * The name a member's comments and shared sessions carry, which starts as the one they signed in
- * with: seen and changed here, with the way to sign out.
+ * The nickname a member's comments and shared sessions carry, seen and changed
+ * here, with the way to sign out.
  */
 import { useEffect, useId, useState } from "react";
 import type { SiteAuth } from "../../../shared/web/auth";
@@ -64,14 +64,7 @@ export function NameDialog({
   const save = () => {
     if (!me) return;
     // The row is written whole, so what is not changed here is sent back.
-    const input: UserInput = {
-      displayName: name.trim(),
-      county: me.county,
-      contactEmail: me.contactEmail,
-      contactPhone: me.contactPhone,
-      contactWhatsapp: me.contactWhatsapp,
-      bio: me.bio,
-    };
+    const input: UserInput = { ...me, displayName: name.trim() };
     setBusy(true);
     setError(null);
     request<User>(api, "PUT", "/me", input)
@@ -88,7 +81,7 @@ export function NameDialog({
   return (
     <Dialog
       open={open}
-      title="Your name"
+      title="Your nickname"
       busy={busy}
       onClose={onClose}
       actions={
@@ -106,7 +99,12 @@ export function NameDialog({
         </>
       }
     >
-      <Field label="Name" hint={hint} htmlFor={id} error={error ?? undefined}>
+      <Field
+        label="Nickname"
+        hint={hint}
+        htmlFor={id}
+        error={error ?? undefined}
+      >
         <TextInput
           id={id}
           value={name}

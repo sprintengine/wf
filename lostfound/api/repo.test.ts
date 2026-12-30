@@ -160,6 +160,29 @@ function contract(name: string, fresh: () => Promise<Store>) {
       await repo.clearFlags(made.id);
       expect((await repo.get(made.id))!.flags).toBe(0);
     });
+
+    it("forgets a person: their reports, answers and flags, and nobody else's", async () => {
+      const theirs = await add({
+        authorId: "dev_cian",
+        photoKey: "lost-found/dev_cian/a.jpg",
+      });
+      const toTheirs = (await answer(theirs.id, "dev_niamh"))!;
+      const kept = await add({ photoKey: "lost-found/dev_aoife/b.jpg" });
+      const byThem = (await answer(kept.id, "dev_cian"))!;
+      const other = (await answer(kept.id, "dev_niamh"))!;
+      await repo.flag(kept.id, "dev_cian");
+      await repo.flag(kept.id, "dev_niamh");
+
+      expect(await repo.forget("dev_cian")).toEqual([
+        "lost-found/dev_cian/a.jpg",
+      ]);
+      expect(await repo.get(theirs.id)).toBeNull();
+      expect(await repo.getAnswer(toTheirs.id)).toBeNull();
+      expect(await repo.getAnswer(byThem.id)).toBeNull();
+      expect(await repo.getAnswer(other.id)).toEqual(other);
+      expect(await repo.get(kept.id)).toEqual({ ...kept, flags: 1 });
+      expect(await repo.forget("dev_cian")).toEqual([]);
+    });
   });
 }
 

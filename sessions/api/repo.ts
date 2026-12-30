@@ -40,4 +40,6 @@ export interface SessionsRepo {
   expire(before: Date): Promise<void>;
   /** A second flag from the same person changes nothing. */
   flag(id: string, userId: string): Promise<void>;
+  /** Their account is being deleted: their sessions go, and their flags. */
+  forget(userId: string): Promise<void>;
 }

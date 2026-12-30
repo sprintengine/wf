@@ -3,7 +3,13 @@
  * marketplace's memory repo reads people through `peek`, which stands in for
  * the join its Postgres twin does.
  */
-import { HandleTakenError, type NewUser, type UsersRepo } from "./repo.js";
+import {
+  FORMER_MEMBER,
+  HandleTakenError,
+  type NewUser,
+  type UsersRepo,
+} from "./repo.js";
+import { newId } from "../../market/api/src/ids.js";
 import type { User } from "../shared/types.js";
 import type { UserInputParsed } from "../shared/validate.js";
 
@@ -22,6 +28,7 @@ export function memoryUsersRepo(
   now: () => Date = () => new Date(),
 ): MemoryUsersRepo {
   const users = new Map<string, User>();
+  const forgotten = new Set<string>();
 
   const handleOwner = (handle: string) =>
     [...users.values()].find((u) => u.handle === handle);
@@ -36,11 +43,12 @@ export function memoryUsersRepo(
     },
 
     async getUserByHandle(handle) {
-      return handleOwner(handle) ?? null;
+      const owner = handleOwner(handle);
+      return owner && !forgotten.has(owner.id) ? owner : null;
     },
 
     async countUsers() {
-      return users.size;
+      return users.size - forgotten.size;
     },
 
     async insertUser(row: NewUser) {
@@ -60,8 +68,6 @@ export function memoryUsersRepo(
         role: "member",
         suspendedUntil: null,
         contactEmail: null,
-        contactPhone: null,
-        contactWhatsapp: false,
         autoFollow: true,
         createdAt: at,
         updatedAt: at,
@@ -83,8 +89,6 @@ export function memoryUsersRepo(
         handle: input.handle ?? existing.handle,
         county: input.county ?? null,
         contactEmail: input.contactEmail ?? null,
-        contactPhone: input.contactPhone ?? null,
-        contactWhatsapp: input.contactWhatsapp ?? false,
         bio: input.bio ?? null,
         autoFollow: input.autoFollow ?? existing.autoFollow,
         homeSpot: kept(input.homeSpot, existing.homeSpot),
@@ -107,6 +111,32 @@ export function memoryUsersRepo(
       };
       users.set(id, user);
       return user;
+    },
+
+    async forgetUser(id) {
+      const existing = users.get(id);
+      if (!existing || forgotten.has(id)) return;
+      forgotten.add(id);
+      users.set(id, {
+        ...existing,
+        displayName: FORMER_MEMBER,
+        handle: `gone-${newId()}`,
+        avatarUrl: null,
+        county: null,
+        bio: null,
+        homeSpot: null,
+        wings: null,
+        board: null,
+        foil: null,
+        contactEmail: null,
+        role: "member",
+        suspendedUntil: null,
+        updatedAt: now().toISOString(),
+      });
+    },
+
+    async isForgotten(id) {
+      return forgotten.has(id);
     },
   };
 }

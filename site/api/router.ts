@@ -8,6 +8,7 @@ import { bodyLimit } from "hono/body-limit";
 import { HTTPException } from "hono/http-exception";
 import { requireAuth, type AuthVariables } from "../../market/api/src/auth.js";
 import { HandleTakenError, type UsersRepo } from "./repo.js";
+import { forgetHandler, type ForgetDeps } from "./forget.js";
 import { ensureUser, type People } from "./users.js";
 import type { User } from "../shared/types.js";
 import { userInputSchema } from "../shared/validate.js";
@@ -75,9 +76,12 @@ export function meHandlers(people: People) {
   };
 }
 
-export function createSiteRouter(people: People) {
+export function createSiteRouter(forget: ForgetDeps) {
+  const { people } = forget;
   const me = meHandlers(people);
   const r = new Hono<Env>();
+  // Ahead of the suspension: a suspended member can still leave.
+  r.delete("/me", requireAuth, forgetHandler(forget));
   // Scoped to /me: a "*" here would also sit in front of every /api/<section> route.
   r.use("/me", blockSuspended(people.users));
   r.get("/me", requireAuth, me.get);

@@ -48,5 +48,8 @@ export function pgRidersRepo(sql: Sql): RidersRepo {
           where rider_profiles.updated_at < excluded.updated_at`;
       return get(id);
     },
+    async forget(id) {
+      await sql`delete from rider_profiles where user_id = ${id}`;
+    },
   };
 }

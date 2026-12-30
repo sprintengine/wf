@@ -78,4 +78,10 @@ export interface LostFoundRepo {
   /** A second flag from the same person changes nothing. */
   flag(id: string, userId: string): Promise<void>;
   clearFlags(id: string): Promise<void>;
+
+  /**
+   * Their account is being deleted: their reports go, with the answers to
+   * them, and so do their own answers and flags. Answers which photos went.
+   */
+  forget(userId: string): Promise<string[]>;
 }

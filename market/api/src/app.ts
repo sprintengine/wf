@@ -58,6 +58,7 @@ import {
 import { createMcpRouter } from "../../../mcp/api/server.js";
 import { createWatchRouter } from "../../../mcp/api/watch.js";
 import type { ForecastSource } from "../../../mcp/api/source.js";
+import { signOutForgotten } from "../../../site/api/forget.js";
 import {
   blockSuspended,
   createSiteRouter,
@@ -152,6 +153,7 @@ export function createApp(deps: AppDeps) {
   const { repo, people, storage } = deps;
   const now = deps.now ?? (() => new Date());
   const limiter = deps.marketLimiter ?? createMarketLimiter(now);
+  const riders = deps.riders ?? memoryRidersRepo(people.users);
   const app = new Hono<Env>();
   const features: Features = {
     gust: true,
@@ -210,6 +212,7 @@ export function createApp(deps: AppDeps) {
       }),
     );
     app.use(path, optionalAuth(deps.verify));
+    app.use(path, signOutForgotten(people.users));
   }
 
   // Gust is public and carries no credentials, but the site may call it from
@@ -382,14 +385,12 @@ export function createApp(deps: AppDeps) {
    * Publishing a listing is the one thing on the site that needs a way to
    * reach you, so this is where it is asked for, not when the row is made.
    */
-  function requireContact(
-    seller: { contactEmail: string | null; contactPhone: string | null } | null,
-  ) {
+  function requireContact(seller: { contactEmail: string | null } | null) {
     if (!seller || !hasContact(seller)) {
       fail(
         409,
         "contact_required",
-        "Add an email or a phone number to your profile first, so buyers can reach you.",
+        "Add a contact email to your profile first, so buyers can reach you.",
       );
     }
   }
@@ -486,7 +487,7 @@ export function createApp(deps: AppDeps) {
       listing.seller.id !== userId &&
       !(await repo.hasEnquired(userId, listing.id))
     ) {
-      // Enough for anyone buying, and too few to collect everyone's number.
+      // Enough for anyone buying, and too few to collect everyone's address.
       if (
         (await repo.countEnquiriesBy(userId, dayStart(now()))) >=
         LIMITS.contactsPerDay
@@ -500,8 +501,6 @@ export function createApp(deps: AppDeps) {
     const contact: SellerContact = {
       displayName: profile.displayName,
       email: profile.contactEmail,
-      phone: profile.contactPhone,
-      whatsapp: profile.contactWhatsapp && Boolean(profile.contactPhone),
       listingId: listing.id,
     };
     return c.json(contact);
@@ -829,10 +828,23 @@ export function createApp(deps: AppDeps) {
       createSessionsRouter({ people, ...deps.sessions }),
     );
   if (deps.alerts) app.route("/api/alerts", createAlertsRouter(deps.alerts));
+  app.route("/api", createRiderRouter(people, riders));
   app.route(
     "/api",
-    createRiderRouter(people, deps.riders ?? memoryRidersRepo(people.users)),
+    createSiteRouter({
+      people,
+      riders,
+      sections: [
+        (id) => repo.forgetSeller(id),
+        (id) => deps.community.forgetMember(id),
+        async (id) => (await deps.lostFound?.repo.forget(id)) ?? [],
+        async (id) => {
+          await deps.sessions?.repo.forget(id);
+          return [];
+        },
+      ],
+      deletePhoto: (key) => storage.delete(key),
+    }),
   );
-  app.route("/api", createSiteRouter(people));
   return app;
 }

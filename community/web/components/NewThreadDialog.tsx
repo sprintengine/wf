@@ -50,7 +50,7 @@ export const newThreadStyles = tv({
       "absolute inset-x-0 bottom-0 bg-warn-ground px-1 text-center text-caption text-warn",
     add: "h-18 w-24",
     // The way in on a phone, where the header does not carry one.
-    fab: "fixed right-3 bottom-5 z-popover shadow-marker rail:hidden",
+    fab: "fixed right-4 bottom-5 z-popover shadow-marker wide:right-6 rail:hidden",
   },
   variants: {
     // Still on its way to storage.
@@ -270,6 +270,20 @@ function NewThreadDialog({
   const auth = useSiteAuth();
   const styles = newThreadStyles();
   const formId = useId();
+  // The nickname the thread will carry: their row's, not the sign-in's.
+  const [name, setName] = useState(auth.identity.name);
+  useEffect(() => {
+    let current = true;
+    api.me().then(
+      (me) => {
+        if (current) setName(me.displayName);
+      },
+      () => {},
+    );
+    return () => {
+      current = false;
+    };
+  }, [api]);
   const ids = { title: useId(), body: useId(), spot: useId(), into: useId() };
 
   const choices = postable(channels);
@@ -400,10 +414,10 @@ function NewThreadDialog({
                 <Hash size={13} strokeWidth={1.75} aria-hidden="true" />
                 {channel.name}
               </span>
-              {auth.identity.name && <span aria-hidden="true">·</span>}
+              {name && <span aria-hidden="true">·</span>}
             </>
           )}
-          {auth.identity.name && <span>posting as {auth.identity.name}</span>}
+          {name && <span>posting as {name}</span>}
         </p>
 
         {/* In a tab of its own: what is half written here stays. */}

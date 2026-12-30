@@ -103,7 +103,7 @@ test("a comment is reported, and the team sees it from any spot and removes it",
   await expect(one(staff, text)).toHaveCount(0);
 });
 
-test("a member changes the name on their comments", async ({ as }) => {
+test("a member changes the nickname on their comments", async ({ as }) => {
   const text = unique("Good at low tide");
   const page = await as("niamh");
   await open(page, "brandon");
@@ -112,8 +112,10 @@ test("a member changes the name on their comments", async ({ as }) => {
     .fill(text);
   await comments(page).getByRole("button", { name: "Post comment" }).click();
   await expect(one(page, text)).toContainText("niamh");
-  await comments(page).getByRole("button", { name: "Your name" }).click();
-  await page.getByRole("textbox", { name: "Name" }).fill("Niamh on the foil");
+  await comments(page).getByRole("button", { name: "Your nickname" }).click();
+  await page
+    .getByRole("textbox", { name: "Nickname" })
+    .fill("Niamh on the foil");
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(one(page, text)).toContainText("Niamh on the foil");
 });

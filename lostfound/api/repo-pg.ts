@@ -181,5 +181,15 @@ export function pgLostFoundRepo(
     async clearFlags(id) {
       await sql`delete from lost_found_flags where report_id = ${id}`;
     },
+    async forget(userId) {
+      return sql.begin(async (tx) => {
+        await tx`delete from lost_found_flags where user_id = ${userId}`;
+        await tx`delete from lost_found_answers where author_id = ${userId}`;
+        const rows = await tx<{ photo_key: string | null }[]>`
+          delete from lost_found_reports where author_id = ${userId}
+          returning photo_key`;
+        return rows.flatMap((r) => r.photo_key ?? []);
+      });
+    },
   };
 }

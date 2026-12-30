@@ -91,5 +91,11 @@ export function pgSessionsRepo(
         insert into shared_session_flags (session_id, user_id)
         values (${id}, ${userId}) on conflict do nothing`;
     },
+    async forget(userId) {
+      await sql.begin(async (tx) => {
+        await tx`delete from shared_session_flags where user_id = ${userId}`;
+        await tx`delete from shared_sessions where user_id = ${userId}`;
+      });
+    },
   };
 }

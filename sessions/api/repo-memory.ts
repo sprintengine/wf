@@ -54,5 +54,10 @@ export function memorySessionsRepo(
       if (sessions.has(id))
         flags.set(id, (flags.get(id) ?? new Set()).add(userId));
     },
+    async forget(userId) {
+      for (const s of [...sessions.values()])
+        if (s.userId === userId) remove(s.id);
+      for (const by of flags.values()) by.delete(userId);
+    },
   };
 }

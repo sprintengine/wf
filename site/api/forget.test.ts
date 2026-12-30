@@ -224,6 +224,9 @@ function contract(name: string, make: () => Promise<Backend>) {
           km: 12,
           minutes: 60,
           topKnots: 20,
+          jibes: 9,
+          published: true,
+          sketch: "M0 0L9 9",
           at: [-6.13, 53.35],
           lines: [
             {
@@ -235,10 +238,9 @@ function contract(name: string, make: () => Promise<Backend>) {
             },
           ],
         },
-        longAgo,
-        3,
+        { since: longAgo, most: 3 },
       );
-      expect(await backend.sessions.list(longAgo, 9)).toHaveLength(1);
+      expect(await backend.sessions.onMap(longAgo, 9)).toHaveLength(1);
       const eventKey = `events/dev_aoife/${newId()}.jpg`;
       await backend.events.add({
         id: newId(),
@@ -279,7 +281,7 @@ function contract(name: string, make: () => Promise<Backend>) {
           limit: 9,
         }),
       ).toEqual([]);
-      expect(await backend.sessions.list(longAgo, 9)).toEqual([]);
+      expect(await backend.sessions.onMap(longAgo, 9)).toEqual([]);
       expect((await call("GET", "/community/members/aoife-k")).status).toBe(
         404,
       );

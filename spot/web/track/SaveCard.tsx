@@ -1,24 +1,19 @@
 /**
- * Sharing the session on the map: what everyone will see, how much of its ends
- * is left out, and the name it goes under; then, once it is shared, the way to
- * it, a link, and the way to take it down. The chart over it draws the very
- * line that will be sent (share.ts).
+ * Saving the session: how much of its ends is left out, who else may see it,
+ * and the name it goes under; then, once it is saved, the way to it. The chart
+ * over it draws the very line that will be sent (share.ts).
  */
 import { useEffect, useMemo, useRef, useState } from "react";
-import { sharedSessionHref } from "../../../force5/src/siteNav";
-import type {
-  SessionInput,
-  SharedSession,
-} from "../../../sessions/shared/types";
-import { timeLeft } from "../../../sessions/shared/words";
+import { DASHBOARD_HREF, sharedSessionHref } from "../../../force5/src/siteNav";
+import type { SavedSession } from "../../../sessions/shared/types";
 import type { SiteAuth } from "../../../shared/web/auth";
-import { request } from "../../../shared/web/http";
+import { request, said } from "../../../shared/web/http";
 import { sessionsApi } from "../../../shared/web/sessionsApi";
 import type { User } from "../../../site/shared/types";
-import { Button, Card, Heading, Segmented } from "../../../ui";
+import { Button, Card, Checkbox, Heading, Segmented } from "../../../ui";
 import { tv } from "../../../ui/tv";
 import { NameDialog } from "../comments/NameDialog";
-import { HIDES, type Hide } from "./share";
+import { HIDES, type Hide, type Recording } from "./share";
 
 const styles = tv({
   slots: {
@@ -26,25 +21,34 @@ const styles = tv({
     words: "m-0 max-w-form text-prose text-ink-2",
     row: "flex flex-wrap items-center gap-x-3 gap-y-2 text-body text-ink-2",
     label: "font-medium text-ink",
+    choices: "grid justify-items-start",
     actions: "flex flex-wrap items-center gap-2",
     error: "m-0 text-body text-warn",
   },
 });
 
-const said = (reason: unknown) =>
-  reason instanceof Error ? reason.message : "That did not work. Try again.";
-
 const distance = (hide: Hide) => (hide === 1000 ? "1 km" : `${hide} m`);
 
-export function ShareCard({
+/** What they chose last time, on this device: the next one starts there. */
+const PUBLISH_KEY = "wingfoil:publish-sessions";
+const publishedLast = () => {
+  try {
+    return localStorage.getItem(PUBLISH_KEY) === "1";
+  } catch {
+    return false;
+  }
+};
+
+export function SaveCard({
   auth,
   asked,
   onSignIn,
   input,
   hide,
   onHide,
-  shared,
-  onShared,
+  mappable,
+  saved,
+  onSaved,
   onClose,
 }: {
   /** Null until the page has loaded the sign-in. */
@@ -54,17 +58,20 @@ export function ShareCard({
   /** Loads it, and keeps the track while they are away. */
   onSignIn: () => void;
   /** What would be sent. */
-  input: SessionInput;
+  input: Recording;
   hide: Hide;
   onHide: (hide: Hide) => void;
-  shared: SharedSession | null;
-  onShared: (session: SharedSession | null) => void;
+  /** Whether the site's map covers it. */
+  mappable: boolean;
+  saved: SavedSession | null;
+  onSaved: (session: SavedSession) => void;
   onClose: () => void;
 }) {
   const s = styles();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [published, setPublished] = useState(publishedLast);
+  const [onMap, setOnMap] = useState(false);
   const [naming, setNaming] = useState(false);
   const [name, setName] = useState<string | null>(null);
   const session = useRef(auth);
@@ -111,57 +118,58 @@ export function ShareCard({
     </p>
   );
 
-  if (shared) {
-    const link = new URL(sharedSessionHref(shared.id), window.location.href);
+  if (saved)
     return (
-      <Card className={s.card()} data-shared>
+      <Card className={s.card()} data-saved>
         <Heading level="card" as="h2">
-          Your session is on the map
+          Session saved
         </Heading>
         <p className={s.words()} role="status">
-          Everyone can see it. {timeLeft(shared.until, Date.now())}, and then
-          it’s deleted.
+          {saved.published
+            ? "It’s on your profile, and it counts on the leaderboards."
+            : saved.until
+              ? "It’s on the map for 24 hours."
+              : "Only you can see it."}
         </p>
         <div className={s.actions()}>
-          <Button variant="primary" href={link.pathname + link.search}>
-            See it on the map
+          <Button variant="primary" href={DASHBOARD_HREF}>
+            See your sessions
           </Button>
-          <Button
-            onClick={() =>
-              void navigator.clipboard.writeText(link.href).then(
-                () => setCopied(true),
-                () => setError("The link could not be copied."),
-              )
-            }
-          >
-            {copied ? "Link copied" : "Copy link"}
-          </Button>
-          <Button
-            variant="quiet"
-            disabled={busy}
-            onClick={() =>
-              run(api.takeDown(shared.id).then(() => onShared(null)))
-            }
-          >
-            Take it down
-          </Button>
+          {saved.until && (
+            <Button href={sharedSessionHref(saved.id)}>
+              See it on the map
+            </Button>
+          )}
         </div>
-        {failed}
       </Card>
     );
-  }
+
+  const save = async () => {
+    const made = await api.save({
+      ...input,
+      published,
+      onMap: onMap && mappable,
+    });
+    try {
+      localStorage.setItem(PUBLISH_KEY, published ? "1" : "0");
+    } catch {
+      // Storage is off: it is asked again next time.
+    }
+    onSaved(made);
+  };
 
   const empty = input.lines.length === 0;
   return (
-    <Card className={s.card()} data-share>
+    <Card className={s.card()} data-save>
       <Heading level="card" as="h2">
-        Share on the map for 24 hours
+        Save this session
       </Heading>
-      <p className={s.words()}>
-        {empty
-          ? "There is nothing left of your track to share. Hide less of it, or choose a longer session."
-          : "Everyone will see the line above, your nickname, the day, and your distance, time and top speed. Check that it doesn’t show where you live."}
-      </p>
+      {empty && (
+        <p className={s.words()}>
+          There is nothing left of your track to save. Hide less of it, or
+          choose a longer session.
+        </p>
+      )}
       <div className={s.row()}>
         <span className={s.label()}>Hide near the start and finish</span>
         <Segmented
@@ -175,7 +183,28 @@ export function ShareCard({
           onChange={(value) => onHide(Number(value) as Hide)}
         />
       </div>
-      {signedIn && name !== null && (
+      <div className={s.choices()}>
+        <Checkbox
+          checked={published}
+          onChange={(event) => setPublished(event.target.checked)}
+        >
+          Publish it on my profile and the leaderboards
+        </Checkbox>
+        {mappable && (
+          <Checkbox
+            checked={onMap}
+            onChange={(event) => setOnMap(event.target.checked)}
+          >
+            Show it on the map for 24 hours
+          </Checkbox>
+        )}
+      </div>
+      <p className={s.words()}>
+        {published || (onMap && mappable)
+          ? "Others will see the line above, your nickname, the day and your figures. Check that it doesn’t show where you live."
+          : "Only you will see it. You can publish it later."}
+      </p>
+      {signedIn && name !== null && (published || onMap) && (
         <div className={s.row()}>
           <span>
             <span className={s.label()}>Nickname</span> {name}
@@ -190,9 +219,9 @@ export function ShareCard({
           <Button
             variant="primary"
             disabled={busy || empty || name === null}
-            onClick={() => run(api.share(input).then(onShared))}
+            onClick={() => run(save())}
           >
-            {busy ? "Sharing…" : "Share"}
+            {busy ? "Saving…" : "Save"}
           </Button>
         ) : (
           <Button
@@ -203,7 +232,7 @@ export function ShareCard({
               onSignIn();
             }}
           >
-            Sign in to share
+            Sign in to save
           </Button>
         )}
         <Button variant="quiet" disabled={busy} onClick={onClose}>
@@ -216,7 +245,7 @@ export function ShareCard({
         <NameDialog
           open={naming}
           auth={auth}
-          hint="Shown with your sessions on the map"
+          hint="Shown with your sessions"
           onSaved={() => void readName()}
           onClose={() => setNaming(false)}
         />

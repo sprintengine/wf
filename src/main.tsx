@@ -20,6 +20,7 @@ import {
   isLostFoundPath,
   isMarketPath,
   isMissingPath,
+  isRidersPath,
   isSpotPath,
   isSwitchedOffPath,
   isTrackPath,
@@ -97,6 +98,12 @@ const isSpot = isSpotPath(window.location.pathname);
 const TrackPage = React.lazy(() => import("../spot/web/track/TrackPage"));
 const isTrack = isTrackPath(window.location.pathname);
 
+// A rider's saved sessions, other riders' and the leaderboards
+// (spot/web/riders): a bundle of its own, which loads the map once a session is
+// opened. Switched off, its paths were sent on to `/` above.
+const RidersApp = React.lazy(() => import("../spot/web/riders/RidersApp"));
+const isRiders = FEATURES.sessions && isRidersPath(window.location.pathname);
+
 // Lost and found (spot/web/lostfound): a bundle of its own in the spot pages'
 // frame. Switched off, its path was sent on to `/` above.
 const LostFoundPage = React.lazy(
@@ -161,6 +168,7 @@ else if (
   isSpot ||
   isInfo ||
   isTrack ||
+  isRiders ||
   isLostFound ||
   isMissing
 )
@@ -181,6 +189,8 @@ else if (
           <TrackPage />
         ) : isInfo ? (
           <InfoApp />
+        ) : isRiders ? (
+          <RidersApp />
         ) : isLostFound ? (
           <LostFoundPage />
         ) : (

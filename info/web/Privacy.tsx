@@ -410,17 +410,25 @@ function Accounts() {
       )}
 
       {FEATURES.sessions && (
-        <Section title="Sharing a session">
+        <Section title="Your sessions">
           <P>
-            If you share a session on the map, anyone can see its route, its
-            day, distance, duration and top speed, and your nickname. At least
-            200 metres around the start and the finish are cut off on your own
-            device before anything is sent, and the time of day is left out. The
-            file from your watch is never sent.
+            When you save a session we keep its route, its day, distance,
+            duration, top speed and jibes, until you delete it or your account.
+            At least 200 metres around the start and the finish are cut off on
+            your own device before anything is sent, and the time of day is left
+            out. The file from your watch is never sent.
           </P>
           <P>
-            A shared session is taken off the map after 24 hours and then
-            deleted. You can take it down sooner.
+            Only you can see a session you save, until you say otherwise. If you
+            publish it, every signed-in member can see it on your profile with
+            your nickname, and it counts on the leaderboards. If you show it on
+            the map, anyone can see it there for 24 hours, signed in or not. You
+            can undo either at any time.
+          </P>
+          <P>
+            Before others can see a session, we check that its route is on the
+            water. Our server does this with map tiles from OpenFreeMap, which
+            shows them the area and not who you are.
           </P>
         </Section>
       )}
@@ -455,8 +463,8 @@ function Accounts() {
           Choose "Delete account" on your profile. This deletes your sign-in
           with Clerk, your profile, your contact address, your star ratings,
           your photos, your ads, your lost and found reports and answers, your
-          events and shared sessions, and what you saved and followed. It
-          happens at once and cannot be undone.
+          events and sessions, and what you saved and followed. It happens at
+          once and cannot be undone.
         </P>
         <P>
           What you wrote in threads, comments and reviews stays, so that other

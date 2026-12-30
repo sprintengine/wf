@@ -2451,8 +2451,8 @@ is drawn until then.
 - **The start and the finish are always cut off.** The least is 200 m, and the
   rider can choose more. They see exactly the line everyone will see before
   they share it.
-- **Each session is shared by choice.** Opening a file sends nothing, and there
-  is no setting that shares every session.
+- **Each session is shared by choice.** Opening a file sends nothing. (Since the
+  ruling on dashboards below, a session is also kept, for its rider alone.)
 - **It carries the day and never the hour,** so nobody can tell when a rider is
   away from home.
 
@@ -2469,3 +2469,23 @@ map the same way.
   never who.
 - **One card at a time.** An event's and a session's open in the same place, so
   opening one closes the other.
+
+**2026-12-30 — A rider has a dashboard, trophies and a place on the
+leaderboards.** The owner: "each user should have like a dashboard", with
+"trophies for like the fastest rider and the longest distance total and then the
+longest distance in a single session", and "if we make that really look awesome".
+A session is now kept until its rider deletes it. /dashboard has their own,
+/riders/<nickname> what another has published, and /leaderboards who leads.
+
+- **Private until published.** A session is saved for its rider alone. Publishing
+  it (the profile and the leaderboards, for members) and showing it on the map
+  (for everyone, for 24 hours) are two choices, and either can be undone.
+- **On the water, or it does not count.** Nobody else sees a session until its
+  route has been checked against the map's water. It cannot tell a foil from a
+  boat; members can report a session, and the site's team can delete it.
+- **Gold, silver and bronze are for places alone,** and the place is always
+  written: on the cup, on the podium, beside the name.
+- **The podium rises once,** when a board is opened, and not for a reader who
+  asks for less motion.
+- **The figures come first, and large.** The bars by month and the routes are
+  what is under them.

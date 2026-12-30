@@ -11,6 +11,7 @@ import {
   isLostFoundPath,
   isMarketPath,
   isSpotPath,
+  isRidersPath,
   isTrackPath,
 } from "../force5/src/siteNav";
 
@@ -48,6 +49,7 @@ describe("the SPA fallback", () => {
           isAiPath(path) ||
           isSpotPath(path) ||
           isTrackPath(path) ||
+          isRidersPath(path) ||
           isInfoPath(path) ||
           isLostFoundPath(path) ||
           isOldFinderPath(path),

@@ -1,0 +1,398 @@
+/**
+ * A rider's sessions: your own at /dashboard, all of them, and another's at
+ * /riders/<handle>, what they have published. The cups they hold, what it all
+ * comes to, the distance by month, and each session as a card with its route
+ * drawn on it, which opens to the chart (SessionDialog.tsx).
+ */
+import { useCallback, useMemo, useState } from "react";
+import {
+  DASHBOARD_HREF,
+  LEADERBOARDS_HREF,
+  TRACK_HREF,
+  riderHref,
+} from "../../../force5/src/siteNav";
+import type {
+  RiderSessions,
+  SavedSession,
+  Trophy as Won,
+} from "../../../sessions/shared/types";
+import {
+  BOARD_WORDS,
+  PERIOD_WORDS,
+  boardValue,
+  placeWords,
+  sessionDay,
+} from "../../../sessions/shared/words";
+import { useExactTitle } from "../../../shared/web/usePageTitle";
+import { DASHBOARD_TITLE, riderTitle } from "../../../site/shared/pageTitle";
+import {
+  Avatar,
+  Button,
+  Card,
+  Empty,
+  Figure,
+  Heading,
+  Pressable,
+  Skeleton,
+  Tag,
+} from "../../../ui";
+import { tv } from "../../../ui/tv";
+import { dublinDate } from "../spot";
+import { MonthBars } from "./MonthBars";
+import { SessionDialog } from "./SessionDialog";
+import { Trophy } from "./Trophy";
+import { lastMonths, totalsOf } from "./totals";
+import { useLoaded, type Reader } from "./useSessions";
+
+const styles = tv({
+  slots: {
+    main: "mx-auto grid w-full max-w-page content-start gap-8 pt-7 pb-14 max-sm:gap-6 max-sm:pt-5",
+    head: "flex flex-wrap items-center gap-x-5 gap-y-4",
+    who: "grid min-w-0 flex-1 gap-1",
+    line: "m-0 text-prose text-ink-2",
+    acts: "flex flex-wrap gap-2 max-wide:w-full",
+    cups: "m-0 grid list-none grid-cols-2 gap-3 p-0 rail:grid-cols-4",
+    cup: "flex items-center gap-3.5 rounded-surface bg-sunken p-4 max-wide:flex-col max-wide:items-start max-wide:gap-3",
+    cupWords: "grid gap-0.5",
+    cupName: "text-prose font-semibold text-ink",
+    from: "grid gap-0.5 text-body text-ink-muted",
+    small: "text-body text-ink-muted",
+    top: "grid gap-3 rail:grid-cols-hero",
+    figures: "m-0 grid grid-cols-2 gap-3",
+    figure: "grid content-start gap-3",
+    name: "text-body text-ink-2",
+    value: "m-0 grid gap-1.5",
+    number: "text-headline text-ink tabular-nums max-wide:text-title",
+    unit: "ml-1 text-body text-ink-muted",
+    section: "grid gap-4",
+    cards: "m-0 grid list-none grid-cols-cards gap-3 p-0",
+    card: "grid h-full w-full grid-cols-1 content-start justify-stretch overflow-hidden rounded-surface bg-sunken",
+    sketch: "block h-44 w-full bg-sea p-5 text-chart-magenta",
+    words: "grid gap-2 p-4",
+    place: "grid gap-0.5",
+    spot: "text-prose font-semibold text-ink",
+    day: "text-body text-ink-muted",
+    row: "flex flex-wrap gap-x-4 gap-y-1",
+    more: "justify-self-center",
+  },
+});
+
+/** How many sessions stand on the page at first, and come with each press. */
+const PAGE = 12;
+
+export function RiderPage({
+  reader,
+  handle,
+}: {
+  reader: Reader;
+  /** Another's page, or null for the reader's own. */
+  handle: string | null;
+}) {
+  const s = styles();
+  const { api, signedIn } = reader;
+  const read = useCallback(
+    () => (handle ? api.rider(handle) : api.mine()),
+    [api, handle],
+  );
+  const { loaded, again, set } = useLoaded(signedIn ? read : null);
+  const rider = loaded.state === "ready" ? loaded.value : null;
+  useExactTitle(handle && rider ? riderTitle(rider.name) : DASHBOARD_TITLE);
+
+  if (loaded.state === "failed")
+    return (
+      <main className={s.main()}>
+        <Empty
+          as="h1"
+          title={
+            loaded.status === 404
+              ? "No published sessions here"
+              : "The sessions could not be loaded"
+          }
+          alert={loaded.status !== 404}
+          actions={
+            loaded.status === 404 ? (
+              <Button href={LEADERBOARDS_HREF}>Leaderboards</Button>
+            ) : (
+              <Button onClick={again}>Try again</Button>
+            )
+          }
+        >
+          {loaded.message}
+        </Empty>
+      </main>
+    );
+  if (!rider)
+    return (
+      <main className={s.main()} aria-busy="true" aria-label="Loading">
+        <Skeleton className="h-18 w-64 max-w-full" />
+        <Skeleton className="h-64 w-full" />
+      </main>
+    );
+  if (!rider.sessions.length)
+    return (
+      <main className={s.main()}>
+        <Empty
+          as="h1"
+          title="Your sessions will be here"
+          actions={
+            <Button variant="primary" href={TRACK_HREF}>
+              Add a session
+            </Button>
+          }
+        >
+          Record your next session on your watch, then add it here to see your
+          top speed, your distance and your jibes.
+        </Empty>
+      </main>
+    );
+  return (
+    <Sessions
+      reader={reader}
+      rider={rider}
+      own={!handle}
+      onChange={(sessions) => {
+        set({ ...rider, sessions });
+        // What is published decides the cups.
+        again();
+      }}
+    />
+  );
+}
+
+function Sessions({
+  reader,
+  rider,
+  own,
+  onChange,
+}: {
+  reader: Reader;
+  rider: RiderSessions;
+  own: boolean;
+  onChange: (sessions: SavedSession[]) => void;
+}) {
+  const s = styles();
+  const { sessions } = rider;
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [shown, setShown] = useState(PAGE);
+  const totals = useMemo(() => totalsOf(sessions), [sessions]);
+  const months = useMemo(
+    () => lastMonths(sessions, dublinDate(Date.now())),
+    [sessions],
+  );
+  const open = sessions.find((session) => session.id === openId) ?? null;
+  const hours = Math.round(totals.minutes / 60);
+  const published = sessions.some((session) => session.published);
+  return (
+    <main className={s.main()}>
+      <div className={s.head()}>
+        <Avatar name={rider.name} size="lg" />
+        <div className={s.who()}>
+          <Heading level="page">{rider.name}</Heading>
+          <p className={s.line()}>
+            {sessions.length} {sessions.length === 1 ? "session" : "sessions"},{" "}
+            {hours} {hours === 1 ? "hour" : "hours"} on the water
+          </p>
+        </div>
+        <div className={s.acts()}>
+          {own ? (
+            <>
+              <Button variant="primary" href={TRACK_HREF}>
+                Add a session
+              </Button>
+              {published && (
+                <Button href={riderHref(rider.handle)}>What others see</Button>
+              )}
+            </>
+          ) : (
+            rider.mine && <Button href={DASHBOARD_HREF}>Your sessions</Button>
+          )}
+          <Button
+            href={LEADERBOARDS_HREF}
+            // On a phone it is one press away, in the menu.
+            className={own ? "max-wide:hidden" : undefined}
+          >
+            Leaderboards
+          </Button>
+        </div>
+      </div>
+
+      <Cups trophies={rider.trophies} />
+
+      <div className={s.top()}>
+        <dl className={s.figures()}>
+          <Total
+            name="Top speed"
+            value={
+              totals.fastest
+                ? boardValue("speed", totals.fastest.topKnots!)
+                : "–"
+            }
+            unit="kn"
+            from={totals.fastest}
+          />
+          <Total
+            name="Longest session"
+            value={boardValue("longest", totals.longest?.km ?? 0)}
+            unit="km"
+            from={totals.longest}
+          />
+          <Total
+            name="Total distance"
+            value={boardValue("distance", totals.km)}
+            unit="km"
+          />
+          <Total name="Jibes" value={boardValue("jibes", totals.jibes)} />
+        </dl>
+        <MonthBars months={months} />
+      </div>
+
+      <section className={s.section()} aria-labelledby="sessions">
+        <Heading id="sessions">Sessions</Heading>
+        <ul className={s.cards()}>
+          {sessions.slice(0, shown).map((session) => (
+            <li key={session.id}>
+              <Ride
+                session={session}
+                own={own}
+                onPress={() => setOpenId(session.id)}
+              />
+            </li>
+          ))}
+        </ul>
+        {sessions.length > shown && (
+          <Button className={s.more()} onClick={() => setShown(shown + PAGE)}>
+            Show more
+          </Button>
+        )}
+      </section>
+
+      {open && (
+        <SessionDialog
+          api={reader.api}
+          session={open}
+          own={own}
+          mine={rider.mine}
+          onChange={(next) =>
+            onChange(sessions.map((was) => (was.id === next.id ? next : was)))
+          }
+          onRemove={() => {
+            setOpenId(null);
+            onChange(sessions.filter((was) => was.id !== open.id));
+          }}
+          onClose={() => setOpenId(null)}
+        />
+      )}
+    </main>
+  );
+}
+
+/** The cups they hold: for each leaderboard the best place, over the longest time. */
+function Cups({ trophies }: { trophies: readonly Won[] }) {
+  const s = styles();
+  const best = new Map<string, Won>();
+  for (const won of trophies) {
+    const was = best.get(won.board);
+    if (!was || won.place < was.place) best.set(won.board, won);
+  }
+  if (!best.size) return null;
+  return (
+    <ul className={s.cups()} aria-label="Trophies">
+      {[...best.values()]
+        .sort((a, b) => a.place - b.place)
+        .map(({ board, period, place }) => (
+          <li key={board} className={s.cup()}>
+            <Trophy place={place} size="lg" />
+            <span className={s.cupWords()}>
+              <span className={s.cupName()}>{BOARD_WORDS[board].won}</span>
+              <span className={s.small()}>
+                {placeWords(place)}, {PERIOD_WORDS[period].toLowerCase()}
+              </span>
+            </span>
+          </li>
+        ))}
+    </ul>
+  );
+}
+
+function Total({
+  name,
+  value,
+  unit,
+  from = null,
+}: {
+  name: string;
+  value: string;
+  unit?: string;
+  /** The session it was set in. */
+  from?: SavedSession | null;
+}) {
+  const s = styles();
+  return (
+    <Card className={s.figure()}>
+      <dt className={s.name()}>{name}</dt>
+      <dd className={s.value()}>
+        <span>
+          <span className={s.number()}>{value}</span>
+          {unit && <span className={s.unit()}>{unit}</span>}
+        </span>
+        {from && (
+          <span className={s.from()}>
+            {from.spotName && <span>{from.spotName}</span>}
+            <span>{sessionDay(from.day)}</span>
+          </span>
+        )}
+      </dd>
+    </Card>
+  );
+}
+
+function Ride({
+  session,
+  own,
+  onPress,
+}: {
+  session: SavedSession;
+  own: boolean;
+  onPress: () => void;
+}) {
+  const s = styles();
+  return (
+    <Pressable className={s.card()} onClick={onPress} data-ride>
+      <svg
+        className={s.sketch()}
+        viewBox="-2 -2 104 104"
+        aria-hidden="true"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      >
+        <path d={session.sketch} vectorEffect="non-scaling-stroke" />
+      </svg>
+      <span className={s.words()}>
+        <span className={s.place()}>
+          <span className={s.spot()}>{session.spotName ?? "Session"}</span>
+          <span className={s.day()}>{sessionDay(session.day)}</span>
+        </span>
+        <span className={s.row()}>
+          {session.topKnots !== null && (
+            <Figure value={session.topKnots.toFixed(1)} unit="kn" />
+          )}
+          <Figure value={session.km.toFixed(1)} unit="km" />
+          <Figure
+            value={session.jibes}
+            unit={session.jibes === 1 ? "jibe" : "jibes"}
+          />
+        </span>
+        {own && (
+          <span className={s.small()}>
+            {session.published ? "Published" : "Only you can see it"}
+            {session.until && ", on the map"}
+          </span>
+        )}
+        {session.flags ? <Tag tone="off">Reported</Tag> : null}
+      </span>
+    </Pressable>
+  );
+}

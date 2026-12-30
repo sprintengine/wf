@@ -77,7 +77,12 @@ function main() {
       repo: memoryLostFoundRepo(users),
       limiter: { take: () => {} },
     },
-    sessions: { repo: memorySessionsRepo(users), limiter: { take: () => {} } },
+    sessions: {
+      repo: memorySessionsRepo(users),
+      limiter: { take: () => {} },
+      // The real one reads the live basemap; sessions/api/water.test.ts has it.
+      onWater: async () => true,
+    },
     events: {
       repo: memoryEventsRepo(users),
       limiter: { take: () => {} },

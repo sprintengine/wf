@@ -1,5 +1,5 @@
 /** A session in words, the same on its own page and on the map. */
-import type { SessionInput } from "./types.js";
+import type { Board, Period, SessionFigures } from "./types.js";
 
 function length(minutes: number) {
   const hours = Math.floor(minutes / 60);
@@ -11,13 +11,16 @@ export const sessionFigures = ({
   km,
   minutes,
   topKnots,
-}: Pick<SessionInput, "km" | "minutes" | "topKnots">) =>
+  jibes,
+}: Pick<SessionFigures, "km" | "minutes" | "topKnots"> &
+  Partial<Pick<SessionFigures, "jibes">>) =>
   [
     ["Distance", km.toFixed(1), "km"],
     ["On the water", length(minutes), "min"],
     ...(topKnots === null
       ? []
       : [["Top speed", topKnots.toFixed(1), "kn"] as const]),
+    ...(jibes ? [["Jibes", String(jibes), undefined] as const] : []),
   ] as const;
 
 const KM_IN_A_MILE = 1.852;
@@ -43,7 +46,7 @@ export const allFigures = (session: Parameters<typeof sessionFigures>[0]) => {
 export const sessionLine = ({
   minutes,
   topKnots,
-}: Pick<SessionInput, "minutes" | "topKnots">) =>
+}: Pick<SessionFigures, "minutes" | "topKnots">) =>
   `${length(minutes)} min${topKnots === null ? "" : `, top ${topKnots.toFixed(1)} kn`}`;
 
 /** The speeds each of a track's colours stands for, slowest first: "0–7". */
@@ -73,3 +76,39 @@ export function timeLeft(until: string, now: number): string {
       : [Math.min(24, Math.round(minutes / 60)), "hour"];
   return `${n} ${unit}${n === 1 ? "" : "s"} left`;
 }
+
+/** What each leaderboard is won for, its unit, and its value in digits. */
+export const BOARD_WORDS: Record<
+  Board,
+  { title: string; won: string; unit?: string; digits: number }
+> = {
+  speed: { title: "Top speed", won: "Fastest rider", unit: "kn", digits: 1 },
+  distance: {
+    title: "Total distance",
+    won: "Furthest in total",
+    unit: "km",
+    digits: 0,
+  },
+  longest: {
+    title: "Longest session",
+    won: "Furthest in one session",
+    unit: "km",
+    digits: 1,
+  },
+  jibes: { title: "Jibes", won: "Most jibes", digits: 0 },
+};
+
+export const PERIOD_WORDS: Record<Period, string> = {
+  month: "This month",
+  year: "This year",
+  all: "All time",
+};
+
+export const placeWords = (place: number) => ["1st", "2nd", "3rd"][place - 1];
+
+const thousands = new Intl.NumberFormat("en-IE");
+/** A figure as a leaderboard or a dashboard says it: "1,204", "24.6". */
+export const boardValue = (board: Board, value: number) => {
+  const { digits } = BOARD_WORDS[board];
+  return digits ? value.toFixed(digits) : thousands.format(Math.round(value));
+};

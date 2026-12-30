@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { runsOf, sessionOf, speedLines, type TrackPoint } from "./track";
+import {
+  gpxSport,
+  onLand,
+  runsOf,
+  sessionOf,
+  speedLines,
+  type TrackPoint,
+} from "./track";
 
 /** Due north from Dollymount, one point a second, at a steady speed. */
 const north = (
@@ -38,8 +45,19 @@ describe("a session", () => {
   it("does not take its top speed from one bad fix", () => {
     const points = north(60, 5);
     points[30] = { ...points[30], lon: -6.1397 };
-    // The bad point is 20 m off: 40 kn for a second, but not for ten.
-    expect(sessionOf(points)!.topKnots!).toBeLessThan(18);
+    // The bad point is 20 m off: 40 kn for a second.
+    const session = sessionOf(points)!;
+    expect(session.topKnots).toBeCloseTo(9.7, 1);
+    expect(session.km).toBeCloseTo(0.3, 2);
+  });
+
+  it("leaves out a jump nobody could ride, and goes on after it", () => {
+    const points = north(120, 5);
+    for (const i of [40, 41, 42]) points[i] = { ...points[i], lat: 53.4 };
+    const session = sessionOf(points)!;
+    expect(session.topKnots).toBeCloseTo(9.7, 1);
+    expect(session.km).toBeCloseTo(0.6, 2);
+    expect(session.runs).toHaveLength(1);
   });
 
   it("has no top speed when it is shorter than ten seconds", () => {
@@ -70,5 +88,16 @@ describe("the line's speeds", () => {
     const after = north(60, 5, { lat: 53.5, time: 600_000 });
     const lines = speedLines(sessionOf([...before, ...after])!);
     expect(lines.map((line) => line.points.length)).toEqual([61, 61]);
+  });
+});
+
+describe("what the file says was done", () => {
+  it("turns away a ride on land, and nothing on the water", () => {
+    const type = (name: string) => gpxSport(`<trk><type>${name}</type></trk>`);
+    for (const land of ["cycling", "Running", "walking", "driving"])
+      expect(onLand(type(land))).toBe(true);
+    for (const water of ["wind_surfing", "Wingfoil", "kite_surfing", "other"])
+      expect(onLand(type(water))).toBe(false);
+    expect(onLand(gpxSport("<trk></trk>"))).toBe(false);
   });
 });

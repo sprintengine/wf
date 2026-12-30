@@ -20,7 +20,7 @@ import {
   dayOpening,
   dayRow,
   distanceKm,
-  everyThird,
+  namedBlocks,
   goodHours,
   listFor,
   middayColumn,
@@ -287,15 +287,23 @@ describe("a card's day", () => {
   const rated = (stars: Record<number, number>) =>
     strip.map((c) => hour(stars[irishHour(c.time)] ?? 0));
 
-  it("draws the wind in blocks of three hours that leave no hour out", () => {
+  it("draws a block for every hour of light, and none for the dark", () => {
     const blocks = dayBlocks(day.hours);
-    expect(blocks.map((b) => irishHour(b.hour.time) % 3)).toEqual(
-      blocks.map(() => 0),
-    );
-    expect(blocks[0].from).toBe(day.hours[0].time);
+    expect(blocks.map((b) => b.hour)).toEqual(day.hours.filter((h) => !h.dark));
+    expect(blocks.length).toBeLessThan(day.hours.length);
     blocks.slice(1).forEach((b, i) => expect(b.from).toBe(blocks[i].to));
-    expect(blocks.at(-1)!.to).toBe(day.hours.at(-1)!.time + HOUR);
+    blocks.forEach((b) => expect(b.to - b.from).toBe(HOUR));
     expect(dayBlocks([])).toEqual([]);
+  });
+
+  it("names every hour of a short day, and every second of a long one", () => {
+    expect(namedBlocks(10, 4).every(Boolean)).toBe(true);
+    const named = (on: number) =>
+      namedBlocks(18, on).flatMap((yes, i) => (yes ? [i] : []));
+    expect(named(-1)).toEqual([0, 2, 4, 6, 8, 10, 12, 14, 16]);
+    expect(named(4)).toEqual([0, 2, 4, 6, 8, 10, 12, 14, 16]);
+    // The hour shown has its own, and its neighbours give way to it.
+    expect(named(7)).toEqual([0, 2, 4, 7, 10, 12, 14, 16]);
   });
 
   it("gives the longest run of the day's most stars", () => {
@@ -927,57 +935,3 @@ describe("the heart on", () => {
 });
 
 const rad = (d: number) => (d * Math.PI) / 180;
-
-describe("the columns a card writes its figures at", () => {
-  const at = (iso: string) => ({ time: Date.parse(iso) });
-  it("are every third hour on an hourly row, in Irish time", () => {
-    // 05:00 to 10:00 Irish summer time.
-    const row = [4, 5, 6, 7, 8, 9].map((h) =>
-      at(`2026-09-13T${String(h).padStart(2, "0")}:00:00Z`),
-    );
-    expect(everyThird(row)).toEqual([false, true, false, false, true, false]);
-  });
-
-  it("are every step on a three-hourly row, whose steps miss every third hour", () => {
-    // 01:00, 04:00, 07:00 and 10:00 Irish summer time.
-    const row = [0, 3, 6, 9].map((h) => at(`2026-09-16T0${h}:00:00Z`));
-    expect(everyThird(row)).toEqual([true, true, true, true]);
-  });
-
-  it("never crowd: a morning of three-hourly steps beside an hourly afternoon keeps them apart", () => {
-    // 04:00, 07:00 and 10:00 Irish time three-hourly, then 13:00 to 21:00
-    // hourly: twelve columns, so figures stand at least two apart.
-    const row = [
-      "03:00",
-      "06:00",
-      "09:00",
-      ...Array.from(
-        { length: 9 },
-        (_, k) => `${String(12 + k).padStart(2, "0")}:00`,
-      ),
-    ].map((t) => at(`2026-09-13T${t}:00Z`));
-    const marked = everyThird(row);
-    const at_ = marked.flatMap((on, i) => (on ? [i] : []));
-    at_.forEach(
-      (i, k) => k && expect(i - at_[k - 1]).toBeGreaterThanOrEqual(2),
-    );
-    // 04:00 and 10:00, then 15:00, 18:00 and 21:00.
-    expect(at_).toEqual([0, 2, 5, 8, 11]);
-  });
-
-  it("keep every step of a three-hourly day, seven columns", () => {
-    const row = [0, 3, 6, 9, 12, 15, 18].map((h) =>
-      at(`2026-09-16T${String(h).padStart(2, "0")}:00:00Z`),
-    );
-    expect(everyThird(row).every(Boolean)).toBe(true);
-  });
-
-  it("go from hours to steps where the run coarsens", () => {
-    const row = ["16:00", "17:00", "18:00", "21:00"].map((t) =>
-      at(`2026-09-15T${t}:00Z`),
-    );
-    // 17:00, 18:00 and 19:00 hourly (18:00 Irish time is a third hour), then
-    // 22:00 three hours on.
-    expect(everyThird(row)).toEqual([false, true, false, true]);
-  });
-});

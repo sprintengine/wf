@@ -233,19 +233,28 @@ test.describe("on a desktop", () => {
     expect(chart.x).toBeGreaterThan(a.x + a.width);
     expect(chart.width).toBeGreaterThan(900);
     // A card: its picture, its name and county, its best stars and the hours
-    // that have them; under them the day's wind, a block for each three
-    // hours, the hour shown pressed; and the rest of that hour in a line.
+    // that have them; under them a graph with a column for every
+    // hour of light, its wind, its gust and its stars, the hour shown pressed;
+    // and the rest of that hour in a line.
     const brandon = cards(page).filter({ hasText: "Brandon Bay" });
     await expect(brandon).toContainText("Co. Kerry");
     await expect(brandon.locator("[data-card-best]")).toHaveText(
       /^\d\d:\d\d–\d\d:\d\d$|^No stars today$/,
     );
     const blocks = brandon.locator("[data-bar='wind'] [data-block]");
-    expect(await blocks.count()).toBeGreaterThan(3);
-    await expect(blocks.first()).toHaveText(/^\d+\d\d$/);
+    expect(await blocks.count()).toBeGreaterThan(8);
+    await expect(blocks.locator("[data-block-stars]")).toHaveCount(
+      await blocks.count(),
+    );
+    await expect(blocks.first().locator("[data-block-wind]")).toHaveText(
+      /^\d+$/,
+    );
+    await expect(blocks.first().locator("[data-block-gust]")).toHaveText(
+      /^\d+$/,
+    );
     await expect(blocks.first()).toHaveAttribute(
       "aria-label",
-      /^\d\d:00, \d+ kn$/,
+      /^\d\d:00, \d+ kn, gusts \d+ kn, from [NESW]+, \d stars?$/,
     );
     await expect(hoursOn(page)).toHaveCount(4);
     await expect(

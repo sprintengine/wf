@@ -1,0 +1,499 @@
+/**
+ * What riders say about a spot, under its forecast: a box to write in, then
+ * the comments, newest first. Reading is open to everyone; writing takes a
+ * sign-in, which the page loads when the reader asks for it. Everyone can
+ * delete their own and report another's. The site's team can delete any, and
+ * sees what has been reported here and at the other spots.
+ */
+import { Flag, Trash2 } from "lucide-react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
+import {
+  COMMENT_MAX,
+  type CommentsPage,
+  type SpotComment,
+} from "../../../comments/shared/types";
+import { spotHref } from "../../../force5/src/siteNav";
+import type { SiteAuth } from "../../../shared/web/auth";
+import { request, type ApiSettings } from "../../../shared/web/http";
+import {
+  Avatar,
+  Button,
+  ConfirmDialog,
+  Dialog,
+  Heading,
+  Skeleton,
+  Tag,
+  TextArea,
+} from "../../../ui";
+import { tv } from "../../../ui/tv";
+import { NameDialog } from "./NameDialog";
+import { commentWhen } from "./when";
+
+const styles = tv({
+  slots: {
+    base: "grid max-w-form scroll-mt-32 gap-5 pt-9 font-body",
+    form: "grid gap-2",
+    bar: "flex flex-wrap items-center justify-between gap-2",
+    gate: "flex flex-wrap items-center gap-3",
+    list: "m-0 grid list-none gap-6 p-0",
+    comment: "flex items-start gap-3",
+    column: "grid min-w-0 flex-1 gap-1",
+    head: "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1",
+    name: "min-w-0 text-prose font-semibold wrap-anywhere text-ink",
+    time: "text-body whitespace-nowrap text-ink-muted tabular-nums",
+    body: "m-0 text-prose leading-normal wrap-anywhere whitespace-pre-wrap text-ink-2",
+    acts: "flex shrink-0 items-center pointer-coarse:-my-1.5",
+    quiet: "m-0 text-prose text-ink-muted",
+    error: "m-0 text-body text-warn",
+    team: "flex flex-wrap items-center gap-2 text-body text-ink-2",
+  },
+});
+
+const said = (reason: unknown) =>
+  reason instanceof Error ? reason.message : "That did not work. Try again.";
+
+export interface CommentsProps {
+  spotId: string;
+  /** Null until the page has loaded the sign-in. */
+  auth: SiteAuth | null;
+  /** The page is loading it, or has. */
+  asked: boolean;
+  /** Loads it. */
+  onSignIn: () => void;
+  now: number;
+}
+
+/** What a dialog is asking about. */
+type Asking = { what: "delete" | "report"; comment: SpotComment };
+
+export default function Comments({
+  spotId,
+  auth,
+  asked,
+  onSignIn,
+  now,
+}: CommentsProps) {
+  const s = styles();
+  const [page, setPage] = useState<CommentsPage | null>(null);
+  const [failed, setFailed] = useState<string | null>(null);
+  const [asking, setAsking] = useState<Asking | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
+
+  const signedIn = Boolean(auth?.signedIn);
+  const session = useRef(auth);
+  session.current = auth;
+  const api = useMemo<ApiSettings>(
+    () => ({
+      prefix: "/api/comments",
+      subject: "Comments",
+      getToken: async () => (await session.current?.getToken()) ?? null,
+    }),
+    [],
+  );
+
+  // Read again once it is known who is reading, for which of them are theirs.
+  const reader = auth?.userId ?? null;
+  const reading = useRef(0);
+  const load = useCallback(() => {
+    const mine = ++reading.current;
+    setFailed(null);
+    request<CommentsPage>(api, "GET", `/spots/${spotId}`).then(
+      (next) => mine === reading.current && setPage(next),
+      (reason: unknown) => mine === reading.current && setFailed(said(reason)),
+    );
+  }, [api, spotId]);
+  useEffect(() => {
+    load();
+    return () => void reading.current++;
+  }, [load, reader]);
+
+  // A link to the comments (`#comments`), which were not there to scroll to
+  // when the page opened.
+  const section = useRef<HTMLElement>(null);
+  const come = page !== null;
+  useEffect(() => {
+    if (come && window.location.hash === "#comments")
+      section.current?.scrollIntoView();
+  }, [come]);
+
+  const more = () => {
+    const last = page?.comments.at(-1);
+    if (!last) return;
+    const mine = reading.current;
+    setLoadingMore(true);
+    setFailed(null);
+    request<CommentsPage>(api, "GET", `/spots/${spotId}?before=${last.id}`)
+      .then(
+        (next) =>
+          mine === reading.current &&
+          setPage(
+            (was) =>
+              was && { ...next, comments: [...was.comments, ...next.comments] },
+          ),
+        (reason: unknown) =>
+          mine === reading.current && setFailed(said(reason)),
+      )
+      .finally(() => setLoadingMore(false));
+  };
+
+  const post = async (body: string) => {
+    const comment = await request<SpotComment>(
+      api,
+      "POST",
+      `/spots/${spotId}`,
+      { body },
+    );
+    // The first page may not have come, or may have failed: read it then.
+    if (!page) return load();
+    setPage(
+      (was) =>
+        was && {
+          ...was,
+          count: was.count + 1,
+          comments: [comment, ...was.comments],
+        },
+    );
+  };
+
+  const answer = async ({ what, comment }: Asking) => {
+    if (what === "report")
+      return request<void>(api, "POST", `/${comment.id}/report`);
+    await request<void>(api, "DELETE", `/${comment.id}`);
+    setPage(
+      (was) =>
+        was && {
+          ...was,
+          count: was.count - 1,
+          comments: was.comments.filter((c) => c.id !== comment.id),
+        },
+    );
+  };
+
+  const keep = (comment: SpotComment) => {
+    setFailed(null);
+    request<void>(api, "DELETE", `/${comment.id}/reports`).then(
+      load,
+      (reason: unknown) => setFailed(said(reason)),
+    );
+  };
+
+  const elsewhere = page?.reported?.filter((r) => r.spotId !== spotId) ?? [];
+
+  return (
+    <section
+      ref={section}
+      className={s.base()}
+      aria-labelledby="comments"
+      data-comments
+    >
+      <Heading id="comments" aside={page && page.count > 0 && page.count}>
+        Comments
+      </Heading>
+      {elsewhere.length > 0 && (
+        <div className={s.team()} data-reported-elsewhere>
+          <span>Reported at other spots</span>
+          {elsewhere.map((r) => (
+            <Button
+              key={r.spotId}
+              size="sm"
+              href={`${spotHref(r.spotId)}#comments`}
+            >
+              {r.name} ({r.count})
+            </Button>
+          ))}
+        </div>
+      )}
+      {signedIn ? (
+        <Composer auth={auth!} onPost={post} onRenamed={load} />
+      ) : (
+        <SignIn auth={auth} asked={asked} onSignIn={onSignIn} />
+      )}
+      {page === null && failed === null && (
+        <div aria-busy="true" aria-label="Loading the comments">
+          <Skeleton className="w-64 max-w-full" />
+        </div>
+      )}
+      {page?.comments.length === 0 && (
+        <p className={s.quiet()}>No comments yet</p>
+      )}
+      {page && page.comments.length > 0 && (
+        <ul className={s.list()}>
+          {page.comments.map((comment) => (
+            <Comment
+              key={comment.id}
+              comment={comment}
+              now={now}
+              signedIn={signedIn}
+              onAsk={(what) => setAsking({ what, comment })}
+              onKeep={() => keep(comment)}
+            />
+          ))}
+        </ul>
+      )}
+      {failed !== null && (
+        <div className={s.gate()}>
+          <p className={s.error()} role="alert">
+            {failed}
+          </p>
+          {page === null && <Button onClick={load}>Try again</Button>}
+        </div>
+      )}
+      {page?.more && (
+        <div>
+          <Button disabled={loadingMore} onClick={more}>
+            {loadingMore ? "Loading…" : "Show older comments"}
+          </Button>
+        </div>
+      )}
+      <Ask asking={asking} onAnswer={answer} onClose={() => setAsking(null)} />
+    </section>
+  );
+}
+
+/** Signed out: the way in, which opens as soon as the sign-in has loaded. */
+function SignIn({
+  auth,
+  asked,
+  onSignIn,
+}: Pick<CommentsProps, "auth" | "asked" | "onSignIn">) {
+  const s = styles();
+  const [pressed, setPressed] = useState(false);
+  const none = auth?.provider === "none";
+  useEffect(() => {
+    if (!pressed || !auth?.loaded) return;
+    setPressed(false);
+    if (!auth.signedIn) auth.signIn();
+  }, [pressed, auth]);
+  const waiting = asked && !auth?.loaded;
+  return (
+    <div className={s.gate()}>
+      <Button
+        disabled={none || waiting}
+        onClick={() => {
+          setPressed(true);
+          onSignIn();
+        }}
+      >
+        Sign in to comment
+      </Button>
+      {none && <span className={s.quiet()}>You can’t sign in right now</span>}
+    </div>
+  );
+}
+
+function Composer({
+  auth,
+  onPost,
+  onRenamed,
+}: {
+  auth: SiteAuth;
+  onPost: (body: string) => Promise<void>;
+  onRenamed: () => void;
+}) {
+  const s = styles();
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [naming, setNaming] = useState(false);
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (!text.trim() || busy) return;
+    setBusy(true);
+    setError(null);
+    onPost(text)
+      .then(
+        () => setText(""),
+        (reason: unknown) => setError(said(reason)),
+      )
+      .finally(() => setBusy(false));
+  };
+
+  return (
+    <>
+      <form className={s.form()} aria-label="Comment" onSubmit={submit}>
+        <TextArea
+          grow
+          rows={2}
+          maxLength={COMMENT_MAX}
+          placeholder="Add a comment…"
+          aria-label="Your comment"
+          value={text}
+          readOnly={busy}
+          onChange={(event) => setText(event.target.value)}
+        />
+        {error && (
+          <p className={s.error()} role="alert">
+            {error}
+          </p>
+        )}
+        <div className={s.bar()}>
+          <Button variant="quiet" size="sm" onClick={() => setNaming(true)}>
+            Your nickname
+          </Button>
+          <Button
+            type="submit"
+            variant="primary"
+            disabled={busy || !text.trim()}
+          >
+            {busy ? "Posting…" : "Post comment"}
+          </Button>
+        </div>
+      </form>
+      <NameDialog
+        open={naming}
+        auth={auth}
+        onSaved={onRenamed}
+        onClose={() => setNaming(false)}
+      />
+    </>
+  );
+}
+
+function Comment({
+  comment,
+  now,
+  signedIn,
+  onAsk,
+  onKeep,
+}: {
+  comment: SpotComment;
+  now: number;
+  signedIn: boolean;
+  onAsk: (what: Asking["what"]) => void;
+  onKeep: () => void;
+}) {
+  const s = styles();
+  const { author, mine, reports } = comment;
+  // Only the site's team is told how many reports there are.
+  const team = reports !== undefined;
+  return (
+    <li className={s.comment()} data-comment={comment.id}>
+      <Avatar name={author.displayName} src={author.avatarUrl} size="sm" />
+      <div className={s.column()}>
+        <div className={s.head()}>
+          <span className={s.name()}>{author.displayName}</span>
+          {author.staff && <Tag>Team</Tag>}
+          <time className={s.time()} dateTime={comment.createdAt}>
+            {commentWhen(Date.parse(comment.createdAt), now)}
+          </time>
+        </div>
+        <p className={s.body()}>{comment.body}</p>
+        {reports ? (
+          <div className={s.team()}>
+            <span>
+              {reports === 1 ? "Reported once" : `Reported ${reports} times`}
+            </span>
+            <Button size="sm" onClick={onKeep}>
+              Keep comment
+            </Button>
+          </div>
+        ) : null}
+      </div>
+      {signedIn && (
+        <div className={s.acts()}>
+          {!mine && !team && (
+            <Button
+              variant="quiet"
+              size="sm"
+              icon
+              aria-label={`Report ${author.displayName}’s comment`}
+              title="Report"
+              onClick={() => onAsk("report")}
+            >
+              <Flag size={15} strokeWidth={1.75} aria-hidden="true" />
+            </Button>
+          )}
+          {(mine || team) && (
+            <Button
+              variant="quiet"
+              size="sm"
+              icon
+              aria-label={
+                mine
+                  ? "Delete your comment"
+                  : `Delete ${author.displayName}’s comment`
+              }
+              title="Delete"
+              onClick={() => onAsk("delete")}
+            >
+              <Trash2 size={15} strokeWidth={1.75} aria-hidden="true" />
+            </Button>
+          )}
+        </div>
+      )}
+    </li>
+  );
+}
+
+/** Are you sure, for a delete and for a report. */
+function Ask({
+  asking,
+  onAnswer,
+  onClose,
+}: {
+  asking: Asking | null;
+  onAnswer: (asking: Asking) => Promise<void>;
+  onClose: () => void;
+}) {
+  const s = styles();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => setError(null), [asking]);
+  const answer = () => {
+    if (!asking) return;
+    setBusy(true);
+    setError(null);
+    onAnswer(asking)
+      .then(onClose, (reason: unknown) => setError(said(reason)))
+      .finally(() => setBusy(false));
+  };
+  const problem = error && (
+    <p className={s.error()} role="alert">
+      {error}
+    </p>
+  );
+  return (
+    <>
+      <ConfirmDialog
+        open={asking?.what === "delete"}
+        title="Delete this comment?"
+        confirmLabel="Delete"
+        busy={busy}
+        onConfirm={answer}
+        onCancel={onClose}
+      >
+        <p className="m-0">You can’t undo this.</p>
+        {problem}
+      </ConfirmDialog>
+      <Dialog
+        open={asking?.what === "report"}
+        title="Report this comment?"
+        busy={busy}
+        onClose={onClose}
+        actions={
+          <>
+            <Button disabled={busy} onClick={onClose}>
+              Cancel
+            </Button>
+            <Button variant="primary" disabled={busy} onClick={answer}>
+              {busy ? "Sending…" : "Report"}
+            </Button>
+          </>
+        }
+      >
+        <p className="m-0">
+          The site’s team will look at it. The person who wrote it isn’t told.
+        </p>
+        {problem}
+      </Dialog>
+    </>
+  );
+}

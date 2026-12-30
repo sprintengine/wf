@@ -97,7 +97,7 @@ async function finderReads(page: Page, count: number) {
     )
     .toBe(true);
   // The heart on, the favourites; today, over the cards, and each card the
-  // day's wind in blocks of three hours.
+  // day's wind, a column an hour.
   await expect(
     page
       .locator("[data-finder-list]")

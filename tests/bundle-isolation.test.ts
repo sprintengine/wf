@@ -233,6 +233,23 @@ describe("the map bundle", () => {
   });
 });
 
+// A reader who never signs in never downloads the identity provider, and a
+// build with the comments off never asks for them.
+describe("the spot page's comments", () => {
+  it("are a bundle of their own, and the sign-in another", () => {
+    const page = staticGraph("spot/web/SpotApp.tsx");
+    expect([...page].filter((m) => m.startsWith("spot/web/comments/"))).toEqual(
+      [],
+    );
+    const comments = staticGraph("spot/web/comments/Comments.tsx");
+    for (const graph of [page, comments])
+      expect([...graph]).not.toContain("@clerk/clerk-react");
+    expect(
+      [...comments].filter((m) => m.startsWith("comments/")),
+    ).toEqual(["comments/shared/types.ts"]);
+  });
+});
+
 // The map and the spot page explain an hour's stars with one component. It
 // is the kit's, which both may import, because neither may import the other.
 describe("the stars' explanation", () => {

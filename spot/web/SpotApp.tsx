@@ -24,6 +24,8 @@ import {
 } from "../../force5/src/siteNav";
 import type { Rider } from "../../force5/src/stars";
 import { type RidingSpot, type SpotForecast } from "../../mcp/api/forecast";
+import { useAccount } from "../../shared/web/account";
+import { FEATURES } from "../../shared/web/features";
 import { favourites } from "../../shared/web/favourites";
 import { onPrefsChange, signedInHint } from "../../shared/web/riderSync";
 import {
@@ -75,10 +77,13 @@ const styles = tv({
 
 // The account's copy of the rider, on a device that has signed in before.
 const AccountRider = lazy(() => import("../../shared/web/AccountRider"));
+// What riders say about a spot, where the build has it switched on.
+const Comments = lazy(() => import("./comments/Comments"));
 
 export default function SpotApp() {
   const path = window.location.pathname;
-  const [syncAccount] = useState(
+  // Or on one where the reader presses Sign in, at the comments.
+  const [account, setAccount] = useState(
     () => signedInHint() || Boolean(import.meta.env.VITE_MARKET_DEV_USER),
   );
   return (
@@ -86,9 +91,13 @@ export default function SpotApp() {
       {isStarsPath(path) ? (
         <StarsPage />
       ) : (
-        <SpotRoute id={spotIdFromPath(path)} />
+        <SpotRoute
+          id={spotIdFromPath(path)}
+          account={account}
+          onAccount={() => setAccount(true)}
+        />
       )}
-      {syncAccount && (
+      {account && (
         <Suspense fallback={null}>
           <AccountRider />
         </Suspense>
@@ -112,7 +121,18 @@ function useRider() {
   return [rider, changeRider] as const;
 }
 
-function SpotRoute({ id }: { id: string | null }) {
+interface AccountProps {
+  /** Whether the page has loaded the sign-in. */
+  account: boolean;
+  /** Loads it. */
+  onAccount: () => void;
+}
+
+function SpotRoute({
+  id,
+  account,
+  onAccount,
+}: { id: string | null } & AccountProps) {
   const [attempt, setAttempt] = useState(0);
   const [rider, changeRider] = useRider();
   const state = useSpotForecast(id, attempt, starsFromAt(rider.starsFrom));
@@ -201,6 +221,8 @@ function SpotRoute({ id }: { id: string | null }) {
           rider={rider}
           onRider={changeRider}
           onRetry={() => setAttempt((n) => n + 1)}
+          account={account}
+          onAccount={onAccount}
         />
       )}
     </SpotFrame>
@@ -379,6 +401,8 @@ function SpotPage({
   rider,
   onRider,
   onRetry,
+  account,
+  onAccount,
 }: {
   spot: RidingSpot;
   forecast: SpotForecast;
@@ -388,7 +412,8 @@ function SpotPage({
   onRider: (rider: Rider) => void;
   /** Reads the forecast again, where no wind came with it. */
   onRetry: () => void;
-}) {
+} & AccountProps) {
+  const auth = useAccount();
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 60000);
@@ -427,6 +452,20 @@ function SpotPage({
       actions={point ? null : <KeepButton id={spot.id} name={spot.name} />}
       alerts={notices("taking")}
       notices={notices("rest")}
+      comments={
+        FEATURES.comments &&
+        !point && (
+          <Suspense fallback={null}>
+            <Comments
+              spotId={spot.id}
+              auth={auth}
+              asked={account}
+              onSignIn={onAccount}
+              now={now}
+            />
+          </Suspense>
+        )
+      }
       failed={
         hasWind(forecast) ? undefined : <NoForecast as="h2" onRetry={onRetry} />
       }

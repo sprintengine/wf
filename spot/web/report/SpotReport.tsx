@@ -499,6 +499,7 @@ export function SpotReport({
   actions,
   alerts,
   notices,
+  comments,
   failed,
 }: {
   spot: RidingSpot;
@@ -542,6 +543,8 @@ export function SpotReport({
   alerts?: React.ReactNode;
   /** The other warnings and notices, under the wind and the waves. */
   notices?: React.ReactNode;
+  /** What riders have said about the spot, last on the page. */
+  comments?: React.ReactNode;
   /** What stands in place of the report where no wind came to show. */
   failed?: React.ReactNode;
 }) {
@@ -1054,6 +1057,7 @@ export function SpotReport({
       <main className={s.main()}>
         {head}
         {failed}
+        {comments}
       </main>
     );
 
@@ -1246,6 +1250,7 @@ export function SpotReport({
               </p>
             )
           )}
+          {comments}
           <div className={s.smallPrint()}>
             <Disclosure
               small

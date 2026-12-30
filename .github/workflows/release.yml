@@ -398,6 +398,10 @@ jobs:
             : "${VITE_MARKET_API_URL:?is needed once a section with accounts is on}"
             : "${VITE_SITE_OWNER:?the privacy page has to name who holds the accounts}"
             : "${VITE_CONTACT_EMAIL:?the privacy page has to say how to reach them}"
+            if grep -rn "\[OWNER:" info/web; then
+              echo "::error::The privacy page still has gaps to fill in before accounts open."
+              exit 1
+            fi
           esac
           npm run build
       - run: tar -czf site.tar.gz -C dist .

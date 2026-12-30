@@ -20,13 +20,15 @@ const EFFORTS: readonly CompanionEffort[] = [
  * The parts of the site that are switched on. Each is off unless its variable
  * is "1" (FEATURE_GUST, FEATURE_MARKET, FEATURE_COMMUNITY); the website has
  * the same switches at build time (VITE_FEATURE_*, shared/web/features.ts).
- * FEATURE_ALERTS is the app's star-condition alerts (alerts/README.md).
+ * FEATURE_ALERTS is the app's star-condition alerts (alerts/README.md);
+ * FEATURE_COMMENTS the comments on the spot pages (comments/api).
  */
 export interface Features {
   gust: boolean;
   market: boolean;
   community: boolean;
   alerts: boolean;
+  comments: boolean;
 }
 
 export interface Config {
@@ -169,6 +171,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     market: env.FEATURE_MARKET === "1",
     community: env.FEATURE_COMMUNITY === "1",
     alerts: env.FEATURE_ALERTS === "1",
+    comments: env.FEATURE_COMMENTS === "1",
   };
 
   const adminToken = env.ALERTS_ADMIN_TOKEN?.trim() || null;

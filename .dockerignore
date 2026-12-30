@@ -42,6 +42,8 @@ market/api/dist
 !companion/**
 # The app's star-condition alerts, which the API serves (alerts/api, alerts/shared).
 !alerts/**
+# The comments on the spot pages (comments/api, comments/shared).
+!comments/**
 !ai/**
 # The landing page, a lazy bundle of the site.
 !landing/**

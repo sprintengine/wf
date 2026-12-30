@@ -2,13 +2,14 @@
  * A place on the spot finder: its picture from above, small and square, with
  * the ride rose on it; beside it the name, the county, its best stars on the
  * day shown and the hours that have them, with the heart a rider keeps it by.
- * Under them the day's wind as one large bar, three hours to a block, each its
- * speed in the wind's own colour (`WindBar`), and a line of words for the
- * waves, the tide's next turn and the weather at the hour shown.
+ * Under them the day's light as a graph, an hour a column: the wind in its own
+ * colour with the gusts behind it, and the hour's stars (`WindGraph`); and a
+ * line of words for the waves, the tide's next turn and the weather at the
+ * hour shown.
  *
  * Pressing the card, its picture too, opens the place's own page (the
  * owner's ruling of 2026-11-02: the chart is a button away in the top bar);
- * only the heart and the bar, which picks an hour, do anything else.
+ * only the heart and the graph, which picks an hour, do anything else.
  *
  * The picture is the spot page's own, cut from the chart's satellite
  * composites (shared/web/satellite.ts), loaded lazily as the card scrolls in;
@@ -18,7 +19,7 @@
  * The same card stands over a phone's map for the spot tapped there
  * (src/SpotPeek.tsx).
  */
-import type { KeyboardEvent } from "react";
+import { useId, type KeyboardEvent } from "react";
 import { Heart } from "lucide-react";
 import { speedShort, unitLabel } from "../../force5/src/units";
 import {
@@ -35,7 +36,7 @@ import { ReadingGlyph } from "../../shared/web/readingGlyphs";
 import { spotHref } from "../../force5/src/siteNav";
 import type { Rider } from "../../force5/src/stars";
 import type { Units, WaveUnits } from "../../force5/src/units";
-import type { Spot } from "../../force5/src/weather";
+import { compass, type Spot } from "../../force5/src/weather";
 import { Button } from "../../ui/Button";
 import { Pressable } from "../../ui/Pressable";
 import { Skeleton } from "../../ui/Skeleton";
@@ -44,14 +45,22 @@ import { Tag } from "../../ui/Tag";
 import { tv } from "../../ui/tv";
 import { SpotPicture } from "../../shared/web/SpotPicture";
 import type { PlaceHour } from "../ratings";
+import { areaPath } from "../chart";
 import { clock, type StripColumn } from "../strip";
-import { dayBlocks, goodHours, type Best, type DayRow } from "./finder";
+import {
+  dayBlocks,
+  goodHours,
+  namedBlocks,
+  starsAt,
+  type Best,
+  type DayRow,
+} from "./finder";
 import type { Readings } from "./useReadings";
 
 export const cardStyles = tv({
   slots: {
     // On a quiet card: the picture small and square, so the 10 m satellite
-    // stays sharp, beside the name and the day's best; the wind under both.
+    // stays sharp, beside the name and the day's best; the graph under both.
     card: [
       "group/card relative grid min-w-0 cursor-pointer grid-cols-card gap-x-3.5 gap-y-3 rounded-surface bg-sunken p-3.5",
       "transition duration-fast motion-reduce:transition-none hover:inset-ring-1 hover:inset-ring-line-strong",
@@ -76,22 +85,33 @@ export const cardStyles = tv({
       "mr-1.5 inline-block size-1.5 rounded-full bg-buoy align-middle",
     measuredFigure: "font-semibold text-ink tabular-nums",
     star: "-mt-1.5 -mr-1.5",
-    // The day's wind, a block for each three hours with its hour under it.
-    wind: "col-span-2 grid auto-cols-fr grid-flow-col gap-0.5",
+    // The day's graph, and over it a column an hour with its figures, its
+    // stars and its name.
+    wind: "relative col-span-2 grid auto-cols-fr grid-flow-col",
+    curves:
+      "pointer-events-none absolute inset-x-0 top-0 h-24 w-full overflow-hidden rounded-b-mark",
+    gusts: "opacity-25",
     block:
-      "group/block flex min-w-0 cursor-pointer flex-col items-stretch gap-1 text-center font-body",
-    speed: [
-      "flex h-9 items-center justify-center rounded-mark text-prose font-semibold text-wind-ink tabular-nums",
-      "group-first/block:rounded-l-control group-last/block:rounded-r-control",
-    ],
+      "group/block relative flex min-w-0 cursor-pointer flex-col items-stretch gap-1 text-center font-body",
+    // As tall as the graph (`GRAPH`). A figure may be wider than its column on
+    // a long day, where the ones beside it are left out.
+    plot: "relative block h-24",
+    // The hour shown: a line down the graph, broken by its two figures.
+    line: "absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-ink",
+    figure:
+      "absolute left-1/2 -translate-x-1/2 rounded-mark leading-none whitespace-nowrap tabular-nums",
+    speed: "px-0.5 py-px text-prose leading-none font-semibold text-wind-ink",
     speedDeep: "text-wind-ink-deep",
-    speedNone: "bg-line text-ink-muted",
-    // The block the page's hour is in, ringed inside itself.
-    speedOn: "inset-ring-2 inset-ring-ink",
-    hour: "text-label text-ink-muted tabular-nums",
+    gust: "px-0.5 py-px text-label leading-none text-ink-2",
+    gustOn: "bg-sunken font-semibold text-ink",
+    none: "bottom-1 text-label text-ink-muted",
+    stars:
+      "mx-px h-1 group-first/block:rounded-l-full group-last/block:rounded-r-full",
+    hour: "flex h-4 items-center justify-center text-label whitespace-nowrap text-ink-muted tabular-nums",
     hourOn: "font-semibold text-ink",
     // The waves, the tide and the weather, each its glyph and a figure.
-    line: "col-span-2 m-0 flex min-h-5 flex-wrap items-center gap-x-4 gap-y-1 font-body text-body text-ink-2 tabular-nums",
+    readings:
+      "col-span-2 m-0 flex min-h-5 flex-wrap items-center gap-x-4 gap-y-1 font-body text-body text-ink-2 tabular-nums",
     reading: "inline-flex items-center gap-1.5 whitespace-nowrap",
     glyph: "shrink-0 text-ink-muted",
     // A card while the places are read: the shapes of its parts, each the
@@ -101,7 +121,7 @@ export const cardStyles = tv({
     ghostWords: "m-0 font-body text-prose text-ink-muted",
     ghostMeta: "w-24",
     ghostStar: "size-control-sm shrink-0 pointer-coarse:size-touch",
-    ghostWind: "col-span-2 mb-4.5 h-9 min-h-0 w-full rounded-control",
+    ghostWind: "col-span-2 mb-7 h-24 min-h-0 w-full rounded-control",
     ghostLine: "my-1 w-48 max-w-full",
   },
 });
@@ -288,7 +308,7 @@ export function SpotCard(props: SpotCardProps) {
       </div>
       {day && (
         <>
-          <WindBar
+          <WindGraph
             day={day}
             row={row}
             shown={shown}
@@ -312,14 +332,37 @@ export function SpotCard(props: SpotCardProps) {
 /** From this wind on, the ramp is deep enough for light figures. */
 const DEEP_KN = 43;
 
+/** An hour's stars as the strip under its wind, by how many. */
+const STARS_BG = [
+  "bg-line",
+  "bg-stars-1",
+  "bg-stars-2",
+  "bg-stars-3",
+  "bg-stars-4",
+  "bg-stars-5",
+] as const;
+
 /**
- * The day's wind as one bar, first light to last, a block for each three
- * hours: its speed in the wind's own colour with the hour under it. The block
- * that the page's hour is in is ringed; none is for an hour off either end
- * (today after dark, or before first light). A press on a block picks its
- * hour on every card; the arrow keys go from block to block.
+ * The graph's shape, in pixels: how tall it is (`h-24`), the room over the
+ * strongest gust for its figure, and the foot under no wind at all, which
+ * keeps the lightest wind's figure inside its colour.
  */
-function WindBar({
+const GRAPH = { height: 96, head: 16, foot: 22 };
+/** The least wind the graph's top stands for, so a light day looks light. */
+const LEAST_TOP_KN = 24;
+/** The drawing's own width for an hour: it is stretched to the card. */
+const COLUMN = 40;
+
+/**
+ * The day's light as a graph, a column for every hour of it: the wind as an
+ * area in its own colours, the gusts as a fainter one behind it, a figure for
+ * each, the hour's stars as a strip in theirs, and the hour. A long day has
+ * its figures at every second hour (finder.ts `namedBlocks`). The hour shown
+ * has a line down it; there is none for an hour off either end (today after
+ * dark, or before first light). A press on a column picks its hour on every
+ * card; the arrow keys go from one to the next.
+ */
+function WindGraph({
   day,
   row,
   shown,
@@ -333,19 +376,46 @@ function WindBar({
   onPick: (time: number) => void;
 }) {
   const s = cardStyles();
+  const fill = useId();
   const blocks = dayBlocks(day.hours);
   if (!blocks.length) return null;
   const on = blocks.findIndex((b) => b.from <= shown && shown < b.to);
+  const named = namedBlocks(blocks.length, on);
+  const hours = blocks.map(({ hour }) => {
+    const at = (hour.at === null ? null : row?.[hour.at]) ?? null;
+    const kn = at?.windKn ?? null;
+    return {
+      time: hour.time,
+      kn,
+      gust: kn === null ? null : (at?.gustKn ?? null),
+      from: kn === null ? null : (at?.from ?? null),
+      stars: Math.min(5, starsAt(at) ?? 0),
+    };
+  });
+  const top = Math.max(
+    LEAST_TOP_KN,
+    ...hours.map((h) => Math.max(h.kn ?? 0, h.gust ?? 0)),
+  );
+  const { height, head, foot } = GRAPH;
+  const y = (kn: number) => height - foot - (kn / top) * (height - head - foot);
+  // Each hour's reading at the middle of its column, the first and the last
+  // carried on to the graph's edges.
+  const width = hours.length * COLUMN;
+  const xs = [0, ...hours.map((_, i) => (i + 0.5) * COLUMN), width];
+  const area = (values: (number | null)[]) =>
+    areaPath(xs, [values[0], ...values, values[values.length - 1]], y, height);
+  const say = (kn: number) =>
+    `${speedShort(kn, units)}${units === "bft" ? "" : ` ${unitLabel(units)}`}`;
   const step = (event: KeyboardEvent<HTMLElement>, i: number) => {
     const by =
       event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0;
-    const to = blocks[i + by];
+    const to = hours[i + by];
     if (!by || !to) return;
     event.preventDefault();
     event.stopPropagation();
-    onPick(to.hour.time);
+    onPick(to.time);
     event.currentTarget.parentElement
-      ?.querySelector<HTMLElement>(`[data-block="${to.hour.time}"]`)
+      ?.querySelector<HTMLElement>(`[data-block="${to.time}"]`)
       ?.focus();
   };
   return (
@@ -357,41 +427,104 @@ function WindBar({
       data-bar="wind"
       data-day-bars={day.date}
     >
-      {blocks.map(({ hour }, i) => {
-        const kn = (hour.at === null ? null : row?.[hour.at]?.windKn) ?? null;
-        const time = clock(hour.time);
+      <svg
+        className={s.curves()}
+        viewBox={`0 0 ${width} ${height}`}
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <linearGradient
+          id={fill}
+          gradientUnits="userSpaceOnUse"
+          x1={0}
+          x2={width}
+        >
+          {hours.map(
+            (h, i) =>
+              h.kn !== null && (
+                <stop
+                  key={h.time}
+                  offset={(i + 0.5) / hours.length}
+                  stopColor={windCss(h.kn)}
+                />
+              ),
+          )}
+        </linearGradient>
+        <path
+          className={s.gusts()}
+          d={area(hours.map((h) => h.gust))}
+          fill={`url(#${fill})`}
+        />
+        <path d={area(hours.map((h) => h.kn))} fill={`url(#${fill})`} />
+      </svg>
+      {hours.map(({ time, kn, gust, from, stars }, i) => {
+        const at = clock(time);
+        const isOn = i === on;
         return (
           <Pressable
-            key={hour.time}
+            key={time}
             className={s.block()}
             tabIndex={i === Math.max(on, 0) ? 0 : -1}
-            aria-pressed={i === on}
-            aria-label={`${time}, ${kn === null ? "no wind forecast" : `${speedShort(kn, units)}${units === "bft" ? "" : ` ${unitLabel(units)}`}`}`}
-            onClick={() => onPick(hour.time)}
+            aria-pressed={isOn}
+            aria-label={
+              kn === null
+                ? `${at}, no wind forecast`
+                : [
+                    at,
+                    say(kn),
+                    gust === null ? null : `gusts ${say(gust)}`,
+                    from === null ? null : `from ${compass(from)}`,
+                    `${stars} ${stars === 1 ? "star" : "stars"}`,
+                  ]
+                    .filter(Boolean)
+                    .join(", ")
+            }
+            onClick={() => onPick(time)}
             onKeyDown={(event) => step(event, i)}
-            data-block={hour.time}
+            data-block={time}
           >
-            <span
-              className={s.speed({
-                className: [
-                  kn === null
-                    ? s.speedNone()
-                    : kn >= DEEP_KN
-                      ? s.speedDeep()
-                      : undefined,
-                  i === on ? s.speedOn() : undefined,
-                ],
-              })}
-              style={kn === null ? undefined : { background: windCss(kn) }}
-            >
-              {kn === null ? "–" : speedShort(kn, units)}
+            <span className={s.plot()}>
+              {isOn && <i className={s.line()} />}
+              {named[i] && kn === null && (
+                <span className={s.figure({ className: s.none() })}>–</span>
+              )}
+              {named[i] && gust !== null && (
+                <span
+                  className={s.figure({
+                    className: [s.gust(), isOn ? s.gustOn() : undefined],
+                  })}
+                  style={{ bottom: height - y(Math.max(gust, kn ?? 0)) + 1 }}
+                  data-block-gust
+                >
+                  {speedShort(gust, units)}
+                </span>
+              )}
+              {named[i] && kn !== null && (
+                <span
+                  className={s.figure({
+                    className: [
+                      s.speed(),
+                      kn >= DEEP_KN ? s.speedDeep() : undefined,
+                    ],
+                  })}
+                  style={{
+                    top: y(kn) + 4,
+                    background: isOn ? windCss(kn) : undefined,
+                  }}
+                  data-block-wind
+                >
+                  {speedShort(kn, units)}
+                </span>
+              )}
             </span>
+            <i
+              className={s.stars({ className: STARS_BG[stars] })}
+              data-block-stars={stars}
+            />
             <span
-              className={s.hour({
-                className: i === on ? s.hourOn() : undefined,
-              })}
+              className={s.hour({ className: isOn ? s.hourOn() : undefined })}
             >
-              {time.slice(0, 2)}
+              {named[i] && at.slice(0, 2)}
             </span>
           </Pressable>
         );
@@ -430,7 +563,7 @@ function ReadingLine({
   const sky = at === null ? null : (readings.sky[at] ?? null);
   const air = at === null ? null : (readings.air[at] ?? null);
   return (
-    <p className={s.line()} data-card-line>
+    <p className={s.readings()} data-card-line>
       {sea && (
         <span
           className={s.reading()}

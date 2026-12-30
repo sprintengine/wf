@@ -3,7 +3,8 @@
  * under /api/community, the forecast for AI assistants under /api/mcp and for
  * a watch under /api/watch, Gust
  * the in-app companion under /api/companion, the app's star-condition
- * alerts under /api/alerts and the site's own routes (/api/me) beside them, so
+ * alerts under /api/alerts, the comments on the spot pages under
+ * /api/comments and the site's own routes (/api/me) beside them, so
  * the same routes work behind a same-origin proxy in development and on their
  * own Railway domain in production.
  */
@@ -28,6 +29,10 @@ import {
   createAlertsRouter,
   type AlertsDeps,
 } from "../../../alerts/api/router.js";
+import {
+  createCommentsRouter,
+  type CommentsDeps,
+} from "../../../comments/api/router.js";
 import type { Hub } from "../../../community/api/hub.js";
 import {
   dayStart,
@@ -123,6 +128,8 @@ export interface AppDeps {
    * not mounted; with FEATURE_ALERTS off it answers 404 off.
    */
   alerts?: AlertsDeps;
+  /** The comments on the spot pages. Left out, /api/comments is not mounted. */
+  comments?: Omit<CommentsDeps, "people">;
 }
 
 type Env = { Variables: AuthVariables };
@@ -140,6 +147,7 @@ export function createApp(deps: AppDeps) {
     market: true,
     community: true,
     alerts: true,
+    comments: true,
     ...deps.features,
   };
 
@@ -150,20 +158,25 @@ export function createApp(deps: AppDeps) {
     (what: string, keep: RegExp | null) => async (c: Context, next: Next) => {
       if (keep?.test(c.req.path)) return next();
       return c.json(
-        { error: "off", message: `The ${what} is switched off on this site.` },
+        { error: "off", message: `${what} switched off on this site.` },
         404,
       );
     };
   if (!features.market)
     app.use(
       "/api/market/*",
-      off("marketplace", /^\/api\/market\/(health$|uploads\/)/),
+      off("The marketplace is", /^\/api\/market\/(health$|uploads\/)/),
     );
-  if (!features.community) app.use("/api/community/*", off("community", null));
-  if (!features.alerts) app.use("/api/alerts/*", off("alerts service", null));
+  if (!features.community)
+    app.use("/api/community/*", off("The community is", null));
+  if (!features.alerts)
+    app.use("/api/alerts/*", off("The alerts service is", null));
+
+  if (!features.comments) app.use("/api/comments/*", off("Comments are", null));
 
   for (const path of [
     "/api/market/*",
+    "/api/comments/*",
     "/api/community/*",
     "/api/me",
     "/api/me/*",
@@ -778,6 +791,11 @@ export function createApp(deps: AppDeps) {
       enabled: features.gust,
     }),
   );
+  if (deps.comments)
+    app.route(
+      "/api/comments",
+      createCommentsRouter({ people, ...deps.comments }),
+    );
   if (deps.alerts) app.route("/api/alerts", createAlertsRouter(deps.alerts));
   app.route("/api", createRiderRouter(people, riders));
   app.route(

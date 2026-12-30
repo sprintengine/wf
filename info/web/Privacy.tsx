@@ -24,9 +24,8 @@
  *   the app is out; the retention is alerts/api/repo-pg.ts `prune`.
  *
  * Who is responsible and how to reach them come from the build (./owner.ts).
- * What the code cannot say (what is switched on in Cloudflare's dashboard, who
- * hosts the accounts) is in brackets marked OWNER, for the owner to fill in
- * before the page is published.
+ * Who hosts the accounts is in brackets marked OWNER, to fill in before a
+ * section with accounts is switched on. No build without one shows them.
  */
 import { AI_HREF } from "../../force5/src/siteNav";
 import { FEATURES } from "../../shared/web/features";
@@ -39,7 +38,7 @@ import { List, P, Section, Strong, Updated } from "./parts";
 const DPC = "https://www.dataprotection.ie";
 
 /** Whether this build has anything to sign in to. */
-const ACCOUNTS = FEATURES.market || FEATURES.community;
+const ACCOUNTS = FEATURES.market || FEATURES.community || FEATURES.comments;
 
 export function PrivacyPage() {
   return (
@@ -162,11 +161,8 @@ export function PrivacyPage() {
             <Strong>Cloudflare</Strong> hosts the site, the forecast files and
             the connection for AI apps, and protects them from attacks.
             Cloudflare may keep records of requests for a short time for
-            security and to keep the service running. [OWNER: check in the
-            Cloudflare dashboard whether Web Analytics, Logpush or any other
-            logging is switched on for wingfoil.ie and its data host, say how
-            long any logs are kept, and confirm how Cloudflare's data processing
-            terms cover transfers outside the European Economic Area.]
+            security and to keep the service running. Some of that happens in
+            the United States, under the EU-US Data Privacy Framework.
           </li>
           <li>
             <Strong>OpenFreeMap</Strong> supplies the map itself: its tiles and
@@ -350,6 +346,15 @@ function Accounts() {
         </Section>
       )}
 
+      {FEATURES.comments && (
+        <Section title="Comments on a spot">
+          <P>
+            A comment on a spot's page is public, under your nickname. You can
+            delete your own at any time.
+          </P>
+        </Section>
+      )}
+
       {FEATURES.market && (
         <Section title="The marketplace">
           <P>
@@ -383,12 +388,12 @@ function Accounts() {
           once and cannot be undone.
         </P>
         <P>
-          What you wrote in threads and reviews stays, so that other people's
-          conversations still make sense, but under the name "Former member".
-          Delete any message you do not want to leave behind first. If something
-          you wrote still says who you are after that, ask us and we will remove
-          it. [OWNER: say how long the database's backups are kept, since a
-          deleted account stays in them until they expire.]
+          What you wrote in threads, comments and reviews stays, so that other
+          people's conversations still make sense, but under the name "Former
+          member". Delete any message you do not want to leave behind first. If
+          something you wrote still says who you are after that, ask us and we
+          will remove it. [OWNER: say how long the database's backups are kept,
+          since a deleted account stays in them until they expire.]
         </P>
       </Section>
     </>

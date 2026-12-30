@@ -22,7 +22,13 @@
  */
 
 export type SiteSectionId =
-  "map" | "market" | "community" | "lost-found" | "track" | "ai";
+  | "map"
+  | "market"
+  | "community"
+  | "lost-found"
+  | "sessions"
+  | "leaderboards"
+  | "ai";
 
 export interface SiteSection {
   id: SiteSectionId;
@@ -37,7 +43,8 @@ export const SITE_SECTIONS: readonly SiteSection[] = [
   { id: "market", href: "/market", label: "Marketplace" },
   { id: "community", href: "/community", label: "Community" },
   { id: "lost-found", href: "/lost-and-found", label: "Lost and found" },
-  { id: "track", href: "/track", label: "Share a session" },
+  { id: "sessions", href: "/dashboard", label: "Your sessions" },
+  { id: "leaderboards", href: "/leaderboards", label: "Leaderboards" },
   { id: "ai", href: "/ai", label: "Use with AI" },
 ];
 
@@ -46,6 +53,7 @@ export interface SwitchedSections {
   market: boolean;
   community: boolean;
   lostFound?: boolean;
+  events?: boolean;
   sessions?: boolean;
 }
 
@@ -62,14 +70,15 @@ export function siteSections(
       (section.id !== "market" || features.market) &&
       (section.id !== "community" || features.community) &&
       (section.id !== "lost-found" || features.lostFound) &&
-      // The page is there without it, for a rider to see their own.
-      (section.id !== "track" || features.sessions),
+      ((section.id !== "sessions" && section.id !== "leaderboards") ||
+        features.sessions),
   );
 }
 
 /**
  * Whether a path is a section's that is switched off in this build: the
- * marketplace's, the community's or lost and found's, with that feature off. The host still
+ * marketplace's, the community's, lost and found's or an event's, with that
+ * feature off. The host still
  * answers it with the app (public/_redirects), and the entry point sends the
  * reader on to the map at `/` rather than draw the map under an address that
  * names a page that is not there.
@@ -81,7 +90,9 @@ export function isSwitchedOffPath(
   return (
     (!features.market && isMarketPath(pathname)) ||
     (!features.community && isCommunityPath(pathname)) ||
-    (!features.lostFound && isLostFoundPath(pathname))
+    (!features.lostFound && isLostFoundPath(pathname)) ||
+    (!features.events && isEventPath(pathname)) ||
+    (!features.sessions && isRidersPath(pathname))
   );
 }
 
@@ -126,6 +137,24 @@ export function newReportKind(search: string): "lost" | "found" | null {
 export const reportIdFromPath = (pathname: string): string | null =>
   /^\/lost-and-found\/([0-9a-z]+)\/?$/.exec(pathname)?.[1] ?? null;
 
+/**
+ * An event's own link, `/event/<id>`, short enough to paste: the full chart,
+ * opened on it (src/lastView.ts `openingPath`).
+ */
+const EVENT_PATH = /^\/event(\/|$)/;
+
+export function isEventPath(pathname: string): boolean {
+  return EVENT_PATH.test(pathname);
+}
+
+export const eventHref = (id: string) => `/event/${id}`;
+
+export const eventIdFromPath = (pathname: string): string | null =>
+  /^\/event\/([0-9a-z]+)\/?$/.exec(pathname)?.[1] ?? null;
+
+/** The word on the full chart's address that opens it on an event. */
+export const EVENT_PARAM = "event";
+
 /** `/ai` and everything under it — but not `/aid` or `/air`. */
 const AI_PATH = /^\/ai(\/|$)/;
 
@@ -146,7 +175,23 @@ export function isSpotPath(pathname: string): boolean {
   return SPOT_PATH.test(pathname);
 }
 
-/** `/track`, a rider's own session on the chart: a bundle of its own. */
+/**
+ * A rider's saved sessions (`/dashboard`), what another has published
+ * (`/riders/<handle>`) and the leaderboards: one bundle, spot/web/riders.
+ */
+export const DASHBOARD_HREF = "/dashboard";
+export const LEADERBOARDS_HREF = "/leaderboards";
+export const riderHref = (handle: string) =>
+  `/riders/${encodeURIComponent(handle)}`;
+const RIDERS_PATH = /^\/(dashboard|leaderboards|riders)(\/|$)/;
+export const isRidersPath = (pathname: string) => RIDERS_PATH.test(pathname);
+export const isLeaderboardsPath = (pathname: string) =>
+  /^\/leaderboards(\/|$)/.test(pathname);
+/** The rider a path names, or null. */
+export const riderFromPath = (pathname: string): string | null =>
+  /^\/riders\/([a-z0-9-]+)\/?$/i.exec(pathname)?.[1] ?? null;
+
+/** `/track`, a session from a file, on the chart: a bundle of its own. */
 export const TRACK_HREF = "/track";
 const TRACK_PATH = /^\/track(\/|$)/;
 
@@ -444,6 +489,7 @@ export const OWN_BUNDLE_PATHS: readonly RegExp[] = [
   AI_PATH,
   SPOT_PATH,
   TRACK_PATH,
+  RIDERS_PATH,
   INFO_PATH,
 ];
 
@@ -455,7 +501,7 @@ export const OWN_BUNDLE_PATHS: readonly RegExp[] = [
  */
 export function isMissingPath(pathname: string): boolean {
   if (pathname === "/" || pathname === "/index.html") return false;
-  if (isOldFinderPath(pathname)) return false;
+  if (isOldFinderPath(pathname) || eventIdFromPath(pathname)) return false;
   return !OWN_BUNDLE_PATHS.some((path) => path.test(pathname));
 }
 
@@ -489,6 +535,25 @@ export function spotIdFromPath(pathname: string): string | null {
  * the rider had put the pointer on it there: `?at=2026-09-14T13:00:00Z`.
  */
 export const AT_PARAM = "at";
+
+/**
+ * The word that opens it on a day instead, as a shared day's link does:
+ * `?day=2026-09-14`. A day the forecast no longer holds opens it on now.
+ */
+export const DAY_PARAM = "day";
+
+/** The day an address names, YYYY-MM-DD, or null. */
+export function dayFromSearch(search: string): string | null {
+  const day = new URLSearchParams(search).get(DAY_PARAM);
+  return day &&
+    /^\d{4}-\d\d-\d\d$/.test(day) &&
+    Number.isFinite(Date.parse(day))
+    ? day
+    : null;
+}
+
+export const spotDayHref = (id: string, day: string) =>
+  `/spot/${encodeURIComponent(id)}?${DAY_PARAM}=${day}`;
 
 const atQuery = (at: string | undefined) =>
   at ? `?${AT_PARAM}=${encodeURIComponent(at)}` : "";
@@ -553,12 +618,14 @@ export const mapSpotHref = (id: string) => `/?spot=${encodeURIComponent(id)}`;
  */
 export const APP_ROUTES: readonly string[] = [
   ...SITE_SECTIONS.map((section) => section.href).filter(
-    (href) => href !== "/" && href !== TRACK_HREF,
+    (href) => href !== "/",
   ),
+  "/riders",
   "/spot",
   STARS_HREF,
   ...INFO_PAGES.map((page) => page.href),
   OLD_FINDER_HREF,
-  // In the menu or not (`siteSections`), the page is there.
+  // In no menu: the way to it is from a rider's sessions.
   TRACK_HREF,
+  "/event",
 ];

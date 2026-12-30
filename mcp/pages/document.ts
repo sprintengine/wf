@@ -11,12 +11,13 @@
  * cover every other path (assets, the sitemap, this file's image).
  */
 
-import { crawlHtml, jsonLd } from "./crawl.js";
+import { crawlHtml, escapeHtml, jsonLd } from "./crawl.js";
 import {
   MISSING_PAGE,
   MISSING_SPOT,
   isMissingSpot,
   isPagePath,
+  isSharedPath,
   isStubPath,
   pageHead,
   stubHead,
@@ -56,13 +57,30 @@ export function redirectFor(url: URL): URL | null {
 
 /**
  * The page for `pathname`, or null where the static file stands (the path
- * is not one of these, or a spot page whose places could not be read).
+ * is not one of these, or a spot page whose places could not be read). `share`
+ * is what a chat is told of it (share/api/share.ts), over the page's own head.
  */
 export function renderPath(
   template: string,
   pathname: string,
   spots: ReadonlyMap<string, HeadSpot>,
+  share: Partial<PageHead> | null = null,
 ): RenderedPage | null {
+  if (isSharedPath(pathname)) {
+    const head = { ...stubHead(spots), ...share };
+    return {
+      status: 200,
+      noindex: true,
+      html: applyDocument(
+        template,
+        head,
+        share
+          ? `<h1>${escapeHtml(head.title)}</h1><p>${escapeHtml(head.description)}</p>`
+          : `<p><a href="/">Wing foil forecast for Ireland</a></p>`,
+        "",
+      ),
+    };
+  }
   if (isStubPath(pathname)) {
     const head = stubHead(spots);
     return {
@@ -78,8 +96,10 @@ export function renderPath(
   }
   if (!isPagePath(pathname)) return null;
   const missing = isMissingSpot(pathname, spots);
-  const head = missing ? MISSING_SPOT : pageHead(pathname, spots);
-  if (!head) return null;
+  const own = missing ? MISSING_SPOT : pageHead(pathname, spots);
+  if (!own) return null;
+  // Search keeps one page for a spot: a day of it is not another.
+  const head = missing ? own : { ...own, ...share, canonical: own.url };
   return {
     status: missing ? 404 : 200,
     noindex: Boolean(head.noindex),
@@ -87,7 +107,7 @@ export function renderPath(
       template,
       head,
       crawlHtml(pathname, spots),
-      missing ? "" : jsonLd(pathname, spots, head.description),
+      missing ? "" : jsonLd(pathname, spots, own.description),
     ),
   };
 }
@@ -125,7 +145,7 @@ export function applyDocument(
   }
   const crawlTag = `<div id="crawl">${crawl}</div>`;
   if (/id="crawl"/.test(out)) {
-    out = out.replace(/<div id="crawl">[\s\S]*?<\/div>/, crawlTag);
+    out = out.replace(/<div id="crawl">[\s\S]*?<\/div>/, () => crawlTag);
   } else if (out.includes('<div id="root"></div>')) {
     out = out.replace(
       '<div id="root"></div>',

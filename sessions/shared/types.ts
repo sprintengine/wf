@@ -1,6 +1,11 @@
 /**
- * A recorded session its rider has shared on the map: for a day, and then it
- * is deleted. What is sent is only what is drawn. The file, the clock times in
+ * A recorded session its rider has saved. It is theirs to look back on, in
+ * their own list, until they delete it, and nobody else's to see until they
+ * choose. There are two choices for each: to publish it (`published`), which
+ * puts it on their profile for other members and counts it on the
+ * leaderboards, and to put it on the map for everyone, for a day (`onMap`).
+ *
+ * What is sent is only what is drawn and counted. The file, the clock times in
  * it and the ends of the track (spot/web/track/share.ts) stay on the rider's
  * device.
  */
@@ -13,6 +18,10 @@ export const SHARED_AT_ONCE = 3;
 export const SESSIONS_MAX = 200;
 export const LINES_MAX = 600;
 export const POINTS_MAX = 3000;
+/** Faster than anyone has gone on a wing: a file that says so was not one. */
+export const FASTEST_KNOTS = 45;
+/** How many places a leaderboard has. */
+export const BOARD_MAX = 50;
 
 /** The coast the map covers: a session further off could not be seen on it. */
 export const COAST = { west: -13, south: 50.5, east: -4.5, north: 56.5 };
@@ -32,30 +41,51 @@ export interface SharedLine {
   points: Position[];
 }
 
-export interface SessionInput {
-  /** The day it was ridden in Ireland, YYYY-MM-DD: never the time. */
-  day: string;
+/** What a session comes to: worked out on the rider's device, from the file. */
+export interface SessionFigures {
   km: number;
   minutes: number;
   topKnots: number | null;
-  lines: SharedLine[];
+  jibes: number;
 }
 
-/** A shared session as the map marks it. */
-export interface SharedSession extends Omit<SessionInput, "lines"> {
+export interface SessionInput extends SessionFigures {
+  /** The day it was ridden in Ireland, YYYY-MM-DD: never the time. */
+  day: string;
+  lines: SharedLine[];
+  published: boolean;
+  onMap: boolean;
+}
+
+/** What may be changed about one that is saved. */
+export type SessionChange = Partial<Pick<SessionInput, "published" | "onMap">>;
+
+/** A saved session, as a rider's list has it. */
+export interface SavedSession extends SessionFigures {
   id: string;
-  /** The rider's nickname. */
-  name: string;
+  day: string;
   /** The nearest riding place, or null with none near. */
   spotId: string | null;
   spotName: string | null;
-  /** A point of its own line: where it is put with no riding place near. */
-  at: Position;
-  /** When it goes, ISO. */
-  until: string;
-  mine: boolean;
+  /** When it goes from the map, ISO, or null while it is not on it. */
+  until: string | null;
+  published: boolean;
+  /** Its route as a small drawing: an SVG path in a box 100 by 100. */
+  sketch: string;
   /** How many riders reported it: for the site's team alone. */
   flags?: number;
+}
+
+/** A session on the map, as the map marks it. */
+export interface SharedSession extends SavedSession {
+  /** The rider's nickname. */
+  name: string;
+  /** The rider's handle, where they have a profile: something published. */
+  rider: string | null;
+  /** A point of its own line: where it is put with no riding place near. */
+  at: Position;
+  until: string;
+  mine: boolean;
 }
 
 export interface SharedSessions {
@@ -64,4 +94,55 @@ export interface SharedSessions {
 
 export interface SessionTrack {
   lines: SharedLine[];
+}
+
+/** A rider's own sessions, the latest first, or what another has published. */
+export interface RiderSessions {
+  handle: string;
+  name: string;
+  mine: boolean;
+  sessions: SavedSession[];
+  /** Theirs now: first, second and third places on the leaderboards. */
+  trophies: Trophy[];
+}
+
+export const BOARDS = ["speed", "distance", "longest", "jibes"] as const;
+/** The fastest once, the furthest in all, the furthest in one, or the most jibes in all. */
+export type Board = (typeof BOARDS)[number];
+
+export const PERIODS = ["month", "year", "all"] as const;
+/** This month, this year, or since the start. */
+export type Period = (typeof PERIODS)[number];
+
+export interface Standing {
+  /** Riders level with each other share a place. */
+  place: number;
+  handle: string;
+  name: string;
+  value: number;
+  mine: boolean;
+}
+
+export interface Trophy {
+  board: Board;
+  period: Period;
+  /** 1, 2 or 3. */
+  place: number;
+}
+
+/** Every board of one period. */
+export type Leaderboards = Record<Board, Leaderboard>;
+
+export interface Leaderboard {
+  standings: Standing[];
+  /** The reader's own place, wherever it is, or null with none. */
+  mine: Standing | null;
+}
+
+/** The middle point of the longest line: on the water, and never an end of the track. */
+export function markOf(lines: readonly SharedLine[]): Position {
+  const longest = lines.reduce((a, b) =>
+    b.points.length > a.points.length ? b : a,
+  );
+  return longest.points[longest.points.length >> 1];
 }

@@ -15,6 +15,7 @@ export function eventsApi(getToken: () => Promise<string | null>) {
   return {
     list: async (from: string, to: string) =>
       (await ask<EventsList>("GET", `?from=${from}&to=${to}`)).events,
+    one: (id: string) => ask<MapEvent>("GET", `/${id}`),
     add: (input: EventInput) => ask<MapEvent>("POST", "", input),
     takeDown: (id: string) => ask<void>("DELETE", `/${id}`),
     going: (id: string, yes: boolean) =>

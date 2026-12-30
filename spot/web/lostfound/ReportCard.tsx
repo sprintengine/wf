@@ -3,6 +3,8 @@ import { Flag, Trash2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { reportTitle, type Report } from "../../../lostfound/shared/types";
 import { lostFoundHref } from "../../../force5/src/siteNav";
+import { ShareButton } from "../../../shared/web/ShareDialog";
+import { lostFoundPicture } from "../../../share/shared/links";
 import { Button, Card, Heading, Tag } from "../../../ui";
 import { tv } from "../../../ui/tv";
 import { reportDays } from "./days";
@@ -87,6 +89,22 @@ export function ReportCard({
             {report.kind === "found" ? "It’s mine" : "I found it"}
           </Button>
         )}
+        <ShareButton
+          what={title}
+          heading="Share this"
+          size="sm"
+          variant="quiet"
+          things={[
+            {
+              title: `${title} at ${report.spotName}`,
+              href: lostFoundHref(report.id),
+              // As anyone sees it, whoever is sharing: nothing kept back is in it.
+              picture:
+                (!report.hidden && report.photoUrl) ||
+                lostFoundPicture(report.id),
+            },
+          ]}
+        />
         {(mine || team) && (
           <Button
             variant="quiet"

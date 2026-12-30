@@ -5,7 +5,7 @@
  * chart draws. Everything here is pure; times are UTC milliseconds and every
  * label is Irish local time, as everywhere on the site.
  */
-import { modelName, type StarsFrom } from "../../force5/src/lead";
+import { modelName, type StarsFrom } from "../../force5/src/lead.js";
 import {
   SHORE_LABEL,
   rateHour,
@@ -14,27 +14,27 @@ import {
   type HourRating,
   type Rider,
   type ShoreAngle,
-} from "../../force5/src/stars";
-import { isOnWater, shoreFacing } from "../../force5/src/shoreFacing";
-import { sunTimes } from "../../force5/src/sun";
+} from "../../force5/src/stars.js";
+import { isOnWater, shoreFacing } from "../../force5/src/shoreFacing.js";
+import { sunTimes } from "../../force5/src/sun.js";
 import {
   arcText,
   goodWindArcs,
   windArcs,
   type WindArc,
-} from "../../force5/src/windArcs";
+} from "../../force5/src/windArcs.js";
 import {
   KNOTS,
   beaufort,
   convert,
   unitLabel,
   type Units,
-} from "../../force5/src/units";
-import type { ForecastHour, SpotForecast } from "../../mcp/api/forecast";
-import { applyWarnings } from "../../force5/src/warnings";
-import { applyWaterQuality } from "../../force5/src/waterQuality";
-import type { HourWarning } from "../../mcp/api/warnings";
-import type { HourWater } from "../../mcp/api/waterQuality";
+} from "../../force5/src/units.js";
+import type { ForecastHour, SpotForecast } from "../../mcp/api/forecast.js";
+import { applyWarnings } from "../../force5/src/warnings.js";
+import { applyWaterQuality } from "../../force5/src/waterQuality.js";
+import type { HourWarning } from "../../mcp/api/warnings.js";
+import type { HourWater } from "../../mcp/api/waterQuality.js";
 
 export const HOUR = 3600000;
 export const TIME_ZONE = "Europe/Dublin";

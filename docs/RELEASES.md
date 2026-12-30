@@ -205,6 +205,7 @@ needs nobody's computer: *Actions → Forecast jobs → Run workflow*
 | `status` | Lists every job: where it runs, its image, and how its last run ended, with the error. Changes nothing. |
 | `update` | Moves every job to the newest release's image, or the release named, then starts the jobs named in `run`. |
 | `run` | Starts the jobs named in `run` now, for example `icon-eu,water-quality`. |
+| `logs` | Prints the end of the last run's output for the jobs named in `run`, with every secret taken out. Changes nothing. |
 
 **What an update does** (`scripts/release/forecast-jobs.mjs`). Cloudflare cannot
 pull from ghcr.io, so it first copies the image into Cloudflare's registry. A run
@@ -357,7 +358,7 @@ accounts, so all but the last step is done once for the two:
    | `VITE_FEATURE_COMMENTS` | `1`, for the comments on the spot pages |
    | `VITE_FEATURE_LOST_FOUND` | `1`, for lost and found |
    | `VITE_FEATURE_EVENTS` | `1`, for events on the map |
-   | `VITE_FEATURE_SESSIONS` | `1`, for sharing a session on the map |
+   | `VITE_FEATURE_SESSIONS` | `1`, for riders' sessions, profiles and leaderboards |
    | `VITE_SITE_OWNER` | the name of who runs the site, for /privacy and /terms |
    | `VITE_CONTACT_EMAIL` | `hello@example.com`, for /privacy and /support |
 

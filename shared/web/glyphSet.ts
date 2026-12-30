@@ -515,7 +515,12 @@ export const lostFound: GlyphDef = [
     d: "M5.8 5.8 9.3 9.3M18.2 5.8 14.7 9.3M5.8 18.2 9.3 14.7M18.2 18.2 14.7 14.7",
   },
 ];
-/** A session shared: its track out from the shore, and back. */
+/** The leaderboards: a cup. */
+export const trophy: GlyphDef = [
+  { d: "M7.5 4h9v5.5a4.5 4.5 0 0 1-9 0ZM12 14v3.5M8.5 20h7" },
+  { d: "M7.5 5.8H4.2c0 3 1.2 4.6 3.6 5M16.5 5.8h3.3c0 3-1.2 4.6-3.6 5" },
+];
+/** A session: its track out from the shore, and back. */
 export const track: GlyphDef = [
   { d: "M7.2 17.6c5 0 11.8.6 11.8-3.4S5.5 11 5.5 7.4 11 4.6 16.6 5" },
   { cx: 5, cy: 17.6, r: 2.2 },

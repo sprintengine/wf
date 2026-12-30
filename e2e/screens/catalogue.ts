@@ -760,6 +760,34 @@ const SPOT: Screen[] = [
   },
   {
     section: "spot",
+    id: "share",
+    title: "Sharing a spot, or a day at it",
+    clock: "spot",
+    async visit(rig) {
+      const { page, snap } = rig;
+      await spotAsOpened(rig, "brandon");
+      await page.getByRole("button", { name: "Share Brandon Bay" }).click();
+      const picture = page.locator("[data-share-picture]");
+      const drawn = () =>
+        expect
+          .poll(() =>
+            picture.evaluate((el: HTMLImageElement) => el.naturalWidth),
+          )
+          .toBe(1200);
+      await drawn();
+      await snap("today");
+      await page.getByRole("button", { name: "The spot" }).click();
+      await drawn();
+      await snap("the-spot");
+      await page.keyboard.press("Escape");
+      await page.locator("[data-day-card]").nth(1).click();
+      await page.getByRole("button", { name: "Share Brandon Bay" }).click();
+      await drawn();
+      await snap("a-day");
+    },
+  },
+  {
+    section: "spot",
     id: "all-rows",
     title: "A spot's graphs with every row on, and their key",
     clock: "spot",
@@ -914,6 +942,29 @@ const OTHER: Screen[] = [
         page.getByRole("region", { name: "Your session on the chart" }),
       ).toHaveAttribute("data-drawn", "", SLOW);
       await snap("session");
+      await page.getByRole("button", { name: "Share your session" }).click();
+      await expect(page.locator("[data-session-picture]")).toBeVisible(SLOW);
+      await snap("picture");
+    },
+  },
+  {
+    section: "other",
+    id: "dashboard",
+    title: "A rider's dashboard, before their first session",
+    async visit({ page, snap }) {
+      await page.goto("/dashboard");
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible(SLOW);
+      await snap("top");
+    },
+  },
+  {
+    section: "other",
+    id: "leaderboards",
+    title: "The leaderboards",
+    async visit({ page, snap }) {
+      await page.goto("/leaderboards");
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible(SLOW);
+      await snap("top");
     },
   },
   {

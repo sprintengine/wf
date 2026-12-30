@@ -536,7 +536,8 @@ export function SpotReport({
    * Without it there are no model tabs.
    */
   onRider?: (rider: Rider) => void;
-  actions?: React.ReactNode;
+  /** Beside the name, given the day the page is on: null while it is on now. */
+  actions?: (day: string | null) => React.ReactNode;
   /**
    * What changes whether to go at all: a warning or a notice that takes the
    * stars. Over everything else.
@@ -1048,7 +1049,13 @@ export function SpotReport({
           </div>
           {point && <PointLine point={point} />}
         </div>
-        <div className={s.acts()}>{actions}</div>
+        <div className={s.acts()}>
+          {actions?.(
+            focus === null && dayOn === 0
+              ? null
+              : (days[dayOn]?.day.date ?? null),
+          )}
+        </div>
       </section>
       {alerts && <div className={s.alerts()}>{alerts}</div>}
     </>

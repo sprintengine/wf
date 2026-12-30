@@ -4,6 +4,7 @@
  * track anywhere.
  */
 import { KNOTS } from "../../../force5/src/units";
+import { jibesIn } from "./jibes";
 
 export interface TrackPoint {
   lat: number;
@@ -30,6 +31,55 @@ export function metresBetween(a: TrackPoint, b: TrackPoint): number {
       Math.sin(((b.lon - a.lon) * RAD) / 2) ** 2;
   return 2 * 6371008.8 * Math.asin(Math.sqrt(Math.min(1, h)));
 }
+
+/** Faster than anyone goes on a wing, in knots: a fix that says so is wrong. */
+const NEVER_KNOTS = 50;
+/** Two fixes this close together show a rider's true way between them. */
+const CLOSE_MS = 2_000;
+/** Out to a fix and back is this much further than past it: nobody rode there. */
+const DETOUR_METRES = 10;
+
+/**
+ * The points without the satellites' mistakes: a jump too fast to be ridden,
+ * and a fix off to one side between two that agree. Left in, they are distance
+ * nobody rode, and a top speed nobody reached.
+ */
+export function withoutBadFixes(points: readonly TrackPoint[]): TrackPoint[] {
+  const kept: TrackPoint[] = [];
+  points.forEach((point, i) => {
+    const last = kept.at(-1);
+    if (last) {
+      const ms = point.time - last.time;
+      if (ms <= 0) return;
+      const metres = metresBetween(last, point);
+      if (ms <= GAP_MS && (metres / (ms / 1000)) * KNOTS > NEVER_KNOTS) return;
+      const next = points[i + 1];
+      if (
+        next &&
+        ms <= CLOSE_MS &&
+        next.time - point.time <= CLOSE_MS &&
+        metres + metresBetween(point, next) - metresBetween(last, next) >
+          DETOUR_METRES
+      )
+        return;
+    }
+    kept.push(point);
+  });
+  return kept;
+}
+
+/**
+ * What the file says was done, in its own word ("wind_surfing", "cycling"),
+ * or null where it does not say.
+ */
+export const gpxSport = (text: string): string | null =>
+  /<type>\s*([^<]*?)\s*<\/type>/.exec(text)?.[1].toLowerCase() || null;
+
+/** A ride on land, opened by mistake: it would top every leaderboard. */
+export const onLand = (sport: string | null) =>
+  sport !== null &&
+  /cycl|bik|run|walk|hik|driv|motor|ski|snow|skat/.test(sport) &&
+  !/water|foil|surf|sail|wing|kite/.test(sport);
 
 /** The timed points of a GPX file, in order; none where it is not one. */
 export function readGpx(text: string): TrackPoint[] {
@@ -68,6 +118,8 @@ export interface Session {
   km: number;
   /** The fastest ten seconds; null where no run lasts that long. */
   topKnots: number | null;
+  /** The jibes that were ridden all the way round (jibes.ts). */
+  jibes: number;
 }
 
 /** The bands a track is drawn in: each a third of the session's top speed. */
@@ -132,7 +184,7 @@ function coveredBy(run: readonly TrackPoint[]): number[] {
 
 /** The session in a track, or null where there is no line to draw. */
 export function sessionOf(points: readonly TrackPoint[]): Session | null {
-  const runs = runsOf(points);
+  const runs = runsOf(withoutBadFixes(points));
   if (!runs.length) return null;
   let metres = 0;
   let top: number | null = null;
@@ -144,7 +196,9 @@ export function sessionOf(points: readonly TrackPoint[]): Session | null {
       while (run[to].time - run[from + 1].time >= TOP_SPEED_MS) from++;
       const ms = run[to].time - run[from].time;
       if (ms < TOP_SPEED_MS) continue;
-      top = Math.max(top ?? 0, (covered[to] - covered[from]) / (ms / 1000));
+      // From one end to the other, not along the line: a fix that strays
+      // between them adds nothing.
+      top = Math.max(top ?? 0, metresBetween(run[from], run[to]) / (ms / 1000));
     }
   }
   const start = runs[0][0].time;
@@ -154,5 +208,6 @@ export function sessionOf(points: readonly TrackPoint[]): Session | null {
     minutes: Math.round((runs.at(-1)!.at(-1)!.time - start) / 60_000),
     km: metres / 1000,
     topKnots: top === null ? null : top * KNOTS,
+    jibes: jibesIn(runs),
   };
 }

@@ -10,7 +10,9 @@
 import type { ReactNode } from "react";
 import { SiteMenu } from "../../force5/src/SiteMenu";
 import {
+  isLeaderboardsPath,
   isLostFoundPath,
+  isRidersPath,
   isStarsPath,
   isTrackPath,
   spotHref,
@@ -70,9 +72,12 @@ export function SpotFrame({
                 ? "stars"
                 : isLostFoundPath(window.location.pathname)
                   ? "lost-found"
-                  : isTrackPath(window.location.pathname)
-                    ? "track"
-                    : null
+                  : isLeaderboardsPath(window.location.pathname)
+                    ? "leaderboards"
+                    : isRidersPath(window.location.pathname) ||
+                        isTrackPath(window.location.pathname)
+                      ? "sessions"
+                      : null
             }
           />
         }

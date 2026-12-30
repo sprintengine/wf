@@ -21,7 +21,10 @@ const card = (page: Page) => page.locator("[data-event-card]");
 const stack = (page: Page) =>
   page.locator('[data-stack="county:Kerry"] .stack-press');
 
-test("an event is added, joined, hidden and taken down", async ({ as }) => {
+test("an event is added, shared, joined, hidden and taken down", async ({
+  as,
+  page,
+}) => {
   const title = unique("Beach clean");
   const aoife = await as(AOIFE);
   await chart(aoife);
@@ -43,6 +46,28 @@ test("an event is added, joined, hidden and taken down", async ({ as }) => {
   await expect(card(aoife)).toContainText(title);
   await expect(card(aoife)).toContainText("Beach clean, Sun 13 September");
   await expect(card(aoife)).toContainText("By Halo");
+
+  // Its link opens the chart on it for anybody, signed in or not.
+  await card(aoife)
+    .getByRole("button", { name: `Share ${title}` })
+    .click();
+  const picture = aoife.locator("[data-share-picture]");
+  await expect(picture).toBeVisible();
+  const id = await card(aoife).getAttribute("data-event-card");
+  await expect(picture).toHaveAttribute("src", `/share/event/${id}.png`);
+  await aoife.keyboard.press("Escape");
+  await expect(picture).toHaveCount(0);
+  const sent = await (await page.request.get(`/event/${id}`)).text();
+  expect(sent).toContain(`<title>${title}</title>`);
+  await page.clock.setFixedTime(SAMPLE_CLOCK);
+  await page.goto(`/event/${id}`);
+  await expect(card(page)).toContainText(title);
+  await page.keyboard.press("Escape");
+  await expect(card(page)).toHaveCount(0);
+  await expect(page).toHaveURL(/\/\?map$/);
+  await page.goto("/event/0123456789abcdef");
+  await expect(page.getByText("This event has been taken down")).toBeVisible();
+
   await aoife.keyboard.press("Escape");
   await expect(card(aoife)).toHaveCount(0);
 

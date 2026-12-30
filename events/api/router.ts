@@ -1,9 +1,10 @@
 /**
  * Events on the map, mounted at /api/events by market/api's createApp, which
- * gives the subtree its CORS, optionalAuth and errors. The list is public;
- * everything else needs a session.
+ * gives the subtree its CORS, optionalAuth and errors. Reading is
+ * public; everything else needs a session.
  *
  *   GET    /                  the events on some days (?from, ?to: YYYY-MM-DD)
+ *   GET    /:id               one of them, as its own link asks
  *   POST   /uploads           a slot for an event's picture
  *   POST   /                  put an event up
  *   DELETE /:id               its author, or the site's team
@@ -165,6 +166,17 @@ export function createEventsRouter({
     };
     c.header("Cache-Control", "private, no-store");
     return c.json(list);
+  });
+
+  r.get("/:id", async (c) => {
+    const { userId } = c.var;
+    const row = await eventOf(c);
+    const [staff, going] = await Promise.all([
+      isStaff(userId),
+      userId === null ? new Set<string>() : repo.goingTo(userId),
+    ]);
+    c.header("Cache-Control", "private, no-store");
+    return c.json(view(row, userId, going, staff));
   });
 
   r.post("/uploads", requireAuth, jsonBody, async (c) => {

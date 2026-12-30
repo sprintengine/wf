@@ -5,6 +5,7 @@
 //   node scripts/release/forecast-jobs.mjs status
 //   node scripts/release/forecast-jobs.mjs update ghcr.io/…/wingfoil-forecast@sha256:… -- <deploy command>
 //   node scripts/release/forecast-jobs.mjs run icon-eu,water-quality
+//   node scripts/release/forecast-jobs.mjs logs icon-eu
 //
 // HC_ADMIN is Home Compute's admin API: the workflow starts Home Compute's
 // cloud/scripts/local-admin.sh on the runner and points this at it.
@@ -15,7 +16,8 @@
 // deploys, points every job at the new digest, and always undrains, whatever failed.
 //
 // The log is public, as this repository is: print job ids, states and the jobs'
-// own errors, never a machine's name or a setting.
+// own errors and output (Home Compute has taken every secret out of it), never a
+// machine's name or a setting.
 import { spawn } from "node:child_process";
 import { appendFileSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -173,8 +175,8 @@ export async function update(
     );
 }
 
-/** Start jobs now, refusing an unknown name before starting any. */
-export async function runNow(api, ids, { log = console.log } = {}) {
+/** Refuse an unknown name before doing anything with any. */
+async function checkKnown(api, ids) {
   const known = new Set(
     (await api("GET", "/v1/snapshot")).jobs
       .filter(isForecast)
@@ -183,9 +185,39 @@ export async function runNow(api, ids, { log = console.log } = {}) {
   const unknown = ids.filter((id) => !known.has(id));
   if (unknown.length)
     throw new Error(`No such forecast job: ${unknown.join(", ")}`);
+}
+
+/** Start jobs now. */
+export async function runNow(api, ids, { log = console.log } = {}) {
+  await checkKnown(api, ids);
   for (const id of ids) {
     await api("POST", `/v1/jobs/${encodeURIComponent(id)}/run`, {});
     log(`${id}: started`);
+  }
+}
+
+/** The end of each job's last run's output. */
+export async function printLogs(
+  api,
+  ids,
+  { log = console.log, lines = 60 } = {},
+) {
+  await checkKnown(api, ids);
+  for (const id of ids) {
+    const { runs } = await api(
+      "GET",
+      `/v1/jobs/${encodeURIComponent(id)}/runs?limit=1`,
+    );
+    if (!runs.length) {
+      log(`${id}: no runs`);
+      continue;
+    }
+    const output = await api(
+      "GET",
+      `/v1/runs/${runs[0].id}/logs?lines=${lines}`,
+    );
+    log(`${id}: the last run${output.active ? ", still going" : ""}`);
+    for (const { text } of output.lines) log(`  ${text}`);
   }
 }
 
@@ -203,9 +235,11 @@ async function main([action, ...args]) {
     await update(api, image, () => command(program, rest));
   } else if (action === "run" && jobList(args[0]).length) {
     await runNow(api, jobList(args[0]));
+  } else if (action === "logs" && jobList(args[0]).length) {
+    await printLogs(api, jobList(args[0]));
   } else {
     throw new Error(
-      "Usage: forecast-jobs.mjs status | update IMAGE -- COMMAND… | run JOB,JOB",
+      "Usage: forecast-jobs.mjs status | update IMAGE -- COMMAND… | run JOB,JOB | logs JOB,JOB",
     );
   }
 }

@@ -1,5 +1,5 @@
 /** The days in a report, in words: "7 June", "6 to 8 June", "30 May to 2 June", with the year when it is not this one. */
-import type { Report } from "../../../lostfound/shared/types";
+import type { Report } from "../../../lostfound/shared/types.js";
 
 const day = (iso: string, year: boolean) =>
   new Intl.DateTimeFormat("en-IE", {

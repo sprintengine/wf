@@ -8,6 +8,7 @@
  * scene's finished still. Nothing here animates anything but `transform` and
  * `opacity`, so the browser moves it without laying the page out again.
  */
+import { FEATURES } from "../../shared/web/features";
 import { OURS, windStars, type WindBand } from "../../force5/src/stars";
 
 type Wait = (ms: number, pass: number) => Promise<void>;
@@ -104,37 +105,47 @@ const TOUR: readonly {
   y: number;
   text: string;
 }[] = [
-  {
-    img: "phone-chart",
-    box: [30, 573, 110, 38],
-    y: 436,
-    text: "Forecasts from ECMWF, HARMONIE, ICON-EU and GFS, all free.",
-  },
-  {
-    img: "phone-map",
-    box: [8, 583, 374, 48],
-    y: 446,
-    text: "Wind, waves, weather and tide, on one map of Ireland.",
-  },
+  FEATURES.events
+    ? {
+        img: "phone-events",
+        box: [18, 394, 142, 50],
+        y: 250,
+        text: "Find events on the map, and add your own.",
+      }
+    : {
+        img: "phone-map",
+        box: [8, 592, 374, 96],
+        y: 446,
+        text: "The best spots at every hour, on one map of Ireland.",
+      },
   {
     img: "phone-list",
-    box: [8, 120, 374, 166],
-    y: 318,
+    box: [8, 120, 374, 288],
+    y: 436,
     text: "Stars show you the best times to go, at every spot.",
   },
   {
     img: "phone-spot",
-    box: [8, 148, 374, 136],
-    y: 316,
-    text: "Fifteen days ahead, with the next good window found for you.",
+    box: [22, 300, 316, 40],
+    y: 390,
+    text: "Fifteen days ahead, with the next good time found for you.",
+  },
+  {
+    img: "phone-chart",
+    box: [6, 562, 124, 38],
+    y: 425,
+    text: "Forecasts from ECMWF, HARMONIE, ICON‑EU and GFS, all free.",
   },
   {
     img: "phone-models",
-    box: [10, 356, 370, 56],
-    y: 446,
+    box: [10, 550, 370, 56],
+    y: 400,
     text: "Compare different forecasts for every spot.",
   },
 ];
+
+/** The screen the phone opens on, which is in the page from the start. */
+export const FIRST_SCREEN = TOUR[0].img;
 
 function tour(root: HTMLElement) {
   const phone = root.querySelector<HTMLElement>('[data-scene="phone"]')!;

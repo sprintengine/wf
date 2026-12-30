@@ -836,7 +836,7 @@
   initial-value: 0;
 }
 .ld-tide img + img {
-  --ld-tide-cut: 77.5%;
+  --ld-tide-cut: 87.6%;
   mask-image: linear-gradient(
     to bottom,
     color-mix(
@@ -972,37 +972,6 @@
 .ld-ripple {
   stroke-width: 2.5;
   opacity: 0.3;
-}
-.ld-rider {
-  fill: var(--color-landing-ink);
-}
-.ld-batten {
-  fill: none;
-  stroke: var(--color-landing-rose);
-  stroke-width: 3;
-  stroke-linecap: round;
-}
-.ld-limb {
-  fill: none;
-  stroke: var(--color-landing-ink);
-  stroke-width: 7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.ld-limb.is-arm {
-  stroke-width: 5;
-}
-.ld-limb.is-body {
-  stroke-width: 13;
-}
-.ld-limb.is-mast {
-  stroke-width: 4;
-}
-.ld-spray {
-  fill: none;
-  stroke: var(--color-landing-snow);
-  stroke-width: 3;
-  stroke-linecap: round;
 }
 .ld-event-card {
   display: grid;

@@ -92,6 +92,11 @@ test.describe("the landing page", () => {
   }) => {
     await page.goto("/?welcome");
     await page.getByRole("link", { name: "Community", exact: true }).click();
+    // The phone opens on the map with events on it.
+    await expect(page.locator(".ld-shots img").first()).toHaveAttribute(
+      "src",
+      "/landing/phone-events.webp",
+    );
     const community = page.locator("#community");
     await expect(community.getByRole("heading", { level: 3 })).toHaveText([
       "Schedule events",

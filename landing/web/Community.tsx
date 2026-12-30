@@ -14,7 +14,7 @@ import { letterFace } from "../../ui/Avatar";
 /** Whether there is anything in the section to show. */
 export const SHOWS_COMMUNITY = FEATURES.events || FEATURES.sessions;
 
-/** The picture on the event: a rider on the foil, with the sun going down. */
+/** The picture on the event: the sun going down over the sea. */
 function Sunset() {
   return (
     <svg
@@ -35,7 +35,7 @@ function Sunset() {
         </linearGradient>
       </defs>
       <rect width="480" height="240" fill="url(#ld-sky)" />
-      <circle className="ld-sun" cx="244" cy="176" r="92" />
+      <circle className="ld-sun" cx="262" cy="188" r="74" />
       <path
         className="ld-headland"
         d="M0 240v-34c30-2 50-20 82-22 36-2 54 18 88 26 26 6 44 18 66 30Z"
@@ -43,32 +43,12 @@ function Sunset() {
       <rect y="239" width="480" height="121" fill="url(#ld-water)" />
       <path
         className="ld-glint"
-        d="M176 250h136M196 264h34M262 264h42M184 298h112M206 314h84M190 330h50M222 344h48"
+        d="M200 254h124M222 270h82M206 286h100M236 302h64M218 318h74M244 334h42"
       />
       <path
         className="ld-ripple"
         d="M36 262h52M392 272h48M70 306h64M352 318h56"
       />
-      <g className="ld-rider" transform="translate(30 40) scale(0.86)">
-        {/* The wing, and the handles under it. */}
-        <path d="M176 128C186 84 232 56 286 62c44 5 74 34 84 74 1 6-3 8-8 4-28-22-60-30-96-22-26 6-46 16-66 24-14 6-26 0-24-14Z" />
-        <path
-          className="ld-batten"
-          d="M190 122C206 90 242 74 284 78c32 3 56 20 70 42M272 77l-4 40"
-        />
-        <path className="ld-limb is-arm" d="M240 128 292 120" />
-        {/* The rider, leaning back against it. */}
-        <circle cx="218" cy="160" r="8.5" />
-        <path className="ld-limb is-arm" d="M214 177 236 158 246 130" />
-        <path className="ld-limb is-arm" d="M214 178 252 160 280 124" />
-        <path className="ld-limb is-body" d="M213 180 220 212" />
-        <path className="ld-limb is-leg" d="M220 212 246 224 252 250" />
-        <path className="ld-limb is-leg" d="M219 212 226 232 212 250" />
-        {/* The board, up on its foil. */}
-        <path d="M178 249c34 5 78 5 116-3 6-1 7 4 2 6-32 12-84 13-114 4-6-2-8-8-4-7Z" />
-        <path className="ld-limb is-mast" d="M228 256 225 292" />
-        <path className="ld-spray" d="M204 292h44M214 287h20" />
-      </g>
     </svg>
   );
 }

@@ -29,7 +29,7 @@ import {
 } from "../../force5/src/siteNav";
 import { Community, SHOWS_COMMUNITY } from "./Community";
 import "./landing.css";
-import { startScenes } from "./scenes";
+import { FIRST_SCREEN, startScenes } from "./scenes";
 import { markVisited } from "./visitor";
 
 // The AI page's stage is its own bundle, with a canvas in it. It is asked
@@ -55,7 +55,7 @@ function Phone() {
       className="ld-phone"
       data-scene="phone"
       role="img"
-      aria-label="A phone showing wingfoil.ie: the wind chart of Ireland, the Spot finder, a spot's forecast and the models side by side."
+      aria-label="A phone showing wingfoil.ie: the map of Ireland, the Spot finder, a spot's forecast, the wind chart and the models side by side."
     >
       <span className="ld-key l1" />
       <span className="ld-key l2" />
@@ -97,7 +97,7 @@ function Phone() {
             <div className="ld-shots" data-scene="shots">
               <img
                 className="is-on"
-                src={shot("phone-chart")}
+                src={shot(FIRST_SCREEN)}
                 alt=""
                 width="390"
                 height="694"
@@ -210,8 +210,8 @@ export default function LandingApp() {
               Find the best spots <em>nearest to you.</em>
             </h2>
             <p className="ld-lede ld-rise">
-              The Spot finder lists the spots near you with the best one first,
-              for any day of the next two weeks.
+              The Spot finder lists the spots nearest to you, and shows how good
+              the wind will be at each one, day by day.
             </p>
             <div
               className="ld-mac ld-rise"

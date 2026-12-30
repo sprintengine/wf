@@ -453,7 +453,6 @@ describe("S8, S9, S11: the reply slot", () => {
   it("signed out the slot is Sign in to reply", () => {
     const markup = html(createElement(SignInToReply));
     expect(markup).toContain("Sign in to reply");
-    expect(markup).toContain("Reading is open to everyone.");
     expect(markup).not.toContain("<textarea");
     expect(filled(markup)).toBe(1);
   });

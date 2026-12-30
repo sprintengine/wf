@@ -5,13 +5,13 @@ import { SettingChoice, SettingRow, SettingRows } from "../ui/SettingRows";
 import { Switch } from "../ui/Switch";
 import {
   CHART_MODELS,
-  CHART_MODEL_NAMES,
   CHART_WAVE_MODELS,
   isChartModel,
   parseChartWaveModel,
   type ChartModel,
   type ChartWaveModel,
 } from "../force5/src/chartModel";
+import { modelName } from "../force5/src/lead";
 import type { FieldId, MapField } from "../force5/src/mapField";
 import {
   parseSatelliteOption,
@@ -75,7 +75,7 @@ export default function LayersSheet({
   /** The chart's wind model. */
   model: ChartModel;
   onModel: (model: ChartModel) => void;
-  /** The rider's own model, which rates the stars, by name. */
+  /** The rider's own model, which rates the stars. */
   starsModel: string;
   /** What the rider picked for their stars, as Settings names it: "Force 5". */
   starsChoice: string;
@@ -95,7 +95,7 @@ export default function LayersSheet({
   onZoom: (by: 1 | -1) => void;
 }) {
   const wind = Object.fromEntries(
-    CHART_MODELS.map((id) => [id, CHART_MODEL_NAMES[id]]),
+    CHART_MODELS.map((id) => [id, modelName(id)]),
   ) as Record<ChartModel, string>;
   const waves = Object.fromEntries(
     CHART_WAVE_MODELS.map((id) => [id, WAVE_MODEL_NAMES[id]]),
@@ -140,7 +140,7 @@ export default function LayersSheet({
             // Said only where the two differ: the chart draws one model, and
             // the stars are rated from another.
             note={
-              CHART_MODEL_NAMES[model] === starsModel
+              model === starsModel
                 ? null
                 : `Your stars use ${starsChoice}. You can change that in Settings.`
             }

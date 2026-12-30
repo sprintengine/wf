@@ -1,10 +1,12 @@
-/** Spot comments in SQLite (./schema.ts). */
+/** Comments in SQLite (./schema.ts). */
 import type { Db } from "../../market/api/src/db.js";
+import type { CommentKind } from "../shared/types.js";
 import type { CommentRow, CommentsRepo } from "./repo.js";
 
 interface CommentRecord {
   id: string;
-  spot_id: string;
+  kind: CommentKind;
+  subject_id: string;
   author_id: string;
   display_name: string;
   avatar_url: string | null;
@@ -16,7 +18,7 @@ interface CommentRecord {
 
 const row = (r: CommentRecord): CommentRow => ({
   id: r.id,
-  spotId: r.spot_id,
+  on: { kind: r.kind, id: r.subject_id },
   authorId: r.author_id,
   authorName: r.display_name,
   authorAvatarUrl: r.avatar_url,
@@ -31,11 +33,11 @@ export function sqliteCommentsRepo(
   now: () => Date = () => new Date(),
 ): CommentsRepo {
   const read = () => sql`
-    select c.id, c.spot_id, c.author_id, c.body, c.created_at,
+    select c.id, c.kind, c.subject_id, c.author_id, c.body, c.created_at,
            u.display_name, u.avatar_url, u.role,
-           (select count(*) from spot_comment_reports r
+           (select count(*) from comment_reports r
             where r.comment_id = c.id) as reports
-    from spot_comments c join users u on u.id = c.author_id`;
+    from comments c join users u on u.id = c.author_id`;
   const get = async (id: string) => {
     const rows = await sql<CommentRecord[]>`
       ${read()} where c.id = ${id} and c.status = 'visible'`;
@@ -43,59 +45,64 @@ export function sqliteCommentsRepo(
   };
 
   return {
-    async list(spotId, { before, limit }) {
+    async list(on, { before, limit }) {
       const rows = await sql<CommentRecord[]>`
         ${read()}
-        where c.spot_id = ${spotId} and c.status = 'visible'
+        where c.kind = ${on.kind} and c.subject_id = ${on.id} and c.status = 'visible'
         ${
           before === null
             ? sql``
             : sql`and (c.created_at, c.id) <
-                (select b.created_at, b.id from spot_comments b where b.id = ${before})`
+                (select b.created_at, b.id from comments b where b.id = ${before})`
         }
         order by c.created_at desc, c.id desc
         limit ${limit}`;
       return rows.map(row);
     },
-    async count(spotId) {
+    async count(on) {
       const [{ n }] = await sql<{ n: number }[]>`
-        select count(*) as n from spot_comments
-        where spot_id = ${spotId} and status = 'visible'`;
+        select count(*) as n from comments
+        where kind = ${on.kind} and subject_id = ${on.id} and status = 'visible'`;
       return n;
     },
     get,
     async add(c) {
       await sql`
-        insert into spot_comments (id, spot_id, author_id, body, created_at)
-        values (${c.id}, ${c.spotId}, ${c.authorId}, ${c.body}, ${now()})`;
+        insert into comments (id, kind, subject_id, author_id, body, created_at)
+        values (${c.id}, ${c.on.kind}, ${c.on.id}, ${c.authorId}, ${c.body}, ${now()})`;
       return (await get(c.id))!;
     },
     async remove(id, removedBy) {
       await sql`
-        update spot_comments set status = 'removed', removed_by = ${removedBy}
+        update comments set status = 'removed', removed_by = ${removedBy}
         where id = ${id} and status = 'visible'`;
     },
     async report(id, reporterId) {
       await sql`
-        insert into spot_comment_reports (comment_id, reporter_id)
+        insert into comment_reports (comment_id, reporter_id)
         values (${id}, ${reporterId})
         on conflict do nothing`;
     },
     async clearReports(id) {
-      await sql`delete from spot_comment_reports where comment_id = ${id}`;
+      await sql`delete from comment_reports where comment_id = ${id}`;
     },
     async reported() {
-      const rows = await sql<{ spot_id: string; n: number }[]>`
-        select c.spot_id, count(distinct c.id) as n
-        from spot_comments c join spot_comment_reports r on r.comment_id = c.id
+      const rows = await sql<
+        { kind: CommentKind; subject_id: string; n: number }[]
+      >`
+        select c.kind, c.subject_id, count(distinct c.id) as n
+        from comments c join comment_reports r on r.comment_id = c.id
         where c.status = 'visible'
-        group by c.spot_id
-        order by n desc, c.spot_id`;
-      return rows.map((r) => ({ spotId: r.spot_id, count: r.n }));
+        group by c.kind, c.subject_id
+        order by n desc, c.kind, c.subject_id`;
+      return rows.map((r) => ({
+        on: { kind: r.kind, id: r.subject_id },
+        count: r.n,
+      }));
     },
     async forgetMember(userId) {
       await sql`
-        update spot_comments set body = ''
+        update comments set body = ''
         where author_id = ${userId} and status = 'removed'`;
     },
   };

@@ -13,7 +13,7 @@ import {
   type PointerEvent,
   type ReactNode,
 } from "react";
-import { Avatar, Button, Tag, TextArea } from "../../../ui";
+import { Avatar, Button, Excerpt, Tag, TextArea } from "../../../ui";
 import { RING, tv } from "../../../ui/tv";
 import type {
   Member,
@@ -46,7 +46,7 @@ export const messageStyles = tv({
     ],
     replyToIcon: "mt-1 shrink-0 self-start",
     replyToName: "shrink-0 font-semibold text-ink-2",
-    replyToLine: "line-clamp-3 min-w-0",
+    replyToLine: "min-w-0",
     face: "shrink-0",
     // The name and the time, over the words.
     head: "flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1",
@@ -71,7 +71,10 @@ export const messageStyles = tv({
     tools: [
       "absolute top-2 right-3 z-popover flex gap-0.5 rounded-control bg-ground p-0.5 shadow-float dark:ring-1 dark:ring-line",
       "pointer-events-none opacity-0 transition-opacity duration-fast motion-reduce:transition-none",
-      "group-focus-within:pointer-events-auto group-focus-within:opacity-100",
+      "not-pointer-coarse:group-focus-within:pointer-events-auto not-pointer-coarse:group-focus-within:opacity-100",
+      // Under a finger the buttons are touch-tall, too tall for the corner:
+      // they stand below the words, in room the message makes for them.
+      "pointer-coarse:top-auto pointer-coarse:bottom-3",
       "group-hover:pointer-events-auto group-hover:opacity-100",
     ],
     edit: "grid gap-2",
@@ -90,7 +93,12 @@ export const messageStyles = tv({
       false: { base: "px-5 py-4 max-rail:px-4" },
     },
     // Held open by a long press or an open picker, where there is no hover.
-    toolsOpen: { true: { tools: "pointer-events-auto opacity-100" } },
+    toolsOpen: {
+      true: {
+        base: "pointer-coarse:pb-18",
+        tools: "pointer-events-auto opacity-100",
+      },
+    },
     // Just jumped to: on the soft ground for a moment, then let go.
     marked: { true: { base: "bg-sunken" } },
   },
@@ -160,9 +168,10 @@ function ReplyTo({
         aria-hidden="true"
       />
       <span className={styles.replyToName()}>{target.author.displayName}</span>
-      <span className={styles.replyToLine()}>
-        {target.removed ? "Removed message" : target.excerpt}
-      </span>
+      <Excerpt
+        className={styles.replyToLine()}
+        text={target.removed ? "Removed message" : target.excerpt}
+      />
     </a>
   );
 }
@@ -357,6 +366,14 @@ export function Message({
           className={styles.tools()}
           role="toolbar"
           aria-label="Message actions"
+          // A keyboard beside a touch screen reaches them as a long press does.
+          onFocus={(event) => {
+            if (
+              event.target.matches(":focus-visible") &&
+              window.matchMedia("(pointer: coarse)").matches
+            )
+              setHeld(true);
+          }}
         >
           {/* The card has its picker beside its chips. */}
           {!opening && (

@@ -25,8 +25,8 @@ a picture.
 
 ## Usage
 
-- Fraunces belongs to the wordmark and to a spot's name as the title of its
-  own page, and to nothing else: no heading, no name in a list, no figure.
+- Fraunces belongs to the wordmark, to the Force 5 lettering (`ui/Force5.tsx`)
+  and to a spot's name as the title of its own page, and to nothing else: no heading, no name in a list, no figure.
 - Always lower case, always with ".ie", never restyled, recoloured or set in
   capitals.
 - One wordmark a view, at the left of the [Top bar](../top-bar/component.md).

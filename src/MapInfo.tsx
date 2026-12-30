@@ -11,6 +11,7 @@ import {
 import { Button } from "../ui/Button";
 import { ReadingGlyph } from "../shared/web/readingGlyphs";
 import { Dialog } from "../ui/Dialog";
+import { Force5 } from "../ui/Force5";
 import { StarGlyphs } from "../ui/StarGlyphs";
 import { Wordmark } from "../ui/Wordmark";
 import { MODEL_CATALOG, modelHue } from "../force5/src/catalog";
@@ -703,25 +704,30 @@ function StarsPart({
         {starsFrom.model === BLEND_MODEL ? (
           <Key mark={<StarGlyph size={22} />} name="Your forecast: Blend">
             Your stars use an average of all the forecasts. The more accurate
-            ones count for more. The map can only show one forecast at a time,
-            so the Spot finder&rsquo;s map shows HARMONIE.
+            ones count for more.
           </Key>
         ) : (
           <Key
             mark={<StarGlyph size={22} />}
             name={`Your forecast: ${choiceName(starsFrom.model)}`}
           >
-            Your stars and the Spot finder&rsquo;s map use this forecast.
+            Your stars and the wind at each spot use this forecast.
             {starsFrom.model === DEFAULT_MODEL
               ? ` Force 5 is our own forecast. It starts with ${model}.`
               : ""}
             {then
               ? ` When it runs out, we use ${then} for the days after that.`
               : ""}{" "}
-            You can choose another one in Settings. The full map has its own
-            choice, under On the map.
+            You can choose another one in Settings.
           </Key>
         )}
+        <Key mark={<ColouredWindGlyph size={22} />} name="The map: ECMWF">
+          The colours on the Spot finder&rsquo;s map are from ECMWF, because it
+          covers the whole Atlantic. It has less detail near the coast, so the
+          number at a spot can be different from the colour under it. For a
+          spot, go by its number. The full map has its own choice, under On the
+          map.
+        </Key>
       </ul>
       <h4>Your settings</h4>
       <p className="mi-fig">Stars: {riderLine(rider)}</p>
@@ -845,7 +851,9 @@ function BlendPart({
         more.
       </p>
       <BlendFigure />
-      <h4>Force 5, our wind and wave model</h4>
+      <h4>
+        <Force5 />, our wind and wave model
+      </h4>
       <p>
         Force 5 is the forecast we start you on. For the wind, it uses HARMONIE
         for the first two and a half days and ECMWF after that. For the waves,

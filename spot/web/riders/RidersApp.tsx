@@ -48,11 +48,7 @@ export default function RidersApp() {
               </Button>
             }
           >
-            {reader.none
-              ? "You can’t sign in right now."
-              : boards || handle
-                ? "Top speeds, distances and jibes, from riders’ own watches."
-                : "See your top speed, your distance and your jibes, from the watch you ride with."}
+            {reader.none && "You can’t sign in right now."}
           </Empty>
         </main>
       ) : boards ? (

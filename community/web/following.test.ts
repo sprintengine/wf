@@ -320,7 +320,7 @@ describe("S1: Following", () => {
     expect(filled(out)).toEqual([]);
   });
 
-  it("with nothing followed, explains how following works", async () => {
+  it("with nothing followed, says so and offers what to follow", async () => {
     const none: ChannelsState = {
       status: "ready",
       groups: railGroups(SEED_CATEGORIES, SEED_CHANNELS),
@@ -333,9 +333,6 @@ describe("S1: Following", () => {
       { useThreadFeed: paged(readyFeed([])) },
     );
     expect(out).toContain("Nothing followed yet");
-    expect(out).toContain(
-      "When you start a thread or reply to one, you will see it here.",
-    );
     // The busiest channels, each a press away from being followed.
     expect(out).toContain("you might follow");
     expect(out.match(/aria-label="Follow [^"]+"/g)).toHaveLength(4);
@@ -661,7 +658,7 @@ describe("S4: a row of the bell", () => {
     );
     const out = drawn(row);
     expect(out).toContain("Not cowardly at all, @Aoife K.");
-    expect(out).toMatch(/class="[^"]*line-clamp-2[^"]*"/);
+    expect(out).not.toContain("line-clamp");
     expect(out).toContain("Mention · ");
     expect(out).toContain("lucide-at-sign");
   });
@@ -673,7 +670,7 @@ describe("S4: a row of the bell", () => {
     expect(drawn(row)).toContain("lucide-hash");
   });
 
-  it("a reaction is quiet: listed, never unread, no dot", () => {
+  it("a reaction is quiet: listed, never unread", () => {
     const row = note("e", { kind: "reaction", emoji: "🤙", readAt: null });
     expect(text(row)).toBe(
       "Tomás B reacted 🤙 to your message in 5m or 6m as a one-wing quiver…",
@@ -681,8 +678,7 @@ describe("S4: a row of the bell", () => {
     expect(isUnread(row)).toBe(false);
     expect(kindLabel(row)).toBeNull();
     const out = drawn(row);
-    expect(out).not.toContain("Unread");
-    expect(out).not.toContain("bg-accent");
+    expect(out).not.toContain(">New<");
   });
 
   it("a report is a row like the rest: the API sends one to staff alone", () => {
@@ -694,16 +690,13 @@ describe("S4: a row of the bell", () => {
     expect(drawn(row)).toContain("lucide-flag");
   });
 
-  it("unread is a dot, words in ink and a word: never colour alone", () => {
+  it("unread is words in ink and the word New: never a dot, never colour alone", () => {
     const unread = drawn(note("u"));
     expect(unread).toMatch(/<span class="[^"]*text-ink"><span class="m-0">/);
-    expect(unread).toMatch(
-      /<span class="[^"]*rounded-full bg-accent[^"]*"><span class="sr-only">Unread<\/span><\/span>/,
-    );
+    expect(unread).toMatch(/<span class="[^"]*bg-inverse[^"]*">New<\/span>/);
     const read = drawn(note("u", { readAt: minutesAgo(1) }));
     expect(read).toMatch(/<span class="[^"]*text-ink-2"><span class="m-0">/);
-    expect(read).not.toContain("Unread");
-    expect(read).not.toContain("bg-accent");
+    expect(read).not.toContain(">New<");
   });
 
   it("stands in for the rows: loading, failed, and nothing new", () => {
@@ -719,7 +712,7 @@ describe("S4: a row of the bell", () => {
     const failed = rows({ status: "error", message: "No luck." });
     expect(failed).toContain("No luck.");
     expect(failed).toMatch(/<button [^>]*>Try again<\/button>/);
-    expect(rows(readyRows([]))).toContain("Nothing new.");
+    expect(rows(readyRows([]))).toContain("Nothing new");
   });
 });
 
@@ -1012,7 +1005,7 @@ describe("S6: a member's profile", () => {
     );
     expect(own).toContain("Loading your settings…");
     expect(own).toMatch(/<h2 [^>]*>Threads you started<\/h2>/);
-    expect(own).toContain("The threads you start are listed here.");
+    expect(own).toContain("No threads yet");
     const signedOut = await pageAs(
       null,
       "Profile",

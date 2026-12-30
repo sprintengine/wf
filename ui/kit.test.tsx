@@ -16,9 +16,12 @@ import { countStyles } from "./Count";
 import { backdropPress, dialogStyles, onBackdrop, syncModal } from "./Dialog";
 import { disclosureStyles } from "./Disclosure";
 import { emptyStyles } from "./Empty";
+import { excerptParts, excerptStyles } from "./Excerpt";
+import { fadeTextStyles } from "./FadeText";
 import { fieldStyles } from "./Field";
 import { figureStyles } from "./Figure";
 import { fileTileStyles } from "./FileButton";
+import { force5Styles } from "./Force5";
 import { headingStyles } from "./Heading";
 import * as kit from "./index";
 import { infoButtonStyles } from "./InfoButton";
@@ -59,8 +62,10 @@ const {
   Count,
   Dialog,
   Empty,
+  FadeText,
   Field,
   Figure,
+  Force5,
   Heading,
   Link,
   Notice,
@@ -104,9 +109,12 @@ const RECIPES = {
   dialogStyles,
   disclosureStyles,
   emptyStyles,
+  excerptStyles,
+  fadeTextStyles,
   fieldStyles,
   figureStyles,
   fileTileStyles,
+  force5Styles,
   headingStyles,
   infoButtonStyles,
   linkStyles,
@@ -204,6 +212,13 @@ describe("the kit is styled only from the theme", () => {
     },
   );
 
+  // Words wrap, or fade and run across: never three dots (2026-12-30).
+  it("cuts no words off with three dots", () => {
+    for (const [name, recipe] of Object.entries(RECIPES))
+      for (const c of classesOf(recipe as Recipe))
+        expect(c, name).not.toMatch(/(^|:)(truncate|text-ellipsis|line-clamp)/);
+  });
+
   it("checks every recipe a component file declares", () => {
     const declaredIn = sources.flatMap((file) =>
       [...read(file).matchAll(/export const (\w+Styles) = tv\(/g)].map(
@@ -242,13 +257,13 @@ describe("the kit is styled only from the theme", () => {
   });
 
   // Fraunces is the wordmark's and a spot's name's, and no control's.
-  it("sets nothing in the display face but the wordmark", () => {
+  it("sets nothing in the display face but the wordmark and Force 5", () => {
     const holders = Object.entries(RECIPES)
       .filter(([, recipe]) =>
         classesOf(recipe as Recipe).some((c) => /(^|:)font-display$/.test(c)),
       )
       .map(([name]) => name);
-    expect(holders).toEqual(["wordmarkStyles"]);
+    expect(holders).toEqual(["force5Styles", "wordmarkStyles"]);
   });
 });
 
@@ -269,9 +284,12 @@ describe("what ui/ exports", () => {
         "Dialog",
         "Disclosure",
         "Empty",
+        "Excerpt",
         "Faces",
+        "FadeText",
         "Field",
         "FileButton",
+        "Force5",
         "FileTile",
         "Figure",
         "Heading",
@@ -2011,6 +2029,17 @@ describe("the chart's own primitives", () => {
     expect(html(<Wordmark size="lg" />)).toContain("text-title");
   });
 
+  it("Force5 is the name in text, with its 5 drawn in magenta", () => {
+    const markup = html(<Force5 />);
+    expect(markup).toContain('aria-label="Force 5"');
+    expect(markup.replace(/<[^>]+>/g, "")).toBe("Force 5");
+    expect(markup).toMatch(/<svg class="[^"]*fill-chart-magenta/);
+    // The F and the 5 in view, the letters between them still there to read.
+    const short = html(<Force5 short />);
+    expect(short.replace(/<[^>]+>/g, "")).toBe("Force 5");
+    expect(short).toMatch(/<span class="[^"]*opacity-0">orce </);
+  });
+
   it("Figure puts the number first, the gust raised and the unit small", () => {
     const markup = html(<Figure value={14} sup={22} unit="kn" />);
     expect(markup.indexOf(">14<")).toBeLessThan(markup.indexOf(">22<"));
@@ -2207,5 +2236,45 @@ describe("the parts the pages used to draw for themselves", () => {
     const off = html(<Chip href="/community/c/foils">All</Chip>);
     expect(off).not.toContain("aria-current");
     expect(off).not.toMatch(/[ "]bg-line[ "]/);
+  });
+});
+
+describe("words that do not fit", () => {
+  it("FadeText keeps the whole of its words in the page", () => {
+    const out = html(<FadeText>Spots and conditions</FadeText>);
+    expect(out).toContain("fade-text");
+    expect(out).toContain("<span>Spots and conditions</span>");
+  });
+
+  it("it runs across for a mouse alone, and wraps for the rest", () => {
+    const css = build(["fade-text"]);
+    const from = css.indexOf(".fade-text {");
+    const rule = css.slice(from, css.indexOf("\n}", from));
+    const query =
+      "@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)";
+    expect(rule).toContain(query);
+    // The one line is inside it, so without it the words wrap.
+    expect(rule.indexOf("white-space: nowrap")).toBeGreaterThan(
+      rule.indexOf(query),
+    );
+  });
+
+  it("an excerpt of something short is the whole of it, its own dots kept", () => {
+    expect(excerptParts("See you there...")).toEqual({
+      words: "See you there...",
+      tail: "",
+    });
+  });
+
+  it("an excerpt of something longer ends at a word and fades, with no dots", () => {
+    const long = "Rideable but mind the mussel beds on the way out. ".repeat(5);
+    const { words, tail } = excerptParts(long);
+    expect(tail).not.toBe("");
+    expect(long.startsWith(words + tail)).toBe(true);
+    expect(long[(words + tail).length]).toBe(" ");
+    // One the API has already cut (community/api/repo.ts `excerpt`).
+    const cut = excerptParts(`${long.slice(0, 139).trimEnd()}…`);
+    expect(cut.tail).not.toBe("");
+    expect(cut.words + cut.tail).not.toContain("…");
   });
 });

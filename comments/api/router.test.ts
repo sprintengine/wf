@@ -11,7 +11,7 @@ import {
   COMMENT_MAX,
   COMMENTS_PAGE,
   type CommentsPage,
-  type SpotComment,
+  type Comment,
 } from "../shared/types";
 import { memoryCommentsRepo } from "./repo-memory";
 import { COMMENT_RATES } from "./router";
@@ -48,7 +48,7 @@ function harness(limiter = PATIENT) {
     say: async (user: string, body: string, spot = "brandon") => {
       const res = await call("POST", `/spots/${spot}`, user, { body });
       expect(res.status).toBe(201);
-      return (await res.json()) as SpotComment;
+      return (await res.json()) as Comment;
     },
     async staff(name: string) {
       await users.insertUser({
@@ -173,7 +173,7 @@ describe("deleting and reporting", () => {
     }
     const team = await t.read("/spots/dollymount", "sorcha");
     expect(team.reported).toEqual([
-      { spotId: "brandon", name: "Brandon Bay", count: 1 },
+      { name: "Brandon Bay", href: "/spot/brandon#comments", count: 1 },
     ]);
     expect((await t.read("/spots/brandon", "sorcha")).comments[0].reports).toBe(
       1,

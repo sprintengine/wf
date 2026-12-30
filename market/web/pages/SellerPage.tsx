@@ -61,13 +61,7 @@ export default function SellerPage({ id }: { id: string }) {
   const [tab, setTab] = useState<"active" | "sold" | "reviews">("active");
   const styles = sellerStyles();
 
-  if (result.notFound)
-    return (
-      <NotFound
-        title="No seller here"
-        text="The link may be old, or the seller may have closed their account."
-      />
-    );
+  if (result.notFound) return <NotFound title="No seller here" />;
   if (result.error) {
     return (
       <>
@@ -168,10 +162,7 @@ export default function SellerPage({ id }: { id: string }) {
               ))}
             </div>
           ) : (
-            <p className={styles.about()}>
-              No reviews yet. Buyers who get in touch through a listing can rate{" "}
-              {seller.displayName}.
-            </p>
+            <p className={styles.about()}>No reviews yet</p>
           )}
         </div>
       </section>
@@ -191,9 +182,7 @@ export default function SellerPage({ id }: { id: string }) {
         (page.active.length ? (
           <ListingGrid listings={page.active} hideSeller />
         ) : (
-          <Empty title="Nothing live right now">
-            <p>When {seller.displayName} lists something, it will show here.</p>
-          </Empty>
+          <Empty title="Nothing live right now" />
         ))}
       {tab === "sold" &&
         (page.sold.length ? (

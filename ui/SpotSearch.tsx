@@ -45,7 +45,7 @@ export const spotSearchStyles = tv({
     // while it is in use. No edge and no ring: the caret and the results
     // under it say it holds the focus.
     field: [
-      "flex h-control-md w-80 min-w-0 items-center gap-2 rounded-full border border-transparent bg-well pr-2.5 pl-3.5",
+      "flex h-control-md w-80 max-w-full min-w-0 items-center gap-2 rounded-full border border-transparent bg-well pr-2.5 pl-3.5",
       "font-body text-body text-ink-muted transition-all duration-fast motion-reduce:transition-none",
       "focus-within:w-100 focus-within:bg-raised",
       "max-wide:hidden",
@@ -102,7 +102,7 @@ export const spotSearchStyles = tv({
         field: [
           "wide:hidden",
           "group-data-phone/search:wide:absolute group-data-phone/search:wide:top-0 group-data-phone/search:wide:left-0",
-          "group-data-phone/search:wide:z-dialog group-data-phone/search:wide:flex group-data-phone/search:wide:w-100",
+          "group-data-phone/search:wide:z-dialog group-data-phone/search:wide:flex group-data-phone/search:wide:w-100 group-data-phone/search:wide:max-w-none",
           "group-data-phone/search:wide:bg-ground group-data-phone/search:wide:shadow-sheet",
         ],
         open: "wide:inline-flex",

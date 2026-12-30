@@ -169,7 +169,7 @@ class GfsWeatherTests(unittest.TestCase):
                          "var_TMP=on", "var_APCP=on", "var_TCDC=on", "var_PRATE=on",
                          "var_CRAIN=on", "lev_2_m_above_ground=on", "lev_entire_atmosphere=on",
                          "lev_low_cloud_layer=on", "lev_mean_sea_level=on", "leftlon=-18.0",
-                         "rightlon=2.0", "toplat=59.0", "bottomlat=48.0"]:
+                         "rightlon=2.0", "toplat=61.0", "bottomlat=48.0"]:
             self.assertIn(fragment, url)
 
     def idx(self, hour, total=True):

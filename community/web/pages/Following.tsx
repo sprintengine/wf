@@ -199,11 +199,7 @@ function Followed({ channels, onFollowed }: FollowingProps) {
           )
         )}
       </div>
-      {managed && (
-        <Notice title="A filled channel is one you follow">
-          Press it to stop hearing about its new threads.
-        </Notice>
-      )}
+
       {failure && <Notice level="warn" alert title={failure} />}
       <ThreadList
         state={feed.state}
@@ -220,12 +216,7 @@ function Followed({ channels, onFollowed }: FollowingProps) {
                 Browse the latest threads
               </Button>
             }
-          >
-            <p>
-              When you start a thread or reply to one, you will see it here. The
-              bell tells you when there is a new reply.
-            </p>
-          </Empty>
+          ></Empty>
         }
       />
     </>

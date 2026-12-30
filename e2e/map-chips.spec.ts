@@ -21,6 +21,7 @@ import {
 import { SAMPLE_CLOCK } from "./columns";
 import { readSample } from "./sample";
 import { irishDate } from "../src/strip";
+import { nearestFrame } from "../force5/src/weather";
 
 /**
  * The map's field (src/MapDock.tsx, force5/src/mapField.ts). At every width
@@ -37,7 +38,7 @@ import { irishDate } from "../src/strip";
  * day (src/DayScrub.tsx), which share the cards' hour.
  */
 
-const harmonie = readSample("harmonie");
+const ecmwf = readSample("ecmwf");
 /** The finder in the afternoon, so today has hours to scrub. */
 const AFTERNOON = new Date(SAMPLE_CLOCK.getTime() - 7.5 * 3600000);
 
@@ -91,10 +92,9 @@ async function openFinder(page: Page) {
 function windHoursAsked(page: Page) {
   const asked = new Set<number>();
   page.on("request", (request) => {
-    const found =
-      /\/weather\/harmonie-[^/]+\/t\/\d+\/\d+\/\d+\/(\d+)\.bin$/.exec(
-        new URL(request.url()).pathname,
-      );
+    const found = /\/weather\/ecmwf-[^/]+\/t\/\d+\/\d+\/\d+\/(\d+)\.bin$/.exec(
+      new URL(request.url()).pathname,
+    );
     if (found) asked.add(Number(found[1]));
   });
   return asked;
@@ -113,6 +113,10 @@ test("beside the list the fields are one round button, Wind on at first; it open
   // Its legend stands over the button, and stays.
   await expect(legend(page)).toHaveAttribute("data-map-legend", "wind");
   await expect(legend(page)).toContainText("Knots");
+  // It says whose wind it is: the pills over it are the rider's own model's.
+  await expect(legend(page).locator("[data-legend-source]")).toHaveText(
+    "ECMWF",
+  );
   await page.waitForTimeout(6000);
   const key = mapDock(page).locator('[data-map-key="stays"]');
   await expect(key).toBeVisible();
@@ -458,12 +462,13 @@ test("beside the list the time picker scrubs the list's hour, sharing it with th
   );
   await expect(cardHour(page)).toHaveText(`${hour}:00`);
   await expect.poll(() => mapHour(page)).toBe(`${hour}:00`);
-  // The wind tiles of that hour (Irish summer time is an hour ahead).
+  // The wind tiles of ECMWF's step nearest that hour: they are three hours
+  // apart (Irish summer time is an hour ahead).
   const day = irishDate(AFTERNOON.getTime());
-  const lead =
-    (Date.parse(`${day}T${String(start + 2 - 1).padStart(2, "0")}:00:00Z`) -
-      Date.parse(harmonie.runTime)) /
-    3600000;
+  const at = Date.parse(
+    `${day}T${String(start + 2 - 1).padStart(2, "0")}:00:00Z`,
+  );
+  const lead = ecmwf.frames[nearestFrame(ecmwf.frames, at)].hour;
   await expect.poll(() => asked.has(lead), { timeout: 20000 }).toBe(true);
 
   // A press on a card's bars moves the picker too: one hour, both ways.

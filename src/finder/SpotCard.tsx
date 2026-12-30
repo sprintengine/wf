@@ -78,11 +78,8 @@ export const cardStyles = tv({
     // The day's best stars, and the hours that have them.
     best: "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 font-body text-body text-ink-muted",
     bestHours: "font-semibold whitespace-nowrap text-ink tabular-nums",
-    // The wind measured now at the nearest station: a small square of the
-    // readings' gold, the figures, and where.
+    // The wind measured now at the nearest station: the figures, and where.
     measured: "font-body text-label text-ink-2",
-    measuredMark:
-      "mr-1.5 inline-block size-1.5 rounded-full bg-buoy align-middle",
     measuredFigure: "font-semibold text-ink tabular-nums",
     star: "-mt-1.5 -mr-1.5",
     // The day's graph, and over it a column an hour with its figures, its
@@ -285,7 +282,6 @@ export function SpotCard(props: SpotCardProps) {
               data-card-measured={measured.paired.station.id}
               title={`Measured at ${pairedName(measured.paired)}, ${measuredAt(measured.reading.time)}`}
             >
-              <i className={s.measuredMark()} aria-hidden="true" />
               Now{" "}
               <b className={s.measuredFigure()}>
                 {speedShort(measured.reading.windKn, units)}

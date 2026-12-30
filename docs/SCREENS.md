@@ -4,6 +4,7 @@
 npm run screens                        # every screen, desktop and phone, dark and light
 npm run screens -- -g "spot/"          # only the screens whose names match
 SCREENS_THEME=dark npm run screens     # one theme
+SCREENS_SIZES=small,tablet,wide npm run screens  # other widths: 320, 820, 1920
 npm run screens -- --report            # the report again, from the last run
 ```
 
@@ -40,7 +41,9 @@ picture, or `sweep(slider, "name")` for a slider.
 `.screens/report.json` holds, for each one, the accessibility faults found
 (axe, WCAG 2.2 AA), the font sizes in use, the controls under 24 and 44
 pixels, how far the page scrolls sideways, and anything still loading when
-the picture was taken.
+the picture was taken. `cut` lists words their own box cuts off, and `covered`
+the words and controls with something else drawn over them. Faces in a stack
+and whatever an open menu lies over are in `covered` too, and are meant.
 
 ## What is not real in them
 

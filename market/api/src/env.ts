@@ -20,7 +20,7 @@ const EFFORTS: readonly CompanionEffort[] = [
  * is "1" (FEATURE_GUST, FEATURE_MARKET, FEATURE_COMMUNITY); the website has
  * the same switches at build time (VITE_FEATURE_*, shared/web/features.ts).
  * FEATURE_ALERTS is the app's star-condition alerts (alerts/README.md);
- * FEATURE_COMMENTS the comments on the spot pages (comments/api);
+ * FEATURE_COMMENTS the comments (comments/api);
  * FEATURE_LOST_FOUND lost and found (lostfound/api); FEATURE_SESSIONS the
  * sessions riders save, their profiles and the leaderboards (sessions/api); FEATURE_EVENTS events on
  * the map (events/api).

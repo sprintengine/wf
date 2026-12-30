@@ -36,7 +36,7 @@ export interface EmptyProps {
   /** A whole page with no margin of its own: the picture runs edge to edge. */
   wide?: boolean;
   className?: string;
-  /** What to do about it, in a sentence. */
+  /** Only what the title and the buttons cannot say: why, in a line. */
   children?: ReactNode;
   /** Something worth opening instead: spots with stars, threads with replies. */
   instead?: ReactNode;

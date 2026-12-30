@@ -30,6 +30,8 @@ export { Count, type CountProps } from "./Count";
 export { Dialog, type DialogProps } from "./Dialog";
 export { Empty, type EmptyProps } from "./Empty";
 export { SeaScene } from "./SeaScene";
+export { Excerpt, type ExcerptProps } from "./Excerpt";
+export { FadeText, type FadeTextProps } from "./FadeText";
 export { Field, type FieldProps } from "./Field";
 export {
   FileButton,
@@ -37,6 +39,7 @@ export {
   type FileButtonProps,
   type FileTileProps,
 } from "./FileButton";
+export { Force5, type Force5Props } from "./Force5";
 export { Heading, headingStyles, type HeadingProps } from "./Heading";
 export { Figure, type FigureProps } from "./Figure";
 export { InfoButton, type InfoButtonProps } from "./InfoButton";

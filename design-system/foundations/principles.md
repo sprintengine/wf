@@ -35,9 +35,9 @@ rider has chosen light (or their device's setting); `shared/web/theme.ts` sets
 
 - **Inter** (`sem.font.family.body`) sets every heading, label, figure and
   sentence. Figures are tabular.
-- **Fraunces** (`sem.font.family.display`) is for two things only: the
-  [wordmark](../components/wordmark/component.md), and a spot's name as the
-  title of that spot's own page. Never a heading, a name in a list, a popup or
+- **Fraunces** (`sem.font.family.display`) is for three things only: the
+  [wordmark](../components/wordmark/component.md), the Force 5 lettering
+  (`ui/Force5.tsx`), and a spot's name as the title of that spot's own page. Never a heading, a name in a list, a popup or
   the dock, a figure, or a demo's head.
 - **Sentence case everywhere.** No capitals for labels, no letter-spaced
   eyebrows, no small caps. A name keeps its own spelling (HARMONIE, ECMWF,
@@ -51,6 +51,20 @@ rider has chosen light (or their device's setting); `shared/web/theme.ts` sets
   `sem.color.ink-muted`, over or beside what it names.
 - A field on a coarse pointer is `sem.font.size.input` (16px), so a phone does
   not zoom.
+
+## Words that do not fit, and states
+
+- **Nothing ends in three dots.** Words wrap and their box grows. A line that
+  cannot grow fades out at its end and runs across under the pointer
+  (`ui/FadeText.tsx`); on a touch screen, and for a reader who asks for less
+  motion, it wraps. The start of a longer message fades on its last words.
+- **No status dots.** A state is a word, in a filled tag or by weight, or a
+  filled control. Never a small coloured dot.
+- **Nothing is explained that shows for itself.** No line under a label,
+  heading or empty list that says it again. Keep only who sees something, what
+  cannot be undone, why something failed, and what law, licence or safety asks.
+- **Every width**, from a 320px phone to a 1920px monitor: nothing over
+  anything else, nothing cut off, no sideways scroll.
 
 ## Structure: space and soft cards
 

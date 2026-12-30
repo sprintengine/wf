@@ -33,7 +33,9 @@
 /* In dark the lift barely shows on the dimmed page: a faint edge as well (the
  * product's `dark:ring-1 ring-line`). */
 [data-mode="dark"] .wf-dialog {
-  box-shadow: var(--sem-shadow-sheet), 0 0 0 var(--sem-rule-hairline) var(--sem-color-line);
+  box-shadow:
+    var(--sem-shadow-sheet),
+    0 0 0 var(--sem-rule-hairline) var(--sem-color-line);
 }
 
 .wf-dialog[open],
@@ -44,6 +46,10 @@
 
 .wf-dialog--wide {
   max-width: var(--sem-container-dialog-wide);
+}
+
+.wf-dialog--picture {
+  max-width: var(--sem-container-dialog-picture);
 }
 
 /* The page behind, blurred under a wash. */
@@ -143,7 +149,8 @@
     display: block;
   }
   .wf-dialog .wf-dialog__head {
-    padding: var(--sem-space-x2-5) var(--sem-space-x3) var(--sem-space-x2-5) var(--sem-space-x5);
+    padding: var(--sem-space-x2-5) var(--sem-space-x3) var(--sem-space-x2-5)
+      var(--sem-space-x5);
   }
   .wf-dialog .wf-dialog__body {
     padding: var(--sem-space-x2) var(--sem-space-x5) var(--sem-space-x5);
@@ -167,7 +174,8 @@
   display: block;
 }
 .wf-dialog--sheet .wf-dialog__head {
-  padding: var(--sem-space-x2-5) var(--sem-space-x3) var(--sem-space-x2-5) var(--sem-space-x5);
+  padding: var(--sem-space-x2-5) var(--sem-space-x3) var(--sem-space-x2-5)
+    var(--sem-space-x5);
 }
 .wf-dialog--sheet .wf-dialog__body {
   padding: var(--sem-space-x2) var(--sem-space-x5) var(--sem-space-x5);

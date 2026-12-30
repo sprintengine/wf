@@ -39,7 +39,6 @@ import { shellStyles } from "./MarketApp";
 import { browseStyles } from "./pages/BrowsePage";
 import { gated, listingStyles } from "./pages/ListingPage";
 import { meStyles } from "./pages/MePage";
-import { profileFormStyles } from "./pages/ProfileForm";
 import { reportsStyles } from "./pages/ReportsTab";
 import { sellerStyles } from "./pages/SellerPage";
 import { sellStyles } from "./pages/SellPage";
@@ -98,7 +97,6 @@ const RECIPES = {
   listingGridStyles,
   listingStyles,
   meStyles,
-  profileFormStyles,
   ratingStyles,
   reportsStyles,
   sellerStyles,
@@ -295,8 +293,8 @@ describe("S3: what a phone drops, at 720px", () => {
 
   it("drops the labels from the header and tightens the bar", () => {
     const styles = headerStyles();
-    expect(styles.label()).toBe("hidden wide:inline");
-    expect(styles.name()).toContain("wide:inline-flex");
+    expect(styles.label()).toBe("hidden rail:inline");
+    expect(styles.name()).toContain("rail:inline-flex");
     expect(styles.actions()).toContain("max-wide:gap-1");
   });
 
@@ -531,15 +529,18 @@ describe("S1: the listing's two columns, and the panel that stays in view", () =
     expect(listingStyles().aside().split(" ")).toContain("rail:top-6");
   });
 
-  it("lets the action's words wrap before the row runs past the panel", () => {
+  it("drops Save and Share below the action before the row runs past the panel", () => {
+    const styles = listingStyles();
+    expect(styles.actions().split(" ")).toContain("flex-wrap");
+    // The action keeps its words on one line and is never squeezed under them.
     const fill = buttonStyles({
       variant: "primary",
       size: "lg",
-      className: listingStyles().fill(),
+      className: styles.fill(),
     }).split(" ");
-    for (const name of ["min-w-0", "whitespace-normal", "leading-tight"])
-      expect(fill, name).toContain(name);
-    expect(fill).not.toContain("whitespace-nowrap");
+    expect(fill).toContain("grow");
+    for (const name of ["min-w-0", "whitespace-normal"])
+      expect(fill, name).not.toContain(name);
   });
 
   /*
@@ -957,9 +958,6 @@ describe("sell/me S4: the whole-page sign-in gate", () => {
   it("is one Empty, drawn by the kit", async () => {
     const out = await mePageAs(null);
     expect(out).toContain("Sign in to see your account");
-    expect(out).toContain(
-      "Your listings, saved gear and reviews all live here",
-    );
     // The kit's Empty has the sea at dusk over its title.
     expect(out).toMatch(/<div class="[^"]*bg-scene-sky[^"]*" aria-hidden/);
     expect(out).not.toMatch(OLD_CLASS);

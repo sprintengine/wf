@@ -287,6 +287,7 @@
   --sem-font-size-headline: var(--ref-font-size-44);
   --sem-font-size-reading: var(--ref-font-size-48);
   --sem-font-size-wordmark: 23px;
+  --sem-font-size-force5: 1.12em;
   --sem-font-size-wordmark-sm: 21px;
   --sem-font-line-eyebrow: var(--ref-font-line-130);
   --sem-font-line-caption: var(--ref-font-line-140);
@@ -303,6 +304,7 @@
   --sem-font-line-normal: var(--ref-font-line-145);
   --sem-font-line-loose: var(--ref-font-line-175);
   --sem-font-line-wordmark: 1;
+  --sem-font-line-force5: 1;
   --sem-font-line-wordmark-sm: 1;
   --sem-font-tracking-eyebrow: var(--ref-font-tracking-zero);
   --sem-font-tracking-label: var(--ref-font-tracking-zero);
@@ -323,6 +325,7 @@
   --sem-space-x8: 32px;
   --sem-space-x10: 40px;
   --sem-space-x14: 56px;
+  --sem-size-force5: 0.716em;
   --sem-size-control-sm: 32px;
   --sem-size-control-md: var(--ref-size-40);
   --sem-size-control-lg: 48px;
@@ -349,6 +352,7 @@
   --sem-blur-scrim: var(--ref-blur-6);
   --sem-container-dialog: 420px;
   --sem-container-dialog-wide: 640px;
+  --sem-container-dialog-picture: 1080px;
   --sem-container-reading: 44ch;
   --sem-container-measure: 68ch;
   --sem-container-page: 1200px;

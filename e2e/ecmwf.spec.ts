@@ -140,6 +140,27 @@ test("an unavailable or mislabelled ECMWF snapshot leaves the map as it was", as
   await closeSettings(page);
 });
 
+test("the Spot finder's map draws ECMWF whatever model the rider's stars use", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      "force5.prefs.v1",
+      JSON.stringify({ rider: { starsFrom: { model: "gfs" } } }),
+    ),
+  );
+  const tiles = new Set<string>();
+  page.on("request", (request) => {
+    const found = /\/weather\/([a-z-]+?)-\d{10}-[^/]+\/t\//.exec(request.url());
+    if (found) tiles.add(found[1]);
+  });
+  await page.goto("/");
+  await expect(page.locator("[data-legend-source]")).toHaveText("ECMWF", {
+    timeout: 30000,
+  });
+  await expect.poll(() => [...tiles]).toEqual(["ecmwf"]);
+});
+
 test("the chart pans out over the Atlantic as far as ECMWF reaches, and a smaller model there draws nothing, without failing", async ({
   page,
 }) => {
@@ -165,19 +186,17 @@ test("the chart pans out over the Atlantic as far as ECMWF reaches, and a smalle
     await page.keyboard.press("ArrowLeft");
     await page.waitForTimeout(150);
   }
-  // The chart pans well out past 18° W, where it used to stop: ECMWF's box
-  // reaches 30° W. The centre the chart keeps for the spot finder says where
-  // it stands (src/lastView.ts). Zoomed all the way out the chart is about
-  // 32° of longitude across at this width, so the centre goes no further
-  // west than about 14° W, with 30° W at the chart's edge; stopped at 18° W,
-  // it went no further than about 2° W.
+  // The chart pans out over the open ocean: ECMWF's box reaches 80° W. The
+  // centre the chart keeps for the spot finder says where it stands
+  // (src/lastView.ts). Its edge used to stop at 30° W, and its centre at
+  // about 14° W.
   const centreLon = () =>
     page.evaluate(
       () =>
         JSON.parse(localStorage.getItem("wingfoil.map.centre.v1") ?? "{}")
           .lon as number,
     );
-  await expect.poll(centreLon, { timeout: 10000 }).toBeLessThan(-12);
+  await expect.poll(centreLon, { timeout: 10000 }).toBeLessThan(-25);
   await expect(page.locator(".frame-status.is-error")).toHaveCount(0);
   // HARMONIE out here: its box is behind the view, so it draws nothing in
   // most of it, and says nothing is wrong.
@@ -185,5 +204,5 @@ test("the chart pans out over the Atlantic as far as ECMWF reaches, and a smalle
   await expect(page.locator(".map-model")).toContainText("HARMONIE");
   await page.waitForTimeout(1500);
   await expect(page.locator(".frame-status.is-error")).toHaveCount(0);
-  expect(await centreLon()).toBeLessThan(-12);
+  expect(await centreLon()).toBeLessThan(-25);
 });

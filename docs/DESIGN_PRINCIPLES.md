@@ -129,8 +129,8 @@ or a gradient.
 
 **Type.** Two faces under three names: `font-body` Inter for everything,
 headings included; `font-mono`, Inter too, for figures and small labels at
-even width; `font-display` Fraunces for the wordmark and a spot's name as the
-title of its own page, and nothing else. Every word is in sentence case;
+even width; `font-display` Fraunces for the wordmark, the Force 5 lettering and
+a spot's name as the title of its own page, and nothing else. Every word is in sentence case;
 nothing is set in capitals with its letters spaced. Named steps from 11px to
 48px: `caption` 11, `eyebrow` and `label` 12, `body` 13, `prose` 15, `input`
 16, `lead` 19, `figure` 19, `big` 40 (32 on a phone), `reading` 48.
@@ -202,6 +202,36 @@ for less motion (`motion-reduce:`, or `prefers-reduced-motion` in the theme's
 utilities), and the scrim's blur goes solid for one who asks for less
 transparency.
 
+**Words that do not fit.** Words are never cut off with three dots. A name, a
+place or a sentence wraps, and its box grows. Where a line cannot grow (a row
+of a side list, a podium's step, a chip), it is a `FadeText`: it fades out at
+its end, and runs across to show the rest while the pointer is over it or over
+the link or button it is in, and while the keyboard is on that. A finger cannot
+hover, and some readers ask for less motion: for both, a `FadeText` wraps and
+hides nothing. The start of something longer, whose whole is a press away (a
+message under its thread's title), is an `Excerpt`: it wraps, and only its last
+words fade. `npm run ui:lint` refuses `truncate`, `line-clamp-*` and
+`text-overflow: ellipsis`.
+
+**No status dots.** A state is said in words, with weight or a filled tag
+behind them ("New", "2 new", "Reported"), or by the control itself being
+filled. Never a small coloured dot: not for unread, not for a filter in use,
+not for live, not for a step reached. A place's bead on the map and the unlit
+places of the stars are not states, and stay.
+
+**Nothing is explained that shows for itself.** A heading, a label and a button
+say what a thing is, and nothing under them says it again: no line about what a
+page is for, how a control works, where a thing will turn up, or how a picture
+was made. An empty list is its title and its button. What stays is what a
+person cannot see and would want to know first, in one short line: who will see
+something, what cannot be undone, why something failed, and what the law, a
+licence or safety asks for, in the quietest place that works.
+
+**Every width.** A screen is looked at on a small phone (320px), a phone (390),
+a tablet (820), a laptop (1440) and a wide monitor (1920). At each, nothing
+lies over anything else, nothing is cut off, and the page does not scroll
+sideways.
+
 **Hover** is for a mouse. `hover:` only applies under
 `(hover: hover) and (pointer: fine)`, so a finger's tap never leaves a control
 inked; a hover in plain CSS goes inside the same `@media` (the map's
@@ -227,6 +257,12 @@ stylesheets do, and `tests/ui-theme.test.ts` checks them).
 - Don't write a verdict or advice on the chart, the dock, the finder or the
   spot page. Highlight the hours that matter and say what the figures are; the
   rider reads them.
+- Don't cut words off with three dots. Let them wrap, or use `FadeText` or
+  `Excerpt`.
+- Don't mark a state with a dot. Say it in words.
+- Don't explain. If a label needs a line under it, change the label.
+- Don't outline a thing to say that it is chosen. Fill it a step lighter.
+- Don't clip a small chart to a card's edge. Show the figure.
 - Don't restyle a focus ring.
 - Don't let colour be the only carrier of a state. Status says the status in
   words (a notice says its level); markers carry kind as shape; a pressed
@@ -1214,9 +1250,9 @@ a rider who picks it finds it there next time.
 
 **2026-12-28 — A name is never cut off with three dots.** The owner: "really
 annoying". A spot's, a listing's or a thread's name goes on to a second line,
-and its card grows. So do the county, the station and the town beside it. Only
-the opening words of a message, on the way to the whole of it, end in dots,
-after two or three lines. The weather warning's one line keeps its own ruling (#220).
+and its card grows. So do the county, the station and the town beside it. (The opening words of a
+message, and the weather warning's one line, fade since the ruling of
+2026-12-30 below.)
 
 **2026-12-28 — The spot page says no depth at the launch.** The owner: "I just
 want rid of this launch stuff". The tide's height stays, in the table and on
@@ -1726,9 +1762,10 @@ to keep it in view, and the picture's loupe reads it. An hour chosen anywhere
 else (the pointer on a graph, a held hour, a day card, Now) moves the slider
 to it, gliding there when it is far. The day cards are smaller to stay
 pinned: the name, then the best stars and the wind's range on one line (the
-stars alone on a phone), then the day's curve along the foot. The card of
+stars alone on a phone), then the day's curve along the foot (gone since 2026-12-30). The card of
 the day the chosen hour falls in is filled in ink, replacing the capsule on
-its name of 2026-11-09; the outline round the days the graph shows stays.
+its name of 2026-11-09; the outline round the days the graph shows stayed
+until 2026-12-30.
 The graphs' day names hold under the pinned bar, and what the page scrolls
 into view lands under it.
 
@@ -2444,9 +2481,9 @@ wind along it; the full chart keeps its strip (`src/TimeStrip.tsx`).
 they did", and it "needs to use the same components" as the events. A rider can
 put a session on the map for 24 hours. Their letter, on their colour, is one of
 the things at the nearest spot: tucked behind its pill, and a row of the list it
-opens to. Pressed, the map goes to the route, drawn in its speeds, and a card
-says how long they were on the water, how far they went and how fast. No route
-is drawn until then.
+opens to. Pressed, a page of its own has the route, drawn in its speeds, and says
+how long they were on the water, how far they went and how fast. No route is on
+the map.
 
 - **The start and the finish are always cut off.** The least is 200 m, and the
   rider can choose more. They see exactly the line everyone will see before
@@ -2466,13 +2503,20 @@ map the same way.
 - **Only on the Spot Finder's map.** The owner: "we don't want these to appear on
   the chart. The chart is for, just the data." The same goes for shared sessions
   and for lost and found: nothing riders put on the map is on the full chart,
-  and a link to one opens the Spot Finder's map on it.
+  and a link to one opens its own page.
 - **One round button on that map** (the calendar) shows or hides events, shared
   sessions and lost and found, and adds one.
-- **Nobody is named.** A card says the brand or club and how many are going,
+- **Nobody is named.** The page says the brand or club and how many are going,
   never who.
-- **One card at a time.** An event's and a session's open in the same place, so
-  opening one closes the other.
+- **A small row on the map, and a page of its own.** The owner: "We don't want
+  these big cards on the screen", "if you click on it, it should bring you to a
+  new page". The row that comes out of the spot is all the map says of an event,
+  a shared session or something lost or found. Pressed, its page opens, and the
+  way back is the same place on the map. A link shared to one is that page.
+- **Its photos are on its page.** Whoever is going, and its organiser, can add
+  ten each, at the end of the squares. One pressed opens large, to swipe
+  through. Whoever added a photo, or the organiser, can remove it. Once the day
+  has passed the button says "I was there".
 
 **2026-12-30 — A rider has a dashboard, trophies and a place on the
 leaderboards.** The owner: "each user should have like a dashboard", with
@@ -2494,6 +2538,16 @@ A session is now kept until its rider deletes it. /dashboard has their own,
 - **The figures come first, and large.** The bars by month and the routes are
   what is under them.
 
+**2026-12-30 — The Spot finder's map is the whole Atlantic.** The owner: "I just
+don't like that there's just a wee small square box cut around Ireland and you
+can't see further out into the Atlantic". The finder's map draws ECMWF, from
+the American coast to the Baltic, and pans and zooms out over all of it with no
+edge to the colour. It opens on the spots, as before. A spot's own wind and
+stars stay the rider's model's (HARMONIE, then ECMWF), so the colour and a pill
+over it can differ: the legend says "ECMWF" over its ramp, the one source a
+legend names, and About the map says to go by the spot's number. This replaces
+the rulings that the finder's map draws the rider's model.
+
 **2026-12-30 — A recorded ride is an activity.** The owner: "let's call it
 activity". Every page, message and button says activity, never session or run.
 The code, the address of the API and the tables keep the name session. A
@@ -2506,3 +2560,37 @@ swell. After the sixth day the forecast steps six hours at a time and is a
 rougher guide, so the line under the day says "less certain", with the date, as
 the weekdays come round again. A run of good hours ends with the light, never
 at the forecast's next step in the night.
+
+**2026-12-30 — Words fade at the end and run across, and there are no status
+dots.** The owner, of sentences "chopped off with 3 dots": "text kind of fades
+out, and then if you hover over it, it scrolls across. That's a good pattern."
+And: "I also don't want any status dots anywhere." The rules are "Words that do
+not fit" and "No status dots" above.
+
+- **On a touch screen, and for a reader who asks for less motion, the words
+  wrap.** There is no hover to reveal them with, and a line that moves by
+  itself is a distraction, so nothing is hidden in the first place.
+- **The line waits a moment, then moves at a pace it can be read at,** and goes
+  back when the pointer leaves.
+- **Gone with the dots:** the one on an unread thread and an unread
+  notification (it says "New"), the one on the Spot finder's filter (the button
+  is filled), the tour's row of them (it says "Step 2 of 5" already), and the
+  one before a card's measured wind (it says "Now").
+
+**2026-12-30 — No explanations, and the spot page's days are plain cards.** The
+owner, of three lines under a picture: "We don't need all this text." The rule
+is "Nothing is explained that shows for itself" above, and the community, the
+marketplace and lost and found lost theirs. Of the days on the spot page: "This
+border around these days looks" bad, and "what are these knobs coming up?" The
+outline round the days that the graph shows is gone (2026-11-09), and so are
+the bars of wind along each card's foot, whose tops were all that showed. A
+phone's card gives the wind's range in their place. The day being read is
+filled a step lighter, and so is a chosen trophy on the leaderboards.
+
+**2026-12-30 — Force 5 has its own lettering.** The owner: "the pink five", and
+"the rest of the font should be the same font that we have our wingfoil logo
+in". So the name is the wordmark's sister (`Force5`), in the list of models too,
+where a name was only ever in Inter. The wind is in the 5 alone, whose top is
+drawn out like a flag. An F made of a weather chart's feathers was tried and
+dropped: its third arm read as a mistake. Over the webcam it is the F and the 5,
+and the word after it is "model", not "simulation".

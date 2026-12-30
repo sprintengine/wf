@@ -1,6 +1,6 @@
 import { test } from "@playwright/test";
 import { SCREENS } from "./catalogue";
-import { SIZES, withRig, type Size, type Theme } from "./rig";
+import { TAKEN, withRig, type Theme } from "./rig";
 import { readWorld } from "./world";
 
 /**
@@ -15,7 +15,10 @@ const themes = (["dark", "light"] as Theme[]).filter(
 );
 
 for (const screen of SCREENS)
-  for (const size of (screen.sizes ?? Object.keys(SIZES)) as Size[])
+  for (const size of TAKEN.filter(
+    (size) =>
+      !screen.sizes || screen.sizes.includes(size === "small" ? "phone" : size),
+  ))
     for (const theme of themes)
       test(`${screen.section}/${screen.id} ${size} ${theme}`, async ({
         browser,

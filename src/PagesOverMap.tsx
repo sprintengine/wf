@@ -1,7 +1,8 @@
 /**
- * The map, with the AI page, "How the stars work", the spot pages and the
- * information pages (privacy, terms, support) opened over it rather than in
- * its place.
+ * The map, with the AI page, "How the stars work", the spot pages, the
+ * information pages (privacy, terms, support) and the page of each thing riders
+ * put on the map (an event, a shared session, something lost or found) opened
+ * over it rather than in its place.
  *
  * Each of those is a bundle of its own (src/main.tsx), and a link to one used
  * to be a page load: coming back from /ai rebooted the map, its manifests,
@@ -34,13 +35,32 @@ import {
   type MapAsk,
   isAiPath,
   isChartAddress,
+  isEventPath,
   isInfoPath,
+  isLostFoundPath,
+  isSharedSessionPath,
   isSpotPath,
 } from "../force5/src/siteNav";
 
 const AiApp = React.lazy(() => import("../ai/web/AiApp"));
 const SpotApp = React.lazy(() => import("../spot/web/SpotApp"));
 const InfoApp = React.lazy(() => import("../info/web/InfoApp"));
+const EventPage = React.lazy(() => import("../spot/web/events/EventPage"));
+const SharedSessionPage = React.lazy(
+  () => import("../spot/web/riders/SharedSessionPage"),
+);
+const LostFoundPage = React.lazy(
+  () => import("../spot/web/lostfound/LostFoundPage"),
+);
+
+const OPEN_EVENT = "wingfoil:open";
+/** Said on the window as the last page over the map closes. */
+export const MAP_BACK_EVENT = "wingfoil:back";
+
+/** Opens a page of the site over the map, as a link on the map would. */
+export function openOverMap(href: string): void {
+  window.dispatchEvent(new CustomEvent(OPEN_EVENT, { detail: href }));
+}
 
 /**
  * Said on the window once a page over the map has handed the reader back to
@@ -51,7 +71,12 @@ export const MAP_ASK_EVENT = "wingfoil:ask";
 
 /** The paths drawn over the map when a link from it asks for one. */
 export const isOverPath = (pathname: string) =>
-  isAiPath(pathname) || isSpotPath(pathname) || isInfoPath(pathname);
+  isAiPath(pathname) ||
+  isSpotPath(pathname) ||
+  isInfoPath(pathname) ||
+  isEventPath(pathname) ||
+  isSharedSessionPath(pathname) ||
+  isLostFoundPath(pathname);
 
 /** How many pages over the map this history entry is, 0 for the map itself. */
 const depth = (): number => {
@@ -113,22 +138,29 @@ export default function PagesOverMap({ map }: { map: React.ReactNode }) {
         setOver(null);
       }
     };
+    const open = (url: URL) => {
+      if (!depth()) {
+        mapSearch.current = window.location.search;
+        mapScroll.current = window.scrollY;
+      }
+      // Whatever on the map had focus (the site menu's row) lets go, and the
+      // menu closes behind it as it does when focus leaves.
+      if (document.activeElement instanceof HTMLElement)
+        document.activeElement.blur();
+      window.history.pushState({ overMap: depth() + 1 }, "", url);
+      window.scrollTo(0, 0);
+      setOver(here());
+    };
+    const openAsked = (event: Event) =>
+      open(
+        new URL((event as CustomEvent<string>).detail, window.location.href),
+      );
     const click = (event: MouseEvent) => {
       const url = followedLink(event);
       if (!url) return;
       if (isOverPath(url.pathname)) {
         event.preventDefault();
-        if (!depth()) {
-          mapSearch.current = window.location.search;
-          mapScroll.current = window.scrollY;
-        }
-        // Whatever on the map had focus (the site menu's row) lets go, and the
-        // menu closes behind it as it does when focus leaves.
-        if (document.activeElement instanceof HTMLElement)
-          document.activeElement.blur();
-        window.history.pushState({ overMap: depth() + 1 }, "", url);
-        window.scrollTo(0, 0);
-        setOver(here());
+        open(url);
       } else if (
         over &&
         ((url.pathname === "/" && !url.search) || asksChart(url))
@@ -174,15 +206,23 @@ export default function PagesOverMap({ map }: { map: React.ReactNode }) {
     const pop = () =>
       setOver(isOverPath(window.location.pathname) ? here() : null);
     document.addEventListener("click", click);
+    window.addEventListener(OPEN_EVENT, openAsked);
     window.addEventListener("keydown", escape, true);
     window.addEventListener("popstate", pop);
     return () => {
       document.removeEventListener("click", click);
+      window.removeEventListener(OPEN_EVENT, openAsked);
       window.removeEventListener("keydown", escape, true);
       window.removeEventListener("popstate", pop);
     };
   }, [over]);
 
+  const wasOver = useRef(false);
+  useEffect(() => {
+    if (wasOver.current && !over)
+      window.dispatchEvent(new Event(MAP_BACK_EVENT));
+    wasOver.current = over !== null;
+  }, [over]);
   useEffect(() => {
     const ask = asked.current;
     if (over || !ask) return;
@@ -209,6 +249,12 @@ export default function PagesOverMap({ map }: { map: React.ReactNode }) {
               <AiApp key={over} />
             ) : isInfoPath(path) ? (
               <InfoApp key={over} />
+            ) : isEventPath(path) ? (
+              <EventPage key={over} />
+            ) : isSharedSessionPath(path) ? (
+              <SharedSessionPage key={over} />
+            ) : isLostFoundPath(path) ? (
+              <LostFoundPage key={over} />
             ) : (
               <SpotApp key={over} />
             )}

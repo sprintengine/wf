@@ -28,8 +28,10 @@ RUN = "2026091612"
 # cut-outs NOMADS returns are these blocks of the 1006 × 1006 arctic.9km grid,
 # matched by identical values rather than by re-deriving the coordinates.
 CUT_OUTS = {(-10.820228, 50.542584, 56, 72): (409, 18),
-            (-11.742405, 49.371878, 75, 100): (398, 4)}
-BLOCK = (-11.742405, 49.371878, 75, 100)  # Covers the published display grid.
+            (-11.742405, 49.371878, 75, 100): (398, 4),
+            # Britain and Ireland, 30 December 2026: its south side is the whole grid's edge.
+            (-13.825362, 48.76152, 168, 176): (378, 0)}
+BLOCK = (-13.825362, 48.76152, 168, 176)  # Covers the published display grid.
 SPOTS = [{"id": "brandon", "name": "Brandon Bay", "lat": 52.276, "lon": -10.024},
          {"id": "dollymount", "name": "Dollymount", "lat": 53.365, "lon": -6.135}]
 
@@ -125,7 +127,7 @@ class GfsWaveTests(unittest.TestCase):
     def test_corners_off_the_lattice_or_outside_the_grid_are_refused(self):
         lon, lat, nx, ny = BLOCK
         for arguments in [(lon, lat + 0.04, nx, ny), (lon + 0.06, lat, nx, ny),
-                          (lon, lat, 1006, ny), (lon, lat, nx, 1006)]:
+                          (lon, lat, 1007, ny), (lon, lat, nx, 1007)]:
             with self.subTest(arguments=arguments), self.assertRaises(ValueError):
                 block_origin(*arguments)
 
@@ -149,7 +151,7 @@ class GfsWaveTests(unittest.TestCase):
             self.assertEqual(layout["corners"][0][cell], iy * nx + ix)
             self.assertAlmostEqual(layout["weights"][3][cell], (gx - ix) * (gy - iy), places=9)
         self.assertEqual(len(fields["swh"]), GRID["width"] * GRID["height"])
-        self.assertEqual(GRID["width"] * GRID["height"], 121 * 101)
+        self.assertEqual(GRID["width"] * GRID["height"], 261 * 221)
 
     def test_a_block_that_misses_the_display_grid_is_refused(self):
         with self.assertRaises(ValueError) as caught:
@@ -242,7 +244,7 @@ class GfsWaveTests(unittest.TestCase):
 
     def test_decode_rejects_a_field_with_no_water_at_all(self):
         with self.assertRaises(ValueError):
-            decode(self.grib(land_rows=100), RUN, 6, SPOTS)
+            decode(self.grib(land_rows=BLOCK[3]), RUN, 6, SPOTS)
 
     def test_metadata_validation_rejects_wrong_parameter_level_and_time(self):
         validate_metadata(self.metadata, "swh", RUN, 6)
@@ -265,7 +267,7 @@ class GfsWaveTests(unittest.TestCase):
                          "var_HTSGW=on", "var_PERPW=on", "var_DIRPW=on", "var_WVHGT=on",
                          "var_WVPER=on", "var_WVDIR=on", "var_SWELL=on", "var_SWPER=on",
                          "var_SWDIR=on", "lev_surface=on", "lev_1_in_sequence=on",
-                         "leftlon=-12.0", "rightlon=-4.0", "toplat=57.0", "bottomlat=50.0"]:
+                         "leftlon=-14.0", "rightlon=5.0", "toplat=62.5", "bottomlat=49.0"]:
             self.assertIn(fragment, url)
         # Partitions 2 and 3 are not published, so they are not downloaded.
         self.assertNotIn("lev_2_in_sequence", url)

@@ -13,13 +13,13 @@ draws.
 place a design value is written for the site, and `ui/` is the kit. The
 bundle restates both:
 
-| Product | Bundle |
-| --- | --- |
-| `--color-ink-muted` in `ui/theme.css` | `sem.color.ink-muted` in `foundations/tokens.tokens.json`, emitted as `--sem-color-ink-muted` |
-| `--color-accent`, `-hover`, `-ink` | `sem.color.accent.primary`, `.hover`, `.ink` |
-| `--text-lead`, `--text-lead--line-height`, `--font-weight`, `--letter-spacing` | `sem.font.size.lead`, `sem.font.line.lead`, `sem.font.weight.lead`, `sem.font.tracking.lead` |
-| `--spacing` (4px), `p-5` | `sem.space.step`, `sem.space.x5` |
-| `ui/Button.tsx` (`buttonStyles`) | `components/button/` (`component.css`, `.html`, `.md`) |
+| Product                                                                        | Bundle                                                                                        |
+| ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| `--color-ink-muted` in `ui/theme.css`                                          | `sem.color.ink-muted` in `foundations/tokens.tokens.json`, emitted as `--sem-color-ink-muted` |
+| `--color-accent`, `-hover`, `-ink`                                             | `sem.color.accent.primary`, `.hover`, `.ink`                                                  |
+| `--text-lead`, `--text-lead--line-height`, `--font-weight`, `--letter-spacing` | `sem.font.size.lead`, `sem.font.line.lead`, `sem.font.weight.lead`, `sem.font.tracking.lead`  |
+| `--spacing` (4px), `p-5`                                                       | `sem.space.step`, `sem.space.x5`                                                              |
+| `ui/Button.tsx` (`buttonStyles`)                                               | `components/button/` (`component.css`, `.html`, `.md`)                                        |
 
 The full map, theme property to token path, is `MAP` in
 `scripts/lint-design-tokens.mjs`, and that script fails `npm run ui:lint` when
@@ -44,17 +44,17 @@ the tokens. A dark value whose token has no dark mode is a warning.
 The corners and the shadows, as the tokens hold them (light values; the dark
 mode of each shadow is a deeper, plainer black):
 
-| Theme | Bundle | Value | For |
-| --- | --- | --- | --- |
-| `--radius-control` | `sem.radius.control` | 10px | a control that is not a capsule: a field, a tooltip, a key |
-| `--radius-surface` | `sem.radius.surface` | 14px | a card on a page, a box on the chart |
-| `--radius-dialog` | `sem.radius.dialog` | 18px | a sheet: a dialog, the dock, the menu |
-| `--radius-pill`, `--radius-full` | `sem.radius.pill`, `.full` | 9999px | what is pressed: buttons, chips, tags, segmented controls, search fields |
-| `--radius-mark` | `sem.radius.mark` | 5px | the small square of a `NoticeMark` |
-| `--shadow-float` | `sem.shadow.float` | `0 1px 1px #1111141a, 0 3px 6px -2px #1111141f, 0 14px 28px -12px #00000066` | anything on the map, a popover |
-| `--shadow-sheet` | `sem.shadow.sheet` | `0 1px 1px #1111141a, 0 6px 12px -4px #11111424, 0 24px 48px -16px #00000080` | a dialog, the menu |
-| `--shadow-dock` | `sem.shadow.dock` | the sheet's stack with each offset upward | the dock, on the foot of the screen |
-| `--shadow-control` | `sem.shadow.control` | `0 1px 2px #11111433` | the chosen segment, a switch's thumb |
+| Theme                            | Bundle                     | Value                                                                         | For                                                                      |
+| -------------------------------- | -------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `--radius-control`               | `sem.radius.control`       | 10px                                                                          | a control that is not a capsule: a field, a tooltip, a key               |
+| `--radius-surface`               | `sem.radius.surface`       | 14px                                                                          | a card on a page, a box on the chart                                     |
+| `--radius-dialog`                | `sem.radius.dialog`        | 18px                                                                          | a sheet: a dialog, the dock, the menu                                    |
+| `--radius-pill`, `--radius-full` | `sem.radius.pill`, `.full` | 9999px                                                                        | what is pressed: buttons, chips, tags, segmented controls, search fields |
+| `--radius-mark`                  | `sem.radius.mark`          | 5px                                                                           | the small square of a `NoticeMark`                                       |
+| `--shadow-float`                 | `sem.shadow.float`         | `0 1px 1px #1111141a, 0 3px 6px -2px #1111141f, 0 14px 28px -12px #00000066`  | anything on the map, a popover                                           |
+| `--shadow-sheet`                 | `sem.shadow.sheet`         | `0 1px 1px #1111141a, 0 6px 12px -4px #11111424, 0 24px 48px -16px #00000080` | a dialog, the menu                                                       |
+| `--shadow-dock`                  | `sem.shadow.dock`          | the sheet's stack with each offset upward                                     | the dock, on the foot of the screen                                      |
+| `--shadow-control`               | `sem.shadow.control`       | `0 1px 2px #11111433`                                                         | the chosen segment, a switch's thumb                                     |
 
 A card on a page casts no shadow: it is `bg-sunken rounded-surface` and
 nothing else. Inside it, a control's fill is the second grey: controls fill
@@ -81,7 +81,7 @@ The kit's parts are listed in `ui/index.ts`, and BRAND.md says when to use
 each. The bundle has a component folder for most of them, listed under
 `contents.components` in `design-system/design-system.json`, and for the map's
 own hour-cell, shore-compass, spot-light, tide-label and wind-figure. The
-kit's `Disclosure`, `SettingRows`, `ThemeButton`, `RatingTip` and `Pressable`
+kit's `Disclosure`, `FadeText`, `SettingRows`, `ThemeButton`, `RatingTip` and `Pressable`
 have none yet: the kit's own files and the `/ui` gallery are their reference.
 
 ## The rules it enforces in the project

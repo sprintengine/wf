@@ -70,6 +70,13 @@ day. The site itself is still wingfoil.ie.
   not Force 5.
 - Say what it is built from. It never replaces the weather services' names or
   their credits, and it is not said to be more accurate than they are.
+- **Its lettering** is `Force5` (`ui/Force5.tsx`): the wordmark's Fraunces, and
+  the 5 in its magenta italic with its top drawn out like a flag in the wind. It
+  takes the size and the ink of the text it stands in. Use it where the name is
+  a label: the list of models, a phone's Wind heading, the title of the section
+  that explains it. In a sentence, and in a platform's own list, it is plain
+  words. `short` is the F and the 5, for the webcam's label, followed by the
+  word "model".
 - Force 5 is also a wind strength (17 to 21 knots). Never put the name where
   a wind reading goes, or beside one without the word "model".
 
@@ -98,13 +105,13 @@ attribute. Design and check every view in both.
 | `line`                                         | ink at 12%                                         | The hairline between rows inside a card, under the top bar, above a dialog's actions.                                                                                                                                                                                           |
 | `line-strong`, `ink-disabled`                  | `#8b8b94` / `#6b6b74`                              | A disabled icon, a switch's empty track. Strokes only.                                                                                                                                                                                                                          |
 | `accent`, `accent-ink`                         | ink, and the ground on it                          | The one filled button.                                                                                                                                                                                                                                                          |
-| `chart-magenta`, `focus`                       | `#b0186a` / `#ff5aae`                              | The best of something (a five-star hour, the spot in view), a quantity's bar (`wash`), the `.ie` of the wordmark, and the focus ring.                                                                                                                                           |
+| `chart-magenta`, `focus`                       | `#b0186a` / `#ff5aae`                              | The best of something (a five-star hour, the spot in view), a quantity's bar (`wash`), the `.ie` of the wordmark, the 5 of Force 5, and the focus ring.                                                                                                                         |
 | `pen` / `pen-ink`                              | `#d43a2c` / `#ff5b4d`, words `#bf3125` / `#ff7d70` | The red accent: offshore and an `off` tag. `pen` is the mark; words in red take `pen-ink`.                                                                                                                                                                                      |
 | `warn`, `now` / `warn-ground`                  | `#b02a1f` / `#ff6a5e`, on `#fde8e4` / `#3a1e1b`    | Degraded, an error, a field that is wrong, the present instant.                                                                                                                                                                                                                 |
 | `ok`                                           | `#2a7046` / `#4cc27a`                              | One liveness mark.                                                                                                                                                                                                                                                              |
 | `met-yellow`, `met-orange`, `met-red`          | `#f0c419`, `#e67322`, `#c3241c`                    | Met Éireann's warning levels: the square of a notice, nothing else. Do not re-theme.                                                                                                                                                                                            |
 | `wind-k00` … `wind-k65`                        | `PALETTE` in `force5/src/weather.ts`               | Wind speed and nothing else. Do not re-theme.                                                                                                                                                                                                                                   |
-| `buoy` / `buoy-ink`                            | `#e9b200`, on it `#1f1800` (9.1:1), both themes    | A buoy's yellow: a light on the chart, and the wind measured at a weather station or buoy (the Measured wind layer's pills). Words and marks on it take `buoy-ink`. Never text on the ground.                                                                                       |
+| `buoy` / `buoy-ink`                            | `#e9b200`, on it `#1f1800` (9.1:1), both themes    | A buoy's yellow: a light on the chart, and the wind measured at a weather station or buoy (the Measured wind layer's pills). Words and marks on it take `buoy-ink`. Never text on the ground.                                                                                   |
 | `weather-sun`, `-rain`, `-cloud`, `-night`     | sun `#e9b200`, rain `#3a7fb0`                      | The sky's glyphs. Fills and marks, never words.                                                                                                                                                                                                                                 |
 | `stars-1` … `stars-5`                          | pale pink to deep magenta                          | A rider's stars as colour. Never text, never the wind.                                                                                                                                                                                                                          |
 | `sea*`, `land`, `relief`, `depth`, `basemap-*` | per theme                                          | The map itself.                                                                                                                                                                                                                                                                 |
@@ -119,13 +126,13 @@ line drawn in ink, and only where the colour says something.
 
 Two faces, self-hosted from `ui/fonts.css`:
 
-| Class          | Face      | Job                                                                                                                              |
-| -------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `font-body`    | Inter     | Everything: headings, sentences, labels, buttons, fields.                                                                        |
-| `font-mono`    | Inter too | Figures and small labels, its digits at even width. The name is kept for the recipes that ask for it.                            |
-| `font-display` | Fraunces  | The wordmark, and a spot's name as the title of its own page. Nothing else: no heading, no name in a list, no title of a dialog. |
+| Class          | Face      | Job                                                                                                                                                     |
+| -------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `font-body`    | Inter     | Everything: headings, sentences, labels, buttons, fields.                                                                                               |
+| `font-mono`    | Inter too | Figures and small labels, its digits at even width. The name is kept for the recipes that ask for it.                                                   |
+| `font-display` | Fraunces  | The wordmark, the Force 5 lettering, and a spot's name as the title of its own page. Nothing else: no heading, no name in a list, no title of a dialog. |
 
-Beyond the wordmark's ".ie" there is no italic serif, and there is no
+Beyond the wordmark's ".ie" and the 5 of Force 5 there is no italic serif, and there is no
 handwriting face and no monospaced face.
 
 The steps (each a size with its own leading, and its weight where it has
@@ -209,6 +216,12 @@ colour when on (`glow` wind, waves, weather or tide; DESIGN_PRINCIPLES.md,
 2026-11-07 and 2026-11-16). A `Tag` is a word that only describes something
 and cannot be pressed (Offshore, Unsure, now, coming): `tone` neutral, `off`
 (red on its tint), `ok`, or `glass` over a photograph. If it does nothing when pressed, it is a tag.
+
+**Words that do not fit.** `FadeText` is one line that fades out at its end and
+runs across under the pointer; on a touch screen, and for a reader who asks for
+less motion, it wraps. `Excerpt` is the start of something longer: it wraps,
+and its last words fade where there is more. Everything else simply wraps.
+Nothing ends in three dots.
 
 **Segmented and tabs.** `Segmented` picks one of two to five short options,
 all in view, that change what is shown on the spot (a grey well, the chosen
@@ -379,9 +392,11 @@ icons are still cut from `public/favicon.svg` (mobile/scripts/brand-icons.mjs).
 ## Don't
 
 - Don't write a colour, a px or a font name outside `ui/theme.css`.
+- Don't cut words off with three dots, and don't mark a state with a dot.
 - Don't put a second filled button on a view.
 - Don't set a heading, a list's names or a dialog's title in Fraunces, or
-  anything but the wordmark's ".ie" in an italic serif.
+  anything but the wordmark's ".ie" in an italic serif. The Force 5 lettering
+  is the one exception to both.
 - Don't set a label in capitals or space its letters.
 - Don't draw a frame, a double, heavy or ink rule, a sheen or a gradient on a
   page of the app; don't put a hairline between cards or under a heading.

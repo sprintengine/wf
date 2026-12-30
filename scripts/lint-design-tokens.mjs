@@ -186,6 +186,8 @@ const MAP = {
   "--text-reading--line-height": "sem.font.line.reading",
   "--text-wordmark": "sem.font.size.wordmark",
   "--text-wordmark--line-height": "sem.font.line.wordmark",
+  "--text-force5": "sem.font.size.force5",
+  "--text-force5--line-height": "sem.font.line.force5",
   "--text-wordmark-sm": "sem.font.size.wordmark-sm",
   "--text-wordmark-sm--line-height": "sem.font.line.wordmark-sm",
   "--leading-tight": "sem.font.line.tight",
@@ -208,6 +210,7 @@ const MAP = {
   "--blur-scrim": "sem.blur.scrim",
   "--container-dialog": "sem.container.dialog",
   "--container-dialog-wide": "sem.container.dialog-wide",
+  "--container-dialog-picture": "sem.container.dialog-picture",
   "--container-reading": "sem.container.reading",
   "--container-measure": "sem.container.measure",
   "--container-page": "sem.container.page",
@@ -236,6 +239,7 @@ const MAP = {
   "--animate-scrim-in": "sem.animate.scrim-in",
   "--animate-menu-in": "sem.animate.menu-in",
   "--animate-rise": "sem.animate.rise",
+  "--spacing-force5": "sem.size.force5",
   "--spacing-control-sm": "sem.size.control.sm",
   "--spacing-control-md": "sem.size.control.md",
   "--spacing-control-lg": "sem.size.control.lg",
@@ -247,6 +251,11 @@ const MAP = {
 /** Every `--name: value;` in the theme, with whether it sits in a section addition. */
 function themeDeclarations(css) {
   const out = [];
+  // A property registered with @property is a utility's own working value, set
+  // so that it can move: it is no design value, and the bundle has none of it.
+  const working = new Set(
+    [...css.matchAll(/^@property\s+(--[a-z0-9-]+)/gim)].map((m) => m[1]),
+  );
   let section = null;
   // Comments are dropped before a declaration is read, but a banner is noted
   // first: everything after it belongs to that section.
@@ -270,7 +279,7 @@ function themeDeclarations(css) {
       inComment = true;
     }
     const decl = line.match(/^\s*(--[a-z0-9-]+)\s*:\s*(.+?)\s*;\s*$/i);
-    if (!decl || decl[1].endsWith("-*")) return;
+    if (!decl || decl[1].endsWith("-*") || working.has(decl[1])) return;
     out.push({
       name: decl[1],
       value: decl[2],

@@ -1,3 +1,4 @@
+import type { Route } from "@playwright/test";
 import { momentWords } from "../src/stripHours";
 import {
   barWhen,
@@ -574,12 +575,16 @@ test("a missing frame keeps the map on its last good frame and offers a retry", 
 test("a missing snapshot says what a rider can do, and an expired one is labelled", async ({
   page,
 }) => {
-  // The chart on HARMONIE, kept on this device: with its snapshot missing,
-  // and the rider's the same, there is nothing to open on.
+  // The chart on HARMONIE, kept on this device: with its snapshot missing the
+  // map opens on ECMWF, and with ECMWF's missing too there is nothing to open.
   await chartModelStored(page, "harmonie");
+  const missing = { status: 404, body: "Missing" };
   await page.route("**/weather/harmonie.json", (route) =>
-    route.fulfill({ status: 404, body: "Missing" }),
+    route.fulfill(missing),
   );
+  await page.goto("/?map");
+  await expect(page.locator(".map-model")).toContainText("ECMWF");
+  await page.route("**/weather/ecmwf.json", (route) => route.fulfill(missing));
   await page.goto("/?map");
   const failure = page.getByRole("alert");
   await expect(failure).toContainText("We couldn’t load the forecast");
@@ -590,6 +595,7 @@ test("a missing snapshot says what a rider can do, and an expired one is labelle
   // The site menu is still in reach, the way on to the rest of the site.
   await expect(page.getByRole("button", { name: "Site menu" })).toBeVisible();
   await page.unroute("**/weather/harmonie.json");
+  await page.unroute("**/weather/ecmwf.json");
   await page.goto("/?map");
   await expect(page.locator(".map-model")).toHaveText(
     new RegExp(`^${harmonie.modelName}`),
@@ -632,26 +638,42 @@ test("reduced motion keeps the arrows still, and the time keys still work", asyn
   await expect(slider).toHaveValue("1");
 });
 
-test("an unavailable basemap says so, and the scrub bar still moves the time", async ({
-  page,
-}) => {
-  await page.route("https://tiles.openfreemap.org/planet", (route) =>
-    route.fulfill({ status: 503, body: "Unavailable" }),
-  );
-  // A spot in the link: the chart opens on it with no basemap drawn.
-  await page.goto("/?spot=brandon");
-  await expect(page.locator(".map-error")).toBeVisible({ timeout: 30000 });
-  await expect(
-    page.locator(".map-error").getByRole("button", { name: "Try again" }),
-  ).toBeVisible();
-  await expect(page).toHaveURL(/[?&]spot=brandon$/);
-  const slider = timeSlider(page);
-  const start = Number(await slider.inputValue());
-  await slider.focus();
-  await slider.press("ArrowRight");
-  await expect(slider).toHaveValue(String(start + 1));
-  await expect(barWhen(page)).toHaveText(pillTime(sampleStrip[start + 1].time));
-});
+for (const [how, answer] of [
+  [
+    "is down",
+    (route: Route) => route.fulfill({ status: 503, body: "Unavailable" }),
+  ],
+  // Never answered: what a service that hangs looks like.
+  ["hangs", () => {}],
+] as const)
+  test(`the wind, the spots and the scrub bar are there when the basemap ${how}`, async ({
+    page,
+  }) => {
+    await page.route("https://tiles.openfreemap.org/**", answer);
+    // A spot in the link: the chart opens on it with no basemap drawn.
+    await page.goto("/?spot=brandon");
+    await expect(page.locator(".spot-marker")).toHaveCount(149, {
+      timeout: 15000,
+    });
+    await expect(page.locator(".particle-canvas")).toHaveAttribute(
+      "data-wind",
+      /wash|particles/,
+    );
+    await expect(page.locator(".map-loading")).toHaveCount(0);
+    await expect(page.locator(".map-error")).toHaveCount(0);
+    const bare = page.locator(".map-bare");
+    await expect(bare).toBeVisible({ timeout: 15000 });
+    await expect(bare.getByRole("button", { name: "Try again" })).toBeVisible();
+    await expect(page).toHaveURL(/[?&]spot=brandon$/);
+    const slider = timeSlider(page);
+    const start = Number(await slider.inputValue());
+    await slider.focus();
+    await slider.press("ArrowRight");
+    await expect(slider).toHaveValue(String(start + 1));
+    await expect(barWhen(page)).toHaveText(
+      pillTime(sampleStrip[start + 1].time),
+    );
+  });
 
 test("round the chosen spot: a range ring, or a loupe at a true distance, kept as chosen", async ({
   page,

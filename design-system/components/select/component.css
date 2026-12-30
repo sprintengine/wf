@@ -42,7 +42,8 @@
   font-family: var(--sem-font-family-body);
   font-size: var(--sem-font-size-prose);
   font-weight: var(--sem-font-weight-normal);
-  text-overflow: ellipsis;
+  /* A long choice fades before the chevron; the platform's list has it whole. */
+  mask-image: linear-gradient(to left, transparent var(--sem-space-x6), black calc(var(--sem-space-x6) + 2em));
   cursor: pointer;
   appearance: none;
 }

@@ -29,6 +29,7 @@ import {
   BLEND_MODEL,
   STARS_MODELS,
   choiceName,
+  DEFAULT_MODEL,
   chosenModel,
   modelName,
 } from "../../../force5/src/lead";
@@ -49,7 +50,6 @@ import {
   type Units,
   type WaveUnits,
 } from "../../../force5/src/units";
-import { windCss } from "../../../force5/src/windCss";
 import {
   measuredNow,
   pairStation,
@@ -90,6 +90,7 @@ import {
   SettingRows,
   Switch,
 } from "../../../ui";
+import { ModelName } from "../../../shared/web/ModelName";
 import {
   loadPrefs,
   saveSpotReading,
@@ -141,6 +142,8 @@ import {
 } from "../spot";
 import { ShoreWind } from "./ShoreWind";
 import { useSpotPicture } from "../useSpotPicture";
+import { WebcamCard } from "../webcam/WebcamCard";
+import { conditionsAt, litHour, webcamOf } from "../webcam/webcams";
 import { useWidth } from "../useWidth";
 import {
   gustReading,
@@ -193,7 +196,6 @@ import {
 import {
   besideMark,
   dayCard,
-  dayParts,
   rowAt,
   smoothPath,
   standIn,
@@ -239,22 +241,16 @@ const styles = tv({
       "-mx-4 px-4 pt-2 pb-2.5 wide:-mx-6 wide:px-6",
       "sticky top-16 z-panel border-0 border-b border-line bg-ground max-wide:top-14",
     ],
-    // The outline round the days the graph has on screen or the table holds,
-    // laid over the strip and slid along it as they move (`frameDays`).
-    dayWindow:
-      "pointer-events-none absolute top-0 bottom-0 z-1 rounded-surface inset-ring-2 inset-ring-ink-2",
     // A day's card, small enough to stay pinned at the top: its name, its
-    // best stars and its wind's range on one line, and the day's wind in bars.
+    // best stars and its wind's range, on one line where there is room.
     day: [
-      "grid min-w-24 flex-1 shrink-0 content-start gap-1 overflow-hidden rounded-surface bg-sunken on-card px-2 pt-1.5 wide:min-w-36",
+      "grid min-w-24 flex-1 shrink-0 grid-cols-1 content-start justify-stretch gap-1 overflow-hidden rounded-surface bg-sunken on-card px-2.5 py-2 wide:min-w-36",
       "hover:bg-line",
     ],
-    // The day the chosen hour is in, a step lighter inside the outline.
+    // The day the chosen hour is in, a step lighter.
     dayOn: "bg-line",
-    // The wind through the day, a bar for each part of it, in its colour.
-    dayBars: "flex h-4 w-full items-end gap-0.5",
-    dayBar: "min-w-0 flex-1 rounded-t-mark",
-    dayLine: "flex min-w-0 items-center justify-between gap-2",
+    dayLine:
+      "flex min-w-0 items-center justify-between gap-2 max-wide:flex-col max-wide:items-start max-wide:gap-1",
     dayName:
       "justify-self-start font-body text-body font-semibold whitespace-nowrap",
     dayDate: "ml-1 font-normal opacity-70",
@@ -333,7 +329,9 @@ const styles = tv({
     // reads. The same in the graphs and the table.
     weekHead:
       "mt-3 mb-1 flex flex-wrap items-center justify-between gap-x-2.5 gap-y-1",
-    weekTitle: "flex min-w-0 flex-wrap items-baseline gap-x-3",
+    // On a phone the note goes under the title, so the row stays one row.
+    weekTitle:
+      "flex min-w-0 flex-wrap items-baseline gap-x-3 max-wide:flex-1 max-wide:basis-0 max-wide:flex-col",
     weekAside: "ml-auto flex min-w-0 items-center gap-2",
     h3: "m-0 font-body text-lead font-semibold text-ink",
     weekSub: "font-body text-body text-ink-muted",
@@ -388,7 +386,11 @@ const styles = tv({
     // A row's name in the sheet, after the glyph the graph draws for it.
     sheetName: "inline-flex items-center gap-3",
     // The tide switch, small, over the picture's corner.
-    tideSwitch: "absolute top-2 left-2 z-1 overflow-visible shadow-float",
+    // The controls over the picture's top corners, one under the other where
+    // the picture is too narrow for both.
+    corner:
+      "pointer-events-none absolute inset-x-2 top-2 z-1 flex flex-wrap justify-between gap-2 *:pointer-events-auto",
+    cornerSwitch: "overflow-visible shadow-float",
     // A small switch of two short words never scrolls, so it does not clip:
     // clipped, the kit's reach over and under each option on a touch screen
     // was cut back to the well, and a thumb had 32px to hit, not 46.
@@ -581,6 +583,11 @@ export function SpotReport({
   const turns = useMemo(() => tideTurns(forecast), [forecast]);
   const tideAt = useMemo(() => (t: number) => tideHeightAt(turns, t), [turns]);
   const picture = useSpotPicture(spot);
+  const webcam = webcamOf(spot.id);
+  const [cornerView, setCornerView] = useState<"webcam" | "satellite">(
+    "webcam",
+  );
+  const [webcamFailed, setWebcamFailed] = useState(false);
   // The nearest weather station or buoy, whose readings stand beside the
   // forecast: its name and distance go wherever they are shown.
   const obs = useWindObs();
@@ -750,22 +757,6 @@ export function SpotReport({
   // the hour picked in the week, or now.
   const heroAtNow = shown === nowRow;
   const heroAt = heroAtNow || !shown ? now : shown.time;
-  const dayWindow = useRef<HTMLDivElement>(null);
-  // Over the table, the outline is round the days it holds; over the graph,
-  // the graph moves it as it scrolls (`paintDayWindow`).
-  useLayoutEffect(() => {
-    if (view !== "table") return;
-    const frame = () =>
-      frameDays(
-        dayWindow.current,
-        dayStrip.current,
-        dayAt,
-        Math.min(dayAt + TABLE_DAYS, days.length) - 1,
-      );
-    frame();
-    window.addEventListener("resize", frame);
-    return () => window.removeEventListener("resize", frame);
-  }, [view, dayAt, days.length, dayStrip]);
   // The day cards, pinned under the site's bar; what else holds to the top
   // of the screen holds under them.
   const [whenBar, setWhenBar] = useState<HTMLDivElement | null>(null);
@@ -920,10 +911,20 @@ export function SpotReport({
       onChange={(id) => onRider(withRiderModel(rider, id))}
       options={[BLEND_MODEL, ...STARS_MODELS].map((id) => ({
         value: id,
-        label: choiceName(id),
+        label: <ModelName id={id} />,
       }))}
     />
   ) : null;
+  // A phone has no tabs in view, so its Wind heading says whose wind it is.
+  const modelNote =
+    !wide && onRider ? (
+      <>
+        <span className="text-ink">
+          <ModelName id={model} />
+        </span>{" "}
+        model
+      </>
+    ) : null;
   // On a desktop, over each graph: the Wind graph's model tabs and its rows,
   // and the Waves graph's rows. On a phone, one button in the Wind heading
   // opens a sheet with all of them.
@@ -959,6 +960,37 @@ export function SpotReport({
   // The row the cards read: the chosen hour's, or now's.
   const heroRow = shown ?? nowRow;
   const heroIndex = heroRow ? rows.indexOf(heroRow) : -1;
+  // The webcam's hour is the cards', or in the dark the nearest lit one.
+  const webcamIndex = webcam && !webcamFailed ? litHour(rows, heroIndex) : null;
+  const webcamRow = webcamIndex === null ? null : rows[webcamIndex];
+  const webcamConditions =
+    webcam && webcamRow
+      ? conditionsAt(
+          webcam,
+          webcamRow,
+          seaShown?.rows[webcamIndex!] ?? null,
+          rowRain(rain, webcamRow),
+          tideAt,
+        )
+      : null;
+  const webcamDay = webcamRow
+    ? dayNames(dublinDate(webcamRow.time), now)
+    : null;
+  const pictureSwitch = webcamConditions && picture && (
+    <Segmented
+      aria-label="Picture"
+      size="sm"
+      className={s.cornerSwitch()}
+      value={cornerView}
+      onChange={(v) => setCornerView(v)}
+      options={[
+        { value: "webcam", label: "Webcam" },
+        { value: "satellite", label: "Satellite" },
+      ]}
+    />
+  );
+  const webcamShown =
+    webcamConditions !== null && (cornerView === "webcam" || !picture);
   // A day pressed in the strip, or today: the week lets go of a held hour.
   const [backToNow, setBackToNow] = useState(0);
   // A day pressed: the whole page goes to it, at the hour the rider has picked
@@ -1095,17 +1127,14 @@ export function SpotReport({
                       onClick={() => chooseDay(i)}
                     />
                   ))}
-                  <div
-                    ref={dayWindow}
-                    className={s.dayWindow()}
-                    data-day-window
-                    aria-hidden="true"
-                  />
                 </div>
                 <div ref={setArrowsAt} className={s.arrows()} />
               </div>
             </div>
-            <div className={s.hero({ pictured: !!picture })} data-hero>
+            <div
+              className={s.hero({ pictured: !!picture || webcamShown })}
+              data-hero
+            >
               <HourCard
                 row={heroRow}
                 at={heroAt}
@@ -1128,7 +1157,29 @@ export function SpotReport({
                 rain={rain}
                 forecast={forecast}
               />
-              {picture && (
+              {webcamShown && webcam && webcamRow?.hour.wind && (
+                <WebcamCard
+                  webcam={webcam}
+                  conditions={webcamConditions}
+                  wind={{
+                    kn: webcamRow.hour.wind.wind_kn,
+                    gust: webcamRow.hour.wind.gust_kn,
+                    from: webcamRow.hour.wind.direction_deg,
+                  }}
+                  when={
+                    dublinDate(webcamRow.time) === dublinDate(now)
+                      ? clock(webcamRow.time)
+                      : `${webcamDay!.short} ${clock(webcamRow.time)}`
+                  }
+                  day={`${webcamDay!.short} ${webcamDay!.date}, ${clock(webcamRow.time)}`}
+                  onFail={() => setWebcamFailed(true)}
+                >
+                  {pictureSwitch && (
+                    <div className={s.corner()}>{pictureSwitch}</div>
+                  )}
+                </WebcamCard>
+              )}
+              {picture && !webcamShown && (
                 <PhotoLoupe
                   picture={picture}
                   tide={tide}
@@ -1137,17 +1188,20 @@ export function SpotReport({
                   scale={scale}
                   measured={loupeMeasured?.paired.station.id}
                 >
-                  <Segmented
-                    aria-label="Tide in the picture"
-                    size="sm"
-                    className={s.tideSwitch()}
-                    value={tide}
-                    onChange={(t) => setTide(t)}
-                    options={[
-                      { value: "high", label: "High tide" },
-                      { value: "low", label: "Low tide" },
-                    ]}
-                  />
+                  <div className={s.corner()}>
+                    {pictureSwitch}
+                    <Segmented
+                      aria-label="Tide in the picture"
+                      size="sm"
+                      className={s.cornerSwitch()}
+                      value={tide}
+                      onChange={(t) => setTide(t)}
+                      options={[
+                        { value: "high", label: "High tide" },
+                        { value: "low", label: "Low tide" },
+                      ]}
+                    />
+                  </div>
                 </PhotoLoupe>
               )}
             </div>
@@ -1184,10 +1238,10 @@ export function SpotReport({
                 measured={paired}
                 nowMeasured={nowMeasured}
                 strip={dayStrip}
-                dayWindow={dayWindow}
                 arrowsAt={arrowsAt}
                 switcher={viewSwitch}
                 aside={sheetButton}
+                modelNote={modelNote}
                 rowsOn={rowsOn}
                 windTabs={windTabs}
                 waveTabs={waveTabs}
@@ -1197,6 +1251,7 @@ export function SpotReport({
                 forecast={forecast}
                 switcher={viewSwitch}
                 aside={sheetButton}
+                modelNote={modelNote}
                 modelTabs={wide ? modelTabs : null}
                 days={days.slice(dayAt, dayAt + TABLE_DAYS)}
                 pressed={scrollTo}
@@ -1231,6 +1286,9 @@ export function SpotReport({
                           name="Model"
                           value={model}
                           names={MODEL_NAMES}
+                          faces={{
+                            [DEFAULT_MODEL]: <ModelName id={DEFAULT_MODEL} />,
+                          }}
                           onChange={(id) => onRider(withRiderModel(rider, id))}
                         />
                       </SettingRow>
@@ -1285,6 +1343,7 @@ export function SpotReport({
                 {forecast.water_quality.status === "unavailable" &&
                   ", not loading right now"}
                 .{picture && ` ${pictureCredit(picture.attribution)}.`}
+                {webcam?.credits && ` Seabed: ${webcam.credits}.`}
                 {!point &&
                   " History: generated using E.U. Copernicus Marine Service Information."}
               </p>
@@ -1445,27 +1504,6 @@ function useDayInView(dayAt: number | null) {
   return strip;
 }
 
-/**
- * Lays the outline over the strip round the days from `first` to `last`, and
- * says where it stands; null with nothing to lay it over.
- */
-function frameDays(
-  frame: HTMLElement | null,
-  row: HTMLElement | null,
-  first: number,
-  last: number,
-): { from: number; to: number } | null {
-  const tiles = row?.querySelectorAll<HTMLElement>("[data-day-card]");
-  const a = tiles?.[first];
-  const b = tiles?.[last];
-  if (!frame || !a || !b) return null;
-  const from = a.offsetLeft;
-  const to = b.offsetLeft + b.offsetWidth;
-  frame.style.left = `${from}px`;
-  frame.style.width = `${Math.max(0, to - from)}px`;
-  return { from, to };
-}
-
 function DayButton({
   card,
   rated,
@@ -1514,30 +1552,9 @@ function DayButton({
       {name}
       <span className={s.dayLine()}>
         {stars}
-        {/* On a phone a rated day's card has room for its stars alone. */}
-        <span
-          className={s.range({
-            className: rated ? "max-wide:hidden" : undefined,
-          })}
-        >
+        <span className={s.range()}>
           {wind} <span className={s.small()}>{speed.unit}</span>
         </span>
-      </span>
-      <span className={s.dayBars()} aria-hidden="true">
-        {dayParts(card.spark).map((kn, i) => (
-          <span
-            key={i}
-            className={s.dayBar()}
-            style={
-              kn === null
-                ? undefined
-                : {
-                    height: `${Math.min(1, Math.max(kn / 32, 0.12)) * 100}%`,
-                    background: windCss(kn),
-                  }
-            }
-          />
-        ))}
       </span>
     </Pressable>
   );
@@ -1764,7 +1781,7 @@ function WeekHead({
   id: string;
   title: string;
   /** Beside the title, quieter. */
-  note?: string;
+  note?: React.ReactNode;
   className?: string;
   children?: React.ReactNode;
 }) {
@@ -1807,10 +1824,10 @@ function Graph({
   measured = null,
   nowMeasured = null,
   strip,
-  dayWindow,
   arrowsAt,
   switcher,
   aside = null,
+  modelNote = null,
   rowsOn,
   windTabs = null,
   waveTabs = null,
@@ -1867,13 +1884,14 @@ function Graph({
   /** The strip of days, whose days in view the graph marks. */
   strip: React.RefObject<HTMLDivElement | null>;
   /** The outline on that strip round the days in view. */
-  dayWindow: React.RefObject<HTMLDivElement | null>;
   /** Where the arrows go, at the strip's end. */
   arrowsAt: HTMLDivElement | null;
   /** The Graph | Table switch, at the Wind heading's right. */
   switcher: React.ReactNode;
   /** In the Wind heading, before the switch: a phone's Model and rows button. */
   aside?: React.ReactNode;
+  /** The forecast shown, under the Wind heading on a phone. */
+  modelNote?: React.ReactNode;
   /** Which rows the rider has switched on (force5.prefs.v1 `spotRows`). */
   rowsOn: Readonly<Record<SpotRowKey, boolean>>;
   /** Over the Wind graph: the model tabs and its rows' switches. */
@@ -2171,7 +2189,7 @@ function Graph({
     lastLeft.current = next;
     for (const other of scrollers()) other.scrollLeft = next;
     setScrolled(next);
-    paintDayWindow(next);
+    keepStrip(next);
     // A glide still under way goes on from where it has got to.
     const contents = scrollers().flatMap((other) =>
       other.firstElementChild instanceof HTMLElement
@@ -2228,7 +2246,7 @@ function Graph({
       }
     }
     setScrolled(el.scrollLeft);
-    paintDayWindow(el.scrollLeft);
+    keepStrip(el.scrollLeft);
     if (phone) {
       setHover(rowAtX(headAt(el.scrollLeft)));
     } else if (
@@ -2250,30 +2268,29 @@ function Graph({
     }
   };
   /**
-   * Where the days in view stand on the strip: the outline round them, always
-   * whole cards, a sliver of a day at the graph's edge not counted.
+   * The strip follows the graph: the cards of the days in view stay in sight
+   * on it, a sliver of a day at the graph's edge not counted.
    */
-  const paintDayWindow = (left: number) => {
-    const frame = dayWindow.current;
+  const keepStrip = (left: number) => {
     const row = strip.current;
-    if (!frame || !row) return;
+    if (!row) return;
     const showing = days.map(({ midnight }) => {
       const from = X(midnight);
       const to = X(midnight + 24 * HOUR);
       const kept = Math.min(to, left + width) - Math.max(from, left);
       return kept >= Math.min(WHOLE_DAY_PX, to - from - 1);
     });
-    const first = showing.indexOf(true);
-    const last = showing.lastIndexOf(true);
-    const at = frameDays(frame, row, first, last);
-    if (!at) return;
-    // The hours moved past what the strip shows: the strip follows.
-    if (at.from < row.scrollLeft) row.scrollLeft = at.from;
-    else if (at.to > row.scrollLeft + row.clientWidth)
-      row.scrollLeft = at.to - row.clientWidth;
+    const cards = row.querySelectorAll<HTMLElement>("[data-day-card]");
+    const first = cards[showing.indexOf(true)];
+    const last = cards[showing.lastIndexOf(true)];
+    if (!first || !last) return;
+    const to = last.offsetLeft + last.offsetWidth;
+    if (first.offsetLeft < row.scrollLeft) row.scrollLeft = first.offsetLeft;
+    else if (to > row.scrollLeft + row.clientWidth)
+      row.scrollLeft = to - row.clientWidth;
   };
   useEffect(
-    () => paintDayWindow(ref.current?.scrollLeft ?? 0),
+    () => keepStrip(ref.current?.scrollLeft ?? 0),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [px, width, days.length, rows.length, dark],
   );
@@ -3030,7 +3047,7 @@ function Graph({
           arrowsAt,
         )}
       <section aria-labelledby="week-wind" data-week-section="wind">
-        <WeekHead id="week-wind" title="Wind">
+        <WeekHead id="week-wind" title="Wind" note={modelNote}>
           {aside}
           {switcher}
         </WeekHead>
@@ -5124,6 +5141,7 @@ function HourTable({
   facing,
   switcher,
   aside = null,
+  modelNote = null,
   modelTabs = null,
 }: {
   forecast: SpotForecast;
@@ -5145,6 +5163,8 @@ function HourTable({
   switcher: React.ReactNode;
   /** In the Wind heading, before the switch: a phone's Model and rows button. */
   aside?: React.ReactNode;
+  /** The forecast shown, under the Wind heading on a phone. */
+  modelNote?: React.ReactNode;
   /**
    * The model tabs, on a desktop, under the heading: the model moves the
    * table's wind and stars. The rows' switches are the graphs'; the table
@@ -5168,7 +5188,7 @@ function HourTable({
   }, [pressed, pinnedAt]);
   return (
     <section aria-labelledby="week-wind" data-week-section="table">
-      <WeekHead id="week-wind" title="Wind">
+      <WeekHead id="week-wind" title="Wind" note={modelNote}>
         {aside}
         {switcher}
       </WeekHead>

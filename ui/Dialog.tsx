@@ -41,7 +41,10 @@ export const dialogStyles = tv({
     // 0%, and the box has no height of its own, so a browser that resolves
     // the basis to nothing sizes the box round the head and the actions and
     // folds the body to its padding.
-    body: "grid min-h-0 flex-auto content-start gap-4 overflow-y-auto px-6 pt-2 pb-6 text-prose text-ink-2 max-sm:px-5 max-sm:pb-5",
+    // Its rows keep their own height (`auto-rows-max`): a card that clips its
+    // corners would otherwise be squeezed, and its last row cut off, before
+    // the body scrolled.
+    body: "grid min-h-0 flex-auto auto-rows-max content-start gap-4 overflow-y-auto px-6 pt-2 pb-6 text-prose text-ink-2 max-sm:px-5 max-sm:pb-5",
     // A hairline above the actions, and only there.
     actions: [
       "flex shrink-0 flex-wrap items-center justify-end gap-2 border-0 border-t border-line px-6 pt-3.5 pb-4.5",
@@ -52,6 +55,8 @@ export const dialogStyles = tv({
     size: {
       md: { base: "max-w-dialog" },
       wide: { base: "max-w-dialog-wide" },
+      // Round one large picture.
+      picture: { base: "max-w-dialog-picture" },
     },
   },
   defaultVariants: { size: "md" },

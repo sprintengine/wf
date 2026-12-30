@@ -37,10 +37,13 @@ import {
   Count,
   Dialog,
   Empty,
+  Excerpt,
+  FadeText,
   Field,
   Figure,
   FileButton,
   FileTile,
+  Force5,
   Heading,
   InfoButton,
   Link,
@@ -339,6 +342,8 @@ export default function Gallery() {
                 [
                   ["Wordmark", <Wordmark key="w" />],
                   ["Wordmark, lg", <Wordmark key="wl" size="lg" />],
+                  ["Force 5", <Force5 key="f" />],
+                  ["Force 5, short", <Force5 key="fs" short />],
                   [
                     "A spot's name",
                     <span
@@ -815,7 +820,6 @@ export default function Gallery() {
             <Rows>
               <Row
                 inList
-                lead={<span className="size-2.5 rounded-full bg-ok" />}
                 title="HARMONIE"
                 detail="2 km · 2½ days"
                 end={
@@ -829,7 +833,6 @@ export default function Gallery() {
               <Row
                 inList
                 dim
-                lead={<span className="size-2.5 rounded-full bg-line-strong" />}
                 title="UKV"
                 detail="coming"
                 end={
@@ -1176,6 +1179,17 @@ export default function Gallery() {
           title="Cards, figures and the rest"
           why="The soft card and the floating one; who wrote it; how many; where in a list; what is loading; and the chart's own figures."
         >
+          <Spec label="Words that do not fit: point at the line, and an excerpt">
+            <Card className="grid max-w-60 gap-3">
+              <FadeText>
+                Spots and conditions on the west coast in winter
+              </FadeText>
+              <Excerpt
+                max={80}
+                text="Rideable, but mind the mussel beds on the way out, and wait for an hour either side of low water."
+              />
+            </Card>
+          </Spec>
           <Spec label="Card: soft on a page, floating over the map">
             <div className="grid gap-3 wide:grid-cols-2">
               <Card>

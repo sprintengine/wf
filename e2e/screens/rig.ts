@@ -16,12 +16,24 @@ import { OUT, type World } from "./world";
  * scripts/screens.mjs from what this writes.
  */
 
+/** shared/web/riderSync.ts SIGNED_IN_KEY, which a test cannot import: it reads the build. */
+export const SIGNED_IN_KEY = "wingfoil:signed-in";
+
 export const SIZES = {
   desktop: { width: 1440, height: 900 },
   phone: { width: 390, height: 844 },
+  // Asked for with SCREENS_SIZES: the ends, and the middle where layouts turn.
+  small: { width: 320, height: 640 },
+  tablet: { width: 820, height: 1180 },
+  wide: { width: 1920, height: 1080 },
 } as const;
 export type Size = keyof typeof SIZES;
 export type Theme = "dark" | "light";
+/** The sizes a plain run takes; SCREENS_SIZES names others ("small,wide"). */
+export const TAKEN = (process.env.SCREENS_SIZES?.split(",") ?? [
+  "desktop",
+  "phone",
+]) as Size[];
 
 /** Half past one, Irish time, on the sample's day: the hours ahead are lit. */
 export const AFTERNOON = new Date(SAMPLE_CLOCK.getTime() - 7.5 * 3600000);
@@ -77,6 +89,12 @@ export interface Measured {
   /** Those under the 44px the brand asks for on a finger. */
   smallTargets: number;
   targets: number;
+  /** What sticks out past the side of the window, where the page scrolls sideways. */
+  outside: string[];
+  /** Words cut off by their own box, with or without three dots. */
+  cut: string[];
+  /** Pressable things, and words, with something else drawn over their middle. */
+  covered: string[];
 }
 
 export interface Rig {
@@ -84,6 +102,8 @@ export interface Rig {
   size: Size;
   theme: Theme;
   phone: boolean;
+  /** A finger, not a mouse: a phone or a tablet. */
+  touch: boolean;
   world: World;
   /**
    * Take the picture. `full` is the whole page, not only the window;
@@ -211,7 +231,7 @@ const census = (page: Page): Promise<Seen[]> =>
   });
 
 const measure = (page: Page): Promise<Measured> =>
-  page.evaluate(() => {
+  page.evaluate((width) => {
     const sizes: Record<string, number> = {};
     const walker = document.createTreeWalker(
       document.body,
@@ -236,6 +256,82 @@ const measure = (page: Page): Promise<Measured> =>
       const box = el.getBoundingClientRect();
       return el.checkVisibility() && box.width > 1 && box.height > 1;
     });
+    const words = (el: Element) =>
+      (el.getAttribute("aria-label") ?? el.textContent ?? el.tagName)
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 60);
+    const outside =
+      document.documentElement.scrollWidth <= width
+        ? []
+        : [...document.querySelectorAll("body *")]
+            .filter((el) => {
+              const box = el.getBoundingClientRect();
+              if (box.width < 2 || box.right <= width + 1) return false;
+              for (let up = el.parentElement; up; up = up.parentElement)
+                if (
+                  up !== document.body &&
+                  getComputedStyle(up).overflowX !== "visible"
+                )
+                  return false;
+              return el.checkVisibility();
+            })
+            .map((el) => `${el.tagName.toLowerCase()} ${words(el)}`);
+    const cut: string[] = [];
+    const covered: string[] = [];
+    for (const el of document.querySelectorAll<HTMLElement>("body *")) {
+      const own = [...el.childNodes].some(
+        (n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim(),
+      );
+      if (!own && !targets.includes(el)) continue;
+      const box = el.getBoundingClientRect();
+      if (box.width < 2 || box.height < 2) continue;
+      if (!el.checkVisibility({ opacityProperty: true })) continue;
+      const style = getComputedStyle(el);
+      if (
+        own &&
+        style.overflowX !== "visible" &&
+        !["auto", "scroll"].includes(style.overflowX) &&
+        style.display !== "inline" &&
+        el.scrollWidth > el.clientWidth + 1 &&
+        !el.closest(".fade-text")
+      )
+        cut.push(words(el));
+      // Past the edge of a box that hides what overflows it.
+      for (let up = el.parentElement; own && up; up = up.parentElement) {
+        const held = getComputedStyle(up);
+        if (/auto|scroll/.test(held.overflowX + held.overflowY)) break;
+        if (held.overflowX === "visible") continue;
+        const edge = up.getBoundingClientRect();
+        if (box.right > edge.right + 2 || box.left < edge.left - 2)
+          cut.push(words(el));
+        break;
+      }
+      if (style.pointerEvents === "none") continue;
+      if (el.closest("svg, .maplibregl-map, [inert]")) continue;
+      const y = box.top + box.height / 2;
+      for (const part of [0.1, 0.5, 0.9]) {
+        const x = box.left + box.width * part;
+        if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue;
+        const over = document.elementFromPoint(x, y);
+        if (!over || el.contains(over) || over.contains(el)) continue;
+        // Under a dialog, or scrolled under a bar that stays, is on purpose.
+        const stays = (from: Element) => {
+          for (let up: Element | null = from; up; up = up.parentElement)
+            if (/fixed|sticky/.test(getComputedStyle(up).position)) return up;
+          return from.closest("dialog, [role=dialog], [popover]");
+        };
+        const bar = stays(over);
+        if (bar && !bar.contains(el)) continue;
+        // A field's own face, and the label it is in.
+        const label = over.closest("label");
+        if (label && label === el.closest("label")) continue;
+        covered.push(
+          `${words(el)} | under ${over.tagName.toLowerCase()} ${words(over).slice(0, 30)}`,
+        );
+        break;
+      }
+    }
     const under = (px: number) =>
       targets.filter((el) => {
         const box = el.getBoundingClientRect();
@@ -246,7 +342,8 @@ const measure = (page: Page): Promise<Measured> =>
     return {
       overflow: Math.max(
         0,
-        document.documentElement.scrollWidth - window.innerWidth,
+        // Not innerWidth, which a phone widens to fit what sticks out.
+        document.documentElement.scrollWidth - width,
       ),
       smallestText: Math.min(...Object.keys(sizes).map(Number)),
       sizes,
@@ -259,8 +356,11 @@ const measure = (page: Page): Promise<Measured> =>
         ),
       smallTargets: under(44).length,
       targets: targets.length,
+      outside: [...new Set(outside)].slice(0, 12),
+      cut: [...new Set(cut)].slice(0, 12),
+      covered: [...new Set(covered)].slice(0, 12),
     };
-  });
+  }, page.viewportSize()!.width);
 
 /** A slider's value, as either kind of slider says it. */
 const valueOf = (slider: Locator) =>
@@ -313,12 +413,13 @@ export async function withRig(
   run: (rig: Rig) => Promise<void>,
 ) {
   const { browser, world, size, theme, screen } = options;
-  const phone = size === "phone";
+  const phone = size === "phone" || size === "small";
+  const touch = phone || size === "tablet";
   const context = await browser.newContext({
     baseURL: options.baseURL,
     viewport: SIZES[size],
-    isMobile: phone,
-    hasTouch: phone,
+    isMobile: touch,
+    hasTouch: touch,
     deviceScaleFactor: 2,
     colorScheme: theme,
     // The pages drop their transitions under it, and the maps their particles.
@@ -333,10 +434,14 @@ export async function withRig(
       ([key, theme]) => localStorage.setItem(key, theme),
       [THEME_KEY, theme] as const,
     );
+    // Whoever is signed in has been here before, so the sign-in loads at once.
     if (options.as)
       await context.addInitScript(
-        ([key, who]) => localStorage.setItem(key, who),
-        [DEV_USER_KEY, options.as] as const,
+        ([key, who, hint]) => {
+          localStorage.setItem(key, who);
+          localStorage.setItem(hint, "1");
+        },
+        [DEV_USER_KEY, options.as, SIGNED_IN_KEY] as const,
       );
     const page = await context.newPage();
     if (options.clock === "forecast") {
@@ -456,7 +561,7 @@ export async function withRig(
       await drive(slider, began);
     };
 
-    await run({ page, size, theme, phone, world, snap, sweep });
+    await run({ page, size, theme, phone, touch, world, snap, sweep });
 
     await harvest();
     mkdirSync(`${OUT}/runs`, { recursive: true });

@@ -75,33 +75,33 @@ class ECMWFTests(unittest.TestCase):
         self.assertEqual(layout[2]["north"], 54.25)
 
     def wide_grib(self):
-        """Wind on the 0.25° lattice from 40°W to 10°E and 70°N to 40°N: more than any crop."""
-        width, height = 201, 121
-        values = [round((index % width) * 0.03 - (index // width) * 0.05 + 4, 2)
+        """Wind on the 0.25° lattice from 82°W to 22°E and 72°N to 18°N: more than any crop."""
+        width, height = 417, 217
+        values = [round((index % width) * 0.03 - (index // width) * 0.05, 2)
                   for index in range(width * height)]
         return self.grib(changes={"Ni": width, "Nj": height,
-                                  "latitudeOfFirstGridPointInDegrees": 70,
-                                  "latitudeOfLastGridPointInDegrees": 40,
-                                  "longitudeOfFirstGridPointInDegrees": 320,
-                                  "longitudeOfLastGridPointInDegrees": 10}, values=values)
+                                  "latitudeOfFirstGridPointInDegrees": 72,
+                                  "latitudeOfLastGridPointInDegrees": 18,
+                                  "longitudeOfFirstGridPointInDegrees": 278,
+                                  "longitudeOfLastGridPointInDegrees": 22}, values=values)
 
-    def test_the_control_crops_its_own_box_further_into_the_atlantic(self):
+    def test_the_control_crops_the_whole_north_atlantic(self):
         _, layout = decode_wind(self.wide_grib(), "2026091300", 150)
         grid = layout[2]
-        self.assertEqual(BBOX, (-30.0, 44.0, 2.0, 62.0))
+        self.assertEqual(BBOX, (-80.0, 20.0, 20.0, 70.0))
         self.assertEqual((grid["west"], grid["south"], grid["east"], grid["north"]), BBOX)
-        self.assertEqual((grid["width"], grid["height"]), (129, 73))
+        self.assertEqual((grid["width"], grid["height"]), (401, 201))
 
     def test_the_other_models_keep_the_shared_box(self):
         """The helper's default is still the shared crop every other adapter publishes."""
-        self.assertEqual(fetch_forecast.BBOX, (-18.0, 48.0, 2.0, 59.0))
+        self.assertEqual(fetch_forecast.BBOX, (-18.0, 48.0, 2.0, 61.0))
         with self.wide_grib().open("rb") as stream:
             handle = ec.codes_grib_new_from_file(stream)
         _, layout, _ = fetch_forecast.decode_handle(handle, "u", "2026091300", 150)
         grid = layout[2]
         self.assertEqual((grid["west"], grid["south"], grid["east"], grid["north"]),
                          fetch_forecast.BBOX)
-        self.assertEqual((grid["width"], grid["height"]), (81, 45))
+        self.assertEqual((grid["width"], grid["height"]), (81, 53))
 
     def test_widening_the_box_changes_no_spot_value(self):
         """The same 0.25° points either side of a spot, so the same bilinear answer."""
@@ -118,16 +118,17 @@ class ECMWFTests(unittest.TestCase):
                 self.assertEqual(value, sample(shared_layout[2], shared, spot["lon"], spot["lat"]))
 
     def test_the_wider_box_sits_on_the_tile_lattice(self):
-        """Whole 0.25° cells from -180°/90°, holding the shared box: four native tiles, one overview."""
+        """Whole 0.25° cells from -180°/90°, holding the shared box: twelve native tiles, three overview levels."""
         west, south, east, north = BBOX
         shared = fetch_forecast.BBOX
         self.assertTrue(west <= shared[0] and south <= shared[1]
                         and east >= shared[2] and north >= shared[3])
         grid = {"west": west, "north": north, "dx": 0.25, "dy": 0.25,
                 "width": round((east - west) / 0.25) + 1, "height": round((north - south) / 0.25) + 1}
-        self.assertEqual(f5tile.lattice_origin(grid), (600, 112))
+        self.assertEqual(f5tile.lattice_origin(grid), (400, 80))
         self.assertEqual([(level["x"], level["y"]) for level in f5tile.levels(grid)],
-                         [([4, 5], [0, 1]), ([2, 2], [0, 0])])
+                         [([3, 6], [0, 2]), ([1, 3], [0, 1]),
+                          ([0, 1], [0, 0]), ([0, 0], [0, 0])])
 
     def test_reject_missing_duplicate_and_wrong_fields(self):
         for params in [(165,), (165, 165), (165, 167)]:

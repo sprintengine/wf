@@ -24,7 +24,8 @@ function waveHandovers(
   let last: string | null = null;
   week.rows.forEach((row, i) => {
     const lead = row?.lead ?? null;
-    if (lead && last && lead !== last) out.push({ time: rows[i].time, to: lead });
+    if (lead && last && lead !== last)
+      out.push({ time: rows[i].time, to: lead });
     if (lead) last = lead;
   });
   return out;
@@ -48,11 +49,10 @@ describe("windBlend", () => {
 describe("waveOrder", () => {
   it("puts the wave models in the handover order, any other after", () => {
     expect(
-      waveOrder(["ecmwf-wave", "zz-wave", "gfs-wave", "mi-swan"], [
-        "mi-swan",
-        "gfs-wave",
-        "ecmwf-wave",
-      ]),
+      waveOrder(
+        ["ecmwf-wave", "zz-wave", "gfs-wave", "mi-swan"],
+        ["mi-swan", "gfs-wave", "ecmwf-wave"],
+      ),
     ).toEqual(["mi-swan", "gfs-wave", "ecmwf-wave", "zz-wave"]);
   });
 });
@@ -83,7 +83,9 @@ describe("waveWeek", () => {
     } as unknown as ForecastHour,
   });
   // SWAN hourly to hour 1; GFS-Wave three-hourly, read from its nearest step.
-  const swell = { swell: { height_m: 0.8, period_s: null, direction_deg: null } };
+  const swell = {
+    swell: { height_m: 0.8, period_s: null, direction_deg: null },
+  };
   const wind = { windsea: { height_m: 0.3, period_s: 3, direction_deg: 60 } };
   const rows = [0, 1, 2, 3].map((h) =>
     row(h, {
@@ -218,20 +220,18 @@ describe("waveWeek", () => {
 
     it("carries the blend over its own six-hourly end, marked held, not a gap", () => {
       const rows = ladder();
-      const blend = ecmwfSteps.map(
-        (h): WaveBlendHour => ({
-          time: iso(h),
-          heightM: H(h),
-          lowM: H(h) - 0.1,
-          highM: H(h) + 0.1,
-          periodS: 10,
-          from: 270,
-          models: ["ecmwf-wave"],
-          count: 1,
-          lead: null,
-          parts: {},
-        }),
-      );
+      const blend = ecmwfSteps.map((h): WaveBlendHour => ({
+        time: iso(h),
+        heightM: H(h),
+        lowM: H(h) - 0.1,
+        highM: H(h) + 0.1,
+        periodS: 10,
+        from: 270,
+        models: ["ecmwf-wave"],
+        count: 1,
+        lead: null,
+        parts: {},
+      }));
       const held = waveWeek(rows, blend, CHAIN);
       expect(held.rows[87]).toMatchObject({
         blendM: H(258),

@@ -19,7 +19,6 @@ import {
   DEFAULT_MODEL,
   FALLBACK_MODEL,
   STARS_CHOICES,
-  choiceName,
   chosenModel,
   modelName,
 } from "../../force5/src/lead";
@@ -31,6 +30,7 @@ import {
   MIN_WEIGHT_KG,
   type Rider,
 } from "../../force5/src/stars";
+import { ModelName } from "../../shared/web/ModelName";
 import { Button, Segmented, TextInput } from "../../ui";
 import { MONO_LABEL, tv } from "../../ui/tv";
 
@@ -108,7 +108,9 @@ export function RiderSwitch({
           data-stars-from-chip
           onClick={() => setFold((was) => (was === "stars" ? null : "stars"))}
         >
-          <span data-stars-from-summary>{choiceName(model)}</span>
+          <span data-stars-from-summary>
+            <ModelName id={model} />
+          </span>
           <Fold open={fold === "stars"} />
           <span className="sr-only">
             {fold === "stars"
@@ -156,15 +158,14 @@ export function RiderSwitch({
             onChange={(id) => onChange(withRiderModel(rider, id))}
             options={STARS_CHOICES.map((id) => ({
               value: id,
-              label: choiceName(id),
+              label: <ModelName id={id} />,
             }))}
           />
           <p className={s.note()}>
             {model === BLEND_MODEL ? (
               <>
                 The wind and the stars are an average of all the forecast
-                models. The more accurate ones count for more. The map shows{" "}
-                {modelName(DEFAULT_MODEL)}.
+                models. The more accurate ones count for more.
               </>
             ) : model === DEFAULT_MODEL ? (
               <>

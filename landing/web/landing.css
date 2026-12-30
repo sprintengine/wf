@@ -553,10 +553,10 @@
   min-height: 40px;
   color: var(--color-landing-night-soft);
 }
-.ld-steps button:hover {
+.ld-rate .ld-steps button:hover {
   color: var(--color-landing-night-ink);
 }
-.ld-steps button[aria-pressed="true"] {
+.ld-rate .ld-steps button[aria-pressed="true"] {
   background: var(--color-landing-night-ink);
   color: var(--color-landing-night);
 }

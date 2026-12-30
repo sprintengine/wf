@@ -84,7 +84,8 @@ class MoreDelegate extends WatchUi.Menu2InputDelegate {
     }
 }
 
-//! The ride: the speed large, and under it the jibes, the distance and the time.
+//! The ride: the speed large, and under it the jibes and the top speed.
+//! The time is at the top and the distance at the foot.
 class RideView extends WatchUi.View {
     private var _timer as Timer.Timer = new Timer.Timer();
 
@@ -116,9 +117,10 @@ class RideView extends WatchUi.View {
         dc.drawText(x, h * 0.34, Graphics.FONT_NUMBER_THAI_HOT,
             recorder.ready() ? Recorder.knots(info != null ? info.currentSpeed : null) : "--", Paint.CENTRE);
         figure(dc, dc.getWidth() * 0.32, h * 0.68, recorder.jibes.toString(), recorder.jibes == 1 ? "jibe" : "jibes", Paint.PINK);
-        figure(dc, dc.getWidth() * 0.68, h * 0.68, Recorder.km(info != null ? info.elapsedDistance : null), "km", Graphics.COLOR_WHITE);
+        figure(dc, dc.getWidth() * 0.68, h * 0.68, Recorder.knots(info != null ? info.maxSpeed : null), "top speed", Graphics.COLOR_WHITE);
         dc.setColor(Paint.QUIET, Graphics.COLOR_TRANSPARENT);
         dc.drawText(x, h * 0.56, Graphics.FONT_XTINY, recorder.ready() ? "knots" : "Finding GPS", Paint.CENTRE);
+        dc.drawText(x, h * 0.92, Graphics.FONT_XTINY, Recorder.km(info != null ? info.elapsedDistance : null) + " km", Paint.CENTRE);
     }
 
     private function figure(dc as Graphics.Dc, x as Numeric, y as Numeric, value as String, name as String, colour as Number) as Void {

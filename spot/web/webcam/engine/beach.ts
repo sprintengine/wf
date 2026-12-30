@@ -447,9 +447,9 @@ void main(){
 
 // What a cheap outdoor camera does to the picture.
 const POST_F = /* glsl */ `
-precision highp float; in vec2 vUv; uniform sampler2D uPic, uNoise; uniform vec2 uPx; uniform float uT, uGain, uWet, uNight, uRainy; out vec4 o;
+precision highp float; in vec2 vUv; uniform sampler2D uPic, uNoise; uniform vec2 uPx; uniform float uT, uWet, uNight, uRainy; out vec4 o;
 float h1(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-vec3 tone(vec3 c){ return pow(clamp(c * uGain, 0.0, 1.0), vec3(1.0 / 2.2)); }
+vec3 tone(vec3 c){ return pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.2)); }
 vec3 pic(vec2 u){ return tone(texture(uPic, u).rgb); }
 void main(){
   vec2 u = vUv, c = u - 0.5;
@@ -478,7 +478,7 @@ void main(){
   float flat_ = 1.0 - smoothstep(0.0, 0.03, abs(y - ys));
   y += (h1(bl + key * 0.37) - 0.5) * 0.007 * flat_;
   y = mix(y, floor(y * 48.0 + 0.5) / 48.0, 0.15 * flat_);
-  y += (h1(vUv * 913.0 + fract(uT) * 7.0) - 0.5) * mix(0.016, 0.10, uNight);
+  y += (h1(vUv * 913.0 + fract(uT) * 7.0) - 0.5) * mix(0.016, 0.022, uNight);
   vec3 r = vec3(y) + chroma;
   if (uRainy > 0.02) { vec2 q = vUv * vec2(640.0, 9.0) + vec2(vUv.y * 9.0, uT * 23.0); float d = h1(floor(q)); r += step(1.0 - 0.035 * uRainy, d) * 0.035 * (1.0 - abs(fract(q.x) - 0.5) * 2.0); }
   r *= 1.0 - 0.22 * pow(length(c) * 1.25, 3.2); r = r * 0.985 + 0.006;
@@ -698,7 +698,6 @@ export async function beach({
     uNoise: { value: soft },
     uPx: { value: new THREE.Vector2() },
     uT: { value: 0 },
-    uGain: { value: 1 },
     uWet: { value: 0 },
     uNight: { value: 0 },
     uRainy: { value: 0 },
@@ -948,8 +947,6 @@ export async function beach({
     U.uBreak.value = 0.2 * (1 + 0.2 * against);
     const w = rad(c.from + 180);
     U.uWindDir.value.set(Math.sin(w), -Math.cos(w));
-    // the camera opens up in poor light, as far as it can
-    P.uGain.value = 1 + 5 * clamp(1 - day * 2.5, 0, 1);
     P.uNight.value = clamp(1 - day * 3.2, 0, 1);
     P.uRainy.value = U.uRain.value;
     P.uWet.value = U.uRain.value * 0.6;

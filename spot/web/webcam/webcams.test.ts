@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { WaveRow } from "../report/blends";
 import type { SpotRow } from "../spot";
-import { crop, sunAt, waves } from "./engine/sea";
-import { conditionsAt, litHour, webcamOf } from "./webcams";
+import { crop, lowSun, sunAt, waves } from "./engine/sea";
+import { conditionsAt, webcamOf } from "./webcams";
 
 const HOUR = 3600_000;
 const START = Date.UTC(2026, 11, 30, 12);
@@ -30,23 +30,6 @@ describe("the spots with a webcam", () => {
     expect(beach.title).toBe("Donabate beach");
     expect(webcamOf("brandon")).toBeNull();
     expect(webcamOf("constructor")).toBeNull();
-  });
-});
-
-describe("litHour", () => {
-  const dark = { daylight: false };
-  it("is the hour itself by day, and after dark the next with the sun up", () => {
-    const rows = [row(0), row(1, dark), row(2, dark), row(3)];
-    expect(litHour(rows, 0)).toBe(0);
-    expect(litHour(rows, 1)).toBe(3);
-  });
-  it("is the last one where the forecast ends in the dark", () => {
-    expect(litHour([row(0), row(1), row(2, dark)], 2)).toBe(1);
-  });
-  it("passes over an hour with no wind, and is null with none to draw", () => {
-    expect(litHour([row(0, { wind: null }), row(1)], 0)).toBe(1);
-    expect(litHour([row(0, dark)], 0)).toBeNull();
-    expect(litHour([row(0)], -1)).toBeNull();
   });
 });
 
@@ -182,5 +165,15 @@ describe("the water", () => {
     expect(sun.el).toBeGreaterThan(12);
     expect(sun.el).toBeLessThan(15);
     expect(Math.abs(sun.az - 180)).toBeLessThan(2);
+  });
+});
+
+describe("lowSun", () => {
+  it("fades the picture through dusk to next to nothing at night", () => {
+    const bright = [9, 0, -3, -6, -20].map((el) => lowSun(el).bright);
+    expect(bright[0]).toBe(1);
+    expect(bright).toEqual([...bright].sort((a, b) => b - a));
+    expect(bright[1]).toBeGreaterThan(0.5);
+    expect(bright[4]).toBeLessThan(0.01);
   });
 });

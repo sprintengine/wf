@@ -52,8 +52,6 @@ export interface StackView {
   /** The spots at the hour, as their lights have them. */
   lights: ReadonlyMap<string, LightState>;
   units: Units;
-  /** The hour the forecast is for, as the page writes it: "13:00". */
-  hour: string | null;
   /** The room the map's dock takes at its foot, in pixels. */
   foot: number;
 }
@@ -304,7 +302,7 @@ export function createSpotStacks(
       );
     const words = wordsOf(
       `${said.figure}${said.unit ? ` ${said.unit}` : ""}`,
-      view.hour ? `${spot.name}, ${view.hour}` : spot.name,
+      spot.name,
     );
     if (said.sup)
       words.firstElementChild!.append(" ", tag("sup", "", said.sup));
@@ -419,7 +417,8 @@ export function createSpotStacks(
       });
       rows.push(next);
     }
-    for (const row of rows) row.style.maxWidth = `${rowWide}px`;
+    // One column, as wide as its longest row needs: the rows line up.
+    list.style.gridTemplateColumns = `fit-content(${rowWide}px)`;
     list.append(...rows);
     const lines = document.createElementNS(SVG, "svg");
     lines.setAttribute("class", "stack-lines");
@@ -486,7 +485,6 @@ export function createSpotStacks(
         state.stars,
       ],
       view?.units,
-      view?.hour,
       view?.foot,
       document.documentElement.dataset.theme,
       items.map(({ onPress: _, ...rest }) => rest),

@@ -52,12 +52,12 @@ const write = (storage: Store | null, key: string, value: string) => {
 /**
  * The address an old one is now, or null to stay: `/spots` (and under it)
  * is the root, with its query; `?chart` on the root is `?map`; an event's own
- * link is the full chart, opened on it.
+ * link is the finder, its map opened on it.
  */
 export function openingPath(pathname: string, search: string): string | null {
   if (isOldFinderPath(pathname)) return "/" + (search === "?" ? "" : search);
   const event = eventIdFromPath(pathname);
-  if (event) return `/?${MAP_PARAM}&${EVENT_PARAM}=${event}`;
+  if (event) return `/?${EVENT_PARAM}=${event}`;
   if (pathname !== "/") return null;
   const query = new URLSearchParams(search);
   if (!query.has(OLD_CHART_PARAM)) return null;

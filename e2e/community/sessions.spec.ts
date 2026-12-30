@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { CHART_CENTRE_KEY } from "../../src/lastView";
 import { AOIFE, CIAN } from "./people";
 import { expect, test } from "./fixtures";
 
@@ -103,24 +104,25 @@ test("a rider puts a session on the map, everyone sees it, and its rider takes i
   await expect(card(page)).toHaveCount(0);
   await expect(page).not.toHaveURL(/session=/);
 
-  // With the whole country in view it is behind its county's label, which is
-  // the first row of the list it opens to.
-  await page.goto("/?map");
-  const stack = page.locator('.stack[data-stack="county:Dublin"]');
+  // Its rider's circle is at the spot, one press from the card, on a map that
+  // opens round where the full chart was last looked at.
+  await page.evaluate(
+    (key) => localStorage.setItem(key, '{"lat":53.365,"lon":-6.135}'),
+    CHART_CENTRE_KEY,
+  );
+  await page.goto("/");
+  const stack = page.locator('.stack[data-stack="spot:dollymount"]');
   const row = page.getByRole("button", { name: /^aoife\s*40 min, top/ });
   await expect(stack.locator(".stack-press")).toBeVisible(SLOW);
   await expect(row).toBeHidden();
   await stack.locator(".stack-press").press("Enter");
-  await expect(stack.locator("[data-row]")).toHaveText([
-    /^Dublin/,
-    /aoife40 min, top/,
-  ]);
+  await expect(stack.locator("[data-row]")).toHaveText([/aoife40 min, top/]);
   await row.click();
   await expect(card(page)).toBeVisible();
   await expect(row).toBeHidden();
   await page.keyboard.press("Escape");
   await expect(card(page)).toHaveCount(0);
-  await page.getByRole("button", { name: "On the map" }).click();
+  await page.getByRole("button", { name: "Events" }).click();
   await page.getByRole("switch", { name: "Sessions" }).click();
   await expect(stack).toHaveCount(0);
 
@@ -135,7 +137,7 @@ test("a rider puts a session on the map, everyone sees it, and its rider takes i
     .click();
   await expect(card(aoife)).toHaveCount(0);
   await page.goto(href!);
-  await page.getByRole("button", { name: "On the map" }).click(SLOW);
+  await page.getByRole("button", { name: "Events" }).click(SLOW);
   await page.getByRole("switch", { name: "Sessions" }).click();
   await page.keyboard.press("Escape");
   await expect(page.getByText("That session is off the map")).toBeVisible(SLOW);

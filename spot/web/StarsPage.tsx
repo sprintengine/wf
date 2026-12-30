@@ -125,6 +125,14 @@ export default function StarsPage() {
     </Link>
   );
 
+  // The page is drawn after the browser has looked for the part a link names
+  // (/stars#force-5), so it is brought into view here.
+  useEffect(() => {
+    const part = window.location.hash.slice(1);
+    const heading = part ? document.getElementById(part) : null;
+    (heading?.closest("section") ?? heading)?.scrollIntoView();
+  }, []);
+
   // Back to the spot the reader came from, or to the chart as it opens: the
   // worked example's place is not one to send them to.
   return (
@@ -186,13 +194,24 @@ export default function StarsPage() {
           </li>
         </ul>
 
-        <section className={s.section()} aria-labelledby="forecast">
-          <Heading id="forecast">Which forecast we use</Heading>
+        <section className={s.section()} aria-labelledby="force-5">
+          <Heading id="force-5">Force 5, our wind and wave model</Heading>
           <p className={s.p()}>
-            A forecast model is a computer program that predicts the weather. We
-            start you on HARMONIE, the one that Met &Eacute;ireann uses. It has
-            the most detail, but it only covers about two and a half days. For
-            the days after that we use ECMWF, which covers fifteen days.
+            Force 5 is the forecast we start you on. We build it from the
+            forecasts of the weather services, so you have one forecast for the
+            next fifteen days.
+          </p>
+          <p className={s.p()}>
+            For the wind, Force 5 uses HARMONIE, the model that Met
+            &Eacute;ireann uses. It has the most detail, but it only covers
+            about two and a half days. For the days after that, Force 5 uses
+            ECMWF. For the waves, it uses the most detailed forecast there is
+            for each day.
+          </p>
+          <p className={s.p()}>
+            We also work out how deep the water is at each hour, from the tide
+            and our own map of the seabed and beaches. We made that map from
+            depth surveys and satellite images.
           </p>
           <p className={s.p()}>
             Your stars use{" "}

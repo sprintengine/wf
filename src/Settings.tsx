@@ -37,7 +37,9 @@ import {
   BLEND_MODEL,
   DEFAULT_MODEL,
   FALLBACK_MODEL,
+  FORCE5,
   STARS_CHOICES,
+  choiceName,
   modelName,
 } from "../force5/src/lead";
 import {
@@ -343,7 +345,7 @@ function partValues(
   return {
     about: `${draft.weightKg ?? ESTIMATE_WEIGHT_KG} kg, ${theme === "system" ? "auto" : theme}`,
     units: `${UNIT_NAMES[draft.units]}, ${WAVE_UNIT_NAMES[draft.waveUnits].toLowerCase()}`,
-    forecast: modelName(draft.model),
+    forecast: choiceName(draft.model),
     wind: unit.force
       ? `${said(min, unit)} to ${shown(max, unit)}`
       : `${shown(min, unit)} to ${said(max, unit)}`,
@@ -672,10 +674,10 @@ function ForecastPart({
   models: windModels,
 }: PartProps & { models: readonly ModelAvailability[] }) {
   const models = Object.fromEntries(
-    STARS_CHOICES.map((id) => [id, modelName(id)]),
+    STARS_CHOICES.map((id) => [id, choiceName(id)]),
   ) as Record<string, string>;
   const waves = {
-    [FINEST_WAVES]: "Most detailed",
+    [FINEST_WAVES]: FORCE5,
     [WAVE_BLEND]: "Blend",
     ...Object.fromEntries(waveChoices().map((entry) => [entry.id, entry.name])),
   } as Record<string, string>;
@@ -698,9 +700,11 @@ function ForecastPart({
           note={
             draft.model === BLEND_MODEL
               ? `An average of all the forecast models. The map shows ${modelName(DEFAULT_MODEL)}.`
-              : draft.model === FALLBACK_MODEL
-                ? `${modelEntry(draft.model)?.detail}.`
-                : `${modelEntry(draft.model)?.detail}, then ${modelName(FALLBACK_MODEL)} for later days.`
+              : draft.model === DEFAULT_MODEL
+                ? `${modelName(DEFAULT_MODEL)} for the first 2½ days, then ${modelName(FALLBACK_MODEL)}.`
+                : draft.model === FALLBACK_MODEL
+                  ? `${modelEntry(draft.model)?.detail}.`
+                  : `${modelEntry(draft.model)?.detail}, then ${modelName(FALLBACK_MODEL)} for later days.`
           }
           noteProps={{ "data-model-detail": true }}
           data-setting="model"

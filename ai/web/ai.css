@@ -25,11 +25,10 @@
 .ai-layout {
   display: grid;
   grid-template-columns: auto minmax(0, 500px);
-  grid-template-rows: 1fr auto auto auto 1fr;
+  grid-template-rows: 1fr auto auto 1fr;
   grid-template-areas:
     "phone ."
     "phone head"
-    "phone sub"
     "phone apps"
     "phone .";
   column-gap: clamp(56px, 8vw, 120px);
@@ -132,15 +131,6 @@
   line-height: 1.04;
   letter-spacing: -0.035em;
   text-wrap: balance;
-}
-.ai-sub {
-  grid-area: sub;
-  max-width: 44ch;
-  margin: 18px 0 0;
-  color: var(--color-ink-2);
-  font-size: 17px;
-  line-height: 1.45;
-  text-wrap: pretty;
 }
 .ai-apps {
   grid-area: apps;
@@ -895,7 +885,7 @@
     max-width: 460px;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto;
-    grid-template-areas: "head" "phone" "apps" "sub";
+    grid-template-areas: "head" "phone" "apps";
     justify-items: center;
   }
   .ai-head {
@@ -917,12 +907,6 @@
   }
   .ai-slot {
     margin-top: 26px;
-  }
-  .ai-sub {
-    max-width: 34ch;
-    margin-top: 26px;
-    font-size: 15px;
-    text-align: center;
   }
   .ai-apps {
     width: 100%;

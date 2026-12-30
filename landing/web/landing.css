@@ -1083,10 +1083,18 @@
   .is-activity:first-child {
     grid-column: 1 / -1;
   }
-  /* As tall as the activity beside it: the map's middle is kept. */
+  /* Side by side, their words share a row and their pictures the next, so the
+     pictures line up. The map is as tall as the activity: its middle is kept. */
+  .is-event:not(:only-child),
+  .is-activity:not(:first-child) {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    row-gap: 20px;
+  }
   .is-event:not(:only-child) .ld-tile-map {
-    flex: 1 1 555px;
-    min-height: 0;
+    height: 0;
+    min-height: 100%;
     object-fit: cover;
     object-position: 50% 25%;
   }

@@ -323,11 +323,6 @@ export function AiStage({ section = false }: { section?: boolean }) {
         <div className="ai-slot" data-scene="slot">
           <Phone />
         </div>
-        <p className="ai-sub ai-reveal" data-scene="sub">
-          Ask the AI app you already use where to ride this weekend. It uses
-          the same forecast as our map, with wind, gusts, tide and stars for
-          every spot.
-        </p>
         <div className="ai-apps">
           <ul className="ai-list ai-reveal" data-scene="list">
             {ASSISTANTS.map((a) => {

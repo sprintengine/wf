@@ -162,10 +162,7 @@ function ActivityTile() {
     <article className="ld-tile is-activity ld-rise">
       <div className="ld-tile-words">
         <h3>Track your activities</h3>
-        <p>
-          See where you went, how fast, and every jibe. We’re building support
-          for a variety of wearables.
-        </p>
+        <p>We’re adding support for a variety of wearables.</p>
       </div>
       <div className="ld-tile-page">
         <Watch />
@@ -185,7 +182,6 @@ function LeaderboardTile() {
     <article className="ld-tile is-board ld-rise">
       <div className="ld-tile-words">
         <h3>Climb the global leaderboards</h3>
-        <p>Compare your speed, distance and jibes with other riders.</p>
       </div>
       <div className="ld-tile-page">
         <Shot
@@ -206,11 +202,6 @@ export function Community() {
         <h2 className="ld-rise">
           By the community, <em>for the community.</em>
         </h2>
-        <p className="ld-lede ld-rise">
-          {FEATURES.events
-            ? "Meet other riders, share your pictures and see how you compare."
-            : "Keep your activities and see how you compare with other riders. It’s all free."}
-        </p>
         <div className="ld-tiles">
           {FEATURES.events && <EventTile />}
           {FEATURES.sessions && <ActivityTile />}

@@ -285,7 +285,6 @@ export function startScene(stage: HTMLElement): () => void {
   const slot = $("slot");
   const head = $("head");
   const h1 = $("h1");
-  const sub = $("sub");
   const list = $("list");
   const fine = $("fine");
   const track = $("track");
@@ -481,7 +480,7 @@ export function startScene(stage: HTMLElement): () => void {
     stage.classList.add("is-done");
     sizePhone();
     set(intro, null, "0");
-    for (const el of [slot, head, sub, fine, list, ...rows()]) set(el, "none", "1");
+    for (const el of [slot, head, fine, list, ...rows()]) set(el, "none", "1");
     resetChat();
     for (const name of ["user", "tool", "say1", "card", "say2"]) $(name).classList.add("on");
     for (const w of track.querySelectorAll(".wd")) w.classList.add("on");
@@ -504,7 +503,7 @@ export function startScene(stage: HTMLElement): () => void {
     // Beat 0: an empty stage.
     set(intro, p.A, "1");
     set(slot, p.phoneB === "none" ? "translateY(60px) scale(0.96)" : `${p.phoneB} translateY(70px)`, "0");
-    for (const el of [head, sub, fine]) set(el, "translateY(14px)", "0");
+    for (const el of [head, fine]) set(el, "translateY(14px)", "0");
     for (const li of rows()) set(li, "translateX(28px)", "0");
     set(list, "translateY(16px)", "0");
 
@@ -568,7 +567,6 @@ export function startScene(stage: HTMLElement): () => void {
         set(head, "none", "1", 700, "var(--ai-ease-out)", 620);
       }
       const t0 = p.narrow ? 0 : 760;
-      set(sub, "none", "1", 700, "var(--ai-ease-out)", t0 + 90);
       set(list, "none", "1", 700, "var(--ai-ease-out)", t0 + 140);
       rows().forEach((li, i) => set(li, "none", "1", 720, "var(--ai-ease-out)", t0 + 200 + i * 75));
       set(fine, "none", "1", 700, "var(--ai-ease-out)", t0 + 200 + rows().length * 75 + 60);

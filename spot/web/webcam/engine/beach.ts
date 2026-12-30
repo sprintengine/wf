@@ -8,11 +8,11 @@ import type { Conditions, Swell } from "../conditions";
 import back from "../scenes/donabate/back.jpg";
 import bedBay from "../scenes/donabate/bed-bay.png";
 import bedNear from "../scenes/donabate/bed-near.png";
-import realWater from "../scenes/malahide-north/water.webp";
 import dullSky from "../scenes/donabate/dull.jpg";
 import foamLine from "../scenes/donabate/foam.png";
 import front from "../scenes/donabate/front.webp";
 import { froth } from "./froth";
+import { PHOTO_WATER, photoWater } from "./photoWater";
 import {
   QUAD_V,
   clamp,
@@ -253,9 +253,9 @@ void main(){
   vReach = reach;
   gl_Position = projectionMatrix * viewMatrix * vec4(vW, 1.0);
 }`;
-const WATER_F = /* glsl */ `
+const WATER_F = /* glsl */ `${PHOTO_WATER}
 in vec3 vW; in vec3 vN; in vec4 vI; in float vReach;
-uniform vec3 uEye; uniform sampler2D uFoam, uFroth, uLine, uReal; uniform vec4 uBoxF;
+uniform vec3 uEye; uniform sampler2D uFoam, uFroth, uLine; uniform vec4 uBoxF;
 out vec4 o;
 void main(){
   vec3 V = uEye - vW; float dist = length(V); V /= dist;
@@ -266,7 +266,7 @@ void main(){
   vec2 w = uWindDir; mat2 wr = mat2(w.x, w.y, -w.y, w.x); vec2 pw = p * wr;
   float near = exp(-dist / 160.0), mid = exp(-dist / 700.0);
   float young = texture(uSea, clamp(boxUv(uBoxB, p), 0.0, 1.0)).r * uChopScale;     // height of the chop here, metres
-  float gustP = 0.55 + 0.9 * n2(p * vec2(0.0019, 0.0027) - w * uTime * 0.010);          // gusts darken the water as they cross it
+  float gustP = 0.55 + 0.9 * n2(pw * vec2(0.0014, 0.0034) - vec2(uTime * 0.010, 0.0));          // gusts darken the water as they cross it
   const mat2 R2 = mat2(0.970, 0.242, -0.242, 0.970);
   vec4 ta = texture(uTA, p / uTile.x), tb = texture(uTA, (R2 * p) / (uTile.x * 1.37) + 0.31);
   vec2 q0 = p + (ta.yz + transpose(R2) * tb.yz) * 0.16; vec4 tc = texture(uTB, q0 / uTile.y), td = texture(uTB, (R2 * q0) / (uTile.y * 1.29) + 0.17);
@@ -286,12 +286,9 @@ void main(){
   // the estuary photo's own water, larger as the sea's waves are, a piece at a time going along with the waves
   vec3 fw = vec3(sin(uShot.x), 0.0, -cos(uShot.x)); vec3 rt = vec3(-fw.z, 0.0, fw.x);
   float az = dot(-V, rt) / max(dot(-V, fw), 0.1), lr = log(dist);
-  float real = 0.0, turn = smoothstep(0.40, 0.60, 1.0 - abs(2.0 * fract(uTime / 2.4) - 1.0) + 0.9 * (n2(p * 0.05) - 0.5));
-  for (int k = 0; k < 2; k++) {
-    float t = uTime / 2.4 + float(k) * 0.5, n = floor(t), f = t - n, ww = k == 0 ? turn : 1.0 - turn;
-    vec2 P = p - uEye.xz + w * (0.5 - f) * 4.4; float rr = length(P) * 0.38, vv = (3.2 / rr * 1500.0 - 2.0) / 436.0;
-    real += ww * (min(dot(texture(uReal, vec2(dot(P, rt.xz) / max(dot(P, fw.xz), 1.0) * 1500.0 / 1400.0 + fract(n * 0.754 + float(k) * 0.37), 1.0 - vv)).rgb, vec3(0.299, 0.587, 0.114)), 0.55) - 0.463) * smoothstep(1.0, 0.75, vv) * smoothstep(0.02, 0.10, vv);
-  }
+  float like, vv = (3.2 / (dist * 0.38) * 1500.0 - 2.0) / 436.0; vec2 pe = p - uEye.xz;
+  vec3 rw = photoWater(vec2(dot(pe, rt.xz), dot(pe, fw.xz)) * 0.38, vec2(dot(w, rt.xz), dot(w, fw.xz)), vec2(0.0), 0.7, 2.4, 0.13, like);
+  float real = min(dot(rw, vec3(0.299, 0.587, 0.114)), 0.09) * smoothstep(0.02, 0.10, vv);
   real *= 1.35 * clamp(0.35 + 0.8 * rough, 0.3, 1.15) * mix(0.55, 1.0, smoothstep(0.02, 0.22, young + 0.35 * vI.w));
 
   float light = dot(uAmb, vec3(0.3333)) * mix(1.0, 0.82, uGrey);
@@ -328,7 +325,7 @@ void main(){
   float lip = smoothstep(0.050 + 0.05 * wob, 0.012, depth - 0.02 * fine) * smoothstep(0.30, 0.60, fine + 0.55 * wob);
   float trail = smoothstep(0.24, 0.05, depth) * smoothstep(0.46, 0.78, lace + 0.5 * wob);
   f = max(f, max(lip * 0.85, trail * 0.5) * smoothstep(0.02, 0.12, vI.w + 0.03));
-  float grit = texture(uReal, vec2(along / 9.0 + uTime * 0.31, (vW.y - uTide) * 0.45 + uTime * 0.17)).r - 0.463;
+  float grit = texture(uWater, vec2(along / 9.0 + uTime * 0.31, (vW.y - uTide) * 0.45 + uTime * 0.17)).r - 0.463;
   vec3 white = vec3(0.70, 0.70, 0.69) * light * mix(0.34, 1.04, clamp(0.55 * smoothstep(0.35, 0.85, ll) + 0.65 * crumb, 0.0, 1.0)) * mix(1.0, 0.80, smoothstep(-0.2, -0.9, psi)) * (1.0 + 1.1 * grit);
   c = mix(c, white, clamp(f, 0.0, 0.96));
   // the air between
@@ -440,17 +437,15 @@ export async function beach({
   onReady,
 }: SceneOptions): Promise<Scene> {
   const loader = new THREE.TextureLoader();
-  const [[hn, hb], [clear, dull, line, real, frontTex]] = await Promise.all([
+  const [[hn, hb], [clear, dull, line, frontTex], real] = await Promise.all([
     Promise.all([bedNear, bedBay].map(heights)),
     Promise.all(
-      [back, dullSky, foamLine, realWater, front].map((url) =>
-        loader.loadAsync(url),
-      ),
+      [back, dullSky, foamLine, front].map((url) => loader.loadAsync(url)),
     ),
+    photoWater(),
   ]);
   clear.anisotropy = dull.anisotropy = 4;
   line.wrapS = THREE.RepeatWrapping;
-  real.wrapS = THREE.RepeatWrapping;
 
   const renderer = new THREE.WebGLRenderer({
     canvas,
@@ -511,7 +506,7 @@ export async function beach({
     uDull: { value: dull },
     uGrey: { value: 0 },
     uLine: { value: line },
-    uReal: { value: real },
+    ...real.uniforms,
     uShot: {
       value: new THREE.Vector3(
         rad(SPOT.photo.yaw),
@@ -812,7 +807,7 @@ export async function beach({
     ripples = waves(
       cond.wind * 0.75 + cond.gust * 0.25,
       clamp(cond.fetch, 500, 1500),
-      rad(cond.from),
+      rad(cond.from + 7), // the second reading of each tile is turned 14 degrees (R2)
       4,
     );
     U.uTile.value.set(ripples.LA, ripples.LB);

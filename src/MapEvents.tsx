@@ -21,9 +21,10 @@ import { eventHref, lostFoundHref } from "../force5/src/siteNav";
 import { reportTitle, type Report } from "../lostfound/shared/types";
 import { eventsApi, lostAndFound } from "../shared/web/eventsApi";
 import { FEATURES } from "../shared/web/features";
+import { faceColours } from "../ui/Avatar";
 import { usePress } from "../shared/web/usePress";
 import { reportDays } from "../spot/web/lostfound/days";
-import { eventFace, eventLine } from "./mapEvents";
+import { eventFace } from "./mapEvents";
 import { MAP_BACK_EVENT, openOverMap } from "./PagesOverMap";
 import { changeMapEvents, mapEventsState, onMapEvents } from "./shownOnMap";
 import { clock, irishDate } from "./strip";
@@ -40,9 +41,11 @@ const LOST_FOUND_DAYS = 14;
 
 const LOST: ItemFace = {
   icon: ["M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13Z", "M15.5 15.5l5 5"],
+  ...faceColours("lost"),
 };
 const FOUND: ItemFace = {
   icon: ["M4 8l8-4 8 4v8l-8 4-8-4z", "M4 8l8 4 8-4M12 12v8"],
+  ...faceColours("found"),
 };
 
 const openEvent = (id: string) => openOverMap(eventHref(id));
@@ -113,7 +116,7 @@ export default function MapEvents({
         place: { spotId: e.spotId },
         face: eventFace(e),
         title: e.title,
-        detail: eventLine(e),
+        detail: e.from,
         live: e.from <= hour && hour < e.to,
         onPress: openEvent,
       })),

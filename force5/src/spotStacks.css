@@ -214,13 +214,13 @@
 }
 .stack-row {
   display: grid;
-  grid-template-columns: 30px auto;
+  grid-template-columns: 30px minmax(0, auto);
   gap: 9px;
   align-items: center;
   box-sizing: border-box;
   width: max-content;
   min-height: 40px;
-  padding: 5px 15px 5px 5px;
+  padding: 5px 13px 5px 5px;
   border: 0;
   border-radius: var(--radius-pill);
   background: var(--color-card);
@@ -261,8 +261,12 @@
   height: 30px;
   box-shadow: none;
 }
-.stack-row > .stack-circle.is-wind::after {
+/* A plain avatar, as everywhere on the site: the ring is for one on now. */
+.stack-row > .stack-circle:not(.is-live)::after {
   display: none;
+}
+.stack-row > .stack-circle b {
+  font-size: var(--text-caption);
 }
 .stack-row > .stack-circle.is-wind svg {
   width: 15px;
@@ -271,10 +275,17 @@
 }
 .stack-words {
   min-width: 0;
-  overflow-wrap: anywhere;
+}
+/* Two lines at most, each kept to one: the whole of it is a press away. */
+.stack-words > * {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.stack-words > .is-long {
+  mask-image: linear-gradient(to left, transparent, black 1.25em);
 }
 .stack-words small {
-  display: block;
   color: var(--color-ink-muted);
   font-size: var(--text-caption);
   font-weight: 400;

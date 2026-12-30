@@ -61,8 +61,8 @@ describe("the circles behind a pill", () => {
 
 describe("the open list", () => {
   it("opens to the right while a whole row fits there, else to the roomier side", () => {
-    expect(opening(60, room)).toEqual({ side: 1, wide: 215 });
-    expect(opening(360, room)).toEqual({ side: -1, wide: 215 });
+    expect(opening(60, room)).toEqual({ side: 1, wide: 260 });
+    expect(opening(360, room)).toEqual({ side: -1, wide: 260 });
     // The middle of a phone: neither fits a whole row, so a narrower one.
     expect(opening(195, room).wide).toBe(150);
   });

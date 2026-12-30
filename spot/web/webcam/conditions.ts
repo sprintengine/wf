@@ -25,8 +25,11 @@ export interface Conditions {
   tide: number;
   /** A lagoon behind a weir: how far its water stands above its usual level, metres. */
   rise: number;
-  /** The open sea outside the bay: each train of waves, and all of them together. */
+  /** The swells off the beach, each on its own. */
   swells: Swell[];
+  /** The waves the wind raises there, or null where no model gives them. */
+  chop: Swell | null;
+  /** The open sea outside the bay, all of it together. */
   hs: number;
   tp: number;
   dp: number;

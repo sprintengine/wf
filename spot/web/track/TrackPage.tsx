@@ -1,5 +1,5 @@
 /**
- * Your session on the chart, at /track: open the GPX file that a watch's app
+ * Your activity on the chart, at /track: open the GPX file that a watch's app
  * exports, and see where you rode. The file is read in the page and is never
  * sent anywhere or kept. A rider can take a picture of it to post
  * (SessionPicture.tsx), and a signed-in one may save the line it drew and its
@@ -164,7 +164,7 @@ export default function TrackPage() {
                     variant="primary"
                     onClick={() => setSaving(true)}
                   >
-                    Save this session
+                    Save this activity
                   </Button>
                 )}
               </div>
@@ -238,8 +238,8 @@ export default function TrackPage() {
               </FileButton>
             }
           >
-            In Garmin Connect on a computer, open your session and choose Export
-            to GPX. Then choose that file here.
+            In Garmin Connect on a computer, open your activity and choose
+            Export to GPX. Then choose that file here.
           </Empty>
         )}
       </main>

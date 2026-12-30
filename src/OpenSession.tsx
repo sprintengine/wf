@@ -37,7 +37,7 @@ const said = (reason: unknown) =>
   reason instanceof Error ? reason.message : "That did not work. Try again.";
 
 const label = (s: SharedSession) =>
-  `${s.name}’s session${s.spotName ? ` near ${s.spotName}` : ""}, ${s.km.toFixed(1)} km`;
+  `${s.name}’s activity${s.spotName ? ` near ${s.spotName}` : ""}, ${s.km.toFixed(1)} km`;
 
 export default function OpenSession({
   map,
@@ -172,11 +172,11 @@ export default function OpenSession({
       <Card kind="float" className="session-card" role="status">
         <div className="session-head">
           <Heading level="card" as="h2">
-            That session is off the map
+            That activity is off the map
           </Heading>
           <CloseButton onClose={onClose} />
         </div>
-        <p className="session-line">Sessions are on the map for 24 hours.</p>
+        <p className="session-line">Activities are on the map for 24 hours.</p>
       </Card>
     );
   return (
@@ -300,8 +300,8 @@ function SessionCard({
         open={asking}
         title={
           session.mine
-            ? "Take this session off the map?"
-            : "Delete this session?"
+            ? "Take this activity off the map?"
+            : "Delete this activity?"
         }
         confirmLabel={session.mine ? "Take it off" : "Delete"}
         busy={busy}
@@ -309,8 +309,8 @@ function SessionCard({
         onCancel={() => setAsking(false)}
       >
         {session.mine
-          ? "It stays in your sessions."
-          : "It goes from the map, the rider’s own sessions and the leaderboards."}
+          ? "It stays in your activities."
+          : "It goes from the map, the rider’s own activities and the leaderboards."}
       </ConfirmDialog>
     </Card>
   );

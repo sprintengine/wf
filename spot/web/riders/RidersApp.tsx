@@ -36,7 +36,7 @@ export default function RidersApp() {
                 ? "Sign in to see the leaderboards"
                 : handle
                   ? "Sign in to see this rider"
-                  : "Every session you ride, in one place"
+                  : "Every activity in one place"
             }
             actions={
               <Button

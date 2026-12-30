@@ -21,7 +21,10 @@ export interface SiteAuth {
   loaded: boolean;
   signedIn: boolean;
   userId: string | null;
-  /** What the identity provider knows, for prefilling a new profile. */
+  /**
+   * The nickname they chose with the identity provider, and their address for
+   * prefilling a new profile. Never the real name a sign-in brought with it.
+   */
   identity: { name: string | null; email: string | null };
   getToken(): Promise<string | null>;
   signIn(): void;
@@ -129,7 +132,7 @@ function ClerkBridge({
       signedIn: Boolean(isSignedIn),
       userId: userId ?? null,
       identity: {
-        name: user?.fullName ?? user?.firstName ?? user?.username ?? null,
+        name: user?.username ?? null,
         email: user?.primaryEmailAddress?.emailAddress ?? null,
       },
       getToken: () => getToken(),

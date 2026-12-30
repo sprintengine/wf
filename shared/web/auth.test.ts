@@ -129,6 +129,7 @@ function standInForClerk() {
     useUser: () => ({
       user: {
         fullName: "Ann Bonny",
+        username: "calico",
         primaryEmailAddress: { emailAddress: "ann@example.com" },
       },
     }),
@@ -153,7 +154,8 @@ describe("the bridge over the identity provider", () => {
     expect(auth.signedIn).toBe(true);
     expect(auth.userId).toBe("user_ann");
     expect(auth.identity).toEqual({
-      name: "Ann Bonny",
+      // The real name a Google sign-in brings is not theirs to be shown by.
+      name: "calico",
       email: "ann@example.com",
     });
     await expect(auth.getToken()).resolves.toBe("session-token");

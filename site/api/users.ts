@@ -1,7 +1,8 @@
 /**
  * Making a person's row the first time anything needs one. Nobody fills in a
- * form to join: the name and picture come from the identity provider, the
- * handle is made from the name, and all of it is theirs to change afterwards.
+ * form to join, and nobody is asked for a real name: they start under the
+ * username they chose, or under a made-up nickname such as "Rider 4821". The
+ * handle is made from it, and both are theirs to change afterwards.
  */
 import type { IdentityLookup } from "./identity.js";
 import type { UsersRepo } from "./repo.js";
@@ -13,7 +14,6 @@ export interface People {
   identity: IdentityLookup;
 }
 
-const FALLBACK_NAME = "Member";
 const FALLBACK_HANDLE = "member";
 
 /** A clash this deep means something other than a popular name is wrong. */
@@ -46,9 +46,12 @@ export function handleCandidate(base: string, n: number): string {
   );
 }
 
+/** "Rider 4821": says nothing about who they are or when they joined. */
+const madeUpName = () => `Rider ${1000 + Math.floor(Math.random() * 9000)}`;
+
 function startingName(name: string | null): string {
   const clean = (name ?? "").trim().slice(0, USER_LIMITS.displayNameMax).trim();
-  return clean.length >= 2 ? clean : FALLBACK_NAME;
+  return clean.length >= 2 ? clean : madeUpName();
 }
 
 /**
@@ -70,7 +73,7 @@ export async function ensureUser(people: People, id: string): Promise<User> {
       id,
       handle,
       displayName,
-      avatarUrl: identity.avatarUrl,
+      avatarUrl: null,
     });
     if (made) return made;
     // Nothing inserted: a twin request made the row, or the handle is taken.

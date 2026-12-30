@@ -34,7 +34,7 @@ import {
   PopoverItem,
   Skeleton,
 } from "../../../ui";
-import { tv } from "../../../ui/tv";
+import { RING, tv } from "../../../ui/tv";
 import type {
   Message as MessageData,
   Reaction,
@@ -63,18 +63,28 @@ import { useNow, useThread, useViewer } from "../useThread";
 
 export const threadStyles = tv({
   slots: {
-    base: "relative flex flex-col gap-5 max-rail:gap-4",
+    // Read down, not across: on a very wide window it stops at the page
+    // measure, so a message's tools stay near its words.
+    base: "relative flex w-full max-w-page flex-col gap-5 max-rail:gap-4",
     head: "grid min-w-0 gap-2",
-    // The way back on the left, what a member does to the thread on the right.
-    top: "flex min-h-control-sm items-center justify-between gap-3",
-    back: "self-center",
-    title: "max-w-measure",
+    // The spot page's title row: the way back before the name, its glyph on
+    // the page's left edge, and what a member does to the thread on the right.
+    // On a phone the name has a line of its own under the two.
+    top: "grid grid-cols-meter items-start gap-x-1 gap-y-2",
+    back: "-ml-2.5 pointer-coarse:-ml-3",
+    title: "max-w-measure max-rail:order-1 max-rail:col-span-full",
+    // The channel it is in, first in the grey line.
+    channel: [
+      "rounded-control text-ink-muted no-underline decoration-1 underline-offset-4 transition-colors duration-fast not-disabled:hover:text-ink not-disabled:hover:underline",
+      RING,
+    ],
     // Under the title: what the thread comes to, in a grey line.
     metaRow:
-      "m-0 flex flex-wrap items-center gap-x-2 gap-y-1 font-body text-body text-ink-muted tabular-nums",
+      "m-0 flex flex-wrap items-center gap-x-1 gap-y-1 font-body text-body text-ink-muted tabular-nums",
+    faces: "mr-1",
     flag: "inline-flex items-center gap-1 font-semibold text-ink",
     started: "max-rail:hidden",
-    actions: "flex items-center gap-1",
+    actions: "flex min-h-control-md items-center gap-1 max-rail:col-start-3",
     status: "sr-only",
     loading: "grid gap-3",
     // The reply slot stays in reach while the stream scrolls behind it.
@@ -583,6 +593,13 @@ export function ThreadHead({
   const locked = thread.status === "locked";
 
   const parts = [
+    <a
+      key="channel"
+      {...routed(paths.channel(thread.channel.slug))}
+      className={styles.channel()}
+    >
+      {thread.channel.name}
+    </a>,
     thread.pinned && (
       <span key="pinned" className={styles.flag()}>
         <Pin size={11} strokeWidth={1.75} aria-hidden="true" />
@@ -604,12 +621,16 @@ export function ThreadHead({
       <div className={styles.top()}>
         <Button
           {...routed(paths.channel(thread.channel.slug))}
-          variant="link"
+          icon
+          variant="quiet"
           className={styles.back()}
+          aria-label={`Back to ${thread.channel.name}`}
         >
-          <ArrowLeft size={14} strokeWidth={1.75} aria-hidden="true" />
-          <span>{thread.channel.name}</span>
+          <ArrowLeft size={20} strokeWidth={1.75} aria-hidden="true" />
         </Button>
+        <Heading level="page" className={styles.title()}>
+          {keepRanges(thread.title)}
+        </Heading>
         <div className={styles.actions()}>
           {signedIn && (
             <FollowMenu
@@ -679,11 +700,9 @@ export function ThreadHead({
           )}
         </div>
       </div>
-      <Heading level="page" className={styles.title()}>
-        {keepRanges(thread.title)}
-      </Heading>
       <p className={styles.metaRow()}>
         <Faces
+          className={styles.faces()}
           on="ground"
           size="sm"
           people={thread.participants.slice(0, 3).map((member) => ({

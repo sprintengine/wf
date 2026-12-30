@@ -214,7 +214,7 @@ test.describe("on the graph", () => {
     await page.mouse.click(box.x + box.width * 0.5, y);
     await page.locator("[data-let-go]").click();
     await expect(page.locator("[data-held-hour]")).toHaveCount(0);
-    // The strip marks the day under the pointer and outlines the days in view.
+    // The strip marks the day under the pointer.
     await page.mouse.move(box.x + box.width * 0.9, y);
     const date = await page
       .locator('[data-day-card][aria-pressed="true"]')
@@ -225,13 +225,6 @@ test.describe("on the graph", () => {
         weekday: "short",
       }),
     );
-    const frame = await page.locator("[data-day-window]").boundingBox();
-    expect(frame!.width).toBeGreaterThan(100);
-    // Whole cards: the outline starts where a day's card starts.
-    const lefts = await page
-      .locator("[data-day-card]")
-      .evaluateAll((cards) => cards.map((c) => c.getBoundingClientRect().left));
-    expect(lefts.some((left) => Math.abs(left - frame!.x) < 1)).toBe(true);
   });
 
   test("the strip stays with the days in view when the pointer leaves the graph", async ({
@@ -517,7 +510,7 @@ test.describe("on the graph", () => {
     const table = page.locator("[data-hour-table]");
     await expect(table).toBeVisible();
     // Three days from the one pressed, each under its own head, which names the
-    // columns too; the outline over the strip is round the same three.
+    // columns too.
     const pressed = page.locator("[data-day-card]").nth(1);
     const heads = table.locator("[data-table-day]");
     await expect(heads).toHaveCount(3);
@@ -527,10 +520,6 @@ test.describe("on the graph", () => {
     );
     await expect(heads.last()).toContainText("Wind kn");
     expect(await table.locator("[data-hour]").count()).toBeGreaterThan(9);
-    const frame = (await page.locator("[data-day-window]").boundingBox())!;
-    const third = (await page.locator("[data-day-card]").nth(3).boundingBox())!;
-    expect(frame.x).toBeCloseTo((await pressed.boundingBox())!.x, 0);
-    expect(frame.x + frame.width).toBeCloseTo(third.x + third.width, 0);
     // Another day pressed starts the table there, and the view is kept.
     await page.locator("[data-day-card]").nth(2).click();
     await expect(heads.first()).toHaveAttribute(

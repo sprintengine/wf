@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  climatePath,
-  longSwell,
-  parseClimate,
-  percent,
-} from "./climate";
+import { climatePath, longSwell, parseClimate, percent } from "./climate";
 
 const row = (n: number, v = 1) => Array.from({ length: n }, () => v);
 const wind = {
@@ -21,9 +16,13 @@ const waves = {
   height: Array.from({ length: 12 }, () => [0.2, 0.6, 1.4]),
   mean: row(12, 0.7),
   rose: Array.from({ length: 16 }, () => [5, 4, 3, 1]),
-  swell: Array.from({ length: 4 }, () => Array.from({ length: 3 }, () => row(12, 2.5))),
+  swell: Array.from({ length: 4 }, () =>
+    Array.from({ length: 3 }, () => row(12, 2.5)),
+  ),
   candles: Array.from({ length: 3 }, () =>
-    Array.from({ length: 12 }, (_, m) => (m === 6 ? [0, null, null, null] : [3.2, 0.3, 0.6, 1.1])),
+    Array.from({ length: 12 }, (_, m) =>
+      m === 6 ? [0, null, null, null] : [3.2, 0.3, 0.6, 1.1],
+    ),
   ),
 };
 
@@ -36,29 +35,47 @@ describe("parseClimate", () => {
   });
 
   it("keeps the wind and drops waves that do not add up", () => {
-    const c = parseClimate({ id: "keel-lake", wind, waves: { ...waves, swell: [] } });
+    const c = parseClimate({
+      id: "keel-lake",
+      wind,
+      waves: { ...waves, swell: [] },
+    });
     expect(c?.wind.months).toHaveLength(12);
     expect(c?.waves).toBeUndefined();
     expect(c?.sheltered).toBe(false);
   });
 
   it("reads a sea spot's file as open water", () => {
-    expect(parseClimate({ id: "donabate", wind, waves })?.sheltered).toBe(false);
+    expect(parseClimate({ id: "donabate", wind, waves })?.sheltered).toBe(
+      false,
+    );
   });
 
   it("reads a file with no waves as sheltered water: a lake, or a lagoon behind a spit", () => {
     const lake = parseClimate({ id: "blessington", wind });
     expect(lake?.waves).toBeUndefined();
     expect(lake?.sheltered).toBe(true);
-    expect(parseClimate({ id: "malahide-estuary", wind, sheltered: true })?.sheltered).toBe(true);
+    expect(
+      parseClimate({ id: "malahide-estuary", wind, sheltered: true })
+        ?.sheltered,
+    ).toBe(true);
   });
 
   it("refuses what is not one: the host's page for a missing file, or a short month list", () => {
     expect(parseClimate("<!doctype html>")).toBeNull();
     expect(parseClimate(null)).toBeNull();
-    expect(parseClimate({ id: "x", wind: { ...wind, months: wind.months.slice(1) } })).toBeNull();
-    expect(parseClimate({ id: "x", wind: { ...wind, days: row(11) } })).toBeNull();
-    expect(parseClimate({ id: "x", wind: { ...wind, rose: [[1, 2, 3, "4"]] } })).toBeNull();
+    expect(
+      parseClimate({
+        id: "x",
+        wind: { ...wind, months: wind.months.slice(1) },
+      }),
+    ).toBeNull();
+    expect(
+      parseClimate({ id: "x", wind: { ...wind, days: row(11) } }),
+    ).toBeNull();
+    expect(
+      parseClimate({ id: "x", wind: { ...wind, rose: [[1, 2, 3, "4"]] } }),
+    ).toBeNull();
   });
 });
 
@@ -70,8 +87,14 @@ describe("words", () => {
   });
 
   it("counts the long swell: every size, 12 seconds and over", () => {
-    const swell = waves.swell.map((size, i) => size.map((_, j) => row(12, i * 10 + j)));
-    const c = parseClimate({ id: "donabate", wind, waves: { ...waves, swell } });
+    const swell = waves.swell.map((size, i) =>
+      size.map((_, j) => row(12, i * 10 + j)),
+    );
+    const c = parseClimate({
+      id: "donabate",
+      wind,
+      waves: { ...waves, swell },
+    });
     expect(longSwell(c!.waves!)).toEqual(row(12, 2));
   });
 

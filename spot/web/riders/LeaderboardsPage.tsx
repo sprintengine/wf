@@ -70,7 +70,7 @@ const styles = tv({
     note: "m-0 max-w-form text-body text-ink-muted",
   },
   variants: {
-    chosen: { true: { cup: "bg-raised ring-2 ring-ink ring-inset" } },
+    chosen: { true: { cup: "bg-raised" } },
     // The podium beside the rest of the order, where there is a rest.
     split: { true: { standings: "rail:grid-cols-2" } },
     mine: {

@@ -6,7 +6,7 @@
  * line of words (src/finder/SpotCard.tsx).
  *
  * Over the cards, one row: ‹ Today ›, a heart and a filter button. The day
- * steps through today and the five days after it (src/finder/DaySteps.tsx). It
+ * steps through today and the nine days after it (src/finder/DaySteps.tsx). It
  * opens on today, and once today's rows are over (the hour after last light,
  * finder.ts `todayOver`) on tomorrow, at the hour it opens on; with the map
  * first on a narrow screen, on today and the hour now at any hour. The filter

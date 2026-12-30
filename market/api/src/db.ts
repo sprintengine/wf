@@ -77,10 +77,48 @@ export const ALERTS_MIGRATIONS_DIR = firstExisting([
   join(here, "..", "..", "..", "..", "..", "..", "alerts", "api", "migrations"),
 ]);
 
+/** comments/api/migrations: the comments on the spot pages. */
+export const COMMENTS_MIGRATIONS_DIR = firstExisting([
+  process.env.COMMENTS_MIGRATIONS_DIR,
+  join(here, "..", "..", "..", "comments", "api", "migrations"),
+  join(
+    here,
+    "..",
+    "..",
+    "..",
+    "..",
+    "..",
+    "..",
+    "comments",
+    "api",
+    "migrations",
+  ),
+]);
+
+/** lostfound/api/migrations: lost and found. */
+export const LOST_FOUND_MIGRATIONS_DIR = firstExisting([
+  process.env.LOST_FOUND_MIGRATIONS_DIR,
+  join(here, "..", "..", "..", "lostfound", "api", "migrations"),
+  join(
+    here,
+    "..",
+    "..",
+    "..",
+    "..",
+    "..",
+    "..",
+    "lostfound",
+    "api",
+    "migrations",
+  ),
+]);
+
 export const MARKET_LEDGER = "market_migrations";
 export const COMMUNITY_LEDGER = "community_migrations";
 export const COMPANION_LEDGER = "companion_migrations";
 export const ALERTS_LEDGER = "alerts_migrations";
+export const COMMENTS_LEDGER = "comments_migrations";
+export const LOST_FOUND_LEDGER = "lostfound_migrations";
 
 /**
  * Apply every *.sql file in `dir` not yet recorded in the `ledger` table, in

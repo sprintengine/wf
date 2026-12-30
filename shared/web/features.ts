@@ -2,7 +2,8 @@
  * The parts of the site that are switched on, fixed when the site is built.
  *
  * Each is off unless its variable is "1" at build time: VITE_FEATURE_GUST,
- * VITE_FEATURE_MARKET, VITE_FEATURE_COMMUNITY. Off, a section leaves the site
+ * VITE_FEATURE_MARKET, VITE_FEATURE_COMMUNITY, VITE_FEATURE_COMMENTS (the
+ * comments on the spot pages), VITE_FEATURE_LOST_FOUND. Off, a section leaves the site
  * menu, its paths send the reader on to the map at `/` (src/main.tsx), and
  * Gust never appears. The API has the same
  * switches without the VITE_ (market/api/src/env.ts), so a section that is
@@ -12,6 +13,8 @@ export interface SiteFeatures {
   gust: boolean;
   market: boolean;
   community: boolean;
+  comments: boolean;
+  lostFound: boolean;
 }
 
 const on = (value: string | undefined) => value === "1";
@@ -20,4 +23,6 @@ export const FEATURES: Readonly<SiteFeatures> = {
   gust: on(import.meta.env.VITE_FEATURE_GUST),
   market: on(import.meta.env.VITE_FEATURE_MARKET),
   community: on(import.meta.env.VITE_FEATURE_COMMUNITY),
+  comments: on(import.meta.env.VITE_FEATURE_COMMENTS),
+  lostFound: on(import.meta.env.VITE_FEATURE_LOST_FOUND),
 };

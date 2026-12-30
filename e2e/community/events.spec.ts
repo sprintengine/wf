@@ -90,6 +90,21 @@ test("an event is added, shared, joined, hidden and taken down", async ({
   await going.click();
   await expect(going).toHaveAttribute("aria-pressed", "true");
   await expect(card(cian)).toContainText("1 going");
+
+  // Now they can add photos, and see one large.
+  await card(cian)
+    .getByLabel("Add photos")
+    .setInputFiles([".e2e/public/icon-192.png", ".e2e/public/icon-512.png"]);
+  await card(cian).getByRole("button", { name: "Photo 2 of 2" }).click();
+  const large = cian.getByRole("dialog", { name: title });
+  await expect(large).toContainText("2 of 2");
+  await large.getByRole("button", { name: "Previous photo" }).click();
+  await expect(large).toContainText("1 of 2");
+  await large.getByRole("button", { name: "Remove this photo" }).click();
+  await expect(large.getByRole("img")).toHaveCount(1);
+  await cian.keyboard.press("Escape");
+  await expect(large).toBeHidden();
+  await expect(card(cian)).toBeVisible();
   await expect(
     card(cian).getByRole("button", { name: "Take it down" }),
   ).toHaveCount(0);
@@ -111,6 +126,13 @@ test("an event is added, shared, joined, hidden and taken down", async ({
     .filter({ hasText: title })
     .click();
   await expect(card(aoife)).toContainText("1 going");
+  // Its organiser can remove anybody's photo.
+  await card(aoife).getByRole("button", { name: "Photo 1 of 1" }).click();
+  await aoife.getByRole("button", { name: "Remove this photo" }).click();
+  await expect(aoife.getByRole("dialog")).toHaveCount(0);
+  await expect(card(aoife).getByRole("button", { name: /^Photo/ })).toHaveCount(
+    0,
+  );
   await card(aoife).getByRole("button", { name: "Take it down" }).click();
   await aoife
     .getByRole("dialog")

@@ -1,7 +1,8 @@
-/** Events in Postgres (migrations/0001_init.sql, ledger events_migrations). */
+/** Events in Postgres (migrations/, ledger events_migrations). */
+import type { PendingQuery, Row, TransactionSql } from "postgres";
 import type { Db } from "../../market/api/src/db.js";
 import type { EventKind } from "../shared/types.js";
-import type { EventRow, EventsRepo } from "./repo.js";
+import type { EventRow, EventsRepo, PhotoRow } from "./repo.js";
 
 interface EventRecord {
   id: string;
@@ -17,6 +18,14 @@ interface EventRecord {
   author_id: string;
   going: number;
   flags: number;
+}
+
+interface PhotoRecord {
+  id: string;
+  event_id: string;
+  user_id: string;
+  photo_key: string;
+  added_at: Date;
 }
 
 const event = (r: EventRecord): EventRow => ({
@@ -35,7 +44,15 @@ const event = (r: EventRecord): EventRow => ({
   flags: r.flags,
 });
 
-const photos = (rows: readonly { photo_key: string | null }[]) =>
+const photo = (r: PhotoRecord): PhotoRow => ({
+  id: r.id,
+  eventId: r.event_id,
+  userId: r.user_id,
+  photoKey: r.photo_key,
+  addedAt: r.added_at,
+});
+
+const pictures = (rows: readonly { photo_key: string | null }[]) =>
   rows.flatMap((r) => r.photo_key ?? []);
 
 export function pgEventsRepo(sql: Db): EventsRepo {
@@ -51,6 +68,19 @@ export function pgEventsRepo(sql: Db): EventsRepo {
   const get = async (id: string) => {
     const rows = await sql<EventRecord[]>`${read()} where e.id = ${id}`;
     return rows.length ? event(rows[0]) : null;
+  };
+
+  /** Deletes these events, and says which pictures went with them. */
+  const drop = async (
+    tx: TransactionSql,
+    which: PendingQuery<Row[]>,
+  ): Promise<string[]> => {
+    const added = await tx<{ photo_key: string }[]>`
+      select photo_key from event_photos
+      where event_id in (select id from events where ${which})`;
+    const own = await tx<{ photo_key: string | null }[]>`
+      delete from events where ${which} returning photo_key`;
+    return pictures([...own, ...added]);
   };
 
   return {
@@ -75,14 +105,10 @@ export function pgEventsRepo(sql: Db): EventsRepo {
       return (await get(e.id))!;
     },
     async remove(id) {
-      await sql`delete from events where id = ${id}`;
+      return sql.begin((tx) => drop(tx, tx`id = ${id}`));
     },
     async expire(day) {
-      return photos(
-        await sql<{ photo_key: string | null }[]>`
-          delete from events where day < ${day}::text::date
-          returning photo_key`,
-      );
+      return sql.begin((tx) => drop(tx, tx`day < ${day}::text::date`));
     },
     async setGoing(id, userId, going) {
       if (going)
@@ -99,6 +125,27 @@ export function pgEventsRepo(sql: Db): EventsRepo {
         select event_id from event_going where user_id = ${userId}`;
       return new Set(rows.map((r) => r.event_id));
     },
+    async photosOf(eventIds) {
+      if (!eventIds.length) return [];
+      const rows = await sql<PhotoRecord[]>`
+        select id, event_id, user_id, photo_key, added_at from event_photos
+        where event_id in ${sql([...eventIds])}
+        order by added_at, id`;
+      return rows.map(photo);
+    },
+    async addPhotos(added) {
+      await sql.begin(async (tx) => {
+        for (const p of added)
+          await tx`
+            insert into event_photos
+              (id, event_id, user_id, photo_key, added_at)
+            values
+              (${p.id}, ${p.eventId}, ${p.userId}, ${p.photoKey}, ${p.addedAt})`;
+      });
+    },
+    async removePhoto(id) {
+      await sql`delete from event_photos where id = ${id}`;
+    },
     async flag(id, userId) {
       await sql`
         insert into event_flags (event_id, user_id)
@@ -111,11 +158,11 @@ export function pgEventsRepo(sql: Db): EventsRepo {
       return sql.begin(async (tx) => {
         await tx`delete from event_flags where user_id = ${userId}`;
         await tx`delete from event_going where user_id = ${userId}`;
-        return photos(
-          await tx<{ photo_key: string | null }[]>`
-            delete from events where author_id = ${userId}
-            returning photo_key`,
-        );
+        const theirs = await drop(tx, tx`author_id = ${userId}`);
+        const added = await tx<{ photo_key: string }[]>`
+          delete from event_photos where user_id = ${userId}
+          returning photo_key`;
+        return [...theirs, ...pictures(added)];
       });
     },
   };

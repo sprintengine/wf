@@ -2471,6 +2471,11 @@ map the same way.
   sessions and lost and found, and adds one.
 - **Nobody is named.** A card says the brand or club and how many are going,
   never who.
+- **Its photos are on the card.** The owner asked for them "with really nice
+  integration". Whoever is going, and its organiser, can add ten each. Two rows
+  of squares, the last of them the way to add more; one pressed opens large, to
+  swipe through. Whoever added a photo, or the organiser, can remove it. Once
+  the day has passed the button says "I was there".
 - **One card at a time.** An event's and a session's open in the same place, so
   opening one closes the other.
 

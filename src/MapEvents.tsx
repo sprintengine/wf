@@ -112,6 +112,8 @@ export default function MapEvents({
   const [events, setEvents] = useState<readonly MapEvent[]>([]);
   const [reports, setReports] = useState<readonly Report[]>([]);
   const [open, setOpen] = useState<MapEvent | null>(null);
+  const opened = useRef<string | null>(null);
+  opened.current = open?.id ?? null;
   const day = irishDate(time);
   const hour = clock(time);
   const today = irishDate(Date.now());
@@ -134,8 +136,13 @@ export default function MapEvents({
     if (turn !== turns.current) return;
     if (nextEvents) {
       setEvents(nextEvents);
-      // The open one as it now is; one further off than was read stays as it was.
-      setOpen((was) => nextEvents.find((e) => e.id === was?.id) ?? was);
+      // The open one as it now is, read by itself where it is on another day.
+      const id = opened.current;
+      const now =
+        nextEvents.find((e) => e.id === id) ??
+        (id === null ? null : await api.one(id).catch(nothing));
+      if (turn === turns.current && now)
+        setOpen((was) => (was?.id === now.id ? now : was));
     }
     if (nextReports) setReports(nextReports);
   }, [api]);

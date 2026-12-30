@@ -2,7 +2,11 @@
 import { Check, Flag, Trash2, X } from "lucide-react";
 import type { Map as ChartMap, MapMouseEvent } from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
-import { EVENT_KIND_NAMES, type MapEvent } from "../events/shared/types";
+import {
+  EVENT_KIND_NAMES,
+  KEPT_DAYS,
+  type MapEvent,
+} from "../events/shared/types";
 import { eventHref } from "../force5/src/siteNav";
 import { eventPicture } from "../share/shared/links";
 import { ShareButton } from "../shared/web/ShareDialog";
@@ -13,6 +17,7 @@ import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { Heading } from "../ui/Heading";
 import { Link } from "../ui/Link";
 import type { EventsApi } from "./eventsApi";
+import EventPhotos from "./EventPhotos";
 import { eventDay } from "./mapEvents";
 import "./mapEvents.css";
 
@@ -104,6 +109,8 @@ export default function EventCard({
     };
   }, [map, onClose]);
 
+  const over = event.day < today;
+  const goingWords = over ? "I was there" : "I’m going";
   const team = event.flags !== undefined;
   return (
     <Card
@@ -146,8 +153,18 @@ export default function EventCard({
         <Link href={spotHref}>{event.spotName}</Link>
         {event.day === shownDay
           ? reading && `, ${reading}`
-          : `. On the map on ${eventDay(event.day, today)}`}
+          : over
+            ? `. This is over, and is deleted ${KEPT_DAYS} days after its day`
+            : `. On the map on ${eventDay(event.day, today)}`}
       </p>
+      <EventPhotos
+        event={event}
+        over={over}
+        api={api}
+        reported={reported}
+        onReport={() => onAsk("flag")}
+        onChanged={onChanged}
+      />
       <div className="event-foot">
         <Button
           variant={event.iAmGoing ? undefined : "primary"}
@@ -158,10 +175,12 @@ export default function EventCard({
           {event.iAmGoing && (
             <Check size={16} strokeWidth={1.75} aria-hidden="true" />
           )}
-          I’m going
+          {goingWords}
         </Button>
         {event.going > 0 && (
-          <span className="event-line">{event.going} going</span>
+          <span className="event-line">
+            {event.going} {over ? "there" : "going"}
+          </span>
         )}
         <span className="event-end">
           <ShareButton

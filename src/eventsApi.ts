@@ -22,6 +22,10 @@ export function eventsApi(getToken: () => Promise<string | null>) {
       ask<void>(yes ? "PUT" : "DELETE", `/${id}/going`),
     flag: (id: string) => ask<void>("POST", `/${id}/flag`),
     keep: (id: string) => ask<void>("DELETE", `/${id}/flags`),
+    addPhotos: (id: string, photoKeys: string[]) =>
+      ask<MapEvent>("POST", `/${id}/photos`, { photoKeys }),
+    removePhoto: (id: string, photo: string) =>
+      ask<void>("DELETE", `/${id}/photos/${photo}`),
     photo: (file: File) => uploadPhoto(ask, file),
   };
 }

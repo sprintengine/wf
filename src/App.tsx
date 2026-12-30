@@ -149,6 +149,7 @@ import {
   stripColumns,
 } from "./strip";
 import EventsMenu, { EVENTS_MENU } from "./EventsMenu";
+import { changeMapEvents, mapEventsState, onMapEvents } from "./mapEvents";
 import {
   IRELAND_CENTRE,
   bestStars,
@@ -213,6 +214,8 @@ const SpotFinder = lazy(() =>
 );
 // What riders put on the map, where the build has any of it switched on.
 const MapEvents = lazy(() => import("./MapEvents"));
+// The sessions riders have shared, where the build has them switched on.
+const SharedSessions = lazy(() => import("./SharedSessions"));
 // A phone's card for the spot tapped, the finder's own.
 const SpotPeek = lazy(() => import("./SpotPeek"));
 // The chart itself, and MapLibre with it: a chunk of its own, so the list
@@ -370,12 +373,16 @@ const store = {
 };
 
 /** The chart's switches and, in the same store, the satellite's choice. */
-type MapLayers = ChartLayers & { satellite: SatelliteOption };
+type MapLayers = ChartLayers & {
+  satellite: SatelliteOption;
+  sessions: boolean;
+};
 
 /** The chart's defaults (src/layerGroups.tsx). */
 const DEFAULT_LAYERS: MapLayers = {
   ...LAYER_DEFAULTS.layers,
   satellite: LAYER_DEFAULTS.satellite,
+  sessions: LAYER_DEFAULTS.sessions,
 };
 
 /**
@@ -783,6 +790,7 @@ export default function App() {
   /* ---- the rider's spots ---- */
   const fav = favourites();
   const favState = useSyncExternalStore(fav.subscribe, fav.get);
+  const onMap = useSyncExternalStore(onMapEvents, mapEventsState);
   const starred = favState.starred;
   const frequent = useMemo(() => fav.frequent(6), [favState]);
 
@@ -3464,6 +3472,14 @@ export default function App() {
                   />
                 </Suspense>
               )}
+              {FEATURES.sessions && mapReady && layers.sessions && (
+                <Suspense fallback={null}>
+                  <SharedSessions
+                    map={controls.current!.map}
+                    reducedMotion={reducedMotion}
+                  />
+                </Suspense>
+              )}
               {onChart && (status || (loading && frame)) && (
                 <div
                   className={`frame-status chart-box${modelError || frameError ? " is-error" : ""}`}
@@ -3808,6 +3824,41 @@ export default function App() {
             onFocusStyle: chooseFocusStyle,
             notes: { currents: currents.note },
           })}
+          shown={[
+            ...(FEATURES.sessions
+              ? [
+                  {
+                    id: "sessions",
+                    name: "Sessions",
+                    on: layers.sessions,
+                    press: () =>
+                      chooseLayers({ ...layers, sessions: !layers.sessions }),
+                    note: "Riders who shared one in the last 24 hours",
+                  },
+                ]
+              : []),
+            ...(FEATURES.events
+              ? [
+                  {
+                    id: "events",
+                    name: "Events",
+                    on: onMap.events,
+                    press: () => changeMapEvents({ events: !onMap.events }),
+                  },
+                ]
+              : []),
+            ...(FEATURES.lostFound
+              ? [
+                  {
+                    id: "lost-found",
+                    name: "Lost and found",
+                    on: onMap.lostFound,
+                    press: () =>
+                      changeMapEvents({ lostFound: !onMap.lostFound }),
+                  },
+                ]
+              : []),
+          ]}
           satellite={layers.satellite}
           onSatellite={chooseSatellite}
           onZoom={(by) =>

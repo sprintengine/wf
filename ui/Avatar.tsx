@@ -43,6 +43,13 @@ function toneOf(name: string): Tone {
   return TONES[sum % TONES.length];
 }
 
+/** What `Avatar` draws for a name without a photo, for where it cannot be drawn. */
+export const letterFace = (name: string) => ({
+  letters: initial(name),
+  background: `var(--color-face-${toneOf(name)})`,
+  ink: "var(--color-face-ink)",
+});
+
 export type AvatarProps = Omit<VariantProps<typeof avatarStyles>, "tone"> & {
   name: string;
   /** The member's photo. Their letter stands in where there is none, or it fails. */

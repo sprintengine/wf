@@ -2436,3 +2436,34 @@ wind along it; the full chart keeps its strip (`src/TimeStrip.tsx`).
   On a phone's map it is still there for a moment and goes.
 - **On a phone's map the day and its steps are over the hours,** the list's head
   being off the screen.
+
+**2026-12-30 — A shared session is its rider's circle at the spot.** The owner:
+"it should be like an avatar and you can click on it and it'll show you what
+they did", and it "needs to use the same components" as the events. A rider can
+put a session on the map for 24 hours. Their letter, on their colour, is one of
+the things at the nearest spot: tucked behind its pill, and a row of the list it
+opens to. Pressed, the map goes to the route, drawn in its speeds, and a card
+says how long they were on the water, how far they went and how fast. No route
+is drawn until then.
+
+- **The start and the finish are always cut off.** The least is 200 m, and the
+  rider can choose more. They see exactly the line everyone will see before
+  they share it.
+- **Each session is shared by choice.** Opening a file sends nothing, and there
+  is no setting that shares every session.
+- **It carries the day and never the hour,** so nobody can tell when a rider is
+  away from home.
+
+**2026-12-30 — An event is its picture, or its brand's name, at the spot.** The
+owner asked for events on the map for the day being viewed, as a circle with an
+uploaded picture or a brand name, with a far more subdued pulse than a first
+try had. An event stands on its own day, and at the hours it is on its ring is
+pink and glows slowly. What was lost or found in the last 14 days stands on the
+map the same way.
+
+- **One round button on either map** (the calendar) shows or hides them and adds
+  one. The full chart's sheet has the same switches under "Show on the map".
+- **Nobody is named.** A card says the brand or club and how many are going,
+  never who.
+- **One card at a time.** An event's and a session's open in the same place, so
+  opening one closes the other.

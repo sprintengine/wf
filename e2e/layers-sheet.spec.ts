@@ -156,9 +156,9 @@ test("Layers is a sheet of the map's colours, the chart's models and its layers,
   const button = (await layersButton(page).boundingBox())!;
   expect(box.y).toBeGreaterThan(button.y + button.height);
   expect(box.x + box.width).toBeGreaterThan(1440 - 40);
-  // The map's colours across its head, then a row for each thing else. No
-  // headings: a row names itself.
-  await expect(sheet.locator("h3")).toHaveCount(0);
+  // The map's colours across its head, then a row for each thing else. A
+  // row names itself: the one heading is over what riders put on the map.
+  await expect(sheet.locator("h3")).toHaveText(["Show on the map"]);
   const group = (name: string) =>
     sheet.getByRole("group", { name, exact: true });
   await expect(group("Colour the sea by").getByRole("button")).toHaveText([
@@ -183,6 +183,9 @@ test("Layers is a sheet of the map's colours, the chart's models and its layers,
     /^Satellite photo/,
     /^Wind model/,
     "Zoom",
+    /^Sessions/,
+    /^Events/,
+    /^Lost and found/,
   ];
   await expect(rows).toHaveText(names);
   // Each row's control is at its right, and all of them end on one line.

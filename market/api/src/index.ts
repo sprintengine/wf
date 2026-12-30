@@ -10,6 +10,8 @@ import {
   EVENTS_MIGRATIONS_DIR,
   LOST_FOUND_LEDGER,
   LOST_FOUND_MIGRATIONS_DIR,
+  SESSIONS_LEDGER,
+  SESSIONS_MIGRATIONS_DIR,
   COMMUNITY_LEDGER,
   COMMUNITY_MIGRATIONS_DIR,
   COMPANION_LEDGER,
@@ -45,6 +47,10 @@ import { pgCommentsRepo } from "../../../comments/api/repo-pg.js";
 import type { LostFoundRepo } from "../../../lostfound/api/repo.js";
 import { memoryLostFoundRepo } from "../../../lostfound/api/repo-memory.js";
 import { pgLostFoundRepo } from "../../../lostfound/api/repo-pg.js";
+import type { SessionsRepo } from "../../../sessions/api/repo.js";
+import { memorySessionsRepo } from "../../../sessions/api/repo-memory.js";
+import { pgSessionsRepo } from "../../../sessions/api/repo-pg.js";
+import { sweepSessions } from "../../../sessions/api/router.js";
 import type { EventsRepo } from "../../../events/api/repo.js";
 import { memoryEventsRepo } from "../../../events/api/repo-memory.js";
 import { pgEventsRepo } from "../../../events/api/repo-pg.js";
@@ -70,6 +76,7 @@ async function main() {
   let comments: CommentsRepo;
   let lostFound: LostFoundRepo;
   let events: EventsRepo;
+  let sessions: SessionsRepo;
   let alertsRepo: AlertsRepo;
   let alertsLock: <T>(work: () => Promise<T>) => Promise<T | null>;
   if (config.db.mode === "postgres") {
@@ -114,6 +121,14 @@ async function main() {
     if (ranEvents.length)
       console.log(`events: applied migrations ${ranEvents.join(", ")}`);
     events = pgEventsRepo(sql);
+    const ranSessions = await migrate(
+      sql,
+      SESSIONS_MIGRATIONS_DIR,
+      SESSIONS_LEDGER,
+    );
+    if (ranSessions.length)
+      console.log(`sessions: applied migrations ${ranSessions.join(", ")}`);
+    sessions = pgSessionsRepo(sql);
     alertsRepo = pgAlertsRepo(sql);
     alertsLock = pgEvaluatorLock(sql);
     ledger = pgLedger(sql);
@@ -138,6 +153,7 @@ async function main() {
     comments = memoryCommentsRepo(memoryUsers);
     lostFound = memoryLostFoundRepo(memoryUsers);
     events = memoryEventsRepo(memoryUsers);
+    sessions = memorySessionsRepo(memoryUsers);
     alertsRepo = memoryAlertsRepo();
     alertsLock = memoryLock();
   }
@@ -208,6 +224,10 @@ async function main() {
     console.warn("market: FEATURE_LOST_FOUND is not 1, /api/lost-found is off");
   if (!features.events)
     console.warn("market: FEATURE_EVENTS is not 1, /api/events is off");
+  if (!features.sessions)
+    console.warn("market: FEATURE_SESSIONS is not 1, /api/sessions is off");
+  // Whether or not sharing is on: what was shared before still goes in a day.
+  const stopSweep = sweepSessions(sessions);
 
   // Star-condition alerts for the app: rules and devices always served when
   // switched on; evaluated and sent only where ALERTS_EVALUATE=1.
@@ -235,6 +255,7 @@ async function main() {
     comments: { repo: comments },
     lostFound: { repo: lostFound },
     events: { repo: events },
+    sessions: { repo: sessions },
     verify,
     storage,
     storagePrefix: config.storage.prefix,
@@ -283,6 +304,7 @@ async function main() {
     console.log(`market: ${signal}, shutting down`);
     server.close();
     stopEvaluator();
+    stopSweep();
     // On Postgres the repos close the one pool, which ends once. The hub
     // ends its own listening connection.
     await Promise.all([

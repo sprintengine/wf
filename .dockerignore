@@ -48,6 +48,8 @@ market/api/dist
 !lostfound/**
 # Events on the map (events/api, events/shared).
 !events/**
+# The sessions shared on the map (sessions/api, sessions/shared).
+!sessions/**
 !ai/**
 # The landing page, a lazy bundle of the site.
 !landing/**

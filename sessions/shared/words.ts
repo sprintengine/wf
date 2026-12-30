@@ -1,0 +1,75 @@
+/** A session in words, the same on its own page and on the map. */
+import type { SessionInput } from "./types.js";
+
+function length(minutes: number) {
+  const hours = Math.floor(minutes / 60);
+  return hours ? `${hours} h ${minutes % 60}` : String(minutes);
+}
+
+/** The session's figures: each one's name, its value and its unit. */
+export const sessionFigures = ({
+  km,
+  minutes,
+  topKnots,
+}: Pick<SessionInput, "km" | "minutes" | "topKnots">) =>
+  [
+    ["Distance", km.toFixed(1), "km"],
+    ["On the water", length(minutes), "min"],
+    ...(topKnots === null
+      ? []
+      : [["Top speed", topKnots.toFixed(1), "kn"] as const]),
+  ] as const;
+
+const KM_IN_A_MILE = 1.852;
+
+/** Those, and the average: what the card on the map says. */
+export const allFigures = (session: Parameters<typeof sessionFigures>[0]) => {
+  const { km, minutes } = session;
+  return [
+    ...sessionFigures(session),
+    ...(minutes > 0
+      ? [
+          [
+            "Average speed",
+            (km / KM_IN_A_MILE / (minutes / 60)).toFixed(1),
+            "kn",
+          ] as const,
+        ]
+      : []),
+  ];
+};
+
+/** A session in a line: "1 h 23 min, top 20.4 kn". */
+export const sessionLine = ({
+  minutes,
+  topKnots,
+}: Pick<SessionInput, "minutes" | "topKnots">) =>
+  `${length(minutes)} min${topKnots === null ? "" : `, top ${topKnots.toFixed(1)} kn`}`;
+
+/** The speeds each of a track's colours stands for, slowest first: "0–7". */
+export const bandSpeeds = (topKnots: number, bands = 3) =>
+  Array.from({ length: bands }, (_, i) => {
+    const edge = (n: number) => Math.round((topKnots * n) / bands);
+    return `${edge(i)}–${edge(i + 1)}${i === bands - 1 ? " kn" : ""}`;
+  });
+
+const dayWords = new Intl.DateTimeFormat("en-IE", {
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+  timeZone: "UTC",
+});
+
+/** "Tue 29 Dec", of 2026-12-29. */
+export const sessionDay = (day: string) =>
+  dayWords.format(Date.parse(day)).replace(",", "");
+
+/** How long a session has left on the map: "23 hours left". */
+export function timeLeft(until: string, now: number): string {
+  const minutes = Math.max(1, Math.ceil((Date.parse(until) - now) / 60_000));
+  const [n, unit] =
+    minutes < 60
+      ? [minutes, "minute"]
+      : [Math.min(24, Math.round(minutes / 60)), "hour"];
+  return `${n} ${unit}${n === 1 ? "" : "s"} left`;
+}

@@ -31,6 +31,8 @@
     "../../comments/shared",
     "../../lostfound/api",
     "../../lostfound/shared",
+    "../../sessions/api",
+    "../../sessions/shared",
     "../../events/api",
     "../../events/shared"
   ],
@@ -45,6 +47,7 @@
     "../../comments/**/*.test.ts",
     "../../lostfound/**/*.test.ts",
     "../../events/**/*.test.ts",
+    "../../sessions/**/*.test.ts",
     "../../alerts/api/testing.ts",
     "../../mcp/api/testing.ts"
   ]

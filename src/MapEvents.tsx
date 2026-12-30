@@ -26,7 +26,7 @@ import { reportTitle, type Report } from "../lostfound/shared/types";
 import { useAccount } from "../shared/web/account";
 import { FEATURES } from "../shared/web/features";
 import { reportDays } from "../spot/web/lostfound/days";
-import EventCard, { type EventAct } from "./EventCard";
+import type { EventAct } from "./EventCard";
 import { eventsApi, lostAndFound } from "./eventsApi";
 import {
   changeMapEvents,
@@ -38,6 +38,7 @@ import {
 import { clock, irishDate } from "./strip";
 
 const AccountRider = lazy(() => import("../shared/web/AccountRider"));
+const EventCard = lazy(() => import("./EventCard"));
 const AddEvent = lazy(() => import("./AddEvent"));
 
 const DAY = 86400000;
@@ -218,29 +219,31 @@ export default function MapEvents({
         </Suspense>
       )}
       {open && (
-        <EventCard
-          key={open.id}
-          map={map}
-          event={open}
-          today={today}
-          shownDay={day}
-          reading={reading(open.spotId)}
-          spotHref={spotLink(open.spotId)}
-          asked={
-            asking && asking.what !== "add" && asking.event.id === open.id
-              ? asking.what
-              : null
-          }
-          onAsk={(what) => ask({ what, event: open })}
-          onAnswered={() => setAsking(null)}
-          api={api}
-          onChanged={load}
-          onGone={() => {
-            setEvents((was) => was.filter((e) => e.id !== open.id));
-            close();
-          }}
-          onClose={close}
-        />
+        <Suspense fallback={null}>
+          <EventCard
+            key={open.id}
+            map={map}
+            event={open}
+            today={today}
+            shownDay={day}
+            reading={reading(open.spotId)}
+            spotHref={spotLink(open.spotId)}
+            asked={
+              asking && asking.what !== "add" && asking.event.id === open.id
+                ? asking.what
+                : null
+            }
+            onAsk={(what) => ask({ what, event: open })}
+            onAnswered={() => setAsking(null)}
+            api={api}
+            onChanged={load}
+            onGone={() => {
+              setEvents((was) => was.filter((e) => e.id !== open.id));
+              close();
+            }}
+            onClose={close}
+          />
+        </Suspense>
       )}
       {(asking?.what === "add" || account) && (
         <Suspense fallback={null}>

@@ -16,6 +16,8 @@ import {
   EVENTS_MIGRATIONS_DIR,
   LOST_FOUND_LEDGER,
   LOST_FOUND_MIGRATIONS_DIR,
+  SESSIONS_LEDGER,
+  SESSIONS_MIGRATIONS_DIR,
   migrate,
 } from "../../market/api/src/db";
 import { newId } from "../../market/api/src/ids";
@@ -31,6 +33,9 @@ import { pgEventsRepo } from "../../events/api/repo-pg";
 import type { LostFoundRepo } from "../../lostfound/api/repo";
 import { memoryLostFoundRepo } from "../../lostfound/api/repo-memory";
 import { pgLostFoundRepo } from "../../lostfound/api/repo-pg";
+import type { SessionsRepo } from "../../sessions/api/repo";
+import { memorySessionsRepo } from "../../sessions/api/repo-memory";
+import { pgSessionsRepo } from "../../sessions/api/repo-pg";
 import { devIdentity } from "./identity";
 import { memoryUsersRepo } from "./repo-memory";
 import { pgUsersRepo } from "./repo-pg";
@@ -45,6 +50,7 @@ interface Backend extends Pick<AppDeps, "repo" | "community" | "comments"> {
   storedComment(id: string): Promise<string | null>;
   lostFound: LostFoundRepo;
   events: EventsRepo;
+  sessions: SessionsRepo;
 }
 
 /** The comments of one spot. */
@@ -77,6 +83,7 @@ function contract(name: string, make: () => Promise<Backend>) {
         ...backend,
         lostFound: { repo: backend.lostFound },
         events: { repo: backend.events },
+        sessions: { repo: backend.sessions },
         people: {
           users: backend.users,
           identity: devIdentity(),
@@ -208,6 +215,30 @@ function contract(name: string, make: () => Promise<Backend>) {
         photoKey: foundKey,
         authorId: "dev_aoife",
       });
+      const longAgo = new Date(0);
+      await backend.sessions.add(
+        {
+          id: newId(),
+          userId: "dev_aoife",
+          day: "2026-10-18",
+          km: 12,
+          minutes: 60,
+          topKnots: 20,
+          at: [-6.13, 53.35],
+          lines: [
+            {
+              band: 1,
+              points: [
+                [-6.13, 53.35],
+                [-6.12, 53.36],
+              ],
+            },
+          ],
+        },
+        longAgo,
+        3,
+      );
+      expect(await backend.sessions.list(longAgo, 9)).toHaveLength(1);
       const eventKey = `events/dev_aoife/${newId()}.jpg`;
       await backend.events.add({
         id: newId(),
@@ -248,6 +279,7 @@ function contract(name: string, make: () => Promise<Backend>) {
           limit: 9,
         }),
       ).toEqual([]);
+      expect(await backend.sessions.list(longAgo, 9)).toEqual([]);
       expect((await call("GET", "/community/members/aoife-k")).status).toBe(
         404,
       );
@@ -380,6 +412,7 @@ contract("memory repos", async () => {
     community: memoryCommunityRepo(users),
     lostFound: memoryLostFoundRepo(users),
     events: memoryEventsRepo(users),
+    sessions: memorySessionsRepo(users),
   };
 });
 
@@ -406,6 +439,7 @@ describe.skipIf(!url)("on Postgres", () => {
     await migrate(sql, COMMENTS_MIGRATIONS_DIR, COMMENTS_LEDGER);
     await migrate(sql, LOST_FOUND_MIGRATIONS_DIR, LOST_FOUND_LEDGER);
     await migrate(sql, EVENTS_MIGRATIONS_DIR, EVENTS_LEDGER);
+    await migrate(sql, SESSIONS_MIGRATIONS_DIR, SESSIONS_LEDGER);
     return {
       comments: { repo: pgCommentsRepo(sql), limiter: { take: () => {} } },
       storedComment: async (id) => {
@@ -419,6 +453,7 @@ describe.skipIf(!url)("on Postgres", () => {
       community: pgCommunityRepo(sql),
       lostFound: pgLostFoundRepo(sql),
       events: pgEventsRepo(sql),
+      sessions: pgSessionsRepo(sql),
     };
   });
 });

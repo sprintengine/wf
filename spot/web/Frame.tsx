@@ -12,6 +12,7 @@ import { SiteMenu } from "../../force5/src/SiteMenu";
 import {
   isLostFoundPath,
   isStarsPath,
+  isTrackPath,
   spotHref,
 } from "../../force5/src/siteNav";
 import { SpotSearch, TopBar } from "../../ui";
@@ -69,7 +70,9 @@ export function SpotFrame({
                 ? "stars"
                 : isLostFoundPath(window.location.pathname)
                   ? "lost-found"
-                  : null
+                  : isTrackPath(window.location.pathname)
+                    ? "track"
+                    : null
             }
           />
         }

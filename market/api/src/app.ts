@@ -4,7 +4,8 @@
  * a watch under /api/watch, Gust
  * the in-app companion under /api/companion, the app's star-condition
  * alerts under /api/alerts, the comments on the spot pages under
- * /api/comments, lost and found under /api/lost-found, events on the map under /api/events and the site's own routes (/api/me) beside them, so
+ * /api/comments, lost and found under /api/lost-found, the sessions shared on
+ * the map under /api/sessions, events under /api/events and the site's own routes (/api/me) beside them, so
  * the same routes work behind a same-origin proxy in development and on their
  * own Railway domain in production.
  */
@@ -37,6 +38,10 @@ import {
   createLostFoundRouter,
   type LostFoundDeps,
 } from "../../../lostfound/api/router.js";
+import {
+  createSessionsRouter,
+  type SessionsDeps,
+} from "../../../sessions/api/router.js";
 import {
   createEventsRouter,
   type EventsDeps,
@@ -142,6 +147,8 @@ export interface AppDeps {
   lostFound?: Omit<LostFoundDeps, "people" | "storage">;
   /** Events on the map. Left out, /api/events is not mounted. */
   events?: Omit<EventsDeps, "people" | "storage">;
+  /** Sessions shared on the map. Left out, /api/sessions is not mounted. */
+  sessions?: Omit<SessionsDeps, "people">;
 }
 
 type Env = { Variables: AuthVariables };
@@ -162,6 +169,7 @@ export function createApp(deps: AppDeps) {
     comments: true,
     lostFound: true,
     events: true,
+    sessions: true,
     ...deps.features,
   };
 
@@ -190,12 +198,15 @@ export function createApp(deps: AppDeps) {
   if (!features.lostFound)
     app.use("/api/lost-found/*", off("Lost and found is", null));
   if (!features.events) app.use("/api/events/*", off("Events are", null));
+  if (!features.sessions)
+    app.use("/api/sessions/*", off("Sharing a session is", null));
 
   for (const path of [
     "/api/market/*",
     "/api/comments/*",
     "/api/lost-found/*",
     "/api/events/*",
+    "/api/sessions/*",
     "/api/community/*",
     "/api/me",
     "/api/me/*",
@@ -820,6 +831,11 @@ export function createApp(deps: AppDeps) {
       "/api/lost-found",
       createLostFoundRouter({ people, storage, ...deps.lostFound }),
     );
+  if (deps.sessions)
+    app.route(
+      "/api/sessions",
+      createSessionsRouter({ people, ...deps.sessions }),
+    );
   if (deps.events)
     app.route(
       "/api/events",
@@ -841,6 +857,10 @@ export function createApp(deps: AppDeps) {
         },
         async (id) => (await deps.lostFound?.repo.forget(id)) ?? [],
         async (id) => (await deps.events?.repo.forget(id)) ?? [],
+        async (id) => {
+          await deps.sessions?.repo.forget(id);
+          return [];
+        },
       ],
       deletePhoto: (key) => storage.delete(key),
     }),

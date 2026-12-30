@@ -1,24 +1,17 @@
 /**
- * One contract, two stores: the memory repo always, and Postgres when
- * DATABASE_URL is set (npm run market:db), in a schema of its own made by the
- * real migrations and dropped afterwards.
+ * One contract, two stores: the memory repo, and SQLite with the site's own
+ * schema, a fresh database for every test.
  */
-import postgres from "postgres";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import {
-  SESSIONS_LEDGER,
-  SESSIONS_MIGRATIONS_DIR,
-  migrate,
-  type Db,
-} from "../../market/api/src/db";
+import { beforeEach, describe, expect, it } from "vitest";
+import { freshDb } from "../../market/api/src/db-node";
 import { newId } from "../../market/api/src/ids";
 import type { UsersRepo } from "../../site/api/repo";
 import { memoryUsersRepo } from "../../site/api/repo-memory";
-import { pgUsersRepo } from "../../site/api/repo-pg";
+import { sqliteUsersRepo } from "../../site/api/repo-sqlite";
 import type { Board } from "../shared/types";
 import type { MapLimit, NewSession, SessionsRepo } from "./repo";
 import { memorySessionsRepo } from "./repo-memory";
-import { pgSessionsRepo } from "./repo-pg";
+import { sqliteSessionsRepo } from "./repo-sqlite";
 
 type Store = { repo: SessionsRepo; users: UsersRepo };
 
@@ -264,29 +257,10 @@ contract("the memory repo", async () => {
   return { users, repo: memorySessionsRepo(users, makeClock()) };
 });
 
-const url = process.env.DATABASE_URL;
-describe.skipIf(!url)("on Postgres", () => {
-  const schema = `sessions_test_${process.pid}`;
-  let admin: Db;
-  let sql: Db;
-  beforeAll(async () => {
-    admin = postgres(url!, { max: 1, onnotice: () => {} });
-    await admin`create schema ${admin(schema)}`;
-    sql = postgres(url!, {
-      max: 4,
-      onnotice: () => {},
-      connection: { search_path: schema },
-    });
-    await migrate(sql);
-    await migrate(sql, SESSIONS_MIGRATIONS_DIR, SESSIONS_LEDGER);
-  });
-  afterAll(async () => {
-    await sql.end();
-    await admin`drop schema ${admin(schema)} cascade`;
-    await admin.end();
-  });
-  contract("the Postgres repo", async () => {
-    await sql`truncate users cascade`;
-    return { users: pgUsersRepo(sql), repo: pgSessionsRepo(sql, makeClock()) };
-  });
+contract("SQLite", async () => {
+  const sql = await freshDb();
+  return {
+    users: sqliteUsersRepo(sql),
+    repo: sqliteSessionsRepo(sql, makeClock()),
+  };
 });

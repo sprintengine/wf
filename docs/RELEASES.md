@@ -32,7 +32,6 @@ dispatch "promote" ──► production ──► v2026.10.11 (release)
 | --- | --- | --- |
 | `ghcr.io/sprintengine/wingfoil-forecast` | `force5/Dockerfile` | Every ingest job: Cloudflare Containers (through Home Compute), the Compose stack |
 | `ghcr.io/sprintengine/wingfoil-web` | `deploy/local/Dockerfile.web` | The self-hosted site (`deploy/local`) |
-| `ghcr.io/sprintengine/wingfoil-market` | `market/Dockerfile` | The marketplace/community/Gust API (Railway), off unless asked |
 
 The forecast image is the one that matters most: it is what knows how to fetch
 each model and where to publish it. It installs its Python packages under
@@ -47,7 +46,7 @@ The nightly builds each platform on a native runner (`ubuntu-24.04` and
 `docker buildx imagetools create`. The digest in `images.json` is that list.
 `:nightly`, `:staging`, `:production` and `:latest` are moved onto it with the
 same `imagetools create` as before, so a promote carries both platforms. The
-site and marketplace images stay linux/amd64. Pip installs wheels only
+site image stays linux/amd64. Pip installs wheels only
 (`--only-binary`), and the Dockerfile installs the esbuild binary named for
 `TARGETARCH`, then refuses a node or a native library for the other CPU.
 
@@ -56,6 +55,9 @@ One build serves every environment: at deploy time
 `scripts/release/release.mjs configure-site` writes the environment's forecast
 data address into `index.html` (`<meta name="wingfoil:forecast-base">`, read by
 `force5/src/urls.ts`).
+
+And it builds the API once (`api.js`), the Cloudflare Worker of
+`market/api/cloudflare`, which a promote deploys just before the site.
 
 Tags: `:<version>` and `:sha-<commit>` for every nightly, `:<date>-rc.<run>` for
 a staged candidate and `:<date>` for a release, then `:nightly`, `:staging`,
@@ -72,7 +74,7 @@ tag only ever moves to a digest that has passed everything before it.
 | `scripts/release/worker-image-smoke.sh` | CI `forecast` (linux/amd64 and linux/arm64), nightly, staging | a module that cannot import or crashes on exit, the unit tests on the image's own Python, entry points, the blend bundle, the non-root user |
 | `scripts/release/manifest_platforms.py` | CI `forecast-manifest`, nightly merge | a forecast manifest list that is missing linux/amd64 or linux/arm64 |
 | `scripts/release/web-image-smoke.sh` | CI `images`, nightly, staging | health check, every client-side route, asset caching, data 404s |
-| `scripts/release/market-image-smoke.sh` | CI `images`, nightly, staging | the compiled API boots |
+| `scripts/release/api-smoke.mjs` | CI `images`, nightly, staging | the API in Cloudflare's own runtime: its schema, every section, a picture there and back, a restart that keeps everything |
 | `scripts/release/acceptance.sh` | nightly, staging | the worker fetching **real** HARMONIE and GFS runs, `status.py` calling them fresh, publishing to an S3-compatible bucket with every referenced object present, and the site image drawing them in Chromium (`e2e/smoke`) |
 | `e2e/smoke` against the deployed URL | staging, production (once Pages is set up) | the deployed site reading its environment's data, CORS included |
 | `npm run ci` and both Metro bundles in `mobile/` | CI `mobile`, nightly | the app's types, lints, unit tests and bundles ([MOBILE.md](MOBILE.md), "What tests what") |
@@ -87,7 +89,7 @@ only if main has commits the last nightly did not build, and refuses (red) if ma
 no longer contains the last nightly at all. *Run workflow → nightly* builds now,
 gate skipped. Nothing is published until the CI gate, every image smoke test and
 the acceptance run have passed; then the prerelease `v<date>-nightly.<run>` is
-created with `images.json` (the three digests) and `site.tar.gz`, and the images'
+created with `images.json` (the two digests), `site.tar.gz` and `api.js`, and the images'
 `:nightly` tag moves. Only the newest seven nightly releases are kept; their tags
 stay.
 
@@ -308,7 +310,7 @@ a promote moves the image tags only.
    repository need a paid plan (the API refuses them on the free one); if the
    repository goes public they are free, and adding yourself to `production`
    makes each promote wait for your click too.
-2. **Packages**: after the first nightly, open each of the three packages
+2. **Packages**: after the first nightly, open each of the two packages
    (*Your profile → Packages*), set them **public**, and check *Manage Actions
    access* lists this repository with write access. Public packages are what let
    anyone self-hosting pull without a token.
@@ -319,7 +321,7 @@ a promote moves the image tags only.
 
    | Name | Kind | Example |
    | --- | --- | --- |
-   | `CLOUDFLARE_API_TOKEN` | secret | a token with *Cloudflare Pages: Edit* |
+   | `CLOUDFLARE_API_TOKEN` | secret | a token with *Cloudflare Pages: Edit*, and for the API what "The API" below lists |
    | `CLOUDFLARE_ACCOUNT_ID` | variable | the account's ID |
    | `CLOUDFLARE_PAGES_PROJECT` | variable | `wingfoil` |
    | `STAGING_SITE_URL` | variable | `https://staging.wingfoil.pages.dev` |
@@ -332,27 +334,47 @@ a promote moves the image tags only.
    (`force5/deploy/r2-cors.example.json`), or the staging smoke test fails on
    CORS exactly as a visitor would.
 
+### The API
+
+Accounts and everything riders add (the community, the marketplace, comments,
+lost and found, events, activities) need the API. All of them share one, which a
+promote deploys to Cloudflare from these repository settings:
+
+| Name | Kind | Example |
+| --- | --- | --- |
+| `VITE_MARKET_API_URL` | variable | `https://api.wingfoil.ie`, on a domain in the same Cloudflare account; the watch app has this address built in |
+| `CLERK_SECRET_KEY` | secret | `sk_live_...` |
+| `SITE_STAFF` | secret | the team's Clerk user ids, `user_...`, separated by commas |
+
+`CLOUDFLARE_API_TOKEN` has to be allowed to edit Workers Scripts, Workers R2
+Storage and the zone's Workers Routes, beside Pages: Cloudflare's *Edit
+Cloudflare Workers* token template with *Cloudflare Pages: Edit* added. The
+promote makes the picture bucket (`wingfoil-pictures`), the database and the
+address itself. While `VITE_MARKET_API_URL` is unset there is no API, and a
+promote says so in a notice; with it set and anything else missing, the promote
+stops before the site changes.
+
+The app's alerts and Gust are parts of the API too, off until their variables
+are `1`: `FEATURE_ALERTS` (with the `ALERTS_ADMIN_TOKEN` secret), and
+`FEATURE_GUST` (with the `ANTHROPIC_API_KEY` secret and the
+`COMPANION_MONTHLY_BUDGET_USD` variable).
+
 ### Switching on the community and the marketplace
 
-Both are built and off. They share one API, one database and one set of
-accounts, so all but the last step is done once for the two:
+Both are built and off. They share the API and one set of accounts, so all but
+the last step is done once for the two:
 
-1. **The API**: Postgres, the `wingfoil-market` image, Clerk and the photo
-   bucket, as [market/README.md](../market/README.md) sets them out, with
-   `FEATURE_COMMUNITY=1` or `FEATURE_MARKET=1` for each section wanted. A
-   promote moves the image's `:production` tag and does not restart the service.
-   The bucket key also needs the prefix `community/*`, beside `market/*`, and
-   `lost-found/*` for lost and found and `events/*` for events.
-2. **The team**: sign in on the site once, then set `role = 'staff'` on your row
-   of `users`, by hand. No screen grants it. Reports go to the staff bell, so do
-   this before anyone else is let in.
+1. **The API**, as above.
+2. **The team**: `SITE_STAFF` names it. Reports go to the staff bell, so set it
+   before anyone else is let in. An id is on the person's page in the Clerk
+   dashboard, once they have signed in.
 3. **The site**: these repository *variables* (they end up in the public
    JavaScript, so they are not secrets), read by the nightly's site build:
 
    | Name | Example |
    | --- | --- |
    | `VITE_CLERK_PUBLISHABLE_KEY` | `pk_live_...` |
-   | `VITE_MARKET_API_URL` | `https://api.example.com` |
+   | `VITE_MARKET_API_URL` | `https://api.wingfoil.ie` |
    | `VITE_FEATURE_COMMUNITY` | `1` |
    | `VITE_FEATURE_MARKET` | `1` |
    | `VITE_FEATURE_COMMENTS` | `1`, for the comments on the spot pages |
@@ -367,12 +389,12 @@ accounts, so all but the last step is done once for the two:
    repository. A build with a section on fails if the key, the address, the
    name or the email is missing. The next nightly
    carries the change, and it reaches riders by a release and a promote like any
-   other. To switch a section off, unset its variable and ship another, or unset
-   its `FEATURE_` on the API, which refuses it at once.
+   other. The same variables switch the sections on in the API, which the same
+   promote deploys. To switch one off, unset its variable and ship another.
 
-Staging and production run the same build, so both use the one API. For staging
-to sign anyone in, its origin has to be in `MARKET_CORS_ORIGINS` and
-`CLERK_AUTHORIZED_PARTIES`, and allowed by Clerk.
+Staging and production run the same build, so both name the one API, and it
+answers production's site only: on staging the sections show, and nobody can
+sign in.
 
 The workflows use GitHub-hosted runners only, including `ubuntu-24.04-arm` for
 the forecast image's arm64 build: a public repository must never run

@@ -1,47 +1,33 @@
 /**
- * Deleting an account, through the whole API: against the memory repos always
- * and against Postgres when DATABASE_URL is set (npm run market:db), in a
- * schema of its own made by the real migrations and dropped afterwards.
+ * Deleting an account, through the whole API: against the memory repos, and
+ * against SQLite with the site's own schema.
  */
-import postgres from "postgres";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { createApp, type AppDeps } from "../../market/api/src/app";
 import { devVerifier } from "../../market/api/src/auth";
-import {
-  COMMENTS_LEDGER,
-  COMMENTS_MIGRATIONS_DIR,
-  COMMUNITY_LEDGER,
-  COMMUNITY_MIGRATIONS_DIR,
-  EVENTS_LEDGER,
-  EVENTS_MIGRATIONS_DIR,
-  LOST_FOUND_LEDGER,
-  LOST_FOUND_MIGRATIONS_DIR,
-  SESSIONS_LEDGER,
-  SESSIONS_MIGRATIONS_DIR,
-  migrate,
-} from "../../market/api/src/db";
+import { freshDb } from "../../market/api/src/db-node";
 import { newId } from "../../market/api/src/ids";
 import { memoryRepo } from "../../market/api/src/repo-memory";
-import { pgRepo } from "../../market/api/src/repo-pg";
+import { sqliteRepo } from "../../market/api/src/repo-sqlite";
 import { memoryRepo as memoryCommunityRepo } from "../../community/api/repo-memory";
-import { pgRepo as pgCommunityRepo } from "../../community/api/repo-pg";
+import { sqliteRepo as sqliteCommunityRepo } from "../../community/api/repo-sqlite";
 import { memoryCommentsRepo } from "../../comments/api/repo-memory";
-import { pgCommentsRepo } from "../../comments/api/repo-pg";
+import { sqliteCommentsRepo } from "../../comments/api/repo-sqlite";
 import type { EventsRepo } from "../../events/api/repo";
 import { memoryEventsRepo } from "../../events/api/repo-memory";
-import { pgEventsRepo } from "../../events/api/repo-pg";
+import { sqliteEventsRepo } from "../../events/api/repo-sqlite";
 import type { LostFoundRepo } from "../../lostfound/api/repo";
 import { memoryLostFoundRepo } from "../../lostfound/api/repo-memory";
-import { pgLostFoundRepo } from "../../lostfound/api/repo-pg";
+import { sqliteLostFoundRepo } from "../../lostfound/api/repo-sqlite";
 import type { SessionsRepo } from "../../sessions/api/repo";
 import { memorySessionsRepo } from "../../sessions/api/repo-memory";
-import { pgSessionsRepo } from "../../sessions/api/repo-pg";
+import { sqliteSessionsRepo } from "../../sessions/api/repo-sqlite";
 import { devIdentity } from "./identity";
 import { memoryUsersRepo } from "./repo-memory";
-import { pgUsersRepo } from "./repo-pg";
+import { sqliteUsersRepo } from "./repo-sqlite";
 import type { UsersRepo } from "./repo";
 import { memoryRidersRepo, type RidersRepo } from "./riders";
-import { pgRidersRepo } from "./riders-pg";
+import { sqliteRidersRepo } from "./riders-sqlite";
 
 interface Backend extends Pick<AppDeps, "repo" | "community" | "comments"> {
   users: UsersRepo;
@@ -433,44 +419,21 @@ contract("memory repos", async () => {
   };
 });
 
-const url = process.env.DATABASE_URL;
-describe.skipIf(!url)("on Postgres", () => {
-  const schema = `forget_${newId()}`;
-  const admin = url ? postgres(url, { max: 1, onnotice: () => {} }) : null!;
-  const sql = url
-    ? postgres(url, {
-        max: 5,
-        onnotice: () => {},
-        connection: { search_path: schema },
-      })
-    : null!;
-  afterAll(async () => {
-    await sql.end();
-    await admin`drop schema if exists ${admin(schema)} cascade`;
-    await admin.end();
-  });
-  contract("Postgres repos", async () => {
-    await admin`create schema ${admin(schema)}`;
-    await migrate(sql);
-    await migrate(sql, COMMUNITY_MIGRATIONS_DIR, COMMUNITY_LEDGER);
-    await migrate(sql, COMMENTS_MIGRATIONS_DIR, COMMENTS_LEDGER);
-    await migrate(sql, LOST_FOUND_MIGRATIONS_DIR, LOST_FOUND_LEDGER);
-    await migrate(sql, EVENTS_MIGRATIONS_DIR, EVENTS_LEDGER);
-    await migrate(sql, SESSIONS_MIGRATIONS_DIR, SESSIONS_LEDGER);
-    return {
-      comments: { repo: pgCommentsRepo(sql), limiter: { take: () => {} } },
-      storedComment: async (id) => {
-        const [row] = await sql<{ body: string }[]>`
-          select body from spot_comments where id = ${id}`;
-        return row?.body ?? null;
-      },
-      users: pgUsersRepo(sql),
-      riders: pgRidersRepo(sql),
-      repo: pgRepo(sql),
-      community: pgCommunityRepo(sql),
-      lostFound: pgLostFoundRepo(sql),
-      events: pgEventsRepo(sql),
-      sessions: pgSessionsRepo(sql),
-    };
-  });
+contract("SQLite", async () => {
+  const sql = await freshDb();
+  return {
+    comments: { repo: sqliteCommentsRepo(sql), limiter: { take: () => {} } },
+    storedComment: async (id) => {
+      const [row] = await sql<{ body: string }[]>`
+        select body from spot_comments where id = ${id}`;
+      return row?.body ?? null;
+    },
+    users: sqliteUsersRepo(sql),
+    riders: sqliteRidersRepo(sql),
+    repo: sqliteRepo(sql),
+    community: sqliteCommunityRepo(sql),
+    lostFound: sqliteLostFoundRepo(sql),
+    events: sqliteEventsRepo(sql),
+    sessions: sqliteSessionsRepo(sql),
+  };
 });

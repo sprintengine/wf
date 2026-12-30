@@ -114,6 +114,21 @@ export async function fetchJson(
   return response.json();
 }
 
+/** The paths the forecast base serves, as force5/src/urls.ts `forecastUrl` reads them. */
+const INGEST = /^\/*(weather|marine)\//;
+
+/** The forecast from where it is published, and everything else from the site. */
+export function deployedSource(
+  data: ForecastSource,
+  site: ForecastSource,
+): ForecastSource {
+  const from = (path: string) => (INGEST.test(path) ? data : site);
+  return {
+    json: (path) => from(path).json(path),
+    forget: (path) => from(path).forget?.(path),
+  };
+}
+
 /** The deployed site: `https://wingfoil.ie/` or the local Caddy stack. */
 export function httpSource(
   baseUrl: string,

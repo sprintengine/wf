@@ -1,6 +1,6 @@
 /**
  * What the alerts service keeps, behind one seam with two backends: memory
- * (development and tests) and Postgres (migrations/0001_init.sql).
+ * (tests) and SQLite (schema.ts).
  *
  *   devices   one row per install: its hashed secret, push token, rider, the
  *             two preferences and its rules (a whole list, replaced at once)

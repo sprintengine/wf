@@ -7,14 +7,13 @@
  * nothing.
  */
 import {
-  announce,
   isNewMember,
   isStaff,
   jsonBody,
   lookups,
   readJson,
   UPLOAD_PREFIX,
-  type LiveDeps,
+  type LimitedDeps,
   type Router,
 } from "./context.js";
 import {
@@ -41,8 +40,8 @@ import { newId } from "../../../market/api/src/ids.js";
 import { keyBelongsTo } from "../../../market/api/src/storage.js";
 import { ensureUser } from "../../../site/api/users.js";
 
-export function writeRoutes(r: Router, deps: LiveDeps) {
-  const { repo, people, storage, hub, limiter } = deps;
+export function writeRoutes(r: Router, deps: LimitedDeps) {
+  const { repo, people, storage, limiter } = deps;
   const now = deps.now ?? (() => new Date());
   const find = lookups(repo);
 
@@ -96,9 +95,14 @@ export function writeRoutes(r: Router, deps: LiveDeps) {
     const seen = new Set<string>();
     return keys.map((key, position) => {
       if (!keyBelongsTo(key, UPLOAD_PREFIX, userId))
-        fail(400, "invalid", "That photo could not be attached. Upload it again.", {
-          photoKeys: key,
-        });
+        fail(
+          400,
+          "invalid",
+          "That photo could not be attached. Upload it again.",
+          {
+            photoKeys: key,
+          },
+        );
       if (seen.has(key))
         fail(400, "invalid", "The same photo was attached twice.");
       seen.add(key);
@@ -142,7 +146,7 @@ export function writeRoutes(r: Router, deps: LiveDeps) {
         "archived",
         "This channel is closed, so you can't start a thread here.",
       );
-    // Staff are made by hand, so a caller with no row yet is not one.
+    // Staff are the rows SITE_STAFF names, so a caller with no row yet is not one.
     if (
       channel.postPolicy === "staff" &&
       (await people.users.getUser(userId))?.role !== "staff"
@@ -224,7 +228,6 @@ export function writeRoutes(r: Router, deps: LiveDeps) {
         mentionIds: mentions,
         photos,
       });
-      await announce(hub, "msg", message);
       return c.json(message, 201);
     } catch (err) {
       refuseTakenKey(err);
@@ -267,7 +270,6 @@ export function writeRoutes(r: Router, deps: LiveDeps) {
       await resolveMentions(body, isNew),
     );
     if (!message) fail(404, "not_found", "That message has been removed.");
-    await announce(hub, "edit", message);
     return c.json(message);
   });
 
@@ -290,7 +292,6 @@ export function writeRoutes(r: Router, deps: LiveDeps) {
         targetId: message.id,
         reason: null,
       });
-    await announce(hub, "remove", message);
     return c.json(message);
   });
 
@@ -308,7 +309,6 @@ export function writeRoutes(r: Router, deps: LiveDeps) {
     await ensureUser(people, userId);
     const message = await repo.setReaction(current.id, userId, emoji, on);
     if (!message) fail(404, "not_found", "That message has been removed.");
-    await announce(hub, "react", message);
     return c.json(message);
   });
 }

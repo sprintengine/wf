@@ -7,16 +7,10 @@
  * follows and is told, then the thread's.
  */
 import { useMemo, useRef } from "react";
-import {
-  API_ROOT,
-  request,
-  sendBytes,
-  type ApiSettings,
-} from "../../shared/web/http";
+import { request, sendBytes, type ApiSettings } from "../../shared/web/http";
 import { useSiteAuth } from "../../shared/web/auth";
 import { resizeImage } from "../../shared/web/images";
 import type { User, UserInput } from "../../site/shared/types";
-import { afterQuery } from "../shared/followThread";
 import type {
   Channel,
   FollowLevel,
@@ -71,7 +65,8 @@ export type ThreadAction = "pin" | "unpin" | "lock" | "unlock" | "remove";
 
 /** One of after, before or around, as the query GET /threads/:id/messages reads. */
 export function windowQuery(window: MessageWindow): string {
-  if ("after" in window) return afterQuery(window.after);
+  if ("after" in window)
+    return window.after < 0 ? "" : `?after=${window.after}`;
   return "before" in window
     ? `?before=${window.before}`
     : `?around=${window.around}`;
@@ -203,10 +198,6 @@ export class CommunityApi {
       "GET",
       `/threads/${threadId}/messages${windowQuery(window)}`,
     );
-  }
-  /** Where a browser's EventSource listens. Public, like the thread: no token. */
-  eventsUrl(threadId: string) {
-    return `${API_ROOT}${this.settings.prefix}/threads/${threadId}/events`;
   }
   postMessage(threadId: string, input: MessageInput) {
     return this.request<Message>(

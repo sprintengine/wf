@@ -8,6 +8,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createApp, type AppDeps } from "../../market/api/src/app";
 import { devVerifier } from "../../market/api/src/auth";
 import {
+  COMMENTS_LEDGER,
+  COMMENTS_MIGRATIONS_DIR,
   COMMUNITY_LEDGER,
   COMMUNITY_MIGRATIONS_DIR,
   migrate,
@@ -17,6 +19,8 @@ import { memoryRepo } from "../../market/api/src/repo-memory";
 import { pgRepo } from "../../market/api/src/repo-pg";
 import { memoryRepo as memoryCommunityRepo } from "../../community/api/repo-memory";
 import { pgRepo as pgCommunityRepo } from "../../community/api/repo-pg";
+import { memoryCommentsRepo } from "../../comments/api/repo-memory";
+import { pgCommentsRepo } from "../../comments/api/repo-pg";
 import { devIdentity } from "./identity";
 import { memoryUsersRepo } from "./repo-memory";
 import { pgUsersRepo } from "./repo-pg";
@@ -24,10 +28,15 @@ import type { UsersRepo } from "./repo";
 import { memoryRidersRepo, type RidersRepo } from "./riders";
 import { pgRidersRepo } from "./riders-pg";
 
-interface Backend extends Pick<AppDeps, "repo" | "community"> {
+interface Backend extends Pick<AppDeps, "repo" | "community" | "comments"> {
   users: UsersRepo;
   riders: RidersRepo;
+  /** The words of a spot comment in the store, a removed one's too. */
+  storedComment(id: string): Promise<string | null>;
 }
+
+/** The comments of one spot. */
+const COMMENTS = "/comments/spots/dollymount";
 
 const LISTING = {
   title: "5m wing, one season",
@@ -252,6 +261,31 @@ function contract(name: string, make: () => Promise<Backend>) {
       ).toBe(200);
     });
 
+    it("keeps their spot comments as a former member's, without the removed words", async () => {
+      const { call } = open();
+      await call("PUT", "/me", "fionn", { displayName: "Fionn Daly" });
+      const say = async (body: string) => {
+        const said = await call("POST", COMMENTS, "fionn", { body });
+        expect(said.status).toBe(201);
+        return said.body.id as string;
+      };
+      const up = await say("Park at the north end");
+      const down = await say("Ring me at home");
+      expect((await call("DELETE", `/comments/${down}`, "fionn")).status).toBe(
+        204,
+      );
+      expect((await call("DELETE", "/me", "fionn")).status).toBe(204);
+      const { comments } = (await call("GET", COMMENTS)).body;
+      expect(comments).toMatchObject([
+        {
+          id: up,
+          body: "Park at the north end",
+          author: { displayName: "Former member" },
+        },
+      ]);
+      expect(await backend.storedComment(down)).toBe("");
+    });
+
     it("is finished by asking again when the sign-in could not be deleted", async () => {
       const { call, identities } = open("fails once");
       await call("GET", "/me", "ciara");
@@ -285,8 +319,11 @@ function contract(name: string, make: () => Promise<Backend>) {
 
 contract("memory repos", async () => {
   const users = memoryUsersRepo();
+  const comments = memoryCommentsRepo(users);
   return {
     users,
+    comments: { repo: comments, limiter: { take: () => {} } },
+    storedComment: async (id) => comments.peek(id),
     riders: memoryRidersRepo(users),
     repo: memoryRepo(users),
     community: memoryCommunityRepo(users),
@@ -313,7 +350,14 @@ describe.skipIf(!url)("on Postgres", () => {
     await admin`create schema ${admin(schema)}`;
     await migrate(sql);
     await migrate(sql, COMMUNITY_MIGRATIONS_DIR, COMMUNITY_LEDGER);
+    await migrate(sql, COMMENTS_MIGRATIONS_DIR, COMMENTS_LEDGER);
     return {
+      comments: { repo: pgCommentsRepo(sql), limiter: { take: () => {} } },
+      storedComment: async (id) => {
+        const [row] = await sql<{ body: string }[]>`
+          select body from spot_comments where id = ${id}`;
+        return row?.body ?? null;
+      },
       users: pgUsersRepo(sql),
       riders: pgRidersRepo(sql),
       repo: pgRepo(sql),

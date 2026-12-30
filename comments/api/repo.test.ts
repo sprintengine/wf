@@ -19,7 +19,12 @@ import type { CommentsRepo } from "./repo";
 import { memoryCommentsRepo } from "./repo-memory";
 import { pgCommentsRepo } from "./repo-pg";
 
-type Store = { repo: CommentsRepo; users: UsersRepo };
+interface Store {
+  repo: CommentsRepo;
+  users: UsersRepo;
+  /** The words in the store, a removed comment's too. */
+  stored(id: string): Promise<string | null>;
+}
 
 /** A second on at each reading. */
 function makeClock() {
@@ -30,12 +35,14 @@ function makeClock() {
 function contract(name: string, fresh: () => Promise<Store>) {
   describe(name, () => {
     let repo: CommentsRepo;
+    let stored: Store["stored"];
     const say = (spotId: string, body: string, authorId = "dev_aoife") =>
       repo.add({ id: newId(), spotId, authorId, body });
 
     beforeEach(async () => {
       const store = await fresh();
       repo = store.repo;
+      stored = store.stored;
       for (const handle of ["aoife", "cian"])
         await store.users.insertUser({
           id: `dev_${handle}`,
@@ -101,6 +108,21 @@ function contract(name: string, fresh: () => Promise<Store>) {
       });
     });
 
+    it("empties a leaver's removed comments, and nothing else", async () => {
+      const up = await say("brandon", "still up");
+      const gone = await say("brandon", "taken down");
+      const theirs = await say("brandon", "someone else's", "dev_cian");
+      await repo.remove(gone.id, "dev_aoife");
+      await repo.remove(theirs.id, "dev_cian");
+      expect(await stored(gone.id)).toBe("taken down");
+      await repo.forgetMember("dev_aoife");
+      expect(await stored(gone.id)).toBe("");
+      expect(await stored(theirs.id)).toBe("someone else's");
+      expect(await repo.list("brandon", { before: null, limit: 9 })).toEqual([
+        up,
+      ]);
+    });
+
     it("takes no comment from nobody", async () => {
       await expect(say("brandon", "one", "dev_ghost")).rejects.toThrow();
     });
@@ -109,7 +131,8 @@ function contract(name: string, fresh: () => Promise<Store>) {
 
 contract("memory repo", async () => {
   const users = memoryUsersRepo();
-  return { users, repo: memoryCommentsRepo(users, makeClock()) };
+  const repo = memoryCommentsRepo(users, makeClock());
+  return { users, repo, stored: async (id) => repo.peek(id) };
 });
 
 const url = process.env.DATABASE_URL;
@@ -138,6 +161,14 @@ describe.skipIf(!url)("Postgres", () => {
 
   contract("Postgres repo", async () => {
     await sql`truncate users cascade`;
-    return { users: pgUsersRepo(sql), repo: pgCommentsRepo(sql, makeClock()) };
+    return {
+      users: pgUsersRepo(sql),
+      repo: pgCommentsRepo(sql, makeClock()),
+      stored: async (id) => {
+        const [row] = await sql<{ body: string }[]>`
+          select body from spot_comments where id = ${id}`;
+        return row?.body ?? null;
+      },
+    };
   });
 });

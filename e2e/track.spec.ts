@@ -6,7 +6,10 @@ import { expect, test } from "./fixtures";
  * this is that a file is read, drawn, and goes nowhere.
  */
 
-/** Ten minutes of reaching off Dollymount, a point a second. */
+/**
+ * Ten minutes of reaching off Dollymount, a point a second. The activity has a
+ * name and type that a rider made up, which the page must not mind.
+ */
 function gpx() {
   const start = Date.parse("2026-09-13T13:00:00Z");
   const points = Array.from({ length: 601 }, (_, i) => {
@@ -16,7 +19,7 @@ function gpx() {
     const lon = -6.13 + along * 0.0001;
     return `<trkpt lat="${lat}" lon="${lon}"><time>${new Date(start + i * 1000).toISOString()}</time></trkpt>`;
   });
-  return `<?xml version="1.0"?><gpx xmlns="http://www.topografix.com/GPX/1/1" version="1.1"><trk><trkseg>${points.join("")}</trkseg></trk></gpx>`;
+  return `<?xml version="1.0"?><gpx xmlns="http://www.topografix.com/GPX/1/1" version="1.1"><trk><name>Dublin Wingfoil</name><type>wingfoil</type><trkseg>${points.join("")}</trkseg></trk></gpx>`;
 }
 
 const file = (name: string, text: string) => ({

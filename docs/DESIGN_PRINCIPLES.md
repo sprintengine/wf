@@ -2417,15 +2417,15 @@ the username they chose, or under a made-up one such as "Rider 4821", and their
 circle is an initial. The name and the photo that come with a Google or an
 Apple sign-in are never shown, or read.
 
-**2026-12-30 — A shared session is its rider's avatar.** The owner: "it should
-be like an avatar and you can click on it and it'll show you what they did". A
-rider can put a session on the map for 24 hours. Their avatar stands over where
-they rode, at every zoom. Pressed, the map goes to the route, drawn in its
-speeds, and a card says how long they were on the water, how far they went and
-how fast. No route is drawn until its avatar is pressed.
+**2026-12-30 — A shared session is its rider's circle at the spot.** The owner:
+"it should be like an avatar and you can click on it and it'll show you what
+they did", and it "needs to use the same components" as the events. A rider can
+put a session on the map for 24 hours. Their letter, on their colour, is one of
+the things at the nearest spot: tucked behind its pill, and a row of the list it
+opens to. Pressed, the map goes to the route, drawn in its speeds, and a card
+says how long they were on the water, how far they went and how fast. No route
+is drawn until then.
 
-- **Riders at one beach are one avatar with a count** from far out. Pressed, the
-  map goes in to them, and there they stand in a row.
 - **The start and the finish are always cut off.** The least is 200 m, and the
   rider can choose more. They see exactly the line everyone will see before
   they share it.

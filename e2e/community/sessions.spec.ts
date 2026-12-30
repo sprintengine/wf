@@ -102,7 +102,10 @@ test("a rider shares a session, everyone sees it, and its rider takes it down", 
   await expect(stack.locator(".stack-press")).toBeVisible(SLOW);
   await expect(row).toBeHidden();
   await stack.locator(".stack-press").press("Enter");
-  await expect(stack.locator("[data-row]")).toHaveText([/^Dublin/, /aoife40 min, top/]);
+  await expect(stack.locator("[data-row]")).toHaveText([
+    /^Dublin/,
+    /aoife40 min, top/,
+  ]);
   await row.click();
   await expect(card(page)).toBeVisible();
   await expect(row).toBeHidden();

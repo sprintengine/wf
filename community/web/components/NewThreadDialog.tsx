@@ -270,6 +270,20 @@ function NewThreadDialog({
   const auth = useSiteAuth();
   const styles = newThreadStyles();
   const formId = useId();
+  // The nickname the thread will carry: their row's, not the sign-in's.
+  const [name, setName] = useState(auth.identity.name);
+  useEffect(() => {
+    let current = true;
+    api.me().then(
+      (me) => {
+        if (current) setName(me.displayName);
+      },
+      () => {},
+    );
+    return () => {
+      current = false;
+    };
+  }, [api]);
   const ids = { title: useId(), body: useId(), spot: useId(), into: useId() };
 
   const choices = postable(channels);
@@ -400,10 +414,10 @@ function NewThreadDialog({
                 <Hash size={13} strokeWidth={1.75} aria-hidden="true" />
                 {channel.name}
               </span>
-              {auth.identity.name && <span aria-hidden="true">·</span>}
+              {name && <span aria-hidden="true">·</span>}
             </>
           )}
-          {auth.identity.name && <span>posting as {auth.identity.name}</span>}
+          {name && <span>posting as {name}</span>}
         </p>
 
         {/* In a tab of its own: what is half written here stays. */}

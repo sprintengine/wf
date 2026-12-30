@@ -79,7 +79,7 @@ run alone, with `--ecmwf-cycle 00`). See the
 
 ECMWF's crop is its own and the widest on the map: **30°W–2°E, 44–62°N**, 129 × 73
 cells (`fetch_ecmwf.BBOX`), where every other model crops to the shared 18°W–2°E,
-48–59°N (`fetch_forecast.BBOX`, 81 × 45 at 0.25°; HARMONIE and the regional models
+48–61°N (`fetch_forecast.BBOX`, Britain and Ireland, 81 × 53 at 0.25°; HARMONIE and the regional models
 are smaller still). Fifteen days is long enough for a storm to cross the Atlantic, and
 a rider on ECMWF can see it coming only where the grid reaches; the chart pans as far
 as this box (`CHART_BOUNDS`, force5/src/chartStyle.ts), and a model with a smaller box
@@ -318,12 +318,14 @@ in the morning but still rejects a silently stalled aggregate.
   well inside Cloudflare Containers' 1,200 s, and the job's timeout is now 1,200 s
   (it was 1,800 s).
 GFS-Wave is the first **wave** bundle: `--models gfs-wave` imports NOAA's
-WAVEWATCH III `arctic.9km` output, nine wave variables on a 0.05° Ireland display
-grid, and publishes `weather/gfs-wave.json` with its spot squares beside it. The
+WAVEWATCH III `arctic.9km` output, nine wave variables on a 0.05° grid over
+Britain and Ireland (11°W–2°E, 50–61°N; the source grid ends just south of 50°N on the
+Greenwich meridian), and publishes `weather/gfs-wave.json` with its spot squares beside it. The
 worker only passes `--step`/`--run` to wind models, so a wave task takes the
 importer's defaults: 0–240 h at three-hour steps, 81 steps. A measured live run
-took 75 seconds, downloading 5.3 MB through the NOMADS wave filter (about 70 KB a
-step). It used to publish 45 MB of map frames as well, an order of magnitude more
+took 197 seconds on 30 December 2026, downloading 25 MB through the NOMADS wave filter
+(about 310 KB a step), and 154 MB of memory: each step is sampled at the spots and its
+fields dropped, because a whole run of them held at once took 1.6 GB. It used to publish 45 MB of map frames as well, an order of magnitude more
 output than a wind model; nothing read them, so it no longer does.
 Run `fetch_gfswave.py --source s3` directly if the filter service is down; that
 path reads whole-grid messages, roughly 3.5 MB per step. The importer refuses to

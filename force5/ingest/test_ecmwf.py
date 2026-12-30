@@ -94,14 +94,14 @@ class ECMWFTests(unittest.TestCase):
 
     def test_the_other_models_keep_the_shared_box(self):
         """The helper's default is still the shared crop every other adapter publishes."""
-        self.assertEqual(fetch_forecast.BBOX, (-18.0, 48.0, 2.0, 59.0))
+        self.assertEqual(fetch_forecast.BBOX, (-18.0, 48.0, 2.0, 61.0))
         with self.wide_grib().open("rb") as stream:
             handle = ec.codes_grib_new_from_file(stream)
         _, layout, _ = fetch_forecast.decode_handle(handle, "u", "2026091300", 150)
         grid = layout[2]
         self.assertEqual((grid["west"], grid["south"], grid["east"], grid["north"]),
                          fetch_forecast.BBOX)
-        self.assertEqual((grid["width"], grid["height"]), (81, 45))
+        self.assertEqual((grid["width"], grid["height"]), (81, 53))
 
     def test_widening_the_box_changes_no_spot_value(self):
         """The same 0.25° points either side of a spot, so the same bilinear answer."""

@@ -1,4 +1,4 @@
-"""Download NOAA GFS-Wave arctic 9 km output and publish an Ireland wave snapshot.
+"""Download NOAA GFS-Wave arctic 9 km output and publish a British and Irish wave snapshot.
 
 Public domain source, no API key. The NOMADS grib filter returns a polar
 stereographic sub-block of the 9 km Arctic grid (about 70 KB per step for the
@@ -42,13 +42,15 @@ MAX_HOURS = 384
 MAX_AGE_HOURS = 12  # Four cycles a day, published about 3 h 50 m after run time.
 PAUSE = {"nomads": 0.6, "s3": 0.05}
 
-# The regular display grid. Rows run north-to-south, columns west-to-east.
-GRID = {"width": 121, "height": 101, "west": -11.0, "east": -5.0, "north": 56.0,
-        "south": 51.0, "dx": 0.05, "dy": 0.05, "order": "north-to-south, west-to-east"}
-# The filter subregion is a degree larger on every side: the source block is a
+# The regular grid spots are sampled from: Britain and Ireland. Rows run north-to-south,
+# columns west-to-east. It stops at 50 N because the source grid ends just south of
+# that on the Greenwich meridian, so Scilly and the Channel Islands have no GFS waves.
+GRID = {"width": 261, "height": 221, "west": -11.0, "east": 2.0, "north": 61.0,
+        "south": 50.0, "dx": 0.05, "dy": 0.05, "order": "north-to-south, west-to-east"}
+# The filter subregion is larger on every side: the source block is a
 # rotated quadrilateral in latitude/longitude, so a matching box would leave the
 # display corners outside native coverage.
-REQUEST_BOX = (-12.0, 50.0, -4.0, 57.0)  # west, south, east, north
+REQUEST_BOX = (-14.0, 49.0, 5.0, 62.5)  # west, south, east, north
 
 # arctic.9km: 1006 × 1006 cells of 9 km, true at 70°N, centred on the pole.
 PARENT_POINTS = 1006
@@ -436,7 +438,7 @@ def manifest_for(run, run_time, args, series, coverage, layout):
             f"Source {SOURCE_GRID}: a {PARENT_POINTS} × {PARENT_POINTS} polar stereographic grid of "
             f"{SPACING / 1000:g} km cells, true at {LAD:g}°N, oriented on {LOV:g}°, centred on the pole. "
             f"Only the {nx} × {ny} block at cell ({i0}, {j0}) is downloaded, covering "
-            f"{-REQUEST_BOX[0]:g}°W–{-REQUEST_BOX[2]:g}°W / {REQUEST_BOX[1]:g}–{REQUEST_BOX[3]:g}°N. "
+            f"{-REQUEST_BOX[0]:g}°W–{REQUEST_BOX[2]:g}°E / {REQUEST_BOX[1]:g}–{REQUEST_BOX[3]:g}°N. "
             "ecCodes cannot compute coordinates for this grid, so latitudes and longitudes are "
             "reconstructed with pyproj on the WGS84 shape the file declares, checked against the "
             "whole grid's pole-centred lattice, and the cut-out corner is matched back to an integer "
@@ -476,12 +478,20 @@ def main(argv=None):
     spots = load_spots()
     print(f"Sampling {len(spots)} spots from {spots_file()}", flush=True)
 
+    def sampled(path, hour):
+        """One step at the spots. Its fields go at once: only spots are published,
+        and a whole run of fields over Britain and Ireland is 1.6 GB of lists."""
+        fields, layout, land = decode(path, run, hour, spots)
+        points = {spot["id"]: {name: sample_wave(GRID, values, spot["lon"], spot["lat"])
+                               for name, values in fields.items()} for spot in spots}
+        return points, layout["signature"], (layout, land) if hour == 0 else None
+
     def fetch(hour):
         path = cache / f"{hour:03d}.grib2"
         # A truncated cache entry must never publish: revalidate before reuse.
         if path.exists():
             try:
-                return hour, decode(path, run, hour, spots)
+                return hour, sampled(path, hour)
             except Exception:
                 print(f"Re-fetching invalid cached frame +{hour:03d}h", flush=True)
         data = download(args.source, run, hour)
@@ -489,7 +499,7 @@ def main(argv=None):
             raise ValueError(f"Not a GRIB response for +{hour:03d}h")
         temporary = path.with_suffix(".download")
         temporary.write_bytes(data)
-        decoded = decode(temporary, run, hour, spots)
+        decoded = sampled(temporary, hour)
         os.replace(temporary, path)
         print(f"  Validated +{hour:03d}h ({len(data)} bytes)", flush=True)
         return hour, decoded
@@ -501,20 +511,19 @@ def main(argv=None):
     timing.start("decode")
     output = ROOT / "public" / "weather"
     prefix = f"{MODEL}-{run}-{args.hours}h-v1"
-    signature = decoded[0][1]["signature"]
+    _, signature, (first_layout, land) = decoded[0]
     series = {spot["id"]: [] for spot in spots}
     for hour in hours:
-        fields, layout, land = decoded[hour]
-        if layout["signature"] != signature:
+        points, grid_signature, _ = decoded[hour]
+        if grid_signature != signature:
             raise ValueError("GFS-Wave grid changed within the run")
         valid = (run_time + timedelta(hours=hour)).isoformat().replace("+00:00", "Z")
         for spot in spots:
-            series[spot["id"]].append({"hour": hour, "validTime": valid, "values": {
-                name: sample_wave(GRID, values, spot["lon"], spot["lat"])
-                for name, values in fields.items()}})
+            series[spot["id"]].append({"hour": hour, "validTime": valid,
+                                       "values": points[spot["id"]]})
     coverage = {}
     for spot in spots:
-        masked = decoded[0][2][spot["id"]]
+        masked = land[spot["id"]]
         resolved = series[spot["id"]][0]["values"]["swh"] is not None
         if not masked:
             note = "This location sits in a resolved 9 km water cell."
@@ -526,7 +535,7 @@ def main(argv=None):
             note = ("The 9 km cell over this location, and every cell reaching it, is land, ice or "
                     "unresolved. This model cannot say anything about waves here.")
         coverage[spot["id"]] = {"landMasked": masked, "resolved": resolved, "note": note}
-    manifest = manifest_for(run, run_time, args, series, coverage, decoded[0][1])
+    manifest = manifest_for(run, run_time, args, series, coverage, first_layout)
     # Only this final operation advances the published snapshot.
     write_run(output, f"{MODEL}.json", manifest, prefix, spots)
     resolved = sum(1 for entry in coverage.values() if entry["resolved"])

@@ -83,7 +83,7 @@ class AIFSGribTests(unittest.TestCase):
         _, layout = decode_wind(path, "2026091600", 150)
         grid = layout[2]
         self.assertEqual((grid["west"], grid["south"], grid["east"], grid["north"]),
-                         (-18.0, 48.0, 2.0, 59.0))
+                         (-18.0, 48.0, 2.0, 61.0))
 
     def test_refuses_the_ifs_control_under_the_ai_model_id(self):
         """AIFS and IFS share centre and dataType; the MARS class separates them."""

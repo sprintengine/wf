@@ -122,8 +122,8 @@ north edges are whole numbers of cells from −180° and 90°. Every grid we
 publish already does:
 
 - HARMONIE −10.9 / 55.7 at 0.025 / 0.02
-- ICON-EU −18 / 59 at 0.0625
-- ECMWF −30 / 62 and GFS −18 / 59 at 0.25
+- ICON-EU −18 / 61 at 0.0625
+- ECMWF −30 / 62 and GFS −18 / 61 at 0.25
 
 The validator will enforce it.
 
@@ -821,7 +821,7 @@ readers, and at the three implementations side by side. What changed:
 ## As built: ECMWF's Atlantic box
 
 ECMWF IFS crops its own box, 30°W–2°E, 44–62°N (`fetch_ecmwf.BBOX`), where every
-other model keeps the shared 18°W–2°E, 48–59°N or less, so a rider on ECMWF can see
+other model keeps the shared 18°W–2°E, 48–61°N or less, so a rider on ECMWF can see
 a storm out in the Atlantic days before it arrives. The lattice made this a matter of
 more tiles and nothing else (decision 2): the box gains tiles x = 4 at level 0, west of
 20° W, and still fits one overview tile at level 1, so no key, URL or reader changed.

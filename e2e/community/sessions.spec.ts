@@ -92,22 +92,23 @@ test("a rider shares a session, everyone sees it, and its rider takes it down", 
   await expect(card(page)).toHaveCount(0);
   await expect(page).not.toHaveURL(/session=/);
 
-  // Its rider's avatar is still there to press, until sessions are switched off.
-  const mark = page.getByRole("button", { name: /^aoife’s session near/ });
-  await mark.press("Enter");
+  // At its spot, among what is there: the forecast first, then the session.
+  const stack = page.locator('.stack[data-stack="spot:dollymount"]');
+  const row = page.getByRole("button", { name: /^aoife 40 min, top/ });
+  await expect(stack).toBeVisible(SLOW);
+  await stack.locator(".stack-press").press("Enter");
+  await expect(stack.locator("[data-row]").first()).toHaveAttribute(
+    "data-row",
+    "forecast",
+  );
+  await row.click();
   await expect(card(page)).toBeVisible();
+  await expect(row).toBeHidden();
   await page.keyboard.press("Escape");
   await expect(card(page)).toHaveCount(0);
-  // On the home page's map too, the whole coast in view.
-  await page.goto("/");
-  await expect(mark).toBeVisible(SLOW);
-  await mark.click();
-  await expect(card(page)).toContainText("Near Dollymount");
-  await page.goto(href!);
-  await card(page).getByRole("button", { name: "Close" }).click(SLOW);
   await page.getByRole("button", { name: "On the map" }).click();
   await page.getByRole("switch", { name: "Sessions" }).click();
-  await expect(mark).toHaveCount(0);
+  await expect(stack).toHaveCount(0);
 
   // Its rider's own, to take down.
   await aoife.goto(href!);

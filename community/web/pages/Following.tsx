@@ -23,7 +23,6 @@ export const followingStyles = tv({
   slots: {
     channels: "flex flex-wrap items-center gap-2",
     label: "font-body text-body text-ink-muted",
-    none: "m-0 font-body text-body text-ink-muted",
   },
 });
 
@@ -134,11 +133,13 @@ function Followed({ channels, onFollowed }: FollowingProps) {
     feed.reload();
   };
 
+  const suggesting =
+    !managed && !last.current.length && channels.status === "ready";
   return (
     <>
       <div className={styles.channels()}>
         <span className={styles.label()} id="followed-channels">
-          Channels
+          {suggesting ? "Channels you might follow" : "Channels"}
         </span>
         {managed
           ? managed.map((channel) => (
@@ -165,9 +166,8 @@ function Followed({ channels, onFollowed }: FollowingProps) {
               </Button>
             ))}
         {/* None yet: the busiest few, each a press away from being one. */}
-        {!managed && !last.current.length && channels.status === "ready" && (
+        {suggesting && (
           <>
-            <span className={styles.none()}>you might follow</span>
             {suggestedChannels(channels).map((channel) => (
               <Button
                 key={channel.id}

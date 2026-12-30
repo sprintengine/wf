@@ -46,7 +46,11 @@ import { pgLostFoundRepo } from "../../../lostfound/api/repo-pg.js";
 import { memoryHub, pgHub } from "../../../community/api/hub.js";
 import { memoryRepo as memoryCommunityRepo } from "../../../community/api/repo-memory.js";
 import { pgRepo as pgCommunityRepo } from "../../../community/api/repo-pg.js";
-import { clerkIdentity, devIdentity } from "../../../site/api/identity.js";
+import {
+  clerkIdentity,
+  clerkRemoval,
+  devIdentity,
+} from "../../../site/api/identity.js";
 import { memoryUsersRepo } from "../../../site/api/repo-memory.js";
 import { pgUsersRepo } from "../../../site/api/repo-pg.js";
 import { memoryRidersRepo, type RidersRepo } from "../../../site/api/riders.js";
@@ -142,6 +146,15 @@ async function main() {
       ? clerkIdentity(config.auth.clerkSecretKey)
       : devIdentity();
 
+  const removeIdentity =
+    config.auth.mode === "clerk"
+      ? clerkRemoval(config.auth.clerkSecretKey)
+      : async () => {};
+  if (!removeIdentity)
+    console.warn(
+      "market: CLERK_SECRET_KEY is not set, members cannot delete their accounts",
+    );
+
   // The MCP endpoint reads the forecast the site publishes. In development
   // that is the checkout's public/, the same files Vite serves the map.
   const forecast = config.forecastBaseUrl
@@ -204,7 +217,7 @@ async function main() {
   const app = createApp({
     repo,
     community,
-    people: { users, identity },
+    people: { users, identity, removeIdentity },
     riders,
     comments: { repo: comments },
     lostFound: { repo: lostFound },

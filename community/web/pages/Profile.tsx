@@ -11,6 +11,7 @@
 import { Pencil, Tag as ForSale } from "lucide-react";
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { useSiteAuth } from "../../../shared/web/auth";
+import { DeleteAccount } from "../../../shared/web/DeleteAccount";
 import { FEATURES } from "../../../shared/web/features";
 import { usePageTitle } from "../../../shared/web/usePageTitle";
 import {
@@ -71,6 +72,7 @@ export const profileStyles = tv({
     trio: "grid gap-5 rail:grid-cols-3",
     actions: "flex flex-wrap items-center justify-end gap-2",
     edit: "self-start",
+    account: "flex flex-wrap items-center gap-1",
     loading: "grid gap-3",
     short: "w-1/3",
     hidden: "sr-only",
@@ -494,14 +496,13 @@ function Own({ onSaved }: { onSaved: () => void }) {
           }}
         />
       ) : (
-        <Button
-          size="sm"
-          className={styles.edit()}
-          onClick={() => setEditing(true)}
-        >
-          <Pencil size={16} strokeWidth={1.75} aria-hidden="true" />
-          <span>Edit profile</span>
-        </Button>
+        <div className={styles.account()}>
+          <Button size="sm" onClick={() => setEditing(true)}>
+            <Pencil size={16} strokeWidth={1.75} aria-hidden="true" />
+            <span>Edit profile</span>
+          </Button>
+          <DeleteAccount />
+        </div>
       )}
       <FollowSwitch
         on={user.autoFollow}

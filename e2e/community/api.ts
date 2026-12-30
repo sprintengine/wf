@@ -63,6 +63,7 @@ function main() {
         },
       },
       identity: devIdentity(),
+      removeIdentity: async () => {},
     },
     comments: { repo: memoryCommentsRepo(users), limiter: { take: () => {} } },
     lostFound: {

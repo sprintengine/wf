@@ -114,6 +114,13 @@ export interface Repo {
   /** Removes the listing for good, with the reason its seller is told, and drops its photo rows. */
   takeDown(listingId: string, reason: string): Promise<void>;
   addModLog(entry: ModLogEntry): Promise<void>;
+  /**
+   * A deleted account: their listings come down with their descriptions and
+   * photos, and what they saved, whose contact they asked for and the words
+   * of the reports they sent are deleted. The reports themselves stay.
+   * Reviews they wrote stay. Answers the photos' storage keys. Idempotent.
+   */
+  forgetSeller(userId: string): Promise<string[]>;
 
   close(): Promise<void>;
 }

@@ -29,9 +29,9 @@ export const force5Styles = tv({
   },
 });
 
-/** The logo: the F and the 5 on a circle, as tall as the capitals round it. */
+/** The logo: the F and the 5 in a fine ring, as tall as the capitals round it. */
 export const force5MarkStyles = tv({
-  base: "inline-grid size-force5-mark shrink-0 place-items-center rounded-full bg-ink align-middle leading-none text-ground",
+  base: "inline-grid size-force5-mark shrink-0 place-items-center rounded-full border border-current align-middle leading-none",
 });
 
 /** Fraunces' italic 5 in hundredths of an em, its top stretched to the right. */

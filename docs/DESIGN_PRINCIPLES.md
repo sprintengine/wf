@@ -2596,7 +2596,7 @@ filled a step lighter, and so is a chosen trophy on the leaderboards.
 "the rest of the font should be the same font that we have our wingfoil logo
 in". So the name is the wordmark's sister (`Force5`), in the list of models too,
 where a name was only ever in Inter. The wind is in the 5 alone, whose top is
-drawn out like a flag. Its logo (`Force5Mark`) is the F and the 5 on a small
-circle, and stands beside the name where a heading introduces it. An F made of a weather chart's feathers was tried and
+drawn out like a flag. Its logo (`Force5Mark`) is the F and the 5 in a fine
+ring of the ink, not on a filled circle, and stands beside the name where a heading introduces it. An F made of a weather chart's feathers was tried and
 dropped: its third arm read as a mistake. Over the webcam it is the F and the 5,
 and the word after it is "model", not "simulation".

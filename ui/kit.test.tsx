@@ -2043,7 +2043,7 @@ describe("the chart's own primitives", () => {
     expect(short).toMatch(/<span class="[^"]*opacity-0">orce </);
   });
 
-  it("Force5Mark is the F and the 5 on a circle, and decoration", () => {
+  it("Force5Mark is the F and the 5 in a ring, and decoration", () => {
     const markup = html(<Force5Mark />);
     expect(markup).toMatch(/^<span class="[^"]*rounded-full[^"]*" aria-hidden/);
     expect(markup).toContain("fill-chart-magenta");

@@ -12,6 +12,7 @@ import {
   rethemeTrackLayers,
   trackFeature,
 } from "../force5/src/trackLayers";
+import { riderHref } from "../force5/src/siteNav";
 import type { SharedLine, SharedSession } from "../sessions/shared/types";
 import {
   allFigures,
@@ -26,6 +27,7 @@ import { Card } from "../ui/Card";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { Figure } from "../ui/Figure";
 import { Heading } from "../ui/Heading";
+import { Link } from "../ui/Link";
 import "./openSession.css";
 
 const SOURCE = "shared-session";
@@ -169,9 +171,7 @@ export default function OpenSession({
           </Heading>
           <CloseButton onClose={onClose} />
         </div>
-        <p className="session-line">
-          Sessions are shown for 24 hours, then deleted.
-        </p>
+        <p className="session-line">Sessions are on the map for 24 hours.</p>
       </Card>
     );
   return (
@@ -231,7 +231,11 @@ function SessionCard({
         <Avatar name={session.name} size="sm" />
         <div className="session-who">
           <Heading level="card" as="h2">
-            {session.name}
+            {session.rider ? (
+              <Link href={riderHref(session.rider)}>{session.name}</Link>
+            ) : (
+              session.name
+            )}
           </Heading>
           <p className="session-line">
             {session.spotName && `Near ${session.spotName}, `}
@@ -264,8 +268,10 @@ function SessionCard({
         </span>
         {session.mine || staff ? (
           <Button size="sm" disabled={busy} onClick={() => setAsking(true)}>
-            <Trash2 size={14} strokeWidth={1.75} aria-hidden="true" />
-            Take it down
+            {!session.mine && (
+              <Trash2 size={14} strokeWidth={1.75} aria-hidden="true" />
+            )}
+            {session.mine ? "Take it off the map" : "Delete"}
           </Button>
         ) : (
           signedIn && (
@@ -287,13 +293,19 @@ function SessionCard({
       )}
       <ConfirmDialog
         open={asking}
-        title="Take this session off the map?"
-        confirmLabel="Take it down"
+        title={
+          session.mine
+            ? "Take this session off the map?"
+            : "Delete this session?"
+        }
+        confirmLabel={session.mine ? "Take it off" : "Delete"}
         busy={busy}
         onConfirm={() => run(onTakeDown())}
         onCancel={() => setAsking(false)}
       >
-        It’s deleted, and nobody can see it any more.
+        {session.mine
+          ? "It stays in your sessions."
+          : "It goes from the map, the rider’s own sessions and the leaderboards."}
       </ConfirmDialog>
     </Card>
   );

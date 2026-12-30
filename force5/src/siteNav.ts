@@ -22,7 +22,13 @@
  */
 
 export type SiteSectionId =
-  "map" | "market" | "community" | "lost-found" | "track" | "ai";
+  | "map"
+  | "market"
+  | "community"
+  | "lost-found"
+  | "sessions"
+  | "leaderboards"
+  | "ai";
 
 export interface SiteSection {
   id: SiteSectionId;
@@ -37,7 +43,8 @@ export const SITE_SECTIONS: readonly SiteSection[] = [
   { id: "market", href: "/market", label: "Marketplace" },
   { id: "community", href: "/community", label: "Community" },
   { id: "lost-found", href: "/lost-and-found", label: "Lost and found" },
-  { id: "track", href: "/track", label: "Share a session" },
+  { id: "sessions", href: "/dashboard", label: "Your sessions" },
+  { id: "leaderboards", href: "/leaderboards", label: "Leaderboards" },
   { id: "ai", href: "/ai", label: "Use with AI" },
 ];
 
@@ -62,8 +69,8 @@ export function siteSections(
       (section.id !== "market" || features.market) &&
       (section.id !== "community" || features.community) &&
       (section.id !== "lost-found" || features.lostFound) &&
-      // The page is there without it, for a rider to see their own.
-      (section.id !== "track" || features.sessions),
+      ((section.id !== "sessions" && section.id !== "leaderboards") ||
+        features.sessions),
   );
 }
 
@@ -81,7 +88,8 @@ export function isSwitchedOffPath(
   return (
     (!features.market && isMarketPath(pathname)) ||
     (!features.community && isCommunityPath(pathname)) ||
-    (!features.lostFound && isLostFoundPath(pathname))
+    (!features.lostFound && isLostFoundPath(pathname)) ||
+    (!features.sessions && isRidersPath(pathname))
   );
 }
 
@@ -146,7 +154,23 @@ export function isSpotPath(pathname: string): boolean {
   return SPOT_PATH.test(pathname);
 }
 
-/** `/track`, a rider's own session on the chart: a bundle of its own. */
+/**
+ * A rider's saved sessions (`/dashboard`), what another has published
+ * (`/riders/<handle>`) and the leaderboards: one bundle, spot/web/riders.
+ */
+export const DASHBOARD_HREF = "/dashboard";
+export const LEADERBOARDS_HREF = "/leaderboards";
+export const riderHref = (handle: string) =>
+  `/riders/${encodeURIComponent(handle)}`;
+const RIDERS_PATH = /^\/(dashboard|leaderboards|riders)(\/|$)/;
+export const isRidersPath = (pathname: string) => RIDERS_PATH.test(pathname);
+export const isLeaderboardsPath = (pathname: string) =>
+  /^\/leaderboards(\/|$)/.test(pathname);
+/** The rider a path names, or null. */
+export const riderFromPath = (pathname: string): string | null =>
+  /^\/riders\/([a-z0-9-]+)\/?$/i.exec(pathname)?.[1] ?? null;
+
+/** `/track`, a session from a file, on the chart: a bundle of its own. */
 export const TRACK_HREF = "/track";
 const TRACK_PATH = /^\/track(\/|$)/;
 
@@ -444,6 +468,7 @@ export const OWN_BUNDLE_PATHS: readonly RegExp[] = [
   AI_PATH,
   SPOT_PATH,
   TRACK_PATH,
+  RIDERS_PATH,
   INFO_PATH,
 ];
 
@@ -553,12 +578,13 @@ export const mapSpotHref = (id: string) => `/?spot=${encodeURIComponent(id)}`;
  */
 export const APP_ROUTES: readonly string[] = [
   ...SITE_SECTIONS.map((section) => section.href).filter(
-    (href) => href !== "/" && href !== TRACK_HREF,
+    (href) => href !== "/",
   ),
+  "/riders",
   "/spot",
   STARS_HREF,
   ...INFO_PAGES.map((page) => page.href),
   OLD_FINDER_HREF,
-  // In the menu or not (`siteSections`), the page is there.
+  // In no menu: the way to it is from a rider's sessions.
   TRACK_HREF,
 ];

@@ -49,6 +49,13 @@ export const AI_TITLE = forecastTitle(
 
 export const TRACK_TITLE = forecastTitle("Your session on the chart");
 
+export const DASHBOARD_TITLE = forecastTitle("Your sessions");
+
+export const LEADERBOARDS_TITLE = forecastTitle("Leaderboards");
+
+export const riderTitle = (name: string) =>
+  forecastTitle(`${name}’s wing foil sessions`);
+
 export const LOST_FOUND_TITLE = forecastTitle("Lost and found wing foil gear");
 
 export const MISSING_SPOT_TITLE = forecastTitle("Spot not found");

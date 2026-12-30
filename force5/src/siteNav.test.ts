@@ -159,7 +159,8 @@ describe("SITE_SECTIONS", () => {
       { id: "market", href: "/market", label: "Marketplace" },
       { id: "community", href: "/community", label: "Community" },
       { id: "lost-found", href: "/lost-and-found", label: "Lost and found" },
-      { id: "track", href: "/track", label: "Share a session" },
+      { id: "sessions", href: "/dashboard", label: "Your sessions" },
+      { id: "leaderboards", href: "/leaderboards", label: "Leaderboards" },
       { id: "ai", href: "/ai", label: "Use with AI" },
     ]);
   });
@@ -380,7 +381,7 @@ describe("siteSections", () => {
       siteSections({ market: false, community: false, sessions: true }).map(
         (s) => s.id,
       ),
-    ).toEqual(["map", "track", "ai"]);
+    ).toEqual(["map", "sessions", "leaderboards", "ai"]);
   });
 });
 
@@ -418,12 +419,15 @@ describe("isSwitchedOffPath", () => {
 });
 
 describe("APP_ROUTES", () => {
-  it("is every section with a bundle of its own, then the spot page, the stars, the information pages, the spot finder and the track", () => {
+  it("is every section with a bundle of its own, then the riders, the spot page, the stars, the information pages, the spot finder and the track", () => {
     expect(APP_ROUTES).toEqual([
       "/market",
       "/community",
       "/lost-and-found",
+      "/dashboard",
+      "/leaderboards",
       "/ai",
+      "/riders",
       "/spot",
       "/stars",
       "/privacy",

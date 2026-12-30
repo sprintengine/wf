@@ -395,7 +395,8 @@ export const SITE_ROWS = [
   "Marketplace",
   "Community",
   "Lost and found",
-  "Share a session",
+  "Your sessions",
+  "Leaderboards",
   "Use with AI",
 ];
 

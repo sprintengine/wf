@@ -53,7 +53,7 @@ export const THEME_NAMES = {
     "list",
   ],
   spacing: ["control-sm", "control-md", "control-lg", "touch"],
-  animate: ["pulse", "dialog-in", "sheet-in", "scrim-in", "menu-in"],
+  animate: ["pulse", "dialog-in", "sheet-in", "scrim-in", "menu-in", "rise"],
   "transition-duration": ["fast", "base"],
   "z-index": ["popover", "panel", "header", "dialog"],
 } as const;

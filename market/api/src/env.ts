@@ -23,7 +23,7 @@ const EFFORTS: readonly CompanionEffort[] = [
  * FEATURE_ALERTS is the app's star-condition alerts (alerts/README.md);
  * FEATURE_COMMENTS the comments on the spot pages (comments/api);
  * FEATURE_LOST_FOUND lost and found (lostfound/api); FEATURE_SESSIONS the
- * sessions riders share on the map (sessions/api); FEATURE_EVENTS events on
+ * sessions riders save, their profiles and the leaderboards (sessions/api); FEATURE_EVENTS events on
  * the map (events/api).
  */
 export interface Features {

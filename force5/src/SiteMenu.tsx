@@ -53,6 +53,7 @@ import {
   community,
   lostFound,
   track,
+  trophy,
   market,
   settings,
   spotFinder,
@@ -89,7 +90,8 @@ const ROW_GLYPH: Record<SiteNavId | Exclude<SiteSectionId, "map">, GlyphDef> = {
   market,
   community,
   "lost-found": lostFound,
-  track,
+  sessions: track,
+  leaderboards: trophy,
   ai: useWithAi,
 };
 

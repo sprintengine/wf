@@ -277,6 +277,7 @@ describe("sharing a session", () => {
   it("brings neither the sign-in nor the API's code to its page or the map", () => {
     for (const entry of [
       "spot/web/track/TrackPage.tsx",
+      "spot/web/riders/RidersApp.tsx",
       "src/SharedSessions.tsx",
     ]) {
       const graph = [...staticGraph(entry)];

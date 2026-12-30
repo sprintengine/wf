@@ -1,62 +1,127 @@
 /** A SessionsRepo on plain maps, with the Postgres one's semantics. */
 import type { MemoryUsersRepo } from "../../site/api/repo-memory.js";
-import type { NewSession, SessionRow, SessionsRepo } from "./repo.js";
+import {
+  SAME_KM,
+  SAME_MINUTES,
+  type MapLimit,
+  type NewSession,
+  type SessionRow,
+  type SessionsRepo,
+  type StandingRow,
+} from "./repo.js";
 
 export function memorySessionsRepo(
   users: Pick<MemoryUsersRepo, "peek">,
   now: () => Date = () => new Date(),
 ): SessionsRepo {
-  type Kept = NewSession & { createdAt: Date };
-  // A map keeps the order things were added in, which is the order of their times.
+  type Kept = NewSession & { mapFrom: Date | null; order: number };
   const sessions = new Map<string, Kept>();
   const flags = new Map<string, Set<string>>();
-  const row = ({ lines: _lines, ...s }: Kept): SessionRow => ({
-    ...s,
-    name: users.peek(s.userId)!.displayName,
-    flags: flags.get(s.id)?.size ?? 0,
-  });
-  const since = (at: Date) =>
-    [...sessions.values()].filter((s) => s.createdAt > at).reverse();
+  let order = 0;
+  const all = () => [...sessions.values()];
+  const row = ({ lines: _lines, order: _order, ...s }: Kept): SessionRow => {
+    const { displayName, handle } = users.peek(s.userId)!;
+    return {
+      ...s,
+      name: displayName,
+      handle,
+      known: all().some((o) => o.userId === s.userId && o.published),
+      flags: flags.get(s.id)?.size ?? 0,
+    };
+  };
+  const full = (userId: string, { since, most }: MapLimit) =>
+    all().filter((s) => s.userId === userId && s.mapFrom && s.mapFrom > since)
+      .length >= most;
   const remove = (id: string) => {
     sessions.delete(id);
     flags.delete(id);
   };
 
   return {
-    async list(at, limit) {
-      return since(at).slice(0, limit).map(row);
+    async onMap(since, limit) {
+      return all()
+        .filter((s) => s.mapFrom && s.mapFrom > since)
+        .sort((a, b) => +b.mapFrom! - +a.mapFrom! || (a.id < b.id ? 1 : -1))
+        .slice(0, limit)
+        .map(row);
     },
-    async get(id, at) {
+    async of(userId) {
+      return all()
+        .filter((s) => s.userId === userId)
+        .sort((a, b) => b.day.localeCompare(a.day) || b.order - a.order)
+        .map(row);
+    },
+    async get(id) {
       const s = sessions.get(id);
-      return s && s.createdAt > at ? row(s) : null;
+      return s ? row(s) : null;
     },
-    async lines(id, at) {
-      const s = sessions.get(id);
-      return s && s.createdAt > at ? s.lines : null;
+    async lines(id) {
+      return sessions.get(id)?.lines ?? null;
     },
-    async add(session, at, most) {
+    async add(session, map) {
       if (!users.peek(session.userId))
         throw new Error(`No user ${session.userId}`);
-      const theirs = since(at).filter((s) => s.userId === session.userId);
-      if (theirs.length >= most) return null;
-      const kept = { ...session, createdAt: now() };
+      const { userId, day, km, minutes } = session;
+      const saved = all().some(
+        (s) =>
+          s.userId === userId &&
+          s.day === day &&
+          Math.abs(s.minutes - minutes) <= SAME_MINUTES &&
+          Math.abs(s.km - km) <= km * SAME_KM,
+      );
+      if (saved) return "saved";
+      if (map && full(session.userId, map)) return "full";
+      const kept = { ...session, mapFrom: map ? now() : null, order: ++order };
       sessions.set(kept.id, kept);
       return row(kept);
     },
+    async setOnMap(id, userId, map) {
+      const s = sessions.get(id);
+      if (map && full(userId, map)) return false;
+      if (s) s.mapFrom = map ? now() : null;
+      return true;
+    },
     async remove(id) {
       remove(id);
-    },
-    async expire(before) {
-      for (const s of [...sessions.values()])
-        if (s.createdAt <= before) remove(s.id);
     },
     async flag(id, userId) {
       if (sessions.has(id))
         flags.set(id, (flags.get(id) ?? new Set()).add(userId));
     },
+    async setPublished(id, published) {
+      const s = sessions.get(id);
+      if (s) s.published = published;
+    },
+    async board(board, from, limit, reader) {
+      const values = new Map<string, number>();
+      for (const s of all()) {
+        if (!s.published || (from && s.day < from)) continue;
+        const was = values.get(s.userId) ?? 0;
+        values.set(
+          s.userId,
+          board === "speed"
+            ? Math.max(was, s.topKnots ?? 0)
+            : board === "longest"
+              ? Math.max(was, s.km)
+              : was + (board === "jibes" ? s.jibes : s.km),
+        );
+      }
+      const ranked = [...values]
+        .filter(([, value]) => value > 0)
+        .map(([userId, value]) => {
+          const { handle, displayName: name } = users.peek(userId)!;
+          return { userId, value, handle, name };
+        })
+        .sort((a, b) => b.value - a.value || (a.handle < b.handle ? -1 : 1));
+      return ranked
+        .map((r): StandingRow => ({
+          ...r,
+          place: 1 + ranked.filter((o) => o.value > r.value).length,
+        }))
+        .filter((r, i) => i < limit || r.userId === reader);
+    },
     async forget(userId) {
-      for (const s of [...sessions.values()])
-        if (s.userId === userId) remove(s.id);
+      for (const s of all()) if (s.userId === userId) remove(s.id);
       for (const by of flags.values()) by.delete(userId);
     },
   };

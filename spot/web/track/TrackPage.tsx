@@ -1,12 +1,13 @@
 /**
  * Your session on the chart, at /track: open the GPX file that a watch's app
  * exports, and see where you rode. The file is read in the page and is never
- * sent anywhere or kept. A signed-in rider may put the line it drew on the map
- * for everyone, for a day (ShareCard.tsx; what is sent is share.ts's to say).
+ * sent anywhere or kept. A signed-in rider may save the line it drew and its
+ * figures to their own sessions (SaveCard.tsx; what is sent is share.ts's to
+ * say), and choose there who else may see it.
  */
 import { Suspense, lazy, useMemo, useState } from "react";
 import { CHART_HREF } from "../../../force5/src/siteNav";
-import type { SharedSession } from "../../../sessions/shared/types";
+import type { SavedSession } from "../../../sessions/shared/types";
 import { bandSpeeds, sessionFigures } from "../../../sessions/shared/words";
 import { useAccount } from "../../../shared/web/account";
 import { FEATURES } from "../../../shared/web/features";
@@ -16,7 +17,7 @@ import { TRACK_TITLE } from "../../../site/shared/pageTitle";
 import { Button, Card, Empty, FileButton, Figure } from "../../../ui";
 import { tv } from "../../../ui/tv";
 import { SpotFrame } from "../Frame";
-import { ShareCard } from "./ShareCard";
+import { SaveCard } from "./SaveCard";
 import {
   HIDES,
   forgetWaiting,
@@ -28,7 +29,15 @@ import {
   takeWaiting,
   type Hide,
 } from "./share";
-import { SPEED_BANDS, readGpx, sessionOf, type Session } from "./track";
+import {
+  SPEED_BANDS,
+  gpxSport,
+  onLand,
+  readGpx,
+  sessionOf,
+  speedLines,
+  type Session,
+} from "./track";
 
 const TrackMap = lazy(() => import("./TrackMap"));
 // The sign-in, for a rider who shares, or has signed in here before.
@@ -53,7 +62,6 @@ const styles = tv({
     band: "flex items-center gap-1.5 whitespace-nowrap tabular-nums",
     stroke: "h-1 w-5 rounded-full",
     others: "ml-auto flex flex-wrap items-center gap-2 wide:order-last",
-    far: "text-body text-ink-muted",
   },
 });
 
@@ -79,9 +87,9 @@ export default function TrackPage() {
   const [session, setSession] = useState<Session | null>(
     waited?.session ?? null,
   );
-  const [failed, setFailed] = useState(false);
-  const [sharing, setSharing] = useState(waited !== null);
-  const [shared, setShared] = useState<SharedSession | null>(null);
+  const [failed, setFailed] = useState<"no track" | "on land" | null>(null);
+  const [saving, setSaving] = useState(waited !== null);
+  const [saved, setSaved] = useState<SavedSession | null>(null);
   const [hide, setHide] = useState<Hide>(waited?.hide ?? HIDES[0]);
   const auth = useAccount();
   const [account, setAccount] = useState(
@@ -93,24 +101,41 @@ export default function TrackPage() {
   const blur = useMemo(() => newBlur(), [session]);
   const input = useMemo(
     () =>
-      session && sharing
+      session && saving
         ? sessionInput(session, sharedLines(session, hide, blur))
         : null,
-    [session, sharing, hide, blur],
+    [session, saving, hide, blur],
   );
-  const canShare = useMemo(
+  const whole = useMemo(() => {
+    if (!session) return null;
+    const [first] = session.runs[0];
+    return {
+      lines: speedLines(session).map(({ band, points }) => ({
+        band,
+        points: points.map((p) => [p.lon, p.lat] as const),
+      })),
+      start: [first.lon, first.lat] as const,
+    };
+  }, [session]);
+  const drawing = useMemo(
+    () => (input ? { lines: input.lines, start: null } : whole),
+    [input, whole],
+  );
+  const inIreland = useMemo(
     () => session !== null && onTheMap(session),
     [session],
   );
 
   const open = async (file: File) => {
-    const read = sessionOf(readGpx(await file.text()));
-    setFailed(!read);
+    const text = await file.text();
+    if (onLand(gpxSport(text))) return setFailed("on land");
+    const read = sessionOf(readGpx(text));
+    setFailed(read ? null : "no track");
     if (!read) return;
     forgetWaiting();
     setSession(read);
-    setSharing(false);
-    setShared(null);
+    setSaving(false);
+    setSaved(null);
   };
 
   const file = {
@@ -118,7 +143,7 @@ export default function TrackPage() {
     onFiles: ([chosen]: File[]) => void open(chosen),
   };
 
-  const drawn = session !== null && !failed;
+  const drawn = session !== null && failed === null;
   return (
     <SpotFrame back={CHART_HREF} fill={drawn} bleed={!drawn}>
       <main className={drawn ? s.page() : undefined}>
@@ -130,21 +155,15 @@ export default function TrackPage() {
                 <FileButton {...file} size="sm">
                   Open another
                 </FileButton>
-                {FEATURES.sessions &&
-                  !sharing &&
-                  (canShare ? (
-                    <Button
-                      size="sm"
-                      variant="primary"
-                      onClick={() => setSharing(true)}
-                    >
-                      Share on the map
-                    </Button>
-                  ) : (
-                    <span className={s.far()}>
-                      You can share sessions in Ireland
-                    </span>
-                  ))}
+                {FEATURES.sessions && !saving && (
+                  <Button
+                    size="sm"
+                    variant="primary"
+                    onClick={() => setSaving(true)}
+                  >
+                    Save this session
+                  </Button>
+                )}
               </div>
               <dl className={s.figures()}>
                 {sessionFigures(session).map(([name, value, unit]) => (
@@ -159,7 +178,9 @@ export default function TrackPage() {
             </div>
             <Suspense fallback={null}>
               <div className={s.chart()}>
-                <TrackMap session={session} shared={input?.lines} />
+                {whole && drawing && (
+                  <TrackMap frame={whole.lines} drawing={drawing} />
+                )}
                 {session.topKnots !== null && (
                   <Card kind="float" className={s.key()}>
                     {bands(session.topKnots).map(([colour, speeds]) => (
@@ -173,7 +194,7 @@ export default function TrackPage() {
               </div>
             </Suspense>
             {input && (
-              <ShareCard
+              <SaveCard
                 auth={auth}
                 asked={account}
                 onSignIn={() => {
@@ -183,15 +204,15 @@ export default function TrackPage() {
                 input={input}
                 hide={hide}
                 onHide={setHide}
-                shared={shared}
-                onShared={(next) => {
+                mappable={inIreland}
+                saved={saved}
+                onSaved={(next) => {
                   forgetWaiting();
-                  setShared(next);
-                  if (!next) setSharing(false);
+                  setSaved(next);
                 }}
                 onClose={() => {
                   forgetWaiting();
-                  setSharing(false);
+                  setSaving(false);
                 }}
               />
             )}
@@ -201,9 +222,13 @@ export default function TrackPage() {
             as="h1"
             wide
             title={
-              failed ? "This file has no track in it" : "See where you rode"
+              failed === "no track"
+                ? "This file has no track in it"
+                : failed
+                  ? "This file is from a ride on land"
+                  : "See where you rode"
             }
-            alert={failed}
+            alert={failed !== null}
             actions={
               <FileButton {...file} variant="primary">
                 Choose a file
@@ -211,7 +236,7 @@ export default function TrackPage() {
             }
           >
             In Garmin Connect on a computer, open your session and choose Export
-            to GPX. The file stays on your device.
+            to GPX. Then choose that file here.
           </Empty>
         )}
       </main>

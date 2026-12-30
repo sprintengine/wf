@@ -483,6 +483,23 @@
           "$description": "The letter on a member's face."
         }
       },
+      "medal": {
+        "gold": {
+          "$type": "color",
+          "$value": "#e3b341",
+          "$description": "First place on a leaderboard. Near-black reads on it."
+        },
+        "silver": {
+          "$type": "color",
+          "$value": "#aeb6c2",
+          "$description": "Second place on a leaderboard. Near-black reads on it."
+        },
+        "bronze": {
+          "$type": "color",
+          "$value": "#c98d5e",
+          "$description": "Third place on a leaderboard. Near-black reads on it."
+        }
+      },
       "scene": {
         "sky": {
           "$type": "color",
@@ -2064,6 +2081,44 @@
           }
         }
       },
+      "medal": {
+        "gold": {
+          "$type": "color",
+          "$value": "{ref.color.medal.gold}",
+          "$description": "First place. --color-medal-gold. Not re-themed.",
+          "$extensions": {
+            "com.sprintengine": {
+              "role": "data",
+              "use": "A trophy's cup, and the top of its step on the podium (spot/web/riders).",
+              "doNotUse": "As text, a state or decoration, or for anything but a place on a leaderboard."
+            }
+          }
+        },
+        "silver": {
+          "$type": "color",
+          "$value": "{ref.color.medal.silver}",
+          "$description": "Second place. --color-medal-silver. Not re-themed.",
+          "$extensions": {
+            "com.sprintengine": {
+              "role": "data",
+              "use": "A trophy's cup, and the top of its step on the podium (spot/web/riders).",
+              "doNotUse": "As text, a state or decoration, or for anything but a place on a leaderboard."
+            }
+          }
+        },
+        "bronze": {
+          "$type": "color",
+          "$value": "{ref.color.medal.bronze}",
+          "$description": "Third place. --color-medal-bronze. Not re-themed.",
+          "$extensions": {
+            "com.sprintengine": {
+              "role": "data",
+              "use": "A trophy's cup, and the top of its step on the podium (spot/web/riders).",
+              "doNotUse": "As text, a state or decoration, or for anything but a place on a leaderboard."
+            }
+          }
+        }
+      },
       "scene": {
         "sky": {
           "$type": "color",
@@ -3448,6 +3503,18 @@
           "com.sprintengine": {
             "role": "motion",
             "use": "A dialog rising as a sheet from the foot of a phone's screen."
+          }
+        }
+      },
+      "rise": {
+        "$type": "string",
+        "$value": "rise 520ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards",
+        "$description": "A bar or a podium's step coming up from its foot. --animate-rise.",
+        "$extensions": {
+          "com.sprintengine": {
+            "role": "motion",
+            "use": "A leaderboard's podium and the bars of a rider's months (spot/web/riders), with motion-safe.",
+            "doNotUse": "On a forecast's graph, or for anything that is not a quantity."
           }
         }
       }

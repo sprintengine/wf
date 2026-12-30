@@ -136,6 +136,10 @@ const COLOURS: Record<string, string> = {
   "face-3": "#dcc48a",
   "face-4": "#9cc8ae",
   "face-ink": "#0c0c0e",
+  // The cups of the leaderboards: a place is never said by colour alone.
+  "medal-gold": "#e3b341",
+  "medal-silver": "#aeb6c2",
+  "medal-bronze": "#c98d5e",
   // The sea at dusk over an empty page, and nothing else.
   "scene-sky": "#12262c",
   "scene-land": "#0c1a1f",

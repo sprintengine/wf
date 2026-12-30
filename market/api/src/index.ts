@@ -50,7 +50,6 @@ import { pgLostFoundRepo } from "../../../lostfound/api/repo-pg.js";
 import type { SessionsRepo } from "../../../sessions/api/repo.js";
 import { memorySessionsRepo } from "../../../sessions/api/repo-memory.js";
 import { pgSessionsRepo } from "../../../sessions/api/repo-pg.js";
-import { sweepSessions } from "../../../sessions/api/router.js";
 import type { EventsRepo } from "../../../events/api/repo.js";
 import { memoryEventsRepo } from "../../../events/api/repo-memory.js";
 import { pgEventsRepo } from "../../../events/api/repo-pg.js";
@@ -226,8 +225,6 @@ async function main() {
     console.warn("market: FEATURE_EVENTS is not 1, /api/events is off");
   if (!features.sessions)
     console.warn("market: FEATURE_SESSIONS is not 1, /api/sessions is off");
-  // Whether or not sharing is on: what was shared before still goes in a day.
-  const stopSweep = sweepSessions(sessions);
 
   // Star-condition alerts for the app: rules and devices always served when
   // switched on; evaluated and sent only where ALERTS_EVALUATE=1.
@@ -304,7 +301,6 @@ async function main() {
     console.log(`market: ${signal}, shutting down`);
     server.close();
     stopEvaluator();
-    stopSweep();
     // On Postgres the repos close the one pool, which ends once. The hub
     // ends its own listening connection.
     await Promise.all([

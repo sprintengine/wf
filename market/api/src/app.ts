@@ -4,8 +4,8 @@
  * a watch under /api/watch, Gust
  * the in-app companion under /api/companion, the app's star-condition
  * alerts under /api/alerts, the comments on the spot pages under
- * /api/comments, lost and found under /api/lost-found, the sessions shared on
- * the map under /api/sessions, events under /api/events and the site's own routes (/api/me) beside them, so
+ * /api/comments, lost and found under /api/lost-found, the sessions
+ * riders save under /api/sessions, events under /api/events and the site's own routes (/api/me) beside them, so
  * the same routes work behind a same-origin proxy in development and on their
  * own Railway domain in production.
  */
@@ -147,7 +147,7 @@ export interface AppDeps {
   lostFound?: Omit<LostFoundDeps, "people" | "storage">;
   /** Events on the map. Left out, /api/events is not mounted. */
   events?: Omit<EventsDeps, "people" | "storage">;
-  /** Sessions shared on the map. Left out, /api/sessions is not mounted. */
+  /** Riders’ sessions. Left out, /api/sessions is not mounted. */
   sessions?: Omit<SessionsDeps, "people">;
 }
 
@@ -199,7 +199,7 @@ export function createApp(deps: AppDeps) {
     app.use("/api/lost-found/*", off("Lost and found is", null));
   if (!features.events) app.use("/api/events/*", off("Events are", null));
   if (!features.sessions)
-    app.use("/api/sessions/*", off("Sharing a session is", null));
+    app.use("/api/sessions/*", off("Riders’ sessions are", null));
 
   for (const path of [
     "/api/market/*",

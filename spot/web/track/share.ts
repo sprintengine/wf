@@ -1,5 +1,5 @@
 /**
- * What of a session leaves the device when its rider shares it on the map:
+ * What of a session leaves the device when its rider saves it:
  * the line it drew on the water, with everything near its two ends cut out,
  * thinned to what a map can show, and no times. The ends are where a rider
  * parked, or lives.
@@ -173,14 +173,18 @@ const irishDay = new Intl.DateTimeFormat("en-CA", {
   timeZone: "Europe/Dublin",
 });
 
+/** What a session is, before its rider says who may see it. */
+export type Recording = Omit<SessionInput, "published" | "onMap">;
+
 export const sessionInput = (
   session: Session,
   lines: SharedLine[],
-): SessionInput => ({
+): Recording => ({
   day: irishDay.format(session.start),
   km: +session.km.toFixed(1),
   minutes: session.minutes,
   topKnots: session.topKnots === null ? null : +session.topKnots.toFixed(1),
+  jibes: session.jibes,
   lines,
 });
 

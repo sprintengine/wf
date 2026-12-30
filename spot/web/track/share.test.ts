@@ -131,6 +131,7 @@ it("sends the day it was in Ireland, and no time", () => {
   expect(input.day).toBe("2026-09-14");
   expect(Object.keys(input).sort()).toEqual([
     "day",
+    "jibes",
     "km",
     "lines",
     "minutes",

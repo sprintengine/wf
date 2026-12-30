@@ -64,6 +64,11 @@ The key is your own (`openssl genrsa 4096`, then `openssl pkcs8 -topk8
 -outform DER -nocrypt`). Keep it safe and never commit it: Garmin's store only
 takes an update that is signed with the key of the first release.
 
+The watches it is made for are in `manifest.xml`: Garmin's round ones with a
+glance and room for the app. They differ in fonts as well as size, so the ride
+screen measures its fonts and stacks its lines (`source/Ride.mc`). Build one
+watch at a time: two builds at once spoil each other's files.
+
 To try it, start the simulator and run
 `monkeydo bin/wingfoil.prg instinct3amoled50mm`. To put it on a watch, copy the
 `.prg` file to `GARMIN/Apps` over USB.

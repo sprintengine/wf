@@ -31,7 +31,7 @@ class ReadyView extends WatchUi.View {
         dc.drawText(x, y - line * 3.2, Graphics.FONT_XTINY, ready ? "GPS ready" : "Finding GPS", Paint.CENTRE);
         dc.setColor(Paint.QUIET, Graphics.COLOR_TRANSPARENT);
         var says = App.sender().says;
-        dc.drawText(x, y + line * 2.2, Graphics.FONT_XTINY, says != null ? says : "Down for the forecast", Paint.CENTRE);
+        dc.drawText(x, y + line * 2.2, Graphics.FONT_XTINY, says != null ? says : "Forecast", Paint.CENTRE);
         var r = line * 0.3;
         var foot = y + line * 3.4;
         dc.fillPolygon([[x - r, foot], [x + r, foot], [x, foot + r]] as Array<Graphics.Point2D>);
@@ -113,21 +113,45 @@ class RideView extends WatchUi.View {
         var info = Activity.getActivityInfo();
         var x = dc.getWidth() / 2;
         var h = dc.getHeight();
-        dc.drawText(x, h * 0.1, Graphics.FONT_SMALL, Recorder.clock(info != null ? info.timerTime : null), Paint.CENTRE);
-        dc.drawText(x, h * 0.34, Graphics.FONT_NUMBER_THAI_HOT,
+        // Watches differ in their fonts as much as in their size, so the lines
+        // stand on each other, from the foot up, and the speed has what is left.
+        var tiny = dc.getFontHeight(Graphics.FONT_XTINY);
+        var small = dc.getFontHeight(Graphics.FONT_SMALL);
+        var foot = h - tiny * 0.75;
+        var names = foot - tiny * 0.96;
+        var font = largest(dc, [Graphics.FONT_NUMBER_MILD, Graphics.FONT_LARGE, Graphics.FONT_MEDIUM] as Array<Graphics.FontDefinition>,
+            dc.getWidth() * 0.37, h * 0.19);
+        var figures = names - dc.getFontHeight(font) * 0.38 - tiny * 0.38;
+        var knots = figures - dc.getFontHeight(font) * 0.34 - tiny * 0.42;
+        var time = h * 0.03 + small * 0.5;
+        var top = time + small * 0.36;
+        var room = knots - tiny * 0.4 - top;
+        dc.drawText(x, time, Graphics.FONT_SMALL, Recorder.clock(info != null ? info.timerTime : null), Paint.CENTRE);
+        dc.drawText(x, top + room / 2,
+            largest(dc, [Graphics.FONT_NUMBER_THAI_HOT, Graphics.FONT_NUMBER_HOT, Graphics.FONT_NUMBER_MEDIUM, Graphics.FONT_NUMBER_MILD] as Array<Graphics.FontDefinition>,
+                dc.getWidth() * 0.72, room),
             recorder.ready() ? Recorder.knots(info != null ? info.currentSpeed : null) : "--", Paint.CENTRE);
-        figure(dc, dc.getWidth() * 0.32, h * 0.68, recorder.jibes.toString(), recorder.jibes == 1 ? "jibe" : "jibes", Paint.PINK);
-        figure(dc, dc.getWidth() * 0.68, h * 0.68, Recorder.knots(info != null ? info.maxSpeed : null), "top speed", Graphics.COLOR_WHITE);
+        var left = dc.getWidth() * 0.29;
+        var right = dc.getWidth() * 0.69;
+        dc.drawText(right, figures, font, Recorder.knots(info != null ? info.maxSpeed : null), Paint.CENTRE);
+        dc.setColor(Paint.PINK, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(left, figures, font, recorder.jibes.toString(), Paint.CENTRE);
         dc.setColor(Paint.QUIET, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(x, h * 0.56, Graphics.FONT_XTINY, recorder.ready() ? "knots" : "Finding GPS", Paint.CENTRE);
-        dc.drawText(x, h * 0.92, Graphics.FONT_XTINY, Recorder.km(info != null ? info.elapsedDistance : null) + " km", Paint.CENTRE);
+        dc.drawText(dc.getWidth() * 0.3, names, Graphics.FONT_XTINY, recorder.jibes == 1 ? "jibe" : "jibes", Paint.CENTRE);
+        dc.drawText(dc.getWidth() * 0.68, names, Graphics.FONT_XTINY, "top kn", Paint.CENTRE);
+        dc.drawText(x, knots, Graphics.FONT_XTINY, recorder.ready() ? "knots" : "Finding GPS", Paint.CENTRE);
+        dc.drawText(x, foot, Graphics.FONT_XTINY, Recorder.km(info != null ? info.elapsedDistance : null) + " km", Paint.CENTRE);
     }
 
-    private function figure(dc as Graphics.Dc, x as Numeric, y as Numeric, value as String, name as String, colour as Number) as Void {
-        dc.setColor(colour, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(x, y, Graphics.FONT_NUMBER_MILD, value, Paint.CENTRE);
-        dc.setColor(Paint.QUIET, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(x, y + dc.getFontHeight(Graphics.FONT_NUMBER_MILD) * 0.5, Graphics.FONT_XTINY, name, Paint.CENTRE);
+    //! The first of these fonts, largest first, whose figures fit. A figure is
+    //! about six tenths of its font's height.
+    private function largest(dc as Graphics.Dc, fonts as Array<Graphics.FontDefinition>, wide as Numeric, high as Numeric) as Graphics.FontDefinition {
+        for (var i = 0; i < fonts.size(); i++) {
+            if (dc.getTextWidthInPixels("88.8", fonts[i]) <= wide && dc.getFontHeight(fonts[i]) * 0.62 <= high) {
+                return fonts[i];
+            }
+        }
+        return fonts[fonts.size() - 1];
     }
 }
 

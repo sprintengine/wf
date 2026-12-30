@@ -52,6 +52,8 @@ export const dialogStyles = tv({
     size: {
       md: { base: "max-w-dialog" },
       wide: { base: "max-w-dialog-wide" },
+      // Round one large picture.
+      picture: { base: "max-w-dialog-picture" },
     },
   },
   defaultVariants: { size: "md" },

@@ -1105,7 +1105,19 @@
   gap: 4px;
   text-align: center;
 }
+.ld-cup {
+  width: 48px;
+  height: 48px;
+  color: var(--ld-medal);
+}
+.ld-cup text {
+  fill: var(--color-face-ink);
+  font-size: var(--text-input);
+  font-weight: 700;
+}
 .ld-face {
+  background: var(--ld-own);
+  color: var(--color-face-ink);
   display: grid;
   place-items: center;
   width: 46px;
@@ -1136,6 +1148,7 @@
 }
 .ld-place.is-1 {
   --ld-medal: var(--color-medal-gold);
+  --ld-own: var(--color-face-3);
   --ld-high: 132px;
 }
 .ld-place.is-1 .ld-face {
@@ -1147,10 +1160,12 @@
 }
 .ld-place.is-2 {
   --ld-medal: var(--color-medal-silver);
+  --ld-own: var(--color-face-1);
   --ld-high: 96px;
 }
 .ld-place.is-3 {
   --ld-medal: var(--color-medal-bronze);
+  --ld-own: var(--color-face-2);
   --ld-high: 72px;
 }
 

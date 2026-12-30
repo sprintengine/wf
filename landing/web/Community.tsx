@@ -5,11 +5,12 @@
  *
  * Each picture is there only where its feature is switched on
  * (shared/web/features.ts), so the page never offers what a rider cannot open.
+ * They are drawn here and not with the site's kit, which this page does
+ * without, so that a first visit downloads less.
+ *
  * They move once, as they are scrolled to (landing/web/landing.css).
  */
 import { FEATURES } from "../../shared/web/features";
-import { Trophy } from "../../spot/web/riders/Trophy";
-import { letterFace } from "../../ui/Avatar";
 
 /** Whether there is anything in the section to show. */
 export const SHOWS_COMMUNITY = FEATURES.events || FEATURES.sessions;
@@ -153,6 +154,28 @@ function ActivityTile() {
   );
 }
 
+/** The leaderboard's cup, as spot/web/riders/Trophy.tsx draws it. */
+function Cup({ place }: { place: number }) {
+  return (
+    <svg className="ld-cup" viewBox="0 0 48 48" aria-hidden="true">
+      <path
+        d="M12 10H5.5c0 8 3 12.5 9 13.5M36 10h6.5c0 8-3 12.5-9 13.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="3.5"
+        strokeLinecap="round"
+      />
+      <path
+        d="M11 5h26v11.5C37 25 31.5 30 24 30S11 25 11 16.5ZM21.5 29h5v7h-5ZM14 38.5a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3V43H14Z"
+        fill="currentColor"
+      />
+      <text x="24" y="21.5" textAnchor="middle">
+        {place}
+      </text>
+    </svg>
+  );
+}
+
 /** In the order they stand: second, first, third. */
 const PODIUM = [
   [2, "Saoirse", "27.6"],
@@ -172,27 +195,19 @@ function LeaderboardTile() {
         role="img"
         aria-label="The top speed leaderboard: Tadhg is first with 28.4 knots, Saoirse second with 27.6 and Niamh third with 26.2."
       >
-        {PODIUM.map(([place, name, knots]) => {
-          const face = letterFace(name);
-          return (
-            <div key={name} className={`ld-place is-${place}`}>
-              <span
-                className="ld-face"
-                style={{ background: face.background, color: face.ink }}
-              >
-                {face.letters}
-              </span>
-              <b>{name}</b>
-              <span className="ld-speed">
-                {knots}
-                <small> kn</small>
-              </span>
-              <span className="ld-step">
-                <Trophy place={place} />
-              </span>
-            </div>
-          );
-        })}
+        {PODIUM.map(([place, name, knots]) => (
+          <div key={name} className={`ld-place is-${place}`}>
+            <span className="ld-face">{name[0]}</span>
+            <b>{name}</b>
+            <span className="ld-speed">
+              {knots}
+              <small> kn</small>
+            </span>
+            <span className="ld-step">
+              <Cup place={place} />
+            </span>
+          </div>
+        ))}
       </div>
     </article>
   );

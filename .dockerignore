@@ -44,6 +44,8 @@ market/api/dist
 !alerts/**
 # The comments on the spot pages (comments/api, comments/shared).
 !comments/**
+# Lost and found (lostfound/api, lostfound/shared).
+!lostfound/**
 !ai/**
 # The landing page, a lazy bundle of the site.
 !landing/**

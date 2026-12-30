@@ -17,6 +17,7 @@ export default defineConfig({
       "spot/**/*.test.ts",
       "alerts/**/*.test.ts",
       "comments/**/*.test.ts",
+      "lostfound/**/*.test.ts",
       "ui/**/*.test.{ts,tsx}",
     ],
   },

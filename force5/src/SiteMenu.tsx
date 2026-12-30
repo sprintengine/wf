@@ -51,6 +51,7 @@ import { FEATURES, type SiteFeatures } from "../../shared/web/features";
 import {
   about,
   community,
+  lostFound,
   market,
   settings,
   spotFinder,
@@ -86,6 +87,7 @@ const ROW_GLYPH: Record<SiteNavId | Exclude<SiteSectionId, "map">, GlyphDef> = {
   tour,
   market,
   community,
+  "lost-found": lostFound,
   ai: useWithAi,
 };
 
@@ -218,7 +220,8 @@ export function SiteNav({
    * the browser's.
    */
   go?: Partial<Record<SiteNavId, () => void>>;
-  features?: Pick<SiteFeatures, "market" | "community">;
+  features?: Pick<SiteFeatures, "market" | "community"> &
+    Partial<Pick<SiteFeatures, "lostFound">>;
   /** Handed the first row, for the drawer to focus as it opens. */
   first?: (el: HTMLAnchorElement | null) => void;
   /** Following a row: the drawer shuts. */

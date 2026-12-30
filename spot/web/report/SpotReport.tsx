@@ -543,7 +543,7 @@ export function SpotReport({
   alerts?: React.ReactNode;
   /** The other warnings and notices, under the wind and the waves. */
   notices?: React.ReactNode;
-  /** What riders have said about the spot, last on the page. */
+  /** What riders have lost, found and said at the spot, last on the page. */
   comments?: React.ReactNode;
   /** What stands in place of the report where no wind came to show. */
   failed?: React.ReactNode;

@@ -21,7 +21,8 @@
  * and the community each import it, and none drags another along.
  */
 
-export type SiteSectionId = "map" | "market" | "community" | "ai";
+export type SiteSectionId =
+  "map" | "market" | "community" | "lost-found" | "ai";
 
 export interface SiteSection {
   id: SiteSectionId;
@@ -35,39 +36,48 @@ export const SITE_SECTIONS: readonly SiteSection[] = [
   { id: "map", href: "/", label: "Wind map" },
   { id: "market", href: "/market", label: "Marketplace" },
   { id: "community", href: "/community", label: "Community" },
+  { id: "lost-found", href: "/lost-and-found", label: "Lost and found" },
   { id: "ai", href: "/ai", label: "Use with AI" },
 ];
+
+/** The sections a build may leave out (shared/web/features.ts). */
+export interface SwitchedSections {
+  market: boolean;
+  community: boolean;
+  lostFound?: boolean;
+}
 
 /**
  * The menu's sections with the switched-off ones left out (the features are
  * passed in, shared/web/features.ts, so this module stays free of the build's
  * environment: vite.config.ts imports it).
  */
-export function siteSections(features: {
-  market: boolean;
-  community: boolean;
-}): readonly SiteSection[] {
+export function siteSections(
+  features: SwitchedSections,
+): readonly SiteSection[] {
   return SITE_SECTIONS.filter(
     (section) =>
       (section.id !== "market" || features.market) &&
-      (section.id !== "community" || features.community),
+      (section.id !== "community" || features.community) &&
+      (section.id !== "lost-found" || features.lostFound),
   );
 }
 
 /**
  * Whether a path is a section's that is switched off in this build: the
- * marketplace's or the community's, with that feature off. The host still
+ * marketplace's, the community's or lost and found's, with that feature off. The host still
  * answers it with the app (public/_redirects), and the entry point sends the
  * reader on to the map at `/` rather than draw the map under an address that
  * names a page that is not there.
  */
 export function isSwitchedOffPath(
   pathname: string,
-  features: { market: boolean; community: boolean },
+  features: SwitchedSections,
 ): boolean {
   return (
     (!features.market && isMarketPath(pathname)) ||
-    (!features.community && isCommunityPath(pathname))
+    (!features.community && isCommunityPath(pathname)) ||
+    (!features.lostFound && isLostFoundPath(pathname))
   );
 }
 
@@ -84,6 +94,33 @@ const COMMUNITY_PATH = /^\/community(\/|$)/;
 export function isCommunityPath(pathname: string): boolean {
   return COMMUNITY_PATH.test(pathname);
 }
+
+/** Lost and found, and `/lost-and-found/<id>`, one report on its own. */
+export const LOST_FOUND_HREF = "/lost-and-found";
+const LOST_FOUND_PATH = /^\/lost-and-found(\/|$)/;
+
+export function isLostFoundPath(pathname: string): boolean {
+  return LOST_FOUND_PATH.test(pathname);
+}
+
+export const lostFoundHref = (id: string) => `${LOST_FOUND_HREF}/${id}`;
+
+/** What is lost and found at one spot. */
+export const spotLostFoundHref = (spotId: string) =>
+  `${LOST_FOUND_HREF}?spot=${encodeURIComponent(spotId)}`;
+
+/** The form for something lost or found, already open, and at a spot when one is given. */
+export const newReportHref = (kind: "lost" | "found", spotId?: string) =>
+  `${LOST_FOUND_HREF}?new=${kind}${spotId ? `&spot=${encodeURIComponent(spotId)}` : ""}`;
+
+export function newReportKind(search: string): "lost" | "found" | null {
+  const kind = new URLSearchParams(search).get("new");
+  return kind === "lost" || kind === "found" ? kind : null;
+}
+
+/** The report a path names, or null for the whole list. */
+export const reportIdFromPath = (pathname: string): string | null =>
+  /^\/lost-and-found\/([0-9a-z]+)\/?$/.exec(pathname)?.[1] ?? null;
 
 /** `/ai` and everything under it — but not `/aid` or `/air`. */
 const AI_PATH = /^\/ai(\/|$)/;
@@ -394,6 +431,7 @@ export type SitePageId =
 export const OWN_BUNDLE_PATHS: readonly RegExp[] = [
   MARKET_PATH,
   COMMUNITY_PATH,
+  LOST_FOUND_PATH,
   AI_PATH,
   SPOT_PATH,
   TRACK_PATH,

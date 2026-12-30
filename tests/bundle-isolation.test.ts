@@ -244,9 +244,20 @@ describe("the spot page's comments", () => {
     const comments = staticGraph("spot/web/comments/Comments.tsx");
     for (const graph of [page, comments])
       expect([...graph]).not.toContain("@clerk/clerk-react");
-    expect(
-      [...comments].filter((m) => m.startsWith("comments/")),
-    ).toEqual(["comments/shared/types.ts"]);
+    expect([...comments].filter((m) => m.startsWith("comments/"))).toEqual([
+      "comments/shared/types.ts",
+    ]);
+  });
+});
+
+describe("lost and found", () => {
+  it("is a bundle of its own, with the sign-in and the map in others", () => {
+    const page = [...staticGraph("spot/web/lostfound/LostFoundPage.tsx")];
+    expect(page).not.toContain("@clerk/clerk-react");
+    expect(page).not.toContain("maplibre-gl");
+    expect(page.filter((m) => m.startsWith("lostfound/"))).toEqual([
+      "lostfound/shared/types.ts",
+    ]);
   });
 });
 

@@ -17,6 +17,7 @@ import {
   isAiPath,
   isCommunityPath,
   isInfoPath,
+  isLostFoundPath,
   isMarketPath,
   isMissingPath,
   isSpotPath,
@@ -96,6 +97,14 @@ const isSpot = isSpotPath(window.location.pathname);
 const TrackPage = React.lazy(() => import("../spot/web/track/TrackPage"));
 const isTrack = isTrackPath(window.location.pathname);
 
+// Lost and found (spot/web/lostfound): a bundle of its own in the spot pages'
+// frame. Switched off, its path was sent on to `/` above.
+const LostFoundPage = React.lazy(
+  () => import("../spot/web/lostfound/LostFoundPage"),
+);
+const isLostFound =
+  FEATURES.lostFound && isLostFoundPath(window.location.pathname);
+
 // An address nothing answers: the site's missing page, in the usual top bar.
 // It stands in the spot bundle, which holds that bar without the map.
 const MissingPage = React.lazy(() => import("../spot/web/MissingPage"));
@@ -152,6 +161,7 @@ else if (
   isSpot ||
   isInfo ||
   isTrack ||
+  isLostFound ||
   isMissing
 )
   root.render(
@@ -171,6 +181,8 @@ else if (
           <TrackPage />
         ) : isInfo ? (
           <InfoApp />
+        ) : isLostFound ? (
+          <LostFoundPage />
         ) : (
           <SpotApp />
         )}

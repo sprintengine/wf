@@ -38,7 +38,11 @@ import { List, P, Section, Strong, Updated } from "./parts";
 const DPC = "https://www.dataprotection.ie";
 
 /** Whether this build has anything to sign in to. */
-const ACCOUNTS = FEATURES.market || FEATURES.community || FEATURES.comments;
+const ACCOUNTS =
+  FEATURES.market ||
+  FEATURES.community ||
+  FEATURES.comments ||
+  FEATURES.lostFound;
 
 export function PrivacyPage() {
   return (
@@ -355,6 +359,23 @@ function Accounts() {
         </Section>
       )}
 
+      {FEATURES.lostFound && (
+        <Section title="Lost and found">
+          <P>
+            A report is public, with its photo, the spot and the days, but it
+            does not say who wrote it. You can choose to keep the details and
+            the photo back. Then only the person you say yes to and the site's
+            team can see them.
+          </P>
+          <P>
+            To answer a report, you write a message and give an email address.
+            The person who wrote the report reads the message. They get your
+            address, and you get theirs, only if they say yes. A report and its
+            answers are deleted after about six months.
+          </P>
+        </Section>
+      )}
+
       {FEATURES.market && (
         <Section title="The marketplace">
           <P>
@@ -384,8 +405,8 @@ function Accounts() {
         <P>
           Choose "Delete account" on your profile. This deletes your sign-in
           with Clerk, your profile, your contact address, your star ratings,
-          your photos, your ads, and what you saved and followed. It happens at
-          once and cannot be undone.
+          your photos, your ads, your lost and found reports and answers, and
+          what you saved and followed. It happens at once and cannot be undone.
         </P>
         <P>
           What you wrote in threads, comments and reviews stays, so that other

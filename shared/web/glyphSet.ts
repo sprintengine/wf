@@ -507,6 +507,14 @@ export const community: GlyphDef = [
   { d: "M3.5 5h11v8h-6L5 16v-3H3.5Z" },
   { d: "M17 9h3.5v8H19v3l-3.5-3h-5v-2" },
 ];
+/** Lost and found: a life ring. */
+export const lostFound: GlyphDef = [
+  { cx: 12, cy: 12, r: 8.8 },
+  { cx: 12, cy: 12, r: 3.8 },
+  {
+    d: "M5.8 5.8 9.3 9.3M18.2 5.8 14.7 9.3M5.8 18.2 9.3 14.7M18.2 18.2 14.7 14.7",
+  },
+];
 export const ai: GlyphDef = [
   { d: "M12 3c.8 5 3 7.5 8 9-5 1.5-7.2 4-8 9-.8-5-3-7.5-8-9 5-1.5 7.2-4 8-9Z" },
 ];

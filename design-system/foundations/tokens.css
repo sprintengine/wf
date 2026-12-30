@@ -94,6 +94,9 @@
   --ref-color-face-3: #dcc48a;
   --ref-color-face-4: #9cc8ae;
   --ref-color-face-ink: #0c0c0e;
+  --ref-color-medal-gold: #e3b341;
+  --ref-color-medal-silver: #aeb6c2;
+  --ref-color-medal-bronze: #c98d5e;
   --ref-color-scene-sky: #12262c;
   --ref-color-scene-land: #0c1a1f;
   --ref-color-scene-sea-1: #17505a;
@@ -247,6 +250,9 @@
   --sem-color-face-3: var(--ref-color-face-3);
   --sem-color-face-4: var(--ref-color-face-4);
   --sem-color-face-ink: var(--ref-color-face-ink);
+  --sem-color-medal-gold: var(--ref-color-medal-gold);
+  --sem-color-medal-silver: var(--ref-color-medal-silver);
+  --sem-color-medal-bronze: var(--ref-color-medal-bronze);
   --sem-color-scene-sky: var(--ref-color-scene-sky);
   --sem-color-scene-land: var(--ref-color-scene-land);
   --sem-color-scene-sea-1: var(--ref-color-scene-sea-1);
@@ -366,6 +372,7 @@
   --sem-animate-scrim-in: scrim-in 150ms ease backwards;
   --sem-animate-menu-in: menu-in 150ms ease both;
   --sem-animate-sheet-in: sheet-in 200ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  --sem-animate-rise: rise 520ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   --sem-z-index-popover: var(--ref-z-6);
   --sem-z-index-panel: var(--ref-z-15);
   --sem-z-index-header: var(--ref-z-20);

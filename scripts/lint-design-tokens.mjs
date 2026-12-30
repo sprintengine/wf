@@ -134,6 +134,9 @@ const MAP = {
   "--color-face-3": "sem.color.face.3",
   "--color-face-4": "sem.color.face.4",
   "--color-face-ink": "sem.color.face.ink",
+  "--color-medal-gold": "sem.color.medal.gold",
+  "--color-medal-silver": "sem.color.medal.silver",
+  "--color-medal-bronze": "sem.color.medal.bronze",
   "--color-scene-sky": "sem.color.scene.sky",
   "--color-scene-land": "sem.color.scene.land",
   "--color-scene-sea-1": "sem.color.scene.sea-1",
@@ -232,6 +235,7 @@ const MAP = {
   "--animate-sheet-in": "sem.animate.sheet-in",
   "--animate-scrim-in": "sem.animate.scrim-in",
   "--animate-menu-in": "sem.animate.menu-in",
+  "--animate-rise": "sem.animate.rise",
   "--spacing-control-sm": "sem.size.control.sm",
   "--spacing-control-md": "sem.size.control.md",
   "--spacing-control-lg": "sem.size.control.lg",
@@ -365,7 +369,8 @@ function check(root, map = MAP) {
       pending.set("dark", [...(pending.get("dark") ?? []), d.name]);
       continue;
     }
-    if (token.error) problems.push(`${where} maps to ${path}, but ${token.error}`);
+    if (token.error)
+      problems.push(`${where} maps to ${path}, but ${token.error}`);
     else if (!same(d.value, token))
       problems.push(
         `${where} is ${d.value} in the theme but ${show(token.value)} in the dark mode of ${path} in the bundle - change both together`,

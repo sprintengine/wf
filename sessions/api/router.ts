@@ -1,16 +1,21 @@
 /**
- * Sessions shared on the map, mounted at /api/sessions by market/api's
- * createApp, which gives the subtree its CORS, optionalAuth and errors.
- * Reading is public; everything else needs a sign-in.
+ * Riders' sessions, mounted at /api/sessions by market/api's createApp, which
+ * gives the subtree its CORS, optionalAuth and errors. What is on the map is
+ * for everyone; everything else needs a sign-in.
  *
- *   GET    /             what is on the map now, newest first, without the lines
- *   GET    /:id/track    one session's line
- *   POST   /             share one
- *   DELETE /:id          its rider, or the site's team
- *   POST   /:id/flag     tell the site's team about it
+ *   GET    /                  what is on the map now, newest first, without the lines
+ *   GET    /mine              the reader's own, all of them
+ *   GET    /riders/:handle    what a rider has published
+ *   GET    /leaderboards      ?period=month|year|all, every board of it
+ *   GET    /:id/track         one session's line, for whoever may see it
+ *   POST   /                  save one, private unless it says otherwise
+ *   PUT    /:id               publish it or not, put it on the map or take it off
+ *   DELETE /:id               its rider, or the site's team
+ *   POST   /:id/flag          tell the site's team about it
  *
- * A session is on the map for SHARED_HOURS and is deleted after: none older is
- * ever answered, and an hourly sweep (`sweepSessions`) and the next one shared delete it.
+ * A saved session is its rider's alone until they publish it or put it on the
+ * map. It is on the map for SHARED_HOURS: none older is ever answered there.
+ * What others are to see is first checked to be on the water (water.ts).
  */
 import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
@@ -28,26 +33,40 @@ import { kmBetween } from "../../lostfound/shared/match.js";
 import { blockSuspended } from "../../site/api/router.js";
 import { ensureUser, type People } from "../../site/api/users.js";
 import {
+  BOARDS,
+  BOARD_MAX,
+  FASTEST_KNOTS,
   LINES_MAX,
+  PERIODS,
   POINTS_MAX,
   SESSIONS_MAX,
   SHARED_AT_ONCE,
   SHARED_HOURS,
   onTheCoast,
+  type Board,
+  type Leaderboard,
+  type Leaderboards,
+  type Period,
   type Position,
+  type RiderSessions,
+  type SavedSession,
   type SessionTrack,
   type SharedLine,
   type SharedSession,
   type SharedSessions,
+  type Trophy,
 } from "../shared/types.js";
 import type { SessionRow, SessionsRepo } from "./repo.js";
+import { sketchOf } from "./sketch.js";
+import { basemapWater, onWaterBy, type OnWater } from "./water.js";
 
-export type SessionsAction = "share" | "flag";
+export type SessionsAction = "save" | "change" | "flag";
 
 export interface SessionsDeps {
   repo: SessionsRepo;
   people: People;
   limiter?: LimiterOf<SessionsAction>;
+  onWater?: OnWater;
   now?: () => Date;
 }
 
@@ -57,23 +76,35 @@ const KEPT = SHARED_HOURS * HOUR;
 const SPOT_KM = 15;
 
 export const SESSIONS_RATES: Record<SessionsAction, readonly Rate[]> = {
-  share: [{ max: 10, perMs: 24 * HOUR }],
+  // A rider's first day here may bring a summer's files.
+  save: [{ max: 100, perMs: 24 * HOUR }],
+  change: [{ max: 300, perMs: 24 * HOUR }],
   flag: [{ max: 10, perMs: 24 * HOUR }],
 };
 
-const position = z
-  .tuple([z.number(), z.number()])
-  .refine(([lon, lat]) => onTheCoast(lon, lat), "The map doesn’t reach there");
+const position = z.tuple([
+  z.number().min(-180).max(180),
+  z.number().min(-90).max(90),
+]);
+
+const KM_IN_A_MILE = 1.852;
 
 const sessionSchema = z.object({
   day: z.iso.date(),
-  km: z.number().min(0).max(500),
+  km: z.number().min(0).max(300),
   minutes: z
     .number()
     .int()
     .min(0)
     .max(24 * 60),
-  topKnots: z.number().min(0).max(100).nullable(),
+  topKnots: z
+    .number()
+    .min(0)
+    .max(FASTEST_KNOTS, "That’s faster than a wing goes. Is it a car journey?")
+    .nullable(),
+  jibes: z.number().int().min(0).max(2000),
+  published: z.boolean(),
+  onMap: z.boolean(),
   lines: z
     .array(
       z.object({
@@ -85,8 +116,17 @@ const sessionSchema = z.object({
     .max(LINES_MAX)
     .refine(
       (lines) => lines.reduce((n, l) => n + l.points.length, 0) <= POINTS_MAX,
-      "That track is too long to share",
+      "That track is too long to save",
     ),
+});
+
+const changeSchema = z.object({
+  published: z.boolean().optional(),
+  onMap: z.boolean().optional(),
+});
+
+const boardSchema = z.object({
+  period: z.enum(PERIODS).default("month"),
 });
 
 type Env = { Variables: AuthVariables };
@@ -95,7 +135,7 @@ const jsonBody = bodyLimit({
   maxSize: 256 * 1024,
   onError: (c) =>
     c.json(
-      { error: "too_large", message: "That track is too long to share." },
+      { error: "too_large", message: "That track is too long to save." },
       413,
     ),
 });
@@ -112,6 +152,13 @@ export function markOf(lines: readonly SharedLine[]): Position {
   return longest.points[longest.points.length >> 1];
 }
 
+/** Whether the map covers the whole of it. */
+const coastal = (lines: readonly SharedLine[]) =>
+  lines.every((line) =>
+    line.points.every(([lon, lat]) => onTheCoast(lon, lat)),
+  );
+const offTheMap = () => fail(400, "invalid", "The map doesn’t reach there.");
+
 function spotNear([lon, lat]: Position) {
   let best: { id: string; name: string } | null = null;
   let nearest = SPOT_KM;
@@ -122,22 +169,19 @@ function spotNear([lon, lat]: Position) {
   return best;
 }
 
-/** Deletes what is out of time every hour, for the hours nobody looks. */
-export function sweepSessions(repo: SessionsRepo): () => void {
-  const sweep = () =>
-    void repo
-      .expire(new Date(Date.now() - KEPT))
-      .catch((error) => console.error("sessions: the sweep failed", error));
-  sweep();
-  const timer = setInterval(sweep, HOUR);
-  timer.unref();
-  return () => clearInterval(timer);
-}
+/** The first day of a period, in Ireland, or null for all of them. */
+const startOf = (period: Period, today: string) =>
+  period === "month"
+    ? `${today.slice(0, 7)}-01`
+    : period === "year"
+      ? `${today.slice(0, 4)}-01-01`
+      : null;
 
 export function createSessionsRouter({
   repo,
   people,
   limiter = createLimiter(undefined, SESSIONS_RATES),
+  onWater = onWaterBy(basemapWater()),
   now = () => new Date(),
 }: SessionsDeps) {
   const r = new Hono<Env>();
@@ -147,88 +191,253 @@ export function createSessionsRouter({
   const isStaff = async (userId: string | null) =>
     userId !== null && (await people.users.getUser(userId))?.role === "staff";
 
-  const view = (
-    row: SessionRow,
-    reader: { userId: string | null; staff: boolean },
-  ): SharedSession => {
+  const mapLimit = () => ({ since: since(), most: SHARED_AT_ONCE });
+  const isOnMap = (row: SessionRow) =>
+    row.mapFrom !== null && row.mapFrom > since();
+
+  const saved = (row: SessionRow, staff: boolean): SavedSession => {
     const spot = spotNear(row.at);
     return {
       id: row.id,
-      name: row.name,
       spotId: spot?.id ?? null,
       spotName: spot?.name ?? null,
       day: row.day,
       km: row.km,
       minutes: row.minutes,
       topKnots: row.topKnots,
-      at: row.at,
-      until: new Date(row.createdAt.getTime() + KEPT).toISOString(),
-      mine: row.userId === reader.userId,
-      ...(reader.staff ? { flags: row.flags } : {}),
+      jibes: row.jibes,
+      published: row.published,
+      sketch: row.sketch,
+      until: isOnMap(row)
+        ? new Date(row.mapFrom!.getTime() + KEPT).toISOString()
+        : null,
+      ...(staff ? { flags: row.flags } : {}),
     };
   };
+  const shared = (
+    row: SessionRow,
+    reader: { userId: string | null; staff: boolean },
+  ): SharedSession => ({
+    ...saved(row, reader.staff),
+    until: new Date(row.mapFrom!.getTime() + KEPT).toISOString(),
+    name: row.name,
+    rider: row.known ? row.handle : null,
+    at: row.at,
+    mine: row.userId === reader.userId,
+  });
 
-  const gone = () => fail(404, "not_found", "That session is off the map.");
-  const idOf = (c: Context<Env>) => {
-    const id = c.req.param("id") ?? "";
-    return ID_PATTERN.test(id) ? id : gone();
+  const gone = () => fail(404, "not_found", "That session is not here.");
+  const full = () =>
+    fail(
+      409,
+      "too_many",
+      `You already have ${SHARED_AT_ONCE} sessions on the map. Take one off, or wait until one goes.`,
+    );
+  const checkWater = async (lines: readonly SharedLine[]) => {
+    const wet = await onWater(lines);
+    if (wet === null)
+      fail(
+        503,
+        "unchecked",
+        "We could not check that this was on the water. Try again in a moment.",
+      );
+    if (!wet)
+      fail(
+        400,
+        "on_land",
+        "Part of this track is on land, so only you can see it. If the watch was still recording on the way home, trim the activity in Garmin Connect and add it again.",
+      );
   };
-  const sessionOf = async (c: Context<Env>) =>
-    (await repo.get(idOf(c), since())) ?? gone();
+
+  const boardFor = async (
+    by: Board,
+    period: Period,
+    userId: string,
+  ): Promise<Leaderboard> => {
+    const from = startOf(period, dublinDay.format(now()));
+    const rows = await repo.board(by, from, BOARD_MAX, userId);
+    const standings = rows.map(({ userId: id, ...row }) => ({
+      ...row,
+      mine: id === userId,
+    }));
+    return {
+      standings: standings.slice(0, BOARD_MAX),
+      mine: standings.find((row) => row.mine) ?? null,
+    };
+  };
+  /** First, second and third places, the longest period's first. */
+  const trophiesOf = async (userId: string): Promise<Trophy[]> => {
+    const asked = [...PERIODS]
+      .reverse()
+      .flatMap((period) => BOARDS.map((board) => ({ board, period })));
+    const places = await Promise.all(
+      asked.map(async ({ board, period }) => {
+        const { mine } = await boardFor(board, period, userId);
+        return { board, period, place: mine?.place ?? Infinity };
+      }),
+    );
+    return places.filter(({ place }) => place <= 3);
+  };
+
+  /** The session, where the reader may see it: otherwise it is not there. */
+  const seen = async (c: Context<Env>) => {
+    const id = c.req.param("id") ?? "";
+    const row = ID_PATTERN.test(id) ? await repo.get(id) : null;
+    const { userId } = c.var;
+    if (
+      row &&
+      (row.userId === userId ||
+        isOnMap(row) ||
+        (userId !== null && row.published) ||
+        (await isStaff(userId)))
+    )
+      return row;
+    return gone();
+  };
 
   r.get("/", async (c) => {
     const { userId } = c.var;
     const [rows, staff] = await Promise.all([
-      repo.list(since(), SESSIONS_MAX),
+      repo.onMap(since(), SESSIONS_MAX),
       isStaff(userId),
     ]);
     const answer: SharedSessions = {
-      sessions: rows.map((row) => view(row, { userId, staff })),
+      sessions: rows.map((row) => shared(row, { userId, staff })),
     };
     return c.json(answer);
   });
 
+  r.get("/mine", requireAuth, async (c) => {
+    const userId = c.var.userId!;
+    const { handle, displayName } = await ensureUser(people, userId);
+    const [rows, trophies] = await Promise.all([
+      repo.of(userId),
+      trophiesOf(userId),
+    ]);
+    return c.json({
+      handle,
+      name: displayName,
+      mine: true,
+      sessions: rows.map((row) => saved(row, false)),
+      trophies,
+    } satisfies RiderSessions);
+  });
+
+  r.get("/riders/:handle", requireAuth, async (c) => {
+    const { userId } = c.var;
+    const rider = await people.users.getUserByHandle(
+      c.req.param("handle").toLowerCase(),
+    );
+    const [rows, staff] = await Promise.all([
+      rider ? repo.of(rider.id) : [],
+      isStaff(userId),
+    ]);
+    const published = rows.filter((row) => row.published);
+    // Nothing published and nobody by that name are one answer.
+    if (!rider || !published.length)
+      fail(404, "not_found", "This rider has not published any sessions.");
+    return c.json({
+      handle: rider!.handle,
+      name: rider!.displayName,
+      mine: rider!.id === userId,
+      sessions: published.map((row) => ({
+        ...saved(row, staff),
+        // Whether it is on the map is the map's to show.
+        until: null,
+      })),
+      trophies: await trophiesOf(rider!.id),
+    } satisfies RiderSessions);
+  });
+
+  r.get("/leaderboards", requireAuth, async (c) => {
+    const userId = c.var.userId!;
+    const { period } = boardSchema.parse(c.req.query());
+    const boards = await Promise.all(
+      BOARDS.map(async (by) => [by, await boardFor(by, period, userId)]),
+    );
+    return c.json(Object.fromEntries(boards) as Leaderboards);
+  });
+
   r.get("/:id/track", async (c) => {
-    const lines = (await repo.lines(idOf(c), since())) ?? gone();
+    const row = await seen(c);
+    const lines = (await repo.lines(row.id)) ?? gone();
     return c.json({ lines } satisfies SessionTrack);
   });
 
   r.post("/", requireAuth, jsonBody, async (c) => {
     const userId = c.var.userId!;
-    const input = sessionSchema.parse(await c.req.json().catch(() => null));
+    const { onMap, ...input } = sessionSchema.parse(
+      await c.req.json().catch(() => null),
+    );
     if (input.day > dublinDay.format(now()))
       fail(400, "invalid", "That day has not come yet.");
-    limiter.take(userId, "share");
+    // Nobody averages more than their fastest ten seconds.
+    if (
+      input.topKnots !== null &&
+      input.km >
+        ((input.topKnots + 1) * KM_IN_A_MILE * (input.minutes + 1)) / 60
+    )
+      fail(400, "invalid", "Those figures do not add up.");
+    if (onMap && !coastal(input.lines)) offTheMap();
+    limiter.take(userId, "save");
+    if (onMap || input.published) await checkWater(input.lines);
     await ensureUser(people, userId);
-    await repo.expire(since());
     const row = await repo.add(
-      { ...input, id: newId(), userId, at: markOf(input.lines) },
-      since(),
-      SHARED_AT_ONCE,
+      {
+        ...input,
+        id: newId(),
+        userId,
+        at: markOf(input.lines),
+        sketch: sketchOf(input.lines),
+      },
+      onMap ? mapLimit() : null,
     );
-    if (!row)
-      fail(
-        409,
-        "too_many",
-        `You already have ${SHARED_AT_ONCE} sessions on the map. Take one down, or wait until one goes.`,
-      );
-    return c.json(view(row, { userId, staff: false }), 201);
+    if (row === "saved")
+      return fail(409, "saved", "You have already saved this session.");
+    if (row === "full") return full();
+    return c.json(saved(row, false), 201);
+  });
+
+  r.put("/:id", requireAuth, jsonBody, async (c) => {
+    const userId = c.var.userId!;
+    const row = await seen(c);
+    if (row.userId !== userId)
+      fail(403, "forbidden", "Only the rider can change it.");
+    const change = changeSchema.parse(await c.req.json().catch(() => null));
+    limiter.take(userId, "change");
+    if (
+      (change.onMap && !isOnMap(row)) ||
+      (change.published && !row.published)
+    ) {
+      const lines = (await repo.lines(row.id)) ?? gone();
+      if (change.onMap && !coastal(lines)) offTheMap();
+      await checkWater(lines);
+    }
+    if (change.onMap !== undefined && change.onMap !== isOnMap(row)) {
+      if (
+        !(await repo.setOnMap(row.id, userId, change.onMap ? mapLimit() : null))
+      )
+        full();
+    }
+    if (change.published !== undefined)
+      await repo.setPublished(row.id, change.published);
+    return c.json(saved((await repo.get(row.id)) ?? gone(), false));
   });
 
   r.delete("/:id", requireAuth, async (c) => {
     const userId = c.var.userId!;
-    const row = await sessionOf(c);
+    const row = await seen(c);
     if (row.userId !== userId && !(await isStaff(userId)))
-      fail(403, "forbidden", "Only the rider who shared it can take it down.");
+      fail(403, "forbidden", "Only the rider can delete it.");
     await repo.remove(row.id);
     return c.body(null, 204);
   });
 
   r.post("/:id/flag", requireAuth, async (c) => {
     const userId = c.var.userId!;
-    const row = await sessionOf(c);
+    const row = await seen(c);
     if (row.userId === userId)
-      fail(400, "invalid", "You can take down your own session.");
+      fail(400, "invalid", "You can delete your own session.");
     limiter.take(userId, "flag");
     await ensureUser(people, userId);
     await repo.flag(row.id, userId);

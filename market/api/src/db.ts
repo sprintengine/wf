@@ -113,7 +113,7 @@ export const LOST_FOUND_MIGRATIONS_DIR = firstExisting([
   ),
 ]);
 
-/** sessions/api/migrations: the sessions shared on the map. */
+/** sessions/api/migrations: the sessions riders save. */
 export const SESSIONS_MIGRATIONS_DIR = firstExisting([
   process.env.SESSIONS_MIGRATIONS_DIR,
   join(here, "..", "..", "..", "sessions", "api", "migrations"),

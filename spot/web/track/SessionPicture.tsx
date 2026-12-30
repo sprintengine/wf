@@ -5,7 +5,10 @@
  * of the track: that is where they parked, or live.
  */
 import { useEffect, useState } from "react";
-import type { SessionInput, SharedLine } from "../../../sessions/shared/types";
+import type {
+  SessionFigures,
+  SharedLine,
+} from "../../../sessions/shared/types";
 import { sessionFigures } from "../../../sessions/shared/words";
 import { distanceKm, loadSpots } from "../../../mcp/api/forecast";
 import { Button, Dialog, Skeleton, type ButtonProps } from "../../../ui";
@@ -61,7 +64,7 @@ async function onChart(
 }
 
 /** What of a session is in its picture, beside its line. */
-type Ridden = Omit<SessionInput, "lines">;
+type Ridden = SessionFigures & { day: string };
 
 async function draw(
   session: Ridden,
@@ -91,7 +94,9 @@ async function draw(
   const picture = drawSession({
     name: near && near.km < SPOT_KM ? near.spot.name : "Wing foiling",
     day: day.format(Date.parse(session.day)).replace(",", ""),
-    figures: sessionFigures(session),
+    figures: sessionFigures(session).map(
+      ([name, value, unit]) => [name, value, unit ?? ""] as const,
+    ),
     lines,
   });
   const plain = new Blob([await picture.png()], { type: "image/png" });

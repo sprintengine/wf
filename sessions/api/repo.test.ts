@@ -15,7 +15,8 @@ import { newId } from "../../market/api/src/ids";
 import type { UsersRepo } from "../../site/api/repo";
 import { memoryUsersRepo } from "../../site/api/repo-memory";
 import { pgUsersRepo } from "../../site/api/repo-pg";
-import type { NewSession, SessionsRepo } from "./repo";
+import type { Board } from "../shared/types";
+import type { MapLimit, NewSession, SessionsRepo } from "./repo";
 import { memorySessionsRepo } from "./repo-memory";
 import { pgSessionsRepo } from "./repo-pg";
 
@@ -28,20 +29,29 @@ function makeClock() {
   return () => new Date((t += 1000));
 }
 const LONG_AGO = new Date(START);
+const map = (most = 9): MapLimit => ({ since: LONG_AGO, most });
 
 function contract(name: string, fresh: () => Promise<Store>) {
   describe(name, () => {
     let repo: SessionsRepo;
-    const add = (over: Partial<NewSession> = {}, most = 9) =>
-      repo.add(
+    let made = 0;
+    /** Each a different length, so that none is taken for another. */
+    const add = async (
+      over: Partial<NewSession> = {},
+      on: MapLimit | null = null,
+    ) => {
+      const row = await repo.add(
         {
           id: newId(),
           userId: "dev_aoife",
           day: "2025-12-31",
           km: 12.5,
-          minutes: 75,
+          minutes: 60 + 5 * made++,
           topKnots: 19.5,
+          jibes: 12,
+          published: false,
           at: [-6.13, 53.35],
+          sketch: "M0 0L9 9",
           lines: [
             {
               band: 1,
@@ -53,35 +63,44 @@ function contract(name: string, fresh: () => Promise<Store>) {
           ],
           ...over,
         },
-        LONG_AGO,
-        most,
+        on,
       );
+      if (typeof row === "string") throw new Error(row);
+      return row;
+    };
+    const ids = (rows: { id: string }[]) => rows.map((s) => s.id);
     beforeEach(async () => {
       const store = await fresh();
       repo = store.repo;
-      for (const id of ["aoife", "cian"])
+      made = 0;
+      for (const id of ["aoife", "cian", "niamh"])
         await store.users.insertUser({
           id: `dev_${id}`,
           handle: id,
-          displayName: id,
+          displayName: id.toUpperCase(),
           avatarUrl: null,
         });
     });
 
     it("keeps a session under its rider's name, and its line apart", async () => {
-      const made = (await add())!;
-      expect(made).toMatchObject({
-        name: "aoife",
+      const row = await add();
+      expect(row).toMatchObject({
+        name: "AOIFE",
+        handle: "aoife",
+        known: false,
+        published: false,
         day: "2025-12-31",
         km: 12.5,
-        minutes: 75,
+        minutes: 60,
         topKnots: 19.5,
+        jibes: 12,
         at: [-6.13, 53.35],
+        mapFrom: null,
         flags: 0,
       });
-      expect(made).not.toHaveProperty("lines");
-      expect(await repo.get(made.id, LONG_AGO)).toEqual(made);
-      expect(await repo.lines(made.id, LONG_AGO)).toEqual([
+      expect(row).not.toHaveProperty("lines");
+      expect(await repo.get(row.id)).toEqual(row);
+      expect(await repo.lines(row.id)).toEqual([
         {
           band: 1,
           points: [
@@ -90,53 +109,116 @@ function contract(name: string, fresh: () => Promise<Store>) {
           ],
         },
       ]);
-      expect((await add({ topKnots: null }))!.topKnots).toBeNull();
+      expect((await add({ topKnots: null })).topKnots).toBeNull();
     });
 
-    it("answers the newest first, and none from before the time asked", async () => {
-      const first = (await add())!;
-      const second = (await add({ userId: "dev_cian" }))!;
-      const ids = async (since: Date, limit = 9) =>
-        (await repo.list(since, limit)).map((s) => s.id);
-      expect(await ids(LONG_AGO)).toEqual([second.id, first.id]);
-      expect(await ids(LONG_AGO, 1)).toEqual([second.id]);
-      expect(await ids(first.createdAt)).toEqual([second.id]);
-      expect(await repo.get(first.id, first.createdAt)).toBeNull();
-      expect(await repo.lines(first.id, first.createdAt)).toBeNull();
+    it("does not keep the same ride twice", async () => {
+      const row = await add({ km: 20, minutes: 90 });
+      const again = (over: Partial<NewSession>) =>
+        repo.add({ ...row, lines: [], id: newId(), ...over }, null);
+      expect(await again({ km: 20.4, minutes: 91 })).toBe("saved");
+      expect(await again({ km: 22 })).not.toBe("saved");
+      expect(await again({ minutes: 95 })).not.toBe("saved");
+      expect(await again({ day: "2025-12-30" })).not.toBe("saved");
+      expect(await again({ userId: "dev_cian" })).not.toBe("saved");
     });
 
-    it("deletes what is out of time, and what is taken down", async () => {
-      const first = (await add())!;
-      const second = (await add())!;
-      await repo.flag(first.id, "dev_cian");
-      await repo.expire(first.createdAt);
-      expect(await repo.get(first.id, LONG_AGO)).toBeNull();
-      expect(await repo.get(second.id, LONG_AGO)).not.toBeNull();
-      await repo.remove(second.id);
-      expect(await repo.list(LONG_AGO, 9)).toEqual([]);
+    it("answers a rider's by day, and the map's by when they were put there", async () => {
+      const old = await add({ day: "2025-06-01" }, map());
+      const latest = await add({ day: "2025-12-30" }, map());
+      const quiet = await add({ day: "2025-09-01" });
+      const theirs = await add({ userId: "dev_cian" }, map());
+      expect(ids(await repo.of("dev_aoife"))).toEqual(
+        ids([latest, quiet, old]),
+      );
+      expect(ids(await repo.onMap(LONG_AGO, 9))).toEqual(
+        ids([theirs, latest, old]),
+      );
+      expect(ids(await repo.onMap(LONG_AGO, 1))).toEqual([theirs.id]);
+      expect(ids(await repo.onMap(old.mapFrom!, 9))).toEqual(
+        ids([theirs, latest]),
+      );
     });
 
-    it("holds a rider to so many at once, asked all together", async () => {
-      const made = await Promise.all([add({}, 2), add({}, 2), add({}, 2)]);
-      expect(made.filter(Boolean)).toHaveLength(2);
-      expect(await add({ userId: "dev_cian" }, 2)).not.toBeNull();
+    it("goes on the map and off it, and stays saved", async () => {
+      const row = await add();
+      expect(await repo.setOnMap(row.id, "dev_aoife", map())).toBe(true);
+      expect(ids(await repo.onMap(LONG_AGO, 9))).toEqual([row.id]);
+      await repo.setOnMap(row.id, "dev_aoife", null);
+      expect(await repo.onMap(LONG_AGO, 9)).toEqual([]);
+      expect(await repo.get(row.id)).toEqual(row);
     });
 
-    it("counts a person's flag once", async () => {
-      const made = (await add())!;
-      await repo.flag(made.id, "dev_cian");
-      await repo.flag(made.id, "dev_cian");
-      expect((await repo.get(made.id, LONG_AGO))!.flags).toBe(1);
+    it("holds a rider to so many on the map, asked all together", async () => {
+      const asked = await Promise.allSettled(
+        [1, 2, 3].map(() => add({}, map(2))),
+      );
+      expect(asked.filter((a) => a.status === "fulfilled")).toHaveLength(2);
+      const quiet = await add();
+      expect(await repo.setOnMap(quiet.id, "dev_aoife", map(2))).toBe(false);
+      await add({ userId: "dev_cian" }, map(2));
+    });
+
+    it("counts a person's flag once, and deletes it with the session", async () => {
+      const row = await add();
+      await repo.flag(row.id, "dev_cian");
+      await repo.flag(row.id, "dev_cian");
+      expect((await repo.get(row.id))!.flags).toBe(1);
+      await repo.remove(row.id);
+      expect(await repo.get(row.id)).toBeNull();
+      expect(await repo.lines(row.id)).toBeNull();
+    });
+
+    it("ranks riders by what they have published, and nothing else", async () => {
+      const best = { published: true };
+      await add({ ...best, km: 10, topKnots: 18, jibes: 4 });
+      const second = await add({ ...best, km: 15, topKnots: 25, jibes: 0 });
+      await add({ km: 200, topKnots: 40, jibes: 99 });
+      const cian = { ...best, userId: "dev_cian" };
+      await add({ ...cian, km: 30, topKnots: null, jibes: 4 });
+      await add({ ...cian, day: "2024-01-01", km: 9, topKnots: 30, jibes: 1 });
+      const board = async (
+        by: Board,
+        from: string | null,
+        limit = 9,
+        reader = "",
+      ) =>
+        (await repo.board(by, from, limit, reader)).map(
+          (r) => `${r.place} ${r.handle} ${r.value}`,
+        );
+      expect(await board("distance", null)).toEqual([
+        "1 cian 39",
+        "2 aoife 25",
+      ]);
+      expect(await board("speed", null)).toEqual(["1 cian 30", "2 aoife 25"]);
+      expect(await board("speed", "2025-01-01")).toEqual(["1 aoife 25"]);
+      // Level: they share the place.
+      expect(await board("jibes", "2025-01-01")).toEqual([
+        "1 aoife 4",
+        "1 cian 4",
+      ]);
+      expect(await board("longest", null)).toEqual(["1 cian 30", "2 aoife 15"]);
+      expect(await board("distance", null, 1)).toEqual(["1 cian 39"]);
+      expect(await board("distance", null, 1, "dev_aoife")).toEqual([
+        "1 cian 39",
+        "2 aoife 25",
+      ]);
+      expect((await repo.get(second.id))!.known).toBe(true);
+      await repo.setPublished(second.id, false);
+      expect(await board("distance", null, 9, "dev_niamh")).toEqual([
+        "1 cian 39",
+        "2 aoife 10",
+      ]);
     });
 
     it("forgets a person: their sessions and flags, and nobody else's", async () => {
-      const theirs = (await add({ userId: "dev_cian" }))!;
-      const kept = (await add())!;
+      const theirs = await add({ userId: "dev_cian", published: true });
+      const kept = await add();
       await repo.flag(kept.id, "dev_cian");
       await repo.forget("dev_cian");
-      expect(await repo.get(theirs.id, LONG_AGO)).toBeNull();
-      expect(await repo.lines(theirs.id, LONG_AGO)).toBeNull();
-      expect((await repo.get(kept.id, LONG_AGO))!.flags).toBe(0);
+      expect(await repo.get(theirs.id)).toBeNull();
+      expect(await repo.board("distance", null, 9, "dev_cian")).toEqual([]);
+      expect((await repo.get(kept.id))!.flags).toBe(0);
     });
   });
 }

@@ -271,6 +271,12 @@
   --color-face-4: #9cc8ae;
   --color-face-ink: #0c0c0e;
 
+  /* First, second and third on a leaderboard: a trophy's cup and the top of
+     its step (spot/web/riders). The same in both themes, and never words. */
+  --color-medal-gold: #e3b341;
+  --color-medal-silver: #aeb6c2;
+  --color-medal-bronze: #c98d5e;
+
   /* The sea at dusk over an empty or a missing page (ui/SeaScene.tsx): one
      picture, so the same in both themes. */
   --color-scene-sky: #12262c;
@@ -497,6 +503,13 @@
     from {
       opacity: 0;
       transform: translateY(-4px);
+    }
+  }
+  /* A step of a podium, or a bar, coming up from its foot. */
+  --animate-rise: rise 520ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  @keyframes rise {
+    from {
+      transform: scaleY(0);
     }
   }
 

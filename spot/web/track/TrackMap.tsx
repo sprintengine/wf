@@ -1,12 +1,13 @@
 /**
  * A session's track on the site's chart: the chart's own style and depths
  * (force5/src/chartStyle.ts) with the track over them
- * (force5/src/trackLayers.ts) and a dot where the session started. While its
- * rider is sharing it, the line alone, as everyone would see it.
+ * (force5/src/trackLayers.ts) and, on a file its rider has just opened, a dot
+ * where the session started. What is saved, or about to be, is the line alone,
+ * as others would see it.
  */
 import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useRef } from "react";
 import {
   CHART_MIN_ZOOM,
   chartColours,
@@ -21,7 +22,6 @@ import {
 import { bathyUrl, registerPmtiles } from "../../../force5/src/WindMap";
 import { THEME_EVENT } from "../../../shared/web/theme";
 import { tv } from "../../../ui/tv";
-import { speedLines, type Session } from "./track";
 
 /**
  * In this chunk, which is there before it is asked for. In one of its own, the
@@ -47,7 +47,7 @@ const fit = (box: HTMLElement) => ({
 });
 
 /** What is drawn: the lines, and the start where it is shown. */
-interface Drawing {
+export interface Drawing {
   lines: readonly TrackLine[];
   start: readonly [number, number] | null;
 }
@@ -89,26 +89,18 @@ function draw(map: maplibregl.Map, drawing: Drawing) {
 }
 
 export default function TrackMap({
-  session,
-  shared = null,
+  frame,
+  drawing,
+  label = "Your session on the chart",
 }: {
-  session: Session;
-  /** The lines to draw in place of the session's own. */
-  shared?: readonly TrackLine[] | null;
+  /** The lines to keep in sight. Others are another chart. */
+  frame: readonly TrackLine[];
+  /** What to draw there. */
+  drawing: Drawing;
+  label?: string;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const chart = useRef<maplibregl.Map | null>(null);
-  const drawing = useMemo<Drawing>(() => {
-    if (shared) return { lines: shared, start: null };
-    const [first] = session.runs[0];
-    return {
-      lines: speedLines(session).map(({ band, points }) => ({
-        band,
-        points: points.map((p) => [p.lon, p.lat] as const),
-      })),
-      start: [first.lon, first.lat],
-    };
-  }, [session, shared]);
   const latest = useRef(drawing);
   latest.current = drawing;
 
@@ -117,8 +109,8 @@ export default function TrackMap({
     if (!container) return;
     registerPmtiles();
     const bounds = new maplibregl.LngLatBounds();
-    for (const run of session.runs)
-      for (const p of run) bounds.extend([p.lon, p.lat]);
+    for (const { points } of frame)
+      for (const [lon, lat] of points) bounds.extend([lon, lat]);
     const style = () =>
       chartStyle(
         chartColours(getComputedStyle(document.documentElement)),
@@ -161,7 +153,7 @@ export default function TrackMap({
       chart.current = null;
       map.remove();
     };
-  }, [session]);
+  }, [frame]);
 
   // Another line on the same chart. One whose style is still to load draws
   // the latest as it does.
@@ -177,7 +169,7 @@ export default function TrackMap({
       ref={box}
       className={styles()}
       role="region"
-      aria-label="Your session on the chart"
+      aria-label={label}
       data-lines={drawing.lines.length}
     />
   );

@@ -139,7 +139,8 @@ export default function SharedSessions({
         reducedMotion={reducedMotion}
         readRoute={api.track}
         onTakeDown={async (id) => {
-          await api.takeDown(id);
+          if (open?.mine) await api.change(id, { onMap: false });
+          else await api.remove(id);
           setAll((was) => was.filter((s) => s.id !== id));
           close();
         }}

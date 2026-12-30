@@ -949,6 +949,26 @@ const OTHER: Screen[] = [
   },
   {
     section: "other",
+    id: "dashboard",
+    title: "A rider's dashboard, before their first session",
+    async visit({ page, snap }) {
+      await page.goto("/dashboard");
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible(SLOW);
+      await snap("top");
+    },
+  },
+  {
+    section: "other",
+    id: "leaderboards",
+    title: "The leaderboards",
+    async visit({ page, snap }) {
+      await page.goto("/leaderboards");
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible(SLOW);
+      await snap("top");
+    },
+  },
+  {
+    section: "other",
     id: "ai",
     title: "Use with AI",
     async visit({ page, snap }) {

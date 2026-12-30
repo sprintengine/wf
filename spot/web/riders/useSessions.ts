@@ -1,0 +1,83 @@
+/** Who is reading, for the riders' pages: each of them needs a sign-in. */
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useAccount } from "../../../shared/web/account";
+import { signedInHint } from "../../../shared/web/riderSync";
+import { sessionsApi, type SessionsApi } from "../../../shared/web/sessionsApi";
+import { said } from "../../../shared/web/http";
+
+export interface Reader {
+  api: SessionsApi;
+  /** Null until it is known whether anybody is signed in. */
+  signedIn: boolean | null;
+  userId: string | null;
+  /** The page has asked for the sign-in to be loaded. */
+  asked: boolean;
+  /** Nobody can sign in to this build. */
+  none: boolean;
+  signIn: () => void;
+}
+
+export function useReader(): Reader {
+  const auth = useAccount();
+  const [asked, setAsked] = useState(
+    () => signedInHint() || Boolean(import.meta.env.VITE_MARKET_DEV_USER),
+  );
+  const [pressed, setPressed] = useState(false);
+  const session = useRef(auth);
+  session.current = auth;
+  const api = useMemo(
+    () => sessionsApi(async () => (await session.current?.getToken()) ?? null),
+    [],
+  );
+  // The press waits for the sign-in to load, and then opens it.
+  useEffect(() => {
+    if (!pressed || !auth?.loaded) return;
+    setPressed(false);
+    if (!auth.signedIn) auth.signIn();
+  }, [pressed, auth]);
+  return {
+    api,
+    signedIn: auth?.loaded ? auth.signedIn : asked ? null : false,
+    userId: auth?.userId ?? null,
+    asked,
+    none: auth?.provider === "none",
+    signIn: () => {
+      setAsked(true);
+      setPressed(true);
+    },
+  };
+}
+
+export type Loaded<T> =
+  | { state: "loading" }
+  | { state: "failed"; status: number; message: string }
+  | { state: "ready"; value: T };
+
+/** What `read` answers, read again when it changes. Null waits. */
+export function useLoaded<T>(read: (() => Promise<T>) | null) {
+  const [loaded, setLoaded] = useState<Loaded<T>>({ state: "loading" });
+  const [turn, setTurn] = useState(0);
+  useEffect(() => {
+    if (!read) return;
+    let left = false;
+    setLoaded((was) => (was.state === "failed" ? { state: "loading" } : was));
+    read().then(
+      (value) => !left && setLoaded({ state: "ready", value }),
+      (reason: unknown) =>
+        !left &&
+        setLoaded({
+          state: "failed",
+          status: (reason as { status?: number }).status ?? 0,
+          message: said(reason),
+        }),
+    );
+    return () => {
+      left = true;
+    };
+  }, [read, turn]);
+  return {
+    loaded,
+    again: () => setTurn((n) => n + 1),
+    set: (value: T) => setLoaded({ state: "ready", value }),
+  };
+}

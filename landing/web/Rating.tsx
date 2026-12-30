@@ -118,10 +118,18 @@ export function Rating() {
           <div
             aria-hidden={step !== 3}
             role="img"
-            aria-label="Keel Beach from above, with a circle on it that shows where the rider can go in a west wind: out to sea on one side and home on the other. It opens wider for the angles that they set."
+            aria-label="Keel Beach from above, with a circle on it that shows where the rider can go in a west wind: out to sea on one side and home on the other. It has the angles that they have just set."
           >
             <p className="ld-who">Where you can ride at Keel Beach</p>
             <RideMap {...ride} />
+            <p className="ld-angles">
+              <span>
+                <b>{ride.up}°</b> upwind
+              </span>
+              <span>
+                <b>{ride.down}°</b> downwind
+              </span>
+            </p>
           </div>
         </div>
       </div>

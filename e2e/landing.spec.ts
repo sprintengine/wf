@@ -134,12 +134,12 @@ test.describe("the landing page", () => {
     await card.getByRole("button", { name: "Angle" }).click();
     await expect(card.locator('[data-scene="rate-up"]')).toHaveText("0°");
     await drag("angle", 0, 60 / 312);
-    await expect(card.locator('[data-scene="rate-up"]')).toHaveText("27°");
+    await expect(card.locator('[data-scene="rate-up"]')).toHaveText("25°");
     // And the map shows the angles that were set.
     await card.getByRole("button", { name: "On the map" }).click();
     await expect(card.locator(".ld-ride")).toHaveAttribute(
       "data-ride",
-      "27 10",
+      "25 10",
     );
     await expect(card.locator(".ld-ride [data-loupe]")).toBeInViewport();
   });

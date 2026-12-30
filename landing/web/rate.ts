@@ -43,6 +43,10 @@ const FEW = 3;
 const TRACK = 50;
 /** The furthest either angle goes, in degrees, as in Settings. */
 const ANGLE_MAX = 45;
+/** The steps that an angle rests on, in degrees, as in Settings. */
+const ANGLE_STEP = 5;
+/** The screen with the map, which is drawn for the angles just set. */
+const MAP = 3;
 const STAR =
   '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L10 14.9l-5.2 2.7 1-5.8L1.6 7.7l5.8-.8z"/></svg>';
 
@@ -311,15 +315,10 @@ export function rate(
   }
   function show(next: number) {
     step = next;
+    if (step === MAP) onRide({ up: now.up, down: now.down });
     onStep(step);
     draw();
   }
-  /** The map, for a rider part of the way from our angles to their own. */
-  const map = (part: number) => {
-    const from = ours();
-    const mix = (a: number, b: number) => Math.round(a + (b - a) * part);
-    onRide({ up: mix(from.up, now.up), down: mix(from.down, now.down) });
-  };
   const lift = () => fingers.forEach((f) => f.classList.remove("is-on"));
   show(0);
 
@@ -359,16 +358,9 @@ export function rate(
         await wait(700, pass);
         await drag("down", 30);
         await wait(1700, pass);
-        // The map as it was, and then with the angles just set.
-        map(0);
-        show(3);
-        await wait(1700, pass);
-        for (let part = 0; part < 1; part += 1 / 24) {
-          map(part);
-          await wait(40, pass);
-        }
-        map(1);
-        await wait(3600, pass);
+        // The map, with the angles just set.
+        show(MAP);
+        await wait(5000, pass);
         now = ours();
         show(0);
       }
@@ -401,9 +393,10 @@ export function rate(
       if (taken && el.hasPointerCapture((event as PointerEvent).pointerId))
         set(taken, value(point(event as PointerEvent), taken));
     };
-    // A dot rests on a whole star, and an angle on a whole degree.
+    // A dot rests on a whole star, and an angle on a step of Settings.
     const up = () => {
-      if (taken) set(taken, Math.round(read(taken)));
+      const to = taken === "up" || taken === "down" ? ANGLE_STEP : 1;
+      if (taken) set(taken, Math.round(read(taken) / to) * to);
       taken = null;
     };
     el.addEventListener("pointerdown", down, signal);
@@ -473,7 +466,6 @@ export function rate(
     /** Opens a screen from its tab. */
     open(next: number) {
       player.stop();
-      map(1);
       show(next);
     },
     end() {

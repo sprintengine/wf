@@ -162,7 +162,7 @@ function ActivityTile() {
     <article className="ld-tile is-activity ld-rise">
       <div className="ld-tile-words">
         <h3>Track your activities</h3>
-        <p>We’re adding support for a variety of wearables.</p>
+        <p>We support 65 Garmin watch models, and are adding more wearables.</p>
       </div>
       <div className="ld-tile-page">
         <Watch />

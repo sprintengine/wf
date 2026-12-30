@@ -122,7 +122,7 @@ export function SaveCard({
     return (
       <Card className={s.card()} data-saved>
         <Heading level="card" as="h2">
-          Session saved
+          Activity saved
         </Heading>
         <p className={s.words()} role="status">
           {saved.published
@@ -133,7 +133,7 @@ export function SaveCard({
         </p>
         <div className={s.actions()}>
           <Button variant="primary" href={DASHBOARD_HREF}>
-            See your sessions
+            See your activities
           </Button>
           {saved.until && (
             <Button href={sharedSessionHref(saved.id)}>
@@ -162,12 +162,12 @@ export function SaveCard({
   return (
     <Card className={s.card()} data-save>
       <Heading level="card" as="h2">
-        Save this session
+        Save this activity
       </Heading>
       {empty && (
         <p className={s.words()}>
           There is nothing left of your track to save. Hide less of it, or
-          choose a longer session.
+          choose a longer activity.
         </p>
       )}
       <div className={s.row()}>
@@ -245,7 +245,7 @@ export function SaveCard({
         <NameDialog
           open={naming}
           auth={auth}
-          hint="Shown with your sessions"
+          hint="Shown with your activities"
           onSaved={() => void readName()}
           onClose={() => setNaming(false)}
         />

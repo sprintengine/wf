@@ -2494,6 +2494,11 @@ A session is now kept until its rider deletes it. /dashboard has their own,
 - **The figures come first, and large.** The bars by month and the routes are
   what is under them.
 
+**2026-12-30 — A recorded ride is an activity.** The owner: "let's call it
+activity". Every page, message and button says activity, never session or run.
+The code, the address of the API and the tables keep the name session. A
+session is still what the forecast finds, and what riders plan together.
+
 **2026-12-30 — The finder steps through ten days.** The owner: "Why does Spot
 Finder only go 5 days ahead? We have all this other data." It was six days by a
 number of ours, not by the data; ten is as far as the waves come with their

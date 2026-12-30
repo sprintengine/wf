@@ -117,9 +117,7 @@ import { MAP_ASK_EVENT } from "./PagesOverMap";
 import { saveChartCentre } from "./lastView";
 import { InfoPop } from "./InfoPop";
 import MapDock from "./MapDock";
-import DayScrub from "./DayScrub";
 import { scrubHours } from "./dayScrub";
-import { DaySteps } from "./finder/DaySteps";
 import { IRELAND } from "../force5/src/chartStyle";
 import { areaWind } from "./stripWind";
 import { hourWords } from "./stripHours";
@@ -216,6 +214,10 @@ const AccountRider = lazy(() => import("../shared/web/AccountRider"));
 const SpotFinder = lazy(() =>
   import("./finder/SpotFinder").then((m) => ({ default: memo(m.default) })),
 );
+// Its map's time picker, which the full chart has not: only an address that
+// opens on the finder asks for it at once.
+const loadDayScrub = () => import("./DayScrub");
+const DayScrub = lazy(loadDayScrub);
 // What riders put on the map, where the build has any of it switched on.
 const MapEvents = lazy(() => import("./MapEvents"));
 // The sessions riders have shared, where the build has them switched on.
@@ -232,6 +234,7 @@ const spotOnChart = (url: { pathname: string; search: string }) =>
   url.pathname === "/" && new URLSearchParams(url.search).has("spot");
 const WindMap = lazy(loadWindMap);
 if (isChartAddress(window.location)) void loadWindMap();
+else void loadDayScrub();
 // Settings and the tour, each only when asked for; the tour's offer only on
 // a first visit (src/tourOffer.ts).
 const Settings = lazy(() => import("./Settings"));
@@ -3046,6 +3049,10 @@ export default function App() {
     (time: number) => startTransition(() => setFinderPicked(time)),
     [],
   );
+  const pickFinderDay = useCallback((date: string) => {
+    setFinderDay(date);
+    setFinderPicked(null);
+  }, []);
   const hourSaid = useCallback(
     (time: number) => hourWords(time, clockNow),
     [clockNow],
@@ -3065,27 +3072,17 @@ export default function App() {
       keyStays={split}
     >
       {finderShown !== null && finderHours.length > 1 && (
-        <DayScrub
-          hours={finderHours}
-          time={finderShown}
-          now={clockNow}
-          onPick={pickFinderHour}
-          valueText={hourSaid}
-          days={
-            !split &&
-            finderDates && (
-              <DaySteps
-                dates={finderDates.dates}
-                day={finderDates.day}
-                now={clockNow}
-                onDay={(date) => {
-                  setFinderDay(date);
-                  setFinderPicked(null);
-                }}
-              />
-            )
-          }
-        />
+        <Suspense fallback={null}>
+          <DayScrub
+            hours={finderHours}
+            time={finderShown}
+            now={clockNow}
+            onPick={pickFinderHour}
+            valueText={hourSaid}
+            days={split ? null : finderDates}
+            onDay={pickFinderDay}
+          />
+        </Suspense>
       )}
     </MapDock>
   );

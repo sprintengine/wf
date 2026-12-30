@@ -2504,6 +2504,11 @@ over it can differ: the legend says "ECMWF" over its ramp, the one source a
 legend names, and About the map says to go by the spot's number. This replaces
 the rulings that the finder's map draws the rider's model.
 
+**2026-12-30 — A recorded ride is an activity.** The owner: "let's call it
+activity". Every page, message and button says activity, never session or run.
+The code, the address of the API and the tables keep the name session. A
+session is still what the forecast finds, and what riders plan together.
+
 **2026-12-30 — The finder steps through ten days.** The owner: "Why does Spot
 Finder only go 5 days ahead? We have all this other data." It was six days by a
 number of ours, not by the data; ten is as far as the waves come with their

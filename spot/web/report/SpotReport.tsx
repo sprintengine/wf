@@ -143,7 +143,7 @@ import {
 import { ShoreWind } from "./ShoreWind";
 import { useSpotPicture } from "../useSpotPicture";
 import { WebcamCard } from "../webcam/WebcamCard";
-import { conditionsAt, litHour, webcamOf } from "../webcam/webcams";
+import { conditionsAt, webcamOf } from "../webcam/webcams";
 import { useWidth } from "../useWidth";
 import {
   gustReading,
@@ -960,15 +960,13 @@ export function SpotReport({
   // The row the cards read: the chosen hour's, or now's.
   const heroRow = shown ?? nowRow;
   const heroIndex = heroRow ? rows.indexOf(heroRow) : -1;
-  // The webcam's hour is the cards', or in the dark the nearest lit one.
-  const webcamIndex = webcam && !webcamFailed ? litHour(rows, heroIndex) : null;
-  const webcamRow = webcamIndex === null ? null : rows[webcamIndex];
+  const webcamRow = webcam && !webcamFailed && heroIndex >= 0 ? heroRow : null;
   const webcamConditions =
     webcam && webcamRow
       ? conditionsAt(
           webcam,
           webcamRow,
-          seaShown?.rows[webcamIndex!] ?? null,
+          seaShown?.rows[heroIndex] ?? null,
           rowRain(rain, webcamRow),
           tideAt,
         )

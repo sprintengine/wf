@@ -51,22 +51,6 @@ const WEBCAMS: Readonly<Record<string, Webcam>> = {
 export const webcamOf = (spotId: string): Webcam | null =>
   Object.hasOwn(WEBCAMS, spotId) ? WEBCAMS[spotId] : null;
 
-/**
- * The hour a webcam shows for a row: its own, or after dark the next with the
- * sun up, since a photo taken by day has no night in it. The last such hour
- * where the forecast ends in the dark, and null where it has no wind to draw.
- */
-export function litHour(
-  rows: readonly SpotRow[],
-  index: number,
-): number | null {
-  const lit = (row: SpotRow) => row.hour.daylight && !!row.hour.wind;
-  if (index < 0) return null;
-  for (let i = index; i < rows.length; i++) if (lit(rows[i])) return i;
-  for (let i = index - 1; i >= 0; i--) if (lit(rows[i])) return i;
-  return null;
-}
-
 const KNOT = 1852 / 3600;
 const HOUR = 3600_000;
 /** How far a lagoon's level follows a tide above its sill. */

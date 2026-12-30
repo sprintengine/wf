@@ -35,6 +35,7 @@ import {
   type Assistant,
   claudeCodeCommand,
 } from "./install";
+import { LOGO, logoSrc } from "./logos";
 import { startScene } from "./scene";
 
 const styles = tv({
@@ -55,20 +56,6 @@ const styles = tv({
 /** A row of the list: an app, Claude Code by its command, or any other app. */
 type Row = Assistant | "claude-code" | "other";
 
-/**
- * Each app's mark, its maker's own file, unaltered. A mark its maker draws in
- * one colour only is drawn through its shape in the ink, black on light and
- * white on dark, as each maker asks; the others are drawn as they are.
- */
-const LOGO: Record<Exclude<Row, "other">, { file: string; mono?: boolean; wide?: boolean }> = {
-  claude: { file: "claude.svg" },
-  "claude-code": { file: "claude-code.svg" },
-  chatgpt: { file: "openai-blossom.svg", mono: true, wide: true },
-  grok: { file: "grok-logomark.svg", mono: true },
-  perplexity: { file: "perplexity-symbol.svg", mono: true },
-  lechat: { file: "mistral-icon.svg" },
-};
-
 function Logo({ app }: { app: Row }) {
   if (app === "other")
     return (
@@ -76,9 +63,8 @@ function Logo({ app }: { app: Row }) {
         <Link2 size={18} strokeWidth={1.7} aria-hidden="true" />
       </span>
     );
-  const { file, mono, wide } = LOGO[app];
-  // Not under /ai/: public/_redirects hands every /ai/* to the app.
-  const src = `/logos/${file}`;
+  const { mono, wide } = LOGO[app];
+  const src = logoSrc(app);
   return (
     <span className="ai-logo">
       {mono ? (

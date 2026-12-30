@@ -137,6 +137,22 @@ test.describe("the landing page", () => {
     await expect(card.locator('[data-scene="rate-up"]')).toHaveText("27°");
   });
 
+  test("a press copies the prompt that connects the rider's bot", async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.goto("/?welcome");
+    await page
+      .getByRole("button", { name: "Copy prompt for your bot" })
+      .click();
+    await expect(
+      page.getByRole("button", { name: "Copied. Paste it to your bot" }),
+    ).toBeVisible();
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    expect(copied).toMatch(/MCP server at https?:\/\/\S+\/api\/mcp /);
+  });
+
   test("the community's features are shown, each in a picture", async ({
     page,
   }) => {

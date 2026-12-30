@@ -266,9 +266,46 @@
 .ld-end .ld-actions {
   justify-content: center;
 }
-.ld-free {
-  font-size: 0.95rem;
-  color: var(--ld-soft);
+/* The bots' marks, stacked, each in a disc of its own. */
+.ld-bot.ld-bot.ld-bot {
+  gap: 10px;
+  height: auto;
+  padding-block: 0;
+  padding-left: 0.6em;
+  border-radius: var(--radius-full);
+  font-size: inherit;
+  background: transparent;
+  color: var(--ld-fg);
+}
+.ld-bots {
+  display: flex;
+}
+.ld-bots i {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--color-landing-card);
+  box-shadow: 0 0 0 1.5px var(--ld-fg);
+}
+.ld-bots i + i {
+  margin-left: -6px;
+}
+.ld-bots :is(img, b) {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+/* A mark in one colour, drawn through its shape in black. */
+.ld-bots b {
+  background: var(--color-landing-shade);
+  mask: center / contain no-repeat;
+}
+/* The blossom has room round it in its own file. */
+.ld-bots .is-wide {
+  width: 27px;
+  height: 27px;
 }
 .ld-hero {
   display: grid;

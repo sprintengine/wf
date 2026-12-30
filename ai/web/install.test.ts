@@ -9,6 +9,7 @@ import {
   PERPLEXITY_PLUGINS,
   addPlan,
   androidLink,
+  botPrompt,
   claudeCodeCommand,
   claudeLink,
   codexConfig,
@@ -45,6 +46,12 @@ describe("install links", () => {
       connectorName: "wingfoil.ie",
       connectorUrl: URL_,
     });
+  });
+
+  it("writes a prompt that gives a bot the address and the server's name", () => {
+    const prompt = botPrompt(URL_);
+    expect(prompt).toContain(`MCP server at ${URL_} (`);
+    expect(prompt).toContain('"wingfoil-ie"');
   });
 
   it("writes the lines the phone app hands out for the command-line agents", () => {

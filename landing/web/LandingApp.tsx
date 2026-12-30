@@ -29,6 +29,7 @@ import {
   STARS_HREF,
 } from "../../force5/src/siteNav";
 import { Force5 } from "../../ui";
+import { AskBot } from "./AskBot";
 import { Community, SHOWS_COMMUNITY } from "./Community";
 import "./landing.css";
 import { Rating } from "./Rating";
@@ -191,7 +192,7 @@ export default function LandingApp() {
                 <a className="ld-btn" {...open}>
                   Open the forecast
                 </a>
-                <span className="ld-free">The forecast needs no account.</span>
+                <AskBot />
               </div>
             </div>
             <Phone />

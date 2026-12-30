@@ -24,9 +24,12 @@ as the open water upwind lets them grow (`fetch`, measured every 10 degrees).
 `beach.ts` is for the open sea: each swell and the wind's own chop come from the
 finest wave model that divides the sea off the beach (`splitSea` in `webcams.ts`),
 `solver.worker.ts` bends, slows and shelters each swell over the real seabed, and
-the page's own wave height off the beach scales the whole. A wave breaks from the
-crest down in about twice its height of water, sooner with the wind behind it, and
-stays a white roller to the beach. White horses come from the wind and gust speeds. The darker
+the page's own wave height off the beach scales the whole. Off the
+beach itself `surf.ts` takes those swells in at its seaward edge and works out the
+shallow water as it moves, 25 times a second on the graphics card, so the waves
+steepen, crash, catch each other up and run up the sand by themselves. It also
+carries the white water of each roller and the foam it leaves. It runs for fifteen
+seconds of sea before the first picture, a little in each frame. White horses come from the wind and gust speeds. The darker
 gusts cross the water at the wind's speed; where each one is, is random, as the
 forecast says only how strong the hour's gusts are.
 

@@ -32,6 +32,7 @@ import {
   type SceneOptions,
 } from "./sea";
 import type { Grid, Solved, Train } from "./solver.worker";
+import { SURF, surf, type SurfBox } from "./surf";
 
 interface Box {
   x: number;
@@ -61,7 +62,7 @@ const SPOT = {
   msl: 2.52, // mean sea level above lowest tide, metres
   facing: 115, // straight out from the beach
   water: { x: 520, y: -40 }, // a place always afloat, where the waves are read
-  foam: { x: 420, y: -170, half: 640 },
+  surf: { x: 68, y: 295, facing: 115, n: [512, 480], cell: [1, 2] } as SurfBox, // where the breaking waves are worked out
   slope: 0.02, // how steeply the seabed rises toward the beach
   photo: {
     yaw: 163.4,
@@ -108,6 +109,10 @@ function shrink(h: Float32Array, n: number, by: number) {
     }
   return o;
 }
+/** Fifths of a second of sea before the first picture. */
+const WARM = 75;
+/** And the longest that may take on a slow machine, milliseconds. */
+const PATIENCE = 4000;
 const halfFloat = THREE.DataUtils.toHalfFloat;
 function heightTex(h: Float32Array, n: number) {
   const t = new THREE.DataTexture(
@@ -149,9 +154,10 @@ uniform vec2 uWindDir;             // the way it blows, x east z south
 uniform vec3 uSun, uSunCol, uAmb, uFog;
 uniform float uCloud, uDay, uHaze, uRain, uGust;
 uniform sampler2D uPlate, uDull; uniform float uGrey; uniform vec3 uShot;      // yaw the photo looks along, its focal length in photo widths, drift of the clouds
-uniform vec4 uGrade; uniform float uStand, uAgainst, uSurf;     // uSurf: the depth in which the bigger waves start to break
+uniform vec4 uGrade; uniform float uStand, uBreak;     // uBreak: how fast a front may rise, for its speed, before it breaks
 vec3 lin(vec3 c){ return pow(max(c, 0.0), vec3(2.2)); }
 ${LOW_SUN}
+${SURF}
 // The photo in a direction. Up to the horizon it is sky and far land; below, the beach.
 vec2 plateUv(vec3 v){
   vec2 f = vec2(sin(uShot.x), -cos(uShot.x)), r = vec2(-f.y, f.x);
@@ -185,7 +191,12 @@ vec4 grab(sampler2D t, vec2 u){    // float textures do not filter on every phon
 }
 float n2(vec2 p){ return texture(uNoise, p).r; }
 
-struct Sea { vec3 d; float brk; float psi; float depth; float env; };
+struct Sea { vec3 d; float brk; float surf; float depth; float env; };
+// The level of the swell alone, as the solver has it.
+float swellAt(vec2 p){
+  vec2 u = boxUv(uBoxN, p);
+  return uSwell * (dot(grab(uAN0, u), cos(grab(uSN0, u) - uSwellW[0])) + dot(grab(uAN1, u), cos(grab(uSN1, u) - uSwellW[1])));
+}
 // The surface at p. "reach" is the shortest wave worth drawing there.
 Sea seaAt(vec2 p, float reach){
   Sea o;
@@ -219,6 +230,12 @@ Sea seaAt(vec2 p, float reach){
   float c1 = cos(ps);
   float shape = c1 + steep * 0.42 * (2.0 * c1 * c1 - 1.0) - steep * 0.12;
   o.d = vec3(0.0, e * shape, 0.0);
+  // off the beach the water has been worked out as it moves
+  vec2 su = surfUv(p); o.surf = inSurf(su);
+  if (o.surf > 0.0) {
+    vec4 w = texture(uSurf, su);
+    o.d.y = mix(o.d.y, w.x - 0.02 * smoothstep(0.04, 0.0, w.x + d), o.surf); brk = mix(brk, w.w, o.surf); e = mix(e, abs(w.x), o.surf); d = mix(d, max(d + w.x, 0.0), o.surf);
+  }
   // wind chop on top
   float hs = texture(uSea, clamp(boxUv(uBoxB, p), 0.0, 1.0)).r * uChopScale;
   hs = min(hs, 0.45 * max(d, 0.0)) * (1.0 - 0.55 * brk);
@@ -234,8 +251,7 @@ Sea seaAt(vec2 p, float reach){
     o.d.y += a * (cos(ph) + 0.5 * a * k * cos(2.0 * ph));
     o.d.xz -= 0.8 * a * sn * c.xy / k;
   }
-  o.d.y += e * brk * max(c1, 0.0) * (0.9 * (n2(p * 0.055 + uTime * 0.02) - 0.5) + 0.7 * (n2(p * 0.19 - uTime * 0.05) - 0.5));   // an uneven, crumbling crest
-  o.brk = brk; o.psi = psi; o.depth = d; o.env = e;
+  o.brk = brk; o.depth = d; o.env = e;
   return o;
 }
 
@@ -255,13 +271,13 @@ void main(){
   vec3 tx = vec3(e, 0.0, 0.0) + sx.d - s.d, tz = vec3(0.0, 0.0, e) + sz.d - s.d;
   vN = normalize(cross(tz, tx));
   vW = vec3(p.x, uTide, p.y) + s.d;
-  vI = vec4(s.brk, s.psi, s.depth, s.env);
+  vI = vec4(s.brk, s.surf, s.depth, s.env);
   vReach = reach;
   gl_Position = projectionMatrix * viewMatrix * vec4(vW, 1.0);
 }`;
 const WATER_F = /* glsl */ `
 in vec3 vW; in vec3 vN; in vec4 vI; in float vReach;
-uniform vec3 uEye; uniform sampler2D uFoam, uFroth, uLine, uReal; uniform vec4 uBoxF;
+uniform vec3 uEye; uniform sampler2D uFroth, uReal;
 out vec4 o;
 // White water: how thick it is at a point across the view and up it, metres, and how much more there than just above.
 vec4 lumps(vec2 q){
@@ -296,7 +312,7 @@ void main(){
   float sg = sqrt(uMss) * am * mix(0.40, 0.62, smoothstep(30.0, 250.0, dist)), fr = 0.02 + 0.98 * pow(1.0 - nv, 5.0 * exp(-2.69 * sg)) / (1.0 + 22.7 * pow(sg, 1.5));
   vec3 R = reflect(-V, N); R.y = abs(R.y) + 0.05 + 0.9 * sg;
   float lod = mix(5.2, 3.2, near);
-  vec3 sky = plate(plateUv(R), lod); sky *= mix(vec3(0.60, 0.92, 1.10), vec3(1.05), uGrey);   // haze and unseen cloud take the blue down
+  vec3 sky = plate(plateUv(R), lod); sky *= mix(vec3(0.74, 0.92, 1.02), vec3(1.05), uGrey);   // haze and unseen cloud take the blue down
 
   // real glitter and streaks from the photo, scaled with distance as they are there, and always changing
   vec3 fw = vec3(sin(uShot.x), 0.0, -cos(uShot.x)); vec3 rt = vec3(-fw.z, 0.0, fw.x);
@@ -321,55 +337,38 @@ void main(){
   c *= exp(clamp(-lean * 2.3, -0.42, 0.55) * vec3(0.85, 0.92, 1.12) * smoothstep(420.0, 100.0, dist));
 
   // the surf
-  vec2 fu = (p - uBoxF.xy) / (2.0 * uBoxF.z) + 0.5, ed = abs(fu - 0.5);
-  float inF = smoothstep(0.5, 0.47, max(ed.x, ed.y));
-  vec4 fm = texture(uFoam, fu);
-  float psi = vI.y, along = az * dist;
-  // A wave breaks a stretch at a time: the white starts at the crest, pours down the front (psi above 0) and,
-  // once the wave has collapsed, reaches its foot. Behind the crest is only what it leaves.
-  float sect = 0.68 * n2(vec2(along * 0.0034, uTime * 0.006) + p * 0.0008) + 0.32 * n2(vec2(along * 0.013, uTime * 0.016));
-  // Once a wave has crashed it stays a roller all the way in, so inside the surf nearly every crest is white.
-  float surf = smoothstep(uSurf, uSurf * 0.62, vI.z), alive = smoothstep(0.10, 0.30, vI.w / (0.45 * max(vI.z, 0.0) + 0.04));
-  float broke = smoothstep(0.0, 0.22, max(vI.x * mix(1.15, 0.92, clamp(uAgainst, 0.0, 1.0)), surf * 1.1) - sect * mix(1.12, mix(0.62, 0.92, smoothstep(0.7, 2.6, vI.z)), surf)) * alive;
+  vec2 su = surfUv(p); vec4 sw = texture(uSurf, su); vec2 fm = texture(uSurfFoam, su).rg * vI.y;
+  float along = az * dist;
   // (sizes are as seen: two scales, blended by distance, so that none is stretched along the line of sight)
   float high = vW.y - uTide, up = high + (uEye.y - uTide) * lr, oct = lr * 2.0, o0 = floor(oct), mixO = smoothstep(0.25, 0.75, oct - o0);
   vec4 l0 = lumps(vec2(az * exp(o0 * 0.5), up)), l1 = lumps(vec2(az * exp((o0 + 1.0) * 0.5), up)), lm = mix(l0, l1, mixO);
-  float rough3 = lm.x;
-  float ragged = psi + mix(0.55, 0.30, smoothstep(0.7, 2.6, vI.z)) * (rough3 - 0.5), foot = mix(0.12, mix(1.15, 0.62, smoothstep(0.7, 2.6, vI.z)), broke * max(vI.x, surf * 0.85));
-  float front = broke * smoothstep(-0.34, -0.12, ragged) * smoothstep(foot + 0.12, foot - 0.12, ragged);
-  float old = fm.g * inF;
+  // the sparkle in it: beads of white water with dark gaps, about the size that a camera like this can tell apart
+  float beads = mix(texture(uFroth, vec2(az * exp(o0 * 0.5) * 0.42, up * 0.9 - uTime * 0.21)).b, texture(uFroth, vec2(az * exp((o0 + 1.0) * 0.5) * 0.42, up * 0.9 - uTime * 0.21)).b, mixO);
+  float rough3 = mix(lm.x, beads, 0.40);
+  // The roller: thickest where the front is falling, thin and torn at its edges.
+  float roll = max(smoothstep(0.05, 0.75, sw.w * vI.y), 0.8 * smoothstep(mix(0.45, 0.72, smoothstep(0.8, 2.5, vI.z)), 1.0, fm.r));
+  float f = smoothstep(0.38, 0.70, roll * 0.55 + (rough3 - 0.5) * 1.9 + 0.10) * smoothstep(0.02, 0.25, roll);
+  // what it leaves behind: a net of foam that opens, drifts and goes
+  float old = fm.g;
   float lace = texture(uFroth, p / 11.0 + n2(p * 0.031) * 0.06).r * 0.5 + texture(uFroth, p / 4.3 + 0.2).r * 0.5;
-  float f = smoothstep(0.25, 0.60, front * (0.62 + 0.76 * rough3));
-  // what a broken wave leaves behind it: a thin net of foam that opens and goes
   float net = smoothstep(1.02 - 0.55 * old, 1.20 - 0.50 * old, 0.28 + lace) * smoothstep(0.05, 0.45, old);
-  f = max(f, net * mix(0.50, 0.26, smoothstep(0.5, 2.0, vI.z)));
+  f = max(f, net * mix(0.48, 0.22, smoothstep(0.8, 2.5, vI.z)));
   // the last run up the sand: a thin broken line, and lace left behind it
   float wob = n2(vec2(along * 0.021, uTime * 0.02)) - 0.5, fine = n2(vec2(along * 0.33, uTime * 0.09)) * 0.6 + n2(vec2(along * 0.95, uTime * 0.13)) * 0.4;
   float lip = smoothstep(0.050 + 0.05 * wob, 0.012, depth - 0.02 * fine) * smoothstep(0.30, 0.60, fine + 0.55 * wob);
   float trail = smoothstep(0.24, 0.05, depth) * smoothstep(0.46, 0.78, lace + 0.5 * wob);
   f = max(f, max(lip * 0.85, trail * 0.5) * smoothstep(0.02, 0.12, vI.w + 0.03));
-  float down = clamp((ragged + 0.2) / (foot + 0.2), 0.0, 1.0);                          // 0 at the crest, 1 at the foot
-  float shade = clamp(0.98 - 0.72 * down + 1.5 * (rough3 - 0.5) + 2.6 * lm.y, 0.0, 1.0);
-  vec3 white = mix(vec3(0.13, 0.15, 0.16), vec3(0.92, 0.91, 0.89) * mix(1.0, 0.86, uGrey), shade) * light;
-  c *= 1.0 - 0.38 * smoothstep(0.15, 0.6, max(vI.x, surf)) * smoothstep(foot - 0.1, foot + 0.15, psi) * smoothstep(foot + 1.1, foot + 0.35, psi) * smoothstep(0.08, 0.4, vI.w);   // the wall of water under the white
+  // White water is lit from above: bright on top and where it stands out, brown-grey underneath and in the gaps.
+  float rise = texture(uSurf, su + uSurfSize.zw * vec2(1.5, 0.0)).x - texture(uSurf, su - uSurfSize.zw * vec2(1.5, 0.0)).x;     // above 0 on the front of a wave
+  float shade = clamp(0.60 - 0.55 * smoothstep(0.05, 0.6, rise) * smoothstep(0.7, 0.1, crest) + 0.30 * crest * roll + 2.3 * (rough3 - 0.5) + 2.2 * lm.y - 0.35 * (1.0 - roll), 0.0, 2.0);
+  shade = 1.0 - exp(-1.25 * shade * shade * mix(0.75, 1.25, n2(p * 0.021 + 0.4)));
+  vec3 white = mix(vec3(0.20, 0.19, 0.17), vec3(0.95, 0.94, 0.91) * mix(1.0, 1.08, uGrey), shade) * light;
+  c *= 1.0 - 0.42 * smoothstep(0.06, 0.6, rise) * vI.y;                                 // the front of a wave stands in its own shadow
   c = mix(c, white, clamp(f, 0.0, 0.96));
   // the air between
   vec3 air = plate(vec2(plateUv(-V).x, 0.306), 4.0);
   c = mix(c, air, 1.0 - exp(-dist * mix(0.000018, 0.0005, uHaze * uHaze)));
   o = vec4(graded(c), clamp(max(smoothstep(0.0, 0.06, depth) * 0.92 + 0.08 * smoothstep(0.06, 0.4, depth), f * 0.9), 0.0, 1.0));
-}`;
-
-const FOAM_F = /* glsl */ `
-in vec2 vUv; uniform sampler2D uPrev; uniform vec4 uBoxF; uniform float uDt; out vec4 o;
-void main(){
-  vec2 p = uBoxF.xy + (vUv - 0.5) * 2.0 * uBoxF.z;
-  Sea s = seaAt(p, 30.0);
-  vec2 was = texture(uPrev, vUv).rg;
-  float front = max(smoothstep(0.35, 0.9, s.brk), smoothstep(uSurf, uSurf * 0.62, s.depth)) * smoothstep(-0.4, -0.1, s.psi) * smoothstep(0.7, 0.4, s.psi) * smoothstep(0.04, 0.20, s.env);
-  float fresh = max(front, was.r * exp(-uDt / 1.3));
-  float old = max(fresh * 0.95, was.g * exp(-uDt / 4.2));
-  if (s.depth < -1.2) { fresh = 0.0; old = 0.0; }
-  o = vec4(fresh, old, 0.0, 1.0);
 }`;
 
 // White horses. From a camera this low a patch lying on the water would be thinner than a line of the picture, so each is
@@ -560,11 +559,11 @@ export async function beach({
     uFan: { value: new THREE.Vector2() },
     uR0: { value: 1.5 },
     uRk: { value: 9 },
-    uFoam: { value: null as THREE.Texture | null },
     uFroth: { value: froth() },
-    uBoxF: {
-      value: new THREE.Vector4(SPOT.foam.x, -SPOT.foam.y, SPOT.foam.half, 1024),
-    },
+    uSurf: { value: null as THREE.Texture | null },
+    uSurfFoam: { value: null as THREE.Texture | null },
+    uSurfAt: { value: new THREE.Vector4() },
+    uSurfSize: { value: new THREE.Vector4() },
     uPlate: { value: clear },
     uDull: { value: dull },
     uGrey: { value: 0 },
@@ -585,8 +584,7 @@ export async function beach({
     uFront: { value: frontTex },
     uGrade: { value: new THREE.Vector4(1, 1, 1, 0) },
     uStand: { value: 0.8 },
-    uSurf: { value: 1 },
-    uAgainst: { value: 0 },
+    uBreak: { value: 0.2 },
     uPix: { value: new THREE.Vector2(0.001, 0.001) },
     uInv: { value: new THREE.Matrix4() },
     uCapN: { value: 16000 },
@@ -690,20 +688,8 @@ export async function beach({
   );
 
   const camera = new THREE.PerspectiveCamera();
-  const foamRT = [0, 1].map(
-    () =>
-      new THREE.WebGLRenderTarget(1024, 1024, {
-        type: THREE.UnsignedByteType,
-        depthBuffer: false,
-      }),
-  );
-  const uPrev = { value: null as THREE.Texture | null },
-    uDt = { value: 0.05 };
-  const foamMat = mat(
-    QUAD_V,
-    FOAM_F,
-    { uPrev, uDt },
-    { depthTest: false, depthWrite: false },
+  const shallows = surf(SPOT.surf, pass, COMMON, U, (x, y) =>
+    at(SPOT.near, hn, x, y),
   );
   let pic: THREE.WebGLRenderTarget | null = null,
     frame = { l: -1, r: 1, up: 1 };
@@ -873,8 +859,7 @@ export async function beach({
     for (const o of [...ripples.A, ...ripples.B]) o.kx = -o.kx;
     light(cond);
     match(cond);
-    if (still) settle();
-    frames.draw();
+    settle();
   };
   /** How far the wind has blown over water before it reaches the water in view. */
   function fetchAt(c: Conditions) {
@@ -908,10 +893,6 @@ export async function beach({
       0,
       14,
     );
-    // The bigger waves of a set break in about twice their height of water: deeper with the wind behind them.
-    U.uSurf.value =
-      Math.max(0.35, 2.0 * 1.3 * beach * (swells / all)) *
-      (1 - 0.2 * U.uAgainst.value);
     U.uChopScale.value = clamp(
       (beach * (wind / all)) / Math.max(chop, 0.02),
       0,
@@ -964,7 +945,7 @@ export async function beach({
       wb = 1.56 / (1 + Math.exp(-19.5 * SPOT.slope));
     U.uStand.value =
       clamp(wb - (wa * H0) / (9.81 * Tp * Tp), 0.7, 1.4) * (1 + 0.15 * against);
-    U.uAgainst.value = against;
+    U.uBreak.value = 0.2 * (1 + 0.2 * against);
     const w = rad(c.from + 180);
     U.uWindDir.value.set(Math.sin(w), -Math.cos(w));
     // the camera opens up in poor light, as far as it can
@@ -1013,30 +994,43 @@ export async function beach({
 
   // ------------------------------------------------------------ each frame
   let T = 100,
-    fi = 0,
-    first = true;
-  function foam(dt: number) {
-    T += dt;
-    U.uTime.value = T;
-    P.uT.value = T;
+    first = true,
+    warming = 0;
+  /** The scene's clock at time t. */
+  function moment(t: number) {
+    U.uTime.value = P.uT.value = t;
     trains.forEach((w, i) =>
       U.uSwellW.value[i >> 2].setComponent(
         i & 3,
-        (w.w * T + w.ph) % (2 * Math.PI),
+        (w.w * t + w.ph) % (2 * Math.PI),
       ),
     );
     chops.forEach((o, i) =>
-      U.uChop.value[i].set(o.kx, o.kz, (o.w * T + o.ph) % (2 * Math.PI), o.a),
+      U.uChop.value[i].set(o.kx, o.kz, (o.w * t + o.ph) % (2 * Math.PI), o.a),
     );
-    uDt.value = dt;
-    uPrev.value = foamRT[fi].texture;
-    fi ^= 1;
-    pass(foamMat, foamRT[fi]);
-    U.uFoam.value = foamRT[fi].texture;
   }
-  /** The foam that the waves have left, for a picture that does not move. */
+  function run(dt: number) {
+    T += dt;
+    shallows.run(dt, (ago) => moment(T - ago));
+    moment(T);
+  }
+  /**
+   * Let the waves find their shape and break before anyone sees them: a little
+   * in each frame, so that the page stays usable, and no longer than a reader waits.
+   */
   function settle() {
-    for (let i = 0; i < 40; i++) foam(0.2);
+    cancelAnimationFrame(warming);
+    moment(T);
+    shallows.start();
+    let left = WARM;
+    const began = performance.now();
+    const on = () => {
+      for (let i = 0; i < 3 && left > 0; i++, left--) run(0.2);
+      if (performance.now() - began > PATIENCE) left = 0;
+      warming = left > 0 ? requestAnimationFrame(on) : 0;
+      if (!warming) frames.draw();
+    };
+    warming = requestAnimationFrame(on);
   }
   function step(dt: number) {
     if (!cond || !ripples || !pic) return;
@@ -1057,7 +1051,7 @@ export async function beach({
       .copy(camera.matrixWorld)
       .multiply(camera.projectionMatrixInverse);
     U.uPix.value.setScalar(frame.up / pic.height);
-    foam(dt);
+    run(dt);
     U.uShot.value.z = 0.012 * Math.sin(T * 0.004);
     water.draw(ripples, T, pass);
     renderer.setRenderTarget(pic);
@@ -1073,7 +1067,7 @@ export async function beach({
     canvas,
     still,
     every: 62,
-    ready: () => cond !== null,
+    ready: () => cond !== null && !warming,
     size,
     step,
   }); // a webcam's fifteen or so frames a second
@@ -1101,10 +1095,11 @@ export async function beach({
     rest: frames.rest,
     stop() {
       frames.stop();
+      cancelAnimationFrame(warming);
       worker.terminate();
       water.dispose();
+      shallows.stop();
       pic?.dispose();
-      foamRT.forEach((t) => t.dispose());
       for (const u of Object.values(U))
         if (u.value instanceof THREE.Texture) u.value.dispose();
       renderer.dispose();

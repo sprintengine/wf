@@ -37,7 +37,9 @@ import {
   createCountyLabels,
   type CountyLabels,
 } from "./countyLabels";
+import { mapItems, onMapItems } from "./mapItems";
 import { createReadingPills, type ReadingPills } from "./readingPills";
+import type { SpotStacks, StackView } from "./spotStacks";
 import type { WindStation } from "./windObs";
 import {
   LOUPE_BAND,
@@ -242,6 +244,8 @@ type Props = {
   onHoverSpot?: (spot: Spot | null) => void;
   /** The spots the best few pills went to, as they are chosen. */
   onBestPills?: (ids: readonly string[]) => void;
+  /** The hour the lights are at, as the page writes it: "13:00". */
+  hour?: string | null;
   /**
    * Which spots have a pill (./lights.ts): the cards in view, or the best few;
    * on the full chart none, every spot its rated ring.
@@ -1141,6 +1145,38 @@ export default function WindMap(props: Props) {
 
   // The plain map's pills, from the map box's class (src/map.css).
   const plain = !!props.plain;
+
+  // What else is at the spots (./mapItems.ts), behind their pills: the code
+  // that draws it comes with the first thing to draw.
+  const [stacked, setStacked] = useState(() => mapItems().length > 0);
+  useEffect(
+    () => onMapItems(() => setStacked((was) => was || mapItems().length > 0)),
+    [],
+  );
+  const stacksRef = useRef<SpotStacks | null>(null);
+  const hour = props.hour ?? null;
+  const stackView = useRef<StackView | null>(null);
+  stackView.current = { lights, units, hour, foot: bottomInset };
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map || !stacked || !spots.length) return;
+    let gone = false;
+    void import("./spotStacks").then(({ createSpotStacks }) => {
+      if (gone) return;
+      stacksRef.current = createSpotStacks(map, spots, (spot) =>
+        latest.current.onSelect(spot, false),
+      );
+      stacksRef.current.update(stackView.current!);
+    });
+    return () => {
+      gone = true;
+      stacksRef.current?.destroy();
+      stacksRef.current = null;
+    };
+  }, [ready, stacked, spots]);
+  useEffect(() => {
+    stacksRef.current?.update(stackView.current!);
+  }, [lights, units, hour, bottomInset]);
 
   // The full chart's counties, from far out.
   const countiesRef = useRef<CountyLabels | null>(null);

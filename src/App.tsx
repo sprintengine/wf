@@ -3384,6 +3384,7 @@ export default function App() {
                     lights={lights}
                     named={onChart ? named : NO_NAMES}
                     lightLabel={lightLabel}
+                    hour={lightColumn ? clock(lightColumn.time) : null}
                     selectedId={
                       onChart ? (picked ? null : (point?.id ?? null)) : peekId
                     }

@@ -120,7 +120,7 @@ class RideView extends WatchUi.View {
         var foot = h - tiny * 0.75;
         var names = foot - tiny * 0.96;
         var font = largest(dc, [Graphics.FONT_NUMBER_MILD, Graphics.FONT_LARGE, Graphics.FONT_MEDIUM] as Array<Graphics.FontDefinition>,
-            dc.getWidth() * 0.37, h * 0.17);
+            dc.getWidth() * 0.37, h * 0.19);
         var figures = names - dc.getFontHeight(font) * 0.38 - tiny * 0.38;
         var knots = figures - dc.getFontHeight(font) * 0.34 - tiny * 0.42;
         var time = h * 0.03 + small * 0.5;

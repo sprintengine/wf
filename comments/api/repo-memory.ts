@@ -1,11 +1,15 @@
 /** A CommentsRepo on a plain map, with the SQLite one's semantics. */
 import type { MemoryUsersRepo } from "../../site/api/repo-memory.js";
+import type { CommentsOn } from "../shared/types.js";
 import type { CommentRow, CommentsRepo, NewComment } from "./repo.js";
 
 /** With a look at the stored words, a removed comment's too, for tests. */
 export interface MemoryCommentsRepo extends CommentsRepo {
   peek(id: string): string | null;
 }
+
+const same = (a: CommentsOn, b: CommentsOn) =>
+  a.kind === b.kind && a.id === b.id;
 
 export function memoryCommentsRepo(
   users: Pick<MemoryUsersRepo, "peek">,
@@ -23,7 +27,7 @@ export function memoryCommentsRepo(
     const author = users.peek(c.authorId)!;
     return {
       id: c.id,
-      spotId: c.spotId,
+      on: c.on,
       authorId: c.authorId,
       authorName: author.displayName,
       authorAvatarUrl: author.avatarUrl,
@@ -36,16 +40,16 @@ export function memoryCommentsRepo(
 
   return {
     peek: (id) => kept.get(id)?.body ?? null,
-    async list(spotId, { before, limit }) {
+    async list(on, { before, limit }) {
       const from = before === null ? Infinity : (kept.get(before)?.order ?? 0);
       return visible()
-        .filter((c) => c.spotId === spotId && c.order < from)
+        .filter((c) => same(c.on, on) && c.order < from)
         .sort((a, b) => b.order - a.order)
         .slice(0, limit)
         .map(row);
     },
-    async count(spotId) {
-      return visible().filter((c) => c.spotId === spotId).length;
+    async count(on) {
+      return visible().filter((c) => same(c.on, on)).length;
     },
     async get(id) {
       const c = kept.get(id);
@@ -75,13 +79,15 @@ export function memoryCommentsRepo(
       kept.get(id)?.reporters.clear();
     },
     async reported() {
-      const counts = new Map<string, number>();
-      for (const c of visible())
-        if (c.reporters.size)
-          counts.set(c.spotId, (counts.get(c.spotId) ?? 0) + 1);
+      const counts = new Map<string, { on: CommentsOn; count: number }>();
+      for (const { on, reporters } of visible()) {
+        if (!reporters.size) continue;
+        const name = `${on.kind}/${on.id}`;
+        counts.set(name, { on, count: (counts.get(name)?.count ?? 0) + 1 });
+      }
       return [...counts]
-        .map(([spotId, count]) => ({ spotId, count }))
-        .sort((a, b) => b.count - a.count || a.spotId.localeCompare(b.spotId));
+        .sort(([a, x], [b, y]) => y.count - x.count || a.localeCompare(b))
+        .map(([, counted]) => counted);
     },
     async forgetMember(userId) {
       for (const c of kept.values())

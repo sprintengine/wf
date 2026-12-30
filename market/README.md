@@ -152,7 +152,7 @@ All routes are under `/api/market`. Authenticated routes take
 | POST    | `/listings/:id/dismiss-reports`                                               | staff      | close the reports, leave it up                              |
 | PUT     | `/sellers/:id/suspend`                                                        | staff      | `{ until }`, or null to lift it                             |
 | POST    | `/uploads`                                                                    | required   | `{ contentType, byteLength }` → presigned PUT               |
-| PUT/GET | `/uploads/*`                                                                  | signed URL | the pictures: a signed link takes one, anyone may see one|
+| PUT/GET | `/uploads/*`                                                                  | signed URL | the pictures: a signed link takes one, anyone may see one   |
 
 Beside `/api/market`, the same process serves the site's own `GET /api/me`
 and `PUT /api/me` (`site/api/router.ts`): your `users` row, whichever section
@@ -178,12 +178,14 @@ The same process also serves the app's star-condition alerts under
 routes, the evaluator, the release pipeline's announce contract and what is
 stored. Its tables are prefixed `alerts_`.
 
-With `FEATURE_COMMENTS=1` it serves the comments on the spot pages under
-`/api/comments` ([`comments/api/router.ts`](../comments/api/router.ts) lists
-the routes), in tables of their own (`spot_comments`, `spot_comment_reports`). The page shows them when the site was built with
+With `FEATURE_COMMENTS=1` it serves the comments on spots, events,
+activities, lost and found things and listings under `/api/comments` ([`comments/api/router.ts`](../comments/api/router.ts) lists
+the routes), in tables of their own (`comments`, `comment_reports`). Whoever can see a thing
+can read its comments ([`comments/api/subjects.ts`](../comments/api/subjects.ts)),
+and they are deleted with it. The pages show them when the site was built with
 `VITE_FEATURE_COMMENTS=1`. Reading is public and writing needs a sign-in. A
 member whose `users.role` is `staff` can delete any comment, and sees which
-have been reported, and on which spots, above the comments on every spot page.
+have been reported, and where, above the comments on any page.
 
 With `FEATURE_LOST_FOUND=1` it serves lost and found under `/api/lost-found`
 ([`lostfound/api/router.ts`](../lostfound/api/router.ts) lists the routes), in

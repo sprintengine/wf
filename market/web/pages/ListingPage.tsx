@@ -8,7 +8,8 @@ import {
   Pencil,
   Share2,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
+import { FEATURES } from "../../../shared/web/features";
 import { Button, Heading, Pressable, Tag } from "../../../ui";
 import { buttonStyles } from "../../../ui/Button";
 import { cardStyles } from "../../../ui/Card";
@@ -45,6 +46,8 @@ import type {
 } from "../../shared/types";
 import { relativeAge } from "../../shared/validate";
 import { ReportDialog } from "./ReportDialog";
+
+const Comments = lazy(() => import("../../../comments/web/Comments"));
 
 export const listingStyles = tv({
   slots: {
@@ -270,6 +273,17 @@ export default function ListingPage({ id }: { id: string }) {
           </section>
           {auth.signedIn && !listing.isOwner && (
             <ReviewSection listing={listing} contactShown={contactShown} />
+          )}
+          {FEATURES.comments && (
+            <Suspense fallback={null}>
+              <Comments
+                on={{ kind: "listings", id: listing.id }}
+                auth={auth}
+                asked
+                onSignIn={() => {}}
+                now={Date.now()}
+              />
+            </Suspense>
           )}
         </div>
       </article>

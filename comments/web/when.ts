@@ -1,4 +1,4 @@
-import { HOUR, dublinDate } from "../spot";
+import { HOUR, dublinDate } from "../../spot/web/spot";
 
 const TIME = new Intl.DateTimeFormat("en-IE", {
   timeZone: "Europe/Dublin",

@@ -42,7 +42,7 @@ market/api/dist
 !companion/**
 # The app's star-condition alerts, which the API serves (alerts/api, alerts/shared).
 !alerts/**
-# The comments on the spot pages (comments/api, comments/shared).
+# The comments (comments/api, comments/shared).
 !comments/**
 # Lost and found (lostfound/api, lostfound/shared).
 !lostfound/**

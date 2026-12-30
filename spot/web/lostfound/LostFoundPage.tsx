@@ -30,6 +30,7 @@ import {
 } from "../../../force5/src/siteNav";
 import { SpotOptions, usePlaces } from "../../../shared/web/AskDialog";
 import { useAccount } from "../../../shared/web/account";
+import { FEATURES } from "../../../shared/web/features";
 import { said } from "../../../shared/web/http";
 import { signedInHint } from "../../../shared/web/riderSync";
 import { useExactTitle } from "../../../shared/web/usePageTitle";
@@ -51,6 +52,7 @@ import { lostFoundApi } from "./api";
 import { AnswerDialog, ReportDialog, YesDialog } from "./dialogs";
 import { ReportCard, type Act } from "./ReportCard";
 
+const Comments = lazy(() => import("../../../comments/web/Comments"));
 const AccountRider = lazy(() => import("../../../shared/web/AccountRider"));
 
 const styles = tv({
@@ -62,6 +64,7 @@ const styles = tv({
     spot: "w-60 max-w-full",
     list: "m-0 grid list-none items-start gap-3 p-0 wide:grid-cols-2",
     one: "max-w-form",
+    comments: "pt-5",
     part: "grid gap-3 border-0 border-t border-line pt-3",
     answer: "grid gap-2",
     words:
@@ -342,6 +345,19 @@ export default function LostFoundPage() {
                 </li>
               ))}
             </ul>
+          )}
+          {FEATURES.comments && only && cards.length > 0 && (
+            <Suspense fallback={null}>
+              <Comments
+                className={s.comments()}
+                on={{ kind: "lost-found", id: only }}
+                note="Your nickname is shown with a comment, and everyone can read it"
+                auth={auth}
+                asked={account}
+                onSignIn={() => setAccount(true)}
+                now={Date.now()}
+              />
+            </Suspense>
           )}
           {failed !== null && (
             <div className={s.acts()}>

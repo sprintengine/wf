@@ -1,12 +1,10 @@
 /**
  * What the thread page reads and writes. One hook holds the head, the run of
- * messages and where the viewer came in, keeps them live, and hands the page
- * the things a member can do. The arithmetic is `thread.ts`'s, and tested
+ * messages and where the viewer came in, and hands the page the things a member can do. The arithmetic is `thread.ts`'s, and tested
  * there; this is the effects around it.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSiteAuth } from "../../shared/web/auth";
-import { followThread, type EventSourceLike } from "../shared/followThread";
 import type {
   FollowLevel,
   Member,
@@ -56,25 +54,6 @@ export function headAfter(thread: Thread, messages: readonly Message[]) {
   };
 }
 
-/** The browser's event stream, as the little of one the follower asks for. */
-function openEvents(url: string): EventSourceLike {
-  const source = new EventSource(url);
-  const like: EventSourceLike = {
-    get readyState() {
-      return source.readyState;
-    },
-    onopen: null,
-    onmessage: null,
-    onerror: null,
-    close: () => source.close(),
-  };
-  source.onopen = () => like.onopen?.();
-  source.onmessage = (event: MessageEvent<string>) =>
-    like.onmessage?.({ data: event.data });
-  source.onerror = () => like.onerror?.();
-  return like;
-}
-
 /** Who is looking: the session's id, and whether the site's team made them staff. */
 export function useViewer(): Viewer {
   const api = useApi();
@@ -115,8 +94,6 @@ export function useThread(id: string) {
   /** Something a reader asked for did not happen, in words. One at a time. */
   const [failure, setFailure] = useState<string | null>(null);
   const [asked, setAsked] = useState(0);
-  /** Counts the loads that landed, so the follower starts once per load. */
-  const [loaded, setLoaded] = useState(0);
   /**
    * The state as it stands now, ahead of the next render: a jump fetches a
    * page and then looks for its message, in one breath.
@@ -147,7 +124,6 @@ export function useThread(id: string) {
           stream: startStream(view),
           entry: entryOf(view.thread),
         });
-        setLoaded((n) => n + 1);
       },
       (error: unknown) => {
         if (!current) return;
@@ -168,25 +144,6 @@ export function useThread(id: string) {
       current = false;
     };
   }, [api, id, asked, set]);
-
-  // Live (D20): the stream says a message changed, and the follower fetches it.
-  useEffect(() => {
-    const now = latest.current;
-    if (!loaded || now.status !== "ready") return;
-    if (typeof EventSource === "undefined") return;
-    return followThread({
-      open: () => openEvents(api.eventsUrl(id)),
-      fetchAfter: (seq) => api.listMessages(id, { after: seq }),
-      // Past any pages not loaded yet: those are the reader's to ask for.
-      lastSeq: newestSeq(now.stream, now.thread),
-      onMessages: (messages) =>
-        change((ready) => ({
-          ...ready,
-          thread: headAfter(ready.thread, messages),
-          stream: withMessages(ready.stream, messages),
-        })),
-    });
-  }, [api, id, loaded, change]);
 
   /** One page at a time, whichever end asked. */
   const page = useCallback(

@@ -14,21 +14,20 @@ two share the `ui/` kit and its theme, the root `package.json`, and one line in
 market/
   shared/          types, vocabularies (categories, counties…) and zod schemas
                    used by BOTH the API and the browser
-  api/             Hono + Node service: Postgres, Clerk verification, photo storage
-    migrations/    plain SQL, applied in order on boot
-    src/           app.ts (routes) · repo-pg.ts · repo-memory.ts · storage.ts · auth.ts
+  api/             the site's one API: Hono, SQLite, Clerk verification, photo storage
+    src/           app.ts (routes) · server.ts (put together) · db.ts · repo-sqlite.ts ·
+                   repo-memory.ts · storage.ts · auth.ts · index.ts (development)
+    cloudflare/    worker.ts, how it runs in production, and its build
   web/             React pages mounted under /market by src/main.tsx
-  Dockerfile       the API image for Railway
-  docker-compose.yml  a local Postgres
   .env.example     every variable, documented
 ```
 
 ## What it does
 
-- **Browse** with search (Postgres full-text plus title/brand match), filters
+- **Browse** with search (full-text plus title/brand match), filters
   for category, county, condition and price, three sort orders, paging.
 - **Listings** with up to 8 photos (resized in the browser to ≤1600px JPEG and
-  uploaded straight to object storage), title, description, category,
+  uploaded to the site's own bucket), title, description, category,
   condition, brand, size, year, price in EUR or GBP, county and town.
 - **Accounts** via Clerk. One `users` row per account serves the whole site
   (`site/`): it is made the first time anything needs it, with a name, picture
@@ -41,8 +40,8 @@ market/
   settles them under **Your account → Reports**: take the listing down with a
   reason its seller reads, leave it up, or suspend the seller. A listing taken
   down cannot be edited or relisted, and a suspended seller's listings are
-  hidden until the suspension ends. Staff are made by hand in the database
-  (`update users set role = 'staff' where handle = '…'`); no route grants it.
+  hidden until the suspension ends. Staff are the accounts `SITE_STAFF` names
+  by their Clerk user ids; no route grants it.
 - **Ratings and reviews**: a buyer who revealed a seller's contact can leave a
   1–5 star review with a comment, once per listing, editable later. Sellers
   cannot review themselves.
@@ -59,68 +58,46 @@ needed for development.
 ```bash
 npm install
 
-# 1. a database (or skip this and use MARKET_DB=memory below)
-npm run market:db                     # Postgres 16 on 127.0.0.1:55432
+# 1. the API, with a dev identity switch; its database is .cache/site.db
+MARKET_AUTH_MODE=dev npm run market:api
 
-# 2. the API, with a dev identity switch and photos on disk
-DATABASE_URL=postgres://market:market@127.0.0.1:55432/market \
-MARKET_AUTH_MODE=dev MARKET_STORAGE=local npm run market:api
-
-# 3. the site, signed in as a fixed dev user; /api is proxied to the API
+# 2. the site, signed in as a fixed dev user; /api is proxied to the API
 VITE_MARKET_DEV_USER=aoife npm run dev
 # open http://127.0.0.1:5173/market
 ```
 
 `MARKET_AUTH_MODE=dev` accepts `Authorization: Bearer dev:<name>` and the site
 sends exactly that when `VITE_MARKET_DEV_USER` is set. Both are refused when
-`NODE_ENV=production`. `MARKET_DB=memory` runs with no database at all (state
-is lost on restart), which is what the unit tests use.
+`NODE_ENV=production`. `MARKET_DB_FILE=:memory:` forgets everything at a
+restart. `SITE_STAFF=dev_aoife` makes aoife one of the team.
 
 Tests: `npm test` runs `market/api/src/app.test.ts` against the in-memory
 repository with a fake storage driver, covering validation, ownership, photo
-cleanup, status visibility, saving, enquiries, reviews and seller stats.
+cleanup, status visibility, saving, enquiries, reviews and seller stats. Every
+store's tests run on SQLite too, on a fresh database with the site's own
+schema. `npm run market:api:smoke` runs the API as Cloudflare does, in its own
+runtime on this machine, and uses every section once.
 
-## Deploy on Railway
+## In production
 
-The marketplace is two Railway services plus one bucket:
+The API is one Cloudflare Worker (`api/cloudflare/worker.ts`) with one
+SQLite-backed Durable Object behind it, which holds the whole API and its
+database. There is one of that object, so its transactions are real ones and
+its limits are counted in one place. Pictures are in an R2 bucket that only the
+Worker can read; it serves them at `/api/market/uploads/…` without waking the
+object. Both are kept in the EU, and all of it is within the Workers Paid plan's
+allowance at the site's size: 10 GB is the most one object holds.
 
-1. **Postgres** – add Railway's Postgres. It injects `DATABASE_URL` into any
-   service you reference it from. Migrations run automatically on boot.
-2. **market-api** – a service built from this repo with the Dockerfile path
-   set to `market/Dockerfile` (build context is the repo root). Variables:
+The release train deploys it, and [docs/RELEASES.md](../docs/RELEASES.md), "The
+API", says what has to be set. There is nothing to set up by hand at Cloudflare.
+The schema is applied when the object starts (`src/schema.ts` lists every
+section's steps). Cloudflare can put a Durable Object's database back to any
+moment of the last 30 days.
 
-   | Variable                                                     | Value                                                                                              |
-   | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
-   | `DATABASE_URL`                                               | `${{Postgres.DATABASE_URL}}`                                                                       |
-   | `MARKET_CORS_ORIGINS`                                        | `https://wingfoil.ie` (comma-separate previews)                                                    |
-   | `MARKET_PUBLIC_URL`                                          | the service's public URL                                                                           |
-   | `CLERK_SECRET_KEY`                                           | from the Clerk dashboard                                                                           |
-   | `CLERK_AUTHORIZED_PARTIES`                                   | `https://wingfoil.ie` (blocks tokens minted for other origins)                                     |
-   | `MARKET_STORAGE`                                             | `s3`                                                                                               |
-   | `MARKET_S3_BUCKET`, `MARKET_S3_ENDPOINT`, `MARKET_S3_REGION` | your bucket; for R2 the endpoint is `https://<account>.r2.cloudflarestorage.com` and region `auto` |
-   | `MARKET_S3_PUBLIC_BASE_URL`                                  | the bucket's public/CDN URL (photos are read straight from it)                                     |
-   | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`                 | a key scoped to that bucket: PutObject and DeleteObject on `market/*`                              |
-
-   Generate a domain for the service; `GET /api/market/health` is the health
-   check.
-
-3. **Object storage** for photos. Cloudflare R2, AWS S3 or a Railway bucket all
-   work through the same S3 driver. Two things must be true of the bucket:
-   - Public read (or fronted by a CDN) for everything under `market/`, because
-     listing pages link to the photos directly.
-   - A CORS rule allowing `PUT` from the website origin with the
-     `Content-Type` header, because browsers upload directly with a presigned
-     URL. `force5/deploy/s3-cors.example.json` is the same shape.
-
-   If you would rather not run a bucket at first, `MARKET_STORAGE=local` with a
-   Railway volume mounted at `/data` and `MARKET_UPLOAD_DIR=/data` stores
-   photos on the API's disk and serves them from `/api/market/uploads/…`.
-   Fine for launch traffic; move to a bucket before it matters.
-
-4. **The website** needs two build-time variables wherever it is built:
-   `VITE_CLERK_PUBLISHABLE_KEY` and `VITE_MARKET_API_URL=https://<market-api
-domain>`. The static host must rewrite `/market/*` to `index.html` (the same
-   SPA fallback the map already needs for any deep link).
+1. **The website** needs two build-time variables wherever it is built:
+   `VITE_CLERK_PUBLISHABLE_KEY` and `VITE_MARKET_API_URL`. The static host must
+   rewrite `/market/*` to `index.html` (the same SPA fallback the map already
+   needs for any deep link).
 
    There is nothing on disk at `/market`, `/market/sell` or
    `/market/listing/:id`: the site is one `index.html` and `src/main.tsx` reads
@@ -140,11 +117,10 @@ domain>`. The static host must rewrite `/market/*` to `index.html` (the same
      file needs the same two rewrites configured by hand, or every direct load
      and refresh under `/market` 404s.
 
-5. **Clerk**: create an application, enable the sign-in methods you want, add
+2. **Clerk**: create an application, enable the sign-in methods you want, add
    `wingfoil.ie` as an allowed origin. The API reads the `sub` claim of the
    session token and, once per person, asks Clerk for a name and picture to
-   start their `users` row from (this needs `CLERK_SECRET_KEY`; with only
-   `CLERK_JWT_KEY` the row starts as "Member"). After that the row holds what
+   start their `users` row from. After that the row holds what
    the member types, not what Clerk holds.
 
 ## API
@@ -176,21 +152,19 @@ All routes are under `/api/market`. Authenticated routes take
 | POST    | `/listings/:id/dismiss-reports`                                               | staff      | close the reports, leave it up                              |
 | PUT     | `/sellers/:id/suspend`                                                        | staff      | `{ until }`, or null to lift it                             |
 | POST    | `/uploads`                                                                    | required   | `{ contentType, byteLength }` → presigned PUT               |
-| PUT/GET | `/uploads/*`                                                                  | signed URL | local storage driver only                                   |
+| PUT/GET | `/uploads/*`                                                                  | signed URL | the pictures: a signed link takes one, anyone may see one|
 
 Beside `/api/market`, the same process serves the site's own `GET /api/me`
 and `PUT /api/me` (`site/api/router.ts`): your `users` row, whichever section
 you are in. `DELETE /api/me` deletes the account everywhere, the sign-in at Clerk
-included, which needs `CLERK_SECRET_KEY` (`site/api/forget.ts`). Every write route answers 403 `suspended` while the caller's
+included, (`site/api/forget.ts`). Every write route answers 403 `suspended` while the caller's
 `suspended_until` is in the future.
 
 It also serves `GET /api/me/rider` and `PUT /api/me/rider`
 (`site/api/riders.ts`): what the account keeps of the rider so it follows
 them across devices, for now their own star rating, `{ customStars,
 updatedAt }` (a version 3 rating, or null while ours rates), in the
-`rider_profiles` table (migrations 0005 and 0006; its `kept_stars` column, a
-rating kept aside while a level rated until 25 October 2026, is written null
-and never read). A `PUT` is kept only when its `updatedAt` is newer than the
+`rider_profiles` table. A `PUT` is kept only when its `updatedAt` is newer than the
 stored one, and none is taken as newer than the moment it arrives; the answer
 is what is kept after. A page from before 25 October 2026 may still send
 `keptStars`, which is dropped, or a rating made from a level (version 1 or 2):
@@ -202,13 +176,11 @@ The same process also serves the app's star-condition alerts under
 `/api/alerts` when `FEATURE_ALERTS=1`, and evaluates them where
 `ALERTS_EVALUATE=1`: see [`alerts/README.md`](../alerts/README.md) for the
 routes, the evaluator, the release pipeline's announce contract and what is
-stored. Its tables are prefixed `alerts_` with their own ledger,
-`alerts_migrations`.
+stored. Its tables are prefixed `alerts_`.
 
 With `FEATURE_COMMENTS=1` it serves the comments on the spot pages under
 `/api/comments` ([`comments/api/router.ts`](../comments/api/router.ts) lists
-the routes), in tables of their own (`spot_comments`, `spot_comment_reports`,
-ledger `comments_migrations`). The page shows them when the site was built with
+the routes), in tables of their own (`spot_comments`, `spot_comment_reports`). The page shows them when the site was built with
 `VITE_FEATURE_COMMENTS=1`. Reading is public and writing needs a sign-in. A
 member whose `users.role` is `staff` can delete any comment, and sees which
 have been reported, and on which spots, above the comments on every spot page.
@@ -216,26 +188,23 @@ have been reported, and on which spots, above the comments on every spot page.
 With `FEATURE_LOST_FOUND=1` it serves lost and found under `/api/lost-found`
 ([`lostfound/api/router.ts`](../lostfound/api/router.ts) lists the routes), in
 tables of its own (`lost_found_reports`, `lost_found_answers`,
-`lost_found_flags`, ledger `lostfound_migrations`). The page is
+`lost_found_flags`). The page is
 `/lost-and-found`, in a site built with `VITE_FEATURE_LOST_FOUND=1`. Its photos
-go under `lost-found/`, so the bucket key needs that prefix too. An address
+go under `lost-found/`. An address
 somebody gives is sent only to the one person they agreed to share it with, and
 a report is deleted, with the answers to it, when it is taken down or after 180
 days.
 
 With `FEATURE_EVENTS=1` it serves the events on the map under `/api/events`
 ([`events/api/router.ts`](../events/api/router.ts) lists the routes), in tables
-of its own (`events`, `event_going`, `event_flags`, ledger
-`events_migrations`). The maps show them in a site built with
-`VITE_FEATURE_EVENTS=1`. Their pictures go under `events/`, so the bucket key
-needs that prefix too. Nobody is told who added an event or who is going, only
+of its own (`events`, `event_going`, `event_flags`). The maps show them in a site built with
+`VITE_FEATURE_EVENTS=1`. Their pictures go under `events/`. Nobody is told who added an event or who is going, only
 how many, and an event is deleted when it is taken down or 30 days after its
 day.
 
 With `FEATURE_SESSIONS=1` it serves the sessions riders share on the map under
 `/api/sessions` ([`sessions/api/router.ts`](../sessions/api/router.ts) lists the
-routes), in tables of their own (`shared_sessions`, `shared_session_flags`,
-ledger `sessions_migrations`). A rider shares one at `/track` in a site built
+routes), in tables of their own (`shared_sessions`, `shared_session_flags`). A rider shares one at `/track` in a site built
 with `VITE_FEATURE_SESSIONS=1`, and it is on the map for 24 hours, then deleted.
 The watch's file is never sent: the page sends the line with its ends cut off,
 the day, and the distance, time and top speed.
@@ -244,8 +213,7 @@ Photo flow: the browser resizes, calls `POST /uploads`, `PUT`s the bytes to
 the returned URL, then includes `{ key, width, height }` in the listing. The
 API only accepts keys it issued to that user (`market/<userId>/…`). Photos
 dropped from a listing, or belonging to a removed listing, are deleted from
-storage. The bucket's link is signed for the declared type and size and takes
-nothing else. Abandoned uploads that never reach a listing are not yet swept.
+storage. A link is signed for one name and size and takes nothing else. Abandoned uploads that never reach a listing are not yet swept.
 Do not put an expiry rule on the bucket for it: live photos share the prefix,
 so the rule would delete them too.
 
@@ -266,7 +234,7 @@ exception is `users`, which belongs to the whole site.
 - `market_reports` – who reported which listing and why; open until settled.
 - `market_mod_log` – every takedown, dismissal and suspension by the team.
 - `market_seller_stats` – a view: live/sold/total counts, mean rating, count.
-- `market_migrations` – what has been applied.
+- `migrations` – the steps of every section's schema that have been applied.
 
 ## Design
 
@@ -287,7 +255,7 @@ colours mean, the ceilings) are in
 
 - In-app messaging. Contact is by email; the site asks for no phone number.
 - Limits on visitors who are not signed in. Members are limited
-  (`api/src/limits.ts`); put the API behind Railway's or a CDN's rate limiting
-  for the rest.
+  (`api/src/limits.ts`); a rate limiting rule at Cloudflare would do the
+  rest.
 - Email notifications (new enquiry, new review, new report). The team finds
   reports by opening the Reports tab.

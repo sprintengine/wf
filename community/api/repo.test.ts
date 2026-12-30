@@ -1,17 +1,10 @@
 /**
- * One suite, two repos. Everything in `contract` runs against the memory repo
- * always and against Postgres when DATABASE_URL is set (npm run market:db):
- *
- *   DATABASE_URL=postgres://market:market@127.0.0.1:55432/market npm test
- *
- * The Postgres run works in a schema of its own, made by the real migrations
- * and dropped afterwards, so it starts from a fresh database every time and
- * never touches the rows of a development database.
+ * One contract, two stores: the memory repo, and SQLite with the site's own
+ * schema, a fresh database for every test.
  */
-import postgres from "postgres";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { memoryRepo } from "./repo-memory";
-import { pgRepo } from "./repo-pg";
+import { sqliteRepo } from "./repo-sqlite";
 import {
   PhotoKeyTakenError,
   ReplyTargetError,
@@ -25,15 +18,12 @@ import {
 import { SEED_CATEGORIES, SEED_CHANNELS } from "./seed";
 import { LIMITS, type Thread } from "../shared/types";
 import { decodeCursor } from "../shared/validate";
-import {
-  COMMUNITY_LEDGER,
-  COMMUNITY_MIGRATIONS_DIR,
-  migrate,
-  type Db,
-} from "../../market/api/src/db";
+import { migrate, type Db } from "../../market/api/src/db";
+import { freshDb } from "../../market/api/src/db-node";
+import { SCHEMA } from "../../market/api/src/schema";
 import { ID_PATTERN, newId } from "../../market/api/src/ids";
 import { memoryUsersRepo } from "../../site/api/repo-memory";
-import { pgUsersRepo } from "../../site/api/repo-pg";
+import { sqliteUsersRepo } from "../../site/api/repo-sqlite";
 import { userInputSchema } from "../../site/shared/validate";
 
 /** What a suite needs from either backend. The clock moves a second per reading. */
@@ -83,17 +73,24 @@ function memoryBackend(): Backend {
   };
 }
 
-function pgBackend(sql: Db): Backend {
-  let now = makeClock();
-  let repo = pgRepo(sql, () => now());
-  const users = pgUsersRepo(sql);
+async function sqliteBackend(): Promise<Backend & { readonly sql: Db }> {
+  const make = async () => {
+    const sql = await freshDb();
+    const now = makeClock();
+    return { sql, now, repo: sqliteRepo(sql, now) };
+  };
+  let current = await make();
   return {
+    get sql() {
+      return current.sql;
+    },
     get repo() {
-      return repo;
+      return current.repo;
     },
     async addUser(name, role = "member") {
       const id = `dev_${name}`;
-      await users.insertUser({
+      const { sql, now } = current;
+      await sqliteUsersRepo(sql).insertUser({
         id,
         handle: name,
         displayName: name[0].toUpperCase() + name.slice(1),
@@ -103,15 +100,10 @@ function pgBackend(sql: Db): Backend {
       return id;
     },
     async setAutoFollow(id, on) {
-      await sql`update users set auto_follow = ${on} where id = ${id}`;
+      await current.sql`update users set auto_follow = ${on} where id = ${id}`;
     },
     async reset() {
-      await sql`truncate users, community_channel_seen cascade`;
-      await sql`
-        update community_channels
-        set thread_count = 0, follower_count = 0, last_message_at = null`;
-      now = makeClock();
-      repo = pgRepo(sql, () => now());
+      current = await make();
     },
   };
 }
@@ -1633,204 +1625,36 @@ describe("helpers both repos share", () => {
   });
 });
 
-describe("migrate", () => {
-  it("refuses a ledger name that is not a plain identifier, before touching the database", async () => {
-    const untouched = (() => {
-      throw new Error("the database was used");
-    }) as unknown as Db;
-    await expect(
-      migrate(
-        untouched,
-        COMMUNITY_MIGRATIONS_DIR,
-        "community_migrations; drop table users",
-      ),
-    ).rejects.toThrow("Not a ledger table name");
-  });
-});
-
 const memory = memoryBackend();
 contract("memory repo", () => memory);
 
-const url = process.env.DATABASE_URL;
-
-describe.skipIf(!url)("Postgres", () => {
-  const schema = `community_test_${newId()}`;
-  let sql: Db;
-  let backend: Backend;
-  /** Row counts straight after the migrations, before any test has written. */
-  let fresh: Record<string, number>;
-
-  beforeAll(async () => {
-    sql = postgres(url!, {
-      max: 10,
-      onnotice: () => {},
-      connection: { search_path: schema },
-    });
-    await sql`create schema ${sql(schema)}`;
-    await migrate(sql);
-    await migrate(sql, COMMUNITY_MIGRATIONS_DIR, COMMUNITY_LEDGER);
-    fresh = {};
-    for (const table of [
-      "community_categories",
-      "community_channels",
-      "community_tags",
-      "community_threads",
-      "community_messages",
-      "users",
-    ]) {
-      const [row] = await sql<
-        { n: string }[]
-      >`select count(*) as n from ${sql(table)}`;
-      fresh[table] = Number(row.n);
-    }
-    backend = pgBackend(sql);
-  }, 60_000);
-
-  afterAll(async () => {
-    await sql`drop schema ${sql(schema)} cascade`;
-    await sql.end({ timeout: 5 });
-  });
-
-  contract("Postgres repo", () => backend);
+describe("SQLite", async () => {
+  const backend = await sqliteBackend();
+  contract("the repo", () => backend);
 
   describe("the schema", () => {
-    const tables = async () =>
-      (
-        await sql<{ table_name: string }[]>`
-          select table_name from information_schema.tables
-          where table_schema = ${schema} order by table_name`
-      ).map((r) => r.table_name);
-
-    it("keeps a ledger per section, side by side", async () => {
-      expect(await tables()).toEqual(
-        expect.arrayContaining(["market_migrations", "community_migrations"]),
-      );
-      const names = async (ledger: string) =>
-        (
-          await sql<
-            { name: string }[]
-          >`select name from ${sql(ledger)} order by name`
-        ).map((r) => r.name);
-      expect(await names("community_migrations")).toEqual([
-        "0001_init.sql",
-        "0002_notify.sql",
-      ]);
-      expect(await names("market_migrations")).toContain("0003_users.sql");
-      expect(await names("market_migrations")).toContain(
-        "0004_auto_follow.sql",
-      );
+    it("starts with the channels and their tags, and nobody in it", async () => {
+      await backend.reset();
+      const count = async (table: string) => {
+        const [row] = await backend.sql<
+          { n: number }[]
+        >`select count(*) as n from ${backend.sql(table)}`;
+        return row.n;
+      };
+      expect(await count("community_categories")).toBe(4);
+      expect(await count("community_channels")).toBe(10);
+      expect(await count("community_tags")).toBe(39);
+      expect(await count("community_threads")).toBe(0);
+      expect(await count("users")).toBe(0);
     });
 
-    it("runs nothing the second time, on either ledger", async () => {
-      expect(await migrate(sql)).toEqual([]);
-      expect(
-        await migrate(sql, COMMUNITY_MIGRATIONS_DIR, COMMUNITY_LEDGER),
-      ).toEqual([]);
-    });
-
-    it("survives two instances booting together", async () => {
-      const other = `${schema}_boot`;
-      const boot = postgres(url!, {
-        max: 4,
-        onnotice: () => {},
-        connection: { search_path: other },
-      });
-      try {
-        await boot`create schema ${boot(other)}`;
-        await migrate(boot);
-        const ran = await Promise.all([
-          migrate(boot, COMMUNITY_MIGRATIONS_DIR, COMMUNITY_LEDGER),
-          migrate(boot, COMMUNITY_MIGRATIONS_DIR, COMMUNITY_LEDGER),
-        ]);
-        expect(ran.flat()).toEqual(["0001_init.sql", "0002_notify.sql"]);
-      } finally {
-        await boot`drop schema if exists ${boot(other)} cascade`;
-        await boot.end({ timeout: 5 });
-      }
-    });
-
-    it("creates every community table, and only the seed rows", async () => {
-      expect(
-        (await tables()).filter((t) => t.startsWith("community_")),
-      ).toEqual([
-        "community_categories",
-        "community_channel_seen",
-        "community_channels",
-        "community_follows",
-        "community_mentions",
-        "community_message_photos",
-        "community_messages",
-        "community_migrations",
-        "community_mod_log",
-        "community_notifications",
-        "community_reactions",
-        "community_reads",
-        "community_reports",
-        "community_tags",
-        "community_thread_tags",
-        "community_threads",
-      ]);
-      expect(fresh).toEqual({
-        community_categories: 4,
-        community_channels: 10,
-        community_tags: 39,
-        community_threads: 0,
-        community_messages: 0,
-        users: 0,
-      });
-    });
-
-    it("has the indexes the lists, the stream, search and the bell page on", async () => {
-      const rows = await sql<{ indexname: string; indexdef: string }[]>`
-        select indexname, indexdef from pg_indexes where schemaname = ${schema}`;
-      const def = (name: string) =>
-        rows.find((r) => r.indexname === name)?.indexdef ?? `no index ${name}`;
-      expect(def("community_threads_channel")).toContain(
-        "(channel_id, pinned DESC, last_message_at DESC, id)",
-      );
-      expect(def("community_threads_feed")).toContain(
-        "(last_message_at DESC, id)",
-      );
-      expect(def("community_threads_feed")).toContain(
-        "WHERE (status <> 'removed'::text)",
-      );
-      expect(def("community_messages_thread_seq")).toContain("UNIQUE");
-      expect(def("community_messages_thread_seq")).toContain(
-        "(thread_id, seq)",
-      );
-      expect(def("community_threads_search")).toMatch(
-        /USING gin \(to_tsvector\(.*title/,
-      );
-      expect(def("community_messages_search")).toMatch(
-        /USING gin \(to_tsvector\(.*body/,
-      );
-      expect(def("community_notifications_user")).toContain(
-        "(user_id, read_at, created_at DESC)",
-      );
-      // 0002 narrowed it: only replies fold per thread, and reactions per message.
-      expect(def("community_notifications_unread")).toContain("UNIQUE");
-      expect(def("community_notifications_unread")).toContain(
-        "(user_id, thread_id)",
-      );
-      expect(def("community_notifications_unread")).toMatch(
-        /WHERE \(\(read_at IS NULL\) AND \(kind = 'reply'::text\)\)/,
-      );
-      expect(def("community_notifications_unread_reaction")).toContain(
-        "UNIQUE",
-      );
-      expect(def("community_notifications_unread_reaction")).toContain(
-        "(user_id, message_id)",
-      );
-      expect(def("community_notifications_unread_reaction")).toMatch(
-        /WHERE \(\(read_at IS NULL\) AND \(kind = 'reaction'::text\)\)/,
-      );
-      expect(def("community_notifications_list")).toContain(
-        "(user_id, updated_at DESC, id)",
-      );
+    it("runs nothing the second time", async () => {
+      expect(await migrate(backend.sql, SCHEMA)).toEqual([]);
     });
 
     it("writes the notification rows in the message's transaction: a failure leaves neither", async () => {
       await backend.reset();
+      const { sql } = backend;
       const aoife = await backend.addUser("aoife");
       const cian = await backend.addUser("cian");
       const wings = SEED_CHANNELS.find((c) => c.slug === "wings")!;
@@ -1852,7 +1676,7 @@ describe.skipIf(!url)("Postgres", () => {
       const threadId = newId();
       const counts = async () => {
         const [row] = await sql<
-          { messages: string; threads: string; rows: string; follows: string }[]
+          { messages: number; threads: number; rows: number; follows: number }[]
         >`
           select (select count(*) from community_messages) as messages,
                  (select count(*) from community_threads) as threads,
@@ -1863,9 +1687,9 @@ describe.skipIf(!url)("Postgres", () => {
       const before = await counts();
 
       // Every new notification row is refused; the ones already there stand.
-      await sql`
-        alter table community_notifications
-        add constraint refuse_all check (false) not valid`;
+      sql.script(`
+        create trigger refuse_all before insert on community_notifications
+        begin select raise(abort, 'refused'); end`);
       try {
         await expect(
           backend.repo.createMessage({
@@ -1877,7 +1701,7 @@ describe.skipIf(!url)("Postgres", () => {
             photos: [],
             mentionIds: [],
           }),
-        ).rejects.toMatchObject({ code: "23514" });
+        ).rejects.toThrow("refused");
         await expect(
           backend.repo.createThread({
             id: threadId,
@@ -1892,9 +1716,9 @@ describe.skipIf(!url)("Postgres", () => {
             photos: [],
             mentionIds: [],
           }),
-        ).rejects.toMatchObject({ code: "23514" });
+        ).rejects.toThrow("refused");
       } finally {
-        await sql`alter table community_notifications drop constraint refuse_all`;
+        sql.script("drop trigger refuse_all");
       }
 
       expect(await counts()).toEqual(before);
@@ -1922,11 +1746,11 @@ describe.skipIf(!url)("Postgres", () => {
       expect(await backend.repo.countNotifications(aoife)).toBe(1);
     });
 
-    // The users row is the site's, but its only Postgres run is this one.
+    // The users row is the site's, but its only SQLite run is this one.
     it("keeps autoFollow through a PUT /api/me that leaves it out", async () => {
       await backend.reset();
       const aoife = await backend.addUser("aoife");
-      const users = pgUsersRepo(sql);
+      const users = sqliteUsersRepo(backend.sql);
       expect((await users.getUser(aoife))!.autoFollow).toBe(true);
       const put = (input: object) =>
         users.updateUser(
@@ -1941,7 +1765,7 @@ describe.skipIf(!url)("Postgres", () => {
 
     it("finds a member by handle, for a profile's URL", async () => {
       await backend.reset();
-      const users = pgUsersRepo(sql);
+      const users = sqliteUsersRepo(backend.sql);
       const aoife = await backend.addUser("aoife");
       const found = await users.getUserByHandle(
         (await users.getUser(aoife))!.handle,
@@ -1952,7 +1776,7 @@ describe.skipIf(!url)("Postgres", () => {
 
     it("counts the users, for the member count in /meta", async () => {
       await backend.reset();
-      const users = pgUsersRepo(sql);
+      const users = sqliteUsersRepo(backend.sql);
       expect(await users.countUsers()).toBe(0);
       await backend.addUser("aoife");
       await backend.addUser("cian");
@@ -1963,6 +1787,7 @@ describe.skipIf(!url)("Postgres", () => {
     // this run can reach it.
     it("takes an archived channel out of the rail and the feed, and still resolves it", async () => {
       await backend.reset();
+      const { sql } = backend;
       const aoife = await backend.addUser("aoife");
       const id = (slug: string) =>
         SEED_CHANNELS.find((c) => c.slug === slug)!.id;
@@ -2011,6 +1836,7 @@ describe.skipIf(!url)("Postgres", () => {
 
     it("holds its vocabularies and uniqueness in the database itself", async () => {
       await backend.reset();
+      const { sql } = backend;
       const aoife = await backend.addUser("aoife");
       const wings = SEED_CHANNELS.find((c) => c.slug === "wings")!;
       const thread = await backend.repo.createThread({
@@ -2026,10 +1852,8 @@ describe.skipIf(!url)("Postgres", () => {
         photos: [],
         mentionIds: [],
       });
-      const refused = (query: Promise<unknown>) =>
-        expect(query).rejects.toMatchObject({
-          code: expect.stringMatching(/^23/),
-        });
+      const refused = (query: PromiseLike<unknown>) =>
+        expect(Promise.resolve(query)).rejects.toThrow(/constraint failed/);
 
       await refused(
         sql`update community_threads set status = 'archived' where id = ${thread.id}`,
@@ -2058,7 +1882,7 @@ describe.skipIf(!url)("Postgres", () => {
         values (${newId()}, ${aoife}, 'reply', ${thread.id})`;
       await notify();
       await refused(notify());
-      await sql`update community_notifications set read_at = now()`;
+      await sql`update community_notifications set read_at = ${new Date()}`;
       await notify();
     });
   });

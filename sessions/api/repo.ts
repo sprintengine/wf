@@ -1,7 +1,6 @@
 /**
- * The persistence seam for riders' sessions: `repo-pg.ts` on Postgres,
- * `repo-memory.ts` on plain maps for tests and for running the API with no
- * database. What is deleted is gone, not kept.
+ * The persistence seam for riders' sessions: `repo-sqlite.ts` on the
+ * site's database, `repo-memory.ts` on plain maps for tests. What is deleted is gone, not kept.
  */
 import type {
   Board,

@@ -1,24 +1,19 @@
 /**
- * Where photos live. The client always uploads directly to `uploadUrl` with a
- * PUT, so the API never proxies image bytes. Two drivers:
- *
- * - s3:    any S3-compatible bucket (AWS S3, Cloudflare R2, Railway buckets).
- *          A presigned PUT, and a public base URL for reads.
- * - local: a directory on the API host, for development and for a single
- *          Railway service with a volume. The API signs its own upload URLs.
+ * Where people's pictures live: an R2 bucket in production (../cloudflare),
+ * a directory in development (storage-node.ts). The browser asks for a link,
+ * PUTs the picture to it and names the key in what it posts next. Both the
+ * link and the picture are on the API's own address, so the bucket stays
+ * private and needs no keys and no rules of its own.
  */
-import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
-import { mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
-import { dirname, resolve, sep } from "node:path";
-import {
-  DeleteObjectCommand,
-  PutObjectCommand,
-  S3Client,
-} from "@aws-sdk/client-s3";
-import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
-import type { Config } from "./env.js";
+import { createHmac, timingSafeEqual } from "node:crypto";
+import { Hono } from "hono";
+import { bodyLimit } from "hono/body-limit";
+import { LIMITS, type PresignResponse } from "../../shared/types.js";
+import { fail } from "./errors.js";
 import { newId } from "./ids.js";
-import type { PresignResponse } from "../../shared/types.js";
+
+/** A picture's bytes, all at once or as they come. */
+export type FileBody = Uint8Array<ArrayBuffer> | ReadableStream<Uint8Array>;
 
 export interface Storage {
   /**
@@ -34,14 +29,26 @@ export interface Storage {
     byteLength: number,
   ): Promise<PresignResponse>;
   delete(key: string): Promise<void>;
-  /** The local driver serves and accepts uploads itself; s3 has no routes. */
-  local?: LocalHandlers;
+  /** The pictures themselves, coming and going under UPLOADS_PATH. A test's stand-in has none. */
+  uploads?: Uploads;
 }
 
-export interface LocalHandlers {
-  verify(key: string, expires: string, signature: string): boolean;
-  write(key: string, body: Uint8Array): Promise<void>;
-  read(key: string): Promise<{ body: Buffer; contentType: string } | null>;
+export interface Uploads {
+  /** Whether these are the query and the size of a link this API gave out. */
+  allows(key: string, query: URLSearchParams, byteLength: number): boolean;
+  write(key: string, body: Uint8Array<ArrayBuffer>): Promise<void>;
+  read(key: string): Promise<{ body: FileBody; contentType: string } | null>;
+}
+
+/** Where the bytes go. */
+export interface FileStore {
+  write(
+    key: string,
+    body: Uint8Array<ArrayBuffer>,
+    contentType: string,
+  ): Promise<void>;
+  read(key: string): Promise<FileBody | null>;
+  delete(key: string): Promise<void>;
 }
 
 const EXT: Record<string, string> = {
@@ -52,6 +59,8 @@ const EXT: Record<string, string> = {
 const TYPE_BY_EXT: Record<string, string> = Object.fromEntries(
   Object.entries(EXT).map(([type, ext]) => [ext, type]),
 );
+const typeOf = (key: string) =>
+  TYPE_BY_EXT[key.slice(key.lastIndexOf(".") + 1)];
 
 const KEY_PATTERN =
   /^[a-z0-9-]+\/[A-Za-z0-9_-]+\/[0-9a-z]{16}\.(jpg|png|webp)$/;
@@ -65,126 +74,97 @@ export function keyBelongsTo(
   return KEY_PATTERN.test(key) && key.startsWith(`${prefix}/${userId}/`);
 }
 
-function makeKey(prefix: string, userId: string, contentType: string): string {
-  const ext = EXT[contentType];
-  if (!ext) throw new Error(`Unsupported content type ${contentType}`);
-  return `${prefix}/${userId}/${newId()}.${ext}`;
-}
+export const UPLOADS_PATH = "/api/market/uploads";
+const LINK_MS = 5 * 60 * 1000;
 
-export function s3Storage(config: Config["storage"]): Storage {
-  const { bucket, region, endpoint, publicBaseUrl, forcePathStyle } = config.s3;
-  if (!bucket) throw new Error("MARKET_S3_BUCKET is required for s3 storage");
-  const client = new S3Client({
-    region,
-    endpoint: endpoint ?? undefined,
-    forcePathStyle,
-  });
-  const base =
-    publicBaseUrl ??
-    (endpoint
-      ? `${endpoint.replace(/\/$/, "")}/${bucket}`
-      : `https://${bucket}.s3.${region}.amazonaws.com`);
+export function createStorage(
+  files: FileStore,
+  options: { publicUrl: string; photoPrefix: string; uploadSecret: string },
+): Storage & { uploads: Uploads } {
+  const sign = (key: string, bytes: string, expires: string) =>
+    createHmac("sha256", options.uploadSecret)
+      .update(`${key}\n${bytes}\n${expires}`)
+      .digest("hex");
+  const publicUrl = (key: string) =>
+    `${options.publicUrl}${UPLOADS_PATH}/${key}`;
   return {
-    keyFor: (userId, contentType, prefix = config.prefix) =>
-      makeKey(prefix, userId, contentType),
-    publicUrl: (key) => `${base}/${key}`,
+    keyFor(userId, contentType, prefix = options.photoPrefix) {
+      const ext = EXT[contentType];
+      if (!ext) throw new Error(`Unsupported content type ${contentType}`);
+      return `${prefix}/${userId}/${newId()}.${ext}`;
+    },
+    publicUrl,
     async presign(key, contentType, byteLength) {
-      const uploadUrl = await getSignedUrl(
-        client,
-        new PutObjectCommand({
-          Bucket: bucket,
-          Key: key,
-          ContentType: contentType,
-          ContentLength: byteLength,
-        }),
-        // Both are signed, so the bucket refuses a page posing as a photo and
-        // a file larger than the one that was declared.
-        {
-          expiresIn: 300,
-          signableHeaders: new Set(["host", "content-type", "content-length"]),
-        },
-      );
-      return {
-        key,
-        uploadUrl,
-        method: "PUT",
-        headers: { "Content-Type": contentType },
-        publicUrl: `${base}/${key}`,
-      };
-    },
-    async delete(key) {
-      await client.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
-    },
-  };
-}
-
-export function localStorage(
-  config: Config["storage"],
-  publicUrl: string,
-): Storage {
-  const root = resolve(config.local.dir);
-  const secret = config.local.secret || randomBytes(32).toString("hex");
-  const sign = (key: string, expires: string) =>
-    createHmac("sha256", secret).update(`${key}\n${expires}`).digest("hex");
-  const pathFor = (key: string) => {
-    const full = resolve(root, key);
-    if (!full.startsWith(root + sep))
-      throw new Error("Key escapes the upload directory");
-    return full;
-  };
-  const url = (key: string) => `${publicUrl}/api/market/uploads/${key}`;
-  return {
-    keyFor: (userId, contentType, prefix = config.prefix) =>
-      makeKey(prefix, userId, contentType),
-    publicUrl: url,
-    async presign(key, contentType) {
-      const expires = String(Date.now() + 5 * 60 * 1000);
+      const bytes = String(byteLength);
+      const expires = String(Date.now() + LINK_MS);
       const query = new URLSearchParams({
+        bytes,
         expires,
-        signature: sign(key, expires),
+        signature: sign(key, bytes, expires),
       });
       return {
         key,
-        uploadUrl: `${url(key)}?${query}`,
+        uploadUrl: `${publicUrl(key)}?${query}`,
         method: "PUT",
         headers: { "Content-Type": contentType },
-        publicUrl: url(key),
+        publicUrl: publicUrl(key),
       };
     },
-    async delete(key) {
-      await rm(pathFor(key), { force: true });
-    },
-    local: {
-      verify(key, expires, signature) {
-        if (!KEY_PATTERN.test(key)) return false;
-        if (!/^\d+$/.test(expires) || Number(expires) < Date.now())
+    delete: (key) => files.delete(key),
+    uploads: {
+      allows(key, query, byteLength) {
+        const bytes = query.get("bytes") ?? "";
+        const expires = query.get("expires") ?? "";
+        if (!KEY_PATTERN.test(key) || !/^\d+$/.test(expires)) return false;
+        if (Number(expires) < Date.now() || bytes !== String(byteLength))
           return false;
-        const expected = Buffer.from(sign(key, expires));
-        const given = Buffer.from(signature);
+        const expected = Buffer.from(sign(key, bytes, expires));
+        const given = Buffer.from(query.get("signature") ?? "");
         return (
           expected.length === given.length && timingSafeEqual(expected, given)
         );
       },
-      async write(key, body) {
-        const path = pathFor(key);
-        await mkdir(dirname(path), { recursive: true });
-        await writeFile(path, body);
-      },
+      write: (key, body) => files.write(key, body, typeOf(key)),
       async read(key) {
         if (!KEY_PATTERN.test(key)) return null;
-        const path = pathFor(key);
-        try {
-          const info = await stat(path);
-          if (!info.isFile()) return null;
-          const ext = key.slice(key.lastIndexOf(".") + 1);
-          return {
-            body: await readFile(path),
-            contentType: TYPE_BY_EXT[ext] ?? "application/octet-stream",
-          };
-        } catch {
-          return null;
-        }
+        const body = await files.read(key);
+        return body === null ? null : { body, contentType: typeOf(key) };
       },
     },
   };
+}
+
+/** The pictures themselves, under UPLOADS_PATH. A link is its own permission. */
+export function createUploadsRouter(uploads: Uploads) {
+  const r = new Hono();
+  const keyOf = (path: string) => {
+    try {
+      return decodeURIComponent(path.slice(UPLOADS_PATH.length + 1));
+    } catch {
+      return "";
+    }
+  };
+
+  r.put("/*", bodyLimit({ maxSize: LIMITS.photoBytesMax }), async (c) => {
+    const key = keyOf(c.req.path);
+    const body = new Uint8Array(await c.req.arrayBuffer());
+    if (!uploads.allows(key, new URL(c.req.url).searchParams, body.byteLength))
+      fail(403, "forbidden", "This upload link is invalid or has expired.");
+    await uploads.write(key, body);
+    return c.body(null, 204);
+  });
+
+  r.get("/*", async (c) => {
+    const file = await uploads.read(keyOf(c.req.path));
+    if (!file) return c.notFound();
+    return new Response(file.body, {
+      headers: {
+        "Content-Type": file.contentType,
+        // Whatever was sent under this name, it is a picture and nothing else.
+        "X-Content-Type-Options": "nosniff",
+        "Cache-Control": "public, max-age=31536000, immutable",
+      },
+    });
+  });
+  return r;
 }

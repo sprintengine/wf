@@ -26,7 +26,8 @@ import { createApp } from "../../market/api/src/app";
 import { devVerifier } from "../../market/api/src/auth";
 import { ID_PATTERN } from "../../market/api/src/ids";
 import { memoryRepo as memoryMarketRepo } from "../../market/api/src/repo-memory";
-import { localStorage, type Storage } from "../../market/api/src/storage";
+import { createStorage, type Storage } from "../../market/api/src/storage";
+import { dirFiles } from "../../market/api/src/storage-node";
 import { devIdentity } from "../../site/api/identity";
 import { memoryUsersRepo } from "../../site/api/repo-memory";
 
@@ -1191,26 +1192,16 @@ describe("community API: photos", () => {
     const dir = await mkdtemp(join(tmpdir(), "community-uploads-"));
     try {
       const { app, call, startThread } = harness(
-        localStorage(
-          {
-            mode: "local",
-            prefix: "market",
-            s3: {
-              bucket: null,
-              region: "auto",
-              endpoint: null,
-              publicBaseUrl: null,
-              forcePathStyle: false,
-            },
-            local: { dir, secret: "test-secret" },
-          },
-          "http://api.test",
-        ),
+        createStorage(dirFiles(dir), {
+          publicUrl: "http://api.test",
+          photoPrefix: "market",
+          uploadSecret: "test-secret",
+        }),
       );
       const signed = await presign(call, "aoife");
       expect(signed.key).toMatch(/^community\/dev_aoife\/[0-9a-z]{16}\.jpg$/);
 
-      const bytes = new Uint8Array([0xff, 0xd8, 0xff, 0xe0]);
+      const bytes = new Uint8Array(2048).fill(0xff);
       const path = (url: string) => url.replace("http://api.test", "");
       const put = await app.request(path(signed.uploadUrl), {
         method: "PUT",
@@ -2596,7 +2587,7 @@ describe("community API: what staff can do", () => {
       (await call("GET", `/threads/${thread.id}/messages`)).body.items[1],
     ).toMatchObject({ status: "visible", body: "Mine to remove, not yours." });
     expect(users.peek("dev_brian")!.suspendedUntil).toBeNull();
-    // The role is only ever written by hand: a profile that asks for it is a profile, and no more.
+    // The role is only ever SITE_STAFF's to give: a profile that asks for it is a profile, and no more.
     const me = await app.request("/api/me", {
       method: "PUT",
       headers: {

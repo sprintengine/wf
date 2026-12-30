@@ -1,6 +1,5 @@
 /**
- * The alerts store in memory: development with MARKET_DB=memory, and the
- * tests. Same contract as repo-pg.ts (repo.test.ts runs both).
+ * The alerts store in memory, for the tests. Same contract as repo-sqlite.ts (repo.test.ts runs both).
  */
 import {
   DEVICE_TTL_DAYS,

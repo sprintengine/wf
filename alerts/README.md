@@ -24,7 +24,7 @@ alerts/
     evaluate.ts    the evaluator, the delivery, receipts, announcements
     forecast.ts    the published blend, rated per rider
     push.ts        Expo's push service
-    repo*.ts       memory and Postgres stores
+    repo*.ts       memory and SQLite stores
     migrations/    plain SQL, ledger alerts_migrations
 mobile/src/features/alerts/   the app's side (sync, permission, preview)
 ```
@@ -83,10 +83,9 @@ word on the same window replaces it, and a window that disappears before 07:00
 is withdrawn without a word. A window that would only be delivered once it is
 over is not sent.
 
-**The evaluator** runs in the API process every 15 minutes where
-`ALERTS_EVALUATE=1`, holding a Postgres advisory lock so that of several
-instances one evaluates at a time; the outbox is claimed with
-`FOR UPDATE SKIP LOCKED`, so a message is sent once even so. It reads the
+**The evaluator** runs in the API every 15 minutes where `ALERTS_EVALUATE=1`,
+one pass at a time (`market/api/cloudflare/worker.ts` has the clock). It reads
+the
 blend's pointer and only does work when the run has changed or a device or
 its rules have. Messages go to Expo's push service in batches of 100
 (`EXPO_ACCESS_TOKEN` sent if set); a failed send is retried five minutes later,
@@ -98,15 +97,13 @@ ticket or receipt clears that phone's token.
 | Variable              | Where       | What                                                                                     |
 | --------------------- | ----------- | ---------------------------------------------------------------------------------------- |
 | `FEATURE_ALERTS`      | API         | `1` serves `/api/alerts`; otherwise it answers 404 `off`                                 |
-| `ALERTS_EVALUATE`     | API         | `1` on the instance(s) that evaluate and send; others only store devices and rules      |
+| `ALERTS_EVALUATE`     | API         | `1` evaluates and sends; otherwise devices and rules are only stored                    |
 | `ALERTS_ADMIN_TOKEN`  | API, CI     | bearer token for `POST /api/alerts/announce`, 24 characters or more; unset, it answers 503 |
 | `EXPO_ACCESS_TOKEN`   | API         | Expo access token, required once "enhanced push security" is on for the project         |
 | `FORECAST_BASE_URL`   | API         | where `weather/blend.json` is read: the data host, `https://data.wingfoil.ie/`           |
 | `EAS_PROJECT_ID`      | app build   | push tokens need it (app.config.ts → `extra.eas.projectId`); without it the app says push is not available on that build |
 
-With `MARKET_DB=memory` everything is kept in memory (development and tests).
-With Postgres the migrations in `api/migrations/` run at boot, under their own
-ledger `alerts_migrations`.
+The tables are in `api/schema.ts`, and made when the API starts.
 
 ## The API
 
@@ -213,6 +210,5 @@ sent) and the 180 days run out.
 
 `npm test` at the root runs `alerts/**/*.test.ts`: the matcher (DST, the night,
 merging, dedupe), the copy, the evaluator end to end on a synthetic blend, the
-router, and the store contract — against Postgres too when `DATABASE_URL` is
-set, in a schema of its own. The app's side is in
+router, and the store contract, in memory and on SQLite. The app's side is in
 `mobile/src/features/alerts/alertsLogic.test.ts` (`npm test` in `mobile/`).

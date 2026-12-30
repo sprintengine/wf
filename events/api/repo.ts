@@ -1,6 +1,6 @@
 /**
- * The persistence seam for events: `repo-pg.ts` on Postgres, `repo-memory.ts`
- * on plain maps for tests and for running the API with no database. What is
+ * The persistence seam for events: `repo-sqlite.ts` on the site's
+ * database, `repo-memory.ts` on plain maps for tests. What is
  * taken down is deleted, not kept.
  */
 import type { EventInput } from "../shared/types.js";

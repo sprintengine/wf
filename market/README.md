@@ -223,6 +223,15 @@ somebody gives is sent only to the one person they agreed to share it with, and
 a report is deleted, with the answers to it, when it is taken down or after 180
 days.
 
+With `FEATURE_EVENTS=1` it serves the events on the map under `/api/events`
+([`events/api/router.ts`](../events/api/router.ts) lists the routes), in tables
+of its own (`events`, `event_going`, `event_flags`, ledger
+`events_migrations`). The maps show them in a site built with
+`VITE_FEATURE_EVENTS=1`. Their pictures go under `events/`, so the bucket key
+needs that prefix too. Nobody is told who added an event or who is going, only
+how many, and an event is deleted when it is taken down or 30 days after its
+day.
+
 With `FEATURE_SESSIONS=1` it serves the sessions riders share on the map under
 `/api/sessions` ([`sessions/api/router.ts`](../sessions/api/router.ts) lists the
 routes), in tables of their own (`shared_sessions`, `shared_session_flags`,

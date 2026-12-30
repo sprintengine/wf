@@ -15,7 +15,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { setMapItems } from "../force5/src/mapItems";
+import { onItemPressed, setMapItems } from "../force5/src/mapItems";
 import { SESSION_PARAM, tidySearch } from "../force5/src/siteNav";
 import type { SharedSession } from "../sessions/shared/types";
 import { sessionLine } from "../sessions/shared/words";
@@ -121,6 +121,11 @@ export default function SharedSessions({
     );
   }, [there, press]);
   useEffect(() => () => setMapItems("sessions", []), []);
+  // One card at a time: an event's opens where this one stands.
+  useEffect(
+    () => onItemPressed((source) => source !== "sessions" && close()),
+    [close],
+  );
 
   if (!open && !gone) return null;
   return (

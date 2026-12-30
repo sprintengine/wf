@@ -71,6 +71,23 @@ export function setMapItems(source: string, items: readonly MapItem[]): void {
 
 export const mapItems = () => all;
 
+const pressed = new Set<(source: string) => void>();
+
+/** An item pressed, on the map or in a list: its source opens it. */
+export function pressItem(item: PlacedItem): void {
+  item.onPress(item.id);
+  for (const listener of [...pressed]) listener(item.source);
+}
+
+/**
+ * Told the source of each item pressed, so that what one source has open
+ * closes for another's; the answer stops it.
+ */
+export function onItemPressed(listener: (source: string) => void): () => void {
+  pressed.add(listener);
+  return () => void pressed.delete(listener);
+}
+
 /** Told whenever the items change; the answer stops it. */
 export function onMapItems(listener: () => void): () => void {
   listeners.add(listener);

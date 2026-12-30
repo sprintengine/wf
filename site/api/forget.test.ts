@@ -12,6 +12,8 @@ import {
   COMMENTS_MIGRATIONS_DIR,
   COMMUNITY_LEDGER,
   COMMUNITY_MIGRATIONS_DIR,
+  EVENTS_LEDGER,
+  EVENTS_MIGRATIONS_DIR,
   LOST_FOUND_LEDGER,
   LOST_FOUND_MIGRATIONS_DIR,
   SESSIONS_LEDGER,
@@ -25,6 +27,9 @@ import { memoryRepo as memoryCommunityRepo } from "../../community/api/repo-memo
 import { pgRepo as pgCommunityRepo } from "../../community/api/repo-pg";
 import { memoryCommentsRepo } from "../../comments/api/repo-memory";
 import { pgCommentsRepo } from "../../comments/api/repo-pg";
+import type { EventsRepo } from "../../events/api/repo";
+import { memoryEventsRepo } from "../../events/api/repo-memory";
+import { pgEventsRepo } from "../../events/api/repo-pg";
 import type { LostFoundRepo } from "../../lostfound/api/repo";
 import { memoryLostFoundRepo } from "../../lostfound/api/repo-memory";
 import { pgLostFoundRepo } from "../../lostfound/api/repo-pg";
@@ -44,6 +49,7 @@ interface Backend extends Pick<AppDeps, "repo" | "community" | "comments"> {
   /** The words of a spot comment in the store, a removed one's too. */
   storedComment(id: string): Promise<string | null>;
   lostFound: LostFoundRepo;
+  events: EventsRepo;
   sessions: SessionsRepo;
 }
 
@@ -76,6 +82,7 @@ function contract(name: string, make: () => Promise<Backend>) {
       const app = createApp({
         ...backend,
         lostFound: { repo: backend.lostFound },
+        events: { repo: backend.events },
         sessions: { repo: backend.sessions },
         people: {
           users: backend.users,
@@ -232,6 +239,20 @@ function contract(name: string, make: () => Promise<Backend>) {
         3,
       );
       expect(await backend.sessions.list(longAgo, 9)).toHaveLength(1);
+      const eventKey = `events/dev_aoife/${newId()}.jpg`;
+      await backend.events.add({
+        id: newId(),
+        kind: "cleanup",
+        title: "Beach clean",
+        spotId: "keel",
+        day: "2026-10-18",
+        from: "10:00",
+        to: "12:00",
+        by: null,
+        details: "",
+        photoKey: eventKey,
+        authorId: "dev_aoife",
+      });
       const followers = async () =>
         (await call("GET", "/community/channels")).body.channels.find(
           (c: { slug: string }) => c.slug === "wings",
@@ -245,10 +266,19 @@ function contract(name: string, make: () => Promise<Backend>) {
       expect((await call("DELETE", "/me", "aoife")).status).toBe(204);
 
       expect(identities).toEqual(["dev_aoife"]);
-      expect(photos.sort()).toEqual([messageKey, listingKey, foundKey].sort());
+      expect(photos.sort()).toEqual(
+        [messageKey, listingKey, foundKey, eventKey].sort(),
+      );
       expect(await members()).toBe(before - 1);
       expect(await followers()).toBe(0);
       expect(await backend.lostFound.byAuthor("dev_aoife")).toEqual([]);
+      expect(
+        await backend.events.list({
+          from: "2026-10-18",
+          to: "2026-10-18",
+          limit: 9,
+        }),
+      ).toEqual([]);
       expect(await backend.sessions.list(longAgo, 9)).toEqual([]);
       expect((await call("GET", "/community/members/aoife-k")).status).toBe(
         404,
@@ -381,6 +411,7 @@ contract("memory repos", async () => {
     repo: memoryRepo(users),
     community: memoryCommunityRepo(users),
     lostFound: memoryLostFoundRepo(users),
+    events: memoryEventsRepo(users),
     sessions: memorySessionsRepo(users),
   };
 });
@@ -407,6 +438,7 @@ describe.skipIf(!url)("on Postgres", () => {
     await migrate(sql, COMMUNITY_MIGRATIONS_DIR, COMMUNITY_LEDGER);
     await migrate(sql, COMMENTS_MIGRATIONS_DIR, COMMENTS_LEDGER);
     await migrate(sql, LOST_FOUND_MIGRATIONS_DIR, LOST_FOUND_LEDGER);
+    await migrate(sql, EVENTS_MIGRATIONS_DIR, EVENTS_LEDGER);
     await migrate(sql, SESSIONS_MIGRATIONS_DIR, SESSIONS_LEDGER);
     return {
       comments: { repo: pgCommentsRepo(sql), limiter: { take: () => {} } },
@@ -420,6 +452,7 @@ describe.skipIf(!url)("on Postgres", () => {
       repo: pgRepo(sql),
       community: pgCommunityRepo(sql),
       lostFound: pgLostFoundRepo(sql),
+      events: pgEventsRepo(sql),
       sessions: pgSessionsRepo(sql),
     };
   });

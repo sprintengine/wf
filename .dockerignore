@@ -46,6 +46,8 @@ market/api/dist
 !comments/**
 # Lost and found (lostfound/api, lostfound/shared).
 !lostfound/**
+# Events on the map (events/api, events/shared).
+!events/**
 # The sessions shared on the map (sessions/api, sessions/shared).
 !sessions/**
 !ai/**

@@ -2455,3 +2455,17 @@ is drawn until then.
   is no setting that shares every session.
 - **It carries the day and never the hour,** so nobody can tell when a rider is
   away from home.
+
+**2026-12-30 — An event is its picture, or its brand's name, at the spot.** The
+owner asked for events on the map for the day being viewed, as a circle with an
+uploaded picture or a brand name, with a far more subdued pulse than a first
+try had. An event stands on its own day, and at the hours it is on its ring is
+pink and glows slowly. What was lost or found in the last 14 days stands on the
+map the same way.
+
+- **One round button on either map** (the calendar) shows or hides them and adds
+  one. The full chart's sheet has the same switches under "Show on the map".
+- **Nobody is named.** A card says the brand or club and how many are going,
+  never who.
+- **One card at a time.** An event's and a session's open in the same place, so
+  opening one closes the other.

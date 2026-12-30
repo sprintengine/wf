@@ -7,15 +7,8 @@ import type {
   ReportInput,
   ReportsPage,
 } from "../../../lostfound/shared/types";
-import { request, sendBytes, type ApiSettings } from "../../../shared/web/http";
-import { resizeImage } from "../../../shared/web/images";
-
-interface UploadSlot {
-  key: string;
-  uploadUrl: string;
-  method: string;
-  headers: Record<string, string>;
-}
+import { request, type ApiSettings } from "../../../shared/web/http";
+import { uploadPhoto } from "../../../shared/web/uploadPhoto";
 
 export function lostFoundApi(getToken: () => Promise<string | null>) {
   const settings: ApiSettings = {
@@ -52,20 +45,8 @@ export function lostFoundApi(getToken: () => Promise<string | null>) {
     no: (id: string) => ask<void>("POST", `/answers/${id}/no`),
     flag: (id: string) => ask<void>("POST", `/${id}/flag`),
     keep: (id: string) => ask<void>("DELETE", `/${id}/flags`),
-    /** Shrinks the photo, uploads it, and answers the key a report names it by. */
-    async photo(file: File): Promise<{ key: string; preview: string }> {
-      const { blob } = await resizeImage(file);
-      const slot = await ask<UploadSlot>("POST", "/uploads", {
-        contentType: blob.type,
-        byteLength: blob.size,
-      });
-      await sendBytes(slot, blob, "The photo upload failed. Try again.");
-      return { key: slot.key, preview: URL.createObjectURL(blob) };
-    },
+    photo: (file: File) => uploadPhoto(ask, file),
   };
 }
 
 export type LostFoundApi = ReturnType<typeof lostFoundApi>;
-
-export const said = (reason: unknown) =>
-  reason instanceof Error ? reason.message : "That did not work. Try again.";

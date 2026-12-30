@@ -261,6 +261,18 @@ describe("lost and found", () => {
   });
 });
 
+describe("events on the map", () => {
+  it("cost the map a button: the card, the form and the sign-in are in others", () => {
+    const map = [...staticGraph("src/App.tsx")];
+    expect(map).toContain("src/EventsMenu.tsx");
+    for (const later of ["MapEvents.tsx", "EventCard.tsx", "AddEvent.tsx"])
+      expect(map).not.toContain(`src/${later}`);
+    expect([...staticGraph("src/MapEvents.tsx")]).not.toContain(
+      "@clerk/clerk-react",
+    );
+  });
+});
+
 describe("sharing a session", () => {
   it("brings neither the sign-in nor the API's code to its page or the map", () => {
     for (const entry of [

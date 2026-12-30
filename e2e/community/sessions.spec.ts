@@ -79,7 +79,11 @@ test("a rider shares a session, everyone sees it, and its rider takes it down", 
     .getByRole("link", { name: "See it on the map" })
     .getAttribute("href");
 
-  // Signed out, from the link.
+  // Signed out, from the link. What another spec lost at the same beach stays
+  // off this map.
+  await page.route(/\/api\/lost-found\/map/, (route) =>
+    route.fulfill({ json: { reports: [] } }),
+  );
   await page.goto(href!);
   await expect(card(page)).toContainText("aoife", SLOW);
   await expect(card(page)).toContainText("Near Dollymount, Sun 13 Sept");

@@ -6,6 +6,8 @@ import {
   ALERTS_MIGRATIONS_DIR,
   COMMENTS_LEDGER,
   COMMENTS_MIGRATIONS_DIR,
+  EVENTS_LEDGER,
+  EVENTS_MIGRATIONS_DIR,
   LOST_FOUND_LEDGER,
   LOST_FOUND_MIGRATIONS_DIR,
   SESSIONS_LEDGER,
@@ -49,6 +51,9 @@ import type { SessionsRepo } from "../../../sessions/api/repo.js";
 import { memorySessionsRepo } from "../../../sessions/api/repo-memory.js";
 import { pgSessionsRepo } from "../../../sessions/api/repo-pg.js";
 import { sweepSessions } from "../../../sessions/api/router.js";
+import type { EventsRepo } from "../../../events/api/repo.js";
+import { memoryEventsRepo } from "../../../events/api/repo-memory.js";
+import { pgEventsRepo } from "../../../events/api/repo-pg.js";
 import { memoryHub, pgHub } from "../../../community/api/hub.js";
 import { memoryRepo as memoryCommunityRepo } from "../../../community/api/repo-memory.js";
 import { pgRepo as pgCommunityRepo } from "../../../community/api/repo-pg.js";
@@ -70,6 +75,7 @@ async function main() {
   let riders: RidersRepo;
   let comments: CommentsRepo;
   let lostFound: LostFoundRepo;
+  let events: EventsRepo;
   let sessions: SessionsRepo;
   let alertsRepo: AlertsRepo;
   let alertsLock: <T>(work: () => Promise<T>) => Promise<T | null>;
@@ -111,6 +117,10 @@ async function main() {
     if (ranLostFound.length)
       console.log(`lostfound: applied migrations ${ranLostFound.join(", ")}`);
     lostFound = pgLostFoundRepo(sql);
+    const ranEvents = await migrate(sql, EVENTS_MIGRATIONS_DIR, EVENTS_LEDGER);
+    if (ranEvents.length)
+      console.log(`events: applied migrations ${ranEvents.join(", ")}`);
+    events = pgEventsRepo(sql);
     const ranSessions = await migrate(
       sql,
       SESSIONS_MIGRATIONS_DIR,
@@ -142,6 +152,7 @@ async function main() {
     ledger = memoryLedger();
     comments = memoryCommentsRepo(memoryUsers);
     lostFound = memoryLostFoundRepo(memoryUsers);
+    events = memoryEventsRepo(memoryUsers);
     sessions = memorySessionsRepo(memoryUsers);
     alertsRepo = memoryAlertsRepo();
     alertsLock = memoryLock();
@@ -211,6 +222,8 @@ async function main() {
     console.warn("market: FEATURE_COMMENTS is not 1, /api/comments is off");
   if (!features.lostFound)
     console.warn("market: FEATURE_LOST_FOUND is not 1, /api/lost-found is off");
+  if (!features.events)
+    console.warn("market: FEATURE_EVENTS is not 1, /api/events is off");
   if (!features.sessions)
     console.warn("market: FEATURE_SESSIONS is not 1, /api/sessions is off");
   // Whether or not sharing is on: what was shared before still goes in a day.
@@ -241,6 +254,7 @@ async function main() {
     riders,
     comments: { repo: comments },
     lostFound: { repo: lostFound },
+    events: { repo: events },
     sessions: { repo: sessions },
     verify,
     storage,

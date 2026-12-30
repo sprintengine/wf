@@ -14,12 +14,13 @@ import {
   useRef,
   useState,
 } from "react";
-import type {
-  Answer,
-  Kind,
-  Mine,
-  Report,
-  ReportsPage,
+import {
+  reportTitle,
+  type Answer,
+  type Kind,
+  type Mine,
+  type Report,
+  type ReportsPage,
 } from "../../../lostfound/shared/types";
 import {
   CHART_HREF,
@@ -27,7 +28,9 @@ import {
   newReportKind,
   reportIdFromPath,
 } from "../../../force5/src/siteNav";
+import { SpotOptions, usePlaces } from "../../../shared/web/AskDialog";
 import { useAccount } from "../../../shared/web/account";
+import { said } from "../../../shared/web/http";
 import { signedInHint } from "../../../shared/web/riderSync";
 import { useExactTitle } from "../../../shared/web/usePageTitle";
 import { LOST_FOUND_TITLE } from "../../../site/shared/pageTitle";
@@ -44,15 +47,9 @@ import {
 import { tv } from "../../../ui/tv";
 import { SpotFrame } from "../Frame";
 import { dublinDate } from "../spot";
-import { lostFoundApi, said } from "./api";
-import {
-  AnswerDialog,
-  ReportDialog,
-  SpotOptions,
-  YesDialog,
-  usePlaces,
-} from "./dialogs";
-import { ReportCard, reportTitle, type Act } from "./ReportCard";
+import { lostFoundApi } from "./api";
+import { AnswerDialog, ReportDialog, YesDialog } from "./dialogs";
+import { ReportCard, type Act } from "./ReportCard";
 
 const AccountRider = lazy(() => import("../../../shared/web/AccountRider"));
 

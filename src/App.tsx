@@ -148,6 +148,8 @@ import {
   openingColumn,
   stripColumns,
 } from "./strip";
+import EventsMenu, { EVENTS_MENU } from "./EventsMenu";
+import { changeMapEvents, mapEventsState, onMapEvents } from "./mapEvents";
 import {
   IRELAND_CENTRE,
   bestStars,
@@ -210,6 +212,8 @@ const AccountRider = lazy(() => import("../shared/web/AccountRider"));
 const SpotFinder = lazy(() =>
   import("./finder/SpotFinder").then((m) => ({ default: memo(m.default) })),
 );
+// What riders put on the map, where the build has any of it switched on.
+const MapEvents = lazy(() => import("./MapEvents"));
 // The sessions riders have shared, where the build has them switched on.
 const SharedSessions = lazy(() => import("./SharedSessions"));
 // A phone's card for the spot tapped, the finder's own.
@@ -786,6 +790,7 @@ export default function App() {
   /* ---- the rider's spots ---- */
   const fav = favourites();
   const favState = useSyncExternalStore(fav.subscribe, fav.get);
+  const onMap = useSyncExternalStore(onMapEvents, mapEventsState);
   const starred = favState.starred;
   const frequent = useMemo(() => fav.frequent(6), [favState]);
 
@@ -1559,24 +1564,30 @@ export default function App() {
   const named = useMemo(() => new Set(starred), [starred]);
   const column = strip[selected];
   const lightColumn = strip[lightAt];
-  const lightLabel = useCallback(
-    (spot: Spot, s: LightState | undefined) =>
-      `${spot.name}${spot.county ? `, ${spot.county}` : ""}${
-        !s || s.pending
-          ? ""
-          : `: ${lightColumn ? clock(lightColumn.time) : ""} ${
-              s.dark || s.stars === null
-                ? "dark"
-                : `${s.stars} star${s.stars === 1 ? "" : "s"}`
-            }${s.compass && s.windKn !== null ? `, ${s.compass} ${speedWords(s.windKn, prefs.units)}` : ""}${
-              s.mark === "struck"
-                ? ", offshore"
-                : s.mark === "cross-off"
-                  ? ", cross-offshore"
-                  : ""
-            }`
-      }`,
+  /** "14:00 3 stars, SW 14 knots", or nothing until it is read. */
+  const lightWords = useCallback(
+    (s: LightState | undefined) =>
+      !s || s.pending
+        ? ""
+        : `${lightColumn ? clock(lightColumn.time) : ""} ${
+            s.dark || s.stars === null
+              ? "dark"
+              : `${s.stars} star${s.stars === 1 ? "" : "s"}`
+          }${s.compass && s.windKn !== null ? `, ${s.compass} ${speedWords(s.windKn, prefs.units)}` : ""}${
+            s.mark === "struck"
+              ? ", offshore"
+              : s.mark === "cross-off"
+                ? ", cross-offshore"
+                : ""
+          }`,
     [lightColumn?.time, prefs.units],
+  );
+  const lightLabel = useCallback(
+    (spot: Spot, s: LightState | undefined) => {
+      const words = lightWords(s);
+      return `${spot.name}${spot.county ? `, ${spot.county}` : ""}${words && `: ${words}`}`;
+    },
+    [lightWords],
   );
 
   /* ---- the satellite image under the chart ---- */
@@ -2965,6 +2976,7 @@ export default function App() {
         ) : (
           viewSwitch
         )}
+        {onChart && EVENTS_MENU && <EventsMenu at="chart" />}
         {!revealing && (
           <SiteMenu current={onChart ? "chart" : "finder"} go={menuGo} />
         )}
@@ -3361,6 +3373,7 @@ export default function App() {
                       </Button>
                     </div>
                   )}
+                  {EVENTS_MENU && <EventsMenu at="panel" />}
                 </div>
               )}
               {mapTools}
@@ -3445,6 +3458,17 @@ export default function App() {
                     onTilesFailed={(failed) =>
                       recoverRun(failed.model, failed.run)
                     }
+                  />
+                </Suspense>
+              )}
+              {EVENTS_MENU && mapReady && lightColumn && (
+                <Suspense fallback={null}>
+                  <MapEvents
+                    map={controls.current!.map}
+                    time={lightColumn.time}
+                    spotId={onChart ? (openSpot?.id ?? null) : peekId}
+                    reading={(id) => lightWords(lights.get(id))}
+                    spotLink={(id) => spotHref(id, lightColumn.validTime)}
                   />
                 </Suspense>
               )}
@@ -3680,24 +3704,27 @@ export default function App() {
               )}
               {!narrowList &&
                 mapDock(
-                  "geolocation" in navigator && (
-                    <Button
-                      variant="quiet"
-                      icon
-                      className="md-round map-float"
-                      aria-label="Use my location"
-                      title="Use my location"
-                      onClick={() => setLocatePresses((n) => n + 1)}
-                      data-locate
-                      data-map-wall
-                    >
-                      <LocateFixed
-                        size={18}
-                        strokeWidth={1.75}
-                        aria-hidden="true"
-                      />
-                    </Button>
-                  ),
+                  <>
+                    {EVENTS_MENU && <EventsMenu at="dock" />}
+                    {"geolocation" in navigator && (
+                      <Button
+                        variant="quiet"
+                        icon
+                        className="md-round map-float"
+                        aria-label="Use my location"
+                        title="Use my location"
+                        onClick={() => setLocatePresses((n) => n + 1)}
+                        data-locate
+                        data-map-wall
+                      >
+                        <LocateFixed
+                          size={18}
+                          strokeWidth={1.75}
+                          aria-hidden="true"
+                        />
+                      </Button>
+                    )}
+                  </>,
                 )}
             </div>
           )}
@@ -3797,8 +3824,8 @@ export default function App() {
             onFocusStyle: chooseFocusStyle,
             notes: { currents: currents.note },
           })}
-          shown={
-            FEATURES.sessions
+          shown={[
+            ...(FEATURES.sessions
               ? [
                   {
                     id: "sessions",
@@ -3809,8 +3836,29 @@ export default function App() {
                     note: "Riders who shared one in the last 24 hours",
                   },
                 ]
-              : []
-          }
+              : []),
+            ...(FEATURES.events
+              ? [
+                  {
+                    id: "events",
+                    name: "Events",
+                    on: onMap.events,
+                    press: () => changeMapEvents({ events: !onMap.events }),
+                  },
+                ]
+              : []),
+            ...(FEATURES.lostFound
+              ? [
+                  {
+                    id: "lost-found",
+                    name: "Lost and found",
+                    on: onMap.lostFound,
+                    press: () =>
+                      changeMapEvents({ lostFound: !onMap.lostFound }),
+                  },
+                ]
+              : []),
+          ]}
           satellite={layers.satellite}
           onSatellite={chooseSatellite}
           onZoom={(by) =>

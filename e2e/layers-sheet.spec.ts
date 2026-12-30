@@ -184,6 +184,8 @@ test("Layers is a sheet of the map's colours, the chart's models and its layers,
     /^Wind model/,
     "Zoom",
     /^Sessions/,
+    /^Events/,
+    /^Lost and found/,
   ];
   await expect(rows).toHaveText(names);
   // Each row's control is at its right, and all of them end on one line.

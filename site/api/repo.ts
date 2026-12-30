@@ -1,8 +1,8 @@
 /**
  * The persistence seam for the `users` table. The marketplace and the
- * community both reach people through this interface; `repo-pg.ts` implements
- * it on Postgres and `repo-memory.ts` on a plain map for tests and for running
- * the API with no database at all.
+ * community both reach people through this interface; `repo-sqlite.ts`
+ * implements it on the site's database and `repo-memory.ts` on a plain map for
+ * tests.
  */
 import type { User } from "../shared/types.js";
 import type { UserInputParsed } from "../shared/validate.js";

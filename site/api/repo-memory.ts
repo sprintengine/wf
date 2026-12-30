@@ -1,7 +1,7 @@
 /**
- * An in-memory UsersRepo with the same semantics as the Postgres one. The
+ * An in-memory UsersRepo with the same semantics as the SQLite one. The
  * marketplace's memory repo reads people through `peek`, which stands in for
- * the join its Postgres twin does.
+ * the join its SQLite twin does.
  */
 import {
   FORMER_MEMBER,
@@ -16,7 +16,7 @@ import type { UserInputParsed } from "../shared/validate.js";
 export interface MemoryUsersRepo extends UsersRepo {
   /** Synchronous read, for other in-memory repos only. */
   peek(id: string): User | undefined;
-  /** Everyone whose role is staff, the same way: what `where role = 'staff'` answers on Postgres. */
+  /** Everyone whose role is staff, the same way: what `where role = 'staff'` answers on SQLite. */
   staff(): User[];
 }
 

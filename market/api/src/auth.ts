@@ -4,6 +4,7 @@
  * wants stored in the profile explicitly.
  */
 import { verifyToken } from "@clerk/backend";
+import { TokenVerificationError } from "@clerk/backend/errors";
 import type { Context, MiddlewareHandler } from "hono";
 import type { Config } from "./env.js";
 
@@ -12,17 +13,23 @@ export type Verifier = (token: string) => Promise<string | null>;
 
 export function clerkVerifier(auth: Config["auth"]): Verifier {
   return async (token) => {
-    const result = await verifyToken(token, {
-      secretKey: auth.clerkSecretKey ?? undefined,
-      jwtKey: auth.clerkJwtKey ?? undefined,
-      authorizedParties: auth.authorizedParties.length
-        ? auth.authorizedParties
-        : undefined,
-    });
-    const payload = result.data as { sub?: unknown } | undefined;
-    if (result.errors || typeof payload?.sub !== "string" || !payload.sub)
+    try {
+      const { sub } = await verifyToken(token, {
+        secretKey: auth.clerkSecretKey ?? undefined,
+        jwtKey: auth.clerkJwtKey ?? undefined,
+        authorizedParties: auth.authorizedParties.length
+          ? auth.authorizedParties
+          : undefined,
+      });
+      return sub || null;
+    } catch (err) {
+      const reason =
+        err instanceof TokenVerificationError ? err.reason : String(err);
+      // Anything but the token itself being at fault is ours to put right.
+      if (!reason.startsWith("token-"))
+        console.error(`auth: a sign-in could not be checked: ${reason}`);
       return null;
-    return payload.sub;
+    }
   };
 }
 

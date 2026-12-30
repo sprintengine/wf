@@ -48,7 +48,7 @@ export const STAGED_FILES = ["images.json", "site.tar.gz"];
  * scripts/release/mobile.mjs). A candidate staged before they existed is still
  * promotable; one that recorded them must still have them, unchanged.
  */
-export const OPTIONAL_STAGED_FILES = ["mobile.json"];
+export const OPTIONAL_STAGED_FILES = ["mobile.json", "api.js"];
 
 /** 2026.10.10, in UTC: the date a run starts is the date it is named for. */
 export function dateStamp(now) {

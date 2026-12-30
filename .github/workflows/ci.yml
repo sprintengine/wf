@@ -131,8 +131,8 @@ jobs:
             playwright-report
             test-results
 
-  # The Docker images are the artifacts that run in production. The site and the
-  # marketplace API are built here. The forecast worker is the jobs below: it is
+  # The Docker images are the artifacts that run in production. The site's
+  # is built here. The forecast worker is the jobs below: it is
   # built on the runner that matches each platform, smoked there, then merged
   # into a manifest list that must name both. No network fetch of a forecast:
   # that is the release's acceptance step.
@@ -155,19 +155,15 @@ jobs:
           load: true
           cache-from: type=gha,scope=web
           cache-to: type=gha,mode=max,scope=web
-      - name: Build the marketplace API
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: market/Dockerfile
-          tags: wingfoil-market:ci
-          load: true
-          cache-from: type=gha,scope=market
-          cache-to: type=gha,mode=max,scope=market
       - name: Site image smoke
         run: scripts/release/web-image-smoke.sh wingfoil-web:ci
-      - name: Marketplace API image boots
-        run: scripts/release/market-image-smoke.sh wingfoil-market:ci
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: The API, as Cloudflare runs it
+        run: npm run market:api:smoke
 
   # Native runners, not QEMU. ubuntu-24.04-arm is a standard hosted runner.
   # Provenance stays off so the saved image is one platform, which is what the

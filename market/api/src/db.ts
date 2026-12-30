@@ -1,189 +1,232 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import postgres, { type Sql } from "postgres";
+/**
+ * The site's one database: SQLite. In production it is the store inside the
+ * Durable Object that runs the API (../cloudflare/worker.ts); in development
+ * and in tests it is node:sqlite (./db-node.ts). Both answer at once, so what
+ * is here is only a way to write queries.
+ *
+ *   sql`select * from users where id = ${id}`   a query, run when awaited
+ *   sql`... ${on ? sql`and x = 1` : sql``}`     a fragment, put in as it stands
+ *   sql`... where id in ${sql(ids)}`            a list
+ *   sql("table_name")                           a name
+ *   sql`insert into t ${sql({ a: 1 })}`         a row; after `set`, its columns
+ *
+ * Going in, a Date is its ISO text and a boolean 0 or 1. Coming out, a column
+ * that names a moment (MOMENT) is a Date; a boolean is a number and JSON is
+ * text, for the repo that asked to turn.
+ */
 
-export type Db = Sql;
-
-export function connect(url: string): Db {
-  return postgres(url, {
-    max: 5,
-    idle_timeout: 30,
-    connect_timeout: 10,
-    // Railway's public proxy needs TLS; the private network does not, and
-    // the URL tells us which one we were given.
-    ssl: /railway\.app|rlwy\.net|sslmode=require/.test(url)
-      ? "require"
-      : undefined,
-    onnotice: () => {},
-  });
+export type SqlValue = string | number | null;
+/** As much of a SQLite store as the repos need. */
+export interface SqliteStore {
+  all(query: string, params: SqlValue[]): Record<string, unknown>[];
+  /** Several statements at once, with no parameters: a migration. */
+  script(sql: string): void;
+  /** Runs `work` in a transaction, undone when it throws. */
+  transaction<T>(work: () => Promise<T>): Promise<T>;
+  close(): void;
 }
 
-/** The first of `candidates` that exists: an env override, then src/, then dist/. */
-function firstExisting(candidates: (string | undefined)[]): string {
-  const given = candidates.filter((c): c is string => Boolean(c));
-  return given.find((c) => existsSync(c)) ?? given[0];
+const MOMENT = /(_at|_since|_until|_after|At)$|^map_from$/;
+
+interface Built {
+  text: string;
+  params: SqlValue[];
 }
 
-const here = dirname(fileURLToPath(import.meta.url));
+class Name {
+  constructor(readonly name: string) {}
+}
+class List {
+  constructor(readonly values: readonly (string | number)[]) {}
+}
+class Columns {
+  constructor(readonly row: Record<string, unknown>) {}
+}
 
-/** market/api/migrations, whether this file runs from src/ or from dist/market/api/src/. */
-const MIGRATIONS_DIR = firstExisting([
-  process.env.MARKET_MIGRATIONS_DIR,
-  join(here, "..", "migrations"),
-  join(here, "..", "..", "..", "..", "migrations"),
-]);
+function param(value: unknown): SqlValue {
+  if (value instanceof Date) return value.toISOString();
+  if (typeof value === "boolean") return value ? 1 : 0;
+  if (value === null || typeof value === "string" || typeof value === "number")
+    return value;
+  throw new TypeError(`Not a value a query can carry: ${typeof value}`);
+}
 
-/** community/api/migrations, found from the same two places. */
-export const COMMUNITY_MIGRATIONS_DIR = firstExisting([
-  process.env.COMMUNITY_MIGRATIONS_DIR,
-  join(here, "..", "..", "..", "community", "api", "migrations"),
-  join(
-    here,
-    "..",
-    "..",
-    "..",
-    "..",
-    "..",
-    "..",
-    "community",
-    "api",
-    "migrations",
-  ),
-]);
+const quoted = (name: string) => `"${name.replace(/"/g, '""')}"`;
 
-/** companion/api/migrations: Gust's monthly spend. */
-export const COMPANION_MIGRATIONS_DIR = firstExisting([
-  process.env.COMPANION_MIGRATIONS_DIR,
-  join(here, "..", "..", "..", "companion", "api", "migrations"),
-  join(
-    here,
-    "..",
-    "..",
-    "..",
-    "..",
-    "..",
-    "..",
-    "companion",
-    "api",
-    "migrations",
-  ),
-]);
+/** A query, or a piece of one. It runs when it is awaited, once each time. */
+export class Query<T> implements PromiseLike<T> {
+  constructor(
+    private readonly strings: readonly string[],
+    private readonly values: readonly unknown[],
+    private readonly run: (built: Built) => Promise<unknown>,
+  ) {}
 
-/** alerts/api/migrations: the app's star-condition alerts. */
-export const ALERTS_MIGRATIONS_DIR = firstExisting([
-  process.env.ALERTS_MIGRATIONS_DIR,
-  join(here, "..", "..", "..", "alerts", "api", "migrations"),
-  join(here, "..", "..", "..", "..", "..", "..", "alerts", "api", "migrations"),
-]);
+  build(into: Built = { text: "", params: [] }): Built {
+    this.strings.forEach((text, i) => {
+      into.text += text;
+      if (i >= this.values.length) return;
+      const value = this.values[i];
+      if (value instanceof Query) value.build(into);
+      else if (value instanceof Name) into.text += quoted(value.name);
+      else if (value instanceof List) {
+        // One parameter however long the list is: a Durable Object's query
+        // takes a hundred.
+        into.text += "(select value from json_each(?))";
+        into.params.push(JSON.stringify(value.values));
+      } else if (value instanceof Columns) {
+        const names = Object.keys(value.row);
+        into.text += /\bset\s*$/i.test(into.text)
+          ? names.map((n) => `${quoted(n)} = ?`).join(", ")
+          : `(${names.map(quoted).join(", ")}) values (${names.map(() => "?").join(", ")})`;
+        into.params.push(...names.map((n) => param(value.row[n])));
+      } else {
+        into.text += "?";
+        into.params.push(param(value));
+      }
+    });
+    return into;
+  }
 
-/** comments/api/migrations: the comments on the spot pages. */
-export const COMMENTS_MIGRATIONS_DIR = firstExisting([
-  process.env.COMMENTS_MIGRATIONS_DIR,
-  join(here, "..", "..", "..", "comments", "api", "migrations"),
-  join(
-    here,
-    "..",
-    "..",
-    "..",
-    "..",
-    "..",
-    "..",
-    "comments",
-    "api",
-    "migrations",
-  ),
-]);
+  then<A = T, B = never>(
+    done?: ((value: T) => A | PromiseLike<A>) | null,
+    failed?: ((reason: unknown) => B | PromiseLike<B>) | null,
+  ): Promise<A | B> {
+    return (this.run(this.build()) as Promise<T>).then(done, failed);
+  }
+}
 
-/** lostfound/api/migrations: lost and found. */
-export const LOST_FOUND_MIGRATIONS_DIR = firstExisting([
-  process.env.LOST_FOUND_MIGRATIONS_DIR,
-  join(here, "..", "..", "..", "lostfound", "api", "migrations"),
-  join(
-    here,
-    "..",
-    "..",
-    "..",
-    "..",
-    "..",
-    "..",
-    "lostfound",
-    "api",
-    "migrations",
-  ),
-]);
+export type Fragment = Query<unknown>;
 
-/** sessions/api/migrations: the sessions riders save. */
-export const SESSIONS_MIGRATIONS_DIR = firstExisting([
-  process.env.SESSIONS_MIGRATIONS_DIR,
-  join(here, "..", "..", "..", "sessions", "api", "migrations"),
-  join(
-    here,
-    "..",
-    "..",
-    "..",
-    "..",
-    "..",
-    "..",
-    "sessions",
-    "api",
-    "migrations",
-  ),
-]);
+/** The tag queries are written with, outside a transaction or in one. */
+export interface Tx {
+  <T extends readonly object[] = Record<string, unknown>[]>(
+    strings: TemplateStringsArray,
+    ...values: unknown[]
+  ): Query<T>;
+  (name: string): Name;
+  (values: readonly (string | number)[]): List;
+  (row: Record<string, unknown>): Columns;
+}
 
-/** events/api/migrations: events on the map. */
-export const EVENTS_MIGRATIONS_DIR = firstExisting([
-  process.env.EVENTS_MIGRATIONS_DIR,
-  join(here, "..", "..", "..", "events", "api", "migrations"),
-  join(here, "..", "..", "..", "..", "..", "..", "events", "api", "migrations"),
-]);
+export interface Db extends Tx {
+  /**
+   * Everything in `work` or nothing. One at a time: a query made outside it
+   * waits until it is over, so `work` must use the `tx` it is given.
+   */
+  begin<T>(work: (tx: Tx) => Promise<T> | PromiseLike<T>): Promise<T>;
+  script(sql: string): void;
+  close(): void;
+}
 
-export const MARKET_LEDGER = "market_migrations";
-export const COMMUNITY_LEDGER = "community_migrations";
-export const COMPANION_LEDGER = "companion_migrations";
-export const ALERTS_LEDGER = "alerts_migrations";
-export const COMMENTS_LEDGER = "comments_migrations";
-export const LOST_FOUND_LEDGER = "lostfound_migrations";
-export const EVENTS_LEDGER = "events_migrations";
-export const SESSIONS_LEDGER = "sessions_migrations";
+function read(row: Record<string, unknown>): Record<string, unknown> {
+  const out = { ...row };
+  for (const name in out)
+    if (typeof out[name] === "string" && MOMENT.test(name))
+      out[name] = new Date(out[name] as string);
+  return out;
+}
+
+export function connect(store: SqliteStore): Db {
+  /** Set while a transaction is open. */
+  let open: Promise<void> | null = null;
+  const now = ({ text, params }: Built) => store.all(text, params).map(read);
+
+  const tag = (run: (built: Built) => Promise<unknown>) =>
+    ((first: unknown, ...values: unknown[]) => {
+      if (Array.isArray(first))
+        return "raw" in first
+          ? new Query(first as readonly string[], values, run)
+          : new List(first);
+      return typeof first === "string"
+        ? new Name(first)
+        : new Columns(first as Record<string, unknown>);
+    }) as unknown as Tx;
+
+  const tx = tag(async (built) => now(built));
+  return Object.assign(
+    tag(async (built) => {
+      while (open) await open;
+      return now(built);
+    }),
+    {
+      async begin<T>(work: (tx: Tx) => Promise<T> | PromiseLike<T>) {
+        while (open) await open;
+        let over = () => {};
+        open = new Promise<void>((resolve) => (over = resolve));
+        try {
+          return await store.transaction(async () => await work(tx));
+        } finally {
+          open = null;
+          over();
+        }
+      },
+      script: (sql: string) => store.script(sql),
+      close: () => store.close(),
+    },
+  );
+}
+
+/** The moment, as every column that holds one is written. */
+export const NOW_SQL = "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')";
+
+/** One step of a section's schema. Once it has shipped it is never edited: add another. */
+export interface Migration {
+  name: string;
+  sql: string;
+}
 
 /**
- * Apply every *.sql file in `dir` not yet recorded in the `ledger` table, in
- * filename order, all inside one transaction. Safe to run on every boot: a
- * second run is a no-op, and two instances booting together serialise on an
- * advisory lock. Each section of the site keeps its own directory and ledger;
- * they share the lock, so their migrations never interleave.
+ * Apply every step not yet recorded, in order, all or none. Safe to run on
+ * every start: a second run does nothing.
  */
 export async function migrate(
-  sql: Db,
-  dir = MIGRATIONS_DIR,
-  ledger = MARKET_LEDGER,
+  db: Db,
+  migrations: readonly Migration[],
 ): Promise<string[]> {
-  if (!/^[a-z_][a-z0-9_]*$/.test(ledger))
-    throw new Error(`Not a ledger table name: ${ledger}`);
-  const files = readdirSync(dir)
-    .filter((f) => f.endsWith(".sql"))
-    .sort();
   const ran: string[] = [];
-  await sql.begin(async (tx) => {
-    await tx`select pg_advisory_xact_lock(7205759403792793)`;
-    // The ledger is made and read under the lock: whoever waited here sees
-    // what the winner applied, and two boots never race to create the table.
-    await tx`create table if not exists ${tx(ledger)} (
-      name text primary key,
-      applied_at timestamptz not null default now()
-    )`;
+  await db.begin(async (tx) => {
+    db.script(
+      `create table if not exists migrations (
+         name text primary key,
+         applied_at text not null default (${NOW_SQL})
+       ) strict`,
+    );
     const applied = new Set(
-      (await tx<{ name: string }[]>`select name from ${tx(ledger)}`).map(
+      (await tx<{ name: string }[]>`select name from migrations`).map(
         (r) => r.name,
       ),
     );
-    for (const file of files) {
-      if (applied.has(file)) continue;
-      await tx.unsafe(readFileSync(join(dir, file), "utf8"));
-      await tx`insert into ${tx(ledger)} (name) values (${file})`;
-      ran.push(file);
+    for (const { name, sql } of migrations) {
+      if (applied.has(name)) continue;
+      db.script(sql);
+      await tx`insert into migrations (name) values (${name})`;
+      ran.push(name);
     }
   });
   return ran;
 }
+
+/** SQLite names the columns of a broken unique constraint, and nothing else tells them apart. */
+export function isUniqueClash(err: unknown, column: string): boolean {
+  return (
+    err instanceof Error &&
+    err.message.includes(`UNIQUE constraint failed: ${column}`)
+  );
+}
+
+/**
+ * What a person typed, as a full-text query: rows with every word in them, in
+ * any form of it. The commonest words are left out, as they say nothing. Null
+ * when no word is left to look for.
+ */
+export function searchQuery(q: string): string | null {
+  const words = (q.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).filter(
+    (word) => !COMMON.has(word),
+  );
+  return words.length ? words.map((word) => `"${word}"`).join(" ") : null;
+}
+const COMMON = new Set(
+  "a an and are as at be but by for from has have i if in is it its me my not of on or our so that the their then there they this to was we were what when where which who will with you your".split(
+    " ",
+  ),
+);

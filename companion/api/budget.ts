@@ -89,7 +89,7 @@ export const NO_USAGE: MonthUsage = {
   costMicros: 0,
 };
 
-/** Where the totals are kept: Postgres in production (budget-pg.ts), memory otherwise. */
+/** Where the totals are kept: the site's database (budget-sqlite.ts), or memory in tests. */
 export interface UsageLedger {
   /** `month` is "2026-10". */
   read(month: string): Promise<MonthUsage>;

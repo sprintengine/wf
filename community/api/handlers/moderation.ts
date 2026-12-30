@@ -1,19 +1,18 @@
 /**
  * What the site's team can do, in place, from a thread: pin it, lock it with
  * a reason people see, remove it, and suspend a member until a date. Staff
- * are made by hand in the database; nothing here or anywhere grants the role.
+ * are the accounts SITE_STAFF names; nothing here or anywhere grants the role.
  * Removing someone else's message is the DELETE in write.ts, which asks the
  * same question. Every action that lands writes a row to community_mod_log.
  */
 import type { Context, MiddlewareHandler } from "hono";
 import {
-  announce,
   isStaff,
   jsonBody,
   lookups,
   readJson,
   type Env,
-  type LiveDeps,
+  type LimitedDeps,
   type Router,
 } from "./context.js";
 import type { ModLogEntry } from "../repo.js";
@@ -30,8 +29,8 @@ import { newId } from "../../../market/api/src/ids.js";
 /** A user id as the identity provider or a dev token makes it: what a mention token holds. */
 const USER_ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 
-export function moderationRoutes(r: Router, deps: LiveDeps) {
-  const { repo, people, hub } = deps;
+export function moderationRoutes(r: Router, deps: LimitedDeps) {
+  const { repo, people } = deps;
   const now = deps.now ?? (() => new Date());
   const find = lookups(repo);
 
@@ -109,13 +108,6 @@ export function moderationRoutes(r: Router, deps: LiveDeps) {
     const { reason } = removeInputSchema.parse(await readJsonIfAny(c));
     await repo.setThreadStatus(thread.id, "removed", null);
     await log(c.var.userId!, "remove", "thread", thread.id, reason ?? null);
-    // Whoever has it open hears that its opening post went, as when an author removes their own.
-    const opening = await repo.listMessages(
-      thread.id,
-      { before: 1, limit: 1 },
-      c.var.userId!,
-    );
-    if (opening?.items[0]) await announce(hub, "remove", opening.items[0]);
     return answer(c, thread.id);
   });
 

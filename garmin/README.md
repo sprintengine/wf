@@ -1,8 +1,38 @@
 # The watch app
 
-wingfoil.ie on a Garmin watch: the spots near you ranked by their stars, each
-spot's hours, and a glance with the best spot near you. Each list is one day's:
-its last row opens the next day, and the back button returns. An hour shows its
+wingfoil.ie on a Garmin watch: it records your rides, counts your jibes as you
+go and sends each ride to the site. It also has the forecast for the spots near
+you.
+
+## A ride
+
+The app opens on "Press start to ride". During a ride it shows your speed in
+knots, your jibes, the distance and the time, and it buzzes twice for each
+jibe. Start pauses the ride and asks whether to go on, save it or discard it.
+No other button does anything, and neither does the screen, because water
+presses it.
+
+A saved ride goes two ways:
+
+- **To Garmin Connect**, as an activity called Wingfoil. Garmin has no
+  wingfoiling of its own, so it is filed under windsurfing.
+- **To the site**, through the phone, into the rider's own list, where nobody
+  else sees it until they publish it. The watch keeps the ride until the site
+  has it (`source/Track.mc`, `source/Site.mc`), and
+  [`sessions/api/watches.ts`](../sessions/api/watches.ts) takes it in.
+
+"Link to site", under down, links the watch: it shows a code, which the rider
+types at wingfoil.ie/dashboard.
+
+The jibes are counted by the site's own rule. `source/Jibes.mc` is
+[`sessions/shared/jibes.ts`](../sessions/shared/jibes.ts) a second at a time,
+and the two change together. A jibe shows about ten seconds after its middle.
+
+## The forecast
+
+Down, then Forecast: the spots near you ranked by their stars, each spot's
+hours, and a glance with the best spot near you. Each list is one day's: its
+last row opens the next day, and the back button returns. An hour shows its
 weather, its wind with the wind's stars in pink, and its waves with the wave
 stars in green. The round window in the corner fills with the tide, behind an
 arrow that points up as it comes in.

@@ -125,12 +125,12 @@ export function useAsync<T>(fn: () => Promise<T>, deps: unknown[]): Async<T> {
  */
 export const headerStyles = tv({
   slots: {
-    // The word beside the icon, where the row is wide enough to hold it.
-    label: "hidden wide:inline",
+    // The word beside the icon, where the row holds it and the search both.
+    label: "hidden rail:inline",
     // Only where the bar has room for it.
     wide: "max-wide:hidden",
     user: "inline-flex items-center px-1 max-wide:hidden",
-    name: "hidden items-center px-2 text-body text-ink-muted wide:inline-flex",
+    name: "hidden items-center px-2 text-body text-ink-muted rail:inline-flex",
     actions: "flex items-center gap-2 max-wide:gap-1",
   },
 });

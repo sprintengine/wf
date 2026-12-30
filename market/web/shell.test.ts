@@ -295,8 +295,8 @@ describe("S3: what a phone drops, at 720px", () => {
 
   it("drops the labels from the header and tightens the bar", () => {
     const styles = headerStyles();
-    expect(styles.label()).toBe("hidden wide:inline");
-    expect(styles.name()).toContain("wide:inline-flex");
+    expect(styles.label()).toBe("hidden rail:inline");
+    expect(styles.name()).toContain("rail:inline-flex");
     expect(styles.actions()).toContain("max-wide:gap-1");
   });
 

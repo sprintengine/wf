@@ -64,7 +64,7 @@ export const browseStyles = tv({
     price: "flex items-center gap-1 text-ink-muted",
     priceField: "w-28 max-wide:w-auto max-wide:flex-1",
     sort: "ml-auto inline-flex items-center gap-2 max-wide:ml-0 max-wide:flex-1",
-    sortField: "min-w-43 max-wide:min-w-0 max-wide:flex-1",
+    sortField: "min-w-43 max-wide:flex-1",
     // The section head over the ads: how many, and what narrows them.
     head: "flex min-h-control-md flex-wrap items-center justify-between gap-x-5 gap-y-2",
     count: "m-0 font-body text-lead tracking-tight text-ink",

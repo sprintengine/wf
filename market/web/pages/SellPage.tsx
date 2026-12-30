@@ -380,7 +380,7 @@ function ListingForm({
             value={form.title}
             onChange={(e) => set({ title: e.target.value })}
             maxLength={LIMITS.titleMax}
-            placeholder="e.g. Duotone Unit 5m 2024, great condition"
+            placeholder="e.g. Duotone Unit 5m, 2024"
           />
         </Field>
         <div className={shared.formRow()}>

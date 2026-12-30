@@ -10,6 +10,8 @@ import type {
   ListingQuery,
   ListingStatus,
   Page,
+  ReportedListing,
+  ReportReason,
   Review,
   SellerPage,
 } from "../../shared/types.js";
@@ -30,6 +32,24 @@ export interface PhotoRow {
   position: number;
 }
 
+export interface NewReport {
+  id: string;
+  listingId: string;
+  reporterId: string;
+  reason: ReportReason;
+  note: string | null;
+}
+
+export interface ModLogEntry {
+  id: string;
+  actorId: string;
+  action: string;
+  targetType: "listing" | "user";
+  targetId: string;
+  reason: string | null;
+}
+
+/** Listings of a suspended seller are left out of every list but the seller's own. */
 export interface Repo {
   listListings(
     query: ListingQuery,
@@ -65,6 +85,8 @@ export interface Repo {
 
   /** Records that `userId` asked for the seller's contact on `listingId`. Idempotent. */
   recordEnquiry(userId: string, listingId: string): Promise<void>;
+  /** How many listings `userId` has asked about since then. */
+  countEnquiriesBy(userId: string, since: Date): Promise<number>;
   hasEnquired(userId: string, listingId: string): Promise<boolean>;
   /** Enquiry counts keyed by listing id, for every listing `sellerId` owns. */
   enquiryCounts(sellerId: string): Promise<Record<string, number>>;
@@ -79,6 +101,20 @@ export interface Repo {
   ): Promise<Review>;
   reviewsGiven(reviewerId: string): Promise<Review[]>;
 
+  /** Replaces the reporter's own open report on the listing, if there is one. */
+  addReport(report: NewReport): Promise<void>;
+  countReportsBy(reporterId: string, since: Date): Promise<number>;
+  /** Every listing with an open report, the longest waiting first, at most 100. */
+  openReports(): Promise<ReportedListing[]>;
+  /** Closes every open report on the listing. */
+  resolveReports(
+    listingId: string,
+    outcome: "removed" | "dismissed",
+  ): Promise<void>;
+  /** Removes the listing for good, with the reason its seller is told, and drops its photo rows. */
+  takeDown(listingId: string, reason: string): Promise<void>;
+  addModLog(entry: ModLogEntry): Promise<void>;
+
   close(): Promise<void>;
 }
 
@@ -88,8 +124,15 @@ export function withViewer(
   viewerId: string | null,
   saved: boolean,
 ): Listing {
-  if (!viewerId) return listing;
-  return { ...listing, saved, isOwner: listing.seller.id === viewerId };
+  const { takedownReason, ...shown } = listing;
+  if (!viewerId) return shown;
+  const isOwner = listing.seller.id === viewerId;
+  return {
+    ...shown,
+    saved,
+    isOwner,
+    ...(isOwner && takedownReason ? { takedownReason } : {}),
+  };
 }
 
 /** Counts of 1..5 star reviews; index 0 stays zero so histogram[rating] reads naturally. */

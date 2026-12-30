@@ -1,12 +1,10 @@
 import { expect, scrubBar, test, timeSlider, type Page } from "./fixtures";
-import { SAMPLE_CLOCK } from "./columns";
 
 /**
- * The strip of hours a finger scrubs (src/TimeStrip.tsx), on a phone: under
- * the map's chips on the finder's map, and the chart's scrub bar, its foot. About
- * eight hours across, a notch for every hour, the playhead still in the
- * middle; the browser's own scroll carries the hours under it, following
- * the finger frame by frame, and comes to rest on an hour.
+ * The strip of hours a finger scrubs (src/TimeStrip.tsx), on a phone: the
+ * chart's scrub bar, its foot. The playhead stands still in the middle, and
+ * the browser's own scroll carries the hours under it, following the finger
+ * frame by frame, to rest on an hour.
  */
 test.use({
   viewport: { width: 390, height: 844 },
@@ -14,34 +12,9 @@ test.use({
   hasTouch: true,
 });
 
-const AFTERNOON = new Date(SAMPLE_CLOCK.getTime() - 7.5 * 3600000);
-
-const foot = (page: Page) => page.locator("[data-narrow-foot]");
-
-async function openMap(page: Page) {
-  await page.clock.setFixedTime(AFTERNOON);
-  await page.goto("/");
-  await expect(page.locator(".spot-marker")).toHaveCount(149, {
-    timeout: 30000,
-  });
-  await expect(foot(page).locator("[data-time-strip]")).toBeVisible();
-}
-
-/** The notches whose middle is in the strip's view. */
-const notchesInView = (scroller: ReturnType<Page["locator"]>) =>
-  scroller.evaluate((el) => {
-    const box = el.getBoundingClientRect();
-    return [...el.querySelectorAll(".ts-notch")].filter((n) => {
-      const r = n.getBoundingClientRect();
-      const x = r.left + r.width / 2;
-      return x >= box.left && x <= box.right;
-    }).length;
-  });
-
 /**
  * A finger dragged across the strip from `from` to `to` (shares of its
- * width), through the browser's own touch input, with the strip's scroll and
- * its words sampled on every frame from the touch to a while after it lifts.
+ * width), through the browser's own touch input.
  */
 async function swipe(
   page: Page,
@@ -50,23 +23,6 @@ async function swipe(
   to: number,
 ) {
   const box = (await scroller.boundingBox())!;
-  await scroller.evaluate((el) => {
-    const words = el
-      .closest("[data-time-strip]")!
-      .querySelector("[data-hour-when]");
-    const samples: [number, number, string][] = [];
-    (window as unknown as { samples: typeof samples }).samples = samples;
-    const t0 = performance.now();
-    const frame = () => {
-      samples.push([
-        performance.now() - t0,
-        el.scrollLeft,
-        words?.textContent ?? "",
-      ]);
-      if (performance.now() - t0 < 2500) requestAnimationFrame(frame);
-    };
-    requestAnimationFrame(frame);
-  });
   const cdp = await page.context().newCDPSession(page);
   const y = box.y + box.height / 2;
   const x = (share: number) => box.x + box.width * share;
@@ -86,106 +42,7 @@ async function swipe(
     type: "touchEnd",
     touchPoints: [],
   });
-  await page.waitForTimeout(2600);
   await cdp.detach();
-  return page.evaluate(
-    () =>
-      (window as unknown as { samples: [number, number, string][] }).samples,
-  );
-}
-
-test("the map's strip shows about sixteen hours, and a swipe carries them under the playhead smoothly", async ({
-  page,
-}) => {
-  await openMap(page);
-  const strip = foot(page).locator("[data-time-strip]");
-  const scroller = strip.locator(".ts-scroll");
-  const when = strip.locator("[data-hour-when]");
-  // About sixteen hours across the phone, a notch for each.
-  const across = Number(await strip.getAttribute("data-hours-across"));
-  expect(across).toBeGreaterThanOrEqual(12);
-  expect(across).toBeLessThanOrEqual(18);
-  const notches = await notchesInView(scroller);
-  expect(notches).toBeGreaterThanOrEqual(12);
-  expect(notches).toBeLessThanOrEqual(19);
-  await expect(when).toHaveText(/^Today \d\d:00$/);
-  const start = await when.textContent();
-  const hour = await strip.evaluate((el) =>
-    parseFloat(getComputedStyle(el).getPropertyValue("--ts-hour")),
-  );
-
-  // A finger drawn right to left across most of the strip.
-  const samples = await swipe(page, scroller, 0.85, 0.2);
-  const moving = samples.filter((s, i) => i > 0 && s[1] !== samples[i - 1][1]);
-  // The strip followed the finger frame by frame: many small steps, never
-  // back, never a leap of more than an hour between two frames.
-  expect(moving.length).toBeGreaterThanOrEqual(10);
-  for (let i = 1; i < samples.length; i++) {
-    const step = samples[i][1] - samples[i - 1][1];
-    expect(step).toBeGreaterThanOrEqual(-1);
-    expect(step).toBeLessThan(hour);
-  }
-  const travelled = samples.at(-1)![1] - samples[0][1];
-  expect(travelled).toBeGreaterThan(4 * hour);
-  // The words over the playhead changed as the hours passed under it, not
-  // once at the end.
-  const said = new Set(samples.map((s) => s[2]));
-  expect(said.size).toBeGreaterThanOrEqual(4);
-  // It came to rest on an hour, and the map's hour is the one it says.
-  await expect(when).not.toHaveText(start!);
-  const rest = await scroller.evaluate((el) => el.scrollLeft);
-  expect(Math.abs(rest / hour - Math.round(rest / hour))).toBeLessThan(0.05);
-  const slider = foot(page).getByRole("slider", { name: "Hour" });
-  await expect(slider).toHaveAttribute(
-    "aria-valuetext",
-    (await when.textContent())!,
-  );
-
-  // On past midnight it carries on into the next day, and says so.
-  await swipe(page, scroller, 0.6, 0.45);
-  await expect(when).toHaveText(/^Tomorrow \d\d:00$/);
-  await expect(slider).toHaveAttribute("aria-valuetext", /^Tomorrow /);
-
-  // A tap on an hour glides there.
-  const box = (await scroller.boundingBox())!;
-  const before = await when.textContent();
-  await page.touchscreen.tap(box.x + box.width / 2 - 2 * hour, box.y + 20);
-  await expect(when).not.toHaveText(before!);
-  await expect
-    .poll(
-      async () =>
-        (await slider.getAttribute("aria-valuetext")) ===
-        (await when.textContent()),
-    )
-    .toBe(true);
-});
-
-for (const width of [390, 1440]) {
-  test(`the finder's strip is coloured with the wind, with no day or night bands, at ${width}px`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 844 });
-    await page.clock.setFixedTime(AFTERNOON);
-    await page.goto("/");
-    await expect(page.locator(".spot-marker")).toHaveCount(149, {
-      timeout: 30000,
-    });
-    const strip = page.locator(".map-dock [data-time-strip]");
-    await expect(strip).toBeVisible({ timeout: 30000 });
-    const band = strip.locator("[data-strip-wind]");
-    await expect(band).toHaveCount(1);
-    await expect(strip.locator("[data-strip-night], .ts-day")).toHaveCount(0);
-    // Once the spots are rated the band has the wind's colours along it.
-    await expect
-      .poll(
-        () =>
-          band.evaluate(
-            (el) => (el.getAttribute("style") ?? "").split("rgb").length - 1,
-          ),
-        { timeout: 30000 },
-      )
-      .toBeGreaterThan(3);
-  });
 }
 
 test("the chart's strip on a phone is zoomed in to the hours, and a swipe moves the forecast's time", async ({

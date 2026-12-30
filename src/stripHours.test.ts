@@ -3,7 +3,6 @@ import { fold } from "../shared/web/afterDark";
 import {
   HOURS_ACROSS,
   MAX_HOUR_PX,
-  dayAway,
   hourWidth,
   hourWords,
   momentWords,
@@ -94,7 +93,7 @@ describe("hourWords", () => {
   });
 });
 
-describe("nearestIndex and dayAway", () => {
+describe("nearestIndex", () => {
   const times = [0, 1, 2, 3, 6, 9, 12, 24, 27, 48].map((h) => h * HOUR);
 
   it("finds the nearest stop either way, the earlier at a tie", () => {
@@ -104,13 +103,6 @@ describe("nearestIndex and dayAway", () => {
     expect(nearestIndex(times, 4.5 * HOUR)).toBe(3);
     expect(nearestIndex(times, 100 * HOUR)).toBe(times.length - 1);
     expect(nearestIndex([], 0)).toBe(-1);
-  });
-
-  it("steps a day to the stop nearest the same time, held inside the strip", () => {
-    expect(dayAway(times, 3, 1)).toBe(8);
-    expect(dayAway(times, 8, -1)).toBe(3);
-    expect(dayAway(times, 9, 1)).toBe(9);
-    expect(dayAway(times, 0, -1)).toBe(0);
   });
 });
 

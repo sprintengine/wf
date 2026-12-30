@@ -115,10 +115,12 @@ import { MAP_ASK_EVENT } from "./PagesOverMap";
 import { saveChartCentre } from "./lastView";
 import { InfoPop } from "./InfoPop";
 import MapDock from "./MapDock";
-import TimeStrip from "./TimeStrip";
+import DayScrub from "./DayScrub";
+import { scrubHours } from "./dayScrub";
+import { DaySteps } from "./finder/DaySteps";
 import { IRELAND } from "../force5/src/chartStyle";
-import { areaWind, placeWind } from "./stripWind";
-import { hourWords, nearestIndex } from "./stripHours";
+import { areaWind } from "./stripWind";
+import { hourWords } from "./stripHours";
 import useRunRefresh, {
   loadNewerRun,
   RunRecovery,
@@ -142,12 +144,17 @@ import {
 import {
   clock,
   dayShort,
-  irishDate,
   nearestColumn,
   openingColumn,
   stripColumns,
 } from "./strip";
-import { bestStars, cardDates, nearSpots, nearestSpots } from "./finder/finder";
+import {
+  IRELAND_CENTRE,
+  bestStars,
+  cardDates,
+  nearSpots,
+  nearestSpots,
+} from "./finder/finder";
 import { ridingLocations } from "./locations";
 import { openingSpot, spotAddress } from "./openingSpot";
 import {
@@ -2052,7 +2059,7 @@ export default function App() {
       if (stay) return;
       fitList(600);
       setListFollows(true);
-      // The dock beside the list is drawn again with the list: its strip of
+      // The dock beside the list is drawn again with the list: its
       // hours can come in a frame after it first says its room, and the fit
       // is made again clear of it then.
       refitUntil.current = performance.now() + 1000;
@@ -2994,23 +3001,17 @@ export default function App() {
   );
   // The wind beside the list: the Wind field's colour, and no particles.
   const plainWind = useMemo(() => windWith(fieldShown, false), [fieldShown]);
-  /**
-   * The finder's hours on the map dock's strip: the strip's columns on the
-   * days the list steps through, one strip from today's first to the last
-   * day's end, past midnight straight on into the next day.
-   */
-  const finderDays = finderDates?.dates.join(",") ?? "";
-  const finderStops = useMemo(() => {
-    const dates = finderDays ? finderDays.split(",") : null;
-    return strip
-      .filter((column) => !dates || dates.includes(column.date))
-      .map((column) => column.time);
-  }, [strip, finderDays]);
-  // The wind the strip's day is coloured with: the spot's whose peek is open,
-  // else the middle wind of the spots the map shows (of them all, with none
-  // in view), so the strip says when it blows where the rider is looking.
+  /** The day the finder shows, and its hours on the map's time picker. */
+  const finderDate = finderDates?.day ?? null;
+  const finderHours = useMemo(
+    () =>
+      finderDate ? scrubHours(strip, IRELAND_CENTRE, finderDate, clockNow) : [],
+    [strip, finderDate, clockNow],
+  );
+  // The wind the chart's hours are coloured with: the middle wind of the
+  // spots the map shows (of them all, with none in view), so the bar says
+  // when it blows where the rider is looking.
   const areaWinds = useMemo(() => {
-    const open = !onChart && peekId ? hours.get(peekId) : undefined;
     const inView = mapView
       ? spots.filter(
           (s) =>
@@ -3020,42 +3021,26 @@ export default function App() {
             s.lat <= mapView.north,
         )
       : [];
-    return open
-      ? placeWind(open)
-      : areaWind(
-          hours,
-          (inView.length ? inView : spots).map((s) => s.id),
-          strip.length,
-        );
-  }, [hours, version, onChart, peekId, mapView, spots, strip]);
-  /** The same wind on the finder's own hours: the day it shows. */
-  const finderWind = useMemo(() => {
-    const dates = finderDays ? finderDays.split(",") : null;
-    return strip.flatMap((column, at) =>
-      !dates || dates.includes(column.date) ? [areaWinds[at] ?? null] : [],
+    return areaWind(
+      hours,
+      (inView.length ? inView : spots).map((s) => s.id),
+      strip.length,
     );
-  }, [areaWinds, strip, finderDays]);
-  const finderAt =
-    finderShown === null || !finderStops.length
-      ? -1
-      : nearestIndex(finderStops, finderShown);
+  }, [hours, version, mapView, spots, strip]);
   /**
-   * An hour scrubbed to on the dock's strip: the list's day and hour both,
-   * so the cards and the map share it. Not urgent: the strip moves on its
-   * own, and the page draws the hour once it can.
+   * An hour of the finder's day, picked on the map's time picker or on the
+   * card over a phone's map: the cards and the map share it. Not urgent: the
+   * picker's thumb moves on its own, and the page draws the hour once it can.
    */
-  const pickFinderStop = (at: number) => {
-    const time = finderStops[at];
-    if (time === undefined) return;
-    startTransition(() => {
-      setFinderDay(irishDate(time));
-      setFinderPicked(time);
-    });
-  };
-  /** An hour picked on the card over a phone's map: the strip's own. */
-  const pickFinderHour = (time: number) =>
-    pickFinderStop(nearestIndex(finderStops, time));
-  /** The finder's map dock: its field's chips and legend, and its hours. */
+  const pickFinderHour = useCallback(
+    (time: number) => startTransition(() => setFinderPicked(time)),
+    [],
+  );
+  const hourSaid = useCallback(
+    (time: number) => hourWords(time, clockNow),
+    [clockNow],
+  );
+  /** The finder's map dock: its field's button and legend, and the day's hours. */
   const mapDock = (side?: React.ReactNode) => (
     <MapDock
       onRoom={onDockRoom}
@@ -3066,21 +3051,29 @@ export default function App() {
       offered={offered}
       note={legendNote}
       onField={chooseField}
+      keyStays={split}
     >
-      {finderAt >= 0 && (
-        <TimeStrip
-          stops={finderStops}
-          at={finderAt}
+      {finderShown !== null && finderHours.length > 1 && (
+        <DayScrub
+          hours={finderHours}
+          time={finderShown}
           now={clockNow}
-          onPick={pickFinderStop}
-          wind={finderWind}
-          readout={(time) =>
-            hourWords(Math.round(time / 3600000) * 3600000, clockNow)
+          onPick={pickFinderHour}
+          valueText={hourSaid}
+          days={
+            !split &&
+            finderDates && (
+              <DaySteps
+                dates={finderDates.dates}
+                day={finderDates.day}
+                now={clockNow}
+                onDay={(date) => {
+                  setFinderDay(date);
+                  setFinderPicked(null);
+                }}
+              />
+            )
           }
-          slider={{
-            label: "Hour",
-            valueText: (time) => hourWords(time, clockNow),
-          }}
         />
       )}
     </MapDock>

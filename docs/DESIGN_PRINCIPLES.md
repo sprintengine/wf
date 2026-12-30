@@ -2444,9 +2444,9 @@ wind along it; the full chart keeps its strip (`src/TimeStrip.tsx`).
 they did", and it "needs to use the same components" as the events. A rider can
 put a session on the map for 24 hours. Their letter, on their colour, is one of
 the things at the nearest spot: tucked behind its pill, and a row of the list it
-opens to. Pressed, the map goes to the route, drawn in its speeds, and a card
-says how long they were on the water, how far they went and how fast. No route
-is drawn until then.
+opens to. Pressed, a page of its own has the route, drawn in its speeds, and says
+how long they were on the water, how far they went and how fast. No route is on
+the map.
 
 - **The start and the finish are always cut off.** The least is 200 m, and the
   rider can choose more. They see exactly the line everyone will see before
@@ -2466,13 +2466,20 @@ map the same way.
 - **Only on the Spot Finder's map.** The owner: "we don't want these to appear on
   the chart. The chart is for, just the data." The same goes for shared sessions
   and for lost and found: nothing riders put on the map is on the full chart,
-  and a link to one opens the Spot Finder's map on it.
+  and a link to one opens its own page.
 - **One round button on that map** (the calendar) shows or hides events, shared
   sessions and lost and found, and adds one.
-- **Nobody is named.** A card says the brand or club and how many are going,
+- **Nobody is named.** The page says the brand or club and how many are going,
   never who.
-- **One card at a time.** An event's and a session's open in the same place, so
-  opening one closes the other.
+- **A small row on the map, and a page of its own.** The owner: "We don't want
+  these big cards on the screen", "if you click on it, it should bring you to a
+  new page". The row that comes out of the spot is all the map says of an event,
+  a shared session or something lost or found. Pressed, its page opens, and the
+  way back is the same place on the map. A link shared to one is that page.
+- **Its photos are on its page.** Whoever is going, and its organiser, can add
+  ten each, at the end of the squares. One pressed opens large, to swipe
+  through. Whoever added a photo, or the organiser, can remove it. Once the day
+  has passed the button says "I was there".
 
 **2026-12-30 — A rider has a dashboard, trophies and a place on the
 leaderboards.** The owner: "each user should have like a dashboard", with

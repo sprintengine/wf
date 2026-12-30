@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  eventDay,
-  eventFace,
-  eventLine,
-  hoursOn,
-  shortName,
-} from "./mapEvents";
+import { eventDay } from "../events/shared/words";
+import { eventFace, eventLine, hoursOn, shortName } from "./mapEvents";
 
 describe("an event's circle", () => {
   it("is its picture, else its brand's name, else its kind's mark", () => {

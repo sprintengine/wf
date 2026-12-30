@@ -13,7 +13,9 @@ const HOUR = 3600000;
  * A day's hours of light that the forecast has, over a place that stands for
  * them all. The hour now is always among them: after dark, and before first
  * light, today's hours run on to it. A day with no light in the forecast's
- * reach has every hour the forecast gives it.
+ * reach has every hour the forecast gives it, and one with a single step in
+ * its light (a winter's day a week out, at six hours a step) has the steps
+ * either side of that light too, so there is still a time to choose.
  */
 export function scrubHours(
   strip: readonly Pick<StripColumn, "time">[],
@@ -22,10 +24,13 @@ export function scrubHours(
   now: number,
 ): number[] {
   const day = strip.map((c) => c.time).filter((t) => irishDate(t) === date);
-  const lit = (dayRow(strip, place, date, now)?.hours ?? [])
-    .filter((hour) => !hour.dark && hour.at !== null)
-    .map((hour) => hour.time);
+  const row = (dayRow(strip, place, date, now)?.hours ?? []).filter(
+    (hour) => hour.at !== null,
+  );
+  const lit = row.filter((hour) => !hour.dark).map((hour) => hour.time);
   if (!lit.length) return day;
+  if (lit.length === 1)
+    return row.map((hour) => hour.time).filter((t) => irishDate(t) === date);
   const today = irishDate(now) === date;
   const from = today ? Math.min(lit[0], now - HOUR / 2) : lit[0];
   const last = lit[lit.length - 1];

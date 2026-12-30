@@ -16,6 +16,7 @@ COPY comments/ ./comments/
 COPY lostfound/ ./lostfound/
 COPY events/ ./events/
 COPY sessions/ ./sessions/
+COPY share/ ./share/
 # The MCP server reuses the map's unit and sunrise maths, its shore rule and
 # star ratings, the winds a shore wants, the weather-code table, and the gust
 # factor, feels-like and thunder helpers; Gust (the companion) the star
@@ -26,7 +27,8 @@ COPY sessions/ ./sessions/
 # (mcp/pages/head.ts) name a point on the water by siteNav.ts's rule, and the
 # wave models' own partitions are read by wavePartitions.ts's names; a rider
 # who rates from the blend is rated by windBlend.ts. The waves are rated
-# and sized by waveStars.ts and waveFace.ts.
+# and sized by waveStars.ts and waveFace.ts. The share pictures (share/) are
+# coloured by windPalette.ts, and read the spot page's own days and report.
 COPY force5/src/units.ts force5/src/sun.ts force5/src/stars.ts force5/src/weights.ts \
      force5/src/spotData.ts force5/src/squares.ts force5/src/lead.ts \
      force5/src/catalog.ts force5/src/shoreFacing.ts force5/src/windArcs.ts \
@@ -34,7 +36,11 @@ COPY force5/src/units.ts force5/src/sun.ts force5/src/stars.ts force5/src/weight
      force5/src/feelsLike.ts force5/src/thunder.ts force5/src/warnings.ts \
      force5/src/waterQuality.ts force5/src/siteNav.ts \
      force5/src/wavePartitions.ts force5/src/windBlend.ts \
-     force5/src/waveStars.ts force5/src/waveFace.ts ./force5/src/
+     force5/src/waveStars.ts force5/src/waveFace.ts \
+     force5/src/windPalette.ts ./force5/src/
+COPY spot/web/spot.ts ./spot/web/
+COPY spot/web/report/report.ts ./spot/web/report/
+COPY spot/web/lostfound/days.ts ./spot/web/lostfound/
 COPY data/locations/shore-facing.json data/locations/warning-areas.json ./data/locations/
 # Alerts rate the published catalogue's places (alerts/api/forecast.ts), and
 # the comments are on them.

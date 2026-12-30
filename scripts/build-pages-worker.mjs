@@ -24,6 +24,10 @@ await build({
   target: "es2022",
   conditions: ["workerd", "worker", "browser"],
   mainFields: ["module", "main"],
+  // Where the API is, for the previews of an event or a lost thing.
+  define: {
+    SHARE_API: JSON.stringify(process.env.VITE_MARKET_API_URL || null),
+  },
   minify: true,
   legalComments: "none",
   logLevel: "warning",

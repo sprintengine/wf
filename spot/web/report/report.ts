@@ -3,10 +3,10 @@
  * now, each day as a card, the curve through a series, and the light left.
  * Pure, so they are tested without a page.
  */
-import { LEVEL_LABEL, type WarningLevel } from "../../../force5/src/warnings";
-import { NOTICE_MARK } from "../../../force5/src/waterQuality";
-import type { SpotDay, SpotRow } from "../spot";
-import { dayNames } from "../spot";
+import { LEVEL_LABEL, type WarningLevel } from "../../../force5/src/warnings.js";
+import { NOTICE_MARK } from "../../../force5/src/waterQuality.js";
+import type { SpotDay, SpotRow } from "../spot.js";
+import { dayNames } from "../spot.js";
 
 /**
  * What stands where an hour's stars would be: an orange or red Met Éireann

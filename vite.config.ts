@@ -11,6 +11,8 @@ import { defineConfig, type Connect, type Plugin, type Rollup } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { redirectFor, renderMissing, renderPath } from "./mcp/pages/document";
+import { dirSource } from "./mcp/api/source";
+import { isPicturePath, pictureResponse, shareHead } from "./share/api/share";
 import type { HeadSpot } from "./mcp/pages/head";
 import { OLDER_KEYS, VISITED_KEY, WELCOME_PARAM } from "./landing/web/visitor";
 
@@ -254,6 +256,24 @@ function staticData(): Plugin {
  * single-page fallback would answer a missing spot 200 and leave every path
  * with the map's head. `/spots` redirects to `/`, as the worker does.
  */
+const shareDeps = (root: string) => ({
+  source: dirSource(root),
+  api: marketApi,
+});
+
+/** The pictures of shared pages (share/api/share.ts), from the files in `root`. */
+const pictures =
+  (root: string): Connect.NextHandleFunction =>
+  (req, res, next) => {
+    const url = new URL(req.url ?? "/", "http://localhost");
+    if (req.method !== "GET" || !isPicturePath(url.pathname)) return next();
+    pictureResponse(url, shareDeps(root)).then(async (answer) => {
+      res.statusCode = answer.status;
+      answer.headers.forEach((value, name) => res.setHeader(name, value));
+      res.end(Buffer.from(await answer.arrayBuffer()));
+    }, next);
+  };
+
 function servedPages(): Plugin {
   let outDir = "dist";
   return {
@@ -261,10 +281,17 @@ function servedPages(): Plugin {
     configResolved(config) {
       outDir = resolve(config.root, config.build.outDir);
     },
+    configureServer(server) {
+      server.middlewares.use(pictures(server.config.publicDir));
+    },
     configurePreviewServer(server) {
-      server.middlewares.use((req, res, next) => {
+      server.middlewares.use(pictures(outDir));
+      server.middlewares.use(async (req, res, next) => {
         if (req.method !== "GET" && req.method !== "HEAD") return next();
-        const requestUrl = new URL(req.url ?? "/", "https://wingfoil.ie");
+        const requestUrl = new URL(
+          req.url ?? "/",
+          `http://${req.headers.host ?? "localhost"}`,
+        );
         const dest = redirectFor(requestUrl);
         if (
           dest &&
@@ -286,7 +313,12 @@ function servedPages(): Plugin {
         } catch {
           return next();
         }
-        const rendered = renderPath(template, requestUrl.pathname, spots);
+        const rendered = renderPath(
+          template,
+          requestUrl.pathname,
+          spots,
+          await shareHead(requestUrl, shareDeps(outDir)),
+        );
         if (!rendered) return next();
         res.statusCode = rendered.status;
         res.setHeader("content-type", "text/html; charset=utf-8");

@@ -201,12 +201,9 @@
   z-index: 6;
   display: grid;
   gap: 4px;
-  justify-items: start;
+  width: max-content;
   visibility: hidden;
   transition: visibility 0s var(--stack-in);
-}
-.stack-list.is-left {
-  justify-items: end;
 }
 .stack.is-open > .stack-list {
   visibility: inherit;
@@ -214,11 +211,11 @@
 }
 .stack-row {
   display: grid;
-  grid-template-columns: 30px minmax(0, auto);
+  grid-template-columns: 30px minmax(0, 1fr);
   gap: 9px;
   align-items: center;
   box-sizing: border-box;
-  width: max-content;
+  min-width: 0;
   min-height: 40px;
   padding: 5px 13px 5px 5px;
   border: 0;

@@ -235,18 +235,16 @@ describe("the map bundle", () => {
 
 // A reader who never signs in never downloads the identity provider, and a
 // build with the comments off never asks for them.
-describe("the spot page's comments", () => {
+describe("the comments", () => {
   it("are a bundle of their own, and the sign-in another", () => {
     const page = staticGraph("spot/web/SpotApp.tsx");
-    expect([...page].filter((m) => m.startsWith("spot/web/comments/"))).toEqual(
-      [],
-    );
-    const comments = staticGraph("spot/web/comments/Comments.tsx");
+    expect([...page].filter((m) => m.startsWith("comments/web/"))).toEqual([]);
+    const comments = staticGraph("comments/web/Comments.tsx");
     for (const graph of [page, comments])
       expect([...graph]).not.toContain("@clerk/clerk-react");
-    expect([...comments].filter((m) => m.startsWith("comments/"))).toEqual([
-      "comments/shared/types.ts",
-    ]);
+    expect([...comments].filter((m) => m.startsWith("comments/api"))).toEqual(
+      [],
+    );
   });
 });
 
@@ -262,14 +260,22 @@ describe("lost and found", () => {
 });
 
 describe("events on the map", () => {
-  it("cost the map a button: the card, the form and the sign-in are in others", () => {
+  it("are in bundles of their own: the button, the form and the sign-in", () => {
     const map = [...staticGraph("src/App.tsx")];
-    expect(map).toContain("src/EventsMenu.tsx");
-    for (const later of ["MapEvents.tsx", "EventCard.tsx", "AddEvent.tsx"])
+    for (const later of ["EventsMenu.tsx", "MapEvents.tsx", "AddEvent.tsx"])
       expect(map).not.toContain(`src/${later}`);
     expect([...staticGraph("src/MapEvents.tsx")]).not.toContain(
       "@clerk/clerk-react",
     );
+  });
+});
+
+describe("an event's page", () => {
+  it("is a bundle of its own, with the sign-in and the map in others", () => {
+    const page = [...staticGraph("spot/web/events/EventPage.tsx")];
+    expect(page).not.toContain("@clerk/clerk-react");
+    expect(page).not.toContain("maplibre-gl");
+    expect(page.filter((m) => m.startsWith("events/api/"))).toEqual([]);
   });
 });
 
@@ -278,6 +284,7 @@ describe("sharing a session", () => {
     for (const entry of [
       "spot/web/track/TrackPage.tsx",
       "spot/web/riders/RidersApp.tsx",
+      "spot/web/riders/SharedSessionPage.tsx",
       "src/SharedSessions.tsx",
     ]) {
       const graph = [...staticGraph(entry)];

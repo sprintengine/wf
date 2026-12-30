@@ -1,6 +1,6 @@
 /** An EventsRepo on plain maps, with the SQLite one's semantics. */
 import type { MemoryUsersRepo } from "../../site/api/repo-memory.js";
-import type { EventRow, EventsRepo, NewEvent } from "./repo.js";
+import type { EventRow, EventsRepo, NewEvent, PhotoRow } from "./repo.js";
 
 export function memoryEventsRepo(
   users: Pick<MemoryUsersRepo, "peek">,
@@ -8,6 +8,13 @@ export function memoryEventsRepo(
   const events = new Map<string, NewEvent>();
   const going = new Map<string, Set<string>>();
   const flags = new Map<string, Set<string>>();
+  const photos = new Map<string, PhotoRow>();
+  /** Forgets these photos, and says which pictures they were. */
+  const dropPhotos = (gone: (p: PhotoRow) => boolean): string[] => {
+    const those = [...photos.values()].filter(gone);
+    for (const { id } of those) photos.delete(id);
+    return those.map((p) => p.photoKey);
+  };
   const row = (e: NewEvent): EventRow => ({
     ...e,
     going: going.get(e.id)?.size ?? 0,
@@ -25,7 +32,11 @@ export function memoryEventsRepo(
       going.delete(id);
       flags.delete(id);
     }
-    return those.flatMap((e) => e.photoKey ?? []);
+    const ids = new Set(those.map((e) => e.id));
+    return [
+      ...those.flatMap((e) => e.photoKey ?? []),
+      ...dropPhotos((p) => ids.has(p.eventId)),
+    ];
   };
   const order = (e: NewEvent) => `${e.day} ${e.from} ${e.id}`;
 
@@ -47,7 +58,7 @@ export function memoryEventsRepo(
       return row(event);
     },
     async remove(id) {
-      drop((e) => e.id === id);
+      return drop((e) => e.id === id);
     },
     async expire(day) {
       return drop((e) => e.day < day);
@@ -62,6 +73,24 @@ export function memoryEventsRepo(
         [...going].flatMap(([id, who]) => (who.has(userId) ? [id] : [])),
       );
     },
+    async photosOf(eventIds) {
+      return [...photos.values()]
+        .filter((p) => eventIds.includes(p.eventId))
+        .sort((a, b) => +a.addedAt - +b.addedAt || (a.id < b.id ? -1 : 1))
+        .map((p) => ({ ...p }));
+    },
+    async addPhotos(added) {
+      const keys = new Set([...photos.values()].map((p) => p.photoKey));
+      for (const p of added) {
+        check(p.userId, p.eventId);
+        if (keys.has(p.photoKey)) throw new Error(`Already on: ${p.photoKey}`);
+        keys.add(p.photoKey);
+      }
+      for (const p of added) photos.set(p.id, { ...p });
+    },
+    async removePhoto(id) {
+      photos.delete(id);
+    },
     async flag(id, userId) {
       check(userId, id);
       flags.set(id, (flags.get(id) ?? new Set()).add(userId));
@@ -72,7 +101,10 @@ export function memoryEventsRepo(
     async forget(userId) {
       for (const who of [...going.values(), ...flags.values()])
         who.delete(userId);
-      return drop((e) => e.authorId === userId);
+      return [
+        ...drop((e) => e.authorId === userId),
+        ...dropPhotos((p) => p.userId === userId),
+      ];
     },
   };
 }

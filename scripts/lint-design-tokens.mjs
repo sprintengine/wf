@@ -248,6 +248,11 @@ const MAP = {
 /** Every `--name: value;` in the theme, with whether it sits in a section addition. */
 function themeDeclarations(css) {
   const out = [];
+  // A property registered with @property is a utility's own working value, set
+  // so that it can move: it is no design value, and the bundle has none of it.
+  const working = new Set(
+    [...css.matchAll(/^@property\s+(--[a-z0-9-]+)/gim)].map((m) => m[1]),
+  );
   let section = null;
   // Comments are dropped before a declaration is read, but a banner is noted
   // first: everything after it belongs to that section.
@@ -271,7 +276,7 @@ function themeDeclarations(css) {
       inComment = true;
     }
     const decl = line.match(/^\s*(--[a-z0-9-]+)\s*:\s*(.+?)\s*;\s*$/i);
-    if (!decl || decl[1].endsWith("-*")) return;
+    if (!decl || decl[1].endsWith("-*") || working.has(decl[1])) return;
     out.push({
       name: decl[1],
       value: decl[2],

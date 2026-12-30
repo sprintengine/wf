@@ -15,7 +15,6 @@ import {
   useState,
 } from "react";
 import {
-  reportTitle,
   type Answer,
   type Kind,
   type Mine,
@@ -30,6 +29,7 @@ import {
 } from "../../../force5/src/siteNav";
 import { SpotOptions, usePlaces } from "../../../shared/web/AskDialog";
 import { useAccount } from "../../../shared/web/account";
+import { FEATURES } from "../../../shared/web/features";
 import { said } from "../../../shared/web/http";
 import { signedInHint } from "../../../shared/web/riderSync";
 import { useExactTitle } from "../../../shared/web/usePageTitle";
@@ -51,6 +51,7 @@ import { lostFoundApi } from "./api";
 import { AnswerDialog, ReportDialog, YesDialog } from "./dialogs";
 import { ReportCard, type Act } from "./ReportCard";
 
+const Comments = lazy(() => import("../../../comments/web/Comments"));
 const AccountRider = lazy(() => import("../../../shared/web/AccountRider"));
 
 const styles = tv({
@@ -62,6 +63,7 @@ const styles = tv({
     spot: "w-60 max-w-full",
     list: "m-0 grid list-none items-start gap-3 p-0 wide:grid-cols-2",
     one: "max-w-form",
+    comments: "pt-5",
     part: "grid gap-3 border-0 border-t border-line pt-3",
     answer: "grid gap-2",
     words:
@@ -241,10 +243,7 @@ export default function LostFoundPage() {
     <SpotFrame back={CHART_HREF}>
       <main className={s.main()}>
         <div className={s.section()}>
-          <Heading
-            level="page"
-            lead="Found something at a spot, or left something behind? Post it here. Nobody sees your name."
-          >
+          <Heading level="page" lead="Nobody sees your name.">
             Lost and found
           </Heading>
           <div className={s.acts()}>
@@ -342,6 +341,19 @@ export default function LostFoundPage() {
                 </li>
               ))}
             </ul>
+          )}
+          {FEATURES.comments && only && cards.length > 0 && (
+            <Suspense fallback={null}>
+              <Comments
+                className={s.comments()}
+                on={{ kind: "lost-found", id: only }}
+                note="Your nickname is shown with a comment, and everyone can read it"
+                auth={auth}
+                asked={account}
+                onSignIn={() => setAccount(true)}
+                now={Date.now()}
+              />
+            </Suspense>
           )}
           {failed !== null && (
             <div className={s.acts()}>
@@ -445,7 +457,7 @@ function Given({ kind, answer }: { kind: Kind; answer: Answer }) {
       {answer.state !== "yes" && (
         <p className={s.quiet()}>
           {answer.state === "waiting"
-            ? `Waiting for the ${them} to answer. Come back here to see what they say.`
+            ? `Waiting for the ${them} to answer`
             : `The ${them} said no`}
         </p>
       )}
@@ -505,8 +517,7 @@ function Sure({
         onCancel={onClose}
       >
         <p className="m-0">
-          It’s deleted, with any answers and email addresses. If you’ve found a
-          match, wait until you’ve been in touch.
+          It’s deleted, with any answers and email addresses.
         </p>
         {problem}
       </ConfirmDialog>
@@ -530,11 +541,7 @@ function Sure({
           </>
         }
       >
-        <p className="m-0">
-          The site’s team will look at “
-          {flagging ? reportTitle(flagging) : null}”. The person who posted it
-          isn’t told.
-        </p>
+        <p className="m-0">Only the site’s team sees it.</p>
         {problem}
       </Dialog>
     </>

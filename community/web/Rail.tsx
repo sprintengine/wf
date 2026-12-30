@@ -9,6 +9,7 @@ import { useId, useState, type FormEvent, type ReactNode } from "react";
 import {
   Button,
   Count,
+  FadeText,
   Notice,
   Pressable,
   SearchField,
@@ -40,7 +41,7 @@ export const railStyles = tv({
       "max-rail:min-h-touch pointer-coarse:min-h-touch",
       RING,
     ],
-    name: "min-w-0 flex-1 truncate",
+    name: "flex-1",
     lock: "inline-flex text-ink-muted",
     hidden: "sr-only",
     loading: "flex flex-col gap-3 px-3 py-2",
@@ -111,7 +112,7 @@ function Row({
         className={styles.row()}
         aria-current={current ? "page" : undefined}
       >
-        <span className={styles.name()}>{children}</span>
+        <FadeText className={styles.name()}>{children}</FadeText>
         {/* Said to the eye on hover, and on the channel's own page in words. */}
         {locked && (
           <span className={styles.lock()} title={TEAM_STARTS}>

@@ -84,7 +84,7 @@ export function Suspension({ member }: SuspensionProps) {
           </Button>
         }
       >
-        {error ?? "They can read everything and post nothing."}
+        {error}
       </Notice>
     );
 
@@ -125,10 +125,7 @@ export function Suspension({ member }: SuspensionProps) {
           </>
         }
       >
-        <p>
-          They can still read everything, but cannot post, react or sell, and
-          their ads are hidden, until it ends. What they have written stays.
-        </p>
+        <p>Until it ends they can read, but not post, react or sell.</p>
         <Field label="For how long?" htmlFor={id} error={error ?? undefined}>
           <Select
             id={id}

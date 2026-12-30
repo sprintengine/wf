@@ -124,26 +124,6 @@ dialog[open]:has(> .tour) {
 .tour-sp {
   flex: 1;
 }
-/* The progress: small dots, the steps done darker, the current one a short
-   bar. */
-.tour-dots {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-.tour-dots i {
-  width: 6px;
-  height: 6px;
-  border-radius: var(--radius-full);
-  background: var(--color-line-strong);
-}
-.tour-dots .is-on {
-  background: var(--color-ink-2);
-}
-.tour-dots .is-at {
-  width: 16px;
-  background: var(--color-ink);
-}
 @media (prefers-reduced-motion: reduce) {
   .tour-prompt,
   .tour-card,

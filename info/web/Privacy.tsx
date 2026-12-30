@@ -406,6 +406,13 @@ function Accounts() {
             up. If you press "I'm going", other people see only how many are
             going, not that you are one of them.
           </P>
+          <P>
+            Photos you add to an event are public too, without your name. They
+            are made smaller on your device before they are sent, which also
+            removes where and when they were taken. You and the event's
+            organiser can remove them, and they are deleted with the event, 30
+            days after its day.
+          </P>
         </Section>
       )}
 

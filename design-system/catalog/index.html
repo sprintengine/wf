@@ -3038,7 +3038,8 @@ code {
   font-family: var(--sem-font-family-body);
   font-size: var(--sem-font-size-prose);
   font-weight: var(--sem-font-weight-normal);
-  text-overflow: ellipsis;
+  /* A long choice fades before the chevron; the platform's list has it whole. */
+  mask-image: linear-gradient(to left, transparent var(--sem-space-x6), black calc(var(--sem-space-x6) + 2em));
   cursor: pointer;
   appearance: none;
 }
@@ -3689,12 +3690,9 @@ code {
 }
 .wf-spot-search__name {
   min-width: 0;
-  overflow: hidden;
   color: var(--sem-color-ink);
   font-size: var(--sem-font-size-prose);
   font-weight: var(--sem-font-weight-semibold);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 /* The letters typed, found in the name. */
 .wf-spot-search__mark {
@@ -3707,11 +3705,8 @@ code {
 }
 .wf-spot-search__county {
   min-width: 0;
-  overflow: hidden;
   color: var(--sem-color-ink-muted);
   font-size: var(--sem-font-size-label);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 /* The right of a result, where it is cheap: today's wind and stars. */
 .wf-spot-search__detail {
@@ -6546,13 +6541,10 @@ code {
 .ds-embed-pattern-dock .dock__name {
         min-width: 0;
         margin: 0;
-        overflow: hidden;
         font-size: var(--sem-font-size-lead);
         line-height: var(--sem-font-line-lead);
         font-weight: var(--sem-font-weight-semibold);
         letter-spacing: -0.01em;
-        white-space: nowrap;
-        text-overflow: ellipsis;
       }
 .ds-embed-pattern-dock .dock__county {
         display: none;
@@ -6907,21 +6899,14 @@ code {
         text-decoration: line-through;
       }
 .ds-embed-pattern-listing-card .lc__title {
-        display: -webkit-box;
-        overflow: hidden;
         font-size: var(--sem-font-size-prose);
         line-height: var(--sem-font-line-tight);
         font-weight: var(--sem-font-weight-semibold);
         text-wrap: balance;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 2;
       }
 .ds-embed-pattern-listing-card .lc__where, .ds-embed-pattern-listing-card .lc__condition {
-        overflow: hidden;
         color: var(--sem-color-ink-2);
         font-size: var(--sem-font-size-body);
-        white-space: nowrap;
-        text-overflow: ellipsis;
       }
 .ds-embed-pattern-listing-card .lc__meta {
         display: flex;
@@ -7527,12 +7512,9 @@ code {
       }
 .ds-embed-pattern-your-spots .ys__name {
         display: block;
-        overflow: hidden;
         font-size: var(--sem-font-size-prose);
         line-height: var(--sem-font-line-tight);
         font-weight: var(--sem-font-weight-semibold);
-        white-space: nowrap;
-        text-overflow: ellipsis;
       }
 .ds-embed-pattern-your-spots .ys__line {
         display: block;
@@ -8780,6 +8762,8 @@ code {
 <ul><li>Every surface works in both. Consume the semantic tokens and both come for free; never write a colour for one theme only.</li><li>Dark is near-black (<code>sem.color.ground</code>), neutral greys, no blue shift; its soft card (<code>sem.color.sunken</code>) is a step lighter than the ground.</li><li>Wind colours, Met Éireann's warning colours and the weather's marks mean the same on any ground and do not change between themes.</li></ul>
 <h4>Type: Inter for everything</h4>
 <ul><li><strong>Inter</strong> (<code>sem.font.family.body</code>) sets every heading, label, figure and sentence. Figures are tabular.</li><li><strong>Fraunces</strong> (<code>sem.font.family.display</code>) is for two things only: the [wordmark](../components/wordmark/component.md), and a spot's name as the title of that spot's own page. Never a heading, a name in a list, a popup or the dock, a figure, or a demo's head.</li><li><strong>Sentence case everywhere.</strong> No capitals for labels, no letter-spaced eyebrows, no small caps. A name keeps its own spelling (HARMONIE, ECMWF, WSW) because it is a name.</li><li>No italic serif. The only italic is &quot;.ie&quot; in the wordmark.</li><li>Headings are [Heading](../components/heading/component.md): a page's (40px in the product, 32 on a phone, with a lead line), a section's (<code>sem.font.size.lead</code>, 19px) and a card's (<code>sem.font.size.prose</code>, 15px). One page heading a page.</li><li>A small label is Inter at <code>sem.font.size.label</code> (12px) in <code>sem.color.ink-muted</code>, over or beside what it names.</li><li>A field on a coarse pointer is <code>sem.font.size.input</code> (16px), so a phone does not zoom.</li></ul>
+<h4>Words that do not fit, and states</h4>
+<ul><li><strong>Nothing ends in three dots.</strong> Words wrap and their box grows. A line that cannot grow fades out at its end and runs across under the pointer (<code>ui/FadeText.tsx</code>); on a touch screen, and for a reader who asks for less motion, it wraps. The start of a longer message fades on its last words.</li><li><strong>No status dots.</strong> A state is a word, in a filled tag or by weight, or a filled control. Never a small coloured dot.</li><li><strong>Nothing is explained that shows for itself.</strong> No line under a label, heading or empty list that says it again. Keep only who sees something, what cannot be undone, why something failed, and what law, licence or safety asks.</li><li><strong>Every width</strong>, from a 320px phone to a 1920px monitor: nothing over anything else, nothing cut off, no sideways scroll.</li></ul>
 <h4>Structure: space and soft cards</h4>
 <ul><li><strong>Space separates.</strong> Sections sit apart by space (<code>sem.space.x8</code> and up), cards by <code>sem.space.x3</code> to <code>sem.space.x4</code>, a heading from its content by <code>sem.space.x3</code> to <code>sem.space.x4</code>.</li><li><strong>Soft cards group.</strong> A [Card](../components/card/component.md) is <code>sem.color.sunken</code> with <code>sem.radius.surface</code>, no border, no shadow. Do not nest a soft card in a soft card.</li><li><strong>Two greys for controls: the well and the raised grey.</strong> A control's fill (a soft button, a segmented control's well, a chip, a tag, a number field, a filled field, a search, the current tab) is <code>sem.color.well</code>: the soft grey on the ground. A soft card, [Rows](../components/rows/component.md) and a [Notice](../components/notice/component.md) carry <code>on-card</code> (<code>.wf-on-card</code> in this bundle), which sets the well to <code>sem.color.raised</code>, the second grey, inside them, so a control still shows on a card. Never fill a control with <code>sem.color.sunken</code> directly: that is the card's grey. A small square on a card that must stand out from it (a notice's info or water-advice sign) is <code>sem.color.raised</code>.</li><li><strong>Hairlines only inside a card</strong>: <code>sem.rule.hairline</code> of <code>sem.color.line</code> between [Rows](../components/rows/component.md), between the rows of a table, above a dialog's actions, under the top bar. Never round a card, never under a heading, never heavier than a hairline, never doubled.</li><li><strong>Over the map, a box floats</strong>: <code>sem.color.ground</code> with <code>sem.shadow.float</code> (the popup, the layers, the time bar) or <code>sem.shadow.dock</code> (the dock), and in dark a faint <code>sem.color.line</code> edge as well, because a shadow barely shows on a dark chart.</li><li><strong>A sheet</strong> (a dialog, a menu, the dock) has <code>sem.radius.dialog</code>; under 640px a dialog becomes a sheet up from the foot of the screen, with a grabber and full-width actions.</li><li><strong>Corners by size</strong>: <code>sem.radius.control</code> (10px) for a field or a small box, <code>sem.radius.surface</code> (14px) for a card, <code>sem.radius.dialog</code> (18px) for a sheet. Anything pressed (a button, a chip, a segment, a search) is round-ended (<code>sem.radius.full</code>); an icon button is a circle.</li><li>Glass (<code>sem.color.glass</code>) only for a tag over a photograph, solid for a reader who asks for less transparency.</li></ul>
 <h4>Flat</h4>
@@ -15001,7 +14985,8 @@ code {
   font-family: var(--sem-font-family-body);
   font-size: var(--sem-font-size-prose);
   font-weight: var(--sem-font-weight-normal);
-  text-overflow: ellipsis;
+  /* A long choice fades before the chevron; the platform's list has it whole. */
+  mask-image: linear-gradient(to left, transparent var(--sem-space-x6), black calc(var(--sem-space-x6) + 2em));
   cursor: pointer;
   appearance: none;
 }
@@ -16851,12 +16836,9 @@ code {
 }
 .wf-spot-search__name {
   min-width: 0;
-  overflow: hidden;
   color: var(--sem-color-ink);
   font-size: var(--sem-font-size-prose);
   font-weight: var(--sem-font-weight-semibold);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 /* The letters typed, found in the name. */
 .wf-spot-search__mark {
@@ -16869,11 +16851,8 @@ code {
 }
 .wf-spot-search__county {
   min-width: 0;
-  overflow: hidden;
   color: var(--sem-color-ink-muted);
   font-size: var(--sem-font-size-label);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 /* The right of a result, where it is cheap: today's wind and stars. */
 .wf-spot-search__detail {
@@ -19706,13 +19685,10 @@ code {
       .dock__name {
         min-width: 0;
         margin: 0;
-        overflow: hidden;
         font-size: var(--sem-font-size-lead);
         line-height: var(--sem-font-line-lead);
         font-weight: var(--sem-font-weight-semibold);
         letter-spacing: -0.01em;
-        white-space: nowrap;
-        text-overflow: ellipsis;
       }
       .dock__county {
         display: none;
@@ -20375,22 +20351,15 @@ code {
         text-decoration: line-through;
       }
       .lc__title {
-        display: -webkit-box;
-        overflow: hidden;
         font-size: var(--sem-font-size-prose);
         line-height: var(--sem-font-line-tight);
         font-weight: var(--sem-font-weight-semibold);
         text-wrap: balance;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 2;
       }
       .lc__where,
       .lc__condition {
-        overflow: hidden;
         color: var(--sem-color-ink-2);
         font-size: var(--sem-font-size-body);
-        white-space: nowrap;
-        text-overflow: ellipsis;
       }
       .lc__meta {
         display: flex;
@@ -22142,12 +22111,9 @@ code {
       }
       .ys__name {
         display: block;
-        overflow: hidden;
         font-size: var(--sem-font-size-prose);
         line-height: var(--sem-font-line-tight);
         font-weight: var(--sem-font-weight-semibold);
-        white-space: nowrap;
-        text-overflow: ellipsis;
       }
       .ys__line {
         display: block;

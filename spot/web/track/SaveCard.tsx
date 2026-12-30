@@ -13,7 +13,7 @@ import { sessionsApi } from "../../../shared/web/sessionsApi";
 import type { User } from "../../../site/shared/types";
 import { Button, Card, Checkbox, Heading, Segmented } from "../../../ui";
 import { tv } from "../../../ui/tv";
-import { NameDialog } from "../comments/NameDialog";
+import { NameDialog } from "../../../comments/web/NameDialog";
 
 const styles = tv({
   slots: {
@@ -137,7 +137,7 @@ export function SaveCard({
           </Button>
           {saved.until && (
             <Button href={sharedSessionHref(saved.id)}>
-              See it on the map
+              See its page
             </Button>
           )}
         </div>
@@ -201,8 +201,8 @@ export function SaveCard({
       </div>
       <p className={s.words()}>
         {published || (onMap && mappable)
-          ? "Others will see the line above, your nickname, the day and your figures. Check that it doesn’t show where you live."
-          : "Only you will see it. You can publish it later."}
+          ? "Others will see this line. Check that it doesn’t show where you live."
+          : "Only you will see it."}
       </p>
       {signedIn && name !== null && (published || onMap) && (
         <div className={s.row()}>
@@ -245,7 +245,7 @@ export function SaveCard({
         <NameDialog
           open={naming}
           auth={auth}
-          hint="Shown with your activities"
+
           onSaved={() => void readName()}
           onClose={() => setNaming(false)}
         />

@@ -197,6 +197,19 @@ const startOf = (period: Period, today: string) =>
       ? `${today.slice(0, 4)}-01-01`
       : null;
 
+export const isOnMapAt = (row: SessionRow, at: Date) =>
+  row.mapFrom !== null && row.mapFrom.getTime() > at.getTime() - KEPT;
+
+/** On the map it is everyone's; published, the members'; else its rider's and the team's. */
+export const maySeeSession = (
+  row: SessionRow,
+  { userId, staff }: { userId: string | null; staff: boolean },
+  at: Date,
+) =>
+  isOnMapAt(row, at) ||
+  staff ||
+  (userId !== null && (row.published || row.userId === userId));
+
 export function createSessionsRouter({
   repo,
   people,
@@ -212,8 +225,7 @@ export function createSessionsRouter({
     userId !== null && (await people.users.getUser(userId))?.role === "staff";
 
   const mapLimit = () => ({ since: since(), most: SHARED_AT_ONCE });
-  const isOnMap = (row: SessionRow) =>
-    row.mapFrom !== null && row.mapFrom > since();
+  const isOnMap = (row: SessionRow) => isOnMapAt(row, now());
 
   const saved = (row: SessionRow, staff: boolean): SavedSession => {
     const spot = spotNear(row.at);
@@ -306,10 +318,7 @@ export function createSessionsRouter({
     const { userId } = c.var;
     if (
       row &&
-      (row.userId === userId ||
-        isOnMap(row) ||
-        (userId !== null && row.published) ||
-        (await isStaff(userId)))
+      maySeeSession(row, { userId, staff: await isStaff(userId) }, now())
     )
       return row;
     return gone();

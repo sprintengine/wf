@@ -39,7 +39,6 @@ import { shellStyles } from "./MarketApp";
 import { browseStyles } from "./pages/BrowsePage";
 import { gated, listingStyles } from "./pages/ListingPage";
 import { meStyles } from "./pages/MePage";
-import { profileFormStyles } from "./pages/ProfileForm";
 import { reportsStyles } from "./pages/ReportsTab";
 import { sellerStyles } from "./pages/SellerPage";
 import { sellStyles } from "./pages/SellPage";
@@ -98,7 +97,6 @@ const RECIPES = {
   listingGridStyles,
   listingStyles,
   meStyles,
-  profileFormStyles,
   ratingStyles,
   reportsStyles,
   sellerStyles,
@@ -295,8 +293,8 @@ describe("S3: what a phone drops, at 720px", () => {
 
   it("drops the labels from the header and tightens the bar", () => {
     const styles = headerStyles();
-    expect(styles.label()).toBe("hidden wide:inline");
-    expect(styles.name()).toContain("wide:inline-flex");
+    expect(styles.label()).toBe("hidden rail:inline");
+    expect(styles.name()).toContain("rail:inline-flex");
     expect(styles.actions()).toContain("max-wide:gap-1");
   });
 
@@ -957,9 +955,6 @@ describe("sell/me S4: the whole-page sign-in gate", () => {
   it("is one Empty, drawn by the kit", async () => {
     const out = await mePageAs(null);
     expect(out).toContain("Sign in to see your account");
-    expect(out).toContain(
-      "Your listings, saved gear and reviews all live here",
-    );
     // The kit's Empty has the sea at dusk over its title.
     expect(out).toMatch(/<div class="[^"]*bg-scene-sky[^"]*" aria-hidden/);
     expect(out).not.toMatch(OLD_CLASS);

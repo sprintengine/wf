@@ -88,7 +88,7 @@ export function ReportDialog({
       }
     >
       {sent ? (
-        <p>The site’s team will look at it. Nobody else is told.</p>
+        <p>Only the site’s team sees it.</p>
       ) : (
         <>
           <Field label="What is wrong with it?" htmlFor={reasonId}>

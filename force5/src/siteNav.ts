@@ -92,7 +92,8 @@ export function isSwitchedOffPath(
     (!features.community && isCommunityPath(pathname)) ||
     (!features.lostFound && isLostFoundPath(pathname)) ||
     (!features.events && isEventPath(pathname)) ||
-    (!features.sessions && isRidersPath(pathname))
+    (!features.sessions &&
+      (isRidersPath(pathname) || isSharedSessionPath(pathname)))
   );
 }
 
@@ -137,10 +138,7 @@ export function newReportKind(search: string): "lost" | "found" | null {
 export const reportIdFromPath = (pathname: string): string | null =>
   /^\/lost-and-found\/([0-9a-z]+)\/?$/.exec(pathname)?.[1] ?? null;
 
-/**
- * An event's own link, `/event/<id>`, short enough to paste: the spot
- * finder's map, opened on it (src/lastView.ts `openingPath`).
- */
+/** An event's own page, `/event/<id>`: a bundle of its own, spot/web/events. */
 const EVENT_PATH = /^\/event(\/|$)/;
 
 export function isEventPath(pathname: string): boolean {
@@ -151,9 +149,6 @@ export const eventHref = (id: string) => `/event/${id}`;
 
 export const eventIdFromPath = (pathname: string): string | null =>
   /^\/event\/([0-9a-z]+)\/?$/.exec(pathname)?.[1] ?? null;
-
-/** The word on the spot finder's address that opens its map on an event. */
-export const EVENT_PARAM = "event";
 
 /** `/ai` and everything under it — but not `/aid` or `/air`. */
 const AI_PATH = /^\/ai(\/|$)/;
@@ -195,10 +190,14 @@ export const riderFromPath = (pathname: string): string | null =>
 export const TRACK_HREF = "/track";
 const TRACK_PATH = /^\/track(\/|$)/;
 
-/** The word on the spot finder's address that opens its map on a session shared there. */
-export const SESSION_PARAM = "session";
+/** The page of a session that is on the map, `/activity/<id>`: a bundle of its own. */
+const SESSION_PATH = /^\/activity(\/|$)/;
+export const isSharedSessionPath = (pathname: string) =>
+  SESSION_PATH.test(pathname);
 export const sharedSessionHref = (id: string) =>
-  `/?${SESSION_PARAM}=${encodeURIComponent(id)}`;
+  `/activity/${encodeURIComponent(id)}`;
+export const sharedSessionFromPath = (pathname: string): string | null =>
+  /^\/activity\/([0-9a-z]+)\/?$/.exec(pathname)?.[1] ?? null;
 
 export function isTrackPath(pathname: string): boolean {
   return TRACK_PATH.test(pathname);
@@ -490,6 +489,8 @@ export const OWN_BUNDLE_PATHS: readonly RegExp[] = [
   SPOT_PATH,
   TRACK_PATH,
   RIDERS_PATH,
+  EVENT_PATH,
+  SESSION_PATH,
   INFO_PATH,
 ];
 
@@ -501,7 +502,7 @@ export const OWN_BUNDLE_PATHS: readonly RegExp[] = [
  */
 export function isMissingPath(pathname: string): boolean {
   if (pathname === "/" || pathname === "/index.html") return false;
-  if (isOldFinderPath(pathname) || eventIdFromPath(pathname)) return false;
+  if (isOldFinderPath(pathname)) return false;
   return !OWN_BUNDLE_PATHS.some((path) => path.test(pathname));
 }
 
@@ -628,4 +629,5 @@ export const APP_ROUTES: readonly string[] = [
   // In no menu: the way to it is from a rider's sessions.
   TRACK_HREF,
   "/event",
+  "/activity",
 ];

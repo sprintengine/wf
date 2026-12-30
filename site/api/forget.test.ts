@@ -32,7 +32,7 @@ import { sqliteRidersRepo } from "./riders-sqlite";
 interface Backend extends Pick<AppDeps, "repo" | "community" | "comments"> {
   users: UsersRepo;
   riders: RidersRepo;
-  /** The words of a spot comment in the store, a removed one's too. */
+  /** The words of a comment in the store, a removed one's too. */
   storedComment(id: string): Promise<string | null>;
   lostFound: LostFoundRepo;
   events: EventsRepo;
@@ -425,7 +425,7 @@ contract("SQLite", async () => {
     comments: { repo: sqliteCommentsRepo(sql), limiter: { take: () => {} } },
     storedComment: async (id) => {
       const [row] = await sql<{ body: string }[]>`
-        select body from spot_comments where id = ${id}`;
+        select body from comments where id = ${id}`;
       return row?.body ?? null;
     },
     users: sqliteUsersRepo(sql),

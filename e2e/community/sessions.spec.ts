@@ -36,7 +36,7 @@ async function openFile(page: Page) {
   ).toHaveAttribute("data-drawn", "", SLOW);
 }
 
-const card = (page: Page) => page.locator("[data-session-card]");
+const shared = (page: Page) => page.locator("[data-session-page]");
 
 /** Saves the file's session, with the two choices as they are asked for. */
 async function save(page: Page, choose: RegExp[]) {
@@ -82,7 +82,7 @@ test("a rider puts a session on the map, everyone sees it, and its rider takes i
     ).toBeGreaterThan(199);
 
   const href = await aoife
-    .getByRole("link", { name: "See it on the map" })
+    .getByRole("link", { name: "See its page" })
     .getAttribute("href");
 
   // Signed out, from the link. What another spec lost at the same beach stays
@@ -91,20 +91,17 @@ test("a rider puts a session on the map, everyone sees it, and its rider takes i
     route.fulfill({ json: { reports: [] } }),
   );
   await page.goto(href!);
-  await expect(card(page)).toContainText("aoife", SLOW);
-  await expect(card(page)).toContainText("Near Dollymount, Sun 13 Sept");
-  await expect(card(page)).toContainText("On the water40min");
-  await expect(card(page)).toContainText("Top speed");
-  await expect(card(page)).toContainText("Average speed");
-  await expect(card(page)).toContainText("24 hours left");
+  await expect(shared(page)).toContainText("aoife", SLOW);
+  await expect(shared(page)).toContainText("Near Dollymount, Sun 13 Sept");
+  await expect(shared(page)).toContainText("On the water40min");
+  await expect(shared(page)).toContainText("Top speed");
+  await expect(shared(page)).toContainText("Average speed");
+  await expect(shared(page)).toContainText("24 hours left");
   await expect(
-    card(page).getByRole("button", { name: /Take|Report/ }),
+    shared(page).getByRole("button", { name: "Take it off the map" }),
   ).toHaveCount(0);
-  await card(page).getByRole("button", { name: "Close" }).click();
-  await expect(card(page)).toHaveCount(0);
-  await expect(page).not.toHaveURL(/session=/);
 
-  // Its rider's circle is at the spot, one press from the card, on a map that
+  // Its rider's circle is at the spot, one press from its page, on a map that
   // opens round where the full chart was last looked at.
   await page.evaluate(
     (key) => localStorage.setItem(key, '{"lat":53.365,"lon":-6.135}'),
@@ -118,28 +115,25 @@ test("a rider puts a session on the map, everyone sees it, and its rider takes i
   await stack.locator(".stack-press").press("Enter");
   await expect(stack.locator("[data-row]")).toHaveText([/aoife40 min, top/]);
   await row.click();
-  await expect(card(page)).toBeVisible();
-  await expect(row).toBeHidden();
+  await expect(shared(page)).toBeVisible();
+  await expect(page).toHaveURL(/\/activity\/[0-9a-z]+$/);
   await page.keyboard.press("Escape");
-  await expect(card(page)).toHaveCount(0);
+  await expect(shared(page)).toHaveCount(0);
   await page.getByRole("button", { name: "Events" }).click();
   await page.getByRole("switch", { name: "Activities" }).click();
   await expect(stack).toHaveCount(0);
 
   // Its rider's own, to take off again. It stays saved.
   await aoife.goto(href!);
-  await card(aoife)
+  await shared(aoife)
     .getByRole("button", { name: "Take it off the map" })
     .click(SLOW);
   await aoife
     .getByRole("dialog")
     .getByRole("button", { name: "Take it off" })
     .click();
-  await expect(card(aoife)).toHaveCount(0);
+  await expect(shared(aoife)).toHaveCount(0);
   await page.goto(href!);
-  await page.getByRole("button", { name: "Events" }).click(SLOW);
-  await page.getByRole("switch", { name: "Activities" }).click();
-  await page.keyboard.press("Escape");
   await expect(page.getByText("That activity is off the map")).toBeVisible(
     SLOW,
   );
@@ -158,9 +152,7 @@ test("a published session is on the leaderboards and the rider's page, until it 
   const rider = await as("orla");
   await rider.goto("/dashboard");
   await rider.getByRole("button", { name: "Sign in" }).click(SLOW);
-  await expect(rider.getByText("Your activities will be here")).toBeVisible(
-    SLOW,
-  );
+  await expect(rider.getByText("No activities yet")).toBeVisible(SLOW);
   await openFile(rider);
   await save(rider, []);
   await rider.getByRole("link", { name: "See your activities" }).click();
@@ -218,7 +210,7 @@ test("a published session is on the leaderboards and the rider's page, until it 
     .getByRole("dialog", { name: "Delete this activity?" })
     .getByRole("button", { name: "Delete" })
     .click();
-  await expect(rider.getByText("Your activities will be here")).toBeVisible();
+  await expect(rider.getByText("No activities yet")).toBeVisible();
   await cian.goto("/riders/orla");
   await expect(cian.getByText("No published activities here")).toBeVisible(
     SLOW,
@@ -236,7 +228,9 @@ test("the line is drawn again as more of its ends is hidden", async ({
   await cian.getByRole("button", { name: "Save this activity" }).click();
   await cian.getByRole("button", { name: "1 km" }).click();
   await cian.getByLabel(/Publish it/).check();
-  await expect(cian.locator("[data-save]")).toContainText(/line above|nothing/);
+  await expect(cian.locator("[data-save]")).toContainText(
+    /see this line|nothing/,
+  );
   await cian.getByRole("button", { name: "Cancel" }).click();
   await expect(cian.locator("[data-save]")).toHaveCount(0);
   await expect(chart).toBeVisible();

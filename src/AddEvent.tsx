@@ -22,8 +22,9 @@ import { Field } from "../ui/Field";
 import { Select } from "../ui/Select";
 import { TextArea } from "../ui/TextArea";
 import { TextInput } from "../ui/TextInput";
-import type { EventsApi } from "./eventsApi";
+import type { EventsApi } from "../shared/web/eventsApi";
 import { hoursOn } from "./mapEvents";
+import "./mapEvents.css";
 import { irishDate } from "./strip";
 
 export default function AddEvent({
@@ -165,17 +166,8 @@ export default function AddEvent({
           />
         </Field>
       </div>
-      <PhotoField
-        label="Picture or logo"
-        hint="Shown in the circle on the map"
-        of={photo}
-      />
-      <Field
-        label="Brand or club"
-        optional
-        hint="In the circle when there’s no picture"
-        htmlFor={`${id}-by`}
-      >
+      <PhotoField label="Picture or logo" of={photo} />
+      <Field label="Brand or club" optional htmlFor={`${id}-by`}>
         <TextInput
           id={`${id}-by`}
           maxLength={BY_MAX}
@@ -183,12 +175,7 @@ export default function AddEvent({
           onChange={(event) => set({ by: event.target.value })}
         />
       </Field>
-      <Field
-        label="What to know"
-        optional
-        hint="Where to meet and what to bring"
-        htmlFor={`${id}-details`}
-      >
+      <Field label="What to know" optional htmlFor={`${id}-details`}>
         <TextArea
           id={`${id}-details`}
           grow

@@ -186,6 +186,8 @@ export const css = {
   "spacing-control-md": "40px",
   "spacing-control-lg": "48px",
   "spacing-touch": "44px",
+  "fade-end": "2.5em",
+  "fade-start": "1.5em",
   "map-d0": "#a9cbd8",
   "map-d1": "#b3d1dc",
   "map-d2": "#bed7e0",

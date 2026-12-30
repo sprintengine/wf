@@ -231,7 +231,7 @@ function Panel({
             {COMPANION_NAME}
           </h2>
           <p
-            className="m-0 truncate font-body text-body text-ink-muted"
+            className="m-0 font-body text-body text-ink-muted"
             aria-live="polite"
           >
             {resting

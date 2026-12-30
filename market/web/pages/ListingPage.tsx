@@ -8,7 +8,8 @@ import {
   Pencil,
   Share2,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
+import { FEATURES } from "../../../shared/web/features";
 import { Button, Heading, Pressable, Tag } from "../../../ui";
 import { buttonStyles } from "../../../ui/Button";
 import { cardStyles } from "../../../ui/Card";
@@ -45,6 +46,8 @@ import type {
 } from "../../shared/types";
 import { relativeAge } from "../../shared/validate";
 import { ReportDialog } from "./ReportDialog";
+
+const Comments = lazy(() => import("../../../comments/web/Comments"));
 
 export const listingStyles = tv({
   slots: {
@@ -186,13 +189,7 @@ export default function ListingPage({ id }: { id: string }) {
   usePageTitle(listing ? listing.title : "Listing");
   const styles = listingStyles();
 
-  if (result.notFound)
-    return (
-      <NotFound
-        title="This listing has gone"
-        text="It may have sold, or the seller took it down. There is more gear in the listings."
-      />
-    );
+  if (result.notFound) return <NotFound title="This listing has gone" />;
   if (result.error) {
     return (
       <>
@@ -270,6 +267,17 @@ export default function ListingPage({ id }: { id: string }) {
           </section>
           {auth.signedIn && !listing.isOwner && (
             <ReviewSection listing={listing} contactShown={contactShown} />
+          )}
+          {FEATURES.comments && (
+            <Suspense fallback={null}>
+              <Comments
+                on={{ kind: "listings", id: listing.id }}
+                auth={auth}
+                asked
+                onSignIn={() => {}}
+                now={Date.now()}
+              />
+            </Suspense>
           )}
         </div>
       </article>
@@ -563,9 +571,7 @@ export function Aside({
             </div>
           </div>
         ) : listing.status !== "active" ? (
-          <Notice title={`This item has been ${listing.status}`}>
-            The seller may have other gear listed.
-          </Notice>
+          <Notice title={`This item has been ${listing.status}`} />
         ) : contact ? (
           <div className={styles.contact()} aria-live="polite">
             <Heading level="card" as="h2">
@@ -779,7 +785,7 @@ function ReviewSection({
           <Link to={paths.me("profile")} className={linkStyles()}>
             Set up your profile
           </Link>{" "}
-          first, so the seller knows who is reviewing them.
+          first
         </p>
       ) : (
         <form
@@ -801,7 +807,6 @@ function ReviewSection({
               value={comment}
               onChange={(ev) => setComment(ev.target.value)}
               maxLength={600}
-              placeholder="Was the gear as described? Were they easy to deal with?"
             />
           </Field>
           {error && <Notice level="warn" alert title={error} />}

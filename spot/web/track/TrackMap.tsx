@@ -31,7 +31,7 @@ import { tv } from "../../../ui/tv";
 export { pictureChart } from "./pictureChart";
 
 const styles = tv({
-  base: "min-h-0 flex-1 overflow-hidden rounded-surface",
+  base: "map-credits min-h-0 flex-1 overflow-hidden rounded-surface",
 });
 
 const collection = <F,>(features: F[]) => ({
@@ -42,7 +42,15 @@ const collection = <F,>(features: F[]) => ({
 /** Room round the line: on a narrow chart, clear of the key and the credits. */
 const fit = (box: HTMLElement) => ({
   padding:
-    box.clientWidth < 640 ? { top: 68, right: 24, bottom: 60, left: 24 } : 40,
+    box.clientWidth < 640
+      ? {
+          top: 68,
+          right: 24,
+          // On the smallest phones the credits take a third line.
+          bottom: box.clientWidth < 320 ? 84 : 60,
+          left: 24,
+        }
+      : 40,
   maxZoom: 16,
 });
 

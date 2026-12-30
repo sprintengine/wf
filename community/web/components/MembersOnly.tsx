@@ -51,18 +51,9 @@ export function MembersOnly({ what, children }: MembersOnlyProps) {
         )
       }
     >
-      {auth.provider === "none" ? (
-        // A build with no sign-in (a preview, a review): said as a reader
-        // would need it, with the way on to what they can still do.
-        <p>
-          Signing in is not available on this version of the site. Reading the
-          community is open to everyone.
-        </p>
-      ) : (
-        <p>
-          You need to sign in to see this page. You can read everything else
-          without an account.
-        </p>
+      {/* A build with no sign-in (a preview, a review): why there is no button. */}
+      {auth.provider === "none" && (
+        <p>Signing in is not available on this version of the site.</p>
       )}
     </Empty>
   );

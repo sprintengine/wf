@@ -18,7 +18,7 @@ export const headingStyles = tv({
     // lead up beside it, a lead held to a measure fitting in what is left.
     base: "grid min-w-0 gap-y-1",
     line: "flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1",
-    title: "m-0 min-w-0 font-body text-balance text-ink",
+    title: "m-0 min-w-0 font-body text-balance wrap-break-word text-ink",
     aside:
       "flex shrink-0 items-center gap-2 font-body text-body font-medium text-ink-muted",
     lead: "m-0 font-body text-prose leading-normal text-pretty text-ink-2",

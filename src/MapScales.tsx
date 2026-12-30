@@ -188,9 +188,14 @@ const LEGENDS: Record<
 };
 
 /** One ramp, upright: its unit over it, the bar from its least at the foot, and its marks beside it. */
-function RampBar({ ramp }: { ramp: Ramp }) {
+function RampBar({ ramp, source }: { ramp: Ramp; source?: string | null }) {
   return (
     <span className="ml-scale">
+      {source && (
+        <span className="ml-source" aria-hidden="true" data-legend-source>
+          {source}
+        </span>
+      )}
       <span className="ml-unit" aria-hidden="true">
         {ramp.unit}
       </span>
@@ -218,18 +223,25 @@ function RampBar({ ramp }: { ramp: Ramp }) {
  * the foot. With a
  * `note`, the field draws nothing at this hour and the note says why ("Sky map
  * to Wed"), quietly, in the ramp's place; for Tide out past the depths' zoom,
- * the shallows' faint glow as a swatch and the note to zoom in. Never a
- * source's name: that is in About the map. A ramp is generated from the
- * colours the map draws with, never restated.
+ * the shallows' faint glow as a swatch and the note to zoom in. A ramp is
+ * generated from the colours the map draws with, never restated.
+ *
+ * On the Spot finder the wind's says whose forecast it is (`source`), because
+ * the pills over it are another's: the map is ECMWF's, a spot's wind the
+ * rider's own model's. No other field names a source here: that is in About
+ * the map.
  */
 export default function MapScales({
   field,
   note = null,
+  source = null,
   waveUnits = "ft",
   units = "kn",
 }: {
   field: MapField;
   note?: string | null;
+  /** The model the wind's colour is drawn from, by name, where it is to be said. */
+  source?: string | null;
   waveUnits?: WaveUnits;
   /** The unit the wind's marks are in (Settings). */
   units?: Units;
@@ -243,14 +255,15 @@ export default function MapScales({
       </p>
     );
   const legend = LEGENDS[field](waveUnits, units);
+  const from = field === "wind" ? source : null;
   return (
     <figure
       className="map-legend"
       data-map-legend={field}
-      aria-label={legend.spoken}
+      aria-label={from ? `${from}. ${legend.spoken}` : legend.spoken}
     >
       {legend.ramps.map((ramp) => (
-        <RampBar key={ramp.unit} ramp={ramp} />
+        <RampBar key={ramp.unit} ramp={ramp} source={from} />
       ))}
     </figure>
   );

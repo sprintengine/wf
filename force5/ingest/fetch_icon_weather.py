@@ -299,7 +299,7 @@ def manifest_for(run, run_time, args, grid, frames, series):
             f"Twelve ICON-EU single-level parameters ({', '.join(sorted(DIRECTORIES.values()))}) are "
             "read from one cycle, checked for parameter, surface, units, statistical processing, "
             "initialization and valid time, then interpolated from the model's own triangular cells to a "
-            "0.0625° grid over 18°W–2°E / 48°–59°N (ww from its nearest cell), rows north-to-south and "
+            "0.0625° grid over 18°W–2°E / 48°–61°N (ww from its nearest cell), rows north-to-south and "
             "columns west-to-east. Values are converted to the published units and rounded once (0.1 °C, whole per cent, 0.1 hPa, 0.1 mm, whole J/kg) and "
             "clipped into their plausible range; a value outside it fails the run. precip is derived by "
             "differencing tot_prec, and pop from precip around each place (see rainChanceNote). "

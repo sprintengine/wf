@@ -13,7 +13,7 @@ export function Simulator() {
         <h2 className="ld-rise ld-force5">
           <Force5Mark />
           <span>
-            The <Force5 /> model
+            The <Force5 /> physics model
           </span>
         </h2>
         <p className="ld-lede ld-rise">

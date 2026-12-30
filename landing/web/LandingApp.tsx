@@ -184,8 +184,9 @@ export default function LandingApp() {
                 <em>Free, by riders, for riders.</em>
               </h1>
               <p>
-                Made for wing foiling, with our own wind and wave model and our
-                own map of the shallows. It works with ChatGPT and Claude too.
+                Made for wing foiling, with our own physics model of the wind
+                and waves, and our own map of the shallows. It works with
+                ChatGPT and Claude too.
               </p>
               <div className="ld-actions">
                 <a className="ld-btn" {...open}>

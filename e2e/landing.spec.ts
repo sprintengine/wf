@@ -35,7 +35,7 @@ test.describe("the landing page", () => {
     );
     await expect(page.getByRole("heading", { level: 2 })).toHaveText([
       // Its logo, which a screen reader is not told, and then the name.
-      /The Force 5 model$/,
+      /The Force 5 physics model$/,
       "See how deep the water is, at every hour of the tide.",
       "Personalise your star ratings.",
       "By the community, for the community.",

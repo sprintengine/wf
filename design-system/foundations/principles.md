@@ -60,6 +60,9 @@ rider has chosen light (or their device's setting); `shared/web/theme.ts` sets
   motion, it wraps. The start of a longer message fades on its last words.
 - **No status dots.** A state is a word, in a filled tag or by weight, or a
   filled control. Never a small coloured dot.
+- **Nothing is explained that shows for itself.** No line under a label,
+  heading or empty list that says it again. Keep only who sees something, what
+  cannot be undone, why something failed, and what law, licence or safety asks.
 - **Every width**, from a 320px phone to a 1920px monitor: nothing over
   anything else, nothing cut off, no sideways scroll.
 

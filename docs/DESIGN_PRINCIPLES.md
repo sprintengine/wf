@@ -219,6 +219,14 @@ filled. Never a small coloured dot: not for unread, not for a filter in use,
 not for live, not for a step reached. A place's bead on the map and the unlit
 places of the stars are not states, and stay.
 
+**Nothing is explained that shows for itself.** A heading, a label and a button
+say what a thing is, and nothing under them says it again: no line about what a
+page is for, how a control works, where a thing will turn up, or how a picture
+was made. An empty list is its title and its button. What stays is what a
+person cannot see and would want to know first, in one short line: who will see
+something, what cannot be undone, why something failed, and what the law, a
+licence or safety asks for, in the quietest place that works.
+
 **Every width.** A screen is looked at on a small phone (320px), a phone (390),
 a tablet (820), a laptop (1440) and a wide monitor (1920). At each, nothing
 lies over anything else, nothing is cut off, and the page does not scroll
@@ -252,6 +260,9 @@ stylesheets do, and `tests/ui-theme.test.ts` checks them).
 - Don't cut words off with three dots. Let them wrap, or use `FadeText` or
   `Excerpt`.
 - Don't mark a state with a dot. Say it in words.
+- Don't explain. If a label needs a line under it, change the label.
+- Don't outline a thing to say that it is chosen. Fill it a step lighter.
+- Don't clip a small chart to a card's edge. Show the figure.
 - Don't restyle a focus ring.
 - Don't let colour be the only carrier of a state. Status says the status in
   words (a notice says its level); markers carry kind as shape; a pressed
@@ -1751,9 +1762,10 @@ to keep it in view, and the picture's loupe reads it. An hour chosen anywhere
 else (the pointer on a graph, a held hour, a day card, Now) moves the slider
 to it, gliding there when it is far. The day cards are smaller to stay
 pinned: the name, then the best stars and the wind's range on one line (the
-stars alone on a phone), then the day's curve along the foot. The card of
+stars alone on a phone), then the day's curve along the foot (gone since 2026-12-30). The card of
 the day the chosen hour falls in is filled in ink, replacing the capsule on
-its name of 2026-11-09; the outline round the days the graph shows stays.
+its name of 2026-11-09; the outline round the days the graph shows stayed
+until 2026-12-30.
 The graphs' day names hold under the pinned bar, and what the page scrolls
 into view lands under it.
 
@@ -2534,6 +2546,16 @@ not fit" and "No status dots" above.
   notification (it says "New"), the one on the Spot finder's filter (the button
   is filled), the tour's row of them (it says "Step 2 of 5" already), and the
   one before a card's measured wind (it says "Now").
+
+**2026-12-30 — No explanations, and the spot page's days are plain cards.** The
+owner, of three lines under a picture: "We don't need all this text." The rule
+is "Nothing is explained that shows for itself" above, and the community, the
+marketplace and lost and found lost theirs. Of the days on the spot page: "This
+border around these days looks" bad, and "what are these knobs coming up?" The
+outline round the days that the graph shows is gone (2026-11-09), and so are
+the bars of wind along each card's foot, whose tops were all that showed. A
+phone's card gives the wind's range in their place. The day being read is
+filled a step lighter, and so is a chosen trophy on the leaderboards.
 
 **2026-12-30 — The finder steps through ten days.** The owner: "Why does Spot
 Finder only go 5 days ahead? We have all this other data." It was six days by a

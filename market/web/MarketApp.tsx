@@ -17,17 +17,17 @@ import { matchRoute, useLocation } from "./router";
 export const shellStyles = tv({
   slots: {
     root: "flex min-h-dvh flex-col bg-ground font-body text-prose text-ink antialiased",
-    // The page measure, in the top bar's own gutters, so that a phone's page
-    // starts under the wordmark. Neither gutter goes under a notch, and the
+    // The whole width, in the top bar's own gutters, as a spot's page is: the
+    // page starts under the wordmark and ends under the menu. Neither gutter goes under a notch, and the
     // foot clears a home bar: `px-safe-*` and `pb-safe-*` take the device's
     // own inset where it is the larger. The page has no footer, as no other
     // page of the site has one: the top bar and the menu are the ways on.
-    page: "mx-auto flex w-full max-w-page flex-1 flex-col px-safe-6 pb-safe-12 max-wide:px-safe-4",
+    page: "flex w-full flex-1 flex-col px-safe-6 pb-safe-12 max-wide:px-safe-4",
     main: "flex min-w-0 flex-1 flex-col gap-8 pt-8 max-wide:gap-6 max-wide:pt-5",
   },
   variants: {
     // A form is read down a column, not across a page: it stops well short of
-    // the page measure and sits in the middle of what is left.
+    // the page's width and sits in the middle of what is left.
     narrow: { true: { main: "mx-auto w-full max-w-form" } },
   },
 });

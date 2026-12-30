@@ -252,8 +252,8 @@ describe("S1: Tailwind and ui/ only, everywhere in the marketplace", () => {
 });
 
 describe("S2: the shell's measures", () => {
-  it("is 1200px wide, and a form inside it is 760", () => {
-    expect(shellStyles().page()).toContain("max-w-page");
+  it("is as wide as a spot's page, and a form inside it is 760", () => {
+    expect(shellStyles().page()).not.toContain("max-w-page");
     expect(shellStyles({ narrow: true }).main()).toContain("max-w-form");
     expect(shellStyles().main()).not.toContain("max-w-form");
   });

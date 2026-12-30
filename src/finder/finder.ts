@@ -417,54 +417,47 @@ export function dayRow(
   return { date, firstLight, lastLight, hours };
 }
 
-/**
- * The columns of a day's row its figures and hours are written at: every
- * third hour (06, 09, 12…) where the run is hourly, and every step where it is
- * three-hourly or coarser, whose steps (01, 04, 07… in Irish summer time) may
- * never fall on one; and never two closer than `room` of the row's width,
- * which is what an hourly row's every third hour leaves them, so a morning
- * of three-hourly steps beside an hourly afternoon does not crowd its figures
- * into one another.
- */
-export function everyThird(
-  hours: readonly { time: number }[],
-  room = 0.14,
-): boolean[] {
-  const apart = Math.max(1, Math.ceil(hours.length * room));
-  let last = -Infinity;
-  return hours.map((h, i) => {
-    const step = Math.min(
-      i > 0 ? h.time - hours[i - 1].time : Infinity,
-      i < hours.length - 1 ? hours[i + 1].time - h.time : Infinity,
-    );
-    const due = step >= 3 * HOUR || irishHour(h.time) % 3 === 0;
-    if (!due || i - last < apart) return false;
-    last = i;
-    return true;
-  });
-}
-
-/** A stretch of a day's row that a card draws as one block. */
+/** An hour of a day's row that a card draws as one column of its graph. */
 export interface DayBlock {
-  /** The hour it is written at, whose reading it says. */
   hour: RowHour;
-  /** From the first of its hours to the end of its last. */
+  /** From the hour to the next on the row. */
   from: number;
   to: number;
 }
 
 /**
- * A day's row in blocks, one from each hour it is written at (`everyThird`)
- * to the next, the hours before the first with the first.
+ * A day's light, a column an hour (a step, where the run is coarser). The dark
+ * at either end is never rated, so it is left off: a June day is eighteen
+ * columns, which a phone still has room for.
  */
 export function dayBlocks(hours: readonly RowHour[]): DayBlock[] {
-  const marked = everyThird(hours);
-  const starts = hours.flatMap((_, i) => (marked[i] ? [i] : []));
-  return starts.map((at, k) => ({
-    hour: hours[at],
-    from: hours[k === 0 ? 0 : at].time,
-    to: hours[starts[k + 1]]?.time ?? hours[hours.length - 1].time + HOUR,
-  }));
+  return hours.flatMap((hour, i) =>
+    hour.dark
+      ? []
+      : [
+          {
+            hour,
+            from: hour.time,
+            to: hours[i + 1]?.time ?? hour.time + HOUR,
+          },
+        ],
+  );
+}
+
+/** The most columns that each have room for their figures. */
+export const ALL_NAMED = 12;
+
+/**
+ * Which of a day's columns have their hour and figures written: all of a short
+ * day's, every second of a long one's. The hour shown (`on`, -1 with none)
+ * always has its own, and the two beside it then give way.
+ */
+export function namedBlocks(count: number, on: number): boolean[] {
+  return Array.from({ length: count }, (_, i) =>
+    count <= ALL_NAMED || i === on
+      ? true
+      : i % 2 === 0 && (on < 0 || Math.abs(i - on) > 1),
+  );
 }
 
 /** The hours a card gives beside its stars. */

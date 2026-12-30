@@ -140,6 +140,13 @@ MODELS = {
     "sea-temperature": {"script": "fetch_sea_temperature.py",
                         "manifest": "marine/sea-temperature.json",
                         "kind": "observation", "maxAgeHours": 48},
+    # The Met Office's shelf model, for the British sea, where no measuring station is
+    # open. Its job ships disabled. One run a day, labelled 00 UTC and landing about
+    # 08:55; 60 h lets a whole day's run fail before the served one reads as stale.
+    "shelf-temperature": {"script": "fetch_shelf_temperature.py",
+                          "manifest": "marine/shelf-temperature.json",
+                          "kind": "weather", "maxAgeHours": 60, "workerStep": False,
+                          "readsPublishedRun": True},
     # One SWAN run a day, published around 09 UTC and occasionally a day late, read at
     # 10:15 (14:15 and 18:15 retry): about 34.5 h old when the next day's lands.
     # `framesOnRequest`: the worker's --frames and --frame-step reach this adapter,

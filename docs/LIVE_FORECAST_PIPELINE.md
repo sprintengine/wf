@@ -793,6 +793,27 @@ the whole run and keeps the last published predictions. The manifest's `run` is 
 existing staleness and compare-and-swap rules working unchanged; its default age limit is
 30 hours.
 
+### Shelf sea temperature (Britain, off)
+
+`--models shelf-temperature` runs `fetch_shelf_temperature.py`: the Met Office's
+North-West Shelf ocean model, for the British sea, where no open buoy feed is near a
+beach. **Its job ships disabled**, and the site does not fetch what it publishes,
+`marine/shelf-temperature.json`. Ireland keeps its measured `sea-temperature`.
+
+- **Source.** Copernicus Marine `NWSHELF_ANALYSISFORECAST_PHY_004_013`, about 1.5 km,
+  read as the IBI waves are: public HTTPS, no account, only the tiles that hold a
+  place's cell. It is free, and the credit and DOI must be shown with it.
+- **Runs.** One a day, labelled 00 UTC, in the store by about 08:55 UTC. A run is
+  taken only when all eight of its day files are listed and the store was updated
+  after them.
+- **What it publishes.** `sst`, °C to 0.1, every third hour to +168 h, by spot square
+  and with no frames. A place reads the nearest sea cell within 8 km; a lake has none
+  and is null with the reason.
+- **Modelled, not measured.** A cell is 1.5 km wide, so shallows, harbours and river
+  mouths can differ from it, and the site must say it is a model.
+- **Cost.** The run of 30 December 2026 for the 346 British places (19 of them lakes)
+  was 84 MB, and took 34 s and 100 MB of memory.
+
 ### Surface currents (Marine Institute ROMS)
 
 `--models currents` (`fetch_currents.py`) publishes the Marine Institute's North East
@@ -1016,7 +1037,7 @@ success.
 
 Every forecast adapter is in the contract: `harmonie`, `icon-eu`, `icon-eu-weather`,
 `ecmwf`, `ecmwf-ens`, `aifs`, `ecmwf-wave`, `gfs`, `gfs-weather`, `gefs`, `arpege`, `arome`,
-`harmonie-eps`, `gfs-wave`, `mi-swan`, `met-office-wave`, `ibi-wave` and `currents`. Each decides from the discovery step it
+`harmonie-eps`, `gfs-wave`, `mi-swan`, `met-office-wave`, `ibi-wave`, `currents` and `shelf-temperature`. Each decides from the discovery step it
 already makes (an inventory listing, a package listing, ECMWF's `latest()` probe,
 SWAN's info page and `time[last]`, IBI's day-file listing), after its freshness check, so a stale or
 incomplete source still fails rather than reading as "nothing new". `ecmwf` and
@@ -1580,6 +1601,7 @@ weather/blend.json, weather/blend-RUN-HOURSh-v2-HASH8/spots/SQUARE.json   every 
 marine/tides-STATION-FROM-TO-HASH.json     immutable tide curves + high/low events
 marine/tides.json                          current tide pointer + metadata
 marine/sea-temperature.json                current sea temperature pointer, readings inline
+marine/shelf-temperature.json, marine/shelf-temperature-RUN-168h-v1-HASH8/  shelf sea temperature, by square; no frames (off)
 marine/wind-observations.json              current wind observations, 72 h of readings inline
 verify/forecast-archive.json               what the archive job copied in its last hour
 verify/scores.json                         current verification scores

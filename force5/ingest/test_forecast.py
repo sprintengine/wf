@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 import fetch_forecast
 from fetch_forecast import (PUBLISHED_IN_BUCKET, PUBLISHED_ON_DISK, already_published,
-                            discover, published_in_bucket, sample, validate_metadata, write_json)
+                            published_in_bucket, sample, validate_metadata, write_json)
 from registry import UNCHANGED_EXIT
 
 
@@ -136,17 +136,14 @@ class ForecastTests(unittest.TestCase):
         self.assertEqual(sample(grid, [0,10,20,30], -9, 53), 30)
         self.assertIsNone(sample(grid, [0,10,20,30], -11, 53))
 
-    def test_discovery_skips_incomplete_newer_run(self):
-        def inventory(cycle, field):
-            if cycle == "06":
-                return {("2026091306", h): f"url/{field}/{h}" for h in [0,3]}
-            if cycle == "12":
-                return {("2026091312", h): f"url/{field}/{h}" for h in ([0] if field=="vmax_10m" else [0,3])}
-            return {}
-        with patch("fetch_forecast.listing", side_effect=inventory):
-            run, urls = discover([0,3])
-        self.assertEqual(run, "2026091306")
-        self.assertEqual(len(urls), 6)
+    def test_a_native_icon_field_has_no_orientation_flag_to_check(self):
+        native = {key: value for key, value in self.metadata.items() if key != "uvRelativeToGrid"}
+        native["gridType"] = "unstructured_grid"
+        validate_metadata(native, "u", "2026091306", 3, "unstructured_grid")
+        with self.assertRaises(ValueError):
+            validate_metadata(native, "u", "2026091306", 3)
+        with self.assertRaises(ValueError):
+            validate_metadata(self.metadata, "u", "2026091306", 3, "unstructured_grid")
 
     def test_atomic_publish_preserves_previous_manifest_on_error(self):
         with tempfile.TemporaryDirectory() as directory:

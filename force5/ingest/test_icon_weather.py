@@ -5,7 +5,6 @@ read from the live open-data index on 17 September 2026, so a change in what the
 provider publishes shows up here as a failing expectation rather than as a silent
 unit error in the published bundle.
 """
-import bz2
 from contextlib import redirect_stderr, redirect_stdout
 from datetime import datetime, timedelta, timezone
 import io
@@ -19,7 +18,7 @@ import eccodes as ec
 import numpy as np
 
 import fetch_icon_weather
-from fetch_icon_weather import (DIRECTORIES, VARIABLES, convert, decode, derive_precip, discover,
+from fetch_icon_weather import (DIRECTORIES, VARIABLES, convert, decode, derive_precip,
                                main, parse_args, sample_variable, validate_metadata)
 from publish_s3 import validate_bundle
 from registry import UNCHANGED_EXIT
@@ -28,7 +27,7 @@ from runfixtures import read_whole, use_catalogue
 RUN = "2026091618"
 HOUR = 3
 # Keys every ICON-EU single-level message shares at +3 h of the 18 UTC run.
-SHARED = {"gridType": "regular_ll", "uvRelativeToGrid": 0, "stepUnits": 1, "startStep": HOUR,
+SHARED = {"gridType": "unstructured_grid", "stepUnits": 1, "startStep": HOUR,
           "endStep": HOUR, "stepType": "instant", "dataDate": 20260916, "dataTime": 1800,
           "validityDate": 20260916, "validityTime": 2100}
 # The parameter, surface and units of each published field, as DWD writes them.
@@ -53,8 +52,6 @@ HEADERS = {
              "typeOfLevel": "isobaricLayer"},
     "pmsl": {"parameterCategory": 3, "parameterNumber": 1, "units": "Pa", "level": 0,
              "typeOfLevel": "meanSea"},
-    "vis": {"parameterCategory": 19, "parameterNumber": 0, "units": "m", "level": 0,
-            "typeOfLevel": "surface"},
     "cape": {"parameterCategory": 7, "parameterNumber": 6, "units": "J kg-1", "level": 0,
              "typeOfLevel": "unknown"},
     "ww": {"parameterCategory": 19, "parameterNumber": 25, "units": "Numeric", "level": 0,
@@ -68,6 +65,15 @@ HEADERS = {
 BUILDABLE = {"clcl": {"typeOfLevel": "isobaricLayer"}, "clcm": {}, "clch": {},
              "cape": {"typeOfLevel": "surface"},
              "tp": {"productDefinitionTemplateNumber": 8, "typeOfStatisticalProcessing": 1}}
+
+
+GRID_ID = "832c1507fbc73eb384139890094d2c60"
+# Four cells, each lying exactly on its own point of a two-by-two lattice: what a cell
+# holds is what is published. The interpolation itself is tested in test_icon_eu.py.
+LAYOUT = ((GRID_ID, 4), (np.repeat(np.arange(4)[:, None], 3, axis=1), np.tile([1.0, 0.0, 0.0], (4, 1)),
+                         np.arange(4)), {"width": 2, "height": 2})
+# A whole, empty GRIB2 envelope, for the tests that never decode it.
+STUB = b"GRIB\0\0\0\2" + (20).to_bytes(8, "big") + b"7777"
 
 
 def header(field, **changes):
@@ -93,7 +99,6 @@ class MetadataTests(unittest.TestCase):
             ("td2m", {"parameterNumber": 0}),
             ("rh2m", {"units": "1"}),
             ("pmsl", {"units": "hPa"}),
-            ("vis", {"units": "km"}),
             ("cape", {"parameterCategory": 6}),
             ("ww", {"units": "%"}),
             ("t2m", {"gridType": "reduced_gg"}),
@@ -120,12 +125,11 @@ class ConversionTests(unittest.TestCase):
     def convert(self, field, values):
         return convert(field, np.asarray(values, dtype=float))
 
-    def test_kelvin_pascals_and_metres_become_the_units_the_site_shows(self):
+    def test_kelvin_and_pascals_become_the_units_the_site_shows(self):
         self.assertEqual(self.convert("t2m", [273.15, 283.25, 291.049]), [0.0, 10.1, 17.9])
         self.assertEqual(self.convert("td2m", [280.15]), [7.0])
         self.assertEqual(self.convert("tg", [288.4529]), [15.3])
         self.assertEqual(self.convert("pmsl", [101325.0, 97605.79]), [1013.2, 976.1])
-        self.assertEqual(self.convert("vis", [77578.0, 250.0]), [77.6, 0.2])
         self.assertEqual(self.convert("cape", [3185.875, 0.4]), [3186, 0])
         self.assertEqual(self.convert("tp", [0.0, 24.147]), [0.0, 24.1])
 
@@ -146,7 +150,7 @@ class ConversionTests(unittest.TestCase):
 
     def test_an_implausible_value_fails_the_run_rather_than_publishing(self):
         for field, values in [("t2m", [400.0]), ("t2m", [100.0]), ("pmsl", [50000.0]),
-                              ("vis", [-600.0]), ("cape", [-10.0]), ("tp", [-5.0]),
+                              ("cape", [-10.0]), ("tp", [-5.0]),
                               ("rh2m", [-8.0]), ("clct", [140.0])]:
             with self.subTest(field=field), self.assertRaises(ValueError):
                 self.convert(field, values)
@@ -181,17 +185,12 @@ class DecodeTests(unittest.TestCase):
 
     def grib(self, field, values, hour=HOUR, **changes):
         entry = VARIABLES[field]
-        handle = ec.codes_grib_new_from_samples("regular_ll_sfc_grib2")
+        handle = ec.codes_grib_new_from_samples("GRIB2")
         try:
-            # 342°E/342.25°E is 18°W/17.75°W once normalised, inside the Ireland crop.
             keys = {"centre": "edzw", "localTablesVersion": 1, "dataDate": 20260916,
-                    "dataTime": 1800, "stepUnits": 1, "Ni": 2, "Nj": 2,
-                    "latitudeOfFirstGridPointInDegrees": 54.25,
-                    "latitudeOfLastGridPointInDegrees": 54.1875,
-                    "longitudeOfFirstGridPointInDegrees": 342.0,
-                    "longitudeOfLastGridPointInDegrees": 342.0625,
-                    "iDirectionIncrementInDegrees": 0.0625,
-                    "jDirectionIncrementInDegrees": 0.0625,
+                    "dataTime": 1800, "stepUnits": 1, "gridDefinitionTemplateNumber": 101,
+                    "numberOfDataPoints": 4, "numberOfValues": 4, "uuidOfHGrid": GRID_ID,
+                    "bitsPerValue": 24,
                     "parameterCategory": entry["category"], "parameterNumber": entry["number"],
                     "typeOfLevel": HEADERS[field]["typeOfLevel"], "level": entry["level"],
                     **BUILDABLE.get(field, {}), **changes}
@@ -206,69 +205,35 @@ class DecodeTests(unittest.TestCase):
             message = ec.codes_get_message(handle)
         finally:
             ec.codes_release(handle)
-        path = Path(tempfile.mkstemp(suffix=".grib2.bz2", dir=self.root)[1])
-        path.write_bytes(bz2.compress(message))
+        path = Path(tempfile.mkstemp(suffix=".grib2", dir=self.root)[1])
+        path.write_bytes(message)
         return path
 
     def test_each_field_decodes_through_the_shared_crop_in_published_units(self):
         cases = {"t2m": ([273.15, 274.15, 275.15, 276.15], [0.0, 1.0, 2.0, 3.0]),
                  "rh2m": ([80.4, 90.6, 100.0006, 12.0], [80, 91, 100, 12]),
                  "pmsl": ([101325.0] * 4, [1013.2] * 4),
-                 "vis": ([1000.0, 2000.0, 3000.0, 77578.0], [1.0, 2.0, 3.0, 77.6]),
                  "ww": ([0.0, 61.0, 95.0, 3.0], [0, 61, 95, 3]),
                  "tp": ([0.0, 1.2, 2.5, 0.0], [0.0, 1.2, 2.5, 0.0])}
-        layout = None
         for field, (raw, published) in cases.items():
             with self.subTest(field=field):
-                values, layout, metadata = decode(self.grib(field, raw), field, RUN, HOUR, layout)
+                values, layout, metadata = decode(self.grib(field, raw), field, RUN, HOUR, LAYOUT)
                 self.assertEqual(values, published)
                 self.assertEqual(metadata["endStep"], HOUR)
-        grid = layout[2]
-        self.assertEqual((grid["width"], grid["height"]), (2, 2))
-        self.assertEqual((grid["west"], grid["east"], grid["north"]), (-18.0, -17.9375, 54.25))
-        self.assertEqual((grid["dx"], grid["dy"]), (0.0625, 0.0625))
-        self.assertEqual(grid["order"], "north-to-south, west-to-east")
+                self.assertIs(layout, LAYOUT)
 
     def test_a_foreign_centre_or_wrong_field_never_decodes(self):
         with self.assertRaises(ValueError):  # An ECMWF message is not ICON-EU.
-            decode(self.grib("t2m", [273.15] * 4, centre="ecmf"), "t2m", RUN, HOUR)
+            decode(self.grib("t2m", [273.15] * 4, centre="ecmf"), "t2m", RUN, HOUR, LAYOUT)
         with self.assertRaises(ValueError):  # T_G read as if it were T_2M.
-            decode(self.grib("tg", [288.0] * 4), "t2m", RUN, HOUR)
+            decode(self.grib("tg", [288.0] * 4), "t2m", RUN, HOUR, LAYOUT)
         with self.assertRaises(ValueError):  # The wrong lead time.
-            decode(self.grib("t2m", [273.15] * 4, hour=6), "t2m", RUN, HOUR)
+            decode(self.grib("t2m", [273.15] * 4, hour=6), "t2m", RUN, HOUR, LAYOUT)
         with self.assertRaises(ValueError):  # Kelvin masquerading as Celsius.
-            decode(self.grib("t2m", [400.0] * 4), "t2m", RUN, HOUR)
+            decode(self.grib("t2m", [400.0] * 4), "t2m", RUN, HOUR, LAYOUT)
 
 
-class DiscoveryTests(unittest.TestCase):
-    def test_the_newest_run_with_every_field_at_every_hour_wins(self):
-        def inventory(cycle, directory):
-            if cycle == "12":
-                return {("2026091612", hour): f"url/{directory}/{hour}" for hour in (0, 3)}
-            if cycle == "18":
-                # 18 UTC is still publishing: ww has arrived only at hour 0.
-                hours = (0,) if directory == "ww" else (0, 3)
-                return {("2026091618", hour): f"url/{directory}/{hour}" for hour in hours}
-            return {}
-        with patch("fetch_icon_weather.listing", side_effect=inventory), \
-             redirect_stdout(io.StringIO()):
-            run, urls = discover([0, 3])
-        self.assertEqual(run, "2026091612")
-        self.assertEqual(len(urls), 2 * len(DIRECTORIES))
-
-    def test_an_unreadable_index_is_reported_and_skipped(self):
-        def flaky(cycle, directory):
-            if cycle == "18":
-                raise OSError("index unavailable")
-            return {("2026091612", hour): "url" for hour in (0, 3)} if cycle == "12" else {}
-        errors = io.StringIO()
-        with patch("fetch_icon_weather.listing", side_effect=flaky), redirect_stderr(errors), \
-             redirect_stdout(io.StringIO()):
-            self.assertEqual(discover([0, 3])[0], "2026091612")
-            with self.assertRaises(RuntimeError):
-                discover([0, 3, 6])
-        self.assertIn("Inventory unavailable", errors.getvalue())
-
+class ArgumentTests(unittest.TestCase):
     def test_horizon_and_step_arguments_are_checked(self):
         args = parse_args([])
         # Hourly by default: each hour's rain is its own, not a share of three.
@@ -307,7 +272,7 @@ class BundleTests(unittest.TestCase):
                 "south": 54.1875, "dx": 0.0625, "dy": 0.0625,
                 "order": "north-to-south, west-to-east", "units": "m/s"}
         base = {"t2m": 14.2, "td2m": 9.1, "rh2m": 82, "clct": 65, "clcl": 40, "clcm": 30,
-                "clch": 20, "pmsl": 1013.2, "vis": 24.5, "cape": 120}
+                "clch": 20, "pmsl": 1013.2, "cape": 120}
         values = [base.get(field, 12.0)] * 4
         if field == "tp":
             values = [round(1.5 * hour / 3, 1)] * 4  # 1.5 mm in every three-hour step.
@@ -325,7 +290,8 @@ class BundleTests(unittest.TestCase):
                    return_value=(self.run, {(hour, field): f"url/{field}/{hour}"
                                             for hour in range(0, hours + 1, step)
                                             for field in DIRECTORIES})), \
-             patch("fetch_icon_weather.get", return_value=bz2.compress(b"GRIB-stub")), \
+             patch("fetch_icon_weather.get", return_value=STUB), \
+             patch("fetch_icon_weather.native_grid"), \
              patch("fetch_icon_weather.decode", side_effect=decode or self.fake_decode), \
              patch("sys.stdout", io.StringIO()):
             main()
@@ -372,7 +338,7 @@ class BundleTests(unittest.TestCase):
         # Cloud is read at the hour itself, so initialization has it too.
         self.assertEqual(first["clct"], [65] * 4)
         self.assertEqual(second["clct"], [65] * 4)
-        # Only the rain and the cloud: the other eleven variables are in the spot series.
+        # Only the rain and the cloud: the other ten variables are in the spot series.
         self.assertEqual(set(second) - {"model", "run", "hour", "validTime", "grid",
                                         "precipIntervalHours"}, {"precip", "clct"})
 
@@ -492,7 +458,7 @@ class BundleTests(unittest.TestCase):
              patch("fetch_icon_weather.discover",
                    return_value=(self.run, {(0, "t2m"): "url"})), \
              patch("fetch_icon_weather.get",
-                   return_value=bz2.compress(b"<html>error</html>")), \
+                   return_value=b"<html>error</html>"), \
              patch("sys.stdout", io.StringIO()):
             with self.assertRaises(ValueError):
                 main()

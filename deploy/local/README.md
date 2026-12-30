@@ -145,7 +145,7 @@ already published download nothing):
 | --- | --- | --- | --- |
 | `harmonie` | ~826 MB (61 whole files) | 6 | ~150 GB |
 | `met-office-wave` | ~430 MB (45 whole files) | 4 | ~52 GB |
-| `icon-eu-weather` | ~845 MB (949 files, hourly) | 1 | ~25 GB |
+| `icon-eu-weather` | ~767 MB (876 files, hourly) | 1 | ~25 GB |
 | `icon-eu` | ~250 MB | 3 | ~22 GB |
 | `ecmwf` | ~245 MB | 2 | ~15 GB |
 | `ecmwf-wave` | ~330 MB (85 steps, ten fields) | 2 | ~20 GB |

@@ -9,7 +9,15 @@ type Place = {
   lat: number;
   lon: number;
   sports: string[];
+  unconfirmedSports: string[];
   sportsEvidence: string;
+  wingfoilingBasis?: "published" | "from-windsurfing";
+  sources: {
+    sports: string[];
+    publisher: string;
+    url?: string;
+    read: "page" | "search-summary";
+  }[];
   sourceId: string;
   waterType: string;
   launchVerified: boolean;
@@ -50,14 +58,32 @@ describe("the British riding places", () => {
     expect(points.size).toBe(places.length);
   });
 
-  it("say what each is for and that nobody has checked it", () => {
+  it("have a source for every sport they are said to be for", () => {
     const known = ["wingfoiling", "windsurfing", "kitesurfing", "surfing"];
     for (const place of places) {
-      expect(place.sports.length, place.id).toBeGreaterThan(0);
-      expect(known, place.id).toEqual(expect.arrayContaining(place.sports));
-      expect(place.sportsEvidence, place.id).toBe("unverified");
-      expect(place.launchVerified, place.id).toBe(false);
-      expect(place.sourceId, place.id).toMatch(/^(node|way|relation)\/\d+$/);
+      const { id, sports, unconfirmedSports, sources } = place;
+      const all = [...sports, ...unconfirmedSports];
+      expect(all.length, id).toBeGreaterThan(0);
+      expect(new Set(all).size, id).toBe(all.length);
+      expect(known, id).toEqual(expect.arrayContaining(all));
+
+      // Wingfoiling is the one sport that may rest on another: windsurfing.
+      const inferred = place.wingfoilingBasis === "from-windsurfing";
+      if (inferred) expect(sports, id).toContain("windsurfing");
+      const sourced = new Set(sources.flatMap((source) => source.sports));
+      expect([...sourced].sort(), id).toEqual(
+        sports.filter((sport) => !(inferred && sport === "wingfoiling")).sort(),
+      );
+      expect(place.sportsEvidence, id).toBe(
+        sports.length ? "published" : "unverified",
+      );
+      for (const { publisher, url, read: how } of sources) {
+        expect(publisher, id).not.toBe("");
+        if (url) expect(url, id).toMatch(/^https:\/\/[^ ]+$/);
+        expect(["page", "search-summary"], id).toContain(how);
+      }
+      expect(place.launchVerified, id).toBe(false);
+      expect(place.sourceId, id).toMatch(/^(node|way|relation)\/\d+$/);
     }
   });
 

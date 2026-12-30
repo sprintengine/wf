@@ -8,7 +8,7 @@ import { newId } from "../../market/api/src/ids";
 import type { UsersRepo } from "../../site/api/repo";
 import { memoryUsersRepo } from "../../site/api/repo-memory";
 import { sqliteUsersRepo } from "../../site/api/repo-sqlite";
-import type { EventsRepo, NewEvent } from "./repo";
+import type { EventsRepo, NewEvent, PhotoRow } from "./repo";
 import { memoryEventsRepo } from "./repo-memory";
 import { sqliteEventsRepo } from "./repo-sqlite";
 
@@ -32,6 +32,17 @@ function contract(name: string, fresh: () => Promise<Store>) {
         authorId: "dev_aoife",
         ...over,
       });
+    const photo = (eventId: string, over: Partial<PhotoRow> = {}): PhotoRow => {
+      const id = newId();
+      return {
+        id,
+        eventId,
+        userId: "dev_cian",
+        photoKey: `events/dev_cian/${id}`,
+        addedAt: new Date("2026-06-13T12:00:00.250Z"),
+        ...over,
+      };
+    };
     const titles = async (from: string, to: string, limit = 9) =>
       (await repo.list({ from, to, limit })).map((e) => e.title);
 
@@ -59,7 +70,8 @@ function contract(name: string, fresh: () => Promise<Store>) {
       });
       expect(await repo.get(made.id)).toEqual(made);
       await expect(add({ authorId: "dev_ghost" })).rejects.toThrow();
-      await repo.remove(made.id);
+      expect(await repo.remove(made.id)).toEqual(["events/dev_aoife/a"]);
+      expect(await repo.remove(made.id)).toEqual([]);
       expect(await repo.get(made.id)).toBeNull();
     });
 
@@ -94,6 +106,32 @@ function contract(name: string, fresh: () => Promise<Store>) {
       expect(await repo.goingTo("dev_cian")).toEqual(new Set());
     });
 
+    it("keeps photos in the order they were added, and deletes one", async () => {
+      const { id } = await add();
+      const other = await add();
+      const second = photo(id, { addedAt: new Date("2026-06-13T13:00:00Z") });
+      const first = photo(id);
+      const elsewhere = photo(other.id, { userId: "dev_niamh" });
+      await repo.addPhotos([second, first]);
+      await repo.addPhotos([elsewhere]);
+      expect(await repo.photosOf([])).toEqual([]);
+      expect(await repo.photosOf([id])).toEqual([first, second]);
+      expect(await repo.photosOf([id, other.id])).toHaveLength(3);
+      await repo.removePhoto(first.id);
+      expect(await repo.photosOf([id])).toEqual([second]);
+    });
+
+    it("takes a picture once, and all the photos sent or none", async () => {
+      const { id } = await add();
+      const one = photo(id);
+      await repo.addPhotos([one]);
+      await expect(
+        repo.addPhotos([photo(id), photo(id, { photoKey: one.photoKey })]),
+      ).rejects.toThrow();
+      await expect(repo.addPhotos([photo(newId())])).rejects.toThrow();
+      expect(await repo.photosOf([id])).toEqual([one]);
+    });
+
     it("counts a flag a person, until the team clears them", async () => {
       const { id } = await add();
       await repo.flag(id, "dev_cian");
@@ -105,9 +143,18 @@ function contract(name: string, fresh: () => Promise<Store>) {
     });
 
     it("deletes what is over, and says which pictures went", async () => {
-      await add({ title: "old", day: "2026-05-01", photoKey: "events/a" });
+      const old = await add({
+        title: "old",
+        day: "2026-05-01",
+        photoKey: "events/a",
+      });
+      await repo.addPhotos([photo(old.id, { photoKey: "events/a1" })]);
       await add({ title: "new", photoKey: "events/b" });
-      expect(await repo.expire("2026-06-13")).toEqual(["events/a"]);
+      expect((await repo.expire("2026-06-13")).sort()).toEqual([
+        "events/a",
+        "events/a1",
+      ]);
+      expect(await repo.photosOf([old.id])).toEqual([]);
       expect(await titles("2026-01-01", "2026-12-31")).toEqual(["new"]);
     });
 
@@ -118,7 +165,18 @@ function contract(name: string, fresh: () => Promise<Store>) {
       await repo.setGoing(kept.id, "dev_cian", true);
       await repo.setGoing(kept.id, "dev_niamh", true);
       await repo.flag(kept.id, "dev_cian");
-      expect(await repo.forget("dev_cian")).toEqual(["events/c"]);
+      const niamhs = photo(kept.id, { userId: "dev_niamh" });
+      await repo.addPhotos([
+        photo(theirs.id, { userId: "dev_niamh", photoKey: "events/n" }),
+        photo(kept.id, { photoKey: "events/c1" }),
+        niamhs,
+      ]);
+      expect((await repo.forget("dev_cian")).sort()).toEqual([
+        "events/c",
+        "events/c1",
+        "events/n",
+      ]);
+      expect(await repo.photosOf([kept.id])).toEqual([niamhs]);
       expect(await repo.get(theirs.id)).toBeNull();
       expect(await repo.get(kept.id)).toEqual({ ...kept, going: 1, flags: 0 });
       expect(await repo.goingTo("dev_niamh")).toEqual(new Set([kept.id]));

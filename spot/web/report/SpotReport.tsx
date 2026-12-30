@@ -49,7 +49,6 @@ import {
   type Units,
   type WaveUnits,
 } from "../../../force5/src/units";
-import { windCss } from "../../../force5/src/windCss";
 import {
   measuredNow,
   pairStation,
@@ -193,7 +192,6 @@ import {
 import {
   besideMark,
   dayCard,
-  dayParts,
   rowAt,
   smoothPath,
   standIn,
@@ -239,22 +237,16 @@ const styles = tv({
       "-mx-4 px-4 pt-2 pb-2.5 wide:-mx-6 wide:px-6",
       "sticky top-16 z-panel border-0 border-b border-line bg-ground max-wide:top-14",
     ],
-    // The outline round the days the graph has on screen or the table holds,
-    // laid over the strip and slid along it as they move (`frameDays`).
-    dayWindow:
-      "pointer-events-none absolute top-0 bottom-0 z-1 rounded-surface inset-ring-2 inset-ring-ink-2",
     // A day's card, small enough to stay pinned at the top: its name, its
-    // best stars and its wind's range on one line, and the day's wind in bars.
+    // best stars and its wind's range, on one line where there is room.
     day: [
-      "grid min-w-24 flex-1 shrink-0 content-start gap-1 overflow-hidden rounded-surface bg-sunken on-card px-2 pt-1.5 wide:min-w-36",
+      "grid min-w-24 flex-1 shrink-0 grid-cols-1 content-start justify-stretch gap-1 overflow-hidden rounded-surface bg-sunken on-card px-2.5 py-2 wide:min-w-36",
       "hover:bg-line",
     ],
-    // The day the chosen hour is in, a step lighter inside the outline.
+    // The day the chosen hour is in, a step lighter.
     dayOn: "bg-line",
-    // The wind through the day, a bar for each part of it, in its colour.
-    dayBars: "flex h-4 w-full items-end gap-0.5",
-    dayBar: "min-w-0 flex-1 rounded-t-mark",
-    dayLine: "flex min-w-0 items-center justify-between gap-2",
+    dayLine:
+      "flex min-w-0 items-center justify-between gap-2 max-wide:flex-col max-wide:items-start max-wide:gap-1",
     dayName:
       "justify-self-start font-body text-body font-semibold whitespace-nowrap",
     dayDate: "ml-1 font-normal opacity-70",
@@ -750,22 +742,6 @@ export function SpotReport({
   // the hour picked in the week, or now.
   const heroAtNow = shown === nowRow;
   const heroAt = heroAtNow || !shown ? now : shown.time;
-  const dayWindow = useRef<HTMLDivElement>(null);
-  // Over the table, the outline is round the days it holds; over the graph,
-  // the graph moves it as it scrolls (`paintDayWindow`).
-  useLayoutEffect(() => {
-    if (view !== "table") return;
-    const frame = () =>
-      frameDays(
-        dayWindow.current,
-        dayStrip.current,
-        dayAt,
-        Math.min(dayAt + TABLE_DAYS, days.length) - 1,
-      );
-    frame();
-    window.addEventListener("resize", frame);
-    return () => window.removeEventListener("resize", frame);
-  }, [view, dayAt, days.length, dayStrip]);
   // The day cards, pinned under the site's bar; what else holds to the top
   // of the screen holds under them.
   const [whenBar, setWhenBar] = useState<HTMLDivElement | null>(null);
@@ -1095,12 +1071,6 @@ export function SpotReport({
                       onClick={() => chooseDay(i)}
                     />
                   ))}
-                  <div
-                    ref={dayWindow}
-                    className={s.dayWindow()}
-                    data-day-window
-                    aria-hidden="true"
-                  />
                 </div>
                 <div ref={setArrowsAt} className={s.arrows()} />
               </div>
@@ -1184,7 +1154,6 @@ export function SpotReport({
                 measured={paired}
                 nowMeasured={nowMeasured}
                 strip={dayStrip}
-                dayWindow={dayWindow}
                 arrowsAt={arrowsAt}
                 switcher={viewSwitch}
                 aside={sheetButton}
@@ -1445,27 +1414,6 @@ function useDayInView(dayAt: number | null) {
   return strip;
 }
 
-/**
- * Lays the outline over the strip round the days from `first` to `last`, and
- * says where it stands; null with nothing to lay it over.
- */
-function frameDays(
-  frame: HTMLElement | null,
-  row: HTMLElement | null,
-  first: number,
-  last: number,
-): { from: number; to: number } | null {
-  const tiles = row?.querySelectorAll<HTMLElement>("[data-day-card]");
-  const a = tiles?.[first];
-  const b = tiles?.[last];
-  if (!frame || !a || !b) return null;
-  const from = a.offsetLeft;
-  const to = b.offsetLeft + b.offsetWidth;
-  frame.style.left = `${from}px`;
-  frame.style.width = `${Math.max(0, to - from)}px`;
-  return { from, to };
-}
-
 function DayButton({
   card,
   rated,
@@ -1514,30 +1462,9 @@ function DayButton({
       {name}
       <span className={s.dayLine()}>
         {stars}
-        {/* On a phone a rated day's card has room for its stars alone. */}
-        <span
-          className={s.range({
-            className: rated ? "max-wide:hidden" : undefined,
-          })}
-        >
+        <span className={s.range()}>
           {wind} <span className={s.small()}>{speed.unit}</span>
         </span>
-      </span>
-      <span className={s.dayBars()} aria-hidden="true">
-        {dayParts(card.spark).map((kn, i) => (
-          <span
-            key={i}
-            className={s.dayBar()}
-            style={
-              kn === null
-                ? undefined
-                : {
-                    height: `${Math.min(1, Math.max(kn / 32, 0.12)) * 100}%`,
-                    background: windCss(kn),
-                  }
-            }
-          />
-        ))}
       </span>
     </Pressable>
   );
@@ -1807,7 +1734,6 @@ function Graph({
   measured = null,
   nowMeasured = null,
   strip,
-  dayWindow,
   arrowsAt,
   switcher,
   aside = null,
@@ -1867,7 +1793,6 @@ function Graph({
   /** The strip of days, whose days in view the graph marks. */
   strip: React.RefObject<HTMLDivElement | null>;
   /** The outline on that strip round the days in view. */
-  dayWindow: React.RefObject<HTMLDivElement | null>;
   /** Where the arrows go, at the strip's end. */
   arrowsAt: HTMLDivElement | null;
   /** The Graph | Table switch, at the Wind heading's right. */
@@ -2171,7 +2096,7 @@ function Graph({
     lastLeft.current = next;
     for (const other of scrollers()) other.scrollLeft = next;
     setScrolled(next);
-    paintDayWindow(next);
+    keepStrip(next);
     // A glide still under way goes on from where it has got to.
     const contents = scrollers().flatMap((other) =>
       other.firstElementChild instanceof HTMLElement
@@ -2228,7 +2153,7 @@ function Graph({
       }
     }
     setScrolled(el.scrollLeft);
-    paintDayWindow(el.scrollLeft);
+    keepStrip(el.scrollLeft);
     if (phone) {
       setHover(rowAtX(headAt(el.scrollLeft)));
     } else if (
@@ -2250,30 +2175,29 @@ function Graph({
     }
   };
   /**
-   * Where the days in view stand on the strip: the outline round them, always
-   * whole cards, a sliver of a day at the graph's edge not counted.
+   * The strip follows the graph: the cards of the days in view stay in sight
+   * on it, a sliver of a day at the graph's edge not counted.
    */
-  const paintDayWindow = (left: number) => {
-    const frame = dayWindow.current;
+  const keepStrip = (left: number) => {
     const row = strip.current;
-    if (!frame || !row) return;
+    if (!row) return;
     const showing = days.map(({ midnight }) => {
       const from = X(midnight);
       const to = X(midnight + 24 * HOUR);
       const kept = Math.min(to, left + width) - Math.max(from, left);
       return kept >= Math.min(WHOLE_DAY_PX, to - from - 1);
     });
-    const first = showing.indexOf(true);
-    const last = showing.lastIndexOf(true);
-    const at = frameDays(frame, row, first, last);
-    if (!at) return;
-    // The hours moved past what the strip shows: the strip follows.
-    if (at.from < row.scrollLeft) row.scrollLeft = at.from;
-    else if (at.to > row.scrollLeft + row.clientWidth)
-      row.scrollLeft = at.to - row.clientWidth;
+    const cards = row.querySelectorAll<HTMLElement>("[data-day-card]");
+    const first = cards[showing.indexOf(true)];
+    const last = cards[showing.lastIndexOf(true)];
+    if (!first || !last) return;
+    const to = last.offsetLeft + last.offsetWidth;
+    if (first.offsetLeft < row.scrollLeft) row.scrollLeft = first.offsetLeft;
+    else if (to > row.scrollLeft + row.clientWidth)
+      row.scrollLeft = to - row.clientWidth;
   };
   useEffect(
-    () => paintDayWindow(ref.current?.scrollLeft ?? 0),
+    () => keepStrip(ref.current?.scrollLeft ?? 0),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [px, width, days.length, rows.length, dark],
   );

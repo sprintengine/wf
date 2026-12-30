@@ -1,10 +1,10 @@
 /**
- * Comments on the spot pages, mounted at /api/comments by market/api's
+ * Comments, on whatever on the site has them, mounted at /api/comments by market/api's
  * createApp, which gives the subtree its CORS, optionalAuth and errors.
- * Reading is public; every write needs a session.
+ * Whoever can see a thing can read its comments; every write needs a session.
  *
- *   GET    /spots/:spotId    a page of a spot's comments, newest first (?before=<id>)
- *   POST   /spots/:spotId    leave one
+ *   GET    /:kind/:id        a page of one thing's comments, newest first (?before=<id>)
+ *   POST   /:kind/:id        leave one
  *   DELETE /:id              its author, or the site's team
  *   POST   /:id/report       tell the site's team about it
  *   DELETE /:id/reports      the site's team: looked at, and it stays
@@ -12,7 +12,6 @@
 import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { z } from "zod";
-import { PLACES, placeName } from "../../alerts/api/forecast.js";
 import {
   createLimiter,
   type Limiter,
@@ -24,16 +23,37 @@ import { ID_PATTERN, newId } from "../../market/api/src/ids.js";
 import { blockSuspended } from "../../site/api/router.js";
 import { ensureUser, type People } from "../../site/api/users.js";
 import {
+  COMMENT_KINDS,
   COMMENT_MAX,
   COMMENTS_PAGE,
+  type Comment,
+  type CommentKind,
+  type CommentsOn,
   type CommentsPage,
-  type SpotComment,
 } from "../shared/types.js";
 import type { CommentRow, CommentsRepo } from "./repo.js";
+
+/** Who is asking. */
+export interface Reader {
+  userId: string | null;
+  staff: boolean;
+}
+/** A thing with comments: its name, and its own page. */
+export interface Subject {
+  name: string;
+  href: string;
+}
+/** The thing with this id, or null where there is none this reader can see. */
+export type FindSubject = (
+  id: string,
+  reader: Reader,
+) => Promise<Subject | null>;
 
 export interface CommentsDeps {
   repo: CommentsRepo;
   people: People;
+  /** Each section's own word on what is there, and who may see it. */
+  subjects: Record<CommentKind, FindSubject>;
   limiter?: Limiter;
 }
 
@@ -61,6 +81,8 @@ const commentInputSchema = z.object({
 
 type Env = { Variables: AuthVariables };
 
+const ON = `/:kind{${COMMENT_KINDS.join("|")}}/:id` as const;
+
 const jsonBody = bodyLimit({
   maxSize: 16 * 1024,
   onError: (c) =>
@@ -73,6 +95,7 @@ const jsonBody = bodyLimit({
 export function createCommentsRouter({
   repo,
   people,
+  subjects,
   limiter = createLimiter(undefined, COMMENT_RATES),
 }: CommentsDeps) {
   const r = new Hono<Env>();
@@ -86,9 +109,8 @@ export function createCommentsRouter({
     row: CommentRow,
     userId: string | null,
     staff: boolean,
-  ): SpotComment => ({
+  ): Comment => ({
     id: row.id,
-    spotId: row.spotId,
     author: {
       displayName: row.authorName,
       avatarUrl: row.authorAvatarUrl,
@@ -100,10 +122,18 @@ export function createCommentsRouter({
     ...(staff ? { reports: row.reports } : {}),
   });
 
-  const spotOf = (c: Context<Env>): string => {
-    const id = c.req.param("spotId") ?? "";
-    if (!PLACES.has(id)) fail(404, "not_found", "There is no such spot.");
-    return id;
+  const readerOf = async (c: Context<Env>): Promise<Reader> => ({
+    userId: c.var.userId,
+    staff: await isStaff(c.var.userId),
+  });
+
+  /** What the address names, where the reader can see it. */
+  const onOf = async (c: Context<Env>, reader: Reader): Promise<CommentsOn> => {
+    const kind = c.req.param("kind") as CommentKind;
+    const id = c.req.param("id") ?? "";
+    if (!(await subjects[kind](id, reader)))
+      fail(404, "not_found", "There is nothing here to comment on any more.");
+    return { kind, id };
   };
 
   const commentOf = async (c: Context<Env>): Promise<CommentRow> => {
@@ -113,17 +143,17 @@ export function createCommentsRouter({
     return row;
   };
 
-  r.get("/spots/:spotId", async (c) => {
-    const spotId = spotOf(c);
+  r.get(ON, async (c) => {
+    const reader = await readerOf(c);
+    const on = await onOf(c, reader);
     const before = c.req.query("before") ?? null;
     if (before !== null && !ID_PATTERN.test(before))
       fail(400, "invalid", "That did not work. Reload the page and try again.");
-    const { userId } = c.var;
-    const [rows, count, staff] = await Promise.all([
+    const { userId, staff } = reader;
+    const [rows, count] = await Promise.all([
       // One more than is shown, which is how it knows there are more.
-      repo.list(spotId, { before, limit: COMMENTS_PAGE + 1 }),
-      repo.count(spotId),
-      isStaff(userId),
+      repo.list(on, { before, limit: COMMENTS_PAGE + 1 }),
+      repo.count(on),
     ]);
     const page: CommentsPage = {
       comments: rows
@@ -132,23 +162,30 @@ export function createCommentsRouter({
       count,
       more: rows.length > COMMENTS_PAGE,
     };
-    if (staff)
-      page.reported = (await repo.reported()).map((spot) => ({
-        ...spot,
-        name: placeName(spot.spotId),
-      }));
+    if (staff) {
+      const elsewhere = (await repo.reported()).filter(
+        (r) => r.on.kind !== on.kind || r.on.id !== on.id,
+      );
+      const found = await Promise.all(
+        elsewhere.map(async ({ on: { kind, id }, count }) => {
+          const subject = await subjects[kind](id, reader);
+          return subject && { ...subject, count };
+        }),
+      );
+      page.reported = found.filter((r) => r !== null);
+    }
     return c.json(page);
   });
 
-  r.post("/spots/:spotId", requireAuth, jsonBody, async (c) => {
-    const spotId = spotOf(c);
+  r.post(ON, requireAuth, jsonBody, async (c) => {
     const userId = c.var.userId!;
+    const on = await onOf(c, await readerOf(c));
     const { body } = commentInputSchema.parse(
       await c.req.json().catch(() => null),
     );
     limiter.take(userId, "message");
     const user = await ensureUser(people, userId);
-    const row = await repo.add({ id: newId(), spotId, authorId: userId, body });
+    const row = await repo.add({ id: newId(), on, authorId: userId, body });
     return c.json(view(row, userId, user.role === "staff"), 201);
   });
 

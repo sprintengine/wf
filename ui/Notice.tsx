@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
 import { Button } from "./Button";
+import { FadeText } from "./FadeText";
 import { tv, type VariantProps } from "./tv";
 
 /*
@@ -48,7 +49,7 @@ export const noticeStyles = tv({
         base: "grid-cols-notice-compact items-center gap-x-2.5 gap-y-0 px-3 py-1",
         mark: "row-span-1 size-6",
         words: "col-start-2 min-w-0 wide:flex wide:items-baseline wide:gap-2.5",
-        title: "pt-0 text-body wide:truncate",
+        title: "pt-0 text-body wide:min-w-0",
         meta: "col-auto text-label wide:shrink-0",
         aside:
           "col-start-3 hidden font-body text-label whitespace-nowrap text-ink-muted cards:block",
@@ -143,7 +144,9 @@ export function Notice({
       </span>
       {compact ? (
         <div className={styles.words()}>
-          <div className={styles.title()}>{title}</div>
+          <div className={styles.title()}>
+            <FadeText>{title}</FadeText>
+          </div>
           {children && <div className={styles.meta()}>{children}</div>}
         </div>
       ) : (

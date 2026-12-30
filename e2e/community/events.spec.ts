@@ -5,12 +5,12 @@ import { AOIFE, CIAN } from "./people";
 import { expect, test, unique } from "./fixtures";
 
 /**
- * Events on the Spot Finder's map, against the real API: one is added, it stands at
- * its spot with a card, somebody else says they are going, and it is taken
- * down. The browser's clock is the sample forecast's, and so is the API's for
- * events (api.ts).
+ * Events, against the real API: one is added from the Spot Finder's map, its
+ * page opens over the map, somebody else finds it at its spot, says they are
+ * going and adds photos, and it is taken down. The browser's clock is the
+ * sample forecast's, and so is the API's for events (api.ts). After dark at
+ * that hour, the finder opens on the next day, the 14th.
  */
-// After dark at that hour, the finder opens on the next day, the 14th.
 async function finder(page: Page) {
   await page.clock.setFixedTime(SAMPLE_CLOCK);
   // The map opens round where the full chart was last looked at: Brandon.
@@ -19,17 +19,29 @@ async function finder(page: Page) {
     CHART_CENTRE_KEY,
   );
   await page.goto("/");
-  await expect(page.locator("[data-events-menu]")).toBeVisible();
+  await expect(menu(page)).toBeVisible();
 }
 const menu = (page: Page) => page.locator("[data-events-menu]");
-const card = (page: Page) => page.locator("[data-event-card]");
+const event = (page: Page) => page.locator("[data-event-page]");
 const stack = (page: Page) =>
   page.locator('[data-stack="spot:brandon"] .stack-press');
+
+/** Its small row at the spot, pressed. */
+async function open(page: Page, title: string) {
+  // The stack's left end: the list opens over the rest of it.
+  await stack(page).hover({ position: { x: 8, y: 20 } });
+  await page
+    .locator("[data-row^='events:']")
+    .filter({ hasText: title })
+    .click();
+  await expect(event(page)).toContainText(title);
+}
 
 test("an event is added, shared, joined, hidden and taken down", async ({
   as,
   page,
 }) => {
+  test.slow();
   const title = unique("Beach clean");
   const aoife = await as(AOIFE);
   await finder(aoife);
@@ -47,75 +59,90 @@ test("an event is added, shared, joined, hidden and taken down", async ({
   await form.getByLabel("To", { exact: true }).fill("14:00");
   await form.getByLabel("Brand or club").fill("Halo");
   await send.click();
-  await expect(form).toBeHidden();
-  await expect(card(aoife)).toContainText(title);
-  await expect(card(aoife)).toContainText("Beach clean, Mon 14 September");
-  await expect(card(aoife)).toContainText("By Halo");
 
-  // Its link opens the map on it for anybody, signed in or not.
-  await card(aoife)
+  // Its page opens over the map.
+  await expect(aoife).toHaveURL(/\/event\/[0-9a-z]+$/);
+  await expect(event(aoife)).toContainText(title);
+  await expect(event(aoife)).toContainText("Mon 14 September, 12:00 to 14:00");
+  await expect(event(aoife)).toContainText("Beach clean, by Halo");
+  await event(aoife)
     .getByRole("button", { name: `Share ${title}` })
     .click();
   const picture = aoife.locator("[data-share-picture]");
-  await expect(picture).toBeVisible();
-  const id = await card(aoife).getAttribute("data-event-card");
+  const id = await event(aoife).getAttribute("data-event-page");
   await expect(picture).toHaveAttribute("src", `/share/event/${id}.png`);
   await aoife.keyboard.press("Escape");
   await expect(picture).toHaveCount(0);
+  await event(aoife).getByRole("link", { name: "Back to the map" }).click();
+  await expect(event(aoife)).toHaveCount(0);
+  await expect(aoife).toHaveURL(/\/$/);
+
+  // Its link is the same page for anybody, signed in or not.
   const sent = await (await page.request.get(`/event/${id}`)).text();
   expect(sent).toContain(`<title>${title}</title>`);
   await page.clock.setFixedTime(SAMPLE_CLOCK);
   await page.goto(`/event/${id}`);
-  await expect(card(page)).toContainText(title);
-  await expect(card(page)).toBeFocused();
-  await page.keyboard.press("Escape");
-  await expect(card(page)).toHaveCount(0);
-  await expect(page).toHaveURL(/\/$/);
+  await expect(event(page)).toContainText(title);
+  await expect(page.getByLabel("Add photos")).toHaveCount(0);
   await page.goto("/event/0123456789abcdef");
   await expect(page.getByText("This event has been taken down")).toBeVisible();
-
-  await aoife.keyboard.press("Escape");
-  await expect(card(aoife)).toHaveCount(0);
 
   // Somebody else finds it at its spot, and is going.
   const cian = await as(CIAN);
   await finder(cian);
-  // Its left end: the list opens over the rest of it.
-  await stack(cian).hover({ position: { x: 8, y: 20 } });
-  await cian
-    .locator("[data-row^='events:']")
-    .filter({ hasText: title })
-    .click();
-  const going = card(cian).getByRole("button", { name: "I’m going" });
+  await expect(stack(cian)).toBeVisible();
+  const was = (await stack(cian).boundingBox())!;
+  await open(cian, title);
+  const going = event(cian).getByRole("button", { name: "I’m going" });
   await going.click();
   await expect(going).toHaveAttribute("aria-pressed", "true");
-  await expect(card(cian)).toContainText("1 going");
+  await expect(event(cian)).toContainText("1 going");
   await expect(
-    card(cian).getByRole("button", { name: "Take it down" }),
+    event(cian).getByRole("button", { name: "Take it down" }),
   ).toHaveCount(0);
 
-  // Hidden, and still hidden on the next visit.
+  // Now they can add photos, and see one large.
+  await event(cian)
+    .getByLabel("Add photos")
+    .setInputFiles([".e2e/public/icon-192.png", ".e2e/public/icon-512.png"]);
+  await event(cian).getByRole("button", { name: "Photo 2 of 2" }).click();
+  const large = cian.getByRole("dialog", { name: title });
+  await expect(large).toContainText("2 of 2");
+  await large.getByRole("button", { name: "Previous photo" }).click();
+  await expect(large).toContainText("1 of 2");
+  await large.getByRole("button", { name: "Remove this photo" }).click();
+  await expect(large.getByRole("img")).toHaveCount(1);
+  await cian.keyboard.press("Escape");
+  await expect(large).toBeHidden();
+  await expect(event(cian)).toBeVisible();
+
+  // Back is the same place on the map, and there it can be hidden, for good.
+  await cian.goBack();
+  await expect(event(cian)).toHaveCount(0);
+  const again = (await stack(cian).boundingBox())!;
+  expect(Math.abs(again.x - was.x) + Math.abs(again.y - was.y)).toBeLessThan(2);
   await menu(cian).getByRole("button", { name: "Events" }).click();
   await cian.getByRole("switch", { name: "Events" }).click();
-  await expect(card(cian)).toHaveCount(0);
   await expect(stack(cian)).toHaveCount(0);
   await finder(cian);
   await menu(cian).getByRole("button", { name: "Events" }).click();
   await expect(cian.getByRole("switch", { name: "Events" })).not.toBeChecked();
 
-  // Its author takes it down.
-  await finder(aoife);
-  await stack(aoife).hover({ position: { x: 8, y: 20 } });
-  await aoife
-    .locator("[data-row^='events:']")
-    .filter({ hasText: title })
-    .click();
-  await expect(card(aoife)).toContainText("1 going");
-  await card(aoife).getByRole("button", { name: "Take it down" }).click();
+  // Its organiser removes the photo, then takes the event down.
+  await aoife.goto(`/event/${id}`);
+  await expect(event(aoife)).toContainText("1 going");
+  await event(aoife).getByRole("button", { name: "Photo 1 of 1" }).click();
+  await aoife.getByRole("button", { name: "Remove this photo" }).click();
+  await expect(aoife.getByRole("dialog")).toHaveCount(0);
+  await expect(
+    event(aoife).getByRole("button", { name: /^Photo/ }),
+  ).toHaveCount(0);
+  await event(aoife).getByRole("button", { name: "Take it down" }).click();
   await aoife
     .getByRole("dialog")
     .getByRole("button", { name: "Take it down" })
     .click();
-  await expect(card(aoife)).toHaveCount(0);
+  await expect(aoife.getByText("This event has been taken down")).toBeVisible();
+  await finder(aoife);
   await expect(stack(aoife)).toHaveCount(0);
 });

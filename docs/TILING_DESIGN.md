@@ -73,7 +73,8 @@ Tiles per frame for today's boxes, on the global lattice of decision 2:
 | 2 | 4× | 1 | 2 | — | — |
 | 3 | 8× | — | 1 | — | — |
 
-(ECMWF's column is for its own box, 30°W–2°E, 44–62°N, since 25 October 2026:
+(ECMWF's column is for the box it had from 25 October to 30 December 2026,
+30°W–2°E, 44–62°N:
 see "As built: ECMWF's Atlantic box". Until then it shared GFS's.)
 
 Why not Web Mercator tiles:
@@ -845,6 +846,21 @@ brotli at quality 9 (gzip in brackets), mean over its 85 frames:
 The download is unchanged, 164 MB a run: every field is fetched whole from the global
 grid. The spot squares came out byte for byte the same, and so did every native cell
 inside the old box.
+
+**Since 30 December 2026 the box is the North Atlantic, 80°W–20°E, 20–70°N**, 401 × 201
+cells, because the Spot finder's map draws ECMWF too. The box is 21 tiles a frame: twelve
+native, six at level 1, two at level 2 and one at level 3. Measured on the real 00 UTC run
+of that day, brotli, mean over its 85 frames:
+
+| | 129 × 73 | 401 × 201 |
+|---|---|---|
+| The native tile Ireland is on, (5, 1) | 12.8 KB | 41 KB, now full of cells |
+| The coarsest overview, every hour on screen | 6.9 KB | 5 KB |
+| Every native tile | 24 KB | 201 KB |
+| A run, every tile | 2.7 MB, 425 tiles | 24 MB, 1,785 tiles |
+
+A view reads only the tiles it shows. ECMWF Wave's frames are whole JSON files, so they
+keep the box above (`fetch_ecmwf_wave.BBOX`).
 
 ## As built: zooming back out
 

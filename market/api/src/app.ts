@@ -3,7 +3,7 @@
  * under /api/community, the forecast for AI assistants under /api/mcp and for
  * a watch under /api/watch, Gust
  * the in-app companion under /api/companion, the app's star-condition
- * alerts under /api/alerts, the comments on the spot pages under
+ * alerts under /api/alerts, the comments under
  * /api/comments, lost and found under /api/lost-found, the sessions
  * riders save under /api/sessions, events under /api/events and the site's own routes (/api/me) beside them, so
  * the same routes work behind a same-origin proxy in development and on their
@@ -39,6 +39,7 @@ import {
   createCommentsRouter,
   type CommentsDeps,
 } from "../../../comments/api/router.js";
+import { subjectsOf } from "../../../comments/api/subjects.js";
 import {
   createLostFoundRouter,
   type LostFoundDeps,
@@ -143,8 +144,8 @@ export interface AppDeps {
    * not mounted; with FEATURE_ALERTS off it answers 404 off.
    */
   alerts?: AlertsDeps;
-  /** The comments on the spot pages. Left out, /api/comments is not mounted. */
-  comments?: Omit<CommentsDeps, "people">;
+  /** Comments, on whatever has them. Left out, /api/comments is not mounted. */
+  comments?: Omit<CommentsDeps, "people" | "subjects">;
   /** Lost and found. Left out, /api/lost-found is not mounted. */
   lostFound?: Omit<LostFoundDeps, "people" | "storage">;
   /** Events on the map. Left out, /api/events is not mounted. */
@@ -209,7 +210,7 @@ export function createApp(deps: AppDeps) {
     app.use("/api/lost-found/*", off("Lost and found is", null));
   if (!features.events) app.use("/api/events/*", off("Events are", null));
   if (!features.sessions)
-    app.use("/api/sessions/*", off("Riders’ sessions are", null));
+    app.use("/api/sessions/*", off("Riders’ activities are", null));
 
   for (const path of [
     "/api/market/*",
@@ -792,7 +793,29 @@ export function createApp(deps: AppDeps) {
   if (deps.comments)
     app.route(
       "/api/comments",
-      createCommentsRouter({ people, ...deps.comments }),
+      createCommentsRouter({
+        people,
+        subjects: subjectsOf({
+          people,
+          // A section that is switched off has nothing in it.
+          events: features.events ? deps.events?.repo : undefined,
+          sessions:
+            features.sessions && deps.sessions
+              ? { repo: deps.sessions.repo, now: deps.sessions.now ?? now }
+              : undefined,
+          lostFound: features.lostFound ? deps.lostFound?.repo : undefined,
+          listing: async (id, { userId }) => {
+            if (!features.market) return null;
+            try {
+              return (await visibleListing(id, userId)).title;
+            } catch (err) {
+              if (err instanceof HTTPException) return null;
+              throw err;
+            }
+          },
+        }),
+        ...deps.comments,
+      }),
     );
   if (deps.lostFound)
     app.route(

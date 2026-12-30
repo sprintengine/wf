@@ -155,7 +155,7 @@ describe("S4: the shell's measures", () => {
       "max-rail:hidden",
     );
     // The control is only drawn where they are not beside the page.
-    expect(shellStyles().channels()).toContain("rail:hidden");
+    expect(shellStyles().bar()).toContain("rail:hidden");
   });
 });
 
@@ -447,7 +447,7 @@ describe("S3 and S4: the shell around a route", () => {
       /<nav id="community-channels" class="[^"]*max-rail:hidden[^"]*" aria-label="Channels"/,
     );
     expect(out).toMatch(
-      /<button type="button" aria-expanded="false" aria-controls="community-channels" class="[^"]*rail:hidden[^"]*">.*?<span>Channels<\/span>/,
+      /<button type="button" aria-expanded="false" aria-controls="community-channels" class="[^"]*">.*?<span>Channels<\/span>/,
     );
   });
 
@@ -459,7 +459,23 @@ describe("S3 and S4: the shell around a route", () => {
     expect(out).toMatch(
       /aria-controls="community-channels"[^>]*>.*?<span>Channels<\/span>/,
     );
+    // The bar's own New thread lands in the channel too.
     expect(out).toContain('href="/community/c/wings?new=1"');
+  });
+
+  it("New thread is in the header, or beside Channels where there is no rail: one of the two at any width", async () => {
+    const out = await shellAs("aoife", "/community");
+    const starts = [
+      ...out.matchAll(
+        /<a href="\/community\?new=1" class="([^"]*)"[^>]*>(?:(?!<\/a>).)*New thread/g,
+      ),
+    ];
+    expect(starts).toHaveLength(2);
+    expect(starts[0][1]).toContain("max-rail:hidden");
+    expect(starts[1][1]).toContain("bg-accent");
+    expect(out).toMatch(
+      /<div class="[^"]*rail:hidden[^"]*"><button[^>]*aria-controls="community-channels"/,
+    );
   });
 
   it("an unknown URL is the not-found Empty, with the view's one filled action", async () => {

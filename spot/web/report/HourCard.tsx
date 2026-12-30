@@ -49,7 +49,7 @@ const styles = tv({
     when: "font-semibold text-ink",
     // The way to the next good time: words and an arrow, no frame, its
     // target reaching out past them.
-    next: "-mx-2 -my-1.5 h-auto gap-1.5 px-2 py-1.5 font-normal whitespace-normal text-ink-2",
+    next: "-mx-2 -my-1.5 h-auto max-w-full flex-wrap justify-start gap-1.5 px-2 py-1.5 font-normal whitespace-normal text-ink-2",
     nextGo:
       "inline-flex items-center gap-1.5 font-semibold whitespace-nowrap text-ink tabular-nums",
     wind: "flex min-w-0 flex-col gap-3",

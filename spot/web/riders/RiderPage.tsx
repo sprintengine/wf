@@ -49,7 +49,8 @@ const styles = tv({
   slots: {
     main: "mx-auto grid w-full max-w-page content-start gap-8 pt-7 pb-14 max-sm:gap-6 max-sm:pt-5",
     head: "flex flex-wrap items-center gap-x-5 gap-y-4",
-    who: "grid min-w-0 flex-1 gap-1",
+    // Beside the buttons while there is room for a name, else over them.
+    who: "grid min-w-0 flex-1 gap-1 wide:min-w-80",
     line: "m-0 text-prose text-ink-2",
     acts: "flex flex-wrap gap-2 max-wide:w-full",
     cups: "m-0 grid list-none grid-cols-2 gap-3 p-0 rail:grid-cols-4",
@@ -106,8 +107,8 @@ export function RiderPage({
           as="h1"
           title={
             loaded.status === 404
-              ? "No published sessions here"
-              : "The sessions could not be loaded"
+              ? "No published activities here"
+              : "The activities could not be loaded"
           }
           alert={loaded.status !== 404}
           actions={
@@ -134,19 +135,16 @@ export function RiderPage({
       <main className={s.main()}>
         <Empty
           as="h1"
-          title="Your sessions will be here"
+          title="No activities yet"
           actions={
             <>
               <Button variant="primary" href={TRACK_HREF}>
-                Add a session
+                Add an activity
               </Button>
               <LinkWatch api={api} />
             </>
           }
-        >
-          Record your next session on your watch, then add it here to see your
-          top speed, your distance and your jibes.
-        </Empty>
+        />
       </main>
     );
   return (
@@ -193,15 +191,16 @@ function Sessions({
         <div className={s.who()}>
           <Heading level="page">{rider.name}</Heading>
           <p className={s.line()}>
-            {sessions.length} {sessions.length === 1 ? "session" : "sessions"},{" "}
-            {hours} {hours === 1 ? "hour" : "hours"} on the water
+            {sessions.length}{" "}
+            {sessions.length === 1 ? "activity" : "activities"}, {hours}{" "}
+            {hours === 1 ? "hour" : "hours"} on the water
           </p>
         </div>
         <div className={s.acts()}>
           {own ? (
             <>
               <Button variant="primary" href={TRACK_HREF}>
-                Add a session
+                Add an activity
               </Button>
               <LinkWatch api={reader.api} />
               {published && (
@@ -209,7 +208,7 @@ function Sessions({
               )}
             </>
           ) : (
-            rider.mine && <Button href={DASHBOARD_HREF}>Your sessions</Button>
+            rider.mine && <Button href={DASHBOARD_HREF}>Your activities</Button>
           )}
           <Button
             href={LEADERBOARDS_HREF}
@@ -236,7 +235,7 @@ function Sessions({
             from={totals.fastest}
           />
           <Total
-            name="Longest session"
+            name="Longest activity"
             value={boardValue("longest", totals.longest?.km ?? 0)}
             unit="km"
             from={totals.longest}
@@ -252,7 +251,7 @@ function Sessions({
       </div>
 
       <section className={s.section()} aria-labelledby="sessions">
-        <Heading id="sessions">Sessions</Heading>
+        <Heading id="sessions">Activities</Heading>
         <ul className={s.cards()}>
           {sessions.slice(0, shown).map((session) => (
             <li key={session.id}>
@@ -387,7 +386,7 @@ function Ride({
       </svg>
       <span className={s.words()}>
         <span className={s.place()}>
-          <span className={s.spot()}>{session.spotName ?? "Session"}</span>
+          <span className={s.spot()}>{session.spotName ?? "Activity"}</span>
           <span className={s.day()}>{sessionDay(session.day)}</span>
         </span>
         <span className={s.row()}>

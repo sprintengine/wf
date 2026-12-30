@@ -79,13 +79,14 @@ const styles = tv({
     ],
     candidates: "w-full max-w-form text-left",
     lost: "mt-9 max-w-form",
+    comments: "pt-9",
   },
 });
 
 // The account's copy of the rider, on a device that has signed in before.
 const AccountRider = lazy(() => import("../../shared/web/AccountRider"));
 // What riders say about a spot, where the build has it switched on.
-const Comments = lazy(() => import("./comments/Comments"));
+const Comments = lazy(() => import("../../comments/web/Comments"));
 
 export default function SpotApp() {
   const path = window.location.pathname;
@@ -522,7 +523,8 @@ function SpotPage({
             {FEATURES.comments && (
               <Suspense fallback={null}>
                 <Comments
-                  spotId={spot.id}
+                  className={styles().comments()}
+                  on={{ kind: "spots", id: spot.id }}
                   auth={auth}
                   asked={account}
                   onSignIn={onAccount}

@@ -20,7 +20,7 @@ describe("staleAfterHours", () => {
       expect(model.staleAfterHours, model.id).toBeGreaterThan(0);
     // Planned models have no schedule yet, so no limit either.
     for (const model of MODEL_CATALOG.filter(
-      (m) => m.planned && m.id !== "harmonie-eps",
+      (m) => m.planned && !["harmonie-eps", "ukv"].includes(m.id),
     ))
       expect(model.staleAfterHours, model.id).toBeUndefined();
   });

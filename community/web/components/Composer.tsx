@@ -10,7 +10,7 @@
 import { AtSign, Image as ImageIcon, Lock, LogIn, Send, X } from "lucide-react";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { useSiteAuth } from "../../../shared/web/auth";
-import { Avatar, Button, FileButton, TextArea } from "../../../ui";
+import { Avatar, Button, Excerpt, FileButton, TextArea } from "../../../ui";
 import { HOVER, tv } from "../../../ui/tv";
 import { LIMITS, type Member, type Message } from "../../shared/types";
 import {
@@ -30,7 +30,7 @@ export const composerStyles = tv({
     replying: "flex min-w-0 items-baseline gap-2 pl-1 text-body text-ink-muted",
     replyingLabel: "shrink-0",
     replyingName: "shrink-0 font-semibold text-ink",
-    replyingLine: "line-clamp-2 min-w-0 flex-1",
+    replyingLine: "min-w-0 flex-1",
     photos: "m-0 flex list-none flex-wrap gap-2 p-0",
     // A thumbnail: a control's corner, the picture cut to it.
     photo: "relative size-18 overflow-hidden rounded-control bg-ground",
@@ -305,7 +305,10 @@ export function Composer({
           <span className={styles.replyingName()}>
             {replyingTo.author.displayName}
           </span>
-          <span className={styles.replyingLine()}>{firstLine(replyingTo)}</span>
+          <Excerpt
+            className={styles.replyingLine()}
+            text={firstLine(replyingTo)}
+          />
           <Button
             variant="quiet"
             size="sm"
@@ -426,7 +429,6 @@ export function SignInToReply() {
     <div className={styles.gate()}>
       <span className={styles.gateText()}>
         <span className={styles.gateTitle()}>Join the conversation</span>
-        <span className={styles.gateMeta()}>Reading is open to everyone.</span>
       </span>
       {/* Sign-in comes back to this address, so to this thread. */}
       <Button
@@ -453,9 +455,7 @@ export function LockedNotice({ reason }: { reason: string | null }) {
         <Lock size={18} strokeWidth={1.75} aria-hidden="true" />
         <span className={styles.gateText()}>
           <span className={styles.gateTitle()}>This thread is locked</span>
-          <span className={styles.gateMeta()}>
-            {reason ?? "You can’t reply to it."}
-          </span>
+          {reason && <span className={styles.gateMeta()}>{reason}</span>}
         </span>
       </span>
     </div>

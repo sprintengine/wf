@@ -53,7 +53,7 @@ repository's `.venv` and a scratch `FORCE5_WORK_DIR`, never with a bucket:
 | `ecmwf-wave` | 1 GB | 350 | 38 | three live 85-step runs in the worker image under `--cpus 0.25 --memory 1g`, local output only (4 November 2026): adapter 269-276, worker 48 without the S3 client; 154-157 s, 330 MB downloaded, 325 MB on disk. Its first Cloudflare run, publishing: 280 + 81 = 361 MB, 117 s |
 | `gfs-weather` | 1 GB | 355 | 7 | a live 384 h run, local output only (22 October 2026) |
 | `icon-eu` | 1 GB | 335 | 16 | 73 hourly frames decoded from cached GRIB (*) |
-| `ecmwf` | 1 GB | 315 | 4 | the whole cached 2026100700 run, 85 frames |
+| `ecmwf` | 1 GB | 510 | 20 | the North Atlantic crop (30 December 2026): the whole cached 2026123000 run, 85 frames, natively on Linux; 460 for the adapter and about 48 for the worker. Not yet measured in the image |
 | `harmonie` | 1 GB | 290 | 5 | 61 hourly frames from cached GRIB (*); two whole files downloaded at once peaked at 171 |
 | `gfs` | 512 MB | 230 | 2 | a live run |
 | `icon-eu-weather` | 512 MB | 225 | 13 | a cached run, 25 steps (three-hourly, as scheduled then; hourly since 24 October 2026 is 73 steps and not yet measured) |

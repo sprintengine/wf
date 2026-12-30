@@ -1,5 +1,5 @@
-/* The events on the maps: the button for them (src/EventsMenu.tsx), the card
-   of the one that is open (src/EventCard.tsx) and the form (src/AddEvent.tsx). */
+/* The button for what riders put on the map (src/EventsMenu.tsx), and the form
+   an event is added with (src/AddEvent.tsx). */
 .events-menu.md-round > span,
 .events-menu.md-round > span > button {
   width: 100%;
@@ -16,53 +16,6 @@
   min-height: 44px;
   padding: 6px 10px;
   border-radius: var(--radius-control);
-}
-.event-card {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  z-index: 21;
-  display: grid;
-  gap: 10px;
-  box-sizing: border-box;
-  width: min(320px, calc(100% - 24px));
-  max-height: calc(100% - 24px);
-  padding: 14px 16px;
-  overflow-y: auto;
-  outline: none;
-}
-/* Under the whole-screen map's buttons, and clear of what stands at its foot. */
-.workspace[data-chart="map"] .event-card {
-  top: calc(72px + env(safe-area-inset-top));
-  max-height: calc(100% - 200px);
-}
-.event-head,
-.event-foot {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.event-head {
-  justify-content: space-between;
-}
-.event-end {
-  margin-left: auto;
-}
-.event-line,
-.event-details {
-  margin: 0;
-  font: 400 var(--text-body) / 1.35 var(--font-body);
-  color: var(--color-ink-2);
-}
-.event-details {
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-}
-.event-picture {
-  width: 100%;
-  height: 140px;
-  border-radius: var(--radius-control);
-  object-fit: cover;
 }
 .event-times {
   display: grid;

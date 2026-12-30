@@ -343,16 +343,6 @@ export default function Tour(props: TourProps) {
           <p id="tour-card-p">{step.body}</p>
         </div>
         <div className="tour-foot">
-          {!step.final && (
-            <span className="tour-dots" aria-hidden="true">
-              {STEPS.slice(0, COUNT).map((s, i) => (
-                <i
-                  key={s.id}
-                  className={i === at ? "is-at" : i < at ? "is-on" : undefined}
-                />
-              ))}
-            </span>
-          )}
           <span className="tour-sp" />
           {at > 0 && !step.final && (
             <Button variant="outline" size="sm" onClick={() => setAt(at - 1)}>

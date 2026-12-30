@@ -18,6 +18,7 @@ const EVENT: MapEvent = {
   by: "Halo",
   details: "Bring a wetsuit.\n\nWe have wings.",
   photoUrl: null,
+  photos: [],
   going: 0,
   iAmGoing: false,
   mine: false,

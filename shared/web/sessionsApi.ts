@@ -18,7 +18,7 @@ import { request, type ApiSettings } from "./http";
 export function sessionsApi(getToken: () => Promise<string | null>) {
   const settings: ApiSettings = {
     prefix: "/api/sessions",
-    subject: "Sessions",
+    subject: "Activities",
     getToken,
   };
   const ask = <T>(method: string, path: string, body?: unknown) =>

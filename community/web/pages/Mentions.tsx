@@ -5,7 +5,7 @@
 import { useEffect, useState } from "react";
 import { useSiteAuth } from "../../../shared/web/auth";
 import { usePageTitle } from "../../../shared/web/usePageTitle";
-import { Avatar, Button, Empty, Notice, Skeleton } from "../../../ui";
+import { Avatar, Button, Empty, Excerpt, Notice, Skeleton } from "../../../ui";
 import { RING_INSIDE, tv } from "../../../ui/tv";
 import type { MentionItem, Message } from "../../shared/types";
 import { useApi } from "../api";
@@ -34,7 +34,7 @@ export const mentionsStyles = tv({
     strong: "font-semibold text-ink",
     title:
       "font-semibold text-ink decoration-1 underline-offset-3 group-hover:underline",
-    body: "m-0 line-clamp-2 font-body text-body text-ink-muted",
+    body: "m-0 font-body text-body text-ink-muted",
     meta: "m-0 flex flex-wrap items-center gap-x-2 gap-y-1 pt-1 font-body text-body text-ink-muted tabular-nums",
     channel: "font-medium text-ink-2",
     loading: "grid gap-2 px-4 py-4",
@@ -90,7 +90,7 @@ export function MentionRow({ item, now }: { item: MentionItem; now?: Date }) {
           {" mentioned you in "}
           <span className={styles.title()}>{keepRanges(thread.title)}</span>
         </span>
-        <span className={styles.body()}>{mentionText(message)}</span>
+        <Excerpt className={styles.body()} text={mentionText(message)} />
         <span className={styles.meta()}>
           <span className={styles.channel()}>{thread.channel.name}</span>
           <span aria-hidden="true">·</span>

@@ -52,6 +52,20 @@ rider has chosen light (or their device's setting); `shared/web/theme.ts` sets
 - A field on a coarse pointer is `sem.font.size.input` (16px), so a phone does
   not zoom.
 
+## Words that do not fit, and states
+
+- **Nothing ends in three dots.** Words wrap and their box grows. A line that
+  cannot grow fades out at its end and runs across under the pointer
+  (`ui/FadeText.tsx`); on a touch screen, and for a reader who asks for less
+  motion, it wraps. The start of a longer message fades on its last words.
+- **No status dots.** A state is a word, in a filled tag or by weight, or a
+  filled control. Never a small coloured dot.
+- **Nothing is explained that shows for itself.** No line under a label,
+  heading or empty list that says it again. Keep only who sees something, what
+  cannot be undone, why something failed, and what law, licence or safety asks.
+- **Every width**, from a 320px phone to a 1920px monitor: nothing over
+  anything else, nothing cut off, no sideways scroll.
+
 ## Structure: space and soft cards
 
 - **Space separates.** Sections sit apart by space (`sem.space.x8` and up),

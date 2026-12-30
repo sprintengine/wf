@@ -64,7 +64,7 @@ export const browseStyles = tv({
     price: "flex items-center gap-1 text-ink-muted",
     priceField: "w-28 max-wide:w-auto max-wide:flex-1",
     sort: "ml-auto inline-flex items-center gap-2 max-wide:ml-0 max-wide:flex-1",
-    sortField: "min-w-43 max-wide:min-w-0 max-wide:flex-1",
+    sortField: "min-w-43 max-wide:flex-1",
     // The section head over the ads: how many, and what narrows them.
     head: "flex min-h-control-md flex-wrap items-center justify-between gap-x-5 gap-y-2",
     count: "m-0 font-body text-lead tracking-tight text-ink",
@@ -202,12 +202,7 @@ export default function BrowsePage() {
   return (
     <>
       <section className={styles.hero()} aria-labelledby="browse-title">
-        <Heading
-          level="page"
-          id="browse-title"
-          aside={<SellOnPhone />}
-          lead={`Second-hand wingfoil gear, bought and sold across all ${COUNTIES.length} counties.`}
-        >
+        <Heading level="page" id="browse-title" aside={<SellOnPhone />}>
           Market
         </Heading>
         <form
@@ -413,13 +408,7 @@ export default function BrowsePage() {
               </Link>
             )
           }
-        >
-          <p>
-            {active
-              ? "Try a broader search, or take a filter off."
-              : "Be the first to list something you no longer ride."}
-          </p>
-        </Empty>
+        ></Empty>
       ) : (
         <>
           <ListingGrid

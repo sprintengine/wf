@@ -11,7 +11,10 @@ import {
   WAVE_SOURCE_PREFERENCE,
   type PartitionKey,
 } from "../../../force5/src/waves";
-import type { WaveBlendHour, WavePartHour } from "../../../force5/src/waveBlend";
+import type {
+  WaveBlendHour,
+  WavePartHour,
+} from "../../../force5/src/waveBlend";
 import type { Sea } from "../../../force5/src/waveFace";
 import type { ForecastHour, ModelWaves } from "../../../mcp/api/forecast";
 
@@ -295,10 +298,7 @@ export type PartRow = (typeof PART_ROWS)[number][0];
  * swell partition, or where it publishes its swell as one height (Irish Shelf
  * SWAN's), that.
  */
-export function partOf(
-  row: WaveRow | null,
-  key: PartRow,
-): WavePartHour | null {
+export function partOf(row: WaveRow | null, key: PartRow): WavePartHour | null {
   if (!row) return null;
   const part =
     key === "swell1" && row.parts.swell1?.heightM == null

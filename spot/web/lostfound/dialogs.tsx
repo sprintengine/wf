@@ -24,7 +24,8 @@ import type { LostFoundApi } from "./api";
 
 const styles = tv({
   slots: {
-    days: "grid grid-cols-2 gap-3",
+    // A date in full is wider than half of a small phone.
+    days: "grid gap-3 sm:grid-cols-2",
     keep: "grid gap-1",
     hint: "m-0 text-body leading-normal text-ink-muted",
   },
@@ -172,7 +173,7 @@ export function ReportDialog({
       </div>
       <Field
         label="Describe it"
-        hint="Brand, size, colour, and any marks or repairs"
+        hint="Brand, size, colour, any marks"
         htmlFor={`${id}-details`}
       >
         <TextArea
@@ -194,8 +195,8 @@ export function ReportDialog({
         </Checkbox>
         <p className={s.hint()}>
           {hidden
-            ? "People see what it is, the spot and the day. You check the rest against what they tell you."
-            : "Everyone can see the description and photo."}
+            ? "People see only what it is, the spot and the day"
+            : "Everyone can see them"}
         </p>
       </div>
     </Ask>
@@ -209,7 +210,7 @@ function EmailField({
 }: {
   value: string;
   onChange: (value: string) => void;
-  hint: string;
+  hint?: string;
 }) {
   const id = useId();
   return (
@@ -268,8 +269,8 @@ export function AnswerDialog({
         label={found ? "Describe yours" : "Describe what you found"}
         hint={
           found
-            ? "Brand, size, colour, and any marks or repairs. The finder checks it against what they have."
-            : "What it looks like and where it is now. The owner says if it is theirs."
+            ? "Brand, size, colour, any marks"
+            : "What it looks like and where it is now"
         }
         htmlFor={id}
       >
@@ -285,7 +286,7 @@ export function AnswerDialog({
       <EmailField
         value={email}
         onChange={setEmail}
-        hint="They see it only if they say yes. Use one that doesn’t give your name if you’d rather not share it."
+        hint="They see it only if they say yes"
       />
     </Ask>
   );
@@ -318,14 +319,10 @@ export function YesDialog({
       onClose={onClose}
     >
       <p className="m-0">
-        You’ll each see the other’s address, so you can arrange to meet. Your
-        report leaves the list, and anyone else who answered is told no.
+        You’ll each see the other’s address. Anyone else who answered is told
+        no.
       </p>
-      <EmailField
-        value={email}
-        onChange={setEmail}
-        hint="Only this person sees it"
-      />
+      <EmailField value={email} onChange={setEmail} />
     </Ask>
   );
 }

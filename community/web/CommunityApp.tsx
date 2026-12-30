@@ -12,12 +12,13 @@
  */
 import { ChevronDown, List } from "lucide-react";
 import { useEffect, useState } from "react";
-import { SiteAuthProvider } from "../../shared/web/auth";
+import { SiteAuthProvider, useSiteAuth } from "../../shared/web/auth";
 import { RiderSync } from "../../shared/web/useRiderSync";
 import { ReadInstead } from "./components/ReadInstead";
 import { usePageTitle } from "../../shared/web/usePageTitle";
 import { Button, Empty } from "../../ui";
 import { tv } from "../../ui/tv";
+import { NewThreadPill } from "./components/NewThreadDialog";
 import { Header } from "./Header";
 import {
   findChannel,
@@ -57,11 +58,12 @@ export const shellStyles = tv({
       "grid flex-1 grid-cols-1 items-start gap-10 pt-7 pb-12 max-rail:content-start max-rail:gap-5 max-rail:pt-5 rail:grid-cols-shell",
     rail: "",
     main: "flex min-w-0 flex-col gap-6",
-    // The way to the channels where they are not beside the page, a finger's
-    // height as the rows it opens are. Open, it is on the soft ground, as the
-    // rail's current row is.
-    channels:
-      "min-h-touch self-start justify-self-start rail:hidden aria-expanded:bg-sunken",
+    // The head of a phone's page: the channels, and New thread at its end.
+    // In a row of its own, so that neither lies over the threads.
+    bar: "flex items-center justify-between gap-2 rail:hidden",
+    // The way to the channels where they are not beside the page. Open, it is on
+    // the soft ground, as the rail's current row is.
+    channels: "min-h-touch aria-expanded:bg-sunken",
     chevron: "transition-transform duration-fast motion-reduce:transition-none",
   },
   variants: {
@@ -70,11 +72,8 @@ export const shellStyles = tv({
       false: { rail: "max-rail:hidden" },
       true: { chevron: "rotate-180" },
     },
-    // A list a phone floats New thread over (NewThreadDialog's `fab`): its
-    // foot clears the button, so the last row can still be read and pressed.
-    floating: { true: { shell: "max-rail:pb-24" } },
   },
-  defaultVariants: { channelsOpen: false, floating: false },
+  defaultVariants: { channelsOpen: false },
 });
 
 /** The rail's id, for the Channels control that unfolds it on a phone. */
@@ -119,20 +118,25 @@ function Shell() {
   const role = useViewerRole(open?.postPolicy === "staff");
   // A thread's channel is known once its page has loaded, and told to the rail.
   const [threadChannel, setThreadChannel] = useState<string | null>(null);
-  const styles = shellStyles({
-    channelsOpen,
-    floating: route.page === "home" || route.page === "channel",
-  });
+  const styles = shellStyles({ channelsOpen });
+  const auth = useSiteAuth();
+  const composing = search.has(NEW_THREAD);
+  const newThread =
+    open && !canStartThread(open, role)
+      ? null
+      : paths.newThread(route.page === "channel" ? route.slug : undefined);
+  // On the lists a phone offers it too, once the channel is known to take one.
+  // While the dialog is up its Post thread is the filled one.
+  const offerThread =
+    auth.provider !== "none" &&
+    !composing &&
+    (route.page === "home" || open !== null);
 
   return (
     <div className={styles.root()}>
       <Header
-        accentNew={accentNewThread(route, search.has(NEW_THREAD))}
-        newThread={
-          open && !canStartThread(open, role)
-            ? null
-            : paths.newThread(route.page === "channel" ? route.slug : undefined)
-        }
+        accentNew={accentNewThread(route, composing)}
+        newThread={newThread}
         unread={bell.count}
         onUnread={bell.setCount}
         pathname={pathname}
@@ -141,23 +145,26 @@ function Shell() {
         <div className={styles.shell()}>
           {/* A thread's way back is its own, to its channel. */}
           {route.page !== "thread" && (
-            <Button
-              variant="outline"
-              size="sm"
-              className={styles.channels()}
-              aria-expanded={channelsOpen}
-              aria-controls={RAIL_ID}
-              onClick={() => setChannelsOpen(!channelsOpen)}
-            >
-              <List size={16} strokeWidth={1.75} aria-hidden="true" />
-              <span>Channels</span>
-              <ChevronDown
-                className={styles.chevron()}
-                size={13}
-                strokeWidth={1.5}
-                aria-hidden="true"
-              />
-            </Button>
+            <div className={styles.bar()}>
+              <Button
+                variant="outline"
+                size="sm"
+                className={styles.channels()}
+                aria-expanded={channelsOpen}
+                aria-controls={RAIL_ID}
+                onClick={() => setChannelsOpen(!channelsOpen)}
+              >
+                <List size={16} strokeWidth={1.75} aria-hidden="true" />
+                <span>Channels</span>
+                <ChevronDown
+                  className={styles.chevron()}
+                  size={13}
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
+              </Button>
+              {offerThread && newThread && <NewThreadPill to={newThread} />}
+            </div>
           )}
           <Rail
             id={RAIL_ID}
@@ -243,8 +250,6 @@ function NotFound() {
           Back to the community
         </Button>
       }
-    >
-      <p>The link may be old, or the thread may have been removed.</p>
-    </Empty>
+    ></Empty>
   );
 }

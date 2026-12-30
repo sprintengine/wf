@@ -68,8 +68,7 @@ export function WatchDialog({
     >
       {linked ? (
         <p className="m-0" role="status">
-          Your watch is linked. When you save a session on it, it comes here
-          through your phone, and only you can see it.
+          Your watch is linked. Only you can see what it sends.
         </p>
       ) : (
         <form
@@ -81,7 +80,7 @@ export function WatchDialog({
         >
           <Field
             label="Code"
-            hint="On your watch, open the wingfoil.ie app and choose Link to site. It shows a code of six letters and numbers."
+            hint="In the wingfoil.ie app on your watch, choose Link to site"
             htmlFor={id}
             error={error ?? undefined}
           >

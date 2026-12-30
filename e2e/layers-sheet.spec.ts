@@ -328,7 +328,7 @@ test("the chart draws ECMWF; a model picked in Layers is the chart's alone, and 
   await expect(label).toContainText("ECMWF", { timeout: 30000 });
 });
 
-test("the chart opens on its own model's manifest, the finder on the rider's", async ({
+test("the chart opens on its own model's manifest, the finder on ECMWF's", async ({
   page,
 }) => {
   const asked: string[] = [];
@@ -346,7 +346,7 @@ test("the chart opens on its own model's manifest, the finder on the rider's", a
     .poll(() =>
       asked.find((path) => /\/(harmonie|ecmwf|icon-eu|gfs)\.json$/.test(path)),
     )
-    .toBe("/weather/harmonie.json");
+    .toBe("/weather/ecmwf.json");
 });
 
 test("the search opens from its round button into a field, and a spot found is flown to and chosen", async ({

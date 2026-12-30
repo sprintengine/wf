@@ -7,6 +7,9 @@
 //     `w-(--gutter)`, `[&>p]:mt-0`), which resolves without the theme;
 //   - a colour literal (`#1463ff`, `rgb(…)`) anywhere but the theme.
 //
+// It also refuses words cut off with three dots (`truncate`, `line-clamp-2`,
+// `text-overflow: ellipsis`): docs/DESIGN_PRINCIPLES.md, "Words that do not fit".
+//
 // Whole lines are read, comments included: class names are collected from
 // comments too, so an arbitrary value written in one still becomes CSS.
 //
@@ -78,6 +81,24 @@ const COLOUR_RULES = [
   [/\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(/, "colour literal"],
 ];
 
+// Words cut off with three dots. They wrap, or fade and run across.
+const CUT_RULES = [
+  [
+    /["'`](?:[^"'`]*[\s:])?(?:truncate|text-ellipsis|line-clamp-\w+)(?=[\s"'`])/,
+    "cut-off text",
+  ],
+  [/text-overflow:\s*ellipsis|-webkit-line-clamp/, "cut-off text"],
+];
+/** Where that is read besides DIRS: the map's own stylesheets, and the bundle. */
+const CUT_DIRS = [
+  "src",
+  "force5/src",
+  "shared/web",
+  "mcp/app",
+  "design-system/components",
+  "design-system/patterns",
+];
+
 /** The reason given on an allow comment, without the comment's own closing. */
 function allowReason(line) {
   const match = line.match(ALLOW);
@@ -102,15 +123,19 @@ function* walk(dir) {
 function lint(root) {
   const problems = [];
   let files = 0;
-  for (const dir of DIRS) {
+  const read = new Set();
+  for (const dir of [...DIRS, ...CUT_DIRS]) {
     if (!existsSync(join(root, dir))) continue;
     for (const path of walk(join(root, dir))) {
+      if (read.has(path)) continue;
+      read.add(path);
       files += 1;
       const file = relative(root, path).split(sep).join("/");
-      const rules =
-        file === THEME
-          ? ARBITRARY_RULES
-          : [...ARBITRARY_RULES, ...COLOUR_RULES];
+      const rules = !DIRS.includes(dir)
+        ? CUT_RULES
+        : file === THEME
+          ? [...ARBITRARY_RULES, ...CUT_RULES]
+          : [...ARBITRARY_RULES, ...COLOUR_RULES, ...CUT_RULES];
       const lines = readFileSync(path, "utf8").split("\n");
       lines.forEach((line, i) => {
         const where = `${file}:${i + 1}`;
@@ -127,7 +152,10 @@ function lint(root) {
           if (hit)
             problems.push({
               where,
-              msg: `${label} ${hit[0].trim()} - use a value from ${THEME}, or justify it with ui-lint-allow: <reason>`,
+              msg:
+                label === "cut-off text"
+                  ? `${label} - let it wrap, or draw it with FadeText or Excerpt (ui/FadeText.tsx)`
+                  : `${label} ${hit[0].trim()} - use a value from ${THEME}, or justify it with ui-lint-allow: <reason>`,
             });
         }
       });
@@ -176,6 +204,18 @@ const PROBES = [
     "ui/Probe.tsx",
     '// ui-lint-allow: the probe needs one that passes\nexport const probe = "p-[13px]";\n',
     0,
+  ],
+  [
+    "words cut off by a class",
+    "community/web/Probe.tsx",
+    'export const probe = <i className="min-w-0 truncate" />;\n',
+    1,
+  ],
+  [
+    "words cut off in the map's own CSS",
+    "src/probe.css",
+    ".probe { text-overflow: ellipsis; }\n",
+    1,
   ],
   ["a literal in the theme", THEME, "@theme { --color-accent: #1463ff; }\n", 0],
   [

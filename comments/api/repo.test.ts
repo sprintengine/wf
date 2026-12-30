@@ -8,8 +8,10 @@ import { newId } from "../../market/api/src/ids";
 import type { UsersRepo } from "../../site/api/repo";
 import { memoryUsersRepo } from "../../site/api/repo-memory";
 import { sqliteUsersRepo } from "../../site/api/repo-sqlite";
+import type { CommentsOn } from "../shared/types";
 import type { CommentsRepo } from "./repo";
 import { memoryCommentsRepo } from "./repo-memory";
+import { sqliteEventsRepo } from "../../events/api/repo-sqlite";
 import { sqliteCommentsRepo } from "./repo-sqlite";
 
 interface Store {
@@ -18,6 +20,8 @@ interface Store {
   /** The words in the store, a removed comment's too. */
   stored(id: string): Promise<string | null>;
 }
+
+const at = (id: string): CommentsOn => ({ kind: "spots", id });
 
 /** A second on at each reading. */
 function makeClock() {
@@ -29,8 +33,8 @@ function contract(name: string, fresh: () => Promise<Store>) {
   describe(name, () => {
     let repo: CommentsRepo;
     let stored: Store["stored"];
-    const say = (spotId: string, body: string, authorId = "dev_aoife") =>
-      repo.add({ id: newId(), spotId, authorId, body });
+    const say = (spot: string, body: string, authorId = "dev_aoife") =>
+      repo.add({ id: newId(), on: at(spot), authorId, body });
 
     beforeEach(async () => {
       const store = await fresh();
@@ -51,19 +55,19 @@ function contract(name: string, fresh: () => Promise<Store>) {
       const three = await say("brandon", "three");
       await say("dollymount", "elsewhere");
       expect(two).toMatchObject({
-        spotId: "brandon",
+        on: at("brandon"),
         authorId: "dev_cian",
         authorName: "cian",
         authorStaff: false,
         body: "two",
         reports: 0,
       });
-      const first = await repo.list("brandon", { before: null, limit: 2 });
+      const first = await repo.list(at("brandon"), { before: null, limit: 2 });
       expect(first).toEqual([three, two]);
-      expect(await repo.list("brandon", { before: two.id, limit: 2 })).toEqual([
-        one,
-      ]);
-      expect(await repo.count("brandon")).toBe(3);
+      expect(
+        await repo.list(at("brandon"), { before: two.id, limit: 2 }),
+      ).toEqual([one]);
+      expect(await repo.count(at("brandon"))).toBe(3);
     });
 
     it("drops a removed comment from everything, and still pages past it", async () => {
@@ -72,11 +76,11 @@ function contract(name: string, fresh: () => Promise<Store>) {
       await repo.report(two.id, "dev_cian");
       await repo.remove(two.id, "dev_aoife");
       expect(await repo.get(two.id)).toBeNull();
-      expect(await repo.count("brandon")).toBe(1);
+      expect(await repo.count(at("brandon"))).toBe(1);
       expect(await repo.reported()).toEqual([]);
-      expect(await repo.list("brandon", { before: two.id, limit: 9 })).toEqual([
-        one,
-      ]);
+      expect(
+        await repo.list(at("brandon"), { before: two.id, limit: 9 }),
+      ).toEqual([one]);
     });
 
     it("counts a person's report once, and forgets them when it is kept", async () => {
@@ -90,13 +94,13 @@ function contract(name: string, fresh: () => Promise<Store>) {
       await repo.report(far.id, "dev_cian");
       expect((await repo.get(one.id))!.reports).toBe(2);
       expect(await repo.reported()).toEqual([
-        { spotId: "brandon", count: 2 },
-        { spotId: "dollymount", count: 1 },
+        { on: at("brandon"), count: 2 },
+        { on: at("dollymount"), count: 1 },
       ]);
       await repo.clearReports(one.id);
       expect((await repo.get(one.id))!.reports).toBe(0);
       expect((await repo.reported())[0]).toEqual({
-        spotId: "brandon",
+        on: at("brandon"),
         count: 1,
       });
     });
@@ -111,9 +115,9 @@ function contract(name: string, fresh: () => Promise<Store>) {
       await repo.forgetMember("dev_aoife");
       expect(await stored(gone.id)).toBe("");
       expect(await stored(theirs.id)).toBe("someone else's");
-      expect(await repo.list("brandon", { before: null, limit: 9 })).toEqual([
-        up,
-      ]);
+      expect(
+        await repo.list(at("brandon"), { before: null, limit: 9 }),
+      ).toEqual([up]);
     });
 
     it("takes no comment from nobody", async () => {
@@ -135,8 +139,43 @@ contract("SQLite", async () => {
     repo: sqliteCommentsRepo(sql, makeClock()),
     stored: async (id) => {
       const [row] = await sql<{ body: string }[]>`
-        select body from spot_comments where id = ${id}`;
+        select body from comments where id = ${id}`;
       return row?.body ?? null;
     },
   };
+});
+
+it("deletes an event's comments with the event, and nothing else's", async () => {
+  const sql = await freshDb();
+  const repo = sqliteCommentsRepo(sql);
+  await sqliteUsersRepo(sql).insertUser({
+    id: "dev_aoife",
+    handle: "aoife",
+    displayName: "aoife",
+    avatarUrl: null,
+  });
+  const events = sqliteEventsRepo(sql);
+  await events.add({
+    id: "gone",
+    kind: "cleanup",
+    title: "Beach clean",
+    spotId: "brandon",
+    day: "2026-06-13",
+    from: "10:00",
+    to: "12:00",
+    by: null,
+    details: "",
+    photoKey: null,
+    authorId: "dev_aoife",
+  });
+  const say = (on: CommentsOn) =>
+    repo.add({ id: newId(), on, authorId: "dev_aoife", body: "Hi" });
+  const on: CommentsOn = { kind: "events", id: "gone" };
+  const { id } = await say(on);
+  await repo.report(id, "dev_aoife");
+  await say({ kind: "spots", id: "gone" });
+  await events.remove("gone");
+  expect(await repo.count(on)).toBe(0);
+  expect(await repo.reported()).toEqual([]);
+  expect(await repo.count({ kind: "spots", id: "gone" })).toBe(1);
 });

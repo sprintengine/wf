@@ -197,6 +197,19 @@ const startOf = (period: Period, today: string) =>
       ? `${today.slice(0, 4)}-01-01`
       : null;
 
+const isOnMapAt = (row: SessionRow, at: Date) =>
+  row.mapFrom !== null && row.mapFrom.getTime() > at.getTime() - KEPT;
+
+/** On the map it is everyone's; published, the members'; else its rider's and the team's. */
+export const maySeeSession = (
+  row: SessionRow,
+  { userId, staff }: { userId: string | null; staff: boolean },
+  at: Date,
+) =>
+  isOnMapAt(row, at) ||
+  staff ||
+  (userId !== null && (row.published || row.userId === userId));
+
 export function createSessionsRouter({
   repo,
   people,
@@ -212,8 +225,7 @@ export function createSessionsRouter({
     userId !== null && (await people.users.getUser(userId))?.role === "staff";
 
   const mapLimit = () => ({ since: since(), most: SHARED_AT_ONCE });
-  const isOnMap = (row: SessionRow) =>
-    row.mapFrom !== null && row.mapFrom > since();
+  const isOnMap = (row: SessionRow) => isOnMapAt(row, now());
 
   const saved = (row: SessionRow, staff: boolean): SavedSession => {
     const spot = spotNear(row.at);
@@ -246,12 +258,12 @@ export function createSessionsRouter({
     mine: row.userId === reader.userId,
   });
 
-  const gone = () => fail(404, "not_found", "That session is not here.");
+  const gone = () => fail(404, "not_found", "That activity is not here.");
   const full = () =>
     fail(
       409,
       "too_many",
-      `You already have ${SHARED_AT_ONCE} sessions on the map. Take one off, or wait until one goes.`,
+      `You already have ${SHARED_AT_ONCE} activities on the map. Take one off, or wait until one goes.`,
     );
   const checkWater = async (lines: readonly SharedLine[]) => {
     const wet = await onWater(lines);
@@ -306,10 +318,7 @@ export function createSessionsRouter({
     const { userId } = c.var;
     if (
       row &&
-      (row.userId === userId ||
-        isOnMap(row) ||
-        (userId !== null && row.published) ||
-        (await isStaff(userId)))
+      maySeeSession(row, { userId, staff: await isStaff(userId) }, now())
     )
       return row;
     return gone();
@@ -378,7 +387,7 @@ export function createSessionsRouter({
     const published = rows.filter((row) => row.published);
     // Nothing published and nobody by that name are one answer.
     if (!rider || !published.length)
-      fail(404, "not_found", "This rider has not published any sessions.");
+      fail(404, "not_found", "This rider has not published any activities.");
     return c.json({
       handle: rider!.handle,
       name: rider!.displayName,
@@ -424,7 +433,7 @@ export function createSessionsRouter({
       onMap ? mapLimit() : null,
     );
     if (row === "saved")
-      return fail(409, "saved", "You have already saved this session.");
+      return fail(409, "saved", "You have already saved this activity.");
     if (row === "full") return full();
     return c.json(saved(row, false), 201);
   });
@@ -468,7 +477,7 @@ export function createSessionsRouter({
     const userId = c.var.userId!;
     const row = await seen(c);
     if (row.userId === userId)
-      fail(400, "invalid", "You can delete your own session.");
+      fail(400, "invalid", "You can delete your own activity.");
     limiter.take(userId, "flag");
     await ensureUser(people, userId);
     await repo.flag(row.id, userId);

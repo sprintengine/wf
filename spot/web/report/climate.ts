@@ -93,7 +93,13 @@ export function parseClimate(json: unknown): Climate | null {
   const c = json as Record<string, unknown>;
   const w = c.wind as Record<string, unknown> | undefined;
   if (typeof c.id !== "string" || !w) return null;
-  if (!pair(w.at) || !pair(w.years) || !grid(w.months, 12, 4) || !grid(w.rose, 16, 4) || !grid([w.days], 1, 12))
+  if (
+    !pair(w.at) ||
+    !pair(w.years) ||
+    !grid(w.months, 12, 4) ||
+    !grid(w.rose, 16, 4) ||
+    !grid([w.days], 1, 12)
+  )
     return null;
   const out: Climate = {
     id: c.id,
@@ -137,7 +143,8 @@ export function parseClimate(json: unknown): Climate | null {
   return out;
 }
 
-export const climatePath = (id: string) => `climate/${encodeURIComponent(id)}.json`;
+export const climatePath = (id: string) =>
+  `climate/${encodeURIComponent(id)}.json`;
 
 /** A share of the time, as people say it: "38%", "under 1%", "none". */
 export function percent(share: number): string {

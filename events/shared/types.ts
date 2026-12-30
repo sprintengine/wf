@@ -10,6 +10,9 @@ export const DETAILS_MAX = 1000;
 export const AHEAD_DAYS = 180;
 /** An event is deleted by itself this long after its day. */
 export const KEPT_DAYS = 30;
+/** How many photos one person can add to an event, and how many it holds. */
+export const PHOTOS_EACH = 10;
+export const PHOTOS_MAX = 100;
 
 export const EVENT_KINDS = [
   "session",
@@ -47,10 +50,20 @@ export interface EventInput {
   photoKey: string | null;
 }
 
+/** A photo somebody who is going has added. Who, is told to nobody. */
+export interface EventPhoto {
+  id: string;
+  url: string;
+  /** The reader added it. */
+  mine: boolean;
+}
+
 export interface MapEvent extends Omit<EventInput, "photoKey"> {
   id: string;
   spotName: string;
   photoUrl: string | null;
+  /** In the order they were added. */
+  photos: EventPhoto[];
   /** How many have said they are going. Who they are is told to nobody. */
   going: number;
   /** The reader is one of them. */

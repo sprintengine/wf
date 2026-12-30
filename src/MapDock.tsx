@@ -64,6 +64,7 @@ export default function MapDock({
   offered,
   onField,
   note = null,
+  source = null,
   waveUnits = "ft",
   units = "kn",
   onRoom,
@@ -82,6 +83,8 @@ export default function MapDock({
   onField: (field: MapField) => void;
   /** Why the field draws nothing just now, said quietly in the legend. */
   note?: string | null;
+  /** The model the coloured wind is drawn from, by name. */
+  source?: string | null;
   /**
    * The room it takes at the map's foot, from its top to the foot of the box
    * it stands in, as it changes: the map keeps what it fits clear of it.
@@ -211,6 +214,7 @@ export default function MapDock({
       <MapScales
         field={field}
         note={note}
+        source={source}
         waveUnits={waveUnits}
         units={units}
       />

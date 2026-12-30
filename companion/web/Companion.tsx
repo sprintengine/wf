@@ -1,9 +1,15 @@
-import { useEffect, useRef, type CSSProperties, type RefObject } from "react";
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useRef,
+  type CSSProperties,
+  type RefObject,
+} from "react";
 import { CircleAlert, SquarePen, X } from "lucide-react";
 // Part by part, not from the kit's index: Gust loads with the map, and the
 // index would bring every part of the kit with it.
 import { Button } from "../../ui/Button";
-import { Notice } from "../../ui/Notice";
 import { Pressable } from "../../ui/Pressable";
 import { Row, Rows } from "../../ui/Rows";
 import { StarGlyphs } from "../../ui/StarGlyphs";
@@ -14,19 +20,20 @@ import {
   type MapAction,
   type RiderContext,
 } from "../shared/protocol";
-import type { AssistantMessage, Message } from "./chat";
 import { Composer } from "./Composer";
 import { Character } from "./Character";
-import { MOOD_LABEL } from "./mood";
-import { ProposalCard } from "./ProposalCard";
-import { RichText } from "./RichText";
-import { SpotCard } from "./SpotCard";
-import { ToolChips } from "./ToolChips";
 import {
   useCompanion,
   type Companion as CompanionState,
   type CompanionContext,
 } from "./useCompanion";
+
+// Gust stands on the map from the start; his answers and their cards come
+// once there is one.
+const Conversation = lazy(() => import("./Conversation"));
+const SpotCard = lazy(() =>
+  import("./SpotCard").then((m) => ({ default: m.SpotCard })),
+);
 
 export interface CompanionProps {
   /** What the rider is looking at: sent with every message. */
@@ -224,7 +231,7 @@ function Panel({
             {COMPANION_NAME}
           </h2>
           <p
-            className="m-0 truncate font-body text-body text-ink-muted"
+            className="m-0 font-body text-body text-ink-muted"
             aria-live="polite"
           >
             {resting
@@ -274,7 +281,9 @@ function Panel({
             onShow={onShow}
           />
         ) : (
-          <Conversation gust={gust} onShow={onShow} />
+          <Suspense fallback={null}>
+            <Conversation gust={gust} onShow={onShow} />
+          </Suspense>
         )}
       </div>
 
@@ -419,114 +428,11 @@ function Welcome({
             />{" "}
             at {gust.nudge.name}
           </p>
-          <SpotCard card={gust.nudge} onShow={onShow} compact />
+          <Suspense fallback={null}>
+            <SpotCard card={gust.nudge} onShow={onShow} compact />
+          </Suspense>
         </div>
       )}
-    </div>
-  );
-}
-
-function Reply({
-  message,
-  gust,
-  onShow,
-}: {
-  message: AssistantMessage;
-  gust: CompanionState;
-  onShow: (actions: MapAction[]) => void;
-}) {
-  return (
-    <li className="flex flex-col gap-2" aria-busy={message.live || undefined}>
-      <span className="sr-only">{COMPANION_NAME} said</span>
-      <ToolChips tools={message.tools} />
-      {message.parts.map((part, i) =>
-        part.kind === "text" ? (
-          <div key={i} className="font-body text-prose leading-normal text-ink">
-            <RichText text={part.text} />
-          </div>
-        ) : part.kind === "card" ? (
-          <SpotCard
-            key={i}
-            card={part.card}
-            onShow={onShow}
-            // A run of cards is a ranking: the leader in full, the rest a line each.
-            compact={message.parts[i - 1]?.kind === "card"}
-          />
-        ) : (
-          <ProposalCard
-            key={i}
-            proposal={part.proposal}
-            status={part.status}
-            onConfirm={() =>
-              gust.answerProposal(part.proposal.id, part.proposal.rider)
-            }
-            onDismiss={() => gust.answerProposal(part.proposal.id, null)}
-          />
-        ),
-      )}
-      {message.error && (
-        <Notice level="warn" alert title={message.error.message} />
-      )}
-    </li>
-  );
-}
-
-function Conversation({
-  gust,
-  onShow,
-}: {
-  gust: CompanionState;
-  onShow: (actions: MapAction[]) => void;
-}) {
-  const end = useRef<HTMLDivElement>(null);
-  const messages: Message[] = gust.chat.messages;
-  const last = messages.at(-1);
-  const size =
-    last?.role === "assistant"
-      ? last.parts.length +
-        last.tools.length +
-        JSON.stringify(last.parts.at(-1) ?? "").length
-      : 0;
-  useEffect(() => {
-    end.current?.scrollIntoView({ block: "end" });
-  }, [messages.length, size]);
-  const waiting =
-    last?.role === "assistant" &&
-    last.live &&
-    !last.parts.length &&
-    !last.tools.length;
-  return (
-    <div className="flex flex-col gap-4">
-      <div
-        role="log"
-        aria-live="polite"
-        aria-label={`Conversation with ${COMPANION_NAME}`}
-      >
-        <ol className="m-0 flex list-none flex-col gap-5 p-0">
-          {messages.map((m) =>
-            m.role === "user" ? (
-              <li key={m.id} className="flex justify-end pl-10">
-                <span className="sr-only">You said</span>
-                <p className="m-0 rounded-surface bg-sunken px-3.5 py-2.5 font-body text-prose whitespace-pre-wrap text-ink">
-                  {m.text}
-                </p>
-              </li>
-            ) : (
-              <Reply key={m.id} message={m} gust={gust} onShow={onShow} />
-            ),
-          )}
-        </ol>
-      </div>
-      {waiting && (
-        <p
-          className="m-0 flex items-center gap-2 font-body text-body text-ink-muted"
-          role="status"
-        >
-          <Character mood="thinking" size={30} /> {COMPANION_NAME} is{" "}
-          {MOOD_LABEL.thinking}…
-        </p>
-      )}
-      <div ref={end} />
     </div>
   );
 }

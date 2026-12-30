@@ -9,11 +9,9 @@ import { newReportHref } from "../force5/src/siteNav";
 import { FEATURES } from "../shared/web/features";
 import { Popover, PopoverItem } from "../ui/Popover";
 import { SwitchRow } from "../ui/SwitchRow";
-import { changeMapEvents, mapEventsState, onMapEvents } from "./mapEvents";
+import { openOverMap } from "./PagesOverMap";
+import { changeMapEvents, mapEventsState, onMapEvents } from "./shownOnMap";
 import "./mapEvents.css";
-
-export const EVENTS_MENU =
-  FEATURES.events || FEATURES.lostFound || FEATURES.sessions;
 
 export default function EventsMenu({
   at,
@@ -26,7 +24,7 @@ export default function EventsMenu({
     ? "Events"
     : FEATURES.lostFound
       ? "Lost and found"
-      : "Sessions";
+      : "Activities";
   return (
     <div
       className={
@@ -66,7 +64,7 @@ export default function EventsMenu({
             {FEATURES.sessions && (
               <SwitchRow
                 className="events-switch"
-                title="Sessions"
+                title="Activities"
                 checked={shown.sessions}
                 onChange={(sessions) => changeMapEvents({ sessions })}
               />
@@ -85,7 +83,10 @@ export default function EventsMenu({
               (["lost", "found"] as const).map((kind) => (
                 <PopoverItem
                   key={kind}
-                  onClick={() => window.location.assign(newReportHref(kind))}
+                  onClick={() => {
+                    close();
+                    openOverMap(newReportHref(kind));
+                  }}
                 >
                   I {kind} something
                 </PopoverItem>

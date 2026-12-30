@@ -273,8 +273,9 @@ forecast archive and the verification scores.
 - once `MONITOR_SITE_URL` is set (leave it unset until the first production
   release has deployed the site): the site answers 200 with the
   `wingfoil:forecast-base` meta naming the data domain, the first `/assets/`
-  script it names is cached `immutable` (public/_headers), and the data
-  domain's CORS lets the site's origin read a pointer. No browser.
+  script it names is cached `immutable` (public/_headers), the picture a
+  shared spot page names is a PNG, and the data domain's CORS lets the site's
+  origin read a pointer. No browser.
 
 Every request has a 10-second timeout and is retried twice on a dropped
 connection, a timeout, a 429 or a 5xx, so one lost request is not an alarm. The
@@ -380,10 +381,10 @@ the last step is done once for the two:
    | `VITE_MARKET_API_URL` | `https://api.wingfoil.ie` |
    | `VITE_FEATURE_COMMUNITY` | `1` |
    | `VITE_FEATURE_MARKET` | `1` |
-   | `VITE_FEATURE_COMMENTS` | `1`, for the comments on the spot pages |
+   | `VITE_FEATURE_COMMENTS` | `1`, for the comments on spots and everything else that takes them |
    | `VITE_FEATURE_LOST_FOUND` | `1`, for lost and found |
    | `VITE_FEATURE_EVENTS` | `1`, for events on the map |
-   | `VITE_FEATURE_SESSIONS` | `1`, for riders' sessions, profiles and leaderboards |
+   | `VITE_FEATURE_SESSIONS` | `1`, for riders' activities, profiles and leaderboards |
    | `VITE_SITE_OWNER` | the name of who runs the site, for /privacy and /terms |
    | `VITE_CONTACT_EMAIL` | `hello@example.com`, for /privacy and /support |
 

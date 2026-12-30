@@ -41,7 +41,9 @@ test("a spot with a webcam draws its hour, and opens it large", async ({
   // Another day picked, another hour drawn.
   await page.locator("[data-day-card]").nth(2).click();
   await expect(label(page)).toHaveText(/· Tue \d{2}:00 forecast$/);
-  await page.getByRole("button", { name: /^See Malahide Estuary/ }).click();
+  await page
+    .getByRole("button", { name: /^See Malahide Estuary/ })
+    .click({ position: { x: 20, y: 60 } });
   const large = page.getByRole("dialog", {
     name: "Malahide Estuary, north side",
   });

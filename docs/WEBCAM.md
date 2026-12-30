@@ -11,10 +11,13 @@ model" and the forecast hour.
 - `spot/web/webcam/WebcamCard.tsx` and `WebcamPicture.tsx` are the card, its
   large picture, the label and the wind's arrow. The arrow is turned to the way
   the camera faces, so it points the way the wind blows over the water in view.
+  So is the small compass beside it. Play and pause is in the middle, as on a
+  video: out of sight while it plays, until the pointer is over the picture or a
+  finger taps it.
 - `spot/web/webcam/engine/` draws it, with three.js. It is fetched only for
   these spots, once the picture is in sight, and stops while it is out of sight.
   A browser that cannot draw it gets the satellite picture; a reader who asks
-  for less motion gets one still.
+  for less motion gets one still, until they press play.
 
 ## The water
 

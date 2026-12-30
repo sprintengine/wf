@@ -17,7 +17,8 @@ create table lost_found_reports (
   created_at  timestamptz(3) not null default now(),
   check (day_from <= day_to)
 );
-create index lost_found_reports_open on lost_found_reports (created_at desc, id desc) where not settled;
+create index lost_found_reports_open on lost_found_reports (created_at desc, id desc)
+  where not settled;
 create index lost_found_reports_author on lost_found_reports (author_id);
 
 -- "That's mine", to a find, or "I found it", to a loss: one a person. Each

@@ -126,13 +126,13 @@ const TOUR: readonly {
   },
   {
     img: "phone-spot",
-    box: [22, 312, 316, 40],
-    y: 402,
+    box: [12, 376, 366, 296],
+    y: 262,
     text: "A webcam drawn from the forecast, at some spots.",
   },
   {
     img: "phone-models",
-    box: [10, 556, 370, 56],
+    box: [10, 562, 370, 56],
     y: 400,
     text: "Compare different forecasts for every spot.",
   },

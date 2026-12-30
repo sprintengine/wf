@@ -149,31 +149,45 @@ function run(command, args) {
  * slow machine keeps still, and drawing it here is slow.
  */
 async function openWebcam(page, path, large = false) {
+  // Without a graphics card the page draws the water once and coarsely. Here
+  // there is time for every frame, so the page is not told that there is none.
+  await page.addInitScript(() => {
+    const UNMASKED_RENDERER_WEBGL = 0x9246;
+    const { getParameter } = WebGL2RenderingContext.prototype;
+    WebGL2RenderingContext.prototype.getParameter = function (name) {
+      return name === UNMASKED_RENDERER_WEBGL
+        ? "graphics card"
+        : getParameter.call(this, name);
+    };
+  });
   await page.goto(BASE + path);
   await page.clock.pauseAt(await page.evaluate(() => Date.now() + 200));
-  const pass = async (ms) => {
+  const pass = async (ms, rest = 20) => {
     for (let i = 0; i < ms / 48; i++) {
       await page.clock.runFor(48);
-      await page.waitForTimeout(40);
+      await page.waitForTimeout(rest);
     }
   };
   const drawn = async (webcam) => {
-    for (let i = 0; i < 100; i++) {
+    for (let i = 0; i < 200; i++) {
       if ((await webcam.getAttribute("data-drawn")) === "true") break;
-      if (i === 99) throw new Error("The webcam was not drawn");
-      await pass(500);
+      if (i === 199) throw new Error("The webcam was not drawn");
+      await pass(100, 200);
     }
     // Past its fade in.
-    await pass(1000);
+    await pass(500);
     await page.waitForTimeout(800);
   };
-  await pass(9000);
+  await pass(1500, 300);
   const webcam = page.locator("[data-webcam-picture]");
+  for (let i = 0; i < 100 && !(await webcam.count()); i++) await pass(100, 200);
   await webcam.evaluate((el) => el.scrollIntoView({ block: "end" }));
   // Up from under the edge of the screen.
   await page.evaluate(() => scrollBy(0, 26));
-  await drawn(webcam);
-  if (!large) return webcam;
+  if (!large) {
+    await drawn(webcam);
+    return webcam;
+  }
   await page
     .getByRole("button", { name: /^See .* larger$/ })
     .evaluate((el) => el.click());

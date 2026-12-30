@@ -104,6 +104,8 @@ import {
   asksSettings,
   isChartAddress,
   opensFullChart,
+  EVENT_PARAM,
+  SESSION_PARAM,
   mapAsk,
   mapSpotHref,
   type MapAsk,
@@ -151,7 +153,7 @@ import {
 } from "./strip";
 import EventsMenu, { EVENTS_MENU } from "./EventsMenu";
 import type { MapEvent } from "../events/shared/types";
-import { changeMapEvents, mapEventsState, onMapEvents } from "./mapEvents";
+import { mapEventsState, onMapEvents } from "./mapEvents";
 import {
   IRELAND_CENTRE,
   bestStars,
@@ -375,16 +377,12 @@ const store = {
 };
 
 /** The chart's switches and, in the same store, the satellite's choice. */
-type MapLayers = ChartLayers & {
-  satellite: SatelliteOption;
-  sessions: boolean;
-};
+type MapLayers = ChartLayers & { satellite: SatelliteOption };
 
 /** The chart's defaults (src/layerGroups.tsx). */
 const DEFAULT_LAYERS: MapLayers = {
   ...LAYER_DEFAULTS.layers,
   satellite: LAYER_DEFAULTS.satellite,
-  sessions: LAYER_DEFAULTS.sessions,
 };
 
 /**
@@ -1042,11 +1040,14 @@ export default function App() {
       const hour =
         onDay.filter(({ time }) => clock(time) <= event.from).at(-1) ??
         onDay[0];
-      if (hour) selectColumn(hour.at);
+      if (hour) {
+        setFinderDay(event.day);
+        setFinderPicked(hour.time);
+      }
       const spot = spots.find((s) => s.id === event.spotId);
       if (spot) controls.current?.flyTo(spot);
     },
-    [selectColumn, spots],
+    [spots],
   );
 
   /* ---- the map's frame follows the time, a little behind a fast scrub ---- */
@@ -2204,6 +2205,10 @@ export default function App() {
    */
   const fitKey = `${finderScope}|${riderAt ? "rider" : ""}|${locatePresses}`;
   const fitted = useRef<string | null>(null);
+  const [linked] = useState(() => {
+    const asked = new URLSearchParams(window.location.search);
+    return asked.has(EVENT_PARAM) || asked.has(SESSION_PARAM);
+  });
   const fitList = (duration: number) => {
     const map = controls.current?.map;
     const round = finderScope === "near" ? riderAt : null;
@@ -2240,6 +2245,8 @@ export default function App() {
     if (fitted.current === fitKey) return;
     const first = fitted.current === null;
     fitted.current = fitKey;
+    // A link to an event or a session says where the map goes as it opens.
+    if (first && linked) return setListFollows(true);
     if (!near || riderAt || !listFollows) fitList(first ? 0 : 600);
     setListFollows(true);
   }, [mapReady, page, fitKey, listedSpots]);
@@ -2995,7 +3002,6 @@ export default function App() {
         ) : (
           viewSwitch
         )}
-        {onChart && EVENTS_MENU && <EventsMenu at="chart" />}
         {!revealing && (
           <SiteMenu current={onChart ? "chart" : "finder"} go={menuGo} />
         )}
@@ -3480,22 +3486,25 @@ export default function App() {
                   />
                 </Suspense>
               )}
-              {EVENTS_MENU && mapReady && lightColumn && (
+              {/* What riders put on the map is the finder's: the full chart is
+                for the data alone. */}
+              {EVENTS_MENU && !onChart && mapReady && lightColumn && (
                 <Suspense fallback={null}>
                   <MapEvents
                     map={controls.current!.map}
                     time={lightColumn.time}
-                    spotId={onChart ? (openSpot?.id ?? null) : peekId}
+                    spotId={peekId}
                     reading={(id) => lightWords(lights.get(id))}
                     spotLink={(id) => spotHref(id, lightColumn.validTime)}
                     onArrive={goToEvent}
                   />
                 </Suspense>
               )}
-              {FEATURES.sessions && mapReady && layers.sessions && (
+              {FEATURES.sessions && !onChart && mapReady && onMap.sessions && (
                 <Suspense fallback={null}>
                   <SharedSessions
                     map={controls.current!.map}
+                    spots={spots}
                     reducedMotion={reducedMotion}
                   />
                 </Suspense>
@@ -3844,41 +3853,6 @@ export default function App() {
             onFocusStyle: chooseFocusStyle,
             notes: { currents: currents.note },
           })}
-          shown={[
-            ...(FEATURES.sessions
-              ? [
-                  {
-                    id: "sessions",
-                    name: "Activities",
-                    on: layers.sessions,
-                    press: () =>
-                      chooseLayers({ ...layers, sessions: !layers.sessions }),
-                    note: "Riders who shared one in the last 24 hours",
-                  },
-                ]
-              : []),
-            ...(FEATURES.events
-              ? [
-                  {
-                    id: "events",
-                    name: "Events",
-                    on: onMap.events,
-                    press: () => changeMapEvents({ events: !onMap.events }),
-                  },
-                ]
-              : []),
-            ...(FEATURES.lostFound
-              ? [
-                  {
-                    id: "lost-found",
-                    name: "Lost and found",
-                    on: onMap.lostFound,
-                    press: () =>
-                      changeMapEvents({ lostFound: !onMap.lostFound }),
-                  },
-                ]
-              : []),
-          ]}
           satellite={layers.satellite}
           onSatellite={chooseSatellite}
           onZoom={(by) =>

@@ -42,6 +42,7 @@ const label = (s: SharedSession) =>
 export default function OpenSession({
   map,
   session,
+  spotAt,
   now,
   signedIn,
   reducedMotion,
@@ -53,6 +54,8 @@ export default function OpenSession({
   map: maplibregl.Map;
   /** Null where the address asks for one that has gone. */
   session: SharedSession | null;
+  /** Where its spot is. */
+  spotAt: [number, number] | null;
   now: number;
   signedIn: boolean;
   reducedMotion: boolean;
@@ -143,6 +146,8 @@ export default function OpenSession({
     flown.current = true;
     const bounds = new maplibregl.LngLatBounds();
     for (const line of lines) for (const p of line.points) bounds.extend(p);
+    // With its spot in sight, which the list beside the map then has.
+    if (spotAt) bounds.extend(spotAt);
     const { clientWidth: width, clientHeight: height } = map.getContainer();
     // Clear of the card: beside it on a wide map, under it on a narrow one.
     const card = document.querySelector<HTMLElement>("[data-session-card]");
@@ -160,7 +165,7 @@ export default function OpenSession({
       maxZoom: 13.5,
       duration: reducedMotion ? 0 : 900,
     });
-  }, [map, lines, reducedMotion]);
+  }, [map, lines, spotAt, reducedMotion]);
 
   if (!session)
     return (

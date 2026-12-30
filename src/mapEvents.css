@@ -11,9 +11,6 @@
   top: 138px;
   right: 12px;
 }
-.chart-tools .events-menu > span > button {
-  box-shadow: var(--shadow-float);
-}
 /* The kit's switch row, a menu's row here. */
 .events-menu .events-switch {
   min-height: 44px;
@@ -35,7 +32,6 @@
   outline: none;
 }
 /* Under the whole-screen map's buttons, and clear of what stands at its foot. */
-.workspace[data-chart="full"] .event-card,
 .workspace[data-chart="map"] .event-card {
   top: calc(72px + env(safe-area-inset-top));
   max-height: calc(100% - 200px);

@@ -33,6 +33,21 @@ describe("the circles behind a pill", () => {
       circles(1, { x: 150, y: 300 }, pill, room, [other])[0].x,
     ).toBeLessThan(0);
   });
+  it("are fewer where there is room for only some", () => {
+    // Room for one on the right, and a pill close on the left.
+    const at = { x: 336, y: 300 };
+    const other = { l: 240, r: 298, t: 290, b: 312 };
+    const some = circles(3, at, pill, room, [other]);
+    expect(some).toHaveLength(1);
+    expect(some[0].x).toBeGreaterThan(0);
+  });
+  it("stand on a neighbour before they go off the map", () => {
+    const at = { x: 353, y: 300 };
+    const other = { l: 240, r: 316, t: 290, b: 312 };
+    const all = circles(3, at, pill, room, [other]);
+    expect(all).toHaveLength(3);
+    expect(all.every((c) => c.x < 0)).toBe(true);
+  });
   it("stay on the right where neither side is clear", () => {
     const narrow = { ...room, r: 80 };
     expect(circles(1, { x: 40, y: 300 }, pill, narrow)[0].x).toBeGreaterThan(0);

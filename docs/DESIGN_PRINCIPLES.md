@@ -2517,7 +2517,9 @@ map the same way.
   "just put the time it starts. If you want more information you can click on
   it". An event's row is its name and its start, beside a round avatar: its
   picture, else its brand's name or its kind's mark on one of the avatars' four
-  colours. A name too long for the row fades at its end, on a phone as well.
+  colours. The rows of a list are all one width, the longest one's ("I would
+  prefer that they line up"). The
+  forecast's row is its wind and its spot, with no time on it. A name too long for the row fades at its end, on a phone as well.
 - **Its photos are on its page.** Whoever is going, and its organiser, can add
   ten each, at the end of the squares. One pressed opens large, to swipe
   through. Whoever added a photo, or the organiser, can remove it. Once the day

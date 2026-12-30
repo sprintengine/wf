@@ -250,8 +250,6 @@ type Props = {
   onHoverSpot?: (spot: Spot | null) => void;
   /** The spots the best few pills went to, as they are chosen. */
   onBestPills?: (ids: readonly string[]) => void;
-  /** The hour the lights are at, as the page writes it: "13:00". */
-  hour?: string | null;
   /**
    * Which spots have a pill (./lights.ts): the cards in view, or the best few;
    * on the full chart none, every spot its rated ring.
@@ -1190,9 +1188,8 @@ export default function WindMap(props: Props) {
     [],
   );
   const stacksRef = useRef<SpotStacks | null>(null);
-  const hour = props.hour ?? null;
   const stackView = useRef<StackView | null>(null);
-  stackView.current = { lights, units, hour, foot: bottomInset };
+  stackView.current = { lights, units, foot: bottomInset };
   useEffect(() => {
     const map = mapRef.current;
     if (!ready || !map || !stacked || !spots.length) return;
@@ -1212,7 +1209,7 @@ export default function WindMap(props: Props) {
   }, [ready, stacked, spots]);
   useEffect(() => {
     stacksRef.current?.update(stackView.current!);
-  }, [lights, units, hour, bottomInset]);
+  }, [lights, units, bottomInset]);
 
   // The full chart's counties, from far out.
   const countiesRef = useRef<CountyLabels | null>(null);

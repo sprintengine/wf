@@ -90,8 +90,8 @@ export const BOARD_WORDS: Record<
     digits: 0,
   },
   longest: {
-    title: "Longest session",
-    won: "Furthest in one session",
+    title: "Longest activity",
+    won: "Furthest in one activity",
     unit: "km",
     digits: 1,
   },

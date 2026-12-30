@@ -26,7 +26,7 @@ const styles = tv({
 
 /** A spot further than this from the ride is not where it was. */
 const SPOT_KM = 15;
-const NAME = "wingfoil-session.png";
+const NAME = "wingfoil-activity.png";
 
 const day = new Intl.DateTimeFormat("en-GB", {
   weekday: "long",
@@ -167,7 +167,7 @@ function PictureDialog({
   return (
     <Dialog
       open={open}
-      title="Share your session"
+      title="Share your activity"
       onClose={onClose}
       actions={
         url && (
@@ -228,7 +228,7 @@ export function SessionPictureButton({
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
       >
-        Share your session
+        Share your activity
       </Button>
       <PictureDialog
         open={open}

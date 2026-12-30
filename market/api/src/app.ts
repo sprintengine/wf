@@ -199,7 +199,7 @@ export function createApp(deps: AppDeps) {
     app.use("/api/lost-found/*", off("Lost and found is", null));
   if (!features.events) app.use("/api/events/*", off("Events are", null));
   if (!features.sessions)
-    app.use("/api/sessions/*", off("Riders’ sessions are", null));
+    app.use("/api/sessions/*", off("Riders’ activities are", null));
 
   for (const path of [
     "/api/market/*",

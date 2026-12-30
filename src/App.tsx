@@ -3849,7 +3849,7 @@ export default function App() {
               ? [
                   {
                     id: "sessions",
-                    name: "Sessions",
+                    name: "Activities",
                     on: layers.sessions,
                     press: () =>
                       chooseLayers({ ...layers, sessions: !layers.sessions }),

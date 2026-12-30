@@ -2489,3 +2489,8 @@ A session is now kept until its rider deletes it. /dashboard has their own,
   asks for less motion.
 - **The figures come first, and large.** The bars by month and the routes are
   what is under them.
+
+**2026-12-30 — A recorded ride is an activity.** The owner: "let's call it
+activity". Every page, message and button says activity, never session or run.
+The code, the address of the API and the tables keep the name session. A
+session is still what the forecast finds, and what riders plan together.

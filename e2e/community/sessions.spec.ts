@@ -31,7 +31,7 @@ async function openFile(page: Page) {
     buffer: Buffer.from(gpx()),
   });
   await expect(
-    page.getByRole("region", { name: "Your session on the chart" }),
+    page.getByRole("region", { name: "Your activity on the chart" }),
   ).toHaveAttribute("data-drawn", "", SLOW);
 }
 
@@ -39,7 +39,7 @@ const card = (page: Page) => page.locator("[data-session-card]");
 
 /** Saves the file's session, with the two choices as they are asked for. */
 async function save(page: Page, choose: RegExp[]) {
-  await page.getByRole("button", { name: "Save this session" }).click();
+  await page.getByRole("button", { name: "Save this activity" }).click();
   const signIn = page.getByRole("button", { name: "Sign in to save" });
   const press = page.getByRole("button", { name: "Save", exact: true });
   await expect(signIn.or(press)).toBeVisible();
@@ -47,7 +47,7 @@ async function save(page: Page, choose: RegExp[]) {
   if (await signIn.isVisible()) await signIn.click();
   await expect(press).toBeEnabled(SLOW);
   await press.click();
-  await expect(page.locator("[data-saved]")).toContainText("Session saved");
+  await expect(page.locator("[data-saved]")).toContainText("Activity saved");
 }
 
 test("a rider puts a session on the map, everyone sees it, and its rider takes it off", async ({
@@ -121,7 +121,7 @@ test("a rider puts a session on the map, everyone sees it, and its rider takes i
   await page.keyboard.press("Escape");
   await expect(card(page)).toHaveCount(0);
   await page.getByRole("button", { name: "On the map" }).click();
-  await page.getByRole("switch", { name: "Sessions" }).click();
+  await page.getByRole("switch", { name: "Activities" }).click();
   await expect(stack).toHaveCount(0);
 
   // Its rider's own, to take off again. It stays saved.
@@ -136,9 +136,11 @@ test("a rider puts a session on the map, everyone sees it, and its rider takes i
   await expect(card(aoife)).toHaveCount(0);
   await page.goto(href!);
   await page.getByRole("button", { name: "On the map" }).click(SLOW);
-  await page.getByRole("switch", { name: "Sessions" }).click();
+  await page.getByRole("switch", { name: "Activities" }).click();
   await page.keyboard.press("Escape");
-  await expect(page.getByText("That session is off the map")).toBeVisible(SLOW);
+  await expect(page.getByText("That activity is off the map")).toBeVisible(
+    SLOW,
+  );
   await aoife.goto("/dashboard");
   await expect(aoife.locator("[data-ride]")).toContainText(
     "Only you can see it",
@@ -154,10 +156,12 @@ test("a published session is on the leaderboards and the rider's page, until it 
   const rider = await as("orla");
   await rider.goto("/dashboard");
   await rider.getByRole("button", { name: "Sign in" }).click(SLOW);
-  await expect(rider.getByText("Your sessions will be here")).toBeVisible(SLOW);
+  await expect(rider.getByText("Your activities will be here")).toBeVisible(
+    SLOW,
+  );
   await openFile(rider);
   await save(rider, []);
-  await rider.getByRole("link", { name: "See your sessions" }).click();
+  await rider.getByRole("link", { name: "See your activities" }).click();
   const ride = rider.locator("[data-ride]");
   await expect(ride).toContainText("Dollymount", SLOW);
   await expect(ride).toContainText("Only you can see it");
@@ -166,11 +170,13 @@ test("a published session is on the leaderboards and the rider's page, until it 
   const cian = await as(CIAN);
   await cian.goto("/riders/orla");
   await cian.getByRole("button", { name: "Sign in" }).click(SLOW);
-  await expect(cian.getByText("No published sessions here")).toBeVisible(SLOW);
+  await expect(cian.getByText("No published activities here")).toBeVisible(
+    SLOW,
+  );
 
   // Its picture to post, over the session it is of.
   await ride.click();
-  await rider.getByRole("button", { name: "Share your session" }).click();
+  await rider.getByRole("button", { name: "Share your activity" }).click();
   const picture = rider.locator("[data-session-picture]");
   await expect(picture).toHaveAttribute("src", /^blob:/, SLOW);
   await rider.keyboard.press("Escape");
@@ -193,7 +199,7 @@ test("a published session is on the leaderboards and the rider's page, until it 
   await expect(open).toContainText("Top speed");
   await expect(open.getByRole("switch")).toHaveCount(0);
   await expect(
-    open.getByRole("button", { name: "Share your session" }),
+    open.getByRole("button", { name: "Share your activity" }),
   ).toHaveCount(0);
   await open.getByRole("button", { name: "Report" }).click();
   await expect(open.getByRole("button", { name: "Reported" })).toBeVisible();
@@ -207,12 +213,14 @@ test("a published session is on the leaderboards and the rider's page, until it 
   await ride.click();
   await rider.getByRole("button", { name: "Delete" }).click();
   await rider
-    .getByRole("dialog", { name: "Delete this session?" })
+    .getByRole("dialog", { name: "Delete this activity?" })
     .getByRole("button", { name: "Delete" })
     .click();
-  await expect(rider.getByText("Your sessions will be here")).toBeVisible();
+  await expect(rider.getByText("Your activities will be here")).toBeVisible();
   await cian.goto("/riders/orla");
-  await expect(cian.getByText("No published sessions here")).toBeVisible(SLOW);
+  await expect(cian.getByText("No published activities here")).toBeVisible(
+    SLOW,
+  );
 });
 
 test("the line is drawn again as more of its ends is hidden", async ({
@@ -220,8 +228,10 @@ test("the line is drawn again as more of its ends is hidden", async ({
 }) => {
   const cian = await as(CIAN);
   await openFile(cian);
-  const chart = cian.getByRole("region", { name: "Your session on the chart" });
-  await cian.getByRole("button", { name: "Save this session" }).click();
+  const chart = cian.getByRole("region", {
+    name: "Your activity on the chart",
+  });
+  await cian.getByRole("button", { name: "Save this activity" }).click();
   await cian.getByRole("button", { name: "1 km" }).click();
   await cian.getByLabel(/Publish it/).check();
   await expect(cian.locator("[data-save]")).toContainText(/line above|nothing/);

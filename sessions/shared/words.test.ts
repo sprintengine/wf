@@ -4,6 +4,7 @@ import {
   bandSpeeds,
   sessionDay,
   sessionFigures,
+  sessionLine,
   timeLeft,
 } from "./words";
 
@@ -31,4 +32,11 @@ it("adds the average speed for the map, and names each colour's speeds", () => {
   expect(figures.at(-1)).toEqual(["Average speed", "10.0", "kn"]);
   expect(allFigures({ km: 0, minutes: 0, topKnots: null })).toHaveLength(2);
   expect(bandSpeeds(21)).toEqual(["0–7", "7–14", "14–21 kn"]);
+});
+
+it("says a session in a line", () => {
+  expect(sessionLine({ minutes: 59, topKnots: 20.44 })).toBe(
+    "59 min, top 20.4 kn",
+  );
+  expect(sessionLine({ minutes: 83, topKnots: null })).toBe("1 h 23 min");
 });

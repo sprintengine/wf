@@ -39,6 +39,13 @@ export const allFigures = (session: Parameters<typeof sessionFigures>[0]) => {
   ];
 };
 
+/** A session in a line: "1 h 23 min, top 20.4 kn". */
+export const sessionLine = ({
+  minutes,
+  topKnots,
+}: Pick<SessionInput, "minutes" | "topKnots">) =>
+  `${length(minutes)} min${topKnots === null ? "" : `, top ${topKnots.toFixed(1)} kn`}`;
+
 /** The speeds each of a track's colours stands for, slowest first: "0–7". */
 export const bandSpeeds = (topKnots: number, bands = 3) =>
   Array.from({ length: bands }, (_, i) => {

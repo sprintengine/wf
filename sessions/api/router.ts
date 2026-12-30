@@ -112,12 +112,12 @@ export function markOf(lines: readonly SharedLine[]): Position {
   return longest.points[longest.points.length >> 1];
 }
 
-function spotNear([lon, lat]: Position): string | null {
-  let best: string | null = null;
+function spotNear([lon, lat]: Position) {
+  let best: { id: string; name: string } | null = null;
   let nearest = SPOT_KM;
-  for (const place of PLACES.values()) {
+  for (const [id, place] of PLACES) {
     const km = kmBetween({ lat, lon }, place);
-    if (km < nearest) [best, nearest] = [place.name, km];
+    if (km < nearest) [best, nearest] = [{ id, name: place.name }, km];
   }
   return best;
 }
@@ -150,19 +150,23 @@ export function createSessionsRouter({
   const view = (
     row: SessionRow,
     reader: { userId: string | null; staff: boolean },
-  ): SharedSession => ({
-    id: row.id,
-    name: row.name,
-    spotName: spotNear(row.at),
-    day: row.day,
-    km: row.km,
-    minutes: row.minutes,
-    topKnots: row.topKnots,
-    at: row.at,
-    until: new Date(row.createdAt.getTime() + KEPT).toISOString(),
-    mine: row.userId === reader.userId,
-    ...(reader.staff ? { flags: row.flags } : {}),
-  });
+  ): SharedSession => {
+    const spot = spotNear(row.at);
+    return {
+      id: row.id,
+      name: row.name,
+      spotId: spot?.id ?? null,
+      spotName: spot?.name ?? null,
+      day: row.day,
+      km: row.km,
+      minutes: row.minutes,
+      topKnots: row.topKnots,
+      at: row.at,
+      until: new Date(row.createdAt.getTime() + KEPT).toISOString(),
+      mine: row.userId === reader.userId,
+      ...(reader.staff ? { flags: row.flags } : {}),
+    };
+  };
 
   const gone = () => fail(404, "not_found", "That session is off the map.");
   const idOf = (c: Context<Env>) => {

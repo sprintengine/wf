@@ -47,8 +47,9 @@ export interface SharedSession extends Omit<SessionInput, "lines"> {
   /** The rider's nickname. */
   name: string;
   /** The nearest riding place, or null with none near. */
+  spotId: string | null;
   spotName: string | null;
-  /** Where its mark stands: a point of its own line. */
+  /** A point of its own line: where it is put with no riding place near. */
   at: Position;
   /** When it goes, ISO. */
   until: string;

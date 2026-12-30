@@ -84,7 +84,9 @@ test("a reported message reaches the staff bell, and removing it shows to everyo
       .getByRole("button", { name: "Delete" })
       .click();
 
-    await expect(message(staff, advert)).toHaveCount(0);
+    await expect(
+      staff.getByRole("dialog", { name: "Delete this message?" }),
+    ).toHaveCount(0);
     for (const page of [aoife, cian]) {
       await page.reload();
       const removed = page.locator("#m-2");

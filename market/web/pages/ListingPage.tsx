@@ -68,7 +68,7 @@ export const listingStyles = tv({
     // ---- the photographs
     // On the soft ground, cut to a card's corner, and never cropped.
     frame: [
-      "relative grid aspect-4/3 place-items-center overflow-hidden",
+      "relative grid aspect-4/3 max-h-180 w-full place-items-center overflow-hidden",
       "rounded-surface bg-sunken text-ink-muted",
     ],
     // With no photo there is nothing to show large: a band that says so, and
@@ -110,6 +110,8 @@ export const listingStyles = tv({
     tight: "flex min-w-0 flex-col gap-1",
     tagRow: "flex flex-wrap items-center gap-x-2 gap-y-1",
     actions: "flex items-center gap-2",
+    // Its flag on the column's edge, its target reaching out past it.
+    report: "-ml-3",
     // What cannot be undone stands apart from what can.
     last: "ml-auto",
     /*
@@ -152,7 +154,13 @@ export const listingStyles = tv({
     form: "grid gap-5",
 
     // ---- the words
-    title: "m-0 font-body text-title font-semibold text-balance text-ink",
+    title:
+      "m-0 min-w-0 font-body text-big-sm text-balance wrap-anywhere text-ink wide:text-big",
+    // In the ad on a phone, where the head has no room to say it.
+    whereToo: "wide:hidden",
+    // Beside the name where there is room for both, as a spot's county is.
+    where:
+      "ml-2 hidden self-end pb-1 font-body text-prose whitespace-nowrap text-ink-muted wide:inline",
     meta: "m-0 font-body text-body text-ink-muted",
     quiet: "m-0 text-body text-ink-muted",
     muted: "m-0 text-ink-muted",
@@ -221,7 +229,12 @@ export default function ListingPage({ id }: { id: string }) {
 
   return (
     <>
-      <BackLink />
+      <BackLink>
+        <h1 className={styles.title()} id="listing-title">
+          {listing.title}
+        </h1>
+        <span className={styles.where()}>{where}</span>
+      </BackLink>
       <article className={styles.detail()}>
         <div className={styles.gallery()}>
           <Gallery listing={listing} />
@@ -488,9 +501,6 @@ export function Aside({
               </Tag>
             </div>
           )}
-          <h1 className={styles.title()} id="listing-title">
-            {listing.title}
-          </h1>
           <div className={styles.tight()}>
             <p className={styles.bare()}>
               <Price
@@ -500,7 +510,8 @@ export function Aside({
               />
             </p>
             <p className={styles.meta()}>
-              {where} · Listed {relativeAge(listing.createdAt)}
+              <span className={styles.whereToo()}>{where} · </span>Listed{" "}
+              {relativeAge(listing.createdAt)}
             </p>
           </div>
         </div>
@@ -680,6 +691,7 @@ export function Aside({
           <Button
             variant="quiet"
             size="sm"
+            className={styles.report()}
             onClick={() =>
               gated(auth, async () => {
                 setReporting(true);

@@ -23,9 +23,11 @@ import {
 } from "../../shared/types";
 
 const DAY = 24 * 60 * 60 * 1000;
+// The lengths a member's profile in the community offers.
 const SPANS = [
+  { days: 1, label: "A day" },
   { days: 7, label: "A week" },
-  { days: 30, label: "A month" },
+  { days: 30, label: "30 days" },
   { days: 365, label: "A year" },
 ];
 
@@ -273,10 +275,10 @@ function SuspendDialog({
   onClose,
   onConfirm,
 }: AskProps<number> & { name: string }) {
-  const [days, setDays] = useState(SPANS[0].days);
+  const [days, setDays] = useState(SPANS[1].days);
   const id = useId();
   useEffect(() => {
-    if (open) setDays(SPANS[0].days);
+    if (open) setDays(SPANS[1].days);
   }, [open]);
   return (
     <Dialog

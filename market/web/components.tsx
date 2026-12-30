@@ -530,7 +530,7 @@ export const listingCardStyles = tv({
     where:
       "flex min-w-0 items-baseline justify-between gap-2 text-body text-ink-muted",
     place: "min-w-0",
-    meta: "mt-auto flex min-w-0 items-center justify-between gap-2 text-body text-ink-muted",
+    meta: "flex min-w-0 items-center justify-between gap-2 text-body text-ink-muted",
     seller: "flex shrink-0 items-center gap-1",
     hidden: "sr-only",
     // The three lines of a placeholder, as long as what they stand for.
@@ -807,8 +807,10 @@ export const sharedStyles = tv({
     meta: "m-0 font-body text-body text-ink-muted",
     /** A page's head: the way back, the heading and what stands under it. */
     head: "flex min-w-0 flex-col gap-2",
-    /** The way back, on a line of its own. */
-    back: "flex",
+    /** The way back and the page's name on one line, as a spot's page has them. */
+    lead: "flex min-w-0 items-center gap-1",
+    /** Its glyph on the page's left edge, its round target reaching past it. */
+    back: "-ml-2.5 shrink-0 pointer-coarse:-ml-3",
   },
   variants: {
     /** A long form's way out, kept in reach at the foot of the screen. */
@@ -904,19 +906,33 @@ export function LoadError({
  * The way back to the classifieds, on a line of its own over the page's head,
  * with the arrow that a spot's page draws beside its name.
  */
+/** The way back, an arrow before the page's name, and the name with it. */
 export function BackLink({
   to = paths.browse(),
-  children = "All listings",
+  label = "All listings",
+  children,
 }: {
   to?: string;
+  /** Where it goes, for a screen reader and a pointer that rests on it. */
+  label?: string;
   children?: ReactNode;
 }) {
+  const styles = sharedStyles();
   return (
-    <div className={sharedStyles().back()}>
-      <Link to={to} className={buttonStyles({ variant: "link", size: "sm" })}>
-        <ArrowLeft size={16} strokeWidth={1.75} aria-hidden="true" />
-        {children}
+    <div className={styles.lead()}>
+      <Link
+        to={to}
+        aria-label={label}
+        title={label}
+        className={buttonStyles({
+          variant: "quiet",
+          icon: true,
+          className: styles.back(),
+        })}
+      >
+        <ArrowLeft size={20} strokeWidth={1.75} aria-hidden="true" />
       </Link>
+      {children}
     </div>
   );
 }

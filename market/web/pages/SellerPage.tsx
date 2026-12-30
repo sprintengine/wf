@@ -103,24 +103,25 @@ export default function SellerPage({ id }: { id: string }) {
 
   return (
     <>
-      <BackLink />
       <section className={styles.head()} aria-labelledby="seller-name">
         <div className={styles.column()}>
-          <div className={styles.who()}>
-            <Avatar name={seller.displayName} large />
-            <div className={styles.name()}>
-              <Heading level="page" id="seller-name">
-                {seller.displayName}
-              </Heading>
-              {/* The rating stands under the name. How many are live, sold
+          <BackLink>
+            <div className={styles.who()}>
+              <Avatar name={seller.displayName} large />
+              <div className={styles.name()}>
+                <Heading level="page" id="seller-name">
+                  {seller.displayName}
+                </Heading>
+                {/* The rating stands under the name. How many are live, sold
                   and reviewed is in the tabs below. */}
-              <SellerRating seller={seller} size={12} />
-              <p className={styles.about()}>
-                Seller since {since}
-                {seller.county ? ` · Co. ${seller.county}` : ""}
-              </p>
+                <SellerRating seller={seller} size={12} />
+                <p className={styles.about()}>
+                  Seller since {since}
+                  {seller.county ? ` · Co. ${seller.county}` : ""}
+                </p>
+              </div>
             </div>
-          </div>
+          </BackLink>
           {seller.bio && <p className={styles.bio()}>{seller.bio}</p>}
         </div>
         <div className={styles.breakdown()}>

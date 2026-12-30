@@ -36,7 +36,13 @@ market/
   you publish a listing.
 - **Contact reveal**: signed-in buyers ask for the seller's details on a
   listing. That is recorded as an enquiry, which the seller sees as a count on
-  each listing.
+  each listing. A member can ask 30 sellers a day.
+- **Reports**: any member can report a listing, five a day. The site's team
+  settles them under **Your account → Reports**: take the listing down with a
+  reason its seller reads, leave it up, or suspend the seller. A listing taken
+  down cannot be edited or relisted, and a suspended seller's listings are
+  hidden until the suspension ends. Staff are made by hand in the database
+  (`update users set role = 'staff' where handle = '…'`); no route grants it.
 - **Ratings and reviews**: a buyer who revealed a seller's contact can leave a
   1–5 star review with a comment, once per listing, editable later. Sellers
   cannot review themselves.
@@ -164,6 +170,11 @@ All routes are under `/api/market`. Authenticated routes take
 | GET     | `/sellers/:id`                                                                | optional   | public seller page with stats, listings, reviews            |
 | GET     | `/me`                                                                         | required   | profile, own listings, saved, enquiry counts, reviews given |
 | PUT     | `/me`                                                                         | required   | the same handler as the site's `PUT /api/me`                |
+| POST    | `/listings/:id/report`                                                        | required   | `{ reason, note? }`                                         |
+| GET     | `/reports`                                                                    | staff      | listings with open reports                                  |
+| POST    | `/listings/:id/takedown`                                                      | staff      | `{ reason }`, removed for good                              |
+| POST    | `/listings/:id/dismiss-reports`                                               | staff      | close the reports, leave it up                              |
+| PUT     | `/sellers/:id/suspend`                                                        | staff      | `{ until }`, or null to lift it                             |
 | POST    | `/uploads`                                                                    | required   | `{ contentType, byteLength }` → presigned PUT               |
 | PUT/GET | `/uploads/*`                                                                  | signed URL | local storage driver only                                   |
 
@@ -197,8 +208,10 @@ Photo flow: the browser resizes, calls `POST /uploads`, `PUT`s the bytes to
 the returned URL, then includes `{ key, width, height }` in the listing. The
 API only accepts keys it issued to that user (`market/<userId>/…`). Photos
 dropped from a listing, or belonging to a removed listing, are deleted from
-storage. Abandoned uploads that never reach a listing are not yet swept; a
-lifecycle rule on the bucket prefix is the cheap fix.
+storage. The bucket's link is signed for the declared type and size and takes
+nothing else. Abandoned uploads that never reach a listing are not yet swept.
+Do not put an expiry rule on the bucket for it: live photos share the prefix,
+so the rule would delete them too.
 
 ## Data model
 
@@ -214,6 +227,8 @@ exception is `users`, which belongs to the whole site.
 - `market_saved` – a member's saved listings.
 - `market_contact_reveals` – who asked for whose contact on which listing.
 - `market_reviews` – one per (reviewer, listing); `seller_id <> reviewer_id`.
+- `market_reports` – who reported which listing and why; open until settled.
+- `market_mod_log` – every takedown, dismissal and suspension by the team.
 - `market_seller_stats` – a view: live/sold/total counts, mean rating, count.
 - `market_migrations` – what has been applied.
 
@@ -235,10 +250,8 @@ colours mean, the ceilings) are in
 ## Not yet built
 
 - In-app messaging. Contact is by phone, WhatsApp or email, DoneDeal-style.
-- Moderation and reporting. Sellers can remove their own listings; there is no
-  admin role, report button, or word filter.
-- Rate limiting and abuse controls beyond the per-seller listing cap and body
-  size limits. Put the API behind Railway's or a CDN's rate limiting.
-- Email notifications (new enquiry, new review).
-- Navigation from the map to `/market`. The route works; the link is the
-  map's call.
+- Limits on visitors who are not signed in. Members are limited
+  (`api/src/limits.ts`); put the API behind Railway's or a CDN's rate limiting
+  for the rest.
+- Email notifications (new enquiry, new review, new report). The team finds
+  reports by opening the Reports tab.

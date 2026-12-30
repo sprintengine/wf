@@ -1,5 +1,6 @@
 import type { Browser, Page } from "@playwright/test";
 import { BUYER, SELLER, expect, test } from "./fixtures";
+import { STAFF } from "../community/people";
 
 /**
  * The marketplace in the site's style, as a reader meets it: the classifieds
@@ -192,6 +193,74 @@ for (const phone of [true, false]) {
     await page.context().close();
   });
 }
+
+for (const phone of [true, false])
+  test(`a reported listing is taken down on ${phone ? "a phone" : "a laptop"}`, async ({
+    browser,
+    baseURL,
+    request,
+  }) => {
+    // Another seller's, and gone again by the end, so no other spec counts it.
+    const crook = { Authorization: "Bearer dev:rory" };
+    await request.put("/api/market/me", {
+      headers: crook,
+      data: { displayName: "Rory", contactEmail: "rory@example.com" },
+    });
+    const title = "Brand new wing, half price";
+    const made = await request.post("/api/market/listings", {
+      headers: crook,
+      data: {
+        title,
+        description: "Pay by bank transfer first and I will post it to you.",
+        category: "wing",
+        condition: "new",
+        priceCents: 20000,
+        currency: "EUR",
+        county: "Dublin",
+        photos: [],
+      },
+    });
+    const { id } = await made.json();
+
+    const buyer = await open(browser, baseURL, BUYER, phone);
+    await buyer.goto(`/market/listing/${id}`);
+    await buyer.getByRole("button", { name: "Report this listing" }).click();
+    await fits(buyer);
+    await buyer.getByLabel("Anything to add?").fill("Wants a transfer first");
+    await buyer.getByRole("button", { name: "Send report" }).click();
+    await expect(
+      buyer.getByRole("heading", { name: "Thanks, that has been sent" }),
+    ).toBeVisible();
+    await buyer.goto("/market/me/reports");
+    await expect(buyer.getByRole("tab", { name: "Profile" })).toBeVisible();
+    await expect(buyer.getByRole("tab", { name: "Reports" })).toHaveCount(0);
+
+    const staff = await open(browser, baseURL, STAFF, phone);
+    await staff.goto("/market/me/reports");
+    const row = staff
+      .getByRole("list", { name: "Reported listings" })
+      .getByRole("listitem")
+      .filter({ hasText: title });
+    await expect(row.first()).toContainText("Wants a transfer first");
+    await fits(staff);
+    await row.first().getByRole("button", { name: "Take down" }).click();
+    const dialog = staff.getByRole("dialog");
+    await dialog.getByLabel("Why?").fill("It asks for money up front");
+    await dialog.getByRole("button", { name: "Take down" }).click();
+    await expect(row).toHaveCount(0);
+
+    await buyer.goto(`/market/listing/${id}`);
+    await expect(
+      buyer.getByRole("heading", { name: "This listing has gone" }),
+    ).toBeVisible();
+    const seller = await open(browser, baseURL, "rory", phone);
+    await seller.goto("/market/me");
+    await expect(
+      seller.getByText("It asks for money up front").first(),
+    ).toBeVisible();
+    await fits(seller);
+    for (const page of [buyer, staff, seller]) await page.context().close();
+  });
 
 test("a URL that is not a page says so, and the way back", async ({ page }) => {
   await page.goto("/market/no-such-page");

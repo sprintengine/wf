@@ -41,6 +41,7 @@ import { browseStyles } from "./pages/BrowsePage";
 import { gated, listingStyles } from "./pages/ListingPage";
 import { meStyles } from "./pages/MePage";
 import { profileFormStyles } from "./pages/ProfileForm";
+import { reportsStyles } from "./pages/ReportsTab";
 import { sellerStyles } from "./pages/SellerPage";
 import { sellStyles } from "./pages/SellPage";
 
@@ -86,6 +87,7 @@ const CONVERTED = [
   "pages/ListingPage.tsx",
   "pages/MePage.tsx",
   "pages/ProfileForm.tsx",
+  "pages/ReportsTab.tsx",
   "pages/SellerPage.tsx",
   "pages/SellPage.tsx",
 ];
@@ -99,6 +101,7 @@ const RECIPES = {
   meStyles,
   profileFormStyles,
   ratingStyles,
+  reportsStyles,
   sellerStyles,
   sellStyles,
   sharedStyles,

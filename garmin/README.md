@@ -6,11 +6,11 @@ you.
 
 ## A ride
 
-The app opens on "Press start to ride". During a ride it shows your speed in
-knots, your jibes, the distance and the time, and it buzzes twice for each
-jibe. Start pauses the ride and asks whether to go on, save it or discard it.
-No other button does anything, and neither does the screen, because water
-presses it.
+The app opens on "Press start to ride". During a ride it shows your speed and
+your top speed in knots, your jibes, the time and the distance, and it buzzes
+twice for each jibe. Start pauses the ride and asks whether to go on, save it or
+discard it. No other button does anything, and neither does the screen, because
+water presses it.
 
 A saved ride goes two ways:
 

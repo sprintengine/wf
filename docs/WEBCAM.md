@@ -34,6 +34,14 @@ forecast says only how strong the hour's gusts are.
 
 The light on the waves is worked out from their slope: the photo's sky reflected
 where they lean away, the water's own colour where they lean towards the camera.
+The wind's waves are a full spectrum, not a handful of sine waves. `ocean.ts`
+sums two square tiles of sea, about 65,000 waves in each, with a fast Fourier
+transform on the graphics card every frame. Each wave's height comes from the
+forecast wind sea (its height, its period and the way it runs), each travels at
+the speed its length and the depth give it, and the crests are drawn sharper than
+the troughs. Both beaches use it: on the lagoon it is all of the sea, on the open
+beach it is the chop that rides on the swell.
+
 Two small textures from the photo add what is too fine to simulate, `far.png` on
 the lagoon beyond 30 metres and `chop.jpg` on the open sea. Both fade out as the
 wind drops. With no wind there are no wind waves either: the lagoon lies still,

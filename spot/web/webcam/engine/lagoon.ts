@@ -21,12 +21,11 @@ import {
   passes,
   rad,
   sunAt,
-  tiles,
-  waves,
-  type Ripples,
+  windSea,
   type Scene,
   type SceneOptions,
 } from "./sea";
+import { ocean, spectrum } from "./ocean";
 
 // Everything that never changes for a place.
 const SPOT = {
@@ -87,7 +86,7 @@ uniform vec2 uFan; uniform vec2 uReach; out vec2 vP; out float vD; out float vH;
 void main(){
   float r = uReach.x * pow(uReach.y / uReach.x, position.x), a = mix(-uFan.x, uFan.x, position.y);
   vec2 p = r * vec2(sin(a), cos(a)); float lod = log2(max(1.0, r * 0.012 / uTile.x * 512.0));
-  float gu = gusts(p), h = (textureLod(uA, p / uTile.x, lod).r * 0.74 + textureLod(uA, (R2 * p) / (uTile.x * 1.37) + 0.31, lod).r * 0.74 * 1.17) * mix(0.75, 1.2, clamp(gu - 0.5, 0.0, 1.0)) * mix(uNear, 1.0, clamp(r / 350.0, 0.0, 1.0));   // waves are still small near a shore the wind blows off
+  float gu = gusts(p), h = (textureLod(uA, p / uTile.x, lod).r * 1.15 + textureLod(uA, (R2 * p) / (uTile.x * 1.37) + 0.31, lod).r * 0.75) * mix(0.75, 1.2, clamp(gu - 0.5, 0.0, 1.0)) * mix(uNear, 1.0, clamp(r / 350.0, 0.0, 1.0));   // waves are still small near a shore the wind blows off
   vP = p; vD = r; vH = h; gl_Position = projectionMatrix * viewMatrix * vec4(p.x, h, -p.y, 1.0);
 }`;
 const WATER_F = /* glsl */ `
@@ -98,8 +97,8 @@ void main(){
   vec2 q = p + (a.yz + transpose(R2) * b.yz) * 0.16;           // ripples ride on the bigger waves and bunch up on their fronts
   vec4 c = texture(uB, q / uTile.y), d = texture(uB, (R2 * q) / (uTile.y * 1.29) + 0.17);
   float rip = 0.40 + 1.0 * n2(p * 0.19 - uWind * uTime * 0.05) + 0.5 * clamp(vH / max(uHs, 0.05), -0.5, 0.8);
-  vec2 s = (a.yz * 0.66 + (transpose(R2) * b.yz) * 0.66 * 0.85 + (c.yz * 0.72 + (transpose(R2) * d.yz) * 0.72 * 0.9) * rip) * am;
-  s *= mix(1.0, 0.58, smoothstep(25.0, 160.0, vD));
+  vec2 s = (a.yz * 1.25 + (transpose(R2) * b.yz) * 0.80 + (c.yz * 1.5 + (transpose(R2) * d.yz) * 1.2) * rip) * am;
+  s *= mix(1.0, 0.40, smoothstep(12.0, 110.0, vD));
   // what the distance blurs away is still there as roughness
   float far = smoothstep(18.0, 150.0, vD), sig = sqrt(uMss) * am;
   vec2 toEye = normalize(V.xz);                       // faces that lean to the eye fill most of a low view
@@ -107,15 +106,17 @@ void main(){
   vec3 N = normalize(vec3(-s.x, 1.0, -s.y)); float nv = dot(N, V);
   float ruffled = clamp(sqrt(uMss) / 0.05, 0.0, 1.0), least = mix(0.002, 0.05, ruffled);       // still water is a mirror, down to the far shore
   if (nv < 0.8 * least) { N = normalize(N + V * (least - nv)); nv = least; }
-  float sg = sig * mix(0.40, 0.62, far), F = 0.02 + 0.98 * pow(1.0 - nv, 5.0 * exp(-2.69 * sg)) / (1.0 + 22.7 * pow(sg, 1.5));   // on rough water: Bruneton and others (2010)
+  float sg = sig * mix(0.95, 1.05, far), F = 0.02 + 0.98 * pow(1.0 - nv, 5.0 * exp(-2.69 * sg)) / (1.0 + 22.7 * pow(sg, 1.5));   // on rough water: Bruneton and others (2010)
   vec3 R = reflect(-V, N); float up = max(R.y, 0.0) + 0.004, hz = max(length(R.xz), 0.15);
   float fwd = max(R.z, 0.25); vec2 t = vec2(clamp(R.x / fwd, -1.3, 1.3), 0.05 * ruffled + 0.35 * sg + up / hz);
   vec3 sky = back(vec2(t.x, min(t.y, 0.44)), mix(3.0, 5.0, far));
   sky *= mix(vec3(1.0), mix(vec3(0.62, 0.72, 0.86), vec3(0.85), uGrey), smoothstep(0.30, 1.3, t.y));      // above the picture the sky goes on, deeper
-  sky *= mix(vec3(1.02, 1.12, 1.24), vec3(1.38, 1.40, 1.42), uGrey);
+  sky *= mix(vec3(1.08, 1.13, 1.15), vec3(1.38, 1.40, 1.42), uGrey);
   float lit = 0.5 + 0.5 * clamp(dot(N, normalize(uSun + vec3(0.0, 0.5, 0.0))), 0.0, 1.0);
-  vec3 body = mix(vec3(0.040, 0.050, 0.036), vec3(0.120, 0.122, 0.072), clamp(0.5 + vH / max(uHs, 0.05), 0.0, 1.0)) * uLight * lit;
-  vec3 col = mix(body, sky, F);
+  vec3 body = mix(vec3(0.030, 0.042, 0.034), vec3(0.105, 0.118, 0.080), clamp(0.5 + vH / max(uHs, 0.05), 0.0, 1.0)) * uLight * lit;
+  // a rough face is seen as all its small faces together: brighter as a whole when it leans back, darker when it stands up to the eye
+  float lean = dot(a.yz + 0.6 * (transpose(R2) * b.yz), toEye) * am;
+  vec3 col = mix(body, sky * 1.42, F) * exp(clamp(lean * 1.5, -0.45, 0.40) * (1.0 - 0.6 * far));
   // the sun, broken up on every ripple
   vec3 Hf = normalize(V + uSun); float al = 0.010 + uMss * mix(0.25, 0.9, far), nh = max(dot(N, Hf), 0.0), t2 = (1.0 - nh * nh) / max(nh * nh, 0.01);
   col += uSunCol * min(exp(-t2 / al) / (al * 12.6) * 0.07 / max(nv, 0.08), 3.0) * (1.0 - uGrey);
@@ -210,7 +211,7 @@ export async function lagoon({
   });
   renderer.autoClear = false;
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
-  const water = tiles(renderer),
+  const water = ocean(renderer),
     pass = passes(renderer),
     val = <T>(value: T) => ({ value });
   const U = {
@@ -331,7 +332,6 @@ export async function lagoon({
       depthWrite: false,
     });
   let pic: THREE.WebGLRenderTarget | null = null,
-    sea: Ripples,
     ready = false,
     T = 40,
     first = true;
@@ -365,11 +365,19 @@ export async function lagoon({
     ready = true;
     const F = around(SPOT.fetch, c.from),
       blow = mix(c.wind, c.gust, 0.25);
-    sea = waves(blow, F, rad(c.from + 180 - SPOT.yaw), SPOT.depth);
+    const raised = windSea(blow, F),
+      sea = spectrum({
+        h: raised.h,
+        t: raised.t,
+        to: rad(c.from + 180 - SPOT.yaw),
+        depth: SPOT.depth,
+        wind: blow,
+      });
+    water.set(sea);
     U.uNear.value = clamp(Math.sqrt(around(SPOT.near, c.from) / F), 0.3, 1);
     const to = rad(c.from + 180 - SPOT.yaw);
     U.uWind.value.set(Math.sin(to), Math.cos(to));
-    U.uTile.value.set(sea.LA, sea.LB, 0, 0);
+    U.uTile.value.set(sea.A.length, sea.B.length, 0, 0);
     U.uMss.value = sea.mss;
     U.uHs.value = sea.h;
     U.uU.value = c.wind;
@@ -415,7 +423,7 @@ export async function lagoon({
     T += dt;
     U.uTime.value = T;
     P.uT.value = T;
-    water.draw(sea, T, pass);
+    water.draw(T, pass);
     cam.position.set(0, U.uEye.value.y, 0);
     cam.updateMatrixWorld();
     renderer.setRenderTarget(pic);

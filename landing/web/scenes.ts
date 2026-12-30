@@ -516,18 +516,19 @@ function webcam(root: HTMLElement) {
 
 /**
  * The events slide out of their spot, once, when most of the map is in view.
- * The moving picture ends on the still one, which a reader who asked for less
+ * The moving picture ends on the one in the page, which a reader who asked for less
  * motion is left with.
  */
 function events(root: HTMLElement) {
   const map = root.querySelector<HTMLImageElement>('[data-scene="events"]');
   if (!map || matchMedia("(prefers-reduced-motion: reduce)").matches)
     return { end() {} };
+  map.src = shot("community-events-closed");
   const watch = new IntersectionObserver(
     ([entry]) => {
       if (!entry.isIntersecting) return;
       watch.disconnect();
-      map.src = map.dataset.moving!;
+      map.src = shot("community-events-open");
     },
     { threshold: 0.6 },
   );

@@ -587,6 +587,8 @@ if (ONLY.includes("community")) {
       await page.mouse.wheel(0, -300);
       await page.waitForTimeout(500);
     }
+    // Off the map: over a spot, the pointer would slide its list out.
+    await page.mouse.move(20, 640);
     await page.waitForTimeout(6000);
     const stack = page.locator('.stack[data-stack="spot:dollymount"]');
     const frames = mkdtempSync(join(tmpdir(), "events-"));
@@ -596,7 +598,12 @@ if (ONLY.includes("community")) {
       await page.screenshot({ path });
       shots.push([path, ms]);
     };
+    await save(page, "community-events-closed");
     await shoot(900);
+    // Nothing on the page moves by itself from here on.
+    const motion = await context.newCDPSession(page);
+    await motion.send("Animation.enable");
+    await motion.send("Animation.setPlaybackRate", { playbackRate: 0 });
     await stack.locator(".stack-press").tap();
     // Held, and drawn at each moment of its opening.
     const at = (ms) =>
@@ -612,13 +619,14 @@ if (ONLY.includes("community")) {
         return all.length;
       }, ms);
     for (let ms = 0; ms <= 680; ms += 40) {
-      await at(ms);
+      if (!(await at(ms)) && !ms) throw new Error("The list did not slide out");
       await shoot(40);
     }
     await page.evaluate(() => {
       for (const one of document.getAnimations())
         if (one instanceof CSSTransition) one.finish();
     });
+    await motion.send("Animation.setPlaybackRate", { playbackRate: 1 });
     await page.waitForTimeout(300);
     await shoot(1000);
     await save(page, "community-events");

@@ -89,6 +89,8 @@ export interface Measured {
   /** Those under the 44px the brand asks for on a finger. */
   smallTargets: number;
   targets: number;
+  /** What sticks out past the side of the window, where the page scrolls sideways. */
+  outside: string[];
   /** Words cut off by their own box, with or without three dots. */
   cut: string[];
   /** Pressable things, and words, with something else drawn over their middle. */
@@ -259,6 +261,22 @@ const measure = (page: Page): Promise<Measured> =>
         .replace(/\s+/g, " ")
         .trim()
         .slice(0, 60);
+    const outside =
+      document.documentElement.scrollWidth <= width
+        ? []
+        : [...document.querySelectorAll("body *")]
+            .filter((el) => {
+              const box = el.getBoundingClientRect();
+              if (box.width < 2 || box.right <= width + 1) return false;
+              for (let up = el.parentElement; up; up = up.parentElement)
+                if (
+                  up !== document.body &&
+                  getComputedStyle(up).overflowX !== "visible"
+                )
+                  return false;
+              return el.checkVisibility();
+            })
+            .map((el) => `${el.tagName.toLowerCase()} ${words(el)}`);
     const cut: string[] = [];
     const covered: string[] = [];
     for (const el of document.querySelectorAll<HTMLElement>("body *")) {
@@ -338,6 +356,7 @@ const measure = (page: Page): Promise<Measured> =>
         ),
       smallTargets: under(44).length,
       targets: targets.length,
+      outside: [...new Set(outside)].slice(0, 12),
       cut: [...new Set(cut)].slice(0, 12),
       covered: [...new Set(covered)].slice(0, 12),
     };

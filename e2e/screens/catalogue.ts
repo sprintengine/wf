@@ -775,6 +775,9 @@ const SPOT: Screen[] = [
           )
           .toBe(1200);
       await drawn();
+      await snap("today");
+      await page.getByRole("button", { name: "The spot" }).click();
+      await drawn();
       await snap("the-spot");
       await page.keyboard.press("Escape");
       await page.locator("[data-day-card]").nth(1).click();
@@ -939,7 +942,7 @@ const OTHER: Screen[] = [
         page.getByRole("region", { name: "Your session on the chart" }),
       ).toHaveAttribute("data-drawn", "", SLOW);
       await snap("session");
-      await page.getByRole("button", { name: "Share a picture" }).click();
+      await page.getByRole("button", { name: "Share your session" }).click();
       await expect(page.locator("[data-session-picture]")).toBeVisible(SLOW);
       await snap("picture");
     },

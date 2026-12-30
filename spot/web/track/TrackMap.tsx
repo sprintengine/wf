@@ -23,6 +23,12 @@ import { THEME_EVENT } from "../../../shared/web/theme";
 import { tv } from "../../../ui/tv";
 import { speedLines, type Session } from "./track";
 
+/**
+ * In this chunk, which is there before it is asked for. In one of its own, the
+ * build puts the map library's stylesheet after map.css, and the map loses its marks.
+ */
+export { pictureChart } from "./pictureChart";
+
 const styles = tv({
   base: "min-h-0 flex-1 overflow-hidden rounded-surface",
 });

@@ -301,7 +301,7 @@ function KeepButton({ id, name }: { id: string; name: string }) {
   );
 }
 
-/** The spot, or the day of it that the page is on. */
+/** The day the page is on, today's to begin with, or the spot and its week. */
 function ShareSpot({
   spot,
   day,
@@ -331,7 +331,6 @@ function ShareSpot({
           picture: spotPicture(spot.id),
         },
       ]}
-      first={day === null ? 1 : 0}
     />
   );
 }

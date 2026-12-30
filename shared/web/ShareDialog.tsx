@@ -39,29 +39,24 @@ export function ShareDialog({
   open,
   title,
   things,
-  first = 0,
   onClose,
 }: {
   open: boolean;
   title: string;
-  /** What can be shared from here: one, or a choice of a few. */
+  /** What can be shared from here: one, or a choice of a few, opening on the first. */
   things: readonly Shareable[];
-  /** The one chosen as it opens. */
-  first?: number;
   onClose: () => void;
 }) {
   const s = styles();
-  const [at, setAt] = useState(first);
+  const [at, setAt] = useState(0);
   const [copied, setCopied] = useState(false);
   const [failed, setFailed] = useState(false);
   const [missing, setMissing] = useState<string | null>(null);
   useEffect(() => {
     if (!open) return;
-    setAt(first);
+    setAt(0);
     setCopied(false);
     setFailed(false);
-    // As it opens: what changes under it does not move the choice.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
   useEffect(() => {
     if (!copied) return;
@@ -154,13 +149,12 @@ export function ShareButton({
   size,
   variant,
   things,
-  first,
 }: {
   /** What it shares, for a screen reader: "Brandon Bay". */
   what: string;
   heading: string;
 } & Pick<ButtonProps, "size" | "variant"> &
-  Pick<Parameters<typeof ShareDialog>[0], "things" | "first">) {
+  Pick<Parameters<typeof ShareDialog>[0], "things">) {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -184,7 +178,6 @@ export function ShareButton({
         open={open}
         title={heading}
         things={things}
-        first={first}
         onClose={() => setOpen(false)}
       />
     </>

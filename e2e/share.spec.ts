@@ -20,8 +20,12 @@ test("a spot and a day at it are shared by a link", async ({
   const dialog = page.getByRole("dialog", { name: "Share Brandon Bay" });
   const choice = dialog.getByRole("group", { name: "What to share" });
 
-  // On now, it is the spot; the picture is there.
+  // It opens on the day the page is on, today's; the spot is beside it.
   await open.click();
+  const day = choice.getByRole("button").first();
+  await expect(day).toHaveAttribute("aria-pressed", "true");
+  const today = await day.textContent();
+  await choice.getByRole("button", { name: "The spot" }).click();
   await expect(
     choice.getByRole("button", { name: "The spot" }),
   ).toHaveAttribute("aria-pressed", "true");
@@ -38,8 +42,8 @@ test("a spot and a day at it are shared by a link", async ({
   // On another day, it is that day.
   await page.locator("[data-day-card]").nth(1).click();
   await open.click();
-  const day = choice.getByRole("button").first();
   await expect(day).toHaveAttribute("aria-pressed", "true");
+  await expect(day).not.toHaveText(today!);
   const said = (await day.textContent())!;
   await dialog.getByRole("button", { name: "Copy link" }).click();
   await expect(dialog.getByText("Link copied")).toBeVisible();
@@ -68,7 +72,7 @@ test("the device's own share sheet is given the link", async ({ page }) => {
   await expect(dialog).toBeHidden();
   await expect(page.locator("html")).toHaveAttribute(
     "data-shared",
-    /\/spot\/brandon$/,
+    /\/spot\/brandon\?day=\d{4}-\d\d-\d\d$/,
   );
 });
 

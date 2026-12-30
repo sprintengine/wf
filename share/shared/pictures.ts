@@ -333,9 +333,20 @@ function track(
     c.stroke(line.points.map(at), 6, BANDS[line.band] ?? INK.ink);
 }
 
+/** Where a session's picture has its track, from here to the right edge. */
+export const TRACK_LEFT = 560;
+
+/** The track is on a plain panel, for a chart to be laid over where there is one. */
 export function drawSession(session: SessionPicture): Canvas {
   const c = new Canvas(PICTURE.width, PICTURE.height, INK.ground);
-  c.box(560, 0, PICTURE.width - 560, PICTURE.height, 0, INK.sunken);
+  c.box(
+    TRACK_LEFT,
+    0,
+    PICTURE.width - TRACK_LEFT,
+    PICTURE.height,
+    0,
+    INK.sunken,
+  );
   track(c, session.lines, { x: 616, y: 56, w: 528, h: 518 });
   const wide = 560 - 2 * EDGE + 24;
   const name = drawable(session.name);

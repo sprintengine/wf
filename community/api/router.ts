@@ -5,10 +5,8 @@
  * file per kind of thing a caller does.
  */
 import { Hono } from "hono";
-import { memoryHub } from "./hub.js";
 import { createLimiter } from "./limits.js";
 import type { CommunityDeps, Env } from "./handlers/context.js";
-import { eventRoutes } from "./handlers/events.js";
 import { followRoutes } from "./handlers/follow.js";
 import { moderationRoutes } from "./handlers/moderation.js";
 import { notificationRoutes } from "./handlers/notifications.js";
@@ -23,18 +21,16 @@ export type { CommunityDeps };
 export function createCommunityRouter(deps: CommunityDeps) {
   const r = new Hono<Env>();
   r.use("*", blockSuspended(deps.people.users));
-  const live = {
+  const limited = {
     ...deps,
-    hub: deps.hub ?? memoryHub(),
     limiter: deps.limiter ?? createLimiter(deps.now),
   };
   readRoutes(r, deps);
-  writeRoutes(r, live);
-  reportRoutes(r, live);
-  moderationRoutes(r, live);
+  writeRoutes(r, limited);
+  reportRoutes(r, limited);
+  moderationRoutes(r, limited);
   followRoutes(r, deps);
   notificationRoutes(r, deps);
   uploadRoutes(r, deps);
-  eventRoutes(r, live);
   return r;
 }

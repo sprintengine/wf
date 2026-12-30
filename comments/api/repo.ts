@@ -1,7 +1,6 @@
 /**
- * The persistence seam for spot comments: `repo-pg.ts` on Postgres,
- * `repo-memory.ts` on a plain map for tests and for running the API with no
- * database. A removed comment stays in the table and is never read back.
+ * The persistence seam for spot comments: `repo-sqlite.ts` on the site's
+ * database, `repo-memory.ts` on a plain map for tests. A removed comment stays in the table and is never read back.
  */
 export interface CommentRow {
   id: string;

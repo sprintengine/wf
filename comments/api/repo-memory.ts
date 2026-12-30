@@ -1,4 +1,4 @@
-/** A CommentsRepo on a plain map, with the Postgres one's semantics. */
+/** A CommentsRepo on a plain map, with the SQLite one's semantics. */
 import type { MemoryUsersRepo } from "../../site/api/repo-memory.js";
 import type { CommentRow, CommentsRepo, NewComment } from "./repo.js";
 

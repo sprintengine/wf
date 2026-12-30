@@ -49,7 +49,7 @@ describe("CommunityApi", () => {
     expect(fetched.mock.calls[0][1]?.headers).toEqual({});
   });
 
-  it("the thread page's reads: the view, a page by seq either way, the stream's address", async () => {
+  it("the thread page's reads: the view, a page by seq either way", async () => {
     const api = new CommunityApi(async () => null);
     const fetched = answering(200, "{}");
     const id = "t000000000000001";
@@ -66,7 +66,6 @@ describe("CommunityApi", () => {
       `/api/community/threads/${id}/messages?before=40`,
       `/api/community/threads/${id}/messages?around=25`,
     ]);
-    expect(api.eventsUrl(id)).toBe(`/api/community/threads/${id}/events`);
   });
 
   it("the thread page's writes, each to its route with its body", async () => {

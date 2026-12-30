@@ -2,11 +2,10 @@
  * Configuration, read once from the environment and validated up front so a
  * misconfigured service fails at boot rather than on the first request.
  */
+import { createHmac } from "node:crypto";
 import { isPriced } from "../../../companion/api/budget.js";
 
 export type AuthMode = "clerk" | "dev";
-export type StorageMode = "s3" | "local";
-export type DbMode = "postgres" | "memory";
 export type CompanionEffort = "low" | "medium" | "high" | "xhigh" | "max";
 const EFFORTS: readonly CompanionEffort[] = [
   "low",
@@ -38,7 +37,6 @@ export interface Features {
 }
 
 export interface Config {
-  port: number;
   production: boolean;
   publicUrl: string;
   corsOrigins: string[] | "*";
@@ -68,32 +66,28 @@ export interface Config {
   };
   /** Star-condition alerts (alerts/api), with FEATURE_ALERTS=1. */
   alerts: {
-    /** ALERTS_EVALUATE=1: this instance evaluates rules and sends (one at a time across instances). */
+    /** ALERTS_EVALUATE=1: rules are evaluated and sent, not only kept. */
     evaluate: boolean;
     /** ALERTS_ADMIN_TOKEN: the release pipeline's bearer token for /api/alerts/announce. */
     adminToken: string | null;
     /** EXPO_ACCESS_TOKEN: sent to Expo's push service when push security is on. */
     expoAccessToken: string | null;
   };
-  db: { mode: DbMode; url: string | null };
+  /**
+   * SITE_STAFF: the Clerk user ids of the site's team, separated by commas.
+   * Whoever is on it is staff, and nobody else is.
+   */
+  staff: string[];
   auth: {
     mode: AuthMode;
     clerkSecretKey: string | null;
     clerkJwtKey: string | null;
     authorizedParties: string[];
   };
-  storage: {
-    mode: StorageMode;
-    prefix: string;
-    s3: {
-      bucket: string | null;
-      region: string;
-      endpoint: string | null;
-      publicBaseUrl: string | null;
-      forcePathStyle: boolean;
-    };
-    local: { dir: string; secret: string };
-  };
+  /** The first part of the marketplace's picture keys. */
+  photoPrefix: string;
+  /** What signs the links pictures are uploaded with. */
+  uploadSecret: string;
 }
 
 function list(value: string | undefined): string[] {
@@ -103,25 +97,13 @@ function list(value: string | undefined): string[] {
     .filter(Boolean);
 }
 
-export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
+export function loadConfig(
+  env: Record<string, string | undefined> = process.env,
+): Config {
   const production = env.NODE_ENV === "production";
-  const port = Number(env.PORT ?? 8787);
   const publicUrl = (
-    env.MARKET_PUBLIC_URL ?? `http://127.0.0.1:${port}`
+    env.MARKET_PUBLIC_URL ?? `http://127.0.0.1:${env.PORT ?? 8787}`
   ).replace(/\/$/, "");
-
-  const dbMode: DbMode = env.MARKET_DB === "memory" ? "memory" : "postgres";
-  const dbUrl = env.DATABASE_URL ?? null;
-  if (dbMode === "postgres" && !dbUrl) {
-    throw new Error(
-      "DATABASE_URL is required (or set MARKET_DB=memory for a throwaway in-memory store)",
-    );
-  }
-  if (dbMode === "memory" && production) {
-    throw new Error(
-      "MARKET_DB=memory loses every listing on restart and is refused in production",
-    );
-  }
 
   const authMode: AuthMode = env.MARKET_AUTH_MODE === "dev" ? "dev" : "clerk";
   if (authMode === "dev" && production) {
@@ -131,17 +113,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   }
   const clerkSecretKey = env.CLERK_SECRET_KEY ?? null;
   const clerkJwtKey = env.CLERK_JWT_KEY ?? null;
-  if (authMode === "clerk" && !clerkSecretKey && !clerkJwtKey) {
-    throw new Error(
-      "CLERK_SECRET_KEY (or CLERK_JWT_KEY) is required unless MARKET_AUTH_MODE=dev",
-    );
-  }
-
-  const storageMode: StorageMode =
-    env.MARKET_STORAGE === "local" ? "local" : "s3";
-  const bucket = env.MARKET_S3_BUCKET ?? null;
-  if (storageMode === "s3" && !bucket) {
-    throw new Error("MARKET_S3_BUCKET is required unless MARKET_STORAGE=local");
+  if (authMode === "clerk" && !clerkSecretKey) {
+    throw new Error("CLERK_SECRET_KEY is required unless MARKET_AUTH_MODE=dev");
   }
 
   const corsList = list(env.MARKET_CORS_ORIGINS);
@@ -214,7 +187,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   }
 
   return {
-    port,
     production,
     publicUrl,
     corsOrigins,
@@ -232,28 +204,17 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       adminToken,
       expoAccessToken: env.EXPO_ACCESS_TOKEN?.trim() || null,
     },
-    db: { mode: dbMode, url: dbUrl },
+    staff: list(env.SITE_STAFF),
     auth: {
       mode: authMode,
       clerkSecretKey,
       clerkJwtKey,
       authorizedParties: list(env.CLERK_AUTHORIZED_PARTIES),
     },
-    storage: {
-      mode: storageMode,
-      prefix: (env.MARKET_S3_PREFIX ?? "market").replace(/^\/|\/$/g, ""),
-      s3: {
-        bucket,
-        region: env.MARKET_S3_REGION ?? env.AWS_REGION ?? "auto",
-        endpoint: env.MARKET_S3_ENDPOINT ?? null,
-        publicBaseUrl:
-          (env.MARKET_S3_PUBLIC_BASE_URL ?? null)?.replace(/\/$/, "") ?? null,
-        forcePathStyle: env.MARKET_S3_FORCE_PATH_STYLE === "true",
-      },
-      local: {
-        dir: env.MARKET_UPLOAD_DIR ?? ".cache/market-uploads",
-        secret: env.MARKET_UPLOAD_SECRET ?? "",
-      },
-    },
+    photoPrefix: "market",
+    // Made from the one secret there already is, so there is not a second to keep.
+    uploadSecret: createHmac("sha256", clerkSecretKey ?? "development")
+      .update("picture uploads")
+      .digest("hex"),
   };
 }

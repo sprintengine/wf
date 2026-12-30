@@ -1,14 +1,10 @@
 /**
- * One contract, two stores. Everything runs against the memory repo always,
- * and against Postgres when DATABASE_URL is set (npm run market:db), in a
- * schema of its own made by the real migrations and dropped afterwards:
- *
- *   DATABASE_URL=postgres://market:market@127.0.0.1:55432/market npm test
+ * One contract, two stores: the memory repo, and SQLite with the site's own
+ * schema, a fresh database for every test.
  */
-import postgres from "postgres";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { DEFAULT_RIDER } from "../../force5/src/stars";
-import { ALERTS_LEDGER, ALERTS_MIGRATIONS_DIR, migrate, type Db } from "../../market/api/src/db";
+import { freshDb } from "../../market/api/src/db-node";
 import { RULE_DEFAULTS, type AlertRule } from "../shared/protocol";
 import { evaluateOnce } from "./evaluate";
 import { PLACES } from "./forecast";
@@ -16,7 +12,7 @@ import type { ExpoMessage } from "./push";
 import { blendSource } from "./testing";
 import type { AlertsRepo, NewDevice, Notice, OutboxMessage } from "./repo";
 import { memoryAlertsRepo } from "./repo-memory";
-import { pgAlertsRepo, pgEvaluatorLock } from "./repo-pg";
+import { sqliteAlertsRepo } from "./repo-sqlite";
 
 const T0 = new Date("2026-10-14T09:00:00Z");
 const at = (minutes: number) => new Date(T0.getTime() + minutes * 60_000);
@@ -242,38 +238,4 @@ function contract(name: string, fresh: () => AlertsRepo | Promise<AlertsRepo>) {
 
 contract("memory repo", memoryAlertsRepo);
 
-const url = process.env.DATABASE_URL;
-
-describe.skipIf(!url)("Postgres", () => {
-  const schema = `alerts_test_${Date.now().toString(36)}`;
-  let sql: Db;
-
-  beforeAll(async () => {
-    sql = postgres(url!, { max: 10, onnotice: () => {}, connection: { search_path: schema } });
-    await sql`create schema ${sql(schema)}`;
-    expect(await migrate(sql, ALERTS_MIGRATIONS_DIR, ALERTS_LEDGER)).toEqual(["0001_init.sql"]);
-    expect(await migrate(sql, ALERTS_MIGRATIONS_DIR, ALERTS_LEDGER)).toEqual([]);
-  }, 60_000);
-
-  afterAll(async () => {
-    await sql`drop schema ${sql(schema)} cascade`;
-    await sql.end({ timeout: 5 });
-  });
-
-  // Each test starts from empty tables, in the one schema.
-  contract("Postgres repo", async () => {
-    await sql`truncate alerts_devices, alerts_notices, alerts_outbox, alerts_tickets, alerts_state`;
-    return { ...pgAlertsRepo(sql), close: async () => {} };
-  });
-
-  it("lets one evaluator in at a time", async () => {
-    const lock = pgEvaluatorLock(sql);
-    let release!: () => void;
-    const held = lock(() => new Promise<string>((resolve) => (release = () => resolve("first"))));
-    await new Promise((r) => setTimeout(r, 50));
-    expect(await lock(async () => "second")).toBeNull();
-    release();
-    expect(await held).toBe("first");
-    expect(await lock(async () => "third")).toBe("third");
-  });
-});
+contract("SQLite", async () => sqliteAlertsRepo(await freshDb()));

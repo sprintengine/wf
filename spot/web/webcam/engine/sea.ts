@@ -223,6 +223,18 @@ export function passes(renderer: THREE.WebGLRenderer): Pass {
   };
 }
 
+/** No graphics card: the processor draws, so each frame holds up the whole page. */
+function software(canvas: HTMLCanvasElement) {
+  const gl = canvas.getContext("webgl2"),
+    info = gl?.getExtension("WEBGL_debug_renderer_info");
+  return (
+    !!info &&
+    /swiftshader|llvmpipe|softpipe|software|basic render/i.test(
+      String(gl!.getParameter(info.UNMASKED_RENDERER_WEBGL)),
+    )
+  );
+}
+
 /**
  * Draw again and again while the canvas is on screen, or once for each change
  * where the picture is to be still. A slow device is given fewer lines, and one
@@ -252,6 +264,10 @@ export function clock({
     visible = true,
     held = false,
     due = true;
+  if (software(canvas)) {
+    still = true;
+    lines = 400;
+  }
   const eye = new IntersectionObserver((e) => {
     visible = e[e.length - 1].isIntersecting;
   });
@@ -281,7 +297,7 @@ export function clock({
     const gap = now - last;
     if (gap < every - 4) return;
     stuck = gap > 400 && last ? stuck + 1 : 0;
-    if (stuck === 4) still = true;
+    if (stuck === 3 || (stuck && gap > 1500)) still = true;
     if (gap < 500) {
       seen++;
       if (gap > 95) slow++;

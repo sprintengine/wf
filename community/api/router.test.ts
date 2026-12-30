@@ -2070,6 +2070,23 @@ describe("community API: a member's profile", () => {
     expect(asBrian.threads.items[0].unread).toEqual(expect.any(Number));
   });
 
+  it("tells the site's team, and nobody else, whether a member is suspended", async () => {
+    const { call, makeStaff, startThread } = harness();
+    await makeStaff("sorcha");
+    await startThread("aoife");
+    const seenBy = async (user?: string) =>
+      (
+        (await call("GET", "/members/aoife", undefined, user))
+          .body as MemberView
+      ).member;
+    expect(await seenBy("sorcha")).toHaveProperty("suspendedUntil", null);
+    const until = "2099-01-01T00:00:00.000Z";
+    await call("PUT", "/users/dev_aoife/suspend", { until }, "sorcha");
+    expect(await seenBy("sorcha")).toHaveProperty("suspendedUntil", until);
+    for (const user of [undefined, "brian", "aoife"])
+      expect(await seenBy(user)).not.toHaveProperty("suspendedUntil");
+  });
+
   it("leaves out a removed thread", async () => {
     const { call, makeStaff, startThread } = harness();
     await makeStaff("sorcha");

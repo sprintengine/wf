@@ -66,6 +66,7 @@ export function railCurrent(
     case "home":
     case "following":
     case "mentions":
+    case "rules":
       return route.page;
     case "channel":
       return channelKey(route.slug);
@@ -256,6 +257,11 @@ export function Rail({ state, reload, current, className, id }: RailProps) {
         state.groups.map((group) => (
           <Group key={group.category.id} group={group} current={current} />
         ))}
+      <ul className={styles.list()}>
+        <Row to={paths.rules()} current={current === "rules"}>
+          House rules
+        </Row>
+      </ul>
     </nav>
   );
 }

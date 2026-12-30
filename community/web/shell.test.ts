@@ -21,6 +21,7 @@ import { pageHeadStyles } from "./components/PageHead";
 import { reactionStyles } from "./components/Reactions";
 import { readInsteadStyles } from "./components/ReadInstead";
 import { spotCardStyles } from "./components/SpotCard";
+import { suspensionStyles } from "./components/Suspension";
 import { tagPillsStyles } from "./components/TagPills";
 import { threadListStyles } from "./components/ThreadList";
 import { threadRowStyles } from "./components/ThreadRow";
@@ -68,6 +69,7 @@ const RECIPES = {
   shellStyles,
   spotCardStyles,
   streamStyles,
+  suspensionStyles,
   tagPillsStyles,
   threadListStyles,
   threadRowStyles,
@@ -302,6 +304,7 @@ describe("S6: the rail", () => {
       "/community/following",
       "/community/mentions",
       ...SEED_CHANNELS.map((c) => `/community/c/${c.slug}`),
+      "/community/rules",
     ]);
     expect(SEED_CHANNELS).toHaveLength(10);
   });
@@ -410,6 +413,7 @@ describe("S6: the rail", () => {
       "/community",
       "/community/following",
       "/community/mentions",
+      "/community/rules",
     ]);
   });
 

@@ -16,6 +16,7 @@ export type Route =
   | { page: "following" }
   | { page: "mentions" }
   | { page: "notifications" }
+  | { page: "rules" }
   | { page: "channel"; slug: string }
   /** The slug is decoration for the reader; the id is what resolves. */
   | { page: "thread"; id: string; slug: string | null }
@@ -30,6 +31,7 @@ export function matchRoute(pathname: string): Route {
     if (parts[0] === "following") return { page: "following" };
     if (parts[0] === "mentions") return { page: "mentions" };
     if (parts[0] === "notifications") return { page: "notifications" };
+    if (parts[0] === "rules") return { page: "rules" };
   }
   if (parts[0] === "c" && parts.length === 2)
     return { page: "channel", slug: parts[1] };
@@ -155,6 +157,7 @@ export const paths = {
   following: () => `${BASE}/following`,
   mentions: () => `${BASE}/mentions`,
   notifications: () => `${BASE}/notifications`,
+  rules: () => `${BASE}/rules`,
   /** A tag narrows a channel's list, and rides in the URL so a link keeps it. */
   channel: (slug: string, tagId?: string | null) =>
     tagId ? `${BASE}/c/${slug}?${TAG}=${tagId}` : `${BASE}/c/${slug}`,

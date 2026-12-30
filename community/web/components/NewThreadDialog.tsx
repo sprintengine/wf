@@ -13,6 +13,7 @@ import {
   Dialog,
   Field,
   FileTile,
+  Link,
   Notice,
   Select,
   TextArea,
@@ -403,6 +404,13 @@ function NewThreadDialog({
             </>
           )}
           {auth.identity.name && <span>posting as {auth.identity.name}</span>}
+        </p>
+
+        {/* In a tab of its own: what is half written here stays. */}
+        <p className={styles.where()}>
+          <Link href={paths.rules()} target="_blank" rel="noopener">
+            House rules
+          </Link>
         </p>
 
         {failure && <Notice level="warn" alert title={failure} />}

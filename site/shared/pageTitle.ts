@@ -47,14 +47,14 @@ export const AI_TITLE = forecastTitle(
   "Ireland wing foil forecast for an AI assistant",
 );
 
-export const TRACK_TITLE = forecastTitle("Your session on the chart");
+export const TRACK_TITLE = forecastTitle("Your activity on the chart");
 
-export const DASHBOARD_TITLE = forecastTitle("Your sessions");
+export const DASHBOARD_TITLE = forecastTitle("Your activities");
 
 export const LEADERBOARDS_TITLE = forecastTitle("Leaderboards");
 
 export const riderTitle = (name: string) =>
-  forecastTitle(`${name}’s wing foil sessions`);
+  forecastTitle(`${name}’s wing foil activities`);
 
 export const LOST_FOUND_TITLE = forecastTitle("Lost and found wing foil gear");
 

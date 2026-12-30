@@ -46,6 +46,8 @@ market/api/dist
 !comments/**
 # Lost and found (lostfound/api, lostfound/shared).
 !lostfound/**
+# The sessions shared on the map (sessions/api, sessions/shared).
+!sessions/**
 !ai/**
 # The landing page, a lazy bundle of the site.
 !landing/**

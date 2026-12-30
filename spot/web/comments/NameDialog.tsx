@@ -1,5 +1,5 @@
 /**
- * The name a member's comments carry, which starts as the one they signed in
+ * The name a member's comments and shared sessions carry, which starts as the one they signed in
  * with: seen and changed here, with the way to sign out.
  */
 import { useEffect, useId, useState } from "react";
@@ -18,11 +18,14 @@ const said = (reason: unknown) =>
 export function NameDialog({
   open,
   auth,
+  hint = "Shown beside your comments",
   onSaved,
   onClose,
 }: {
   open: boolean;
   auth: SiteAuth;
+  /** Where the name is shown. */
+  hint?: string;
   onSaved: () => void;
   onClose: () => void;
 }) {
@@ -103,12 +106,7 @@ export function NameDialog({
         </>
       }
     >
-      <Field
-        label="Name"
-        hint="Shown beside your comments"
-        htmlFor={id}
-        error={error ?? undefined}
-      >
+      <Field label="Name" hint={hint} htmlFor={id} error={error ?? undefined}>
         <TextInput
           id={id}
           value={name}

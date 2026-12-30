@@ -153,6 +153,7 @@ describe("SITE_SECTIONS", () => {
       { id: "market", href: "/market", label: "Marketplace" },
       { id: "community", href: "/community", label: "Community" },
       { id: "lost-found", href: "/lost-and-found", label: "Lost and found" },
+      { id: "track", href: "/track", label: "Share a session" },
       { id: "ai", href: "/ai", label: "Use with AI" },
     ]);
   });
@@ -369,6 +370,11 @@ describe("siteSections", () => {
     expect(ids(false, false)).toEqual(["map", "ai"]);
     expect(ids(true, false)).toEqual(["map", "market", "ai"]);
     expect(ids(false, true)).toEqual(["map", "community", "ai"]);
+    expect(
+      siteSections({ market: false, community: false, sessions: true }).map(
+        (s) => s.id,
+      ),
+    ).toEqual(["map", "track", "ai"]);
   });
 });
 

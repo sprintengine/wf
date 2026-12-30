@@ -261,6 +261,26 @@ describe("lost and found", () => {
   });
 });
 
+describe("sharing a session", () => {
+  it("brings neither the sign-in nor the API's code to its page or the map", () => {
+    for (const entry of [
+      "spot/web/track/TrackPage.tsx",
+      "src/SharedSessions.tsx",
+    ]) {
+      const graph = [...staticGraph(entry)];
+      expect(graph).not.toContain("@clerk/clerk-react");
+      expect(
+        graph.filter(
+          (m) => m.startsWith("sessions/") && !m.startsWith("sessions/shared/"),
+        ),
+      ).toEqual([]);
+    }
+    expect(
+      [...staticGraph("src/App.tsx")].filter((m) => m.startsWith("sessions/")),
+    ).toEqual([]);
+  });
+});
+
 // The map and the spot page explain an hour's stars with one component. It
 // is the kit's, which both may import, because neither may import the other.
 describe("the stars' explanation", () => {

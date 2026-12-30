@@ -381,6 +381,7 @@ accounts, so all but the last step is done once for the two:
    | `VITE_FEATURE_MARKET` | `1` |
    | `VITE_FEATURE_COMMENTS` | `1`, for the comments on the spot pages |
    | `VITE_FEATURE_LOST_FOUND` | `1`, for lost and found |
+   | `VITE_FEATURE_SESSIONS` | `1`, for sharing a session on the map |
 
    A build with a section on and no key or address fails. The next nightly
    carries the change, and it reaches riders by a release and a promote like any

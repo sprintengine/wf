@@ -2392,3 +2392,16 @@ Graph.
   Its wind is a bar for each part of the day, in the wind's colours. The day
   read is a step lighter, not solid ink, and one outline is round the days the
   graph shows or the table holds.
+
+**2026-12-30 — A shared session is its line, and nothing else.** A rider can
+put a session on the map for 24 hours. It has no mark of its own: a thin line
+in the map's ink, drawn once the map is zoomed in to a coast, under the spots.
+Pressed, it takes the colours of its speeds and a card says whose it is.
+
+- **The start and the finish are always cut off.** The least is 200 m, and the
+  rider can choose more. They see exactly the line everyone will see before
+  they share it.
+- **Each session is shared by choice.** Opening a file sends nothing, and there
+  is no setting that shares every session.
+- **It carries the day and never the hour,** so nobody can tell when a rider is
+  away from home.

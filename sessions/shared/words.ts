@@ -1,0 +1,42 @@
+/** A session in words, the same on its own page and on the map. */
+import type { SessionInput } from "./types.js";
+
+function length(minutes: number) {
+  const hours = Math.floor(minutes / 60);
+  return hours ? `${hours} h ${minutes % 60}` : String(minutes);
+}
+
+/** The session's figures: each one's name, its value and its unit. */
+export const sessionFigures = ({
+  km,
+  minutes,
+  topKnots,
+}: Pick<SessionInput, "km" | "minutes" | "topKnots">) =>
+  [
+    ["Distance", km.toFixed(1), "km"],
+    ["Time", length(minutes), "min"],
+    ...(topKnots === null
+      ? []
+      : [["Top speed", topKnots.toFixed(1), "kn"] as const]),
+  ] as const;
+
+const dayWords = new Intl.DateTimeFormat("en-IE", {
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+  timeZone: "UTC",
+});
+
+/** "Tue 29 Dec", of 2026-12-29. */
+export const sessionDay = (day: string) =>
+  dayWords.format(Date.parse(day)).replace(",", "");
+
+/** How long a session has left on the map: "23 hours left". */
+export function timeLeft(until: string, now: number): string {
+  const minutes = Math.max(1, Math.ceil((Date.parse(until) - now) / 60_000));
+  const [n, unit] =
+    minutes < 60
+      ? [minutes, "minute"]
+      : [Math.min(24, Math.round(minutes / 60)), "hour"];
+  return `${n} ${unit}${n === 1 ? "" : "s"} left`;
+}

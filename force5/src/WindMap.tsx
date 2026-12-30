@@ -628,6 +628,8 @@ export default function WindMap(props: Props) {
         // is the rider's last word: the tap picks nothing over it.
         const chosen = latest.current.selectedId;
         pending = window.setTimeout(() => {
+          // Something drawn on the chart took the tap (src/SharedSessions.tsx).
+          if (event.defaultPrevented) return;
           if (latest.current.selectedId !== chosen) return;
           latest.current.onPick({
             lon: lng,

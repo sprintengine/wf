@@ -4,7 +4,8 @@
  * a watch under /api/watch, Gust
  * the in-app companion under /api/companion, the app's star-condition
  * alerts under /api/alerts, the comments on the spot pages under
- * /api/comments, lost and found under /api/lost-found and the site's own routes (/api/me) beside them, so
+ * /api/comments, lost and found under /api/lost-found, the sessions shared on
+ * the map under /api/sessions and the site's own routes (/api/me) beside them, so
  * the same routes work behind a same-origin proxy in development and on their
  * own Railway domain in production.
  */
@@ -37,6 +38,10 @@ import {
   createLostFoundRouter,
   type LostFoundDeps,
 } from "../../../lostfound/api/router.js";
+import {
+  createSessionsRouter,
+  type SessionsDeps,
+} from "../../../sessions/api/router.js";
 import type { Hub } from "../../../community/api/hub.js";
 import {
   dayStart,
@@ -135,6 +140,8 @@ export interface AppDeps {
   comments?: Omit<CommentsDeps, "people">;
   /** Lost and found. Left out, /api/lost-found is not mounted. */
   lostFound?: Omit<LostFoundDeps, "people" | "storage">;
+  /** Sessions shared on the map. Left out, /api/sessions is not mounted. */
+  sessions?: Omit<SessionsDeps, "people">;
 }
 
 type Env = { Variables: AuthVariables };
@@ -153,6 +160,7 @@ export function createApp(deps: AppDeps) {
     alerts: true,
     comments: true,
     lostFound: true,
+    sessions: true,
     ...deps.features,
   };
 
@@ -180,11 +188,14 @@ export function createApp(deps: AppDeps) {
   if (!features.comments) app.use("/api/comments/*", off("Comments are", null));
   if (!features.lostFound)
     app.use("/api/lost-found/*", off("Lost and found is", null));
+  if (!features.sessions)
+    app.use("/api/sessions/*", off("Sharing a session is", null));
 
   for (const path of [
     "/api/market/*",
     "/api/comments/*",
     "/api/lost-found/*",
+    "/api/sessions/*",
     "/api/community/*",
     "/api/me",
     "/api/me/*",
@@ -811,6 +822,11 @@ export function createApp(deps: AppDeps) {
     app.route(
       "/api/lost-found",
       createLostFoundRouter({ people, storage, ...deps.lostFound }),
+    );
+  if (deps.sessions)
+    app.route(
+      "/api/sessions",
+      createSessionsRouter({ people, ...deps.sessions }),
     );
   if (deps.alerts) app.route("/api/alerts", createAlertsRouter(deps.alerts));
   app.route(

@@ -1,18 +1,41 @@
 /**
  * Your session on the chart, at /track: open the GPX file that a watch's app
  * exports, and see where you rode. The file is read in the page and is never
- * sent anywhere or kept.
+ * sent anywhere or kept. A signed-in rider may put the line it drew on the map
+ * for everyone, for a day (ShareCard.tsx; what is sent is share.ts's to say).
  */
-import { Suspense, lazy, useState } from "react";
+import { Suspense, lazy, useMemo, useState } from "react";
 import { CHART_HREF } from "../../../force5/src/siteNav";
+import type { SharedSession } from "../../../sessions/shared/types";
+import { sessionFigures } from "../../../sessions/shared/words";
+import { useAccount } from "../../../shared/web/account";
+import { FEATURES } from "../../../shared/web/features";
+import { signedInHint } from "../../../shared/web/riderSync";
 import { useExactTitle } from "../../../shared/web/usePageTitle";
 import { TRACK_TITLE } from "../../../site/shared/pageTitle";
-import { Card, Empty, FileButton, Figure } from "../../../ui";
+import { Button, Card, Empty, FileButton, Figure } from "../../../ui";
 import { tv } from "../../../ui/tv";
 import { SpotFrame } from "../Frame";
+import { ShareCard } from "./ShareCard";
+import {
+  HIDES,
+  forgetWaiting,
+  keepWaiting,
+  newBlur,
+  onTheMap,
+  sessionInput,
+  sharedLines,
+  takeWaiting,
+  type Hide,
+} from "./share";
 import { SPEED_BANDS, readGpx, sessionOf, type Session } from "./track";
 
 const TrackMap = lazy(() => import("./TrackMap"));
+// The sign-in, for a rider who shares, or has signed in here before.
+const AccountRider = lazy(() => import("../../../shared/web/AccountRider"));
+
+/** A track that waited here while its rider signed in, read once. */
+const waited = FEATURES.sessions ? takeWaiting() : null;
 
 const styles = tv({
   slots: {
@@ -29,7 +52,8 @@ const styles = tv({
     key: "absolute top-3 left-3 flex items-center gap-4 px-3 py-2 text-label text-ink",
     band: "flex items-center gap-1.5 whitespace-nowrap tabular-nums",
     stroke: "h-1 w-5 rounded-full",
-    other: "ml-auto wide:order-last",
+    others: "ml-auto flex flex-wrap items-center gap-2 wide:order-last",
+    far: "text-body text-ink-muted",
   },
 });
 
@@ -41,21 +65,6 @@ const day = new Intl.DateTimeFormat("en-IE", {
   minute: "2-digit",
   timeZone: "Europe/Dublin",
 });
-
-function length(minutes: number) {
-  const hours = Math.floor(minutes / 60);
-  return hours ? `${hours} h ${minutes % 60}` : String(minutes);
-}
-
-/** The session's figures, each under its name. */
-const figures = ({ km, minutes, topKnots }: Session) =>
-  [
-    ["Distance", km.toFixed(1), "km"],
-    ["Time", length(minutes), "min"],
-    ...(topKnots === null
-      ? []
-      : [["Top speed", topKnots.toFixed(1), "kn"] as const]),
-  ] as const;
 
 /** The key to the line: each colour, and the speeds it is drawn at. */
 const bands = (top: number) =>
@@ -70,13 +79,41 @@ const bands = (top: number) =>
 export default function TrackPage() {
   useExactTitle(TRACK_TITLE);
   const s = styles();
-  const [session, setSession] = useState<Session | null>(null);
+  const [session, setSession] = useState<Session | null>(
+    waited?.session ?? null,
+  );
   const [failed, setFailed] = useState(false);
+  const [sharing, setSharing] = useState(waited !== null);
+  const [shared, setShared] = useState<SharedSession | null>(null);
+  const [hide, setHide] = useState<Hide>(waited?.hide ?? HIDES[0]);
+  const auth = useAccount();
+  const [account, setAccount] = useState(
+    () =>
+      FEATURES.sessions &&
+      (signedInHint() || Boolean(import.meta.env.VITE_MARKET_DEV_USER)),
+  );
+  // One for each session: the same circles whichever size is tried.
+  const blur = useMemo(() => newBlur(), [session]);
+  const input = useMemo(
+    () =>
+      session && sharing
+        ? sessionInput(session, sharedLines(session, hide, blur))
+        : null,
+    [session, sharing, hide, blur],
+  );
+  const canShare = useMemo(
+    () => session !== null && onTheMap(session),
+    [session],
+  );
 
   const open = async (file: File) => {
     const read = sessionOf(readGpx(await file.text()));
     setFailed(!read);
-    if (read) setSession(read);
+    if (!read) return;
+    forgetWaiting();
+    setSession(read);
+    setSharing(false);
+    setShared(null);
   };
 
   const file = {
@@ -92,11 +129,28 @@ export default function TrackPage() {
           <>
             <div className={s.head()}>
               <h1 className={s.day()}>{day.format(session.start)}</h1>
-              <FileButton {...file} className={s.other()} size="sm">
-                Open another
-              </FileButton>
+              <div className={s.others()}>
+                <FileButton {...file} size="sm">
+                  Open another
+                </FileButton>
+                {FEATURES.sessions &&
+                  !sharing &&
+                  (canShare ? (
+                    <Button
+                      size="sm"
+                      variant="primary"
+                      onClick={() => setSharing(true)}
+                    >
+                      Share on the map
+                    </Button>
+                  ) : (
+                    <span className={s.far()}>
+                      You can share sessions in Ireland
+                    </span>
+                  ))}
+              </div>
               <dl className={s.figures()}>
-                {figures(session).map(([name, value, unit]) => (
+                {sessionFigures(session).map(([name, value, unit]) => (
                   <div key={name}>
                     <dt className={s.name()}>{name}</dt>
                     <dd className={s.amount()}>
@@ -108,7 +162,7 @@ export default function TrackPage() {
             </div>
             <Suspense fallback={null}>
               <div className={s.chart()}>
-                <TrackMap session={session} />
+                <TrackMap session={session} shared={input?.lines} />
                 {session.topKnots !== null && (
                   <Card kind="float" className={s.key()}>
                     {bands(session.topKnots).map(([colour, speeds]) => (
@@ -121,6 +175,29 @@ export default function TrackPage() {
                 )}
               </div>
             </Suspense>
+            {input && (
+              <ShareCard
+                auth={auth}
+                asked={account}
+                onSignIn={() => {
+                  keepWaiting(session, hide);
+                  setAccount(true);
+                }}
+                input={input}
+                hide={hide}
+                onHide={setHide}
+                shared={shared}
+                onShared={(next) => {
+                  forgetWaiting();
+                  setShared(next);
+                  if (!next) setSharing(false);
+                }}
+                onClose={() => {
+                  forgetWaiting();
+                  setSharing(false);
+                }}
+              />
+            )}
           </>
         ) : (
           <Empty
@@ -141,6 +218,11 @@ export default function TrackPage() {
           </Empty>
         )}
       </main>
+      {account && (
+        <Suspense fallback={null}>
+          <AccountRider />
+        </Suspense>
+      )}
     </SpotFrame>
   );
 }

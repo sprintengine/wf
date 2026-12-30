@@ -31,9 +31,10 @@ import { irishDate } from "../src/strip";
  * one on pressed again for none, which is the plain map. Wind is a first
  * visit's. The same choice on the finder's map and on the full chart, which
  * has no dock and chooses it in its Layers sheet, kept on the device, none
- * too. The legend stands over the row's left end for a moment as the map
- * opens and after a field is chosen, then goes. Beside the list the dock has
- * the strip of hours, which shares the cards' hour.
+ * too. Beside the list its legend stands over that button for as long as a
+ * field is on; on a phone's map it is there for a moment and goes
+ * (e2e/finder-phone.spec.ts). The dock itself is the hours of the finder's
+ * day (src/DayScrub.tsx), which share the cards' hour.
  */
 
 const harmonie = readSample("harmonie");
@@ -55,18 +56,6 @@ const fieldOn = (page: Page, field: string, timeout = 5000) =>
   expect(fieldsButton(page)).toHaveAttribute("data-map-fold", field, {
     timeout,
   });
-/**
- * Bring the legend back for a moment, as choosing a field does: the field
- * that is on is turned off and on again.
- */
-async function showLegend(
-  page: Page,
-  name: "Wind" | "Waves" | "Weather" | "Tide",
-) {
-  await press(page, name);
-  await press(page, name);
-  await fieldOn(page, name.toLowerCase());
-}
 /** Open the chips and press one: they close again. */
 async function press(page: Page, name: "Wind" | "Waves" | "Weather" | "Tide") {
   await openChips(page);
@@ -121,15 +110,25 @@ test("beside the list the fields are one round button, Wind on at first; it open
   await expect(fieldChips(page)).toHaveCount(0);
   const canvas = page.locator(".particle-canvas");
   await expect(canvas).toHaveAttribute("data-wind", "wash");
-  // The legend that stood over the row as the map opened has gone, and it
-  // is never in the row of hours.
-  await expect(legend(page)).toHaveCount(0, { timeout: 8000 });
-  await expect(page.locator('[data-map-key="row"]')).toHaveCount(0);
+  // Its legend stands over the button, and stays.
+  await expect(legend(page)).toHaveAttribute("data-map-legend", "wind");
+  await expect(legend(page)).toContainText("Knots");
+  await page.waitForTimeout(6000);
+  const key = mapDock(page).locator('[data-map-key="stays"]');
+  await expect(key).toBeVisible();
   const dock = (await mapDock(page).boundingBox())!;
   const button = (await fieldsButton(page).boundingBox())!;
   expect(button.y + button.height).toBeLessThanOrEqual(dock.y);
+  const right = dock.x + dock.width - 12;
+  expect(Math.abs(button.x + button.width - right)).toBeLessThanOrEqual(2);
+  const keyBox = (await key.boundingBox())!;
+  expect(keyBox.y + keyBox.height).toBeLessThanOrEqual(button.y);
+  expect(Math.abs(keyBox.x + keyBox.width - right)).toBeLessThanOrEqual(2);
+  // The dock is the width of the map, on its bottom edge.
+  const map = (await page.locator(".maplibregl-canvas").boundingBox())!;
+  expect(Math.abs(dock.width - map.width)).toBeLessThanOrEqual(2);
   expect(
-    Math.abs(button.x + button.width - (dock.x + dock.width)),
+    Math.abs(dock.y + dock.height - (map.y + map.height)),
   ).toBeLessThanOrEqual(2);
 
   // Pressed, it opens the chips in its place, one above the other. The e2e
@@ -177,14 +176,9 @@ test("beside the list the fields are one round button, Wind on at first; it open
   await fieldOn(page, "none");
   await expect(legend(page)).toHaveCount(0);
 
-  // Wind again: its ramp over the row's left end for a moment, then gone.
+  // Wind again, and its ramp with it.
   await press(page, "Wind");
   await expect(legend(page)).toHaveAttribute("data-map-legend", "wind");
-  await expect(legend(page)).toContainText("Knots");
-  await expect(
-    mapDock(page).locator('[data-map-key="over"] [data-map-legend]'),
-  ).toHaveCount(1);
-  await expect(legend(page)).toHaveCount(0, { timeout: 8000 });
 });
 
 test("Tide's legend: the depth at this tide where the depths are drawn, and a note to zoom in out past them", async ({
@@ -200,7 +194,6 @@ test("Tide's legend: the depth at this tide where the depths are drawn, and a no
   const map = (await page.locator(".maplibregl-canvas").boundingBox())!;
   await page.mouse.move(map.x + map.width / 2, map.y + map.height / 2);
   for (let i = 0; i < 12; i++) await page.mouse.wheel(0, 400);
-  await showLegend(page, "Tide");
   await expect(legend(page)).toHaveAttribute("data-map-legend-note");
   await expect(legend(page)).toHaveText("Zoom in to see the water depth");
   await expect(legend(page).locator(".ml-swatch")).toHaveCount(1);
@@ -208,7 +201,6 @@ test("Tide's legend: the depth at this tide where the depths are drawn, and a no
   await page.mouse.move(map.x + map.width / 2, map.y + map.height / 2);
   for (let i = 0; i < 16; i++) await page.mouse.wheel(0, -400);
   await page.waitForTimeout(1500);
-  await showLegend(page, "Tide");
   await expect(legend(page)).not.toHaveAttribute("data-map-legend-note");
   await expect(legend(page)).toContainText("Depth");
   await expect(legend(page).locator(".ml-marks span")).toHaveText([
@@ -288,8 +280,6 @@ test("Waves with no frame for the hour says so in the legend, in place of a scal
   await expect(fieldChip(page, "Waves")).toBeVisible({ timeout: 20000 });
   await fieldChip(page, "Waves").click();
   await fieldOn(page, "waves");
-  await page.waitForTimeout(1500);
-  await showLegend(page, "Waves");
   await expect(legend(page)).toHaveText("No wave map for this time");
 });
 
@@ -440,7 +430,7 @@ test("the choice is kept on the device, none too, and the full chart keeps its o
   await fieldOn(page, "wind", 30000);
 });
 
-test("beside the list the strip of hours scrubs the list's hour, sharing it with the cards, and with Wind on the map reads that hour's wind", async ({
+test("beside the list the time picker scrubs the list's hour, sharing it with the cards, and with Wind on the map reads that hour's wind", async ({
   page,
 }) => {
   await page.addInitScript(
@@ -450,9 +440,10 @@ test("beside the list the strip of hours scrubs the list's hour, sharing it with
   const asked = windHoursAsked(page);
   await openFinder(page);
   const track = hourTrack(page);
-  await expect(track).toHaveAttribute("aria-valuemin", "0");
   await expect(track).toHaveAttribute("aria-valuetext", /^Today \d\d:00$/);
-  await expect.poll(() => mapHour(page)).toMatch(/^\d\d:00$/);
+  await expect
+    .poll(() => mapHour(page), { timeout: 20000 })
+    .toMatch(/^\d\d:00$/);
   const start = Number(
     /(\d\d):00$/.exec((await track.getAttribute("aria-valuetext"))!)![1],
   );
@@ -463,7 +454,7 @@ test("beside the list the strip of hours scrubs the list's hour, sharing it with
   const hour = String(start + 2).padStart(2, "0");
   await expect(track).toHaveAttribute("aria-valuetext", `Today ${hour}:00`);
   await expect(mapDock(page).locator("[data-hour-when]")).toHaveText(
-    `Today ${hour}:00`,
+    `${hour}:00`,
   );
   await expect(cardHour(page)).toHaveText(`${hour}:00`);
   await expect.poll(() => mapHour(page)).toBe(`${hour}:00`);
@@ -475,7 +466,7 @@ test("beside the list the strip of hours scrubs the list's hour, sharing it with
     3600000;
   await expect.poll(() => asked.has(lead), { timeout: 20000 }).toBe(true);
 
-  // A press on a card's bars moves the strip too: one hour, both ways.
+  // A press on a card's bars moves the picker too: one hour, both ways.
   const bar = page
     .locator("[data-spot-card]")
     .nth(0)
@@ -486,15 +477,22 @@ test("beside the list the strip of hours scrubs the list's hour, sharing it with
   const picked = await cardHour(page).textContent();
   await expect(track).toHaveAttribute("aria-valuetext", `Today ${picked}`);
 
-  // On past midnight, the strip carries on into the next day, and the
-  // list's day goes with it.
+  // It ends with the day's light, and never runs on into the next day.
   await track.focus();
+  await page.keyboard.press("End");
+  const end = (await track.getAttribute("aria-valuetext"))!;
+  expect(end).toMatch(/^Today \d\d:00$/);
   await page.keyboard.press("PageUp");
-  await expect(track).toHaveAttribute("aria-valuetext", /^Tomorrow \d\d:00$/);
+  await expect(track).toHaveAttribute("aria-valuetext", end);
+  // The list's head steps the day, and the picker is that day's; it has no
+  // day of its own beside the list.
+  await expect(mapDock(page).locator("[data-day-step]")).toHaveCount(0);
+  await page.getByRole("button", { name: "Next day" }).click();
   await expect(page.locator("[data-finder-day]")).toContainText("Tomorrow");
+  await expect(track).toHaveAttribute("aria-valuetext", /^Tomorrow \d\d:00$/);
 });
 
-test("with Tide on, a scrub of the strip of hours reads no wind for the map", async ({
+test("with Tide on, a scrub of the hours reads no wind for the map", async ({
   page,
 }) => {
   await page.addInitScript(

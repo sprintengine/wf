@@ -165,17 +165,3 @@ export function nearestIndex(times: readonly number[], time: number): number {
   if (lo > 0 && time - times[lo - 1] <= times[lo] - time) return lo - 1;
   return lo;
 }
-
-/**
- * The stop a day on from `at` (`step` 1) or back (-1): the one nearest the
- * same time a day away, held inside the strip.
- */
-export function dayAway(
-  times: readonly number[],
-  at: number,
-  step: number,
-): number {
-  if (!times.length) return -1;
-  const from = times[Math.max(0, Math.min(times.length - 1, at))];
-  return nearestIndex(times, from + step * 24 * HOUR);
-}

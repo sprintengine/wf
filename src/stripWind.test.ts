@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { PlaceHour } from "./ratings";
-import { areaWind, placeWind, tideHeight } from "./stripWind";
+import { areaWind, tideHeight } from "./stripWind";
 
 const hour = (windKn: number | null, daylight = true): PlaceHour => ({
   windKn,
@@ -10,17 +10,6 @@ const hour = (windKn: number | null, daylight = true): PlaceHour => ({
   daylight,
   rating: null,
   model: null,
-});
-
-describe("placeWind", () => {
-  it("gives the wind in daylight and none after dark", () => {
-    expect(placeWind([hour(12), hour(18, false), hour(null)])).toEqual([
-      12,
-      null,
-      null,
-    ]);
-    expect(placeWind(undefined)).toEqual([]);
-  });
 });
 
 describe("areaWind", () => {

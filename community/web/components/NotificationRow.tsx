@@ -9,7 +9,7 @@
  * reader. A reaction is quiet: it is listed and never marked unread.
  */
 import { AtSign, Flag, Hash, MessageCircle, Settings } from "lucide-react";
-import { Avatar, Button, Notice, Skeleton } from "../../../ui";
+import { Avatar, Button, Excerpt, Notice, Skeleton } from "../../../ui";
 import { RING_INSIDE, tv } from "../../../ui/tv";
 import type { Notification } from "../../shared/types";
 import type { PagedState } from "../hooks";
@@ -34,9 +34,10 @@ export const notificationRowStyles = tv({
     line: "m-0",
     strong:
       "font-body font-semibold text-ink decoration-1 underline-offset-3 group-hover:underline",
-    quote: "m-0 line-clamp-2 text-body text-ink-muted",
+    quote: "m-0 text-body text-ink-muted",
     meta: "m-0 flex items-center gap-1 font-body text-body text-ink-muted tabular-nums",
-    dot: "mt-2 size-2 shrink-0 rounded-full bg-accent",
+    fresh:
+      "inline-flex h-5.5 shrink-0 items-center rounded-full bg-inverse px-2 text-label font-medium text-ink-inverse",
     list: "m-0 grid list-none p-0",
     loading: "flex items-center gap-3 px-3 py-3",
     lines: "grid flex-1 gap-2",
@@ -46,8 +47,8 @@ export const notificationRowStyles = tv({
     hidden: "sr-only",
   },
   variants: {
-    // Unread is a filled row, a dot, heavier words and a word a screen reader hears: never
-    // colour alone.
+    // Unread is a filled row, darker words and "New" at its end: never a dot,
+    // never colour alone.
     unread: { true: { row: "bg-well", text: "text-ink" } },
     // What the rows stand on: the bell's floating card, where a hairline
     // parts them, or the page, where they are rows in one soft card.
@@ -198,18 +199,16 @@ export function NotificationRow({
             ),
           )}
         </span>
-        {row.excerpt && <span className={styles.quote()}>{row.excerpt}</span>}
+        {row.excerpt && (
+          <Excerpt className={styles.quote()} text={row.excerpt} />
+        )}
         <span className={styles.meta()}>
           {Icon && <Icon size={12} strokeWidth={1.5} aria-hidden="true" />}
           {label && `${label} · `}
           <time dateTime={row.updatedAt}>{ago(row.updatedAt, now)}</time>
         </span>
       </span>
-      {unread && (
-        <span className={styles.dot()}>
-          <span className={styles.hidden()}>Unread</span>
-        </span>
-      )}
+      {unread && <span className={styles.fresh()}>New</span>}
     </a>
   );
 }

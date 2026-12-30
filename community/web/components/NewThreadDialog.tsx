@@ -49,8 +49,6 @@ export const newThreadStyles = tv({
     failed:
       "absolute inset-x-0 bottom-0 bg-warn-ground px-1 text-center text-caption text-warn",
     add: "h-18 w-24",
-    // The way in on a phone, where the header does not carry one.
-    fab: "fixed right-4 bottom-5 z-popover shadow-marker wide:right-6 rail:hidden",
   },
   variants: {
     // Still on its way to storage.
@@ -601,17 +599,14 @@ export interface NewThreadPillProps {
   to: string;
 }
 
-/** The floating New thread of a phone's list: the view's filled action there. */
+/**
+ * New thread where the header does not carry it: the filled action of a
+ * phone's list, in the row beside Channels, so that it covers nothing.
+ */
 export function NewThreadPill({ to }: NewThreadPillProps) {
-  const styles = newThreadStyles();
   return (
-    <Button
-      {...routed(to)}
-      variant="primary"
-      size="lg"
-      className={styles.fab()}
-    >
-      <Plus size={18} strokeWidth={1.75} aria-hidden="true" />
+    <Button {...routed(to)} variant="primary" size="sm" className="min-h-touch">
+      <Plus size={16} strokeWidth={1.75} aria-hidden="true" />
       New thread
     </Button>
   );

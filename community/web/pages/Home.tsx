@@ -8,7 +8,7 @@ import { useSiteAuth } from "../../../shared/web/auth";
 import { usePageTitle } from "../../../shared/web/usePageTitle";
 import { Button, Empty } from "../../../ui";
 import { tv } from "../../../ui/tv";
-import { NewThread, NewThreadPill } from "../components/NewThreadDialog";
+import { NewThread } from "../components/NewThreadDialog";
 import { COMMUNITY, PageHead } from "../components/PageHead";
 import { ThreadList } from "../components/ThreadList";
 import { freshOf } from "../components/ThreadRow";
@@ -18,7 +18,7 @@ import {
   type FeedSource,
   type FeedState,
 } from "../hooks";
-import { NEW_THREAD, QUERY, paths, routed } from "../router";
+import { QUERY, paths, routed } from "../router";
 
 export const homeStyles = tv({
   slots: {
@@ -131,7 +131,7 @@ export function Home({ channels, onPosted, pathname, search }: HomeProps) {
               actions={
                 canStart && (
                   // Outlined: the view's filled New thread is the header's, or
-                  // the floating one on a phone.
+                  // the one beside Channels on a phone.
                   <Button {...routed(paths.newThread())}>
                     Start the first one
                   </Button>
@@ -143,10 +143,6 @@ export function Home({ channels, onPosted, pathname, search }: HomeProps) {
           )
         }
       />
-      {/* While the dialog is up its Post thread is the filled one. */}
-      {canStart && !search.has(NEW_THREAD) && (
-        <NewThreadPill to={paths.newThread()} />
-      )}
       <NewThread
         pathname={pathname}
         search={search}

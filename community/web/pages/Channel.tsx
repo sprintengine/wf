@@ -12,7 +12,7 @@ import { Button, Chip, Empty, Notice, Skeleton } from "../../../ui";
 import { tv } from "../../../ui/tv";
 import type { Channel as ChannelData } from "../../shared/types";
 import { useApi } from "../api";
-import { NewThread, NewThreadPill } from "../components/NewThreadDialog";
+import { NewThread } from "../components/NewThreadDialog";
 import { PageHead } from "../components/PageHead";
 import { ReadInstead } from "../components/ReadInstead";
 import { currentTag, TagPills } from "../components/TagPills";
@@ -24,7 +24,7 @@ import {
   type FeedSource,
 } from "../hooks";
 import { TEAM_STARTS } from "../Rail";
-import { NEW_THREAD, TAG, paths, routed } from "../router";
+import { TAG, paths, routed } from "../router";
 
 export const channelStyles = tv({
   slots: {
@@ -257,7 +257,7 @@ function Listed({
               actions={
                 canStart && (
                   // Outlined: the view's filled New thread is the header's,
-                  // or the floating one on a phone.
+                  // or the one beside Channels on a phone.
                   <Button {...routed(paths.newThread(channel.slug))}>
                     Start the first one
                   </Button>
@@ -287,10 +287,6 @@ function Listed({
           )
         }
       />
-      {/* While the dialog is up its Post thread is the filled one. */}
-      {canStart && !search.has(NEW_THREAD) && (
-        <NewThreadPill to={paths.newThread(channel.slug)} />
-      )}
       {canStart && (
         <NewThread
           pathname={pathname}

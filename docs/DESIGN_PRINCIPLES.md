@@ -2463,8 +2463,12 @@ try had. An event stands on its own day, and at the hours it is on its ring is
 pink and glows slowly. What was lost or found in the last 14 days stands on the
 map the same way.
 
-- **One round button on either map** (the calendar) shows or hides them and adds
-  one. The full chart's sheet has the same switches under "Show on the map".
+- **Only on the Spot Finder's map.** The owner: "we don't want these to appear on
+  the chart. The chart is for, just the data." The same goes for shared sessions
+  and for lost and found: nothing riders put on the map is on the full chart,
+  and a link to one opens the Spot Finder's map on it.
+- **One round button on that map** (the calendar) shows or hides events, shared
+  sessions and lost and found, and adds one.
 - **Nobody is named.** A card says the brand or club and how many are going,
   never who.
 - **One card at a time.** An event's and a session's open in the same place, so
@@ -2489,3 +2493,11 @@ A session is now kept until its rider deletes it. /dashboard has their own,
   asks for less motion.
 - **The figures come first, and large.** The bars by month and the routes are
   what is under them.
+
+**2026-12-30 — The finder steps through ten days.** The owner: "Why does Spot
+Finder only go 5 days ahead? We have all this other data." It was six days by a
+number of ours, not by the data; ten is as far as the waves come with their
+swell. After the sixth day the forecast steps six hours at a time and is a
+rougher guide, so the line under the day says "less certain", with the date, as
+the weekdays come round again. A run of good hours ends with the light, never
+at the forecast's next step in the night.

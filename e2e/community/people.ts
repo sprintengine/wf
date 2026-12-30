@@ -8,7 +8,7 @@
  */
 export const AOIFE = "aoife";
 export const CIAN = "cian";
-/** On the site's team. users.role is written by hand; api.ts is that hand. */
+/** On the site's team. SITE_STAFF names it in production; here api.ts does. */
 export const STAFF = "sorcha";
 
 export const userId = (name: string) => `dev_${name}`;

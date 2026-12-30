@@ -209,7 +209,9 @@ export default function LandingApp() {
             </h2>
             <p className="ld-lede ld-rise">
               The Spot finder lists the spots near you with the best one first,
-              for any day of the next two weeks.
+              for any day of the next two weeks. It all runs on{" "}
+              <a href={`${STARS_HREF}#force-5`}>Force 5</a>, our wind and wave
+              model.
             </p>
             <div
               className="ld-mac ld-rise"

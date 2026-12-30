@@ -1,3 +1,4 @@
+import { CLIENT_IP_HEADER } from "../../market/api/src/clientIp";
 import { describe, expect, it } from "vitest";
 import { createLimiter } from "../../community/api/limits";
 import { FIXTURE_NOW, fixtureSource } from "../../mcp/api/testing";
@@ -251,7 +252,7 @@ describe("POST /chat", () => {
     const r = router({
       limiter: createLimiter(() => new Date(FIXTURE_NOW), COMPANION_RATES),
     });
-    const from = { "X-Forwarded-For": "203.0.113.9" };
+    const from = { [CLIENT_IP_HEADER]: "203.0.113.9" };
     for (let i = 0; i < 6; i++) {
       const ok = await post(r, "/chat", body(), from);
       expect(ok.status).toBe(200);
@@ -261,7 +262,7 @@ describe("POST /chat", () => {
     expect(limited.status).toBe(429);
     expect(limited.headers.get("Retry-After")).toBeTruthy();
     expect(
-      (await post(r, "/chat", body(), { "X-Forwarded-For": "198.51.100.1" }))
+      (await post(r, "/chat", body(), { [CLIENT_IP_HEADER]: "198.51.100.1" }))
         .status,
     ).toBe(200);
   });

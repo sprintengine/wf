@@ -17,6 +17,7 @@ import {
 } from "react";
 import { onItemPressed, setMapItems } from "../force5/src/mapItems";
 import { SESSION_PARAM, tidySearch } from "../force5/src/siteNav";
+import type { Spot } from "../force5/src/weather";
 import type { SharedSession } from "../sessions/shared/types";
 import { sessionLine } from "../sessions/shared/words";
 import { useAccount } from "../shared/web/account";
@@ -45,9 +46,11 @@ function forgetAsked() {
 
 export default function SharedSessions({
   map,
+  spots,
   reducedMotion,
 }: {
   map: ChartMap;
+  spots: readonly Spot[];
   reducedMotion: boolean;
 }) {
   const auth = useAccount();
@@ -128,12 +131,14 @@ export default function SharedSessions({
   );
 
   if (!open && !gone) return null;
+  const spot = spots.find((s) => s.id === open?.spotId);
   return (
     <Suspense fallback={null}>
       <OpenSession
         key={open?.id ?? "gone"}
         map={map}
         session={open}
+        spotAt={spot ? [spot.lon, spot.lat] : null}
         now={now}
         signedIn={Boolean(auth?.signedIn)}
         reducedMotion={reducedMotion}

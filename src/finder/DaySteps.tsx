@@ -1,9 +1,11 @@
 /**
  * The day the spot finder shows, and the way to the others: ‹ Today ›, a
- * day a press, from today to the fifth day after it (finder.ts
+ * day a press, from today to the ninth day after it (finder.ts
  * `cardDates`). Each end's arrow is off where there is no day past it. The
  * day is said plainly: Today, Tomorrow, then the weekday ("Thursday"), past
- * a phone's width its date beside it in grey. The arrow keys step it too while either button
+ * a phone's width its date beside it in grey. Past the sixth day (`NEAR_DAYS`)
+ * the forecast is less certain, and a line under the day says so, with the
+ * date at every width, since the weekdays come round again. The arrow keys step it too while either button
  * holds the focus, and the focus stays in the control when an end turns its
  * button off.
  *
@@ -15,24 +17,28 @@ import { useRef, type KeyboardEvent } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "../../ui/Button";
 import { tv } from "../../ui/tv";
-import { dayLong, dayShort, irishDate, irishTomorrow } from "../strip";
+import { NEAR_DAYS } from "./finder";
+import {
+  dayLong,
+  dayMonth,
+  dayShort,
+  irishDate,
+  irishTomorrow,
+} from "../strip";
 
 const styles = tv({
   slots: {
     // The head's first part, as wide as the heart and the filter leave it:
     // an arrow at either end, the day between them.
     base: "flex min-w-0 flex-1 items-center gap-2",
-    day: "m-0 flex min-w-0 flex-1 items-baseline justify-center gap-2 text-center font-body whitespace-nowrap",
+    // As tall with its second line as without it, so nothing under it moves.
+    said: "flex h-9 min-w-0 flex-1 flex-col justify-center",
+    day: "m-0 flex min-w-0 items-baseline justify-center gap-2 text-center font-body whitespace-nowrap",
     name: "text-prose font-semibold text-ink",
     // A phone has the day's name alone.
     date: "text-body text-ink-muted max-wide:hidden",
+    far: "m-0 text-center font-body text-label leading-tight whitespace-nowrap text-ink-muted",
   },
-});
-
-const dayMonth = new Intl.DateTimeFormat("en-GB", {
-  timeZone: "Europe/Dublin",
-  day: "numeric",
-  month: "short",
 });
 
 /** A day of the finder's in words: its name ("Today", "Tomorrow", "Thursday") and its date. */
@@ -89,6 +95,7 @@ export function DaySteps({
     step(by);
   };
   const words = dayWords(day, now);
+  const far = at >= NEAR_DAYS;
   return (
     <div
       className={s.base()}
@@ -109,10 +116,17 @@ export function DaySteps({
       >
         <ChevronLeft size={16} strokeWidth={1.75} aria-hidden="true" />
       </Button>
-      <p className={s.day()} aria-live="polite" data-finder-day={day}>
-        <span className={s.name()}>{words.name}</span>
-        <span className={s.date()}>{words.date}</span>
-      </p>
+      <div className={s.said()} aria-live="polite" data-finder-day={day}>
+        <p className={s.day({ class: far ? "leading-tight" : undefined })}>
+          <span className={s.name()}>{words.name}</span>
+          {!far && <span className={s.date()}>{words.date}</span>}
+        </p>
+        {far && (
+          <p className={s.far()} data-day-far>
+            {words.date}, less certain
+          </p>
+        )}
+      </div>
       <Button
         ref={on}
         variant="quiet"

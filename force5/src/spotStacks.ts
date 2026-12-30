@@ -1,6 +1,6 @@
 /**
- * What is at a spot besides its forecast, on the finder's map and the full
- * chart: the items the site's parts put on the map (./mapItems.ts).
+ * What is at a spot besides its forecast, on the finder's map: the items the
+ * site's parts put on it (./mapItems.ts). The full chart has none.
  *
  * At rest an item is a circle tucked behind the right-hand end of the spot's
  * pill, the pill's own height so that their curves match, a second one behind
@@ -10,11 +10,7 @@
  * the forecast first, where there was a pill, then a row for each item. A
  * press on the forecast opens the spot, as the pill does.
  *
- * From far out on the full chart, where a county's label stands for its spots
- * (./countyLabels.ts), their items are behind the label in the same way.
- *
- * Laid out where the camera rests, once the pills and the labels are
- * (`MARKS_EVENT`), and moved with the map in between. Looks and timings are
+ * Laid out where the camera rests, once the pills are (`MARKS_EVENT`), and moved with the map in between. Looks and timings are
  * ./spotStacks.css; the sums are ./stackPlace.ts.
  */
 import type * as maplibregl from "maplibre-gl";
@@ -76,7 +72,7 @@ interface Place {
   /** Where it stands on the screen: the pill's middle, or the spot. */
   x: number;
   y: number;
-  /** The pill, ring or label, and its size. */
+  /** The pill, and its size. */
   mark: { el: HTMLElement; w: number; h: number } | null;
   spot: Spot | null;
   items: PlacedItem[];
@@ -192,22 +188,19 @@ export function createSpotStacks(
   /** Every place with something on it, and the mark it is behind. */
   const places = (frame: DOMRect): Place[] => {
     const out = new Map<string, Place>();
-    const markOf = (el: HTMLElement | null, ring = false) => {
+    const markOf = (el: HTMLElement | null) => {
       const r = el?.getBoundingClientRect();
       if (!el || !r?.width) return null;
       return {
         el,
-        // A light's button is a little wider than the ring it draws.
-        w: ring ? 18 : el.offsetWidth,
-        h: ring ? 18 : el.offsetHeight,
+        w: el.offsetWidth,
+        h: el.offsetHeight,
         x: r.left + r.width / 2 - frame.left,
         y: r.top + r.height / 2 - frame.top,
       };
     };
-    const far =
-      box.classList.contains("z-lo") && box.classList.contains("has-counties");
     for (const item of mapItems()) {
-      let key = placeKey(item);
+      const key = placeKey(item);
       let name: string;
       let lngLat: [number, number];
       let spot: Spot | null = null;
@@ -217,26 +210,11 @@ export function createSpotStacks(
         if (!spot) continue;
         name = spot.name;
         lngLat = [spot.lon, spot.lat];
-        if (far) {
-          const county = spot.county
-            ? box.querySelector<HTMLElement>(
-                `.county[data-county="${CSS.escape(spot.county)}"]:not(.is-out)`,
-              )
-            : null;
-          if (county) {
-            key = `county:${spot.county}`;
-            name = spot.county!;
-            spot = null;
-            mark = markOf(county);
-          }
-        } else {
-          const light = box.querySelector<HTMLElement>(
-            `.lt[data-spot-id="${CSS.escape(spot.id)}"]`,
-          );
-          const plain = box.classList.contains("is-plain");
-          if (light && (!plain || light.classList.contains("lt-pilled")))
-            mark = markOf(light, !plain);
-        }
+        mark = markOf(
+          box.querySelector<HTMLElement>(
+            `.lt.lt-pilled[data-spot-id="${CSS.escape(spot.id)}"]`,
+          ),
+        );
       } else {
         name = item.place.name;
         lngLat = [item.place.lon, item.place.lat];
@@ -260,32 +238,6 @@ export function createSpotStacks(
     ];
   };
 
-  /** The county's own row, for a label its spots are behind: it flies there, as the label does. */
-  const countyRow = ({ name, mark }: Place): HTMLElement => {
-    const el = mark!.el;
-    const row = tag("button", "stack-row");
-    row.type = "button";
-    row.dataset.row = "county";
-    const disc = el.querySelector<HTMLElement>(".county-stars");
-    const face = tag("span", "stack-circle is-wind");
-    face.setAttribute("aria-hidden", "true");
-    if (disc) {
-      const paint = getComputedStyle(disc);
-      face.style.background = paint.backgroundColor;
-      face.style.color = paint.color;
-      face.append(...[...disc.childNodes].map((node) => node.cloneNode(true)));
-    }
-    const words = tag("span", "stack-words", name);
-    const wind = el.querySelector(".county-wind")?.textContent;
-    if (wind) words.append(tag("small", "", wind));
-    row.append(face, words);
-    row.addEventListener("click", () => {
-      close();
-      el.click();
-    });
-    return row;
-  };
-
   /** The forecast's own row: what the pill said, in the pill's colour. */
   const forecastRow = (place: Place): HTMLElement | null => {
     const { spot, mark } = place;
@@ -306,23 +258,15 @@ export function createSpotStacks(
     const face = tag("span", "stack-circle is-wind");
     face.setAttribute("aria-hidden", "true");
     const pill = mark.el.querySelector<HTMLElement>(".lt-pill");
-    const ring = mark.el.querySelector(".lt-ring");
-    const paint =
-      box.classList.contains("is-plain") && pill
-        ? {
-            fill: getComputedStyle(pill).backgroundColor,
-            ink: getComputedStyle(pill).color,
-          }
-        : ring
-          ? { fill: getComputedStyle(ring).fill, ink: "" }
-          : null;
+    const paint = pill && {
+      fill: getComputedStyle(pill).backgroundColor,
+      ink: getComputedStyle(pill).color,
+    };
     // A wind off the shore keeps its red arrow, on the dark it is drawn on.
     const off = mark.el.matches(".off, .xoff");
     const none =
       !paint ||
-      paint.fill === "none" ||
-      (box.classList.contains("is-plain") &&
-        !mark.el.matches(".lt-tint:not(.s0, .dark, .pending), .lt-wave, .sel"));
+      !mark.el.matches(".lt-tint:not(.s0, .dark, .pending), .lt-wave, .sel");
     face.style.background = off
       ? "var(--map-pill)"
       : none
@@ -438,8 +382,7 @@ export function createSpotStacks(
         ? `left:${LINE_FROM}px;padding-left:${ROWS_FROM - LINE_FROM}px`
         : `right:${LINE_FROM}px;padding-right:${ROWS_FROM - LINE_FROM}px`;
     const { shown, more } = pageOf(items, page);
-    const forecast =
-      mark && !place.spot ? countyRow(place) : forecastRow(place);
+    const forecast = forecastRow(place);
     const rows = [...(forecast ? [forecast] : []), ...shown.map(itemRow)];
     if (more) {
       const next = tag("button", "stack-row is-more", `${more} more`);
@@ -519,7 +462,6 @@ export function createSpotStacks(
         state.pill ?? [state.windKn, state.gustKn, state.from],
         state.stars,
       ],
-      mark && !spot && mark.el.textContent,
       view?.units,
       view?.hour,
       view?.foot,
@@ -543,7 +485,7 @@ export function createSpotStacks(
       ({ x, y }) => x >= 0 && x <= frame.width && y >= 0 && y <= room.b,
     );
     const pills: { el: Element; box: Box }[] = [
-      ...box.querySelectorAll(".lt.lt-pilled, .county:not(.is-out)"),
+      ...box.querySelectorAll(".lt.lt-pilled"),
     ].map((el) => {
       const r = el.getBoundingClientRect();
       return {

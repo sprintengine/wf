@@ -1,7 +1,6 @@
 /**
- * An in-memory Repo with the same semantics as the Postgres one. It backs the
- * unit tests and `MARKET_DB=memory`, which lets the whole marketplace run on
- * a laptop with no database. Nothing survives a restart. People live in the
+ * An in-memory Repo with the same semantics as the SQLite one. It backs the
+ * unit tests and the end-to-end suite. People live in the
  * site's memory users repo, handed in so both see the same rows.
  */
 import {

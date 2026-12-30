@@ -1,23 +1,16 @@
 /**
- * One contract, two stores: the memory repo always, and Postgres when
- * DATABASE_URL is set (npm run market:db), in a schema of its own made by the
- * real migrations and dropped afterwards.
+ * One contract, two stores: the memory repo, and SQLite with the site's own
+ * schema, a fresh database for every test.
  */
-import postgres from "postgres";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import {
-  COMMENTS_LEDGER,
-  COMMENTS_MIGRATIONS_DIR,
-  migrate,
-  type Db,
-} from "../../market/api/src/db";
+import { beforeEach, describe, expect, it } from "vitest";
+import { freshDb } from "../../market/api/src/db-node";
 import { newId } from "../../market/api/src/ids";
 import type { UsersRepo } from "../../site/api/repo";
 import { memoryUsersRepo } from "../../site/api/repo-memory";
-import { pgUsersRepo } from "../../site/api/repo-pg";
+import { sqliteUsersRepo } from "../../site/api/repo-sqlite";
 import type { CommentsRepo } from "./repo";
 import { memoryCommentsRepo } from "./repo-memory";
-import { pgCommentsRepo } from "./repo-pg";
+import { sqliteCommentsRepo } from "./repo-sqlite";
 
 interface Store {
   repo: CommentsRepo;
@@ -135,40 +128,15 @@ contract("memory repo", async () => {
   return { users, repo, stored: async (id) => repo.peek(id) };
 });
 
-const url = process.env.DATABASE_URL;
-
-describe.skipIf(!url)("Postgres", () => {
-  const schema = `comments_test_${Date.now().toString(36)}`;
-  let sql: Db;
-
-  beforeAll(async () => {
-    sql = postgres(url!, {
-      max: 5,
-      onnotice: () => {},
-      connection: { search_path: schema },
-    });
-    await sql`create schema ${sql(schema)}`;
-    await migrate(sql);
-    const run = () => migrate(sql, COMMENTS_MIGRATIONS_DIR, COMMENTS_LEDGER);
-    expect(await run()).toEqual(["0001_init.sql"]);
-    expect(await run()).toEqual([]);
-  }, 60_000);
-
-  afterAll(async () => {
-    await sql`drop schema ${sql(schema)} cascade`;
-    await sql.end({ timeout: 5 });
-  });
-
-  contract("Postgres repo", async () => {
-    await sql`truncate users cascade`;
-    return {
-      users: pgUsersRepo(sql),
-      repo: pgCommentsRepo(sql, makeClock()),
-      stored: async (id) => {
-        const [row] = await sql<{ body: string }[]>`
-          select body from spot_comments where id = ${id}`;
-        return row?.body ?? null;
-      },
-    };
-  });
+contract("SQLite", async () => {
+  const sql = await freshDb();
+  return {
+    users: sqliteUsersRepo(sql),
+    repo: sqliteCommentsRepo(sql, makeClock()),
+    stored: async (id) => {
+      const [row] = await sql<{ body: string }[]>`
+        select body from spot_comments where id = ${id}`;
+      return row?.body ?? null;
+    },
+  };
 });

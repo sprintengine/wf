@@ -145,10 +145,8 @@ test("MapLibre and React are cached apart from the map's own code", async ({
   expect(app[0].bytes).toBeLessThan(450_000);
   // Uncompressed, as the preview serves it: MapLibre 1.03 MB and its worker
   // 0.51 MB, React 0.22 MB, the map 0.28 MB and some shared code. A new
-  // dependency on the map has to argue for itself. This build has every
-  // section on: the events are 18 kB of it (the button, its menu and what puts
-  // them on the map), with the card and the form loaded when they are opened.
-  expect(scriptBytes(responses)).toBeLessThan(2_420_000);
+  // dependency on the map has to argue for itself.
+  expect(scriptBytes(responses)).toBeLessThan(2_400_000);
 });
 
 test("the map fills in without moving the page", async ({ page }) => {

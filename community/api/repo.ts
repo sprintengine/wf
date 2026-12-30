@@ -1,7 +1,7 @@
 /**
- * The persistence seam. The router talks only to this interface; `repo-pg.ts`
- * implements it on Postgres and `repo-memory.ts` on plain maps for tests and
- * for running the API with no database at all. People are not kept here:
+ * The persistence seam. The router talks only to this interface; `repo-sqlite.ts`
+ * implements it on the site's database and `repo-memory.ts` on plain maps for
+ * tests. People are not kept here:
  * authors and viewers are rows of the site's `users` table (site/api/repo.ts),
  * which this repo only joins against.
  *

@@ -14,10 +14,10 @@
  * budget_exhausted until the 1st, pointing the rider at their own assistant.
  */
 import { randomUUID } from "node:crypto";
-import { getConnInfo } from "@hono/node-server/conninfo";
 import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { z } from "zod";
+import { clientIp } from "../../market/api/src/clientIp.js";
 import { createLimiter, type Limiter } from "../../community/api/limits.js";
 import type { ForecastSource } from "../../mcp/api/source.js";
 import {
@@ -144,16 +144,6 @@ const budgetSpent = (resumes: string) => ({
   message: `Gust has answered all he can this month and is back on ${dayOf(resumes)}. Until then, ask your own AI assistant: wingfoil.ie works in Claude, ChatGPT and more.`,
   resumes,
 });
-
-function clientIp(c: Context): string {
-  const forwarded = c.req.header("x-forwarded-for")?.split(",")[0]?.trim();
-  if (forwarded) return forwarded;
-  try {
-    return getConnInfo(c).remote.address ?? "unknown";
-  } catch {
-    return "unknown";
-  }
-}
 
 export function createCompanionRouter(deps: CompanionDeps) {
   const r = new Hono();

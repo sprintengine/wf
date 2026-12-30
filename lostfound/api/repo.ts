@@ -1,7 +1,6 @@
 /**
- * The persistence seam for lost and found: `repo-pg.ts` on Postgres,
- * `repo-memory.ts` on plain maps for tests and for running the API with no
- * database. What is taken down is deleted, not kept.
+ * The persistence seam for lost and found: `repo-sqlite.ts` on the
+ * site's database, `repo-memory.ts` on plain maps for tests. What is taken down is deleted, not kept.
  */
 import type { AnswerState, Item, Kind } from "../shared/types.js";
 

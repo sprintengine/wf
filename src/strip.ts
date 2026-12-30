@@ -42,7 +42,7 @@ const weekdayLong = new Intl.DateTimeFormat("en-IE", {
   timeZone: TIME_ZONE,
   weekday: "long",
 });
-const dayMonth = new Intl.DateTimeFormat("en-GB", {
+export const dayMonth = new Intl.DateTimeFormat("en-GB", {
   timeZone: TIME_ZONE,
   day: "numeric",
   month: "short",
@@ -69,16 +69,22 @@ export const hourLabel = (time: number) => clock(time).slice(0, 2);
 export const irishTomorrow = (now: number) =>
   irishDate(Date.parse(`${irishDate(now)}T12:00:00Z`) + 24 * 3600000);
 
+const noonOf = (date: string) => Date.parse(`${date}T12:00:00Z`);
+
 /**
  * The Irish day of `time` in words, as it is from `now`: "today",
- * "tomorrow", or "on Thursday" for a day further on (or gone). For the end
+ * "tomorrow", or "on Thursday" for a day further on (or gone), with its date
+ * once the weekdays come round again ("on Thursday 7 Jan"). For the end
  * of a sentence: "Stars at 13:00 tomorrow".
  */
 export function onDay(time: number, now: number): string {
   const date = irishDate(time);
   if (date === irishDate(now)) return "today";
   if (date === irishTomorrow(now)) return "tomorrow";
-  return `on ${dayLong(time)}`;
+  const days = (noonOf(date) - noonOf(irishDate(now))) / 86400000;
+  return days < 6
+    ? `on ${dayLong(time)}`
+    : `on ${dayLong(time)} ${dayMonth.format(new Date(noonOf(date)))}`;
 }
 
 export interface StripColumn extends DockColumn {
@@ -318,7 +324,11 @@ export function stripTrack(g: StripGeometry, width: number): StripTrack {
     scrollFor = (c) => ((c - c0) * max) / (cN - c0 || 1);
   } else {
     timeAt = (s) =>
-      s < head ? c0 + 2 * s : s > max - tail ? 2 * s + mid - max + tail : s + mid;
+      s < head
+        ? c0 + 2 * s
+        : s > max - tail
+          ? 2 * s + mid - max + tail
+          : s + mid;
     scrollFor = (c) =>
       c < c0 + 2 * head
         ? (c - c0) / 2
@@ -394,7 +404,13 @@ export function rainColumns(
     const k = stepCovering(intervals, t);
     if (k === null) return null;
     const { start, end } = intervals[k];
-    return { steps: [k], step: k, own: false, end, hours: hoursBetween(start, end) };
+    return {
+      steps: [k],
+      step: k,
+      own: false,
+      end,
+      hours: hoursBetween(start, end),
+    };
   });
   // The latest column inside a longer interval prints it.
   const printed = new Set<number>();

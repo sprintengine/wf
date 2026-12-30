@@ -27,6 +27,7 @@ import {
   Avatar,
   Button,
   Card,
+  FadeText,
   Figure,
   Heading,
   Link,
@@ -46,15 +47,16 @@ const styles = tv({
     cup: "flex h-full w-full items-center justify-start gap-4 rounded-surface bg-sunken p-4 text-left transition-colors duration-fast hover:bg-raised max-wide:flex-col max-wide:items-start max-wide:gap-3",
     cupWords: "grid min-w-0 gap-1.5",
     cupName: "text-body text-ink-2",
-    cupWho: "truncate text-prose font-semibold text-ink",
+    cupWho: "text-prose font-semibold text-ink",
     standings: "grid items-start gap-x-12 gap-y-6",
     podium:
       "m-0 mx-auto grid w-full max-w-form list-none grid-cols-3 items-end gap-2 p-0 wide:gap-4",
     face: "ring-3 ring-offset-3 ring-offset-ground",
     others: "grid gap-3",
-    step: "grid min-w-0 justify-items-center gap-3 text-center",
-    who: "w-full truncate text-prose font-semibold wide:text-lead",
-    amount: "text-ink",
+    step: "grid min-w-0 grid-cols-1 justify-items-center gap-3 text-center",
+    who: "w-full text-prose font-semibold wide:text-lead",
+    // On a phone the unit goes under the number.
+    amount: "text-ink max-sm:flex-col max-sm:items-center max-sm:gap-0",
     block:
       "grid w-full origin-bottom place-items-center rounded-t-surface border-0 border-t-4 bg-sunken text-title text-ink-2 motion-safe:animate-rise",
     list: "m-0 grid list-none gap-1 p-0",
@@ -80,6 +82,8 @@ const styles = tv({
         step: "col-start-2 row-start-1",
         block: "h-36 border-medal-gold wide:h-52",
         face: "ring-medal-gold",
+        // No wider than its step, on a phone.
+        amount: "max-sm:*:first:text-title",
       },
       2: {
         step: "col-start-1 row-start-1",
@@ -205,7 +209,9 @@ function Cup({
           value={leader ? boardValue(board, leader.value) : "–"}
           unit={leader && unit}
         />
-        <span className={s.cupWho()}>{leader?.name ?? "Nobody yet"}</span>
+        <FadeText className={s.cupWho()}>
+          {leader?.name ?? "Nobody yet"}
+        </FadeText>
       </span>
     </Pressable>
   );
@@ -243,11 +249,11 @@ function Standings({ board, standings, mine }: Leaderboard & { board: Board }) {
                 size={at ? "md" : "lg"}
                 className={step.face()}
               />
-              <span className={s.who()}>
+              <FadeText className={s.who()}>
                 <Link href={riderHref(rider.handle)}>{rider.name}</Link>
-              </span>
+              </FadeText>
               <Figure
-                className={s.amount()}
+                className={step.amount()}
                 size={at ? "md" : "lg"}
                 value={boardValue(board, rider.value)}
                 unit={unit}

@@ -49,7 +49,8 @@ const styles = tv({
   slots: {
     main: "mx-auto grid w-full max-w-page content-start gap-8 pt-7 pb-14 max-sm:gap-6 max-sm:pt-5",
     head: "flex flex-wrap items-center gap-x-5 gap-y-4",
-    who: "grid min-w-0 flex-1 gap-1",
+    // Beside the buttons while there is room for a name, else over them.
+    who: "grid min-w-0 flex-1 gap-1 wide:min-w-80",
     line: "m-0 text-prose text-ink-2",
     acts: "flex flex-wrap gap-2 max-wide:w-full",
     cups: "m-0 grid list-none grid-cols-2 gap-3 p-0 rail:grid-cols-4",

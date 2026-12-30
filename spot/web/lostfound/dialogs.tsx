@@ -24,7 +24,8 @@ import type { LostFoundApi } from "./api";
 
 const styles = tv({
   slots: {
-    days: "grid grid-cols-2 gap-3",
+    // A date in full is wider than half of a small phone.
+    days: "grid gap-3 sm:grid-cols-2",
     keep: "grid gap-1",
     hint: "m-0 text-body leading-normal text-ink-muted",
   },

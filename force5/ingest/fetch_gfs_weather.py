@@ -13,7 +13,7 @@ the dock reads either the same way, with a precomputed series per riding
 location, and a map frame at every step carrying `precip` and `clct`, as
 ICON-EU's do: the map's Weather field draws ICON-EU's sky and rain for its
 three days and these past them (src/rainData.ts). On the 0.25° crop a frame is
-81 × 45 cells, some 25 KB of JSON and a few KB compressed. Steps are GFS's own:
+81 × 53 cells, some 25 KB of JSON and a few KB compressed. Steps are GFS's own:
 hourly to +120 h, so the dock's rain is each hour's own there, and
 three-hourly beyond, declared as a `stepRanges` ladder.
 
@@ -464,7 +464,7 @@ def manifest_for(run, run_time, args, grid, frames, series):
             f"types) are read from one cycle at hourly steps to +{HOURLY_THROUGH} h and three-hourly "
             "steps beyond, checked for parameter, level, units, "
             "statistical processing, initialization and valid time, then cropped to 18°W–2°E / "
-            "48°–59°N on the source grid, rows north-to-south and columns west-to-east. Values are "
+            "48°–61°N on the source grid, rows north-to-south and columns west-to-east. Values are "
             "converted to the published units and rounded once (0.1 °C, whole per cent, 0.1 hPa, "
             "0.1 km, 0.1 mm, whole J/kg) and clipped into their plausible range; a value outside it "
             "fails the run. precip is derived by differencing APCP, and ww from the precipitation "

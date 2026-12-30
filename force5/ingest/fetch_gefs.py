@@ -418,7 +418,7 @@ def main():
         "Averaging gusts across members lowers them further than any single member's gust.",
         "processing": f"Ensemble mean of members 0–{len(members) - 1} (control first), cropped "
         "from NOAA's 0.25° global regular latitude/longitude grid without downscaling; source "
-        "0–360° longitudes are normalised to −180…180° before cropping to 18°W–2°E, 48–59°N. "
+        "0–360° longitudes are normalised to −180…180° before cropping to 18°W–2°E, 48–61°N. "
         f"Rows run north-to-south and columns west-to-east. Uniform {args.step}-hour source steps "
         f"to +{args.hours}h; no hours are interpolated or invented. Values are model output in "
         "m/s rounded to 0.01. Frames carry the mean only: member spread is published solely as "

@@ -34,7 +34,7 @@ that resolution alone determines accuracy. Ensemble probabilities are future wor
    lead/valid time, vector orientation, unit, grid, missing component and implausible
    values. Reuse the existing regular-grid decoder. Crop west −80°, south 20°,
    east 20°, north 70°: 401 × 201 cells, the North Atlantic, ECMWF's own box,
-   where the other models share −18°/48°/2°/59° (81 × 45)
+   where the other models share −18°/48°/2°/61° (81 × 53)
    (LIVE_FORECAST_PIPELINE.md). Do not spatially downscale
    the input.
 3. **Publish:** write content-addressed frame JSONs and named-spot summaries;

@@ -56,7 +56,9 @@ test.describe("the landing page", () => {
       .click();
     await expect(page).toHaveURL(/\/stars#force-5$/);
     await expect(
-      page.getByRole("heading", { name: "Force 5, our wind and wave model" }),
+      page.getByRole("heading", {
+        name: "Force 5, our physics model of the wind and waves",
+      }),
     ).toBeInViewport();
   });
 

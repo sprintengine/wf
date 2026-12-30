@@ -17,8 +17,8 @@ export interface Scene {
 
 export interface SceneOptions {
   canvas: HTMLCanvasElement;
-  /** One picture and no movement, for a reader who asks for less motion. */
-  still: boolean;
+  /** The device cannot keep up, so the picture has stopped as if it were paused. */
+  onStopped: () => void;
   /** The first picture is on the canvas. */
   onReady: () => void;
 }
@@ -32,23 +32,6 @@ export const hash = (i: number) => {
   return s - Math.floor(s);
 };
 
-export interface Wave {
-  kx: number;
-  ky: number;
-  w: number;
-  a: number;
-  ph: number;
-}
-export interface Ripples {
-  A: Wave[];
-  B: Wave[];
-  LA: number;
-  LB: number;
-  h: number;
-  t: number;
-  mss: number;
-}
-
 /** Waves that a wind raises over a stretch of water: JONSWAP (1973). Height in metres, period in seconds. */
 export function windSea(U: number, fetch: number) {
   const g = 9.81,
@@ -61,99 +44,31 @@ export function windSea(U: number, fetch: number) {
   };
 }
 
-/** Waves in each of the two tiles. */
-export const N = 60;
 export const QUAD_V = `out vec2 vUv; void main(){ vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
-// One tile of water: every wave fits a whole number of times, so the tile repeats without a seam.
-export const TILE_F = /* glsl */ `
-precision highp float; in vec2 vUv; uniform vec4 uW[${N}]; uniform float uL; out vec4 o;
-void main(){
-  vec2 p = vUv * uL; float h = 0.0, c = 0.0; vec2 s = vec2(0.0);
-  for (int i = 0; i < ${N}; i++) {
-    vec4 w = uW[i]; float k = length(w.xy), q = dot(w.xy, p) - w.z, ka = k * w.w, cs = cos(q), sn = sin(q);
-    h += w.w * (cs + 0.5 * ka * (2.0 * cs * cs - 1.0));
-    s -= w.w * w.xy * sn * (1.0 + 2.0 * ka * cs); c += ka * cs;
-  }
-  o = vec4(h, s, c);
-}`;
-/**
- * The waves for a wind: two sets, the longer in one tile and the ripples in the
- * other. `to` is the way they run, clockwise from straight ahead, and `dep` the
- * depth of the water.
- */
-export function waves(
-  U0: number,
-  fetch: number,
-  to: number,
-  dep: number,
-): Ripples {
-  const m = windSea(U0, fetch),
-    w0 = (2 * Math.PI) / Math.max(m.t, 0.45),
-    g = 9.81;
-  const S = (w: number) =>
-    (1 / w ** 4) *
-    Math.exp(-1.25 * (w0 / w) ** 4) *
-    3.3 **
-      Math.exp(-((w - w0) ** 2) / (2 * (w < w0 ? 0.07 : 0.09) ** 2 * w0 * w0));
-  const LA = clamp((9 * 2 * Math.PI * g) / (w0 * w0), 6, 60),
-    LB = LA / 4.3;
-  const pick = (L: number, a: number, b: number, seed: number) => {
-    const list: Wave[] = [];
-    for (let i = 0; i < N; i++) {
-      const f = (i + hash(i + seed)) / N,
-        w = a * (b / a) ** f,
-        dw = (w * Math.log(b / a)) / N;
-      let k = (w * w) / g;
-      for (let j = 0; j < 6; j++) k = (w * w) / (g * Math.tanh(k * dep));
-      const wide = 0.95 + 0.9 * clamp(w / w0 / 3 - 0.33, 0, 1),
-        th =
-          to +
-          wide *
-            1.25 *
-            (hash(i * 7 + seed) +
-              hash(i * 13 + seed + 5) +
-              hash(i * 29 + seed + 9) -
-              1.5);
-      const nx = Math.round((k * Math.sin(th) * L) / 6.28319),
-        ny = Math.round((k * Math.cos(th) * L) / 6.28319);
-      if (!nx && !ny) continue;
-      const kx = (nx * 6.28319) / L,
-        ky = (ny * 6.28319) / L,
-        kk = Math.hypot(kx, ky);
-      list.push({
-        kx,
-        ky,
-        w: Math.sqrt(g * kk * Math.tanh(kk * dep) + 7.4e-5 * kk ** 3),
-        a: Math.sqrt(2 * S(w) * dw),
-        ph: hash(i * 3 + seed) * 6.283,
-      });
-    }
-    return list;
-  };
-  const A = pick(LA, 0.75 * w0, 3.3 * w0, 11),
-    B = pick(LB, 3.3 * w0, 10 * w0, 77),
-    e = [...A, ...B].reduce((v, o) => v + (o.a * o.a) / 2, 0),
-    s = m.h / 4 / Math.sqrt(e);
-  for (const o of [...A, ...B]) o.a *= s;
-  // the slopes of a real sea grow with the wind: Cox and Munk (1954), less on short water
-  const want = (0.003 + 0.00512 * U0) * 0.62,
-    mss = (l: Wave[]) =>
-      l.reduce((v, o) => v + (o.a * Math.hypot(o.kx, o.ky)) ** 2 / 2, 0),
-    have = mss(A),
-    left = Math.max(want - have, want * 0.25),
-    b = Math.sqrt(left / Math.max(mss(B), 1e-9));
-  for (const o of B) o.a *= clamp(b, 0.3, 3);
-  // with no wind the water lies still
-  const calm = clamp(U0 / 1.5, 0, 1);
-  for (const o of [...A, ...B]) o.a *= calm;
-  return { A, B, LA, LB, h: m.h * calm, t: m.t, mss: mss(A) + mss(B) };
-}
-
 /**
  * The light of a low sun, over photos taken with it high (`uLow`, 0 to 1): a
  * deeper sky with the glow along the horizon, warmest under the sun, and a
  * shore with no sun on it.
  */
+/**
+ * The sun on rough water, for any shader that draws it: small faces that happen
+ * to throw it at the eye. Each is a point that flashes and goes; how likely one
+ * is follows from the slope it needs against the slope the water has there (Cox
+ * and Munk, 1954). `at` is the place in the view, across and down, as angles.
+ */
+export const GLINTS = /* glsl */ `
+float hash1(vec2 p){ p = fract(p * vec2(0.1031, 0.1137)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
+float glints(vec3 N, vec3 V, vec3 sun, float mss, vec2 at){
+  vec3 H = normalize(V + sun); vec2 off = H.xz / max(H.y, 0.05) - N.xz / max(N.y, 0.05);
+  float like = 0.30 * exp(-dot(off, off) / (mss * 2.6 + 0.0004)), sum = 0.0; if (like < 0.002) return 0.0;
+  for (int k = 0; k < 2; k++) {
+    vec2 g = at * vec2(300.0, 560.0) * (k == 0 ? 1.0 : 0.61) + float(k) * 17.3, id = floor(g);
+    float h = hash1(id), t = uTime * (3.0 + 3.0 * h) + h * 40.0, n = floor(t);
+    vec2 c = 0.3 + 0.4 * vec2(hash1(id + n * 1.7), hash1(id + n * 2.9 + 5.0));
+    sum += step(hash1(id + n * 0.37 + 9.0), like) * sin(3.14159 * (t - n)) * smoothstep(0.36, 0.05, length((g - id - c) * vec2(0.8, 1.0))) * (0.35 + h);
+  }
+  return sum;
+}`;
 export const LOW_SUN = /* glsl */ `
 uniform float uLow;
 vec3 lowSky(vec3 c, float up, float fromSun){      // up: tangent above the horizon; fromSun: radians round from the sun
@@ -181,62 +96,6 @@ export const lowSun = (el: number) => {
     bright: (0.72 + 0.28 * up) * (0.01 + 0.99 * set ** 2),
   };
 };
-
-/** The two tiles, drawn again for each picture. */
-export function tiles(renderer: THREE.WebGLRenderer) {
-  const target = () => {
-    const t = new THREE.WebGLRenderTarget(512, 512, {
-      type: THREE.HalfFloatType,
-      depthBuffer: false,
-      wrapS: THREE.RepeatWrapping,
-      wrapT: THREE.RepeatWrapping,
-      minFilter: THREE.LinearMipmapLinearFilter,
-      generateMipmaps: true,
-    });
-    t.texture.anisotropy = Math.min(
-      16,
-      renderer.capabilities.getMaxAnisotropy(),
-    );
-    return t;
-  };
-  const A = target(),
-    B = target();
-  const uniforms = {
-    uW: { value: Array.from({ length: N }, () => new THREE.Vector4()) },
-    uL: { value: 24 },
-  };
-  const material = new THREE.ShaderMaterial({
-    glslVersion: THREE.GLSL3,
-    vertexShader: QUAD_V,
-    fragmentShader: TILE_F,
-    uniforms,
-    depthTest: false,
-    depthWrite: false,
-  });
-  return {
-    A: A.texture,
-    B: B.texture,
-    draw(sea: Ripples, time: number, pass: Pass) {
-      for (const [target, list, length] of [
-        [A, sea.A, sea.LA],
-        [B, sea.B, sea.LB],
-      ] as const) {
-        uniforms.uL.value = length;
-        uniforms.uW.value.forEach((v, i) => {
-          const o = list[i];
-          if (o) v.set(o.kx, o.ky, (o.w * time + o.ph) % (2 * Math.PI), o.a);
-          else v.set(1, 0, 0, 0);
-        });
-        pass(material, target);
-      }
-    },
-    dispose() {
-      A.dispose();
-      B.dispose();
-      material.dispose();
-    },
-  };
-}
 
 /** Draw one material over the whole of a target, or of the canvas. */
 export type Pass = (
@@ -268,50 +127,66 @@ function software(canvas: HTMLCanvasElement) {
   );
 }
 
+/** Milliseconds between pictures: about fifteen a second, as webcams send. */
+const PACE = 62;
 /**
  * Draw again and again while the canvas is on screen, or once for each change
- * where the picture is to be still. A slow device is given fewer lines, and one
- * that cannot keep up at all a still picture, so that the page stays usable.
+ * where the picture is to be still. A device that falls behind is given fewer
+ * lines, then fewer pictures a second, and at last a still one, so that the
+ * page stays usable and nobody watches it stutter.
  */
+const LADDER = [
+  { lines: 720, every: PACE },
+  { lines: 540, every: PACE },
+  { lines: 400, every: PACE },
+  { lines: 400, every: 100 },
+  { lines: 400, every: 160 },
+];
 export function clock({
   canvas,
-  still,
-  every,
+  onStopped,
   ready,
   size,
   step,
 }: {
   canvas: HTMLCanvasElement;
-  still: boolean;
-  every: number;
+  onStopped: () => void;
   ready: () => boolean;
   size: (lines: number) => boolean;
   step: (dt: number) => void;
 }) {
-  let lines = 720,
+  let rung = 0,
     seen = 0,
     slow = 0,
     stuck = 0,
     last = 0,
     frame = 0,
     visible = true,
-    held = false,
+    paused = false,
     due = true;
   if (software(canvas)) {
-    still = true;
-    lines = 400;
+    paused = true;
+    onStopped();
+    rung = LADDER.length - 1;
   }
   const eye = new IntersectionObserver((e) => {
     visible = e[e.length - 1].isIntersecting;
   });
   eye.observe(canvas);
+  const stop = () => {
+    paused = true;
+    seen = slow = stuck = 0;
+    onStopped();
+  };
   const tick = (now: number) => {
     frame = requestAnimationFrame(tick);
-    if (!ready() || !visible || held || document.hidden) {
+    if (!ready() || !visible || document.hidden) {
       last = now;
       return;
     }
-    if (still) {
+    const { lines, every } = LADDER[rung];
+    if (paused) {
+      last = now;
       if (size(lines) || due) {
         due = false;
         step(0.04);
@@ -321,16 +196,20 @@ export function clock({
     const gap = now - last;
     if (gap < every - 4) return;
     stuck = gap > 400 && last ? stuck + 1 : 0;
-    if (stuck === 3 || (stuck && gap > 1500)) still = true;
+    if (stuck === 3 || (stuck && gap > 1500)) stop();
     if (gap < 500) {
       seen++;
-      if (gap > 95) slow++;
-      if (seen === 45) {
-        if (slow > 20 && lines > 400) lines = lines > 540 ? 540 : 400;
+      if (gap > Math.max(95, every * 1.6)) slow++;
+      if (seen === 30) {
+        if (slow > 14) {
+          if (rung < LADDER.length - 1) rung++;
+          else stop();
+        }
         seen = slow = 0;
       }
     }
     last = now;
+    due = false;
     size(lines);
     step(clamp(gap / 1000, 0.001, 0.25));
   };
@@ -339,8 +218,9 @@ export function clock({
     draw() {
       due = true;
     },
+    /** Stop the water where it is, or let it go on. A new hour is still drawn, once. */
     rest(on: boolean) {
-      held = on;
+      paused = on;
     },
     stop() {
       cancelAnimationFrame(frame);

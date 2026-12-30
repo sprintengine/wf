@@ -5,6 +5,7 @@ import {
   command,
   EXECUTOR,
   jobList,
+  printLogs,
   runNow,
   statusTable,
   update,
@@ -187,4 +188,22 @@ describe("a deploy that outlasts the connection", () => {
     );
     expect(tries).toBe(1);
   });
+});
+
+it("prints the end of a job's last run, and says when it has none", async () => {
+  const api = async (_method: string, path: string) => {
+    if (path === "/v1/snapshot") return { jobs: [job("gfs"), job("tides")] };
+    if (path.startsWith("/v1/jobs/gfs/runs")) return { runs: [{ id: "r_1" }] };
+    if (path.startsWith("/v1/jobs/")) return { runs: [] };
+    return { active: false, lines: [{ text: "HTTP 503", level: "error" }] };
+  };
+  const printed: string[] = [];
+  await printLogs(api, ["gfs", "tides"], {
+    log: (line: string) => printed.push(line),
+  });
+  expect(printed).toEqual([
+    "gfs: the last run",
+    "  HTTP 503",
+    "tides: no runs",
+  ]);
 });

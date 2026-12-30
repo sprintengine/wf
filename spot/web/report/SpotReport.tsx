@@ -1355,6 +1355,7 @@ export function SpotReport({
                 {forecast.water_quality.status === "unavailable" &&
                   ", not loading right now"}
                 .{picture && ` ${pictureCredit(picture.attribution)}.`}
+                {webcam?.credits && ` Seabed: ${webcam.credits}.`}
                 {!point &&
                   " History: generated using E.U. Copernicus Marine Service Information."}
               </p>

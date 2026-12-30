@@ -14,24 +14,19 @@ export interface Webcam {
   alt: string;
   /** The way the camera faces, degrees from true north. */
   facing: number;
-  /** What the water is worked out from, in the words of the large picture. */
-  from: string;
-  credits: string;
+  /** Whose seabed it is worked out over, for the page's sources. */
+  credits: string | null;
   /** A lagoon's usual level, which only a tide above it raises; null on the open sea. */
   sill: number | null;
   /** The engine is fetched only when a picture is about to be drawn. */
   load: () => Promise<(options: SceneOptions) => Promise<Scene>>;
 }
 
-const DULL_SKY =
-  "On dull days the clouds are from a photo by Mhdelaney (CC BY-SA 4.0, changed).";
-
 const estuary: Webcam = {
   title: "Malahide Estuary, north side",
   alt: "The estuary from its north shore, looking south over the water.",
   facing: 166.5,
-  from: "the forecast wind, how much open water it crosses to get here, and the tide",
-  credits: DULL_SKY,
+  credits: null,
   sill: 3.06,
   load: () => import("./engine/lagoon").then((m) => m.lagoon),
 };
@@ -43,8 +38,7 @@ const WEBCAMS: Readonly<Record<string, Webcam>> = {
     title: "Donabate beach",
     alt: "The beach from its north end, looking south along the sand and the sea.",
     facing: 163.4,
-    from: "the wind and wave forecast, the height of the tide and the shape of the seabed here",
-    credits: `Seabed: INFOMAR (Geological Survey Ireland and the Marine Institute) and EMODnet Bathymetry. ${DULL_SKY}`,
+    credits: "INFOMAR and EMODnet Bathymetry",
     sill: null,
     load: () => import("./engine/beach").then((m) => m.beach),
   },

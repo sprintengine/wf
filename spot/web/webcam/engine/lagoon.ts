@@ -7,7 +7,7 @@ import * as THREE from "three";
 import type { Conditions } from "../conditions";
 import back from "../scenes/malahide-north/back.jpg";
 import dull from "../scenes/malahide-north/dull.jpg";
-import far from "../scenes/malahide-north/far.png";
+import far from "../scenes/malahide-north/water.webp";
 import front from "../scenes/malahide-north/front.webp";
 import {
   QUAD_V,
@@ -39,6 +39,7 @@ const SPOT = {
     horizon: 688.6,
     back: 728,
     front: 1100,
+    wind: 242, // the bearing the wind came from
   },
   frame: { x: 1168, x0: 345, x1: 1996, y0: 400, y1: 1328 }, // the part of the photo that the webcam shows
   eye: 3.2, // metres above the water when the photo was taken
@@ -64,7 +65,7 @@ const around = (t: readonly number[], d: number) => {
 
 const HEAD = /* glsl */ `
 precision highp float; precision highp int; precision highp sampler2D;
-uniform float uNear; uniform sampler2D uA, uB, uBack, uBack2, uFar, uNoise;
+uniform float uNear, uPace, uLike, uReal; uniform sampler2D uA, uB, uBack, uBack2, uFar, uNoise;
 uniform vec3 uEye, uSun, uSunCol, uTint; uniform vec4 uTile; uniform vec2 uWind; uniform vec4 uPh; uniform float uTime, uGrey, uU, uGust, uMss, uHs, uHaze, uLight, uSat;
 vec3 lin(vec3 c){ return pow(max(c, 0.0), vec3(2.2)); }
 float n2(vec2 p){ return texture(uNoise, p).r; }
@@ -96,19 +97,23 @@ void main(){
   vec4 c = texture(uB, q / uTile.y), d = texture(uB, (R2 * q) / (uTile.y * 1.29) + 0.17);
   float rip = 0.40 + 1.0 * n2(p * 0.19 - uWind * uTime * 0.05) + 0.5 * clamp(vH / max(uHs, 0.05), -0.5, 0.8);
   vec2 s = (a.yz * 0.66 + (transpose(R2) * b.yz) * 0.66 * 0.85 + (c.yz * 0.72 + (transpose(R2) * d.yz) * 0.72 * 0.9) * rip) * am;
-  s *= mix(1.0, 0.58, smoothstep(25.0, 160.0, vD));
+  // the finest ripples, pushed along by the wind, thickest where a gust is
+  vec2 w = q - uWind * uTime * 0.12;
+  vec2 e = texture(uB, (R2 * w) / (uTile.y * 0.37) + 0.4).yz * 0.5 + texture(uB, w / (uTile.y * 0.15) + 0.7).yz * 0.42;
+  s += e * rip * clamp(gu, 0.6, 1.4) * smoothstep(1.0, 6.0, uU) * (1.0 - smoothstep(20.0, 90.0, vD));
+  s *= mix(0.5, 0.13, uLike) * mix(1.0, 0.58, smoothstep(25.0, 160.0, vD));     // the photo's water brings most of the waves' light and shade
   // what the distance blurs away is still there as roughness
   float far = smoothstep(18.0, 150.0, vD), sig = sqrt(uMss) * am;
   vec2 toEye = normalize(V.xz);                       // faces that lean to the eye fill most of a low view
   s -= toEye * sig * mix(0.10, 0.62, far);
   vec3 N = normalize(vec3(-s.x, 1.0, -s.y)); float nv = dot(N, V);
   if (nv < 0.04) { N = normalize(N + V * (0.05 - nv)); nv = 0.05; }
-  float sg = sig * mix(0.40, 0.62, far), F = 0.02 + 0.98 * pow(1.0 - nv, 5.0 * exp(-2.69 * sg)) / (1.0 + 22.7 * pow(sg, 1.5));   // on rough water: Bruneton and others (2010)
+  float sg = sig * mix(0.45, 0.62, far), F = 0.02 + 0.98 * pow(1.0 - nv, 5.0 * exp(-2.69 * sg)) / (1.0 + 22.7 * pow(sg, 1.5));   // on rough water: Bruneton and others (2010)
   vec3 R = reflect(-V, N); float up = max(R.y, 0.0) + 0.004, hz = max(length(R.xz), 0.15);
   float fwd = max(R.z, 0.25); vec2 t = vec2(clamp(R.x / fwd, -1.3, 1.3), 0.05 + 0.35 * sg + up / hz);
-  vec3 sky = back(vec2(t.x, min(t.y, 0.44)), mix(3.0, 5.0, far));
+  vec3 sky = back(vec2(t.x, min(t.y, 0.44)), mix(3.4, 5.4, far));
   sky *= mix(vec3(1.0), mix(vec3(0.62, 0.72, 0.86), vec3(0.85), uGrey), smoothstep(0.30, 1.3, t.y));      // above the picture the sky goes on, deeper
-  sky *= mix(vec3(1.02, 1.12, 1.24), vec3(1.12), uGrey);
+  sky *= mix(vec3(0.92, 1.03, 1.05), vec3(1.38, 1.40, 1.42), uGrey);
   float lit = 0.5 + 0.5 * clamp(dot(N, normalize(uSun + vec3(0.0, 0.5, 0.0))), 0.0, 1.0);
   vec3 body = mix(vec3(0.040, 0.050, 0.036), vec3(0.120, 0.122, 0.072), clamp(0.5 + vH / max(uHs, 0.05), 0.0, 1.0)) * uLight * lit;
   vec3 col = mix(body, sky, F);
@@ -117,14 +122,17 @@ void main(){
   col += uSunCol * min(exp(-t2 / al) / (al * 12.6) * 0.07 / max(nv, 0.08), 3.0) * (1.0 - uGrey);
   float az = dot(normalize(vec2(p.x, -p.y)), normalize(uSun.xz));                    // glare spreads wide under a low sun
   col += uSunCol * 0.10 * smoothstep(0.70, 1.0, az) * (0.35 + 1.3 * F) * (1.0 - uGrey) * mix(0.7, 1.0, far);
-  // the photo's own texture where single waves are finer than the picture
-  float dep = uEye.y / vD, real = 0.0;
+  // the photo's own water: a piece of it goes along with the waves for a moment, then gives way to the next
+  float still = clamp(uU / 7.5, 0.0, 1.45); vec3 real = vec3(0.0);
+  float turn = smoothstep(0.40, 0.60, 1.0 - abs(2.0 * fract(uTime / 1.9) - 1.0) + 0.9 * (n2(p * 0.11) - 0.5));      // patch by patch, so that it is seldom two at once
   for (int k = 0; k < 2; k++) {
-    float q = uTime / 1.7 + float(k) * 0.5, n = floor(q), f = q - n; vec2 P = p - uWind * (f - 0.5) * 2.2; float r = length(P);
-    vec2 u = vec2(P.x / max(P.y, 1.0) * 1500.0 / 1340.0 + fract(n * 0.754 + float(k) * 0.37), (uEye.y / r * 1500.0 - 2.0) / 64.0);
-    real += (1.0 - abs(2.0 * f - 1.0)) * (texture(uFar, u).r - 0.431) * smoothstep(1.0, 0.72, u.y);
+    float q = uTime / 1.9 + float(k) * 0.5, n = floor(q), f = q - n; vec2 P = p - uWind * (f - 0.5) * 1.9 * uPace - s * 0.2; float r = length(P);
+    vec2 u = vec2(P.x / max(P.y, 1.0) * 1500.0 / 1400.0 + fract(n * 0.754 + float(k) * 0.37), (uEye.y / r * 1500.0 - 2.0) / 436.0); u.y = 1.0 - abs(1.0 - u.y);
+    vec3 fine = texture(uFar, u).rgb, wide = texture(uFar, u, 4.0).rgb; float w = k == 0 ? turn : 1.0 - turn;
+    real += w / sqrt(w * w + (1.0 - w) * (1.0 - w)) * (fine - wide + (wide - 0.463) * uLike);           // its longer waves only where the wind blows as it did then
   }
-  col *= exp(real * 1.15 * clamp(uU / 7.5, 0.0, 1.5) * smoothstep(30.0, 90.0, vD));
+  real = mix(vec3(dot(real, vec3(0.299, 0.587, 0.114))), real, 0.65 * (1.0 - uGrey)) * mix(1.0, 0.55, uGrey);     // a flat light has less light and shade
+  col *= exp(real * 1.7 * uReal * still * mix(1.75, 2.4, smoothstep(45.0, 12.0, vD)));
   col = mix(col, back(vec2(p.x / max(p.y, 1.0), 0.012), 4.0), 1.0 - exp(-vD * mix(0.00006, 0.0011, uHaze * uHaze)));
   o = vec4(grade(col), 1.0);
 }`;
@@ -177,12 +185,10 @@ vec3 pic(vec2 u){ return pow(clamp(texture(uPic, u).rgb * uGain, 0.0, 1.0), vec3
 void main(){
   vec2 u = vUv, px = uPx; vec3 a = pic(u);
   vec3 s = (pic(u + vec2(px.x, 0)) + pic(u - vec2(px.x, 0)) + pic(u + vec2(0, px.y)) + pic(u - vec2(0, px.y))) * 0.25;
-  float y = dot(a, vec3(0.299, 0.587, 0.114)), ys = dot(s, vec3(0.299, 0.587, 0.114)); y += (y - ys) * 0.30;
-  vec3 ch = mix(a - dot(a, vec3(0.299, 0.587, 0.114)), s - ys, 0.6) * mix(0.95, 0.25, uNight);
-  y += (h1(vUv * 913.0 + fract(uT) * 7.0) - 0.5) * mix(0.014, 0.10, uNight);
-  vec3 r = vec3(y) + ch;
+  vec3 r = a + dot(a - s, vec3(0.299, 0.587, 0.114)) * 0.45;
+  r += (h1(vUv * 913.0 + fract(uT) * 7.0) - 0.5) * mix(0.004, 0.06, uNight);
   if (uRainy > 0.02) { vec2 q = vUv * vec2(640.0, 9.0) + vec2(vUv.y * 9.0, uT * 23.0); r += step(1.0 - 0.035 * uRainy, h1(floor(q))) * 0.035 * (1.0 - abs(fract(q.x) - 0.5) * 2.0); }
-  vec2 c = vUv - 0.5; r *= 1.0 - 0.14 * pow(length(c) * 1.25, 3.0); o = vec4(r, 1.0);
+  o = vec4(r, 1.0);
 }`;
 
 export async function lagoon({
@@ -237,6 +243,9 @@ export async function lagoon({
     uReach: val(new THREE.Vector2(5, 1400)),
     uCrop: val(new THREE.Vector4()),
     uNear: val(1),
+    uPace: val(2),
+    uLike: val(1),
+    uReal: val(1),
     uFanA: val(0.72),
     uPix: val(0.001),
     uCapN: val(24000),
@@ -366,6 +375,12 @@ export async function lagoon({
     U.uNear.value = clamp(Math.sqrt(around(SPOT.near, c.from) / F), 0.3, 1);
     const to = rad(c.from + 180 - SPOT.yaw);
     U.uWind.value.set(Math.sin(to), Math.cos(to));
+    U.uPace.value = (9.81 * sea.t) / 2 / Math.PI;
+    U.uLike.value = clamp(
+      (Math.cos(rad(c.from - SPOT.photo.wind)) - 0.3) / 0.5,
+      0,
+      1,
+    );
     U.uTile.value.set(sea.LA, sea.LB, 0, 0);
     U.uMss.value = sea.mss;
     U.uHs.value = sea.h;
@@ -375,11 +390,11 @@ export async function lagoon({
     const s = sunAt(c.time, SPOT.lat, SPOT.lon),
       el = s.el,
       az = rad(s.az - SPOT.yaw),
-      day = clamp((el + 5) / 14, 0, 1),
+      day = clamp((el + 6) / 8, 0, 1),
       low = clamp(1 - el / 9, 0, 1),
       k = clamp((c.cloud - 0.72) / 0.2, 0, 1),
       grey = k * k * (3 - 2 * k),
-      d = 0.006 + 0.994 * day ** 1.3;
+      d = (0.006 + 0.994 * day ** 1.3) * (1 + 0.3 * grey);
     U.uSun.value.set(
       Math.sin(az) * Math.cos(rad(el)),
       Math.sin(rad(el)),

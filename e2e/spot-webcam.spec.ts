@@ -41,7 +41,6 @@ test("a spot with a webcam draws its hour, and opens it large", async ({
   const large = page.getByRole("dialog", {
     name: "Malahide Estuary, north side",
   });
-  await expect(large).toContainText("This isn’t a live camera");
   await expect(large.locator("[data-webcam-picture]")).toHaveAttribute(
     "data-drawn",
     "true",

@@ -68,7 +68,10 @@ export const QUAD_V = `out vec2 vUv; void main(){ vUv = position.xy * 0.5 + 0.5;
 export const TILE_F = /* glsl */ `
 precision highp float; in vec2 vUv; uniform vec4 uW[${N}]; uniform float uL; out vec4 o;
 void main(){
-  vec2 p = vUv * uL; float h = 0.0, c = 0.0; vec2 s = vec2(0.0);
+  vec2 p = vUv * uL, d = vec2(0.0); float h = 0.0, c = 0.0; vec2 s = vec2(0.0);
+  // water moves in circles, which draws the crests together and the troughs apart
+  for (int i = 0; i < ${N}; i++) { vec4 w = uW[i]; d += w.w * normalize(w.xy) * sin(dot(w.xy, p) - w.z); }
+  p += d * 1.15;
   for (int i = 0; i < ${N}; i++) {
     vec4 w = uW[i]; float k = length(w.xy), q = dot(w.xy, p) - w.z, ka = k * w.w, cs = cos(q), sn = sin(q);
     h += w.w * (cs + 0.5 * ka * (2.0 * cs * cs - 1.0));
@@ -253,6 +256,15 @@ export function clock({
     visible = e[e.length - 1].isIntersecting;
   });
   eye.observe(canvas);
+  // as fine as the screen it is on, within reason
+  const sharp = () =>
+    lines < 720
+      ? lines
+      : clamp(
+          Math.round(canvas.clientHeight * Math.min(devicePixelRatio || 1, 3)),
+          720,
+          1080,
+        );
   const tick = (now: number) => {
     frame = requestAnimationFrame(tick);
     if (!ready() || !visible || held || document.hidden) {
@@ -260,7 +272,7 @@ export function clock({
       return;
     }
     if (still) {
-      if (size(lines) || due) {
+      if (size(sharp()) || due) {
         due = false;
         step(0.04);
       }
@@ -279,7 +291,7 @@ export function clock({
       }
     }
     last = now;
-    size(lines);
+    size(sharp());
     step(clamp(gap / 1000, 0.001, 0.25));
   };
   frame = requestAnimationFrame(tick);

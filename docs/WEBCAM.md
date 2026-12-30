@@ -27,9 +27,15 @@ what comes in. White horses come from the wind and gust speeds. The darker
 gusts cross the water at the wind's speed; where each one is, is random, as the
 forecast says only how strong the hour's gusts are.
 
+The light and shade on the waves is the photo's own water (`water.webp`): a piece
+of it travels with the waves for a moment, then gives way, patch by patch, to the
+next. Its longer waves are used only where the wind blows much as it did in the
+photo; for other winds the drawn waves carry the shape and the photo the ripples.
+
 ## Another spot
 
-It needs a photo from the shore, level and wide, by day, with nobody in it, and
+It needs a photo from the shore, level and wide, by day, with nobody in it, one more on
+a grey day (until there is one, `dull.jpg` is a drawn layer of cloud), and
 these measured from it: the place and height of the camera, the way it faces,
 its lens and the row of the horizon in pixels. Cut the photo into what is behind
 the water and what stands in front of it (`scenes/`), add the seabed for an open

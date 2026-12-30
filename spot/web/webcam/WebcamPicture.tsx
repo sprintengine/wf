@@ -20,9 +20,8 @@ const styles = tv({
       "absolute inset-0 size-full opacity-0 transition-opacity duration-base",
     // Wraps upward: the wind over the label where both do not fit on a line.
     foot: "pointer-events-none absolute inset-x-2 bottom-2 flex flex-wrap-reverse items-start justify-between gap-2",
-    // The arrow lies on the water over the wind's figures.
-    wind: "ml-auto grid justify-items-center",
-    arrow: "h-18 w-18 fill-photo-line stroke-photo-shade opacity-90",
+    wind: "ml-auto h-7 gap-1.5 pr-2.5 pl-1.5 tabular-nums",
+    label: "h-7 px-2.5",
   },
   variants: { drawn: { true: { canvas: "opacity-100" } } },
 });
@@ -119,30 +118,34 @@ export function WebcamPicture({
         aria-label={webcam.alt}
       />
       <div className={s.foot()}>
-        <Tag tone="glass" data-webcam-label>
+        <Tag tone="glass" className={s.label()} data-webcam-label>
           Force 5 simulation · {when} forecast
         </Tag>
-        <div className={s.wind()} data-webcam-wind>
-          {/* Up is away from the camera, and it is tilted as the water is: the
-              way the wind blows over the water in view. */}
+        <Tag tone="glass" className={s.wind()} data-webcam-wind>
+          {/* The page's wind arrow (report/ShoreWind.tsx), turned to the view:
+              up is away from the camera. */}
           <svg
-            viewBox="0 0 48 48"
-            strokeWidth={1.5}
+            width={18}
+            height={18}
+            viewBox="-12 -12 24 24"
+            fill="none"
+            strokeWidth={2.8}
+            strokeLinecap="round"
             strokeLinejoin="round"
+            className="stroke-ink"
             aria-hidden="true"
-            className={s.arrow()}
-            style={{
-              transform: `perspective(180px) rotateX(58deg) rotate(${Math.round(wind.from + 180 - webcam.facing)}deg)`,
-            }}
           >
-            <path d="M24 3 38 21H28.5V45H19.5V21H10Z" />
+            <path
+              d="M0 9.5V-9.5M-5.5 -4L0 -9.5L5.5 -4"
+              transform={`rotate(${Math.round(wind.from + 180 - webcam.facing)})`}
+            />
           </svg>
-          <Tag tone="glass" className="tabular-nums">
+          <span>
             {speed.say(wind.kn)} {speed.unit}
             {gust !== null && `, gusts ${speed.say(gust)}`} from{" "}
             {compass(wind.from)}
-          </Tag>
-        </div>
+          </span>
+        </Tag>
       </div>
     </div>
   );

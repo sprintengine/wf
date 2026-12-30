@@ -1,7 +1,6 @@
 /**
  * The webcam beside the hour's cards, in the satellite picture's place
- * (report/PhotoLoupe.tsx). Pressing it opens it large, with what it is and what
- * it is drawn from. `children` is the control over its corner.
+ * (report/PhotoLoupe.tsx). Pressing it opens it large. `children` is the control over its corner.
  */
 import { Maximize2 } from "lucide-react";
 import { useState, type ReactNode } from "react";
@@ -18,8 +17,6 @@ const styles = tv({
     mark: "absolute top-2 right-2 grid size-control-sm place-items-center rounded-full bg-glass text-ink backdrop-blur-glass reduced-transparency:bg-solid reduced-transparency:backdrop-filter-none",
     large:
       "relative aspect-video w-full shrink-0 overflow-hidden rounded-surface",
-    about: "m-0 max-w-measure",
-    small: "m-0 max-w-measure text-body text-ink-muted",
   },
 });
 
@@ -65,17 +62,9 @@ export function WebcamCard({
         aside={day}
       >
         {large && (
-          <>
-            <div className={s.large()}>
-              <WebcamPicture {...picture} />
-            </div>
-            <p className={s.about()}>
-              This isn’t a live camera, and it isn’t an AI-generated picture.
-              The shore and the sky are a photo taken here. The water is drawn
-              by Force 5, our own wind and wave engine, from {webcam.from}.
-            </p>
-            <p className={s.small()}>{webcam.credits}</p>
-          </>
+          <div className={s.large()}>
+            <WebcamPicture {...picture} />
+          </div>
         )}
       </Dialog>
     </figure>

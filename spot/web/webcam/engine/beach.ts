@@ -8,7 +8,7 @@ import type { Conditions, Swell } from "../conditions";
 import back from "../scenes/donabate/back.jpg";
 import bedBay from "../scenes/donabate/bed-bay.png";
 import bedNear from "../scenes/donabate/bed-near.png";
-import chopPhoto from "../scenes/donabate/chop.jpg";
+import realWater from "../scenes/malahide-north/water.webp";
 import dullSky from "../scenes/donabate/dull.jpg";
 import foamLine from "../scenes/donabate/foam.png";
 import front from "../scenes/donabate/front.webp";
@@ -283,14 +283,14 @@ void main(){
   float lod = mix(5.2, 3.2, near);
   vec3 sky = plate(plateUv(R), lod); sky *= mix(vec3(0.82, 1.0, 1.20), vec3(1.05), uGrey);   // haze and unseen cloud take the blue down
 
-  // real glitter and streaks from the photo, scaled with distance as they are there, and always changing
+  // the estuary photo's own water, larger as the sea's waves are, a piece at a time going along with the waves
   vec3 fw = vec3(sin(uShot.x), 0.0, -cos(uShot.x)); vec3 rt = vec3(-fw.z, 0.0, fw.x);
   float az = dot(-V, rt) / max(dot(-V, fw), 0.1), lr = log(dist);
-  float real = 0.0;
+  float real = 0.0, turn = smoothstep(0.40, 0.60, 1.0 - abs(2.0 * fract(uTime / 2.4) - 1.0) + 0.9 * (n2(p * 0.05) - 0.5));
   for (int k = 0; k < 2; k++) {
-    float t = uTime / 2.4 + float(k) * 0.5, n = floor(t), f = t - n, ww = 1.0 - abs(2.0 * f - 1.0);
-    vec2 P = p - uEye.xz - w * (f - 0.5) * 2.2; float rr = length(P), vv = (3.2 / rr * 1500.0 - 2.0) / 432.0;
-    real += ww * (min(texture(uReal, vec2(dot(P, rt.xz) / max(dot(P, fw.xz), 1.0) * 1.12 + fract(n * 0.754 + float(k) * 0.37), 1.0 - vv)).r, 0.50) - 0.425) * smoothstep(1.0, 0.75, vv);
+    float t = uTime / 2.4 + float(k) * 0.5, n = floor(t), f = t - n, ww = k == 0 ? turn : 1.0 - turn;
+    vec2 P = p - uEye.xz + w * (0.5 - f) * 4.4; float rr = length(P) * 0.38, vv = (3.2 / rr * 1500.0 - 2.0) / 436.0;
+    real += ww * (min(dot(texture(uReal, vec2(dot(P, rt.xz) / max(dot(P, fw.xz), 1.0) * 1500.0 / 1400.0 + fract(n * 0.754 + float(k) * 0.37), 1.0 - vv)).rgb, vec3(0.299, 0.587, 0.114)), 0.55) - 0.463) * smoothstep(1.0, 0.75, vv) * smoothstep(0.02, 0.10, vv);
   }
   real *= 1.35 * clamp(0.35 + 0.8 * rough, 0.3, 1.15) * mix(0.55, 1.0, smoothstep(0.02, 0.22, young + 0.35 * vI.w));
 
@@ -301,7 +301,7 @@ void main(){
   deep = mix(deep, vec3(0.20, 0.185, 0.16), exp(-depth * 3.0) * 0.75);
   vec3 c = mix(deep * light, sky, clamp(fr, 0.0, 0.88));
   c *= mix(1.0, 0.87, clamp((gustP - 0.8) * rough * 1.6, 0.0, 1.0));
-  c *= exp(real * mix(5.6, 2.2, near * 1.3) * smoothstep(0.007, 0.030, (uEye.y - uTide) / dist) - 0.03);
+  c *= exp(real * mix(3.6, 2.6, near) * smoothstep(0.007, 0.030, (uEye.y - uTide) / dist) - 0.03);
 
   // the surf
   vec2 fu = (p - uBoxF.xy) / (2.0 * uBoxF.z) + 0.5, ed = abs(fu - 0.5);
@@ -328,7 +328,7 @@ void main(){
   float lip = smoothstep(0.050 + 0.05 * wob, 0.012, depth - 0.02 * fine) * smoothstep(0.30, 0.60, fine + 0.55 * wob);
   float trail = smoothstep(0.24, 0.05, depth) * smoothstep(0.46, 0.78, lace + 0.5 * wob);
   f = max(f, max(lip * 0.85, trail * 0.5) * smoothstep(0.02, 0.12, vI.w + 0.03));
-  float grit = texture(uReal, vec2(along / 9.0 + uTime * 0.31, (vW.y - uTide) * 0.45 + uTime * 0.17)).r - 0.43;
+  float grit = texture(uReal, vec2(along / 9.0 + uTime * 0.31, (vW.y - uTide) * 0.45 + uTime * 0.17)).r - 0.463;
   vec3 white = vec3(0.70, 0.70, 0.69) * light * mix(0.34, 1.04, clamp(0.55 * smoothstep(0.35, 0.85, ll) + 0.65 * crumb, 0.0, 1.0)) * mix(1.0, 0.80, smoothstep(-0.2, -0.9, psi)) * (1.0 + 1.1 * grit);
   c = mix(c, white, clamp(f, 0.0, 0.96));
   // the air between
@@ -415,43 +415,16 @@ void main(){
   o = vec4(graded(mix(l, dull, uGrey)), c.a);
 }`;
 
-// What a cheap outdoor camera does to the picture.
 const POST_F = /* glsl */ `
-precision highp float; in vec2 vUv; uniform sampler2D uPic, uNoise; uniform vec2 uPx; uniform float uT, uGain, uWet, uNight, uRainy; out vec4 o;
+precision highp float; in vec2 vUv; uniform sampler2D uPic; uniform vec2 uPx; uniform float uT, uGain, uNight, uRainy; out vec4 o;
 float h1(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-vec3 tone(vec3 c){ return pow(clamp(c * uGain, 0.0, 1.0), vec3(1.0 / 2.2)); }
-vec3 pic(vec2 u){ return tone(texture(uPic, u).rgb); }
+vec3 pic(vec2 u){ return pow(clamp(texture(uPic, u).rgb * uGain, 0.0, 1.0), vec3(1.0 / 2.2)); }
 void main(){
-  vec2 u = vUv, c = u - 0.5;
- 
-  // salt and rain on the glass
-  float blur = 0.0;
-  for (int i = 0; i < 9; i++) {
-    float fi = float(i);
-    vec2 q = vec2(h1(vec2(fi, 3.1)), h1(vec2(fi, 7.7)));
-    float r = 0.010 + 0.022 * h1(vec2(fi, 1.3));
-    float on = step(fi, uWet * 9.0 - 0.5);
-    vec2 dv = (vUv - q) * vec2(uPx.y / uPx.x, 1.0); float l = length(dv) / r;
-    if (l < 1.0) { u -= dv * on * (1.0 - l * l) * 1.3; blur = max(blur, on * smoothstep(1.0, 0.5, l)); }
-  }
-  vec2 px = uPx;
-  vec3 a = pic(u);
+  vec2 u = vUv, px = uPx; vec3 a = pic(u);
   vec3 s = (pic(u + vec2(px.x, 0)) + pic(u - vec2(px.x, 0)) + pic(u + vec2(0, px.y)) + pic(u - vec2(0, px.y))) * 0.25;
-  if (blur > 0.0) { vec3 b = vec3(0); for (int k = 0; k < 8; k++) { float t = float(k) * 0.785; b += pic(u + vec2(cos(t), sin(t)) * px * 5.0); } a = mix(a, b / 8.0 * 1.04, blur * 0.85); s = a; }
-  float y = dot(a, vec3(0.299,0.587,0.114)), ys = dot(s, vec3(0.299,0.587,0.114));
-  y = y + (y - ys) * 0.35;                                  // sharpened in the camera
-  vec2 cu = (floor(u / (px * 4.0)) + 0.5) * px * 4.0;       // colour kept at a quarter of the detail
-  vec3 cc = mix(pic(cu), s, 0.45); vec3 chroma = (cc - dot(cc, vec3(0.299,0.587,0.114)));
-  chroma = floor(chroma * 140.0 + 0.5) / 140.0 * mix(0.90, 0.25, uNight);
-  vec2 bl = floor(vUv / (px * 8.0));                        // compression blocks, changing now and then
-  float key = floor(uT / 2.0);
-  float flat_ = 1.0 - smoothstep(0.0, 0.03, abs(y - ys));
-  y += (h1(bl + key * 0.37) - 0.5) * 0.007 * flat_;
-  y = mix(y, floor(y * 48.0 + 0.5) / 48.0, 0.15 * flat_);
-  y += (h1(vUv * 913.0 + fract(uT) * 7.0) - 0.5) * mix(0.016, 0.10, uNight);
-  vec3 r = vec3(y) + chroma;
-  if (uRainy > 0.02) { vec2 q = vUv * vec2(640.0, 9.0) + vec2(vUv.y * 9.0, uT * 23.0); float d = h1(floor(q)); r += step(1.0 - 0.035 * uRainy, d) * 0.035 * (1.0 - abs(fract(q.x) - 0.5) * 2.0); }
-  r *= 1.0 - 0.22 * pow(length(c) * 1.25, 3.2); r = r * 0.985 + 0.006;
+  vec3 r = a + dot(a - s, vec3(0.299, 0.587, 0.114)) * 0.45;
+  r += (h1(vUv * 913.0 + fract(uT) * 7.0) - 0.5) * mix(0.004, 0.06, uNight);
+  if (uRainy > 0.02) { vec2 q = vUv * vec2(640.0, 9.0) + vec2(vUv.y * 9.0, uT * 23.0); r += step(1.0 - 0.035 * uRainy, h1(floor(q))) * 0.035 * (1.0 - abs(fract(q.x) - 0.5) * 2.0); }
   o = vec4(r, 1.0);
 }`;
 const floatTex = (d: Float32Array, n: number) => {
@@ -470,7 +443,7 @@ export async function beach({
   const [[hn, hb], [clear, dull, line, real, frontTex]] = await Promise.all([
     Promise.all([bedNear, bedBay].map(heights)),
     Promise.all(
-      [back, dullSky, foamLine, chopPhoto, front].map((url) =>
+      [back, dullSky, foamLine, realWater, front].map((url) =>
         loader.loadAsync(url),
       ),
     ),
@@ -888,7 +861,7 @@ export async function beach({
   function light(c: Sea) {
     const s = sunAt(c.time, SPOT.lat, SPOT.lon),
       el = s.el,
-      day = clamp((el + 5) / 13.5, 0, 1),
+      day = clamp((el + 6) / 8, 0, 1),
       low = clamp(1 - el / 8.5, 0, 1),
       cl = c.cloud;
     U.uSun.value.set(
@@ -905,7 +878,7 @@ export async function beach({
     );
     const grey = clamp((cl - 0.7) / 0.18, 0, 1),
       dusk = low * (1 - grey) * day,
-      d = 0.006 + 0.994 * day ** 1.3;
+      d = (0.006 + 0.994 * day ** 1.3) * (1 + 0.3 * grey);
     U.uGrey.value = grey * grey * (3 - 2 * grey);
     U.uGrade.value.set(
       (1 + 0.05 * dusk) * d,
@@ -936,7 +909,6 @@ export async function beach({
     P.uGain.value = 1 + 5 * clamp(1 - day * 2.5, 0, 1);
     P.uNight.value = clamp(1 - day * 3.2, 0, 1);
     P.uRainy.value = U.uRain.value;
-    P.uWet.value = U.uRain.value * 0.6;
   }
   /** What the simulated water does off the beach, from the solved fields. */
   function measure() {

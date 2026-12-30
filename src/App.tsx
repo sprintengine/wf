@@ -104,8 +104,6 @@ import {
   asksSettings,
   isChartAddress,
   opensFullChart,
-  EVENT_PARAM,
-  SESSION_PARAM,
   mapAsk,
   mapSpotHref,
   type MapAsk,
@@ -149,10 +147,8 @@ import {
   nearestColumn,
   openingColumn,
   stripColumns,
-  irishDate,
 } from "./strip";
 import EventsMenu, { EVENTS_MENU } from "./EventsMenu";
-import type { MapEvent } from "../events/shared/types";
 import { mapEventsState, onMapEvents } from "./mapEvents";
 import {
   IRELAND_CENTRE,
@@ -1030,26 +1026,6 @@ export default function App() {
     setModelNotice("");
     setSelectedTime(column.validTime);
   }, []);
-
-  /** To an event a link opened the map on: its spot, and its first hour where the forecast reaches it. */
-  const goToEvent = useCallback(
-    (event: Pick<MapEvent, "spotId" | "day" | "from">) => {
-      const onDay = stripRef.current.flatMap((column, at) =>
-        irishDate(column.time) === event.day ? [{ at, time: column.time }] : [],
-      );
-      // The last hour that starts by then: an event at 10:30 is on at 10:00.
-      const hour =
-        onDay.filter(({ time }) => clock(time) <= event.from).at(-1) ??
-        onDay[0];
-      if (hour) {
-        setFinderDay(event.day);
-        setFinderPicked(hour.time);
-      }
-      const spot = spots.find((s) => s.id === event.spotId);
-      if (spot) controls.current?.flyTo(spot);
-    },
-    [spots],
-  );
 
   /* ---- the map's frame follows the time, a little behind a fast scrub ---- */
   // Beside the list, with a field on, the map is at the cards' hour, which the
@@ -2206,10 +2182,6 @@ export default function App() {
    */
   const fitKey = `${finderScope}|${riderAt ? "rider" : ""}|${locatePresses}`;
   const fitted = useRef<string | null>(null);
-  const [linked] = useState(() => {
-    const asked = new URLSearchParams(window.location.search);
-    return asked.has(EVENT_PARAM) || asked.has(SESSION_PARAM);
-  });
   const fitList = (duration: number) => {
     const map = controls.current?.map;
     const round = finderScope === "near" ? riderAt : null;
@@ -2246,8 +2218,6 @@ export default function App() {
     if (fitted.current === fitKey) return;
     const first = fitted.current === null;
     fitted.current = fitKey;
-    // A link to an event or a session says where the map goes as it opens.
-    if (first && linked) return setListFollows(true);
     if (!near || riderAt || !listFollows) fitList(first ? 0 : 600);
     setListFollows(true);
   }, [mapReady, page, fitKey, listedSpots]);
@@ -3491,23 +3461,12 @@ export default function App() {
                 for the data alone. */}
               {EVENTS_MENU && !onChart && mapReady && lightColumn && (
                 <Suspense fallback={null}>
-                  <MapEvents
-                    map={controls.current!.map}
-                    time={lightColumn.time}
-                    spotId={peekId}
-                    reading={(id) => lightWords(lights.get(id))}
-                    spotLink={(id) => spotHref(id, lightColumn.validTime)}
-                    onArrive={goToEvent}
-                  />
+                  <MapEvents time={lightColumn.time} spotId={peekId} />
                 </Suspense>
               )}
               {FEATURES.sessions && !onChart && mapReady && onMap.sessions && (
                 <Suspense fallback={null}>
-                  <SharedSessions
-                    map={controls.current!.map}
-                    spots={spots}
-                    reducedMotion={reducedMotion}
-                  />
+                  <SharedSessions />
                 </Suspense>
               )}
               {onChart && (status || (loading && frame)) && (

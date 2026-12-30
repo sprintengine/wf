@@ -22,7 +22,7 @@ import { Field } from "../ui/Field";
 import { Select } from "../ui/Select";
 import { TextArea } from "../ui/TextArea";
 import { TextInput } from "../ui/TextInput";
-import type { EventsApi } from "./eventsApi";
+import type { EventsApi } from "../shared/web/eventsApi";
 import { hoursOn } from "./mapEvents";
 import { irishDate } from "./strip";
 

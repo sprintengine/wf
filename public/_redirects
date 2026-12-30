@@ -63,3 +63,5 @@
 /track/*        /  200
 /event          /  200
 /event/*        /  200
+/session        /  200
+/session/*      /  200

@@ -1,43 +1,48 @@
 /**
- * The photos people who are going have added to an event: a grid on its card
- * (src/EventCard.tsx), and each of them large when it is pressed.
+ * The photos people who are going have added to an event: a grid on its page
+ * (./EventPage.tsx), and each of them large when it is pressed.
  */
-import {
-  Camera,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  Flag,
-  Trash2,
-} from "lucide-react";
+import { Camera, ChevronLeft, ChevronRight, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { PHOTOS_EACH, PHOTOS_MAX, type MapEvent } from "../events/shared/types";
-import { said } from "../shared/web/http";
-import { Button } from "../ui/Button";
-import { Dialog } from "../ui/Dialog";
-import { FileTile } from "../ui/FileButton";
-import { Pressable } from "../ui/Pressable";
-import type { EventsApi } from "./eventsApi";
+import {
+  PHOTOS_EACH,
+  PHOTOS_MAX,
+  type MapEvent,
+} from "../../../events/shared/types";
+import type { EventsApi } from "../../../shared/web/eventsApi";
+import { said } from "../../../shared/web/http";
+import { Button, Dialog, FileTile, Heading, Pressable } from "../../../ui";
+import { tv } from "../../../ui/tv";
 
-/** Two rows of the card's grid. */
-const ON_CARD = 8;
+const styles = tv({
+  slots: {
+    base: "grid gap-3",
+    grid: "grid grid-cols-3 gap-2 sm:grid-cols-4",
+    photo: "aspect-square min-w-0 overflow-hidden rounded-control bg-well",
+    small: "block h-full w-full object-cover",
+    tile: "aspect-square min-w-0",
+    strip:
+      "flex snap-x snap-mandatory overflow-x-auto rounded-control bg-well scrollbar-none",
+    large: "h-96 max-h-svh w-full shrink-0 snap-center object-contain",
+    bar: "flex items-center gap-2",
+    end: "ml-auto",
+    error: "m-0 text-body text-warn",
+  },
+});
 
-export default function EventPhotos({
+export function EventPhotos({
   event,
   over,
   api,
-  reported,
-  onReport,
   onChanged,
 }: {
   event: MapEvent;
   /** Its day has passed. */
   over: boolean;
   api: EventsApi;
-  reported: boolean;
-  onReport: () => void;
   onChanged: () => Promise<void>;
 }) {
+  const s = styles();
   const { photos } = event;
   /** The one that is open, by its place. */
   const [at, setAt] = useState<number | null>(null);
@@ -111,62 +116,38 @@ export default function EventPhotos({
 
   if (!photos.length && !mayAdd) return null;
   const tile = mayAdd && room > 0;
-  const places = ON_CARD - (tile ? 1 : 0);
-  const onCard = photos.length > places ? places - 1 : photos.length;
   const problem = error !== null && (
-    <p className="event-line" role="alert">
+    <p className={s.error()} role="alert">
       {error}
     </p>
   );
   return (
-    <div className="event-photos" data-event-photos>
-      {photos.length === 0 ? (
-        <FileTile
-          className="event-photos-first"
-          accept="image/*"
-          multiple
-          aria-label="Add photos"
-          onFiles={(files) => adding === null && void add(files)}
-        >
-          <Camera size={18} strokeWidth={1.75} aria-hidden="true" />
-          {adding ?? (over ? "Add your photos" : "Add photos")}
-        </FileTile>
-      ) : (
-        <div className="event-photos-grid">
-          {photos.slice(0, onCard).map((p, i) => (
-            <Pressable
-              key={p.id}
-              className="event-photo"
-              aria-label={`Photo ${i + 1} of ${photos.length}`}
-              onClick={() => setAt(i)}
-            >
-              <img src={p.url} alt="" loading="lazy" />
-            </Pressable>
-          ))}
-          {onCard < photos.length && (
-            <Pressable
-              className="event-photo"
-              aria-label={`See all ${photos.length} photos`}
-              onClick={() => setAt(onCard)}
-            >
-              +{photos.length - onCard}
-            </Pressable>
-          )}
-          {tile && (
-            <FileTile
-              className="event-photo"
-              accept="image/*"
-              multiple
-              aria-label="Add photos"
-              onFiles={(files) => adding === null && void add(files)}
-            >
-              {adding ?? (
-                <Camera size={18} strokeWidth={1.75} aria-hidden="true" />
-              )}
-            </FileTile>
-          )}
-        </div>
-      )}
+    <section className={s.base()} aria-labelledby="photos" data-event-photos>
+      <Heading id="photos">Photos</Heading>
+      <div className={s.grid()}>
+        {photos.map((p, i) => (
+          <Pressable
+            key={p.id}
+            className={s.photo()}
+            aria-label={`Photo ${i + 1} of ${photos.length}`}
+            onClick={() => setAt(i)}
+          >
+            <img className={s.small()} src={p.url} alt="" loading="lazy" />
+          </Pressable>
+        ))}
+        {tile && (
+          <FileTile
+            className={s.tile()}
+            accept="image/*"
+            multiple
+            aria-label="Add photos"
+            onFiles={(files) => adding === null && void add(files)}
+          >
+            <Camera size={20} strokeWidth={1.75} aria-hidden="true" />
+            {adding ?? (over ? "Add yours" : "Add photos")}
+          </FileTile>
+        )}
+      </div>
       {!open && problem}
       <Dialog
         open={open}
@@ -176,7 +157,7 @@ export default function EventPhotos({
         onClose={() => setAt(null)}
       >
         <div
-          className="event-strip"
+          className={s.strip()}
           ref={strip}
           role="group"
           aria-label="Photos"
@@ -196,6 +177,7 @@ export default function EventPhotos({
             photos.map((p, i) => (
               <img
                 key={p.id}
+                className={s.large()}
                 src={p.url}
                 alt={`Photo ${i + 1} of ${photos.length}`}
                 loading="lazy"
@@ -203,7 +185,7 @@ export default function EventPhotos({
             ))}
         </div>
         {problem}
-        <div className="event-foot">
+        <div className={s.bar()}>
           {photos.length > 1 && (
             <>
               <Button
@@ -224,29 +206,19 @@ export default function EventPhotos({
               </Button>
             </>
           )}
-          <span className="event-end">
-            {photo?.mine || event.mine || event.flags !== undefined ? (
-              <Button
-                variant="quiet"
-                disabled={removing}
-                onClick={() => void remove()}
-              >
-                <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />
-                Remove this photo
-              </Button>
-            ) : (
-              <Button variant="quiet" disabled={reported} onClick={onReport}>
-                {reported ? (
-                  <Check size={16} strokeWidth={1.75} aria-hidden="true" />
-                ) : (
-                  <Flag size={16} strokeWidth={1.75} aria-hidden="true" />
-                )}
-                {reported ? "Reported" : "Report a problem"}
-              </Button>
-            )}
-          </span>
+          {(photo?.mine || event.mine || event.flags !== undefined) && (
+            <Button
+              className={s.end()}
+              variant="quiet"
+              disabled={removing}
+              onClick={() => void remove()}
+            >
+              <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />
+              Remove this photo
+            </Button>
+          )}
         </div>
       </Dialog>
-    </div>
+    </section>
   );
 }

@@ -111,18 +111,6 @@ export const eventLine = ({
 }: Pick<MapEvent, "kind" | "from" | "to">) =>
   `${kind === "other" ? "" : `${EVENT_KIND_NAMES[kind]}, `}${from} to ${to}`;
 
-/** "Sat 13 June", with the year when it is not this one. */
-export const eventDay = (day: string, today: string) =>
-  new Intl.DateTimeFormat("en-GB", {
-    timeZone: "UTC",
-    weekday: "short",
-    day: "numeric",
-    month: "long",
-    ...(day.slice(0, 4) === today.slice(0, 4) ? {} : { year: "numeric" }),
-  })
-    .format(Date.parse(`${day}T12:00:00Z`))
-    .replace(",", "");
-
 /** A clock time some hours on, and no later than the last minute of the day. */
 export function hoursOn(time: string, hours: number): string {
   const hour = Number(time.slice(0, 2)) + hours;

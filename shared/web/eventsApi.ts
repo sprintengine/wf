@@ -1,8 +1,12 @@
-/** The maps' client for /api/events (events/api/router.ts), and for lost and found's marks. */
-import type { EventInput, EventsList, MapEvent } from "../events/shared/types";
-import type { Report } from "../lostfound/shared/types";
-import { request, type ApiSettings } from "../shared/web/http";
-import { uploadPhoto } from "../shared/web/uploadPhoto";
+/** The site's client for /api/events (events/api/router.ts), and the map's for lost and found's marks. */
+import type {
+  EventInput,
+  EventsList,
+  MapEvent,
+} from "../../events/shared/types";
+import type { Report } from "../../lostfound/shared/types";
+import { request, type ApiSettings } from "./http";
+import { uploadPhoto } from "./uploadPhoto";
 
 export function eventsApi(getToken: () => Promise<string | null>) {
   const settings: ApiSettings = {

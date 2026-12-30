@@ -137,7 +137,7 @@ export function SaveCard({
           </Button>
           {saved.until && (
             <Button href={sharedSessionHref(saved.id)}>
-              See it on the map
+              See its page
             </Button>
           )}
         </div>

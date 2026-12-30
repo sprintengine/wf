@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { Force5, Tag } from "../../../ui";
 import { tv } from "../../../ui/tv";
 import { stillWanted } from "../report/opening";
-import { useSpeed } from "../report/said";
+import { useHeights, useSpeed } from "../report/said";
 import { compass } from "../spot";
 import type { Conditions } from "./conditions";
 import type { Scene } from "./engine/sea";
@@ -20,7 +20,8 @@ const styles = tv({
       "absolute inset-0 size-full opacity-0 transition-opacity duration-base",
     // Wraps upward: the wind over the label where both do not fit on a line.
     foot: "pointer-events-none absolute inset-x-2 bottom-2 flex flex-wrap-reverse items-start justify-between gap-2",
-    wind: "ml-auto h-7 gap-1.5 pr-2.5 pl-1.5 tabular-nums",
+    said: "ml-auto flex flex-col items-end gap-1",
+    wind: "h-7 gap-1.5 pr-2.5 pl-1.5 tabular-nums",
     label: "h-7 px-2.5",
   },
   variants: { drawn: { true: { canvas: "opacity-100" } } },
@@ -31,6 +32,28 @@ export interface WebcamWind {
   gust: number | null;
   /** The bearing it comes from. */
   from: number;
+}
+
+/** The page's direction arrow (report/ShoreWind.tsx), turned to the view: up is away from the camera. */
+function Arrow({ from, facing }: { from: number; facing: number }) {
+  return (
+    <svg
+      width={18}
+      height={18}
+      viewBox="-12 -12 24 24"
+      fill="none"
+      strokeWidth={2.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="stroke-ink"
+      aria-hidden="true"
+    >
+      <path
+        d="M0 9.5V-9.5M-5.5 -4L0 -9.5L5.5 -4"
+        transform={`rotate(${Math.round(from + 180 - facing)})`}
+      />
+    </svg>
+  );
 }
 
 export function WebcamPicture({
@@ -108,6 +131,11 @@ export function WebcamPicture({
 
   const speed = useSpeed();
   const gust = speed.gust(wind.kn, wind.gust);
+  const heights = useHeights();
+  // The height is all the waves together; the period and way are the biggest part's.
+  const { beach } = conditions,
+    parts = [...conditions.swells, conditions.chop ?? []].flat(),
+    main = parts.sort((a, b) => b.h - a.h)[0];
   const s = styles({ drawn });
   return (
     <div className={s.root()} data-webcam-picture data-drawn={drawn}>
@@ -123,31 +151,25 @@ export function WebcamPicture({
             <Force5 short /> model · {when} forecast
           </span>
         </Tag>
-        <Tag tone="glass" className={s.wind()} data-webcam-wind>
-          {/* The page's wind arrow (report/ShoreWind.tsx), turned to the view:
-              up is away from the camera. */}
-          <svg
-            width={18}
-            height={18}
-            viewBox="-12 -12 24 24"
-            fill="none"
-            strokeWidth={2.8}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="stroke-ink"
-            aria-hidden="true"
-          >
-            <path
-              d="M0 9.5V-9.5M-5.5 -4L0 -9.5L5.5 -4"
-              transform={`rotate(${Math.round(wind.from + 180 - webcam.facing)})`}
-            />
-          </svg>
-          <span>
-            {speed.say(wind.kn)} {speed.unit}
-            {gust !== null && `, gusts ${speed.say(gust)}`} from{" "}
-            {compass(wind.from)}
-          </span>
-        </Tag>
+        <div className={s.said()}>
+          {webcam.sill === null && beach !== null && (
+            <Tag tone="glass" className={s.wind()} data-webcam-waves>
+              {main && <Arrow from={main.from} facing={webcam.facing} />}
+              <span>
+                Waves {heights.text(beach)}
+                {main && `, ${Math.round(main.t)} s from ${compass(main.from)}`}
+              </span>
+            </Tag>
+          )}
+          <Tag tone="glass" className={s.wind()} data-webcam-wind>
+            <Arrow from={wind.from} facing={webcam.facing} />
+            <span>
+              {speed.say(wind.kn)} {speed.unit}
+              {gust !== null && `, gusts ${speed.say(gust)}`} from{" "}
+              {compass(wind.from)}
+            </span>
+          </Tag>
+        </div>
       </div>
     </div>
   );

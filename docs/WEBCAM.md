@@ -21,19 +21,26 @@ model" and the forecast hour.
 
 `lagoon.ts` is for water no swell reaches: the waves are the wind's own, as high
 as the open water upwind lets them grow (`fetch`, measured every 10 degrees).
-`beach.ts` is for the open sea: `solver.worker.ts` bends, slows and shelters each
-swell over the real seabed, and the page's own wave height off the beach scales
-what comes in. White horses come from the wind and gust speeds. The darker
+`beach.ts` is for the open sea: each swell and the wind's own chop come from the
+finest wave model that divides the sea off the beach (`splitSea` in `webcams.ts`),
+`solver.worker.ts` bends, slows and shelters each swell over the real seabed, and
+the page's own wave height off the beach scales the whole. White horses come from the wind and gust speeds. The darker
 gusts cross the water at the wind's speed; where each one is, is random, as the
 forecast says only how strong the hour's gusts are.
 
-The light and shade on the waves is the photo's own water (`photoWater.ts`): a
-piece of it travels with the waves for a moment, then gives way, patch by patch,
-to the next. It is turned to the hour's wind. What waves look like depends on
-the angle between the wind and the line of sight, so each point takes the part
-of the photo (`water.webp`) that was seen at its own angle, the right way round
-or mirrored. Where the photo has no such angle, as with a wind straight at the
-camera, it is the same water seen from above and rotated (`above.webp`).
+The light on the waves is worked out from their slope: the photo's sky reflected
+where they lean away, the water's own colour where they lean towards the camera.
+Two small textures from the photo add what is too fine to simulate, `far.png` on
+the lagoon beyond 30 metres and `chop.jpg` on the open sea. Both fade out as the
+wind drops. With no wind there are no wind waves either: the lagoon lies still,
+and an open beach has only its swell.
+
+## The light
+
+The photos were taken with the sun up. With a low sun (`lowSun`, `LOW_SUN` in
+`sea.ts`) the sky deepens and glows along the horizon, warmest under the sun, the
+picture is a little darker, and the shore loses its sunlit faces and hard shadows,
+as it does under cloud.
 
 ## Another spot
 

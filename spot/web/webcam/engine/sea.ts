@@ -68,10 +68,7 @@ export const QUAD_V = `out vec2 vUv; void main(){ vUv = position.xy * 0.5 + 0.5;
 export const TILE_F = /* glsl */ `
 precision highp float; in vec2 vUv; uniform vec4 uW[${N}]; uniform float uL; out vec4 o;
 void main(){
-  vec2 p = vUv * uL, d = vec2(0.0); float h = 0.0, c = 0.0; vec2 s = vec2(0.0);
-  // water moves in circles, which draws the crests together and the troughs apart
-  for (int i = 0; i < ${N}; i++) { vec4 w = uW[i]; d += w.w * normalize(w.xy) * sin(dot(w.xy, p) - w.z); }
-  p += d * 1.15;
+  vec2 p = vUv * uL; float h = 0.0, c = 0.0; vec2 s = vec2(0.0);
   for (int i = 0; i < ${N}; i++) {
     vec4 w = uW[i]; float k = length(w.xy), q = dot(w.xy, p) - w.z, ka = k * w.w, cs = cos(q), sn = sin(q);
     h += w.w * (cs + 0.5 * ka * (2.0 * cs * cs - 1.0));
@@ -146,8 +143,44 @@ export function waves(
     left = Math.max(want - have, want * 0.25),
     b = Math.sqrt(left / Math.max(mss(B), 1e-9));
   for (const o of B) o.a *= clamp(b, 0.3, 3);
-  return { A, B, LA, LB, h: m.h, t: m.t, mss: have + mss(B) };
+  // with no wind the water lies still
+  const calm = clamp(U0 / 1.5, 0, 1);
+  for (const o of [...A, ...B]) o.a *= calm;
+  return { A, B, LA, LB, h: m.h * calm, t: m.t, mss: mss(A) + mss(B) };
 }
+
+/**
+ * The light of a low sun, over photos taken with it high (`uLow`, 0 to 1): a
+ * deeper sky with the glow along the horizon, warmest under the sun, and a
+ * shore with no sun on it.
+ */
+export const LOW_SUN = /* glsl */ `
+uniform float uLow;
+vec3 lowSky(vec3 c, float up, float fromSun){      // up: tangent above the horizon; fromSun: radians round from the sun
+  if (uLow < 0.004) return c;
+  float y = dot(c, vec3(0.3, 0.59, 0.11)), w = exp(-pow(abs(atan(sin(fromSun), cos(fromSun))), 2.0) * 1.1), h = exp(-max(up, 0.0) * 5.0) * (up < 0.0 ? 0.45 : 1.0);
+  vec3 glow = mix(c, vec3(y), 0.75) * mix(vec3(1.02, 0.86, 0.84), vec3(1.55, 0.98, 0.56), w);
+  return mix(c, mix(c * vec3(0.62, 0.68, 0.84), glow, h), uLow);
+}
+// The shore as it is with no sun on it: the photo's sunlit faces and hard shadows are evened out, at two scales.
+vec3 noSun(sampler2D t, vec2 u){
+  vec3 k = vec3(0.3, 0.59, 0.11), l = lin(texture(t, u).rgb);
+  vec4 a = textureLod(t, u, 2.6), b = textureLod(t, u, 5.0);
+  float y = dot(l, k), fine = dot(lin(a.rgb / max(a.a, 0.3)), k), wide = dot(lin(b.rgb / max(b.a, 0.3)), k);
+  float even = pow(0.075 / (fine + 0.008), 0.62) * pow(0.075 / (wide + 0.012), 0.30);
+  return mix(vec3(y), l, 0.40) * clamp(even, 0.12, 2.2) * vec3(0.90, 0.97, 1.08);
+}
+`;
+/** How far a sun this high, in degrees, is a low one, and how bright the camera makes the picture then. */
+export const lowSun = (el: number) => {
+  const q = clamp((7.5 - el) / 6, 0, 1),
+    up = clamp(el / 9, 0, 1),
+    set = clamp((el + 7) / 7, 0, 1);
+  return {
+    low: q * q * (3 - 2 * q),
+    bright: (0.72 + 0.28 * up) * (0.01 + 0.99 * set ** 2),
+  };
+};
 
 /** The two tiles, drawn again for each picture. */
 export function tiles(renderer: THREE.WebGLRenderer) {
@@ -272,15 +305,6 @@ export function clock({
     visible = e[e.length - 1].isIntersecting;
   });
   eye.observe(canvas);
-  // as fine as the screen it is on, within reason
-  const sharp = () =>
-    lines < 720
-      ? lines
-      : clamp(
-          Math.round(canvas.clientHeight * Math.min(devicePixelRatio || 1, 3)),
-          720,
-          1080,
-        );
   const tick = (now: number) => {
     frame = requestAnimationFrame(tick);
     if (!ready() || !visible || held || document.hidden) {
@@ -288,7 +312,7 @@ export function clock({
       return;
     }
     if (still) {
-      if (size(sharp()) || due) {
+      if (size(lines) || due) {
         due = false;
         step(0.04);
       }
@@ -307,7 +331,7 @@ export function clock({
       }
     }
     last = now;
-    size(sharp());
+    size(lines);
     step(clamp(gap / 1000, 0.001, 0.25));
   };
   frame = requestAnimationFrame(tick);

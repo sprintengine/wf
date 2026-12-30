@@ -71,6 +71,57 @@ describe("conditionsAt", () => {
     expect(rise(4.06)).toBeCloseTo(0.6);
     expect(conditionsAt(beach, row(0), null, 0, tide(5))!.rise).toBe(0);
   });
+  it("takes each swell and the chop from the finest model that divides the sea", () => {
+    const part = (
+      height_m: number,
+      period_s: number,
+      direction_deg: number,
+    ) => ({
+      height_m,
+      period_s,
+      direction_deg,
+    });
+    const model = (parts?: object) => ({
+      height_m: 1,
+      period_s: 4,
+      direction_deg: 230,
+      parts,
+    });
+    const wave = {
+      heightM: 0.4,
+      periodS: 2.3,
+      from: 205,
+      models: {
+        "ecmwf-wave": model(),
+        "gfs-wave": model({ windsea: part(0.6, 3, 224) }),
+        "ibi-wave": model({
+          windsea: part(0.31, 2.3, 236),
+          swell1: part(0.26, 5.2, 147),
+          swell2: part(0.07, 9.6, 90),
+        }),
+      },
+    } as unknown as WaveRow;
+    expect(conditionsAt(beach, row(0), wave, 0, () => 3)).toMatchObject({
+      hs: 1,
+      chop: { h: 0.31, t: 2.3, from: 236 },
+      swells: [
+        { h: 0.26, t: 5.2, from: 147 },
+        { h: 0.07, t: 9.6, from: 90 },
+      ],
+    });
+  });
+  it("does not take waves running with the wind for a swell", () => {
+    const sea = (from: number) =>
+      conditionsAt(
+        beach,
+        row(0, { wind: { direction_deg: 230 } }),
+        { heightM: 0.4, periodS: 4, from, models: {} } as unknown as WaveRow,
+        0,
+        () => 3,
+      )!;
+    expect(sea(225)).toMatchObject({ swells: [], chop: null });
+    expect(sea(100).swells).toEqual([{ h: 0.4, t: 4, from: 100 }]);
+  });
   it("reads the open sea from its own model and the beach from the headline", () => {
     const wave = {
       heightM: 0.4,

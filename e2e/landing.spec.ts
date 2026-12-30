@@ -31,12 +31,14 @@ test.describe("the landing page", () => {
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto("/?welcome");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-      "The wing foil forecast for Ireland. Every forecast, free.",
+      "The wing foil forecast for Ireland. Free, by riders, for riders.",
     );
     await expect(page.getByRole("heading", { level: 2 })).toHaveText([
       "Find the best spots nearest to you.",
       "Choose the wind you like.",
       "See how deep the water is, at every hour of the tide.",
+      "See the water before you go.",
+      "By the community, for the community.",
       "All of it is free.",
     ]);
     // The map is not under it: the page is a bundle of its own.
@@ -60,7 +62,7 @@ test.describe("the landing page", () => {
     // Scrolled to its foot, so the pictures further down are asked for.
     await page.locator(".ld-foot").scrollIntoViewIfNeeded();
     const pictures = page.locator('.ld img[src^="/landing/"]');
-    await expect(pictures).toHaveCount(7);
+    await expect(pictures).toHaveCount(11);
     await expect
       .poll(() =>
         pictures.evaluateAll((imgs) =>
@@ -93,6 +95,35 @@ test.describe("the landing page", () => {
     await expect(page.locator('[data-scene="rate-from"]')).toHaveText("17");
     await expect(lit(2)).toHaveCount(0);
     await expect(lit(4)).toHaveCount(0);
+  });
+
+  test("the community's features are shown, each in a picture", async ({
+    page,
+  }) => {
+    await page.goto("/?welcome");
+    await page.getByRole("link", { name: "Community", exact: true }).click();
+    // The phone opens on the map with events on it.
+    await expect(page.locator(".ld-shots img").first()).toHaveAttribute(
+      "src",
+      "/landing/phone-events.webp",
+    );
+    const community = page.locator("#community");
+    await expect(community.getByRole("heading", { level: 3 })).toHaveText([
+      "Schedule events",
+      "Track your activities",
+      "Climb the global leaderboards",
+    ]);
+    await expect(community.getByRole("img")).toHaveCount(3);
+    // With less motion asked for, the events are out of their spot already.
+    await expect(community.locator('[data-scene="events"]')).toHaveAttribute(
+      "src",
+      "/landing/community-events.webp",
+    );
+    for (const picture of await community.getByRole("img").all()) {
+      await picture.scrollIntoViewIfNeeded();
+      await expect(picture).toHaveJSProperty("complete", true);
+      await expect(picture).not.toHaveJSProperty("naturalWidth", 0);
+    }
   });
 
   test("the AI page's stage is its last section, under a heading of its own", async ({

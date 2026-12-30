@@ -836,7 +836,7 @@
   initial-value: 0;
 }
 .ld-tide img + img {
-  --ld-tide-cut: 77.5%;
+  --ld-tide-cut: 87.6%;
   mask-image: linear-gradient(
     to bottom,
     color-mix(
@@ -859,6 +859,103 @@
 .ld-tide.is-low img + img {
   --ld-tide-map: 1;
   --ld-tide-foot: 1;
+}
+
+/* A spot's webcam. */
+.ld-cam {
+  position: relative;
+  margin-top: clamp(36px, 5vw, 64px);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--radius-dialog);
+}
+@media (max-width: 699px) {
+  .ld-cam {
+    aspect-ratio: 358 / 288;
+  }
+}
+.ld-cam :is(img, video) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ld-cam video {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.ld-cam video.is-on {
+  opacity: 1;
+}
+
+/* The community (landing/web/Community.tsx). Dark tiles on the paper, each a
+   page of the site on the page's own ground, so that it has no edge. */
+.ld-tiles {
+  display: grid;
+  gap: clamp(14px, 1.8vw, 22px);
+  margin-top: clamp(36px, 5vw, 64px);
+}
+.ld-tile {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--radius-dialog);
+  background: var(--color-landing-night);
+  color: var(--color-landing-night-ink);
+}
+.ld-tile-words,
+.ld-tile-page {
+  padding: clamp(22px, 2.6vw, 32px) clamp(20px, 2.6vw, 32px) 0;
+}
+.ld h3 {
+  margin: 0;
+  font-size: clamp(var(--text-lead), 6vw, var(--text-title));
+  font-weight: 750;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.ld-tile-words p {
+  margin-top: 8px;
+  font-size: var(--text-input);
+  line-height: 1.45;
+  color: var(--color-landing-night-soft);
+}
+.ld-tile img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ld-tile-page {
+  padding-bottom: clamp(22px, 2.6vw, 32px);
+}
+/* Its podium stands on the foot of the tile. */
+@media (min-width: 700px) {
+  .is-board .ld-tile-page {
+    padding-bottom: 0;
+  }
+}
+.ld-tile .ld-tile-map {
+  margin-top: 24px;
+}
+@media (min-width: 900px) {
+  .ld-tiles {
+    grid-template-columns: 5fr 7fr;
+  }
+  .is-board,
+  .is-event:only-child,
+  .is-activity:first-child {
+    grid-column: 1 / -1;
+  }
+  /* As tall as the activity beside it: the map's middle is kept. */
+  .is-event:not(:only-child) .ld-tile-map {
+    flex: 1 1 555px;
+    min-height: 0;
+    object-fit: cover;
+    object-position: 50% 0;
+  }
 }
 
 /* The AI page's own stage stands in as a section (ai/web/AiStage). It needs

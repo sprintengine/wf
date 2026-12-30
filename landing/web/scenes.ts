@@ -8,6 +8,7 @@
  * scene's finished still. Nothing here animates anything but `transform` and
  * `opacity`, so the browser moves it without laying the page out again.
  */
+import { FEATURES } from "../../shared/web/features";
 import { OURS, windStars, type WindBand } from "../../force5/src/stars";
 
 type Wait = (ms: number, pass: number) => Promise<void>;
@@ -104,37 +105,41 @@ const TOUR: readonly {
   y: number;
   text: string;
 }[] = [
-  {
-    img: "phone-chart",
-    box: [30, 573, 110, 38],
-    y: 436,
-    text: "Forecasts from ECMWF, HARMONIE, ICON-EU and GFS, all free.",
-  },
-  {
-    img: "phone-map",
-    box: [8, 583, 374, 48],
-    y: 446,
-    text: "Wind, waves, weather and tide, on one map of Ireland.",
-  },
+  FEATURES.events
+    ? {
+        img: "phone-events",
+        box: [18, 394, 142, 50],
+        y: 250,
+        text: "Find events on the map, and add your own.",
+      }
+    : {
+        img: "phone-map",
+        box: [8, 592, 374, 96],
+        y: 446,
+        text: "The best spots at every hour, on one map of Ireland.",
+      },
   {
     img: "phone-list",
-    box: [8, 120, 374, 166],
-    y: 318,
+    box: [8, 120, 374, 288],
+    y: 436,
     text: "Stars show you the best times to go, at every spot.",
   },
   {
     img: "phone-spot",
-    box: [8, 148, 374, 136],
-    y: 316,
-    text: "Fifteen days ahead, with the next good window found for you.",
+    box: [12, 376, 366, 296],
+    y: 262,
+    text: "A webcam drawn from the forecast, at some spots.",
   },
   {
     img: "phone-models",
-    box: [10, 356, 370, 56],
-    y: 446,
+    box: [10, 562, 370, 56],
+    y: 400,
     text: "Compare different forecasts for every spot.",
   },
 ];
+
+/** The screen the phone opens on, which is in the page from the start. */
+export const FIRST_SCREEN = TOUR[0].img;
 
 function tour(root: HTMLElement) {
   const phone = root.querySelector<HTMLElement>('[data-scene="phone"]')!;
@@ -450,6 +455,87 @@ function tide(root: HTMLElement) {
   });
 }
 
+/* ------------------------------------------- the webcam and the events map */
+
+/**
+ * A film of the webcam's water over its first picture. It is fetched whole as
+ * the reader nears it, because Safari plays a film straight from its address
+ * only where the server sends it in parts. Without it the picture stands.
+ */
+function webcam(root: HTMLElement) {
+  const card = root.querySelector<HTMLElement>('[data-scene="webcam"]')!;
+  const film = card.querySelector("video")!;
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  let url: string | null = null;
+  let ended = false;
+  let asked = false;
+  let near = false;
+  const load = async () => {
+    asked = true;
+    const small = matchMedia("(max-width: 699px)").matches;
+    try {
+      const reply = await fetch(`/landing/webcam${small ? "-sm" : ""}.mp4`);
+      if (!reply.ok) return;
+      const blob = await reply.blob();
+      if (ended) return;
+      url = URL.createObjectURL(blob);
+      film.src = url;
+      show();
+    } catch {
+      // Offline, or left: the picture is enough.
+    }
+  };
+  const show = () => {
+    if (near && !motion.matches) {
+      if (!asked) void load();
+      else if (url) film.play().catch(() => {});
+    } else film.pause();
+  };
+  const playing = () => film.classList.add("is-on");
+  film.addEventListener("playing", playing);
+  const watch = new IntersectionObserver(
+    (entries) => {
+      near = entries[entries.length - 1].isIntersecting;
+      show();
+    },
+    { rootMargin: "300px 0px" },
+  );
+  watch.observe(card);
+  motion.addEventListener("change", show);
+  return {
+    end() {
+      ended = true;
+      watch.disconnect();
+      motion.removeEventListener("change", show);
+      film.removeEventListener("playing", playing);
+      film.pause();
+      if (url) URL.revokeObjectURL(url);
+    },
+  };
+}
+
+/**
+ * The events slide out of their spot, once, when most of the map is in view.
+ * The moving picture ends on the one in the page, which a reader who asked for less
+ * motion is left with.
+ */
+function events(root: HTMLElement) {
+  const map = root.querySelector<HTMLImageElement>('[data-scene="events"]');
+  if (!map || matchMedia("(prefers-reduced-motion: reduce)").matches)
+    return { end() {} };
+  map.src = shot("community-events-closed");
+  const watch = new IntersectionObserver(
+    ([entry]) => {
+      if (!entry.isIntersecting) return;
+      watch.disconnect();
+      map.src = shot("community-events-open");
+    },
+    { threshold: 0.6 },
+  );
+  watch.observe(map);
+  return { end: () => watch.disconnect() };
+}
+
 /** Headings rise into place as they are scrolled into view. */
 function rise(root: HTMLElement) {
   const watch = new IntersectionObserver(
@@ -467,6 +553,8 @@ function rise(root: HTMLElement) {
 
 /** Starts every scene on the page. Returns what stops them all. */
 export function startScenes(root: HTMLElement): () => void {
-  const scenes = [tour, laptop, rating, tide, rise].map((scene) => scene(root));
+  const scenes = [tour, laptop, rating, tide, webcam, events, rise].map(
+    (scene) => scene(root),
+  );
   return () => scenes.forEach((scene) => scene.end());
 }

@@ -13,7 +13,10 @@
  *   3. The stars, rated again as a finger drags the lightest wind that the
  *      rider likes up, and then the strongest down.
  *   4. The tide map, at high water and at low water.
- *   5. The AI page's own stage (ai/web/AiApp.tsx), loaded when it is near.
+ *   5. A spot's webcam: a film of the picture that the forecast draws.
+ *   6. The community: events, activities and the leaderboards, those that are
+ *      switched on (landing/web/Community.tsx).
+ *   7. The AI page's own stage (ai/web/AiApp.tsx), loaded when it is near.
  *
  * The pictures are screenshots of the real site, in public/landing. They are
  * retaken with scripts/landing/shots.mjs.
@@ -25,8 +28,9 @@ import {
   SETTINGS_HREF,
   STARS_HREF,
 } from "../../force5/src/siteNav";
+import { Community, SHOWS_COMMUNITY } from "./Community";
 import "./landing.css";
-import { startScenes } from "./scenes";
+import { FIRST_SCREEN, startScenes } from "./scenes";
 import { markVisited } from "./visitor";
 
 // The AI page's stage is its own bundle, with a canvas in it. It is asked
@@ -52,7 +56,7 @@ function Phone() {
       className="ld-phone"
       data-scene="phone"
       role="img"
-      aria-label="A phone showing wingfoil.ie: the wind chart of Ireland, the Spot finder, a spot's forecast and the models side by side."
+      aria-label="A phone showing wingfoil.ie: the map of Ireland, the Spot finder, a spot's forecast and webcam, and the models side by side."
     >
       <span className="ld-key l1" />
       <span className="ld-key l2" />
@@ -94,7 +98,7 @@ function Phone() {
             <div className="ld-shots" data-scene="shots">
               <img
                 className="is-on"
-                src={shot("phone-chart")}
+                src={shot(FIRST_SCREEN)}
                 alt=""
                 width="390"
                 height="694"
@@ -173,6 +177,7 @@ export default function LandingApp() {
             <nav aria-label="This page">
               <a href="#stars">Your stars</a>
               <a href="#tides">Tides</a>
+              {SHOWS_COMMUNITY && <a href="#community">Community</a>}
               <a href="#ai">Use with AI</a>
               <a className="ld-btn is-small" {...open}>
                 Open the forecast
@@ -183,7 +188,7 @@ export default function LandingApp() {
             <div>
               <h1>
                 The wing foil forecast for Ireland.{" "}
-                <em>Every forecast, free.</em>
+                <em>Free, by riders, for riders.</em>
               </h1>
               <p>
                 See the wind, waves and tide for about 150 spots. Each spot gets
@@ -193,9 +198,7 @@ export default function LandingApp() {
                 <a className="ld-btn" {...open}>
                   Open the forecast
                 </a>
-                <span className="ld-free">
-                  It’s free, and there is no account.
-                </span>
+                <span className="ld-free">The forecast needs no account.</span>
               </div>
             </div>
             <Phone />
@@ -208,8 +211,8 @@ export default function LandingApp() {
               Find the best spots <em>nearest to you.</em>
             </h2>
             <p className="ld-lede ld-rise">
-              The Spot finder lists the spots near you with the best one first,
-              for any day of the next two weeks. It all runs on{" "}
+              The Spot finder lists the spots nearest to you, and shows how good
+              the wind will be at each one, day by day. It all runs on{" "}
               <a href={`${STARS_HREF}#force-5`}>Force 5</a>, our wind and wave
               model.
             </p>
@@ -342,6 +345,39 @@ export default function LandingApp() {
           </div>
         </section>
 
+        <section className="ld-ground ld-night ld-pad" id="webcam">
+          <div className="ld-wrap">
+            <h2 className="ld-rise">
+              See the water <em>before you go.</em>
+            </h2>
+            <p className="ld-lede ld-rise">
+              Some spots have a webcam that we draw from the forecast, so it can
+              show you tomorrow too. It’s a model, not a live camera.
+            </p>
+            <div className="ld-cam ld-rise" data-scene="webcam">
+              <picture>
+                <source
+                  media="(max-width: 699px)"
+                  srcSet={shot("webcam-sm")}
+                  width="358"
+                  height="288"
+                />
+                <img
+                  src={shot("webcam")}
+                  alt="The Malahide estuary, looking south over the water, with the waves and the light that the forecast gives. Its label says that it is a model."
+                  width="1056"
+                  height="594"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+              <video muted loop playsInline aria-hidden="true" />
+            </div>
+          </div>
+        </section>
+
+        {SHOWS_COMMUNITY && <Community />}
+
         <div className="ld-ai" id="ai" ref={ai}>
           {near && (
             <Suspense fallback={null}>
@@ -356,7 +392,8 @@ export default function LandingApp() {
               All of it is <em>free.</em>
             </h2>
             <p className="ld-lede ld-rise">
-              There is no account, no trial and no premium tier.
+              Made by the community, for the community. There is no trial and no
+              premium tier.
             </p>
             <div className="ld-actions ld-rise">
               <a className="ld-btn" {...open}>

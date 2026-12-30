@@ -213,7 +213,9 @@ whose pinned digest is not the deployed image fails at once, so it then drains t
 executor (runs that come due wait), lets the current runs finish, deploys hc-core
 with the new image, points every job at the new digest and undrains. It undrains
 even when a step fails. Any hour will do. If a job could not be moved, the run
-fails and names it: run the same update again.
+fails and names it: run the same update again. A job that still behaves like the old
+release in the first minutes may have started on a container that had not yet taken the
+new image: `logs` shows it, and `run` starts it again.
 
 **Setting it up**, once: a Cloudflare API token (*My Profile → API Tokens → Create
 Custom Token*) for the one account, with *Account › Workers Scripts: Edit*,

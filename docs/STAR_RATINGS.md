@@ -43,11 +43,13 @@ gives the blend beside every hour's headline (`blend_kn`), which is what the
 spot page's Models row draws; for a rider on the blend, the Wind row's bars
 are its wind, each model's own a dot on them.
 
-**30 December 2026: the blend is called Force 5.** Riders read the wind blend
-and the wave blend as **Force 5**, our own wind and wave model (`FORCE5` in
-`force5/src/lead.ts`); the code keeps calling them the blend. HARMONIE, then
-ECMWF, is still the default, so nothing says that everyone's stars come from
-Force 5. The other models keep their names and their credits.
+**30 December 2026: the starting forecast is called Force 5.** The default
+choice, HARMONIE and then ECMWF, is **Force 5** wherever a rider picks or reads
+their choice (`choiceName`, `FORCE5` in `force5/src/lead.ts`). It is a name and
+no change of rule: the hours, the stars and the published file are as they
+were. A single model's line, hour or run keeps its own name (`modelName`), and
+Blend is still a separate choice. The waves' default, the most detailed model
+for each day, has the same name in Settings.
 
 The rule is `force5/src/lead.ts` (`starsFromAt`, `leadFor`, `pickModel`,
 `leadModels`), shared by every surface that rates:

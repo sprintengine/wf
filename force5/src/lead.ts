@@ -87,19 +87,24 @@ export const STARS_CHOICES: readonly string[] = [...STARS_MODELS, BLEND_MODEL];
 export const isStarsChoice = (id: unknown): id is string =>
   isStarsModel(id) || id === BLEND_MODEL;
 
+/** The model's name as the site prints it: "HARMONIE", "ECMWF", "GFS", "Blend". */
+export const modelName = (id: string): string =>
+  id === BLEND_MODEL
+    ? "Blend"
+    : (MODEL_CATALOG.find((entry) => entry.id === id)?.name ??
+      id.toUpperCase());
+
 /**
- * Our own forecast, as the site names it: every model we use worked out
- * together. The pickers and keys give it as one more model beside HARMONIE
- * and the rest. The code calls it the blend.
+ * The site's own forecast, the one a rider starts on: HARMONIE while it
+ * reaches the hour, then ECMWF, as one. Only the choice has the name. An hour
+ * or a line that is one model's keeps that model's own (`modelName`), and the
+ * blend is a separate choice.
  */
 export const FORCE5 = "Force 5";
 
-/** The model's name as the site prints it: "HARMONIE", "ECMWF", "GFS", "Force 5". */
-export const modelName = (id: string): string =>
-  id === BLEND_MODEL
-    ? FORCE5
-    : (MODEL_CATALOG.find((entry) => entry.id === id)?.name ??
-      id.toUpperCase());
+/** What a choice is called where a rider picks it: "Force 5", "ICON-EU", "Blend". */
+export const choiceName = (id: string): string =>
+  id === DEFAULT_MODEL ? FORCE5 : modelName(id);
 
 /** The one model the rider picked, HARMONIE if they never did. */
 export const chosenModel = (choice: StarsChoice | null | undefined): string =>

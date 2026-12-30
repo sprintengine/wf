@@ -61,14 +61,15 @@ rounded-surface`). A hairline (`border-line`) divides rows, and only
 
 ## Force 5
 
-Force 5 is the name of our own wind and wave model: one forecast worked out
-from those of the weather services. The site itself is still wingfoil.ie.
+Force 5 is the name of our wind and wave model, the forecast a rider starts
+on: HARMONIE, then ECMWF, and for the waves the most detailed model for each
+day. The site itself is still wingfoil.ie.
 
-- In a sentence, introduce it once: "Force 5, our own wind and wave model".
-  In a picker or a key it is "Force 5", beside HARMONIE and the rest.
-- Say only what it does. It works from the weather services' forecasts, so it
-  never replaces their names or their credits, and it is not said to be more
-  accurate than they are.
+- In a sentence, introduce it once: "Force 5, our wind and wave model". In a
+  picker it is "Force 5", in the place HARMONIE had. Blend is another choice,
+  not Force 5.
+- Say what it is built from. It never replaces the weather services' names or
+  their credits, and it is not said to be more accurate than they are.
 - Force 5 is also a wind strength (17 to 21 knots). Never put the name where
   a wind reading goes, or beside one without the word "model".
 

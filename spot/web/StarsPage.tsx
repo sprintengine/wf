@@ -194,13 +194,24 @@ export default function StarsPage() {
           </li>
         </ul>
 
-        <section className={s.section()} aria-labelledby="forecast">
-          <Heading id="forecast">Which forecast we use</Heading>
+        <section className={s.section()} aria-labelledby="force-5">
+          <Heading id="force-5">Force 5, our wind and wave model</Heading>
           <p className={s.p()}>
-            A forecast model is a computer program that predicts the weather. We
-            start you on HARMONIE, the one that Met &Eacute;ireann uses. It has
-            the most detail, but it only covers about two and a half days. For
-            the days after that we use ECMWF, which covers fifteen days.
+            Force 5 is the forecast we start you on. We build it from the
+            forecasts of the weather services, so you have one forecast for the
+            next fifteen days.
+          </p>
+          <p className={s.p()}>
+            For the wind, Force 5 uses HARMONIE, the model that Met
+            &Eacute;ireann uses. It has the most detail, but it only covers
+            about two and a half days. For the days after that, Force 5 uses
+            ECMWF. For the waves, it uses the most detailed forecast there is
+            for each day.
+          </p>
+          <p className={s.p()}>
+            We also work out how deep the water is at each hour, from the tide
+            and our own map of the seabed and beaches. We made that map from
+            depth surveys and satellite images.
           </p>
           <p className={s.p()}>
             Your stars use{" "}
@@ -208,27 +219,12 @@ export default function StarsPage() {
               {leadText(starsFromAt(rider.starsFrom))}
             </b>
             . You can choose another model at the top of this page or in{" "}
-            {settings}.
+            {settings}. If you choose Blend, your stars use an average of all
+            the models.
           </p>
           <p className={s.p()}>
             We also show you what the other models say. When they all agree, you
             can trust the forecast more. They don&rsquo;t change your stars.
-          </p>
-        </section>
-
-        <section className={s.section()} aria-labelledby="force-5">
-          <Heading id="force-5">Force 5, our own model</Heading>
-          <p className={s.p()}>
-            Force 5 is the wind and wave model we built for this site. It takes
-            the forecasts from all the weather services we use and works out one
-            forecast from them. For the wind, the ones that have been more
-            accurate in Ireland count for more. If you choose Force 5, your
-            stars use it too.
-          </p>
-          <p className={s.p()}>
-            We also work out how deep the water is at each hour, from the tide
-            and our own map of the seabed and beaches. We made that map from
-            depth surveys and satellite images.
           </p>
         </section>
 

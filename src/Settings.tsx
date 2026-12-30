@@ -35,10 +35,11 @@ import { modelEntry, waveModels } from "../force5/src/catalog";
 import { WAVE_BLEND, waveLeadOrder } from "../force5/src/waves";
 import {
   BLEND_MODEL,
-  FORCE5,
   DEFAULT_MODEL,
   FALLBACK_MODEL,
+  FORCE5,
   STARS_CHOICES,
+  choiceName,
   modelName,
 } from "../force5/src/lead";
 import {
@@ -344,7 +345,7 @@ function partValues(
   return {
     about: `${draft.weightKg ?? ESTIMATE_WEIGHT_KG} kg, ${theme === "system" ? "auto" : theme}`,
     units: `${UNIT_NAMES[draft.units]}, ${WAVE_UNIT_NAMES[draft.waveUnits].toLowerCase()}`,
-    forecast: modelName(draft.model),
+    forecast: choiceName(draft.model),
     wind: unit.force
       ? `${said(min, unit)} to ${shown(max, unit)}`
       : `${shown(min, unit)} to ${said(max, unit)}`,
@@ -673,11 +674,11 @@ function ForecastPart({
   models: windModels,
 }: PartProps & { models: readonly ModelAvailability[] }) {
   const models = Object.fromEntries(
-    STARS_CHOICES.map((id) => [id, modelName(id)]),
+    STARS_CHOICES.map((id) => [id, choiceName(id)]),
   ) as Record<string, string>;
   const waves = {
-    [FINEST_WAVES]: "Most detailed",
-    [WAVE_BLEND]: FORCE5,
+    [FINEST_WAVES]: FORCE5,
+    [WAVE_BLEND]: "Blend",
     ...Object.fromEntries(waveChoices().map((entry) => [entry.id, entry.name])),
   } as Record<string, string>;
   return (
@@ -698,10 +699,12 @@ function ForecastPart({
           name="Model"
           note={
             draft.model === BLEND_MODEL
-              ? `Our own model: an average of all the forecasts. The map shows ${modelName(DEFAULT_MODEL)}.`
-              : draft.model === FALLBACK_MODEL
-                ? `${modelEntry(draft.model)?.detail}.`
-                : `${modelEntry(draft.model)?.detail}, then ${modelName(FALLBACK_MODEL)} for later days.`
+              ? `An average of all the forecast models. The map shows ${modelName(DEFAULT_MODEL)}.`
+              : draft.model === DEFAULT_MODEL
+                ? `${modelName(DEFAULT_MODEL)} for the first 2½ days, then ${modelName(FALLBACK_MODEL)}.`
+                : draft.model === FALLBACK_MODEL
+                  ? `${modelEntry(draft.model)?.detail}.`
+                  : `${modelEntry(draft.model)?.detail}, then ${modelName(FALLBACK_MODEL)} for later days.`
           }
           noteProps={{ "data-model-detail": true }}
           data-setting="model"
@@ -719,7 +722,7 @@ function ForecastPart({
           name="Wave model"
           note={
             draft.waveModel === WAVE_BLEND
-              ? "Our own model: the middle value of all the wave forecasts."
+              ? "The middle value of all the wave forecasts."
               : draft.waveModel
                 ? `${modelEntry(draft.waveModel)?.detail}, then another model for later days.`
                 : "We pick the most detailed wave forecast for each day."

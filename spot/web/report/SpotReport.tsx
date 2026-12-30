@@ -27,8 +27,8 @@ import {
 import { faintRose, loupeRose, roseScale } from "../../../force5/src/focus";
 import {
   BLEND_MODEL,
-  FORCE5,
   STARS_MODELS,
+  choiceName,
   chosenModel,
   modelName,
 } from "../../../force5/src/lead";
@@ -428,7 +428,7 @@ const ROW_GLYPH: Record<SpotRowKey, Reading> = {
 };
 /** The models a rider reads, by name: the blend first, then each model. */
 const MODEL_NAMES = Object.fromEntries(
-  [BLEND_MODEL, ...STARS_MODELS].map((id) => [id, modelName(id)]),
+  [BLEND_MODEL, ...STARS_MODELS].map((id) => [id, choiceName(id)]),
 ) as Record<string, string>;
 
 /** A pip's height and the gap over it, in the graph's stars bands. */
@@ -920,7 +920,7 @@ export function SpotReport({
       onChange={(id) => onRider(withRiderModel(rider, id))}
       options={[BLEND_MODEL, ...STARS_MODELS].map((id) => ({
         value: id,
-        label: modelName(id),
+        label: choiceName(id),
       }))}
     />
   ) : null;
@@ -1720,7 +1720,7 @@ const waveHue = (id: string) =>
 /** A wave model's name, as Settings and the layers list give it. */
 const waveModelName = (id: string) =>
   id === WAVE_BLEND
-    ? FORCE5
+    ? "Blend"
     : (modelEntry(id)?.name ?? (id === "ibi-wave" ? "Copernicus IBI" : id));
 
 /** Whether the page is laid out for a desktop (the theme's `wide`), kept current. */
@@ -3535,7 +3535,7 @@ function Graph({
                   })()}
                   data-model-key="blend"
                 >
-                  {FORCE5}
+                  Blend
                 </KeyItem>
               )}
               {ROW.blend && models.length > 1 && (
@@ -3618,7 +3618,7 @@ function Graph({
                     }
                     data-model-key="blend"
                   >
-                    {FORCE5}
+                    Blend
                   </KeyItem>
                 )}
                 {waves.lines.length > 1 && (

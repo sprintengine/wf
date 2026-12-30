@@ -60,6 +60,7 @@ export default function LayersSheet({
   model,
   onModel,
   starsModel,
+  starsChoice,
   waveModel,
   onWaveModel,
   switches,
@@ -79,6 +80,8 @@ export default function LayersSheet({
   onModel: (model: ChartModel) => void;
   /** The rider's own model, which rates the stars, by name. */
   starsModel: string;
+  /** What the rider picked for their stars, as Settings names it: "Force 5". */
+  starsChoice: string;
   /** The wave model the chart's Waves field draws. */
   waveModel: ChartWaveModel;
   onWaveModel: (model: ChartWaveModel) => void;
@@ -144,7 +147,7 @@ export default function LayersSheet({
             note={
               CHART_MODEL_NAMES[model] === starsModel
                 ? null
-                : `Your stars use ${starsModel}. You can change that in Settings.`
+                : `Your stars use ${starsChoice}. You can change that in Settings.`
             }
             noteProps={{ "data-layer-note": "model" }}
             data-layers-row="model"

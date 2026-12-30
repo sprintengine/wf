@@ -2523,6 +2523,17 @@
             }
           }
         },
+        "force5-mark": {
+          "$type": "dimension",
+          "$value": "0.62em",
+          "$description": "--text-force5-mark.",
+          "$extensions": {
+            "com.sprintengine": {
+              "role": "type",
+              "use": "The F and the 5 on the circle of the Force 5 logo."
+            }
+          }
+        },
         "wordmark-sm": {
           "$type": "dimension",
           "$value": "21px",
@@ -2709,6 +2720,17 @@
             "com.sprintengine": {
               "role": "type",
               "use": "With sem.font.size.force5."
+            }
+          }
+        },
+        "force5-mark": {
+          "$type": "number",
+          "$value": 1,
+          "$description": "--text-force5-mark--line-height.",
+          "$extensions": {
+            "com.sprintengine": {
+              "role": "type",
+              "use": "With sem.font.size.force5-mark."
             }
           }
         },
@@ -2947,6 +2969,17 @@
           "com.sprintengine": {
             "role": "size",
             "use": "The height of the 5 in the Force 5 lettering: Fraunces' capitals."
+          }
+        }
+      },
+      "force5-mark": {
+        "$type": "dimension",
+        "$value": "1.15em",
+        "$description": "--spacing-force5-mark.",
+        "$extensions": {
+          "com.sprintengine": {
+            "role": "size",
+            "use": "The circle of the Force 5 logo, against the text beside it."
           }
         }
       },

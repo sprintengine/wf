@@ -358,6 +358,9 @@
      letters are smaller, so it stands a little larger. */
   --text-force5: 1.12em;
   --text-force5--line-height: 1;
+  /* On its circle, in the size of the words beside it. */
+  --text-force5-mark: 0.62em;
+  --text-force5-mark--line-height: 1;
 
   /* The three leadings, for the few places a step's own is not the one wanted:
      a card's title takes the prose size at the tight leading. `leading-none`
@@ -525,6 +528,8 @@
   --spacing-control-sm: 32px;
   /* The 5 of Force 5: as tall as Fraunces' capitals. */
   --spacing-force5: 0.716em;
+  /* Its logo: the circle under the F and the 5. */
+  --spacing-force5-mark: 1.15em;
   --spacing-control-md: 40px;
   --spacing-control-lg: 48px;
   --spacing-touch: 44px;

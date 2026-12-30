@@ -23,7 +23,15 @@ export const force5Styles = tv({
       // The F and the 5 alone, for a mark over a picture.
       true: { rest: "absolute left-0 opacity-0" },
     },
+    round: {
+      true: { base: "text-force5-mark" },
+    },
   },
+});
+
+/** The logo: the F and the 5 on a circle, as tall as the capitals round it. */
+export const force5MarkStyles = tv({
+  base: "inline-grid size-force5-mark shrink-0 place-items-center rounded-full bg-ink align-middle leading-none text-ground",
 });
 
 /** Fraunces' italic 5 in hundredths of an em, its top stretched to the right. */
@@ -35,8 +43,8 @@ export type Force5Props = VariantProps<typeof force5Styles> & {
 };
 
 /** "Force 5", lettered; `short` is the F and the 5. */
-export function Force5({ short, className }: Force5Props) {
-  const s = force5Styles({ short });
+export function Force5({ short, round, className }: Force5Props) {
+  const s = force5Styles({ short, round });
   return (
     <span className={s.base({ className })} role="img" aria-label="Force 5">
       F<span className={s.rest()}>orce </span>
@@ -49,6 +57,15 @@ export function Force5({ short, className }: Force5Props) {
       >
         <path d={FIVE} />
       </svg>
+    </span>
+  );
+}
+
+/** The logo of Force 5. Decoration: the name is written beside it. */
+export function Force5Mark({ className }: { className?: string }) {
+  return (
+    <span className={force5MarkStyles({ className })} aria-hidden="true">
+      <Force5 short round />
     </span>
   );
 }

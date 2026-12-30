@@ -44,6 +44,7 @@ import {
   FileButton,
   FileTile,
   Force5,
+  Force5Mark,
   Heading,
   InfoButton,
   Link,
@@ -344,6 +345,7 @@ export default function Gallery() {
                   ["Wordmark, lg", <Wordmark key="wl" size="lg" />],
                   ["Force 5", <Force5 key="f" />],
                   ["Force 5, short", <Force5 key="fs" short />],
+                  ["Force 5's logo", <Force5Mark key="fm" />],
                   [
                     "A spot's name",
                     <span

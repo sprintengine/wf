@@ -29,6 +29,7 @@ export const THEME_NAMES = {
     "wordmark",
     "wordmark-sm",
     "force5",
+    "force5-mark",
     // The AI page's own (ui/theme.css, under its banner).
     "ai-row",
     // The spot report's (ui/theme.css, under its banner).
@@ -54,7 +55,14 @@ export const THEME_NAMES = {
     "side",
     "list",
   ],
-  spacing: ["control-sm", "control-md", "control-lg", "touch", "force5"],
+  spacing: [
+    "control-sm",
+    "control-md",
+    "control-lg",
+    "touch",
+    "force5",
+    "force5-mark",
+  ],
   animate: ["pulse", "dialog-in", "sheet-in", "scrim-in", "menu-in", "rise"],
   "transition-duration": ["fast", "base"],
   "z-index": ["popover", "panel", "header", "dialog"],

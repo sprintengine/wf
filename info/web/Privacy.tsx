@@ -353,8 +353,9 @@ function Accounts() {
           instead.
         </P>
         <P>
-          [OWNER: name the company that hosts the database, and the company that
-          stores members' photos, and say where each of them keeps the data.]
+          Everything else in your account is kept by Cloudflare, which also
+          hosts the site. The database and members' photos are both set to be
+          stored in the European Union.
         </P>
       </Section>
 
@@ -487,8 +488,9 @@ function Accounts() {
           people's conversations still make sense, but under the name "Former
           member". Delete any message you do not want to leave behind first. If
           something you wrote still says who you are after that, ask us and we
-          will remove it. [OWNER: say how long the database's backups are kept,
-          since a deleted account stays in them until they expire.]
+          will remove it. The database can be put back to how it was at any time
+          in the last 30 days, so what you delete stays in its backups for up to
+          30 days.
         </P>
       </Section>
     </>

@@ -6,9 +6,9 @@
  * (ui/theme.css, under "landing"), and every class is the page's own (`ld-`).
  *
  * The grounds take turns, so that no section shares its colour with the one
- * beside it: pink, paper, night, sea, paper, the AI page's own ground, and
- * pink again. Each section names its ground, its ink and its accent, and the
- * type inside it reads those.
+ * beside it: pink, night, paper, night, sea, paper, the AI page's own ground,
+ * and pink again. Each section names its ground, its ink and its accent, and
+ * the type inside it reads those.
  */
 .ld {
   --ld-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -861,32 +861,246 @@
   --ld-tide-foot: 1;
 }
 
-/* A spot's webcam. */
-.ld-cam {
-  position: relative;
+/* Force 5 (landing/web/Simulator.tsx): the live picture of Donabate with its
+   hours under it, then the ground it is worked out on, seen three ways. */
+.ld-sim {
   margin-top: clamp(36px, 5vw, 64px);
-  aspect-ratio: 16 / 9;
   overflow: hidden;
-  border-radius: var(--radius-dialog);
+  position: relative;
+  border-radius: 24px;
+  background: var(--color-landing-night-raised);
+}
+.ld-sim-still,
+.ld-sim-picture {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.ld-sim-picture {
+  position: absolute;
+  inset: 0 0 auto;
 }
 @media (max-width: 699px) {
-  .ld-cam {
-    aspect-ratio: 358 / 288;
+  .ld-sim-still,
+  .ld-sim-picture {
+    aspect-ratio: 1;
+  }
+  .ld-sim {
+    margin-inline: calc(-1 * clamp(20px, 5vw, 56px));
+    border-radius: 0;
   }
 }
-.ld-cam :is(img, video) {
+/* The panel's room is kept while the forecast is on its way. */
+.ld-sim {
+  padding-bottom: var(--ld-panel);
+  --ld-panel: 172px;
+}
+.ld-sim-panel {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--ld-panel);
+  padding: 14px clamp(16px, 2.4vw, 28px) 0;
+}
+@media (max-width: 699px) {
+  .ld-sim {
+    --ld-panel: 264px;
+  }
+}
+.ld-hours input {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  appearance: none;
+  background: none;
+  cursor: grab;
+}
+.ld-hours input::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--ld-fg) 24%, transparent);
+}
+.ld-hours input::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--ld-fg) 24%, transparent);
+}
+.ld-hours input::-webkit-slider-thumb {
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  margin-top: -11px;
+  border-radius: 50%;
+  background: var(--ld-accent);
+}
+.ld-hours input::-moz-range-thumb {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ld-accent);
+}
+.ld-hours input:focus-visible {
+  outline: 3px solid var(--ld-fg);
+  outline-offset: -3px;
+  border-radius: 22px;
+}
+.ld-hours-days {
+  display: flex;
+}
+.ld-hours-days button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ld-soft);
+  font: inherit;
+  font-size: 0.95rem;
+  justify-content: flex-start;
+  cursor: pointer;
+}
+.ld-hours-days button[aria-pressed="true"] {
+  color: var(--ld-fg);
+  font-weight: 600;
+}
+.ld-figures {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px 20px;
+  margin: 12px 0 0;
+}
+@media (max-width: 699px) {
+  .ld-figures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* The wind is on the picture. */
+  .ld-figures div:first-child {
+    display: none;
+  }
+  .ld-figures b {
+    display: block;
+  }
+}
+.ld-figures dt {
+  font-size: 0.85rem;
+  color: var(--ld-soft);
+}
+.ld-figures dd {
+  margin: 0;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  color: var(--ld-soft);
+}
+.ld-figures b {
+  margin-right: 4px;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--ld-fg);
+  font-variant-numeric: tabular-nums;
+}
+
+.ld .ld-how {
+  margin: clamp(56px, 8vw, 104px) 0 0;
+  max-width: 24em;
+  font-size: clamp(1.5rem, 1rem + 1.8vw, 2.4rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.ld-steps {
+  display: grid;
+  gap: clamp(28px, 2.6vw, 36px) clamp(14px, 1.8vw, 22px);
+  margin-top: clamp(24px, 3vw, 40px);
+}
+@media (min-width: 760px) {
+  .ld-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.ld-step {
+  margin: 0;
+}
+.ld-step-ground {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--color-landing-sea);
+}
+.ld-step-ground :is(img, canvas) {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
 }
-.ld-cam video {
+.ld-step-ground:not(.is-tide) img {
+  filter: brightness(0.55) saturate(0.7);
+}
+.ld-step-ground canvas {
   opacity: 0;
-  transition: opacity 0.4s ease;
+  transition: opacity 0.6s ease;
 }
-.ld-cam video.is-on {
+.ld-step-ground canvas[data-drawn="true"] {
   opacity: 1;
+}
+.ld-step-tag {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  padding: 0.35em 0.8em;
+  border-radius: 999px;
+  background: var(--color-landing-night);
+  color: var(--color-landing-night-ink);
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.ld-step-tag:empty {
+  display: none;
+}
+/* High water comes over low water and goes again, its name with it. */
+.is-tide img + img,
+.is-tide .ld-step-tag + .ld-step-tag {
+  animation: ld-tide-in 8s ease-in-out infinite;
+}
+@keyframes ld-tide-in {
+  0%,
+  35% {
+    opacity: 0;
+  }
+  50%,
+  85% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-tide img + img,
+  .is-tide .ld-step-tag + .ld-step-tag {
+    animation: none;
+    opacity: 0;
+  }
+}
+.ld-step h4 {
+  margin: 18px 0 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.ld-step p {
+  margin-top: 8px;
+  max-width: 24rem;
+  line-height: 1.5;
+  color: var(--ld-soft);
+}
+.ld-sources {
+  margin-top: 32px;
+  font-size: 0.85rem;
+  color: var(--color-landing-night-muted);
 }
 
 /* The community (landing/web/Community.tsx). Dark tiles on the paper, each a

@@ -455,64 +455,7 @@ function tide(root: HTMLElement) {
   });
 }
 
-/* ------------------------------------------- the webcam and the events map */
-
-/**
- * A film of the webcam's water over its first picture. It is fetched whole as
- * the reader nears it, because Safari plays a film straight from its address
- * only where the server sends it in parts. Without it the picture stands.
- */
-function webcam(root: HTMLElement) {
-  const card = root.querySelector<HTMLElement>('[data-scene="webcam"]')!;
-  const film = card.querySelector("video")!;
-  const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  let url: string | null = null;
-  let ended = false;
-  let asked = false;
-  let near = false;
-  const load = async () => {
-    asked = true;
-    const small = matchMedia("(max-width: 699px)").matches;
-    try {
-      const reply = await fetch(`/landing/webcam${small ? "-sm" : ""}.mp4`);
-      if (!reply.ok) return;
-      const blob = await reply.blob();
-      if (ended) return;
-      url = URL.createObjectURL(blob);
-      film.src = url;
-      show();
-    } catch {
-      // Offline, or left: the picture is enough.
-    }
-  };
-  const show = () => {
-    if (near && !motion.matches) {
-      if (!asked) void load();
-      else if (url) film.play().catch(() => {});
-    } else film.pause();
-  };
-  const playing = () => film.classList.add("is-on");
-  film.addEventListener("playing", playing);
-  const watch = new IntersectionObserver(
-    (entries) => {
-      near = entries[entries.length - 1].isIntersecting;
-      show();
-    },
-    { rootMargin: "300px 0px" },
-  );
-  watch.observe(card);
-  motion.addEventListener("change", show);
-  return {
-    end() {
-      ended = true;
-      watch.disconnect();
-      motion.removeEventListener("change", show);
-      film.removeEventListener("playing", playing);
-      film.pause();
-      if (url) URL.revokeObjectURL(url);
-    },
-  };
-}
+/* ---------------------------------------------------------- the events map */
 
 /**
  * The events slide out of their spot, once, when most of the map is in view.
@@ -553,8 +496,8 @@ function rise(root: HTMLElement) {
 
 /** Starts every scene on the page. Returns what stops them all. */
 export function startScenes(root: HTMLElement): () => void {
-  const scenes = [tour, laptop, rating, tide, webcam, events, rise].map(
-    (scene) => scene(root),
+  const scenes = [tour, laptop, rating, tide, events, rise].map((scene) =>
+    scene(root),
   );
   return () => scenes.forEach((scene) => scene.end());
 }

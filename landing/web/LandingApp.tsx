@@ -8,12 +8,13 @@
  *
  *   1. A phone that plays through the site's screens. On each one a card
  *      points at something and a line draws round it.
- *   2. A laptop with the Spot finder on it. The list scrolls and the day
+ *   2. Donabate beach, drawn live from the forecast by Force 5, and what that
+ *      is worked out from (landing/web/Simulator.tsx).
+ *   3. A laptop with the Spot finder on it. The list scrolls and the day
  *      changes.
- *   3. The stars, rated again as a finger drags the lightest wind that the
+ *   4. The stars, rated again as a finger drags the lightest wind that the
  *      rider likes up, and then the strongest down.
- *   4. The tide map, at high water and at low water.
- *   5. A spot's webcam: a film of the picture that the forecast draws.
+ *   5. The tide map, at high water and at low water.
  *   6. The community: events, activities and the leaderboards, those that are
  *      switched on (landing/web/Community.tsx).
  *   7. The AI page's own stage (ai/web/AiApp.tsx), loaded when it is near.
@@ -30,6 +31,7 @@ import {
 } from "../../force5/src/siteNav";
 import { Community, SHOWS_COMMUNITY } from "./Community";
 import "./landing.css";
+import { Simulator } from "./Simulator";
 import { FIRST_SCREEN, startScenes } from "./scenes";
 import { markVisited } from "./visitor";
 
@@ -175,6 +177,7 @@ export default function LandingApp() {
               wingfoil<i>.ie</i>
             </a>
             <nav aria-label="This page">
+              <a href="#force-5">Force 5</a>
               <a href="#stars">Your stars</a>
               <a href="#tides">Tides</a>
               {SHOWS_COMMUNITY && <a href="#community">Community</a>}
@@ -204,6 +207,8 @@ export default function LandingApp() {
             <Phone />
           </div>
         </div>
+
+        <Simulator />
 
         <section className="ld-ground ld-paper ld-pad" id="finder">
           <div className="ld-wrap">
@@ -318,10 +323,9 @@ export default function LandingApp() {
               See how deep the water is, <em>at every hour of the tide.</em>
             </h2>
             <p className="ld-lede ld-rise">
-              Your foil needs deep enough water. The map shows how deep it is
-              around the whole coast of Ireland as the tide comes in and goes
-              out. Bright blue is deep enough to foil in. Sand colour means it
-              is dry.
+              We mapped the shallows around the whole coast of Ireland, so you
+              can see where there is enough water for your foil. Bright blue is
+              deep enough. Sand colour means it is dry.
             </p>
             <div
               className="ld-tide ld-rise"
@@ -341,37 +345,6 @@ export default function LandingApp() {
                 loading="lazy"
                 decoding="async"
               />
-            </div>
-          </div>
-        </section>
-
-        <section className="ld-ground ld-night ld-pad" id="webcam">
-          <div className="ld-wrap">
-            <h2 className="ld-rise">
-              See the water <em>before you go.</em>
-            </h2>
-            <p className="ld-lede ld-rise">
-              Some spots have a webcam that we draw from the forecast, so it can
-              show you tomorrow too. It’s a model, not a live camera.
-            </p>
-            <div className="ld-cam ld-rise" data-scene="webcam">
-              <picture>
-                <source
-                  media="(max-width: 699px)"
-                  srcSet={shot("webcam-sm")}
-                  width="358"
-                  height="288"
-                />
-                <img
-                  src={shot("webcam")}
-                  alt="The Malahide estuary, looking south over the water, with the waves and the light that the forecast gives. Its label says that it is a model."
-                  width="1056"
-                  height="594"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </picture>
-              <video muted loop playsInline aria-hidden="true" />
             </div>
           </div>
         </section>

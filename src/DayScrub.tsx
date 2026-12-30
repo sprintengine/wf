@@ -19,7 +19,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
-import { Slider } from "../ui";
+import { Slider } from "../ui/Slider";
 import { scrubMarks, shareOf } from "./dayScrub";
 import { nearestIndex } from "./stripHours";
 import { clock } from "./strip";

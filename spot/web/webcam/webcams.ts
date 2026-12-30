@@ -3,6 +3,10 @@
  * the forecast (engine/). Another spot is another photo here.
  */
 import type { SpotRow } from "../spot";
+import {
+  WAVE_SOURCE_PREFERENCE,
+  type PartitionKey,
+} from "../../../force5/src/waves";
 import type { WaveRow } from "../report/blends";
 import type { Conditions, Swell } from "./conditions";
 import type { Scene, SceneOptions } from "./engine/sea";
@@ -70,6 +74,27 @@ const OVER_SILL = 0.6;
 
 /** The model whose waves are the open sea's, too coarse to see the bay. */
 const OPEN_SEA = "ecmwf-wave";
+const SWELLS: PartitionKey[] = ["swell1", "swell2", "swell3"];
+
+/**
+ * The sea off the beach as the finest model that divides it does: each swell on
+ * its own, and the waves the wind raises.
+ */
+function splitSea(waves: WaveRow | null) {
+  for (const id of waves ? WAVE_SOURCE_PREFERENCE : []) {
+    const parts = waves!.models[id]?.parts;
+    const read = (key: PartitionKey): Swell[] => {
+      const p = parts?.[key];
+      return !p || p.period_s === null || p.direction_deg === null
+        ? []
+        : [{ h: p.height_m, t: p.period_s, from: p.direction_deg }];
+    };
+    const swells = SWELLS.flatMap(read),
+      [chop = null] = read("windsea");
+    if (swells.length || chop) return { swells, chop };
+  }
+  return null;
+}
 
 /** One row of the page's forecast, as the engine takes it. */
 export function conditionsAt(
@@ -87,11 +112,7 @@ export function conditionsAt(
   const hs = sea?.height_m ?? waves?.heightM ?? 0;
   const tp = sea?.period_s ?? waves?.periodS ?? 5;
   const dp = sea?.direction_deg ?? waves?.from ?? wind.direction_deg;
-  const parts = Object.values(sea?.parts ?? {}).flatMap((p): Swell[] =>
-    p.period_s === null || p.direction_deg === null
-      ? []
-      : [{ h: p.height_m, t: p.period_s, from: p.direction_deg }],
-  );
+  const split = splitSea(waves);
   const { sill } = webcam;
   // The lagoon fills about an hour after the sea outside it.
   const outside = tideAt(row.time - HOUR);
@@ -111,7 +132,13 @@ export function conditionsAt(
       sill === null || outside === null
         ? 0
         : OVER_SILL * Math.max(0, outside - sill),
-    swells: parts.length ? parts : [{ h: hs, t: tp, from: dp }],
+    // Waves running with the wind are its own, not a swell.
+    swells:
+      split?.swells ??
+      (Math.cos(((dp - wind.direction_deg) * Math.PI) / 180) > 0.7 && tp < 7
+        ? []
+        : [{ h: waves?.heightM ?? hs, t: tp, from: dp }]),
+    chop: split?.chop ?? null,
     hs,
     tp,
     dp,

@@ -336,7 +336,7 @@ function Composer({
         )}
         <div className={s.bar()}>
           <Button variant="quiet" size="sm" onClick={() => setNaming(true)}>
-            Your name
+            Your nickname
           </Button>
           <Button
             type="submit"

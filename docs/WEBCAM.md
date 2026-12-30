@@ -6,9 +6,8 @@ stands beside the hour's cards, in the satellite picture's place, and follows
 the hour the page shows. It says what it is wherever it is drawn: "Force 5
 model" and the forecast hour.
 
-- `spot/web/webcam/webcams.ts` lists the spots that have one, picks the hour
-  (after dark, the next one with the sun up) and turns the page's row into what
-  the engine takes.
+- `spot/web/webcam/webcams.ts` lists the spots that have one, turns
+  the page's row into what the engine takes.
 - `spot/web/webcam/WebcamCard.tsx` and `WebcamPicture.tsx` are the card, its
   large picture, the label and the wind's arrow. The arrow is turned to the way
   the camera faces, so it points the way the wind blows over the water in view.
@@ -45,7 +44,8 @@ and an open beach has only its swell.
 The photos were taken with the sun up. With a low sun (`lowSun`, `LOW_SUN` in
 `sea.ts`) the sky deepens and glows along the horizon, warmest under the sun, the
 picture is a little darker, and the shore loses its sunlit faces and hard shadows,
-as it does under cloud.
+as it does under cloud. After sunset it fades, and by night it is all but black, as a
+real webcam there is.
 
 ## Another spot
 

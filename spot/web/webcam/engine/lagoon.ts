@@ -174,15 +174,15 @@ void main(){
   o = vec4(grade(mix(l, noSun(uFront, u), max(uLow, uGrey))), c.a);
 }`;
 const POST_F = /* glsl */ `
-precision highp float; in vec2 vUv; uniform sampler2D uPic; uniform vec2 uPx; uniform float uT, uGain, uNight, uRainy; out vec4 o;
+precision highp float; in vec2 vUv; uniform sampler2D uPic; uniform vec2 uPx; uniform float uT, uNight, uRainy; out vec4 o;
 float h1(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-vec3 pic(vec2 u){ return pow(clamp(texture(uPic, u).rgb * uGain, 0.0, 1.0), vec3(1.0 / 2.2)); }
+vec3 pic(vec2 u){ return pow(clamp(texture(uPic, u).rgb, 0.0, 1.0), vec3(1.0 / 2.2)); }
 void main(){
   vec2 u = vUv, px = uPx; vec3 a = pic(u);
   vec3 s = (pic(u + vec2(px.x, 0)) + pic(u - vec2(px.x, 0)) + pic(u + vec2(0, px.y)) + pic(u - vec2(0, px.y))) * 0.25;
   float y = dot(a, vec3(0.299, 0.587, 0.114)), ys = dot(s, vec3(0.299, 0.587, 0.114)); y += (y - ys) * 0.30;
   vec3 ch = mix(a - dot(a, vec3(0.299, 0.587, 0.114)), s - ys, 0.6) * mix(0.95, 0.25, uNight);
-  y += (h1(vUv * 913.0 + fract(uT) * 7.0) - 0.5) * mix(0.014, 0.10, uNight);
+  y += (h1(vUv * 913.0 + fract(uT) * 7.0) - 0.5) * mix(0.014, 0.022, uNight);
   vec3 r = vec3(y) + ch;
   if (uRainy > 0.02) { vec2 q = vUv * vec2(640.0, 9.0) + vec2(vUv.y * 9.0, uT * 23.0); r += step(1.0 - 0.035 * uRainy, h1(floor(q))) * 0.035 * (1.0 - abs(fract(q.x) - 0.5) * 2.0); }
   vec2 c = vUv - 0.5; r *= 1.0 - 0.14 * pow(length(c) * 1.25, 3.0); o = vec4(r, 1.0);
@@ -319,7 +319,6 @@ export async function lagoon({
       uPic: val<THREE.Texture | null>(null),
       uPx: val(new THREE.Vector2()),
       uT: val(0),
-      uGain: val(1),
       uNight: val(0),
       uRainy: val(0),
     },
@@ -410,7 +409,6 @@ export async function lagoon({
       0.3 * clamp(c.rain / 2.5, 0, 1);
     P.uRainy.value = clamp(c.rain / 2.5, 0, 1);
     P.uNight.value = clamp(1 - day * 3.2, 0, 1);
-    P.uGain.value = 1 + 5 * clamp(1 - day * 2.5, 0, 1);
     frames.draw();
   }
   function step(dt: number) {

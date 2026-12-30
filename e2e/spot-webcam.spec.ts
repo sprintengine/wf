@@ -27,10 +27,8 @@ test("a spot with a webcam draws its hour, and opens it large", async ({
   await expect(
     webcam(page).locator("[data-webcam-picture]").first(),
   ).toHaveAttribute("data-drawn", "true", { timeout: 60000 });
-  // The sample's now is a night: the picture is of the next hour with light.
-  await expect(label(page)).toHaveText(
-    /^Force 5 model · Mon \d{2}:00 forecast$/,
-  );
+  // The sample's now is a night: the picture is of that hour, in the dark.
+  await expect(label(page)).toHaveText(/^Force 5 model · \d{2}:00 forecast$/);
   await expect(webcam(page).locator("[data-webcam-wind]")).toHaveText(
     /^\d+ kn(, gusts \d+)? from [NESW]{1,3}$/,
   );

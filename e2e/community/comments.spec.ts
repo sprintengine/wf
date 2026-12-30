@@ -93,7 +93,7 @@ test("a lost thing has its comments on its page, for members to write", async ({
   const id = await post(page.request, AOIFE, "/lost-found", {
     kind: "lost",
     item: "board",
-    spotId: "brandon",
+    spotId: "tramore",
     from: today,
     to: today,
     hidden: false,
@@ -123,4 +123,10 @@ test("a lost thing has its comments on its page, for members to write", async ({
   await expect(
     comments(team).getByRole("link", { name: /^Board lost/ }),
   ).toHaveAttribute("href", `/lost-and-found/${id}#comments`);
+
+  // Off the maps the other specs read.
+  const gone = await page.request.delete(`/api/lost-found/${id}`, {
+    headers: { Authorization: `Bearer dev:${AOIFE}` },
+  });
+  expect(gone.status()).toBe(204);
 });

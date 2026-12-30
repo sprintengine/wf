@@ -360,7 +360,8 @@ export function nextGoodWindow(
 /**
  * Today's best hour to show the spot at, as an instant: by day with an hour of
  * light left after it, and of those within a star of the best, the one with the
- * most water. Null where today has no such hour.
+ * most water. The next day's that has one where today has none, and null where
+ * no day has.
  */
 export function bestHour(
   rows: readonly Pick<SpotRow, "time" | "rating" | "hour">[],
@@ -368,13 +369,15 @@ export function bestHour(
   tideAt: (time: number) => number | null,
 ): number | null {
   const today = dublinDate(now);
-  const lit = rows.filter(
+  const sunny = rows.filter(
     (row, i) =>
-      dublinDate(row.time) === today &&
+      dublinDate(row.time) >= today &&
       row.hour.daylight &&
       row.hour.wind &&
       rows[i + 1]?.hour.daylight,
   );
+  const day = sunny[0] && dublinDate(sunny[0].time);
+  const lit = sunny.filter((row) => dublinDate(row.time) === day);
   const stars = (row: (typeof lit)[number]) => row.rating?.stars ?? 0;
   const top = Math.max(...lit.map(stars));
   const near = lit.filter((row) => stars(row) >= top - 1);

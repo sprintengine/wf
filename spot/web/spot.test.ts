@@ -673,9 +673,10 @@ describe("bestHour", () => {
     expect(bestHour(rows, T + 4 * H, rising)).toBe(T + H);
   });
 
-  it("is none where today has no light left in the rows", () => {
+  it("is the next day's where today has no light in the rows", () => {
+    const rows = [...day([-1, -1]), ...day([5, 5, 5], 24)];
+    expect(bestHour(rows, T, rising)).toBe(T + 25 * H);
     expect(bestHour(day([-1, -1]), T, rising)).toBeNull();
-    expect(bestHour(day([5, 5, 5], 24), T, rising)).toBeNull();
   });
 });
 

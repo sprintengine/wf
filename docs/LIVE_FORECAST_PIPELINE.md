@@ -77,19 +77,18 @@ whole run about 7 h 35 m after its run time (since 19 October 2026; before, the 
 run alone, with `--ecmwf-cycle 00`). See the
 [ECMWF specification](ECMWF_15_DAY_PLAN.md) for source, contract and acceptance tests.
 
-ECMWF's crop is its own and the widest on the map: **30°W–2°E, 44–62°N**, 129 × 73
-cells (`fetch_ecmwf.BBOX`), where every other model crops to the shared 18°W–2°E,
-48–61°N (`fetch_forecast.BBOX`, Britain and Ireland, 81 × 53 at 0.25°; HARMONIE and the regional models
-are smaller still). Fifteen days is long enough for a storm to cross the Atlantic, and
-a rider on ECMWF can see it coming only where the grid reaches; the chart pans as far
-as this box (`CHART_BOUNDS`, force5/src/chartStyle.ts), and a model with a smaller box
-draws nothing past its own edge. Each field is downloaded whole, so the wider crop costs
-no more download. It costs larger tiles: four native tiles and one overview a frame
-instead of two and one, 2.7 MB of brotli a run instead of 1.2 MB, and an Irish view
-reads about 20 KB for the hour on screen instead of about 12 KB (measured on the 00 UTC
-run of 25 October 2026). The spot series are the same 0.25° points either side of each
-spot, so the dock, the blend, verification, the forecast server and the MCP read
-identical values. The bundle prefix went from `360h-v2` to `360h-v3` with it.
+ECMWF's crop is its own and the widest on the map, the North Atlantic: **80°W–20°E,
+20–70°N**, 401 × 201 cells (`fetch_ecmwf.BBOX`), where every other model crops to the
+shared 18°W–2°E, 48–61°N (`fetch_forecast.BBOX`, Britain and Ireland, 81 × 53 at 0.25°;
+HARMONIE and the regional models are smaller still). The Spot finder's map draws ECMWF, and both maps pan
+almost to the edge of this box (`CHART_BOUNDS`, force5/src/chartStyle.ts), so a rider
+never meets the end of the wind; on the full chart a model with a smaller box draws
+nothing past its own edge. Each field is downloaded whole, so the wide crop costs no more
+download. It costs more tiles: 21 a frame over four levels, 1,785 a run. The spot series
+are the same 0.25° points either side of each spot, so the dock, the blend, verification,
+the forecast server and the MCP read identical values. Until 30 December 2026 the crop
+was 30°W–2°E, 44–62°N (bundle prefix `360h-v3`; `360h-v4` now). Measurements are in
+[TILING_DESIGN.md](TILING_DESIGN.md), "As built: ECMWF's Atlantic box".
 
 GFS is supported the same way: `--models gfs` imports NOAA's public-domain 0.25°
 deterministic run. The worker's `--step` selects the horizon GFS actually
@@ -473,7 +472,7 @@ range from NOAA's bucket) on GFS's own ladder, **hourly to +120 h and three-hour
 beyond**, declared as `stepRanges`: 209 steps and about 21 MB for the whole 384-hour run,
 against 129 steps and 13 MB three-hourly, so about 1 GB a month more. It publishes
 `weather/gfs-weather.json` with its spot squares and a rain and cloud frame at every
-step (`frameVariables: ["precip", "clct"]`, as ICON-EU's; 81 × 45 cells, some 25 KB of
+step (`frameVariables: ["precip", "clct"]`, as ICON-EU's; 81 × 53 cells, some 25 KB of
 JSON each, about 5 MB a run), in ICON-EU weather's own variable names. It is what the
 dock's sky, air and rain rows and the map's Weather field read past ICON-EU weather's
 three days: the dock reads ICON-EU while it reaches the hour and GFS from its end on
@@ -583,7 +582,7 @@ disabled and the site does not fetch it. The adapter below is unchanged; see
 deterministic forecast (`model="aifs-single"`, MARS class `ai`) from the same public
 0.25° open data as the IFS control, with no API key. It publishes
 `weather/aifs.json`: 61 frames in uniform 6-hour steps to +360 h, on the shared
-81 × 45 Ireland/Atlantic crop (`ecmwf`'s own reaches further west, north and south). The registry marks it `workerStep: False`, so
+81 × 53 Ireland/Atlantic crop (`ecmwf`'s own reaches further west, north and south). The registry marks it `workerStep: False`, so
 the worker never forces its 1/3-hour `--step` on a source whose only cadence is six
 hours; it does pass `--ecmwf-source`, like the other three ECMWF adapters.
 
@@ -692,8 +691,9 @@ go on.
 same open data — the WAM ocean wave model coupled to IFS — and publishes the
 `kind: "wave"` bundle `weather/ecmwf-wave.json`. The 00 and 12 UTC cycles run to +360 h
 on exactly the wind control's ladder (3-hourly to +144 h, then 6-hourly), 85 frames of
-ten variables at native 0.25° on the wind control's own wider crop (`fetch_ecmwf.BBOX`,
-30° W–2° E, 44–62° N), 129 × 73 cells. `cadence.expected_hours` now
+ten variables at native 0.25° on a crop of its own (`fetch_ecmwf_wave.BBOX`,
+30° W–2° E, 44–62° N), 129 × 73 cells: smaller than the wind's, because a wave frame is
+one JSON file and not tiles. `cadence.expected_hours` now
 holds both `ecmwf` and `ecmwf-wave` to that ladder, whole or stopped early but never
 resampled, so a truncated or interpolated cadence cannot publish under either id.
 
@@ -1563,7 +1563,7 @@ weather/harmonie-RUN-60h-v2-HASH8/t/1/26/6/000.bin           an overview tile, 2
 weather/harmonie-RUN-60h-v2-HASH8/spots/n52w008.json         every spot's series in one 2° square
 weather/latest.json                                         ICON-EU's pointer
 weather/icon-eu-RUN-72h-v1-HASH8/t/LEVEL/X/Y/HOUR.bin       ICON-EU's tiles
-weather/ecmwf.json, weather/ecmwf-RUN-360h-v3-HASH8/        ECMWF wind + gust, 30°W–2°E, 44–62°N
+weather/ecmwf.json, weather/ecmwf-RUN-360h-v4-HASH8/        ECMWF wind + gust, 80°W–20°E, 20–70°N
 weather/gfs.json, weather/gfs-RUN-240h-v1-HASH8/            GFS wind + instantaneous gust
 weather/gefs.json, weather/gefs-RUN-240h-v1-HASH8/          GEFS: mean frames, members in the squares
 weather/ecmwf-ens.json, weather/ecmwf-ens-RUN-144h-25m-v1-HASH8/  ECMWF ENS, likewise

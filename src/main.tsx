@@ -16,11 +16,13 @@ import PagesOverMap from "./PagesOverMap";
 import {
   isAiPath,
   isCommunityPath,
+  isEventPath,
   isInfoPath,
   isLostFoundPath,
   isMarketPath,
   isMissingPath,
   isRidersPath,
+  isSharedSessionPath,
   isSpotPath,
   isSwitchedOffPath,
   isTrackPath,
@@ -104,6 +106,17 @@ const isTrack = isTrackPath(window.location.pathname);
 const RidersApp = React.lazy(() => import("../spot/web/riders/RidersApp"));
 const isRiders = FEATURES.sessions && isRidersPath(window.location.pathname);
 
+// The page of an event and of a session that is on the map, each a bundle of its
+// own. Pressed on the map, they open over it (src/PagesOverMap.tsx); this is a
+// link to one. Switched off, their paths were sent on to `/` above.
+const EventPage = React.lazy(() => import("../spot/web/events/EventPage"));
+const isEvent = FEATURES.events && isEventPath(window.location.pathname);
+const SharedSessionPage = React.lazy(
+  () => import("../spot/web/riders/SharedSessionPage"),
+);
+const isSession =
+  FEATURES.sessions && isSharedSessionPath(window.location.pathname);
+
 // Lost and found (spot/web/lostfound): a bundle of its own in the spot pages'
 // frame. Switched off, its path was sent on to `/` above.
 const LostFoundPage = React.lazy(
@@ -170,6 +183,8 @@ else if (
   isTrack ||
   isRiders ||
   isLostFound ||
+  isEvent ||
+  isSession ||
   isMissing
 )
   root.render(
@@ -193,6 +208,10 @@ else if (
           <RidersApp />
         ) : isLostFound ? (
           <LostFoundPage />
+        ) : isEvent ? (
+          <EventPage />
+        ) : isSession ? (
+          <SharedSessionPage />
         ) : (
           <SpotApp />
         )}
@@ -202,7 +221,7 @@ else if (
 else {
   // The map's manifest and places, alongside its chunk rather than after it
   // (force5/src/boot.ts): the full chart's own model where the page opens on
-  // the chart, the rider's on the Spot finder.
+  // the chart, ECMWF on the Spot finder.
   startEarly(
     mapFirstRequests(
       openingMapModel(

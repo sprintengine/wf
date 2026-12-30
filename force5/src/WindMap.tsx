@@ -1,4 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import * as maplibregl from "maplibre-gl";
 import type {
   ExpressionSpecification,
@@ -314,6 +320,10 @@ const SATELLITE_OPACITY = 0.92;
 const SATELLITE_FADE_MS = 300;
 /** The longest a newly chosen image is kept back for its tiles. */
 const SATELLITE_WAIT_MS = 10000;
+/** How long the wind and the spots wait for the land under them. */
+const START_WITHOUT_LAND_MS = 4000;
+/** And how long before the rider is told it is not coming. */
+const SAY_NO_LAND_MS = 10000;
 
 const WORLD = [
   [-40, 35],
@@ -442,6 +452,8 @@ export default function WindMap(props: Props) {
   latest.current = props;
   const [ready, setReady] = useState(false);
   const [error, setError] = useState("");
+  /** The land and its names are not coming, or not yet: the wind and the spots stand without them. */
+  const [bare, setBare] = useState(false);
 
   /** Room the boxes take round the map: what a camera move keeps clear of. */
   const padding = () => {
@@ -499,11 +511,17 @@ export default function WindMap(props: Props) {
       return;
     }
     mapRef.current = map;
+    // Its layers can be added to and painted, whether or not any tile has come.
+    let styled = false;
+    map.once("style.load", () => {
+      styled = true;
+    });
     const retheme = () => {
       const next = chartColours(getComputedStyle(document.documentElement));
-      if (map.isStyleLoaded()) rethemeMap(map, colourSwaps(colours, next));
-      else map.once("load", () => rethemeMap(map, colourSwaps(colours, next)));
+      const swaps = colourSwaps(colours, next);
       colours = next;
+      if (styled) rethemeMap(map, swaps);
+      else map.once("style.load", () => rethemeMap(map, swaps));
     };
     window.addEventListener(THEME_EVENT, retheme);
     map.once("remove", () => window.removeEventListener(THEME_EVENT, retheme));
@@ -532,6 +550,15 @@ export default function WindMap(props: Props) {
         ),
       20000,
     );
+    // MapLibre's "load" waits for the first tiles, and OpenFreeMap may never
+    // answer: past a moment, the wind and the spots go on without them.
+    const startTimer = window.setTimeout(() => {
+      if (styled) start();
+      else map.once("style.load", start);
+    }, START_WITHOUT_LAND_MS);
+    const bareTimer = window.setTimeout(() => {
+      if (!basemapLoaded) setBare(true);
+    }, SAY_NO_LAND_MS);
     // A tap on the chart waiting to become a picked point (below). Back or
     // Forward lets go of it: the tap was on the chart as it stood, and a
     // point picked after the step opened over an address that names no spot
@@ -571,21 +598,25 @@ export default function WindMap(props: Props) {
     zoomClass();
     let basemapLoaded = false;
     map.on("sourcedata", (event) => {
-      if (event.sourceId === "omt" && event.isSourceLoaded)
-        basemapLoaded = true;
+      // A tile of it: a source that failed counts as loaded.
+      if (event.sourceId !== "omt" || !event.tile) return;
+      basemapLoaded = true;
+      setBare(false);
     });
     map.on("error", (event) => {
       const source = (event as unknown as { sourceId?: string }).sourceId;
       const url = String(event.error?.message ?? "");
-      // The coast is the chart: without OpenFreeMap's tiles there is no map to
-      // read, though the dock's forecast still is.
       if (
         !basemapLoaded &&
         (source === "omt" || url.includes(TILES_URL.replace("https://", "")))
       )
-        setError("Check your connection and try again.");
+        setBare(true);
     });
-    map.on("load", () => {
+    let started = false;
+    const start = () => {
+      if (started) return;
+      started = true;
+      clearTimeout(startTimer);
       clearTimeout(loadTimeout);
       // The light wash beyond the loupe or the range ring: paper over the
       // depths, the contours and the coast, under the wind and the lights.
@@ -632,7 +663,7 @@ export default function WindMap(props: Props) {
         // is the rider's last word: the tap picks nothing over it.
         const chosen = latest.current.selectedId;
         pending = window.setTimeout(() => {
-          // Something drawn on the chart took the tap (src/SharedSessions.tsx, src/EventCard.tsx).
+          // Something drawn on the chart took the tap (./spotStacks.ts).
           if (event.defaultPrevented) return;
           if (latest.current.selectedId !== chosen) return;
           latest.current.onPick({
@@ -715,11 +746,14 @@ export default function WindMap(props: Props) {
           windRef.current?.setPaused(latest.current.reducedMotion || on);
         },
       });
-    });
+    };
+    map.on("load", start);
     const resize = new ResizeObserver(() => map.resize());
     resize.observe(container.current);
     return () => {
       clearTimeout(loadTimeout);
+      clearTimeout(startTimer);
+      clearTimeout(bareTimer);
       cancelPick();
       window.removeEventListener("popstate", cancelPick);
       window.removeEventListener("pointerdown", onPress, true);
@@ -1605,6 +1639,22 @@ export default function WindMap(props: Props) {
           >
             {error}
           </Notice>
+        </div>
+      )}
+      {ready && bare && (
+        <div
+          className="map-bare"
+          style={{ "--map-foot": `${bottomInset}px` } as CSSProperties}
+        >
+          <Notice
+            level="warn"
+            title="The background map isn&rsquo;t loading"
+            action={
+              <Button size="sm" onClick={() => location.reload()}>
+                Try again
+              </Button>
+            }
+          />
         </div>
       )}
     </>

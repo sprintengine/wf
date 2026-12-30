@@ -2444,9 +2444,9 @@ wind along it; the full chart keeps its strip (`src/TimeStrip.tsx`).
 they did", and it "needs to use the same components" as the events. A rider can
 put a session on the map for 24 hours. Their letter, on their colour, is one of
 the things at the nearest spot: tucked behind its pill, and a row of the list it
-opens to. Pressed, the map goes to the route, drawn in its speeds, and a card
-says how long they were on the water, how far they went and how fast. No route
-is drawn until then.
+opens to. Pressed, a page of its own has the route, drawn in its speeds, and says
+how long they were on the water, how far they went and how fast. No route is on
+the map.
 
 - **The start and the finish are always cut off.** The least is 200 m, and the
   rider can choose more. They see exactly the line everyone will see before
@@ -2466,13 +2466,20 @@ map the same way.
 - **Only on the Spot Finder's map.** The owner: "we don't want these to appear on
   the chart. The chart is for, just the data." The same goes for shared sessions
   and for lost and found: nothing riders put on the map is on the full chart,
-  and a link to one opens the Spot Finder's map on it.
+  and a link to one opens its own page.
 - **One round button on that map** (the calendar) shows or hides events, shared
   sessions and lost and found, and adds one.
-- **Nobody is named.** A card says the brand or club and how many are going,
+- **Nobody is named.** The page says the brand or club and how many are going,
   never who.
-- **One card at a time.** An event's and a session's open in the same place, so
-  opening one closes the other.
+- **A small row on the map, and a page of its own.** The owner: "We don't want
+  these big cards on the screen", "if you click on it, it should bring you to a
+  new page". The row that comes out of the spot is all the map says of an event,
+  a shared session or something lost or found. Pressed, its page opens, and the
+  way back is the same place on the map. A link shared to one is that page.
+- **Its photos are on its page.** Whoever is going, and its organiser, can add
+  ten each, at the end of the squares. One pressed opens large, to swipe
+  through. Whoever added a photo, or the organiser, can remove it. Once the day
+  has passed the button says "I was there".
 
 **2026-12-30 — A rider has a dashboard, trophies and a place on the
 leaderboards.** The owner: "each user should have like a dashboard", with
@@ -2493,6 +2500,16 @@ A session is now kept until its rider deletes it. /dashboard has their own,
   asks for less motion.
 - **The figures come first, and large.** The bars by month and the routes are
   what is under them.
+
+**2026-12-30 — The Spot finder's map is the whole Atlantic.** The owner: "I just
+don't like that there's just a wee small square box cut around Ireland and you
+can't see further out into the Atlantic". The finder's map draws ECMWF, from
+the American coast to the Baltic, and pans and zooms out over all of it with no
+edge to the colour. It opens on the spots, as before. A spot's own wind and
+stars stay the rider's model's (HARMONIE, then ECMWF), so the colour and a pill
+over it can differ: the legend says "ECMWF" over its ramp, the one source a
+legend names, and About the map says to go by the spot's number. This replaces
+the rulings that the finder's map draws the rider's model.
 
 **2026-12-30 — A recorded ride is an activity.** The owner: "let's call it
 activity". Every page, message and button says activity, never session or run.

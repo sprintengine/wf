@@ -13,7 +13,7 @@ the dock reads either the same way, with a precomputed series per riding
 location, and a map frame at every step carrying `precip` and `clct`, as
 ICON-EU's do: the map's Weather field draws ICON-EU's sky and rain for its
 three days and these past them (src/rainData.ts). On the 0.25° crop a frame is
-81 × 45 cells, some 25 KB of JSON and a few KB compressed. Steps are GFS's own:
+81 × 53 cells, some 25 KB of JSON and a few KB compressed. Steps are GFS's own:
 hourly to +120 h, so the dock's rain is each hour's own there, and
 three-hourly beyond, declared as a `stepRanges` ladder.
 

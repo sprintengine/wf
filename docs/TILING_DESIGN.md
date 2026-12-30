@@ -73,7 +73,8 @@ Tiles per frame for today's boxes, on the global lattice of decision 2:
 | 2 | 4× | 1 | 2 | — | — |
 | 3 | 8× | — | 1 | — | — |
 
-(ECMWF's column is for its own box, 30°W–2°E, 44–62°N, since 25 October 2026:
+(ECMWF's column is for the box it had from 25 October to 30 December 2026,
+30°W–2°E, 44–62°N:
 see "As built: ECMWF's Atlantic box". Until then it shared GFS's.)
 
 Why not Web Mercator tiles:
@@ -598,7 +599,7 @@ the run, the grid and the value bound; nothing in the format changed.
   +72 h, so the Weather field drew nothing for the rest of the strip's week. GFS
   weather now publishes the same frames (`precip` and `clct`, cloud to the nearest
   5 %) at every step of its ladder, hourly to +120 h and three-hourly beyond, on its
-  0.25° crop: 81 × 45 cells, some 25 KB of JSON a frame. `src/rainData.ts` reads both
+  0.25° crop: 81 × 53 cells, some 25 KB of JSON a frame. `src/rainData.ts` reads both
   pointers and draws an hour from the first that reaches it, ICON-EU then GFS
   (`rainSourceFor`, force5/src/rain.ts), as the dock's rows hand over
   (`handedWeatherSource`). An hour inside one of GFS's three-hour steps shows that
@@ -845,6 +846,21 @@ brotli at quality 9 (gzip in brackets), mean over its 85 frames:
 The download is unchanged, 164 MB a run: every field is fetched whole from the global
 grid. The spot squares came out byte for byte the same, and so did every native cell
 inside the old box.
+
+**Since 30 December 2026 the box is the North Atlantic, 80°W–20°E, 20–70°N**, 401 × 201
+cells, because the Spot finder's map draws ECMWF too. The box is 21 tiles a frame: twelve
+native, six at level 1, two at level 2 and one at level 3. Measured on the real 00 UTC run
+of that day, brotli, mean over its 85 frames:
+
+| | 129 × 73 | 401 × 201 |
+|---|---|---|
+| The native tile Ireland is on, (5, 1) | 12.8 KB | 41 KB, now full of cells |
+| The coarsest overview, every hour on screen | 6.9 KB | 5 KB |
+| Every native tile | 24 KB | 201 KB |
+| A run, every tile | 2.7 MB, 425 tiles | 24 MB, 1,785 tiles |
+
+A view reads only the tiles it shows. ECMWF Wave's frames are whole JSON files, so they
+keep the box above (`fetch_ecmwf_wave.BBOX`).
 
 ## As built: zooming back out
 

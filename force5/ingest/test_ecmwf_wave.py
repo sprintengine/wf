@@ -13,8 +13,7 @@ import numpy as np
 
 from cadence import ECMWF_HOURS, ECMWF_RANGES, expected_hours
 import fetch_ecmwf_wave
-from fetch_ecmwf import BBOX as ECMWF_WIND_BBOX
-from fetch_ecmwf_wave import (ALL_VARIABLES, BANDS, DIRECTION, FRAME_PRECISION, MODEL,
+from fetch_ecmwf_wave import (ALL_VARIABLES, BANDS, BBOX, DIRECTION, FRAME_PRECISION, MODEL,
                               NEAREST_LIMIT_KM, SEA, cadence_for, coverage_for, crop_values,
                               decode, frame_for, frame_values, main, manifest_for, parse_args,
                               read_spot, run_datetime, spot_plans)
@@ -101,9 +100,9 @@ class WaveGribTests(unittest.TestCase):
                 self.assertIsNotNone(fields[name][0])
                 self.assertIsNotNone(fields[name][4])
 
-    def test_crops_to_the_ecmwf_wind_box_far_out_in_the_atlantic(self):
-        """The map's waves reach as far west as the ECMWF wind: 30°W, not the shared 18°W."""
-        self.assertEqual(ECMWF_WIND_BBOX, (-30.0, 44.0, 2.0, 62.0))
+    def test_crops_far_out_in_the_atlantic(self):
+        """The map's waves reach 30°W, not the shared 18°W."""
+        self.assertEqual(BBOX, (-30.0, 44.0, 2.0, 62.0))
         # 30.25°W–29.75°W: the first column lies outside the box and is cropped away.
         changes = {"longitudeOfFirstGridPointInDegrees": 329.75,
                    "longitudeOfLastGridPointInDegrees": 330.25}

@@ -13,7 +13,7 @@ import { sessionsApi } from "../../../shared/web/sessionsApi";
 import type { User } from "../../../site/shared/types";
 import { Button, Card, Checkbox, Heading, Segmented } from "../../../ui";
 import { tv } from "../../../ui/tv";
-import { NameDialog } from "../comments/NameDialog";
+import { NameDialog } from "../../../comments/web/NameDialog";
 
 const styles = tv({
   slots: {
@@ -137,7 +137,7 @@ export function SaveCard({
           </Button>
           {saved.until && (
             <Button href={sharedSessionHref(saved.id)}>
-              See it on the map
+              See its page
             </Button>
           )}
         </div>

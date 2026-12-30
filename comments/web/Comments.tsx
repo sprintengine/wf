@@ -1,9 +1,10 @@
 /**
- * What riders say about a spot, under its forecast: a box to write in, then
- * the comments, newest first. Reading is open to everyone; writing takes a
+ * What riders say about a thing on the site (a spot, an event, an activity,
+ * something lost or found, a listing): a box to write in, then the comments,
+ * newest first. Reading is open to everyone; writing takes a
  * sign-in, which the page loads when the reader asks for it. Everyone can
  * delete their own and report another's. The site's team can delete any, and
- * sees what has been reported here and at the other spots.
+ * sees what has been reported here and elsewhere.
  */
 import { Flag, Trash2 } from "lucide-react";
 import {
@@ -16,12 +17,12 @@ import {
 } from "react";
 import {
   COMMENT_MAX,
+  type CommentsOn,
   type CommentsPage,
-  type SpotComment,
-} from "../../../comments/shared/types";
-import { spotHref } from "../../../force5/src/siteNav";
-import type { SiteAuth } from "../../../shared/web/auth";
-import { request, type ApiSettings } from "../../../shared/web/http";
+  type Comment,
+} from "../shared/types";
+import type { SiteAuth } from "../../shared/web/auth";
+import { request, type ApiSettings } from "../../shared/web/http";
 import {
   Avatar,
   Button,
@@ -31,14 +32,14 @@ import {
   Skeleton,
   Tag,
   TextArea,
-} from "../../../ui";
-import { tv } from "../../../ui/tv";
+} from "../../ui";
+import { tv } from "../../ui/tv";
 import { NameDialog } from "./NameDialog";
 import { commentWhen } from "./when";
 
 const styles = tv({
   slots: {
-    base: "grid max-w-form scroll-mt-32 gap-5 pt-9 font-body",
+    base: "grid max-w-form scroll-mt-32 gap-5 font-body",
     form: "grid gap-2",
     bar: "flex flex-wrap items-center justify-between gap-2",
     gate: "flex flex-wrap items-center gap-3",
@@ -60,7 +61,10 @@ const said = (reason: unknown) =>
   reason instanceof Error ? reason.message : "That did not work. Try again.";
 
 export interface CommentsProps {
-  spotId: string;
+  on: CommentsOn;
+  /** Something to know before writing one. */
+  note?: string;
+  className?: string;
   /** Null until the page has loaded the sign-in. */
   auth: SiteAuth | null;
   /** The page is loading it, or has. */
@@ -71,16 +75,19 @@ export interface CommentsProps {
 }
 
 /** What a dialog is asking about. */
-type Asking = { what: "delete" | "report"; comment: SpotComment };
+type Asking = { what: "delete" | "report"; comment: Comment };
 
 export default function Comments({
-  spotId,
+  on: { kind, id },
+  note,
+  className,
   auth,
   asked,
   onSignIn,
   now,
 }: CommentsProps) {
   const s = styles();
+  const path = `/${kind}/${id}`;
   const [page, setPage] = useState<CommentsPage | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
   const [asking, setAsking] = useState<Asking | null>(null);
@@ -104,11 +111,11 @@ export default function Comments({
   const load = useCallback(() => {
     const mine = ++reading.current;
     setFailed(null);
-    request<CommentsPage>(api, "GET", `/spots/${spotId}`).then(
+    request<CommentsPage>(api, "GET", path).then(
       (next) => mine === reading.current && setPage(next),
       (reason: unknown) => mine === reading.current && setFailed(said(reason)),
     );
-  }, [api, spotId]);
+  }, [api, path]);
   useEffect(() => {
     load();
     return () => void reading.current++;
@@ -129,7 +136,7 @@ export default function Comments({
     const mine = reading.current;
     setLoadingMore(true);
     setFailed(null);
-    request<CommentsPage>(api, "GET", `/spots/${spotId}?before=${last.id}`)
+    request<CommentsPage>(api, "GET", `${path}?before=${last.id}`)
       .then(
         (next) =>
           mine === reading.current &&
@@ -144,12 +151,7 @@ export default function Comments({
   };
 
   const post = async (body: string) => {
-    const comment = await request<SpotComment>(
-      api,
-      "POST",
-      `/spots/${spotId}`,
-      { body },
-    );
+    const comment = await request<Comment>(api, "POST", path, { body });
     // The first page may not have come, or may have failed: read it then.
     if (!page) return load();
     setPage(
@@ -176,7 +178,7 @@ export default function Comments({
     );
   };
 
-  const keep = (comment: SpotComment) => {
+  const keep = (comment: Comment) => {
     setFailed(null);
     request<void>(api, "DELETE", `/${comment.id}/reports`).then(
       load,
@@ -184,12 +186,12 @@ export default function Comments({
     );
   };
 
-  const elsewhere = page?.reported?.filter((r) => r.spotId !== spotId) ?? [];
+  const elsewhere = page?.reported ?? [];
 
   return (
     <section
       ref={section}
-      className={s.base()}
+      className={s.base({ className })}
       aria-labelledby="comments"
       data-comments
     >
@@ -198,18 +200,15 @@ export default function Comments({
       </Heading>
       {elsewhere.length > 0 && (
         <div className={s.team()} data-reported-elsewhere>
-          <span>Reported at other spots</span>
+          <span>Reported elsewhere</span>
           {elsewhere.map((r) => (
-            <Button
-              key={r.spotId}
-              size="sm"
-              href={`${spotHref(r.spotId)}#comments`}
-            >
+            <Button key={r.href} size="sm" href={r.href}>
               {r.name} ({r.count})
             </Button>
           ))}
         </div>
       )}
+      {note && <p className={s.quiet()}>{note}</p>}
       {signedIn ? (
         <Composer auth={auth!} onPost={post} onRenamed={load} />
       ) : (
@@ -226,7 +225,7 @@ export default function Comments({
       {page && page.comments.length > 0 && (
         <ul className={s.list()}>
           {page.comments.map((comment) => (
-            <Comment
+            <OneComment
               key={comment.id}
               comment={comment}
               now={now}
@@ -357,14 +356,14 @@ function Composer({
   );
 }
 
-function Comment({
+function OneComment({
   comment,
   now,
   signedIn,
   onAsk,
   onKeep,
 }: {
-  comment: SpotComment;
+  comment: Comment;
   now: number;
   signedIn: boolean;
   onAsk: (what: Asking["what"]) => void;

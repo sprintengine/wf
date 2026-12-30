@@ -1,6 +1,6 @@
 /**
  * Every section's schema, in the order they are applied: `users` comes first,
- * because the others point at it.
+ * because the others point at it, and comments last, because they point at the others.
  */
 import { ALERTS_SCHEMA } from "../../../alerts/api/schema.js";
 import { COMMENTS_SCHEMA } from "../../../comments/api/schema.js";
@@ -19,8 +19,8 @@ export const SCHEMA: readonly Migration[] = [
   ...COMMUNITY_SCHEMA,
   ...COMPANION_SCHEMA,
   ...ALERTS_SCHEMA,
-  ...COMMENTS_SCHEMA,
   ...LOST_FOUND_SCHEMA,
   ...EVENTS_SCHEMA,
   ...SESSIONS_SCHEMA,
+  ...COMMENTS_SCHEMA,
 ];

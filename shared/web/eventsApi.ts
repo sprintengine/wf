@@ -1,8 +1,12 @@
-/** The maps' client for /api/events (events/api/router.ts), and for lost and found's marks. */
-import type { EventInput, EventsList, MapEvent } from "../events/shared/types";
-import type { Report } from "../lostfound/shared/types";
-import { request, type ApiSettings } from "../shared/web/http";
-import { uploadPhoto } from "../shared/web/uploadPhoto";
+/** The site's client for /api/events (events/api/router.ts), and the map's for lost and found's marks. */
+import type {
+  EventInput,
+  EventsList,
+  MapEvent,
+} from "../../events/shared/types";
+import type { Report } from "../../lostfound/shared/types";
+import { request, type ApiSettings } from "./http";
+import { uploadPhoto } from "./uploadPhoto";
 
 export function eventsApi(getToken: () => Promise<string | null>) {
   const settings: ApiSettings = {
@@ -22,6 +26,10 @@ export function eventsApi(getToken: () => Promise<string | null>) {
       ask<void>(yes ? "PUT" : "DELETE", `/${id}/going`),
     flag: (id: string) => ask<void>("POST", `/${id}/flag`),
     keep: (id: string) => ask<void>("DELETE", `/${id}/flags`),
+    addPhotos: (id: string, photoKeys: string[]) =>
+      ask<MapEvent>("POST", `/${id}/photos`, { photoKeys }),
+    removePhoto: (id: string, photo: string) =>
+      ask<void>("DELETE", `/${id}/photos/${photo}`),
     photo: (file: File) => uploadPhoto(ask, file),
   };
 }

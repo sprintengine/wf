@@ -18,6 +18,7 @@ import {
   type AnyManifest,
   type ModelAvailability,
 } from "../force5/src/manifests";
+import { FINDER_MODEL } from "../force5/src/chartModel";
 import { onPageReturn, pageVisible } from "../force5/src/pageLife";
 import { shouldRevalidate } from "../force5/src/revalidate";
 import { spotSeries } from "../force5/src/series";
@@ -87,8 +88,8 @@ const sameSweep = (
  * is scrubbing or playing; an unchanged sweep keeps the previous array, so the
  * blend is only recomputed when a model has actually published a new run.
  */
-/** The model the map opens on unless the rider picked another (src/App.tsx). */
-const MAP_MODEL = "harmonie";
+/** The model the Spot finder's map opens on (src/App.tsx). */
+const MAP_MODEL = FINDER_MODEL;
 
 export function useModelAvailability(
   busy = false,
@@ -104,7 +105,7 @@ export function useModelAvailability(
    * published. Once on, it stays on.
    */
   enabled = true,
-  /** The model the map draws, the rider's: read first, alone. */
+  /** The model the map draws: read first, alone. */
   mapModel: string = MAP_MODEL,
 ): {
   models: ModelAvailability[];
@@ -704,15 +705,15 @@ export function useBlend(
       directions: blended
         ? blended.from
         : axis.map((_, at) => {
-        const model = pickModel(from, (id) => {
-          const line = headline.find((l) => l.model === id);
-          return Number.isFinite(line?.speed[at] ?? NaN);
-        });
-        const vector = model ? headVectors.get(model)?.[at] : null;
-        return vector && Math.hypot(vector.u, vector.v) >= 0.1
-          ? direction(vector.u, vector.v)
-          : null;
-      }),
+            const model = pickModel(from, (id) => {
+              const line = headline.find((l) => l.model === id);
+              return Number.isFinite(line?.speed[at] ?? NaN);
+            });
+            const vector = model ? headVectors.get(model)?.[at] : null;
+            return vector && Math.hypot(vector.u, vector.v) >= 0.1
+              ? direction(vector.u, vector.v)
+              : null;
+          }),
       contributing: Array.from(new Set(lines.map((line) => line.model))),
       manifests: usable,
     };

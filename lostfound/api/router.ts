@@ -132,6 +132,13 @@ const matchable = (r: ReportRow): Matchable => ({
   place: PLACES.get(r.spotId) ?? { lat: 0, lon: 0 },
 });
 
+/** Once it is settled it is between the two of them. */
+export const maySeeReport = (
+  row: ReportRow,
+  { userId, staff }: { userId: string | null; staff: boolean },
+  answered: boolean,
+) => !row.settled || row.authorId === userId || staff || answered;
+
 export function createLostFoundRouter({
   repo,
   people,
@@ -305,13 +312,7 @@ export function createLostFoundRouter({
       isStaff(userId),
       given(userId),
     ]);
-    // Once it is settled it is between the two of them.
-    if (
-      row.settled &&
-      row.authorId !== userId &&
-      !staff &&
-      !answers.has(row.id)
-    )
+    if (!maySeeReport(row, { userId, staff }, answers.has(row.id)))
       fail(404, "not_found", "That report has been taken down.");
     return c.json(view(row, { userId, staff }, answers));
   });

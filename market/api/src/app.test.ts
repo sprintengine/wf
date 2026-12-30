@@ -769,7 +769,7 @@ describe("switched-off sections", () => {
     expect((await app.request("/api/market/listings")).status).toBe(200);
   });
 
-  it("answers 404 off for the comments on the spot pages", async () => {
+  it("answers 404 off for the comments", async () => {
     const res = await appWith({ comments: false }).request(
       "/api/comments/spots/brandon",
     );

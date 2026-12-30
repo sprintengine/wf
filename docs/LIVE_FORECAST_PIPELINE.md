@@ -400,9 +400,9 @@ partitions** (`swell1_*`, `swell2_*`, height, Tm01 period and direction).
   order. Its secondary swell is `swell2` in `waveFields`.
 
 ICON-EU surface weather is the first **weather** bundle: `--models icon-eu-weather`
-runs `fetch_icon_weather.py`, which reads thirteen ICON-EU single-level parameters
+runs `fetch_icon_weather.py`, which reads twelve ICON-EU single-level parameters
 (temperature, dew point, humidity, accumulated precipitation, four cloud layers,
-mean-sea-level pressure, visibility, mean-layer CAPE, WMO present weather and ground
+mean-sea-level pressure, mean-layer CAPE, WMO present weather and ground
 temperature) from one cycle and publishes `weather/icon-eu-weather.json` with its
 spot squares and one map frame an hour beside it. It runs **hourly**, 0–72 h, 73
 steps: the worker passes its `--step` (1 by default) to weather models as well as
@@ -412,15 +412,25 @@ only to wind models and the importer defaulted to 3, so every rain figure was a
 three-hour total and the sky between steps a copy of the step's. Its registry age
 limit is 30 hours.
 
-The download is the heavy part. DWD publishes one whole-Europe file per
-parameter per step with no server-side subsetting. Three-hourly, a run transferred
-**301 MB in 325 bz2 GRIB files** (the live 18 UTC run, 16 September 2026, 67 seconds
-end to end). Hourly it is **949 files, about 845 MB**: the thirteen files of one step
-come to about 11.6 MB (0.2 MB for `ww` and 0.4–0.75 MB for `tot_prec` up to 1.3 MB for
-`relhum_2m`, read from DWD's listing for the 00 UTC run of 24 October 2026), so the
-hourly run downloads about 545 MB more, some 16 GB a month at one run a day. The cache
-lives in the same `.cache/grib/<run>/` directory as the wind importer under distinct
-parameter names, so a volume holding both ICON jobs for one run needs roughly 1.1 GB.
+**DWD's native grid.** On 3 December 2026 DWD closed the tree both ICON-EU importers
+read (`weather/nwp/icon-eu/grib/`, bz2 files on a regular 0.0625° grid), and both
+stopped until they learnt the new one: `weather/nwp/v1/m/icon-eu/p/<PARAMETER>/r/<run>/s/`,
+one plain GRIB2 file an hour on the model's own 768,608 triangular cells, whose
+centres are two fields of the same run (`CLAT`, `CLON`). `force5/ingest/icon_eu.py`
+finds the run and interpolates each field onto the same 321 × 177 lattice as before,
+so the bundles, their tiles and their readers are unchanged. Each point is weighted
+between the three cell centres of the tightest triangle around it, so no value leaves
+their range; the present-weather code takes its nearest cell. DWD no longer publishes
+visibility for ICON-EU, so `vis` is gone from this bundle: the readers show it only
+where a manifest declares it, and GFS weather still does.
+
+The download is the heavy part. DWD publishes one whole-Europe file per parameter
+per step with no server-side subsetting: hourly, **876 files, 767 MB** (the live
+06 UTC run of 30 December 2026: 287 s end to end, 38 CPU seconds, adapter peak 144 MB,
+from a cloud machine). The wind importer's run is 219 files, 233 MB and 90 s, adapter
+peak 213 MB. The cache lives in the same `.cache/grib/<run>/` directory as the wind
+importer under distinct parameter names, so a volume holding both ICON jobs for one
+run needs roughly 1 GB.
 
 Each frame (`frames/<HHH>.json`) carries two arrays on the whole 321 × 177 crop
 (`frameVariables: ["precip", "clct"]`): `precip`, the rain in the hour ending at it,
@@ -437,7 +447,7 @@ November 2026, a frame went from 228 KB of JSON, 7–10 KB gzip and 5–8 KB bro
 **412–428 KB, 24–30 KB gzip** (how the bucket stores JSON) **and 19–24 KB brotli**.
 In whole per cent the same frames were 39–49 KB gzip: the steps of 5 % halve the
 cloud's compressed share, at a precision finer than a map's shade of grey shows. So
-73 frames are some 2 MB a run in the bucket. Thirteen arrays a frame would be about
+73 frames are some 2 MB a run in the bucket. Every variable in a frame would be about
 3 MB, so `spotSeries` carries every variable and the frames the two the map draws. `precip` is differenced from
 DWD's `tot_prec` accumulation and is `null` at hour 0, where the frame is all nulls;
 `ww` is a WMO code that must never be interpolated or blended; `tg` over sea is a

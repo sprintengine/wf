@@ -88,7 +88,9 @@ class GfsWeatherTests(unittest.TestCase):
 
     # --- the published variables ------------------------------------------
     def test_it_publishes_icon_eu_weathers_names_so_the_dock_reads_either_alike(self):
-        self.assertEqual(list(VARIABLES), list(fetch_icon_weather.VARIABLES))
+        # DWD publishes no visibility for ICON-EU; every other name is shared.
+        self.assertEqual([name for name in VARIABLES if name != "vis"],
+                         list(fetch_icon_weather.VARIABLES))
         self.assertEqual(VARIABLES["ww"].get("kind"), "code")
         self.assertIn("derived", VARIABLES["ww"]["label"])
 

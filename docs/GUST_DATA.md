@@ -2,7 +2,7 @@
 
 ## Current support
 
-- **ICON-EU:** existing DWD scalar `vmax_10m` ingestion remains enabled. Each
+- **ICON-EU:** existing DWD scalar `VMAX_10M` ingestion remains enabled. Each
   frame retains the GRIB maximum's start/end time, not a guessed period.
 - **ECMWF IFS:** scalar 10 m maximum gust ingestion is now implemented. Gusts
   have the same run/grid/valid-time identity as the wind, but a separate source

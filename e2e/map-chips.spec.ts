@@ -460,7 +460,10 @@ test("beside the list the time picker scrubs the list's hour, sharing it with th
   await expect(mapDock(page).locator("[data-hour-when]")).toHaveText(
     `${hour}:00`,
   );
-  await expect(cardHour(page)).toHaveText(`${hour}:00`);
+  await expect(cardHour(page)).toHaveAttribute(
+    "data-picked-hour",
+    `${hour}:00`,
+  );
   await expect.poll(() => mapHour(page)).toBe(`${hour}:00`);
   // The wind tiles of ECMWF's step nearest that hour: they are three hours
   // apart (Irish summer time is an hour ahead).
@@ -478,8 +481,11 @@ test("beside the list the time picker scrubs the list's hour, sharing it with th
     .locator('[data-bar="wind"]');
   const box = (await bar.boundingBox())!;
   await page.mouse.click(box.x + box.width * 0.9, box.y + box.height / 2);
-  await expect(cardHour(page)).not.toHaveText(`${hour}:00`);
-  const picked = await cardHour(page).textContent();
+  await expect(cardHour(page)).not.toHaveAttribute(
+    "data-picked-hour",
+    `${hour}:00`,
+  );
+  const picked = await cardHour(page).getAttribute("data-picked-hour");
   await expect(track).toHaveAttribute("aria-valuetext", `Today ${picked}`);
 
   // It ends with the day's light, and never runs on into the next day.

@@ -311,7 +311,7 @@ test.describe("on a desktop", () => {
     const opening = await page
       .locator("[data-rose-hour]")
       .first()
-      .textContent();
+      .getAttribute("data-rose-hour");
     expect(opening).toMatch(/^\d\d:00$/);
     await expect.poll(() => mapHour(page)).toBe(opening);
     await expect(hoursOn(page)).toHaveCount(3);
@@ -554,7 +554,7 @@ test.describe("on a desktop", () => {
     await expect(cards(page).filter({ hasText: "Dollymount" })).toHaveCount(1, {
       timeout: 30000,
     });
-    await expect(cards(page).first()).toContainText(/\d+ km.*Co\. /);
+    await expect(cards(page).first()).toContainText(/Co\. .*\d+ km/);
     await setHeart(page, true);
     await expect(page.locator("[data-finder-offer]")).toHaveText(
       "You have no favourites yet. Press the heart on a spot to keep it here.",
@@ -961,7 +961,7 @@ test.describe("on a desktop", () => {
     // The map opens round the rider, under 120 km across: the list is the
     // nearest its middle first, which is the rider, whatever their stars.
     await rated(page);
-    await expect(cards(page).first()).toContainText(/\d+ km.*Co\. /);
+    await expect(cards(page).first()).toContainText(/Co\. .*\d+ km/);
     // Once the map has come to rest round them.
     const nearestFirst = async () => {
       const km = await cards(page)

@@ -60,6 +60,7 @@ const AREAS = [
   "companion/web",
   "ai/web",
   "landing/web",
+  "info/web",
 ];
 const ELEMENTS = ["button", "input", "select", "textarea"];
 const KIT = {

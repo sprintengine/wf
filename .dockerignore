@@ -50,11 +50,15 @@ market/api/dist
 !events/**
 # The sessions shared on the map (sessions/api, sessions/shared).
 !sessions/**
+# The share pictures and links, which the site draws and its worker answers.
+!share/**
 !ai/**
 # The landing page, a lazy bundle of the site.
 !landing/**
 # The spot pages, a lazy bundle of the site.
 !spot/**
+# The privacy, terms and support pages, another lazy bundle.
+!info/**
 # The site image builds the browser code every section shares (shared/web).
 !shared/**
 # ...and the Tailwind theme src/main.tsx imports (ui/theme.css).

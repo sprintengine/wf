@@ -1,7 +1,8 @@
 /**
  * Write OUTDIR/sitemap.xml and OUTDIR/llms.txt.
  *
- * The sitemap is the map, the spot index, /stars, /ai and every riding
+ * The sitemap is the map, the spot index, /stars, /ai, /privacy, /terms,
+ * /support and every riding
  * place's page, at the address search engines are to know them by
  * (mcp/pages/head.ts `SITE`, the same as each page's canonical link). Each
  * URL carries lastmod, the UTC day of this build: the pages are regenerated
@@ -34,6 +35,9 @@ const paths = [
   "/spot",
   "/stars",
   "/ai",
+  "/privacy",
+  "/terms",
+  "/support",
   ...places.map((place) => `/spot/${encodeURIComponent(place.id)}`),
 ];
 const escape = (text) =>

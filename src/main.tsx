@@ -16,6 +16,7 @@ import PagesOverMap from "./PagesOverMap";
 import {
   isAiPath,
   isCommunityPath,
+  isInfoPath,
   isLostFoundPath,
   isMarketPath,
   isMissingPath,
@@ -107,6 +108,11 @@ const isLostFound =
 // An address nothing answers: the site's missing page, in the usual top bar.
 // It stands in the spot bundle, which holds that bar without the map.
 const MissingPage = React.lazy(() => import("../spot/web/MissingPage"));
+// The privacy policy, the terms of use and the support page, at /privacy,
+// /terms and /support: plain text pages, a sixth bundle split off the same
+// way, so none of them downloads the map or the forecast.
+const InfoApp = React.lazy(() => import("../info/web/InfoApp"));
+const isInfo = isInfoPath(window.location.pathname);
 
 // The kit gallery, at /ui, under the dev server only. The mode is a constant in
 // a build, and `vite build` is "production" whatever the shell says, so the
@@ -153,6 +159,7 @@ else if (
   isCommunity ||
   isAi ||
   isSpot ||
+  isInfo ||
   isTrack ||
   isLostFound ||
   isMissing
@@ -172,6 +179,8 @@ else if (
           <AiApp />
         ) : isTrack ? (
           <TrackPage />
+        ) : isInfo ? (
+          <InfoApp />
         ) : isLostFound ? (
           <LostFoundPage />
         ) : (

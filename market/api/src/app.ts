@@ -821,6 +821,7 @@ export function createApp(deps: AppDeps) {
       sections: [
         (id) => repo.forgetSeller(id),
         (id) => deps.community.forgetMember(id),
+        async (id) => (await deps.lostFound?.repo.forget(id)) ?? [],
       ],
       deletePhoto: (key) => storage.delete(key),
     }),

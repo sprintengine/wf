@@ -118,5 +118,13 @@ export function memoryLostFoundRepo(
     async clearFlags(id) {
       flags.delete(id);
     },
+    async forget(userId) {
+      const theirs = newest().filter((r) => r.authorId === userId);
+      for (const r of theirs) remove(r.id);
+      for (const a of [...answers.values()])
+        if (a.authorId === userId) answers.delete(a.id);
+      for (const by of flags.values()) by.delete(userId);
+      return theirs.flatMap((r) => r.photoKey ?? []);
+    },
   };
 }

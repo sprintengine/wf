@@ -13,7 +13,7 @@ name: Release
 #                          the SAME image digests and the SAME site build, never a
 #                          rebuild -- tagged :staging, tested again, the site
 #                          deployed to staging; then recorded as the prerelease
-#                          v<date>-rc.<run> (images.json, site.tar.gz, staged.json)
+#                          v<date>-rc.<run> (images.json, site.tar.gz, api.js, staged.json)
 #   dispatch promote       PRODUCTION ONLY: the newest staged candidate that passed
 #                          (or the one named), byte for byte -- its digests get
 #                          :production and :latest, its site goes to production,
@@ -24,8 +24,8 @@ name: Release
 # need a paid plan on a private repository; `environment: production` stays on
 # the production job, so they work the day the repository is public.)
 #
-# A nightly builds the three images (forecast worker, site, marketplace API) and
-# the static site once, runs the whole CI gate against the commit, smoke-tests
+# A nightly builds the two images (forecast worker, site), the static site and
+# the API's Worker once, runs the whole CI gate against the commit, smoke-tests
 # each image, then runs acceptance: the worker fetches real HARMONIE and GFS
 # runs, publishes them to an S3-compatible bucket, and the site image draws them
 # in a browser. Only then is anything published: a prerelease v<date>-nightly.<run>
@@ -39,7 +39,10 @@ name: Release
 # Production today is the forecast worker, which Cloudflare Containers run once the
 # Forecast jobs workflow moves the jobs to the release, and the site on Cloudflare
 # Pages once the repository variables in docs/RELEASES.md exist (skipped with a
-# notice until then).
+# notice until then). The API is a Cloudflare Worker (market/api/cloudflare),
+# deployed by a promote just before the site that calls it, once it has an address
+# (VITE_MARKET_API_URL). There is no staging copy of it: staging runs its bundle in
+# Cloudflare's own runtime on the runner.
 #
 # The app (mobile/, docs/MOBILE.md) rides the same train, once EXPO_TOKEN and
 # EAS_PROJECT_ID exist (every app step is a notice until then, as the site is
@@ -165,7 +168,7 @@ jobs:
       release_gate: true
 
   images:
-    name: Image (${{ matrix.name }})
+    name: Image (web)
     needs: resolve
     if: needs.resolve.outputs.channel == 'nightly' && needs.resolve.outputs.should_build == 'true'
     runs-on: ubuntu-latest
@@ -173,16 +176,6 @@ jobs:
     permissions:
       contents: read
       packages: write
-    strategy:
-      fail-fast: true
-      # The forecast worker is the two jobs below: one build per architecture,
-      # merged into the single digest this matrix's web and market images use.
-      matrix:
-        include:
-          - name: web
-            file: deploy/local/Dockerfile.web
-          - name: market
-            file: market/Dockerfile
     steps:
       - uses: actions/checkout@v7
         with:
@@ -199,26 +192,26 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: .
-          file: ${{ matrix.file }}
+          file: deploy/local/Dockerfile.web
           push: true
           tags: |
-            ${{ env.IMAGES }}-${{ matrix.name }}:${{ needs.resolve.outputs.version }}
-            ${{ env.IMAGES }}-${{ matrix.name }}:sha-${{ needs.resolve.outputs.ref }}
+            ${{ env.IMAGES }}-web:${{ needs.resolve.outputs.version }}
+            ${{ env.IMAGES }}-web:sha-${{ needs.resolve.outputs.ref }}
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ needs.resolve.outputs.ref }}
             org.opencontainers.image.version=${{ needs.resolve.outputs.version }}
             org.opencontainers.image.licenses=AGPL-3.0-only
-          cache-from: type=gha,scope=${{ matrix.name }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.name }}
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,mode=max,scope=web
       - name: Record the digest
         run: |
           mkdir -p digests
-          echo "${IMAGES}-${{ matrix.name }}@${{ steps.build.outputs.digest }}" > "digests/${{ matrix.name }}"
+          echo "${IMAGES}-web@${{ steps.build.outputs.digest }}" > "digests/web"
       - uses: actions/upload-artifact@v7
         with:
-          name: digest-${{ matrix.name }}
-          path: digests/${{ matrix.name }}
+          name: digest-web
+          path: digests/web
           retention-days: 7
 
   # linux/amd64 on ubuntu-24.04, linux/arm64 on ubuntu-24.04-arm. Each push is
@@ -399,15 +392,18 @@ jobs:
           esac
           npm run build
       - run: tar -czf site.tar.gz -C dist .
+      - run: node market/api/cloudflare/build.mjs api.js
       - uses: actions/upload-artifact@v7
         with:
           name: site
-          path: site.tar.gz
+          path: |
+            site.tar.gz
+            api.js
           retention-days: 7
 
   acceptance:
     name: Acceptance (images, real forecasts)
-    needs: [resolve, images, forecast-manifest]
+    needs: [resolve, images, forecast-manifest, site]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -434,13 +430,16 @@ jobs:
           merge-multiple: true
           path: digests
       - name: Pull the pushed images
-        run: for name in forecast web market; do docker pull -q "$(cat "digests/$name")"; done
+        run: for name in forecast web; do docker pull -q "$(cat "digests/$name")"; done
       - name: Worker image smoke
         run: scripts/release/worker-image-smoke.sh "$(cat digests/forecast)"
       - name: Site image smoke
         run: scripts/release/web-image-smoke.sh "$(cat digests/web)"
-      - name: Marketplace API image smoke
-        run: scripts/release/market-image-smoke.sh "$(cat digests/market)"
+      - uses: actions/download-artifact@v8
+        with:
+          name: site
+      - name: The API, as Cloudflare runs it
+        run: node scripts/release/api-smoke.mjs api.js
       - name: Real forecasts, a bucket and a browser
         env:
           ACCEPTANCE_MODELS: ${{ inputs.acceptance_models }}
@@ -579,8 +578,8 @@ jobs:
       - name: images.json
         run: |
           jq -n --arg version "$VERSION" --arg commit "$REF" \
-            --arg forecast "$(cat digests/forecast)" --arg web "$(cat digests/web)" --arg market "$(cat digests/market)" \
-            '{version: $version, commit: $commit, images: {forecast: $forecast, web: $web, market: $market}}' > images.json
+            --arg forecast "$(cat digests/forecast)" --arg web "$(cat digests/web)" \
+            '{version: $version, commit: $commit, images: {forecast: $forecast, web: $web}}' > images.json
           cat images.json
       - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
@@ -592,7 +591,7 @@ jobs:
       # tag keeps linux/amd64 and linux/arm64. Same for :staging and :production.
       - name: Move :nightly to these digests
         run: |
-          for name in forecast web market; do
+          for name in forecast web; do
             docker buildx imagetools create -t "${IMAGES}-${name}:nightly" "$(cat "digests/$name")"
           done
       - name: Release notes
@@ -605,7 +604,7 @@ jobs:
       - name: Publish the prerelease
         run: |
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$REF" --prerelease --latest=false \
-            --title "Nightly ${VERSION}" --notes-file release-notes.md images.json site.tar.gz mobile.json
+            --title "Nightly ${VERSION}" --notes-file release-notes.md images.json site.tar.gz api.js mobile.json
       # A failure here leaves the nightly it follows published, so it does not fail the job.
       - name: Delete the older nightly releases (their tags stay)
         continue-on-error: true
@@ -784,9 +783,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: The nightly's images and site
+      - name: The nightly's images, site and API
         run: |
-          gh release download "$NIGHTLY_TAG" --repo "$GITHUB_REPOSITORY" -p images.json -p site.tar.gz
+          gh release download "$NIGHTLY_TAG" --repo "$GITHUB_REPOSITORY" -p images.json -p site.tar.gz -p api.js
           jq . images.json
           test "$(jq -r .commit images.json)" = "$REF"
       # mobile.json, and app-staged.json when Staging (app) staged the app; the
@@ -804,17 +803,18 @@ jobs:
           password: ${{ github.token }}
       - name: Tag the digests :staging and the staged version
         run: |
-          for name in forecast web market; do
+          for name in forecast web; do
             digest="$(jq -r ".images.$name" images.json)"
             docker buildx imagetools create -t "${IMAGES}-${name}:staging" -t "${IMAGES}-${name}:${VERSION}" "$digest"
           done
       - name: Pull them
-        run: for name in forecast web market; do docker pull -q "$(jq -r ".images.$name" images.json)"; done
+        run: for name in forecast web; do docker pull -q "$(jq -r ".images.$name" images.json)"; done
       - name: Image smoke
         run: |
           scripts/release/worker-image-smoke.sh "$(jq -r .images.forecast images.json)"
           scripts/release/web-image-smoke.sh "$(jq -r .images.web images.json)"
-          scripts/release/market-image-smoke.sh "$(jq -r .images.market images.json)"
+      - name: The API, as Cloudflare runs it
+        run: node .train/scripts/release/api-smoke.mjs api.js
       - name: Real forecasts, a bucket and a browser
         env:
           ACCEPTANCE_MODELS: ${{ inputs.acceptance_models }}
@@ -867,7 +867,7 @@ jobs:
         env:
           STAGING_SITE_URL: ${{ vars.STAGING_SITE_URL }}
         run: |
-          files=(images.json site.tar.gz staged.json)
+          files=(images.json site.tar.gz api.js staged.json)
           if [ -f mobile.json ]; then files+=(mobile.json); fi
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$REF" --prerelease --latest=false \
             --title "Staged ${VERSION}" --notes-file release-notes.md "${files[@]}"
@@ -941,7 +941,7 @@ jobs:
       # is the file staging hashed and names the update groups staging pointed at.
       - name: The staged build, checked against what staging tested
         run: |
-          gh release download "$STAGED_TAG" --repo "$GITHUB_REPOSITORY" -p images.json -p site.tar.gz -p staged.json
+          gh release download "$STAGED_TAG" --repo "$GITHUB_REPOSITORY" -p images.json -p site.tar.gz -p api.js -p staged.json
           if jq -e '.sha256["mobile.json"]' staged.json > /dev/null; then
             gh release download "$STAGED_TAG" --repo "$GITHUB_REPOSITORY" -p mobile.json
           fi
@@ -958,7 +958,7 @@ jobs:
       # with the Forecast jobs workflow, not with this tag.
       - name: Tag the digests :production, :latest and the release version
         run: |
-          for name in forecast web market; do
+          for name in forecast web; do
             docker buildx imagetools create -t "${IMAGES}-${name}:production" -t "${IMAGES}-${name}:latest" \
               -t "${IMAGES}-${name}:${VERSION}" "$(jq -r ".images.$name" images.json)"
           done
@@ -1023,6 +1023,45 @@ jobs:
           export BUILDS_JSON="$RUNNER_TEMP/production-ios.json,$RUNNER_TEMP/production-android.json"
           node ../.train/scripts/release/mobile.mjs latest-json ../latest.json
           node ../.train/scripts/release/mobile.mjs needs-build production
+      # Before the site, whose pages may call what is new in it. The settings are
+      # written from the repository's own variables and secrets each time.
+      - id: api
+        name: Is there an API to deploy?
+        env: &api
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          PRODUCTION_SITE_URL: ${{ vars.PRODUCTION_SITE_URL }}
+          PRODUCTION_FORECAST_BASE_URL: ${{ vars.PRODUCTION_FORECAST_BASE_URL }}
+          VITE_MARKET_API_URL: ${{ vars.VITE_MARKET_API_URL }}
+          VITE_FEATURE_MARKET: ${{ vars.VITE_FEATURE_MARKET }}
+          VITE_FEATURE_COMMUNITY: ${{ vars.VITE_FEATURE_COMMUNITY }}
+          VITE_FEATURE_COMMENTS: ${{ vars.VITE_FEATURE_COMMENTS }}
+          VITE_FEATURE_LOST_FOUND: ${{ vars.VITE_FEATURE_LOST_FOUND }}
+          VITE_FEATURE_EVENTS: ${{ vars.VITE_FEATURE_EVENTS }}
+          VITE_FEATURE_SESSIONS: ${{ vars.VITE_FEATURE_SESSIONS }}
+          FEATURE_ALERTS: ${{ vars.FEATURE_ALERTS }}
+          FEATURE_GUST: ${{ vars.FEATURE_GUST }}
+          COMPANION_MONTHLY_BUDGET_USD: ${{ vars.COMPANION_MONTHLY_BUDGET_USD }}
+          CLERK_SECRET_KEY: ${{ secrets.CLERK_SECRET_KEY }}
+          SITE_STAFF: ${{ secrets.SITE_STAFF }}
+          ALERTS_ADMIN_TOKEN: ${{ secrets.ALERTS_ADMIN_TOKEN }}
+          EXPO_ACCESS_TOKEN: ${{ secrets.EXPO_ACCESS_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: node .train/scripts/release/api.mjs ready
+      - name: Deploy the API
+        if: steps.api.outputs.run == 'true'
+        env: *api
+        run: |
+          mkdir api-worker && cp api.js api-worker/
+          node .train/scripts/release/api.mjs write api-worker
+          cd api-worker
+          bucket="$(jq -r '.r2_buckets[0].bucket_name' wrangler.json)"
+          npx --yes wrangler@4 r2 bucket info "$bucket" --jurisdiction eu > /dev/null 2>&1 ||
+            npx --yes wrangler@4 r2 bucket create "$bucket" --jurisdiction eu
+          npx --yes wrangler@4 deploy --secrets-file "$RUNNER_TEMP/secrets.json"
+          rm "$RUNNER_TEMP/secrets.json"
+          # Its address takes a few minutes the first time.
+          curl -fsS --retry 30 --retry-delay 10 --retry-all-errors -o /dev/null "${VITE_MARKET_API_URL%/}/api/market/health"
       - name: Deploy the site to production
         if: env.PAGES_PROJECT != ''
         env:
@@ -1060,7 +1099,7 @@ jobs:
         run: node .train/scripts/release/release.mjs notes release-notes.md
       - name: Publish the release
         run: |
-          files=(images.json site.tar.gz staged.json)
+          files=(images.json site.tar.gz api.js staged.json)
           for file in mobile.json latest.json; do if [ -f "$file" ]; then files+=("$file"); fi; done
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$REF" --latest \
             --title "wingfoil.ie ${VERSION}" --notes-file release-notes.md "${files[@]}"

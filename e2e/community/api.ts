@@ -1,13 +1,11 @@
 /**
  * The API the community suite runs against: the real app, over the memory
  * repos and dev identities, and nothing else. It is market/api/src/index.ts
- * with the Postgres half left out, so no run of the suite can reach a
- * database, and with the three things a browser test cannot wait for or do
- * over HTTP settled here:
+ * with the database left out, and with the three things a browser test cannot
+ * wait for or do over HTTP settled here:
  *
- * - Staff. users.role is written by hand in the database (community-safety
- *   S1) and no route grants it, so the memory users repo is that hand: the one
- *   name in people.ts is staff from their first request.
+ * - Staff. SITE_STAFF names them in production and no route grants the role, so
+ *   here the one name in people.ts is staff from their first request.
  * - Age. A member is new for a day: no mentions, no links. Accounts here are
  *   made two days old, so what is left of being new is the three messages, and
  *   the specs post those.
@@ -27,12 +25,12 @@ import { createApp } from "../../market/api/src/app.js";
 import { devVerifier } from "../../market/api/src/auth.js";
 import { loadConfig } from "../../market/api/src/env.js";
 import { memoryRepo } from "../../market/api/src/repo-memory.js";
-import { localStorage } from "../../market/api/src/storage.js";
+import { createStorage } from "../../market/api/src/storage.js";
+import { dirFiles } from "../../market/api/src/storage-node.js";
 import { memoryCommentsRepo } from "../../comments/api/repo-memory.js";
 import { memoryLostFoundRepo } from "../../lostfound/api/repo-memory.js";
 import { memorySessionsRepo } from "../../sessions/api/repo-memory.js";
 import { memoryEventsRepo } from "../../events/api/repo-memory.js";
-import { memoryHub } from "../../community/api/hub.js";
 import { fakeClient } from "../../companion/api/fake.js";
 import { dirSource } from "../../mcp/api/source.js";
 import { memoryRepo as memoryCommunityRepo } from "../../community/api/repo-memory.js";
@@ -49,13 +47,10 @@ const TWO_DAYS = 2 * 24 * 60 * 60 * 1000;
 
 function main() {
   const config = loadConfig();
-  if (config.db.mode !== "memory" || config.auth.mode !== "dev")
-    throw new Error(
-      "The e2e API runs on MARKET_DB=memory and MARKET_AUTH_MODE=dev only",
-    );
+  if (config.auth.mode !== "dev")
+    throw new Error("The e2e API runs on MARKET_AUTH_MODE=dev only");
 
   const users = memoryUsersRepo(() => new Date(Date.now() - TWO_DAYS));
-  const hub = memoryHub();
   const app = createApp({
     repo: memoryRepo(users),
     community: memoryCommunityRepo(users),
@@ -90,11 +85,13 @@ function main() {
       now: () => SAMPLE_NOW,
     },
     verify: devVerifier(),
-    storage: localStorage(config.storage, config.publicUrl),
-    storagePrefix: config.storage.prefix,
+    storage: createStorage(
+      dirFiles(process.env.MARKET_UPLOAD_DIR ?? ".cache/e2e-uploads"),
+      config,
+    ),
+    storagePrefix: config.photoPrefix,
     corsOrigins: config.corsOrigins,
     authMode: "dev",
-    hub,
     limiter: { take: () => {} },
     marketLimiter: { take: () => {} },
     forecast: dirSource(".e2e/public"),
@@ -107,7 +104,7 @@ function main() {
   });
 
   const server = serve(
-    { fetch: app.fetch, port: config.port, hostname: "127.0.0.1" },
+    { fetch: app.fetch, port: Number(process.env.PORT), hostname: "127.0.0.1" },
     (info) =>
       console.log(
         `e2e api: listening on http://${info.address}:${info.port} (db=memory, auth=dev)`,
@@ -115,7 +112,7 @@ function main() {
   );
   const shutdown = () => {
     server.close();
-    void hub.close().then(() => process.exit(0));
+    process.exit(0);
   };
   process.on("SIGTERM", shutdown);
   process.on("SIGINT", shutdown);

@@ -3,10 +3,10 @@ import { bell, expect, message, test, unique } from "./fixtures";
 
 /**
  * S5. A report reaches the site's team in their bell, and nobody else (D21);
- * staff act where the message is, and what they remove reads as removed on the
- * pages that already had it open.
+ * staff act where the message is, and what they remove reads as removed to
+ * everyone once they load the page again.
  */
-test("a reported message reaches the staff bell, and removing it shows on both open pages", async ({
+test("a reported message reaches the staff bell, and removing it shows to everyone", async ({
   as,
   member,
 }) => {
@@ -84,7 +84,11 @@ test("a reported message reaches the staff bell, and removing it shows on both o
       .getByRole("button", { name: "Delete" })
       .click();
 
+    await expect(
+      staff.getByRole("dialog", { name: "Delete this message?" }),
+    ).toHaveCount(0);
     for (const page of [aoife, cian]) {
+      await page.reload();
       const removed = page.locator("#m-2");
       await expect(removed).toContainText("This message was removed.");
       await expect(removed).not.toContainText(advert);

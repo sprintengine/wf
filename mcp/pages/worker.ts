@@ -33,7 +33,11 @@
  */
 import { Hono } from "hono";
 import type { RidingSpot } from "../api/forecast.js";
-import { httpSource, type ForecastSource } from "../api/httpSource.js";
+import {
+  deployedSource,
+  httpSource,
+  type ForecastSource,
+} from "../api/httpSource.js";
 import { createMcpRouter } from "../api/server.js";
 import { spotIdFromPath } from "../../force5/src/siteNav.js";
 import {
@@ -64,9 +68,6 @@ interface Env {
  */
 declare const SHARE_API: string | null | undefined;
 
-/** The paths the forecast base serves, as force5/src/urls.ts `forecastUrl` reads them. */
-const INGEST = /^(weather|marine)\//;
-
 const FORECAST_BASE = /<meta name="wingfoil:forecast-base" content="([^"]+)"/;
 
 /** The forecast base index.html names, or this origin's root when it names none. */
@@ -91,13 +92,7 @@ function sourceFor(origin: string, env: Env) {
     const site = httpSource(origin, {
       fetch: (url, init) => env.ASSETS.fetch(url, init),
     });
-    const from = (path: string) =>
-      INGEST.test(path.replace(/^\/+/, "")) ? data : site;
-    const source: ForecastSource = {
-      json: (path) => from(path).json(path),
-      forget: (path) => from(path).forget?.(path),
-    };
-    return { source, dataBase };
+    return { source: deployedSource(data, site), dataBase };
   })().catch((error) => {
     reading = undefined;
     throw error;

@@ -1,4 +1,4 @@
-/** A LostFoundRepo on plain maps, with the Postgres one's semantics. */
+/** A LostFoundRepo on plain maps, with the SQLite one's semantics. */
 import type { MemoryUsersRepo } from "../../site/api/repo-memory.js";
 import type { AnswerRow, LostFoundRepo, ReportRow } from "./repo.js";
 

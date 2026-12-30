@@ -1,15 +1,10 @@
 /**
  * The rider the account keeps: the repo's contract, against the memory repo
- * always and against Postgres when DATABASE_URL is set (npm run market:db),
- * in a schema of its own made by the real migrations and dropped afterwards;
- * and the two routes, GET and PUT /api/me/rider.
- *
- *   DATABASE_URL=postgres://market:market@127.0.0.1:55432/market npm test
+ * and SQLite; and the two routes, GET and PUT /api/me/rider.
  */
-import postgres from "postgres";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { oursCopy, type CustomRating } from "../../force5/src/stars";
-import { migrate, type Db } from "../../market/api/src/db";
+import { freshDb } from "../../market/api/src/db-node";
 import { newId } from "../../market/api/src/ids";
 import { createApp } from "../../market/api/src/app";
 import { devVerifier } from "../../market/api/src/auth";
@@ -17,10 +12,10 @@ import { memoryRepo } from "../../market/api/src/repo-memory";
 import { memoryRepo as memoryCommunityRepo } from "../../community/api/repo-memory";
 import { devIdentity } from "./identity";
 import { memoryUsersRepo } from "./repo-memory";
-import { pgUsersRepo } from "./repo-pg";
+import { sqliteUsersRepo } from "./repo-sqlite";
 import type { UsersRepo } from "./repo";
 import { memoryRidersRepo, type RidersRepo } from "./riders";
-import { pgRidersRepo } from "./riders-pg";
+import { sqliteRidersRepo } from "./riders-sqlite";
 import type { RiderProfile } from "../shared/rider";
 
 const OWN: CustomRating = {
@@ -129,35 +124,17 @@ contract("memory repo", async () => {
   return { users, riders: memoryRidersRepo(users) };
 });
 
-const url = process.env.DATABASE_URL;
+describe("SQLite", async () => {
+  const sql = await freshDb();
 
-describe.skipIf(!url)("Postgres", () => {
-  const schema = `rider_test_${newId()}`.toLowerCase();
-  let sql: Db;
-
-  beforeAll(async () => {
-    sql = postgres(url!, {
-      max: 4,
-      onnotice: () => {},
-      connection: { search_path: schema },
-    });
-    await sql`create schema ${sql(schema)}`;
-    await migrate(sql);
-  }, 60_000);
-
-  afterAll(async () => {
-    await sql`drop schema ${sql(schema)} cascade`;
-    await sql.end({ timeout: 5 });
-  });
-
-  contract("Postgres repo", async () => ({
-    users: pgUsersRepo(sql),
-    riders: pgRidersRepo(sql),
+  contract("the repo", async () => ({
+    users: sqliteUsersRepo(sql),
+    riders: sqliteRidersRepo(sql),
   }));
 
-  it("reads a rating kept from before version 3, or kept aside for a level, as none", async () => {
-    const users = pgUsersRepo(sql);
-    const riders = pgRidersRepo(sql);
+  it("reads a rating kept from before version 3 as none", async () => {
+    const users = sqliteUsersRepo(sql);
+    const riders = sqliteRidersRepo(sql);
     const id = "dev_old_rating";
     await users.insertUser({
       id,
@@ -166,8 +143,8 @@ describe.skipIf(!url)("Postgres", () => {
       avatarUrl: null,
     });
     await sql`
-      insert into rider_profiles (user_id, custom_stars, kept_stars, updated_at)
-      values (${id}, ${sql.json(OLD)}, ${sql.json(OLD)}, '2026-10-18T10:00:00Z')`;
+      insert into rider_profiles (user_id, custom_stars, updated_at)
+      values (${id}, ${JSON.stringify(OLD)}, '2026-10-18T10:00:00.000Z')`;
     expect(await riders.get(id)).toEqual({
       customStars: null,
       updatedAt: "2026-10-18T10:00:00.000Z",
@@ -175,8 +152,8 @@ describe.skipIf(!url)("Postgres", () => {
   });
 
   it("goes with the person", async () => {
-    const users = pgUsersRepo(sql);
-    const riders = pgRidersRepo(sql);
+    const users = sqliteUsersRepo(sql);
+    const riders = sqliteRidersRepo(sql);
     const id = "dev_leaving";
     await users.insertUser({
       id,
@@ -190,7 +167,7 @@ describe.skipIf(!url)("Postgres", () => {
     });
     await sql`delete from users where id = ${id}`;
     const [{ n }] = await sql<{ n: number }[]>`
-      select count(*)::int as n from rider_profiles where user_id = ${id}`;
+      select count(*) as n from rider_profiles where user_id = ${id}`;
     expect(n).toBe(0);
   });
 });

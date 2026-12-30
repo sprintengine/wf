@@ -102,7 +102,7 @@ describe("staging, then promoting", () => {
   const images = {
     version: "2026.10.10-nightly.4",
     commit: A,
-    images: { forecast: "f@sha256:1", web: "w@sha256:2", market: "m@sha256:3" },
+    images: { forecast: "f@sha256:1", web: "w@sha256:2" },
   };
   const sha256 = { "images.json": HASH("1"), "site.tar.gz": HASH("2") };
   const record = (overrides = {}) =>

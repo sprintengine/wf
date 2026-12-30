@@ -488,9 +488,7 @@ function Ask({
           </>
         }
       >
-        <p className="m-0">
-          The site’s team will look at it. The person who wrote it isn’t told.
-        </p>
+        <p className="m-0">Only the site’s team sees it.</p>
         {problem}
       </Dialog>
     </>

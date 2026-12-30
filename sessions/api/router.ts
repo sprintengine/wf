@@ -197,7 +197,7 @@ const startOf = (period: Period, today: string) =>
       ? `${today.slice(0, 4)}-01-01`
       : null;
 
-const isOnMapAt = (row: SessionRow, at: Date) =>
+export const isOnMapAt = (row: SessionRow, at: Date) =>
   row.mapFrom !== null && row.mapFrom.getTime() > at.getTime() - KEPT;
 
 /** On the map it is everyone's; published, the members'; else its rider's and the team's. */

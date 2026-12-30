@@ -32,6 +32,9 @@ export function usePress() {
     reader: auth?.signedIn ? auth.userId : null,
     /** Whether the page is to load the sign-in (shared/web/AccountRider.tsx). */
     asked,
+    /** The session itself, and a way to load it with nothing pressed yet: what the comments take. */
+    auth,
+    loadAccount: () => setAsked(true),
     getToken: async () => (await session.current?.getToken()) ?? null,
     press: (run: () => void) => {
       setAsked(true);

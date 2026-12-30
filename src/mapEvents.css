@@ -19,6 +19,7 @@
 }
 .event-times {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* Side by side while a time and its clock fit, one over the other below. */
+  grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
   gap: 12px;
 }

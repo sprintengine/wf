@@ -4,7 +4,7 @@
  * and how fast. Pressed on the Spot Finder's map it opens over it, and the way
  * back is the map as it was (src/PagesOverMap.tsx).
  */
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Flag, Trash2 } from "lucide-react";
 import {
   Suspense,
   lazy,
@@ -23,6 +23,7 @@ import {
 } from "../../../force5/src/siteNav";
 import type { SharedLine, SharedSession } from "../../../sessions/shared/types";
 import { sessionDay, timeLeft } from "../../../sessions/shared/words";
+import { FEATURES } from "../../../shared/web/features";
 import { said } from "../../../shared/web/http";
 import { sessionsApi } from "../../../shared/web/sessionsApi";
 import { usePress } from "../../../shared/web/usePress";
@@ -40,13 +41,14 @@ import { tv } from "../../../ui/tv";
 import { SpotFrame } from "../Frame";
 import { SessionRide } from "./SessionRide";
 
+const Comments = lazy(() => import("../../../comments/web/Comments"));
 const AccountRider = lazy(() => import("../../../shared/web/AccountRider"));
 
 const styles = tv({
   slots: {
     main: "grid w-full max-w-form content-start gap-6 pt-5 pb-12",
     line: "m-0 text-prose text-ink-2",
-    foot: "flex flex-wrap items-center gap-2 border-0 border-t border-line pt-4",
+    foot: "flex flex-wrap items-center gap-2 border-0 border-t border-line pt-4 *:first:-ml-3",
     quiet: "m-0 text-body text-ink-muted",
     error: "m-0 text-body text-warn",
   },
@@ -55,7 +57,7 @@ const styles = tv({
 export default function SharedSessionPage() {
   const s = styles();
   const id = sharedSessionFromPath(window.location.pathname);
-  const { reader, asked, getToken, press } = usePress();
+  const { reader, asked, auth, loadAccount, getToken, press } = usePress();
   const token = useRef(getToken);
   token.current = getToken;
   const api = useMemo(() => sessionsApi(() => token.current()), []);
@@ -173,10 +175,12 @@ export default function SharedSessionPage() {
             <div className={s.foot()}>
               {session.mine || staff ? (
                 <Button
+                  variant="quiet"
                   size="sm"
                   disabled={busy}
                   onClick={() => setAsking(true)}
                 >
+                  <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />
                   {session.mine ? "Take it off the map" : "Delete"}
                 </Button>
               ) : (
@@ -193,6 +197,7 @@ export default function SharedSessionPage() {
                     )
                   }
                 >
+                  <Flag size={16} strokeWidth={1.75} aria-hidden="true" />
                   {reported ? "Reported" : "Report a problem"}
                 </Button>
               )}
@@ -201,6 +206,18 @@ export default function SharedSessionPage() {
                 {session.flags ? `, reported by ${session.flags}` : ""}
               </p>
             </div>
+          )}
+          {FEATURES.comments && session && (
+            <Suspense fallback={null}>
+              <Comments
+                className="pt-3"
+                on={{ kind: "activities", id: session.id }}
+                auth={auth}
+                asked={asked}
+                onSignIn={loadAccount}
+                now={Date.now()}
+              />
+            </Suspense>
           )}
           {session && (
             <ConfirmDialog

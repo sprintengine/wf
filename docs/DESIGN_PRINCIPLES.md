@@ -814,8 +814,8 @@ its brand page (`public/logos/`), with no line under it until a press has
 something to say; one-colour marks take the ink, black on light and white on
 dark, as their makers ask. A line under the list says the marks are their
 owners' and that none of them endorses the site. Le Chat is Mistral Vibe since
-Mistral renamed it. Claude and Claude Code are listed with a plain sign until
-Anthropic has approved its mark.
+Mistral renamed it. Claude and Claude Code have their own marks too, since
+2026-12-30, when the owner asked for them.
 
 **2026-11-03 — The spot finder steps through the days, and after dark opens
 on tomorrow.** The owner, at 19:59 on a November evening: every card's tick
@@ -2596,6 +2596,7 @@ filled a step lighter, and so is a chosen trophy on the leaderboards.
 "the rest of the font should be the same font that we have our wingfoil logo
 in". So the name is the wordmark's sister (`Force5`), in the list of models too,
 where a name was only ever in Inter. The wind is in the 5 alone, whose top is
-drawn out like a flag. An F made of a weather chart's feathers was tried and
+drawn out like a flag. Its logo (`Force5Mark`) is the F and the 5 on a small
+circle, and stands beside the name where a heading introduces it. An F made of a weather chart's feathers was tried and
 dropped: its third arm read as a mistake. Over the webcam it is the F and the 5,
 and the word after it is "model", not "simulation".

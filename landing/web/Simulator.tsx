@@ -4,13 +4,17 @@
  * with its webcam drawn from the forecast.
  */
 import { STARS_HREF } from "../../force5/src/siteNav";
+import { Force5, Force5Mark } from "../../ui";
 
 export function Simulator() {
   return (
     <section className="ld-ground ld-night ld-pad" id="force-5">
       <div className="ld-wrap">
-        <h2 className="ld-rise">
-          The <em>Force 5</em> model
+        <h2 className="ld-rise ld-force5">
+          <Force5Mark />
+          <span>
+            The <Force5 /> model
+          </span>
         </h2>
         <p className="ld-lede ld-rise">
           We built our own wave and wind simulation engine, based on the wind,

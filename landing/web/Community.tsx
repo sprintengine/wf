@@ -71,43 +71,91 @@ function EventTile() {
   );
 }
 
-/** A sports watch that is recording, drawn plain: no maker's name or screen. */
+/** The marks round the watch's bezel, and its screws, in degrees. */
+const SCREWS = [30, 90, 150, 210, 270, 330];
+
+/**
+ * A round sports watch, drawn: no maker's own picture, name or logo. On it is
+ * our watch app's screen during a ride, drawn from the app's code (garmin/).
+ */
 function Watch() {
   return (
     <svg
       className="ld-watch"
-      viewBox="0 0 200 320"
+      viewBox="0 0 240 400"
       role="img"
-      aria-label="A round sports watch, recording: 18.9 knots, 30.8 kilometres and 1 hour 13 minutes."
+      aria-label="A round sports watch, recording: 42 minutes, 14.2 knots, 12 jibes and 8.4 kilometres."
     >
-      <path
-        className="is-strap"
-        d="M58 84 66 12q1-12 13-12h42q12 0 13 12l8 72zM58 236l8 72q1 12 13 12h42q12 0 13-12l8-72z"
+      <defs>
+        <linearGradient id="ld-watch-strap" x2="1" y2="0">
+          <stop className="is-dark" />
+          <stop className="is-mid" offset="0.2" />
+          <stop className="is-mid" offset="0.75" />
+          <stop className="is-dark" offset="1" />
+        </linearGradient>
+        <linearGradient id="ld-watch-case" x2="1" y2="1">
+          <stop className="is-lit" />
+          <stop className="is-mid" offset="0.35" />
+          <stop className="is-dark" offset="0.6" />
+          <stop className="is-lit" offset="1" />
+        </linearGradient>
+        <linearGradient id="ld-watch-bezel" x2="0.4" y2="1">
+          <stop className="is-mid" />
+          <stop className="is-dark" offset="0.5" />
+          <stop className="is-mid" offset="1" />
+        </linearGradient>
+      </defs>
+      {[undefined, "rotate(180 120 200)"].map((turn) => (
+        <g key={turn ?? "top"} transform={turn}>
+          <path
+            fill="url(#ld-watch-strap)"
+            d="M62 122 74 14Q76 2 88 2h64q12 0 14 12l12 108z"
+          />
+          <path className="is-groove" d="M92 6 86 96M120 6v90M148 6l6 90" />
+          <path
+            fill="url(#ld-watch-case)"
+            d="M48 134 62 92h30l6 24zM192 134 178 92h-30l-6 24z"
+          />
+        </g>
+      ))}
+      {[
+        [8, 146],
+        [2, 190],
+        [8, 234],
+        [218, 146],
+        [218, 234],
+      ].map(([x, y]) => (
+        <rect
+          key={`${x}-${y}`}
+          fill="url(#ld-watch-case)"
+          x={x}
+          y={y}
+          width="14"
+          height="22"
+          rx="5"
+        />
+      ))}
+      <circle fill="url(#ld-watch-case)" cx="120" cy="200" r="108" />
+      <circle fill="url(#ld-watch-bezel)" cx="120" cy="200" r="102" />
+      <circle className="is-ticks" cx="120" cy="200" r="86" pathLength="120" />
+      {SCREWS.map((turn) => (
+        <g key={turn} transform={`rotate(${turn} 120 200)`}>
+          <circle fill="url(#ld-watch-case)" cx="120" cy="104" r="4.5" />
+          <path className="is-slot" d="M117 104h6" />
+        </g>
+      ))}
+      <circle className="is-face" cx="120" cy="200" r="82" />
+      <image
+        href={shot("watch-ride")}
+        x="42"
+        y="122"
+        width="156"
+        height="156"
       />
-      <g className="is-button">
-        <rect x="4" y="112" width="14" height="20" rx="5" />
-        <rect x="0" y="150" width="14" height="20" rx="5" />
-        <rect x="4" y="188" width="14" height="20" rx="5" />
-        <rect x="182" y="112" width="14" height="20" rx="5" />
-        <rect x="182" y="188" width="14" height="20" rx="5" />
-      </g>
-      <circle className="is-case" cx="100" cy="160" r="92" />
-      <circle className="is-bezel" cx="100" cy="160" r="82" />
-      <circle className="is-face" cx="100" cy="160" r="72" />
-      <g textAnchor="middle">
-        <text className="is-small" x="100" y="116">
-          1:13:04
-        </text>
-        <text className="is-speed" x="100" y="171">
-          18.9
-        </text>
-        <text className="is-unit" x="100" y="187">
-          knots
-        </text>
-        <text className="is-small" x="100" y="213">
-          30.8 km
-        </text>
-      </g>
+      <path
+        className="is-glass"
+        d="M54 158A78 78 0 0 1 150 128Q92 150 62 252A78 78 0 0 1 54 158Z"
+      />
     </svg>
   );
 }

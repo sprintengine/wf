@@ -27,6 +27,7 @@ import {
   SETTINGS_HREF,
   STARS_HREF,
 } from "../../force5/src/siteNav";
+import { Force5 } from "../../ui";
 import { Community, SHOWS_COMMUNITY } from "./Community";
 import "./landing.css";
 import { Simulator } from "./Simulator";
@@ -162,7 +163,9 @@ export default function LandingApp() {
               wingfoil<i>.ie</i>
             </a>
             <nav aria-label="This page">
-              <a href="#force-5">Force 5</a>
+              <a href="#force-5">
+                <Force5 />
+              </a>
               <a href="#tides">Tides</a>
               <a href="#stars">Your stars</a>
               {SHOWS_COMMUNITY && <a href="#community">Community</a>}
@@ -239,11 +242,12 @@ export default function LandingApp() {
           <div className="ld-wrap ld-split">
             <div>
               <h2 className="ld-rise">
-                Choose <em>the wind you like.</em>
+                Personalise <em>your star ratings.</em>
               </h2>
               <p className="ld-lede ld-rise">
-                Tell us how much wind you like. We use it to work out the stars,
-                so they show the best times and places for you.
+                Configure your ideal conditions and we’ll do the rest. We’ll
+                calculate the star rating based on the wind direction at each
+                spot and your personalised settings.
               </p>
               <div className="ld-actions ld-rise">
                 <a
@@ -251,7 +255,7 @@ export default function LandingApp() {
                   href={SETTINGS_HREF}
                   onClick={() => markVisited()}
                 >
-                  Choose
+                  Personalise
                 </a>
               </div>
             </div>

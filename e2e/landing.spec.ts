@@ -34,9 +34,10 @@ test.describe("the landing page", () => {
       "The wing foil forecast for Ireland. Free, by riders, for riders.",
     );
     await expect(page.getByRole("heading", { level: 2 })).toHaveText([
-      "The Force 5 model",
+      // Its logo, which a screen reader is not told, and then the name.
+      /The Force 5 model$/,
       "See how deep the water is, at every hour of the tide.",
-      "Choose the wind you like.",
+      "Personalise your star ratings.",
       "By the community, for the community.",
       "Your number one spot for wing foiling in Ireland.",
     ]);
@@ -180,7 +181,7 @@ test("the phone and the laptop run the site itself", async ({ page }) => {
   await expect(finder.locator('a[href="/spot/kilcrea"]').first()).toBeAttached({
     timeout: 30000,
   });
-  const spot = laptop.frameLocator('iframe[src="/spot/kilcrea"]');
+  const spot = laptop.frameLocator('iframe[src="/spot/kilcrea?at=best"]');
   await expect(spot.getByRole("heading", { level: 1 })).toContainText(
     "Kilcrea",
   );

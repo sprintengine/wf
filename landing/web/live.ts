@@ -91,7 +91,8 @@ export function liveTour(
   const come = () => {
     if (!near || finder || small || saves || motion.matches) return;
     finder = frame(`/?tab=near&near=${tour.near}`);
-    spot = frame(`/spot/${tour.spot}`);
+    // At today's best hour, so that it is never the dark or a bare low tide.
+    spot = frame(`/spot/${tour.spot}?at=best`);
   };
   const go = () => {
     finder?.remove();

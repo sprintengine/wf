@@ -51,6 +51,17 @@
   color: var(--ld-accent);
 }
 
+/* The logo of Force 5, and its name lettered. */
+.ld-force5 {
+  display: flex;
+  align-items: center;
+  gap: 0.28em;
+}
+/* On the pink its 5 is white, as the wordmark's ".ie" is there. */
+.ld-nav nav svg {
+  fill: var(--color-landing-night-ink);
+}
+
 .ld-ground {
   background: var(--ld-bg);
   color: var(--ld-fg);
@@ -833,7 +844,7 @@
 /* The watch, over the corner of the activity that it recorded. */
 .ld-watch {
   position: absolute;
-  right: clamp(12px, 3vw, 36px);
+  right: clamp(4px, 3vw, 36px);
   top: -30px;
   width: clamp(112px, 24%, 168px);
   height: auto;
@@ -841,39 +852,33 @@
     0 18px 24px color-mix(in srgb, var(--color-landing-shade) 80%, transparent)
   );
 }
-.ld-watch .is-strap {
-  fill: var(--color-device-key);
+.ld-watch .is-dark {
+  stop-color: var(--color-device-body);
 }
-.ld-watch .is-button {
-  fill: var(--color-device-key-lit);
+.ld-watch .is-mid {
+  stop-color: var(--color-device-sheen);
 }
-.ld-watch .is-case {
-  fill: var(--color-device-sheen);
-  stroke: var(--color-device-edge);
+.ld-watch .is-lit {
+  stop-color: var(--color-device-edge);
+}
+.ld-watch .is-groove,
+.ld-watch .is-slot {
+  fill: none;
+  stroke: var(--color-device-body);
   stroke-width: 2;
 }
-.ld-watch .is-bezel {
-  fill: var(--color-device-body);
+.ld-watch .is-ticks {
+  fill: none;
+  stroke: var(--color-device-edge);
+  stroke-width: 5;
+  stroke-dasharray: 0.35 1.65;
 }
 .ld-watch .is-face {
   fill: var(--color-landing-shade);
 }
-.ld-watch text {
+.ld-watch .is-glass {
   fill: var(--color-landing-night-ink);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-.ld-watch .is-speed {
-  font-size: 52px;
-  letter-spacing: -0.04em;
-}
-.ld-watch .is-small {
-  font-size: 19px;
-}
-.ld-watch .is-unit {
-  font-size: 13px;
-  font-weight: 500;
-  fill: var(--color-landing-night-muted);
+  opacity: 0.06;
 }
 @media (min-width: 900px) {
   .ld-tiles {
@@ -890,7 +895,7 @@
     flex: 1 1 555px;
     min-height: 0;
     object-fit: cover;
-    object-position: 50% 0;
+    object-position: 50% 25%;
   }
 }
 

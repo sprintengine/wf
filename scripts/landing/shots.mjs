@@ -39,6 +39,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
+import { faceOf } from "./faces.mjs";
 import { ride } from "./ride.mjs";
 
 const arg = (name, fallback) => {
@@ -234,7 +235,7 @@ if (ONLY.includes("phone")) {
     viewport: { width: PHONE.width, height: 1400 },
   });
   const spot = await long.newPage();
-  const webcam = await openWebcam(spot, "/spot/donabate");
+  const webcam = await openWebcam(spot, "/spot/donabate?at=best");
   await spot.evaluate(() => scrollTo(0, 0));
   await rect("phone.webcam", webcam);
   await save(spot, "phone-spot");
@@ -256,7 +257,7 @@ if (ONLY.includes("laptop")) {
   await rect("laptop.spot", card);
   await save(page, "laptop-list");
   const spot = await context.newPage();
-  await openWebcam(spot, "/spot/kilcrea");
+  await openWebcam(spot, "/spot/kilcrea?at=best");
   await spot.evaluate(() => scrollTo(0, 0));
   await save(spot, "laptop-spot");
   await context.close();
@@ -491,6 +492,11 @@ if (ONLY.includes("community")) {
       await page.mouse.wheel(0, -300);
       await page.waitForTimeout(500);
     }
+    // The map alone: its bars would be cut off by the tile's edges.
+    await page.addStyleTag({
+      content:
+        ".chart-tools, .narrow-foot { visibility: hidden !important } .narrow-foot * { visibility: hidden !important }",
+    });
     // Off the map: over a spot, the pointer would slide its list out.
     await page.mouse.move(20, 640);
     await page.waitForTimeout(6000);
@@ -568,6 +574,25 @@ if (ONLY.includes("community")) {
         viewport: { width, height: 1400 },
       });
       await open(page, path);
+      // The made-up riders' photos, where the site has a letter for each.
+      const names = await page
+        .locator("ol li a")
+        .evaluateAll((links) => links.map((a) => a.textContent.split(" ")[0]));
+      await page.evaluate(
+        (faces) => {
+          for (const [name, src] of faces)
+            for (const li of document.querySelectorAll("ol li")) {
+              if (!li.querySelector("a")?.textContent.startsWith(name))
+                continue;
+              const face = li.querySelector('span[aria-hidden="true"]');
+              const photo = Object.assign(new Image(), { src });
+              photo.style.cssText = "width:100%;height:100%;border-radius:50%";
+              face.replaceChildren(photo);
+            }
+        },
+        names.map((name) => [name, faceOf(name)]),
+      );
+      await page.waitForTimeout(200);
       await save(page, as, {
         shot: { clip: await between(page, from, to) },
       });

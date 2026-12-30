@@ -134,8 +134,6 @@ export function profileInput(
     county: user.county,
     bio: user.bio,
     contactEmail: user.contactEmail,
-    contactPhone: user.contactPhone,
-    contactWhatsapp: user.contactWhatsapp,
     autoFollow: user.autoFollow,
     homeSpot: user.homeSpot,
     wings: user.wings,

@@ -81,10 +81,9 @@ export type ListingInputParsed = z.infer<typeof listingInputSchema>;
  * publishing a listing is where the API insists (contact_required).
  */
 export const profileInputSchema = userInputSchema.refine(
-  (p) => p.contactEmail || p.contactPhone,
+  (p) => p.contactEmail,
   {
-    message:
-      "Buyers need at least one way to reach you: an email or a phone number",
+    message: "Add an email address, so buyers can reach you",
     path: ["contactEmail"],
   },
 );
@@ -204,19 +203,6 @@ export function parsePriceInput(text: string): number | null {
   const [whole, minor = ""] = cleaned.split(".");
   const cents = Number(whole) * 100 + Number(minor.padEnd(2, "0"));
   return Number.isSafeInteger(cents) ? cents : null;
-}
-
-/**
- * A phone number as wa.me wants it: the country code and digits, no plus. A
- * number typed the local way is Irish, unless it is an eleven-digit 07, which
- * is a mobile in the North.
- */
-export function whatsappNumber(phone: string): string {
-  const digits = phone.replace(/\D/g, "");
-  if (phone.trim().startsWith("+")) return digits;
-  if (digits.startsWith("00")) return digits.slice(2);
-  if (/^07\d{9}$/.test(digits)) return `44${digits.slice(1)}`;
-  return digits.replace(/^0/, "353");
 }
 
 /** Human "3 days ago" style age for listing cards. */

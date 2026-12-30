@@ -273,8 +273,7 @@ users (
   county text, bio text,
   role text not null default 'member' check (role in ('member','staff')),
   suspended_until timestamptz,
-  contact_email text, contact_phone text,          -- asked for when you sell, and only then
-  contact_whatsapp boolean not null default false,
+  contact_email text,                  -- asked for when you sell, and only then
   created_at, updated_at
 )
 

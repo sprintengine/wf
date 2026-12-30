@@ -87,8 +87,6 @@ export interface User {
   /** Until when every write is refused; null or past means not suspended. */
   suspendedUntil: string | null;
   contactEmail: string | null;
-  contactPhone: string | null;
-  contactWhatsapp: boolean;
   /** Starting or replying to a community thread follows it. On until switched off. */
   autoFollow: boolean;
   createdAt: string;
@@ -107,8 +105,6 @@ export interface UserInput {
   handle?: string;
   county?: County | null;
   contactEmail?: string | null;
-  contactPhone?: string | null;
-  contactWhatsapp?: boolean;
   bio?: string | null;
   autoFollow?: boolean;
   homeSpot?: string | null;
@@ -117,9 +113,7 @@ export interface UserInput {
   foil?: string | null;
 }
 
-/** Whether buyers have any way to reach this person: the gate on publishing a listing. */
-export function hasContact(
-  user: Pick<User, "contactEmail" | "contactPhone">,
-): boolean {
-  return Boolean(user.contactEmail || user.contactPhone);
+/** Whether buyers have a way to reach this person: the gate on publishing a listing. */
+export function hasContact(user: Pick<User, "contactEmail">): boolean {
+  return Boolean(user.contactEmail);
 }

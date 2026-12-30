@@ -32,7 +32,7 @@ market/
   condition, brand, size, year, price in EUR or GBP, county and town.
 - **Accounts** via Clerk. One `users` row per account serves the whole site
   (`site/`): it is made the first time anything needs it, with a name, picture
-  and handle to start from. A contact email or phone is asked for only when
+  and handle to start from. A contact email is asked for only when
   you publish a listing.
 - **Contact reveal**: signed-in buyers ask for the seller's details on a
   listing. That is recorded as an enquiry, which the seller sees as a count on
@@ -160,7 +160,7 @@ All routes are under `/api/market`. Authenticated routes take
 | GET     | `/meta`                                                                       |            | categories, conditions, counties, limits                    |
 | GET     | `/listings?q&category&county&condition&minPriceCents&maxPriceCents&sort&page` | optional   | browse active listings                                      |
 | GET     | `/listings/:id`                                                               | optional   | one listing; removed ones only for the owner                |
-| POST    | `/listings`                                                                   | required   | create (409 `contact_required` without an email or phone)   |
+| POST    | `/listings`                                                                   | required   | create (409 `contact_required` without a contact email)     |
 | PUT     | `/listings/:id`                                                               | owner      | edit; the photo array is the full desired set               |
 | POST    | `/listings/:id/status`                                                        | owner      | `{ status: active \| sold \| removed }`                     |
 | GET     | `/listings/:id/contact`                                                       | required   | seller contact; records an enquiry                          |
@@ -249,7 +249,7 @@ colours mean, the ceilings) are in
 
 ## Not yet built
 
-- In-app messaging. Contact is by phone, WhatsApp or email, DoneDeal-style.
+- In-app messaging. Contact is by email; the site asks for no phone number.
 - Limits on visitors who are not signed in. Members are limited
   (`api/src/limits.ts`); put the API behind Railway's or a CDN's rate limiting
   for the rest.

@@ -83,11 +83,12 @@ test.describe("the landing page", () => {
     await page.goto("/?welcome");
     const lit = (row: number) =>
       page.locator(".ld-spot").nth(row).locator("svg.is-lit");
-    // Ours: 11 knots is one star, 15 knots is five.
+    // Ours: 11 knots is one star, 17 knots is five, less one for the wind
+    // blowing cross-offshore.
     await expect(page.locator('[data-scene="rate-from"]')).toHaveText("11");
-    await expect(lit(2)).toHaveCount(5);
+    await expect(lit(2)).toHaveCount(4);
     await expect(lit(4)).toHaveCount(1);
-    // Dragged to 17 knots, 15 knots is too light and has none.
+    // Dragged to 17 knots, 11 knots is too light and has none.
     const track = page.locator('[data-scene="rate-track"]');
     await track.scrollIntoViewIfNeeded();
     const box = (await track.boundingBox())!;
@@ -98,6 +99,40 @@ test.describe("the landing page", () => {
     await expect(page.locator('[data-scene="rate-from"]')).toHaveText("17");
     await expect(lit(2)).toHaveCount(0);
     await expect(lit(4)).toHaveCount(0);
+  });
+
+  test("the wind directions and the riding angle have a screen each", async ({
+    page,
+  }) => {
+    await page.goto("/?welcome");
+    const card = page.locator('[data-scene="rate"]');
+    await card.scrollIntoViewIfNeeded();
+    // The onshore dot, dragged in to three stars off: Strandhill's five
+    // stars at 20 knots are two.
+    await card.getByRole("button", { name: "Wind direction" }).click();
+    const lit = card.locator('[data-scene="rate-shores"] .ld-spot').nth(1);
+    await expect(lit.locator("svg.is-lit")).toHaveCount(5);
+    const drag = async (name: string, dot: number, up: number) => {
+      const handle = card.locator(`[data-scene="rate-${name}"] .ld-dot`);
+      await expect(handle.nth(dot)).toBeInViewport();
+      // Still, once the card has slid.
+      await handle.nth(dot).hover();
+      const box = (await handle.nth(dot).boundingBox())!;
+      const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+      const pic = (await card
+        .locator(`[data-scene="rate-${name}"] svg`)
+        .boundingBox())!;
+      await page.mouse.down();
+      await page.mouse.move(x, y - up * pic.width, { steps: 6 });
+      await page.mouse.up();
+    };
+    await drag("web", 6, 60 / 380);
+    await expect(lit.locator("svg.is-lit")).toHaveCount(2);
+    // The upwind edge, dragged up from straight across the wind.
+    await card.getByRole("button", { name: "Riding angle" }).click();
+    await expect(card.locator('[data-scene="rate-up"]')).toHaveText("0°");
+    await drag("angle", 0, 60 / 312);
+    await expect(card.locator('[data-scene="rate-up"]')).toHaveText("27°");
   });
 
   test("the community's features are shown, each in a picture", async ({

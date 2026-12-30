@@ -535,6 +535,7 @@
    dark like the rest of the pictures. A finger drags the handle, and so can
    the visitor. */
 .ld-rate {
+  min-width: 0;
   border-radius: 24px;
   background: var(--color-landing-night);
   color: var(--color-landing-night-ink);
@@ -543,14 +544,42 @@
   box-shadow: 0 40px 80px -40px
     color-mix(in srgb, var(--color-landing-shade) 80%, transparent);
 }
+/* The three screens, a tab for each, side by side in a strip that slides. */
+.ld-steps {
+  margin-bottom: 22px;
+  background: var(--color-landing-night-raised);
+}
+.ld-steps button {
+  min-height: 40px;
+  color: var(--color-landing-night-soft);
+}
+.ld-steps button:hover {
+  color: var(--color-landing-night-ink);
+}
+.ld-steps button[aria-pressed="true"] {
+  background: var(--color-landing-night-ink);
+  color: var(--color-landing-night);
+}
+.ld-screens {
+  overflow: hidden;
+}
+.ld-slide {
+  display: flex;
+  transition: transform 0.7s cubic-bezier(0.65, 0, 0.2, 1);
+}
+.ld-slide > div {
+  flex: 0 0 100%;
+  min-width: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ld-slide {
+    transition: none;
+  }
+}
 .ld-who {
   margin: 0 4px 18px;
   font-size: 1.05rem;
   font-weight: 600;
-}
-.ld-who span {
-  color: var(--color-landing-night-muted);
-  font-weight: 450;
 }
 /* The scale as Settings draws it (src/settings.css): the stars in the track,
    between two plain discs. */
@@ -659,6 +688,135 @@
 .ld-finger.is-on {
   opacity: 1;
   transform: none;
+}
+/* The two drawings, as Settings draws them (src/settings.css). */
+.ld-pic svg {
+  display: block;
+  width: 100%;
+  max-width: 400px;
+  margin-inline: auto;
+  touch-action: pan-y;
+  user-select: none;
+}
+.ld-pic.is-web svg {
+  border-radius: var(--radius-surface);
+}
+.ld-touch {
+  fill: color-mix(in srgb, var(--color-landing-card) 22%, transparent);
+  stroke: color-mix(in srgb, var(--color-landing-card) 70%, transparent);
+  stroke-width: 1.5;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+.ld-touch.is-on {
+  opacity: 1;
+}
+.ld-dot {
+  fill: var(--color-landing-night-ink);
+  stroke: var(--color-landing-night);
+  stroke-width: 3;
+  cursor: grab;
+}
+.ld-pic-word,
+.ld-web-name {
+  font-size: var(--text-caption);
+  font-weight: 500;
+  fill: var(--color-landing-night-muted);
+}
+.ld-pic-word.is-strong,
+.ld-web-name {
+  fill: var(--color-landing-night-ink);
+}
+.ld-web-name.is-unkind {
+  fill: var(--color-landing-pink-lit);
+}
+.ld-web-sea {
+  fill: var(--color-landing-sea);
+}
+.ld-web-land {
+  fill: var(--color-landing-night-raised);
+}
+.ld-web-beach {
+  stroke: var(--color-landing-night-ink);
+  stroke-width: 1.5;
+}
+.ld-web-rim {
+  fill: color-mix(in srgb, var(--color-landing-night) 55%, transparent);
+  stroke: var(--color-landing-night-ink);
+}
+.ld-web-ring,
+.ld-web-spoke {
+  fill: none;
+  stroke: color-mix(in srgb, var(--color-landing-night-ink) 20%, transparent);
+}
+.ld-web-arrow {
+  fill: none;
+  stroke: var(--color-landing-night-ink);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ld-web-arrow.is-unkind {
+  stroke: var(--color-landing-pink-lit);
+}
+.ld-web-shape {
+  fill: color-mix(in srgb, var(--color-landing-pink) 30%, transparent);
+  stroke: var(--color-landing-pink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.ld-web-never {
+  fill: var(--color-landing-night);
+  stroke: var(--color-landing-pink-lit);
+  stroke-width: 2;
+}
+.ld-up-face {
+  fill: var(--color-landing-night-raised);
+}
+.ld-up-hatch {
+  stroke: var(--color-landing-night-ink);
+  stroke-width: 0.8;
+  opacity: 0.45;
+}
+.ld-up-nogo {
+  fill: url("#ld-hatch");
+  stroke: var(--color-landing-night-ink);
+  stroke-dasharray: 3 3;
+}
+.ld-up-course {
+  fill: color-mix(
+    in srgb,
+    var(--color-landing-pink) 45%,
+    var(--color-landing-night)
+  );
+  stroke: var(--color-landing-pink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.ld-up-across {
+  stroke: var(--color-landing-night-ink);
+  stroke-opacity: 0.4;
+  stroke-dasharray: 1 3;
+}
+.ld-up-wind {
+  stroke: var(--color-landing-night-ink);
+  stroke-width: 2.5;
+}
+.ld-up-head {
+  fill: var(--color-landing-night-ink);
+}
+.ld-angles {
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+  margin-top: 18px;
+  color: var(--color-landing-night-soft);
+}
+.ld-angles b {
+  font-size: var(--text-title);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-landing-night-ink);
 }
 .ld-spots {
   margin-top: 22px;

@@ -84,7 +84,7 @@ function Watch() {
       className="ld-watch"
       viewBox="0 0 240 400"
       role="img"
-      aria-label="A round sports watch, recording: 42 minutes, 14.2 knots, 12 jibes and 8.4 kilometres."
+      aria-label="A round sports watch, recording: 42 minutes, 14.2 knots, 12 jibes, a top speed of 19.6 knots and 8.4 kilometres."
     >
       <defs>
         <linearGradient id="ld-watch-strap" x2="1" y2="0">

@@ -11,8 +11,9 @@
  *   2. Force 5: a laptop, where the site opens Kilcrea from the list and shows
  *      its webcam (landing/web/Simulator.tsx).
  *   3. The tide going out of Malahide estuary and coming in, on the tide map.
- *   4. The stars, rated again as a finger drags the lightest wind that the
- *      rider likes up, and then the strongest down.
+ *   4. The rider's settings, set by a finger one after the other: the wind
+ *      they like, the wind directions, and the angle that they can ride at
+ *      (landing/web/Rating.tsx).
  *   5. The community: events, activities and the leaderboards, those that are
  *      switched on (landing/web/Community.tsx).
  *   6. The AI page's own stage (ai/web/AiApp.tsx), loaded when it is near.
@@ -30,6 +31,7 @@ import {
 import { Force5 } from "../../ui";
 import { Community, SHOWS_COMMUNITY } from "./Community";
 import "./landing.css";
+import { Rating } from "./Rating";
 import { Simulator } from "./Simulator";
 import { startScenes } from "./scenes";
 import { markVisited } from "./visitor";
@@ -259,38 +261,7 @@ export default function LandingApp() {
                 </a>
               </div>
             </div>
-            <div
-              className="ld-rate ld-rise"
-              data-scene="rate"
-              role="img"
-              aria-label="The wind strength setting. As the lightest wind that the rider likes is dragged up from 11 knots, and the strongest down from 35, the stars on five spots change."
-            >
-              <p className="ld-who">
-                Saturday at 14:00{" "}
-                <span>
-                  for a rider who likes <b data-scene="rate-from">11</b> to{" "}
-                  <b data-scene="rate-to">35</b> knots
-                </span>
-              </p>
-              <div className="ld-track" data-scene="rate-track">
-                <div className="ld-bar">
-                  <div className="ld-band" data-scene="rate-band" />
-                </div>
-                <div className="ld-ticks" data-scene="rate-ticks" />
-                <div
-                  className="ld-knob"
-                  data-scene="rate-knob"
-                  data-name="Too light"
-                />
-                <div
-                  className="ld-knob"
-                  data-scene="rate-strong"
-                  data-name="Too strong"
-                />
-                <i className="ld-finger" data-scene="rate-finger" />
-              </div>
-              <div className="ld-spots" data-scene="rate-spots" />
-            </div>
+            <Rating />
           </div>
         </section>
 

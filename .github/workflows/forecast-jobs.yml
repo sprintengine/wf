@@ -116,8 +116,10 @@ jobs:
           jobs="node scripts/release/forecast-jobs.mjs"
           if [ "$ACTION" = update ]; then
             # wrangler prints the Worker's address, which stays out of a public log.
+            # Every container takes the new image at once: in a gradual rollout a job
+            # started straight after the update can still run the old one.
             $jobs update "$IMAGE" -- bash -o pipefail -c 'npm --prefix home-compute/cloud exec -- \
-              wrangler deploy -c home-compute/cloud/wrangler.core.jsonc 2>&1 | sed -E "s#[A-Za-z0-9.-]+\.workers\.dev#<worker>#g"'
+              wrangler deploy -c home-compute/cloud/wrangler.core.jsonc --containers-rollout immediate 2>&1 | sed -E "s#[A-Za-z0-9.-]+\.workers\.dev#<worker>#g"'
           fi
           if [ "$ACTION" = logs ]; then $jobs logs "$RUN"; exit; fi
           if [ "$ACTION" != status ] && [ -n "$RUN" ]; then $jobs run "$RUN"; fi

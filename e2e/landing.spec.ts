@@ -37,6 +37,7 @@ test.describe("the landing page", () => {
       "Find the best spots nearest to you.",
       "Choose the wind you like.",
       "See how deep the water is, at every hour of the tide.",
+      "See the water before you go.",
       "By the community, for the community.",
       "All of it is free.",
     ]);
@@ -61,7 +62,7 @@ test.describe("the landing page", () => {
     // Scrolled to its foot, so the pictures further down are asked for.
     await page.locator(".ld-foot").scrollIntoViewIfNeeded();
     const pictures = page.locator('.ld img[src^="/landing/"]');
-    await expect(pictures).toHaveCount(7);
+    await expect(pictures).toHaveCount(11);
     await expect
       .poll(() =>
         pictures.evaluateAll((imgs) =>

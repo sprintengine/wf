@@ -951,7 +951,7 @@
   }
   /* As tall as the activity beside it: the map's middle is kept. */
   .is-event:not(:only-child) .ld-tile-map {
-    flex: 1 1 460px;
+    flex: 1 1 562px;
     min-height: 0;
     object-fit: cover;
     object-position: 50% 0;

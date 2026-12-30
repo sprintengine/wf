@@ -81,6 +81,9 @@ test("a rider shares a session, everyone sees it, and its rider takes it down", 
   await page.goto(href!);
   await expect(card(page)).toContainText("aoife", SLOW);
   await expect(card(page)).toContainText("Near Dollymount, Sun 13 Sept");
+  await expect(card(page)).toContainText("On the water40min");
+  await expect(card(page)).toContainText("Top speed");
+  await expect(card(page)).toContainText("Average speed");
   await expect(card(page)).toContainText("24 hours left");
   await expect(
     card(page).getByRole("button", { name: /Take|Report/ }),
@@ -89,12 +92,19 @@ test("a rider shares a session, everyone sees it, and its rider takes it down", 
   await expect(card(page)).toHaveCount(0);
   await expect(page).not.toHaveURL(/session=/);
 
-  // Its line is still there to press, until sessions are switched off.
+  // Its rider's avatar is still there to press, until sessions are switched off.
   const mark = page.getByRole("button", { name: /^aoife’s session near/ });
   await mark.press("Enter");
   await expect(card(page)).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(card(page)).toHaveCount(0);
+  // On the home page's map too, the whole coast in view.
+  await page.goto("/");
+  await expect(mark).toBeVisible(SLOW);
+  await mark.click();
+  await expect(card(page)).toContainText("Near Dollymount");
+  await page.goto(href!);
+  await card(page).getByRole("button", { name: "Close" }).click(SLOW);
   await page.getByRole("button", { name: "On the map" }).click();
   await page.getByRole("switch", { name: "Sessions" }).click();
   await expect(mark).toHaveCount(0);

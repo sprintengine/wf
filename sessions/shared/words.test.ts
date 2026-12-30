@@ -1,5 +1,11 @@
 import { expect, it } from "vitest";
-import { sessionDay, sessionFigures, timeLeft } from "./words";
+import {
+  allFigures,
+  bandSpeeds,
+  sessionDay,
+  sessionFigures,
+  timeLeft,
+} from "./words";
 
 it("says how long is left, in whole hours and then minutes", () => {
   const now = Date.parse("2026-12-30T12:00:00Z");
@@ -16,6 +22,13 @@ it("writes a session's day and figures", () => {
   expect(sessionDay("2026-12-29")).toBe("Tue 29 Dec");
   expect(sessionFigures({ km: 14.25, minutes: 83, topKnots: null })).toEqual([
     ["Distance", "14.3", "km"],
-    ["Time", "1 h 23", "min"],
+    ["On the water", "1 h 23", "min"],
   ]);
+});
+
+it("adds the average speed for the map, and names each colour's speeds", () => {
+  const figures = allFigures({ km: 18.52, minutes: 60, topKnots: 21 });
+  expect(figures.at(-1)).toEqual(["Average speed", "10.0", "kn"]);
+  expect(allFigures({ km: 0, minutes: 0, topKnots: null })).toHaveLength(2);
+  expect(bandSpeeds(21)).toEqual(["0–7", "7–14", "14–21 kn"]);
 });

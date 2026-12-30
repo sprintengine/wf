@@ -7,7 +7,7 @@
 import { Suspense, lazy, useMemo, useState } from "react";
 import { CHART_HREF } from "../../../force5/src/siteNav";
 import type { SharedSession } from "../../../sessions/shared/types";
-import { sessionFigures } from "../../../sessions/shared/words";
+import { bandSpeeds, sessionFigures } from "../../../sessions/shared/words";
 import { useAccount } from "../../../shared/web/account";
 import { FEATURES } from "../../../shared/web/features";
 import { signedInHint } from "../../../shared/web/riderSync";
@@ -67,14 +67,11 @@ const day = new Intl.DateTimeFormat("en-IE", {
 });
 
 /** The key to the line: each colour, and the speeds it is drawn at. */
+const COLOURS = ["bg-ink-muted", "bg-ink", "bg-chart-magenta"];
 const bands = (top: number) =>
-  ["bg-ink-muted", "bg-ink", "bg-chart-magenta"].map((colour, i) => {
-    const edge = (n: number) => Math.round((top * n) / SPEED_BANDS);
-    return [
-      colour,
-      `${edge(i)}–${edge(i + 1)}${i === SPEED_BANDS - 1 ? " kn" : ""}`,
-    ] as const;
-  });
+  bandSpeeds(top, SPEED_BANDS).map(
+    (speeds, i) => [COLOURS[i], speeds] as const,
+  );
 
 export default function TrackPage() {
   useExactTitle(TRACK_TITLE);

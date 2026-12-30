@@ -14,11 +14,37 @@ export const sessionFigures = ({
 }: Pick<SessionInput, "km" | "minutes" | "topKnots">) =>
   [
     ["Distance", km.toFixed(1), "km"],
-    ["Time", length(minutes), "min"],
+    ["On the water", length(minutes), "min"],
     ...(topKnots === null
       ? []
       : [["Top speed", topKnots.toFixed(1), "kn"] as const]),
   ] as const;
+
+const KM_IN_A_MILE = 1.852;
+
+/** Those, and the average: what the card on the map says. */
+export const allFigures = (session: Parameters<typeof sessionFigures>[0]) => {
+  const { km, minutes } = session;
+  return [
+    ...sessionFigures(session),
+    ...(minutes > 0
+      ? [
+          [
+            "Average speed",
+            (km / KM_IN_A_MILE / (minutes / 60)).toFixed(1),
+            "kn",
+          ] as const,
+        ]
+      : []),
+  ];
+};
+
+/** The speeds each of a track's colours stands for, slowest first: "0–7". */
+export const bandSpeeds = (topKnots: number, bands = 3) =>
+  Array.from({ length: bands }, (_, i) => {
+    const edge = (n: number) => Math.round((topKnots * n) / bands);
+    return `${edge(i)}–${edge(i + 1)}${i === bands - 1 ? " kn" : ""}`;
+  });
 
 const dayWords = new Intl.DateTimeFormat("en-IE", {
   weekday: "short",

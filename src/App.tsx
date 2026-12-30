@@ -3812,7 +3812,7 @@ export default function App() {
                     on: layers.sessions,
                     press: () =>
                       chooseLayers({ ...layers, sessions: !layers.sessions }),
-                    note: "Where riders went in the last 24 hours, when you zoom in",
+                    note: "Riders who shared one in the last 24 hours",
                   },
                 ]
               : []

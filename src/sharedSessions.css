@@ -1,27 +1,66 @@
-/* The sessions riders have shared (src/SharedSessions.tsx): the button over
-   each line, which is not drawn, and the card of the one pressed. */
+/* The sessions riders have shared (src/SharedSessions.tsx): each rider's
+   avatar on the map, and the card of the one pressed. */
+/* A spot's light is often right under it, so the avatar stands over the place
+   on a short stem and in front. */
+.map-canvas .session-mark.maplibregl-marker {
+  z-index: 4;
+}
+.map-canvas .session-mark.maplibregl-marker[aria-pressed="true"],
+.map-canvas .session-mark.maplibregl-marker:focus-visible {
+  z-index: 5;
+}
 .session-mark {
-  width: 32px;
-  height: 32px;
-  padding: 0;
+  display: block;
+  padding: 0 0 14px;
   border: 0;
-  border-radius: var(--radius-pill);
   background: transparent;
   cursor: pointer;
 }
-/* Under the spots, whose lights stand at 3 (src/map.css). */
-.map-canvas .session-mark.maplibregl-marker {
-  z-index: 1;
+/* The stem. */
+.session-mark::before {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  height: 14px;
+  margin-left: -1px;
+  background: var(--color-ink);
 }
-@media (pointer: coarse) {
-  .session-mark {
-    width: 44px;
-    height: 44px;
-  }
+.session-mark > :first-child {
+  box-shadow:
+    0 0 0 2px var(--color-ground),
+    var(--shadow-float);
+}
+.session-mark[aria-pressed="true"] > :first-child {
+  box-shadow:
+    0 0 0 2px var(--color-ground),
+    0 0 0 4px var(--color-ink);
 }
 .session-mark:focus-visible {
   outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
+  outline-offset: 4px;
+  border-radius: var(--radius-pill);
+}
+.session-count {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  min-width: 18px;
+  box-sizing: border-box;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+  color: var(--color-ground);
+  font: 600 var(--text-label) / 18px var(--font-body);
+  text-align: center;
+}
+@media (pointer: coarse) {
+  .session-mark::after {
+    content: "";
+    position: absolute;
+    inset: -4px -4px 0;
+  }
 }
 .session-card {
   position: absolute;
@@ -57,9 +96,14 @@
   font: 400 var(--text-body) / 1.35 var(--font-body);
   color: var(--color-ink-2);
 }
+.session-who {
+  flex: 1;
+  min-width: 0;
+}
 .session-figures {
-  display: flex;
-  gap: 24px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 24px;
   margin: 0;
 }
 .session-figures dt {
@@ -68,4 +112,30 @@
 }
 .session-figures dd {
   margin: 0;
+}
+/* The route's colours (force5/src/trackLayers.ts), slowest first. */
+.session-key {
+  display: flex;
+  gap: 16px;
+  margin: 0;
+  font: 400 var(--text-body) / 1.35 var(--font-body);
+  color: var(--color-ink-2);
+}
+.session-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.session-key span::before {
+  content: "";
+  width: 16px;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--color-ink-muted);
+}
+.session-key span:nth-child(2)::before {
+  background: var(--color-ink);
+}
+.session-key span:nth-child(3)::before {
+  background: var(--color-chart-magenta);
 }

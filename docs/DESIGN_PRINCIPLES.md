@@ -2393,11 +2393,15 @@ Graph.
   read is a step lighter, not solid ink, and one outline is round the days the
   graph shows or the table holds.
 
-**2026-12-30 — A shared session is its line, and nothing else.** A rider can
-put a session on the map for 24 hours. It has no mark of its own: a thin line
-in the map's ink, drawn once the map is zoomed in to a coast, under the spots.
-Pressed, it takes the colours of its speeds and a card says whose it is.
+**2026-12-30 — A shared session is its rider's avatar.** The owner: "it should
+be like an avatar and you can click on it and it'll show you what they did". A
+rider can put a session on the map for 24 hours. Their avatar stands over where
+they rode, at every zoom. Pressed, the map goes to the route, drawn in its
+speeds, and a card says how long they were on the water, how far they went and
+how fast. No route is drawn until its avatar is pressed.
 
+- **Riders at one beach are one avatar with a count** from far out. Pressed, the
+  map goes in to them, and there they stand in a row.
 - **The start and the finish are always cut off.** The least is 200 m, and the
   rider can choose more. They see exactly the line everyone will see before
   they share it.

@@ -17,9 +17,9 @@ import {
   useState,
   type CSSProperties,
   type KeyboardEvent,
-  type ReactNode,
 } from "react";
 import { Slider } from "../ui/Slider";
+import { DaySteps } from "./finder/DaySteps";
 import { scrubMarks, shareOf } from "./dayScrub";
 import { nearestIndex } from "./stripHours";
 import { clock } from "./strip";
@@ -33,6 +33,7 @@ function DayScrub({
   onPick,
   valueText,
   days,
+  onDay,
 }: {
   /** The day's hours the forecast has, in order. */
   hours: readonly number[];
@@ -42,8 +43,9 @@ function DayScrub({
   onPick: (time: number) => void;
   /** An hour as a screen reader says it: "Today 13:00". */
   valueText: (time: number) => string;
-  /** The day and its steps, over the hours, where no list beside says them. */
-  days?: ReactNode;
+  /** The days to step through and the one shown, over the hours, where no list beside says them. */
+  days?: { dates: readonly string[]; day: string } | null;
+  onDay: (date: string) => void;
 }) {
   /** Where the finger has the thumb, between hours; null at rest. */
   const [held, setHeld] = useState<number | null>(null);
@@ -96,7 +98,11 @@ function DayScrub({
 
   return (
     <div className="day-scrub" data-day-scrub>
-      {days && <div className="ds-days">{days}</div>}
+      {days && (
+        <div className="ds-days">
+          <DaySteps dates={days.dates} day={days.day} now={now} onDay={onDay} />
+        </div>
+      )}
       <div className="ds-hours">
         <i className="ds-track" aria-hidden="true" />
         {now >= first && now <= last && (

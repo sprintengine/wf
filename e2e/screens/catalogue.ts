@@ -1006,7 +1006,7 @@ const RIDERS: Screen[] = [
     title: "An event on the map, and adding one",
     as: AOIFE,
     async visit({ page, world, snap }) {
-      await page.goto(`/?map&event=${world.event}`);
+      await page.goto(`/?event=${world.event}`);
       await expect(page.locator("[data-event-card]")).toBeVisible(SLOW);
       await snap("card");
       await page
@@ -1107,7 +1107,7 @@ const RIDERS: Screen[] = [
     as: CIAN,
     clock: "wall",
     async visit({ page, world, snap }) {
-      await page.goto(`/?map&session=${world.shared}`);
+      await page.goto(`/?session=${world.shared}`);
       await expect(page.locator("[data-session-card]")).toBeVisible(SLOW);
       await snap("card");
     },

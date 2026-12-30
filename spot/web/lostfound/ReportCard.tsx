@@ -1,7 +1,7 @@
 /** One report as a card: what it is, where and when, and what can be done about it. */
 import { Flag, Trash2 } from "lucide-react";
 import type { ReactNode } from "react";
-import { ITEM_NAMES, type Report } from "../../../lostfound/shared/types";
+import { reportTitle, type Report } from "../../../lostfound/shared/types";
 import { lostFoundHref } from "../../../force5/src/siteNav";
 import { Button, Card, Heading, Tag } from "../../../ui";
 import { tv } from "../../../ui/tv";
@@ -23,14 +23,6 @@ const styles = tv({
 });
 
 export type Act = "answer" | "flag" | "takeDown" | "keep";
-
-/** "Wing found", "Keys lost". */
-export const reportTitle = ({ item, kind }: Pick<Report, "item" | "kind">) =>
-  item === "other"
-    ? kind === "lost"
-      ? "Something lost"
-      : "Something found"
-    : `${ITEM_NAMES[item]} ${kind}`;
 
 export function ReportCard({
   report,

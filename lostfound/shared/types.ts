@@ -109,3 +109,11 @@ export interface ReportInput {
   details: string;
   photoKey: string | null;
 }
+
+/** "Wing found", "Keys lost". */
+export const reportTitle = ({ item, kind }: Pick<Report, "item" | "kind">) =>
+  item === "other"
+    ? kind === "lost"
+      ? "Something lost"
+      : "Something found"
+    : `${ITEM_NAMES[item]} ${kind}`;

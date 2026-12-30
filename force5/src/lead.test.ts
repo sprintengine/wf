@@ -7,6 +7,7 @@ import {
   mapModelOf,
   FALLBACK_MODEL,
   STARS_MODELS,
+  choiceName,
   chosenModel,
   handovers,
   isDefaultChoice,
@@ -59,6 +60,15 @@ describe("the one model the stars come from", () => {
       handovers(["harmonie", "harmonie", null, "ecmwf", "ecmwf", null]),
     ).toEqual([{ at: 3, from: "harmonie", to: "ecmwf" }]);
     expect(handovers(["gfs", "gfs"])).toEqual([]);
+  });
+});
+
+describe("Force 5", () => {
+  it("is what the default is called where a rider picks it, and no model's name", () => {
+    expect(choiceName(chosenModel(undefined))).toBe("Force 5");
+    expect(modelName("harmonie")).toBe("HARMONIE");
+    expect(choiceName("gfs")).toBe("GFS");
+    expect(choiceName(BLEND_MODEL)).toBe("Blend");
   });
 });
 

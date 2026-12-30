@@ -1,11 +1,11 @@
 /**
  * A place on the spot finder: its picture from above, small and square, with
- * the ride rose on it; beside it the name, the county, its best stars on the
- * day shown and the hours that have them, with the heart a rider keeps it by.
- * Under them the day's light as a graph, an hour a column: the wind in its own
- * colour with the gusts behind it, and the hour's stars (`WindGraph`); and a
- * line of words for the waves, the tide's next turn and the weather at the
- * hour shown.
+ * the ride rose on it and no words over it, so the place can be seen; beside
+ * it the name, the county and how far it is, its best stars on the day shown
+ * and the hours that have them, with the heart a rider keeps it by. Under them
+ * the day's light as a graph, an hour a column: the wind in its own colour
+ * with the gusts behind it, and the hour's stars (`WindGraph`); and a line of
+ * words for the waves, the tide's next turn and the weather at the hour shown.
  *
  * Pressing the card, its picture too, opens the place's own page (the
  * owner's ruling of 2026-11-02: the chart is a button away in the top bar);
@@ -41,7 +41,6 @@ import { Button } from "../../ui/Button";
 import { Pressable } from "../../ui/Pressable";
 import { Skeleton } from "../../ui/Skeleton";
 import { StarGlyphs } from "../../ui/StarGlyphs";
-import { Tag } from "../../ui/Tag";
 import { tv } from "../../ui/tv";
 import { SpotPicture } from "../../shared/web/SpotPicture";
 import type { PlaceHour } from "../ratings";
@@ -67,14 +66,13 @@ export const cardStyles = tv({
     ],
     pictureBox: "relative block w-full self-start",
     picture: "aspect-square rounded-control",
-    at: "pointer-events-none absolute right-1 bottom-1 px-1.5 py-0 text-eyebrow font-semibold",
-    km: "pointer-events-none absolute top-1 left-1 px-1.5 py-0 text-eyebrow font-semibold",
     head: "flex min-w-0 items-start gap-2",
     names: "flex min-w-0 flex-1 flex-col gap-0.5",
     name: "m-0 min-w-0 font-body text-lead leading-tight font-semibold wrap-break-word text-ink",
     nameLink:
       "rounded-control text-ink no-underline not-disabled:hover:text-chart-magenta",
     meta: "font-body text-body text-ink-muted",
+    km: "whitespace-nowrap tabular-nums",
     // The day's best stars, and the hours that have them.
     best: "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 font-body text-body text-ink-muted",
     bestHours: "font-semibold whitespace-nowrap text-ink tabular-nums",
@@ -214,15 +212,15 @@ export function SpotCard(props: SpotCardProps) {
   const s = cardStyles();
   const href = spotHref(spot.id);
   const good = day && row ? goodHours(day, row, props.now) : null;
-  const where = [spot.county ? `Co. ${spot.county}` : null]
-    .filter(Boolean)
-    .join(" · ");
+  const far = km === null ? null : km < 0.5 ? "<1 km" : `${Math.round(km)} km`;
   return (
     <article
       className={s.card()}
       data-spot-card={spot.id}
       data-best={best?.stars}
       data-best-day={best?.day ?? undefined}
+      data-picked-hour={picked === null ? undefined : clock(shown)}
+      data-rose-hour={picked === null && isToday ? undefined : clock(shown)}
       aria-label={spot.name}
       onClick={(event) => {
         if ((event.target as Element).closest("button, a, [data-bar]")) return;
@@ -236,23 +234,7 @@ export function SpotCard(props: SpotCardProps) {
           rider={rider}
           units={units}
           className={s.picture()}
-        >
-          {km !== null && (
-            <Tag tone="glass" className={s.km()} data-km>
-              {km < 0.5 ? "<1 km" : `${Math.round(km)} km`}
-            </Tag>
-          )}
-          {(picked !== null || !isToday) && (
-            <Tag
-              tone="glass"
-              className={s.at()}
-              data-picked-hour={picked !== null || undefined}
-              data-rose-hour
-            >
-              {clock(shown)}
-            </Tag>
-          )}
-        </SpotPicture>
+        />
       </div>
       <div className={s.head()}>
         <div className={s.names()}>
@@ -261,7 +243,17 @@ export function SpotCard(props: SpotCardProps) {
               {spot.name}
             </a>
           </h3>
-          {where && <span className={s.meta()}>{where}</span>}
+          {(spot.county || far) && (
+            <span className={s.meta()}>
+              {spot.county && `Co. ${spot.county}`}
+              {spot.county && far && " · "}
+              {far && (
+                <span className={s.km()} data-km>
+                  {far}
+                </span>
+              )}
+            </span>
+          )}
           {day && row && (
             <span className={s.best()} data-card-best>
               {good ? (

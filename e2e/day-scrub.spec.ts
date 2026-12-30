@@ -53,7 +53,10 @@ test("beside the list a drag of the thumb moves the hour as it passes, and it co
   await page.mouse.up();
   const hour = (await thumb(page).textContent())!;
   await expect(track(page)).toHaveAttribute("aria-valuetext", `Today ${hour}`);
-  await expect(page.locator("[data-picked-hour]").first()).toHaveText(hour);
+  await expect(page.locator("[data-picked-hour]").first()).toHaveAttribute(
+    "data-picked-hour",
+    hour,
+  );
   // At rest it stands over that hour's own figure.
   const mark = (await picker(page).locator(".ds-mark.is-on").boundingBox())!;
   await expect

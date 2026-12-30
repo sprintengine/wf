@@ -4,7 +4,7 @@
  * a spot (community/web/components/SpotCard.tsx). The spot page's own large
  * one is spot/web/report/PhotoLoupe.tsx.
  */
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { faintRose, loupeRose, roseScale } from "../../force5/src/focus";
 import type { Rider } from "../../force5/src/stars";
 import type { Units } from "../../force5/src/units";
@@ -68,14 +68,12 @@ export function SpotPicture({
   rider,
   units,
   className,
-  children,
 }: {
   spot: PicturedSpot;
   hour: PicturedHour | null;
   rider: Rider;
   units: Units;
   className?: string;
-  children?: ReactNode;
 }) {
   const s = styles();
   const pictures = useSpotPictures();
@@ -136,7 +134,6 @@ export function SpotPicture({
           className="pointer-events-none"
         />
       )}
-      {children}
     </div>
   );
 }

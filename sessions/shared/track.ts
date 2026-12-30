@@ -1,10 +1,10 @@
 /**
- * A session's track: the points of a GPX file, and the figures that the page
- * draws from them. It works on the device alone: nothing here sends a rider's
- * track anywhere.
+ * A session's track: its points, from a GPX file or a watch, and the figures
+ * that they come to. The page works them out for a file, on the rider's device;
+ * the API does for a watch (sessions/api/watches.ts).
  */
-import { KNOTS } from "../../../force5/src/units";
-import { jibesIn } from "./jibes";
+import { KNOTS } from "../../force5/src/units.js";
+import { jibesIn } from "./jibes.js";
 
 export interface TrackPoint {
   lat: number;
@@ -66,36 +66,6 @@ export function withoutBadFixes(points: readonly TrackPoint[]): TrackPoint[] {
     kept.push(point);
   });
   return kept;
-}
-
-/**
- * What the file says was done, in its own word ("wind_surfing", "cycling"),
- * or null where it does not say.
- */
-export const gpxSport = (text: string): string | null =>
-  /<type>\s*([^<]*?)\s*<\/type>/.exec(text)?.[1].toLowerCase() || null;
-
-/** A ride on land, opened by mistake: it would top every leaderboard. */
-export const onLand = (sport: string | null) =>
-  sport !== null &&
-  /cycl|bik|run|walk|hik|driv|motor|ski|snow|skat/.test(sport) &&
-  !/water|foil|surf|sail|wing|kite/.test(sport);
-
-/** The timed points of a GPX file, in order; none where it is not one. */
-export function readGpx(text: string): TrackPoint[] {
-  const file = new DOMParser().parseFromString(text, "application/xml");
-  return [...file.getElementsByTagNameNS("*", "trkpt")]
-    .flatMap((el): TrackPoint[] => {
-      const lat = parseFloat(el.getAttribute("lat") ?? "");
-      const lon = parseFloat(el.getAttribute("lon") ?? "");
-      const time = Date.parse(
-        el.getElementsByTagNameNS("*", "time")[0]?.textContent?.trim() ?? "",
-      );
-      return Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && time
-        ? [{ lat, lon, time }]
-        : [];
-    })
-    .sort((a, b) => a.time - b.time);
 }
 
 /** The track as unbroken runs of at least two points. */

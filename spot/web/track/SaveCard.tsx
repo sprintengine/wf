@@ -1,10 +1,11 @@
 /**
  * Saving the session: how much of its ends is left out, who else may see it,
  * and the name it goes under; then, once it is saved, the way to it. The chart
- * over it draws the very line that will be sent (share.ts).
+ * over it draws the very line that will be sent (sessions/shared/cut.ts).
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { DASHBOARD_HREF, sharedSessionHref } from "../../../force5/src/siteNav";
+import { HIDES, type Hide, type Recording } from "../../../sessions/shared/cut";
 import type { SavedSession } from "../../../sessions/shared/types";
 import type { SiteAuth } from "../../../shared/web/auth";
 import { request, said } from "../../../shared/web/http";
@@ -13,7 +14,6 @@ import type { User } from "../../../site/shared/types";
 import { Button, Card, Checkbox, Heading, Segmented } from "../../../ui";
 import { tv } from "../../../ui/tv";
 import { NameDialog } from "../comments/NameDialog";
-import { HIDES, type Hide, type Recording } from "./share";
 
 const styles = tv({
   slots: {

@@ -41,6 +41,7 @@ import { dublinDate } from "../spot";
 import { MonthBars } from "./MonthBars";
 import { SessionDialog } from "./SessionDialog";
 import { Trophy } from "./Trophy";
+import { WatchDialog } from "./WatchDialog";
 import { lastMonths, totalsOf } from "./totals";
 import { useLoaded, type Reader } from "./useSessions";
 
@@ -135,9 +136,12 @@ export function RiderPage({
           as="h1"
           title="Your sessions will be here"
           actions={
-            <Button variant="primary" href={TRACK_HREF}>
-              Add a session
-            </Button>
+            <>
+              <Button variant="primary" href={TRACK_HREF}>
+                Add a session
+              </Button>
+              <LinkWatch api={api} />
+            </>
           }
         >
           Record your next session on your watch, then add it here to see your
@@ -199,6 +203,7 @@ function Sessions({
               <Button variant="primary" href={TRACK_HREF}>
                 Add a session
               </Button>
+              <LinkWatch api={reader.api} />
               {published && (
                 <Button href={riderHref(rider.handle)}>What others see</Button>
               )}
@@ -283,6 +288,16 @@ function Sessions({
         />
       )}
     </main>
+  );
+}
+
+function LinkWatch({ api }: { api: Reader["api"] }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Link your watch</Button>
+      {open && <WatchDialog api={api} onClose={() => setOpen(false)} />}
+    </>
   );
 }
 

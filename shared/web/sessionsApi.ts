@@ -3,6 +3,7 @@
  * the riders' pages keep and publish, the map shows.
  */
 import type {
+  LinkedWatch,
   Leaderboards,
   Period,
   RiderSessions,
@@ -35,6 +36,9 @@ export function sessionsApi(getToken: () => Promise<string | null>) {
     change: (id: string, change: SessionChange) =>
       ask<SavedSession>("PUT", `/${id}`, change),
     remove: (id: string) => ask<void>("DELETE", `/${id}`),
+    watches: () => ask<LinkedWatch[]>("GET", "/watches"),
+    linkWatch: (code: string) => ask<void>("POST", "/watches/link", { code }),
+    unlinkWatch: (id: string) => ask<void>("DELETE", `/watches/${id}`),
     flag: (id: string) => ask<void>("POST", `/${id}/flag`),
   };
 }

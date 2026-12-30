@@ -206,6 +206,7 @@ needs nobody's computer: *Actions → Forecast jobs → Run workflow*
 | `status` | Lists every job: where it runs, its image, and how its last run ended, with the error. Changes nothing. |
 | `update` | Moves every job to the newest release's image, or the release named, then starts the jobs named in `run`. |
 | `run` | Starts the jobs named in `run` now, for example `icon-eu,water-quality`. |
+| `logs` | Prints the end of the last run's output for the jobs named in `run`, with every secret taken out. Changes nothing. |
 
 **What an update does** (`scripts/release/forecast-jobs.mjs`). Cloudflare cannot
 pull from ghcr.io, so it first copies the image into Cloudflare's registry. A run

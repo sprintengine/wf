@@ -241,6 +241,20 @@ function contract(name: string, make: () => Promise<Backend>) {
         { since: longAgo, most: 3 },
       );
       expect(await backend.sessions.onMap(longAgo, 9)).toHaveLength(1);
+      const linkedAt = new Date("2026-10-18T12:00:00Z");
+      const code = newId();
+      await backend.sessions.addWatch(
+        {
+          id: newId(),
+          secretHash: code,
+          code,
+          codeUntil: new Date("2026-10-18T12:15:00Z"),
+        },
+        linkedAt,
+      );
+      expect(
+        await backend.sessions.linkWatch(code, "dev_aoife", linkedAt),
+      ).toBe(true);
       const eventKey = `events/dev_aoife/${newId()}.jpg`;
       await backend.events.add({
         id: newId(),
@@ -282,6 +296,7 @@ function contract(name: string, make: () => Promise<Backend>) {
         }),
       ).toEqual([]);
       expect(await backend.sessions.onMap(longAgo, 9)).toEqual([]);
+      expect(await backend.sessions.watch(code)).toBeNull();
       expect((await call("GET", "/community/members/aoife-k")).status).toBe(
         404,
       );

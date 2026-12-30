@@ -419,6 +419,13 @@ function Accounts() {
             out. The file from your watch is never sent.
           </P>
           <P>
+            If you link a Garmin watch, our app on it sends us each ride you
+            save, with its full route and its times. Our server keeps the same
+            things as above, cuts off the start and the finish in the same way,
+            and then forgets the rest. We also keep that the watch is linked,
+            and since when, until you unlink it or delete your account.
+          </P>
+          <P>
             Only you can see a session you save, until you say otherwise. If you
             publish it, every signed-in member can see it on your profile with
             your nickname, and it counts on the leaderboards. If you show it on

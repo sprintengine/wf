@@ -541,8 +541,8 @@ describe("S4: on a phone", () => {
 
   it("the tag pills are one line that scrolls", () => {
     const base = tagPillsStyles().base();
-    expect(base).toContain("max-rail:flex-nowrap");
-    expect(base).toContain("max-rail:overflow-x-auto");
+    expect(base).toContain("max-wide:flex-nowrap");
+    expect(base).toContain("max-wide:overflow-x-auto");
     expect(tagPillsStyles().item()).toContain("shrink-0");
   });
 

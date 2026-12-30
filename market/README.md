@@ -212,6 +212,16 @@ ledger `comments_migrations`). The page shows them when the site was built with
 member whose `users.role` is `staff` can delete any comment, and sees which
 have been reported, and on which spots, above the comments on every spot page.
 
+With `FEATURE_LOST_FOUND=1` it serves lost and found under `/api/lost-found`
+([`lostfound/api/router.ts`](../lostfound/api/router.ts) lists the routes), in
+tables of its own (`lost_found_reports`, `lost_found_answers`,
+`lost_found_flags`, ledger `lostfound_migrations`). The page is
+`/lost-and-found`, in a site built with `VITE_FEATURE_LOST_FOUND=1`. Its photos
+go under `lost-found/`, so the bucket key needs that prefix too. An address
+somebody gives is sent only to the one person they agreed to share it with, and
+a report is deleted, with the answers to it, when it is taken down or after 180
+days.
+
 Photo flow: the browser resizes, calls `POST /uploads`, `PUT`s the bytes to
 the returned URL, then includes `{ key, width, height }` in the listing. The
 API only accepts keys it issued to that user (`market/<userId>/…`). Photos

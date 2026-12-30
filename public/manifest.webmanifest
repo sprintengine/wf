@@ -1,10 +1,11 @@
 {
+  "id": "/",
   "name": "wingfoil.ie",
   "short_name": "wingfoil.ie",
   "description": "Wind and wave forecasts for every wing foil spot in Ireland.",
   "start_url": "/",
   "scope": "/",
-  "display": "browser",
+  "display": "standalone",
   "background_color": "#0c0c0e",
   "theme_color": "#0c0c0e",
   "icons": [

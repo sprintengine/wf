@@ -467,6 +467,8 @@ describe("ui/theme.css: the values", () => {
     );
     expect(manifest.theme_color).toBe(meta?.[1]);
     expect(manifest.background_color).toBe(meta?.[1]);
+    // Added to a home screen, the site opens in a window of its own.
+    expect(manifest.display).toBe("standalone");
   });
 
   it.each(Object.entries(TYPE))(

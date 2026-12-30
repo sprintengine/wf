@@ -24,7 +24,7 @@ export default function EventsMenu({
     ? "Events"
     : FEATURES.lostFound
       ? "Lost and found"
-      : "Sessions";
+      : "Activities";
   return (
     <div
       className={
@@ -64,7 +64,7 @@ export default function EventsMenu({
             {FEATURES.sessions && (
               <SwitchRow
                 className="events-switch"
-                title="Sessions"
+                title="Activities"
                 checked={shown.sessions}
                 onChange={(sessions) => changeMapEvents({ sessions })}
               />

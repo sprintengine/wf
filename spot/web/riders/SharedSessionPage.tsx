@@ -1,5 +1,5 @@
 /**
- * The page of a session that is on the map, at /session/<id>, for everyone
+ * The page of a session that is on the map, at /activity/<id>, for everyone
  * while it is there: its route, how long its rider was out, how far they went
  * and how fast. Pressed on the Spot Finder's map it opens over it, and the way
  * back is the map as it was (src/PagesOverMap.tsx).
@@ -67,7 +67,7 @@ export default function SharedSessionPage() {
   const [busy, setBusy] = useState(false);
   const [asking, setAsking] = useState(false);
   const [reported, setReported] = useState(false);
-  useExactTitle(session ? forecastTitle(`${session.name}’s session`) : null);
+  useExactTitle(session ? forecastTitle(`${session.name}’s activity`) : null);
 
   const turns = useRef(0);
   const load = useCallback(async () => {
@@ -114,10 +114,10 @@ export default function SharedSessionPage() {
           <Empty
             as="h1"
             wide
-            title="That session is off the map"
+            title="That activity is off the map"
             actions={<Button href={FINDER_HREF}>Back to the map</Button>}
           >
-            Sessions are on the map for 24 hours.
+            Activities are on the map for 24 hours.
           </Empty>
         </main>
       ) : (
@@ -135,7 +135,7 @@ export default function SharedSessionPage() {
           </div>
           {session ? (
             <>
-              <Heading level="page">{session.name}’s session</Heading>
+              <Heading level="page">{session.name}’s activity</Heading>
               <p className={s.line()}>
                 {session.spotId && session.spotName && (
                   <>
@@ -152,7 +152,7 @@ export default function SharedSessionPage() {
               {session.rider && (
                 <div>
                   <Link href={riderHref(session.rider)}>
-                    See more of {session.name}’s sessions
+                    See more of {session.name}’s activities
                   </Link>
                 </div>
               )}
@@ -207,8 +207,8 @@ export default function SharedSessionPage() {
               open={asking}
               title={
                 session.mine
-                  ? "Take this session off the map?"
-                  : "Delete this session?"
+                  ? "Take this activity off the map?"
+                  : "Delete this activity?"
               }
               confirmLabel={session.mine ? "Take it off" : "Delete"}
               busy={busy}
@@ -224,8 +224,8 @@ export default function SharedSessionPage() {
               onCancel={() => setAsking(false)}
             >
               {session.mine
-                ? "It stays in your sessions."
-                : "It goes from the map, the rider’s own sessions and the leaderboards."}
+                ? "It stays in your activities."
+                : "It goes from the map, the rider’s own activities and the leaderboards."}
             </ConfirmDialog>
           )}
         </main>

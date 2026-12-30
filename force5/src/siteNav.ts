@@ -43,7 +43,7 @@ export const SITE_SECTIONS: readonly SiteSection[] = [
   { id: "market", href: "/market", label: "Marketplace" },
   { id: "community", href: "/community", label: "Community" },
   { id: "lost-found", href: "/lost-and-found", label: "Lost and found" },
-  { id: "sessions", href: "/dashboard", label: "Your sessions" },
+  { id: "sessions", href: "/dashboard", label: "Your activities" },
   { id: "leaderboards", href: "/leaderboards", label: "Leaderboards" },
   { id: "ai", href: "/ai", label: "Use with AI" },
 ];
@@ -190,14 +190,14 @@ export const riderFromPath = (pathname: string): string | null =>
 export const TRACK_HREF = "/track";
 const TRACK_PATH = /^\/track(\/|$)/;
 
-/** The page of a session that is on the map, `/session/<id>`: a bundle of its own. */
-const SESSION_PATH = /^\/session(\/|$)/;
+/** The page of a session that is on the map, `/activity/<id>`: a bundle of its own. */
+const SESSION_PATH = /^\/activity(\/|$)/;
 export const isSharedSessionPath = (pathname: string) =>
   SESSION_PATH.test(pathname);
 export const sharedSessionHref = (id: string) =>
-  `/session/${encodeURIComponent(id)}`;
+  `/activity/${encodeURIComponent(id)}`;
 export const sharedSessionFromPath = (pathname: string): string | null =>
-  /^\/session\/([0-9a-z]+)\/?$/.exec(pathname)?.[1] ?? null;
+  /^\/activity\/([0-9a-z]+)\/?$/.exec(pathname)?.[1] ?? null;
 
 export function isTrackPath(pathname: string): boolean {
   return TRACK_PATH.test(pathname);
@@ -629,5 +629,5 @@ export const APP_ROUTES: readonly string[] = [
   // In no menu: the way to it is from a rider's sessions.
   TRACK_HREF,
   "/event",
-  "/session",
+  "/activity",
 ];

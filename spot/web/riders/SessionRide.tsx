@@ -39,7 +39,7 @@ export function SessionRide({
             <TrackMap
               frame={lines}
               drawing={{ lines, start: null }}
-              label="The session on the chart"
+              label="The activity on the chart"
             />
           ) : (
             <Skeleton className={s.waiting()} />

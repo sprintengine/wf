@@ -57,7 +57,7 @@ export default function SharedSessions() {
                 id: `session-${s.id}`,
                 lon: s.at[0],
                 lat: s.at[1],
-                name: "A shared session",
+                name: "A shared activity",
               },
           face: letterFace(s.name),
           title: s.name,

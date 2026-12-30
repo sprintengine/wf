@@ -609,6 +609,14 @@ describe("switched-off sections", () => {
     expect((await app.request("/api/market/listings")).status).toBe(200);
   });
 
+  it("answers 404 off for the comments on the spot pages", async () => {
+    const res = await appWith({ comments: false }).request(
+      "/api/comments/spots/brandon",
+    );
+    expect(res.status).toBe(404);
+    expect(await res.json()).toMatchObject({ error: "off" });
+  });
+
   it("tells the site Gust is off", async () => {
     const status = await appWith({ gust: false }).request(
       "/api/companion/status",

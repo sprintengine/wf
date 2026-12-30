@@ -15,6 +15,7 @@ export default defineConfig({
       "companion/**/*.test.ts",
       "spot/**/*.test.ts",
       "alerts/**/*.test.ts",
+      "comments/**/*.test.ts",
       "ui/**/*.test.{ts,tsx}",
     ],
   },

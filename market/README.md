@@ -193,6 +193,14 @@ routes, the evaluator, the release pipeline's announce contract and what is
 stored. Its tables are prefixed `alerts_` with their own ledger,
 `alerts_migrations`.
 
+With `FEATURE_COMMENTS=1` it serves the comments on the spot pages under
+`/api/comments` ([`comments/api/router.ts`](../comments/api/router.ts) lists
+the routes), in tables of their own (`spot_comments`, `spot_comment_reports`,
+ledger `comments_migrations`). The page shows them when the site was built with
+`VITE_FEATURE_COMMENTS=1`. Reading is public and writing needs a sign-in. A
+member whose `users.role` is `staff` can delete any comment, and sees which
+have been reported, and on which spots, above the comments on every spot page.
+
 Photo flow: the browser resizes, calls `POST /uploads`, `PUT`s the bytes to
 the returned URL, then includes `{ key, width, height }` in the listing. The
 API only accepts keys it issued to that user (`market/<userId>/…`). Photos

@@ -28,6 +28,7 @@ import { devVerifier } from "../../market/api/src/auth.js";
 import { loadConfig } from "../../market/api/src/env.js";
 import { memoryRepo } from "../../market/api/src/repo-memory.js";
 import { localStorage } from "../../market/api/src/storage.js";
+import { memoryCommentsRepo } from "../../comments/api/repo-memory.js";
 import { memoryHub } from "../../community/api/hub.js";
 import { fakeClient } from "../../companion/api/fake.js";
 import { dirSource } from "../../mcp/api/source.js";
@@ -62,6 +63,7 @@ function main() {
       },
       identity: devIdentity(),
     },
+    comments: { repo: memoryCommentsRepo(users), limiter: { take: () => {} } },
     verify: devVerifier(),
     storage: localStorage(config.storage, config.publicUrl),
     storagePrefix: config.storage.prefix,

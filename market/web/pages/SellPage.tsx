@@ -335,16 +335,17 @@ function ListingForm({
         void submit();
       }}
     >
-      {existing && (
-        <BackLink to={paths.listing(existing.id)}>Back to listing</BackLink>
-      )}
       <div className={shared.head()}>
         {!existing && secondStep && (
           <p className={styles.meta()}>Step 2 of 2</p>
         )}
-        <Heading level="page">
-          {existing ? "Edit listing" : "What are you selling?"}
-        </Heading>
+        {existing ? (
+          <BackLink to={paths.listing(existing.id)} label="Back to listing">
+            <Heading level="page">Edit listing</Heading>
+          </BackLink>
+        ) : (
+          <Heading level="page">What are you selling?</Heading>
+        )}
       </div>
 
       <section className={styles.section()} aria-labelledby="sell-photos">

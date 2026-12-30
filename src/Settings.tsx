@@ -74,6 +74,7 @@ import { BeaufortGlyph } from "../ui/BeaufortGlyph";
 import { Button } from "../ui/Button";
 import { Checkbox } from "../ui/Checkbox";
 import { Dialog } from "../ui/Dialog";
+import { Force5 } from "../ui/Force5";
 import { NumberField } from "../ui/NumberField";
 import { Pressable } from "../ui/Pressable";
 import { Segmented } from "../ui/Segmented";
@@ -713,6 +714,7 @@ function ForecastPart({
             name="Model"
             value={draft.model}
             names={models}
+            faces={{ [DEFAULT_MODEL]: <Force5 /> }}
             onChange={(model) => setDraft({ ...draft, model })}
           />
         </SettingRow>
@@ -734,6 +736,7 @@ function ForecastPart({
             name="Wave model"
             value={draft.waveModel ?? FINEST_WAVES}
             names={waves}
+            faces={{ [FINEST_WAVES]: <Force5 /> }}
             onChange={(id) =>
               setDraft({
                 ...draft,

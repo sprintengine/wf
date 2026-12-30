@@ -3,7 +3,7 @@ import { tv, type VariantProps } from "./tv";
 /*
  * The wordmark: "wingfoil" in Fraunces, semibold and set a little tight, then
  * ".ie" in the accent and Fraunces' italic. With a spot's name on its own
- * page, the only Fraunces on the site.
+ * page and the Force 5 lettering (Force5.tsx), the only Fraunces on the site.
  */
 export const wordmarkStyles = tv({
   slots: {

@@ -29,6 +29,7 @@ import {
   BLEND_MODEL,
   STARS_MODELS,
   choiceName,
+  DEFAULT_MODEL,
   chosenModel,
   modelName,
 } from "../../../force5/src/lead";
@@ -89,6 +90,7 @@ import {
   SettingRows,
   Switch,
 } from "../../../ui";
+import { ModelName } from "../../../shared/web/ModelName";
 import {
   loadPrefs,
   saveSpotReading,
@@ -325,7 +327,9 @@ const styles = tv({
     // reads. The same in the graphs and the table.
     weekHead:
       "mt-3 mb-1 flex flex-wrap items-center justify-between gap-x-2.5 gap-y-1",
-    weekTitle: "flex min-w-0 flex-wrap items-baseline gap-x-3",
+    // On a phone the note goes under the title, so the row stays one row.
+    weekTitle:
+      "flex min-w-0 flex-wrap items-baseline gap-x-3 max-wide:flex-1 max-wide:basis-0 max-wide:flex-col",
     weekAside: "ml-auto flex min-w-0 items-center gap-2",
     h3: "m-0 font-body text-lead font-semibold text-ink",
     weekSub: "font-body text-body text-ink-muted",
@@ -896,10 +900,20 @@ export function SpotReport({
       onChange={(id) => onRider(withRiderModel(rider, id))}
       options={[BLEND_MODEL, ...STARS_MODELS].map((id) => ({
         value: id,
-        label: choiceName(id),
+        label: <ModelName id={id} />,
       }))}
     />
   ) : null;
+  // A phone has no tabs in view, so its Wind heading says whose wind it is.
+  const modelNote =
+    !wide && onRider ? (
+      <>
+        <span className="text-ink">
+          <ModelName id={model} />
+        </span>{" "}
+        model
+      </>
+    ) : null;
   // On a desktop, over each graph: the Wind graph's model tabs and its rows,
   // and the Waves graph's rows. On a phone, one button in the Wind heading
   // opens a sheet with all of them.
@@ -1157,6 +1171,7 @@ export function SpotReport({
                 arrowsAt={arrowsAt}
                 switcher={viewSwitch}
                 aside={sheetButton}
+                modelNote={modelNote}
                 rowsOn={rowsOn}
                 windTabs={windTabs}
                 waveTabs={waveTabs}
@@ -1166,6 +1181,7 @@ export function SpotReport({
                 forecast={forecast}
                 switcher={viewSwitch}
                 aside={sheetButton}
+                modelNote={modelNote}
                 modelTabs={wide ? modelTabs : null}
                 days={days.slice(dayAt, dayAt + TABLE_DAYS)}
                 pressed={scrollTo}
@@ -1200,6 +1216,9 @@ export function SpotReport({
                           name="Model"
                           value={model}
                           names={MODEL_NAMES}
+                          faces={{
+                            [DEFAULT_MODEL]: <ModelName id={DEFAULT_MODEL} />,
+                          }}
                           onChange={(id) => onRider(withRiderModel(rider, id))}
                         />
                       </SettingRow>
@@ -1691,7 +1710,7 @@ function WeekHead({
   id: string;
   title: string;
   /** Beside the title, quieter. */
-  note?: string;
+  note?: React.ReactNode;
   className?: string;
   children?: React.ReactNode;
 }) {
@@ -1737,6 +1756,7 @@ function Graph({
   arrowsAt,
   switcher,
   aside = null,
+  modelNote = null,
   rowsOn,
   windTabs = null,
   waveTabs = null,
@@ -1799,6 +1819,8 @@ function Graph({
   switcher: React.ReactNode;
   /** In the Wind heading, before the switch: a phone's Model and rows button. */
   aside?: React.ReactNode;
+  /** The forecast shown, under the Wind heading on a phone. */
+  modelNote?: React.ReactNode;
   /** Which rows the rider has switched on (force5.prefs.v1 `spotRows`). */
   rowsOn: Readonly<Record<SpotRowKey, boolean>>;
   /** Over the Wind graph: the model tabs and its rows' switches. */
@@ -2954,7 +2976,7 @@ function Graph({
           arrowsAt,
         )}
       <section aria-labelledby="week-wind" data-week-section="wind">
-        <WeekHead id="week-wind" title="Wind">
+        <WeekHead id="week-wind" title="Wind" note={modelNote}>
           {aside}
           {switcher}
         </WeekHead>
@@ -5048,6 +5070,7 @@ function HourTable({
   facing,
   switcher,
   aside = null,
+  modelNote = null,
   modelTabs = null,
 }: {
   forecast: SpotForecast;
@@ -5069,6 +5092,8 @@ function HourTable({
   switcher: React.ReactNode;
   /** In the Wind heading, before the switch: a phone's Model and rows button. */
   aside?: React.ReactNode;
+  /** The forecast shown, under the Wind heading on a phone. */
+  modelNote?: React.ReactNode;
   /**
    * The model tabs, on a desktop, under the heading: the model moves the
    * table's wind and stars. The rows' switches are the graphs'; the table
@@ -5092,7 +5117,7 @@ function HourTable({
   }, [pressed, pinnedAt]);
   return (
     <section aria-labelledby="week-wind" data-week-section="table">
-      <WeekHead id="week-wind" title="Wind">
+      <WeekHead id="week-wind" title="Wind" note={modelNote}>
         {aside}
         {switcher}
       </WeekHead>

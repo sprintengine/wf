@@ -21,6 +21,7 @@ import { fadeTextStyles } from "./FadeText";
 import { fieldStyles } from "./Field";
 import { figureStyles } from "./Figure";
 import { fileTileStyles } from "./FileButton";
+import { force5Styles } from "./Force5";
 import { headingStyles } from "./Heading";
 import * as kit from "./index";
 import { infoButtonStyles } from "./InfoButton";
@@ -64,6 +65,7 @@ const {
   FadeText,
   Field,
   Figure,
+  Force5,
   Heading,
   Link,
   Notice,
@@ -112,6 +114,7 @@ const RECIPES = {
   fieldStyles,
   figureStyles,
   fileTileStyles,
+  force5Styles,
   headingStyles,
   infoButtonStyles,
   linkStyles,
@@ -254,13 +257,13 @@ describe("the kit is styled only from the theme", () => {
   });
 
   // Fraunces is the wordmark's and a spot's name's, and no control's.
-  it("sets nothing in the display face but the wordmark", () => {
+  it("sets nothing in the display face but the wordmark and Force 5", () => {
     const holders = Object.entries(RECIPES)
       .filter(([, recipe]) =>
         classesOf(recipe as Recipe).some((c) => /(^|:)font-display$/.test(c)),
       )
       .map(([name]) => name);
-    expect(holders).toEqual(["wordmarkStyles"]);
+    expect(holders).toEqual(["force5Styles", "wordmarkStyles"]);
   });
 });
 
@@ -286,6 +289,7 @@ describe("what ui/ exports", () => {
         "FadeText",
         "Field",
         "FileButton",
+        "Force5",
         "FileTile",
         "Figure",
         "Heading",
@@ -2023,6 +2027,17 @@ describe("the chart's own primitives", () => {
       />wingfoil<span class="[^"]*text-chart-magenta[^"]*">\.ie<\/span><\/span>$/,
     );
     expect(html(<Wordmark size="lg" />)).toContain("text-title");
+  });
+
+  it("Force5 is the name in text under its drawn F, with the 5 in magenta italic", () => {
+    const markup = html(<Force5 />);
+    expect(markup).toContain('aria-label="Force 5"');
+    expect(markup.replace(/<[^>]+>/g, "")).toBe("Force 5");
+    expect(markup).toMatch(/<span class="[^"]*text-chart-magenta italic">5</);
+    // The F and the 5 in view, the letters between them still there to read.
+    const short = html(<Force5 short />);
+    expect(short.replace(/<[^>]+>/g, "")).toBe("Force 5");
+    expect(short).toMatch(/<span class="[^"]*opacity-0">orce </);
   });
 
   it("Figure puts the number first, the gust raised and the unit small", () => {

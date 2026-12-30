@@ -39,6 +39,7 @@ export {
   type FileButtonProps,
   type FileTileProps,
 } from "./FileButton";
+export { Force5, type Force5Props } from "./Force5";
 export { Heading, headingStyles, type HeadingProps } from "./Heading";
 export { Figure, type FigureProps } from "./Figure";
 export { InfoButton, type InfoButtonProps } from "./InfoButton";

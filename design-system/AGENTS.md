@@ -10,7 +10,7 @@ A design system lives in this folder. When building or styling UI:
   `component.md` with usage and accessibility rules.
 - Follow `foundations/principles.md` for anything the tokens don't decide:
   dark is the default theme (light the other), Inter for everything (Fraunces
-  only for the wordmark and a spot's name as its page's title), sentence case,
+  only for the wordmark, the Force 5 lettering and a spot's name as its page's title), sentence case,
   structure by space and soft cards, one filled button a view.
 
 Do not invent styles this system already defines.

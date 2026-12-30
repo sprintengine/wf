@@ -17,8 +17,6 @@ interface UserRow {
   role: string;
   suspended_until: Date | null;
   contact_email: string | null;
-  contact_phone: string | null;
-  contact_whatsapp: boolean;
   auto_follow: boolean;
   created_at: Date;
   updated_at: Date;
@@ -41,8 +39,6 @@ function toUser(r: UserRow): User {
     role: r.role as User["role"],
     suspendedUntil: r.suspended_until ? iso(r.suspended_until) : null,
     contactEmail: r.contact_email,
-    contactPhone: r.contact_phone,
-    contactWhatsapp: r.contact_whatsapp,
     autoFollow: r.auto_follow,
     createdAt: iso(r.created_at),
     updatedAt: iso(r.updated_at),
@@ -92,8 +88,6 @@ export function pgUsersRepo(sql: Sql): UsersRepo {
             handle = coalesce(${input.handle ?? null}, handle),
             county = ${input.county ?? null},
             contact_email = ${input.contactEmail ?? null},
-            contact_phone = ${input.contactPhone ?? null},
-            contact_whatsapp = ${input.contactWhatsapp ?? false},
             bio = ${input.bio ?? null},
             auto_follow = coalesce(${input.autoFollow ?? null}, auto_follow),
             home_spot = ${input.homeSpot === undefined ? sql`home_spot` : input.homeSpot},

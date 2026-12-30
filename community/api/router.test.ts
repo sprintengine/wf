@@ -1995,7 +1995,6 @@ describe("community API: a member's profile", () => {
         county: "Dublin",
         bio: "Dollymount most days.",
         contactEmail: "aoife@example.test",
-        contactPhone: "+353 85 000 0000",
       }),
     });
     expect(put.status).toBe(200);

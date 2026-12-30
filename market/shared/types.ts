@@ -229,8 +229,6 @@ export type Profile = User;
 export interface SellerContact {
   displayName: string;
   email: string | null;
-  phone: string | null;
-  whatsapp: boolean;
   listingId: string;
 }
 

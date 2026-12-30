@@ -39,15 +39,6 @@ export function isReservedHandle(handle: string): boolean {
   return (RESERVED_HANDLES as readonly string[]).includes(handle);
 }
 
-const phone = z
-  .string()
-  .trim()
-  .regex(
-    /^\+?[0-9 ()-]{7,20}$/,
-    "Enter a phone number with digits, spaces or a leading +",
-  )
-  .transform((s) => s.replace(/[^0-9+]/g, ""));
-
 /** PUT /api/me. Contact is optional here; only publishing a listing asks for it. */
 export const userInputSchema = z.object({
   displayName: trimmed(USER_LIMITS.displayNameMax).min(
@@ -64,11 +55,6 @@ export const userInputSchema = z.object({
     .nullable()
     .optional()
     .or(z.literal("").transform(() => null)),
-  contactPhone: phone
-    .nullable()
-    .optional()
-    .or(z.literal("").transform(() => null)),
-  contactWhatsapp: z.boolean().optional().default(false),
   bio: optionalText(USER_LIMITS.bioMax),
   // No default: the marketplace's profile form never sends it, and must not reset it.
   autoFollow: z.boolean().optional(),

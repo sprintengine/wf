@@ -69,7 +69,6 @@ describe("ensureUser", () => {
       avatarUrl: "https://img.test/aoife.jpg",
       role: "member",
       contactEmail: null,
-      contactPhone: null,
     });
 
     const second = await ensureUser({ users, identity }, "user_1");

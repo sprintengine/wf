@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Checkbox } from "../../../ui";
+import { Button } from "../../../ui";
 import { tv } from "../../../ui/tv";
 import { ApiRequestError, useApi } from "../api";
 import { useMarketAuth } from "../auth";
@@ -47,11 +47,7 @@ export default function ProfileForm({
     // Offered only where contact is being asked for, never slipped into a plain save.
     contactEmail:
       profile.contactEmail ??
-      (requireContact && !profile.contactPhone
-        ? (auth.identity.email ?? "")
-        : ""),
-    contactPhone: profile.contactPhone ?? "",
-    contactWhatsapp: profile.contactWhatsapp,
+      (requireContact ? (auth.identity.email ?? "") : ""),
     bio: profile.bio ?? "",
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -68,8 +64,6 @@ export default function ProfileForm({
       handle: form.handle,
       county: (form.county || null) as ProfileInput["county"],
       contactEmail: form.contactEmail || null,
-      contactPhone: form.contactPhone || null,
-      contactWhatsapp: form.contactWhatsapp,
       bio: form.bio || null,
     };
     const check = (
@@ -106,7 +100,7 @@ export default function ProfileForm({
       <div className={shared.formRow()}>
         <Field
           label="Display name"
-          hint="Shown on your listings"
+          hint="Shown on your listings. A nickname is fine"
           error={errors.displayName}
           htmlFor="profile-name"
         >
@@ -115,7 +109,7 @@ export default function ProfileForm({
             value={form.displayName}
             onChange={(e) => set({ displayName: e.target.value })}
             maxLength={40}
-            autoComplete="name"
+            autoComplete="nickname"
           />
         </Field>
         <Field
@@ -153,44 +147,24 @@ export default function ProfileForm({
           spellCheck={false}
         />
       </Field>
-      <div className={shared.formRow()}>
-        <Field
-          label="Contact email"
-          hint={requireContact ? undefined : "Needed once you sell"}
-          error={errors.contactEmail}
-          htmlFor="profile-email"
-        >
-          <TextInput
-            id="profile-email"
-            type="email"
-            value={form.contactEmail}
-            onChange={(e) => set({ contactEmail: e.target.value })}
-            autoComplete="email"
-          />
-        </Field>
-        <Field
-          label="Phone"
-          optional
-          error={errors.contactPhone}
-          htmlFor="profile-phone"
-        >
-          <TextInput
-            id="profile-phone"
-            type="tel"
-            value={form.contactPhone}
-            onChange={(e) => set({ contactPhone: e.target.value })}
-            autoComplete="tel"
-            placeholder="087 123 4567"
-          />
-        </Field>
-      </div>
-      <Checkbox
-        checked={form.contactWhatsapp}
-        disabled={!form.contactPhone}
-        onChange={(e) => set({ contactWhatsapp: e.target.checked })}
+      <Field
+        label="Contact email"
+        hint={
+          requireContact
+            ? "Any address you like: it need not be the one you sign in with"
+            : "Needed once you sell"
+        }
+        error={errors.contactEmail}
+        htmlFor="profile-email"
       >
-        Buyers can WhatsApp this number
-      </Checkbox>
+        <TextInput
+          id="profile-email"
+          type="email"
+          value={form.contactEmail}
+          onChange={(e) => set({ contactEmail: e.target.value })}
+          autoComplete="email"
+        />
+      </Field>
       <Field
         label="About you"
         hint="Shown on your seller page"
@@ -206,8 +180,8 @@ export default function ProfileForm({
         />
       </Field>
       <p className={styles.note()}>
-        Only signed-in members can see your contact details, and only when they
-        ask for them on a listing.
+        Only signed-in members can see your email, and only when they ask for it
+        on a listing.
       </p>
       {errors._ && <Notice level="warn" alert title={errors._} />}
       {saved && <Notice title="Profile saved" />}

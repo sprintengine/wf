@@ -267,7 +267,7 @@ def eot20(data, directory):
         z = np.asarray(z, dtype=float).ravel()
         if not np.isfinite(z).all():
             raise SystemExit(f"{sid}: EOT20 has no value at {lon}, {lat}")
-        constants, z0, residual = harmonics.analyse(secs, z, list(harmonics.CONSTITUENTS))
+        constants, z0, residual = harmonics.analyse(secs, z, list(harmonics.GLOBAL))
         out[sid] = {"model": [lon, lat], "z0": z0, "fitRms": float(np.sqrt(np.mean(residual ** 2))),
                     "constituents": {k: [round(a, 5), round(g, 2)] for k, (a, g) in constants.items()}}
         print(f"  {sid}: M2 {constants['M2'][0]:.3f} m {constants['M2'][1]:.1f} deg, "
@@ -519,7 +519,7 @@ def validate(data):
                "eot20Only": against_series(predictor(eot20_entry[sid]), t, v, 3600, "observed, hourly (EMODnet)")}
         # What the weather leaves: a full analysis of the record against itself.
         last = t >= t[-1] - 4 * 365.25 * 86400
-        own, z0, _ = harmonics.analyse(t[last], v[last], list(harmonics.CONSTITUENTS))
+        own, z0, _ = harmonics.analyse(t[last], v[last], list(harmonics.GLOBAL))
         res["ownFourYearAnalysis"] = against_series(lambda x: harmonics.predict(own, z0, x), t[last], v[last], 3600,
                                                     "observed, hourly, in sample (the weather's floor)")
         # The published constants against that long analysis, 2026-2028: method error alone.

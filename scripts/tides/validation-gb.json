@@ -1,2667 +1,4437 @@
 {
- "generatedAt": "2026-12-30T16:14:37Z",
+ "generatedAt": "2026-12-30T22:36:16Z",
  "gauges": {
   "Lowestoft": {
-   "eot20Only": {
-    "label": "observed month, 15-minute",
-    "from": "2026-12-01T16:30:00Z",
-    "to": "2026-12-30T15:00:00Z",
-    "samples": 2768,
-    "datumOffsetMetres": 1.804,
-    "heightRmsMetres": 0.231,
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3479,
+    "datumOffsetMetres": 0.281,
+    "heightRmsMetres": 0.196,
     "highTimeMinutes": {
-     "n": 55,
-     "mean": 24.767,
-     "rms": 31.535,
-     "meanAbs": 25.77,
-     "p95Abs": 57.579
+     "n": 68,
+     "mean": 1.728,
+     "rms": 14.791,
+     "meanAbs": 11.192,
+     "p95Abs": 29.759
     },
     "highHeightMetres": {
-     "n": 55,
-     "mean": 0.12,
-     "rms": 0.253,
-     "meanAbs": 0.197,
-     "p95Abs": 0.539
+     "n": 68,
+     "mean": 0.023,
+     "rms": 0.197,
+     "meanAbs": 0.153,
+     "p95Abs": 0.364
     },
     "lowTimeMinutes": {
-     "n": 56,
-     "mean": 16.48,
-     "rms": 25.582,
-     "meanAbs": 23.049,
-     "p95Abs": 40.811
+     "n": 66,
+     "mean": -0.188,
+     "rms": 11.495,
+     "meanAbs": 8.566,
+     "p95Abs": 26.375
     },
     "lowHeightMetres": {
-     "n": 56,
-     "mean": -0.118,
-     "rms": 0.232,
-     "meanAbs": 0.192,
-     "p95Abs": 0.433
+     "n": 66,
+     "mean": -0.026,
+     "rms": 0.194,
+     "meanAbs": 0.15,
+     "p95Abs": 0.377
     }
    },
-   "gaugeHeldBack": {
-    "label": "last 8 days, not in the fit",
-    "from": "2026-12-22T15:00:00Z",
-    "to": "2026-12-30T15:00:00Z",
-    "samples": 769,
-    "datumOffsetMetres": 0.05,
-    "heightRmsMetres": 0.234,
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3479,
+    "datumOffsetMetres": 0.281,
+    "heightRmsMetres": 0.218,
     "highTimeMinutes": {
-     "n": 15,
-     "mean": -4.717,
-     "rms": 13.107,
-     "meanAbs": 11.139,
-     "p95Abs": 22.551
+     "n": 68,
+     "mean": 27.537,
+     "rms": 33.577,
+     "meanAbs": 29.627,
+     "p95Abs": 55.292
     },
     "highHeightMetres": {
-     "n": 15,
-     "mean": -0.039,
-     "rms": 0.217,
-     "meanAbs": 0.162,
-     "p95Abs": 0.424
+     "n": 68,
+     "mean": 0.135,
+     "rms": 0.239,
+     "meanAbs": 0.19,
+     "p95Abs": 0.49
     },
     "lowTimeMinutes": {
-     "n": 15,
-     "mean": 14.58,
-     "rms": 17.457,
-     "meanAbs": 15.863,
-     "p95Abs": 25.438
+     "n": 66,
+     "mean": 19.07,
+     "rms": 28.581,
+     "meanAbs": 23.591,
+     "p95Abs": 53.897
     },
     "lowHeightMetres": {
-     "n": 15,
-     "mean": 0.047,
-     "rms": 0.233,
-     "meanAbs": 0.179,
-     "p95Abs": 0.394
+     "n": 66,
+     "mean": -0.139,
+     "rms": 0.246,
+     "meanAbs": 0.202,
+     "p95Abs": 0.443
     }
    }
   },
   "Avonmouth_Portbury": {
-   "eot20Only": {
-    "label": "observed month, 15-minute",
-    "from": "2026-12-01T16:15:00Z",
-    "to": "2026-12-30T15:00:00Z",
-    "samples": 2341,
-    "datumOffsetMetres": 6.997,
-    "heightRmsMetres": 0.424,
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 2885,
+    "datumOffsetMetres": 0.524,
+    "heightRmsMetres": 0.308,
     "highTimeMinutes": {
-     "n": 49,
-     "mean": -0.302,
-     "rms": 13.03,
-     "meanAbs": 10.311,
-     "p95Abs": 28.972
+     "n": 60,
+     "mean": -1.12,
+     "rms": 7.133,
+     "meanAbs": 4.941,
+     "p95Abs": 15.296
     },
     "highHeightMetres": {
-     "n": 49,
-     "mean": 0.329,
-     "rms": 0.424,
-     "meanAbs": 0.37,
-     "p95Abs": 0.686
+     "n": 60,
+     "mean": 0.084,
+     "rms": 0.28,
+     "meanAbs": 0.239,
+     "p95Abs": 0.494
     },
     "lowTimeMinutes": {
-     "n": 49,
-     "mean": 2.971,
-     "rms": 20.125,
-     "meanAbs": 16.691,
-     "p95Abs": 35.62
+     "n": 54,
+     "mean": -3.099,
+     "rms": 8.829,
+     "meanAbs": 7.052,
+     "p95Abs": 17.827
     },
     "lowHeightMetres": {
-     "n": 49,
-     "mean": -0.4,
-     "rms": 0.505,
-     "meanAbs": 0.425,
-     "p95Abs": 0.868
+     "n": 54,
+     "mean": -0.232,
+     "rms": 0.438,
+     "meanAbs": 0.356,
+     "p95Abs": 0.807
     }
    },
-   "gaugeHeldBack": {
-    "label": "last 8 days, not in the fit",
-    "from": "2026-12-22T15:00:00Z",
-    "to": "2026-12-30T15:00:00Z",
-    "samples": 608,
-    "datumOffsetMetres": 0.014,
-    "heightRmsMetres": 0.519,
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 2847,
+    "datumOffsetMetres": 0.516,
+    "heightRmsMetres": 0.555,
     "highTimeMinutes": {
-     "n": 15,
-     "mean": 11.811,
-     "rms": 12.489,
-     "meanAbs": 11.811,
-     "p95Abs": 18.439
+     "n": 59,
+     "mean": -2.389,
+     "rms": 11.517,
+     "meanAbs": 8.662,
+     "p95Abs": 22.799
     },
     "highHeightMetres": {
-     "n": 15,
-     "mean": -0.345,
-     "rms": 0.412,
-     "meanAbs": 0.345,
-     "p95Abs": 0.756
+     "n": 59,
+     "mean": 0.196,
+     "rms": 0.541,
+     "meanAbs": 0.433,
+     "p95Abs": 1.049
     },
     "lowTimeMinutes": {
-     "n": 15,
-     "mean": 37.148,
-     "rms": 39.136,
-     "meanAbs": 37.148,
-     "p95Abs": 51.2
+     "n": 55,
+     "mean": 2.252,
+     "rms": 28.663,
+     "meanAbs": 23.667,
+     "p95Abs": 43.926
     },
     "lowHeightMetres": {
-     "n": 15,
-     "mean": 0.794,
-     "rms": 0.837,
-     "meanAbs": 0.794,
-     "p95Abs": 1.204
+     "n": 55,
+     "mean": -0.363,
+     "rms": 0.713,
+     "meanAbs": 0.557,
+     "p95Abs": 1.173
     }
    }
   },
   "Sheerness": {
-   "eot20Only": {
-    "label": "observed month, 15-minute",
-    "from": "2026-12-01T16:30:00Z",
-    "to": "2026-12-30T15:00:00Z",
-    "samples": 2764,
-    "datumOffsetMetres": 3.137,
-    "heightRmsMetres": 0.367,
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3424,
+    "datumOffsetMetres": 0.246,
+    "heightRmsMetres": 0.235,
     "highTimeMinutes": {
-     "n": 54,
-     "mean": 13.464,
-     "rms": 19.615,
-     "meanAbs": 16.902,
-     "p95Abs": 34.654
+     "n": 70,
+     "mean": -0.247,
+     "rms": 7.372,
+     "meanAbs": 5.604,
+     "p95Abs": 13.791
     },
     "highHeightMetres": {
-     "n": 54,
-     "mean": 0.491,
-     "rms": 0.535,
-     "meanAbs": 0.491,
-     "p95Abs": 0.859
+     "n": 70,
+     "mean": 0.025,
+     "rms": 0.235,
+     "meanAbs": 0.181,
+     "p95Abs": 0.474
     },
     "lowTimeMinutes": {
-     "n": 55,
-     "mean": 19.661,
-     "rms": 24.242,
-     "meanAbs": 20.876,
-     "p95Abs": 40.85
+     "n": 68,
+     "mean": -1.446,
+     "rms": 14.453,
+     "meanAbs": 11.0,
+     "p95Abs": 31.193
     },
     "lowHeightMetres": {
-     "n": 55,
-     "mean": -0.311,
-     "rms": 0.383,
-     "meanAbs": 0.328,
-     "p95Abs": 0.649
+     "n": 68,
+     "mean": -0.015,
+     "rms": 0.221,
+     "meanAbs": 0.178,
+     "p95Abs": 0.424
     }
    },
-   "gaugeHeldBack": {
-    "label": "last 8 days, not in the fit",
-    "from": "2026-12-22T15:00:00Z",
-    "to": "2026-12-30T15:00:00Z",
-    "samples": 769,
-    "datumOffsetMetres": 0.038,
-    "heightRmsMetres": 0.393,
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3424,
+    "datumOffsetMetres": 0.248,
+    "heightRmsMetres": 0.39,
     "highTimeMinutes": {
-     "n": 15,
-     "mean": 3.034,
-     "rms": 8.165,
-     "meanAbs": 5.957,
-     "p95Abs": 14.475
+     "n": 70,
+     "mean": 11.824,
+     "rms": 18.994,
+     "meanAbs": 16.11,
+     "p95Abs": 29.885
     },
     "highHeightMetres": {
-     "n": 15,
-     "mean": -0.43,
-     "rms": 0.491,
-     "meanAbs": 0.431,
-     "p95Abs": 0.765
+     "n": 70,
+     "mean": 0.506,
+     "rms": 0.554,
+     "meanAbs": 0.515,
+     "p95Abs": 0.827
     },
     "lowTimeMinutes": {
-     "n": 15,
-     "mean": 27.153,
-     "rms": 27.971,
-     "meanAbs": 27.153,
-     "p95Abs": 37.155
+     "n": 68,
+     "mean": 15.878,
+     "rms": 26.553,
+     "meanAbs": 22.739,
+     "p95Abs": 44.151
     },
     "lowHeightMetres": {
-     "n": 15,
-     "mean": 0.23,
-     "rms": 0.345,
-     "meanAbs": 0.296,
-     "p95Abs": 0.595
+     "n": 68,
+     "mean": -0.324,
+     "rms": 0.387,
+     "meanAbs": 0.331,
+     "p95Abs": 0.648
     }
    }
   },
   "Bournemouth": {
-   "eot20Only": {
-    "label": "observed month, 15-minute",
-    "from": "2026-12-01T16:15:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 2435,
-    "datumOffsetMetres": 1.794,
-    "heightRmsMetres": 0.203,
-    "highTimeMinutes": {
-     "n": 42,
-     "mean": 47.584,
-     "rms": 70.137,
-     "meanAbs": 63.594,
-     "p95Abs": 117.279
-    },
-    "highHeightMetres": {
-     "n": 42,
-     "mean": -0.068,
-     "rms": 0.182,
-     "meanAbs": 0.142,
-     "p95Abs": 0.341
-    },
-    "lowTimeMinutes": {
-     "n": 50,
-     "mean": 1.232,
-     "rms": 24.999,
-     "meanAbs": 20.219,
-     "p95Abs": 46.071
-    },
-    "lowHeightMetres": {
-     "n": 50,
-     "mean": -0.159,
-     "rms": 0.244,
-     "meanAbs": 0.208,
-     "p95Abs": 0.434
-    }
-   },
    "gaugeHeldBack": {
-    "label": "last 8 days, not in the fit",
-    "from": "2026-12-22T15:15:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 764,
-    "datumOffsetMetres": -0.026,
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3463,
+    "datumOffsetMetres": 0.279,
     "heightRmsMetres": 0.154,
     "highTimeMinutes": {
-     "n": 15,
-     "mean": 36.747,
-     "rms": 57.719,
-     "meanAbs": 39.31,
-     "p95Abs": 110.149
+     "n": 84,
+     "mean": 0.71,
+     "rms": 39.529,
+     "meanAbs": 24.916,
+     "p95Abs": 96.978
     },
     "highHeightMetres": {
-     "n": 15,
-     "mean": 0.152,
-     "rms": 0.214,
-     "meanAbs": 0.192,
-     "p95Abs": 0.356
+     "n": 84,
+     "mean": 0.005,
+     "rms": 0.136,
+     "meanAbs": 0.105,
+     "p95Abs": 0.286
     },
     "lowTimeMinutes": {
-     "n": 20,
-     "mean": 14.164,
-     "rms": 20.749,
-     "meanAbs": 15.38,
-     "p95Abs": 40.037
+     "n": 72,
+     "mean": -6.479,
+     "rms": 17.34,
+     "meanAbs": 11.741,
+     "p95Abs": 29.544
     },
     "lowHeightMetres": {
-     "n": 20,
-     "mean": -0.064,
-     "rms": 0.107,
-     "meanAbs": 0.086,
-     "p95Abs": 0.232
+     "n": 72,
+     "mean": -0.007,
+     "rms": 0.141,
+     "meanAbs": 0.111,
+     "p95Abs": 0.279
+    }
+   },
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3463,
+    "datumOffsetMetres": 0.28,
+    "heightRmsMetres": 0.23,
+    "highTimeMinutes": {
+     "n": 68,
+     "mean": 26.881,
+     "rms": 61.346,
+     "meanAbs": 55.072,
+     "p95Abs": 107.257
+    },
+    "highHeightMetres": {
+     "n": 68,
+     "mean": -0.065,
+     "rms": 0.202,
+     "meanAbs": 0.153,
+     "p95Abs": 0.43
+    },
+    "lowTimeMinutes": {
+     "n": 69,
+     "mean": 7.695,
+     "rms": 32.125,
+     "meanAbs": 24.43,
+     "p95Abs": 66.224
+    },
+    "lowHeightMetres": {
+     "n": 69,
+     "mean": -0.175,
+     "rms": 0.309,
+     "meanAbs": 0.263,
+     "p95Abs": 0.537
+    }
+   },
+   "shelfRaw": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3463,
+    "datumOffsetMetres": 0.281,
+    "heightRmsMetres": 0.157,
+    "highTimeMinutes": {
+     "n": 95,
+     "mean": 4.711,
+     "rms": 36.42,
+     "meanAbs": 24.839,
+     "p95Abs": 76.852
+    },
+    "highHeightMetres": {
+     "n": 95,
+     "mean": -0.025,
+     "rms": 0.147,
+     "meanAbs": 0.118,
+     "p95Abs": 0.298
+    },
+    "lowTimeMinutes": {
+     "n": 76,
+     "mean": -2.981,
+     "rms": 21.969,
+     "meanAbs": 14.34,
+     "p95Abs": 34.904
+    },
+    "lowHeightMetres": {
+     "n": 76,
+     "mean": -0.042,
+     "rms": 0.154,
+     "meanAbs": 0.117,
+     "p95Abs": 0.323
+    }
+   },
+   "shelfCorrected": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3463,
+    "datumOffsetMetres": 0.281,
+    "heightRmsMetres": 0.163,
+    "highTimeMinutes": {
+     "n": 85,
+     "mean": -14.633,
+     "rms": 36.058,
+     "meanAbs": 26.506,
+     "p95Abs": 77.145
+    },
+    "highHeightMetres": {
+     "n": 85,
+     "mean": -0.014,
+     "rms": 0.155,
+     "meanAbs": 0.124,
+     "p95Abs": 0.282
+    },
+    "lowTimeMinutes": {
+     "n": 73,
+     "mean": -7.298,
+     "rms": 24.247,
+     "meanAbs": 14.707,
+     "p95Abs": 39.906
+    },
+    "lowHeightMetres": {
+     "n": 73,
+     "mean": 0.008,
+     "rms": 0.153,
+     "meanAbs": 0.12,
+     "p95Abs": 0.296
     }
    }
   },
   "Cromer": {
-   "eot20Only": {
-    "label": "observed month, 15-minute",
-    "from": "2026-12-01T16:30:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 2774,
-    "datumOffsetMetres": 3.092,
-    "heightRmsMetres": 0.235,
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3572,
+    "datumOffsetMetres": 0.286,
+    "heightRmsMetres": 0.204,
     "highTimeMinutes": {
-     "n": 56,
-     "mean": -3.559,
-     "rms": 10.082,
-     "meanAbs": 8.08,
-     "p95Abs": 18.237
+     "n": 70,
+     "mean": 2.251,
+     "rms": 7.726,
+     "meanAbs": 6.12,
+     "p95Abs": 15.63
     },
     "highHeightMetres": {
-     "n": 56,
-     "mean": -0.012,
-     "rms": 0.211,
-     "meanAbs": 0.172,
-     "p95Abs": 0.398
+     "n": 70,
+     "mean": -0.006,
+     "rms": 0.184,
+     "meanAbs": 0.142,
+     "p95Abs": 0.399
     },
     "lowTimeMinutes": {
-     "n": 55,
-     "mean": 0.63,
-     "rms": 9.923,
-     "meanAbs": 7.893,
-     "p95Abs": 17.797
+     "n": 71,
+     "mean": 1.938,
+     "rms": 9.649,
+     "meanAbs": 7.594,
+     "p95Abs": 18.763
     },
     "lowHeightMetres": {
-     "n": 55,
-     "mean": 0.017,
-     "rms": 0.215,
-     "meanAbs": 0.177,
-     "p95Abs": 0.393
+     "n": 71,
+     "mean": -0.009,
+     "rms": 0.213,
+     "meanAbs": 0.162,
+     "p95Abs": 0.452
     }
    },
-   "gaugeHeldBack": {
-    "label": "last 8 days, not in the fit",
-    "from": "2026-12-22T15:15:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 769,
-    "datumOffsetMetres": 0.02,
-    "heightRmsMetres": 0.261,
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3572,
+    "datumOffsetMetres": 0.285,
+    "heightRmsMetres": 0.229,
     "highTimeMinutes": {
-     "n": 15,
-     "mean": 4.592,
-     "rms": 11.609,
-     "meanAbs": 9.187,
-     "p95Abs": 21.268
+     "n": 70,
+     "mean": 0.28,
+     "rms": 13.057,
+     "meanAbs": 9.202,
+     "p95Abs": 25.467
     },
     "highHeightMetres": {
-     "n": 15,
-     "mean": -0.058,
-     "rms": 0.253,
-     "meanAbs": 0.211,
-     "p95Abs": 0.454
+     "n": 70,
+     "mean": 0.015,
+     "rms": 0.217,
+     "meanAbs": 0.174,
+     "p95Abs": 0.426
     },
     "lowTimeMinutes": {
-     "n": 15,
-     "mean": 8.799,
-     "rms": 10.138,
-     "meanAbs": 8.799,
-     "p95Abs": 15.701
+     "n": 71,
+     "mean": 2.304,
+     "rms": 12.689,
+     "meanAbs": 10.378,
+     "p95Abs": 22.59
     },
     "lowHeightMetres": {
-     "n": 15,
-     "mean": 0.108,
-     "rms": 0.262,
-     "meanAbs": 0.213,
-     "p95Abs": 0.452
+     "n": 71,
+     "mean": -0.039,
+     "rms": 0.227,
+     "meanAbs": 0.17,
+     "p95Abs": 0.451
     }
    }
   },
   "Weymouth": {
-   "eot20Only": {
-    "label": "observed month, 15-minute",
-    "from": "2026-12-01T16:15:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 2766,
-    "datumOffsetMetres": 1.202,
-    "heightRmsMetres": 0.248,
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3575,
+    "datumOffsetMetres": 0.282,
+    "heightRmsMetres": 0.158,
     "highTimeMinutes": {
-     "n": 56,
-     "mean": -17.519,
-     "rms": 26.306,
-     "meanAbs": 19.114,
-     "p95Abs": 56.326
+     "n": 75,
+     "mean": -2.553,
+     "rms": 15.94,
+     "meanAbs": 11.957,
+     "p95Abs": 31.561
     },
     "highHeightMetres": {
-     "n": 56,
-     "mean": -0.187,
-     "rms": 0.228,
-     "meanAbs": 0.214,
-     "p95Abs": 0.344
+     "n": 75,
+     "mean": 0.004,
+     "rms": 0.154,
+     "meanAbs": 0.119,
+     "p95Abs": 0.286
     },
     "lowTimeMinutes": {
-     "n": 54,
-     "mean": -52.935,
-     "rms": 94.089,
-     "meanAbs": 86.369,
-     "p95Abs": 157.108
+     "n": 91,
+     "mean": -7.566,
+     "rms": 19.174,
+     "meanAbs": 12.913,
+     "p95Abs": 31.014
     },
     "lowHeightMetres": {
-     "n": 54,
-     "mean": 0.162,
-     "rms": 0.232,
-     "meanAbs": 0.184,
-     "p95Abs": 0.427
+     "n": 91,
+     "mean": -0.026,
+     "rms": 0.149,
+     "meanAbs": 0.112,
+     "p95Abs": 0.294
     }
    },
-   "gaugeHeldBack": {
-    "label": "last 8 days, not in the fit",
-    "from": "2026-12-22T15:15:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 769,
-    "datumOffsetMetres": -0.029,
-    "heightRmsMetres": 0.2,
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3575,
+    "datumOffsetMetres": 0.283,
+    "heightRmsMetres": 0.259,
     "highTimeMinutes": {
-     "n": 15,
-     "mean": 27.449,
-     "rms": 28.715,
-     "meanAbs": 27.449,
-     "p95Abs": 40.835
+     "n": 72,
+     "mean": -20.875,
+     "rms": 31.822,
+     "meanAbs": 23.738,
+     "p95Abs": 71.866
     },
     "highHeightMetres": {
-     "n": 15,
-     "mean": 0.001,
-     "rms": 0.071,
-     "meanAbs": 0.062,
-     "p95Abs": 0.116
+     "n": 72,
+     "mean": -0.17,
+     "rms": 0.231,
+     "meanAbs": 0.201,
+     "p95Abs": 0.438
     },
     "lowTimeMinutes": {
-     "n": 19,
-     "mean": 10.263,
-     "rms": 17.824,
-     "meanAbs": 15.188,
-     "p95Abs": 29.311
+     "n": 71,
+     "mean": -24.901,
+     "rms": 92.412,
+     "meanAbs": 84.447,
+     "p95Abs": 154.2
     },
     "lowHeightMetres": {
-     "n": 19,
-     "mean": -0.119,
-     "rms": 0.162,
-     "meanAbs": 0.135,
-     "p95Abs": 0.265
+     "n": 71,
+     "mean": 0.207,
+     "rms": 0.254,
+     "meanAbs": 0.213,
+     "p95Abs": 0.474
+    }
+   },
+   "shelfRaw": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3575,
+    "datumOffsetMetres": 0.285,
+    "heightRmsMetres": 0.175,
+    "highTimeMinutes": {
+     "n": 75,
+     "mean": -2.489,
+     "rms": 26.382,
+     "meanAbs": 15.792,
+     "p95Abs": 32.149
+    },
+    "highHeightMetres": {
+     "n": 75,
+     "mean": 0.038,
+     "rms": 0.17,
+     "meanAbs": 0.131,
+     "p95Abs": 0.368
+    },
+    "lowTimeMinutes": {
+     "n": 81,
+     "mean": 8.232,
+     "rms": 21.298,
+     "meanAbs": 14.544,
+     "p95Abs": 39.658
+    },
+    "lowHeightMetres": {
+     "n": 81,
+     "mean": -0.013,
+     "rms": 0.167,
+     "meanAbs": 0.125,
+     "p95Abs": 0.373
+    }
+   },
+   "shelfCorrected": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3575,
+    "datumOffsetMetres": 0.285,
+    "heightRmsMetres": 0.159,
+    "highTimeMinutes": {
+     "n": 75,
+     "mean": -5.3,
+     "rms": 16.309,
+     "meanAbs": 11.897,
+     "p95Abs": 31.04
+    },
+    "highHeightMetres": {
+     "n": 75,
+     "mean": 0.028,
+     "rms": 0.157,
+     "meanAbs": 0.118,
+     "p95Abs": 0.293
+    },
+    "lowTimeMinutes": {
+     "n": 92,
+     "mean": -8.041,
+     "rms": 21.309,
+     "meanAbs": 14.796,
+     "p95Abs": 35.636
+    },
+    "lowHeightMetres": {
+     "n": 92,
+     "mean": -0.043,
+     "rms": 0.151,
+     "meanAbs": 0.116,
+     "p95Abs": 0.288
     }
    }
   },
   "Dover": {
-   "eot20Only": {
-    "label": "observed month, 15-minute",
-    "from": "2026-12-01T16:30:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 2768,
-    "datumOffsetMetres": 4.004,
-    "heightRmsMetres": 0.264,
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 2713,
+    "datumOffsetMetres": 0.268,
+    "heightRmsMetres": 0.22,
     "highTimeMinutes": {
-     "n": 55,
-     "mean": -19.001,
-     "rms": 21.828,
-     "meanAbs": 19.41,
-     "p95Abs": 35.708
+     "n": 54,
+     "mean": 1.89,
+     "rms": 10.199,
+     "meanAbs": 8.617,
+     "p95Abs": 17.894
     },
     "highHeightMetres": {
-     "n": 55,
-     "mean": -0.112,
-     "rms": 0.23,
-     "meanAbs": 0.185,
-     "p95Abs": 0.47
+     "n": 54,
+     "mean": -0.04,
+     "rms": 0.237,
+     "meanAbs": 0.201,
+     "p95Abs": 0.426
     },
     "lowTimeMinutes": {
      "n": 55,
-     "mean": 0.216,
-     "rms": 16.277,
-     "meanAbs": 13.421,
-     "p95Abs": 28.109
+     "mean": 2.842,
+     "rms": 11.237,
+     "meanAbs": 7.688,
+     "p95Abs": 25.941
     },
     "lowHeightMetres": {
      "n": 55,
-     "mean": 0.104,
-     "rms": 0.215,
-     "meanAbs": 0.166,
-     "p95Abs": 0.427
+     "mean": -0.007,
+     "rms": 0.222,
+     "meanAbs": 0.182,
+     "p95Abs": 0.405
     }
    },
-   "gaugeHeldBack": {
-    "label": "last 8 days, not in the fit",
-    "from": "2026-12-22T15:15:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 769,
-    "datumOffsetMetres": 0.044,
-    "heightRmsMetres": 0.306,
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 2713,
+    "datumOffsetMetres": 0.268,
+    "heightRmsMetres": 0.302,
     "highTimeMinutes": {
-     "n": 15,
-     "mean": 10.643,
-     "rms": 11.935,
-     "meanAbs": 10.643,
-     "p95Abs": 18.033
+     "n": 54,
+     "mean": -15.498,
+     "rms": 24.165,
+     "meanAbs": 21.02,
+     "p95Abs": 38.399
     },
     "highHeightMetres": {
-     "n": 15,
-     "mean": -0.333,
-     "rms": 0.385,
-     "meanAbs": 0.339,
-     "p95Abs": 0.619
+     "n": 54,
+     "mean": -0.12,
+     "rms": 0.36,
+     "meanAbs": 0.303,
+     "p95Abs": 0.583
     },
     "lowTimeMinutes": {
-     "n": 15,
-     "mean": 0.718,
-     "rms": 6.55,
-     "meanAbs": 5.479,
-     "p95Abs": 10.906
+     "n": 55,
+     "mean": -0.14,
+     "rms": 19.914,
+     "meanAbs": 16.154,
+     "p95Abs": 38.411
     },
     "lowHeightMetres": {
-     "n": 15,
-     "mean": 0.37,
-     "rms": 0.415,
-     "meanAbs": 0.376,
-     "p95Abs": 0.655
+     "n": 55,
+     "mean": 0.078,
+     "rms": 0.254,
+     "meanAbs": 0.207,
+     "p95Abs": 0.476
     }
    }
   },
   "Heysham": {
-   "eot20Only": {
-    "label": "observed month, 15-minute",
-    "from": "2026-12-01T16:15:00Z",
-    "to": "2026-12-30T14:45:00Z",
-    "samples": 2767,
-    "datumOffsetMetres": 5.305,
-    "heightRmsMetres": 0.313,
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3572,
+    "datumOffsetMetres": 0.331,
+    "heightRmsMetres": 0.209,
     "highTimeMinutes": {
-     "n": 55,
-     "mean": 4.396,
-     "rms": 7.024,
-     "meanAbs": 6.002,
-     "p95Abs": 12.554
+     "n": 69,
+     "mean": -1.501,
+     "rms": 4.136,
+     "meanAbs": 3.184,
+     "p95Abs": 8.789
     },
     "highHeightMetres": {
-     "n": 55,
-     "mean": 0.36,
-     "rms": 0.41,
-     "meanAbs": 0.365,
-     "p95Abs": 0.683
+     "n": 69,
+     "mean": -0.005,
+     "rms": 0.201,
+     "meanAbs": 0.156,
+     "p95Abs": 0.377
     },
     "lowTimeMinutes": {
-     "n": 56,
-     "mean": 2.37,
-     "rms": 8.599,
-     "meanAbs": 6.806,
-     "p95Abs": 16.085
+     "n": 72,
+     "mean": 4.358,
+     "rms": 8.609,
+     "meanAbs": 6.605,
+     "p95Abs": 17.128
     },
     "lowHeightMetres": {
-     "n": 56,
-     "mean": -0.125,
-     "rms": 0.243,
-     "meanAbs": 0.199,
-     "p95Abs": 0.408
+     "n": 72,
+     "mean": 0.002,
+     "rms": 0.214,
+     "meanAbs": 0.168,
+     "p95Abs": 0.416
     }
    },
-   "gaugeHeldBack": {
-    "label": "last 8 days, not in the fit",
-    "from": "2026-12-22T14:45:00Z",
-    "to": "2026-12-30T14:45:00Z",
-    "samples": 769,
-    "datumOffsetMetres": 0.177,
-    "heightRmsMetres": 0.24,
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3572,
+    "datumOffsetMetres": 0.332,
+    "heightRmsMetres": 0.31,
     "highTimeMinutes": {
-     "n": 15,
-     "mean": -1.339,
-     "rms": 2.087,
-     "meanAbs": 1.799,
-     "p95Abs": 3.227
+     "n": 69,
+     "mean": 4.571,
+     "rms": 11.118,
+     "meanAbs": 8.631,
+     "p95Abs": 25.918
     },
     "highHeightMetres": {
-     "n": 15,
-     "mean": -0.184,
-     "rms": 0.25,
-     "meanAbs": 0.2,
-     "p95Abs": 0.502
+     "n": 69,
+     "mean": 0.353,
+     "rms": 0.418,
+     "meanAbs": 0.374,
+     "p95Abs": 0.665
     },
     "lowTimeMinutes": {
-     "n": 15,
-     "mean": -2.915,
-     "rms": 5.537,
-     "meanAbs": 3.92,
-     "p95Abs": 12.418
+     "n": 72,
+     "mean": 3.816,
+     "rms": 11.138,
+     "meanAbs": 8.705,
+     "p95Abs": 20.95
     },
     "lowHeightMetres": {
-     "n": 15,
-     "mean": 0.264,
-     "rms": 0.303,
-     "meanAbs": 0.274,
-     "p95Abs": 0.44
+     "n": 72,
+     "mean": -0.173,
+     "rms": 0.304,
+     "meanAbs": 0.258,
+     "p95Abs": 0.547
     }
    }
   },
   "Ilfracombe": {
-   "eot20Only": {
-    "label": "observed month, 15-minute",
-    "from": "2026-12-01T16:15:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 2766,
-    "datumOffsetMetres": 4.971,
-    "heightRmsMetres": 0.227,
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3578,
+    "datumOffsetMetres": 0.211,
+    "heightRmsMetres": 0.176,
     "highTimeMinutes": {
-     "n": 56,
-     "mean": -4.829,
-     "rms": 8.562,
-     "meanAbs": 5.843,
-     "p95Abs": 18.112
+     "n": 72,
+     "mean": -1.337,
+     "rms": 4.325,
+     "meanAbs": 3.387,
+     "p95Abs": 8.317
     },
     "highHeightMetres": {
-     "n": 56,
-     "mean": 0.051,
-     "rms": 0.154,
-     "meanAbs": 0.117,
-     "p95Abs": 0.346
+     "n": 72,
+     "mean": 0.013,
+     "rms": 0.167,
+     "meanAbs": 0.135,
+     "p95Abs": 0.313
     },
     "lowTimeMinutes": {
-     "n": 55,
-     "mean": -10.777,
-     "rms": 13.964,
-     "meanAbs": 12.093,
-     "p95Abs": 21.684
+     "n": 71,
+     "mean": 0.957,
+     "rms": 6.415,
+     "meanAbs": 4.797,
+     "p95Abs": 13.838
     },
     "lowHeightMetres": {
-     "n": 55,
-     "mean": 0.015,
-     "rms": 0.201,
-     "meanAbs": 0.156,
-     "p95Abs": 0.401
+     "n": 71,
+     "mean": 0.026,
+     "rms": 0.192,
+     "meanAbs": 0.141,
+     "p95Abs": 0.383
     }
    },
-   "gaugeHeldBack": {
-    "label": "last 8 days, not in the fit",
-    "from": "2026-12-22T15:15:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 769,
-    "datumOffsetMetres": -0.088,
-    "heightRmsMetres": 0.265,
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3578,
+    "datumOffsetMetres": 0.21,
+    "heightRmsMetres": 0.241,
     "highTimeMinutes": {
-     "n": 15,
-     "mean": 5.845,
-     "rms": 7.062,
-     "meanAbs": 6.42,
-     "p95Abs": 9.956
+     "n": 72,
+     "mean": -7.559,
+     "rms": 12.213,
+     "meanAbs": 8.311,
+     "p95Abs": 23.0
     },
     "highHeightMetres": {
-     "n": 15,
-     "mean": -0.131,
-     "rms": 0.194,
-     "meanAbs": 0.153,
-     "p95Abs": 0.382
+     "n": 72,
+     "mean": 0.033,
+     "rms": 0.192,
+     "meanAbs": 0.152,
+     "p95Abs": 0.35
     },
     "lowTimeMinutes": {
-     "n": 15,
-     "mean": 11.015,
-     "rms": 11.644,
-     "meanAbs": 11.015,
-     "p95Abs": 16.454
+     "n": 71,
+     "mean": -12.353,
+     "rms": 15.083,
+     "meanAbs": 12.688,
+     "p95Abs": 26.263
     },
     "lowHeightMetres": {
-     "n": 15,
-     "mean": 0.076,
-     "rms": 0.142,
-     "meanAbs": 0.11,
-     "p95Abs": 0.242
+     "n": 71,
+     "mean": 0.03,
+     "rms": 0.209,
+     "meanAbs": 0.156,
+     "p95Abs": 0.439
     }
    }
   },
   "North_Shields": {
-   "eot20Only": {
-    "label": "observed month, 15-minute",
-    "from": "2026-12-01T16:30:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 2769,
-    "datumOffsetMetres": 3.043,
-    "heightRmsMetres": 0.172,
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3575,
+    "datumOffsetMetres": 0.422,
+    "heightRmsMetres": 0.139,
     "highTimeMinutes": {
-     "n": 56,
-     "mean": 1.625,
-     "rms": 5.605,
-     "meanAbs": 4.616,
-     "p95Abs": 10.804
+     "n": 68,
+     "mean": -1.055,
+     "rms": 4.721,
+     "meanAbs": 3.182,
+     "p95Abs": 8.435
     },
     "highHeightMetres": {
-     "n": 56,
-     "mean": -0.003,
-     "rms": 0.176,
-     "meanAbs": 0.149,
-     "p95Abs": 0.332
+     "n": 68,
+     "mean": -0.001,
+     "rms": 0.132,
+     "meanAbs": 0.109,
+     "p95Abs": 0.247
     },
     "lowTimeMinutes": {
-     "n": 55,
-     "mean": 7.278,
-     "rms": 8.667,
-     "meanAbs": 7.762,
-     "p95Abs": 12.897
+     "n": 69,
+     "mean": -0.251,
+     "rms": 5.221,
+     "meanAbs": 4.061,
+     "p95Abs": 10.406
     },
     "lowHeightMetres": {
-     "n": 55,
-     "mean": 0.022,
-     "rms": 0.16,
-     "meanAbs": 0.136,
-     "p95Abs": 0.279
+     "n": 69,
+     "mean": -0.02,
+     "rms": 0.154,
+     "meanAbs": 0.123,
+     "p95Abs": 0.307
     }
    },
-   "gaugeHeldBack": {
-    "label": "last 8 days, not in the fit",
-    "from": "2026-12-22T15:15:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 769,
-    "datumOffsetMetres": 0.049,
-    "heightRmsMetres": 0.161,
-    "highTimeMinutes": {
-     "n": 15,
-     "mean": -6.612,
-     "rms": 8.22,
-     "meanAbs": 7.616,
-     "p95Abs": 12.397
-    },
-    "highHeightMetres": {
-     "n": 15,
-     "mean": -0.093,
-     "rms": 0.172,
-     "meanAbs": 0.131,
-     "p95Abs": 0.333
-    },
-    "lowTimeMinutes": {
-     "n": 15,
-     "mean": 1.127,
-     "rms": 4.401,
-     "meanAbs": 3.752,
-     "p95Abs": 7.349
-    },
-    "lowHeightMetres": {
-     "n": 15,
-     "mean": 0.077,
-     "rms": 0.166,
-     "meanAbs": 0.136,
-     "p95Abs": 0.286
-    }
-   }
-  },
-  "Workington": {
    "eot20Only": {
-    "label": "observed month, 15-minute",
-    "from": "2026-12-01T16:15:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 2768,
-    "datumOffsetMetres": 4.605,
-    "heightRmsMetres": 0.247,
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3575,
+    "datumOffsetMetres": 0.421,
+    "heightRmsMetres": 0.15,
     "highTimeMinutes": {
-     "n": 55,
-     "mean": -2.08,
-     "rms": 6.092,
-     "meanAbs": 5.2,
-     "p95Abs": 10.704
+     "n": 68,
+     "mean": 2.931,
+     "rms": 6.221,
+     "meanAbs": 5.145,
+     "p95Abs": 11.853
     },
     "highHeightMetres": {
-     "n": 55,
-     "mean": 0.134,
-     "rms": 0.223,
-     "meanAbs": 0.182,
-     "p95Abs": 0.407
-    },
-    "lowTimeMinutes": {
-     "n": 56,
-     "mean": 3.591,
-     "rms": 4.952,
-     "meanAbs": 4.281,
-     "p95Abs": 8.237
-    },
-    "lowHeightMetres": {
-     "n": 56,
-     "mean": -0.061,
-     "rms": 0.233,
-     "meanAbs": 0.197,
-     "p95Abs": 0.378
-    }
-   },
-   "gaugeHeldBack": {
-    "label": "last 8 days, not in the fit",
-    "from": "2026-12-22T15:15:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 769,
-    "datumOffsetMetres": 0.158,
-    "heightRmsMetres": 0.239,
-    "highTimeMinutes": {
-     "n": 15,
-     "mean": -3.725,
-     "rms": 5.011,
-     "meanAbs": 3.829,
-     "p95Abs": 8.86
-    },
-    "highHeightMetres": {
-     "n": 15,
-     "mean": -0.239,
-     "rms": 0.29,
-     "meanAbs": 0.243,
-     "p95Abs": 0.557
-    },
-    "lowTimeMinutes": {
-     "n": 15,
-     "mean": -5.321,
-     "rms": 5.874,
-     "meanAbs": 5.396,
-     "p95Abs": 9.182
-    },
-    "lowHeightMetres": {
-     "n": 15,
-     "mean": 0.262,
-     "rms": 0.295,
-     "meanAbs": 0.266,
-     "p95Abs": 0.446
-    }
-   }
-  },
-  "Plymouth": {
-   "eot20Only": {
-    "label": "observed month, 15-minute",
-    "from": "2026-12-01T16:15:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 2766,
-    "datumOffsetMetres": 3.512,
-    "heightRmsMetres": 0.178,
-    "highTimeMinutes": {
-     "n": 56,
-     "mean": 3.231,
-     "rms": 14.083,
-     "meanAbs": 12.543,
-     "p95Abs": 23.26
-    },
-    "highHeightMetres": {
-     "n": 56,
-     "mean": -0.032,
+     "n": 68,
+     "mean": 0.006,
      "rms": 0.155,
-     "meanAbs": 0.115,
-     "p95Abs": 0.294
+     "meanAbs": 0.123,
+     "p95Abs": 0.292
     },
     "lowTimeMinutes": {
-     "n": 55,
-     "mean": 3.642,
-     "rms": 15.23,
-     "meanAbs": 13.05,
-     "p95Abs": 26.79
+     "n": 69,
+     "mean": 7.662,
+     "rms": 9.953,
+     "meanAbs": 8.781,
+     "p95Abs": 15.624
     },
     "lowHeightMetres": {
-     "n": 55,
-     "mean": -0.042,
-     "rms": 0.196,
-     "meanAbs": 0.159,
-     "p95Abs": 0.351
-    }
-   },
-   "gaugeHeldBack": {
-    "label": "last 8 days, not in the fit",
-    "from": "2026-12-22T15:15:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 769,
-    "datumOffsetMetres": -0.058,
-    "heightRmsMetres": 0.188,
-    "highTimeMinutes": {
-     "n": 15,
-     "mean": 1.433,
-     "rms": 3.382,
-     "meanAbs": 2.7,
-     "p95Abs": 6.709
-    },
-    "highHeightMetres": {
-     "n": 15,
-     "mean": -0.094,
-     "rms": 0.133,
-     "meanAbs": 0.105,
-     "p95Abs": 0.253
-    },
-    "lowTimeMinutes": {
-     "n": 15,
-     "mean": 12.99,
-     "rms": 15.225,
-     "meanAbs": 13.592,
-     "p95Abs": 22.324
-    },
-    "lowHeightMetres": {
-     "n": 15,
-     "mean": 0.087,
-     "rms": 0.108,
-     "meanAbs": 0.094,
-     "p95Abs": 0.166
-    }
-   }
-  },
-  "Newhaven": {
-   "eot20Only": {
-    "label": "observed month, 15-minute",
-    "from": "2026-12-01T16:15:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 2765,
-    "datumOffsetMetres": 3.741,
-    "heightRmsMetres": 0.171,
-    "highTimeMinutes": {
-     "n": 55,
-     "mean": -7.261,
-     "rms": 9.922,
-     "meanAbs": 7.543,
-     "p95Abs": 21.002
-    },
-    "highHeightMetres": {
-     "n": 55,
-     "mean": 0.045,
-     "rms": 0.141,
-     "meanAbs": 0.107,
-     "p95Abs": 0.281
-    },
-    "lowTimeMinutes": {
-     "n": 56,
-     "mean": -2.306,
-     "rms": 4.932,
-     "meanAbs": 4.184,
-     "p95Abs": 9.025
-    },
-    "lowHeightMetres": {
-     "n": 56,
-     "mean": -0.023,
-     "rms": 0.142,
-     "meanAbs": 0.118,
-     "p95Abs": 0.267
-    }
-   },
-   "gaugeHeldBack": {
-    "label": "last 8 days, not in the fit",
-    "from": "2026-12-22T15:15:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 769,
-    "datumOffsetMetres": 0.03,
-    "heightRmsMetres": 0.202,
-    "highTimeMinutes": {
-     "n": 15,
-     "mean": 7.72,
-     "rms": 8.885,
-     "meanAbs": 7.896,
-     "p95Abs": 13.338
-    },
-    "highHeightMetres": {
-     "n": 15,
-     "mean": -0.265,
-     "rms": 0.304,
-     "meanAbs": 0.265,
-     "p95Abs": 0.475
-    },
-    "lowTimeMinutes": {
-     "n": 15,
-     "mean": 2.025,
-     "rms": 4.101,
-     "meanAbs": 3.56,
-     "p95Abs": 6.938
-    },
-    "lowHeightMetres": {
-     "n": 15,
-     "mean": 0.17,
-     "rms": 0.201,
-     "meanAbs": 0.189,
+     "n": 69,
+     "mean": -0.012,
+     "rms": 0.144,
+     "meanAbs": 0.112,
      "p95Abs": 0.307
     }
    }
   },
-  "Whitby": {
-   "eot20Only": {
-    "label": "observed month, 15-minute",
-    "from": "2026-12-01T16:30:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 2769,
-    "datumOffsetMetres": 3.578,
-    "heightRmsMetres": 0.181,
+  "Workington": {
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3576,
+    "datumOffsetMetres": 0.345,
+    "heightRmsMetres": 0.208,
     "highTimeMinutes": {
-     "n": 56,
-     "mean": 2.379,
-     "rms": 5.835,
-     "meanAbs": 4.867,
-     "p95Abs": 10.645
+     "n": 70,
+     "mean": -1.619,
+     "rms": 3.633,
+     "meanAbs": 2.641,
+     "p95Abs": 7.646
     },
     "highHeightMetres": {
-     "n": 56,
-     "mean": 0.031,
-     "rms": 0.178,
-     "meanAbs": 0.148,
-     "p95Abs": 0.343
+     "n": 70,
+     "mean": 0.001,
+     "rms": 0.207,
+     "meanAbs": 0.16,
+     "p95Abs": 0.451
     },
     "lowTimeMinutes": {
-     "n": 55,
-     "mean": 2.638,
-     "rms": 5.817,
-     "meanAbs": 4.826,
-     "p95Abs": 10.359
+     "n": 72,
+     "mean": 2.035,
+     "rms": 6.702,
+     "meanAbs": 4.381,
+     "p95Abs": 11.276
     },
     "lowHeightMetres": {
-     "n": 55,
-     "mean": -0.029,
-     "rms": 0.176,
-     "meanAbs": 0.152,
-     "p95Abs": 0.315
+     "n": 72,
+     "mean": -0.002,
+     "rms": 0.201,
+     "meanAbs": 0.16,
+     "p95Abs": 0.36
     }
    },
-   "gaugeHeldBack": {
-    "label": "last 8 days, not in the fit",
-    "from": "2026-12-22T15:15:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 769,
-    "datumOffsetMetres": 0.038,
-    "heightRmsMetres": 0.17,
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3576,
+    "datumOffsetMetres": 0.345,
+    "heightRmsMetres": 0.236,
     "highTimeMinutes": {
-     "n": 15,
-     "mean": -3.992,
-     "rms": 6.557,
-     "meanAbs": 5.652,
-     "p95Abs": 11.333
+     "n": 70,
+     "mean": -0.99,
+     "rms": 9.964,
+     "meanAbs": 8.166,
+     "p95Abs": 20.538
     },
     "highHeightMetres": {
-     "n": 15,
-     "mean": -0.058,
-     "rms": 0.161,
-     "meanAbs": 0.121,
-     "p95Abs": 0.33
+     "n": 70,
+     "mean": 0.144,
+     "rms": 0.258,
+     "meanAbs": 0.213,
+     "p95Abs": 0.492
     },
     "lowTimeMinutes": {
-     "n": 15,
-     "mean": 1.365,
-     "rms": 3.865,
-     "meanAbs": 2.985,
-     "p95Abs": 7.403
+     "n": 72,
+     "mean": 5.41,
+     "rms": 7.396,
+     "meanAbs": 6.386,
+     "p95Abs": 13.903
     },
     "lowHeightMetres": {
-     "n": 15,
-     "mean": 0.066,
-     "rms": 0.174,
-     "meanAbs": 0.137,
-     "p95Abs": 0.305
+     "n": 72,
+     "mean": -0.087,
+     "rms": 0.242,
+     "meanAbs": 0.203,
+     "p95Abs": 0.407
     }
    }
   },
-  "Liverpool": {
-   "eot20Only": {
-    "label": "observed month, 15-minute",
-    "from": "2026-12-01T16:15:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 2768,
-    "datumOffsetMetres": 5.401,
-    "heightRmsMetres": 0.277,
-    "highTimeMinutes": {
-     "n": 55,
-     "mean": 7.677,
-     "rms": 8.837,
-     "meanAbs": 7.831,
-     "p95Abs": 15.392
-    },
-    "highHeightMetres": {
-     "n": 55,
-     "mean": 0.152,
-     "rms": 0.225,
-     "meanAbs": 0.191,
-     "p95Abs": 0.401
-    },
-    "lowTimeMinutes": {
-     "n": 56,
-     "mean": 13.791,
-     "rms": 17.752,
-     "meanAbs": 15.068,
-     "p95Abs": 32.859
-    },
-    "lowHeightMetres": {
-     "n": 56,
-     "mean": -0.108,
-     "rms": 0.204,
-     "meanAbs": 0.171,
-     "p95Abs": 0.359
-    }
-   },
+  "Plymouth": {
    "gaugeHeldBack": {
-    "label": "last 8 days, not in the fit",
-    "from": "2026-12-22T15:15:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 769,
-    "datumOffsetMetres": 0.106,
-    "heightRmsMetres": 0.19,
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3578,
+    "datumOffsetMetres": 0.307,
+    "heightRmsMetres": 0.136,
     "highTimeMinutes": {
-     "n": 15,
-     "mean": 1.221,
-     "rms": 2.092,
-     "meanAbs": 1.738,
-     "p95Abs": 3.348
+     "n": 72,
+     "mean": 1.642,
+     "rms": 7.868,
+     "meanAbs": 5.649,
+     "p95Abs": 17.998
     },
     "highHeightMetres": {
-     "n": 15,
-     "mean": -0.157,
-     "rms": 0.22,
-     "meanAbs": 0.163,
-     "p95Abs": 0.47
+     "n": 72,
+     "mean": 0.013,
+     "rms": 0.144,
+     "meanAbs": 0.109,
+     "p95Abs": 0.279
     },
     "lowTimeMinutes": {
-     "n": 15,
-     "mean": 2.737,
-     "rms": 5.887,
-     "meanAbs": 5.143,
-     "p95Abs": 9.783
+     "n": 71,
+     "mean": -1.599,
+     "rms": 5.049,
+     "meanAbs": 4.091,
+     "p95Abs": 8.759
     },
     "lowHeightMetres": {
-     "n": 15,
-     "mean": 0.159,
-     "rms": 0.205,
-     "meanAbs": 0.172,
-     "p95Abs": 0.334
-    }
-   }
-  },
-  "Hinkley_Point": {
-   "eot20Only": {
-    "label": "observed month, 15-minute",
-    "from": "2026-12-01T16:15:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 2663,
-    "datumOffsetMetres": 6.179,
-    "heightRmsMetres": 0.4,
-    "highTimeMinutes": {
-     "n": 54,
-     "mean": -10.129,
-     "rms": 15.738,
-     "meanAbs": 10.944,
-     "p95Abs": 34.884
-    },
-    "highHeightMetres": {
-     "n": 54,
-     "mean": 0.026,
-     "rms": 0.154,
-     "meanAbs": 0.128,
-     "p95Abs": 0.271
-    },
-    "lowTimeMinutes": {
-     "n": 53,
-     "mean": -15.838,
-     "rms": 20.223,
-     "meanAbs": 17.347,
-     "p95Abs": 33.444
-    },
-    "lowHeightMetres": {
-     "n": 53,
-     "mean": -0.115,
-     "rms": 0.298,
-     "meanAbs": 0.238,
-     "p95Abs": 0.568
-    }
-   },
-   "gaugeHeldBack": {
-    "label": "last 8 days, not in the fit",
-    "from": "2026-12-22T15:15:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 737,
-    "datumOffsetMetres": 0.016,
-    "heightRmsMetres": 0.473,
-    "highTimeMinutes": {
-     "n": 15,
-     "mean": 9.357,
-     "rms": 9.967,
-     "meanAbs": 9.357,
-     "p95Abs": 15.044
-    },
-    "highHeightMetres": {
-     "n": 15,
-     "mean": -0.347,
-     "rms": 0.399,
-     "meanAbs": 0.347,
-     "p95Abs": 0.709
-    },
-    "lowTimeMinutes": {
-     "n": 15,
-     "mean": 19.325,
-     "rms": 20.73,
-     "meanAbs": 19.325,
-     "p95Abs": 29.38
-    },
-    "lowHeightMetres": {
-     "n": 15,
-     "mean": 0.473,
-     "rms": 0.492,
-     "meanAbs": 0.473,
-     "p95Abs": 0.693
-    }
-   }
-  },
-  "Harwich": {
-   "eot20Only": {
-    "label": "observed month, 15-minute",
-    "from": "2026-12-01T16:30:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 2774,
-    "datumOffsetMetres": 2.256,
-    "heightRmsMetres": 0.252,
-    "highTimeMinutes": {
-     "n": 55,
-     "mean": 3.966,
-     "rms": 16.436,
-     "meanAbs": 13.711,
-     "p95Abs": 27.67
-    },
-    "highHeightMetres": {
-     "n": 55,
-     "mean": 0.201,
-     "rms": 0.289,
-     "meanAbs": 0.223,
-     "p95Abs": 0.591
-    },
-    "lowTimeMinutes": {
-     "n": 56,
-     "mean": 1.547,
-     "rms": 13.645,
-     "meanAbs": 9.51,
-     "p95Abs": 22.145
-    },
-    "lowHeightMetres": {
-     "n": 56,
-     "mean": -0.08,
-     "rms": 0.233,
-     "meanAbs": 0.193,
-     "p95Abs": 0.431
-    }
-   },
-   "gaugeHeldBack": {
-    "label": "last 8 days, not in the fit",
-    "from": "2026-12-22T15:15:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 769,
-    "datumOffsetMetres": 0.055,
-    "heightRmsMetres": 0.29,
-    "highTimeMinutes": {
-     "n": 15,
-     "mean": 10.568,
-     "rms": 13.41,
-     "meanAbs": 11.072,
-     "p95Abs": 25.534
-    },
-    "highHeightMetres": {
-     "n": 15,
-     "mean": -0.255,
-     "rms": 0.334,
-     "meanAbs": 0.285,
-     "p95Abs": 0.526
-    },
-    "lowTimeMinutes": {
-     "n": 15,
-     "mean": 5.542,
-     "rms": 8.16,
-     "meanAbs": 6.419,
-     "p95Abs": 14.391
-    },
-    "lowHeightMetres": {
-     "n": 15,
-     "mean": 0.128,
-     "rms": 0.27,
-     "meanAbs": 0.229,
-     "p95Abs": 0.459
-    }
-   }
-  },
-  "Newlyn": {
-   "eot20Only": {
-    "label": "observed month, 15-minute",
-    "from": "2026-12-01T16:15:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 2765,
-    "datumOffsetMetres": 3.318,
-    "heightRmsMetres": 0.153,
-    "highTimeMinutes": {
-     "n": 56,
-     "mean": -7.411,
-     "rms": 8.415,
-     "meanAbs": 7.724,
-     "p95Abs": 13.709
-    },
-    "highHeightMetres": {
-     "n": 56,
-     "mean": 0.009,
-     "rms": 0.118,
-     "meanAbs": 0.083,
-     "p95Abs": 0.218
-    },
-    "lowTimeMinutes": {
-     "n": 55,
-     "mean": -4.925,
-     "rms": 9.65,
-     "meanAbs": 6.818,
-     "p95Abs": 18.607
-    },
-    "lowHeightMetres": {
-     "n": 55,
+     "n": 71,
      "mean": -0.018,
-     "rms": 0.11,
-     "meanAbs": 0.08,
-     "p95Abs": 0.245
+     "rms": 0.123,
+     "meanAbs": 0.1,
+     "p95Abs": 0.22
     }
    },
-   "gaugeHeldBack": {
-    "label": "last 8 days, not in the fit",
-    "from": "2026-12-22T15:15:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 769,
-    "datumOffsetMetres": -0.073,
-    "heightRmsMetres": 0.112,
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3578,
+    "datumOffsetMetres": 0.307,
+    "heightRmsMetres": 0.192,
     "highTimeMinutes": {
-     "n": 15,
-     "mean": 6.642,
-     "rms": 6.963,
-     "meanAbs": 6.642,
-     "p95Abs": 9.446
+     "n": 72,
+     "mean": 4.017,
+     "rms": 19.895,
+     "meanAbs": 16.516,
+     "p95Abs": 39.803
     },
     "highHeightMetres": {
-     "n": 15,
-     "mean": -0.071,
-     "rms": 0.104,
-     "meanAbs": 0.083,
-     "p95Abs": 0.182
+     "n": 72,
+     "mean": -0.028,
+     "rms": 0.22,
+     "meanAbs": 0.186,
+     "p95Abs": 0.414
     },
     "lowTimeMinutes": {
-     "n": 15,
-     "mean": 3.153,
-     "rms": 4.179,
-     "meanAbs": 3.546,
-     "p95Abs": 6.688
+     "n": 71,
+     "mean": 0.95,
+     "rms": 15.433,
+     "meanAbs": 12.706,
+     "p95Abs": 24.588
     },
     "lowHeightMetres": {
-     "n": 15,
-     "mean": 0.078,
-     "rms": 0.095,
-     "meanAbs": 0.084,
-     "p95Abs": 0.143
+     "n": 71,
+     "mean": -0.044,
+     "rms": 0.139,
+     "meanAbs": 0.115,
+     "p95Abs": 0.222
     }
    }
   },
-  "Portsmouth": {
-   "eot20Only": {
-    "label": "observed month, 15-minute",
-    "from": "2026-12-01T16:15:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 2765,
-    "datumOffsetMetres": 2.982,
-    "heightRmsMetres": 0.223,
-    "highTimeMinutes": {
-     "n": 55,
-     "mean": -21.354,
-     "rms": 25.57,
-     "meanAbs": 21.354,
-     "p95Abs": 51.373
-    },
-    "highHeightMetres": {
-     "n": 55,
-     "mean": -0.009,
-     "rms": 0.197,
-     "meanAbs": 0.159,
-     "p95Abs": 0.369
-    },
-    "lowTimeMinutes": {
-     "n": 56,
-     "mean": -35.138,
-     "rms": 35.813,
-     "meanAbs": 35.138,
-     "p95Abs": 45.454
-    },
-    "lowHeightMetres": {
-     "n": 56,
-     "mean": -0.157,
-     "rms": 0.267,
-     "meanAbs": 0.222,
-     "p95Abs": 0.469
-    }
-   },
+  "Newhaven": {
    "gaugeHeldBack": {
-    "label": "last 8 days, not in the fit",
-    "from": "2026-12-22T15:15:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 769,
-    "datumOffsetMetres": 0.011,
-    "heightRmsMetres": 0.175,
-    "highTimeMinutes": {
-     "n": 15,
-     "mean": -7.469,
-     "rms": 10.154,
-     "meanAbs": 7.469,
-     "p95Abs": 19.38
-    },
-    "highHeightMetres": {
-     "n": 15,
-     "mean": -0.128,
-     "rms": 0.203,
-     "meanAbs": 0.154,
-     "p95Abs": 0.399
-    },
-    "lowTimeMinutes": {
-     "n": 15,
-     "mean": 7.808,
-     "rms": 9.521,
-     "meanAbs": 8.808,
-     "p95Abs": 13.982
-    },
-    "lowHeightMetres": {
-     "n": 15,
-     "mean": 0.017,
-     "rms": 0.11,
-     "meanAbs": 0.089,
-     "p95Abs": 0.193
-    }
-   }
-  },
-  "Immingham": {
-   "eot20Only": {
-    "label": "observed month, 15-minute",
-    "from": "2026-12-01T16:30:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 2586,
-    "datumOffsetMetres": 4.108,
-    "heightRmsMetres": 0.402,
-    "highTimeMinutes": {
-     "n": 50,
-     "mean": 24.13,
-     "rms": 25.359,
-     "meanAbs": 24.13,
-     "p95Abs": 33.876
-    },
-    "highHeightMetres": {
-     "n": 50,
-     "mean": 0.11,
-     "rms": 0.227,
-     "meanAbs": 0.176,
-     "p95Abs": 0.434
-    },
-    "lowTimeMinutes": {
-     "n": 54,
-     "mean": 23.163,
-     "rms": 26.12,
-     "meanAbs": 23.441,
-     "p95Abs": 37.313
-    },
-    "lowHeightMetres": {
-     "n": 54,
-     "mean": -0.078,
-     "rms": 0.231,
-     "meanAbs": 0.196,
-     "p95Abs": 0.416
-    }
-   },
-   "gaugeHeldBack": {
-    "label": "last 8 days, not in the fit",
-    "from": "2026-12-22T15:15:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 716,
-    "datumOffsetMetres": 0.023,
-    "heightRmsMetres": 0.301,
-    "highTimeMinutes": {
-     "n": 13,
-     "mean": 3.476,
-     "rms": 6.402,
-     "meanAbs": 5.457,
-     "p95Abs": 11.365
-    },
-    "highHeightMetres": {
-     "n": 13,
-     "mean": -0.216,
-     "rms": 0.3,
-     "meanAbs": 0.248,
-     "p95Abs": 0.521
-    },
-    "lowTimeMinutes": {
-     "n": 15,
-     "mean": 15.193,
-     "rms": 15.934,
-     "meanAbs": 15.193,
-     "p95Abs": 22.351
-    },
-    "lowHeightMetres": {
-     "n": 15,
-     "mean": 0.214,
-     "rms": 0.304,
-     "meanAbs": 0.259,
-     "p95Abs": 0.468
-    }
-   }
-  },
-  "St_Marys": {
-   "eot20Only": {
-    "label": "observed month, 15-minute",
-    "from": "2026-12-01T16:15:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 2768,
-    "datumOffsetMetres": 3.127,
-    "heightRmsMetres": 0.126,
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 2846,
+    "datumOffsetMetres": 0.202,
+    "heightRmsMetres": 0.178,
     "highTimeMinutes": {
      "n": 56,
-     "mean": -5.962,
-     "rms": 7.399,
-     "meanAbs": 6.56,
-     "p95Abs": 13.455
+     "mean": 1.224,
+     "rms": 5.032,
+     "meanAbs": 4.019,
+     "p95Abs": 9.272
     },
     "highHeightMetres": {
      "n": 56,
      "mean": -0.003,
-     "rms": 0.102,
-     "meanAbs": 0.075,
-     "p95Abs": 0.214
+     "rms": 0.183,
+     "meanAbs": 0.143,
+     "p95Abs": 0.338
     },
     "lowTimeMinutes": {
-     "n": 55,
-     "mean": -4.043,
-     "rms": 5.459,
-     "meanAbs": 4.395,
-     "p95Abs": 11.5
+     "n": 56,
+     "mean": 2.748,
+     "rms": 6.315,
+     "meanAbs": 4.548,
+     "p95Abs": 11.832
     },
     "lowHeightMetres": {
-     "n": 55,
-     "mean": 0.002,
-     "rms": 0.109,
-     "meanAbs": 0.084,
-     "p95Abs": 0.201
+     "n": 56,
+     "mean": -0.001,
+     "rms": 0.162,
+     "meanAbs": 0.127,
+     "p95Abs": 0.297
     }
    },
-   "gaugeHeldBack": {
-    "label": "last 8 days, not in the fit",
-    "from": "2026-12-22T15:15:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 769,
-    "datumOffsetMetres": -0.112,
-    "heightRmsMetres": 0.104,
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 2846,
+    "datumOffsetMetres": 0.203,
+    "heightRmsMetres": 0.206,
     "highTimeMinutes": {
-     "n": 15,
-     "mean": 6.102,
-     "rms": 6.519,
-     "meanAbs": 6.102,
-     "p95Abs": 9.149
+     "n": 56,
+     "mean": -5.919,
+     "rms": 11.183,
+     "meanAbs": 8.269,
+     "p95Abs": 18.692
     },
     "highHeightMetres": {
-     "n": 15,
-     "mean": -0.074,
-     "rms": 0.118,
-     "meanAbs": 0.1,
-     "p95Abs": 0.201
+     "n": 56,
+     "mean": 0.055,
+     "rms": 0.22,
+     "meanAbs": 0.169,
+     "p95Abs": 0.427
     },
     "lowTimeMinutes": {
-     "n": 15,
-     "mean": 3.042,
-     "rms": 3.698,
-     "meanAbs": 3.042,
-     "p95Abs": 6.18
+     "n": 56,
+     "mean": -0.949,
+     "rms": 6.135,
+     "meanAbs": 4.849,
+     "p95Abs": 11.889
     },
     "lowHeightMetres": {
-     "n": 15,
-     "mean": 0.046,
-     "rms": 0.076,
-     "meanAbs": 0.068,
-     "p95Abs": 0.125
+     "n": 56,
+     "mean": -0.029,
+     "rms": 0.187,
+     "meanAbs": 0.164,
+     "p95Abs": 0.314
     }
    }
   },
-  "Holyhead": {
-   "eot20Only": {
-    "label": "observed month, 15-minute",
-    "from": "2026-12-01T16:15:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 2768,
-    "datumOffsetMetres": 3.378,
-    "heightRmsMetres": 0.219,
-    "highTimeMinutes": {
-     "n": 55,
-     "mean": -0.394,
-     "rms": 3.999,
-     "meanAbs": 3.169,
-     "p95Abs": 7.778
-    },
-    "highHeightMetres": {
-     "n": 55,
-     "mean": -0.111,
-     "rms": 0.253,
-     "meanAbs": 0.21,
-     "p95Abs": 0.44
-    },
-    "lowTimeMinutes": {
-     "n": 56,
-     "mean": -3.203,
-     "rms": 5.099,
-     "meanAbs": 4.135,
-     "p95Abs": 9.738
-    },
-    "lowHeightMetres": {
-     "n": 56,
-     "mean": 0.04,
-     "rms": 0.167,
-     "meanAbs": 0.131,
-     "p95Abs": 0.378
-    }
-   },
+  "Whitby": {
    "gaugeHeldBack": {
-    "label": "last 8 days, not in the fit",
-    "from": "2026-12-22T15:15:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 769,
-    "datumOffsetMetres": 0.018,
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3314,
+    "datumOffsetMetres": 0.535,
     "heightRmsMetres": 0.145,
     "highTimeMinutes": {
-     "n": 15,
-     "mean": -6.729,
-     "rms": 7.525,
-     "meanAbs": 6.729,
-     "p95Abs": 11.457
+     "n": 64,
+     "mean": -1.057,
+     "rms": 5.322,
+     "meanAbs": 3.414,
+     "p95Abs": 10.704
     },
     "highHeightMetres": {
-     "n": 15,
-     "mean": -0.007,
-     "rms": 0.112,
-     "meanAbs": 0.083,
-     "p95Abs": 0.238
+     "n": 64,
+     "mean": 0.006,
+     "rms": 0.128,
+     "meanAbs": 0.103,
+     "p95Abs": 0.265
     },
     "lowTimeMinutes": {
-     "n": 15,
-     "mean": -5.234,
-     "rms": 5.767,
-     "meanAbs": 5.234,
-     "p95Abs": 9.628
+     "n": 63,
+     "mean": -1.207,
+     "rms": 4.809,
+     "meanAbs": 3.747,
+     "p95Abs": 10.623
     },
     "lowHeightMetres": {
-     "n": 15,
-     "mean": 0.019,
-     "rms": 0.122,
-     "meanAbs": 0.102,
-     "p95Abs": 0.19
+     "n": 63,
+     "mean": -0.017,
+     "rms": 0.167,
+     "meanAbs": 0.131,
+     "p95Abs": 0.321
+    }
+   },
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3314,
+    "datumOffsetMetres": 0.535,
+    "heightRmsMetres": 0.159,
+    "highTimeMinutes": {
+     "n": 64,
+     "mean": 5.083,
+     "rms": 7.997,
+     "meanAbs": 6.487,
+     "p95Abs": 12.303
+    },
+    "highHeightMetres": {
+     "n": 64,
+     "mean": 0.041,
+     "rms": 0.163,
+     "meanAbs": 0.127,
+     "p95Abs": 0.338
+    },
+    "lowTimeMinutes": {
+     "n": 63,
+     "mean": 3.571,
+     "rms": 8.475,
+     "meanAbs": 6.931,
+     "p95Abs": 17.933
+    },
+    "lowHeightMetres": {
+     "n": 63,
+     "mean": -0.062,
+     "rms": 0.177,
+     "meanAbs": 0.139,
+     "p95Abs": 0.342
     }
    }
   },
-  "Fishguard": {
-   "eot20Only": {
-    "label": "observed month, 15-minute",
-    "from": "2026-12-01T16:15:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 2403,
-    "datumOffsetMetres": 2.754,
-    "heightRmsMetres": 0.245,
+  "Liverpool": {
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3576,
+    "datumOffsetMetres": 0.429,
+    "heightRmsMetres": 0.192,
     "highTimeMinutes": {
-     "n": 50,
-     "mean": 13.416,
-     "rms": 14.331,
-     "meanAbs": 13.416,
-     "p95Abs": 19.983
+     "n": 70,
+     "mean": -0.829,
+     "rms": 4.43,
+     "meanAbs": 3.07,
+     "p95Abs": 6.68
     },
     "highHeightMetres": {
-     "n": 50,
-     "mean": -0.014,
-     "rms": 0.14,
-     "meanAbs": 0.114,
-     "p95Abs": 0.245
+     "n": 70,
+     "mean": 0.003,
+     "rms": 0.187,
+     "meanAbs": 0.143,
+     "p95Abs": 0.339
     },
     "lowTimeMinutes": {
-     "n": 49,
-     "mean": 26.722,
-     "rms": 29.125,
-     "meanAbs": 26.722,
-     "p95Abs": 47.423
+     "n": 72,
+     "mean": 0.873,
+     "rms": 9.078,
+     "meanAbs": 5.723,
+     "p95Abs": 15.437
     },
     "lowHeightMetres": {
-     "n": 49,
-     "mean": 0.122,
-     "rms": 0.191,
-     "meanAbs": 0.135,
-     "p95Abs": 0.418
+     "n": 72,
+     "mean": -0.031,
+     "rms": 0.21,
+     "meanAbs": 0.175,
+     "p95Abs": 0.379
     }
    },
-   "gaugeHeldBack": {
-    "label": "last 8 days, not in the fit",
-    "from": "2026-12-22T15:15:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 752,
-    "datumOffsetMetres": -0.018,
-    "heightRmsMetres": 0.14,
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3576,
+    "datumOffsetMetres": 0.43,
+    "heightRmsMetres": 0.302,
     "highTimeMinutes": {
-     "n": 15,
-     "mean": 6.16,
-     "rms": 7.333,
-     "meanAbs": 6.594,
-     "p95Abs": 12.651
+     "n": 70,
+     "mean": 8.099,
+     "rms": 11.489,
+     "meanAbs": 9.203,
+     "p95Abs": 23.331
     },
     "highHeightMetres": {
-     "n": 15,
-     "mean": 0.044,
-     "rms": 0.114,
-     "meanAbs": 0.092,
-     "p95Abs": 0.196
+     "n": 70,
+     "mean": 0.174,
+     "rms": 0.273,
+     "meanAbs": 0.226,
+     "p95Abs": 0.504
     },
     "lowTimeMinutes": {
-     "n": 15,
-     "mean": 7.101,
-     "rms": 9.362,
-     "meanAbs": 7.85,
-     "p95Abs": 17.028
+     "n": 72,
+     "mean": 14.859,
+     "rms": 19.6,
+     "meanAbs": 16.399,
+     "p95Abs": 37.143
     },
     "lowHeightMetres": {
-     "n": 15,
-     "mean": -0.107,
-     "rms": 0.149,
-     "meanAbs": 0.117,
+     "n": 72,
+     "mean": -0.179,
+     "rms": 0.296,
+     "meanAbs": 0.253,
+     "p95Abs": 0.507
+    }
+   }
+  },
+  "Hinkley_Point": {
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3569,
+    "datumOffsetMetres": 0.271,
+    "heightRmsMetres": 0.219,
+    "highTimeMinutes": {
+     "n": 71,
+     "mean": -1.185,
+     "rms": 4.707,
+     "meanAbs": 3.674,
+     "p95Abs": 8.852
+    },
+    "highHeightMetres": {
+     "n": 71,
+     "mean": 0.043,
+     "rms": 0.216,
+     "meanAbs": 0.179,
+     "p95Abs": 0.412
+    },
+    "lowTimeMinutes": {
+     "n": 72,
+     "mean": -2.288,
+     "rms": 6.41,
+     "meanAbs": 5.292,
+     "p95Abs": 12.071
+    },
+    "lowHeightMetres": {
+     "n": 72,
+     "mean": -0.03,
+     "rms": 0.234,
+     "meanAbs": 0.18,
+     "p95Abs": 0.467
+    }
+   },
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3566,
+    "datumOffsetMetres": 0.27,
+    "heightRmsMetres": 0.475,
+    "highTimeMinutes": {
+     "n": 71,
+     "mean": -12.411,
+     "rms": 17.822,
+     "meanAbs": 12.863,
+     "p95Abs": 35.707
+    },
+    "highHeightMetres": {
+     "n": 71,
+     "mean": -0.021,
+     "rms": 0.331,
+     "meanAbs": 0.271,
+     "p95Abs": 0.618
+    },
+    "lowTimeMinutes": {
+     "n": 72,
+     "mean": -17.524,
+     "rms": 23.042,
+     "meanAbs": 18.607,
+     "p95Abs": 41.628
+    },
+    "lowHeightMetres": {
+     "n": 72,
+     "mean": -0.077,
+     "rms": 0.321,
+     "meanAbs": 0.254,
+     "p95Abs": 0.646
+    }
+   }
+  },
+  "Harwich": {
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3574,
+    "datumOffsetMetres": 0.224,
+    "heightRmsMetres": 0.213,
+    "highTimeMinutes": {
+     "n": 70,
+     "mean": -1.64,
+     "rms": 13.764,
+     "meanAbs": 7.28,
+     "p95Abs": 15.275
+    },
+    "highHeightMetres": {
+     "n": 70,
+     "mean": 0.041,
+     "rms": 0.236,
+     "meanAbs": 0.181,
+     "p95Abs": 0.482
+    },
+    "lowTimeMinutes": {
+     "n": 73,
+     "mean": -3.09,
+     "rms": 10.613,
+     "meanAbs": 8.091,
+     "p95Abs": 20.247
+    },
+    "lowHeightMetres": {
+     "n": 73,
+     "mean": -0.016,
+     "rms": 0.186,
+     "meanAbs": 0.15,
+     "p95Abs": 0.345
+    }
+   },
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3574,
+    "datumOffsetMetres": 0.224,
+    "heightRmsMetres": 0.257,
+    "highTimeMinutes": {
+     "n": 70,
+     "mean": 1.288,
+     "rms": 17.601,
+     "meanAbs": 13.348,
+     "p95Abs": 30.361
+    },
+    "highHeightMetres": {
+     "n": 70,
+     "mean": 0.215,
+     "rms": 0.318,
+     "meanAbs": 0.262,
+     "p95Abs": 0.584
+    },
+    "lowTimeMinutes": {
+     "n": 73,
+     "mean": 3.088,
+     "rms": 14.348,
+     "meanAbs": 10.847,
+     "p95Abs": 25.393
+    },
+    "lowHeightMetres": {
+     "n": 73,
+     "mean": -0.094,
+     "rms": 0.203,
+     "meanAbs": 0.155,
+     "p95Abs": 0.376
+    }
+   }
+  },
+  "Newlyn": {
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3581,
+    "datumOffsetMetres": 0.3,
+    "heightRmsMetres": 0.121,
+    "highTimeMinutes": {
+     "n": 73,
+     "mean": 0.251,
+     "rms": 4.377,
+     "meanAbs": 3.557,
+     "p95Abs": 8.478
+    },
+    "highHeightMetres": {
+     "n": 73,
+     "mean": -0.013,
+     "rms": 0.138,
+     "meanAbs": 0.108,
+     "p95Abs": 0.266
+    },
+    "lowTimeMinutes": {
+     "n": 71,
+     "mean": 0.053,
+     "rms": 3.924,
+     "meanAbs": 2.9,
+     "p95Abs": 8.017
+    },
+    "lowHeightMetres": {
+     "n": 71,
+     "mean": -0.004,
+     "rms": 0.111,
+     "meanAbs": 0.085,
+     "p95Abs": 0.186
+    }
+   },
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3581,
+    "datumOffsetMetres": 0.3,
+    "heightRmsMetres": 0.147,
+    "highTimeMinutes": {
+     "n": 73,
+     "mean": -4.749,
+     "rms": 11.545,
+     "meanAbs": 8.862,
+     "p95Abs": 25.536
+    },
+    "highHeightMetres": {
+     "n": 73,
+     "mean": -0.003,
+     "rms": 0.177,
+     "meanAbs": 0.149,
+     "p95Abs": 0.319
+    },
+    "lowTimeMinutes": {
+     "n": 71,
+     "mean": -4.834,
+     "rms": 10.603,
+     "meanAbs": 7.893,
+     "p95Abs": 16.826
+    },
+    "lowHeightMetres": {
+     "n": 71,
+     "mean": -0.028,
+     "rms": 0.141,
+     "meanAbs": 0.111,
      "p95Abs": 0.275
     }
    }
   },
-  "Ullapool": {
-   "eot20Only": {
-    "label": "observed month, 15-minute",
-    "from": "2026-12-01T16:30:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 2553,
-    "datumOffsetMetres": 3.205,
-    "heightRmsMetres": 0.206,
-    "highTimeMinutes": {
-     "n": 52,
-     "mean": -3.917,
-     "rms": 16.38,
-     "meanAbs": 12.403,
-     "p95Abs": 37.284
-    },
-    "highHeightMetres": {
-     "n": 52,
-     "mean": -0.007,
-     "rms": 0.219,
-     "meanAbs": 0.188,
-     "p95Abs": 0.382
-    },
-    "lowTimeMinutes": {
-     "n": 53,
-     "mean": -0.698,
-     "rms": 7.286,
-     "meanAbs": 5.775,
-     "p95Abs": 12.963
-    },
-    "lowHeightMetres": {
-     "n": 53,
-     "mean": -0.045,
-     "rms": 0.193,
-     "meanAbs": 0.162,
-     "p95Abs": 0.364
-    }
-   },
+  "Portsmouth": {
    "gaugeHeldBack": {
-    "label": "last 8 days, not in the fit",
-    "from": "2026-12-22T15:15:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 766,
-    "datumOffsetMetres": 0.13,
-    "heightRmsMetres": 0.135,
-    "highTimeMinutes": {
-     "n": 15,
-     "mean": -1.474,
-     "rms": 5.479,
-     "meanAbs": 4.571,
-     "p95Abs": 10.137
-    },
-    "highHeightMetres": {
-     "n": 15,
-     "mean": 0.132,
-     "rms": 0.173,
-     "meanAbs": 0.142,
-     "p95Abs": 0.303
-    },
-    "lowTimeMinutes": {
-     "n": 15,
-     "mean": -1.791,
-     "rms": 4.806,
-     "meanAbs": 3.609,
-     "p95Abs": 8.759
-    },
-    "lowHeightMetres": {
-     "n": 15,
-     "mean": -0.059,
-     "rms": 0.129,
-     "meanAbs": 0.099,
-     "p95Abs": 0.24
-    }
-   }
-  },
-  "Leith": {
-   "eot20Only": {
-    "label": "observed month, 15-minute",
-    "from": "2026-12-01T16:30:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 2767,
-    "datumOffsetMetres": 3.32,
-    "heightRmsMetres": 0.201,
-    "highTimeMinutes": {
-     "n": 56,
-     "mean": 8.897,
-     "rms": 12.725,
-     "meanAbs": 11.001,
-     "p95Abs": 20.7
-    },
-    "highHeightMetres": {
-     "n": 56,
-     "mean": 0.108,
-     "rms": 0.233,
-     "meanAbs": 0.19,
-     "p95Abs": 0.483
-    },
-    "lowTimeMinutes": {
-     "n": 55,
-     "mean": 13.421,
-     "rms": 19.26,
-     "meanAbs": 16.235,
-     "p95Abs": 32.589
-    },
-    "lowHeightMetres": {
-     "n": 55,
-     "mean": 0.003,
-     "rms": 0.194,
-     "meanAbs": 0.16,
-     "p95Abs": 0.341
-    }
-   },
-   "gaugeHeldBack": {
-    "label": "last 8 days, not in the fit",
-    "from": "2026-12-22T15:15:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 769,
-    "datumOffsetMetres": 0.03,
-    "heightRmsMetres": 0.178,
-    "highTimeMinutes": {
-     "n": 15,
-     "mean": -12.173,
-     "rms": 14.77,
-     "meanAbs": 13.664,
-     "p95Abs": 20.534
-    },
-    "highHeightMetres": {
-     "n": 15,
-     "mean": -0.122,
-     "rms": 0.178,
-     "meanAbs": 0.135,
-     "p95Abs": 0.318
-    },
-    "lowTimeMinutes": {
-     "n": 15,
-     "mean": 22.601,
-     "rms": 25.347,
-     "meanAbs": 22.811,
-     "p95Abs": 40.31
-    },
-    "lowHeightMetres": {
-     "n": 15,
-     "mean": 0.045,
-     "rms": 0.133,
-     "meanAbs": 0.104,
-     "p95Abs": 0.233
-    }
-   }
-  },
-  "Newport": {
-   "eot20Only": {
-    "label": "observed month, 15-minute",
-    "from": "2026-12-01T16:15:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 2735,
-    "datumOffsetMetres": 6.274,
-    "heightRmsMetres": 0.414,
-    "highTimeMinutes": {
-     "n": 55,
-     "mean": 4.373,
-     "rms": 13.516,
-     "meanAbs": 11.739,
-     "p95Abs": 23.511
-    },
-    "highHeightMetres": {
-     "n": 55,
-     "mean": 0.203,
-     "rms": 0.298,
-     "meanAbs": 0.25,
-     "p95Abs": 0.504
-    },
-    "lowTimeMinutes": {
-     "n": 54,
-     "mean": 5.642,
-     "rms": 19.768,
-     "meanAbs": 16.176,
-     "p95Abs": 37.483
-    },
-    "lowHeightMetres": {
-     "n": 54,
-     "mean": -0.487,
-     "rms": 0.576,
-     "meanAbs": 0.508,
-     "p95Abs": 0.971
-    }
-   },
-   "gaugeHeldBack": {
-    "label": "last 8 days, not in the fit",
-    "from": "2026-12-22T15:15:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 664,
-    "datumOffsetMetres": -0.078,
-    "heightRmsMetres": 0.429,
-    "highTimeMinutes": {
-     "n": 15,
-     "mean": 7.067,
-     "rms": 7.876,
-     "meanAbs": 7.067,
-     "p95Abs": 11.696
-    },
-    "highHeightMetres": {
-     "n": 15,
-     "mean": -0.376,
-     "rms": 0.428,
-     "meanAbs": 0.376,
-     "p95Abs": 0.757
-    },
-    "lowTimeMinutes": {
-     "n": 15,
-     "mean": 35.392,
-     "rms": 37.566,
-     "meanAbs": 35.392,
-     "p95Abs": 51.153
-    },
-    "lowHeightMetres": {
-     "n": 15,
-     "mean": 0.845,
-     "rms": 0.88,
-     "meanAbs": 0.845,
-     "p95Abs": 1.249
-    }
-   }
-  },
-  "Aberdeen": {
-   "eot20Only": {
-    "label": "observed month, 15-minute",
-    "from": "2026-12-01T16:30:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 2768,
-    "datumOffsetMetres": 2.725,
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3579,
+    "datumOffsetMetres": 0.246,
     "heightRmsMetres": 0.167,
     "highTimeMinutes": {
-     "n": 55,
-     "mean": -5.839,
-     "rms": 8.234,
-     "meanAbs": 6.442,
-     "p95Abs": 15.665
+     "n": 70,
+     "mean": 1.164,
+     "rms": 11.161,
+     "meanAbs": 8.652,
+     "p95Abs": 23.966
     },
     "highHeightMetres": {
-     "n": 55,
-     "mean": -0.005,
-     "rms": 0.177,
-     "meanAbs": 0.146,
-     "p95Abs": 0.321
+     "n": 70,
+     "mean": -0.009,
+     "rms": 0.164,
+     "meanAbs": 0.119,
+     "p95Abs": 0.33
     },
     "lowTimeMinutes": {
-     "n": 55,
-     "mean": -2.685,
-     "rms": 7.137,
-     "meanAbs": 5.613,
-     "p95Abs": 14.254
+     "n": 72,
+     "mean": -8.022,
+     "rms": 12.236,
+     "meanAbs": 9.332,
+     "p95Abs": 24.355
     },
     "lowHeightMetres": {
-     "n": 55,
-     "mean": 0.008,
-     "rms": 0.161,
-     "meanAbs": 0.136,
-     "p95Abs": 0.295
+     "n": 72,
+     "mean": 0.04,
+     "rms": 0.16,
+     "meanAbs": 0.124,
+     "p95Abs": 0.346
     }
    },
-   "gaugeHeldBack": {
-    "label": "last 8 days, not in the fit",
-    "from": "2026-12-22T15:15:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 769,
-    "datumOffsetMetres": 0.092,
-    "heightRmsMetres": 0.143,
-    "highTimeMinutes": {
-     "n": 15,
-     "mean": -10.577,
-     "rms": 11.576,
-     "meanAbs": 10.896,
-     "p95Abs": 14.987
-    },
-    "highHeightMetres": {
-     "n": 15,
-     "mean": -0.117,
-     "rms": 0.159,
-     "meanAbs": 0.133,
-     "p95Abs": 0.274
-    },
-    "lowTimeMinutes": {
-     "n": 15,
-     "mean": -2.12,
-     "rms": 3.972,
-     "meanAbs": 2.916,
-     "p95Abs": 7.078
-    },
-    "lowHeightMetres": {
-     "n": 15,
-     "mean": 0.099,
-     "rms": 0.153,
-     "meanAbs": 0.131,
-     "p95Abs": 0.258
-    }
-   }
-  },
-  "Milford_Haven": {
    "eot20Only": {
-    "label": "observed month, 15-minute",
-    "from": "2026-12-01T16:15:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 2769,
-    "datumOffsetMetres": 4.046,
-    "heightRmsMetres": 0.179,
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3579,
+    "datumOffsetMetres": 0.246,
+    "heightRmsMetres": 0.236,
     "highTimeMinutes": {
-     "n": 56,
-     "mean": 0.264,
-     "rms": 4.683,
-     "meanAbs": 3.43,
-     "p95Abs": 7.783
+     "n": 70,
+     "mean": -19.893,
+     "rms": 23.253,
+     "meanAbs": 20.55,
+     "p95Abs": 39.322
     },
     "highHeightMetres": {
-     "n": 56,
-     "mean": 0.06,
+     "n": 70,
+     "mean": 0.001,
      "rms": 0.154,
-     "meanAbs": 0.109,
-     "p95Abs": 0.308
+     "meanAbs": 0.115,
+     "p95Abs": 0.291
     },
     "lowTimeMinutes": {
-     "n": 55,
-     "mean": 1.321,
-     "rms": 5.374,
-     "meanAbs": 3.947,
-     "p95Abs": 8.459
+     "n": 72,
+     "mean": -30.578,
+     "rms": 35.9,
+     "meanAbs": 33.837,
+     "p95Abs": 52.105
     },
     "lowHeightMetres": {
-     "n": 55,
-     "mean": -0.01,
-     "rms": 0.161,
-     "meanAbs": 0.126,
-     "p95Abs": 0.316
-    }
-   },
-   "gaugeHeldBack": {
-    "label": "last 8 days, not in the fit",
-    "from": "2026-12-22T15:15:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 769,
-    "datumOffsetMetres": -0.037,
-    "heightRmsMetres": 0.153,
-    "highTimeMinutes": {
-     "n": 15,
-     "mean": 6.037,
-     "rms": 6.658,
-     "meanAbs": 6.037,
-     "p95Abs": 9.813
-    },
-    "highHeightMetres": {
-     "n": 15,
-     "mean": -0.082,
-     "rms": 0.141,
-     "meanAbs": 0.109,
-     "p95Abs": 0.281
-    },
-    "lowTimeMinutes": {
-     "n": 15,
-     "mean": 6.298,
-     "rms": 7.814,
-     "meanAbs": 6.298,
-     "p95Abs": 12.203
-    },
-    "lowHeightMetres": {
-     "n": 15,
-     "mean": 0.047,
-     "rms": 0.096,
-     "meanAbs": 0.086,
-     "p95Abs": 0.152
+     "n": 72,
+     "mean": -0.125,
+     "rms": 0.215,
+     "meanAbs": 0.184,
+     "p95Abs": 0.372
     }
    }
   },
-  "Millport": {
-   "eot20Only": {
-    "label": "observed month, 15-minute",
-    "from": "2026-12-01T16:15:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 2768,
-    "datumOffsetMetres": 2.2,
-    "heightRmsMetres": 0.241,
+  "Immingham": {
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3526,
+    "datumOffsetMetres": 0.387,
+    "heightRmsMetres": 0.184,
     "highTimeMinutes": {
-     "n": 55,
-     "mean": 10.642,
-     "rms": 16.805,
-     "meanAbs": 13.697,
-     "p95Abs": 29.942
+     "n": 71,
+     "mean": 0.786,
+     "rms": 7.848,
+     "meanAbs": 5.803,
+     "p95Abs": 17.756
     },
     "highHeightMetres": {
-     "n": 55,
-     "mean": 0.088,
-     "rms": 0.251,
-     "meanAbs": 0.201,
+     "n": 71,
+     "mean": 0.03,
+     "rms": 0.177,
+     "meanAbs": 0.137,
+     "p95Abs": 0.341
+    },
+    "lowTimeMinutes": {
+     "n": 73,
+     "mean": -1.233,
+     "rms": 7.968,
+     "meanAbs": 5.739,
+     "p95Abs": 14.095
+    },
+    "lowHeightMetres": {
+     "n": 73,
+     "mean": -0.022,
+     "rms": 0.201,
+     "meanAbs": 0.156,
      "p95Abs": 0.454
-    },
-    "lowTimeMinutes": {
-     "n": 56,
-     "mean": 0.769,
-     "rms": 14.11,
-     "meanAbs": 11.49,
-     "p95Abs": 29.055
-    },
-    "lowHeightMetres": {
-     "n": 56,
-     "mean": -0.13,
-     "rms": 0.281,
-     "meanAbs": 0.23,
-     "p95Abs": 0.535
     }
    },
-   "gaugeHeldBack": {
-    "label": "last 8 days, not in the fit",
-    "from": "2026-12-22T15:15:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 769,
-    "datumOffsetMetres": 0.128,
-    "heightRmsMetres": 0.18,
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3526,
+    "datumOffsetMetres": 0.386,
+    "heightRmsMetres": 0.447,
     "highTimeMinutes": {
-     "n": 15,
-     "mean": 2.645,
-     "rms": 8.572,
-     "meanAbs": 6.153,
-     "p95Abs": 17.219
+     "n": 71,
+     "mean": 28.715,
+     "rms": 30.111,
+     "meanAbs": 28.715,
+     "p95Abs": 41.388
     },
     "highHeightMetres": {
-     "n": 15,
-     "mean": -0.175,
-     "rms": 0.242,
-     "meanAbs": 0.196,
-     "p95Abs": 0.401
+     "n": 71,
+     "mean": 0.155,
+     "rms": 0.253,
+     "meanAbs": 0.198,
+     "p95Abs": 0.535
     },
     "lowTimeMinutes": {
-     "n": 15,
-     "mean": -7.504,
-     "rms": 8.318,
-     "meanAbs": 7.504,
-     "p95Abs": 12.335
+     "n": 73,
+     "mean": 25.89,
+     "rms": 30.243,
+     "meanAbs": 26.723,
+     "p95Abs": 47.854
     },
     "lowHeightMetres": {
-     "n": 15,
-     "mean": 0.134,
-     "rms": 0.178,
-     "meanAbs": 0.15,
-     "p95Abs": 0.324
+     "n": 73,
+     "mean": -0.126,
+     "rms": 0.252,
+     "meanAbs": 0.208,
+     "p95Abs": 0.458
     }
    }
   },
-  "Wick": {
-   "eot20Only": {
-    "label": "observed month, 15-minute",
-    "from": "2026-12-01T16:30:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 2769,
-    "datumOffsetMetres": 2.257,
-    "heightRmsMetres": 0.173,
+  "St_Marys": {
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3573,
+    "datumOffsetMetres": 0.278,
+    "heightRmsMetres": 0.112,
     "highTimeMinutes": {
-     "n": 55,
-     "mean": 3.134,
-     "rms": 8.795,
-     "meanAbs": 7.561,
-     "p95Abs": 14.928
+     "n": 73,
+     "mean": -1.382,
+     "rms": 4.736,
+     "meanAbs": 3.571,
+     "p95Abs": 10.721
     },
     "highHeightMetres": {
-     "n": 55,
-     "mean": -0.017,
-     "rms": 0.176,
-     "meanAbs": 0.149,
-     "p95Abs": 0.301
+     "n": 73,
+     "mean": -0.003,
+     "rms": 0.129,
+     "meanAbs": 0.106,
+     "p95Abs": 0.226
     },
     "lowTimeMinutes": {
-     "n": 56,
-     "mean": 6.52,
-     "rms": 11.479,
-     "meanAbs": 8.726,
-     "p95Abs": 26.526
+     "n": 72,
+     "mean": -0.223,
+     "rms": 3.452,
+     "meanAbs": 2.551,
+     "p95Abs": 7.677
     },
     "lowHeightMetres": {
-     "n": 56,
-     "mean": 0.044,
-     "rms": 0.176,
-     "meanAbs": 0.148,
-     "p95Abs": 0.302
+     "n": 72,
+     "mean": -0.004,
+     "rms": 0.102,
+     "meanAbs": 0.083,
+     "p95Abs": 0.187
     }
    },
-   "gaugeHeldBack": {
-    "label": "last 8 days, not in the fit",
-    "from": "2026-12-22T15:15:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 769,
-    "datumOffsetMetres": 0.092,
-    "heightRmsMetres": 0.106,
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3573,
+    "datumOffsetMetres": 0.278,
+    "heightRmsMetres": 0.125,
     "highTimeMinutes": {
-     "n": 15,
-     "mean": -5.326,
-     "rms": 6.755,
-     "meanAbs": 6.243,
-     "p95Abs": 9.985
+     "n": 73,
+     "mean": -4.587,
+     "rms": 9.396,
+     "meanAbs": 7.16,
+     "p95Abs": 17.174
     },
     "highHeightMetres": {
-     "n": 15,
-     "mean": -0.048,
-     "rms": 0.105,
-     "meanAbs": 0.089,
-     "p95Abs": 0.17
+     "n": 73,
+     "mean": -0.005,
+     "rms": 0.137,
+     "meanAbs": 0.117,
+     "p95Abs": 0.24
     },
     "lowTimeMinutes": {
-     "n": 15,
-     "mean": -4.113,
-     "rms": 8.205,
-     "meanAbs": 7.04,
-     "p95Abs": 15.539
+     "n": 72,
+     "mean": -3.279,
+     "rms": 6.755,
+     "meanAbs": 5.152,
+     "p95Abs": 12.211
     },
     "lowHeightMetres": {
-     "n": 15,
+     "n": 72,
      "mean": -0.005,
-     "rms": 0.097,
-     "meanAbs": 0.074,
+     "rms": 0.112,
+     "meanAbs": 0.091,
      "p95Abs": 0.206
     }
    }
   },
-  "Port_Erin": {
-   "eot20Only": {
-    "label": "observed month, 15-minute",
-    "from": "2026-12-01T16:30:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 2767,
-    "datumOffsetMetres": 3.0,
-    "heightRmsMetres": 0.205,
+  "Holyhead": {
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 2890,
+    "datumOffsetMetres": 0.299,
+    "heightRmsMetres": 0.161,
     "highTimeMinutes": {
      "n": 55,
-     "mean": 2.541,
-     "rms": 4.564,
-     "meanAbs": 3.733,
-     "p95Abs": 7.846
+     "mean": 0.407,
+     "rms": 8.356,
+     "meanAbs": 4.231,
+     "p95Abs": 8.397
     },
     "highHeightMetres": {
      "n": 55,
-     "mean": -0.074,
-     "rms": 0.232,
-     "meanAbs": 0.192,
-     "p95Abs": 0.412
+     "mean": 0.02,
+     "rms": 0.163,
+     "meanAbs": 0.132,
+     "p95Abs": 0.337
     },
     "lowTimeMinutes": {
-     "n": 56,
-     "mean": -0.368,
-     "rms": 3.905,
-     "meanAbs": 2.996,
-     "p95Abs": 8.017
+     "n": 58,
+     "mean": -0.607,
+     "rms": 7.009,
+     "meanAbs": 3.542,
+     "p95Abs": 9.295
     },
     "lowHeightMetres": {
-     "n": 56,
-     "mean": 0.05,
-     "rms": 0.189,
-     "meanAbs": 0.147,
-     "p95Abs": 0.362
+     "n": 58,
+     "mean": -0.009,
+     "rms": 0.158,
+     "meanAbs": 0.129,
+     "p95Abs": 0.289
     }
    },
-   "gaugeHeldBack": {
-    "label": "last 8 days, not in the fit",
-    "from": "2026-12-22T15:15:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 769,
-    "datumOffsetMetres": 0.088,
-    "heightRmsMetres": 0.182,
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 2890,
+    "datumOffsetMetres": 0.298,
+    "heightRmsMetres": 0.185,
     "highTimeMinutes": {
-     "n": 15,
-     "mean": -6.971,
-     "rms": 7.463,
-     "meanAbs": 6.971,
-     "p95Abs": 11.281
+     "n": 55,
+     "mean": 0.807,
+     "rms": 8.632,
+     "meanAbs": 4.662,
+     "p95Abs": 10.363
     },
     "highHeightMetres": {
-     "n": 15,
-     "mean": -0.137,
-     "rms": 0.191,
-     "meanAbs": 0.149,
-     "p95Abs": 0.407
+     "n": 55,
+     "mean": -0.065,
+     "rms": 0.171,
+     "meanAbs": 0.13,
+     "p95Abs": 0.326
     },
     "lowTimeMinutes": {
-     "n": 15,
-     "mean": -5.798,
-     "rms": 5.978,
-     "meanAbs": 5.798,
-     "p95Abs": 8.091
+     "n": 58,
+     "mean": -1.383,
+     "rms": 7.37,
+     "meanAbs": 4.234,
+     "p95Abs": 7.934
     },
     "lowHeightMetres": {
-     "n": 15,
-     "mean": 0.107,
-     "rms": 0.16,
-     "meanAbs": 0.136,
-     "p95Abs": 0.287
+     "n": 58,
+     "mean": 0.015,
+     "rms": 0.178,
+     "meanAbs": 0.146,
+     "p95Abs": 0.359
     }
    }
   },
-  "Kinlochbervie": {
-   "eot20Only": {
-    "label": "observed month, 15-minute",
-    "from": "2026-12-01T16:30:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 2769,
-    "datumOffsetMetres": 3.096,
-    "heightRmsMetres": 0.209,
+  "Fishguard": {
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3392,
+    "datumOffsetMetres": 0.315,
+    "heightRmsMetres": 0.142,
     "highTimeMinutes": {
-     "n": 55,
-     "mean": -6.929,
-     "rms": 13.312,
-     "meanAbs": 11.918,
-     "p95Abs": 21.012
+     "n": 70,
+     "mean": -2.589,
+     "rms": 4.999,
+     "meanAbs": 3.762,
+     "p95Abs": 10.928
     },
     "highHeightMetres": {
-     "n": 55,
-     "mean": -0.075,
-     "rms": 0.229,
-     "meanAbs": 0.191,
-     "p95Abs": 0.445
+     "n": 70,
+     "mean": 0.01,
+     "rms": 0.175,
+     "meanAbs": 0.125,
+     "p95Abs": 0.32
     },
     "lowTimeMinutes": {
-     "n": 55,
-     "mean": -4.598,
-     "rms": 7.366,
-     "meanAbs": 5.766,
-     "p95Abs": 13.568
+     "n": 69,
+     "mean": 2.225,
+     "rms": 21.965,
+     "meanAbs": 12.073,
+     "p95Abs": 30.466
     },
     "lowHeightMetres": {
-     "n": 55,
-     "mean": 0.057,
+     "n": 69,
+     "mean": -0.004,
+     "rms": 0.134,
+     "meanAbs": 0.107,
+     "p95Abs": 0.232
+    }
+   },
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3392,
+    "datumOffsetMetres": 0.313,
+    "heightRmsMetres": 0.246,
+    "highTimeMinutes": {
+     "n": 70,
+     "mean": 13.382,
+     "rms": 15.927,
+     "meanAbs": 14.397,
+     "p95Abs": 26.196
+    },
+    "highHeightMetres": {
+     "n": 70,
+     "mean": -0.029,
+     "rms": 0.182,
+     "meanAbs": 0.134,
+     "p95Abs": 0.377
+    },
+    "lowTimeMinutes": {
+     "n": 70,
+     "mean": 34.312,
+     "rms": 40.321,
+     "meanAbs": 36.589,
+     "p95Abs": 55.461
+    },
+    "lowHeightMetres": {
+     "n": 70,
+     "mean": 0.132,
      "rms": 0.189,
+     "meanAbs": 0.141,
+     "p95Abs": 0.373
+    }
+   }
+  },
+  "Ullapool": {
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3460,
+    "datumOffsetMetres": 0.405,
+    "heightRmsMetres": 0.188,
+    "highTimeMinutes": {
+     "n": 69,
+     "mean": -0.428,
+     "rms": 7.262,
+     "meanAbs": 5.455,
+     "p95Abs": 15.041
+    },
+    "highHeightMetres": {
+     "n": 69,
+     "mean": -0.008,
+     "rms": 0.195,
+     "meanAbs": 0.156,
+     "p95Abs": 0.365
+    },
+    "lowTimeMinutes": {
+     "n": 68,
+     "mean": -2.393,
+     "rms": 5.443,
+     "meanAbs": 4.1,
+     "p95Abs": 12.53
+    },
+    "lowHeightMetres": {
+     "n": 68,
+     "mean": 0.001,
+     "rms": 0.176,
+     "meanAbs": 0.141,
+     "p95Abs": 0.313
+    }
+   },
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3460,
+    "datumOffsetMetres": 0.405,
+    "heightRmsMetres": 0.197,
+    "highTimeMinutes": {
+     "n": 69,
+     "mean": -2.036,
+     "rms": 13.989,
+     "meanAbs": 10.936,
+     "p95Abs": 28.617
+    },
+    "highHeightMetres": {
+     "n": 69,
+     "mean": 0.004,
+     "rms": 0.198,
+     "meanAbs": 0.161,
+     "p95Abs": 0.371
+    },
+    "lowTimeMinutes": {
+     "n": 68,
+     "mean": 1.974,
+     "rms": 10.346,
+     "meanAbs": 8.027,
+     "p95Abs": 23.299
+    },
+    "lowHeightMetres": {
+     "n": 68,
+     "mean": -0.049,
+     "rms": 0.19,
      "meanAbs": 0.155,
-     "p95Abs": 0.336
-    }
-   },
-   "gaugeHeldBack": {
-    "label": "last 8 days, not in the fit",
-    "from": "2026-12-22T15:15:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 769,
-    "datumOffsetMetres": 0.118,
-    "heightRmsMetres": 0.123,
-    "highTimeMinutes": {
-     "n": 15,
-     "mean": -5.064,
-     "rms": 6.927,
-     "meanAbs": 5.672,
-     "p95Abs": 11.221
-    },
-    "highHeightMetres": {
-     "n": 15,
-     "mean": 0.101,
-     "rms": 0.131,
-     "meanAbs": 0.103,
-     "p95Abs": 0.228
-    },
-    "lowTimeMinutes": {
-     "n": 15,
-     "mean": -1.706,
-     "rms": 4.909,
-     "meanAbs": 3.788,
-     "p95Abs": 10.019
-    },
-    "lowHeightMetres": {
-     "n": 15,
-     "mean": -0.035,
-     "rms": 0.115,
-     "meanAbs": 0.093,
-     "p95Abs": 0.225
+     "p95Abs": 0.342
     }
    }
   },
-  "Tobermory": {
-   "eot20Only": {
-    "label": "observed month, 15-minute",
-    "from": "2026-12-01T16:15:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 2775,
-    "datumOffsetMetres": 2.89,
-    "heightRmsMetres": 0.208,
+  "Leith": {
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3574,
+    "datumOffsetMetres": 0.375,
+    "heightRmsMetres": 0.145,
     "highTimeMinutes": {
-     "n": 56,
-     "mean": -6.061,
-     "rms": 14.153,
-     "meanAbs": 11.345,
-     "p95Abs": 25.765
+     "n": 71,
+     "mean": -0.647,
+     "rms": 7.106,
+     "meanAbs": 5.795,
+     "p95Abs": 12.251
     },
     "highHeightMetres": {
-     "n": 56,
-     "mean": -0.087,
-     "rms": 0.215,
-     "meanAbs": 0.176,
-     "p95Abs": 0.403
+     "n": 71,
+     "mean": 0.021,
+     "rms": 0.137,
+     "meanAbs": 0.114,
+     "p95Abs": 0.237
     },
     "lowTimeMinutes": {
-     "n": 55,
-     "mean": 1.153,
-     "rms": 7.42,
-     "meanAbs": 6.34,
-     "p95Abs": 14.034
+     "n": 70,
+     "mean": 9.458,
+     "rms": 19.259,
+     "meanAbs": 14.269,
+     "p95Abs": 41.112
     },
     "lowHeightMetres": {
-     "n": 55,
-     "mean": 0.061,
-     "rms": 0.21,
-     "meanAbs": 0.167,
-     "p95Abs": 0.401
+     "n": 70,
+     "mean": -0.005,
+     "rms": 0.151,
+     "meanAbs": 0.111,
+     "p95Abs": 0.321
     }
    },
-   "gaugeHeldBack": {
-    "label": "last 8 days, not in the fit",
-    "from": "2026-12-22T15:15:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 769,
-    "datumOffsetMetres": 0.106,
-    "heightRmsMetres": 0.133,
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3574,
+    "datumOffsetMetres": 0.375,
+    "heightRmsMetres": 0.195,
     "highTimeMinutes": {
-     "n": 15,
-     "mean": 7.362,
-     "rms": 10.774,
-     "meanAbs": 8.431,
-     "p95Abs": 19.7
+     "n": 71,
+     "mean": 10.818,
+     "rms": 16.175,
+     "meanAbs": 14.462,
+     "p95Abs": 25.064
     },
     "highHeightMetres": {
-     "n": 15,
-     "mean": 0.081,
-     "rms": 0.127,
-     "meanAbs": 0.105,
-     "p95Abs": 0.212
+     "n": 71,
+     "mean": 0.113,
+     "rms": 0.198,
+     "meanAbs": 0.163,
+     "p95Abs": 0.374
     },
     "lowTimeMinutes": {
-     "n": 15,
-     "mean": 2.523,
-     "rms": 5.879,
-     "meanAbs": 5.147,
-     "p95Abs": 9.789
+     "n": 70,
+     "mean": 19.287,
+     "rms": 25.579,
+     "meanAbs": 21.715,
+     "p95Abs": 48.777
     },
     "lowHeightMetres": {
-     "n": 15,
-     "mean": -0.041,
-     "rms": 0.154,
+     "n": 70,
+     "mean": -0.034,
+     "rms": 0.155,
      "meanAbs": 0.125,
      "p95Abs": 0.295
     }
    }
   },
-  "Portpatrick": {
-   "eot20Only": {
-    "label": "observed month, 15-minute",
-    "from": "2026-12-01T16:15:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 2768,
-    "datumOffsetMetres": 2.301,
-    "heightRmsMetres": 0.23,
+  "Newport": {
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3573,
+    "datumOffsetMetres": 0.455,
+    "heightRmsMetres": 0.281,
     "highTimeMinutes": {
-     "n": 55,
-     "mean": 4.393,
-     "rms": 7.72,
-     "meanAbs": 6.133,
-     "p95Abs": 12.115
+     "n": 71,
+     "mean": -0.644,
+     "rms": 7.295,
+     "meanAbs": 5.039,
+     "p95Abs": 15.094
     },
     "highHeightMetres": {
-     "n": 55,
-     "mean": 0.15,
-     "rms": 0.251,
-     "meanAbs": 0.192,
-     "p95Abs": 0.497
+     "n": 71,
+     "mean": 0.041,
+     "rms": 0.25,
+     "meanAbs": 0.202,
+     "p95Abs": 0.457
     },
     "lowTimeMinutes": {
-     "n": 56,
-     "mean": 2.959,
-     "rms": 8.484,
-     "meanAbs": 6.404,
-     "p95Abs": 18.276
+     "n": 70,
+     "mean": -1.908,
+     "rms": 11.244,
+     "meanAbs": 8.816,
+     "p95Abs": 21.52
     },
     "lowHeightMetres": {
-     "n": 56,
-     "mean": -0.129,
-     "rms": 0.243,
-     "meanAbs": 0.2,
-     "p95Abs": 0.407
+     "n": 70,
+     "mean": -0.147,
+     "rms": 0.365,
+     "meanAbs": 0.297,
+     "p95Abs": 0.707
     }
    },
-   "gaugeHeldBack": {
-    "label": "last 8 days, not in the fit",
-    "from": "2026-12-22T15:15:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 769,
-    "datumOffsetMetres": 0.092,
-    "heightRmsMetres": 0.174,
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3562,
+    "datumOffsetMetres": 0.449,
+    "heightRmsMetres": 0.506,
     "highTimeMinutes": {
-     "n": 15,
-     "mean": -4.036,
-     "rms": 5.971,
-     "meanAbs": 5.252,
-     "p95Abs": 10.284
+     "n": 71,
+     "mean": -0.419,
+     "rms": 12.757,
+     "meanAbs": 9.41,
+     "p95Abs": 26.496
     },
     "highHeightMetres": {
-     "n": 15,
-     "mean": -0.145,
-     "rms": 0.201,
-     "meanAbs": 0.157,
-     "p95Abs": 0.392
+     "n": 71,
+     "mean": 0.165,
+     "rms": 0.47,
+     "meanAbs": 0.372,
+     "p95Abs": 0.977
     },
     "lowTimeMinutes": {
-     "n": 15,
-     "mean": -6.236,
-     "rms": 6.942,
-     "meanAbs": 6.29,
-     "p95Abs": 10.821
+     "n": 70,
+     "mean": 2.948,
+     "rms": 26.096,
+     "meanAbs": 21.627,
+     "p95Abs": 44.639
     },
     "lowHeightMetres": {
-     "n": 15,
-     "mean": 0.135,
-     "rms": 0.176,
+     "n": 70,
+     "mean": -0.445,
+     "rms": 0.587,
+     "meanAbs": 0.508,
+     "p95Abs": 1.052
+    }
+   }
+  },
+  "Aberdeen": {
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3574,
+    "datumOffsetMetres": 0.407,
+    "heightRmsMetres": 0.14,
+    "highTimeMinutes": {
+     "n": 69,
+     "mean": -1.449,
+     "rms": 5.479,
+     "meanAbs": 4.374,
+     "p95Abs": 11.551
+    },
+    "highHeightMetres": {
+     "n": 69,
+     "mean": 0.009,
+     "rms": 0.14,
+     "meanAbs": 0.118,
+     "p95Abs": 0.232
+    },
+    "lowTimeMinutes": {
+     "n": 72,
+     "mean": -1.025,
+     "rms": 5.886,
+     "meanAbs": 4.148,
+     "p95Abs": 12.574
+    },
+    "lowHeightMetres": {
+     "n": 72,
+     "mean": -0.008,
+     "rms": 0.146,
+     "meanAbs": 0.114,
+     "p95Abs": 0.301
+    }
+   },
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3574,
+    "datumOffsetMetres": 0.407,
+    "heightRmsMetres": 0.147,
+    "highTimeMinutes": {
+     "n": 69,
+     "mean": -4.0,
+     "rms": 8.186,
+     "meanAbs": 5.783,
+     "p95Abs": 15.839
+    },
+    "highHeightMetres": {
+     "n": 69,
+     "mean": 0.015,
+     "rms": 0.146,
+     "meanAbs": 0.12,
+     "p95Abs": 0.262
+    },
+    "lowTimeMinutes": {
+     "n": 72,
+     "mean": -1.497,
+     "rms": 10.389,
+     "meanAbs": 7.564,
+     "p95Abs": 18.98
+    },
+    "lowHeightMetres": {
+     "n": 72,
+     "mean": -0.01,
+     "rms": 0.146,
+     "meanAbs": 0.117,
+     "p95Abs": 0.288
+    }
+   }
+  },
+  "Milford_Haven": {
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3577,
+    "datumOffsetMetres": 0.333,
+    "heightRmsMetres": 0.146,
+    "highTimeMinutes": {
+     "n": 72,
+     "mean": -1.928,
+     "rms": 4.749,
+     "meanAbs": 3.551,
+     "p95Abs": 9.569
+    },
+    "highHeightMetres": {
+     "n": 72,
+     "mean": 0.002,
+     "rms": 0.152,
+     "meanAbs": 0.118,
+     "p95Abs": 0.312
+    },
+    "lowTimeMinutes": {
+     "n": 73,
+     "mean": -0.411,
+     "rms": 4.552,
+     "meanAbs": 3.49,
+     "p95Abs": 10.255
+    },
+    "lowHeightMetres": {
+     "n": 73,
+     "mean": -0.004,
+     "rms": 0.138,
+     "meanAbs": 0.109,
+     "p95Abs": 0.243
+    }
+   },
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3577,
+    "datumOffsetMetres": 0.333,
+    "heightRmsMetres": 0.167,
+    "highTimeMinutes": {
+     "n": 72,
+     "mean": 0.03,
+     "rms": 7.877,
+     "meanAbs": 5.673,
+     "p95Abs": 16.809
+    },
+    "highHeightMetres": {
+     "n": 72,
+     "mean": 0.047,
+     "rms": 0.172,
+     "meanAbs": 0.136,
+     "p95Abs": 0.311
+    },
+    "lowTimeMinutes": {
+     "n": 73,
+     "mean": 1.315,
+     "rms": 7.078,
+     "meanAbs": 5.332,
+     "p95Abs": 13.841
+    },
+    "lowHeightMetres": {
+     "n": 73,
+     "mean": -0.001,
+     "rms": 0.147,
+     "meanAbs": 0.122,
+     "p95Abs": 0.294
+    }
+   }
+  },
+  "Millport": {
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3576,
+    "datumOffsetMetres": 0.537,
+    "heightRmsMetres": 0.199,
+    "highTimeMinutes": {
+     "n": 73,
+     "mean": 3.438,
+     "rms": 15.472,
+     "meanAbs": 9.44,
+     "p95Abs": 22.447
+    },
+    "highHeightMetres": {
+     "n": 73,
+     "mean": 0.014,
+     "rms": 0.201,
+     "meanAbs": 0.156,
+     "p95Abs": 0.423
+    },
+    "lowTimeMinutes": {
+     "n": 72,
+     "mean": -0.911,
+     "rms": 7.781,
+     "meanAbs": 6.055,
+     "p95Abs": 13.971
+    },
+    "lowHeightMetres": {
+     "n": 72,
+     "mean": 0.001,
+     "rms": 0.189,
+     "meanAbs": 0.155,
+     "p95Abs": 0.362
+    }
+   },
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3576,
+    "datumOffsetMetres": 0.537,
+    "heightRmsMetres": 0.225,
+    "highTimeMinutes": {
+     "n": 73,
+     "mean": 13.903,
+     "rms": 22.05,
+     "meanAbs": 17.785,
+     "p95Abs": 38.286
+    },
+    "highHeightMetres": {
+     "n": 73,
+     "mean": 0.086,
+     "rms": 0.224,
+     "meanAbs": 0.184,
+     "p95Abs": 0.405
+    },
+    "lowTimeMinutes": {
+     "n": 72,
+     "mean": 3.006,
+     "rms": 19.966,
+     "meanAbs": 15.742,
+     "p95Abs": 36.97
+    },
+    "lowHeightMetres": {
+     "n": 72,
+     "mean": -0.109,
+     "rms": 0.237,
+     "meanAbs": 0.197,
+     "p95Abs": 0.416
+    }
+   }
+  },
+  "Wick": {
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3574,
+    "datumOffsetMetres": 0.479,
+    "heightRmsMetres": 0.157,
+    "highTimeMinutes": {
+     "n": 69,
+     "mean": -1.07,
+     "rms": 5.58,
+     "meanAbs": 4.175,
+     "p95Abs": 13.118
+    },
+    "highHeightMetres": {
+     "n": 69,
+     "mean": 0.013,
+     "rms": 0.145,
+     "meanAbs": 0.118,
+     "p95Abs": 0.249
+    },
+    "lowTimeMinutes": {
+     "n": 72,
+     "mean": 0.689,
+     "rms": 7.809,
+     "meanAbs": 6.058,
+     "p95Abs": 16.915
+    },
+    "lowHeightMetres": {
+     "n": 72,
+     "mean": 0.002,
+     "rms": 0.161,
+     "meanAbs": 0.123,
+     "p95Abs": 0.315
+    }
+   },
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3574,
+    "datumOffsetMetres": 0.479,
+    "heightRmsMetres": 0.168,
+    "highTimeMinutes": {
+     "n": 69,
+     "mean": 4.017,
+     "rms": 10.189,
+     "meanAbs": 8.51,
+     "p95Abs": 17.6
+    },
+    "highHeightMetres": {
+     "n": 69,
+     "mean": 0.0,
+     "rms": 0.147,
+     "meanAbs": 0.118,
+     "p95Abs": 0.306
+    },
+    "lowTimeMinutes": {
+     "n": 72,
+     "mean": 8.064,
+     "rms": 13.356,
+     "meanAbs": 10.514,
+     "p95Abs": 25.786
+    },
+    "lowHeightMetres": {
+     "n": 72,
+     "mean": 0.032,
+     "rms": 0.164,
+     "meanAbs": 0.129,
+     "p95Abs": 0.293
+    }
+   }
+  },
+  "Port_Erin": {
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3571,
+    "datumOffsetMetres": 0.217,
+    "heightRmsMetres": 0.168,
+    "highTimeMinutes": {
+     "n": 70,
+     "mean": -0.102,
+     "rms": 4.16,
+     "meanAbs": 3.022,
+     "p95Abs": 6.403
+    },
+    "highHeightMetres": {
+     "n": 70,
+     "mean": -0.004,
+     "rms": 0.182,
+     "meanAbs": 0.138,
+     "p95Abs": 0.441
+    },
+    "lowTimeMinutes": {
+     "n": 72,
+     "mean": 0.664,
+     "rms": 4.654,
+     "meanAbs": 3.177,
+     "p95Abs": 7.403
+    },
+    "lowHeightMetres": {
+     "n": 72,
+     "mean": 0.013,
+     "rms": 0.163,
+     "meanAbs": 0.132,
+     "p95Abs": 0.303
+    }
+   },
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3571,
+    "datumOffsetMetres": 0.216,
+    "heightRmsMetres": 0.184,
+    "highTimeMinutes": {
+     "n": 70,
+     "mean": 2.912,
+     "rms": 6.537,
+     "meanAbs": 4.765,
+     "p95Abs": 12.508
+    },
+    "highHeightMetres": {
+     "n": 70,
+     "mean": -0.043,
+     "rms": 0.177,
+     "meanAbs": 0.137,
+     "p95Abs": 0.353
+    },
+    "lowTimeMinutes": {
+     "n": 72,
+     "mean": 0.97,
+     "rms": 6.584,
+     "meanAbs": 4.644,
+     "p95Abs": 13.678
+    },
+    "lowHeightMetres": {
+     "n": 72,
+     "mean": 0.034,
+     "rms": 0.196,
+     "meanAbs": 0.162,
+     "p95Abs": 0.358
+    }
+   }
+  },
+  "Kinlochbervie": {
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3575,
+    "datumOffsetMetres": 0.537,
+    "heightRmsMetres": 0.186,
+    "highTimeMinutes": {
+     "n": 73,
+     "mean": -1.054,
+     "rms": 8.009,
+     "meanAbs": 4.515,
+     "p95Abs": 10.664
+    },
+    "highHeightMetres": {
+     "n": 73,
+     "mean": -0.01,
+     "rms": 0.196,
+     "meanAbs": 0.154,
+     "p95Abs": 0.38
+    },
+    "lowTimeMinutes": {
+     "n": 69,
+     "mean": -2.101,
+     "rms": 4.789,
+     "meanAbs": 3.773,
+     "p95Abs": 9.555
+    },
+    "lowHeightMetres": {
+     "n": 69,
+     "mean": 0.006,
+     "rms": 0.179,
+     "meanAbs": 0.145,
+     "p95Abs": 0.342
+    }
+   },
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3575,
+    "datumOffsetMetres": 0.537,
+    "heightRmsMetres": 0.197,
+    "highTimeMinutes": {
+     "n": 73,
+     "mean": -5.794,
+     "rms": 12.57,
+     "meanAbs": 10.073,
+     "p95Abs": 23.496
+    },
+    "highHeightMetres": {
+     "n": 73,
+     "mean": -0.066,
+     "rms": 0.203,
+     "meanAbs": 0.16,
+     "p95Abs": 0.382
+    },
+    "lowTimeMinutes": {
+     "n": 69,
+     "mean": -2.463,
+     "rms": 8.667,
+     "meanAbs": 6.577,
+     "p95Abs": 18.982
+    },
+    "lowHeightMetres": {
+     "n": 69,
+     "mean": 0.047,
+     "rms": 0.19,
      "meanAbs": 0.149,
-     "p95Abs": 0.304
+     "p95Abs": 0.367
+    }
+   }
+  },
+  "Tobermory": {
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3477,
+    "datumOffsetMetres": 0.459,
+    "heightRmsMetres": 0.189,
+    "highTimeMinutes": {
+     "n": 69,
+     "mean": -2.389,
+     "rms": 10.984,
+     "meanAbs": 8.585,
+     "p95Abs": 20.629
+    },
+    "highHeightMetres": {
+     "n": 69,
+     "mean": -0.004,
+     "rms": 0.19,
+     "meanAbs": 0.149,
+     "p95Abs": 0.345
+    },
+    "lowTimeMinutes": {
+     "n": 69,
+     "mean": -3.031,
+     "rms": 9.681,
+     "meanAbs": 6.604,
+     "p95Abs": 19.101
+    },
+    "lowHeightMetres": {
+     "n": 69,
+     "mean": 0.011,
+     "rms": 0.189,
+     "meanAbs": 0.149,
+     "p95Abs": 0.367
+    }
+   },
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3477,
+    "datumOffsetMetres": 0.458,
+    "heightRmsMetres": 0.198,
+    "highTimeMinutes": {
+     "n": 69,
+     "mean": -4.591,
+     "rms": 13.519,
+     "meanAbs": 10.127,
+     "p95Abs": 28.789
+    },
+    "highHeightMetres": {
+     "n": 69,
+     "mean": -0.059,
+     "rms": 0.211,
+     "meanAbs": 0.166,
+     "p95Abs": 0.423
+    },
+    "lowTimeMinutes": {
+     "n": 69,
+     "mean": 0.346,
+     "rms": 8.204,
+     "meanAbs": 6.738,
+     "p95Abs": 14.996
+    },
+    "lowHeightMetres": {
+     "n": 69,
+     "mean": 0.059,
+     "rms": 0.198,
+     "meanAbs": 0.156,
+     "p95Abs": 0.349
+    }
+   }
+  },
+  "Portpatrick": {
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3574,
+    "datumOffsetMetres": 0.467,
+    "heightRmsMetres": 0.176,
+    "highTimeMinutes": {
+     "n": 70,
+     "mean": 0.082,
+     "rms": 5.883,
+     "meanAbs": 4.476,
+     "p95Abs": 9.269
+    },
+    "highHeightMetres": {
+     "n": 70,
+     "mean": -0.004,
+     "rms": 0.189,
+     "meanAbs": 0.145,
+     "p95Abs": 0.426
+    },
+    "lowTimeMinutes": {
+     "n": 72,
+     "mean": 0.8,
+     "rms": 6.469,
+     "meanAbs": 4.705,
+     "p95Abs": 14.037
+    },
+    "lowHeightMetres": {
+     "n": 72,
+     "mean": 0.017,
+     "rms": 0.174,
+     "meanAbs": 0.141,
+     "p95Abs": 0.311
+    }
+   },
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3574,
+    "datumOffsetMetres": 0.467,
+    "heightRmsMetres": 0.209,
+    "highTimeMinutes": {
+     "n": 70,
+     "mean": 4.239,
+     "rms": 9.483,
+     "meanAbs": 6.984,
+     "p95Abs": 16.205
+    },
+    "highHeightMetres": {
+     "n": 70,
+     "mean": 0.159,
+     "rms": 0.243,
+     "meanAbs": 0.195,
+     "p95Abs": 0.488
+    },
+    "lowTimeMinutes": {
+     "n": 72,
+     "mean": 4.398,
+     "rms": 11.88,
+     "meanAbs": 8.755,
+     "p95Abs": 24.125
+    },
+    "lowHeightMetres": {
+     "n": 72,
+     "mean": -0.123,
+     "rms": 0.225,
+     "meanAbs": 0.189,
+     "p95Abs": 0.378
+    }
+   }
+  },
+  "Barmouth": {
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3225,
+    "datumOffsetMetres": 0.308,
+    "heightRmsMetres": 0.195,
+    "highTimeMinutes": {
+     "n": 63,
+     "mean": -5.724,
+     "rms": 12.771,
+     "meanAbs": 8.279,
+     "p95Abs": 22.7
+    },
+    "highHeightMetres": {
+     "n": 63,
+     "mean": -0.008,
+     "rms": 0.18,
+     "meanAbs": 0.146,
+     "p95Abs": 0.312
+    },
+    "lowTimeMinutes": {
+     "n": 61,
+     "mean": -0.405,
+     "rms": 10.748,
+     "meanAbs": 8.443,
+     "p95Abs": 21.725
+    },
+    "lowHeightMetres": {
+     "n": 61,
+     "mean": -0.032,
+     "rms": 0.206,
+     "meanAbs": 0.172,
+     "p95Abs": 0.327
+    }
+   },
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3225,
+    "datumOffsetMetres": 0.308,
+    "heightRmsMetres": 0.225,
+    "highTimeMinutes": {
+     "n": 63,
+     "mean": 1.816,
+     "rms": 14.881,
+     "meanAbs": 10.711,
+     "p95Abs": 24.602
+    },
+    "highHeightMetres": {
+     "n": 63,
+     "mean": 0.021,
+     "rms": 0.195,
+     "meanAbs": 0.151,
+     "p95Abs": 0.404
+    },
+    "lowTimeMinutes": {
+     "n": 61,
+     "mean": 20.447,
+     "rms": 31.207,
+     "meanAbs": 23.116,
+     "p95Abs": 56.83
+    },
+    "lowHeightMetres": {
+     "n": 61,
+     "mean": 0.013,
+     "rms": 0.251,
+     "meanAbs": 0.206,
+     "p95Abs": 0.44
     }
    }
   },
   "Lerwick": {
-   "eot20Only": {
-    "label": "observed month, 15-minute",
-    "from": "2026-12-01T16:30:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 2617,
-    "datumOffsetMetres": 1.463,
-    "heightRmsMetres": 0.143,
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3573,
+    "datumOffsetMetres": 0.15,
+    "heightRmsMetres": 0.133,
     "highTimeMinutes": {
-     "n": 52,
-     "mean": 2.788,
-     "rms": 9.157,
-     "meanAbs": 7.486,
-     "p95Abs": 16.163
+     "n": 69,
+     "mean": -1.56,
+     "rms": 7.247,
+     "meanAbs": 5.641,
+     "p95Abs": 12.727
     },
     "highHeightMetres": {
-     "n": 52,
-     "mean": -0.015,
-     "rms": 0.149,
-     "meanAbs": 0.125,
-     "p95Abs": 0.283
+     "n": 69,
+     "mean": -0.003,
+     "rms": 0.134,
+     "meanAbs": 0.107,
+     "p95Abs": 0.249
     },
     "lowTimeMinutes": {
-     "n": 52,
-     "mean": 1.885,
-     "rms": 11.111,
-     "meanAbs": 8.879,
-     "p95Abs": 21.895
+     "n": 73,
+     "mean": -2.744,
+     "rms": 10.125,
+     "meanAbs": 7.351,
+     "p95Abs": 21.441
     },
     "lowHeightMetres": {
-     "n": 52,
-     "mean": 0.001,
-     "rms": 0.129,
-     "meanAbs": 0.109,
-     "p95Abs": 0.23
+     "n": 73,
+     "mean": 0.006,
+     "rms": 0.128,
+     "meanAbs": 0.102,
+     "p95Abs": 0.233
     }
    },
-   "gaugeHeldBack": {
-    "label": "last 8 days, not in the fit",
-    "from": "2026-12-22T15:15:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 768,
-    "datumOffsetMetres": 0.097,
-    "heightRmsMetres": 0.08,
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3573,
+    "datumOffsetMetres": 0.149,
+    "heightRmsMetres": 0.135,
     "highTimeMinutes": {
-     "n": 15,
-     "mean": -1.802,
-     "rms": 6.793,
-     "meanAbs": 5.328,
-     "p95Abs": 12.535
+     "n": 69,
+     "mean": 2.643,
+     "rms": 10.254,
+     "meanAbs": 8.431,
+     "p95Abs": 19.591
     },
     "highHeightMetres": {
-     "n": 15,
+     "n": 69,
      "mean": -0.008,
-     "rms": 0.068,
-     "meanAbs": 0.051,
-     "p95Abs": 0.109
+     "rms": 0.132,
+     "meanAbs": 0.105,
+     "p95Abs": 0.251
     },
     "lowTimeMinutes": {
-     "n": 15,
-     "mean": -7.227,
-     "rms": 8.031,
-     "meanAbs": 7.247,
-     "p95Abs": 11.574
+     "n": 73,
+     "mean": 2.064,
+     "rms": 10.421,
+     "meanAbs": 8.17,
+     "p95Abs": 22.265
     },
     "lowHeightMetres": {
-     "n": 15,
-     "mean": -0.039,
-     "rms": 0.075,
-     "meanAbs": 0.059,
-     "p95Abs": 0.136
+     "n": 73,
+     "mean": 0.001,
+     "rms": 0.125,
+     "meanAbs": 0.1,
+     "p95Abs": 0.244
     }
    }
   },
   "Llandudno": {
-   "eot20Only": {
-    "label": "observed month, 15-minute",
-    "from": "2026-12-01T16:15:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 2767,
-    "datumOffsetMetres": 4.098,
-    "heightRmsMetres": 0.224,
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3576,
+    "datumOffsetMetres": 0.225,
+    "heightRmsMetres": 0.195,
     "highTimeMinutes": {
-     "n": 55,
-     "mean": -8.408,
-     "rms": 9.693,
-     "meanAbs": 8.805,
-     "p95Abs": 14.832
+     "n": 68,
+     "mean": -1.408,
+     "rms": 6.154,
+     "meanAbs": 4.074,
+     "p95Abs": 10.227
     },
     "highHeightMetres": {
-     "n": 55,
-     "mean": 0.021,
-     "rms": 0.194,
-     "meanAbs": 0.147,
-     "p95Abs": 0.415
+     "n": 68,
+     "mean": -0.017,
+     "rms": 0.192,
+     "meanAbs": 0.151,
+     "p95Abs": 0.392
     },
     "lowTimeMinutes": {
-     "n": 56,
-     "mean": 2.104,
-     "rms": 5.002,
-     "meanAbs": 3.878,
-     "p95Abs": 9.358
+     "n": 72,
+     "mean": 1.937,
+     "rms": 7.763,
+     "meanAbs": 4.994,
+     "p95Abs": 15.303
     },
     "lowHeightMetres": {
-     "n": 56,
-     "mean": -0.05,
-     "rms": 0.201,
-     "meanAbs": 0.146,
-     "p95Abs": 0.293
+     "n": 72,
+     "mean": -0.004,
+     "rms": 0.199,
+     "meanAbs": 0.151,
+     "p95Abs": 0.403
     }
    },
-   "gaugeHeldBack": {
-    "label": "last 8 days, not in the fit",
-    "from": "2026-12-22T15:15:00Z",
-    "to": "2026-12-30T15:15:00Z",
-    "samples": 769,
-    "datumOffsetMetres": 0.065,
-    "heightRmsMetres": 0.179,
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3576,
+    "datumOffsetMetres": 0.225,
+    "heightRmsMetres": 0.226,
     "highTimeMinutes": {
-     "n": 15,
-     "mean": -5.682,
-     "rms": 6.082,
-     "meanAbs": 5.682,
-     "p95Abs": 8.565
+     "n": 68,
+     "mean": -8.349,
+     "rms": 12.488,
+     "meanAbs": 10.941,
+     "p95Abs": 20.339
     },
     "highHeightMetres": {
-     "n": 15,
-     "mean": -0.163,
-     "rms": 0.214,
-     "meanAbs": 0.175,
-     "p95Abs": 0.417
+     "n": 68,
+     "mean": 0.054,
+     "rms": 0.206,
+     "meanAbs": 0.173,
+     "p95Abs": 0.365
     },
     "lowTimeMinutes": {
-     "n": 15,
-     "mean": -7.369,
-     "rms": 7.813,
-     "meanAbs": 7.369,
-     "p95Abs": 12.069
+     "n": 72,
+     "mean": 3.423,
+     "rms": 6.664,
+     "meanAbs": 5.639,
+     "p95Abs": 11.407
     },
     "lowHeightMetres": {
-     "n": 15,
-     "mean": 0.161,
-     "rms": 0.2,
+     "n": 72,
+     "mean": -0.09,
+     "rms": 0.25,
+     "meanAbs": 0.197,
+     "p95Abs": 0.476
+    }
+   }
+  },
+  "St_Ives": {
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3550,
+    "datumOffsetMetres": 0.349,
+    "heightRmsMetres": 0.186,
+    "highTimeMinutes": {
+     "n": 68,
+     "mean": 0.032,
+     "rms": 10.548,
+     "meanAbs": 7.673,
+     "p95Abs": 17.698
+    },
+    "highHeightMetres": {
+     "n": 68,
+     "mean": 0.022,
+     "rms": 0.182,
+     "meanAbs": 0.149,
+     "p95Abs": 0.344
+    },
+    "lowTimeMinutes": {
+     "n": 76,
+     "mean": 32.023,
+     "rms": 63.378,
+     "meanAbs": 45.948,
+     "p95Abs": 126.511
+    },
+    "lowHeightMetres": {
+     "n": 76,
+     "mean": 0.055,
+     "rms": 0.192,
+     "meanAbs": 0.161,
+     "p95Abs": 0.335
+    }
+   },
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3542,
+    "datumOffsetMetres": 0.346,
+    "heightRmsMetres": 0.297,
+    "highTimeMinutes": {
+     "n": 68,
+     "mean": -0.1,
+     "rms": 12.003,
+     "meanAbs": 8.787,
+     "p95Abs": 17.937
+    },
+    "highHeightMetres": {
+     "n": 68,
+     "mean": -0.012,
+     "rms": 0.157,
+     "meanAbs": 0.131,
+     "p95Abs": 0.278
+    },
+    "lowTimeMinutes": {
+     "n": 69,
+     "mean": 30.46,
+     "rms": 46.275,
+     "meanAbs": 36.757,
+     "p95Abs": 84.544
+    },
+    "lowHeightMetres": {
+     "n": 69,
+     "mean": 0.419,
+     "rms": 0.673,
+     "meanAbs": 0.508,
+     "p95Abs": 1.345
+    }
+   }
+  },
+  "Fowey": {
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3257,
+    "datumOffsetMetres": 0.314,
+    "heightRmsMetres": 0.245,
+    "highTimeMinutes": {
+     "n": 64,
+     "mean": 5.147,
+     "rms": 21.348,
+     "meanAbs": 16.848,
+     "p95Abs": 42.437
+    },
+    "highHeightMetres": {
+     "n": 64,
+     "mean": -0.004,
+     "rms": 0.197,
+     "meanAbs": 0.147,
+     "p95Abs": 0.435
+    },
+    "lowTimeMinutes": {
+     "n": 64,
+     "mean": -0.418,
+     "rms": 21.435,
+     "meanAbs": 19.226,
+     "p95Abs": 36.988
+    },
+    "lowHeightMetres": {
+     "n": 64,
+     "mean": -0.067,
+     "rms": 0.176,
+     "meanAbs": 0.148,
+     "p95Abs": 0.322
+    }
+   },
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3237,
+    "datumOffsetMetres": 0.304,
+    "heightRmsMetres": 0.372,
+    "highTimeMinutes": {
+     "n": 64,
+     "mean": 24.147,
+     "rms": 37.509,
+     "meanAbs": 30.361,
+     "p95Abs": 65.169
+    },
+    "highHeightMetres": {
+     "n": 64,
+     "mean": -0.093,
+     "rms": 0.254,
+     "meanAbs": 0.219,
+     "p95Abs": 0.427
+    },
+    "lowTimeMinutes": {
+     "n": 64,
+     "mean": 29.988,
+     "rms": 39.944,
+     "meanAbs": 31.76,
+     "p95Abs": 85.601
+    },
+    "lowHeightMetres": {
+     "n": 64,
+     "mean": -0.054,
+     "rms": 0.199,
+     "meanAbs": 0.173,
+     "p95Abs": 0.342
+    }
+   }
+  },
+  "Dartmouth": {
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3357,
+    "datumOffsetMetres": 0.276,
+    "heightRmsMetres": 0.152,
+    "highTimeMinutes": {
+     "n": 66,
+     "mean": -2.321,
+     "rms": 7.091,
+     "meanAbs": 5.281,
+     "p95Abs": 15.234
+    },
+    "highHeightMetres": {
+     "n": 66,
+     "mean": 0.026,
+     "rms": 0.158,
+     "meanAbs": 0.12,
+     "p95Abs": 0.357
+    },
+    "lowTimeMinutes": {
+     "n": 67,
+     "mean": -2.902,
+     "rms": 7.142,
+     "meanAbs": 5.653,
+     "p95Abs": 14.319
+    },
+    "lowHeightMetres": {
+     "n": 67,
+     "mean": -0.015,
+     "rms": 0.142,
+     "meanAbs": 0.114,
+     "p95Abs": 0.268
+    }
+   },
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3357,
+    "datumOffsetMetres": 0.276,
+    "heightRmsMetres": 0.199,
+    "highTimeMinutes": {
+     "n": 66,
+     "mean": -11.806,
+     "rms": 22.951,
+     "meanAbs": 16.693,
+     "p95Abs": 52.069
+    },
+    "highHeightMetres": {
+     "n": 66,
+     "mean": 0.04,
+     "rms": 0.167,
+     "meanAbs": 0.13,
+     "p95Abs": 0.373
+    },
+    "lowTimeMinutes": {
+     "n": 67,
+     "mean": -4.573,
+     "rms": 13.551,
+     "meanAbs": 9.209,
+     "p95Abs": 25.77
+    },
+    "lowHeightMetres": {
+     "n": 67,
+     "mean": -0.108,
+     "rms": 0.198,
+     "meanAbs": 0.167,
+     "p95Abs": 0.353
+    }
+   }
+  },
+  "Torquay": {
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3549,
+    "datumOffsetMetres": 0.162,
+    "heightRmsMetres": 0.166,
+    "highTimeMinutes": {
+     "n": 72,
+     "mean": -2.259,
+     "rms": 9.346,
+     "meanAbs": 6.419,
+     "p95Abs": 18.613
+    },
+    "highHeightMetres": {
+     "n": 72,
+     "mean": 0.012,
+     "rms": 0.204,
+     "meanAbs": 0.156,
+     "p95Abs": 0.365
+    },
+    "lowTimeMinutes": {
+     "n": 72,
+     "mean": -3.492,
+     "rms": 9.72,
+     "meanAbs": 6.903,
+     "p95Abs": 17.637
+    },
+    "lowHeightMetres": {
+     "n": 72,
+     "mean": -0.019,
+     "rms": 0.135,
+     "meanAbs": 0.108,
+     "p95Abs": 0.286
+    }
+   },
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3549,
+    "datumOffsetMetres": 0.161,
+    "heightRmsMetres": 0.25,
+    "highTimeMinutes": {
+     "n": 72,
+     "mean": -5.884,
+     "rms": 21.836,
+     "meanAbs": 16.264,
+     "p95Abs": 51.206
+    },
+    "highHeightMetres": {
+     "n": 72,
+     "mean": 0.173,
+     "rms": 0.268,
+     "meanAbs": 0.214,
+     "p95Abs": 0.462
+    },
+    "lowTimeMinutes": {
+     "n": 72,
+     "mean": -0.325,
+     "rms": 13.342,
+     "meanAbs": 9.718,
+     "p95Abs": 24.725
+    },
+    "lowHeightMetres": {
+     "n": 72,
+     "mean": -0.201,
+     "rms": 0.261,
+     "meanAbs": 0.228,
+     "p95Abs": 0.429
+    }
+   }
+  },
+  "Exmouth": {
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3545,
+    "datumOffsetMetres": 0.266,
+    "heightRmsMetres": 0.164,
+    "highTimeMinutes": {
+     "n": 72,
+     "mean": -4.549,
+     "rms": 10.801,
+     "meanAbs": 8.081,
+     "p95Abs": 19.95
+    },
+    "highHeightMetres": {
+     "n": 72,
+     "mean": 0.039,
+     "rms": 0.163,
+     "meanAbs": 0.129,
+     "p95Abs": 0.32
+    },
+    "lowTimeMinutes": {
+     "n": 72,
+     "mean": -4.11,
+     "rms": 11.368,
+     "meanAbs": 9.115,
+     "p95Abs": 23.477
+    },
+    "lowHeightMetres": {
+     "n": 72,
+     "mean": -0.041,
+     "rms": 0.182,
+     "meanAbs": 0.151,
+     "p95Abs": 0.326
+    }
+   },
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3545,
+    "datumOffsetMetres": 0.266,
+    "heightRmsMetres": 0.263,
+    "highTimeMinutes": {
+     "n": 72,
+     "mean": -8.772,
+     "rms": 24.058,
+     "meanAbs": 17.996,
+     "p95Abs": 50.754
+    },
+    "highHeightMetres": {
+     "n": 72,
+     "mean": 0.042,
+     "rms": 0.151,
+     "meanAbs": 0.115,
+     "p95Abs": 0.309
+    },
+    "lowTimeMinutes": {
+     "n": 71,
+     "mean": 12.702,
+     "rms": 21.949,
+     "meanAbs": 18.299,
+     "p95Abs": 38.411
+    },
+    "lowHeightMetres": {
+     "n": 71,
+     "mean": -0.057,
+     "rms": 0.221,
+     "meanAbs": 0.184,
+     "p95Abs": 0.404
+    }
+   }
+  },
+  "Portland": {
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3544,
+    "datumOffsetMetres": 0.232,
+    "heightRmsMetres": 0.151,
+    "highTimeMinutes": {
+     "n": 74,
+     "mean": 0.015,
+     "rms": 24.722,
+     "meanAbs": 14.954,
+     "p95Abs": 41.029
+    },
+    "highHeightMetres": {
+     "n": 74,
+     "mean": 0.004,
+     "rms": 0.147,
+     "meanAbs": 0.114,
+     "p95Abs": 0.285
+    },
+    "lowTimeMinutes": {
+     "n": 90,
+     "mean": -6.373,
+     "rms": 18.084,
+     "meanAbs": 12.155,
+     "p95Abs": 28.77
+    },
+    "lowHeightMetres": {
+     "n": 90,
+     "mean": -0.024,
+     "rms": 0.143,
+     "meanAbs": 0.106,
+     "p95Abs": 0.276
+    }
+   },
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3544,
+    "datumOffsetMetres": 0.232,
+    "heightRmsMetres": 0.266,
+    "highTimeMinutes": {
+     "n": 69,
+     "mean": -16.727,
+     "rms": 29.45,
+     "meanAbs": 21.924,
+     "p95Abs": 68.884
+    },
+    "highHeightMetres": {
+     "n": 69,
+     "mean": -0.205,
+     "rms": 0.254,
+     "meanAbs": 0.225,
+     "p95Abs": 0.459
+    },
+    "lowTimeMinutes": {
+     "n": 72,
+     "mean": -28.574,
+     "rms": 95.959,
+     "meanAbs": 86.598,
+     "p95Abs": 169.852
+    },
+    "lowHeightMetres": {
+     "n": 72,
+     "mean": 0.228,
+     "rms": 0.269,
+     "meanAbs": 0.231,
+     "p95Abs": 0.465
+    }
+   }
+  },
+  "Lymington": {
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3546,
+    "datumOffsetMetres": 0.207,
+    "heightRmsMetres": 0.169,
+    "highTimeMinutes": {
+     "n": 73,
+     "mean": -1.328,
+     "rms": 53.259,
+     "meanAbs": 35.484,
+     "p95Abs": 124.153
+    },
+    "highHeightMetres": {
+     "n": 73,
+     "mean": -0.012,
+     "rms": 0.169,
+     "meanAbs": 0.124,
+     "p95Abs": 0.374
+    },
+    "lowTimeMinutes": {
+     "n": 68,
+     "mean": -7.438,
+     "rms": 13.915,
+     "meanAbs": 10.465,
+     "p95Abs": 29.178
+    },
+    "lowHeightMetres": {
+     "n": 68,
+     "mean": 0.023,
+     "rms": 0.159,
+     "meanAbs": 0.127,
+     "p95Abs": 0.328
+    }
+   },
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3546,
+    "datumOffsetMetres": 0.208,
+    "heightRmsMetres": 0.34,
+    "highTimeMinutes": {
+     "n": 63,
+     "mean": 35.573,
+     "rms": 64.637,
+     "meanAbs": 45.198,
+     "p95Abs": 148.798
+    },
+    "highHeightMetres": {
+     "n": 63,
+     "mean": 0.224,
+     "rms": 0.264,
+     "meanAbs": 0.234,
+     "p95Abs": 0.389
+    },
+    "lowTimeMinutes": {
+     "n": 68,
+     "mean": 1.871,
+     "rms": 27.3,
+     "meanAbs": 21.689,
+     "p95Abs": 51.841
+    },
+    "lowHeightMetres": {
+     "n": 68,
+     "mean": -0.292,
+     "rms": 0.387,
+     "meanAbs": 0.343,
+     "p95Abs": 0.641
+    }
+   }
+  },
+  "Yarmouth": {
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3546,
+    "datumOffsetMetres": 0.24,
+    "heightRmsMetres": 0.17,
+    "highTimeMinutes": {
+     "n": 79,
+     "mean": -1.2,
+     "rms": 53.79,
+     "meanAbs": 35.946,
+     "p95Abs": 128.848
+    },
+    "highHeightMetres": {
+     "n": 79,
+     "mean": -0.006,
+     "rms": 0.175,
+     "meanAbs": 0.127,
+     "p95Abs": 0.36
+    },
+    "lowTimeMinutes": {
+     "n": 68,
+     "mean": -5.796,
+     "rms": 14.864,
+     "meanAbs": 10.52,
+     "p95Abs": 27.934
+    },
+    "lowHeightMetres": {
+     "n": 68,
+     "mean": 0.019,
+     "rms": 0.156,
+     "meanAbs": 0.121,
+     "p95Abs": 0.319
+    }
+   },
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3546,
+    "datumOffsetMetres": 0.24,
+    "heightRmsMetres": 0.296,
+    "highTimeMinutes": {
+     "n": 70,
+     "mean": 21.98,
+     "rms": 65.135,
+     "meanAbs": 47.828,
+     "p95Abs": 147.078
+    },
+    "highHeightMetres": {
+     "n": 70,
+     "mean": 0.162,
+     "rms": 0.237,
+     "meanAbs": 0.201,
+     "p95Abs": 0.422
+    },
+    "lowTimeMinutes": {
+     "n": 68,
+     "mean": -2.928,
+     "rms": 31.447,
+     "meanAbs": 22.509,
+     "p95Abs": 53.062
+    },
+    "lowHeightMetres": {
+     "n": 68,
+     "mean": -0.259,
+     "rms": 0.36,
+     "meanAbs": 0.316,
+     "p95Abs": 0.598
+    }
+   }
+  },
+  "Cowes": {
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3546,
+    "datumOffsetMetres": 0.229,
+    "heightRmsMetres": 0.172,
+    "highTimeMinutes": {
+     "n": 73,
+     "mean": 2.9,
+     "rms": 31.136,
+     "meanAbs": 18.453,
+     "p95Abs": 72.619
+    },
+    "highHeightMetres": {
+     "n": 73,
+     "mean": -0.039,
+     "rms": 0.177,
+     "meanAbs": 0.132,
+     "p95Abs": 0.366
+    },
+    "lowTimeMinutes": {
+     "n": 71,
+     "mean": -8.73,
+     "rms": 16.928,
+     "meanAbs": 11.985,
+     "p95Abs": 32.379
+    },
+    "lowHeightMetres": {
+     "n": 71,
+     "mean": 0.043,
+     "rms": 0.174,
+     "meanAbs": 0.135,
+     "p95Abs": 0.346
+    }
+   },
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3546,
+    "datumOffsetMetres": 0.228,
+    "heightRmsMetres": 0.258,
+    "highTimeMinutes": {
+     "n": 71,
+     "mean": -22.004,
+     "rms": 32.442,
+     "meanAbs": 28.228,
+     "p95Abs": 50.565
+    },
+    "highHeightMetres": {
+     "n": 71,
+     "mean": -0.169,
+     "rms": 0.24,
+     "meanAbs": 0.197,
+     "p95Abs": 0.442
+    },
+    "lowTimeMinutes": {
+     "n": 71,
+     "mean": -38.674,
+     "rms": 44.695,
+     "meanAbs": 42.454,
+     "p95Abs": 60.861
+    },
+    "lowHeightMetres": {
+     "n": 71,
+     "mean": -0.017,
+     "rms": 0.177,
+     "meanAbs": 0.141,
+     "p95Abs": 0.344
+    }
+   }
+  },
+  "Bembridge": {
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3451,
+    "datumOffsetMetres": 0.278,
+    "heightRmsMetres": 0.175,
+    "highTimeMinutes": {
+     "n": 67,
+     "mean": -2.27,
+     "rms": 8.461,
+     "meanAbs": 6.138,
+     "p95Abs": 16.556
+    },
+    "highHeightMetres": {
+     "n": 67,
+     "mean": -0.014,
+     "rms": 0.159,
+     "meanAbs": 0.113,
+     "p95Abs": 0.345
+    },
+    "lowTimeMinutes": {
+     "n": 68,
+     "mean": -4.097,
+     "rms": 17.23,
+     "meanAbs": 11.871,
+     "p95Abs": 36.763
+    },
+    "lowHeightMetres": {
+     "n": 68,
+     "mean": 0.047,
+     "rms": 0.221,
+     "meanAbs": 0.151,
+     "p95Abs": 0.406
+    }
+   },
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3451,
+    "datumOffsetMetres": 0.278,
+    "heightRmsMetres": 0.226,
+    "highTimeMinutes": {
+     "n": 67,
+     "mean": -11.494,
+     "rms": 16.396,
+     "meanAbs": 12.977,
+     "p95Abs": 31.485
+    },
+    "highHeightMetres": {
+     "n": 67,
+     "mean": 0.041,
+     "rms": 0.15,
+     "meanAbs": 0.111,
+     "p95Abs": 0.272
+    },
+    "lowTimeMinutes": {
+     "n": 68,
+     "mean": -9.303,
+     "rms": 22.01,
+     "meanAbs": 18.348,
+     "p95Abs": 42.611
+    },
+    "lowHeightMetres": {
+     "n": 68,
+     "mean": -0.111,
+     "rms": 0.25,
+     "meanAbs": 0.206,
+     "p95Abs": 0.398
+    }
+   },
+   "shelfRaw": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3451,
+    "datumOffsetMetres": 0.279,
+    "heightRmsMetres": 0.225,
+    "highTimeMinutes": {
+     "n": 67,
+     "mean": -7.628,
+     "rms": 15.291,
+     "meanAbs": 12.563,
+     "p95Abs": 30.013
+    },
+    "highHeightMetres": {
+     "n": 67,
+     "mean": -0.057,
+     "rms": 0.203,
+     "meanAbs": 0.158,
+     "p95Abs": 0.426
+    },
+    "lowTimeMinutes": {
+     "n": 68,
+     "mean": 1.433,
+     "rms": 18.734,
+     "meanAbs": 12.542,
+     "p95Abs": 32.189
+    },
+    "lowHeightMetres": {
+     "n": 68,
+     "mean": 0.075,
+     "rms": 0.219,
+     "meanAbs": 0.144,
+     "p95Abs": 0.415
+    }
+   },
+   "shelfCorrected": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3451,
+    "datumOffsetMetres": 0.28,
+    "heightRmsMetres": 0.188,
+    "highTimeMinutes": {
+     "n": 67,
+     "mean": -0.375,
+     "rms": 9.36,
+     "meanAbs": 7.089,
+     "p95Abs": 18.738
+    },
+    "highHeightMetres": {
+     "n": 67,
+     "mean": -0.042,
+     "rms": 0.18,
+     "meanAbs": 0.141,
+     "p95Abs": 0.366
+    },
+    "lowTimeMinutes": {
+     "n": 68,
+     "mean": 7.139,
+     "rms": 20.236,
+     "meanAbs": 13.927,
+     "p95Abs": 41.919
+    },
+    "lowHeightMetres": {
+     "n": 68,
+     "mean": 0.049,
+     "rms": 0.233,
+     "meanAbs": 0.164,
+     "p95Abs": 0.394
+    }
+   }
+  },
+  "Shoreham": {
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3546,
+    "datumOffsetMetres": 0.156,
+    "heightRmsMetres": 0.272,
+    "highTimeMinutes": {
+     "n": 71,
+     "mean": 0.694,
+     "rms": 5.875,
+     "meanAbs": 4.803,
+     "p95Abs": 9.723
+    },
+    "highHeightMetres": {
+     "n": 71,
+     "mean": -0.01,
+     "rms": 0.273,
+     "meanAbs": 0.201,
+     "p95Abs": 0.572
+    },
+    "lowTimeMinutes": {
+     "n": 72,
+     "mean": 4.094,
+     "rms": 15.485,
+     "meanAbs": 10.949,
+     "p95Abs": 38.65
+    },
+    "lowHeightMetres": {
+     "n": 72,
+     "mean": 0.031,
+     "rms": 0.264,
+     "meanAbs": 0.2,
+     "p95Abs": 0.525
+    }
+   },
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3546,
+    "datumOffsetMetres": 0.157,
+    "heightRmsMetres": 0.297,
+    "highTimeMinutes": {
+     "n": 71,
+     "mean": -5.559,
+     "rms": 10.736,
+     "meanAbs": 7.49,
+     "p95Abs": 21.028
+    },
+    "highHeightMetres": {
+     "n": 71,
+     "mean": 0.077,
+     "rms": 0.283,
+     "meanAbs": 0.231,
+     "p95Abs": 0.515
+    },
+    "lowTimeMinutes": {
+     "n": 72,
+     "mean": -1.698,
+     "rms": 14.018,
+     "meanAbs": 10.099,
+     "p95Abs": 30.921
+    },
+    "lowHeightMetres": {
+     "n": 72,
+     "mean": 0.031,
+     "rms": 0.353,
+     "meanAbs": 0.265,
+     "p95Abs": 0.679
+    }
+   }
+  },
+  "Southend": {
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3546,
+    "datumOffsetMetres": 0.273,
+    "heightRmsMetres": 0.23,
+    "highTimeMinutes": {
+     "n": 72,
+     "mean": -0.054,
+     "rms": 7.455,
+     "meanAbs": 5.674,
+     "p95Abs": 14.603
+    },
+    "highHeightMetres": {
+     "n": 72,
+     "mean": 0.018,
+     "rms": 0.222,
+     "meanAbs": 0.16,
+     "p95Abs": 0.443
+    },
+    "lowTimeMinutes": {
+     "n": 70,
+     "mean": -0.369,
+     "rms": 14.95,
+     "meanAbs": 11.387,
+     "p95Abs": 31.321
+    },
+    "lowHeightMetres": {
+     "n": 70,
+     "mean": -0.017,
+     "rms": 0.215,
      "meanAbs": 0.172,
-     "p95Abs": 0.314
+     "p95Abs": 0.393
+    }
+   },
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3546,
+    "datumOffsetMetres": 0.275,
+    "heightRmsMetres": 0.382,
+    "highTimeMinutes": {
+     "n": 72,
+     "mean": 8.766,
+     "rms": 16.852,
+     "meanAbs": 14.167,
+     "p95Abs": 30.227
+    },
+    "highHeightMetres": {
+     "n": 72,
+     "mean": 0.489,
+     "rms": 0.534,
+     "meanAbs": 0.498,
+     "p95Abs": 0.813
+    },
+    "lowTimeMinutes": {
+     "n": 70,
+     "mean": 15.074,
+     "rms": 26.792,
+     "meanAbs": 23.205,
+     "p95Abs": 43.666
+    },
+    "lowHeightMetres": {
+     "n": 70,
+     "mean": -0.322,
+     "rms": 0.379,
+     "meanAbs": 0.331,
+     "p95Abs": 0.612
+    }
+   }
+  },
+  "Clacton": {
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3538,
+    "datumOffsetMetres": 0.169,
+    "heightRmsMetres": 0.212,
+    "highTimeMinutes": {
+     "n": 70,
+     "mean": -2.182,
+     "rms": 7.794,
+     "meanAbs": 6.14,
+     "p95Abs": 16.571
+    },
+    "highHeightMetres": {
+     "n": 70,
+     "mean": 0.032,
+     "rms": 0.225,
+     "meanAbs": 0.172,
+     "p95Abs": 0.437
+    },
+    "lowTimeMinutes": {
+     "n": 71,
+     "mean": -1.654,
+     "rms": 11.444,
+     "meanAbs": 8.936,
+     "p95Abs": 22.324
+    },
+    "lowHeightMetres": {
+     "n": 71,
+     "mean": -0.017,
+     "rms": 0.196,
+     "meanAbs": 0.157,
+     "p95Abs": 0.367
+    }
+   },
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3538,
+    "datumOffsetMetres": 0.17,
+    "heightRmsMetres": 0.275,
+    "highTimeMinutes": {
+     "n": 70,
+     "mean": -14.254,
+     "rms": 19.454,
+     "meanAbs": 15.56,
+     "p95Abs": 39.136
+    },
+    "highHeightMetres": {
+     "n": 70,
+     "mean": 0.184,
+     "rms": 0.292,
+     "meanAbs": 0.232,
+     "p95Abs": 0.581
+    },
+    "lowTimeMinutes": {
+     "n": 71,
+     "mean": -2.147,
+     "rms": 14.257,
+     "meanAbs": 11.154,
+     "p95Abs": 30.045
+    },
+    "lowHeightMetres": {
+     "n": 71,
+     "mean": -0.07,
+     "rms": 0.207,
+     "meanAbs": 0.156,
+     "p95Abs": 0.365
+    }
+   }
+  },
+  "Orford_Ness": {
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3545,
+    "datumOffsetMetres": 0.369,
+    "heightRmsMetres": 0.191,
+    "highTimeMinutes": {
+     "n": 72,
+     "mean": -1.508,
+     "rms": 9.224,
+     "meanAbs": 7.106,
+     "p95Abs": 21.196
+    },
+    "highHeightMetres": {
+     "n": 72,
+     "mean": 0.026,
+     "rms": 0.196,
+     "meanAbs": 0.15,
+     "p95Abs": 0.319
+    },
+    "lowTimeMinutes": {
+     "n": 71,
+     "mean": -5.694,
+     "rms": 17.157,
+     "meanAbs": 13.985,
+     "p95Abs": 31.336
+    },
+    "lowHeightMetres": {
+     "n": 71,
+     "mean": -0.042,
+     "rms": 0.185,
+     "meanAbs": 0.144,
+     "p95Abs": 0.355
+    }
+   },
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3542,
+    "datumOffsetMetres": 0.369,
+    "heightRmsMetres": 0.584,
+    "highTimeMinutes": {
+     "n": 72,
+     "mean": 79.854,
+     "rms": 80.969,
+     "meanAbs": 79.854,
+     "p95Abs": 97.181
+    },
+    "highHeightMetres": {
+     "n": 72,
+     "mean": 0.016,
+     "rms": 0.2,
+     "meanAbs": 0.149,
+     "p95Abs": 0.375
+    },
+    "lowTimeMinutes": {
+     "n": 70,
+     "mean": 126.796,
+     "rms": 128.438,
+     "meanAbs": 126.796,
+     "p95Abs": 159.05
+    },
+    "lowHeightMetres": {
+     "n": 70,
+     "mean": -0.043,
+     "rms": 0.229,
+     "meanAbs": 0.181,
+     "p95Abs": 0.433
+    }
+   }
+  },
+  "Southwold": {
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3543,
+    "datumOffsetMetres": 0.264,
+    "heightRmsMetres": 0.204,
+    "highTimeMinutes": {
+     "n": 70,
+     "mean": 5.601,
+     "rms": 22.759,
+     "meanAbs": 16.181,
+     "p95Abs": 44.514
+    },
+    "highHeightMetres": {
+     "n": 70,
+     "mean": 0.008,
+     "rms": 0.213,
+     "meanAbs": 0.157,
+     "p95Abs": 0.376
+    },
+    "lowTimeMinutes": {
+     "n": 70,
+     "mean": -2.886,
+     "rms": 13.718,
+     "meanAbs": 10.433,
+     "p95Abs": 25.078
+    },
+    "lowHeightMetres": {
+     "n": 70,
+     "mean": -0.012,
+     "rms": 0.199,
+     "meanAbs": 0.158,
+     "p95Abs": 0.372
+    }
+   },
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3543,
+    "datumOffsetMetres": 0.264,
+    "heightRmsMetres": 0.267,
+    "highTimeMinutes": {
+     "n": 70,
+     "mean": 48.101,
+     "rms": 53.138,
+     "meanAbs": 48.111,
+     "p95Abs": 87.884
+    },
+    "highHeightMetres": {
+     "n": 70,
+     "mean": 0.046,
+     "rms": 0.223,
+     "meanAbs": 0.163,
+     "p95Abs": 0.462
+    },
+    "lowTimeMinutes": {
+     "n": 70,
+     "mean": 44.2,
+     "rms": 49.345,
+     "meanAbs": 44.481,
+     "p95Abs": 80.888
+    },
+    "lowHeightMetres": {
+     "n": 70,
+     "mean": -0.116,
+     "rms": 0.233,
+     "meanAbs": 0.193,
+     "p95Abs": 0.421
+    }
+   }
+  },
+  "Great_Yarmouth": {
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3354,
+    "datumOffsetMetres": 0.196,
+    "heightRmsMetres": 0.212,
+    "highTimeMinutes": {
+     "n": 67,
+     "mean": 7.852,
+     "rms": 28.401,
+     "meanAbs": 19.289,
+     "p95Abs": 46.413
+    },
+    "highHeightMetres": {
+     "n": 67,
+     "mean": 0.02,
+     "rms": 0.2,
+     "meanAbs": 0.151,
+     "p95Abs": 0.401
+    },
+    "lowTimeMinutes": {
+     "n": 64,
+     "mean": 4.665,
+     "rms": 19.606,
+     "meanAbs": 13.74,
+     "p95Abs": 42.452
+    },
+    "lowHeightMetres": {
+     "n": 64,
+     "mean": -0.013,
+     "rms": 0.21,
+     "meanAbs": 0.157,
+     "p95Abs": 0.409
+    }
+   },
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3354,
+    "datumOffsetMetres": 0.197,
+    "heightRmsMetres": 0.274,
+    "highTimeMinutes": {
+     "n": 66,
+     "mean": 74.259,
+     "rms": 77.277,
+     "meanAbs": 74.259,
+     "p95Abs": 104.586
+    },
+    "highHeightMetres": {
+     "n": 66,
+     "mean": -0.089,
+     "rms": 0.242,
+     "meanAbs": 0.203,
+     "p95Abs": 0.434
+    },
+    "lowTimeMinutes": {
+     "n": 64,
+     "mean": 48.509,
+     "rms": 53.144,
+     "meanAbs": 48.72,
+     "p95Abs": 81.652
+    },
+    "lowHeightMetres": {
+     "n": 64,
+     "mean": 0.081,
+     "rms": 0.224,
+     "meanAbs": 0.169,
+     "p95Abs": 0.475
+    }
+   }
+  },
+  "Spurn_Point": {
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3545,
+    "datumOffsetMetres": 0.204,
+    "heightRmsMetres": 0.184,
+    "highTimeMinutes": {
+     "n": 71,
+     "mean": 1.299,
+     "rms": 7.59,
+     "meanAbs": 5.827,
+     "p95Abs": 16.229
+    },
+    "highHeightMetres": {
+     "n": 71,
+     "mean": 0.016,
+     "rms": 0.17,
+     "meanAbs": 0.131,
+     "p95Abs": 0.379
+    },
+    "lowTimeMinutes": {
+     "n": 69,
+     "mean": -0.925,
+     "rms": 5.819,
+     "meanAbs": 4.137,
+     "p95Abs": 11.655
+    },
+    "lowHeightMetres": {
+     "n": 69,
+     "mean": -0.003,
+     "rms": 0.206,
+     "meanAbs": 0.16,
+     "p95Abs": 0.444
+    }
+   },
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3545,
+    "datumOffsetMetres": 0.204,
+    "heightRmsMetres": 0.24,
+    "highTimeMinutes": {
+     "n": 71,
+     "mean": 8.341,
+     "rms": 11.857,
+     "meanAbs": 9.821,
+     "p95Abs": 22.469
+    },
+    "highHeightMetres": {
+     "n": 71,
+     "mean": 0.034,
+     "rms": 0.209,
+     "meanAbs": 0.164,
+     "p95Abs": 0.445
+    },
+    "lowTimeMinutes": {
+     "n": 69,
+     "mean": 5.394,
+     "rms": 11.528,
+     "meanAbs": 9.871,
+     "p95Abs": 17.888
+    },
+    "lowHeightMetres": {
+     "n": 69,
+     "mean": 0.028,
+     "rms": 0.202,
+     "meanAbs": 0.154,
+     "p95Abs": 0.49
+    }
+   }
+  },
+  "Tees_Dock": {
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3545,
+    "datumOffsetMetres": 0.419,
+    "heightRmsMetres": 0.15,
+    "highTimeMinutes": {
+     "n": 67,
+     "mean": -1.397,
+     "rms": 5.927,
+     "meanAbs": 4.124,
+     "p95Abs": 13.01
+    },
+    "highHeightMetres": {
+     "n": 67,
+     "mean": 0.003,
+     "rms": 0.132,
+     "meanAbs": 0.106,
+     "p95Abs": 0.257
+    },
+    "lowTimeMinutes": {
+     "n": 68,
+     "mean": -1.816,
+     "rms": 6.021,
+     "meanAbs": 4.65,
+     "p95Abs": 13.041
+    },
+    "lowHeightMetres": {
+     "n": 68,
+     "mean": -0.019,
+     "rms": 0.174,
+     "meanAbs": 0.139,
+     "p95Abs": 0.344
+    }
+   },
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3545,
+    "datumOffsetMetres": 0.42,
+    "heightRmsMetres": 0.155,
+    "highTimeMinutes": {
+     "n": 67,
+     "mean": 1.887,
+     "rms": 6.623,
+     "meanAbs": 5.478,
+     "p95Abs": 13.258
+    },
+    "highHeightMetres": {
+     "n": 67,
+     "mean": 0.02,
+     "rms": 0.159,
+     "meanAbs": 0.125,
+     "p95Abs": 0.344
+    },
+    "lowTimeMinutes": {
+     "n": 68,
+     "mean": 3.287,
+     "rms": 8.106,
+     "meanAbs": 6.798,
+     "p95Abs": 13.64
+    },
+    "lowHeightMetres": {
+     "n": 68,
+     "mean": -0.048,
+     "rms": 0.171,
+     "meanAbs": 0.135,
+     "p95Abs": 0.366
+    }
+   }
+  },
+  "Blyth": {
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3545,
+    "datumOffsetMetres": 0.387,
+    "heightRmsMetres": 0.142,
+    "highTimeMinutes": {
+     "n": 67,
+     "mean": -1.678,
+     "rms": 6.698,
+     "meanAbs": 4.394,
+     "p95Abs": 11.462
+    },
+    "highHeightMetres": {
+     "n": 67,
+     "mean": 0.003,
+     "rms": 0.126,
+     "meanAbs": 0.106,
+     "p95Abs": 0.242
+    },
+    "lowTimeMinutes": {
+     "n": 70,
+     "mean": -0.667,
+     "rms": 5.975,
+     "meanAbs": 4.662,
+     "p95Abs": 11.495
+    },
+    "lowHeightMetres": {
+     "n": 70,
+     "mean": -0.023,
+     "rms": 0.162,
+     "meanAbs": 0.127,
+     "p95Abs": 0.33
+    }
+   },
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3545,
+    "datumOffsetMetres": 0.387,
+    "heightRmsMetres": 0.149,
+    "highTimeMinutes": {
+     "n": 67,
+     "mean": 1.158,
+     "rms": 6.519,
+     "meanAbs": 4.951,
+     "p95Abs": 11.985
+    },
+    "highHeightMetres": {
+     "n": 67,
+     "mean": 0.015,
+     "rms": 0.149,
+     "meanAbs": 0.117,
+     "p95Abs": 0.284
+    },
+    "lowTimeMinutes": {
+     "n": 70,
+     "mean": 7.447,
+     "rms": 10.253,
+     "meanAbs": 9.026,
+     "p95Abs": 17.431
+    },
+    "lowHeightMetres": {
+     "n": 70,
+     "mean": -0.03,
+     "rms": 0.151,
+     "meanAbs": 0.12,
+     "p95Abs": 0.307
+    }
+   }
+  },
+  "Berwick": {
+   "gaugeHeldBack": {
+    "label": "every fourth fortnight, not in the fit",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3449,
+    "datumOffsetMetres": 0.531,
+    "heightRmsMetres": 0.177,
+    "highTimeMinutes": {
+     "n": 67,
+     "mean": -2.447,
+     "rms": 8.213,
+     "meanAbs": 6.076,
+     "p95Abs": 18.239
+    },
+    "highHeightMetres": {
+     "n": 67,
+     "mean": 0.011,
+     "rms": 0.142,
+     "meanAbs": 0.119,
+     "p95Abs": 0.26
+    },
+    "lowTimeMinutes": {
+     "n": 67,
+     "mean": 9.825,
+     "rms": 31.718,
+     "meanAbs": 21.532,
+     "p95Abs": 64.625
+    },
+    "lowHeightMetres": {
+     "n": 67,
+     "mean": 0.005,
+     "rms": 0.211,
+     "meanAbs": 0.17,
+     "p95Abs": 0.396
+    }
+   },
+   "eot20Only": {
+    "label": "every fourth fortnight",
+    "from": "2025-12-25T00:00:00Z",
+    "to": "2026-12-02T23:45:00Z",
+    "samples": 3449,
+    "datumOffsetMetres": 0.531,
+    "heightRmsMetres": 0.221,
+    "highTimeMinutes": {
+     "n": 67,
+     "mean": 4.717,
+     "rms": 7.818,
+     "meanAbs": 6.358,
+     "p95Abs": 15.675
+    },
+    "highHeightMetres": {
+     "n": 67,
+     "mean": -0.034,
+     "rms": 0.15,
+     "meanAbs": 0.12,
+     "p95Abs": 0.321
+    },
+    "lowTimeMinutes": {
+     "n": 67,
+     "mean": 13.565,
+     "rms": 31.311,
+     "meanAbs": 23.691,
+     "p95Abs": 63.113
+    },
+    "lowHeightMetres": {
+     "n": 67,
+     "mean": 0.151,
+     "rms": 0.334,
+     "meanAbs": 0.258,
+     "p95Abs": 0.655
     }
    }
   }

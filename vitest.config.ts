@@ -17,6 +17,7 @@ export default defineConfig({
       "alerts/**/*.test.ts",
       "comments/**/*.test.ts",
       "lostfound/**/*.test.ts",
+      "events/**/*.test.ts",
       "ui/**/*.test.{ts,tsx}",
     ],
   },

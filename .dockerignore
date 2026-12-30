@@ -46,6 +46,8 @@ market/api/dist
 !comments/**
 # Lost and found (lostfound/api, lostfound/shared).
 !lostfound/**
+# Events on the map (events/api, events/shared).
+!events/**
 !ai/**
 # The landing page, a lazy bundle of the site.
 !landing/**

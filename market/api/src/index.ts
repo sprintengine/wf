@@ -6,6 +6,8 @@ import {
   ALERTS_MIGRATIONS_DIR,
   COMMENTS_LEDGER,
   COMMENTS_MIGRATIONS_DIR,
+  EVENTS_LEDGER,
+  EVENTS_MIGRATIONS_DIR,
   LOST_FOUND_LEDGER,
   LOST_FOUND_MIGRATIONS_DIR,
   COMMUNITY_LEDGER,
@@ -43,6 +45,9 @@ import { pgCommentsRepo } from "../../../comments/api/repo-pg.js";
 import type { LostFoundRepo } from "../../../lostfound/api/repo.js";
 import { memoryLostFoundRepo } from "../../../lostfound/api/repo-memory.js";
 import { pgLostFoundRepo } from "../../../lostfound/api/repo-pg.js";
+import type { EventsRepo } from "../../../events/api/repo.js";
+import { memoryEventsRepo } from "../../../events/api/repo-memory.js";
+import { pgEventsRepo } from "../../../events/api/repo-pg.js";
 import { memoryHub, pgHub } from "../../../community/api/hub.js";
 import { memoryRepo as memoryCommunityRepo } from "../../../community/api/repo-memory.js";
 import { pgRepo as pgCommunityRepo } from "../../../community/api/repo-pg.js";
@@ -64,6 +69,7 @@ async function main() {
   let riders: RidersRepo;
   let comments: CommentsRepo;
   let lostFound: LostFoundRepo;
+  let events: EventsRepo;
   let alertsRepo: AlertsRepo;
   let alertsLock: <T>(work: () => Promise<T>) => Promise<T | null>;
   if (config.db.mode === "postgres") {
@@ -104,6 +110,10 @@ async function main() {
     if (ranLostFound.length)
       console.log(`lostfound: applied migrations ${ranLostFound.join(", ")}`);
     lostFound = pgLostFoundRepo(sql);
+    const ranEvents = await migrate(sql, EVENTS_MIGRATIONS_DIR, EVENTS_LEDGER);
+    if (ranEvents.length)
+      console.log(`events: applied migrations ${ranEvents.join(", ")}`);
+    events = pgEventsRepo(sql);
     alertsRepo = pgAlertsRepo(sql);
     alertsLock = pgEvaluatorLock(sql);
     ledger = pgLedger(sql);
@@ -127,6 +137,7 @@ async function main() {
     ledger = memoryLedger();
     comments = memoryCommentsRepo(memoryUsers);
     lostFound = memoryLostFoundRepo(memoryUsers);
+    events = memoryEventsRepo(memoryUsers);
     alertsRepo = memoryAlertsRepo();
     alertsLock = memoryLock();
   }
@@ -195,6 +206,8 @@ async function main() {
     console.warn("market: FEATURE_COMMENTS is not 1, /api/comments is off");
   if (!features.lostFound)
     console.warn("market: FEATURE_LOST_FOUND is not 1, /api/lost-found is off");
+  if (!features.events)
+    console.warn("market: FEATURE_EVENTS is not 1, /api/events is off");
 
   // Star-condition alerts for the app: rules and devices always served when
   // switched on; evaluated and sent only where ALERTS_EVALUATE=1.
@@ -221,6 +234,7 @@ async function main() {
     riders,
     comments: { repo: comments },
     lostFound: { repo: lostFound },
+    events: { repo: events },
     verify,
     storage,
     storagePrefix: config.storage.prefix,

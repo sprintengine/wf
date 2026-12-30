@@ -4,7 +4,7 @@
  * a watch under /api/watch, Gust
  * the in-app companion under /api/companion, the app's star-condition
  * alerts under /api/alerts, the comments on the spot pages under
- * /api/comments, lost and found under /api/lost-found and the site's own routes (/api/me) beside them, so
+ * /api/comments, lost and found under /api/lost-found, events on the map under /api/events and the site's own routes (/api/me) beside them, so
  * the same routes work behind a same-origin proxy in development and on their
  * own Railway domain in production.
  */
@@ -37,6 +37,10 @@ import {
   createLostFoundRouter,
   type LostFoundDeps,
 } from "../../../lostfound/api/router.js";
+import {
+  createEventsRouter,
+  type EventsDeps,
+} from "../../../events/api/router.js";
 import type { Hub } from "../../../community/api/hub.js";
 import {
   dayStart,
@@ -136,6 +140,8 @@ export interface AppDeps {
   comments?: Omit<CommentsDeps, "people">;
   /** Lost and found. Left out, /api/lost-found is not mounted. */
   lostFound?: Omit<LostFoundDeps, "people" | "storage">;
+  /** Events on the map. Left out, /api/events is not mounted. */
+  events?: Omit<EventsDeps, "people" | "storage">;
 }
 
 type Env = { Variables: AuthVariables };
@@ -155,6 +161,7 @@ export function createApp(deps: AppDeps) {
     alerts: true,
     comments: true,
     lostFound: true,
+    events: true,
     ...deps.features,
   };
 
@@ -182,11 +189,13 @@ export function createApp(deps: AppDeps) {
   if (!features.comments) app.use("/api/comments/*", off("Comments are", null));
   if (!features.lostFound)
     app.use("/api/lost-found/*", off("Lost and found is", null));
+  if (!features.events) app.use("/api/events/*", off("Events are", null));
 
   for (const path of [
     "/api/market/*",
     "/api/comments/*",
     "/api/lost-found/*",
+    "/api/events/*",
     "/api/community/*",
     "/api/me",
     "/api/me/*",
@@ -811,6 +820,11 @@ export function createApp(deps: AppDeps) {
       "/api/lost-found",
       createLostFoundRouter({ people, storage, ...deps.lostFound }),
     );
+  if (deps.events)
+    app.route(
+      "/api/events",
+      createEventsRouter({ people, storage, ...deps.events }),
+    );
   if (deps.alerts) app.route("/api/alerts", createAlertsRouter(deps.alerts));
   app.route("/api", createRiderRouter(people, riders));
   app.route(
@@ -826,6 +840,7 @@ export function createApp(deps: AppDeps) {
           return [];
         },
         async (id) => (await deps.lostFound?.repo.forget(id)) ?? [],
+        async (id) => (await deps.events?.repo.forget(id)) ?? [],
       ],
       deletePhoto: (key) => storage.delete(key),
     }),

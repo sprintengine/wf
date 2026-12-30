@@ -387,6 +387,7 @@ export const SITE_ROWS = [
   "Take the tour",
   "Marketplace",
   "Community",
+  "Lost and found",
   "Use with AI",
 ];
 

@@ -21,6 +21,7 @@ import {
   pointFromId,
   spotHref,
   spotIdFromPath,
+  spotLostFoundHref,
 } from "../../force5/src/siteNav";
 import type { Rider } from "../../force5/src/stars";
 import { type RidingSpot, type SpotForecast } from "../../mcp/api/forecast";
@@ -72,6 +73,7 @@ const styles = tv({
       RING,
     ],
     candidates: "w-full max-w-form text-left",
+    lost: "mt-9 max-w-form",
   },
 });
 
@@ -453,17 +455,31 @@ function SpotPage({
       alerts={notices("taking")}
       notices={notices("rest")}
       comments={
-        FEATURES.comments &&
         !point && (
-          <Suspense fallback={null}>
-            <Comments
-              spotId={spot.id}
-              auth={auth}
-              asked={account}
-              onSignIn={onAccount}
-              now={now}
-            />
-          </Suspense>
+          <>
+            {FEATURES.lostFound && (
+              <Rows className={styles().lost()}>
+                <Row
+                  inList
+                  href={spotLostFoundHref(spot.id)}
+                  title="Lost and found"
+                  detail={`Gear lost or found at ${spot.name}`}
+                  chevron
+                />
+              </Rows>
+            )}
+            {FEATURES.comments && (
+              <Suspense fallback={null}>
+                <Comments
+                  spotId={spot.id}
+                  auth={auth}
+                  asked={account}
+                  onSignIn={onAccount}
+                  now={now}
+                />
+              </Suspense>
+            )}
+          </>
         )
       }
       failed={

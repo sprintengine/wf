@@ -147,11 +147,12 @@ describe("SITE_SECTIONS", () => {
       expect(section.href.startsWith("/")).toBe(true);
   });
 
-  it("offers exactly the four sections the entry point branches on", () => {
+  it("offers exactly the sections the entry point branches on", () => {
     expect(SITE_SECTIONS).toEqual([
       { id: "map", href: "/", label: "Wind map" },
       { id: "market", href: "/market", label: "Marketplace" },
       { id: "community", href: "/community", label: "Community" },
+      { id: "lost-found", href: "/lost-and-found", label: "Lost and found" },
       { id: "ai", href: "/ai", label: "Use with AI" },
     ]);
   });
@@ -372,6 +373,14 @@ describe("siteSections", () => {
 });
 
 describe("isSwitchedOffPath", () => {
+  it("is lost and found's, unless a build has it on", () => {
+    const rest = { market: true, community: true };
+    for (const path of ["/lost-and-found", "/lost-and-found/abc"]) {
+      expect(isSwitchedOffPath(path, rest)).toBe(true);
+      expect(isSwitchedOffPath(path, { ...rest, lostFound: true })).toBe(false);
+    }
+  });
+
   it("is a switched-off section's path, and nothing else", () => {
     const off = { market: false, community: false };
     const on = { market: true, community: true };
@@ -401,6 +410,7 @@ describe("APP_ROUTES", () => {
     expect(APP_ROUTES).toEqual([
       "/market",
       "/community",
+      "/lost-and-found",
       "/ai",
       "/spot",
       "/stars",

@@ -365,7 +365,8 @@ accounts, so all but the last step is done once for the two:
    bucket, as [market/README.md](../market/README.md) sets them out, with
    `FEATURE_COMMUNITY=1` or `FEATURE_MARKET=1` for each section wanted. A
    promote moves the image's `:production` tag and does not restart the service.
-   The bucket key also needs the prefix `community/*`, beside `market/*`.
+   The bucket key also needs the prefix `community/*`, beside `market/*`, and
+   `lost-found/*` for lost and found.
 2. **The team**: sign in on the site once, then set `role = 'staff'` on your row
    of `users`, by hand. No screen grants it. Reports go to the staff bell, so do
    this before anyone else is let in.
@@ -379,6 +380,7 @@ accounts, so all but the last step is done once for the two:
    | `VITE_FEATURE_COMMUNITY` | `1` |
    | `VITE_FEATURE_MARKET` | `1` |
    | `VITE_FEATURE_COMMENTS` | `1`, for the comments on the spot pages |
+   | `VITE_FEATURE_LOST_FOUND` | `1`, for lost and found |
 
    A build with a section on and no key or address fails. The next nightly
    carries the change, and it reaches riders by a release and a promote like any

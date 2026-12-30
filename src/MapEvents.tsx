@@ -4,6 +4,7 @@
  * and found lately. Each is an item at its spot (force5/src/mapItems.ts). An
  * event pressed opens its card here; a lost or found thing, its own page.
  */
+import { X } from "lucide-react";
 import type { Map as ChartMap } from "maplibre-gl";
 import {
   Suspense,
@@ -21,11 +22,14 @@ import {
   setMapItems,
   type ItemFace,
 } from "../force5/src/mapItems";
-import { lostFoundHref } from "../force5/src/siteNav";
+import { EVENT_PARAM, lostFoundHref, tidySearch } from "../force5/src/siteNav";
 import { reportTitle, type Report } from "../lostfound/shared/types";
 import { useAccount } from "../shared/web/account";
+import { ApiRequestError } from "../shared/web/http";
 import { FEATURES } from "../shared/web/features";
 import { reportDays } from "../spot/web/lostfound/days";
+import { Button } from "../ui/Button";
+import { Card } from "../ui/Card";
 import type { EventAct } from "./EventCard";
 import { eventsApi, lostAndFound } from "./eventsApi";
 import {
@@ -60,12 +64,29 @@ type Want = { what: "add" } | { what: EventAct; event: MapEvent };
 
 const openReport = (id: string) => window.location.assign(lostFoundHref(id));
 
+/** The event the address opens the map on, or null. */
+const asked = () =>
+  new URLSearchParams(window.location.search).get(EVENT_PARAM);
+
+/** The event's word out of the address, once it is let go of. */
+function forgetAsked() {
+  const url = new URL(window.location.href);
+  if (!url.searchParams.has(EVENT_PARAM)) return;
+  url.searchParams.delete(EVENT_PARAM);
+  window.history.replaceState(
+    window.history.state,
+    "",
+    url.pathname + tidySearch(url.searchParams) + url.hash,
+  );
+}
+
 export default function MapEvents({
   map,
   time,
   spotId,
   reading,
   spotLink,
+  onArrive,
 }: {
   map: ChartMap;
   /** The hour the map shows. */
@@ -75,6 +96,8 @@ export default function MapEvents({
   /** A spot's forecast at that hour, in a few words. */
   reading: (spotId: string) => string;
   spotLink: (spotId: string) => string;
+  /** The address opened the map on this event: the map goes to it. */
+  onArrive: (event: MapEvent) => void;
 }) {
   const shown = useSyncExternalStore(onMapEvents, mapEventsState);
   const auth = useAccount();
@@ -174,7 +197,36 @@ export default function MapEvents({
     [],
   );
 
-  const close = useCallback(() => setOpen(null), []);
+  const close = useCallback(() => {
+    forgetAsked();
+    setGone(false);
+    setOpen(null);
+  }, []);
+  // The one the address names, which a link shared to it does. It is read by
+  // itself: it may be further off than the map looks, or already over.
+  const [gone, setGone] = useState(false);
+  const arrive = useRef(onArrive);
+  arrive.current = onArrive;
+  useEffect(() => {
+    const id = asked();
+    if (!id || !FEATURES.events) return;
+    let left = false;
+    api.one(id).then(
+      (event) => {
+        if (left) return;
+        changeMapEvents({ events: true });
+        setOpen(event);
+        arrive.current(event);
+      },
+      (reason: unknown) => {
+        if (!left && reason instanceof ApiRequestError && reason.status === 404)
+          setGone(true);
+      },
+    );
+    return () => {
+      left = true;
+    };
+  }, [api]);
   useEffect(
     () => onItemPressed((source) => source !== "events" && close()),
     [close],
@@ -217,6 +269,22 @@ export default function MapEvents({
         <Suspense fallback={null}>
           <AccountRider />
         </Suspense>
+      )}
+      {gone && (
+        <Card kind="float" className="event-card" data-event-gone>
+          <div className="event-head">
+            <p role="status">This event has been taken down</p>
+            <Button
+              variant="quiet"
+              size="sm"
+              icon
+              aria-label="Close"
+              onClick={close}
+            >
+              <X size={14} strokeWidth={1.75} aria-hidden="true" />
+            </Button>
+          </div>
+        </Card>
       )}
       {open && (
         <Suspense fallback={null}>

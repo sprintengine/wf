@@ -55,6 +55,16 @@ test("a wing is found, its owner describes it, and a yes puts them in touch", as
   await expect(seen).toContainText("Dollymount");
   await expect(seen).toContainText("Some details are kept back");
   await expect(page.getByText(secret)).toHaveCount(0);
+  // Nor has what a chat is sent of its link.
+  const sent = await (await page.request.get(`${PATH}/${id}`)).text();
+  expect(sent).toContain("<title>Wing found at Dollymount</title>");
+  expect(sent).not.toContain(secret);
+  await seen.getByRole("button", { name: "Share Wing found" }).click();
+  await expect(page.locator("[data-share-picture]")).toHaveAttribute(
+    "src",
+    `/share/lost-found/${id}.png`,
+  );
+  await page.keyboard.press("Escape");
 
   // Its owner reports the loss, and is shown the find.
   const cian = await as(CIAN);

@@ -120,6 +120,20 @@ describe("the list", () => {
     expect(await h.status("GET", "?from=2026-06-31&to=soon")).toBe(400);
   });
 
+  it("answers one by itself, as its own link asks, past its day and named no more", async () => {
+    const h = harness();
+    const { id } = await h.add();
+    h.wait(10);
+    const res = await h.call("GET", `/${id}`);
+    expect(res.status).toBe(200);
+    const event = (await res.json()) as MapEvent;
+    expect(event).toMatchObject({ id, title: "Beach clean", mine: false });
+    for (const kept of ["authorId", "photoKey", "flags"])
+      expect(event).not.toHaveProperty(kept);
+    expect(await h.status("GET", "/0123456789abcdef")).toBe(404);
+    expect(await h.status("GET", "/nothing")).toBe(404);
+  });
+
   it("is not there while events are switched off", async () => {
     const h = harness(undefined, { events: false });
     expect(await h.status("GET", "?from=2026-06-01&to=2026-06-02")).toBe(404);

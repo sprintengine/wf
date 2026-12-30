@@ -11,9 +11,11 @@
  */
 
 import {
+  isEventPath,
   pointFromId,
   pointId,
   pointName,
+  reportIdFromPath,
   spotIdFromPath,
 } from "../../force5/src/siteNav.js";
 import {
@@ -45,14 +47,18 @@ export interface HeadSpot {
 export interface PageHead {
   title: string;
   description: string;
-  /** The page's address on the site, its canonical URL. */
+  /** The page's address on the site. */
   url: string;
+  /** The page search keeps it as, where that is another: a shared day's is its spot's. */
+  canonical?: string;
   /**
    * Kept out of search: a point on the water's page, one of countless, is
    * for the rider who tapped it, not for an index. So is a spot no place has,
    * and the site's missing page.
    */
   noindex?: boolean;
+  /** The picture a chat shows of it, whole: the site's own where it has none. */
+  image?: string;
 }
 
 const homeDescription = (count: number) =>
@@ -82,6 +88,13 @@ export const isPagePath = (pathname: string) =>
  */
 export const isStubPath = (pathname: string) =>
   /^\/(?:market|community)(?:\/|$)/.test(pathname);
+
+/**
+ * An event's link, and one lost or found thing: sent with what a chat is told
+ * of them, and kept out of search, since each is gone in a while.
+ */
+export const isSharedPath = (pathname: string) =>
+  isEventPath(pathname) || reportIdFromPath(pathname) !== null;
 
 /**
  * Whether `pathname` is the page of a riding place `spots` does not hold:
@@ -213,19 +226,31 @@ export function withHead(html: string, head: PageHead): string {
     (attr: "name" | "property", key: string, value: string) => (out: string) =>
       out.replace(
         new RegExp(`(<meta\\s+${attr}="${key}"\\s+content=")[^"]*(")`),
-        `$1${value}$2`,
+        // A function: a "$" in a name somebody wrote is only a "$".
+        (_, before: string, after: string) => before + value + after,
       );
   const steps = [
     (out: string) =>
-      out.replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`),
+      out.replace(/<title>[^<]*<\/title>/, () => `<title>${title}</title>`),
     content("name", "description", description),
     content("property", "og:title", title),
     content("property", "og:description", description),
     content("property", "og:url", url),
     content("name", "twitter:title", title),
     content("name", "twitter:description", description),
+    ...(head.image
+      ? [
+          content("property", "og:image", escape(head.image)),
+          content("property", "og:image:alt", title),
+          content("name", "twitter:image", escape(head.image)),
+        ]
+      : []),
     (out: string) =>
-      out.replace(/(<link\s+rel="canonical"\s+href=")[^"]*(")/, `$1${url}$2`),
+      out.replace(
+        /(<link\s+rel="canonical"\s+href=")[^"]*(")/,
+        (_, before: string, after: string) =>
+          before + escape(head.canonical ?? head.url) + after,
+      ),
   ];
   return steps.reduce((out, step) => step(out), html);
 }

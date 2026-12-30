@@ -147,8 +147,10 @@ import {
   nearestColumn,
   openingColumn,
   stripColumns,
+  irishDate,
 } from "./strip";
 import EventsMenu, { EVENTS_MENU } from "./EventsMenu";
+import type { MapEvent } from "../events/shared/types";
 import { changeMapEvents, mapEventsState, onMapEvents } from "./mapEvents";
 import {
   IRELAND_CENTRE,
@@ -1029,6 +1031,23 @@ export default function App() {
     setModelNotice("");
     setSelectedTime(column.validTime);
   }, []);
+
+  /** To an event a link opened the map on: its spot, and its first hour where the forecast reaches it. */
+  const goToEvent = useCallback(
+    (event: Pick<MapEvent, "spotId" | "day" | "from">) => {
+      const onDay = stripRef.current.flatMap((column, at) =>
+        irishDate(column.time) === event.day ? [{ at, time: column.time }] : [],
+      );
+      // The last hour that starts by then: an event at 10:30 is on at 10:00.
+      const hour =
+        onDay.filter(({ time }) => clock(time) <= event.from).at(-1) ??
+        onDay[0];
+      if (hour) selectColumn(hour.at);
+      const spot = spots.find((s) => s.id === event.spotId);
+      if (spot) controls.current?.flyTo(spot);
+    },
+    [selectColumn, spots],
+  );
 
   /* ---- the map's frame follows the time, a little behind a fast scrub ---- */
   // Beside the list, with a field on, the map is at the cards' hour, which the
@@ -3469,6 +3488,7 @@ export default function App() {
                     spotId={onChart ? (openSpot?.id ?? null) : peekId}
                     reading={(id) => lightWords(lights.get(id))}
                     spotLink={(id) => spotHref(id, lightColumn.validTime)}
+                    onArrive={goToEvent}
                   />
                 </Suspense>
               )}

@@ -42,6 +42,11 @@ test("draws the track of a file, and sends it nowhere", async ({ page }) => {
   await expect(chart.locator("canvas")).toBeVisible();
   // The key says the speeds each colour of the line is drawn at.
   await expect(page.getByText(/^\d+–\d+ kn$/)).toBeVisible();
+  // A picture of it to post, made here.
+  await page.getByRole("button", { name: "Share a picture" }).click();
+  const picture = page.locator("[data-session-picture]");
+  await expect(picture).toHaveAttribute("src", /^blob:/);
+  await expect(page.getByRole("link", { name: "Save picture" })).toBeVisible();
   expect(sent).toEqual([]);
 });
 

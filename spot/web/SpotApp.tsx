@@ -17,8 +17,10 @@ import { useNightHours } from "../../shared/web/useNightHours";
 import {
   CHART_HREF,
   isStarsPath,
+  dayFromSearch,
   mapSpotHref,
   pointFromId,
+  spotDayHref,
   spotHref,
   spotIdFromPath,
   spotLostFoundHref,
@@ -36,7 +38,9 @@ import {
   spotIndexTitle,
 } from "../../site/shared/pageTitle";
 import { BestToday } from "../../shared/web/BestToday";
+import { ShareButton } from "../../shared/web/ShareDialog";
 import { useExactTitle } from "../../shared/web/usePageTitle";
+import { spotPicture } from "../../share/shared/links";
 import { Button, Empty, Heading, Row, Rows, Skeleton } from "../../ui";
 import { RING, tv } from "../../ui/tv";
 import { SpotFrame } from "./Frame";
@@ -45,6 +49,7 @@ import { loadSpotPictures } from "../../shared/web/satellite";
 import StarsPage from "./StarsPage";
 import { hasWind, useSpotForecast } from "./useSpotForecast";
 import { atFromSearch } from "./report/detail";
+import { HOUR, dayNames, dublinDate, dublinMidnight } from "./spot";
 import { SpotReport, type ReportPoint } from "./report/SpotReport";
 import {
   SpotNotices,
@@ -296,6 +301,41 @@ function KeepButton({ id, name }: { id: string; name: string }) {
   );
 }
 
+/** The spot, or the day of it that the page is on. */
+function ShareSpot({
+  spot,
+  day,
+  now,
+}: {
+  spot: RidingSpot;
+  day: string | null;
+  now: number;
+}) {
+  const shown = day ?? dublinDate(now);
+  const { short, date } = dayNames(shown, now);
+  return (
+    <ShareButton
+      what={spot.name}
+      heading={`Share ${spot.name}`}
+      things={[
+        {
+          label: `${short} ${date}`,
+          title: `${spot.name}, ${short} ${date}`,
+          href: spotDayHref(spot.id, shown),
+          picture: spotPicture(spot.id, shown),
+        },
+        {
+          label: "The spot",
+          title: spot.name,
+          href: spotHref(spot.id),
+          picture: spotPicture(spot.id),
+        },
+      ]}
+      first={day === null ? 1 : 0}
+    />
+  );
+}
+
 /** A place it may have meant: its name and county, the way to its page. */
 function PlaceRow({ spot }: { spot: RidingSpot }) {
   return (
@@ -430,7 +470,12 @@ function SpotPage({
   const nightHours = useNightHours();
   // The hour a link opens the week at (`?at=`, siteNav's spotHref), read
   // once: the week opens there, and then it is the rider's.
-  const [at] = useState(() => atFromSearch(window.location.search));
+  // One for a day (`?day=`) opens it as a press on the day would.
+  const [at] = useState(() => {
+    const day = dayFromSearch(window.location.search);
+    if (day === null) return atFromSearch(window.location.search);
+    return day === dublinDate(now) ? null : dublinMidnight(day) + 12 * HOUR;
+  });
   const notices = (part: NoticesPart) => {
     const of = noticesOf(part, forecast.warnings, forecast.water_quality);
     return (
@@ -451,7 +496,14 @@ function SpotPage({
       waveModel={waveModel}
       point={point}
       onRider={onRider}
-      actions={point ? null : <KeepButton id={spot.id} name={spot.name} />}
+      actions={(day) =>
+        !point && (
+          <>
+            <ShareSpot spot={spot} day={day} now={now} />
+            <KeepButton id={spot.id} name={spot.name} />
+          </>
+        )
+      }
       alerts={notices("taking")}
       notices={notices("rest")}
       comments={

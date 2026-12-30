@@ -1,7 +1,8 @@
 /**
  * Your session on the chart, at /track: open the GPX file that a watch's app
  * exports, and see where you rode. The file is read in the page and is never
- * sent anywhere or kept. A signed-in rider may put the line it drew on the map
+ * sent anywhere or kept. A rider can take a picture of it to post
+ * (SessionPicture.tsx), and a signed-in one may put the line it drew on the map
  * for everyone, for a day (ShareCard.tsx; what is sent is share.ts's to say).
  */
 import { Suspense, lazy, useMemo, useState } from "react";
@@ -16,6 +17,7 @@ import { TRACK_TITLE } from "../../../site/shared/pageTitle";
 import { Button, Card, Empty, FileButton, Figure } from "../../../ui";
 import { tv } from "../../../ui/tv";
 import { SpotFrame } from "../Frame";
+import { SessionPictureButton } from "./SessionPicture";
 import { ShareCard } from "./ShareCard";
 import {
   HIDES,
@@ -130,6 +132,11 @@ export default function TrackPage() {
                 <FileButton {...file} size="sm">
                   Open another
                 </FileButton>
+                <SessionPictureButton
+                  variant={FEATURES.sessions ? "outline" : "primary"}
+                  session={sessionInput(session, [])}
+                  lines={() => sharedLines(session, HIDES[0], blur)}
+                />
                 {FEATURES.sessions &&
                   !sharing &&
                   (canShare ? (

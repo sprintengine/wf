@@ -211,9 +211,13 @@ describe("the pages with heads of their own", () => {
       '<link rel="canonical" href="https://wingfoil.ie/spot/kilcrea" />',
     );
     expect(tag("property", "og:url")).toBe("https://wingfoil.ie/spot/kilcrea");
-    expect(tag("property", "og:image")).toBe("https://wingfoil.ie/og.png");
+    expect(tag("property", "og:image")).toBe(
+      "https://wingfoil.test/share/spot/kilcrea.png",
+    );
     expect(tag("name", "twitter:card")).toBe("summary_large_image");
-    expect(tag("name", "twitter:image")).toBe("https://wingfoil.ie/og.png");
+    expect(tag("name", "twitter:image")).toBe(
+      "https://wingfoil.test/share/spot/kilcrea.png",
+    );
     // Nothing of the map's own head is left to say otherwise.
     expect(page).not.toContain("spots rated hourly");
     const ld =
@@ -250,6 +254,33 @@ describe("the pages with heads of their own", () => {
     const head = await worker.fetch(get("/spot/brandon", "HEAD"), env);
     expect(head.status).toBe(200);
     expect(await head.text()).toBe("");
+  });
+
+  it("keeps a shared day in search as its spot, and an event or a lost thing out of it", async () => {
+    const { env } = site();
+    const day = await worker.fetch(get("/spot/kilcrea?day=2020-01-01"), env);
+    expect(await day.text()).toContain(
+      '<link rel="canonical" href="https://wingfoil.ie/spot/kilcrea" />',
+    );
+    // With no API to ask, each is still the app.
+    for (const path of [
+      "/event/0123456789abcdef",
+      "/lost-and-found/0123456789abcdef",
+    ]) {
+      const res = await worker.fetch(get(path), env);
+      expect(res.status, path).toBe(200);
+      expect(res.headers.get("x-robots-tag")).toBe("noindex");
+      expect(await res.text()).toContain('<div id="root"></div>');
+    }
+  });
+
+  it("draws a spot's picture", async () => {
+    const { env } = site();
+    const res = await worker.fetch(get("/share/spot/kilcrea.png"), env);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toBe("image/png");
+    const none = await worker.fetch(get("/share/spot/nowhere.png"), env);
+    expect(none.status).toBe(404);
   });
 
   it("answers a point on the water 200, under its own name, out of search", async () => {

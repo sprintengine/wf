@@ -966,11 +966,6 @@
   .ld-tide :is(img, video) {
     object-position: 38% 50%;
   }
-  .ld-tide-level {
-    top: 52px;
-    right: auto;
-    left: 16px;
-  }
 }
 
 .ld-sources {

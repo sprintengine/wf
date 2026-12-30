@@ -173,7 +173,7 @@ function tide(root: HTMLElement) {
     const time = HIGH_AT + part * TIDE_HOURS;
     hour.style.left = `${part * 100}%`;
     hour.textContent = `${String(Math.floor(time)).padStart(2, "0")}:${time % 1 < 0.5 ? "00" : "30"}`;
-    level.textContent = `Tide ${metres.toFixed(1)} m, ${part < 0.5 ? "going out" : "coming in"}`;
+    level.textContent = `Tide ${metres.toFixed(1)} m`;
   };
   const playing = () => {
     film.classList.add("is-on");

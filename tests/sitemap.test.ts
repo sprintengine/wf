@@ -23,7 +23,7 @@ describe("the sitemap and the agent guide", () => {
     expect(xml).toContain("<loc>https://wingfoil.ie/</loc>");
     expect(xml).toContain("<loc>https://wingfoil.ie/spot/dollymount</loc>");
     expect(xml.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g)?.length).toBe(
-      places.length + 4,
+      places.length + 7,
     );
     expect(xml).not.toContain("/spots<");
   });

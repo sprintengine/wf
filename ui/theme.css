@@ -1191,20 +1191,15 @@
 
 /* ==== map foot ===========================================================
    What floats at the map's foot (src/MapDock.tsx, src/TimeStrip.tsx): the
-   ground the map shows through a little, and the strip of hours' day and
-   night. The day is the sky's pale blue and the night a deep one, so the
-   two are never taken for a field's colours. */
+   ground the map shows through a little, and an hour of the chart's with no
+   wind to show. */
 :root {
   --map-float: #ffffffd9;
-  --strip-day: #cfe7fa;
-  --strip-night: #aab3cc;
   /* The night on a strip coloured with wind: no blue in it, so it is not taken for a light wind. */
   --strip-wind-night: #c6c6cb;
 }
 :root[data-theme="dark"] {
   --map-float: #0c0c0ed1;
-  --strip-day: #7fbcec66;
-  --strip-night: #070a16;
   /* The night on a strip coloured with wind: no blue in it, so it is not taken for a light wind. */
   --strip-wind-night: #070a16;
 }

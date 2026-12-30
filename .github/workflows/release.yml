@@ -36,8 +36,8 @@ name: Release
 # merges those digests into one list. images.json records that list's digest, so
 # :nightly, :staging, :production and :latest move onto both platforms together.
 #
-# Production today is the forecast worker, which the Mac mini runs by pulling
-# :production (deploy/home-compute/macmini.sh pull), and the site on Cloudflare
+# Production today is the forecast worker, which Cloudflare Containers run once the
+# Forecast jobs workflow moves the jobs to the release, and the site on Cloudflare
 # Pages once the repository variables in docs/RELEASES.md exist (skipped with a
 # notice until then).
 #
@@ -187,11 +187,6 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: ${{ needs.resolve.outputs.ref }}
-      # What deploy/home-compute/panel.py compares to say whether the image the
-      # Mac mini runs matches a checkout.
-      - id: hash
-        name: Source hash
-        run: echo "value=$(python3 -I deploy/home-compute/panel.py source-hash)" >> "$GITHUB_OUTPUT"
       - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
         with:
@@ -214,7 +209,6 @@ jobs:
             org.opencontainers.image.revision=${{ needs.resolve.outputs.ref }}
             org.opencontainers.image.version=${{ needs.resolve.outputs.version }}
             org.opencontainers.image.licenses=AGPL-3.0-only
-            wingfoil.source-hash=${{ steps.hash.outputs.value }}
           cache-from: type=gha,scope=${{ matrix.name }}
           cache-to: type=gha,mode=max,scope=${{ matrix.name }}
       - name: Record the digest
@@ -229,8 +223,8 @@ jobs:
 
   # linux/amd64 on ubuntu-24.04, linux/arm64 on ubuntu-24.04-arm. Each push is
   # by digest only, so a failed platform never leaves a tagged half image.
-  # Provenance is off: an attestation is a second manifest, and the list Colima
-  # pulls should be the two images and nothing else.
+  # Provenance is off: an attestation is a second manifest, and the list a
+  # runner pulls should be the two images and nothing else.
   forecast:
     name: Image (forecast, ${{ matrix.platform }})
     needs: resolve
@@ -254,9 +248,6 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: ${{ needs.resolve.outputs.ref }}
-      - id: hash
-        name: Source hash
-        run: echo "value=$(python3 -I deploy/home-compute/panel.py source-hash)" >> "$GITHUB_OUTPUT"
       - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
         with:
@@ -276,7 +267,6 @@ jobs:
             org.opencontainers.image.revision=${{ needs.resolve.outputs.ref }}
             org.opencontainers.image.version=${{ needs.resolve.outputs.version }}
             org.opencontainers.image.licenses=AGPL-3.0-only
-            wingfoil.source-hash=${{ steps.hash.outputs.value }}
           cache-from: type=gha,scope=forecast-${{ matrix.pair }}
           cache-to: type=gha,mode=max,scope=forecast-${{ matrix.pair }}
           outputs: type=image,name=${{ env.IMAGES }}-forecast,push-by-digest=true,name-canonical=true,push=true
@@ -379,8 +369,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      # The marketplace, the community, the comments on the spot pages and lost
-      # and found are off
+      # The marketplace, the community, the comments on the spot pages, lost
+      # and found, the sessions shared on the map and events are off
       # until their variables are set ("Switching on the community and the
       # marketplace", docs/RELEASES.md).
       # Everything here ends up in the public JavaScript: no secret belongs.
@@ -390,12 +380,14 @@ jobs:
           VITE_FEATURE_COMMUNITY: ${{ vars.VITE_FEATURE_COMMUNITY }}
           VITE_FEATURE_COMMENTS: ${{ vars.VITE_FEATURE_COMMENTS }}
           VITE_FEATURE_LOST_FOUND: ${{ vars.VITE_FEATURE_LOST_FOUND }}
+          VITE_FEATURE_EVENTS: ${{ vars.VITE_FEATURE_EVENTS }}
+          VITE_FEATURE_SESSIONS: ${{ vars.VITE_FEATURE_SESSIONS }}
           VITE_CLERK_PUBLISHABLE_KEY: ${{ vars.VITE_CLERK_PUBLISHABLE_KEY }}
           VITE_MARKET_API_URL: ${{ vars.VITE_MARKET_API_URL }}
           VITE_SITE_OWNER: ${{ vars.VITE_SITE_OWNER }}
           VITE_CONTACT_EMAIL: ${{ vars.VITE_CONTACT_EMAIL }}
         run: |
-          case "$VITE_FEATURE_MARKET$VITE_FEATURE_COMMUNITY$VITE_FEATURE_COMMENTS$VITE_FEATURE_LOST_FOUND" in *1*)
+          case "$VITE_FEATURE_MARKET$VITE_FEATURE_COMMUNITY$VITE_FEATURE_COMMENTS$VITE_FEATURE_LOST_FOUND$VITE_FEATURE_SESSIONS$VITE_FEATURE_EVENTS" in *1*)
             : "${VITE_CLERK_PUBLISHABLE_KEY:?is needed once a section with accounts is on}"
             : "${VITE_MARKET_API_URL:?is needed once a section with accounts is on}"
             : "${VITE_SITE_OWNER:?the privacy page has to name who holds the accounts}"
@@ -956,9 +948,9 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ github.token }}
-      # :production is what the Mac mini pulls (macmini.sh pull): moving it is
-      # the forecast worker's deployment. The forecast digest is the manifest
-      # list, so this retag is what puts linux/arm64 on :production.
+      # The forecast digest is the manifest list, so this retag is what puts both
+      # platforms on :production. The live jobs are pinned to a digest and move
+      # with the Forecast jobs workflow, not with this tag.
       - name: Tag the digests :production, :latest and the release version
         run: |
           for name in forecast web market; do

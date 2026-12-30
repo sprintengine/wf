@@ -117,3 +117,7 @@ export async function sendBytes(
   });
   if (!put.ok) throw new ApiRequestError(put.status, "upload", failure);
 }
+
+/** What went wrong, in words for the reader. */
+export const said = (reason: unknown) =>
+  reason instanceof Error ? reason.message : "That did not work. Try again.";

@@ -1,9 +1,9 @@
 """Write the Home Compute schedule from deploy/local/jobs.toml.
 
 One timetable drives every way the forecast is run: the local Compose scheduler
-reads jobs.toml itself, and this script translates it for Home Compute (the Mac
-mini, and Cloudflare Containers through the hosted control plane), so a model's
-slots, arguments and timeout are only ever edited in one place.
+reads jobs.toml itself, and this script translates it for Home Compute (Cloudflare
+Containers through the hosted control plane), so a model's slots, arguments and
+timeout are only ever edited in one place.
 
     .venv/bin/python deploy/schedules.py           # rewrite home-compute.json
     .venv/bin/python deploy/schedules.py --check   # fail if it is stale
@@ -11,7 +11,7 @@ slots, arguments and timeout are only ever edited in one place.
     .venv/bin/python deploy/schedules.py --set harmonie --minutes 40 --memory 3Gb
 
 `--set` edits jobs.toml in place, line by line, so its comments survive, then
-rewrites home-compute.json; the Home Compute Bar app's Timetable tab is built on it.
+rewrites home-compute.json.
 
 Jobs are parsed with the local scheduler's own loader, so a job it would reject
 is rejected here too.
@@ -66,21 +66,18 @@ DESCRIPTIONS = {
     "verify": "Score every model and the blend against the observations",
 }
 
-# What a job may use. Bacalhau holds a container to its memory, so these are
+# What a job may use. A container is held to its memory, so these are
 # ceilings, not hints: a job that outgrows its ceiling is killed and its model
 # silently stops updating. Every enabled job was measured on 11 October 2026
 # (deploy/home-compute/README.md, "What a job uses"): the peak resident memory
 # of the worker and its adapter together, which the worker now reports in each
 # event's `resources`, is 130-390 MB (MEASURED_PEAK_MB), so the ceilings are at
-# least twice that and mostly three times. The VM's page cache is not counted against
+# least twice that and mostly three times. The page cache is not counted against
 # a job: Linux reclaims it at the ceiling (the HARMONIE, ICON-EU and ECMWF
 # adapters each ran whole in the image under a 384 MB limit). Every job is
 # CPU-light, under 40 CPU seconds a run (ECMWF waves, which decode 850 GRIB
 # messages, are the most), and mostly waits on the network, so each
-# gets one CPU, which Bacalhau passes to Docker as the container's CPU limit.
-# Bacalhau is told it has one CPU (macmini.sh), so the jobs run one at a time:
-# the sweep asks for a whole CPU too, though it needs less, so it never runs
-# beside another job.
+# asks for one CPU.
 #
 # Disk is what a run writes on its empty disk: the fields it caches from the
 # model's files and the frames it publishes. The largest, measured from the
@@ -95,7 +92,7 @@ MODEL = {"cpu": "1", "memory": "1Gb", "disk": "2Gb"}       # Peaks 290-390 MB.
 FORECAST = {"cpu": "1", "memory": "512Mb", "disk": "2Gb"}  # Peaks of about 225 MB.
 FEED = {"cpu": "1", "memory": "512Mb", "disk": "2Gb"}      # Peaks of 130-220 MB.
 # The retired adapters were never measured: they keep the 4 GB the worker was
-# sized at on Fargate, more than the recommended VM gives Bacalhau, so enabling
+# sized at on Fargate, more than Cloudflare's `basic` container has, so enabling
 # one means measuring it first (deploy/home-compute/README.md).
 UNMEASURED = {"cpu": "2", "memory": "4Gb", "disk": "12Gb"}
 ENSEMBLE = {"cpu": "2", "memory": "4Gb", "disk": "20Gb"}
@@ -145,9 +142,8 @@ SWEEP = {"cpu": "1", "memory": "512Mb", "disk": "1Gb"}
 # When the bucket sweep runs, every hour (scheduled()).
 SWEEP_MINUTES = [10]
 
-# What `memory = "..."` in jobs.toml may say. Bacalhau is told the Colima VM's size
-# less half a GiB (macmini.sh), 1.5 GB in the recommended 2 GiB VM: a ceiling
-# larger than that queues until its timeout, and `macmini.sh setup` warns of it.
+# What `memory = "..."` in jobs.toml may say. More than 1 GB does not fit
+# Cloudflare's `basic` container, the size Home Compute deploys.
 MEMORY_CHOICES = ["512Mb", "1Gb", "2Gb", "3Gb", "4Gb", "5Gb"]
 
 
@@ -156,12 +152,12 @@ def memory_mb(value):
     return int(number) * (1024 if unit == "Gb" else 1)
 
 
-# Every minute in the timetable falls on a five-minute mark: the menu bar app's
-# Timetable editor offers those (`--list` tells it), and it keeps slots easy to read.
+# Every minute in the timetable falls on a five-minute mark: it keeps
+# slots easy to read, and `--list` says so.
 CRON_STEP_MINUTES = 5
 # The image's own ENTRYPOINT (force5/Dockerfile), named on every job: Cloudflare
 # Containers run a job's command under a wrapper that reads its output, which
-# cannot wrap an image's default entrypoint. On the Mac mini it changes nothing.
+# cannot wrap an image's default entrypoint.
 WORKER_ENTRYPOINT = ["python", "/app/force5/ingest/worker.py"]
 
 BUCKET_ENV = ["S3_BUCKET", "S3_ENDPOINT_URL", "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY"]
@@ -170,8 +166,8 @@ BUCKET_ENV = ["S3_BUCKET", "S3_ENDPOINT_URL", "AWS_ACCESS_KEY_ID", "AWS_SECRET_A
 REQUIRED_ENV = BUCKET_ENV + ["FORCE5_SIDECARS"]
 OPTIONAL_ENV = ["S3_PREFIX", "AWS_REGION", "ECMWF_SOURCE", "FORCE5_BROTLI_QUALITY"]
 PRUNE_SCRIPT = 'exec python /app/force5/ingest/prune.py --bucket "$S3_BUCKET"'
-# Bacalhau starts the total clock at submission, and refuses a job whose total
-# is not longer than its queue timeout. So the total is the queue, then the
+# The total clock starts at submission, and must be longer than the queue timeout.
+# So the total is the queue, then the
 # importer's whole timeout, then a margin to start the container: a job queued
 # behind a large one still has its full timeout once it starts.
 QUEUE_SECONDS = 3600
@@ -255,17 +251,6 @@ def home_compute(jobs):
         })
     return {
         "$comment": "Generated by deploy/schedules.py from deploy/local/jobs.toml. Edit that, then rerun.",
-        "pollEvery": "30s",
-        "stateFile": "state/state.json",
-        "envFile": ".env",
-        "api": {"host": "127.0.0.1", "port": 4786, "tokenEnv": "HOME_COMPUTE_API_TOKEN"},
-        # The controller's dashboard: the last 50 runs a job, the Tailscale logins
-        # signed in without a token, and the timetable edited through this repo's
-        # own command, so jobs.toml stays the one place it is written.
-        "history": {"keep": 50},
-        "dashboard": {"allowedLoginsEnv": "HOME_COMPUTE_DASHBOARD_LOGINS"},
-        "timetable": {"command": ["./macmini.sh", "jobs", "set"], "timeoutSeconds": 120},
-        "bacalhau": {"binary": "bacalhau", "apiHost": "127.0.0.1", "apiPort": 1234},
         "jobs": entries,
     }
 
@@ -423,7 +408,7 @@ def main():
     parser.add_argument("--memory", help=f"One of {', '.join(MEMORY_CHOICES)}")
     args = parser.parse_args()
     if args.list or args.set:
-        # Machine-readable both ways: the menu bar app reads stdout, exit 2 is a refusal.
+        # Machine-readable both ways: JSON on stdout, exit 2 is a refusal.
         try:
             with contextlib.redirect_stdout(io.StringIO()) as chatter:
                 if args.set:

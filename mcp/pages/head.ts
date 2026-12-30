@@ -209,7 +209,7 @@ export function stubHead(spots: ReadonlyMap<string, HeadSpot>): PageHead {
 /** What each information page is, for a search engine and a link preview. */
 const INFO_DESCRIPTION: Record<InfoPageId, string> = {
   privacy:
-    "What wingfoil.ie keeps about you, which is very little: your settings stay on your device, and there are no accounts, adverts or tracking.",
+    "What wingfoil.ie keeps about you, which is very little: your settings stay on your device, and there are no adverts.",
   terms:
     "The terms for using wingfoil.ie and its forecast, including in your AI app. The forecast is a guide: you judge the conditions yourself.",
   support:

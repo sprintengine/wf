@@ -1,18 +1,11 @@
 /**
- * The wind the strip of hours is coloured with (src/TimeStrip.tsx): one
- * place's, or an area's, in knots for each of the strip's columns, and none
+ * The wind the strip of hours is coloured with (src/TimeStrip.tsx): an
+ * area's, in knots for each of the strip's columns, and none
  * in the dark. Pure, so the rules are tested without a map
  * (stripWind.test.ts).
  */
 import type { PlaceHour } from "./ratings";
 import type { TideEvent } from "../force5/src/tides";
-
-/** One place's wind at each column: its knots in daylight, none after dark. */
-export function placeWind(
-  hours: readonly PlaceHour[] | undefined,
-): (number | null)[] {
-  return (hours ?? []).map((hour) => (hour.daylight ? hour.windKn : null));
-}
 
 /**
  * An area's wind at each column: the middle one of its places' winds, so one

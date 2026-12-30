@@ -2,7 +2,9 @@
  * The privacy policy, at /privacy: what the site does with a visitor's data,
  * as the code does it, and nothing it does not.
  *
- * - No cookies, analytics or adverts. While the marketplace and the community
+ * - No cookies of our own and no adverts. Cloudflare Web Analytics is switched
+ *   on in its dashboard, which adds its script to the pages it sends: nothing
+ *   in this repository shows it. While the marketplace and the community
  *   are both switched off (shared/web/features.ts) there is no sign-in
  *   either, and the page says so. A build with either on says what an account
  *   keeps instead: `ACCOUNTS` picks, so the page is never ahead of the site.
@@ -42,7 +44,9 @@ const ACCOUNTS =
   FEATURES.market ||
   FEATURES.community ||
   FEATURES.comments ||
-  FEATURES.lostFound;
+  FEATURES.lostFound ||
+  FEATURES.events ||
+  FEATURES.sessions;
 
 export function PrivacyPage() {
   return (
@@ -51,8 +55,8 @@ export function PrivacyPage() {
         level="page"
         lead={
           ACCOUNTS
-            ? "What wingfoil.ie knows about you, which is very little. The forecast needs no account, an account needs no real name, and there are no adverts or tracking."
-            : "What wingfoil.ie knows about you, which is very little. Your settings stay on your phone or computer, and there are no accounts, adverts or tracking."
+            ? "What wingfoil.ie knows about you, which is very little. The forecast needs no account, an account needs no real name, and there are no adverts."
+            : "What wingfoil.ie knows about you, which is very little. Your settings stay on your phone or computer, and there are no accounts or adverts."
         }
       >
         Privacy
@@ -76,20 +80,22 @@ export function PrivacyPage() {
                 profile.
               </li>
               <li>
-                We use no adverts and no analytics or tracking tools. The only
-                cookies are the ones that keep you signed in.
+                We show no adverts, and the only cookies are the ones that keep
+                you signed in.
               </li>
             </>
           ) : (
             <>
               <li>You do not need an account, and you cannot sign in.</li>
-              <li>
-                We use no cookies, no adverts and no analytics or tracking
-                tools.
-              </li>
+              <li>We use no cookies and show no adverts.</li>
             </>
           )}
           <li>
+            We count visits with a tool that does not use cookies and does not
+            work out who you are.
+          </li>
+          <li>
+            {" "}
             Your settings, your starred spots and your location stay on your own
             device. We never receive them.
           </li>
@@ -180,6 +186,23 @@ export function PrivacyPage() {
         </P>
       </Section>
 
+      <Section title="Counting visits">
+        <P>
+          We use Cloudflare Web Analytics to see how many people visit, which
+          pages they open and how fast the pages load. For that, a small script
+          from Cloudflare may run on the page. It tells Cloudflare which page
+          you opened, and Cloudflare can see the kind of browser you use and the
+          country you are in.
+        </P>
+        <P>
+          Cloudflare says it uses no cookies for this, keeps nothing on your
+          device, and does not use your IP address or your browser's details to
+          recognise you. We see only totals, never one person's visits. An ad
+          blocker can stop the script, and the site works just as well without
+          it.
+        </P>
+      </Section>
+
       <Section title="Using wingfoil.ie in an AI app">
         <P>
           When you add wingfoil.ie to an AI app from{" "}
@@ -250,8 +273,8 @@ export function PrivacyPage() {
       <Section title="Why we may handle your data">
         <P>
           {ACCOUNTS
-            ? "We handle the technical detail of each request because it is needed to deliver the site and keep it safe, which is in our legitimate interest and in yours. We handle what is in your account because you asked us for one, and we could not run it otherwise. We keep reports and the record of what our team did because we have a legitimate interest in keeping members safe. We do not sell any of it, share it for advertising, or use it to build a profile of you."
-            : "The only personal data we handle is the technical detail of each request described above. We handle it because it is needed to deliver the site and keep it safe, which is in our legitimate interest and in yours. We do not sell it, share it for advertising, or use it to build a profile of you."}
+            ? "We handle the technical detail of each request because it is needed to deliver the site and keep it safe, and we count visits to know what is used. Both are in our legitimate interest. We handle what is in your account because you asked us for one, and we could not run it otherwise. We keep reports and the record of what our team did because we have a legitimate interest in keeping members safe. We do not sell any of it, share it for advertising, or use it to build a profile of you."
+            : "The only personal data we handle is the technical detail of each request described above. We handle it because it is needed to deliver the site and keep it safe, and to count visits so we know what is used. Both are in our legitimate interest. We do not sell it, share it for advertising, or use it to build a profile of you."}
         </P>
       </Section>
 
@@ -376,6 +399,32 @@ function Accounts() {
         </Section>
       )}
 
+      {FEATURES.events && (
+        <Section title="Events on the map">
+          <P>
+            An event is public, with its picture, but it does not say who put it
+            up. If you press "I'm going", other people see only how many are
+            going, not that you are one of them.
+          </P>
+        </Section>
+      )}
+
+      {FEATURES.sessions && (
+        <Section title="Sharing a session">
+          <P>
+            If you share a session on the map, anyone can see its route, its
+            day, distance, duration and top speed, and your nickname. At least
+            200 metres around the start and the finish are cut off on your own
+            device before anything is sent, and the time of day is left out. The
+            file from your watch is never sent.
+          </P>
+          <P>
+            A shared session is taken off the map after 24 hours and then
+            deleted. You can take it down sooner.
+          </P>
+        </Section>
+      )}
+
       {FEATURES.market && (
         <Section title="The marketplace">
           <P>
@@ -405,8 +454,9 @@ function Accounts() {
         <P>
           Choose "Delete account" on your profile. This deletes your sign-in
           with Clerk, your profile, your contact address, your star ratings,
-          your photos, your ads, your lost and found reports and answers, and
-          what you saved and followed. It happens at once and cannot be undone.
+          your photos, your ads, your lost and found reports and answers, your
+          events and shared sessions, and what you saved and followed. It
+          happens at once and cannot be undone.
         </P>
         <P>
           What you wrote in threads, comments and reviews stays, so that other

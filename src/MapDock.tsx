@@ -32,27 +32,29 @@ const ICONS: Record<FieldId, ReactNode> = {
   tide: <ReadingGlyph of="tide" />,
 };
 
-/** How long the legend stays, as the map opens and after a field is chosen. */
+/** How long a phone's legend stays, as the map opens and after a field is chosen. */
 const KEY_MS = 3200;
 
 /**
- * The Spot finder's map dock, one row floating on the map's foot: what the
- * map is coloured with, when, and what the colours mean. (The full chart
- * chooses its field in its Layers sheet, src/LayersSheet.tsx, and has no
- * dock.) Each part is its own pill that the map shows through a little.
+ * The Spot finder's map dock, a bar along the whole foot of the map: the hour
+ * the map is at. (The full chart chooses its field in its Layers sheet,
+ * src/LayersSheet.tsx, and has no dock.) It is as opaque as the page, so the
+ * map ends at its edge and no colour of the map's is dimmed under it.
  *
- * The row is the strip of hours (src/TimeStrip.tsx), where the page has one,
- * and it has the whole row: the foot is the time's. The legend
- * (src/MapScales.tsx) stands over the row's left end for a moment as the map
- * opens and after a field is chosen, then goes.
+ * The bar is the day's hours alone (src/DayScrub.tsx). What the map is
+ * coloured with stands over its right end: the fields' one round button, and
+ * the legend (src/MapScales.tsx). Beside the list the legend stays there over
+ * the button (`keyStays`); on a phone's map, which has not the room, it stands
+ * over the bar's left end for a moment as the map opens and after a field is
+ * chosen, then goes.
  *
- * The fields are one round button over the row's right end, at every width:
- * the glyph of the field that is on. Pressing it opens the fields' lit chips
- * (ui/Chip.tsx `lit`) in its place, one above the other, each with its word,
- * at most one on. Choosing one closes them again, and Escape and a press
- * anywhere else close them too. Wind is a first visit's; pressing the chip
- * that is on turns it off, to the plain map with no legend. The page's own
- * round buttons for the map (`side`, the locate button) stand above it.
+ * The button is the glyph of the field that is on. Pressing it opens the
+ * fields' lit chips (ui/Chip.tsx `lit`) in its place, one above the other,
+ * each with its word, at most one on. Choosing one closes them again, and
+ * Escape and a press anywhere else close them too. Wind is a first visit's;
+ * pressing the chip that is on turns it off, to the plain map with no legend.
+ * The page's own round buttons for the map (`side`, the locate button) stand
+ * above it.
  *
  * The open chips are one group with one stop on Tab: the arrows walk them,
  * Home and End go to the ends, and Space or Enter presses.
@@ -66,6 +68,7 @@ export default function MapDock({
   units = "kn",
   onRoom,
   side,
+  keyStays = false,
   children,
 }: {
   /** The field the map draws. */
@@ -84,9 +87,11 @@ export default function MapDock({
    * it stands in, as it changes: the map keeps what it fits clear of it.
    */
   onRoom?: (px: number) => void;
-  /** The page's round buttons for the map, over the row's right end. */
+  /** The page's round buttons for the map, over the bar's right end. */
   side?: ReactNode;
-  /** The strip of hours, where the page has one. */
+  /** The legend stays, over the fields' button; else it goes after a moment. */
+  keyStays?: boolean;
+  /** The day's hours, once the page has them. */
   children?: ReactNode;
 }) {
   const dock = useRef<HTMLDivElement>(null);
@@ -115,7 +120,7 @@ export default function MapDock({
   }, []);
   /** The chips are open, in the button's place. */
   const [open, setOpen] = useState(false);
-  /** The legend over the row, for a moment as the map opens and after a choice. */
+  /** The legend over the bar, for a moment as the map opens and after a choice. */
   const [flash, setFlash] = useState(true);
   const flashTimer = useRef(0);
   const showKey = () => {
@@ -128,7 +133,7 @@ export default function MapDock({
     return () => window.clearTimeout(flashTimer.current);
   }, []);
   // Not while the chips are open: on a phone they would stand on it.
-  const keyOver = !open && flash;
+  const keyOver = keyStays || (!open && flash);
 
   const chips = useRef<HTMLDivElement>(null);
   const fold = useRef<HTMLButtonElement>(null);
@@ -198,7 +203,11 @@ export default function MapDock({
     buttons[to].focus();
   };
   const legend = field !== "none" && keyOver && (
-    <div className="md-key map-float" data-map-key="over" data-map-wall>
+    <div
+      className="md-key map-float"
+      data-map-key={keyStays ? "stays" : "over"}
+      data-map-wall
+    >
       <MapScales
         field={field}
         note={note}
@@ -273,10 +282,11 @@ export default function MapDock({
     >
       <div className="md-side">
         {side}
+        {keyStays && legend}
         {open ? chipGroup : foldButton}
       </div>
       <div className="md-hours">{children}</div>
-      {legend}
+      {!keyStays && legend}
     </div>
   );
 }

@@ -113,12 +113,39 @@ export const LOST_FOUND_MIGRATIONS_DIR = firstExisting([
   ),
 ]);
 
+/** sessions/api/migrations: the sessions shared on the map. */
+export const SESSIONS_MIGRATIONS_DIR = firstExisting([
+  process.env.SESSIONS_MIGRATIONS_DIR,
+  join(here, "..", "..", "..", "sessions", "api", "migrations"),
+  join(
+    here,
+    "..",
+    "..",
+    "..",
+    "..",
+    "..",
+    "..",
+    "sessions",
+    "api",
+    "migrations",
+  ),
+]);
+
+/** events/api/migrations: events on the map. */
+export const EVENTS_MIGRATIONS_DIR = firstExisting([
+  process.env.EVENTS_MIGRATIONS_DIR,
+  join(here, "..", "..", "..", "events", "api", "migrations"),
+  join(here, "..", "..", "..", "..", "..", "..", "events", "api", "migrations"),
+]);
+
 export const MARKET_LEDGER = "market_migrations";
 export const COMMUNITY_LEDGER = "community_migrations";
 export const COMPANION_LEDGER = "companion_migrations";
 export const ALERTS_LEDGER = "alerts_migrations";
 export const COMMENTS_LEDGER = "comments_migrations";
 export const LOST_FOUND_LEDGER = "lostfound_migrations";
+export const EVENTS_LEDGER = "events_migrations";
+export const SESSIONS_LEDGER = "sessions_migrations";
 
 /**
  * Apply every *.sql file in `dir` not yet recorded in the `ledger` table, in

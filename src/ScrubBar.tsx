@@ -11,7 +11,7 @@
  * sea, sky and tide (src/StripTable.tsx), sliding with them. A point off a
  * spot has the wind alone.
  *
- * The strip is the shared strip of hours (src/TimeStrip.tsx): about half a
+ * The strip is a strip of hours (src/TimeStrip.tsx): about half a
  * day across a phone and a day and a half across a desk's screen, never a
  * week squeezed in, every third hour's figure and the day's name where a day
  * begins. A finger drags the forecast along with the platform's own momentum,
@@ -42,7 +42,6 @@ import {
   type StripTableData,
 } from "./StripTable";
 import { arrowsFree, hourStep } from "./hourKeys";
-import { daylightOn } from "./ratings";
 import { afterDark, fold, keptShares } from "../shared/web/afterDark";
 import {
   dayStep,
@@ -129,7 +128,6 @@ export default function ScrubBar({
   ) : (
     <span>Wind</span>
   );
-  const stripAxis = useMemo(() => strip.map((c) => c.validTime), [strip]);
 
   // The hours after dark, from last light to first, left out where the
   // rider has hidden them: the strip draws the lit columns alone, each day
@@ -246,31 +244,6 @@ export default function ScrubBar({
     return () => window.removeEventListener("keydown", key);
   }, []);
 
-  /* ---- what the strip draws ---- */
-
-  const daylight = useMemo(
-    () => daylightOn(IRELAND_MIDDLE, stripAxis),
-    [stripAxis],
-  );
-  /**
-   * The night's stretches, each from its first dark column to its last. None
-   * with the hours after dark hidden: what is left of the dark is the
-   * twilight, drawn as the day is.
-   */
-  const nights = useMemo(() => {
-    const out: { from: number; to: number }[] = [];
-    if (hideNight) return out;
-    strip.forEach((c, at) => {
-      if (daylight[at]) return;
-      const before = at > 0 ? (strip[at - 1].time + c.time) / 2 : c.time;
-      const after =
-        at < strip.length - 1 ? (strip[at + 1].time + c.time) / 2 : c.time;
-      const last = out[out.length - 1];
-      if (last && Math.abs(last.to - before) < 1) last.to = after;
-      else out.push({ from: before, to: after });
-    });
-    return out;
-  }, [strip, daylight, hideNight]);
   return (
     <div
       ref={bar}
@@ -296,7 +269,6 @@ export default function ScrubBar({
           onPick={pick}
           readout={readout}
           title={title}
-          nights={nights}
           wind={place ? undefined : stopWind}
           under={rows.length ? under : undefined}
           gutter={

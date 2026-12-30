@@ -2416,3 +2416,56 @@ or less anonymous?" Nobody is asked for a real name. A new member starts under
 the username they chose, or under a made-up one such as "Rider 4821", and their
 circle is an initial. The name and the photo that come with a Google or an
 Apple sign-in are never shown, or read.
+
+**2026-12-30 — The finder's map has a time picker for its one day.** The owner,
+of the coloured pill of hours over the map: "it's not the full width and it's
+not optimally using the space". Then: "we don't really need a forecast here as
+well because we've got it on the left-hand side … All we really need here is a
+time picker". It replaces the finder's strip of hours of 2026-11-14 and the
+wind along it; the full chart keeps its strip (`src/TimeStrip.tsx`).
+
+- **One day, first light to last** (`src/DayScrub.tsx`), the day the list
+  shows. A thumb with the hour on it is dragged along a plain track; the hours
+  gone are fainter, and now is the red line. It follows the finger and comes to
+  rest on an hour the forecast has. The first hour and the last are always
+  named at its two ends: "I don't like the way this doesn't tell you the time
+  at the start and the end".
+- **A solid bar the width of the map, on its bottom edge,** in the page's own
+  ground. Not a shade fading up over the map: the map's colours are the wind,
+  and a shade over them changes what they say.
+- **No forecast in it.** The wind by the hour is on the cards.
+- **The legend stays, beside the list,** over the fields' button at the right.
+  On a phone's map it is still there for a moment and goes.
+- **On a phone's map the day and its steps are over the hours,** the list's head
+  being off the screen.
+
+**2026-12-30 — A shared session is its rider's circle at the spot.** The owner:
+"it should be like an avatar and you can click on it and it'll show you what
+they did", and it "needs to use the same components" as the events. A rider can
+put a session on the map for 24 hours. Their letter, on their colour, is one of
+the things at the nearest spot: tucked behind its pill, and a row of the list it
+opens to. Pressed, the map goes to the route, drawn in its speeds, and a card
+says how long they were on the water, how far they went and how fast. No route
+is drawn until then.
+
+- **The start and the finish are always cut off.** The least is 200 m, and the
+  rider can choose more. They see exactly the line everyone will see before
+  they share it.
+- **Each session is shared by choice.** Opening a file sends nothing, and there
+  is no setting that shares every session.
+- **It carries the day and never the hour,** so nobody can tell when a rider is
+  away from home.
+
+**2026-12-30 — An event is its picture, or its brand's name, at the spot.** The
+owner asked for events on the map for the day being viewed, as a circle with an
+uploaded picture or a brand name, with a far more subdued pulse than a first
+try had. An event stands on its own day, and at the hours it is on its ring is
+pink and glows slowly. What was lost or found in the last 14 days stands on the
+map the same way.
+
+- **One round button on either map** (the calendar) shows or hides them and adds
+  one. The full chart's sheet has the same switches under "Show on the map".
+- **Nobody is named.** A card says the brand or club and how many are going,
+  never who.
+- **One card at a time.** An event's and a session's open in the same place, so
+  opening one closes the other.

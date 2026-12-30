@@ -23,6 +23,9 @@ export async function resizeImage(file: File): Promise<ResizedImage> {
   canvas.height = height;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Your browser could not process the photo.");
+  // A logo with nothing behind it would come out on black: a JPEG has no clear.
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, width, height);
   ctx.drawImage(bitmap, 0, 0, width, height);
   if ("close" in bitmap) bitmap.close();
   const blob = await new Promise<Blob | null>((resolve) =>

@@ -38,17 +38,16 @@
 }
 
 /* ---- the strip of hours (src/TimeStrip.tsx) ----
-   The map dock's time, and the scrub bar's (.is-titled, below): one line a control's
-   height, a floating pill that the map shows through a little (.map-float,
-   map.css). About sixteen hours across a phone, the day lit and the night
-   dark behind them, the browser's own scroll under a playhead that stands
-   still in the middle, coming to rest on an hour. */
+   The hour in words and what stands beside it, a block for each hour under
+   them, and the figures under those: the browser's own scroll, coming to rest
+   on an hour, its hours running to both edges. The map shows through it a
+   little. */
 .time-strip {
   position: relative;
   min-width: 0;
-  height: 44px;
   overflow: hidden;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-dialog) var(--radius-dialog) 0 0;
+  padding-bottom: calc(8px + env(safe-area-inset-bottom));
   background: var(--map-float);
   box-shadow:
     var(--shadow-float),
@@ -58,9 +57,7 @@
 }
 .ts-view {
   position: relative;
-  height: 100%;
 }
-/* The hours fade out at the strip's ends rather than stopping at an edge. */
 .ts-scroll {
   height: 100%;
   overflow-x: auto;
@@ -70,14 +67,6 @@
   scrollbar-width: none;
   touch-action: pan-x;
   cursor: grab;
-  border-radius: var(--radius-pill);
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    black 36px,
-    black calc(100% - 36px),
-    transparent
-  );
 }
 .ts-scroll::-webkit-scrollbar {
   display: none;
@@ -89,10 +78,6 @@
 .ts-scroll.is-free:active {
   cursor: grabbing;
 }
-.ts-scroll:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: -2px;
-}
 .ts-content {
   position: relative;
 }
@@ -100,38 +85,7 @@
 .ts-line {
   position: relative;
 }
-/* The day, lit, and the night dark over it, each the strip's height. The
-   night's ends are soft: dusk and dawn. */
-.ts-day,
-.ts-night {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  pointer-events: none;
-}
-.ts-day {
-  background: var(--strip-day);
-}
-/* The wind's colours in the day's place (src/TimeStrip.tsx `wind`): the
-   map's own, a band along the strip's foot under the figures, so the hours
-   read over the dark as they do at night. */
-.ts-wind {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  pointer-events: none;
-  background-color: var(--strip-wind-night);
-}
-.ts-night {
-  background: linear-gradient(
-    to right,
-    transparent,
-    var(--strip-night) 14px,
-    var(--strip-night) calc(100% - 14px),
-    transparent
-  );
-}
-/* The hours gone, faded: a wash of the ground over the day and the night. */
+/* The hours gone, faded: a wash of the ground over them. */
 .ts-past {
   position: absolute;
   top: 0;
@@ -188,43 +142,7 @@
   font-weight: 700;
 }
 .ts-figures span.is-past {
-  --ts-dim: 0.6;
-}
-/* Under the hour's words on the playhead a figure fades out, rather than
-   show half of itself at the words' edge: clear within 54px of the playhead,
-   whole again 10px further out (src/TimeStrip.tsx `--ts-at`). */
-.ts-view:has(.ts-when) .ts-figures span {
-  opacity: calc(
-    var(--ts-dim, 1) *
-      clamp(
-        0,
-        (
-            max(
-                var(--ts-x) - var(--ts-at, -999),
-                var(--ts-at, -999) - var(--ts-x)
-              ) -
-              54
-          ) /
-          10,
-        1
-      )
-  );
-}
-/* Past the forecast's first and last hours: the end, in words, clear of the
-   playhead's own when it stands there. */
-.ts-end {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  padding: 0 68px;
-  font: 500 var(--text-caption) / 14px var(--font-body);
-  color: var(--color-ink-muted);
-  white-space: nowrap;
-  pointer-events: none;
-}
-.ts-end.is-first {
-  padding-right: 14px;
-  transform: translate(-100%, -50%);
+  opacity: 0.6;
 }
 /* Where it comes to rest: each of the forecast's hours. */
 .ts-stop {
@@ -235,52 +153,6 @@
   margin-left: -1px;
   scroll-snap-align: center;
   pointer-events: none;
-}
-/* The playhead: still, in the middle, the strip's height. */
-.ts-head {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  width: 2px;
-  margin-left: -1px;
-  background: var(--color-ink);
-  pointer-events: none;
-}
-/* The hour in words, on the playhead: ink, so it reads over day and night
-   alike. A finger can take hold of the strip through it. */
-.ts-when {
-  position: absolute;
-  top: calc(var(--ts-line, 44px) / 2);
-  left: 50%;
-  z-index: 2;
-  transform: translate(-50%, -50%);
-  height: 24px;
-  padding: 0 9px;
-  border-radius: var(--radius-pill);
-  background: var(--color-ink);
-  pointer-events: none;
-  font: 600 var(--text-caption) / 24px var(--font-body);
-  font-variant-numeric: tabular-nums;
-  color: var(--color-ink-inverse);
-  white-space: nowrap;
-}
-
-/* ---- the chart's own bar (`title`) ----
-   The hour in words and what stands beside it, a block for each hour under
-   them, and the figures under those. The hours run to both edges, so nothing
-   fades out at the ends. */
-.time-strip.is-titled {
-  height: auto;
-  border-radius: var(--radius-dialog) var(--radius-dialog) 0 0;
-  padding-bottom: calc(8px + env(safe-area-inset-bottom));
-}
-.is-titled .ts-view {
-  height: auto;
-}
-.is-titled .ts-scroll {
-  border-radius: 0;
-  mask-image: none;
 }
 .ts-title {
   display: flex;
@@ -318,16 +190,16 @@
 .ts-block.is-past {
   opacity: 0.45;
 }
-.is-titled:not(.has-under) .ts-line {
+.time-strip:not(.has-under) .ts-line {
   padding-top: 3px;
 }
-.is-titled:not(.has-under) .ts-notches {
+.time-strip:not(.has-under) .ts-notches {
   display: none;
 }
-.is-titled:not(.has-under) .ts-figures {
+.time-strip:not(.has-under) .ts-figures {
   margin-top: 3px;
 }
-.is-titled:not(.has-under) .ts-now {
+.time-strip:not(.has-under) .ts-now {
   top: 0;
   bottom: auto;
   height: calc(var(--ts-block) + 6px);
@@ -341,11 +213,6 @@
   border: 2.5px solid var(--color-ink);
   border-radius: var(--radius-mark);
 }
-/* Over a forecast's rows the playhead moves with the time. */
-.is-titled .ts-head {
-  left: var(--ts-head, 0);
-}
-
 /* ---- the forecast under the chart's hours (src/StripTable.tsx) ----
    A column for every third hour, under its figure, and a row for each
    reading the chosen place has. The strip is as tall as its rows. */
@@ -490,9 +357,15 @@
 /* Over a forecast's rows the playhead is the hours' own height, and a soft
    band a little wider than an hour stands behind the figures at the time,
    so no line crosses the figures being read. */
-.time-strip.has-under .ts-head {
-  bottom: auto;
+.ts-head {
+  position: absolute;
+  top: 0;
+  left: var(--ts-head, 0);
+  width: 2px;
   height: var(--ts-line);
+  margin-left: -1px;
+  background: var(--color-ink);
+  pointer-events: none;
 }
 .time-strip.has-under .ts-view::after {
   content: "";

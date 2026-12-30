@@ -22,7 +22,7 @@
  */
 
 export type SiteSectionId =
-  "map" | "market" | "community" | "lost-found" | "ai";
+  "map" | "market" | "community" | "lost-found" | "track" | "ai";
 
 export interface SiteSection {
   id: SiteSectionId;
@@ -37,6 +37,7 @@ export const SITE_SECTIONS: readonly SiteSection[] = [
   { id: "market", href: "/market", label: "Marketplace" },
   { id: "community", href: "/community", label: "Community" },
   { id: "lost-found", href: "/lost-and-found", label: "Lost and found" },
+  { id: "track", href: "/track", label: "Share a session" },
   { id: "ai", href: "/ai", label: "Use with AI" },
 ];
 
@@ -45,6 +46,7 @@ export interface SwitchedSections {
   market: boolean;
   community: boolean;
   lostFound?: boolean;
+  sessions?: boolean;
 }
 
 /**
@@ -59,7 +61,9 @@ export function siteSections(
     (section) =>
       (section.id !== "market" || features.market) &&
       (section.id !== "community" || features.community) &&
-      (section.id !== "lost-found" || features.lostFound),
+      (section.id !== "lost-found" || features.lostFound) &&
+      // The page is there without it, for a rider to see their own.
+      (section.id !== "track" || features.sessions),
   );
 }
 
@@ -145,6 +149,11 @@ export function isSpotPath(pathname: string): boolean {
 /** `/track`, a rider's own session on the chart: a bundle of its own. */
 export const TRACK_HREF = "/track";
 const TRACK_PATH = /^\/track(\/|$)/;
+
+/** The word on the full chart's address that opens it on a session shared there. */
+export const SESSION_PARAM = "session";
+export const sharedSessionHref = (id: string) =>
+  `/?${MAP_PARAM}&${SESSION_PARAM}=${encodeURIComponent(id)}`;
 
 export function isTrackPath(pathname: string): boolean {
   return TRACK_PATH.test(pathname);
@@ -543,12 +552,13 @@ export const mapSpotHref = (id: string) => `/?spot=${encodeURIComponent(id)}`;
  * own, the spot page, the stars, the information pages and the spot finder.
  */
 export const APP_ROUTES: readonly string[] = [
-  ...SITE_SECTIONS.filter((section) => section.href !== "/").map(
-    (section) => section.href,
+  ...SITE_SECTIONS.map((section) => section.href).filter(
+    (href) => href !== "/" && href !== TRACK_HREF,
   ),
   "/spot",
   STARS_HREF,
   ...INFO_PAGES.map((page) => page.href),
   OLD_FINDER_HREF,
+  // In the menu or not (`siteSections`), the page is there.
   TRACK_HREF,
 ];

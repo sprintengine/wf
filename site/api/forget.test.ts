@@ -8,10 +8,16 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createApp, type AppDeps } from "../../market/api/src/app";
 import { devVerifier } from "../../market/api/src/auth";
 import {
+  COMMENTS_LEDGER,
+  COMMENTS_MIGRATIONS_DIR,
   COMMUNITY_LEDGER,
   COMMUNITY_MIGRATIONS_DIR,
+  EVENTS_LEDGER,
+  EVENTS_MIGRATIONS_DIR,
   LOST_FOUND_LEDGER,
   LOST_FOUND_MIGRATIONS_DIR,
+  SESSIONS_LEDGER,
+  SESSIONS_MIGRATIONS_DIR,
   migrate,
 } from "../../market/api/src/db";
 import { newId } from "../../market/api/src/ids";
@@ -19,9 +25,17 @@ import { memoryRepo } from "../../market/api/src/repo-memory";
 import { pgRepo } from "../../market/api/src/repo-pg";
 import { memoryRepo as memoryCommunityRepo } from "../../community/api/repo-memory";
 import { pgRepo as pgCommunityRepo } from "../../community/api/repo-pg";
+import { memoryCommentsRepo } from "../../comments/api/repo-memory";
+import { pgCommentsRepo } from "../../comments/api/repo-pg";
+import type { EventsRepo } from "../../events/api/repo";
+import { memoryEventsRepo } from "../../events/api/repo-memory";
+import { pgEventsRepo } from "../../events/api/repo-pg";
 import type { LostFoundRepo } from "../../lostfound/api/repo";
 import { memoryLostFoundRepo } from "../../lostfound/api/repo-memory";
 import { pgLostFoundRepo } from "../../lostfound/api/repo-pg";
+import type { SessionsRepo } from "../../sessions/api/repo";
+import { memorySessionsRepo } from "../../sessions/api/repo-memory";
+import { pgSessionsRepo } from "../../sessions/api/repo-pg";
 import { devIdentity } from "./identity";
 import { memoryUsersRepo } from "./repo-memory";
 import { pgUsersRepo } from "./repo-pg";
@@ -29,11 +43,18 @@ import type { UsersRepo } from "./repo";
 import { memoryRidersRepo, type RidersRepo } from "./riders";
 import { pgRidersRepo } from "./riders-pg";
 
-interface Backend extends Pick<AppDeps, "repo" | "community"> {
+interface Backend extends Pick<AppDeps, "repo" | "community" | "comments"> {
   users: UsersRepo;
   riders: RidersRepo;
+  /** The words of a spot comment in the store, a removed one's too. */
+  storedComment(id: string): Promise<string | null>;
   lostFound: LostFoundRepo;
+  events: EventsRepo;
+  sessions: SessionsRepo;
 }
+
+/** The comments of one spot. */
+const COMMENTS = "/comments/spots/dollymount";
 
 const LISTING = {
   title: "5m wing, one season",
@@ -61,6 +82,8 @@ function contract(name: string, make: () => Promise<Backend>) {
       const app = createApp({
         ...backend,
         lostFound: { repo: backend.lostFound },
+        events: { repo: backend.events },
+        sessions: { repo: backend.sessions },
         people: {
           users: backend.users,
           identity: devIdentity(),
@@ -192,6 +215,44 @@ function contract(name: string, make: () => Promise<Backend>) {
         photoKey: foundKey,
         authorId: "dev_aoife",
       });
+      const longAgo = new Date(0);
+      await backend.sessions.add(
+        {
+          id: newId(),
+          userId: "dev_aoife",
+          day: "2026-10-18",
+          km: 12,
+          minutes: 60,
+          topKnots: 20,
+          at: [-6.13, 53.35],
+          lines: [
+            {
+              band: 1,
+              points: [
+                [-6.13, 53.35],
+                [-6.12, 53.36],
+              ],
+            },
+          ],
+        },
+        longAgo,
+        3,
+      );
+      expect(await backend.sessions.list(longAgo, 9)).toHaveLength(1);
+      const eventKey = `events/dev_aoife/${newId()}.jpg`;
+      await backend.events.add({
+        id: newId(),
+        kind: "cleanup",
+        title: "Beach clean",
+        spotId: "keel",
+        day: "2026-10-18",
+        from: "10:00",
+        to: "12:00",
+        by: null,
+        details: "",
+        photoKey: eventKey,
+        authorId: "dev_aoife",
+      });
       const followers = async () =>
         (await call("GET", "/community/channels")).body.channels.find(
           (c: { slug: string }) => c.slug === "wings",
@@ -205,10 +266,20 @@ function contract(name: string, make: () => Promise<Backend>) {
       expect((await call("DELETE", "/me", "aoife")).status).toBe(204);
 
       expect(identities).toEqual(["dev_aoife"]);
-      expect(photos.sort()).toEqual([messageKey, listingKey, foundKey].sort());
+      expect(photos.sort()).toEqual(
+        [messageKey, listingKey, foundKey, eventKey].sort(),
+      );
       expect(await members()).toBe(before - 1);
       expect(await followers()).toBe(0);
       expect(await backend.lostFound.byAuthor("dev_aoife")).toEqual([]);
+      expect(
+        await backend.events.list({
+          from: "2026-10-18",
+          to: "2026-10-18",
+          limit: 9,
+        }),
+      ).toEqual([]);
+      expect(await backend.sessions.list(longAgo, 9)).toEqual([]);
       expect((await call("GET", "/community/members/aoife-k")).status).toBe(
         404,
       );
@@ -273,6 +344,31 @@ function contract(name: string, make: () => Promise<Backend>) {
       ).toBe(200);
     });
 
+    it("keeps their spot comments as a former member's, without the removed words", async () => {
+      const { call } = open();
+      await call("PUT", "/me", "fionn", { displayName: "Fionn Daly" });
+      const say = async (body: string) => {
+        const said = await call("POST", COMMENTS, "fionn", { body });
+        expect(said.status).toBe(201);
+        return said.body.id as string;
+      };
+      const up = await say("Park at the north end");
+      const down = await say("Ring me at home");
+      expect((await call("DELETE", `/comments/${down}`, "fionn")).status).toBe(
+        204,
+      );
+      expect((await call("DELETE", "/me", "fionn")).status).toBe(204);
+      const { comments } = (await call("GET", COMMENTS)).body;
+      expect(comments).toMatchObject([
+        {
+          id: up,
+          body: "Park at the north end",
+          author: { displayName: "Former member" },
+        },
+      ]);
+      expect(await backend.storedComment(down)).toBe("");
+    });
+
     it("is finished by asking again when the sign-in could not be deleted", async () => {
       const { call, identities } = open("fails once");
       await call("GET", "/me", "ciara");
@@ -306,12 +402,17 @@ function contract(name: string, make: () => Promise<Backend>) {
 
 contract("memory repos", async () => {
   const users = memoryUsersRepo();
+  const comments = memoryCommentsRepo(users);
   return {
     users,
+    comments: { repo: comments, limiter: { take: () => {} } },
+    storedComment: async (id) => comments.peek(id),
     riders: memoryRidersRepo(users),
     repo: memoryRepo(users),
     community: memoryCommunityRepo(users),
     lostFound: memoryLostFoundRepo(users),
+    events: memoryEventsRepo(users),
+    sessions: memorySessionsRepo(users),
   };
 });
 
@@ -335,13 +436,24 @@ describe.skipIf(!url)("on Postgres", () => {
     await admin`create schema ${admin(schema)}`;
     await migrate(sql);
     await migrate(sql, COMMUNITY_MIGRATIONS_DIR, COMMUNITY_LEDGER);
+    await migrate(sql, COMMENTS_MIGRATIONS_DIR, COMMENTS_LEDGER);
     await migrate(sql, LOST_FOUND_MIGRATIONS_DIR, LOST_FOUND_LEDGER);
+    await migrate(sql, EVENTS_MIGRATIONS_DIR, EVENTS_LEDGER);
+    await migrate(sql, SESSIONS_MIGRATIONS_DIR, SESSIONS_LEDGER);
     return {
+      comments: { repo: pgCommentsRepo(sql), limiter: { take: () => {} } },
+      storedComment: async (id) => {
+        const [row] = await sql<{ body: string }[]>`
+          select body from spot_comments where id = ${id}`;
+        return row?.body ?? null;
+      },
       users: pgUsersRepo(sql),
       riders: pgRidersRepo(sql),
       repo: pgRepo(sql),
       community: pgCommunityRepo(sql),
       lostFound: pgLostFoundRepo(sql),
+      events: pgEventsRepo(sql),
+      sessions: pgSessionsRepo(sql),
     };
   });
 });

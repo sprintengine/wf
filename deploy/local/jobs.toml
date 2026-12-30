@@ -10,8 +10,8 @@
 # command = "worker" (default) runs force5/ingest/worker.py --models <models> <args>.
 # command = "prune" runs the retention script instead. Freshness is not scheduled:
 # `npm run deploy:status` prints it on demand, and the hosted control plane alerts on it.
-# `memory = "3Gb"` overrides a job's container ceiling for Home Compute, on the Mac mini
-# and on Cloudflare (deploy/schedules.py, which also checks every minute is a multiple of 5); this
+# `memory = "3Gb"` overrides a job's container ceiling on Cloudflare
+# (deploy/schedules.py, which also checks every minute is a multiple of 5); this
 # scheduler ignores it. Model ids are the ones in force5/ingest/registry.py. An id with no registry entry
 # disables only its own job; the rest keep running, so you can write entries for
 # harmonie-eps, gfs-wave or mi-swan now and enable them by adding the adapter.
@@ -41,7 +41,7 @@ timeout_seconds = 3300
 [[jobs]]
 id = "icon-eu-weather"
 models = ["icon-eu-weather"]
-args = ["--step", "1"]      # Hourly, so each hour's rain is its own: ~845 MB a run.
+args = ["--step", "1"]      # Hourly, so each hour's rain is its own: ~767 MB a run.
 hours = [3]                 # Once a day: the 00 UTC cycle, ready before the morning.
 minutes = [40]
 timeout_seconds = 3300

@@ -515,6 +515,12 @@ export const lostFound: GlyphDef = [
     d: "M5.8 5.8 9.3 9.3M18.2 5.8 14.7 9.3M5.8 18.2 9.3 14.7M18.2 18.2 14.7 14.7",
   },
 ];
+/** A session shared: its track out from the shore, and back. */
+export const track: GlyphDef = [
+  { d: "M7.2 17.6c5 0 11.8.6 11.8-3.4S5.5 11 5.5 7.4 11 4.6 16.6 5" },
+  { cx: 5, cy: 17.6, r: 2.2 },
+  { cx: 18.8, cy: 5.2, r: 2.2 },
+];
 export const ai: GlyphDef = [
   { d: "M12 3c.8 5 3 7.5 8 9-5 1.5-7.2 4-8 9-.8-5-3-7.5-8-9 5-1.5 7.2-4 8-9Z" },
 ];

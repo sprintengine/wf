@@ -30,6 +30,8 @@ import { memoryRepo } from "../../market/api/src/repo-memory.js";
 import { localStorage } from "../../market/api/src/storage.js";
 import { memoryCommentsRepo } from "../../comments/api/repo-memory.js";
 import { memoryLostFoundRepo } from "../../lostfound/api/repo-memory.js";
+import { memorySessionsRepo } from "../../sessions/api/repo-memory.js";
+import { memoryEventsRepo } from "../../events/api/repo-memory.js";
 import { memoryHub } from "../../community/api/hub.js";
 import { fakeClient } from "../../companion/api/fake.js";
 import { dirSource } from "../../mcp/api/source.js";
@@ -38,6 +40,11 @@ import { devIdentity } from "../../site/api/identity.js";
 import { memoryUsersRepo } from "../../site/api/repo-memory.js";
 import { STAFF, userId } from "./people.js";
 
+/**
+ * A day of the maps' sample forecast (e2e/columns.ts SAMPLE_CLOCK), written
+ * out: the site it is read from may still be being staged as this starts.
+ */
+const SAMPLE_NOW = new Date("2026-09-13T12:00:00Z");
 const TWO_DAYS = 2 * 24 * 60 * 60 * 1000;
 
 function main() {
@@ -69,6 +76,13 @@ function main() {
     lostFound: {
       repo: memoryLostFoundRepo(users),
       limiter: { take: () => {} },
+    },
+    sessions: { repo: memorySessionsRepo(users), limiter: { take: () => {} } },
+    events: {
+      repo: memoryEventsRepo(users),
+      limiter: { take: () => {} },
+      // The maps' clock: events go on the sample forecast's days.
+      now: () => SAMPLE_NOW,
     },
     verify: devVerifier(),
     storage: localStorage(config.storage, config.publicUrl),

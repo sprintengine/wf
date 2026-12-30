@@ -1,4 +1,4 @@
-"""A forecast manifest list has to name both platforms the Mac mini and CI run.
+"""A forecast manifest list has to name both platforms the release train builds.
 
     python3 -m unittest discover -s scripts/release -p 'test_*.py'
 """

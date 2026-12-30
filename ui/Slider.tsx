@@ -5,7 +5,8 @@ import { tv } from "./tv";
  * A value along a range: a thin track, filled in the ink colour up to a round
  * white thumb, and the value said beside it with its unit. A native range
  * input, so the keys, a screen reader and a thumb all work as the platform's.
- * The track and thumb are drawn by the theme's `range-kit` (ui/theme.css).
+ * The track and thumb are drawn by the theme's `range-kit` (ui/theme.css), or,
+ * `bare`, by the caller around the input, which then has its class alone.
  */
 export const sliderStyles = tv({
   slots: {
@@ -28,6 +29,8 @@ export type SliderProps = Omit<
   /** The value as it is shown beside the track; the number itself if absent. */
   display?: ReactNode;
   unit?: ReactNode;
+  /** The input alone, undressed, for a track and a thumb the caller draws. */
+  bare?: boolean;
   "aria-label"?: string;
   ref?: Ref<HTMLInputElement>;
 };
@@ -39,23 +42,30 @@ export function Slider({
   onChange,
   display,
   unit,
+  bare = false,
   className,
   ...props
 }: SliderProps) {
   const styles = sliderStyles();
   const share = max > min ? ((value - min) / (max - min)) * 100 : 0;
+  const input = (
+    <input
+      {...props}
+      type="range"
+      min={min}
+      max={max}
+      value={value}
+      onChange={(event) => onChange(Number(event.target.value))}
+      className={bare ? className : styles.input()}
+      style={
+        bare ? undefined : ({ "--range-fill": `${share}%` } as CSSProperties)
+      }
+    />
+  );
+  if (bare) return input;
   return (
     <div className={styles.base({ className })}>
-      <input
-        {...props}
-        type="range"
-        min={min}
-        max={max}
-        value={value}
-        onChange={(event) => onChange(Number(event.target.value))}
-        className={styles.input()}
-        style={{ "--range-fill": `${share}%` } as CSSProperties}
-      />
+      {input}
       <span className={styles.value()} aria-hidden="true">
         {display ?? value}
         {unit && <small className={styles.unit()}>{unit}</small>}

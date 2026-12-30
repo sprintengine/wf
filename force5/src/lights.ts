@@ -76,6 +76,7 @@ import {
   thinLights,
   type Way,
 } from "./lightHit";
+import { MARKS_EVENT } from "./mapItems";
 import { drawLights, lookOf, type Drawn, type Look } from "./lightsCanvas";
 import { pillHtml, pillKey, type PillParts } from "./pillContent";
 import { BEST_PILLS, bestPills } from "./pillBest";
@@ -585,6 +586,7 @@ export function createLights(
     else placeAllPills(camera);
     thinRings();
     thinReadings();
+    map.getContainer().dispatchEvent(new Event(MARKS_EVENT));
   };
   let queued = 0;
   const queue = () => {

@@ -1621,8 +1621,8 @@
   color: var(--color-ink-muted);
 }
 /* What floats over the map's foot: a pill the map shows through a little,
-   with one soft shadow and a faint edge. The dock's chips, its legend and
-   the strip of hours (scrub.css) are each one. */
+   with one soft shadow and a faint edge. The dock's chips, its button
+   and its legend are each one. */
 .map-float {
   background: var(--map-float);
   box-shadow:
@@ -1631,20 +1631,16 @@
   backdrop-filter: blur(14px) saturate(1.4);
   -webkit-backdrop-filter: blur(14px) saturate(1.4);
 }
-/* The map's dock (src/MapDock.tsx), one row centred on the map's foot: the
-   strip of hours (src/TimeStrip.tsx) and the legend, each its own pill, a
-   control's height. The hours take what the legend leaves. The fields' one
-   round button stands over the row's right end. */
+/* The map's dock (src/MapDock.tsx): a bar along the map's whole foot, the
+   page's own ground, where the map ends. */
 .map-dock {
   position: absolute;
-  left: 50%;
-  bottom: 14px;
+  /* A pixel past the map's edge, or a line of the map shows under it where
+     that edge falls between two of the screen's pixels. */
+  inset: auto 0 -1px;
   z-index: 24;
-  transform: translateX(-50%);
-  width: min(980px, calc(100% - 28px));
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  padding-bottom: 1px;
+  background: var(--color-ground);
 }
 /* The fields' chips, open in their button's place: one above the other,
    each its glyph and its word. */
@@ -1662,19 +1658,13 @@
   justify-content: flex-start;
   padding-inline: 10px 14px;
 }
-.md-hours {
-  flex: 1;
-  min-width: 0;
-}
-.md-hours[hidden] {
-  display: none;
-}
-/* Over the row's right end, one above the other: the page's own round
-   buttons for the map (the locate button), and under them the fields' one. */
+/* Over the bar's right end, one above the other: the page's own round
+   buttons for the map (the locate button), the legend where it stays, and
+   under them the fields' one button. */
 .md-side {
   position: absolute;
-  right: 0;
-  bottom: calc(100% + 8px);
+  right: 12px;
+  bottom: calc(100% + 12px);
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -1699,16 +1689,21 @@
 .map-dock[data-field="tide"] .md-fold {
   color: var(--color-glow-tide-ink);
 }
-/* The legend: over the row's left end for a moment, clear of the round
-   buttons at the row's right end (src/MapDock.tsx). */
+/* The legend: on a phone's map over the bar's left end for a moment, clear of
+   the round buttons at its right end; beside the list, over the fields' button
+   for as long as a field is on (src/MapDock.tsx). */
 .md-key {
   position: absolute;
-  left: 0;
+  left: 8px;
   bottom: calc(100% + 8px);
   max-width: calc(100% - 52px);
   animation: md-key-in var(--transition-duration-fast) ease-out;
   padding: 10px 12px;
   border-radius: var(--radius-surface);
+}
+.md-key[data-map-key="stays"] {
+  position: static;
+  max-width: none;
 }
 @keyframes md-key-in {
   from {
@@ -1770,14 +1765,133 @@ p.map-legend {
   justify-content: space-between;
   font-variant-numeric: tabular-nums;
 }
-@media (max-width: 720px) {
-  /* On a phone the dock is the screen's width. */
-  .map-dock {
-    left: 8px;
-    right: 8px;
-    width: auto;
-    transform: none;
+
+/* ---- the day's hours (src/DayScrub.tsx) ----
+   A track from the first hour to the last with a thumb that says the hour.
+   Everything is placed as the input places its own thumb: its middle runs
+   from half a thumb inside one end to half a thumb inside the other. */
+.day-scrub {
+  --ds-thumb: 60px;
+  container-type: inline-size;
+  padding: 4px 12px 6px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ds-days {
+  display: flex;
+  max-width: 260px;
+  margin: 0 auto;
+}
+.ds-hours {
+  position: relative;
+  height: 54px;
+}
+.ds-hours > :is(.ds-now, .ds-mark, .ds-thumb) {
+  position: absolute;
+  left: calc(var(--ds-thumb) / 2 + var(--ds-at) * (100% - var(--ds-thumb)));
+  pointer-events: none;
+}
+.ds-track,
+.ds-gone {
+  position: absolute;
+  top: 18px;
+  /* From the first figure's outer edge to the last's. */
+  left: 22px;
+  height: 4px;
+  border-radius: var(--radius-pill);
+}
+.ds-track {
+  right: 22px;
+  background: var(--color-line-strong);
+}
+/* The hours gone, fainter. */
+.ds-gone {
+  width: calc(
+    var(--ds-thumb) / 2 - 22px + var(--ds-at) * (100% - var(--ds-thumb))
+  );
+  background: color-mix(in srgb, var(--color-ground) 55%, transparent);
+}
+.ds-now {
+  top: 13px;
+  width: 2px;
+  height: 14px;
+  margin-left: -1px;
+  background: var(--color-pen);
+}
+.ds-mark {
+  top: 38px;
+  transform: translateX(-50%);
+  font: 500 var(--text-label) / 14px var(--font-body);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-muted);
+}
+.ds-mark.is-on {
+  font-weight: 700;
+  color: var(--color-ink);
+}
+/* Where the hours stand too close for every figure, the first, the last
+   and thirds between have theirs (src/dayScrub.ts `scrubMarks`). */
+@container (max-width: 560px) {
+  .ds-mark.is-minor {
+    display: none;
   }
+}
+.ds-thumb {
+  top: 5px;
+  width: var(--ds-thumb);
+  height: 30px;
+  transform: translateX(-50%);
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+  text-align: center;
+  font: 700 var(--text-body) / 30px var(--font-body);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-inverse);
+  /* A press along the track, or a key: the thumb goes there. */
+  transition: left var(--transition-duration-fast) ease-out;
+}
+.ds-thumb.is-held {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-thumb {
+    transition: none;
+  }
+}
+/* The input itself, over all of it and unseen. */
+.ds-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  outline: none;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.ds-input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: var(--ds-thumb);
+  height: 54px;
+  background: transparent;
+  cursor: grab;
+}
+.ds-input::-moz-range-thumb {
+  width: var(--ds-thumb);
+  height: 54px;
+  border: 0;
+  background: transparent;
+  cursor: grab;
+}
+.ds-input:active::-webkit-slider-thumb {
+  cursor: grabbing;
+}
+.ds-input:focus-visible + .ds-thumb {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 /* Inside .map-footer, standing on the scrub bar's top edge. Not placed from
    a measured height: that lands a frame or more after the bar changes height,
@@ -2013,9 +2127,8 @@ p.map-legend {
 /* ---------- the finder under the width for the list beside the map ---------- */
 /* The map or the list (src/App.tsx `narrow`), the map first: under the top
    bar a map the height of the screen, or the list scrolling the page. Either
-   map has the dock at its foot: the day, the three chips the screen's width,
-   and under them the hours' track, as wide as the dock and a thumb's height.
-   No legend and no zoom buttons: two fingers zoom. The list has no dock. */
+   map has the dock at its foot, the screen's width: the day and its steps, and
+   under them its hours. No zoom buttons: two fingers zoom. The list has no dock. */
 .app-shell[data-narrow="map"] .finder-under {
   visibility: hidden;
 }
@@ -2029,17 +2142,11 @@ p.map-legend {
   pointer-events: auto;
 }
 .narrow-foot .map-dock {
-  left: 8px;
-  right: 8px;
-  bottom: calc(8px + env(safe-area-inset-bottom));
-  width: auto;
-  max-width: 980px;
-  margin-inline: auto;
-  transform: none;
+  padding-bottom: calc(1px + env(safe-area-inset-bottom));
 }
 /* ---------- a spot's peek ---------- */
 /* On a phone's map, the card of the spot tapped (src/SpotPeek.tsx), over the
-   dock's strip of hours. The map's round buttons stand over it. */
+   dock's hours. The map's round buttons stand over it. */
 .spot-peek {
   position: absolute;
   right: 8px;
@@ -2092,6 +2199,9 @@ p.map-legend {
 .ls-body {
   display: grid;
   gap: 6px;
+}
+.ls-shown {
+  margin-top: 18px;
 }
 .ls-zoom {
   display: flex;

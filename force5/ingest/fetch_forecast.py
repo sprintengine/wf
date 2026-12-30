@@ -4,8 +4,7 @@ No API key. All stored values are model output in m/s, rounded to 0.01 m/s.
 Requires Python 3.9+ and scripts/requirements.txt. See README for usage.
 """
 import argparse
-import bz2
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 import json
 import math
@@ -22,6 +21,7 @@ import numpy as np
 from f5bin import publish_frame
 from registry import PUBLISHED_RUN_ENV, UNCHANGED_EXIT
 from rundir import write_run
+import icon_eu
 import timing
 
 # The two answers `already_published` can give, which mean different things: the
@@ -33,8 +33,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 ROOT = Path(os.environ.get("FORCE5_WORK_DIR", str(PROJECT_ROOT))).resolve()
 RIDING_LOCATIONS_FILE = PROJECT_ROOT / "public" / "riding-locations.json"
 ORIGINAL_SPOTS_FILE = PROJECT_ROOT / "public" / "spots.json"
-BASE = "https://opendata.dwd.de/weather/nwp/icon-eu/grib"
-PARAMS = {"u": "u_10m", "v": "v_10m", "gust": "vmax_10m"}
+PARAMS = {"u": "U_10M", "v": "V_10M", "gust": "VMAX_10M"}
 # Ireland + Atlantic buffer, west/south/east/north: the crop every adapter that
 # decodes through `decode_handle` publishes, unless it passes its own `bbox`
 # (ECMWF IFS does: fetch_ecmwf.BBOX reaches further into the Atlantic).
@@ -99,42 +98,26 @@ def messages(data):
         offset += length
 
 
-def listing(cycle, parameter):
-    html = get(f"{BASE}/{cycle}/{parameter}/").decode()
-    names = re.findall(r'href="(icon-eu_europe_regular-lat-lon_single-level_(\d{10})_(\d{3})_[A-Z0-9_]+\.grib2\.bz2)"', html)
-    return {(run, int(hour)): f"{BASE}/{cycle}/{parameter}/{name}" for name, run, hour in names}
-
-
 def discover(hours, requested_run=None):
-    # Main cycles have the full horizon. Inspect inventories, not assumptions about release time.
-    inventories = {}
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        pending = {pool.submit(listing, cycle, parameter): (cycle, field)
-                   for cycle in ["00", "06", "12", "18"] for field, parameter in PARAMS.items()}
-        for future in as_completed(pending):
-            cycle, field = pending[future]
-            try:
-                inventories[(cycle, field)] = future.result()
-            except Exception as error:
-                print(f"Inventory unavailable ({cycle}/{field}): {error}", file=sys.stderr)
-    candidates = sorted({run for inventory in inventories.values() for run, _ in inventory}, reverse=True)
-    for run in candidates:
-        if requested_run and run != requested_run:
-            continue
-        cycle = run[-2:]
-        if all((run, hour) in inventories.get((cycle, field), {}) for hour in hours for field in PARAMS):
-            return run, {(hour, field): inventories[(cycle, field)][(run, hour)] for hour in hours for field in PARAMS}
-    raise RuntimeError("No complete requested run is available. Existing forecast has not been changed.")
+    return icon_eu.discover(get, PARAMS, hours, requested_run)
 
 
-def validate_metadata(metadata, field, run, hour):
+def native_grid(run):
+    """How this run's native cells become the published lattice (icon_eu.native_grid)."""
+    urls = [icon_eu.directory(name, run) + "PT000H00M.grib2" for name in ("CLAT", "CLON")]
+    return icon_eu.native_grid(*(icon_eu.check_grib(get(url), url) for url in urls), run, BBOX)
+
+
+def validate_metadata(metadata, field, run, hour, grid_type="regular_ll"):
     expected = {"u": 2, "v": 3, "gust": 22}[field]
     if metadata["parameterCategory"] != 2 or metadata["parameterNumber"] != expected:
         raise ValueError(f"Wrong GRIB parameter for {field}")
     if metadata["units"] not in ("m s**-1", "m s-1") or metadata["level"] != 10 or metadata["typeOfLevel"] != "heightAboveGround":
         raise ValueError("Expected 10 m wind in metres per second")
-    if metadata["gridType"] != "regular_ll" or metadata["uvRelativeToGrid"] != 0:
-        raise ValueError("Expected regular latitude/longitude and earth-relative vectors")
+    # ICON's native messages carry no uvRelativeToGrid: U_10M and V_10M are eastward and
+    # northward by definition. On a regular grid the flag has to say so.
+    if metadata["gridType"] != grid_type or (grid_type == "regular_ll" and metadata["uvRelativeToGrid"] != 0):
+        raise ValueError("Expected the provider's grid and earth-relative vectors")
     if metadata["stepUnits"] != 1 or metadata["endStep"] != hour:
         raise ValueError("Forecast lead time mismatch")
     if f'{metadata["dataDate"]}{metadata["dataTime"]:04d}' != run + "00":
@@ -146,9 +129,13 @@ def validate_metadata(metadata, field, run, hour):
         raise ValueError("Unexpected statistical processing")
 
 
-def decode(path, field, run, hour, layout=None):
-    handle = ec.codes_new_from_message(bz2.decompress(path.read_bytes()))
-    return decode_handle(handle, field, run, hour, layout)
+def decode(path, field, run, hour, layout):
+    values, metadata = icon_eu.decode(
+        path.read_bytes(), layout,
+        lambda metadata: validate_metadata(metadata, field, run, hour, icon_eu.GRID_TYPE))
+    if np.any(np.abs(values) > 150) or (field == "gust" and np.any(values < 0)):
+        raise ValueError("Missing or implausible wind values")
+    return np.round(values, 2).tolist(), layout, metadata
 
 
 def decode_handle(handle, field, run, hour, layout=None, validate=validate_metadata, convert=None,
@@ -293,12 +280,10 @@ def main():
 
     def download(item):
         (hour, field), url = item
-        path = cache / f"{hour:03d}-{field}.grib2.bz2"
+        path = cache / f"{hour:03d}-{field}.grib2"
         if not path.exists():
-            data = get(url)
             # Reject incomplete/error responses before adding to cache.
-            if not bz2.decompress(data).startswith(b"GRIB"):
-                raise ValueError(f"Not a GRIB response: {url}")
+            data = icon_eu.check_grib(get(url), url)
             temporary = path.with_suffix(".download")
             temporary.write_bytes(data)
             os.replace(temporary, path)
@@ -313,7 +298,7 @@ def main():
     run_time = datetime.strptime(run, "%Y%m%d%H").replace(tzinfo=timezone.utc)
     # A content/version-specific prefix prevents cache collisions on importer changes.
     prefix = f"icon-eu-{run}-{args.hours}h-v1"
-    layout = None
+    layout = native_grid(run)
     frames = []
     spots = load_spots()
     spot_forecasts = {spot["id"]: [] for spot in spots}
@@ -341,7 +326,7 @@ def main():
                 "generatedAt": datetime.now(timezone.utc).isoformat(), "stepHours": args.step,
                 "grid": layout[2], "frames": frames,
                 "spotForecasts": spot_forecasts,
-                "sourceUrl": BASE + "/", "attribution": "Weather data: Deutscher Wetterdienst (DWD), modified and cropped by wingfoil.ie",
+                "sourceUrl": icon_eu.BASE + "/", "attribution": "Weather data: Deutscher Wetterdienst (DWD), modified and cropped by wingfoil.ie",
                 "licenseUrl": "https://www.dwd.de/EN/service/legal_notice/legal_notice_node.html"}
     # Only this final operation advances the published snapshot.
     write_run(output, "latest.json", manifest, prefix, spots)

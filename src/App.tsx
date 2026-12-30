@@ -115,10 +115,12 @@ import { MAP_ASK_EVENT } from "./PagesOverMap";
 import { saveChartCentre } from "./lastView";
 import { InfoPop } from "./InfoPop";
 import MapDock from "./MapDock";
-import TimeStrip from "./TimeStrip";
+import DayScrub from "./DayScrub";
+import { scrubHours } from "./dayScrub";
+import { DaySteps } from "./finder/DaySteps";
 import { IRELAND } from "../force5/src/chartStyle";
-import { areaWind, placeWind } from "./stripWind";
-import { hourWords, nearestIndex } from "./stripHours";
+import { areaWind } from "./stripWind";
+import { hourWords } from "./stripHours";
 import useRunRefresh, {
   loadNewerRun,
   RunRecovery,
@@ -142,12 +144,19 @@ import {
 import {
   clock,
   dayShort,
-  irishDate,
   nearestColumn,
   openingColumn,
   stripColumns,
 } from "./strip";
-import { bestStars, cardDates, nearSpots, nearestSpots } from "./finder/finder";
+import EventsMenu, { EVENTS_MENU } from "./EventsMenu";
+import { changeMapEvents, mapEventsState, onMapEvents } from "./mapEvents";
+import {
+  IRELAND_CENTRE,
+  bestStars,
+  cardDates,
+  nearSpots,
+  nearestSpots,
+} from "./finder/finder";
 import { ridingLocations } from "./locations";
 import { openingSpot, spotAddress } from "./openingSpot";
 import {
@@ -203,6 +212,10 @@ const AccountRider = lazy(() => import("../shared/web/AccountRider"));
 const SpotFinder = lazy(() =>
   import("./finder/SpotFinder").then((m) => ({ default: memo(m.default) })),
 );
+// What riders put on the map, where the build has any of it switched on.
+const MapEvents = lazy(() => import("./MapEvents"));
+// The sessions riders have shared, where the build has them switched on.
+const SharedSessions = lazy(() => import("./SharedSessions"));
 // A phone's card for the spot tapped, the finder's own.
 const SpotPeek = lazy(() => import("./SpotPeek"));
 // The chart itself, and MapLibre with it: a chunk of its own, so the list
@@ -360,12 +373,16 @@ const store = {
 };
 
 /** The chart's switches and, in the same store, the satellite's choice. */
-type MapLayers = ChartLayers & { satellite: SatelliteOption };
+type MapLayers = ChartLayers & {
+  satellite: SatelliteOption;
+  sessions: boolean;
+};
 
 /** The chart's defaults (src/layerGroups.tsx). */
 const DEFAULT_LAYERS: MapLayers = {
   ...LAYER_DEFAULTS.layers,
   satellite: LAYER_DEFAULTS.satellite,
+  sessions: LAYER_DEFAULTS.sessions,
 };
 
 /**
@@ -773,6 +790,7 @@ export default function App() {
   /* ---- the rider's spots ---- */
   const fav = favourites();
   const favState = useSyncExternalStore(fav.subscribe, fav.get);
+  const onMap = useSyncExternalStore(onMapEvents, mapEventsState);
   const starred = favState.starred;
   const frequent = useMemo(() => fav.frequent(6), [favState]);
 
@@ -1546,24 +1564,30 @@ export default function App() {
   const named = useMemo(() => new Set(starred), [starred]);
   const column = strip[selected];
   const lightColumn = strip[lightAt];
-  const lightLabel = useCallback(
-    (spot: Spot, s: LightState | undefined) =>
-      `${spot.name}${spot.county ? `, ${spot.county}` : ""}${
-        !s || s.pending
-          ? ""
-          : `: ${lightColumn ? clock(lightColumn.time) : ""} ${
-              s.dark || s.stars === null
-                ? "dark"
-                : `${s.stars} star${s.stars === 1 ? "" : "s"}`
-            }${s.compass && s.windKn !== null ? `, ${s.compass} ${speedWords(s.windKn, prefs.units)}` : ""}${
-              s.mark === "struck"
-                ? ", offshore"
-                : s.mark === "cross-off"
-                  ? ", cross-offshore"
-                  : ""
-            }`
-      }`,
+  /** "14:00 3 stars, SW 14 knots", or nothing until it is read. */
+  const lightWords = useCallback(
+    (s: LightState | undefined) =>
+      !s || s.pending
+        ? ""
+        : `${lightColumn ? clock(lightColumn.time) : ""} ${
+            s.dark || s.stars === null
+              ? "dark"
+              : `${s.stars} star${s.stars === 1 ? "" : "s"}`
+          }${s.compass && s.windKn !== null ? `, ${s.compass} ${speedWords(s.windKn, prefs.units)}` : ""}${
+            s.mark === "struck"
+              ? ", offshore"
+              : s.mark === "cross-off"
+                ? ", cross-offshore"
+                : ""
+          }`,
     [lightColumn?.time, prefs.units],
+  );
+  const lightLabel = useCallback(
+    (spot: Spot, s: LightState | undefined) => {
+      const words = lightWords(s);
+      return `${spot.name}${spot.county ? `, ${spot.county}` : ""}${words && `: ${words}`}`;
+    },
+    [lightWords],
   );
 
   /* ---- the satellite image under the chart ---- */
@@ -2052,7 +2076,7 @@ export default function App() {
       if (stay) return;
       fitList(600);
       setListFollows(true);
-      // The dock beside the list is drawn again with the list: its strip of
+      // The dock beside the list is drawn again with the list: its
       // hours can come in a frame after it first says its room, and the fit
       // is made again clear of it then.
       refitUntil.current = performance.now() + 1000;
@@ -2952,6 +2976,7 @@ export default function App() {
         ) : (
           viewSwitch
         )}
+        {onChart && EVENTS_MENU && <EventsMenu at="chart" />}
         {!revealing && (
           <SiteMenu current={onChart ? "chart" : "finder"} go={menuGo} />
         )}
@@ -2994,23 +3019,17 @@ export default function App() {
   );
   // The wind beside the list: the Wind field's colour, and no particles.
   const plainWind = useMemo(() => windWith(fieldShown, false), [fieldShown]);
-  /**
-   * The finder's hours on the map dock's strip: the strip's columns on the
-   * days the list steps through, one strip from today's first to the last
-   * day's end, past midnight straight on into the next day.
-   */
-  const finderDays = finderDates?.dates.join(",") ?? "";
-  const finderStops = useMemo(() => {
-    const dates = finderDays ? finderDays.split(",") : null;
-    return strip
-      .filter((column) => !dates || dates.includes(column.date))
-      .map((column) => column.time);
-  }, [strip, finderDays]);
-  // The wind the strip's day is coloured with: the spot's whose peek is open,
-  // else the middle wind of the spots the map shows (of them all, with none
-  // in view), so the strip says when it blows where the rider is looking.
+  /** The day the finder shows, and its hours on the map's time picker. */
+  const finderDate = finderDates?.day ?? null;
+  const finderHours = useMemo(
+    () =>
+      finderDate ? scrubHours(strip, IRELAND_CENTRE, finderDate, clockNow) : [],
+    [strip, finderDate, clockNow],
+  );
+  // The wind the chart's hours are coloured with: the middle wind of the
+  // spots the map shows (of them all, with none in view), so the bar says
+  // when it blows where the rider is looking.
   const areaWinds = useMemo(() => {
-    const open = !onChart && peekId ? hours.get(peekId) : undefined;
     const inView = mapView
       ? spots.filter(
           (s) =>
@@ -3020,42 +3039,26 @@ export default function App() {
             s.lat <= mapView.north,
         )
       : [];
-    return open
-      ? placeWind(open)
-      : areaWind(
-          hours,
-          (inView.length ? inView : spots).map((s) => s.id),
-          strip.length,
-        );
-  }, [hours, version, onChart, peekId, mapView, spots, strip]);
-  /** The same wind on the finder's own hours: the day it shows. */
-  const finderWind = useMemo(() => {
-    const dates = finderDays ? finderDays.split(",") : null;
-    return strip.flatMap((column, at) =>
-      !dates || dates.includes(column.date) ? [areaWinds[at] ?? null] : [],
+    return areaWind(
+      hours,
+      (inView.length ? inView : spots).map((s) => s.id),
+      strip.length,
     );
-  }, [areaWinds, strip, finderDays]);
-  const finderAt =
-    finderShown === null || !finderStops.length
-      ? -1
-      : nearestIndex(finderStops, finderShown);
+  }, [hours, version, mapView, spots, strip]);
   /**
-   * An hour scrubbed to on the dock's strip: the list's day and hour both,
-   * so the cards and the map share it. Not urgent: the strip moves on its
-   * own, and the page draws the hour once it can.
+   * An hour of the finder's day, picked on the map's time picker or on the
+   * card over a phone's map: the cards and the map share it. Not urgent: the
+   * picker's thumb moves on its own, and the page draws the hour once it can.
    */
-  const pickFinderStop = (at: number) => {
-    const time = finderStops[at];
-    if (time === undefined) return;
-    startTransition(() => {
-      setFinderDay(irishDate(time));
-      setFinderPicked(time);
-    });
-  };
-  /** An hour picked on the card over a phone's map: the strip's own. */
-  const pickFinderHour = (time: number) =>
-    pickFinderStop(nearestIndex(finderStops, time));
-  /** The finder's map dock: its field's chips and legend, and its hours. */
+  const pickFinderHour = useCallback(
+    (time: number) => startTransition(() => setFinderPicked(time)),
+    [],
+  );
+  const hourSaid = useCallback(
+    (time: number) => hourWords(time, clockNow),
+    [clockNow],
+  );
+  /** The finder's map dock: its field's button and legend, and the day's hours. */
   const mapDock = (side?: React.ReactNode) => (
     <MapDock
       onRoom={onDockRoom}
@@ -3066,21 +3069,29 @@ export default function App() {
       offered={offered}
       note={legendNote}
       onField={chooseField}
+      keyStays={split}
     >
-      {finderAt >= 0 && (
-        <TimeStrip
-          stops={finderStops}
-          at={finderAt}
+      {finderShown !== null && finderHours.length > 1 && (
+        <DayScrub
+          hours={finderHours}
+          time={finderShown}
           now={clockNow}
-          onPick={pickFinderStop}
-          wind={finderWind}
-          readout={(time) =>
-            hourWords(Math.round(time / 3600000) * 3600000, clockNow)
+          onPick={pickFinderHour}
+          valueText={hourSaid}
+          days={
+            !split &&
+            finderDates && (
+              <DaySteps
+                dates={finderDates.dates}
+                day={finderDates.day}
+                now={clockNow}
+                onDay={(date) => {
+                  setFinderDay(date);
+                  setFinderPicked(null);
+                }}
+              />
+            )
           }
-          slider={{
-            label: "Hour",
-            valueText: (time) => hourWords(time, clockNow),
-          }}
         />
       )}
     </MapDock>
@@ -3362,6 +3373,7 @@ export default function App() {
                       </Button>
                     </div>
                   )}
+                  {EVENTS_MENU && <EventsMenu at="panel" />}
                 </div>
               )}
               {mapTools}
@@ -3378,6 +3390,7 @@ export default function App() {
                     lights={lights}
                     named={onChart ? named : NO_NAMES}
                     lightLabel={lightLabel}
+                    hour={lightColumn ? clock(lightColumn.time) : null}
                     selectedId={
                       onChart ? (picked ? null : (point?.id ?? null)) : peekId
                     }
@@ -3445,6 +3458,25 @@ export default function App() {
                     onTilesFailed={(failed) =>
                       recoverRun(failed.model, failed.run)
                     }
+                  />
+                </Suspense>
+              )}
+              {EVENTS_MENU && mapReady && lightColumn && (
+                <Suspense fallback={null}>
+                  <MapEvents
+                    map={controls.current!.map}
+                    time={lightColumn.time}
+                    spotId={onChart ? (openSpot?.id ?? null) : peekId}
+                    reading={(id) => lightWords(lights.get(id))}
+                    spotLink={(id) => spotHref(id, lightColumn.validTime)}
+                  />
+                </Suspense>
+              )}
+              {FEATURES.sessions && mapReady && layers.sessions && (
+                <Suspense fallback={null}>
+                  <SharedSessions
+                    map={controls.current!.map}
+                    reducedMotion={reducedMotion}
                   />
                 </Suspense>
               )}
@@ -3672,24 +3704,27 @@ export default function App() {
               )}
               {!narrowList &&
                 mapDock(
-                  "geolocation" in navigator && (
-                    <Button
-                      variant="quiet"
-                      icon
-                      className="md-round map-float"
-                      aria-label="Use my location"
-                      title="Use my location"
-                      onClick={() => setLocatePresses((n) => n + 1)}
-                      data-locate
-                      data-map-wall
-                    >
-                      <LocateFixed
-                        size={18}
-                        strokeWidth={1.75}
-                        aria-hidden="true"
-                      />
-                    </Button>
-                  ),
+                  <>
+                    {EVENTS_MENU && <EventsMenu at="dock" />}
+                    {"geolocation" in navigator && (
+                      <Button
+                        variant="quiet"
+                        icon
+                        className="md-round map-float"
+                        aria-label="Use my location"
+                        title="Use my location"
+                        onClick={() => setLocatePresses((n) => n + 1)}
+                        data-locate
+                        data-map-wall
+                      >
+                        <LocateFixed
+                          size={18}
+                          strokeWidth={1.75}
+                          aria-hidden="true"
+                        />
+                      </Button>
+                    )}
+                  </>,
                 )}
             </div>
           )}
@@ -3789,6 +3824,41 @@ export default function App() {
             onFocusStyle: chooseFocusStyle,
             notes: { currents: currents.note },
           })}
+          shown={[
+            ...(FEATURES.sessions
+              ? [
+                  {
+                    id: "sessions",
+                    name: "Sessions",
+                    on: layers.sessions,
+                    press: () =>
+                      chooseLayers({ ...layers, sessions: !layers.sessions }),
+                    note: "Riders who shared one in the last 24 hours",
+                  },
+                ]
+              : []),
+            ...(FEATURES.events
+              ? [
+                  {
+                    id: "events",
+                    name: "Events",
+                    on: onMap.events,
+                    press: () => changeMapEvents({ events: !onMap.events }),
+                  },
+                ]
+              : []),
+            ...(FEATURES.lostFound
+              ? [
+                  {
+                    id: "lost-found",
+                    name: "Lost and found",
+                    on: onMap.lostFound,
+                    press: () =>
+                      changeMapEvents({ lostFound: !onMap.lostFound }),
+                  },
+                ]
+              : []),
+          ]}
           satellite={layers.satellite}
           onSatellite={chooseSatellite}
           onZoom={(by) =>

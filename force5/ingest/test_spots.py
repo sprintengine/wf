@@ -1,5 +1,4 @@
 """Every adapter must precompute a series for every public riding location."""
-import bz2
 from datetime import datetime, timezone
 import io
 import json
@@ -108,7 +107,8 @@ class AdapterSeriesTests(unittest.TestCase):
         with patch("fetch_forecast.ROOT", self.root), \
              patch("sys.argv", ["fetch_forecast.py", "--hours", "3", "--step", "3"]), \
              patch("fetch_forecast.discover", return_value=("2026091300", urls)), \
-             patch("fetch_forecast.get", return_value=bz2.compress(b"GRIB fake")), \
+             patch("fetch_forecast.get", return_value=b"GRIB\0\0\0\2" + (20).to_bytes(8, "big") + b"7777"), \
+             patch("fetch_forecast.native_grid"), \
              patch("fetch_forecast.decode", side_effect=decode):
             fetch_forecast.main()
         self.check("public/weather/latest.json", hours, lambda hour: values[hour])

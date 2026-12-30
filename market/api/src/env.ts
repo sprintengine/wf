@@ -22,7 +22,9 @@ const EFFORTS: readonly CompanionEffort[] = [
  * the same switches at build time (VITE_FEATURE_*, shared/web/features.ts).
  * FEATURE_ALERTS is the app's star-condition alerts (alerts/README.md);
  * FEATURE_COMMENTS the comments on the spot pages (comments/api);
- * FEATURE_LOST_FOUND lost and found (lostfound/api).
+ * FEATURE_LOST_FOUND lost and found (lostfound/api); FEATURE_SESSIONS the
+ * sessions riders share on the map (sessions/api); FEATURE_EVENTS events on
+ * the map (events/api).
  */
 export interface Features {
   gust: boolean;
@@ -31,6 +33,8 @@ export interface Features {
   alerts: boolean;
   comments: boolean;
   lostFound: boolean;
+  events: boolean;
+  sessions: boolean;
 }
 
 export interface Config {
@@ -175,6 +179,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     alerts: env.FEATURE_ALERTS === "1",
     comments: env.FEATURE_COMMENTS === "1",
     lostFound: env.FEATURE_LOST_FOUND === "1",
+    events: env.FEATURE_EVENTS === "1",
+    sessions: env.FEATURE_SESSIONS === "1",
   };
 
   const adminToken = env.ALERTS_ADMIN_TOKEN?.trim() || null;

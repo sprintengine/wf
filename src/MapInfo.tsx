@@ -11,6 +11,7 @@ import {
 import { Button } from "../ui/Button";
 import { ReadingGlyph } from "../shared/web/readingGlyphs";
 import { Dialog } from "../ui/Dialog";
+import { Force5 } from "../ui/Force5";
 import { StarGlyphs } from "../ui/StarGlyphs";
 import { Wordmark } from "../ui/Wordmark";
 import { MODEL_CATALOG, modelHue } from "../force5/src/catalog";
@@ -850,7 +851,9 @@ function BlendPart({
         more.
       </p>
       <BlendFigure />
-      <h4>Force 5, our wind and wave model</h4>
+      <h4>
+        <Force5 />, our wind and wave model
+      </h4>
       <p>
         Force 5 is the forecast we start you on. For the wind, it uses HARMONIE
         for the first two and a half days and ECMWF after that. For the waves,

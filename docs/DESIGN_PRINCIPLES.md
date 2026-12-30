@@ -129,8 +129,8 @@ or a gradient.
 
 **Type.** Two faces under three names: `font-body` Inter for everything,
 headings included; `font-mono`, Inter too, for figures and small labels at
-even width; `font-display` Fraunces for the wordmark and a spot's name as the
-title of its own page, and nothing else. Every word is in sentence case;
+even width; `font-display` Fraunces for the wordmark, the Force 5 lettering and
+a spot's name as the title of its own page, and nothing else. Every word is in sentence case;
 nothing is set in capitals with its letters spaced. Named steps from 11px to
 48px: `caption` 11, `eyebrow` and `label` 12, `body` 13, `prose` 15, `input`
 16, `lead` 19, `figure` 19, `big` 40 (32 on a phone), `reading` 48.
@@ -2586,3 +2586,11 @@ outline round the days that the graph shows is gone (2026-11-09), and so are
 the bars of wind along each card's foot, whose tops were all that showed. A
 phone's card gives the wind's range in their place. The day being read is
 filled a step lighter, and so is a chosen trophy on the leaderboards.
+
+**2026-12-30 — Force 5 has its own lettering.** The owner: "the pink five", and
+"the rest of the font should be the same font that we have our wingfoil logo
+in". So the name is the wordmark's sister (`Force5`), in the list of models too,
+where a name was only ever in Inter. The wind is in the 5 alone, whose top is
+drawn out like a flag. An F made of a weather chart's feathers was tried and
+dropped: its third arm read as a mistake. Over the webcam it is the F and the 5,
+and the word after it is "model", not "simulation".

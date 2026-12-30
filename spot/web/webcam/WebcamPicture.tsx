@@ -4,7 +4,7 @@
  * picture is in sight, so the forecast comes first.
  */
 import { useEffect, useRef, useState } from "react";
-import { Tag } from "../../../ui";
+import { Force5, Tag } from "../../../ui";
 import { tv } from "../../../ui/tv";
 import { stillWanted } from "../report/opening";
 import { useSpeed } from "../report/said";
@@ -119,7 +119,9 @@ export function WebcamPicture({
       />
       <div className={s.foot()}>
         <Tag tone="glass" className={s.label()} data-webcam-label>
-          Force 5 model · {when} forecast
+          <span>
+            <Force5 short /> model · {when} forecast
+          </span>
         </Tag>
         <Tag tone="glass" className={s.wind()} data-webcam-wind>
           {/* The page's wind arrow (report/ShoreWind.tsx), turned to the view:

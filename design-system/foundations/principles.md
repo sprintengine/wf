@@ -35,9 +35,9 @@ rider has chosen light (or their device's setting); `shared/web/theme.ts` sets
 
 - **Inter** (`sem.font.family.body`) sets every heading, label, figure and
   sentence. Figures are tabular.
-- **Fraunces** (`sem.font.family.display`) is for two things only: the
-  [wordmark](../components/wordmark/component.md), and a spot's name as the
-  title of that spot's own page. Never a heading, a name in a list, a popup or
+- **Fraunces** (`sem.font.family.display`) is for three things only: the
+  [wordmark](../components/wordmark/component.md), the Force 5 lettering
+  (`ui/Force5.tsx`), and a spot's name as the title of that spot's own page. Never a heading, a name in a list, a popup or
   the dock, a figure, or a demo's head.
 - **Sentence case everywhere.** No capitals for labels, no letter-spaced
   eyebrows, no small caps. A name keeps its own spelling (HARMONIE, ECMWF,

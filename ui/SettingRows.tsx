@@ -78,6 +78,8 @@ export interface SettingChoiceProps<T extends string> {
   value: T;
   /** Every answer by name, in the order the list shows them. */
   names: Record<T, string>;
+  /** An answer drawn as its own lettering once chosen; the list keeps the name. */
+  faces?: Partial<Record<T, ReactNode>>;
   onChange: (value: T) => void;
   /** Hooks for the specs, on the select. */
   [data: `data-${string}`]: unknown;
@@ -91,6 +93,7 @@ export function SettingChoice<T extends string>({
   name,
   value,
   names,
+  faces,
   onChange,
   ...data
 }: SettingChoiceProps<T>) {
@@ -103,7 +106,7 @@ export function SettingChoice<T extends string>({
       onChange={(event) => onChange(event.target.value as T)}
       face={
         <span className={s.value()} data-choice-value>
-          {names[value]}
+          {faces?.[value] ?? names[value]}
           <ChevronDown size={14} strokeWidth={1.75} aria-hidden="true" />
         </span>
       }

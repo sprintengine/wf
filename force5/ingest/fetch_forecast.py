@@ -37,7 +37,7 @@ PARAMS = {"u": "U_10M", "v": "V_10M", "gust": "VMAX_10M"}
 # Ireland + Atlantic buffer, west/south/east/north: the crop every adapter that
 # decodes through `decode_handle` publishes, unless it passes its own `bbox`
 # (ECMWF IFS does: fetch_ecmwf.BBOX reaches further into the Atlantic).
-BBOX = (-18.0, 48.0, 2.0, 59.0)
+BBOX = (-18.0, 48.0, 2.0, 61.0)
 KEYS = ["Ni", "Nj", "latitudeOfFirstGridPointInDegrees", "longitudeOfFirstGridPointInDegrees",
         "iDirectionIncrementInDegrees", "jDirectionIncrementInDegrees", "jScansPositively",
         "iScansNegatively", "jPointsAreConsecutive", "alternativeRowScanning"]

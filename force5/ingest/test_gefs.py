@@ -113,7 +113,7 @@ class GefsTests(unittest.TestCase):
                          "file=gep03.t18z.pgrb2s.0p25.f012",
                          "var_UGRD=on", "var_VGRD=on", "var_GUST=on",
                          "lev_10_m_above_ground=on", "lev_surface=on",
-                         "leftlon=-18.0", "rightlon=2.0", "toplat=59.0", "bottomlat=48.0"]:
+                         "leftlon=-18.0", "rightlon=2.0", "toplat=61.0", "bottomlat=48.0"]:
             self.assertIn(fragment, url)
         self.assertIn("filter_gefs_atmos_0p25s.pl", url)
 

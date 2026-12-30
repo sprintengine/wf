@@ -123,8 +123,8 @@ north edges are whole numbers of cells from −180° and 90°. Every grid we
 publish already does:
 
 - HARMONIE −10.9 / 55.7 at 0.025 / 0.02
-- ICON-EU −18 / 59 at 0.0625
-- ECMWF −30 / 62 and GFS −18 / 59 at 0.25
+- ICON-EU −18 / 61 at 0.0625
+- ECMWF −30 / 62 and GFS −18 / 61 at 0.25
 
 The validator will enforce it.
 
@@ -599,7 +599,7 @@ the run, the grid and the value bound; nothing in the format changed.
   +72 h, so the Weather field drew nothing for the rest of the strip's week. GFS
   weather now publishes the same frames (`precip` and `clct`, cloud to the nearest
   5 %) at every step of its ladder, hourly to +120 h and three-hourly beyond, on its
-  0.25° crop: 81 × 45 cells, some 25 KB of JSON a frame. `src/rainData.ts` reads both
+  0.25° crop: 81 × 53 cells, some 25 KB of JSON a frame. `src/rainData.ts` reads both
   pointers and draws an hour from the first that reaches it, ICON-EU then GFS
   (`rainSourceFor`, force5/src/rain.ts), as the dock's rows hand over
   (`handedWeatherSource`). An hour inside one of GFS's three-hour steps shows that
@@ -822,7 +822,7 @@ readers, and at the three implementations side by side. What changed:
 ## As built: ECMWF's Atlantic box
 
 ECMWF IFS crops its own box, 30°W–2°E, 44–62°N (`fetch_ecmwf.BBOX`), where every
-other model keeps the shared 18°W–2°E, 48–59°N or less, so a rider on ECMWF can see
+other model keeps the shared 18°W–2°E, 48–61°N or less, so a rider on ECMWF can see
 a storm out in the Atlantic days before it arrives. The lattice made this a matter of
 more tiles and nothing else (decision 2): the box gains tiles x = 4 at level 0, west of
 20° W, and still fits one overview tile at level 1, so no key, URL or reader changed.

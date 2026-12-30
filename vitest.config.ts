@@ -20,6 +20,7 @@ export default defineConfig({
       "lostfound/**/*.test.ts",
       "events/**/*.test.ts",
       "sessions/**/*.test.ts",
+      "share/**/*.test.ts",
       "ui/**/*.test.{ts,tsx}",
     ],
   },

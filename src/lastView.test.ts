@@ -29,6 +29,13 @@ describe("the opening address", () => {
     expect(openingPath("/", "?chart&settings")).toBe("/?map&settings=");
     expect(openingPath("/", "?spot=keel&chart")).toBe("/?spot=keel");
   });
+
+  it("opens the full chart on an event, from the event's own link", () => {
+    expect(openingPath("/event/0123456789abcdef", "?utm=1")).toBe(
+      "/?map&event=0123456789abcdef",
+    );
+    expect(openingPath("/event", "")).toBeNull();
+  });
 });
 
 describe("the chart's centre", () => {

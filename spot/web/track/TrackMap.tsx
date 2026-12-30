@@ -23,6 +23,13 @@ import { bathyUrl, registerPmtiles } from "../../../force5/src/WindMap";
 import { THEME_EVENT } from "../../../shared/web/theme";
 import { tv } from "../../../ui/tv";
 
+/**
+ * In this chunk, which is there before it is asked for. In one of its own, the
+ * build split the map library's stylesheet off by itself, and the full chart no
+ * longer drew what is behind a county's label (e2e/community/sessions.spec.ts).
+ */
+export { pictureChart } from "./pictureChart";
+
 const styles = tv({
   base: "min-h-0 flex-1 overflow-hidden rounded-surface",
 });

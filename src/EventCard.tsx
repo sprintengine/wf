@@ -3,6 +3,9 @@ import { Check, Flag, Trash2, X } from "lucide-react";
 import type { Map as ChartMap, MapMouseEvent } from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
 import { EVENT_KIND_NAMES, type MapEvent } from "../events/shared/types";
+import { eventHref } from "../force5/src/siteNav";
+import { eventPicture } from "../share/shared/links";
+import { ShareButton } from "../shared/web/ShareDialog";
 import { said } from "../shared/web/http";
 import { Button } from "../ui/Button";
 import { Card } from "../ui/Card";
@@ -161,6 +164,18 @@ export default function EventCard({
           <span className="event-line">{event.going} going</span>
         )}
         <span className="event-end">
+          <ShareButton
+            what={event.title}
+            heading="Share this event"
+            variant="quiet"
+            things={[
+              {
+                title: `${event.title}, ${eventDay(event.day, today)}, ${event.spotName}`,
+                href: eventHref(event.id),
+                picture: event.photoUrl ?? eventPicture(event.id),
+              },
+            ]}
+          />
           {event.mine || team ? (
             <Button
               variant="quiet"

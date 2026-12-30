@@ -145,3 +145,11 @@ export interface LinkedWatch {
   /** The day it was linked, YYYY-MM-DD in Ireland. */
   linked: string;
 }
+
+/** The middle point of the longest line: on the water, and never an end of the track. */
+export function markOf(lines: readonly SharedLine[]): Position {
+  const longest = lines.reduce((a, b) =>
+    b.points.length > a.points.length ? b : a,
+  );
+  return longest.points[longest.points.length >> 1];
+}

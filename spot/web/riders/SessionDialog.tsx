@@ -1,6 +1,6 @@
 /**
  * One session, opened: its route on the chart and its figures. Its rider says
- * here who else may see it, and can delete it; another member can report it.
+ * here who else may see it, takes a picture of it to post, and can delete it; another member can report it.
  */
 import { Suspense, lazy, useEffect, useState } from "react";
 import { sharedSessionHref } from "../../../force5/src/siteNav";
@@ -28,6 +28,7 @@ import {
   SwitchRow,
 } from "../../../ui";
 import { tv } from "../../../ui/tv";
+import { SessionPictureButton } from "../track/SessionPicture";
 
 const TrackMap = lazy(() => import("../track/TrackMap"));
 
@@ -103,13 +104,18 @@ export function SessionDialog({
         onClose={onClose}
         actions={
           own || staff ? (
-            <Button
-              variant="quiet"
-              disabled={busy}
-              onClick={() => setAsking(true)}
-            >
-              Delete
-            </Button>
+            <>
+              <Button
+                variant="quiet"
+                disabled={busy}
+                onClick={() => setAsking(true)}
+              >
+                Delete
+              </Button>
+              {own && lines && (
+                <SessionPictureButton session={session} lines={() => lines} />
+              )}
+            </>
           ) : (
             !mine && (
               <Button

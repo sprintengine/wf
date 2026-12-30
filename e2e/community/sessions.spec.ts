@@ -168,7 +168,13 @@ test("a published session is on the leaderboards and the rider's page, until it 
   await cian.getByRole("button", { name: "Sign in" }).click(SLOW);
   await expect(cian.getByText("No published sessions here")).toBeVisible(SLOW);
 
+  // Its picture to post, over the session it is of.
   await ride.click();
+  await rider.getByRole("button", { name: "Share your session" }).click();
+  const picture = rider.locator("[data-session-picture]");
+  await expect(picture).toHaveAttribute("src", /^blob:/, SLOW);
+  await rider.keyboard.press("Escape");
+  await expect(picture).toHaveCount(0);
   const publish = rider.getByRole("switch", { name: /^Publish/ });
   await publish.click();
   await expect(publish).toBeChecked();
@@ -186,6 +192,9 @@ test("a published session is on the leaderboards and the rider's page, until it 
   const open = cian.getByRole("dialog");
   await expect(open).toContainText("Top speed");
   await expect(open.getByRole("switch")).toHaveCount(0);
+  await expect(
+    open.getByRole("button", { name: "Share your session" }),
+  ).toHaveCount(0);
   await open.getByRole("button", { name: "Report" }).click();
   await expect(open.getByRole("button", { name: "Reported" })).toBeVisible();
 

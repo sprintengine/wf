@@ -27,15 +27,27 @@
  * redirected to /). A spot page for a place that does not exist is index.html
  * too, for the app to say so, but answered 404: `_redirects` alone would
  * have answered it 200.
+ *
+ * A shared spot, day, event, or lost or found thing is sent with what a chat
+ * shows of its link, and /share/… is the picture in it (share/api/share.ts).
  */
 import { Hono } from "hono";
+import type { RidingSpot } from "../api/forecast.js";
 import { httpSource, type ForecastSource } from "../api/httpSource.js";
 import { createMcpRouter } from "../api/server.js";
+import { spotIdFromPath } from "../../force5/src/siteNav.js";
+import {
+  isPicturePath,
+  pictureResponse,
+  shareHead,
+  type ShareDeps,
+} from "../../share/api/share.js";
 import { createWatchRouter } from "../api/watch.js";
 import { redirectFor, renderPath } from "./document.js";
 import {
   isMissingSpot,
   isPagePath,
+  isSharedPath,
   isStubPath,
   pageHead,
   type HeadSpot,
@@ -45,6 +57,12 @@ import {
 interface Env {
   ASSETS: { fetch: typeof fetch };
 }
+
+/**
+ * The API's address, written in by scripts/build-pages-worker.mjs from the one
+ * the site is built with; not there where the site has no API.
+ */
+declare const SHARE_API: string | null | undefined;
 
 /** The paths the forecast base serves, as force5/src/urls.ts `forecastUrl` reads them. */
 const INGEST = /^(weather|marine)\//;
@@ -58,15 +76,14 @@ export function forecastBase(html: string, origin: string): string {
 }
 
 /**
- * One app per isolate, so the source's read cache (five minutes for the
- * pointer manifests) is shared by the requests the isolate answers. A failed
+ * One source per isolate, so its read cache (five minutes for the pointer
+ * manifests) is shared by the requests the isolate answers. A failed
  * read of index.html is not kept: the next request tries again.
  */
-let app: Promise<Hono> | undefined;
+let reading: Promise<{ source: ForecastSource; dataBase: string }> | undefined;
 
-function appFor(request: Request, env: Env): Promise<Hono> {
-  app ??= (async () => {
-    const origin = new URL(request.url).origin;
+function sourceFor(origin: string, env: Env) {
+  reading ??= (async () => {
     const index = await env.ASSETS.fetch(new URL("/", origin).href);
     if (!index.ok) throw new Error(`index.html answered ${index.status}`);
     const dataBase = forecastBase(await index.text(), origin);
@@ -80,6 +97,20 @@ function appFor(request: Request, env: Env): Promise<Hono> {
       json: (path) => from(path).json(path),
       forget: (path) => from(path).forget?.(path),
     };
+    return { source, dataBase };
+  })().catch((error) => {
+    reading = undefined;
+    throw error;
+  });
+  return reading;
+}
+
+let app: Promise<Hono> | undefined;
+
+function appFor(request: Request, env: Env): Promise<Hono> {
+  app ??= (async () => {
+    const origin = new URL(request.url).origin;
+    const { source, dataBase } = await sourceFor(origin, env);
     return new Hono()
       .route(
         "/api/mcp",
@@ -118,16 +149,44 @@ function spotsFor(origin: string, env: Env) {
   return spots;
 }
 
+/** What a chat is told of a page (share/api/share.ts) is read with. */
+const shareDeps = async (origin: string, env: Env): Promise<ShareDeps> => ({
+  source: (await sourceFor(origin, env)).source,
+  api: typeof SHARE_API === "undefined" ? null : SHARE_API,
+});
+
+/** As much of Cloudflare's own cache as this uses. */
+interface KeptAnswers {
+  match(url: string): Promise<Response | undefined>;
+  put(url: string, answer: Response): Promise<void>;
+}
+
+/** The picture of a shared page, kept where it was drawn for as long as it says. */
+async function picture(request: Request, env: Env): Promise<Response> {
+  const url = new URL(request.url);
+  // Cloudflare's own, which no other runtime has.
+  const kept = (globalThis as { caches?: { default?: KeptAnswers } }).caches
+    ?.default;
+  const had = await kept?.match(url.href);
+  if (had) return had;
+  const drawn = await pictureResponse(url, await shareDeps(url.origin, env));
+  if (drawn.ok) await kept?.put(url.href, drawn.clone());
+  return drawn;
+}
+
 /**
  * A page this worker answers itself: index.html, as `_redirects` would have
  * served it, with that path's head and crawlable body. Its status and headers
  * are index.html's, less a length the rewrite has changed; a spot no place
- * has is a 404, and a stub or a point on the water is kept out of search.
+ * has is a 404, and a stub, a shared event or a point on the water is kept out
+ * of search.
  */
 async function withPage(request: Request, env: Env): Promise<Response | null> {
   if (request.method !== "GET" && request.method !== "HEAD") return null;
   const url = new URL(request.url);
-  if (!isPagePath(url.pathname) && !isStubPath(url.pathname)) return null;
+  const shared = isSharedPath(url.pathname);
+  if (!isPagePath(url.pathname) && !isStubPath(url.pathname) && !shared)
+    return null;
   const spots = await spotsFor(url.origin, env).catch(
     () => new Map<string, HeadSpot>(),
   );
@@ -135,13 +194,25 @@ async function withPage(request: Request, env: Env): Promise<Response | null> {
   // the next request reads them again. Home and the index do not need a list.
   if (
     !isStubPath(url.pathname) &&
+    !shared &&
     !isMissingSpot(url.pathname, spots) &&
     !pageHead(url.pathname, spots)
   )
     return null;
   const index = await env.ASSETS.fetch(new URL("/", url.origin).href);
   if (!index.ok) return null;
-  const rendered = renderPath(await index.text(), url.pathname, spots);
+  const share =
+    shared || spotIdFromPath(url.pathname) !== null
+      ? await shareDeps(url.origin, env)
+          .then((deps) =>
+            shareHead(url, {
+              ...deps,
+              spots: spots as ReadonlyMap<string, RidingSpot>,
+            }),
+          )
+          .catch(() => null)
+      : null;
+  const rendered = renderPath(await index.text(), url.pathname, spots, share);
   if (!rendered) return null;
   const headers = new Headers(index.headers);
   headers.delete("content-length");
@@ -164,6 +235,11 @@ export default {
     }
     if (url.pathname.startsWith("/api/watch/"))
       return (await appFor(request, env)).fetch(request);
+    if (
+      isPicturePath(url.pathname) &&
+      (request.method === "GET" || request.method === "HEAD")
+    )
+      return picture(request, env);
     const dest = redirectFor(url);
     if (dest) return Response.redirect(dest.toString(), 301);
     return (await withPage(request, env)) ?? env.ASSETS.fetch(request);

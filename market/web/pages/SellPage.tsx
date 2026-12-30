@@ -218,7 +218,7 @@ export default function SellPage({ editId }: { editId?: string }) {
           <p className={styles.meta()}>Step 1 of 2</p>
           <Heading
             level="page"
-            lead="Buyers see your name and county on every listing, and your contact details when they ask."
+            lead="Buyers see your name and county on every listing, and your email when they ask."
           >
             First, how buyers reach you
           </Heading>

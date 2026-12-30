@@ -119,8 +119,10 @@ test("/community is the header, the rail from the API and one main column", asyn
   const mainBox = (await page.getByRole("main").boundingBox())!;
   expect(Math.round(railBox.width)).toBe(236);
   expect(mainBox.x).toBeGreaterThan(railBox.x + railBox.width);
-  // And the page measure is 1200 however wide the window.
-  expect(mainBox.x + mainBox.width - railBox.x).toBeLessThanOrEqual(1200);
+  // The two run the width of the window, inside the bar's own 24px edges.
+  const wide = page.viewportSize()!.width;
+  expect(railBox.x).toBe(24);
+  expect(mainBox.x + mainBox.width).toBe(wide - 24);
 
   // The rail's two reads and home's feed, and no more: a signed-out reader has
   // no bell to ask for.

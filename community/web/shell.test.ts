@@ -141,9 +141,10 @@ describe("S8: Tailwind and ui/ only", () => {
 });
 
 describe("S4: the shell's measures", () => {
-  it("is the 1200 page measure and two columns from the rail breakpoint up", () => {
+  it("is the width of the window and two columns from the rail breakpoint up", () => {
     const styles = shellStyles();
-    expect(styles.page()).toContain("max-w-page");
+    expect(styles.page()).not.toContain("max-w-");
+    expect(styles.page()).toContain("wide:px-safe-6");
     expect(styles.shell()).toContain("rail:grid-cols-shell");
     expect(styles.shell()).toContain("grid-cols-1");
   });

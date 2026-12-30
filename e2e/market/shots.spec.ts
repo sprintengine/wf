@@ -98,7 +98,9 @@ test("a listing, as a buyer: with photos, reviewed, with no photo, and sold", as
       await page.goto(`/market/listing/${baseline.reviewed.id}`);
       await page.getByRole("button", { name: "Contact seller" }).click();
       await expect(page.getByText("Contact Maeve Doyle")).toBeVisible();
-      await expect(page.getByRole("link", { name: /WhatsApp/ })).toBeVisible();
+      await expect(
+        page.getByRole("link", { name: "Email the seller" }),
+      ).toBeVisible();
     });
 
     await shoot("listing-no-photo", width, { as: BUYER }, async (page) => {

@@ -79,8 +79,6 @@ const profile = {
   displayName: "Aoife",
   county: "Kerry",
   contactEmail: "aoife@example.com",
-  contactPhone: "087 123 4567",
-  contactWhatsapp: true,
 };
 
 const wing = (over: Partial<Record<string, unknown>> = {}) => ({
@@ -109,7 +107,8 @@ describe("marketplace API", () => {
 
     r = await call("PUT", "/me", profile, "aoife");
     expect(r.status).toBe(200);
-    expect(r.body.contactPhone).toBe("0871234567");
+    expect(r.body.contactEmail).toBe("aoife@example.com");
+    expect(r.body).not.toHaveProperty("contactPhone");
 
     r = await call("POST", "/listings", wing(), "aoife");
     expect(r.status).toBe(201);
@@ -312,8 +311,11 @@ describe("marketplace API", () => {
       "ciara",
     );
     expect(contact.status).toBe(200);
-    expect(contact.body.phone).toBe("0871234567");
-    expect(contact.body.whatsapp).toBe(true);
+    expect(contact.body).toEqual({
+      displayName: "Aoife",
+      email: "aoife@example.com",
+      listingId: listing.id,
+    });
 
     elig = (
       await call("GET", `/listings/${listing.id}/review`, undefined, "ciara")
@@ -375,7 +377,7 @@ describe("marketplace API", () => {
     expect(r.status).toBe(409);
     expect(r.body.error).toBe("contact_required");
 
-    r = await call("PUT", "/me", { ...profile, contactEmail: "" }, "aoife");
+    r = await call("PUT", "/me", profile, "aoife");
     expect(r.status).toBe(200);
     r = await call("PUT", `/listings/${body.id}`, wing(), "aoife");
     expect(r.status).toBe(200);
@@ -464,8 +466,6 @@ describe("site API: /api/me", () => {
       role: "member",
       suspendedUntil: null,
       contactEmail: null,
-      contactPhone: null,
-      contactWhatsapp: false,
     });
 
     const again: User = (await request("GET", "/api/me", undefined, "aoife"))
@@ -520,8 +520,19 @@ describe("site API: /api/me", () => {
       displayName: "Ciara",
       county: "Mayo",
       contactEmail: null,
-      contactPhone: null,
     });
+  });
+
+  it("keeps no phone number, even when one is sent", async () => {
+    const { request } = harness();
+    const r = await request(
+      "PUT",
+      "/api/me",
+      { ...profile, contactPhone: "087 123 4567", contactWhatsapp: true },
+      "aoife",
+    );
+    expect(r.status).toBe(200);
+    expect(JSON.stringify(r.body)).not.toMatch(/phone|whatsapp|4567/i);
   });
 
   it("keeps the handle when none is sent, and validates one that is", async () => {

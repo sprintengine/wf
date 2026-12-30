@@ -6,7 +6,7 @@
 import { useMemo } from "react";
 import { useSiteAuth } from "../../../shared/web/auth";
 import { usePageTitle } from "../../../shared/web/usePageTitle";
-import { Button, Empty, Tag } from "../../../ui";
+import { Button, Empty } from "../../../ui";
 import { tv } from "../../../ui/tv";
 import { NewThread, NewThreadPill } from "../components/NewThreadDialog";
 import { COMMUNITY, PageHead } from "../components/PageHead";
@@ -22,8 +22,7 @@ import { NEW_THREAD, QUERY, paths, routed } from "../router";
 
 export const homeStyles = tv({
   slots: {
-    // What is new, in a tag: the one mark on the page.
-    fresh: "font-semibold text-ink",
+    fresh: "text-ink",
     query: "font-normal",
   },
 });
@@ -98,7 +97,7 @@ export function Home({ channels, onPosted, pathname, search }: HomeProps) {
           <>
             {!q && members}
             {!q && members && fresh && " · "}
-            {fresh && <Tag className={styles.fresh()}>{fresh}</Tag>}
+            {fresh && <span className={styles.fresh()}>{fresh}</span>}
           </>
         }
         title={q ? <span className={styles.query()}>“{q}”</span> : "Latest"}

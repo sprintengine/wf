@@ -2392,3 +2392,17 @@ Graph.
   Its wind is a bar for each part of the day, in the wind's colours. The day
   read is a step lighter, not solid ink, and one outline is round the days the
   graph shows or the table holds.
+
+**2026-12-30 — The community is laid out as the spot page is.** The owner: "we
+need to make sure that this new dark UI is consistent across all of those
+screens". Its pages run the width of the window on the top bar's own edges, and
+the channels stand under the wordmark; what is read or filled in still stops
+at its measure. A thread's way back is the spot page's arrow before the title,
+and its channel is the first word of the grey line. What is new on Latest is a
+plain figure, as a channel's counts are, not a pill.
+
+**2026-12-30 — Members go by a nickname.** The owner: "why can't it all be more
+or less anonymous?" Nobody is asked for a real name. A new member starts under
+the username they chose, or under a made-up one such as "Rider 4821", and their
+circle is an initial. The name and the photo that come with a Google or an
+Apple sign-in are never shown, or read.

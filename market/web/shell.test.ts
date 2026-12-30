@@ -7,7 +7,6 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { Field, TextInput } from "../../ui";
 import { buttonStyles } from "../../ui/Button";
 import { fileTileStyles } from "../../ui/FileButton";
-import { checkboxStyles } from "../../ui/Checkbox";
 import { controlStyles } from "../../ui/control";
 import { fieldStyles } from "../../ui/Field";
 import { topBarStyles } from "../../ui/TopBar";
@@ -916,16 +915,6 @@ describe("sell/me S1: a field is the kit's, and wrong is never colour alone", ()
   // too narrow to read what is in it. The measure is the theme's, not a page's.
   it("lays a row of fields out from the theme", () => {
     expect(sharedStyles().formRow().split(" ")).toContain("grid-cols-fields");
-  });
-
-  /*
-   * The checkbox was the one control on these pages drawn in the action
-   * colour. The kit answers it now, and the answer is not a hue: the tick is
-   * the state. The rest of that ruling is in ui/kit.test.tsx.
-   */
-  it("draws the one checkbox from the kit, and not in the accent", () => {
-    expect(read("pages/ProfileForm.tsx")).toMatch(/<Checkbox/);
-    expect(checkboxStyles().input()).toContain("accent-inverse");
   });
 });
 

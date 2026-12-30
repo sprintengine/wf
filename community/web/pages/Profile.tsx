@@ -66,7 +66,7 @@ export const profileStyles = tv({
       "flex min-h-13 flex-1 items-center justify-between gap-4 font-body text-prose",
     ridesWhat: "font-semibold text-ink",
     ridesValue: "m-0 min-w-0 text-right text-ink-2",
-    form: "grid gap-5",
+    form: "grid max-w-form gap-5",
     pair: "grid gap-5 rail:grid-cols-2",
     trio: "grid gap-5 rail:grid-cols-3",
     actions: "flex flex-wrap items-center justify-end gap-2",
@@ -134,8 +134,6 @@ export function profileInput(
     county: user.county,
     bio: user.bio,
     contactEmail: user.contactEmail,
-    contactPhone: user.contactPhone,
-    contactWhatsapp: user.contactWhatsapp,
     autoFollow: user.autoFollow,
     homeSpot: user.homeSpot,
     wings: user.wings,
@@ -586,7 +584,7 @@ function ProfileForm({
       {top && <Notice level="warn" alert title={top} />}
       <div className={styles.pair()}>
         <Field
-          label="Name"
+          label="Nickname"
           htmlFor={`${id}-name`}
           error={errors.displayName}
           hint={`${draft.displayName.length}/${USER_LIMITS.displayNameMax}`}
@@ -595,7 +593,7 @@ function ProfileForm({
             id={`${id}-name`}
             value={draft.displayName}
             maxLength={USER_LIMITS.displayNameMax}
-            autoComplete="name"
+            autoComplete="nickname"
             onChange={(e) => set({ displayName: e.target.value })}
           />
         </Field>

@@ -5,6 +5,7 @@
  * station's reading, where it has a fresh one. In the card's head, the hour,
  * and the next good time as the way to it.
  */
+import { useMemo } from "react";
 import { ArrowRight } from "lucide-react";
 import { shoreAngle } from "../../../force5/src/stars";
 import { DRY_MM_PER_HOUR } from "../../../force5/src/rain";
@@ -57,15 +58,22 @@ const styles = tv({
     big: "font-body text-wind text-ink tabular-nums",
     beside: "grid gap-0.5 font-body text-prose font-semibold text-ink",
     gust: "text-gust-ink tabular-nums",
-    // One height with stars, a notice or the dark in it, so the page under
-    // the card holds still as the hour changes.
+    // One height with stars, a notice, the dark or no forecast in it. The
+    // card is one height at every hour, so the page under it holds still as
+    // the hour changes: a line that some hours lack keeps its place, and one
+    // whose words wrap keeps the room of the week's longest (`hold`).
     stars: "flex h-7 min-w-0 items-center",
+    // The waves' stars, or at night their empty place: last, where it shows
+    // as no gap.
+    waveStars: "flex h-3.5 items-center",
+    // ui-lint-allow: the words held come from the element, so no token has them
+    hold: "grid *:col-start-1 *:row-start-1 after:invisible after:col-start-1 after:row-start-1 after:content-[attr(data-hold)]",
     line: "font-body text-prose text-ink-2",
     foot: "mt-auto grid auto-cols-fr grid-flow-col gap-3 border-0 border-t border-line pt-4",
     part: "flex min-w-0 flex-col gap-1",
     name: "flex items-center gap-2 font-body text-body text-ink-muted",
     partFigure:
-      "flex min-w-0 flex-wrap items-center gap-x-1.5 font-body text-lead font-semibold text-ink tabular-nums",
+      "flex min-w-0 items-center gap-x-1.5 font-body text-lead whitespace-nowrap font-semibold text-ink tabular-nums",
     unit: "text-body font-medium text-ink-2",
     small: "font-body text-body text-ink-2 tabular-nums",
   },
@@ -115,6 +123,37 @@ function Name({ of, children }: { of: Reading; children: string }) {
   );
 }
 
+/** The longest of some words: the room that a line of them has to keep. */
+const longest = (words: readonly string[]) =>
+  words.reduce((a, b) => (b.length > a.length ? b : a), "");
+
+const seaDegrees = (sea: SpotSea) => `water ${sea.celsius.toFixed(1)} °C`;
+
+/** How the air feels and how wet it is, at a row. */
+function weatherWords(
+  row: SpotRow | null,
+  rain: ReadonlyMap<number, number>,
+): string {
+  const weather = row?.hour.weather;
+  if (!row || !weather) return "No weather forecast";
+  const wet = rowRain(rain, row);
+  return (
+    [
+      weather.feels_like_c == null
+        ? null
+        : `feels ${Math.round(weather.feels_like_c)}°`,
+      wet === null
+        ? null
+        : wet < DRY_MM_PER_HOUR
+          ? "dry"
+          : `${wet < 0.1 ? "<0.1" : wet.toFixed(1)} mm/h`,
+    ]
+      .filter(Boolean)
+      .join(" · ") ||
+    (weather.description ?? "")
+  );
+}
+
 export function HourCard({
   row,
   at,
@@ -131,6 +170,8 @@ export function HourCard({
   rated,
   facing,
   measured,
+  station,
+  week,
   turns,
   rain,
   forecast,
@@ -167,6 +208,13 @@ export function HourCard({
    * forecast's.
    */
   measured: MeasuredReading | null;
+  /** Whether `measured` is there at now, whichever hour the card reads. */
+  station: boolean;
+  /** Every hour the card can read: the room its lines keep is theirs. */
+  week: {
+    rows: readonly SpotRow[];
+    seas: readonly (Sea | null)[];
+  };
   turns: readonly TideTurn[];
   /** The rain in each hour, mm/h, by the hour's time (`rainPerHour`). */
   rain: ReadonlyMap<number, number>;
@@ -219,23 +267,47 @@ export function HourCard({
   const tide = turns.length ? tideHeightAt(turns, at) : null;
   const turn = tide === null ? null : turns.find((t) => t.time > at);
   const weather = row?.hour.weather ?? null;
-  const wet = row ? rowRain(rain, row) : null;
   const seaWords = sea && (
     <span
       data-sea-temperature
       title={`Measured ${observationAge((now - Date.parse(sea.time)) / 3600000)} at the ${sea.station} ${NETWORK_LABEL[sea.network as SeaTemperatureNetwork] ?? "station"}, ${sea.distance_km < 10 ? sea.distance_km.toFixed(1) : Math.round(sea.distance_km)} km from here`}
     >
-      water {sea.celsius.toFixed(1)} °C
+      {seaDegrees(sea)}
     </span>
   );
-  const day = dayNames(dublinDate(at), now);
+  const whenAt = (time: number) => {
+    const names = dayNames(dublinDate(time), now);
+    return `${names.relative === "Tomorrow" ? names.long : names.relative}, ${clock(time)}`;
+  };
+  // What each line that wraps has to have room for, whichever hour is read.
+  const room = useMemo(
+    () => ({
+      when: longest(week.rows.map((r) => whenAt(r.time))),
+      waves: longest(
+        week.seas.map((w) =>
+          [
+            w && heights.swell(w.height, w.period),
+            w && w.direction != null && compass(w.direction),
+            sea && seaDegrees(sea),
+          ]
+            .filter(Boolean)
+            .join(" · "),
+        ),
+      ),
+      weather: longest(week.rows.map((r) => weatherWords(r, rain))),
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [week.rows, week.seas, heights.unit, sea, rain, now],
+  );
   return (
     <div className={s.root()} data-hour-cards>
       <div className={s.head()}>
-        <span className={s.when()} data-hour-when>
-          {atNow
-            ? "Now"
-            : `${day.relative === "Tomorrow" ? day.long : day.relative}, ${clock(at)}`}
+        <span
+          className={s.when({ className: s.hold() })}
+          data-hold={room.when}
+          data-hour-when
+        >
+          <span>{atNow ? "Now" : whenAt(at)}</span>
         </span>
         {rated && <NextWindow window={next} now={now} onPick={onPick} />}
       </div>
@@ -264,20 +336,25 @@ export function HourCard({
             />
           )}
         </div>
-        {stars && (
-          <div className={s.stars()} data-your-stars>
-            {stars}
+        {(stars || !wind) && (
+          <div className={s.stars()} data-your-stars={stars ? "" : undefined}>
+            {wind ? (
+              stars
+            ) : (
+              <span className={s.line()} data-card-line="wind">
+                No wind forecast
+              </span>
+            )}
           </div>
         )}
-        {!wind && (
-          <span className={s.line()} data-card-line="wind">
-            No wind forecast
-          </span>
-        )}
-        {measured && (
-          <span className={s.small()} data-wind-source>
-            Measured at {pairedName(measured.paired)},{" "}
-            {measuredAt(measured.reading.time)}
+        {station && (
+          <span
+            className={s.small()}
+            data-wind-source={measured ? "" : undefined}
+          >
+            {measured
+              ? `Measured at ${pairedName(measured.paired)}, ${measuredAt(measured.reading.time)}`
+              : "Forecast"}
           </span>
         )}
       </div>
@@ -312,12 +389,13 @@ export function HourCard({
                 )
               )}
             </div>
-            {hasWaves && rated && waveRating && (
-              <Stars n={waveRating.stars} waves />
-            )}
-            <span className={s.small()} data-card-line="waves">
+            <span
+              className={s.small({ className: s.hold() })}
+              data-hold={hasWaves ? room.waves : ""}
+              data-card-line="waves"
+            >
               {hasWaves ? (
-                <>
+                <span>
                   {waveSea && (
                     <span data-card-swell>
                       {heights.swell(waveSea.height, waveSea.period)}
@@ -331,11 +409,16 @@ export function HourCard({
                     waves?.from == null &&
                     !sea &&
                     "No wave forecast"}
-                </>
+                </span>
               ) : (
                 seaWords
               )}
             </span>
+            {hasWaves && rated && (
+              <span className={s.waveStars()}>
+                {waveRating && <Stars n={waveRating.stars} waves />}
+              </span>
+            )}
           </div>
         )}
         {turns.length > 0 && (
@@ -350,10 +433,16 @@ export function HourCard({
                 </>
               )}
             </div>
-            <span className={s.small()} data-card-line="tide">
-              {turn
-                ? `Next ${turn.tide} ${clock(turn.time)}${dublinDate(turn.time) === dublinDate(at) ? "" : ` ${dayNames(dublinDate(turn.time), now).short}`}`
-                : "No tide forecast"}
+            <span
+              className={s.small({ className: s.hold() })}
+              data-hold="Next high 00:00 Wed"
+              data-card-line="tide"
+            >
+              <span>
+                {turn
+                  ? `Next ${turn.tide} ${clock(turn.time)}${dublinDate(turn.time) === dublinDate(at) ? "" : ` ${dayNames(dublinDate(turn.time), now).short}`}`
+                  : "No tide forecast"}
+              </span>
             </span>
           </div>
         )}
@@ -369,21 +458,12 @@ export function HourCard({
               />
             )}
           </div>
-          <span className={s.small()} data-card-line="weather">
-            {weather
-              ? [
-                  weather.feels_like_c == null
-                    ? null
-                    : `feels ${Math.round(weather.feels_like_c)}°`,
-                  wet === null
-                    ? null
-                    : wet < DRY_MM_PER_HOUR
-                      ? "dry"
-                      : `${wet < 0.1 ? "<0.1" : wet.toFixed(1)} mm/h`,
-                ]
-                  .filter(Boolean)
-                  .join(" · ") || weather.description
-              : "No weather forecast"}
+          <span
+            className={s.small({ className: s.hold() })}
+            data-hold={room.weather}
+            data-card-line="weather"
+          >
+            <span>{weatherWords(row, rain)}</span>
           </span>
         </div>
       </div>

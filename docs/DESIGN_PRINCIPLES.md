@@ -2603,3 +2603,23 @@ dropped: its third arm read as a mistake. Over the webcam it is the F and the 5,
 and the word after it is "model", not "simulation". It stands alone: a circle
 round the F and the 5 was tried beside a heading, filled and then as a fine
 ring, and dropped.
+
+**2026-12-30 — What each model says is held over its graph, and the hour's card
+keeps its height.** The owner, of moving along the graph: "It is jumping
+because there's no stars and then if you pick one with a star then it jumps."
+And of the models: "I can't even read what it says", with a way asked for "to
+tell what each of the models says for the wind and then if you scroll down it
+shows you what it says for the waves". So the head of each graph, which already
+held the days at the top of the screen, has a row over them (`ModelBar`): the
+hour read out and a cell for each model with its figure, its gust or its
+period, and its direction. The Wind graph's hands over to the Waves graph's as
+the page is scrolled. This brings back a readout over the graphs (gone since
+2026-11-08), but says the models and not the hour again, and covers nothing.
+
+- **A cell keeps its place.** A model that does not reach the hour has a dash.
+- **The model that the page's figures are from is filled a step lighter.** Force
+  5's cell goes on past HARMONIE's run, as its headline does.
+- **A phone has the hour and the unit at the end of the days' row,** so the
+  models have the whole width.
+- **The card holds the room of its longest hour:** the wave stars' place is kept
+  at night, and a line that wraps keeps the lines that the week's longest needs.

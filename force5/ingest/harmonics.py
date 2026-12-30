@@ -81,6 +81,32 @@ CONSTITUENTS = {
     "2SM6": ((6, 4, -4, 0, 0, 0), 0, "M2"),
     "M8": ((8, 0, 0, 0, 0, 0), 0, "M2^4"),
 }
+# The set a global model's prediction is read back into.
+GLOBAL = tuple(CONSTITUENTS)
+# Shallow water makes more: sums and differences of the big ones, and M2's
+# yearly change (MA2, MB2). They matter where the tide is bent out of shape, as
+# in the Bristol Channel and from Poole to the Solent, and take a year's record.
+CONSTITUENTS.update({
+    "MA2": ((2, 0, -1, 0, 0, 1), 0, "M2"),
+    "MB2": ((2, 0, 1, 0, 0, -1), 0, "M2"),
+    "MKS2": ((2, 0, 2, 0, 0, 0), 0, "M2*K2"),
+    "MSN2": ((2, 3, -2, -1, 0, 0), 0, None),
+    "2SM2": ((2, 4, -4, 0, 0, 0), 0, None),
+    "2MNS4": ((4, -3, 2, 1, 0, 0), 0, "M2^3"),
+    "3MS4": ((4, -2, 2, 0, 0, 0), 0, "M2^3"),
+    "SN4": ((4, 1, -2, 1, 0, 0), 0, "M2"),
+    "2MO5": ((5, -1, 0, 0, 0, 0), 90, "M2*M2*O1"),
+    "2MK5": ((5, 1, 0, 0, 0, 0), -90, "M2*M2*K1"),
+    "4MS6": ((6, -2, 2, 0, 0, 0), 0, "M2^4"),
+    "MSN6": ((6, 1, -2, 1, 0, 0), 0, "M2^2"),
+    "2MK6": ((6, 2, 0, 0, 0, 0), 0, "M2*M2*K2"),
+    "3MN8": ((8, -1, 0, 1, 0, 0), 0, "M2^4"),
+    "2MSN8": ((8, 1, -2, 1, 0, 0), 0, "M2^3"),
+    "3MS8": ((8, 2, -2, 0, 0, 0), 0, "M2^3"),
+    "2MS8": ((8, 4, -4, 0, 0, 0), 0, "M2^2"),
+    "M10": ((10, 0, 0, 0, 0, 0), 0, "M2^5"),
+    "4MS10": ((10, 2, -2, 0, 0, 0), 0, "M2^4"),
+})
 
 def _astro(epoch_seconds):
     """tau, s, h, p, N' and p1 in degrees at each time (UT seconds since 1970)."""

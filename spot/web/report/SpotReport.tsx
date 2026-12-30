@@ -30,7 +30,9 @@ import {
   STARS_MODELS,
   choiceName,
   DEFAULT_MODEL,
+  DEFAULT_STARS_FROM,
   chosenModel,
+  leadOrder,
   modelName,
 } from "../../../force5/src/lead";
 import { modelEntry, modelHue } from "../../../force5/src/manifests";
@@ -155,6 +157,7 @@ import {
   type ModelSeries,
 } from "./detail";
 import { HourCard } from "./HourCard";
+import { ARROW, DASH, ModelBar, type ModelCell } from "./ModelBar";
 import { ClimateSections, useSheltered } from "./ClimateSections";
 import { WAVE_BLEND, waveLeadOrder } from "../../../force5/src/waves";
 import {
@@ -273,8 +276,14 @@ const styles = tv({
     // The days along the top of each graph, on the graph's own hours: each
     // name held at the strip's left edge while its day is on screen, and held
     // at the top of the screen while its graph is.
+    // Over them, what each model says at the hour read out (ModelBar.tsx).
+    head: "sticky top-0 z-3 col-span-full rounded-t-surface bg-sunken",
     dayHeads:
-      "sticky top-0 z-3 col-span-full grid h-8 grid-cols-graph-narrow items-center rounded-t-surface bg-sunken max-wide:overflow-clip wide:grid-cols-graph",
+      "relative grid h-8 grid-cols-graph-narrow items-center rounded-t-surface max-wide:overflow-clip wide:grid-cols-graph",
+    // The hour the models are read at and their unit, on a phone: at the end
+    // of the days' row, which gives it the room.
+    headHour:
+      "absolute inset-y-0 right-0 z-2 flex items-center justify-end gap-1.5 rounded-tr-surface bg-sunken pr-2.5 pl-2 font-body text-body font-semibold whitespace-nowrap text-ink tabular-nums",
     // Over the corner above the names, on a phone, folding with them.
     headCover: [
       "max-wide:z-1 max-wide:col-start-1 max-wide:row-start-1 max-wide:h-full max-wide:rounded-tl-surface max-wide:bg-sunken",
@@ -1154,6 +1163,8 @@ export function SpotReport({
                 rated={!point}
                 facing={facing}
                 measured={heroAtNow ? nowMeasured : null}
+                station={nowMeasured !== null}
+                week={{ rows, seas: waveSeas }}
                 turns={turns}
                 rain={rain}
                 forecast={forecast}
@@ -1694,9 +1705,6 @@ function BandRules<Band extends string>({
   );
 }
 
-/** An arrow pointing up, turned to a bearing: the wind's, the sea's, the water's. */
-const ARROW = "M0 6V-6M-3.5 -2.5L0 -6.5l3.5 4";
-
 /**
  * The models whose lines are dashed as well as coloured: the global ones.
  * Several lines in one band all cross, and two hues side by side (ECMWF's
@@ -1715,7 +1723,6 @@ const DASHED = new Set([
   "gfs-wave",
   "ecmwf-wave",
 ]);
-const DASH = "5 3";
 
 /**
  * Each wave model's own colour in the wave blend (ui/theme.css): five hues
@@ -1740,6 +1747,12 @@ const waveModelName = (id: string) =>
   id === WAVE_BLEND
     ? "Blend"
     : (modelEntry(id)?.name ?? (id === "ibi-wave" ? "Copernicus IBI" : id));
+
+/** Its name over its reading: on a phone, short enough for a sixth of it. */
+const waveShortName = (id: string, wide: boolean) => {
+  const name = waveModelName(id).replace(/[ -]Wave$/, "");
+  return wide ? name : name.replace(/^(MI|Copernicus) /, "");
+};
 
 /** Whether the page is laid out for a desktop (the theme's `wide`), kept current. */
 function useWide() {
@@ -2954,9 +2967,105 @@ function Graph({
       </>
     );
   };
+  // What each model says at the hour read out, a cell for each choice on the
+  // tabs: Force 5's is its own past HARMONIE's run too, as its headline is.
+  const windCells = ((): ModelCell[] => {
+    // A point on the open water reads one model an hour.
+    if (!rated || models.length === 0) return [];
+    const chosen = chosenModel(rider.starsFrom);
+    const wind = shownRow?.hour.wind;
+    const mean = shownRow ? blend.get(shownRow.time) : undefined;
+    const cell = (
+      id: string,
+      own: { kn: number; gust: number | null; from: number | null } | null,
+    ): ModelCell => {
+      const gust = own ? speed.gust(own.kn, own.gust) : null;
+      return {
+        id,
+        name: <ModelName id={id} />,
+        ...(id === BLEND_MODEL
+          ? { stroke: "stroke-ink" }
+          : { hue: modelHue(id).wind, dashed: DASHED.has(id) }),
+        figure: own ? speed.say(own.kn) : null,
+        beside: gust === null ? null : `g${speed.bare(gust)}`,
+        from: own?.from,
+        on: id === chosen,
+      };
+    };
+    return [
+      cell(
+        BLEND_MODEL,
+        mean
+          ? {
+              kn: mean.kn,
+              gust: chosen === BLEND_MODEL ? (wind?.gust_kn ?? null) : null,
+              from:
+                chosen === BLEND_MODEL ? (wind?.direction_deg ?? null) : null,
+            }
+          : null,
+      ),
+      ...STARS_MODELS.filter((id) =>
+        rows.some((r) => r.hour.wind?.by_model?.[id]),
+      ).map((id) => {
+        const source =
+          id === DEFAULT_MODEL
+            ? leadOrder(DEFAULT_STARS_FROM).find((m) => wind?.by_model?.[m])
+            : id;
+        const own = source ? wind?.by_model?.[source] : undefined;
+        return cell(
+          id,
+          own
+            ? {
+                kn: own.wind_kn,
+                gust: own.gust_kn ?? null,
+                from: own.direction_deg,
+              }
+            : null,
+        );
+      }),
+    ];
+  })();
+  const waveCells: ModelCell[] = (waves?.lines ?? []).map((l) => {
+    const own = waveAt?.models[l.id];
+    return {
+      id: l.id,
+      name: waveShortName(l.id, wide),
+      stroke: waveHue(l.id).stroke,
+      dashed: DASHED.has(l.id),
+      figure: own ? heights.figure(own.height_m) : null,
+      beside: own?.period_s == null ? null : `${Math.round(own.period_s)}s`,
+      from: own?.direction_deg,
+      on: waveAt?.lead === l.id,
+    };
+  });
+  if (waves?.blended)
+    waveCells.unshift({
+      id: WAVE_BLEND,
+      name: "Blend",
+      stroke: "stroke-ink",
+      figure: waveAt?.blendM == null ? null : heights.figure(waveAt.blendM),
+      beside:
+        waveAt?.blendPeriodS == null
+          ? null
+          : `${Math.round(waveAt.blendPeriodS)}s`,
+      on: waveAt?.lead === WAVE_BLEND,
+    });
+  /** The head of a section's graph, held at the top: its models, its days. */
+  const head = (at: Section) => {
+    const cells = at === "wind" ? windCells : waveCells;
+    const unit = at === "wind" ? speed.rowUnitWords : heights.unit;
+    return (
+      <div className={s.head()} style={{ top: pinnedAt }}>
+        {cells.length > 0 && (
+          <ModelBar of={at} hour={hourWords} unit={unit} cells={cells} />
+        )}
+        {dayHeads(at)}
+      </div>
+    );
+  };
   /** The days along the head of a section's graph, on its hours. */
   const dayHeads = (at: Section) => (
-    <div className={s.dayHeads()} style={{ top: pinnedAt }}>
+    <div className={s.dayHeads()}>
       <div
         className={s.headCover({
           className: folded && "-translate-x-full",
@@ -2979,8 +3088,10 @@ function Graph({
             // daylight range without the name before it.
             const room = Math.min(
               dayWidth,
-              Math.min(X(midnight + 24 * HOUR), scrolled + width) -
-                Math.max(dayLeft, from),
+              Math.min(
+                X(midnight + 24 * HOUR),
+                scrolled + width - (wide ? 0 : HEAD_HOUR),
+              ) - Math.max(dayLeft, from),
             );
             if (room < 140) return null;
             const roomy = wide && room >= 270;
@@ -3012,6 +3123,14 @@ function Graph({
           })}
         </div>
       </div>
+      {!wide && (
+        <span className={s.headHour()} aria-hidden="true" data-head-hour={at}>
+          {hourWords}
+          <span className={s.dayHeadLight()}>
+            {at === "wind" ? speed.rowUnit : heights.unit}
+          </span>
+        </span>
+      )}
     </div>
   );
   const waveModels = waves?.lines.map((l) => waveModelName(l.id)).join(", ");
@@ -3054,7 +3173,7 @@ function Graph({
         </WeekHead>
         {windTabs}
         <div className={s.gbox()} ref={gbox}>
-          {dayHeads("wind")}
+          {head("wind")}
           <BandNames
             height={GH}
             folded={folded}
@@ -3402,7 +3521,7 @@ function Graph({
           </WeekHead>
           {waveTabs}
           <div className={s.gbox()} ref={waveBox}>
-            {dayHeads("waves")}
+            {head("waves")}
             <BandNames
               height={waveStack.height}
               folded={folded}
@@ -3671,6 +3790,8 @@ const RAIL = 24;
  * run under it and start this far in, clear of it.
  */
 const NAMES_NARROW = 36;
+/** What the hour and its unit take of the days' row on a phone. */
+const HEAD_HOUR = 104;
 /** How far the hours move one way before the names fold or come back. */
 const FOLD_AFTER = 4;
 /** A day has to show this many pixels to count as in view, on the strip. */

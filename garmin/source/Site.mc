@@ -58,7 +58,7 @@ class Sender {
             return;
         }
         if (Site.secret() == null) {
-            say("Link to send your ride");
+            say("Link to send it");
             return;
         }
         _tries = rides[0][1] * 3;
@@ -113,7 +113,7 @@ class Sender {
         if (code == 401) {
             // Its rider unlinked it on the site.
             Application.Storage.deleteValue("secret");
-            say("Link to send your ride");
+            say("Link to send it");
         } else if (code == 400) {
             // The site will never take it. Garmin Connect has it all the same.
             var ride = Rides.waiting()[0];

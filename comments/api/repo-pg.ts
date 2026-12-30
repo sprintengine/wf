@@ -93,5 +93,10 @@ export function pgCommentsRepo(
         order by n desc, c.spot_id`;
       return rows.map((r) => ({ spotId: r.spot_id, count: r.n }));
     },
+    async forgetMember(userId) {
+      await sql`
+        update spot_comments set body = ''
+        where author_id = ${userId} and status = 'removed'`;
+    },
   };
 }

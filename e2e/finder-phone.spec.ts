@@ -83,15 +83,16 @@ test("the map opens first, then the list, which has no dock", async ({
   await expect(switchTo(page, "List")).toBeVisible();
   await expect(switchTo(page, "Map")).toHaveCount(0);
   await expect(page.locator(".maplibregl-canvas")).toBeVisible();
-  // The dock is one row a control's height, the strip of hours with the
-  // hour in words on its playhead. Over its right end stand the map's own
-  // locate button and, under it, the field that is on as one round button,
-  // Wind's at first. No play, no day arrows (the list's head steps the
-  // days), and no zoom buttons. The legend stands over the row for a moment
-  // as the map opens, and goes.
-  const hours = foot(page).locator("[data-time-strip]");
+  // The dock is the day with its steps, the list's head being off the
+  // screen, and under it the day's hours with the hour on the thumb. Over
+  // its right end stand the map's own locate button and, under it, the field
+  // that is on as one round button, Wind's at first. No play and no zoom
+  // buttons. The legend stands over the dock for a moment as the map opens,
+  // and goes.
+  const hours = foot(page).locator("[data-day-scrub]");
   await expect(hours).toBeVisible();
-  await expect(hours.getByRole("button")).toHaveCount(0);
+  await expect(hours).toContainText("Today");
+  await expect(hours.getByRole("button")).toHaveCount(2);
   await expect(foot(page).getByRole("button", { name: /^Play/ })).toHaveCount(
     0,
   );
@@ -101,22 +102,24 @@ test("the map opens first, then the list, which has no dock", async ({
   });
   await expect(foot(page).locator("[data-map-field]")).toHaveCount(0);
   const dockBox = (await foot(page).locator(".map-dock").boundingBox())!;
-  expect(dockBox.height).toBeLessThanOrEqual(48);
+  expect(dockBox.x).toBe(0);
+  expect(dockBox.width).toBe(390);
+  expect(dockBox.height).toBeLessThanOrEqual(112);
   const foldBox = (await fold.boundingBox())!;
   const trackBox = (await foot(page)
     .locator("[data-hour-track]")
     .boundingBox())!;
-  // The round button is over the row's right end, and the hours have the
-  // whole row.
+  // The round button is over the dock's right end, and the hours have its
+  // width.
   expect(foldBox.y + foldBox.height).toBeLessThanOrEqual(dockBox.y);
   expect(
-    Math.abs(foldBox.x + foldBox.width - (dockBox.x + dockBox.width)),
+    Math.abs(foldBox.x + foldBox.width - (dockBox.x + dockBox.width - 12)),
   ).toBeLessThanOrEqual(2);
   const locateBox = (await foot(page)
     .getByRole("button", { name: "Use my location" })
     .boundingBox())!;
   expect(locateBox.y + locateBox.height).toBeLessThanOrEqual(foldBox.y);
-  expect(trackBox.width).toBeGreaterThanOrEqual(dockBox.width - 24);
+  expect(trackBox.width).toBeGreaterThanOrEqual(dockBox.width - 32);
   expect(trackBox.height).toBeGreaterThanOrEqual(44);
   await expect(page.locator(".map-legend")).toHaveCount(0, { timeout: 8000 });
   // Pressed, the button opens the four chips in its place, one above the
@@ -179,7 +182,7 @@ test("the map opens first, then the list, which has no dock", async ({
     timeout: 30000,
   });
   await expect(page.locator("[data-finder-heart]")).toBeVisible();
-  await expect(foot(page).locator("[data-time-strip]")).toHaveCount(0);
+  await expect(foot(page).locator("[data-day-scrub]")).toHaveCount(0);
   await expect(foot(page).locator("[data-map-field]")).toHaveCount(0);
   // The day by its name alone, whole.
   await page.getByRole("button", { name: "Next day" }).tap();
@@ -271,9 +274,11 @@ test("after dark the map opens on the hour now, not on tomorrow", async ({
 }) => {
   // The suite's own clock: 22:00 Irish summer time, after last light.
   await page.goto("/");
-  await expect(page.locator("[data-hour-when]")).toHaveText(/^Today \d\d:00$/, {
-    timeout: 30000,
-  });
+  await expect(page.locator("[data-hour-track]")).toHaveAttribute(
+    "aria-valuetext",
+    /^Today \d\d:00$/,
+    { timeout: 30000 },
+  );
 });
 
 test("a spot opened from the map's peek has no pills of the map over it", async ({
@@ -337,7 +342,7 @@ test("a pill tapped turns light and opens its card; tapped again it opens its sp
   );
   await expect(card.locator("[data-block]").first()).toBeVisible();
   await expect(card.locator('[data-card-reading="weather"]')).toBeVisible();
-  // Over the strip of hours and on the screen, its pill clear of it, and the
+  // Over the hours and on the screen, its pill clear of it, and the
   // map's round buttons over it.
   await expect
     .poll(async () => {

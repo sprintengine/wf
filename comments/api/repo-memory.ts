@@ -2,10 +2,15 @@
 import type { MemoryUsersRepo } from "../../site/api/repo-memory.js";
 import type { CommentRow, CommentsRepo, NewComment } from "./repo.js";
 
+/** With a look at the stored words, a removed comment's too, for tests. */
+export interface MemoryCommentsRepo extends CommentsRepo {
+  peek(id: string): string | null;
+}
+
 export function memoryCommentsRepo(
   users: Pick<MemoryUsersRepo, "peek">,
   now: () => Date = () => new Date(),
-): CommentsRepo {
+): MemoryCommentsRepo {
   interface Kept extends NewComment {
     createdAt: Date;
     order: number;
@@ -30,6 +35,7 @@ export function memoryCommentsRepo(
   };
 
   return {
+    peek: (id) => kept.get(id)?.body ?? null,
     async list(spotId, { before, limit }) {
       const from = before === null ? Infinity : (kept.get(before)?.order ?? 0);
       return visible()
@@ -76,6 +82,10 @@ export function memoryCommentsRepo(
       return [...counts]
         .map(([spotId, count]) => ({ spotId, count }))
         .sort((a, b) => b.count - a.count || a.spotId.localeCompare(b.spotId));
+    },
+    async forgetMember(userId) {
+      for (const c of kept.values())
+        if (c.authorId === userId && c.removed) c.body = "";
     },
   };
 }

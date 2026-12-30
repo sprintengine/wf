@@ -59,6 +59,20 @@ rounded-surface`). A hairline (`border-line`) divides rows, and only
    An error says what the rider can do, and its technical cause goes to the
    console.
 
+## Force 5
+
+Force 5 is the name of our wind and wave model, the forecast a rider starts
+on: HARMONIE, then ECMWF, and for the waves the most detailed model for each
+day. The site itself is still wingfoil.ie.
+
+- In a sentence, introduce it once: "Force 5, our wind and wave model". In a
+  picker it is "Force 5", in the place HARMONIE had. Blend is another choice,
+  not Force 5.
+- Say what it is built from. It never replaces the weather services' names or
+  their credits, and it is not said to be more accurate than they are.
+- Force 5 is also a wind strength (17 to 21 knots). Never put the name where
+  a wind reading goes, or beside one without the word "model".
+
 ## Two themes
 
 **Dark is the default**; white (light) is the other. The rider picks Light,

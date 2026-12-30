@@ -43,14 +43,6 @@
   opacity: 0;
   scale: 0.45;
 }
-/* A label is a marker of MapLibre's, which writes its place and its opacity
-   on it: it only fades. */
-.county.has-stack {
-  transition: opacity 0.14s;
-}
-.county.has-stack.is-away {
-  opacity: 0 !important;
-}
 
 .stack-circle {
   position: absolute;
@@ -277,10 +269,6 @@
   height: 15px;
   stroke-width: 1.7;
 }
-.stack-row > .stack-circle .county-moon {
-  fill: currentColor;
-  stroke: none;
-}
 .stack-words {
   min-width: 0;
   overflow-wrap: anywhere;
@@ -311,8 +299,7 @@
 @media (prefers-reduced-motion: reduce) {
   .stack,
   .stack *,
-  .lt.has-stack > *,
-  .county.has-stack {
+  .lt.has-stack > * {
     transition: none !important;
     animation: none !important;
   }

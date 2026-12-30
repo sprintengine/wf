@@ -59,7 +59,12 @@ describe("cutEnds", () => {
       ...p,
       time: START + i * 1000,
     }));
-    const kept = cutEnds(sessionOf(back)!.runs, 200, newBlur());
+    // Centred: off to one side, the circle can also clip a reach out on the bay.
+    const centred = { off: 0, turn: 0 };
+    const kept = cutEnds(sessionOf(back)!.runs, 200, {
+      start: centred,
+      end: centred,
+    });
     expect(kept).toHaveLength(2);
   });
 });

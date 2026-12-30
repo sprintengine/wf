@@ -1,7 +1,6 @@
 import { Minus, Plus } from "lucide-react";
 import { Button } from "../ui/Button";
 import { Dialog } from "../ui/Dialog";
-import { Heading } from "../ui/Heading";
 import { SettingChoice, SettingRow, SettingRows } from "../ui/SettingRows";
 import { Switch } from "../ui/Switch";
 import {
@@ -45,8 +44,7 @@ const SATELLITE_NAMES: Record<SatelliteOption, string> = {
  * the satellite photo under the chart, the wind model the chart draws
  * (force5/src/chartModel.ts: the chart's own, never the stars'), the wave
  * model while the Waves colour the map, and a step of zoom out or in, for a
- * finger that cannot pinch. Each row names itself; the one heading is over
- * what riders put on the map themselves, "Show on the map".
+ * finger that cannot pinch. Each row names itself.
  *
  * The map stays in sight behind it, unblurred, so what a choice does is
  * seen as it is made (map.css `.layers-sheet`).
@@ -60,10 +58,10 @@ export default function LayersSheet({
   model,
   onModel,
   starsModel,
+  starsChoice,
   waveModel,
   onWaveModel,
   switches,
-  shown = [],
   satellite,
   onSatellite,
   onZoom,
@@ -79,13 +77,13 @@ export default function LayersSheet({
   onModel: (model: ChartModel) => void;
   /** The rider's own model, which rates the stars, by name. */
   starsModel: string;
+  /** What the rider picked for their stars, as Settings names it: "Force 5". */
+  starsChoice: string;
   /** The wave model the chart's Waves field draws. */
   waveModel: ChartWaveModel;
   onWaveModel: (model: ChartWaveModel) => void;
   /** The layers, a switch each (src/layerGroups.tsx). */
   switches: readonly LayerSwitch[];
-  /** What riders put on the map, each to show or not. */
-  shown?: readonly LayerSwitch[];
   /** The satellite image under the chart: off, or which tide's. */
   satellite: SatelliteOption;
   onSatellite: (option: SatelliteOption) => void;
@@ -144,7 +142,7 @@ export default function LayersSheet({
             note={
               CHART_MODEL_NAMES[model] === starsModel
                 ? null
-                : `Your stars use ${starsModel}. You can change that in Settings.`
+                : `Your stars use ${starsChoice}. You can change that in Settings.`
             }
             noteProps={{ "data-layer-note": "model" }}
             data-layers-row="model"
@@ -190,14 +188,6 @@ export default function LayersSheet({
             </div>
           </SettingRow>
         </SettingRows>
-        {shown.length > 0 && (
-          <section className="ls-shown" aria-labelledby="ls-shown">
-            <Heading level="card" id="ls-shown">
-              Show on the map
-            </Heading>
-            <SettingRows>{shown.map(switchRow)}</SettingRows>
-          </section>
-        )}
       </div>
     </Dialog>
   );

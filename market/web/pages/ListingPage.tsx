@@ -110,18 +110,19 @@ export const listingStyles = tv({
     stack: "flex min-w-0 flex-col gap-4",
     tight: "flex min-w-0 flex-col gap-1",
     tagRow: "flex flex-wrap items-center gap-x-2 gap-y-1",
-    actions: "flex items-center gap-2",
+    actions: "flex flex-wrap items-center gap-2",
     // Its flag on the column's edge, its target reaching out past it.
     report: "-ml-3",
     // What cannot be undone stands apart from what can.
     last: "ml-auto",
     /*
-     * The action takes whatever the row has left after the controls beside it,
-     * and on a phone that is less than its words: they wrap onto a second line
-     * inside the same height, at the tighter leading that lets two fit, rather
-     * than pushing the share button out past the edge of the panel.
+     * The action takes whatever the row has left after the controls beside it.
+     * Where that is less than its words, on the smallest phones, the controls
+     * go below it: its words are never in two halves.
      */
-    fill: "min-w-0 grow shrink text-center leading-tight whitespace-normal",
+    fill: "grow text-center",
+    // Save and Share, which go below it together.
+    beside: "flex items-center gap-2",
     formActions: "flex flex-wrap items-center gap-x-3 gap-y-2",
     // The ways to reach the seller, once asked for: under a hairline in the card.
     contact: "grid gap-3 border-0 border-t border-line pt-4",
@@ -604,21 +605,21 @@ export function Aside({
               disabled={contactBusy || auth.provider === "none"}
               onClick={reveal}
             >
-              {/* Short enough to stay on one line beside Save and Share on a
-                  phone: the view's one filled action, never in two halves. */}
               {contactBusy
                 ? "Fetching…"
                 : auth.signedIn
                   ? "Contact seller"
                   : "Sign in to contact"}
             </Button>
-            <SaveButton
-              saved={Boolean(listing.saved)}
-              busy={saveBusy}
-              disabled={auth.provider === "none"}
-              onToggle={toggleSave}
-            />
-            {shareButton}
+            <div className={styles.beside()}>
+              <SaveButton
+                saved={Boolean(listing.saved)}
+                busy={saveBusy}
+                disabled={auth.provider === "none"}
+                onToggle={toggleSave}
+              />
+              {shareButton}
+            </div>
           </div>
         )}
         {contact && !listing.isOwner && (

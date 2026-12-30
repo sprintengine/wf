@@ -529,15 +529,18 @@ describe("S1: the listing's two columns, and the panel that stays in view", () =
     expect(listingStyles().aside().split(" ")).toContain("rail:top-6");
   });
 
-  it("lets the action's words wrap before the row runs past the panel", () => {
+  it("drops Save and Share below the action before the row runs past the panel", () => {
+    const styles = listingStyles();
+    expect(styles.actions().split(" ")).toContain("flex-wrap");
+    // The action keeps its words on one line and is never squeezed under them.
     const fill = buttonStyles({
       variant: "primary",
       size: "lg",
-      className: listingStyles().fill(),
+      className: styles.fill(),
     }).split(" ");
-    for (const name of ["min-w-0", "whitespace-normal", "leading-tight"])
-      expect(fill, name).toContain(name);
-    expect(fill).not.toContain("whitespace-nowrap");
+    expect(fill).toContain("grow");
+    for (const name of ["min-w-0", "whitespace-normal"])
+      expect(fill, name).not.toContain(name);
   });
 
   /*

@@ -189,6 +189,7 @@ import { WAVE_SOURCE_PREFERENCE } from "../force5/src/waves";
 import { runLabel } from "../force5/src/revalidate";
 import {
   BLEND_MODEL,
+  choiceName,
   chosenModel,
   leadText,
   mapModelOf,
@@ -3842,6 +3843,7 @@ export default function App() {
           starsModel={
             MODELS.find((m) => m.id === riderModel)?.name ?? riderModel
           }
+          starsChoice={choiceName(chosenModel(rider.starsFrom))}
           waveModel={prefs.chartWaveModel}
           onWaveModel={chooseChartWaveModel}
           switches={layerSwitches({

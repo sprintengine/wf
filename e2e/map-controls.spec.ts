@@ -77,7 +77,7 @@ test("the chart's controls: the search at the top left, Layers and the menu at t
     /^Satellite photo/,
     /^Wind model/,
     "Zoom",
-    /^Sessions/,
+    /^Activities/,
     "Events",
     "Lost and found",
   ]);

@@ -183,7 +183,7 @@ test("Layers is a sheet of the map's colours, the chart's models and its layers,
     /^Satellite photo/,
     /^Wind model/,
     "Zoom",
-    /^Sessions/,
+    /^Activities/,
     /^Events/,
     /^Lost and found/,
   ];

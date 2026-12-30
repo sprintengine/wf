@@ -1,10 +1,7 @@
-/** An event in the words and the circle it has on the map (src/MapEvents.tsx). */
+/** The circle an event has on the map (src/MapEvents.tsx). */
 import type { ItemFace } from "../force5/src/mapItems";
-import {
-  EVENT_KIND_NAMES,
-  type EventKind,
-  type MapEvent,
-} from "../events/shared/types";
+import type { EventKind, MapEvent } from "../events/shared/types";
+import { faceColours } from "../ui/Avatar";
 
 /** What stands for an event with neither a picture nor a name behind it. */
 const ICONS: Record<EventKind, readonly string[]> = {
@@ -43,16 +40,10 @@ export function eventFace({
 }: Pick<MapEvent, "photoUrl" | "by" | "kind">): ItemFace {
   if (photoUrl) return { picture: photoUrl };
   const letters = by && shortName(by);
-  return letters ? { letters } : { icon: ICONS[kind] };
+  return letters
+    ? { letters, ...faceColours(by) }
+    : { icon: ICONS[kind], ...faceColours(kind) };
 }
-
-/** "Beach clean, 10:00 to 12:00". */
-export const eventLine = ({
-  kind,
-  from,
-  to,
-}: Pick<MapEvent, "kind" | "from" | "to">) =>
-  `${kind === "other" ? "" : `${EVENT_KIND_NAMES[kind]}, `}${from} to ${to}`;
 
 /** A clock time some hours on, and no later than the last minute of the day. */
 export function hoursOn(time: string, hours: number): string {

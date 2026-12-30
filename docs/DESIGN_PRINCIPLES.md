@@ -2513,6 +2513,11 @@ map the same way.
   new page". The row that comes out of the spot is all the map says of an event,
   a shared session or something lost or found. Pressed, its page opens, and the
   way back is the same place on the map. A link shared to one is that page.
+- **Two lines a row, and no third.** "There's only supposed to be two lines",
+  "just put the time it starts. If you want more information you can click on
+  it". An event's row is its name and its start, beside a round avatar: its
+  picture, else its brand's name or its kind's mark on one of the avatars' four
+  colours. A name too long for the row fades at its end, on a phone as well.
 - **Its photos are on its page.** Whoever is going, and its organiser, can add
   ten each, at the end of the squares. One pressed opens large, to swipe
   through. Whoever added a photo, or the organiser, can remove it. Once the day

@@ -4,7 +4,7 @@ import { mapItems, onMapItems, setMapItems, type MapItem } from "./mapItems";
 const item = (id: string): MapItem => ({
   id,
   place: { spotId: "bray" },
-  face: { letters: "A" },
+  face: { letters: "A", background: "#fff", ink: "#000" },
   title: id,
   detail: "",
   onPress: () => {},

@@ -43,11 +43,16 @@ function toneOf(name: string): Tone {
   return TONES[sum % TONES.length];
 }
 
+/** The colours `Avatar` has for a name, for a circle that cannot be one. */
+export const faceColours = (name: string) => ({
+  background: `var(--color-face-${toneOf(name)})`,
+  ink: "var(--color-face-ink)",
+});
+
 /** What `Avatar` draws for a name without a photo, for where it cannot be drawn. */
 export const letterFace = (name: string) => ({
   letters: initial(name),
-  background: `var(--color-face-${toneOf(name)})`,
-  ink: "var(--color-face-ink)",
+  ...faceColours(name),
 });
 
 export type AvatarProps = Omit<VariantProps<typeof avatarStyles>, "tone"> & {

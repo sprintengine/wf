@@ -18,8 +18,9 @@ const CROWD = 20;
 /** From the bullseye's middle to where the line starts, and to the rows. */
 export const LINE_FROM = 7;
 export const ROWS_FROM = 37;
-/** The widest a row is, and the least it is worth opening to a side for. */
-const ROW_WIDE = 215;
+/** The widest a row is, and the room worth opening to the right for. */
+const ROW_WIDE = 260;
+const ROW_ROOM = 215;
 /** Kept clear at the map's edge. */
 const EDGE = 8;
 /** The roundest the line's corners are. */
@@ -97,7 +98,7 @@ export function circles(
 export function opening(x: number, room: Box): { side: 1 | -1; wide: number } {
   const right = room.r - x - ROWS_FROM - EDGE;
   const left = x - room.l - ROWS_FROM - EDGE;
-  const side = right >= ROW_WIDE || right >= left ? 1 : -1;
+  const side = right >= ROW_ROOM || right >= left ? 1 : -1;
   return { side, wide: Math.min(ROW_WIDE, side > 0 ? right : left) };
 }
 

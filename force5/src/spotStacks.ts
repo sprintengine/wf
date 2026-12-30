@@ -128,12 +128,46 @@ function circleOf(face: ItemFace, live = false): HTMLElement {
     img.addEventListener("error", () => img.remove());
     img.src = face.picture;
     el.append(img);
-  } else if ("letters" in face) {
-    el.append(tag("b", "", face.letters));
-    if (face.background) el.style.background = face.background;
-    if (face.ink) el.style.color = face.ink;
-  } else el.append(strokes("0 0 24 24", face.icon));
+    return el;
+  }
+  el.append(
+    "letters" in face
+      ? tag("b", "", face.letters)
+      : strokes("0 0 24 24", face.icon),
+  );
+  el.style.background = face.background;
+  el.style.color = face.ink;
   return el;
+}
+
+/** A row's two lines, and never a third: a long one fades at its end. */
+function wordsOf(title: string, detail: string): HTMLElement {
+  const words = tag("span", "stack-words");
+  words.append(tag("span", "", title));
+  if (detail) words.append(tag("small", "", detail));
+  return words;
+}
+
+/** The forecast's circle in the colour its pill has now. */
+function paintWind(face: HTMLElement, mark: HTMLElement): void {
+  const pill = mark.querySelector<HTMLElement>(".lt-pill");
+  const paint = pill && {
+    fill: getComputedStyle(pill).backgroundColor,
+    ink: getComputedStyle(pill).color,
+  };
+  // A wind off the shore keeps its red arrow, on the dark it is drawn on.
+  const off = mark.matches(".off, .xoff");
+  const none =
+    !paint ||
+    !mark.matches(".lt-tint:not(.s0, .dark, .pending), .lt-wave, .sel");
+  face.style.background = off
+    ? "var(--map-pill)"
+    : none
+      ? "var(--map-pill-none)"
+      : paint.fill;
+  face.style.color = off
+    ? "var(--map-pill-off)"
+    : (!none && paint.ink) || "var(--map-pill-ink)";
 }
 
 const placeKey = (item: PlacedItem) =>
@@ -169,6 +203,12 @@ export function createSpotStacks(
   const show = () => {
     for (const { place, root, press } of stacks) {
       const open = isOpen(place.key);
+      // The pill may have been on its way from one colour to the next when the
+      // list was laid out.
+      if (open && place.mark && !root.classList.contains("is-open")) {
+        const wind = root.querySelector<HTMLElement>(".is-wind");
+        if (wind) paintWind(wind, place.mark.el);
+      }
       root.classList.toggle("is-open", open);
       press.setAttribute("aria-expanded", String(open));
       place.mark?.el.classList.toggle("is-away", open);
@@ -257,37 +297,17 @@ export function createSpotStacks(
     row.dataset.row = "forecast";
     const face = tag("span", "stack-circle is-wind");
     face.setAttribute("aria-hidden", "true");
-    const pill = mark.el.querySelector<HTMLElement>(".lt-pill");
-    const paint = pill && {
-      fill: getComputedStyle(pill).backgroundColor,
-      ink: getComputedStyle(pill).color,
-    };
-    // A wind off the shore keeps its red arrow, on the dark it is drawn on.
-    const off = mark.el.matches(".off, .xoff");
-    const none =
-      !paint ||
-      !mark.el.matches(".lt-tint:not(.s0, .dark, .pending), .lt-wave, .sel");
-    face.style.background = off
-      ? "var(--map-pill)"
-      : none
-        ? "var(--map-pill-none)"
-        : paint.fill;
-    face.style.color = off
-      ? "var(--map-pill-off)"
-      : (!none && paint.ink) || "var(--map-pill-ink)";
+    paintWind(face, mark.el);
     if (said.arrow !== null)
       face.append(
         strokes("-6 -6 12 12", [PILL_ARROW], Math.round(said.arrow) % 360),
       );
-    const words = tag(
-      "span",
-      "stack-words",
+    const words = wordsOf(
       `${said.figure}${said.unit ? ` ${said.unit}` : ""}`,
+      view.hour ? `${spot.name}, ${view.hour}` : spot.name,
     );
-    if (said.sup) words.append(" ", tag("sup", "", said.sup));
-    words.append(
-      tag("small", "", view.hour ? `${spot.name}, ${view.hour}` : spot.name),
-    );
+    if (said.sup)
+      words.firstElementChild!.append(" ", tag("sup", "", said.sup));
     row.append(face, words);
     row.addEventListener("click", () => {
       close();
@@ -300,9 +320,10 @@ export function createSpotStacks(
     const row = tag("button", "stack-row");
     row.type = "button";
     row.dataset.row = `${item.source}:${item.id}`;
-    const words = tag("span", "stack-words", item.title);
-    if (item.detail) words.append(tag("small", "", item.detail));
-    row.append(circleOf(item.face, item.live), words);
+    row.append(
+      circleOf(item.face, item.live),
+      wordsOf(item.title, item.detail),
+    );
     row.addEventListener("click", () => {
       close();
       pressItem(item);
@@ -407,6 +428,8 @@ export function createSpotStacks(
     root.append(eye, lines, press, list);
     layer.append(root);
 
+    for (const line of list.querySelectorAll(".stack-words > *"))
+      line.classList.toggle("is-long", line.scrollWidth > line.clientWidth);
     // With the rows' heights known: the list's place, and the line to each.
     list.style.top = `${listTop(y, list.offsetHeight, room)}px`;
     rows.forEach((row, i) => {

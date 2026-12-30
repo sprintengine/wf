@@ -23,10 +23,10 @@ export type ItemPlace =
 /** What the item's circle holds. */
 export type ItemFace =
   | { picture: string }
-  /** A letter or a short word, on `background` where it has one (any CSS colour). */
-  | { letters: string; background?: string; ink?: string }
-  /** Strokes in a 24-unit box, as the site's icons are drawn. */
-  | { icon: readonly string[] };
+  /** A letter or a short word, or strokes in a 24-unit box as the site's icons
+      are drawn, on `background` (any CSS colour). */
+  | { letters: string; background: string; ink: string }
+  | { icon: readonly string[]; background: string; ink: string };
 
 export interface MapItem {
   /** Its own among its source's. */
@@ -35,7 +35,7 @@ export interface MapItem {
   face: ItemFace;
   /** The row's first line. */
   title: string;
-  /** Its second, quieter: a time, a figure or two. */
+  /** Its second, quieter, and its last: a time, a figure or two. */
   detail: string;
   /** On now: a pink ring that glows slowly. */
   live?: boolean;

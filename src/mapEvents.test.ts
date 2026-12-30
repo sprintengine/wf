@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { eventDay } from "../events/shared/words";
-import { eventFace, eventLine, hoursOn, shortName } from "./mapEvents";
+import { eventFace, hoursOn, shortName } from "./mapEvents";
 
 describe("an event's circle", () => {
   it("is its picture, else its brand's name, else its kind's mark", () => {
@@ -8,7 +8,9 @@ describe("an event's circle", () => {
     expect(eventFace({ ...none, photoUrl: "/a.jpg", by: "Halo" })).toEqual({
       picture: "/a.jpg",
     });
-    expect(eventFace({ ...none, by: "Halo" })).toEqual({ letters: "Halo" });
+    expect(eventFace({ ...none, by: "Halo" })).toMatchObject({
+      letters: "Halo",
+    });
     expect(eventFace(none)).toHaveProperty("icon");
     // Nothing in it to stand for it.
     expect(eventFace({ ...none, by: "?!" })).toHaveProperty("icon");
@@ -24,12 +26,7 @@ describe("an event's circle", () => {
 });
 
 describe("an event in words", () => {
-  it("says its kind, its hours and its day", () => {
-    const at = { from: "10:00", to: "12:00" };
-    expect(eventLine({ kind: "cleanup", ...at })).toBe(
-      "Beach clean, 10:00 to 12:00",
-    );
-    expect(eventLine({ kind: "other", ...at })).toBe("10:00 to 12:00");
+  it("says its day", () => {
     expect(eventDay("2026-06-13", "2026-06-10")).toBe("Sat 13 June");
     expect(eventDay("2027-01-02", "2026-12-30")).toBe("Sat 2 January 2027");
   });

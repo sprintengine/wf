@@ -58,6 +58,7 @@ DESCRIPTIONS = {
     "currents": "NE Atlantic ROMS surface currents (Marine Institute)",
     "tides": "Tide predictions (Marine Institute; Northern Ireland harmonic)",
     "sea-temperature": "Sea temperature observations",
+    "shelf-temperature": "North-West Shelf sea temperature (Met Office)",
     "blend": "Every spot's wind blend, for the map's stars",
     "wave-blend": "Every spot's wave blend, across the wave models",
     "wind-obs": "Wind observations (Met Éireann stations, Marine Institute buoys)",
@@ -111,7 +112,7 @@ RESOURCES = {
     "ecmwf-ens": ENSEMBLE, "harmonie-eps": ENSEMBLE, "gefs": ENSEMBLE,
     "tides": FEED, "sea-temperature": FEED, "blend": FEED, "wave-blend": FEED, "wind-obs": FEED,
     "warnings": FEED, "water-quality": FEED,
-    "mi-swan": FEED, "currents": FEED,
+    "mi-swan": FEED, "currents": FEED, "shelf-temperature": FEED,
     # The archive decodes a new run's frames one at a time into Python lists, and
     # verification holds sixteen days of archived runs while it scores a day.
     "forecast-archive": {**FEED, "disk": "4Gb"},
@@ -136,6 +137,8 @@ MEASURED_PEAK_MB = {
     "water-quality": 155, "ibi-wave": 290, "met-office-wave": 390,
     # A live 55-frame run on Linux on 30 December 2026: 483 MB for the adapter.
     "ukv": 555,
+    # A live run for 346 British places on the same day: 100 MB for the adapter.
+    "shelf-temperature": 172,
     # Not yet measured in the image: the worker's 72 MB and the 148 MB peak of the
     # bundled force5/blend/waves.ts over a full-size synthetic run (GFS-Wave's ten
     # days and SWAN's six at every riding place), measured natively on 4 November 2026.

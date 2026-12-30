@@ -189,15 +189,17 @@ class ShippedScheduleTest(unittest.TestCase):
                                       "harmonie-eps", "ecmwf-ens", "aifs", "gfs", "gefs", "arpege",
                                       "arome", "gfs-wave", "gfs-weather", "mi-swan", "ibi-wave",
                                       "met-office-wave", "currents", "ecmwf-wave", "tides",
-                                      "sea-temperature", "blend", "blend-after-harmonie", "wind-obs",
-                                      "warnings", "water-quality", "forecast-archive",
-                                      "verify", "prune"])
+                                      "sea-temperature", "shelf-temperature", "blend",
+                                      "blend-after-harmonie", "wind-obs", "warnings",
+                                      "water-quality", "forecast-archive", "verify", "prune"])
         # The lagged HARMONIE ensemble ships disabled: it is heavy on Met Éireann's
         # bandwidth for a thin spread, so an operator enables it knowingly. The
         # other five were retired on 10 October 2026 (ECMWF waves, retired with
-        # them, came back on 4 November). UKV waits for the British site.
+        # them, came back on 4 November). UKV and the shelf temperature wait for the
+        # British site.
         self.assertEqual([job["id"] for job in jobs if not job["enabled"]],
-                         ["ukv", "harmonie-eps", "ecmwf-ens", "aifs", "gefs", "arpege", "arome"])
+                         ["ukv", "harmonie-eps", "ecmwf-ens", "aifs", "gefs", "arpege", "arome",
+                          "shelf-temperature"])
         for job in jobs:
             self.assertIsNotNone(scheduler.next_due(job, NOW), job["id"])
             for model in job["models"]:

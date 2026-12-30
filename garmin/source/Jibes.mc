@@ -15,7 +15,7 @@ class JibeCounter {
     private const HALF_TURN = 4;
     private const REACH = 10;
     private const TURN = 90;
-    private const FOILING = 6.0;
+    private const FOILING = 5.0;
     private const SPARSE = 8;
     private const ONE_WAY = 0.3;
     private const GAP = 30;

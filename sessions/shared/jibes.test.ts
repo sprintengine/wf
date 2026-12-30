@@ -68,6 +68,12 @@ describe("jibes", () => {
     expect(jibesIn([slow.points])).toBe(2);
   });
 
+  it("counts one ridden slowly, on the foil all the way", () => {
+    // 2.8 m/s is 5.4 knots.
+    const gentle = jibing(2).turn(200, 8, 2.8).reach(280);
+    expect(jibesIn([gentle.points])).toBe(3);
+  });
+
   it("counts them on the way down the coast", () => {
     const me = ride().reach(130).turn(100).reach(230).turn(-100).reach(130);
     expect(jibesIn([me.points])).toBe(2);

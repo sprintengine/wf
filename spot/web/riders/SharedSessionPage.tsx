@@ -4,7 +4,7 @@
  * and how fast. Pressed on the Spot Finder's map it opens over it, and the way
  * back is the map as it was (src/PagesOverMap.tsx).
  */
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Flag, Trash2 } from "lucide-react";
 import {
   Suspense,
   lazy,
@@ -48,7 +48,7 @@ const styles = tv({
   slots: {
     main: "grid w-full max-w-form content-start gap-6 pt-5 pb-12",
     line: "m-0 text-prose text-ink-2",
-    foot: "flex flex-wrap items-center gap-2 border-0 border-t border-line pt-4",
+    foot: "flex flex-wrap items-center gap-2 border-0 border-t border-line pt-4 *:first:-ml-3",
     quiet: "m-0 text-body text-ink-muted",
     error: "m-0 text-body text-warn",
   },
@@ -175,10 +175,12 @@ export default function SharedSessionPage() {
             <div className={s.foot()}>
               {session.mine || staff ? (
                 <Button
+                  variant="quiet"
                   size="sm"
                   disabled={busy}
                   onClick={() => setAsking(true)}
                 >
+                  <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />
                   {session.mine ? "Take it off the map" : "Delete"}
                 </Button>
               ) : (
@@ -195,6 +197,7 @@ export default function SharedSessionPage() {
                     )
                   }
                 >
+                  <Flag size={16} strokeWidth={1.75} aria-hidden="true" />
                   {reported ? "Reported" : "Report a problem"}
                 </Button>
               )}

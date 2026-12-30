@@ -327,11 +327,10 @@ function Accounts() {
         </P>
         <List>
           <li>
-            <Strong>How you sign in</Strong>: your email address, and your
-            password if you chose one. These are kept by Clerk, the company that
-            runs our sign-in, and other members do not see them. If you sign in
-            through another company, such as Google, it may give Clerk your name
-            and photo. We do not copy them, and nobody on the site sees them.
+            <Strong>How you sign in</Strong>: with a code sent to your email
+            address, so there is no password. Your email address, and your name
+            if you choose to give it, are kept by Clerk, the company that runs
+            our sign-in. Other members do not see them.
           </li>
           <li>
             <Strong>Your profile, which is public</Strong>: a nickname and a
@@ -346,13 +345,17 @@ function Accounts() {
         </List>
         <P>
           Clerk uses cookies to keep you signed in. They are needed for that,
-          and are not used to follow you around the web. [OWNER: once Clerk is
-          set up, confirm which ways of signing in are on, and how its terms
-          cover transfers outside the European Economic Area.]
+          and are not used to follow you around the web. Clerk is in the United
+          States, so what it keeps leaves the European Economic Area. It is
+          certified under the EU-U.S. Data Privacy Framework, which the European
+          Commission accepts as protecting personal data. Where that cannot be
+          used, its terms apply the Commission's standard contractual clauses
+          instead.
         </P>
         <P>
-          [OWNER: name the company that hosts the database, and the company that
-          stores members' photos, and say where each of them keeps the data.]
+          Everything else in your account is kept by Cloudflare, which also
+          hosts the site. The database and members' photos are both set to be
+          stored in the European Union.
         </P>
       </Section>
 
@@ -485,8 +488,9 @@ function Accounts() {
           people's conversations still make sense, but under the name "Former
           member". Delete any message you do not want to leave behind first. If
           something you wrote still says who you are after that, ask us and we
-          will remove it. [OWNER: say how long the database's backups are kept,
-          since a deleted account stays in them until they expire.]
+          will remove it. The database can be put back to how it was at any time
+          in the last 30 days, so what you delete stays in its backups for up to
+          30 days.
         </P>
       </Section>
     </>

@@ -49,6 +49,7 @@ export const newThreadStyles = tv({
     failed:
       "absolute inset-x-0 bottom-0 bg-warn-ground px-1 text-center text-caption text-warn",
     add: "h-18 w-24",
+    pill: "min-h-touch",
   },
   variants: {
     // Still on its way to storage.
@@ -604,8 +605,14 @@ export interface NewThreadPillProps {
  * phone's list, in the row beside Channels, so that it covers nothing.
  */
 export function NewThreadPill({ to }: NewThreadPillProps) {
+  const styles = newThreadStyles();
   return (
-    <Button {...routed(to)} variant="primary" size="sm" className="min-h-touch">
+    <Button
+      {...routed(to)}
+      variant="primary"
+      size="sm"
+      className={styles.pill()}
+    >
       <Plus size={16} strokeWidth={1.75} aria-hidden="true" />
       New thread
     </Button>

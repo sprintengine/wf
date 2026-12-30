@@ -78,6 +78,8 @@ test("the chart's controls: the search at the top left, Layers and the menu at t
     /^Wind model/,
     "Zoom",
     /^Sessions/,
+    "Events",
+    "Lost and found",
   ]);
   // What colours the map is the field, chosen above the layers, not a layer.
   for (const name of ["Coloured wind", "Tidal depth", "Rain"])

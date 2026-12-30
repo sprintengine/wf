@@ -873,7 +873,7 @@ test("Settings is the one place for how the forecast is shown: no display option
   const names = await page
     .locator("[data-chart-tools] button:visible")
     .evaluateAll((els) => els.map((el) => el.getAttribute("aria-label")));
-  expect(names).toEqual(["Search spots", "On the map", "Site menu"]);
+  expect(names).toEqual(["Search spots", "On the map", "Events", "Site menu"]);
   await expect(scrubBar(page).getByLabel("Display options")).toHaveCount(0);
   // From the keyboard: open, into it, and Escape hands focus back.
   await trigger.focus();

@@ -10,6 +10,8 @@ import { devVerifier } from "../../market/api/src/auth";
 import {
   COMMUNITY_LEDGER,
   COMMUNITY_MIGRATIONS_DIR,
+  LOST_FOUND_LEDGER,
+  LOST_FOUND_MIGRATIONS_DIR,
   migrate,
 } from "../../market/api/src/db";
 import { newId } from "../../market/api/src/ids";
@@ -17,6 +19,9 @@ import { memoryRepo } from "../../market/api/src/repo-memory";
 import { pgRepo } from "../../market/api/src/repo-pg";
 import { memoryRepo as memoryCommunityRepo } from "../../community/api/repo-memory";
 import { pgRepo as pgCommunityRepo } from "../../community/api/repo-pg";
+import type { LostFoundRepo } from "../../lostfound/api/repo";
+import { memoryLostFoundRepo } from "../../lostfound/api/repo-memory";
+import { pgLostFoundRepo } from "../../lostfound/api/repo-pg";
 import { devIdentity } from "./identity";
 import { memoryUsersRepo } from "./repo-memory";
 import { pgUsersRepo } from "./repo-pg";
@@ -27,6 +32,7 @@ import { pgRidersRepo } from "./riders-pg";
 interface Backend extends Pick<AppDeps, "repo" | "community"> {
   users: UsersRepo;
   riders: RidersRepo;
+  lostFound: LostFoundRepo;
 }
 
 const LISTING = {
@@ -54,6 +60,7 @@ function contract(name: string, make: () => Promise<Backend>) {
       let fail = removal === "fails once";
       const app = createApp({
         ...backend,
+        lostFound: { repo: backend.lostFound },
         people: {
           users: backend.users,
           identity: devIdentity(),
@@ -172,6 +179,19 @@ function contract(name: string, make: () => Promise<Backend>) {
         { body: "Plenty." },
       );
       expect(reply.status).toBe(201);
+      const foundKey = `lost-found/dev_aoife/${newId()}.jpg`;
+      await backend.lostFound.add({
+        id: newId(),
+        kind: "found",
+        item: "wing",
+        spotId: "keel",
+        from: "2026-10-18",
+        to: "2026-10-18",
+        hidden: true,
+        details: "Red, 5 m",
+        photoKey: foundKey,
+        authorId: "dev_aoife",
+      });
       const followers = async () =>
         (await call("GET", "/community/channels")).body.channels.find(
           (c: { slug: string }) => c.slug === "wings",
@@ -185,9 +205,10 @@ function contract(name: string, make: () => Promise<Backend>) {
       expect((await call("DELETE", "/me", "aoife")).status).toBe(204);
 
       expect(identities).toEqual(["dev_aoife"]);
-      expect(photos.sort()).toEqual([messageKey, listingKey].sort());
+      expect(photos.sort()).toEqual([messageKey, listingKey, foundKey].sort());
       expect(await members()).toBe(before - 1);
       expect(await followers()).toBe(0);
+      expect(await backend.lostFound.byAuthor("dev_aoife")).toEqual([]);
       expect((await call("GET", "/community/members/aoife-k")).status).toBe(
         404,
       );
@@ -290,6 +311,7 @@ contract("memory repos", async () => {
     riders: memoryRidersRepo(users),
     repo: memoryRepo(users),
     community: memoryCommunityRepo(users),
+    lostFound: memoryLostFoundRepo(users),
   };
 });
 
@@ -313,11 +335,13 @@ describe.skipIf(!url)("on Postgres", () => {
     await admin`create schema ${admin(schema)}`;
     await migrate(sql);
     await migrate(sql, COMMUNITY_MIGRATIONS_DIR, COMMUNITY_LEDGER);
+    await migrate(sql, LOST_FOUND_MIGRATIONS_DIR, LOST_FOUND_LEDGER);
     return {
       users: pgUsersRepo(sql),
       riders: pgRidersRepo(sql),
       repo: pgRepo(sql),
       community: pgCommunityRepo(sql),
+      lostFound: pgLostFoundRepo(sql),
     };
   });
 });

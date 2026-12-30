@@ -9,7 +9,11 @@
  */
 import type { ReactNode } from "react";
 import { SiteMenu } from "../../force5/src/SiteMenu";
-import { isStarsPath, spotHref } from "../../force5/src/siteNav";
+import {
+  isLostFoundPath,
+  isStarsPath,
+  spotHref,
+} from "../../force5/src/siteNav";
 import { SpotSearch, TopBar } from "../../ui";
 import { tv } from "../../ui/tv";
 
@@ -60,7 +64,13 @@ export function SpotFrame({
         view={{ to: "chart", href: back }}
         menu={
           <SiteMenu
-            current={isStarsPath(window.location.pathname) ? "stars" : null}
+            current={
+              isStarsPath(window.location.pathname)
+                ? "stars"
+                : isLostFoundPath(window.location.pathname)
+                  ? "lost-found"
+                  : null
+            }
           />
         }
       />

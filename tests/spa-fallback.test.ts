@@ -7,6 +7,7 @@ import {
   isAiPath,
   isCommunityPath,
   isOldFinderPath,
+  isLostFoundPath,
   isMarketPath,
   isSpotPath,
   isTrackPath,
@@ -46,6 +47,7 @@ describe("the SPA fallback", () => {
           isAiPath(path) ||
           isSpotPath(path) ||
           isTrackPath(path) ||
+          isLostFoundPath(path) ||
           isOldFinderPath(path),
         from,
       ).toBe(true);

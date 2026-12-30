@@ -450,3 +450,50 @@ test.describe("on a phone", () => {
     await expect(page.locator("[data-climate-sheltered]")).toBeVisible();
   });
 });
+
+test("each graph holds what every model says at the hour, and the page holds still as the hour moves", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 700 });
+  await withWaves(page);
+  await page.goto("/spot/brandon");
+  await expect(heading(page)).toBeVisible({ timeout: 30000 });
+  const wind = page.locator('[data-model-bar="wind"]');
+  const waves = page.locator('[data-model-bar="waves"]');
+  await expect(wind.locator("[data-model-reading]")).toHaveCount(5);
+  await expect(waves.locator("[data-model-reading]")).toHaveCount(5);
+  const graph = page.locator("[data-spot-graph]");
+  await graph.scrollIntoViewIfNeeded();
+  const box = (await graph.boundingBox())!;
+  const top = () =>
+    graph.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+  const still = await top();
+  const cardStars = page.locator("[data-card-waves] [data-wave-stars]");
+  const starred = new Set<boolean>();
+  for (let x = 10; x < box.width; x += 40) {
+    await page.mouse.move(box.x + x, box.y + 60);
+    starred.add((await cardStars.count()) > 0);
+    expect(await top()).toBeCloseTo(still, 0);
+  }
+  // Hours with the wave stars and hours without: the two that differed.
+  expect(starred.size).toBe(2);
+  // The one marked is the card's own figure.
+  const figure = await wind
+    .locator("[data-on] [data-model-figure]")
+    .textContent();
+  await expect(page.locator('[data-card-figure="wind"]')).toHaveText(
+    new RegExp(`^${figure}\\b`),
+  );
+  // Scrolled to the foot of the waves: theirs is held in view, at that hour.
+  await page.locator("[data-wave-graph]").evaluate((el) => {
+    const foot = el.getBoundingClientRect().bottom + window.scrollY;
+    window.scrollTo(0, foot - 330);
+  });
+  await expect(waves).toBeInViewport({ ratio: 1 });
+  await expect(wind).not.toBeInViewport();
+  const under = (await page.locator("[data-when-bar]").boundingBox())!;
+  expect((await waves.boundingBox())!.y).toBeCloseTo(
+    under.y + under.height,
+    -1,
+  );
+});

@@ -126,8 +126,8 @@ const TOUR: readonly {
   },
   {
     img: "phone-spot",
-    box: [22, 300, 316, 40],
-    y: 390,
+    box: [22, 312, 316, 40],
+    y: 402,
     text: "Fifteen days ahead, with the next good time found for you.",
   },
   {
@@ -138,7 +138,7 @@ const TOUR: readonly {
   },
   {
     img: "phone-models",
-    box: [10, 550, 370, 56],
+    box: [10, 556, 370, 56],
     y: 400,
     text: "Compare different forecasts for every spot.",
   },

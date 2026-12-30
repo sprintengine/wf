@@ -1035,7 +1035,7 @@
   display: block;
   flex: 1;
   width: 100%;
-  min-height: 210px;
+  aspect-ratio: 400 / 220;
   background: color-mix(
     in srgb,
     var(--color-landing-sea) 60%,
@@ -1068,7 +1068,7 @@
 .ld-activity dl {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px clamp(24px, 4vw, 52px);
+  gap: 12px clamp(14px, 4vw, 52px);
   margin: 0;
   padding: 18px clamp(20px, 2.6vw, 32px) 22px;
 }
@@ -1131,6 +1131,7 @@
     0 0 0 6px var(--ld-medal);
 }
 .ld-speed {
+  white-space: nowrap;
   font-size: var(--text-lead);
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -1167,6 +1168,18 @@
   --ld-medal: var(--color-medal-bronze);
   --ld-own: var(--color-face-2);
   --ld-high: 72px;
+}
+
+/* On the narrowest phones (320 px) the figures still have one line. */
+@media (max-width: 359px) {
+  .ld-podium {
+    gap: 6px;
+    padding-inline: 10px;
+  }
+  .ld-place.is-1 .ld-speed,
+  .ld-activity dd {
+    font-size: var(--text-lead);
+  }
 }
 
 /* How they move. Without it, each is drawn as it ends. */

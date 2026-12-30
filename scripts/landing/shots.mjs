@@ -8,6 +8,7 @@
 //   node scripts/landing/shots.mjs --base http://127.0.0.1:4173
 //   node scripts/landing/shots.mjs --only phone,tide   some of them: phone, laptop, tide, events
 //   node scripts/landing/shots.mjs --high 17 --low 11   the tide map's two hours, tomorrow: look up the tide first
+//   node scripts/landing/shots.mjs --hour 13           the hour of today that the pages are told it is
 //
 // From a working copy, with the live forecast on it:
 //
@@ -35,6 +36,7 @@ const BASE = arg("base", "https://wingfoil.ie");
 const DATA = "https://data.wingfoil.ie/";
 const HIGH = Number(arg("high", "17"));
 const LOW = Number(arg("low", "11"));
+const HOUR = Number(arg("hour", "13"));
 const ONLY = arg("only", "phone,laptop,tide").split(",");
 const OUT = join(
   dirname(fileURLToPath(import.meta.url)),
@@ -47,9 +49,25 @@ const PHONE = { width: 390, height: 694 };
 const LAPTOP = { width: 1440, height: 900 };
 
 const browser = await chromium.launch();
+/**
+ * Today at the hour asked for, in Ireland. The pages are told it is then, so
+ * that pictures taken in the evening are not all of a dark sea with no stars.
+ */
+function noonIsh() {
+  const now = new Date();
+  const irish = Number(
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Europe/Dublin",
+      hour: "2-digit",
+      hourCycle: "h23",
+    }).format(now),
+  );
+  return now.getTime() + (HOUR - irish) * 3600000;
+}
 /** A browser that has been to the site before, so that `/` is the Spot finder. */
 async function fresh(options) {
   const context = await browser.newContext(options);
+  await context.clock.install({ time: noonIsh() });
   await context.addInitScript(() =>
     localStorage.setItem("wingfoil.visited.v1", "1"),
   );

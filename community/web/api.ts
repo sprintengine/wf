@@ -182,6 +182,16 @@ export class CommunityApi {
     );
   }
 
+  /** How many things a member has for sale. The marketplace's own route. */
+  async forSaleBy(userId: string): Promise<number> {
+    const page = await request<{ stats: { activeCount: number } }>(
+      { ...this.settings, prefix: "/api/market" },
+      "GET",
+      `/sellers/${encodeURIComponent(userId)}`,
+    );
+    return page.stats.activeCount;
+  }
+
   // ---- the thread page ------------------------------------------------------
 
   /** The head, the opening post, and a page around the viewer's last read. */
@@ -233,6 +243,14 @@ export class CommunityApi {
       reason,
       ...(note.trim() ? { note: note.trim() } : {}),
     });
+  }
+  /** Staff only. A moment to come, or null to lift it. */
+  suspend(userId: string, until: string | null) {
+    return this.request<{ id: string; suspendedUntil: string | null }>(
+      "PUT",
+      `/users/${encodeURIComponent(userId)}/suspend`,
+      { until },
+    );
   }
   moderateThread(threadId: string, action: ThreadAction, reason?: string) {
     return this.request<unknown>(

@@ -8,6 +8,7 @@ describe("matchRoute", () => {
     ["/community/following", { page: "following" }],
     ["/community/mentions", { page: "mentions" }],
     ["/community/notifications", { page: "notifications" }],
+    ["/community/rules", { page: "rules" }],
     ["/community/c/wings", { page: "channel", slug: "wings" }],
     ["/community/t/abc123", { page: "thread", id: "abc123", slug: null }],
     [

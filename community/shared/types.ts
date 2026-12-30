@@ -118,6 +118,8 @@ export interface MemberProfile extends Member, Rides {
   joinedAt: string;
   /** How many messages of theirs can be read here, opening posts included. */
   messages: number;
+  /** Told to the site's team alone, and absent for everyone else. */
+  suspendedUntil?: string | null;
 }
 
 export interface Category {

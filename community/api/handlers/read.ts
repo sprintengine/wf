@@ -5,6 +5,7 @@
  */
 import {
   cursorOf,
+  isStaff,
   lookups,
   type CommunityDeps,
   type Router,
@@ -169,7 +170,8 @@ export function readRoutes(r: Router, deps: CommunityDeps) {
         : null;
     if (!user) fail(404, "not_found", "There is no such member.");
     const cursor = cursorOf(new URL(c.req.url).searchParams);
-    const [messages, threads, replied] = await Promise.all([
+    const viewerId = c.var.userId;
+    const [messages, threads, replied, staff] = await Promise.all([
       repo.countMessagesBy(user.id),
       repo.listThreads({ authorId: user.id, cursor }, c.var.userId),
       cursor
@@ -178,9 +180,13 @@ export function readRoutes(r: Router, deps: CommunityDeps) {
             { repliedBy: user.id, limit: REPLIED_SHOWN },
             c.var.userId,
           ),
+      viewerId ? isStaff(deps, viewerId) : false,
     ]);
     const view: MemberView = {
-      member: profileOf(user, messages),
+      member: {
+        ...profileOf(user, messages),
+        ...(staff ? { suspendedUntil: user.suspendedUntil } : {}),
+      },
       threads,
       replied: replied?.items ?? [],
     };

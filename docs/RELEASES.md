@@ -356,6 +356,39 @@ a promote moves the image tags only.
    (`force5/deploy/r2-cors.example.json`), or the staging smoke test fails on
    CORS exactly as a visitor would.
 
+### Switching on the community and the marketplace
+
+Both are built and off. They share one API, one database and one set of
+accounts, so all but the last step is done once for the two:
+
+1. **The API**: Postgres, the `wingfoil-market` image, Clerk and the photo
+   bucket, as [market/README.md](../market/README.md) sets them out, with
+   `FEATURE_COMMUNITY=1` or `FEATURE_MARKET=1` for each section wanted. A
+   promote moves the image's `:production` tag and does not restart the service.
+   The bucket key also needs the prefix `community/*`, beside `market/*`.
+2. **The team**: sign in on the site once, then set `role = 'staff'` on your row
+   of `users`, by hand. No screen grants it. Reports go to the staff bell, so do
+   this before anyone else is let in.
+3. **The site**: these repository *variables* (they end up in the public
+   JavaScript, so they are not secrets), read by the nightly's site build:
+
+   | Name | Example |
+   | --- | --- |
+   | `VITE_CLERK_PUBLISHABLE_KEY` | `pk_live_...` |
+   | `VITE_MARKET_API_URL` | `https://api.example.com` |
+   | `VITE_FEATURE_COMMUNITY` | `1` |
+   | `VITE_FEATURE_MARKET` | `1` |
+   | `VITE_FEATURE_COMMENTS` | `1`, for the comments on the spot pages |
+
+   A build with a section on and no key or address fails. The next nightly
+   carries the change, and it reaches riders by a release and a promote like any
+   other. To switch a section off, unset its variable and ship another, or unset
+   its `FEATURE_` on the API, which refuses it at once.
+
+Staging and production run the same build, so both use the one API. For staging
+to sign anyone in, its origin has to be in `MARKET_CORS_ORIGINS` and
+`CLERK_AUTHORIZED_PARTIES`, and allowed by Clerk.
+
 The workflows use GitHub-hosted runners only, including `ubuntu-24.04-arm` for
 the forecast image's arm64 build: a public repository must never run
 pull-request code on the self-hosted Mac.

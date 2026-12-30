@@ -1240,6 +1240,17 @@ const COMMUNITY: Screen[] = [
     "/community/t/0000000000000000",
   ),
   community("following", "What I follow", AOIFE, "/community/following"),
+  community("rules", "House rules", AOIFE, "/community/rules"),
+  community(
+    "profile-staff",
+    "A member, for the site's team",
+    STAFF,
+    `/community/u/${CIAN}`,
+    async ({ page, snap }) => {
+      await page.getByRole("button", { name: "Suspend…" }).click();
+      await snap("suspend-dialog");
+    },
+  ),
   community("mentions", "My mentions", AOIFE, "/community/mentions"),
   community("mentions-none", "No mentions yet", CIAN, "/community/mentions"),
   community(

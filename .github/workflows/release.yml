@@ -379,7 +379,23 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run build
+      # The marketplace, the community and the comments on the spot pages are off
+      # until their variables are set ("Switching on the community and the
+      # marketplace", docs/RELEASES.md).
+      # Everything here ends up in the public JavaScript: no secret belongs.
+      - name: Build
+        env:
+          VITE_FEATURE_MARKET: ${{ vars.VITE_FEATURE_MARKET }}
+          VITE_FEATURE_COMMUNITY: ${{ vars.VITE_FEATURE_COMMUNITY }}
+          VITE_FEATURE_COMMENTS: ${{ vars.VITE_FEATURE_COMMENTS }}
+          VITE_CLERK_PUBLISHABLE_KEY: ${{ vars.VITE_CLERK_PUBLISHABLE_KEY }}
+          VITE_MARKET_API_URL: ${{ vars.VITE_MARKET_API_URL }}
+        run: |
+          case "$VITE_FEATURE_MARKET$VITE_FEATURE_COMMUNITY$VITE_FEATURE_COMMENTS" in *1*)
+            : "${VITE_CLERK_PUBLISHABLE_KEY:?is needed once a section with accounts is on}"
+            : "${VITE_MARKET_API_URL:?is needed once a section with accounts is on}"
+          esac
+          npm run build
       - run: tar -czf site.tar.gz -C dist .
       - uses: actions/upload-artifact@v7
         with:

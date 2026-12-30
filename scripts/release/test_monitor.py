@@ -346,8 +346,14 @@ class Site(unittest.TestCase):
 
     SCRIPT = '<script type="module" crossorigin src="/assets/index-C5f053Kk.js"></script>'
 
-    def run_site(self, html, allow, status=200, asset=IMMUTABLE):
+    SHARED = '<meta property="og:image" content="https://site.example.com/share/spot/brandon.png" />'
+
+    def run_site(self, html, allow, status=200, asset=IMMUTABLE, shared=SHARED, picture=(200, monitor.PNG)):
         def fetch(method, url, headers, timeout):
+            if url == "https://site.example.com/spot/brandon":
+                return (200, {}, shared.encode()) if shared else (503, {}, b"")
+            if url == "https://site.example.com/share/spot/brandon.png":
+                return picture[0], {}, picture[1]
             if url == self.SITE:
                 return status, {}, html.encode()
             if url == "https://site.example.com/assets/index-C5f053Kk.js" and method == "GET":
@@ -377,6 +383,14 @@ class Site(unittest.TestCase):
         self.assertEqual(self.run_site(meta + self.SCRIPT, allow="*", asset=None), ["assets"])
         self.assertEqual(self.run_site(meta, allow="*"), ["assets"])
         self.assertEqual(self.run_site(meta + self.SCRIPT, allow="*"), [])
+
+    def test_a_shared_spot_has_a_picture(self):
+        html = f'<meta name="wingfoil:forecast-base" content="{BASE}" />' + self.SCRIPT
+        self.assertEqual(self.run_site(html, allow="*"), [])
+        self.assertEqual(self.run_site(html, allow="*", shared="<html></html>"), ["picture"])
+        self.assertEqual(self.run_site(html, allow="*", shared=None), ["picture"])
+        self.assertEqual(self.run_site(html, allow="*", picture=(503, b"")), ["picture"])
+        self.assertEqual(self.run_site(html, allow="*", picture=(200, b"<html>")), ["picture"])
 
 
 class Reporting(unittest.TestCase):

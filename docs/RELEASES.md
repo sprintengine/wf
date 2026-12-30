@@ -271,8 +271,9 @@ forecast archive and the verification scores.
 - once `MONITOR_SITE_URL` is set (leave it unset until the first production
   release has deployed the site): the site answers 200 with the
   `wingfoil:forecast-base` meta naming the data domain, the first `/assets/`
-  script it names is cached `immutable` (public/_headers), and the data
-  domain's CORS lets the site's origin read a pointer. No browser.
+  script it names is cached `immutable` (public/_headers), the picture a
+  shared spot page names is a PNG, and the data domain's CORS lets the site's
+  origin read a pointer. No browser.
 
 Every request has a 10-second timeout and is retried twice on a dropped
 connection, a timeout, a 429 or a 5xx, so one lost request is not an alarm. The

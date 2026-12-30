@@ -42,6 +42,7 @@ import {
   SESSIONS_MAX,
   SHARED_AT_ONCE,
   SHARED_HOURS,
+  markOf,
   onTheCoast,
   type Board,
   type Leaderboard,
@@ -143,14 +144,6 @@ const jsonBody = bodyLimit({
 const dublinDay = new Intl.DateTimeFormat("en-CA", {
   timeZone: "Europe/Dublin",
 });
-
-/** The middle point of the longest line: on the water, and never an end of the track. */
-export function markOf(lines: readonly SharedLine[]): Position {
-  const longest = lines.reduce((a, b) =>
-    b.points.length > a.points.length ? b : a,
-  );
-  return longest.points[longest.points.length >> 1];
-}
 
 /** Whether the map covers the whole of it. */
 const coastal = (lines: readonly SharedLine[]) =>

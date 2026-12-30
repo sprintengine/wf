@@ -5,9 +5,10 @@
  * of the track: that is where they parked, or live.
  */
 import { useEffect, useState } from "react";
-import type {
-  SessionFigures,
-  SharedLine,
+import {
+  markOf,
+  type SessionFigures,
+  type SharedLine,
 } from "../../../sessions/shared/types";
 import { sessionFigures } from "../../../sessions/shared/words";
 import { distanceKm, loadSpots } from "../../../mcp/api/forecast";
@@ -64,35 +65,40 @@ async function onChart(
 }
 
 /** What of a session is in its picture, beside its line. */
-type Ridden = SessionFigures & { day: string };
+type Ridden = SessionFigures & {
+  day: string;
+  /** Where a saved one was; for a file just opened it is looked up. */
+  spotName?: string | null;
+};
+
+/** The riding place the API would give it (sessions/api/router.ts `spotNear`). */
+async function spotOf(lines: readonly SharedLine[]): Promise<string | null> {
+  if (!lines.length) return null;
+  const [lon, lat] = markOf(lines);
+  const spots = await loadSpots(source()).catch(() => []);
+  const [near] = spots
+    .map((spot) => ({ spot, km: distanceKm({ lon, lat }, spot) }))
+    .sort((a, b) => a.km - b.km);
+  return near && near.km < SPOT_KM ? near.spot.name : null;
+}
 
 async function draw(
   session: Ridden,
   lines: readonly SharedLine[],
 ): Promise<File> {
-  const points = lines.flatMap((line) => line.points);
-  const middle = points[points.length >> 1];
   // The letters it is written in, which nothing else here needs.
   const { INK, PICTURE, TRACK_LEFT, drawSession } =
     await import("../../../share/shared/pictures");
-  const [chart, spots] = await Promise.all([
+  const [chart, spot] = await Promise.all([
     import("./TrackMap")
       .then(({ pictureChart }) =>
         pictureChart(lines, PICTURE.width - TRACK_LEFT, PICTURE.height),
       )
       .catch(() => null),
-    loadSpots(source()).catch(() => []),
+    session.spotName === undefined ? spotOf(lines) : session.spotName,
   ]);
-  const near =
-    middle &&
-    spots
-      .map((spot) => ({
-        spot,
-        km: distanceKm({ lon: middle[0], lat: middle[1] }, spot),
-      }))
-      .sort((a, b) => a.km - b.km)[0];
   const picture = drawSession({
-    name: near && near.km < SPOT_KM ? near.spot.name : "Wing foiling",
+    name: spot ?? "Wing foiling",
     day: day.format(Date.parse(session.day)).replace(",", ""),
     figures: sessionFigures(session).map(
       ([name, value, unit]) => [name, value, unit ?? ""] as const,

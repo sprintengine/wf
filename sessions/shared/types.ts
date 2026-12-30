@@ -138,3 +138,11 @@ export interface Leaderboard {
   /** The reader's own place, wherever it is, or null with none. */
   mine: Standing | null;
 }
+
+/** The middle point of the longest line: on the water, and never an end of the track. */
+export function markOf(lines: readonly SharedLine[]): Position {
+  const longest = lines.reduce((a, b) =>
+    b.points.length > a.points.length ? b : a,
+  );
+  return longest.points[longest.points.length >> 1];
+}

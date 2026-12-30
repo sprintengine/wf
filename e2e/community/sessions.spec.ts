@@ -5,7 +5,7 @@ import { expect, test } from "./fixtures";
 /**
  * A rider's sessions, against the real API: they are saved at /track, for the
  * rider alone, or for the map, or for their page and the leaderboards.
- * What is cut off its ends is tested in spot/web/track/share.test.ts; this is
+ * What is cut off its ends is tested in sessions/shared/cut.test.ts; this is
  * that the page sends that and nothing more.
  */
 const SLOW = { timeout: 30000 };
@@ -228,4 +228,36 @@ test("the line is drawn again as more of its ends is hidden", async ({
   await cian.getByRole("button", { name: "Cancel" }).click();
   await expect(cian.locator("[data-save]")).toHaveCount(0);
   await expect(chart).toBeVisible();
+});
+
+test("a rider links a watch by its code, and unlinks it", async ({
+  as,
+  request,
+}) => {
+  const rider = await as("sorcha");
+  await rider.goto("/dashboard");
+  await rider.getByRole("button", { name: "Sign in" }).click(SLOW);
+  await rider.getByRole("button", { name: "Link your watch" }).click(SLOW);
+  const open = rider.getByRole("dialog");
+  const code = open.getByLabel("Code");
+  await code.fill("222222");
+  await code.press("Enter");
+  await expect(open).toContainText("No watch is showing that code");
+
+  // The watch asks for its code, and learns when it has been typed.
+  const asked = await request.post("/api/sessions/watches");
+  const watch = (await asked.json()) as { code: string; secret: string };
+  await code.fill(watch.code);
+  await open.getByRole("button", { name: "Link", exact: true }).click();
+  await expect(open).toContainText("Your watch is linked");
+  const linked = async () =>
+    (
+      await request.get("/api/sessions/watches/linked", {
+        headers: { "Watch-Secret": watch.secret },
+      })
+    ).status();
+  expect(await linked()).toBe(200);
+  await open.getByRole("button", { name: "Unlink" }).click();
+  await expect(open.getByRole("button", { name: "Unlink" })).toHaveCount(0);
+  expect(await linked()).toBe(401);
 });

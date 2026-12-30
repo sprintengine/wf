@@ -11,14 +11,13 @@ import {
   type Position,
   type SessionInput,
   type SharedLine,
-} from "../../../sessions/shared/types";
+} from "./types.js";
 import {
   metresBetween,
-  sessionOf,
   speedLines,
   type Session,
   type TrackPoint,
-} from "./track";
+} from "./track.js";
 
 /** How much round each end can be cut out, in metres: at least this far. */
 export const HIDES = [200, 500, 1000] as const;
@@ -187,46 +186,3 @@ export const sessionInput = (
   jibes: session.jibes,
   lines,
 });
-
-/**
- * The track, and how much of it to hide, while its rider signs in, which may
- * take them to another site and back: kept in this tab alone, and forgotten as
- * it is read.
- */
-const WAITING = "wingfoil.track.waiting";
-interface Waiting {
-  hide: Hide;
-  points: [lat: number, lon: number, time: number][];
-}
-export function keepWaiting(session: Session, hide: Hide): void {
-  const waiting: Waiting = {
-    hide,
-    points: session.runs.flat().map((p) => [p.lat, p.lon, p.time]),
-  };
-  try {
-    sessionStorage.setItem(WAITING, JSON.stringify(waiting));
-  } catch {
-    // Too long to keep, or storage is off: they choose the file again.
-  }
-}
-export function takeWaiting(): { session: Session; hide: Hide } | null {
-  try {
-    const kept = sessionStorage.getItem(WAITING);
-    sessionStorage.removeItem(WAITING);
-    if (!kept) return null;
-    const { hide, points } = JSON.parse(kept) as Waiting;
-    const session = sessionOf(
-      points.map(([lat, lon, time]) => ({ lat, lon, time })),
-    );
-    return session && { session, hide };
-  } catch {
-    return null;
-  }
-}
-export function forgetWaiting(): void {
-  try {
-    sessionStorage.removeItem(WAITING);
-  } catch {
-    // Nothing was kept.
-  }
-}

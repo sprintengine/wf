@@ -8,6 +8,7 @@ import {
   type SessionRow,
   type SessionsRepo,
   type StandingRow,
+  type WatchRow,
 } from "./repo.js";
 
 interface SessionRecord {
@@ -179,8 +180,39 @@ export function pgSessionsRepo(
         place,
       }));
     },
+    async addWatch(watch, at) {
+      await sql`
+        delete from session_watches where user_id is null and code_until <= ${at}`;
+      await sql`
+        insert into session_watches (id, secret_hash, code, code_until)
+        values (${watch.id}, ${watch.secretHash}, ${watch.code}, ${watch.codeUntil})`;
+    },
+    async watch(secretHash) {
+      const rows = await sql<WatchRow[]>`
+        select id, user_id as "userId", linked_at as "linkedAt"
+        from session_watches where secret_hash = ${secretHash}`;
+      return rows[0] ?? null;
+    },
+    async linkWatch(code, userId, at) {
+      const rows = await sql`
+        update session_watches set user_id = ${userId}, linked_at = ${at}
+        where code = ${code} and user_id is null and code_until > ${at}
+        returning id`;
+      return rows.length > 0;
+    },
+    async watchesOf(userId) {
+      return sql<WatchRow[]>`
+        select id, user_id as "userId", linked_at as "linkedAt"
+        from session_watches where user_id = ${userId}
+        order by linked_at, id`;
+    },
+    async unlinkWatch(id, userId) {
+      await sql`
+        delete from session_watches where id = ${id} and user_id = ${userId}`;
+    },
     async forget(userId) {
       await sql.begin(async (tx) => {
+        await tx`delete from session_watches where user_id = ${userId}`;
         await tx`delete from saved_session_flags where user_id = ${userId}`;
         await tx`delete from saved_sessions where user_id = ${userId}`;
       });

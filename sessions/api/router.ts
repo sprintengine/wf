@@ -12,6 +12,7 @@
  *   PUT    /:id               publish it or not, put it on the map or take it off
  *   DELETE /:id               its rider, or the site's team
  *   POST   /:id/flag          tell the site's team about it
+ *          /watches           the rides that watches send (watches.ts)
  *
  * A saved session is its rider's alone until they publish it or put it on the
  * map. It is on the map for SHARED_HOURS: none older is ever answered there.
@@ -51,17 +52,19 @@ import {
   type Position,
   type RiderSessions,
   type SavedSession,
+  type SessionInput,
   type SessionTrack,
   type SharedLine,
   type SharedSession,
   type SharedSessions,
   type Trophy,
 } from "../shared/types.js";
-import type { SessionRow, SessionsRepo } from "./repo.js";
+import type { NewSession, SessionRow, SessionsRepo } from "./repo.js";
 import { sketchOf } from "./sketch.js";
+import { createWatchesRouter, type WatchAction } from "./watches.js";
 import { basemapWater, onWaterBy, type OnWater } from "./water.js";
 
-export type SessionsAction = "save" | "change" | "flag";
+export type SessionsAction = "save" | "change" | "flag" | WatchAction;
 
 export interface SessionsDeps {
   repo: SessionsRepo;
@@ -81,6 +84,10 @@ export const SESSIONS_RATES: Record<SessionsAction, readonly Rate[]> = {
   save: [{ max: 100, perMs: 24 * HOUR }],
   change: [{ max: 300, perMs: 24 * HOUR }],
   flag: [{ max: 10, perMs: 24 * HOUR }],
+  // Every watch that asks for a code, together: they have no names yet.
+  ask: [{ max: 60, perMs: HOUR }],
+  link: [{ max: 20, perMs: HOUR }],
+  send: [{ max: 600, perMs: 24 * HOUR }],
 };
 
 const position = z.tuple([
@@ -121,6 +128,15 @@ const sessionSchema = z.object({
     ),
 });
 
+/** Nobody averages more than their fastest ten seconds. */
+const addsUp = ({
+  km,
+  minutes,
+  topKnots,
+}: Pick<z.infer<typeof sessionSchema>, "km" | "minutes" | "topKnots">) =>
+  topKnots === null ||
+  km <= ((topKnots + 1) * KM_IN_A_MILE * (minutes + 1)) / 60;
+
 const changeSchema = z.object({
   published: z.boolean().optional(),
   onMap: z.boolean().optional(),
@@ -143,6 +159,17 @@ const jsonBody = bodyLimit({
 
 const dublinDay = new Intl.DateTimeFormat("en-CA", {
   timeZone: "Europe/Dublin",
+});
+
+const newSession = (
+  userId: string,
+  input: Omit<SessionInput, "onMap">,
+): NewSession => ({
+  ...input,
+  id: newId(),
+  userId,
+  at: markOf(input.lines),
+  sketch: sketchOf(input.lines),
 });
 
 /** Whether the map covers the whole of it. */
@@ -300,6 +327,29 @@ export function createSessionsRouter({
     return c.json(answer);
   });
 
+  r.route(
+    "/watches",
+    createWatchesRouter({
+      repo,
+      people,
+      limiter,
+      now,
+      async save(userId, recording) {
+        const { success, data } = sessionSchema.safeParse({
+          ...recording,
+          published: false,
+          onMap: false,
+        });
+        if (!success || !addsUp(data)) return false;
+        limiter.take(userId, "save");
+        const { onMap: _, ...input } = data;
+        // One that is saved already, from its file, is in the list too.
+        await repo.add(newSession(userId, input), null);
+        return true;
+      },
+    }),
+  );
+
   r.get("/mine", requireAuth, async (c) => {
     const userId = c.var.userId!;
     const { handle, displayName } = await ensureUser(people, userId);
@@ -364,25 +414,13 @@ export function createSessionsRouter({
     );
     if (input.day > dublinDay.format(now()))
       fail(400, "invalid", "That day has not come yet.");
-    // Nobody averages more than their fastest ten seconds.
-    if (
-      input.topKnots !== null &&
-      input.km >
-        ((input.topKnots + 1) * KM_IN_A_MILE * (input.minutes + 1)) / 60
-    )
-      fail(400, "invalid", "Those figures do not add up.");
+    if (!addsUp(input)) fail(400, "invalid", "Those figures do not add up.");
     if (onMap && !coastal(input.lines)) offTheMap();
     limiter.take(userId, "save");
     if (onMap || input.published) await checkWater(input.lines);
     await ensureUser(people, userId);
     const row = await repo.add(
-      {
-        ...input,
-        id: newId(),
-        userId,
-        at: markOf(input.lines),
-        sketch: sketchOf(input.lines),
-      },
+      newSession(userId, input),
       onMap ? mapLimit() : null,
     );
     if (row === "saved")

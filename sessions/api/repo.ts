@@ -37,6 +37,22 @@ export interface StandingRow {
   value: number;
 }
 
+/** A watch, by the hash of the secret it was given: the secret is not kept. */
+export interface NewWatch {
+  id: string;
+  secretHash: string;
+  /** What its rider types on the site to link it, until `codeUntil`. */
+  code: string;
+  codeUntil: Date;
+}
+
+export interface WatchRow {
+  id: string;
+  /** Null until a rider has typed its code. */
+  userId: string | null;
+  linkedAt: Date | null;
+}
+
 /** Most on the map at once, of those put there after `since`. */
 export interface MapLimit {
   since: Date;
@@ -81,6 +97,14 @@ export interface SessionsRepo {
     limit: number,
     reader: string,
   ): Promise<StandingRow[]>;
-  /** Their account is being deleted: their sessions go, and their flags. */
+  /** Lets go of those nobody linked in time. */
+  addWatch(watch: NewWatch, now: Date): Promise<void>;
+  watch(secretHash: string): Promise<WatchRow | null>;
+  /** Links the watch that shows this code, which then works no more. False when none does. */
+  linkWatch(code: string, userId: string, now: Date): Promise<boolean>;
+  /** A rider's linked ones, the oldest first. */
+  watchesOf(userId: string): Promise<WatchRow[]>;
+  unlinkWatch(id: string, userId: string): Promise<void>;
+  /** Their account is being deleted: their sessions go, their flags and their watches. */
   forget(userId: string): Promise<void>;
 }

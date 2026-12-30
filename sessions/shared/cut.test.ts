@@ -1,17 +1,14 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { LINES_MAX, POINTS_MAX } from "../../../sessions/shared/types";
+import { describe, expect, it } from "vitest";
+import { LINES_MAX, POINTS_MAX } from "./types";
 import {
   HIDES,
   cutEnds,
-  forgetWaiting,
-  keepWaiting,
   newBlur,
   onTheMap,
   sessionInput,
   sharedLines,
-  takeWaiting,
   thinned,
-} from "./share";
+} from "./cut";
 import { metresBetween, sessionOf, type TrackPoint } from "./track";
 
 const START = Date.parse("2026-09-13T23:30:00Z");
@@ -144,42 +141,4 @@ it("knows a session the map does not reach", () => {
   expect(onTheMap(session)).toBe(true);
   const away = ride(60).map((p) => ({ ...p, lat: p.lat - 17 }));
   expect(onTheMap(sessionOf(away)!)).toBe(false);
-});
-
-describe("a session kept while its rider signs in", () => {
-  const kept = new Map<string, string>();
-  const storage = {
-    getItem: (key: string) => kept.get(key) ?? null,
-    setItem: (key: string, value: string) => void kept.set(key, value),
-    removeItem: (key: string) => void kept.delete(key),
-  };
-  afterEach(() => {
-    kept.clear();
-    vi.unstubAllGlobals();
-  });
-
-  it("comes back once, with the distance they chose to hide", () => {
-    vi.stubGlobal("sessionStorage", storage);
-    keepWaiting(session, 1000);
-    const back = takeWaiting();
-    expect(back?.hide).toBe(1000);
-    expect(back?.session.runs.flat()).toEqual(session.runs.flat());
-    expect(takeWaiting()).toBeNull();
-  });
-
-  it("is forgotten when they cancel, and is nothing when it can't be read", () => {
-    vi.stubGlobal("sessionStorage", storage);
-    keepWaiting(session, 200);
-    forgetWaiting();
-    expect(takeWaiting()).toBeNull();
-    keepWaiting(session, 200);
-    for (const key of kept.keys()) kept.set(key, "{");
-    expect(takeWaiting()).toBeNull();
-  });
-
-  it("is not kept where storage is off", () => {
-    vi.stubGlobal("sessionStorage", undefined);
-    expect(() => keepWaiting(session, 200)).not.toThrow();
-    expect(takeWaiting()).toBeNull();
-  });
 });

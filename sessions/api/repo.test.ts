@@ -211,6 +211,42 @@ function contract(name: string, fresh: () => Promise<Store>) {
       ]);
     });
 
+    it("links a watch once, by its code and in time, and lets it go", async () => {
+      const at = (minutes: number) => new Date(START + minutes * 60_000);
+      const ask = (code: string, from: number) =>
+        repo.addWatch(
+          {
+            id: newId(),
+            secretHash: `secret of ${code}`,
+            code,
+            codeUntil: at(from + 15),
+          },
+          at(from),
+        );
+      await ask("AAA222", 0);
+      await ask("BBB333", 0);
+      expect(await repo.watch("secret of AAA222")).toMatchObject({
+        userId: null,
+      });
+      expect(await repo.linkWatch("AAA222", "dev_aoife", at(1))).toBe(true);
+      expect(await repo.linkWatch("AAA222", "dev_cian", at(2))).toBe(false);
+      expect(await repo.linkWatch("BBB333", "dev_aoife", at(15))).toBe(false);
+      const [watch] = await repo.watchesOf("dev_aoife");
+      expect(watch).toEqual({
+        id: watch.id,
+        userId: "dev_aoife",
+        linkedAt: at(1),
+      });
+      expect(await repo.watch("secret of AAA222")).toEqual(watch);
+      // The next to ask clears away the one that nobody linked.
+      await ask("CCC444", 20);
+      expect(await repo.watch("secret of BBB333")).toBeNull();
+      await repo.unlinkWatch(watch.id, "dev_cian");
+      expect(await repo.watchesOf("dev_aoife")).toHaveLength(1);
+      await repo.unlinkWatch(watch.id, "dev_aoife");
+      expect(await repo.watchesOf("dev_aoife")).toEqual([]);
+    });
+
     it("forgets a person: their sessions and flags, and nobody else's", async () => {
       const theirs = await add({ userId: "dev_cian", published: true });
       const kept = await add();

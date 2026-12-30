@@ -5,9 +5,11 @@ import {
   SAME_MINUTES,
   type MapLimit,
   type NewSession,
+  type NewWatch,
   type SessionRow,
   type SessionsRepo,
   type StandingRow,
+  type WatchRow,
 } from "./repo.js";
 
 export function memorySessionsRepo(
@@ -17,6 +19,12 @@ export function memorySessionsRepo(
   type Kept = NewSession & { mapFrom: Date | null; order: number };
   const sessions = new Map<string, Kept>();
   const flags = new Map<string, Set<string>>();
+  const watches = new Map<string, NewWatch & WatchRow>();
+  const watchRow = ({ id, userId, linkedAt }: WatchRow): WatchRow => ({
+    id,
+    userId,
+    linkedAt,
+  });
   let order = 0;
   const all = () => [...sessions.values()];
   const row = ({ lines: _lines, order: _order, ...s }: Kept): SessionRow => {
@@ -120,7 +128,34 @@ export function memorySessionsRepo(
         }))
         .filter((r, i) => i < limit || r.userId === reader);
     },
+    async addWatch(watch, at) {
+      for (const w of watches.values())
+        if (!w.userId && w.codeUntil <= at) watches.delete(w.id);
+      watches.set(watch.id, { ...watch, userId: null, linkedAt: null });
+    },
+    async watch(secretHash) {
+      const w = [...watches.values()].find((o) => o.secretHash === secretHash);
+      return w ? watchRow(w) : null;
+    },
+    async linkWatch(code, userId, at) {
+      const w = [...watches.values()].find(
+        (o) => !o.userId && o.code === code && o.codeUntil > at,
+      );
+      if (w) Object.assign(w, { userId, linkedAt: at });
+      return Boolean(w);
+    },
+    async watchesOf(userId) {
+      return [...watches.values()]
+        .filter((w) => w.userId === userId)
+        .sort((a, b) => +a.linkedAt! - +b.linkedAt!)
+        .map(watchRow);
+    },
+    async unlinkWatch(id, userId) {
+      if (watches.get(id)?.userId === userId) watches.delete(id);
+    },
     async forget(userId) {
+      for (const w of watches.values())
+        if (w.userId === userId) watches.delete(w.id);
       for (const s of all()) if (s.userId === userId) remove(s.id);
       for (const by of flags.values()) by.delete(userId);
     },

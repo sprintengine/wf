@@ -45,12 +45,19 @@ describe("shareOf", () => {
 });
 
 describe("scrubMarks", () => {
-  it("names every hour, each third for a narrow bar", () => {
+  const kept = (from: number, to: number) =>
+    scrubMarks([at(from), at(to)])
+      .filter((m) => m.major)
+      .map((m) => m.text);
+  it("names every hour", () => {
     const marks = scrubMarks([at(8), at(12)]);
     expect(marks.map((m) => m.text)).toEqual(["08", "09", "10", "11", "12"]);
-    expect(marks.filter((m) => m.major).map((m) => m.text)).toEqual([
-      "09",
-      "12",
-    ]);
+  });
+  it("keeps the first and the last on a narrow bar, and thirds clear of them", () => {
+    expect(kept(7, 19)).toEqual(["07", "10", "13", "16", "19"]);
+    // 19 would stand on 20.
+    expect(kept(7, 20)).toEqual(["07", "10", "13", "16", "20"]);
+    expect(kept(7, 21)).toEqual(["07", "10", "13", "16", "19", "21"]);
+    expect(kept(9, 10)).toEqual(["09", "10"]);
   });
 });

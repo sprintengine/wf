@@ -70,6 +70,29 @@ test.describe("on a phone", () => {
     page,
   }) => {
     await open(page, 390, 844);
+    // The first hour and the last are named at the two ends, and no figure
+    // stands on another.
+    const ends = await track(page).evaluate((el: HTMLInputElement) =>
+      [el.min, el.max].map((t) =>
+        new Date(Number(t)).toLocaleTimeString("en-GB", {
+          timeZone: "Europe/Dublin",
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+      ),
+    );
+    const marks = await picker(page)
+      .locator(".ds-mark:visible")
+      .evaluateAll((els) =>
+        els.map((el) => {
+          const r = el.getBoundingClientRect();
+          return { text: el.textContent, left: r.left, right: r.right };
+        }),
+      );
+    expect(`${marks[0].text}:00`).toBe(ends[0]);
+    expect(`${marks.at(-1)!.text}:00`).toBe(ends[1]);
+    for (let i = 1; i < marks.length; i++)
+      expect(marks[i].left - marks[i - 1].right).toBeGreaterThan(8);
     const before = (await thumb(page).textContent())!;
     const box = (await track(page).boundingBox())!;
     const from = await thumbAt(page);

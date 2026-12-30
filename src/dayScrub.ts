@@ -41,18 +41,25 @@ export function shareOf(hours: readonly number[], time: number): number {
   return Math.max(0, Math.min(1, (time - first) / (last - first)));
 }
 
-/** Each whole hour's figure from the first to the last, and whether a narrow bar keeps it. */
+/**
+ * Each hour's figure from the first to the last, and whether a narrow bar
+ * keeps it: always the first and the last, which say where the day starts and
+ * ends, and each third from the first that stands clear of the last.
+ */
 export function scrubMarks(
   hours: readonly number[],
 ): { time: number; text: string; major: boolean }[] {
   const out: { time: number; text: string; major: boolean }[] = [];
   const last = hours[hours.length - 1];
   for (let time = hours[0]; time <= last; time += HOUR) {
-    const hour = irishHour(time);
+    const along = Math.round((time - hours[0]) / HOUR);
     out.push({
       time,
-      text: String(hour).padStart(2, "0"),
-      major: hour % 3 === 0,
+      text: String(irishHour(time)).padStart(2, "0"),
+      major:
+        along === 0 ||
+        time === last ||
+        (along % 3 === 0 && last - time >= 2 * HOUR),
     });
   }
   return out;

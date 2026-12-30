@@ -945,9 +945,9 @@ wind models first and the blend after them:
 - **The local deployment:** stop the scheduler, `npm run deploy:once`
   (`scheduler.py --once`: every enabled job in `jobs.toml`, in file order), start it
   again; see "Updating" in [deploy/local/README.md](../deploy/local/README.md).
-- **Home Compute or Cloudflare:** run each enabled job's command above once, in the
-  order `jobs.toml` lists them (`.venv/bin/python deploy/schedules.py --list` prints
-  it), or trigger each job from the Home Compute Bar app.
+- **Cloudflare:** start each enabled job once, in the order `jobs.toml` lists them
+  (`.venv/bin/python deploy/schedules.py --list` prints it), with the *Forecast jobs*
+  workflow's `run` (docs/RELEASES.md, "The forecast jobs").
 
 Afterwards every model's pointer should name a run directory (`"base"`) and carry
 `"schemaVersion": 2`; `status.py` reports a model's run and age, not its format.
@@ -1774,8 +1774,8 @@ Every event also carries `resources`, from `getrusage` in the worker:
 `peakRssMb.adapter` the largest process it waited for, which counts the adapter's own
 children such as the blend's Node build. The worker stays resident while its adapter
 runs, so their sum bounds what the job's container held at once: that, with headroom,
-is what its memory ceiling in `deploy/schedules.py` must cover, because Bacalhau kills a
-container that exceeds it. `status.py` adds the sum to its last-job note
+is what its memory ceiling in `deploy/schedules.py` must cover, because a container
+that exceeds it is killed. `status.py` adds the sum to its last-job note
 (`complete in 242 s, 96% download, 460 MB`). The adapter also
 prints the same thing as one line at its end, failed or not:
 

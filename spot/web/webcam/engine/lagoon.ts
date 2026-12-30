@@ -10,8 +10,8 @@ import dull from "../scenes/malahide-north/dull.jpg";
 import far from "../scenes/malahide-north/far.png";
 import front from "../scenes/malahide-north/front.webp";
 import {
+  GLINTS,
   LOW_SUN,
-  QUAD_V,
   clamp,
   clock,
   crop,
@@ -25,6 +25,7 @@ import {
   type Scene,
   type SceneOptions,
 } from "./sea";
+import { webcam } from "./camera";
 import { ocean, spectrum } from "./ocean";
 
 // Everything that never changes for a place.
@@ -69,6 +70,7 @@ uniform float uNear; uniform sampler2D uA, uB, uBack, uBack2, uFar, uNoise;
 uniform vec3 uEye, uSun, uSunCol, uTint; uniform vec4 uTile; uniform vec2 uWind; uniform vec4 uPh; uniform float uTime, uGrey, uU, uGust, uMss, uHs, uHaze, uLight, uSat;
 vec3 lin(vec3 c){ return pow(max(c, 0.0), vec3(2.2)); }
 float n2(vec2 p){ return texture(uNoise, p).r; }
+${GLINTS}
 ${LOW_SUN}
 vec3 back(vec2 t, float lod){                    // t: right and up from the horizon, as tangents
   vec2 u = vec2(0.5 + t.x * uPh.x, (uPh.y - t.y * uPh.z) / uPh.w);
@@ -79,7 +81,7 @@ vec3 back(vec2 t, float lod){                    // t: right and up from the hor
 }
 vec3 grade(vec3 c){ float y = dot(c, vec3(0.3, 0.59, 0.11)); return mix(vec3(y), c, uSat) * uTint; }
 float gusts(vec2 p){ return 0.5 + n2((p - uWind * uU * uTime) * vec2(0.0031, 0.0043)) * 0.62 + 0.38 * n2((p - uWind * uU * uTime) * 0.013); }   // cat's paws, crossing the water as fast as the wind
-mat2 R2 = mat2(0.970, 0.242, -0.242, 0.970);
+mat2 R2 = mat2(0.848, 0.530, -0.530, 0.848);
 `;
 const WATER_V = /* glsl */ `
 uniform vec2 uFan; uniform vec2 uReach; out vec2 vP; out float vD; out float vH;
@@ -92,12 +94,15 @@ void main(){
 const WATER_F = /* glsl */ `
 in vec2 vP; in float vD; in float vH; out vec4 o;
 void main(){
-  vec2 p = vP; vec3 V = normalize(vec3(-p.x, uEye.y, -p.y)); float gu = gusts(p), am = mix(0.72, 1.22, clamp(gu - 0.5, 0.0, 1.0)) * mix(uNear, 1.0, clamp(vD / 350.0, 0.0, 1.0));
+  vec2 p = vP; vec3 V = normalize(vec3(-p.x, uEye.y, -p.y)), sun = uSun * vec3(1.0, 1.0, -1.0); /* here z is into the picture */ float gu = gusts(p), am = mix(0.72, 1.22, clamp(gu - 0.5, 0.0, 1.0)) * mix(uNear, 1.0, clamp(vD / 350.0, 0.0, 1.0));
   vec4 a = texture(uA, p / uTile.x), b = texture(uA, (R2 * p) / (uTile.x * 1.37) + 0.31);
   vec2 q = p + (a.yz + transpose(R2) * b.yz) * 0.16;           // ripples ride on the bigger waves and bunch up on their fronts
   vec4 c = texture(uB, q / uTile.y), d = texture(uB, (R2 * q) / (uTile.y * 1.29) + 0.17);
   float rip = 0.40 + 1.0 * n2(p * 0.19 - uWind * uTime * 0.05) + 0.5 * clamp(vH / max(uHs, 0.05), -0.5, 0.8);
   vec2 s = (a.yz * 1.25 + (transpose(R2) * b.yz) * 0.80 + (c.yz * 1.5 + (transpose(R2) * d.yz) * 1.2) * rip) * am;
+  float close = smoothstep(60.0, 10.0, vD);            // short ripples that cross the rest, seen only from near
+  mat2 R3 = mat2(0.52, 0.854, -0.854, 0.52); vec4 e = texture(uB, (R3 * q) / (uTile.y * 0.43) + 0.63);
+  s = mix(s, ((a.yz * 1.25 + (transpose(R2) * b.yz) * 0.80) + (c.yz * 0.75 + (transpose(R2) * d.yz) * 0.70 + (transpose(R3) * e.yz) * 1.05) * rip) * am, close);
   s *= mix(1.0, 0.40, smoothstep(12.0, 110.0, vD));
   // what the distance blurs away is still there as roughness
   float far = smoothstep(18.0, 150.0, vD), sig = sqrt(uMss) * am;
@@ -106,21 +111,30 @@ void main(){
   vec3 N = normalize(vec3(-s.x, 1.0, -s.y)); float nv = dot(N, V);
   float ruffled = clamp(sqrt(uMss) / 0.05, 0.0, 1.0), least = mix(0.002, 0.05, ruffled);       // still water is a mirror, down to the far shore
   if (nv < 0.8 * least) { N = normalize(N + V * (least - nv)); nv = least; }
-  float sg = sig * mix(0.95, 1.05, far), F = 0.02 + 0.98 * pow(1.0 - nv, 5.0 * exp(-2.69 * sg)) / (1.0 + 22.7 * pow(sg, 1.5));   // on rough water: Bruneton and others (2010)
+  float sg = sig * mix(mix(0.95, 1.05, far), 1.25, close), F = 0.02 + 0.98 * pow(1.0 - nv, 5.0 * exp(-2.69 * sg)) / (1.0 + 22.7 * pow(sg, 1.5));   // on rough water: Bruneton and others (2010)
   vec3 R = reflect(-V, N); float up = max(R.y, 0.0) + 0.004, hz = max(length(R.xz), 0.15);
   float fwd = max(R.z, 0.25); vec2 t = vec2(clamp(R.x / fwd, -1.3, 1.3), 0.05 * ruffled + 0.35 * sg + up / hz);
   vec3 sky = back(vec2(t.x, min(t.y, 0.44)), mix(3.0, 5.0, far));
   sky *= mix(vec3(1.0), mix(vec3(0.62, 0.72, 0.86), vec3(0.85), uGrey), smoothstep(0.30, 1.3, t.y));      // above the picture the sky goes on, deeper
   sky *= mix(vec3(1.08, 1.13, 1.15), vec3(1.38, 1.40, 1.42), uGrey);
-  float lit = 0.5 + 0.5 * clamp(dot(N, normalize(uSun + vec3(0.0, 0.5, 0.0))), 0.0, 1.0);
-  vec3 body = mix(vec3(0.030, 0.042, 0.034), vec3(0.105, 0.118, 0.080), clamp(0.5 + vH / max(uHs, 0.05), 0.0, 1.0)) * uLight * lit;
+  float lit = 0.5 + 0.5 * clamp(dot(N, normalize(sun + vec3(0.0, 0.5, 0.0))), 0.0, 1.0);
+  vec3 body = mix(vec3(0.030, 0.042, 0.034), vec3(0.120, 0.124, 0.076), clamp(0.5 + vH / max(uHs, 0.05), 0.0, 1.0)) * uLight * lit;
   // a rough face is seen as all its small faces together: brighter as a whole when it leans back, darker when it stands up to the eye
   float lean = dot(a.yz + 0.6 * (transpose(R2) * b.yz), toEye) * am;
-  vec3 col = mix(body, sky * 1.42, F) * exp(clamp(lean * 1.5, -0.45, 0.40) * (1.0 - 0.6 * far));
+  vec3 col = mix(body, sky * 1.42, F) * exp(clamp(lean * 1.5, -0.45, mix(0.40, 0.18, close)) * (1.0 - 0.6 * far));
+  // light comes through a thin crest between the eye and the sun, green and brown with silt
+  float az = dot(normalize(vec2(p.x, -p.y)), normalize(uSun.xz)), high = clamp(vH / max(uHs, 0.05), 0.0, 1.0);
+  col += vec3(0.105, 0.110, 0.050) * uSunCol * high * high * smoothstep(-0.10, 0.25, lean) * (0.35 + 0.65 * smoothstep(0.2, 1.0, az)) * (1.0 - F) * (1.0 - uGrey);
+  // a thin veil of old foam and fine bubbles, drawn out by the wind and lying in the troughs and on the backs
+  vec2 pw = vec2(dot(p, uWind), dot(p, vec2(-uWind.y, uWind.x))) - vec2(uTime * 0.12, 0.0);
+  float film = 0.6 * n2(pw * vec2(0.021, 0.075) + s * 0.03) + 0.4 * n2(pw * vec2(0.09, 0.23) + s * 0.05);
+  film = smoothstep(0.44, 0.68, film) * smoothstep(0.30, -0.15, lean) * smoothstep(3.5, 8.0, uU) * smoothstep(90.0, 14.0, vD);
+  col = mix(col, vec3(0.40, 0.40, 0.37) * uLight, 0.12 * film);
   // the sun, broken up on every ripple
-  vec3 Hf = normalize(V + uSun); float al = 0.010 + uMss * mix(0.25, 0.9, far), nh = max(dot(N, Hf), 0.0), t2 = (1.0 - nh * nh) / max(nh * nh, 0.01);
-  col += uSunCol * min(exp(-t2 / al) / (al * 12.6) * 0.07 / max(nv, 0.08), 3.0) * (1.0 - uGrey);
-  float az = dot(normalize(vec2(p.x, -p.y)), normalize(uSun.xz));                    // glare spreads wide under a low sun
+  vec3 Hf = normalize(V + sun); float al = 0.010 + uMss * mix(0.25, 0.9, far), nh = max(dot(N, Hf), 0.0), t2 = (1.0 - nh * nh) / max(nh * nh, 0.01);
+  col += uSunCol * min(exp(-t2 / al) / (al * 12.6) * 0.045 / max(nv, 0.08), 1.6) * (1.0 - uGrey);
+  col += uSunCol * glints(N, V, sun, uMss, vec2(atan(p.x, p.y), uEye.y / vD)) * 1.1 * (1.0 - uGrey);
+  // glare spreads wide under a low sun
   col += uSunCol * 0.10 * smoothstep(0.70, 1.0, az) * (0.35 + 1.3 * F) * (1.0 - uGrey) * mix(0.7, 1.0, far);
   // the photo's own texture where single waves are finer than the picture
   float dep = uEye.y / vD, real = 0.0;
@@ -174,21 +188,6 @@ void main(){
   vec4 c = texture(uFront, u); vec3 l = lin(c.rgb);
   o = vec4(grade(mix(l, noSun(uFront, u), max(uLow, uGrey))), c.a);
 }`;
-const POST_F = /* glsl */ `
-precision highp float; in vec2 vUv; uniform sampler2D uPic; uniform vec2 uPx; uniform float uT, uNight, uRainy; out vec4 o;
-float h1(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-vec3 pic(vec2 u){ return pow(clamp(texture(uPic, u).rgb, 0.0, 1.0), vec3(1.0 / 2.2)); }
-void main(){
-  vec2 u = vUv, px = uPx; vec3 a = pic(u);
-  vec3 s = (pic(u + vec2(px.x, 0)) + pic(u - vec2(px.x, 0)) + pic(u + vec2(0, px.y)) + pic(u - vec2(0, px.y))) * 0.25;
-  float y = dot(a, vec3(0.299, 0.587, 0.114)), ys = dot(s, vec3(0.299, 0.587, 0.114)); y += (y - ys) * 0.30;
-  vec3 ch = mix(a - dot(a, vec3(0.299, 0.587, 0.114)), s - ys, 0.6) * mix(0.95, 0.25, uNight);
-  y += (h1(vUv * 913.0 + fract(uT) * 7.0) - 0.5) * mix(0.014, 0.022, uNight);
-  vec3 r = vec3(y) + ch;
-  if (uRainy > 0.02) { vec2 q = vUv * vec2(640.0, 9.0) + vec2(vUv.y * 9.0, uT * 23.0); r += step(1.0 - 0.035 * uRainy, h1(floor(q))) * 0.035 * (1.0 - abs(fract(q.x) - 0.5) * 2.0); }
-  vec2 c = vUv - 0.5; r *= 1.0 - 0.14 * pow(length(c) * 1.25, 3.0); o = vec4(r, 1.0);
-}`;
-
 export async function lagoon({
   canvas,
   still,
@@ -316,38 +315,15 @@ export async function lagoon({
   add(quad, mat(BACK_V, FRONT_F, { ...flat, transparent: true }), 4);
 
   const cam = new THREE.PerspectiveCamera();
-  const P = {
-      uPic: val<THREE.Texture | null>(null),
-      uPx: val(new THREE.Vector2()),
-      uT: val(0),
-      uNight: val(0),
-      uRainy: val(0),
-    },
-    post = new THREE.ShaderMaterial({
-      glslVersion: THREE.GLSL3,
-      vertexShader: QUAD_V,
-      fragmentShader: POST_F,
-      uniforms: P,
-      depthTest: false,
-      depthWrite: false,
-    });
-  let pic: THREE.WebGLRenderTarget | null = null,
-    ready = false,
+  const eye = webcam(renderer, U.uNoise.value);
+  let ready = false,
     T = 40,
     first = true;
   function size(H: number) {
     const w = canvas.clientWidth || 640,
       h = canvas.clientHeight || 360,
       W = Math.round((H * w) / h);
-    if (pic?.width === W && pic.height === H) return false;
-    pic?.dispose();
-    pic = new THREE.WebGLRenderTarget(W, H, {
-      type: THREE.HalfFloatType,
-      samples: 4,
-    });
-    renderer.setSize(W, H, false);
-    P.uPic.value = pic.texture;
-    P.uPx.value.set(1 / W, 1 / H);
+    if (!eye.size(W, H)) return false;
     const f = crop(SPOT.frame, w / h),
       c = U.uCrop.value.set(
         (f.x0 - ph.w / 2) / ph.focal,
@@ -415,21 +391,31 @@ export async function lagoon({
     U.uHaze.value =
       clamp(1 - (c.vis - 1000) / 23000, 0.05, 1) * 0.7 +
       0.3 * clamp(c.rain / 2.5, 0, 1);
-    P.uRainy.value = clamp(c.rain / 2.5, 0, 1);
-    P.uNight.value = clamp(1 - day * 3.2, 0, 1);
+    eye.U.uRainy.value = clamp(c.rain / 2.5, 0, 1);
+    eye.U.uNight.value = clamp(1 - day * 3.2, 0, 1);
+    glare(eye.U.uGlare.value, az, el);
+    eye.U.uSalt.value = 0.55;
+    eye.cut();
     frames.draw();
+  }
+  /** Where the sun is in the picture, or past its edge. */
+  function glare(to: THREE.Vector2, az: number, el: number) {
+    const c = U.uCrop.value,
+      x = Math.tan(clamp(Math.atan2(Math.sin(az), Math.cos(az)), -1.4, 1.4)),
+      y = Math.tan(rad(clamp(el, 0, 60)));
+    to.set((x - c.x) / (c.y - c.x), (y - c.z) / (c.w - c.z));
   }
   function step(dt: number) {
     T += dt;
     U.uTime.value = T;
-    P.uT.value = T;
+    eye.U.uT.value = T;
     water.draw(T, pass);
     cam.position.set(0, U.uEye.value.y, 0);
     cam.updateMatrixWorld();
-    renderer.setRenderTarget(pic);
+    renderer.setRenderTarget(eye.pic);
     renderer.clear();
     renderer.render(scene, cam);
-    pass(post, null);
+    eye.draw(pass);
     if (first) {
       first = false;
       onReady();
@@ -438,7 +424,6 @@ export async function lagoon({
   const frames = clock({
     canvas,
     still,
-    every: 40,
     ready: () => ready,
     size,
     step,
@@ -449,7 +434,7 @@ export async function lagoon({
     stop() {
       frames.stop();
       water.dispose();
-      pic?.dispose();
+      eye.dispose();
       for (const t of [photo, clouds, rocks, distance]) t.dispose();
       renderer.dispose();
     },

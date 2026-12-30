@@ -14,6 +14,7 @@ import foamLine from "../scenes/donabate/foam.png";
 import front from "../scenes/donabate/front.webp";
 import { froth } from "./froth";
 import {
+  GLINTS,
   LOW_SUN,
   QUAD_V,
   clamp,
@@ -29,6 +30,7 @@ import {
   type Scene,
   type SceneOptions,
 } from "./sea";
+import { webcam } from "./camera";
 import { ocean, spectrum, type Spectrum } from "./ocean";
 import type { Grid, Solved, Train } from "./solver.worker";
 import { SURF, surf, type SurfBox } from "./surf";
@@ -149,6 +151,7 @@ uniform sampler2D uPlate, uDull; uniform float uGrey; uniform vec3 uShot;      /
 uniform vec4 uGrade; uniform float uStand, uBreak;     // uBreak: how fast a front may rise, for its speed, before it breaks
 vec3 lin(vec3 c){ return pow(max(c, 0.0), vec3(2.2)); }
 ${LOW_SUN}
+${GLINTS}
 ${SURF}
 // The photo in a direction. Up to the horizon it is sky and far land; below, the beach.
 vec2 plateUv(vec3 v){
@@ -188,7 +191,8 @@ struct Sea { vec3 d; float brk; float surf; float depth; float env; };
 float swellAt(vec2 p){
   vec2 u = boxUv(uBoxN, p);
   float n1 = n2(p * 0.0031 + uTime * vec2(0.0011, 0.0007)), n3 = n2(p.yx * 0.0078 - uTime * vec2(0.0016, 0.0012));      // short crests, as below
-  return uSwell * mix(0.30, 1.85, clamp(0.5 * n1 + 0.5 * n3, 0.0, 1.0)) * (dot(grab(uAN0, u), cos(grab(uSN0, u) - uSwellW[0])) + dot(grab(uAN1, u), cos(grab(uSN1, u) - uSwellW[1])));
+  float n4 = n2(p * 0.021 + uTime * vec2(0.0021, -0.0034));                          // and each crest is itself uneven, high here and gone a few metres on
+  return uSwell * mix(0.30, 1.85, clamp(0.5 * n1 + 0.5 * n3, 0.0, 1.0)) * mix(0.10, 1.95, smoothstep(0.30, 0.70, n4)) * (dot(grab(uAN0, u), cos(grab(uSN0, u) - uSwellW[0])) + dot(grab(uAN1, u), cos(grab(uSN1, u) - uSwellW[1])));
 }
 // How much of the tiles' wind sea there is at a place: what the shelter, the depth and the gust leave of it.
 float windy(vec2 p, float d, float brk){
@@ -323,6 +327,11 @@ void main(){
 
   c *= exp(clamp(-lean * 2.3, -0.42, 0.55) * vec3(0.85, 0.92, 1.12) * smoothstep(420.0, 100.0, dist));
 
+  // light comes through a thin crest that stands between the eye and the sun
+  float toSun = smoothstep(0.1, 1.0, dot(-toEye.xz, normalize(uSun.xz))), clear = (1.0 - uGrey) * (1.0 - 0.7 * uCloud) * uGrade.r;
+  c += vec3(0.085, 0.105, 0.055) * crest * crest * smoothstep(0.05, 0.35, lean) * smoothstep(0.10, 0.5, vI.w) * (0.3 + 0.7 * toSun) * clear;
+  c += vec3(1.0, 0.90, 0.72) * glints(N, V, uSun, uMss, vec2(az, (uEye.y - uTide) / dist)) * 0.9 * clear * smoothstep(0.0, 0.03, uSun.y);
+
   // the surf
   vec2 su = surfUv(p); vec4 sw = texture(uSurf, su); vec2 fm = texture(uSurfFoam, su).rg * vI.y;
   float along = az * dist;
@@ -432,45 +441,6 @@ void main(){
   o = vec4(graded(mix(l, noSun(uFront, f), max(uLow, uGrey))), c.a);
 }`;
 
-// What a cheap outdoor camera does to the picture.
-const POST_F = /* glsl */ `
-precision highp float; in vec2 vUv; uniform sampler2D uPic, uNoise; uniform vec2 uPx; uniform float uT, uWet, uNight, uRainy; out vec4 o;
-float h1(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-vec3 tone(vec3 c){ return pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.2)); }
-vec3 pic(vec2 u){ return tone(texture(uPic, u).rgb); }
-void main(){
-  vec2 u = vUv, c = u - 0.5;
- 
-  // salt and rain on the glass
-  float blur = 0.0;
-  for (int i = 0; i < 9; i++) {
-    float fi = float(i);
-    vec2 q = vec2(h1(vec2(fi, 3.1)), h1(vec2(fi, 7.7)));
-    float r = 0.010 + 0.022 * h1(vec2(fi, 1.3));
-    float on = step(fi, uWet * 9.0 - 0.5);
-    vec2 dv = (vUv - q) * vec2(uPx.y / uPx.x, 1.0); float l = length(dv) / r;
-    if (l < 1.0) { u -= dv * on * (1.0 - l * l) * 1.3; blur = max(blur, on * smoothstep(1.0, 0.5, l)); }
-  }
-  vec2 px = uPx;
-  vec3 a = pic(u);
-  vec3 s = (pic(u + vec2(px.x, 0)) + pic(u - vec2(px.x, 0)) + pic(u + vec2(0, px.y)) + pic(u - vec2(0, px.y))) * 0.25;
-  if (blur > 0.0) { vec3 b = vec3(0); for (int k = 0; k < 8; k++) { float t = float(k) * 0.785; b += pic(u + vec2(cos(t), sin(t)) * px * 5.0); } a = mix(a, b / 8.0 * 1.04, blur * 0.85); s = a; }
-  float y = dot(a, vec3(0.299,0.587,0.114)), ys = dot(s, vec3(0.299,0.587,0.114));
-  y = y + (y - ys) * 0.35;                                  // sharpened in the camera
-  vec2 cu = (floor(u / (px * 4.0)) + 0.5) * px * 4.0;       // colour kept at a quarter of the detail
-  vec3 cc = mix(pic(cu), s, 0.45); vec3 chroma = (cc - dot(cc, vec3(0.299,0.587,0.114)));
-  chroma = floor(chroma * 140.0 + 0.5) / 140.0 * mix(0.90, 0.25, uNight);
-  vec2 bl = floor(vUv / (px * 8.0));                        // compression blocks, changing now and then
-  float key = floor(uT / 2.0);
-  float flat_ = 1.0 - smoothstep(0.0, 0.03, abs(y - ys));
-  y += (h1(bl + key * 0.37) - 0.5) * 0.007 * flat_;
-  y = mix(y, floor(y * 48.0 + 0.5) / 48.0, 0.15 * flat_);
-  y += (h1(vUv * 913.0 + fract(uT) * 7.0) - 0.5) * mix(0.016, 0.022, uNight);
-  vec3 r = vec3(y) + chroma;
-  if (uRainy > 0.02) { vec2 q = vUv * vec2(640.0, 9.0) + vec2(vUv.y * 9.0, uT * 23.0); float d = h1(floor(q)); r += step(1.0 - 0.035 * uRainy, d) * 0.035 * (1.0 - abs(fract(q.x) - 0.5) * 2.0); }
-  r *= 1.0 - 0.22 * pow(length(c) * 1.25, 3.2); r = r * 0.985 + 0.006;
-  o = vec4(r, 1.0);
-}`;
 const floatTex = (d: Float32Array, n: number) => {
   const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat, THREE.FloatType);
   t.needsUpdate = true;
@@ -676,36 +646,13 @@ export async function beach({
   const shallows = surf(SPOT.surf, pass, COMMON, U, (x, y) =>
     at(SPOT.near, hn, x, y),
   );
-  let pic: THREE.WebGLRenderTarget | null = null,
-    frame = { l: -1, r: 1, up: 1 };
-  const P = {
-    uPic: { value: null as THREE.Texture | null },
-    uNoise: { value: soft },
-    uPx: { value: new THREE.Vector2() },
-    uT: { value: 0 },
-    uWet: { value: 0 },
-    uNight: { value: 0 },
-    uRainy: { value: 0 },
-  };
-  const post = new THREE.ShaderMaterial({
-    glslVersion: THREE.GLSL3,
-    vertexShader: QUAD_V,
-    fragmentShader: POST_F,
-    uniforms: P,
-    depthTest: false,
-    depthWrite: false,
-  });
+  const eye = webcam(renderer, soft);
+  let frame = { l: -1, r: 1, up: 1 };
   function size(H: number) {
     const w = canvas.clientWidth || 640,
       h = canvas.clientHeight || 360,
       W = Math.round((H * w) / h);
-    if (pic?.width === W && pic.height === H) return false;
-    pic?.dispose();
-    pic = new THREE.WebGLRenderTarget(W, H, {
-      type: THREE.HalfFloatType,
-      samples: 4,
-    });
-    renderer.setSize(W, H, false);
+    if (!eye.size(W, H)) return false;
     const f = SPOT.photo,
       c = crop(f.frame, w / h),
       n = 0.4,
@@ -723,8 +670,6 @@ export async function beach({
     );
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
     frame = { l, r, up: t - b };
-    P.uPic.value = pic.texture;
-    P.uPx.value.set(1 / W, 1 / H);
     return true;
   }
 
@@ -911,9 +856,17 @@ export async function beach({
     U.uBreak.value = 0.2 * (1 + 0.2 * against);
     const w = rad(c.from + 180);
     U.uWindDir.value.set(Math.sin(w), -Math.cos(w));
-    P.uNight.value = clamp(1 - day * 3.2, 0, 1);
-    P.uRainy.value = U.uRain.value;
-    P.uWet.value = U.uRain.value * 0.6;
+    eye.U.uNight.value = clamp(1 - day * 3.2, 0, 1);
+    eye.U.uRainy.value = U.uRain.value;
+    eye.U.uSalt.value = 0.6;
+    const off = rad(
+      clamp(((s.az - SPOT.turn - SPOT.photo.yaw + 540) % 360) - 180, -80, 80),
+    );
+    eye.U.uGlare.value.set(
+      (Math.tan(off) - frame.l) / (frame.r - frame.l),
+      1 + (Math.tan(rad(clamp(el, 0, 60))) - frame.up * 0.35) / frame.up,
+    );
+    eye.cut();
   }
   /** Height of the wind's sea at a place, as the solver has it. */
   function windAt(x: number, y: number) {
@@ -958,7 +911,7 @@ export async function beach({
     warming = 0;
   /** The scene's clock at time t. */
   function moment(t: number) {
-    U.uTime.value = P.uT.value = t;
+    U.uTime.value = eye.U.uT.value = t;
     trains.forEach((w, i) =>
       U.uSwellW.value[i >> 2].setComponent(
         i & 3,
@@ -990,7 +943,7 @@ export async function beach({
     warming = requestAnimationFrame(on);
   }
   function step(dt: number) {
-    if (!cond || !raised || !pic) return;
+    if (!cond || !raised || !eye.pic) return;
     const c = SPOT.camera,
       y = Math.max(c.high, cond.tide + 1.2),
       yaw = rad(SPOT.photo.yaw),
@@ -1007,14 +960,14 @@ export async function beach({
     U.uInv.value
       .copy(camera.matrixWorld)
       .multiply(camera.projectionMatrixInverse);
-    U.uPix.value.setScalar(frame.up / pic.height);
+    U.uPix.value.setScalar(frame.up / eye.pic.height);
     run(dt);
     U.uShot.value.z = 0.012 * Math.sin(T * 0.004);
     water.draw(T, pass);
-    renderer.setRenderTarget(pic);
+    renderer.setRenderTarget(eye.pic);
     renderer.clear();
     renderer.render(scene, camera);
-    pass(post, null);
+    eye.draw(pass);
     if (first) {
       first = false;
       onReady();
@@ -1023,11 +976,10 @@ export async function beach({
   const frames = clock({
     canvas,
     still,
-    every: 62,
     ready: () => cond !== null && !warming,
     size,
     step,
-  }); // a webcam's fifteen or so frames a second
+  });
   return {
     set(given) {
       const turned = {
@@ -1056,7 +1008,7 @@ export async function beach({
       worker.terminate();
       water.dispose();
       shallows.stop();
-      pic?.dispose();
+      eye.dispose();
       for (const u of Object.values(U))
         if (u.value instanceof THREE.Texture) u.value.dispose();
       renderer.dispose();

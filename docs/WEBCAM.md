@@ -47,6 +47,18 @@ the lagoon beyond 30 metres and `chop.jpg` on the open sea. Both fade out as the
 wind drops. With no wind there are no wind waves either: the lagoon lies still,
 and an open beach has only its swell.
 
+Where the sun is in front of the camera, small faces of the water throw it back:
+each is a point that flashes and goes, more of them where the water already leans
+the right way (`GLINTS` in `sea.ts`).
+
+## The camera
+
+`camera.ts` does to the picture what a cheap webcam does: a little dried salt on
+the lens, grain, too much sharpening, and real video compression, in blocks of 16
+by 16 that carry only what changed since the last frame. It sends about fifteen
+pictures a second. A device that falls behind gets fewer lines, then fewer
+pictures a second, and at last a still one (`LADDER` in `sea.ts`).
+
 ## The light
 
 The photos were taken with the sun up. With a low sun (`lowSun`, `LOW_SUN` in

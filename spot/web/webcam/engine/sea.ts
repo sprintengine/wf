@@ -50,6 +50,25 @@ export const QUAD_V = `out vec2 vUv; void main(){ vUv = position.xy * 0.5 + 0.5;
  * deeper sky with the glow along the horizon, warmest under the sun, and a
  * shore with no sun on it.
  */
+/**
+ * The sun on rough water, for any shader that draws it: small faces that happen
+ * to throw it at the eye. Each is a point that flashes and goes; how likely one
+ * is follows from the slope it needs against the slope the water has there (Cox
+ * and Munk, 1954). `at` is the place in the view, across and down, as angles.
+ */
+export const GLINTS = /* glsl */ `
+float hash1(vec2 p){ p = fract(p * vec2(0.1031, 0.1137)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
+float glints(vec3 N, vec3 V, vec3 sun, float mss, vec2 at){
+  vec3 H = normalize(V + sun); vec2 off = H.xz / max(H.y, 0.05) - N.xz / max(N.y, 0.05);
+  float like = 0.5 * exp(-dot(off, off) / (mss * 3.2 + 0.0004)), sum = 0.0; if (like < 0.002) return 0.0;
+  for (int k = 0; k < 2; k++) {
+    vec2 g = at * vec2(300.0, 560.0) * (k == 0 ? 1.0 : 0.61) + float(k) * 17.3, id = floor(g);
+    float h = hash1(id), t = uTime * (3.0 + 3.0 * h) + h * 40.0, n = floor(t);
+    vec2 c = 0.3 + 0.4 * vec2(hash1(id + n * 1.7), hash1(id + n * 2.9 + 5.0));
+    sum += step(hash1(id + n * 0.37 + 9.0), like) * sin(3.14159 * (t - n)) * smoothstep(0.36, 0.05, length((g - id - c) * vec2(0.8, 1.0))) * (0.35 + h);
+  }
+  return sum;
+}`;
 export const LOW_SUN = /* glsl */ `
 uniform float uLow;
 vec3 lowSky(vec3 c, float up, float fromSun){      // up: tangent above the horizon; fromSun: radians round from the sun
@@ -108,27 +127,35 @@ function software(canvas: HTMLCanvasElement) {
   );
 }
 
+/** Milliseconds between pictures: about fifteen a second, as webcams send. */
+const PACE = 62;
 /**
  * Draw again and again while the canvas is on screen, or once for each change
- * where the picture is to be still. A slow device is given fewer lines, and one
- * that cannot keep up at all a still picture, so that the page stays usable.
+ * where the picture is to be still. A device that falls behind is given fewer
+ * lines, then fewer pictures a second, and at last a still one, so that the
+ * page stays usable and nobody watches it stutter.
  */
+const LADDER = [
+  { lines: 720, every: PACE },
+  { lines: 540, every: PACE },
+  { lines: 400, every: PACE },
+  { lines: 400, every: 100 },
+  { lines: 400, every: 160 },
+];
 export function clock({
   canvas,
   still,
-  every,
   ready,
   size,
   step,
 }: {
   canvas: HTMLCanvasElement;
   still: boolean;
-  every: number;
   ready: () => boolean;
   size: (lines: number) => boolean;
   step: (dt: number) => void;
 }) {
-  let lines = 720,
+  let rung = 0,
     seen = 0,
     slow = 0,
     stuck = 0,
@@ -139,7 +166,7 @@ export function clock({
     due = true;
   if (software(canvas)) {
     still = true;
-    lines = 400;
+    rung = LADDER.length - 1;
   }
   const eye = new IntersectionObserver((e) => {
     visible = e[e.length - 1].isIntersecting;
@@ -151,6 +178,7 @@ export function clock({
       last = now;
       return;
     }
+    const { lines, every } = LADDER[rung];
     if (still) {
       if (size(lines) || due) {
         due = false;
@@ -164,9 +192,12 @@ export function clock({
     if (stuck === 3 || (stuck && gap > 1500)) still = true;
     if (gap < 500) {
       seen++;
-      if (gap > 95) slow++;
-      if (seen === 45) {
-        if (slow > 20 && lines > 400) lines = lines > 540 ? 540 : 400;
+      if (gap > Math.max(95, every * 1.6)) slow++;
+      if (seen === 30) {
+        if (slow > 14) {
+          if (rung < LADDER.length - 1) rung++;
+          else still = true;
+        }
         seen = slow = 0;
       }
     }

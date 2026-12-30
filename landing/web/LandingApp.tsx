@@ -204,12 +204,11 @@ export default function LandingApp() {
         <section className="ld-ground ld-sea ld-pad" id="tides">
           <div className="ld-wrap">
             <h2 className="ld-rise">
-              See how deep the water is, <em>at every hour of the tide.</em>
+              A physics model <em>built on ten years of data.</em>
             </h2>
             <p className="ld-lede ld-rise">
-              We mapped the shallows around the whole coast of Ireland, using
-              nearly ten years of satellite pictures. Bright blue is deep enough
-              for your foil. Sand colour means it is dry.
+              We mapped the intertidal zone around the whole coast of Ireland
+              using ten years of satellite imagery.
             </p>
             <div
               className="ld-tide ld-rise"

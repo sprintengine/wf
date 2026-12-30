@@ -13,7 +13,9 @@
  *   3. The stars, rated again as a finger drags the lightest wind that the
  *      rider likes up, and then the strongest down.
  *   4. The tide map, at high water and at low water.
- *   5. The AI page's own stage (ai/web/AiApp.tsx), loaded when it is near.
+ *   5. The community: events, activities and the leaderboards, those that are
+ *      switched on (landing/web/Community.tsx).
+ *   6. The AI page's own stage (ai/web/AiApp.tsx), loaded when it is near.
  *
  * The pictures are screenshots of the real site, in public/landing. They are
  * retaken with scripts/landing/shots.mjs.
@@ -25,6 +27,7 @@ import {
   SETTINGS_HREF,
   STARS_HREF,
 } from "../../force5/src/siteNav";
+import { Community, SHOWS_COMMUNITY } from "./Community";
 import "./landing.css";
 import { startScenes } from "./scenes";
 import { markVisited } from "./visitor";
@@ -173,6 +176,7 @@ export default function LandingApp() {
             <nav aria-label="This page">
               <a href="#stars">Your stars</a>
               <a href="#tides">Tides</a>
+              {SHOWS_COMMUNITY && <a href="#community">Community</a>}
               <a href="#ai">Use with AI</a>
               <a className="ld-btn is-small" {...open}>
                 Open the forecast
@@ -183,7 +187,7 @@ export default function LandingApp() {
             <div>
               <h1>
                 The wing foil forecast for Ireland.{" "}
-                <em>Every forecast, free.</em>
+                <em>Free, by riders, for riders.</em>
               </h1>
               <p>
                 See the wind, waves and tide for about 150 spots. Each spot gets
@@ -193,9 +197,7 @@ export default function LandingApp() {
                 <a className="ld-btn" {...open}>
                   Open the forecast
                 </a>
-                <span className="ld-free">
-                  It’s free, and there is no account.
-                </span>
+                <span className="ld-free">The forecast needs no account.</span>
               </div>
             </div>
             <Phone />
@@ -340,6 +342,8 @@ export default function LandingApp() {
           </div>
         </section>
 
+        {SHOWS_COMMUNITY && <Community />}
+
         <div className="ld-ai" id="ai" ref={ai}>
           {near && (
             <Suspense fallback={null}>
@@ -354,7 +358,8 @@ export default function LandingApp() {
               All of it is <em>free.</em>
             </h2>
             <p className="ld-lede ld-rise">
-              There is no account, no trial and no premium tier.
+              Made by the community, for the community. There is no trial and no
+              premium tier.
             </p>
             <div className="ld-actions ld-rise">
               <a className="ld-btn" {...open}>

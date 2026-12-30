@@ -16,7 +16,6 @@
 import * as maplibregl from "maplibre-gl";
 import { nextLight, type Way } from "./lightHit";
 import type { LightState } from "./lights";
-import { MARKS_EVENT } from "./mapItems";
 import { arrowSvg, part } from "./mapCard";
 import { speedShort, speedWords, unitLabel, type Units } from "./units";
 import { compass, type Spot } from "./weather";
@@ -338,7 +337,6 @@ export function createCountyLabels(
       marker.setOffset(at ? [at.x - items[i].x, at.y - items[i].y] : [0, 0]);
     });
     rove();
-    box.dispatchEvent(new Event(MARKS_EVENT));
   };
   /**
    * The counties are one stop on Tab, as the lights are (./lights.ts): the

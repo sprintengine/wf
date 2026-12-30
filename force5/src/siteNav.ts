@@ -138,8 +138,8 @@ export const reportIdFromPath = (pathname: string): string | null =>
   /^\/lost-and-found\/([0-9a-z]+)\/?$/.exec(pathname)?.[1] ?? null;
 
 /**
- * An event's own link, `/event/<id>`, short enough to paste: the full chart,
- * opened on it (src/lastView.ts `openingPath`).
+ * An event's own link, `/event/<id>`, short enough to paste: the spot
+ * finder's map, opened on it (src/lastView.ts `openingPath`).
  */
 const EVENT_PATH = /^\/event(\/|$)/;
 
@@ -152,7 +152,7 @@ export const eventHref = (id: string) => `/event/${id}`;
 export const eventIdFromPath = (pathname: string): string | null =>
   /^\/event\/([0-9a-z]+)\/?$/.exec(pathname)?.[1] ?? null;
 
-/** The word on the full chart's address that opens it on an event. */
+/** The word on the spot finder's address that opens its map on an event. */
 export const EVENT_PARAM = "event";
 
 /** `/ai` and everything under it — but not `/aid` or `/air`. */
@@ -195,10 +195,10 @@ export const riderFromPath = (pathname: string): string | null =>
 export const TRACK_HREF = "/track";
 const TRACK_PATH = /^\/track(\/|$)/;
 
-/** The word on the full chart's address that opens it on a session shared there. */
+/** The word on the spot finder's address that opens its map on a session shared there. */
 export const SESSION_PARAM = "session";
 export const sharedSessionHref = (id: string) =>
-  `/?${MAP_PARAM}&${SESSION_PARAM}=${encodeURIComponent(id)}`;
+  `/?${SESSION_PARAM}=${encodeURIComponent(id)}`;
 
 export function isTrackPath(pathname: string): boolean {
   return TRACK_PATH.test(pathname);

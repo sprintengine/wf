@@ -832,6 +832,11 @@ jobs:
           node .train/scripts/release/release.mjs configure-site pages "${{ vars.STAGING_FORECAST_BASE_URL }}"
           npx --yes wrangler@4 pages deploy pages --project-name "$PAGES_PROJECT" --branch staging \
             --commit-hash "$REF" --commit-message "${VERSION} (staging)"
+      # Pages answers the new page before all of its scripts: a page opened then
+      # stays blank.
+      - name: Wait until staging serves the whole build
+        if: env.PAGES_PROJECT != ''
+        run: node .train/scripts/release/wait-for-site.mjs pages "${{ vars.STAGING_SITE_URL }}"
       - name: Smoke the staging site
         if: env.PAGES_PROJECT != ''
         env:
@@ -1070,6 +1075,11 @@ jobs:
           if [ -f latest.json ]; then mkdir -p pages/app && cp latest.json pages/app/latest.json; fi
           npx --yes wrangler@4 pages deploy pages --project-name "$PAGES_PROJECT" --branch main \
             --commit-hash "$REF" --commit-message "${VERSION}"
+      # Pages answers the new page before all of its scripts: a page opened then
+      # stays blank.
+      - name: Wait until production serves the whole build
+        if: env.PAGES_PROJECT != ''
+        run: node .train/scripts/release/wait-for-site.mjs pages "${{ vars.PRODUCTION_SITE_URL }}"
       - name: Smoke the production site
         if: env.PAGES_PROJECT != ''
         env:

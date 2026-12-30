@@ -25,7 +25,8 @@ import { speedLines, type Session } from "./track";
 
 /**
  * In this chunk, which is there before it is asked for. In one of its own, the
- * build puts the map library's stylesheet after map.css, and the map loses its marks.
+ * build split the map library's stylesheet off by itself, and the full chart no
+ * longer drew what is behind a county's label (e2e/community/sessions.spec.ts).
  */
 export { pictureChart } from "./pictureChart";
 

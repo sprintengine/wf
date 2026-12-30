@@ -998,6 +998,13 @@ const MARKET: Screen[] = [
     "A listing",
     BUYER,
     ({ world }) => `/market/listing/${world.market.featured.id}`,
+    async ({ page, snap }) => {
+      await page.getByRole("button", { name: "Report this listing" }).click();
+      await expect(
+        page.getByRole("heading", { name: "Report this listing" }),
+      ).toBeVisible();
+      await snap("report-dialog");
+    },
   ),
   market(
     "listing-contacted",
@@ -1069,6 +1076,12 @@ const MARKET: Screen[] = [
   market("me-saved", "My saved listings", BUYER, "/market/me/saved"),
   market("me-reviews", "My reviews", BUYER, "/market/me/reviews"),
   market("me-profile", "My profile", SELLER, "/market/me/profile"),
+  market(
+    "me-reports",
+    "Reported listings, for staff",
+    STAFF,
+    "/market/me/reports",
+  ),
   market("me-signed-out", "My account, signed out", undefined, "/market/me"),
   market(
     "seller",

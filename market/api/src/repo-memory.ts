@@ -8,6 +8,7 @@ import {
   histogram,
   withViewer,
   type ListingFields,
+  type NewReport,
   type PhotoRow,
   type Repo,
 } from "./repo.js";
@@ -26,6 +27,7 @@ interface Stored {
   listing: Omit<Listing, "photos" | "seller" | "saved" | "isOwner">;
   sellerId: string;
   photos: PhotoRow[];
+  takedownReason?: string;
 }
 
 interface StoredReview {
@@ -44,8 +46,16 @@ export function memoryRepo(
 ): Repo {
   const listings = new Map<string, Stored>();
   const saved = new Map<string, string[]>(); // userId -> listingIds in save order
-  const enquiries = new Set<string>(); // `${userId}\n${listingId}`
+  const enquiries = new Map<string, number>(); // `${userId}\n${listingId}` -> when
   const reviews = new Map<string, StoredReview>(); // `${reviewerId}\n${listingId}`
+
+  const reports: (NewReport & { createdAt: string; resolved: boolean })[] = [];
+
+  /** The moment a running suspension ends, or null. */
+  const suspension = (userId: string) => {
+    const until = users.peek(userId)?.suspendedUntil ?? null;
+    return until && Date.parse(until) > now().getTime() ? until : null;
+  };
 
   const sellerReviews = (sellerId: string) =>
     [...reviews.values()].filter((r) => r.sellerId === sellerId);
@@ -83,6 +93,7 @@ export function memoryRepo(
           height: p.height,
         })),
       seller: seller(s.sellerId),
+      takedownReason: s.takedownReason,
     };
     return withViewer(
       listing,
@@ -131,7 +142,7 @@ export function memoryRepo(
       const q = query.q?.toLowerCase();
       let items = [...listings.values()].filter((s) => {
         const l = s.listing;
-        if (l.status !== "active") return false;
+        if (l.status !== "active" || suspension(s.sellerId)) return false;
         if (query.category && l.category !== query.category) return false;
         if (query.county && l.county !== query.county) return false;
         if (query.condition && l.condition !== query.condition) return false;
@@ -226,7 +237,9 @@ export function memoryRepo(
     async listBySeller(sellerId) {
       return [...listings.values()]
         .filter(
-          (s) => s.sellerId === sellerId && s.listing.status !== "removed",
+          (s) =>
+            s.sellerId === sellerId &&
+            (s.listing.status !== "removed" || s.takedownReason),
         )
         .sort(byNewest)
         .map((s) => view(s, sellerId));
@@ -248,10 +261,13 @@ export function memoryRepo(
         b.createdAt.localeCompare(a.createdAt),
       );
       const summary = seller(sellerId);
+      const live = suspension(sellerId)
+        ? []
+        : mine.filter((s) => s.listing.status === "active");
       return {
         seller: { ...summary, bio: p.bio },
         stats: {
-          activeCount: mine.filter((s) => s.listing.status === "active").length,
+          activeCount: live.length,
           soldCount: summary.soldCount,
           listingCount: mine.filter((s) => s.listing.status !== "removed")
             .length,
@@ -259,10 +275,7 @@ export function memoryRepo(
           ratingCount: summary.ratingCount,
           ratingHistogram: histogram(rs.map((r) => r.rating)),
         },
-        active: mine
-          .filter((s) => s.listing.status === "active")
-          .sort(byNewest)
-          .map((s) => view(s, viewerId)),
+        active: live.sort(byNewest).map((s) => view(s, viewerId)),
         sold: mine
           .filter((s) => s.listing.status === "sold")
           .sort((a, b) =>
@@ -279,7 +292,10 @@ export function memoryRepo(
         .reverse()
         .map((id) => listings.get(id))
         .filter(
-          (s): s is Stored => Boolean(s) && s!.listing.status !== "removed",
+          (s): s is Stored =>
+            Boolean(s) &&
+            s!.listing.status !== "removed" &&
+            !suspension(s!.sellerId),
         )
         .map((s) => view(s, userId));
     },
@@ -293,7 +309,14 @@ export function memoryRepo(
     },
 
     async recordEnquiry(userId, listingId) {
-      enquiries.add(`${userId}\n${listingId}`);
+      const key = `${userId}\n${listingId}`;
+      if (!enquiries.has(key)) enquiries.set(key, now().getTime());
+    },
+
+    async countEnquiriesBy(userId, since) {
+      return [...enquiries].filter(
+        ([key, at]) => key.startsWith(`${userId}\n`) && at >= since.getTime(),
+      ).length;
     },
 
     async hasEnquired(userId, listingId) {
@@ -302,7 +325,7 @@ export function memoryRepo(
 
     async enquiryCounts(sellerId) {
       const counts: Record<string, number> = {};
-      for (const key of enquiries) {
+      for (const key of enquiries.keys()) {
         const listingId = key.split("\n")[1];
         if (listings.get(listingId)?.sellerId === sellerId)
           counts[listingId] = (counts[listingId] ?? 0) + 1;
@@ -343,6 +366,77 @@ export function memoryRepo(
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
         .map(toReview);
     },
+
+    async addReport(report) {
+      const open = reports.find(
+        (r) =>
+          !r.resolved &&
+          r.listingId === report.listingId &&
+          r.reporterId === report.reporterId,
+      );
+      if (open) {
+        open.reason = report.reason;
+        open.note = report.note;
+      } else
+        reports.push({
+          ...report,
+          createdAt: now().toISOString(),
+          resolved: false,
+        });
+    },
+
+    async countReportsBy(reporterId, since) {
+      return reports.filter(
+        (r) =>
+          r.reporterId === reporterId &&
+          Date.parse(r.createdAt) >= since.getTime(),
+      ).length;
+    },
+
+    async openReports() {
+      const open = reports.filter((r) => !r.resolved);
+      return [...new Set(open.map((r) => r.listingId))]
+        .slice(0, 100)
+        .map((id) => {
+          const s = listings.get(id)!;
+          return {
+            listing: view(s, null),
+            reports: open
+              .filter((r) => r.listingId === id)
+              .map((r) => ({
+                id: r.id,
+                reason: r.reason,
+                note: r.note,
+                reporter: {
+                  id: r.reporterId,
+                  displayName: users.peek(r.reporterId)?.displayName ?? "",
+                },
+                createdAt: r.createdAt,
+              })),
+            sellerSuspendedUntil: suspension(s.sellerId),
+          };
+        });
+    },
+
+    async resolveReports(listingId) {
+      for (const r of reports) if (r.listingId === listingId) r.resolved = true;
+    },
+
+    async takeDown(listingId, reason) {
+      const s = listings.get(listingId);
+      if (!s) return;
+      s.takedownReason = reason;
+      s.photos = [];
+      s.listing = {
+        ...s.listing,
+        status: "removed",
+        updatedAt: now().toISOString(),
+        soldAt: null,
+      };
+    },
+
+    // Kept for the record in the database, and read by no route.
+    async addModLog() {},
 
     async close() {},
   };

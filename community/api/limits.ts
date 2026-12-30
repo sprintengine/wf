@@ -31,10 +31,13 @@ export const RATES: Rates = {
   report: [{ max: 5, perMs: DAY }],
 };
 
-export interface Limiter {
+/** A limiter over a section's own actions. */
+export interface LimiterOf<A extends string> {
   /** Takes a token for the write about to happen, or ends the request with a 429. */
-  take(userId: string, action: RateAction): void;
+  take(userId: string, action: A): void;
 }
+
+export type Limiter = LimiterOf<RateAction>;
 
 /**
  * Ends the request with 429 and how many seconds to wait, in the body and in
@@ -71,10 +74,15 @@ const SWEEP_AT = 10_000;
 /** Refilling in fractions leaves a whole token a hair short. */
 const WHOLE = 1 - 1e-9;
 
+export function createLimiter(now?: () => Date): Limiter;
+export function createLimiter<A extends string>(
+  now: (() => Date) | undefined,
+  rates: Record<A, readonly Rate[]>,
+): LimiterOf<A>;
 export function createLimiter(
   now: () => Date = () => new Date(),
-  rates: Rates = RATES,
-): Limiter {
+  rates: Record<string, readonly Rate[]> = RATES,
+): LimiterOf<string> {
   const buckets = new Map<string, { tokens: number; at: number; rate: Rate }>();
 
   const refilled = (b: { tokens: number; at: number; rate: Rate }, t: number) =>

@@ -18,6 +18,8 @@ import type {
   PresignResponse,
   Profile,
   ProfileInput,
+  ReportedListing,
+  ReportInput,
   Review,
   ReviewEligibility,
   ReviewInput,
@@ -81,6 +83,33 @@ export class MarketApi {
   getSeller(id: string) {
     return this.request<SellerPage>("GET", `/sellers/${id}`);
   }
+  report(id: string, input: ReportInput) {
+    return this.request<{ ok: true }>("POST", `/listings/${id}/report`, input);
+  }
+
+  // ---- the site's team only
+  reports() {
+    return this.request<ReportedListing[]>("GET", "/reports");
+  }
+  dismissReports(id: string) {
+    return this.request<{ ok: true }>(
+      "POST",
+      `/listings/${id}/dismiss-reports`,
+    );
+  }
+  takeDown(id: string, reason: string) {
+    return this.request<{ ok: true }>("POST", `/listings/${id}/takedown`, {
+      reason,
+    });
+  }
+  suspendSeller(id: string, until: string | null) {
+    return this.request<{ id: string; suspendedUntil: string | null }>(
+      "PUT",
+      `/sellers/${id}/suspend`,
+      { until },
+    );
+  }
+
   me() {
     return this.request<MePayload>("GET", "/me");
   }

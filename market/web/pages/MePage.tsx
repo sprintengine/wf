@@ -30,6 +30,7 @@ import {
   usePageTitle,
 } from "../components";
 import ProfileForm from "./ProfileForm";
+import ReportsTab from "./ReportsTab";
 import { Link, paths } from "../router";
 import type { Listing, MePayload } from "../../shared/types";
 
@@ -38,6 +39,13 @@ const TABS = [
   { id: "saved", label: "Saved" },
   { id: "reviews", label: "Reviews" },
   { id: "profile", label: "Profile" },
+];
+
+/** The site's team has one more: what members have reported. */
+const STAFF_TABS = [
+  TABS[0],
+  { id: "reports", label: "Reports" },
+  ...TABS.slice(1),
 ];
 
 export const meStyles = tv({
@@ -88,7 +96,8 @@ export default function MePage({ tab }: { tab: string }) {
     () => (auth.signedIn ? api.me() : Promise.resolve(null)),
     [api, auth.signedIn],
   );
-  const current = TABS.some((t) => t.id === tab) ? tab : "listings";
+  const tabsShown = me.data?.profile.role === "staff" ? STAFF_TABS : TABS;
+  const current = tabsShown.some((t) => t.id === tab) ? tab : "listings";
 
   const shared = sharedStyles();
   const tabs = tabStyles();
@@ -140,7 +149,7 @@ export default function MePage({ tab }: { tab: string }) {
         Your account
       </Heading>
       <div className={tabs.base()} role="tablist" aria-label="Account sections">
-        {TABS.map((t) => (
+        {tabsShown.map((t) => (
           <Link
             key={t.id}
             to={paths.me(t.id)}
@@ -186,6 +195,7 @@ export default function MePage({ tab }: { tab: string }) {
           </Empty>
         ))}
       {current === "reviews" && <ReviewsGiven data={data} />}
+      {current === "reports" && <ReportsTab />}
       {current === "profile" && (
         <section className={shared.formWidth()}>
           <ProfileForm
@@ -259,6 +269,7 @@ function MyListings({
 
   const active = data.listings.filter((l) => l.status === "active");
   const sold = data.listings.filter((l) => l.status === "sold");
+  const takenDown = data.listings.filter((l) => l.takedownReason);
 
   // A plain function, not a component declared in here: a component type
   // made afresh each render remounts every row, which drops keyboard focus
@@ -385,6 +396,23 @@ function MyListings({
         <section className={styles.group()} aria-labelledby="me-sold">
           <Heading id="me-sold">Sold ({sold.length})</Heading>
           <ul className={styles.list()}>{sold.map((l) => row(l))}</ul>
+        </section>
+      )}
+      {takenDown.length > 0 && (
+        <section className={styles.group()} aria-labelledby="me-taken-down">
+          <Heading id="me-taken-down">
+            Taken down by the site’s team ({takenDown.length})
+          </Heading>
+          <ul className={styles.list()}>
+            {takenDown.map((l) => (
+              <li key={l.id} className={styles.item()}>
+                <span className={styles.itemText()}>
+                  <span className={styles.itemTitle()}>{l.title}</span>
+                  <span className={styles.about()}>{l.takedownReason}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
     </div>

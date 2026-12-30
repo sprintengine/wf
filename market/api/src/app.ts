@@ -21,14 +21,20 @@ import {
 import { fail } from "./errors.js";
 import type { Features } from "./env.js";
 import { ID_PATTERN, newId } from "./ids.js";
-import type { PhotoRow, Repo } from "./repo.js";
+import { createMarketLimiter, type MarketLimiter } from "./limits.js";
+import type { ModLogEntry, PhotoRow, Repo } from "./repo.js";
 import { keyBelongsTo, type Storage } from "./storage.js";
 import {
   createAlertsRouter,
   type AlertsDeps,
 } from "../../../alerts/api/router.js";
 import type { Hub } from "../../../community/api/hub.js";
-import type { Limiter } from "../../../community/api/limits.js";
+import {
+  dayStart,
+  rateLimited,
+  untilTomorrowMs,
+  type Limiter,
+} from "../../../community/api/limits.js";
 import type { Repo as CommunityRepo } from "../../../community/api/repo.js";
 import { createCommunityRouter } from "../../../community/api/router.js";
 import {
@@ -41,6 +47,7 @@ import type { ForecastSource } from "../../../mcp/api/source.js";
 import {
   blockSuspended,
   createSiteRouter,
+  isSuspended,
   meHandlers,
 } from "../../../site/api/router.js";
 import {
@@ -67,7 +74,10 @@ import {
   listingInputSchema,
   parseListingQuery,
   presignRequestSchema,
+  reportInputSchema,
   reviewInputSchema,
+  suspendInputSchema,
+  takedownInputSchema,
 } from "../../shared/validate.js";
 
 export interface AppDeps {
@@ -83,12 +93,14 @@ export interface AppDeps {
   storagePrefix: string;
   corsOrigins: string[] | "*";
   authMode: "clerk" | "dev";
-  /** The clock the community measures its edit window on. Tests move it. */
+  /** The clock that edit windows and rate limits are measured on. Tests move it. */
   now?: () => Date;
   /** Where the community announces a committed write to its open threads. */
   hub?: Hub;
   /** The community's rate limits. Left out, the real ones; see community/api/limits.ts. */
   limiter?: Limiter;
+  /** The marketplace's own. Left out, the real ones; see limits.ts. */
+  marketLimiter?: MarketLimiter;
   /**
    * Where the MCP endpoint reads the published forecast. Left out, /api/mcp
    * is not mounted.
@@ -118,6 +130,8 @@ const JSON_LIMIT = 64 * 1024;
 
 export function createApp(deps: AppDeps) {
   const { repo, people, storage } = deps;
+  const now = deps.now ?? (() => new Date());
+  const limiter = deps.marketLimiter ?? createMarketLimiter(now);
   const app = new Hono<Env>();
   const features: Features = {
     gust: true,
@@ -222,6 +236,14 @@ export function createApp(deps: AppDeps) {
     return c.json(await repo.listListings(query, c.var.userId));
   });
 
+  const isStaff = async (userId: string | null) =>
+    userId != null && (await people.users.getUser(userId))?.role === "staff";
+
+  async function sellerSuspended(sellerId: string): Promise<boolean> {
+    const seller = await people.users.getUser(sellerId);
+    return seller != null && isSuspended(seller, now().getTime());
+  }
+
   async function visibleListing(
     id: string,
     viewerId: string | null,
@@ -229,10 +251,14 @@ export function createApp(deps: AppDeps) {
     if (!ID_PATTERN.test(id))
       fail(404, "not_found", "That listing does not exist.");
     const listing = await repo.getListing(id, viewerId);
-    // A removed listing is gone for everyone but its owner.
+    // A removed listing, or a suspended seller's, is gone for everyone but its
+    // owner and the site's team, who may be looking into a report on it.
     if (
       !listing ||
-      (listing.status === "removed" && listing.seller.id !== viewerId)
+      (listing.seller.id !== viewerId &&
+        (listing.status === "removed" ||
+          (await sellerSuspended(listing.seller.id))) &&
+        !(await isStaff(viewerId)))
     ) {
       fail(
         404,
@@ -247,6 +273,12 @@ export function createApp(deps: AppDeps) {
     const listing = await visibleListing(id, userId);
     if (listing.seller.id !== userId)
       fail(403, "forbidden", "Only the seller can change this listing.");
+    if (listing.takedownReason)
+      fail(
+        403,
+        "taken_down",
+        "The site’s team took this listing down, so it cannot be changed or relisted.",
+      );
     return listing;
   }
 
@@ -349,6 +381,7 @@ export function createApp(deps: AppDeps) {
         await c.req.json(),
       );
       const { rows } = resolvePhotos(photos, [], userId);
+      limiter.take(userId, "listing");
       const listing = await repo.createListing(newId(), userId, fields, rows);
       return c.json(listing, 201);
     },
@@ -415,8 +448,21 @@ export function createApp(deps: AppDeps) {
     const listing = await visibleListing(c.req.param("id"), userId);
     const profile = await people.users.getUser(listing.seller.id);
     if (!profile) fail(404, "not_found", "The seller's profile is gone.");
-    if (listing.seller.id !== userId)
+    if (
+      listing.seller.id !== userId &&
+      !(await repo.hasEnquired(userId, listing.id))
+    ) {
+      // Enough for anyone buying, and too few to collect everyone's number.
+      if (
+        (await repo.countEnquiriesBy(userId, dayStart(now()))) >=
+        LIMITS.contactsPerDay
+      )
+        rateLimited(
+          untilTomorrowMs(now()),
+          `You have asked ${LIMITS.contactsPerDay} sellers for their details today, which is the most anyone can. You can ask more tomorrow.`,
+        );
       await repo.recordEnquiry(userId, listing.id);
+    }
     const contact: SellerContact = {
       displayName: profile.displayName,
       email: profile.contactEmail,
@@ -475,6 +521,7 @@ export function createApp(deps: AppDeps) {
         fail(403, status.reason, messages[status.reason]);
       }
       const input = reviewInputSchema.parse(await c.req.json());
+      limiter.take(userId, "review");
       // The review names its reviewer, so the reviewer needs a row by now.
       await ensureUser(people, userId);
       const review = await repo.upsertReview(
@@ -508,6 +555,122 @@ export function createApp(deps: AppDeps) {
         fail(400, "invalid", "Send { saved: true | false }.");
       await repo.setSaved(userId, listing.id, body.saved);
       return c.json({ id: listing.id, saved: body.saved });
+    },
+  );
+
+  // ---- reports, and what the site's team does about them --------------------
+
+  r.post(
+    "/listings/:id/report",
+    requireAuth,
+    bodyLimit({ maxSize: JSON_LIMIT }),
+    async (c) => {
+      const userId = c.var.userId!;
+      const listing = await visibleListing(c.req.param("id"), userId);
+      if (listing.seller.id === userId)
+        fail(403, "own-listing", "You cannot report your own listing.");
+      const input = reportInputSchema.parse(await c.req.json());
+      if (
+        (await repo.countReportsBy(userId, dayStart(now()))) >=
+        LIMITS.reportsPerDay
+      )
+        rateLimited(
+          untilTomorrowMs(now()),
+          `That is ${LIMITS.reportsPerDay} reports today, which is the most anyone can send. You can report again tomorrow.`,
+        );
+      // The report's row names its reporter, so they need a row by now.
+      await ensureUser(people, userId);
+      await repo.addReport({
+        id: newId(),
+        listingId: listing.id,
+        reporterId: userId,
+        reason: input.reason,
+        note: input.note ?? null,
+      });
+      return c.json({ ok: true }, 201);
+    },
+  );
+
+  /** After requireAuth. A member is refused before anything is read or written. */
+  const staffOnly = async (c: Context<Env>, next: Next) => {
+    if (!(await isStaff(c.var.userId)))
+      fail(403, "forbidden", "Only the site’s team can do that.");
+    await next();
+  };
+
+  const log = (entry: Omit<ModLogEntry, "id">) =>
+    repo.addModLog({ id: newId(), ...entry });
+
+  r.get("/reports", requireAuth, staffOnly, async (c) =>
+    c.json(await repo.openReports()),
+  );
+
+  r.post("/listings/:id/dismiss-reports", requireAuth, staffOnly, async (c) => {
+    const listing = await visibleListing(c.req.param("id"), c.var.userId);
+    await repo.resolveReports(listing.id, "dismissed");
+    await log({
+      actorId: c.var.userId!,
+      action: "dismiss-reports",
+      targetType: "listing",
+      targetId: listing.id,
+      reason: null,
+    });
+    return c.json({ ok: true });
+  });
+
+  r.post(
+    "/listings/:id/takedown",
+    requireAuth,
+    staffOnly,
+    bodyLimit({ maxSize: JSON_LIMIT }),
+    async (c) => {
+      const listing = await visibleListing(c.req.param("id"), c.var.userId);
+      const { reason } = takedownInputSchema.parse(await c.req.json());
+      const photos = await repo.listingPhotos(listing.id);
+      await repo.takeDown(listing.id, reason);
+      await repo.resolveReports(listing.id, "removed");
+      await log({
+        actorId: c.var.userId!,
+        action: "takedown",
+        targetType: "listing",
+        targetId: listing.id,
+        reason,
+      });
+      await discard(photos.map((p) => p.storageKey));
+      return c.json({ ok: true });
+    },
+  );
+
+  // The same suspension the community sets: it holds across the whole site.
+  r.put(
+    "/sellers/:id/suspend",
+    requireAuth,
+    staffOnly,
+    bodyLimit({ maxSize: JSON_LIMIT }),
+    async (c) => {
+      const { until } = suspendInputSchema.parse(await c.req.json());
+      if (until && Date.parse(until) <= now().getTime())
+        fail(400, "invalid", "Suspend until a moment that is still to come.");
+      const seller = await people.users.getUser(c.req.param("id"));
+      if (!seller) fail(404, "not_found", "There is no such seller.");
+      if (seller.role === "staff")
+        fail(
+          403,
+          "forbidden",
+          "Someone on the site’s team cannot be suspended.",
+        );
+      await people.users.setSuspendedUntil(
+        seller.id,
+        until ? new Date(until) : null,
+      );
+      await log({
+        actorId: c.var.userId!,
+        action: until ? "suspend" : "unsuspend",
+        targetType: "user",
+        targetId: seller.id,
+        reason: until ? `Until ${until}` : null,
+      });
+      return c.json({ id: seller.id, suspendedUntil: until });
     },
   );
 
@@ -546,9 +709,12 @@ export function createApp(deps: AppDeps) {
     requireAuth,
     bodyLimit({ maxSize: JSON_LIMIT }),
     async (c) => {
-      const { contentType } = presignRequestSchema.parse(await c.req.json());
+      const { contentType, byteLength } = presignRequestSchema.parse(
+        await c.req.json(),
+      );
+      limiter.take(c.var.userId!, "upload");
       const key = storage.keyFor(c.var.userId!, contentType);
-      return c.json(await storage.presign(key, contentType));
+      return c.json(await storage.presign(key, contentType, byteLength));
     },
   );
 

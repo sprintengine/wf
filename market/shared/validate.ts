@@ -10,9 +10,11 @@ import {
   CURRENCIES,
   LIMITS,
   PHOTO_CONTENT_TYPES,
+  REPORT_REASON_IDS,
   SORTS,
   type Currency,
   type ListingQuery,
+  type ReportReason,
 } from "./types.js";
 import {
   county,
@@ -98,6 +100,26 @@ export const reviewInputSchema = z.object({
 
 export type ReviewInputParsed = z.infer<typeof reviewInputSchema>;
 
+export const reportInputSchema = z.object({
+  reason: z.enum(REPORT_REASON_IDS as [ReportReason, ...ReportReason[]], {
+    error: "Choose what is wrong with it",
+  }),
+  note: optionalText(LIMITS.reportNoteMax),
+});
+
+/** Staff: the seller reads the reason, so there always is one. */
+export const takedownInputSchema = z.object({
+  reason: trimmed(LIMITS.takedownReasonMax).min(
+    4,
+    "Say why, so the seller knows",
+  ),
+});
+
+/** Staff: a moment to come, or null to lift it. */
+export const suspendInputSchema = z.object({
+  until: z.iso.datetime().nullable(),
+});
+
 export const presignRequestSchema = z.object({
   contentType: z.enum(PHOTO_CONTENT_TYPES),
   byteLength: z.number().int().positive().max(LIMITS.photoBytesMax),
@@ -182,6 +204,19 @@ export function parsePriceInput(text: string): number | null {
   const [whole, minor = ""] = cleaned.split(".");
   const cents = Number(whole) * 100 + Number(minor.padEnd(2, "0"));
   return Number.isSafeInteger(cents) ? cents : null;
+}
+
+/**
+ * A phone number as wa.me wants it: the country code and digits, no plus. A
+ * number typed the local way is Irish, unless it is an eleven-digit 07, which
+ * is a mobile in the North.
+ */
+export function whatsappNumber(phone: string): string {
+  const digits = phone.replace(/\D/g, "");
+  if (phone.trim().startsWith("+")) return digits;
+  if (digits.startsWith("00")) return digits.slice(2);
+  if (/^07\d{9}$/.test(digits)) return `44${digits.slice(1)}`;
+  return digits.replace(/^0/, "353");
 }
 
 /** Human "3 days ago" style age for listing cards. */

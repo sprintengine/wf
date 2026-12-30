@@ -2,6 +2,7 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  Flag,
   Image as ImageIcon,
   Mail,
   MessageCircle,
@@ -44,7 +45,8 @@ import type {
   ReviewEligibility,
   SellerContact,
 } from "../../shared/types";
-import { relativeAge } from "../../shared/validate";
+import { relativeAge, whatsappNumber } from "../../shared/validate";
+import { ReportDialog } from "./ReportDialog";
 
 export const listingStyles = tv({
   slots: {
@@ -420,6 +422,7 @@ export function Aside({
     });
 
   const [confirmRemove, setConfirmRemove] = useState(false);
+  const [reporting, setReporting] = useState(false);
   const [shared, setShared] = useState(false);
 
   const share = async () => {
@@ -452,10 +455,6 @@ export function Aside({
   const where = listing.town
     ? `${listing.town}, Co. ${listing.county}`
     : `Co. ${listing.county}`;
-  const whatsappNumber = contact?.phone
-    ?.replace(/^0/, "353")
-    .replace(/^\+/, "");
-
   const shareButton = (
     <Button
       variant="outline"
@@ -506,7 +505,11 @@ export function Aside({
           </div>
         </div>
 
-        {listing.isOwner ? (
+        {listing.takedownReason ? (
+          <Notice level="warn" title="The site’s team took this listing down">
+            {listing.takedownReason}
+          </Notice>
+        ) : listing.isOwner ? (
           <div className={styles.stack()}>
             <div className={styles.actions()}>
               <Link
@@ -559,10 +562,10 @@ export function Aside({
             <Heading level="card" as="h2">
               Contact {contact.displayName}
             </Heading>
-            {contact.whatsapp && whatsappNumber && (
+            {contact.whatsapp && contact.phone && (
               <a
                 className={buttonStyles({ variant: "primary", size: "lg" })}
-                href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`Hi, I'm interested in your wingfoil.ie listing: ${listing.title}`)}`}
+                href={`https://wa.me/${whatsappNumber(contact.phone)}?text=${encodeURIComponent(`Hi, I'm interested in your wingfoil.ie listing: ${listing.title}`)}`}
                 target="_blank"
                 rel="noreferrer"
               >
@@ -671,6 +674,28 @@ export function Aside({
           </Notice>
         </aside>
       )}
+
+      {!listing.isOwner && auth.provider !== "none" && (
+        <div className={styles.actions()}>
+          <Button
+            variant="quiet"
+            size="sm"
+            onClick={() =>
+              gated(auth, async () => {
+                setReporting(true);
+              })
+            }
+          >
+            <Flag size={14} strokeWidth={1.5} aria-hidden="true" /> Report this
+            listing
+          </Button>
+        </div>
+      )}
+      <ReportDialog
+        open={reporting}
+        onReport={(input) => api.report(listing.id, input)}
+        onClose={() => setReporting(false)}
+      />
 
       <ConfirmDialog
         open={confirmRemove}

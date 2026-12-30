@@ -1,6 +1,6 @@
 """Download DWD ICON-EU surface weather GRIB2 and publish an Ireland variables bundle.
 
-No API key (DWD open data, CC BY 4.0). Thirteen single-level parameters are read
+No API key (DWD open data, CC BY 4.0). Twelve single-level parameters are read
 from the same four ICON-EU cycles as the wind importer, cropped to the same
 Ireland/Atlantic 0.0625° grid, and published as a `kind: "weather"` bundle: a
 declared `variables` map, a precomputed series per riding location carrying
@@ -12,7 +12,7 @@ Steps are hourly by default, so each hour's rain is its own and not a share of
 a three-hour total.
 
 Units are converted and rounded once, here, so nothing downstream has to guess:
-°C, mm, %, hPa, km, J/kg. `tp` is DWD's precipitation accumulated since
+°C, mm, %, hPa, J/kg. `tp` is DWD's precipitation accumulated since
 initialization and `precip` the amount in the interval ending at the step,
 differenced from it and null at hour 0. `pop` is the chance of rain over the
 same interval, a place's own and never a cell's: the share of the cells around
@@ -22,26 +22,25 @@ averaged. `tg` is the model's ground/skin temperature, which over sea only
 approximates SST; it is published as a labelled proxy, not as an SST product.
 """
 import argparse
-import bz2
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 import os
 import sys
 
-import eccodes as ec
 import numpy as np
 
-from fetch_forecast import (BASE, ROOT, decode_handle, get, listing, load_spots,
-                            published_in_bucket, sample, spots_file, write_json)
+from fetch_forecast import (ROOT, get, load_spots, native_grid, published_in_bucket, sample,
+                            spots_file, write_json)
+import icon_eu
 import rain_chance
 from registry import UNCHANGED_EXIT
 from rundir import frame_name, write_run
 import timing
 
 MODEL = "icon-eu-weather"
-CYCLES = ("00", "06", "12", "18")
+CYCLES = icon_eu.CYCLES
 MAX_HOURS = 72       # ICON-EU publishes hourly steps to +78 h, three-hourly beyond.
-DEFAULT_STEP = 1     # Hourly: each hour's rain and sky its own (about 845 MB a run).
+DEFAULT_STEP = 1     # Hourly: each hour's rain and sky its own (about 767 MB a run).
 MAX_AGE_HOURS = 12   # Four cycles a day, each published about 3.5 hours after its run.
 KELVIN = -273.15     # Added to kelvin to get degrees Celsius.
 CODE = "code"        # A code-table entry, never interpolated and never a measurement.
@@ -55,22 +54,22 @@ CODE = "code"        # A code-table entry, never interpolated and never a measur
 # published range: a value outside it plus `slack` fails the run, and a value
 # inside the slack is clipped, which is how DWD's 100.0006 % humidity becomes 100.
 VARIABLES = {
-    "t2m": {"directory": "t_2m", "category": 0, "number": 0, "level": 2,
+    "t2m": {"directory": "T_2M", "category": 0, "number": 0, "level": 2,
             "levels": ("heightAboveGround",), "sourceUnits": ("K",), "stepType": "instant",
             "offset": KELVIN, "decimals": 1, "range": (-50.0, 60.0),
             "units": "°C", "label": "Air temperature",
             "description": "Air temperature 2 m above ground (DWD T_2M), converted from kelvin"},
-    "td2m": {"directory": "td_2m", "category": 0, "number": 6, "level": 2,
+    "td2m": {"directory": "TD_2M", "category": 0, "number": 6, "level": 2,
              "levels": ("heightAboveGround",), "sourceUnits": ("K",), "stepType": "instant",
              "offset": KELVIN, "decimals": 1, "range": (-60.0, 45.0),
              "units": "°C", "label": "Dew point",
              "description": "Dew-point temperature 2 m above ground (DWD TD_2M), converted from kelvin"},
-    "rh2m": {"directory": "relhum_2m", "category": 1, "number": 1, "level": 2,
+    "rh2m": {"directory": "RELHUM_2M", "category": 1, "number": 1, "level": 2,
              "levels": ("heightAboveGround",), "sourceUnits": ("%",), "stepType": "instant",
              "decimals": 0, "range": (0.0, 100.0), "slack": 1.0,
              "units": "%", "label": "Relative humidity",
              "description": "Relative humidity 2 m above ground (DWD RELHUM_2M), whole per cent"},
-    "tp": {"directory": "tot_prec", "category": 1, "number": 52, "level": 0,
+    "tp": {"directory": "TOT_PREC", "category": 1, "number": 52, "level": 0,
            "levels": ("surface",), "sourceUnits": ("kg m**-2", "kg m-2"), "stepType": "accum",
            "decimals": 1, "range": (0.0, 2000.0),
            "units": "mm", "label": "Precipitation since run",
@@ -83,49 +82,44 @@ VARIABLES = {
     # A place's own, never a cell's: worked out from `precip` around each place
     # (rain_chance.py) and published in the series only.
     "pop": {"directory": None, **rain_chance.VARIABLE},
-    "clct": {"directory": "clct", "category": 6, "number": 1, "level": 0,
+    "clct": {"directory": "CLCT", "category": 6, "number": 1, "level": 0,
              "levels": ("surface",), "sourceUnits": ("%",), "stepType": "instant",
              "decimals": 0, "range": (0.0, 100.0), "slack": 1.0,
              "units": "%", "label": "Total cloud",
              "description": "Total cloud cover through the whole column (DWD CLCT)"},
-    "clcl": {"directory": "clcl", "category": 6, "number": 22, "level": 800,
+    "clcl": {"directory": "CLCL", "category": 6, "number": 22, "level": 800,
              "levels": ("isobaricLayer", "unknown"), "sourceUnits": ("%",), "stepType": "instant",
              "decimals": 0, "range": (0.0, 100.0), "slack": 1.0,
              "units": "%", "label": "Low cloud",
              "description": "Cloud cover from the ground to 800 hPa (DWD CLCL)"},
-    "clcm": {"directory": "clcm", "category": 6, "number": 22, "level": 400,
+    "clcm": {"directory": "CLCM", "category": 6, "number": 22, "level": 400,
              "levels": ("isobaricLayer", "unknown"), "sourceUnits": ("%",), "stepType": "instant",
              "decimals": 0, "range": (0.0, 100.0), "slack": 1.0,
              "units": "%", "label": "Medium cloud",
              "description": "Cloud cover between 800 and 400 hPa (DWD CLCM)"},
-    "clch": {"directory": "clch", "category": 6, "number": 22, "level": 0,
+    "clch": {"directory": "CLCH", "category": 6, "number": 22, "level": 0,
              "levels": ("isobaricLayer", "unknown"), "sourceUnits": ("%",), "stepType": "instant",
              "decimals": 0, "range": (0.0, 100.0), "slack": 1.0,
              "units": "%", "label": "High cloud",
              "description": "Cloud cover between 400 hPa and the model top (DWD CLCH)"},
-    "pmsl": {"directory": "pmsl", "category": 3, "number": 1, "level": 0,
+    "pmsl": {"directory": "PMSL", "category": 3, "number": 1, "level": 0,
              "levels": ("meanSea",), "sourceUnits": ("Pa",), "stepType": "instant",
              "scale": 0.01, "decimals": 1, "range": (870.0, 1090.0),
              "units": "hPa", "label": "Pressure (MSL)",
              "description": "Pressure reduced to mean sea level (DWD PMSL), converted from pascals"},
-    "vis": {"directory": "vis", "category": 19, "number": 0, "level": 0,
-            "levels": ("surface",), "sourceUnits": ("m",), "stepType": "instant",
-            "scale": 0.001, "decimals": 1, "range": (0.0, 150.0),
-            "units": "km", "label": "Visibility",
-            "description": "Near-surface horizontal visibility (DWD VIS), converted from metres"},
-    "cape": {"directory": "cape_ml", "category": 7, "number": 6, "level": 0,
+    "cape": {"directory": "CAPE_ML", "category": 7, "number": 6, "level": 0,
              "levels": ("unknown", "meanLayer", "surface"), "sourceUnits": ("J kg-1", "J kg**-1"),
              "stepType": "instant", "decimals": 0, "range": (0.0, 20000.0),
              "units": "J/kg", "label": "CAPE (mean layer)",
              "description": "Convective available potential energy of a mean-layer parcel (DWD CAPE_ML)"},
-    "ww": {"directory": "ww", "category": 19, "number": 25, "level": 0,
+    "ww": {"directory": "WW", "category": 19, "number": 25, "level": 0,
            "levels": ("surface",), "sourceUnits": ("Numeric",), "stepType": "instant",
            "kind": CODE, "decimals": 0, "range": (0.0, 99.0),
            "units": "WMO code", "label": "Present weather",
            "description": "WMO present-weather interpretation code (DWD WW), a code-table entry: "
                           "0–3 clear to overcast, 45 fog, 51–57 drizzle, 61–67 rain, 71–77 snow, "
                           "80–82 showers, 85–86 snow showers, 95–99 thunderstorm. Never averaged"},
-    "tg": {"directory": "t_g", "category": 0, "number": 0, "level": 0,
+    "tg": {"directory": "T_G", "category": 0, "number": 0, "level": 0,
            "levels": ("surface",), "sourceUnits": ("K",), "stepType": "instant",
            "offset": KELVIN, "decimals": 1, "range": (-60.0, 60.0),
            "units": "°C", "label": "Surface temperature (SST proxy at sea)",
@@ -157,8 +151,8 @@ def validate_metadata(metadata, field, run, hour):
         raise ValueError(f"Unexpected units for {field}: {metadata['units']}")
     if metadata["level"] != entry["level"] or metadata["typeOfLevel"] not in entry["levels"]:
         raise ValueError(f"Unexpected level for {field}")
-    if metadata["gridType"] != "regular_ll":
-        raise ValueError("Expected a regular latitude/longitude grid")
+    if metadata["gridType"] != icon_eu.GRID_TYPE:
+        raise ValueError("Expected ICON-EU's native grid")
     if metadata["stepType"] != entry["stepType"]:
         raise ValueError(f"Unexpected statistical processing for {field}")
     # Accumulations run from initialization; everything else is read at the valid hour.
@@ -191,18 +185,12 @@ def convert(field, values):
     return np.round(values, entry["decimals"]).tolist()
 
 
-def decode(path, field, run, hour, layout=None):
-    """One bz2 GRIB file: this provider's checks, this field's units, the shared crop."""
-    handle = ec.codes_new_from_message(bz2.decompress(path.read_bytes()))
-    try:
-        # ICON's cloud, CAPE and present-weather parameters are only named by DWD's
-        # own local tables, so the originating centre is part of their identity.
-        if ec.codes_get(handle, "centre") != "edzw":
-            raise ValueError("Expected a DWD (edzw) ICON-EU message")
-    except Exception:
-        ec.codes_release(handle)
-        raise
-    return decode_handle(handle, field, run, hour, layout, validate_metadata, convert)
+def decode(path, field, run, hour, layout):
+    """One GRIB file: this provider's checks, this field's units, the shared crop."""
+    values, metadata = icon_eu.decode(
+        path.read_bytes(), layout, lambda metadata: validate_metadata(metadata, field, run, hour),
+        nearest=VARIABLES[field].get("kind") == CODE)
+    return convert(field, values), layout, metadata
 
 
 def derive_precip(current, previous):
@@ -233,29 +221,8 @@ def sample_variable(grid, values, lon, lat, field):
 
 
 def discover(hours, requested_run=None):
-    """Newest run whose four-cycle inventories hold every field at every hour."""
-    inventories = {}
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        pending = {pool.submit(listing, cycle, directory): (cycle, field)
-                   for cycle in CYCLES for field, directory in DIRECTORIES.items()}
-        for future in as_completed(pending):
-            cycle, field = pending[future]
-            try:
-                inventories[(cycle, field)] = future.result()
-            except Exception as error:
-                print(f"Inventory unavailable ({cycle}/{field}): {error}", file=sys.stderr)
-    candidates = sorted({run for inventory in inventories.values() for run, _ in inventory}, reverse=True)
-    for run in candidates:
-        if requested_run and run != requested_run:
-            continue
-        cycle = run[-2:]
-        if all((run, hour) in inventories.get((cycle, field), {})
-               for hour in hours for field in DIRECTORIES):
-            return run, {(hour, field): inventories[(cycle, field)][(run, hour)]
-                         for hour in hours for field in DIRECTORIES}
-        print(f"Skipping incomplete ICON-EU {run}", flush=True)
-    raise RuntimeError("No complete requested run is available. "
-                       "Existing forecast has not been changed.")
+    """Newest run whose inventories hold every field at every hour."""
+    return icon_eu.discover(get, DIRECTORIES, hours, requested_run)
 
 
 def parse_args(argv=None):
@@ -301,7 +268,7 @@ def manifest_for(run, run_time, args, grid, frames, series):
     return {
         "schemaVersion": 1, "kind": "weather", "model": MODEL,
         "modelName": "ICON-EU surface weather", "provider": "DWD",
-        "modelDetail": "ICON-EU single-level surface fields, 0.0625° regular latitude/longitude",
+        "modelDetail": "ICON-EU single-level surface fields, from its native grid to 0.0625°",
         "resolutionKm": 6.5, "resolutionLabel": "0.0625° (about 6.5 km)",
         "run": run, "runTime": run_time.isoformat().replace("+00:00", "Z"),
         "generatedAt": datetime.now(timezone.utc).isoformat(), "stepHours": args.step,
@@ -329,11 +296,11 @@ def manifest_for(run, run_time, args, grid, frames, series):
             "ww is a WMO present-weather code, not a measurement: it is read from the cell "
             "containing a location and is never interpolated, averaged or blended between models."),
         "processing": (
-            f"Thirteen ICON-EU single-level parameters ({', '.join(sorted(DIRECTORIES.values()))}) are "
+            f"Twelve ICON-EU single-level parameters ({', '.join(sorted(DIRECTORIES.values()))}) are "
             "read from one cycle, checked for parameter, surface, units, statistical processing, "
-            "initialization and valid time, then cropped to 18°W–2°E / 48°–59°N on the source 0.0625° "
-            "grid, rows north-to-south and columns west-to-east. Values are converted to the published "
-            "units and rounded once (0.1 °C, whole per cent, 0.1 hPa, 0.1 km, 0.1 mm, whole J/kg) and "
+            "initialization and valid time, then interpolated from the model's own triangular cells to a "
+            "0.0625° grid over 18°W–2°E / 48°–59°N (ww from its nearest cell), rows north-to-south and "
+            "columns west-to-east. Values are converted to the published units and rounded once (0.1 °C, whole per cent, 0.1 hPa, 0.1 mm, whole J/kg) and "
             "clipped into their plausible range; a value outside it fails the run. precip is derived by "
             "differencing tot_prec, and pop from precip around each place (see rainChanceNote). "
             "Each frame carries precip and clct, on the whole crop, for the "
@@ -341,7 +308,7 @@ def manifest_for(run, run_time, args, grid, frames, series):
             "spotSeries carries every variable at every published hour, "
             "bilinearly sampled except ww, which is read from the containing cell, and pop. "
             "No hour is interpolated: only native forecast steps are published."),
-        "sourceUrl": BASE + "/",
+        "sourceUrl": icon_eu.BASE + "/",
         "attribution": "Weather data: Deutscher Wetterdienst (DWD) ICON-EU open data, licensed CC BY "
                        "4.0; converted, cropped and processed by Force5 (wingfoil.ie).",
         "licenseUrl": "https://www.dwd.de/EN/service/legal_notice/legal_notice_node.html",
@@ -371,12 +338,10 @@ def main(argv=None):
     def download(item):
         nonlocal downloaded
         (hour, field), url = item
-        path = cache / f"{hour:03d}-{field}.grib2.bz2"
+        path = cache / f"{hour:03d}-{field}.grib2"
         if not path.exists():
-            data = get(url)
             # Reject incomplete/error responses before adding to cache.
-            if not bz2.decompress(data).startswith(b"GRIB"):
-                raise ValueError(f"Not a GRIB response: {url}")
+            data = icon_eu.check_grib(get(url), url)
             temporary = path.with_suffix(".download")
             temporary.write_bytes(data)
             os.replace(temporary, path)
@@ -393,7 +358,7 @@ def main(argv=None):
     print(f"Sampling {len(spots)} spots from {spots_file()}", flush=True)
     output = ROOT / "public" / "weather"
     prefix = f"{MODEL}-{run}-{args.hours}h-v1"
-    layout, grid, previous_tp = None, None, None
+    layout, grid, previous_tp = native_grid(run), None, None
     frames, series, published = [], {spot["id"]: [] for spot in spots}, 0
     for hour in hours:
         fields = {}

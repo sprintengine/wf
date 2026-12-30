@@ -23,13 +23,16 @@
  * - The phone app (mobile/) and its alerts (alerts/) are described for when
  *   the app is out; the retention is alerts/api/repo-pg.ts `prune`.
  *
- * What the code cannot say (who is responsible, how to reach them, what is
- * switched on in Cloudflare's dashboard) is in brackets marked OWNER, for
- * the owner to fill in before the page is published.
+ * Who is responsible and how to reach them come from the build (./owner.ts).
+ * What the code cannot say (what is switched on in Cloudflare's dashboard, who
+ * hosts the accounts) is in brackets marked OWNER, for the owner to fill in
+ * before the page is published.
  */
 import { AI_HREF } from "../../force5/src/siteNav";
 import { FEATURES } from "../../shared/web/features";
 import { Heading, Link } from "../../ui";
+import { Contact } from "./Contact";
+import { CONTACT_EMAIL, RUN_BY } from "./owner";
 import { List, P, Section, Strong, Updated } from "./parts";
 
 /** Ireland's data protection authority, where anyone can complain. */
@@ -97,11 +100,8 @@ export function PrivacyPage() {
 
       <Section title="Who is responsible">
         <P>
-          wingfoil.ie is run by [OWNER: the name and postal address of the
-          person or organisation responsible for the site, which is the "data
-          controller" in data protection law]. For any question about your
-          privacy, contact [OWNER: a contact for privacy questions, for example
-          an email address].
+          {RUN_BY}, who is responsible for what it does with your data. For any
+          question about your privacy, <Contact />.
         </P>
       </Section>
 
@@ -207,8 +207,9 @@ export function PrivacyPage() {
         <P>
           If you report a problem on GitHub, as our support page suggests,
           GitHub's own privacy statement applies, and what you write there is
-          public. [OWNER: if you add another way to contact you, such as email,
-          say what you keep from those messages and for how long.]
+          public.{" "}
+          {CONTACT_EMAIL &&
+            "If you email us instead, we keep your message and your address only for as long as we need them to deal with what you asked."}
         </P>
       </Section>
 
@@ -240,9 +241,9 @@ export function PrivacyPage() {
           weight, wings and star settings. Alerts are delivered through Expo's
           notification service and Apple's or Google's. Choosing "Remove this
           phone" in the app deletes all of it at once, and we delete a phone's
-          data by ourselves once it has not been in touch for 180 days. [OWNER:
-          confirm this, and name the company that hosts the alert service,
-          before the app is released.]
+          data by ourselves once it has not been in touch for 180 days. Before
+          the app is released, this page will name the company that hosts the
+          alert service.
         </P>
       </Section>
 
@@ -269,9 +270,9 @@ export function PrivacyPage() {
       <Section title="Children">
         {ACCOUNTS ? (
           <P>
-            The forecast is for anyone interested in wing foiling. [OWNER: the
-            youngest age an account is for. In Ireland a child under 16 needs a
-            parent's consent for one.]
+            The forecast is for anyone interested in wing foiling. An account is
+            for people aged 16 or over. If you think someone younger has one,
+            tell us and we will delete it.
           </P>
         ) : (
           <P>

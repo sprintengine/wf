@@ -59,12 +59,12 @@ test("support links to the issues, the security policy and the AI page", async (
   const main = page.getByRole("main");
   await expect(
     main.getByRole("link", { name: /Report a problem/ }),
-  ).toHaveAttribute("href", "https://github.com/slopsmith/wf/issues/new");
+  ).toHaveAttribute("href", "https://github.com/sprintengine/wf/issues/new");
   await expect(
     main.getByRole("link", { name: "Report a vulnerability" }),
   ).toHaveAttribute(
     "href",
-    "https://github.com/slopsmith/wf/security/advisories/new",
+    "https://github.com/sprintengine/wf/security/advisories/new",
   );
   await expect(main.getByRole("link", { name: "Use with AI" })).toHaveAttribute(
     "href",

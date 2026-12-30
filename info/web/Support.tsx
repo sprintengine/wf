@@ -8,8 +8,10 @@
 import { AI_HREF, STARS_HREF } from "../../force5/src/siteNav";
 import { Heading, Link, Row, Rows } from "../../ui";
 import { List, P, Section, Strong, Updated } from "./parts";
+import { Contact } from "./Contact";
+import { CONTACT_EMAIL } from "./owner";
 
-export const REPOSITORY = "https://github.com/slopsmith/wf";
+export const REPOSITORY = "https://github.com/sprintengine/wf";
 export const ISSUES = `${REPOSITORY}/issues`;
 export const NEW_ISSUE = `${ISSUES}/new`;
 export const SECURITY_REPORT = `${REPOSITORY}/security/advisories/new`;
@@ -63,11 +65,11 @@ export function SupportPage() {
           <Strong>Issues are public.</Strong> Anyone can read them, so do not
           put your email address, phone number or anything else personal in one.
         </P>
-        <P>
-          [OWNER: say whether there is another way to reach you for people
-          without a GitHub account, for example an email address, or say there
-          is none.]
-        </P>
+        {CONTACT_EMAIL && (
+          <P>
+            No GitHub account? You can also <Contact />.
+          </P>
+        )}
       </Section>
 
       <Section title="Report a security problem">

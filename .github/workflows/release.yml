@@ -390,10 +390,14 @@ jobs:
           VITE_FEATURE_COMMENTS: ${{ vars.VITE_FEATURE_COMMENTS }}
           VITE_CLERK_PUBLISHABLE_KEY: ${{ vars.VITE_CLERK_PUBLISHABLE_KEY }}
           VITE_MARKET_API_URL: ${{ vars.VITE_MARKET_API_URL }}
+          VITE_SITE_OWNER: ${{ vars.VITE_SITE_OWNER }}
+          VITE_CONTACT_EMAIL: ${{ vars.VITE_CONTACT_EMAIL }}
         run: |
           case "$VITE_FEATURE_MARKET$VITE_FEATURE_COMMUNITY$VITE_FEATURE_COMMENTS" in *1*)
             : "${VITE_CLERK_PUBLISHABLE_KEY:?is needed once a section with accounts is on}"
             : "${VITE_MARKET_API_URL:?is needed once a section with accounts is on}"
+            : "${VITE_SITE_OWNER:?the privacy page has to name who holds the accounts}"
+            : "${VITE_CONTACT_EMAIL:?the privacy page has to say how to reach them}"
           esac
           npm run build
       - run: tar -czf site.tar.gz -C dist .

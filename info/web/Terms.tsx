@@ -3,13 +3,13 @@
  * connection for AI apps (mcp/api/server.ts). The forecast is a guide and the
  * rider judges the water; the public endpoint is there to use fairly, with no
  * promise that it is always up; the code is AGPL-3.0-only (LICENSE) and the
- * data keeps the licences README.md credits; Irish law. Where the owner has a
- * decision to make, the page says so in a bracket marked OWNER, for the owner
- * to fill in before it is published.
+ * data keeps the licences README.md credits; Irish law. Who runs
+ * the site comes from the build (./owner.ts).
  */
 import { AI_HREF } from "../../force5/src/siteNav";
 import { Heading, Link } from "../../ui";
 import { List, P, Section, Strong, Updated } from "./parts";
+import { RUN_BY } from "./owner";
 import { REPOSITORY } from "./Support";
 
 const LICENCE = `${REPOSITORY}/blob/main/LICENSE`;
@@ -28,18 +28,15 @@ export function TermsPage() {
 
       <Section title="Who we are">
         <P>
-          wingfoil.ie is run by [OWNER: the name of the person or organisation
-          that runs the site, and the country it is based in]. In these terms,
-          "we" and "us" mean them, and "you" means anyone who uses the site or
-          its forecast, directly or through an app.
+          {RUN_BY}. In these terms, "we" and "us" mean the person who runs it,
+          and "you" means anyone who uses the site or its forecast, directly or
+          through an app.
         </P>
         <P>
           By using wingfoil.ie, or an app that reads its forecast for you, you
           accept these terms. If you do not accept them, please do not use the
           site. We may change these terms. The date at the top says when they
           last changed, and the version in use is always the one on this page.
-          [OWNER: say whether you will announce bigger changes anywhere, or
-          leave this as it is.]
         </P>
       </Section>
 
@@ -120,7 +117,7 @@ export function TermsPage() {
         </List>
         <P>
           We may limit or block use that harms the site or other people's use of
-          it. [OWNER: add a request limit here if you want to set one.]
+          it.
         </P>
         <P>
           We offer the site and the forecast for free, and we cannot promise
@@ -168,9 +165,10 @@ export function TermsPage() {
           </li>
         </List>
         <P>
-          If you reuse any of this data, follow its own licence. [OWNER: say
-          whether others may reuse the site's own words, star ratings and
-          pictures, and on what terms, or that they stay under copyright.]
+          If you reuse any of this data, follow its own licence. You may quote
+          our forecasts and star ratings if you say they come from wingfoil.ie.
+          The site's own words and pictures are ours, so please ask before you
+          reuse them.
         </P>
       </Section>
 

@@ -28,11 +28,11 @@ dispatch "promote" ──► production ──► v2026.10.11 (release)
 
 ## The artifacts
 
-| Image | Built from | What runs it |
-| --- | --- | --- |
-| `ghcr.io/sprintengine/wingfoil-forecast` | `force5/Dockerfile` | Every ingest job: the Mac mini or Cloudflare Containers (both through Home Compute), the Compose stack |
-| `ghcr.io/sprintengine/wingfoil-web` | `deploy/local/Dockerfile.web` | The self-hosted site (`deploy/local`) |
-| `ghcr.io/sprintengine/wingfoil-market` | `market/Dockerfile` | The marketplace/community/Gust API (Railway), off unless asked |
+| Image                                    | Built from                    | What runs it                                                                                           |
+| ---------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `ghcr.io/sprintengine/wingfoil-forecast` | `force5/Dockerfile`           | Every ingest job: the Mac mini or Cloudflare Containers (both through Home Compute), the Compose stack |
+| `ghcr.io/sprintengine/wingfoil-web`      | `deploy/local/Dockerfile.web` | The self-hosted site (`deploy/local`)                                                                  |
+| `ghcr.io/sprintengine/wingfoil-market`   | `market/Dockerfile`           | The marketplace/community/Gust API (Railway), off unless asked                                         |
 
 The forecast image is the one that matters most: it is what knows how to fetch
 each model and where to publish it. It installs its Python packages under
@@ -64,19 +64,19 @@ tag only ever moves to a digest that has passed everything before it.
 
 ## What tests what
 
-| Check | Where | Catches |
-| --- | --- | --- |
-| `npm run build`, `npm test`, `npm run ui:lint`, API and Worker type checks | CI `web` | the site and its code |
-| Ingest unit tests on Python 3.12 under the lock, `deploy/schedules.py --check` | CI `ingest` | the importers, the timetables drifting apart |
-| Playwright, desktop and phone, on synthetic sample data | CI `e2e` | the map, dock, spot pages, marketplace, community |
-| `scripts/release/worker-image-smoke.sh` | CI `forecast` (linux/amd64 and linux/arm64), nightly, staging | a module that cannot import or crashes on exit, the unit tests on the image's own Python, entry points, the blend bundle, the non-root user |
-| `scripts/release/manifest_platforms.py` | CI `forecast-manifest`, nightly merge | a forecast manifest list that is missing linux/amd64 or linux/arm64 |
-| `scripts/release/web-image-smoke.sh` | CI `images`, nightly, staging | health check, every client-side route, asset caching, data 404s |
-| `scripts/release/market-image-smoke.sh` | CI `images`, nightly, staging | the compiled API boots |
-| `scripts/release/acceptance.sh` | nightly, staging | the worker fetching **real** HARMONIE and GFS runs, `status.py` calling them fresh, publishing to an S3-compatible bucket with every referenced object present, and the site image drawing them in Chromium (`e2e/smoke`) |
-| `e2e/smoke` against the deployed URL | staging, production (once Pages is set up) | the deployed site reading its environment's data, CORS included |
-| `npm run ci` and both Metro bundles in `mobile/` | CI `mobile`, nightly | the app's types, lints, unit tests and bundles ([MOBILE.md](MOBILE.md), "What tests what") |
-| `scripts/release/monitor.py` | every two hours, against production | a model gone stale, a pointer naming files that are not there, wrong cache headers, the site pointed at the wrong data (see "The production monitor") |
+| Check                                                                          | Where                                                         | Catches                                                                                                                                                                                                                   |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run build`, `npm test`, `npm run ui:lint`, API and Worker type checks     | CI `web`                                                      | the site and its code                                                                                                                                                                                                     |
+| Ingest unit tests on Python 3.12 under the lock, `deploy/schedules.py --check` | CI `ingest`                                                   | the importers, the timetables drifting apart                                                                                                                                                                              |
+| Playwright, desktop and phone, on synthetic sample data                        | CI `e2e`                                                      | the map, dock, spot pages, marketplace, community                                                                                                                                                                         |
+| `scripts/release/worker-image-smoke.sh`                                        | CI `forecast` (linux/amd64 and linux/arm64), nightly, staging | a module that cannot import or crashes on exit, the unit tests on the image's own Python, entry points, the blend bundle, the non-root user                                                                               |
+| `scripts/release/manifest_platforms.py`                                        | CI `forecast-manifest`, nightly merge                         | a forecast manifest list that is missing linux/amd64 or linux/arm64                                                                                                                                                       |
+| `scripts/release/web-image-smoke.sh`                                           | CI `images`, nightly, staging                                 | health check, every client-side route, asset caching, data 404s                                                                                                                                                           |
+| `scripts/release/market-image-smoke.sh`                                        | CI `images`, nightly, staging                                 | the compiled API boots                                                                                                                                                                                                    |
+| `scripts/release/acceptance.sh`                                                | nightly, staging                                              | the worker fetching **real** HARMONIE and GFS runs, `status.py` calling them fresh, publishing to an S3-compatible bucket with every referenced object present, and the site image drawing them in Chromium (`e2e/smoke`) |
+| `e2e/smoke` against the deployed URL                                           | staging, production (once Pages is set up)                    | the deployed site reading its environment's data, CORS included                                                                                                                                                           |
+| `npm run ci` and both Metro bundles in `mobile/`                               | CI `mobile`, nightly                                          | the app's types, lints, unit tests and bundles ([MOBILE.md](MOBILE.md), "What tests what")                                                                                                                                |
+| `scripts/release/monitor.py`                                                   | every two hours, against production                           | a model gone stale, a pointer naming files that are not there, wrong cache headers, the site pointed at the wrong data (see "The production monitor")                                                                     |
 
 Run any of them locally against an image you built; each script's header says how.
 
@@ -84,7 +84,7 @@ Run any of them locally against an image you built; each script's header says ho
 
 `.github/workflows/release.yml` on its 02:17 UTC schedule builds main's head
 only if main has commits the last nightly did not build, and refuses (red) if main
-no longer contains the last nightly at all. *Run workflow → nightly* builds now,
+no longer contains the last nightly at all. _Run workflow → nightly_ builds now,
 gate skipped. Nothing is published until the CI gate, every image smoke test and
 the acceptance run have passed; then the prerelease `v<date>-nightly.<run>` is
 created with `images.json` (the three digests) and `site.tar.gz`, and the images'
@@ -93,7 +93,7 @@ stay.
 
 Acceptance fetches HARMONIE and GFS for real. When Met Éireann's data portal is
 down, every nightly and staging fails on HARMONIE whatever the release holds. A
-dispatched nightly or release can then set *acceptance models* to `gfs`: do that
+dispatched nightly or release can then set _acceptance models_ to `gfs`: do that
 only while the outage lasts, and only for a release that leaves the HARMONIE
 importer alone (`git diff <production tag> -- force5/ingest`). The site cannot
 boot without HARMONIE, so acceptance then copies production's current HARMONIE
@@ -102,7 +102,7 @@ Scheduled nightlies always fetch both.
 
 ## A release
 
-Two buttons, with you in between. Both are *Actions → Release → Run workflow*.
+Two buttons, with you in between. Both are _Actions → Release → Run workflow_.
 
 1. **Stage: channel `release`** (optionally naming a nightly tag; the default is
    the newest). Staging only; nothing in production moves.
@@ -136,7 +136,7 @@ Two buttons, with you in between. Both are *Actions → Release → Run workflow
 3. **Promote: channel `promote`** (optionally naming a candidate in `staged`;
    the default is the newest one whose staging passed). Production only.
    - Before anything moves, the candidate is vetted: its `staged.json` must
-     describe its own tag and commit; GitHub must say the *Staging* job of the
+     describe its own tag and commit; GitHub must say the _Staging_ job of the
      run it names completed successfully; its commit must not be released
      already; it must contain what production runs; and if a site is to be
      deployed, staging must have deployed one.
@@ -150,13 +150,13 @@ Two buttons, with you in between. Both are *Actions → Release → Run workflow
 
 What is refused, and why:
 
-| Refused | At | Why |
-| --- | --- | --- |
-| A nightly or candidate whose commit is already released | release, promote | a commit is released once |
-| A candidate whose staging job failed, or has not finished | promote | only what passed staging reaches production |
-| A nightly or candidate that does not contain the commit production runs | release, promote | production only moves forward |
-| A site staging never deployed, once Pages is set up | promote | nobody has looked at it |
-| Files that differ from what staging recorded | promote (production job) | production gets exactly what staging tested |
+| Refused                                                                 | At                       | Why                                         |
+| ----------------------------------------------------------------------- | ------------------------ | ------------------------------------------- |
+| A nightly or candidate whose commit is already released                 | release, promote         | a commit is released once                   |
+| A candidate whose staging job failed, or has not finished               | promote                  | only what passed staging reaches production |
+| A nightly or candidate that does not contain the commit production runs | release, promote         | production only moves forward               |
+| A site staging never deployed, once Pages is set up                     | promote                  | nobody has looked at it                     |
+| Files that differ from what staging recorded                            | promote (production job) | production gets exactly what staging tested |
 
 "Older than production" is decided by ancestry, not by date: production's commit
 must be an ancestor of the candidate's. A date test would let through an older
@@ -209,7 +209,7 @@ have the detail):
    (image tags have no `v`: release `v2026.10.23.2` is `:2026.10.23.2`), after
    `gh auth token | crane auth login ghcr.io -u <github user> --password-stdin`
    with a token that has `read:packages`. Check that `crane config … --platform
-   linux/amd64` has `org.opencontainers.image.revision` set to the release's commit.
+linux/amd64` has `org.opencontainers.image.revision` set to the release's commit.
 2. **Copy it to Cloudflare** (`npx wrangler login` first), without deploying:
    `cloud/scripts/set-container-image.sh ghcr.io/sprintengine/wingfoil-forecast:<date>`.
    It copies the linux/amd64 image (several minutes for the worker image) and
@@ -251,10 +251,10 @@ have the detail):
    with `PUT $HC_ADMIN/v1/jobs/<id>` (`If-Match: <revision>`), after the image
    swap so the new arguments never reach an old image. The first release with
    Irish Shelf SWAN's wave-height frames is one: `mi-swan` needs `--frames
-   --frame-step 3` after `--models mi-swan` (an older worker refuses them) and a
+--frame-step 3` after `--models mi-swan` (an older worker refuses them) and a
    timeout of 1200 s, or it goes on publishing no frames.
 7. **Check** the jobs' next runs on the dashboard, then run the production
-   monitor (*Actions → Production monitor → Run workflow*).
+   monitor (_Actions → Production monitor → Run workflow_).
 
 **The Mac mini fallback.** `deploy/home-compute/macmini.sh pull [image]` pulls
 the released image (`:production` by default; Colima is linux/arm64, so it takes
@@ -265,7 +265,7 @@ are trying something out.
 ## The production monitor
 
 `.github/workflows/monitor.yml` runs `scripts/release/monitor.py` at 41 minutes
-past every second hour (UTC), and on *Run workflow*. It reads production's data
+past every second hour (UTC), and on _Run workflow_. It reads production's data
 at `PRODUCTION_FORECAST_BASE_URL` and changes nothing there.
 
 **Which models.** Worked out from the checkout, so retiring or reviving a model
@@ -299,8 +299,8 @@ Every request has a 10-second timeout and is retried twice on a dropped
 connection, a timeout, a 429 or a 5xx, so one lost request is not an alarm. The
 run's summary is a table: model, run, age, limit, files checked, status.
 
-**Where alerts go.** Any problem fails the run and opens the issue *Production
-monitor: forecast data problem* (label `monitor`), with the failing rows and a
+**Where alerts go.** Any problem fails the run and opens the issue _Production
+monitor: forecast data problem_ (label `monitor`), with the failing rows and a
 link to the run; GitHub notifies you of it as of any issue in a repository you
 watch (web, and email if your notification settings send it). While it is open,
 a run comments only when the set of problems changes (a model joining or
@@ -326,31 +326,31 @@ deployment needs Cloudflare. Until the Cloudflare variables exist, a release
 stages and tests the images and says, in a notice, that no site was deployed, and
 a promote moves the image tags only.
 
-1. **Environments** (*Settings → Environments*): create `staging` and
+1. **Environments** (_Settings → Environments_): create `staging` and
    `production`. Neither needs protection rules: the gate is that production
    only moves when someone dispatches a promote. Required reviewers on a private
    repository need a paid plan (the API refuses them on the free one); if the
    repository goes public they are free, and adding yourself to `production`
    makes each promote wait for your click too.
 2. **Packages**: after the first nightly, open each of the three packages
-   (*Your profile → Packages*), set them **public**, and check *Manage Actions
-   access* lists this repository with write access. Public packages are what let
+   (_Your profile → Packages_), set them **public**, and check _Manage Actions
+   access_ lists this repository with write access. Public packages are what let
    the Mac mini (and anyone self-hosting) pull without a token.
 3. **Cloudflare Pages** (when the site goes live): create a Pages project with
    direct uploads (no Git connection: the workflow uploads the tested build), its
-   production branch `main`. Then set, under *Settings → Secrets and variables →
-   Actions*:
+   production branch `main`. Then set, under _Settings → Secrets and variables →
+   Actions_:
 
-   | Name | Kind | Example |
-   | --- | --- | --- |
-   | `CLOUDFLARE_API_TOKEN` | secret | a token with *Cloudflare Pages: Edit* |
-   | `CLOUDFLARE_ACCOUNT_ID` | variable | the account's ID |
-   | `CLOUDFLARE_PAGES_PROJECT` | variable | `wingfoil` |
-   | `STAGING_SITE_URL` | variable | `https://staging.wingfoil.pages.dev` |
-   | `STAGING_FORECAST_BASE_URL` | variable | `https://data.wingfoil.ie/` (production's data, read-only) |
-   | `PRODUCTION_SITE_URL` | variable | `https://wingfoil.ie` |
-   | `PRODUCTION_FORECAST_BASE_URL` | variable | `https://data.wingfoil.ie/` |
-   | `MONITOR_SITE_URL` | variable | `https://wingfoil.ie`, once the first promote has deployed it |
+   | Name                           | Kind     | Example                                                       |
+   | ------------------------------ | -------- | ------------------------------------------------------------- |
+   | `CLOUDFLARE_API_TOKEN`         | secret   | a token with _Cloudflare Pages: Edit_                         |
+   | `CLOUDFLARE_ACCOUNT_ID`        | variable | the account's ID                                              |
+   | `CLOUDFLARE_PAGES_PROJECT`     | variable | `wingfoil`                                                    |
+   | `STAGING_SITE_URL`             | variable | `https://staging.wingfoil.pages.dev`                          |
+   | `STAGING_FORECAST_BASE_URL`    | variable | `https://data.wingfoil.ie/` (production's data, read-only)    |
+   | `PRODUCTION_SITE_URL`          | variable | `https://wingfoil.ie`                                         |
+   | `PRODUCTION_FORECAST_BASE_URL` | variable | `https://data.wingfoil.ie/`                                   |
+   | `MONITOR_SITE_URL`             | variable | `https://wingfoil.ie`, once the first promote has deployed it |
 
    Add the staging site's origin to the data bucket's CORS rule
    (`force5/deploy/r2-cors.example.json`), or the staging smoke test fails on
@@ -369,18 +369,23 @@ accounts, so all but the last step is done once for the two:
 2. **The team**: sign in on the site once, then set `role = 'staff'` on your row
    of `users`, by hand. No screen grants it. Reports go to the staff bell, so do
    this before anyone else is let in.
-3. **The site**: these repository *variables* (they end up in the public
+3. **The site**: these repository _variables_ (they end up in the public
    JavaScript, so they are not secrets), read by the nightly's site build:
 
-   | Name | Example |
-   | --- | --- |
-   | `VITE_CLERK_PUBLISHABLE_KEY` | `pk_live_...` |
-   | `VITE_MARKET_API_URL` | `https://api.example.com` |
-   | `VITE_FEATURE_COMMUNITY` | `1` |
-   | `VITE_FEATURE_MARKET` | `1` |
-   | `VITE_FEATURE_COMMENTS` | `1`, for the comments on the spot pages |
+   | Name                         | Example                                                |
+   | ---------------------------- | ------------------------------------------------------ |
+   | `VITE_CLERK_PUBLISHABLE_KEY` | `pk_live_...`                                          |
+   | `VITE_MARKET_API_URL`        | `https://api.example.com`                              |
+   | `VITE_FEATURE_COMMUNITY`     | `1`                                                    |
+   | `VITE_FEATURE_MARKET`        | `1`                                                    |
+   | `VITE_FEATURE_COMMENTS`      | `1`, for the comments on the spot pages                |
+   | `VITE_SITE_OWNER`            | the name of who runs the site, for /privacy and /terms |
+   | `VITE_CONTACT_EMAIL`         | `hello@example.com`, for /privacy and /support         |
 
-   A build with a section on and no key or address fails. The next nightly
+   The last two are worth setting before any section is on: the pages say only
+   "one person, in Ireland" without them. They are never written in the
+   repository. A build with a section on and any of the key, the address, the
+   name or the email missing fails. The next nightly
    carries the change, and it reaches riders by a release and a promote like any
    other. To switch a section off, unset its variable and ship another, or unset
    its `FEATURE_` on the API, which refuses it at once.

@@ -358,8 +358,13 @@ accounts, so all but the last step is done once for the two:
    | `VITE_FEATURE_LOST_FOUND` | `1`, for lost and found |
    | `VITE_FEATURE_EVENTS` | `1`, for events on the map |
    | `VITE_FEATURE_SESSIONS` | `1`, for sharing a session on the map |
+   | `VITE_SITE_OWNER` | the name of who runs the site, for /privacy and /terms |
+   | `VITE_CONTACT_EMAIL` | `hello@example.com`, for /privacy and /support |
 
-   A build with a section on and no key or address fails. The next nightly
+   The last two are worth setting before any section is on: the pages say only
+   "one person, in Ireland" without them. They are never written in the
+   repository. A build with a section on fails if the key, the address, the
+   name or the email is missing. The next nightly
    carries the change, and it reaches riders by a release and a promote like any
    other. To switch a section off, unset its variable and ship another, or unset
    its `FEATURE_` on the API, which refuses it at once.

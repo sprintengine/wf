@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Run _worker.js (mcp/pages/worker.ts) for the MCP endpoint, for the watch forecast (mcp/api/watch.ts), and for the map, the spot index, the spot pages, /stars and /ai so each is sent with its own title, description and crawlable text (mcp/pages/document.ts). /spots redirects to /, and /market and /community are the app kept out of search. Every other path is a static file.",
+  "description": "Run _worker.js (mcp/pages/worker.ts) for the MCP endpoint, for the watch forecast (mcp/api/watch.ts), and for the map, the spot index, the spot pages, /stars, /ai, /privacy, /terms and /support so each is sent with its own title, description and crawlable text (mcp/pages/document.ts). /spots redirects to /, and /market and /community are the app kept out of search. Every other path is a static file.",
   "include": [
     "/api/mcp",
     "/api/mcp/",
@@ -17,7 +17,13 @@
     "/market",
     "/market/*",
     "/community",
-    "/community/*"
+    "/community/*",
+    "/privacy",
+    "/privacy/",
+    "/terms",
+    "/terms/",
+    "/support",
+    "/support/"
   ],
   "exclude": []
 }

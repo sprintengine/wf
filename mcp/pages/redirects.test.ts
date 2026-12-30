@@ -26,7 +26,9 @@ const rewrites = readFileSync(join(PUBLIC, "_redirects"), "utf8")
   .map((line) => line.trim().split(/\s+/))
   .filter(([from, , status]) => from?.startsWith("/") && status === "200")
   .map(([from]) => {
-    const pattern = from.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace("*", ".*");
+    const pattern = from
+      .replace(/[.+?^${}()|[\]\\]/g, "\\$&")
+      .replace("*", ".*");
     return { from, test: new RegExp(`^${pattern}$`) };
   });
 
@@ -37,7 +39,9 @@ describe("public/_redirects", () => {
 
   it("shadows no file the site ships", () => {
     const shadowed = [...files(PUBLIC)].flatMap((file) =>
-      rewrites.filter((r) => r.test.test(file)).map((r) => `${file} (${r.from})`),
+      rewrites
+        .filter((r) => r.test.test(file))
+        .map((r) => `${file} (${r.from})`),
     );
     expect(shadowed).toEqual([]);
   });

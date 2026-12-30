@@ -11,16 +11,20 @@
  */
 
 import {
+  INFO_PAGES,
+  infoPageOf,
   pointFromId,
   pointId,
   pointName,
   spotIdFromPath,
+  type InfoPageId,
 } from "../../force5/src/siteNav.js";
 import {
   AI_TITLE,
   MISSING_PAGE_TITLE,
   MISSING_SPOT_TITLE,
   STARS_TITLE,
+  forecastTitle,
   homeTitle,
   pointForecastTitle,
   spotForecastTitle,
@@ -66,11 +70,11 @@ const indexDescription = (count: number) =>
   } in Ireland, by county, each with an hourly wind, tide and star rating.`;
 
 /**
- * The map, the spot index, a spot, /stars and /ai. /spot with nothing after
+ * The map, the spot index, a spot, /stars, /ai and the information pages. /spot with nothing after
  * it is the list of every place. A trailing slash is the same page.
  */
 export const isPagePath = (pathname: string) =>
-  /^\/(?:|spot|stars|ai)\/?$/.test(pathname) ||
+  /^\/(?:|spot|stars|ai|privacy|terms|support)\/?$/.test(pathname) ||
   /^\/spot\/[^/]+\/?$/.test(pathname);
 
 /**
@@ -174,6 +178,15 @@ export function pageHead(
         "Stars show how good the wind will be for wing foiling, from 1 to 5. See how wingfoil.ie works them out from the wind, the gusts and the wind direction.",
       url: `${SITE}/stars`,
     };
+  const info = /^\/[a-z]+\/?$/.test(pathname) ? infoPageOf(pathname) : null;
+  if (info) {
+    const page = INFO_PAGES.find((p) => p.id === info)!;
+    return {
+      title: forecastTitle(page.title),
+      description: INFO_DESCRIPTION[info],
+      url: `${SITE}${page.href}`,
+    };
+  }
   if (/^\/ai\/?$/.test(pathname))
     return {
       title: AI_TITLE,
@@ -192,6 +205,16 @@ export function pageHead(
 export function stubHead(spots: ReadonlyMap<string, HeadSpot>): PageHead {
   return { ...pageHead("/", spots)!, noindex: true };
 }
+
+/** What each information page is, for a search engine and a link preview. */
+const INFO_DESCRIPTION: Record<InfoPageId, string> = {
+  privacy:
+    "What wingfoil.ie keeps about you, which is very little: your settings stay on your device, and there are no adverts.",
+  terms:
+    "The terms for using wingfoil.ie and its forecast, including in your AI app. The forecast is a guide: you judge the conditions yourself.",
+  support:
+    "How to get help with wingfoil.ie, report a problem, or add the forecast to your AI app.",
+};
 
 const escape = (text: string) =>
   text

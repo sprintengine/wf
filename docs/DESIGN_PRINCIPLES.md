@@ -2587,10 +2587,10 @@ the bars of wind along each card's foot, whose tops were all that showed. A
 phone's card gives the wind's range in their place. The day being read is
 filled a step lighter, and so is a chosen trophy on the leaderboards.
 
-**2026-12-30 — Force 5 has its own lettering.** The owner, of an F made of a
-chart's wind feathers: "this nice F and then the pink five", and "the rest of
-the font should be the same font that we have our wingfoil logo in". So the name
-is drawn like the wordmark's sister (`Force5`), in the list of models too, where
-a name was only ever in Inter. Over the webcam it is the F and the 5 alone, and
-the word after it is "model", not "simulation". The feathers are the older
-sign, which counted in forces: today's charts would read them as 25 knots.
+**2026-12-30 — Force 5 has its own lettering.** The owner: "the pink five", and
+"the rest of the font should be the same font that we have our wingfoil logo
+in". So the name is the wordmark's sister (`Force5`), in the list of models too,
+where a name was only ever in Inter. The wind is in the 5 alone, whose top is
+drawn out like a flag. An F made of a weather chart's feathers was tried and
+dropped: its third arm read as a mistake. Over the webcam it is the F and the 5,
+and the word after it is "model", not "simulation".

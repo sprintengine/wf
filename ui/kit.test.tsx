@@ -2029,11 +2029,11 @@ describe("the chart's own primitives", () => {
     expect(html(<Wordmark size="lg" />)).toContain("text-title");
   });
 
-  it("Force5 is the name in text under its drawn F, with the 5 in magenta italic", () => {
+  it("Force5 is the name in text, with its 5 drawn in magenta", () => {
     const markup = html(<Force5 />);
     expect(markup).toContain('aria-label="Force 5"');
     expect(markup.replace(/<[^>]+>/g, "")).toBe("Force 5");
-    expect(markup).toMatch(/<span class="[^"]*text-chart-magenta italic">5</);
+    expect(markup).toMatch(/<svg class="[^"]*fill-chart-magenta/);
     // The F and the 5 in view, the letters between them still there to read.
     const short = html(<Force5 short />);
     expect(short.replace(/<[^>]+>/g, "")).toBe("Force 5");

@@ -523,7 +523,7 @@
   /* Heights, as named spacing: `h-control-md`, `min-h-touch`. A tap target is
      never shorter than touch. */
   --spacing-control-sm: 32px;
-  /* The F of Force 5: as tall as Fraunces' capitals. */
+  /* The 5 of Force 5: as tall as Fraunces' capitals. */
   --spacing-force5: 0.716em;
   --spacing-control-md: 40px;
   --spacing-control-lg: 48px;

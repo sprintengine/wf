@@ -70,17 +70,13 @@ day. The site itself is still wingfoil.ie.
   not Force 5.
 - Say what it is built from. It never replaces the weather services' names or
   their credits, and it is not said to be more accurate than they are.
-- **Its lettering** is `Force5` (`ui/Force5.tsx`): an F made of the feathers the
-  old charts drew for a force 5 wind (two long, one short), the rest in the
-  wordmark's Fraunces, and the 5 in its magenta italic. It takes the size and
-  the ink of the text it stands in. Use it where the name is a label: the list
-  of models, a phone's Wind heading, the title of the section that explains it.
-  In a sentence, and in a platform's own list, it is plain words. `short` is
-  the F and the 5, for a small mark over a picture, followed by
-  the word "model".
-- Modern charts count feathers in knots, so the same F read as a chart's sign
-  says 25. It is a letter, never a wind reading: a wind in Force is drawn with
-  `BeaufortGlyph`.
+- **Its lettering** is `Force5` (`ui/Force5.tsx`): the wordmark's Fraunces, and
+  the 5 in its magenta italic with its top drawn out like a flag in the wind. It
+  takes the size and the ink of the text it stands in. Use it where the name is
+  a label: the list of models, a phone's Wind heading, the title of the section
+  that explains it. In a sentence, and in a platform's own list, it is plain
+  words. `short` is the F and the 5, for the webcam's label, followed by the
+  word "model".
 - Force 5 is also a wind strength (17 to 21 knots). Never put the name where
   a wind reading goes, or beside one without the word "model".
 

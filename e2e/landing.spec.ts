@@ -113,12 +113,16 @@ test.describe("the landing page", () => {
       "Climb the global leaderboards",
     ]);
     await expect(community.getByRole("img")).toHaveCount(3);
-    // With less motion asked for, each is drawn as it ends.
-    await expect(community.locator(".ld-went")).toHaveCSS("opacity", "1");
-    await expect(community.locator(".ld-place").first()).toHaveCSS(
-      "opacity",
-      "1",
+    // With less motion asked for, the events are out of their spot already.
+    await expect(community.locator('[data-scene="events"]')).toHaveAttribute(
+      "src",
+      "/landing/community-events.webp",
     );
+    for (const picture of await community.getByRole("img").all()) {
+      await picture.scrollIntoViewIfNeeded();
+      await expect(picture).toHaveJSProperty("complete", true);
+      await expect(picture).not.toHaveJSProperty("naturalWidth", 0);
+    }
   });
 
   test("the AI page's stage is its last section, under a heading of its own", async ({

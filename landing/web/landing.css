@@ -861,9 +861,36 @@
   --ld-tide-foot: 1;
 }
 
-/* The community (landing/web/Community.tsx). Three dark tiles on the paper: the
-   event stands tall beside the other two. Their pictures move once, when the
-   tile has risen into view. */
+/* A spot's webcam. */
+.ld-cam {
+  position: relative;
+  margin-top: clamp(36px, 5vw, 64px);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--radius-dialog);
+}
+@media (max-width: 699px) {
+  .ld-cam {
+    aspect-ratio: 358 / 288;
+  }
+}
+.ld-cam :is(img, video) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ld-cam video {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.ld-cam video.is-on {
+  opacity: 1;
+}
+
+/* The community (landing/web/Community.tsx). Dark tiles on the paper, each a
+   page of the site on the page's own ground, so that it has no edge. */
 .ld-tiles {
   display: grid;
   gap: clamp(14px, 1.8vw, 22px);
@@ -878,7 +905,8 @@
   background: var(--color-landing-night);
   color: var(--color-landing-night-ink);
 }
-.ld-tile-words {
+.ld-tile-words,
+.ld-tile-page {
   padding: clamp(22px, 2.6vw, 32px) clamp(20px, 2.6vw, 32px) 0;
 }
 .ld h3 {
@@ -895,342 +923,38 @@
   line-height: 1.45;
   color: var(--color-landing-night-soft);
 }
-.ld-quiet {
-  color: var(--color-landing-night-soft);
-  font-size: var(--text-prose);
+.ld-tile img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ld-tile-page {
+  padding-bottom: clamp(22px, 2.6vw, 32px);
+}
+/* Its podium stands on the foot of the tile. */
+@media (min-width: 700px) {
+  .is-board .ld-tile-page {
+    padding-bottom: 0;
+  }
+}
+.ld-tile .ld-tile-map {
+  margin-top: 24px;
 }
 @media (min-width: 900px) {
   .ld-tiles {
     grid-template-columns: 5fr 7fr;
   }
-  .is-event:not(:only-child) {
-    grid-row: span 2;
-  }
-  .is-event:only-child {
+  .is-board,
+  .is-event:only-child,
+  .is-activity:first-child {
     grid-column: 1 / -1;
   }
-  .is-activity:first-child {
-    grid-column: 1;
-  }
-  .ld-tiles:not(:has(.is-event)) {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-/* The event: its picture, and its card under it. */
-.ld-event {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  margin-top: 24px;
-}
-.ld-sunset {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 11;
-}
-@media (min-width: 900px) {
-  .ld-sunset {
-    flex: 1 1 270px;
-    aspect-ratio: auto;
-    min-height: 270px;
-  }
-}
-.ld-sky-high {
-  stop-color: var(--color-landing-rose);
-}
-.ld-sky-mid {
-  stop-color: var(--color-landing-pink);
-}
-.ld-sky-low {
-  stop-color: var(--color-landing-pink-lit);
-}
-.ld-water-far {
-  stop-color: var(--color-landing-pink-deep);
-}
-.ld-water-near {
-  stop-color: var(--color-landing-sea);
-}
-.ld-sun {
-  fill: var(--color-landing-snow);
-}
-.ld-headland {
-  fill: color-mix(
-    in srgb,
-    var(--color-landing-rose) 70%,
-    var(--color-landing-ink)
-  );
-}
-.ld-glint,
-.ld-ripple {
-  fill: none;
-  stroke: var(--color-landing-snow);
-  stroke-width: 4;
-  stroke-linecap: round;
-  opacity: 0.75;
-}
-.ld-ripple {
-  stroke-width: 2.5;
-  opacity: 0.3;
-}
-.ld-event-card {
-  display: grid;
-  gap: 4px;
-  padding: 20px clamp(20px, 2.6vw, 32px) 24px;
-}
-.ld-event-card b {
-  font-size: var(--text-lead);
-  letter-spacing: -0.02em;
-}
-.ld-event-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 14px;
-  margin-top: 10px;
-}
-/* The button before and after it is pressed, one over the other. */
-.ld-go,
-.ld-count {
-  display: inline-grid;
-}
-.ld-go > span,
-.ld-count > span {
-  grid-area: 1 / 1;
-}
-.ld-go > span {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-height: 40px;
-  padding: 0 18px;
-  border-radius: var(--radius-pill);
-  font-weight: 600;
-  background: var(--color-landing-night-ink);
-  color: var(--color-landing-night);
-}
-.ld-go > .ld-went {
-  background: var(--color-landing-pink);
-  color: var(--color-landing-ink);
-}
-.ld-went svg {
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-/* The activity: its line on the chart, with its figures under it. */
-.ld-activity {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  margin-top: 24px;
-}
-.ld-activity svg {
-  display: block;
-  flex: 1;
-  width: 100%;
-  aspect-ratio: 400 / 220;
-  background: color-mix(
-    in srgb,
-    var(--color-landing-sea) 60%,
-    var(--color-landing-sea-lit)
-  );
-}
-.ld-shoal {
-  fill: var(--color-landing-sea-lit);
-}
-.ld-land {
-  fill: var(--color-landing-night-raised);
-}
-.ld-contour {
-  fill: none;
-  stroke: color-mix(in srgb, var(--color-landing-sky) 35%, transparent);
-  stroke-width: 1.2;
-}
-.ld-line {
-  fill: none;
-  stroke: var(--color-landing-pink);
-  stroke-width: 4.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 1;
-}
-.ld-line.is-case {
-  stroke: var(--color-landing-night);
-  stroke-width: 8;
-}
-.ld-activity dl {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px clamp(14px, 4vw, 52px);
-  margin: 0;
-  padding: 18px clamp(20px, 2.6vw, 32px) 22px;
-}
-.ld-activity dt {
-  font-size: var(--text-prose);
-  color: var(--color-landing-night-soft);
-}
-.ld-activity dd {
-  margin: 0;
-  font-size: var(--text-title);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
-}
-.ld-tile small {
-  font-size: var(--text-prose);
-  font-weight: 450;
-  letter-spacing: 0;
-  color: var(--color-landing-night-muted);
-}
-
-/* The leaderboard's first three, each on a step with a cup on it. */
-.ld-podium {
-  flex: 1;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: end;
-  gap: 10px;
-  padding: 26px clamp(16px, 2.6vw, 32px) 0;
-}
-.ld-place {
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-  text-align: center;
-}
-.ld-cup {
-  width: 48px;
-  height: 48px;
-  color: var(--ld-medal);
-}
-.ld-cup text {
-  fill: var(--color-face-ink);
-  font-size: var(--text-input);
-  font-weight: 700;
-}
-.ld-face {
-  background: var(--ld-own);
-  color: var(--color-face-ink);
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  margin-bottom: 6px;
-  border-radius: 50%;
-  font-size: var(--text-lead);
-  font-weight: 650;
-  box-shadow:
-    0 0 0 3px var(--color-landing-night),
-    0 0 0 6px var(--ld-medal);
-}
-.ld-speed {
-  white-space: nowrap;
-  font-size: var(--text-lead);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
-}
-.ld-step {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: var(--ld-high);
-  margin-top: 8px;
-  border-top: 4px solid var(--ld-medal);
-  border-radius: var(--radius-surface) var(--radius-surface) 0 0;
-  background: var(--color-landing-night-raised);
-}
-.ld-place.is-1 {
-  --ld-medal: var(--color-medal-gold);
-  --ld-own: var(--color-face-3);
-  --ld-high: 132px;
-}
-.ld-place.is-1 .ld-face {
-  width: 60px;
-  height: 60px;
-}
-.ld-place.is-1 .ld-speed {
-  font-size: var(--text-title);
-}
-.ld-place.is-2 {
-  --ld-medal: var(--color-medal-silver);
-  --ld-own: var(--color-face-1);
-  --ld-high: 96px;
-}
-.ld-place.is-3 {
-  --ld-medal: var(--color-medal-bronze);
-  --ld-own: var(--color-face-2);
-  --ld-high: 72px;
-}
-
-/* On the narrowest phones (320 px) the figures still have one line. */
-@media (max-width: 359px) {
-  .ld-podium {
-    gap: 6px;
-    padding-inline: 10px;
-  }
-  .ld-place.is-1 .ld-speed,
-  .ld-activity dd {
-    font-size: var(--text-lead);
-  }
-}
-
-/* How they move. Without it, each is drawn as it ends. */
-.ld-count > span:first-child {
-  opacity: 0;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .ld-went,
-  .ld-count > span:last-child {
-    opacity: 0;
-  }
-  .ld-count > span:first-child {
-    opacity: 1;
-  }
-  .ld-line {
-    stroke-dashoffset: 1;
-  }
-  .ld-place {
-    transform: translateY(60%);
-    opacity: 0;
-  }
-  .is-in .ld-went,
-  .is-in .ld-count > span {
-    transition: opacity 0.25s ease 1.5s;
-  }
-  .is-in .ld-went,
-  .is-in .ld-count > span:last-child {
-    opacity: 1;
-  }
-  .is-in .ld-count > span:first-child {
-    opacity: 0;
-  }
-  .is-in .ld-line {
-    stroke-dashoffset: 0;
-    transition: stroke-dashoffset 3.2s ease-in-out 0.4s;
-  }
-  .is-in .ld-place {
-    transform: none;
-    opacity: 1;
-    transition:
-      transform 0.8s var(--ld-ease) var(--ld-wait),
-      opacity 0.4s ease var(--ld-wait);
-  }
-  .ld-place.is-3 {
-    --ld-wait: 0.3s;
-  }
-  .ld-place.is-2 {
-    --ld-wait: 0.5s;
-  }
-  .ld-place.is-1 {
-    --ld-wait: 0.7s;
+  /* As tall as the activity beside it: the map's middle is kept. */
+  .is-event:not(:only-child) .ld-tile-map {
+    flex: 1 1 460px;
+    min-height: 0;
+    object-fit: cover;
+    object-position: 50% 0;
   }
 }
 

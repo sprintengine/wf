@@ -13,9 +13,10 @@
  *   3. The stars, rated again as a finger drags the lightest wind that the
  *      rider likes up, and then the strongest down.
  *   4. The tide map, at high water and at low water.
- *   5. The community: events, activities and the leaderboards, those that are
+ *   5. A spot's webcam: a film of the picture that the forecast draws.
+ *   6. The community: events, activities and the leaderboards, those that are
  *      switched on (landing/web/Community.tsx).
- *   6. The AI page's own stage (ai/web/AiApp.tsx), loaded when it is near.
+ *   7. The AI page's own stage (ai/web/AiApp.tsx), loaded when it is near.
  *
  * The pictures are screenshots of the real site, in public/landing. They are
  * retaken with scripts/landing/shots.mjs.
@@ -55,7 +56,7 @@ function Phone() {
       className="ld-phone"
       data-scene="phone"
       role="img"
-      aria-label="A phone showing wingfoil.ie: the map of Ireland, the Spot finder, a spot's forecast, the wind chart and the models side by side."
+      aria-label="A phone showing wingfoil.ie: the map of Ireland, the Spot finder, a spot's forecast and webcam, and the models side by side."
     >
       <span className="ld-key l1" />
       <span className="ld-key l2" />
@@ -340,6 +341,37 @@ export default function LandingApp() {
                 loading="lazy"
                 decoding="async"
               />
+            </div>
+          </div>
+        </section>
+
+        <section className="ld-ground ld-night ld-pad" id="webcam">
+          <div className="ld-wrap">
+            <h2 className="ld-rise">
+              See the water <em>before you go.</em>
+            </h2>
+            <p className="ld-lede ld-rise">
+              Some spots have a webcam that we draw from the forecast, so it can
+              show you tomorrow too. It’s a model, not a live camera.
+            </p>
+            <div className="ld-cam ld-rise" data-scene="webcam">
+              <picture>
+                <source
+                  media="(max-width: 699px)"
+                  srcSet={shot("webcam-sm")}
+                  width="358"
+                  height="288"
+                />
+                <img
+                  src={shot("webcam")}
+                  alt="The Malahide estuary, looking south over the water, with the waves and the light that the forecast gives. Its label says that it is a model."
+                  width="1056"
+                  height="594"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+              <video muted loop playsInline aria-hidden="true" />
             </div>
           </div>
         </section>

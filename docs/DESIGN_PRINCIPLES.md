@@ -2427,7 +2427,9 @@ wind along it; the full chart keeps its strip (`src/TimeStrip.tsx`).
 - **One day, first light to last** (`src/DayScrub.tsx`), the day the list
   shows. A thumb with the hour on it is dragged along a plain track; the hours
   gone are fainter, and now is the red line. It follows the finger and comes to
-  rest on an hour the forecast has.
+  rest on an hour the forecast has. The first hour and the last are always
+  named at its two ends: "I don't like the way this doesn't tell you the time
+  at the start and the end".
 - **A solid bar the width of the map, on its bottom edge,** in the page's own
   ground. Not a shade fading up over the map: the map's colours are the wind,
   and a shade over them changes what they say.

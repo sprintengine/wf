@@ -1795,18 +1795,19 @@ p.map-legend {
 .ds-gone {
   position: absolute;
   top: 18px;
-  left: 14px;
+  /* From the first figure's outer edge to the last's. */
+  left: 22px;
   height: 4px;
   border-radius: var(--radius-pill);
 }
 .ds-track {
-  right: 14px;
+  right: 22px;
   background: var(--color-line-strong);
 }
 /* The hours gone, fainter. */
 .ds-gone {
   width: calc(
-    var(--ds-thumb) / 2 - 14px + var(--ds-at) * (100% - var(--ds-thumb))
+    var(--ds-thumb) / 2 - 22px + var(--ds-at) * (100% - var(--ds-thumb))
   );
   background: color-mix(in srgb, var(--color-ground) 55%, transparent);
 }
@@ -1828,7 +1829,8 @@ p.map-legend {
   font-weight: 700;
   color: var(--color-ink);
 }
-/* Where the hours stand too close for every figure, each third has its own. */
+/* Where the hours stand too close for every figure, the first, the last
+   and thirds between have theirs (src/dayScrub.ts `scrubMarks`). */
 @container (max-width: 560px) {
   .ds-mark.is-minor {
     display: none;

@@ -1,10 +1,13 @@
 /**
- * The persistence seam for spot comments: `repo-sqlite.ts` on the site's
- * database, `repo-memory.ts` on a plain map for tests. A removed comment stays in the table and is never read back.
+ * The persistence seam for comments: `repo-sqlite.ts` on the site's database,
+ * `repo-memory.ts` on a plain map for tests. A removed comment stays in the
+ * table and is never read back.
  */
+import type { CommentsOn } from "../shared/types.js";
+
 export interface CommentRow {
   id: string;
-  spotId: string;
+  on: CommentsOn;
   authorId: string;
   authorName: string;
   authorAvatarUrl: string | null;
@@ -16,7 +19,7 @@ export interface CommentRow {
 
 export interface NewComment {
   id: string;
-  spotId: string;
+  on: CommentsOn;
   authorId: string;
   body: string;
 }
@@ -24,10 +27,10 @@ export interface NewComment {
 export interface CommentsRepo {
   /** Newest first, older than the comment `before` when one is given. */
   list(
-    spotId: string,
+    on: CommentsOn,
     page: { before: string | null; limit: number },
   ): Promise<CommentRow[]>;
-  count(spotId: string): Promise<number>;
+  count(on: CommentsOn): Promise<number>;
   /** Null when there is no such comment, or it was removed. */
   get(id: string): Promise<CommentRow | null>;
   /** The author must already have a row in `users`. */
@@ -37,8 +40,8 @@ export interface CommentsRepo {
   report(id: string, reporterId: string): Promise<void>;
   /** The team looked, and the comment stays. */
   clearReports(id: string): Promise<void>;
-  /** The spots with reported comments still up, and how many, most first. */
-  reported(): Promise<{ spotId: string; count: number }[]>;
+  /** What has reported comments still up, and how many, most first. */
+  reported(): Promise<{ on: CommentsOn; count: number }[]>;
   /**
    * The member deleted their account: the words of their removed comments go.
    * The ones still up stay, under the name `users` now gives them.

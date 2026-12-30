@@ -3,7 +3,8 @@
  *
  * Each is off unless its variable is "1" at build time: VITE_FEATURE_GUST,
  * VITE_FEATURE_MARKET, VITE_FEATURE_COMMUNITY, VITE_FEATURE_COMMENTS (the
- * comments on the spot pages), VITE_FEATURE_LOST_FOUND, VITE_FEATURE_SESSIONS
+ * comments on spots, events, activities, lost and found
+ * things and listings), VITE_FEATURE_LOST_FOUND, VITE_FEATURE_SESSIONS
  * (riders' sessions, their profiles and the leaderboards), VITE_FEATURE_EVENTS
  * (events on the maps). Off, a section leaves the site menu, its paths send the reader on to the map at `/` (src/main.tsx), and
  * Gust never appears. The API has the same

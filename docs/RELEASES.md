@@ -380,7 +380,7 @@ the last step is done once for the two:
    | `VITE_MARKET_API_URL` | `https://api.wingfoil.ie` |
    | `VITE_FEATURE_COMMUNITY` | `1` |
    | `VITE_FEATURE_MARKET` | `1` |
-   | `VITE_FEATURE_COMMENTS` | `1`, for the comments on the spot pages |
+   | `VITE_FEATURE_COMMENTS` | `1`, for the comments on spots and everything else that takes them |
    | `VITE_FEATURE_LOST_FOUND` | `1`, for lost and found |
    | `VITE_FEATURE_EVENTS` | `1`, for events on the map |
    | `VITE_FEATURE_SESSIONS` | `1`, for riders' sessions, profiles and leaderboards |

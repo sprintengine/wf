@@ -2042,7 +2042,7 @@ export const UNITS = {
     "nothing about the wind; `wave_potential` is the stars before the wind. " +
     "Both come only between sunrise and sunset. `wave_reasons` say why: " +
     "chop (a period under 6 s), too-small, small, sheltered (the swell runs " +
-    "past the beach), angled, glassy, clean, strong-offshore (the wind adds " +
+    "past the beach), glassy, clean, strong-offshore (the wind adds " +
     "nothing) or messy (an onshore wind). Where the model splits the sea, each " +
     "swell and the wind sea is rated on its own, and `rated_swell` is the one " +
     "with the most stars, which the face is of. `waves` is null on sheltered " +

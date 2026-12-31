@@ -465,7 +465,8 @@ republished or places are added or moved; nothing schedules it.
 Britain's places have their own set, since no national imagery is published
 for them: `spot_looks.py` makes each picture straight from Sentinel-2, the
 median of the clearest April to September looks near high and near low water
-(a lake has one picture for both). The preview of the UK site makes the set
+(a lake has one picture for both): 346 places, 667 pictures, 29 MB, on 31
+December 2026. The preview of the UK site makes the set
 and carries it in its own files. For the live site it goes to the data host
 with `publish.py --spots <out> --area great-britain`, which writes the list
 the page reads, `public/satellite/spots-gb.json`. Until that file is there, a

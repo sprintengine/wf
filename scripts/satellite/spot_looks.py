@@ -70,11 +70,18 @@ def lon_lat(x, y):
 
 
 def tiles_of(box):
-    """The Sentinel-2 tiles under the box's corners and centre, the centre's first."""
+    """The Sentinel-2 tiles that may hold the box: its centre's first, its corners', then those around it.
+
+    Tiles overlap, and a square cut short by the edge of its zone or band has
+    none of its own: the neighbour's reaches over it.
+    """
     import mgrs
     x0, y0, x1, y1 = box
+    x, y = (x0 + x1) / 2, (y0 + y1) / 2
     seen = []
-    for x, y in (((x0 + x1) / 2, (y0 + y1) / 2), (x0, y0), (x0, y1), (x1, y0), (x1, y1)):
+    for x, y in ((x, y), (x0, y0), (x0, y1), (x1, y0), (x1, y1),
+                 *((x + far * i, y + far * j) for far in (10_000, 25_000)
+                   for i, j in ((0, 1), (-1, 0), (1, 0), (0, -1)))):
         lon, lat = lon_lat(x, y)
         name = mgrs.MGRS().toMGRS(lat, lon, MGRSPrecision=0)
         if name not in seen:

@@ -390,13 +390,13 @@ and Settings are the last of its rows. A section switched off in the build is no
 ## The icon
 
 Each site's icon is one letter of its wordmark with the wave and its whitewater
-inside it and the wave line run on through its magenta dot, on a dark ground: wingfoil.ie's is its first
-w, in `public/`; wingfoiler's is its last r, without the magenta tip, in
-`public/uk/`. In the icon the wave is the brighter part of the letter. The
-drawings are in `scripts/site-icons/`, and `scripts/site-icons.ts` cuts the
-files from them. A browser tab shows the icon with rounded corners
-(`favicon.ico`, `icon-192.png`, `icon-512.png`). A home screen gets it square
-(`apple-touch-icon.png`, and `icon-maskable-512.png` in
+inside it and the wave line run on through its magenta dot, on a dark ground:
+wingfoil.ie's is its first w, in `public/`; wingfoiler's is its last r, without
+the magenta tip, in `public/uk/`. In the icon the wave is the brighter part of
+the letter. The drawings are in `scripts/site-icons/`, and
+`scripts/site-icons.ts` cuts the files from them. A browser tab shows the icon
+with rounded corners (`favicon.ico`, `icon-192.png`, `icon-512.png`). A home
+screen gets it square (`apple-touch-icon.png`, and `icon-maskable-512.png` in
 `manifest.webmanifest`), and the phone rounds or circles it itself, so there
 the letter stands inside the middle 80 %, which every phone's mask keeps.
 Opened from there, the site has a window of its own, without the browser's

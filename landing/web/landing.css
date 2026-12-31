@@ -36,7 +36,8 @@
 /* Its first line, up to the compound, fits the narrowest phone and the
    column beside the phone's picture. */
 .ld h1 {
-  font-size: min(8.6vw, clamp(2.4rem, 1rem + 4.4vw, 4.2rem));
+  --ld-fits: 8.6vw;
+  font-size: min(var(--ld-fits), 4.2rem);
   line-height: 0.98;
 }
 .ld h1 span {
@@ -48,7 +49,7 @@
 }
 @media (min-width: 900px) {
   .ld h1 {
-    font-size: min(4.5vw, 4.2rem);
+    --ld-fits: 4.5vw;
   }
 }
 .ld h1 em {

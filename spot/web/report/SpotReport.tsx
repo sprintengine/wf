@@ -27,6 +27,7 @@ import {
 import { faintRose, loupeRose, roseScale } from "../../../force5/src/focus";
 import {
   BLEND_MODEL,
+  BRITISH_MODEL,
   STARS_MODELS,
   choiceName,
   choiceNote,
@@ -45,7 +46,7 @@ import {
   spotHref,
   STARS_HREF,
 } from "../../../force5/src/siteNav";
-import { LEVEL_LABEL } from "../../../force5/src/warnings";
+import { levelLabel } from "../../../force5/src/warnings";
 import type { Rider } from "../../../force5/src/stars";
 import {
   FEET_PER_METRE,
@@ -523,6 +524,7 @@ export function SpotReport({
   notices,
   comments,
   failed,
+  pending = false,
 }: {
   spot: RidingSpot;
   forecast: SpotForecast;
@@ -576,6 +578,11 @@ export function SpotReport({
   comments?: React.ReactNode;
   /** What stands in place of the report where no wind came to show. */
   failed?: React.ReactNode;
+  /**
+   * The waves and the weather are still being read: their places are kept and
+   * say nothing yet, rather than that there are none.
+   */
+  pending?: boolean;
 }) {
   const s = styles();
   useClickLeavesNoRing();
@@ -694,7 +701,7 @@ export function SpotReport({
     () => (waveFrom ? [spotSquare(waveFrom.lat, waveFrom.lon)] : null),
     [waveFrom?.lat, waveFrom?.lon],
   );
-  const { blend: waveBlend } = useWaveBlend(squares);
+  const { blend: waveBlend } = useWaveBlend(squares, waveFrom?.id);
   const waves = useMemo(
     () =>
       waveWeek(
@@ -710,6 +717,14 @@ export function SpotReport({
   const sheltered = useSheltered(point ? null : spot.id);
   const seaShown =
     sheltered === false && waves.rows.some((r) => r !== null) ? waves : null;
+
+  // The card keeps the waves' place while they are read, or while it is not
+  // known yet whether the place is sheltered from them.
+  const wavesToCome =
+    seaShown === null &&
+    (pending
+      ? !sheltered
+      : sheltered === null && waves.rows.some((r) => r !== null));
 
   // The wave stars at each row (force5/src/waveStars.ts): the best of the
   // sea's partitions, each rated on its own, or the whole sea's where none
@@ -922,6 +937,7 @@ export function SpotReport({
     </SettingRows>
   );
   // What the rider reads and the stars rate: Force 5 first, then each forecast.
+  const british = forecast.spot.id.startsWith("gb-");
   const model = chosenModel(rider.starsFrom);
   const modelTabs = onRider ? (
     <Segmented<string>
@@ -947,7 +963,7 @@ export function SpotReport({
         model
       </>
     ) : wide && onRider ? (
-      choiceNote(model)
+      choiceNote(model, british)
     ) : null;
   // On a desktop, over each graph: the Wind graph's model tabs and its rows,
   // and the Waves graph's rows. On a phone, one button in the Wind heading
@@ -1165,7 +1181,8 @@ export function SpotReport({
                 waveRating={heroIndex >= 0 ? waveRated[heroIndex] : null}
                 waveFace={heroIndex >= 0 ? waveFaces[heroIndex] : null}
                 waveSea={heroIndex >= 0 ? waveSeas[heroIndex] : null}
-                hasWaves={seaShown !== null}
+                hasWaves={seaShown !== null || wavesToCome}
+                pending={pending || wavesToCome}
                 sea={forecast.sea_temperature}
                 now={now}
                 rated={!point}
@@ -1212,17 +1229,19 @@ export function SpotReport({
                   >
                     <div className={s.corner()}>
                       {pictureSwitch}
-                      <Segmented
-                        aria-label="Tide in the picture"
-                        size="sm"
-                        className={s.cornerSwitch()}
-                        value={tide}
-                        onChange={(t) => setTide(t)}
-                        options={[
-                          { value: "high", label: "High tide" },
-                          { value: "low", label: "Low tide" },
-                        ]}
-                      />
+                      {picture.urls.high !== picture.urls.low && (
+                        <Segmented
+                          aria-label="Tide in the picture"
+                          size="sm"
+                          className={s.cornerSwitch()}
+                          value={tide}
+                          onChange={(t) => setTide(t)}
+                          options={[
+                            { value: "high", label: "High tide" },
+                            { value: "low", label: "Low tide" },
+                          ]}
+                        />
+                      )}
                     </div>
                   </PhotoLoupe>
                 )}
@@ -1289,6 +1308,7 @@ export function SpotReport({
                 rated={!point}
                 rain={rain}
                 facing={facing}
+                pending={pending}
               />
             )}
             {!wide && (
@@ -1310,7 +1330,7 @@ export function SpotReport({
                     <SettingRows>
                       <SettingRow
                         name="Model"
-                        note={choiceNote(model)}
+                        note={choiceNote(model, british)}
                         data-sheet-row="model"
                       >
                         <SettingChoice
@@ -2142,7 +2162,16 @@ function Graph({
   };
   const mid = (r: Pick<SpotRow, "time" | "step">) =>
     X(r.time) + (r.step * px) / 2;
+  const openedAt = useRef<number | null>(null);
   useEffect(() => {
+    const redrawn = openedAt.current !== px;
+    openedAt.current = px;
+    // The waves came in after the wind, and the rider has moved the hours
+    // meanwhile: the waves' hours start where the wind's are.
+    if (!redrawn && handMoved.current && ref.current) {
+      for (const el of scrollers()) el.scrollLeft = ref.current.scrollLeft;
+      return;
+    }
     const opened = opening === null ? null : rows[opening];
     const left = phone
       ? // The hour the address opens on, else now, under the playhead.
@@ -3018,21 +3047,21 @@ function Graph({
             }
           : null,
       ),
-      ...STARS_MODELS.filter((id) =>
-        rows.some((r) => r.hour.wind?.by_model?.[id]),
-      ).map((id) => {
-        const own = wind?.by_model?.[id];
-        return cell(
-          id,
-          own
-            ? {
-                kn: own.wind_kn,
-                gust: own.gust_kn ?? null,
-                from: own.direction_deg,
-              }
-            : null,
-        );
-      }),
+      ...[...STARS_MODELS, BRITISH_MODEL]
+        .filter((id) => rows.some((r) => r.hour.wind?.by_model?.[id]))
+        .map((id) => {
+          const own = wind?.by_model?.[id];
+          return cell(
+            id,
+            own
+              ? {
+                  kn: own.wind_kn,
+                  gust: own.gust_kn ?? null,
+                  from: own.direction_deg,
+                }
+              : null,
+          );
+        }),
     ];
   })();
   const waveCells: ModelCell[] = (waves?.lines ?? []).map((l) => {
@@ -5278,6 +5307,7 @@ function HourTable({
   aside = null,
   modelNote = null,
   modelTabs = null,
+  pending = false,
 }: {
   forecast: SpotForecast;
   /** The days it holds, one under the other. */
@@ -5310,10 +5340,13 @@ function HourTable({
    * always gives every column.
    */
   modelTabs?: React.ReactNode;
+  /** The waves and the weather are still being read: their cells are empty. */
+  pending?: boolean;
 }) {
   const speed = useSpeed();
   const heights = useHeights();
   const s = styles();
+  const none = pending ? "" : "–";
   const hasFaces = days.some(({ day }) => day.rows.some((r) => r.hour.waves));
   // A day pressed from far down the table is brought under the pinned strip:
   // it is the table's first now, and would be out of sight above.
@@ -5491,7 +5524,7 @@ function HourTable({
                         )}
                         <td className={s.td()} data-face-cell>
                           {r.hour.waves?.height_m == null
-                            ? "–"
+                            ? none
                             : heights.faceFigure(
                                 seaFace(
                                   {
@@ -5505,12 +5538,12 @@ function HourTable({
                         </td>
                         <td className={s.td()}>
                           {r.hour.waves?.height_m == null
-                            ? "–"
+                            ? none
                             : heights.figure(r.hour.waves.height_m)}
                         </td>
                         <td className={s.td({ className: s.narrow() })}>
                           {r.hour.waves?.period_s == null
-                            ? "–"
+                            ? none
                             : `${r.hour.waves.period_s} s`}
                         </td>
                         {turns.length > 0 && (
@@ -5520,7 +5553,7 @@ function HourTable({
                         )}
                         <td className={s.td({ className: s.narrow() })}>
                           {r.hour.weather?.air_c == null
-                            ? "–"
+                            ? none
                             : `${Math.round(r.hour.weather.air_c)}°`}
                         </td>
                         <td
@@ -5528,7 +5561,7 @@ function HourTable({
                           data-rain-cell
                         >
                           {wet === null
-                            ? "–"
+                            ? none
                             : wet < DRY_MM_PER_HOUR
                               ? "0"
                               : wet < 0.1
@@ -5582,7 +5615,7 @@ function StarsCell({
   const taken = standIn(row);
   const beside = besideMark(row);
   const warningWords = row.warning
-    ? warned || `${LEVEL_LABEL[row.warning.level]} warning`
+    ? warned || `${levelLabel(row.warning.level, row.warning.issuer)} warning`
     : "";
   const starWords = `${clock(row.time)}: ${
     row.rating

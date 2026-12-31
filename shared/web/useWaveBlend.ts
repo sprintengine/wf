@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { readForecastJson } from "../../force5/src/manifests";
 import { onPageReturn, pageVisible } from "../../force5/src/pageLife";
 import { shouldRevalidate } from "../../force5/src/revalidate";
-import type { ReadJson } from "../../force5/src/spotData";
+import type { ReadJson, ReadPart } from "../../force5/src/spotData";
+import { forecastUrl } from "../../force5/src/urls";
 import {
   loadWaveBlendSquares,
   parseWaveBlend,
@@ -11,6 +12,10 @@ import {
   type LoadedWaveBlend,
   type WaveBlend,
 } from "../../force5/src/waveBlend";
+import { readPart } from "./forecastSource";
+
+const forecastPart: ReadPart = (path, start, length) =>
+  readPart(forecastUrl(path), start, length);
 
 /**
  * The published wave blend's pointer and the places of `squares`, or null:
@@ -27,6 +32,7 @@ export async function loadWaveBlend(
   squares: readonly string[],
   previous: LoadedWaveBlend | null = null,
   now = Date.now(),
+  spot?: string,
 ): Promise<LoadedWaveBlend | null> {
   let pointer: WaveBlend;
   try {
@@ -40,11 +46,18 @@ export async function loadWaveBlend(
     previous &&
     previous.base === pointer.base &&
     previous.generatedAt === pointer.generatedAt &&
-    wanted.every((square) => previous.loaded.includes(square))
+    wanted.every((square) => previous.loaded.includes(square)) &&
+    // Read for another spot of the square, it has that one alone.
+    (spot === undefined || Object.hasOwn(previous.spotWaveBlend, spot))
   )
     return previous;
   try {
-    return await loadWaveBlendSquares(read, pointer, wanted);
+    return await loadWaveBlendSquares(
+      read,
+      pointer,
+      wanted,
+      spot === undefined ? undefined : { spot, part: forecastPart },
+    );
   } catch {
     // A place in two squares: a run that does not hold together is none.
     return null;
@@ -57,11 +70,17 @@ export async function loadWaveBlend(
  * true once the first answer is in, a blend or none. A later check that fails
  * keeps the blend already shown.
  */
-export function useWaveBlend(squares: readonly string[] | null): {
+export function useWaveBlend(
+  squares: readonly string[] | null,
+  /** The one place wanted, in the one square of `squares`. */
+  spot?: string,
+): {
   blend: LoadedWaveBlend | null;
   resolved: boolean;
 } {
-  const key = squares === null ? null : [...new Set(squares)].sort().join(",");
+  const list = squares === null ? null : [...new Set(squares)].sort().join(",");
+  // Of the place too: a blend read for one of a square's places is not another's.
+  const key = list === null ? null : `${list} ${spot ?? ""}`;
   const [state, setState] = useState<{
     key: string;
     blend: LoadedWaveBlend | null;
@@ -69,14 +88,16 @@ export function useWaveBlend(squares: readonly string[] | null): {
   const shown = useRef<LoadedWaveBlend | null>(null);
   const lastCheck = useRef(Date.now());
   useEffect(() => {
-    if (key === null) return;
+    if (key === null || list === null) return;
     let current = true;
-    const wanted = key ? key.split(",") : [];
+    const wanted = list ? list.split(",") : [];
     const load = async (first: boolean) => {
       const blend = await loadWaveBlend(
         readForecastJson,
         wanted,
         shown.current,
+        Date.now(),
+        spot,
       );
       if (!current) return;
       if (!blend && !first) return;
@@ -103,7 +124,7 @@ export function useWaveBlend(squares: readonly string[] | null): {
       clearInterval(timer);
       stopListening();
     };
-  }, [key]);
+  }, [key, list, spot]);
   const settled = state !== null && state.key === key;
   return { blend: settled ? state.blend : null, resolved: settled };
 }

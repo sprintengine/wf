@@ -78,6 +78,7 @@ tag only ever moves to a digest that has passed everything before it.
 | `scripts/release/acceptance.sh` | nightly, staging | the worker fetching **real** HARMONIE and GFS runs, `status.py` calling them fresh, publishing to an S3-compatible bucket with every referenced object present, and the site image drawing them in Chromium (`e2e/smoke`) |
 | `scripts/release/wait-for-site.mjs` | staging, production | the page and every script of the new build are served before the smoke suite opens it |
 | `e2e/smoke` against the deployed URL | staging, production (once Pages is set up) | the deployed site reading its environment's data, CORS included |
+| `e2e/pages` against the deployed URL | staging | every page opens and reloads, signed in and signed out, on a computer and a phone, with the build's own sign-in package and a stand-in for the provider's server |
 | `npm run ci` and both Metro bundles in `mobile/` | CI `mobile`, nightly | the app's types, lints, unit tests and bundles ([MOBILE.md](MOBILE.md), "What tests what") |
 | `scripts/release/monitor.py` | every two hours, against production | a model gone stale, a pointer naming files that are not there, wrong cache headers, the site pointed at the wrong data (see "The production monitor") |
 
@@ -209,6 +210,8 @@ needs nobody's computer: *Actions → Forecast jobs → Run workflow*
 | `update` | Moves every job to the newest release's image, or the release named, then starts the jobs named in `run`. |
 | `run` | Starts the jobs named in `run` now, for example `icon-eu,water-quality`. |
 | `logs` | Prints the end of the last run's output for the jobs named in `run`, with every secret taken out. Changes nothing. |
+| `import-check` | Says what importing the jobs named in `run` from `deploy/home-compute/home-compute.json` would change. Changes nothing. |
+| `import` | Adds those jobs to the live timetable, or changes them to match the file. Starts nothing. |
 
 **What an update does** (`scripts/release/forecast-jobs.mjs`). Cloudflare cannot
 pull from ghcr.io, so it first copies the image into Cloudflare's registry. A run
@@ -233,12 +236,12 @@ Compute and does not commit them. Do not deploy hc-core by hand from Home
 Compute's `main`, which still names an older image: every job would fail until the
 next update.
 
-**A new or changed job** in `deploy/local/jobs.toml` is not carried by an update.
-It takes Home Compute's `cloud import` of `deploy/home-compute/home-compute.json`
-with `--preset wingfoil`, dry run first, after the update, so new arguments never
-reach an old image. Cloudflare refuses a run longer than 1200 s, so the job's
-`timeouts.runSeconds` must be 1200 or less, and a new model needs its `maxAgeHours`
-in Home Compute's `presets/wingfoil.json` for the stale alert.
+**A new or changed job** in `deploy/local/jobs.toml` is not carried by an update. After
+the update, so that new arguments never reach an old image, run `import-check` with the
+job's name in `run`, read what it would do, then `import`, then `run`. Only the jobs named
+are touched, and what was edited live is kept. The import holds a run to the 1200 s
+Cloudflare allows. Its stale alert comes with it, at the registry's
+`maxAgeHours`, unless Home Compute's `presets/wingfoil.json` gives the model its own.
 
 **Afterwards**, run `status` once the next slots have passed, then the production
 monitor (*Actions → Production monitor → Run workflow*).
@@ -399,9 +402,9 @@ data they read, and its forecast ages until it is run again. To open the site:
 3. **Search**: set `VITE_SITE_UK` to `1`. From the next release each page names
    its twin on the other address (`hreflang`) and keeps itself as its canonical,
    so the two are read as one site for two countries, not as copies.
-4. **Britain's spots**, on both addresses: give the forecast jobs the longer list
-   (`FORCE5_SPOTS_FILE=/app/force5/ingest/riding-locations-all.json`), and once
-   every model has published them, set `VITE_FEATURE_BRITAIN` to `1`.
+4. **Britain's spots**, on both addresses: the forecast jobs already fetch them
+   (`FORCE5_SPOTS_FILE` in `force5/Dockerfile`) and copy their satellite pictures
+   to the data host (`scripts/satellite/README.md`). Set `VITE_FEATURE_BRITAIN` to `1`.
 5. **Signing in**, once accounts are open there: Clerk shares one sign-in
    between two domains only as a paid "satellite domain". It is not set up.
 

@@ -78,6 +78,7 @@ import {
   ThemeButton,
   TopBar,
   Wordmark,
+  WordmarkArt,
 } from "./index";
 // The site menu is the chrome's, not the kit's; it is drawn in the top bar
 // here as every page draws it.
@@ -344,6 +345,19 @@ export default function Gallery() {
                 [
                   ["Wordmark", <Wordmark key="w" />],
                   ["Wordmark, lg", <Wordmark key="wl" size="lg" />],
+                  [
+                    "Wordmark, the wave the brighter part",
+                    <span key="wb" className="text-title">
+                      <WordmarkArt wave="bright" />
+                    </span>,
+                  ],
+                  [
+                    "wingfoiler, both ways",
+                    <span key="wu" className="grid gap-2 text-title">
+                      <WordmarkArt brand="uk" />
+                      <WordmarkArt brand="uk" wave="bright" />
+                    </span>,
+                  ],
                   ["Force 5", <Force5 key="f" />],
                   ["Force 5, short", <Force5 key="fs" short />],
                   [
@@ -958,7 +972,7 @@ export default function Gallery() {
         <Part
           id="k-empty"
           title="Empty state"
-          why="For nothing found, not found and could not load. The sea at dusk, then the title in Inter, a line, something worth opening instead and at most two buttons. A part of a page that failed is a notice with Try again."
+          why="For nothing found, not found and could not load. The sea and its wave, then the title in Inter, a line, something worth opening instead and at most two buttons. A part of a page that failed is a notice with Try again."
         >
           <Spec label="Not found, with the way on">
             <Empty
@@ -1258,6 +1272,11 @@ export default function Gallery() {
                 people={["Aoife", "Cian", "Fionn"].map((name) => ({ name }))}
                 on="ground"
               />
+              {["Rider 1207", "Rider 2954", "Rider 4821", "Rider 7730"].map(
+                (name) => (
+                  <Avatar key={name} name={name} />
+                ),
+              )}
               <Count value={4} label="unread" />
               <Count value={120} />
               <Count value={3} tone="quiet" />

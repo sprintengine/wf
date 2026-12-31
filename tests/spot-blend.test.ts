@@ -62,7 +62,9 @@ const published = publishRun(whole, blendPrefix(whole), [], locations) as {
   files: [string, Buffer][];
 };
 const files = new Map(
-  published.files.map(([path, bytes]) => [path, JSON.parse(bytes.toString())]),
+  published.files
+    .filter(([path]) => path.endsWith(".json"))
+    .map(([path, bytes]) => [path, JSON.parse(bytes.toString())]),
 );
 
 /** A reader of the published files, recording what it was asked for. */
@@ -92,6 +94,10 @@ describe("the blend as a run of spot squares", () => {
       url: "spots/{square}.json",
       squares,
       keys: [BLEND_KEY],
+      packs: {
+        url: "packs/{square}.pack",
+        squares: Object.fromEntries(squares.map((square) => [square, expect.anything()])),
+      },
     });
     expect(BLEND_KEY in published.pointer).toBe(false);
     expect("frames" in published.pointer).toBe(false);

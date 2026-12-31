@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import type { ForecastSource } from "./httpSource";
 import { MODEL_CATALOG } from "../../force5/src/manifests";
 import { KNOTS } from "../../force5/src/units";
 import { GUST_FACTOR_MIN_WIND_KN } from "../../force5/src/gustFactor";
@@ -1193,6 +1194,80 @@ describe("rain", () => {
     expect(hour("2026-09-17T15:00:00.000Z")?.rain_mm).toBe(0.4);
     expect(hour("2026-09-17T17:00:00.000Z")?.rain_mm).toBe(0.9);
     expect(forecast.method).toMatch(/weather_after/);
+  });
+
+  it("reads one spot's own bytes of a run, and a run whose bytes fail from its square, never without it", async () => {
+    // Both models' weather with a pack beside the square; GFS's cannot be read.
+    const inner = fixtureSource();
+    const pointer = (await inner.json(
+      "weather/icon-eu-weather.json",
+    )) as Record<string, unknown>;
+    const square = (await inner.json(SQUARE)) as Record<string, unknown>;
+    const steps = (air: number) => [
+      ...Array.from({ length: 9 }, (_, k) => ({
+        hour: 3 * k,
+        validTime: new Date(RUN + 3 * k * HOUR).toISOString(),
+        precipIntervalHours: k ? [3 * k - 3, 3 * k] : null,
+        values: { t2m: air, precip: 0, clct: 50, ww: 61 },
+      })),
+    ];
+    const file = (model: string, air: number) => ({
+      ...square,
+      model,
+      spotSeries: { dollymount: steps(air) },
+    });
+    const packed = {
+      ...threeHourly(pointer, 24),
+      spots: {
+        ...(pointer.spots as object),
+        packs: {
+          url: "packs/{square}.pack",
+          squares: { n52w008: { ids: ["dollymount"], sizes: [10] } },
+        },
+      },
+    };
+    const GFS = "gfs-weather-2026091618-24h-v1-0a1b2c3d/";
+    const files = fixtureSource({
+      "weather/icon-eu-weather.json": packed,
+      [SQUARE]: file("icon-eu-weather", 10),
+      "weather/gfs-weather.json": {
+        ...packed,
+        model: "gfs-weather",
+        modelName: "GFS weather",
+        base: GFS,
+      },
+      [`weather/${GFS}spots/n52w008.json`]: file("gfs-weather", 20),
+    });
+    const read: string[] = [];
+    const forecast = async (part: ForecastSource["part"]) => {
+      read.length = 0;
+      const source: ForecastSource = {
+        json: (path) => {
+          read.push(path);
+          return files.json(path);
+        },
+        part,
+      };
+      const spot = findSpot(await loadSpots(source), "dollymount").spot!;
+      return spotForecast(
+        source,
+        spot,
+        windowFor(FIXTURE_NOW, { hours: 24, stepHours: 1 }),
+        { now: FIXTURE_NOW },
+      );
+    };
+    const whole = await forecast(undefined);
+    expect(whole.sources.weather_mix?.map((run) => run.id)).toEqual([
+      "icon-eu-weather",
+      "gfs-weather",
+    ]);
+    const some = await forecast(async (path) => {
+      if (path.includes(GFS)) throw new Error("not this one");
+      return file("icon-eu-weather", 10);
+    });
+    expect(some).toEqual(whole);
+    expect(read).toContain(`weather/${GFS}spots/n52w008.json`);
+    expect(read).not.toContain(SQUARE);
   });
 
   it("says what each hour's weather code means, and the sky the site draws for it", async () => {
@@ -2399,6 +2474,41 @@ describe("which spot squares are read", () => {
     );
     // One per model that is still live and publishes a square there.
     expect(new Set(squares).size).toBe(squares.length);
+  });
+
+  it("reads the Met Office's UKV for a place in Britain, and never for one in Ireland", async () => {
+    const inner = fixtureSource();
+    const asked: string[] = [];
+    // A British place where Dollymount is, with GFS's hours there as UKV's.
+    const source = {
+      async json(path: string) {
+        asked.push(path);
+        if (path === "weather/ukv.json") {
+          const run = (await inner.json("weather/gfs.json")) as object;
+          return { ...run, model: "ukv", modelName: "UKV" };
+        }
+        if (path === "weather/harmonie.json") return null;
+        const body = await inner.json(path);
+        if (!path.includes("/spots/")) return body;
+        return Object.fromEntries(
+          Object.entries(body as Record<string, unknown>).map(([key, own]) => [
+            key,
+            own && typeof own === "object" && "dollymount" in own
+              ? { ...own, "gb-dollymount": own.dollymount }
+              : own,
+          ]),
+        );
+      },
+    };
+    const irish = findSpot(await loadSpots(source), "dollymount").spot!;
+    const window = windowFor(FIXTURE_NOW, { hours: 6, stepHours: 3 });
+    const at = (spot: RidingSpot) =>
+      spotForecast(source, spot, window, { now: FIXTURE_NOW });
+    expect((await at(irish)).hours[0].wind?.lead).toBe("ecmwf");
+    expect(asked).not.toContain("weather/ukv.json");
+    const british = await at({ ...irish, id: "gb-dollymount" });
+    expect(british.hours[0].wind?.lead).toBe("ukv");
+    expect(british.sources.wind.map((run) => run.id)).toContain("ukv");
   });
 
   it("reads a pointer again when the run it named has gone, and the run it names now", async () => {

@@ -462,6 +462,17 @@ published (or for a place added since), there is no list or no entry, and
 the page draws nothing in its place. Cut them again after the imagery is
 republished or places are added or moved; nothing schedules it.
 
+Britain's places have their own set, since no national imagery is published
+for them: `spot_looks.py` makes each picture straight from Sentinel-2, the
+median of the clearest April to September looks near high and near low water
+(a lake has one picture for both): 346 places, 672 pictures, 29 MB, on 31
+December 2026. The preview of the UK site makes the set
+and carries it in its own files. The live site
+reads the set that `public/satellite/spots-gb.json` lists from the data host.
+To change it: run *UK preview*, commit the `satellite/spots-gb.json` it serves,
+and the `spot-pictures` job (`force5/ingest/spot_pictures.py`) copies that set
+to the bucket within a day of the forecast jobs taking the release.
+
 ## Findings
 
 (See the numbers below, filled in from the national run.)

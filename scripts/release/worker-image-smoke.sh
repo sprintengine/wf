@@ -47,9 +47,12 @@ docker run --rm -v "$ROOT/tests:/app/tests:ro" --entrypoint sh "$IMAGE" -euc '
   tail -n 4 /tmp/tests.log
   exit "$code"' || { echo "The ingest unit tests failed in the image (or the interpreter crashed on exit)." >&2; exit 1; }
 
+step "The files the jobs read are in it"
+docker run --rm --entrypoint sh "$IMAGE" -euc 'test -s "$FORCE5_SPOTS_FILE" && test -s /app/public/satellite/spots-gb.json'
+
 step "The entry points answer"
 docker run --rm "$IMAGE" --help >/dev/null
-for script in scheduler.py status.py prune.py; do
+for script in scheduler.py status.py prune.py spot_pictures.py; do
   docker run --rm --entrypoint python "$IMAGE" "/app/force5/ingest/$script" --help >/dev/null
 done
 # The cadence file baked into the image parses and names only registered models.

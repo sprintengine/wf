@@ -406,7 +406,8 @@ class SwanTests(unittest.TestCase):
         self.assertEqual(manifest["attribution"], fetch_mi_swan.ATTRIBUTION)
         self.assertEqual(manifest["licenseUrl"], "https://creativecommons.org/licenses/by/4.0/")
         _, _, objects = validate_bundle(self.root / "public", "mi-swan", max_age_hours=36)
-        squares = [f"weather/{manifest['base']}spots/{square}.json"
+        squares = [f"weather/{manifest['base']}{folder}/{square}.{suffix}"
+                   for folder, suffix in (("packs", "pack"), ("spots", "json"))
                    for square in manifest["spots"]["squares"]]
         self.assertEqual([path for path, _ in objects], squares)
         s3 = FakeS3()
@@ -437,7 +438,7 @@ class SwanTests(unittest.TestCase):
         self.assertFalse(any("mean_wave_period" in url for url in frames))
         _, _, objects = validate_bundle(self.root / "public", "mi-swan", max_age_hours=36)
         # Every frame, and one file per spot square.
-        self.assertEqual(len(objects), 17 + len(manifest["spots"]["squares"]))
+        self.assertEqual(len(objects), 17 + 2 * len(manifest["spots"]["squares"]))
 
     def test_a_frame_carries_the_height_alone_at_a_tenth_of_a_metre_north_to_south(self):
         manifest = self.framed("--frames")

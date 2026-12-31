@@ -3,8 +3,9 @@ import { tv, type VariantProps } from "./tv";
 /*
  * Force 5, the name of our own version of the forecast, as it is lettered: the
  * wordmark's Fraunces, and the 5 in its magenta italic with its top drawn out
- * like a flag in the wind. It is set in the text around it, and takes its size
- * and its ink.
+ * like a flag in the wind. The wordmark's wave runs through it, its crest in the
+ * 5 and its spray blown back over the e. It is set in the text around it, and
+ * takes its size and its ink.
  *
  * The 5 is there as text under the drawn one, so the name can be found on the
  * page and copied.
@@ -20,10 +21,13 @@ export const force5Styles = tv({
   },
   variants: {
     short: {
-      // The F and the 5 alone, for a mark over a picture.
+      // The F and the 5 alone, for a mark over a picture: no wave, which would
+      // let the picture through.
       true: { rest: "absolute left-0 opacity-0" },
+      false: { base: "force5-wave", five: "-ml-force5-close" },
     },
   },
+  defaultVariants: { short: false },
 });
 
 /** Fraunces' italic 5 in hundredths of an em, its top stretched to the right. */

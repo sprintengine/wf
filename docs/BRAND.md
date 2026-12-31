@@ -78,11 +78,12 @@ the simulated webcam. The site itself is still wingfoil.ie.
 - It never replaces the weather services' names or their credits, and it is
   not said to be more accurate than they are.
 - **Its lettering** is `Force5` (`ui/Force5.tsx`): the wordmark's Fraunces, and
-  the 5 in its magenta italic with its top drawn out like a flag in the wind. It
-  takes the size and the ink of the text it stands in. Use it where the name is
+  the 5 in its magenta italic with its top drawn out like a flag in the wind.
+  The wordmark's wave runs through it, with its crest in the 5. It takes the
+  size and the ink of the text it stands in. Use it where the name is
   a label: a list of forecasts, the credit by the wave faces and the title of the section that
   explains it. In a sentence, and in a platform's own list, it is plain
-  words. `short` is the F and the 5, on its own over the webcam.
+  words. `short` is the F and the 5, on its own over the webcam, with no wave.
 - Force 5 is also a wind strength (17 to 21 knots). Never put the name where
   a wind reading goes, or beside one. The mark over the webcam is the
   exception: it is a logo, in the corner away from the wind.
@@ -327,7 +328,8 @@ way everywhere; `coloured` for the stars' own colours), `BeaufortGlyph` (a
 wind in Force as a staff and feathers, with the force's number), `RatingTip`
 (an hour's stars as a button that opens why).
 
-**Also:** `Avatar` (a monogram on the soft grey), `Count` (a small figure in
+**Also:** `Avatar` (a member's photo, or one of fifty
+pictures of the sea and sky), `Count` (a small figure in
 a capsule; unread is filled), `Pager`, `Skeleton`, `Link` (underlined in
 running text), `Backdrop`.
 
@@ -341,13 +343,18 @@ the chart it sits above the map, not floating on it.
 
 From left to right:
 
-1. **The wordmark** (`Wordmark`): "wingfoil" in Fraunces with ".ie" in the
-   magenta italic, the bar's only serif. The UK site's is "wingfoiler" with no
-   domain, drawn (`ui/wingfoilerMark.ts`): the arm of its r sweeps out as the
-   top of Force 5's 5 does, the word fades from ink towards grey, and the arm's
-   tip and a full stop are the magenta. It goes home to the Spot finder, and
-   it is the same size and 24px from the edge (16 on a phone) on every page,
-   so it never jumps.
+1. **The wordmark** (`Wordmark`, drawn in `ui/wordmarkArt.ts`): "wingfoil" in
+   Fraunces with ".ie" in the magenta italic, the bar's only serif. A wave runs
+   through the letters, a shade fainter than the rest of them: it builds from
+   the left to a crest in the l, drops down a steep, clean face to water lower
+   than behind it, and the wind blows its whitewater back through the i and the
+   o. Neither is ever drawn outside the letters. The UK site's is "wingfoiler"
+   with no domain and the same wave: the arm of its r sweeps out as the top of
+   Force 5's 5 does, the word fades a little towards its end, and a full stop
+   in the magenta ends it. `WordmarkArt`'s `wave="bright"` swaps the shades, so
+   that the wave is the brighter part; no page uses it yet. The mark goes home
+   to the Spot finder, and it is the same size and 24px from the edge (16 on a
+   phone) on every page, so it never jumps.
 2. A section's own few actions, where it has them (the marketplace's Sell).
 3. **One button for the other view**: Chart (the map glyph) on the finder and
    a spot's page, Spots (the list glyph) on the chart. Outlined, never filled:
@@ -383,21 +390,21 @@ and Settings are the last of its rows. A section switched off in the build is no
 
 ## The icon
 
-The site's icon is a photograph: a carbon wing's tip, its weave lit magenta,
-sweeping down to the leading edge at the lower right, on a dark ground. A
-browser tab shows it round (`favicon.ico`, `icon-192.png`, `icon-512.png`,
-clear outside the circle). A home screen gets it square
-(`apple-touch-icon.png`, and `icon-maskable-512.png` in
-`manifest.webmanifest`), and the phone rounds or circles it itself, so the tip
-stands inside the middle 80 %, which every phone's mask keeps. Opened from
-there, the site has a window of its own, without the browser's bars. The ground
-was widened at the right and foot to bring the tip in from the corner. The page
-never shows the icon: the top bar's mark is the wordmark. The native app's
-icons are still cut from `public/favicon.svg` (mobile/scripts/brand-icons.mjs).
-
-The UK site's icon is its wordmark's r with the full stop, on the same dark
-ground: the files of the same names in `public/uk/`, cut with its share picture
-by `scripts/uk-brand.ts`.
+Each site's icon is one letter of its wordmark with the wave and its whitewater
+inside it and the wave line run on through its magenta dot, on a dark ground:
+wingfoil.ie's is its first w, in `public/`; wingfoiler's is its last r, without
+the magenta tip, in `public/uk/`. In the icon the wave is the brighter part of
+the letter. The drawings are in `scripts/site-icons/`, and
+`scripts/site-icons.ts` cuts the files from them. A browser tab shows the icon
+with rounded corners (`favicon.ico`, `icon-192.png`, `icon-512.png`). A home
+screen gets it square (`apple-touch-icon.png`, and `icon-maskable-512.png` in
+`manifest.webmanifest`), and the phone rounds or circles it itself, so there
+the letter stands inside the middle 80 %, which every phone's mask keeps.
+Opened from there, the site has a window of its own, without the browser's
+bars. The page never shows the icon: the top bar's mark is the wordmark. The
+native app's icons are still cut from `public/favicon.svg`
+(mobile/scripts/brand-icons.mjs). The picture a shared link shows is the site's
+wordmark on the same ground (`scripts/share-pictures.ts`).
 
 ## Do
 

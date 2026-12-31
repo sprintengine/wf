@@ -18,6 +18,11 @@ export interface ForecastSource {
    * been replaced since the pointer was cached.
    */
   forget?(path: string): void;
+  /**
+   * A part of a file of a run, gzipped JSON (force5/src/spotData.ts,
+   * `ReadPart`). Left out by a source that reads whole files.
+   */
+  part?(path: string, start: number, length: number): Promise<unknown>;
 }
 
 /** Pointer manifests are replaced in place; the map revalidates them this often too. */
@@ -38,7 +43,7 @@ export function safePath(path: string): string {
  * hold every square it was ever asked for. The spot loader keeps the squares
  * itself, in a bounded cache (force5/src/spotData.ts).
  */
-const RUN_FILE = /^[^/]+\/[a-z0-9][a-z0-9.-]*-[0-9a-f]{8}\//;
+export const RUN_FILE = /^[^/]+\/[a-z0-9][a-z0-9.-]*-[0-9a-f]{8}\//;
 /** At most this many reads kept, however many paths a burst asks for. */
 export const SOURCE_CACHE_LIMIT = 256;
 

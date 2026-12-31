@@ -18,7 +18,9 @@ test("the bare root is still the Spot finder in this build", async ({
 }) => {
   await page.goto("/");
   await expect(page.locator(".ld")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Next day" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Next day" }).first(),
+  ).toBeVisible();
   // Any page but the landing page marks the device as one that has visited.
   expect(await visited(page)).toBe("1");
 });
@@ -222,7 +224,9 @@ test.describe("the landing page", () => {
     await page.goto("/?welcome");
     await page.getByRole("link", { name: "Open the forecast" }).first().click();
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.getByRole("button", { name: "Next day" })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Next day" }).first(),
+    ).toBeVisible();
     expect(await visited(page)).toBe("1");
   });
 

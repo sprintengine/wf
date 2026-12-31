@@ -214,6 +214,10 @@ def run_files(public, model, manifest):
              if "tiles" not in manifest} | {
         str(index.get("url", "")).replace("{square}", square)
         for square in index.get("squares") or []}
+    # A run published before there were packs has none.
+    packs = index.get("packs") or {}
+    named |= {str(packs.get("url", "")).replace("{square}", square)
+              for square in packs.get("squares") or {}}
     if "tiles" in manifest:
         # A tiled run's frames are every tile its `tiles` block does not call absent.
         named |= set(f5tile.run_tiles(manifest))
@@ -1183,7 +1187,10 @@ def object_body(key, body, encoding=None, source=None):
     A `.bin` frame is stored brotli- or gzip-encoded and served as binary; every
     other object is JSON and stays gzip-encoded exactly as it always has been.
     One encoding per object either way — the sidecars are never objects.
+    A spot pack is stored as it is, since readers ask for ranges of it.
     """
+    if key.endswith(".pack"):
+        return body, "application/octet-stream", None
     if not key.endswith(".bin"):
         return gzip.compress(body, mtime=0), "application/json", "gzip"
     suffix = ".gz" if bucket_encoding(encoding) == "gzip" else ".br"
@@ -1209,9 +1216,10 @@ def put_immutable(s3, bucket, key, body, state=None, encoding=None, source=None)
     """
     digest = hashlib.sha256(body).hexdigest()
     stored, content_type, content_encoding = object_body(key, body, encoding, source)
-    args = {"Bucket": bucket, "Key": key, "Body": stored,
-            "ContentType": content_type, "ContentEncoding": content_encoding,
+    args = {"Bucket": bucket, "Key": key, "Body": stored, "ContentType": content_type,
             "CacheControl": IMMUTABLE_CACHE, "Metadata": {"sha256": digest}}
+    if content_encoding:
+        args["ContentEncoding"] = content_encoding
     state = {} if state is None else state
     if state.get("conditional", True):
         try:

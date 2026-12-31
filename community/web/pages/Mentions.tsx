@@ -17,6 +17,7 @@ import { ago } from "../components/ThreadRow";
 import { useMentions } from "../hooks";
 import { paths, routed } from "../router";
 import { keepRanges } from "../thread";
+import { faceOf } from "../../../site/shared/face";
 
 export const mentionsStyles = tv({
   slots: {
@@ -81,6 +82,7 @@ export function MentionRow({ item, now }: { item: MentionItem; now?: Date }) {
     >
       <Avatar
         name={message.author.displayName}
+        face={faceOf(message.author)}
         src={message.author.avatarUrl}
         size="sm"
       />

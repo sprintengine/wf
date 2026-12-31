@@ -74,10 +74,12 @@ const published = publishRun(whole, waveBlendPrefix(whole), [], locations) as {
 };
 const files = new Map<string, unknown>([
   [WAVE_BLEND_PATH, JSON.parse(JSON.stringify(published.pointer))],
-  ...published.files.map(
-    ([path, bytes]) =>
-      [path, JSON.parse(bytes.toString())] as [string, unknown],
-  ),
+  ...published.files
+    .filter(([path]) => path.endsWith(".json"))
+    .map(
+      ([path, bytes]) =>
+        [path, JSON.parse(bytes.toString())] as [string, unknown],
+    ),
 ]);
 const read = async (path: string) =>
   files.has(path)

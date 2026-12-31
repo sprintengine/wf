@@ -23,6 +23,7 @@ Two halves, one per direction:
   reads a work directory, a bucket or a scratch copy.
 """
 from datetime import datetime, timedelta, timezone
+import gzip
 import json
 import math
 import os
@@ -41,6 +42,9 @@ SCHEMA_VERSION = 2
 SPOT_KEYS = ("spotForecasts", "spotSeries", "spotCoverage", "spotMembers", "spotCells",
              "spotBlend", "spotWaveBlend")
 SQUARE_URL = "spots/{square}.json"
+# The same data again, a gzip member a spot, end to end: a page about one spot
+# asks for that spot's bytes alone (`spot_pack`).
+PACK_URL = "packs/{square}.pack"
 # [0-9], not \d, which in Python also matches other scripts' digits.
 SQUARE_NAME = re.compile(r"[ns][0-9]{2}[ew][0-9]{3}")
 # `<model>-<run>-<hours>h-v<N>-<hash8>/`, one path segment. rundir.py names it.
@@ -337,6 +341,27 @@ def check_square(manifest, square, document, keys):
         if not isinstance(document[key], dict) or not document[key]:
             raise ValueError(f"Spot square {square} has an empty or malformed {key}")
     return document
+
+
+def spot_pack(document):
+    """One square's spots, each compressed on its own, and where each one is.
+
+    A square's file holds every spot in it, some fifty around Dublin, and a
+    spot's page wants one. A member of the pack is that spot's own square file:
+    the same envelope, and under each key that spot alone. The pack is stored as
+    it is, never compressed again, so a range of it is what the index says.
+    Returns the bytes and `{"ids": [...], "sizes": [...]}`, in the pack's order.
+
+    One pack a square, not one file a spot: a run then writes a handful of
+    objects more and not some hundreds.
+    """
+    keys = [key for key in SPOT_KEYS if key in document]
+    envelope = {key: value for key, value in document.items() if key not in keys}
+    ids = sorted({spot for key in keys for spot in document[key]})
+    members = [gzip.compress(json.dumps(
+        {**envelope, **{key: {spot: document[key][spot]} for key in keys if spot in document[key]}},
+        separators=(",", ":"), allow_nan=False).encode(), mtime=0) for spot in ids]
+    return b"".join(members), {"ids": ids, "sizes": [len(member) for member in members]}
 
 
 def load_spot_data(manifest, read_json, squares=None):

@@ -1,0 +1,3128 @@
+{
+ "schemaVersion": 1,
+ "kind": "satellite-spots",
+ "generatedAt": "2026-12-31T16:27:51Z",
+ "zoom": 14.5,
+ "width": 1200,
+ "height": 600,
+ "attribution": "Contains modified Copernicus Sentinel data 2021\u20132026, composited for wingfoil.ie; tide levels from Environment Agency tide gauges (Open Government Licence v3.0), E.U. Copernicus Marine Service Information and EOT20 (DGFI-TUM, CC BY 4.0).",
+ "enhanced": true,
+ "imagery": {},
+ "spots": [
+  {
+   "id": "gb-bamburgh",
+   "lonLat": [
+    -1.705334,
+    55.612574
+   ],
+   "high": "gb-bamburgh-high.webp",
+   "low": "gb-bamburgh-low.webp"
+  },
+  {
+   "id": "gb-beadnell-bay",
+   "lonLat": [
+    -1.631108,
+    55.543259
+   ],
+   "high": "gb-beadnell-bay-high.webp",
+   "low": "gb-beadnell-bay-low.webp"
+  },
+  {
+   "id": "gb-embleton-bay",
+   "lonLat": [
+    -1.611948,
+    55.498893
+   ],
+   "high": "gb-embleton-bay-high.webp",
+   "low": "gb-embleton-bay-low.webp"
+  },
+  {
+   "id": "gb-druridge-bay",
+   "lonLat": [
+    -1.567731,
+    55.27959
+   ],
+   "high": "gb-druridge-bay-high.webp",
+   "low": "gb-druridge-bay-low.webp"
+  },
+  {
+   "id": "gb-newbiggin-by-the-sea",
+   "lonLat": [
+    -1.509639,
+    55.183737
+   ],
+   "high": "gb-newbiggin-by-the-sea-high.webp",
+   "low": "gb-newbiggin-by-the-sea-low.webp"
+  },
+  {
+   "id": "gb-blyth-south-beach",
+   "lonLat": [
+    -1.496608,
+    55.10986
+   ],
+   "high": "gb-blyth-south-beach-high.webp",
+   "low": "gb-blyth-south-beach-low.webp"
+  },
+  {
+   "id": "gb-tynemouth-longsands",
+   "lonLat": [
+    -1.424626,
+    55.023443
+   ],
+   "high": "gb-tynemouth-longsands-high.webp",
+   "low": "gb-tynemouth-longsands-low.webp"
+  },
+  {
+   "id": "gb-south-shields",
+   "lonLat": [
+    -1.414679,
+    55.002261
+   ],
+   "high": "gb-south-shields-high.webp",
+   "low": "gb-south-shields-low.webp"
+  },
+  {
+   "id": "gb-whitburn",
+   "lonLat": [
+    -1.361331,
+    54.945191
+   ],
+   "high": "gb-whitburn-high.webp",
+   "low": "gb-whitburn-low.webp"
+  },
+  {
+   "id": "gb-seaton-carew",
+   "lonLat": [
+    -1.180493,
+    54.659901
+   ],
+   "high": "gb-seaton-carew-high.webp",
+   "low": "gb-seaton-carew-low.webp"
+  },
+  {
+   "id": "gb-redcar",
+   "lonLat": [
+    -1.056295,
+    54.618751
+   ],
+   "high": "gb-redcar-high.webp",
+   "low": "gb-redcar-low.webp"
+  },
+  {
+   "id": "gb-saltburn",
+   "lonLat": [
+    -0.972907,
+    54.587608
+   ],
+   "high": "gb-saltburn-high.webp",
+   "low": "gb-saltburn-low.webp"
+  },
+  {
+   "id": "gb-runswick-bay",
+   "lonLat": [
+    -0.747109,
+    54.531969
+   ],
+   "high": "gb-runswick-bay-high.webp",
+   "low": "gb-runswick-bay-low.webp"
+  },
+  {
+   "id": "gb-whitby",
+   "lonLat": [
+    -0.629629,
+    54.494739
+   ],
+   "high": "gb-whitby-high.webp",
+   "low": "gb-whitby-low.webp"
+  },
+  {
+   "id": "gb-cayton-bay",
+   "lonLat": [
+    -0.355637,
+    54.244683
+   ],
+   "high": "gb-cayton-bay-high.webp",
+   "low": "gb-cayton-bay-low.webp"
+  },
+  {
+   "id": "gb-scarborough-north-bay",
+   "lonLat": [
+    -0.405631,
+    54.292912
+   ],
+   "high": "gb-scarborough-north-bay-high.webp",
+   "low": "gb-scarborough-north-bay-low.webp"
+  },
+  {
+   "id": "gb-filey",
+   "lonLat": [
+    -0.280796,
+    54.209824
+   ],
+   "high": "gb-filey-high.webp",
+   "low": "gb-filey-low.webp"
+  },
+  {
+   "id": "gb-bridlington",
+   "lonLat": [
+    -0.200457,
+    54.070633
+   ],
+   "high": "gb-bridlington-high.webp",
+   "low": "gb-bridlington-low.webp"
+  },
+  {
+   "id": "gb-hornsea",
+   "lonLat": [
+    -0.15854,
+    53.910207
+   ],
+   "high": "gb-hornsea-high.webp",
+   "low": "gb-hornsea-low.webp"
+  },
+  {
+   "id": "gb-hornsea-mere",
+   "lonLat": [
+    -0.186584,
+    53.907759
+   ],
+   "high": "gb-hornsea-mere.webp",
+   "low": "gb-hornsea-mere.webp"
+  },
+  {
+   "id": "gb-withernsea",
+   "lonLat": [
+    0.03586,
+    53.730443
+   ],
+   "high": "gb-withernsea-high.webp",
+   "low": "gb-withernsea-low.webp"
+  },
+  {
+   "id": "gb-cleethorpes",
+   "lonLat": [
+    0.004314,
+    53.554196
+   ],
+   "high": "gb-cleethorpes-high.webp",
+   "low": "gb-cleethorpes-low.webp"
+  },
+  {
+   "id": "gb-mablethorpe",
+   "lonLat": [
+    0.267164,
+    53.339555
+   ],
+   "high": "gb-mablethorpe-high.webp",
+   "low": "gb-mablethorpe-low.webp"
+  },
+  {
+   "id": "gb-sutton-on-sea",
+   "lonLat": [
+    0.290102,
+    53.309749
+   ],
+   "high": "gb-sutton-on-sea-high.webp",
+   "low": "gb-sutton-on-sea-low.webp"
+  },
+  {
+   "id": "gb-skegness",
+   "lonLat": [
+    0.349492,
+    53.142815
+   ],
+   "high": "gb-skegness-high.webp",
+   "low": "gb-skegness-low.webp"
+  },
+  {
+   "id": "gb-hunstanton",
+   "lonLat": [
+    0.485727,
+    52.945406
+   ],
+   "high": "gb-hunstanton-high.webp",
+   "low": "gb-hunstanton-low.webp"
+  },
+  {
+   "id": "gb-old-hunstanton",
+   "lonLat": [
+    0.500865,
+    52.954942
+   ],
+   "high": "gb-old-hunstanton-high.webp",
+   "low": "gb-old-hunstanton-low.webp"
+  },
+  {
+   "id": "gb-brancaster",
+   "lonLat": [
+    0.639229,
+    52.974667
+   ],
+   "high": "gb-brancaster-high.webp",
+   "low": "gb-brancaster-low.webp"
+  },
+  {
+   "id": "gb-wells-next-the-sea",
+   "lonLat": [
+    0.850545,
+    52.973391
+   ],
+   "high": "gb-wells-next-the-sea-high.webp",
+   "low": "gb-wells-next-the-sea-low.webp"
+  },
+  {
+   "id": "gb-sheringham",
+   "lonLat": [
+    1.210034,
+    52.945655
+   ],
+   "high": "gb-sheringham-high.webp",
+   "low": "gb-sheringham-low.webp"
+  },
+  {
+   "id": "gb-cromer",
+   "lonLat": [
+    1.301973,
+    52.933094
+   ],
+   "high": "gb-cromer-high.webp",
+   "low": "gb-cromer-low.webp"
+  },
+  {
+   "id": "gb-sea-palling",
+   "lonLat": [
+    1.608205,
+    52.787351
+   ],
+   "high": "gb-sea-palling-high.webp",
+   "low": "gb-sea-palling-low.webp"
+  },
+  {
+   "id": "gb-great-yarmouth",
+   "lonLat": [
+    1.737396,
+    52.599652
+   ],
+   "high": "gb-great-yarmouth-high.webp",
+   "low": "gb-great-yarmouth-low.webp"
+  },
+  {
+   "id": "gb-gorleston",
+   "lonLat": [
+    1.737057,
+    52.572856
+   ],
+   "high": "gb-gorleston-high.webp",
+   "low": "gb-gorleston-low.webp"
+  },
+  {
+   "id": "gb-lowestoft",
+   "lonLat": [
+    1.744325,
+    52.464212
+   ],
+   "high": "gb-lowestoft-high.webp",
+   "low": "gb-lowestoft-low.webp"
+  },
+  {
+   "id": "gb-kessingland",
+   "lonLat": [
+    1.728124,
+    52.411913
+   ],
+   "high": "gb-kessingland-high.webp",
+   "low": "gb-kessingland-low.webp"
+  },
+  {
+   "id": "gb-southwold",
+   "lonLat": [
+    1.683454,
+    52.327283
+   ],
+   "high": "gb-southwold-high.webp",
+   "low": "gb-southwold-low.webp"
+  },
+  {
+   "id": "gb-felixstowe",
+   "lonLat": [
+    1.354553,
+    51.960579
+   ],
+   "high": "gb-felixstowe-high.webp",
+   "low": "gb-felixstowe-low.webp"
+  },
+  {
+   "id": "gb-alton-water",
+   "lonLat": [
+    1.130213,
+    51.980058
+   ],
+   "high": "gb-alton-water.webp",
+   "low": "gb-alton-water.webp"
+  },
+  {
+   "id": "gb-walton-on-the-naze",
+   "lonLat": [
+    1.270485,
+    51.852344
+   ],
+   "high": "gb-walton-on-the-naze-high.webp",
+   "low": "gb-walton-on-the-naze-low.webp"
+  },
+  {
+   "id": "gb-clacton-on-sea",
+   "lonLat": [
+    1.153919,
+    51.785727
+   ],
+   "high": "gb-clacton-on-sea-high.webp",
+   "low": "gb-clacton-on-sea-low.webp"
+  },
+  {
+   "id": "gb-mersea-island",
+   "lonLat": [
+    0.930322,
+    51.773688
+   ],
+   "high": "gb-mersea-island-high.webp",
+   "low": "gb-mersea-island-low.webp"
+  },
+  {
+   "id": "gb-southend-on-sea",
+   "lonLat": [
+    0.719759,
+    51.53281
+   ],
+   "high": "gb-southend-on-sea-high.webp",
+   "low": "gb-southend-on-sea-low.webp"
+  },
+  {
+   "id": "gb-shoeburyness",
+   "lonLat": [
+    0.794063,
+    51.525681
+   ],
+   "high": "gb-shoeburyness-high.webp",
+   "low": "gb-shoeburyness-low.webp"
+  },
+  {
+   "id": "gb-canvey-island",
+   "lonLat": [
+    0.587457,
+    51.513129
+   ],
+   "high": "gb-canvey-island-high.webp",
+   "low": "gb-canvey-island-low.webp"
+  },
+  {
+   "id": "gb-queen-mary-reservoir",
+   "lonLat": [
+    -0.455965,
+    51.41763
+   ],
+   "high": "gb-queen-mary-reservoir.webp",
+   "low": "gb-queen-mary-reservoir.webp"
+  },
+  {
+   "id": "gb-whitstable",
+   "lonLat": [
+    1.02991,
+    51.36459
+   ],
+   "high": "gb-whitstable-high.webp",
+   "low": "gb-whitstable-low.webp"
+  },
+  {
+   "id": "gb-minnis-bay",
+   "lonLat": [
+    1.283062,
+    51.379258
+   ],
+   "high": "gb-minnis-bay-high.webp",
+   "low": "gb-minnis-bay-low.webp"
+  },
+  {
+   "id": "gb-joss-bay",
+   "lonLat": [
+    1.445735,
+    51.379236
+   ],
+   "high": "gb-joss-bay-high.webp",
+   "low": "gb-joss-bay-low.webp"
+  },
+  {
+   "id": "gb-ramsgate",
+   "lonLat": [
+    1.423683,
+    51.331321
+   ],
+   "high": "gb-ramsgate-high.webp",
+   "low": "gb-ramsgate-low.webp"
+  },
+  {
+   "id": "gb-pegwell-bay",
+   "lonLat": [
+    1.370123,
+    51.315983
+   ],
+   "high": "gb-pegwell-bay-high.webp",
+   "low": "gb-pegwell-bay-low.webp"
+  },
+  {
+   "id": "gb-deal",
+   "lonLat": [
+    1.404631,
+    51.225028
+   ],
+   "high": "gb-deal-high.webp",
+   "low": "gb-deal-low.webp"
+  },
+  {
+   "id": "gb-leysdown-on-sea",
+   "lonLat": [
+    0.92512,
+    51.398515
+   ],
+   "high": "gb-leysdown-on-sea-high.webp",
+   "low": "gb-leysdown-on-sea-low.webp"
+  },
+  {
+   "id": "gb-hythe",
+   "lonLat": [
+    1.094684,
+    51.066882
+   ],
+   "high": "gb-hythe-high.webp",
+   "low": "gb-hythe-low.webp"
+  },
+  {
+   "id": "gb-greatstone",
+   "lonLat": [
+    0.966348,
+    50.974517
+   ],
+   "high": "gb-greatstone-high.webp",
+   "low": "gb-greatstone-low.webp"
+  },
+  {
+   "id": "gb-camber-sands",
+   "lonLat": [
+    0.800155,
+    50.932077
+   ],
+   "high": "gb-camber-sands-high.webp",
+   "low": "gb-camber-sands-low.webp"
+  },
+  {
+   "id": "gb-bexhill",
+   "lonLat": [
+    0.470052,
+    50.836771
+   ],
+   "high": "gb-bexhill-high.webp",
+   "low": "gb-bexhill-low.webp"
+  },
+  {
+   "id": "gb-pevensey-bay",
+   "lonLat": [
+    0.347046,
+    50.808458
+   ],
+   "high": "gb-pevensey-bay-high.webp",
+   "low": "gb-pevensey-bay-low.webp"
+  },
+  {
+   "id": "gb-eastbourne",
+   "lonLat": [
+    0.300921,
+    50.774401
+   ],
+   "high": "gb-eastbourne-high.webp",
+   "low": "gb-eastbourne-low.webp"
+  },
+  {
+   "id": "gb-seaford",
+   "lonLat": [
+    0.100137,
+    50.768302
+   ],
+   "high": "gb-seaford-high.webp",
+   "low": "gb-seaford-low.webp"
+  },
+  {
+   "id": "gb-newhaven",
+   "lonLat": [
+    0.044036,
+    50.78142
+   ],
+   "high": "gb-newhaven-high.webp",
+   "low": "gb-newhaven-low.webp"
+  },
+  {
+   "id": "gb-brighton",
+   "lonLat": [
+    -0.130054,
+    50.818416
+   ],
+   "high": "gb-brighton-high.webp",
+   "low": "gb-brighton-low.webp"
+  },
+  {
+   "id": "gb-shoreham",
+   "lonLat": [
+    -0.260707,
+    50.827698
+   ],
+   "high": "gb-shoreham-high.webp",
+   "low": "gb-shoreham-low.webp"
+  },
+  {
+   "id": "gb-lancing",
+   "lonLat": [
+    -0.31396,
+    50.821322
+   ],
+   "high": "gb-lancing-high.webp",
+   "low": "gb-lancing-low.webp"
+  },
+  {
+   "id": "gb-worthing",
+   "lonLat": [
+    -0.370134,
+    50.808934
+   ],
+   "high": "gb-worthing-high.webp",
+   "low": "gb-worthing-low.webp"
+  },
+  {
+   "id": "gb-goring-by-sea",
+   "lonLat": [
+    -0.428152,
+    50.804179
+   ],
+   "high": "gb-goring-by-sea-high.webp",
+   "low": "gb-goring-by-sea-low.webp"
+  },
+  {
+   "id": "gb-littlehampton",
+   "lonLat": [
+    -0.541888,
+    50.801729
+   ],
+   "high": "gb-littlehampton-high.webp",
+   "low": "gb-littlehampton-low.webp"
+  },
+  {
+   "id": "gb-bognor-regis",
+   "lonLat": [
+    -0.674332,
+    50.7805
+   ],
+   "high": "gb-bognor-regis-high.webp",
+   "low": "gb-bognor-regis-low.webp"
+  },
+  {
+   "id": "gb-bracklesham-bay",
+   "lonLat": [
+    -0.860868,
+    50.761168
+   ],
+   "high": "gb-bracklesham-bay-high.webp",
+   "low": "gb-bracklesham-bay-low.webp"
+  },
+  {
+   "id": "gb-west-wittering",
+   "lonLat": [
+    -0.896994,
+    50.771121
+   ],
+   "high": "gb-west-wittering-high.webp",
+   "low": "gb-west-wittering-low.webp"
+  },
+  {
+   "id": "gb-hayling-island",
+   "lonLat": [
+    -0.974499,
+    50.782668
+   ],
+   "high": "gb-hayling-island-high.webp",
+   "low": "gb-hayling-island-low.webp"
+  },
+  {
+   "id": "gb-southsea",
+   "lonLat": [
+    -1.085555,
+    50.777919
+   ],
+   "high": "gb-southsea-high.webp",
+   "low": "gb-southsea-low.webp"
+  },
+  {
+   "id": "gb-lee-on-the-solent",
+   "lonLat": [
+    -1.204883,
+    50.802075
+   ],
+   "high": "gb-lee-on-the-solent-high.webp",
+   "low": "gb-lee-on-the-solent-low.webp"
+  },
+  {
+   "id": "gb-hill-head",
+   "lonLat": [
+    -1.240063,
+    50.81818
+   ],
+   "high": "gb-hill-head-high.webp",
+   "low": "gb-hill-head-low.webp"
+  },
+  {
+   "id": "gb-calshot",
+   "lonLat": [
+    -1.307417,
+    50.816437
+   ],
+   "high": "gb-calshot-high.webp",
+   "low": "gb-calshot-low.webp"
+  },
+  {
+   "id": "gb-lepe",
+   "lonLat": [
+    -1.35565,
+    50.784318
+   ],
+   "high": "gb-lepe-high.webp",
+   "low": "gb-lepe-low.webp"
+  },
+  {
+   "id": "gb-milford-on-sea",
+   "lonLat": [
+    -1.585883,
+    50.719891
+   ],
+   "high": "gb-milford-on-sea-high.webp",
+   "low": "gb-milford-on-sea-low.webp"
+  },
+  {
+   "id": "gb-compton-bay",
+   "lonLat": [
+    -1.474569,
+    50.660071
+   ],
+   "high": "gb-compton-bay-high.webp",
+   "low": "gb-compton-bay-low.webp"
+  },
+  {
+   "id": "gb-bembridge",
+   "lonLat": [
+    -1.092927,
+    50.693763
+   ],
+   "high": "gb-bembridge-high.webp",
+   "low": "gb-bembridge-low.webp"
+  },
+  {
+   "id": "gb-ryde",
+   "lonLat": [
+    -1.160181,
+    50.733226
+   ],
+   "high": "gb-ryde-high.webp",
+   "low": "gb-ryde-low.webp"
+  },
+  {
+   "id": "gb-yaverland",
+   "lonLat": [
+    -1.13917,
+    50.659945
+   ],
+   "high": "gb-yaverland-high.webp",
+   "low": "gb-yaverland-low.webp"
+  },
+  {
+   "id": "gb-highcliffe",
+   "lonLat": [
+    -1.699954,
+    50.73708
+   ],
+   "high": "gb-highcliffe-high.webp",
+   "low": "gb-highcliffe-low.webp"
+  },
+  {
+   "id": "gb-avon-beach",
+   "lonLat": [
+    -1.734883,
+    50.728254
+   ],
+   "high": "gb-avon-beach-high.webp",
+   "low": "gb-avon-beach-low.webp"
+  },
+  {
+   "id": "gb-southbourne",
+   "lonLat": [
+    -1.790157,
+    50.719022
+   ],
+   "high": "gb-southbourne-high.webp",
+   "low": "gb-southbourne-low.webp"
+  },
+  {
+   "id": "gb-boscombe",
+   "lonLat": [
+    -1.840305,
+    50.719448
+   ],
+   "high": "gb-boscombe-high.webp",
+   "low": "gb-boscombe-low.webp"
+  },
+  {
+   "id": "gb-branksome",
+   "lonLat": [
+    -1.91027,
+    50.705215
+   ],
+   "high": "gb-branksome-high.webp",
+   "low": "gb-branksome-low.webp"
+  },
+  {
+   "id": "gb-sandbanks",
+   "lonLat": [
+    -1.934894,
+    50.689995
+   ],
+   "high": "gb-sandbanks-high.webp",
+   "low": "gb-sandbanks-low.webp"
+  },
+  {
+   "id": "gb-poole-harbour-whitley-lake",
+   "lonLat": [
+    -1.936143,
+    50.691451
+   ],
+   "high": "gb-poole-harbour-whitley-lake-high.webp",
+   "low": "gb-poole-harbour-whitley-lake-low.webp"
+  },
+  {
+   "id": "gb-studland-bay",
+   "lonLat": [
+    -1.9486,
+    50.650415
+   ],
+   "high": "gb-studland-bay-high.webp",
+   "low": "gb-studland-bay-low.webp"
+  },
+  {
+   "id": "gb-swanage",
+   "lonLat": [
+    -1.957219,
+    50.614299
+   ],
+   "high": "gb-swanage-high.webp",
+   "low": "gb-swanage-low.webp"
+  },
+  {
+   "id": "gb-kimmeridge-bay",
+   "lonLat": [
+    -2.129982,
+    50.609185
+   ],
+   "high": "gb-kimmeridge-bay-high.webp",
+   "low": "gb-kimmeridge-bay-low.webp"
+  },
+  {
+   "id": "gb-ringstead-bay",
+   "lonLat": [
+    -2.350001,
+    50.630983
+   ],
+   "high": "gb-ringstead-bay-high.webp",
+   "low": "gb-ringstead-bay-low.webp"
+  },
+  {
+   "id": "gb-weymouth",
+   "lonLat": [
+    -2.450767,
+    50.614856
+   ],
+   "high": "gb-weymouth-high.webp",
+   "low": "gb-weymouth-low.webp"
+  },
+  {
+   "id": "gb-portland-harbour",
+   "lonLat": [
+    -2.464447,
+    50.573599
+   ],
+   "high": "gb-portland-harbour-high.webp",
+   "low": "gb-portland-harbour-low.webp"
+  },
+  {
+   "id": "gb-overcombe",
+   "lonLat": [
+    -2.428522,
+    50.634163
+   ],
+   "high": "gb-overcombe-high.webp",
+   "low": "gb-overcombe-low.webp"
+  },
+  {
+   "id": "gb-chesil-beach",
+   "lonLat": [
+    -2.473626,
+    50.580032
+   ],
+   "high": "gb-chesil-beach-high.webp",
+   "low": "gb-chesil-beach-low.webp"
+  },
+  {
+   "id": "gb-lyme-regis",
+   "lonLat": [
+    -2.938719,
+    50.719813
+   ],
+   "high": "gb-lyme-regis-high.webp",
+   "low": "gb-lyme-regis-low.webp"
+  },
+  {
+   "id": "gb-west-bay",
+   "lonLat": [
+    -2.760271,
+    50.709874
+   ],
+   "high": "gb-west-bay-high.webp",
+   "low": "gb-west-bay-low.webp"
+  },
+  {
+   "id": "gb-exmouth",
+   "lonLat": [
+    -3.415176,
+    50.615561
+   ],
+   "high": "gb-exmouth-high.webp",
+   "low": "gb-exmouth-low.webp"
+  },
+  {
+   "id": "gb-dawlish-warren",
+   "lonLat": [
+    -3.436481,
+    50.601155
+   ],
+   "high": "gb-dawlish-warren-high.webp",
+   "low": "gb-dawlish-warren-low.webp"
+  },
+  {
+   "id": "gb-teignmouth",
+   "lonLat": [
+    -3.494148,
+    50.544832
+   ],
+   "high": "gb-teignmouth-high.webp",
+   "low": "gb-teignmouth-low.webp"
+  },
+  {
+   "id": "gb-paignton",
+   "lonLat": [
+    -3.559106,
+    50.434952
+   ],
+   "high": "gb-paignton-high.webp",
+   "low": "gb-paignton-low.webp"
+  },
+  {
+   "id": "gb-slapton-sands",
+   "lonLat": [
+    -3.647148,
+    50.279933
+   ],
+   "high": "gb-slapton-sands-high.webp",
+   "low": "gb-slapton-sands-low.webp"
+  },
+  {
+   "id": "gb-bigbury-on-sea",
+   "lonLat": [
+    -3.893528,
+    50.282039
+   ],
+   "high": "gb-bigbury-on-sea-high.webp",
+   "low": "gb-bigbury-on-sea-low.webp"
+  },
+  {
+   "id": "gb-bantham",
+   "lonLat": [
+    -3.881136,
+    50.277491
+   ],
+   "high": "gb-bantham-high.webp",
+   "low": "gb-bantham-low.webp"
+  },
+  {
+   "id": "gb-thurlestone",
+   "lonLat": [
+    -3.861223,
+    50.263634
+   ],
+   "high": "gb-thurlestone-high.webp",
+   "low": "gb-thurlestone-low.webp"
+  },
+  {
+   "id": "gb-wembury",
+   "lonLat": [
+    -4.084768,
+    50.317504
+   ],
+   "high": "gb-wembury-high.webp",
+   "low": "gb-wembury-low.webp"
+  },
+  {
+   "id": "gb-roadford-lake",
+   "lonLat": [
+    -4.225633,
+    50.695125
+   ],
+   "high": "gb-roadford-lake.webp",
+   "low": "gb-roadford-lake.webp"
+  },
+  {
+   "id": "gb-saunton-sands",
+   "lonLat": [
+    -4.221196,
+    51.109184
+   ],
+   "high": "gb-saunton-sands-high.webp",
+   "low": "gb-saunton-sands-low.webp"
+  },
+  {
+   "id": "gb-croyde",
+   "lonLat": [
+    -4.237405,
+    51.129456
+   ],
+   "high": "gb-croyde-high.webp",
+   "low": "gb-croyde-low.webp"
+  },
+  {
+   "id": "gb-putsborough",
+   "lonLat": [
+    -4.221832,
+    51.145246
+   ],
+   "high": "gb-putsborough-high.webp",
+   "low": "gb-putsborough-low.webp"
+  },
+  {
+   "id": "gb-woolacombe",
+   "lonLat": [
+    -4.215894,
+    51.169251
+   ],
+   "high": "gb-woolacombe-high.webp",
+   "low": "gb-woolacombe-low.webp"
+  },
+  {
+   "id": "gb-westward-ho",
+   "lonLat": [
+    -4.238787,
+    51.044954
+   ],
+   "high": "gb-westward-ho-high.webp",
+   "low": "gb-westward-ho-low.webp"
+  },
+  {
+   "id": "gb-instow",
+   "lonLat": [
+    -4.18146,
+    51.052997
+   ],
+   "high": "gb-instow-high.webp",
+   "low": "gb-instow-low.webp"
+  },
+  {
+   "id": "gb-whitsand-bay",
+   "lonLat": [
+    -4.257903,
+    50.346411
+   ],
+   "high": "gb-whitsand-bay-high.webp",
+   "low": "gb-whitsand-bay-low.webp"
+  },
+  {
+   "id": "gb-bude-summerleaze",
+   "lonLat": [
+    -4.553925,
+    50.830384
+   ],
+   "high": "gb-bude-summerleaze-high.webp",
+   "low": "gb-bude-summerleaze-low.webp"
+  },
+  {
+   "id": "gb-widemouth-bay",
+   "lonLat": [
+    -4.560711,
+    50.789858
+   ],
+   "high": "gb-widemouth-bay-high.webp",
+   "low": "gb-widemouth-bay-low.webp"
+  },
+  {
+   "id": "gb-polzeath",
+   "lonLat": [
+    -4.920056,
+    50.574464
+   ],
+   "high": "gb-polzeath-high.webp",
+   "low": "gb-polzeath-low.webp"
+  },
+  {
+   "id": "gb-daymer-bay",
+   "lonLat": [
+    -4.932153,
+    50.56005
+   ],
+   "high": "gb-daymer-bay-high.webp",
+   "low": "gb-daymer-bay-low.webp"
+  },
+  {
+   "id": "gb-harlyn-bay",
+   "lonLat": [
+    -4.995223,
+    50.540643
+   ],
+   "high": "gb-harlyn-bay-high.webp",
+   "low": "gb-harlyn-bay-low.webp"
+  },
+  {
+   "id": "gb-constantine-bay",
+   "lonLat": [
+    -5.022683,
+    50.531923
+   ],
+   "high": "gb-constantine-bay-high.webp",
+   "low": "gb-constantine-bay-low.webp"
+  },
+  {
+   "id": "gb-watergate-bay",
+   "lonLat": [
+    -5.04681,
+    50.444917
+   ],
+   "high": "gb-watergate-bay-high.webp",
+   "low": "gb-watergate-bay-low.webp"
+  },
+  {
+   "id": "gb-newquay-fistral",
+   "lonLat": [
+    -5.099274,
+    50.415813
+   ],
+   "high": "gb-newquay-fistral-high.webp",
+   "low": "gb-newquay-fistral-low.webp"
+  },
+  {
+   "id": "gb-crantock",
+   "lonLat": [
+    -5.119335,
+    50.406759
+   ],
+   "high": "gb-crantock-high.webp",
+   "low": "gb-crantock-low.webp"
+  },
+  {
+   "id": "gb-holywell-bay",
+   "lonLat": [
+    -5.145381,
+    50.391994
+   ],
+   "high": "gb-holywell-bay-high.webp",
+   "low": "gb-holywell-bay-low.webp"
+  },
+  {
+   "id": "gb-perranporth",
+   "lonLat": [
+    -5.153959,
+    50.352024
+   ],
+   "high": "gb-perranporth-high.webp",
+   "low": "gb-perranporth-low.webp"
+  },
+  {
+   "id": "gb-porthtowan",
+   "lonLat": [
+    -5.242907,
+    50.286989
+   ],
+   "high": "gb-porthtowan-high.webp",
+   "low": "gb-porthtowan-low.webp"
+  },
+  {
+   "id": "gb-gwithian",
+   "lonLat": [
+    -5.396774,
+    50.227346
+   ],
+   "high": "gb-gwithian-high.webp",
+   "low": "gb-gwithian-low.webp"
+  },
+  {
+   "id": "gb-hayle",
+   "lonLat": [
+    -5.428436,
+    50.198925
+   ],
+   "high": "gb-hayle-high.webp",
+   "low": "gb-hayle-low.webp"
+  },
+  {
+   "id": "gb-st-ives-porthmeor",
+   "lonLat": [
+    -5.485055,
+    50.216461
+   ],
+   "high": "gb-st-ives-porthmeor-high.webp",
+   "low": "gb-st-ives-porthmeor-low.webp"
+  },
+  {
+   "id": "gb-sennen-cove",
+   "lonLat": [
+    -5.694362,
+    50.082973
+   ],
+   "high": "gb-sennen-cove-high.webp",
+   "low": "gb-sennen-cove-low.webp"
+  },
+  {
+   "id": "gb-marazion",
+   "lonLat": [
+    -5.479291,
+    50.125577
+   ],
+   "high": "gb-marazion-high.webp",
+   "low": "gb-marazion-low.webp"
+  },
+  {
+   "id": "gb-praa-sands",
+   "lonLat": [
+    -5.389775,
+    50.103492
+   ],
+   "high": "gb-praa-sands-high.webp",
+   "low": "gb-praa-sands-low.webp"
+  },
+  {
+   "id": "gb-porthleven",
+   "lonLat": [
+    -5.310624,
+    50.079375
+   ],
+   "high": "gb-porthleven-high.webp",
+   "low": "gb-porthleven-low.webp"
+  },
+  {
+   "id": "gb-coverack",
+   "lonLat": [
+    -5.09642,
+    50.025197
+   ],
+   "high": "gb-coverack-high.webp",
+   "low": "gb-coverack-low.webp"
+  },
+  {
+   "id": "gb-falmouth-gyllyngvase",
+   "lonLat": [
+    -5.069268,
+    50.143851
+   ],
+   "high": "gb-falmouth-gyllyngvase-high.webp",
+   "low": "gb-falmouth-gyllyngvase-low.webp"
+  },
+  {
+   "id": "gb-pentewan",
+   "lonLat": [
+    -4.780699,
+    50.290117
+   ],
+   "high": "gb-pentewan-high.webp",
+   "low": "gb-pentewan-low.webp"
+  },
+  {
+   "id": "gb-par-sands",
+   "lonLat": [
+    -4.700811,
+    50.344984
+   ],
+   "high": "gb-par-sands-high.webp",
+   "low": "gb-par-sands-low.webp"
+  },
+  {
+   "id": "gb-siblyback-lake",
+   "lonLat": [
+    -4.489579,
+    50.510418
+   ],
+   "high": "gb-siblyback-lake.webp",
+   "low": "gb-siblyback-lake.webp"
+  },
+  {
+   "id": "gb-weston-super-mare",
+   "lonLat": [
+    -2.983421,
+    51.340502
+   ],
+   "high": "gb-weston-super-mare-high.webp",
+   "low": "gb-weston-super-mare-low.webp"
+  },
+  {
+   "id": "gb-brean",
+   "lonLat": [
+    -3.011689,
+    51.300288
+   ],
+   "high": "gb-brean-high.webp",
+   "low": "gb-brean-low.webp"
+  },
+  {
+   "id": "gb-burnham-on-sea",
+   "lonLat": [
+    -2.999806,
+    51.240021
+   ],
+   "high": "gb-burnham-on-sea-high.webp",
+   "low": "gb-burnham-on-sea-low.webp"
+  },
+  {
+   "id": "gb-minehead",
+   "lonLat": [
+    -3.46451,
+    51.207025
+   ],
+   "high": "gb-minehead-high.webp",
+   "low": "gb-minehead-low.webp"
+  },
+  {
+   "id": "gb-clevedon",
+   "lonLat": [
+    -2.862059,
+    51.441383
+   ],
+   "high": "gb-clevedon-high.webp",
+   "low": "gb-clevedon-low.webp"
+  },
+  {
+   "id": "gb-chew-valley-lake",
+   "lonLat": [
+    -2.615892,
+    51.340778
+   ],
+   "high": "gb-chew-valley-lake.webp",
+   "low": "gb-chew-valley-lake.webp"
+  },
+  {
+   "id": "gb-rutland-water",
+   "lonLat": [
+    -0.660043,
+    52.650339
+   ],
+   "high": "gb-rutland-water.webp",
+   "low": "gb-rutland-water.webp"
+  },
+  {
+   "id": "gb-grafham-water",
+   "lonLat": [
+    -0.318758,
+    52.29221
+   ],
+   "high": "gb-grafham-water.webp",
+   "low": "gb-grafham-water.webp"
+  },
+  {
+   "id": "gb-draycote-water",
+   "lonLat": [
+    -1.323196,
+    52.320015
+   ],
+   "high": "gb-draycote-water.webp",
+   "low": "gb-draycote-water.webp"
+  },
+  {
+   "id": "gb-carsington-water",
+   "lonLat": [
+    -1.639785,
+    53.06019
+   ],
+   "high": "gb-carsington-water.webp",
+   "low": "gb-carsington-water.webp"
+  },
+  {
+   "id": "gb-west-kirby-marine-lake",
+   "lonLat": [
+    -3.191206,
+    53.370064
+   ],
+   "high": "gb-west-kirby-marine-lake-high.webp",
+   "low": "gb-west-kirby-marine-lake-low.webp"
+  },
+  {
+   "id": "gb-hoylake",
+   "lonLat": [
+    -3.182964,
+    53.395639
+   ],
+   "high": "gb-hoylake-high.webp",
+   "low": "gb-hoylake-low.webp"
+  },
+  {
+   "id": "gb-leasowe",
+   "lonLat": [
+    -3.131998,
+    53.42291
+   ],
+   "high": "gb-leasowe-high.webp",
+   "low": "gb-leasowe-low.webp"
+  },
+  {
+   "id": "gb-crosby",
+   "lonLat": [
+    -3.046656,
+    53.481665
+   ],
+   "high": "gb-crosby-high.webp",
+   "low": "gb-crosby-low.webp"
+  },
+  {
+   "id": "gb-ainsdale",
+   "lonLat": [
+    -3.068458,
+    53.603356
+   ],
+   "high": "gb-ainsdale-high.webp",
+   "low": "gb-ainsdale-low.webp"
+  },
+  {
+   "id": "gb-southport-marine-lake",
+   "lonLat": [
+    -3.009672,
+    53.651635
+   ],
+   "high": "gb-southport-marine-lake-high.webp",
+   "low": "gb-southport-marine-lake-low.webp"
+  },
+  {
+   "id": "gb-st-annes",
+   "lonLat": [
+    -3.039653,
+    53.753061
+   ],
+   "high": "gb-st-annes-high.webp",
+   "low": "gb-st-annes-low.webp"
+  },
+  {
+   "id": "gb-lytham",
+   "lonLat": [
+    -2.99809,
+    53.731868
+   ],
+   "high": "gb-lytham-high.webp",
+   "low": "gb-lytham-low.webp"
+  },
+  {
+   "id": "gb-cleveleys",
+   "lonLat": [
+    -3.047925,
+    53.879824
+   ],
+   "high": "gb-cleveleys-high.webp",
+   "low": "gb-cleveleys-low.webp"
+  },
+  {
+   "id": "gb-fleetwood",
+   "lonLat": [
+    -3.018952,
+    53.926794
+   ],
+   "high": "gb-fleetwood-high.webp",
+   "low": "gb-fleetwood-low.webp"
+  },
+  {
+   "id": "gb-morecambe",
+   "lonLat": [
+    -2.867581,
+    54.073272
+   ],
+   "high": "gb-morecambe-high.webp",
+   "low": "gb-morecambe-low.webp"
+  },
+  {
+   "id": "gb-walney-island",
+   "lonLat": [
+    -3.256626,
+    54.092912
+   ],
+   "high": "gb-walney-island-high.webp",
+   "low": "gb-walney-island-low.webp"
+  },
+  {
+   "id": "gb-askam-in-furness",
+   "lonLat": [
+    -3.213103,
+    54.189003
+   ],
+   "high": "gb-askam-in-furness-high.webp",
+   "low": "gb-askam-in-furness-low.webp"
+  },
+  {
+   "id": "gb-haverigg",
+   "lonLat": [
+    -3.299033,
+    54.189585
+   ],
+   "high": "gb-haverigg-high.webp",
+   "low": "gb-haverigg-low.webp"
+  },
+  {
+   "id": "gb-st-bees",
+   "lonLat": [
+    -3.605588,
+    54.49001
+   ],
+   "high": "gb-st-bees-high.webp",
+   "low": "gb-st-bees-low.webp"
+  },
+  {
+   "id": "gb-ullswater",
+   "lonLat": [
+    -2.875604,
+    54.576121
+   ],
+   "high": "gb-ullswater.webp",
+   "low": "gb-ullswater.webp"
+  },
+  {
+   "id": "gb-windermere",
+   "lonLat": [
+    -2.941761,
+    54.350766
+   ],
+   "high": "gb-windermere.webp",
+   "low": "gb-windermere.webp"
+  },
+  {
+   "id": "gb-derwentwater",
+   "lonLat": [
+    -3.141278,
+    54.579226
+   ],
+   "high": "gb-derwentwater.webp",
+   "low": "gb-derwentwater.webp"
+  },
+  {
+   "id": "gb-prestatyn",
+   "lonLat": [
+    -3.409273,
+    53.343549
+   ],
+   "high": "gb-prestatyn-high.webp",
+   "low": "gb-prestatyn-low.webp"
+  },
+  {
+   "id": "gb-rhyl",
+   "lonLat": [
+    -3.490102,
+    53.325087
+   ],
+   "high": "gb-rhyl-high.webp",
+   "low": "gb-rhyl-low.webp"
+  },
+  {
+   "id": "gb-kinmel-bay",
+   "lonLat": [
+    -3.526656,
+    53.316057
+   ],
+   "high": "gb-kinmel-bay-high.webp",
+   "low": "gb-kinmel-bay-low.webp"
+  },
+  {
+   "id": "gb-colwyn-bay",
+   "lonLat": [
+    -3.719861,
+    53.295809
+   ],
+   "high": "gb-colwyn-bay-high.webp",
+   "low": "gb-colwyn-bay-low.webp"
+  },
+  {
+   "id": "gb-llandudno-west-shore",
+   "lonLat": [
+    -3.849236,
+    53.32157
+   ],
+   "high": "gb-llandudno-west-shore-high.webp",
+   "low": "gb-llandudno-west-shore-low.webp"
+  },
+  {
+   "id": "gb-penmaenmawr",
+   "lonLat": [
+    -3.920915,
+    53.274896
+   ],
+   "high": "gb-penmaenmawr-high.webp",
+   "low": "gb-penmaenmawr-low.webp"
+  },
+  {
+   "id": "gb-rhosneigr",
+   "lonLat": [
+    -4.524979,
+    53.225147
+   ],
+   "high": "gb-rhosneigr-high.webp",
+   "low": "gb-rhosneigr-low.webp"
+  },
+  {
+   "id": "gb-cable-bay",
+   "lonLat": [
+    -4.498457,
+    53.206475
+   ],
+   "high": "gb-cable-bay-high.webp",
+   "low": "gb-cable-bay-low.webp"
+  },
+  {
+   "id": "gb-trearddur-bay",
+   "lonLat": [
+    -4.620266,
+    53.279954
+   ],
+   "high": "gb-trearddur-bay-high.webp",
+   "low": "gb-trearddur-bay-low.webp"
+  },
+  {
+   "id": "gb-newborough",
+   "lonLat": [
+    -4.384588,
+    53.143331
+   ],
+   "high": "gb-newborough-high.webp",
+   "low": "gb-newborough-low.webp"
+  },
+  {
+   "id": "gb-aberffraw",
+   "lonLat": [
+    -4.467814,
+    53.180927
+   ],
+   "high": "gb-aberffraw-high.webp",
+   "low": "gb-aberffraw-low.webp"
+  },
+  {
+   "id": "gb-red-wharf-bay",
+   "lonLat": [
+    -4.204961,
+    53.307753
+   ],
+   "high": "gb-red-wharf-bay-high.webp",
+   "low": "gb-red-wharf-bay-low.webp"
+  },
+  {
+   "id": "gb-dinas-dinlle",
+   "lonLat": [
+    -4.340553,
+    53.092389
+   ],
+   "high": "gb-dinas-dinlle-high.webp",
+   "low": "gb-dinas-dinlle-low.webp"
+  },
+  {
+   "id": "gb-porth-neigwl-hells-mouth",
+   "lonLat": [
+    -4.559045,
+    52.810744
+   ],
+   "high": "gb-porth-neigwl-hells-mouth-high.webp",
+   "low": "gb-porth-neigwl-hells-mouth-low.webp"
+  },
+  {
+   "id": "gb-abersoch",
+   "lonLat": [
+    -4.49982,
+    52.819738
+   ],
+   "high": "gb-abersoch-high.webp",
+   "low": "gb-abersoch-low.webp"
+  },
+  {
+   "id": "gb-pwllheli",
+   "lonLat": [
+    -4.419386,
+    52.880317
+   ],
+   "high": "gb-pwllheli-high.webp",
+   "low": "gb-pwllheli-low.webp"
+  },
+  {
+   "id": "gb-black-rock-sands",
+   "lonLat": [
+    -4.196945,
+    52.913123
+   ],
+   "high": "gb-black-rock-sands-high.webp",
+   "low": "gb-black-rock-sands-low.webp"
+  },
+  {
+   "id": "gb-harlech",
+   "lonLat": [
+    -4.125103,
+    52.859888
+   ],
+   "high": "gb-harlech-high.webp",
+   "low": "gb-harlech-low.webp"
+  },
+  {
+   "id": "gb-barmouth",
+   "lonLat": [
+    -4.063952,
+    52.722602
+   ],
+   "high": "gb-barmouth-high.webp",
+   "low": "gb-barmouth-low.webp"
+  },
+  {
+   "id": "gb-tywyn",
+   "lonLat": [
+    -4.101155,
+    52.584622
+   ],
+   "high": "gb-tywyn-high.webp",
+   "low": "gb-tywyn-low.webp"
+  },
+  {
+   "id": "gb-bala-lake",
+   "lonLat": [
+    -3.619786,
+    52.88445
+   ],
+   "high": "gb-bala-lake.webp",
+   "low": "gb-bala-lake.webp"
+  },
+  {
+   "id": "gb-borth",
+   "lonLat": [
+    -4.053262,
+    52.479561
+   ],
+   "high": "gb-borth-high.webp",
+   "low": "gb-borth-low.webp"
+  },
+  {
+   "id": "gb-aberystwyth",
+   "lonLat": [
+    -4.090383,
+    52.414973
+   ],
+   "high": "gb-aberystwyth-high.webp",
+   "low": "gb-aberystwyth-low.webp"
+  },
+  {
+   "id": "gb-poppit-sands",
+   "lonLat": [
+    -4.695826,
+    52.108806
+   ],
+   "high": "gb-poppit-sands-high.webp",
+   "low": "gb-poppit-sands-low.webp"
+  },
+  {
+   "id": "gb-newport-sands",
+   "lonLat": [
+    -4.838147,
+    52.029934
+   ],
+   "high": "gb-newport-sands-high.webp",
+   "low": "gb-newport-sands-low.webp"
+  },
+  {
+   "id": "gb-whitesands-bay",
+   "lonLat": [
+    -5.295614,
+    51.897048
+   ],
+   "high": "gb-whitesands-bay-high.webp",
+   "low": "gb-whitesands-bay-low.webp"
+  },
+  {
+   "id": "gb-newgale",
+   "lonLat": [
+    -5.125585,
+    51.85501
+   ],
+   "high": "gb-newgale-high.webp",
+   "low": "gb-newgale-low.webp"
+  },
+  {
+   "id": "gb-broad-haven",
+   "lonLat": [
+    -5.104627,
+    51.781715
+   ],
+   "high": "gb-broad-haven-high.webp",
+   "low": "gb-broad-haven-low.webp"
+  },
+  {
+   "id": "gb-freshwater-west",
+   "lonLat": [
+    -5.061222,
+    51.658834
+   ],
+   "high": "gb-freshwater-west-high.webp",
+   "low": "gb-freshwater-west-low.webp"
+  },
+  {
+   "id": "gb-tenby",
+   "lonLat": [
+    -4.704617,
+    51.666097
+   ],
+   "high": "gb-tenby-high.webp",
+   "low": "gb-tenby-low.webp"
+  },
+  {
+   "id": "gb-saundersfoot",
+   "lonLat": [
+    -4.695252,
+    51.70984
+   ],
+   "high": "gb-saundersfoot-high.webp",
+   "low": "gb-saundersfoot-low.webp"
+  },
+  {
+   "id": "gb-pendine",
+   "lonLat": [
+    -4.549521,
+    51.741572
+   ],
+   "high": "gb-pendine-high.webp",
+   "low": "gb-pendine-low.webp"
+  },
+  {
+   "id": "gb-pembrey",
+   "lonLat": [
+    -4.313658,
+    51.674898
+   ],
+   "high": "gb-pembrey-high.webp",
+   "low": "gb-pembrey-low.webp"
+  },
+  {
+   "id": "gb-llangennith",
+   "lonLat": [
+    -4.293704,
+    51.591437
+   ],
+   "high": "gb-llangennith-high.webp",
+   "low": "gb-llangennith-low.webp"
+  },
+  {
+   "id": "gb-oxwich-bay",
+   "lonLat": [
+    -4.15488,
+    51.554989
+   ],
+   "high": "gb-oxwich-bay-high.webp",
+   "low": "gb-oxwich-bay-low.webp"
+  },
+  {
+   "id": "gb-langland-bay",
+   "lonLat": [
+    -4.009688,
+    51.567547
+   ],
+   "high": "gb-langland-bay-high.webp",
+   "low": "gb-langland-bay-low.webp"
+  },
+  {
+   "id": "gb-swansea-bay",
+   "lonLat": [
+    -3.971519,
+    51.598411
+   ],
+   "high": "gb-swansea-bay-high.webp",
+   "low": "gb-swansea-bay-low.webp"
+  },
+  {
+   "id": "gb-aberavon",
+   "lonLat": [
+    -3.81379,
+    51.590614
+   ],
+   "high": "gb-aberavon-high.webp",
+   "low": "gb-aberavon-low.webp"
+  },
+  {
+   "id": "gb-rest-bay",
+   "lonLat": [
+    -3.725961,
+    51.489622
+   ],
+   "high": "gb-rest-bay-high.webp",
+   "low": "gb-rest-bay-low.webp"
+  },
+  {
+   "id": "gb-ogmore-by-sea",
+   "lonLat": [
+    -3.641972,
+    51.468543
+   ],
+   "high": "gb-ogmore-by-sea-high.webp",
+   "low": "gb-ogmore-by-sea-low.webp"
+  },
+  {
+   "id": "gb-llantwit-major",
+   "lonLat": [
+    -3.499371,
+    51.394654
+   ],
+   "high": "gb-llantwit-major-high.webp",
+   "low": "gb-llantwit-major-low.webp"
+  },
+  {
+   "id": "gb-penarth",
+   "lonLat": [
+    -3.167296,
+    51.435127
+   ],
+   "high": "gb-penarth-high.webp",
+   "low": "gb-penarth-low.webp"
+  },
+  {
+   "id": "gb-sandyhills",
+   "lonLat": [
+    -3.729417,
+    54.879551
+   ],
+   "high": "gb-sandyhills-high.webp",
+   "low": "gb-sandyhills-low.webp"
+  },
+  {
+   "id": "gb-luce-sands",
+   "lonLat": [
+    -4.817657,
+    54.862402
+   ],
+   "high": "gb-luce-sands-high.webp",
+   "low": "gb-luce-sands-low.webp"
+  },
+  {
+   "id": "gb-loch-ryan",
+   "lonLat": [
+    -5.046489,
+    54.917293
+   ],
+   "high": "gb-loch-ryan-high.webp",
+   "low": "gb-loch-ryan-low.webp"
+  },
+  {
+   "id": "gb-loch-ken",
+   "lonLat": [
+    -4.060064,
+    55.005244
+   ],
+   "high": "gb-loch-ken.webp",
+   "low": "gb-loch-ken.webp"
+  },
+  {
+   "id": "gb-girvan",
+   "lonLat": [
+    -4.861148,
+    55.239492
+   ],
+   "high": "gb-girvan-high.webp",
+   "low": "gb-girvan-low.webp"
+  },
+  {
+   "id": "gb-ayr",
+   "lonLat": [
+    -4.642602,
+    55.459814
+   ],
+   "high": "gb-ayr-high.webp",
+   "low": "gb-ayr-low.webp"
+  },
+  {
+   "id": "gb-prestwick",
+   "lonLat": [
+    -4.623505,
+    55.490979
+   ],
+   "high": "gb-prestwick-high.webp",
+   "low": "gb-prestwick-low.webp"
+  },
+  {
+   "id": "gb-troon",
+   "lonLat": [
+    -4.664344,
+    55.541903
+   ],
+   "high": "gb-troon-high.webp",
+   "low": "gb-troon-low.webp"
+  },
+  {
+   "id": "gb-barassie",
+   "lonLat": [
+    -4.657448,
+    55.560366
+   ],
+   "high": "gb-barassie-high.webp",
+   "low": "gb-barassie-low.webp"
+  },
+  {
+   "id": "gb-irvine",
+   "lonLat": [
+    -4.690779,
+    55.602135
+   ],
+   "high": "gb-irvine-high.webp",
+   "low": "gb-irvine-low.webp"
+  },
+  {
+   "id": "gb-largs",
+   "lonLat": [
+    -4.866788,
+    55.787591
+   ],
+   "high": "gb-largs-high.webp",
+   "low": "gb-largs-low.webp"
+  },
+  {
+   "id": "gb-millport",
+   "lonLat": [
+    -4.928122,
+    55.753006
+   ],
+   "high": "gb-millport-high.webp",
+   "low": "gb-millport-low.webp"
+  },
+  {
+   "id": "gb-loch-lomond-milarrochy",
+   "lonLat": [
+    -4.559908,
+    56.09947
+   ],
+   "high": "gb-loch-lomond-milarrochy.webp",
+   "low": "gb-loch-lomond-milarrochy.webp"
+  },
+  {
+   "id": "gb-machrihanish",
+   "lonLat": [
+    -5.718501,
+    55.439627
+   ],
+   "high": "gb-machrihanish-high.webp",
+   "low": "gb-machrihanish-low.webp"
+  },
+  {
+   "id": "gb-westport",
+   "lonLat": [
+    -5.712091,
+    55.470301
+   ],
+   "high": "gb-westport-high.webp",
+   "low": "gb-westport-low.webp"
+  },
+  {
+   "id": "gb-machir-bay",
+   "lonLat": [
+    -6.456208,
+    55.780485
+   ],
+   "high": "gb-machir-bay-high.webp",
+   "low": "gb-machir-bay-low.webp"
+  },
+  {
+   "id": "gb-laggan-bay",
+   "lonLat": [
+    -6.269011,
+    55.679157
+   ],
+   "high": "gb-laggan-bay-high.webp",
+   "low": "gb-laggan-bay-low.webp"
+  },
+  {
+   "id": "gb-tiree-gott-bay",
+   "lonLat": [
+    -6.793549,
+    56.524503
+   ],
+   "high": "gb-tiree-gott-bay-high.webp",
+   "low": "gb-tiree-gott-bay-low.webp"
+  },
+  {
+   "id": "gb-tiree-balephetrish",
+   "lonLat": [
+    -6.873583,
+    56.521208
+   ],
+   "high": "gb-tiree-balephetrish-high.webp",
+   "low": "gb-tiree-balephetrish-low.webp"
+  },
+  {
+   "id": "gb-tiree-balevullin",
+   "lonLat": [
+    -6.955425,
+    56.520311
+   ],
+   "high": "gb-tiree-balevullin-high.webp",
+   "low": "gb-tiree-balevullin-low.webp"
+  },
+  {
+   "id": "gb-tiree-the-maze",
+   "lonLat": [
+    -6.973469,
+    56.488212
+   ],
+   "high": "gb-tiree-the-maze-high.webp",
+   "low": "gb-tiree-the-maze-low.webp"
+  },
+  {
+   "id": "gb-tiree-crossapol",
+   "lonLat": [
+    -6.87758,
+    56.488622
+   ],
+   "high": "gb-tiree-crossapol-high.webp",
+   "low": "gb-tiree-crossapol-low.webp"
+  },
+  {
+   "id": "gb-benderloch-tralee",
+   "lonLat": [
+    -5.41134,
+    56.490152
+   ],
+   "high": "gb-benderloch-tralee-high.webp",
+   "low": "gb-benderloch-tralee-low.webp"
+  },
+  {
+   "id": "gb-ganavan",
+   "lonLat": [
+    -5.47049,
+    56.439928
+   ],
+   "high": "gb-ganavan-high.webp",
+   "low": "gb-ganavan-low.webp"
+  },
+  {
+   "id": "gb-arisaig-traigh",
+   "lonLat": [
+    -5.859834,
+    56.940105
+   ],
+   "high": "gb-arisaig-traigh-high.webp",
+   "low": "gb-arisaig-traigh-low.webp"
+  },
+  {
+   "id": "gb-gairloch-big-sand",
+   "lonLat": [
+    -5.765008,
+    57.734918
+   ],
+   "high": "gb-gairloch-big-sand-high.webp",
+   "low": "gb-gairloch-big-sand-low.webp"
+  },
+  {
+   "id": "gb-achnahaird-bay",
+   "lonLat": [
+    -5.363526,
+    58.068985
+   ],
+   "high": "gb-achnahaird-bay-high.webp",
+   "low": "gb-achnahaird-bay-low.webp"
+  },
+  {
+   "id": "gb-sandwood-bay",
+   "lonLat": [
+    -5.063898,
+    58.535858
+   ],
+   "high": "gb-sandwood-bay-high.webp",
+   "low": "gb-sandwood-bay-low.webp"
+  },
+  {
+   "id": "gb-balnakeil-bay",
+   "lonLat": [
+    -4.770434,
+    58.579442
+   ],
+   "high": "gb-balnakeil-bay-high.webp",
+   "low": "gb-balnakeil-bay-low.webp"
+  },
+  {
+   "id": "gb-strathy-bay",
+   "lonLat": [
+    -4.001014,
+    58.565951
+   ],
+   "high": "gb-strathy-bay-high.webp",
+   "low": "gb-strathy-bay-low.webp"
+  },
+  {
+   "id": "gb-melvich-bay",
+   "lonLat": [
+    -3.915157,
+    58.560146
+   ],
+   "high": "gb-melvich-bay-high.webp",
+   "low": "gb-melvich-bay-low.webp"
+  },
+  {
+   "id": "gb-thurso",
+   "lonLat": [
+    -3.515674,
+    58.59843
+   ],
+   "high": "gb-thurso-high.webp",
+   "low": "gb-thurso-low.webp"
+  },
+  {
+   "id": "gb-dunnet-bay",
+   "lonLat": [
+    -3.357443,
+    58.604219
+   ],
+   "high": "gb-dunnet-bay-high.webp",
+   "low": "gb-dunnet-bay-low.webp"
+  },
+  {
+   "id": "gb-dornoch",
+   "lonLat": [
+    -4.009719,
+    57.875591
+   ],
+   "high": "gb-dornoch-high.webp",
+   "low": "gb-dornoch-low.webp"
+  },
+  {
+   "id": "gb-loch-morlich",
+   "lonLat": [
+    -3.711104,
+    57.167885
+   ],
+   "high": "gb-loch-morlich.webp",
+   "low": "gb-loch-morlich.webp"
+  },
+  {
+   "id": "gb-nairn",
+   "lonLat": [
+    -3.869607,
+    57.589682
+   ],
+   "high": "gb-nairn-high.webp",
+   "low": "gb-nairn-low.webp"
+  },
+  {
+   "id": "gb-findhorn",
+   "lonLat": [
+    -3.603017,
+    57.663096
+   ],
+   "high": "gb-findhorn-high.webp",
+   "low": "gb-findhorn-low.webp"
+  },
+  {
+   "id": "gb-lossiemouth",
+   "lonLat": [
+    -3.271307,
+    57.714934
+   ],
+   "high": "gb-lossiemouth-high.webp",
+   "low": "gb-lossiemouth-low.webp"
+  },
+  {
+   "id": "gb-cullen",
+   "lonLat": [
+    -2.831949,
+    57.693519
+   ],
+   "high": "gb-cullen-high.webp",
+   "low": "gb-cullen-low.webp"
+  },
+  {
+   "id": "gb-banff-boyndie-bay",
+   "lonLat": [
+    -2.55104,
+    57.67024
+   ],
+   "high": "gb-banff-boyndie-bay-high.webp",
+   "low": "gb-banff-boyndie-bay-low.webp"
+  },
+  {
+   "id": "gb-fraserburgh",
+   "lonLat": [
+    -1.989853,
+    57.680614
+   ],
+   "high": "gb-fraserburgh-high.webp",
+   "low": "gb-fraserburgh-low.webp"
+  },
+  {
+   "id": "gb-balmedie",
+   "lonLat": [
+    -2.031956,
+    57.253065
+   ],
+   "high": "gb-balmedie-high.webp",
+   "low": "gb-balmedie-low.webp"
+  },
+  {
+   "id": "gb-aberdeen",
+   "lonLat": [
+    -2.079211,
+    57.15995
+   ],
+   "high": "gb-aberdeen-high.webp",
+   "low": "gb-aberdeen-low.webp"
+  },
+  {
+   "id": "gb-stonehaven",
+   "lonLat": [
+    -2.205995,
+    56.965466
+   ],
+   "high": "gb-stonehaven-high.webp",
+   "low": "gb-stonehaven-low.webp"
+  },
+  {
+   "id": "gb-st-cyrus",
+   "lonLat": [
+    -2.40816,
+    56.769438
+   ],
+   "high": "gb-st-cyrus-high.webp",
+   "low": "gb-st-cyrus-low.webp"
+  },
+  {
+   "id": "gb-lunan-bay",
+   "lonLat": [
+    -2.498943,
+    56.656478
+   ],
+   "high": "gb-lunan-bay-high.webp",
+   "low": "gb-lunan-bay-low.webp"
+  },
+  {
+   "id": "gb-arbroath",
+   "lonLat": [
+    -2.609107,
+    56.549371
+   ],
+   "high": "gb-arbroath-high.webp",
+   "low": "gb-arbroath-low.webp"
+  },
+  {
+   "id": "gb-carnoustie",
+   "lonLat": [
+    -2.708409,
+    56.499118
+   ],
+   "high": "gb-carnoustie-high.webp",
+   "low": "gb-carnoustie-low.webp"
+  },
+  {
+   "id": "gb-broughty-ferry",
+   "lonLat": [
+    -2.861058,
+    56.465145
+   ],
+   "high": "gb-broughty-ferry-high.webp",
+   "low": "gb-broughty-ferry-low.webp"
+  },
+  {
+   "id": "gb-st-andrews-west-sands",
+   "lonLat": [
+    -2.809386,
+    56.354329
+   ],
+   "high": "gb-st-andrews-west-sands-high.webp",
+   "low": "gb-st-andrews-west-sands-low.webp"
+  },
+  {
+   "id": "gb-elie",
+   "lonLat": [
+    -2.816473,
+    56.188303
+   ],
+   "high": "gb-elie-high.webp",
+   "low": "gb-elie-low.webp"
+  },
+  {
+   "id": "gb-largo-bay",
+   "lonLat": [
+    -2.926906,
+    56.211341
+   ],
+   "high": "gb-largo-bay-high.webp",
+   "low": "gb-largo-bay-low.webp"
+  },
+  {
+   "id": "gb-burntisland",
+   "lonLat": [
+    -3.225055,
+    56.060064
+   ],
+   "high": "gb-burntisland-high.webp",
+   "low": "gb-burntisland-low.webp"
+  },
+  {
+   "id": "gb-portobello",
+   "lonLat": [
+    -3.110442,
+    55.954901
+   ],
+   "high": "gb-portobello-high.webp",
+   "low": "gb-portobello-low.webp"
+  },
+  {
+   "id": "gb-longniddry",
+   "lonLat": [
+    -2.897231,
+    55.985017
+   ],
+   "high": "gb-longniddry-high.webp",
+   "low": "gb-longniddry-low.webp"
+  },
+  {
+   "id": "gb-gullane",
+   "lonLat": [
+    -2.839297,
+    56.04018
+   ],
+   "high": "gb-gullane-high.webp",
+   "low": "gb-gullane-low.webp"
+  },
+  {
+   "id": "gb-yellowcraig",
+   "lonLat": [
+    -2.780076,
+    56.064673
+   ],
+   "high": "gb-yellowcraig-high.webp",
+   "low": "gb-yellowcraig-low.webp"
+  },
+  {
+   "id": "gb-belhaven-bay",
+   "lonLat": [
+    -2.550177,
+    56.000032
+   ],
+   "high": "gb-belhaven-bay-high.webp",
+   "low": "gb-belhaven-bay-low.webp"
+  },
+  {
+   "id": "gb-pease-bay",
+   "lonLat": [
+    -2.333544,
+    55.930987
+   ],
+   "high": "gb-pease-bay-high.webp",
+   "low": "gb-pease-bay-low.webp"
+  },
+  {
+   "id": "gb-coldingham-bay",
+   "lonLat": [
+    -2.133578,
+    55.890918
+   ],
+   "high": "gb-coldingham-bay-high.webp",
+   "low": "gb-coldingham-bay-low.webp"
+  },
+  {
+   "id": "gb-lewis-barvas",
+   "lonLat": [
+    -6.549903,
+    58.363857
+   ],
+   "high": "gb-lewis-barvas-high.webp",
+   "low": "gb-lewis-barvas-low.webp"
+  },
+  {
+   "id": "gb-lewis-cliff",
+   "lonLat": [
+    -6.974932,
+    58.220856
+   ],
+   "high": "gb-lewis-cliff-high.webp",
+   "low": "gb-lewis-cliff-low.webp"
+  },
+  {
+   "id": "gb-harris-luskentyre",
+   "lonLat": [
+    -6.950821,
+    57.892799
+   ],
+   "high": "gb-harris-luskentyre-high.webp",
+   "low": "gb-harris-luskentyre-low.webp"
+  },
+  {
+   "id": "gb-harris-scarista",
+   "lonLat": [
+    -7.014679,
+    57.838192
+   ],
+   "high": "gb-harris-scarista-high.webp",
+   "low": "gb-harris-scarista-low.webp"
+  },
+  {
+   "id": "gb-orkney-scapa",
+   "lonLat": [
+    -2.97034,
+    58.960605
+   ],
+   "high": "gb-orkney-scapa-high.webp",
+   "low": "gb-orkney-scapa-low.webp"
+  },
+  {
+   "id": "gb-shetland-quendale",
+   "lonLat": [
+    -1.328735,
+    59.898742
+   ],
+   "high": "gb-shetland-quendale-high.webp",
+   "low": "gb-shetland-quendale-low.webp"
+  },
+  {
+   "id": "gb-budle-bay",
+   "lonLat": [
+    -1.762733,
+    55.616582
+   ],
+   "high": "gb-budle-bay-high.webp",
+   "low": "gb-budle-bay-low.webp"
+  },
+  {
+   "id": "gb-alnmouth",
+   "lonLat": [
+    -1.605836,
+    55.387484
+   ],
+   "high": "gb-alnmouth-high.webp",
+   "low": "gb-alnmouth-low.webp"
+  },
+  {
+   "id": "gb-marske-sands",
+   "lonLat": [
+    -1.017134,
+    54.597431
+   ],
+   "high": "gb-marske-sands-high.webp",
+   "low": "gb-marske-sands-low.webp"
+  },
+  {
+   "id": "gb-fraisthorpe",
+   "lonLat": [
+    -0.211801,
+    54.043867
+   ],
+   "high": "gb-fraisthorpe-high.webp",
+   "low": "gb-fraisthorpe-low.webp"
+  },
+  {
+   "id": "gb-skipsea-sands",
+   "lonLat": [
+    -0.197408,
+    53.975208
+   ],
+   "high": "gb-skipsea-sands-high.webp",
+   "low": "gb-skipsea-sands-low.webp"
+  },
+  {
+   "id": "gb-humberston",
+   "lonLat": [
+    0.02614,
+    53.531644
+   ],
+   "high": "gb-humberston-high.webp",
+   "low": "gb-humberston-low.webp"
+  },
+  {
+   "id": "gb-horseshoe-point",
+   "lonLat": [
+    0.111409,
+    53.49005
+   ],
+   "high": "gb-horseshoe-point-high.webp",
+   "low": "gb-horseshoe-point-low.webp"
+  },
+  {
+   "id": "gb-anderby-creek",
+   "lonLat": [
+    0.324137,
+    53.262453
+   ],
+   "high": "gb-anderby-creek-high.webp",
+   "low": "gb-anderby-creek-low.webp"
+  },
+  {
+   "id": "gb-chapel-six-marshes",
+   "lonLat": [
+    0.334471,
+    53.244208
+   ],
+   "high": "gb-chapel-six-marshes-high.webp",
+   "low": "gb-chapel-six-marshes-low.webp"
+  },
+  {
+   "id": "gb-snettisham",
+   "lonLat": [
+    0.444885,
+    52.87288
+   ],
+   "high": "gb-snettisham-high.webp",
+   "low": "gb-snettisham-low.webp"
+  },
+  {
+   "id": "gb-brancaster-staithe",
+   "lonLat": [
+    0.669689,
+    52.970281
+   ],
+   "high": "gb-brancaster-staithe-high.webp",
+   "low": "gb-brancaster-staithe-low.webp"
+  },
+  {
+   "id": "gb-east-runton",
+   "lonLat": [
+    1.275366,
+    52.938398
+   ],
+   "high": "gb-east-runton-high.webp",
+   "low": "gb-east-runton-low.webp"
+  },
+  {
+   "id": "gb-winterton-on-sea",
+   "lonLat": [
+    1.698412,
+    52.717332
+   ],
+   "high": "gb-winterton-on-sea-high.webp",
+   "low": "gb-winterton-on-sea-low.webp"
+  },
+  {
+   "id": "gb-walberswick",
+   "lonLat": [
+    1.665388,
+    52.311126
+   ],
+   "high": "gb-walberswick-high.webp",
+   "low": "gb-walberswick-low.webp"
+  },
+  {
+   "id": "gb-dovercourt",
+   "lonLat": [
+    1.274942,
+    51.930093
+   ],
+   "high": "gb-dovercourt-high.webp",
+   "low": "gb-dovercourt-low.webp"
+  },
+  {
+   "id": "gb-frinton-on-sea",
+   "lonLat": [
+    1.254007,
+    51.833547
+   ],
+   "high": "gb-frinton-on-sea-high.webp",
+   "low": "gb-frinton-on-sea-low.webp"
+  },
+  {
+   "id": "gb-holland-on-sea",
+   "lonLat": [
+    1.204265,
+    51.803058
+   ],
+   "high": "gb-holland-on-sea-high.webp",
+   "low": "gb-holland-on-sea-low.webp"
+  },
+  {
+   "id": "gb-brightlingsea",
+   "lonLat": [
+    1.012781,
+    51.805213
+   ],
+   "high": "gb-brightlingsea-high.webp",
+   "low": "gb-brightlingsea-low.webp"
+  },
+  {
+   "id": "gb-thorpe-bay",
+   "lonLat": [
+    0.764081,
+    51.526745
+   ],
+   "high": "gb-thorpe-bay-high.webp",
+   "low": "gb-thorpe-bay-low.webp"
+  },
+  {
+   "id": "gb-minster-on-sea",
+   "lonLat": [
+    0.803053,
+    51.433719
+   ],
+   "high": "gb-minster-on-sea-high.webp",
+   "low": "gb-minster-on-sea-low.webp"
+  },
+  {
+   "id": "gb-botany-bay",
+   "lonLat": [
+    1.436181,
+    51.389042
+   ],
+   "high": "gb-botany-bay-high.webp",
+   "low": "gb-botany-bay-low.webp"
+  },
+  {
+   "id": "gb-sandwich-bay",
+   "lonLat": [
+    1.386326,
+    51.270639
+   ],
+   "high": "gb-sandwich-bay-high.webp",
+   "low": "gb-sandwich-bay-low.webp"
+  },
+  {
+   "id": "gb-dymchurch",
+   "lonLat": [
+    1.013895,
+    51.044154
+   ],
+   "high": "gb-dymchurch-high.webp",
+   "low": "gb-dymchurch-low.webp"
+  },
+  {
+   "id": "gb-broomhill-sands",
+   "lonLat": [
+    0.854707,
+    50.924068
+   ],
+   "high": "gb-broomhill-sands-high.webp",
+   "low": "gb-broomhill-sands-low.webp"
+  },
+  {
+   "id": "gb-st-leonards",
+   "lonLat": [
+    0.544625,
+    50.850371
+   ],
+   "high": "gb-st-leonards-high.webp",
+   "low": "gb-st-leonards-low.webp"
+  },
+  {
+   "id": "gb-cooden",
+   "lonLat": [
+    0.425214,
+    50.832204
+   ],
+   "high": "gb-cooden-high.webp",
+   "low": "gb-cooden-low.webp"
+  },
+  {
+   "id": "gb-normans-bay",
+   "lonLat": [
+    0.385213,
+    50.822881
+   ],
+   "high": "gb-normans-bay-high.webp",
+   "low": "gb-normans-bay-low.webp"
+  },
+  {
+   "id": "gb-hove",
+   "lonLat": [
+    -0.169815,
+    50.823239
+   ],
+   "high": "gb-hove-high.webp",
+   "low": "gb-hove-low.webp"
+  },
+  {
+   "id": "gb-climping",
+   "lonLat": [
+    -0.569952,
+    50.797683
+   ],
+   "high": "gb-climping-high.webp",
+   "low": "gb-climping-low.webp"
+  },
+  {
+   "id": "gb-felpham",
+   "lonLat": [
+    -0.649601,
+    50.786843
+   ],
+   "high": "gb-felpham-high.webp",
+   "low": "gb-felpham-low.webp"
+  },
+  {
+   "id": "gb-pagham",
+   "lonLat": [
+    -0.737763,
+    50.76688
+   ],
+   "high": "gb-pagham-high.webp",
+   "low": "gb-pagham-low.webp"
+  },
+  {
+   "id": "gb-east-wittering",
+   "lonLat": [
+    -0.879777,
+    50.767061
+   ],
+   "high": "gb-east-wittering-high.webp",
+   "low": "gb-east-wittering-low.webp"
+  },
+  {
+   "id": "gb-eastney",
+   "lonLat": [
+    -1.037453,
+    50.785748
+   ],
+   "high": "gb-eastney-high.webp",
+   "low": "gb-eastney-low.webp"
+  },
+  {
+   "id": "gb-stokes-bay",
+   "lonLat": [
+    -1.169661,
+    50.784965
+   ],
+   "high": "gb-stokes-bay-high.webp",
+   "low": "gb-stokes-bay-low.webp"
+  },
+  {
+   "id": "gb-christchurch-harbour",
+   "lonLat": [
+    -1.751967,
+    50.721701
+   ],
+   "high": "gb-christchurch-harbour-high.webp",
+   "low": "gb-christchurch-harbour-low.webp"
+  },
+  {
+   "id": "gb-blackpool-sands",
+   "lonLat": [
+    -3.61229,
+    50.317988
+   ],
+   "high": "gb-blackpool-sands-high.webp",
+   "low": "gb-blackpool-sands-low.webp"
+  },
+  {
+   "id": "gb-preston-sands",
+   "lonLat": [
+    -3.55566,
+    50.445314
+   ],
+   "high": "gb-preston-sands-high.webp",
+   "low": "gb-preston-sands-low.webp"
+  },
+  {
+   "id": "gb-torre-abbey-sands",
+   "lonLat": [
+    -3.537385,
+    50.461242
+   ],
+   "high": "gb-torre-abbey-sands-high.webp",
+   "low": "gb-torre-abbey-sands-low.webp"
+  },
+  {
+   "id": "gb-cawsand",
+   "lonLat": [
+    -4.200886,
+    50.330854
+   ],
+   "high": "gb-cawsand-high.webp",
+   "low": "gb-cawsand-low.webp"
+  },
+  {
+   "id": "gb-seaton-cornwall",
+   "lonLat": [
+    -4.387334,
+    50.364386
+   ],
+   "high": "gb-seaton-cornwall-high.webp",
+   "low": "gb-seaton-cornwall-low.webp"
+  },
+  {
+   "id": "gb-pendower",
+   "lonLat": [
+    -4.945605,
+    50.20517
+   ],
+   "high": "gb-pendower-high.webp",
+   "low": "gb-pendower-low.webp"
+  },
+  {
+   "id": "gb-maenporth",
+   "lonLat": [
+    -5.093346,
+    50.12489
+   ],
+   "high": "gb-maenporth-high.webp",
+   "low": "gb-maenporth-low.webp"
+  },
+  {
+   "id": "gb-rock",
+   "lonLat": [
+    -4.919975,
+    50.543762
+   ],
+   "high": "gb-rock-high.webp",
+   "low": "gb-rock-low.webp"
+  },
+  {
+   "id": "gb-stithians-lake",
+   "lonLat": [
+    -5.212315,
+    50.183407
+   ],
+   "high": "gb-stithians-lake.webp",
+   "low": "gb-stithians-lake.webp"
+  },
+  {
+   "id": "gb-cheddar-reservoir",
+   "lonLat": [
+    -2.798029,
+    51.283976
+   ],
+   "high": "gb-cheddar-reservoir.webp",
+   "low": "gb-cheddar-reservoir.webp"
+  },
+  {
+   "id": "gb-berrow",
+   "lonLat": [
+    -3.019514,
+    51.269282
+   ],
+   "high": "gb-berrow-high.webp",
+   "low": "gb-berrow-low.webp"
+  },
+  {
+   "id": "gb-blackpool",
+   "lonLat": [
+    -3.058928,
+    53.789985
+   ],
+   "high": "gb-blackpool-high.webp",
+   "low": "gb-blackpool-low.webp"
+  },
+  {
+   "id": "gb-silecroft",
+   "lonLat": [
+    -3.349951,
+    54.217484
+   ],
+   "high": "gb-silecroft-high.webp",
+   "low": "gb-silecroft-low.webp"
+  },
+  {
+   "id": "gb-allonby-bay",
+   "lonLat": [
+    -3.4321,
+    54.772
+   ],
+   "high": "gb-allonby-bay-high.webp",
+   "low": "gb-allonby-bay-low.webp"
+  },
+  {
+   "id": "gb-silloth",
+   "lonLat": [
+    -3.398378,
+    54.86882
+   ],
+   "high": "gb-silloth-high.webp",
+   "low": "gb-silloth-low.webp"
+  },
+  {
+   "id": "gb-llanfairfechan",
+   "lonLat": [
+    -3.978373,
+    53.259843
+   ],
+   "high": "gb-llanfairfechan-high.webp",
+   "low": "gb-llanfairfechan-low.webp"
+  },
+  {
+   "id": "gb-benllech",
+   "lonLat": [
+    -4.219836,
+    53.319974
+   ],
+   "high": "gb-benllech-high.webp",
+   "low": "gb-benllech-low.webp"
+  },
+  {
+   "id": "gb-lligwy",
+   "lonLat": [
+    -4.260468,
+    53.359513
+   ],
+   "high": "gb-lligwy-high.webp",
+   "low": "gb-lligwy-low.webp"
+  },
+  {
+   "id": "gb-porth-dafarch",
+   "lonLat": [
+    -4.651905,
+    53.286972
+   ],
+   "high": "gb-porth-dafarch-high.webp",
+   "low": "gb-porth-dafarch-low.webp"
+  },
+  {
+   "id": "gb-porth-nefyn",
+   "lonLat": [
+    -4.539823,
+    52.939721
+   ],
+   "high": "gb-porth-nefyn-high.webp",
+   "low": "gb-porth-nefyn-low.webp"
+  },
+  {
+   "id": "gb-new-quay",
+   "lonLat": [
+    -4.357121,
+    52.213697
+   ],
+   "high": "gb-new-quay-high.webp",
+   "low": "gb-new-quay-low.webp"
+  },
+  {
+   "id": "gb-broad-haven-south",
+   "lonLat": [
+    -4.9232,
+    51.607942
+   ],
+   "high": "gb-broad-haven-south-high.webp",
+   "low": "gb-broad-haven-south-low.webp"
+  },
+  {
+   "id": "gb-amroth",
+   "lonLat": [
+    -4.653994,
+    51.730753
+   ],
+   "high": "gb-amroth-high.webp",
+   "low": "gb-amroth-low.webp"
+  },
+  {
+   "id": "gb-burry-port",
+   "lonLat": [
+    -4.251825,
+    51.677235
+   ],
+   "high": "gb-burry-port-high.webp",
+   "low": "gb-burry-port-low.webp"
+  },
+  {
+   "id": "gb-port-eynon",
+   "lonLat": [
+    -4.207331,
+    51.545043
+   ],
+   "high": "gb-port-eynon-high.webp",
+   "low": "gb-port-eynon-low.webp"
+  },
+  {
+   "id": "gb-whitmore-bay",
+   "lonLat": [
+    -3.272889,
+    51.390319
+   ],
+   "high": "gb-whitmore-bay-high.webp",
+   "low": "gb-whitmore-bay-low.webp"
+  },
+  {
+   "id": "gb-maidens",
+   "lonLat": [
+    -4.821594,
+    55.33493
+   ],
+   "high": "gb-maidens-high.webp",
+   "low": "gb-maidens-low.webp"
+  },
+  {
+   "id": "gb-ardrossan",
+   "lonLat": [
+    -4.819687,
+    55.644846
+   ],
+   "high": "gb-ardrossan-high.webp",
+   "low": "gb-ardrossan-low.webp"
+  },
+  {
+   "id": "gb-saltcoats",
+   "lonLat": [
+    -4.795094,
+    55.633718
+   ],
+   "high": "gb-saltcoats-high.webp",
+   "low": "gb-saltcoats-low.webp"
+  },
+  {
+   "id": "gb-loch-insh",
+   "lonLat": [
+    -3.922813,
+    57.115618
+   ],
+   "high": "gb-loch-insh.webp",
+   "low": "gb-loch-insh.webp"
+  },
+  {
+   "id": "gb-burghead-bay",
+   "lonLat": [
+    -3.566007,
+    57.662373
+   ],
+   "high": "gb-burghead-bay-high.webp",
+   "low": "gb-burghead-bay-low.webp"
+  },
+  {
+   "id": "gb-sandend",
+   "lonLat": [
+    -2.745503,
+    57.682788
+   ],
+   "high": "gb-sandend-high.webp",
+   "low": "gb-sandend-low.webp"
+  },
+  {
+   "id": "gb-cruden-bay",
+   "lonLat": [
+    -1.852022,
+    57.410199
+   ],
+   "high": "gb-cruden-bay-high.webp",
+   "low": "gb-cruden-bay-low.webp"
+  },
+  {
+   "id": "gb-montrose",
+   "lonLat": [
+    -2.446877,
+    56.7104
+   ],
+   "high": "gb-montrose-high.webp",
+   "low": "gb-montrose-low.webp"
+  },
+  {
+   "id": "gb-north-berwick",
+   "lonLat": [
+    -2.725022,
+    56.059425
+   ],
+   "high": "gb-north-berwick-high.webp",
+   "low": "gb-north-berwick-low.webp"
+  },
+  {
+   "id": "gb-queensferry",
+   "lonLat": [
+    -3.393897,
+    55.989974
+   ],
+   "high": "gb-queensferry-high.webp",
+   "low": "gb-queensferry-low.webp"
+  }
+ ],
+ "base": "satellite/ve84b2cb822e5/"
+}

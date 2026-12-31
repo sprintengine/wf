@@ -9,16 +9,11 @@ import { newReportHref } from "../force5/src/siteNav";
 import { FEATURES } from "../shared/web/features";
 import { Popover, PopoverItem } from "../ui/Popover";
 import { SwitchRow } from "../ui/SwitchRow";
-import { openOverMap } from "./PagesOverMap";
+import { openPage } from "../shared/web/openPage";
 import { changeMapEvents, mapEventsState, onMapEvents } from "./shownOnMap";
 import "./mapEvents.css";
 
-export default function EventsMenu({
-  at,
-}: {
-  /** The foot of a phone's map, or a wide map beside the list. */
-  at: "dock" | "panel";
-}) {
+export default function EventsMenu() {
   const shown = useSyncExternalStore(onMapEvents, mapEventsState);
   const name = FEATURES.events
     ? "Events"
@@ -27,11 +22,7 @@ export default function EventsMenu({
       : "Activities";
   return (
     <div
-      className={
-        at === "dock"
-          ? "events-menu md-round map-float"
-          : "events-menu chart-box panel-events"
-      }
+      className="events-menu md-round map-float"
       data-map-wall
       data-events-menu
     >
@@ -41,7 +32,7 @@ export default function EventsMenu({
         aria-label={name}
         label={<CalendarDays size={18} strokeWidth={1.75} aria-hidden="true" />}
         panelLabel={name}
-        side={at === "dock" ? "top" : "bottom"}
+        side="top"
       >
         {(close) => (
           <>
@@ -85,7 +76,7 @@ export default function EventsMenu({
                   key={kind}
                   onClick={() => {
                     close();
-                    openOverMap(newReportHref(kind));
+                    openPage(newReportHref(kind));
                   }}
                 >
                   I {kind} something

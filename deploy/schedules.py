@@ -29,6 +29,7 @@ import tomllib
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "force5" / "ingest"))
 
+from registry import MODELS  # noqa: E402
 from scheduler import load_jobs  # noqa: E402
 
 JOBS_FILE = ROOT / "deploy" / "local" / "jobs.toml"
@@ -131,22 +132,25 @@ RESOURCES = {
 # 85-step run under Cloudflare's basic limits (1/4 vCPU, 1 GiB), three times: up to
 # 276 MB for the adapter and 48 MB for the worker without a bucket. Its first run on
 # Cloudflare itself, publishing to the bucket, peaked at 280 + 81 = 361 MB.
+# With Britain's 346 places beside Ireland's 149, the GFS and ICON-EU weather, ECMWF
+# weather, Met Office waves, SWAN, tides, GFS wind and both blends were measured again
+# on 31 December 2026: live runs of the UK preview on Linux, the adapter's peak plus 72 MB.
 MEASURED_PEAK_MB = {
     "harmonie": 290, "icon-eu": 335, "ecmwf": 510, "gfs-wave": 360, "ecmwf-wave": 365,
-    "icon-eu-weather": 225, "gfs": 230, "verify": 225, "gfs-weather": 355,
-    "mi-swan": 190, "currents": 240, "blend": 185, "forecast-archive": 140,
-    "tides": 135, "sea-temperature": 135, "wind-obs": 135, "warnings": 135,
-    "water-quality": 155, "ibi-wave": 290, "met-office-wave": 390,
+    "icon-eu-weather": 270, "gfs": 250, "verify": 225, "gfs-weather": 580,
+    "mi-swan": 195, "currents": 240, "blend": 225, "forecast-archive": 140,
+    "tides": 220, "sea-temperature": 135, "wind-obs": 135, "warnings": 135,
+    "water-quality": 155, "ibi-wave": 290, "met-office-wave": 400,
     # The whole cached 2026123100 run on Linux on 31 December 2026: 198 MB for the adapter.
-    "ecmwf-weather": 270,
-    # A live 55-frame run on Linux on 30 December 2026: 483 MB for the adapter.
-    "ukv": 555,
+    "ecmwf-weather": 315,
+    # A live 55-frame run on Linux on 31 December 2026: 272 MB for the adapter.
+    "ukv": 345,
     # A live run for 346 British places on the same day: 100 MB for the adapter.
     "shelf-temperature": 172,
     # Not yet measured in the image: the worker's 72 MB and the 148 MB peak of the
     # bundled force5/blend/waves.ts over a full-size synthetic run (GFS-Wave's ten
     # days and SWAN's six at every riding place), measured natively on 4 November 2026.
-    "wave-blend": 225,
+    "wave-blend": 290,
 }
 # A ceiling an edit may not go below: an OOM kill stops a model without a word.
 MIN_HEADROOM = 1.5
@@ -172,6 +176,10 @@ CRON_STEP_MINUTES = 5
 # cannot wrap an image's default entrypoint.
 WORKER_ENTRYPOINT = ["python", "/app/force5/ingest/worker.py"]
 
+PICTURES_SCRIPT = "exec python /app/force5/ingest/spot_pictures.py"
+# Where the published manifests are read from outside: Home Compute's stale alert.
+DATA_URL = "https://data.wingfoil.ie/"
+
 BUCKET_ENV = ["S3_BUCKET", "S3_ENDPOINT_URL", "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY"]
 # FORCE5_SIDECARS=0 is required, not optional: a bucket serves one encoding per
 # object, so the .br/.gz sidecars a local Caddy serves would be compressed for nothing.
@@ -187,7 +195,7 @@ START_MARGIN_SECONDS = 600
 
 
 def default_resources(job):
-    if job["command"] == "prune":
+    if job["command"] != "worker":
         return SWEEP
     return max((RESOURCES.get(model, UNMEASURED) for model in job["models"]),
                key=lambda value: memory_mb(value["memory"]))
@@ -214,9 +222,20 @@ def gate_text(args):
     return (", in daylight only" + (f" (the {hours} UTC slots whatever the light)" if hours else ""))
 
 
+def freshness(job):
+    """How old each model's published run may get before Home Compute alerts.
+
+    The registry's own limit, so a new model has its alert from its first import.
+    A model that Home Compute's `wingfoil` preset lists too takes the preset's."""
+    return {model: {"maxAgeHours": MODELS[model]["maxAgeHours"], "url": DATA_URL + MODELS[model]["manifest"]}
+            for model in job["models"]}
+
+
 def describe(job):
     if job["command"] == "prune":
         return "Sweep the bucket: superseded runs past their grace, and objects nothing references"
+    if job["command"] == "spot-pictures":
+        return "Copy Britain's satellite pictures to the bucket, when the site lists a new set"
     return " + ".join(DESCRIPTIONS.get(model, model) for model in job["models"]) + gate_text(job["args"])
 
 
@@ -246,13 +265,14 @@ def home_compute(jobs):
                          "totalSeconds": QUEUE_SECONDS + (job["timeout_seconds"] or 2700)
                          + START_MARGIN_SECONDS},
         }
-        if job["command"] == "prune":
-            task = {**task, "entrypoint": ["sh", "-c", PRUNE_SCRIPT], "requiredEnv": BUCKET_ENV}
+        if job["command"] != "worker":
+            script = PRUNE_SCRIPT if job["command"] == "prune" else PICTURES_SCRIPT
+            task = {**task, "entrypoint": ["sh", "-c", script], "requiredEnv": BUCKET_ENV}
         else:
             task = {**task, "entrypoint": WORKER_ENTRYPOINT,
                     "parameters": ["--models", *job["models"], *job["args"]],
                     "report": {"format": "json-lines", "trackEvent": "forecast_complete",
-                               "trackBy": "model"}}
+                               "trackBy": "model", "freshness": freshness(job)}}
         entries.append({
             "id": job["id"],
             **({} if job["enabled"] else {"enabled": False}),

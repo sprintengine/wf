@@ -54,7 +54,9 @@ async function chartAlone(page: Page, touch: number) {
   }
   const [layers, menu] = boxes;
   // No wordmark over the map: it is the menu's.
-  await expect(tools(page).getByText("wingfoil.ie")).toHaveCount(0);
+  await expect(
+    tools(page).getByRole("img", { name: "wingfoil.ie" }),
+  ).toHaveCount(0);
   expect(layers.x + layers.width).toBeLessThan(menu.x);
   expect(menu.x + menu.width).toBeGreaterThan(view.width - 30);
   expect(layers.y).toBeCloseTo(menu.y, 0);

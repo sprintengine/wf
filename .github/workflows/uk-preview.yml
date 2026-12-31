@@ -16,11 +16,36 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  preview:
-    name: Build and put up
+  # A satellite picture of each British spot, made once and kept until the
+  # places or the way they are made change (about 40 minutes the first time).
+  pictures:
+    name: Satellite pictures
     if: vars.CLOUDFLARE_PAGES_PROJECT != ''
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v5
+        id: made
+        with:
+          path: gb-pictures
+          key: gb-pictures-${{ hashFiles('scripts/satellite/spot_looks.py', 'data/locations/gb-riding-places.json') }}
+      - uses: actions/setup-python@v6
+        if: steps.made.outputs.cache-hit != 'true'
+        with:
+          python-version: "3.12"
+      - name: Make them
+        if: steps.made.outputs.cache-hit != 'true'
+        run: |
+          pip install rasterio==1.5.2 numpy pillow requests mgrs
+          python scripts/satellite/spot_looks.py --out gb-pictures --cache "$RUNNER_TEMP/looks"
+
+  preview:
+    name: Build and put up
+    needs: pictures
+    if: vars.CLOUDFLARE_PAGES_PROJECT != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
     env:
       FORCE5_SPOTS_FILE: ${{ github.workspace }}/force5/ingest/riding-locations-all.json
       FORCE5_WORK_DIR: ${{ github.workspace }}/.uk
@@ -37,6 +62,11 @@ jobs:
           cache-dependency-path: force5/ingest/requirements*.txt
       - run: npm ci
       - run: pip install -r force5/ingest/requirements-worker.txt -c force5/ingest/requirements-lock.txt
+      - uses: actions/cache/restore@v5
+        with:
+          path: gb-pictures
+          key: gb-pictures-${{ hashFiles('scripts/satellite/spot_looks.py', 'data/locations/gb-riding-places.json') }}
+          fail-on-cache-miss: true
       - name: Build
         env:
           VITE_FEATURE_BRITAIN: "1"
@@ -51,6 +81,7 @@ jobs:
           fetch ecmwf --ecmwf-source google
           fetch icon-eu --step 3
           fetch gfs --step 3
+          fetch ukv
           fetch gfs-weather
           fetch icon-eu-weather --step 1
           fetch ecmwf-weather --ecmwf-source google
@@ -66,12 +97,21 @@ jobs:
           test -f "$FORCE5_WORK_DIR/public/weather/harmonie.json"
           test -f "$FORCE5_WORK_DIR/public/weather/ecmwf.json"
           cp -r "$FORCE5_WORK_DIR"/public/. dist/
-          echo "$(find dist -type f | wc -l) files (Pages takes 20,000)"
+          # The satellite pictures: Ireland's from the data host, Britain's from the job above.
+          base=$(jq -r .base public/satellite/spots.json)
+          mkdir -p "dist/$base"
+          jq -r '.spots[] | .high, .low' public/satellite/spots.json |
+            xargs -P 16 -I{} curl -sSf --retry 5 -o "dist/$base{}" "https://data.wingfoil.ie/$base{}"
+          python scripts/satellite/spot_looks.py --out gb-pictures --site dist
+          files=$(find dist -type f | wc -l)
+          echo "$files files (Pages takes 20,000)"
+          test "$files" -le 20000
       - name: Put it up
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
+        shell: bash # With pipefail, so a refused upload stops here.
         run: |
           npx --yes wrangler@4 pages deploy dist --project-name "$PAGES_PROJECT" --branch uk \
             --commit-hash "$GITHUB_SHA" --commit-message "UK preview" | tee deploy.txt
@@ -80,10 +120,13 @@ jobs:
       - name: Read it back
         run: |
           at=$(grep -Eo 'https://uk\.[^ ]+\.pages\.dev' deploy.txt | head -1)
-          get() { curl -sSf --retry 6 --retry-all-errors --retry-delay 10 "$at$1"; }
+          get() { curl -sSf --retry 6 --retry-all-errors --retry-delay 10 "$at$1" "${@:2}"; }
           get / | grep -o '<title>[^<]*wingfoiler.co.uk[^<]*</title>'
           get /spot/gb-rhosneigr | grep -o '<title>Rhosneigr[^<]*wingfoiler.co.uk[^<]*</title>'
-          get /spot/gb-rhosneigr | grep -o '<meta name="robots"[^>]*noindex[^>]*>'
+          get /spot/gb-rhosneigr -o /dev/null -D - | grep -i '^x-robots-tag: noindex'
           get /riding-locations.json | jq -e '[.[] | select(.id | startswith("gb-"))] | length > 300'
           get /marine/tides.json | jq -e '.spots["gb-rhosneigr"].station != null'
           get /weather/blend.json | jq -e '.run'
+          get /api/uk-warnings | jq -e '.issuer == "met-office"'
+          picture=$(get /satellite/spots-gb.json | jq -r '.base + (.spots[] | select(.id == "gb-rhosneigr") | .low)')
+          get "/$picture" | file - | grep -i 'web/p'

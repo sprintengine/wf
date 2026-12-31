@@ -20,6 +20,7 @@ import { Button } from "../ui/Button";
 import { Link } from "../ui/Link";
 import { Empty } from "../ui/Empty";
 import { SpotSearch } from "../ui/SpotSearch";
+import { openPage } from "../shared/web/openPage";
 import { StarGlyphs } from "../ui/StarGlyphs";
 import { TopBar } from "../ui/TopBar";
 import type {
@@ -2011,8 +2012,13 @@ export default function App() {
       : spotsBounds(listedSpots);
     if (!map || !bounds) return;
     map.fitBounds(bounds, {
-      // Clear of the dock at the map's foot: a fitted spot never under it.
-      padding: fitPaddingOver(dockRoomRef.current),
+      // Clear of the dock at the map's foot, and the favourites of the legend
+      // that stays beside the list: a fitted spot never under either. Nearby
+      // follows the map's middle, so its fit is not put off to one side.
+      padding: fitPaddingOver(
+        dockRoomRef.current,
+        split && finderScope !== "near",
+      ),
       maxZoom: round ? FOIL_FULL_ZOOM : 11,
       duration: reducedMotion ? 0 : duration,
     });
@@ -2108,7 +2114,7 @@ export default function App() {
    */
   const pressBesideList = (spot: Spot, bead: boolean) => {
     const card = bead ? cardOf(spot.id) : null;
-    if (!card) return window.location.assign(lightLink(spot));
+    if (!card) return openPage(lightLink(spot));
     card.scrollIntoView({
       block: "nearest",
       behavior: reducedMotion ? "auto" : "smooth",
@@ -2120,7 +2126,7 @@ export default function App() {
    * dock, the second opens the spot.
    */
   const pressOnPhoneMap = (spot: Spot) => {
-    if (peekId === spot.id) return window.location.assign(lightLink(spot));
+    if (peekId === spot.id) return openPage(lightLink(spot));
     setPeekId(spot.id);
   };
   const pressLight = (spot: Spot, bead: boolean) => {
@@ -2178,7 +2184,7 @@ export default function App() {
   const companionAction = (action: MapAction) => {
     if (action.type === "select_spot") {
       const spot = spots.find((s) => s.id === action.id);
-      if (spot) window.location.assign(lightLink(spot));
+      if (spot) openPage(lightLink(spot));
     } else if (action.type === "set_time") {
       if (strip.length)
         selectColumn(nearestColumn(strip, Date.parse(action.iso)));
@@ -2312,7 +2318,15 @@ export default function App() {
         </div>
         <div>
           <dt>Wind for your stars</dt>
-          <dd>{leadText(starsFromAt(rider.starsFrom))}</dd>
+          <dd>
+            {leadText(starsFromAt(rider.starsFrom))}
+            {FEATURES.britain && (
+              <span className="src-line">
+                In Britain: UKV, © British Crown copyright, the Met Office (CC
+                BY-SA 4.0), then ECMWF
+              </span>
+            )}
+          </dd>
         </div>
         <div>
           <dt>Sea depths</dt>
@@ -2781,11 +2795,35 @@ export default function App() {
     (time: number) => hourWords(time, clockNow),
     [clockNow],
   );
+  /** The finder's round buttons for its map: the events and the locate button. */
+  const mapSide = (
+    <>
+      {EVENTS_MENU && !onChart && (
+        <Suspense fallback={null}>
+          <EventsMenu />
+        </Suspense>
+      )}
+      {"geolocation" in navigator && (
+        <Button
+          variant="quiet"
+          icon
+          className="md-round map-float"
+          aria-label="Use my location"
+          title="Use my location"
+          onClick={() => setLocatePresses((n) => n + 1)}
+          data-locate
+          data-map-wall
+        >
+          <LocateFixed size={18} strokeWidth={1.75} aria-hidden="true" />
+        </Button>
+      )}
+    </>
+  );
   /** The finder's map dock: its field's button and legend, and the day's hours. */
-  const mapDock = (side?: React.ReactNode) => (
+  const mapDock = (
     <MapDock
       onRoom={onDockRoom}
-      side={side}
+      side={mapSide}
       field={fieldShown}
       waveUnits={prefs.waveUnits}
       units={prefs.units}
@@ -2795,7 +2833,7 @@ export default function App() {
       onField={chooseField}
       keyStays={split}
     >
-      {finderShown !== null && finderHours.length > 1 && (
+      {finderShown !== null && finderDates && finderHours.length > 1 && (
         <Suspense fallback={null}>
           <DayScrub
             hours={finderHours}
@@ -2803,7 +2841,7 @@ export default function App() {
             now={clockNow}
             onPick={pickFinderHour}
             valueText={hourSaid}
-            days={split ? null : finderDates}
+            days={finderDates}
             onDay={pickFinderDay}
           />
         </Suspense>
@@ -3000,7 +3038,7 @@ export default function App() {
               {!onChart && split && (
                 <div className="panel-tools">
                   <div
-                    className="zbox chart-box"
+                    className="zbox map-float"
                     role="group"
                     aria-label="Zoom"
                     data-map-wall
@@ -3026,31 +3064,7 @@ export default function App() {
                       −
                     </Button>
                   </div>
-                  {mapDock()}
-                  {"geolocation" in navigator && (
-                    <div className="zbox chart-box panel-locate" data-map-wall>
-                      <Button
-                        variant="quiet"
-                        size="sm"
-                        icon
-                        aria-label="Use my location"
-                        title="Use my location"
-                        onClick={() => setLocatePresses((n) => n + 1)}
-                        data-locate
-                      >
-                        <LocateFixed
-                          size={16}
-                          strokeWidth={1.75}
-                          aria-hidden="true"
-                        />
-                      </Button>
-                    </div>
-                  )}
-                  {EVENTS_MENU && !onChart && (
-                    <Suspense fallback={null}>
-                      <EventsMenu at="panel" />
-                    </Suspense>
-                  )}
+                  {mapDock}
                 </div>
               )}
               {mapTools}
@@ -3107,7 +3121,7 @@ export default function App() {
                     pills={pills}
                     onHoverSpot={hoverLight}
                     onOpenPage={(place) =>
-                      window.location.assign(
+                      openPage(
                         "id" in place
                           ? lightLink(place)
                           : pointHref(place.lat, place.lon, column?.validTime),
@@ -3255,34 +3269,7 @@ export default function App() {
                   </Button>
                 </div>
               )}
-              {!narrowList &&
-                mapDock(
-                  <>
-                    {EVENTS_MENU && !onChart && (
-                      <Suspense fallback={null}>
-                        <EventsMenu at="dock" />
-                      </Suspense>
-                    )}
-                    {"geolocation" in navigator && (
-                      <Button
-                        variant="quiet"
-                        icon
-                        className="md-round map-float"
-                        aria-label="Use my location"
-                        title="Use my location"
-                        onClick={() => setLocatePresses((n) => n + 1)}
-                        data-locate
-                        data-map-wall
-                      >
-                        <LocateFixed
-                          size={18}
-                          strokeWidth={1.75}
-                          aria-hidden="true"
-                        />
-                      </Button>
-                    )}
-                  </>,
-                )}
+              {!narrowList && mapDock}
             </div>
           )}
         </>

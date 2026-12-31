@@ -64,6 +64,32 @@ describe("loading the list", () => {
     expect(load).toHaveBeenCalledWith("/satellite/spots.json");
   });
 
+  it("reads Britain's list beside it once Britain's places are on, each picture from its own set", async () => {
+    const british = {
+      ...pictures,
+      base: "satellite/vba9876543210/",
+      attribution: "Environment Agency",
+      spots: [
+        {
+          id: "gb-ryde",
+          lonLat: [-1.15, 50.73],
+          high: "gb-ryde-high.webp",
+          low: "gb-ryde-low.webp",
+        },
+      ],
+    };
+    const load = vi.fn(async (input: RequestInfo | URL) =>
+      Response.json(String(input).endsWith("-gb.json") ? british : pictures),
+    );
+    const both = (await loadSpotPictures(load as typeof fetch, true))!;
+    const ryde = spotPicture(both, { id: "gb-ryde", lat: 50.73, lon: -1.15 })!;
+    expect(ryde.urls.low).toBe("/satellite/vba9876543210/gb-ryde-low.webp");
+    expect(ryde.attribution).toBe("Environment Agency");
+    expect(spotPicture(both, portrane)!.urls.high).toBe(
+      "/satellite/v0123456789ab/portrane-high.webp",
+    );
+  });
+
   it("comes to nothing with no list published, a page in its place, or no network", async () => {
     expect(
       await loadSpotPictures(async () => new Response("", { status: 404 })),

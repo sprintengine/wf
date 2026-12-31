@@ -25,7 +25,8 @@ import { faceColours } from "../ui/Avatar";
 import { usePress } from "../shared/web/usePress";
 import { reportDays } from "../spot/web/lostfound/days";
 import { eventFace } from "./mapEvents";
-import { MAP_BACK_EVENT, openOverMap } from "./PagesOverMap";
+import { openPage } from "../shared/web/openPage";
+import { MAP_BACK_EVENT } from "./PagesOverMap";
 import { changeMapEvents, mapEventsState, onMapEvents } from "./shownOnMap";
 import { clock, irishDate } from "./strip";
 
@@ -48,8 +49,8 @@ const FOUND: ItemFace = {
   ...faceColours("found"),
 };
 
-const openEvent = (id: string) => openOverMap(eventHref(id));
-const openReport = (id: string) => openOverMap(lostFoundHref(id));
+const openEvent = (id: string) => openPage(eventHref(id));
+const openReport = (id: string) => openPage(lostFoundHref(id));
 
 export default function MapEvents({
   time,

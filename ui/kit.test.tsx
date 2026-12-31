@@ -4,7 +4,8 @@ import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { accountFaceStyles } from "./AccountFace";
-import { avatarStyles } from "./Avatar";
+import { FACES } from "../site/shared/face";
+import { avatarStyles, riderPicture } from "./Avatar";
 import { BACKDROP, backdropStyles } from "./Backdrop";
 import { beaufortGlyphStyles } from "./BeaufortGlyph";
 import { beaufortPath } from "./beaufortPath";
@@ -94,8 +95,8 @@ const {
   TextInput,
   TopBar,
   Wordmark,
+  WordmarkArt,
   Faces,
-  initial,
 } = kit;
 
 const RECIPES = {
@@ -260,14 +261,14 @@ describe("the kit is styled only from the theme", () => {
         expect(c, `${name}: ${c}`).not.toMatch(pattern);
   });
 
-  // Fraunces is the wordmark's and a spot's name's, and no control's.
-  it("sets nothing in the display face but the wordmark and Force 5", () => {
+  // Fraunces is the wordmark's, drawn, and a spot's name's, and no control's.
+  it("sets nothing in the display face but Force 5", () => {
     const holders = Object.entries(RECIPES)
       .filter(([, recipe]) =>
         classesOf(recipe as Recipe).some((c) => /(^|:)font-display$/.test(c)),
       )
       .map(([name]) => name);
-    expect(holders).toEqual(["force5Styles", "wordmarkStyles"]);
+    expect(holders).toEqual(["force5Styles"]);
   });
 });
 
@@ -329,8 +330,8 @@ describe("what ui/ exports", () => {
         "TextInput",
         "ThemeButton",
         "TopBar",
-        "WingfoilerMark",
         "Wordmark",
+        "WordmarkArt",
       ].sort(),
     );
     for (const gone of [
@@ -615,19 +616,11 @@ describe("the flat kit's shapes", () => {
     );
   });
 
-  it("the wordmark is Fraunces at its own step, .ie in magenta italic", () => {
+  it("the wordmark is drawn at its own step, its ending in magenta", () => {
     const base = words(wordmarkStyles().base());
-    for (const name of [
-      "font-display",
-      "font-semibold",
-      "optical-wordmark",
-      "text-wordmark",
-      "max-wide:text-wordmark-sm",
-    ])
+    for (const name of ["text-wordmark", "max-wide:text-wordmark-sm"])
       expect(base, name).toContain(name);
-    const domain = words(wordmarkStyles().domain());
-    expect(domain).toContain("italic");
-    expect(domain).toContain("text-chart-magenta");
+    expect(words(wordmarkStyles().accent())).toEqual(["text-chart-magenta"]);
   });
 
   it("MONO_LABEL is Inter at 12px now, with no capitals and no tracking", () => {
@@ -1367,27 +1360,28 @@ describe("the components, rendered", () => {
     expect(html(<Card kind="float" />)).toContain("shadow-float");
   });
 
-  it("Avatar draws a letter on the member's own colour, or the photo, with no second telling", () => {
-    expect(initial("Aoife Ní Bhriain")).toBe("A");
-    expect(initial("  conor ")).toBe("C");
-    expect(initial("")).toBe("?");
-    const colour = (name: string) =>
-      /bg-face-\d/.exec(html(<Avatar name={name} />))![0];
-    // One member is one colour, at any size, however the name is spaced.
-    expect(colour("cian")).toBe(colour(" Cian "));
+  it("Avatar draws the member's photo, or one of fifty pictures, with no second telling", () => {
+    const src = (avatar: ReactElement) =>
+      /src="([^"]+)"/.exec(html(avatar))![1];
+    expect(html(<Avatar name="Aoife" />)).toMatch(
+      /^<span [^>]*aria-hidden="true"><img [^>]*alt=""/,
+    );
+    expect(src(<Avatar name="cian" />)).toBe(src(<Avatar name=" Cian " />));
+    expect(src(<Avatar name="Cian" face={3} />)).toBe(
+      src(<Avatar name="Aoife" face={3} />),
+    );
+    const every = (size: "sm" | "xl") =>
+      Array.from({ length: FACES }, (_, face) =>
+        src(<Avatar name="a" face={face} size={size} />),
+      );
+    expect(new Set([...every("sm"), ...every("xl")]).size).toBe(2 * FACES);
+    // The map draws the same one.
+    expect(riderPicture("a", 7)).toBe(every("sm")[7]);
     expect(
-      new Set(["aoife", "cian", "Fionn Casey", "Niamh", "Tomás"].map(colour))
-        .size,
-    ).toBeGreaterThan(2);
-    expect(html(<Avatar name="Aoife Byrne" />)).toMatch(
-      /^<span [^>]*aria-hidden="true">A<\/span>$/,
+      html(<Avatar name="Aoife Byrne" src="/a.jpg" size="lg" />),
+    ).toContain(
+      '<img class="size-full object-cover" src="/a.jpg" alt="" loading="lazy"/>',
     );
-    const photo = html(<Avatar name="Aoife Byrne" src="/a.jpg" size="lg" />);
-    expect(photo).toContain(
-      '<img class="size-full object-cover" src="/a.jpg" alt=""/>',
-    );
-    expect(photo).not.toContain(">A<");
-    expect(photo).not.toContain("bg-face");
   });
 
   it("Faces overlaps a few people, each cut out of the next, and says nothing", () => {
@@ -1579,7 +1573,7 @@ describe("the components, rendered", () => {
     );
   });
 
-  it("Empty has no frame: the sea at dusk, an Inter title, a line, two buttons", () => {
+  it("Empty has no frame: the sea and its wave, an Inter title, a line, two buttons", () => {
     const markup = html(
       <Empty
         title="No riding place at this address"
@@ -1595,7 +1589,7 @@ describe("the components, rendered", () => {
     expect(markup).toContain(">Dollymount</button>");
     const s = emptyStyles();
     expect(s.base()).not.toMatch(/border|shadow|bg-|rounded/);
-    // The sea at dusk over it, a picture and not words.
+    // The sea over it, a picture and not words.
     expect(markup).toMatch(
       /^<div class="[^"]*"><div class="[^"]*bg-scene-sky[^"]*" aria-hidden="true"><svg/,
     );
@@ -2000,7 +1994,7 @@ describe("TopBar", () => {
     ].map((part) => markup.indexOf(part));
     expect(order.every((at) => at > -1)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
-    expect(markup).toMatch(/<a href="\/"[^>]*><span class="[^"]*font-display/);
+    expect(markup).toMatch(/<a href="\/"[^>]*><span class="[^"]*text-wordmark/);
     // With a section's actions beside it, the button to the other view keeps
     // its glyph on a phone and its word for a screen reader only.
     expect(markup).toMatch(
@@ -2046,10 +2040,12 @@ describe("TopBar", () => {
 });
 
 describe("the chart's own primitives", () => {
-  it("Wordmark is the name in words, with .ie in magenta italic", () => {
+  it("Wordmark is the name, drawn and read as it is written, in one accent", () => {
     const markup = html(<Wordmark />);
-    expect(markup).toMatch(
-      />wingfoil<span class="[^"]*text-chart-magenta[^"]*">\.ie<\/span><\/span>$/,
+    expect(markup).toContain('role="img" aria-label="wingfoil.ie"');
+    expect(markup.match(/text-chart-magenta/g)).toHaveLength(1);
+    expect(html(<WordmarkArt brand="uk" />)).toContain(
+      'aria-label="wingfoiler.co.uk"',
     );
     expect(html(<Wordmark size="lg" />)).toContain("text-title");
   });
@@ -2063,6 +2059,9 @@ describe("the chart's own primitives", () => {
     const short = html(<Force5 short />);
     expect(short.replace(/<[^>]+>/g, "")).toBe("Force 5");
     expect(short).toMatch(/<span class="[^"]*opacity-0">orce </);
+    // The wave is in the name, and not in the mark that goes over a picture.
+    expect(markup).toContain("force5-wave");
+    expect(short).not.toContain("force5-wave");
   });
 
   it("Figure puts the number first, the gust raised and the unit small", () => {

@@ -63,7 +63,12 @@ function Account() {
       <main className={s.page()}>
         {auth.loaded && face?.name ? (
           <div className={s.head()}>
-            <Avatar name={face.name} src={face.src} size="xl" />
+            <Avatar
+              name={face.name}
+              face={face.face}
+              src={face.src}
+              size="xl"
+            />
             <Heading level="page">{face.name}</Heading>
           </div>
         ) : (

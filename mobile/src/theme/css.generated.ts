@@ -186,6 +186,7 @@ export const css = {
   "animate-rise": "rise 520ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards",
   "spacing-control-sm": "32px",
   "spacing-force5": "0.716em",
+  "spacing-force5-close": "0.1em",
   "spacing-control-md": "40px",
   "spacing-control-lg": "48px",
   "spacing-touch": "44px",

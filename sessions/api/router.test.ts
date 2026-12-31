@@ -6,6 +6,7 @@ import type { Storage } from "../../market/api/src/storage";
 import { memoryRepo as memoryCommunityRepo } from "../../community/api/repo-memory";
 import { devIdentity } from "../../site/api/identity";
 import { memoryUsersRepo } from "../../site/api/repo-memory";
+import { faceOf } from "../../site/shared/face";
 import {
   POINTS_MAX,
   SHARED_AT_ONCE,
@@ -136,6 +137,7 @@ describe("saving a session", () => {
     expect(mine).toEqual({
       handle: "aoife",
       name: "aoife",
+      face: faceOf({ id: "dev_aoife", displayName: "aoife" }),
       mine: true,
       sessions: [made],
       trophies: [],
@@ -230,6 +232,7 @@ describe("the map", () => {
         ...made,
         published: false,
         name: "aoife",
+        face: faceOf({ id: "dev_aoife", displayName: "aoife" }),
         rider: null,
         at: [-6.13, 53.362],
         until: "2026-12-31T12:00:00.000Z",

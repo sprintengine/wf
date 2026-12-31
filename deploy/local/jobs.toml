@@ -52,7 +52,6 @@ models = ["ukv"]
 hours = [4, 10, 16, 22]     # 00/06/12/18 UTC runs, listed ~3 h 30 m after run time.
 minutes = [15]              # ~216 MB a run, all of it needed: 164 files, no subset.
 timeout_seconds = 3300
-enabled = false             # For Britain; the site does not show it yet.
 
 [[jobs]]
 id = "ecmwf"
@@ -269,6 +268,13 @@ command = "prune"
 minutes = [10]              # Deletes a superseded run an hour after the new one lands
                             # (the worker keeps it that long for readers still holding
                             # the old pointer), and ages the raw cache.
+timeout_seconds = 900
+
+[[jobs]]
+id = "spot-pictures"
+command = "spot-pictures"
+hours = [2]                 # Copies Britain's satellite pictures to the bucket when the site
+minutes = [45]              # lists a set it does not have; one look, and gone, otherwise.
 timeout_seconds = 900
 
 # An example for an adapter that does not exist yet. It stays rejected, with one

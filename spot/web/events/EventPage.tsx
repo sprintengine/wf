@@ -318,7 +318,8 @@ export default function EventPage() {
           )}
           <div className={s.words()}>
             <EventPhotos event={event} over={over} api={api} onChanged={load} />
-            {alert}
+            {/* The question in front of the page says what went wrong with it. */}
+            {!removing && alert}
             {FEATURES.comments && (
               <Suspense fallback={null}>
                 <Comments
@@ -388,9 +389,13 @@ export default function EventPage() {
                 () => setGone(true),
               )
             }
-            onCancel={() => setRemoving(false)}
+            onCancel={() => {
+              setError(null);
+              setRemoving(false);
+            }}
           >
-            It’s deleted, and nobody can see it any more.
+            <p>It’s deleted, and nobody can see it any more.</p>
+            {alert}
           </ConfirmDialog>
         </main>
       )}

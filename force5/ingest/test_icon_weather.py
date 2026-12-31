@@ -320,7 +320,7 @@ class BundleTests(unittest.TestCase):
         published, _, objects = validate_bundle(self.root / "public", "icon-eu-weather", 12,
                                                 self.run_time + timedelta(hours=1))
         self.assertEqual((published["run"], len(objects)),
-                         (self.run, 3 + len(published["spots"]["squares"])))
+                         (self.run, 3 + 2 * len(published["spots"]["squares"])))
 
     def frame(self, manifest, index):
         info = manifest["frames"][index]

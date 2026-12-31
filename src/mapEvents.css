@@ -6,11 +6,6 @@
   height: 100%;
   border-radius: inherit;
 }
-.panel-events {
-  position: absolute;
-  top: 138px;
-  right: 12px;
-}
 /* The kit's switch row, a menu's row here. */
 .events-menu .events-switch {
   min-height: 44px;

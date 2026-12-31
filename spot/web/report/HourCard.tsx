@@ -23,12 +23,13 @@ import {
 } from "../../../force5/src/windObs";
 import type { SpotForecast, SpotSea } from "../../../mcp/api/forecast";
 import { ReadingGlyph, type Reading } from "../../../shared/web/readingGlyphs";
-import { Button, NoticeMark } from "../../../ui";
+import { Button, NoticeMark, Skeleton } from "../../../ui";
 import { tv } from "../../../ui/tv";
 import { SkyGlyph } from "../glyphs";
 import {
   clock,
   compass,
+  dayAhead,
   dayNames,
   dublinDate,
   tideHeightAt,
@@ -106,7 +107,7 @@ function NextWindow({
       {w.good ? "Next good time" : "Next time with stars"}
       <span className={s.nextGo()}>
         <Stars n={w.stars} />
-        {dayNames(dublinDate(w.from), now).short} {clock(w.from)}–
+        {dayAhead(dublinDate(w.from), now)} {clock(w.from)}–
         {end === "00:00" ? "24:00" : end}
         <ArrowRight size={15} aria-hidden="true" />
       </span>
@@ -126,6 +127,10 @@ function Name({ of, children }: { of: Reading; children: string }) {
 /** The longest of some words: the room that a line of them has to keep. */
 const longest = (words: readonly string[]) =>
   words.reduce((a, b) => (b.length > a.length ? b : a), "");
+
+/** The room kept for the waves and the weather while they are being read. */
+const WAVES_TO_COME = "under 1 ft @ 10 s swell · WSW · water 10.0 °C";
+const WEATHER_TO_COME = "feels 10° · dry";
 
 const seaDegrees = (sea: SpotSea) => `water ${sea.celsius.toFixed(1)} °C`;
 
@@ -164,6 +169,7 @@ export function HourCard({
   waveFace,
   waveSea,
   hasWaves,
+  pending,
   sea,
   now,
   rated,
@@ -194,6 +200,8 @@ export function HourCard({
   waveSea: Sea | null;
   /** Whether the place has waves at all (water the open sea reaches). */
   hasWaves: boolean;
+  /** The waves and the weather are still being read: a shape in their place. */
+  pending: boolean;
   sea: SpotSea | null;
   now: number;
   /** False at a point on the open water: no shore, so no stars. */
@@ -361,7 +369,11 @@ export function HourCard({
             >
               {hasWaves ? (
                 waves?.heightM == null || !waveFace ? (
-                  "–"
+                  pending ? (
+                    <Skeleton className="my-2 w-16" />
+                  ) : (
+                    "–"
+                  )
                 ) : (
                   <>
                     {heights.faceFigure(waveFace)}{" "}
@@ -380,7 +392,7 @@ export function HourCard({
             {hasWaves && (
               <span
                 className={s.small({ className: s.hold() })}
-                data-hold={room.waves}
+                data-hold={pending ? WAVES_TO_COME : room.waves}
                 data-card-line="waves"
               >
                 <span>
@@ -400,6 +412,7 @@ export function HourCard({
                   {waves?.heightM == null &&
                     waves?.from == null &&
                     !sea &&
+                    !pending &&
                     "No wave forecast"}
                 </span>
               </span>
@@ -439,7 +452,13 @@ export function HourCard({
         <div className={s.part()} data-card-weather>
           <Name of="sky">Weather</Name>
           <div className={s.partFigure()} data-card-figure="weather">
-            {weather?.air_c == null ? "–" : `${Math.round(weather.air_c)}°`}
+            {weather?.air_c != null ? (
+              `${Math.round(weather.air_c)}°`
+            ) : pending ? (
+              <Skeleton className="my-2 w-12" />
+            ) : (
+              "–"
+            )}
             {weather && (
               <SkyGlyph
                 weather={weather}
@@ -450,10 +469,10 @@ export function HourCard({
           </div>
           <span
             className={s.small({ className: s.hold() })}
-            data-hold={room.weather}
+            data-hold={pending && !weather ? WEATHER_TO_COME : room.weather}
             data-card-line="weather"
           >
-            <span>{weatherWords(row, rain)}</span>
+            <span>{pending && !weather ? "" : weatherWords(row, rain)}</span>
           </span>
         </div>
       </div>

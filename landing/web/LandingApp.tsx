@@ -28,7 +28,7 @@ import {
   SETTINGS_HREF,
   STARS_HREF,
 } from "../../force5/src/siteNav";
-import { Force5, WingfoilerMark } from "../../ui";
+import { Force5, WordmarkArt } from "../../ui";
 import { AskBot } from "./AskBot";
 import { Community, SHOWS_COMMUNITY } from "./Community";
 import "./landing.css";
@@ -47,15 +47,7 @@ const AiStage = lazy(() =>
 const shot = (name: string) => `/landing/${name}.webp`;
 
 /** The wordmark, as large as the page's own text sets it. */
-const Mark = () =>
-  BRAND.id === "uk" ? (
-    <WingfoilerMark accent="ld-mark-end" />
-  ) : (
-    <>
-      {BRAND.mark[0]}
-      <i>{BRAND.mark[1]}</i>
-    </>
-  );
+const Mark = () => <WordmarkArt accent="ld-mark-end" />;
 
 /** The phone, with the site running on it (landing/web/live.ts). */
 function Phone() {

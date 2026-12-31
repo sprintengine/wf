@@ -31,7 +31,7 @@ The website and forecast worker are separate deployments. A forecast refresh mus
 
 ## Code supplied
 
-- `force5/Dockerfile`: non-root, one-shot Python worker image containing only the ingest code, the spot catalogues (`public/spots.json` and `public/riding-locations.json`, with `FORCE5_SPOTS_FILE` pointing at the latter) and the local cadence schedule. No saved forecasts, repository history, frontend dependencies or credentials. The root `.dockerignore` is one allowlist shared with the local site image, so the build context also carries the frontend sources; this image does not.
+- `force5/Dockerfile`: non-root, one-shot Python worker image containing only the ingest code, the spot catalogues (`public/spots.json` and `public/riding-locations.json`, with `FORCE5_SPOTS_FILE` pointing at `force5/ingest/riding-locations-all.json`) and the local cadence schedule. No saved forecasts, repository history, frontend dependencies or credentials. The root `.dockerignore` is one allowlist shared with the local site image, so the build context also carries the frontend sources; this image does not.
 - `force5/ingest/registry.py`: the single model table — script, published manifest path, bundle kind and default freshness limit. `worker.py` derives its `--models` choices and age limits from it and `publish_s3.py` takes manifest paths and the immutable object root from the same entry, so onboarding a model is one registry line plus its fetch script.
 - `force5/ingest/worker.py`: invokes any selection of the registered importers, validates each package and optionally publishes. It exits nonzero on failure and logs JSON completion/failure events. A filesystem lock prevents concurrent jobs using the same scratch directory.
 - `force5/ingest/f5tile.py` and `f5bin.py`: the wind frame as tiles ("F5T1", docs/TILING_DESIGN.md). Every wind adapter publishes its map frames through `f5bin.publish_frame`, which cuts the u/v/gust grids into 128 × 128-cell tiles on a global lattice, with overview levels averaged 2 × 2 until one tile holds the whole domain, each tile stored with a one-cell border as little-endian int16 tenths of a metre per second, row-delta-encoded behind a 24-byte header carrying the run, the forecast hour, the level and the tile's place. It writes every tile of every level for the hour at `t/{level}/{x}/{y}/<HHH>.bin` inside the run's directory, with precompressed `.bin.br` and `.bin.gz` sidecars beside each. `rundir.write_run` then lists the tiles that are empty at every hour as absent and drops them, and gives the pointer a `tiles` block (below). On the real HARMONIE run of 7 October 2026 a frame's nine native tiles are about 85 KB brotli in all (largest 30 KB), its four level-1 tiles 32 KB and its one level-2 tile 10 KB, against 74 KB for the same frame as one whole file. The rounding rule and the wrapping delta arithmetic are f5bin's; `force5/src/f5tile.ts` reads the tiles in the browser and `scripts/f5tile.mjs` writes them for the sample bundles, both pinned to the Python writer by the golden pyramids in `tests/fixtures/f5tile`. Whole frames (`f5-int16-v1`) are no longer published; the format stays as the reference the tiles' level 0 is tested against.
@@ -596,11 +596,12 @@ with `gustMissingHours: [0]`. The window stays one hour at three-hourly cadence,
 frame describes the hour before it and not the whole gap; these are interval maxima and
 must not be compared with the instantaneous gusts GFS and GEFS publish.
 
-### Met Office UKV (Britain, off)
+### Met Office UKV (Britain)
 
 `--models ukv` runs `fetch_ukv.py`, the Met Office's 2 km UK model, for the British
-site. **Its job ships disabled**, and the site's catalogue marks it `planned`, so
-nothing runs or fetches it. It publishes `weather/ukv.json`.
+spots alone, four times a day. The site's catalogue marks it `planned`: no picker
+offers it, and the blend and the British spot pages read it. It publishes
+`weather/ukv.json`, its map at 0.1° because no page draws it.
 
 - **Source.** The anonymous S3 bucket `met-office-atmospheric-model-data` (eu-west-2,
   [registry entry](https://registry.opendata.aws/met-office-uk-deterministic/)),
@@ -939,7 +940,7 @@ explicit endpoint URL; nothing else differs from S3.
 | `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` | An R2 API token with object read/write **and delete** on this bucket. The standard chain; never baked into the image, never logged, never sent to the browser.                                                                                                                                                                                   |
 | `S3_PREFIX`                                   | Optional object prefix, before `weather/`. The frontend's `VITE_FORECAST_BASE_URL` must include it.                                                                                                                                                                                                                                              |
 | `FORCE5_WORK_DIR`                             | Scratch directory, `/data` in the image. Discarded when the container exits.                                                                                                                                                                                                                                                                     |
-| `FORCE5_SPOTS_FILE`                           | `/app/public/riding-locations.json`, baked into the image. Adding a spot means rebuilding the image.                                                                                                                                                                                                                                             |
+| `FORCE5_SPOTS_FILE`                           | `/app/force5/ingest/riding-locations-all.json` (Ireland's and Britain's places), baked into the image. Adding a spot means rebuilding the image.                                                                                                                                                                                                                                             |
 | `FORCE5_SWEEP_MIN_AGE_HOURS`                  | Bucket sweep only. Default for `--min-age-hours`; 6 unless you have a reason.                                                                                                                                                                                                                                                                    |
 | `FORCE5_SIDECARS`                             | `0` to stop writing `.bin.br`/`.bin.gz` beside every wind tile. **A job that only uploads to the bucket should set this**: the bucket stores one encoding per object and serves no sidecar, so writing them spends a brotli and a gzip per tile on bytes nothing will read. Default `1`, which is what the local Caddy deployment serves from.   |
 | `FORCE5_BUCKET_ENCODING`                      | `br` (default) or `gzip`: how a `.bin` frame is stored in the bucket, and the `Content-Encoding` it is served with. One encoding per object either way. The way back if a CDN ever mangles brotli.                                                                                                                                               |
@@ -1588,7 +1589,7 @@ Audited against every entry in `registry.py`:
   local mirror of the bucket (`--public /path/to/mirror`), never inside a batch
   container.
 - **The spot catalogue is safe.** `FORCE5_SPOTS_FILE` points at
-  `/app/public/riding-locations.json`, which is copied into the **image**, not the
+  `/app/force5/ingest/riding-locations-all.json`, which is copied into the **image**, not the
   work directory, so an empty `/data` cannot silently reduce the run to eight spots.
 - **`/data` ownership is the thing to check first on the real platform.** The image
   runs as uid 10001 and pre-creates `/data`. If Home Compute mounts a fresh
@@ -1625,6 +1626,7 @@ weather/harmonie.json                                        the pointer (schema
 weather/harmonie-RUN-60h-v2-HASH8/t/0/53/14/000.bin          one native wind tile (and .br/.gz on disk)
 weather/harmonie-RUN-60h-v2-HASH8/t/1/26/6/000.bin           an overview tile, 2 × 2 cells averaged
 weather/harmonie-RUN-60h-v2-HASH8/spots/n52w008.json         every spot's series in one 2° square
+weather/harmonie-RUN-60h-v2-HASH8/packs/n52w008.pack         the same square, each spot compressed on its own
 weather/latest.json                                         ICON-EU's pointer
 weather/icon-eu-RUN-72h-v1-HASH8/t/LEVEL/X/Y/HOUR.bin       ICON-EU's tiles
 weather/ecmwf.json, weather/ecmwf-RUN-360h-v4-HASH8/        ECMWF wind + gust, 80°W–20°E, 20–70°N
@@ -1688,9 +1690,18 @@ by its south-west corner (`n52w010` covers 52–54° N, 10–8° W):
 `{schemaVersion: 2, model, run, square, …the same per-spot keys, for the spots in that square}`.
 The pointer lists them:
 `"spots": {"squareDegrees": 2, "url": "spots/{square}.json", "squares": [...], "keys": [...]}`,
-`keys` naming the per-spot keys the squares carry. A run with no frames states its
-reach in `horizonHours`, so freshness never needs a square. A spot page, the dock and
-the forecast server read the one square holding the spot; the browser's own blend reads
+`keys` naming the per-spot keys the squares carry. Beside each square is a pack,
+`packs/<square>.pack`: every spot of the square as a square file of its own, gzipped
+one by one and put end to end, stored as it is and never compressed again. The pointer
+says where each spot is, with `"packs": {"url": "packs/{square}.pack", "squares":
+{"n52w008": {"ids": [...], "sizes": [...]}}}` inside `spots`, the sizes in bytes and in
+the pack's order, so a spot's page asks for its own bytes by range and not for some
+fifty places. A reader that cannot read a pack, or finds none, reads the square, which
+stays published; a host that ignores ranges sends the whole pack and the spot is cut
+from it. A run with no frames states its
+reach in `horizonHours`, so freshness never needs a square. A spot page reads its
+spot's part of the pack; the dock and the forecast server read the one square holding
+the spot; the browser's own blend reads
 the squares in view and the reader's own spots'; the blend job reads them all. Ireland's
 149 riding places fall in ten squares. The blend is published the same way, its places
 under `spotBlend` (see "The blend" above).

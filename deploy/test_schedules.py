@@ -90,6 +90,9 @@ class SetTest(unittest.TestCase):
         self.assertEqual(home["schedule"]["at"], {"minutes": [5, 35]})
         self.assertEqual(home["task"]["resources"]["memory"], "3Gb")
         self.assertEqual(home["task"]["entrypoint"], ["python", "/app/force5/ingest/worker.py"])
+        self.assertEqual(home["task"]["report"]["freshness"]["harmonie"],
+                         {"maxAgeHours": schedules.MODELS["harmonie"]["maxAgeHours"],
+                          "url": "https://data.wingfoil.ie/weather/harmonie.json"})
 
     def test_a_minute_off_the_five_minute_marks_is_refused_and_nothing_is_written(self):
         with self.assertRaisesRegex(ValueError, "5-minute mark"):
@@ -121,14 +124,14 @@ class ResourcesTest(unittest.TestCase):
     # The memory of Cloudflare's `basic` container, the size Home Compute deploys.
     MEMORY_MB = 1024
 
-    def test_every_enabled_job_is_measured_and_has_twice_its_peak(self):
+    def test_every_enabled_job_is_measured_and_has_room_above_its_peak(self):
         for job in schedules.scheduled(schedules.load()):
-            if not job["enabled"] or job["command"] == "prune":
+            if not job["enabled"] or job["command"] != "worker":
                 continue
             with self.subTest(job=job["id"]):
                 peak = max(schedules.MEASURED_PEAK_MB[model] for model in job["models"])
                 ceiling = schedules.memory_mb(schedules.resources_for(job)["memory"])
-                self.assertGreaterEqual(ceiling, 2 * peak)
+                self.assertGreaterEqual(ceiling, schedules.MIN_HEADROOM * peak)
 
     def test_the_largest_enabled_job_fits_the_container(self):
         enabled = [schedules.resources_for(job) for job in schedules.scheduled(schedules.load())
@@ -146,7 +149,7 @@ class QueueTest(unittest.TestCase):
     # rest are generous guesses. Every gated slot is counted as running, as in June.
     MINUTES = {"harmonie": 4, "icon-eu": 6, "icon-eu-weather": 6, "ecmwf": 5, "gfs": 4,
                "gfs-wave": 3, "ecmwf-wave": 3, "gfs-weather": 3, "ecmwf-weather": 3, "mi-swan": 1, "ibi-wave": 1,
-               "met-office-wave": 2, "currents": 1, "tides": 1, "sea-temperature": 1, "blend": 1,
+               "met-office-wave": 2, "ukv": 3, "currents": 1, "tides": 1, "sea-temperature": 1, "blend": 1,
                "wave-blend": 1, "wind-obs": 1, "warnings": 1,
                "water-quality": 1, "forecast-archive": 2, "verify": 3}
     SWEEP_MINUTES = 2
@@ -162,7 +165,7 @@ class QueueTest(unittest.TestCase):
         for minute, _, job in due:
             start = max(minute, free)
             waits[job["id"]] = max(waits.get(job["id"], 0), start - minute)
-            free = start + (self.SWEEP_MINUTES if job["command"] == "prune"
+            free = start + (self.SWEEP_MINUTES if job["command"] != "worker"
                             else max(self.MINUTES[model] for model in job["models"]))
         for job_id, wait in waits.items():
             with self.subTest(job=job_id):

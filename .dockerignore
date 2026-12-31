@@ -8,6 +8,8 @@
 !force5/ingest/
 !force5/ingest/*.py
 !force5/ingest/requirements*.txt
+# The spots and stations the jobs read.
+!force5/ingest/*.json
 !force5/blend/
 !force5/blend/*.ts
 # The run layout the blend job publishes its spot squares in.
@@ -21,6 +23,7 @@
 !deploy/local/Caddyfile
 !public/
 !public/*.json
+!public/satellite/*.json
 !public/favicon.svg
 !public/favicon.ico
 !public/apple-touch-icon.png

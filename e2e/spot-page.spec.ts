@@ -1548,6 +1548,8 @@ test.describe("on the graph", () => {
    * depend on the model chosen (the blend's and ICON-EU's start earlier).
    */
   async function withLaterRuns(page: Page) {
+    // From the squares, which a page reads when it cannot read its own part.
+    await page.route("**/packs/*.pack", (route) => route.abort());
     await page.route(
       /\/weather\/(harmonie|ecmwf|gfs|arome|arpege|aifs)-\d{10}-[^/]+\/spots\/[^/]+\.json$/,
       async (route) => {
@@ -1813,6 +1815,41 @@ test.describe("on the graph", () => {
       hasTouch: true,
     });
 
+    test("a tap on a row's stars says what took one off, and chooses the hour", async ({
+      page,
+    }) => {
+      await withTides(page);
+      await page.goto("/spot/brandon");
+      await expect(heading(page)).toBeVisible({ timeout: 30000 });
+      await page.locator("[data-day-card]").nth(1).tap();
+      await page.getByRole("group", { name: "View" }).getByText("Table").tap();
+      const lost = page.locator(
+        "[data-hour-table] [data-stars] button[aria-expanded]",
+      );
+      await lost.first().scrollIntoViewIfNeeded();
+      await lost.first().tap();
+      const tip = page.locator("[data-rating-tip]");
+      await expect(tip).toHaveCount(1);
+      // It stays until it is let go of.
+      await page.waitForTimeout(400);
+      await expect(tip).toHaveCount(1);
+      await expect(
+        page.locator("tr[data-chosen]").locator("[aria-expanded=true]"),
+      ).toHaveCount(1);
+      await lost.first().tap();
+      await expect(tip).toHaveCount(0);
+      // Nor does the strip of days, scrolling to another day's hour, close it.
+      const later = page
+        .locator("[data-hour-table] tbody")
+        .last()
+        .locator("[data-stars] button[aria-expanded]")
+        .first();
+      await later.scrollIntoViewIfNeeded();
+      await later.tap();
+      await page.waitForTimeout(700);
+      await expect(tip).toHaveCount(1);
+    });
+
     test("are in one sheet, opened from the Wind heading", async ({ page }) => {
       await withTides(page);
       await page.goto("/spot/brandon");
@@ -1874,15 +1911,24 @@ test.describe("on the graph", () => {
       );
       await page.locator("[data-rows-button]").click();
       const sheet = page.getByRole("dialog", { name: "Model and rows" });
-      // The playhead's line on screen, frame by frame, as the blend comes in.
+      // The playhead's line on screen, frame by frame, and how far along its
+      // glide it is, as the blend comes in.
       const lines = page.evaluate(
         () =>
-          new Promise<number[]>((done) => {
-            const seen: number[] = [];
+          new Promise<{ x: number; glided: number | null }[]>((done) => {
+            const seen: { x: number; glided: number | null }[] = [];
             const start = performance.now();
             const frame = () => {
               const line = document.querySelector("[data-playhead-line]");
-              if (line) seen.push(line.getBoundingClientRect().left);
+              const glide = document
+                .getAnimations()
+                .map((one) => one.effect as KeyframeEffect)
+                .find(({ target }) => line && target?.contains(line));
+              if (line)
+                seen.push({
+                  x: line.getBoundingClientRect().left,
+                  glided: glide?.getComputedTiming().progress ?? null,
+                });
               if (performance.now() - start < 2500)
                 requestAnimationFrame(frame);
               else done(seen);
@@ -1903,10 +1949,19 @@ test.describe("on the graph", () => {
         )
         .toBeGreaterThan(width);
       await expect(playhead).toHaveText("Now");
-      const moved = Math.abs(at.at(-1)! - at[0]);
-      const step = Math.max(...at.slice(1).map((x, i) => Math.abs(x - at[i])));
-      expect(moved).toBeGreaterThan(20);
-      expect(step).toBeLessThan(moved / 2);
+      const from = at[0].x;
+      const to = at.at(-1)!.x;
+      expect(Math.abs(to - from)).toBeGreaterThan(20);
+      // Where the glide has it in every frame there was, however many a busy
+      // machine drew: at the start until it sets off, and never ahead of it.
+      const gliding = at.filter(({ glided }) => glided !== null);
+      expect(gliding.length).toBeGreaterThan(0);
+      const astray = gliding.filter(
+        ({ x, glided }) => Math.abs(x - (from + (to - from) * glided!)) > 2,
+      );
+      expect(astray).toEqual([]);
+      const before = at.slice(0, at.indexOf(gliding[0]));
+      expect(before.filter(({ x }) => Math.abs(x - from) > 2)).toEqual([]);
     });
   });
 

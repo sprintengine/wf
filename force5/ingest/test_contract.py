@@ -112,7 +112,7 @@ class ContractTests(unittest.TestCase):
     def test_wave_bundle_validates_and_publishes_frames_before_the_pointer(self):
         self.wave_bundle()
         manifest, _, objects = validate_bundle(self.root, "fake-wave", now=NOW)
-        self.assertEqual(len(objects), 4)  # Three frames and one spot square.
+        self.assertEqual(len(objects), 5)  # Three frames, one spot square and its pack.
         s3 = FakeS3()
         self.assertEqual(publish(s3, self.root, "fake-wave", "test", now=NOW), "published")
         self.assertEqual(s3.writes[-1], "weather/fake-wave.json")
@@ -147,12 +147,13 @@ class ContractTests(unittest.TestCase):
         self.save("fake-wave", {**manifest, "frames": [], "horizonHours": 2})
         published, _, objects = validate_bundle(self.root, "fake-wave", now=NOW)
         self.assertEqual([path.rsplit("/", 2)[1:] for path, _ in objects],
-                         [["spots", "n52w012.json"]])
+                         [["packs", "n52w012.pack"], ["spots", "n52w012.json"]])
         self.assertEqual(published["spots"]["squares"], ["n52w012"])
         s3 = FakeS3()
         self.assertEqual(publish(s3, self.root, "fake-wave", "test", now=NOW), "published")
-        # The square, then the pointer.
-        self.assertEqual(s3.writes, [f"weather/{self.pointer['base']}spots/n52w012.json",
+        # The square and its pack, then the pointer.
+        self.assertEqual(s3.writes, [f"weather/{self.pointer['base']}packs/n52w012.pack",
+                                     f"weather/{self.pointer['base']}spots/n52w012.json",
                                      "weather/fake-wave.json"])
 
     def test_a_frameless_wave_bundle_declares_a_horizon_its_series_covers(self):
@@ -179,7 +180,7 @@ class ContractTests(unittest.TestCase):
         with self.assertRaises(ValueError):  # Every declared variable is gridded by default.
             validate_bundle(self.root, "fake-wave", now=NOW)
         self.save("fake-wave", {**manifest, "frameVariables": ["swh"]})
-        self.assertEqual(len(validate_bundle(self.root, "fake-wave", now=NOW)[2]), 4)
+        self.assertEqual(len(validate_bundle(self.root, "fake-wave", now=NOW)[2]), 5)
         for narrowing in ([], ["swh", "swh"], ["swh", "gust"], "swh"):
             with self.subTest(narrowing=narrowing), self.assertRaises(ValueError):
                 self.save("fake-wave", {**manifest, "frameVariables": narrowing})
@@ -221,7 +222,7 @@ class ContractTests(unittest.TestCase):
     def test_weather_bundles_carry_hectopascals_and_whole_weather_codes(self):
         self.weather_bundle()
         manifest, _, objects = validate_bundle(self.root, "fake-weather", now=NOW)
-        self.assertEqual(len(objects), 4)
+        self.assertEqual(len(objects), 5)
         self.assertEqual(manifest["kind"], "weather")
         s3 = FakeS3()
         self.assertEqual(publish(s3, self.root, "fake-weather", "test", now=NOW), "published")
@@ -278,7 +279,7 @@ class ContractTests(unittest.TestCase):
 
     def test_instantaneous_gusts_carry_a_zero_length_window_at_every_hour(self):
         self.gust_bundle("instantaneous", lambda hour: [hour, hour])
-        self.assertEqual(len(validate_bundle(self.root, "fake-gfs", now=NOW)[2]), 4)
+        self.assertEqual(len(validate_bundle(self.root, "fake-gfs", now=NOW)[2]), 5)
 
     def test_zero_length_windows_need_the_instantaneous_declaration(self):
         for kind in (None, "interval", "period-maximum"):
@@ -293,7 +294,7 @@ class ContractTests(unittest.TestCase):
 
     def test_interval_gusts_are_unchanged_by_default(self):
         self.gust_bundle(None, lambda hour: [max(hour - 1, 0), hour])
-        self.assertEqual(len(validate_bundle(self.root, "fake-gfs", now=NOW)[2]), 4)
+        self.assertEqual(len(validate_bundle(self.root, "fake-gfs", now=NOW)[2]), 5)
 
     # --- ensembles --------------------------------------------------------
     def ensemble_bundle(self, members=3, **changes):
@@ -314,12 +315,13 @@ class ContractTests(unittest.TestCase):
     def test_ensemble_without_frames_publishes_only_its_squares_and_the_pointer(self):
         self.ensemble_bundle()
         manifest, _, objects = validate_bundle(self.root, "fake-eps", now=NOW)
-        self.assertEqual(len(objects), 1)
+        self.assertEqual(len(objects), 2)
         self.assertEqual(manifest["horizonHours"], 2)  # The pointer says how far it reaches.
         self.assertEqual(manifest["spots"]["keys"], ["spotForecasts", "spotMembers"])
         s3 = FakeS3()
         self.assertEqual(publish(s3, self.root, "fake-eps", "test", now=NOW), "published")
-        self.assertEqual(s3.writes, [f"weather/{self.pointer['base']}spots/n52w012.json",
+        self.assertEqual(s3.writes, [f"weather/{self.pointer['base']}packs/n52w012.pack",
+                                     f"weather/{self.pointer['base']}spots/n52w012.json",
                                      "weather/fake-eps.json"])
 
     def test_a_frameless_ensemble_must_state_the_horizon_its_series_reach(self):
@@ -414,15 +416,15 @@ class ContractTests(unittest.TestCase):
                            "absent": []}])
         directory = f"weather/{published['base']}"
         self.assertEqual([path for path, _ in objects],
-                         [f"{directory}spots/n52w012.json"]
+                         [f"{directory}packs/n52w012.pack", f"{directory}spots/n52w012.json"]
                          + [f"{directory}{self.TILE.format(hour=hour)}" for hour in (0, 1, 2)])
         # The bytes uploaded are the tile's own, uncompressed: compression is the
         # uploader's business and the sidecars are never objects of their own.
-        self.assertEqual(objects[1][1], self.tile(0))
+        self.assertEqual(objects[2][1], self.tile(0))
         s3 = FakeS3()
         self.assertEqual(publish(s3, self.root, "fake-bin", "test", now=NOW), "published")
         self.assertEqual(s3.writes[-1], "weather/fake-bin.json")
-        self.assertEqual(len(s3.writes), 5)  # three tiles, a square, then the pointer
+        self.assertEqual(len(s3.writes), 6)  # three tiles, a square, its pack, then the pointer
 
     def test_a_tile_from_the_wrong_run_hour_or_place_is_refused(self):
         """The header is what makes this catchable; the file name alone is not."""
@@ -499,7 +501,7 @@ class ContractTests(unittest.TestCase):
         # The same bundle with the gust block actually absent is fine.
         self.tiled_bundle(gusts=False)
         self.assertEqual(self.pointer["tiles"]["blocks"], ["u", "v"])
-        self.assertEqual(len(validate_bundle(self.root, "fake-bin", now=NOW)[2]), 4)
+        self.assertEqual(len(validate_bundle(self.root, "fake-bin", now=NOW)[2]), 5)
         # And a missing gust block where the manifest promises one is refused.
         self.tiled_bundle(spoil=self.replacing(1, self.tile(1, gust=None)))
         with self.assertRaises(ValueError) as caught:

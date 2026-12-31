@@ -14,7 +14,8 @@
  */
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { modelEntry, windModels } from "../src/manifests";
+import { blendedWindModels } from "../src/catalog";
+import { modelEntry } from "../src/manifests";
 import { withSpotSquares, type ReadJson } from "../src/spotData";
 import {
   validateWaveManifest,
@@ -42,7 +43,7 @@ export async function readWindRuns(root: string): Promise<WindRuns> {
   const refused: WindRuns["refused"] = [];
   const read: ReadJson = async (path) =>
     JSON.parse(await readFile(join(root, path), "utf8"));
-  for (const entry of windModels()) {
+  for (const entry of blendedWindModels()) {
     let body: string;
     try {
       body = await readFile(join(root, entry.manifestUrl), "utf8");
@@ -65,7 +66,11 @@ export async function readWindRuns(root: string): Promise<WindRuns> {
     // Every place, so every square the run lists.
     manifests.push(
       validateWindSpots(
-        await withSpotSquares<Manifest, Manifest>(read, entry.manifestUrl, manifest),
+        await withSpotSquares<Manifest, Manifest>(
+          read,
+          entry.manifestUrl,
+          manifest,
+        ),
       ),
     );
   }

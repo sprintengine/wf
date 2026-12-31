@@ -4,10 +4,12 @@ import {
   client,
   command,
   EXECUTOR,
+  importSummary,
   jobList,
   printLogs,
   runNow,
   statusTable,
+  timetable,
   update,
 } from "../scripts/release/forecast-jobs.mjs";
 
@@ -206,4 +208,57 @@ it("prints the end of a job's last run, and says when it has none", async () => 
     "  HTTP 503",
     "tides: no runs",
   ]);
+});
+
+describe("importing a job", () => {
+  const entry = (id: string) => ({
+    id,
+    task: {
+      image: "${WINGFOIL_IMAGE}",
+      timeouts: { queueSeconds: 3600, totalSeconds: 5400 },
+    },
+  });
+  const config = { jobs: [entry("gfs"), entry("new")] };
+
+  it("takes only the jobs named, on the live image, within Cloudflare's limit", () => {
+    expect(timetable(config, ["new"], { jobs: [job("gfs")] })).toEqual({
+      jobs: [
+        {
+          id: "new",
+          task: {
+            image: OLD,
+            timeouts: { queueSeconds: 3600, totalSeconds: 4800 },
+          },
+        },
+      ],
+    });
+  });
+
+  it("refuses an unknown job, and live jobs on two images", () => {
+    expect(() => timetable(config, ["nope"], { jobs: [job("gfs")] })).toThrow(
+      "nope",
+    );
+    const jobs = [job("gfs"), job("tides", { image: NEW })];
+    expect(() => timetable(config, ["new"], { jobs })).toThrow("update them");
+  });
+
+  it("names the fields that change, never their values", () => {
+    const change = (field: string) => ({ field, before: "mac-mini" });
+    const lines = importSummary({
+      dryRun: true,
+      jobs: [
+        { id: "new", action: "create", changes: [change("image")], kept: [] },
+        {
+          id: "gfs",
+          action: "update",
+          changes: [change("placement")],
+          kept: [change("timeouts")],
+        },
+      ],
+    }).join("\n");
+    expect(lines).toContain("new: create (dry run: nothing written)");
+    expect(lines).toContain("changes placement");
+    expect(lines).toContain("timeouts");
+    expect(lines).not.toContain("mac-mini");
+  });
 });

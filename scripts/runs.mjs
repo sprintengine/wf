@@ -16,10 +16,13 @@
  * (`spotSquare`, held to tests/fixtures/squares.json by tests/squares.test.ts).
  */
 import { createHash } from "node:crypto";
+import { gzipSync } from "node:zlib";
 
 export const RUN_SCHEMA_VERSION = 2;
 export const SQUARE_DEGREES = 2;
 export const SQUARE_URL = "spots/{square}.json";
+/** squares.PACK_URL: the same data, a gzip member a spot. */
+export const PACK_URL = "packs/{square}.pack";
 export const SPOT_KEYS = [
   "spotForecasts",
   "spotSeries",
@@ -186,6 +189,28 @@ export function seriesHorizon(whole) {
   return last.length ? Math.max(...last) : undefined;
 }
 
+/** One square's spots, each compressed on its own, and where: squares.spot_pack. */
+export function spotPack(document) {
+  const keys = SPOT_KEYS.filter((key) => key in document);
+  const envelope = Object.fromEntries(
+    Object.entries(document).filter(([key]) => !keys.includes(key)),
+  );
+  const ids = [
+    ...new Set(keys.flatMap((key) => Object.keys(document[key]))),
+  ].sort();
+  const members = ids.map((id) => {
+    const own = { ...envelope };
+    for (const key of keys)
+      if (Object.hasOwn(document[key], id))
+        own[key] = { [id]: document[key][id] };
+    return gzipSync(jsonText(own));
+  });
+  return {
+    body: Buffer.concat(members),
+    index: { ids, sizes: members.map((member) => member.length) },
+  };
+}
+
 /**
  * A whole manifest, as an adapter holds it, published as a run.
  *
@@ -226,17 +251,22 @@ export function publishRun(whole, prefix, frameBodies, spots, tileFiles = []) {
       (document[key] ??= {})[spot] = value;
     }
   const names = [...squares.keys()].sort();
-  for (const square of names)
-    inside.push([
-      SQUARE_URL.replace("{square}", square),
-      bytesOf({
-        schemaVersion: RUN_SCHEMA_VERSION,
-        model: whole.model,
-        run: whole.run,
-        square,
-        ...squares.get(square),
-      }),
-    ]);
+  const packs = {};
+  for (const square of names) {
+    const document = {
+      schemaVersion: RUN_SCHEMA_VERSION,
+      model: whole.model,
+      run: whole.run,
+      square,
+      ...squares.get(square),
+    };
+    const { body, index } = spotPack(document);
+    packs[square] = index;
+    inside.push(
+      [SQUARE_URL.replace("{square}", square), bytesOf(document)],
+      [PACK_URL.replace("{square}", square), body],
+    );
+  }
   const base = `${prefix}-${runDigest(inside)}/`;
   // `superseded` belongs to the pointer this run replaces: see `retire`.
   const pointer = Object.fromEntries(
@@ -257,6 +287,7 @@ export function publishRun(whole, prefix, frameBodies, spots, tileFiles = []) {
     url: SQUARE_URL,
     squares: names,
     keys,
+    ...(names.length && { packs: { url: PACK_URL, squares: packs } }),
   };
   pointer.base = base;
   return {

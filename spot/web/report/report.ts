@@ -3,7 +3,7 @@
  * now, each day as a card, the curve through a series, and the light left.
  * Pure, so they are tested without a page.
  */
-import { LEVEL_LABEL, type WarningLevel } from "../../../force5/src/warnings.js";
+import { levelLabel, type WarningLevel } from "../../../force5/src/warnings.js";
 import { NOTICE_MARK } from "../../../force5/src/waterQuality.js";
 import type { SpotDay, SpotRow } from "../spot.js";
 import { dayNames } from "../spot.js";
@@ -32,7 +32,7 @@ export function standIn(
   if (warning?.replaces_rating && warning.level !== "yellow")
     return {
       level: warning.level,
-      word: `${LEVEL_LABEL[warning.level]} warning`,
+      word: `${levelLabel(warning.level, warning.issuer)} warning`,
     };
   if (row.water?.replaces_rating) return { level: "water", word: NOTICE_MARK };
   return null;

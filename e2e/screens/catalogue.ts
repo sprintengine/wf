@@ -236,7 +236,7 @@ const FINDER: Screen[] = [
       const box = (await bar.boundingBox())!;
       await bar.click({ position: { x: box.width * 0.75, y: box.height / 2 } });
       await snap("hour-picked");
-      const next = page.getByRole("button", { name: "Next day" });
+      const next = page.getByRole("button", { name: "Next day" }).first();
       await next.click();
       await snap("tomorrow");
       for (let i = 0; i < 20 && (await next.isEnabled()); i++)

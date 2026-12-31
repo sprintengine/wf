@@ -170,7 +170,7 @@ export default function LandingApp() {
                 <Force5 />
               </a>
               <a href="#tides">Tides</a>
-              <a href="#stars">Your stars</a>
+              <a href="#stars">Your conditions</a>
               {SHOWS_COMMUNITY && <a href="#community">Community</a>}
               <a href="#ai">Use with AI</a>
               <a className="ld-btn is-small" {...open}>
@@ -207,11 +207,12 @@ export default function LandingApp() {
         <section className="ld-ground ld-sea ld-pad" id="tides">
           <div className="ld-wrap">
             <h2 className="ld-rise">
-              A physics engine <em>built on ten years of data.</em>
+              Intertidal seabed, <em>modelled on 10 years of data.</em>
             </h2>
             <p className="ld-lede ld-rise">
               We mapped the intertidal zone around the whole coast of Ireland
-              using ten years of satellite imagery.
+              from satellite imagery. The deeper seabed comes from the INFOMAR
+              and EMODnet surveys.
             </p>
             <div
               className="ld-tide ld-rise"
@@ -237,8 +238,7 @@ export default function LandingApp() {
               </div>
             </div>
             <p className="ld-sources">
-              Contains modified Copernicus Sentinel data 2017–2026. The deeper
-              seabed is from the INFOMAR and EMODnet surveys.
+              Contains modified Copernicus Sentinel data 2017–2026.
             </p>
           </div>
         </section>
@@ -247,12 +247,11 @@ export default function LandingApp() {
           <div className="ld-wrap ld-split">
             <div>
               <h2 className="ld-rise">
-                Personalise <em>your star ratings.</em>
+                Personalise <em>your ideal conditions.</em>
               </h2>
               <p className="ld-lede ld-rise">
-                Configure your ideal conditions and we’ll do the rest. We’ll
-                calculate the star rating based on the wind direction at each
-                spot and your personalised settings.
+                Set the wind you like and we’ll do the rest. We’ll rate every
+                spot on its forecast and your settings.
               </p>
               <div className="ld-actions ld-rise">
                 <a

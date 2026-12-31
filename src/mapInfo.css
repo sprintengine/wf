@@ -200,6 +200,14 @@
   color: var(--color-ink-muted);
 }
 
+/* A figure, with its legend beside it. */
+.mi-beside {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+}
+
 /* The night's hatching. */
 .map-info {
   --mi-hatch: repeating-linear-gradient(

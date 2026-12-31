@@ -363,7 +363,7 @@ export async function chooseUnits(page: Page, label: string) {
 
 /**
  * What the site menu opens over the chart, each a row of its navigation
- * (force5/src/siteNav.ts SITE_NAV_GROUPS), and the layers, which are the
+ * (force5/src/siteNav.ts siteNavGroups), and the layers, which are the
  * chart's own Layers sheet (src/LayersSheet.tsx) rather than a row.
  */
 export type ChartTool =
@@ -381,23 +381,23 @@ export const menuRow = (page: Page, name: Exclude<ChartTool, "Layers">) =>
 
 /**
  * The site's navigation, the same on every page (force5/src/siteNav.ts
- * SITE_NAV_GROUPS): the forecast, your settings and help, then the sections,
- * the marketplace and the community switched on in this suite's build, and
- * Use with AI last.
+ * siteNavGroups): the forecast, what riders share, help, then what is yours,
+ * with every section switched on in this suite's build.
  */
 export const SITE_ROWS = [
-  "Chart",
   "Spot finder",
-  "Settings",
+  "Chart",
+  "Community",
+  "Lost and found",
+  "Marketplace",
+  "Leaderboards",
   "About the map",
   "Our model, explained",
   "Take the tour",
-  "Marketplace",
-  "Community",
-  "Lost and found",
-  "Your activities",
-  "Leaderboards",
   "Use with AI",
+  "Your account",
+  "Your activities",
+  "Settings",
 ];
 
 /**

@@ -3,7 +3,6 @@
  * say it. Linked from the rail and from the new-thread dialog. It promises
  * only what the community does (community/api/handlers/moderation.ts).
  */
-import { FEATURES } from "../../../shared/web/features";
 import { usePageTitle } from "../../../shared/web/usePageTitle";
 import { Row, Rows } from "../../../ui";
 import { COMMUNITY, PageHead } from "../components/PageHead";
@@ -13,7 +12,7 @@ export interface Rule {
   detail: string;
 }
 
-export const rules = (market: boolean): Rule[] => [
+export const RULES: readonly Rule[] = [
   {
     title: "Be sound",
     detail: "Talk to people here as you would on the beach.",
@@ -22,12 +21,6 @@ export const rules = (market: boolean): Rule[] => [
     title: "Say what you know, and how you know it",
     detail:
       "People go on the water on advice about conditions and safety. If you are guessing, say so.",
-  },
-  {
-    title: "No advertising",
-    detail: market
-      ? "Selling your own gear goes in the marketplace."
-      : "That includes shops, schools and gear for sale.",
   },
   {
     title: "Keep private things private",
@@ -46,7 +39,7 @@ export function Rules() {
     <>
       <PageHead dateline={COMMUNITY} title="House rules" />
       <Rows>
-        {rules(FEATURES.market).map((rule) => (
+        {RULES.map((rule) => (
           <Row key={rule.title} inList {...rule} />
         ))}
       </Rows>

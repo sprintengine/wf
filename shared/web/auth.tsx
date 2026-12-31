@@ -13,7 +13,16 @@
  * provider and reads the one hook, so a session means the same thing in each.
  */
 import { ClerkProvider, useAuth, useClerk, useUser } from "@clerk/clerk-react";
-import { createContext, useContext, useMemo, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  type ReactNode,
+} from "react";
+import { publishAccount, useHoldsAccount } from "./account";
+import { forgetFace } from "./face";
+import { setSignedInHint, setSigningIn } from "./signedIn";
 
 export interface SiteAuth {
   provider: "clerk" | "dev" | "none";
@@ -27,7 +36,10 @@ export interface SiteAuth {
    */
   identity: { name: string | null; email: string | null };
   getToken(): Promise<string | null>;
+  /** Opens the sign-in, which comes back to the address the page is at, `#` and all. */
   signIn(): void;
+  /** Opens the account's email, password and linked accounts, where the provider keeps them. */
+  manage: (() => void) | null;
   signOut(): Promise<void>;
 }
 
@@ -39,6 +51,7 @@ const none: SiteAuth = {
   identity: { name: null, email: null },
   getToken: async () => null,
   signIn: () => {},
+  manage: null,
   signOut: async () => {},
 };
 
@@ -79,12 +92,16 @@ export function SiteAuthProvider({
   home: string;
   children: ReactNode;
 }) {
+  // The provider may stand once in a page: this one is it, and an AccountRider
+  // under it (the top bar's) stands aside.
+  useHoldsAccount();
   if (publishableKey) {
     return (
       <ClerkProvider
         publishableKey={publishableKey}
         afterSignOutUrl={home}
         signInFallbackRedirectUrl={home}
+        signUpFallbackRedirectUrl={home}
       >
         <ClerkBridge home={home}>{children}</ClerkBridge>
       </ClerkProvider>
@@ -99,6 +116,19 @@ function DevOrNobody({ children }: { children: ReactNode }) {
     const name = devUserNow();
     return name ? devAuth(name) : none;
   }, []);
+  return <Session value={value}>{children}</Session>;
+}
+
+/** The session, to what is under the provider and to the rest of the page (account.ts). */
+function Session({
+  value,
+  children,
+}: {
+  value: SiteAuth;
+  children: ReactNode;
+}) {
+  useEffect(() => publishAccount(value), [value]);
+  useEffect(() => () => publishAccount(null), []);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
@@ -111,6 +141,7 @@ function devAuth(name: string): SiteAuth {
     identity: { name, email: `${name}@example.com` },
     getToken: async () => `dev:${name}`,
     signIn: () => {},
+    manage: null,
     signOut: async () => {},
   };
 }
@@ -136,13 +167,25 @@ function ClerkBridge({
         email: user?.primaryEmailAddress?.emailAddress ?? null,
       },
       getToken: () => getToken(),
-      signIn: () =>
+      signIn: () => {
+        // A first sign-in, and one with Google, ends as a sign-up, whose way
+        // back is an address of its own: left out, it is the site's root.
+        const back = location.pathname + location.search + location.hash;
+        setSigningIn();
         clerk.openSignIn({
-          fallbackRedirectUrl: location.pathname + location.search,
-        }),
-      signOut: () => signOut({ redirectUrl: home }),
+          fallbackRedirectUrl: back,
+          signUpFallbackRedirectUrl: back,
+        });
+      },
+      manage: () => clerk.openUserProfile(),
+      signOut: () => {
+        // Forgotten first: the provider leaves the page as it signs out.
+        setSignedInHint(false);
+        forgetFace();
+        return signOut({ redirectUrl: home });
+      },
     }),
     [isLoaded, isSignedIn, userId, user, getToken, clerk, signOut, home],
   );
-  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+  return <Session value={value}>{children}</Session>;
 }

@@ -2,16 +2,14 @@
  * Small presentational pieces shared by the marketplace pages. Anything that
  * talks to the API lives in the pages; these only render.
  */
-import { UserButton } from "@clerk/clerk-react";
 import {
   ArrowLeft,
   Heart,
   Camera,
   Image as ImageIcon,
-  LogIn,
   PlusCircle,
   RotateCw,
-  UserRound,
+  Tag as TagIcon,
 } from "lucide-react";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { SiteMenu } from "../../force5/src/SiteMenu";
@@ -120,7 +118,7 @@ export function useAsync<T>(fn: () => Promise<T>, deps: unknown[]): Async<T> {
 /*
  * The site's one top bar (ui/TopBar.tsx) with the marketplace's own few
  * actions in it. A phone's bar has room for one of them beside the search,
- * Chart and the menu: the way to the account, as an icon. Sell is then the
+ * Chart and the menu: the way to their own ads, as an icon. Sell is then the
  * page's own (`SellOnPhone`).
  */
 export const headerStyles = tv({
@@ -129,8 +127,6 @@ export const headerStyles = tv({
     label: "hidden rail:inline",
     // Only where the bar has room for it.
     wide: "max-wide:hidden",
-    user: "inline-flex items-center px-1 max-wide:hidden",
-    name: "hidden items-center px-2 text-body text-ink-muted rail:inline-flex",
     actions: "flex items-center gap-2 max-wide:gap-1",
   },
 });
@@ -168,41 +164,17 @@ export function MarketHeader({ accentSell = false }: { accentSell?: boolean }) {
             <PlusCircle size={18} strokeWidth={1.75} aria-hidden="true" />
             <span>Sell</span>
           </Link>
-          {auth.signedIn ? (
-            <>
-              <Link
-                className={buttonStyles({ variant: "quiet" })}
-                to={paths.me()}
-                aria-label="Account"
-              >
-                <UserRound size={18} strokeWidth={1.75} aria-hidden="true" />
-                <span className={styles.label()} aria-hidden="true">
-                  Account
-                </span>
-              </Link>
-              {auth.provider === "clerk" ? (
-                <span className={styles.user()}>
-                  <UserButton />
-                </span>
-              ) : (
-                <span className={styles.name()}>{auth.identity.name}</span>
-              )}
-            </>
-          ) : (
-            <Button
-              variant="quiet"
-              aria-label="Sign in"
-              onClick={auth.signIn}
-              disabled={auth.provider === "none" || !auth.loaded}
-              title={
-                auth.provider === "none"
-                  ? "Sign-in is not available on this version of the site"
-                  : undefined
-              }
+          {auth.signedIn && (
+            <Link
+              className={buttonStyles({ variant: "quiet" })}
+              to={paths.me()}
+              aria-label="Your ads"
             >
-              <LogIn size={18} strokeWidth={1.75} aria-hidden="true" />
-              <span className={styles.label()}>Sign in</span>
-            </Button>
+              <TagIcon size={18} strokeWidth={1.75} aria-hidden="true" />
+              <span className={styles.label()} aria-hidden="true">
+                Your ads
+              </span>
+            </Link>
           )}
         </nav>
       }

@@ -61,34 +61,34 @@ export function WaterNotices({
           <Notice
             level={item.replaces_ratings ? "water" : "water-advice"}
             compact
-            aside={
-              <>
-                EPA, CC BY 4.0, <Link href={BEACHES_PAGE}>beaches.ie</Link>
-              </>
-            }
             title={item.restriction}
             detailsLabel={`Details of the notice: ${item.restriction}, at ${item.beach}`}
             details={
-              <p className={s.line()}>
-                {item.cause && `${item.cause}. `}
-                {item.beach}
-                {item.km !== undefined && `, ${item.km.toFixed(1)} km away`}
-                {item.notice && (
-                  <>
-                    {" · "}
-                    <Link href={item.notice}>The council&rsquo;s notice</Link>
-                  </>
-                )}
-              </p>
+              <div className={s.more()}>
+                <p className={s.line()}>
+                  {item.cause && `${item.cause}. `}
+                  {item.beach}
+                  {item.km !== undefined && `, ${item.km.toFixed(1)} km away`}
+                  {item.notice && (
+                    <>
+                      {" · "}
+                      <Link href={item.notice}>The council&rsquo;s notice</Link>
+                    </>
+                  )}
+                </p>
+                <p className={s.source()}>
+                  From the EPA (CC BY 4.0),{" "}
+                  <Link href={BEACHES_PAGE}>beaches.ie</Link>
+                </p>
+              </div>
             }
           >
             {item.when}
-            {item.in_force_now && " · now"}
-            {" · "}
-            {item.replaces_ratings ? (
-              <strong className={s.effect()}>no stars while it lasts</strong>
-            ) : (
-              "does not change the stars"
+            {item.replaces_ratings && (
+              <>
+                {" · "}
+                <strong className={s.effect()}>no stars while it lasts</strong>
+              </>
             )}
           </Notice>
         </li>

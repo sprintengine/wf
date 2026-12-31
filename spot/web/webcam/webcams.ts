@@ -16,8 +16,6 @@ export interface Webcam {
   alt: string;
   /** The way the camera faces, degrees from true north. */
   facing: number;
-  /** Whose seabed it is worked out over, for the page's sources. */
-  credits: string | null;
   /** A lagoon's usual level, which only a tide above it raises; null on the open sea. */
   sill: number | null;
   /** The engine is fetched only when a picture is about to be drawn. */
@@ -27,7 +25,6 @@ export interface Webcam {
 const estuary: Webcam = {
   alt: "The estuary from its north shore, looking south over the water.",
   facing: 166.5,
-  credits: null,
   sill: 3.06,
   load: () => import("./engine/lagoon").then((m) => m.lagoon),
 };
@@ -38,7 +35,6 @@ const WEBCAMS: Readonly<Record<string, Webcam>> = {
   donabate: {
     alt: "The beach from its north end, looking south along the sand and the sea.",
     facing: 163.4,
-    credits: "INFOMAR and EMODnet Bathymetry",
     sill: null,
     load: () => import("./engine/beach").then((m) => m.beach),
   },

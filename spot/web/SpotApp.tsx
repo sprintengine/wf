@@ -78,8 +78,9 @@ const styles = tv({
       RING,
     ],
     candidates: "w-full max-w-form text-left",
-    lost: "mt-9 max-w-form",
-    comments: "pt-9",
+    lost: "mt-9",
+    // As wide as the warnings and the forecast over them.
+    comments: "max-w-none pt-9",
   },
 });
 

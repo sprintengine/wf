@@ -7,6 +7,7 @@
  * follows and is told, then the thread's.
  */
 import { useMemo, useRef } from "react";
+import { keepFace } from "../../shared/web/face";
 import { request, sendBytes, type ApiSettings } from "../../shared/web/http";
 import { useSiteAuth } from "../../shared/web/auth";
 import { resizeImage } from "../../shared/web/images";
@@ -141,7 +142,7 @@ export class CommunityApi {
       "PUT",
       "/me",
       input,
-    );
+    ).then(keepFace);
   }
 
   /** What the member follows, each thread with its `why`. */

@@ -41,13 +41,12 @@ import { NO_RING, tv } from "./tv";
 export const spotSearchStyles = tv({
   slots: {
     root: "relative min-w-0",
-    // The field: a soft grey pill that widens a little and lifts a step
-    // while it is in use. No edge and no ring: the caret and the results
+    // The field: a soft grey pill that lifts a step while it is in use. No edge and no ring: the caret and the results
     // under it say it holds the focus.
     field: [
       "flex h-control-md w-80 max-w-full min-w-0 items-center gap-2 rounded-full border border-transparent bg-well pr-2.5 pl-3.5",
       "font-body text-body text-ink-muted transition-all duration-fast motion-reduce:transition-none",
-      "focus-within:w-100 focus-within:bg-raised",
+      "focus-within:bg-raised",
       "max-wide:hidden",
       // A phone's search, opened: a field the width of the screen over the bar.
       "group-data-phone/search:max-wide:fixed group-data-phone/search:max-wide:inset-x-0 group-data-phone/search:max-wide:top-0",
@@ -70,7 +69,7 @@ export const spotSearchStyles = tv({
     // The results: a sheet under the field; on a phone, the screen under the
     // field opened over the bar.
     panel: [
-      "absolute top-12 left-0 z-dialog flex w-full min-w-95 flex-col rounded-surface bg-ground p-1.5 text-ink shadow-sheet ring-1 ring-line",
+      "absolute top-12 right-0 z-dialog flex w-full min-w-95 flex-col rounded-surface bg-ground p-1.5 text-ink shadow-sheet ring-1 ring-line",
       "max-h-120",
       "max-wide:fixed max-wide:inset-x-0 max-wide:top-14 max-wide:bottom-0 max-wide:max-h-none max-wide:min-w-0",
       "max-wide:rounded-none max-wide:p-2 max-wide:pb-safe-4 max-wide:shadow-none max-wide:ring-0",
@@ -101,7 +100,7 @@ export const spotSearchStyles = tv({
       true: {
         field: [
           "wide:hidden",
-          "group-data-phone/search:wide:absolute group-data-phone/search:wide:top-0 group-data-phone/search:wide:left-0",
+          "group-data-phone/search:wide:absolute group-data-phone/search:wide:top-0 group-data-phone/search:wide:right-0",
           "group-data-phone/search:wide:z-dialog group-data-phone/search:wide:flex group-data-phone/search:wide:w-100 group-data-phone/search:wide:max-w-none",
           "group-data-phone/search:wide:bg-ground group-data-phone/search:wide:shadow-sheet",
         ],

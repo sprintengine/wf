@@ -873,7 +873,7 @@ test("Settings is the one place for how the forecast is shown: no display option
   const names = await page
     .locator("[data-chart-tools] button:visible")
     .evaluateAll((els) => els.map((el) => el.getAttribute("aria-label")));
-  expect(names).toEqual(["Search spots", "On the map", "Site menu"]);
+  expect(names).toEqual(["On the map", "Search spots", "Site menu"]);
   await expect(scrubBar(page).getByLabel("Display options")).toHaveCount(0);
   // From the keyboard: open, into it, and Escape hands focus back.
   await trigger.focus();
@@ -884,9 +884,13 @@ test("Settings is the one place for how the forecast is shown: no display option
       .getByRole("dialog", { name: "Site menu" })
       .getByText("Display options"),
   ).toHaveCount(0);
-  // Past the chart and the spot finder.
-  for (let i = 0; i < 2; i++) await page.keyboard.press("Tab");
-  await expect(menuRow(page, "Settings")).toBeFocused();
+  // The menu's last row, past every page above it.
+  const row = menuRow(page, "Settings");
+  for (let i = 0; i < 20; i++) {
+    if (await row.evaluate((el) => el === document.activeElement)) break;
+    await page.keyboard.press("Tab");
+  }
+  await expect(row).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(settings).toBeVisible();
   await expect(trigger).toHaveAttribute("aria-expanded", "false");

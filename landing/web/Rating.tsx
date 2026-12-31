@@ -85,7 +85,7 @@ export function Rating() {
             role="img"
             aria-label="The wind direction setting: a beach from above, with a dot for each way that the wind can meet it. As the onshore and cross-offshore dots are dragged towards the middle, the spots with those winds lose stars. Offshore wind always gets none."
           >
-            <p className="ld-who">Drag a direction in to give it fewer stars</p>
+            <p className="ld-who">Drag a direction in to rate it lower</p>
             <div className="ld-pic is-web" data-scene="rate-web">
               <svg viewBox="-190 -140 380 280">
                 <g />

@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeAll, describe, expect, it, vi } from "vitest";
+import { accountFaceStyles } from "./AccountFace";
 import { avatarStyles } from "./Avatar";
 import { BACKDROP, backdropStyles } from "./Backdrop";
 import { beaufortGlyphStyles } from "./BeaufortGlyph";
@@ -97,6 +98,7 @@ const {
 } = kit;
 
 const RECIPES = {
+  accountFaceStyles,
   avatarStyles,
   backdropStyles,
   beaufortGlyphStyles,
@@ -1981,15 +1983,15 @@ describe("TopBar", () => {
       />,
     );
 
-  it("is a banner: the wordmark home, search, a section's actions, the other view, theme, menu", () => {
+  it("is a banner: the wordmark home, a section's actions, the other view, theme, search, menu", () => {
     const markup = bar();
     expect(markup).toMatch(/^<header class="[^"]*" data-top-bar="true">/);
     const order = [
       'aria-label="wingfoil.ie, the Spot finder"',
-      'data-part="search"',
       'data-part="actions"',
       'data-view-switch="chart"',
       "data-theme-button",
+      'data-part="search"',
       'data-part="menu"',
     ].map((part) => markup.indexOf(part));
     expect(order.every((at) => at > -1)).toBe(true);
@@ -2033,7 +2035,6 @@ describe("TopBar", () => {
 
   it("on a phone moves light or dark into the menu", () => {
     expect(words(topBarStyles().theme())).toContain("max-wide:hidden");
-    expect(words(topBarStyles().menu())).toContain("max-wide:order-3");
   });
 });
 

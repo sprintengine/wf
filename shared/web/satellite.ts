@@ -212,13 +212,3 @@ export function loupeFrame(
     r: rim * k,
   };
 }
-
-/**
- * The credit under the picture: the imagery's own clause of the list's
- * attribution ("Contains modified Copernicus Sentinel data 2017–2026,
- * composited for wingfoil.ie"); the whole of it is in the sources at the
- * foot of the page.
- */
-export function pictureCredit(attribution: string) {
-  return attribution.split(";")[0].trim();
-}

@@ -3,7 +3,7 @@
  * the live forecast to work through. One
  * that lost a star to something, so there is something to show; else the
  * best; from the open spot first, then the rider's starred ones
- * (spot/web/StarsPage.tsx `pickHour`, over the app's one forecast).
+ * (over the app's one forecast).
  */
 import type { Rider } from "../../../../force5/src/stars";
 import type { Spot } from "../../../../force5/src/weather";

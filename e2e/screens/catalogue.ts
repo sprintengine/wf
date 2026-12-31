@@ -916,14 +916,12 @@ const SPOT: Screen[] = [
   {
     section: "spot",
     id: "stars",
-    title: "How the stars work",
+    title: "Our model, explained",
     clock: "spot",
     async visit({ page, snap, sweep }) {
       await page.goto("/stars");
-      await expect(page.locator("[data-ledger]")).toBeVisible(SLOW);
+      await expect(page.locator("[data-force5-days]")).toBeVisible(SLOW);
       await snap("top");
-      for (const name of ["Wind", "Gusts"])
-        await sweep(page.getByRole("slider", { name }), name.toLowerCase());
       await snap("whole", { full: true });
     },
   },

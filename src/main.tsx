@@ -14,6 +14,7 @@ import {
 import { FEATURES } from "../shared/web/features";
 import PagesOverMap from "./PagesOverMap";
 import {
+  isAccountPath,
   isAiPath,
   isCommunityPath,
   isEventPath,
@@ -102,7 +103,7 @@ const isCommunity =
 const AiApp = React.lazy(() => import("../ai/web/AiApp"));
 const isAi = isAiPath(window.location.pathname);
 
-// A riding place's own page, at /spot/<id>, and "How the stars work" at
+// A riding place's own page, at /spot/<id>, and "Our model, explained" at
 // /stars: a fifth bundle, split off the same way (isSpotPath matches both). It
 // reads the forecast's pure modules and never the map.
 const SpotApp = React.lazy(() => import("../spot/web/SpotApp"));
@@ -138,6 +139,10 @@ const LostFoundPage = React.lazy(
 );
 const isLostFound =
   FEATURES.lostFound && isLostFoundPath(window.location.pathname);
+
+// A rider's account, while the community, which has it otherwise, is off.
+const AccountPage = React.lazy(() => import("../spot/web/account/AccountPage"));
+const isAccount = isAccountPath(window.location.pathname);
 
 // An address nothing answers: the site's missing page, in the usual top bar.
 // It stands in the spot bundle, which holds that bar without the map.
@@ -199,6 +204,7 @@ else if (
   isLostFound ||
   isEvent ||
   isSession ||
+  isAccount ||
   isMissing
 )
   root.render(
@@ -224,6 +230,8 @@ else if (
           <LostFoundPage />
         ) : isEvent ? (
           <EventPage />
+        ) : isAccount ? (
+          <AccountPage />
         ) : isSession ? (
           <SharedSessionPage />
         ) : (

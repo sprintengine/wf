@@ -18,7 +18,8 @@ import {
   chartColours,
   chartStyle,
 } from "../../../force5/src/chartStyle";
-import { bathyUrl, registerPmtiles } from "../../../force5/src/WindMap";
+// It sets the map library's worker up, without which no tile is drawn.
+import "../../../force5/src/WindMap";
 import { THEME_EVENT } from "../../../shared/web/theme";
 import { Button, Pressable } from "../../../ui";
 import { tv } from "../../../ui/tv";
@@ -105,12 +106,20 @@ export default function PlaceMap({
   says.current = { onMove, onSea };
 
   useEffect(() => {
-    registerPmtiles();
-    const style = () =>
-      chartStyle(
-        chartColours(getComputedStyle(document.documentElement)),
-        bathyUrl(),
+    // Without the depths, which begin some way out and stop at straight edges:
+    // here the water only has to look like water, right up to the shore.
+    const style = () => {
+      const colours = chartColours(getComputedStyle(document.documentElement));
+      const chart = chartStyle(colours, null);
+      delete chart.sources.bathy;
+      chart.layers = chart.layers.filter(
+        (layer) => !("source" in layer && layer.source === "bathy"),
       );
+      for (const layer of chart.layers)
+        if (layer.id === "water" && layer.type === "fill")
+          layer.paint = { "fill-color": colours.tints[3] };
+      return chart;
+    };
     const { start, zoom } = first.current;
     const chart = new maplibregl.Map({
       container: box.current!,

@@ -201,7 +201,7 @@ function Adding() {
         async () => (await session.current.getToken()) ?? null,
       ),
       start: byFile ?? by ?? IRELAND,
-      zoom: byFile || by ? 14.5 : 6,
+      zoom: byFile || by ? 13.5 : 6,
       placeFrom: byFile ? "file" : by ? "spot" : null,
     });
     setFacing(

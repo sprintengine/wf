@@ -202,9 +202,10 @@ function tide(root: HTMLElement) {
 /* ---------------------------------------------------------- the events map */
 
 /**
- * The events slide out of their spot, once, when most of the map is in view.
- * The moving picture ends on the one in the page, which a reader who asked for less
- * motion is left with.
+ * A finger presses Dollymount, its events slide out, and it presses one, whose
+ * page opens: a moving picture, over and over, from when most of the map is
+ * first in view. A reader who asked for less motion is left with the picture in
+ * the page, of the events that have slid out.
  */
 function events(root: HTMLElement) {
   const map = root.querySelector<HTMLImageElement>('[data-scene="events"]');

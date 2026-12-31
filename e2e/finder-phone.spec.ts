@@ -83,15 +83,14 @@ test("the map opens first, then the list, which has no dock", async ({
   await expect(switchTo(page, "List")).toBeVisible();
   await expect(switchTo(page, "Map")).toHaveCount(0);
   await expect(page.locator(".maplibregl-canvas")).toBeVisible();
-  // The dock is the day with its steps, the list's head being off the
-  // screen, and under it the day's hours with the hour on the thumb. Over
+  // The dock is one slim line, the day's hours with the hour on the thumb
+  // between the arrows that step the day. Over
   // its right end stand the map's own locate button and, under it, the field
   // that is on as one round button, Wind's at first. No play and no zoom
   // buttons. The legend stands over the dock for a moment as the map opens,
   // and goes.
   const hours = foot(page).locator("[data-day-scrub]");
   await expect(hours).toBeVisible();
-  await expect(hours).toContainText("Today");
   await expect(hours.getByRole("button")).toHaveCount(2);
   await expect(foot(page).getByRole("button", { name: /^Play/ })).toHaveCount(
     0,
@@ -104,13 +103,13 @@ test("the map opens first, then the list, which has no dock", async ({
   const dockBox = (await foot(page).locator(".map-dock").boundingBox())!;
   expect(dockBox.x).toBe(0);
   expect(dockBox.width).toBe(390);
-  expect(dockBox.height).toBeLessThanOrEqual(112);
+  expect(dockBox.height).toBeLessThanOrEqual(40);
   const foldBox = (await fold.boundingBox())!;
   const trackBox = (await foot(page)
     .locator("[data-hour-track]")
     .boundingBox())!;
   // The round button is over the dock's right end, and the hours have its
-  // width.
+  // width between the two arrows.
   expect(foldBox.y + foldBox.height).toBeLessThanOrEqual(dockBox.y);
   expect(
     Math.abs(foldBox.x + foldBox.width - (dockBox.x + dockBox.width - 12)),
@@ -119,7 +118,7 @@ test("the map opens first, then the list, which has no dock", async ({
     .getByRole("button", { name: "Use my location" })
     .boundingBox())!;
   expect(locateBox.y + locateBox.height).toBeLessThanOrEqual(foldBox.y);
-  expect(trackBox.width).toBeGreaterThanOrEqual(dockBox.width - 32);
+  expect(trackBox.width).toBeGreaterThanOrEqual(dockBox.width - 88);
   expect(trackBox.height).toBeGreaterThanOrEqual(44);
   await expect(page.locator(".map-legend")).toHaveCount(0, { timeout: 8000 });
   // Pressed, the button opens the four chips in its place, one above the

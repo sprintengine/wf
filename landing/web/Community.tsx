@@ -52,15 +52,15 @@ function EventTile() {
         <h3>Schedule events</h3>
         <p>Set up events and share them with your buddies.</p>
       </div>
-      {/* The events slide out of their spot once it is scrolled to
-          (landing/web/scenes.ts), and are out already for less motion. */}
+      {/* A finger opens the spot and then one of its events once it is scrolled
+          to (landing/web/scenes.ts). For less motion, the spot is open. */}
       <img
         className="ld-tile-map"
         data-scene="events"
         src={shot("community-events")}
         alt="The Spot finder's map of Dublin Bay. Out of Dollymount slides a list: its wind, a group session and a beach clean."
         width="440"
-        height="660"
+        height="625"
         loading="lazy"
         decoding="async"
       />
@@ -81,7 +81,7 @@ function Watch() {
       className="ld-watch"
       viewBox="0 0 240 400"
       role="img"
-      aria-label="A round sports watch, recording: 42 minutes, 14.2 knots, 12 jibes, a top speed of 19.6 knots and 8.4 kilometres."
+      aria-label="A round sports watch, recording: 42 minutes, 14.2 knots, 12 jibes, a top speed of 18.9 knots and 17.7 kilometres."
     >
       <defs>
         <linearGradient id="ld-watch-strap" x2="1" y2="0">
@@ -165,13 +165,13 @@ function ActivityTile() {
         <p>We’re adding support for a variety of wearables.</p>
       </div>
       <div className="ld-tile-page">
-        <Watch />
         <Shot
           name="community-activity"
           alt="A rider's activity near Burrow Beach: the route on the chart in the colours of its speeds, and under it the distance, the time, the top speed and the jibes."
           size={[556, 522]}
           small={[358, 580]}
         />
+        <Watch />
       </div>
     </article>
   );

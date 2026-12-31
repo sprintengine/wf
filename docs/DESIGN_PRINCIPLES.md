@@ -2607,8 +2607,9 @@ filled a step lighter, and so is a chosen trophy on the leaderboards.
 in". So the name is the wordmark's sister (`Force5`), in the list of models too,
 where a name was only ever in Inter. The wind is in the 5 alone, whose top is
 drawn out like a flag. An F made of a weather chart's feathers was tried and
-dropped: its third arm read as a mistake. Over the webcam it is the F and the 5,
-and the word after it is "model", not "simulation". It stands alone: a circle
+dropped: its third arm read as a mistake. Over the webcam it is the F and the 5
+and nothing more ("that's all you need"): the hour is already on the page. It
+stands alone: a circle
 round the F and the 5 was tried beside a heading, filled and then as a fine
 ring, and dropped.
 
@@ -2631,3 +2632,16 @@ the page is scrolled. This brings back a readout over the graphs (gone since
   models have the whole width.
 - **The card holds the room of its longest hour:** the wave stars' place is kept
   at night, and a line that wraps keeps the lines that the week's longest needs.
+
+**2026-12-31 — A phone's time bar is one slim line that opens while it is
+used.** The owner, of the bar with the day over the hours: "far too much on the
+screen", "I just wanted this to be very small and minimal", and that things on
+the map "could be more transparent". So at rest the map's foot is a line 36px
+tall, the map seen through it: the hour on its thumb between the arrows that
+step the day. While it is used the hours' figures rise over it and a small pill
+says the day, and both fold away a moment after.
+
+- **The hour never folds away.** On another day than today it has the weekday
+  with it, and from a week on the date too.
+- **What is pressed is still 44px tall.** It reaches past the line, over the map.
+- **With a spot's card open the day comes alone,** the card having the hours.

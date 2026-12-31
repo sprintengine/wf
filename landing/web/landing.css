@@ -33,9 +33,23 @@
 .ld img {
   display: block;
 }
+/* Its first line, up to the compound, fits the narrowest phone and the
+   column beside the phone's picture. */
 .ld h1 {
-  font-size: clamp(2.4rem, 1rem + 4.4vw, 4.5rem);
+  font-size: min(8.6vw, clamp(2.4rem, 1rem + 4.4vw, 4.2rem));
   line-height: 0.98;
+}
+.ld h1 span {
+  white-space: nowrap;
+}
+/* The hyphen has too much room at this size. */
+.ld h1 span span {
+  margin-inline: -0.05em;
+}
+@media (min-width: 900px) {
+  .ld h1 {
+    font-size: min(4.5vw, 4.2rem);
+  }
 }
 .ld h1 em {
   display: block;
@@ -266,6 +280,14 @@
   display: inline-grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 12px;
+}
+@media (max-width: 340px) {
+  .ld-actions:has(.ld-bot) .ld-btn:not(.ld-bot) {
+    padding-inline: 0.9em;
+  }
+  .ld-bot .ld-bots {
+    gap: 2px;
+  }
 }
 .ld-bot.ld-bot.ld-bot {
   position: relative;

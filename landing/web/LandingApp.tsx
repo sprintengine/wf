@@ -181,8 +181,11 @@ export default function LandingApp() {
           <div className="ld-hero">
             <div>
               <h1>
-                The wing foil forecast for Ireland.{" "}
-                <em>Free, by riders, for riders.</em>
+                The{" "}
+                <span>
+                  community<span>-</span>driven
+                </span>{" "}
+                wing foiling platform. <em>Now launching in Ireland.</em>
               </h1>
               <p>
                 Free wind and wave forecasts, tailored specifically for wing

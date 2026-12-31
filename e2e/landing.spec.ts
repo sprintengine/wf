@@ -31,7 +31,7 @@ test.describe("the landing page", () => {
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto("/?welcome");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-      "The wing foil forecast for Ireland. Free, by riders, for riders.",
+      "The community-driven wing foiling platform. Now launching in Ireland.",
     );
     await expect(page.getByRole("heading", { level: 2 })).toHaveText([
       // Its logo, which a screen reader is not told, and then the name.

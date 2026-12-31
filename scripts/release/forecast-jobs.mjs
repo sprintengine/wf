@@ -6,6 +6,8 @@
 //   node scripts/release/forecast-jobs.mjs update ghcr.io/…/wingfoil-forecast@sha256:… -- <deploy command>
 //   node scripts/release/forecast-jobs.mjs run icon-eu,water-quality
 //   node scripts/release/forecast-jobs.mjs logs icon-eu
+//   node scripts/release/forecast-jobs.mjs timetable ecmwf-weather   (for Home Compute's cloud import)
+//   node scripts/release/forecast-jobs.mjs imported < the import's --json answer
 //
 // HC_ADMIN is Home Compute's admin API: the workflow starts Home Compute's
 // cloud/scripts/local-admin.sh on the runner and points this at it.
@@ -19,13 +21,17 @@
 // own errors and output (Home Compute has taken every secret out of it), never a
 // machine's name or a setting.
 import { spawn } from "node:child_process";
-import { appendFileSync } from "node:fs";
+import { appendFileSync, readFileSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 
 export const EXECUTOR = "m_cloudflarecontainer0000000";
 const RUNTIME = "cloudflare-container";
 const REPOSITORY = /^ghcr\.io\/[a-z0-9-]+\/wingfoil-forecast(?=[:@]|$)/;
+const TIMETABLE = new URL(
+  "../../deploy/home-compute/home-compute.json",
+  import.meta.url,
+);
 const PINNED = /^ghcr\.io\/[a-z0-9-]+\/wingfoil-forecast@sha256:[0-9a-f]{64}$/;
 
 /**
@@ -221,6 +227,60 @@ export async function printLogs(
   }
 }
 
+/** The longest run Cloudflare Containers accept from Home Compute. */
+const MAX_RUN_SECONDS = 1200;
+
+/**
+ * The named jobs of home-compute.json, as `cloud import` takes them: on the image
+ * the live jobs run, and with a run no longer than Cloudflare allows. Only these
+ * are imported, so nothing else in the live timetable can change.
+ */
+export function timetable(config, ids, snapshot) {
+  const unknown = ids.filter((id) => !config.jobs.some((job) => job.id === id));
+  if (unknown.length)
+    throw new Error(`Not in home-compute.json: ${unknown.join(", ")}`);
+  const images = new Set(
+    snapshot.jobs
+      .filter((job) => isForecast(job) && onCloudflare(job))
+      .map((job) => job.image),
+  );
+  const [image] = images;
+  if (images.size !== 1 || !PINNED.test(image))
+    throw new Error(
+      "The live jobs are not all on one image: update them first",
+    );
+  return {
+    jobs: config.jobs
+      .filter((job) => ids.includes(job.id))
+      .map((job) => {
+        const { queueSeconds, totalSeconds } = job.task.timeouts;
+        const run = Math.min(totalSeconds - queueSeconds, MAX_RUN_SECONDS);
+        return {
+          ...job,
+          task: {
+            ...job.task,
+            image,
+            timeouts: { queueSeconds, totalSeconds: queueSeconds + run },
+          },
+        };
+      }),
+  };
+}
+
+/** What an import did, or would do: field names, never a live value, as the log is public. */
+export function importSummary(result) {
+  const names = (changes) => changes.map((change) => change.field).join(", ");
+  return result.jobs.map((job) =>
+    [
+      `${job.id}: ${job.action}${result.dryRun ? " (dry run: nothing written)" : ""}`,
+      ...(job.action === "update" ? [`  changes ${names(job.changes)}`] : []),
+      ...(job.kept?.length
+        ? [`  keeps what was edited live: ${names(job.kept)}`]
+        : []),
+    ].join("\n"),
+  );
+}
+
 export const jobList = (text) => (text ?? "").split(/[\s,]+/).filter(Boolean);
 
 async function main([action, ...args]) {
@@ -237,9 +297,15 @@ async function main([action, ...args]) {
     await runNow(api, jobList(args[0]));
   } else if (action === "logs" && jobList(args[0]).length) {
     await printLogs(api, jobList(args[0]));
+  } else if (action === "timetable" && jobList(args[0]).length) {
+    const config = JSON.parse(readFileSync(TIMETABLE, "utf8"));
+    const snapshot = await api("GET", "/v1/snapshot");
+    console.log(JSON.stringify(timetable(config, jobList(args[0]), snapshot)));
+  } else if (action === "imported") {
+    console.log(importSummary(JSON.parse(readFileSync(0, "utf8"))).join("\n"));
   } else {
     throw new Error(
-      "Usage: forecast-jobs.mjs status | update IMAGE -- COMMAND… | run JOB,JOB | logs JOB,JOB",
+      "Usage: forecast-jobs.mjs status | update IMAGE -- COMMAND… | run JOB,JOB | logs JOB,JOB | timetable JOB,JOB | imported",
     );
   }
 }

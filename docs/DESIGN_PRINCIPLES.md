@@ -2623,3 +2623,27 @@ the page is scrolled. This brings back a readout over the graphs (gone since
   models have the whole width.
 - **The card holds the room of its longest hour:** the wave stars' place is kept
   at night, and a line that wraps keeps the lines that the week's longest needs.
+
+**2026-12-31 — Who is signed in shows on every page, and a map carries less.**
+The owner: "whenever you're logged in, there should be something on the screen
+to show that you're logged in on every screen", and of the map: "get rid of"
+the wordmark, and "the search icon keeps jumping around". So:
+
+- **The rider's face stands beside the menu button on every page,** over a map
+  too, and at the top of the menu. It goes to their account. It is kept on the
+  device, so it is drawn with the page.
+- **The search is beside the menu everywhere:** in the top bar on a computer
+  and on a phone, and over a map. List and Map, the search and the menu stand
+  at the same places on the map and on the list.
+- **No wordmark over a map.** The menu's head has it, and it goes home. This
+  replaces the wordmark's own pill there.
+- **What floats over a map shows more of it through** (`--map-float`).
+- **A phone's round buttons at the map's side go while a spot's card is open:**
+  pushed up by the card, they covered the menu.
+- **The menu's order** is the Spot finder and the chart; what riders share;
+  help, Use with AI last of it; then Your account, Your activities and
+  Settings. This replaces the order of 2026-10-29. "Forecasts can be wrong" is
+  gone from its foot.
+- **A sign-in comes back to where it was opened,** from the comments to the
+  comments.
+- **"No advertising" is not a house rule.** Shops and schools are welcome.

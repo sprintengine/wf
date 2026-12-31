@@ -4,8 +4,8 @@ import {
   AT_PARAM,
   CHART_HREF,
   SETTINGS_HREF,
-  SITE_NAV,
-  SITE_NAV_GROUPS,
+  accountHref,
+  siteNavGroups,
   mapAsk,
   SITE_SECTIONS,
   asksChart,
@@ -174,31 +174,58 @@ describe("SITE_SECTIONS", () => {
   });
 });
 
-describe("SITE_NAV", () => {
-  it("is the forecast, your settings and help, in named groups, on every page", () => {
+describe("the menu's navigation", () => {
+  const all = {
+    market: true,
+    community: true,
+    lostFound: true,
+    sessions: true,
+  };
+  const none = { market: false, community: false };
+
+  it("is the forecast, what riders share, help, then what is yours with Settings last", () => {
     expect(
-      SITE_NAV_GROUPS.map((group) => [
+      siteNavGroups(all).map((group) => [
         group.name,
         group.rows.map((row) => row.label),
       ]),
     ).toEqual([
-      ["Forecast", ["Chart", "Spot finder"]],
-      ["Your settings", ["Settings"]],
-      ["Help", ["About the map", "How the stars work", "Take the tour"]],
+      ["Forecast", ["Spot finder", "Chart"]],
+      [
+        "Riders",
+        ["Community", "Lost and found", "Marketplace", "Leaderboards"],
+      ],
+      [
+        "Help",
+        ["About the map", "How the stars work", "Take the tour", "Use with AI"],
+      ],
+      ["Yours", ["Your account", "Your activities", "Settings"]],
     ]);
-    expect(SITE_NAV.map((row) => row.href)).toEqual([
-      "/?map",
+  });
+
+  it("leaves out what is switched off, and a group with nothing in it", () => {
+    expect(siteNavGroups(none).map((group) => group.name)).toEqual([
+      "Forecast",
+      "Help",
+      "Yours",
+    ]);
+    expect(
+      siteNavGroups(none).flatMap((group) => group.rows.map((row) => row.href)),
+    ).toEqual([
       "/",
-      "/?settings",
+      "/?map",
       "/?about",
       "/stars",
       "/?tour",
+      "/ai",
+      "/?settings",
     ]);
-    // Each is the map's bundle's but How the stars work, the spot bundle's.
-    for (const row of SITE_NAV)
-      expect(OWN_BUNDLE_PATHS.some((p) => p.test(row.href))).toBe(
-        row.id === "stars",
-      );
+  });
+
+  it("goes to the account where there is one to see", () => {
+    expect(accountHref(all)).toBe("/community/u/me");
+    expect(accountHref({ ...none, market: true })).toBe("/market/me");
+    expect(accountHref(none)).toBeNull();
   });
 
   it("reads what an address asks the map to open, once, on the home page", () => {

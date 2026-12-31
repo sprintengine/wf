@@ -67,16 +67,11 @@ async function chartAlone(page: Page, touch: number) {
     boxes.push(box);
   }
   const [search, layers, menu] = boxes;
-  // The wordmark on its own pill at the top left, and the search beside it.
-  const brand = (await tools(page)
-    .getByRole("link", { name: "wingfoil.ie, the Spot finder" })
-    .boundingBox())!;
-  expect(brand.x).toBeLessThan(30);
-  expect(brand.y).toBeLessThan(30);
-  expect(search.x).toBeGreaterThanOrEqual(brand.x + brand.width);
-  expect(search.x - (brand.x + brand.width)).toBeLessThan(30);
-  // Layers beside the menu, the menu at the far right, all in one row.
-  expect(layers.x + layers.width).toBeLessThan(menu.x);
+  // No wordmark over the map: it is the menu's.
+  await expect(tools(page).getByText("wingfoil.ie")).toHaveCount(0);
+  // Layers, the search and the menu, at the far right, all in one row.
+  expect(layers.x + layers.width).toBeLessThan(search.x);
+  expect(search.x + search.width).toBeLessThan(menu.x);
   expect(menu.x + menu.width).toBeGreaterThan(view.width - 30);
   expect(layers.y).toBeCloseTo(menu.y, 0);
   expect(search.y).toBeCloseTo(menu.y, 0);
@@ -101,7 +96,7 @@ async function chartAlone(page: Page, touch: number) {
   ).toMatch(/^rgb\((2\d\d), (\d+), (\d+)\)$/);
 }
 
-test("the full chart is the chart alone: the wordmark and three round buttons over it, and the time at its foot", async ({
+test("the full chart is the chart alone: three round buttons over it, and the time at its foot", async ({
   page,
 }) => {
   await chartAlone(page, 40);

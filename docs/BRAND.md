@@ -333,16 +333,21 @@ From left to right:
    magenta italic, the bar's only serif. It goes home to the Spot finder, and
    it is the same size and 24px from the edge (16 on a phone) on every page,
    so it never jumps.
-2. **The search** (`SpotSearch`): a soft grey pill beside the wordmark that
-   finds a riding place as the rider types; "/" anywhere comes to it. The same
-   search, and the same results, on every page.
-3. A section's own few actions, where it has them (the marketplace's Sell).
-4. **One button for the other view**: Chart (the map glyph) on the finder and
+2. A section's own few actions, where it has them (the marketplace's Sell).
+3. **One button for the other view**: Chart (the map glyph) on the finder and
    a spot's page, Spots (the list glyph) on the chart. Outlined, never filled:
    the filled button is kept for the page's own main action.
-5. **Light or dark**: a round button showing what it switches to, the sun in
+4. **Light or dark**: a round button showing what it switches to, the sun in
    dark and the moon in white.
-6. **The menu**, at the far right on every page.
+5. **The search** (`SpotSearch`): a soft grey pill that finds a riding place
+   as the rider types; "/" anywhere comes to it. The same search, the same
+   results and the same place, beside the menu, on every page.
+6. **Who is signed in** (`AccountFace`): their picture or letter, the way to
+   their account. Nothing where nobody is.
+7. **The menu**, at the far right on every page.
+
+A map that has the whole screen has no bar and no wordmark: the same buttons
+float over it at the same places, each showing the map through.
 
 On a phone the search folds into a round button that opens a full-width field
 over the bar, and light or dark moves into the menu. Controls that belong to
@@ -352,14 +357,14 @@ on the map).
 
 **The site menu** is a drawer from the right, where its button is: the
 facing edge rounded to the sheet's corner, one soft shadow, the page dimmed
-under a scrim. Its head is the wordmark and a close button, with space, not a
-rule, under it. The rows are in groups, unruled, 44px tall, with one line
+under a scrim. Its head is the wordmark, the picture of whoever is signed in
+and a close button, with space, not a rule, under it. The rows are in groups, unruled, 44px tall, with one line
 icon each. No name is drawn over a group: a wider space before each group
 than between its rows sets it apart, and each group is a list named for a
 screen reader. The current page sits on a soft grey pill in semibold, with
 nothing written beside it, and the same pill is the hover of the other rows.
-A section in preview says a quiet "Preview" at its row's end. Light, Dark or
-Auto is at its foot, on every width. A section switched off in the build is not drawn at all.
+A section in preview says a quiet "Preview" at its row's end. Your account
+and Settings are the last of its rows. A section switched off in the build is not drawn at all.
 
 ## The icon
 

@@ -176,7 +176,7 @@ test("from far out the counties are one stop: the arrows walk them, and Enter go
   await expect.poll(async () => (await focused(page)).light).not.toBeNull();
 });
 
-test("with no spot open, the first stop skips to the time too, and the wordmark and the search are the next presses", async ({
+test("with no spot open, the first stop skips to the time too, and Layers and the search are the next presses", async ({
   page,
 }) => {
   // The chart drawn twice.
@@ -187,8 +187,8 @@ test("with no spot open, the first stop skips to the time too, and the wordmark 
   await expect(page.locator("[data-skip-link]")).toHaveText("Skip to the time");
   await page.keyboard.press("Enter");
   await expect(timeSlider(page)).toBeFocused();
-  // From the top, the wordmark on its pill is the first stop after it, and
-  // the search's round button the next.
+  // From the top, Layers is the first stop after it, and the search's round
+  // button the next.
   await page.reload();
   await lightsUp(page);
   await page.keyboard.press("Tab");
@@ -196,7 +196,7 @@ test("with no spot open, the first stop skips to the time too, and the wordmark 
   await expect(
     page
       .locator("[data-chart-tools]")
-      .getByRole("link", { name: "wingfoil.ie, the Spot finder" }),
+      .getByRole("button", { name: "On the map" }),
   ).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(

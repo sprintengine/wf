@@ -18,8 +18,6 @@ import {
   CHART_HREF,
   isStarsPath,
   dayFromSearch,
-  mapSpotHref,
-  pointFromId,
   spotDayHref,
   spotHref,
   spotIdFromPath,
@@ -165,9 +163,8 @@ function SpotRoute({
   }, [id]);
 
   return (
-    // A point on the water goes back to the chart, which has no light for it.
     <SpotFrame
-      back={id && !pointFromId(id) ? mapSpotHref(id) : CHART_HREF}
+      back={CHART_HREF}
       pinned={state.kind === "ready"}
       bleed={state.kind === "error" || state.kind === "unknown"}
     >

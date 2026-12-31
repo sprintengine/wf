@@ -1,43 +1,26 @@
-/* The first visit's offer (src/TourPrompt.tsx) and the tour (src/Tour.tsx),
-   in their own chunks. A plain card on the chart, and a ring in the accent
+/* The tour (src/Tour.tsx), in its own chunk. A plain card on the chart, and a ring in the accent
    round what each step is about. */
 
-/* ---- the card both draw on: the ground, a sheet's corner and its soft
+/* ---- the card: the ground, a sheet's corner and its soft
    shadow, with no frame; in dark, a faint edge ---- */
-.tour-prompt,
 .tour-card {
   background: var(--color-ground);
   border-radius: var(--radius-dialog);
   box-shadow: var(--shadow-sheet);
   color: var(--color-ink);
 }
-:root[data-theme="dark"] .tour-prompt,
 :root[data-theme="dark"] .tour-card {
   box-shadow:
     var(--shadow-sheet),
     0 0 0 1px var(--color-line);
 }
 
-/* ---- the offer: on the chart, low and in the middle, never over the head ---- */
-.tour-prompt {
-  position: fixed;
-  z-index: var(--z-index-header);
-  /* Over the map, clear of the time bar it is about to explain. */
-  bottom: 196px;
-  left: 50%;
-  width: min(380px, calc(100% - 24px));
-  padding: 16px 18px;
-  transform: translateX(-50%);
-  animation: tour-in 0.35s ease-out both;
-}
-.tour-prompt h3,
 .tour-say h3 {
   margin: 0;
   font: 600 var(--text-lead) / 1.2 var(--font-body);
   letter-spacing: -0.01em;
   color: var(--color-ink);
 }
-.tour-prompt p,
 .tour-say p {
   margin: 4px 0 0;
   font: var(--text-prose) / 1.5 var(--font-body);
@@ -125,16 +108,12 @@ dialog[open]:has(> .tour) {
   flex: 1;
 }
 @media (prefers-reduced-motion: reduce) {
-  .tour-prompt,
   .tour-card,
   .tour-ring path {
     animation: none;
   }
 }
 @media (max-width: 719px) {
-  .tour-prompt {
-    bottom: 16px;
-  }
   .tour-acts > * {
     flex: 1;
   }

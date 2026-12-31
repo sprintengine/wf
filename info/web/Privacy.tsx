@@ -15,7 +15,7 @@
  *   the settings and the rider (force5/src/prefs.ts), starred and recent spots
  *   (shared/web/favourites.ts), the place "Use my location" found
  *   (src/finder/location.ts), the map's last view and layers (src/lastView.ts,
- *   src/App.tsx) and the tour (src/tourOffer.ts). None of it is sent.
+ *   src/App.tsx). None of it is sent.
  * - Requests: the site and its forecast files on Cloudflare, the map's tiles
  *   and lettering from OpenFreeMap (force5/src/chartStyle.ts). Fonts and
  *   logos are the site's own.

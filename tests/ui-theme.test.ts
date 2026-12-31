@@ -300,12 +300,7 @@ describe("a hover is for a mouse", () => {
   });
 
   it("holds every hand-written hover on the site to the same query", () => {
-    const sheets = [
-      "src/styles.css",
-      "src/map.css",
-      "src/scrub.css",
-      "companion/web/gust.css",
-    ];
+    const sheets = ["src/styles.css", "src/map.css", "companion/web/gust.css"];
     const ungated = sheets.flatMap((sheet) =>
       hovers(readFileSync(resolve(ROOT, sheet), "utf8"))
         .filter((h) => !h.gated)
@@ -315,7 +310,7 @@ describe("a hover is for a mouse", () => {
     // And the walk finds them, so the check above is about something.
     expect(
       hovers(readFileSync(resolve(ROOT, "src/map.css"), "utf8")).length,
-    ).toBeGreaterThan(5);
+    ).toBeGreaterThan(2);
   });
 });
 

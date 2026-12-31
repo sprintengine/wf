@@ -11,8 +11,7 @@ const GAP = 8;
  * its card, as the list draws it, over the strip of hours at the map's foot,
  * opened by a tap on its pill. The card opens its page, as a second tap on the
  * pill does. A tap away from the spots closes it (src/App.tsx `tapChart`), as
- * does Escape. (The full chart shows a chosen spot's forecast in its scrub
- * bar, src/ScrubBar.tsx.)
+ * does Escape.
  *
  * It tells the page the room it takes (`onRoom`), so the map keeps its pills
  * and the spot itself clear of it.

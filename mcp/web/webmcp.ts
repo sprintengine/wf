@@ -21,11 +21,7 @@ import {
   type ForecastTool,
   type ToolDeps,
 } from "../api/tools";
-import {
-  mapSpotHref,
-  spotHref,
-  spotIdFromPath,
-} from "../../force5/src/siteNav";
+import { spotHref, spotIdFromPath } from "../../force5/src/siteNav";
 import { favourites, type FavouritesStore } from "../../shared/web/favourites";
 import { siteSource } from "../../shared/web/forecastSource";
 
@@ -116,12 +112,6 @@ export function pageTools(deps: PageDeps): WebMcpTool[] {
       .describe(
         "Spot id, name or part of a name, e.g. 'dollymount' or 'Brandon Bay'.",
       ),
-    view: z
-      .enum(["page", "map"])
-      .optional()
-      .describe(
-        "'page' for the spot's own forecast page (default), 'map' for the wind map centred on it.",
-      ),
   });
 
   return [
@@ -151,13 +141,13 @@ export function pageTools(deps: PageDeps): WebMcpTool[] {
       name: "open_spot",
       title: "Open a spot",
       description:
-        "Show a spot in this tab: its own forecast page, or the wind map centred on it. The page reloads, so answer the visitor first if you have more to say.",
+        "Show a spot's own forecast page in this tab. The page reloads, so answer the visitor first if you have more to say.",
       inputSchema: z.toJSONSchema(openSpot),
       annotations: { readOnlyHint: false },
       async execute(input) {
         const parsed = openSpot.safeParse(input ?? {});
         if (!parsed.success) return { error: z.prettifyError(parsed.error) };
-        const { spot, view = "page" } = parsed.data;
+        const { spot } = parsed.data;
         const match = findSpot(await loadSpots(deps.source), spot);
         if (!match.spot)
           return {
@@ -165,8 +155,7 @@ export function pageTools(deps: PageDeps): WebMcpTool[] {
               ? `"${spot}" could be any of: ${match.candidates.map(describe).join("; ")}. Ask which, then call again with its id.`
               : `No spot matches "${spot}". Call list_spots to see them all.`,
           };
-        const href =
-          view === "map" ? mapSpotHref(match.spot.id) : spotHref(match.spot.id);
+        const href = spotHref(match.spot.id);
         deps.navigate(href);
         return { opened: href, spot: match.spot };
       },

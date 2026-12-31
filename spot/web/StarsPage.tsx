@@ -17,12 +17,7 @@ import { starsFromAt, leadText, type StarsChoice } from "../../force5/src/lead";
 import { loadPrefs, saveRider } from "../../force5/src/prefs";
 import { onPrefsChange } from "../../shared/web/riderSync";
 import { shoreFacing } from "../../force5/src/shoreFacing";
-import {
-  CHART_HREF,
-  SETTINGS_HREF,
-  mapSpotHref,
-  spotHref,
-} from "../../force5/src/siteNav";
+import { CHART_HREF, SETTINGS_HREF, spotHref } from "../../force5/src/siteNav";
 import {
   GUST_EASE_KN,
   NEVER,
@@ -117,8 +112,8 @@ export default function StarsPage() {
   const [rider, setRider] = useState<Rider>(() => loadPrefs().rider);
   useEffect(() => onPrefsChange(() => setRider(loadPrefs().rider)), []);
   const changeRider = (next: Rider) => setRider(saveRider(next).rider);
-  const named = new URLSearchParams(window.location.search).get("spot");
-  const spotId = named ?? DEFAULT_SPOT;
+  const spotId =
+    new URLSearchParams(window.location.search).get("spot") ?? DEFAULT_SPOT;
   const [chartRef, width] = useWidth<HTMLElement>(640);
   const settings = (
     <Link href={SETTINGS_HREF} data-settings-link>
@@ -134,10 +129,8 @@ export default function StarsPage() {
     (heading?.closest("section") ?? heading)?.scrollIntoView();
   }, []);
 
-  // Back to the spot the reader came from, or to the chart as it opens: the
-  // worked example's place is not one to send them to.
   return (
-    <SpotFrame back={named ? mapSpotHref(named) : CHART_HREF}>
+    <SpotFrame back={CHART_HREF}>
       <main className={s.main()} ref={chartRef}>
         <Heading
           level="page"

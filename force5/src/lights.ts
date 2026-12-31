@@ -1,10 +1,5 @@
 /**
- * The spots as a chart's lights: a figure in a ring, the selected hour's
- * stars, with a short arrow blowing downwind. Filled in the stars' own pink
- * to purple from one star to five (src/map.css), dashed at none, faint in
- * the dark. A true offshore hour is struck through in the pen; a cross-offshore
- * one keeps its stars and gets a red arrow instead (and is struck for a
- * learner: the caller decides, through `mark`).
+ * The spots on the Spot finder's map, each a pill or a bead at the chosen hour.
  *
  * One DOM button per place, made once and written to in place: rebuilding a
  * hundred and more markers per hour scrubbed stalls the camera.
@@ -63,7 +58,7 @@ import {
   type Way,
 } from "./lightHit";
 import { MARKS_EVENT } from "./mapItems";
-import { drawLights, lookOf, type Drawn, type Look } from "./lightsCanvas";
+import { drawLights, lookOf, type Drawn, type Sprite } from "./lightsCanvas";
 import { pillHtml, pillKey, type PillParts } from "./pillContent";
 import { BEST_PILLS, bestPills } from "./pillBest";
 import { placePills, type Box as PillBox, type PillItem } from "./pillPlace";
@@ -125,12 +120,9 @@ interface Entry {
    * was made from: a zoom in and out over the whole chart goes back and
    * forth between two looks, the lights smaller at the national zoom.
    */
-  looks: Map<string, Look>;
-  /** Counted up whenever its look changes: its state, or its name's place. */
+  looks: Map<string, Sprite>;
+  /** Counted up whenever its look changes. */
   rev: number;
-  arrow: SVGGElement;
-  figure: SVGTextElement;
-  sub: HTMLElement;
   /** The pill, on the plain map, and what it says. */
   pill: HTMLElement;
   pillSays: string;
@@ -186,8 +178,6 @@ const PLACE_LAYERS = ["places", "places-near", "water-names"];
 const isBead = (el: HTMLElement) => el.classList.contains("lt-bead");
 /** The plain map's pill (written by `update`) and bead (src/map.css). */
 const PILL_HTML = `<span class="lt-pill" aria-hidden="true"></span><span class="lt-bead-dot" aria-hidden="true"></span>`;
-
-const LIGHT_SVG = `<svg viewBox="-30 -30 60 60" aria-hidden="true"><g class="lt-wind"><path class="lt-arrow" d="M0 -9.6V-20.5M-3.4 -16.6L0 -21L3.4 -16.6"/></g><circle class="lt-ring" r="7.6"/><line class="lt-strike" x1="-5.6" y1="5.6" x2="5.6" y2="-5.6"/><text class="lt-n" y="3.4" text-anchor="middle"></text></svg>`;
 
 export interface Lights {
   update(
@@ -554,20 +544,16 @@ export function createLights(
    * picture held.
    */
   const capture = (budget: number) => {
-    const w = boxW;
-    const h = boxH;
     // Hidden under a page opened over it, a pill reads as hidden: pictures
     // taken then are not the ones to draw when the map is back.
     const box = map.getContainer();
     const chart = `${box.className}|${getComputedStyle(box).visibility}|${dpr()}`;
-    const out = new Map<Entry, Look>();
+    const out = new Map<Entry, Sprite>();
     const until = performance.now() + budget;
     behind = false;
     for (const entry of entries.values()) {
       if (live.includes(entry)) continue;
-      const near =
-        entry.x > -w && entry.x < 2 * w && entry.y > -h && entry.y < 2 * h;
-      const sig = `${chart}|${entry.rev}|${near}`;
+      const sig = `${chart}|${entry.rev}`;
       let look = entry.looks.get(sig);
       if (!look && performance.now() > until) {
         // Out of time in this frame: it stays a button until the next.
@@ -580,7 +566,6 @@ export function createLights(
           entry.el,
           { x: r.left + r.width / 2, y: r.top + r.height / 2 },
           dpr(),
-          near,
         );
         // The last few only: the pictures of a look long gone are let go.
         if (entry.looks.size >= 3)
@@ -594,8 +579,7 @@ export function createLights(
   /**
    * What the canvas draws, in the order the buttons stack: the dots under
    * everything, the named on top.
-   * Through a move, a few milliseconds of new pictures a frame: a zoom in to
-   * where every light's name shows makes a picture of each.
+   * Through a move, a few milliseconds of new pictures a frame.
    */
   const refresh = () => {
     const looks = capture(BUDGET_MS);
@@ -803,8 +787,7 @@ export function createLights(
     el.className = "spot-marker lt pending";
     el.dataset.spotId = spot.id;
     el.tabIndex = -1;
-    el.innerHTML = `${LIGHT_SVG}${PILL_HTML}<span class="lt-lab" aria-hidden="true"><b></b><i></i></span>`;
-    el.querySelector(".lt-lab b")!.textContent = spot.name;
+    el.innerHTML = PILL_HTML;
     const entry: Entry = {
       spot,
       el,
@@ -814,9 +797,6 @@ export function createLights(
       y: 0,
       looks: new Map(),
       rev: 0,
-      arrow: el.querySelector<SVGGElement>(".lt-wind")!,
-      figure: el.querySelector<SVGTextElement>(".lt-n")!,
-      sub: el.querySelector<HTMLElement>(".lt-lab i")!,
       pill: el.querySelector<HTMLElement>(".lt-pill")!,
       pillSays: "",
       order: null,
@@ -938,15 +918,6 @@ export function createLights(
             : []),
         ]);
         for (const name of MANAGED) el.classList.toggle(name, want.has(name));
-        entry.figure.textContent =
-          s && !s.pending && !s.dark && s.stars !== null ? String(s.stars) : "";
-        if (s && s.from !== null) {
-          entry.arrow.setAttribute(
-            "transform",
-            `rotate(${Math.round(s.from + 180)})`,
-          );
-          entry.arrow.style.display = "";
-        } else entry.arrow.style.display = "none";
         // The plain map's pill: what it says, and its place among the pills.
         const says = pillKey(s?.pill ?? null);
         if (says !== entry.pillSays) {
@@ -954,12 +925,6 @@ export function createLights(
           entry.pill.innerHTML = pillHtml(s?.pill ?? null);
         }
         entry.order = s?.order ?? null;
-        entry.sub.textContent =
-          s && !s.pending && s.compass !== null && s.windKn !== null
-            ? // The wind and the shore, not the stars: the ring's figure
-              // says those, and "0★" under a dashed "0" read as a glitch.
-              `${s.compass} ${speedShort(s.windKn, units)}${s.mark ? ` · ${s.mark === "struck" ? "offshore" : "cross-off"}` : ""}`
-            : "";
         dirty = true;
       }
       // Every time, not only when the light changes: the name also says the

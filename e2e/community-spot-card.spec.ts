@@ -209,7 +209,7 @@ test("without the forecast the card is still the name and the link", async ({
   );
   await page.goto("/community/t/t_spot/5m-or-6m");
   await expect(card(page)).toContainText("Dollymount");
-  await expect(card(page)).toContainText("Forecast on the wind map");
+  await expect(card(page)).toContainText("See its forecast");
   await expect(windNow(page)).toHaveCount(0);
 });
 
@@ -285,7 +285,7 @@ test("the reading keeps up with the clock on a thread left open, and stands down
 
   // Two hours past the run's last hour there is no "now" to give.
   await page.clock.fastForward("02:00:00");
-  await expect(card(page)).toContainText("Forecast on the wind map");
+  await expect(card(page)).toContainText("See its forecast");
   await expect(windNow(page)).toHaveCount(0);
 });
 

@@ -2,7 +2,6 @@
 // and the other sections never ask for MapLibre's CSS or the chart's.
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./map.css";
-import "./scrub.css";
 import {
   lazy,
   memo,
@@ -445,7 +444,10 @@ export default function App() {
     const query = new URLSearchParams(window.location.search);
     const spot = query.get("spot");
     if (spot && window.location.pathname === "/")
-      window.location.replace(spotHref(spot, query.get("at") ?? undefined));
+      window.location.replace(
+        // A notification's link has its hour as `t` (alerts/api/evaluate.ts).
+        spotHref(spot, query.get("at") ?? query.get("t") ?? undefined),
+      );
   }, []);
   /** Room for the chart beside the list. */
   const split = useMedia(SPLIT);
@@ -3378,7 +3380,6 @@ export default function App() {
             rider={rider}
             starsFrom={starsFromAt(rider.starsFrom)}
             blendModels={prefs.blendModels}
-            spotId={null}
             foil={{
               on: layers.foil,
               far: foilFar,

@@ -12,12 +12,9 @@ import {
   asksSettings,
   cameFromFinder,
   siteSections,
-  chartAddress,
-  isChartAddress,
   isOldFinderPath,
   isSpotPath,
   isStarsPath,
-  mapSpotHref,
   pointFromId,
   pointHref,
   pointId,
@@ -251,26 +248,6 @@ describe("the menu's navigation", () => {
     expect(asksChart(at("/spots?map"))).toBe(false);
   });
 
-  it("knows the full chart's addresses: its word, or a spot", () => {
-    const at = (href: string) => new URL(href, "https://wingfoil.ie");
-    expect(isChartAddress(at("/?map"))).toBe(true);
-    expect(isChartAddress(at("/?spot=keel"))).toBe(true);
-    expect(isChartAddress(at("/"))).toBe(false);
-    expect(isChartAddress(at("/?settings"))).toBe(false);
-    expect(isChartAddress(at("/spot/keel"))).toBe(false);
-  });
-
-  it("writes the full chart's address with a spot, or with its word for none", () => {
-    expect(chartAddress("https://wingfoil.ie/?map", "keel")).toBe(
-      "/?spot=keel",
-    );
-    expect(chartAddress("https://wingfoil.ie/?spot=keel", null)).toBe("/?map");
-    expect(chartAddress("https://wingfoil.ie/?chart", null)).toBe("/?map");
-    expect(chartAddress("https://wingfoil.ie/?map&x=1#k", null)).toBe(
-      "/?map&x=1#k",
-    );
-  });
-
   it("asks the map for Settings with the word, and only on the chart's address", () => {
     const at = (href: string) => new URL(href, "https://wingfoil.ie");
     expect(SETTINGS_HREF).toBe("/?settings");
@@ -389,13 +366,6 @@ describe("pointFromId", () => {
   });
 });
 
-describe("mapSpotHref", () => {
-  it("opens the map on a place", () => {
-    expect(mapSpotHref("keel")).toBe("/?spot=keel");
-    expect(mapSpotHref("a b")).toBe("/?spot=a%20b");
-  });
-});
-
 describe("siteSections", () => {
   it("leaves out the sections that are switched off, and never the map or /ai", () => {
     const ids = (market: boolean, community: boolean) =>
@@ -505,9 +475,6 @@ describe("cameFromFinder", () => {
   });
   it("is not the full chart, another page, another site or no page", () => {
     expect(cameFromFinder("https://wingfoil.ie/?map", origin)).toBe(false);
-    expect(cameFromFinder("https://wingfoil.ie/?spot=keel", origin)).toBe(
-      false,
-    );
     expect(cameFromFinder("https://wingfoil.ie/spot/keel", origin)).toBe(false);
     expect(cameFromFinder("https://example.com/", origin)).toBe(false);
     expect(cameFromFinder("", origin)).toBe(false);

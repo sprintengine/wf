@@ -4,32 +4,19 @@ import {
   bezelTicks,
   dialDrawing,
   footBox,
-  isFocusStyle,
   loupeRose,
   metresPerPixel,
   LOUPE_BAND,
   polar,
   roseDrawing,
-  roseFitRadius,
-  roseRadius,
   roseScale,
   sectorPath,
-  washHoles,
-  zoomFor,
   ROSE_MIN_PX,
 } from "./focus";
 import { rideRose } from "./rideWedge";
 import { DEFAULT_RIDER } from "./stars";
 
 describe("the mark round the chosen spot", () => {
-  it("knows its two styles and nothing else: the range ring is gone", () => {
-    expect(isFocusStyle("loupe")).toBe(true);
-    expect(isFocusStyle("ring")).toBe(false);
-    expect(isFocusStyle("off")).toBe(true);
-    expect(isFocusStyle("spotlight")).toBe(false);
-    expect(isFocusStyle(null)).toBe(false);
-  });
-
   it("measures the ground under a pixel as MapLibre draws it", () => {
     // Portrane, at the zoom a chosen spot is flown to: about 34 m a pixel.
     expect(metresPerPixel(10.4, 53.49)).toBeCloseTo(34.4, 0);
@@ -56,25 +43,6 @@ describe("the mark round the chosen spot", () => {
       });
   });
 
-  it("draws the rose to scale, and holds it at its smallest zoomed far out", () => {
-    // A kilometre at 5 m a pixel: 200 px, to scale, and twice that one zoom in.
-    expect(roseRadius(1000, 5)).toEqual({ r: 200, toScale: true });
-    expect(roseRadius(1000, 2.5).r).toBe(400);
-    // At 34 m a pixel a kilometre is 29 px: drawn at the floor, not to scale.
-    expect(roseRadius(1000, 34.4)).toEqual({ r: ROSE_MIN_PX, toScale: false });
-  });
-
-  it("flies a chosen spot in close enough for the rose to fill the clear map", () => {
-    // A desktop's clear map: the rose at 200 px; a phone's, a little under half its width.
-    expect(roseFitRadius(1340, 700)).toBe(200);
-    expect(roseFitRadius(358, 480)).toBe(148);
-    expect(roseFitRadius(100, 100)).toBe(ROSE_MIN_PX + 20);
-    // Half a nautical mile in 148 px at Dollymount (53.36° N): about zoom 12.9.
-    const z = zoomFor(926, 148, 53.36);
-    expect(z).toBeCloseTo(12.87, 1);
-    expect(926 / metresPerPixel(z, 53.36)).toBeCloseTo(148);
-  });
-
   it("rules the bezel every 5°, longer every 30°, with north left for its letter", () => {
     const ticks = bezelTicks(100);
     expect(ticks).toHaveLength(71);
@@ -85,14 +53,6 @@ describe("the mark round the chosen spot", () => {
     expect(east.x1).toBeCloseTo(101.5);
     expect(east.x2).toBeCloseTo(108);
     expect(east.y2).toBeCloseTo(0);
-  });
-
-  it("washes lightly beyond the loupe, and not at all without it", () => {
-    expect(washHoles("loupe", 200)).toEqual({
-      holes: [206.5],
-      opacity: [0.18],
-    });
-    expect(washHoles("off", 100)).toEqual({ holes: [], opacity: [] });
   });
 });
 

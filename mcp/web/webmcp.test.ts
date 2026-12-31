@@ -106,14 +106,12 @@ describe("WebMCP", () => {
     expect((await page().call("my_spots")).viewing).toBeNull();
   });
 
-  it("opens a spot's page or the map on it, and asks when unsure", async () => {
+  it("opens a spot's page, and asks when unsure", async () => {
     const { call, navigate } = page();
     expect(await call("open_spot", { spot: "Brandon Bay" })).toMatchObject({
       opened: "/spot/brandon",
     });
     expect(navigate).toHaveBeenLastCalledWith("/spot/brandon");
-    await call("open_spot", { spot: "dollymount", view: "map" });
-    expect(navigate).toHaveBeenLastCalledWith("/?spot=dollymount");
     navigate.mockClear();
     expect((await call("open_spot", { spot: "beach" })).error).toMatch(
       /Ask which/,

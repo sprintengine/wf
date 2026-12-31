@@ -119,37 +119,6 @@
 .map-canvas .maplibregl-marker {
   z-index: 3;
 }
-/* Round the chosen spot, as the rider chooses in the layers: a glass laid
-   on the chart at true scale, or a range ring. Over the wind, under the
-   lights, so a light by the rim is never covered (force5/src/WindMap.tsx). */
-.map-focus {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 2;
-}
-.map-sheet {
-  position: absolute;
-  left: 0;
-  top: 0;
-  transform-origin: 0 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-/* The loupe's foot box, on a sheet only as big as what is drawn on it. */
-.map-sheet.is-foot {
-  width: 1px;
-  height: 1px;
-}
-/* Each sheet is moved over the spot as a layer of its own: a pan paints
-   nothing again, and nor does the foot box held in view. */
-.map-canvas.is-focus .map-sheet {
-  will-change: transform;
-}
-.map-focus > div {
-  animation: chart-fade 400ms ease both;
-}
 /* The chart's own background did not load: the kit's notice, floating over
    what is left of the map. */
 .map-error {
@@ -268,9 +237,6 @@
   opacity: 0;
   pointer-events: none;
 }
-.map-lights.is-moving .lt:not(.lt-live) svg {
-  transition: none;
-}
 .lt {
   width: 20px;
   height: 20px;
@@ -280,7 +246,7 @@
   background: none;
   cursor: pointer;
 }
-/* The reach of a light's button, beyond its ring: a tap just off the ring
+/* The reach of a light's button, beyond its dot: a tap just off the dot
    still chooses the spot, and where two reaches overlap the nearest light
    is chosen (force5/src/lights.ts). 44 px across under a finger, as Apple's
    and Google's guides ask; a little less under a mouse. */
@@ -300,318 +266,9 @@
     height: 44px;
   }
 }
-.lt svg {
-  position: absolute;
-  left: -20px;
-  top: -20px;
-  width: 60px;
-  height: 60px;
-  pointer-events: none;
-  overflow: visible;
-  transition:
-    opacity 0.45s,
-    transform 0.2s;
-}
-.lt-arrow {
-  fill: none;
-  stroke: var(--color-ink);
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-/* The wedge: the headings the rider can hold out to sea (force5/src/
-   lights.ts). Its own stroke in its own colour rounds the corners. The box
-   it sits in is the button's, so it scales from the ring's centre; the pulse
-   is on that box, the compositor's to run, and the svg inside keeps the
-   light's own zoom, hover and focus rules. */
-.lt-pulse {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  color: var(--color-ink);
-  opacity: var(--wedge-op, 0.5);
-}
-.lt-wedge path {
-  fill: currentColor;
-  stroke: currentColor;
-  stroke-width: 2.4;
-  stroke-linejoin: round;
-}
-.lt.s0 .lt-pulse,
-.lt.s1 .lt-pulse {
-  --wedge-op: 0.2;
-}
-.lt.s2 .lt-pulse {
-  --wedge-op: 0.35;
-}
-.lt.s3 .lt-pulse,
-.lt.s4 .lt-pulse {
-  --wedge-op: 0.55;
-}
-.lt.s5 .lt-pulse {
-  --wedge-op: 0.6;
-  color: var(--color-chart-magenta);
-}
-.lt.xoff .lt-pulse,
-.lt.off .lt-pulse {
-  --wedge-op: 0.6;
-  color: var(--color-pen);
-}
-/* Past the rider's range: an outline, still. */
-.lt-key-wedge {
-  fill: var(--color-ink);
-  stroke: var(--color-ink);
-  stroke-width: 2;
-  stroke-linejoin: round;
-  opacity: 0.45;
-}
-.lt.w-over .lt-wedge path {
-  fill: none;
-  stroke-width: 1.1;
-  stroke-dasharray: 2.2 1.6;
-}
-/* Grow and flash: quicker, wider and deeper the more stars; still at 0–1. */
-.lt.s2 .lt-pulse {
-  --wedge-amp: 1.08;
-  --wedge-lo: 0.55;
-  animation: lt-pulse 3s ease-in-out infinite;
-}
-.lt.s3 .lt-pulse {
-  --wedge-amp: 1.12;
-  --wedge-lo: 0.45;
-  animation: lt-pulse 2.3s ease-in-out infinite;
-}
-.lt.s4 .lt-pulse {
-  --wedge-amp: 1.16;
-  --wedge-lo: 0.35;
-  animation: lt-pulse 1.7s ease-in-out infinite;
-}
-.lt.s5 .lt-pulse {
-  --wedge-amp: 1.2;
-  --wedge-lo: 0.25;
-  animation: lt-pulse 1.2s ease-in-out infinite;
-}
-.lt.w-over .lt-pulse,
-.map-canvas.is-focus .lt:not(.sel) .lt-pulse {
-  animation: none;
-}
-@keyframes lt-pulse {
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: var(--wedge-op);
-  }
-  50% {
-    transform: scale(var(--wedge-amp));
-    opacity: calc(var(--wedge-op) * var(--wedge-lo));
-  }
-}
-.lt-ring {
-  fill: var(--color-ground);
-  stroke: var(--color-ink);
-  stroke-width: 1.1;
-}
-.lt-n {
-  font: 600 var(--text-caption) var(--font-mono);
-  fill: var(--color-ink);
-}
-.lt-strike {
-  display: none;
-  stroke: var(--color-pen);
-  stroke-width: 1.6;
-  stroke-linecap: round;
-}
-.lt.s0 .lt-ring,
-.lt-key.s0 .lt-ring,
-.lt.pending .lt-ring {
-  stroke: color-mix(in srgb, var(--color-ink) 50%, transparent);
-  stroke-dasharray: 2 1.6;
-}
-.lt.pending .lt-ring {
-  stroke-dasharray: 1 2;
-}
-.lt.s0 .lt-n,
-.lt-key.s0 .lt-n {
-  fill: color-mix(in srgb, var(--color-ink) 50%, transparent);
-  font-weight: 500;
-}
-/* One to five stars: the ring filled in the stars' own pink to purple
-   (--color-stars-1…5, as the cards' lines and the dock's stars), the figure
-   in ink on the two pinks and in paper on the three purples (the owner's
-   ruling of 2026-10-28, where it was a plain ring, then ink, then magenta). */
-.lt.s1 .lt-ring,
-.lt-key.s1 .lt-ring {
-  fill: var(--color-stars-1);
-  stroke: var(--color-stars-2);
-}
-.lt.s2 .lt-ring,
-.lt-key.s2 .lt-ring {
-  fill: var(--color-stars-2);
-  stroke: var(--color-stars-3);
-}
-.lt.s3 .lt-ring,
-.lt-key.s3 .lt-ring {
-  fill: var(--color-stars-3);
-  stroke: var(--color-stars-4);
-}
-.lt.s4 .lt-ring,
-.lt-key.s4 .lt-ring {
-  fill: var(--color-stars-4);
-  stroke: var(--color-stars-5);
-}
-.lt.s5 .lt-ring,
-.lt-key.s5 .lt-ring {
-  fill: var(--color-stars-5);
-  stroke: var(--color-ink);
-}
-.lt.s3 .lt-n,
-.lt.s4 .lt-n,
-.lt.s5 .lt-n,
-.lt-key.s3 .lt-n,
-.lt-key.s4 .lt-n,
-.lt-key.s5 .lt-n {
-  fill: var(--color-ground);
-}
-/* A dark hour is not rated, but the spot is still there: a solid grey disc
-   with a firm rim. At 12% and 35% ink, scaled down at the home view, every
-   light vanished into the coastline from sunset to sunrise (#131). */
-.lt.dark .lt-ring {
-  fill: color-mix(in srgb, var(--color-ink) 22%, var(--color-ground));
-  stroke: color-mix(in srgb, var(--color-ink) 75%, transparent);
-}
-.lt.dark .lt-arrow {
-  stroke: color-mix(in srgb, var(--color-ink) 65%, transparent);
-}
-.lt.pending .lt-arrow {
-  stroke: color-mix(in srgb, var(--color-ink) 35%, transparent);
-}
-.lt.off .lt-ring,
-.lt-key.off .lt-ring {
-  fill: var(--color-ground);
-  stroke: var(--color-pen);
-  stroke-dasharray: none;
-}
-.lt.off .lt-n,
-.lt-key.off .lt-n {
-  fill: var(--color-pen);
-}
-.lt.off .lt-strike,
-.lt-key.off .lt-strike {
-  display: block;
-}
-.lt.off .lt-arrow,
-.lt.xoff .lt-arrow,
-.lt-key.xoff .lt-arrow {
-  stroke: var(--color-pen);
-}
-/* ---------- the full chart: a rated ring per spot ---------- */
-/* On the full chart (the map's box without `is-plain`) every spot is its
-   ring, filled in its stars' colour with the stars as its figure and the
-   wind's arrow beside it (above), so the whole coast reads at a glance. No
-   spot's name stands on the chart: under the mouse or the keys a ring grows
-   and says its name on an ink label beside it. */
-.lt-lab {
-  position: absolute;
-  left: 26px;
-  top: -10px;
-  display: none;
-  padding: 4px 9px 5px;
-  border-radius: var(--radius-control);
-  background: var(--color-ink);
-  color: var(--color-ink-inverse);
-  white-space: nowrap;
-  pointer-events: none;
-  line-height: 1.05;
-  text-align: left;
-  box-shadow: var(--shadow-sheet);
-}
-.lt-lab b {
-  display: block;
-  font: 600 var(--text-label) / 1.15 var(--font-body);
-}
-.lt-lab i {
-  font: 500 var(--text-caption) var(--font-body);
-  font-style: normal;
-  color: var(--color-ink-inverse);
-}
-.map-canvas .lt:focus-visible .lt-lab {
-  display: block;
-}
-.lt:focus-visible svg {
-  transform: scale(1.18);
-}
 .lt:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 6px;
-}
-@media (hover: hover) and (pointer: fine) {
-  .lt:hover svg {
-    transform: scale(1.18);
-  }
-  /* Not the open spot's: its card beside it says its name. */
-  .map-canvas .lt:not(.sel):hover .lt-lab {
-    display: block;
-  }
-  .map-canvas:not(.is-plain) .lt:hover {
-    z-index: 6;
-  }
-}
-/* A dot: a ring that would stand on a better one (force5/src/lights.ts
-   `thinRings`). It keeps its colour, red where it is offshore. On the keys it
-   is the full ring again; under a mouse it grows and says its name. */
-.map-canvas .lt.lt-thin:not(.sel, :focus-visible) svg {
-  transform: scale(0.42);
-}
-.map-canvas
-  .lt.lt-thin:not(.sel, :focus-visible)
-  :is(.lt-n, .lt-strike, .lt-wind) {
-  display: none;
-}
-.map-canvas
-  .lt.lt-thin:is(.s0, .pending, .dark):not(.sel, :focus-visible)
-  .lt-ring {
-  fill: color-mix(in srgb, var(--color-ink) 58%, var(--color-ground));
-  stroke: none;
-}
-.map-canvas .lt.lt-thin.off:not(.sel, :focus-visible) .lt-ring {
-  fill: var(--color-pen);
-  stroke: none;
-}
-/* A dot stands under the rings beside it, never on one, but under the mouse
-   or the keys, where its name is over them. */
-.map-canvas .lt.lt-thin:not(.sel, :focus-visible) {
-  z-index: 2;
-}
-@media (hover: hover) and (pointer: fine) {
-  .map-canvas .lt.lt-thin:not(.sel, :focus-visible):hover svg {
-    transform: scale(0.72);
-  }
-  .map-canvas .lt.lt-thin:not(.sel, :focus-visible):hover {
-    z-index: 6;
-  }
-}
-/* From far out the counties' labels stand for the spots (below): only the
-   open spot keeps its ring. */
-.map-canvas.z-lo.has-counties .lt:not(.sel),
-.map-canvas.z-lo.has-counties .lights-canvas {
-  visibility: hidden;
-}
-/* The ring the keys are on, over its neighbours and named on its label:
-   walking the rings with the arrows, the name says where the keys are. */
-.map-canvas:not(.is-plain) .lt:focus-visible {
-  z-index: 6;
-}
-/* Over their neighbours: the favourites, and the open spot highest. */
-.map-canvas:not(.is-plain) .lt.named {
-  z-index: 4;
-}
-.map-canvas:not(.is-plain) .lt.sel {
-  z-index: 5;
-}
-/* The open spot's ring, much the largest where it stands: the spot whose
-   forecast the scrub bar shows is plain at a glance among its neighbours. */
-.map-canvas.is-focus .lt.sel svg {
-  transform: scale(1.6);
 }
 
 /* ---------- the finder's map: pills and beads ---------- */
@@ -635,11 +292,6 @@
   width: auto;
   height: auto;
   border-radius: var(--radius-pill);
-}
-.map-canvas.is-plain .lt > svg,
-.map-canvas.is-plain .lt .lt-pulse,
-.map-canvas.is-plain .lt .lt-lab {
-  display: none !important;
 }
 /* A pill: neutral, dark with light words in either theme, whatever the map
    shows (force5/src/pillContent.ts). Laid out even while hidden, so its size
@@ -797,31 +449,26 @@
    deeper, its words in ink on the two pinks and in paper on the three
    purples, as the rings' figures are. With no stars, after dark, or saying
    the sea, it stays neutral. Under the pointer it still turns light. */
-.county.s1,
 .map-canvas.is-plain .lt.lt-tint.s1 {
   --tint: var(--color-stars-1);
   --tint-edge: var(--color-stars-2);
   --tint-ink: var(--color-ink);
 }
-.county.s2,
 .map-canvas.is-plain .lt.lt-tint.s2 {
   --tint: var(--color-stars-2);
   --tint-edge: var(--color-stars-3);
   --tint-ink: var(--color-ink);
 }
-.county.s3,
 .map-canvas.is-plain .lt.lt-tint.s3 {
   --tint: var(--color-stars-3);
   --tint-edge: var(--color-stars-4);
   --tint-ink: var(--color-ground);
 }
-.county.s4,
 .map-canvas.is-plain .lt.lt-tint.s4 {
   --tint: var(--color-stars-4);
   --tint-edge: var(--color-stars-5);
   --tint-ink: var(--color-ground);
 }
-.county.s5,
 .map-canvas.is-plain .lt.lt-tint.s5 {
   --tint: var(--color-stars-5);
   --tint-edge: var(--color-ink);
@@ -989,99 +636,6 @@
 }
 .map-canvas.is-plain .lt.lt-under::before {
   display: none;
-}
-
-/* ---------- the counties, from far out ---------- */
-/* One label a county (force5/src/countyLabels.ts): the most stars any of its
-   spots has, its name, and the wind across them. Larger than the finder's pill,
-   with a second line. Closer in the spots' own rings stand in its place. */
-.county {
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  box-sizing: border-box;
-  height: 42px;
-  padding: 0 12px 0 5px;
-  border: 1px solid var(--map-pill-edge);
-  border-radius: var(--radius-pill);
-  background: var(--map-pill);
-  color: var(--map-pill-ink);
-  font: 600 var(--text-body) / 1.15 var(--font-body);
-  text-align: left;
-  white-space: nowrap;
-  box-shadow: var(--shadow-marker);
-  cursor: pointer;
-}
-.map-canvas:not(.z-lo) .county,
-.county.is-out {
-  display: none;
-}
-.county-stars {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: var(--tint, var(--map-pill-none));
-  color: var(--tint-ink, var(--map-pill-ink));
-  font-size: var(--text-prose);
-  font-weight: 700;
-}
-.county-moon {
-  width: 15px;
-  height: 15px;
-  fill: currentColor;
-}
-.county-words {
-  display: grid;
-}
-.county-name {
-  font-weight: 600;
-}
-.county-wind {
-  color: var(--map-pill-ink-2);
-  font-size: var(--text-caption);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-}
-.county .map-arrow,
-.map-canvas.z-lo .county .map-arrow {
-  width: 14px;
-  height: 14px;
-}
-/* No room beside its coast for the words: its stars alone. */
-.county.is-small {
-  height: 34px;
-  padding: 0;
-  border: 0;
-}
-.county.is-small :is(.county-words, .map-arrow) {
-  display: none;
-}
-@media (pointer: coarse) {
-  .county.is-small::before {
-    content: "";
-    position: absolute;
-    inset: -5px;
-  }
-}
-@media (hover: hover) and (pointer: fine) {
-  .county:hover {
-    z-index: 6;
-    background: var(--map-pill-lit);
-    color: var(--map-pill-lit-ink);
-  }
-  .county:hover .county-wind {
-    color: var(--map-pill-lit-ink-2);
-  }
-}
-.county:focus-visible {
-  z-index: 6;
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
 }
 
 /* ---------- the Measured wind layer ---------- */
@@ -1266,17 +820,6 @@
 .map-card-when.is-stale {
   color: var(--color-ink-muted);
 }
-/* On a card a finger has pinned: the way to the spot's page, the one part of
-   the card that takes a press. */
-.map-card-link {
-  display: block;
-  margin-top: 8px;
-  padding: 4px 0;
-  font-weight: 600;
-  color: var(--color-ink);
-  text-decoration: underline;
-  pointer-events: auto;
-}
 .map-card-credit {
   margin-top: 6px;
   padding-top: 6px;
@@ -1323,21 +866,10 @@
     animation: none;
   }
 }
-/* Gust pointing at a few places: a ring that breathes for a moment. */
-.lt.gust-highlight svg {
+
+/* Gust pointing at a few places, for a moment. */
+.map-canvas.is-plain .lt.gust-highlight :is(.lt-pill, .lt-bead-dot) {
   filter: drop-shadow(0 0 4px var(--color-chart-magenta));
-  transform: scale(1.25);
-}
-@media (prefers-reduced-motion: reduce) {
-  .lt svg {
-    transition: none;
-  }
-  .lt .lt-pulse {
-    animation: none;
-  }
-  .map-focus > div {
-    animation: none;
-  }
 }
 
 /* ---------- a whole-screen map's floating buttons ---------- */
@@ -1461,10 +993,6 @@
   stroke: none;
   font: italic 500 var(--text-caption) var(--font-body);
 }
-.g-chart .g-fig-lg {
-  font-size: var(--text-label);
-  font-weight: 600;
-}
 
 /* The wind scale, in the key and the layers. */
 .knot-scale {
@@ -1539,7 +1067,7 @@
   --gust-panel-top: 82px;
   --gust-sheet-height: calc(100dvh - 206px);
 }
-/* What an "i" opens (src/InfoPop.tsx), and the map's information
+/* The map's information
    (src/MapInfo.tsx): the kit's dialog, with the chart's small print in it. */
 /* Where our data comes from: what it is, and whose, a row each. */
 .src-list {
@@ -1576,13 +1104,6 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
-.info-pop a {
-  color: inherit;
-}
-.ip-fig {
-  font: 500 var(--text-label) var(--font-mono);
-  color: var(--color-ink);
-}
 .ip-small {
   font-size: var(--text-body);
   color: var(--color-ink-muted);
@@ -1595,9 +1116,6 @@
 }
 .g-arrow path {
   stroke: var(--color-ink);
-}
-.from-cell.is-off .g-arrow path {
-  stroke: var(--color-pen);
 }
 
 /* ---------- status, and the small print ---------- */
@@ -2092,25 +1610,11 @@ p.map-legend {
   }
   .chart-time .is-slim::before {
     inset: 0;
-    border-radius: 18px;
+    border-radius: var(--radius-dialog);
   }
   .chart-time .is-slim.is-open::before {
     top: -22px;
   }
-}
-
-.fatal-error {
-  position: fixed;
-  left: 50%;
-  top: 40%;
-  transform: translate(-50%, -50%);
-  max-width: 360px;
-  padding: 20px 24px;
-  text-align: center;
-}
-.fatal-error h1 {
-  margin: 0 0 8px;
-  font: 600 var(--text-lead) / 1.2 var(--font-body);
 }
 
 /* ---------- a phone: the boxes close in ---------- */

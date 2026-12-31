@@ -26,8 +26,7 @@ import {
   isSpotPath,
   isSwitchedOffPath,
   isTrackPath,
-  opensFullChart,
-  PHONE_WIDTH,
+  asksChart,
 } from "../force5/src/siteNav";
 import { PREFS_KEY } from "../force5/src/prefs";
 import { openingPath } from "./lastView";
@@ -236,13 +235,7 @@ else {
   // The map's manifest and places, alongside its chunk rather than after it
   // (force5/src/boot.ts): the full chart's own model where the page opens on
   // the chart, ECMWF on the Spot finder.
-  startEarly(
-    mapFirstRequests(
-      openingMapModel(
-        opensFullChart(window.location, window.matchMedia(PHONE_WIDTH).matches),
-      ),
-    ),
-  );
+  startEarly(mapFirstRequests(openingMapModel(asksChart(window.location))));
   // The AI page, /stars and the spot pages open over it from its links, and
   // the way back is the map as it was (src/PagesOverMap.tsx).
   void loadMap().then(({ default: App }) =>

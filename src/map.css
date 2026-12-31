@@ -1381,8 +1381,6 @@
   box-shadow:
     var(--shadow-float),
     inset 0 0 0 1px var(--color-line);
-  backdrop-filter: blur(14px) saturate(1.4);
-  -webkit-backdrop-filter: blur(14px) saturate(1.4);
 }
 .chart-tools [data-account-face] > span {
   box-shadow: var(--shadow-float);

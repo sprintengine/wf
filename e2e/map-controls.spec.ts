@@ -36,7 +36,7 @@ test("the chart's controls: Layers, the search and the menu at the top right, th
   // Three round buttons: Layers, the search and the menu. What riders
   // put on the map is the finder's alone.
   await expect(tools.getByRole("button")).toHaveCount(3);
-  for (const name of ["Search spots", "On the map", "Site menu"])
+  for (const name of ["On the map", "Search spots", "Site menu"])
     await expect(
       tools.getByRole("button", { name, exact: true }),
     ).toBeVisible();

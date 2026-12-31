@@ -7,7 +7,6 @@ import {
   Heart,
   Camera,
   Image as ImageIcon,
-  LogIn,
   PlusCircle,
   RotateCw,
   Tag as TagIcon,
@@ -165,7 +164,7 @@ export function MarketHeader({ accentSell = false }: { accentSell?: boolean }) {
             <PlusCircle size={18} strokeWidth={1.75} aria-hidden="true" />
             <span>Sell</span>
           </Link>
-          {auth.signedIn ? (
+          {auth.signedIn && (
             <Link
               className={buttonStyles({ variant: "quiet" })}
               to={paths.me()}
@@ -176,21 +175,6 @@ export function MarketHeader({ accentSell = false }: { accentSell?: boolean }) {
                 Your ads
               </span>
             </Link>
-          ) : (
-            <Button
-              variant="quiet"
-              aria-label="Sign in"
-              onClick={auth.signIn}
-              disabled={auth.provider === "none" || !auth.loaded}
-              title={
-                auth.provider === "none"
-                  ? "Sign-in is not available on this version of the site"
-                  : undefined
-              }
-            >
-              <LogIn size={18} strokeWidth={1.75} aria-hidden="true" />
-              <span className={styles.label()}>Sign in</span>
-            </Button>
           )}
         </nav>
       }

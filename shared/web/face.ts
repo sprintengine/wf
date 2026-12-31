@@ -69,5 +69,5 @@ export function useFace(): Face | null {
     () => null,
   );
   if (auth?.loaded) return auth.signedIn ? (kept ?? NOBODY) : null;
-  return signedInHint() ? kept : null;
+  return signedInHint() ? (kept ?? NOBODY) : null;
 }

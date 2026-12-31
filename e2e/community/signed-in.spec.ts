@@ -3,14 +3,14 @@ import { AOIFE } from "./people";
 import { expect, test } from "./fixtures";
 
 /**
- * Who is signed in shows on every page, beside the menu button, and is the way
+ * Who is signed in shows on every page but the chart, beside the menu button, and is the way
  * to their account (ui/AccountFace.tsx).
  */
 const SLOW = { timeout: 30000 };
 const face = (page: Page) =>
   page.getByRole("link", { name: `Your account, ${AOIFE}` });
 
-test("a member's face is on every page, over a map too, and goes to their account", async ({
+test("who is signed in is on every page, over the finder's map too, and so is the way in", async ({
   as,
   page,
 }) => {
@@ -22,7 +22,6 @@ test("a member's face is on every page, over a map too, and goes to their accoun
   for (const width of [1440, 390])
     for (const path of [
       "/",
-      "/?map",
       "/spot/brandon",
       "/stars",
       "/ai",
@@ -50,10 +49,35 @@ test("a member's face is on every page, over a map too, and goes to their accoun
   await expect(aoife).toHaveURL(new RegExp(`/community/u/${AOIFE}$`), SLOW);
   await expect(aoife.getByRole("button", { name: "Sign out" })).toBeVisible();
 
-  // Nobody's is on a reader's who is signed out.
+  // A reader who is signed out has the way in at the same place.
+  for (const path of ["/", "/spot/brandon", "/community", "/stars"]) {
+    await page.setViewportSize({ width: 360, height: 640 });
+    await page.goto(path);
+    await expect(
+      page.getByRole("button", { name: "Sign in", exact: true }),
+      path,
+    ).toBeVisible(SLOW);
+    await expect(page.locator("[data-account-face]")).toHaveCount(0);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      ),
+      path,
+    ).toBeLessThanOrEqual(0);
+  }
+  // Pressed, it loads the sign-in, which finds who they are.
   await page.goto("/spot/brandon");
-  await expect(page.getByRole("button", { name: "Site menu" })).toBeVisible();
-  await expect(page.locator("[data-account-face]")).toHaveCount(0);
+  await page.evaluate(
+    (name) => localStorage.setItem("wingfoil:dev-user", name),
+    AOIFE,
+  );
+  await page.getByRole("button", { name: "Site menu" }).click();
+  await page
+    .getByRole("dialog", { name: "Site menu" })
+    .getByRole("button", { name: "Sign in" })
+    .click();
+  await expect(page.getByRole("dialog", { name: "Site menu" })).toHaveCount(0);
+  await expect(face(page)).toBeVisible(SLOW);
 });
 
 test("the map's buttons are where the list's are, and a spot's card covers none", async ({

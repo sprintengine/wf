@@ -2,7 +2,7 @@
  * The community's header: the site's one top bar (ui/TopBar.tsx), with what
  * a member does from any page in it: start a thread, read the bell. Which section this is, the page's own heading says.
  */
-import { LogIn, PlusCircle } from "lucide-react";
+import { PlusCircle } from "lucide-react";
 import { SiteMenu } from "../../force5/src/SiteMenu";
 import { CHART_HREF, spotHref } from "../../force5/src/siteNav";
 import { useSiteAuth } from "../../shared/web/auth";
@@ -16,8 +16,6 @@ export const headerStyles = tv({
     actions: "flex items-center gap-2 max-wide:gap-1",
     // On a phone the way to start a thread is the page's own, not the bar's.
     newThread: "max-rail:hidden",
-    // The word beside the icon, where the row is wide enough to hold it.
-    label: "hidden wide:inline",
   },
 });
 
@@ -57,38 +55,21 @@ export function Header({
       view={{ to: "chart", href: CHART_HREF }}
       menu={<SiteMenu current="community" />}
       actions={
-        <nav className={styles.actions()} aria-label="Community">
-          {auth.signedIn ? (
-            <>
-              {newThread && (
-                <Button
-                  {...routed(newThread)}
-                  variant={accentNew ? "primary" : "outline"}
-                  className={styles.newThread()}
-                >
-                  <PlusCircle size={18} strokeWidth={1.75} aria-hidden="true" />
-                  <span>New thread</span>
-                </Button>
-              )}
-              <Bell unread={unread} onUnread={onUnread} pathname={pathname} />
-            </>
-          ) : (
-            <Button
-              variant="quiet"
-              aria-label="Sign in"
-              onClick={auth.signIn}
-              disabled={auth.provider === "none" || !auth.loaded}
-              title={
-                auth.provider === "none"
-                  ? "Signing in is not available on this version of the site"
-                  : undefined
-              }
-            >
-              <LogIn size={18} strokeWidth={1.75} aria-hidden="true" />
-              <span className={styles.label()}>Sign in</span>
-            </Button>
-          )}
-        </nav>
+        auth.signedIn && (
+          <nav className={styles.actions()} aria-label="Community">
+            {newThread && (
+              <Button
+                {...routed(newThread)}
+                variant={accentNew ? "primary" : "outline"}
+                className={styles.newThread()}
+              >
+                <PlusCircle size={18} strokeWidth={1.75} aria-hidden="true" />
+                <span>New thread</span>
+              </Button>
+            )}
+            <Bell unread={unread} onUnread={onUnread} pathname={pathname} />
+          </nav>
+        )
       }
     />
   );

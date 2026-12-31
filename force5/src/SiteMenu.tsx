@@ -19,15 +19,14 @@
  * of the top bar on every page (ui/TopBar.tsx): a modal <dialog> over the
  * kit's backdrop, so the focus is trapped in it and the page behind is inert.
  * A quiet sheet: the wordmark, the rider's face and a close button at the
- * bar's height, the
- * site's navigation in groups that space alone keeps apart, with one line
+ * bar's height, the site's navigation in groups that space alone keeps apart, with one line
  * icon a row and no rules between them, the page you are on on a soft pill,
  * and at the foot small links to the privacy policy, the terms and support. Light, Dark or Auto is
  * the first part of Settings (src/Settings.tsx). A finger can push it back
  * off to the right.
  *
- * Beside its button, on every page, is the face of whoever is signed in
- * (ui/AccountFace.tsx), the way to their account.
+ * Beside its button, on every page but the chart, is the face of whoever is signed in
+ * (ui/AccountFace.tsx), the way to their account, or a figure that signs in.
  *
  * The navigation is one menu, in one order, wherever it is opened: the
  * forecast, what riders share, help, then your account and Settings last
@@ -44,7 +43,7 @@ import {
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
-import { AccountFace, AccountLink } from "../../ui/AccountFace";
+import { AccountFace, AccountLink, useSignIn } from "../../ui/AccountFace";
 import { useFadeOut } from "../../ui/Backdrop";
 import { Button } from "../../ui/Button";
 import { backdropPress, onBackdrop } from "../../ui/Dialog";
@@ -304,9 +303,12 @@ export function SiteMenu({
   go,
   /** Which sections are switched on: the build's, unless a test says. */
   features = FEATURES,
+  /** The account beside the button. The chart has it in the menu alone. */
+  accountBeside = true,
 }: {
   current: SitePageId | null;
   go?: Partial<Record<SiteNavId, () => void>>;
+  accountBeside?: boolean;
   features?: Pick<SiteFeatures, "market" | "community">;
 }) {
   const [open, setOpen] = useState(false);
@@ -440,10 +442,11 @@ export function SiteMenu({
   };
 
   const styles = siteMenuStyles();
+  const account = useSignIn();
 
   return (
     <div className={styles.root()}>
-      <AccountFace />
+      <AccountFace {...account} beside={accountBeside} />
       <Button
         ref={trigger}
         icon
@@ -520,7 +523,13 @@ export function SiteMenu({
               <Wordmark />
             </a>
             <div className={styles.account()}>
-              <AccountLink />
+              <AccountLink
+                // The sign-in opens on the page, which a modal drawer covers.
+                onSignIn={() => {
+                  close();
+                  account.signIn();
+                }}
+              />
               <Button
                 variant="quiet"
                 icon

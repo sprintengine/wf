@@ -467,6 +467,11 @@ export const settings: GlyphDef = [
   { cx: 15.5, cy: 12, r: 2.3, fill: "paper" },
   { cx: 10, cy: 17, r: 2.3, fill: "paper" },
 ];
+/** Your account: a head and shoulders. */
+export const account: GlyphDef = [
+  { cx: 12, cy: 8, r: 3.8 },
+  { d: "M4.6 20c.6-4 3.4-6.2 7.4-6.2s6.8 2.2 7.4 6.2" },
+];
 /** About: an "i" in a ring. */
 export const about: GlyphDef = [
   { cx: 12, cy: 12, r: 9 },

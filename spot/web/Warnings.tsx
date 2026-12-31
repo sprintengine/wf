@@ -11,11 +11,16 @@
  * when the warnings could not be checked.
  */
 import {
-  LEVEL_LABEL,
+  levelLabel,
   MET_WARNINGS_PAGE,
   validityText,
   warningKind,
 } from "../../force5/src/warnings";
+import {
+  MET_OFFICE_DISCLAIMER,
+  MET_OFFICE_WARNINGS_PAGE,
+  metOfficeCredit,
+} from "../../force5/src/ukWarnings";
 import type { WarningItem, WarningsAnswer } from "../../mcp/api/warnings";
 import { Link, Notice } from "../../ui";
 import { tv } from "../../ui/tv";
@@ -52,11 +57,12 @@ export function headlineText(
  * after it left as written.
  */
 export function warningTitle(
-  item: Pick<WarningItem, "level" | "headline">,
+  item: Pick<WarningItem, "level" | "headline"> &
+    Partial<Pick<WarningItem, "issuer">>,
 ): string {
   const rest = headlineText(item).trim();
   if (/^status\b/i.test(rest)) return rest;
-  const level = LEVEL_LABEL[item.level];
+  const level = levelLabel(item.level, item.issuer);
   if (rest.toLowerCase().startsWith(`${level.toLowerCase()} `)) return rest;
   const kind = rest.match(/^(.*?\bwarning)\b(.*)$/i);
   const words = kind
@@ -67,9 +73,10 @@ export function warningTitle(
 
 /** "Orange wind warning", "Yellow small craft warning (marine)". */
 export const warningName = (
-  item: Pick<WarningItem, "level" | "type" | "marine">,
+  item: Pick<WarningItem, "level" | "type" | "marine"> &
+    Partial<Pick<WarningItem, "issuer">>,
 ) =>
-  `${LEVEL_LABEL[item.level]} ${warningKind(item).toLowerCase()} warning${item.marine ? " (marine)" : ""}`;
+  `${levelLabel(item.level, item.issuer)} ${warningKind(item).toLowerCase()} warning${item.marine ? " (marine)" : ""}`;
 
 /**
  * When a warning applies, in Irish time, as the second line says it:
@@ -162,8 +169,28 @@ export function WarningNotices({
                       </p>
                     ))}
                   <p className={s.source()}>
-                    Issued by Met Éireann (CC BY 4.0),{" "}
-                    <Link href={MET_WARNINGS_PAGE}>met.ie</Link>
+                    {item.issuer === "met-office" ? (
+                      <>
+                        {metOfficeCredit(new Date(item.issued).getFullYear())}.
+                        Issued{" "}
+                        {
+                          validityText({
+                            onset: Date.parse(item.issued),
+                            expiry: Date.parse(item.issued),
+                          }).split(" – ")[0]
+                        }
+                        .{" "}
+                        <Link href={MET_OFFICE_WARNINGS_PAGE}>
+                          The Met Office’s warnings
+                        </Link>
+                        . {MET_OFFICE_DISCLAIMER}
+                      </>
+                    ) : (
+                      <>
+                        Issued by Met Éireann (CC BY 4.0),{" "}
+                        <Link href={MET_WARNINGS_PAGE}>met.ie</Link>
+                      </>
+                    )}
                   </p>
                 </div>
               }

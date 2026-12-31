@@ -2189,7 +2189,7 @@ export async function spotForecast(
       loadWeather(source, options.now, square),
       spotTides(source, spot.id, window),
       spotSea(source, spot.id),
-      loadWarnings(source),
+      loadWarnings(source, isBritish(spot)),
       loadWaterQuality(source),
       options.rateWaves ? isSheltered(source, spot.id) : false,
     ]);
@@ -2679,7 +2679,7 @@ export async function findSessions(
   const [wind, weather, warned, notices] = await Promise.all([
     loadWind(source, options.now, squaresFor(pool), pool.some(isBritish)),
     loadWeather(source, options.now, squaresFor(pool)),
-    loadWarnings(source),
+    loadWarnings(source, pool.some(isBritish)),
     loadWaterQuality(source),
   ]);
   const times = axis({ ...window, stepHours: 1 });

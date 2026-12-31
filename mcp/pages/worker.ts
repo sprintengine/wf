@@ -43,6 +43,11 @@ import {
   type ForecastSource,
 } from "../api/httpSource.js";
 import { createMcpRouter } from "../api/server.js";
+import {
+  UK_WARNINGS_FEED,
+  UK_WARNINGS_PATH,
+  readMetOfficeFeed,
+} from "../../force5/src/ukWarnings.js";
 import { spotIdFromPath } from "../../force5/src/siteNav.js";
 import {
   isPicturePath,
@@ -100,6 +105,35 @@ async function namedFile(request: Request, env: Env): Promise<Response> {
   return new Response(text, { status: file.status, headers });
 }
 
+/**
+ * The Met Office's warnings, read from its feed when they are asked for and
+ * kept a minute (force5/src/ukWarnings.ts says why not by an hourly job).
+ */
+async function ukWarnings(origin: string): Promise<Response> {
+  const kept = keptAnswers();
+  const key = `${origin}/${UK_WARNINGS_PATH}`;
+  const had = await kept?.match(key);
+  if (had) return had;
+  try {
+    const feed = await fetch(UK_WARNINGS_FEED, {
+      headers: { Accept: "application/rss+xml, application/xml" },
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!feed.ok) throw new Error(`The feed answered ${feed.status}`);
+    const answer = Response.json(
+      readMetOfficeFeed(await feed.text(), Date.now()),
+      { headers: { "Cache-Control": "public, max-age=60" } },
+    );
+    await kept?.put(key, answer.clone());
+    return answer;
+  } catch (error) {
+    return Response.json(
+      { error: error instanceof Error ? error.message : String(error) },
+      { status: 502, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+}
+
 const FORECAST_BASE = /<meta name="wingfoil:forecast-base" content="([^"]+)"/;
 
 /** The forecast base index.html names, or this origin's root when it names none. */
@@ -122,7 +156,10 @@ function sourceFor(origin: string, env: Env) {
     const dataBase = forecastBase(await index.text(), origin);
     const data = httpSource(dataBase);
     const site = httpSource(origin, {
-      fetch: (url, init) => env.ASSETS.fetch(url, init),
+      fetch: (url, init) =>
+        new URL(String(url)).pathname === `/${UK_WARNINGS_PATH}`
+          ? ukWarnings(origin)
+          : env.ASSETS.fetch(url, init),
     });
     return { source: deployedSource(data, site), dataBase };
   })().catch((error) => {
@@ -188,12 +225,14 @@ interface KeptAnswers {
   put(url: string, answer: Response): Promise<void>;
 }
 
+/** Cloudflare's own cache, which no other runtime has. */
+const keptAnswers = () =>
+  (globalThis as { caches?: { default?: KeptAnswers } }).caches?.default;
+
 /** The picture of a shared page, kept where it was drawn for as long as it says. */
 async function picture(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
-  // Cloudflare's own, which no other runtime has.
-  const kept = (globalThis as { caches?: { default?: KeptAnswers } }).caches
-    ?.default;
+  const kept = keptAnswers();
   const had = await kept?.match(url.href);
   if (had) return had;
   const drawn = await pictureResponse(url, await shareDeps(url.origin, env));
@@ -264,6 +303,7 @@ export default {
       url.pathname = "/api/mcp";
       return mcp.fetch(new Request(url, request));
     }
+    if (url.pathname === `/${UK_WARNINGS_PATH}`) return ukWarnings(url.origin);
     if (url.pathname.startsWith("/api/watch/"))
       return (await appFor(request, env)).fetch(request);
     if (

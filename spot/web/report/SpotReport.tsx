@@ -46,7 +46,7 @@ import {
   spotHref,
   STARS_HREF,
 } from "../../../force5/src/siteNav";
-import { LEVEL_LABEL } from "../../../force5/src/warnings";
+import { levelLabel } from "../../../force5/src/warnings";
 import type { Rider } from "../../../force5/src/stars";
 import {
   FEET_PER_METRE,
@@ -5584,7 +5584,7 @@ function StarsCell({
   const taken = standIn(row);
   const beside = besideMark(row);
   const warningWords = row.warning
-    ? warned || `${LEVEL_LABEL[row.warning.level]} warning`
+    ? warned || `${levelLabel(row.warning.level, row.warning.issuer)} warning`
     : "";
   const starWords = `${clock(row.time)}: ${
     row.rating

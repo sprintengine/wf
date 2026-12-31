@@ -127,5 +127,6 @@ jobs:
           get /riding-locations.json | jq -e '[.[] | select(.id | startswith("gb-"))] | length > 300'
           get /marine/tides.json | jq -e '.spots["gb-rhosneigr"].station != null'
           get /weather/blend.json | jq -e '.run'
+          get /api/uk-warnings | jq -e '.issuer == "met-office"'
           picture=$(get /satellite/spots-gb.json | jq -r '.base + (.spots[] | select(.id == "gb-rhosneigr") | .low)')
           get "/$picture" | file - | grep -i 'web/p'

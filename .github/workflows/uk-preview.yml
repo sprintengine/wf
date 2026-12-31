@@ -116,10 +116,10 @@ jobs:
       - name: Read it back
         run: |
           at=$(grep -Eo 'https://uk\.[^ ]+\.pages\.dev' deploy.txt | head -1)
-          get() { curl -sSf --retry 6 --retry-all-errors --retry-delay 10 "$at$1"; }
+          get() { curl -sSf --retry 6 --retry-all-errors --retry-delay 10 "$at$1" "${@:2}"; }
           get / | grep -o '<title>[^<]*wingfoiler.co.uk[^<]*</title>'
           get /spot/gb-rhosneigr | grep -o '<title>Rhosneigr[^<]*wingfoiler.co.uk[^<]*</title>'
-          get /spot/gb-rhosneigr | grep -o '<meta name="robots"[^>]*noindex[^>]*>'
+          get /spot/gb-rhosneigr -o /dev/null -D - | grep -i '^x-robots-tag: noindex'
           get /riding-locations.json | jq -e '[.[] | select(.id | startswith("gb-"))] | length > 300'
           get /marine/tides.json | jq -e '.spots["gb-rhosneigr"].station != null'
           get /weather/blend.json | jq -e '.run'

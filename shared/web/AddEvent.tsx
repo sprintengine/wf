@@ -1,4 +1,8 @@
-/** The form an event is added with: a picture or a brand's name stands for it on the map. */
+/**
+ * The form an event is added with, from the map (src/MapEvents.tsx) and from a
+ * spot's page (spot/web/SpotApp.tsx): a picture or a brand's name stands for it
+ * on the map.
+ */
 import { useEffect, useId, useState } from "react";
 import {
   AHEAD_DAYS,
@@ -10,22 +14,27 @@ import {
   type EventInput,
   type EventKind,
   type MapEvent,
-} from "../events/shared/types";
-import {
-  Ask,
-  PhotoField,
-  SpotOptions,
-  usePhoto,
-  usePlaces,
-} from "../shared/web/AskDialog";
-import { Field } from "../ui/Field";
-import { Select } from "../ui/Select";
-import { TextArea } from "../ui/TextArea";
-import { TextInput } from "../ui/TextInput";
-import type { EventsApi } from "../shared/web/eventsApi";
-import { hoursOn } from "./mapEvents";
-import "./mapEvents.css";
-import { irishDate } from "./strip";
+} from "../../events/shared/types";
+import { Ask, PhotoField, SpotOptions, usePhoto, usePlaces } from "./AskDialog";
+import { Field } from "../../ui/Field";
+import { Select } from "../../ui/Select";
+import { TextArea } from "../../ui/TextArea";
+import { TextInput } from "../../ui/TextInput";
+import type { EventsApi } from "./eventsApi";
+import "./addEvent.css";
+
+const dateFormat = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Europe/Dublin",
+});
+const irishDate = (time: number) => dateFormat.format(new Date(time));
+
+/** A clock time some hours on, and no later than the last minute of the day. */
+export function hoursOn(time: string, hours: number): string {
+  const hour = Number(time.slice(0, 2)) + hours;
+  return hour > 23
+    ? "23:59"
+    : `${String(hour).padStart(2, "0")}${time.slice(2)}`;
+}
 
 export default function AddEvent({
   open,
@@ -37,7 +46,7 @@ export default function AddEvent({
   onClose,
 }: {
   open: boolean;
-  /** The day and hour the map shows, and the spot that is open on it. */
+  /** The day and hour the page shows, and the spot it is on, if any. */
   day: string;
   from: string;
   spotId: string | null;

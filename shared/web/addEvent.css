@@ -1,0 +1,7 @@
+/* The form an event is added with (shared/web/AddEvent.tsx). */
+.event-times {
+  display: grid;
+  /* Side by side while a time and its clock fit, one over the other below. */
+  grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
+  gap: 12px;
+}

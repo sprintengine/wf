@@ -31,7 +31,7 @@ import { changeMapEvents, mapEventsState, onMapEvents } from "./shownOnMap";
 import { clock, irishDate } from "./strip";
 
 const AccountRider = lazy(() => import("../shared/web/AccountRider"));
-const AddEvent = lazy(() => import("./AddEvent"));
+const AddEvent = lazy(() => import("../shared/web/AddEvent"));
 
 const DAY = 86400000;
 const READ_AGAIN_MS = 5 * 60_000;

@@ -31,11 +31,3 @@ export function eventFace({
     ? { letters, ...faceColours(by) }
     : { icon: EVENT_KIND_ICONS[kind], ...faceColours(kind) };
 }
-
-/** A clock time some hours on, and no later than the last minute of the day. */
-export function hoursOn(time: string, hours: number): string {
-  const hour = Number(time.slice(0, 2)) + hours;
-  return hour > 23
-    ? "23:59"
-    : `${String(hour).padStart(2, "0")}${time.slice(2)}`;
-}

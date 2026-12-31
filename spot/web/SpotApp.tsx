@@ -22,12 +22,14 @@ import {
   spotHref,
   spotIdFromPath,
   addWebcamHref,
+  eventHref,
   spotLostFoundHref,
 } from "../../force5/src/siteNav";
 import type { Rider } from "../../force5/src/stars";
 import { type RidingSpot, type SpotForecast } from "../../mcp/api/forecast";
 import { useAccount } from "../../shared/web/account";
 import { FEATURES } from "../../shared/web/features";
+import { eventsApi } from "../../shared/web/eventsApi";
 import { favourites } from "../../shared/web/favourites";
 import { onPrefsChange, signedInHint } from "../../shared/web/riderSync";
 import {
@@ -39,6 +41,8 @@ import {
 import { BestToday } from "../../shared/web/BestToday";
 import { ShareButton } from "../../shared/web/ShareDialog";
 import { countyName } from "../../site/shared/county";
+import { openPage } from "../../shared/web/openPage";
+import { usePress } from "../../shared/web/usePress";
 import { useExactTitle } from "../../shared/web/usePageTitle";
 import { spotPicture } from "../../share/shared/links";
 import { Button, Empty, Heading, Row, Rows, Skeleton } from "../../ui";
@@ -49,7 +53,7 @@ import { loadSpotPictures } from "../../shared/web/satellite";
 import StarsPage from "./StarsPage";
 import { hasWind, useSpotForecast } from "./useSpotForecast";
 import { atFromSearch } from "./report/detail";
-import { HOUR, dayNames, dublinDate, dublinMidnight } from "./spot";
+import { HOUR, clock, dayNames, dublinDate, dublinMidnight } from "./spot";
 import { SpotReport, type ReportPoint } from "./report/SpotReport";
 import {
   SpotNotices,
@@ -101,6 +105,8 @@ const styles = tv({
 const AccountRider = lazy(() => import("../../shared/web/AccountRider"));
 // How it was, opened by a press.
 const RateDialog = lazy(() => import("./points/RateDialog"));
+// An event here, likewise.
+const AddEvent = lazy(() => import("../../shared/web/AddEvent"));
 // What riders say about a spot, where the build has it switched on.
 const Comments = lazy(() => import("../../comments/web/Comments"));
 
@@ -553,6 +559,25 @@ function SpotPage({
       ? { open: true }
       : null,
   );
+  // An event here: the sign-in first, and then the form, on the day the page
+  // is on: from this hour today, from midday on any other.
+  const takesEvents = FEATURES.events && !point;
+  const [adding, setAdding] = useState<{
+    open: boolean;
+    day: string;
+    from: string;
+  } | null>(null);
+  const { getToken, press } = usePress();
+  const token = useRef(getToken);
+  token.current = getToken;
+  const events = useMemo(() => eventsApi(() => token.current()), []);
+  const addEvent = (shown: string | null) => {
+    const today = dublinDate(now);
+    const day = shown ?? today;
+    const from = day === today ? clock(Math.floor(now / HOUR) * HOUR) : "12:00";
+    onAccount();
+    press(() => setAdding({ open: true, day, from }));
+  };
   const notices = (part: NoticesPart) => {
     const of = noticesOf(part, forecast.warnings, forecast.water_quality);
     return (
@@ -584,10 +609,10 @@ function SpotPage({
       }
       alerts={notices("taking")}
       notices={notices("rest")}
-      comments={
+      comments={(day) =>
         !point && (
           <>
-            {(FEATURES.lostFound || takesVideos || rates) && (
+            {(FEATURES.lostFound || takesVideos || rates || takesEvents) && (
               <Rows className={styles().lost()}>
                 {rates && (
                   <Row
@@ -595,6 +620,15 @@ function SpotPage({
                     onClick={() => setRating({ open: true })}
                     title="Rate the conditions"
                     detail="Tell us how it was today"
+                    chevron
+                  />
+                )}
+                {takesEvents && (
+                  <Row
+                    inList
+                    onClick={() => addEvent(day)}
+                    title="Add an event"
+                    detail={`A session or a meet-up at ${spot.name}`}
                     chevron
                   />
                 )}
@@ -642,6 +676,17 @@ function SpotPage({
   return (
     <>
       {report}
+      {adding && (
+        <Suspense fallback={null}>
+          <AddEvent
+            {...adding}
+            spotId={spot.id}
+            api={events}
+            onAdded={(event) => openPage(eventHref(event.id))}
+            onClose={() => setAdding({ ...adding, open: false })}
+          />
+        </Suspense>
+      )}
       {rating && (
         <Suspense fallback={null}>
           <RateDialog

@@ -26,10 +26,14 @@
  * issued since would not be, so the page says the warnings could not be
  * checked and sends the rider to met.ie instead of showing stale ones.
  *
+ * Britain's places take the Met Office's warnings by the same rule
+ * (./ukWarnings.ts): its amber is orange here, and keeps its own name.
+ *
  * Licence: CC BY 4.0, with Met Éireann's conditions: say it is Met Éireann's,
  * never alter a warning's times, area, description, severity, certainty, event
  * or headline, keep them current and remove expired ones.
  */
+import { ukAreaCovers, ukAreaName } from "./ukWarnings.js";
 import areas from "../../data/locations/warning-areas.json" with { type: "json" };
 
 /** Where the `warnings` job publishes, under the forecast base. */
@@ -46,6 +50,9 @@ export const WARNINGS_MAX_AGE_HOURS = 3;
 /** Met Éireann's own warnings page, for the rider and for a stale file. */
 export const MET_WARNINGS_PAGE = "https://www.met.ie/warnings";
 
+/** The Met Office's are read as they are asked for, so half an hour is long. */
+const UK_MAX_AGE_HOURS = 0.5;
+
 const HOUR = 3600000;
 
 export type WarningLevel = "yellow" | "orange" | "red";
@@ -60,6 +67,15 @@ export const LEVEL_LABEL: Record<WarningLevel, string> = {
   orange: "Orange",
   red: "Red",
 };
+
+export type WarningIssuer = "met-eireann" | "met-office";
+
+/** A warning's level in its issuer's word: the Met Office's orange is "Amber". */
+export const levelLabel = (
+  level: WarningLevel,
+  issuer?: WarningIssuer,
+): string =>
+  level === "orange" && issuer === "met-office" ? "Amber" : LEVEL_LABEL[level];
 
 /**
  * One warning exactly as Met Éireann's feed publishes it (warning_ALL.json;
@@ -83,7 +99,9 @@ export interface MetWarning {
   /** HTML, as Met Éireann wrote it. descriptionText reads it as plain text. */
   description: string;
   status: string;
-  /** County FIPS codes (EI01–EI31) and sea area EMMA_IDs (EI805–EI825). */
+  /** Whose it is; Met Éireann's when not said. */
+  issuer?: WarningIssuer;
+  /** County FIPS codes (EI01–EI31) and sea area EMMA_IDs (EI805–EI825); "UK:Cornwall" for the Met Office's. */
   regions: string[];
 }
 
@@ -99,6 +117,11 @@ export interface WarningsManifest {
   attribution?: string;
   licenseUrl?: string;
   warnings: MetWarning[];
+  issuer?: WarningIssuer;
+  /** The Met Office's, for Britain's places; absent or null when they could not be read. */
+  britain?: WarningsManifest | null;
+  /** Met Éireann's could not be read: this holds the Met Office's alone. */
+  missing?: true;
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
@@ -110,7 +133,8 @@ const instant = (value: unknown) => (isText(value) ? Date.parse(value) : NaN);
 export function levelOf(
   warning: Pick<MetWarning, "level">,
 ): WarningLevel | null {
-  const level = String(warning.level).trim().toLowerCase();
+  const said = String(warning.level).trim().toLowerCase();
+  const level = said === "amber" ? "orange" : said;
   return (WARNING_LEVELS as readonly string[]).includes(level)
     ? (level as WarningLevel)
     : null;
@@ -144,6 +168,30 @@ export function readWarningsManifest(value: unknown): WarningsManifest | null {
   );
   return usable ? (value as unknown as WarningsManifest) : null;
 }
+
+/** Met Éireann's file with the Met Office's beside it, either of which may be missing. */
+export const withBritain = (
+  irish: WarningsManifest | null,
+  britain: WarningsManifest | null,
+): WarningsManifest | null =>
+  irish
+    ? { ...irish, britain }
+    : britain && { ...britain, warnings: [], missing: true, britain };
+
+/** One of Britain's places, whose warnings are the Met Office's. */
+export const isBritishPlace = (place: { id: string }) =>
+  place.id.startsWith("gb-");
+
+/** The file a place's warnings are in. */
+export const manifestFor = (
+  manifest: WarningsManifest | null,
+  place: { id: string },
+): WarningsManifest | null =>
+  isBritishPlace(place)
+    ? (manifest?.britain ?? null)
+    : manifest?.missing
+      ? null
+      : manifest;
 
 // ---- where a warning applies -------------------------------------------------
 
@@ -179,6 +227,7 @@ const TABLE = areas as AreaTable;
 
 /** County, sea area or Irish Sea area name by code: "Dublin", "Carlingford Lough to Howth Head". */
 export const areaName = (code: string): string =>
+  ukAreaName(code) ??
   TABLE.seaAreas[code] ??
   Object.entries(TABLE.counties).find(([, c]) => c === code)?.[0] ??
   code;
@@ -294,7 +343,11 @@ export function warningsStatus(
 ): WarningsStatus {
   if (!manifest) return "unavailable";
   const age = now - Date.parse(manifest.runTime);
-  return age > WARNINGS_MAX_AGE_HOURS * HOUR ? "stale" : "current";
+  const limit =
+    manifest.issuer === "met-office"
+      ? UK_MAX_AGE_HOURS
+      : WARNINGS_MAX_AGE_HOURS;
+  return age > limit * HOUR ? "stale" : "current";
 }
 
 /** Highest level first, then the soonest onset. */
@@ -307,21 +360,27 @@ const order = (a: PlaceWarning, b: PlaceWarning) =>
  * here by the clock, whatever the file still lists.
  */
 export function placeWarnings(
-  manifest: WarningsManifest | null,
+  all: WarningsManifest | null,
   place: WarningPlace,
   now: number,
 ): PlaceWarnings {
+  const manifest = manifestFor(all, place);
   const status = warningsStatus(manifest, now);
   const checkedAt = manifest?.generatedAt ?? null;
   if (status !== "current") return { status, checkedAt, warnings: [] };
-  const { counties, sea } = placeAreas(place);
+  const { counties, sea } = isBritishPlace(place)
+    ? { counties: [], sea: [] as string[] }
+    : placeAreas(place);
   const mine = new Set([...counties, ...sea]);
+  const covers = isBritishPlace(place)
+    ? (code: string) => ukAreaCovers(code, place.county)
+    : (code: string) => mine.has(code);
   const warnings = manifest!.warnings.flatMap((warning): PlaceWarning[] => {
     const level = levelOf(warning);
     const onset = Date.parse(warning.onset);
     const expiry = Date.parse(warning.expiry);
     if (!level || !(expiry > now)) return [];
-    const hit = warning.regions.filter((code) => mine.has(code));
+    const hit = warning.regions.filter(covers);
     if (!hit.length) return [];
     return [
       {

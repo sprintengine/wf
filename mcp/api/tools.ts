@@ -33,6 +33,7 @@ import {
 } from "./forecast.js";
 import type { ForecastSource } from "./httpSource.js";
 import { riderOf, riderUsed } from "./rating.js";
+import { isBritishPlace } from "../../force5/src/warnings.js";
 import { shoreType } from "../../force5/src/shoreFacing.js";
 import { GUST_FACTOR_MIN_WIND_KN } from "../../force5/src/gustFactor.js";
 import {
@@ -308,7 +309,7 @@ export const listSpots = tool({
         `No spots in ${county}. Counties with spots: ${[...new Set(spots.map((s) => s.county))].sort().join(", ")}.`,
       );
     const warned = warningsAcross(
-      await loadWarnings(deps.source),
+      await loadWarnings(deps.source, list.some(isBritishPlace)),
       list,
       (deps.now ?? Date.now)(),
     );

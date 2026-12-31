@@ -39,8 +39,10 @@ RUN /opt/esbuild/node_modules/.bin/esbuild force5/blend/build.ts --bundle \
 FROM python:3.12-slim
 ARG TARGETARCH
 
+# Britain's places with Ireland's, so the live data has them before the site
+# shows them (VITE_FEATURE_BRITAIN).
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
-    FORCE5_WORK_DIR=/data FORCE5_SPOTS_FILE=/app/public/riding-locations.json
+    FORCE5_WORK_DIR=/data FORCE5_SPOTS_FILE=/app/force5/ingest/riding-locations-all.json
 WORKDIR /app
 COPY force5/ingest/requirements*.txt /app/force5/ingest/
 # requirements-lock.txt pins every package, transitive ones too, to a set the
@@ -59,6 +61,7 @@ COPY --from=blend /usr/local/bin/node /usr/local/bin/node
 COPY --from=blend /src/force5/blend/dist/blend.mjs /app/force5/blend/dist/blend.mjs
 COPY --from=blend /src/force5/blend/dist/wave-blend.mjs /app/force5/blend/dist/wave-blend.mjs
 COPY public/spots.json public/riding-locations.json /app/public/
+COPY public/satellite/spots-gb.json /app/public/satellite/spots-gb.json
 # Default cadence schedule; the local deployment bind-mounts its own over this one.
 COPY deploy/local/jobs.toml /app/deploy/local/jobs.toml
 # node was copied from the blend stage, and pip selected wheels for this platform.

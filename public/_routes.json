@@ -1,10 +1,11 @@
 {
   "version": 1,
-  "description": "Run _worker.js (mcp/pages/worker.ts) for the MCP endpoint, for the watch forecast (mcp/api/watch.ts), and for the map, the spot index, the spot pages, /stars, /ai, /privacy, /terms and /support so each is sent with its own title, description and crawlable text (mcp/pages/document.ts). /spots redirects to /, and /market and /community are the app kept out of search. An event, an activity on the map and a lost or found thing are sent with their own preview, and /share answers the pictures the previews show (share/api/share.ts). robots.txt, sitemap.xml, llms.txt and the web manifest are sent in the name of the host asked (site/shared/brand.ts). Every other path is a static file.",
+  "description": "Run _worker.js (mcp/pages/worker.ts) for the MCP endpoint, for the watch forecast (mcp/api/watch.ts), for the Met Office's warnings (force5/src/ukWarnings.ts), and for the map, the spot index, the spot pages, /stars, /ai, /privacy, /terms and /support so each is sent with its own title, description and crawlable text (mcp/pages/document.ts). /spots redirects to /, and /market and /community are the app kept out of search. An event, an activity on the map and a lost or found thing are sent with their own preview, and /share answers the pictures the previews show (share/api/share.ts). robots.txt, sitemap.xml, llms.txt and the web manifest are sent in the name of the host asked (site/shared/brand.ts). Every other path is a static file.",
   "include": [
     "/api/mcp",
     "/api/mcp/",
     "/api/watch/*",
+    "/api/uk-warnings",
     "/",
     "/spot",
     "/spot/*",

@@ -49,7 +49,7 @@ import sys
 
 from archive import forecast_key, observation_key, open_archive
 from f5tile import FrameTiles
-from fetch_forecast import ROOT, write_json
+from fetch_forecast import ROOT, is_british, write_json
 from prune import decode_body, read_object
 from publish_s3 import log_event, make_client, object_prefix, read_current
 from registry import MANIFESTS, MODELS
@@ -152,6 +152,10 @@ def spot_copies(manifest):
     hours = [step["hour"] for step in first]
     spots = {}
     for spot, steps in sorted(forecasts.items()):
+        # Britain's are not kept: no station there is scored against, and they are
+        # two thirds of a run, which the scoring reads sixteen days of.
+        if is_british({"id": spot}):
+            continue
         entry = {field: [tenth(step.get(field)) for step in steps] for field in ("u", "v", "gust")}
         own = [step["hour"] for step in steps]
         if own != hours:

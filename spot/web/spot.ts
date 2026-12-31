@@ -457,6 +457,7 @@ export function rowWarning(
     level: level!,
     ids: [...new Set(covering.flatMap((w) => w.ids))],
     replaces_rating: withheld,
+    ...(covering[0].issuer && { issuer: covering[0].issuer }),
   };
 }
 

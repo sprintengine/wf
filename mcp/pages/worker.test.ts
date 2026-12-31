@@ -106,6 +106,30 @@ describe("the Pages worker", () => {
     }
   });
 
+  it("reads the Met Office's warnings as they are asked for", async () => {
+    const { env, asked } = assets({});
+    const read = vi.fn(
+      async () =>
+        new Response(
+          `<rss version="2.0"><channel><title>Met Office warnings for UK</title><pubDate>Thu, 31 Dec 2026 12:01:01 GMT</pubDate></channel></rss>`,
+        ),
+    );
+    vi.stubGlobal("fetch", read);
+    const ask = () =>
+      worker.fetch(new Request("https://wingfoil.test/api/uk-warnings"), env);
+    const res = await ask();
+    expect(await res.json()).toMatchObject({
+      kind: "warnings",
+      issuer: "met-office",
+      warnings: [],
+    });
+    expect(res.headers.get("cache-control")).toBe("public, max-age=60");
+    // A feed it cannot read is an error, never "no warnings".
+    read.mockResolvedValueOnce(new Response("<html></html>"));
+    expect((await ask()).status).toBe(502);
+    expect(asked).toEqual([]);
+  });
+
   it("reads the spots from the site and the forecast from the base", async () => {
     const data = vi.fn(async () => new Response("Not found", { status: 404 }));
     vi.stubGlobal("fetch", data);

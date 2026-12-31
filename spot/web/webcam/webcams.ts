@@ -1,12 +1,14 @@
 /**
  * The spots with a webcam: a photo taken there, with the water in it drawn from
- * the forecast (engine/). Another spot is another photo here.
+ * the forecast (engine/). Another spot is another photo here, and its id in
+ * shared/web/webcamSpots.ts.
  */
 import type { SpotRow } from "../spot";
 import {
   WAVE_SOURCE_PREFERENCE,
   type PartitionKey,
 } from "../../../force5/src/waves";
+import { hasWebcam, type WebcamSpot } from "../../../shared/web/webcamSpots";
 import type { WaveRow } from "../report/blends";
 import type { Conditions, Swell } from "./conditions";
 import type { Scene, SceneOptions } from "./engine/sea";
@@ -29,7 +31,7 @@ const estuary: Webcam = {
   load: () => import("./engine/lagoon").then((m) => m.lagoon),
 };
 
-const WEBCAMS: Readonly<Record<string, Webcam>> = {
+const WEBCAMS: Readonly<Record<WebcamSpot, Webcam>> = {
   "malahide-estuary": estuary,
   kilcrea: estuary,
   donabate: {
@@ -41,7 +43,7 @@ const WEBCAMS: Readonly<Record<string, Webcam>> = {
 };
 
 export const webcamOf = (spotId: string): Webcam | null =>
-  Object.hasOwn(WEBCAMS, spotId) ? WEBCAMS[spotId] : null;
+  hasWebcam(spotId) ? WEBCAMS[spotId] : null;
 
 const KNOT = 1852 / 3600;
 const HOUR = 3600_000;

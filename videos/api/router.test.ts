@@ -223,9 +223,12 @@ describe("sending a video", () => {
     expect((await say(award, "webcam")).status).toBe(200);
     expect(await verdict()).toBe("webcam");
     expect((await say(award, "gold")).status).toBe(400);
-    expect(
-      (await say(award.replace(/signature=../, "signature=00"), "none")).status,
-    ).toBe(403);
+    // Never the digit that is there already.
+    const forged = award.replace(
+      /signature=(.)/,
+      (_, digit) => `signature=${digit === "0" ? "1" : "0"}`,
+    );
+    expect((await say(forged, "none")).status).toBe(403);
     expect(await verdict()).toBe("webcam");
   });
 

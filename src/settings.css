@@ -683,10 +683,6 @@
     margin: 0;
     border-radius: 0;
   }
-  /* The whole screen, not a sheet: no grabber. */
-  .st > span:first-child {
-    display: none;
-  }
   .st > div:nth-of-type(1) {
     padding: 10px 8px 10px 16px;
   }

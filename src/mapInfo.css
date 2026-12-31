@@ -21,11 +21,6 @@
   gap: 0;
   overflow: hidden;
 }
-/* The kit's grabber is for a sheet; this dialog is the whole screen on a
-   phone. */
-.map-info > span:first-child {
-  display: none;
-}
 .map-info > div:nth-of-type(1) {
   grid-column: 1;
   grid-row: 1;

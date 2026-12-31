@@ -9,6 +9,7 @@ import {
   type Page,
   openOnGraph,
   openSetting,
+  pullSheet,
 } from "./fixtures";
 import { SAMPLE_CLOCK, sampleStrip } from "./columns";
 import { withWaves } from "./waveFixtures";
@@ -1865,7 +1866,7 @@ test.describe("on the graph", () => {
       await expect(
         sheet.locator('[data-row-switch="current"]'),
       ).toHaveAttribute("aria-checked", "true");
-      await sheet.getByRole("button", { name: "Close" }).click();
+      await pullSheet(page, sheet);
       await expect(sheet).toBeHidden();
       await expect(wind.locator("[data-band-name]").last()).toHaveText(
         "Current",
@@ -1909,7 +1910,7 @@ test.describe("on the graph", () => {
       await sheet
         .getByRole("combobox", { name: "Model", exact: true })
         .selectOption({ label: "Blend" });
-      await sheet.getByRole("button", { name: "Close" }).click();
+      await pullSheet(page, sheet);
       const at = await lines;
       // The blend's hours start earlier: the graph is wider, the playhead on
       // the same hour, and the hours under it came to their place smoothly.

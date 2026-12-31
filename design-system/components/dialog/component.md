@@ -15,11 +15,13 @@ sheet up from the foot of it.
   `sem.color.scrim`; solid (`sem.color.scrim-solid`) for a reader who has
   turned transparency down.
 - Grabber: `.wf-dialog__grabber`, a 36 by 5px round bar in
-  `sem.color.line-strong`, on the sheet only.
+  `sem.color.line-strong`, on the sheet only. It works: pulled down, by it or
+  by the head, the sheet follows and closes (`ui/sheetDrag.ts`).
 - Head: `.wf-dialog__head`, the title `__title` (Inter semibold at
   `sem.font.size.lead`, sentence case, no rule under it), an optional aside
   `__aside` (how far through a wizard: "2 / 6"), and the close button, a quiet
-  icon [Button](../button/component.md).
+  icon [Button](../button/component.md). A sheet has the grabber instead: its
+  close button is out of sight until the keyboard comes to it.
 - Body: `.wf-dialog__body`, sentences in `sem.color.ink-2`, controls in
   [Fields](../field/component.md); it scrolls if it is long.
 - Actions: `.wf-dialog__actions`, a row of buttons at the right with a
@@ -34,6 +36,8 @@ sheet up from the foot of it.
   the top only, the grabber over the head, slides up (`sem.animate.sheet-in`),
   and the actions share the width equally at 48px tall within a thumb's reach.
   `.wf-dialog--sheet` draws it at any width for a static rendering.
+- **Whole screen**: a long one (Settings, About the map) fills a phone's
+  screen (`phone="screen"`), with the close button and no grabber.
 - **Confirm**: a short question, no close button (its Cancel is the way out),
   the destructive answer as `--danger`.
 
@@ -41,7 +45,12 @@ sheet up from the foot of it.
 
 - Opening: fades and rises a little (`sem.animate.dialog-in`); the backdrop
   fades in. Without either for reduced motion.
-- Busy: every way out (Escape, the backdrop, the close button) is held shut
+- Pulled: a sheet follows the finger down. Let go past 110px (a third of a
+  short sheet) or flicked, it slides away and closes; otherwise it springs
+  back. The body pulls it too, where there is nothing above to scroll to and
+  no words written in a field. The browser's pull to refresh is off while a
+  dialog is open.
+- Busy: every way out (Escape, the backdrop, the pull, the close button) is held shut
   while work that closing would orphan is under way; the close button is
   disabled.
 
@@ -61,6 +70,8 @@ sheet up from the foot of it.
   cancels and the page behind is inert.
 - Labelled by its title (`aria-labelledby`), or by `aria-label` where the
   title changes under it, as a wizard's steps do.
+- A sheet keeps its close button for a screen reader, unseen; reached with the
+  keyboard, it is drawn.
 - Focus goes back to what opened it on close.
 - A click on the backdrop closes it only if the press began there too, so a
   selection dragged out of a field does not throw away what was written.

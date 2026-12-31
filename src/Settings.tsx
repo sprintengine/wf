@@ -267,6 +267,7 @@ export default function Settings({
     <Dialog
       open={open}
       size="wide"
+      phone="screen"
       title="Settings"
       className="st"
       onClose={onClose}

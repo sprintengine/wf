@@ -12,7 +12,8 @@
  * only the heart and the graph, which picks an hour, do anything else.
  *
  * The picture is the spot page's own, cut from the chart's satellite
- * composites (shared/web/satellite.ts), loaded lazily as the card scrolls in;
+ * composites (shared/web/satellite.ts), loaded lazily as the card scrolls in,
+ * with a small camera in its corner where the spot's page has a webcam;
  * the rose is the loupe's (force5/src/focus.ts), at the loupe's distance,
  * for the hour picked on the day's row, or the hour the day stands at.
  *
@@ -31,7 +32,7 @@ import {
 import { windCss } from "../../force5/src/windCss";
 import { faceFigure, seaFace } from "../../force5/src/waveFace";
 import { ChartGlyph } from "../../shared/web/ChartGlyph";
-import { skyGlyph } from "../../shared/web/glyphSet";
+import { skyGlyph, webcamWater } from "../../shared/web/glyphSet";
 import { ReadingGlyph } from "../../shared/web/readingGlyphs";
 import { spotHref } from "../../force5/src/siteNav";
 import type { Rider } from "../../force5/src/stars";
@@ -43,6 +44,7 @@ import { Skeleton } from "../../ui/Skeleton";
 import { StarGlyphs } from "../../ui/StarGlyphs";
 import { tv } from "../../ui/tv";
 import { SpotPicture } from "../../shared/web/SpotPicture";
+import { hasWebcam } from "../../shared/web/webcamSpots";
 import type { PlaceHour } from "../ratings";
 import { areaPath } from "../chart";
 import { clock, type StripColumn } from "../strip";
@@ -67,6 +69,9 @@ export const cardStyles = tv({
     ],
     pictureBox: "relative block w-full self-start",
     picture: "aspect-square rounded-control",
+    // In the picture's corner, clear of the rose's ring.
+    webcam:
+      "absolute right-0.5 bottom-0.5 grid size-5 place-items-center rounded-full bg-photo-pill/80 text-photo-line",
     head: "flex min-w-0 items-start gap-2",
     names: "flex min-w-0 flex-1 flex-col gap-0.5",
     name: "m-0 min-w-0 font-body text-lead leading-tight font-semibold wrap-break-word text-ink",
@@ -236,6 +241,16 @@ export function SpotCard(props: SpotCardProps) {
           units={units}
           className={s.picture()}
         />
+        {hasWebcam(spot.id) && (
+          <span className={s.webcam()} data-card-webcam>
+            <ChartGlyph
+              glyph={webcamWater}
+              size={14}
+              strokeWidth={1.8}
+              title="Webcam"
+            />
+          </span>
+        )}
       </div>
       <div className={s.head()}>
         <div className={s.names()}>

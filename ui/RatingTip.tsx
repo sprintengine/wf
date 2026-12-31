@@ -1,20 +1,25 @@
 /**
- * An hour's stars, explained where they are: hover them, focus them or tap
- * them and a card says what the rating is and what it rests on. The card is
+ * An hour's stars or its warning, explained where they are: hover them, focus
+ * them or tap them and a card says what they rest on. The card is
  * positioned in the viewport and rendered into the document body, so a
  * table's horizontal scroller never clips it; it sits below the stars, or
  * above them when there is no room below, and closes on scroll, on Escape
  * and on a tap anywhere else.
  *
+ * One card at a time: the next one closes the last at once. A mouse has to
+ * rest on the stars for one to open, so that moving or scrolling past them
+ * opens none.
+ *
  * It is a floating card: the ground, the float shadow, a faint edge in dark.
  * A press on
- * the stars is theirs alone: it never reaches the row or the column they sit
- * in, which have presses of their own.
+ * the stars reaches the row they sit in too, so that a tap there chooses its
+ * hour as one anywhere else in the row does.
  *
  * One explanation for the whole site: the spot page's hours (`md`) and the
  * map's dock and spot card (`sm`, fitted to a narrow cell) both open this.
  */
 import {
+  useCallback,
   useEffect,
   useId,
   useLayoutEffect,
@@ -53,6 +58,11 @@ const MARGIN = 12;
 const GAP = 6;
 /** Long enough to cross from the stars into the card without it closing. */
 const CLOSE_MS = 150;
+/** How long a mouse rests on the stars before the card opens. */
+const OPEN_MS = 200;
+
+/** Puts away the card that is open or about to open: there is only ever one. */
+let putAway: (() => void) | null = null;
 
 interface Place {
   left: number;
@@ -86,20 +96,34 @@ export function RatingTip({
   const timer = useRef(0);
   /** How the last press came: a mouse click pins the card, a tap toggles it. */
   const pointer = useRef("");
-  const [open, setOpen] = useState(false);
+  const [state, setState] = useState<"shut" | "waiting" | "open">("shut");
+  const open = state === "open";
   const [place, setPlace] = useState<Place | null>(null);
 
-  const show = () => {
+  const hide = useCallback(() => {
     window.clearTimeout(timer.current);
-    setOpen(true);
+    if (putAway === hide) putAway = null;
+    setState("shut");
+  }, []);
+  const take = () => {
+    window.clearTimeout(timer.current);
+    if (putAway !== hide) putAway?.();
+    putAway = hide;
   };
-  const hide = () => {
-    window.clearTimeout(timer.current);
-    setOpen(false);
+  const show = () => {
+    take();
+    setState("open");
+  };
+  const showSoon = () => {
+    take();
+    if (open) return;
+    setState("waiting");
+    timer.current = window.setTimeout(show, OPEN_MS);
   };
   const hideSoon = () => {
     window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setOpen(false), CLOSE_MS);
+    if (open) timer.current = window.setTimeout(hide, CLOSE_MS);
+    else hide();
   };
 
   // Place the card once it has rendered and has a height to place.
@@ -122,10 +146,10 @@ export function RatingTip({
     setPlace({ left, top, width });
   }, [open]);
 
-  // While open: a scroll anywhere moves the stars out from under the card, so
-  // close it; so does Escape, and a tap outside both.
+  // While open, or about to: a scroll anywhere moves the stars out from under
+  // the card, so close it; so does Escape, and a tap outside both.
   useEffect(() => {
-    if (!open) return;
+    if (state === "shut") return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") hide();
     };
@@ -143,9 +167,15 @@ export function RatingTip({
       window.removeEventListener("keydown", onKey);
       document.removeEventListener("pointerdown", onDown);
     };
-  }, [open]);
+  }, [state, hide]);
 
-  useEffect(() => () => window.clearTimeout(timer.current), []);
+  useEffect(
+    () => () => {
+      window.clearTimeout(timer.current);
+      if (putAway === hide) putAway = null;
+    },
+    [hide],
+  );
 
   return (
     <>
@@ -157,7 +187,7 @@ export function RatingTip({
         aria-expanded={open}
         aria-describedby={open ? id : undefined}
         onPointerEnter={(event) => {
-          if (event.pointerType === "mouse") show();
+          if (event.pointerType === "mouse") showSoon();
         }}
         onPointerLeave={(event) => {
           if (event.pointerType === "mouse") hideSoon();
@@ -171,12 +201,7 @@ export function RatingTip({
           if (event.currentTarget.matches(":focus-visible")) show();
         }}
         onBlur={hideSoon}
-        onKeyDown={(event) => {
-          if (event.key === "Enter" || event.key === " ")
-            event.stopPropagation();
-        }}
-        onClick={(event) => {
-          event.stopPropagation();
+        onClick={() => {
           if (pointer.current === "mouse") show();
           else if (open) hide();
           else show();

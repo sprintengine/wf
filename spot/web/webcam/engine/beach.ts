@@ -24,6 +24,7 @@ import {
   hash,
   lowSun,
   noise,
+  painter,
   passes,
   rad,
   sunAt,
@@ -462,6 +463,7 @@ export async function beach({
   canvas,
   onStopped,
   onReady,
+  onFailed,
 }: SceneOptions): Promise<Scene> {
   const loader = new THREE.TextureLoader();
   const [[hn, hb], [clear, dull, line, real, frontTex]] = await Promise.all([
@@ -476,13 +478,8 @@ export async function beach({
   line.wrapS = THREE.RepeatWrapping;
   real.wrapS = THREE.RepeatWrapping;
 
-  const renderer = new THREE.WebGLRenderer({
-    canvas,
-    antialias: false,
-    powerPreference: "low-power",
-  });
-  renderer.autoClear = false;
-  renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+  const paint = painter({ canvas, onFailed }),
+    { renderer } = paint;
   const soft = noise(),
     water = ocean(renderer),
     pass = passes(renderer);
@@ -658,7 +655,7 @@ export async function beach({
   const shallows = surf(SPOT.surf, pass, COMMON, U, (x, y) =>
     at(SPOT.near, hn, x, y),
   );
-  const eye = webcam(renderer, soft);
+  const eye = webcam(paint, soft);
   let frame = { l: -1, r: 1, up: 1 };
   function size(H: number) {
     const w = canvas.clientWidth || 640,
@@ -989,8 +986,7 @@ export async function beach({
     renderer.setRenderTarget(eye.pic);
     renderer.clear();
     renderer.render(scene, camera);
-    eye.draw(pass);
-    if (first) {
+    if (eye.draw(pass) && first) {
       first = false;
       onReady();
     }
@@ -1033,7 +1029,7 @@ export async function beach({
       eye.dispose();
       for (const u of Object.values(U))
         if (u.value instanceof THREE.Texture) u.value.dispose();
-      renderer.dispose();
+      paint.stop();
     },
   };
 }

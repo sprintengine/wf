@@ -21,7 +21,59 @@ export interface SceneOptions {
   onStopped: () => void;
   /** The first picture is on the canvas. */
   onReady: () => void;
+  /** There is no picture, or no longer one. */
+  onFailed: (why: Failure) => void;
 }
+
+/**
+ * Why there is no picture: the browser took the graphics card away, the card
+ * would not take a shader, or what it drew came out black.
+ */
+export type Failure = "lost" | "shader" | "blank";
+
+/** What draws on the canvas, and says so when it cannot. */
+export function painter({
+  canvas,
+  onFailed,
+}: Pick<SceneOptions, "canvas" | "onFailed">) {
+  const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: false,
+      powerPreference: "low-power",
+    }),
+    gl = renderer.getContext() as WebGL2RenderingContext;
+  renderer.autoClear = false;
+  renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+  let told = false;
+  const fail = (why: Failure, more = "") => {
+    if (told) return;
+    told = true;
+    const info = gl.getExtension("WEBGL_debug_renderer_info"),
+      card = info && gl.getParameter(info.UNMASKED_RENDERER_WEBGL);
+    console.warn(`Webcam not drawn: ${why}. ${card ?? ""} ${more}`);
+    onFailed(why);
+  };
+  renderer.debug.onShaderError = (_, program, vertex, fragment) =>
+    fail(
+      "shader",
+      [
+        gl.getProgramInfoLog(program),
+        gl.getShaderInfoLog(vertex),
+        gl.getShaderInfoLog(fragment),
+      ].join(" "),
+    );
+  const lost = () => fail("lost");
+  canvas.addEventListener("webglcontextlost", lost);
+  return {
+    renderer,
+    fail,
+    stop() {
+      canvas.removeEventListener("webglcontextlost", lost);
+      renderer.dispose();
+    },
+  };
+}
+export type Painter = ReturnType<typeof painter>;
 
 export const rad = (d: number) => (d * Math.PI) / 180;
 export const clamp = (v: number, a: number, b: number) =>

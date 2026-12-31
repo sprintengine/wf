@@ -16,6 +16,7 @@ import {
   lowSun,
   mix,
   noise,
+  painter,
   passes,
   rad,
   sunAt,
@@ -194,7 +195,7 @@ void main(){
 }`;
 export async function lagoon(
   place: Place,
-  { canvas, onStopped, onReady }: SceneOptions,
+  { canvas, onStopped, onReady, onFailed }: SceneOptions,
 ): Promise<Scene> {
   const ph = place.photo,
     loader = new THREE.TextureLoader();
@@ -208,13 +209,8 @@ export async function lagoon(
     t.needsUpdate = true;
   }
   distance.wrapS = THREE.RepeatWrapping;
-  const renderer = new THREE.WebGLRenderer({
-    canvas,
-    antialias: false,
-    powerPreference: "low-power",
-  });
-  renderer.autoClear = false;
-  renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+  const paint = painter({ canvas, onFailed }),
+    { renderer } = paint;
   const water = ocean(renderer),
     pass = passes(renderer),
     val = <T>(value: T) => ({ value });
@@ -320,7 +316,7 @@ export async function lagoon(
   add(quad, mat(BACK_V, FRONT_F, { ...flat, transparent: true }), 4);
 
   const cam = new THREE.PerspectiveCamera();
-  const eye = webcam(renderer, U.uNoise.value);
+  const eye = webcam(paint, U.uNoise.value);
   let ready = false,
     T = 40,
     first = true;
@@ -420,8 +416,7 @@ export async function lagoon(
     renderer.setRenderTarget(eye.pic);
     renderer.clear();
     renderer.render(scene, cam);
-    eye.draw(pass);
-    if (first) {
+    if (eye.draw(pass) && first) {
       first = false;
       onReady();
     }
@@ -441,7 +436,7 @@ export async function lagoon(
       water.dispose();
       eye.dispose();
       for (const t of [photo, clouds, rocks, distance]) t.dispose();
-      renderer.dispose();
+      paint.stop();
     },
   };
 }

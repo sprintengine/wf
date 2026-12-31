@@ -16,7 +16,8 @@ the machine.
 - The API Worker at `https://api.wingfoil.test`, built from the same source
   and settings as a release, with its limits on.
 - The database, the picture store and the timer that sends alerts, in
-  Cloudflare's own runtime (miniflare). They are kept on disk, so a test can
+  Cloudflare's own runtime (miniflare): an open-source program from npm that
+  runs here, with no account, no key and nothing asked of Cloudflare. They are kept on disk, so a test can
   restart everything (`world.restart()`) and see what lasted.
 - Members' browsers: Chromium, one for each member, some of them phones.
 
@@ -36,7 +37,7 @@ wrist, and Gust's answers.
   comments, threads, replies, reactions, the bell, search, the market, lost and
   found, rides and leaderboards, then the same after a restart and two days on.
 - `leaving.spec.ts`: what members take back, a deleted account, what the team
-  takes down, forged sign-ins, a linked watch, alerts.
+  takes down, deleted words that must be read nowhere again, forged sign-ins, a linked watch, alerts.
 - `journeys.spec.ts`: the main journeys in real browsers.
 
 After every test that passes, `soundness` in `fixtures.ts` looks the world over:

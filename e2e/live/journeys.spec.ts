@@ -265,7 +265,7 @@ test("a ride from a file is published, and is on the rider's page for others", a
 
   const cian = await as("cian");
   await cian.goto("/riders/orla");
-  const ask = cian.getByRole("button", { name: "Sign in" });
+  const ask = cian.getByRole("main").getByRole("button", { name: "Sign in" });
   const ride = cian.locator("[data-ride]");
   await expect(ask.or(ride).first()).toBeVisible(SLOW);
   if (await ask.isVisible()) await ask.click();

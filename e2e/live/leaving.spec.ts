@@ -109,6 +109,78 @@ test("a member takes back all they put up, a thing at a time", async ({
   expect((await world.fetch(said.photos[0].url)).status).toBe(404);
 });
 
+test("what somebody said and deleted is read nowhere again", async ({
+  crowd,
+  world,
+  as,
+}) => {
+  const [aoife, cian] = [crowd.member("aoife"), crowd.member("cian")];
+  const made = await cian.ask(201, "POST", "/events", event());
+  const thread = await cian.thread("general", "Who has a pump?", "Any.");
+  const words = "Zanzibar pump in my shed";
+  const said = await aoife.reply(thread.id, words);
+  await cian.reply(thread.id, "Brilliant, thanks", { replyToId: said.id });
+  await aoife.comment(`events/${made.id}`, words);
+  await cian.comment(`events/${made.id}`, "See you there");
+  const page = await as("aoife");
+  await page.goto(`/event/${made.id}`);
+  const theirs = page
+    .getByRole("region", { name: "Comments" })
+    .getByRole("listitem");
+  const button = page.getByRole("button", { name: "Sign in to comment" });
+  const box = page.getByRole("textbox", { name: "Your comment" });
+  await expect(button.or(box).first()).toBeVisible({ timeout: 30000 });
+  if (await button.isVisible()) await button.click();
+  await theirs
+    .filter({ hasText: words })
+    .getByRole("button", { name: "Delete your comment" })
+    .click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Delete", exact: true })
+    .click();
+  await expect(theirs.filter({ hasText: words })).toHaveCount(0);
+  await expect(theirs.filter({ hasText: "See you there" })).toHaveCount(1);
+  // Nobody else can take away what is not theirs.
+  await cian.ask(403, "DELETE", `/community/messages/${said.id}`);
+  await aoife.ask(200, "DELETE", `/community/messages/${said.id}`);
+
+  const everywhere = [
+    `/comments/events/${made.id}`,
+    `/community/threads/${thread.id}`,
+    `/community/threads/${thread.id}/messages`,
+    "/community/feed",
+    "/community/search?q=zanzibar",
+    "/community/members/aoife",
+  ];
+  const look = async () => {
+    for (const path of everywhere) {
+      expect(JSON.stringify(await crowd.read(path)), path).not.toMatch(
+        /zanzibar/i,
+      );
+      expect(JSON.stringify(await cian.get(path)), path).not.toMatch(
+        /zanzibar/i,
+      );
+    }
+    expect(
+      JSON.stringify(await cian.get("/community/notifications")),
+    ).not.toMatch(/zanzibar/i);
+    expect(await crowd.read(everywhere[0])).toMatchObject({
+      count: 1,
+      comments: [{ body: "See you there" }],
+    });
+  };
+  await look();
+  await world.restart();
+  await look();
+  const reader = await as(null);
+  await reader.goto(`/event/${made.id}`);
+  await expect(reader.getByText("See you there")).toBeVisible({
+    timeout: 30000,
+  });
+  await expect(reader.getByText(words)).toHaveCount(0);
+});
+
 test("somebody deletes their account, and nothing of them is left", async ({
   crowd,
   world,

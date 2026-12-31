@@ -64,6 +64,11 @@ MAX_SPEED = 150
 GRID = {"width": 529, "height": 601, "west": -11.0, "east": 2.2,
         "north": 61.0, "south": 49.0, "dx": 0.025, "dy": 0.02,
         "order": "north-to-south, west-to-east", "units": "m/s"}
+# What the run publishes as its map: every fourth column and fifth row. No page
+# draws this model, and its tiles at full size are 9,000 files a run, over a
+# million writes a month. The places are read from GRID.
+MAP_STRIDE = (5, 4)
+MAP_GRID = {**GRID, "width": 133, "height": 121, "dx": 0.1, "dy": 0.1}
 # field: (name in the file's key, NetCDF variable, units)
 FIELDS = {"speed": ("wind_speed_at_10m", "wind_speed", "m s-1"),
           "direction": ("wind_direction_at_10m", "wind_from_direction", "degrees"),
@@ -234,6 +239,12 @@ def decode(bodies, run, hour, layout=None):
     return frame, layout
 
 
+def thinned(values):
+    """A field on GRID, at MAP_GRID's points."""
+    rows, columns = MAP_STRIDE
+    return np.reshape(values, (GRID["height"], GRID["width"]))[::rows, ::columns].ravel().tolist()
+
+
 def spot_point(fields, spot):
     point = {name: sample(GRID, fields[name], spot["lon"], spot["lat"]) for name in ("u", "v")}
     if None in point.values():
@@ -276,8 +287,10 @@ def main(argv=None, now=None):
                 lambda field: get(f"{BUCKET_URL}/{files[(hour, field)]}"), names)))
             fields, layout = decode(bodies, started, hour, layout)
             valid = (started + timedelta(hours=hour)).isoformat().replace("+00:00", "Z")
+            shown = {name: thinned(fields[name]) if fields[name] is not None else None
+                     for name in ("u", "v", "gust")}
             publish_frame(output, prefix, {"model": MODEL, "run": run, "hour": hour,
-                                           "validTime": valid, "grid": GRID, **fields})
+                                           "validTime": valid, "grid": MAP_GRID, **fields, **shown})
             frames.append({"hour": hour, "validTime": valid,
                            "gustIntervalHours": fields["gustIntervalHours"]})
             for spot in spots:
@@ -289,14 +302,14 @@ def main(argv=None, now=None):
         "modelDetail": "Met Office UK deterministic model (UKV)", "resolutionKm": 2,
         "run": run, "runTime": started.isoformat().replace("+00:00", "Z"),
         "generatedAt": datetime.now(timezone.utc).isoformat(), "stepHours": args.step,
-        "grid": GRID, "frames": frames, "spotForecasts": series,
+        "grid": MAP_GRID, "frames": frames, "spotForecasts": series,
         "gustAvailable": True, "gustMissingHours": [0],
         "gustDescription": ("Highest 10 m gust in the hour ending at each forecast time, as the Met Office "
                             "publishes it. Initialization (+0h) has no preceding hour and is shown as "
                             "unavailable, not zero."),
         "processing": ("Native 2 km equal-area grid. Speed and direction made into east and north components "
-                       "at native points, then bilinearly resampled to 0.025° × 0.02° for display; gusts "
-                       "resampled the same way. Cropped to Britain and Ireland; no extrapolation."),
+                       "at native points, then bilinearly resampled to 0.025° × 0.02°, where the places are read; "
+                       "gusts resampled the same way. Map frames keep every 0.1°. Cropped to Britain and Ireland; no extrapolation."),
         "sourceUrl": SOURCE_URL, "attribution": ATTRIBUTION, "licenseUrl": LICENSE_URL}
     write_run(output, "ukv.json", manifest, prefix, spots)
     print(f"Published {len(frames)} UKV frames for {len(spots)} riding places.", flush=True)

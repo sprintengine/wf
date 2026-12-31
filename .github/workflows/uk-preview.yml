@@ -103,12 +103,15 @@ jobs:
           jq -r '.spots[] | .high, .low' public/satellite/spots.json |
             xargs -P 16 -I{} curl -sSf --retry 5 -o "dist/$base{}" "https://data.wingfoil.ie/$base{}"
           python scripts/satellite/spot_looks.py --out gb-pictures --site dist
-          echo "$(find dist -type f | wc -l) files (Pages takes 20,000)"
+          files=$(find dist -type f | wc -l)
+          echo "$files files (Pages takes 20,000)"
+          test "$files" -le 20000
       - name: Put it up
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
+        shell: bash # With pipefail, so a refused upload stops here.
         run: |
           npx --yes wrangler@4 pages deploy dist --project-name "$PAGES_PROJECT" --branch uk \
             --commit-hash "$GITHUB_SHA" --commit-message "UK preview" | tee deploy.txt

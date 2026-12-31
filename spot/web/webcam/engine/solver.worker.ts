@@ -5,6 +5,8 @@
  * headland shelters the water behind it and a shoal focuses the swell.
  */
 
+import { lost, slowed } from "./shelter";
+
 /** Heights of the seabed; rows run north to south, x east and y north. */
 export interface Grid {
   n: number;
@@ -256,15 +258,6 @@ function sample(g: Grid, V: Float32Array, x: number, y: number) {
   );
 }
 
-/**
- * How much of the wind's push is lost at a distance behind something this tall.
- * The lee of trees or a bluff reaches some fifty times their height out over
- * the water (Markfort and others, 2010).
- */
-const lost = (away: number, tall: number) =>
-  0.85 * Math.exp((-3 * away) / (50 * tall));
-/** Air that has crossed any land arrives slowed, and takes some hundreds of metres of water to pick up again. */
-const slowed = (fetch: number) => 0.45 * Math.exp(-fetch / 400);
 /** How far upwind land and trees are looked at, metres from the shore. */
 const INLAND = 1500;
 

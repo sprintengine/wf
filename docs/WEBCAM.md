@@ -36,7 +36,8 @@ arrives slowed and picks up again over some hundreds of metres of water, and hig
 ground and trees shelter the water behind them for about fifty times their height
 (Markfort and others, 2010). The bay's seabed picture (`bed-bay.png`) holds both: the
 height of the ground in its red and green, and the height of the trees in its blue, in
-fifths of a metre. `lagoon.ts` has no shelter yet. The swell runs in to the beach whatever the wind does, and a
+fifths of a metre. A place drawn by `lagoon.ts` lists it every 10 degrees (`tall`),
+and `shelter.ts` works out the share of the wind for both. The swell runs in to the beach whatever the wind does, and a
 long one (over about 11 seconds) comes in long level lines. Off the
 beach itself `surf.ts` takes those swells in at its seaward edge and works out the
 shallow water as it moves, 25 times a second on the graphics card, so the waves

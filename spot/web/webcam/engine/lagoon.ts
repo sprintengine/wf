@@ -27,6 +27,7 @@ import {
 } from "./sea";
 import { webcam } from "./camera";
 import { ocean, spectrum } from "./ocean";
+import { reaches } from "./shelter";
 
 /** A place seen from its shore: everything that never changes there. */
 export interface Place {
@@ -55,6 +56,8 @@ export interface Place {
   fetch: readonly number[];
   /** And of the water nearest the camera. */
   near: readonly number[];
+  /** How tall the trees and the high ground stand behind that shore upwind, metres, every 10 degrees. */
+  tall: readonly number[];
   depth: number;
   /** How near and how far the water is drawn, metres. */
   reach: readonly [near: number, far: number];
@@ -341,7 +344,10 @@ export async function lagoon(
   function set(c: Conditions) {
     ready = true;
     const F = around(place.fetch, c.from),
-      blow = mix(c.wind, c.gust, 0.25);
+      near = around(place.near, c.from),
+      tall = around(place.tall, c.from),
+      share = reaches(F, tall),
+      blow = mix(c.wind, c.gust, 0.25) * share;
     const raised = windSea(blow, F),
       sea = spectrum({
         h: raised.h,
@@ -351,14 +357,18 @@ export async function lagoon(
         wind: blow,
       });
     water.set(sea);
-    U.uNear.value = clamp(Math.sqrt(around(place.near, c.from) / F), 0.3, 1);
+    U.uNear.value = clamp(
+      (Math.sqrt(near / F) * reaches(near, tall)) / share,
+      0.2,
+      1,
+    );
     const to = rad(c.from + 180 - place.yaw);
     U.uWind.value.set(Math.sin(to), Math.cos(to));
     U.uTile.value.set(sea.A.length, sea.B.length, 0, 0);
     U.uMss.value = sea.mss;
     U.uHs.value = sea.h;
-    U.uU.value = c.wind;
-    U.uGust.value = c.gust;
+    U.uU.value = c.wind * share;
+    U.uGust.value = c.gust * share;
     U.uEye.value.y = place.eye - c.rise;
     const s = sunAt(c.time, place.lat, place.lon),
       el = s.el,

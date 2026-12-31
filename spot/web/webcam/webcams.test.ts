@@ -3,6 +3,7 @@ import type { WaveRow } from "../report/blends";
 import type { SpotRow } from "../spot";
 import { spectrum } from "./engine/ocean";
 import { crop, lowSun, sunAt, windSea } from "./engine/sea";
+import { reaches } from "./engine/shelter";
 import { conditionsAt, webcamsOf } from "./webcams";
 
 const HOUR = 3600_000;
@@ -163,6 +164,11 @@ describe("the water", () => {
     expect(height(10, 1500)).toBeGreaterThan(height(10, 400));
     expect(height(10, 1500)).toBeGreaterThan(0.1);
     expect(height(10, 1500)).toBeLessThan(0.4);
+  });
+  it("feels less wind close behind trees, and all of it far out", () => {
+    expect(reaches(100, 15)).toBeLessThan(reaches(100, 0));
+    expect(reaches(100, 0)).toBeLessThan(reaches(500, 0));
+    expect(reaches(3000, 15)).toBeGreaterThan(0.99);
   });
   it("lies still without wind", () => {
     const calm = spectrum({ h: 0.2, t: 2, to: 0, depth: 2, wind: 0 });

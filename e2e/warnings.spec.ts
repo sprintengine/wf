@@ -144,10 +144,11 @@ test("a spot page lists its warnings, and orange and red stand in for the stars"
     "datetime",
     tomorrow(12),
   );
-  // What a warning does to the stars, on the warning itself.
+  // What a warning does to the stars, on the warning itself. One that does
+  // nothing to them is its name and its dates.
   await expect(items.nth(0)).toContainText("no stars at these times");
   await expect(items.nth(1)).toContainText("no stars at these times");
-  await expect(items.nth(2)).toContainText("does not change the stars");
+  await expect(items.nth(2)).not.toContainText(/now|does not change/);
   await expect(items.nth(2)).not.toContainText("no stars");
   // No capital chip, no coloured bar down the side.
   for (const list of await panel.all())
@@ -288,7 +289,7 @@ for (const { width, height } of [
         panel.locator("[data-warning-headline]").filter({ hasText: name }),
       ).toHaveText(name);
     await expect(panel).not.toContainText("Status Yellow");
-    await expect(panel.getByText(/does not change the stars/)).toHaveCount(4);
+    await expect(panel).not.toContainText("does not change the stars");
     // None takes the stars, so two show and the other two fold behind
     // "more".
     const more = page.locator("[data-notices-more]");

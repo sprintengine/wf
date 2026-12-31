@@ -83,12 +83,11 @@ export function WaterNotices({
             }
           >
             {item.when}
-            {item.in_force_now && " · now"}
-            {" · "}
-            {item.replaces_ratings ? (
-              <strong className={s.effect()}>no stars while it lasts</strong>
-            ) : (
-              "does not change the stars"
+            {item.replaces_ratings && (
+              <>
+                {" · "}
+                <strong className={s.effect()}>no stars while it lasts</strong>
+              </>
             )}
           </Notice>
         </li>

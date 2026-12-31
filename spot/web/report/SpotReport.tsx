@@ -1328,7 +1328,6 @@ export function SpotReport({
               </p>
             )
           )}
-          {comments}
           <div className={s.smallPrint()}>
             <Disclosure
               small
@@ -1361,6 +1360,7 @@ export function SpotReport({
               </p>
             </Disclosure>
           </div>
+          {comments}
         </main>
       </WaveUnitsContext.Provider>
     </UnitsContext.Provider>
@@ -5584,9 +5584,8 @@ function StarsCell({
                   <NoticeMark level={row.warning.level} />
                   <span>
                     {warningWords}
-                    {row.warning.replaces_rating
-                      ? ": there are no stars while this warning lasts."
-                      : ": this doesn't change the stars."}
+                    {row.warning.replaces_rating &&
+                      ": there are no stars while this warning lasts."}
                   </span>
                 </p>
               )}
@@ -5597,9 +5596,8 @@ function StarsCell({
                   />
                   <span>
                     {watered}
-                    {row.water.replaces_rating
-                      ? ": there are no stars while this notice lasts."
-                      : ": this doesn't change the stars."}
+                    {row.water.replaces_rating &&
+                      ": there are no stars while this notice lasts."}
                   </span>
                 </p>
               )}

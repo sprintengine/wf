@@ -6,7 +6,7 @@
  */
 import type { IdentityLookup, IdentityRemoval } from "./identity.js";
 import type { UsersRepo } from "./repo.js";
-import { USER_LIMITS, type User } from "../shared/types.js";
+import { USER_LIMITS, madeUpName, type User } from "../shared/types.js";
 import { isReservedHandle } from "../shared/validate.js";
 
 export interface People {
@@ -49,11 +49,11 @@ export function handleCandidate(base: string, n: number): string {
 }
 
 /** "Rider 4821": says nothing about who they are or when they joined. */
-const madeUpName = () => `Rider ${1000 + Math.floor(Math.random() * 9000)}`;
+const anyName = () => madeUpName(1000 + Math.floor(Math.random() * 9000));
 
 function startingName(name: string | null): string {
   const clean = (name ?? "").trim().slice(0, USER_LIMITS.displayNameMax).trim();
-  return clean.length >= 2 ? clean : madeUpName();
+  return clean.length >= 2 ? clean : anyName();
 }
 
 /**

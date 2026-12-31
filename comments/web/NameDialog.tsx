@@ -19,6 +19,7 @@ export function NameDialog({
   open,
   auth,
   hint = "Shown beside your comments",
+  onSkip,
   onSaved,
   onClose,
 }: {
@@ -26,6 +27,11 @@ export function NameDialog({
   auth: SiteAuth;
   /** Where the name is shown. */
   hint?: string;
+  /**
+   * Asked as a comment is posted, of someone who has never chosen a name: the
+   * way to post it without one.
+   */
+  onSkip?: () => void;
   onSaved: () => void;
   onClose: () => void;
 }) {
@@ -50,7 +56,7 @@ export function NameDialog({
       (user) => {
         if (!here) return;
         setMe(user);
-        setName(user.displayName);
+        setName(onSkip ? "" : user.displayName);
       },
       (reason: unknown) => here && setError(said(reason)),
     );
@@ -81,27 +87,33 @@ export function NameDialog({
   return (
     <Dialog
       open={open}
-      title="Your nickname"
+      title={onSkip ? "Set a nickname?" : "Your nickname"}
       busy={busy}
       onClose={onClose}
       actions={
         <>
-          <Button disabled={busy} onClick={() => void auth.signOut()}>
-            Sign out
-          </Button>
+          {onSkip ? (
+            <Button disabled={busy} onClick={onSkip}>
+              Skip
+            </Button>
+          ) : (
+            <Button disabled={busy} onClick={() => void auth.signOut()}>
+              Sign out
+            </Button>
+          )}
           <Button
             variant="primary"
             disabled={busy || !me || name.trim().length < 2}
             onClick={save}
           >
-            {busy ? "Saving…" : "Save"}
+            {busy ? "Saving…" : onSkip ? "Save and post" : "Save"}
           </Button>
         </>
       }
     >
       <Field
         label="Nickname"
-        hint={hint}
+        hint={onSkip && me ? `Without one you’re ${me.displayName}` : hint}
         htmlFor={id}
         error={error ?? undefined}
       >

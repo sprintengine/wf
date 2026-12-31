@@ -170,12 +170,13 @@ export function WarningNotices({
             >
               <time dateTime={item.onset}>{when.onset}</time> to{" "}
               <time dateTime={item.expiry}>{when.expiry}</time>
-              {item.in_force_now && " · now"}
-              {" · "}
-              {item.replaces_ratings ? (
-                <strong className={s.effect()}>no stars at these times</strong>
-              ) : (
-                "does not change the stars"
+              {item.replaces_ratings && (
+                <>
+                  {" · "}
+                  <strong className={s.effect()}>
+                    no stars at these times
+                  </strong>
+                </>
               )}
             </Notice>
           </li>

@@ -2623,3 +2623,16 @@ the page is scrolled. This brings back a readout over the graphs (gone since
   models have the whole width.
 - **The card holds the room of its longest hour:** the wave stars' place is kept
   at night, and a line that wraps keeps the lines that the week's longest needs.
+
+**2026-12-31 — A phone's time bar is one slim line that opens while it is
+used.** The owner, of the bar with the day over the hours: "far too much on the
+screen", "I just wanted this to be very small and minimal", and that things on
+the map "could be more transparent". So at rest the map's foot is a line 36px
+tall, the map seen through it: the hour on its thumb between the arrows that
+step the day. While it is used the hours' figures rise over it and a small pill
+says the day, and both fold away a moment after.
+
+- **The hour never folds away.** On another day than today it has the weekday
+  with it, and from a week on the date too.
+- **What is pressed is still 44px tall.** It reaches past the line, over the map.
+- **With a spot's card open the day comes alone,** the card having the hours.

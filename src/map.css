@@ -1385,6 +1385,23 @@
 .chart-tools [data-account-face] > span {
   box-shadow: var(--shadow-float);
 }
+/* A phone's finder map has one glass for all that floats on it: the buttons
+   at the top and the side, and the time line at the foot (.is-slim). */
+.app-shell[data-narrow="map"] {
+  --map-glass: color-mix(in srgb, var(--color-ground) 35%, transparent);
+  --map-glass-blur: blur(10px) saturate(1.4);
+}
+.app-shell[data-narrow="map"]
+  :is(
+    .chart-tools .ct-end > button,
+    .chart-tools .f5-site-menu > button,
+    .chart-tools [data-spot-search-open],
+    .md-side .map-float
+  ) {
+  background: var(--map-glass);
+  backdrop-filter: var(--map-glass-blur);
+  -webkit-backdrop-filter: var(--map-glass-blur);
+}
 /* The finder's List: a pill as tall as the round buttons beside it. */
 .chart-tools .view-switch {
   padding: 0 16px;
@@ -1969,9 +1986,9 @@ p.map-legend {
   position: absolute;
   z-index: -1;
   inset: 0 0 calc(-1px - env(safe-area-inset-bottom));
-  background: color-mix(in srgb, var(--color-ground) 35%, transparent);
-  backdrop-filter: blur(10px) saturate(1.4);
-  -webkit-backdrop-filter: blur(10px) saturate(1.4);
+  background: var(--map-glass);
+  backdrop-filter: var(--map-glass-blur);
+  -webkit-backdrop-filter: var(--map-glass-blur);
   transition:
     top var(--transition-duration-fast) ease-out,
     background-color var(--transition-duration-fast) ease-out;

@@ -26,6 +26,7 @@ import { force5Styles } from "./Force5";
 import { headingStyles } from "./Heading";
 import * as kit from "./index";
 import { infoButtonStyles } from "./InfoButton";
+import { levelMarkStyles } from "./LevelMark";
 import { linkStyles } from "./Link";
 import { noticeMarkStyles, noticeStyles } from "./Notice";
 import { numberFieldStyles } from "./NumberField";
@@ -119,6 +120,7 @@ const RECIPES = {
   force5Styles,
   headingStyles,
   infoButtonStyles,
+  levelMarkStyles,
   linkStyles,
   noticeMarkStyles,
   noticeStyles,
@@ -296,6 +298,7 @@ describe("what ui/ exports", () => {
         "Figure",
         "Heading",
         "InfoButton",
+        "LevelMark",
         "Link",
         "Notice",
         "NoticeMark",

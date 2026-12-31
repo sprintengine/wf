@@ -66,6 +66,8 @@ import {
   Skeleton,
   Slider,
   SpotSearch,
+  LevelMark,
+  levels,
   StarGlyphs,
   Switch,
   SwitchRow,
@@ -1289,6 +1291,13 @@ export default function Gallery() {
               >
                 <StarGlyphs stars={3} potential={4} coloured />
               </RatingTip>
+            </Line>
+          </Spec>
+          <Spec label="The levels in the community, newcomer to lighthouse">
+            <Line>
+              {levels.map(({ level }) => (
+                <LevelMark key={level} level={level} />
+              ))}
             </Line>
           </Spec>
           <Spec label="Figure, and the force's glyph 0 to 12">

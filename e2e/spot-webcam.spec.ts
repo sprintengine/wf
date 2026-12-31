@@ -40,6 +40,38 @@ test("a spot with a webcam draws its hour, and plays", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test("a spot with several webcams goes round them by its arrows", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await withPicture(page);
+  await page.goto("/spot/portrane");
+  const canvas = webcam(page).locator("canvas");
+  const rocks = /over the rocks/;
+  const cliff = /from the cliff/;
+  const picture = webcam(page).locator("[data-webcam-picture]").first();
+  const drawn = () =>
+    expect(picture).toHaveAttribute("data-drawn", "true", { timeout: 60000 });
+  await expect(canvas).toHaveAttribute("aria-label", rocks, { timeout: 30000 });
+  await drawn();
+  await page.getByRole("button", { name: "Next webcam" }).click();
+  await expect(canvas).toHaveAttribute("aria-label", cliff);
+  await drawn();
+  await page.getByRole("button", { name: "Next webcam" }).click();
+  await expect(canvas).toHaveAttribute("aria-label", rocks);
+  await page.getByRole("button", { name: "Previous webcam" }).click();
+  await expect(canvas).toHaveAttribute("aria-label", cliff);
+  await drawn();
+  expect(errors).toEqual([]);
+  // One webcam has nothing to go to.
+  await page.goto("/spot/kilcrea");
+  await expect(webcam(page)).toBeVisible({ timeout: 30000 });
+  await expect(page.getByRole("button", { name: "Next webcam" })).toHaveCount(
+    0,
+  );
+});
+
 test("a browser without WebGL is not left an empty frame", async ({ page }) => {
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext;

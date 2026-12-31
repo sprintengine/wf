@@ -242,16 +242,24 @@ export function clock({
   };
 }
 
+/** The part of a photo that may be shown, and what stands in its middle (`x`). */
+export interface Frame {
+  x: number;
+  x0: number;
+  x1: number;
+  y0: number;
+  y1: number;
+  off?: number;
+}
+
 /**
  * The part of the photo that fits a frame of this shape: all its rows, or
- * fewer where the frame is wider than the photo. In the photo's own pixels.
+ * fewer where the frame is wider than the photo: `off` is how much of what goes
+ * is taken from the top. In the photo's own pixels.
  */
-export function crop(
-  f: { x: number; x0: number; x1: number; y0: number; y1: number },
-  aspect: number,
-) {
+export function crop({ off = 0.62, ...f }: Frame, aspect: number) {
   const rows = Math.min(f.y1 - f.y0, (f.x1 - f.x0) / aspect),
-    y0 = f.y0 + (f.y1 - f.y0 - rows) * 0.62,
+    y0 = f.y0 + (f.y1 - f.y0 - rows) * off,
     half = (rows * aspect) / 2;
   const x = clamp(f.x, f.x0 + half, f.x1 - half);
   return { x0: x - half, x1: x + half, y0, y1: y0 + rows };

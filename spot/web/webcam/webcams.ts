@@ -1,6 +1,6 @@
 /**
  * The spots with a webcam: a photo taken there, with the water in it drawn from
- * the forecast (engine/). Another spot is another photo here.
+ * the forecast (engine/). Another spot is another photo here, and a spot may have several.
  */
 import type { SpotRow } from "../spot";
 import {
@@ -9,6 +9,7 @@ import {
 } from "../../../force5/src/waves";
 import type { WaveRow } from "../report/blends";
 import type { Conditions, Swell } from "./conditions";
+import type { Place } from "./engine/lagoon";
 import type { Scene, SceneOptions } from "./engine/sea";
 
 export interface Webcam {
@@ -18,30 +19,64 @@ export interface Webcam {
   facing: number;
   /** A lagoon's usual level, which only a tide above it raises; null on the open sea. */
   sill: number | null;
+  /** The tide in the photo, where the water in it rises and falls with the sea's; null where the engine moves it itself. */
+  photoTide: number | null;
   /** The engine is fetched only when a picture is about to be drawn. */
   load: () => Promise<(options: SceneOptions) => Promise<Scene>>;
 }
+
+/** Water seen from its shore, at one of the scenes. */
+const shore =
+  (scene: () => Promise<{ place: Place }>): Webcam["load"] =>
+  async () => {
+    const [{ lagoon }, { place }] = await Promise.all([
+      import("./engine/lagoon"),
+      scene(),
+    ]);
+    return (options) => lagoon(place, options);
+  };
 
 const estuary: Webcam = {
   alt: "The estuary from its north shore, looking south over the water.",
   facing: 166.5,
   sill: 3.06,
-  load: () => import("./engine/lagoon").then((m) => m.lagoon),
+  photoTide: null,
+  load: shore(() => import("./scenes/malahide-north/place")),
 };
 
-const WEBCAMS: Readonly<Record<string, Webcam>> = {
-  "malahide-estuary": estuary,
-  kilcrea: estuary,
-  donabate: {
-    alt: "The beach from its north end, looking south along the sand and the sea.",
-    facing: 163.4,
-    sill: null,
-    load: () => import("./engine/beach").then((m) => m.beach),
-  },
+const WEBCAMS: Readonly<Record<string, readonly Webcam[]>> = {
+  "malahide-estuary": [estuary],
+  kilcrea: [estuary],
+  donabate: [
+    {
+      alt: "The beach from its north end, looking south along the sand and the sea.",
+      facing: 163.4,
+      sill: null,
+      photoTide: null,
+      load: () => import("./engine/beach").then((m) => m.beach),
+    },
+  ],
+  portrane: [
+    {
+      alt: "The bay over the rocks at Portrane, looking north to Rush.",
+      facing: 9.7,
+      sill: null,
+      photoTide: 2.9,
+      load: shore(() => import("./scenes/portrane-rocks/place")),
+    },
+    {
+      alt: "The sea from the cliff at Portrane, looking south-east over a small stony beach.",
+      facing: 123.9,
+      sill: null,
+      photoTide: 3,
+      load: shore(() => import("./scenes/portrane-cliff/place")),
+    },
+  ],
 };
 
-export const webcamOf = (spotId: string): Webcam | null =>
-  Object.hasOwn(WEBCAMS, spotId) ? WEBCAMS[spotId] : null;
+/** A spot's webcams, the one it opens on first; none where it has none. */
+export const webcamsOf = (spotId: string): readonly Webcam[] =>
+  Object.hasOwn(WEBCAMS, spotId) ? WEBCAMS[spotId] : [];
 
 const KNOT = 1852 / 3600;
 const HOUR = 3600_000;
@@ -89,7 +124,8 @@ export function conditionsAt(
   const tp = sea?.period_s ?? waves?.periodS ?? 5;
   const dp = sea?.direction_deg ?? waves?.from ?? wind.direction_deg;
   const split = splitSea(waves);
-  const { sill } = webcam;
+  const { sill, photoTide } = webcam,
+    tide = tideAt(row.time);
   // The lagoon fills about an hour after the sea outside it.
   const outside = tideAt(row.time - HOUR);
   return {
@@ -103,11 +139,13 @@ export function conditionsAt(
     cloud: (weather?.cloud_pct ?? 50) / 100,
     rain: rain ?? 0,
     vis: (weather?.visibility_km ?? 20) * 1000,
-    tide: tideAt(row.time) ?? 2.5,
+    tide: tide ?? 2.5,
     rise:
-      sill === null || outside === null
-        ? 0
-        : OVER_SILL * Math.max(0, outside - sill),
+      photoTide !== null
+        ? (tide ?? photoTide) - photoTide
+        : sill === null || outside === null
+          ? 0
+          : OVER_SILL * Math.max(0, outside - sill),
     // Waves running with the wind are its own, not a swell.
     swells:
       split?.swells ??

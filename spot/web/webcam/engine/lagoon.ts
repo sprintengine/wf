@@ -1,14 +1,11 @@
 /**
- * A lagoon seen from its shore: a photo of the place, with the water drawn from
- * the wind. No swell reaches it, so the waves are the wind's own, as high as the
- * open water upwind lets them grow.
+ * Water seen from its shore, where the wind raises the waves: a photo of the
+ * place (../scenes/), with the water drawn from the wind. No swell is drawn, so
+ * the waves are the wind's own, as high as the open water upwind lets them grow.
  */
 import * as THREE from "three";
 import type { Conditions } from "../conditions";
-import back from "../scenes/malahide-north/back.jpg";
-import dull from "../scenes/malahide-north/dull.jpg";
-import far from "../scenes/malahide-north/far.png";
-import front from "../scenes/malahide-north/front.webp";
+import far from "./far.png";
 import {
   GLINTS,
   LOW_SUN,
@@ -23,41 +20,46 @@ import {
   rad,
   sunAt,
   windSea,
+  type Frame,
   type Scene,
   type SceneOptions,
 } from "./sea";
 import { webcam } from "./camera";
 import { ocean, spectrum } from "./ocean";
 
-// Everything that never changes for a place.
-const SPOT = {
-  name: "Malahide Estuary",
-  lat: 53.46953,
-  lon: -6.17258,
-  yaw: 166.5, // where the photo looks, degrees from true north
+/** A place seen from its shore: everything that never changes there. */
+export interface Place {
+  lat: number;
+  lon: number;
+  /** Where the photo looks, degrees from true north. */
+  yaw: number;
+  /** What is behind the water, by a clear and by a grey sky, and what stands in front of it. */
+  back: string;
+  dull: string;
+  front: string;
+  /** In pixels: the lens, the row of the horizon, and where `back` ends and `front` begins. */
   photo: {
-    w: 2000,
-    h: 1500,
-    focal: 1500,
-    horizon: 688.6,
-    back: 728,
-    front: 1100,
-  },
-  frame: { x: 1168, x0: 345, x1: 1996, y0: 400, y1: 1328 }, // the part of the photo that the webcam shows
-  eye: 3.2, // metres above the water when the photo was taken
-  // metres of open water upwind of the middle of the view, every 10 degrees
-  fetch: [
-    405, 425, 445, 455, 485, 540, 615, 880, 1015, 1000, 1015, 1065, 1155, 1305,
-    1530, 1745, 1325, 1130, 1100, 1090, 1140, 1140, 1085, 1130, 1350, 1500,
-    1880, 1070, 570, 510, 485, 465, 440, 420, 400, 405,
-  ],
-  near: [
-    95, 95, 105, 115, 135, 175, 235, 300, 395, 680, 1090, 1145, 1240, 1405,
-    1670, 2060, 1670, 1455, 1475, 1395, 1395, 1295, 1310, 1480, 1585, 460, 355,
-    275, 205, 160, 130, 110, 100, 90, 90, 95,
-  ],
-  depth: 1.5,
-};
+    w: number;
+    h: number;
+    focal: number;
+    horizon: number;
+    back: number;
+    front: number;
+  };
+  /** The part of the photo that the webcam shows. */
+  frame: Frame;
+  /** Metres above the water when the photo was taken. */
+  eye: number;
+  /** Metres of open water upwind of the middle of the view, every 10 degrees. */
+  fetch: readonly number[];
+  /** And of the water nearest the camera. */
+  near: readonly number[];
+  depth: number;
+  /** How near and how far the water is drawn, metres. */
+  reach: readonly [near: number, far: number];
+  /** How many pixels below the horizon the far shore meets the water. */
+  shore: number;
+}
 const around = (t: readonly number[], d: number) => {
   const q = (((d % 360) + 360) % 360) / 10,
     i = q | 0,
@@ -190,15 +192,16 @@ void main(){
   vec4 c = texture(uFront, u); vec3 l = lin(c.rgb);
   o = vec4(grade(mix(l, noSun(uFront, u), max(uLow, uGrey))), c.a);
 }`;
-export async function lagoon({
-  canvas,
-  onStopped,
-  onReady,
-}: SceneOptions): Promise<Scene> {
-  const ph = SPOT.photo,
+export async function lagoon(
+  place: Place,
+  { canvas, onStopped, onReady }: SceneOptions,
+): Promise<Scene> {
+  const ph = place.photo,
     loader = new THREE.TextureLoader();
   const [photo, clouds, rocks, distance] = await Promise.all(
-    [back, dull, front, far].map((url) => loader.loadAsync(url)),
+    [place.back, place.dull, place.front, far].map((url) =>
+      loader.loadAsync(url),
+    ),
   );
   for (const t of [photo, clouds, rocks, distance]) {
     t.flipY = false;
@@ -222,7 +225,7 @@ export async function lagoon({
     uBack2: val(clouds),
     uFar: val(distance),
     uNoise: val(noise()),
-    uEye: val(new THREE.Vector3(0, SPOT.eye, 0)),
+    uEye: val(new THREE.Vector3(0, place.eye, 0)),
     uSun: val(new THREE.Vector3(0, 1, 0)),
     uSunCol: val(new THREE.Color(1, 1, 1)),
     uTint: val(new THREE.Vector3(1, 1, 1)),
@@ -240,7 +243,7 @@ export async function lagoon({
     uLight: val(1),
     uSat: val(1),
     uFan: val(new THREE.Vector2(0.75, 0)),
-    uReach: val(new THREE.Vector2(5, 1400)),
+    uReach: val(new THREE.Vector2(...place.reach)),
     uCrop: val(new THREE.Vector4()),
     uNear: val(1),
     uFanA: val(0.72),
@@ -248,7 +251,7 @@ export async function lagoon({
     uCapN: val(24000),
     uFront: val(rocks),
     uFr: val(new THREE.Vector2(ph.front, ph.h - ph.front)),
-    uShore: val(-3.4 / ph.focal),
+    uShore: val(-place.shore / ph.focal),
   };
   const mat = (v: string, f: string, o: THREE.ShaderMaterialParameters = {}) =>
     new THREE.ShaderMaterial({
@@ -326,7 +329,7 @@ export async function lagoon({
       h = canvas.clientHeight || 360,
       W = Math.round((H * w) / h);
     if (!eye.size(W, H)) return false;
-    const f = crop(SPOT.frame, w / h),
+    const f = crop(place.frame, w / h),
       c = U.uCrop.value.set(
         (f.x0 - ph.w / 2) / ph.focal,
         (f.x1 - ph.w / 2) / ph.focal,
@@ -341,29 +344,29 @@ export async function lagoon({
   }
   function set(c: Conditions) {
     ready = true;
-    const F = around(SPOT.fetch, c.from),
+    const F = around(place.fetch, c.from),
       blow = mix(c.wind, c.gust, 0.25);
     const raised = windSea(blow, F),
       sea = spectrum({
         h: raised.h,
         t: raised.t,
-        to: rad(c.from + 180 - SPOT.yaw),
-        depth: SPOT.depth,
+        to: rad(c.from + 180 - place.yaw),
+        depth: place.depth,
         wind: blow,
       });
     water.set(sea);
-    U.uNear.value = clamp(Math.sqrt(around(SPOT.near, c.from) / F), 0.3, 1);
-    const to = rad(c.from + 180 - SPOT.yaw);
+    U.uNear.value = clamp(Math.sqrt(around(place.near, c.from) / F), 0.3, 1);
+    const to = rad(c.from + 180 - place.yaw);
     U.uWind.value.set(Math.sin(to), Math.cos(to));
     U.uTile.value.set(sea.A.length, sea.B.length, 0, 0);
     U.uMss.value = sea.mss;
     U.uHs.value = sea.h;
     U.uU.value = c.wind;
     U.uGust.value = c.gust;
-    U.uEye.value.y = SPOT.eye - c.rise;
-    const s = sunAt(c.time, SPOT.lat, SPOT.lon),
+    U.uEye.value.y = place.eye - c.rise;
+    const s = sunAt(c.time, place.lat, place.lon),
       el = s.el,
-      az = rad(s.az - SPOT.yaw),
+      az = rad(s.az - place.yaw),
       day = clamp((el + 5) / 14, 0, 1),
       low = clamp(1 - el / 9, 0, 1),
       k = clamp((c.cloud - 0.72) / 0.2, 0, 1),

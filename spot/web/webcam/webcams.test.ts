@@ -3,7 +3,7 @@ import type { WaveRow } from "../report/blends";
 import type { SpotRow } from "../spot";
 import { spectrum } from "./engine/ocean";
 import { crop, lowSun, sunAt, windSea } from "./engine/sea";
-import { conditionsAt, webcamOf } from "./webcams";
+import { conditionsAt, webcamsOf } from "./webcams";
 
 const HOUR = 3600_000;
 const START = Date.UTC(2026, 11, 30, 12);
@@ -22,19 +22,30 @@ function row(
     },
   } as unknown as SpotRow;
 }
-const estuary = webcamOf("kilcrea")!;
-const beach = webcamOf("donabate")!;
+const [estuary] = webcamsOf("kilcrea");
+const [beach] = webcamsOf("donabate");
+const [rocks] = webcamsOf("portrane");
 
 describe("the spots with a webcam", () => {
   it("are the ones with a photo, and no other", () => {
-    expect(webcamOf("malahide-estuary")).toBe(estuary);
-    expect(beach).not.toBeNull();
-    expect(webcamOf("brandon")).toBeNull();
-    expect(webcamOf("constructor")).toBeNull();
+    expect(webcamsOf("malahide-estuary")).toEqual([estuary]);
+    expect(beach).toBeDefined();
+    expect(webcamsOf("brandon")).toEqual([]);
+    expect(webcamsOf("constructor")).toEqual([]);
+  });
+  it("may have several", () => {
+    expect(webcamsOf("portrane")).toHaveLength(2);
   });
 });
 
 describe("conditionsAt", () => {
+  it("raises and lowers the water at the rocks from the tide in the photo", () => {
+    const rise = (tide: number | null) =>
+      conditionsAt(rocks, row(0), null, 0, () => tide)!.rise;
+    expect(rise(4.4)).toBeCloseTo(1.5, 5);
+    expect(rise(1.4)).toBeCloseTo(-1.5, 5);
+    expect(rise(null)).toBe(0);
+  });
   it("takes the row's wind, sky and rain in SI units", () => {
     const c = conditionsAt(estuary, row(0), null, 1.5, () => 3)!;
     expect(c.wind).toBeCloseTo(10.29, 2);

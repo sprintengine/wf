@@ -146,7 +146,7 @@ import { ShoreWind } from "./ShoreWind";
 import { useSpotPicture } from "../useSpotPicture";
 import { NoWebcam } from "../webcam/NoWebcam";
 import { WebcamCard } from "../webcam/WebcamCard";
-import { conditionsAt, webcamOf } from "../webcam/webcams";
+import { conditionsAt, webcamsOf } from "../webcam/webcams";
 import { useWidth } from "../useWidth";
 import {
   gustReading,
@@ -594,7 +594,9 @@ export function SpotReport({
   const turns = useMemo(() => tideTurns(forecast), [forecast]);
   const tideAt = useMemo(() => (t: number) => tideHeightAt(turns, t), [turns]);
   const picture = useSpotPicture(spot);
-  const webcam = webcamOf(spot.id);
+  const webcams = webcamsOf(spot.id);
+  const [pickedWebcam, setPickedWebcam] = useState(webcams[0]);
+  const webcam = webcams.includes(pickedWebcam) ? pickedWebcam : webcams[0];
   const [cornerView, setCornerView] = useState<"webcam" | "satellite">(
     webcam ? "webcam" : "satellite",
   );
@@ -1169,7 +1171,9 @@ export function SpotReport({
               />
               {webcamShown && webcam && webcamRow?.hour.wind && (
                 <WebcamCard
+                  webcams={webcams}
                   webcam={webcam}
+                  onWebcam={setPickedWebcam}
                   conditions={webcamConditions}
                   wind={{
                     kn: webcamRow.hour.wind.wind_kn,
@@ -1178,9 +1182,7 @@ export function SpotReport({
                   }}
                   onFail={() => setWebcamFailed(true)}
                 >
-                  {pictureSwitch && (
-                    <div className={s.corner()}>{pictureSwitch}</div>
-                  )}
+                  {pictureSwitch}
                 </WebcamCard>
               )}
               {picture && wanted && cornerView === "webcam" && (

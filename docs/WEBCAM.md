@@ -7,7 +7,7 @@ the hour the page shows. The F and the 5 of Force 5 over it say whose it is; the
 hour is the page's to say.
 
 - `spot/web/webcam/webcams.ts` lists the spots that have one, and turns
-  the page's row into what the engine takes.
+  the page's row into what the engine takes. A spot may have several: arrows at the sides of the picture, or a swipe, go round them.
 - `spot/web/webcam/WebcamCard.tsx` and `WebcamPicture.tsx` are the card, its
   picture, the label and the wind's arrow. The arrow is turned to the way
   the camera faces, so it points the way the wind blows over the water in view.
@@ -21,7 +21,8 @@ hour is the page's to say.
 
 ## The water
 
-`lagoon.ts` is for water no swell reaches: the waves are the wind's own, as high
+`lagoon.ts` is for water where the wind's own waves are what shows, at each of its
+places (`scenes/*/place.ts`). It draws no swell: the waves are the wind's own, as high
 as the open water upwind lets them grow (`fetch`, measured every 10 degrees).
 `beach.ts` is for the open sea: each swell and the wind's own chop come from the
 finest wave model that divides the sea off the beach (`splitSea` in `webcams.ts`),
@@ -92,7 +93,8 @@ a grey day (until there is one, `dull.jpg` is a drawn layer of cloud), and
 these measured from it: the place and height of the camera, the way it faces,
 its lens and the row of the horizon in pixels. Cut the photo into what is behind
 the water and what stands in front of it (`scenes/`), add the seabed for an open
-beach, and list the spot in `webcams.ts`. Export the images without metadata.
+beach or a `place.ts` for the rest, and list it in `webcams.ts`. A second view of a
+spot is one more entry in its list. Export the images without metadata.
 
 ## Riders' videos
 

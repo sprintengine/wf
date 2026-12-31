@@ -9,7 +9,7 @@ model" and the forecast hour.
 - `spot/web/webcam/webcams.ts` lists the spots that have one, turns
   the page's row into what the engine takes.
 - `spot/web/webcam/WebcamCard.tsx` and `WebcamPicture.tsx` are the card, its
-  large picture, the label and the wind's arrow. The arrow is turned to the way
+  picture, the label and the wind's arrow. The arrow is turned to the way
   the camera faces, so it points the way the wind blows over the water in view.
   So is the small compass beside it. Play and pause is in the middle, as on a
   video: out of sight while it plays, until the pointer is over the picture or a

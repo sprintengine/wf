@@ -526,7 +526,7 @@ function SpotPage({
                 {takesVideos && (
                   <Row
                     inList
-                    onClick={() => setVideo({ step: "upload" })}
+                    onClick={() => setVideo({ step: "where" })}
                     title="Add a video"
                     detail="Help us improve our simulated webcams"
                     chevron

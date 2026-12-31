@@ -59,8 +59,11 @@ export interface VideoFacts {
 
 /** Where a time or a position came from: the file, or the rider. */
 export type TimeSource = "file" | "rider";
-/** "spot" is the spot's own point, which the rider left as it was. */
-export type PlaceSource = "file" | "rider" | "spot";
+/**
+ * "phone" is where the rider's phone was about when it was filmed, and "spot"
+ * the spot's own place to stand, which the rider left as it was.
+ */
+export type PlaceSource = "file" | "rider" | "phone" | "spot";
 
 export const NOTE_MAX = 500;
 export const FELT_MAX_KN = 100;

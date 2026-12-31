@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { PART_BYTES } from "../../../videos/shared/types";
 import { NO_FACTS, momentIn, placeIn, readVideo } from "./fileFacts";
 import { refusal, videoType, videoUpload } from "./send";
+import { filmedFrom, standPoint, wayTo } from "./stand";
 import { movie } from "./testing";
 import { fieldOf, timeOf } from "./time";
 
@@ -185,5 +186,42 @@ describe("sending", () => {
       "/api/videos/uploads",
       "/api/videos",
     ]);
+  });
+});
+
+describe("where to stand", () => {
+  const stand = { lat: 53.49378, lon: -6.10913 };
+  const here = (lat: number, lon: number, accuracyM = 8) => ({
+    lat,
+    lon,
+    accuracyM,
+    time: Date.parse("2026-12-31T13:49:00Z"),
+  });
+
+  it("is the place found, else the shore's, else the spot's own", () => {
+    const at = { lat: 1, lon: 2 };
+    expect(standPoint({ id: "portrane", ...at })).toEqual(stand);
+    expect(standPoint({ id: "kilcrea", ...at }).lat).toBeCloseTo(53.47, 1);
+    expect(standPoint({ id: "nowhere", ...at })).toEqual(at);
+  });
+
+  it("is a way to go until the rider is there", () => {
+    expect(wayTo(here(53.49378, -6.1061), stand)).toMatch(
+      /^Stand 200 m to the west,/,
+    );
+    expect(wayTo(here(53.4939, -6.1092), stand)).toMatch(/^You’re here/);
+    // A loose fix is as near as the phone can say, up to a point.
+    expect(wayTo(here(53.4942, -6.10913, 50), stand)).toMatch(/^You’re here/);
+    expect(wayTo(here(53.4951, -6.10913, 900), stand)).toMatch(/south,/);
+    expect(wayTo(here(53.35, -6.26), stand)).toBe("19 km away");
+  });
+
+  it("is where the phone was, for a video filmed about then and there", () => {
+    const me = here(53.4951, -6.1);
+    const at = { lat: me.lat, lon: me.lon };
+    expect(filmedFrom(me, me.time + 600_000, stand)).toEqual(at);
+    expect(filmedFrom(me, me.time - 3_600_000, stand)).toBeNull();
+    expect(filmedFrom(here(53.35, -6.26), me.time, stand)).toBeNull();
+    expect(filmedFrom(null, me.time, stand)).toBeNull();
   });
 });

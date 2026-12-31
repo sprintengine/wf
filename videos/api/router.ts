@@ -115,7 +115,7 @@ const videoSchema = z.object({
   timeFrom: z.enum(["file", "rider"]),
   lat,
   lon,
-  placeFrom: z.enum(["file", "rider", "spot"]),
+  placeFrom: z.enum(["file", "rider", "phone", "spot"]),
   felt: feltSchema,
   file: factsSchema,
 });

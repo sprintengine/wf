@@ -101,7 +101,15 @@ A rider can send a video of any spot, whether or not it has a webcam, from
 `videos/`). It is compared with what the webcam draws for the same hour, so what
 matters most is when and where it was filmed. The page reads both from the file
 where they are there, and the rider can correct them. Phones mostly leave the
-place out of what a browser is given, so the pin starts on the spot.
+place out of what a browser is given, so the pin starts where the phone was if
+the rider let the page follow it there within half an hour of filming, and
+otherwise on the place to stand.
+
+That place is on the shore, not the spot's own point, which may be out on the
+water: `data/locations/stand-points.json`, computed by `npm run spots:stand`
+from the basemap's water. A place somebody has stood and found good goes in its
+`found`, which wins. The page shows it with the way to face, and says how far
+off the rider is as they walk.
 
 Each is kept with where the time and the place came from, the wind as it felt,
 what the file says of itself (`VideoFacts` in `videos/shared/types.ts`: the

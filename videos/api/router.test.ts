@@ -232,6 +232,16 @@ describe("sending a video", () => {
     said.mockRestore();
   });
 
+  it("is kept with wherever its place came from", async () => {
+    const t = await harness();
+    for (const placeFrom of ["file", "rider", "phone", "spot"]) {
+      const upload = await t.upload("aoife", VIDEO);
+      const sent = { ...INPUT, ...upload, placeFrom };
+      expect((await t.call("POST", "/videos", "aoife", sent)).status).toBe(204);
+    }
+    expect(t.letters).toHaveLength(4);
+  });
+
   it("takes a sign-in, a real spot, a time that has been, and your own upload whole", async () => {
     const t = await harness();
     const upload = await t.upload("aoife", VIDEO);

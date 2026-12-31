@@ -24,6 +24,7 @@ const styles = tv({
       "relative block h-56 w-full overflow-hidden rounded-surface bg-photo-shade",
     img: "absolute max-w-none",
     view: "pointer-events-none absolute inset-0 size-full fill-chart-magenta/50",
+    here: "pointer-events-none absolute size-4 -translate-1/2 rounded-full border-2 border-card bg-chart-magenta",
     pin: "pointer-events-none absolute -translate-x-1/2 -translate-y-full text-chart-magenta",
   },
 });
@@ -53,12 +54,15 @@ export function SpotMap({
   picture,
   at,
   facing = null,
+  here = null,
   onMove,
 }: {
   spot: Point & { name: string };
   picture: SpotPicture;
   at: Point;
   facing?: number | null;
+  /** Where the rider is now. */
+  here?: Point | null;
   onMove?: (to: Point) => void;
 }) {
   const s = styles();
@@ -72,6 +76,7 @@ export function SpotMap({
   const { east, north } = metresFrom(spot, at);
   const x = (frame?.cx ?? 0) + east / scale;
   const y = (frame?.cy ?? 0) - north / scale;
+  const me = here && metresFrom(spot, here);
   const edge = (side: number) => {
     const a = rad((facing ?? 0) + side * HALF_VIEW);
     return `${x + REACH * Math.sin(a)},${y - REACH * Math.cos(a)}`;
@@ -91,6 +96,16 @@ export function SpotMap({
             <svg className={s.view()} aria-hidden="true">
               <polygon points={`${x},${y} ${edge(-1)} ${edge(1)}`} />
             </svg>
+          )}
+          {me && frame && (
+            <span
+              className={s.here()}
+              style={{
+                left: frame.cx + me.east / scale,
+                top: frame.cy - me.north / scale,
+              }}
+              data-here
+            />
           )}
           <MapPin
             className={s.pin()}

@@ -882,8 +882,9 @@ export async function beach({
     // How hard the wind blows against the waves, and how tall a wave can stand
     // in a given depth (Weggel, 1972). Wind off the land holds waves up; wind behind them breaks them in deeper water.
     const toSea = Math.cos(rad(c.from + 180 - SPOT.facing)),
-      against = clamp((toSea * c.wind) / 11, -1, 1),
       H0 = Math.max(0.1, c.beach ?? c.hs * 0.5),
+      // what counts is the wind's speed beside the breaking wave's own (Feddersen and others, 2023)
+      against = clamp((toSea * c.wind) / Math.sqrt(2 * 9.81 * H0), -1, 1),
       Tp = Math.max(2.5, c.tp);
     const wa = 43.75 * (1 - Math.exp(-19 * SPOT.slope)),
       wb = 1.56 / (1 + Math.exp(-19.5 * SPOT.slope));

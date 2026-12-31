@@ -37,7 +37,10 @@ ground and trees shelter the water behind them for about fifty times their heigh
 (Markfort and others, 2010). The bay's seabed picture (`bed-bay.png`) holds both: the
 height of the ground in its red and green, and the height of the trees in its blue, in
 fifths of a metre. A place drawn by `lagoon.ts` lists it every 10 degrees (`tall`),
-and `shelter.ts` works out the share of the wind for both. The swell runs in to the beach whatever the wind does, and a
+and `shelter.ts` works out the share of the wind for both. Wind off the land also holds a wave up, so it
+breaks later, in shallower water and standing taller; wind behind it breaks it early.
+How much goes by the wind's speed beside the wave's own, up to 15% of the depth it
+breaks in, as measured on real waves by Feddersen and others (2023). The swell runs in to the beach whatever the wind does, and a
 long one (over about 11 seconds) comes in long level lines. Off the
 beach itself `surf.ts` takes those swells in at its seaward edge and works out the
 shallow water as it moves, 25 times a second on the graphics card, so the waves

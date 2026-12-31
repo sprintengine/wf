@@ -14,6 +14,8 @@ interface CommentRecord {
   body: string;
   created_at: Date;
   reports: number;
+  upvotes: number;
+  upvoted: number;
 }
 
 const row = (r: CommentRecord): CommentRow => ({
@@ -26,28 +28,34 @@ const row = (r: CommentRecord): CommentRow => ({
   body: r.body,
   createdAt: r.created_at,
   reports: r.reports,
+  upvotes: r.upvotes,
+  upvoted: r.upvoted === 1,
 });
 
 export function sqliteCommentsRepo(
   sql: Db,
   now: () => Date = () => new Date(),
 ): CommentsRepo {
-  const read = () => sql`
+  const read = (readerId: string | null) => sql`
     select c.id, c.kind, c.subject_id, c.author_id, c.body, c.created_at,
            u.display_name, u.avatar_url, u.role,
            (select count(*) from comment_reports r
-            where r.comment_id = c.id) as reports
+            where r.comment_id = c.id) as reports,
+           (select count(*) from comment_upvotes v
+            where v.comment_id = c.id) as upvotes,
+           exists (select 1 from comment_upvotes v
+            where v.comment_id = c.id and v.user_id = ${readerId}) as upvoted
     from comments c join users u on u.id = c.author_id`;
-  const get = async (id: string) => {
+  const get = async (id: string, readerId: string | null = null) => {
     const rows = await sql<CommentRecord[]>`
-      ${read()} where c.id = ${id} and c.status = 'visible'`;
+      ${read(readerId)} where c.id = ${id} and c.status = 'visible'`;
     return rows.length ? row(rows[0]) : null;
   };
 
   return {
-    async list(on, { before, limit }) {
+    async list(on, { before, limit }, readerId = null) {
       const rows = await sql<CommentRecord[]>`
-        ${read()}
+        ${read(readerId)}
         where c.kind = ${on.kind} and c.subject_id = ${on.id} and c.status = 'visible'
         ${
           before === null
@@ -82,6 +90,17 @@ export function sqliteCommentsRepo(
         insert into comment_reports (comment_id, reporter_id)
         values (${id}, ${reporterId})
         on conflict do nothing`;
+    },
+    async upvote(id, userId, on) {
+      if (on)
+        await sql`
+          insert into comment_upvotes (comment_id, user_id)
+          values (${id}, ${userId})
+          on conflict do nothing`;
+      else
+        await sql`
+          delete from comment_upvotes
+          where comment_id = ${id} and user_id = ${userId}`;
     },
     async clearReports(id) {
       await sql`delete from comment_reports where comment_id = ${id}`;

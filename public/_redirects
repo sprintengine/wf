@@ -43,6 +43,8 @@
 /dashboard/*    /  200
 /leaderboards   /  200
 /leaderboards/* /  200
+/contributions  /  200
+/contributions/* /  200
 /ai             /  200
 /ai/*           /  200
 /riders         /  200
@@ -67,3 +69,5 @@
 /activity/*     /  200
 /account        /  200
 /account/*      /  200
+/points         /  200
+/points/*       /  200

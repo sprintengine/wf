@@ -34,6 +34,7 @@ const ON = Object.fromEntries(
     "LOST_FOUND",
     "EVENTS",
     "SESSIONS",
+    "POINTS",
     "ALERTS",
   ].map((s) => [`FEATURE_${s}`, "1"]),
 );

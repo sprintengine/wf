@@ -19,6 +19,7 @@ export default defineConfig({
       "comments/**/*.test.ts",
       "lostfound/**/*.test.ts",
       "videos/**/*.test.ts",
+      "points/**/*.test.ts",
       "events/**/*.test.ts",
       "sessions/**/*.test.ts",
       "share/**/*.test.ts",

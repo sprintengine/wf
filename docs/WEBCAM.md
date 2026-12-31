@@ -97,7 +97,7 @@ beach, and list the spot in `webcams.ts`. Export the images without metadata.
 ## Riders' videos
 
 A rider can send a video of any spot, whether or not it has a webcam, from
-"Add a video" on its page or "Help us out" where it has none (`spot/web/video/`,
+"Add a webcam" on its page (`spot/web/video/`,
 `videos/`). It is compared with what the webcam draws for the same hour, so what
 matters most is when and where it was filmed. The page reads both from the file
 where they are there, and the rider can correct them. Phones mostly leave the
@@ -107,5 +107,6 @@ Each is kept with where the time and the place came from, the wind as it felt,
 what the file says of itself (`VideoFacts` in `videos/shared/types.ts`: the
 frame rate, the turn, the lens and the way the camera faced, where it says) and
 the forecast for the hour as it stood when the video was sent. The video is in
-the pictures' private bucket. The site's team is emailed two links that work for
-30 days: one to the video, one to everything kept with it, as JSON.
+the pictures' private bucket. The site's team is emailed three links that work
+for 30 days: one to the video, one to everything kept with it, as JSON, and one
+to say what it is worth in points.

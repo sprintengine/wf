@@ -48,6 +48,8 @@ market/api/dist
 !lostfound/**
 # Riders' videos of the spots (videos/api, videos/shared).
 !videos/**
+# What riders earn for helping (points/api, points/shared).
+!points/**
 # Events on the map (events/api, events/shared).
 !events/**
 # The sessions shared on the map (sessions/api, sessions/shared).

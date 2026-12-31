@@ -20,11 +20,11 @@ export function NoWebcam({
         No <Force5 /> webcam here
       </h2>
       <p className="m-0 max-w-form text-body text-ink-2">
-        If you like our simulated webcam, you can help us add this spot.
+        Film it and add one for the community.
       </p>
       <Button className="mt-2" onClick={onHelp}>
         <Video size={18} strokeWidth={1.75} aria-hidden="true" />
-        Help us out
+        Add a webcam
       </Button>
       {children}
     </section>

@@ -44,6 +44,7 @@ const SECTIONS = [
   "LOST_FOUND",
   "EVENTS",
   "SESSIONS",
+  "POINTS",
 ];
 
 const production = settings({

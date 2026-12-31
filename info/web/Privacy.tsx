@@ -400,7 +400,7 @@ function Accounts() {
       {FEATURES.comments && (
         <Section title="Videos you send us">
           <P>
-            We use a video you send of a spot to improve our simulated webcams.
+            We use a video you send of a spot to make the community's webcams.
             Only the site's team can see it. With it we keep when and where it
             was filmed, what the file says about the camera, what you tell us
             about the wind, and the forecast for that hour. We are sent an email
@@ -409,6 +409,22 @@ function Accounts() {
           <P>
             We keep it until you delete your account, or until you ask us to
             delete it.
+          </P>
+        </Section>
+      )}
+
+      {FEATURES.points && (
+        <Section title="Points">
+          <P>
+            Beside your name on a comment is your level, which comes from what
+            you do here: comments and the upvotes on them, ratings, activities
+            and videos. Only you can see how many points you have and what they
+            are for.
+          </P>
+          <P>
+            We keep how you rate the conditions at a spot, and use it to improve
+            the forecast. Nobody else is told which ratings and upvotes are
+            yours. They are deleted with your account.
           </P>
         </Section>
       )}

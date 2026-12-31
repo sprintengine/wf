@@ -86,6 +86,7 @@ const styles = tv({
 // The account's copy of the rider, on a device that has signed in before.
 const AccountRider = lazy(() => import("../../shared/web/AccountRider"));
 // Sending a video of a spot, opened by a press.
+const RateDialog = lazy(() => import("./points/RateDialog"));
 const VideoDialog = lazy(() => import("./video/VideoDialog"));
 // What riders say about a spot, where the build has it switched on.
 const Comments = lazy(() => import("../../comments/web/Comments"));
@@ -484,6 +485,13 @@ function SpotPage({
       ? { step: "upload" }
       : null,
   );
+  // How it was: `?rate` opens it, in the same way.
+  const rates = FEATURES.points && !point;
+  const [rating, setRating] = useState<{ open: boolean } | null>(() =>
+    rates && new URLSearchParams(window.location.search).has("rate")
+      ? { open: true }
+      : null,
+  );
   const notices = (part: NoticesPart) => {
     const of = noticesOf(part, forecast.warnings, forecast.water_quality);
     return (
@@ -518,14 +526,23 @@ function SpotPage({
       comments={
         !point && (
           <>
-            {(FEATURES.lostFound || takesVideos) && (
+            {(FEATURES.lostFound || takesVideos || rates) && (
               <Rows className={styles().lost()}>
+                {rates && (
+                  <Row
+                    inList
+                    onClick={() => setRating({ open: true })}
+                    title="Rate the conditions"
+                    detail="Tell us how it was today"
+                    chevron
+                  />
+                )}
                 {takesVideos && (
                   <Row
                     inList
                     onClick={() => setVideo({ step: "upload" })}
-                    title="Add a video"
-                    detail="Help us improve our simulated webcams"
+                    title="Add a webcam"
+                    detail="Share a view with the community"
                     chevron
                   />
                 )}
@@ -563,6 +580,26 @@ function SpotPage({
   return (
     <>
       {report}
+      {rating && (
+        <Suspense fallback={null}>
+          <RateDialog
+            spot={spot}
+            forecast={forecast}
+            rider={rider}
+            units={units}
+            now={now}
+            open={rating.open}
+            auth={auth}
+            asked={account}
+            onSignIn={onAccount}
+            onClose={() => setRating({ open: false })}
+            onVideo={() => {
+              setRating({ open: false });
+              setVideo({ step: "upload" });
+            }}
+          />
+        </Suspense>
+      )}
       {video && (
         <Suspense fallback={null}>
           <VideoDialog

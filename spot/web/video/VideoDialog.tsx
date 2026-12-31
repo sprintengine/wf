@@ -27,6 +27,7 @@ import {
 } from "../../../videos/shared/types";
 import { shoreFacing } from "../../../force5/src/shoreFacing";
 import { useSpotPicture } from "../useSpotPicture";
+import { SignInFirst } from "../SignInFirst";
 import { readVideo } from "./fileFacts";
 import { refusal, videoUpload } from "./send";
 import { metresFrom, SpotMap, type Point } from "./SpotMap";
@@ -220,10 +221,10 @@ export default function VideoDialog({
   const signedIn = Boolean(auth?.signedIn);
   const title =
     step === "where"
-      ? `Film ${spot.name} for us`
+      ? `Add a webcam at ${spot.name}`
       : step === "sent"
         ? "Thanks, we have it"
-        : "Upload your video";
+        : "Add a webcam to the community";
   const actions =
     step === "where" ? (
       <>
@@ -292,7 +293,14 @@ export default function VideoDialog({
         <p className={s.line()}>Hang tight, we’ll confirm this shortly.</p>
       )}
       {step === "upload" && !signedIn && (
-        <SignIn auth={auth} asked={asked} onSignIn={onSignIn} />
+        <SignInFirst
+          auth={auth}
+          asked={asked}
+          onSignIn={onSignIn}
+          param={VIDEO_PARAM}
+        >
+          Sign in to upload
+        </SignInFirst>
       )}
       {step === "upload" && signedIn && !chosen && (
         <FileTile
@@ -399,8 +407,8 @@ export default function VideoDialog({
             />
           </Field>
           <p className={s.quiet()}>
-            We use your video to improve our simulated webcams. Nobody else sees
-            it.
+            We make the community’s webcams from videos like yours. Only our
+            team sees the video.
           </p>
         </>
       )}
@@ -410,40 +418,5 @@ export default function VideoDialog({
         </p>
       )}
     </Dialog>
-  );
-}
-
-/** Signed out: the way in, which comes back to this dialog. */
-function SignIn({
-  auth,
-  asked,
-  onSignIn,
-}: {
-  auth: SiteAuth | null;
-  asked: boolean;
-  onSignIn: () => void;
-}) {
-  const [pressed, setPressed] = useState(false);
-  const none = auth?.provider === "none";
-  useEffect(() => {
-    if (!pressed || !auth?.loaded) return;
-    setPressed(false);
-    if (auth.signedIn) return;
-    window.history.replaceState(window.history.state, "", `?${VIDEO_PARAM}`);
-    auth.signIn();
-  }, [pressed, auth]);
-  return (
-    <div>
-      <Button
-        variant="primary"
-        disabled={none || (asked && !auth?.loaded)}
-        onClick={() => {
-          setPressed(true);
-          onSignIn();
-        }}
-      >
-        {none ? "You can’t sign in right now" : "Sign in to upload"}
-      </Button>
-    </div>
   );
 }

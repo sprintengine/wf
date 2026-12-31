@@ -2178,15 +2178,21 @@ export async function spotForecast(
      * does, and no waves on sheltered water (./waves.ts).
      */
     rateWaves?: boolean;
+    /**
+     * Leave out the waves and the weather, whose files are ten times the size
+     * of the wind's: for a page that draws the wind first and asks again.
+     */
+    windFirst?: boolean;
   },
 ): Promise<SpotForecast> {
+  const none = { loaded: [], unavailable: [] };
   // Only the one square that holds the spot is read, of each model.
   const square = [spotSquare(spot.lat, spot.lon)];
   const [wind, waves, weather, tides, sea, warned, notices, sheltered] =
     await Promise.all([
       loadWind(source, options.now, square, isBritish(spot)),
-      loadWaves(source, options.now, square),
-      loadWeather(source, options.now, square),
+      options.windFirst ? none : loadWaves(source, options.now, square),
+      options.windFirst ? none : loadWeather(source, options.now, square),
       spotTides(source, spot.id, window),
       spotSea(source, spot.id),
       loadWarnings(source),

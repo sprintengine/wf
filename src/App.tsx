@@ -20,6 +20,7 @@ import { Button } from "../ui/Button";
 import { Link } from "../ui/Link";
 import { Empty } from "../ui/Empty";
 import { SpotSearch } from "../ui/SpotSearch";
+import { openPage } from "../shared/web/openPage";
 import { StarGlyphs } from "../ui/StarGlyphs";
 import { TopBar } from "../ui/TopBar";
 import type {
@@ -2113,7 +2114,7 @@ export default function App() {
    */
   const pressBesideList = (spot: Spot, bead: boolean) => {
     const card = bead ? cardOf(spot.id) : null;
-    if (!card) return window.location.assign(lightLink(spot));
+    if (!card) return openPage(lightLink(spot));
     card.scrollIntoView({
       block: "nearest",
       behavior: reducedMotion ? "auto" : "smooth",
@@ -2125,7 +2126,7 @@ export default function App() {
    * dock, the second opens the spot.
    */
   const pressOnPhoneMap = (spot: Spot) => {
-    if (peekId === spot.id) return window.location.assign(lightLink(spot));
+    if (peekId === spot.id) return openPage(lightLink(spot));
     setPeekId(spot.id);
   };
   const pressLight = (spot: Spot, bead: boolean) => {
@@ -2183,7 +2184,7 @@ export default function App() {
   const companionAction = (action: MapAction) => {
     if (action.type === "select_spot") {
       const spot = spots.find((s) => s.id === action.id);
-      if (spot) window.location.assign(lightLink(spot));
+      if (spot) openPage(lightLink(spot));
     } else if (action.type === "set_time") {
       if (strip.length)
         selectColumn(nearestColumn(strip, Date.parse(action.iso)));
@@ -3120,7 +3121,7 @@ export default function App() {
                     pills={pills}
                     onHoverSpot={hoverLight}
                     onOpenPage={(place) =>
-                      window.location.assign(
+                      openPage(
                         "id" in place
                           ? lightLink(place)
                           : pointHref(place.lat, place.lon, column?.validTime),

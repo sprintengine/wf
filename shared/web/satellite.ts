@@ -84,6 +84,10 @@ export function parseSpotPictures(json: unknown): SpotPictures | null {
 }
 
 let shared: Promise<SpotPictures | null> | null = null;
+let read: SpotPictures | null = null;
+
+/** The list where it is read already, so that a page draws with it at once. */
+export const spotPicturesRead = () => read;
 
 /**
  * The list, read once a page. A host with no list (none published yet), one
@@ -102,14 +106,16 @@ export function loadSpotPictures(
   return (shared ??= Promise.all([
     list(SPOT_PICTURES_PATH),
     britain ? list(BRITISH_PICTURES_PATH) : null,
-  ]).then(([own, british]) =>
-    own && british ? { ...own, britain: british } : (own ?? british),
+  ]).then(
+    ([own, british]) =>
+      (read = own && british ? { ...own, britain: british } : (own ?? british)),
   ));
 }
 
 /** Forget the list read, for a test. */
 export function resetSpotPictures() {
   shared = null;
+  read = null;
 }
 
 /** A point's pixel in Web Mercator at a 256-pixel tile's zoom. */

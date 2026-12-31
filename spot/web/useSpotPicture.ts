@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import {
   loadSpotPictures,
   spotPicture,
+  spotPicturesRead,
   type SpotPicture,
 } from "../../shared/web/satellite";
 
@@ -16,7 +17,10 @@ export function useSpotPicture(spot: {
   lat: number;
   lon: number;
 }): SpotPicture | null {
-  const [picture, setPicture] = useState<SpotPicture | null>(null);
+  const [picture, setPicture] = useState<SpotPicture | null>(() => {
+    const pictures = spotPicturesRead();
+    return pictures && spotPicture(pictures, spot);
+  });
   useEffect(() => {
     let current = true;
     void loadSpotPictures().then((pictures) => {

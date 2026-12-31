@@ -64,7 +64,13 @@
         "report": {
           "format": "json-lines",
           "trackEvent": "forecast_complete",
-          "trackBy": "model"
+          "trackBy": "model",
+          "freshness": {
+            "harmonie": {
+              "maxAgeHours": 17,
+              "url": "https://data.wingfoil.ie/weather/harmonie.json"
+            }
+          }
         }
       }
     },
@@ -128,7 +134,13 @@
         "report": {
           "format": "json-lines",
           "trackEvent": "forecast_complete",
-          "trackBy": "model"
+          "trackBy": "model",
+          "freshness": {
+            "icon-eu": {
+              "maxAgeHours": 30,
+              "url": "https://data.wingfoil.ie/weather/latest.json"
+            }
+          }
         }
       }
     },
@@ -190,7 +202,13 @@
         "report": {
           "format": "json-lines",
           "trackEvent": "forecast_complete",
-          "trackBy": "model"
+          "trackBy": "model",
+          "freshness": {
+            "icon-eu-weather": {
+              "maxAgeHours": 30,
+              "url": "https://data.wingfoil.ie/weather/icon-eu-weather.json"
+            }
+          }
         }
       }
     },
@@ -254,7 +272,13 @@
         "report": {
           "format": "json-lines",
           "trackEvent": "forecast_complete",
-          "trackBy": "model"
+          "trackBy": "model",
+          "freshness": {
+            "ukv": {
+              "maxAgeHours": 18,
+              "url": "https://data.wingfoil.ie/weather/ukv.json"
+            }
+          }
         }
       }
     },
@@ -317,7 +341,13 @@
         "report": {
           "format": "json-lines",
           "trackEvent": "forecast_complete",
-          "trackBy": "model"
+          "trackBy": "model",
+          "freshness": {
+            "ecmwf": {
+              "maxAgeHours": 40,
+              "url": "https://data.wingfoil.ie/weather/ecmwf.json"
+            }
+          }
         }
       }
     },
@@ -375,7 +405,13 @@
         "report": {
           "format": "json-lines",
           "trackEvent": "forecast_complete",
-          "trackBy": "model"
+          "trackBy": "model",
+          "freshness": {
+            "harmonie-eps": {
+              "maxAgeHours": 12,
+              "url": "https://data.wingfoil.ie/weather/harmonie-eps.json"
+            }
+          }
         }
       }
     },
@@ -437,7 +473,13 @@
         "report": {
           "format": "json-lines",
           "trackEvent": "forecast_complete",
-          "trackBy": "model"
+          "trackBy": "model",
+          "freshness": {
+            "ecmwf-ens": {
+              "maxAgeHours": 36,
+              "url": "https://data.wingfoil.ie/weather/ecmwf-ens.json"
+            }
+          }
         }
       }
     },
@@ -503,7 +545,13 @@
         "report": {
           "format": "json-lines",
           "trackEvent": "forecast_complete",
-          "trackBy": "model"
+          "trackBy": "model",
+          "freshness": {
+            "aifs": {
+              "maxAgeHours": 12,
+              "url": "https://data.wingfoil.ie/weather/aifs.json"
+            }
+          }
         }
       }
     },
@@ -569,7 +617,13 @@
         "report": {
           "format": "json-lines",
           "trackEvent": "forecast_complete",
-          "trackBy": "model"
+          "trackBy": "model",
+          "freshness": {
+            "gfs": {
+              "maxAgeHours": 13,
+              "url": "https://data.wingfoil.ie/weather/gfs.json"
+            }
+          }
         }
       }
     },
@@ -633,7 +687,13 @@
         "report": {
           "format": "json-lines",
           "trackEvent": "forecast_complete",
-          "trackBy": "model"
+          "trackBy": "model",
+          "freshness": {
+            "gefs": {
+              "maxAgeHours": 18,
+              "url": "https://data.wingfoil.ie/weather/gefs.json"
+            }
+          }
         }
       }
     },
@@ -699,7 +759,13 @@
         "report": {
           "format": "json-lines",
           "trackEvent": "forecast_complete",
-          "trackBy": "model"
+          "trackBy": "model",
+          "freshness": {
+            "arpege": {
+              "maxAgeHours": 12,
+              "url": "https://data.wingfoil.ie/weather/arpege.json"
+            }
+          }
         }
       }
     },
@@ -769,7 +835,13 @@
         "report": {
           "format": "json-lines",
           "trackEvent": "forecast_complete",
-          "trackBy": "model"
+          "trackBy": "model",
+          "freshness": {
+            "arome": {
+              "maxAgeHours": 12,
+              "url": "https://data.wingfoil.ie/weather/arome.json"
+            }
+          }
         }
       }
     },
@@ -833,7 +905,13 @@
         "report": {
           "format": "json-lines",
           "trackEvent": "forecast_complete",
-          "trackBy": "model"
+          "trackBy": "model",
+          "freshness": {
+            "gfs-wave": {
+              "maxAgeHours": 13,
+              "url": "https://data.wingfoil.ie/weather/gfs-wave.json"
+            }
+          }
         }
       }
     },
@@ -897,7 +975,13 @@
         "report": {
           "format": "json-lines",
           "trackEvent": "forecast_complete",
-          "trackBy": "model"
+          "trackBy": "model",
+          "freshness": {
+            "gfs-weather": {
+              "maxAgeHours": 14,
+              "url": "https://data.wingfoil.ie/weather/gfs-weather.json"
+            }
+          }
         }
       }
     },
@@ -962,7 +1046,13 @@
         "report": {
           "format": "json-lines",
           "trackEvent": "forecast_complete",
-          "trackBy": "model"
+          "trackBy": "model",
+          "freshness": {
+            "mi-swan": {
+              "maxAgeHours": 36,
+              "url": "https://data.wingfoil.ie/weather/mi-swan.json"
+            }
+          }
         }
       }
     },
@@ -1024,7 +1114,13 @@
         "report": {
           "format": "json-lines",
           "trackEvent": "forecast_complete",
-          "trackBy": "model"
+          "trackBy": "model",
+          "freshness": {
+            "ibi-wave": {
+              "maxAgeHours": 55,
+              "url": "https://data.wingfoil.ie/weather/ibi-wave.json"
+            }
+          }
         }
       }
     },
@@ -1088,7 +1184,13 @@
         "report": {
           "format": "json-lines",
           "trackEvent": "forecast_complete",
-          "trackBy": "model"
+          "trackBy": "model",
+          "freshness": {
+            "met-office-wave": {
+              "maxAgeHours": 12,
+              "url": "https://data.wingfoil.ie/weather/met-office-wave.json"
+            }
+          }
         }
       }
     },
@@ -1150,7 +1252,13 @@
         "report": {
           "format": "json-lines",
           "trackEvent": "forecast_complete",
-          "trackBy": "model"
+          "trackBy": "model",
+          "freshness": {
+            "currents": {
+              "maxAgeHours": 36,
+              "url": "https://data.wingfoil.ie/weather/currents.json"
+            }
+          }
         }
       }
     },
@@ -1215,7 +1323,13 @@
         "report": {
           "format": "json-lines",
           "trackEvent": "forecast_complete",
-          "trackBy": "model"
+          "trackBy": "model",
+          "freshness": {
+            "ecmwf-wave": {
+              "maxAgeHours": 24,
+              "url": "https://data.wingfoil.ie/weather/ecmwf-wave.json"
+            }
+          }
         }
       }
     },
@@ -1280,7 +1394,13 @@
         "report": {
           "format": "json-lines",
           "trackEvent": "forecast_complete",
-          "trackBy": "model"
+          "trackBy": "model",
+          "freshness": {
+            "ecmwf-weather": {
+              "maxAgeHours": 24,
+              "url": "https://data.wingfoil.ie/weather/ecmwf-weather.json"
+            }
+          }
         }
       }
     },
@@ -1340,7 +1460,13 @@
         "report": {
           "format": "json-lines",
           "trackEvent": "forecast_complete",
-          "trackBy": "model"
+          "trackBy": "model",
+          "freshness": {
+            "tides": {
+              "maxAgeHours": 30,
+              "url": "https://data.wingfoil.ie/marine/tides.json"
+            }
+          }
         }
       }
     },
@@ -1407,7 +1533,13 @@
         "report": {
           "format": "json-lines",
           "trackEvent": "forecast_complete",
-          "trackBy": "model"
+          "trackBy": "model",
+          "freshness": {
+            "sea-temperature": {
+              "maxAgeHours": 48,
+              "url": "https://data.wingfoil.ie/marine/sea-temperature.json"
+            }
+          }
         }
       }
     },
@@ -1470,7 +1602,13 @@
         "report": {
           "format": "json-lines",
           "trackEvent": "forecast_complete",
-          "trackBy": "model"
+          "trackBy": "model",
+          "freshness": {
+            "shelf-temperature": {
+              "maxAgeHours": 60,
+              "url": "https://data.wingfoil.ie/marine/shelf-temperature.json"
+            }
+          }
         }
       }
     },
@@ -1528,7 +1666,17 @@
         "report": {
           "format": "json-lines",
           "trackEvent": "forecast_complete",
-          "trackBy": "model"
+          "trackBy": "model",
+          "freshness": {
+            "blend": {
+              "maxAgeHours": 3,
+              "url": "https://data.wingfoil.ie/weather/blend.json"
+            },
+            "wave-blend": {
+              "maxAgeHours": 3,
+              "url": "https://data.wingfoil.ie/weather/wave-blend.json"
+            }
+          }
         }
       }
     },
@@ -1593,7 +1741,13 @@
         "report": {
           "format": "json-lines",
           "trackEvent": "forecast_complete",
-          "trackBy": "model"
+          "trackBy": "model",
+          "freshness": {
+            "blend": {
+              "maxAgeHours": 3,
+              "url": "https://data.wingfoil.ie/weather/blend.json"
+            }
+          }
         }
       }
     },
@@ -1650,7 +1804,13 @@
         "report": {
           "format": "json-lines",
           "trackEvent": "forecast_complete",
-          "trackBy": "model"
+          "trackBy": "model",
+          "freshness": {
+            "wind-obs": {
+              "maxAgeHours": 6,
+              "url": "https://data.wingfoil.ie/marine/wind-observations.json"
+            }
+          }
         }
       }
     },
@@ -1707,7 +1867,13 @@
         "report": {
           "format": "json-lines",
           "trackEvent": "forecast_complete",
-          "trackBy": "model"
+          "trackBy": "model",
+          "freshness": {
+            "warnings": {
+              "maxAgeHours": 3,
+              "url": "https://data.wingfoil.ie/marine/warnings.json"
+            }
+          }
         }
       }
     },
@@ -1764,7 +1930,13 @@
         "report": {
           "format": "json-lines",
           "trackEvent": "forecast_complete",
-          "trackBy": "model"
+          "trackBy": "model",
+          "freshness": {
+            "water-quality": {
+              "maxAgeHours": 3,
+              "url": "https://data.wingfoil.ie/marine/water-quality.json"
+            }
+          }
         }
       }
     },
@@ -1821,7 +1993,13 @@
         "report": {
           "format": "json-lines",
           "trackEvent": "forecast_complete",
-          "trackBy": "model"
+          "trackBy": "model",
+          "freshness": {
+            "forecast-archive": {
+              "maxAgeHours": 3,
+              "url": "https://data.wingfoil.ie/verify/forecast-archive.json"
+            }
+          }
         }
       }
     },
@@ -1881,7 +2059,13 @@
         "report": {
           "format": "json-lines",
           "trackEvent": "forecast_complete",
-          "trackBy": "model"
+          "trackBy": "model",
+          "freshness": {
+            "verify": {
+              "maxAgeHours": 36,
+              "url": "https://data.wingfoil.ie/verify/scores.json"
+            }
+          }
         }
       }
     },

@@ -227,15 +227,11 @@ test("the wind's two layers: the particles on and off by themselves, over the Wi
   expect(
     await page.evaluate((key) => localStorage.getItem(key), CHART_FIELD_KEY),
   ).toBe("wind");
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 6 });
   await page.reload();
   await expect(canvas).toHaveAttribute("data-wind", "wash");
-  // As it opens, the chart clears the particles' canvas; on a slow machine that
-  // comes after the attribute, so it is still only from there.
-  await expect
-    .poll(() => page.evaluate(() => window.particleWork.clears), {
-      timeout: 30000,
-    })
-    .toBeGreaterThan(0);
+  await expect(page.locator(".map-loading")).toHaveCount(0, { timeout: 30000 });
   await expectIdle(page);
   expect(await inked(page)).toBe(0);
 });

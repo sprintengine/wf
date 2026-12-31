@@ -1,13 +1,13 @@
 import {
   expect,
-  chosenName,
-  siteNav,
+  openChart,
   openMenu,
-  siteRow,
+  type Page,
   SITE_ROW_TEXTS,
+  siteNav,
+  siteRow,
   SPOTS_KEY,
   test,
-  type Page,
 } from "./fixtures";
 import { SAMPLE_CLOCK } from "./columns";
 
@@ -1056,10 +1056,7 @@ test.describe("on a desktop", () => {
   test("is in the site menu, the home page, and the chart is in its menu", async ({
     page,
   }) => {
-    await page.goto("/?map");
-    await expect(page.locator(".spot-marker")).toHaveCount(149, {
-      timeout: 30000,
-    });
+    await openChart(page);
     await page.getByRole("button", { name: "Site menu" }).click();
     const row = siteRow(page, "Spot finder");
     await expect(row).toHaveAttribute("href", "/");
@@ -1086,7 +1083,7 @@ test.describe("on a desktop", () => {
     await expect(siteRow(page, "Settings")).toBeVisible();
     await siteRow(page, "Chart").click();
     await expect(page).toHaveURL(/\/\?map$/);
-    await expect(page.locator(".spot-marker")).toHaveCount(149);
+    await expect(page.locator("[data-chart-time]")).toBeVisible();
     expect(
       await page.evaluate(() => (window as { stayed?: boolean }).stayed),
     ).toBe(true);
@@ -1235,13 +1232,9 @@ test.describe("on a desktop", () => {
     await expect(page.locator("[data-chart-tools]")).toBeVisible({
       timeout: 30000,
     });
-    // A link to a spot on the chart is the full chart on it, the scrub bar
-    // naming it.
+    // An old link to a spot on the chart is the spot's own page.
     await page.goto("/?spot=brandon");
-    await expect(chosenName(page)).toHaveText("Brandon Bay", {
-      timeout: 30000,
-    });
-    await expect(page.locator("[data-chart-tools]")).toBeVisible();
+    await expect(page).toHaveURL(/\/spot\/brandon$/);
   });
 });
 

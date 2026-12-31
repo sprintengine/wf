@@ -5,14 +5,14 @@
  * "Daylight only"; `nightHours` in force5/src/prefs.ts, kept on the
  * device). After dark is from last light to first light, civil dusk to civil
  * dawn, the sun 6° below the horizon (force5/src/sun.ts): an hour is after
- * dark when its time falls in that stretch, as the chart's scrub bar and the
+ * dark when its time falls in that stretch, as the chart's time picker and the
  * spot page both decide it. The twilight either side of the sun's own day
  * stays.
  *
  * Left out, the night is not drawn as a gap: the days are joined side by side,
  * a thin line between them. A `Fold` is that timeline: a time along it with
- * the hidden stretches taken out, and back. Plain arithmetic, so the scrub
- * bar (src/ScrubBar.tsx) and the spot page's graph
+ * the hidden stretches taken out, and back. Plain arithmetic, so the
+ * time pickers (src/dayScrub.ts) and the spot page's graph
  * (spot/web/report/SpotReport.tsx) fold the same night the same way.
  */
 import { dayNights } from "../../force5/src/sun";

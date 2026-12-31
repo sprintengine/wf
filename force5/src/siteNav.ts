@@ -293,8 +293,8 @@ export function isOldFinderPath(pathname: string): boolean {
 /**
  * The full chart: the menu's Chart and every way back named Chart. It is the
  * home page with the chart opened over the list to the whole screen
- * (src/App.tsx), and so is any address on the root that names a spot
- * (`/?spot=keel`, the chart open on Keel). `/?chart`, the chart's word until
+ * (src/App.tsx). An address on the root that names a spot (`/?spot=keel`)
+ * goes on to the spot's own page. `/?chart`, the chart's word until
  * 26 October 2026, is read as this one.
  */
 export const MAP_PARAM = "map";
@@ -307,17 +307,6 @@ export function asksChart(url: { pathname: string; search: string }) {
   if (url.pathname !== "/") return false;
   const query = new URLSearchParams(url.search);
   return query.has(MAP_PARAM) || query.has(OLD_CHART_PARAM);
-}
-
-/**
- * Whether an address is the full chart: asked for by name, or on a spot.
- * Anything else on the root is the spot finder.
- */
-export function isChartAddress(url: { pathname: string; search: string }) {
-  return (
-    asksChart(url) ||
-    (url.pathname === "/" && new URLSearchParams(url.search).has("spot"))
-  );
 }
 
 /**
@@ -334,54 +323,11 @@ export function cameFromFinder(referrer: string, origin: string): boolean {
   } catch {
     return false;
   }
-  return (
-    from.origin === origin && from.pathname === "/" && !isChartAddress(from)
-  );
+  return from.origin === origin && from.pathname === "/" && !asksChart(from);
 }
 
 /** The map's phone: under this width a spot's link opens its own page. */
 export const PHONE_WIDTH = "(max-width: 720px)";
-
-/**
- * Whether the page opens on the full chart: an address that asks for it,
- * save a spot's on a phone, which opens the spot's own page instead (the
- * owner's ruling of 2026-11-10, src/App.tsx). The page's entry reads it too,
- * to ask for the chart's own model before the map has arrived
- * (force5/src/boot.ts `openingMapModel`).
- */
-export function opensFullChart(
-  url: { pathname: string; search: string },
-  phone: boolean,
-) {
-  return (
-    isChartAddress(url) &&
-    !(
-      phone &&
-      url.pathname === "/" &&
-      new URLSearchParams(url.search).has("spot")
-    )
-  );
-}
-
-/**
- * The full chart's address with `id` as its spot, or with none, the rest of
- * the address kept as it was: `/?spot=keel` with a spot (a spot names the
- * chart by itself), and `/?map` without one, so letting go of a spot never
- * leaves the chart's address for the list's.
- */
-export function chartAddress(href: string, id: string | null): string {
-  const url = new URL(href);
-  const query = url.searchParams;
-  query.delete(OLD_CHART_PARAM);
-  if (id) {
-    query.delete(MAP_PARAM);
-    query.set("spot", id);
-  } else {
-    query.delete("spot");
-    if (!query.has(MAP_PARAM)) query.set(MAP_PARAM, "");
-  }
-  return url.pathname + tidySearch(query) + url.hash;
-}
 
 /**
  * A query as an address writes it, with the full chart's word bare (`?map`,
@@ -677,9 +623,6 @@ export const pointName = (lat: number, lon: number) =>
  */
 export const pointHref = (lat: number, lon: number, at?: string) =>
   `/spot/${pointId(lat, lon)}${atQuery(at)}`;
-
-/** The map, opened on a riding place, as every link back to it is written. */
-export const mapSpotHref = (id: string) => `/?spot=${encodeURIComponent(id)}`;
 
 /**
  * Every path with no file behind it that the entry point draws, as the SPA

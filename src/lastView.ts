@@ -2,8 +2,7 @@
  * Where the site's root opens, and where the chart was last centred.
  *
  * The root is the spot finder (since 26 October 2026), with the chart beside
- * it on a wide screen; the full chart is the root with `?map`, or with a spot
- * (`/?spot=keel`). Two old addresses are still answered: `/spots`, the
+ * it on a wide screen; the full chart is the root with `?map`. Two old addresses are still answered: `/spots`, the
  * finder's own until then, is the root, and `/?chart`, the full chart's word,
  * is `/?map`. Both are put right in the address before the map reads it.
  *

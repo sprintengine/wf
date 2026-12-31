@@ -2,7 +2,6 @@
 // and the other sections never ask for MapLibre's CSS or the chart's.
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./map.css";
-import "./scrub.css";
 import {
   lazy,
   memo,
@@ -16,11 +15,10 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { ChevronDown, LocateFixed, X } from "lucide-react";
-import { Button, buttonStyles } from "../ui/Button";
+import { LocateFixed, X } from "lucide-react";
+import { Button } from "../ui/Button";
 import { Link } from "../ui/Link";
 import { Empty } from "../ui/Empty";
-import { Select } from "../ui/Select";
 import { SpotSearch } from "../ui/SpotSearch";
 import { StarGlyphs } from "../ui/StarGlyphs";
 import { TopBar } from "../ui/TopBar";
@@ -71,14 +69,10 @@ import {
   type Readings,
 } from "./finder/useReadings";
 import { speedWords } from "../force5/src/units";
-import { rideWedge } from "../force5/src/rideWedge";
 import { parseWindLayers, type WindLayers } from "../force5/src/windLayer";
-import { isFocusStyle, loupeRose, type FocusStyle } from "../force5/src/focus";
-import ScrubBar from "./ScrubBar";
 import { LAYER_DEFAULTS, layerSwitches } from "./layerGroups";
 import LayersSheet from "./LayersSheet";
 import { LayersGlyph } from "./chartGlyphs";
-import MapScales from "./MapScales";
 import {
   CHART_FIELD_KEY,
   DEFAULT_CHART_FIELD,
@@ -92,7 +86,6 @@ import {
   windWith,
   type MapField,
 } from "../force5/src/mapField";
-import { tourOffered, tourSeen } from "./tourOffer";
 import { SiteMenu } from "../force5/src/SiteMenu";
 import {
   CHART_HREF,
@@ -101,10 +94,8 @@ import {
   OLD_SETTINGS_PARAMS,
   PHONE_WIDTH,
   asksSettings,
-  isChartAddress,
-  opensFullChart,
+  asksChart,
   mapAsk,
-  mapSpotHref,
   type MapAsk,
   pointHref,
   spotHref,
@@ -112,11 +103,9 @@ import {
 } from "../force5/src/siteNav";
 import { MAP_ASK_EVENT } from "./PagesOverMap";
 import { saveChartCentre } from "./lastView";
-import { InfoPop } from "./InfoPop";
 import MapDock from "./MapDock";
 import { scrubHours } from "./dayScrub";
-import { IRELAND } from "../force5/src/chartStyle";
-import { areaWind } from "./stripWind";
+
 import { hourWords } from "./stripHours";
 import useRunRefresh, {
   loadNewerRun,
@@ -154,7 +143,6 @@ import {
   nearestSpots,
 } from "./finder/finder";
 import { ridingLocations } from "./locations";
-import { openingSpot, spotAddress } from "./openingSpot";
 import {
   clipTo,
   fitPaddingOver,
@@ -180,7 +168,6 @@ import {
 import { WAVE_SOURCE_PREFERENCE } from "../force5/src/waves";
 import { runLabel } from "../force5/src/revalidate";
 import {
-  choiceName,
   chosenModel,
   leadText,
   modelName,
@@ -208,10 +195,10 @@ const AccountRider = lazy(() => import("../shared/web/AccountRider"));
 const SpotFinder = lazy(() =>
   import("./finder/SpotFinder").then((m) => ({ default: memo(m.default) })),
 );
-// Its map's time picker, which the full chart has not: only an address that
-// opens on the finder asks for it at once.
+// The time picker at its map's foot, and the full chart's, which is the same one.
 const loadDayScrub = () => import("./DayScrub");
 const DayScrub = lazy(loadDayScrub);
+const ChartTime = lazy(() => import("./ChartTime"));
 // What riders put on the map, where the build has any of it switched on.
 const EventsMenu = lazy(() => import("./EventsMenu"));
 const MapEvents = lazy(() => import("./MapEvents"));
@@ -224,17 +211,12 @@ const SpotPeek = lazy(() => import("./SpotPeek"));
 // address that opens on the full chart asks for it at once.
 const loadWindMap = () => import("../force5/src/WindMap");
 
-/** A spot's address on the full chart, `/?spot=keel`. */
-const spotOnChart = (url: { pathname: string; search: string }) =>
-  url.pathname === "/" && new URLSearchParams(url.search).has("spot");
 const WindMap = lazy(loadWindMap);
-if (isChartAddress(window.location)) void loadWindMap();
-else void loadDayScrub();
-// Settings and the tour, each only when asked for; the tour's offer only on
-// a first visit (src/tourOffer.ts).
+if (asksChart(window.location)) void loadWindMap();
+void loadDayScrub();
+// Settings and the tour, each only when asked for.
 const Settings = lazy(() => import("./Settings"));
 const Tour = lazy(() => import("./Tour"));
-const TourPrompt = lazy(() => import("./TourPrompt"));
 import type { MapAction } from "../companion/shared/protocol";
 import { parseRider, withRiderModel } from "../force5/src/prefs";
 import type { Rider } from "../force5/src/stars";
@@ -254,7 +236,6 @@ import {
 } from "../force5/src/timeline";
 import { tideAt } from "../force5/src/tides";
 import { FEATURES } from "../shared/web/features";
-import { closeSpots, findSpots } from "../shared/web/spotSearch";
 import { useWarnings } from "./useWarnings";
 import { useWaterQuality } from "./useWaterQuality";
 import { useWindObs } from "../shared/web/useWindObs";
@@ -285,9 +266,6 @@ const WIND_KEY = "wingfoil.map.wind.v2";
  */
 const OLD_WIND_KEY = "wingfoil.map.wind.v1";
 const LAYERS_KEY = "wingfoil.map.layers.v1";
-const FOCUS_KEY = "wingfoil.map.focus.v1";
-/** The focus is on the point tapped on the map, not a riding place. */
-const AT_POINT = "@point";
 /**
  * What is open over the chart and shuts on a press away from it: the
  * search with its results, and the site menu, the Layers, Settings or the
@@ -320,6 +298,8 @@ const degrees = (lat: number, lon: number) =>
 const PHONE = PHONE_WIDTH;
 /** Beside the list no spot's name stands on the map: its card says it. */
 const NO_NAMES: ReadonlySet<string> = new Set();
+/** The full chart is the forecast alone: no spot stands on it. */
+const NO_SPOTS: readonly Spot[] = [];
 /** No readings yet for the places listed. */
 const NO_READINGS: ReadonlyMap<string, Readings> = new Map();
 
@@ -344,13 +324,18 @@ function pillReading(
   };
 }
 /**
- * What the full chart opens on, west-south, east-north: all of Ireland
- * (force5/src/chartStyle.ts `IRELAND`) and a couple of degrees of the
- * Atlantic to its west, so the weather on its way in is in view.
+ * What the full chart opens on, west-south, east-north: Ireland and the
+ * weather on its way to it, from well out in the Atlantic to the North Sea;
+ * on a phone, which is tall, more of the north and the south and less of the
+ * west.
  */
 const CHART_OPENING: [[number, number], [number, number]] = [
-  [-13, 51.1],
-  [-5.42, 55.42],
+  [-32, 45],
+  [6, 62],
+];
+const CHART_OPENING_PHONE: [[number, number], [number, number]] = [
+  [-19, 45],
+  [1, 62],
 ];
 /** Room for the chart beside the spot finder's list, as the home page has it. */
 const SPLIT = "(min-width: 1100px)";
@@ -384,20 +369,13 @@ const DEFAULT_LAYERS: MapLayers = {
 };
 
 /**
- * Runs `then` once the next frame is painted: a frame's own callbacks run
- * before its paint, and a task queued from one runs after it.
- */
-const afterPaint = (then: () => void) =>
-  requestAnimationFrame(() => window.setTimeout(then));
-
-/**
  * The first stop for the keys on the list and the chart, out of sight until
  * it has the focus: past the menu and the chart's lights to what the page is
  * for (#222). On the full chart, its time, which the arrows then step.
  */
 const SKIP = {
   list: { label: "Skip to the spots", to: "[data-finder-list]" },
-  chart: { label: "Skip to the time", to: ".scrub .sb-time" },
+  chart: { label: "Skip to the time", to: "[data-chart-time] input" },
 };
 
 function useMedia(query: string) {
@@ -450,26 +428,26 @@ export default function App() {
   /**
    * The spot finder, the home page, with the chart beside it on a wide
    * screen; or the full chart, the same chart opened out over the whole
-   * screen (`/?map`, or a spot's `/?spot=keel`). One app, one set of data,
+   * screen (`/?map`). One app, one set of data,
    * and one map, which is never taken down once it is made: the panel
    * beside the list and the full chart are the same map in a bigger box.
    */
-  // On a phone the finder's own Map and List are the way in, and the full
-  // chart is the menu's Chart alone: a link to a spot on the chart opens the
-  // spot's own page there instead (the owner's ruling of 2026-11-10).
   const phone = useMedia(PHONE);
   const [page, setPage] = useState<Page>(() =>
-    opensFullChart(window.location, phone) ? "chart" : "finder",
+    asksChart(window.location) ? "chart" : "finder",
   );
   const pageRef = useRef(page);
   pageRef.current = page;
+  // The chart has no spots: a link to one on it, as the chart gave out until
+  // 2026-12-31, opens the spot's own page.
   useEffect(() => {
-    if (!phone || !spotOnChart(window.location)) return;
     const query = new URLSearchParams(window.location.search);
-    window.location.replace(
-      spotHref(query.get("spot")!, query.get("at") ?? undefined),
-    );
-    // Only as the page opens: a spot chosen on the chart itself stays there.
+    const spot = query.get("spot");
+    if (spot && window.location.pathname === "/")
+      window.location.replace(
+        // A notification's link has its hour as `t` (alerts/api/evaluate.ts).
+        spotHref(spot, query.get("at") ?? query.get("t") ?? undefined),
+      );
   }, []);
   /** Room for the chart beside the list. */
   const split = useMedia(SPLIT);
@@ -561,20 +539,12 @@ export default function App() {
   // The reader's place in the forecast is a valid time, never an index.
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
   const chosenTime = useRef(false);
-  const [point, setPoint] = useState<Spot | null>(null);
-  /**
-   * Whether the opening spot has been worked out (it waits for the places):
-   * until then the scrub bar is not drawn, so a linked spot never comes in over a
-   * moment of "no spot".
-   */
-  const [opened, setOpened] = useState(false);
   const [failed, setFailed] = useState(false);
   const [frameError, setFrameError] = useState("");
   const [retry, setRetry] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(
     () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
-  const [focusId, setFocusId] = useState<string | null>(null);
   const [picked, setPicked] = useState<Picked | null>(null);
   /**
    * Whether the chart's Layers sheet (src/LayersSheet.tsx) is open; it is
@@ -586,10 +556,9 @@ export default function App() {
   const [info, setInfo] = useState<InfoSection | null>(null);
   /** The part it is drawn at: kept while it fades out, once shut. */
   const infoShown = useFadeOut(info);
-  /** Settings, the tour, or the first visit's offer of it, over the chart. */
-  const [guide, setGuide] = useState<"offer" | "tour" | "settings" | null>(
-    () =>
-      asksSettings(location) ? "settings" : tourOffered() ? "offer" : null,
+  /** Settings or the tour, over the chart. */
+  const [guide, setGuide] = useState<"tour" | "settings" | null>(() =>
+    asksSettings(location) ? "settings" : null,
   );
   /** Settings is kept while it fades out, once shut. */
   const settingsShown = useFadeOut(guide === "settings");
@@ -692,15 +661,6 @@ export default function App() {
     setWind(next);
     store.set(WIND_KEY, JSON.stringify(next));
   };
-  /** The mark round the chosen spot: the loupe, if the rider turned it on (a range ring kept from before 2026-11-08 is none). */
-  const [focusStyle, setFocusStyle] = useState<FocusStyle>(() => {
-    const saved = store.get(FOCUS_KEY);
-    return isFocusStyle(saved) ? saved : LAYER_DEFAULTS.focusStyle;
-  });
-  const chooseFocusStyle = (style: FocusStyle) => {
-    setFocusStyle(style);
-    store.set(FOCUS_KEY, style);
-  };
   // The rail's own: the field's two (the tidal depth, the rain) are not kept
   // here, and the coloured wind is kept as the field.
   const chooseLayers = ({ foil: _foil, rain: _rain, ...next }: MapLayers) => {
@@ -743,8 +703,6 @@ export default function App() {
   const finderSeen = useRef(false);
   if (page === "finder" || gustDue) finderSeen.current = true;
 
-  const dock = useRef<HTMLDivElement>(null);
-  const [dockHeight, setDockHeight] = useState(110);
   /**
    * The room the finder's map dock takes at the map's foot (src/MapDock.tsx);
    * none on the full chart, which has no dock.
@@ -774,14 +732,6 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [modelNotice]);
   useEffect(() => () => modelRequest.current?.abort(), []);
-  // A link to a spot that is not on the map (`/?spot=does-not-exist`): the
-  // chart opens as it would with none, and says so until dismissed or a
-  // spot is chosen, so the rider knows the link was wrong (#225).
-  const [missingSpot, setMissingSpot] = useState<string | null>(null);
-  useEffect(() => {
-    if (point) setMissingSpot(null);
-  }, [point]);
-
   /* ---- the rider's spots ---- */
   const fav = favourites();
   const favState = useSyncExternalStore(fav.subscribe, fav.get);
@@ -847,15 +797,6 @@ export default function App() {
           setSelectedTime(
             validated.frames[nearestFrame(validated.frames)].validTime,
           );
-        // No default place, and no spot's week until a spot is chosen: only a link
-        // opens on one, focused (src/openingSpot.ts). A remembered or starred
-        // spot waits for the reader to tap it.
-        const linked = openingSpot(location.search, places);
-        setPoint(linked);
-        const asked = new URLSearchParams(location.search).get("spot");
-        if (asked && !linked) setMissingSpot(asked);
-        setOpened(true);
-        if (linked) setFocusId(linked.id);
       })
       .catch((e) => {
         if (controller.signal.aborted) return;
@@ -888,15 +829,6 @@ export default function App() {
     };
   }, []);
 
-  useEffect(() => {
-    if (!dock.current) return;
-    const observer = new ResizeObserver(([entry]) =>
-      setDockHeight(entry.target.getBoundingClientRect().height),
-    );
-    observer.observe(dock.current);
-    return () => observer.disconnect();
-  }, [failed, !!manifest]);
-
   /* ---- the published blend, and the models only when they are wanted ---- */
   const spotBlend = useSpotBlend(!!pendingModel);
   // The published blend rates HARMONIE, then ECMWF: a rider who picked
@@ -908,20 +840,19 @@ export default function App() {
     starsFromAt(rider.starsFrom),
   );
   // The lights read the spot squares in view, once the camera settles, and
-  // the open spot's and the reader's own wherever they are: never every place.
+  // the reader's own wherever they are: never every place.
   const mapView = useViewBounds(mapReady ? controls.current?.map : null);
-  // With no spot open, that is the squares in view and the reader's own, and
+  // That is the squares in view and the reader's own, and
   // the places the spot finder lists.
   const finderIds = finderWant;
   const ownPlaces = useMemo(() => {
     const ids = new Set([
-      ...(point ? [point.id] : []),
       ...starred,
       ...frequent.map((v) => v.id),
       ...finderIds,
     ]);
     return spots.filter((spot) => ids.has(spot.id));
-  }, [spots, point?.id, starred, frequent, finderIds]);
+  }, [spots, starred, frequent, finderIds]);
   const blendSquares = useBlendSquares(
     pointer,
     useMemo(
@@ -1363,13 +1294,8 @@ export default function App() {
     [spots],
   );
   const first = useMemo(
-    () => [
-      ...finderIds,
-      ...(point ? [point.id] : []),
-      ...starred,
-      ...frequent.map((v) => v.id),
-    ],
-    [point?.id, starred, frequent, finderIds],
+    () => [...finderIds, ...starred, ...frequent.map((v) => v.id)],
+    [starred, frequent, finderIds],
   );
   // Without the published blend (another model picked, or none published) the
   // same squares are read from every wind model; with it, none of them.
@@ -1415,11 +1341,10 @@ export default function App() {
     warnings,
     water,
   );
-  // Settings' week: the open spot's, else a spot of the rider's own, else one
-  // near them, the first of them whose hours are in hand.
+  // Settings' week: a spot of the rider's own, else one near them, the first of them whose hours are in hand.
   const settingsWeek = useMemo(() => {
     if (!settingsShown) return null;
-    const place = [...(point ? [point.id] : []), ...starred, ...first]
+    const place = [...starred, ...first]
       .filter((id) => hours.get(id)?.length)
       .map((id) => places.find((entry) => entry.id === id))
       .find(Boolean);
@@ -1436,7 +1361,7 @@ export default function App() {
         );
       },
     };
-  }, [settingsShown, version, point?.id, first, places, strip, clockNow]);
+  }, [settingsShown, version, first, places, strip, clockNow]);
   // Beside the list, the lights are at the hour the cards show; on the full
   // chart, at the chart's own.
   const panelAt = useMemo(
@@ -1470,11 +1395,6 @@ export default function App() {
       page === "chart" || !split
         ? null
         : new Map(cardsSeen.map((id, i) => [id, i]));
-    // The riding wedge is the open spot's alone: on every light at once it
-    // buried the chart, and it is a reading of one place, not an overview.
-    // Under the loupe it goes: the rose is the same thing, bigger.
-    const open = picked ? null : (point?.id ?? null);
-    const loupeOn = focusStyle === "loupe" && !!open && focusId === open;
     for (const spot of spots) {
       const row = hours.get(spot.id);
       const hour = row?.[lightAt];
@@ -1493,16 +1413,6 @@ export default function App() {
         gustKn: hour?.gustKn ?? null,
         compass: hour?.from != null ? compass(hour.from) : null,
         mark: offshoreMark(hour?.rating ?? null, rider),
-        wedge:
-          spot.id === open && !loupeOn && hour?.rating
-            ? rideWedge(
-                rider,
-                hour.windKn,
-                hour.gustKn,
-                hour.from,
-                spot.facing ?? null,
-              )
-            : null,
         order: seen ? (seen.get(spot.id) ?? null) : null,
         // A bead says the same once lit: what is known of it.
         pill: pillContent(fieldShown, reading, prefs.units, prefs.waveUnits),
@@ -1524,12 +1434,7 @@ export default function App() {
     prefs.units,
     prefs.waveUnits,
     rider,
-    picked,
-    point?.id,
-    focusStyle,
-    focusId,
   ]);
-  const named = useMemo(() => new Set(starred), [starred]);
   const column = strip[selected];
   const lightColumn = strip[lightAt];
   /** "14:00 3 stars, SW 14 knots", or nothing until it is read. */
@@ -1765,19 +1670,15 @@ export default function App() {
         )
       : null;
 
-  /* ---- choosing a spot ---- */
+  /* ---- a point on the chart ---- */
   /**
-   * Each spot chosen is a step in the page's history, with the spot in its
-   * link (`/?spot=keel`, src/openingSpot.ts): the link can be shared, Back
-   * goes to the spot before or, from the first, to none chosen, and Forward
-   * comes back. A tapped point is a step too, with the full chart's own link
-   * (`/?map`), and the point in the entry's state; a tap after a tap only
-   * moves it. Each step counts how far it is from the list the chart was
-   * opened from, if it was (`fromList`), so the menu's Spot finder goes back
-   * to it.
+   * A tapped point is a step in the page's history, with the chart's own link
+   * (`/?map`) and the point in the entry's state, so Back lets go of it; a tap
+   * after a tap only moves it. Each step counts how far it is from the list
+   * the chart was opened from, if it was (`fromList`), so the menu's Spot
+   * finder goes back to it.
    */
-  const remember = (id: string | null, at?: TappedAt) => {
-    const href = spotAddress(location.href, id);
+  const remember = (at?: TappedAt) => {
     const here = window.history.state as (MapEntry & ListEntry) | null;
     const steps = here?.fromList;
     const state: MapEntry & ListEntry = at ? { mapPoint: at } : {};
@@ -1785,44 +1686,17 @@ export default function App() {
       window.history.replaceState(
         steps ? { ...state, fromList: steps } : state,
         "",
-        href,
       );
-    else if (
-      at ||
-      here?.mapPoint ||
-      href !== location.pathname + location.search + location.hash
-    )
+    else if (at || here?.mapPoint)
       window.history.pushState(
         steps ? { ...state, fromList: steps + 1 } : state,
         "",
-        href,
       );
   };
-  /**
-   * A light pressed on the full chart. It is drawn as the open spot's at once,
-   * and its card, the flight and the step in the history wait until that is
-   * painted, drawn as a transition: drawn in the tap's own task, they
-   * held its answer back by a third of a second and more (#250).
-   */
-  const openLight = (spot: Spot) => {
-    controls.current?.choose(spot.id);
-    afterPaint(() => startTransition(() => selectSpot(spot)));
-  };
-  const selectSpot = (spot: Spot, fly = true) => {
-    showSpot(spot, fly);
-    fav.visit(spot.id);
-    remember(spot.id);
-  };
-  const showSpot = (spot: Spot, fly = true) => {
-    setPicked(null);
-    setPoint(spot);
-    setFocusId(spot.id);
-    if (fly) controls.current?.flyTo(spot);
-  };
-  /** A tap on the open map: the point marked, its name the way to its page, and the focus on it. */
+  /** A tap on the open map: the point marked, the wind beside it and its name the way to its page. */
   const pickPoint = (at: TappedAt) => {
     showPoint(at);
-    remember(null, at);
+    remember(at);
   };
   const showPoint = (at: TappedAt) => {
     const coords = degrees(at.lat, at.lon);
@@ -1833,14 +1707,11 @@ export default function App() {
       coords: at.place ? coords : "",
       lake: at.lake,
     });
-    setFocusId(AT_POINT);
     probeFoil(at.lon, at.lat);
   };
-  const clearFocus = () => setFocusId(null);
   /**
-   * A tap on the open chart. With a spot or point chosen it lets go of it,
-   * and its card with it, and moves nothing. With none, it picks the point
-   * tapped. Beside the list the chart picks nothing.
+   * A tap on the open chart: the point tapped, or with one marked already the
+   * chart alone again. Beside the list the chart picks nothing.
    */
   const tapChart = (at: TappedAt) => {
     if (pageRef.current !== "chart") {
@@ -1848,21 +1719,13 @@ export default function App() {
       setPeekId(null);
       return;
     }
-    if (focusId || point || picked) closeDock();
+    if (picked) letGo();
     else pickPoint(at);
   };
-  const hideDock = () => {
+  /** No point marked, and the chart alone, as a step in the history. */
+  const letGo = () => {
     setPicked(null);
-    setPoint(null);
-    setFocusId(null);
-  };
-  /**
-   * No spot nor point chosen, and the chart alone, as a step in the history
-   * like a choice (Back chooses it again).
-   */
-  const closeDock = () => {
-    hideDock();
-    remember(null);
+    remember();
   };
 
   /* ---- the list and the full chart ---- */
@@ -1940,7 +1803,7 @@ export default function App() {
   /** The list, the chart beside it again on a wide screen. No scrub bar there. */
   const toList = () => {
     if (pageRef.current !== "chart" || closing.current) return;
-    hideDock();
+    setPicked(null);
     const el = workspace.current;
     const map = controls.current?.map;
     const to = panelRef.current;
@@ -2053,15 +1916,14 @@ export default function App() {
     window.setTimeout(() => map.off("resize", settle), 200);
   }, [page]);
 
-  // Back and Forward through the spots and points chosen: the chart follows
-  // the link, and between the list and the full chart, the page does. An
+  // Back and Forward through the points marked: the chart follows them, and between the list and the full chart, the page does. An
   // entry that already shows what the chart shows changes nothing (the way
   // back from a page over the map lands on one), so the chart is not flown
   // anywhere it was not.
   const popped = useRef(() => {});
   popped.current = () => {
     if (location.pathname !== "/") return;
-    if (!isChartAddress(location)) {
+    if (!asksChart(location)) {
       toList();
       return;
     }
@@ -2071,10 +1933,7 @@ export default function App() {
       if (picked?.lon !== at.lon || picked?.lat !== at.lat) showPoint(at);
       return;
     }
-    const spot = openingSpot(location.search, spots);
-    if (spot) {
-      if (picked || point?.id !== spot.id) showSpot(spot);
-    } else if (picked || point) hideDock();
+    if (picked) setPicked(null);
   };
   useEffect(() => {
     const pop = () => popped.current();
@@ -2085,15 +1944,10 @@ export default function App() {
     if (!mapReady) return;
     const map = controls.current?.map;
     if (!map) return;
-    // The full chart opens on the whole of Ireland and a little of the
-    // Atlantic west of it, where its weather comes from; beside the list, the
-    // chart is fitted to the places on it (below). A phone has no width for
-    // the Atlantic: it opens on Ireland alone, the whole coast in view.
+    // The full chart opens on Ireland and the ocean its weather comes from;
+    // beside the list, the chart is fitted to the places on it (below).
     if (pageRef.current === "chart")
-      map.fitBounds(phone ? IRELAND : CHART_OPENING, {
-        padding: phone
-          ? { top: 64, bottom: 96, left: 12, right: 12 }
-          : { top: 72, bottom: 120, left: 40, right: 40 },
+      map.fitBounds(phone ? CHART_OPENING_PHONE : CHART_OPENING, {
         duration: 0,
       });
     const update = (moved?: unknown) => {
@@ -2127,12 +1981,6 @@ export default function App() {
       map.off("moveend", update);
     };
   }, [mapReady]);
-  // A linked spot is flown to once the chart is up.
-  useEffect(() => {
-    if (mapReady && point && focusId === point.id)
-      controls.current?.flyTo(point);
-  }, [mapReady]);
-
   /* ---- the chart beside the list ---- */
   /** The places on the list: those the chart beside it shows as pills. */
   const listedSpots = useMemo(() => {
@@ -2279,7 +2127,6 @@ export default function App() {
     setPeekId(spot.id);
   };
   const pressLight = (spot: Spot, bead: boolean) => {
-    if (pageRef.current === "chart") return openLight(spot);
     if (splitRef.current) return pressBesideList(spot, bead);
     pressOnPhoneMap(spot);
   };
@@ -2312,13 +2159,11 @@ export default function App() {
 
   // Escape is a tap on the open chart from the keys: it shuts what is open
   // over the chart first (the site menu and the search take theirs before
-  // it reaches here), then lets go of the focus, then of the spot or point
-  // chosen, and then, from the full chart, goes back to the list.
+  // it reaches here), then lets go of the point marked, and then, from the full chart, goes back to the list.
   const escaped = useRef(() => {});
   escaped.current = () => {
     if (pageRef.current !== "chart") return;
-    if (focusId) clearFocus();
-    else if (chosen) closeDock();
+    if (picked) letGo();
     else openList();
   };
   useEffect(() => {
@@ -2336,7 +2181,7 @@ export default function App() {
   const companionAction = (action: MapAction) => {
     if (action.type === "select_spot") {
       const spot = spots.find((s) => s.id === action.id);
-      if (spot) selectSpot(spot);
+      if (spot) window.location.assign(lightLink(spot));
     } else if (action.type === "set_time") {
       if (strip.length)
         selectColumn(nearestColumn(strip, Date.parse(action.iso)));
@@ -2381,7 +2226,6 @@ export default function App() {
         : [],
     [!!picked, handable, manifest, strip, clockNow],
   );
-  // The point's own hours: the scrub bar's forecast of it, and the loupe's rose.
   const series = usePointSeries(
     picked ? manifest : null,
     pickedPoint,
@@ -2404,55 +2248,12 @@ export default function App() {
         : undefined,
     [picked, manifest, series.values, series.handed, axis],
   );
-  /**
-   * The scrub bar, on the full chart once the opening spot is known and the
-   * strip has hours: the chart's time, and nothing else. None beside the
-   * list, where the time is the cards'.
-   */
-  const barShown = opened && strip.length > 0 && page === "chart";
-  /** A spot or a point is chosen on the chart. */
   /** The wind at the point tapped, at the hour shown, said beside its mark. */
   const pickedNow = pickedHours?.[selected];
   const pickedWind =
     pickedNow?.windKn == null
       ? undefined
       : `${speedWords(pickedNow.windKn, prefs.units)}${pickedNow.from === null ? "" : ` ${compass(pickedNow.from)}`}`;
-  const chosen = !!(point || picked);
-
-  const pointHours: PlaceHour[] | undefined = picked
-    ? pickedHours
-    : point
-      ? hours.get(point.id)
-      : undefined;
-
-  const focusAt =
-    focusId === AT_POINT
-      ? picked
-      : focusId && point && focusId === point.id
-        ? point
-        : null;
-
-  /* ---- the loupe's ride rose: the chart's hour, at the focus ---- */
-  // The place's own hour, whichever model it comes from, even past the end
-  // of the map's run: the rose reads the place, not the map.
-  const roseHour =
-    focusAt && focusStyle === "loupe" ? pointHours?.[selected] : undefined;
-  const roseFacing = picked ? null : (point?.facing ?? null);
-  const rose = useMemo(
-    () =>
-      roseHour ? loupeRose(rider, roseHour, roseFacing, prefs.units) : null,
-    [
-      roseHour?.windKn,
-      roseHour?.gustKn,
-      roseHour?.from,
-      roseHour?.daylight,
-      !!roseHour,
-      rider,
-      roseFacing,
-      prefs.units,
-    ],
-  );
-
   /* ---- the hour past the reader's run: the hand-over, or why no wind ---- */
   const reach = manifest && mapTime ? mapReach(manifest.frames, mapAt) : null;
   const beyondMap = !!reach && !reach.drawn;
@@ -2615,18 +2416,6 @@ export default function App() {
     </>
   );
 
-  /** The spot a link's name is nearest to, where it names none we have. */
-  const meantSpot = useMemo(() => {
-    if (missingSpot === null) return null;
-    const words = missingSpot.replace(/[-_]+/g, " ");
-    return (
-      findSpots(spots, words, [])[0] ?? closeSpots(spots, words)[0] ?? null
-    );
-  }, [missingSpot, spots]);
-  const missingStatus =
-    missingSpot === null
-      ? null
-      : `We couldn’t find a spot called “${missingSpot}”.`;
   /** The chart's next model, offered where the one drawn is out of date. */
   const instead =
     CHART_MODELS.find(
@@ -2638,12 +2427,23 @@ export default function App() {
     staleness === "expired"
       ? `The ${mapRun?.modelName ?? "wind"} forecast is out of date.${instead ? "" : " Try again later."}`
       : null;
+  /** Why the map draws no wind at this hour, where no run can stand in. */
+  const reachStatus = reachNote && reachable ? `${reachNote}.` : null;
   const status = pendingModel
     ? `Loading ${modelName(pendingModel)}…`
     : modelError ||
       modelNotice ||
       frameError ||
-      (missingStatus ?? expiredStatus);
+      (expiredStatus ?? reachStatus ?? legendNote);
+  /** What the wind model's row in Layers says of the run drawn. */
+  const modelNote = handoverName
+    ? `${handoverName} ${beyond?.side === "before" ? "until" : "from"} ${handoverWhen}`
+    : // The rider's choice could not be read, and another is drawn for it.
+      manifest && !pendingModel && manifest.model !== prefs.chartModel
+      ? `Showing ${manifest.modelName}`
+      : staleness === "stale"
+        ? "Not the latest forecast"
+        : null;
 
   /* ---- the ways between the list and the full chart ---- */
   /**
@@ -2766,12 +2566,10 @@ export default function App() {
   }, [onChart]);
   /**
    * A spot picked in the top bar's search: the map flies to it and it is
-   * chosen there. On the chart as a ring pressed is; on the finder its pill
-   * turns light, and beside the list its card is outlined and brought into
+   * chosen there: its pill turns light, and beside the list its card is outlined and brought into
    * view, or on a phone its peek opens over the map.
    */
   const pickFound = (spot: Spot) => {
-    if (pageRef.current === "chart") return selectSpot(spot);
     setNarrowList(false);
     setPeekId(spot.id);
     controls.current?.flyTo(spot);
@@ -2861,7 +2659,7 @@ export default function App() {
       {narrowList ? "Map" : "List"}
     </Button>
   );
-  /** The search, in the top bar or floating over the full chart. */
+  /** The search, in the top bar or floating over the finder's map. */
   const spotSearch = (folded: boolean) => (
     <SpotSearch
       spots={spots}
@@ -2898,8 +2696,9 @@ export default function App() {
   );
   /**
    * A whole-screen map's buttons, floating over its top at the right, each
-   * where the top bar has it: the finder's List or the chart's Layers, the
-   * search, a round button, and the site menu. No wordmark: the menu's head
+   * where the top bar has it: the finder's List, the search, a round button,
+   * and the site menu; or on the chart its Layers and the menu alone (the
+   * owner's ruling of 2026-12-31). No wordmark: the menu's head
    * has it, and it goes home.
    */
   const mapTools = (onChart || mapAlone) && !failed && (
@@ -2908,8 +2707,8 @@ export default function App() {
         {onChart ? (
           <Button
             icon
-            aria-label="On the map"
-            title="On the map"
+            aria-label="Layers"
+            title="Layers"
             aria-haspopup="dialog"
             aria-expanded={layersOpen}
             onClick={() => setLayersOpen(true)}
@@ -2922,7 +2721,7 @@ export default function App() {
         )}
         {!revealing && (
           <>
-            {spotSearch(true)}
+            {!onChart && spotSearch(true)}
             <SiteMenu
               current={onChart ? "chart" : "finder"}
               go={menuGo}
@@ -2934,11 +2733,6 @@ export default function App() {
     </div>
   );
   const lightLink = (spot: Spot) => spotHref(spot.id, lightColumn?.validTime);
-  const leaveTour = () => {
-    tourSeen();
-    setGuide(null);
-  };
-
   /**
    * Where the chart is: opened out over the whole screen, standing beside
    * the list, or (under the width for that) out of sight behind it.
@@ -2956,16 +2750,13 @@ export default function App() {
     [layers],
   );
   // Which spots are pills: beside the list the cards in view; on the phone's
-  // map the best few in view, closer on a narrow screen. On the full chart
-  // none: every spot is its rated ring.
+  // map the best few in view, closer on a narrow screen.
   const pills = useMemo<PillMode>(
     () =>
-      page === "chart"
-        ? { kind: "rings" }
-        : split
-          ? { kind: "cards" }
-          : { kind: "best", gap: PHONE_GAP, field: fieldShown },
-    [page, split, fieldShown],
+      split
+        ? { kind: "cards" }
+        : { kind: "best", gap: PHONE_GAP, field: fieldShown },
+    [split, fieldShown],
   );
   // The wind beside the list: the Wind field's colour, and no particles.
   const plainWind = useMemo(() => windWith(fieldShown, false), [fieldShown]);
@@ -2976,25 +2767,6 @@ export default function App() {
       finderDate ? scrubHours(strip, IRELAND_CENTRE, finderDate, clockNow) : [],
     [strip, finderDate, clockNow],
   );
-  // The wind the chart's hours are coloured with: the middle wind of the
-  // spots the map shows (of them all, with none in view), so the bar says
-  // when it blows where the rider is looking.
-  const areaWinds = useMemo(() => {
-    const inView = mapView
-      ? spots.filter(
-          (s) =>
-            s.lon >= mapView.west &&
-            s.lon <= mapView.east &&
-            s.lat >= mapView.south &&
-            s.lat <= mapView.north,
-        )
-      : [];
-    return areaWind(
-      hours,
-      (inView.length ? inView : spots).map((s) => s.id),
-      strip.length,
-    );
-  }, [hours, version, mapView, spots, strip]);
   /**
    * An hour of the finder's day, picked on the map's time picker or on the
    * card over a phone's map: the cards and the map share it. Not urgent: the
@@ -3054,55 +2826,14 @@ export default function App() {
         ? "hidden"
         : "map";
   const skip = onChart ? SKIP.chart : SKIP.list;
-  // The spot open on the full chart: the scrub bar shows its forecast
-  // (src/ScrubBar.tsx `place`), so the chart has no card of its own for it.
-  const openSpot =
-    onChart && !picked && point && focusId === point.id ? point : null;
-  // The spot a peek is open on, or the chart's bar shows, read for itself where the list
-  // has not read it (a spot in view past the list's thirty, or on the chart).
-  const peekTarget =
-    openSpot ?? (!onChart && !split && peekId ? spotById.get(peekId) : null);
+  // The spot a peek is open on, read for itself where the list has not read
+  // it (a spot in view past the list's thirty).
+  const peekTarget = !onChart && !split && peekId ? spotById.get(peekId) : null;
   const peekSpots = useMemo(
     () => (peekTarget ? [peekTarget] : []),
     [peekTarget?.id],
   );
   const peekReadings = useReadings(peekSpots, axis);
-  const tableSpot = openSpot;
-  const tableReadings = tableSpot
-    ? (finderReadings.get(tableSpot.id) ?? peekReadings.get(tableSpot.id))
-    : undefined;
-  const stripTimes = useMemo(() => strip.map((c) => c.time), [strip]);
-  const scrubTable = useMemo(
-    () =>
-      onChart && (tableSpot || picked) && pointHours?.length
-        ? {
-            times: stripTimes,
-            hours: pointHours,
-            readings: tableSpot ? (tableReadings ?? null) : null,
-            units: prefs.units,
-            waveUnits: prefs.waveUnits,
-          }
-        : null,
-    [
-      onChart,
-      tableSpot?.id,
-      picked,
-      pointHours,
-      tableReadings,
-      stripTimes,
-      prefs.units,
-      prefs.waveUnits,
-    ],
-  );
-  const scrubPlace = scrubTable
-    ? {
-        name: tableSpot ? tableSpot.name : (picked?.name ?? ""),
-        where: tableSpot?.county ? `Co. ${tableSpot.county}` : undefined,
-        href: tableSpot ? lightLink(tableSpot) : undefined,
-        table: scrubTable,
-        onClose: closeDock,
-      }
-    : null;
   /**
    * The spot nearest the rider, named over the map after a press of the
    * locate button where no list says it, until they close it or press again.
@@ -3153,7 +2884,7 @@ export default function App() {
   };
   const shell = (
     <div
-      className={`app-shell${phone ? " is-phone" : ""}${focusId ? " is-focus" : ""}`}
+      className={`app-shell${phone ? " is-phone" : ""}`}
       data-view={page}
       data-chart={mode}
       data-narrow={narrow ? (narrowList ? "list" : "map") : undefined}
@@ -3335,21 +3066,12 @@ export default function App() {
                 <Suspense fallback={null}>
                   <WindMap
                     frame={mapDraws ? frame : null}
-                    spots={spots}
+                    spots={onChart ? NO_SPOTS : spots}
                     lights={lights}
-                    named={onChart ? named : NO_NAMES}
+                    named={NO_NAMES}
                     lightLabel={lightLabel}
-                    selectedId={
-                      onChart ? (picked ? null : (point?.id ?? null)) : peekId
-                    }
-                    focus={
-                      onChart && focusAt
-                        ? { lon: focusAt.lon, lat: focusAt.lat }
-                        : null
-                    }
-                    focusStyle={focusStyle}
+                    selectedId={onChart ? null : peekId}
                     units={prefs.units}
-                    rose={onChart ? rose : null}
                     picked={
                       onChart && picked
                         ? {
@@ -3378,14 +3100,10 @@ export default function App() {
                     waves={waves.view}
                     satellite={onChart ? satellite.image : null}
                     reducedMotion={reducedMotion}
-                    // Clear of the scrub bar and of the map's dock over it,
-                    // so a fitted spot never lands under either.
+                    // Clear of the map's dock, so a fitted spot never lands
+                    // under it.
                     // Under the width for the list, over the switch above it too.
-                    bottomInset={
-                      narrow
-                        ? dockRoom + 48 + peekRoom
-                        : Math.max(barShown ? dockHeight : 0, dockRoom)
-                    }
+                    bottomInset={narrow ? dockRoom + 48 + peekRoom : dockRoom}
                     phone={phone}
                     onSelect={pressLight}
                     onBestPills={setBestPillIds}
@@ -3471,19 +3189,19 @@ export default function App() {
                       Use {modelName(instead)}
                     </Button>
                   )}
-                  {meantSpot && status === missingStatus && (
+                  {reachable && status === reachStatus && (
                     <Button
                       variant="soft"
                       size="sm"
-                      href={mapSpotHref(meantSpot.id)}
-                      data-meant-spot={meantSpot.id}
+                      onClick={() =>
+                        column && pickChartModel(reachable.id, column.validTime)
+                      }
+                      data-reachable={reachable.id}
                     >
-                      {meantSpot.name}
+                      Show {reachable.name}
                     </Button>
                   )}
-                  {(modelError ||
-                    modelNotice ||
-                    (missingStatus !== null && status === missingStatus)) && (
+                  {(modelError || modelNotice) && (
                     <Button
                       variant="quiet"
                       size="sm"
@@ -3492,7 +3210,6 @@ export default function App() {
                       onClick={() => {
                         setModelError("");
                         setModelNotice("");
-                        setMissingSpot(null);
                       }}
                     >
                       <X size={14} strokeWidth={1.75} aria-hidden="true" />
@@ -3500,117 +3217,16 @@ export default function App() {
                   )}
                 </div>
               )}
-              {onChart && (
-                <div
-                  className={`map-footer${barShown ? "" : " is-bare"}`}
-                  ref={dock}
-                >
-                  {/* The small print and the field's legend ride over the
-                  scrub bar's top edge, in their own layout: never a frame
-                  behind it (map.css). */}
-                  <div className="map-print" data-map-wall>
-                    <InfoPop label="Where our data comes from" wide tone="ink">
-                      {sources}
-                    </InfoPop>
-                    {/* The model drawn, by name, and the way to choose
-                    another: pressed, the platform's own list of the chart's
-                    models. */}
-                    <Select
-                      aria-label="Forecast model for the map"
-                      title="Forecast model for the map"
-                      value={prefs.chartModel}
-                      onChange={(event) => {
-                        if (isChartModel(event.target.value))
-                          pickChartModel(event.target.value);
-                      }}
-                      data-map-model-pick
-                      face={
-                        <span
-                          className={buttonStyles({
-                            variant: "quiet",
-                            size: "xs",
-                            className: "map-model",
-                          })}
-                          data-map-model
-                          data-run-state={staleness}
-                          data-reach={
-                            handoverName
-                              ? "handover"
-                              : reachNote
-                                ? "beyond"
-                                : undefined
-                          }
-                        >
-                          {handoverName ? (
-                            // "ECMWF on the map from Sat 09:00"; on a phone, where
-                            // the spot's tools stand beside it, "ECMWF from Sat 09:00".
-                            <>
-                              {handoverName}
-                              <span className="map-model-more">
-                                {" "}
-                                on the map
-                              </span>
-                              {` ${beyond?.side === "before" ? "until" : "from"} ${handoverWhen}`}
-                            </>
-                          ) : reachNote ? (
-                            <>
-                              {reachNote}
-                              <span className="map-model-more">
-                                {" "}
-                                · no wind forecast
-                              </span>
-                            </>
-                          ) : (
-                            (manifest?.modelName ?? "")
-                          )}
-                          {staleness === "expired"
-                            ? " · out of date"
-                            : staleness === "stale"
-                              ? " · not the latest"
-                              : ""}
-                          <ChevronDown
-                            size={11}
-                            strokeWidth={2}
-                            aria-hidden="true"
-                          />
-                        </span>
-                      }
-                    >
-                      {CHART_MODELS.map((id) => (
-                        <option key={id} value={id}>
-                          {modelName(id)}
-                        </option>
-                      ))}
-                    </Select>
-                  </div>
-                  {fieldShown !== "none" && (
-                    <div className="chart-legend" data-map-wall>
-                      <MapScales
-                        field={fieldShown}
-                        note={legendNote}
-                        waveUnits={prefs.waveUnits}
-                        units={prefs.units}
-                      />
-                    </div>
-                  )}
-                  {barShown && (
-                    <ScrubBar
-                      columns={strip}
-                      selected={selected}
-                      onSelect={(at) => selectColumn(at)}
-                      now={clockNow}
-                      nightHours={prefs.nightHours}
-                      reachable={reachable}
-                      place={scrubPlace}
-                      wind={areaWinds}
-                      onShowOnMap={() =>
-                        reachable && column
-                          ? pickChartModel(reachable.id, column.validTime)
-                          : undefined
-                      }
-                    />
-                  )}
-                </div>
+              {onChart && strip.length > 0 && (
+                <Suspense fallback={null}>
+                  <ChartTime
+                    strip={strip}
+                    selected={selected}
+                    onSelect={selectColumn}
+                    now={clockNow}
+                    nightHours={prefs.nightHours}
+                  />
+                </Suspense>
               )}
             </section>
           </main>
@@ -3696,39 +3312,19 @@ export default function App() {
           />
         </Suspense>
       )}
-      {guide && guide !== "settings" && (
+      {guide === "tour" && (
         <Suspense fallback={null}>
-          {guide === "tour" ? (
-            <Tour
-              phone={phone}
-              spot={picked ? null : (point?.id ?? null)}
-              onSpot={(id) => {
-                const spot = id && spotById.get(id);
-                if (spot) showSpot(spot);
-                else hideDock();
-              }}
-              focusStyle={focusStyle}
-              onFocusStyle={setFocusStyle}
-              onEnd={(customise) => {
-                tourSeen();
-                setGuide(customise ? "settings" : null);
-              }}
-            />
-          ) : (
-            mapReady &&
-            onChart &&
-            !chosen && (
-              <TourPrompt onTour={() => setGuide("tour")} onNo={leaveTour} />
-            )
-          )}
+          <Tour
+            phone={phone}
+            onEnd={(customise) => setGuide(customise ? "settings" : null)}
+          />
         </Suspense>
       )}
       {!failed && gustDue && FEATURES.gust && page === "chart" && (
         <Suspense fallback={null}>
           <Companion
             context={{
-              spot:
-                point && !picked ? { id: point.id, name: point.name } : null,
+              spot: null,
               time: selectedTime,
               rider: prefs.rider,
             }}
@@ -3739,9 +3335,9 @@ export default function App() {
                 rider: parseRider({ ...prefs.rider, ...r }),
               })
             }
-            // Over the scrub bar and the small print over its edge.
-            launcherBottom={dockHeight + 48}
-            panelBottom={dockHeight + 12}
+            // Over the time.
+            launcherBottom={84}
+            panelBottom={48}
           />
         </Suspense>
       )}
@@ -3754,8 +3350,13 @@ export default function App() {
           onField={chooseField}
           model={prefs.chartModel}
           onModel={(id) => pickChartModel(id)}
-          starsModel={chosenModel(rider.starsFrom)}
-          starsChoice={choiceName(chosenModel(rider.starsFrom))}
+          modelNote={modelNote}
+          legend={{
+            note: legendNote,
+            units: prefs.units,
+            waveUnits: prefs.waveUnits,
+          }}
+          sources={sources}
           waveModel={prefs.chartWaveModel}
           onWaveModel={chooseChartWaveModel}
           switches={layerSwitches({
@@ -3763,8 +3364,6 @@ export default function App() {
             onWind: chooseWind,
             layers,
             onLayersChange: (next) => chooseLayers({ ...layers, ...next }),
-            focusStyle,
-            onFocusStyle: chooseFocusStyle,
             notes: { currents: currents.note },
           })}
           satellite={layers.satellite}
@@ -3784,7 +3383,6 @@ export default function App() {
             rider={rider}
             starsFrom={starsFromAt(rider.starsFrom)}
             blendModels={prefs.blendModels}
-            spotId={picked ? null : (point?.id ?? null)}
             foil={{
               on: layers.foil,
               far: foilFar,

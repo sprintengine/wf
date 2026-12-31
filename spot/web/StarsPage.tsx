@@ -18,11 +18,7 @@ import {
   starsFromAt,
 } from "../../force5/src/lead";
 import { loadPrefs } from "../../force5/src/prefs";
-import {
-  CHART_HREF,
-  SETTINGS_HREF,
-  mapSpotHref,
-} from "../../force5/src/siteNav";
+import { CHART_HREF, SETTINGS_HREF } from "../../force5/src/siteNav";
 import type { Rider } from "../../force5/src/stars";
 import { onPrefsChange } from "../../shared/web/riderSync";
 import { useExactTitle } from "../../shared/web/usePageTitle";
@@ -52,7 +48,6 @@ export default function StarsPage() {
   const s = styles();
   const [rider, setRider] = useState<Rider>(() => loadPrefs().rider);
   useEffect(() => onPrefsChange(() => setRider(loadPrefs().rider)), []);
-  const named = new URLSearchParams(window.location.search).get("spot");
 
   // The page is drawn after the browser has looked for the part a link names
   // (/stars#force-5), so it is brought into view here.
@@ -64,7 +59,7 @@ export default function StarsPage() {
 
   // Back to the spot the reader came from, or to the chart as it opens.
   return (
-    <SpotFrame back={named ? mapSpotHref(named) : CHART_HREF}>
+    <SpotFrame back={CHART_HREF}>
       <main className={s.main()}>
         <Heading level="page">Our model, explained</Heading>
 

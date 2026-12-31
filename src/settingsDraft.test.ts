@@ -28,7 +28,6 @@ import {
   withUpwind,
 } from "./settingsDraft";
 import { chosenModel } from "../force5/src/lead";
-import { offerTour, TOUR_KEY, TOUR_TEST_KEY } from "./tourOffer";
 
 const NOW = new Date("2026-10-23T12:00:00Z");
 const prefs = (rider: Partial<Rider> = {}): Prefs => ({
@@ -285,60 +284,5 @@ describe("the forecast's hours, model and blend", () => {
       "harmonie",
     ]);
     expect(withBlendModel(draft, "harmonie", false).blendModels).toEqual([]);
-  });
-});
-
-describe("the tour's offer", () => {
-  const storage = (items: Record<string, string>) => ({
-    length: Object.keys(items).length,
-    key: (i: number) => Object.keys(items)[i] ?? null,
-    getItem: (k: string) => items[k] ?? null,
-  });
-  const person = { webdriver: false, agent: "Mozilla/5.0 (iPhone) Safari" };
-  it("is made on a first visit, by a person", () => {
-    expect(offerTour({ ...person, storage: storage({}) })).toBe(true);
-    expect(offerTour({ ...person, storage: storage({ other: "1" }) })).toBe(
-      true,
-    );
-  });
-  it("is never made again, nor to a rider who came before, nor without storage", () => {
-    expect(
-      offerTour({ ...person, storage: storage({ [TOUR_KEY]: "seen" }) }),
-    ).toBe(false);
-    expect(
-      offerTour({ ...person, storage: storage({ "wingfoil.spots.v1": "{}" }) }),
-    ).toBe(false);
-    expect(
-      offerTour({ ...person, storage: storage({ "force5.prefs.v1": "{}" }) }),
-    ).toBe(false);
-    expect(offerTour({ ...person, storage: null })).toBe(false);
-  });
-  it("is never made to automation or a crawler, unless a tour spec asks for it", () => {
-    expect(
-      offerTour({ webdriver: true, agent: "Chrome", storage: storage({}) }),
-    ).toBe(false);
-    for (const agent of [
-      "Googlebot/2.1",
-      "HeadlessChrome/140",
-      "bingbot",
-      "Chrome-Lighthouse",
-    ])
-      expect(offerTour({ webdriver: false, agent, storage: storage({}) })).toBe(
-        false,
-      );
-    expect(
-      offerTour({
-        webdriver: true,
-        agent: "HeadlessChrome",
-        storage: storage({ [TOUR_TEST_KEY]: "1" }),
-      }),
-    ).toBe(true);
-    expect(
-      offerTour({
-        webdriver: true,
-        agent: "Chrome",
-        storage: storage({ [TOUR_TEST_KEY]: "1", [TOUR_KEY]: "seen" }),
-      }),
-    ).toBe(false);
   });
 });

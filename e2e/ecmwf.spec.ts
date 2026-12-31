@@ -1,19 +1,21 @@
 import {
+  chartHour,
   chooseChartModel,
+  closeLayers,
   closeSettings,
   expect,
-  modelChoice,
-  openLayers,
-  closeLayers,
-  test,
-  timeSlider,
-  zoomOutOnce,
   layerChoice,
+  layersSheet,
+  modelChoice,
+  openChart,
+  openLayers,
   openSetting,
+  setChartTime,
+  test,
+  zoomOutOnce,
 } from "./fixtures";
 import { readSample } from "./sample";
-import { SAMPLE_CLOCK, sampleColumnsWithoutEcmwf, stripAt } from "./columns";
-import { timeSpoken } from "../src/strip";
+import { SAMPLE_CLOCK, stripAt } from "./columns";
 
 const ecmwf = readSample("ecmwf");
 
@@ -23,43 +25,23 @@ test("the chart opens on ECMWF, follows the strip's mixed cadence on a narrow sc
   await page.setViewportSize({ width: 800, height: 844 });
   const clock = Date.parse(ecmwf.runTime) + 14 * 3600000;
   await page.clock.setFixedTime(new Date(clock));
-  await page.goto("/?spot=brandon");
-  await expect(page.locator(".spot-marker")).toHaveCount(149, {
-    timeout: 30000,
-  });
-  await expect(page.locator(".map-loading")).toHaveCount(0);
+  await openChart(page);
+  await openLayers(page);
   // The chart's own model, with nothing chosen: ECMWF.
-  await expect(page.locator(".map-model")).toContainText("ECMWF", {
-    timeout: 30000,
-  });
-  // Hourly where HARMONIE reaches, ECMWF's own three- and six-hourly steps after.
+  await expect(layerChoice(page, "Wind model")).toHaveValue("ecmwf");
+  await closeLayers(page);
   const strip = stripAt(clock);
+  // Hourly where HARMONIE reaches, ECMWF's own three- and six-hourly steps
+  // after: the last day's hours are the last the forecast has.
   const steps = strip
     .slice(1)
     .map((c, i) => (c.time - strip[i].time) / 3600000)
     .filter((h) => h < 12);
   expect(Math.min(...steps)).toBe(1);
   expect(Math.max(...steps)).toBeGreaterThanOrEqual(3);
-  const slider = timeSlider(page);
-  await expect(slider).toHaveAttribute("max", String(strip.length - 1));
-  // Step across the seam with the keys, and to the end.
-  const seam = strip.findIndex(
-    (c, i) =>
-      i > 0 &&
-      c.time - strip[i - 1].time >= 3 * 3600000 &&
-      c.date === strip[i - 1].date,
-  );
-  await slider.fill(String(seam));
-  await slider.press("ArrowRight");
-  await expect(slider).toHaveValue(String(seam + 1));
-  await slider.press("ArrowLeft");
-  await expect(slider).toHaveValue(String(seam));
-  await slider.press("End");
-  await expect(slider).toHaveValue(String(strip.length - 1));
-  await expect(slider).toHaveAttribute(
-    "aria-valuetext",
-    timeSpoken(strip[strip.length - 1].time),
-  );
+  const last = strip[strip.length - 1].time;
+  await setChartTime(page, last);
+  await expect(chartHour(page)).toHaveAttribute("max", String(last));
   // ECMWF reaches the end: nothing to offer, nothing failing.
   await expect(page.getByRole("button", { name: /on the map$/ })).toHaveCount(
     0,
@@ -71,21 +53,16 @@ test("the chart opens on ECMWF, follows the strip's mixed cadence on a narrow sc
   // HARMONIE picked for the chart: it does not reach the hour, so the map
   // hands it to ECMWF, says so, and keeps HARMONIE as the chart's choice.
   await chooseChartModel(page, "harmonie");
-  await expect(slider).toHaveValue(String(strip.length - 1));
-  await expect(page.locator(".map-model")).toHaveAttribute(
-    "data-reach",
-    "handover",
-  );
-  // On a phone the label is the short form; the rest is for a screen reader.
-  await expect(page.locator(".map-model")).toHaveText(
-    /^ECMWF on the map from \w{3} \d\d:\d\d( · not the latest)?$/,
-  );
+  await expect(chartHour(page)).toHaveValue(String(last));
   await expect(page.locator(".particle-canvas")).not.toHaveClass(/is-blank/);
   await expect(page.getByRole("button", { name: /on the map$/ })).toHaveCount(
     0,
   );
   await openLayers(page);
   await expect(layerChoice(page, "Wind model")).toHaveValue("harmonie");
+  await expect(
+    layersSheet(page).locator('[data-layer-note="model"]'),
+  ).toHaveText(/^ECMWF from \w{3} \d\d:\d\d$/);
   await closeLayers(page);
 });
 
@@ -104,22 +81,9 @@ test("an unavailable or mislabelled ECMWF snapshot leaves the map as it was", as
       : route.fulfill({ status: 503, body: "Unavailable" }),
   );
   await page.clock.setFixedTime(SAMPLE_CLOCK);
-  await page.goto("/?map");
-  await expect(page.locator(".spot-marker")).toHaveCount(149, {
-    timeout: 30000,
-  });
+  await openChart(page);
   // The chart's own model cannot be read: it opens on the rider's, HARMONIE,
   // and says it could not move to ECMWF.
-  await expect(page.locator(".map-model")).toContainText("HARMONIE", {
-    timeout: 30000,
-  });
-  // Without ECMWF the long range falls to GFS, and the strip says so.
-  await expect(timeSlider(page)).toHaveAttribute(
-    "max",
-    String(
-      stripAt(SAMPLE_CLOCK.getTime(), sampleColumnsWithoutEcmwf).length - 1,
-    ),
-  );
   const status = page.locator(".frame-status.is-error");
   await expect(status).toBeVisible({ timeout: 30000 });
   await page.getByRole("button", { name: "Dismiss" }).click();
@@ -127,7 +91,6 @@ test("an unavailable or mislabelled ECMWF snapshot leaves the map as it was", as
     body = next;
     await chooseChartModel(page, "ecmwf");
     await expect(status).toBeVisible();
-    await expect(page.locator(".map-model")).toContainText("HARMONIE");
     // Asked, not had: the chart's choice is back on the model drawn.
     await openLayers(page);
     await expect(layerChoice(page, "Wind model")).toHaveValue("harmonie");
@@ -167,14 +130,7 @@ test("the chart pans out over the Atlantic as far as ECMWF reaches, and a smalle
   // A step out at a time by the keys, each drawn in software on a runner.
   test.slow();
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/?map");
-  await expect(page.locator(".spot-marker")).toHaveCount(149, {
-    timeout: 30000,
-  });
-  // The chart's own model, ECMWF, with nothing chosen.
-  await expect(page.locator(".map-model")).toContainText("ECMWF", {
-    timeout: 30000,
-  });
+  await openChart(page);
   // Out as far as the chart goes, then west as far as it goes, by the keys
   // the chart's canvas takes.
   for (let i = 0; i < 4; i++) {
@@ -201,7 +157,6 @@ test("the chart pans out over the Atlantic as far as ECMWF reaches, and a smalle
   // HARMONIE out here: its box is behind the view, so it draws nothing in
   // most of it, and says nothing is wrong.
   await chooseChartModel(page, "harmonie");
-  await expect(page.locator(".map-model")).toContainText("HARMONIE");
   await page.waitForTimeout(1500);
   await expect(page.locator(".frame-status.is-error")).toHaveCount(0);
   expect(await centreLon()).toBeLessThan(-25);

@@ -14,7 +14,7 @@
  * Only links are taken over: a page loaded at /ai or /spot/… is drawn alone,
  * as before, and a link to the marketplace, the community or the map on
  * another spot (`/?spot=…`) is still a page load. The map is the spot finder
- * (`/`) or the full chart (`/?map`, `/?spot=…`), whichever the page opened
+ * (`/`) or the full chart (`/?map`), whichever the page opened
  * over; a link to the one it was is the way back to it as it was, and a link
  * to the other brings that one up in the map's place. The site menu's
  * Settings, display options, About and tour (`/?settings`, `/?options`…) are
@@ -34,7 +34,6 @@ import {
   mapAsk,
   type MapAsk,
   isAiPath,
-  isChartAddress,
   isEventPath,
   isInfoPath,
   isLostFoundPath,
@@ -170,7 +169,7 @@ export default function PagesOverMap({ map }: { map: React.ReactNode }) {
         // its place, the map hearing of it as it hears Back and Forward.
         event.preventDefault();
         const chart = asksChart(url);
-        const was = isChartAddress({
+        const was = asksChart({
           pathname: "/",
           search: mapSearch.current,
         });

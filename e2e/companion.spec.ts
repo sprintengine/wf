@@ -1,4 +1,4 @@
-import { chooseSpot, expect, chosenPlace, test, type Page } from "./fixtures";
+import { expect, openChart, type Page, test } from "./fixtures";
 
 /**
  * Gust, the companion, against the real API with its scripted fake model
@@ -12,15 +12,12 @@ const launcher = (page: Page) =>
 
 /** The chart, and Gust in his corner: he comes once the chart is drawn. */
 async function openMap(page: Page) {
-  await page.goto("/?map");
-  await expect(page.locator(".spot-marker")).toHaveCount(149, {
-    timeout: 20000,
-  });
+  await openChart(page);
   await expect(launcher(page)).toBeVisible({ timeout: 20000 });
 }
 const panel = (page: Page) => page.getByRole("dialog", { name: "Gust" });
 
-test("Gust answers a suggestion with lookups and a spot card, and shows it on the map", async ({
+test("Gust answers a suggestion with lookups and a spot card, which opens the spot", async ({
   page,
 }) => {
   await openMap(page);
@@ -52,12 +49,8 @@ test("Gust answers a suggestion with lookups and a spot card, and shows it on th
   ).toBeVisible();
 
   await first.getByRole("button", { name: "Show on map" }).click();
-  await expect(
-    page.locator(`.spot-marker.sel[data-spot-id="${id}"]`),
-  ).toBeVisible();
-  await expect(chosenPlace(page)).toContainText(name!);
-  // Showing it moves no conversation along and leaves the panel where it was.
-  await expect(panel(page)).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`/spot/${id}`));
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(name!);
 });
 
 test("a profile is only saved when the rider confirms it", async ({ page }) => {
@@ -101,9 +94,6 @@ test("the conversation survives a reload, and a new chat clears it", async ({
   await expect(log.locator("[data-spot-card]")).toHaveCount(1);
 
   await page.reload();
-  await expect(page.locator(".spot-marker")).toHaveCount(149, {
-    timeout: 20000,
-  });
   await launcher(page).click();
   await expect(log.getByText("What wing should I take?")).toBeVisible();
   await expect(log.locator("[data-spot-card]")).toHaveCount(1);
@@ -112,12 +102,8 @@ test("the conversation survives a reload, and a new chat clears it", async ({
   await expect(panel(page).getByText("Where do you want to go?")).toBeVisible();
 });
 
-test("Ctrl+J toggles Gust and Escape closes him without letting go of the spot", async ({
-  page,
-}) => {
+test("Ctrl+J toggles Gust and Escape closes him", async ({ page }) => {
   await openMap(page);
-  // A spot chosen, so there is a spot, named in the scrub bar, to keep.
-  await chooseSpot(page);
   await page.keyboard.press("Control+j");
   await expect(panel(page)).toBeVisible();
   await expect(
@@ -126,25 +112,19 @@ test("Ctrl+J toggles Gust and Escape closes him without letting go of the spot",
   await page.keyboard.press("Escape");
   await expect(panel(page)).toBeHidden();
   await expect(launcher(page)).toBeFocused();
-  await expect(page).toHaveURL(/[?&]spot=brandon(&|$)/);
-  await expect(chosenPlace(page)).toBeVisible();
+  await expect(page).toHaveURL(/\?map$/);
   await page.keyboard.press("Control+j");
   await expect(panel(page)).toBeVisible();
   await page.keyboard.press("Control+j");
   await expect(panel(page)).toBeHidden();
 });
 
-test("the launcher covers none of the map's controls, its legend or the scrub bar", async ({
+test("the launcher covers none of the chart's buttons or its time", async ({
   page,
 }) => {
   await openMap(page);
   const box = (await launcher(page).boundingBox())!;
-  for (const selector of [
-    "[data-chart-tools]",
-    ".map-print",
-    ".chart-legend",
-    ".map-footer",
-  ]) {
+  for (const selector of ["[data-chart-tools]", "[data-chart-time]"]) {
     const other = (await page.locator(selector).boundingBox())!;
     const overlaps =
       box.x < other.x + other.width &&
@@ -183,10 +163,7 @@ test("gone from the map once the month's budget is spent", async ({ page }) => {
       },
     }),
   );
-  await page.goto("/?map");
-  await expect(page.locator(".spot-marker")).toHaveCount(149, {
-    timeout: 20000,
-  });
+  await openChart(page);
   // He would have come by now: the chart is drawn and the page idle.
   await page.waitForTimeout(3500);
   await expect(launcher(page)).toHaveCount(0);

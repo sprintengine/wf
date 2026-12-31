@@ -21,8 +21,6 @@ function choices(over: Partial<LayerChoices> = {}): LayerChoices {
     onWind: vi.fn(),
     layers: LAYERS,
     onLayersChange: vi.fn(),
-    focusStyle: "off",
-    onFocusStyle: vi.fn(),
     ...over,
   };
 }
@@ -41,7 +39,6 @@ describe("layerSwitches", () => {
       ["currents", "Currents"],
       ["depths", "Depths"],
       ["wind-particles", "Moving wind lines"],
-      ["focus-loupe", "Compass round your spot"],
     ]);
   });
 
@@ -95,17 +92,6 @@ describe("layerSwitches", () => {
     expect([live.name, live.on]).toEqual(["Measured wind", false]);
     live.press();
     expect(set.onLayersChange).toHaveBeenCalledWith({ ...LAYERS, live: true });
-  });
-
-  it("switches the loupe on and off", () => {
-    const off = choices({ focusStyle: "off" });
-    item(layerSwitches(off), "focus-loupe").press();
-    expect(off.onFocusStyle).toHaveBeenLastCalledWith("loupe");
-    const on = choices({ focusStyle: "loupe" });
-    const loupe = item(layerSwitches(on), "focus-loupe");
-    expect(loupe.on).toBe(true);
-    loupe.press();
-    expect(on.onFocusStyle).toHaveBeenLastCalledWith("off");
   });
 
   it("says what the currents cannot draw, while they are on", () => {

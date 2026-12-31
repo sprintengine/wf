@@ -37,12 +37,18 @@ test("the lights read the blend's squares in view, and nothing where the blend h
   });
 
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/?map");
-  // All of Ireland is in view: every place rated, from Ireland's squares.
+  await page.goto("/");
   await expect(page.locator(".spot-marker")).toHaveCount(149, {
     timeout: 30000,
   });
-  await expect(page.locator(".spot-marker.pending")).toHaveCount(0, {
+  // Out until all of Ireland is in view: every place rated, from Ireland's
+  // squares.
+  const pending = page.locator(".spot-marker.pending");
+  for (let i = 0; i < 4 && (await pending.count()); i++) {
+    await page.getByRole("button", { name: "Zoom out" }).click();
+    await page.waitForTimeout(1500);
+  }
+  await expect(pending).toHaveCount(0, {
     timeout: 30000,
   });
   // The pointer names the squares and carries no places of its own.
@@ -70,7 +76,7 @@ test("the lights read the blend's squares in view, and nothing where the blend h
       null,
       { polling: 100, timeout: 30000 },
     );
-  // Three steps in by the keys (the chart has no zoom buttons), each once
+  // Three steps in by the keys (MapLibre's own), each once
   // the last has ended.
   for (let i = 0; i < 3; i++) {
     await zoomInOnce(page);

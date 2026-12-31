@@ -1,0 +1,42 @@
+{
+  "description": "Cloud as it is seen, whole per cent, from a model's low, medium and high cloud (force5/ingest/sky_cover.py, force5/src/weatherMix.ts). Both languages are tested against these cases.",
+  "cases": [
+    { "name": "clear", "low": 0, "medium": 0, "high": 0, "seen": 0 },
+    {
+      "name": "overcast low cloud",
+      "low": 100,
+      "medium": 0,
+      "high": 0,
+      "seen": 100
+    },
+    {
+      "name": "overcast medium cloud",
+      "low": 0,
+      "medium": 100,
+      "high": 0,
+      "seen": 90
+    },
+    {
+      "name": "a full veil of high cloud",
+      "low": 0,
+      "medium": 0,
+      "high": 100,
+      "seen": 50
+    },
+    {
+      "name": "a few low clouds under a veil",
+      "low": 20,
+      "medium": 0,
+      "high": 100,
+      "seen": 60
+    },
+    { "name": "some of each", "low": 50, "medium": 40, "high": 60, "seen": 78 },
+    {
+      "name": "every layer full",
+      "low": 100,
+      "medium": 100,
+      "high": 100,
+      "seen": 100
+    }
+  ]
+}

@@ -1220,6 +1220,71 @@
       }
     },
     {
+      "id": "ecmwf-weather",
+      "description": "ECMWF surface weather",
+      "schedule": {
+        "at": {
+          "hours": [
+            8,
+            10,
+            20,
+            22
+          ],
+          "minutes": [
+            50
+          ]
+        },
+        "timezone": "UTC"
+      },
+      "labels": {
+        "application": "wingfoil",
+        "models": "ecmwf-weather"
+      },
+      "task": {
+        "image": "${WINGFOIL_IMAGE}",
+        "requiredEnv": [
+          "S3_BUCKET",
+          "S3_ENDPOINT_URL",
+          "AWS_ACCESS_KEY_ID",
+          "AWS_SECRET_ACCESS_KEY",
+          "FORCE5_SIDECARS"
+        ],
+        "passEnv": [
+          "S3_PREFIX",
+          "AWS_REGION",
+          "ECMWF_SOURCE",
+          "FORCE5_BROTLI_QUALITY"
+        ],
+        "resources": {
+          "cpu": "1",
+          "memory": "1Gb",
+          "disk": "2Gb"
+        },
+        "network": {
+          "type": "Full"
+        },
+        "timeouts": {
+          "queueSeconds": 3600,
+          "totalSeconds": 5400
+        },
+        "entrypoint": [
+          "python",
+          "/app/force5/ingest/worker.py"
+        ],
+        "parameters": [
+          "--models",
+          "ecmwf-weather",
+          "--ecmwf-source",
+          "ecmwf"
+        ],
+        "report": {
+          "format": "json-lines",
+          "trackEvent": "forecast_complete",
+          "trackBy": "model"
+        }
+      }
+    },
+    {
       "id": "tides",
       "description": "Tide predictions (Marine Institute; Northern Ireland harmonic)",
       "schedule": {

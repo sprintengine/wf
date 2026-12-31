@@ -1176,6 +1176,7 @@ const FIXTURE_RUNS = {
   "ecmwf-wave": "2026-09-13T00:00:00Z",
   "icon-eu-weather": "2026-09-16T18:00:00Z",
   "gfs-weather": "2026-09-16T18:00:00Z",
+  "ecmwf-weather": "2026-09-13T12:00:00Z",
   currents: "2026-09-13T00:00:00Z",
 };
 
@@ -1394,6 +1395,25 @@ const CATALOGUE = [
         { throughHour: 360, stepHours: 3 },
       ],
     },
+  },
+  {
+    // Mixed with the two above (force5/src/weatherMix.ts), on ECMWF's own
+    // ladder. Only with --all: the unit fixtures mix series of their own.
+    id: "ecmwf-weather",
+    file: "ecmwf-weather.json",
+    kind: "weather",
+    name: "ECMWF weather",
+    seed: 0.71,
+    stepHours: 3,
+    stepRanges: [
+      { throughHour: 144, stepHours: 3 },
+      { throughHour: 360, stepHours: 6 },
+    ],
+    horizonHours: 360,
+    resolutionKm: 28,
+    frameVariables: ["precip", "clct"],
+    spacing: { fixtures: 0.25, live: 0.25 },
+    optional: true,
   },
   {
     // Only with --all (the dev sample and the e2e site): the committed unit

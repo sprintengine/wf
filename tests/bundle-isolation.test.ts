@@ -262,8 +262,16 @@ describe("lost and found", () => {
 describe("events on the map", () => {
   it("are in bundles of their own: the button, the form and the sign-in", () => {
     const map = [...staticGraph("src/App.tsx")];
-    for (const later of ["EventsMenu.tsx", "MapEvents.tsx", "AddEvent.tsx"])
-      expect(map).not.toContain(`src/${later}`);
+    for (const later of [
+      "src/EventsMenu.tsx",
+      "src/MapEvents.tsx",
+      "shared/web/AddEvent.tsx",
+    ])
+      expect(map).not.toContain(later);
+    // A spot's page has the form too, once it is pressed.
+    expect([...staticGraph("spot/web/SpotApp.tsx")]).not.toContain(
+      "shared/web/AddEvent.tsx",
+    );
     expect([...staticGraph("src/MapEvents.tsx")]).not.toContain(
       "@clerk/clerk-react",
     );

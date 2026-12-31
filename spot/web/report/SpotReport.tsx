@@ -575,7 +575,7 @@ export function SpotReport({
   /** The other warnings and notices, under the wind and the waves. */
   notices?: React.ReactNode;
   /** What riders have lost, found and said at the spot, last on the page. */
-  comments?: React.ReactNode;
+  comments?: (day: string | null) => React.ReactNode;
   /** What stands in place of the report where no wind came to show. */
   failed?: React.ReactNode;
   /**
@@ -1101,6 +1101,9 @@ export function SpotReport({
       : "low";
   const tide = tidePicked ?? tideShown;
 
+  // The day the page is on, or null as it opens.
+  const dayShown =
+    focus === null && dayOn === 0 ? null : (days[dayOn]?.day.date ?? null);
   const head = (
     <>
       <section className={s.title()}>
@@ -1114,13 +1117,7 @@ export function SpotReport({
           </div>
           {point && <PointLine point={point} />}
         </div>
-        <div className={s.acts()}>
-          {actions?.(
-            focus === null && dayOn === 0
-              ? null
-              : (days[dayOn]?.day.date ?? null),
-          )}
-        </div>
+        <div className={s.acts()}>{actions?.(dayShown)}</div>
       </section>
       {alerts && <div className={s.alerts()}>{alerts}</div>}
     </>
@@ -1130,7 +1127,7 @@ export function SpotReport({
       <main className={s.main()}>
         {head}
         {failed}
-        {comments}
+        {comments?.(dayShown)}
       </main>
     );
 
@@ -1365,7 +1362,7 @@ export function SpotReport({
               </p>
             )
           )}
-          {comments}
+          {comments?.(dayShown)}
         </main>
       </WaveUnitsContext.Provider>
     </UnitsContext.Provider>

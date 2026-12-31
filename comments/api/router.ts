@@ -3,6 +3,7 @@
  * createApp, which gives the subtree its CORS, optionalAuth and errors.
  * Whoever can see a thing can read its comments; every write needs a session.
  *
+ *   GET    /mentions         what the reader can name in one, for the @ list
  *   GET    /:kind/:id        a page of one thing's comments, newest first (?before=<id>)
  *   POST   /:kind/:id        leave one
  *   DELETE /:id              its author, or the site's team
@@ -26,11 +27,15 @@ import {
   COMMENT_KINDS,
   COMMENT_MAX,
   COMMENTS_PAGE,
+  MENTIONS_MAX,
   type Comment,
   type CommentKind,
   type CommentsOn,
   type CommentsPage,
+  type MentionList,
 } from "../shared/types.js";
+import { marksIn, withoutMarks } from "../shared/marks.js";
+import type { Mentions, Resolve } from "./mentions.js";
 import type { CommentRow, CommentsRepo } from "./repo.js";
 
 /** Who is asking. */
@@ -54,6 +59,7 @@ export interface CommentsDeps {
   people: People;
   /** Each section's own word on what is there, and who may see it. */
   subjects: Record<CommentKind, FindSubject>;
+  mentions: Mentions;
   limiter?: Limiter;
 }
 
@@ -76,7 +82,14 @@ const commentInputSchema = z.object({
     .string()
     .trim()
     .min(1, "Write something first")
-    .max(COMMENT_MAX, `Keep it to ${COMMENT_MAX} characters or fewer`),
+    .refine(
+      (body) => withoutMarks(body).length <= COMMENT_MAX,
+      `Keep it to ${COMMENT_MAX} characters or fewer`,
+    )
+    .refine(
+      (body) => marksIn(body).length <= MENTIONS_MAX,
+      `Mention ${MENTIONS_MAX} things or fewer in one comment`,
+    ),
 });
 
 type Env = { Variables: AuthVariables };
@@ -96,6 +109,7 @@ export function createCommentsRouter({
   repo,
   people,
   subjects,
+  mentions,
   limiter = createLimiter(undefined, COMMENT_RATES),
 }: CommentsDeps) {
   const r = new Hono<Env>();
@@ -105,18 +119,18 @@ export function createCommentsRouter({
     userId !== null && (await people.users.getUser(userId))?.role === "staff";
 
   /** What a reader is sent: never the author's id, and reports only to the team. */
-  const view = (
+  const view = async (
     row: CommentRow,
-    userId: string | null,
-    staff: boolean,
-  ): Comment => ({
+    { userId, staff }: Reader,
+    resolve: Resolve,
+  ): Promise<Comment> => ({
     id: row.id,
     author: {
       displayName: row.authorName,
       avatarUrl: row.authorAvatarUrl,
       staff: row.authorStaff,
     },
-    body: row.body,
+    ...(await mentions.read(row.body, resolve)),
     createdAt: row.createdAt.toISOString(),
     mine: row.authorId === userId,
     ...(staff ? { reports: row.reports } : {}),
@@ -143,26 +157,33 @@ export function createCommentsRouter({
     return row;
   };
 
+  r.get("/mentions", requireAuth, async (c) => {
+    c.header("Cache-Control", "private, no-store");
+    return c.json({
+      items: await mentions.list(c.var.userId!),
+    } satisfies MentionList);
+  });
+
   r.get(ON, async (c) => {
     const reader = await readerOf(c);
     const on = await onOf(c, reader);
     const before = c.req.query("before") ?? null;
     if (before !== null && !ID_PATTERN.test(before))
       fail(400, "invalid", "That did not work. Reload the page and try again.");
-    const { userId, staff } = reader;
+    const resolve = mentions.resolver(reader);
     const [rows, count] = await Promise.all([
       // One more than is shown, which is how it knows there are more.
       repo.list(on, { before, limit: COMMENTS_PAGE + 1 }),
       repo.count(on),
     ]);
     const page: CommentsPage = {
-      comments: rows
-        .slice(0, COMMENTS_PAGE)
-        .map((row) => view(row, userId, staff)),
+      comments: await Promise.all(
+        rows.slice(0, COMMENTS_PAGE).map((row) => view(row, reader, resolve)),
+      ),
       count,
       more: rows.length > COMMENTS_PAGE,
     };
-    if (staff) {
+    if (reader.staff) {
       const elsewhere = (await repo.reported()).filter(
         (r) => r.on.kind !== on.kind || r.on.id !== on.id,
       );
@@ -179,14 +200,34 @@ export function createCommentsRouter({
 
   r.post(ON, requireAuth, jsonBody, async (c) => {
     const userId = c.var.userId!;
-    const on = await onOf(c, await readerOf(c));
+    const reader = await readerOf(c);
+    const on = await onOf(c, reader);
     const { body } = commentInputSchema.parse(
       await c.req.json().catch(() => null),
     );
     limiter.take(userId, "message");
     const user = await ensureUser(people, userId);
-    const row = await repo.add({ id: newId(), on, authorId: userId, body });
-    return c.json(view(row, userId, user.role === "staff"), 201);
+    const resolve = mentions.resolver(reader);
+    const kept = await mentions.keep(body, resolve, async (id) => {
+      const said = ID_PATTERN.test(id) ? await repo.get(id) : null;
+      return said && said.on.kind === on.kind && said.on.id === on.id
+        ? said.authorId
+        : null;
+    });
+    if (kept === null)
+      return fail(
+        400,
+        "mention_gone",
+        "Something you mentioned isn’t there any more. Take it out and try again.",
+      );
+    const row = await repo.add({
+      id: newId(),
+      on,
+      authorId: userId,
+      body: kept,
+    });
+    const staff = user.role === "staff";
+    return c.json(await view(row, { userId, staff }, resolve), 201);
   });
 
   r.delete("/:id", requireAuth, async (c) => {

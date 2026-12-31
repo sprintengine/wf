@@ -188,6 +188,11 @@ export const DASHBOARD_HREF = "/dashboard";
 export const LEADERBOARDS_HREF = "/leaderboards";
 export const riderHref = (handle: string) =>
   `/riders/${encodeURIComponent(handle)}`;
+/** One of a rider's activities, open on their page, or on the dashboard for null. */
+export const riderActivityHref = (handle: string | null, id: string) =>
+  `${handle === null ? DASHBOARD_HREF : riderHref(handle)}?activity=${encodeURIComponent(id)}`;
+export const activityFromSearch = (search: string): string | null =>
+  new URLSearchParams(search).get("activity");
 const RIDERS_PATH = /^\/(dashboard|leaderboards|riders)(\/|$)/;
 export const isRidersPath = (pathname: string) => RIDERS_PATH.test(pathname);
 export const isLeaderboardsPath = (pathname: string) =>

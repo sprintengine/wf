@@ -28,6 +28,12 @@ export interface SessionRow extends Omit<NewSession, "lines"> {
   flags: number;
 }
 
+export interface RiderRow {
+  userId: string;
+  handle: string;
+  name: string;
+}
+
 export interface StandingRow {
   place: number;
   userId: string;
@@ -72,6 +78,10 @@ export interface SessionsRepo {
   /** A rider's, the latest day first. */
   of(userId: string): Promise<SessionRow[]>;
   get(id: string): Promise<SessionRow | null>;
+  /** Who has published any, the latest to ride first. */
+  riders(limit: number): Promise<RiderRow[]>;
+  /** Whether this rider has published any, and so has a profile. */
+  known(userId: string): Promise<boolean>;
   lines(id: string): Promise<SharedLine[] | null>;
   /**
    * The rider must already have a row in `users`. "saved" when they have the

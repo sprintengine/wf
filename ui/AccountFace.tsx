@@ -1,16 +1,19 @@
 /**
- * Who is signed in, beside the menu button on every page: their face, which
- * is the way to their account. Nothing where nobody is. The site menu brings
- * it (force5/src/SiteMenu.tsx), and with it the sign-in, on a device that has
- * signed in before, for the pages that do not load it themselves.
+ * Who is signed in, beside the menu button on every page but the chart: their face, which
+ * is the way to their account. Where nobody is, a plain figure in its place
+ * opens the sign-in. The site menu brings it (force5/src/SiteMenu.tsx), and
+ * with it the sign-in itself, on a device that has signed in before or once it
+ * is asked for, on the pages that do not load it themselves.
  */
 import { UserRound } from "lucide-react";
-import { Suspense, lazy, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import { accountHref } from "../force5/src/siteNav";
+import { useAccount } from "../shared/web/account";
 import { useFace } from "../shared/web/face";
 import { FEATURES } from "../shared/web/features";
-import { signedInHint } from "../shared/web/signedIn";
+import { canSignIn, signedInHint } from "../shared/web/signedIn";
 import { Avatar } from "./Avatar";
+import { Button } from "./Button";
 import { RING, tv } from "./tv";
 
 const AccountRider = lazy(() => import("../shared/web/AccountRider"));
@@ -27,12 +30,39 @@ export const accountFaceStyles = tv({
   },
 });
 
-/** The face alone, for the site menu's head. */
-export function AccountLink() {
+/** The way in, for a page: whether it is to load the sign-in, and a press of it. */
+export function useSignIn() {
+  const auth = useAccount();
+  const [load, setLoad] = useState(
+    () => signedInHint() || Boolean(import.meta.env.VITE_MARKET_DEV_USER),
+  );
+  const [pressed, setPressed] = useState(false);
+  useEffect(() => {
+    if (!pressed || !auth?.loaded) return;
+    setPressed(false);
+    if (!auth.signedIn) auth.signIn();
+  }, [pressed, auth]);
+  return {
+    load,
+    signIn: () => {
+      setLoad(true);
+      setPressed(true);
+    },
+  };
+}
+
+/** The face, or the way in where nobody is signed in. Alone in the site menu's head. */
+export function AccountLink({ onSignIn }: { onSignIn: () => void }) {
   const face = useFace();
   const href = accountHref(FEATURES);
   const s = accountFaceStyles();
-  if (!face || !href) return null;
+  if (!href) return null;
+  if (!face)
+    return canSignIn() ? (
+      <Button icon aria-label="Sign in" title="Sign in" onClick={onSignIn}>
+        <UserRound size={18} strokeWidth={1.75} aria-hidden="true" />
+      </Button>
+    ) : null;
   return (
     <a
       href={href}
@@ -52,13 +82,14 @@ export function AccountLink() {
   );
 }
 
-export function AccountFace() {
-  const [load] = useState(
-    () => signedInHint() || Boolean(import.meta.env.VITE_MARKET_DEV_USER),
-  );
+export function AccountFace({
+  load,
+  signIn,
+  beside,
+}: ReturnType<typeof useSignIn> & { beside: boolean }) {
   return (
     <>
-      <AccountLink />
+      {beside && <AccountLink onSignIn={signIn} />}
       {load && (
         <Suspense fallback={null}>
           <AccountRider />

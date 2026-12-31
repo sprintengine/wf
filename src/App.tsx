@@ -2717,7 +2717,11 @@ export default function App() {
         {!revealing && (
           <>
             {!onChart && spotSearch(true)}
-            <SiteMenu current={onChart ? "chart" : "finder"} go={menuGo} />
+            <SiteMenu
+              current={onChart ? "chart" : "finder"}
+              go={menuGo}
+              accountBeside={!onChart}
+            />
           </>
         )}
       </div>

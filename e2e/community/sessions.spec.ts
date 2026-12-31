@@ -151,7 +151,10 @@ test("a published session is on the leaderboards and the rider's page, until it 
   test.slow();
   const rider = await as("orla");
   await rider.goto("/dashboard");
-  await rider.getByRole("button", { name: "Sign in" }).click(SLOW);
+  await rider
+    .getByRole("main")
+    .getByRole("button", { name: "Sign in" })
+    .click(SLOW);
   await expect(rider.getByText("No activities yet")).toBeVisible(SLOW);
   await openFile(rider);
   await save(rider, []);
@@ -163,7 +166,10 @@ test("a published session is on the leaderboards and the rider's page, until it 
   // Nobody else finds it: not the rider's page, nor the leaderboards.
   const cian = await as(CIAN);
   await cian.goto("/riders/orla");
-  await cian.getByRole("button", { name: "Sign in" }).click(SLOW);
+  await cian
+    .getByRole("main")
+    .getByRole("button", { name: "Sign in" })
+    .click(SLOW);
   await expect(cian.getByText("No published activities here")).toBeVisible(
     SLOW,
   );
@@ -242,7 +248,10 @@ test("a rider links a watch by its code, and unlinks it", async ({
 }) => {
   const rider = await as("sorcha");
   await rider.goto("/dashboard");
-  await rider.getByRole("button", { name: "Sign in" }).click(SLOW);
+  await rider
+    .getByRole("main")
+    .getByRole("button", { name: "Sign in" })
+    .click(SLOW);
   await rider.getByRole("button", { name: "Link your watch" }).click(SLOW);
   const open = rider.getByRole("dialog");
   const code = open.getByLabel("Code");

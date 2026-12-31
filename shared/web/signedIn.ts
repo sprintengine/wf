@@ -14,6 +14,14 @@
 export const SIGNED_IN_KEY = "wingfoil:signed-in";
 const SIGNING_IN_KEY = "wingfoil:signing-in";
 
+/** Whether this build has anything to sign in with (auth.tsx). */
+export const canSignIn = () =>
+  Boolean(
+    import.meta.env.VITE_CLERK_PUBLISHABLE_KEY ||
+    import.meta.env.VITE_MARKET_DEV_USER ||
+    import.meta.env.VITE_MARKET_DEV_SWITCH,
+  );
+
 export function signedInHint(): boolean {
   try {
     if (globalThis.window && window.self !== window.top) return false;

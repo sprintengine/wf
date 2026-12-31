@@ -825,6 +825,9 @@ describe("S4: the header, and its one filled action", () => {
   });
 
   it("signed out is Sell and Sign in, and nothing a reader cannot use", async () => {
+    // The way in is the menu's (ui/AccountFace.tsx), in a build with accounts.
+    vi.stubEnv("VITE_FEATURE_MARKET", "1");
+    vi.stubEnv("VITE_MARKET_DEV_SWITCH", "1");
     const out = await headerAs(null, true);
     expect(out).toContain("Sign in");
     expect(out).not.toContain("My listings");

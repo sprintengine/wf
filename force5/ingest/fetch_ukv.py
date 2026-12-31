@@ -18,7 +18,7 @@ at the native points and resampled as a pair: a bearing cannot be averaged acros
 north. The gust is the highest in the hour ending at the frame. Initialization has
 no hour before it, and is published as unavailable.
 
-Its job ships disabled until the British site needs it. To run it by hand:
+To run it by hand:
 
     FORCE5_WORK_DIR=/tmp/ukv python fetch_ukv.py --hours 6
 """

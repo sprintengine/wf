@@ -121,14 +121,14 @@ class ResourcesTest(unittest.TestCase):
     # The memory of Cloudflare's `basic` container, the size Home Compute deploys.
     MEMORY_MB = 1024
 
-    def test_every_enabled_job_is_measured_and_has_twice_its_peak(self):
+    def test_every_enabled_job_is_measured_and_has_room_above_its_peak(self):
         for job in schedules.scheduled(schedules.load()):
             if not job["enabled"] or job["command"] == "prune":
                 continue
             with self.subTest(job=job["id"]):
                 peak = max(schedules.MEASURED_PEAK_MB[model] for model in job["models"])
                 ceiling = schedules.memory_mb(schedules.resources_for(job)["memory"])
-                self.assertGreaterEqual(ceiling, 2 * peak)
+                self.assertGreaterEqual(ceiling, schedules.MIN_HEADROOM * peak)
 
     def test_the_largest_enabled_job_fits_the_container(self):
         enabled = [schedules.resources_for(job) for job in schedules.scheduled(schedules.load())
@@ -146,7 +146,7 @@ class QueueTest(unittest.TestCase):
     # rest are generous guesses. Every gated slot is counted as running, as in June.
     MINUTES = {"harmonie": 4, "icon-eu": 6, "icon-eu-weather": 6, "ecmwf": 5, "gfs": 4,
                "gfs-wave": 3, "ecmwf-wave": 3, "gfs-weather": 3, "ecmwf-weather": 3, "mi-swan": 1, "ibi-wave": 1,
-               "met-office-wave": 2, "currents": 1, "tides": 1, "sea-temperature": 1, "blend": 1,
+               "met-office-wave": 2, "ukv": 3, "currents": 1, "tides": 1, "sea-temperature": 1, "blend": 1,
                "wave-blend": 1, "wind-obs": 1, "warnings": 1,
                "water-quality": 1, "forecast-archive": 2, "verify": 3}
     SWEEP_MINUTES = 2

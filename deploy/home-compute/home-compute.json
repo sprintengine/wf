@@ -196,7 +196,6 @@
     },
     {
       "id": "ukv",
-      "enabled": false,
       "description": "UKV 2 km wind (Met Office)",
       "schedule": {
         "at": {

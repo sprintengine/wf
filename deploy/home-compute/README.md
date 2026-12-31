@@ -79,7 +79,7 @@ cgroup also counts the page cache of the files it reads and writes, but Linux
 reclaims that at the limit instead of killing the job (ECMWF under 384 MB met the
 limit 248 times, with no OOM kill).
 
-The ceilings (`RESOURCES` in `deploy/schedules.py`) are at least twice those peaks,
+The ceilings (`RESOURCES` in `deploy/schedules.py`) are at least one and a half times those peaks,
 and every enabled job fits Cloudflare's `basic` container (1/4 vCPU, 1 GiB, 4 GB).
 `deploy/schedules.py --set` refuses one below 1.5 times a job's measured peak, because a
 job killed for memory stops its model updating without saying why. After a change

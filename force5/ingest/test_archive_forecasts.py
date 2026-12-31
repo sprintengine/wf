@@ -129,6 +129,11 @@ class RecordTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.public = Path(self.temp.name).resolve()
 
+    def test_britains_spots_are_not_kept(self):
+        steps = [{"hour": 0, "u": 1.0, "v": 1.0, "gust": None}]
+        _, spots = job.spot_copies({"spotForecasts": {"brandon": steps, "gb-rhosneigr": steps}})
+        self.assertEqual(list(spots), ["brandon"])
+
     def test_a_run_is_sampled_at_stations_and_its_spots_copied(self):
         manifest = write_bundle(self.public)
         frames = job.LocalSource(self.public).frames("harmonie", manifest)

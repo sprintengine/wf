@@ -60,9 +60,9 @@ MODELS = {
     # and an hour of queueing and download) before it reads as stale.
     "harmonie": {"script": "fetch_harmonie.py", "manifest": "weather/harmonie.json",
                  "kind": "wind", "maxAgeHours": 17, "cache": "harmonie", "readsPublishedRun": True},
-    # The Met Office's 2 km UK model, for Britain. Its job ships disabled and the site
-    # lists it as planned. The 00, 06, 12 and 18 UTC runs land about 3 h 30 m late; 18 h
-    # lets one slot fail before the served run reads as stale.
+    # The Met Office's 2 km UK model, for Britain's places. The site lists
+    # it as planned, so no picker has it; the blend and those places' pages read it.
+    # The 00, 06, 12 and 18 UTC runs land about 3 h 30 m late; 18 h lets one slot fail before the served run reads as stale.
     "ukv": {"script": "fetch_ukv.py", "manifest": "weather/ukv.json",
             "kind": "wind", "maxAgeHours": 18, "readsPublishedRun": True},
     # The 00, 06 and 12 UTC cycles (each about 3.5 h behind) at 03:30, 09:30 and 15:30

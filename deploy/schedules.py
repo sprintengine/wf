@@ -131,22 +131,25 @@ RESOURCES = {
 # 85-step run under Cloudflare's basic limits (1/4 vCPU, 1 GiB), three times: up to
 # 276 MB for the adapter and 48 MB for the worker without a bucket. Its first run on
 # Cloudflare itself, publishing to the bucket, peaked at 280 + 81 = 361 MB.
+# With Britain's 346 places beside Ireland's 149, the GFS and ICON-EU weather, ECMWF
+# weather, Met Office waves, SWAN, tides, GFS wind and both blends were measured again
+# on 31 December 2026: live runs of the UK preview on Linux, the adapter's peak plus 72 MB.
 MEASURED_PEAK_MB = {
     "harmonie": 290, "icon-eu": 335, "ecmwf": 510, "gfs-wave": 360, "ecmwf-wave": 365,
-    "icon-eu-weather": 225, "gfs": 230, "verify": 225, "gfs-weather": 355,
-    "mi-swan": 190, "currents": 240, "blend": 185, "forecast-archive": 140,
-    "tides": 135, "sea-temperature": 135, "wind-obs": 135, "warnings": 135,
-    "water-quality": 155, "ibi-wave": 290, "met-office-wave": 390,
+    "icon-eu-weather": 270, "gfs": 250, "verify": 225, "gfs-weather": 580,
+    "mi-swan": 195, "currents": 240, "blend": 225, "forecast-archive": 140,
+    "tides": 220, "sea-temperature": 135, "wind-obs": 135, "warnings": 135,
+    "water-quality": 155, "ibi-wave": 290, "met-office-wave": 400,
     # The whole cached 2026123100 run on Linux on 31 December 2026: 198 MB for the adapter.
-    "ecmwf-weather": 270,
-    # A live 55-frame run on Linux on 30 December 2026: 483 MB for the adapter.
-    "ukv": 555,
+    "ecmwf-weather": 315,
+    # A live 55-frame run on Linux on 31 December 2026: 272 MB for the adapter.
+    "ukv": 345,
     # A live run for 346 British places on the same day: 100 MB for the adapter.
     "shelf-temperature": 172,
     # Not yet measured in the image: the worker's 72 MB and the 148 MB peak of the
     # bundled force5/blend/waves.ts over a full-size synthetic run (GFS-Wave's ten
     # days and SWAN's six at every riding place), measured natively on 4 November 2026.
-    "wave-blend": 225,
+    "wave-blend": 290,
 }
 # A ceiling an edit may not go below: an OOM kill stops a model without a word.
 MIN_HEADROOM = 1.5

@@ -7,10 +7,17 @@
  * reader who never signs in never downloads the identity provider.
  */
 import { useHoldsAccount } from "./account";
-import { SiteAuthProvider } from "./auth";
+import { SiteAuthProvider, useInSiteAuth } from "./auth";
 import { RiderSync } from "./useRiderSync";
 
 export default function AccountRider() {
+  // The top bar brings one to every page, those with a sign-in of their own
+  // too. Which of the two registers first there is down to when this bundle
+  // arrives (a child's effects run before its parent's), so it is not asked.
+  return useInSiteAuth() ? null : <Rider />;
+}
+
+function Rider() {
   // A spot page opened over the map has one, and so may the map under it.
   if (!useHoldsAccount()) return null;
   return (

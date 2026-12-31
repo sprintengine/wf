@@ -4,7 +4,7 @@ import { tv } from "./tv";
 
 /*
  * Nothing here yet, nothing found, not found, could not load: where the list
- * or the page would be, the sea at dusk, then an Inter title, a line or two,
+ * or the page would be, the sea and its wave (SeaScene.tsx), then an Inter title, a line or two,
  * something worth opening instead, and at most two buttons. A part of a page
  * that failed is a `Notice` instead, and the rest of the page stays.
  */

@@ -277,9 +277,10 @@
   --color-medal-silver: #aeb6c2;
   --color-medal-bronze: #c98d5e;
 
-  /* The sea at dusk over an empty or a missing page (ui/SeaScene.tsx), and in
-     the small beaches of the stars page (spot/web/stars): one picture,
-     so the same in both themes. The foam and the sand are the moving ones'. */
+  /* The sea over an empty or a missing page (ui/SeaScene.tsx), at the head of
+     an email (scripts/email-art.mjs) and in the small beaches of the stars
+     page (spot/web/stars): one picture, so the same in both themes. The foam
+     and the sand are the moving ones'. */
   --color-scene-sky: #12262c;
   --color-scene-land: #0c1a1f;
   --color-scene-sea-1: #17505a;

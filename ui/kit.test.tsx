@@ -1580,7 +1580,7 @@ describe("the components, rendered", () => {
     );
   });
 
-  it("Empty has no frame: the sea at dusk, an Inter title, a line, two buttons", () => {
+  it("Empty has no frame: the sea and its wave, an Inter title, a line, two buttons", () => {
     const markup = html(
       <Empty
         title="No riding place at this address"
@@ -1596,7 +1596,7 @@ describe("the components, rendered", () => {
     expect(markup).toContain(">Dollymount</button>");
     const s = emptyStyles();
     expect(s.base()).not.toMatch(/border|shadow|bg-|rounded/);
-    // The sea at dusk over it, a picture and not words.
+    // The sea over it, a picture and not words.
     expect(markup).toMatch(
       /^<div class="[^"]*"><div class="[^"]*bg-scene-sky[^"]*" aria-hidden="true"><svg/,
     );

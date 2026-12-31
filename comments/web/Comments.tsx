@@ -33,6 +33,7 @@ import {
   Heading,
   LevelMark,
   Pressable,
+  SeaScene,
   Skeleton,
   Tag,
 } from "../../ui";
@@ -63,6 +64,8 @@ const styles = tv({
     votes:
       "grid min-h-touch min-w-9 shrink-0 place-content-center justify-items-center gap-0.5 rounded-control text-body font-semibold text-ink-muted tabular-nums aria-pressed:text-chart-magenta",
     quiet: "m-0 text-prose text-ink-muted",
+    none: "grid max-w-form gap-3",
+    noneYet: "m-0 text-prose font-semibold text-ink",
     error: "m-0 text-body text-warn",
     team: "flex flex-wrap items-center gap-2 text-body text-ink-2",
   },
@@ -313,6 +316,12 @@ export default function Comments({
             />
           ))}
         </ul>
+      )}
+      {page && page.comments.length === 0 && (
+        <div className={s.none()}>
+          <SeaScene />
+          <p className={s.noneYet()}>No comments yet</p>
+        </div>
       )}
       {failed !== null && (
         <div className={s.gate()}>

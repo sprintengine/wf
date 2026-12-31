@@ -418,6 +418,21 @@ test.describe("on a desktop", () => {
     expect(Math.abs(card.height - ghost.height)).toBeLessThan(4);
   });
 
+  test("a spot with a webcam has a camera on its picture, and no other has", async ({
+    page,
+  }) => {
+    await star(page, ["kilcrea", "dollymount"]);
+    await openFinder(page);
+    await expect(cards(page)).toHaveCount(2);
+    const camera = page.locator("[data-card-webcam]");
+    await expect(camera).toHaveCount(1);
+    await expect(
+      page
+        .locator('[data-spot-card="kilcrea"] [data-card-picture]')
+        .getByRole("img", { name: "Webcam" }),
+    ).toBeVisible();
+  });
+
   test("a card opens the spot's page, its picture too; the menu's Chart opens the full chart", async ({
     page,
   }) => {

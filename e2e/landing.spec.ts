@@ -174,7 +174,7 @@ test.describe("the landing page", () => {
     await expect(community.getByRole("heading", { level: 3 })).toHaveText([
       "Schedule events",
       "Track your activities",
-      "Climb the global leaderboards",
+      "Climb the leaderboards",
       "Earn community points",
     ]);
     await expect(

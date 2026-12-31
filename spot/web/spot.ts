@@ -470,9 +470,10 @@ export function spotRows(
   now: number,
   facing: number | null,
   rider: Rider,
+  hourlyAhead = HOURLY_AHEAD_HOURS,
 ): SpotRow[] {
   const byTime = new Map(hours.map((hour) => [Date.parse(hour.time), hour]));
-  return rowHours(hours, now).map(({ hour, time, step }) => {
+  return rowHours(hours, now, hourlyAhead).map(({ hour, time, step }) => {
     const warning = rowWarning(byTime, time, step);
     const water = rowWater(byTime, time, step);
     return {

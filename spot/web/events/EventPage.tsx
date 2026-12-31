@@ -1,9 +1,10 @@
 /**
- * An event's page, at /event/<id>: what it is, who is going, the photos they
- * have added. Pressed on the Spot Finder's map it opens over it, and the way
+ * An event's page, at /event/<id>: its picture, or the spot's from above with
+ * none; what it is, the forecast for its hours (./EventForecast.tsx), who is
+ * going, the photos they have added and what is said of it. Pressed on the Spot Finder's map it opens over it, and the way
  * back is the map as it was (src/PagesOverMap.tsx). Nobody is named.
  */
-import { ArrowLeft, Check, Flag, Trash2 } from "lucide-react";
+import { Check, Clock, Flag, MapPin, Trash2, Users } from "lucide-react";
 import {
   Suspense,
   lazy,
@@ -12,6 +13,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type ReactNode,
 } from "react";
 import {
   EVENT_KIND_NAMES,
@@ -19,15 +21,19 @@ import {
   type MapEvent,
 } from "../../../events/shared/types";
 import { eventDay } from "../../../events/shared/words";
+import { starsFromAt } from "../../../force5/src/lead";
+import { loadPrefs, type Prefs } from "../../../force5/src/prefs";
 import {
-  CHART_HREF,
   FINDER_HREF,
   eventHref,
   eventIdFromPath,
   spotHref,
 } from "../../../force5/src/siteNav";
 import { eventPicture } from "../../../share/shared/links";
+import { SpotPicture } from "../../../shared/web/SpotPicture";
+import { onPrefsChange } from "../../../shared/web/riderSync";
 import { ShareButton } from "../../../shared/web/ShareDialog";
+import { EVENT_KIND_ICONS } from "../../../shared/web/eventKindIcons";
 import { eventsApi } from "../../../shared/web/eventsApi";
 import { FEATURES } from "../../../shared/web/features";
 import { ApiRequestError, said } from "../../../shared/web/http";
@@ -44,7 +50,10 @@ import {
 import { tv } from "../../../ui/tv";
 import { SpotFrame } from "../Frame";
 import { dublinDate } from "../spot";
+import { hasWind, useSpotForecast } from "../useSpotForecast";
 import { usePress } from "../../../shared/web/usePress";
+import { EventForecast } from "./EventForecast";
+import { eventWind, inForecast } from "./eventWind";
 import { EventPhotos } from "./EventPhotos";
 
 const Comments = lazy(() => import("../../../comments/web/Comments"));
@@ -52,10 +61,17 @@ const AccountRider = lazy(() => import("../../../shared/web/AccountRider"));
 
 const styles = tv({
   slots: {
-    main: "grid w-full max-w-form content-start gap-6 pt-5 pb-12",
-    picture: "block max-h-80 w-full rounded-surface object-cover",
-    facts: "grid gap-1 text-prose text-ink-2",
-    line: "m-0 wrap-anywhere",
+    main: "grid w-full max-w-page content-start gap-x-10 gap-y-6 pt-5 pb-12 rail:grid-cols-detail",
+    picture:
+      "h-52 w-full overflow-hidden rounded-surface bg-sea-1 wide:h-80 rail:col-span-2",
+    photo: "block object-cover",
+    words: "grid min-w-0 content-start gap-6",
+    // Under what it is on a phone, and beside the whole of it on a computer.
+    forecast:
+      "rail:col-start-2 rail:row-span-2 rail:row-start-2 rail:self-start",
+    facts: "m-0 grid list-none gap-2.5 p-0 text-prose text-ink-2",
+    fact: "flex items-start gap-2.5 *:first:mt-0.5 *:first:shrink-0 *:first:text-ink-muted",
+    line: "min-w-0 wrap-anywhere",
     details:
       "m-0 text-prose leading-normal wrap-anywhere whitespace-pre-wrap text-ink-2",
     acts: "flex flex-wrap items-center gap-3",
@@ -64,6 +80,25 @@ const styles = tv({
     error: "m-0 text-body text-warn",
   },
 });
+
+const GLYPH = { size: 18, strokeWidth: 1.75, "aria-hidden": true } as const;
+
+function Fact({ glyph, children }: { glyph: ReactNode; children: ReactNode }) {
+  const s = styles();
+  return (
+    <li className={s.fact()}>
+      {glyph}
+      <span className={s.line()}>{children}</span>
+    </li>
+  );
+}
+
+/** The rider's stars and units, as they stand on the device. */
+function usePrefs(): Prefs {
+  const [prefs, setPrefs] = useState(loadPrefs);
+  useEffect(() => onPrefsChange(() => setPrefs(loadPrefs())), []);
+  return prefs;
+}
 
 export default function EventPage() {
   const s = styles();
@@ -110,16 +145,29 @@ export default function EventPage() {
       .finally(() => setBusy(false));
   };
 
-  const back = (
-    <div>
-      <Button className="-ml-3" variant="quiet" size="sm" href={FINDER_HREF}>
-        <ArrowLeft size={16} strokeWidth={1.75} aria-hidden="true" />
-        Back to the map
-      </Button>
-    </div>
-  );
-  const today = dublinDate(Date.now());
+  const now = Date.now();
+  const today = dublinDate(now);
   const over = event !== null && event.day < today;
+  const ahead = event !== null && inForecast(event.day, now);
+  const prefs = usePrefs();
+  // With no day to read, only where the spots are.
+  const state = useSpotForecast(
+    ahead ? event.spotId : null,
+    0,
+    starsFromAt(prefs.rider.starsFrom),
+  );
+  const forecast = state.kind === "ready" ? state.forecast : null;
+  const wind = useMemo(
+    () =>
+      forecast && event && eventWind(forecast, event, Date.now(), prefs.rider),
+    [forecast, event, prefs],
+  );
+  const spot =
+    state.kind === "ready"
+      ? state.spot
+      : state.kind === "index"
+        ? state.spots.find((one) => one.id === event?.spotId)
+        : undefined;
   const team = event?.flags !== undefined;
   const alert = error !== null && (
     <p className={s.error()} role="alert">
@@ -128,7 +176,7 @@ export default function EventPage() {
   );
 
   return (
-    <SpotFrame back={CHART_HREF} bleed={gone}>
+    <SpotFrame bleed={gone}>
       {gone ? (
         <main>
           <Empty
@@ -140,7 +188,6 @@ export default function EventPage() {
         </main>
       ) : !event ? (
         <main className={s.main()}>
-          {back}
           {alert || (
             <div aria-busy="true" aria-label="Loading">
               <Skeleton className="w-64 max-w-full" />
@@ -161,121 +208,175 @@ export default function EventPage() {
         </main>
       ) : (
         <main className={s.main()} data-event-page={event.id}>
-          {back}
-          {event.photoUrl && (
-            <img className={s.picture()} src={event.photoUrl} alt="" />
-          )}
-          <Heading level="page">{event.title}</Heading>
-          <div className={s.facts()}>
-            <p className={s.line()}>
-              {eventDay(event.day, today)}, {event.from} to {event.to}
-            </p>
-            <p className={s.line()}>
-              <Link href={spotHref(event.spotId)}>{event.spotName}</Link>
-            </p>
-            {(event.by || event.kind !== "other") && (
-              <p className={s.line()}>
-                {event.kind !== "other" && EVENT_KIND_NAMES[event.kind]}
-                {event.by &&
-                  (event.kind === "other"
-                    ? `By ${event.by}`
-                    : `, by ${event.by}`)}
-              </p>
-            )}
-          </div>
-          {event.details && <p className={s.details()}>{event.details}</p>}
-          <div className={s.acts()}>
-            <Button
-              variant={event.iAmGoing ? undefined : "primary"}
-              pressed={event.iAmGoing}
-              disabled={busy}
-              onClick={() => {
-                const yes = !event.iAmGoing;
-                press(() => run(() => api.going(event.id, yes), load));
-              }}
-            >
-              {event.iAmGoing && (
-                <Check size={16} strokeWidth={1.75} aria-hidden="true" />
-              )}
-              {over ? "I was there" : "I’m going"}
-            </Button>
-            {event.going > 0 && (
-              <span className={s.quiet()}>
-                {event.going} {over ? "there" : "going"}
-              </span>
-            )}
-            <ShareButton
-              what={event.title}
-              heading="Share this event"
-              worded
-              things={[
-                {
-                  title: `${event.title}, ${eventDay(event.day, today)}, ${event.spotName}`,
-                  href: eventHref(event.id),
-                  picture: event.photoUrl ?? eventPicture(event.id),
-                },
-              ]}
+          {event.photoUrl ? (
+            <img
+              className={s.picture({ className: s.photo() })}
+              src={event.photoUrl}
+              alt=""
             />
-          </div>
-          <EventPhotos event={event} over={over} api={api} onChanged={load} />
-          {alert}
-          <div className={s.foot()}>
-            {event.mine || team ? (
-              <Button
-                variant="quiet"
-                size="sm"
-                disabled={busy}
-                onClick={() => setRemoving(true)}
-              >
-                <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />
-                Take it down
-              </Button>
-            ) : (
-              <Button
-                variant="quiet"
-                size="sm"
-                disabled={busy || reported}
-                onClick={() =>
-                  press(() =>
-                    run(
-                      () => api.flag(event.id),
-                      () => setReported(true),
-                    ),
-                  )
-                }
-              >
-                <Flag size={16} strokeWidth={1.75} aria-hidden="true" />
-                {reported ? "Reported" : "Report a problem"}
-              </Button>
-            )}
-            {!!event.flags && (
-              <Button
-                size="sm"
-                disabled={busy}
-                onClick={() => run(() => api.keep(event.id), load)}
-              >
-                Reported {event.flags === 1 ? "once" : `${event.flags} times`},
-                keep it
-              </Button>
-            )}
-            {over && (
-              <p className={s.quiet()}>
-                This event is over. It’s deleted {KEPT_DAYS} days after its day.
-              </p>
-            )}
-          </div>
-          {FEATURES.comments && (
-            <Suspense fallback={null}>
-              <Comments
-                className="pt-3"
-                on={{ kind: "events", id: event.id }}
-                auth={auth}
-                asked={asked}
-                onSignIn={loadAccount}
-                now={Date.now()}
-              />
-            </Suspense>
+          ) : (
+            <div className={s.picture()}>
+              {spot && (
+                <SpotPicture
+                  className="size-full"
+                  spot={spot}
+                  hour={wind?.start ?? null}
+                  rider={prefs.rider}
+                  units={prefs.units}
+                />
+              )}
+            </div>
           )}
+          <div className={s.words()}>
+            <Heading level="page">{event.title}</Heading>
+            <ul className={s.facts()}>
+              <Fact glyph={<Clock {...GLYPH} />}>
+                {eventDay(event.day, today)}, {event.from} to {event.to}
+              </Fact>
+              <Fact glyph={<MapPin {...GLYPH} />}>
+                <Link href={spotHref(event.spotId)}>{event.spotName}</Link>
+              </Fact>
+              {(event.by || event.kind !== "other") && (
+                <Fact
+                  glyph={
+                    <svg
+                      width={18}
+                      height={18}
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      {EVENT_KIND_ICONS[event.kind].map((d) => (
+                        <path key={d} d={d} />
+                      ))}
+                    </svg>
+                  }
+                >
+                  {event.kind !== "other" && EVENT_KIND_NAMES[event.kind]}
+                  {event.by &&
+                    (event.kind === "other"
+                      ? `By ${event.by}`
+                      : `, by ${event.by}`)}
+                </Fact>
+              )}
+              {event.going > 0 && (
+                <Fact glyph={<Users {...GLYPH} />}>
+                  {event.going} {over ? "there" : "going"}
+                </Fact>
+              )}
+            </ul>
+            {event.details && <p className={s.details()}>{event.details}</p>}
+            <div className={s.acts()}>
+              <Button
+                variant={event.iAmGoing ? undefined : "primary"}
+                pressed={event.iAmGoing}
+                disabled={busy}
+                onClick={() => {
+                  const yes = !event.iAmGoing;
+                  press(() => run(() => api.going(event.id, yes), load));
+                }}
+              >
+                {event.iAmGoing && (
+                  <Check size={16} strokeWidth={1.75} aria-hidden="true" />
+                )}
+                {over ? "I was there" : "I’m going"}
+              </Button>
+              <ShareButton
+                what={event.title}
+                heading="Share this event"
+                worded
+                things={[
+                  {
+                    title: `${event.title}, ${eventDay(event.day, today)}, ${event.spotName}`,
+                    href: eventHref(event.id),
+                    picture: event.photoUrl ?? eventPicture(event.id),
+                  },
+                ]}
+              />
+            </div>
+          </div>
+          {!over && (
+            <EventForecast
+              className={s.forecast()}
+              event={event}
+              now={now}
+              prefs={prefs}
+              state={
+                !ahead
+                  ? "later"
+                  : state.kind === "loading" || state.kind === "index"
+                    ? "loading"
+                    : state.kind !== "ready" || !hasWind(state.forecast)
+                      ? "failed"
+                      : (wind ?? "none")
+              }
+            />
+          )}
+          <div className={s.words()}>
+            <EventPhotos event={event} over={over} api={api} onChanged={load} />
+            {alert}
+            {FEATURES.comments && (
+              <Suspense fallback={null}>
+                <Comments
+                  on={{ kind: "events", id: event.id }}
+                  auth={auth}
+                  asked={asked}
+                  onSignIn={loadAccount}
+                  now={Date.now()}
+                />
+              </Suspense>
+            )}
+            <div className={s.foot()}>
+              {event.mine || team ? (
+                <Button
+                  variant="quiet"
+                  size="sm"
+                  disabled={busy}
+                  onClick={() => setRemoving(true)}
+                >
+                  <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />
+                  Take it down
+                </Button>
+              ) : (
+                <Button
+                  variant="quiet"
+                  size="sm"
+                  disabled={busy || reported}
+                  onClick={() =>
+                    press(() =>
+                      run(
+                        () => api.flag(event.id),
+                        () => setReported(true),
+                      ),
+                    )
+                  }
+                >
+                  <Flag size={16} strokeWidth={1.75} aria-hidden="true" />
+                  {reported ? "Reported" : "Report a problem"}
+                </Button>
+              )}
+              {!!event.flags && (
+                <Button
+                  size="sm"
+                  disabled={busy}
+                  onClick={() => run(() => api.keep(event.id), load)}
+                >
+                  Reported {event.flags === 1 ? "once" : `${event.flags} times`}
+                  , keep it
+                </Button>
+              )}
+              {over && (
+                <p className={s.quiet()}>
+                  This event is over. It’s deleted {KEPT_DAYS} days after its
+                  day.
+                </p>
+              )}
+            </div>
+          </div>
           <ConfirmDialog
             open={removing}
             title="Take this event down?"

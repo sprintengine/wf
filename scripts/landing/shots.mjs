@@ -466,6 +466,7 @@ if (ONLY.includes("community")) {
       [/\/api\/events\?/, { events }],
       [/\/api\/events\/event0$/, events[0]],
       [/\/api\/lost-found/, { reports: [] }],
+      [/\/api\/comments/, { comments: [], count: 0, more: false }],
       [/\/api\/sessions(\?|$)/, { sessions }],
       [/\/api\/sessions\/[^/]+\/track/, { lines }],
       [
@@ -618,9 +619,24 @@ if (ONLY.includes("community")) {
     await press(row, spot);
     await event.tap();
     await page.locator("[data-event-page] img").waitFor();
+    await page.locator("[data-event-graph]").waitFor();
     await page.waitForTimeout(1500);
     for (const on of [1, 0.6, 0.3, 0]) {
       await finger(row, on);
+      await shoot(40);
+    }
+    await shoot(2200);
+    // Down to the forecast for its hours.
+    const down = await page.evaluate(() => {
+      const card = document.querySelector("[data-event-forecast]");
+      return Math.round(card.getBoundingClientRect().bottom + 24 - innerHeight);
+    });
+    for (let i = 1; i <= 9; i++) {
+      const part = i / 9;
+      await page.evaluate(
+        (y) => scrollTo({ top: y, behavior: "instant" }),
+        down * part * part * (3 - 2 * part),
+      );
       await shoot(40);
     }
     await shoot(4200);

@@ -61,6 +61,7 @@ COPY --from=blend /usr/local/bin/node /usr/local/bin/node
 COPY --from=blend /src/force5/blend/dist/blend.mjs /app/force5/blend/dist/blend.mjs
 COPY --from=blend /src/force5/blend/dist/wave-blend.mjs /app/force5/blend/dist/wave-blend.mjs
 COPY public/spots.json public/riding-locations.json /app/public/
+COPY public/satellite/spots-gb.json /app/public/satellite/spots-gb.json
 # Default cadence schedule; the local deployment bind-mounts its own over this one.
 COPY deploy/local/jobs.toml /app/deploy/local/jobs.toml
 # node was copied from the blend stage, and pip selected wheels for this platform.

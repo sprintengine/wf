@@ -191,7 +191,7 @@ class ShippedScheduleTest(unittest.TestCase):
                                       "met-office-wave", "currents", "ecmwf-wave", "ecmwf-weather", "tides",
                                       "sea-temperature", "shelf-temperature", "blend",
                                       "blend-after-harmonie", "wind-obs", "warnings",
-                                      "water-quality", "forecast-archive", "verify", "prune"])
+                                      "water-quality", "forecast-archive", "verify", "prune", "spot-pictures"])
         # The lagged HARMONIE ensemble ships disabled: it is heavy on Met Éireann's
         # bandwidth for a thin spread, so an operator enables it knowingly. The
         # other five were retired on 10 October 2026 (ECMWF waves, retired with

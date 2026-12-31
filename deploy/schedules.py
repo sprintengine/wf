@@ -175,6 +175,7 @@ CRON_STEP_MINUTES = 5
 # cannot wrap an image's default entrypoint.
 WORKER_ENTRYPOINT = ["python", "/app/force5/ingest/worker.py"]
 
+PICTURES_SCRIPT = "exec python /app/force5/ingest/spot_pictures.py"
 BUCKET_ENV = ["S3_BUCKET", "S3_ENDPOINT_URL", "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY"]
 # FORCE5_SIDECARS=0 is required, not optional: a bucket serves one encoding per
 # object, so the .br/.gz sidecars a local Caddy serves would be compressed for nothing.
@@ -190,7 +191,7 @@ START_MARGIN_SECONDS = 600
 
 
 def default_resources(job):
-    if job["command"] == "prune":
+    if job["command"] != "worker":
         return SWEEP
     return max((RESOURCES.get(model, UNMEASURED) for model in job["models"]),
                key=lambda value: memory_mb(value["memory"]))
@@ -220,6 +221,8 @@ def gate_text(args):
 def describe(job):
     if job["command"] == "prune":
         return "Sweep the bucket: superseded runs past their grace, and objects nothing references"
+    if job["command"] == "spot-pictures":
+        return "Copy Britain's satellite pictures to the bucket, when the site lists a new set"
     return " + ".join(DESCRIPTIONS.get(model, model) for model in job["models"]) + gate_text(job["args"])
 
 
@@ -249,8 +252,9 @@ def home_compute(jobs):
                          "totalSeconds": QUEUE_SECONDS + (job["timeout_seconds"] or 2700)
                          + START_MARGIN_SECONDS},
         }
-        if job["command"] == "prune":
-            task = {**task, "entrypoint": ["sh", "-c", PRUNE_SCRIPT], "requiredEnv": BUCKET_ENV}
+        if job["command"] != "worker":
+            script = PRUNE_SCRIPT if job["command"] == "prune" else PICTURES_SCRIPT
+            task = {**task, "entrypoint": ["sh", "-c", script], "requiredEnv": BUCKET_ENV}
         else:
             task = {**task, "entrypoint": WORKER_ENTRYPOINT,
                     "parameters": ["--models", *job["models"], *job["args"]],

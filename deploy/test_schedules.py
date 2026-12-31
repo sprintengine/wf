@@ -123,7 +123,7 @@ class ResourcesTest(unittest.TestCase):
 
     def test_every_enabled_job_is_measured_and_has_room_above_its_peak(self):
         for job in schedules.scheduled(schedules.load()):
-            if not job["enabled"] or job["command"] == "prune":
+            if not job["enabled"] or job["command"] != "worker":
                 continue
             with self.subTest(job=job["id"]):
                 peak = max(schedules.MEASURED_PEAK_MB[model] for model in job["models"])
@@ -162,7 +162,7 @@ class QueueTest(unittest.TestCase):
         for minute, _, job in due:
             start = max(minute, free)
             waits[job["id"]] = max(waits.get(job["id"], 0), start - minute)
-            free = start + (self.SWEEP_MINUTES if job["command"] == "prune"
+            free = start + (self.SWEEP_MINUTES if job["command"] != "worker"
                             else max(self.MINUTES[model] for model in job["models"]))
         for job_id, wait in waits.items():
             with self.subTest(job=job_id):

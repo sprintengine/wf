@@ -1931,6 +1931,57 @@
           "exec python /app/force5/ingest/prune.py --bucket \"$S3_BUCKET\""
         ]
       }
+    },
+    {
+      "id": "spot-pictures",
+      "description": "Copy Britain's satellite pictures to the bucket, when the site lists a new set",
+      "schedule": {
+        "at": {
+          "hours": [
+            2
+          ],
+          "minutes": [
+            45
+          ]
+        },
+        "timezone": "UTC"
+      },
+      "labels": {
+        "application": "wingfoil",
+        "models": "spot-pictures"
+      },
+      "task": {
+        "image": "${WINGFOIL_IMAGE}",
+        "requiredEnv": [
+          "S3_BUCKET",
+          "S3_ENDPOINT_URL",
+          "AWS_ACCESS_KEY_ID",
+          "AWS_SECRET_ACCESS_KEY"
+        ],
+        "passEnv": [
+          "S3_PREFIX",
+          "AWS_REGION",
+          "ECMWF_SOURCE",
+          "FORCE5_BROTLI_QUALITY"
+        ],
+        "resources": {
+          "cpu": "1",
+          "memory": "512Mb",
+          "disk": "1Gb"
+        },
+        "network": {
+          "type": "Full"
+        },
+        "timeouts": {
+          "queueSeconds": 3600,
+          "totalSeconds": 5100
+        },
+        "entrypoint": [
+          "sh",
+          "-c",
+          "exec python /app/force5/ingest/spot_pictures.py"
+        ]
+      }
     }
   ]
 }

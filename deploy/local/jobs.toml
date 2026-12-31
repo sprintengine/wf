@@ -270,6 +270,13 @@ minutes = [10]              # Deletes a superseded run an hour after the new one
                             # the old pointer), and ages the raw cache.
 timeout_seconds = 900
 
+[[jobs]]
+id = "spot-pictures"
+command = "spot-pictures"
+hours = [2]                 # Copies Britain's satellite pictures to the bucket when the site
+minutes = [45]              # lists a set it does not have; one look, and gone, otherwise.
+timeout_seconds = 900
+
 # An example for an adapter that does not exist yet. It stays rejected, with one
 # log line, until the model is registered in force5/ingest/registry.py.
 # [[jobs]]

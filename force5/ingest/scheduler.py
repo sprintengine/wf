@@ -22,7 +22,7 @@ from registry import MODELS
 DEFAULT_JOBS_FILE = "/app/deploy/local/jobs.toml"
 # Freshness (status.py) is not one: it is run on demand (`npm run deploy:status`),
 # and the hosted control plane alerts on a stale model itself.
-KNOWN_COMMANDS = {"worker": "worker.py", "prune": "prune.py"}
+KNOWN_COMMANDS = {"worker": "worker.py", "prune": "prune.py", "spot-pictures": "spot_pictures.py"}
 # `memory` is a container ceiling for Home Compute and Cloudflare (deploy/schedules.py);
 # this scheduler runs jobs in its own process and has no use for it.
 JOB_KEYS = {"id", "enabled", "command", "models", "args", "hours", "minutes", "timeout_seconds", "memory"}

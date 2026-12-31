@@ -467,10 +467,11 @@ for them: `spot_looks.py` makes each picture straight from Sentinel-2, the
 median of the clearest April to September looks near high and near low water
 (a lake has one picture for both): 346 places, 672 pictures, 29 MB, on 31
 December 2026. The preview of the UK site makes the set
-and carries it in its own files. For the live site it goes to the data host
-with `publish.py --spots <out> --area great-britain`, which writes the list
-the page reads, `public/satellite/spots-gb.json`. Until that file is there, a
-British spot has no picture.
+and carries it in its own files. The live site
+reads the set that `public/satellite/spots-gb.json` lists from the data host.
+To change it: run *UK preview*, commit the `satellite/spots-gb.json` it serves,
+and the `spot-pictures` job (`force5/ingest/spot_pictures.py`) copies that set
+to the bucket within a day of the forecast jobs taking the release.
 
 ## Findings
 

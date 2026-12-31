@@ -9,11 +9,14 @@
  * holds the focus, and the focus stays in the control when an end turns its
  * button off.
  *
+ * With `children` the arrows stand at either end of them instead, and they say
+ * the day (the hours at the foot of a phone's map, src/DayScrub.tsx).
+ *
  * It leads the list's head, the heart and the filter after it on the same
  * row. Every card's bars, the list's order and the chart's lights beside it
  * follow the day stepped to (src/finder/SpotFinder.tsx).
  */
-import { useRef, type KeyboardEvent } from "react";
+import { useRef, type KeyboardEvent, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "../../ui/Button";
 import { tv } from "../../ui/tv";
@@ -66,6 +69,7 @@ export function DaySteps({
   day,
   now,
   onDay,
+  children,
 }: {
   /** The days to step through, today first. */
   dates: readonly string[];
@@ -73,6 +77,8 @@ export function DaySteps({
   day: string;
   now: number;
   onDay: (date: string) => void;
+  /** What stands between the arrows in place of the day's name. */
+  children?: ReactNode;
 }) {
   const s = styles();
   const at = Math.max(0, dates.indexOf(day));
@@ -100,7 +106,7 @@ export function DaySteps({
     <div
       className={s.base()}
       role="group"
-      aria-label="Day"
+      aria-label={children ? "Day and hour" : "Day"}
       onKeyDown={keys}
       data-finder-days
     >
@@ -116,17 +122,19 @@ export function DaySteps({
       >
         <ChevronLeft size={16} strokeWidth={1.75} aria-hidden="true" />
       </Button>
-      <div className={s.said()} aria-live="polite" data-finder-day={day}>
-        <p className={s.day({ class: far ? "leading-tight" : undefined })}>
-          <span className={s.name()}>{words.name}</span>
-          {!far && <span className={s.date()}>{words.date}</span>}
-        </p>
-        {far && (
-          <p className={s.far()} data-day-far>
-            {words.date}, less certain
+      {children ?? (
+        <div className={s.said()} aria-live="polite" data-finder-day={day}>
+          <p className={s.day({ class: far ? "leading-tight" : undefined })}>
+            <span className={s.name()}>{words.name}</span>
+            {!far && <span className={s.date()}>{words.date}</span>}
           </p>
-        )}
-      </div>
+          {far && (
+            <p className={s.far()} data-day-far>
+              {words.date}, less certain
+            </p>
+          )}
+        </div>
+      )}
       <Button
         ref={on}
         variant="quiet"

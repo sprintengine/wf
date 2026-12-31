@@ -287,6 +287,7 @@ describe("the pages with heads of their own", () => {
     // With no API to ask, each is still the app.
     for (const path of [
       "/event/0123456789abcdef",
+      "/activity/0123456789abcdef",
       "/lost-and-found/0123456789abcdef",
     ]) {
       const res = await worker.fetch(get(path), env);

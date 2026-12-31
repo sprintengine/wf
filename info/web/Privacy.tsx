@@ -451,7 +451,8 @@ function Accounts() {
             you publish it, every signed-in member can see it on your profile
             with your nickname, and it counts on the leaderboards. If you show
             it on the map, anyone can see it there for 24 hours, signed in or
-            not. You can undo either at any time.
+            not, and a link to it shows its route and your nickname. You can
+            undo either at any time, but a chat may keep what a link showed.
           </P>
           <P>
             Before others can see an activity, we check that its route is on the

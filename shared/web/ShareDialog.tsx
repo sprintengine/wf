@@ -35,6 +35,37 @@ export interface Shareable {
 const PICTURE = { width: 1200, height: 630 };
 const COPIED_MS = 2500;
 
+/** Copies `url`, and says so for a moment. */
+export function CopyLink({
+  url,
+  variant,
+  onFailed,
+}: {
+  url: string;
+  onFailed: (failed: boolean) => void;
+} & Pick<ButtonProps, "variant">) {
+  const [copied, setCopied] = useState(false);
+  useEffect(() => setCopied(false), [url]);
+  useEffect(() => {
+    if (!copied) return;
+    const timer = window.setTimeout(() => setCopied(false), COPIED_MS);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
+  const copy = () =>
+    void navigator.clipboard.writeText(url).then(
+      () => {
+        onFailed(false);
+        setCopied(true);
+      },
+      () => onFailed(true),
+    );
+  return (
+    <Button variant={variant} onClick={copy}>
+      <span aria-live="polite">{copied ? "Link copied" : "Copy link"}</span>
+    </Button>
+  );
+}
+
 export function ShareDialog({
   open,
   title,
@@ -49,34 +80,17 @@ export function ShareDialog({
 }) {
   const s = styles();
   const [at, setAt] = useState(0);
-  const [copied, setCopied] = useState(false);
   const [failed, setFailed] = useState(false);
   const [missing, setMissing] = useState<string | null>(null);
   useEffect(() => {
     if (!open) return;
     setAt(0);
-    setCopied(false);
     setFailed(false);
   }, [open]);
-  useEffect(() => {
-    if (!copied) return;
-    const timer = window.setTimeout(() => setCopied(false), COPIED_MS);
-    return () => window.clearTimeout(timer);
-  }, [copied]);
 
   const thing = things[at] ?? things[0];
   const url = new URL(thing.href, window.location.origin).href;
   const sheet = typeof navigator.share === "function";
-  const copy = () =>
-    void (async () => {
-      try {
-        await navigator.clipboard.writeText(url);
-        setFailed(false);
-        setCopied(true);
-      } catch {
-        setFailed(true);
-      }
-    })();
   const share = () =>
     void navigator
       .share({ title: thing.title, text: thing.title, url })
@@ -93,11 +107,11 @@ export function ShareDialog({
       onClose={onClose}
       actions={
         <>
-          <Button variant={sheet ? "outline" : "primary"} onClick={copy}>
-            <span aria-live="polite">
-              {copied ? "Link copied" : "Copy link"}
-            </span>
-          </Button>
+          <CopyLink
+            url={url}
+            variant={sheet ? "outline" : "primary"}
+            onFailed={setFailed}
+          />
           {sheet && (
             <Button variant="primary" onClick={share}>
               Share
@@ -115,10 +129,7 @@ export function ShareDialog({
             label: one.label ?? one.title,
           }))}
           value={String(at)}
-          onChange={(value) => {
-            setAt(Number(value));
-            setCopied(false);
-          }}
+          onChange={(value) => setAt(Number(value))}
         />
       )}
       {open && missing !== thing.picture && (
@@ -142,24 +153,27 @@ export function ShareDialog({
   );
 }
 
-/** The button that opens it. */
+/** The button that opens it: "Share" in words where it stands among others. */
 export function ShareButton({
   what,
   heading,
   size,
   variant,
   things,
+  worded = false,
 }: {
   /** What it shares, for a screen reader: "Brandon Bay". */
   what: string;
   heading: string;
+  worded?: boolean;
 } & Pick<ButtonProps, "size" | "variant"> &
   Pick<Parameters<typeof ShareDialog>[0], "things">) {
   const [open, setOpen] = useState(false);
   return (
     <>
       <Button
-        icon
+        // Named either way, which is all that `icon` asks.
+        icon={!worded as true}
         size={size}
         variant={variant}
         aria-haspopup="dialog"
@@ -173,6 +187,7 @@ export function ShareButton({
           strokeWidth={1.75}
           aria-hidden="true"
         />
+        {worded && "Share"}
       </Button>
       <ShareDialog
         open={open}

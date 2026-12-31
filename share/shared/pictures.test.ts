@@ -6,9 +6,11 @@ import {
   INK,
   PICTURE,
   drawDay,
+  drawEvent,
   drawSession,
   drawWeek,
   drawWords,
+  panelBounds,
   wrapped,
 } from "./pictures";
 
@@ -114,9 +116,50 @@ describe("the pictures", () => {
       drawDay({ ...day, hours: [], from: null, gust: null }),
       drawWeek({ name: "Keel", county: null, days: [] }),
       drawWords({ over: "", title: "🪁", lines: [] }),
+      drawEvent({
+        over: "",
+        title: "lessons at the beach ".repeat(9).trim(),
+        lines: ["", ""],
+        wind: { ...day, during: [11, 14] },
+      }),
       drawSession({ name: "Keel", day: "", figures: [], lines: [] }),
     ])
       expect(readPng(await canvas.png())).toMatchObject(PICTURE);
+  });
+
+  it("put an activity on the water it was on", async () => {
+    const lines = [
+      {
+        band: 2,
+        points: [
+          [-6.12, 53.35],
+          [-6.11, 53.34],
+        ] as const,
+      },
+    ];
+    const [west, south, east, north] = panelBounds(lines)!;
+    // The panel shows all of the ride, with room round it.
+    expect(west).toBeLessThan(-6.12);
+    expect(east).toBeGreaterThan(-6.11);
+    expect(south).toBeLessThan(53.34);
+    expect(north).toBeGreaterThan(53.35);
+    const ring = [
+      [west, south],
+      [west, north],
+      [east, north],
+      [east, south],
+    ] as const;
+    const session = { name: "Keel", day: "", figures: [], lines };
+    const corner = (canvas: Canvas) => canvas.pixels[PICTURE.width * 20 - 20];
+    const dry = drawSession(session);
+    const wet = drawSession({
+      ...session,
+      water: [{ sea: true, rings: [ring], coast: [] }],
+    });
+    const land = drawSession({ ...session, water: [] });
+    expect(corner(wet)).not.toBe(corner(land));
+    expect(readPng(await wet.png())).toMatchObject(PICTURE);
+    expect(readPng(await dry.png())).toMatchObject(PICTURE);
   });
 
   it("cut a long title at a word", () => {

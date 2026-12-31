@@ -69,6 +69,22 @@ export interface WeekPicture {
     parts: readonly (number | null)[];
   }[];
 }
+/** West, south, east, north. */
+export type Bounds = readonly [number, number, number, number];
+type Place = readonly [number, number];
+/** A piece of water: its outline, and as much of that as is a shore. */
+export interface Water {
+  sea: boolean;
+  rings: readonly (readonly Place[])[];
+  coast: readonly (readonly Place[])[];
+}
+export interface EventPicture extends WordsPicture {
+  /** The wind on its day, the figures those of its own hours. */
+  wind: Omit<DayPicture, "name" | "day"> & {
+    /** Its first hour, and the hour it is over by. */
+    during: readonly [number, number];
+  };
+}
 export interface WordsPicture {
   /** Over the title: "Lesson or demo". */
   over: string;
@@ -84,8 +100,10 @@ export interface SessionPicture {
   /** What was ridden, a colour a speed: longitude, then latitude. */
   lines: readonly {
     band: number;
-    points: readonly (readonly [number, number])[];
+    points: readonly Place[];
   }[];
+  /** The water it was on, where there is no chart to lay over it. */
+  water?: readonly Water[] | null;
 }
 
 /** The largest size from `size` down that `text` fits `width` at. */
@@ -156,6 +174,69 @@ function head(c: Canvas, name: string, under: string) {
   c.text(under, EDGE, 178, 38, "medium", INK["ink-muted"]);
 }
 
+/** Pointing the way the wind blows, as every arrow on the site does. */
+function arrow(c: Canvas, x: number, y: number, from: number, size = 1) {
+  const turn = ((from + 180) * Math.PI) / 180;
+  const [sin, cos] = [Math.sin(turn) * size, Math.cos(turn) * size];
+  const points = [
+    [0, -30],
+    [20, 24],
+    [0, 12],
+    [-20, 24],
+  ].map(
+    ([px, py]) => [x + px * cos - py * sin, y + px * sin + py * cos] as const,
+  );
+  c.fill([points], INK.ink);
+}
+
+/**
+ * The wind through the light, a bar an hour in its own colour, the gust over
+ * it: the same scale every day, so that two days shared can be compared. The
+ * hours not in `during` are dim.
+ */
+function bars(
+  c: Canvas,
+  hours: readonly PictureHour[],
+  box: { left: number; top: number; foot: number; words: number },
+  during?: readonly [number, number],
+) {
+  const n = hours.length;
+  const gap = n > 18 || during ? 6 : 10;
+  const wide = (RIGHT - box.left + gap) / Math.max(n, 1) - gap;
+  const most = Math.max(
+    30,
+    ...hours.map((hour) => Math.max(hour.kn, hour.gust ?? 0)),
+  );
+  const tall = (kn: number) => Math.max(6, ((box.foot - box.top) * kn) / most);
+  hours.forEach((hour, i) => {
+    const left = box.left + i * (wide + gap);
+    const colour = windColor(hour.kn);
+    const on = !during || (hour.hour >= during[0] && hour.hour < during[1]);
+    const bar = (kn: number, alpha: number) =>
+      c.box(
+        left,
+        box.foot - tall(kn),
+        wide,
+        tall(kn),
+        [8, 8, 0, 0],
+        colour,
+        alpha,
+      );
+    if (on && hour.gust !== null && hour.gust > hour.kn) bar(hour.gust, 0.3);
+    bar(hour.kn, on ? 1 : 0.3);
+    if ((n <= 11 && !during) || hour.hour % 3 === 0)
+      c.text(
+        String(hour.hour).padStart(2, "0"),
+        left + wide / 2,
+        box.words,
+        30,
+        "medium",
+        INK["ink-muted"],
+        "middle",
+      );
+  });
+}
+
 export function drawDay(day: DayPicture): Canvas {
   const c = new Canvas(PICTURE.width, PICTURE.height, INK.ground);
   head(c, day.name, day.day);
@@ -164,58 +245,14 @@ export function drawDay(day: DayPicture): Canvas {
   let x = c.text(range, EDGE - 4, 312, 116, "semibold", INK.ink) + 14;
   x = c.text("kn", x, 312, 44, "medium", INK["ink-muted"]) + 40;
   if (day.from) {
-    // Pointing the way it blows, as every arrow on the site does.
-    const turn = ((day.from.degrees + 180) * Math.PI) / 180;
-    const arrow = [
-      [0, -30],
-      [20, 24],
-      [0, 12],
-      [-20, 24],
-    ].map(
-      ([px, py]) =>
-        [
-          x + 28 + px * Math.cos(turn) - py * Math.sin(turn),
-          274 + px * Math.sin(turn) + py * Math.cos(turn),
-        ] as const,
-    );
-    c.fill([arrow], INK.ink);
+    arrow(c, x + 28, 274, day.from.degrees);
     x = c.text(day.from.name, x + 72, 290, 44, "semibold", INK.ink) + 28;
   }
   if (day.gust !== null)
     c.text(`gusts ${day.gust}`, x, 290, 36, "medium", INK["ink-muted"]);
   if (day.stars !== null) stars(c, day.stars, RIGHT, 276, 23, 52);
 
-  // The wind through the light, a bar an hour in its own colour, the gust over
-  // it: the same scale every day, so that two days shared can be compared.
-  const [top, foot] = [364, 540];
-  const n = day.hours.length;
-  const gap = n > 18 ? 6 : 10;
-  const wide = (RIGHT - EDGE + gap) / Math.max(n, 1) - gap;
-  const most = Math.max(
-    30,
-    ...day.hours.map((hour) => Math.max(hour.kn, hour.gust ?? 0)),
-  );
-  const tall = (kn: number) => Math.max(6, ((foot - top) * kn) / most);
-  day.hours.forEach((hour, i) => {
-    const left = EDGE + i * (wide + gap);
-    const colour = windColor(hour.kn);
-    if (hour.gust !== null && hour.gust > hour.kn) {
-      const h = tall(hour.gust);
-      c.box(left, foot - h, wide, h, [8, 8, 0, 0], colour, 0.3);
-    }
-    const h = tall(hour.kn);
-    c.box(left, foot - h, wide, h, [8, 8, 0, 0], colour);
-    if (n <= 11 || hour.hour % 3 === 0)
-      c.text(
-        String(hour.hour).padStart(2, "0"),
-        left + wide / 2,
-        582,
-        30,
-        "medium",
-        INK["ink-muted"],
-        "middle",
-      );
-  });
+  bars(c, day.hours, { left: EDGE, top: 364, foot: 540, words: 582 });
   return c;
 }
 
@@ -302,39 +339,168 @@ export function drawWords({ over, title, lines }: WordsPicture): Canvas {
   return c;
 }
 
+/**
+ * An event with the wind on its day: what and when, then the wind in its
+ * hours, and those hours lit among the rest of the day's.
+ */
+export function drawEvent({ over, title, lines, wind }: EventPicture): Canvas {
+  const c = new Canvas(PICTURE.width, PICTURE.height, INK.ground);
+  c.text(drawable(over), EDGE, 98, 36, "medium", INK["ink-muted"]);
+  wordmark(c, 98);
+  const shown = drawable(title);
+  const one = fitting("semibold", shown, 84, RIGHT - EDGE);
+  // One long line gets small: then it is two.
+  const [size, rows] =
+    one >= 64
+      ? [one, [shown]]
+      : [62, wrapped("semibold", 62, shown, RIGHT - EDGE, 2)];
+  rows.forEach((line, i) =>
+    c.text(
+      line,
+      EDGE - 3,
+      (rows.length === 1 ? 212 : 178) + i * 68,
+      fitting("semibold", line, size, RIGHT - EDGE),
+      "semibold",
+      INK.ink,
+    ),
+  );
+  lines.forEach((text, i) => {
+    const line = drawable(text);
+    c.text(
+      line,
+      EDGE,
+      304 + i * 52,
+      fitting("medium", line, 40, RIGHT - EDGE),
+      "medium",
+      i ? INK["ink-muted"] : INK["ink-2"],
+    );
+  });
+
+  const middle = 540;
+  const range = wind.lo === wind.hi ? `${wind.hi}` : `${wind.lo}–${wind.hi}`;
+  let x = c.text(range, EDGE - 3, 494, 88, "semibold", INK.ink) + 10;
+  x = c.text("kn", x, 494, 36, "medium", INK["ink-muted"]) + 24;
+  if (wind.from) {
+    arrow(c, x + 22, 466, wind.from.degrees, 0.8);
+    c.text(wind.from.name, x + 54, 480, 38, "semibold", INK.ink);
+  }
+  // None says little of a beach clean.
+  if (wind.stars) stars(c, wind.stars, EDGE + 4 * 46 + 40, 556, 20, 46);
+  bars(
+    c,
+    wind.hours,
+    { left: middle, top: 404, foot: 542, words: 584 },
+    wind.during,
+  );
+  return c;
+}
+
 /** A line's colour at each speed, as the chart draws it, slowest first. */
 const BANDS = [INK["ink-disabled"], INK.ink, INK["chart-magenta"]];
 
-/** The track, north up and as wide as it is high, in a box; nothing of where it is. */
-function track(
-  c: Canvas,
-  lines: SessionPicture["lines"],
-  box: { x: number; y: number; w: number; h: number },
-) {
-  const all = lines.flatMap((line) => line.points);
-  if (!all.length) return;
-  const range = (k: 0 | 1) =>
-    all.reduce(
-      ([a, b], p) => [Math.min(a, p[k]), Math.max(b, p[k])],
-      [Infinity, -Infinity],
-    );
-  const [west, east] = range(0);
-  const [south, north] = range(1);
-  const across = Math.cos((((south + north) / 2) * Math.PI) / 180);
-  const [w, h] = [(east - west) * across || 1e-6, north - south || 1e-6];
-  const scale = Math.min(box.w / w, box.h / h);
-  const at = ([lon, lat]: readonly [number, number]) =>
-    [
-      box.x + (box.w - w * scale) / 2 + (lon - west) * across * scale,
-      box.y + (box.h - h * scale) / 2 + (north - lat) * scale,
-    ] as const;
-  // The fastest last, over the rest.
-  for (const line of [...lines].sort((a, b) => a.band - b.band))
-    c.stroke(line.points.map(at), 6, BANDS[line.band] ?? INK.ink);
-}
-
 /** Where a session's picture has its track, from here to the right edge. */
 export const TRACK_LEFT = 560;
+
+/** The panel's track: its box, with room round it for the shore, and the least it shows, in degrees north. */
+const ROUND = { x: 680, y: 115, w: 400, h: 400 };
+const LEAST = 0.004;
+
+/** How the panel shows a track, north up and as wide as it is high; null with no track. */
+function viewOf(lines: SessionPicture["lines"]) {
+  let [west, south, east, north] = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const { points } of lines)
+    for (const [lon, lat] of points) {
+      west = Math.min(west, lon);
+      east = Math.max(east, lon);
+      south = Math.min(south, lat);
+      north = Math.max(north, lat);
+    }
+  if (west > east) return null;
+  const [lon, lat] = [(west + east) / 2, (south + north) / 2];
+  const narrow = Math.cos((lat * Math.PI) / 180);
+  const scale = Math.min(
+    ROUND.w / Math.max((east - west) * narrow, LEAST),
+    ROUND.h / Math.max(north - south, LEAST),
+  );
+  const [x, y] = [ROUND.x + ROUND.w / 2, ROUND.y + ROUND.h / 2];
+  return {
+    at: (p: Place) =>
+      [x + (p[0] - lon) * narrow * scale, y - (p[1] - lat) * scale] as const,
+    bounds: [
+      lon - (x - TRACK_LEFT) / narrow / scale,
+      lat - (PICTURE.height - y) / scale,
+      lon + (PICTURE.width - x) / narrow / scale,
+      lat + y / scale,
+    ] satisfies Bounds,
+  };
+}
+
+/** The part of the chart that the panel shows of a track, or null with none. */
+export const panelBounds = (lines: SessionPicture["lines"]) =>
+  viewOf(lines)?.bounds ?? null;
+
+/** A line without the points too near the one before to be seen. */
+function thinned(line: readonly Place[]): Place[] {
+  const kept: Place[] = [];
+  line.forEach((p, i) => {
+    const last = kept.at(-1);
+    if (
+      !last ||
+      i === line.length - 1 ||
+      Math.hypot(p[0] - last[0], p[1] - last[1]) >= 5
+    )
+      kept.push(p);
+  });
+  return kept;
+}
+
+/** The chart's own water, land and coast. */
+const CHART = { sea: "#1e4858", lake: "#225367", land: "#1b1b1f" } as const;
+const CREDIT = "© OpenStreetMap, OpenMapTiles";
+
+/** The track, and the water under it where that is known. */
+function track(c: Canvas, { lines, water }: SessionPicture) {
+  const view = viewOf(lines);
+  if (!view) return;
+  if (water) {
+    c.box(
+      TRACK_LEFT,
+      0,
+      PICTURE.width - TRACK_LEFT,
+      PICTURE.height,
+      0,
+      CHART.land,
+    );
+    for (const { sea, rings } of water)
+      c.fill(
+        rings.map((ring) => ring.map(view.at)),
+        sea ? CHART.sea : CHART.lake,
+      );
+    for (const { sea, coast } of water)
+      if (sea)
+        for (const line of coast)
+          c.stroke(thinned(line.map(view.at)), 2, INK["ink-2"]);
+  }
+  // The fastest last, over the rest.
+  const drawn = [...lines]
+    .sort((a, b) => a.band - b.band)
+    .map((line) => ({
+      points: thinned(line.points.map(view.at)),
+      colour: BANDS[line.band] ?? INK.ink,
+    }));
+  if (water) for (const { points } of drawn) c.stroke(points, 11, INK.ground);
+  for (const { points, colour } of drawn) c.stroke(points, 6, colour);
+  if (water)
+    c.text(
+      CREDIT,
+      PICTURE.width - 16,
+      614,
+      16,
+      "medium",
+      INK["ink-2"],
+      "right",
+    );
+}
 
 /** The track is on a plain panel, for a chart to be laid over where there is one. */
 export function drawSession(session: SessionPicture): Canvas {
@@ -347,7 +513,9 @@ export function drawSession(session: SessionPicture): Canvas {
     0,
     INK.sunken,
   );
-  track(c, session.lines, { x: 616, y: 56, w: 528, h: 518 });
+  track(c, session);
+  // What the water ran over on its way to the edge.
+  c.box(0, 0, TRACK_LEFT, PICTURE.height, 0, INK.ground);
   const wide = 560 - 2 * EDGE + 24;
   const name = drawable(session.name);
   c.text(
@@ -358,7 +526,15 @@ export function drawSession(session: SessionPicture): Canvas {
     "display",
     INK.ink,
   );
-  c.text(session.day, EDGE, 176, 32, "medium", INK["ink-muted"]);
+  const when = drawable(session.day);
+  c.text(
+    when,
+    EDGE,
+    176,
+    fitting("medium", when, 32, wide),
+    "medium",
+    INK["ink-muted"],
+  );
   session.figures.forEach(([called, value, unit], i) => {
     // One under another, or two by two where there are more than three.
     const few = session.figures.length <= 3;

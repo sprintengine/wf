@@ -51,6 +51,7 @@ jobs:
           fetch ecmwf --ecmwf-source google
           fetch icon-eu --step 3
           fetch gfs --step 3
+          fetch ukv
           fetch gfs-weather
           fetch icon-eu-weather --step 1
           fetch met-office-wave

@@ -22,7 +22,7 @@ import {
   DEFAULT_MODEL,
   choiceName,
   choiceOf,
-  leadOrder,
+  leadNames,
   type StarsFrom,
 } from "../force5/src/lead";
 import {
@@ -563,7 +563,7 @@ function StarsPart({
   starsFrom: StarsFrom;
 }) {
   const band = windBand(rider);
-  const [model, then] = leadOrder(starsFrom).map(modelName);
+  const [model, then] = leadNames(starsFrom).map(modelName);
   return (
     <>
       <p className="mi-lede">
@@ -750,7 +750,7 @@ function BlendPart({
   starsFrom: StarsFrom;
   models: readonly string[];
 }) {
-  const [lead, then] = leadOrder(starsFrom);
+  const [lead, then] = leadNames(starsFrom);
   const rows = [...new Set([lead, ...(then ? [then] : []), ...models])].flatMap(
     (id) => {
       const entry = MODEL_CATALOG.find((e) => e.id === id);

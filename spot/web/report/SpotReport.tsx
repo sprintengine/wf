@@ -27,6 +27,7 @@ import {
 import { faintRose, loupeRose, roseScale } from "../../../force5/src/focus";
 import {
   BLEND_MODEL,
+  BRITISH_MODEL,
   STARS_MODELS,
   choiceName,
   choiceNote,
@@ -3007,7 +3008,7 @@ function Graph({
             }
           : null,
       ),
-      ...STARS_MODELS.filter((id) =>
+      ...[...STARS_MODELS, BRITISH_MODEL].filter((id) =>
         rows.some((r) => r.hour.wind?.by_model?.[id]),
       ).map((id) => {
         const own = wind?.by_model?.[id];

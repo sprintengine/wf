@@ -304,6 +304,15 @@ export const isStale = (id: string | undefined, runTime: number, now: number) =>
   now - runTime > staleAfterHours(id) * 3600000;
 const published = (m: ModelEntry) => !m.planned && !m.retired;
 export const liveModels = () => MODEL_CATALOG.filter(published);
+/**
+ * What the published blend is worked out from: every live wind model, and
+ * Britain's own (force5/src/lead.ts `BRITISH_MODEL`), which no list or picker
+ * names and which has nothing to give until its job runs.
+ */
+export const blendedWindModels = () =>
+  MODEL_CATALOG.filter(
+    (m) => m.kind === "wind" && (published(m) || m.id === "ukv"),
+  );
 export const windModels = () =>
   MODEL_CATALOG.filter((m) => m.kind === "wind" && published(m));
 export const waveModels = () =>

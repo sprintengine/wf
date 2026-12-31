@@ -24,8 +24,8 @@ REAL_GRID = ukv.GRID
 GRID = {**ukv.GRID, "west": -3.0, "east": -2.8, "north": 55.0, "south": 54.9,
         "width": 9, "height": 6}
 AXIS = np.arange(-60000.0, 60001.0, 2000.0)
-SPOTS = [{"id": "a", "name": "A", "lat": 54.95, "lon": -2.9},
-         {"id": "b", "name": "B", "lat": 54.93, "lon": -2.85}]
+SPOTS = [{"id": "gb-a", "name": "A", "lat": 54.95, "lon": -2.9},
+         {"id": "gb-b", "name": "B", "lat": 54.93, "lon": -2.85}]
 NOW = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0)
 RUN = NOW - timedelta(hours=NOW.hour % 3 + 3)
 
@@ -113,7 +113,7 @@ class UkvTests(unittest.TestCase):
         self.assertEqual((manifest["model"], manifest["run"]), ("ukv", RUN.strftime("%Y%m%d%H")))
         self.assertEqual([frame["gustIntervalHours"] for frame in manifest["frames"]],
                          [None, [0, 1], [1, 2], [2, 3]])
-        first, second = manifest["spotForecasts"]["a"][:2]
+        first, second = manifest["spotForecasts"]["gb-a"][:2]
         self.assertIsNone(first["gust"])
         self.assertAlmostEqual(second["u"], 10.0, places=2)
         self.assertAlmostEqual(second["v"], 0.0, places=2)
@@ -178,7 +178,7 @@ class UkvTests(unittest.TestCase):
 
     def test_a_spot_outside_the_crop_fails_the_run(self):
         self.bucket.add_run(RUN, 3)
-        far = [{"id": "far", "name": "Far", "lat": 40.0, "lon": -3.0}]
+        far = [{"id": "gb-far", "name": "Far", "lat": 40.0, "lon": -3.0}]
         with patch.object(ukv, "load_spots", return_value=far), \
                 self.assertRaisesRegex(ValueError, "outside"):
             self.run_main()

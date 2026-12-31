@@ -7,9 +7,11 @@
  * (shared/web/features.ts), so the page never offers what a rider cannot open.
  */
 import { FEATURES } from "../../shared/web/features";
+import { PointsTile } from "./Points";
 
 /** Whether there is anything in the section to show. */
-export const SHOWS_COMMUNITY = FEATURES.events || FEATURES.sessions;
+export const SHOWS_COMMUNITY =
+  FEATURES.events || FEATURES.sessions || FEATURES.points;
 
 const shot = (name: string) => `/landing/${name}.webp`;
 
@@ -206,6 +208,7 @@ export function Community() {
           {FEATURES.events && <EventTile />}
           {FEATURES.sessions && <ActivityTile />}
           {FEATURES.sessions && <LeaderboardTile />}
+          {FEATURES.points && <PointsTile />}
         </div>
       </div>
     </section>

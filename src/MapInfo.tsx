@@ -309,6 +309,7 @@ export default function MapInfo({
       open={open}
       title="About the map"
       size="wide"
+      phone="screen"
       className="map-info"
       onClose={onClose}
     >

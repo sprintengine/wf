@@ -26,6 +26,7 @@ import { force5Styles } from "./Force5";
 import { headingStyles } from "./Heading";
 import * as kit from "./index";
 import { infoButtonStyles } from "./InfoButton";
+import { levelMarkStyles } from "./LevelMark";
 import { linkStyles } from "./Link";
 import { noticeMarkStyles, noticeStyles } from "./Notice";
 import { numberFieldStyles } from "./NumberField";
@@ -119,6 +120,7 @@ const RECIPES = {
   force5Styles,
   headingStyles,
   infoButtonStyles,
+  levelMarkStyles,
   linkStyles,
   noticeMarkStyles,
   noticeStyles,
@@ -296,6 +298,7 @@ describe("what ui/ exports", () => {
         "Figure",
         "Heading",
         "InfoButton",
+        "LevelMark",
         "Link",
         "Notice",
         "NoticeMark",
@@ -967,7 +970,7 @@ describe("Dialog", () => {
       expect.arrayContaining(["hidden", "max-sm:block"]),
     );
     expect(words(s.actions())).toEqual(
-      expect.arrayContaining(["max-sm:*:flex-1", "max-sm:*:h-12"]),
+      expect.arrayContaining(["max-sm:*:flex-1", "max-sm:*:not-open:h-12"]),
     );
     const css = build(["max-sm:w-full"]);
     expect(css).toMatch(/@media \(width < 40rem\)/);
@@ -977,8 +980,25 @@ describe("Dialog", () => {
       </Dialog>,
     );
     expect(markup).toMatch(
-      /<span class="[^"]*max-sm:block[^"]*" aria-hidden="true"><\/span>/,
+      /<span class="[^"]*max-sm:block[^"]*" data-sheet-handle="" aria-hidden="true"><\/span>/,
     );
+  });
+
+  // A handle or an X, never both: the sheet's close button is a screen
+  // reader's and the keyboard's, and the whole screen has no handle.
+  it("a sheet draws its handle and no X; the whole screen its X and no handle", () => {
+    const close = "max-sm:not-focus-visible:sr-only";
+    const draw = (phone?: "sheet" | "screen") =>
+      html(
+        <Dialog open title="Find a spot" phone={phone} onClose={() => {}}>
+          Body
+        </Dialog>,
+      );
+    expect(draw()).toContain(close);
+    expect(draw()).toContain("data-sheet-handle");
+    expect(draw("screen")).not.toContain(close);
+    expect(draw("screen")).not.toContain("data-sheet-handle");
+    expect(draw("screen")).toContain('aria-label="Close"');
   });
 
   it("takes a name of its own over a changing title, and a figure in its head", () => {

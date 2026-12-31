@@ -23,7 +23,8 @@ import { sampleStrip } from "./columns";
  */
 
 const FRAMES = /\/weather\/icon-eu-weather-[^/]+\/frames\/\d{3}\.json$/;
-const CODE = /(rainData|skyLayer|sky)[^/]*\.(js|ts)$/;
+// By the file's own name: a build's hash can spell "sky" too.
+const CODE = /\/(rainData|skyLayer|sky)(-[^/]*)?\.(js|ts)$/;
 
 function watch(page: Page) {
   const asked: string[] = [];

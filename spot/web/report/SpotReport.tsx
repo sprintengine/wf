@@ -1208,17 +1208,19 @@ export function SpotReport({
                   >
                     <div className={s.corner()}>
                       {pictureSwitch}
-                      <Segmented
-                        aria-label="Tide in the picture"
-                        size="sm"
-                        className={s.cornerSwitch()}
-                        value={tide}
-                        onChange={(t) => setTide(t)}
-                        options={[
-                          { value: "high", label: "High tide" },
-                          { value: "low", label: "Low tide" },
-                        ]}
-                      />
+                      {picture.urls.high !== picture.urls.low && (
+                        <Segmented
+                          aria-label="Tide in the picture"
+                          size="sm"
+                          className={s.cornerSwitch()}
+                          value={tide}
+                          onChange={(t) => setTide(t)}
+                          options={[
+                            { value: "high", label: "High tide" },
+                            { value: "low", label: "Low tide" },
+                          ]}
+                        />
+                      )}
                     </div>
                   </PhotoLoupe>
                 )}

@@ -164,6 +164,8 @@ def picture(archive, place, stations, station, args, pool, listed):
     best = None
     for tile in tiles_of(box):
         looks = sorted(listed(tile))
+        if not looks:
+            continue
         if station:
             levels = tides_ni.heights(stations, station, np.array([look[1] for look in looks]))
             low, high = np.quantile(levels, [TAIL, 1 - TAIL])

@@ -1,5 +1,6 @@
 /**
- * "How the stars work" in the app: the rating in plain words and figures, for the rider the app is set to. Everyone starts from ours; the
+ * "How the stars work" in the app: the rating in plain words and figures, for
+ * the rider the app is set to. Everyone starts from ours; the
  * four numbers on the wind that make the stars, how a gust is read, the five
  * ways the wind meets a beach and what each costs, what never moves a star,
  * the wing, and one hour of the live forecast worked through line by line

@@ -602,17 +602,17 @@ gives the stars on the face by today's rules, with a light offshore wind:
 ## How the stars work, the page
 
 `/stars` (`spot/web/StarsPage.tsx`) shows the rating and does not explain it
-(the owner's ruling, 31 December 2026: "nice novel ways to have it
-illustrated"). Each picture is moved by the reader and rated by the site's own
-code, with a line of words at most:
+(the owner's rulings, 31 December 2026: "nice novel ways to have it
+illustrated", with information and not scenes). Every picture is a grid of
+small squares, each in the colour of its stars and rated by the site's own
+code, with a line or so of words:
 
-- **Wind** (`stars/WindScene.tsx`): a rider who kneels, flies or falls with the
-  wind and the gusts. Over each slider is its scale in the stars' colours, from
-  `windStars` and `gustStars`; the rating is the lower of the two.
-- **Wind direction** (`stars/BeachDial.tsx`): the beach from above, the wind
-  turned round it, and a rider whom it carries.
-- **Waves** (`stars/WaveScene.tsx`): the swell from the side, standing up to its
-  face (`waveFace.ts`) beside a person, to the same scale, with `waveStars`.
+- **Wind and gusts** (`stars/WindStars.tsx`): every wind with every gust, on
+  the rider's own numbers. The square pointed at is read out beside it.
+- **Wind direction** (`stars/WindStars.tsx`): the same winds, five ways at the
+  beach, with what each costs.
+- **Waves** (`stars/WaveStars.tsx`): every height with every gap between waves,
+  then the same grid by how the waves come in and by the wind on them.
 - **Force 5** (`stars/Detail.tsx`): the next fifteen days in the squares of the
   forecast that each stretch comes from.
 

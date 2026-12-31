@@ -147,7 +147,6 @@ const COLOURS: Record<string, string> = {
   "scene-sea-2": "#13434c",
   "scene-sea-3": "#103840",
   "scene-sun": "#ff9ad3",
-  "scene-foam": "#eef8fa",
   "scene-sand": "#c8a97e",
   // The wave stars as colour, one to five, and nothing else.
   "wave-stars-1": "#c2e3a0",

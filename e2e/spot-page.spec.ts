@@ -770,7 +770,7 @@ test.describe("on the graph", () => {
     });
   });
 
-  test("How the stars work: the wind, the way it blows and the waves, each to try", async ({
+  test("How the stars work: every wind, gust and wave in its stars", async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -784,79 +784,58 @@ test.describe("on the graph", () => {
       page.locator(`[data-top-bar] [data-view-switch="chart"]`),
     ).toHaveAttribute("href", "/?spot=brandon");
 
-    // The wind and its gusts: the hours the stars were agreed on, on ours,
-    // and the rider kneels, flies or falls with them.
-    const wind = page.locator("[data-try-wind]");
-    const slide = (name: string, value: number) =>
-      page.getByRole("slider", { name, exact: true }).fill(String(value));
-    const agreed: [number, number, RegExp, string][] = [
-      [15, 25, /^5 of 5 stars$/, "fly"],
-      [20, 25, /^5 of 5 stars$/, "fly"],
-      [20, 30, /^4 of 5 stars, 5 possible$/, "fly"],
-      [25, 30, /^4 of 5 stars$/, "fly"],
-      [30, 30, /^1 of 5 star$/, "fly"],
-      [22, 35, /^1 of 5 star, 5 possible$/, "fly"],
-      [32, 32, /^0 of 5 stars$/, "fall"],
-      [10, 10, /^0 of 5 stars$/, "kneel"],
-    ];
-    for (const [kn, gust, stars, pose] of agreed) {
-      await slide("Wind", kn);
-      await slide("Gusts", gust);
-      const what = `${kn} gusting ${gust}`;
-      await expect(
-        wind.locator("[aria-live] svg[role=img]"),
-        what,
-      ).toHaveAttribute("aria-label", stars);
-      await expect(wind.locator("[data-pose]"), what).toHaveAttribute(
-        "data-pose",
-        pose,
-      );
-    }
-    // The scale over the wind's slider: five stars from 15 knots to 22.
-    await expect(
-      page.locator('[data-star-scale="wind"] [data-run]'),
-    ).toHaveCount(11);
-    for (const run of ["11:1", "15:5", "23:4", "32:0"])
-      await expect(
-        page.locator(`[data-star-scale="wind"] [data-run="${run}"]`),
-      ).toBeAttached();
-
-    // The wind turned round the beach: cross-offshore costs a star, and
-    // offshore never has any.
-    const dial = page.locator("[data-beach-dial]");
-    for (const [angle, way, says] of [
-      [0, "Onshore", "It loses no stars."],
-      [90, "Cross-shore", "It loses no stars."],
-      [-130, "Cross-offshore", "It loses 1 star."],
-      [180, "Offshore", "It never gets stars."],
-    ] as const) {
-      await slide("Wind direction", angle);
-      await expect(dial.locator("[data-dial-way]")).toHaveText(way);
-      await expect(dial).toContainText(says);
-    }
-    // And by hand, on the ring itself: the foot of it is onshore.
-    const ring = (await dial.locator("[data-dial-ring]").boundingBox())!;
-    await page.mouse.click(ring.x + ring.width / 2, ring.y + ring.height - 6);
-    await expect(dial.locator("[data-dial-way]")).toHaveText("Onshore");
-
-    // The waves: a long swell is five, chop none, and the wind and the way
-    // they come in count.
-    const waves = page.locator("[data-try-waves]");
-    const rated = waves.locator("[aria-live] svg[role=img]");
-    await slide("Wave height out at sea", 4);
-    await slide("Seconds between waves", 14);
-    await expect(rated).toHaveAttribute("aria-label", /^5 of 5 wave stars/);
-    await slide("Seconds between waves", 10);
-    await waves.getByRole("button", { name: /^Onshore/ }).click();
-    await expect(rated).toHaveAttribute(
-      "aria-label",
-      "3 of 5 wave stars, 1 taken off",
+    // Pointed at anywhere, a square is read out: its winds and its stars.
+    const read = async (kind: "wind" | "waves", x: number, y: number) => {
+      const grid = page.locator(`[data-star-grid="${kind}"]`);
+      await grid.scrollIntoViewIfNeeded();
+      const box = (await grid.boundingBox())!;
+      await page.mouse.move(box.x + box.width * x, box.y + box.height * y);
+      return page.locator("[data-grid-readout]").nth(kind === "wind" ? 0 : 1);
+    };
+    const wind = page.locator("[data-grid-readout]").first();
+    await expect(wind).toContainText("20 knots, gusting 30");
+    await expect(wind).toContainText("The gusts take 1 star off.");
+    await expect(await read("wind", 0.1, 0.4)).toContainText(
+      "The wind is too light.",
     );
-    await waves.getByRole("button", { name: /^Past the beach/ }).click();
-    await expect(rated).toHaveAttribute("aria-label", /^0 of 5 wave stars/);
-    await waves.getByRole("button", { name: /^Straight in/ }).click();
-    await slide("Seconds between waves", 5);
-    await expect(rated).toHaveAttribute("aria-label", /^0 of 5 wave stars/);
+    await expect(await read("wind", 0.5, 0.06)).toContainText(
+      "The gusts are too strong.",
+    );
+    await expect(await read("wind", 0.45, 0.45)).toContainText(
+      "In the sweet spot.",
+    );
+
+    // Cross-offshore costs a star, and offshore never has any.
+    const ways = page.locator("[data-direction-stars]");
+    for (const [way, says] of [
+      ["Onshore", "No change"],
+      ["Cross-shore", "No change"],
+      ["Cross-offshore", "−1 star"],
+      ["Offshore", "No stars"],
+    ])
+      await expect(ways.locator(`[data-patch="${way}"]`)).toContainText(says);
+
+    // The waves: a long swell is five, chop none, and the way they come in
+    // and the wind on them count.
+    const swell = await read("waves", 0.95, 0.2);
+    await expect(swell.locator("svg[role=img]")).toHaveAttribute(
+      "aria-label",
+      /^5 of 5 wave stars/,
+    );
+    const chop = await read("waves", 0.1, 0.4);
+    await expect(chop.locator("svg[role=img]")).toHaveAttribute(
+      "aria-label",
+      /^0 of 5 wave stars/,
+    );
+    const changes = page.locator("[data-wave-changes]");
+    for (const [what, says] of [
+      ["Past the beach", "No stars"],
+      ["Light offshore", "+1 star"],
+      ["Onshore", "−1 star"],
+    ])
+      await expect(changes.locator(`[data-patch="${what}"]`)).toContainText(
+        says,
+      );
 
     await expect(page.locator("[data-force5-days]")).toContainText("HARMONIE");
     await expect(

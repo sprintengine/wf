@@ -188,7 +188,7 @@ export function pageHead(
     return {
       title: STARS_TITLE,
       description:
-        "See how wingfoil.ie rates the wind and the waves for wing foiling, from 1 to 5 stars. Move the sliders and watch the stars change.",
+        "See how wingfoil.ie rates the wind and the waves for wing foiling, from 1 to 5 stars. Every wind, gust and wave in colour.",
       url: `${SITE}/stars`,
     };
   const info = /^\/[a-z]+\/?$/.test(pathname) ? infoPageOf(pathname) : null;

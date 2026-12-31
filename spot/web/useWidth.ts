@@ -1,7 +1,8 @@
 import { useLayoutEffect, useRef, useState } from "react";
 
-/** The width of an element, kept current, for the curves drawn at real size. */
-export function useWidth<T extends HTMLElement>(fallback = 360) {
+/** The width of an element, kept current, for the curves drawn at real size:
+ * never under `least`, where a curve would be squeezed past reading. */
+export function useWidth<T extends HTMLElement>(fallback = 360, least = 280) {
   const ref = useRef<T>(null);
   const [width, setWidth] = useState(fallback);
   useLayoutEffect(() => {
@@ -10,10 +11,10 @@ export function useWidth<T extends HTMLElement>(fallback = 360) {
     setWidth(element.clientWidth || fallback);
     if (typeof ResizeObserver === "undefined") return;
     const watch = new ResizeObserver(([entry]) =>
-      setWidth(Math.max(280, Math.round(entry.contentRect.width))),
+      setWidth(Math.max(least, Math.round(entry.contentRect.width))),
     );
     watch.observe(element);
     return () => watch.disconnect();
-  }, [fallback]);
+  }, [fallback, least]);
   return [ref, width] as const;
 }

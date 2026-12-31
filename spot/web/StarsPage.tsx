@@ -1,14 +1,14 @@
 /**
- * "How the stars work", at /stars: shown, not told. Three pictures that the
- * reader moves, each with the stars it comes to: a rider in the wind and its
- * gusts (stars/WindScene.tsx), the beach from above with the wind turned
- * round it (stars/BeachDial.tsx), and the waves breaking (stars/WaveScene.tsx).
- * Then the marks a rating is made of, and what Force 5 is (stars/Detail.tsx).
+ * "How the stars work", at /stars: the whole rating in pictures of small
+ * squares, each in the colour of the stars it gets. Every wind with every gust
+ * and each way of wind (stars/WindStars.tsx), every wave (stars/WaveStars.tsx),
+ * the marks a rating is made of, and the forecasts that Force 5 uses
+ * (stars/Detail.tsx).
  *
- * The stars are the site's own arithmetic (force5/src/stars.ts and
- * waveStars.ts), read here rather than restated, for the rider the page is
- * set to. Words are kept to a line or so for each picture (the owner's ruling
- * of 2026-12-31): what needs a paragraph needs a better picture.
+ * The squares are rated by the site's own arithmetic (force5/src/stars.ts and
+ * waveStars.ts), read here rather than restated, for the rider the page is set
+ * to. They are data and not scenes, with a line or so of words for each (the
+ * owner's rulings of 2026-12-31).
  */
 import { useEffect, useState } from "react";
 import {
@@ -30,10 +30,9 @@ import { STARS_TITLE } from "../../site/shared/pageTitle";
 import { Button, Force5, Heading, NoticeMark, StarGlyphs } from "../../ui";
 import { MONO_LABEL, tv } from "../../ui/tv";
 import { SpotFrame } from "./Frame";
-import { BeachDial } from "./stars/BeachDial";
 import { Detail } from "./stars/Detail";
-import { WaveScene } from "./stars/WaveScene";
-import { WindScene } from "./stars/WindScene";
+import { WaveChanges, WaveStars } from "./stars/WaveStars";
+import { DirectionStars, WindStars } from "./stars/WindStars";
 
 const styles = tv({
   slots: {
@@ -69,32 +68,39 @@ export default function StarsPage() {
       <main className={s.main()}>
         <Heading
           level="page"
-          lead="Pink stars rate the wind. Green stars rate the waves. Move the sliders to see how."
+          lead="Every hour gets pink stars for the wind and green stars for the waves. Five is the best."
         >
           How the stars work
         </Heading>
 
         <section className={s.section()} aria-labelledby="wind">
-          <Heading id="wind">Wind</Heading>
-          {/* A rating of their own starts its pictures from its own numbers. */}
-          <WindScene key={JSON.stringify(rider.custom)} rider={rider} />
+          <Heading id="wind">Wind and gusts</Heading>
           <p className={s.p()}>
-            The wind and the gusts each get a score. The lower one is your
-            rating.
+            Each square is a wind and its gusts, in the colour of the stars it
+            gets. Tap one to read it.
           </p>
+          <WindStars key={JSON.stringify(rider.custom)} rider={rider} />
         </section>
 
         <section className={s.section()} aria-labelledby="direction">
           <Heading id="direction">Wind direction</Heading>
-          <BeachDial rider={rider} />
+          <p className={s.p()}>
+            Then we look at which way the wind meets the beach. Offshore wind
+            blows you out to sea, so it never gets stars.
+          </p>
+          <DirectionStars rider={rider} />
         </section>
 
         <section className={s.section()} aria-labelledby="waves">
           <Heading id="waves">Waves</Heading>
-          <WaveScene />
           <p className={s.p()}>
-            Waves that are further apart stand up taller at the beach. Green
-            stars don&rsquo;t tell you if the wind is safe, so check the pink
+            The longer the gap between waves, the better they are and the taller
+            they stand at the beach.
+          </p>
+          <WaveStars />
+          <WaveChanges />
+          <p className={s.p()}>
+            Green stars don&rsquo;t tell you if the wind is safe. Check the pink
             ones too.
           </p>
         </section>

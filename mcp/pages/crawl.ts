@@ -232,7 +232,7 @@ export function crawlHtml(
         { name: "How the stars work" },
       ]),
       `<h1>How the stars work</h1>`,
-      `<p>Pink stars rate the wind for wing foiling, from 1 to 5, and green stars rate the waves. Move the sliders to see how the wind, the gusts, the wind direction and the swell change them.</p>`,
+      `<p>Every hour gets pink stars for the wind and green stars for the waves, from 1 to 5. See the stars for every wind, gust, wind direction and wave.</p>`,
       `<p>${link("/spot", "All spots by county")}</p>`,
     ].join("");
   }

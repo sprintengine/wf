@@ -922,17 +922,6 @@ const SPOT: Screen[] = [
       await page.goto("/stars");
       await expect(page.locator("[data-force5-days]")).toBeVisible(SLOW);
       await snap("top");
-      for (const name of [
-        "Wind",
-        "Gusts",
-        "Wind direction",
-        "Seconds between waves",
-        "Wave height out at sea",
-      ])
-        await sweep(
-          page.getByRole("slider", { name, exact: true }),
-          name.toLowerCase().replaceAll(" ", "-"),
-        );
       await snap("whole", { full: true });
     },
   },

@@ -103,7 +103,6 @@
   --ref-color-scene-sea-2: #13434c;
   --ref-color-scene-sea-3: #103840;
   --ref-color-scene-sun: #ff9ad3;
-  --ref-color-scene-foam: #eef8fa;
   --ref-color-scene-sand: #c8a97e;
   --ref-font-family-display: "Fraunces Variable", Fraunces, Georgia, "Times New Roman", serif;
   --ref-font-family-body: "Inter Variable", Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -261,7 +260,6 @@
   --sem-color-scene-sea-2: var(--ref-color-scene-sea-2);
   --sem-color-scene-sea-3: var(--ref-color-scene-sea-3);
   --sem-color-scene-sun: var(--ref-color-scene-sun);
-  --sem-color-scene-foam: var(--ref-color-scene-foam);
   --sem-color-scene-sand: var(--ref-color-scene-sand);
   --sem-font-family-display: var(--ref-font-family-display);
   --sem-font-family-body: var(--ref-font-family-body);

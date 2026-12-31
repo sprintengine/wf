@@ -38,31 +38,17 @@ test("How the stars work is drawn on the rider's own stars", async ({
   await expect(
     page.getByRole("heading", { name: "These are your own stars" }),
   ).toBeVisible({ timeout: 30000 });
-  // Their own numbers along the slider: too light under 13, five stars from
-  // 16 to 20, and nothing over a gust of 28.
-  for (const run of ["0:0", "13:1", "16:5", "21:4"])
-    await expect(
-      page.locator(`[data-star-scale="wind"] [data-run="${run}"]`),
-    ).toBeAttached();
   // Their own shore: two stars off cross-offshore, onshore one; offshore
   // never, for everyone.
-  const dial = page.locator("[data-beach-dial]");
-  for (const [angle, says] of [
-    [130, "It loses 2 stars."],
-    [0, "It loses 1 star."],
-    [180, "It never gets stars."],
-  ] as const) {
-    await page
-      .getByRole("slider", { name: "Wind direction", exact: true })
-      .fill(String(angle));
-    await expect(dial).toContainText(says);
-  }
-  // 25 gusting 30 is four of ours, and none of theirs.
-  await page.getByRole("slider", { name: "Wind", exact: true }).fill("25");
-  await page.getByRole("slider", { name: "Gusts", exact: true }).fill("30");
-  await expect(
-    page.locator("[data-try-wind] [aria-live] svg[role=img]"),
-  ).toHaveAttribute("aria-label", "0 of 5 stars");
+  const ways = page.locator("[data-direction-stars]");
+  for (const [way, says] of [
+    ["Cross-offshore", "−2 stars"],
+    ["Onshore", "−1 star"],
+    ["Offshore", "No stars"],
+  ])
+    await expect(ways.locator(`[data-patch="${way}"]`)).toContainText(says);
+  // And their own sweet spot, not ours.
+  await expect(page.getByText("16–20 kn")).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -115,10 +101,11 @@ test("a rating stored for a level, before there was one rating, is ours", async 
   await expect(
     page.getByRole("heading", { name: "Make the stars yours" }),
   ).toBeVisible({ timeout: 30000 });
-  for (const run of ["11:1", "15:5", "23:4"])
-    await expect(
-      page.locator(`[data-star-scale="wind"] [data-run="${run}"]`),
-    ).toBeAttached();
+  // Ours: a star off cross-offshore, where the old rating took two and a half.
+  await expect(
+    page.locator('[data-direction-stars] [data-patch="Cross-offshore"]'),
+  ).toContainText("−1 star");
+  await expect(page.getByText("15–22 kn")).toBeVisible();
   await expect(page.locator("main")).not.toContainText(
     /Learning|Advanced|Riding level/,
   );

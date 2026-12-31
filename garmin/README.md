@@ -1,8 +1,8 @@
 # The watch app
 
-wingfoil.ie on a Garmin watch: it records your rides, counts your jibes as you
-go and sends each ride to the site. It also has the forecast for the spots near
-you.
+Wingfoiler, our app for Garmin watches: it records your rides, counts your jibes
+as you go and sends each ride to the site. It also has the forecast for the spots
+near you.
 
 ## A ride
 

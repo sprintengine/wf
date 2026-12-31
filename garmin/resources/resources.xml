@@ -1,6 +1,6 @@
 <resources>
     <strings>
-        <string id="AppName">wingfoil.ie</string>
+        <string id="AppName">Wingfoiler</string>
     </strings>
     <drawables>
         <bitmap id="LauncherIcon" filename="icon.svg"/>

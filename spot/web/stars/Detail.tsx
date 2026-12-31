@@ -1,5 +1,5 @@
 /**
- * What Force 5 is made of, as a picture: the next fifteen days left to right,
+ * The forecasts that Force 5 works from, as a picture: the next fifteen days left to right,
  * for the wind and for the waves, each stretch in the squares of the forecast
  * that it comes from. The nearer the day, the smaller the squares
  * (force5/src/lead.ts for the wind, `WAVE_SOURCE_PREFERENCE` in

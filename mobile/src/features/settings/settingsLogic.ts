@@ -13,7 +13,6 @@ import {
   mcpUrl,
 } from "../../../../ai/web/install";
 import {
-  chosenModel,
   DEFAULT_MODEL,
   leadOrder,
   modelName,
@@ -172,7 +171,7 @@ export function modelStarsLine(choice: StarsChoice | null | undefined): string {
 }
 
 /** "HARMONIE": the More tab's value for "Model". */
-export const modelValue = (choice: StarsChoice | null | undefined) => modelName(chosenModel(choice));
+export const modelValue = (choice: StarsChoice | null | undefined) => modelName(starsFromAt(choice).model);
 
 export interface ModelChoiceRow {
   id: string;
@@ -187,7 +186,7 @@ const modelDetail = (id: string) =>
 
 /** Every model a rider can pick, and whether it is theirs. */
 export const modelChoiceRows = (choice: StarsChoice | null | undefined): ModelChoiceRow[] => {
-  const model = chosenModel(choice);
+  const { model } = starsFromAt(choice);
   return STARS_MODELS.map((id) => ({ id, name: modelName(id), detail: modelDetail(id), on: id === model }));
 };
 

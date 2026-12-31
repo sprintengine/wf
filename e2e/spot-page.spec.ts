@@ -1375,14 +1375,15 @@ test.describe("on the graph", () => {
     await expect(heading(page)).toBeVisible({ timeout: 30000 });
     const wind = page.locator('[data-week-section="wind"]');
     const tabs = wind.locator('[data-graph-tabs="wind"]');
-    // The model the rider reads, the blend first: HARMONIE unless they chose.
+    // The model the rider reads, Force 5 first: it unless they chose.
     const models = tabs.getByRole("group", { name: "Model" });
     await expect(models.getByRole("button")).toHaveText([
-      "Blend",
       "Force 5",
+      "HARMONIE",
       "ICON-EU",
       "ECMWF",
       "GFS",
+      "Blend",
     ]);
     await expect(
       models.getByRole("button", { name: "Force 5" }),
@@ -1711,6 +1712,27 @@ test.describe("on the graph", () => {
     expect(jumped.step).toBeGreaterThanOrEqual(jumped.moved - 1);
     await expect(svg.locator("[data-model-dot]")).toHaveCount(0);
     expect(errors).toEqual([]);
+  });
+
+  test("HARMONIE on its own stops where its run does, and Force 5 goes on", async ({
+    page,
+  }) => {
+    await page.goto("/spot/brandon");
+    await expect(heading(page)).toBeVisible({ timeout: 30000 });
+    const wind = page.locator('[data-week-section="wind"]');
+    const models = wind.getByRole("group", { name: "Model" });
+    const bars = page.locator("[data-wind-bar]");
+    await expect(wind).toContainText(
+      "Our version: HARMONIE for the first 2½ days, then ECMWF.",
+    );
+    await expect.poll(() => bars.count()).toBeGreaterThan(48);
+    const all = await bars.count();
+    await models.getByRole("button", { name: "HARMONIE" }).click();
+    await expect(wind).toContainText("It stops after 2½ days.");
+    await expect.poll(() => bars.count()).toBeLessThan(all / 2);
+    expect(await bars.count()).toBeGreaterThan(5);
+    await models.getByRole("button", { name: "Force 5" }).click();
+    await expect.poll(() => bars.count()).toBe(all);
   });
 
   test("the table keeps every column, with the model tabs over it", async ({

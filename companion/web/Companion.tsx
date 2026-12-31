@@ -28,6 +28,7 @@ import {
   type CompanionContext,
 } from "./useCompanion";
 import { BRAND } from "../../site/shared/brand";
+import { openPage } from "../../shared/web/openPage";
 
 // Gust stands on the map from the start; his answers and their cards come
 // once there is one.
@@ -55,8 +56,7 @@ export interface CompanionProps {
 const narrow = () => window.matchMedia("(max-width: 45rem)").matches;
 
 function openSpot(action: MapAction) {
-  if (action.type === "select_spot")
-    window.location.assign(spotHref(action.id));
+  if (action.type === "select_spot") openPage(spotHref(action.id));
 }
 
 /**

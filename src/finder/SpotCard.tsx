@@ -35,6 +35,7 @@ import { ChartGlyph } from "../../shared/web/ChartGlyph";
 import { skyGlyph, webcamWater } from "../../shared/web/glyphSet";
 import { ReadingGlyph } from "../../shared/web/readingGlyphs";
 import { spotHref } from "../../force5/src/siteNav";
+import { openPage } from "../../shared/web/openPage";
 import type { Rider } from "../../force5/src/stars";
 import type { Units, WaveUnits } from "../../force5/src/units";
 import { compass, type Spot } from "../../force5/src/weather";
@@ -230,7 +231,7 @@ export function SpotCard(props: SpotCardProps) {
       aria-label={spot.name}
       onClick={(event) => {
         if ((event.target as Element).closest("button, a, [data-bar]")) return;
-        window.location.assign(href);
+        openPage(href);
       }}
     >
       <div className={s.pictureBox()} data-card-picture>

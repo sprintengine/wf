@@ -140,6 +140,10 @@ export function PrivacyPage() {
             the spots you starred, and the spots you opened most recently, up to
             60, so the site can show your usual spots first;
           </li>
+          <li>
+            the last forecast of the spots you opened, up to 12, so their pages
+            open faster the next time;
+          </li>
           <li>your location, if you pressed "Use my location";</li>
           {FEATURES.comments && (
             <li>

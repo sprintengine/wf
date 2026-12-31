@@ -395,7 +395,7 @@ describe("the spot page bundle", () => {
   it("is reached from the entry point only through its lazy import", () => {
     const graph = staticGraph("src/main.tsx");
     expect([...graph].filter((m) => m.startsWith("spot/"))).toEqual([]);
-    expect(readFileSync(join(ROOT, "src/main.tsx"), "utf8")).toMatch(
+    expect(readFileSync(join(ROOT, "src/SpotPages.tsx"), "utf8")).toMatch(
       /React\.lazy\(\s*\(\)\s*=>\s*import\("\.\.\/spot\/web\/SpotApp"\)/,
     );
   });

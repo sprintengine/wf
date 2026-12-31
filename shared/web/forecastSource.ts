@@ -8,7 +8,18 @@
  * the site's own files — `riding-locations.json` — to the site. Every read
  * revalidates, as the map's do: a pointer manifest is replaced in place when a
  * run publishes.
+ *
+ * The models' pointers are read through the map's own cache
+ * (force5/src/manifests.ts), so a spot opened over the map does not ask again
+ * for what the map has, nor the map for what the spot's page read.
  */
+import { takeEarly } from "../../force5/src/boot";
+import { MODEL_CATALOG } from "../../force5/src/catalog";
+import {
+  ManifestUnavailableError,
+  expireManifest,
+  loadAnyManifest,
+} from "../../force5/src/manifests";
 import { forecastUrl } from "../../force5/src/urls";
 import {
   SOURCE_TTL_MS,
@@ -30,15 +41,47 @@ export function publishedUrl(
   return new URL(url, origin).href;
 }
 
-export function siteSource(
-  options: { fetch?: typeof fetch; ttlMs?: number } = {},
-): ForecastSource {
-  return cached(
-    (path) =>
-      fetchJson(publishedUrl(path), path, options.fetch ?? fetch, {
-        cache: "no-cache",
-      }),
-    options.ttlMs ?? SOURCE_TTL_MS,
+/** A request that the entry made already (force5/src/boot.ts), or a new one. */
+const early: typeof fetch = (url, init) =>
+  takeEarly(String(url)) ?? fetch(url, init);
+
+/** The model whose pointer each published path is. */
+const POINTERS = new Map(
+  MODEL_CATALOG.map((entry) => [entry.manifestUrl, entry.id]),
+);
+
+/**
+ * A model's pointer from the map's cache: null when it is not published. The
+ * map asks more of a pointer than a spot's page does (its tiles, say), so one
+ * the map refuses is read again here, by `own`, for the page to judge.
+ */
+const readPointer = (
+  id: string,
+  own: () => Promise<unknown | null>,
+): Promise<unknown | null> =>
+  loadAnyManifest(id).catch((reason: unknown) => {
+    if (!(reason instanceof ManifestUnavailableError)) return own();
+    if (reason.status === 404) return null;
+    throw reason;
+  });
+
+export function siteSource(): ForecastSource {
+  const files = cached(
+    (path) => fetchJson(publishedUrl(path), path, early, { cache: "no-cache" }),
+    SOURCE_TTL_MS,
     Date.now,
   );
+  return {
+    json(path) {
+      const model = POINTERS.get(path);
+      return model
+        ? readPointer(model, () => files.json(path))
+        : files.json(path);
+    },
+    forget(path) {
+      const model = POINTERS.get(path);
+      if (model) expireManifest(model);
+      files.forget?.(path);
+    },
+  };
 }

@@ -1,4 +1,4 @@
-node_modules/
+node_modules
 dist/
 # The scratch site the e2e suite is staged, built and served from; it holds the
 # synthetic sample weather, so the suite never opens public/weather.

@@ -313,7 +313,6 @@ export const css = {
   "color-glow-tide-ink": "#1f74a3",
   "color-legend-shallow": "#3f9fd0",
   "map-float": "#ffffffb3",
-  "strip-wind-night": "#c6c6cb",
   "color-landing-pink": "#ff5aae",
   "color-landing-pink-lit": "#ffb3dd",
   "color-landing-stars-1": "#6f2a4f",

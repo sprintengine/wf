@@ -829,8 +829,8 @@ test.describe("on the graph", () => {
     );
     const changes = page.locator("[data-wave-changes]");
     for (const [what, says] of [
-      ["Past the beach", "No stars"],
-      ["Light offshore", "+1 star"],
+      ["Over 90°", "No stars"],
+      ["Offshore, to 15 kn", "+1 star"],
       ["Onshore", "−1 star"],
     ])
       await expect(changes.locator(`[data-patch="${what}"]`)).toContainText(

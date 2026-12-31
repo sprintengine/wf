@@ -1,6 +1,6 @@
 /**
- * The waves' stars, all of them: every height out at sea with every gap
- * between waves, a square each, and under it what the way they come in and the
+ * The waves' stars, all of them: every height out at sea with every
+ * period, a square each, and under it what the way they come in and the
  * wind on them do. Rated by force5/src/waveStars.ts, on the face that
  * force5/src/waveFace.ts stands them up to at the beach.
  */
@@ -45,11 +45,11 @@ export function WaveStars() {
   );
   const words = (height: number, period: number) => {
     const { reasons } = rate(height, period);
-    const face = `${faceFigure(faceHeight(height, period), units)} ${units} high when they reach the beach`;
-    if (reasons.includes("too-small")) return `Too small: ${face}.`;
-    if (reasons.includes("chop")) return `Short chop, ${face}.`;
-    if (reasons.includes("small")) return `Small: ${face}.`;
-    return `${face[0].toUpperCase()}${face.slice(1)}.`;
+    const breaks = `Breaks at ${faceFigure(faceHeight(height, period), units)} ${units}.`;
+    if (reasons.includes("too-small")) return `Too small to ride. ${breaks}`;
+    if (reasons.includes("chop")) return `Wind chop. ${breaks}`;
+    if (reasons.includes("small")) return `Small. ${breaks}`;
+    return breaks;
   };
   return (
     <StarGrid
@@ -57,8 +57,8 @@ export function WaveStars() {
       cols={COLS}
       rows={ROWS}
       stars={(c, r) => rate(metres(r), seconds(c)).stars}
-      across="Seconds between waves"
-      up={`Height out at sea, ${feet ? "feet" : "metres"}`}
+      across="Peak period, seconds"
+      up={`Significant wave height offshore, ${feet ? "feet" : "metres"}`}
       colTicks={[4, 6, 8, 10, 12, 14, 16].map((n) => ({
         at: (n - FROM_S) * 4,
         text: String(n),
@@ -66,16 +66,16 @@ export function WaveStars() {
       rowTicks={rowTicks}
       labels={[
         { text: "Chop", col: 3, row: 16, cols: 6 },
-        { text: "Long, clean swell", col: 40, row: 20, cols: 18, loud: true },
+        { text: "Long-period swell", col: 40, row: 20, cols: 18, loud: true },
       ]}
       start={[(9 - FROM_S) * 4, (3 - FROM_FT) * 4]}
-      label="The wave stars for every height and every gap between waves. None under 6 seconds, then more as the gap grows, to five from 12 seconds. Small waves get fewer."
+      label="The wave stars for every height and every period. None under 6 seconds, then more as the period grows, to five from 12 seconds. Small waves get fewer."
       readout={(c, r) => {
         const [height, period] = [metres(r), seconds(c)];
         const rated = rate(height, period);
         return (
           <Readout
-            title={`${said(height)}, ${Math.round(period)} seconds apart`}
+            title={`${said(height)} at ${Math.round(period)} s`}
             words={words(height, period)}
           >
             <StarGlyphs
@@ -89,12 +89,10 @@ export function WaveStars() {
         );
       }}
       facts={[
-        ["No stars", "under 6 seconds"],
-        ["Five stars", "12 seconds or more"],
-        [
-          "Too small",
-          feet ? "under 1 ft at the beach" : "under 0.3 m at the beach",
-        ],
+        ["No stars", "period under 6 s"],
+        ["Five stars", "period 12 s or more"],
+        ["Too small", feet ? "breaks under 1 ft" : "breaks under 0.3 m"],
+        ["Breaker height", "Komar and Gaughan, 1972"],
       ]}
     />
   );
@@ -129,14 +127,14 @@ const small = (name: string, off: number, air: Air): Patch => ({
 
 /** Against a beach that faces 0°. */
 const ARRIVE = [
-  small("Straight in", 0, NO_WIND_READ),
-  small("At an angle", 60, NO_WIND_READ),
-  small("Past the beach", 110, NO_WIND_READ),
+  small("0–45°", 0, NO_WIND_READ),
+  small("45–90°", 60, NO_WIND_READ),
+  small("Over 90°", 110, NO_WIND_READ),
 ];
 const WIND = [
-  small("No wind", 0, { windKn: 3, windFrom: 180 }),
-  small("Light offshore", 0, { windKn: 10, windFrom: 180 }),
-  small("Strong offshore", 0, { windKn: 20, windFrom: 180 }),
+  small("Calm, to 5 kn", 0, { windKn: 3, windFrom: 180 }),
+  small("Offshore, to 15 kn", 0, { windKn: 10, windFrom: 180 }),
+  small("Offshore, over 15 kn", 0, { windKn: 20, windFrom: 180 }),
   small("Cross-shore", 0, { windKn: 10, windFrom: 90 }),
   small("Onshore", 0, { windKn: 10, windFrom: 0 }),
 ];
@@ -144,8 +142,8 @@ const WIND = [
 export function WaveChanges() {
   return (
     <Card className="grid gap-5" data-wave-changes>
-      <Patches wraps title="How the waves come in" patches={ARRIVE} />
-      <Patches wraps title="The wind on the waves" patches={WIND} />
+      <Patches wraps title="Wave direction, from straight at the beach" patches={ARRIVE} />
+      <Patches wraps title="Local wind over the waves" patches={WIND} />
     </Card>
   );
 }

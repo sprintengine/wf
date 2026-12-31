@@ -68,7 +68,7 @@ export default function StarsPage() {
       <main className={s.main()}>
         <Heading
           level="page"
-          lead="Every hour gets pink stars for the wind and green stars for the waves. Five is the best."
+          lead="Every hour is rated out of five twice: pink stars for the wind, green stars for the waves."
         >
           How the stars work
         </Heading>
@@ -76,8 +76,8 @@ export default function StarsPage() {
         <section className={s.section()} aria-labelledby="wind">
           <Heading id="wind">Wind and gusts</Heading>
           <p className={s.p()}>
-            Each square is a wind and its gusts, in the colour of the stars it
-            gets. Tap one to read it.
+            Each square is one mean wind speed and one gust speed, coloured by
+            its rating. Tap one to read it.
           </p>
           <WindStars key={JSON.stringify(rider.custom)} rider={rider} />
         </section>
@@ -85,8 +85,8 @@ export default function StarsPage() {
         <section className={s.section()} aria-labelledby="direction">
           <Heading id="direction">Wind direction</Heading>
           <p className={s.p()}>
-            Then we look at which way the wind meets the beach. Offshore wind
-            blows you out to sea, so it never gets stars.
+            The wind&rsquo;s angle to the shoreline can take stars off. An
+            offshore wind carries a rider out to sea, so it never gets any.
           </p>
           <DirectionStars rider={rider} />
         </section>
@@ -94,14 +94,15 @@ export default function StarsPage() {
         <section className={s.section()} aria-labelledby="waves">
           <Heading id="waves">Waves</Heading>
           <p className={s.p()}>
-            The longer the gap between waves, the better they are and the taller
-            they stand at the beach.
+            The period is the time between one crest and the next. At the same
+            height, a longer period carries more power, so the wave shoals more
+            and breaks higher.
           </p>
           <WaveStars />
           <WaveChanges />
           <p className={s.p()}>
-            Green stars don&rsquo;t tell you if the wind is safe. Check the pink
-            ones too.
+            Wave stars do not say whether the wind is safe. Check the wind stars
+            too.
           </p>
         </section>
 
@@ -137,8 +138,8 @@ export default function StarsPage() {
             <Force5 />, our physics engine for wind and waves
           </Heading>
           <p className={s.p()}>
-            It uses the most detailed forecast for each of the next fifteen
-            days. Smaller squares mean more detail.
+            It uses the highest-resolution forecast model that reaches each of
+            the next fifteen days. Smaller squares mean a finer grid.
           </p>
           <Detail />
           {chosenModel(rider.starsFrom) !== DEFAULT_MODEL && (

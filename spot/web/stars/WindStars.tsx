@@ -60,8 +60,8 @@ export function WindStars({ rider }: { rider: Rider }) {
       rows={ROWS}
       // A gust is never under the wind it is a gust of.
       stars={(c, r) => (r < c ? null : rate(c + FROM_KN, r + FROM_KN).stars)}
-      across="Wind, knots"
-      up="Gusts, knots"
+      across="Mean wind, knots"
+      up="Gust, knots"
       colTicks={tens(WIND_KN)}
       rowTicks={tens(GUST_KN)}
       labels={[
@@ -166,7 +166,7 @@ export function DirectionStars({ rider }: { rider: Rider }) {
     <Card data-direction-stars>
       <Patches
         wraps
-        title="From 5 knots at the bottom to 35 at the top"
+        title="Mean wind, from 5 knots at the bottom to 35 at the top"
         high={96}
         patches={DIRECTION_KEYS.map((key) => ({
           name: DIRECTION_NAME[key],

@@ -611,7 +611,7 @@ code, with a line or so of words:
   the rider's own numbers. The square pointed at is read out beside it.
 - **Wind direction** (`stars/WindStars.tsx`): the same winds, five ways at the
   beach, with what each costs.
-- **Waves** (`stars/WaveStars.tsx`): every height with every gap between waves,
+- **Waves** (`stars/WaveStars.tsx`): every height with every period,
   then the same grid by how the waves come in and by the wind on them.
 - **Force 5** (`stars/Detail.tsx`): the next fifteen days in the squares of the
   forecast that each stretch comes from.

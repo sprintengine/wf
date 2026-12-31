@@ -345,15 +345,15 @@ From left to right:
 1. **The wordmark** (`Wordmark`, drawn in `ui/wordmarkArt.ts`): "wingfoil" in
    Fraunces with ".ie" in the magenta italic, the bar's only serif. A wave runs
    through the letters, a shade fainter than the rest of them: it builds from
-   the left to a crest in the l, drops down a steep, clean face, and the wind
-   blows its whitewater back through the i and the o. Neither is ever drawn
-   outside the letters. The UK site's is "wingfoiler" with no domain and the
-   same wave: the arm of its r sweeps out as the top of Force 5's 5 does, the
-   word fades a little towards its end, and the arm's tip and a full stop are
-   the magenta. `WordmarkArt`'s `wave="bright"` swaps the shades, so that the
-   wave is the brighter part; no page uses it yet. The mark goes home to the Spot finder, and
-   it is the same size and 24px from the edge (16 on a phone) on every page,
-   so it never jumps.
+   the left to a crest in the l, drops down a steep, clean face to water lower
+   than behind it, and the wind blows its whitewater back through the i and the
+   o. Neither is ever drawn outside the letters. The UK site's is "wingfoiler"
+   with no domain and the same wave: the arm of its r sweeps out as the top of
+   Force 5's 5 does, the word fades a little towards its end, and a full stop
+   in the magenta ends it. `WordmarkArt`'s `wave="bright"` swaps the shades, so
+   that the wave is the brighter part; no page uses it yet. The mark goes home
+   to the Spot finder, and it is the same size and 24px from the edge (16 on a
+   phone) on every page, so it never jumps.
 2. A section's own few actions, where it has them (the marketplace's Sell).
 3. **One button for the other view**: Chart (the map glyph) on the finder and
    a spot's page, Spots (the list glyph) on the chart. Outlined, never filled:

@@ -15,8 +15,8 @@ The site's name, drawn with a wave in its letters (`ui/Wordmark.tsx`,
   whitewater blows back from the crest through the i and the o. Neither is
   drawn outside the letters.
 - wingfoiler, the UK site's, has no domain: the arm of its r is drawn out as
-  the top of Force 5's 5, the word fades to 84 % of `sem.color.ink`, and the
-  arm's tip and a full stop are in the accent.
+  the top of Force 5's 5, the word fades to 84 % of `sem.color.ink`, and a
+  full stop in the accent ends it.
 
 ## Variants
 

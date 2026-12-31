@@ -86,14 +86,9 @@ export function WordmarkArt({
         >
           <stop offset="0.08" stopColor="currentColor" />
           <stop
-            offset={FADE.grey / width}
+            offset={FADE.end / width}
             stopColor="currentColor"
             stopOpacity={FADE.ink}
-          />
-          <stop
-            offset={FADE.tip / width}
-            className={end}
-            stopColor="currentColor"
           />
         </linearGradient>
       )}

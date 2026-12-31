@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
   APP_ROUTES,
   isAccountPath,
+  isPointsPath,
   isAiPath,
   isCommunityPath,
   isInfoPath,
@@ -50,6 +51,7 @@ describe("the SPA fallback", () => {
         isMarketPath(path) ||
           isCommunityPath(path) ||
           isAccountPath(path) ||
+          isPointsPath(path) ||
           isAiPath(path) ||
           isSpotPath(path) ||
           isTrackPath(path) ||

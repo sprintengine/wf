@@ -6,7 +6,7 @@ import { LevelMark, levels } from "../../ui";
 
 const EARNED = [
   [5, "Rate the conditions"],
-  [100, "Upload a webcam video"],
+  [100, "Add a webcam"],
   [1, "Leave a comment"],
 ] as const;
 

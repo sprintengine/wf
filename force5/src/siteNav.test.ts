@@ -158,6 +158,11 @@ describe("SITE_SECTIONS", () => {
       { id: "lost-found", href: "/lost-and-found", label: "Lost and found" },
       { id: "sessions", href: "/dashboard", label: "Your activities" },
       { id: "leaderboards", href: "/leaderboards", label: "Leaderboards" },
+      {
+        id: "contributions",
+        href: "/contributions",
+        label: "Your contributions",
+      },
       { id: "ai", href: "/ai", label: "Use with AI" },
     ]);
   });
@@ -438,13 +443,14 @@ describe("isSwitchedOffPath", () => {
 });
 
 describe("APP_ROUTES", () => {
-  it("is every section with a bundle of its own, then the riders, the spot page, the stars, the information pages, the spot finder, the track, an event, a shared session and the account", () => {
+  it("is every section with a bundle of its own, then the riders, the spot page, the stars, the information pages, the spot finder, the track, an event, a shared session, the account and how points work", () => {
     expect(APP_ROUTES).toEqual([
       "/market",
       "/community",
       "/lost-and-found",
       "/dashboard",
       "/leaderboards",
+      "/contributions",
       "/ai",
       "/riders",
       "/spot",
@@ -457,6 +463,7 @@ describe("APP_ROUTES", () => {
       "/event",
       "/activity",
       "/account",
+      "/points",
     ]);
   });
 });

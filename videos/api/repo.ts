@@ -6,6 +6,7 @@ import type {
   TimeSource,
   VideoFacts,
 } from "../shared/types.js";
+import type { VideoVerdict } from "../../points/shared/types.js";
 import type { FilmedHour } from "./forecast.js";
 
 export interface NewVideo {
@@ -25,6 +26,8 @@ export interface NewVideo {
 }
 export interface VideoRow extends NewVideo {
   createdAt: Date;
+  /** What the site's team made of it, null until they have looked. */
+  verdict: VideoVerdict | null;
 }
 
 interface VideoRecord {
@@ -44,6 +47,7 @@ interface VideoRecord {
   file: string;
   forecast: string | null;
   created_at: Date;
+  verdict: VideoVerdict | null;
 }
 
 const video = (r: VideoRecord): VideoRow => ({
@@ -61,6 +65,7 @@ const video = (r: VideoRecord): VideoRow => ({
   file: JSON.parse(r.file) as VideoFacts,
   forecast: r.forecast === null ? null : (JSON.parse(r.forecast) as FilmedHour),
   createdAt: r.created_at,
+  verdict: r.verdict,
 });
 
 export interface VideosRepo {
@@ -70,6 +75,8 @@ export interface VideosRepo {
    */
   add(video: NewVideo): Promise<boolean>;
   get(id: string): Promise<VideoRow | null>;
+  /** False when there is no such video. */
+  judge(id: string, verdict: VideoVerdict): Promise<boolean>;
   /** Their account is being deleted. Answers which files went. */
   forget(userId: string): Promise<string[]>;
 }
@@ -99,6 +106,11 @@ export function sqliteVideosRepo(
       const rows = await sql<VideoRecord[]>`
         select * from videos where id = ${id}`;
       return rows.length ? video(rows[0]) : null;
+    },
+    async judge(id, verdict) {
+      const rows = await sql`
+        update videos set verdict = ${verdict} where id = ${id} returning id`;
+      return rows.length > 0;
     },
     async forget(userId) {
       const rows = await sql<{ file_key: string }[]>`

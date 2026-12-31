@@ -363,3 +363,60 @@ test("a video of a spot goes up from a phone in parts, and leaves with its sende
   await crowd.member("aoife").ask(204, "DELETE", "/me");
   expect(await world.pictures()).toEqual([]);
 });
+
+test("a rating and an upvote earn a rider their points and their level", async ({
+  as,
+  crowd,
+}) => {
+  const aoife = await as("aoife", true);
+  await aoife.goto("/spot/kilcrea?rate");
+  const dialog = aoife.getByRole("dialog");
+  const signIn = dialog.getByRole("button", { name: "Sign in to rate it" });
+  const four = dialog.getByRole("button", { name: "4 stars" });
+  await expect(signIn.or(four)).toBeVisible(SLOW);
+  if (await signIn.isVisible()) await signIn.click();
+  await four.click();
+  await dialog.getByRole("button", { name: "Stronger" }).click();
+  await dialog.getByRole("button", { name: "Choppy" }).click();
+  await dialog.getByRole("button", { name: "Send" }).click();
+  await expect(dialog.locator("[data-award='5']")).toContainText("+5");
+  await expect(dialog).toContainText("5 points to go");
+  await dialog.getByRole("button", { name: "Done" }).click();
+
+  // Another rider upvotes what she says, and takes it to the next level.
+  await crowd.member("aoife").ask(200, "POST", "/points/ratings", {
+    spotId: "dollymount",
+    at: new Date().toISOString(),
+    stars: 3,
+    wind: null,
+    water: null,
+  });
+  const text = "Plenty of room to rig above the tide line";
+  await crowd.member("aoife").comment("spots/kilcrea", text);
+  const cian = await as("cian");
+  await cian.goto("/spot/kilcrea");
+  await signedIn(cian, "Sign in to comment", "Your comment");
+  const upvote = comment(cian, text).getByRole("button", { name: /^Upvote/ });
+  await upvote.click();
+  await expect(upvote).toHaveAttribute("aria-pressed", "true");
+  await expect(upvote).toContainText("1");
+  await expect(comment(cian, text).getByRole("img")).toHaveAccessibleName(
+    "Float",
+  );
+
+  await aoife.goto("/contributions");
+  await expect(aoife.locator("[data-points='12']")).toHaveText(
+    "Float, 12 points",
+    SLOW,
+  );
+  await expect(aoife.getByRole("region", { name: "Badges" })).toContainText(
+    "Rate 24 more days",
+  );
+  const list = aoife.getByRole("region", { name: "Contributions" });
+  await expect(list).toContainText("2 ratings of the conditions10");
+  await expect(list).toContainText("Comments and upvotes2");
+  await aoife.getByRole("link", { name: "How points work" }).click();
+  await expect(
+    aoife.getByRole("list", { name: "The levels" }).getByRole("listitem"),
+  ).toHaveCount(6);
+});

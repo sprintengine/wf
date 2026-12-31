@@ -1029,7 +1029,10 @@ const RIDERS: Screen[] = [
         .getByRole("button", { name: "Webcam", exact: true })
         .click({ timeout: 30000 });
       await snap("none");
-      await page.getByRole("button", { name: "Help us out" }).click();
+      await page
+        .locator("[data-no-webcam]")
+        .getByRole("button", { name: "Add a webcam" })
+        .click();
       const dialog = page.getByRole("dialog");
       await expect(dialog).toBeVisible(SLOW);
       await snap("where");

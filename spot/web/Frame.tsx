@@ -13,6 +13,7 @@ import {
   isAccountPath,
   isLeaderboardsPath,
   isLostFoundPath,
+  isPointsPath,
   isRidersPath,
   isStarsPath,
   isTrackPath,
@@ -80,7 +81,9 @@ export function SpotFrame({
                       ? "sessions"
                       : isAccountPath(window.location.pathname)
                         ? "account"
-                        : null
+                        : isPointsPath(window.location.pathname)
+                          ? "contributions"
+                          : null
             }
           />
         }

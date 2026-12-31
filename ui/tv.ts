@@ -35,6 +35,7 @@ export const THEME_NAMES = {
     "big",
     "big-sm",
     "name",
+    "award",
   ],
   // The four faces. Without them the merge reads `font-display` as nothing it
   // knows, and `font-body` beside a caller's `font-mono` would keep both.
@@ -54,7 +55,18 @@ export const THEME_NAMES = {
     "list",
   ],
   spacing: ["control-sm", "control-md", "control-lg", "touch", "force5"],
-  animate: ["pulse", "dialog-in", "sheet-in", "scrim-in", "menu-in", "rise"],
+  animate: [
+    "pulse",
+    "dialog-in",
+    "sheet-in",
+    "scrim-in",
+    "menu-in",
+    "rise",
+    "mark-in",
+    "light-up",
+    "points-in",
+    "climb",
+  ],
   "transition-duration": ["fast", "base"],
   "z-index": ["popover", "panel", "header", "dialog"],
 } as const;

@@ -362,8 +362,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      # The marketplace, the community, the comments, lost
-      # and found, the sessions shared on the map and events are off
+      # The marketplace, the community, the comments, lost and found, the
+      # sessions shared on the map, events and points are off
       # until their variables are set ("Switching on the community and the
       # marketplace", docs/RELEASES.md).
       # Everything here ends up in the public JavaScript: no secret belongs.
@@ -377,12 +377,13 @@ jobs:
           VITE_FEATURE_SESSIONS: ${{ vars.VITE_FEATURE_SESSIONS }}
           VITE_SITE_UK: ${{ vars.VITE_SITE_UK }}
           VITE_FEATURE_BRITAIN: ${{ vars.VITE_FEATURE_BRITAIN }}
+          VITE_FEATURE_POINTS: ${{ vars.VITE_FEATURE_POINTS }}
           VITE_CLERK_PUBLISHABLE_KEY: ${{ vars.VITE_CLERK_PUBLISHABLE_KEY }}
           VITE_MARKET_API_URL: ${{ vars.VITE_MARKET_API_URL }}
           VITE_SITE_OWNER: ${{ vars.VITE_SITE_OWNER }}
           VITE_CONTACT_EMAIL: ${{ vars.VITE_CONTACT_EMAIL }}
         run: |
-          case "$VITE_FEATURE_MARKET$VITE_FEATURE_COMMUNITY$VITE_FEATURE_COMMENTS$VITE_FEATURE_LOST_FOUND$VITE_FEATURE_SESSIONS$VITE_FEATURE_EVENTS" in *1*)
+          case "$VITE_FEATURE_MARKET$VITE_FEATURE_COMMUNITY$VITE_FEATURE_COMMENTS$VITE_FEATURE_LOST_FOUND$VITE_FEATURE_SESSIONS$VITE_FEATURE_EVENTS$VITE_FEATURE_POINTS" in *1*)
             : "${VITE_CLERK_PUBLISHABLE_KEY:?is needed once a section with accounts is on}"
             : "${VITE_MARKET_API_URL:?is needed once a section with accounts is on}"
             : "${VITE_SITE_OWNER:?the privacy page has to name who holds the accounts}"
@@ -1042,6 +1043,7 @@ jobs:
           VITE_FEATURE_LOST_FOUND: ${{ vars.VITE_FEATURE_LOST_FOUND }}
           VITE_FEATURE_EVENTS: ${{ vars.VITE_FEATURE_EVENTS }}
           VITE_FEATURE_SESSIONS: ${{ vars.VITE_FEATURE_SESSIONS }}
+          VITE_FEATURE_POINTS: ${{ vars.VITE_FEATURE_POINTS }}
           FEATURE_ALERTS: ${{ vars.FEATURE_ALERTS }}
           FEATURE_GUST: ${{ vars.FEATURE_GUST }}
           FEATURE_MAIL: ${{ vars.FEATURE_MAIL }}

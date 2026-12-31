@@ -410,12 +410,12 @@ export function asksSettings(url: { pathname: string; search: string }) {
   return mapAsk(url) === "settings";
 }
 
-/** The site menu's rows that are the same on every page. */
+/** The site menu's rows that are no section of the site's. */
 export type SiteNavId =
-  "chart" | "finder" | "settings" | "about" | "stars" | "tour";
+  "chart" | "finder" | "settings" | "about" | "stars" | "tour" | "account";
 
 export interface SiteNavRow {
-  id: SiteNavId;
+  id: SiteNavId | Exclude<SiteSectionId, "map">;
   href: string;
   label: string;
 }
@@ -430,43 +430,65 @@ export interface SiteNavGroup {
 }
 
 /**
- * The site's navigation, the same menu on every page, in groups: the
- * forecast (the chart and the spot finder), the rider's settings (Settings,
- * everything they set in one place), and help (About the map, How the stars work and
- * the tour). The site's other sections follow in a group of their own, Use
- * with AI last of all (SECTIONS_GROUP_NAME). The chart is the map
- * section's own page, so the sections under these leave the map out: it is
- * here, once, as the chart.
+ * Where a rider sees and changes their account: their own profile in the
+ * community, or their page in the marketplace where only that is switched on.
+ * Null where neither is.
  */
-export const SITE_NAV_GROUPS: readonly SiteNavGroup[] = [
-  {
-    name: "Forecast",
-    rows: [
-      { id: "chart", href: CHART_HREF, label: "Chart" },
-      { id: "finder", href: FINDER_HREF, label: "Spot finder" },
-    ],
-  },
-  {
-    name: "Your settings",
-    rows: [{ id: "settings", href: SETTINGS_HREF, label: "Settings" }],
-  },
-  {
-    name: "Help",
-    rows: [
-      { id: "about", href: askHref("about"), label: "About the map" },
-      { id: "stars", href: "/stars", label: "How the stars work" },
-      { id: "tour", href: askHref("tour"), label: "Take the tour" },
-    ],
-  },
-];
+export function accountHref(features: SwitchedSections): string | null {
+  if (features.community) return "/community/u/me";
+  return features.market ? "/market/me" : null;
+}
 
-/** The name of the group of the site's other sections, for a screen reader. */
-export const SECTIONS_GROUP_NAME = "More from wingfoil.ie";
-
-/** Every row of the navigation, in order. */
-export const SITE_NAV: readonly SiteNavRow[] = SITE_NAV_GROUPS.flatMap(
-  (group) => group.rows,
-);
+/**
+ * The site's navigation, the same menu on every page, in groups: the
+ * forecast (the Spot finder, then the chart), what riders share, help, and
+ * at the foot what is the rider's own, Settings last (2026-12-31). A section
+ * that is switched off is left out, and so is a group with nothing in it.
+ * The chart is the map section's own page, so the map is not a section here.
+ */
+export function siteNavGroups(
+  features: SwitchedSections,
+): readonly SiteNavGroup[] {
+  const sections = siteSections(features).flatMap((section) =>
+    section.id === "map" ? [] : [{ ...section, id: section.id }],
+  );
+  const some = (...ids: SiteSectionId[]) =>
+    ids.flatMap((id) => sections.filter((section) => section.id === id));
+  const account = accountHref(features);
+  const groups: SiteNavGroup[] = [
+    {
+      name: "Forecast",
+      rows: [
+        { id: "finder", href: FINDER_HREF, label: "Spot finder" },
+        { id: "chart", href: CHART_HREF, label: "Chart" },
+      ],
+    },
+    {
+      name: "Riders",
+      rows: some("community", "lost-found", "market", "leaderboards"),
+    },
+    {
+      name: "Help",
+      rows: [
+        { id: "about", href: askHref("about"), label: "About the map" },
+        { id: "stars", href: "/stars", label: "How the stars work" },
+        { id: "tour", href: askHref("tour"), label: "Take the tour" },
+        ...some("ai"),
+      ],
+    },
+    {
+      name: "Yours",
+      rows: [
+        ...(account
+          ? [{ id: "account" as const, href: account, label: "Your account" }]
+          : []),
+        ...some("sessions"),
+        { id: "settings", href: SETTINGS_HREF, label: "Settings" },
+      ],
+    },
+  ];
+  return groups.filter((group) => group.rows.length > 0);
+}
 
 /**
  * The page the menu marks as the one you are on: one of the navigation's or

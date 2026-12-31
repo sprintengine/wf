@@ -1,9 +1,10 @@
 /**
  * The one top bar, on every page that has a head: the finder, the chart, a
  * spot's page, How the stars work, the spot index, Use with AI. The wordmark
- * at the left (it goes home), the search beside it, then at the right one
- * outlined button for the other view (Chart, or Spots on the chart), light or
- * dark, and the site menu at the far right. 64px tall, 56 on a phone, with one
+ * at the left (it goes home), then at the right one outlined button for the
+ * other view (Chart, or Spots on the chart), light or dark, the search, and
+ * the site menu at the far right, with the face of whoever is signed in. The
+ * search is beside the menu on every page, over a map too (src/App.tsx). 64px tall, 56 on a phone, with one
  * hairline under it and nothing heavier. On a phone the search folds into a
  * round button, light or dark moves into the menu, and there is no Chart.
  *
@@ -27,15 +28,14 @@ export const topBarStyles = tv({
       "max-wide:h-14 max-wide:gap-2 max-wide:px-safe-4",
     ],
     brand: ["shrink-0 rounded-control text-ink no-underline", RING],
-    search: "ml-4.5 min-w-0 max-wide:ml-0 max-wide:order-1",
+    search: "min-w-0",
     gap: "flex-1",
-    actions: "flex items-center gap-2 max-wide:order-2 max-wide:gap-1",
-    view: "max-wide:order-2 max-wide:px-3.5",
+    actions: "flex items-center gap-2 max-wide:gap-1",
+    view: "max-wide:px-3.5",
     // On a phone with a section's own actions beside it, the button to the
     // other view keeps its glyph and its name for a screen reader only.
     viewWord: "",
     theme: "max-wide:hidden",
-    menu: "max-wide:order-3",
   },
   variants: {
     crowded: {
@@ -110,7 +110,6 @@ export function TopBar({
       >
         <Wordmark />
       </a>
-      {search && <div className={s.search()}>{search}</div>}
       <span className={s.gap()} />
       {actions && <div className={s.actions()}>{actions}</div>}
       {view && (
@@ -143,7 +142,8 @@ export function TopBar({
         </Button>
       )}
       {theme && <ThemeButton className={s.theme()} />}
-      <div className={s.menu()}>{menu}</div>
+      {search && <div className={s.search()}>{search}</div>}
+      {menu}
     </header>
   );
 }

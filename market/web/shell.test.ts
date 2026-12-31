@@ -294,7 +294,6 @@ describe("S3: what a phone drops, at 720px", () => {
   it("drops the labels from the header and tightens the bar", () => {
     const styles = headerStyles();
     expect(styles.label()).toBe("hidden rail:inline");
-    expect(styles.name()).toContain("rail:inline-flex");
     expect(styles.actions()).toContain("max-wide:gap-1");
   });
 
@@ -831,11 +830,11 @@ describe("S4: the header, and its one filled action", () => {
     expect(out).not.toContain("My listings");
   });
 
-  it("signed in is Sell, My listings and who you are", async () => {
+  it("signed in is Sell and the way to your own ads", async () => {
     const out = await headerAs("maeve", true);
     expect(out).not.toContain("Sign in");
     expect(out).toMatch(/<a href="\/market\/me"/);
-    expect(out).toContain(">maeve</span>");
+    expect(out).toContain('aria-label="Your ads"');
   });
 
   it("fills Sell only where the view has no primary of its own", async () => {

@@ -4,6 +4,7 @@
  */
 import { useEffect, useId, useState } from "react";
 import type { SiteAuth } from "../../shared/web/auth";
+import { keepFace } from "../../shared/web/face";
 import { request, type ApiSettings } from "../../shared/web/http";
 import {
   USER_LIMITS,
@@ -69,7 +70,8 @@ export function NameDialog({
     setError(null);
     request<User>(api, "PUT", "/me", input)
       .then(
-        () => {
+        (user) => {
+          keepFace(user);
           onSaved();
           onClose();
         },

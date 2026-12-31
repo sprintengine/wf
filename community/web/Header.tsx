@@ -1,30 +1,21 @@
 /**
  * The community's header: the site's one top bar (ui/TopBar.tsx), with what
- * a member does from any page in it: start a thread, read the bell, be
- * themselves. Which section this is, the page's own heading says.
+ * a member does from any page in it: start a thread, read the bell. Which section this is, the page's own heading says.
  */
-import { UserButton } from "@clerk/clerk-react";
-import { LogIn, PlusCircle, UserRound } from "lucide-react";
+import { LogIn, PlusCircle } from "lucide-react";
 import { SiteMenu } from "../../force5/src/SiteMenu";
 import { CHART_HREF, spotHref } from "../../force5/src/siteNav";
 import { useSiteAuth } from "../../shared/web/auth";
 import { Button, SpotSearch, TopBar } from "../../ui";
-import { RING, tv } from "../../ui/tv";
+import { tv } from "../../ui/tv";
 import { Bell } from "./components/Bell";
-import { ME, paths, routed } from "./router";
+import { routed } from "./router";
 
 export const headerStyles = tv({
   slots: {
     actions: "flex items-center gap-2 max-wide:gap-1",
     // On a phone the way to start a thread is the page's own, not the bar's.
     newThread: "max-rail:hidden",
-    user: "inline-flex items-center px-1 font-body text-body text-ink-muted",
-    // Their own name is the way to their own profile.
-    me: [
-      "hidden min-h-control-sm items-center rounded-control px-2 font-body text-body text-ink-muted no-underline decoration-1 underline-offset-4 wide:inline-flex",
-      "transition-colors duration-fast not-disabled:hover:text-ink not-disabled:hover:underline",
-      RING,
-    ],
     // The word beside the icon, where the row is wide enough to hold it.
     label: "hidden wide:inline",
   },
@@ -80,30 +71,6 @@ export function Header({
                 </Button>
               )}
               <Bell unread={unread} onUnread={onUnread} pathname={pathname} />
-              {auth.provider === "clerk" ? (
-                <span className={styles.user()}>
-                  {/* Clerk's own menu, with the way to the profile in it. */}
-                  <UserButton>
-                    <UserButton.MenuItems>
-                      <UserButton.Link
-                        label="Your profile"
-                        labelIcon={<UserRound size={15} aria-hidden="true" />}
-                        href={paths.member(ME)}
-                      />
-                    </UserButton.MenuItems>
-                  </UserButton>
-                </span>
-              ) : (
-                <a
-                  {...routed(paths.member(ME))}
-                  className={styles.me()}
-                  aria-current={
-                    pathname === paths.member(ME) ? "page" : undefined
-                  }
-                >
-                  {auth.identity.name}
-                </a>
-              )}
             </>
           ) : (
             <Button

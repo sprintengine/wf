@@ -237,7 +237,7 @@ describe("S5: the header", () => {
     expect(out).not.toContain("bg-accent");
   });
 
-  it("signed in is New thread, the bell and the member", async () => {
+  it("signed in is New thread and the bell", async () => {
     const out = await headerAs("aoife", { ...quiet, unread: 4 });
     expect(out).not.toContain("Sign in");
     expect(out).toMatch(/<a href="\/community\?new=1"[^>]*>.*New thread/);
@@ -246,8 +246,6 @@ describe("S5: the header", () => {
     );
     // The number is for the eye; the label has already said it.
     expect(out).toMatch(/<span class="[^"]*" aria-hidden="true">4<\/span>/);
-    // Their name is the way to their own profile.
-    expect(out).toMatch(/<a href="\/community\/u\/me"[^>]*>aoife<\/a>/);
   });
 
   it("draws no badge, and says no number, when nothing is unread", async () => {

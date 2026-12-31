@@ -18,7 +18,7 @@ import {
   test,
 } from "./fixtures";
 
-test("the chart's controls: the search at the top left, Layers and the menu at the top right, the menu by keyboard, with the credits behind the i", async ({
+test("the chart's controls: Layers, the search and the menu at the top right, the menu by keyboard, with the credits behind the i", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 800, height: 844 });
@@ -33,7 +33,7 @@ test("the chart's controls: the search at the top left, Layers and the menu at t
     await expect(page.getByRole("button", { name, exact: true })).toHaveCount(
       0,
     );
-  // Three round buttons: the search, then Layers and the menu. What riders
+  // Three round buttons: Layers, the search and the menu. What riders
   // put on the map is the finder's alone.
   await expect(tools.getByRole("button")).toHaveCount(3);
   for (const name of ["Search spots", "On the map", "Site menu"])
@@ -51,7 +51,7 @@ test("the chart's controls: the search at the top left, Layers and the menu at t
   const menu = tools.getByRole("button", { name: "Site menu" });
   await menu.focus();
   await page.keyboard.press("Enter");
-  await expect(siteRow(page, "Chart")).toBeFocused();
+  await expect(siteRow(page, "Spot finder")).toBeFocused();
   await expect(siteNav(page).getByRole("link")).toHaveText(SITE_ROW_TEXTS);
   await expect(
     page.getByRole("dialog", { name: "Site menu" }).getByText("On the map"),
@@ -240,10 +240,9 @@ for (const width of [800, 1440]) {
       if (i) expect(box.y).toBeGreaterThan(rows[i - 1].y);
     }
     const step = (i: number) => rows[i].y - rows[i - 1].y;
-    // Settings stands alone in its group: the gap before About is a group's.
-    expect(step(2)).toBeGreaterThan(step(1) + 10);
-    expect(step(3)).toBeGreaterThan(step(1) + 10);
-    expect(step(6)).toBeGreaterThan(step(5) + 10);
+    // The first of each group: Community, About the map and Your account.
+    for (const name of ["Community", "About the map", "Your account"])
+      expect(step(SITE_ROWS.indexOf(name))).toBeGreaterThan(step(1) + 10);
     await finder.click();
     await expect(menu).toHaveAttribute("aria-expanded", "false");
     await expect(page).toHaveURL(/\/$/);

@@ -11188,10 +11188,10 @@
       "name": "Allonby Bay",
       "county": "Cumbria",
       "jurisdiction": "GB-ENG",
-      "lat": 54.7612597,
-      "lon": -3.480339,
+      "lat": 54.772,
+      "lon": -3.4321,
       "kind": "spot",
-      "coordinateType": "osm-feature",
+      "coordinateType": "satellite-shore",
       "waterType": "sea",
       "aliases": [],
       "sourceUrl": "https://www.openstreetmap.org/node/5933666781",
@@ -11210,7 +11210,7 @@
           "read": "page"
         }
       ],
-      "note": "Coordinate from OpenStreetMap: on Allonby Bay. Nobody has checked the launch or access on the ground."
+      "note": "Coordinate read off a Sentinel-2 picture: the beach in front of Allonby village (OpenStreetMap marks the bay itself, 3 km out). Nobody has checked the launch or access on the ground."
     },
     {
       "retrievedAt": "2026-12-30",

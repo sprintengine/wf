@@ -52,6 +52,14 @@ export const DEFAULT_MODEL = "harmonie";
 /** HARMONIE and nothing after it, as a choice: not a model's id, but a rider's. */
 export const HARMONIE_ALONE = "harmonie-only";
 
+/**
+ * Force 5's model in Britain, where HARMONIE's published area does not reach:
+ * the Met Office's 2 km UKV. It gives a wind at Britain's places alone
+ * (force5/ingest/fetch_ukv.py), so standing between HARMONIE and ECMWF it rates
+ * every British hour of its run and never an Irish one. No choice of its own.
+ */
+export const BRITISH_MODEL = "ukv";
+
 /** The model that takes over past the end of any other's run: ECMWF, fifteen days. */
 export const FALLBACK_MODEL = "ecmwf";
 
@@ -129,10 +137,14 @@ export const choiceName = (choice: string): string =>
       ? modelName(DEFAULT_MODEL)
       : modelName(choice);
 
-/** The line under a choice: what it is made of, and how far it reaches. */
-export const choiceNote = (choice: string): string => {
+/** The line under a choice: what it is made of, and how far it reaches; at a British place, there. */
+export const choiceNote = (choice: string, british = false): string => {
   const detail = MODEL_CATALOG.find((entry) => entry.id === choice)?.detail;
   const then = modelName(FALLBACK_MODEL);
+  if (british && choice === DEFAULT_MODEL)
+    return `Our version: the Met Office’s ${modelName(BRITISH_MODEL)} for the first 2 days, then ${then}.`;
+  if (british && choice === HARMONIE_ALONE)
+    return "Met Éireann’s forecast. It covers Ireland only.";
   switch (choice) {
     case DEFAULT_MODEL:
       return `Our version: ${modelName(DEFAULT_MODEL)} for the first 2½ days, then ${then}.`;
@@ -174,9 +186,18 @@ export const sameStarsFrom = (
   b: StarsFrom | null | undefined,
 ): boolean => !!a && !!b && a.model === b.model && a.then === b.then;
 
-/** The models to try for an hour, in order: the chosen one, then ECMWF, once each. */
-export const leadOrder = (from: StarsFrom): string[] =>
+/** The chosen model, then ECMWF, once each: what a rider is told rates the hours. */
+export const leadNames = (from: StarsFrom): string[] =>
   from.then === from.model ? [from.model] : [from.model, from.then];
+
+/**
+ * The models to try for an hour, in order: `leadNames`, with Britain's own
+ * after HARMONIE where the choice is Force 5.
+ */
+export const leadOrder = (from: StarsFrom): string[] =>
+  from.model === DEFAULT_MODEL && from.then !== DEFAULT_MODEL
+    ? [from.model, BRITISH_MODEL, from.then]
+    : leadNames(from);
 
 /**
  * The one model that rates an hour: the chosen model where it has the hour,
@@ -241,4 +262,4 @@ export function handovers(models: readonly (string | null)[]): Handover[] {
 
 /** "HARMONIE, then ECMWF", or just "ECMWF" where the two are one. */
 export const leadText = (from: StarsFrom): string =>
-  leadOrder(from).map(modelName).join(", then ");
+  leadNames(from).map(modelName).join(", then ");

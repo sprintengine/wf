@@ -43,6 +43,8 @@ const SMOKE = /smoke\//;
 const SAMPLE_SMOKE = /sample-smoke\//;
 /** Its own config and its own servers (playwright.live.config.ts). */
 const LIVE = /e2e\/live\//;
+/** Its own config and a build with the real sign-in package (playwright.pages.config.ts). */
+const PAGES = /e2e\/pages\//;
 const DEPLOYED_SMOKE = /smoke\/site\.spec\.ts$/;
 
 export default defineConfig({
@@ -71,6 +73,7 @@ export default defineConfig({
         SMOKE,
         SAMPLE_SMOKE,
         LIVE,
+        PAGES,
       ],
     },
     {

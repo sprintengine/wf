@@ -2486,7 +2486,7 @@ wind along it; the full chart keeps its strip (`src/TimeStrip.tsx`).
 **2026-12-30 — A shared session is its rider's circle at the spot.** The owner:
 "it should be like an avatar and you can click on it and it'll show you what
 they did", and it "needs to use the same components" as the events. A rider can
-put a session on the map for 24 hours. Their letter, on their colour, is one of
+put a session on the map for 24 hours. Their face, a photo or a picture, is one of
 the things at the nearest spot: tucked behind its pill, and a row of the list it
 opens to. Pressed, a page of its own has the route, drawn in its speeds, and says
 how long they were on the water, how far they went and how fast. No route is on
@@ -2685,6 +2685,15 @@ says the day, and both fold away a moment after.
 - **What is pressed is still 44px tall.** It reaches past the line, over the map.
 - **With a spot's card open the day comes alone,** the card having the hours.
 
+**2026-12-31 — The finder's map is the same beside the list as on a phone.**
+The owner, of the see-through buttons and time line on the map alone: "let's
+just keep it this transparent thing on this view and the view with the sidebar
+on the left". So beside the list the map runs to its own foot, with the slim
+time line over it in place of the solid bar, the events, locate and field
+buttons round and see-through at its lower right, and the legend at its lower
+left. The zoom, a computer's alone, is a pill of the same glass. This replaces
+the bar "as opaque as the page" and the figures always in sight under it.
+
 **2026-12-31 — The full chart is the weather, and nothing else.** The owner: the
 chart "looks crap right now", and it "is for people who want to see long horizon
 forecasts, they want to see the whole map" and "switch between the different
@@ -2721,14 +2730,20 @@ the tide and the weather, then the next good time.
   but "it shouldn't say now it should say like today at 4 PM".
 - **Water with no waves says its temperature once.**
 
-**2026-12-31 — The finder's map is the same beside the list as on a phone.**
-The owner, of the see-through buttons and time line on the map alone: "let's
-just keep it this transparent thing on this view and the view with the sidebar
-on the left". So beside the list the map runs to its own foot, with the slim
-time line over it in place of the solid bar, the events, locate and field
-buttons round and see-through at its lower right, and the legend at its lower
-left. The zoom, a computer's alone, is a pill of the same glass. This replaces
-the bar "as opaque as the page" and the figures always in sight under it.
+**2026-12-31 — A rider without a photo has a picture of the sea for a face.**
+Most riders keep the name they are given, "Rider 4821", so every circle was an R.
+A first try, line icons on coloured discs, was turned down: the owner wanted
+"something more artistic", "like of a artistic sunset or artistic storm cloud".
+
+- **Fifty scenes in three styles** (`ui/avatars`): oil paintings, travel posters
+  and woodblock prints, "a mixture of all of them". Each fills its circle. No
+  icon in the middle of a disc.
+- **The account picks it,** so a rider has the same one everywhere, on every
+  device, and keeps it when they change their name.
+- **A photo still wins.** The picture is there where there is no photo, or where
+  it does not load.
+- **Each is told from the next at comment size,** by its main colour and its
+  largest shape.
 
 **2026-12-31 — The table chooses the hour, and a warning's card is the warning's
 alone.** The owner: "you should be able to pick [...] in the table which one you

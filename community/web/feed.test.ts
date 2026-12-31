@@ -403,8 +403,7 @@ describe("S3: a thread row", () => {
     expect(out).toMatch(/<span>Aoife K<\/span>/);
     expect(out).not.toMatch(/font-display|italic|uppercase/);
     // Her face at its head, and at its end three of who is in it.
-    expect(out.match(/bg-face-\d/g)).toHaveLength(1 + 3);
-    expect(out).toContain(">A</span>");
+    expect(out.match(/<img [^>]*\/avatars\//g)).toHaveLength(1 + 3);
   });
 
   it("says unread in weight and a count, never a dot, and none of them when read", () => {
@@ -512,7 +511,7 @@ describe("S3: a thread row", () => {
     );
     // One step is 4px: 19 of them by 14.25.
     expect([19 * 4, 14.25 * 4]).toEqual([76, 57]);
-    expect(row(thread("a"))).not.toContain("<img");
+    expect(row(thread("a"))).not.toMatch(/<img [^>]*w-19/);
   });
 
   it("tells the time as a reader would", () => {

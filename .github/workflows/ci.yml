@@ -131,6 +131,36 @@ jobs:
             playwright-report
             test-results
 
+  # Every page, signed in and signed out, on a computer and a phone, in a build
+  # with the live site's own sign-in package (playwright.pages.config.ts).
+  pages:
+    name: Every page, signed in and out
+    if: ${{ inputs.release_gate || github.event_name == 'workflow_dispatch' || github.event.repository.private == false }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Every page
+        run: npx playwright test -c playwright.pages.config.ts
+      - name: Keep the report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: pages-report-${{ github.run_id }}
+          retention-days: 7
+          path: |
+            playwright-report
+            test-results
+
   # The whole site as Cloudflare runs it, used by many members at once
   # (docs/LIVE_TESTS.md): the built pages, both Workers, a real database and
   # picture store, on this one machine.

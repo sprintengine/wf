@@ -3,7 +3,13 @@
 // models still blend, rather than one stale file failing the job every hour
 // until that model publishes again (force5/blend/build.ts, ./inputs.ts).
 import { execFileSync } from "node:child_process";
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -12,7 +18,8 @@ import { readWindRuns } from "../force5/blend/inputs";
 const FIXTURES = join(import.meta.dirname, "fixtures", "weather");
 const roots: string[] = [];
 afterEach(() => {
-  for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
+  for (const root of roots.splice(0))
+    rmSync(root, { recursive: true, force: true });
 });
 
 /** The sample runs under a scratch root, with GFS's pointer an old version 1 one. */
@@ -45,7 +52,8 @@ describe("the blend's inputs", () => {
       "icon-eu",
       "ecmwf",
     ]);
-    expect(missing).toEqual([]);
+    // Britain's model, whose job is off.
+    expect(missing).toEqual(["ukv"]);
   });
 
   it("publishes a blend of the others, naming the model it left out", () => {

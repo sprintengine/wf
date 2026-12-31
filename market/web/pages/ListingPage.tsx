@@ -47,6 +47,7 @@ import type {
 import { relativeAge } from "../../shared/validate";
 import { ReportDialog } from "./ReportDialog";
 import { BRAND } from "../../../site/shared/brand";
+import { faceOf } from "../../../site/shared/face";
 
 const Comments = lazy(() => import("../../../comments/web/Comments"));
 
@@ -647,7 +648,10 @@ export function Aside({
           section is named for a screen reader only. */}
       <section className={styles.section()} aria-label="Seller">
         <Link to={paths.seller(listing.seller.id)} className={styles.seller()}>
-          <Avatar name={listing.seller.displayName} />
+          <Avatar
+            name={listing.seller.displayName}
+            face={faceOf(listing.seller)}
+          />
           <span className={styles.tight()}>
             <span className={styles.sellerName()}>
               {listing.seller.displayName}

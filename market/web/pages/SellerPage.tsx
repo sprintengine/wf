@@ -18,6 +18,7 @@ import {
   usePageTitle,
 } from "../components";
 import { Link, paths } from "../router";
+import { faceOf } from "../../../site/shared/face";
 
 /** How many reviews it takes before their spread is worth drawing. */
 const FEW_REVIEWS = 3;
@@ -101,7 +102,7 @@ export default function SellerPage({ id }: { id: string }) {
         <div className={styles.column()}>
           <BackLink>
             <div className={styles.who()}>
-              <Avatar name={seller.displayName} large />
+              <Avatar name={seller.displayName} face={faceOf(seller)} large />
               <div className={styles.name()}>
                 <Heading level="page" id="seller-name">
                   {seller.displayName}

@@ -327,7 +327,8 @@ way everywhere; `coloured` for the stars' own colours), `BeaufortGlyph` (a
 wind in Force as a staff and feathers, with the force's number), `RatingTip`
 (an hour's stars as a button that opens why).
 
-**Also:** `Avatar` (a monogram on the soft grey), `Count` (a small figure in
+**Also:** `Avatar` (a member's photo, or one of fifty
+pictures of the sea and sky), `Count` (a small figure in
 a capsule; unread is filled), `Pager`, `Skeleton`, `Link` (underlined in
 running text), `Backdrop`.
 

@@ -1,63 +1,60 @@
 import { useState } from "react";
+import { faceOfName, numberOf } from "../site/shared/face";
 import { tv, type VariantProps } from "./tv";
 
 export const avatarStyles = tv({
   slots: {
-    // One letter, in Inter, on the member's own colour.
-    base: "inline-grid shrink-0 place-items-center overflow-hidden rounded-full bg-well font-body leading-none font-semibold text-face-ink",
+    base: "inline-grid shrink-0 place-items-center overflow-hidden rounded-full bg-well",
     image: "size-full object-cover",
   },
   variants: {
     size: {
-      xs: { base: "size-7 text-label" },
-      sm: { base: "size-control-sm text-body" },
-      md: { base: "size-control-md text-lead" },
-      lg: { base: "size-18 text-title" },
+      xs: { base: "size-7" },
+      sm: { base: "size-control-sm" },
+      md: { base: "size-control-md" },
+      lg: { base: "size-18" },
       // A member's own page.
-      xl: { base: "size-33 text-reading max-rail:size-18 max-rail:text-title" },
-    },
-    tone: {
-      1: { base: "bg-face-1" },
-      2: { base: "bg-face-2" },
-      3: { base: "bg-face-3" },
-      4: { base: "bg-face-4" },
+      xl: { base: "size-33 max-rail:size-18" },
     },
   },
   defaultVariants: { size: "md" },
 });
 
-type Tone = NonNullable<VariantProps<typeof avatarStyles>["tone"]>;
-const TONES: readonly Tone[] = [1, 2, 3, 4];
+/*
+ * The pictures a member without a photo has one of (site/shared/face.ts):
+ * scenes of the sea and the sky, as oil paintings, posters and woodblock
+ * prints. A member's is the place their account comes to in this order, so
+ * redraw one in place: adding, removing or moving one gives members another.
+ */
+const files = import.meta.glob<string>("./avatars/*.webp", {
+  eager: true,
+  query: "?url&no-inline",
+  import: "default",
+});
+const sized = (px: number) =>
+  Object.keys(files)
+    .filter((name) => name.endsWith(`-${px}.webp`))
+    .sort()
+    .map((name) => files[name]);
+/** For a circle up to 48px, and for the larger ones, on a dense screen. */
+const SMALL = sized(96);
+const LARGE = sized(288);
 
-/** The first letter of the name. */
-export function initial(name: string): string {
-  const letter = [...name.trim()][0];
-  return letter ? letter.toUpperCase() : "?";
-}
+/** What `Avatar` draws without a photo, for a small circle it cannot draw. */
+export const riderPicture = (name: string, face = faceOfName(name)) =>
+  SMALL[face % SMALL.length];
 
-/** The colour a name has, the same one everywhere it is drawn. */
-function toneOf(name: string): Tone {
-  let sum = 0;
-  for (const letter of name.trim().toLowerCase())
-    sum = (sum * 31 + letter.codePointAt(0)!) >>> 0;
-  return TONES[sum % TONES.length];
-}
-
-/** The colours `Avatar` has for a name, for a circle that cannot be one. */
+/** A name's colours, for a circle that is not a member's. */
 export const faceColours = (name: string) => ({
-  background: `var(--color-face-${toneOf(name)})`,
+  background: `var(--color-face-${1 + (numberOf(name.trim().toLowerCase()) % 4)})`,
   ink: "var(--color-face-ink)",
 });
 
-/** What `Avatar` draws for a name without a photo, for where it cannot be drawn. */
-export const letterFace = (name: string) => ({
-  letters: initial(name),
-  ...faceColours(name),
-});
-
-export type AvatarProps = Omit<VariantProps<typeof avatarStyles>, "tone"> & {
+export type AvatarProps = VariantProps<typeof avatarStyles> & {
   name: string;
-  /** The member's photo. Their letter stands in where there is none, or it fails. */
+  /** The member's own (site/shared/face.ts), kept through a new name. The name's, left out. */
+  face?: number;
+  /** The member's photo. Their picture stands in where there is none, or it fails. */
   src?: string | null;
   className?: string;
 };
@@ -66,22 +63,27 @@ export type AvatarProps = Omit<VariantProps<typeof avatarStyles>, "tone"> & {
  * A face for a name. Decoration: the name is always written beside it, so a
  * screen reader is not told it twice.
  */
-export function Avatar({ name, src, size, className }: AvatarProps) {
+export function Avatar({
+  name,
+  face = faceOfName(name),
+  src,
+  size,
+  className,
+}: AvatarProps) {
   const [broken, setBroken] = useState<string | null>(null);
   const photo = src && broken !== src ? src : null;
-  const styles = avatarStyles({ size, tone: photo ? undefined : toneOf(name) });
+  const styles = avatarStyles({ size });
+  const pictures = size === "lg" || size === "xl" ? LARGE : SMALL;
   return (
     <span className={styles.base({ className })} aria-hidden="true">
-      {photo ? (
-        <img
-          className={styles.image()}
-          src={photo}
-          alt=""
-          onError={() => setBroken(photo)}
-        />
-      ) : (
-        initial(name)
-      )}
+      <img
+        key={photo}
+        className={styles.image()}
+        src={photo ?? pictures[face % pictures.length]}
+        alt=""
+        loading="lazy"
+        onError={photo ? () => setBroken(photo) : undefined}
+      />
     </span>
   );
 }
@@ -101,7 +103,12 @@ const facesStyles = tv({
 });
 
 export interface FacesProps {
-  people: readonly { id?: string; name: string; src?: string | null }[];
+  people: readonly {
+    id?: string;
+    name: string;
+    face?: number;
+    src?: string | null;
+  }[];
   on: "ground" | "sunken";
   size?: AvatarProps["size"];
   className?: string;
@@ -116,6 +123,7 @@ export function Faces({ people, on, size = "xs", className }: FacesProps) {
         <Avatar
           key={person.id ?? person.name}
           name={person.name}
+          face={person.face}
           src={person.src}
           size={size}
           className={styles.face()}

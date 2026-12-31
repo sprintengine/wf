@@ -462,6 +462,15 @@ published (or for a place added since), there is no list or no entry, and
 the page draws nothing in its place. Cut them again after the imagery is
 republished or places are added or moved; nothing schedules it.
 
+Britain's places have their own set, since no national imagery is published
+for them: `spot_looks.py` makes each picture straight from Sentinel-2, the
+median of the clearest April to September looks near high and near low water
+(a lake has one picture for both). The preview of the UK site makes the set
+and carries it in its own files. For the live site it goes to the data host
+with `publish.py --spots <out> --area great-britain`, which writes the list
+the page reads, `public/satellite/spots-gb.json`. Until that file is there, a
+British spot has no picture.
+
 ## Findings
 
 (See the numbers below, filled in from the national run.)

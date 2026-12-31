@@ -26,6 +26,7 @@ import {
   RUN_SCHEMA_VERSION,
   checkBase,
   checkSpotIndex,
+  loadOneSpot,
   loadSpotSquares,
   spotSquare,
   squaresFor,
@@ -698,8 +699,26 @@ async function loadCatalog<T>(
   seriesKey: "spotForecasts" | "spotSeries",
   now: number,
   squares: Squares,
+  /** The one spot wanted, in the one square of `squares`. */
+  spot?: string,
 ): Promise<{ loaded: Loaded<T>[]; unavailable: Unavailable[] }> {
   const read = readerOf(source);
+  const spotData = (entry: CatalogEntry, body: Json): Promise<Json> =>
+    spot !== undefined && squares?.length === 1
+      ? loadOneSpot(
+          read,
+          source.part?.bind(source),
+          entry.manifestUrl,
+          body as never,
+          squares[0],
+          spot,
+        )
+      : loadSpotSquares(
+          read,
+          entry.manifestUrl,
+          body as never,
+          squares ?? undefined,
+        );
   const results = await Promise.all(
     entries.map(async (entry) => {
       const miss = (reason: string) => ({
@@ -734,12 +753,7 @@ async function loadCatalog<T>(
       let spots: Json = {};
       if (squares !== null)
         try {
-          spots = await loadSpotSquares(
-            read,
-            entry.manifestUrl,
-            found.body as never,
-            squares,
-          );
+          spots = await spotData(entry, found.body);
         } catch {
           // The cached pointer may name a run since replaced, whose directory
           // has gone: read the pointer again and try once more from the run it
@@ -751,12 +765,7 @@ async function loadCatalog<T>(
           if (found.body.base === shown)
             return miss("Its spot data could not be read just now.");
           try {
-            spots = await loadSpotSquares(
-              read,
-              entry.manifestUrl,
-              found.body as never,
-              squares,
-            );
+            spots = await spotData(entry, found.body);
           } catch {
             return miss("Its spot data could not be read just now.");
           }
@@ -785,6 +794,7 @@ export const loadWind = (
   squares?: Squares,
   /** Whether any of the places is in Britain. */
   british = false,
+  spot?: string,
 ) =>
   loadCatalog<WindManifest>(
     source,
@@ -792,11 +802,13 @@ export const loadWind = (
     "spotForecasts",
     now,
     squares,
+    spot,
   );
 export const loadWaves = (
   source: ForecastSource,
   now: number,
   squares?: Squares,
+  spot?: string,
 ) =>
   loadCatalog<VariablesManifest>(
     source,
@@ -804,11 +816,13 @@ export const loadWaves = (
     "spotSeries",
     now,
     squares,
+    spot,
   );
 export const loadWeather = (
   source: ForecastSource,
   now: number,
   squares?: Squares,
+  spot?: string,
 ) =>
   loadCatalog<VariablesManifest>(
     source,
@@ -816,6 +830,7 @@ export const loadWeather = (
     "spotSeries",
     now,
     squares,
+    spot,
   );
 
 /**
@@ -2190,9 +2205,13 @@ export async function spotForecast(
   const square = [spotSquare(spot.lat, spot.lon)];
   const [wind, waves, weather, tides, sea, warned, notices, sheltered] =
     await Promise.all([
-      loadWind(source, options.now, square, isBritish(spot)),
-      options.windFirst ? none : loadWaves(source, options.now, square),
-      options.windFirst ? none : loadWeather(source, options.now, square),
+      loadWind(source, options.now, square, isBritish(spot), spot.id),
+      options.windFirst
+        ? none
+        : loadWaves(source, options.now, square, spot.id),
+      options.windFirst
+        ? none
+        : loadWeather(source, options.now, square, spot.id),
       spotTides(source, spot.id, window),
       spotSea(source, spot.id),
       loadWarnings(source),

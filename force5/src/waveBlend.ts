@@ -34,7 +34,9 @@ import { waveModels } from "./catalog";
 import {
   checkBase,
   checkSpotIndex,
+  loadOneSpot,
   loadSpotSquares,
+  type ReadPart,
   mergeSpots,
   SPOT_KEYS,
   type ReadJson,
@@ -509,14 +511,23 @@ export async function loadWaveBlendSquares(
   read: ReadJson,
   blend: WaveBlend,
   squares: readonly string[],
+  /** Only this place, by its own bytes where the run has them. */
+  one?: { spot: string; part: ReadPart },
 ): Promise<LoadedWaveBlend> {
   const listed = new Set(blend.spots.squares);
   const wanted = [...new Set(squares)].filter((s) => listed.has(s)).sort();
   const results = await Promise.allSettled(
     wanted.map(async (square) => {
-      const data = await loadSpotSquares(read, WAVE_BLEND_PATH, blend, [
-        square,
-      ]);
+      const data = one
+        ? await loadOneSpot(
+            read,
+            one.part,
+            WAVE_BLEND_PATH,
+            blend,
+            square,
+            one.spot,
+          )
+        : await loadSpotSquares(read, WAVE_BLEND_PATH, blend, [square]);
       return checkWaveBlendSpots(blend, data.spotWaveBlend);
     }),
   );

@@ -699,7 +699,7 @@ export function SpotReport({
     () => (waveFrom ? [spotSquare(waveFrom.lat, waveFrom.lon)] : null),
     [waveFrom?.lat, waveFrom?.lon],
   );
-  const { blend: waveBlend } = useWaveBlend(squares);
+  const { blend: waveBlend } = useWaveBlend(squares, waveFrom?.id);
   const waves = useMemo(
     () =>
       waveWeek(

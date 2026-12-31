@@ -94,6 +94,31 @@ test("the wind is shown while the waves and the weather are still on their way",
   await expect(weather).toContainText("°");
 });
 
+test("a spot's page reads its own part of each run, and the whole square only when it cannot", async ({
+  page,
+}) => {
+  const squares: string[] = [];
+  const parts: string[] = [];
+  page.on("request", (request) => {
+    const { pathname } = new URL(request.url());
+    // The currents are read as the map reads them, by the square.
+    if (/\/weather\/(?!currents-).+\/spots\/\w+\.json$/.test(pathname))
+      squares.push(pathname);
+    if (pathname.endsWith(".pack")) parts.push(pathname);
+  });
+  const weather = page.locator("[data-card-weather] [data-card-line]");
+  await page.goto("/spot/brandon");
+  await expect(weather).toContainText(/\S/, { timeout: 20000 });
+  expect(parts.length).toBeGreaterThan(5);
+  expect(squares).toEqual([]);
+
+  // Without its parts, another spot's page from the squares.
+  await page.route("**/packs/*.pack", (route) => route.abort());
+  await page.goto("/spot/keel");
+  await expect(weather).toContainText(/\S/, { timeout: 20000 });
+  expect(squares.length).toBeGreaterThan(5);
+});
+
 test("the hours stay where the rider moved them when the waves come in after the wind", async ({
   page,
 }) => {

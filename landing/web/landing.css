@@ -211,6 +211,9 @@
   font-weight: 500;
   color: var(--color-landing-snow);
 }
+.ld-mark .ld-mark-end {
+  color: var(--color-landing-snow);
+}
 .ld-nav nav {
   display: flex;
   align-items: center;

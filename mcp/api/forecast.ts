@@ -54,6 +54,7 @@ import {
   type StarsFrom,
 } from "../../force5/src/lead.js";
 import { blendHour } from "../../force5/src/windBlend.js";
+import { mixWeather } from "../../force5/src/weatherMix.js";
 import {
   isOnWater,
   shoreFacing,
@@ -176,6 +177,13 @@ export const WEATHER_MODELS: readonly CatalogEntry[] = [
     id: "gfs-weather",
     name: "GFS weather",
     manifestUrl: "weather/gfs-weather.json",
+  },
+  // In the mix with the two above, never first while either is there
+  // (force5/src/surface.ts, WEATHER_SOURCE_PREFERENCE).
+  {
+    id: "ecmwf-weather",
+    name: "ECMWF weather",
+    manifestUrl: "weather/ecmwf-weather.json",
   },
 ];
 export const SPOTS_URL = "riding-locations.json";
@@ -1971,6 +1979,8 @@ export interface SpotForecast {
     weather: ModelRun | null;
     /** The weather runs that go on past `weather`'s end, in turn. */
     weather_after?: ModelRun[];
+    /** The runs whose cloud, rain and air temperature are averaged, where several. */
+    weather_mix?: ModelRun[];
     unavailable: Unavailable[];
   };
   method: string;
@@ -2009,7 +2019,9 @@ export const METHOD =
   "bias-corrected against observations. " +
   "Waves come from the finest wave model that covers the spot and, past the " +
   "end of its run, from the next (`sources.waves_after`); the weather goes " +
-  "on the same way (`sources.weather_after`). " +
+  "on the same way (`sources.weather_after`), with its cloud, rain and air " +
+  "temperature averaged over every weather model that reaches the hour " +
+  "(`sources.weather_mix`). " +
   "Model forecasts only: never a statement that conditions are safe.";
 
 export const UNITS = {
@@ -2066,8 +2078,9 @@ export const UNITS = {
     "share of its grid cells within 25 km of the spot with 0.1 mm or more in " +
     "the interval (a neighbourhood probability: a model's showers are right " +
     "in kind but rarely to the kilometre), and this is the mean over the " +
-    "weather models that reach the interval: ICON-EU and GFS for about the " +
-    "first three days, GFS alone after. So rain_mm can be 0 with a chance of " +
+    "weather models with an interval of the same length: ICON-EU and GFS for " +
+    "about the first three days, GFS after, and ECMWF where the steps are " +
+    "three hours. So rain_mm can be 0 with a chance of " +
     "40: the model's own shower missed the spot by a few km. A row summing " +
     "several intervals, and a session, gives the highest chance of any of " +
     "them, so rain at some time in it is at least that likely. Model output, " +
@@ -2075,7 +2088,12 @@ export const UNITS = {
     "Weather Service puts it: under 20 dry, 20 a slight chance, 30–50 a " +
     "chance, 60–70 likely, 80 and over rain",
   weather:
-    "air_c, cloud_pct and weather_code are the weather model's nearest step, " +
+    "air_c, cloud_pct and rain_mm are the mean of the weather models that " +
+    "reach the hour (`sources.weather_mix`: ICON-EU, GFS and ECMWF), and a dry " +
+    "sky's weather_code is graded from that cloud; the other fields are the " +
+    "first model's. cloud_pct is the cloud as it is seen: low cloud whole, " +
+    "medium cloud at 0.9 and thin high cloud at half its cover, so a sunny day " +
+    "of cirrus does not read as overcast. All are the nearest step, " +
     "`window.weather_step_hours` apart (the first weather run's cadence: 1 " +
     "for ICON-EU), so each hour has its own; where the steps are more than an " +
     "hour apart they repeat on the hours between",
@@ -2289,6 +2307,7 @@ export async function spotForecast(
       ...(weatherSource?.after.length && {
         weather_after: weatherSource.after,
       }),
+      ...(sky && sky.mix.length > 1 && { weather_mix: sky.mix }),
       unavailable: [
         ...wind.unavailable,
         ...waves.unavailable,
@@ -2441,7 +2460,10 @@ export interface Session {
 
 /** The spot's weather as a session reads it: its steps and their chances of rain. */
 interface SpotSky {
+  /** The leading runs' steps, their cloud, rain and air mixed over `mix`. */
   source: SpotVariables;
+  /** Every run in the mix (force5/src/weatherMix.ts), the leading ones among them. */
+  mix: ModelRun[];
   chances: ReadonlyMap<string, number>;
 }
 
@@ -2450,7 +2472,26 @@ function spotSky(
   spotId: string,
 ): SpotSky | null {
   const source = handedSource([...loaded], spotId, ["t2m"]);
-  return source && { source, chances: rainChances(loaded, spotId) };
+  if (!source) return null;
+  const onClock = (step: VariableStep) => ({
+    ...step,
+    hours: step.precipHours ?? null,
+  });
+  const models = loaded.flatMap(({ run, manifest }) => {
+    const steps = variableSteps(manifest, spotId);
+    return steps?.some((s) => finite(s.values.t2m)) ? [{ run, steps }] : [];
+  });
+  return {
+    source: {
+      ...source,
+      steps: mixWeather(
+        source.steps.map(onClock),
+        models.map(({ steps }) => steps.map(onClock)),
+      ),
+    },
+    mix: models.map(({ run }) => run),
+    chances: rainChances(loaded, spotId),
+  };
 }
 
 /**

@@ -109,6 +109,7 @@ in UTC. The shipped schedule is:
 | `met-office-wave` | 03/09/15/21 at :00 | Met Office 1.5 km waves, four runs, ~2 h 45 m late; :55 retry |
 | `currents`        | 03/07/13 at :20    | one ROMS run a day, written ~00:55 UTC; two retries   |
 | `ecmwf-wave`      | 08/10/20/22 at :45 | the 00/12 wave stream, out with the wind; ~330 MB a run; retries |
+| `ecmwf-weather`   | 08/10/20/22 at :50 | cloud, rain and air of the 00/12 runs; ~200 MB a run; retries |
 | `tides`           | 01:05 daily        | predictions, not a forecast cycle                     |
 | `sea-temperature` | every 3 h at :15   | Marine Institute observations, newest reading         |
 | `shelf-temperature` | off              | Met Office sea temperature for Britain, not shown yet; ~85 MB a run |
@@ -151,11 +152,12 @@ already published download nothing):
 | `icon-eu` | ~250 MB | 3 | ~22 GB |
 | `ecmwf` | ~245 MB | 2 | ~15 GB |
 | `ecmwf-wave` | ~330 MB (85 steps, ten fields) | 2 | ~20 GB |
+| `ecmwf-weather` | ~200 MB (85 steps, six fields) | 2 | ~12 GB |
 | `gfs-weather` | ~21 MB (209 steps) | 4 | ~2.5 GB |
 | `ibi-wave` | ~80-450 MB (16 × 16-cell tiles; grows as the store's time chunk fills) | 1 | ~3-14 GB |
 | `mi-swan` | ~23 MB (the spot series ~5 MB, 49 wave-height frames ~18 MB) | 1 | ~0.7 GB |
 | `gfs`, `gfs-wave`, observations, tides | 1-8 MB each | 4-24 | ~1 GB |
-| **Total** | | | **~295 GB** |
+| **Total** | | | **~307 GB** |
 
 HARMONIE ran every hour in daylight for a few weeks of November 2026 (about 400 GB a
 month) and is back to six fixed runs a day, with ICON-EU wind at three cycles a day

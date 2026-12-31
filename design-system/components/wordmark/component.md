@@ -12,6 +12,12 @@ a picture.
 - Domain: `.wf-wordmark__domain`, ".ie" in Fraunces italic, medium, in the
   accent (`sem.color.chart-magenta`).
 
+- wingfoiler, the UK site's, is drawn (`WingfoilerMark`,
+  `ui/wingfoilerMark.ts`), one em tall, with no domain: Fraunces' letters, the
+  arm of the r drawn out as the top of Force 5's 5, a fade from
+  `sem.color.ink` to 68 % of it, and the arm's tip and a full stop in the
+  accent.
+
 ## Variants
 
 - **md** (`.wf-wordmark`, the default): the top bar and the site menu's head.
@@ -27,7 +33,7 @@ a picture.
 
 - Fraunces belongs to the wordmark, to the Force 5 lettering (`ui/Force5.tsx`)
   and to a spot's name as the title of its own page, and to nothing else: no heading, no name in a list, no figure.
-- Always lower case, always with ".ie", never restyled, recoloured or set in
+- Always lower case, always with ".ie" (wingfoiler: always with its full stop), never restyled, recoloured or set in
   capitals.
 - One wordmark a view, at the left of the [Top bar](../top-bar/component.md).
 

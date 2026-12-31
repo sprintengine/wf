@@ -44,6 +44,7 @@ from fetch_forecast import (BBOX, ROOT, decode_handle, load_spots, published_in_
                             spots_file, write_json)
 from fetch_icon_weather import CLOUD_FRAME_STEP, FRAME_VARIABLES, frame_cloud
 import rain_chance
+import sky_cover
 from registry import MODELS, UNCHANGED_EXIT
 from rundir import frame_name, write_run
 import timing
@@ -420,7 +421,7 @@ def parse_args(argv=None):
 
 def frame_payload(run, hour, valid, grid, interval, precip, clct):
     """One step's map frame, as ICON-EU weather's: the rain in the step's interval
-    (nulls at initialization, which has none) and the total cloud at the hour in
+    (nulls at initialization, which has none) and the cloud as seen at the hour in
     per cent to the nearest CLOUD_FRAME_STEP."""
     cells = grid["width"] * grid["height"]
     return {"model": MODEL, "run": run, "hour": hour, "validTime": valid, "grid": grid,
@@ -446,6 +447,7 @@ def manifest_for(run, run_time, args, grid, frames, series):
         "frameVariables": list(FRAME_VARIABLES),
         "frames": frames, "horizonHours": args.hours, "spotSeries": series,
         "rainChanceNote": rain_chance.NOTE,
+        "cloudNote": sky_cover.NOTE,
         "precipitationNote": (
             "tp is GFS's own accumulation since initialization (APCP), which GFS does not publish at "
             "hour 0; precip is the amount in the interval ending at each step, an hour long to "
@@ -548,7 +550,9 @@ def main(argv=None):
         valid = (run_time + timedelta(hours=hour)).isoformat().replace("+00:00", "Z")
         name = frame_name(prefix, hour, "json")
         write_json(output / name, frame_payload(run, hour, valid, grid, interval,
-                                                published["precip"], published["clct"]))
+                                                published["precip"], sky_cover.seen_cloud(
+                                                    published["clcl"], published["clcm"],
+                                                    published["clch"])))
         frames.append({"hour": hour, "validTime": valid, "url": f"weather/{name}",
                        "precipIntervalHours": interval})
         precip = None if published["precip"] is None else np.asarray(published["precip"], dtype=float)

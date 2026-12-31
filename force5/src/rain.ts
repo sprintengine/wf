@@ -27,14 +27,17 @@ export const RAIN_URL = "weather/icon-eu-weather.json";
  * The runs whose frames the Weather field draws, finest first, as the dock
  * reads their series (WEATHER_SOURCE_PREFERENCE, force5/src/surface.ts):
  * ICON-EU's 6.5 km for its three days, then GFS's 0.25° as far as it goes.
+ * The first that reaches an hour leads it, and the others that do are averaged
+ * in on its grid (fieldMix.ts); ECMWF's, of three-hour steps, comes last.
  */
 export const RAIN_URLS: readonly string[] = [
   RAIN_URL,
   "weather/gfs-weather.json",
+  "weather/ecmwf-weather.json",
 ];
 /** The variable the frames carry for the rain the Weather field draws. */
 export const RAIN_VARIABLE = "precip";
-/** The total cloud the same frames carry, for the sky. */
+/** The cloud the same frames carry, as it is seen (sky_cover.py), for the sky. */
 export const CLOUD_VARIABLE = "clct";
 /**
  * The frames' cloud is per cent rounded to the nearest 5 (0, 5, ..., 100),
@@ -78,7 +81,7 @@ export interface RainFrame {
   /** Millimetres in the interval, per cell, rows north to south; null where none. */
   precip: (number | null)[];
   /**
-   * Total cloud at the hour, per cent to the nearest 5 per cell, rows north
+   * Cloud as seen at the hour, per cent to the nearest 5 per cell, rows north
    * to south.
    * Absent from runs published before the frames carried it: read it through
    * `frameCloud`, never directly.

@@ -52,6 +52,7 @@ DESCRIPTIONS = {
     "harmonie-eps": "HARMONIE ensemble (Met Éireann)",
     "gfs-wave": "GFS-Wave (NOAA)",
     "gfs-weather": "GFS surface weather (NOAA)",
+    "ecmwf-weather": "ECMWF surface weather",
     "mi-swan": "Irish Shelf SWAN waves (Marine Institute)",
     "ibi-wave": "IBI waves (Copernicus Marine, Météo-France MFWAM)",
     "met-office-wave": "North-West Shelf 1.5 km waves (Met Office)",
@@ -109,6 +110,7 @@ RESOURCES = {
     "icon-eu-weather": FORECAST, "gfs": FORECAST,
     # Its whole 384 h run's series are in memory before they are written.
     "gfs-weather": MODEL,
+    "ecmwf-weather": MODEL,
     "ecmwf-ens": ENSEMBLE, "harmonie-eps": ENSEMBLE, "gefs": ENSEMBLE,
     "tides": FEED, "sea-temperature": FEED, "blend": FEED, "wave-blend": FEED, "wind-obs": FEED,
     "warnings": FEED, "water-quality": FEED,
@@ -135,6 +137,8 @@ MEASURED_PEAK_MB = {
     "mi-swan": 190, "currents": 240, "blend": 185, "forecast-archive": 140,
     "tides": 135, "sea-temperature": 135, "wind-obs": 135, "warnings": 135,
     "water-quality": 155, "ibi-wave": 290, "met-office-wave": 390,
+    # The whole cached 2026123100 run on Linux on 31 December 2026: 198 MB for the adapter.
+    "ecmwf-weather": 270,
     # A live 55-frame run on Linux on 30 December 2026: 483 MB for the adapter.
     "ukv": 555,
     # A live run for 346 British places on the same day: 100 MB for the adapter.

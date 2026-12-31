@@ -811,9 +811,8 @@ test.describe("on a desktop", () => {
     ).toHaveAttribute("aria-pressed", "true");
     // The model: the rider's own, kept, as the spot page sets it.
     await filters(page)
-      .getByRole("group", { name: "Forecast model for the stars" })
-      .getByRole("button", { name: "ECMWF" })
-      .click();
+      .getByRole("combobox", { name: "Forecast model for the stars" })
+      .selectOption({ label: "ECMWF" });
     await expect
       .poll(() =>
         page.evaluate(() => localStorage.getItem("force5.prefs.v1") ?? ""),

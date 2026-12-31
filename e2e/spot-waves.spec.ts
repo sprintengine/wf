@@ -36,6 +36,13 @@ test("the week is a Wind section and a Waves section, on one clock", async ({
   const waves = page.locator('[data-week-section="waves"]');
   await expect(wind.getByRole("heading", { name: "Wind" })).toBeVisible();
   await expect(waves.getByRole("heading", { name: "Waves" })).toBeVisible();
+  // The wave faces are our own engine's, and it says what it works from.
+  const credit = waves.locator("[data-face-credit]");
+  await expect(credit).toContainText("Wave faces by Force 5, from Met Office");
+  await expect(credit.getByRole("link")).toHaveAttribute(
+    "href",
+    /\/stars#force-5$/,
+  );
   // No bar of readings over either on a desktop: the label says the hour.
   await expect(page.locator("[data-readout]")).toHaveCount(0);
   await expect(page.locator("[data-wave-readout]")).toHaveCount(0);

@@ -468,8 +468,9 @@ function WeatherPart({ on, line }: { on: boolean; line: string | null }) {
         Small showers can be missed or shown in the wrong place.
       </p>
       <p className="ip-small">
-        Weather data: Deutscher Wetterdienst (DWD) ICON-EU open data, CC BY 4.0;
-        NOAA/NCEP GFS, public domain.
+        The cloud and rain are the average of three forecasts: Deutscher
+        Wetterdienst (DWD) ICON-EU open data, CC BY 4.0; ECMWF open data, CC BY
+        4.0; NOAA/NCEP GFS, public domain.
       </p>
     </>
   );

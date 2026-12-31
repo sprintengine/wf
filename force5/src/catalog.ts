@@ -275,6 +275,19 @@ export const MODEL_CATALOG: readonly ModelEntry[] = [
     mapCapable: false,
   },
   {
+    // ECMWF's cloud, rain and air temperature, mixed with the two above
+    // (force5/src/weatherMix.ts). Its frames are read by the map's Weather
+    // field alone.
+    id: "ecmwf-weather",
+    name: "ECMWF weather",
+    detail: "25 km · 15 days",
+    manifestUrl: "weather/ecmwf-weather.json",
+    kind: "weather",
+    staleAfterHours: 24,
+    hue: { wind: "#5566b8", gust: "#c4742f" },
+    mapCapable: false,
+  },
+  {
     id: "ecmwf-wave",
     name: "ECMWF Wave",
     detail: "25 km · 15 days",

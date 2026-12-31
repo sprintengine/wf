@@ -4,7 +4,8 @@
 // darkening to night once the sun is down. The rain (force5/src/rain.ts) is
 // laid over it in its blues.
 //
-// The cloud is ICON-EU's, from the same hourly frames as the rain; the sun is
+// The cloud is the weather models' mean (fieldMix.ts), from the same frames as
+// the rain, thin high cloud counted for half (weatherMix.ts); the sun is
 // worked out for each cell at the hour shown (force5/src/sun.ts), so dusk
 // crosses the country from east to west as it does. Pure: the colours are
 // read from the theme by whoever draws (force5/src/skyLayer.ts) and given.

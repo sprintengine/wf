@@ -54,6 +54,8 @@ const marketApi = process.env.MARKET_API_PROXY ?? "http://127.0.0.1:8787";
  * own preload asks for when the import runs, so nothing is fetched twice.
  * The map's own first requests start from the entry (force5/src/boot.ts).
  *
+ * A spot's page has its own list, for the same reason.
+ *
  * The chart itself (force5/src/WindMap.tsx and MapLibre) is a chunk of its
  * own that the home page's list does not wait for: it is preloaded too, but
  * only on an address that opens on the full chart (`/?map`, the old
@@ -120,6 +122,18 @@ function preloadTheMap(): Plugin {
           for (const name of drawn)
             if (!loaded.has(name) && !wanted.has(name)) chartFiles.push(name);
         }
+        // A spot's page (/spot/<id>): its code beside the entry, not after it.
+        const spot = chunks.find(
+          (c) =>
+            c.isDynamicEntry &&
+            c.moduleIds.some((id) => id.endsWith("/spot/web/SpotApp.tsx")),
+        );
+        if (!spot) throw new Error("preloadTheMap: no spot chunk");
+        const spotDrawn = new Set<string>();
+        reach(spot, spotDrawn);
+        const spotUrls = urlsOf(
+          [...spotDrawn].filter((name) => !loaded.has(name)),
+        );
         const preload =
           `function(u){` +
           `var l=document.createElement("link");` +
@@ -163,7 +177,8 @@ function preloadTheMap(): Plugin {
             tag: "script",
             injectTo: "head",
             children:
-              `if(${isLanding}){${JSON.stringify(landingUrls)}.forEach(${preload});${picture}}` +
+              `if(/^\\/spot\\/[^/]+\\/?$/.test(location.pathname))${JSON.stringify(spotUrls)}.forEach(${preload});` +
+              `else if(${isLanding}){${JSON.stringify(landingUrls)}.forEach(${preload});${picture}}` +
               `else if(location.pathname==="/"||location.pathname==="/index.html"){` +
               `${JSON.stringify(urls)}.forEach(${preload});` +
               `if(location.pathname==="/"&&/[?&](map|chart)(=|&|$)/.test(location.search))` +
@@ -261,7 +276,8 @@ function staticData(): Plugin {
  * the same way by the preview server, so a crawler and the e2e suite see the
  * status, the title and the crawlable text production sends. Vite's own
  * single-page fallback would answer a missing spot 200 and leave every path
- * with the map's head. `/spots` redirects to `/`, as the worker does.
+ * with the map's head. `/spots` redirects to `/`, as the worker does. A
+ * forecast file that is not published is a 404, as on the data host.
  */
 const shareDeps = (root: string) => ({
   source: dirSource(root),
@@ -299,6 +315,14 @@ function servedPages(): Plugin {
           req.url ?? "/",
           `http://${req.headers.host ?? "localhost"}`,
         );
+        const { pathname } = requestUrl;
+        if (
+          /^\/(weather|marine)\/[\w./-]+$/.test(pathname) &&
+          !existsSync(join(outDir, pathname))
+        ) {
+          res.statusCode = 404;
+          return res.end();
+        }
         const dest = redirectFor(requestUrl);
         if (
           dest &&

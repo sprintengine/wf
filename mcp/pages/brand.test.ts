@@ -37,6 +37,7 @@ describe("the brand of an address", () => {
     expect(brandOf(new URL("https://staging.example/")).id).toBe("ie");
     expect(brandOf(new URL("https://staging.example/?brand=uk")).id).toBe("uk");
     expect(brandAsked("?brand=nobody")).toBeNull();
+    expect(brandOf(new URL("https://uk.preview.example/")).id).toBe("uk");
   });
 
   it("sends a brand's other names on to its address", () => {

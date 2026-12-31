@@ -7,7 +7,9 @@
  * The Pages worker reads the brand of each request (mcp/pages/worker.ts) for
  * the HTML and the files a crawler reads; the app reads its own address
  * (`BRAND`). Any other host (staging, a preview, localhost) is wingfoil.ie,
- * and there `?brand=uk` shows another and keeps it for the tab.
+ * and there `?brand=uk` shows another and keeps it for the tab. A preview whose
+ * host begins with a brand's id (`uk.<project>.pages.dev`,
+ * .github/workflows/uk-preview.yml) is that brand.
  */
 export type BrandId = "ie" | "uk";
 
@@ -27,6 +29,10 @@ export interface Brand {
   place: string;
   /** The same in a title or a heading, where "the" is dropped. */
   placeTitle: string;
+  /** What the maps open on: west-south, east-north. */
+  view: readonly [readonly [number, number], readonly [number, number]];
+  /** Where the finder looks for spots with nothing else to go on. */
+  centre: { readonly lat: number; readonly lon: number };
   /** The picture a link shows (public/, scripts/build-og.mjs). */
   shareImage: string;
 }
@@ -42,6 +48,11 @@ export const BRANDS: Readonly<Record<BrandId, Brand>> = {
     lang: "en-IE",
     place: "Ireland",
     placeTitle: "Ireland",
+    view: [
+      [-10.75, 51.38],
+      [-5.42, 55.42],
+    ],
+    centre: { lat: 53.4, lon: -7.9 },
     shareImage: "og.png",
   },
   uk: {
@@ -54,6 +65,12 @@ export const BRANDS: Readonly<Record<BrandId, Brand>> = {
     lang: "en-GB",
     place: "the UK and Ireland",
     placeTitle: "UK and Ireland",
+    view: [
+      [-10.75, 49.9],
+      [1.9, 59],
+    ],
+    // The Solent: the middle of Britain is a long way from any water.
+    centre: { lat: 50.75, lon: -1.2 },
     shareImage: "og-uk.png",
   },
 };
@@ -76,9 +93,16 @@ export const brandAsked = (search: string): Brand | null => {
   return all.find((b) => b.id === id) ?? null;
 };
 
+/** The brand a preview's host is named for, or null. */
+const brandOfPreview = (hostname: string): Brand | null =>
+  all.find((b) => hostname.startsWith(`${b.id}.`)) ?? null;
+
 /** The brand a request is for: its host's, else the one asked for, else wingfoil.ie. */
 export const brandOf = (url: URL): Brand =>
-  brandOfHost(url.hostname) ?? brandAsked(url.search) ?? HOME_BRAND;
+  brandOfHost(url.hostname) ??
+  brandAsked(url.search) ??
+  brandOfPreview(url.hostname) ??
+  HOME_BRAND;
 
 const KEPT = "wingfoil.brand";
 
@@ -93,9 +117,13 @@ function pageBrand(): Brand {
     const asked = brandAsked(at.search);
     if (asked) sessionStorage.setItem(KEPT, asked.id);
     const kept = sessionStorage.getItem(KEPT);
-    return all.find((b) => b.id === (asked?.id ?? kept)) ?? HOME_BRAND;
+    return (
+      all.find((b) => b.id === (asked?.id ?? kept)) ??
+      brandOfPreview(at.hostname) ??
+      HOME_BRAND
+    );
   } catch {
-    return brandAsked(at.search) ?? HOME_BRAND;
+    return brandAsked(at.search) ?? brandOfPreview(at.hostname) ?? HOME_BRAND;
   }
 }
 

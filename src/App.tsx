@@ -116,7 +116,7 @@ import { saveChartCentre } from "./lastView";
 import { InfoPop } from "./InfoPop";
 import MapDock from "./MapDock";
 import { scrubHours } from "./dayScrub";
-import { IRELAND } from "../force5/src/chartStyle";
+import { HOME_VIEW } from "../force5/src/chartStyle";
 import { areaWind } from "./stripWind";
 import { hourWords } from "./stripHours";
 import useRunRefresh, {
@@ -147,13 +147,8 @@ import {
   stripColumns,
 } from "./strip";
 import { EVENTS_MENU, mapEventsState, onMapEvents } from "./shownOnMap";
-import {
-  IRELAND_CENTRE,
-  bestStars,
-  cardDates,
-  nearSpots,
-  nearestSpots,
-} from "./finder/finder";
+import { bestStars, cardDates, nearSpots, nearestSpots } from "./finder/finder";
+import { britishPlaces } from "./britishPlaces";
 import { ridingLocations } from "./locations";
 import { openingSpot, spotAddress } from "./openingSpot";
 import {
@@ -277,6 +272,7 @@ import {
   type Prefs,
 } from "../force5/src/prefs";
 import { BRAND } from "../site/shared/brand";
+import { countyName } from "../site/shared/county";
 
 /** The wind's two layers, the coloured wind and the particles, as JSON. */
 const WIND_KEY = "wingfoil.map.wind.v2";
@@ -346,13 +342,13 @@ function pillReading(
   };
 }
 /**
- * What the full chart opens on, west-south, east-north: all of Ireland
- * (force5/src/chartStyle.ts `IRELAND`) and a couple of degrees of the
+ * What the full chart opens on, west-south, east-north: all of Ireland, or
+ * the brand's own part of the world (force5/src/chartStyle.ts `HOME_VIEW`), and a couple of degrees of the
  * Atlantic to its west, so the weather on its way in is in view.
  */
 const CHART_OPENING: [[number, number], [number, number]] = [
-  [-13, 51.1],
-  [-5.42, 55.42],
+  [HOME_VIEW[0][0] - 2.25, HOME_VIEW[0][1] - 0.28],
+  HOME_VIEW[1],
 ];
 /** Room for the chart beside the spot finder's list, as the home page has it. */
 const SPLIT = "(min-width: 1100px)";
@@ -827,11 +823,12 @@ export default function App() {
         if (!r.ok) throw new Error("The spots could not be loaded.");
         return r.json();
       }),
+      britishPlaces(controller.signal),
     ])
-      .then(([validated, s]) => {
+      .then(([validated, s, british]) => {
         if (controller.signal.aborted) return;
         setManifest(validated);
-        const places = ridingLocations(s) as Spot[];
+        const places = [...ridingLocations(s), ...british] as Spot[];
         setSpots(places);
         // The opening time is the strip's (the layout effect below), worked out
         // before the first frame is asked for, so that frame is the one shown.
@@ -2092,7 +2089,7 @@ export default function App() {
     // chart is fitted to the places on it (below). A phone has no width for
     // the Atlantic: it opens on Ireland alone, the whole coast in view.
     if (pageRef.current === "chart")
-      map.fitBounds(phone ? IRELAND : CHART_OPENING, {
+      map.fitBounds(phone ? HOME_VIEW : CHART_OPENING, {
         padding: phone
           ? { top: 64, bottom: 96, left: 12, right: 12 }
           : { top: 72, bottom: 120, left: 40, right: 40 },
@@ -2989,7 +2986,7 @@ export default function App() {
   const finderDate = finderDates?.day ?? null;
   const finderHours = useMemo(
     () =>
-      finderDate ? scrubHours(strip, IRELAND_CENTRE, finderDate, clockNow) : [],
+      finderDate ? scrubHours(strip, BRAND.centre, finderDate, clockNow) : [],
     [strip, finderDate, clockNow],
   );
   // The wind the chart's hours are coloured with: the middle wind of the
@@ -3113,7 +3110,7 @@ export default function App() {
   const scrubPlace = scrubTable
     ? {
         name: tableSpot ? tableSpot.name : (picked?.name ?? ""),
-        where: tableSpot?.county ? `Co. ${tableSpot.county}` : undefined,
+        where: tableSpot?.county ? countyName(tableSpot.county) : undefined,
         href: tableSpot ? lightLink(tableSpot) : undefined,
         table: scrubTable,
         onClose: closeDock,

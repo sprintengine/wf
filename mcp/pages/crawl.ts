@@ -17,6 +17,7 @@ import {
 } from "../../force5/src/siteNav.js";
 import { HOME_BRAND, type Brand } from "../../site/shared/brand.js";
 import { SITE, type HeadSpot } from "./head.js";
+import { countyName } from "../../site/shared/county.js";
 
 /** As spot/web/point.ts `SPOT_NEARBY` and `SPOT_NEARBY_KM`. */
 const SPOT_NEARBY = 9;
@@ -128,7 +129,7 @@ function nearbyList(places: readonly HeadSpot[]): string {
     return `<p>There is no other spot close by. ${link("/spot", "All spots by county")}</p>`;
   const items = places
     .map((spot) => {
-      const where = spot.county ? `, Co. ${spot.county}` : "";
+      const where = spot.county ? `, ${countyName(spot.county)}` : "";
       return `<li>${link(spotHref(spot.id), `${spot.name}${where}`)}</li>`;
     })
     .join("");
@@ -205,7 +206,7 @@ export function crawlHtml(
     }
     const spot = spots.get(id);
     if (!spot) return notFoundCrawl();
-    const where = spot.county ? `, Co. ${spot.county}` : "";
+    const where = spot.county ? `, ${countyName(spot.county)}` : "";
     const near =
       Number.isFinite(spot.lat) && Number.isFinite(spot.lon)
         ? around(

@@ -13,6 +13,7 @@
  * the request's in the worker, which passes it.
  */
 import { BRAND, type Brand } from "./brand.js";
+import { countyName } from "./county.js";
 
 export const pageTitle = (title: string, section: string, brand = BRAND) =>
   `${title} — ${brand.name} ${section}`;
@@ -40,7 +41,7 @@ export const spotForecastTitle = (
   brand: Brand = BRAND,
 ) =>
   forecastTitle(
-    `${name} wing foil forecast${county ? `, Co. ${county}` : ""}: wind, tide & stars`,
+    `${name} wing foil forecast${county ? `, ${countyName(county)}` : ""}: wind, tide & stars`,
     brand,
   );
 

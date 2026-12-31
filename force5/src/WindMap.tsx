@@ -20,6 +20,7 @@ import {
   CHART_LAYERS,
   CHART_MIN_ZOOM,
   COAST_INK,
+  HOME_VIEW,
   IRELAND,
   PLACE_CLASSES,
   TILES_URL,
@@ -489,7 +490,7 @@ export default function WindMap(props: Props) {
           colours,
           latest.current.layers.depths ? bathyUrl() : null,
         ),
-        bounds: IRELAND,
+        bounds: HOME_VIEW,
         fitBoundsOptions: { padding: 20 },
         minZoom: CHART_MIN_ZOOM,
         maxZoom: 14,
@@ -727,7 +728,7 @@ export default function WindMap(props: Props) {
           });
         },
         fitIreland(duration = 1400) {
-          map.fitBounds(IRELAND, {
+          map.fitBounds(HOME_VIEW, {
             padding: padding(),
             duration: latest.current.reducedMotion ? 0 : duration,
           });

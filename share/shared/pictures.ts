@@ -6,6 +6,7 @@
  */
 import { windColor } from "../../force5/src/windPalette.js";
 import { Canvas, drawable, textWidth, type FaceName } from "./canvas.js";
+import { countyName } from "../../site/shared/county.js";
 
 export const PICTURE = { width: 1200, height: 630 } as const;
 
@@ -221,7 +222,7 @@ export function drawDay(day: DayPicture): Canvas {
 
 export function drawWeek(week: WeekPicture): Canvas {
   const c = new Canvas(PICTURE.width, PICTURE.height, INK.ground);
-  head(c, week.name, week.county ? `Co. ${drawable(week.county)}` : "");
+  head(c, week.name, week.county ? drawable(countyName(week.county)) : "");
   const n = week.days.length;
   const gap = 14;
   const wide = (RIGHT - EDGE + gap) / Math.max(n, 1) - gap;

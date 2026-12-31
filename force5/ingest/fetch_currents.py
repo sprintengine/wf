@@ -44,7 +44,7 @@ from urllib.parse import quote
 
 import requests
 
-from fetch_forecast import ROOT, load_spots, published_in_bucket, write_json
+from fetch_forecast import ROOT, irish, load_spots, published_in_bucket, write_json
 # The tide adapter already reads this ERDDAP's CSV dialect; share its helpers.
 from fetch_tides import distance_km, moment, rows as erddap_rows, stamp
 from registry import UNCHANGED_EXIT
@@ -342,7 +342,7 @@ def describe(hours, grid, records):
 
 def build(args, info, run, cache, now):
     hours = args.hours
-    spots = load_spots()
+    spots = irish(load_spots())
     records, series = {}, {}
     timing.start("download", workers=CONCURRENCY)
     with ThreadPoolExecutor(max_workers=CONCURRENCY) as pool:

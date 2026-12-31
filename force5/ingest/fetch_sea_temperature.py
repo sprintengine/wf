@@ -32,7 +32,7 @@ from urllib.parse import quote
 
 import requests
 
-from fetch_forecast import ROOT, load_spots, write_json
+from fetch_forecast import ROOT, irish, load_spots, write_json
 import timing
 
 ERDDAP = "https://erddap.marine.ie/erddap/tabledap"
@@ -377,7 +377,7 @@ def main(argv=None):
     now = datetime.now(timezone.utc)
     end = now.replace(minute=0, second=0, microsecond=0) + timedelta(hours=1)
     start = end - timedelta(days=args.days)
-    spots = load_spots()
+    spots = irish(load_spots())
     timing.start("download")
     stations, counts = collect(SOURCES, start, end, now)
     timing.start("decode")

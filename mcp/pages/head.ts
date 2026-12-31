@@ -33,6 +33,7 @@ import {
   spotIndexTitle,
   starsTitle,
 } from "../../site/shared/pageTitle.js";
+import { countyName } from "../../site/shared/county.js";
 
 /**
  * Where the site is, whichever host served it: staging points here too. Another
@@ -183,7 +184,7 @@ export function pageHead(
     }
     const spot = spots.get(id);
     if (!spot) return null;
-    const where = spot.county ? `, Co. ${spot.county}` : "";
+    const where = spot.county ? `, ${countyName(spot.county)}` : "";
     return {
       title: spotForecastTitle(spot.name, spot.county),
       description: `Hourly wing foil forecast for ${spot.name}${where}: wind, gusts, tide and a star rating for each hour.`,

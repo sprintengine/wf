@@ -85,14 +85,17 @@ test("the lights read the blend's squares in view, and nothing where the blend h
   await atRest();
   // A drag in two strokes of two steps each: every step waits for a frame of
   // the map, and the chart goes where the pointer goes however many it takes.
+  // Each ends over the map: let go beside it, MapLibre's move is not over
+  // until the pointer moves again, and the lights' buttons stay where they were.
   for (let i = 0; i < 6; i++) {
-    await page.mouse.move(1100, 650);
+    await page.mouse.move(1300, 720);
     await page.mouse.down();
-    await page.mouse.move(700, 250, { steps: 2 });
-    await page.mouse.move(300, 150, { steps: 2 });
+    await page.mouse.move(900, 320, { steps: 2 });
+    await page.mouse.move(500, 220, { steps: 2 });
     await page.mouse.up();
     await page.waitForTimeout(300);
   }
+  await atRest();
   // Nowhere near a light now: every one is off the screen once the camera stops.
   const onScreen = () =>
     page.locator(".spot-marker").evaluateAll(

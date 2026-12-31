@@ -32,12 +32,14 @@ import shutil
 
 import f5bin
 import f5tile
-from squares import RUN_DIRECTORY, SQUARE_URL, check_base, retire, run_path, split_spot_data
+from squares import (PACK_URL, RUN_DIRECTORY, SQUARE_URL, check_base, retire, run_path,
+                     split_spot_data, spot_pack)
 import timing
 
 HASH_LENGTH = 8
 FRAMES = "frames"
 SPOTS = "spots"
+PACKS = "packs"
 # Compressed copies of a file for the local Caddy deployment: not content, never hashed.
 SIDECAR_SUFFIXES = f5bin.SIDECARS
 
@@ -153,8 +155,18 @@ def write_run(output, pointer_name, manifest, prefix, spots, now=None):
         shutil.rmtree(staging / SPOTS, ignore_errors=True)
         for square, document in squares.items():
             write_file(staging / SQUARE_URL.replace("{square}", square), json_body(document))
+        # Beside each square its pack, and in the pointer where each spot is in it.
+        # No sidecars: a range is asked of the pack as it is.
+        shutil.rmtree(staging / PACKS, ignore_errors=True)
+        packed = {}
+        for square, document in squares.items():
+            body, packed[square] = spot_pack(document)
+            f5bin.write_with_sidecars(staging / PACK_URL.replace("{square}", square), body,
+                                      sidecars=False)
+        if packed:
+            pointer["spots"]["packs"] = {"url": PACK_URL, "squares": packed}
         wanted = {frame["url"] for frame in frames if not tiled} | {
-            SQUARE_URL.replace("{square}", square) for square in squares}
+            url.replace("{square}", square) for square in squares for url in (SQUARE_URL, PACK_URL)}
         if tiled:
             pointer["tiles"] = settle_tiles(staging, pointer)
             wanted |= set(f5tile.run_tiles(pointer))

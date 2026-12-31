@@ -402,12 +402,12 @@ class GefsTests(unittest.TestCase):
         published, _, objects = validate_bundle(
             self.root / "public", "gefs", 24, run_time + timedelta(hours=1))
         squares = len(published["spots"]["squares"])
-        self.assertEqual((published["run"], len(objects)), (run, 2 + squares))
+        self.assertEqual((published["run"], len(objects)), (run, 2 + 2 * squares))
         s3 = FakeS3()
         self.assertEqual(publish(s3, self.root / "public", "gefs", "test", max_age_hours=24,
                                  now=run_time + timedelta(hours=1)), "published")
         self.assertEqual(s3.writes[-1], "weather/gefs.json")
-        self.assertEqual(len(s3.writes), 3 + squares)  # 2 frames, the squares, the pointer
+        self.assertEqual(len(s3.writes), 3 + 2 * squares)  # 2 frames, the squares and packs, the pointer
 
     def test_frames_live_under_a_run_and_horizon_specific_prefix(self):
         manifest, run = self.refresh()

@@ -216,7 +216,7 @@ class GfsTests(unittest.TestCase):
         manifest, _, objects = validate_bundle(self.root, "gfs", 24, now)
         self.assertEqual([f["gustIntervalHours"] for f in manifest["frames"]],
                          [[0, 0], [3, 3], [6, 6]])
-        self.assertEqual(len(objects), 4)  # Three frames and a spot square.
+        self.assertEqual(len(objects), 5)  # Three frames, a spot square and its pack.
 
     def test_publisher_still_rejects_zero_length_maximum_intervals(self):
         manifest, now = self.bundle(gust_kind="maximum")
@@ -345,7 +345,7 @@ class GfsTests(unittest.TestCase):
             self.root / "public", "gfs",
             24, datetime.strptime(run, "%Y%m%d%H").replace(tzinfo=timezone.utc) + timedelta(hours=1))
         self.assertEqual((published["run"], len(objects)),
-                         (run, 2 + len(published["spots"]["squares"])))
+                         (run, 2 + 2 * len(published["spots"]["squares"])))
 
 
 if __name__ == "__main__":

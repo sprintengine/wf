@@ -184,11 +184,13 @@ class BundleFixture:
         (self.root / "weather/harmonie.json").write_text(json.dumps(self.manifest))
 
     def keys(self, manifest=None):
-        """Every object key of a run: its frames' tiles and its squares."""
+        """Every object key of a run: its frames' tiles, its squares and their packs."""
         manifest = manifest or self.manifest
         directory = f"weather/{manifest['base']}"
         return ([directory + path for path in sorted(f5tile.run_tiles(manifest))]
-                + [f"{directory}spots/{square}.json" for square in manifest["spots"]["squares"]])
+                + [f"{directory}{folder}/{square}.{suffix}"
+                   for folder, suffix in (("packs", "pack"), ("spots", "json"))
+                   for square in manifest["spots"]["squares"]])
 
     def run_publish(self):
         return publish(self.s3, self.root, "harmonie", "test", now=self.now)
@@ -207,9 +209,9 @@ class PublishTests(BundleFixture, unittest.TestCase):
         self.assertEqual(self.s3.writes[-1], "weather/harmonie.json")
         self.assertEqual(sorted(self.s3.writes[:-1]), sorted(self.keys()))
         for key in self.keys():
-            # Tiles are brotli, JSON (the squares) gzip.
-            self.assertEqual(self.s3.objects[key]["ContentEncoding"],
-                             "br" if key.endswith(".bin") else "gzip")
+            # Tiles are brotli, JSON (the squares) gzip, and a pack is as it is.
+            self.assertEqual(self.s3.objects[key].get("ContentEncoding"),
+                             {".bin": "br", ".pack": None}.get(Path(key).suffix, "gzip"))
             self.assertEqual(self.s3.objects[key]["CacheControl"], publish_s3.IMMUTABLE_CACHE)
         before = list(self.s3.writes)
         self.assertEqual(self.run_publish(), "unchanged-or-newer")
@@ -829,7 +831,17 @@ class BinaryUploadTests(unittest.TestCase):
         self.assertFalse([name for name in files if name.endswith((".br", ".gz"))])
         _, _, objects = validate_bundle(self.root, "harmonie", now=self.now)
         self.assertEqual(sorted(path for path, _ in objects),
-                         sorted([*self.bodies, f"{self.directory}spots/n52w008.json"]))
+                         sorted([*self.bodies, f"{self.directory}packs/n52w008.pack",
+                                 f"{self.directory}spots/n52w008.json"]))
+
+    def test_a_spot_pack_is_stored_as_it_is_for_readers_that_ask_for_a_range(self):
+        publish(self.s3, self.root, "harmonie", "test", now=self.now)
+        key = next(key for key in self.s3.writes if key.endswith(".pack"))
+        stored, content_type, encoding = publish_s3.object_body(key, b"packed")
+        self.assertEqual((stored, content_type, encoding),
+                         (b"packed", "application/octet-stream", None))
+        self.assertEqual(self.s3.objects[key]["Body"], (self.root / key).read_bytes())
+        self.assertNotIn("ContentEncoding", self.s3.objects[key])
 
     def test_republishing_the_same_frame_bytes_is_not_a_collision(self):
         publish(self.s3, self.root, "harmonie", "test", now=self.now)

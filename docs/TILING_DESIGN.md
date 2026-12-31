@@ -234,6 +234,13 @@ Ireland's spots fall in about eight squares.
 | A spot page | One square per model, roughly 15 KB gzip each against up to 375 KB for a manifest today |
 | Readers that need every spot (the blend, the browser's own blend when a reader picks their own models) | Every square the manifest lists, through one loader that takes a list of squares |
 
+As built later, a spot page no longer reads whole squares: some fifty places
+share the one around Dublin. Beside each square a run writes a pack of the
+same spots, each compressed on its own, and the page asks for its spot's
+bytes by range (docs/LIVE_FORECAST_PIPELINE.md). One pack a square adds about
+ten objects a run; one file a spot would have added some hundreds, and with
+them the cost of writing them.
+
 The loader that takes a list of squares is the primitive that later lets the
 map load only the squares in view.
 

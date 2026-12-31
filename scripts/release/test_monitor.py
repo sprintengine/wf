@@ -226,6 +226,16 @@ class ARun(unittest.TestCase):
         self.assertEqual(heads, ["spots/n52w010.json", "spots/n54w010.json",
                                  "t/0/53/13/000.bin", "t/1/26/6/000.bin"])
 
+    def test_a_runs_packs_are_checked_beside_its_squares(self):
+        spots = {**harmonie()["spots"], "packs": {
+            "url": "packs/{square}.pack", "squares": {"n52w010": {"ids": ["a"], "sizes": [9]}}}}
+        files = harmonie_files()
+        row = check(self.domain(harmonie(spots=spots), files))
+        self.assertEqual(codes(row), ["missing-files"])
+        self.assertIn("packs/n52w010.pack", row["problems"][0]["message"])
+        files[f"weather/{RUN}packs/n52w010.pack"] = (200, IMMUTABLE, b"")
+        self.assertEqual(codes(check(self.domain(harmonie(spots=spots), files))), [])
+
     def test_stale_by_the_registry_limit_and_the_margin(self):
         limit = RUN_TIME + timedelta(hours=LIMIT_HOURS)
         self.assertEqual(codes(check(self.domain(), now=limit - timedelta(minutes=1))), [])

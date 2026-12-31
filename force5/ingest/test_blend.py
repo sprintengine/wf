@@ -81,9 +81,12 @@ class BlendRunTests(unittest.TestCase):
         manifest, _, objects = self.check()
         self.assertEqual(manifest["run"], "2026091400")
         self.assertEqual([path for path, _ in objects],
-                         [f"weather/{pointer['base']}spots/{square}.json"
+                         [f"weather/{pointer['base']}{folder}/{square}.{suffix}"
+                          for folder, suffix in (("packs", "pack"), ("spots", "json"))
                           for square in pointer["spots"]["squares"]])
         for path, data in objects:
+            if path.endswith(".pack"):
+                continue
             square = json.loads(data)
             self.assertEqual(set(square), {"schemaVersion", "model", "run", "square", "spotBlend"})
             for place in square["spotBlend"]:
@@ -166,7 +169,8 @@ class BlendRunTests(unittest.TestCase):
         self.assertEqual(publish(s3, self.public, "blend", "test", max_age_hours=3, now=NOW),
                          "published")
         self.assertEqual(s3.writes[-1], "weather/blend.json")
-        self.assertTrue(all(key.startswith(f"weather/{first['base']}spots/")
+        self.assertTrue(all(key.startswith((f"weather/{first['base']}spots/",
+                                            f"weather/{first['base']}packs/"))
                             for key in s3.writes[:-1]))
         later = datetime(2026, 9, 14, 1, 20, tzinfo=timezone.utc)
         second = self.publish(blend(run="2026091401", runTime="2026-09-14T01:00:00Z",

@@ -96,7 +96,8 @@ class WaveBlendRunTests(unittest.TestCase):
         manifest, _, objects = self.check()
         self.assertEqual(manifest["kind"], "wave-blend")
         self.assertEqual([path for path, _ in objects],
-                         [f"weather/{pointer['base']}spots/{square}.json"
+                         [f"weather/{pointer['base']}{folder}/{square}.{suffix}"
+                          for folder, suffix in (("packs", "pack"), ("spots", "json"))
                           for square in pointer["spots"]["squares"]])
         self.assertEqual(read_whole(self.weather / "wave-blend.json")["spotWaveBlend"],
                          wave_blend()["spotWaveBlend"])

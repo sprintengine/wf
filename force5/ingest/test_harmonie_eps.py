@@ -162,7 +162,7 @@ class PublicationTests(unittest.TestCase):
         checked, _, objects = validate_bundle(self.root / "public", "harmonie-eps", 12, now)
         self.assertEqual(checked["run"], manifest["run"])
         # Three hours of HARMONIE's fourteen tiles (nine native, four, one), and the squares.
-        self.assertEqual(len(objects), 3 * 14 + len(checked["spots"]["squares"]))
+        self.assertEqual(len(objects), 3 * 14 + 2 * len(checked["spots"]["squares"]))
 
     def test_a_source_failure_keeps_the_previously_published_manifest(self):
         target = self.root / "public/weather/harmonie-eps.json"

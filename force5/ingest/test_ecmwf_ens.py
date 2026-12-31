@@ -290,7 +290,8 @@ class ENSTests(unittest.TestCase):
                                  max_age_hours=36, now=now), "published")
         self.assertEqual(s3.writes[-1], "weather/ecmwf-ens.json")
         self.assertEqual(sorted(s3.writes[:-1]), sorted(
-            f"weather/{manifest['base']}spots/{square}.json"
+            f"weather/{manifest['base']}{folder}/{square}.{suffix}"
+            for folder, suffix in (("packs", "pack"), ("spots", "json"))
             for square in manifest["spots"]["squares"]))
 
     def test_discovers_only_the_requested_daily_cycle(self):
@@ -370,7 +371,7 @@ class ENSTests(unittest.TestCase):
         self.assertEqual(publish(s3, self.root, "ecmwf-ens", "test", max_age_hours=24, now=now),
                          "published")
         self.assertEqual(s3.writes[-1], "weather/ecmwf-ens.json")
-        self.assertEqual(len(s3.writes), 5)  # 3 frames, a spot square, then the pointer
+        self.assertEqual(len(s3.writes), 6)  # 3 frames, a spot square, its pack, then the pointer
 
     def test_publisher_rejects_broken_member_series_before_upload(self):
         manifest, now = self.bundle()

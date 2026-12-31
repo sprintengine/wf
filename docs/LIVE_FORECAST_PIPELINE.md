@@ -1625,6 +1625,7 @@ weather/harmonie.json                                        the pointer (schema
 weather/harmonie-RUN-60h-v2-HASH8/t/0/53/14/000.bin          one native wind tile (and .br/.gz on disk)
 weather/harmonie-RUN-60h-v2-HASH8/t/1/26/6/000.bin           an overview tile, 2 × 2 cells averaged
 weather/harmonie-RUN-60h-v2-HASH8/spots/n52w008.json         every spot's series in one 2° square
+weather/harmonie-RUN-60h-v2-HASH8/packs/n52w008.pack         the same square, each spot compressed on its own
 weather/latest.json                                         ICON-EU's pointer
 weather/icon-eu-RUN-72h-v1-HASH8/t/LEVEL/X/Y/HOUR.bin       ICON-EU's tiles
 weather/ecmwf.json, weather/ecmwf-RUN-360h-v4-HASH8/        ECMWF wind + gust, 80°W–20°E, 20–70°N
@@ -1688,9 +1689,18 @@ by its south-west corner (`n52w010` covers 52–54° N, 10–8° W):
 `{schemaVersion: 2, model, run, square, …the same per-spot keys, for the spots in that square}`.
 The pointer lists them:
 `"spots": {"squareDegrees": 2, "url": "spots/{square}.json", "squares": [...], "keys": [...]}`,
-`keys` naming the per-spot keys the squares carry. A run with no frames states its
-reach in `horizonHours`, so freshness never needs a square. A spot page, the dock and
-the forecast server read the one square holding the spot; the browser's own blend reads
+`keys` naming the per-spot keys the squares carry. Beside each square is a pack,
+`packs/<square>.pack`: every spot of the square as a square file of its own, gzipped
+one by one and put end to end, stored as it is and never compressed again. The pointer
+says where each spot is, with `"packs": {"url": "packs/{square}.pack", "squares":
+{"n52w008": {"ids": [...], "sizes": [...]}}}` inside `spots`, the sizes in bytes and in
+the pack's order, so a spot's page asks for its own bytes by range and not for some
+fifty places. A reader that cannot read a pack, or finds none, reads the square, which
+stays published; a host that ignores ranges sends the whole pack and the spot is cut
+from it. A run with no frames states its
+reach in `horizonHours`, so freshness never needs a square. A spot page reads its
+spot's part of the pack; the dock and the forecast server read the one square holding
+the spot; the browser's own blend reads
 the squares in view and the reader's own spots'; the blend job reads them all. Ireland's
 149 riding places fall in ten squares. The blend is published the same way, its places
 under `spotBlend` (see "The blend" above).

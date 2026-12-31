@@ -224,6 +224,7 @@ describe("run directories", () => {
     expect(first.files.map(([path]) => path)).toEqual([
       `weather/${first.base}frames/000.bin`,
       `weather/${first.base}spots/n52w012.json`,
+      `weather/${first.base}packs/n52w012.pack`,
     ]);
     const changed = publishRun(
       whole,

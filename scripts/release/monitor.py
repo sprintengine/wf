@@ -399,6 +399,10 @@ def check_model(http, base, model, now, pool, note=""):
             run_directory = f"{directory}/{check_base(pointer.get('base'))}"
             squares = [f"{directory}/{square_path(pointer, square)}"
                        for square in square_index(pointer)["squares"]]
+            # Runs from before packs name none.
+            packs = pointer["spots"].get("packs", {"squares": {}})
+            squares += [run_directory + packs["url"].replace("{square}", square)
+                        for square in packs["squares"]]
             tiles = [run_directory + path for path in tile_samples(pointer)]
         else:
             if pointer.get("schemaVersion") not in (1, 2):

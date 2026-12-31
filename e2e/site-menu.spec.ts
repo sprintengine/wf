@@ -3,12 +3,13 @@ import {
   layersButton,
   layersSheet,
   menuRow,
+  openChart,
+  openSetting,
+  type Page,
   rowName,
   SITE_ROW_TEXTS,
   SITE_ROWS,
   test,
-  type Page,
-  openSetting,
 } from "./fixtures";
 
 /**
@@ -29,12 +30,11 @@ const SECTIONS = SITE_ROW_TEXTS;
 test("on the map the menu opens by keyboard and Escape closes only the menu", async ({
   page,
 }) => {
-  // A linked spot opens focused, and the map's own global Escape handler
-  // clears the focus. That is the thing the menu must not let through.
-  await page.goto("/?spot=keel");
-  await expect(page.locator(".app-shell.is-focus")).toHaveCount(1, {
-    timeout: 30000,
-  });
+  // The map's own Escape lets go of the point tapped on it. That is the thing
+  // the menu must not let through.
+  await openChart(page);
+  await page.mouse.click(850, 500);
+  await expect(page.locator(".pick-mark")).toHaveCount(1);
 
   await trigger(page).focus();
   await expect(trigger(page)).toHaveAttribute("aria-expanded", "false");
@@ -66,11 +66,11 @@ test("on the map the menu opens by keyboard and Escape closes only the menu", as
   await page.keyboard.press("Escape");
   await expect(panel(page)).toHaveCount(0);
   await expect(trigger(page)).toBeFocused();
-  await expect(page.locator(".app-shell.is-focus")).toHaveCount(1);
+  await expect(page.locator(".pick-mark")).toHaveCount(1);
 
   // A second Escape, with the menu closed, reaches the map as it always did.
   await page.keyboard.press("Escape");
-  await expect(page.locator(".app-shell.is-focus")).toHaveCount(0);
+  await expect(page.locator(".pick-mark")).toHaveCount(0);
 });
 
 /**
@@ -664,7 +664,7 @@ test("Settings, About and the tour open over the map from another page's menu", 
   // under its first card.
   await trigger(page).click();
   await row(page, "Take the tour").click();
-  await expect(page.locator(".tour")).toHaveAttribute("data-step", "lights", {
+  await expect(page.locator(".tour")).toHaveAttribute("data-step", "time", {
     timeout: 30000,
   });
   await expect(page).toHaveURL(/\/\?map$/);

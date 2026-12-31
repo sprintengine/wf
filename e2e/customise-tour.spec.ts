@@ -1,28 +1,21 @@
 import { SAMPLE_CLOCK } from "./columns";
 import {
+  chooseUnits,
   expect,
+  openChart,
   openFromMenu,
-  scrubBar,
-  siteRow,
-  chosenPlace,
-  test,
   type Page,
   settingsPart,
-  chooseUnits,
+  siteRow,
+  SPOTS_KEY,
+  test,
 } from "./fixtures";
 
 /**
  * Settings (src/Settings.tsx) and the tour (src/Tour.tsx): Settings saves
  * to the preferences the stars are rated on, so the lights and the chosen
- * spot's card re-rate as it closes; the tour is offered once, on a first
- * visit, can be skipped, and is never offered again.
- *
- * A browser driven by Playwright is never offered the tour
- * (src/tourOffer.ts), so no other spec meets it; these ask for it by
- * `TOUR_TEST_KEY`.
+ * spot's card re-rate as it closes; the tour plays when the menu asks for it.
  */
-const TOUR_KEY = "wingfoil.tour.v1";
-const TOUR_TEST_KEY = "wingfoil.tour.e2e";
 
 /** An afternoon of the sample run, when the lights are rated. */
 const AFTERNOON = new Date(SAMPLE_CLOCK.getTime() - 7 * 3600000);
@@ -43,8 +36,14 @@ test("Settings holds the rider's settings on one page and saves them, and the li
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.clock.setFixedTime(AFTERNOON);
-  await page.goto("/?spot=brandon");
-  await expect(chosenPlace(page)).toBeVisible({ timeout: 30000 });
+  await page.addInitScript(
+    ([key, ids]) => {
+      if (localStorage.getItem(key) === null)
+        localStorage.setItem(key, JSON.stringify({ starred: ids, visits: {} }));
+    },
+    [SPOTS_KEY, ["brandon", "dollymount", "keel"]] as const,
+  );
+  await page.goto("/");
   await expect(page.locator(".spot-marker.s5").first()).toBeAttached({
     timeout: 30000,
   });
@@ -461,8 +460,7 @@ test("Settings starts from ours over settings stored before 25 October 2026, wit
       }),
     ),
   );
-  await page.goto("/?spot=brandon");
-  await expect(chosenPlace(page)).toBeVisible({ timeout: 30000 });
+  await openChart(page);
   await openFromMenu(page, "Settings");
   const settings = page.getByRole("dialog", { name: "Settings" });
   await settingsPart(page, "About you");
@@ -483,92 +481,23 @@ const card = (page: Page) => page.locator(".tour-card");
 /** The chart's Layers sheet, open (src/LayersSheet.tsx). */
 const layersSheetOpen = (page: Page) =>
   page.locator("dialog.layers-sheet[open]");
-const prompt = (page: Page) => page.getByRole("dialog", { name: "New here?" });
-const mapUp = (page: Page) =>
-  expect(page.locator(".spot-marker").first()).toBeAttached({
-    timeout: 30000,
-  });
 
-test("the tour is offered on a first visit, can be skipped, and is not offered again", async ({
+test("the menu plays the tour to the end, and on to Settings; Escape leaves it", async ({
   page,
 }) => {
-  // A spot chosen and let go on the way, and a reload.
-  test.slow();
-  await page.addInitScript(
-    (key) => localStorage.setItem(key, "1"),
-    TOUR_TEST_KEY,
-  );
-  await page.clock.setFixedTime(AFTERNOON);
-  await page.goto("/?map");
-  await expect(prompt(page)).toBeVisible({ timeout: 30000 });
-  await expect(prompt(page)).toContainText(
-    "Take a 30-second tour of how the site works.",
-  );
-  await prompt(page).getByRole("button", { name: "Take the tour" }).click();
-  await expect(prompt(page)).toHaveCount(0);
-  await expect(card(page)).toContainText("Step 1 of 5");
-  await expect(card(page)).toContainText("Spots on the map");
-  // A ring is round a light.
-  await expect(page.locator(".tour-ring path")).toBeVisible();
-  await card(page).getByRole("button", { name: "Next" }).click();
-  // The time along the chart's foot.
-  await expect(card(page)).toContainText("2 of 5");
-  await card(page).getByRole("button", { name: "Next" }).click();
-  // The loupe: the tour chooses the spot the first card rang, and the
-  // scrub bar names it.
-  await expect(card(page)).toContainText("3 of 5");
-  await expect(chosenPlace(page)).toBeVisible({ timeout: 30000 });
-  await card(page).getByRole("button", { name: "Back" }).click();
-  await expect(card(page)).toContainText("2 of 5");
-  await card(page).getByRole("button", { name: "Skip tour" }).click();
-  await expect(card(page)).toHaveCount(0);
-  // The chart as it was: no spot was open, so none is, and its foot is the
-  // time alone.
-  await expect(chosenPlace(page)).toHaveCount(0);
-  await expect(scrubBar(page)).toBeVisible();
-  expect(
-    await page.evaluate((key) => localStorage.getItem(key), TOUR_KEY),
-  ).toBe("seen");
-
-  await page.reload();
-  await mapUp(page);
-  await page.waitForTimeout(500);
-  await expect(prompt(page)).toHaveCount(0);
-  await expect(card(page)).toHaveCount(0);
-});
-
-test("No thanks is never asked again; Escape leaves the tour; the menu replays it to the end, and on to Settings", async ({
-  page,
-}) => {
-  // Every card, each waiting for its ring.
-  test.slow();
-  await page.addInitScript(
-    (key) => localStorage.setItem(key, "1"),
-    TOUR_TEST_KEY,
-  );
-  await page.clock.setFixedTime(AFTERNOON);
-  await page.goto("/?map");
-  await expect(prompt(page)).toBeVisible({ timeout: 30000 });
-  await prompt(page).getByRole("button", { name: "No thanks" }).click();
-  await expect(prompt(page)).toHaveCount(0);
-  await page.reload();
-  await mapUp(page);
-  await page.waitForTimeout(500);
-  await expect(prompt(page)).toHaveCount(0);
-
+  await openChart(page);
   // From the menu, at any time; Escape leaves it.
   await openFromMenuRow(page, "Take the tour");
-  await expect(card(page)).toContainText("1 of 5");
+  await expect(card(page)).toContainText("1 of 3");
   await page.keyboard.press("Escape");
   await expect(card(page)).toHaveCount(0);
 
-  // Through every card: the lights, the time, the loupe, the Layers button
-  // and the menu.
+  // Through every card: the time, the Layers button and the menu.
   await openFromMenuRow(page, "Take the tour");
-  const steps = ["lights", "time", "loupe", "layers", "menu"];
+  const steps = ["time", "layers", "menu"];
   for (const [i, id] of steps.entries()) {
     await expect(page.locator(".tour")).toHaveAttribute("data-step", id);
-    await expect(card(page)).toContainText(`${i + 1} of 5`);
+    await expect(card(page)).toContainText(`${i + 1} of 3`);
     await expect(page.locator(".tour-ring path")).toBeVisible({
       timeout: 15000,
     });
@@ -587,15 +516,6 @@ test("No thanks is never asked again; Escape leaves the tour; the menu replays i
   await card(page).getByRole("button", { name: "Open Settings" }).click();
   await expect(card(page)).toHaveCount(0);
   await expect(page.getByRole("dialog", { name: "Settings" })).toBeVisible();
-});
-
-test("a browser that says it is automated is never offered the tour", async ({
-  page,
-}) => {
-  await page.goto("/?map");
-  await mapUp(page);
-  await page.waitForTimeout(500);
-  await expect(prompt(page)).toHaveCount(0);
 });
 
 /** A row of the menu that opens no dialog of the menu's own naming. */

@@ -1,9 +1,10 @@
 import type { Page } from "@playwright/test";
 import {
-  chartModelStored,
   allSpotRows,
+  chartHour,
+  chartModelStored,
+  chartTime,
   chooseChartModel,
-  chooseSpot,
   expect,
   fieldsButton,
   layersSheet,
@@ -12,13 +13,15 @@ import {
   openFromMenu,
   openLayers,
   openMenu,
+  openOnGraph,
+  setChartTime,
   setField,
   settingsDialog,
   settingsPart,
   SPOTS_KEY,
-  timeSlider,
-  openOnGraph,
+  stepDays,
 } from "../fixtures";
+import { sampleStrip } from "../columns";
 import { AOIFE, CIAN, STAFF } from "../community/people";
 import { BUYER, NEWCOMER, SELLER } from "../market/fixtures";
 import {
@@ -83,10 +86,10 @@ async function finder({ page, phone }: Rig, on: "list" | "map" = "list") {
     await expect(page.locator(".spot-marker").first()).toBeAttached(SLOW);
 }
 
-/** The full chart, every light placed and Gust in his corner. */
-async function chart({ page }: Rig, path = "/?map") {
-  await page.goto(path);
-  await expect(page.locator(".spot-marker").nth(100)).toBeAttached(SLOW);
+/** The full chart, its time at its foot and Gust in his corner. */
+async function chart({ page }: Rig) {
+  await page.goto("/?map");
+  await expect(chartTime(page)).toBeVisible(SLOW);
   await expect(page.locator(".gust-launcher")).toBeVisible(SLOW);
 }
 
@@ -396,7 +399,9 @@ const CHART: Screen[] = [
     async visit(rig) {
       await chart(rig);
       await rig.snap("now");
-      await rig.sweep(timeSlider(rig.page), "time");
+      await rig.sweep(chartHour(rig.page), "time");
+      await stepDays(rig.page, 1);
+      await rig.snap("next-day");
     },
   },
   {
@@ -412,6 +417,11 @@ const CHART: Screen[] = [
         .getByRole("button", { name: "Zoom out" })
         .scrollIntoViewIfNeeded();
       await snap("sheet-foot");
+      await layersSheet(page)
+        .locator('[data-disclosure="sources"] :is(summary, button)')
+        .first()
+        .click();
+      await snap("sources");
       await page.keyboard.press("Escape");
       for (const field of ["Waves", "Weather", "Tide"] as const) {
         await setField(page, field, true);
@@ -443,23 +453,6 @@ const CHART: Screen[] = [
         await station.evaluate((el: HTMLElement) => el.click());
         await snap("station");
       }
-      await chooseSpot(page, "dollymount");
-      await snap("spot");
-    },
-  },
-  {
-    section: "chart",
-    id: "spot-chosen",
-    title: "A spot chosen on the chart",
-    // A phone opens the spot's own page instead.
-    sizes: ["desktop"],
-    async visit(rig) {
-      const { page, snap } = rig;
-      await chart(rig);
-      await chooseSpot(page, "brandon");
-      await snap("now");
-      await timeSlider(page).fill("12");
-      await snap("later");
     },
   },
   {
@@ -492,18 +485,6 @@ const CHART: Screen[] = [
         await tabs.nth(i).click();
         await snap((await tabs.nth(i).getAttribute("id"))!.split("-").pop()!);
       }
-    },
-  },
-  {
-    section: "chart",
-    id: "sources",
-    title: "Where our data comes from",
-    async visit(rig) {
-      await chart(rig);
-      await rig.page
-        .getByRole("button", { name: "Where our data comes from" })
-        .click();
-      await rig.snap("open");
     },
   },
   {
@@ -579,17 +560,12 @@ const CHART: Screen[] = [
   {
     section: "chart",
     id: "tour",
-    title: "The first visit's offer, and the tour",
+    title: "The tour",
     async visit(rig) {
       const { page, snap } = rig;
-      await page.addInitScript(() =>
-        localStorage.setItem("wingfoil.tour.e2e", "1"),
-      );
-      await page.goto("/?map");
-      const offer = page.getByRole("dialog", { name: "New here?" });
-      await expect(offer).toBeVisible(SLOW);
-      await snap("offer");
-      await offer.getByRole("button", { name: "Take the tour" }).click();
+      await chart(rig);
+      await openMenu(page);
+      await page.getByRole("link", { name: "Take the tour" }).click();
       const card = page.locator(".tour-card");
       for (let step = 1; step < 8; step++) {
         await expect(card).toBeVisible(SLOW);
@@ -674,7 +650,7 @@ const CHART: Screen[] = [
       await snap("loading-a-model");
       await page.clock.setFixedTime(new Date("2030-01-01T12:00:00Z"));
       await page.goto("/?map");
-      await expect(page.locator(".map-model")).toContainText(
+      await expect(page.locator(".frame-status")).toContainText(
         "out of date",
         SLOW,
       );
@@ -696,26 +672,13 @@ const CHART: Screen[] = [
   },
   {
     section: "chart",
-    id: "missing-spot",
-    title: "A link to a spot the chart does not have",
-    // A phone opens the spot's page, which says so itself.
-    sizes: ["desktop"],
-    async visit(rig) {
-      await chart(rig, "/?spot=no-such-place");
-      await expect(rig.page.locator(".frame-status")).toBeVisible(SLOW);
-      await rig.snap("notice");
-    },
-  },
-  {
-    section: "chart",
     id: "handover",
     title: "The chart past the end of its model",
     async visit(rig) {
       const { page, snap } = rig;
       await chartModelStored(page, "harmonie");
       await chart(rig);
-      const slider = timeSlider(page);
-      await slider.fill((await slider.getAttribute("max"))!);
+      await setChartTime(page, sampleStrip.at(-1)!.time);
       await snap("last-hour");
     },
   },

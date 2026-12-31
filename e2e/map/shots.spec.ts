@@ -2,21 +2,17 @@ import {
   chooseChartModel,
   expect,
   layersSheet,
+  openChart,
   openFromMenu,
-  rememberSpot,
-  chosenPlace,
-  SPOTS_KEY,
-  test,
-  timeSlider,
   type Page,
+  test,
 } from "../fixtures";
 
 /**
  * The map's visual baseline: one PNG per state per width, committed.
  *
- * The chart's boxes, lights, dialogs and scrub bar, each state as a reader
- * reaches it — a panel open, a spot chosen, its week drawn — and each the
- * same twice, so
+ * The chart's boxes, dialogs and time, each state as a reader reaches it — a
+ * panel open, a point tapped — and each the same twice, so
  * a change to the map's CSS shows up as a picture of what it changed.
  *
  * What is held still, and how:
@@ -41,11 +37,6 @@ import {
 
 test.use({ reducedMotion: "reduce" });
 
-// Every state but the first visit's is a returning visitor's, with Brandon
-// Bay chosen last. That opens nothing: no spot's card is on the chart until
-// a spot is chosen, so the state about a chosen spot chooses Brandon Bay.
-test.beforeEach(({ page }) => rememberSpot(page, "brandon"));
-
 /** Where a shot lands, relative to the repo root Playwright is run from. */
 const shot = (state: string, width: number) =>
   `e2e/map/__baseline__/${state}-${width}.png`;
@@ -56,8 +47,8 @@ const shot = (state: string, width: number) =>
  * The chart's style is ours, but its coast comes from OpenFreeMap's tiles over
  * the network in every run, and a picture of their tiles is neither ours to
  * commit nor stable across a change of theirs. Hiding the canvas leaves
- * everything the map's own CSS draws: the paper beneath it, the lights, the
- * round buttons, the dialogs and the scrub bar. The map still loads.
+ * everything the map's own CSS draws: the paper beneath it, the
+ * round buttons, the dialogs and the time. The map still loads.
  */
 async function hideBasemap(page: Page) {
   await page.addInitScript(() => {
@@ -78,17 +69,10 @@ async function gustArrived(page: Page) {
   await expect(page.locator(".gust-launcher")).toBeVisible({ timeout: 10000 });
 }
 
-/** The chart, open and drawn: every light placed and rated, nothing loading. */
-async function openMap(page: Page, path = "/?map") {
+/** The chart, open and drawn: its time at its foot, nothing loading. */
+async function openMap(page: Page) {
   await hideBasemap(page);
-  await page.goto(path);
-  await expect(page.locator(".spot-marker")).toHaveCount(149, {
-    timeout: 30000,
-  });
-  await expect(page.locator(".spot-marker.pending")).toHaveCount(0, {
-    timeout: 30000,
-  });
-  await expect(page.locator(".map-loading")).toHaveCount(0);
+  await openChart(page);
   await gustArrived(page);
 }
 
@@ -98,7 +82,7 @@ async function settled(page: Page) {
   await expect
     .poll(async () => {
       const now = await page.evaluate(() =>
-        [".map-panel", ".map-footer", ".spot-marker.sel", ".spot-marker"]
+        [".map-panel", "[data-chart-time]", ".pick-mark"]
           .map((selector) => {
             const el = document.querySelector(selector);
             if (!el) return "-";
@@ -149,19 +133,6 @@ async function shoot(page: Page, state: string, width: number) {
   });
 }
 
-/** The chart's search, a round button until pressed. */
-async function search(page: Page) {
-  const opener = page.locator("[data-spot-search-open]");
-  if (await opener.isVisible()) await opener.click();
-  return page.getByRole("combobox", { name: "Search spots" });
-}
-
-/** Choose a spot by name, as the search does. */
-async function pick(page: Page, words: string) {
-  await (await search(page)).fill(words);
-  await page.locator("[data-spot-option]").first().click();
-}
-
 for (const { width, height } of [
   { width: 1440, height: 1000 },
   { width: 390, height: 844 },
@@ -174,23 +145,6 @@ for (const { width, height } of [
       await shoot(page, "idle", width);
     });
 
-    test("a first visit, with no spot and so no card", async ({ page }) => {
-      await page.addInitScript(
-        (key) => localStorage.removeItem(key),
-        SPOTS_KEY,
-      );
-      await openMap(page);
-      await expect(chosenPlace(page)).toHaveCount(0);
-      await shoot(page, "first-visit", width);
-    });
-
-    test("search open", async ({ page }) => {
-      await openMap(page);
-      await (await search(page)).fill("Dublin");
-      await expect(page.locator("[data-spot-option]").first()).toBeVisible();
-      await shoot(page, "search", width);
-    });
-
     test("layers sheet", async ({ page }) => {
       await openMap(page);
       await openFromMenu(page, "Layers");
@@ -198,41 +152,10 @@ for (const { width, height } of [
       await shoot(page, "layers", width);
     });
 
-    test("spot focused, with no box over it", async ({ page }) => {
-      await openMap(page);
-      await pick(page, "Blast");
-      await expect(page.locator(".map-canvas")).toHaveClass(/is-focus/);
-      await expect(page.getByRole("dialog")).toHaveCount(0);
-      await shoot(page, "spot", width);
-    });
-
-    test("a spot chosen, its card at a later hour", async ({ page }) => {
-      await openMap(page);
-      await pick(page, "Brandon Bay");
-      await expect(chosenPlace(page)).toBeVisible({ timeout: 30000 });
-      await timeSlider(page).fill("12");
-      // The chart as it stands, not the focus ring the slider draws round it.
-      await timeSlider(page).blur();
-      await shoot(page, "card", width);
-    });
-
     test("a point tapped on the map", async ({ page }) => {
       await openMap(page);
       const box = (await page.locator(".maplibregl-canvas").boundingBox())!;
-      const at = await page.evaluate((box) => {
-        for (let y = 300; y < box.height - 360; y += 30)
-          for (let x = 700; x > 120; x -= 30) {
-            // The basemap is hidden here, so what is under the point is the
-            // map's own container, not its canvas.
-            const hit = document.elementFromPoint(box.x + x, box.y + y);
-            if (
-              hit?.closest(".map-canvas") &&
-              !hit.closest(".spot-marker, .maplibregl-marker")
-            )
-              return { x, y };
-          }
-        return { x: 300, y: 300 };
-      }, box);
+      const at = { x: box.width / 2, y: box.height / 2 };
       // The tap needs the canvas under it; it is hidden again for the shot.
       const canvas = page.locator(".maplibregl-canvas");
       await canvas.evaluate(
@@ -242,9 +165,8 @@ for (const { width, height } of [
       await canvas.evaluate(
         (el) => ((el as HTMLElement).style.visibility = ""),
       );
-      // The point marked and named: a place, not a riding spot.
+      // The point marked, with its wind.
       await expect(page.locator(".pick-mark")).toHaveCount(1);
-      await expect(chosenPlace(page)).toHaveCount(0);
       await shoot(page, "point", width);
     });
 
@@ -260,17 +182,6 @@ for (const { width, height } of [
       await openFromMenu(page, "About the map");
       await expect(page.locator(".map-info .mi-keys")).toBeVisible();
       await shoot(page, "key", width);
-    });
-
-    test("the small print", async ({ page }) => {
-      await openMap(page);
-      await page
-        .getByRole("button", { name: "Where our data comes from" })
-        .click();
-      await expect(
-        page.getByRole("dialog", { name: "Where our data comes from" }),
-      ).toBeVisible();
-      await shoot(page, "small-print", width);
     });
 
     test("site menu open", async ({ page }) => {
@@ -296,10 +207,9 @@ for (const { width, height } of [
       await page.clock.setFixedTime(new Date("2030-01-01T12:00:00Z"));
       await hideBasemap(page);
       await page.goto("/?map");
-      await expect(page.locator(".map-model")).toContainText("out of date", {
+      await expect(page.locator(".frame-status")).toContainText("out of date", {
         timeout: 30000,
       });
-      await expect(page.locator(".spot-marker")).toHaveCount(149);
       await gustArrived(page);
       await shoot(page, "stale", width);
     });
@@ -324,8 +234,8 @@ for (const { width, height } of [
 
     test("focus ring", async ({ page }) => {
       await openMap(page);
-      // The first stop for the keys is the skip link, past the buttons and
-      // the lights to the chart's time (src/App.tsx), seen only with the
+      // The first stop for the keys is the skip link, past the buttons
+      // to the chart's time (src/App.tsx), seen only with the
       // focus.
       await page.keyboard.press("Tab");
       await expect(page.locator("[data-skip-link]")).toBeFocused();

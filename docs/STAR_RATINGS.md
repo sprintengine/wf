@@ -363,7 +363,7 @@ places with a facing were compared with the same coastline that day, but for
 the five on lakes it does not cover. Worth checking next: those five, and the
 places left without a facing, listed by `strength` in the file.
 
-The same facing draws the loupe's ride rose on the map: the tack out to sea,
+The same facing draws the loupe's ride rose: the tack out to sea,
 the tack home, the no-go and the drift, on angles shared with the light's
 wedge (`rideRange`). Those angles, with their sources and the dated check of
 19 October 2026, are in [RIDE_ROSE.md](RIDE_ROSE.md).
@@ -418,17 +418,13 @@ so nobody else downloads the identity provider. The app has no sign-in yet, so
 its rating stays on the phone; it reaches the alerts server with the rest of
 the rider when the phone registers.
 
-## In the scrub bar
+## On the map
 
-- The **stars** are one thin row under the chosen spot's week in the chart's
-  scrub bar (`src/ScrubBar.tsx`), each hour in the stars' own shade from one
-  to five, rated from the same hours as the map's lights; the pill over the
-  playhead gives the hour's stars as glyphs in the same shade. Every reason a
-  star came off, the wing and the session are on the spot page, a link away.
-- The map's lights read the same stars for the selected hour
-  (`src/ratings.ts`), and so do the rows that list places (the search, Your
-  spots, the note beside the selected light): each gives the place's stars and
-  wind at that hour.
+The Spot finder's map reads the same stars for the selected hour
+(`src/ratings.ts`), and so do the rows that list places (the search, the
+finder's cards): each gives the place's stars and wind at that hour. Every
+reason a star came off, the wing and the session are on the spot page. The full
+chart has no spots, and so no stars.
 
 Days are not rated. A day's heading is its name and date: a "best today" or a
 day's stars would sell a day on its one good hour, and a rider reads the hours

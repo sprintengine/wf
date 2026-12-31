@@ -15,8 +15,8 @@
  *   the settings and the rider (force5/src/prefs.ts), starred and recent spots
  *   (shared/web/favourites.ts), the place "Use my location" found
  *   (src/finder/location.ts), the map's last view and layers (src/lastView.ts,
- *   src/App.tsx), the tour (src/tourOffer.ts) and what an @ in a comment
- *   offers (shared/web/mentionList.ts). None of it is sent.
+ *   src/App.tsx) and what an @ in a comment offers
+ *   (shared/web/mentionList.ts). None of it is sent.
  * - Requests: the site and its forecast files on Cloudflare, the map's tiles
  *   and lettering from OpenFreeMap (force5/src/chartStyle.ts). Fonts and
  *   logos are the site's own.
@@ -143,7 +143,6 @@ export function PrivacyPage() {
               comment, your own activities among it, until you sign out;
             </li>
           )}
-          <li>whether you have already seen the tour of the site.</li>
         </List>
         <P>
           To remove all of it, clear this site's data in your browser's
@@ -453,7 +452,8 @@ function Accounts() {
             you publish it, every signed-in member can see it on your profile
             with your nickname, and it counts on the leaderboards. If you show
             it on the map, anyone can see it there for 24 hours, signed in or
-            not. You can undo either at any time.
+            not, and a link to it shows its route and your nickname. You can
+            undo either at any time, but a chat may keep what a link showed.
           </P>
           <P>
             Before others can see an activity, we check that its route is on the

@@ -43,6 +43,12 @@ export { Force5, type Force5Props } from "./Force5";
 export { Heading, headingStyles, type HeadingProps } from "./Heading";
 export { Figure, type FigureProps } from "./Figure";
 export { InfoButton, type InfoButtonProps } from "./InfoButton";
+export {
+  LevelMark,
+  levels,
+  type Level,
+  type LevelMarkProps,
+} from "./LevelMark";
 export { Link, type LinkProps } from "./Link";
 export {
   Notice,

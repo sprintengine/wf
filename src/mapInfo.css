@@ -200,53 +200,7 @@
   color: var(--color-ink-muted);
 }
 
-/* A figure, with its legend beside it. */
-.mi-beside {
-  display: grid;
-  grid-template-columns: 120px minmax(0, 1fr);
-  gap: 18px;
-  align-items: center;
-}
-.mi-legend {
-  display: grid;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: var(--text-body);
-}
-.mi-legend li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.mi-legend i {
-  flex: none;
-  width: 22px;
-  height: 14px;
-  border: 1px solid var(--color-line-strong);
-  border-radius: 3px;
-}
-.mi-sw-nogo {
-  background: var(--color-ground) var(--mi-hatch);
-}
-.mi-sw-out {
-  background: var(--color-ground);
-}
-.mi-sw-home {
-  border-style: dashed !important;
-}
-.map-info .mi-sw-slow {
-  height: 0;
-  border-width: 0 0 2px;
-  border-style: dotted;
-  border-color: var(--color-ink-muted);
-}
-.map-info .mi-sw-off {
-  height: 4px;
-  border-color: var(--color-pen);
-  background: var(--color-pen);
-}
+/* The night's hatching. */
 .map-info {
   --mi-hatch: repeating-linear-gradient(
     135deg,
@@ -431,11 +385,6 @@
   margin: 8px 0 0;
 }
 
-/* The key's lights and the loupe's rose, drawn bigger than on the chart. */
-.mi-main .k-light,
-.mi-main .k-rose {
-  overflow: visible;
-}
 .mi-main .tints {
   display: flex;
   border: 1px solid color-mix(in srgb, var(--color-depth) 60%, transparent);
@@ -458,36 +407,6 @@
 }
 
 /* ---- the keys each part draws, moved here from src/map.css ---- */
-
-/* The loupe's rose. */
-.k-rose-rim {
-  fill: none;
-  stroke: var(--color-ink);
-  stroke-width: 1.4;
-}
-.k-rose-nogo {
-  fill: var(--color-ink);
-  fill-opacity: 0.18;
-  stroke: var(--color-ink);
-  stroke-width: 0.6;
-  stroke-dasharray: 1.5 1.5;
-}
-.k-rose-out {
-  fill: var(--color-ground);
-  stroke: var(--color-ink);
-  stroke-width: 1;
-}
-.k-rose-off {
-  fill: none;
-  stroke: var(--color-pen);
-  stroke-width: 2;
-  stroke-linecap: round;
-}
-.k-rose-needle {
-  stroke: var(--color-ink);
-  stroke-width: 0.8;
-  stroke-linejoin: round;
-}
 
 /* The Currents layer's key: its arrows as the chart draws them. */
 .map-info .cur-key {

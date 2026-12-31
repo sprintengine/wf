@@ -681,7 +681,7 @@ function ForecastPart({
   return (
     <>
       <SettingRows>
-        {/* Everywhere the forecast's hours are drawn: the chart's scrub bar,
+        {/* Everywhere the forecast's hours are drawn: the chart's time,
             the spot page's graph and the spot finder's days
             (shared/web/afterDark.ts). */}
         <SettingRow name="Hours" data-setting="hours">

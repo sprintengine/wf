@@ -4,5 +4,6 @@ const PICTURES = "/share/";
 export const spotPicture = (id: string, day?: string | null) =>
   `${PICTURES}spot/${encodeURIComponent(id)}.png${day ? `?day=${day}` : ""}`;
 export const eventPicture = (id: string) => `${PICTURES}event/${id}.png`;
+export const activityPicture = (id: string) => `${PICTURES}activity/${id}.png`;
 export const lostFoundPicture = (id: string) =>
   `${PICTURES}lost-found/${id}.png`;

@@ -94,7 +94,13 @@ export function SessionDialog({
                 Delete
               </Button>
               {own && lines && (
-                <SessionPictureButton session={session} lines={() => lines} />
+                <SessionPictureButton
+                  session={session}
+                  lines={() => lines}
+                  href={
+                    session.until ? sharedSessionHref(session.id) : undefined
+                  }
+                />
               )}
             </>
           ) : (

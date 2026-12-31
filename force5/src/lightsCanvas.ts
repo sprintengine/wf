@@ -6,16 +6,13 @@
  * chart together: each frame the browser worked out every light's style
  * again and moved its layer. So for the length of a move the buttons step
  * aside and this canvas draws them instead, from pictures of each made from
- * the buttons' own computed styles as a move begins (and kept for the next):
- * the ring with its figure and
- * strike, the wind's arrow (turned as it is drawn), and the name with its
- * halo. A frame is then one picture or three per light, placed. A light the
- * rider is pointing at, has open or has the keys on stays a button.
+ * the buttons' own computed styles as a move begins (and kept for the next).
+ * A frame is then one picture per light, placed. A light the rider is
+ * pointing at, has open or has the keys on stays a button.
  *
- * On the plain map a light is a pill or a bead (./lights.ts): a pill's
- * picture is its box, its notch, its arrow, its sky and its figures, a bead's
- * its dot and halo, from their own computed styles, in place of the ring and
- * the arrow beside it. A pill moved off its spot is drawn off it as much.
+ * A light is a pill or a bead (./lights.ts): a pill's picture is its box, its
+ * notch, its arrow, its sky and its figures, a bead's its dot and halo. A pill
+ * moved off its spot is drawn off it as much.
  *
  * The pictures are drawn to the device's pixels, on the same pixel grid as
  * the buttons at rest, so where the camera starts and ends they are the
@@ -24,7 +21,7 @@
 import { PILL_ARROW } from "./pillContent";
 
 /** A picture, and where it stands from the light's centre, in CSS pixels. */
-interface Sprite {
+export interface Sprite {
   /** A bitmap, not a canvas: drawn from, a small canvas is sent to the GPU again each time. */
   canvas: ImageBitmap;
   x: number;
@@ -32,27 +29,6 @@ interface Sprite {
   w: number;
   h: number;
 }
-
-/** One light as the canvas draws it. */
-export interface Look {
-  ring: Sprite;
-  arrow: Sprite | null;
-  label: Sprite | null;
-}
-
-/** The wind's arrow (lights.ts LIGHT_SVG), in the light's own units. */
-const ARROW = "M0 -9.6V-20.5M-3.4 -16.6L0 -21L3.4 -16.6";
-const ARROW_POINTS = [
-  [0, -9.6],
-  [0, -20.5],
-  [-3.4, -16.6],
-  [0, -21],
-  [3.4, -16.6],
-];
-const RING_R = 7.6;
-const STRIKE = 5.6;
-/** The figure's baseline, in the light's own units (lights.ts LIGHT_SVG). */
-const FIGURE_Y = 3.4;
 
 const px = (v: string) => parseFloat(v) || 0;
 
@@ -155,7 +131,6 @@ function text(
   g.fillText(words, x, y);
 }
 
-const ringCache = new Map<string, Sprite>();
 const pillCache = new Map<string, Sprite>();
 const beadCache = new Map<string, Sprite>();
 
@@ -412,153 +387,21 @@ function beadSprite(
   return sprite_;
 }
 
-/** A light's name and its line beside it, from its centre `at`. */
-function labelSprite(
-  lab: HTMLElement,
-  at: { x: number; y: number },
-  dpr: number,
-): Sprite {
-  const parts = [...lab.children].filter(
-    (p) => getComputedStyle(p).display !== "none",
-  );
-  const boxes = parts.map((p) => p.getBoundingClientRect());
-  const pad = 14;
-  const left = Math.min(...boxes.map((b) => b.left)) - pad;
-  const top = Math.min(...boxes.map((b) => b.top)) - pad;
-  const right = Math.max(...boxes.map((b) => b.right)) + pad;
-  const bottom = Math.max(...boxes.map((b) => b.bottom)) + pad;
-  return sprite(right - left, bottom - top, at.x - left, at.y - top, dpr, (g) =>
-    parts.forEach((p, i) => text(g, p, boxes[i], at, dpr)),
-  );
-}
-const arrowCache = new Map<string, Sprite>();
-
-/**
- * A picture of the light `el` as it is styled now, from its centre `at`.
- * `withLabel` false leaves its name out (a light far off the view).
- */
+/** A picture of the light `el` as it is styled now, from its centre `at`: its pill, or its bead. */
 export function lookOf(
   el: HTMLElement,
   at: { x: number; y: number },
   dpr: number,
-  withLabel: boolean,
-): Look {
-  const lab = el.querySelector(".lt-lab") as HTMLElement | null;
-  const label =
-    withLabel && lab && getComputedStyle(lab).display !== "none"
-      ? labelSprite(lab, at, dpr)
-      : null;
-  const pill = el.querySelector<HTMLElement>(":scope > .lt-pill");
-  const pillCs = pill ? getComputedStyle(pill) : null;
-  if (pill && pillCs!.display !== "none" && pillCs!.visibility !== "hidden")
-    return { ring: pillSprite(pill, at, dpr), arrow: null, label };
-  const bead = el.querySelector<HTMLElement>(":scope > .lt-bead-dot");
-  if (bead && getComputedStyle(bead).display !== "none")
-    return { ring: beadSprite(bead, at, dpr), arrow: null, label: null };
-  const svg = el.querySelector(":scope > svg") as SVGElement;
-  const matrix = getComputedStyle(svg).transform;
-  const scale =
-    matrix && matrix !== "none"
-      ? Math.hypot(
-          ...(matrix
-            .match(/-?[\d.e]+/g)!
-            .slice(0, 2)
-            .map(Number) as [number, number]),
-        )
-      : 1;
-  const ringEl = svg.querySelector(".lt-ring")!;
-  const strikeEl = svg.querySelector(".lt-strike")!;
-  const figureEl = svg.querySelector(".lt-n")!;
-  const ringCs = getComputedStyle(ringEl);
-  const strikeCs = getComputedStyle(strikeEl);
-  const figureCs = getComputedStyle(figureEl);
-  const figure =
-    figureCs.display === "none" ? "" : (figureEl.textContent ?? "");
-  const strike = strikeCs.display !== "none";
-  const ringKey = [
-    scale,
-    dpr,
-    ringCs.fill,
-    ringCs.stroke,
-    ringCs.strokeWidth,
-    ringCs.strokeDasharray,
-    strike ? `${strikeCs.stroke}|${strikeCs.strokeWidth}` : "",
-    figure,
-    figure ? `${figureCs.fill}|${fontOf(figureCs)}` : "",
-  ].join("|");
-  let ring = ringCache.get(ringKey);
-  if (!ring) {
-    const r = (RING_R + px(ringCs.strokeWidth)) * scale + 1;
-    ring = sprite(2 * r, 2 * r, r, r, dpr, (g) => {
-      g.scale(scale, scale);
-      g.beginPath();
-      g.arc(0, 0, RING_R, 0, 2 * Math.PI);
-      if (ringCs.fill !== "none") {
-        g.fillStyle = ringCs.fill;
-        g.fill();
-      }
-      if (ringCs.stroke !== "none") {
-        strokeAs(g, ringCs);
-        g.stroke();
-      }
-      if (strike) {
-        strokeAs(g, strikeCs);
-        g.beginPath();
-        g.moveTo(-STRIKE, STRIKE);
-        g.lineTo(STRIKE, -STRIKE);
-        g.stroke();
-      }
-      if (figure) {
-        g.font = fontOf(figureCs);
-        g.textAlign = "center";
-        g.textBaseline = "alphabetic";
-        g.fillStyle = figureCs.fill;
-        g.fillText(figure, 0, FIGURE_Y);
-      }
-    });
-    ringCache.set(ringKey, ring);
-  }
-
-  // The arrow drawn turned, a picture for each heading: turned as it is
-  // placed instead, its picture was resampled and its strokes softened.
-  let arrow: Sprite | null = null;
-  const wind = svg.querySelector(".lt-wind") as SVGGElement;
-  if (getComputedStyle(wind).display !== "none") {
-    const pathCs = getComputedStyle(wind.querySelector(".lt-arrow")!);
-    const deg = Number(
-      /rotate\((-?[\d.]+)/.exec(wind.getAttribute("transform") ?? "")?.[1] ?? 0,
-    );
-    const key = [scale, dpr, pathCs.stroke, pathCs.strokeWidth, deg].join("|");
-    arrow = arrowCache.get(key) ?? null;
-    if (!arrow) {
-      const a = (deg * Math.PI) / 180;
-      const turned = ARROW_POINTS.map(([x, y]) => [
-        (x * Math.cos(a) - y * Math.sin(a)) * scale,
-        (x * Math.sin(a) + y * Math.cos(a)) * scale,
-      ]);
-      const pad = (px(pathCs.strokeWidth) / 2 + 1) * scale;
-      const xs = turned.map((p) => p[0]);
-      const ys = turned.map((p) => p[1]);
-      const left = Math.min(...xs) - pad;
-      const top = Math.min(...ys) - pad;
-      arrow = sprite(
-        Math.max(...xs) + pad - left,
-        Math.max(...ys) + pad - top,
-        -left,
-        -top,
+): Sprite {
+  const pill = el.querySelector<HTMLElement>(":scope > .lt-pill")!;
+  const { display, visibility } = getComputedStyle(pill);
+  return display !== "none" && visibility !== "hidden"
+    ? pillSprite(pill, at, dpr)
+    : beadSprite(
+        el.querySelector<HTMLElement>(":scope > .lt-bead-dot")!,
+        at,
         dpr,
-        (g) => {
-          g.scale(scale, scale);
-          g.rotate(a);
-          strokeAs(g, pathCs);
-          g.stroke(new Path2D(ARROW));
-        },
       );
-      arrowCache.set(key, arrow);
-    }
-  }
-
-  return { ring, arrow, label };
 }
 
 /** One light's place in a frame: where it stood at rest, and its picture. */
@@ -568,7 +411,7 @@ export interface Drawn {
   /** How far its picture stands off that place, whatever the zoom: a pill moved clear. */
   dx?: number;
   dy?: number;
-  look: Look;
+  look: Sprite;
 }
 
 /** Every light at the frame's scale `k` and shift `tx`, `ty`, on `canvas`. */
@@ -585,14 +428,11 @@ export function drawLights(
   g.clearRect(0, 0, canvas.width, canvas.height);
   const w = canvas.width / dpr;
   const h = canvas.height / dpr;
-  const place = (s: Sprite) => g.drawImage(s.canvas, s.x, s.y, s.w, s.h);
   for (const { x, y, dx = 0, dy = 0, look } of lights) {
     const X = k * x + tx + dx;
     const Y = k * y + ty + dy;
     if (X < -300 || Y < -60 || X > w + 300 || Y > h + 60) continue;
     g.setTransform(dpr, 0, 0, dpr, X * dpr, Y * dpr);
-    if (look.arrow) place(look.arrow);
-    place(look.ring);
-    if (look.label) place(look.label);
+    g.drawImage(look.canvas, look.x, look.y, look.w, look.h);
   }
 }

@@ -1,15 +1,4 @@
-import {
-  backToIreland,
-  chooseSpot,
-  expect,
-  chosenPlace,
-  test,
-  type Page,
-} from "./fixtures";
-
-// The map as a rider has it once they choose a spot: every light rated on the
-// whole of Ireland, then Brandon Bay chosen, its card beside its ring
-// (nothing chooses a spot as the page loads).
+import { chartHour, chartTime, expect, type Page, test } from "./fixtures";
 
 /**
  * Performance budgets: what each page downloads, how often, and whether it
@@ -55,15 +44,10 @@ const scriptBytes = (responses: ReturnType<typeof record>) =>
     ).values(),
   ].reduce((sum, bytes) => sum + bytes, 0);
 
+/** The full chart, its time at its foot and nothing loading. */
 async function mapReady(page: Page) {
-  await expect(page.locator(".spot-marker")).toHaveCount(149, {
-    timeout: 30000,
-  });
-  await expect(page.locator(".spot-marker.pending")).toHaveCount(0, {
-    timeout: 30000,
-  });
-  // The light tapped, and its card drawn from its hours.
-  await chooseSpot(page, "brandon");
+  await expect(chartTime(page)).toBeVisible({ timeout: 30000 });
+  await expect(page.locator(".map-loading")).toHaveCount(0, { timeout: 30000 });
 }
 
 // The stars page reads the forecast itself (spot/web), so only the others
@@ -242,8 +226,7 @@ test("the home page holds all 149 lights beside the list and stays quick", async
 test("stepping through the forecast answers within an interaction budget", async ({
   page,
 }) => {
-  // Out to the whole of Ireland a step at a time by the keys first
-  // (backToIreland), each step drawn in software on a runner.
+  // Each step drawn in software on a runner.
   test.slow();
   await page.addInitScript(() => {
     const worst = ((window as unknown as { __events: number[] }).__events = []);
@@ -260,15 +243,9 @@ test("stepping through the forecast answers within an interaction budget", async
   });
   await page.goto("/?map");
   await mapReady(page);
-  // Over the whole chart, as this budget was set: the tap that chose the
-  // spot flew the chart in to the spot, and a step there redraws its
-  // closer, denser tiles, which a headless browser copies back out of WebGL
-  // frame by frame (its compositor is software).
-  await backToIreland(page);
   await page.waitForTimeout(1000);
-  const slider = page.getByRole("slider", { name: "Forecast time" });
-  await slider.focus();
-  // The steps' own: not the tap and the zoom that set the chart up.
+  await chartHour(page).focus();
+  // The steps' own: not the page's opening.
   await page.evaluate(
     () => ((window as unknown as { __events: number[] }).__events.length = 0),
   );
@@ -284,39 +261,4 @@ test("stepping through the forecast answers within an interaction budget", async
   // Generous, for a software-rendered map in a headless browser: the field
   // threshold for a good interaction is 200 ms on a real one.
   expect(Math.max(...durations)).toBeLessThan(500);
-});
-
-test("a light pressed is marked at once, and its card waits for that to be painted", async ({
-  page,
-}) => {
-  await page.goto("/?map");
-  await expect(page.locator(".spot-marker")).toHaveCount(149, {
-    timeout: 30000,
-  });
-  await expect(page.locator(".spot-marker.pending")).toHaveCount(0, {
-    timeout: 30000,
-  });
-  // Read in the task after the tap's: the light already drawn as the open
-  // spot's, and nothing of the spot's forecast or the flight yet. Drawn in the tap's
-  // own task, they held its answer back by 300 to 600 ms (#250).
-  const straight = await page.evaluate(async () => {
-    const light = document.querySelector<HTMLElement>(
-      '.spot-marker[data-spot-id="dollymount"]',
-    )!;
-    light.click();
-    await new Promise((done) => setTimeout(done));
-    return {
-      marked: light.classList.contains("sel"),
-      named: !!document.querySelector(".scrub [data-scrub-place]"),
-      address: location.search,
-    };
-  });
-  expect(straight).toEqual({ marked: true, named: false, address: "?map" });
-  await expect(chosenPlace(page)).toContainText("Dollymount", {
-    timeout: 30000,
-  });
-  await expect(page).toHaveURL(/\?spot=dollymount$/);
-  await expect(
-    page.locator('.spot-marker[data-spot-id="dollymount"]'),
-  ).toHaveClass(/\bsel\b/);
 });

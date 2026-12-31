@@ -14,6 +14,7 @@ import {
   INFO_PAGES,
   infoPageOf,
   isEventPath,
+  isSharedSessionPath,
   pointFromId,
   pointId,
   pointName,
@@ -98,7 +99,9 @@ export const isStubPath = (pathname: string) =>
  * of them, and kept out of search, since each is gone in a while.
  */
 export const isSharedPath = (pathname: string) =>
-  isEventPath(pathname) || reportIdFromPath(pathname) !== null;
+  isEventPath(pathname) ||
+  isSharedSessionPath(pathname) ||
+  reportIdFromPath(pathname) !== null;
 
 /**
  * Whether `pathname` is the page of a riding place `spots` does not hold:

@@ -13,7 +13,7 @@ import { Button } from "../../ui/Button";
 import { Pressable } from "../../ui/Pressable";
 import { Row, Rows } from "../../ui/Rows";
 import { StarGlyphs } from "../../ui/StarGlyphs";
-import { AI_HREF } from "../../force5/src/siteNav";
+import { AI_HREF, spotHref } from "../../force5/src/siteNav";
 import { loadPrefs, parseRider, saveRider } from "../../force5/src/prefs";
 import {
   COMPANION_NAME,
@@ -53,9 +53,9 @@ export interface CompanionProps {
 
 const narrow = () => window.matchMedia("(max-width: 45rem)").matches;
 
-function openMapAt(action: MapAction) {
+function openSpot(action: MapAction) {
   if (action.type === "select_spot")
-    window.location.assign(`/?spot=${encodeURIComponent(action.id)}`);
+    window.location.assign(spotHref(action.id));
 }
 
 /**
@@ -72,7 +72,7 @@ function saveToPrefs(rider: RiderContext) {
  */
 export function Companion({
   context,
-  onAction = openMapAt,
+  onAction = openSpot,
   onRiderSaved = saveToPrefs,
   launcherBottom,
   panelBottom,

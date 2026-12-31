@@ -100,6 +100,19 @@ test("a rider puts a session on the map, everyone sees it, and its rider takes i
   await expect(
     shared(page).getByRole("button", { name: "Take it off the map" }),
   ).toHaveCount(0);
+  // The link is theirs to send on, and a chat shows the ride.
+  await shared(page)
+    .getByRole("button", { name: "Share aoife’s activity" })
+    .click();
+  const preview = page.locator("[data-share-picture]");
+  await expect
+    .poll(() => preview.evaluate((el: HTMLImageElement) => el.naturalWidth))
+    .toBe(1200);
+  await page.keyboard.press("Escape");
+  await expect(preview).toHaveCount(0);
+  const told = await (await page.request.get(href!)).text();
+  expect(told).toContain("<title>aoife’s activity at Dollymount</title>");
+  expect(told).toContain(`/share${href}.png`);
 
   // Its rider's circle is at the spot, one press from its page, on a map that
   // opens round where the full chart was last looked at.
@@ -174,13 +187,43 @@ test("a published session is on the leaderboards and the rider's page, until it 
     SLOW,
   );
 
-  // Its picture to post, over the session it is of.
-  await ride.click();
-  await rider.getByRole("button", { name: "Share your activity" }).click();
+  // Its picture to post, over the session it is of: with no link, which
+  // nobody else could open.
   const picture = rider.locator("[data-session-picture]");
-  await expect(picture).toHaveAttribute("src", /^blob:/, SLOW);
+  const copy = rider.getByRole("button", { name: "Copy link" });
+  const sharing = async () => {
+    await rider.getByRole("button", { name: "Share your activity" }).click();
+    await expect(picture).toHaveAttribute("src", /^blob:/, SLOW);
+  };
+  await ride.click();
+  await sharing();
+  await expect(copy).toHaveCount(0);
   await rider.keyboard.press("Escape");
   await expect(picture).toHaveCount(0);
+
+  // On the map it has one, and off it again the link shows nothing of it.
+  const onMap = rider.getByRole("switch", { name: /^Show on the map/ });
+  await onMap.click();
+  const its = rider.getByRole("link", { name: "Its page" });
+  const href = (await its.getAttribute("href"))!;
+  // On a phone too, where the sheet it is in stands on another's buttons.
+  const wide = rider.viewportSize()!;
+  await rider.setViewportSize({ width: 390, height: 844 });
+  await sharing();
+  await expect(copy).toBeInViewport({ ratio: 1 });
+  await expect(picture).toBeInViewport({ ratio: 1 });
+  await rider.keyboard.press("Escape");
+  await expect(picture).toHaveCount(0);
+  await rider.setViewportSize(wide);
+  const told = async () => (await page.request.get(href)).text();
+  const drawn = async () =>
+    (await page.request.get(`/share${href}.png`)).status();
+  expect(await told()).toContain("orla");
+  expect(await drawn()).toBe(200);
+  await onMap.click();
+  await expect(its).toHaveCount(0);
+  expect(await told()).not.toContain("orla");
+  expect(await drawn()).toBe(404);
   const publish = rider.getByRole("switch", { name: /^Publish/ });
   await publish.click();
   await expect(publish).toBeChecked();

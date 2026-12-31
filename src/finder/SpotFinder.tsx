@@ -70,7 +70,7 @@ import type { Units, WaveUnits } from "../../force5/src/units";
 import type { Spot } from "../../force5/src/weather";
 import { STARS_CHOICES, choiceName, choiceNote } from "../../force5/src/lead";
 import { ChoiceName } from "../../shared/web/ModelName";
-import { isChartAddress } from "../../force5/src/siteNav";
+import { asksChart } from "../../force5/src/siteNav";
 import { Heart, SlidersHorizontal } from "lucide-react";
 import { Button } from "../../ui/Button";
 import { Dialog } from "../../ui/Dialog";
@@ -333,7 +333,7 @@ export default function SpotFinder(props: FinderProps) {
   useEffect(() => {
     if (!onScreen || !named) return;
     const url = window.location;
-    if (url.pathname !== "/" || isChartAddress(url)) return;
+    if (url.pathname !== "/" || asksChart(url)) return;
     if (scopeInAddress(url.search) === scope) return;
     window.history.replaceState(
       window.history.state,

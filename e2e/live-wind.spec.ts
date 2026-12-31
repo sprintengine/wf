@@ -3,11 +3,11 @@ import {
   expect,
   layersButton,
   layerTile,
+  openChart,
   openFromMenu,
+  type Page,
   SPOTS_KEY,
   test,
-  type Page,
-  openCounty,
 } from "./fixtures";
 import { SAMPLE_WEATHER } from "./sample";
 
@@ -42,7 +42,6 @@ const star = (page: Page, ids: string[]) =>
   );
 
 const cards = (page: Page) => page.locator("[data-spot-card]");
-const lights = (page: Page) => page.locator(".spot-marker");
 /** The cards in view, as pills; the rest are beads. */
 const pills = (page: Page) => page.locator(".spot-marker.lt-pilled");
 const readings = (page: Page) => page.locator(".obs");
@@ -175,8 +174,6 @@ test("on the full chart a reading's card says whose, what and when", async ({
   );
   await page.goto("/?map");
   await expect(readings(page)).toHaveCount(STATIONS, { timeout: 30000 });
-  // From far out a county's label has the station's place.
-  await openCounty(page, "Galway");
   const mace = OBS.stations.ME_03963.latest;
   const pill = reading(page, "ME_03963");
   // Under the pointer: the card, beside the pill.
@@ -239,13 +236,9 @@ test("on the full chart the Measured wind layer is a switch under Wind, off unti
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/?map");
-  await expect(lights(page)).toHaveCount(149, { timeout: 30000 });
+  await openChart(page);
   await page.waitForTimeout(1000);
   await expect(readings(page)).toHaveCount(0);
-  // The rings, not the pills, on the chart.
-  await expect(page.locator(".map-canvas.is-plain")).toHaveCount(0);
-  await expect(lights(page).first().locator(".lt-pill")).toBeHidden();
   await layersButton(page).click();
   const live = layerTile(page, "Measured wind");
   await expect(live).toHaveAttribute("aria-checked", "false");

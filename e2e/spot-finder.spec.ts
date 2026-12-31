@@ -1064,12 +1064,12 @@ test.describe("on a desktop", () => {
     const row = siteRow(page, "Spot finder");
     await expect(row).toHaveAttribute("href", "/");
     await page.evaluate(() => ((window as { stayed?: boolean }).stayed = true));
-    // Second in the navigation, under the chart and over Settings.
+    // First in the navigation, over the chart, with Settings last.
     const chart = (await siteRow(page, "Chart").boundingBox())!;
     const settings = (await siteRow(page, "Settings").boundingBox())!;
     const box = (await row.boundingBox())!;
-    expect(chart.y).toBeLessThan(box.y);
-    expect(box.y).toBeLessThan(settings.y);
+    expect(box.y).toBeLessThan(chart.y);
+    expect(chart.y).toBeLessThan(settings.y);
     await row.click();
     await expect(page).toHaveURL(/\/$/);
     await expect(finder(page)).toBeVisible();
@@ -1286,7 +1286,7 @@ test.describe("on a phone", () => {
     hasTouch: true,
   });
 
-  test("the list's top bar keeps the wordmark, the search, Map and the menu in one row", async ({
+  test("the list's top bar keeps the wordmark, Map, the search and the menu in one row", async ({
     page,
   }) => {
     await star(page, ["brandon"]);
@@ -1302,9 +1302,9 @@ test.describe("on a phone", () => {
     ];
     // In one row, in that order, all on the screen; light or dark is in the
     // menu on a phone.
-    expect(find.x).toBeGreaterThanOrEqual(name.x + name.width);
-    expect(views.x).toBeGreaterThanOrEqual(find.x + find.width);
-    expect(menu.x).toBeGreaterThanOrEqual(views.x + views.width);
+    expect(views.x).toBeGreaterThanOrEqual(name.x + name.width);
+    expect(find.x).toBeGreaterThanOrEqual(views.x + views.width);
+    expect(menu.x).toBeGreaterThanOrEqual(find.x + find.width);
     expect(menu.x + menu.width).toBeLessThanOrEqual(390);
     await expect(bar.locator("[data-theme-button]")).toBeHidden();
     // The search opens over the bar, the width of the screen.

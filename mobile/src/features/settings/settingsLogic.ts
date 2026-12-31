@@ -204,10 +204,7 @@ export const codexLines = codexConfig;
 export const geminiLines = geminiConfig;
 export const EXAMPLE_QUESTIONS: readonly string[] = EXAMPLE_PROMPTS;
 
-/* ------------------------------------------------------------------ links */
-
-export const SOURCE_CODE_URL = "https://github.com/sprintengine/wf";
-export const LICENCE_URL = "https://www.gnu.org/licenses/agpl-3.0.html";
+/* ---------------------------------------------------------------- credits */
 
 /** Where the data comes from, as the site credits it (README.md, "Licence"). */
 export const CREDITS: readonly { what: string; who: string }[] = [

@@ -49,5 +49,7 @@ control comes from `ui/`.
 
 ## Licence
 
-By contributing you agree that your contribution is licensed under the
-[AGPL-3.0](LICENSE), like the rest of the code.
+The code is not open source ([LICENSE](LICENSE)). By contributing you confirm
+that the work is yours to give, and you give the owner of wingfoil.ie a
+permanent, worldwide, free right to use, change, publish and license it, as
+part of the site or otherwise. You keep the copyright in what you wrote.

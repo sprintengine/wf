@@ -1,7 +1,7 @@
 /**
  * The More tab, as a native grouped list set the broadsheet way: who the
  * stars are for, how the forecast is shown, how it is made, and the house's
- * own pages, with the source the AGPL asks to be offered.
+ * own pages.
  */
 import { router } from "expo-router";
 import { ScrollView, StyleSheet } from "react-native";
@@ -13,7 +13,7 @@ import { usePrefs } from "../../data/prefs";
 import { colors, fonts, space } from "../../theme/tokens";
 import { DOCK_ROWS, dockRowOn } from "../dock/dockLogic";
 import { openLink } from "./SettingsPage";
-import { SOURCE_CODE_URL, modelValue, riderSummary } from "./settingsLogic";
+import { modelValue, riderSummary } from "./settingsLogic";
 
 const go = (path: string) => () => router.push(path as never);
 
@@ -53,12 +53,6 @@ export function MoreScreen() {
         <ListRow label="About and updates" onPress={go("/settings/about")} />
         <ListRow label="wingfoil.ie" detail="The chart on the web" external onPress={() => openLink("https://wingfoil.ie/")} />
         <ListRow label="Privacy" external onPress={() => openLink("https://wingfoil.ie/privacy")} />
-        <ListRow
-          label="Source code"
-          detail="Free software under the GNU AGPL v3"
-          external
-          onPress={() => openLink(SOURCE_CODE_URL)}
-        />
       </ListSection>
 
       <T variant="caption" color="muted" style={styles.small}>

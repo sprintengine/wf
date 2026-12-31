@@ -21,11 +21,9 @@ import { usePrefs } from "../../data/prefs";
 import { colors, fonts, hitTarget, space } from "../../theme/tokens";
 import { DOCK_ROWS, dockRowOn } from "../dock/dockLogic";
 import { CustomiseLink, WeightField, WingChips, useRider } from "./RiderFields";
-import { SettingsPage, openLink } from "./SettingsPage";
+import { SettingsPage } from "./SettingsPage";
 import {
   CREDITS,
-  LICENCE_URL,
-  SOURCE_CODE_URL,
   modelRows,
   modelStarsLine,
   runText,
@@ -207,10 +205,6 @@ export function SourcesScreen() {
           ))}
         </ListSection>
       ) : null}
-      <ListSection title="The code" footer="wingfoil.ie is free software: you may run, study, change and share it under the GNU Affero General Public License v3.">
-        <ListRow label="Source code" detail={SOURCE_CODE_URL.replace("https://", "")} external onPress={() => openLink(SOURCE_CODE_URL)} />
-        <ListRow label="Licence" detail="GNU AGPL v3" external onPress={() => openLink(LICENCE_URL)} />
-      </ListSection>
     </SettingsPage>
   );
 }

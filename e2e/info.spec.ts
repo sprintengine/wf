@@ -73,7 +73,7 @@ test("support links to the issues, the security policy and the AI page", async (
   await expect(main).toContainText("https://wingfoil.ie/api/mcp");
 });
 
-test("the terms say the forecast is a guide, and name the code's licence", async ({
+test("the terms say the forecast is a guide, and say who owns the code", async ({
   page,
 }) => {
   await page.goto("/terms");
@@ -83,7 +83,7 @@ test("the terms say the forecast is a guide, and name the code's licence", async
       name: "The forecast is a guide, not a safety service",
     }),
   ).toBeVisible();
-  await expect(main).toContainText("AGPL-3.0-only");
+  await expect(main).toContainText("all rights in it are reserved");
   await expect(main).toContainText("law of Ireland");
 });
 

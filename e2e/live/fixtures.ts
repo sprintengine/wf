@@ -229,6 +229,22 @@ export const test = base.extend<
         if (r.status() >= 500 && [API, SITE].includes(new URL(r.url()).origin))
           troubles.push(`${who}: ${r.status()} from ${r.url()}`);
       });
+      // Something they did that was refused, or never arrived: the page may say
+      // so where a test is not looking.
+      page.on("response", (r) => {
+        const { origin, pathname } = new URL(r.url());
+        const method = r.request().method();
+        if (r.status() >= 400 && r.status() < 500 && method !== "GET")
+          if (origin === API)
+            troubles.push(`${who}: ${r.status()} for ${method} ${pathname}`);
+      });
+      page.on("requestfailed", (r) => {
+        const { origin, pathname } = new URL(r.url());
+        if (origin === API && r.method() !== "GET")
+          troubles.push(
+            `${who}: ${r.method()} ${pathname}, ${r.failure()?.errorText}`,
+          );
+      });
       page.on("console", (m) => {
         if (/CORS policy/.test(m.text())) troubles.push(`${who}: ${m.text()}`);
       });

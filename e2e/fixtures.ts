@@ -346,6 +346,7 @@ export const SITE_ROWS = [
   "Spot finder",
   "Chart",
   "Community",
+  "Add a webcam",
   "Lost and found",
   "Marketplace",
   "Leaderboards",

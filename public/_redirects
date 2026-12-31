@@ -45,6 +45,8 @@
 /leaderboards/* /  200
 /contributions  /  200
 /contributions/* /  200
+/add-webcam     /  200
+/add-webcam/*   /  200
 /ai             /  200
 /ai/*           /  200
 /riders         /  200

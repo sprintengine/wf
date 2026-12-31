@@ -15,6 +15,7 @@ import { FEATURES } from "../shared/web/features";
 import PagesOverMap from "./PagesOverMap";
 import {
   isAccountPath,
+  isAddWebcamPath,
   isPointsPath,
   isAiPath,
   isCommunityPath,
@@ -149,6 +150,11 @@ const isAccount = isAccountPath(window.location.pathname);
 const PointsApp = React.lazy(() => import("../spot/web/points/PointsApp"));
 const isPoints = FEATURES.points && isPointsPath(window.location.pathname);
 
+// Filming a view for a webcam, at /add-webcam. The map in it loads with the video.
+const AddWebcam = React.lazy(() => import("../spot/web/video/AddWebcam"));
+const isAddWebcam =
+  FEATURES.comments && isAddWebcamPath(window.location.pathname);
+
 // An address nothing answers: the site's missing page, in the usual top bar.
 // It stands in the spot bundle, which holds that bar without the map.
 const MissingPage = React.lazy(() => import("../spot/web/MissingPage"));
@@ -211,6 +217,7 @@ else if (
   isSession ||
   isAccount ||
   isPoints ||
+  isAddWebcam ||
   isMissing
 )
   root.render(
@@ -240,6 +247,8 @@ else if (
           <AccountPage />
         ) : isPoints ? (
           <PointsApp />
+        ) : isAddWebcam ? (
+          <AddWebcam />
         ) : isSession ? (
           <SharedSessionPage />
         ) : (

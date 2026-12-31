@@ -60,6 +60,8 @@ export const LOST_FOUND_TITLE = forecastTitle("Lost and found wing foil gear");
 
 export const CONTRIBUTIONS_TITLE = forecastTitle("Your contributions");
 
+export const ADD_WEBCAM_TITLE = forecastTitle("Add a webcam");
+
 export const POINTS_TITLE = forecastTitle("How points work");
 
 export const MISSING_SPOT_TITLE = forecastTitle("Spot not found");

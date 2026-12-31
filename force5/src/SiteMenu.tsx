@@ -65,6 +65,7 @@ import {
   starsFrom,
   tour,
   useWithAi,
+  webcam,
   windMap,
   type GlyphDef,
 } from "../../shared/web/glyphSet";
@@ -98,6 +99,7 @@ const ROW_GLYPH: Record<SiteNavRow["id"], GlyphDef> = {
   sessions: track,
   leaderboards: trophy,
   contributions: beacon,
+  "add-webcam": webcam,
   ai: useWithAi,
 };
 

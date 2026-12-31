@@ -23,6 +23,8 @@ export const NO_FACTS: VideoFacts = {
   fps: null,
   captureFps: null,
   focal35mm: null,
+  camera: null,
+  zoom: null,
 };
 
 /** An index larger than this is no phone's. */

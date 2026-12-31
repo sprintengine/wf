@@ -27,6 +27,8 @@ export type FileButtonProps = Asked &
     | { icon?: false; "aria-label"?: string }
   ) & {
     disabled?: boolean;
+    /** Opens a phone's own camera at once: the one on its back. */
+    capture?: "environment";
     /** What the button says, "Choose a file", or its icon. */
     children: ReactNode;
   };
@@ -38,6 +40,7 @@ export type FileButtonProps = Asked &
  */
 export function FileButton({
   accept,
+  capture,
   multiple,
   onFiles,
   ...button
@@ -49,6 +52,7 @@ export function FileButton({
         ref={input}
         type="file"
         accept={accept}
+        capture={capture}
         multiple={multiple}
         hidden
         onChange={(event) => take(event.currentTarget, onFiles)}

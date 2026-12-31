@@ -65,7 +65,7 @@ export default function RateDialog({
   now,
   open,
   onClose,
-  onVideo,
+  addWebcam,
   ...asking
 }: {
   spot: RidingSpot;
@@ -76,7 +76,8 @@ export default function RateDialog({
   open: boolean;
   onClose: () => void;
   /** On to a video of it. */
-  onVideo: () => void;
+  /** The page that adds a webcam here. */
+  addWebcam: string;
 } & AskSignIn) {
   const s = styles();
   const { auth } = asking;
@@ -155,7 +156,7 @@ export default function RateDialog({
       actions={
         rated ? (
           <>
-            <Button onClick={onVideo}>Add a webcam</Button>
+            <Button href={addWebcam}>Add a webcam</Button>
             <Button variant="primary" onClick={onClose}>
               Done
             </Button>

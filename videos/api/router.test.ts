@@ -229,6 +229,31 @@ describe("sending a video", () => {
     expect(await verdict()).toBe("webcam");
   });
 
+  it("comes from anywhere, with the way it looks and its name", async () => {
+    const t = await harness();
+    await t.call("POST", "/videos", "aoife", {
+      ...INPUT,
+      ...(await t.upload("aoife", VIDEO)),
+      lat: 53.8,
+      lon: -6.2,
+      facing: 124.4,
+      facingFrom: "compass",
+      name: " The cliff ",
+    });
+    const { text } = t.letters[0].letter;
+    expect(text).toMatch(/Spot: Dollymount, \d\d km away\n/);
+    expect(text).toContain("Looking: 124° (the phone’s compass)");
+    expect(text).toContain("Name: The cliff\n");
+    const kept = await (await t.app.request(t.links()[1])).json();
+    expect(kept).toMatchObject({
+      facing: 124.4,
+      facingFrom: "compass",
+      name: "The cliff",
+      // Under another sky than the spot's.
+      forecast: null,
+    });
+  });
+
   it("is once, however often it is asked", async () => {
     const t = await harness();
     const body = { ...INPUT, ...(await t.upload("aoife", VIDEO)) };

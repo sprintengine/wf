@@ -11,6 +11,7 @@ import type { ReactNode } from "react";
 import { SiteMenu } from "../../force5/src/SiteMenu";
 import {
   isAccountPath,
+  isAddWebcamPath,
   isLeaderboardsPath,
   isLostFoundPath,
   isPointsPath,
@@ -83,7 +84,9 @@ export function SpotFrame({
                         ? "account"
                         : isPointsPath(window.location.pathname)
                           ? "contributions"
-                          : null
+                          : isAddWebcamPath(window.location.pathname)
+                            ? "add-webcam"
+                            : null
             }
           />
         }

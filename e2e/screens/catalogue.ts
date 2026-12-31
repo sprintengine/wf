@@ -1029,27 +1029,27 @@ const RIDERS: Screen[] = [
         .getByRole("button", { name: "Webcam", exact: true })
         .click({ timeout: 30000 });
       await snap("none");
-      await page
-        .locator("[data-no-webcam]")
-        .getByRole("button", { name: "Add a webcam" })
-        .click();
-      const dialog = page.getByRole("dialog");
-      await expect(dialog).toBeVisible(SLOW);
-      await snap("where");
-      await dialog.getByRole("button", { name: "Upload" }).click();
-      const input = dialog.getByLabel("Choose a video");
-      const signIn = dialog.getByRole("button", { name: "Sign in to upload" });
-      await expect(signIn.or(input)).toBeVisible(SLOW);
-      if (await signIn.isVisible()) await signIn.click();
-      await input.setInputFiles({
+      await page.goto("/add-webcam?spot=brandon");
+      const choose = page.getByRole("button", { name: "Choose a video" });
+      await expect(choose).toBeVisible(SLOW);
+      await snap("film");
+      const asked = page.waitForEvent("filechooser");
+      await choose.click();
+      await (
+        await asked
+      ).setFiles({
         name: "beach.mp4",
         mimeType: "video/mp4",
         buffer: Buffer.from(movie({ made: "2026-09-12T12:34:56Z" })),
       });
-      await expect(dialog.getByLabel("What it was like")).toBeVisible(SLOW);
-      await snap("upload");
-      await dialog.getByRole("button", { name: "Send" }).click();
-      await expect(dialog).toContainText("Thanks, we have it", SLOW);
+      await expect(
+        page.getByRole("region", { name: /Where you filmed it/ }),
+      ).toHaveAttribute("data-drawn", "", SLOW);
+      await snap("check");
+      await page.getByRole("button", { name: "Send" }).click();
+      await expect(
+        page.getByRole("heading", { name: "Thanks, we have it" }),
+      ).toBeVisible(SLOW);
       await snap("sent");
     },
   },

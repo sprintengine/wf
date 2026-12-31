@@ -19,7 +19,8 @@ export interface Brand {
   name: string;
   /**
    * The name in the wordmark's two parts: the word, and the ending in the
-   * accent. wingfoiler has no ending: its mark is drawn (ui/Wordmark.tsx).
+   * accent, where it is set in words. The mark itself is drawn (ui/Wordmark.tsx),
+   * and wingfoiler's has no ending.
    */
   mark: readonly [string, string];
   host: string;
@@ -36,7 +37,7 @@ export interface Brand {
   view: readonly [readonly [number, number], readonly [number, number]];
   /** Where the finder looks for spots with nothing else to go on. */
   centre: { readonly lat: number; readonly lon: number };
-  /** The picture a link shows (public/, scripts/build-og.mjs, scripts/uk-brand.ts). */
+  /** The picture a link shows (public/, scripts/share-pictures.ts). */
   shareImage: string;
   /** The folder its icons are in, under public/ and as an address: "/". */
   icons: string;

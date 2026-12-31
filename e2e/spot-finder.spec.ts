@@ -1302,7 +1302,7 @@ test.describe("on a phone", () => {
     await star(page, ["brandon"]);
     await openFinder(page);
     const bar = page.locator("[data-top-bar]");
-    const mark = bar.getByText("wingfoil.ie");
+    const mark = bar.getByRole("img", { name: "wingfoil.ie" });
     await expect(mark).toBeVisible();
     const [name, find, views, menu] = [
       (await mark.boundingBox())!,

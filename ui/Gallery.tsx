@@ -78,6 +78,7 @@ import {
   ThemeButton,
   TopBar,
   Wordmark,
+  WordmarkArt,
 } from "./index";
 // The site menu is the chrome's, not the kit's; it is drawn in the top bar
 // here as every page draws it.
@@ -344,6 +345,19 @@ export default function Gallery() {
                 [
                   ["Wordmark", <Wordmark key="w" />],
                   ["Wordmark, lg", <Wordmark key="wl" size="lg" />],
+                  [
+                    "Wordmark, the wave the brighter part",
+                    <span key="wb" className="text-title">
+                      <WordmarkArt wave="bright" />
+                    </span>,
+                  ],
+                  [
+                    "wingfoiler, both ways",
+                    <span key="wu" className="grid gap-2 text-title">
+                      <WordmarkArt brand="uk" />
+                      <WordmarkArt brand="uk" wave="bright" />
+                    </span>,
+                  ],
                   ["Force 5", <Force5 key="f" />],
                   ["Force 5, short", <Force5 key="fs" short />],
                   [

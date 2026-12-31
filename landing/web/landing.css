@@ -199,17 +199,9 @@
   padding: 18px clamp(20px, 5vw, 56px);
 }
 .ld-mark {
-  font-family: var(--font-display);
-  font-weight: 600;
   font-size: 1.55rem;
-  letter-spacing: -0.03em;
-  font-variation-settings: "opsz" 144;
   text-decoration: none;
   color: inherit;
-}
-.ld-mark i {
-  font-weight: 500;
-  color: var(--color-landing-snow);
 }
 .ld-mark .ld-mark-end {
   color: var(--color-landing-snow);

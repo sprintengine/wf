@@ -68,9 +68,11 @@ test("the line, then a row for each app with its maker's mark", async ({
   // The site's one top bar: the wordmark, the search, Chart and the menu.
   const bar = page.getByRole("banner");
   await expect(bar.getByRole("button", { name: "Site menu" })).toBeVisible();
-  await expect(bar.getByRole("link", { name: /^wingfoil\.ie/ })).toHaveText(
-    "wingfoil.ie",
-  );
+  await expect(
+    bar
+      .getByRole("link", { name: /^wingfoil\.ie/ })
+      .getByRole("img", { name: "wingfoil.ie", includeHidden: true }),
+  ).toBeVisible();
   await expect(
     bar.getByRole("combobox", { name: "Search spots" }),
   ).toBeVisible();

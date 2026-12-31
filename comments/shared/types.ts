@@ -61,6 +61,8 @@ export interface Comment {
   author: {
     displayName: string;
     avatarUrl: string | null;
+    /** Their picture (site/shared/face.ts). An older answer has none. */
+    face?: number;
     /** On the site's team. */
     staff: boolean;
     /** Left out where points are switched off. */

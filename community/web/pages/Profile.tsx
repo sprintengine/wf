@@ -51,6 +51,7 @@ import { ThreadList } from "../components/ThreadList";
 import { useMember } from "../hooks";
 import { useNow } from "../useThread";
 import { ME, SETTINGS_ID, navigate, paths, routed } from "../router";
+import { faceOf } from "../../../site/shared/face";
 
 export const profileStyles = tv({
   slots: {
@@ -290,7 +291,12 @@ function Member({ handle }: ProfileProps) {
   return (
     <>
       <div className={styles.head()}>
-        <Avatar name={member.displayName} src={member.avatarUrl} size="xl" />
+        <Avatar
+          name={member.displayName}
+          face={faceOf(member)}
+          src={member.avatarUrl}
+          size="xl"
+        />
         <div className={styles.text()}>
           <PageHead
             dateline={memberLine(member)}

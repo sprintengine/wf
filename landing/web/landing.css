@@ -107,7 +107,9 @@
     transparent
   );
 }
+/* Dark in both themes, so the 5 of Force 5 and the stars are the dark one's. */
 .ld-night {
+  --color-chart-magenta: var(--color-landing-pink);
   --ld-bg: var(--color-landing-night);
   --ld-fg: var(--color-landing-night-ink);
   --ld-soft: var(--color-landing-night-soft);

@@ -8,6 +8,7 @@ import type {
   ReportsPage,
 } from "../../../lostfound/shared/types";
 import { request, type ApiSettings } from "../../../shared/web/http";
+import { staleMentions } from "../../../shared/web/mentionList";
 import { uploadPhoto } from "../../../shared/web/uploadPhoto";
 
 export function lostFoundApi(getToken: () => Promise<string | null>) {
@@ -18,6 +19,12 @@ export function lostFoundApi(getToken: () => Promise<string | null>) {
   };
   const ask = <T>(method: string, path: string, body?: unknown) =>
     request<T>(settings, method, path, body);
+  /** The same, for what changes what the @ list offers. */
+  const change = async <T>(method: string, path: string, body?: unknown) => {
+    const answer = await ask<T>(method, path, body);
+    staleMentions();
+    return answer;
+  };
   return {
     list({
       kind,
@@ -36,8 +43,8 @@ export function lostFoundApi(getToken: () => Promise<string | null>) {
     },
     one: (id: string) => ask<Report>("GET", `/${encodeURIComponent(id)}`),
     mine: () => ask<Mine>("GET", "/mine"),
-    report: (input: ReportInput) => ask<Report>("POST", "", input),
-    takeDown: (id: string) => ask<void>("DELETE", `/${id}`),
+    report: (input: ReportInput) => change<Report>("POST", "", input),
+    takeDown: (id: string) => change<void>("DELETE", `/${id}`),
     answer: (id: string, message: string, email: string) =>
       ask<Answer>("POST", `/${id}/answers`, { message, email }),
     yes: (id: string, email: string) =>

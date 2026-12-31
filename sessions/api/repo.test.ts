@@ -75,6 +75,21 @@ function contract(name: string, fresh: () => Promise<Store>) {
         });
     });
 
+    it("knows who has published any, the latest to ride first", async () => {
+      expect(await repo.riders(9)).toEqual([]);
+      await add({ published: true, day: "2025-12-01" });
+      await add({ published: true, day: "2025-12-03" });
+      await add({ published: true, day: "2025-12-02", userId: "dev_cian" });
+      await add({ userId: "dev_niamh" });
+      expect((await repo.riders(9)).map((r) => r.handle)).toEqual([
+        "aoife",
+        "cian",
+      ]);
+      expect(await repo.riders(1)).toHaveLength(1);
+      expect(await repo.known("dev_cian")).toBe(true);
+      expect(await repo.known("dev_niamh")).toBe(false);
+    });
+
     it("keeps a session under its rider's name, and its line apart", async () => {
       const row = await add();
       expect(row).toMatchObject({

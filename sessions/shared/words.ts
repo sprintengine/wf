@@ -67,6 +67,15 @@ const dayWords = new Intl.DateTimeFormat("en-IE", {
 export const sessionDay = (day: string) =>
   dayWords.format(Date.parse(day)).replace(",", "");
 
+/** A session's name: "Dollymount, Tue 29 Dec". */
+export const sessionName = ({
+  spotName,
+  day,
+}: {
+  spotName: string | null;
+  day: string;
+}) => `${spotName ?? "Activity"}, ${sessionDay(day)}`;
+
 /** How long a session has left on the map: "23 hours left". */
 export function timeLeft(until: string, now: number): string {
   const minutes = Math.max(1, Math.ceil((Date.parse(until) - now) / 60_000));

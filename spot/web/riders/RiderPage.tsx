@@ -9,6 +9,7 @@ import {
   DASHBOARD_HREF,
   LEADERBOARDS_HREF,
   TRACK_HREF,
+  activityFromSearch,
   riderHref,
 } from "../../../force5/src/siteNav";
 import type {
@@ -174,7 +175,9 @@ function Sessions({
 }) {
   const s = styles();
   const { sessions } = rider;
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState(() =>
+    activityFromSearch(window.location.search),
+  );
   const [shown, setShown] = useState(PAGE);
   const totals = useMemo(() => totalsOf(sessions), [sessions]);
   const months = useMemo(

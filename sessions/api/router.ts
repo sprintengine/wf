@@ -179,7 +179,7 @@ const coastal = (lines: readonly SharedLine[]) =>
   );
 const offTheMap = () => fail(400, "invalid", "The map doesn’t reach there.");
 
-function spotNear([lon, lat]: Position) {
+export function spotNear([lon, lat]: Position) {
   let best: { id: string; name: string } | null = null;
   let nearest = SPOT_KM;
   for (const [id, place] of PLACES) {

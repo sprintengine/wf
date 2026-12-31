@@ -983,9 +983,6 @@ export function SpotReport({
           tideAt,
         )
       : null;
-  const webcamDay = webcamRow
-    ? dayNames(dublinDate(webcamRow.time), now)
-    : null;
   const pictureSwitch = webcamConditions && picture && (
     <Segmented
       aria-label="Picture"
@@ -1178,11 +1175,6 @@ export function SpotReport({
                     gust: webcamRow.hour.wind.gust_kn,
                     from: webcamRow.hour.wind.direction_deg,
                   }}
-                  when={
-                    dublinDate(webcamRow.time) === dublinDate(now)
-                      ? clock(webcamRow.time)
-                      : `${webcamDay!.short} ${clock(webcamRow.time)}`
-                  }
                   onFail={() => setWebcamFailed(true)}
                 >
                   {pictureSwitch && (

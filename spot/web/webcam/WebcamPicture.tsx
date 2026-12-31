@@ -104,14 +104,11 @@ export function WebcamPicture({
   webcam,
   conditions,
   wind,
-  when,
   onFail,
 }: {
   webcam: Webcam;
   conditions: Conditions;
   wind: WebcamWind;
-  /** The forecast hour that is drawn: "14:00". */
-  when: string;
   /** This browser cannot draw it. */
   onFail: () => void;
 }) {
@@ -234,9 +231,7 @@ export function WebcamPicture({
       )}
       <div className={s.foot()}>
         <Tag tone="glass" className={s.label()} data-webcam-label>
-          <span>
-            <Force5 short /> model · {when} forecast
-          </span>
+          <Force5 short />
         </Tag>
         <Tag tone="glass" className={s.said()}>
           {webcam.sill === null && beach !== null && (

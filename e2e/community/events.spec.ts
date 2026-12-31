@@ -151,3 +151,40 @@ test("an event is added, shared, joined, hidden and taken down", async ({
   await finder(aoife);
   await expect(stack(aoife)).toHaveCount(0);
 });
+
+test("an event is added from its spot's page, on the day it shows", async ({
+  as,
+  page,
+}) => {
+  const title = unique("Sunday session");
+  const aoife = await as(AOIFE);
+  await aoife.clock.setFixedTime(SAMPLE_CLOCK);
+  await aoife.goto("/spot/brandon");
+  await aoife.locator("[data-day-card]").nth(2).click();
+  await aoife.getByRole("button", { name: "Add an event" }).click();
+  const form = aoife.getByRole("dialog", { name: "Add an event" });
+  await expect(form.getByLabel("Spot")).toHaveValue("brandon");
+  await expect(form.getByLabel("Day")).toHaveValue("2026-09-15");
+  await expect(form.getByLabel("From")).toHaveValue("12:00");
+  await form.getByLabel("Name").fill(title);
+  await form.getByLabel("Kind").selectOption("session");
+  await form.getByRole("button", { name: "Add to the map" }).click();
+  await expect(aoife).toHaveURL(/\/event\/[0-9a-z]+$/);
+  await expect(event(aoife)).toContainText(title);
+  await expect(event(aoife)).toContainText("Tue 15 September, 12:00 to 14:00");
+
+  // Signed out, the row is there and the form waits for a sign-in.
+  await page.clock.setFixedTime(SAMPLE_CLOCK);
+  await page.goto("/spot/brandon");
+  await page.getByRole("button", { name: "Add an event" }).click();
+  await expect(page.getByRole("dialog", { name: "Add an event" })).toHaveCount(
+    0,
+  );
+
+  await event(aoife).getByRole("button", { name: "Take it down" }).click();
+  await aoife
+    .getByRole("dialog")
+    .getByRole("button", { name: "Take it down" })
+    .click();
+  await expect(aoife.getByText("This event has been taken down")).toBeVisible();
+});

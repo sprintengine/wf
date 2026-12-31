@@ -94,6 +94,14 @@ async function heights(url: string) {
     h[i] = (d[i * 4] * 256 + d[i * 4 + 1]) / 50 - 100;
   return h;
 }
+/** The trees on the land round the bay, kept in the third number of its seabed's picture: fifths of a metre. */
+async function treesOn(url: string) {
+  const d = await pixels(url);
+  return Float32Array.from(
+    { length: d.length / 4 },
+    (_, i) => d[i * 4 + 2] / 5,
+  );
+}
 function shrink(h: Float32Array, n: number, by: number) {
   const m = n / by,
     o = new Float32Array(m * m);
@@ -111,12 +119,12 @@ const WARM = 75;
 /** And the longest that may take on a slow machine, milliseconds. */
 const PATIENCE = 4000;
 const halfFloat = THREE.DataUtils.toHalfFloat;
-function heightTex(h: Float32Array, n: number) {
+function heightTex(h: Float32Array, n: number, two = false) {
   const t = new THREE.DataTexture(
     Uint16Array.from(h, halfFloat),
     n,
     n,
-    THREE.RedFormat,
+    two ? THREE.RGFormat : THREE.RedFormat,
     THREE.HalfFloatType,
   );
   t.minFilter = t.magFilter = THREE.LinearFilter;
@@ -290,14 +298,15 @@ void main(){
   vec2 p = vW.xz;
   float bed = bedAt(p), depth = vW.y - bed;
   if (depth < 0.0) discard;
-  float rough = clamp(uWind / 12.0, 0.06, 1.3);
+  float here = texture(uSea, clamp(boxUv(uBoxB, p), 0.0, 1.0)).g;                      // the share of the wind that gets past the land to this water
+  float rough = clamp(uWind * here / 12.0, 0.06, 1.3);
   vec2 w = uWindDir; mat2 wr = mat2(w.x, w.y, -w.y, w.x); vec2 pw = p * wr;
   float near = exp(-dist / 160.0), mid = exp(-dist / 700.0);
   float young = texture(uSea, clamp(boxUv(uBoxB, p), 0.0, 1.0)).r * uChopScale;     // height of the chop here, metres
-  float gustP = 0.55 + 0.9 * n2(pw * vec2(0.0014, 0.0034) - vec2(uTime * 0.010, 0.0));          // gusts darken the water as they cross it
+  float gusty = clamp(uGust / max(uWind, 1.0) - 1.0, 0.0, 0.8), gustP = 0.55 + 0.9 * smoothstep(0.5 - 0.5 / (1.0 + gusty), 0.5 + 0.5 / (1.0 + gusty), n2((p - w * uWind * uTime) * vec2(0.0019, 0.0027)));          // gusts darken the water as they cross it
   vec4 ta = texture(uTA, p / uTile.x), tb = texture(uTA, (R2 * p) / (uTile.x * 1.37) + 0.31);
   vec2 q0 = p + (ta.yz + transpose(R2) * tb.yz) * 0.16; vec4 tc = texture(uTB, q0 / uTile.y), td = texture(uTB, (R2 * q0) / (uTile.y * 1.29) + 0.17);
-  float lee = grown(p), am = mix(0.72, 1.22, clamp(gustP - 0.55, 0.0, 1.0)) * smoothstep(0.0, 0.35, depth) * (1.0 - 0.5 * vI.x) * mix(0.90, 1.0, smoothstep(0.08, 0.60, lee)), tall = clamp(windy(p, vI.z, vI.x), 0.0, 1.5) * mix(0.26, 1.0, smoothstep(0.10, 0.80, lee));
+  float lee = grown(p), am = mix(0.72 - 0.35 * gusty, 1.22 + 0.25 * gusty, clamp(gustP - 0.55, 0.0, 1.0)) * smoothstep(0.0, 0.35, depth) * (1.0 - 0.5 * vI.x) * mix(0.25, 1.0, smoothstep(0.35, 1.0, here)), tall = clamp(windy(p, vI.z, vI.x), 0.0, 1.5) * mix(0.26, 1.0, smoothstep(0.10, 0.80, lee));
   vec2 g = (ta.yz * 1.25 + transpose(R2) * tb.yz * 0.80) * tall * mix(2.3, 1.6, smoothstep(100.0, 600.0, dist)) + (tc.yz * 1.5 + transpose(R2) * td.yz * 1.2) * (0.4 + n2(p * 0.19 - w * uTime * 0.05)) * am * mix(1.0, 0.4, smoothstep(20.0, 200.0, dist));
   float steep = mix(2.0, 0.8, smoothstep(90.0, 450.0, dist)) * mix(1.8, 1.0, smoothstep(0.1, 0.8, lee));        // smooth water shows every swell
   vec3 N = normalize(vec3(vN.x * steep, vN.y, vN.z * steep) + vec3(-g.x, 0.0, -g.y));
@@ -310,7 +319,7 @@ void main(){
   float sg = sqrt(uMss) * am * mix(0.40, 0.62, smoothstep(30.0, 250.0, dist)), fr = 0.02 + 0.98 * pow(1.0 - nv, 5.0 * exp(-2.69 * sg)) / (1.0 + 22.7 * pow(sg, 1.5));
   vec3 R = reflect(-V, N); R.y = abs(R.y) + 0.05 + 0.9 * sg;
   float lod = mix(5.2, 3.2, near);
-  vec3 sky = plate(plateUv(R), lod); sky *= mix(vec3(0.72, 1.0, 1.20), vec3(1.05), uGrey);   // haze and unseen cloud take the blue down
+  vec3 sky = plate(plateUv(R), lod); sky *= mix(vec3(0.62, 0.88, 1.08), vec3(1.05), uGrey);   // haze and unseen cloud take the blue down
 
   // real glitter and streaks from the photo, scaled with distance as they are there, and always changing
   vec3 fw = vec3(sin(uShot.x), 0.0, -cos(uShot.x)); vec3 rt = vec3(-fw.z, 0.0, fw.x);
@@ -318,13 +327,13 @@ void main(){
   float real = 0.0;
   for (int k = 0; k < 2; k++) {
     float t = uTime / 2.4 + float(k) * 0.5, n = floor(t), f = t - n, ww = 1.0 - abs(2.0 * f - 1.0);
-    vec2 P = p - uEye.xz - w * (f - 0.5) * 2.2 * min(uWind / 6.0, 1.3); float rr = length(P), vv = (3.2 / rr * 1500.0 - 2.0) / 432.0;
+    vec2 P = p - uEye.xz - w * (f - 0.5) * 2.2 * min(uWind * here * here / 6.0, 1.3); float rr = length(P), vv = (3.2 / rr * 1500.0 - 2.0) / 432.0;
     real += ww * (min(texture(uReal, vec2(dot(P, rt.xz) / max(dot(P, fw.xz), 1.0) * 1.12 + fract(n * 0.754 + float(k) * 0.37), 1.0 - vv)).r, 0.50) - 0.425) * smoothstep(1.0, 0.75, vv);
   }
-  real *= mix(0.55, 1.0, smoothstep(0.10, 0.70, lee)) * 1.35 * clamp(0.35 + 0.8 * rough, 0.3, 1.15) * mix(0.55, 1.0, smoothstep(0.02, 0.22, young + 0.35 * vI.w));
+  real *= mix(0.30, 1.0, smoothstep(0.35, 1.0, here)) * 1.35 * clamp(0.35 + 0.8 * rough, 0.3, 1.15) * mix(0.55, 1.0, smoothstep(0.02, 0.22, young + 0.35 * vI.w));
 
   float light = dot(uAmb, vec3(0.3333)) * mix(1.0, 0.82, uGrey);
-  vec3 deep = mix(vec3(0.022, 0.050, 0.082), mix(vec3(0.040, 0.062, 0.076), vec3(0.100, 0.112, 0.094), smoothstep(0.1, 0.8, lee)), smoothstep(9.0, 0.8, vI.z));   // greener in the shallows, and sandy where the wind stirs them
+  vec3 deep = mix(vec3(0.022, 0.050, 0.082), mix(vec3(0.034, 0.076, 0.080), vec3(0.100, 0.112, 0.094), smoothstep(0.1, 0.8, lee)), smoothstep(9.0, 0.8, vI.z));   // greener in the shallows, and sandy where the wind stirs them
   float crest = clamp((vW.y - uTide) / max(vI.w, 0.25), 0.0, 1.0);
   deep += vec3(0.050, 0.060, 0.030) * crest * crest * smoothstep(0.10, 0.5, vI.w);
   deep = mix(deep, vec3(0.20, 0.185, 0.16), exp(-depth * 3.0) * 0.75);
@@ -353,12 +362,12 @@ void main(){
   float rough3 = mix(lm.x, beads, 0.40);
   // The roller: thickest where the front is falling, thin and torn at its edges.
   float roll = max(smoothstep(0.05, 0.75, sw.w * vI.y), 0.8 * smoothstep(mix(0.45, 0.72, smoothstep(0.8, 2.5, vI.z)), 1.0, fm.r));
-  float f = smoothstep(0.38, 0.70, roll * 0.55 + (rough3 - 0.5) * 1.9 + 0.10) * smoothstep(0.02, 0.25, roll);
+  float f = smoothstep(0.38, 0.70, roll * 0.55 + (rough3 - 0.5) * 1.9 + mix(0.02, 0.10, smoothstep(0.15, 0.5, vI.w))) * smoothstep(0.02, 0.25, roll);
   // what it leaves behind: a net of foam that opens, drifts and goes
   float old = fm.g;
   float lace = texture(uFroth, p / 11.0 + n2(p * 0.031) * 0.06).r * 0.5 + texture(uFroth, p / 4.3 + 0.2).r * 0.5;
   float net = smoothstep(1.02 - 0.55 * old, 1.20 - 0.50 * old, 0.28 + lace) * smoothstep(0.05, 0.45, old);
-  f = max(f, net * mix(0.48, 0.22, smoothstep(0.8, 2.5, vI.z)));
+  f = max(f, net * mix(0.48, 0.22, smoothstep(0.8, 2.5, vI.z)) * mix(0.45, 1.0, smoothstep(0.15, 0.5, vI.w)));   // a small wave leaves little behind
   // the last run up the sand: a thin broken line, and lace left behind it
   float wob = n2(vec2(along * 0.021, uTime * 0.02)) - 0.5, fine = n2(vec2(along * 0.33, uTime * 0.09)) * 0.6 + n2(vec2(along * 0.95, uTime * 0.13)) * 0.4;
   float lip = smoothstep(0.050 + 0.05 * wob, 0.012, depth - 0.02 * fine) * smoothstep(0.30, 0.60, fine + 0.55 * wob);
@@ -393,7 +402,7 @@ void main(){
   float young = texture(uSea, clamp(boxUv(uBoxB, p), 0.0, 1.0)).r * uChopScale;
   float depth = uTide - bedAt(p);
   float gust = 0.55 + 0.9 * n2((p - uWindDir * uWind * uTime) * vec2(0.0019, 0.0027));
-  float U = mix(uWind, uGust, 0.6) * mix(0.85, 1.15, gust - 0.5);
+  float U = texture(uSea, clamp(boxUv(uBoxB, p), 0.0, 1.0)).g * mix(uWind, uGust, 0.6) * mix(0.85, 1.15, gust - 0.5);
   float size = (0.35 + 1.15 * s3 * s3 * s3) * clamp(uWind / 9.0, 0.5, 1.7) * mix(0.45, 1.0, smoothstep(0.08, 0.5, young)) ;
   float each = max(size * 2.2 * size * 0.9, 0.05);                                     // square metres of white in one
   float share = clamp(3.84e-6 * pow(U, 3.41), 0.0, 0.12) * smoothstep(0.05, 0.18, young) * smoothstep(0.35, 0.90, grown(p));      // short waves near the land seldom break
@@ -466,14 +475,16 @@ export async function beach({
   onFailed,
 }: SceneOptions): Promise<Scene> {
   const loader = new THREE.TextureLoader();
-  const [[hn, hb], [clear, dull, line, real, frontTex]] = await Promise.all([
-    Promise.all([bedNear, bedBay].map(heights)),
-    Promise.all(
-      [back, dullSky, foamLine, chopPhoto, front].map((url) =>
-        loader.loadAsync(url),
+  const [[hn, hb], trees, [clear, dull, line, real, frontTex]] =
+    await Promise.all([
+      Promise.all([bedNear, bedBay].map(heights)),
+      treesOn(bedBay),
+      Promise.all(
+        [back, dullSky, foamLine, chopPhoto, front].map((url) =>
+          loader.loadAsync(url),
+        ),
       ),
-    ),
-  ]);
+    ]);
   clear.anisotropy = dull.anisotropy = 4;
   line.wrapS = THREE.RepeatWrapping;
   real.wrapS = THREE.RepeatWrapping;
@@ -496,7 +507,7 @@ export async function beach({
     uSB1: { value: blank() },
     uAB0: { value: blank() },
     uAB1: { value: blank() },
-    uSea: { value: heightTex(new Float32Array(4), 2) },
+    uSea: { value: heightTex(new Float32Array(8), 2, true) },
     uSwellW: { value: [new THREE.Vector4(), new THREE.Vector4()] },
     uRaised: { value: 1 },
     uBoxN: { value: box(SPOT.near) },
@@ -697,7 +708,10 @@ export async function beach({
       bed: shrink(h, g.n, by),
     };
   };
-  const grids = { near: small(SPOT.near, hn, 2), bay: small(SPOT.bay, hb, 2) };
+  const grids = {
+    near: small(SPOT.near, hn, 2),
+    bay: { ...small(SPOT.bay, hb, 2), trees: shrink(trees, SPOT.bay.n, 2) },
+  };
   worker.postMessage({ grids });
   let job = 0,
     trains: Train[] = [],
@@ -770,7 +784,7 @@ export async function beach({
     put(U.uSB1, floatTex(bay.S[1], m));
     put(U.uAB0, floatTex(bay.A[0], m));
     put(U.uAB1, floatTex(bay.A[1], m));
-    put(U.uSea, heightTex(data.sea, m));
+    put(U.uSea, heightTex(data.sea, m, true));
     blown = data.sea;
     trains = waiting.trains;
     solved = data.out;
@@ -895,7 +909,7 @@ export async function beach({
     const g = grids.bay,
       i = clamp(Math.round((x - g.x0) / g.step), 0, g.n - 1),
       j = clamp(Math.round((g.y0 - y) / g.step), 0, g.n - 1);
-    return blown[j * g.n + i] ?? 0;
+    return blown[(j * g.n + i) * 2] ?? 0;
   }
   /** How tall the swell stands off the beach as solved, metres. */
   function swellNow() {

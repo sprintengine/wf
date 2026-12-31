@@ -31,7 +31,12 @@ the page's own wave height off the beach scales the whole. The forecast's chop i
 the chop out in the bay. Close in it is only as tall and as long as the water the
 wind has crossed can make it (`windSea` in the worker), so a wind off the land
 leaves small ripples by the shore, rougher water further out, and few white horses
-until it is well out. The swell runs in to the beach whatever the wind does, and a
+until it is well out. The land also takes some of the wind itself: air off the land
+arrives slowed and picks up again over some hundreds of metres of water, and higher
+ground and trees shelter the water behind them for about fifty times their height
+(Markfort and others, 2010). The bay's seabed picture (`bed-bay.png`) holds both: the
+height of the ground in its red and green, and the height of the trees in its blue, in
+fifths of a metre. `lagoon.ts` has no shelter yet. The swell runs in to the beach whatever the wind does, and a
 long one (over about 11 seconds) comes in long level lines. Off the
 beach itself `surf.ts` takes those swells in at its seaward edge and works out the
 shallow water as it moves, 25 times a second on the graphics card, so the waves

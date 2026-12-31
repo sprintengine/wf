@@ -12,6 +12,8 @@ export interface Grid {
   y0: number;
   step: number;
   bed: Float32Array;
+  /** How tall the trees stand on it, where that is known. */
+  trees?: Float32Array;
 }
 /** One regular wave of a swell: angular frequency, way, amplitude and phase. */
 export interface Train {
@@ -28,6 +30,7 @@ interface Fields {
 export interface Solved {
   id: number;
   out: { bay: Fields; near: Fields };
+  /** For each place in the bay, the height of the wind's own waves and the share of the wind that reaches the water. */
   sea: Float32Array;
 }
 interface Ray {
@@ -253,10 +256,26 @@ function sample(g: Grid, V: Float32Array, x: number, y: number) {
   );
 }
 
-/** The chop the wind raises: height by how far it has blown over water here. */
+/**
+ * How much of the wind's push is lost at a distance behind something this tall.
+ * The lee of trees or a bluff reaches some fifty times their height out over
+ * the water (Markfort and others, 2010).
+ */
+const lost = (away: number, tall: number) =>
+  0.85 * Math.exp((-3 * away) / (50 * tall));
+/** Air that has crossed any land arrives slowed, and takes some hundreds of metres of water to pick up again. */
+const slowed = (fetch: number) => 0.45 * Math.exp(-fetch / 400);
+/** How far upwind land and trees are looked at, metres from the shore. */
+const INLAND = 1500;
+
+/**
+ * The chop the wind raises, by how far it has blown over water here, and how
+ * much of the wind the land upwind lets through: two numbers for each place.
+ */
 function windSea(grid: Grid, tide: number, U: number, from: number) {
-  const { n, step, bed } = grid;
-  const H = new Float32Array(n * n);
+  const { n, step, bed, trees } = grid;
+  const H = new Float32Array(n * n),
+    share = new Float32Array(n * n).fill(1);
   const r = (from * Math.PI) / 180,
     dx = Math.sin(r),
     dy = -Math.cos(r);
@@ -265,7 +284,8 @@ function windSea(grid: Grid, tide: number, U: number, from: number) {
       let x = i,
         y = j,
         fetch = 0;
-      if (tide - bed[j * n + i] <= 0) continue;
+      const here = j * n + i;
+      if (tide - bed[here] <= 0) continue;
       for (;;) {
         x += dx;
         y += dy;
@@ -276,23 +296,55 @@ function windSea(grid: Grid, tide: number, U: number, from: number) {
         }
         if (bed[(y | 0) * n + (x | 0)] > tide + 1) break;
       }
-      H[j * n + i] = chop(U, fetch);
+      let blows = 1;
+      if (fetch < 1e5) {
+        let gone = 0,
+          atShore = 0;
+        for (let d = 0; d < INLAND; d += step, x += dx, y += dy) {
+          if (x < 0 || y < 0 || x >= n || y >= n) break;
+          const c = (y | 0) * n + (x | 0),
+            tall = bed[c] - tide + (trees?.[c] ?? 0);
+          if (tall < 1.5) continue;
+          gone = Math.max(gone, lost(fetch + d, tall));
+          atShore = Math.max(atShore, lost(d, tall));
+        }
+        const left = (1 - gone) * (1 - slowed(fetch));
+        share[here] = Math.sqrt(left);
+        // the waves here grew on the wind all the way from the shore
+        blows = Math.sqrt((left + (1 - atShore) * (1 - slowed(0))) / 2);
+      }
+      H[here] = chop(U * blows, fetch);
     }
   // the wind's spread of directions softens the edge of a lee
-  for (let p = 0; p < 3; p++)
-    for (let j = 1; j < n - 1; j++)
-      for (let i = 1; i < n - 1; i++) {
-        const c = j * n + i;
-        if (H[c])
-          H[c] =
-            (H[c] * 2 +
-              (H[c - 1] || H[c]) +
-              (H[c + 1] || H[c]) +
-              (H[c - n] || H[c]) +
-              (H[c + n] || H[c])) /
-            6;
-      }
-  return H;
+  for (const V of [H, share])
+    for (let p = 0; p < 3; p++)
+      for (let j = 1; j < n - 1; j++)
+        for (let i = 1; i < n - 1; i++) {
+          const c = j * n + i;
+          if (!H[c]) continue;
+          let sum = V[c] * 2,
+            of = 2;
+          for (const o of [-1, 1, -n, n])
+            if (H[c + o]) {
+              sum += V[c + o];
+              of++;
+            }
+          V[c] = sum / of;
+        }
+  // the picture blends each place with the next, so the edge of the land takes the share of the water beside it
+  for (let j = 1; j < n - 1; j++)
+    for (let i = 1; i < n - 1; i++) {
+      const c = j * n + i;
+      if (H[c]) continue;
+      const wet = [-1, 1, -n, n, -n - 1, -n + 1, n - 1, n + 1].filter(
+        (o) => H[c + o],
+      );
+      if (wet.length)
+        share[c] = wet.reduce((sum, o) => sum + share[c + o], 0) / wet.length;
+    }
+  const both = new Float32Array(n * n * 2);
+  for (let c = 0; c < H.length; c++) both.set([H[c], share[c]], c * 2);
+  return both;
 }
 /** JONSWAP fetch-limited growth. */
 function chop(U: number, fetch: number) {

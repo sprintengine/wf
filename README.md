@@ -73,4 +73,6 @@ Environment Agency's tide gauges (Open Government Licence v3.0) and the EOT20
 ocean tide model (DGFI-TUM, CC BY 4.0); places from Fáilte Ireland (CC BY 4.0),
 OpenStreetMap (ODbL) and the sources listed in
 [`data/locations/README.md`](data/locations/README.md); depths from EMODnet
-Bathymetry (CC BY 4.0).
+Bathymetry (CC BY 4.0); the height of the trees round the beach webcams from the
+High Resolution Canopy Height Maps by Meta and the World Resources Institute
+(2024, CC BY 4.0).

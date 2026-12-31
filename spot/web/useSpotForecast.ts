@@ -6,10 +6,18 @@
  * and runs behind it. An agent and this page read the same numbers.
  */
 import { useEffect, useState } from "react";
-import { DEFAULT_STARS_FROM, type StarsFrom } from "../../force5/src/lead";
+import {
+  DEFAULT_STARS_FROM,
+  starsFromAt,
+  type StarsFrom,
+} from "../../force5/src/lead";
+import { loadPrefs } from "../../force5/src/prefs";
 import {
   findSpot,
   loadSpots,
+  loadWaves,
+  loadWeather,
+  loadWind,
   spotForecast,
   type RidingSpot,
   type SpotForecast,
@@ -17,6 +25,7 @@ import {
 import type { ForecastSource } from "../../mcp/api/httpSource";
 import { pointFromId } from "../../force5/src/siteNav";
 import { siteSource } from "../../shared/web/forecastSource";
+import { readSaved, save, savedKey } from "./savedForecast";
 import { pointForecast, pointPlace, type PointPlace } from "./point";
 import {
   REPORT_DAYS,
@@ -27,7 +36,8 @@ import {
 } from "./spot";
 
 export type SpotState =
-  | { kind: "loading" }
+  /** `spot` once the list of places is in: its name is shown at once. */
+  | { kind: "loading"; spot?: RidingSpot }
   | { kind: "error"; message: string }
   /** No place has this id; `candidates` are the places it might have meant. */
   | { kind: "unknown"; id: string; candidates: RidingSpot[] }
@@ -42,6 +52,8 @@ export type SpotState =
       spot: RidingSpot;
       forecast: SpotForecast;
       point?: PointPlace;
+      /** The wind is in, and the waves and the weather are still being read. */
+      pending?: boolean;
     };
 
 /** The hours asked for: from before today's midnight to the last day's end. */
@@ -84,11 +96,53 @@ export const source = () => (shared ??= siteSource());
 export const hasWind = (forecast: Pick<SpotForecast, "hours">) =>
   forecast.hours.some((hour) => hour.wind);
 
+/** The forecast of `spot` as its page reads it, or its wind alone. */
+const readSpot = (spot: RidingSpot, from: StarsFrom, windFirst = false) => {
+  const now = Date.now();
+  return spotForecast(source(), spot, forecastWindow(now), {
+    now,
+    // Each model's own wind too: the hour's card lists them.
+    perModel: true,
+    from,
+    windFirst,
+  });
+};
+
 /**
- * The place's forecast, read again when the rider picks another model: the
- * page already drawn stays while it is read, so a change of model does not
- * blank the page. One with no wind to show does not stay: Try again is seen
- * to try.
+ * What every spot's page reads first, read before one is opened: the list of
+ * places and each model's pointer. The source keeps them for five minutes.
+ */
+export async function warmSpots(): Promise<void> {
+  const now = Date.now();
+  await Promise.all([
+    loadSpots(source()),
+    loadWind(source(), now, null),
+    loadWaves(source(), now, null),
+    loadWeather(source(), now, null),
+  ]);
+}
+
+/** Reads a spot's forecast before its page is opened, for the source to keep. */
+export async function warmSpot(id: string): Promise<void> {
+  const spot = (await loadSpots(source())).find((place) => place.id === id);
+  if (spot) await readSpot(spot, starsFromAt(loadPrefs().rider.starsFrom));
+}
+
+/** How long the wind waits for the rest before it is drawn on its own. */
+const TOGETHER_MS = 150;
+
+const wait = (ms: number) =>
+  new Promise<void>((done) => window.setTimeout(done, ms));
+
+/**
+ * The place's forecast, shown as soon as there is something true to show:
+ * the last one this browser read (savedForecast.ts), while the new one is
+ * read; else the wind, once it is in, with the waves and the weather to come
+ * (`pending`); else the place's name.
+ *
+ * It is read again when the rider picks another model: the page already drawn
+ * stays while it is read, so a change of model does not blank the page. One
+ * with no wind to show does not stay: Try again is seen to try.
  */
 export function useSpotForecast(
   id: string | null,
@@ -99,14 +153,49 @@ export function useSpotForecast(
   const { model, then } = from;
   useEffect(() => {
     let current = true;
-    setState((was) =>
-      was.kind === "ready" && was.spot.id === id && hasWind(was.forecast)
-        ? was
-        : { kind: "loading" },
-    );
-    (async () => {
+    const show = (next: SpotState) => {
+      if (current) setState(next);
+    };
+    /** Only over a page that has no forecast yet. */
+    const showMeanwhile = (next: SpotState) => {
+      if (current)
+        setState((was) =>
+          was.kind === "ready" && was.spot.id === id && hasWind(was.forecast)
+            ? was
+            : next,
+        );
+    };
+    showMeanwhile({ kind: "loading" });
+
+    const readPlace = async (spot: RidingSpot) => {
+      const key = savedKey(spot.id, { model, then });
+      const saved = await readSaved(key, Date.now());
+      if (saved) show({ kind: "ready", spot, forecast: saved.forecast });
+      let whole: Promise<SpotForecast>;
+      if (saved) whole = readSpot(spot, { model, then });
+      else {
+        // The small pointers all at once; the waves' and the weather's large
+        // files after the wind's, so that they do not share a slow line.
+        void warmSpots().catch(() => {});
+        const wind = await readSpot(spot, { model, then }, true);
+        whole = readSpot(spot, { model, then });
+        const early = await Promise.race([
+          whole.then(() => false),
+          wait(TOGETHER_MS).then(() => true),
+        ]);
+        if (early && hasWind(wind))
+          showMeanwhile({ kind: "ready", spot, forecast: wind, pending: true });
+      }
+      const forecast = await whole;
+      const text = JSON.stringify(forecast);
+      // The same forecast again is not drawn again.
+      if (text !== saved?.text) show({ kind: "ready", spot, forecast });
+      if (hasWind(forecast)) void save(key, text, Date.now());
+    };
+
+    const read = async () => {
       const spots = await loadSpots(source());
-      if (id === null) return { kind: "index", spots } as const;
+      if (id === null) return show({ kind: "index", spots });
       // A point on the water is no riding place, and no unknown one either.
       const at = pointFromId(id);
       if (at) {
@@ -118,36 +207,22 @@ export function useSpotForecast(
           forecastWindow(now),
           { now, from: { model, then } },
         );
-        return { kind: "ready", spot: point.spot, forecast, point } as const;
+        return show({ kind: "ready", spot: point.spot, forecast, point });
       }
       const spot = spots.find((place) => place.id === id);
       if (!spot)
-        return {
+        return show({
           kind: "unknown",
           id,
           candidates: candidatesFor(spots, id),
-        } as const;
-      const now = Date.now();
-      // Each model's own wind too: the hour's card lists them.
-      const forecast = await spotForecast(source(), spot, forecastWindow(now), {
-        now,
-        perModel: true,
-        from: { model, then },
-      });
-      return { kind: "ready", spot, forecast } as const;
-    })().then(
-      (next) => {
-        if (current) setState(next);
-      },
-      (error: unknown) => {
-        console.error(error);
-        if (current)
-          setState({
-            kind: "error",
-            message: "We couldn't load the forecast.",
-          });
-      },
-    );
+        });
+      showMeanwhile({ kind: "loading", spot });
+      await readPlace(spot);
+    };
+    read().catch((error: unknown) => {
+      console.error(error);
+      show({ kind: "error", message: "We couldn't load the forecast." });
+    });
     return () => {
       current = false;
     };

@@ -9,6 +9,7 @@
  * revalidates, as the map's do: a pointer manifest is replaced in place when a
  * run publishes.
  */
+import { takeEarly } from "../../force5/src/boot";
 import { forecastUrl } from "../../force5/src/urls";
 import {
   SOURCE_TTL_MS,
@@ -30,12 +31,16 @@ export function publishedUrl(
   return new URL(url, origin).href;
 }
 
+/** A request that the entry made already (force5/src/boot.ts), or a new one. */
+const early: typeof fetch = (url, init) =>
+  takeEarly(String(url)) ?? fetch(url, init);
+
 export function siteSource(
   options: { fetch?: typeof fetch; ttlMs?: number } = {},
 ): ForecastSource {
   return cached(
     (path) =>
-      fetchJson(publishedUrl(path), path, options.fetch ?? fetch, {
+      fetchJson(publishedUrl(path), path, options.fetch ?? early, {
         cache: "no-cache",
       }),
     options.ttlMs ?? SOURCE_TTL_MS,

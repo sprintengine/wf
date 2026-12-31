@@ -9,7 +9,7 @@ import { newReportHref } from "../force5/src/siteNav";
 import { FEATURES } from "../shared/web/features";
 import { Popover, PopoverItem } from "../ui/Popover";
 import { SwitchRow } from "../ui/SwitchRow";
-import { openOverMap } from "./PagesOverMap";
+import { openPage } from "../shared/web/openPage";
 import { changeMapEvents, mapEventsState, onMapEvents } from "./shownOnMap";
 import "./mapEvents.css";
 
@@ -85,7 +85,7 @@ export default function EventsMenu({
                   key={kind}
                   onClick={() => {
                     close();
-                    openOverMap(newReportHref(kind));
+                    openPage(newReportHref(kind));
                   }}
                 >
                   I {kind} something

@@ -40,9 +40,22 @@ import {
   isSharedSessionPath,
   isSpotPath,
 } from "../force5/src/siteNav";
+import { OPEN_EVENT } from "../shared/web/openPage";
 
 const AiApp = React.lazy(() => import("../ai/web/AiApp"));
-const SpotApp = React.lazy(() => import("../spot/web/SpotApp"));
+const loadSpotApp = () => import("../spot/web/SpotApp");
+const LazySpotApp = React.lazy(loadSpotApp);
+/**
+ * A spot's page once its code is here (the idle load below), drawn as it is: a
+ * lazy component suspends even then, and React holds back what replaces a
+ * fallback for up to 300 ms.
+ */
+let ReadySpotApp: React.ComponentType | null = null;
+const readySpotApp = () =>
+  loadSpotApp().then((app) => {
+    ReadySpotApp = app.default;
+    return app;
+  });
 const InfoApp = React.lazy(() => import("../info/web/InfoApp"));
 const EventPage = React.lazy(() => import("../spot/web/events/EventPage"));
 const SharedSessionPage = React.lazy(
@@ -52,14 +65,8 @@ const LostFoundPage = React.lazy(
   () => import("../spot/web/lostfound/LostFoundPage"),
 );
 
-const OPEN_EVENT = "wingfoil:open";
 /** Said on the window as the last page over the map closes. */
 export const MAP_BACK_EVENT = "wingfoil:back";
-
-/** Opens a page of the site over the map, as a link on the map would. */
-export function openOverMap(href: string): void {
-  window.dispatchEvent(new CustomEvent(OPEN_EVENT, { detail: href }));
-}
 
 /**
  * Said on the window once a page over the map has handed the reader back to
@@ -67,6 +74,24 @@ export function openOverMap(href: string): void {
  * opens it.
  */
 export const MAP_ASK_EVENT = "wingfoil:ask";
+
+/** How long after the map is mounted a spot's page is made ready. */
+const WARM_AFTER_MS = 4000;
+/** How long the mouse rests on a spot before its forecast is read. */
+const REST_MS = 120;
+
+/** The rider's browser asks for less data. */
+const savesData = () =>
+  !!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
+
+/** The spot whose card or pill this is in, or null. */
+const spotUnder = (target: EventTarget | null) => {
+  const at =
+    target instanceof Element
+      ? target.closest<HTMLElement>("[data-spot-card], [data-spot-id]")
+      : null;
+  return at?.dataset.spotCard ?? at?.dataset.spotId ?? null;
+};
 
 /** The paths drawn over the map when a link from it asks for one. */
 export const isOverPath = (pathname: string) =>
@@ -150,10 +175,15 @@ export default function PagesOverMap({ map }: { map: React.ReactNode }) {
       window.scrollTo(0, 0);
       setOver(here());
     };
-    const openAsked = (event: Event) =>
-      open(
-        new URL((event as CustomEvent<string>).detail, window.location.href),
+    const openAsked = (event: Event) => {
+      const url = new URL(
+        (event as CustomEvent<string>).detail,
+        window.location.href,
       );
+      if (!isOverPath(url.pathname)) return;
+      event.preventDefault();
+      open(url);
+    };
     const click = (event: MouseEvent) => {
       const url = followedLink(event);
       if (!url) return;
@@ -216,6 +246,43 @@ export default function PagesOverMap({ map }: { map: React.ReactNode }) {
     };
   }, [over]);
 
+  // A spot's page is ready before it is asked for: its code and the list of
+  // what is forecast once the map has settled, and the spot's own forecast when
+  // the mouse rests on its card or its pill.
+  useEffect(() => {
+    if (savesData()) return;
+    const idle = window.setTimeout(
+      () =>
+        void readySpotApp()
+          .then(({ warmSpots }) => warmSpots())
+          .catch(() => {}),
+      WARM_AFTER_MS,
+    );
+    let resting = 0;
+    let on: string | null = null;
+    const rest = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse") return;
+      const id = spotUnder(event.target);
+      if (id === on) return;
+      on = id;
+      window.clearTimeout(resting);
+      if (id)
+        resting = window.setTimeout(
+          () =>
+            void readySpotApp()
+              .then(({ warmSpot }) => warmSpot(id))
+              .catch(() => {}),
+          REST_MS,
+        );
+    };
+    document.addEventListener("pointerover", rest, { passive: true });
+    return () => {
+      window.clearTimeout(idle);
+      window.clearTimeout(resting);
+      document.removeEventListener("pointerover", rest);
+    };
+  }, []);
+
   const wasOver = useRef(false);
   useEffect(() => {
     if (wasOver.current && !over)
@@ -229,6 +296,7 @@ export default function PagesOverMap({ map }: { map: React.ReactNode }) {
     window.dispatchEvent(new CustomEvent(MAP_ASK_EVENT, { detail: ask }));
   }, [over]);
 
+  const SpotApp = ReadySpotApp ?? LazySpotApp;
   const path = over ? new URL(over, window.location.origin).pathname : "";
   return (
     <>

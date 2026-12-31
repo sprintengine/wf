@@ -9,10 +9,12 @@ import "../ui/theme.css";
 import {
   mapFirstRequests,
   openingMapModel,
+  spotFirstRequests,
   startEarly,
 } from "../force5/src/boot";
 import { FEATURES } from "../shared/web/features";
 import PagesOverMap from "./PagesOverMap";
+import SpotPages from "./SpotPages";
 import {
   isAccountPath,
   isAddWebcamPath,
@@ -29,6 +31,7 @@ import {
   isSpotPath,
   isSwitchedOffPath,
   isTrackPath,
+  spotIdFromPath,
   asksChart,
 } from "../force5/src/siteNav";
 import { PREFS_KEY } from "../force5/src/prefs";
@@ -107,8 +110,10 @@ const isAi = isAiPath(window.location.pathname);
 // A riding place's own page, at /spot/<id>, and "Our model, explained" at
 // /stars: a fifth bundle, split off the same way (isSpotPath matches both). It
 // reads the forecast's pure modules and never the map.
-const SpotApp = React.lazy(() => import("../spot/web/SpotApp"));
+// Its first requests go out beside its code (force5/src/boot.ts), and a link
+// from one spot to another is drawn in place (src/SpotPages.tsx).
 const isSpot = isSpotPath(window.location.pathname);
+if (spotIdFromPath(window.location.pathname)) startEarly(spotFirstRequests());
 
 // A rider's own session on the chart, at /track, from a file they open
 // (spot/web/track): a bundle of its own, which loads the map only once there
@@ -252,7 +257,7 @@ else if (
         ) : isSession ? (
           <SharedSessionPage />
         ) : (
-          <SpotApp />
+          <SpotPages />
         )}
       </Suspense>
     </React.StrictMode>,

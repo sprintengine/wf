@@ -21,6 +21,7 @@ import {
   isTrackPath,
   spotHref,
 } from "../../force5/src/siteNav";
+import { openPage } from "../../shared/web/openPage";
 import { SpotSearch, TopBar } from "../../ui";
 import { tv } from "../../ui/tv";
 
@@ -66,11 +67,7 @@ export function SpotFrame({
     <div className={s.root()}>
       <TopBar
         className={pinned ? s.pinned() : undefined}
-        search={
-          <SpotSearch
-            onPick={(spot) => window.location.assign(spotHref(spot.id))}
-          />
-        }
+        search={<SpotSearch onPick={(spot) => openPage(spotHref(spot.id))} />}
         view={
           back ? { to: "chart", href: back } : { to: "map", href: FINDER_HREF }
         }

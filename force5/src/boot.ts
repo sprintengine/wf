@@ -88,6 +88,22 @@ export const mapFirstRequests = (model: string = FINDER_MODEL): string[] => [
 ];
 
 /**
+ * What a spot's page asks for first (spot/web/useSpotForecast.ts), absolute, as
+ * shared/web/forecastSource.ts names it: the places, whose names it shows, and
+ * the pointers of the models its stars come from unless the rider picks others.
+ */
+export const spotFirstRequests = (
+  origin: string = window.location.href,
+): string[] =>
+  [
+    `${import.meta.env.BASE_URL}riding-locations.json`,
+    ...["harmonie", "ecmwf"].flatMap((id) => {
+      const path = modelEntry(id)?.manifestUrl;
+      return path ? [forecastUrl(path)] : [];
+    }),
+  ].map((url) => new URL(url, origin).href);
+
+/**
  * Start `urls`, exactly as their callers ask for them — `no-cache`, so a
  * revalidation and never a stale copy — because the caller uses this response
  * in place of its own. A failure nobody comes for (a fast back button) is

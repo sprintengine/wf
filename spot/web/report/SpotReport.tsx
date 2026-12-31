@@ -513,6 +513,7 @@ export function SpotReport({
   notices,
   comments,
   failed,
+  pending = false,
 }: {
   spot: RidingSpot;
   forecast: SpotForecast;
@@ -566,6 +567,11 @@ export function SpotReport({
   comments?: React.ReactNode;
   /** What stands in place of the report where no wind came to show. */
   failed?: React.ReactNode;
+  /**
+   * The waves and the weather are still being read: their places are kept and
+   * say nothing yet, rather than that there are none.
+   */
+  pending?: boolean;
 }) {
   const s = styles();
   useClickLeavesNoRing();
@@ -698,6 +704,14 @@ export function SpotReport({
   const sheltered = useSheltered(point ? null : spot.id);
   const seaShown =
     sheltered === false && waves.rows.some((r) => r !== null) ? waves : null;
+
+  // The card keeps the waves' place while they are read, or while it is not
+  // known yet whether the place is sheltered from them.
+  const wavesToCome =
+    seaShown === null &&
+    (pending
+      ? !sheltered
+      : sheltered === null && waves.rows.some((r) => r !== null));
 
   // The wave stars at each row (force5/src/waveStars.ts): the best of the
   // sea's partitions, each rated on its own, or the whole sea's where none
@@ -1160,7 +1174,8 @@ export function SpotReport({
                 waveRating={heroIndex >= 0 ? waveRated[heroIndex] : null}
                 waveFace={heroIndex >= 0 ? waveFaces[heroIndex] : null}
                 waveSea={heroIndex >= 0 ? waveSeas[heroIndex] : null}
-                hasWaves={seaShown !== null}
+                hasWaves={seaShown !== null || wavesToCome}
+                pending={pending || wavesToCome}
                 sea={forecast.sea_temperature}
                 now={now}
                 rated={!point}
@@ -1278,6 +1293,7 @@ export function SpotReport({
                 rated={!point}
                 rain={rain}
                 facing={facing}
+                pending={pending}
               />
             )}
             {!wide && (
@@ -5265,6 +5281,7 @@ function HourTable({
   aside = null,
   modelNote = null,
   modelTabs = null,
+  pending = false,
 }: {
   forecast: SpotForecast;
   /** The days it holds, one under the other. */
@@ -5293,10 +5310,13 @@ function HourTable({
    * always gives every column.
    */
   modelTabs?: React.ReactNode;
+  /** The waves and the weather are still being read: their cells are empty. */
+  pending?: boolean;
 }) {
   const speed = useSpeed();
   const heights = useHeights();
   const s = styles();
+  const none = pending ? "" : "–";
   const hasFaces = days.some(({ day }) => day.rows.some((r) => r.hour.waves));
   // A day pressed from far down the table is brought under the pinned strip:
   // it is the table's first now, and would be out of sight above.
@@ -5461,7 +5481,7 @@ function HourTable({
                         )}
                         <td className={s.td()} data-face-cell>
                           {r.hour.waves?.height_m == null
-                            ? "–"
+                            ? none
                             : heights.faceFigure(
                                 seaFace(
                                   {
@@ -5475,12 +5495,12 @@ function HourTable({
                         </td>
                         <td className={s.td()}>
                           {r.hour.waves?.height_m == null
-                            ? "–"
+                            ? none
                             : heights.figure(r.hour.waves.height_m)}
                         </td>
                         <td className={s.td({ className: s.narrow() })}>
                           {r.hour.waves?.period_s == null
-                            ? "–"
+                            ? none
                             : `${r.hour.waves.period_s} s`}
                         </td>
                         {turns.length > 0 && (
@@ -5490,7 +5510,7 @@ function HourTable({
                         )}
                         <td className={s.td({ className: s.narrow() })}>
                           {r.hour.weather?.air_c == null
-                            ? "–"
+                            ? none
                             : `${Math.round(r.hour.weather.air_c)}°`}
                         </td>
                         <td
@@ -5498,7 +5518,7 @@ function HourTable({
                           data-rain-cell
                         >
                           {wet === null
-                            ? "–"
+                            ? none
                             : wet < DRY_MM_PER_HOUR
                               ? "0"
                               : wet < 0.1

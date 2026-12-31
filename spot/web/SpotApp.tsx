@@ -38,6 +38,7 @@ import {
 } from "../../site/shared/pageTitle";
 import { BestToday } from "../../shared/web/BestToday";
 import { ShareButton } from "../../shared/web/ShareDialog";
+import { countyName } from "../../site/shared/county";
 import { useExactTitle } from "../../shared/web/usePageTitle";
 import { spotPicture } from "../../share/shared/links";
 import { Button, Empty, Heading, Row, Rows, Skeleton } from "../../ui";
@@ -78,6 +79,19 @@ const styles = tv({
     ],
     candidates: "w-full max-w-form text-left",
     lost: "mt-9",
+    // The report's shape while it is read, in the report's own measures.
+    report: "flex flex-col pb-12",
+    reportTitle: "flex min-h-14 items-center gap-3 pt-2 pb-2 pl-9",
+    reportName:
+      "m-0 font-display text-big-sm font-semibold text-ink wide:text-big",
+    reportCounty:
+      "hidden self-end pb-1 font-body text-prose whitespace-nowrap text-ink-muted wide:inline",
+    reportDays: "mt-2 flex gap-2 overflow-hidden pt-2 pb-2.5",
+    reportDay:
+      "h-17.5 min-w-24 flex-1 shrink-0 animate-pulse rounded-surface bg-sunken on-card motion-reduce:animate-none wide:h-14 wide:min-w-36",
+    reportHero: "mt-2 grid gap-3 wide:grid-cols-2",
+    reportCard:
+      "flex min-h-80 flex-col gap-4 rounded-surface bg-sunken on-card p-4 wide:p-5",
     // As wide as the warnings and the forecast over them.
     comments: "max-w-none pt-9",
   },
@@ -89,6 +103,8 @@ const AccountRider = lazy(() => import("../../shared/web/AccountRider"));
 const RateDialog = lazy(() => import("./points/RateDialog"));
 // What riders say about a spot, where the build has it switched on.
 const Comments = lazy(() => import("../../comments/web/Comments"));
+
+export { warmSpot, warmSpots } from "./useSpotForecast";
 
 export default function SpotApp() {
   const path = window.location.pathname;
@@ -169,10 +185,11 @@ function SpotRoute({
   return (
     <SpotFrame
       back={CHART_HREF}
-      pinned={state.kind === "ready"}
+      pinned={state.kind === "ready" || state.kind === "loading"}
       bleed={state.kind === "error" || state.kind === "unknown"}
     >
-      {state.kind === "loading" && <Loading />}
+      {state.kind === "loading" &&
+        (id === null ? <LoadingIndex /> : <LoadingSpot spot={state.spot} />)}
       {state.kind === "error" && (
         <main>
           <NoForecast as="h1" onRetry={() => setAttempt((n) => n + 1)} />
@@ -227,6 +244,7 @@ function SpotRoute({
           spot={state.spot}
           forecast={state.forecast}
           point={state.point ?? null}
+          pending={state.pending}
           rider={rider}
           onRider={changeRider}
           onRetry={() => setAttempt((n) => n + 1)}
@@ -421,7 +439,54 @@ function SpotIndex({ spots }: { spots: readonly RidingSpot[] }) {
   );
 }
 
-function Loading() {
+/**
+ * A spot's page before its forecast: the name and the county as soon as they
+ * are known, and under them the shape of the report (report/SpotReport.tsx), at
+ * the sizes it comes in, so that nothing moves as it lands.
+ */
+function LoadingSpot({ spot }: { spot?: RidingSpot }) {
+  const s = styles();
+  return (
+    <main
+      className={s.report()}
+      aria-busy="true"
+      aria-label="Loading the forecast"
+    >
+      <div className={s.reportTitle()}>
+        {spot ? (
+          <>
+            <h1 className={s.reportName()}>{spot.name}</h1>
+            {spot.county && (
+              <span className={s.reportCounty()}>
+                {countyName(spot.county)}
+              </span>
+            )}
+          </>
+        ) : (
+          <Skeleton className="h-8 w-56 max-w-full" />
+        )}
+      </div>
+      <div className={s.reportDays()}>
+        {Array.from({ length: 10 }, (_, i) => (
+          <span key={i} className={s.reportDay()} />
+        ))}
+      </div>
+      <div className={s.reportHero()}>
+        <div className={s.reportCard()}>
+          <Skeleton className="h-14 w-40" />
+          <Skeleton className="w-28" />
+          <Skeleton className="mt-auto w-3/4" />
+          <Skeleton className="w-1/2" />
+        </div>
+        <Skeleton shape="block" className="min-h-80" />
+      </div>
+      <Skeleton className="mt-9 h-5 w-24" />
+      <Skeleton shape="block" className="mt-4 min-h-96" />
+    </main>
+  );
+}
+
+function LoadingIndex() {
   const s = styles();
   return (
     <main
@@ -441,6 +506,7 @@ function SpotPage({
   spot,
   forecast,
   point,
+  pending,
   rider,
   onRider,
   onRetry,
@@ -451,6 +517,8 @@ function SpotPage({
   forecast: SpotForecast;
   /** A point on the open water: no star to keep it by, and no stars. */
   point: ReportPoint | null;
+  /** The wind is in, and the waves and the weather are on their way. */
+  pending?: boolean;
   rider: Rider;
   onRider: (rider: Rider) => void;
   /** Reads the forecast again, where no wind came with it. */
@@ -565,6 +633,7 @@ function SpotPage({
           </>
         )
       }
+      pending={pending}
       failed={
         hasWind(forecast) ? undefined : <NoForecast as="h2" onRetry={onRetry} />
       }

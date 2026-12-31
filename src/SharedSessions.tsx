@@ -12,11 +12,12 @@ import type { SharedSession } from "../sessions/shared/types";
 import { sessionLine } from "../sessions/shared/words";
 import { sessionsApi } from "../shared/web/sessionsApi";
 import { letterFace } from "../ui/Avatar";
-import { MAP_BACK_EVENT, openOverMap } from "./PagesOverMap";
+import { openPage } from "../shared/web/openPage";
+import { MAP_BACK_EVENT } from "./PagesOverMap";
 
 const READ_AGAIN_MS = 5 * 60_000;
 
-const press = (id: string) => openOverMap(sharedSessionHref(id));
+const press = (id: string) => openPage(sharedSessionHref(id));
 
 export default function SharedSessions() {
   // The same for everyone: whose each is, its own page says.

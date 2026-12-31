@@ -403,10 +403,8 @@ function Accounts() {
             We use a video you send of a spot to improve our simulated webcams.
             Only the site's team can see it. With it we keep when and where it
             was filmed, what the file says about the camera, what you tell us
-            about the wind, and the forecast for that hour. If you let the page
-            see where you are, it stays on your phone until you send a video
-            filmed there. We are sent an email with your nickname and a link to
-            the video.
+            about the wind, and the forecast for that hour. We are sent an email
+            with your nickname and a link to the video.
           </P>
           <P>
             We keep it until you delete your account, or until you ask us to

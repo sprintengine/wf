@@ -80,17 +80,6 @@ test("a spot with no webcam asks for a video, and takes one", async ({
   await expect(
     dialog(page).getByRole("link", { name: "Directions" }),
   ).toHaveAttribute("href", /destination=52\.\d+,-10\.\d+/);
-  // Two hundred metres off, then there.
-  await page.context().grantPermissions(["geolocation"]);
-  await page
-    .context()
-    .setGeolocation({ latitude: 52.27379, longitude: -10.0376, accuracy: 8 });
-  await dialog(page).getByRole("button", { name: "Show where I am" }).click();
-  await expect(dialog(page)).toContainText("Stand 200 m to the west");
-  await page
-    .context()
-    .setGeolocation({ latitude: 52.27379, longitude: -10.04052, accuracy: 8 });
-  await expect(dialog(page)).toContainText("You’re here");
   await dialog(page).getByRole("button", { name: "Upload" }).click();
 
   await choose(page);
@@ -120,8 +109,6 @@ test("a spot with a webcam takes another, and a link opens it", async ({
   const page = await as(AOIFE);
   await page.goto("/spot/kilcrea");
   await page.getByRole("button", { name: /^Add a video/ }).click();
-  await expect(dialog(page)).toContainText("Film Kilcrea");
-  await dialog(page).getByRole("button", { name: "Upload" }).click();
   await expect(dialog(page)).toContainText("Upload your video");
   await page.goto("/spot/kilcrea?video");
   await choose(page);

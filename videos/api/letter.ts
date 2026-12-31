@@ -29,8 +29,7 @@ const TIME_FROM = { file: "from the video", rider: "typed in" };
 const PLACE_FROM = {
   file: "from the video",
   rider: "a pin they placed",
-  phone: "where their phone was",
-  spot: "where we ask riders to stand",
+  spot: "the spot’s own point",
 };
 
 export function videoLetter(

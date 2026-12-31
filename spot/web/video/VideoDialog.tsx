@@ -5,7 +5,7 @@
  * a spot with a webcam takes more of them. It goes to the site's team and is
  * shown to nobody else (videos/api/router.ts).
  */
-import { LocateFixed, Video } from "lucide-react";
+import { Video } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { RidingSpot } from "../../../mcp/api/forecast";
 import type { SiteAuth } from "../../../shared/web/auth";
@@ -28,11 +28,9 @@ import {
 import { shoreFacing } from "../../../force5/src/shoreFacing";
 import { useSpotPicture } from "../useSpotPicture";
 import { SignInFirst } from "../SignInFirst";
-import { compassWords } from "./compassWords";
 import { readVideo } from "./fileFacts";
 import { refusal, videoUpload } from "./send";
 import { metresFrom, SpotMap, type Point } from "./SpotMap";
-import { filmedFrom, standPoint, useHere, wayTo } from "./stand";
 import { fieldOf, timeOf } from "./time";
 
 export type VideoStep = "where" | "upload";
@@ -51,6 +49,19 @@ const styles = tv({
     wind: "grid grid-cols-2 gap-3",
   },
 });
+
+const POINTS = [
+  "north",
+  "north-east",
+  "east",
+  "south-east",
+  "south",
+  "south-west",
+  "west",
+  "north-west",
+];
+export const facingWords = (degrees: number) =>
+  POINTS[Math.round(degrees / 45) % 8];
 
 interface Chosen {
   file: File;
@@ -97,7 +108,6 @@ export default function VideoDialog({
   const id = useId();
   const picture = useSpotPicture(spot);
   const facing = shoreFacing(spot.id);
-  const stand = useMemo(() => standPoint(spot), [spot]);
   const [step, setStep] = useState<VideoStep | "sent">("upload");
   const [chosen, setChosen] = useState<Chosen | null>(null);
   const [filmed, setFilmed] = useState("");
@@ -110,7 +120,6 @@ export default function VideoDialog({
   const [progress, setProgress] = useState<number | null>(null);
   const stop = useRef<AbortController | null>(null);
   const sending = progress !== null;
-  const { here, finding, find } = useHere(first !== null && step === "where");
   useAwake(sending);
 
   const session = useRef(auth);
@@ -160,16 +169,16 @@ export default function VideoDialog({
         : null,
     [facts],
   );
+  const at = moved ?? fromFile ?? spot;
+  const { east, north } = metresFrom(spot, at);
+  const away = Math.hypot(east, north) / 1000;
+
   // The file's own time to the second, until the rider changes it.
   const theirs =
     facts?.takenAt && filmed === fieldOf(Date.parse(facts.takenAt))
       ? Date.parse(facts.takenAt)
       : null;
   const time = theirs ?? timeOf(filmed);
-  const fromPhone = filmedFrom(here, time, spot);
-  const at = moved ?? fromFile ?? fromPhone ?? stand;
-  const { east, north } = metresFrom(spot, at);
-  const away = Math.hypot(east, north) / 1000;
   const late = time !== null && time > Date.now() + 600_000;
   const windKn = numberIn(wind);
   const gustKn = numberIn(gusts);
@@ -189,13 +198,7 @@ export default function VideoDialog({
           timeFrom: theirs === null ? "rider" : "file",
           lat: at.lat,
           lon: at.lon,
-          placeFrom: moved
-            ? "rider"
-            : fromFile
-              ? "file"
-              : fromPhone
-                ? "phone"
-                : "spot",
+          placeFrom: moved ? "rider" : fromFile ? "file" : "spot",
           felt: { windKn, gustKn, note: note.trim() || null },
           file: chosen.facts,
         },
@@ -214,7 +217,7 @@ export default function VideoDialog({
       .finally(() => setProgress(null));
   };
 
-  const place = `${stand.lat},${stand.lon}`;
+  const place = `${spot.lat},${spot.lon}`;
   const signedIn = Boolean(auth?.signedIn);
   const title =
     step === "where"
@@ -277,45 +280,13 @@ export default function VideoDialog({
       {step === "where" && (
         <>
           {picture && (
-            <SpotMap
-              spot={spot}
-              picture={picture}
-              at={stand}
-              facing={facing}
-              here={here}
-            />
+            <SpotMap spot={spot} picture={picture} at={spot} facing={facing} />
           )}
-          {here ? (
-            <p className={s.line()} role="status">
-              {wayTo(here, stand)}
+          {facing !== null && (
+            <p className={s.line()}>
+              Face {facingWords(facing)}, out to the water
             </p>
-          ) : finding === "refused" ? (
-            <p className={s.quiet()} role="status">
-              We can’t see where you are
-            </p>
-          ) : (
-            find && (
-              <div>
-                <Button
-                  size="sm"
-                  disabled={finding === "asking"}
-                  onClick={find}
-                >
-                  <LocateFixed
-                    size={16}
-                    strokeWidth={1.75}
-                    aria-hidden="true"
-                  />
-                  {finding === "asking" ? "Finding you" : "Show where I am"}
-                </Button>
-              </div>
-            )
           )}
-          <p className={s.quiet()}>
-            {facing !== null &&
-              `Face ${compassWords(facing)}, out to the water. `}
-            Keep a little of the ground in front of you in the shot.
-          </p>
         </>
       )}
       {step === "sent" && (

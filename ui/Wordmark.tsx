@@ -57,7 +57,11 @@ export function WordmarkArt({
   const letters = (
     <>
       <path fill={uk ? `url(#${id}fade)` : undefined} d={word} />
-      {!uk && <path className={end} d={WINGFOIL_IE.end} />}
+      {uk ? (
+        <circle className={end} cx={STOP.x} cy={STOP.y} r={STOP.r} />
+      ) : (
+        <path className={end} d={WINGFOIL_IE.end} />
+      )}
     </>
   );
   const sea = (
@@ -111,7 +115,6 @@ export function WordmarkArt({
       )}
       {wave === "bright" && <g opacity={FAINT}>{letters}</g>}
       <g mask={`url(#${id}wave)`}>{letters}</g>
-      {uk && <circle className={end} cx={STOP.x} cy={STOP.y} r={STOP.r} />}
     </svg>
   );
 }

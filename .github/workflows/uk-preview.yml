@@ -75,3 +75,14 @@ jobs:
           npx --yes wrangler@4 pages deploy dist --project-name "$PAGES_PROJECT" --branch uk \
             --commit-hash "$GITHUB_SHA" --commit-message "UK preview" | tee deploy.txt
           grep -Eo 'https://[^ ]+\.pages\.dev' deploy.txt | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY"
+      # What a reader gets from it: the UK's name, Britain's spots and their forecast.
+      - name: Read it back
+        run: |
+          at=$(grep -Eo 'https://uk\.[^ ]+\.pages\.dev' deploy.txt | head -1)
+          get() { curl -sSf --retry 6 --retry-all-errors --retry-delay 10 "$at$1"; }
+          get / | grep -o '<title>[^<]*wingfoiler.co.uk[^<]*</title>'
+          get /spot/gb-rhosneigr | grep -o '<title>Rhosneigr[^<]*wingfoiler.co.uk[^<]*</title>'
+          get /spot/gb-rhosneigr | grep -o '<meta name="robots"[^>]*noindex[^>]*>'
+          get /riding-locations.json | jq -e '[.[] | select(.id | startswith("gb-"))] | length > 300'
+          get /marine/tides.json | jq -e '.spots["gb-rhosneigr"].station != null'
+          get /weather/blend.json | jq -e '.run'

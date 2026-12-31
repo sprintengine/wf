@@ -56,6 +56,7 @@ and its station files:
 - verification  the forecast verification scores (verify.py), one small file.
 """
 from datetime import datetime, timedelta, timezone
+from functools import cache
 import gzip
 import hashlib
 import json
@@ -74,6 +75,10 @@ from squares import (SCHEMA_VERSION as RUN_SCHEMA, SPOT_KEYS, catalogue_squares,
                      check_square_places, load_spot_data, retire, run_path)
 
 MAX_HEIGHT_METRES = 8.0  # Tidal range above LAT; no Irish station approaches this.
+# Britain's go higher: in the Severn, one of the largest tides there is, our own
+# predictions for 2027 reach 15.8 m at Avonmouth.
+GB_MAX_HEIGHT_METRES = 17.0
+GB_TIDE_STATIONS = Path(__file__).with_name("tide_stations_gb.json")
 MIN_HEIGHT_METRES = -1.0
 # How large a measurement a variables bundle may publish: metres and seconds for
 # waves, but a weather bundle carries hectopascals, millimetres and J/kg as well.
@@ -567,7 +572,13 @@ def validate_tide_bundle(public, model, manifest, run, now):
     return objects
 
 
+@cache
+def british_tide_stations():
+    return frozenset(json.loads(GB_TIDE_STATIONS.read_text())["stations"])
+
+
 def validate_station_file(station, identifier, coverage):
+    highest = GB_MAX_HEIGHT_METRES if identifier in british_tide_stations() else MAX_HEIGHT_METRES
     if station.get("station") != identifier or station.get("datum") != "LAT":
         raise ValueError(f"Station file {identifier} has the wrong identity or datum")
     if (station.get("from"), station.get("to")) != (coverage["from"], coverage["to"]):
@@ -580,7 +591,7 @@ def validate_station_file(station, identifier, coverage):
     end = datetime.fromisoformat(coverage["to"].replace("Z", "+00:00"))
     if len(curve) != int((end - start).total_seconds() // (step * 60)) + 1:
         raise ValueError(f"Station file {identifier} curve length does not match its window")
-    if not all(number(height, MAX_HEIGHT_METRES, MIN_HEIGHT_METRES) for height in curve):
+    if not all(number(height, highest, MIN_HEIGHT_METRES) for height in curve):
         raise ValueError(f"Implausible predicted height for {identifier}")
     events = station.get("events")
     if not isinstance(events, list) or len(events) < 2:
@@ -593,7 +604,7 @@ def validate_station_file(station, identifier, coverage):
         previous = moment
         if event.get("kind") not in ("high", "low"):
             raise ValueError(f"Unknown tide event kind for {identifier}")
-        if not number(event.get("height"), MAX_HEIGHT_METRES, MIN_HEIGHT_METRES):
+        if not number(event.get("height"), highest, MIN_HEIGHT_METRES):
             raise ValueError(f"Implausible event height for {identifier}")
         index = round((moment - start).total_seconds() / (step * 60))
         near = curve[max(0, index - 1):index + 2]

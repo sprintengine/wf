@@ -2011,8 +2011,13 @@ export default function App() {
       : spotsBounds(listedSpots);
     if (!map || !bounds) return;
     map.fitBounds(bounds, {
-      // Clear of the dock at the map's foot: a fitted spot never under it.
-      padding: fitPaddingOver(dockRoomRef.current),
+      // Clear of the dock at the map's foot, and the favourites of the legend
+      // that stays beside the list: a fitted spot never under either. Nearby
+      // follows the map's middle, so its fit is not put off to one side.
+      padding: fitPaddingOver(
+        dockRoomRef.current,
+        split && finderScope !== "near",
+      ),
       maxZoom: round ? FOIL_FULL_ZOOM : 11,
       duration: reducedMotion ? 0 : duration,
     });

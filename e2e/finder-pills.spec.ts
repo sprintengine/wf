@@ -124,9 +124,12 @@ async function country(page: Page) {
   await expect(lights(page)).toHaveCount(149, { timeout: 30000 });
   await rest(page);
   const more = page.locator("[data-finder-more]");
+  // With all it has room for on the list, it has no such line yet.
   for (let i = 0; i < 5; i++) {
     if (
-      /^There are 149 /.test((await more.textContent().catch(() => "")) ?? "")
+      /^There are 149 /.test(
+        (await more.textContent({ timeout: 500 }).catch(() => "")) ?? "",
+      )
     )
       break;
     await panel(page).getByRole("button", { name: "Zoom out" }).click();

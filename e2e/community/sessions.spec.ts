@@ -206,10 +206,15 @@ test("a published session is on the leaderboards and the rider's page, until it 
   await onMap.click();
   const its = rider.getByRole("link", { name: "Its page" });
   const href = (await its.getAttribute("href"))!;
+  // On a phone too, where the sheet it is in stands on another's buttons.
+  const wide = rider.viewportSize()!;
+  await rider.setViewportSize({ width: 390, height: 844 });
   await sharing();
-  await expect(copy).toBeVisible();
+  await expect(copy).toBeInViewport({ ratio: 1 });
+  await expect(picture).toBeInViewport({ ratio: 1 });
   await rider.keyboard.press("Escape");
   await expect(picture).toHaveCount(0);
+  await rider.setViewportSize(wide);
   const told = async () => (await page.request.get(href)).text();
   const drawn = async () =>
     (await page.request.get(`/share${href}.png`)).status();

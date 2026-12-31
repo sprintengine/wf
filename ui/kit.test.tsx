@@ -967,7 +967,7 @@ describe("Dialog", () => {
       expect.arrayContaining(["hidden", "max-sm:block"]),
     );
     expect(words(s.actions())).toEqual(
-      expect.arrayContaining(["max-sm:*:flex-1", "max-sm:*:h-12"]),
+      expect.arrayContaining(["max-sm:*:flex-1", "max-sm:*:not-open:h-12"]),
     );
     const css = build(["max-sm:w-full"]);
     expect(css).toMatch(/@media \(width < 40rem\)/);

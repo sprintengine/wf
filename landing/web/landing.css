@@ -287,6 +287,23 @@
 .ld-said {
   position: absolute;
 }
+.ld-said.is-ask {
+  visibility: hidden;
+}
+.ld-bot:focus-visible .ld-bots {
+  visibility: hidden;
+}
+.ld-bot:focus-visible .is-ask {
+  visibility: visible;
+}
+@media (hover: hover) {
+  .ld-bot:hover .ld-bots {
+    visibility: hidden;
+  }
+  .ld-bot:hover .is-ask {
+    visibility: visible;
+  }
+}
 .ld-bots :is(img, b) {
   width: 18px;
   height: 18px;

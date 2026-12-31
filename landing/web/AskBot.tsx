@@ -1,7 +1,8 @@
 /**
  * The button beside "Open the forecast": it copies a prompt that connects the
  * rider's own bot to the site's MCP server (ai/web/install.ts `botPrompt`). It
- * shows the marks of the bots that take one, and once pressed what it did.
+ * shows the marks of the bots that take one, under a pointer what it is for,
+ * and once pressed what it did.
  */
 import { useEffect, useState } from "react";
 import { ASSISTANTS, botPrompt, mcpUrl } from "../../ai/web/install";
@@ -27,7 +28,7 @@ async function copyText(text: string): Promise<boolean> {
   }
 }
 
-const ASK = "Copy prompt for your bot";
+const ASK = "Prompt for bots";
 const SAYS = {
   copied: "Prompt copied",
   failed: "Couldn’t copy",
@@ -49,7 +50,7 @@ export function AskBot() {
       <Button
         variant="quiet"
         className="ld-btn ld-bot"
-        aria-label={ASK}
+        aria-label="Copy prompt for bots"
         onClick={() => void copy()}
       >
         <span className="ld-bots" data-said={said !== null || undefined}>
@@ -65,7 +66,11 @@ export function AskBot() {
             ),
           )}
         </span>
-        {said && <span className="ld-said">{SAYS[said]}</span>}
+        {said ? (
+          <span className="ld-said">{SAYS[said]}</span>
+        ) : (
+          <span className="ld-said is-ask">{ASK}</span>
+        )}
       </Button>
       <span className="sr-only" role="status">
         {said ? SAYS[said] : ""}

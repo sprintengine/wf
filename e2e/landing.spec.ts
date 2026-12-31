@@ -151,8 +151,12 @@ test.describe("the landing page", () => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.goto("/?welcome");
     const button = page.getByRole("button", {
-      name: "Copy prompt for your bot",
+      name: "Copy prompt for bots",
     });
+    const words = button.getByText("Prompt for bots");
+    await expect(words).toBeHidden();
+    await button.hover();
+    await expect(words).toBeVisible();
     await button.click();
     await expect(button).toHaveText("Prompt copied");
     const copied = await page.evaluate(() => navigator.clipboard.readText());

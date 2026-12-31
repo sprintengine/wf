@@ -405,6 +405,10 @@ function Accounts() {
             everyone. We keep its words, out of sight, in case someone reported
             it, until you delete your account.
           </P>
+          <P>
+            Members who are signed in can find you by your nickname, to mention
+            you in a comment.
+          </P>
         </Section>
       )}
 

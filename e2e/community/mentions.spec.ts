@@ -153,3 +153,30 @@ test("an @ offers activities and events, and posts links to them", async ({
     expect(gone.status()).toBe(204);
   }
 });
+
+test("an @ finds a member who has only just joined", async ({ as, page }) => {
+  const joined = `new${Date.now().toString(36)}`;
+  const aoife = await as(AOIFE);
+  await open(aoife, "inch");
+  await box(aoife).pressSequentially("@");
+  await expect(list(aoife).getByRole("option").first()).toBeVisible();
+
+  // Their first request makes them a member.
+  const me = await page.request.get("/api/me", {
+    headers: { Authorization: `Bearer dev:${joined}` },
+  });
+  expect(me.ok(), await me.text()).toBe(true);
+  // The list Aoife's browser keeps is from before, and two minutes old.
+  await aoife.evaluate(() => {
+    const key = "wingfoil:mentions.v1";
+    const kept = JSON.parse(localStorage.getItem(key)!);
+    kept.at -= 120000;
+    localStorage.setItem(key, JSON.stringify(kept));
+  });
+  await box(aoife).pressSequentially(joined);
+  await list(aoife).getByRole("option", { name: joined }).click();
+  await comments(aoife).getByRole("button", { name: "Post comment" }).click();
+  await expect(
+    comments(aoife).getByRole("listitem").filter({ hasText: joined }),
+  ).toBeVisible();
+});

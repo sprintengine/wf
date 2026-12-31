@@ -47,6 +47,18 @@ export function memoryUsersRepo(
       return owner && !forgotten.has(owner.id) ? owner : null;
     },
 
+    async latestUsers(limit) {
+      return [...users.values()]
+        .filter((u) => !forgotten.has(u.id))
+        .sort(
+          (a, b) =>
+            b.createdAt.localeCompare(a.createdAt) ||
+            (a.handle < b.handle ? -1 : 1),
+        )
+        .slice(0, limit)
+        .map(({ handle, displayName }) => ({ handle, displayName }));
+    },
+
     async countUsers() {
       return users.size - forgotten.size;
     },

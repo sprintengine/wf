@@ -1798,6 +1798,29 @@ describe("SQLite", async () => {
       expect(await users.countUsers()).toBe(2);
     });
 
+    it("lists the members, the latest to join first and none who left", async () => {
+      await backend.reset();
+      const users = sqliteUsersRepo(backend.sql);
+      const ids = [];
+      for (const name of ["aoife", "cian", "niamh"])
+        ids.push(await backend.addUser(name));
+      for (const [i, id] of ids.entries())
+        await backend.sql`
+          update users set created_at = ${new Date(Date.UTC(2026, 0, i + 1))}
+          where id = ${id}`;
+      const [aoife, , niamh] = await Promise.all(
+        ids.map((id) => users.getUser(id)),
+      );
+      await users.forgetUser(ids[1]);
+      expect(await users.latestUsers(9)).toEqual(
+        [niamh, aoife].map((u) => ({
+          handle: u!.handle,
+          displayName: u!.displayName,
+        })),
+      );
+      expect(await users.latestUsers(1)).toHaveLength(1);
+    });
+
     // No repo method archives a channel: it is a row edited by hand, so only
     // this run can reach it.
     it("takes an archived channel out of the rail and the feed, and still resolves it", async () => {

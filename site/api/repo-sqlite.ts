@@ -75,6 +75,14 @@ export function sqliteUsersRepo(
       return rows.length ? toUser(rows[0]) : null;
     },
 
+    async latestUsers(limit) {
+      return sql<Pick<User, "handle" | "displayName">[]>`
+        select handle, display_name as "displayName" from users
+        where deleted_at is null
+        order by created_at desc, handle
+        limit ${limit}`;
+    },
+
     async countUsers() {
       const rows = await sql<{ count: number }[]>`
         select count(*) as count from users where deleted_at is null`;

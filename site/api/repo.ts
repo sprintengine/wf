@@ -43,6 +43,8 @@ export interface UsersRepo {
    */
   forgetUser(id: string): Promise<void>;
   isForgotten(id: string): Promise<boolean>;
+  /** Who has an account, the latest to join first. */
+  latestUsers(limit: number): Promise<Pick<User, "handle" | "displayName">[]>;
   /** Everyone with an account: the community's member count. */
   countUsers(): Promise<number>;
 }

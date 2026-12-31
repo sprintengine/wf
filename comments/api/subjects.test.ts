@@ -288,9 +288,9 @@ describe("naming things in a comment", () => {
     for (const mark of [
       `activities:${id}`,
       `events:${newId()}`,
-      // An account's id, and a rider who has published nothing.
+      // An account's id, and nobody.
       "riders:dev_aoife",
-      "riders:aoife",
+      "riders:nobody",
       `authors:${newId()}`,
     ])
       expect((await post(t, "cian", `<@${mark}>`)).status, mark).toBe(400);
@@ -301,7 +301,7 @@ describe("naming things in a comment", () => {
     expect((await post(t, "cian", many)).status).toBe(400);
   });
 
-  it("names riders with a profile and whoever wrote here, and never their ids", async () => {
+  it("names any member and whoever wrote here, and never their ids", async () => {
     const t = await harness();
     await activity(t, true, false);
     const { comment: first } = await post(t, "niamh", "Hello");
@@ -315,6 +315,9 @@ describe("naming things in a comment", () => {
       ["niamh", null],
     ]);
     expect(JSON.stringify(comment)).not.toContain("dev_");
+    // A member who has published nothing has no page to open.
+    const joined = await post(t, "cian", "Hi <@riders:sorcha>");
+    expect(named(joined.comment)).toEqual([["sorcha", null]]);
     // A comment somewhere else names nobody here.
     const elsewhere = await t.call("POST", "/spots/tramore", "cian", {
       body: `<@authors:${first.id}>`,
@@ -345,13 +348,16 @@ describe("naming things in a comment", () => {
     expect(own.find((i) => i.kind === "events")?.id).toBe(id);
     const others = await list("cian");
     expect(others.map((i) => i.kind)).not.toContain("activities");
-    expect(others.map((i) => i.kind)).not.toContain("riders");
+    const riders = async (user: string) =>
+      (await list(user)).filter((i) => i.kind === "riders").map((i) => i.id);
+    // Everybody else with an account, whoever rode last first.
     await t.sessions.setPublished(mine.id, true);
-    expect(await list("cian")).toContainEqual({
-      kind: "riders",
-      id: "aoife",
-      name: "aoife",
-    });
+    const seen = await riders("cian");
+    expect(seen[0]).toBe("aoife");
+    expect(seen.slice(1)).toEqual(["niamh", "sorcha"]);
+    expect(await riders("aoife")).not.toContain("aoife");
+    await t.users.forgetUser("dev_niamh");
+    expect(await riders("cian")).toEqual(["aoife", "sorcha"]);
     expect(JSON.stringify(await list("cian"))).not.toContain("dev_");
   });
 });

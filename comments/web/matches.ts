@@ -22,7 +22,7 @@ const AT_FIRST: Record<Mentionable["kind"], number> = {
   spots: 2,
   listings: 1,
   "lost-found": 1,
-  riders: 0,
+  riders: 2,
 };
 
 export function matchesFor(

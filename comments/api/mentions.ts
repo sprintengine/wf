@@ -194,10 +194,22 @@ export function mentionsOf({
         detail: placeName(row.spotId),
       }));
 
-  const ridersBut = async (userId: string): Promise<Mentionable[]> =>
-    ((await sessions?.repo.riders(MOST.riders)) ?? [])
-      .filter((row) => row.userId !== userId)
-      .map((row) => ({ kind: "riders", id: row.handle, name: row.name }));
+  /** Every member: the latest to ride first, then the latest to join. */
+  const ridersBut = async (userId: string): Promise<Mentionable[]> => {
+    const [me, riding, members] = await Promise.all([
+      people.users.getUser(userId),
+      sessions?.repo.riders(MOST.riders) ?? [],
+      people.users.latestUsers(MOST.riders),
+    ]);
+    const names = new Map([
+      ...riding.map((row) => [row.handle, row.name] as const),
+      ...members.map((row) => [row.handle, row.displayName] as const),
+    ]);
+    if (me) names.delete(me.handle);
+    return [...names]
+      .slice(0, MOST.riders)
+      .map(([id, name]) => ({ kind: "riders", id, name }));
+  };
 
   return {
     async list(userId) {
@@ -234,9 +246,7 @@ export function mentionsOf({
         }
         if (kind === "riders") {
           const user = await people.users.getUserByHandle(id);
-          return user && (await sessions?.repo.known(user.id))
-            ? markOf({ kind, id: user.id })
-            : null;
+          return user && markOf({ kind, id: user.id });
         }
         return (await resolve(kind, id)) && markOf({ kind, id });
       };

@@ -1,14 +1,10 @@
 /**
- * The finder's time picker, at its map's foot (src/MapDock.tsx): the one day
- * the finder shows, from first light to last, and a thumb with the hour on
- * it. The wind by the hour is on the cards; this chooses which hour they and
- * the map show. The day itself is stepped in the list's head.
- *
- * Where the map has the screen (`days`) it is one slim line: the track and the
- * hour on its thumb, between the arrows that step the day. The day's name and
- * the hours' figures open over it while it is used, and fold away a moment
- * after, so that the map has the room. On another day than today the thumb
- * names that day too, folded or not.
+ * The time picker at the foot of the finder's map (src/MapDock.tsx) and of the
+ * chart (src/ChartTime.tsx): one slim line, the track and the hour on its
+ * thumb, between the arrows that step the day. The day's name and the hours'
+ * figures open over it while it is used, and fold away a moment after, so that
+ * the map has the room. On another day than today the thumb names that day
+ * too, folded or not.
  *
  * It is a native range input the size of the whole track, so a finger, a
  * mouse and a screen reader have the platform's own; what is seen is drawn
@@ -53,8 +49,8 @@ function DayScrub({
   onPick: (time: number) => void;
   /** An hour as a screen reader says it: "Today 13:00". */
   valueText: (time: number) => string;
-  /** The days to step through and the one shown, where no list beside says them. */
-  days?: { dates: readonly string[]; day: string } | null;
+  /** The days to step through and the one shown. */
+  days: { dates: readonly string[]; day: string };
   onDay: (date: string) => void;
 }) {
   /** Where the finger has the thumb, between hours; null at rest. */
@@ -82,9 +78,9 @@ function DayScrub({
   const last = hours[hours.length - 1];
   const at = held ?? settled;
   const shown = held === null ? settled : hours[nearestIndex(hours, held)];
-  const elsewhere = !!days && days.day !== days.dates[0];
+  const elsewhere = days.day !== days.dates[0];
   // From a week on the weekday comes round again, so it has its date with it.
-  const again = !!days && days.dates.indexOf(days.day) >= 7;
+  const again = days.dates.indexOf(days.day) >= 7;
   const place = (t: number) =>
     ({ "--ds-at": shareOf(hours, t) }) as CSSProperties;
 
@@ -179,16 +175,10 @@ function DayScrub({
       </b>
     </div>
   );
-  if (!days)
-    return (
-      <div className="day-scrub" data-day-scrub>
-        {line}
-      </div>
-    );
   const words = dayWords(days.day, now);
   return (
     <div
-      className={`day-scrub is-slim${elsewhere ? " is-elsewhere" : ""}${again ? " is-again" : ""}${open ? " is-open" : ""}`}
+      className={`day-scrub${elsewhere ? " is-elsewhere" : ""}${again ? " is-again" : ""}${open ? " is-open" : ""}`}
       data-day-scrub={open ? "open" : "folded"}
     >
       <p className="ds-day" aria-live="polite" data-finder-day={days.day}>

@@ -100,7 +100,9 @@ async function finderReads(page: Page, count: number) {
       .locator("[data-finder-list]")
       .getByRole("button", { name: "Favourites" }),
   ).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator("[data-finder-day]")).toContainText("Today");
+  await expect(page.locator("[data-finder-day]").first()).toContainText(
+    "Today",
+  );
   const brandon = cards(page).filter({ hasText: "Brandon Bay" });
   await expect(
     brandon.locator('[data-bar="wind"] [data-block]').first(),

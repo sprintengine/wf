@@ -2719,3 +2719,12 @@ the tide and the weather, then the next good time.
 - **Now has no name.** Another hour is named at the end of the stars' row, so
   the card is the same height at every hour.
 - **Water with no waves says its temperature once.**
+
+**2026-12-31 — The finder's map is the same beside the list as on a phone.**
+The owner, of the see-through buttons and time line on the map alone: "let's
+just keep it this transparent thing on this view and the view with the sidebar
+on the left". So beside the list the map runs to its own foot, with the slim
+time line over it in place of the solid bar, the events, locate and field
+buttons round and see-through at its lower right, and the legend at its lower
+left. The zoom, a computer's alone, is a pill of the same glass. This replaces
+the bar "as opaque as the page" and the figures always in sight under it.

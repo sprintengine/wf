@@ -189,8 +189,8 @@ test("at the whole country, Dublin close in and Sligo: a pill for each card in v
   // No spot's name stands on the map.
   await expect(page.locator(".spot-marker .lt-lab:visible")).toHaveCount(0);
 
-  await closeIn(page, "dollymount", 3);
-  await expect(cards(page).filter({ hasText: "Dollymount" })).toHaveCount(1);
+  await closeIn(page, "kilcrea", 3);
+  await expect(cards(page).filter({ hasText: "Kilcrea" })).toHaveCount(1);
   const dublin = await pillsAreTheCardsInView(page);
   expect(dublin.pills.length).toBeGreaterThan(2);
   // So close, some move clear of their neighbours, each with a notch.

@@ -38,15 +38,14 @@ const KEY_MS = 3200;
 /**
  * The Spot finder's map dock, a bar along the whole foot of the map: the hour
  * the map is at. (The full chart chooses its field in its Layers sheet,
- * src/LayersSheet.tsx, and has no dock.) It is as opaque as the page, so the
- * map ends at its edge and no colour of the map's is dimmed under it.
+ * src/LayersSheet.tsx, and has no dock.) The map shows through it and
+ * through the buttons, the same on a phone and beside the list.
  *
  * The bar is the day's hours alone (src/DayScrub.tsx). What the map is
  * coloured with stands over its right end: the fields' one round button, and
- * the legend (src/MapScales.tsx). Beside the list the legend stays there over
- * the button (`keyStays`); on a phone's map, which has not the room, it stands
- * over the bar's left end for a moment as the map opens and after a field is
- * chosen, then goes.
+ * over its left end the legend (src/MapScales.tsx). Beside the list the legend
+ * stays (`keyStays`); on a phone's map, which has not the room, it is there for
+ * a moment as the map opens and after a field is chosen, then goes.
  *
  * The button is the glyph of the field that is on. Pressing it opens the
  * fields' lit chips (ui/Chip.tsx `lit`) in its place, one above the other,
@@ -92,7 +91,7 @@ export default function MapDock({
   onRoom?: (px: number) => void;
   /** The page's round buttons for the map, over the bar's right end. */
   side?: ReactNode;
-  /** The legend stays, over the fields' button; else it goes after a moment. */
+  /** The legend stays; else it goes after a moment. */
   keyStays?: boolean;
   /** The day's hours, once the page has them. */
   children?: ReactNode;
@@ -286,11 +285,10 @@ export default function MapDock({
     >
       <div className="md-side">
         {side}
-        {keyStays && legend}
         {open ? chipGroup : foldButton}
       </div>
       <div className="md-hours">{children}</div>
-      {!keyStays && legend}
+      {legend}
     </div>
   );
 }

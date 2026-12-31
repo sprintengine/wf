@@ -917,9 +917,11 @@
 .chart-tools [data-account-face] > span {
   box-shadow: var(--shadow-float);
 }
-/* A phone's finder map has one glass for all that floats on it: the buttons
-   at the top and the side, and the time line at the foot (.is-slim). */
-.app-shell[data-narrow="map"] {
+/* The finder's map has one glass for all that floats on it, on a phone and
+   beside the list: the buttons at the top and the side, and the time line at
+   the foot (.day-scrub). */
+.app-shell[data-narrow="map"],
+.panel-tools {
   --map-glass: color-mix(in srgb, var(--color-ground) 35%, transparent);
   --map-glass-blur: blur(10px) saturate(1.4);
 }
@@ -929,7 +931,8 @@
     .chart-tools .f5-site-menu > button,
     .chart-tools [data-spot-search-open],
     .md-side .map-float
-  ) {
+  ),
+.panel-tools :is(.zbox, .md-side .map-float) {
   background: var(--map-glass);
   backdrop-filter: var(--map-glass-blur);
   -webkit-backdrop-filter: var(--map-glass-blur);
@@ -951,21 +954,19 @@
 }
 
 /* The finder's zoom beside the list (src/App.tsx `panel-tools`). */
-/* Each key a control's corner inside the box's, a little apart: the box's
-   inset plus the key's corner is the box's own, so the curves nest. */
 .zbox {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 4px;
+  width: 44px;
+  border-radius: var(--radius-pill);
 }
 .zbox button {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 30px;
+  width: 44px;
+  height: 40px;
   border: 0;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--color-ink);
   font: 500 var(--text-lead) / 1 var(--font-mono);
@@ -1180,8 +1181,8 @@
   backdrop-filter: blur(14px) saturate(1.4);
   -webkit-backdrop-filter: blur(14px) saturate(1.4);
 }
-/* The map's dock (src/MapDock.tsx): a bar along the map's whole foot, the
-   page's own ground, where the map ends. */
+/* The map's dock (src/MapDock.tsx): a bar along the map's whole foot, the map
+   seen through it. */
 .map-dock {
   position: absolute;
   /* A pixel past the map's edge, or a line of the map shows under it where
@@ -1189,7 +1190,6 @@
   inset: auto 0 -1px;
   z-index: 24;
   padding-bottom: 1px;
-  background: var(--color-ground);
 }
 /* The fields' chips, open in their button's place: one above the other,
    each its glyph and its word. */
@@ -1208,8 +1208,8 @@
   padding-inline: 10px 14px;
 }
 /* Over the bar's right end, one above the other: the page's own round
-   buttons for the map (the locate button), the legend where it stays, and
-   under them the fields' one button. */
+   buttons for the map (the events, the locate button) and under them the
+   fields' one button. */
 .md-side {
   position: absolute;
   right: 12px;
@@ -1238,9 +1238,9 @@
 .map-dock[data-field="tide"] .md-fold {
   color: var(--color-glow-tide-ink);
 }
-/* The legend: on a phone's map over the bar's left end for a moment, clear of
-   the round buttons at its right end; beside the list, over the fields' button
-   for as long as a field is on (src/MapDock.tsx). */
+/* The legend, over the bar's left end, clear of the round buttons at its right
+   end: on a phone's map for a moment, beside the list for as long as a field
+   is on (src/MapDock.tsx). */
 .md-key {
   position: absolute;
   left: 8px;
@@ -1249,10 +1249,6 @@
   animation: md-key-in var(--transition-duration-fast) ease-out;
   padding: 10px 12px;
   border-radius: var(--radius-surface);
-}
-.md-key[data-map-key="stays"] {
-  position: static;
-  max-width: none;
 }
 @keyframes md-key-in {
   from {
@@ -1335,19 +1331,63 @@ p.map-legend {
 }
 
 /* ---- the day's hours (src/DayScrub.tsx) ----
-   A track from the first hour to the last with a thumb that says the hour.
+   One slim line: a track from the first hour to the last with a thumb that
+   says the hour, the day's arrows at its two ends. The figures and the day's
+   name stand over it while it is used. What can be pressed reaches past the
+   line, over the map, to a thumb's height.
    Everything is placed as the input places its own thumb: its middle runs
    from half a thumb inside one end to half a thumb inside the other. */
 .day-scrub {
-  --ds-thumb: 60px;
+  --ds-thumb: 54px;
+  position: relative;
   container-type: inline-size;
-  padding: 4px 12px 6px;
   user-select: none;
   -webkit-user-select: none;
 }
+.day-scrub.is-elsewhere {
+  --ds-thumb: 84px;
+}
+.day-scrub.is-again {
+  --ds-thumb: 106px;
+}
+/* One sheet of glass under it all, the map seen through it at rest. Used, it
+   grows a shelf for the figures and is more solid. It is drawn here and not on
+   the dock, whose round buttons are glass of their own. */
+.day-scrub::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 calc(-1px - env(safe-area-inset-bottom));
+  background: var(--map-glass);
+  backdrop-filter: var(--map-glass-blur);
+  -webkit-backdrop-filter: var(--map-glass-blur);
+  transition:
+    top var(--transition-duration-fast) ease-out,
+    background-color var(--transition-duration-fast) ease-out;
+}
+.day-scrub.is-open::before {
+  top: -22px;
+  background: var(--map-float);
+}
+.day-scrub [data-finder-days] {
+  gap: 0;
+}
+.day-scrub [data-day-step] {
+  position: relative;
+  width: 44px;
+  height: 36px;
+  min-height: 0;
+}
+.day-scrub [data-day-step]::after {
+  content: "";
+  position: absolute;
+  inset: -8px 0 0;
+}
 .ds-hours {
   position: relative;
-  height: 54px;
+  flex: 1;
+  min-width: 0;
+  height: 36px;
 }
 .ds-hours > :is(.ds-now, .ds-mark, .ds-thumb) {
   position: absolute;
@@ -1357,40 +1397,36 @@ p.map-legend {
 .ds-track,
 .ds-gone {
   position: absolute;
-  top: 18px;
-  /* From the first figure's outer edge to the last's. */
-  left: 22px;
+  top: 16px;
+  left: 0;
   height: 4px;
   border-radius: var(--radius-pill);
 }
 .ds-track {
-  right: 22px;
-  background: var(--color-line-strong);
+  right: 0;
+  background: color-mix(in srgb, var(--color-ink) 45%, transparent);
 }
 /* The hours gone, fainter. */
 .ds-gone {
-  width: calc(
-    var(--ds-thumb) / 2 - 22px + var(--ds-at) * (100% - var(--ds-thumb))
-  );
+  width: calc(var(--ds-thumb) / 2 + var(--ds-at) * (100% - var(--ds-thumb)));
   background: color-mix(in srgb, var(--color-ground) 55%, transparent);
 }
 .ds-now {
-  top: 13px;
+  top: 11px;
   width: 2px;
   height: 14px;
   margin-left: -1px;
   background: var(--color-pen);
 }
 .ds-mark {
-  top: 38px;
+  top: -16px;
   transform: translateX(-50%);
   font: 500 var(--text-label) / 14px var(--font-body);
   font-variant-numeric: tabular-nums;
-  color: var(--color-ink-muted);
+  color: var(--color-ink);
 }
 .ds-mark.is-on {
   font-weight: 700;
-  color: var(--color-ink);
 }
 /* Where the hours stand too close for every figure, the first, the last
    and thirds between have theirs (src/dayScrub.ts `scrubMarks`). */
@@ -1402,12 +1438,12 @@ p.map-legend {
 .ds-thumb {
   top: 5px;
   width: var(--ds-thumb);
-  height: 30px;
+  height: 26px;
   transform: translateX(-50%);
   border-radius: var(--radius-pill);
   background: var(--color-ink);
   text-align: center;
-  font: 700 var(--text-body) / 30px var(--font-body);
+  font: 700 var(--text-label) / 26px var(--font-body);
   font-variant-numeric: tabular-nums;
   color: var(--color-ink-inverse);
   /* A press along the track, or a key: the thumb goes there. */
@@ -1424,9 +1460,9 @@ p.map-legend {
 /* The input itself, over all of it and unseen. */
 .ds-input {
   position: absolute;
-  inset: 0;
+  inset: -8px 0 0;
   width: 100%;
-  height: 100%;
+  height: 44px;
   margin: 0;
   appearance: none;
   -webkit-appearance: none;
@@ -1435,16 +1471,21 @@ p.map-legend {
   cursor: pointer;
   touch-action: pan-y;
 }
-.ds-input::-webkit-slider-thumb {
+/* An iPhone's browser gives the thumb a shadow of its own, which stood as a
+   grey square round ours. */
+.ds-input::-webkit-slider-thumb,
+.ds-input::-webkit-slider-thumb:active {
   -webkit-appearance: none;
   width: var(--ds-thumb);
-  height: 54px;
+  height: 44px;
+  border: 0;
   background: transparent;
+  box-shadow: none;
   cursor: grab;
 }
 .ds-input::-moz-range-thumb {
   width: var(--ds-thumb);
-  height: 54px;
+  height: 44px;
   border: 0;
   background: transparent;
   cursor: grab;
@@ -1455,87 +1496,6 @@ p.map-legend {
 .ds-input:focus-visible + .ds-thumb {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
-}
-/* A phone's map: one slim line, the day's arrows at its two ends. The figures
-   and the day's name stand over it while it is used. What can be pressed
-   reaches past the line, over the map, to a thumb's height. */
-.day-scrub.is-slim {
-  --ds-thumb: 54px;
-  position: relative;
-  padding: 0;
-}
-.day-scrub.is-elsewhere {
-  --ds-thumb: 84px;
-}
-.day-scrub.is-again {
-  --ds-thumb: 106px;
-}
-.is-slim [data-finder-days] {
-  gap: 0;
-}
-.is-slim [data-day-step] {
-  position: relative;
-  width: 44px;
-  height: 36px;
-  min-height: 0;
-}
-.is-slim [data-day-step]::after {
-  content: "";
-  position: absolute;
-  inset: -8px 0 0;
-}
-.is-slim .ds-hours {
-  flex: 1;
-  min-width: 0;
-  height: 36px;
-}
-.is-slim :is(.ds-track, .ds-gone) {
-  top: 16px;
-  left: 0;
-}
-.is-slim .ds-track {
-  right: 0;
-}
-.is-slim .ds-gone {
-  width: calc(var(--ds-thumb) / 2 + var(--ds-at) * (100% - var(--ds-thumb)));
-}
-.is-slim .ds-now {
-  top: 11px;
-}
-.is-slim .ds-thumb {
-  height: 26px;
-  font-size: var(--text-label);
-  line-height: 26px;
-}
-.is-slim .ds-input {
-  top: -8px;
-  height: 44px;
-}
-/* One sheet of glass under it all, the map seen through it at rest. Used, it
-   grows a shelf for the figures and is more solid. It is drawn here and not on
-   the dock, whose round buttons are glass of their own. */
-.is-slim::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0 0 calc(-1px - env(safe-area-inset-bottom));
-  background: var(--map-glass);
-  backdrop-filter: var(--map-glass-blur);
-  -webkit-backdrop-filter: var(--map-glass-blur);
-  transition:
-    top var(--transition-duration-fast) ease-out,
-    background-color var(--transition-duration-fast) ease-out;
-}
-.is-slim.is-open::before {
-  top: -22px;
-  background: var(--map-float);
-}
-.is-slim .ds-track {
-  background: color-mix(in srgb, var(--color-ink) 45%, transparent);
-}
-.is-slim .ds-mark {
-  top: -16px;
-  color: var(--color-ink);
 }
 .ds-day {
   position: absolute;
@@ -1556,12 +1516,12 @@ p.map-legend {
   font-weight: 500;
   color: var(--color-ink-muted);
 }
-.is-slim .ds-mark,
+.ds-mark,
 .ds-day {
   opacity: 0;
   transition: opacity var(--transition-duration-fast) ease-out;
 }
-.is-slim.is-open .ds-mark,
+.is-open .ds-mark,
 .is-open .ds-day {
   opacity: 1;
 }
@@ -1570,26 +1530,26 @@ p.map-legend {
 .map-dock:has(.day-scrub.is-open) {
   z-index: 27;
 }
-.narrow-foot:not(:has(.spot-peek)) .map-dock:has(.day-scrub.is-open) .md-side {
-  transform: translateY(-22px);
+.map-dock:has(.day-scrub.is-open) :is(.md-side, .md-key) {
+  translate: 0 -22px;
 }
-.narrow-foot .md-side {
-  transition: transform var(--transition-duration-fast) ease-out;
+.map-dock :is(.md-side, .md-key) {
+  transition: translate var(--transition-duration-fast) ease-out;
 }
-.narrow-foot:has(.spot-peek) .is-slim .ds-mark {
+.narrow-foot:has(.spot-peek) .ds-mark {
   display: none;
 }
-.narrow-foot:has(.spot-peek) .is-slim::before {
+.narrow-foot:has(.spot-peek) .day-scrub::before {
   top: 0;
 }
 .narrow-foot:has(.spot-peek) .ds-day {
   bottom: calc(100% + 4px);
 }
 @media (prefers-reduced-motion: reduce) {
-  .is-slim::before,
-  .is-slim .ds-mark,
+  .day-scrub::before,
+  .ds-mark,
   .ds-day,
-  .narrow-foot .md-side {
+  .map-dock :is(.md-side, .md-key) {
     transition: none;
   }
 }
@@ -1608,11 +1568,11 @@ p.map-legend {
     margin-inline: auto;
     padding: 0;
   }
-  .chart-time .is-slim::before {
+  .chart-time .day-scrub::before {
     inset: 0;
     border-radius: var(--radius-dialog);
   }
-  .chart-time .is-slim.is-open::before {
+  .chart-time .is-open::before {
     top: -22px;
   }
 }
@@ -1747,9 +1707,6 @@ p.map-legend {
   top: 12px;
   right: 12px;
 }
-.panel-tools .panel-locate {
-  top: 92px;
-}
 
 /* ---------- the finder under the width for the list beside the map ---------- */
 /* The map or the list (src/App.tsx `narrow`), the map first: under the top
@@ -1769,7 +1726,6 @@ p.map-legend {
   pointer-events: auto;
 }
 .narrow-foot .map-dock {
-  background: none;
   padding-bottom: calc(1px + env(safe-area-inset-bottom));
 }
 /* ---------- a spot's peek ---------- */

@@ -2781,11 +2781,35 @@ export default function App() {
     (time: number) => hourWords(time, clockNow),
     [clockNow],
   );
+  /** The finder's round buttons for its map: the events and the locate button. */
+  const mapSide = (
+    <>
+      {EVENTS_MENU && !onChart && (
+        <Suspense fallback={null}>
+          <EventsMenu />
+        </Suspense>
+      )}
+      {"geolocation" in navigator && (
+        <Button
+          variant="quiet"
+          icon
+          className="md-round map-float"
+          aria-label="Use my location"
+          title="Use my location"
+          onClick={() => setLocatePresses((n) => n + 1)}
+          data-locate
+          data-map-wall
+        >
+          <LocateFixed size={18} strokeWidth={1.75} aria-hidden="true" />
+        </Button>
+      )}
+    </>
+  );
   /** The finder's map dock: its field's button and legend, and the day's hours. */
-  const mapDock = (side?: React.ReactNode) => (
+  const mapDock = (
     <MapDock
       onRoom={onDockRoom}
-      side={side}
+      side={mapSide}
       field={fieldShown}
       waveUnits={prefs.waveUnits}
       units={prefs.units}
@@ -2795,7 +2819,7 @@ export default function App() {
       onField={chooseField}
       keyStays={split}
     >
-      {finderShown !== null && finderHours.length > 1 && (
+      {finderShown !== null && finderDates && finderHours.length > 1 && (
         <Suspense fallback={null}>
           <DayScrub
             hours={finderHours}
@@ -2803,7 +2827,7 @@ export default function App() {
             now={clockNow}
             onPick={pickFinderHour}
             valueText={hourSaid}
-            days={split ? null : finderDates}
+            days={finderDates}
             onDay={pickFinderDay}
           />
         </Suspense>
@@ -3000,7 +3024,7 @@ export default function App() {
               {!onChart && split && (
                 <div className="panel-tools">
                   <div
-                    className="zbox chart-box"
+                    className="zbox map-float"
                     role="group"
                     aria-label="Zoom"
                     data-map-wall
@@ -3026,31 +3050,7 @@ export default function App() {
                       −
                     </Button>
                   </div>
-                  {mapDock()}
-                  {"geolocation" in navigator && (
-                    <div className="zbox chart-box panel-locate" data-map-wall>
-                      <Button
-                        variant="quiet"
-                        size="sm"
-                        icon
-                        aria-label="Use my location"
-                        title="Use my location"
-                        onClick={() => setLocatePresses((n) => n + 1)}
-                        data-locate
-                      >
-                        <LocateFixed
-                          size={16}
-                          strokeWidth={1.75}
-                          aria-hidden="true"
-                        />
-                      </Button>
-                    </div>
-                  )}
-                  {EVENTS_MENU && !onChart && (
-                    <Suspense fallback={null}>
-                      <EventsMenu at="panel" />
-                    </Suspense>
-                  )}
+                  {mapDock}
                 </div>
               )}
               {mapTools}
@@ -3255,34 +3255,7 @@ export default function App() {
                   </Button>
                 </div>
               )}
-              {!narrowList &&
-                mapDock(
-                  <>
-                    {EVENTS_MENU && !onChart && (
-                      <Suspense fallback={null}>
-                        <EventsMenu at="dock" />
-                      </Suspense>
-                    )}
-                    {"geolocation" in navigator && (
-                      <Button
-                        variant="quiet"
-                        icon
-                        className="md-round map-float"
-                        aria-label="Use my location"
-                        title="Use my location"
-                        onClick={() => setLocatePresses((n) => n + 1)}
-                        data-locate
-                        data-map-wall
-                      >
-                        <LocateFixed
-                          size={18}
-                          strokeWidth={1.75}
-                          aria-hidden="true"
-                        />
-                      </Button>
-                    )}
-                  </>,
-                )}
+              {!narrowList && mapDock}
             </div>
           )}
         </>

@@ -155,7 +155,6 @@ export const css = {
   "blur-scrim": "6px",
   "container-dialog": "420px",
   "container-dialog-wide": "640px",
-  "container-dialog-picture": "1080px",
   "container-reading": "44ch",
   "container-measure": "68ch",
   "container-page": "1200px",

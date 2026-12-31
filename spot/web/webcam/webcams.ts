@@ -12,8 +12,6 @@ import type { Conditions, Swell } from "./conditions";
 import type { Scene, SceneOptions } from "./engine/sea";
 
 export interface Webcam {
-  /** Where the photo looks from, as the large picture's title. */
-  title: string;
   /** What is in it, for a reader who cannot see it. */
   alt: string;
   /** The way the camera faces, degrees from true north. */
@@ -27,7 +25,6 @@ export interface Webcam {
 }
 
 const estuary: Webcam = {
-  title: "Malahide Estuary, north side",
   alt: "The estuary from its north shore, looking south over the water.",
   facing: 166.5,
   credits: null,
@@ -39,7 +36,6 @@ const WEBCAMS: Readonly<Record<string, Webcam>> = {
   "malahide-estuary": estuary,
   kilcrea: estuary,
   donabate: {
-    title: "Donabate beach",
     alt: "The beach from its north end, looking south along the sand and the sea.",
     facing: 163.4,
     credits: "INFOMAR and EMODnet Bathymetry",

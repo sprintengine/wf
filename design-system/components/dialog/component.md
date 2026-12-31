@@ -10,8 +10,7 @@ sheet up from the foot of it.
 - Box: `.wf-dialog`, a native `<dialog>` on `sem.color.ground`, a dialog's
   corner (`sem.radius.dialog`), `sem.shadow.sheet`, no border; in dark a faint
   `sem.color.line` edge as well. At most `sem.container.dialog` wide (`--wide`:
-  `sem.container.dialog-wide`; `--picture`, round one large picture:
-  `sem.container.dialog-picture`).
+  `sem.container.dialog-wide`).
 - Backdrop: the page behind blurred (`sem.blur.scrim`) under
   `sem.color.scrim`; solid (`sem.color.scrim-solid`) for a reader who has
   turned transparency down.

@@ -85,6 +85,16 @@ export interface CommentsProps {
   now: number;
 }
 
+/** A comment with the reader's own vote on it, or without. */
+const withVote = (comment: Comment, on: boolean): Comment =>
+  Boolean(comment.upvoted) === on
+    ? comment
+    : {
+        ...comment,
+        upvoted: on,
+        upvotes: (comment.upvotes ?? 0) + (on ? 1 : -1),
+      };
+
 /** What a dialog is asking about. */
 type Asking = { what: "delete" | "report"; comment: Comment };
 
@@ -119,15 +129,26 @@ export default function Comments({
   // Read again once it is known who is reading, for which of them are theirs.
   const reader = auth?.userId ?? null;
   const reading = useRef(0);
+  const votes = useRef(new Map<string, boolean>());
   const load = useCallback(() => {
     const mine = ++reading.current;
     setFailed(null);
     request<CommentsPage>(api, "GET", path).then(
-      (next) => mine === reading.current && setPage(next),
+      (next) =>
+        mine === reading.current &&
+        // Read before a vote just given was counted, it would take it back.
+        setPage({
+          ...next,
+          comments: next.comments.map((c) => {
+            const on = votes.current.get(c.id);
+            return on === undefined ? c : withVote(c, on);
+          }),
+        }),
       (reason: unknown) => mine === reading.current && setFailed(said(reason)),
     );
   }, [api, path]);
   useEffect(() => {
+    votes.current.clear();
     load();
     return () => void reading.current++;
   }, [load, reader]);
@@ -191,22 +212,18 @@ export default function Comments({
 
   const upvote = (comment: Comment) => {
     const { id, upvoted } = comment;
-    const set = (on: boolean) =>
+    const set = (on: boolean) => {
+      votes.current.set(id, on);
       setPage(
         (was) =>
           was && {
             ...was,
             comments: was.comments.map((c) =>
-              c.id === id && c.upvoted !== on
-                ? {
-                    ...c,
-                    upvoted: on,
-                    upvotes: (c.upvotes ?? 0) + (on ? 1 : -1),
-                  }
-                : c,
+              c.id === id ? withVote(c, on) : c,
             ),
           },
       );
+    };
     setFailed(null);
     set(!upvoted);
     request<void>(api, upvoted ? "DELETE" : "PUT", `/${id}/upvote`).catch(

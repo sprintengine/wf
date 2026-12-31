@@ -1,5 +1,6 @@
 import { Minus, Plus } from "lucide-react";
 import { Button } from "../ui/Button";
+import { Disclosure } from "../ui/Disclosure";
 import { Dialog } from "../ui/Dialog";
 import { SettingChoice, SettingRow, SettingRows } from "../ui/SettingRows";
 import { Switch } from "../ui/Switch";
@@ -19,6 +20,9 @@ import {
 } from "../force5/src/satellite";
 import FieldPictures from "./FieldPictures";
 import type { LayerSwitch } from "./layerGroups";
+import MapScales from "./MapScales";
+import type { Units, WaveUnits } from "../force5/src/units";
+import type { ReactNode } from "react";
 
 /** The chart's wave models by name. */
 const WAVE_MODEL_NAMES: Record<ChartWaveModel, string> = {
@@ -34,17 +38,19 @@ const SATELLITE_NAMES: Record<SatelliteOption, string> = {
 };
 
 /**
- * What is on the full chart, "On the map": a sheet from the foot of a phone's screen, a box
+ * What the full chart draws, "Layers": a sheet from the foot of a phone's screen, a box
  * under its button on a wider one (ui/Dialog.tsx, as the spot page's
  * "Model and rows" sheet is). What colours the map (the field: Wind, Waves,
  * Weather or Tide, or none) is chosen by its picture at the head
  * (src/FieldPictures.tsx), because the map changes behind the sheet as it is
- * pressed. Under it is a row for each thing else, its name on the left and
+ * pressed, and what its colours mean is under the pictures: the chart itself
+ * carries no legend (the owner's ruling of 2026-12-31). Under it is a row for each thing else, its name on the left and
  * its control on the right: a switch for each layer (src/layerGroups.tsx),
  * the satellite photo under the chart, the wind model the chart draws
  * (force5/src/chartModel.ts: the chart's own, never the stars'), the wave
  * model while the Waves colour the map, and a step of zoom out or in, for a
- * finger that cannot pinch. Each row names itself.
+ * finger that cannot pinch. Each row names itself. Whose data it all is comes
+ * last, opened by whoever asks.
  *
  * The map stays in sight behind it, unblurred, so what a choice does is
  * seen as it is made (map.css `.layers-sheet`).
@@ -57,14 +63,15 @@ export default function LayersSheet({
   onField,
   model,
   onModel,
-  starsModel,
-  starsChoice,
+  modelNote,
   waveModel,
   onWaveModel,
   switches,
   satellite,
   onSatellite,
   onZoom,
+  legend,
+  sources,
 }: {
   open: boolean;
   onClose: () => void;
@@ -75,10 +82,8 @@ export default function LayersSheet({
   /** The chart's wind model. */
   model: ChartModel;
   onModel: (model: ChartModel) => void;
-  /** The rider's own model, which rates the stars. */
-  starsModel: string;
-  /** What the rider picked for their stars, as Settings names it: "Force 5". */
-  starsChoice: string;
+  /** What to say of the run drawn: another model from an hour on, or not the latest. */
+  modelNote: string | null;
   /** The wave model the chart's Waves field draws. */
   waveModel: ChartWaveModel;
   onWaveModel: (model: ChartWaveModel) => void;
@@ -93,6 +98,10 @@ export default function LayersSheet({
    * are the one way to zoom out with a single finger and no gesture.
    */
   onZoom: (by: 1 | -1) => void;
+  /** The units the legend is in, and why the field draws nothing just now. */
+  legend: { note: string | null; units: Units; waveUnits: WaveUnits };
+  /** Whose data the chart is drawn from. */
+  sources: ReactNode;
 }) {
   const wind = Object.fromEntries(
     CHART_MODELS.map((id) => [id, modelName(id)]),
@@ -119,12 +128,13 @@ export default function LayersSheet({
   return (
     <Dialog
       open={open}
-      title="On the map"
+      title="Layers"
       onClose={onClose}
       className="layers-sheet"
     >
       <div className="ls-body" data-layers-sheet>
         <FieldPictures field={field} offered={offered} onField={onField} />
+        <MapScales field={field} flat {...legend} />
         <SettingRows>
           {switches.map(switchRow)}
           <SettingRow name="Satellite photo" data-layers-row="satellite">
@@ -137,13 +147,7 @@ export default function LayersSheet({
           </SettingRow>
           <SettingRow
             name="Wind model"
-            // Said only where the two differ: the chart draws one model, and
-            // the stars are rated from another.
-            note={
-              model === starsModel
-                ? null
-                : `Your stars use ${starsChoice}. You can change that in Settings.`
-            }
+            note={modelNote}
             noteProps={{ "data-layer-note": "model" }}
             data-layers-row="model"
           >
@@ -188,6 +192,14 @@ export default function LayersSheet({
             </div>
           </SettingRow>
         </SettingRows>
+        <Disclosure
+          title="Where our data comes from"
+          as="h3"
+          small
+          data-disclosure="sources"
+        >
+          {sources}
+        </Disclosure>
       </div>
     </Dialog>
   );

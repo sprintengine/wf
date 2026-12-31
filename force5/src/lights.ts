@@ -6,12 +6,6 @@
  * one keeps its stars and gets a red arrow instead (and is struck for a
  * learner: the caller decides, through `mark`).
  *
- * Behind the open spot's ring, a wedge spans the headings this rider can
- * hold out to sea at the hour's wind (./rideWedge): the longer the wedge,
- * the better powered the rider, and it pulses faster the more stars. The caller gives it to one light
- * only; on all of them at once it buried the chart. The pulse is a transform
- * and an opacity on an HTML box, for the compositor to run.
- *
  * One DOM button per place, made once and written to in place: rebuilding a
  * hundred and more markers per hour scrubbed stalls the camera.
  *
@@ -25,14 +19,7 @@
  * pitch, so a move takes every light by one scale and shift. A light the
  * rider is at (open, pointed at, on the keys) stays a button and is moved.
  *
- * On the full chart (`mode` "rings") every spot is its ring, coloured by its
- * stars, its figure the stars, its arrow the wind: the whole coast read at a
- * glance, which spots are good and which are not. A ring that would stand on
- * a better one steps down to a dot of its own colour (`thinRings`, laid out
- * once the camera rests); from the national zoom a spot with no stars at the
- * hour is a dot too (src/map.css `.z-lo`), and a rated one a ring a size up,
- * with its arrow. Every spot stays on the chart. No spot's name stands there:
- * a ring under the mouse or the keys says its name beside it.
+ * The full chart has no spots on it (the owner's ruling of 2026-12-31).
  *
  * On the finder's map a spot is a pill or a bead, and no spot's name stands on
  * the map. Beside the Spot finder's list (`mode` "cards") a pill is a card the
@@ -73,7 +60,6 @@ import {
   nextLight,
   pressedLight,
   tappedLight,
-  thinLights,
   type Way,
 } from "./lightHit";
 import { MARKS_EVENT } from "./mapItems";
@@ -81,7 +67,6 @@ import { drawLights, lookOf, type Drawn, type Look } from "./lightsCanvas";
 import { pillHtml, pillKey, type PillParts } from "./pillContent";
 import { BEST_PILLS, bestPills } from "./pillBest";
 import { placePills, type Box as PillBox, type PillItem } from "./pillPlace";
-import type { Wedge } from "./rideWedge";
 import { speedShort, type Units } from "./units";
 import type { Spot } from "./weather";
 
@@ -99,8 +84,6 @@ export interface LightState {
   gustKn?: number | null;
   compass: string | null;
   mark: "struck" | "cross-off" | null;
-  /** The headings the rider can hold out to sea, or null. */
-  wedge: Wedge | null;
   /**
    * On the plain map, what the spot's pill says (./pillContent.ts), or null
    * for no pill at all: a bead, even lit.
@@ -123,12 +106,10 @@ export interface LightState {
  * no list stands beside the map, the best few in view, spread `gap` pixels
  * apart where they can be and otherwise only clear of each other
  * (./pillBest.ts). `field` is what the pills say, so a new field chooses them
- * again. On the full chart, none: every spot is its ring.
+ * again.
  */
 export type PillMode =
-  | { kind: "cards" }
-  | { kind: "best"; gap: number; field: string }
-  | { kind: "rings" };
+  { kind: "cards" } | { kind: "best"; gap: number; field: string };
 
 interface Entry {
   spot: Spot;
@@ -148,8 +129,6 @@ interface Entry {
   /** Counted up whenever its look changes: its state, or its name's place. */
   rev: number;
   arrow: SVGGElement;
-  pulse: HTMLElement;
-  wedge: SVGPathElement;
   figure: SVGTextElement;
   sub: HTMLElement;
   /** The pill, on the plain map, and what it says. */
@@ -183,8 +162,6 @@ const MANAGED = [
   "sel",
   "active",
   "named",
-  "w-over",
-  "lt-thin",
   "lt-tint",
   "lt-wave",
   "ws1",
@@ -194,10 +171,6 @@ const MANAGED = [
   "ws5",
 ];
 
-/** Half what a full ring takes on the chart, a little clear. */
-const RING_REACH = 10;
-/** Half a ring as it is drawn, for what must not stand on it. */
-const RING_HALF = 9;
 /** How long a frame of a move may spend making the lights' pictures. */
 const BUDGET_MS = 4;
 
@@ -211,37 +184,10 @@ const PLACE_LAYERS = ["places", "places-near", "water-names"];
 
 /** A bead (src/map.css), not a pill. */
 const isBead = (el: HTMLElement) => el.classList.contains("lt-bead");
-/** A ring stepped down to a dot (`thinRings`): drawn under the full rings. */
-const isThin = (el: HTMLElement) => el.classList.contains("lt-thin");
-
-/** Ranks a ring for keeping its full mark: the open spot, then the starred, then by stars. */
-function ringRank(el: HTMLElement): number {
-  if (el.classList.contains("sel")) return 200;
-  const named = el.classList.contains("named") ? 50 : 0;
-  for (let n = 5; n >= 0; n--)
-    if (el.classList.contains(`s${n}`)) return named + n;
-  return named - 1;
-}
-
 /** The plain map's pill (written by `update`) and bead (src/map.css). */
 const PILL_HTML = `<span class="lt-pill" aria-hidden="true"></span><span class="lt-bead-dot" aria-hidden="true"></span>`;
 
 const LIGHT_SVG = `<svg viewBox="-30 -30 60 60" aria-hidden="true"><g class="lt-wind"><path class="lt-arrow" d="M0 -9.6V-20.5M-3.4 -16.6L0 -21L3.4 -16.6"/></g><circle class="lt-ring" r="7.6"/><line class="lt-strike" x1="-5.6" y1="5.6" x2="5.6" y2="-5.6"/><text class="lt-n" y="3.4" text-anchor="middle"></text></svg>`;
-
-/** The wedge's radius, in the light's 60-unit box: just foiling to fully powered. */
-const WEDGE_SHORT = 11;
-const WEDGE_LONG = 32;
-
-const point = (bearing: number, r: number) => {
-  const a = (bearing * Math.PI) / 180;
-  return `${(r * Math.sin(a)).toFixed(2)} ${(-r * Math.cos(a)).toFixed(2)}`;
-};
-
-/** A sector from the ring's centre, clockwise from `from` to `to`. */
-export function wedgePath({ from, to, power }: Wedge): string {
-  const r = WEDGE_SHORT + (WEDGE_LONG - WEDGE_SHORT) * power;
-  return `M0 0L${point(from, r)}A${r} ${r} 0 ${to - from > 180 ? 1 : 0} 1 ${point(to, r)}Z`;
-}
 
 export interface Lights {
   update(
@@ -252,11 +198,6 @@ export interface Lights {
     units: Units,
   ): void;
   element(id: string): HTMLButtonElement | undefined;
-  /**
-   * A light pressed, drawn as the open one at once: the page's own update,
-   * the dock and the flight follow once that has been painted (#250).
-   */
-  choose(id: string): void;
   /**
    * One light lit, as a card for its place is under the pointer beside the
    * chart: drawn in ink and larger, with its name, the others fainter. Null
@@ -287,10 +228,6 @@ export function createLights(
   let laid = "";
   let dirty = true;
   let pillMode: PillMode = { kind: "cards" };
-  /** The open spot, as the page last said. */
-  let openNow: string | null = null;
-  /** A light pressed, drawn as the open one until the page has answered. */
-  let held: { id: string; was: string | null } | null = null;
   /** The map's own controls and the rider's mark, which no pill stands on. */
   const walls = (frame: DOMRect): PillBox[] =>
     [
@@ -474,33 +411,8 @@ export function createLights(
   const thinReadings = () => {
     const box = map.getContainer();
     const frame = box.getBoundingClientRect();
-    // Away from the list a reading gives way to a pill, and on the full
-    // chart, with no pills, to a spot's ring: the spots are what the chart is
-    // for, and a reading under one has its place back closer in.
     const beside = pillMode.kind === "cards";
     const taken = beside ? [...pillBoxes, ...names()] : [...pillBoxes];
-    if (pillMode.kind === "rings") {
-      // From far out the counties' labels stand for the rings.
-      const far = box.classList.contains("z-lo");
-      if (far)
-        for (const label of box.querySelectorAll(".county:not(.is-out)")) {
-          const r = label.getBoundingClientRect();
-          taken.push({
-            l: r.left - frame.left,
-            t: r.top - frame.top,
-            r: r.right - frame.left,
-            b: r.bottom - frame.top,
-          });
-        }
-      for (const { el, x, y } of entries.values())
-        if (!isThin(el) && (!far || el.matches(".sel")))
-          taken.push({
-            l: x - RING_HALF,
-            t: y - RING_HALF,
-            r: x + RING_HALF,
-            b: y + RING_HALF,
-          });
-    }
     for (const reading of box.querySelectorAll<HTMLElement>(".obs-mark")) {
       const r = reading.getBoundingClientRect();
       const at = {
@@ -526,54 +438,7 @@ export function createLights(
       if (!under) taken.push(at);
     }
   };
-  /** On the full chart: no pill, no bead, nothing moved off its spot. */
-  const clearPills = () => {
-    for (const entry of entries.values()) {
-      const { el, pill } = entry;
-      if (
-        !el.matches(".lt-pilled, .lt-bead, .lt-under") &&
-        !entry.dx &&
-        !entry.dy &&
-        !entry.notch
-      )
-        continue;
-      el.classList.remove("lt-pilled", "lt-bead", "lt-under");
-      entry.dx = entry.dy = 0;
-      entry.notch = "";
-      moveTo(el, entry.x, entry.y);
-      delete pill.dataset.n;
-      entry.rev++;
-    }
-    pillBoxes = [];
-  };
-  /**
-   * A crowded coast on the full chart: a ring that would stand on a better one
-   * steps down to a dot of its own colour (./lightHit `thinLights`), the open
-   * spot's never, and a dashed ring with no stars gives way to a rated one
-   * beside it.
-   */
-  const thinRings = () => {
-    const thin =
-      pillMode.kind === "rings"
-        ? thinLights(
-            [...entries].map(([id, { el, x, y }]) => ({
-              id,
-              x,
-              y,
-              halfW: RING_REACH,
-              halfH: RING_REACH,
-              rank: ringRank(el),
-            })),
-          )
-        : new Set<string>();
-    for (const [id, entry] of entries) {
-      const on = thin.has(id);
-      if (isThin(entry.el) === on) continue;
-      entry.el.classList.toggle("lt-thin", on);
-      entry.rev++;
-    }
-  };
-  /** The pills, or on the full chart the rings, where the camera rests. */
+  /** The pills and the beads, where the camera rests. */
   const layout = () => {
     const camera = `${map.getZoom().toFixed(3)}|${map.getCenter().toArray().join(",")}`;
     if (!dirty && camera === laid) {
@@ -582,9 +447,7 @@ export function createLights(
     }
     laid = camera;
     dirty = false;
-    if (pillMode.kind === "rings") clearPills();
-    else placeAllPills(camera);
-    thinRings();
+    placeAllPills(camera);
     thinReadings();
     map.getContainer().dispatchEvent(new Event(MARKS_EVENT));
   };
@@ -675,15 +538,14 @@ export function createLights(
   /** Whether some light still waits for its picture, out of the last frame's time. */
   let behind = false;
   const dpr = () => window.devicePixelRatio || 1;
-  /** A light the rider is at: pointed at, open, on the keys, or pulsing. */
-  const isLive = ({ el, pulse }: Entry) =>
+  /** A light the rider is at: pointed at, open or on the keys. */
+  const isLive = ({ el }: Entry) =>
     el.classList.contains("sel") ||
     el.classList.contains("lit") ||
     el.classList.contains("gust-highlight") ||
     el.classList.contains("is-open") ||
     el === document.activeElement ||
-    el.matches(":hover") ||
-    pulse.style.display !== "none";
+    el.matches(":hover");
   /**
    * Each light's picture, made again where what it is drawn from changed:
    * its classes and state, the chart's (zoom, focus, names) and the pixel
@@ -751,7 +613,7 @@ export function createLights(
     const all = [...looks.keys()].filter(
       (e) => !e.el.classList.contains("lt-under"),
     );
-    const low = (e: Entry) => isBead(e.el) || isThin(e.el);
+    const low = (e: Entry) => isBead(e.el);
     const marks = all.filter((e) => !low(e));
     drawn = [
       ...all.filter(low),
@@ -941,7 +803,7 @@ export function createLights(
     el.className = "spot-marker lt pending";
     el.dataset.spotId = spot.id;
     el.tabIndex = -1;
-    el.innerHTML = `<span class="lt-pulse" aria-hidden="true"><svg class="lt-wedge" viewBox="-30 -30 60 60"><path/></svg></span>${LIGHT_SVG}${PILL_HTML}<span class="lt-lab" aria-hidden="true"><b></b><i></i></span>`;
+    el.innerHTML = `${LIGHT_SVG}${PILL_HTML}<span class="lt-lab" aria-hidden="true"><b></b><i></i></span>`;
     el.querySelector(".lt-lab b")!.textContent = spot.name;
     const entry: Entry = {
       spot,
@@ -953,8 +815,6 @@ export function createLights(
       looks: new Map(),
       rev: 0,
       arrow: el.querySelector<SVGGElement>(".lt-wind")!,
-      pulse: el.querySelector<HTMLElement>(".lt-pulse")!,
-      wedge: el.querySelector<SVGPathElement>(".lt-wedge path")!,
       figure: el.querySelector<SVGTextElement>(".lt-n")!,
       sub: el.querySelector<HTMLElement>(".lt-lab i")!,
       pill: el.querySelector<HTMLElement>(".lt-pill")!,
@@ -1041,9 +901,6 @@ export function createLights(
   map.on("resize", resized);
   return {
     update(states, selected, named, label, units) {
-      if (held && selected !== held.was) held = null;
-      openNow = selected;
-      const open = held?.id ?? selected;
       for (const spot of spots) {
         const entry = entries.get(spot.id);
         if (!entry) continue;
@@ -1053,10 +910,9 @@ export function createLights(
           s && !s.pending && !s.dark && s.stars !== null ? s.stars : null;
         entry.favourite = named.has(spot.id);
         entry.score = s?.figure ?? null;
-        const on = spot.id === open;
-        const w = s?.wedge;
+        const on = spot.id === selected;
         const key = s
-          ? `${s.pending}|${s.stars}|${s.dark}|${s.mark}|${s.from === null ? "" : Math.round(s.from)}|${s.windKn === null ? "" : speedShort(s.windKn, units)}|${w ? `${Math.round(w.from)},${Math.round(w.to)},${Math.round(w.power * 20)},${w.state}` : ""}|${on}|${named.has(spot.id)}|${s.order ?? ""}|${pillKey(s.pill ?? null)}`
+          ? `${s.pending}|${s.stars}|${s.dark}|${s.mark}|${s.from === null ? "" : Math.round(s.from)}|${s.windKn === null ? "" : speedShort(s.windKn, units)}|${on}|${named.has(spot.id)}|${s.order ?? ""}|${pillKey(s.pill ?? null)}`
           : `none|${on}|${named.has(spot.id)}`;
         if (entry.key === key) continue;
         entry.key = key;
@@ -1072,7 +928,6 @@ export function createLights(
           level,
           ...(s?.mark === "struck" ? ["off"] : []),
           ...(s?.mark === "cross-off" ? ["xoff"] : []),
-          ...(w?.state === "over" ? ["w-over"] : []),
           ...(on ? ["sel", "active"] : []),
           ...(named.has(spot.id) ? ["named"] : []),
           // The plain map's pill in its stars' colour, or its wave stars'
@@ -1099,10 +954,6 @@ export function createLights(
           entry.pill.innerHTML = pillHtml(s?.pill ?? null);
         }
         entry.order = s?.order ?? null;
-        if (w && level.startsWith("s")) {
-          entry.wedge.setAttribute("d", wedgePath(w));
-          entry.pulse.style.display = "";
-        } else entry.pulse.style.display = "none";
         entry.sub.textContent =
           s && !s.pending && s.compass !== null && s.windKn !== null
             ? // The wind and the shore, not the stars: the ring's figure
@@ -1123,23 +974,6 @@ export function createLights(
       rove();
     },
     element: (id) => entries.get(id)?.el,
-    choose(id) {
-      const chosen = entries.get(id);
-      if (!chosen) return;
-      held = id === openNow ? null : { id, was: openNow };
-      for (const entry of [...entries.values()].filter(
-        (e) => e === chosen || e.el.classList.contains("sel"),
-      )) {
-        const on = entry === chosen;
-        entry.el.classList.toggle("sel", on);
-        entry.el.classList.toggle("active", on);
-        // Written again in full by the next update, whatever it says.
-        entry.key = "";
-        entry.rev++;
-      }
-      dirty = true;
-      queue();
-    },
     light(id) {
       // Its look through a move changes with it (./lightsCanvas); its name
       // shows whatever the layout of the names, from the stylesheet.
@@ -1160,7 +994,7 @@ export function createLights(
     mode(next) {
       if (JSON.stringify(next) === JSON.stringify(pillMode)) return;
       pillMode = next;
-      // On the full chart no pill is chosen: none needs reading for.
+      // Beside the list no best few are chosen: none needs reading for.
       if (next.kind !== "best" && best.ids.length) {
         best = { key: "", ids: [] };
         onBest?.([]);

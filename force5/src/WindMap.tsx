@@ -1,16 +1,6 @@
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type CSSProperties,
-} from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import * as maplibregl from "maplibre-gl";
-import type {
-  ExpressionSpecification,
-  GeoJSONSource,
-  VectorTileSource,
-} from "maplibre-gl";
+import type { ExpressionSpecification, VectorTileSource } from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import { Button } from "../../ui/Button";
 import { Notice } from "../../ui/Notice";
@@ -38,28 +28,10 @@ import {
   type Lights,
   type PillMode,
 } from "./lights";
-import {
-  countiesOf,
-  createCountyLabels,
-  type CountyLabels,
-} from "./countyLabels";
 import { mapItems, onMapItems } from "./mapItems";
 import { createReadingPills, type ReadingPills } from "./readingPills";
 import type { SpotStacks, StackView } from "./spotStacks";
 import type { WindStation } from "./windObs";
-import {
-  LOUPE_BAND,
-  footBox,
-  metresPerPixel,
-  roseFitRadius,
-  roseRadius,
-  roseScale,
-  washHoles,
-  WASH_BANDS,
-  zoomFor,
-  type FocusStyle,
-  type LoupeRose,
-} from "./focus";
 import {
   COAST_GLOW_CORNERS,
   COAST_GLOW_FADE_FROM,
@@ -69,7 +41,6 @@ import {
   FOIL_MIN_ZOOM,
 } from "./foilDepth";
 import { isLakeWater } from "./pointSource";
-import { SVG, drawFoot, drawLoupe, redraw, svgEl } from "./loupeDraw";
 import { setMapView } from "./tiledField";
 import {
   createWindLayer,
@@ -179,11 +150,6 @@ export interface MapControls {
   /** One light lit (a card for its place under the pointer), or none. */
   light(id: string | null): void;
   /**
-   * A light pressed, drawn as the open spot's at once, before the page has
-   * drawn the dock for it (./lights `choose`).
-   */
-  choose(id: string): void;
-  /**
    * Hold the wind's particles still for a while (true) or let them run again
    * (false): beside a list that is scrolling, the page's frames are the
    * list's. The rider's own ask for less motion holds them still whatever.
@@ -200,14 +166,8 @@ type Props = {
   named: ReadonlySet<string>;
   lightLabel: (spot: Spot, state: LightState | undefined) => string;
   selectedId: string | null;
-  /** Where the loupe is laid (a spot or a tapped point), or null. */
-  focus: { lon: number; lat: number } | null;
-  /** The rider's choice of mark round the focus: the loupe, or none. */
-  focusStyle: FocusStyle;
-  /** The rider's speed units, which the rose's distances follow (NM with knots). */
+  /** The rider's speed units. */
   units: Units;
-  /** The loupe's ride rose for the dock's hour at the focus, or null with no wind to show. */
-  rose: LoupeRose | null;
   /** A point tapped on the open map, marked where it was tapped. */
   picked: {
     lon: number;
@@ -251,8 +211,7 @@ type Props = {
   /** The spots the best few pills went to, as they are chosen. */
   onBestPills?: (ids: readonly string[]) => void;
   /**
-   * Which spots have a pill (./lights.ts): the cards in view, or the best few;
-   * on the full chart none, every spot its rated ring.
+   * Which spots have a pill (./lights.ts): the cards in view, or the best few.
    */
   pills: PillMode;
   /**
@@ -263,8 +222,8 @@ type Props = {
   /** Where the rider is, drawn as a blue dot, or null where it is not known. */
   you?: { lon: number; lat: number } | null;
   /**
-   * The finder's plain map: pills and beads (./lights.ts), not the full
-   * chart's rings.
+   * The finder's plain map: only the cities are named on it, where the full
+   * chart names the towns too.
    */
   plain?: boolean;
   /**
@@ -306,12 +265,9 @@ type Props = {
 };
 
 /**
- * Closer in than this the full chart draws its spots, its currents and its
- * depths; further out, a label for each county (./countyLabels.ts).
+ * Closer in than this the full chart draws its currents and its depths.
  */
 const SPOTS_FROM = 7.3;
-/** The closest a press on a county flies: its coast, not one beach. */
-const COUNTY_ZOOM = 10;
 /** The satellite image's opacity, once its tiles are in. */
 const SATELLITE_OPACITY = 0.92;
 /** How long a newly loaded satellite image takes to fade in over the old. */
@@ -322,43 +278,6 @@ const SATELLITE_WAIT_MS = 10000;
 const START_WITHOUT_LAND_MS = 4000;
 /** And how long before the rider is told it is not coming. */
 const SAY_NO_LAND_MS = 10000;
-
-const WORLD = [
-  [-40, 35],
-  [25, 35],
-  [25, 72],
-  [-40, 72],
-  [-40, 35],
-];
-
-/** The wash's layers, a band of it apiece (focus.ts `washHoles`): the loupe's. */
-const WASH_LAYERS = Array.from({ length: WASH_BANDS }, (_, i) =>
-  i ? `focus-${i}` : "focus",
-);
-
-/**
- * How far the mark round a spot is stretched through a zoom before it is drawn
- * again at its new size: a third smaller or half again larger, and its lines
- * and print still read as the mark's.
- */
-const STRETCH = [0.67, 1.5] as const;
-
-/** An attribute, set only when it is not already. */
-function setAttr(el: Element, name: string, value: string) {
-  if (el.getAttribute(name) !== value) el.setAttribute(name, value);
-}
-
-function ring(lon: number, lat: number, metres: number, n = 56) {
-  const out: number[][] = [];
-  for (let i = 0; i <= n; i++) {
-    const a = (i / n) * Math.PI * 2;
-    out.push([
-      lon + (metres * Math.sin(a)) / (111320 * Math.cos((lat * Math.PI) / 180)),
-      lat + (metres * Math.cos(a)) / 110574,
-    ]);
-  }
-  return out;
-}
 
 /** A point a little out to sea from a spot, so the shore sits off-centre. */
 function seaward(spot: Spot, metres = 500): [number, number] {
@@ -420,10 +339,7 @@ export default function WindMap(props: Props) {
     lights,
     named,
     selectedId,
-    focus,
-    focusStyle,
     units,
-    rose,
     picked,
     wind,
     layers,
@@ -438,7 +354,6 @@ export default function WindMap(props: Props) {
   } = props;
   const container = useRef<HTMLDivElement>(null);
   const particles = useRef<HTMLCanvasElement | null>(null);
-  const glass = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const windRef = useRef<WindLayer | null>(null);
   const lightsRef = useRef<Lights | null>(null);
@@ -527,18 +442,13 @@ export default function WindMap(props: Props) {
     // asked for while the basemap is still on its way.
     setMapView(viewOf(map));
     latest.current.onMade?.();
-    // The wind's canvas and the loupe's sheet go inside the map, over its
-    // canvas and, by z-index (src/map.css), under the lights.
+    // The wind's canvas goes inside the map, over its own canvas and, by z-index (src/map.css), under the lights.
     const canvasBox = map.getCanvasContainer();
     const canvas = document.createElement("canvas");
     canvas.className = "particle-canvas";
     canvas.setAttribute("aria-hidden", "true");
-    const lens = document.createElement("div");
-    lens.className = "map-focus";
-    lens.setAttribute("aria-hidden", "true");
-    canvasBox.after(canvas, lens);
+    canvasBox.after(canvas);
     particles.current = canvas;
-    glass.current = lens;
     map.touchZoomRotate.disableRotation();
     map.keyboard.disableRotation();
     const loadTimeout = window.setTimeout(
@@ -579,8 +489,7 @@ export default function WindMap(props: Props) {
     // spot's own light: its click stops at the light (./lights), so the
     // map's own never hears of it.
     const onLight = (event: MouseEvent) => {
-      if (!(event.target as Element | null)?.closest?.(".spot-marker, .county"))
-        return;
+      if (!(event.target as Element | null)?.closest?.(".spot-marker")) return;
       cancelPick();
       // A key on a light chooses it whatever was pressed before.
       if (shutting && event.detail) event.stopPropagation();
@@ -616,29 +525,6 @@ export default function WindMap(props: Props) {
       started = true;
       clearTimeout(startTimer);
       clearTimeout(loadTimeout);
-      // The light wash beyond the loupe or the range ring: paper over the
-      // depths, the contours and the coast, under the wind and the lights.
-      map.addSource("focus", {
-        type: "geojson",
-        data: { type: "FeatureCollection", features: [] },
-      });
-      WASH_LAYERS.forEach((id, band) =>
-        map.addLayer(
-          {
-            id,
-            type: "fill",
-            source: "focus",
-            filter: ["==", ["get", "band"], band],
-            layout: { visibility: "none" },
-            paint: {
-              "fill-color": colours.paper,
-              "fill-opacity": 0,
-              "fill-opacity-transition": { duration: 450 },
-            },
-          },
-          "water-names",
-        ),
-      );
       if (particles.current) {
         windRef.current = createWindLayer(map, particles.current, {
           ink: colours.ink,
@@ -685,28 +571,10 @@ export default function WindMap(props: Props) {
           // coast is a short glide, the length of the country a longer
           // flight. A fixed 2.2 s kept the rider waiting that long even for
           // the next bay over.
-          // With the loupe, at the zoom that fits its rose (half a nautical
-          // mile, or a kilometre) comfortably in the map left clear, on the
-          // spot itself; else a little out to sea, closer in if already so.
-          const { focusStyle: style, units: u } = latest.current;
+          // A little out to sea, closer in if already so.
           const pad = padding();
-          const { clientWidth: cw, clientHeight: ch } = map.getContainer();
-          const zoom =
-            style === "loupe"
-              ? Math.min(
-                  map.getMaxZoom(),
-                  zoomFor(
-                    roseScale(u).metres,
-                    roseFitRadius(
-                      cw - pad.left - pad.right,
-                      ch - pad.top - pad.bottom,
-                    ),
-                    spot.lat,
-                  ),
-                )
-              : Math.max(map.getZoom(), 10.4);
-          const center: [number, number] =
-            style === "loupe" ? [spot.lon, spot.lat] : seaward(spot);
+          const zoom = Math.max(map.getZoom(), 10.4);
+          const center = seaward(spot);
           const from = map.project(map.getCenter());
           const to = map.project(center);
           const { clientWidth: w, clientHeight: h } = map.getContainer();
@@ -738,7 +606,6 @@ export default function WindMap(props: Props) {
           lit.current = id;
           lightsRef.current?.light(id);
         },
-        choose: (id) => lightsRef.current?.choose(id),
         pauseWind(on) {
           still.current = on;
           windRef.current?.setPaused(latest.current.reducedMotion || on);
@@ -765,7 +632,6 @@ export default function WindMap(props: Props) {
       setReady(false);
       // Ours, not the map's: it leaves them in the container otherwise.
       canvas.remove();
-      lens.remove();
       map.remove();
       mapRef.current = null;
     };
@@ -792,25 +658,6 @@ export default function WindMap(props: Props) {
       map.setPaintProperty("coast", "line-opacity", coast["line-opacity"]);
       map.setPaintProperty("coast", "line-width", coast["line-width"]);
     }
-    // The wind stays at full strength round a focused spot: under the wash,
-    // the focus quietens the depths it is drawn over and leaves the wash be.
-    if (!ready || !map?.getLayer("focus")) return;
-    const settle = () => {
-      if (!map.getLayer("focus")) return;
-      const under =
-        wash && map.getLayer("wind-wash") ? "wind-wash" : "water-names";
-      const order = map.getLayersOrder();
-      const at = order.indexOf("focus");
-      // Moving a layer is itself a style change: only when it is out of place.
-      if ([...WASH_LAYERS, under].some((id, i) => order[at + i] !== id))
-        for (const id of WASH_LAYERS) map.moveLayer(id, under);
-    };
-    settle();
-    // The wash's layer is added the first time it is shown.
-    map.on("styledata", settle);
-    return () => {
-      map.off("styledata", settle);
-    };
   }, [ready, wash]);
   useEffect(() => {
     windRef.current?.setPaused(reducedMotion || still.current);
@@ -1211,51 +1058,6 @@ export default function WindMap(props: Props) {
     stacksRef.current?.update(stackView.current!);
   }, [lights, units, bottomInset]);
 
-  // The full chart's counties, from far out.
-  const countiesRef = useRef<CountyLabels | null>(null);
-  const counties = useMemo(
-    () => (plain ? null : countiesOf(spots, lights)),
-    [plain, spots, lights],
-  );
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!ready || !map || plain) return;
-    countiesRef.current = createCountyLabels(map, (county, keys) => {
-      const bounds = new maplibregl.LngLatBounds();
-      for (const s of county.spots) bounds.extend([s.lon, s.lat]);
-      const { bottomInset: foot, reducedMotion: still } = latest.current;
-      const room = map.getContainer().clientWidth < 720 ? 44 : 90;
-      const to = map.cameraForBounds(bounds, {
-        padding: { top: 90, left: room, right: room, bottom: foot + 40 },
-        maxZoom: COUNTY_ZOOM,
-      });
-      if (!to) return;
-      // The label is gone once the spots are drawn: the keys go to the first.
-      if (keys)
-        map.once("moveend", () =>
-          map
-            .getContainer()
-            .querySelector<HTMLElement>('.lt[tabindex="0"]')
-            ?.focus(),
-        );
-      map.easeTo({
-        ...to,
-        zoom: Math.max(to.zoom ?? 0, SPOTS_FROM + 0.1),
-        duration: still ? 0 : 900,
-      });
-    });
-    countiesRef.current.foot(latest.current.bottomInset);
-    return () => {
-      countiesRef.current?.destroy();
-      countiesRef.current = null;
-    };
-  }, [ready, plain]);
-  useEffect(() => {
-    if (counties) countiesRef.current?.update(counties, units);
-  }, [ready, counties, units]);
-  useEffect(() => {
-    countiesRef.current?.foot(bottomInset);
-  }, [ready, plain, bottomInset]);
   useEffect(() => {
     const map = mapRef.current;
     if (!ready || !map) return;
@@ -1311,269 +1113,6 @@ export default function WindMap(props: Props) {
       marker.remove();
     };
   }, [ready, you?.lon, you?.lat]);
-
-  // Focus: a loupe laid on the chart round the chosen spot, with a light wash
-  // of paper beyond it; or, as the rider chooses, nothing. It is a distance
-  // on the chart and scales with it through a zoom: the rose reaches half a
-  // nautical mile or a kilometre (focus.ts `roseScale`). Zoomed far out the rose stops at ROSE_MIN_PX, a compass with the
-  // wind and nothing inside; zoomed in past the screen its bezel runs off it,
-  // and the box at its foot is held in view. A pan only moves the glass, and
-  // a zoom stretches it, until the stretch would show or the camera rests
-  // (`stale`); it is drawn again then, or for a new hour (`rose`). The wind
-  // and the lights are never washed.
-  //
-  // It moves in the frame the map is drawn: MapLibre fires "move" as it
-  // renders, and its own markers are moved there too. A frame later, the
-  // mark trailed the chart on every pan.
-  const remeasure = useRef(() => {});
-  const redrawRose = useRef(() => {});
-  useEffect(() => {
-    const map = mapRef.current;
-    const lens = glass.current;
-    if (!ready || !map || !lens) return;
-    const spot = focus;
-    const style: FocusStyle = spot ? focusStyle : "off";
-    map.getContainer().classList.toggle("is-focus", !!spot);
-    lens.dataset.focus = style;
-    lens.replaceChildren();
-    // The mark on a sheet of its own, and the loupe's foot box on another:
-    // each is moved as a layer (src/map.css), so neither is drawn again for
-    // the other's sake.
-    let sheet: SVGSVGElement | null = null;
-    let g: SVGGElement | null = null;
-    let footSheet: SVGSVGElement | null = null;
-    let foot: SVGGElement | null = null;
-    if (spot && style !== "off") {
-      const mark = document.createElement("div");
-      mark.className = "map-loupe";
-      sheet = document.createElementNS(SVG, "svg");
-      sheet.setAttribute("class", "map-sheet");
-      g = svgEl(sheet, "g") as SVGGElement;
-      mark.append(sheet);
-      {
-        footSheet = document.createElementNS(SVG, "svg");
-        footSheet.setAttribute("class", "map-sheet is-foot");
-        foot = svgEl(footSheet, "g", {
-          class: "map-loupe-foot",
-        }) as SVGGElement;
-        mark.append(footSheet);
-      }
-      lens.append(mark);
-    }
-    /** The mark's radius on screen. */
-    let r = 0;
-    /** The radius it stands at on the screen now, its sheet stretched to it through a zoom. */
-    let shown = 0;
-    const scale = roseScale(units);
-    /** Whether the rose is drawn to scale (not held at its smallest). */
-    let toScale = false;
-    const drawRose = () => {
-      if (g)
-        redraw(g, () =>
-          drawLoupe(g!, r, toScale ? scale : null, latest.current.rose, {
-            id: "loupe",
-          }),
-        );
-    };
-    /**
-     * The foot box, below the bezel, or held in the map's clear area when the
-     * bezel's foot is off it. While the camera moves it goes where it is
-     * wanted in one move of its sheet, so holding it in view draws nothing.
-     * At rest its sheet stands where the glass's does, on whole pixels, and
-     * the box is set in from there, as it was when the two were one drawing.
-     */
-    const pinFoot = (
-      q: { x: number; y: number },
-      x: number,
-      y: number,
-      still: boolean,
-    ) => {
-      const loupe = latest.current.rose;
-      if (!foot || !footSheet || !loupe) return;
-      const el = map.getContainer();
-      const p = latest.current;
-      // Round the spot: above the dock, as padding() keeps.
-      const at = footBox(loupe.reading, loupe.relation, shown, {
-        left: -q.x,
-        right: el.clientWidth - q.x,
-        bottom: el.clientHeight - p.bottomInset - (p.phone ? 64 : 24) - q.y,
-      });
-      if (still) {
-        footSheet.style.transform = `translate(${x}px, ${y}px)`;
-        setAttr(
-          foot,
-          "transform",
-          `translate(${(q.x - x).toFixed(2)} ${(q.y - y).toFixed(2)}) translate(${at.x.toFixed(1)} ${at.y.toFixed(1)})`,
-        );
-      } else {
-        footSheet.style.transform = `translate(${q.x + at.x}px, ${q.y + at.y}px)`;
-        if (foot.hasAttribute("transform")) foot.removeAttribute("transform");
-      }
-    };
-    /** The radius of the hole in the wash under the rim, in metres. */
-    let hole = 0;
-    const mpp = () => (spot ? metresPerPixel(map.getZoom(), spot.lat) : 0);
-    /** The wash beyond the mark, in metres round the spot at this zoom. */
-    const wash = () => {
-      const source = map.getSource("focus") as GeoJSONSource | undefined;
-      if (!source) return;
-      const m = mpp();
-      const holes = washHoles(style, shown).holes.map((px) => px * m);
-      hole = holes[0] ?? 0;
-      source.setData({
-        type: "FeatureCollection",
-        features: spot
-          ? holes.map((metres, band) => ({
-              type: "Feature" as const,
-              properties: { band },
-              geometry: {
-                type: "Polygon" as const,
-                // Out to the next hole, or the edge of the world.
-                coordinates: [
-                  band + 1 < holes.length
-                    ? ring(spot.lon, spot.lat, holes[band + 1])
-                    : WORLD,
-                  ring(spot.lon, spot.lat, metres).reverse(),
-                ],
-              },
-            }))
-          : [],
-      });
-    };
-    /** The places named at full strength: those the wash leaves clear. */
-    const names = () => {
-      const [clear] = washHoles(style, shown).holes;
-      if (spot && clear && map.getLayer("places-near"))
-        map.setFilter("places-near", [
-          "all",
-          PLACE_CLASSES,
-          [
-            "within",
-            {
-              type: "Polygon",
-              coordinates: [ring(spot.lon, spot.lat, clear * mpp())],
-            },
-          ],
-        ]);
-    };
-    /**
-     * Whether the mark is to be drawn again at a radius of `now` pixels. At
-     * rest, whenever it is not drawn at that size. Through a zoom its sheet is
-     * stretched instead, a change the compositor makes alone, until the
-     * stretch would show in its lines and print: drawn again on every frame
-     * of a pinch, the rose was painted and rastered again on every frame.
-     */
-    const stale = (now: number, still: boolean) =>
-      !r ||
-      (still
-        ? Math.abs(now - r) > 0.05
-        : now / r < STRETCH[0] || now / r > STRETCH[1]);
-    /**
-     * Over the spot, wherever the camera has it.
-     * The sheet is moved as a layer of its own (src/map.css), so a pan
-     * paints nothing again. At rest it stands on whole pixels, the rest
-     * drawn in, as sharp as it was.
-     */
-    const place = () => {
-      if (!spot || !g || !sheet) return;
-      const q = map.project([spot.lon, spot.lat]);
-      const still = !map.isMoving();
-      const x = still ? Math.round(q.x) : q.x;
-      const y = still ? Math.round(q.y) : q.y;
-      setAttr(
-        g,
-        "transform",
-        `translate(${(q.x - x).toFixed(2)} ${(q.y - y).toFixed(2)})`,
-      );
-      const next = roseRadius(scale.metres, mpp());
-      shown = next.r;
-      if (next.toScale !== toScale || stale(shown, still)) {
-        r = shown;
-        toScale = next.toScale;
-        drawRose();
-      }
-      const k = Math.abs(shown - r) > 0.05 ? shown / r : 1;
-      sheet.style.transform =
-        k === 1
-          ? `translate(${x}px, ${y}px)`
-          : `translate(${x}px, ${y}px) scale(${k.toFixed(4)})`;
-      {
-        pinFoot(q, x, y, still);
-        // The hole in the wash is a distance on the chart, under the rim's
-        // band through most of a zoom: in one it is cut again only when its
-        // edge would show, and once the camera rests (`measure`). Cut on
-        // every frame, it kept MapLibre tiling it again, a step behind.
-        const edge = hole / mpp();
-        if (!still && (edge < shown || edge > shown + LOUPE_BAND * k)) wash();
-      }
-    };
-    /** Sized for the map: the glass to the zoom. */
-    const measure = () => {
-      if (!spot || !g) {
-        wash();
-        return;
-      }
-      place();
-      wash();
-      names();
-    };
-    if (foot) drawFoot(foot, latest.current.rose);
-    measure();
-    remeasure.current = measure;
-    redrawRose.current = () => {
-      if (style !== "loupe" || !spot || !g || !r) return;
-      drawRose();
-      if (foot) drawFoot(foot, latest.current.rose);
-      place();
-    };
-    const { opacity } = washHoles(style, 0);
-    const hide: number[] = [];
-    WASH_LAYERS.forEach((id, band) => {
-      const o = opacity[band] ?? 0;
-      if (o) {
-        map.setLayoutProperty(id, "visibility", "visible");
-        map.setPaintProperty(id, "fill-opacity", o);
-      } else if (map.getLayoutProperty(id, "visibility") !== "none") {
-        map.setPaintProperty(id, "fill-opacity", 0);
-        // Drawn only while there is a wash: an empty layer still costs a pass.
-        hide.push(
-          window.setTimeout(() => {
-            if (map.getLayer(id))
-              map.setLayoutProperty(id, "visibility", "none");
-          }, 500),
-        );
-      }
-    });
-    // The names away from the spot step back with the wash; with no mark,
-    // they stay as they are.
-    const quiet = style !== "off";
-    map.setPaintProperty("places", "text-opacity", quiet ? 0.3 : 0.8);
-    map.setPaintProperty("water-names", "text-opacity", quiet ? 0.35 : 1);
-    map.setLayoutProperty(
-      "places-near",
-      "visibility",
-      quiet ? "visible" : "none",
-    );
-    map.on("move", place);
-    map.on("moveend", place);
-    map.on("zoomend", measure);
-    map.on("resize", measure);
-    return () => {
-      hide.forEach(clearTimeout);
-      remeasure.current = () => {};
-      redrawRose.current = () => {};
-      map.off("move", place);
-      map.off("moveend", place);
-      map.off("zoomend", measure);
-      map.off("resize", measure);
-    };
-  }, [ready, focus?.lon, focus?.lat, focusStyle, units]);
-  // The dock's height is the map's visible height: the rose's foot box is
-  // kept above it.
-  useEffect(() => remeasure.current(), [bottomInset]);
-  // The dock's hour, or the rider, changed: the rose, and only the rose.
-  const roseKey = rose ? JSON.stringify(rose) : "";
-  useEffect(() => redrawRose.current(), [roseKey]);
 
   const pickWind = useRef<HTMLElement | null>(null);
   // The point tapped on the open map, marked where it was, with its name

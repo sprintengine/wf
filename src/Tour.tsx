@@ -1,21 +1,20 @@
 /**
- * The tour: five cards, each with a ring round the real thing on the chart
- * it is about (the lights, the time along its foot, the loupe, the Layers
- * button, the menu), and a last card that offers Settings.
+ * The tour: three cards, each with a ring round the real thing on the chart
+ * it is about (the time along its foot, the Layers button, the menu), and a
+ * last card that offers Settings.
  * Back, Next, Skip tour, and Escape leaves. Its own chunk, fetched when the
- * tour is taken, from the first visit's offer or the site menu.
+ * tour is taken, from the site menu.
  *
  * The cards name what they point at and say nothing on the chart itself:
  * the ring is the one mark (the owner's ruling, 23 October 2026: no
  * written commentary on the chart).
  *
- * It finds its targets by the chart's own classes, so a change to the scrub
- * bar moves a target here with it: `TARGETS` is the one list of them.
+ * It finds its targets by the chart's own classes, so a change to the time
+ * moves a target here with it: `TARGETS` is the one list of them.
  */
 import "./tour.css";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import type { FocusStyle } from "../force5/src/focus";
 import { Button } from "../ui/Button";
 
 /** A box with rounded corners of radius `r`, as one SVG path. */
@@ -36,25 +35,15 @@ interface Box {
   h: number;
 }
 
-/** What the tour may do to the chart, and what it was when the tour began. */
 export interface TourProps {
   phone: boolean;
-  /** The spot chosen on the chart, if any, and a way to choose one or none. */
-  spot: string | null;
-  onSpot: (id: string | null) => void;
-  focusStyle: FocusStyle;
-  onFocusStyle: (style: FocusStyle) => void;
   /** Skipped, or finished; with Customise asked for at the end. */
   onEnd: (customise: boolean) => void;
 }
 
 /** Where each card's ring goes: the chart's own classes, in one place. */
 const TARGETS = {
-  light: ".spot-marker",
-  county: ".map-canvas.z-lo .county:not(.is-out, .is-small)",
-  strip: ".scrub .sb-strip",
-  // The loupe's sheet is the whole map: its rim and the reading under it are the loupe.
-  loupe: [".map-loupe .map-loupe-rim", ".map-loupe .map-loupe-foot-box"],
+  time: "[data-chart-time]",
   layers: "[data-chart-tools] [data-layers-button]",
   menu: '[data-chart-tools] [aria-label="Site menu"]',
 } as const;
@@ -66,89 +55,28 @@ const box = (el: Element | null): Box | null => {
     ? { x: r.left, y: r.top, w: r.width, h: r.height }
     : null;
 };
-const union = (boxes: (Box | null)[]): Box | null => {
-  const all = boxes.filter((b): b is Box => !!b);
-  if (!all.length) return null;
-  const x = Math.min(...all.map((b) => b.x));
-  const y = Math.min(...all.map((b) => b.y));
-  return {
-    x,
-    y,
-    w: Math.max(...all.map((b) => b.x + b.w)) - x,
-    h: Math.max(...all.map((b) => b.y + b.h)) - y,
-  };
-};
 const pad = (b: Box | null, by: number) =>
   b && { x: b.x - by, y: b.y - by, w: b.w + by * 2, h: b.h + by * 2 };
-
-/** The best of these marks on the screen, by the stars it shows. */
-function best(marks: string): HTMLElement | null {
-  const stars = (el: Element) => {
-    for (let n = 5; n >= 0; n--) if (el.classList.contains(`s${n}`)) return n;
-    return -1;
-  };
-  const W = innerWidth;
-  const H = innerHeight;
-  let top: HTMLElement | null = null;
-  for (const el of document.querySelectorAll<HTMLElement>(marks)) {
-    const b = box(el);
-    // Clear of the head and the scrub bar, where a ring can be seen whole.
-    if (!b || b.x < 40 || b.x > W - 60 || b.y < 110 || b.y > H * 0.62) continue;
-    if (!top || stars(el) > stars(top)) top = el;
-  }
-  return top;
-}
 
 interface Step {
   id: string;
   title: string;
   body: string;
-  /** Sets the chart up for the card; the card waits for its target to settle. */
-  prep?: (props: TourProps, tour: { light: string | null }) => void;
-  target?: (tour: { light: string | null }) => Box | null;
+  target?: () => Box | null;
   final?: boolean;
 }
 
 const STEPS: Step[] = [
   {
-    id: "lights",
-    title: "Spots on the map",
-    body: "Each label on the map is a county. The number is how good the riding is at its best spot, from 1 to 5 stars, and under the name is the wind. Press a county to see every spot there, each with its own stars and an arrow for the wind.",
-    prep: (p) => p.spot && p.onSpot(null),
-    target: (t) => {
-      const light =
-        (t.light &&
-          document.querySelector(
-            `${TARGETS.light}[data-spot-id="${t.light}"]`,
-          )) ||
-        best(TARGETS.light);
-      t.light = (light as HTMLElement | null)?.dataset.spotId ?? null;
-      // From far out a county's label stands for its spots.
-      return pad(box(best(TARGETS.county)), 6) ?? pad(box(light), 12);
-    },
-  },
-  {
     id: "time",
     title: "Pick a time",
-    body: "Drag the times at the bottom of the map to move through the week. The map then shows the wind and stars for that time. The red line is now.",
-    target: () => pad(box(document.querySelector(TARGETS.strip)), 4),
-  },
-  {
-    id: "loupe",
-    title: "Which ways you can ride",
-    body: "This compass shows which directions you can ride from the spot at the time you picked. You can’t ride towards the striped part, because it is too close to where the wind comes from. Red on the edge means the wind is blowing out to sea.",
-    prep: (p, t) => {
-      const id = p.spot ?? t.light;
-      if (id) p.onSpot(id);
-      p.onFocusStyle("loupe");
-    },
-    target: () =>
-      pad(union(TARGETS.loupe.map((s) => box(document.querySelector(s)))), 6),
+    body: "Drag the time at the bottom of the map to move through the day, and use the arrows beside it to change the day. The red line is now.",
+    target: () => pad(box(document.querySelector(TARGETS.time)), 4),
   },
   {
     id: "layers",
-    title: "On the map",
-    body: "This button chooses what colours the map: the wind, the waves, the weather or the tide. You can also choose which forecast the map shows, and add moving wind lines, tidal currents, depths and satellite photos. You don’t need any of this to see the wind and stars.",
+    title: "Layers",
+    body: "This button chooses what colours the map: the wind, the waves, the weather or the tide. You can also choose which forecast the map shows, and add moving wind lines, tidal currents, depths and satellite photos.",
     target: () => pad(box(document.querySelector(TARGETS.layers)), 4),
   },
   {
@@ -171,40 +99,26 @@ export default function Tour(props: TourProps) {
   const [at, setAt] = useState(0);
   const [ring, setRing] = useState<Box | null>(null);
   const [host, setHost] = useState<Element>(document.body);
-  const tour = useRef({ light: null as string | null });
   const card = useRef<HTMLDivElement>(null);
   const next = useRef<HTMLButtonElement>(null);
-  // The chart as it was, put back as the tour leaves.
-  const [was] = useState(() => ({
-    spot: props.spot,
-    focusStyle: props.focusStyle,
-  }));
   const live = useRef(props);
   live.current = props;
   const step = STEPS[at];
 
   const end = (customise: boolean) => {
-    const p = live.current;
-    p.onFocusStyle(was.focusStyle);
-    p.onSpot(was.spot);
-    p.onEnd(customise);
+    live.current.onEnd(customise);
   };
   const endRef = useRef(end);
   endRef.current = end;
 
-  // Each card sets the chart up, then follows its target as the chart
-  // settles (the scrub bar fills, the camera flies) and as the window moves.
+  // Each card follows its target as the chart settles and the window moves.
   useEffect(() => {
-    const p = live.current;
-    // Back or on, whatever an earlier card opened that this one does not need is put away.
-    if (at < 2) p.onFocusStyle(was.focusStyle);
-    step.prep?.(p, tour.current);
     setRing(null);
     let stop = false;
     const measure = () => {
       if (stop) return;
       setHost(document.querySelector("dialog[open]") ?? document.body);
-      setRing(step.target?.(tour.current) ?? null);
+      setRing(step.target?.() ?? null);
     };
     const timer = window.setInterval(measure, 200);
     const first = window.setTimeout(measure, 60);

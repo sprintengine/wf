@@ -1765,6 +1765,21 @@ p.map-legend {
 .ml-source {
   color: var(--color-ink);
 }
+/* Along the line, in the chart's Layers. */
+.is-flat .ml-scale {
+  flex: 1;
+}
+.is-flat .ml-ramp {
+  flex-direction: column;
+  height: auto;
+}
+.is-flat .ml-bar {
+  width: 100%;
+  height: 6px;
+}
+.is-flat .ml-marks {
+  flex-direction: row;
+}
 .ml-ramp {
   display: flex;
   gap: 6px;
@@ -2043,70 +2058,28 @@ p.map-legend {
     transition: none;
   }
 }
-/* Inside .map-footer, standing on the scrub bar's top edge. Not placed from
-   a measured height: that lands a frame or more after the bar changes height,
-   and until then the "i" stood where its old edge was. */
-.map-print {
+/* The chart's time (src/ChartTime.tsx): the finder's slim line, along the
+   whole foot of a phone's screen and a bar in the middle of a wider one's. */
+.chart-time {
   position: absolute;
-  left: 16px;
-  bottom: calc(100% + 12px);
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-/* The model drawn, by name: small underlined letters, which say they can
-   be pressed, the face of the list of the chart's models (ui/Select.tsx
-   `face`), which is laid over them a thumb's height tall. No box: a halo of
-   the ground keeps the letters legible on the wind's colours. At the
-   caption size, the floor for words. */
-.map-model {
-  height: 22px;
-  min-height: 0;
-  gap: 3px;
-  padding: 0;
-  border-radius: var(--radius-control);
-  font: 600 var(--text-caption) var(--font-mono);
-  color: var(--color-ink);
-  background: none;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-shadow:
-    0 0 2px var(--color-ground),
-    0 0 4px var(--color-ground),
-    0 0 8px var(--color-ground);
-}
-/* The field's legend, small and upright, at the left over the model's name,
-   clear of whatever stands in the chart's right corner (the companion's
-   launcher), opaque on the map as the model's name is. */
-.chart-legend {
-  position: absolute;
-  left: 16px;
-  bottom: calc(100% + 48px);
-  padding: 10px 12px;
-  border-radius: var(--radius-surface);
-  background: var(--map-float);
-  box-shadow:
-    var(--shadow-float),
-    inset 0 0 0 1px var(--color-line);
-  backdrop-filter: blur(14px) saturate(1.4);
-  -webkit-backdrop-filter: blur(14px) saturate(1.4);
-}
-.map-model[data-run-state="stale"],
-.map-model[data-run-state="expired"] {
-  color: var(--color-warn);
-}
-
-.map-footer {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  inset: auto 0 0;
   z-index: 25;
-}
-/* No spot chosen, no dock: the small print stands clear of a phone's home
-   indicator on its own. */
-.map-footer.is-bare {
   padding-bottom: env(safe-area-inset-bottom);
+}
+@media (min-width: 721px) {
+  .chart-time {
+    bottom: 20px;
+    width: min(640px, calc(100% - 48px));
+    margin-inline: auto;
+    padding: 0;
+  }
+  .chart-time .is-slim::before {
+    inset: 0;
+    border-radius: 18px;
+  }
+  .chart-time .is-slim.is-open::before {
+    top: -22px;
+  }
 }
 
 .fatal-error {
@@ -2125,23 +2098,6 @@ p.map-legend {
 
 /* ---------- a phone: the boxes close in ---------- */
 @media (max-width: 720px) {
-  /* The spot's tools stand beside the model's label: why there is no wind
-     goes unsaid on the screen there (the streaks being gone says it), and is
-     kept for a screen reader, as .sr-only keeps text. */
-  .map-model-more {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-  }
-  .map-print {
-    left: 10px;
-  }
-  .chart-legend {
-    left: 10px;
-  }
   /* Under the round buttons, clear of them. */
   .frame-status {
     top: 68px;

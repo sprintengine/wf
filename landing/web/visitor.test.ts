@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PREFS_KEY } from "../../force5/src/prefs";
 import { FAVOURITES_KEY } from "../../shared/web/favourites";
-import { TOUR_KEY } from "../../src/tourOffer";
 import {
   OLDER_KEYS,
   VISITED_KEY,
@@ -29,7 +28,7 @@ describe("a device that has used the site", () => {
 
   it("is one that already holds saved spots, settings or the tour's offer", () => {
     expect([...OLDER_KEYS].sort()).toEqual(
-      [FAVOURITES_KEY, PREFS_KEY, TOUR_KEY].sort(),
+      [FAVOURITES_KEY, PREFS_KEY, "wingfoil.tour.v1"].sort(),
     );
     for (const key of OLDER_KEYS)
       expect(hasVisited(memory({ [key]: "{}" }))).toBe(true);

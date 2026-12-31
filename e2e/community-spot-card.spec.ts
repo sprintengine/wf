@@ -1,5 +1,5 @@
 import { SAMPLE_CLOCK } from "./columns";
-import { expect, rememberSpot, chosenPlace, test, type Page } from "./fixtures";
+import { expect, type Page, test } from "./fixtures";
 import { readSampleRun } from "./sample";
 
 /**
@@ -96,12 +96,12 @@ async function answerApi(page: Page) {
   });
 }
 
-const card = (page: Page) => page.locator('a[href^="/?spot="]');
+const card = (page: Page) => page.locator('a[href^="/spot/"]');
 /** The wind now, as the card writes it: a figure, named in words. */
 const windNow = (page: Page) =>
   card(page).getByRole("img", { name: /knots now/ });
 
-test("a thread with a spot shows its name, its wind now and the way to the map", async ({
+test("a thread with a spot shows its name, its wind now and the way to its page", async ({
   page,
 }) => {
   await answerApi(page);
@@ -110,7 +110,7 @@ test("a thread with a spot shows its name, its wind now and the way to the map",
   await expect(card(page)).toHaveCount(1);
   await expect(card(page)).toContainText("Dollymount");
   await expect(card(page)).toContainText("Co. Dublin");
-  await expect(card(page)).toHaveAttribute("href", "/?spot=dollymount");
+  await expect(card(page)).toHaveAttribute("href", "/spot/dollymount");
 
   // The fixture pins the clock on one of the sample run's hours: that hour's wind.
   const harmonie = await readSampleRun("harmonie");
@@ -151,7 +151,7 @@ test("a thread with a spot shows its name, its wind now and the way to the map",
 
   // Under the opening post's words, inside its card.
   const post = page.locator("#m-0");
-  await expect(post.locator('a[href^="/?spot="]')).toHaveCount(1);
+  await expect(post.locator('a[href^="/spot/"]')).toHaveCount(1);
   const words = (await post.getByText("Most of my days").boundingBox())!;
   const box = (await card(page).boundingBox())!;
   expect(box.y).toBeGreaterThan(words.y);
@@ -209,7 +209,7 @@ test("without the forecast the card is still the name and the link", async ({
   );
   await page.goto("/community/t/t_spot/5m-or-6m");
   await expect(card(page)).toContainText("Dollymount");
-  await expect(card(page)).toContainText("Forecast on the wind map");
+  await expect(card(page)).toContainText("See its forecast");
   await expect(windNow(page)).toHaveCount(0);
 });
 
@@ -285,27 +285,6 @@ test("the reading keeps up with the clock on a thread left open, and stands down
 
   // Two hours past the run's last hour there is no "now" to give.
   await page.clock.fastForward("02:00:00");
-  await expect(card(page)).toContainText("Forecast on the wind map");
+  await expect(card(page)).toContainText("See its forecast");
   await expect(windNow(page)).toHaveCount(0);
-});
-
-test("the map opens as a plain visit would for a spot it does not hold", async ({
-  page,
-}) => {
-  // A first visit: no spot, and so no spot named in the scrub bar, as on `/`.
-  await page.goto("/?spot=atlantis");
-  await expect(page.locator(".spot-marker").first()).toBeAttached({
-    timeout: 30000,
-  });
-  await expect(chosenPlace(page)).toHaveCount(0);
-  await expect(page.locator(".spot-marker.active")).toHaveCount(0);
-  // A returning visitor: still nothing until a spot is chosen, as on `/`.
-  await rememberSpot(page, "brandon");
-  await page.evaluate(() => localStorage.clear());
-  await page.goto("/?spot=atlantis");
-  await expect(page.locator(".spot-marker").first()).toBeAttached({
-    timeout: 30000,
-  });
-  await expect(chosenPlace(page)).toHaveCount(0);
-  await expect(page.locator(".map-canvas")).not.toHaveClass(/is-focus/);
 });

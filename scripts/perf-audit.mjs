@@ -16,13 +16,10 @@
  *
  * What is measured, per load: TTFB, FCP, LCP, CLS, total blocking time (the
  * part of every long task over 50 ms, from navigation until the map is
- * ready), "map ready" (every riding place on the map with its rating), "dock
- * ready" (the spot's week in the scrub bar, as the metric was named when it
- * was the dock), and the bytes and
- * requests it took. Then, on a warm page, the
- * interactions a rider makes: switching model, stepping the forecast time,
- * opening a riding place, and opening search, each as the wall time from the
- * input to the page settling plus the Event Timing API's worst interaction
+ * ready), "map ready", "dock ready" (the day and time picker at the chart's
+ * foot), and the bytes and requests it took. Then, on a warm page, stepping the
+ * forecast time and panning, each as the wall time from the input to the page
+ * settling plus the Event Timing API's worst interaction
  * (the INP field metric's lab stand-in).
  *
  * Interleave two builds (`--base` one, then the other, a run at a time) when
@@ -35,8 +32,8 @@
  * The home page is the spot finder's list, with the chart beside it on a
  * wide screen (since 26 October 2026): its loads are timed to the list
  * ("list ready", the cards on the page) and, on a desktop, to the chart
- * beside it. The chart's own loads open on a spot (`/?spot=brandon`), the
- * full chart with the spot's week in its scrub bar. A rider with five favourites is put on the
+ * beside it. The chart's own loads open the full chart
+ * (`/?map`). A rider with five favourites is put on the
  * device first, so the list has cards. `--home /spots` times the list on a
  * build from before, when the root was the chart.
  */
@@ -56,8 +53,8 @@ const runs = Number(option("runs", 3));
 const clock = option("clock", "");
 const only = option("only", "");
 const home = option("home", "/");
-/** The full chart, on a spot, with its week in the scrub bar. */
-const CHART = "/?spot=brandon";
+/** The full chart. */
+const CHART = "/?map";
 /** The rider's favourites, so the home page has cards to draw. */
 const FAVOURITES = ["brandon", "dollymount", "keel", "rosslare", "seapoint"];
 
@@ -165,21 +162,6 @@ async function throttle(page, profile) {
   return cdp;
 }
 
-/**
- * The map is ready when every riding place is on it with its rating: the
- * markers stay "pending" until the models behind their stars have loaded.
- */
-async function mapReady(page) {
-  await page.waitForSelector(".maplibregl-canvas", { timeout: 90000 });
-  await page.waitForFunction(
-    () =>
-      document.querySelectorAll(".spot-marker").length > 50 &&
-      !document.querySelector(".spot-marker.pending"),
-    null,
-    { timeout: 90000, polling: 50 },
-  );
-}
-
 /** The list is ready when its cards are on the page. */
 async function listReady(page) {
   await page.waitForFunction(
@@ -189,22 +171,21 @@ async function listReady(page) {
   );
 }
 
-/** The chart beside the list is ready when the listed places are lit on it. */
-async function panelReady(page) {
+/** The map is ready, beside the list or the whole page, once its wind is drawn. */
+async function mapReady(page) {
   await page.waitForFunction(
     () =>
       !!document.querySelector(".maplibregl-canvas") &&
-      document.querySelectorAll(".spot-marker").length > 0 &&
-      !document.querySelector(".spot-marker.pending"),
+      !document.querySelector(".map-loading"),
     null,
     { timeout: 90000, polling: 50 },
   );
 }
 
-/** The scrub bar is ready when it has the chosen spot's hours in. */
+/** The time picker is ready when it has its hours in. */
 async function barReady(page) {
   await page.waitForFunction(
-    () => !!document.querySelector(".scrub[data-ready]"),
+    () => !!document.querySelector("[data-chart-time] [data-hour-track]"),
     null,
     { timeout: 90000, polling: 50 },
   );
@@ -308,7 +289,7 @@ async function loadOnce(
     if (
       await page.evaluate(() => !!document.querySelector("[data-beside-chart]"))
     ) {
-      await panelReady(page);
+      await mapReady(page);
       panelAt = await page.evaluate(() => performance.now());
     }
     readyAt = panelAt ?? listAt;
@@ -394,70 +375,12 @@ async function interactions(browser, profileName, shotDir) {
   };
 
   // Step the forecast an hour on, by keyboard, five times.
-  const slider = page.getByRole("slider", { name: "Forecast time" });
+  const slider = page.locator("[data-chart-time]").getByRole("slider");
   if (await slider.count()) {
     await slider.focus();
     await time("stepTime5x", async () => {
       for (let i = 0; i < 5; i++) await page.keyboard.press("ArrowRight");
     });
-  }
-
-  // Switch model: ECMWF (a different grid and run), then back to HARMONIE.
-  for (const model of ["ecmwf", "harmonie"]) {
-    // The model is in Settings; open it from the site menu, as a reader
-    // would, pick, and time from Save.
-    const settings = page.getByRole("dialog", { name: "Settings" });
-    await page.getByRole("button", { name: "Site menu" }).click();
-    await page
-      .getByRole("navigation", { name: "Site" })
-      .getByRole("link", { name: "Settings", exact: true })
-      .click();
-    await settings.waitFor();
-    const name = model === "ecmwf" ? "ECMWF" : "HARMONIE";
-    const button = settings
-      .getByRole("group", { name: "Model", exact: true })
-      .getByRole("button", { name, exact: true });
-    if (!(await button.count())) {
-      await page.keyboard.press("Escape");
-      continue;
-    }
-    await button.click();
-    await time(
-      `switchModel:${model}`,
-      () => settings.getByRole("button", { name: "Save", exact: true }).click(),
-      () =>
-        page.waitForFunction(
-          (model) =>
-            document.querySelector(".map-model")?.textContent?.includes(model),
-          name,
-          { timeout: 60000 },
-        ),
-    );
-  }
-
-  // Open a riding place from its marker.
-  const marker = page.locator(".spot-marker").nth(10);
-  if (await marker.count()) {
-    await time(
-      "openSpot",
-      () => marker.click({ force: true }),
-      () => page.waitForTimeout(50),
-    );
-    if (shotDir)
-      await page.screenshot({ path: join(shotDir, `${profileName}-spot.png`) });
-  }
-
-  // Switch the scrub bar's strip to the waves and back to the wind.
-  for (const view of ["Waves", "Wind"]) {
-    const button = page
-      .locator(".scrub")
-      .getByRole("button", { name: view, exact: true });
-    if (!(await button.count())) continue;
-    await time(`stripView:${view.toLowerCase()}`, () => button.click());
-    if (shotDir && view === "Waves")
-      await page.screenshot({
-        path: join(shotDir, `${profileName}-waves.png`),
-      });
   }
 
   // Pan the map: a drag across a third of the screen.

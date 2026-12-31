@@ -22,11 +22,11 @@ function pageErrors(page: Page) {
   return errors;
 }
 
-test("the chart draws every riding place and reads this deployment's forecast", async ({
+test("the finder's map draws every riding place, and the chart reads this deployment's forecast", async ({
   page,
 }) => {
   const errors = pageErrors(page);
-  await page.goto("/?map");
+  await page.goto("/");
   await expect(page).toHaveTitle(/wingfoil\.ie/);
   await expect(page.locator(".maplibregl-canvas")).toBeVisible({
     timeout: 30000,
@@ -56,21 +56,16 @@ test("the chart draws every riding place and reads this deployment's forecast", 
     }, url);
     expect(answer, url).toEqual({ status: 200, json: true });
   }
-  // The chart's foot is a time scrubber; a spot chosen is named in it, with
-  // its wind, read from this deployment's forecast, in a row under the hours.
+  // The chart has its forecast's hours at its foot, and draws the wind.
+  await page.goto("/?map");
+  await expect(page.locator(".maplibregl-canvas")).toBeVisible({
+    timeout: 30000,
+  });
   if (manifests.length) {
-    await expect(page.locator(".scrub")).toBeVisible({ timeout: 30000 });
-    await expect(page.locator(".scrub [data-now]")).toHaveCount(1);
-    await page.goto("/?spot=brandon");
-    const place = page.locator(".scrub [data-scrub-place]");
-    await expect(place).toBeVisible({ timeout: 30000 });
-    await expect(place.getByRole("link")).toHaveAttribute(
-      "href",
-      /\/spot\/brandon/,
-    );
-    await expect(
-      page.locator('.scrub [data-strip-table] [data-row="wind"]'),
-    ).toBeVisible();
+    await expect(page.locator("[data-chart-time]")).toBeVisible({
+      timeout: 30000,
+    });
+    await expect(page.locator(".map-error")).toHaveCount(0);
   }
   expect(errors).toEqual([]);
 });

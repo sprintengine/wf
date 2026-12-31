@@ -1,12 +1,13 @@
 import {
   CHART_FIELD_KEY,
+  type Page,
+  chartTime,
+  chartTo,
   expect,
-  scrubBar,
+  openChart,
+  setChartTime,
   setField,
   test,
-  timeSlider,
-  zoomInOnce,
-  type Page,
 } from "./fixtures";
 import { SAMPLE_CLOCK, sampleStrip } from "./columns";
 
@@ -70,6 +71,8 @@ const day = sampleStrip.slice(0, 24).map((c, i) => ({ i, t: height(c.time) }));
 const high = day.reduce((a, b) => (b.t > a.t ? b : a));
 const low = day.reduce((a, b) => (b.t < a.t ? b : a));
 
+/** The estuary, by Kilcrea. */
+const KILCREA = [53.469, -6.1755] as const;
 const ARCHIVE = /\/(foildepth|bathy)\/(v[0-9a-f]+\/)?[^/]+\.pmtiles$/;
 
 async function open(page: Page, ranges: boolean) {
@@ -99,20 +102,11 @@ async function open(page: Page, ranges: boolean) {
   // No flights and no drifting arrows: the same chart, photographed twice,
   // is the same picture.
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/?spot=kilcrea");
-  await expect(page.locator(".spot-marker")).toHaveCount(149, {
-    timeout: 30000,
-  });
-  await expect(page.locator(".map-loading")).toHaveCount(0, { timeout: 30000 });
+  await openChart(page);
+  await chartTo(page, KILCREA, 13);
   await page.addStyleTag({
-    content:
-      ".particle-canvas, .spot-marker, .pick-mark { visibility: hidden !important; }",
+    content: ".particle-canvas { visibility: hidden !important; }",
   });
-  await page.keyboard.press("Escape"); // the focus's paper, off the estuary
-  await expect(page.locator(".map-canvas")).not.toHaveClass(/is-focus/);
-  // The chart has no zoom buttons: the keys zoom the focused map.
-  await zoomInOnce(page);
-  await zoomInOnce(page);
 }
 
 /** Archive reads still on their way, per page. */
@@ -133,12 +127,8 @@ function trackArchives(page: Page) {
  */
 async function photograph(page: Page) {
   const map = (await page.locator(".maplibregl-canvas").boundingBox())!;
-  // Clear of the scrub bar, and of the small print and the legend over its
-  // edge, which changes with the field.
-  const foot = Math.min(
-    (await page.locator(".map-footer").boundingBox())!.y,
-    (await scrubBar(page).boundingBox())!.y,
-  );
+  // Clear of the time at its foot.
+  const foot = (await chartTime(page).boundingBox())!.y;
   const clip = {
     x: map.x + 80,
     y: map.y + 100,
@@ -204,13 +194,10 @@ for (const ranges of [true, false])
       reads.set(path, [...(reads.get(path) ?? []), response.status()]);
     });
     await open(page, ranges);
-    const slider = timeSlider(page);
 
-    await slider.fill(String(high.i));
-    await expect(slider).toHaveValue(String(high.i));
+    await setChartTime(page, sampleStrip[high.i].time);
     const atHigh = await photograph(page);
-    await slider.fill(String(low.i));
-    await expect(slider).toHaveValue(String(low.i));
+    await setChartTime(page, sampleStrip[low.i].time);
     const atLow = await photograph(page);
     // The same hour with the layer off: a field on in its place, Weather,
     // whose rain is clear where it is dry.

@@ -187,8 +187,16 @@ const LEGENDS: Record<
   }),
 };
 
-/** One ramp, upright: its unit over it, the bar from its least at the foot, and its marks beside it. */
-function RampBar({ ramp, source }: { ramp: Ramp; source?: string | null }) {
+/** One ramp, upright, or `flat` from its least at the left: its unit over it, the bar from its least at the foot, and its marks beside it. */
+function RampBar({
+  ramp,
+  source,
+  flat,
+}: {
+  ramp: Ramp;
+  source?: string | null;
+  flat: boolean;
+}) {
   return (
     <span className="ml-scale">
       {source && (
@@ -202,7 +210,9 @@ function RampBar({ ramp, source }: { ramp: Ramp; source?: string | null }) {
       <span className="ml-ramp" aria-hidden="true">
         <span
           className="ml-bar"
-          style={{ background: `linear-gradient(0deg, ${ramp.stops})` }}
+          style={{
+            background: `linear-gradient(${flat ? 90 : 0}deg, ${ramp.stops})`,
+          }}
         />
         <span className="ml-marks">
           {ramp.marks.map((mark) => (
@@ -215,8 +225,8 @@ function RampBar({ ramp, source }: { ramp: Ramp; source?: string | null }) {
 }
 
 /**
- * The map's legend, over its foot (src/MapDock.tsx, and the chart's in
- * src/App.tsx): what the colour on the map means just now. With no field on,
+ * The map's legend, over its foot (src/MapDock.tsx), or in the chart's
+ * Layers (src/LayersSheet.tsx): what the colour on the map means just now. With no field on,
  * nothing: the map is plain. With one, its ramp, upright so that the foot is
  * left to the time (the sky and the rain beside it, for Weather), each with
  * its unit over it and a few figures beside it, evenly spaced, the least at
@@ -237,6 +247,7 @@ export default function MapScales({
   source = null,
   waveUnits = "ft",
   units = "kn",
+  flat = false,
 }: {
   field: MapField;
   note?: string | null;
@@ -245,6 +256,8 @@ export default function MapScales({
   waveUnits?: WaveUnits;
   /** The unit the wind's marks are in (Settings). */
   units?: Units;
+  /** Along the line rather than upright: in the chart's Layers. */
+  flat?: boolean;
 }) {
   if (field === "none") return null;
   if (note)
@@ -258,12 +271,12 @@ export default function MapScales({
   const from = field === "wind" ? source : null;
   return (
     <figure
-      className="map-legend"
+      className={`map-legend${flat ? " is-flat" : ""}`}
       data-map-legend={field}
       aria-label={from ? `${from}. ${legend.spoken}` : legend.spoken}
     >
       {legend.ramps.map((ramp) => (
-        <RampBar key={ramp.unit} ramp={ramp} source={from} />
+        <RampBar key={ramp.unit} ramp={ramp} source={from} flat={flat} />
       ))}
     </figure>
   );

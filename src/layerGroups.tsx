@@ -1,10 +1,9 @@
 import type { SatelliteOption } from "../force5/src/satellite";
 import type { ChartLayers } from "../force5/src/WindMap";
-import type { FocusStyle } from "../force5/src/focus";
 import type { WindLayers } from "../force5/src/windLayer";
 import { DEFAULT_WIND } from "../force5/src/windLayers";
 
-/** The currents and the depths are drawn from the zoom the spots are (force5/src/WindMap.tsx). */
+/** The currents and the depths are drawn from one zoom (force5/src/WindMap.tsx). */
 const CLOSER_IN = "Drawn when you zoom in to a bay";
 
 /** What the chart draws, and the way to change each part of it. */
@@ -17,9 +16,6 @@ export interface LayerChoices {
   onWind: (wind: WindLayers) => void;
   layers: ChartLayers;
   onLayersChange: (layers: ChartLayers) => void;
-  /** What is drawn round the chosen spot: the loupe, or nothing. */
-  focusStyle: FocusStyle;
-  onFocusStyle: (style: FocusStyle) => void;
   /**
    * What a layer that is on cannot draw just now, in a few words: the
    * currents at an hour they do not reach.
@@ -29,13 +25,12 @@ export interface LayerChoices {
 
 /**
  * The chart a first visit opens on (src/App.tsx): the particles, the
- * tidal depth (the Tide field), the names, and no loupe.
+ * tidal depth (the Tide field) and the names.
  */
 export const LAYER_DEFAULTS: {
   wind: WindLayers;
   layers: ChartLayers;
   satellite: SatelliteOption;
-  focusStyle: FocusStyle;
 } = {
   wind: DEFAULT_WIND,
   layers: {
@@ -56,7 +51,6 @@ export const LAYER_DEFAULTS: {
     live: false,
   },
   satellite: "off",
-  focusStyle: "off",
 };
 
 /** One layer: its name, whether it is on, and its switch. */
@@ -74,22 +68,18 @@ export interface LayerSwitch {
 /**
  * The layers a rider switches on the full chart, in the order its Layers
  * sheet (src/LayersSheet.tsx) lists them, a row each: the wind measured
- * at the stations, the sea's currents and depths, the wind's particles, and
- * the loupe round the chosen spot. What colours the map (the coloured wind, the waves, the sky
+ * at the stations, the sea's currents and depths, and the wind's particles. What colours the map (the coloured wind, the waves, the sky
  * and rain, the tidal depth) is the field, chosen above them, not a layer
  * (the ruling of 2026-11-07), and the satellite photo under the chart is a
  * choice of three, on a row of its own. The names are always drawn, the
  * depths (their tints, contours, soundings and the land's relief) are one
- * switch, off until asked for (the ruling of 2026-11-03), and the loupe is on
- * or off (the range ring went on 2026-11-08).
+ * switch, off until asked for (the ruling of 2026-11-03).
  */
 export function layerSwitches({
   wind,
   onWind,
   layers,
   onLayersChange,
-  focusStyle,
-  onFocusStyle,
   notes = {},
 }: LayerChoices): LayerSwitch[] {
   const part = (
@@ -113,12 +103,6 @@ export function layerSwitches({
       name: "Moving wind lines",
       on: wind.particles,
       press: () => onWind({ ...wind, particles: !wind.particles }),
-    },
-    {
-      id: "focus-loupe",
-      name: "Compass round your spot",
-      on: focusStyle === "loupe",
-      press: () => onFocusStyle(focusStyle === "loupe" ? "off" : "loupe"),
     },
   ];
 }

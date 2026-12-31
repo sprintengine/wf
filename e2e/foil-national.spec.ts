@@ -1,17 +1,18 @@
 import { readFileSync } from "node:fs";
 import {
   CHART_FIELD_KEY,
+  chartTo,
   closeLayers,
   expect,
   fieldChoice,
+  layersSheet,
+  openChart,
   openFromMenu,
   openLayers,
-  chosenPlace,
-  zoomInOnce,
+  type Page,
+  setChartTime,
   setField,
   test,
-  timeSlider,
-  type Page,
 } from "./fixtures";
 import { SAMPLE_CLOCK, sampleStrip } from "./columns";
 
@@ -125,6 +126,9 @@ const day = sampleStrip.slice(0, 24).map((c, i) => ({ i, t: height(c.time) }));
 const high = day.reduce((a, b) => (b.t > a.t ? b : a));
 const low = day.reduce((a, b) => (b.t < a.t ? b : a));
 
+/** Rusheen Bay, in the Galway region. */
+const RUSHEEN = [53.251, -9.121] as const;
+
 async function open(page: Page, asked: string[]) {
   page.on("request", (r) => {
     const path = new URL(r.url()).pathname;
@@ -159,40 +163,26 @@ async function open(page: Page, asked: string[]) {
     route.fulfill({ json: tideCurve }),
   );
   await page.emulateMedia({ reducedMotion: "reduce" });
-  // The chart at the zoom these photographs were framed for. The loupe flies
-  // a chosen spot in to fit its half-mile rose, where the frame would hold
-  // only the flat by the spot; with no mark the camera stays where it was.
-  await page.addInitScript(() =>
-    localStorage.setItem("wingfoil.map.focus.v1", "off"),
-  );
   // The chart opens on Wind; these are photographs of the Tide.
   await page.addInitScript(
     (key) => localStorage.setItem(key, "tide"),
     CHART_FIELD_KEY,
   );
-  await page.goto("/?spot=rusheen");
-  await expect(page.locator(".map-loading")).toHaveCount(0, { timeout: 30000 });
-  await expect(
-    page.locator('.spot-marker[data-spot-id="rusheen"]'),
-  ).toHaveCount(1, { timeout: 30000 });
+  await openChart(page);
+  await chartTo(page, RUSHEEN, 11);
   // The same chart, photographed twice, is the same picture: nothing that
-  // moves or marks over it (a marker hidden still has its box, for the tap).
+  // moves or marks over it.
   await page.addStyleTag({
-    content:
-      ".particle-canvas, .spot-marker, .pick-mark { visibility: hidden !important; }",
+    content: ".particle-canvas, .pick-mark { visibility: hidden !important; }",
   });
-  await page.keyboard.press("Escape");
-  await expect(page.locator(".map-canvas")).not.toHaveClass(/is-focus/);
 }
 
 /** The chart round the spot, once three looks half a second apart agree. */
 async function photograph(page: Page) {
-  const box = (await page
-    .locator('.spot-marker[data-spot-id="rusheen"]')
-    .boundingBox())!;
+  const box = page.viewportSize()!;
   const clip = {
-    x: box.x - 260,
-    y: box.y - 160,
+    x: box.width / 2 - 260,
+    y: box.height / 2 - 160,
     width: 520,
     height: 320,
   };
@@ -244,13 +234,10 @@ test("a national region draws on its own station's tide, answers a tap, and only
   page.on("pageerror", (error) => errors.push(error.message));
   const asked: string[] = [];
   await open(page, asked);
-  const slider = timeSlider(page);
 
-  await slider.fill(String(high.i));
-  await expect(slider).toHaveValue(String(high.i));
+  await setChartTime(page, sampleStrip[high.i].time);
   const atHigh = await photograph(page);
-  await slider.fill(String(low.i));
-  await expect(slider).toHaveValue(String(low.i));
+  await setChartTime(page, sampleStrip[low.i].time);
   const atLow = await photograph(page);
   // Off: a field on the map in its place, Weather, clear where it is dry.
   await setField(page, "Weather", true);
@@ -262,20 +249,11 @@ test("a national region draws on its own station's tide, answers a tap, and only
   // Back on with Tide in the map's colours, at high water: a tap beside the spot, on the
   // flat, is read out as (tide − 1) m of water at Galway's tide.
   await setField(page, "Tide", true);
-  await slider.fill(String(high.i));
-  const spot = (await page
-    .locator('.spot-marker[data-spot-id="rusheen"]')
-    .boundingBox())!;
-  // The first tap lets go of the spot the link chose; the next one, with
-  // nothing chosen, picks the point.
-  const flat = { x: spot.x + spot.width / 2 + 40, y: spot.y + spot.height / 2 };
-  await page.mouse.click(flat.x, flat.y);
-  await expect(page).not.toHaveURL(/[?&]spot=/);
-  await expect(chosenPlace(page)).toHaveCount(0);
-  await page.waitForTimeout(800);
-  await page.mouse.click(flat.x, flat.y);
+  await setChartTime(page, sampleStrip[high.i].time);
+  const view = page.viewportSize()!;
+  await page.mouse.click(view.width / 2 + 40, view.height / 2);
   // The point is marked where it was tapped (hidden here for the
-  // photographs, as the lights are).
+  // photographs).
   await expect(page.locator(".pick-mark")).toBeAttached();
   await openFromMenu(page, "About the map");
   await page.getByRole("tab", { name: "Water depth" }).click();
@@ -317,10 +295,7 @@ test("over the whole chart only the coast's glow is fetched, and its part of Abo
     (key) => localStorage.setItem(key, "tide"),
     CHART_FIELD_KEY,
   );
-  await page.goto("/?map");
-  await expect(page.locator(".county").first()).toBeVisible({
-    timeout: 30000,
-  });
+  await openChart(page);
   await page.waitForTimeout(1000);
   expect(asked).toEqual([]);
   expect(glow).toBe(1);
@@ -330,10 +305,10 @@ test("over the whole chart only the coast's glow is fetched, and its part of Abo
     "aria-pressed",
     "true",
   );
-  await closeLayers(page);
   await expect(
-    page.locator('.chart-legend [data-map-legend="tide"]'),
+    layersSheet(page).locator('[data-map-legend="tide"]'),
   ).toHaveText("Zoom in to see the water depth");
+  await closeLayers(page);
   await openFromMenu(page, "About the map");
   await page.getByRole("tab", { name: "Water depth" }).click();
   await expect(page.locator("[data-foil-far]")).toContainText(
@@ -343,8 +318,7 @@ test("over the whole chart only the coast's glow is fetched, and its part of Abo
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
   // In to a bay's zoom, the index is read.
-  // The chart has no zoom buttons: the keys zoom the focused map.
-  for (let i = 0; i < 3; i++) await zoomInOnce(page);
+  await chartTo(page, RUSHEEN, 10);
   await expect
     .poll(() => asked.some((p) => p.endsWith("/foildepth/index.json")))
     .toBe(true);

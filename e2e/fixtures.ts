@@ -5,6 +5,7 @@ import {
   type Page,
 } from "@playwright/test";
 import { SAMPLE_CLOCK } from "./columns";
+import { irishDate } from "../src/strip";
 
 /**
  * Every e2e test runs at `SAMPLE_CLOCK` unless it says otherwise.
@@ -41,12 +42,9 @@ export const SPOTS_KEY = "wingfoil.spots.v1";
 
 /**
  * Store `id` as the spot this visitor chose before, as the map's favourites
- * do. It no longer opens anything: the map opens with no dock until a spot is
- * chosen, however many it remembers (src/openingSpot.ts). A spec about a
- * spot's dock opens one with `/?spot=` (focused, as a shared link is) or
- * `chooseSpot`. The store is written before the page's own scripts, and only
- * while it is empty: a spec that stars, chooses or reloads keeps what the
- * page wrote.
+ * do. It opens nothing: the finder's own list is what it changes. The store
+ * is written before the page's own scripts, and only while it is empty: a
+ * spec that stars or reloads keeps what the page wrote.
  */
 export async function rememberSpot(page: Page, id = "brandon") {
   await page.addInitScript(
@@ -64,162 +62,44 @@ export async function rememberSpot(page: Page, id = "brandon") {
   );
 }
 
-/** The chart's scrub bar (src/ScrubBar.tsx): the chart's time, and nothing else. */
-export const scrubBar = (page: Page) => page.locator(".scrub");
+/** The full chart's day and hour (src/ChartTime.tsx): all there is at its foot. */
+export const chartTime = (page: Page) => page.locator("[data-chart-time]");
 
-/** The chart's time: the scrub bar's slider, a column of the strip per step. */
-export const timeSlider = (page: Page) =>
-  page.getByRole("slider", { name: "Forecast time" });
+/** The hours of the chart's day, as a slider. */
+export const chartHour = (page: Page) =>
+  chartTime(page).getByRole("slider", { name: "Hour" });
 
-/** The hour in words over the scrub bar's playhead. */
-export const barWhen = (page: Page) => page.locator(".scrub [data-hour-when]");
+/** The chart's time in its thumb: "14:00", or "Tue 14:00" on another day. */
+export const chartWhen = (page: Page) =>
+  chartTime(page).locator("[data-hour-when]");
 
-/**
- * The place chosen on the full chart, as the scrub bar names it: a small line
- * over the hours with the spot's name, a link to its page, where it is, and a
- * Close button (src/ScrubBar.tsx `place`). A point off a spot has its name
- * without a link.
- */
-export const chosenPlace = (page: Page) =>
-  page.locator(".scrub [data-scrub-place]");
-
-/** The chosen spot's name in the scrub bar: the link to its own page. */
-export const chosenName = (page: Page) => chosenPlace(page).getByRole("link");
-
-/**
- * The chosen place's forecast under the scrub bar's hours (src/StripTable.tsx):
- * a row for each reading the place has, named by `data-row`.
- */
-export const stripTable = (page: Page) =>
-  page.locator(".scrub [data-strip-table]");
-
-/**
- * The scrub bar's hours with no place chosen: a block for each in the colour
- * of the wind of the spots the chart shows, and dark where that wind has
- * none, which is the night (src/TimeStrip.tsx `title`).
- */
-export const stripWind = (page: Page) =>
-  page.locator(".scrub [data-strip-wind]");
-
-/**
- * Those blocks, each with its left end's place along the strip's content in
- * pixels and whether it is the night's dark.
- */
-export const stripWindStops = (page: Page) =>
-  stripWind(page)
-    .locator("[data-block]")
-    .evaluateAll((blocks) =>
-      blocks.map((block) => ({
-        x: parseFloat((block as HTMLElement).style.left),
-        night: block.getAttribute("data-block") === "dark",
-      })),
-    );
-
-/**
- * The chart from far out has a label for each county and no spot's ring
- * (force5/src/countyLabels.ts): press one, and wait for its spots.
- */
-export async function openCounty(page: Page, name: string) {
-  await page.locator(`.county[data-county="${name}"]`).click();
-  await expect(page.locator(".map-canvas.z-lo")).toHaveCount(0);
-  await steadyFrames(page);
+/** The full chart, up, with its time at its foot. */
+export async function openChart(page: Page) {
+  await page.goto("/?map");
+  await expect(chartTime(page)).toBeVisible({ timeout: 30000 });
+  await expect(page.locator(".map-loading")).toHaveCount(0, { timeout: 30000 });
 }
 
-/** One row of the chosen place's forecast: "stars", "wind", "gust", "sea" and so on. */
-export const stripRow = (page: Page, row: string) =>
-  stripTable(page).locator(`[data-row="${row}"]`);
-
-/**
- * Choose a spot as a rider does, with a tap on its light: the chart flies
- * there, the spot's link is the page's, and the scrub bar shows its forecast. The lights stand
- * close on the whole of Ireland, so the tap goes to the light itself rather
- * than to a point on the screen another light may cover.
- */
-export async function chooseSpot(page: Page, id = "brandon") {
-  await page
-    .locator(`.spot-marker[data-spot-id="${id}"]`)
-    .evaluate((light: HTMLElement) => light.click());
-  await expect(page).toHaveURL(new RegExp(`[?&]spot=${id}(&|$)`), {
-    timeout: 30000,
-  });
+/** The chart `by` days on, a press of the day's arrow for each. */
+export async function stepDays(page: Page, by: number) {
+  const step = chartTime(page).locator(
+    `[data-day-step=${by > 0 ? "on" : "back"}]`,
+  );
+  for (let i = 0; i < Math.abs(by); i++) await step.click();
 }
 
-/**
- * Back to the whole of Ireland with the spot still chosen, as the map stood
- * when a remembered spot opened it: the chart let go of the spot it flew to
- * and zoomed back out until every light is on it, each rated again. For a
- * spec that reads every light, or times the hours over the whole chart.
- */
-export async function backToIreland(page: Page) {
-  // Escape lets go of the chart's focus on the spot; pressed again, it would
-  // let go of the spot, and then go back to the list.
-  // A slow runner may only settle on the spot after this first looks.
-  await expect(async () => {
-    if (await page.locator(".map-canvas.is-focus").count())
-      await page.keyboard.press("Escape");
-    await expect(page.locator(".map-canvas")).not.toHaveClass(/is-focus/, {
-      timeout: 5000,
-    });
-  }).toPass({ timeout: 30000 });
-  // Out a step at a time until every light is on the chart, each step read
-  // once the camera rests: through a move the lights are drawn on a canvas,
-  // and their buttons wait where it last rested (force5/src/lights.ts). Read
-  // mid-move, the chart they waited on was the one before it.
-  //
-  // The whole walk out runs in the page, one round trip for all of it. On
-  // CI's software renderer every frame of a chart still settling from a step
-  // is the whole map drawn and read back, the page's thread busy for most of
-  // it, and a press and a reading from the test each waited on that thread:
-  // seconds a step, for a button that never moves.
-  // Out a step at a time until every light is on the chart, each step read
-  // once the camera rests: through a move the lights are drawn on a canvas,
-  // and their buttons wait where it last rested (force5/src/lights.ts). The
-  // full chart has no zoom buttons: a step is the keys' "−" on the map.
-  //
-  // The whole walk out runs in the page, one round trip for all of it. On
-  // CI's software renderer every frame of a chart still settling from a step
-  // is the whole map drawn and read back, the page's thread busy for most of
-  // it, and a press and a reading from the test each waited on that thread:
-  // seconds a step, for a key that never moves.
-  await page.evaluate(async (key) => {
-    const atRest = () =>
-      new Promise<void>((resolve, reject) => {
-        const until = performance.now() + 10000;
-        const look = () => {
-          if (!document.querySelector(".map-lights.is-moving")) resolve();
-          else if (performance.now() > until)
-            reject(new Error("the camera never came to rest"));
-          else setTimeout(look, 50);
-        };
-        look();
-      });
-    const chart = document.querySelector<HTMLElement>(".maplibregl-canvas")!;
-    const allOnTheChart = () => {
-      const box = chart.getBoundingClientRect();
-      return [...document.querySelectorAll(".spot-marker")].every((light) => {
-        const r = light.getBoundingClientRect();
-        return (
-          r.left >= box.left &&
-          r.right <= box.right &&
-          r.top >= box.top &&
-          r.bottom <= box.bottom
-        );
-      });
-    };
-    await atRest();
-    // The loupe, when chosen, flies a spot in to fit its half-mile rose,
-    // about zoom 13: eight steps out from there is not yet the whole country.
-    for (let i = 0; i < 12 && !allOnTheChart(); i++) {
-      // With Shift, two zooms a step: out to the country in half the steps.
-      chart.dispatchEvent(
-        new KeyboardEvent("keydown", { ...key, shiftKey: true, bubbles: true }),
-      );
-      await atRest();
-    }
-  }, ZOOM_OUT_KEY);
-  await expect(page.locator(".spot-marker.pending")).toHaveCount(0, {
-    timeout: 30000,
-  });
+/** The chart at `time`, one of the forecast's: its day by the arrows, then its hour. */
+export async function setChartTime(page: Page, time: number) {
+  const shown = chartTime(page).locator("[data-finder-day]");
+  const day = Date.parse((await shown.getAttribute("data-finder-day"))!);
+  await stepDays(
+    page,
+    Math.round((Date.parse(irishDate(time)) - day) / 86400000),
+  );
+  await expect(shown).toHaveAttribute("data-finder-day", irishDate(time));
+  await chartHour(page).fill(String(time));
+  await chartHour(page).blur();
+  await expect(chartHour(page)).toHaveValue(String(time));
 }
 
 /** The keys' zoom on the map, as MapLibre reads them (its keyboard handler). */
@@ -244,6 +124,79 @@ export const zoomOutOnce = (page: Page) => zoomStep(page, ZOOM_OUT_KEY);
 
 /** Zoom the chart in a step, as "+" on the map does. */
 export const zoomInOnce = (page: Page) => zoomStep(page, ZOOM_IN_KEY);
+
+/** Where the chart is centred, which it keeps on the device (src/lastView.ts). */
+const chartCentre = (page: Page) =>
+  page.evaluate(
+    () =>
+      JSON.parse(localStorage.getItem("wingfoil.map.centre.v1") ?? "null") as {
+        lat: number;
+        lon: number;
+      } | null,
+  );
+
+/**
+ * The full chart moved in to `zoom` over a place, as the keys and a drag move
+ * it. For a page with reduced motion, whose camera never glides.
+ */
+export async function chartTo(
+  page: Page,
+  [lat, lon]: readonly [number, number],
+  zoom: number,
+) {
+  const mercator = (lat: number) =>
+    (180 / Math.PI) * Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
+  const canvas = page.locator(".maplibregl-canvas");
+  const box = (await canvas.boundingBox())!;
+  const middle = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  const settled = async (was: unknown) => {
+    await expect
+      .poll(async () => JSON.stringify(await chartCentre(page)))
+      .not.toBe(JSON.stringify(was));
+    return (await chartCentre(page))!;
+  };
+  // A step in is to a whole zoom. A drag of 200 px then says which.
+  await zoomInOnce(page);
+  await page.waitForTimeout(600);
+  const drag = async (dx: number, dy: number) => {
+    const was = await chartCentre(page);
+    await page.mouse.move(middle.x, middle.y);
+    await page.mouse.down();
+    await page.mouse.move(middle.x + dx / 2, middle.y + dy / 2);
+    await page.mouse.move(middle.x + dx, middle.y + dy);
+    // Held still, so it is not thrown.
+    await page.waitForTimeout(200);
+    await page.mouse.up();
+    return settled(was);
+  };
+  const from = await drag(-100, 0);
+  const to = await drag(-100, 0);
+  // The first few pixels of a drag only start it.
+  let at = Math.round(Math.log2((360 * 100) / (to.lon - from.lon) / 512));
+  let centre = to;
+  const perDegree = () => (512 * 2 ** at) / 360;
+  const off = () => ({
+    x: (lon - centre.lon) * perDegree(),
+    y: (mercator(centre.lat) - mercator(lat)) * perDegree(),
+  });
+  const clamp = (n: number, by: number) => Math.max(-by, Math.min(by, n));
+  for (let step = 0; step < 40; step++) {
+    const { x, y } = off();
+    if (Math.hypot(x, y) > 8) {
+      const [dx, dy] = [
+        clamp(-x, box.width * 0.35),
+        clamp(-y, box.height * 0.3),
+      ];
+      // Past what a drag takes to start, however small the move.
+      centre = await drag(dx, dy);
+    } else if (at < zoom) {
+      await zoomInOnce(page);
+      at++;
+      await page.waitForTimeout(400);
+    } else return;
+  }
+  throw new Error("the chart never came to the place");
+}
 
 /**
  * Change the stored rider in the page and say so, as Settings does on Save.
@@ -450,11 +403,11 @@ export async function openMenu(page: Page) {
 export const layersButton = (page: Page) =>
   page
     .locator("[data-chart-tools]")
-    .getByRole("button", { name: "On the map", exact: true });
+    .getByRole("button", { name: "Layers", exact: true });
 
 /** The chart's Layers sheet (src/LayersSheet.tsx), while it is open. */
 export const layersSheet = (page: Page) =>
-  page.getByRole("dialog", { name: "On the map", exact: true });
+  page.getByRole("dialog", { name: "Layers", exact: true });
 
 /** Open the Layers sheet, from the Layers button, if it is not open. */
 export async function openLayers(page: Page) {

@@ -1,10 +1,8 @@
 # The ride rose
 
-When a spot or a tapped point is chosen and the layers' **Loupe** is on, the
-map lays a glass round it. Off, as by default, nothing is laid round it but
-its light pill (the range ring went on 2026-11-08); a rider's choice is kept
-for their next visit. The glass is a ride rose for the
-hour the scrub bar has selected and for this rider: the headings they can hold
+The loupe over a place's satellite picture, on its page and on the finder's
+cards, is a ride rose for the
+hour chosen and for this rider: the headings they can hold
 from this beach, the no-go upwind, the slow water downwind, where they would
 drift, the wind
 directions that are offshore here, the wind's needle, and the reading at the
@@ -12,12 +10,12 @@ foot ("NE 22 g27 · CROSS"). It is the mockup's recommended design
 (design 1 with design 2's needle and box, without the 12-hour trail), approved by the owner on 19 October 2026.
 
 - Geometry: `force5/src/rideWedge.ts` (`rideRange`, `rideRose`,
-  `offshoreSpans`) and `force5/src/focus.ts` (`roseScale`, `roseRadius`,
+  `offshoreSpans`) and `force5/src/focus.ts` (`roseScale`,
   `roseDrawing`, `dialDrawing`, `footBox`, `loupeRose`). Pure functions, unit
   tested.
-- Drawing: `drawLoupe` in `force5/src/WindMap.tsx`, styles under
-  `.map-rose-*`, `.map-dial-*` and `.map-loupe-*` in `src/map.css`.
-- A spot's page lays the same loupe over the place's satellite picture
+- Drawing: `force5/src/loupeDraw.ts` and `force5/src/loupe.css`. The map drew
+  it too, round a chosen spot, until 2026-12-31.
+- A spot's page lays it over the place's satellite picture
   (`spot/web/report/PhotoLoupe.tsx`, through `shared/web/Loupe.tsx`) for the
   page's chosen hour, the foot box with it, held inside the picture where a
   short picture cuts the rim's foot off. Nothing is written under the picture
@@ -54,8 +52,7 @@ still says where a rider could sail. When nothing the rider can hold heads out
 to sea (a learner in an onshore wind), the light's wedge is absent, and the
 rose draws two plain reaches, the no-go and the drift. At an hour past the end
 of the map model's run, the rose still reads the hour the dock shows, as the
-lights do: it reads the place, not the map. While the loupe is on, the light's
-own small wedge is hidden, because the rose shows the same thing, larger.
+lights do: it reads the place, not the map.
 
 ## Size: a true distance
 
@@ -70,26 +67,10 @@ tack. A dashed ring marks half of it.
 | mph | 0.5 mi (805 m) | 0.25 mi |
 | km/h, m/s | 1 km | 500 m |
 
-- **Choosing a spot.** The camera flies to the spot, centred on it, at the zoom
-  where the rim is a little under half the shorter side of the map left clear
-  of the boxes and the dock. That is at most 200 px: about zoom 13.3 on a
-  desktop and 12.9 on a phone (`roseFitRadius`, `zoomFor`). A tapped point does
-  not move the camera, so its rose is drawn at whatever size the zoom gives.
-- **Zooming.** The rose scales with the chart. Under 70 px
-  (`ROSE_MIN_PX`) it would be too small to read. It is then held at 70 px, no
-  longer to scale, and drawn as a compass with the needle, the bezel's red
-  if the wind has any, and the box, with nothing inside and no distances written. Names appear from
-  90 px and bearings from 120 px.
-- **Zoomed in past the screen.** The bezel runs off the screen, and the foot
-  box stays pinned inside the clear map above the dock.
-- **Redrawing.** The glass moves in the same frame as the chart, from
-  MapLibre's `move` event, as its markers do. A pan only moves the glass, as a
-  layer of its own, so nothing is painted again. Through a zoom the elements
-  already drawn are given their new sizes rather than built again, and the
-  hole in the wash, a distance on the chart, is cut again only when its
-  edge would leave the rim's band, and once the camera rests. The glass is
-  also redrawn when the hour changes, and when the rider's level, degrees
-  into the wind or units change.
+Under 70 px (`ROSE_MIN_PX`) the rose would be too small to read. It is then
+drawn as a compass with the needle, the bezel's red if the wind has any, and the
+box, with nothing inside and no distances written. Names appear from 90 px and
+bearings from 120 px.
 
 ## The angles, and where they come from (19, 22 and 24 October 2026)
 

@@ -1,23 +1,24 @@
 import {
   CHART_FIELD_KEY,
+  type Page,
+  chartHour,
   closeLayers,
   expect,
   fieldChoice,
+  layersSheet,
+  openChart,
   openFromMenu,
   openLayers,
-  scrubBar,
+  setChartTime,
   setField,
   test,
-  timeSlider,
-  type Page,
 } from "./fixtures";
-import { sampleStrip } from "./columns";
 
 /**
  * The Weather field over the chart: the sky, grey cloud and yellow clear sky,
  * black where the sun is down, with the hour's rain over it (off at first,
  * and then nothing of it is read, neither its frames nor its code),
- * following the scrub bar's hour. A spot's rain hour by hour is on its page. The e2e site's ICON-EU
+ * following the chart's hour. A spot's rain hour by hour is on its page. The e2e site's ICON-EU
  * weather is an hourly run from HARMONIE's sample day for three days
  * (scripts/sample-weather.mjs), with a frame of rain an hour.
  */
@@ -35,29 +36,18 @@ function watch(page: Page) {
   return asked;
 }
 
-const slider = timeSlider;
-/** The chart's legend for its field, small over the scrub bar's edge. */
-const chartLegend = (page: Page) =>
-  page.locator(".chart-legend [data-map-legend]");
-/** The chart is up, its time at its foot. */
-const chartUp = (page: Page) =>
-  expect(scrubBar(page)).toBeVisible({ timeout: 30000 });
 const map = (page: Page) => page.locator(".map-canvas");
 
 /** The hour the map shows, as the rain layer must have it. */
 async function shownHour(page: Page) {
-  const at = Number(await slider(page).inputValue());
-  return new Date(sampleStrip[at].time).toISOString();
+  return new Date(Number(await chartHour(page).inputValue())).toISOString();
 }
 
 test("the rain layer is off at first and nothing of it is loaded", async ({
   page,
 }) => {
   const asked = watch(page);
-  await page.goto("/?map");
-  await expect(page.locator(".county").first()).toBeVisible({
-    timeout: 30000,
-  });
+  await openChart(page);
   await openLayers(page);
   await expect(fieldChoice(page, "Weather")).toHaveAttribute(
     "aria-pressed",
@@ -75,14 +65,15 @@ test("turned on, it draws the hour shown under the chart's ink, and follows the 
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   const asked = watch(page);
-  await page.goto("/?spot=brandon");
-  await chartUp(page);
+  await openChart(page);
   await setField(page, "Weather", true);
-  // The legend over the foot's right end is the sky's ramp and the rain's now.
-  const legend = page.locator('.chart-legend [data-map-legend="weather"]');
+  // The key in Layers is the sky's ramp and the rain's now.
+  await openLayers(page);
+  const legend = layersSheet(page).locator('[data-map-legend="weather"]');
   await expect(legend).toBeVisible();
   await expect(legend).toContainText("Sky");
   await expect(legend).toContainText("Rain");
+  await closeLayers(page);
 
   // The hour shown, read from its own frame: one hour's rain, under the relief.
   await expect(map(page)).toHaveAttribute(
@@ -101,7 +92,7 @@ test("turned on, it draws the hour shown under the chart's ink, and follows the 
   expect(asked.some((path) => FRAMES.test(path))).toBe(true);
 
   // A step on in time is the next hour's rain.
-  await slider(page).focus();
+  await chartHour(page).focus();
   await page.keyboard.press("ArrowRight");
   await expect(map(page)).toHaveAttribute(
     "data-rain-to",
@@ -112,9 +103,8 @@ test("turned on, it draws the hour shown under the chart's ink, and follows the 
     await page.evaluate((key) => localStorage.getItem(key), CHART_FIELD_KEY),
   ).toBe("weather");
 
-  // Off again: nothing drawn, the plain map with no legend.
+  // Off again: nothing drawn.
   await setField(page, "Weather", false);
-  await expect(chartLegend(page)).toHaveCount(0);
   await expect(map(page)).not.toHaveAttribute("data-rain", /./);
   expect(errors).toEqual([]);
 });
@@ -130,17 +120,9 @@ test("past ICON-EU's three days the sky and the rain go on from GFS", async ({
     if (/\/weather\/gfs-weather-[^/]+\/frames\/\d{3}\.json$/.test(path))
       gfsFrames.push(path);
   });
-  await page.goto("/?spot=brandon");
-  await chartUp(page);
+  await openChart(page);
   await setField(page, "Weather", true);
-  const target = sampleStrip.findIndex(
-    (column) => column.time === Date.parse("2026-09-16T21:00:00Z"),
-  );
-  expect(target).toBeGreaterThan(0);
-  await slider(page).focus();
-  await page.keyboard.press("Home");
-  for (let at = 0; at < target; at++) await page.keyboard.press("ArrowRight");
-  await expect(slider(page)).toHaveValue(String(target));
+  await setChartTime(page, Date.parse("2026-09-16T21:00:00Z"));
   await expect(map(page)).toHaveAttribute(
     "data-rain-to",
     "2026-09-16T21:00:00.000Z",
@@ -155,10 +137,7 @@ test("its part of About the map says what the hour shows", async ({ page }) => {
     (key) => localStorage.setItem(key, "weather"),
     CHART_FIELD_KEY,
   );
-  await page.goto("/?map");
-  await expect(page.locator(".county").first()).toBeVisible({
-    timeout: 30000,
-  });
+  await openChart(page);
   await openFromMenu(page, "About the map");
   await page.getByRole("tab", { name: "Weather" }).click();
   const part = page.locator("#map-info-rain");
@@ -183,10 +162,7 @@ test("with no rain published the page still works, and says so", async ({
     (key) => localStorage.setItem(key, "weather"),
     CHART_FIELD_KEY,
   );
-  await page.goto("/?map");
-  await expect(page.locator(".county").first()).toBeVisible({
-    timeout: 30000,
-  });
+  await openChart(page);
   await openFromMenu(page, "About the map");
   await page.getByRole("tab", { name: "Weather" }).click();
   await expect(page.locator("[data-rain-line]")).toHaveText(

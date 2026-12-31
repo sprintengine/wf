@@ -15,10 +15,11 @@
 import { DurableObject, type DurableObjectState } from "cloudflare:workers";
 import { Hono } from "hono";
 import { deployedSource, httpSource } from "../../../mcp/api/httpSource.js";
+import type { Mailer } from "../../../site/api/mail.js";
 import { siteCors } from "../src/app.js";
 import { CLIENT_IP_HEADER } from "../src/clientIp.js";
 import { connect } from "../src/db.js";
-import { loadConfig } from "../src/env.js";
+import { loadConfig, type Config } from "../src/env.js";
 import { createServer } from "../src/server.js";
 import {
   createStorage,
@@ -45,9 +46,21 @@ interface Sites {
   idFromName(name: string): unknown;
   get(id: unknown): Site;
 }
+interface EmailSender {
+  send(message: {
+    to: string;
+    from: { email: string; name: string };
+    replyTo?: string;
+    subject: string;
+    html: string;
+    text: string;
+  }): Promise<unknown>;
+}
 interface Env {
   SITE: Sites;
   PHOTOS: Bucket;
+  /** Cloudflare's Email Service, once the site sends its own emails. */
+  EMAIL?: EmailSender;
   /** The website, for the files of the forecast that are its own. */
   SITE_URL?: string;
   /** Where the object must stay: "eu" in production, and nowhere to say so on one computer. */
@@ -65,6 +78,23 @@ const bucketFiles = (bucket: Bucket): FileStore => ({
   delete: (key) => bucket.delete(key),
 });
 
+/** From hello@ at the website's own name, which Cloudflare signs for. */
+function mailerOf(
+  sender: EmailSender,
+  mail: Config["mail"],
+): Mailer | undefined {
+  if (!mail) return undefined;
+  const { hostname } = new URL(mail.siteUrl);
+  return async (to, letter) => {
+    await sender.send({
+      to,
+      from: { email: `hello@${hostname}`, name: hostname },
+      ...(mail.replyTo ? { replyTo: mail.replyTo } : {}),
+      ...letter,
+    });
+  };
+}
+
 export class SiteApi extends DurableObject<Env> {
   private readonly server: ReturnType<typeof createServer>;
 
@@ -81,6 +111,7 @@ export class SiteApi extends DurableObject<Env> {
           close: () => {},
         }),
         storage: createStorage(bucketFiles(env.PHOTOS), config),
+        send: env.EMAIL && mailerOf(env.EMAIL, config.mail),
         forecast:
           config.forecastBaseUrl && env.SITE_URL
             ? deployedSource(

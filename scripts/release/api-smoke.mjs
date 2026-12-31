@@ -11,6 +11,7 @@
  */
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import { createHmac } from "node:crypto";
 import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -49,7 +50,13 @@ const PRODUCTION = {
 async function running(vars, work) {
   writeFileSync(
     join(dir, "wrangler.json"),
-    JSON.stringify(wranglerConfig(vars)),
+    JSON.stringify(
+      wranglerConfig(
+        vars,
+        undefined,
+        Boolean(vars.CLERK_WEBHOOK_SIGNING_SECRET),
+      ),
+    ),
   );
   let output = "";
   const child = spawn(
@@ -108,6 +115,27 @@ async function call(status, method, path, who, body) {
   const text = await response.text();
   assert.equal(response.status, status, `${method} ${path}: ${text}`);
   return text ? JSON.parse(text) : null;
+}
+
+/** Tell it what Clerk would, signed with `key`. */
+async function hook(status, key, event) {
+  const body = JSON.stringify(event);
+  const at = Math.floor(Date.now() / 1000);
+  const signature = createHmac("sha256", key)
+    .update(`msg_1.${at}.${body}`)
+    .digest("base64");
+  const response = await fetch(`${BASE}/api/hooks/clerk`, {
+    method: "POST",
+    headers: {
+      "svix-id": "msg_1",
+      "svix-timestamp": String(at),
+      "svix-signature": `v1,${signature}`,
+    },
+    body,
+  });
+  const text = await response.text();
+  assert.equal(response.status, status, `the hook: ${text}`);
+  return JSON.parse(text);
 }
 
 const today = new Date().toISOString().slice(0, 10);
@@ -189,15 +217,32 @@ try {
   console.log("ok: every section answers, and a picture comes back");
 
   await running(
-    { ...PRODUCTION, ...ON, CLERK_SECRET_KEY: "sk_test_nobody" },
+    {
+      ...PRODUCTION,
+      ...ON,
+      CLERK_SECRET_KEY: "sk_test_nobody",
+      FEATURE_MAIL: "1",
+      CLERK_WEBHOOK_SIGNING_SECRET: `whsec_${Buffer.from("smoke").toString("base64")}`,
+    },
     async () => {
       const kept = await call(200, "GET", `/community/threads/${thread.id}`);
       assert.equal(kept.thread.title, "Learning to jibe");
       await call(401, "GET", "/me", "aoife");
+
+      // The welcome, to the runtime's stand-in for the post.
+      const joined = {
+        type: "user.created",
+        data: {
+          primary_email_address_id: "idn_1",
+          email_addresses: [{ id: "idn_1", email_address: "a@example.com" }],
+        },
+      };
+      assert.equal((await hook(200, "smoke", joined)).sent, 1);
+      await hook(400, "forged", joined);
     },
   );
   console.log(
-    "ok: a restart keeps what was written, and made-up sign-ins fail",
+    "ok: a restart keeps what was written, the welcome goes, and made-up sign-ins and events fail",
   );
 
   await running(

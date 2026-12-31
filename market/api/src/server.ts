@@ -17,6 +17,7 @@ import { sqliteEventsRepo } from "../../../events/api/repo-sqlite.js";
 import { sqliteLostFoundRepo } from "../../../lostfound/api/repo-sqlite.js";
 import type { ForecastSource } from "../../../mcp/api/httpSource.js";
 import { sqliteSessionsRepo } from "../../../sessions/api/repo-sqlite.js";
+import type { Mailer } from "../../../site/api/mail.js";
 import {
   clerkIdentity,
   clerkRemoval,
@@ -34,9 +35,15 @@ import type { Storage } from "./storage.js";
 
 export async function createServer(
   config: Config,
-  parts: { db: Db; storage: Storage; forecast?: ForecastSource },
+  parts: {
+    db: Db;
+    storage: Storage;
+    forecast?: ForecastSource;
+    /** What sends the site's emails, where there is something to. */
+    send?: Mailer;
+  },
 ) {
-  const { db, storage, forecast } = parts;
+  const { db, storage, forecast, send } = parts;
   const { auth, companion, features } = config;
 
   const ran = await migrate(db, SCHEMA);
@@ -78,6 +85,7 @@ export async function createServer(
     lostFound: { repo: sqliteLostFoundRepo(db) },
     events: { repo: sqliteEventsRepo(db) },
     sessions: { repo: sqliteSessionsRepo(db) },
+    clerkMail: config.mail && send ? { ...config.mail, send } : undefined,
     verify: signedIn ? clerkVerifier(auth) : devVerifier(),
     storage,
     storagePrefix: config.photoPrefix,

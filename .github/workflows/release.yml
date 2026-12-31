@@ -846,6 +846,16 @@ jobs:
           SMOKE_BASE_URL: ${{ vars.STAGING_SITE_URL }}
           SMOKE_MANIFESTS: weather/harmonie.json,weather/gfs.json
         run: npx playwright test -c playwright.smoke.config.ts
+      # Every page, signed in and signed out, in the very build that goes live.
+      # A nightly from before the suite has no configuration to run.
+      - name: Every page of the staging site
+        if: env.PAGES_PROJECT != ''
+        env:
+          PAGES_BASE_URL: ${{ vars.STAGING_SITE_URL }}
+        run: |
+          if [ -f playwright.pages.config.ts ]; then
+            npx playwright test -c playwright.pages.config.ts
+          fi
       - name: No site deployment configured
         if: env.PAGES_PROJECT == ''
         run: echo "::notice::CLOUDFLARE_PAGES_PROJECT is not set, so no site was deployed to staging. docs/RELEASES.md says how to set it up."

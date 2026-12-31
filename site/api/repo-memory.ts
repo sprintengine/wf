@@ -6,6 +6,7 @@
 import {
   FORMER_MEMBER,
   HandleTakenError,
+  type MemberRow,
   type NewUser,
   type UsersRepo,
 } from "./repo.js";
@@ -18,6 +19,21 @@ export interface MemoryUsersRepo extends UsersRepo {
   peek(id: string): User | undefined;
   /** Everyone whose role is staff, the same way: what `where role = 'staff'` answers on SQLite. */
   staff(): User[];
+}
+
+/** Who these are, each of them once and none who left, for other in-memory repos. */
+export async function membersOf(
+  users: Pick<MemoryUsersRepo, "peek" | "isForgotten">,
+  ids: readonly string[],
+  limit: number,
+): Promise<MemberRow[]> {
+  const found: MemberRow[] = [];
+  for (const userId of new Set(ids)) {
+    const user = users.peek(userId);
+    if (user && !(await users.isForgotten(userId)))
+      found.push({ userId, handle: user.handle, name: user.displayName });
+  }
+  return found.slice(0, limit);
 }
 
 /** What was sent, or what stands where nothing was. */
@@ -45,18 +61,6 @@ export function memoryUsersRepo(
     async getUserByHandle(handle) {
       const owner = handleOwner(handle);
       return owner && !forgotten.has(owner.id) ? owner : null;
-    },
-
-    async latestUsers(limit) {
-      return [...users.values()]
-        .filter((u) => !forgotten.has(u.id))
-        .sort(
-          (a, b) =>
-            b.createdAt.localeCompare(a.createdAt) ||
-            (a.handle < b.handle ? -1 : 1),
-        )
-        .slice(0, limit)
-        .map(({ handle, displayName }) => ({ handle, displayName }));
     },
 
     async countUsers() {

@@ -28,6 +28,7 @@ import type {
   Mentionable,
   MentionKind,
 } from "../shared/types.js";
+import type { CommentsRepo } from "./repo.js";
 import type { FindSubject, Reader, Subject } from "./router.js";
 
 /** A thing as one reader sees it. A null page is one they can't open. */
@@ -73,6 +74,7 @@ const dublinDay = new Intl.DateTimeFormat("en-CA", {
 
 export function mentionsOf({
   people,
+  comments,
   subjects,
   events,
   sessions,
@@ -81,6 +83,7 @@ export function mentionsOf({
   now,
 }: {
   people: People;
+  comments: Pick<CommentsRepo, "writers">;
   subjects: Record<CommentKind, FindSubject>;
   events?: EventsRepo;
   sessions?: { repo: SessionsRepo; now: () => Date };
@@ -194,22 +197,25 @@ export function mentionsOf({
         detail: placeName(row.spotId),
       }));
 
-  /** Every member: the latest to ride first, then the latest to join. */
-  const ridersBut = async (userId: string): Promise<Mentionable[]> => {
-    const [me, riding, members] = await Promise.all([
-      people.users.getUser(userId),
+  /**
+   * Who can be named: the latest to ride first, then to comment, then whoever
+   * added an event. A member who has done none of them is not said to be one.
+   */
+  const active = async () => {
+    const found = await Promise.all([
       sessions?.repo.riders(MOST.riders) ?? [],
-      people.users.latestUsers(MOST.riders),
+      comments.writers(MOST.riders),
+      events?.authors(MOST.riders) ?? [],
     ]);
-    const names = new Map([
-      ...riding.map((row) => [row.handle, row.name] as const),
-      ...members.map((row) => [row.handle, row.displayName] as const),
-    ]);
-    if (me) names.delete(me.handle);
-    return [...names]
-      .slice(0, MOST.riders)
-      .map(([id, name]) => ({ kind: "riders", id, name }));
+    return [
+      ...new Map(found.flat().map((row) => [row.userId, row])).values(),
+    ].slice(0, MOST.riders);
   };
+
+  const ridersBut = async (userId: string): Promise<Mentionable[]> =>
+    (await active())
+      .filter((row) => row.userId !== userId)
+      .map((row) => ({ kind: "riders", id: row.handle, name: row.name }));
 
   return {
     async list(userId) {
@@ -245,8 +251,8 @@ export function mentionsOf({
           return author && markOf({ kind: "riders", id: author });
         }
         if (kind === "riders") {
-          const user = await people.users.getUserByHandle(id);
-          return user && markOf({ kind, id: user.id });
+          const member = (await active()).find((row) => row.handle === id);
+          return member ? markOf({ kind, id: member.userId }) : null;
         }
         return (await resolve(kind, id)) && markOf({ kind, id });
       };

@@ -2,6 +2,7 @@
  * The persistence seam for riders' sessions: `repo-sqlite.ts` on the
  * site's database, `repo-memory.ts` on plain maps for tests. What is deleted is gone, not kept.
  */
+import type { MemberRow } from "../../site/api/repo.js";
 import type {
   Board,
   Position,
@@ -26,12 +27,6 @@ export interface SessionRow extends Omit<NewSession, "lines"> {
   /** When it was last put on the map, or null when it is not on it. */
   mapFrom: Date | null;
   flags: number;
-}
-
-export interface RiderRow {
-  userId: string;
-  handle: string;
-  name: string;
 }
 
 export interface StandingRow {
@@ -79,7 +74,7 @@ export interface SessionsRepo {
   of(userId: string): Promise<SessionRow[]>;
   get(id: string): Promise<SessionRow | null>;
   /** Who has published any, the latest to ride first. */
-  riders(limit: number): Promise<RiderRow[]>;
+  riders(limit: number): Promise<MemberRow[]>;
   /** Whether this rider has published any, and so has a profile. */
   known(userId: string): Promise<boolean>;
   lines(id: string): Promise<SharedLine[] | null>;

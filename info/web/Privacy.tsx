@@ -407,7 +407,8 @@ function Accounts() {
           </P>
           <P>
             Members who are signed in can find you by your nickname, to mention
-            you in a comment.
+            you in a comment, once you have published an activity, commented or
+            added an event.
           </P>
         </Section>
       )}

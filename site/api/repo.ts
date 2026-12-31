@@ -15,6 +15,13 @@ export interface NewUser {
   avatarUrl: string | null;
 }
 
+/** A member as others find them. */
+export interface MemberRow {
+  userId: string;
+  handle: string;
+  name: string;
+}
+
 export { FORMER_MEMBER } from "../shared/face.js";
 
 /** Thrown by updateUser when the handle asked for belongs to someone else. */
@@ -43,8 +50,6 @@ export interface UsersRepo {
    */
   forgetUser(id: string): Promise<void>;
   isForgotten(id: string): Promise<boolean>;
-  /** Who has an account, the latest to join first. */
-  latestUsers(limit: number): Promise<Pick<User, "handle" | "displayName">[]>;
   /** Everyone with an account: the community's member count. */
   countUsers(): Promise<number>;
 }

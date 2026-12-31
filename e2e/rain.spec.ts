@@ -154,8 +154,8 @@ test("with no rain published the page still works, and says so", async ({
 }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  // Neither ICON-EU's pointer nor GFS's, the one past it.
-  await page.route(/\/weather\/(icon-eu|gfs)-weather\.json$/, (route) =>
+  // None of the three weather runs' pointers.
+  await page.route(/\/weather\/(icon-eu|gfs|ecmwf)-weather\.json$/, (route) =>
     route.fulfill({ status: 404, body: "" }),
   );
   await page.addInitScript(

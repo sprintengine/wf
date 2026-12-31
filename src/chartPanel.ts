@@ -73,10 +73,12 @@ export const fitPadding = { top: 64, bottom: 48, left: 44, right: 64 };
 /**
  * The same, kept clear of the map's dock at its foot too (src/MapDock.tsx):
  * `dock` is the room the dock takes from the chart's foot, and a fitted place
- * stands a margin above it.
+ * stands a margin above it. With `key` it is kept clear of the legend
+ * at the lower left as well, which stays beside the list.
  */
-export const fitPaddingOver = (dock: number) => ({
+export const fitPaddingOver = (dock: number, key = false) => ({
   ...fitPadding,
+  left: key ? 116 : fitPadding.left,
   bottom: Math.max(fitPadding.bottom, dock + 24),
 });
 

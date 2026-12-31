@@ -136,7 +136,7 @@ test("a finder card on today says the wind measured now at its station, and not 
   const cards = page.locator("[data-spot-card]");
   await expect(cards).toHaveCount(2, { timeout: 30000 });
   // After dark the list opens on tomorrow: back to today.
-  const previous = page.getByRole("button", { name: "Previous day" });
+  const previous = page.getByRole("button", { name: "Previous day" }).first();
   if (await previous.isEnabled()) await previous.click();
   const card = page.locator('[data-spot-card="belmullet"]');
   const line = card.locator('[data-card-measured="ME_03976"]');
@@ -155,6 +155,6 @@ test("a finder card on today says the wind measured now at its station, and not 
     page.locator('[data-spot-card="brandon"] [data-card-measured]'),
   ).toHaveCount(0);
   // Tomorrow: the forecast alone.
-  await page.getByRole("button", { name: "Next day" }).click();
+  await page.getByRole("button", { name: "Next day" }).first().click();
   await expect(line).toHaveCount(0);
 });

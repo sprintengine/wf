@@ -110,7 +110,7 @@ test("beside the list the fields are one round button, Wind on at first; it open
   await expect(fieldChips(page)).toHaveCount(0);
   const canvas = page.locator(".particle-canvas");
   await expect(canvas).toHaveAttribute("data-wind", "wash");
-  // Its legend stands over the button, and stays.
+  // Its legend stands over the row's left end, and stays.
   await expect(legend(page)).toHaveAttribute("data-map-legend", "wind");
   await expect(legend(page)).toContainText("Knots");
   // It says whose wind it is: the pills over it are the rider's own model's.
@@ -126,8 +126,10 @@ test("beside the list the fields are one round button, Wind on at first; it open
   const right = dock.x + dock.width - 12;
   expect(Math.abs(button.x + button.width - right)).toBeLessThanOrEqual(2);
   const keyBox = (await key.boundingBox())!;
-  expect(keyBox.y + keyBox.height).toBeLessThanOrEqual(button.y);
-  expect(Math.abs(keyBox.x + keyBox.width - right)).toBeLessThanOrEqual(2);
+  expect(keyBox.y + keyBox.height).toBeLessThanOrEqual(dock.y);
+  expect(Math.abs(keyBox.x - dock.x - 8)).toBeLessThanOrEqual(2);
+  // The map is seen through the dock and the buttons over it.
+  await expect(mapDock(page)).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   // The dock is the width of the map, on its bottom edge.
   const map = (await page.locator(".maplibregl-canvas").boundingBox())!;
   expect(Math.abs(dock.width - map.width)).toBeLessThanOrEqual(2);
@@ -494,11 +496,11 @@ test("beside the list the time picker scrubs the list's hour, sharing it with th
   expect(end).toMatch(/^Today \d\d:00$/);
   await page.keyboard.press("PageUp");
   await expect(track).toHaveAttribute("aria-valuetext", end);
-  // The list's head steps the day, and the picker is that day's; it has no
-  // day of its own beside the list.
-  await expect(mapDock(page).locator("[data-day-step]")).toHaveCount(0);
-  await page.getByRole("button", { name: "Next day" }).click();
-  await expect(page.locator("[data-finder-day]")).toContainText("Tomorrow");
+  // The picker's own arrows step the day, and the list goes with it.
+  await mapDock(page).getByRole("button", { name: "Next day" }).click();
+  await expect(
+    page.locator("[data-spot-finder] [data-finder-day]"),
+  ).toContainText("Tomorrow");
   await expect(track).toHaveAttribute("aria-valuetext", /^Tomorrow \d\d:00$/);
 });
 

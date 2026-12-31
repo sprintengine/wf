@@ -71,8 +71,11 @@ const star = (page: Page, ids: string[]) =>
 
 const finder = (page: Page) => page.locator("[data-spot-finder]");
 /** The day the finder shows, and its arrows (src/finder/DaySteps.tsx). */
-const days = (page: Page) => page.getByRole("group", { name: "Day" });
-const shownDay = (page: Page) => page.locator("[data-finder-day]");
+/** The list's own day and its steps; the map's time line has them too. */
+const days = (page: Page) =>
+  page.getByRole("group", { name: "Day", exact: true });
+const shownDay = (page: Page) =>
+  page.locator("[data-spot-finder] [data-finder-day]");
 const earlier = (page: Page) =>
   days(page).getByRole("button", { name: "Previous day" });
 const later = (page: Page) =>
@@ -328,7 +331,7 @@ test.describe("on a desktop", () => {
     await later(page).focus();
     // The sixth day is said as the others are; past it the forecast is less
     // certain, and the day says so with its date.
-    const far = page.locator("[data-day-far]");
+    const far = page.locator("[data-spot-finder] [data-day-far]");
     for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowRight");
     await expect(shownDay(page)).not.toContainText(/Today|Tomorrow/);
     await expect(far).toHaveCount(0);

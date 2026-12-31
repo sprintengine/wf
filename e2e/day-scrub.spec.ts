@@ -66,6 +66,31 @@ test("beside the list a drag of the thumb moves the hour as it passes, and it co
     .toBeLessThan(2);
 });
 
+test("the browser's own thumb has nothing drawn on it", async ({ page }) => {
+  // An iPhone's style sheet gives it a shadow, a square round ours. Chromium
+  // has none, so the rule that takes it off is read from the sheets.
+  await open(page, 1440, 900);
+  const shadow = await page.evaluate(() => {
+    const found: string[] = [];
+    const read = (rules: CSSRuleList) => {
+      for (const rule of rules)
+        if (rule instanceof CSSStyleRule) {
+          if (/\.ds-input::-webkit-slider-thumb(,|$)/.test(rule.selectorText))
+            found.push(rule.style.boxShadow);
+        } else if ("cssRules" in rule) read(rule.cssRules as CSSRuleList);
+    };
+    for (const sheet of document.styleSheets) {
+      try {
+        read(sheet.cssRules);
+      } catch {
+        // Another origin's.
+      }
+    }
+    return found;
+  });
+  expect(shadow).toContain("none");
+});
+
 test.describe("on a phone", () => {
   test.use({ isMobile: true, hasTouch: true });
 

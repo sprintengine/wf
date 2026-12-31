@@ -2685,6 +2685,15 @@ says the day, and both fold away a moment after.
 - **What is pressed is still 44px tall.** It reaches past the line, over the map.
 - **With a spot's card open the day comes alone,** the card having the hours.
 
+**2026-12-31 — The finder's map is the same beside the list as on a phone.**
+The owner, of the see-through buttons and time line on the map alone: "let's
+just keep it this transparent thing on this view and the view with the sidebar
+on the left". So beside the list the map runs to its own foot, with the slim
+time line over it in place of the solid bar, the events, locate and field
+buttons round and see-through at its lower right, and the legend at its lower
+left. The zoom, a computer's alone, is a pill of the same glass. This replaces
+the bar "as opaque as the page" and the figures always in sight under it.
+
 **2026-12-31 — The full chart is the weather, and nothing else.** The owner: the
 chart "looks crap right now", and it "is for people who want to see long horizon
 forecasts, they want to see the whole map" and "switch between the different

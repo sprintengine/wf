@@ -240,8 +240,8 @@ next update.
 the update, so that new arguments never reach an old image, run `import-check` with the
 job's name in `run`, read what it would do, then `import`, then `run`. Only the jobs named
 are touched, and what was edited live is kept. The import holds a run to the 1200 s
-Cloudflare allows. A new model also needs its `maxAgeHours` in Home Compute's
-`presets/wingfoil.json` for the stale alert.
+Cloudflare allows. Its stale alert comes with it, at the registry's
+`maxAgeHours`, unless Home Compute's `presets/wingfoil.json` gives the model its own.
 
 **Afterwards**, run `status` once the next slots have passed, then the production
 monitor (*Actions → Production monitor → Run workflow*).

@@ -90,6 +90,9 @@ class SetTest(unittest.TestCase):
         self.assertEqual(home["schedule"]["at"], {"minutes": [5, 35]})
         self.assertEqual(home["task"]["resources"]["memory"], "3Gb")
         self.assertEqual(home["task"]["entrypoint"], ["python", "/app/force5/ingest/worker.py"])
+        self.assertEqual(home["task"]["report"]["freshness"]["harmonie"],
+                         {"maxAgeHours": schedules.MODELS["harmonie"]["maxAgeHours"],
+                          "url": "https://data.wingfoil.ie/weather/harmonie.json"})
 
     def test_a_minute_off_the_five_minute_marks_is_refused_and_nothing_is_written(self):
         with self.assertRaisesRegex(ValueError, "5-minute mark"):

@@ -329,6 +329,7 @@ describe("what ui/ exports", () => {
         "TextInput",
         "ThemeButton",
         "TopBar",
+        "WingfoilerMark",
         "Wordmark",
       ].sort(),
     );

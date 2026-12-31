@@ -25,6 +25,7 @@ import {
   hoursZone,
   meanBearing,
   nextMidnight,
+  bestHour,
   nextGoodWindow,
   type SpotRow,
   rowHours,
@@ -647,6 +648,35 @@ describe("the header's shore", () => {
     );
     expect(shoreWords(null, false)).toBe("beach direction not known");
     expect(shoreWords("cross-off", false)).toBe("cross-offshore");
+  });
+});
+
+describe("bestHour", () => {
+  const T = Date.parse("2026-11-06T09:00:00Z");
+  const H = 3600000;
+  const day = (stars: number[], from = 0) =>
+    stars.map((n, i) => ({
+      time: T + (from + i) * H,
+      rating: { stars: n },
+      hour: { daylight: n >= 0, wind: {} },
+    })) as unknown as SpotRow[];
+  const rising = (time: number) => (time - T) / H;
+
+  it("is the fullest tide within a star of the best", () => {
+    const rows = day([5, 4, 4, 3, 3]);
+    expect(bestHour(rows, T, rising)).toBe(T + 2 * H);
+    expect(bestHour(rows, T, () => null)).toBe(T);
+  });
+
+  it("leaves out the last hour of light, and is still today's after dark", () => {
+    const rows = day([4, 4, 4, -1, -1]);
+    expect(bestHour(rows, T + 4 * H, rising)).toBe(T + H);
+  });
+
+  it("is the next day's where today has no light in the rows", () => {
+    const rows = [...day([-1, -1]), ...day([5, 5, 5], 24)];
+    expect(bestHour(rows, T, rising)).toBe(T + 25 * H);
+    expect(bestHour(day([-1, -1]), T, rising)).toBeNull();
   });
 });
 

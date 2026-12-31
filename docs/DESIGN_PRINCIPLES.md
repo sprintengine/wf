@@ -814,8 +814,8 @@ its brand page (`public/logos/`), with no line under it until a press has
 something to say; one-colour marks take the ink, black on light and white on
 dark, as their makers ask. A line under the list says the marks are their
 owners' and that none of them endorses the site. Le Chat is Mistral Vibe since
-Mistral renamed it. Claude waits off the list for Anthropic's approval of its
-mark.
+Mistral renamed it. Claude and Claude Code have their own marks too, since
+2026-12-30, when the owner asked for them.
 
 **2026-11-03 — The spot finder steps through the days, and after dark opens
 on tomorrow.** The owner, at 19:59 on a November evening: every card's tick
@@ -2600,7 +2600,9 @@ in". So the name is the wordmark's sister (`Force5`), in the list of models too,
 where a name was only ever in Inter. The wind is in the 5 alone, whose top is
 drawn out like a flag. An F made of a weather chart's feathers was tried and
 dropped: its third arm read as a mistake. Over the webcam it is the F and the 5,
-and the word after it is "model", not "simulation".
+and the word after it is "model", not "simulation". It stands alone: a circle
+round the F and the 5 was tried beside a heading, filled and then as a fine
+ring, and dropped.
 
 **2026-12-30 — What each model says is held over its graph, and the hour's card
 keeps its height.** The owner, of moving along the graph: "It is jumping

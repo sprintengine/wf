@@ -123,6 +123,7 @@ describe("the hour an address opens at", () => {
   it("reads ?at=, and nothing that is not a time", () => {
     expect(atFromSearch("?at=2026-09-14T10:00:00Z")).toBe(T0 + HOUR);
     expect(atFromSearch("?at=2026-09-14T10%3A00%3A00.000Z")).toBe(T0 + HOUR);
+    expect(atFromSearch("?at=best")).toBe("best");
     expect(atFromSearch("?at=tomorrow")).toBeNull();
     expect(atFromSearch("?spot=brandon")).toBeNull();
     expect(atFromSearch("")).toBeNull();

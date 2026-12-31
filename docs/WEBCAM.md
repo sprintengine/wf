@@ -70,6 +70,16 @@ picture is a little darker, and the shore loses its sunlit faces and hard shadow
 as it does under cloud. After sunset it fades, and by night it is all but black, as a
 real webcam there is.
 
+## On the landing page
+
+The landing page runs the site itself on a phone and on a laptop
+(`landing/web/live.ts`), and each opens a spot with a webcam: Donabate on the
+phone and Kilcrea on the laptop, both at today's best hour (`?at=best`,
+`bestHour` in `spot/web/spot.ts`): by day, and with the fullest tide of the hours
+within a star of the best. They are frames of the spot's page, so nothing
+here is drawn twice. The pictures that stand until they are drawn are retaken with
+`scripts/landing/shots.mjs`.
+
 ## Another spot
 
 It needs a photo from the shore, level and wide, by day, with nobody in it, one more on

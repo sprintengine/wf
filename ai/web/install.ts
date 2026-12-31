@@ -175,12 +175,24 @@ export function pasteLine(app?: string): string {
   return `Address copied. Paste it in ${app ?? "your app"}.`;
 }
 
+/**
+ * What the landing page copies for the rider to paste to whichever bot they
+ * use. A bot that can run commands adds the server itself; a chat app cannot,
+ * so it is asked to walk the rider through its own settings.
+ */
+export const botPrompt = (url: string) =>
+  `Help me connect you to ${DISPLAY_NAME}, the wing foil forecast for Ireland. It has an MCP server at ${url} (streamable HTTP, free, read-only, no sign-in).
+
+If you can run commands or edit your own settings, add it yourself and call it "${SERVER_NAME}". If you can't, tell me step by step where to add it as a custom connector in this app, with the address to copy.
+
+Once it is connected, ask me where I am, then tell me when and where my next good wing foiling session is.`;
+
 /* ------------------------------------------------- the phone app's lines */
 
 /*
  * What the phone app's AI screen hands out besides
  * (mobile/src/features/settings/settingsLogic.ts): the lines a coding agent
- * takes, and questions worth asking. The web page shows none of them.
+ * takes, and questions worth asking. The web page offers Claude Code's alone.
  */
 
 export const claudeCodeCommand = (url: string) =>

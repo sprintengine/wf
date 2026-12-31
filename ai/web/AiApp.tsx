@@ -33,7 +33,9 @@ import {
   mcpUrl,
   pasteLine,
   type Assistant,
+  claudeCodeCommand,
 } from "./install";
+import { LOGO, logoSrc } from "./logos";
 import { startScene } from "./scene";
 
 const styles = tv({
@@ -51,28 +53,8 @@ const styles = tv({
   },
 });
 
-/** A row of the list: an app, or the last, for any other. */
-type Row = Assistant | "other";
-
-/**
- * The apps the page lists. Claude is left off until Anthropic has approved
- * its mark here, as its trademark guidelines ask; ai/web/install.ts still
- * knows how to add wingfoil.ie to it.
- */
-const LISTED: readonly Assistant[] = ASSISTANTS.filter((a) => a !== "claude");
-
-/**
- * Each app's mark, its maker's own file, unaltered. A mark its maker draws in
- * one colour only is drawn through its shape in the ink, black on light and
- * white on dark, as each maker asks; the others are drawn as they are.
- */
-const LOGO: Record<Assistant, { file: string; mono?: boolean; wide?: boolean }> = {
-  chatgpt: { file: "openai-blossom.svg", mono: true, wide: true },
-  claude: { file: "claude-spark.svg" },
-  grok: { file: "grok-logomark.svg", mono: true },
-  perplexity: { file: "perplexity-symbol.svg", mono: true },
-  lechat: { file: "mistral-icon.svg" },
-};
+/** A row of the list: an app, Claude Code by its command, or any other app. */
+type Row = Assistant | "claude-code" | "other";
 
 function Logo({ app }: { app: Row }) {
   if (app === "other")
@@ -81,9 +63,8 @@ function Logo({ app }: { app: Row }) {
         <Link2 size={18} strokeWidth={1.7} aria-hidden="true" />
       </span>
     );
-  const { file, mono, wide } = LOGO[app];
-  // Not under /ai/: public/_redirects hands every /ai/* to the app.
-  const src = `/logos/${file}`;
+  const { mono, wide } = LOGO[app];
+  const src = logoSrc(app);
   return (
     <span className="ai-logo">
       {mono ? (
@@ -307,13 +288,15 @@ export function AiStage({ section = false }: { section?: boolean }) {
 
   const copy = (row: Row) => {
     setCopied(null);
-    void navigator.clipboard?.writeText(url).then(
+    void navigator.clipboard?.writeText(row === "claude-code" ? claudeCodeCommand(url) : url).then(
       () => setCopied(row),
       () => {},
     );
   };
   const lineFor = (row: Row) =>
-    pasteLine(row === "other" ? undefined : ASSISTANT_NAME[row]);
+    row === "claude-code"
+      ? "Command copied. Paste it in your terminal."
+      : pasteLine(row === "other" ? undefined : ASSISTANT_NAME[row]);
   const line = (row: Row) =>
     copied === row && (
       <span className={s.line()} data-line>
@@ -340,14 +323,9 @@ export function AiStage({ section = false }: { section?: boolean }) {
         <div className="ai-slot" data-scene="slot">
           <Phone />
         </div>
-        <p className="ai-sub ai-reveal" data-scene="sub">
-          Ask the AI app you already use where to ride this weekend. It uses
-          the same forecast as our map, with wind, gusts, tide and stars for
-          every spot.
-        </p>
         <div className="ai-apps">
           <ul className="ai-list ai-reveal" data-scene="list">
-            {LISTED.map((a) => {
+            {ASSISTANTS.map((a) => {
               const plan = addPlan(a, device, url);
               return (
                 <li key={a}>
@@ -371,25 +349,31 @@ export function AiStage({ section = false }: { section?: boolean }) {
                 </li>
               );
             })}
-            <li>
-              <Button
-                variant="quiet"
-                className={s.row()}
-                onClick={() => copy("other")}
-                data-app="other"
-              >
-                <Logo app="other" />
-                <span>
-                  <span className={s.name({ className: s.other() })}>
-                    Another app
+            {(["claude-code", "other"] as const).map((row) => (
+              <li key={row}>
+                <Button
+                  variant="quiet"
+                  className={s.row()}
+                  onClick={() => copy(row)}
+                  data-app={row}
+                >
+                  <Logo app={row} />
+                  <span>
+                    {row === "other" ? (
+                      <span className={s.name({ className: s.other() })}>
+                        Another app
+                      </span>
+                    ) : (
+                      <span className={s.name()}>Add to Claude Code</span>
+                    )}
+                    {line(row)}
                   </span>
-                  {line("other")}
-                </span>
-                <span className="ai-go">
-                  <Copy size={15} strokeWidth={1.8} aria-hidden="true" />
-                </span>
-              </Button>
-            </li>
+                  <span className="ai-go">
+                    <Copy size={15} strokeWidth={1.8} aria-hidden="true" />
+                  </span>
+                </Button>
+              </li>
+            ))}
           </ul>
           <p className="ai-fine ai-reveal" data-scene="fine">
             Free and read-only. No account, no sign-in.

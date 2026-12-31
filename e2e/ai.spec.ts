@@ -28,9 +28,11 @@ test("the line, then a row for each app with its maker's mark", async ({
   );
   await expect(page.locator("[data-app]")).toHaveText([
     "Add to ChatGPT",
+    "Add to Claude",
     "Add to Grok",
     "Add to Perplexity",
     "Add to Mistral Vibe",
+    "Add to Claude Code",
     "Another app",
   ]);
   // Each app's mark is its maker's own file, and it is there.
@@ -45,15 +47,19 @@ test("the line, then a row for each app with its maker's mark", async ({
     );
   expect(marks).toEqual([
     "url(/logos/openai-blossom.svg)",
+    "/logos/claude.svg",
     "url(/logos/grok-logomark.svg)",
     "url(/logos/perplexity-symbol.svg)",
     "/logos/mistral-icon.svg",
+    "/logos/claude-code.svg",
   ]);
   for (const file of [
     "openai-blossom",
     "grok-logomark",
     "perplexity-symbol",
     "mistral-icon",
+    "claude",
+    "claude-code",
   ])
     expect((await page.request.get(`/logos/${file}.svg`)).status()).toBe(200);
   await expect(page.locator("main")).toContainText(
@@ -74,8 +80,11 @@ test("the line, then a row for each app with its maker's mark", async ({
   );
   await expect(lines(page)).toHaveCount(0);
 
-  // Claude is not listed until Anthropic has approved its mark here.
-  await expect(button(page, "claude")).toHaveCount(0);
+  // Claude opens with the address filled in.
+  await expect(button(page, "claude")).toHaveAttribute(
+    "href",
+    /^https:\/\/claude\.ai\/customize\/connectors\?modal=add-custom-connector&/,
+  );
   await expect(button(page, "chatgpt")).toHaveAttribute("target", "_blank");
   await expect(button(page, "chatgpt")).toHaveAttribute(
     "href",
@@ -128,6 +137,15 @@ test("a button that copies the address says where to paste it", async ({
   await expect(
     page.locator("li", { has: button(page, "other") }),
   ).toContainText("Address copied. Paste it in your app.");
+
+  // Claude Code takes a command.
+  await button(page, "claude-code").click();
+  await expect(lines(page)).toHaveText(
+    "Command copied. Paste it in your terminal.",
+  );
+  expect(await clipboard()).toMatch(
+    /^claude mcp add --transport http wingfoil-ie \S+\/api\/mcp$/,
+  );
 });
 
 test.describe("with motion", () => {
@@ -189,10 +207,13 @@ test.describe("on an iPhone", () => {
       .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().width));
     expect(new Set(boxes).size).toBe(1);
     const line = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
-    const phone = (await page.locator(".ai-phone").boundingBox())!;
-    const add = (await button(page, "chatgpt").boundingBox())!;
-    expect(phone.y).toBeGreaterThan(line.y + line.height);
-    expect(add.y).toBeGreaterThan(phone.y + phone.height);
+    // Once the phone has risen into its place.
+    await expect(async () => {
+      const phone = (await page.locator(".ai-phone").boundingBox())!;
+      const add = (await button(page, "chatgpt").boundingBox())!;
+      expect(phone.y).toBeGreaterThan(line.y + line.height);
+      expect(add.y).toBeGreaterThan(phone.y + phone.height);
+    }).toPass({ timeout: 10000 });
 
     // Nothing on the page is wider than the phone.
     const wide = await page.evaluate(

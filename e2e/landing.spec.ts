@@ -34,12 +34,12 @@ test.describe("the landing page", () => {
       "The wing foil forecast for Ireland. Free, by riders, for riders.",
     );
     await expect(page.getByRole("heading", { level: 2 })).toHaveText([
-      "Find the best spots nearest to you.",
-      "Choose the wind you like.",
-      "See how deep the water is, at every hour of the tide.",
-      "See the water before you go.",
+      // Its logo, which a screen reader is not told, and then the name.
+      /The Force 5 physics model$/,
+      "A physics model built on ten years of data.",
+      "Personalise your star ratings.",
       "By the community, for the community.",
-      "All of it is free.",
+      "Your number one spot for wing foiling in Ireland.",
     ]);
     // The map is not under it: the page is a bundle of its own.
     await expect(page.locator(".maplibregl-canvas")).toHaveCount(0);
@@ -50,10 +50,15 @@ test.describe("the landing page", () => {
 
   test("Force 5 links to what it is, on the stars page", async ({ page }) => {
     await page.goto("/?welcome");
-    await page.getByRole("link", { name: "Force 5", exact: true }).click();
+    await page
+      .locator("#force-5")
+      .getByRole("link", { name: "How Force 5 works" })
+      .click();
     await expect(page).toHaveURL(/\/stars#force-5$/);
     await expect(
-      page.getByRole("heading", { name: "Force 5, our wind and wave model" }),
+      page.getByRole("heading", {
+        name: "Force 5, our physics model of the wind and waves",
+      }),
     ).toBeInViewport();
   });
 
@@ -62,7 +67,7 @@ test.describe("the landing page", () => {
     // Scrolled to its foot, so the pictures further down are asked for.
     await page.locator(".ld-foot").scrollIntoViewIfNeeded();
     const pictures = page.locator('.ld img[src^="/landing/"]');
-    await expect(pictures).toHaveCount(11);
+    await expect(pictures).toHaveCount(10);
     await expect
       .poll(() =>
         pictures.evaluateAll((imgs) =>
@@ -80,11 +85,12 @@ test.describe("the landing page", () => {
     await page.goto("/?welcome");
     const lit = (row: number) =>
       page.locator(".ld-spot").nth(row).locator("svg.is-lit");
-    // Ours: 11 knots is one star, 15 knots is five.
+    // Ours: 11 knots is one star, 17 knots is five, less one for the wind
+    // blowing cross-offshore.
     await expect(page.locator('[data-scene="rate-from"]')).toHaveText("11");
-    await expect(lit(2)).toHaveCount(5);
+    await expect(lit(2)).toHaveCount(4);
     await expect(lit(4)).toHaveCount(1);
-    // Dragged to 17 knots, 15 knots is too light and has none.
+    // Dragged to 17 knots, 11 knots is too light and has none.
     const track = page.locator('[data-scene="rate-track"]');
     await track.scrollIntoViewIfNeeded();
     const box = (await track.boundingBox())!;
@@ -97,29 +103,85 @@ test.describe("the landing page", () => {
     await expect(lit(4)).toHaveCount(0);
   });
 
+  test("the wind directions and the riding angle have a screen each", async ({
+    page,
+  }) => {
+    await page.goto("/?welcome");
+    const card = page.locator('[data-scene="rate"]');
+    await card.scrollIntoViewIfNeeded();
+    // The onshore dot, dragged in to three stars off: Strandhill's five
+    // stars at 20 knots are two.
+    await card.getByRole("button", { name: "Direction" }).click();
+    const lit = card.locator('[data-scene="rate-shores"] .ld-spot').nth(1);
+    await expect(lit.locator("svg.is-lit")).toHaveCount(5);
+    const drag = async (name: string, dot: number, up: number) => {
+      const handle = card.locator(`[data-scene="rate-${name}"] .ld-dot`);
+      await expect(handle.nth(dot)).toBeInViewport();
+      // Still, once the card has slid.
+      await handle.nth(dot).hover();
+      const box = (await handle.nth(dot).boundingBox())!;
+      const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+      const pic = (await card
+        .locator(`[data-scene="rate-${name}"] svg`)
+        .boundingBox())!;
+      await page.mouse.down();
+      await page.mouse.move(x, y - up * pic.width, { steps: 6 });
+      await page.mouse.up();
+    };
+    await drag("web", 6, 60 / 380);
+    await expect(lit.locator("svg.is-lit")).toHaveCount(2);
+    // The upwind edge, dragged up from straight across the wind.
+    await card.getByRole("button", { name: "Angle" }).click();
+    await expect(card.locator('[data-scene="rate-up"]')).toHaveText("0°");
+    await drag("angle", 0, 60 / 312);
+    await expect(card.locator('[data-scene="rate-up"]')).toHaveText("25°");
+    // And the map shows the angles that were set.
+    await card.getByRole("button", { name: "On the map" }).click();
+    await expect(card.locator(".ld-ride")).toHaveAttribute(
+      "data-ride",
+      "25 10",
+    );
+    await expect(card.locator(".ld-ride [data-loupe]")).toBeInViewport();
+  });
+
+  test("a press copies the prompt that connects the rider's bot", async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.goto("/?welcome");
+    await page
+      .getByRole("button", { name: "Copy prompt for your bot" })
+      .click();
+    await expect(
+      page.getByRole("button", { name: "Copied. Paste it to your bot" }),
+    ).toBeVisible();
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    expect(copied).toMatch(/MCP server at https?:\/\/\S+\/api\/mcp /);
+  });
+
   test("the community's features are shown, each in a picture", async ({
     page,
   }) => {
     await page.goto("/?welcome");
     await page.getByRole("link", { name: "Community", exact: true }).click();
-    // The phone opens on the map with events on it.
-    await expect(page.locator(".ld-shots img").first()).toHaveAttribute(
-      "src",
-      "/landing/phone-events.webp",
-    );
     const community = page.locator("#community");
     await expect(community.getByRole("heading", { level: 3 })).toHaveText([
       "Schedule events",
       "Track your activities",
       "Climb the global leaderboards",
     ]);
-    await expect(community.getByRole("img")).toHaveCount(3);
+    const pictures = community.locator("img");
+    await expect(pictures).toHaveCount(3);
+    await expect(
+      community.getByRole("img", { name: /sports watch/ }),
+    ).toBeVisible();
     // With less motion asked for, the events are out of their spot already.
     await expect(community.locator('[data-scene="events"]')).toHaveAttribute(
       "src",
       "/landing/community-events.webp",
     );
-    for (const picture of await community.getByRole("img").all()) {
+    for (const picture of await pictures.all()) {
       await picture.scrollIntoViewIfNeeded();
       await expect(picture).toHaveJSProperty("complete", true);
       await expect(picture).not.toHaveJSProperty("naturalWidth", 0);
@@ -133,9 +195,11 @@ test.describe("the landing page", () => {
     await page.locator("#ai").scrollIntoViewIfNeeded();
     await expect(page.locator("#ai [data-app]")).toHaveText([
       "Add to ChatGPT",
+      "Add to Claude",
       "Add to Grok",
       "Add to Perplexity",
       "Add to Mistral Vibe",
+      "Add to Claude Code",
       "Another app",
     ]);
     // One h1 on the page: the stage's line is an h2 here.
@@ -163,4 +227,29 @@ test.describe("the landing page", () => {
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(390);
   });
+});
+
+test("the phone and the laptop run the site itself", async ({ page }) => {
+  test.skip(
+    (page.viewportSize()?.width ?? 0) < 700,
+    "a small screen has pictures of it",
+  );
+  await page.goto("/?welcome");
+  const laptop = page.locator('[data-scene="mac"]');
+  await laptop.scrollIntoViewIfNeeded();
+  const finder = laptop.frameLocator('iframe[src*="near="]');
+  await expect(finder.locator('a[href="/spot/kilcrea"]').first()).toBeAttached({
+    timeout: 30000,
+  });
+  const spot = laptop.frameLocator('iframe[src="/spot/kilcrea?at=best"]');
+  await expect(spot.getByRole("heading", { level: 1 })).toContainText(
+    "Kilcrea",
+  );
+  // They keep nothing: the reader is still a first-time visitor.
+  expect(await visited(page)).toBeNull();
+  expect(
+    await page.evaluate(() =>
+      localStorage.getItem("wingfoil.finder.location.v1"),
+    ),
+  ).toBeNull();
 });

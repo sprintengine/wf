@@ -143,10 +143,12 @@ export function modelSeries(
 /**
  * The hour an address asks the week to open at (`?at=`, force5/src/siteNav.ts
  * `spotHref`), as an instant, or null where it asks none or names no time.
+ * "best" asks for today's best hour, as the landing page's frames do.
  */
-export function atFromSearch(search: string): number | null {
+export function atFromSearch(search: string): number | "best" | null {
   const at = new URLSearchParams(search).get("at");
   if (!at) return null;
+  if (at === "best") return at;
   const time = Date.parse(at);
   return Number.isFinite(time) ? time : null;
 }

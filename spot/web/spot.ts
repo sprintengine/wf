@@ -357,6 +357,35 @@ export function nextGoodWindow(
   return first(GOOD_STARS) ?? first(1);
 }
 
+/**
+ * Today's best hour to show the spot at, as an instant: by day with an hour of
+ * light left after it, and of those within a star of the best, the one with the
+ * most water. The next day's that has one where today has none, and null where
+ * no day has.
+ */
+export function bestHour(
+  rows: readonly Pick<SpotRow, "time" | "rating" | "hour">[],
+  now: number,
+  tideAt: (time: number) => number | null,
+): number | null {
+  const today = dublinDate(now);
+  const sunny = rows.filter(
+    (row, i) =>
+      dublinDate(row.time) >= today &&
+      row.hour.daylight &&
+      row.hour.wind &&
+      rows[i + 1]?.hour.daylight,
+  );
+  const day = sunny[0] && dublinDate(sunny[0].time);
+  const lit = sunny.filter((row) => dublinDate(row.time) === day);
+  const stars = (row: (typeof lit)[number]) => row.rating?.stars ?? 0;
+  const top = Math.max(...lit.map(stars));
+  const near = lit.filter((row) => stars(row) >= top - 1);
+  const water = (row: (typeof lit)[number]) => tideAt(row.time) ?? 0;
+  near.sort((a, b) => water(b) - water(a) || stars(b) - stars(a));
+  return near[0]?.time ?? null;
+}
+
 /** Rate one forecast hour for a rider at a shore, from the one model's own wind. */
 export function rateForecastHour(
   hour: ForecastHour,

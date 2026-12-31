@@ -61,7 +61,22 @@ const fallback = (): Place => {
     : { at: IRELAND_CENTRE, source: "ireland" };
 };
 
+/**
+ * The place that the address names, `/?near=53.47,-6.12`, or null. It stands
+ * before the rider's own, which the browser is then not asked for.
+ */
+export function placeInAddress(search: string): LatLon | null {
+  const [lat, lon] = (new URLSearchParams(search).get("near") ?? "")
+    .split(",")
+    .map((part) => (part.trim() ? Number(part) : NaN));
+  return Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { lat, lon } : null;
+}
+const named = () =>
+  typeof window === "undefined" ? null : placeInAddress(window.location.search);
+
 const initial = (): Place => {
+  const at = named();
+  if (at) return { at, source: "chart" };
   const answer = stored();
   return answer && "at" in answer
     ? { at: answer.at, source: "rider" }
@@ -70,6 +85,7 @@ const initial = (): Place => {
 
 /** Whether the rider's place was kept from an earlier yes. */
 export const knownBefore = (): boolean => {
+  if (named()) return false;
   const answer = stored();
   return answer !== null && "at" in answer;
 };

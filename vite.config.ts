@@ -60,14 +60,12 @@ const marketApi = process.env.MARKET_API_PROXY ?? "http://127.0.0.1:8787";
  */
 function preloadTheMap(): Plugin {
   let base = "/";
-  let events = false;
   let publicDir = "public";
   return {
     name: "wingfoil:preload-the-map",
     apply: "build",
     configResolved(config) {
       base = config.base;
-      events = config.env.VITE_FEATURE_EVENTS === "1";
       publicDir = config.publicDir;
     },
     transformIndexHtml: {
@@ -151,8 +149,8 @@ function preloadTheMap(): Plugin {
           `${firstVisit}&&/^\\??$/.test(location.search)&&!function(){` +
           `try{return ${JSON.stringify([VISITED_KEY, ...OLDER_KEYS])}.some(function(k){return localStorage.getItem(k)!==null})}` +
           `catch(e){return true}}())`;
-        // The phone's first screen: FIRST_SCREEN in landing/web/scenes.ts.
-        const screen = `landing/${events ? "phone-events" : "phone-map"}.webp`;
+        // The phone's first screen (landing/web/live.ts, `opensOnMap`).
+        const screen = "landing/phone-map.webp";
         if (!existsSync(join(publicDir, screen)))
           throw new Error(`preloadTheMap: no ${screen}`);
         const picture =

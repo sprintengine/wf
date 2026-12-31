@@ -1,38 +1,46 @@
 #!/usr/bin/env node
 // Retakes the landing page's pictures of the site (landing/web): the phone's
-// screens, the laptop's Spot finder and the tide map at high and low water.
+// screens, the laptop's, and the film of the tide in Malahide estuary.
 // They are screenshots of the real site, so they go stale as it changes. Run
 // this again after a change that shows in them.
 //
 //   node scripts/landing/shots.mjs                     from https://wingfoil.ie
 //   node scripts/landing/shots.mjs --base http://127.0.0.1:4173
-//   node scripts/landing/shots.mjs --only phone,tide   some of them: phone, laptop, tide, webcam, events, community
-//   node scripts/landing/shots.mjs --high 17 --low 11   the tide map's two hours, tomorrow: look up the tide first
+//   node scripts/landing/shots.mjs --only phone,tide   some of them: phone, laptop, tide, community, keel
 //   node scripts/landing/shots.mjs --hour 13           the hour of today that the pages are told it is
 //
-// From a working copy, with the live forecast on it:
+// The phone's and the laptop's stand in for the site itself, which runs there
+// (landing/web/live.ts). `tide` reads the working copy's own modules, so it is
+// for one alone. From a working copy, with the live forecast on it:
 //
 //   VITE_FORECAST_BASE_URL=https://data.wingfoil.ie/ npx vite --host 127.0.0.1 --port 5190
 //   node scripts/landing/shots.mjs --base http://127.0.0.1:5190
 //
-// `events` (the phone's map with events on it) and `community` (the events
-// opening out from a spot, an activity and the leaderboards) are for a site that
-// has them switched on, so they are not taken unasked. It has to be a working
+// `community` (the events opening out from a spot, an activity and the
+// leaderboards) is for a site that has them switched on, so it is not taken
+// unasked. It has to be a working
 // copy, started with VITE_FEATURE_EVENTS=1 VITE_FEATURE_SESSIONS=1
 // VITE_MARKET_DEV_USER=niamh. The pages are the real ones. What is on them is
 // made up here: the events, the riders and the ride (./ride.mjs), whose figures
 // the site's own code works out.
 //
-// It writes WebP files to public/landing with `cwebp` and `img2webp`, and the
-// webcam's film with `ffmpeg`, which have to be installed (`brew install webp
-// ffmpeg`), and prints where the things that the
-// phone's tour points at are on each screen, for landing/web/scenes.ts.
+// It writes WebP files to public/landing with `cwebp` and `img2webp`, and
+// the film with `ffmpeg` (`brew install webp ffmpeg`), and prints where the
+// finger comes down on each screen, for the tours in landing/web/scenes.ts.
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import {
+  copyFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
+import { faceOf } from "./faces.mjs";
 import { ride } from "./ride.mjs";
 
 const arg = (name, fallback) => {
@@ -41,19 +49,20 @@ const arg = (name, fallback) => {
 };
 const BASE = arg("base", "https://wingfoil.ie");
 const DATA = "https://data.wingfoil.ie/";
-const HIGH = Number(arg("high", "17"));
-const LOW = Number(arg("low", "11"));
 const HOUR = Number(arg("hour", "13"));
-const ONLY = arg("only", "phone,laptop,tide,webcam").split(",");
+const ONLY = arg("only", "phone,laptop").split(",");
 const OUT = join(
   dirname(fileURLToPath(import.meta.url)),
   "../../public/landing",
 );
 mkdirSync(OUT, { recursive: true });
 
-/** The page's part of a phone's screen, between the status bar and the browser's bar. */
-const PHONE = { width: 390, height: 694 };
-const LAPTOP = { width: 1440, height: 900 };
+/** The page's part of each screen (`size` of the tours in landing/web/scenes.ts). */
+const PHONE = { width: 402, height: 815 };
+const LAPTOP = { width: 1120, height: 700 };
+/** Where each finder looks round. */
+const DONABATE = "/?tab=near&near=53.476,-6.118";
+const KILCREA = "/?tab=near&near=53.469,-6.176";
 
 const browser = await chromium.launch();
 /**
@@ -102,10 +111,6 @@ const PHONE_BROWSER = {
   userAgent:
     "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
 };
-/** Where the laptop's rider is: Donabate, beside the Malahide estuary. */
-const RIDER = { latitude: 53.487, longitude: -6.135 };
-/** Beside Dublin Bay, for the tide map. */
-const CLONTARF = { latitude: 53.365, longitude: -6.19 };
 const rects = {};
 
 async function save(page, name, options = {}) {
@@ -148,7 +153,7 @@ function run(command, args) {
  * once and moved on in small steps, because a picture that finds itself on a
  * slow machine keeps still, and drawing it here is slow.
  */
-async function openWebcam(page, path, large = false) {
+async function openWebcam(page, path) {
   // Without a graphics card the page draws the water once and coarsely. Here
   // there is time for every frame, so the page is not told that there is none.
   await page.addInitScript(() => {
@@ -184,16 +189,8 @@ async function openWebcam(page, path, large = false) {
   await webcam.evaluate((el) => el.scrollIntoView({ block: "end" }));
   // Up from under the edge of the screen.
   await page.evaluate(() => scrollBy(0, 26));
-  if (!large) {
-    await drawn(webcam);
-    return webcam;
-  }
-  await page
-    .getByRole("button", { name: /^See .* larger$/ })
-    .evaluate((el) => el.click());
-  await pass(500);
-  await drawn(webcam.last());
-  return webcam.last();
+  await drawn(webcam);
+  return webcam;
 }
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 
@@ -216,241 +213,167 @@ async function hourTo(page, hour) {
   await page.waitForTimeout(5000);
 }
 
-// ---- the phone
+// ---- the phone: the map round Donabate, the list, and Donabate's own page
 if (ONLY.includes("phone")) {
   const context = await fresh(PHONE_BROWSER);
   const page = await context.newPage();
-
-  await open(page, "/");
-  await rect("map.hours", page.getByRole("slider", { name: "Hour" }));
+  await open(page, DONABATE);
+  const list = button(page, "List");
+  await rect("phone.list", list);
   await save(page, "phone-map");
-
-  await button(page, "List").click();
+  await list.click();
   await page.waitForTimeout(1500);
-  await rect("list.card", page.locator("article"));
+  const card = page.locator('article:has(a[href="/spot/donabate"])').first();
+  await card.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await page.waitForTimeout(800);
+  await rect("phone.spot", card);
   await save(page, "phone-list");
-
-  const webcam = await openWebcam(page, "/spot/malahide-estuary");
-  await rect("spot.webcam", webcam);
-  await save(page, "phone-spot");
   await context.close();
-}
 
-if (ONLY.includes("phone")) {
-  const context = await fresh(PHONE_BROWSER);
-  const page = await context.newPage();
-  await open(page, "/spot/tramore");
-  const rows = button(page, "Model and rows");
-  await rows.click();
-  await page.waitForTimeout(500);
-  await page.getByRole("switch", { name: "Models", exact: true }).click();
-  await page.keyboard.press("Escape");
-  await page.getByText("Graph", { exact: true }).first().click();
-  await page.waitForTimeout(1500);
-  await rows.evaluate((el) => el.scrollIntoView({ block: "start" }));
-  // Down from under the bars that stay at the top of the page.
-  await page.evaluate(() => scrollBy(0, -140));
-  await page.waitForTimeout(1200);
-  await rect("models.head", rows);
-  await save(page, "phone-models");
-
-  await context.close();
-}
-
-// ---- the phone's map, with events on it
-if (ONLY.includes("events")) {
-  const context = await fresh(PHONE_BROWSER);
-  const today = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Europe/Dublin",
-  }).format(new Date());
-  // Their pictures, drawn small as they are on the map.
-  const picture = (shapes) =>
-    `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96">${shapes}</svg>`)}`;
-  const sunset = picture(
-    '<path fill="#ff5aae" d="M0 0h96v96H0z"/><circle cx="48" cy="52" r="24" fill="#fff6fb"/><path fill="#0d2733" d="M0 58h96v38H0z"/>',
-  );
-  const beach = picture(
-    '<path fill="#7fd0ea" d="M0 0h96v96H0z"/><path fill="#2c6c84" d="M0 38h96v58H0z"/><path fill="#dcc48a" d="M0 78 96 50v46H0z"/>',
-  );
-  const buoy = picture(
-    '<path fill="#9cc8ae" d="M0 0h96v96H0z"/><path fill="#2c6c84" d="M0 60h96v36H0z"/><path fill="#ff8a3d" d="m48 18 22 50H26z"/>',
-  );
-  const event = ([spotId, kind, title, photoUrl = null], i) => ({
-    id: `event-${i}`,
-    kind,
-    title,
-    spotId,
-    spotName: title,
-    day: today,
-    from: "08:00",
-    to: "22:00",
-    by: null,
-    details: "",
-    photoUrl,
-    going: 5 + i,
-    iAmGoing: false,
-    mine: false,
+  // Taller than the phone: the tour moves it up to the webcam.
+  const long = await fresh({
+    ...PHONE_BROWSER,
+    viewport: { width: PHONE.width, height: 1400 },
   });
-  const events = [
-    ["dollymount", "session", "Sunset session", sunset],
-    ["fi-lahinch-beach", "lesson", "First flights", buoy],
-    ["enniscrone", "cleanup", "Beach clean", beach],
-    ["fi-mountshannon-lough-derg", "meetup", "Coffee and a chat"],
-    ["lough-neagh-antrim", "race", "Winter race"],
-  ].map(event);
-  await context.route(/\/api\/events\?/, (route) =>
-    route.fulfill({ json: { events } }),
-  );
-  const page = await context.newPage();
-  await open(page, "/");
-  await save(page, "phone-events");
-  await context.close();
+  const spot = await long.newPage();
+  const webcam = await openWebcam(spot, "/spot/donabate?at=best");
+  await spot.evaluate(() => scrollTo(0, 0));
+  await rect("phone.webcam", webcam);
+  await save(spot, "phone-spot");
+  await long.close();
 }
 
-// ---- the laptop
+// ---- the laptop: the list round Kilcrea, and Kilcrea's own page
 if (ONLY.includes("laptop")) {
   const context = await fresh({
     viewport: LAPTOP,
-    deviceScaleFactor: 1.5,
-    colorScheme: "dark",
-    geolocation: RIDER,
-    permissions: ["geolocation"],
-  });
-  const page = await context.newPage();
-  await open(page, "/");
-  await button(page, "Use my location").first().click();
-  await page.waitForTimeout(6000);
-  // Closer, on Donabate and the Malahide estuary.
-  await page.mouse.move(925, 470);
-  for (let i = 0; i < 3; i++) {
-    await page.mouse.wheel(0, -300);
-    await page.waitForTimeout(450);
-  }
-  await page.waitForTimeout(4000);
-  await rect("finder.next", button(page, "Next day"));
-  await rect("finder.card", page.locator("article"));
-  await save(page, "laptop-day-1", { small: 1080 });
-  for (const day of [2, 3]) {
-    await button(page, "Next day").click();
-    await page.waitForTimeout(2000);
-    await save(page, `laptop-day-${day}`, { small: 1080 });
-  }
-  const tall = await fresh({
-    viewport: { width: LAPTOP.width, height: 2400 },
-    deviceScaleFactor: 1.5,
-    colorScheme: "dark",
-    geolocation: RIDER,
-    permissions: ["geolocation"],
-  });
-  const long = await tall.newPage();
-  await open(long, "/");
-  await button(long, "Use my location").first().click();
-  await long.waitForTimeout(6000);
-  const card = await long.locator("article").first().boundingBox();
-  await save(long, "laptop-list", {
-    shot: {
-      clip: {
-        x: 0,
-        y: Math.round(card.y) - 8,
-        width: Math.round(card.x * 2 + card.width),
-        height: 2400 - Math.round(card.y) + 8,
-      },
-    },
-  });
-  rects["finder.list"] = [
-    0,
-    Math.round(card.y) - 8,
-    Math.round(card.x * 2 + card.width),
-    2400,
-  ];
-  await tall.close();
-  await context.close();
-}
-
-// ---- the tide map, at high and low water
-if (ONLY.includes("tide")) {
-  const context = await fresh({
-    viewport: { width: 1280, height: 800 },
     deviceScaleFactor: 2,
     colorScheme: "dark",
-    geolocation: CLONTARF,
-    permissions: ["geolocation"],
   });
   const page = await context.newPage();
-  await open(page, "/");
-  await page.getByRole("button", { name: /^Map layer/ }).click();
-  await page.locator('[data-map-field="tide"]').click();
-  await button(page, "Use my location").first().click();
-  await page.waitForTimeout(5000);
-  // Tomorrow, when every hour of daylight is still to come.
-  await button(page, "Next day").click();
-  await page.waitForTimeout(3000);
-  const map = page.locator(".maplibregl-map").first();
-  await hourTo(page, LOW);
-  await save(page, "tide-low", { element: map, small: 842 });
-  await hourTo(page, HIGH);
-  await save(page, "tide-high", { element: map, small: 842 });
+  await open(page, KILCREA);
+  const card = page.locator('article:has(a[href^="/spot/kilcrea"])').first();
+  await card.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await page.waitForTimeout(1500);
+  await rect("laptop.spot", card);
+  await save(page, "laptop-list");
+  const spot = await context.newPage();
+  await openWebcam(spot, "/spot/kilcrea?at=best");
+  await spot.evaluate(() => scrollTo(0, 0));
+  await save(spot, "laptop-spot");
   await context.close();
 }
 
-// ---- the webcam: a few seconds of its water, as a film that goes round
-if (ONLY.includes("webcam"))
-  for (const [name, options, scale] of [
-    ["webcam", { viewport: { width: 1120, height: 900 } }, 1.3],
-    ["webcam-sm", { viewport: PHONE, isMobile: true, hasTouch: true }, 2],
-  ]) {
-    const context = await fresh({
-      ...options,
-      deviceScaleFactor: scale,
-      colorScheme: "dark",
-    });
-    const page = await context.newPage();
-    const webcam = await openWebcam(
-      page,
-      "/spot/malahide-estuary",
-      name === "webcam",
+// ---- the tide going out of Malahide estuary and coming in, on the tide map
+if (ONLY.includes("tide")) {
+  // TIDE in landing/web/scenes.ts, which says the hour and the height over it.
+  const TIDE = { low: 0.5, high: 4 };
+  const HALF = 145;
+  const context = await fresh({
+    viewport: { width: 1088, height: 612 },
+    deviceScaleFactor: 2,
+    colorScheme: "dark",
+    reducedMotion: "reduce",
+  });
+  const page = await context.newPage();
+  await open(page, KILCREA);
+  await button(page, /^Map layer/).click();
+  await page.locator('[data-map-field="tide"]').click();
+  await page.evaluate(async () => {
+    // The map itself, which the component keeps in a ref.
+    const found = (fiber) => {
+      for (; fiber; fiber = fiber.return)
+        for (let hook = fiber.memoizedState; hook?.next; hook = hook.next)
+          if (
+            typeof hook.memoizedState?.current?.setPaintProperty === "function"
+          )
+            return hook.memoizedState.current;
+      return null;
+    };
+    let map = null;
+    for (
+      let el = document.querySelector(".maplibregl-map");
+      el && !map;
+      el = el.parentElement
+    )
+      map = found(
+        el[Object.keys(el).find((key) => key.startsWith("__reactFiber"))],
+      );
+    window.tideMap = map;
+    map.setMaxZoom(18);
+    map.jumpTo({ center: [-6.137, 53.4615], zoom: 13.1 });
+  });
+  await page.waitForTimeout(8000);
+  const frames = mkdtempSync(join(tmpdir(), "tide-"));
+  const named = (i) => join(frames, `${String(i).padStart(3, "0")}.png`);
+  for (let i = 0; i < HALF; i++) {
+    const { low, high } = TIDE;
+    const turn = Math.cos((Math.PI * i) / (HALF - 1));
+    const picture = await page.evaluate(
+      async (tide) => {
+        const { basinLevel, foilColours, foilRamp } =
+          await import("/force5/src/foilDepth.ts");
+        const index = (window.foilIndex ??= await (
+          await fetch("/foildepth/index.json")
+        ).json());
+        const map = window.tideMap;
+        const colours = foilColours(getComputedStyle(document.documentElement));
+        for (const area of index.areas)
+          if (map.getLayer(`foil-${area.id}`))
+            map.setPaintProperty(
+              `foil-${area.id}`,
+              "color-relief-color",
+              foilRamp(
+                area.level ? basinLevel(area.level, tide) : tide,
+                colours,
+                {
+                  dryCeiling: area.dryCeilingMetres,
+                  floor: index.floorMetres,
+                  deep: index.deepMetres,
+                },
+              ),
+            );
+        return new Promise((done) => {
+          map.once("render", () => done(map.getCanvas().toDataURL()));
+          map.triggerRepaint();
+        });
+      },
+      (high + low) / 2 + ((high - low) / 2) * turn,
     );
-    // The film shows the picture alone, without the card's own controls.
-    await page.addStyleTag({
-      content:
-        "[data-webcam] > :not([data-webcam-picture], dialog) { visibility: hidden }",
-    });
-    const clip = await webcam.boundingBox();
-    const frames = mkdtempSync(join(tmpdir(), "webcam-"));
-    // Three of the browser's own frames, so that none of the film's is the
-    // one before it again.
-    const STEP = 48;
-    const FPS = 1000 / STEP;
-    const [LONG, FADE] = [6, 1];
-    for (let i = 0; i < FPS * (LONG + FADE); i++) {
-      await page.clock.runFor(STEP);
-      await page.screenshot({
-        path: join(frames, `${String(i).padStart(4, "0")}.png`),
-        clip,
-      });
-    }
-    // Its last second fades into its first, so that it goes round unseen.
-    const film = join(OUT, `${name}.mp4`);
-    run("ffmpeg", [
-      "-y",
-      ...["-framerate", `1000/${STEP}`, "-i", join(frames, "%04d.png")],
-      "-filter_complex",
-      `[0]split[a][b];[a]trim=start=${FADE},setpts=PTS-STARTPTS[body];` +
-        `[b]trim=end=${FADE},setpts=PTS-STARTPTS[head];` +
-        `[body][head]xfade=duration=${FADE}:offset=${LONG - FADE},` +
-        "crop=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p",
-      ...["-c:v", "libx264", "-preset", "veryslow", "-crf", "29"],
-      ...["-movflags", "+faststart", "-an", film],
-    ]);
-    // Its first frame, shown until the film has loaded.
-    run("ffmpeg", ["-y", "-i", film, "-frames:v", "1", join(frames, "0.png")]);
-    run("cwebp", [
-      ...["-quiet", "-q", "78", join(frames, "0.png")],
-      ...["-o", join(OUT, `${name}.webp`)],
-    ]);
-    rmSync(frames, { recursive: true });
-    await context.close();
+    writeFileSync(named(i), Buffer.from(picture.split(",")[1], "base64"));
+    // The way in is the way out, backwards.
+    if (i && i < HALF - 1) copyFileSync(named(i), named(2 * (HALF - 1) - i));
   }
+  for (const [name, size] of [
+    ["tide", "1600:900"],
+    ["tide-sm", "1120:630"],
+  ])
+    run("ffmpeg", [
+      ...["-y", "-loglevel", "error", "-framerate", "24"],
+      ...["-i", join(frames, "%03d.png")],
+      ...["-vf", `scale=${size}:flags=lanczos,format=yuv420p`],
+      ...["-c:v", "libx264", "-preset", "slow", "-crf", "28"],
+      ...["-movflags", "+faststart", "-an", join(OUT, `${name}.mp4`)],
+    ]);
+  run("cwebp", [
+    ...["-quiet", "-q", "82", "-resize", "1600", "900", named(0)],
+    ...["-o", join(OUT, "tide.webp")],
+  ]);
+  rmSync(frames, { recursive: true });
+  await context.close();
+}
+
+// ---- Keel Beach from above, under the settings card's ride circle: the site's
+// own satellite picture of it
+if (ONLY.includes("keel")) {
+  const list = JSON.parse(
+    readFileSync(join(OUT, "../satellite/spots.json"), "utf8"),
+  );
+  const { high } = list.spots.find((spot) => spot.id === "keel");
+  const picture = await fetch(`${DATA}${list.base}${high}`);
+  if (!picture.ok) throw new Error(`${high}: ${picture.status}`);
+  writeFileSync(join(OUT, "keel.webp"), await picture.bytes());
+}
 
 // ---- the community's pages, with made-up riders on them
 if (ONLY.includes("community")) {
@@ -582,6 +505,11 @@ if (ONLY.includes("community")) {
       await page.mouse.wheel(0, -300);
       await page.waitForTimeout(500);
     }
+    // The map alone: its bars would be cut off by the tile's edges.
+    await page.addStyleTag({
+      content:
+        ".chart-tools, .narrow-foot { visibility: hidden !important } .narrow-foot * { visibility: hidden !important }",
+    });
     // Off the map: over a spot, the pointer would slide its list out.
     await page.mouse.move(20, 640);
     await page.waitForTimeout(6000);
@@ -659,6 +587,25 @@ if (ONLY.includes("community")) {
         viewport: { width, height: 1400 },
       });
       await open(page, path);
+      // The made-up riders' photos, where the site has a letter for each.
+      const names = await page
+        .locator("ol li a")
+        .evaluateAll((links) => links.map((a) => a.textContent.split(" ")[0]));
+      await page.evaluate(
+        (faces) => {
+          for (const [name, src] of faces)
+            for (const li of document.querySelectorAll("ol li")) {
+              if (!li.querySelector("a")?.textContent.startsWith(name))
+                continue;
+              const face = li.querySelector('span[aria-hidden="true"]');
+              const photo = Object.assign(new Image(), { src });
+              photo.style.cssText = "width:100%;height:100%;border-radius:50%";
+              face.replaceChildren(photo);
+            }
+        },
+        names.map((name) => [name, faceOf(name)]),
+      );
+      await page.waitForTimeout(200);
       await save(page, as, {
         shot: { clip: await between(page, from, to) },
       });

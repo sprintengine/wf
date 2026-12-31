@@ -129,6 +129,7 @@ import {
   daySun,
   dayNames,
   dublinDate,
+  bestHour,
   nextGoodWindow,
   dublinHour,
   dublinMidnight,
@@ -530,8 +531,9 @@ export function SpotReport({
   /**
    * The hour the week opens at (`?at=`), as if the rider had put the pointer
    * on it; null, or an hour the week does not hold, opens it on now.
+   * "best" is today's best hour (spot.ts bestHour).
    */
-  at?: number | null;
+  at?: number | "best" | null;
   /** The models the rider blends (Settings): the Wind blend band's lines. */
   blendModels?: readonly string[];
   /**
@@ -623,7 +625,8 @@ export function SpotReport({
   // row it falls in, focused as a pointer resting on it would focus it. One
   // after dark, hidden, opens on the next first light.
   const [opening] = useState(() => {
-    const row = at === null ? null : rowIndexAt(rows, at);
+    const time = at === "best" ? bestHour(rows, now, tideAt) : at;
+    const row = time === null ? null : rowIndexAt(rows, time);
     if (row === null || !dark) return row;
     const lit = dark.findIndex((night, i) => i >= row && !night);
     return lit < 0 ? null : lit;

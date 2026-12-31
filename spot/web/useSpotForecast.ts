@@ -5,7 +5,7 @@
  * ECMWF past the end of its run, `from`), and the waves, weather, tides, sea temperature
  * and runs behind it. An agent and this page read the same numbers.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   DEFAULT_STARS_FROM,
   starsFromAt,
@@ -151,28 +151,36 @@ export function useSpotForecast(
 ): SpotState {
   const [state, setState] = useState<SpotState>({ kind: "loading" });
   const { model, then } = from;
+  const latest = useRef<SpotState>(state);
   useEffect(() => {
     let current = true;
     const show = (next: SpotState) => {
-      if (current) setState(next);
+      if (!current) return;
+      latest.current = next;
+      setState(next);
+    };
+    /** Whether the page has this place's forecast on it already. */
+    const drawn = () => {
+      const was = latest.current;
+      return (
+        was.kind === "ready" && was.spot.id === id && hasWind(was.forecast)
+      );
     };
     /** Only over a page that has no forecast yet. */
     const showMeanwhile = (next: SpotState) => {
-      if (current)
-        setState((was) =>
-          was.kind === "ready" && was.spot.id === id && hasWind(was.forecast)
-            ? was
-            : next,
-        );
+      if (!drawn()) show(next);
     };
     showMeanwhile({ kind: "loading" });
 
     const readPlace = async (spot: RidingSpot) => {
       const key = savedKey(spot.id, { model, then });
-      const saved = await readSaved(key, Date.now());
+      // Another model picked on a page already drawn: its files are at hand, and
+      // the graph eases to it, which reading behind a saved one would jolt.
+      const redraw = drawn();
+      const saved = redraw ? null : await readSaved(key, Date.now());
       if (saved) show({ kind: "ready", spot, forecast: saved.forecast });
       let whole: Promise<SpotForecast>;
-      if (saved) whole = readSpot(spot, { model, then });
+      if (saved || redraw) whole = readSpot(spot, { model, then });
       else {
         // The small pointers all at once; the waves' and the weather's large
         // files after the wind's, so that they do not share a slow line.

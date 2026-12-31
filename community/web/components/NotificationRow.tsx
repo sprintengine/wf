@@ -16,6 +16,7 @@ import type { PagedState } from "../hooks";
 import { paths, routed } from "../router";
 import { keepRanges } from "../thread";
 import { ago } from "./ThreadRow";
+import { faceOf } from "../../../site/shared/face";
 
 export const notificationRowStyles = tv({
   slots: {
@@ -181,6 +182,7 @@ export function NotificationRow({
           <Avatar
             key={member.id}
             name={member.displayName}
+            face={faceOf(member)}
             src={member.avatarUrl}
             size="sm"
             className={styles.face()}

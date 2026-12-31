@@ -1,7 +1,7 @@
 /* Avatar — ui/Avatar.tsx (avatarStyles), rendered in CSS. Consumes --sem-* only.
  *
- * A face for a name: the member's photo, or a monogram of up to two letters
- * in Inter on the well's grey. No ring. Decoration: the name is always written
+ * A face for a name: the member's photo, or one of fifty pictures
+ * (ui/avatars). No ring. Decoration: the name is always written
  * beside it. */
 
 /* size="md" (the default). */
@@ -15,28 +15,21 @@
   height: var(--sem-size-control-md);
   border-radius: var(--sem-radius-full);
   background: var(--sem-color-well);
-  color: var(--sem-color-ink-2);
-  font-family: var(--sem-font-family-body);
-  font-size: var(--sem-font-size-body);
-  line-height: 1;
-  font-weight: var(--sem-font-weight-semibold);
 }
 
 /* size="sm": a row in a list, a notification. */
 .wf-avatar--sm {
   width: var(--sem-size-control-sm);
   height: var(--sem-size-control-sm);
-  font-size: var(--sem-font-size-caption);
 }
 
 /* size="lg": a profile's head (72px). */
 .wf-avatar--lg {
   width: calc(var(--sem-space-step) * 18);
   height: calc(var(--sem-space-step) * 18);
-  font-size: var(--sem-font-size-title);
 }
 
-/* The photo fills the circle, cropped to it. */
+/* The photo or the picture fills the circle, cropped to it. */
 .wf-avatar__image {
   display: block;
   width: 100%;

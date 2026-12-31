@@ -25,7 +25,8 @@ Dublin never opens Great Britain's archive, though Britain's box holds Dublin.
 `--spots DIR` (spots.py's --out: a picture of each riding place at each
 tide, cut from the published imagery) goes the same way, and its list is the
 site's public/satellite/spots.json with the set's `base`, read by the spot
-page; the set replaces the one before it whole.
+page; the set replaces the one before it whole. With `--area great-britain`
+it is Britain's (spot_looks.py's --out), and its list is spots-gb.json.
 
 `--offline DIR` versions a small imagery set (tiles.py imagery --bbox) into
 public-data/satellite/v…/ with its own index, committed, so the dev server
@@ -354,8 +355,9 @@ def main():
         print(f"{base}: {len(index['spots'])} places' pictures + spots.json, {total / 1e6:.1f} MB")
         if s3:
             print(f"bucket: {upload(s3, bucket, base, index, files, 'spots.json', 'image/webp')}")
-        write_site_spots(os.path.join(a.repo, "public", "satellite", "spots.json"), index, base)
-        print(f"repo: public/satellite/spots.json → {base}")
+        listed = "spots.json" if a.area == "ireland" else "spots-gb.json"
+        write_site_spots(os.path.join(a.repo, "public", "satellite", listed), index, base)
+        print(f"repo: public/satellite/{listed} → {base}")
 
     if a.offline:
         index, files = imagery_set(a.offline)

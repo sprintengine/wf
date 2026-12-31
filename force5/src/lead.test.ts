@@ -101,6 +101,12 @@ describe("Force 5 and HARMONIE", () => {
       "Our version: HARMONIE for the first 2½ days, then ECMWF.",
     );
     expect(choiceNote(HARMONIE_ALONE)).toContain("stops after 2½ days");
+    // At a British place, what it is there.
+    expect(choiceNote(DEFAULT_MODEL, true)).toBe(
+      "Our version: the Met Office’s UKV for the first 2 days, then ECMWF.",
+    );
+    expect(choiceNote(HARMONIE_ALONE, true)).toContain("Ireland only");
+    expect(choiceNote("gfs", true)).toBe(choiceNote("gfs"));
   });
 
   it("hands HARMONIE on its own over to nothing", () => {

@@ -137,10 +137,14 @@ export const choiceName = (choice: string): string =>
       ? modelName(DEFAULT_MODEL)
       : modelName(choice);
 
-/** The line under a choice: what it is made of, and how far it reaches. */
-export const choiceNote = (choice: string): string => {
+/** The line under a choice: what it is made of, and how far it reaches; at a British place, there. */
+export const choiceNote = (choice: string, british = false): string => {
   const detail = MODEL_CATALOG.find((entry) => entry.id === choice)?.detail;
   const then = modelName(FALLBACK_MODEL);
+  if (british && choice === DEFAULT_MODEL)
+    return `Our version: the Met Office’s ${modelName(BRITISH_MODEL)} for the first 2 days, then ${then}.`;
+  if (british && choice === HARMONIE_ALONE)
+    return "Met Éireann’s forecast. It covers Ireland only.";
   switch (choice) {
     case DEFAULT_MODEL:
       return `Our version: ${modelName(DEFAULT_MODEL)} for the first 2½ days, then ${then}.`;

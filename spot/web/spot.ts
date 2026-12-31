@@ -163,6 +163,18 @@ export function dayNames(date: string, now: number): DayNames {
   };
 }
 
+/**
+ * A day ahead by its short name, "Wed", with its date from a week on, when
+ * the same name is on an earlier day's tab too: "Wed 13 Jan".
+ */
+export function dayAhead(date: string, now: number): string {
+  const { short, date: day } = dayNames(date, now);
+  const week = dublinDate(
+    dublinMidnight(dublinDate(now)) + (7 * 24 + 12) * HOUR,
+  );
+  return date >= week ? `${short} ${day}` : short;
+}
+
 // ---- compass ----------------------------------------------------------------
 
 // The winds a shore wants are force5's, which the forecast server reads too.

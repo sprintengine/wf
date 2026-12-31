@@ -96,6 +96,8 @@ export function RatingTip({
   const timer = useRef(0);
   /** How the last press came: a mouse click pins the card, a tap toggles it. */
   const pointer = useRef("");
+  /** Whether the keys' focus opened it, and so closes it as it leaves. */
+  const keyed = useRef(false);
   const [state, setState] = useState<"shut" | "waiting" | "open">("shut");
   const open = state === "open";
   const [place, setPlace] = useState<Place | null>(null);
@@ -146,8 +148,8 @@ export function RatingTip({
     setPlace({ left, top, width });
   }, [open]);
 
-  // While open, or about to: a scroll anywhere moves the stars out from under
-  // the card, so close it; so does Escape, and a tap outside both.
+  // While open, or about to: a scroll of what holds the stars moves them out
+  // from under the card, so close it; so does Escape, and a tap outside both.
   useEffect(() => {
     if (state === "shut") return;
     const onKey = (event: KeyboardEvent) => {
@@ -159,11 +161,18 @@ export function RatingTip({
         return;
       hide();
     };
-    window.addEventListener("scroll", hide, { capture: true, passive: true });
+    // The strip of days scrolling to the chosen one moves no stars.
+    const onScroll = (event: Event) => {
+      if ((event.target as Node).contains(trigger.current)) hide();
+    };
+    window.addEventListener("scroll", onScroll, {
+      capture: true,
+      passive: true,
+    });
     window.addEventListener("keydown", onKey);
     document.addEventListener("pointerdown", onDown);
     return () => {
-      window.removeEventListener("scroll", hide, { capture: true });
+      window.removeEventListener("scroll", onScroll, { capture: true });
       window.removeEventListener("keydown", onKey);
       document.removeEventListener("pointerdown", onDown);
     };
@@ -198,9 +207,14 @@ export function RatingTip({
         // Keyboard focus opens it; the focus a tap gives does not, or the
         // tap's own click would close it again at once.
         onFocus={(event) => {
-          if (event.currentTarget.matches(":focus-visible")) show();
+          keyed.current = event.currentTarget.matches(":focus-visible");
+          if (keyed.current) show();
         }}
-        onBlur={hideSoon}
+        // A press gives up its focus at once (ui/useClickLeavesNoRing.ts), and
+        // the card that it opened stays.
+        onBlur={() => {
+          if (keyed.current) hideSoon();
+        }}
         onClick={() => {
           if (pointer.current === "mouse") show();
           else if (open) hide();

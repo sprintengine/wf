@@ -6,11 +6,12 @@ import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { serve } from "@hono/node-server";
 import { dirSource, httpSource } from "../../../mcp/api/source.js";
+import { createVideoFiles } from "../../../videos/api/files.js";
 import { connectNode } from "./db-node.js";
 import { loadConfig } from "./env.js";
 import { createServer } from "./server.js";
 import { createStorage } from "./storage.js";
-import { dirFiles } from "./storage-node.js";
+import { dirFiles, dirParts } from "./storage-node.js";
 
 const config = loadConfig();
 if (config.production)
@@ -19,12 +20,11 @@ if (config.production)
 const file = process.env.MARKET_DB_FILE ?? ".cache/site.db";
 if (file !== ":memory:") mkdirSync(dirname(file), { recursive: true });
 
+const uploads = process.env.MARKET_UPLOAD_DIR ?? ".cache/market-uploads";
 const { app, evaluate } = await createServer(config, {
   db: connectNode(file),
-  storage: createStorage(
-    dirFiles(process.env.MARKET_UPLOAD_DIR ?? ".cache/market-uploads"),
-    config,
-  ),
+  storage: createStorage(dirFiles(uploads), config),
+  videos: createVideoFiles(dirParts(uploads), config),
   forecast: config.forecastBaseUrl
     ? httpSource(config.forecastBaseUrl)
     : dirSource("public"),

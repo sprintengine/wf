@@ -25,6 +25,8 @@ import {
 } from "../../../site/api/identity.js";
 import { setStaff, sqliteUsersRepo } from "../../../site/api/repo-sqlite.js";
 import { sqliteRidersRepo } from "../../../site/api/riders-sqlite.js";
+import type { VideoFiles } from "../../../videos/api/files.js";
+import { sqliteVideosRepo } from "../../../videos/api/repo.js";
 import { createApp } from "./app.js";
 import { clerkVerifier, devVerifier } from "./auth.js";
 import { migrate, type Db } from "./db.js";
@@ -38,12 +40,13 @@ export async function createServer(
   parts: {
     db: Db;
     storage: Storage;
+    videos: VideoFiles;
     forecast?: ForecastSource;
     /** What sends the site's emails, where there is something to. */
     send?: Mailer;
   },
 ) {
-  const { db, storage, forecast, send } = parts;
+  const { db, storage, videos, forecast, send } = parts;
   const { auth, companion, features } = config;
 
   const ran = await migrate(db, SCHEMA);
@@ -85,6 +88,15 @@ export async function createServer(
     lostFound: { repo: sqliteLostFoundRepo(db) },
     events: { repo: sqliteEventsRepo(db) },
     sessions: { repo: sqliteSessionsRepo(db) },
+    videos: {
+      repo: sqliteVideosRepo(db),
+      files: videos,
+      forecast,
+      mail:
+        send && config.mail?.replyTo
+          ? { siteUrl: config.mail.siteUrl, to: config.mail.replyTo, send }
+          : undefined,
+    },
     clerkMail:
       config.mail && send
         ? { ...config.mail, community: features.community, send }

@@ -40,7 +40,8 @@ wrist, and Gust's answers.
   takes down, deleted words that must be read nowhere again, forged sign-ins, a linked watch, alerts.
 - `mentions.spec.ts`: what an @ in a comment links to, for each reader, and what
   it says once the thing is deleted or its owner has left.
-- `journeys.spec.ts`: the main journeys in real browsers.
+- `journeys.spec.ts`: the main journeys in real browsers, a video sent from a
+  phone among them.
 
 After every test that passes, `soundness` in `fixtures.ts` looks the world over:
 the database agrees with itself, every picture it names is in the store and no

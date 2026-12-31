@@ -10,6 +10,7 @@ import { EVENTS_SCHEMA } from "../../../events/api/schema.js";
 import { LOST_FOUND_SCHEMA } from "../../../lostfound/api/schema.js";
 import { SESSIONS_SCHEMA } from "../../../sessions/api/schema.js";
 import { SITE_SCHEMA } from "../../../site/api/schema.js";
+import { VIDEOS_SCHEMA } from "../../../videos/api/schema.js";
 import type { Migration } from "./db.js";
 import { MARKET_SCHEMA } from "./market-schema.js";
 
@@ -22,5 +23,6 @@ export const SCHEMA: readonly Migration[] = [
   ...LOST_FOUND_SCHEMA,
   ...EVENTS_SCHEMA,
   ...SESSIONS_SCHEMA,
+  ...VIDEOS_SCHEMA,
   ...COMMENTS_SCHEMA,
 ];

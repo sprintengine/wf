@@ -169,6 +169,40 @@ try {
       assert.equal(got.headers.get("content-type"), "image/png");
       assert.equal((await got.arrayBuffer()).byteLength, bytes.length);
 
+      // A video, in the parts the bucket puts together. Sent twice, as a phone
+      // does whose first answer was lost.
+      const video = new Uint8Array(5 * 1024 ** 2 + 100).fill(9);
+      const room = await call(200, "POST", "/videos/uploads", "aoife", {
+        contentType: "video/mp4",
+        bytes: video.length,
+      });
+      const tags = [];
+      for (const n of [1, 2]) {
+        const part = await fetch(`${room.url}&part=${n}`, {
+          method: "PUT",
+          body: video.slice((n - 1) * 5 * 1024 ** 2, n * 5 * 1024 ** 2),
+        });
+        assert.equal(part.status, 200);
+        tags.push((await part.json()).tag);
+      }
+      for (let i = 0; i < 2; i++)
+        await call(204, "POST", "/videos", "aoife", {
+          spotId: "dollymount",
+          token: room.token,
+          tags,
+          filmedAt: new Date().toISOString(),
+          timeFrom: "rider",
+          lat: 53.37,
+          lon: -6.16,
+          placeFrom: "spot",
+          felt: { windKn: 20, gustKn: 30, note: null },
+          file: Object.fromEntries(
+            "takenAt offsetMinutes takenFrom lat lon accuracyM facingDeg facingFrom seconds width height rotation fps captureFps focal35mm"
+              .split(" ")
+              .map((name) => [name, null]),
+          ),
+        });
+
       // The community: a thread, a reply, the bell, and search.
       const made = await call(
         201,

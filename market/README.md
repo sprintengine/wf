@@ -197,6 +197,14 @@ somebody gives is sent only to the one person they agreed to share it with, and
 a report is deleted, with the answers to it, when it is taken down or after 180
 days.
 
+Whatever is switched on, it takes the videos riders send of a spot under
+`/api/videos` ([`videos/api/router.ts`](../videos/api/router.ts) lists the
+routes), in a table of its own (`videos`). They go up in parts, under
+`videos/`, and are emailed to `CONTACT_EMAIL` as links that work for 30 days.
+Nobody else can see one. Each is kept with when and where it was filmed, what
+the file says of itself, the wind as the rider felt it and the forecast for
+that hour as it stood.
+
 With `FEATURE_EVENTS=1` it serves the events on the map under `/api/events`
 ([`events/api/router.ts`](../events/api/router.ts) lists the routes), in tables
 of its own (`events`, `event_going`, `event_flags`). The maps show them in a site built with

@@ -82,7 +82,7 @@ The photos were taken with the sun up. With a low sun (`lowSun`, `LOW_SUN` in
 `sea.ts`) the sky deepens and glows along the horizon, warmest under the sun, the
 picture is a little darker, and the shore loses its sunlit faces and hard shadows,
 as it does under cloud. After sunset it fades, and by night it is all but black, as a
-real webcam there is.
+real webcam there is. A "Night" label says so, from sunset to sunrise.
 
 ## On the landing page
 

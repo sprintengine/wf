@@ -3,7 +3,7 @@
  * arrow and what the picture is. The engine is fetched and started once the
  * picture is in sight, so the forecast comes first.
  */
-import { Pause, Play, Waves } from "lucide-react";
+import { Moon, Pause, Play, Waves } from "lucide-react";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { Force5, Pressable, Skeleton, Tag } from "../../../ui";
 import { tv } from "../../../ui/tv";
@@ -104,11 +104,14 @@ export function WebcamPicture({
   webcam,
   conditions,
   wind,
+  night,
   onFail,
 }: {
   webcam: Webcam;
   conditions: Conditions;
   wind: WebcamWind;
+  /** The hour is after sunset, when the picture is nearly black: the label says why. */
+  night: boolean;
   /** This browser cannot draw it. */
   onFail: () => void;
 }) {
@@ -240,9 +243,21 @@ export function WebcamPicture({
         </Pressable>
       )}
       <div className={s.foot()}>
-        <Tag tone="glass" className={s.label()} data-webcam-label>
-          <Force5 short />
-        </Tag>
+        <div className={s.part()}>
+          <Tag tone="glass" className={s.label()} data-webcam-label>
+            <Force5 short />
+          </Tag>
+          {night && (
+            <Tag
+              tone="glass"
+              className={s.label({ className: "gap-1" })}
+              data-webcam-night
+            >
+              <Moon size={16} aria-hidden="true" />
+              Night
+            </Tag>
+          )}
+        </div>
         <Tag tone="glass" className={s.said()}>
           {webcam.sill === null && beach !== null && (
             <>

@@ -1001,6 +1001,26 @@ const RIDERS: Screen[] = [
   },
   {
     section: "riders",
+    id: "spot-social",
+    title: "A spot's events, activities and comments",
+    as: AOIFE,
+    async visit({ page, snap }) {
+      await page.goto("/spot/dollymount");
+      const next = page.locator("[data-next-event]");
+      await expect(next).toBeVisible(SLOW);
+      await snap("next-event");
+      await page.getByRole("tab", { name: "Social" }).click();
+      await expect(page.locator("[data-event]").first()).toBeVisible(SLOW);
+      await expect(page.locator("[data-ride]").first()).toBeVisible(SLOW);
+      await snap("tab", { full: true });
+      // None of its own, and some near it.
+      await page.goto("/spot/sandymount#social");
+      await expect(page.locator("[data-event]").first()).toBeVisible(SLOW);
+      await snap("nearby", { full: true });
+    },
+  },
+  {
+    section: "riders",
     id: "comments",
     title: "Comments on a spot",
     as: AOIFE,

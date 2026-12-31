@@ -161,6 +161,7 @@ test("an event is added from its spot's page, on the day it shows", async ({
   await aoife.clock.setFixedTime(SAMPLE_CLOCK);
   await aoife.goto("/spot/brandon");
   await aoife.locator("[data-day-card]").nth(2).click();
+  await aoife.getByRole("tab", { name: "Social" }).click();
   await aoife.getByRole("button", { name: "Add an event" }).click();
   const form = aoife.getByRole("dialog", { name: "Add an event" });
   await expect(form.getByLabel("Spot")).toHaveValue("brandon");
@@ -173,9 +174,16 @@ test("an event is added from its spot's page, on the day it shows", async ({
   await expect(event(aoife)).toContainText(title);
   await expect(event(aoife)).toContainText("Tue 15 September, 12:00 to 14:00");
 
-  // Signed out, the row is there and the form waits for a sign-in.
+  // Signed out, it is said beside the forecast and listed on the Social tab,
+  // where the form waits for a sign-in.
   await page.clock.setFixedTime(SAMPLE_CLOCK);
   await page.goto("/spot/brandon");
+  await expect(page.locator("[data-next-event]")).toContainText(title);
+  await page.getByRole("tab", { name: "Social" }).click();
+  const row = page.locator("[data-social] [data-event]");
+  await expect(row.filter({ hasText: title })).toContainText(
+    /Tue 15 Sept, 12:00.*kn/,
+  );
   await page.getByRole("button", { name: "Add an event" }).click();
   await expect(page.getByRole("dialog", { name: "Add an event" })).toHaveCount(
     0,

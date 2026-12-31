@@ -293,18 +293,18 @@ for (const { width, height } of [
     await expect(items.filter({ visible: true })).toHaveCount(2);
     await expect(more).toHaveText("Show 2 more");
     await expect(more).toHaveAttribute("aria-expanded", "false");
-    // They sit under the wind and the waves and their key, before the
-    // comments: the forecast is what the page opens on. Their edges line up.
+    // They sit under the wind and the waves and their key, before
+    // what a rider can add: the forecast is what the page opens on. Their edges line up.
     const group = page.locator("[data-notices]");
     const week = page.locator('section[aria-labelledby="the-week"]');
     const weekBox = (await week.boundingBox())!;
     const groupBox = (await group.boundingBox())!;
     expect(groupBox.y).toBeGreaterThanOrEqual(weekBox.y + weekBox.height);
-    const comments = page.locator("[data-comments]");
-    const commentsBox = (await comments.boundingBox())!;
-    expect(groupBox.y + groupBox.height).toBeLessThanOrEqual(commentsBox.y);
-    expect(commentsBox.x).toBeCloseTo(groupBox.x, 0);
-    expect(commentsBox.width).toBeCloseTo(groupBox.width, 0);
+    const foot = page.locator("[data-foot]");
+    const footBox = (await foot.boundingBox())!;
+    expect(groupBox.y + groupBox.height).toBeLessThanOrEqual(footBox.y);
+    expect(footBox.x).toBeCloseTo(groupBox.x, 0);
+    expect(footBox.width).toBeCloseTo(groupBox.width, 0);
     // Scrolled to, the two and the way to the rest fit the width, whole.
     await group.scrollIntoViewIfNeeded();
     for (const item of [

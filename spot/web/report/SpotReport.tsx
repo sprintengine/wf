@@ -217,6 +217,9 @@ const styles = tv({
   slots: {
     main: "flex flex-col pb-12",
     title: "flex items-center justify-between gap-4 pt-2 pb-2",
+    // Beside the name, or a row of their own under it where there is no room.
+    tabs: "mr-auto min-w-0",
+    tabsUnder: "pb-1",
     // The way back and the name: the arrow's glyph on the page's left edge,
     // its round target reaching out past it.
     lead: "flex min-w-0 items-center gap-1",
@@ -522,7 +525,9 @@ export function SpotReport({
   actions,
   alerts,
   notices,
-  comments,
+  tabs,
+  social,
+  foot,
   failed,
   pending = false,
 }: {
@@ -574,8 +579,15 @@ export function SpotReport({
   alerts?: React.ReactNode;
   /** The other warnings and notices, under the wind and the waves. */
   notices?: React.ReactNode;
-  /** What riders have lost, found and said at the spot, last on the page. */
-  comments?: (day: string | null) => React.ReactNode;
+  /** The page's tabs, beside its name. */
+  tabs?: React.ReactNode;
+  /**
+   * What stands in place of the report on the page's other tab, given the
+   * day as `actions` is. The report keeps its day and its hour meanwhile.
+   */
+  social?: ((day: string | null) => React.ReactNode) | null;
+  /** What a rider can add here, last on the page. */
+  foot?: React.ReactNode;
   /** What stands in place of the report where no wind came to show. */
   failed?: React.ReactNode;
   /**
@@ -659,6 +671,8 @@ export function SpotReport({
   const [history, setHistory] = useState(false);
   const [view, setViewNow] = useState<SpotView>(() => loadPrefs().spotView);
   const wide = useWide();
+  // Room for the page's tabs beside its name (the theme's `rail`).
+  const beside = useWide("56.25rem");
   const [tidePicked, setTide] = useState<PictureTide | null>(null);
   const [dayAt, setDayAt] = useState(() => {
     if (opening === null) return 0;
@@ -1117,17 +1131,29 @@ export function SpotReport({
           </div>
           {point && <PointLine point={point} />}
         </div>
+        {tabs && beside && <div className={s.tabs()}>{tabs}</div>}
         <div className={s.acts()}>{actions?.(dayShown)}</div>
       </section>
-      {alerts && <div className={s.alerts()}>{alerts}</div>}
+      {tabs && !beside && <div className={s.tabsUnder()}>{tabs}</div>}
     </>
   );
+  const taking = alerts && <div className={s.alerts()}>{alerts}</div>;
+  if (social)
+    return (
+      <UnitsContext.Provider value={units}>
+        <main className={s.main()}>
+          {head}
+          {social(dayShown)}
+        </main>
+      </UnitsContext.Provider>
+    );
   if (failed)
     return (
       <main className={s.main()}>
         {head}
+        {taking}
         {failed}
-        {comments?.(dayShown)}
+        {foot}
       </main>
     );
 
@@ -1136,6 +1162,7 @@ export function SpotReport({
       <WaveUnitsContext.Provider value={waveUnits}>
         <main className={s.main()}>
           {head}
+          {taking}
           <section className="pt-2" aria-labelledby="the-week">
             <h2 className="sr-only" id="the-week">
               The days ahead
@@ -1362,7 +1389,7 @@ export function SpotReport({
               </p>
             )
           )}
-          {comments?.(dayShown)}
+          {foot}
         </main>
       </WaveUnitsContext.Provider>
     </UnitsContext.Provider>
@@ -1756,9 +1783,12 @@ const waveShortName = (id: string, wide: boolean) => {
   return wide ? name : name.replace(/^(MI|Copernicus) /, "");
 };
 
-/** Whether the page is laid out for a desktop (the theme's `wide`), kept current. */
-function useWide() {
-  const query = "(min-width: 45rem)";
+/**
+ * Whether the page is laid out for a desktop (the theme's `wide`, or another
+ * of its widths), kept current.
+ */
+function useWide(from = "45rem") {
+  const query = `(min-width: ${from})`;
   const [wide, setWide] = useState(() =>
     typeof matchMedia === "undefined" ? true : matchMedia(query).matches,
   );
@@ -1769,7 +1799,7 @@ function useWide() {
     changed();
     list.addEventListener("change", changed);
     return () => list.removeEventListener("change", changed);
-  }, []);
+  }, [query]);
   return wide;
 }
 

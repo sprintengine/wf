@@ -26,7 +26,7 @@ async function make(
 }
 
 async function open(page: Page, spot: string) {
-  await page.goto(`/spot/${spot}`);
+  await page.goto(`/spot/${spot}#comments`);
   const button = comments(page).getByRole("button", {
     name: "Sign in to comment",
   });

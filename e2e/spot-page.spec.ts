@@ -1813,6 +1813,41 @@ test.describe("on the graph", () => {
       hasTouch: true,
     });
 
+    test("a tap on a row's stars says what took one off, and chooses the hour", async ({
+      page,
+    }) => {
+      await withTides(page);
+      await page.goto("/spot/brandon");
+      await expect(heading(page)).toBeVisible({ timeout: 30000 });
+      await page.locator("[data-day-card]").nth(1).tap();
+      await page.getByRole("group", { name: "View" }).getByText("Table").tap();
+      const lost = page.locator(
+        "[data-hour-table] [data-stars] button[aria-expanded]",
+      );
+      await lost.first().scrollIntoViewIfNeeded();
+      await lost.first().tap();
+      const tip = page.locator("[data-rating-tip]");
+      await expect(tip).toHaveCount(1);
+      // It stays until it is let go of.
+      await page.waitForTimeout(400);
+      await expect(tip).toHaveCount(1);
+      await expect(
+        page.locator("tr[data-chosen]").locator("[aria-expanded=true]"),
+      ).toHaveCount(1);
+      await lost.first().tap();
+      await expect(tip).toHaveCount(0);
+      // Nor does the strip of days, scrolling to another day's hour, close it.
+      const later = page
+        .locator("[data-hour-table] tbody")
+        .last()
+        .locator("[data-stars] button[aria-expanded]")
+        .first();
+      await later.scrollIntoViewIfNeeded();
+      await later.tap();
+      await page.waitForTimeout(700);
+      await expect(tip).toHaveCount(1);
+    });
+
     test("are in one sheet, opened from the Wind heading", async ({ page }) => {
       await withTides(page);
       await page.goto("/spot/brandon");

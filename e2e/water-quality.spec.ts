@@ -112,14 +112,12 @@ test("a spot page lists its bathing water notice, which stands in for the stars"
     row(page, "2026-09-13T16:00:00Z").locator("[data-hour-water]"),
   ).toHaveCount(0);
 
-  // The hour's card says what took its stars away.
+  // The mark names the notice, and says nothing of the stars.
   const cell = row(page, monday(11)).locator("[data-hour-water] button");
   await cell.scrollIntoViewIfNeeded();
   await cell.hover();
-  await expect(
-    page.getByRole("tooltip").filter({ hasText: "Water quality notice." }),
-  ).toContainText(
-    "Bathing is prohibited at Portmarnock, Velvet Strand Beach: there are no stars while this notice lasts.",
+  await expect(page.getByRole("tooltip")).toHaveText(
+    "Bathing is prohibited at Portmarnock, Velvet Strand Beach",
   );
 });
 

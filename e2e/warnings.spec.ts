@@ -194,7 +194,7 @@ test("a spot page lists its warnings, and orange and red stand in for the stars"
       row(page, tomorrow(hour)).locator("[data-hour-warning]"),
     ).toHaveCount(0);
 
-  // The hour's card says what took its stars away.
+  // The mark names the warning.
   const orangeCell = row(page, tomorrow(13)).locator(
     "[data-hour-warning] button",
   );
@@ -202,10 +202,10 @@ test("a spot page lists its warnings, and orange and red stand in for the stars"
   await orangeCell.hover();
   const tip = page
     .getByRole("tooltip")
-    .filter({ hasText: "Met Éireann warning." });
-  await expect(tip).toContainText(
-    "Orange wind warning: there are no stars while this warning lasts.",
-  );
+    .filter({ hasText: "Orange wind warning" });
+  // The warning alone: nothing of the stars.
+  await expect(tip).toHaveCount(1);
+  await expect(tip).not.toContainText(/star/);
   await shot(page, "spot-page-orange-hour");
   await page.keyboard.press("Escape");
 

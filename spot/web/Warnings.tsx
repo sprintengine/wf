@@ -2,13 +2,13 @@
  * Met Éireann's warnings on a spot's page: every one in force or still to
  * come at the place, each in the kit's notice card (ui/Notice.tsx): the
  * level's colour, a plain title that says the level in words ("Orange wind
- * warning for Kerry"), its validity, "now" while it is in force, and what it
- * does to the stars, with Met Éireann's kind, areas and words under the
- * chevron, under the wind and the waves (./Notices.tsx). A stormy day can
+ * warning for Kerry"), its validity, and whether it
+ * takes the stars, with Met Éireann's kind, areas and words, and the credit
+ * its licence asks for, under the chevron, under the wind and the waves (./Notices.tsx). A stormy day can
  * bring four or five, so each is kept to a line. Where an orange or red one
  * takes an hour's stars, the hour shows its mark instead (force5/src/warnings.ts
  * has the rule, the MCP's `spotForecast` the warnings). Nothing here is shown
- * when the warnings could not be checked: the footer's link to met.ie stays.
+ * when the warnings could not be checked.
  */
 import {
   LEVEL_LABEL,
@@ -26,6 +26,8 @@ export const noticeListStyles = tv({
     effect: "font-medium text-ink",
     line: "m-0",
     more: "grid gap-1",
+    // Whose words they are, last under the chevron.
+    source: "m-0 text-ink-muted",
   },
 });
 
@@ -128,12 +130,6 @@ export function WarningNotices({
             <Notice
               level={item.level}
               compact
-              aside={
-                <>
-                  Met Éireann, CC BY 4.0,{" "}
-                  <Link href={MET_WARNINGS_PAGE}>met.ie</Link>
-                </>
-              }
               title={
                 <>
                   {/* On a phone the kind and its level, the coast it names
@@ -165,6 +161,10 @@ export function WarningNotices({
                         {line}
                       </p>
                     ))}
+                  <p className={s.source()}>
+                    Issued by Met Éireann (CC BY 4.0),{" "}
+                    <Link href={MET_WARNINGS_PAGE}>met.ie</Link>
+                  </p>
                 </div>
               }
             >

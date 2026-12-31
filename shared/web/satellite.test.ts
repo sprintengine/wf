@@ -5,7 +5,6 @@ import {
   loadSpotPictures,
   metresPerPixel,
   parseSpotPictures,
-  pictureCredit,
   resetSpotPictures,
   spotPicture,
   worldPixel,
@@ -135,12 +134,6 @@ describe("the picture's geometry", () => {
     );
     const moved = inFrame({ ...picture, at: { x: 0.6, y: 0.5 } }, 358, 239);
     expect(moved.x - 179).toBeCloseTo(0.1 * 1200 * (239 / 600));
-  });
-
-  it("credits the imagery under the picture in its own clause", () => {
-    expect(pictureCredit(pictures.attribution)).toBe(
-      "Contains modified Copernicus Sentinel data 2017–2026, composited for wingfoil.ie",
-    );
   });
 });
 

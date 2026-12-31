@@ -121,11 +121,6 @@ test("a spot page lists its bathing water notice, which stands in for the stars"
   ).toContainText(
     "Bathing is prohibited at Portmarnock, Velvet Strand Beach: there are no stars while this notice lasts.",
   );
-
-  await page.locator('[data-disclosure="sources"] summary').click();
-  await expect(page.locator('[data-disclosure="sources"]')).toContainText(
-    "Water quality: EPA",
-  );
 });
 
 test("with the notice in force, the Wind card and the week say why there are no stars", async ({

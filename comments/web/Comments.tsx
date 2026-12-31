@@ -51,7 +51,7 @@ const styles = tv({
     head: "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1",
     name: "min-w-0 text-prose font-semibold wrap-anywhere text-ink",
     time: "text-body whitespace-nowrap text-ink-muted tabular-nums",
-    body: "m-0 text-prose leading-normal wrap-anywhere whitespace-pre-wrap text-ink-2",
+    body: "m-0 max-w-measure text-prose leading-normal wrap-anywhere whitespace-pre-wrap text-ink-2",
     acts: "flex shrink-0 items-center pointer-coarse:-my-1.5",
     quiet: "m-0 text-prose text-ink-muted",
     error: "m-0 text-body text-warn",

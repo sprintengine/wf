@@ -145,10 +145,9 @@ test.describe("on the graph", () => {
     await expect(page.locator("[data-graph-svg]")).toBeVisible();
     // No bar of readings over the graph on a desktop: the label says the hour.
     await expect(page.locator("[data-readout]")).toHaveCount(0);
-    // No depth at the launch, and only the data sources, closed, at the foot.
+    // No depth at the launch, and no line of data sources at the foot.
     await expect(page.getByText(/launch/)).toHaveCount(0);
-    await expect(page.getByText("Data sources")).toBeVisible();
-    await expect(page.getByText(/CC BY 4\.0/)).toBeHidden();
+    await expect(page.getByText("Data sources")).toHaveCount(0);
     // Two faces: Fraunces for the name, Inter for the rest.
     const faces = await page.evaluate(() => ({
       name: getComputedStyle(document.querySelector("h1")!).fontFamily,
@@ -597,7 +596,7 @@ test.describe("on the graph", () => {
     await expect.poll(() => ratings(page)).not.toBe(ours);
   });
 
-  test("the place from above carries the chart's loupe, at high or low tide, credited", async ({
+  test("the place from above carries the chart's loupe, at high or low tide", async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -615,8 +614,6 @@ test.describe("on the graph", () => {
     await expect(shown).toHaveAttribute("src", /brandon-low\.webp$/);
     await loupe.getByRole("button", { name: "High tide" }).click();
     await expect(loupe).toHaveAttribute("data-tide", "high");
-    await page.locator('[data-disclosure="sources"] summary').click();
-    await expect(page.getByText(/Copernicus Sentinel data/)).toBeVisible();
     expect(errors).toEqual([]);
   });
 

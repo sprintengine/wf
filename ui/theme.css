@@ -1137,7 +1137,7 @@
   /* The same on a phone, where the hours run under it. */
   --grid-template-columns-graph-narrow: 36px minmax(0, 1fr);
   /* A notice on one thin line. */
-  --grid-template-columns-notice-compact: 24px minmax(0, 1fr) auto auto;
+  --grid-template-columns-notice-compact: 24px minmax(0, 1fr) auto;
   /* The night on a graph: over the day's card, so it is darker than the day
      in either theme, its faint hatch, and the two laid together, for the halo
      that keeps a figure clear of the hatch. */

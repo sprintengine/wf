@@ -6,7 +6,7 @@ import { SAMPLE_CLOCK } from "./columns";
 /**
  * Met Éireann's warnings on the site (force5/src/warnings.ts): the spot page's
  * notice cards and its rows, for a warning of each level at Brandon Bay, and
- * nothing but the link to met.ie from a file too old to trust. The warnings file is routed in, as the tides are in
+ * nothing from a file too old to trust. The warnings file is routed in, as the tides are in
  * spot-page.spec.ts: `public/marine` is ingest output, never part of the e2e
  * site. SAMPLE_CLOCK is 21:00 UTC on 13 Sept, so tomorrow is daylight.
  *
@@ -162,9 +162,12 @@ test("a spot page lists its warnings, and orange and red stand in for the stars"
   await expect(details).toHaveAttribute("aria-expanded", "true");
   await expect(items.nth(1).getByText(/^Wind warning: /)).toBeVisible();
   await expect(words).toBeVisible();
-  // The source, at the end of each line on a window this wide.
+  // The credit goes with the words: under the chevron, and nowhere else.
   await expect(
-    taking.getByRole("link", { name: "met.ie", exact: true }).first(),
+    page.getByText(/CC BY 4\.0/).filter({ visible: true }),
+  ).toHaveCount(1);
+  await expect(
+    items.nth(1).getByRole("link", { name: "met.ie", exact: true }),
   ).toHaveAttribute("href", "https://www.met.ie/warnings");
   await shot(page, "spot-page-warnings");
 
@@ -215,12 +218,6 @@ test("a spot page lists its warnings, and orange and red stand in for the stars"
   ).toBeAttached();
   await row(page, at(27 + 11)).scrollIntoViewIfNeeded();
   await shot(page, "spot-page-red-hours");
-
-  // The data sources always link Met Éireann's warnings.
-  await page.locator('[data-disclosure="sources"] summary').click();
-  await expect(page.locator('[data-disclosure="sources"]')).toContainText(
-    "Weather warnings: Met Éireann",
-  );
 });
 
 /** Four yellow warnings, as Brandon had on 26 Oct 2026 (#219). */
@@ -297,16 +294,17 @@ for (const { width, height } of [
     await expect(more).toHaveText("Show 2 more");
     await expect(more).toHaveAttribute("aria-expanded", "false");
     // They sit under the wind and the waves and their key, before the
-    // data sources: the forecast is what the page opens on.
+    // comments: the forecast is what the page opens on. Their edges line up.
     const group = page.locator("[data-notices]");
     const week = page.locator('section[aria-labelledby="the-week"]');
     const weekBox = (await week.boundingBox())!;
     const groupBox = (await group.boundingBox())!;
     expect(groupBox.y).toBeGreaterThanOrEqual(weekBox.y + weekBox.height);
-    const sources = page.locator('[data-disclosure="sources"]');
-    expect(groupBox.y + groupBox.height).toBeLessThanOrEqual(
-      (await sources.boundingBox())!.y,
-    );
+    const comments = page.locator("[data-comments]");
+    const commentsBox = (await comments.boundingBox())!;
+    expect(groupBox.y + groupBox.height).toBeLessThanOrEqual(commentsBox.y);
+    expect(commentsBox.x).toBeCloseTo(groupBox.x, 0);
+    expect(commentsBox.width).toBeCloseTo(groupBox.width, 0);
     // Scrolled to, the two and the way to the rest fit the width, whole.
     await group.scrollIntoViewIfNeeded();
     for (const item of [
@@ -345,18 +343,11 @@ for (const { width, height } of [
     expect(Math.abs(withFour - (await without()))).toBeLessThan(1);
   });
 
-test("a warnings file too old to trust shows nothing but the link to met.ie", async ({
-  page,
-}) => {
+test("a warnings file too old to trust shows nothing", async ({ page }) => {
   await withWarnings(page, file(new Date(clock - 4 * HOUR).toISOString()));
   await page.goto("/spot/brandon");
   await expect(heading(page)).toBeVisible({ timeout: 30000 });
   await expect(page.locator("[data-day-card]").nth(1)).toBeVisible();
   await expect(page.locator("[data-warnings]")).toHaveCount(0);
   await expect(page.locator("[data-hour-warning]")).toHaveCount(0);
-  const sources = page.locator('[data-disclosure="sources"]');
-  await sources.locator("summary").click();
-  await expect(
-    sources.getByRole("link", { name: "Met Éireann" }),
-  ).toHaveAttribute("href", "https://www.met.ie/warnings");
 });

@@ -260,11 +260,17 @@
 .ld-end .ld-actions {
   justify-content: center;
 }
-/* The bots' marks, stacked, each in a disc of its own. */
+/* As wide as the button beside it: the bots' marks, and what it did in their
+   place once it is pressed. */
+.ld-actions:has(.ld-bot) {
+  display: inline-grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
 .ld-bot.ld-bot.ld-bot {
-  gap: 10px;
+  position: relative;
   height: auto;
-  padding-block: 0;
+  padding: 0;
   border-radius: var(--radius-full);
   font-size: inherit;
   background: var(--color-landing-card);
@@ -274,6 +280,12 @@
   display: flex;
   align-items: center;
   gap: 7px;
+}
+.ld-bots[data-said] {
+  visibility: hidden;
+}
+.ld-said {
+  position: absolute;
 }
 .ld-bots :is(img, b) {
   width: 18px;
@@ -1040,16 +1052,30 @@
     padding-bottom: 0;
   }
 }
-/* The watch, over the corner of the activity that it recorded. */
+/* The watch, beside the figures of the activity that it recorded: over the
+   edge of the site's page, and clear of its words. */
+.is-activity .ld-tile-page {
+  overflow: visible;
+}
 .ld-watch {
   position: absolute;
-  right: clamp(4px, 3vw, 36px);
-  top: -30px;
-  width: clamp(112px, 24%, 168px);
+  right: -24px;
+  bottom: -44px;
+  width: 22%;
   height: auto;
   filter: drop-shadow(
     0 18px 24px color-mix(in srgb, var(--color-landing-shade) 80%, transparent)
   );
+}
+@media (max-width: 699px) {
+  .is-activity {
+    margin-bottom: 24px;
+  }
+  .ld-watch {
+    right: -14px;
+    bottom: -20px;
+    width: 32%;
+  }
 }
 .ld-watch .is-dark {
   stop-color: var(--color-device-body);
@@ -1081,7 +1107,7 @@
 }
 @media (min-width: 900px) {
   .ld-tiles {
-    grid-template-columns: 11fr 14fr;
+    grid-template-columns: 2fr 3fr;
     row-gap: clamp(36px, 4vw, 56px);
   }
   .is-board,
@@ -1102,7 +1128,6 @@
     height: 0;
     min-height: 100%;
     object-fit: cover;
-    object-position: 50% 25%;
   }
 }
 

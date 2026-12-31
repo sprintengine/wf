@@ -150,12 +150,11 @@ test.describe("the landing page", () => {
   }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.goto("/?welcome");
-    await page
-      .getByRole("button", { name: "Copy prompt for your bot" })
-      .click();
-    await expect(
-      page.getByRole("button", { name: "Copied. Paste it to your bot" }),
-    ).toBeVisible();
+    const button = page.getByRole("button", {
+      name: "Copy prompt for your bot",
+    });
+    await button.click();
+    await expect(button).toHaveText("Prompt copied");
     const copied = await page.evaluate(() => navigator.clipboard.readText());
     expect(copied).toMatch(/MCP server at https?:\/\/\S+\/api\/mcp /);
   });

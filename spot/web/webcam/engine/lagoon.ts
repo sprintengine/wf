@@ -12,6 +12,7 @@ import front from "../scenes/malahide-north/front.webp";
 import {
   GLINTS,
   LOW_SUN,
+  SUN,
   clamp,
   clock,
   crop,
@@ -72,6 +73,7 @@ vec3 lin(vec3 c){ return pow(max(c, 0.0), vec3(2.2)); }
 float n2(vec2 p){ return texture(uNoise, p).r; }
 ${GLINTS}
 ${LOW_SUN}
+${SUN}
 vec3 back(vec2 t, float lod){                    // t: right and up from the horizon, as tangents
   vec2 u = vec2(0.5 + t.x * uPh.x, (uPh.y - t.y * uPh.z) / uPh.w);
   u.x += 0.010 * sin(uTime * 0.003) * smoothstep(0.03, 0.2, t.y);
@@ -179,8 +181,8 @@ void main(){
   o = vec4(grade(c), a * vL.x * 0.75);
 }`;
 const BACK_V = `uniform vec4 uCrop; out vec2 vT; void main(){ vec2 q = position.xy * 0.5 + 0.5; vT = vec2(mix(uCrop.x, uCrop.y, q.x), mix(uCrop.z, uCrop.w, q.y)); gl_Position = vec4(position.xy, 0.0, 1.0); }`;
-const BACK_F = `in vec2 vT; out vec4 o; void main(){ o = vec4(grade(back(vT, 0.0)), 1.0); }`;
-const LAND_F = /* glsl */ `in vec2 vT; out vec4 o; uniform float uShore; void main(){ if (vT.y < uShore) discard; o = vec4(grade(back(vT, 0.0)), 1.0); }`;
+const BACK_F = `in vec2 vT; out vec4 o; void main(){ o = vec4(grade(withSun(back(vT, 0.0), vec3(vT, 1.0), uSun * vec3(1.0, 1.0, -1.0), uSunCol.r * (1.0 - uGrey))), 1.0); }`;
+const LAND_F = /* glsl */ `in vec2 vT; out vec4 o; uniform float uShore; void main(){ if (vT.y < uShore) discard; o = vec4(grade(withSun(back(vT, 0.0), vec3(vT, 1.0), uSun * vec3(1.0, 1.0, -1.0), uSunCol.r * (1.0 - uGrey))), 1.0); }`;
 const FRONT_F = /* glsl */ `
 in vec2 vT; uniform sampler2D uFront; uniform vec2 uFr; out vec4 o;
 void main(){

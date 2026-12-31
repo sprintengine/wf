@@ -86,6 +86,19 @@ vec3 noSun(sampler2D t, vec2 u){
   return mix(vec3(y), l, 0.40) * clamp(even, 0.12, 2.2) * vec3(0.90, 0.97, 1.08);
 }
 `;
+/**
+ * The sun itself, where it is in the view: far too bright for a camera, so it
+ * is a white patch wider than the sun, with a glow round it. Cloud dims it,
+ * and it goes down behind the land, which is the dark part of the photo.
+ */
+export const SUN = /* glsl */ `
+vec3 withSun(vec3 c, vec3 way, vec3 sun, float clear){
+  float r = length(normalize(way) - sun), sky = smoothstep(0.05, 0.15, dot(c, vec3(0.3, 0.59, 0.11)));
+  if (r > 0.9 || sun.y < -0.012 || clear < 0.01) return c;
+  vec3 warm = mix(vec3(1.0, 0.93, 0.80), vec3(1.0, 0.62, 0.30), uLow);
+  float near = 5.0 * exp(-r * r / 0.00009) + 0.75 * exp(-r / 0.017), wide = 0.34 * exp(-r / 0.055) + 0.16 * exp(-r / 0.20);
+  return c + clear * (mix(warm, vec3(1.0), 0.6 * smoothstep(0.022, 0.006, r)) * near * sky + warm * wide * mix(0.30, 1.0, sky));
+}`;
 /** How far a sun this high, in degrees, is a low one, and how bright the camera makes the picture then. */
 export const lowSun = (el: number) => {
   const q = clamp((7.5 - el) / 6, 0, 1),

@@ -16,6 +16,7 @@ import { froth } from "./froth";
 import {
   GLINTS,
   LOW_SUN,
+  SUN,
   QUAD_V,
   clamp,
   clock,
@@ -151,6 +152,7 @@ uniform sampler2D uPlate, uDull; uniform float uGrey; uniform vec3 uShot;      /
 uniform vec4 uGrade; uniform float uStand, uBreak;     // uBreak: how fast a front may rise, for its speed, before it breaks
 vec3 lin(vec3 c){ return pow(max(c, 0.0), vec3(2.2)); }
 ${LOW_SUN}
+${SUN}
 ${GLINTS}
 ${SURF}
 // The photo in a direction. Up to the horizon it is sky and far land; below, the beach.
@@ -330,6 +332,9 @@ void main(){
   // light comes through a thin crest that stands between the eye and the sun
   float toSun = smoothstep(0.1, 1.0, dot(-toEye.xz, normalize(uSun.xz))), clear = (1.0 - uGrey) * (1.0 - 0.7 * uCloud) * uGrade.r;
   c += vec3(0.085, 0.105, 0.055) * crest * crest * smoothstep(0.05, 0.35, lean) * smoothstep(0.10, 0.5, vI.w) * (0.3 + 0.7 * toSun) * clear;
+  // and the path of light under the sun, broken up on every ripple
+  vec3 Hs = normalize(V + uSun); float al = 0.012 + uMss * mix(0.5, 1.0, smoothstep(50.0, 500.0, dist)), nh = max(dot(N, Hs), 0.05), t2 = (1.0 - nh * nh) / (nh * nh);
+  c += mix(vec3(1.0, 0.90, 0.72), vec3(1.0, 0.62, 0.34), uLow) * uSunCol.r * (1.0 - uGrey) * min(exp(-t2 / al) / (al * 12.6) * 0.045 / max(nv, 0.08), 1.3);
   c += vec3(1.0, 0.90, 0.72) * glints(N, V, uSun, uMss, vec2(az, (uEye.y - uTide) / dist)) * 0.9 * clear * smoothstep(0.0, 0.03, uSun.y);
 
   // the surf
@@ -419,6 +424,7 @@ in vec2 vUv; uniform mat4 uInv; uniform vec3 uEye; out vec4 o;
 void main(){
   vec4 q = uInv * vec4(vUv * 2.0 - 1.0, 1.0, 1.0); vec3 v = normalize(q.xyz / q.w - uEye);
   vec2 u = plateUv(v); vec3 c = plate(u, 0.0);
+  if (v.y > -0.003) c = withSun(c, v, uSun, uSunCol.r * (1.0 - uGrey));
   if (v.y < -0.003) {
     // The sand that the photo's tide covered: darker and shinier where the water has just gone.
     vec2 p = uEye.xz; float h = uTide;
@@ -817,6 +823,9 @@ export async function beach({
       Math.sin(rad(s.az - SPOT.turn)) * Math.cos(rad(el)),
       Math.sin(rad(el)),
       -Math.cos(rad(s.az - SPOT.turn)) * Math.cos(rad(el)),
+    );
+    U.uSunCol.value.setScalar(
+      clamp((el + 0.5) / 4, 0, 1) * clamp(1.25 - cl, 0, 1),
     );
     U.uDay.value = 0.012 + 0.99 * day ** 1.5;
     U.uCloud.value = cl;

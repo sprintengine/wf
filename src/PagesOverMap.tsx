@@ -40,6 +40,7 @@ import {
   isSharedSessionPath,
   isSpotPath,
 } from "../force5/src/siteNav";
+import { PageBoundary } from "../ui/Failed";
 
 const AiApp = React.lazy(() => import("../ai/web/AiApp"));
 const SpotApp = React.lazy(() => import("../spot/web/SpotApp"));
@@ -243,21 +244,23 @@ export default function PagesOverMap({ map }: { map: React.ReactNode }) {
       </div>
       {over && (
         <div ref={page}>
-          <Suspense fallback={null}>
-            {isAiPath(path) ? (
-              <AiApp key={over} />
-            ) : isInfoPath(path) ? (
-              <InfoApp key={over} />
-            ) : isEventPath(path) ? (
-              <EventPage key={over} />
-            ) : isSharedSessionPath(path) ? (
-              <SharedSessionPage key={over} />
-            ) : isLostFoundPath(path) ? (
-              <LostFoundPage key={over} />
-            ) : (
-              <SpotApp key={over} />
-            )}
-          </Suspense>
+          <PageBoundary key={path}>
+            <Suspense fallback={null}>
+              {isAiPath(path) ? (
+                <AiApp key={over} />
+              ) : isInfoPath(path) ? (
+                <InfoApp key={over} />
+              ) : isEventPath(path) ? (
+                <EventPage key={over} />
+              ) : isSharedSessionPath(path) ? (
+                <SharedSessionPage key={over} />
+              ) : isLostFoundPath(path) ? (
+                <LostFoundPage key={over} />
+              ) : (
+                <SpotApp key={over} />
+              )}
+            </Suspense>
+          </PageBoundary>
         </div>
       )}
     </>

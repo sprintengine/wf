@@ -9,6 +9,9 @@ name: Forecast jobs
 #            the one named), then start any jobs named in `run`
 #   run      start the jobs named in `run` now
 #   logs     the end of the last run's output, for the jobs named in `run`. Changes nothing
+#   import   add the jobs named in `run` from home-compute.json to the live timetable, or
+#            change them to match it. No other job is touched. `import-check` says what
+#            it would do and changes nothing
 #
 # Needs the CLOUDFLARE_JOBS_API_TOKEN secret and the CLOUDFLARE_ACCOUNT_ID
 # variable. The log is public, as the repository is.
@@ -18,14 +21,14 @@ on:
       action:
         description: What to do
         type: choice
-        options: [status, update, run, logs]
+        options: [status, update, run, logs, import-check, import]
         default: status
       release:
         description: "update: the release to move to, like v2026.12.29 (empty: the newest)"
         type: string
         default: ""
       run:
-        description: "update or run: jobs to start now; logs: jobs to read, like icon-eu,water-quality"
+        description: "update or run: jobs to start now; logs or import: the jobs, like icon-eu,water-quality"
         type: string
         default: ""
 
@@ -113,6 +116,7 @@ jobs:
             echo "::error::The admin session did not start. Check that the token has every permission docs/RELEASES.md lists."
             exit 1
           fi
+          set -o pipefail
           jobs="node scripts/release/forecast-jobs.mjs"
           if [ "$ACTION" = update ]; then
             # wrangler prints the Worker's address, which stays out of a public log.
@@ -122,6 +126,16 @@ jobs:
               wrangler deploy -c home-compute/cloud/wrangler.core.jsonc --containers-rollout immediate 2>&1 | sed -E "s#[A-Za-z0-9.-]+\.workers\.dev#<worker>#g"'
           fi
           if [ "$ACTION" = logs ]; then $jobs logs "$RUN"; exit; fi
+          if [ "$ACTION" = import ] || [ "$ACTION" = import-check ]; then
+            $jobs timetable "$RUN" > "$RUNNER_TEMP/timetable.json"
+            bring() {
+              HC_URL="$HC_ADMIN" node home-compute/src/cli.mjs cloud import "$RUNNER_TEMP/timetable.json" \
+                --preset wingfoil --json "$@" | $jobs imported
+            }
+            bring --dry-run
+            if [ "$ACTION" = import ]; then bring; $jobs status; fi
+            exit
+          fi
           if [ "$ACTION" != status ] && [ -n "$RUN" ]; then $jobs run "$RUN"; fi
           if [ "$ACTION" = run ] && [ -z "$RUN" ]; then echo "::error::Name the jobs to run"; exit 1; fi
           $jobs status

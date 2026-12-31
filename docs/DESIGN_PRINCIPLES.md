@@ -2599,8 +2599,9 @@ filled a step lighter, and so is a chosen trophy on the leaderboards.
 in". So the name is the wordmark's sister (`Force5`), in the list of models too,
 where a name was only ever in Inter. The wind is in the 5 alone, whose top is
 drawn out like a flag. An F made of a weather chart's feathers was tried and
-dropped: its third arm read as a mistake. Over the webcam it is the F and the 5,
-and the word after it is "model", not "simulation". It stands alone: a circle
+dropped: its third arm read as a mistake. Over the webcam it is the F and the 5
+and nothing more ("that's all you need"): the hour is already on the page. It
+stands alone: a circle
 round the F and the 5 was tried beside a heading, filled and then as a fine
 ring, and dropped.
 

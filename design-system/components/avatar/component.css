@@ -1,7 +1,7 @@
 /* Avatar — ui/Avatar.tsx (avatarStyles), rendered in CSS. Consumes --sem-* only.
  *
- * A face for a name: the member's photo, or one of fifty little drawings
- * (ui/riderGlyphs.ts) on one of four soft colours. No ring. Decoration: the name is always written
+ * A face for a name: the member's photo, or one of fifty pictures
+ * (ui/avatars). No ring. Decoration: the name is always written
  * beside it. */
 
 /* size="md" (the default). */
@@ -15,32 +15,6 @@
   height: var(--sem-size-control-md);
   border-radius: var(--sem-radius-full);
   background: var(--sem-color-well);
-  color: var(--sem-color-face-ink);
-}
-
-/* The colour a member has. */
-.wf-avatar--tone-1 {
-  background: var(--sem-color-face-1);
-}
-.wf-avatar--tone-2 {
-  background: var(--sem-color-face-2);
-}
-.wf-avatar--tone-3 {
-  background: var(--sem-color-face-3);
-}
-.wf-avatar--tone-4 {
-  background: var(--sem-color-face-4);
-}
-
-/* The drawing: strokes, nothing filled. */
-.wf-avatar__glyph {
-  width: 64%;
-  height: 64%;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 /* size="sm": a row in a list, a notification. */
@@ -55,7 +29,7 @@
   height: calc(var(--sem-space-step) * 18);
 }
 
-/* The photo fills the circle, cropped to it. */
+/* The photo or the picture fills the circle, cropped to it. */
 .wf-avatar__image {
   display: block;
   width: 100%;

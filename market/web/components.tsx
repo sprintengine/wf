@@ -439,7 +439,7 @@ export function Price({
 // ---- the face ----------------------------------------------------------------
 
 /*
- * The face beside a seller's name: the kit's, a little drawing on a soft
+ * The face beside a seller's name: the kit's, a photo or a picture in a
  * round. The one size a listing's seller row wants, and the large one for the
  * seller's own page.
  */

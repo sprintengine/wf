@@ -328,7 +328,7 @@ wind in Force as a staff and feathers, with the force's number), `RatingTip`
 (an hour's stars as a button that opens why).
 
 **Also:** `Avatar` (a member's photo, or one of fifty
-little drawings on a soft colour), `Count` (a small figure in
+pictures of the sea and sky), `Count` (a small figure in
 a capsule; unread is filled), `Pager`, `Skeleton`, `Link` (underlined in
 running text), `Backdrop`.
 

@@ -4,8 +4,8 @@ import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { accountFaceStyles } from "./AccountFace";
-import { avatarStyles, riderFace } from "./Avatar";
-import { RIDER_GLYPHS } from "./riderGlyphs";
+import { FACES } from "../site/shared/face";
+import { avatarStyles, riderPicture } from "./Avatar";
 import { BACKDROP, backdropStyles } from "./Backdrop";
 import { beaufortGlyphStyles } from "./BeaufortGlyph";
 import { beaufortPath } from "./beaufortPath";
@@ -1367,35 +1367,28 @@ describe("the components, rendered", () => {
     expect(html(<Card kind="float" />)).toContain("shadow-float");
   });
 
-  it("Avatar draws a glyph on the member's own colour, or the photo, with no second telling", () => {
-    const colour = (name: string) =>
-      /bg-face-\d/.exec(html(<Avatar name={name} />))![0];
-    // One member is one colour, at any size, however the name is spaced.
-    expect(colour("cian")).toBe(colour(" Cian "));
-    expect(
-      new Set(["aoife", "cian", "Fionn Casey", "Niamh", "Tomás"].map(colour))
-        .size,
-    ).toBeGreaterThan(2);
-    const drawing = (name: string) =>
-      /<svg.*<\/svg>/.exec(html(<Avatar name={name} />))![0];
-    expect(drawing("cian")).toBe(drawing(" Cian "));
-    expect(html(<Avatar name="" />)).toContain("<path");
-    // Riders who never chose a name are told apart: all fifty are dealt out.
-    const dealt = Array.from(
-      { length: 9000 },
-      (_, i) => riderFace(`Rider ${1000 + i}`).icon,
+  it("Avatar draws the member's photo, or one of fifty pictures, with no second telling", () => {
+    const src = (avatar: ReactElement) =>
+      /src="([^"]+)"/.exec(html(avatar))![1];
+    expect(html(<Avatar name="Aoife" />)).toMatch(
+      /^<span [^>]*aria-hidden="true"><img [^>]*alt=""/,
     );
-    expect(new Set(dealt).size).toBe(50);
-    expect(Object.keys(RIDER_GLYPHS)).toHaveLength(50);
+    expect(src(<Avatar name="cian" />)).toBe(src(<Avatar name=" Cian " />));
+    expect(src(<Avatar name="Cian" face={3} />)).toBe(
+      src(<Avatar name="Aoife" face={3} />),
+    );
+    const every = (size: "sm" | "xl") =>
+      Array.from({ length: FACES }, (_, face) =>
+        src(<Avatar name="a" face={face} size={size} />),
+      );
+    expect(new Set([...every("sm"), ...every("xl")]).size).toBe(2 * FACES);
     // The map draws the same one.
-    for (const d of riderFace("cian").icon)
-      expect(drawing("cian")).toContain(`d="${d}"`);
-    const photo = html(<Avatar name="Aoife Byrne" src="/a.jpg" size="lg" />);
-    expect(photo).toContain(
-      '<img class="size-full object-cover" src="/a.jpg" alt=""/>',
+    expect(riderPicture("a", 7)).toBe(every("sm")[7]);
+    expect(
+      html(<Avatar name="Aoife Byrne" src="/a.jpg" size="lg" />),
+    ).toContain(
+      '<img class="size-full object-cover" src="/a.jpg" alt="" loading="lazy"/>',
     );
-    expect(photo).not.toContain("<svg");
-    expect(photo).not.toContain("bg-face");
   });
 
   it("Faces overlaps a few people, each cut out of the next, and says nothing", () => {

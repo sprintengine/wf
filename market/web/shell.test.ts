@@ -234,11 +234,11 @@ describe("S1: Tailwind and ui/ only, everywhere in the marketplace", () => {
     expect(source).toContain("<SpotSearch onPick={openSpot} />");
   });
 
-  it("draws the face beside a name as the kit's drawing, a size down on a phone", () => {
+  it("draws the face beside a name as the kit's picture, a size down on a phone", () => {
     expect(faceStyles({ large: true })).toBe("max-wide:size-14");
-    // Strokes on the member's colour: no ink ring, no letter.
+    // A picture: no ink ring, no letter.
     const face = html(createElement(Avatar, { name: "aoife" }));
-    expect(face).toMatch(/class="[^"]*bg-face-\d[^"]*"[^>]*><svg/);
+    expect(face).toMatch(/<span [^>]*><img /);
     expect(face).not.toMatch(/border-ink|>A</);
   });
 });

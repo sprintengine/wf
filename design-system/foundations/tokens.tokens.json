@@ -480,7 +480,7 @@
         "ink": {
           "$type": "color",
           "$value": "#0c0c0e",
-          "$description": "The drawing on a member's face."
+          "$description": "The letters or the mark on a face."
         }
       },
       "medal": {
@@ -2076,11 +2076,11 @@
         "ink": {
           "$type": "color",
           "$value": "{ref.color.face.ink}",
-          "$description": "The drawing on a face. --color-face-ink. Not re-themed.",
+          "$description": "The letters or the mark on a face. --color-face-ink. Not re-themed.",
           "$extensions": {
             "com.sprintengine": {
               "role": "data",
-              "use": "The drawing on a face's disc, in both themes.",
+              "use": "The letters or the mark on a face's disc, in both themes.",
               "doNotUse": "On any other ground."
             }
           }

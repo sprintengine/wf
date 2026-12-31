@@ -1,7 +1,7 @@
 /**
  * The sessions riders have shared, on the Spot Finder's map for a day
  * (sessions/api/router.ts). Each is an item at the spot nearest to where it
- * was ridden, its rider's drawing on their colour, beside any events there
+ * was ridden, its rider's picture, beside any events there
  * (force5/src/mapItems.ts). Pressed, its page opens
  * (spot/web/riders/SharedSessionPage.tsx).
  */
@@ -11,7 +11,7 @@ import { sharedSessionHref } from "../force5/src/siteNav";
 import type { SharedSession } from "../sessions/shared/types";
 import { sessionLine } from "../sessions/shared/words";
 import { sessionsApi } from "../shared/web/sessionsApi";
-import { riderFace } from "../ui/Avatar";
+import { riderPicture } from "../ui/Avatar";
 import { MAP_BACK_EVENT, openOverMap } from "./PagesOverMap";
 
 const READ_AGAIN_MS = 5 * 60_000;
@@ -59,7 +59,7 @@ export default function SharedSessions() {
                 lat: s.at[1],
                 name: "A shared activity",
               },
-          face: riderFace(s.name, s.face),
+          face: { picture: riderPicture(s.name, s.face) },
           title: s.name,
           detail: sessionLine(s),
           onPress: press,

@@ -1,14 +1,11 @@
 import { useState } from "react";
-import { faceOfName } from "../site/shared/face";
-import { RIDER_GLYPHS } from "./riderGlyphs";
+import { faceOfName, numberOf } from "../site/shared/face";
 import { tv, type VariantProps } from "./tv";
 
 export const avatarStyles = tv({
   slots: {
-    // One little drawing, on the member's own colour.
-    base: "inline-grid shrink-0 place-items-center overflow-hidden rounded-full bg-well text-face-ink",
+    base: "inline-grid shrink-0 place-items-center overflow-hidden rounded-full bg-well",
     image: "size-full object-cover",
-    glyph: "size-16/25 fill-none stroke-current stroke-2",
   },
   variants: {
     size: {
@@ -19,46 +16,45 @@ export const avatarStyles = tv({
       // A member's own page.
       xl: { base: "size-33 max-rail:size-18" },
     },
-    tone: {
-      1: { base: "bg-face-1" },
-      2: { base: "bg-face-2" },
-      3: { base: "bg-face-3" },
-      4: { base: "bg-face-4" },
-    },
   },
   defaultVariants: { size: "md" },
 });
 
-type Tone = NonNullable<VariantProps<typeof avatarStyles>["tone"]>;
-const TONES: readonly Tone[] = [1, 2, 3, 4];
+/*
+ * The pictures a member without a photo has one of (site/shared/face.ts):
+ * scenes of the sea and the sky, as oil paintings, posters and woodblock
+ * prints. A member's is the place their account comes to in this order, so
+ * redraw one in place: adding, removing or moving one gives members another.
+ */
+const files = import.meta.glob<string>("./avatars/*.webp", {
+  eager: true,
+  query: "?url&no-inline",
+  import: "default",
+});
+const sized = (px: number) =>
+  Object.keys(files)
+    .filter((name) => name.endsWith(`-${px}.webp`))
+    .sort()
+    .map((name) => files[name]);
+/** For a circle up to 48px, and for the larger ones, on a dense screen. */
+const SMALL = sized(96);
+const LARGE = sized(288);
 
-const GLYPHS: readonly (readonly string[])[] = Object.values(RIDER_GLYPHS);
+/** What `Avatar` draws without a photo, for a small circle it cannot draw. */
+export const riderPicture = (name: string, face = faceOfName(name)) =>
+  SMALL[face % SMALL.length];
 
-const toneOf = (face: number): Tone => TONES[face % TONES.length];
-
-/** The drawing a face has. Every one of them comes in every colour. */
-const glyphOf = (face: number) =>
-  GLYPHS[Math.floor(face / TONES.length) % GLYPHS.length];
-
-const coloursOf = (face: number) => ({
-  background: `var(--color-face-${toneOf(face)})`,
+/** A name's colours, for a circle that is not a member's. */
+export const faceColours = (name: string) => ({
+  background: `var(--color-face-${1 + (numberOf(name.trim().toLowerCase()) % 4)})`,
   ink: "var(--color-face-ink)",
 });
 
-/** A face's colours by a name alone, for a circle that is not a member's. */
-export const faceColours = (name: string) => coloursOf(faceOfName(name));
-
-/** What `Avatar` draws without a photo, for where it cannot be drawn. */
-export const riderFace = (name: string, face = faceOfName(name)) => ({
-  icon: glyphOf(face),
-  ...coloursOf(face),
-});
-
-export type AvatarProps = Omit<VariantProps<typeof avatarStyles>, "tone"> & {
+export type AvatarProps = VariantProps<typeof avatarStyles> & {
   name: string;
   /** The member's own (site/shared/face.ts), kept through a new name. The name's, left out. */
   face?: number;
-  /** The member's photo. Their drawing stands in where there is none, or it fails. */
+  /** The member's photo. Their picture stands in where there is none, or it fails. */
   src?: string | null;
   className?: string;
 };
@@ -76,28 +72,18 @@ export function Avatar({
 }: AvatarProps) {
   const [broken, setBroken] = useState<string | null>(null);
   const photo = src && broken !== src ? src : null;
-  const styles = avatarStyles({ size, tone: photo ? undefined : toneOf(face) });
+  const styles = avatarStyles({ size });
+  const pictures = size === "lg" || size === "xl" ? LARGE : SMALL;
   return (
     <span className={styles.base({ className })} aria-hidden="true">
-      {photo ? (
-        <img
-          className={styles.image()}
-          src={photo}
-          alt=""
-          onError={() => setBroken(photo)}
-        />
-      ) : (
-        <svg
-          className={styles.glyph()}
-          viewBox="0 0 24 24"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          {glyphOf(face).map((d) => (
-            <path key={d} d={d} />
-          ))}
-        </svg>
-      )}
+      <img
+        key={photo}
+        className={styles.image()}
+        src={photo ?? pictures[face % pictures.length]}
+        alt=""
+        loading="lazy"
+        onError={photo ? () => setBroken(photo) : undefined}
+      />
     </span>
   );
 }

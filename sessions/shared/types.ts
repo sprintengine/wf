@@ -80,7 +80,7 @@ export interface SavedSession extends SessionFigures {
 export interface SharedSession extends SavedSession {
   /** The rider's nickname. */
   name: string;
-  /** Their drawing (site/shared/face.ts). An older answer has none. */
+  /** Their picture (site/shared/face.ts). An older answer has none. */
   face?: number;
   /** The rider's handle, where they have a profile: something published. */
   rider: string | null;
@@ -102,7 +102,7 @@ export interface SessionTrack {
 export interface RiderSessions {
   handle: string;
   name: string;
-  /** Their drawing (site/shared/face.ts). An older answer has none. */
+  /** Their picture (site/shared/face.ts). An older answer has none. */
   face?: number;
   mine: boolean;
   sessions: SavedSession[];
@@ -123,7 +123,7 @@ export interface Standing {
   place: number;
   handle: string;
   name: string;
-  /** Their drawing (site/shared/face.ts). An older answer has none. */
+  /** Their picture (site/shared/face.ts). An older answer has none. */
   face?: number;
   value: number;
   mine: boolean;

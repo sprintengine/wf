@@ -14,7 +14,7 @@ export interface Face {
   /** Null until the account has said what they are called. */
   name: string | null;
   src: string | null;
-  /** Their drawing, without a photo (site/shared/face.ts). */
+  /** Their picture, without a photo (site/shared/face.ts). */
   face?: number;
 }
 

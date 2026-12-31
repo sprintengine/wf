@@ -84,7 +84,7 @@ const styles = tv({
     ],
     candidates: "w-full max-w-form text-left",
     // Where the tabs will stand under the name.
-    reportTabs: "h-12 rail:hidden",
+    reportTabs: "h-12 cards:hidden",
     foot: "mt-9",
     // The report's shape while it is read, in the report's own measures.
     report: "flex flex-col pb-12",

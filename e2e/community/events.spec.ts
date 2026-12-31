@@ -178,7 +178,19 @@ test("an event is added from its spot's page, on the day it shows", async ({
   // where the form waits for a sign-in.
   await page.clock.setFixedTime(SAMPLE_CLOCK);
   await page.goto("/spot/brandon");
-  await expect(page.locator("[data-next-event]")).toContainText(title);
+  const next = page.locator("[data-next-event]");
+  await expect(next).toContainText(title);
+  // In a narrow window it is clear of the buttons on the right.
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: 900, height: 700 });
+  const share = page.getByRole("main").getByRole("button", { name: /Share/ });
+  await expect
+    .poll(async () => {
+      const [a, b] = [await next.boundingBox(), await share.boundingBox()];
+      return a!.x + a!.width <= b!.x || a!.y >= b!.y + b!.height;
+    })
+    .toBe(true);
+  await page.setViewportSize(size);
   await page.getByRole("tab", { name: "Social" }).click();
   const row = page.locator("[data-social] [data-event]");
   await expect(row.filter({ hasText: title })).toContainText(

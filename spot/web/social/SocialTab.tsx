@@ -49,6 +49,8 @@ const styles = tv({
     // comments under them stay close.
     cards: [
       "m-0 grid list-none grid-cols-cards gap-3 p-0",
+      // Beside the comments, two of them, and more where there is room.
+      "rail:max-cards:grid-cols-2",
       "max-wide:-mx-4 max-wide:flex max-wide:overflow-x-auto max-wide:px-4 max-wide:scrollbar-none",
     ],
     item: "max-wide:w-60 max-wide:shrink-0",

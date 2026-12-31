@@ -218,7 +218,7 @@ const styles = tv({
     main: "flex flex-col pb-12",
     title: "flex items-center justify-between gap-4 pt-2 pb-2",
     // Beside the name, or a row of their own under it where there is no room.
-    tabs: "mr-auto min-w-0",
+    tabs: "min-w-0 flex-1",
     tabsUnder: "pb-1",
     // The way back and the name: the arrow's glyph on the page's left edge,
     // its round target reaching out past it.
@@ -671,8 +671,9 @@ export function SpotReport({
   const [history, setHistory] = useState(false);
   const [view, setViewNow] = useState<SpotView>(() => loadPrefs().spotView);
   const wide = useWide();
-  // Room for the page's tabs beside its name (the theme's `rail`).
-  const beside = useWide("56.25rem");
+  // Room for the page's tabs beside its name and the next event
+  // (the theme's `cards`).
+  const beside = useWide("73.75rem");
   const [tidePicked, setTide] = useState<PictureTide | null>(null);
   const [dayAt, setDayAt] = useState(() => {
     if (opening === null) return 0;

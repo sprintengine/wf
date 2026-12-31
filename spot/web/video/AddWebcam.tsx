@@ -57,14 +57,14 @@ const styles = tv({
   slots: {
     page: "mx-auto flex w-full max-w-dialog-wide flex-1 flex-col gap-3 pt-3 pb-safe-4",
     head: "flex items-center gap-3",
-    shot: "relative m-0 flex min-h-56 flex-1 flex-col overflow-hidden rounded-dialog bg-photo-shade text-center text-prose font-semibold text-photo-line wide:max-h-120",
+    shot: "relative m-0 flex min-h-56 flex-1 flex-col overflow-hidden rounded-dialog bg-photo-shade text-center text-prose font-semibold text-photo-line wide:aspect-video wide:flex-none",
     sky: "grid flex-2 place-items-center bg-scene-sky",
     water: "grid flex-3 place-items-center bg-scene-sea-1",
     near: "grid flex-3 place-items-center bg-scene-sand/35",
     line: "m-0 text-prose",
-    here: "flex min-h-6 flex-wrap items-center gap-x-2 text-prose",
+    here: "flex min-h-6 wide:empty:hidden flex-wrap items-center gap-x-2 text-prose",
     at: "ml-auto text-body text-ink-muted tabular-nums",
-    ways: "grid gap-2.5",
+    ways: "grid gap-2.5 wide:mt-2 wide:flex",
     quiet: "m-0 text-body text-ink-muted",
     error: "m-0 text-body text-warn",
     clip: "relative h-40 shrink-0 overflow-hidden rounded-surface bg-photo-shade wide:h-56",
@@ -315,7 +315,7 @@ function Adding() {
                 disabled={none || !auth.loaded}
                 onClick={auth.signIn}
               >
-                {none ? "You can’t sign in right now" : "Sign in to add yours"}
+                {none ? "You can’t sign in right now" : "Sign in to upload"}
               </Button>
             ) : (
               <>
@@ -439,7 +439,7 @@ function Adding() {
             loop
             muted
             playsInline
-            aria-label="Your video"
+            aria-label="The video"
           />
           <span className={s.pill()} data-clip>
             {[
@@ -504,7 +504,7 @@ function Adding() {
           value={name}
           onChange={(event) => setName(event.target.value)}
         />
-        <p className={s.quiet()}>Only our team sees your video.</p>
+        <p className={s.quiet()}>Only our team sees the video.</p>
         {wrong}
         <Button
           variant="primary"

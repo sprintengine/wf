@@ -2775,6 +2775,8 @@ really like that green colour".
 
 - **One crest, with spray blown back off it,** and the dot over it as a sun
   (ui/SeaScene.tsx). It replaces the headland and the half-set sun.
+- **The water in front of the wave is lower than behind it.** The owner: "on the
+  right hand side of the wave, we would expect that it would be lower".
 - **Comments have it too,** where a spot, an event, an activity or a listing has
   none.
 - **The wave is for the brand and the empty places.** The owner turned it down

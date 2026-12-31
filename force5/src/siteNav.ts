@@ -20,7 +20,7 @@
  * Deliberately free of React, the DOM and every app: the map, the marketplace
  * and the community each import it, and none drags another along.
  */
-import { BRAND } from "../../site/shared/brand";
+import { BRAND } from "../../site/shared/brand.js";
 
 export type SiteSectionId =
   | "map"

@@ -29,6 +29,7 @@ import tomllib
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "force5" / "ingest"))
 
+from registry import MODELS  # noqa: E402
 from scheduler import load_jobs  # noqa: E402
 
 JOBS_FILE = ROOT / "deploy" / "local" / "jobs.toml"
@@ -172,6 +173,9 @@ CRON_STEP_MINUTES = 5
 # cannot wrap an image's default entrypoint.
 WORKER_ENTRYPOINT = ["python", "/app/force5/ingest/worker.py"]
 
+# Where the published manifests are read from outside: Home Compute's stale alert.
+DATA_URL = "https://data.wingfoil.ie/"
+
 BUCKET_ENV = ["S3_BUCKET", "S3_ENDPOINT_URL", "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY"]
 # FORCE5_SIDECARS=0 is required, not optional: a bucket serves one encoding per
 # object, so the .br/.gz sidecars a local Caddy serves would be compressed for nothing.
@@ -214,6 +218,15 @@ def gate_text(args):
     return (", in daylight only" + (f" (the {hours} UTC slots whatever the light)" if hours else ""))
 
 
+def freshness(job):
+    """How old each model's published run may get before Home Compute alerts.
+
+    The registry's own limit, so a new model has its alert from its first import.
+    A model that Home Compute's `wingfoil` preset lists too takes the preset's."""
+    return {model: {"maxAgeHours": MODELS[model]["maxAgeHours"], "url": DATA_URL + MODELS[model]["manifest"]}
+            for model in job["models"]}
+
+
 def describe(job):
     if job["command"] == "prune":
         return "Sweep the bucket: superseded runs past their grace, and objects nothing references"
@@ -252,7 +265,7 @@ def home_compute(jobs):
             task = {**task, "entrypoint": WORKER_ENTRYPOINT,
                     "parameters": ["--models", *job["models"], *job["args"]],
                     "report": {"format": "json-lines", "trackEvent": "forecast_complete",
-                               "trackBy": "model"}}
+                               "trackBy": "model", "freshness": freshness(job)}}
         entries.append({
             "id": job["id"],
             **({} if job["enabled"] else {"enabled": False}),

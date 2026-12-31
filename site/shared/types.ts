@@ -58,6 +58,10 @@ export const USER_LIMITS = {
   spotIdMax: 80,
 } as const;
 
+/** What someone who never chose a name goes by: it says nothing about who they are. */
+export const madeUpName = (n: number) => `Rider ${n}`;
+export const isMadeUpName = (name: string) => /^Rider \d{4}$/.test(name);
+
 /** Handles that would collide with a route or pass for the site itself. */
 export const RESERVED_HANDLES = [
   "admin",

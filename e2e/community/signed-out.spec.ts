@@ -20,7 +20,9 @@ test("a signed-out reader browses home, a channel and a thread, and is offered s
   await page.goto("/community");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Latest");
   const actions = page.getByRole("navigation", { name: "Community" });
-  await expect(actions.getByRole("button", { name: "Sign in" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Sign in", exact: true }),
+  ).toBeVisible();
   await expect(actions.getByText("New thread")).toHaveCount(0);
   await expect(
     actions.getByRole("link", { name: /^Notifications/ }),

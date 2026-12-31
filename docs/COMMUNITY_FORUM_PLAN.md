@@ -632,10 +632,9 @@ links, generated from it, with a number added on a clash.
 each, resized in the browser to 1600 px as the marketplace does. Edit your own
 message for 30 minutes, delete it any time. 30 messages a page.
 
-**House rules**, five lines, linked from the thread form: be sound; selling
-goes in the Market; no advertising; say what you know and how you know it
-(conditions and safety advice get acted on); staff may remove anything and will
-say why.
+**House rules**, four lines, linked from the thread form: be sound; say what
+you know and how you know it (conditions and safety advice get acted on); keep
+private things private; report what is wrong.
 
 **Test data stays in test.** Development and the test suite use fixture
 threads and `dev:` members, in the memory repo and the local database only. No

@@ -103,19 +103,45 @@ test("a comment is reported, and the team sees it from any spot and removes it",
   await expect(one(staff, text)).toHaveCount(0);
 });
 
-test("a member changes the nickname on their comments", async ({ as }) => {
-  const text = unique("Good at low tide");
-  const page = await as("niamh");
-  await open(page, "brandon");
-  await comments(page)
-    .getByRole("textbox", { name: "Your comment" })
-    .fill(text);
-  await comments(page).getByRole("button", { name: "Post comment" }).click();
-  await expect(one(page, text)).toContainText("niamh");
-  await comments(page).getByRole("button", { name: "Your nickname" }).click();
-  await page
-    .getByRole("textbox", { name: "Nickname" })
-    .fill("Niamh on the foil");
-  await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(one(page, text)).toContainText("Niamh on the foil");
+test("someone without a nickname is asked for one as they post, once", async ({
+  as,
+}) => {
+  for (const [name, called] of [
+    ["niamh", "Niamh on the foil"],
+    ["oisin", null],
+  ] as const) {
+    const page = await as(name);
+    const headers = { Authorization: `Bearer dev:${name}` };
+    const me = await (await page.request.get("/api/me", { headers })).json();
+    // What the API calls a member whose sign-in came with no username.
+    const nameless = await page.request.put("/api/me", {
+      headers,
+      data: { ...me, displayName: "Rider 4821" },
+    });
+    expect(nameless.ok()).toBe(true);
+
+    const text = unique("Good at low tide");
+    await open(page, "brandon");
+    const post = async (words: string) => {
+      await comments(page)
+        .getByRole("textbox", { name: "Your comment" })
+        .fill(words);
+      await comments(page)
+        .getByRole("button", { name: "Post comment" })
+        .click();
+    };
+    await post(text);
+    const ask = page.getByRole("dialog", { name: "Set a nickname?" });
+    await expect(ask).toContainText("Rider 4821");
+    await expect(one(page, text)).toHaveCount(0);
+    if (called) {
+      await ask.getByRole("textbox", { name: "Nickname" }).fill(called);
+      await ask.getByRole("button", { name: "Save and post" }).click();
+    } else await ask.getByRole("button", { name: "Skip" }).click();
+    await expect(one(page, text)).toContainText(called ?? "Rider 4821");
+
+    const next = unique("Better at high tide");
+    await post(next);
+    await expect(one(page, next)).toContainText(called ?? "Rider 4821");
+  }
 });

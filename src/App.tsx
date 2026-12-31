@@ -24,7 +24,6 @@ import { Select } from "../ui/Select";
 import { SpotSearch } from "../ui/SpotSearch";
 import { StarGlyphs } from "../ui/StarGlyphs";
 import { TopBar } from "../ui/TopBar";
-import { Wordmark } from "../ui/Wordmark";
 import type {
   ChartLayers,
   FoilView,
@@ -2896,34 +2895,13 @@ export default function App() {
     </div>
   );
   /**
-   * A whole-screen map's buttons, floating over its top: at the left the
-   * wordmark on its own pill (it goes home) and the search, a round button;
-   * at the right the finder's List or the chart's Layers, and the site menu.
+   * A whole-screen map's buttons, floating over its top at the right, each
+   * where the top bar has it: the finder's List or the chart's Layers, the
+   * search, a round button, and the site menu. No wordmark: the menu's head
+   * has it, and it goes home.
    */
   const mapTools = (onChart || mapAlone) && !failed && (
     <div className="chart-tools" data-chart-tools>
-      <div className="ct-start" data-map-wall>
-        <a
-          href="/"
-          className="ct-brand map-float"
-          aria-label={`${BRAND.name}, the Spot finder`}
-          onClick={(event) => {
-            if (
-              event.metaKey ||
-              event.ctrlKey ||
-              event.shiftKey ||
-              event.altKey ||
-              event.button !== 0
-            )
-              return;
-            event.preventDefault();
-            openList();
-          }}
-        >
-          <Wordmark />
-        </a>
-        {!revealing && spotSearch(true)}
-      </div>
       <div className="ct-end" data-map-wall>
         {onChart ? (
           <Button
@@ -2941,7 +2919,14 @@ export default function App() {
           viewSwitch
         )}
         {!revealing && (
-          <SiteMenu current={onChart ? "chart" : "finder"} go={menuGo} />
+          <>
+            {spotSearch(true)}
+            <SiteMenu
+              current={onChart ? "chart" : "finder"}
+              go={menuGo}
+              accountBeside={!onChart}
+            />
+          </>
         )}
       </div>
     </div>
@@ -3634,7 +3619,6 @@ export default function App() {
               style={
                 {
                   "--nf-room": `${dockRoom}px`,
-                  "--nf-peek": `${peekRoom}px`,
                 } as React.CSSProperties
               }
             >

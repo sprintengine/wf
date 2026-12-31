@@ -25,7 +25,6 @@ export const noticeStyles = tv({
     title: "min-w-0 pt-px text-prose leading-tight font-semibold text-pretty",
     meta: "col-start-2 min-w-0 text-body leading-normal text-ink-2",
     end: "col-start-3 row-span-2 row-start-1 self-center",
-    aside: "",
     words: "",
     details:
       "col-span-2 col-start-2 mt-2.5 min-w-0 text-body leading-normal text-ink-2",
@@ -43,7 +42,7 @@ export const noticeStyles = tv({
       "water-advice": { mark: "bg-raised text-depth" },
     },
     // One thin line over a forecast: the square small, the title and the
-    // second line side by side, their source at the end, the details under.
+    // second line side by side, the details under.
     compact: {
       true: {
         base: "grid-cols-notice-compact items-center gap-x-2.5 gap-y-0 px-3 py-1",
@@ -51,10 +50,8 @@ export const noticeStyles = tv({
         words: "col-start-2 min-w-0 wide:flex wide:items-baseline wide:gap-2.5",
         title: "pt-0 text-body wide:min-w-0",
         meta: "col-auto text-label wide:shrink-0",
-        aside:
-          "col-start-3 hidden font-body text-label whitespace-nowrap text-ink-muted cards:block",
-        end: "col-start-4 row-span-1",
-        details: "col-span-3 col-start-2 mt-1 mb-1",
+        end: "col-start-3 row-span-1",
+        details: "col-span-2 col-start-2 mt-1 mb-1",
       },
     },
     // In a narrow column: the action under the words, not squeezing them.
@@ -104,8 +101,6 @@ export interface NoticeProps {
   stacked?: boolean;
   /** One thin line, for a notice above a forecast. */
   compact?: boolean;
-  /** Where it comes from, at the end of a compact line, on a wide window. */
-  aside?: ReactNode;
   /**
    * Interrupts a screen reader: something went wrong just now. A notice that
    * was there when the page came (a weather warning) does not.
@@ -124,7 +119,6 @@ export function Notice({
   action,
   stacked = false,
   compact = false,
-  aside,
   alert = false,
   className,
 }: NoticeProps) {
@@ -152,7 +146,6 @@ export function Notice({
       ) : (
         <div className={styles.title()}>{title}</div>
       )}
-      {compact && aside && <div className={styles.aside()}>{aside}</div>}
       {action ? (
         <div className={styles.end()}>{action}</div>
       ) : (

@@ -50,7 +50,7 @@ test("on the map the menu opens by keyboard and Escape closes only the menu", as
   await expect(panel(page).getByRole("link")).toHaveText(SECTIONS);
   // The site's navigation, as on every page, and its first row takes the
   // focus; the chart is the page.
-  await expect(row(page, "Chart")).toBeFocused();
+  await expect(row(page, "Spot finder")).toBeFocused();
   await expect(row(page, "Chart")).toHaveAttribute("aria-current", "page");
   await expect(row(page, "Marketplace")).toHaveAttribute("href", "/market");
   await expect(row(page, "Marketplace")).not.toHaveAttribute(
@@ -168,12 +168,7 @@ test("the menu is a drawer from the right, over the dimmed map, with groups name
   // The groups are named for a screen reader alone: no name is drawn over
   // them, and space sets them apart.
   await expect(panel(page).getByRole("heading")).toHaveCount(0);
-  for (const name of [
-    "Forecast",
-    "Your settings",
-    "Help",
-    "More from wingfoil.ie",
-  ])
+  for (const name of ["Forecast", "Riders", "Help", "Yours"])
     await expect(
       panel(page).getByRole("list", { name, exact: true }),
     ).toHaveCount(1);
@@ -225,7 +220,7 @@ test("the focus stays in the drawer while it is open", async ({ page }) => {
   await page.goto("/?map");
   await trigger(page).focus();
   await page.keyboard.press("Enter");
-  await expect(row(page, "Chart")).toBeFocused();
+  await expect(row(page, "Spot finder")).toBeFocused();
   // Round the whole drawer and more: the focus never leaves it.
   for (const key of [
     ...Array(14).fill("Tab"),
@@ -445,25 +440,23 @@ test("at 390px the menu shares a row with the map's other floating buttons, with
         document.documentElement.clientWidth,
     );
 
-  // The map has the screen, with no top bar. Over its top float the name,
-  // the search, List and the menu on one row, the menu at the far right.
+  // The map has the screen, with no top bar. Over its top float
+  // List, the search and the menu on one row, the menu at the far right.
   await expect(page.locator("[data-top-bar]")).toBeHidden();
   const tools = page.locator("[data-chart-tools]");
   await expect(tools.locator("[data-view-switch]")).toBeVisible({
     timeout: 30000,
   });
   const menu = (await trigger(page).boundingBox())!;
-  const brand = (await tools.getByText("wingfoil.ie").boundingBox())!;
   const search = (await tools
     .getByRole("button", { name: "Search spots" })
     .boundingBox())!;
   const list = (await tools.locator("[data-view-switch]").boundingBox())!;
   expect(
-    Math.abs(menu.y + menu.height / 2 - (brand.y + brand.height / 2)),
+    Math.abs(menu.y + menu.height / 2 - (list.y + list.height / 2)),
   ).toBeLessThan(4);
-  expect(brand.x + brand.width).toBeLessThanOrEqual(search.x);
-  expect(search.x + search.width).toBeLessThanOrEqual(list.x);
-  expect(list.x + list.width).toBeLessThanOrEqual(menu.x);
+  expect(list.x + list.width).toBeLessThanOrEqual(search.x);
+  expect(search.x + search.width).toBeLessThanOrEqual(menu.x);
   expect(menu.x + menu.width).toBeLessThanOrEqual(390);
   expect(await overflow()).toBeLessThanOrEqual(0);
 

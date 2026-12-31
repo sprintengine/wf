@@ -20,7 +20,6 @@
  * Deliberately free of React, the DOM and every app: the map, the marketplace
  * and the community each import it, and none drags another along.
  */
-import { BRAND } from "../../site/shared/brand.js";
 
 export type SiteSectionId =
   | "map"
@@ -53,6 +52,7 @@ export const SITE_SECTIONS: readonly SiteSection[] = [
 export interface SwitchedSections {
   market: boolean;
   community: boolean;
+  comments?: boolean;
   lostFound?: boolean;
   events?: boolean;
   sessions?: boolean;
@@ -91,6 +91,7 @@ export function isSwitchedOffPath(
   return (
     (!features.market && isMarketPath(pathname)) ||
     (!features.community && isCommunityPath(pathname)) ||
+    (!accountHref(features) && isAccountPath(pathname)) ||
     (!features.lostFound && isLostFoundPath(pathname)) ||
     (!features.events && isEventPath(pathname)) ||
     (!features.sessions &&
@@ -110,6 +111,14 @@ const COMMUNITY_PATH = /^\/community(\/|$)/;
 
 export function isCommunityPath(pathname: string): boolean {
   return COMMUNITY_PATH.test(pathname);
+}
+
+/** A rider's account, where the community is off: spot/web/account. */
+export const ACCOUNT_HREF = "/account";
+const ACCOUNT_PATH = /^\/account(\/|$)/;
+
+export function isAccountPath(pathname: string): boolean {
+  return ACCOUNT_PATH.test(pathname);
 }
 
 /** Lost and found, and `/lost-and-found/<id>`, one report on its own. */
@@ -411,14 +420,16 @@ export function asksSettings(url: { pathname: string; search: string }) {
   return mapAsk(url) === "settings";
 }
 
-/** The site menu's rows that are the same on every page. */
+/** The site menu's rows that are no section of the site's. */
 export type SiteNavId =
-  "chart" | "finder" | "settings" | "about" | "stars" | "tour";
+  "chart" | "finder" | "settings" | "about" | "stars" | "tour" | "account";
 
 export interface SiteNavRow {
-  id: SiteNavId;
+  id: SiteNavId | Exclude<SiteSectionId, "map">;
   href: string;
   label: string;
+  /** Named, and not to be opened yet. */
+  soon?: boolean;
 }
 
 export interface SiteNavGroup {
@@ -431,50 +442,86 @@ export interface SiteNavGroup {
 }
 
 /**
- * The site's navigation, the same menu on every page, in groups: the
- * forecast (the chart and the spot finder), the rider's settings (Settings,
- * everything they set in one place), and help (About the map, How the stars work and
- * the tour). The site's other sections follow in a group of their own, Use
- * with AI last of all (SECTIONS_GROUP_NAME). The chart is the map
- * section's own page, so the sections under these leave the map out: it is
- * here, once, as the chart.
+ * Where a rider sees and changes their account: their own profile in the
+ * community, or a page of its own where that is switched off. Null in a build
+ * with nothing to sign in for.
  */
-export const SITE_NAV_GROUPS: readonly SiteNavGroup[] = [
-  {
-    name: "Forecast",
-    rows: [
-      { id: "chart", href: CHART_HREF, label: "Chart" },
-      { id: "finder", href: FINDER_HREF, label: "Spot finder" },
-    ],
-  },
-  {
-    name: "Your settings",
-    rows: [{ id: "settings", href: SETTINGS_HREF, label: "Settings" }],
-  },
-  {
-    name: "Help",
-    rows: [
-      { id: "about", href: askHref("about"), label: "About the map" },
-      { id: "stars", href: "/stars", label: "How the stars work" },
-      { id: "tour", href: askHref("tour"), label: "Take the tour" },
-    ],
-  },
-];
+export function accountHref(features: SwitchedSections): string | null {
+  if (features.community) return "/community/u/me";
+  return features.market ||
+    features.comments ||
+    features.lostFound ||
+    features.events ||
+    features.sessions
+    ? ACCOUNT_HREF
+    : null;
+}
 
-/** The name of the group of the site's other sections, for a screen reader. */
-export const SECTIONS_GROUP_NAME = `More from ${BRAND.name}`;
-
-/** Every row of the navigation, in order. */
-export const SITE_NAV: readonly SiteNavRow[] = SITE_NAV_GROUPS.flatMap(
-  (group) => group.rows,
-);
+/**
+ * The site's navigation, the same menu on every page, in groups: the
+ * forecast (the Spot finder, then the chart), what riders share, help, and
+ * at the foot what is the rider's own, Settings last (2026-12-31). A section
+ * that is switched off is left out, but for the community, which says that it
+ * is coming (2026-12-31), and so is a group with nothing in it.
+ * The chart is the map section's own page, so the map is not a section here.
+ */
+export function siteNavGroups(
+  features: SwitchedSections,
+): readonly SiteNavGroup[] {
+  const sections = siteSections(features).flatMap((section) =>
+    section.id === "map" ? [] : [{ ...section, id: section.id }],
+  );
+  const some = (...ids: SiteSectionId[]) =>
+    ids.flatMap((id) => sections.filter((section) => section.id === id));
+  const account = accountHref(features);
+  const groups: SiteNavGroup[] = [
+    {
+      name: "Forecast",
+      rows: [
+        { id: "finder", href: FINDER_HREF, label: "Spot finder" },
+        { id: "chart", href: CHART_HREF, label: "Chart" },
+      ],
+    },
+    {
+      name: "Riders",
+      rows: [
+        ...(features.community
+          ? some("community")
+          : SITE_SECTIONS.flatMap(({ id, href, label }) =>
+              id === "community" ? [{ id, href, label, soon: true }] : [],
+            )),
+        ...some("lost-found", "market", "leaderboards"),
+      ],
+    },
+    {
+      name: "Help",
+      rows: [
+        { id: "about", href: askHref("about"), label: "About the map" },
+        { id: "stars", href: "/stars", label: "How the stars work" },
+        { id: "tour", href: askHref("tour"), label: "Take the tour" },
+        ...some("ai"),
+      ],
+    },
+    {
+      name: "Yours",
+      rows: [
+        ...(account
+          ? [{ id: "account" as const, href: account, label: "Your account" }]
+          : []),
+        ...some("sessions"),
+        { id: "settings", href: SETTINGS_HREF, label: "Settings" },
+      ],
+    },
+  ];
+  return groups.filter((group) => group.rows.length > 0);
+}
 
 /**
  * The page the menu marks as the one you are on: one of the navigation's or
  * of the sections', or none (a spot's page, the spot index).
  */
 export type SitePageId =
-  "chart" | "finder" | "stars" | Exclude<SiteSectionId, "map">;
+  "chart" | "finder" | "stars" | "account" | Exclude<SiteSectionId, "map">;
 
 /**
  * Every path that `src/main.tsx` splits off from the map: everything else is
@@ -485,6 +532,7 @@ export type SitePageId =
 export const OWN_BUNDLE_PATHS: readonly RegExp[] = [
   MARKET_PATH,
   COMMUNITY_PATH,
+  ACCOUNT_PATH,
   LOST_FOUND_PATH,
   AI_PATH,
   SPOT_PATH,
@@ -631,4 +679,5 @@ export const APP_ROUTES: readonly string[] = [
   TRACK_HREF,
   "/event",
   "/activity",
+  ACCOUNT_HREF,
 ];

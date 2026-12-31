@@ -1909,15 +1909,24 @@ test.describe("on the graph", () => {
       );
       await page.locator("[data-rows-button]").click();
       const sheet = page.getByRole("dialog", { name: "Model and rows" });
-      // The playhead's line on screen, frame by frame, as the blend comes in.
+      // The playhead's line on screen, frame by frame, and how far along its
+      // glide it is, as the blend comes in.
       const lines = page.evaluate(
         () =>
-          new Promise<number[]>((done) => {
-            const seen: number[] = [];
+          new Promise<{ x: number; glided: number | null }[]>((done) => {
+            const seen: { x: number; glided: number | null }[] = [];
             const start = performance.now();
             const frame = () => {
               const line = document.querySelector("[data-playhead-line]");
-              if (line) seen.push(line.getBoundingClientRect().left);
+              const glide = document
+                .getAnimations()
+                .map((one) => one.effect as KeyframeEffect)
+                .find(({ target }) => line && target?.contains(line));
+              if (line)
+                seen.push({
+                  x: line.getBoundingClientRect().left,
+                  glided: glide?.getComputedTiming().progress ?? null,
+                });
               if (performance.now() - start < 2500)
                 requestAnimationFrame(frame);
               else done(seen);
@@ -1938,10 +1947,19 @@ test.describe("on the graph", () => {
         )
         .toBeGreaterThan(width);
       await expect(playhead).toHaveText("Now");
-      const moved = Math.abs(at.at(-1)! - at[0]);
-      const step = Math.max(...at.slice(1).map((x, i) => Math.abs(x - at[i])));
-      expect(moved).toBeGreaterThan(20);
-      expect(step).toBeLessThan(moved / 2);
+      const from = at[0].x;
+      const to = at.at(-1)!.x;
+      expect(Math.abs(to - from)).toBeGreaterThan(20);
+      // Where the glide has it in every frame there was, however many a busy
+      // machine drew: at the start until it sets off, and never ahead of it.
+      const gliding = at.filter(({ glided }) => glided !== null);
+      expect(gliding.length).toBeGreaterThan(0);
+      const astray = gliding.filter(
+        ({ x, glided }) => Math.abs(x - (from + (to - from) * glided!)) > 2,
+      );
+      expect(astray).toEqual([]);
+      const before = at.slice(0, at.indexOf(gliding[0]));
+      expect(before.filter(({ x }) => Math.abs(x - from) > 2)).toEqual([]);
     });
   });
 

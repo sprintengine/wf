@@ -27,7 +27,12 @@ as the open water upwind lets them grow (`fetch`, measured every 10 degrees).
 `beach.ts` is for the open sea: each swell and the wind's own chop come from the
 finest wave model that divides the sea off the beach (`splitSea` in `webcams.ts`),
 `solver.worker.ts` bends, slows and shelters each swell over the real seabed, and
-the page's own wave height off the beach scales the whole. Off the
+the page's own wave height off the beach scales the whole. The forecast's chop is
+the chop out in the bay. Close in it is only as tall and as long as the water the
+wind has crossed can make it (`windSea` in the worker), so a wind off the land
+leaves small ripples by the shore, rougher water further out, and few white horses
+until it is well out. The swell runs in to the beach whatever the wind does, and a
+long one (over about 11 seconds) comes in long level lines. Off the
 beach itself `surf.ts` takes those swells in at its seaward edge and works out the
 shallow water as it moves, 25 times a second on the graphics card, so the waves
 steepen, crash, catch each other up and run up the sand by themselves. It also

@@ -267,9 +267,9 @@ function windSea(grid: Grid, tide: number, U: number, from: number) {
         fetch = 0;
       if (tide - bed[j * n + i] <= 0) continue;
       for (;;) {
-        x += dx * 2;
-        y += dy * 2;
-        fetch += 2 * step;
+        x += dx;
+        y += dy;
+        fetch += step;
         if (x < 0 || y < 0 || x >= n || y >= n) {
           fetch = 1e5;
           break;

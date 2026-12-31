@@ -57,6 +57,7 @@ const SPOT = {
   msl: 2.52, // mean sea level above lowest tide, metres
   facing: 115, // straight out from the beach
   water: { x: 520, y: -40 }, // a place always afloat, where the waves are read
+  open: { x: 5200, y: -600 }, // out in the bay, where the forecast's wind waves are
   surf: { x: 68, y: 295, facing: 115, n: [512, 480], cell: [1, 2] } as SurfBox, // where the breaking waves are worked out
   slope: 0.02, // how steeply the seabed rises toward the beach
   photo: {
@@ -148,6 +149,7 @@ uniform sampler2D uTA, uTB; uniform vec2 uTile; uniform float uMss; uniform floa
 uniform vec2 uWindDir;             // the way it blows, x east z south
 uniform vec3 uSun, uSunCol, uAmb, uFog;
 uniform float uCloud, uDay, uHaze, uRain, uGust;
+uniform float uOpen, uShort;       // height of the wind's sea out in the bay, metres; 0 a clean long swell, 1 a short confused one
 uniform sampler2D uPlate, uDull; uniform float uGrey; uniform vec3 uShot;      // yaw the photo looks along, its focal length in photo widths, drift of the clouds
 uniform vec4 uGrade; uniform float uStand, uBreak;     // uBreak: how fast a front may rise, for its speed, before it breaks
 vec3 lin(vec3 c){ return pow(max(c, 0.0), vec3(2.2)); }
@@ -194,13 +196,15 @@ float swellAt(vec2 p){
   vec2 u = boxUv(uBoxN, p);
   float n1 = n2(p * 0.0031 + uTime * vec2(0.0011, 0.0007)), n3 = n2(p.yx * 0.0078 - uTime * vec2(0.0016, 0.0012));      // short crests, as below
   float n4 = n2(p * 0.021 + uTime * vec2(0.0021, -0.0034));                          // and each crest is itself uneven, high here and gone a few metres on
-  return uSwell * mix(0.30, 1.85, clamp(0.5 * n1 + 0.5 * n3, 0.0, 1.0)) * mix(0.10, 1.95, smoothstep(0.30, 0.70, n4)) * (dot(grab(uAN0, u), cos(grab(uSN0, u) - uSwellW[0])) + dot(grab(uAN1, u), cos(grab(uSN1, u) - uSwellW[1])));
+  return uSwell * mix(1.0, mix(0.30, 1.85, clamp(0.5 * n1 + 0.5 * n3, 0.0, 1.0)) * mix(0.10, 1.95, smoothstep(0.30, 0.70, n4)), uShort) * (dot(grab(uAN0, u), cos(grab(uSN0, u) - uSwellW[0])) + dot(grab(uAN1, u), cos(grab(uSN1, u) - uSwellW[1])));
 }
 // How much of the tiles' wind sea there is at a place: what the shelter, the depth and the gust leave of it.
 float windy(vec2 p, float d, float brk){
   float hs = min(texture(uSea, clamp(boxUv(uBoxB, p), 0.0, 1.0)).r * uChopScale, 0.45 * max(d, 0.0)) * (1.0 - 0.45 * brk);
   return hs / max(uRaised, 0.01) * (0.75 + 0.5 * n2((p - uWindDir * uWind * uTime) * 0.0013));
 }
+// How far the wind has got in raising its sea here: 0 in the lee of the land, 1 out in the bay.
+float grown(vec2 p){ return clamp(texture(uSea, clamp(boxUv(uBoxB, p), 0.0, 1.0)).r * uChopScale / max(uOpen, 0.01), 0.0, 1.0); }
 const mat2 R2 = mat2(0.970, 0.242, -0.242, 0.970);
 float chopAt(vec2 p, float reach){
   float lod = log2(max(reach / uTile.x * 512.0, 1.0));
@@ -225,8 +229,8 @@ Sea seaAt(vec2 p, float reach){
   float im = dot(A0, sin(p0)) + dot(A1, sin(p1));
   // real crests are short: each swell comes in as humps a few tens of metres long that shift about as they run in
   float n1 = n2(p * 0.0031 + uTime * vec2(0.0011, 0.0007)), n3 = n2(p.yx * 0.0078 - uTime * vec2(0.0016, 0.0012));
-  float env = length(vec2(re, im)) * mix(0.35, 2.15, clamp(0.62 * n1 + 0.38 * n3, 0.0, 1.0));
-  float psi = atan(im, re) + 4.6 * (n1 - 0.5) + 2.6 * (n3 - 0.5);
+  float env = length(vec2(re, im)) * mix(1.0, mix(0.35, 2.15, clamp(0.62 * n1 + 0.38 * n3, 0.0, 1.0)), uShort);
+  float psi = atan(im, re) + (4.6 * (n1 - 0.5) + 2.6 * (n3 - 0.5)) * uShort;
   psi = mod(psi + 3.14159, 6.28318) - 3.14159;
   // a wave stands no higher than the water under it lets it
   float big = sqrt(dot(A0, A0) + dot(A1, A1));
@@ -292,9 +296,9 @@ void main(){
   float gustP = 0.55 + 0.9 * n2(pw * vec2(0.0014, 0.0034) - vec2(uTime * 0.010, 0.0));          // gusts darken the water as they cross it
   vec4 ta = texture(uTA, p / uTile.x), tb = texture(uTA, (R2 * p) / (uTile.x * 1.37) + 0.31);
   vec2 q0 = p + (ta.yz + transpose(R2) * tb.yz) * 0.16; vec4 tc = texture(uTB, q0 / uTile.y), td = texture(uTB, (R2 * q0) / (uTile.y * 1.29) + 0.17);
-  float am = mix(0.72, 1.22, clamp(gustP - 0.55, 0.0, 1.0)) * smoothstep(0.0, 0.35, depth) * (1.0 - 0.5 * vI.x), tall = clamp(windy(p, vI.z, vI.x), 0.0, 1.5);
+  float lee = grown(p), am = mix(0.72, 1.22, clamp(gustP - 0.55, 0.0, 1.0)) * smoothstep(0.0, 0.35, depth) * (1.0 - 0.5 * vI.x) * mix(0.90, 1.0, smoothstep(0.08, 0.60, lee)), tall = clamp(windy(p, vI.z, vI.x), 0.0, 1.5) * mix(0.26, 1.0, smoothstep(0.10, 0.80, lee));
   vec2 g = (ta.yz * 1.25 + transpose(R2) * tb.yz * 0.80) * tall * mix(2.3, 1.6, smoothstep(100.0, 600.0, dist)) + (tc.yz * 1.5 + transpose(R2) * td.yz * 1.2) * (0.4 + n2(p * 0.19 - w * uTime * 0.05)) * am * mix(1.0, 0.4, smoothstep(20.0, 200.0, dist));
-  float steep = mix(2.0, 0.8, smoothstep(90.0, 450.0, dist));
+  float steep = mix(2.0, 0.8, smoothstep(90.0, 450.0, dist)) * mix(1.8, 1.0, smoothstep(0.1, 0.8, lee));        // smooth water shows every swell
   vec3 N = normalize(vec3(vN.x * steep, vN.y, vN.z * steep) + vec3(-g.x, 0.0, -g.y));
   // seen from low down, the faces that lean toward the eye fill most of the view
   vec3 toEye = normalize(vec3(V.x, 0.0, V.z));
@@ -316,10 +320,10 @@ void main(){
     vec2 P = p - uEye.xz - w * (f - 0.5) * 2.2 * min(uWind / 6.0, 1.3); float rr = length(P), vv = (3.2 / rr * 1500.0 - 2.0) / 432.0;
     real += ww * (min(texture(uReal, vec2(dot(P, rt.xz) / max(dot(P, fw.xz), 1.0) * 1.12 + fract(n * 0.754 + float(k) * 0.37), 1.0 - vv)).r, 0.50) - 0.425) * smoothstep(1.0, 0.75, vv);
   }
-  real *= 1.35 * clamp(0.35 + 0.8 * rough, 0.3, 1.15) * mix(0.55, 1.0, smoothstep(0.02, 0.22, young + 0.35 * vI.w));
+  real *= mix(0.55, 1.0, smoothstep(0.10, 0.70, lee)) * 1.35 * clamp(0.35 + 0.8 * rough, 0.3, 1.15) * mix(0.55, 1.0, smoothstep(0.02, 0.22, young + 0.35 * vI.w));
 
   float light = dot(uAmb, vec3(0.3333)) * mix(1.0, 0.82, uGrey);
-  vec3 deep = mix(vec3(0.022, 0.050, 0.082), vec3(0.100, 0.112, 0.094), smoothstep(9.0, 0.8, vI.z));   // greener and sandier in the shallows
+  vec3 deep = mix(vec3(0.022, 0.050, 0.082), mix(vec3(0.040, 0.062, 0.076), vec3(0.100, 0.112, 0.094), smoothstep(0.1, 0.8, lee)), smoothstep(9.0, 0.8, vI.z));   // greener in the shallows, and sandy where the wind stirs them
   float crest = clamp((vW.y - uTide) / max(vI.w, 0.25), 0.0, 1.0);
   deep += vec3(0.050, 0.060, 0.030) * crest * crest * smoothstep(0.10, 0.5, vI.w);
   deep = mix(deep, vec3(0.20, 0.185, 0.16), exp(-depth * 3.0) * 0.75);
@@ -391,7 +395,7 @@ void main(){
   float U = mix(uWind, uGust, 0.6) * mix(0.85, 1.15, gust - 0.5);
   float size = (0.35 + 1.15 * s3 * s3 * s3) * clamp(uWind / 9.0, 0.5, 1.7) * mix(0.45, 1.0, smoothstep(0.08, 0.5, young)) ;
   float each = max(size * 2.2 * size * 0.9, 0.05);                                     // square metres of white in one
-  float share = clamp(3.84e-6 * pow(U, 3.41), 0.0, 0.12) * smoothstep(0.05, 0.18, young);
+  float share = clamp(3.84e-6 * pow(U, 3.41), 0.0, 0.12) * smoothstep(0.05, 0.18, young) * smoothstep(0.35, 0.90, grown(p));      // short waves near the land seldom break
   float q = pow(s1, 1.75), dens = uCapN / (0.5 * uFan.y * (R1 * R1 - R0 * R0)) * (1.0 / (1.75 * pow(max(s1, 1e-4), 0.75)));   // how thickly they are sown here
   float want = share / each / dens;
   float on = step(s4, want) * step(0.7, depth) * step(3.0, U);
@@ -432,7 +436,7 @@ void main(){
     float seen = smoothstep(0.0, 0.10, (u.x - 0.50) * 0.42 + (0.215 - u.y));       // where the photo shows the sand itself
     float wet = exp(-max(h - uTide, 0.0) * 5.0);
     vec3 sand = mix(plate(u, 0.0), plate(u, 4.0), 0.55) * 0.97;
-    sand = mix(sand, plate(vec2(u.x, 0.36), 4.5) * vec3(0.62, 0.70, 0.78), 0.34 * wet);
+    sand = mix(sand, plate(vec2(u.x, 0.36), 4.5) * vec3(0.62, 0.70, 0.78), mix(0.60, 0.34, uGrey) * wet);
     c = mix(sand, c, seen);
   }
   o = vec4(graded(c), 1.0);
@@ -506,6 +510,8 @@ export async function beach({
     uChopScale: { value: 1 },
     uWind: { value: 5 },
     uGust: { value: 6 },
+    uOpen: { value: 0.3 },
+    uShort: { value: 1 },
     uWetTop: { value: 4 },
     uWindDir: { value: new THREE.Vector2(1, 0) },
     uSun: { value: new THREE.Vector3(0, 1, 0) },
@@ -704,6 +710,8 @@ export async function beach({
     blown: Float32Array = new Float32Array(1),
     raised: Spectrum | null = null;
 
+  /** A swell from far away, 0 at 11 seconds and 1 at 15: long level crests, all running one way. */
+  const clean = (t: number) => clamp((t - 11) / 4, 0, 1);
   /** The swells, each spread over a few periods and directions as real ones are; the solver takes eight waves. */
   function trainsOf(c: Sea): Train[] {
     const list = c.swells
@@ -720,7 +728,8 @@ export async function beach({
             way = rad(
               s.from +
                 180 +
-                (hash(i * 7 + k * 31 + 5) - 0.5) * (24 + 56 * wild),
+                (hash(i * 7 + k * 31 + 5) - 0.5) *
+                  (24 + 56 * wild - 16 * clean(s.t)),
             );
           return {
             w: (2 * Math.PI) / (s.t * (1 - (0.12 + 0.16 * wild) * q)),
@@ -733,12 +742,15 @@ export async function beach({
       return own.map((t) => ({ ...t, a: (t.a * s.h) / 4 / Math.sqrt(e) }));
     });
   }
-  /** The wind's own sea off the beach: the forecast's height, way and period where it has them. */
+  /**
+   * The wind's own sea off the beach. The forecast has it out in the bay; close
+   * in it has only had the water it crossed to grow on, so it is lower and shorter.
+   */
   function raise(c: Sea): Spectrum {
     const own = windSea(c.wind, c.fetch);
     return spectrum({
-      h: Math.max(off(c).chop, 0.03),
-      t: clamp(c.chop?.t ?? own.t, 1.2, 5),
+      h: Math.max(U.uChopScale.value * windAt(SPOT.water), 0.03),
+      t: clamp(Math.min(c.chop?.t ?? own.t, own.t), 0.8, 5),
       to: rad(-(c.chop?.from ?? c.from)),
       depth: 4,
       wind: c.wind * 0.75 + c.gust * 0.25,
@@ -766,13 +778,13 @@ export async function beach({
     trains = waiting.trains;
     solved = data.out;
     cond = waiting.c;
+    match(cond);
     raised = raise(cond);
     water.set(raised);
     U.uTile.value.set(raised.A.length, raised.B.length);
     U.uMss.value = raised.mss;
     U.uRaised.value = raised.h;
     light(cond);
-    match(cond);
     settle();
   };
   /** How far the wind has blown over water before it reaches the water in view. */
@@ -797,21 +809,25 @@ export async function beach({
    */
   function off(c: Sea) {
     const swells = Math.hypot(...c.swells.map((s) => s.h)),
-      wind = c.chop?.h ?? measure().chop,
+      wind = c.chop?.h ?? windAt(SPOT.open),
       all = Math.hypot(swells, wind) || 1,
       beach = c.beach ?? all;
     return { swell: (beach * swells) / all, chop: (beach * wind) / all };
   }
   /** Scale what was solved to that. */
   function match(c: Sea) {
-    const { swell, chop } = measure(),
-      want = off(c);
+    const open = windAt(SPOT.open),
+      want = off(c),
+      long = c.swells.reduce((e, s) => e + s.h ** 2 * clean(s.t), 0),
+      all = c.swells.reduce((e, s) => e + s.h ** 2, 0);
     U.uSwell.value = clamp(
-      (1.3 * want.swell) / Math.max(swell, 0.01), // as tall as in the photo and the video
+      (1.3 * want.swell) / Math.max(swellNow(), 0.01), // as tall as in the photo and the video
       0,
       14,
     );
-    U.uChopScale.value = clamp(want.chop / Math.max(chop, 0.02), 0, 4);
+    U.uChopScale.value = clamp(want.chop / Math.max(open, 0.02), 0, 4);
+    U.uOpen.value = open * U.uChopScale.value;
+    U.uShort.value = 1 - (0.8 * long) / Math.max(all, 1e-6);
   }
   function light(c: Sea) {
     const s = sunAt(c.time, SPOT.lat, SPOT.lon),
@@ -878,15 +894,15 @@ export async function beach({
     eye.cut();
   }
   /** Height of the wind's sea at a place, as the solver has it. */
-  function windAt(x: number, y: number) {
+  function windAt({ x, y }: { x: number; y: number }) {
     const g = grids.bay,
       i = clamp(Math.round((x - g.x0) / g.step), 0, g.n - 1),
       j = clamp(Math.round((g.y0 - y) / g.step), 0, g.n - 1);
     return blown[j * g.n + i] ?? 0;
   }
-  /** What the simulated water does off the beach, from the solved fields. */
-  function measure() {
-    if (!solved || !cond) return { swell: 1, chop: 0 };
+  /** How tall the swell stands off the beach as solved, metres. */
+  function swellNow() {
+    if (!solved || !cond) return 1;
     const g = grids.near,
       hs = (x: number, y: number) => {
         const i = clamp(Math.round((x - g.x0) / g.step), 0, g.n - 1),
@@ -908,10 +924,7 @@ export async function beach({
       );
       n++;
     }
-    return {
-      swell: e / n,
-      chop: windAt(SPOT.water.x, SPOT.water.y),
-    };
+    return e / n;
   }
 
   // ------------------------------------------------------------ each frame

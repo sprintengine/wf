@@ -144,7 +144,17 @@
   .wf-dialog .wf-dialog__grabber {
     display: block;
   }
+  /* The grabber is the way out: the close button shows for the keyboard. */
+  .wf-dialog .wf-dialog__head > [aria-label="Close"]:not(:focus-visible) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
   .wf-dialog .wf-dialog__head {
+    min-height: calc(var(--sem-space-x6) * 2);
     padding: var(--sem-space-x2-5) var(--sem-space-x3) var(--sem-space-x2-5)
       var(--sem-space-x5);
   }
@@ -170,6 +180,7 @@
   display: block;
 }
 .wf-dialog--sheet .wf-dialog__head {
+  min-height: calc(var(--sem-space-x6) * 2);
   padding: var(--sem-space-x2-5) var(--sem-space-x3) var(--sem-space-x2-5)
     var(--sem-space-x5);
 }

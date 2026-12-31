@@ -224,7 +224,7 @@ export function createCommentsRouter({
     limiter.take(userId, "message");
     const user = await ensureUser(people, userId);
     const resolve = mentions.resolver(reader);
-    const kept = await mentions.keep(body, resolve, async (id) => {
+    const kept = await mentions.keep(body, userId, resolve, async (id) => {
       const said = ID_PATTERN.test(id) ? await repo.get(id) : null;
       return said && said.on.kind === on.kind && said.on.id === on.id
         ? said.authorId

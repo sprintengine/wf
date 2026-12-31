@@ -115,6 +115,10 @@ function contract(name: string, fresh: () => Promise<Store>) {
       expect((await repo.get(id))!.going).toBe(2);
       expect((await repo.get(other.id))!.going).toBe(0);
       expect(await repo.goingTo("dev_cian")).toEqual(new Set([id]));
+      expect(await repo.goingAmong(["dev_cian", "dev_aoife"])).toEqual([
+        { eventId: id, userId: "dev_cian" },
+      ]);
+      expect(await repo.goingAmong([])).toEqual([]);
       await repo.setGoing(id, "dev_cian", false);
       await repo.setGoing(other.id, "dev_cian", false);
       expect((await repo.get(id))!.going).toBe(1);

@@ -35,6 +35,7 @@ import { kmBetween } from "../../lostfound/shared/match.js";
 import { blockSuspended } from "../../site/api/router.js";
 import { ensureUser, type People } from "../../site/api/users.js";
 import {
+  FRIENDS_FIRST_DAYS,
   AT_SPOT_KM,
   AT_SPOT_MAX,
   BOARDS,
@@ -77,6 +78,8 @@ export interface SessionsDeps {
   limiter?: LimiterOf<SessionsAction>;
   onWater?: OnWater;
   now?: () => Date;
+  /** The ids of those this person has added as friends. Left out, nobody has any. */
+  friendsOf?: (userId: string) => Promise<ReadonlySet<string>>;
 }
 
 const HOUR = 3600 * 1000;
@@ -221,6 +224,7 @@ export function createSessionsRouter({
   limiter = createLimiter(undefined, SESSIONS_RATES),
   onWater = onWaterBy(basemapWater()),
   now = () => new Date(),
+  friendsOf = async () => new Set(),
 }: SessionsDeps) {
   const r = new Hono<Env>();
   r.use("*", blockSuspended(people.users));
@@ -387,19 +391,27 @@ export function createSessionsRouter({
     const place = PLACES.get(c.req.param("id"));
     if (!place) return fail(404, "not_found", "There is no such spot.");
     const { userId } = c.var;
-    const [rows, staff] = await Promise.all([
+    const [rows, staff, friends] = await Promise.all([
       repo.near([place.lon, place.lat], AT_SPOT_KM, since()),
       isStaff(userId),
+      userId === null ? new Set<string>() : friendsOf(userId),
     ]);
-    const open = rows.filter((row) =>
-      maySeeSession(row, { userId, staff }, now()),
+    const lately = dublinDay.format(
+      now().getTime() - FRIENDS_FIRST_DAYS * 24 * HOUR,
     );
+    const first = (row: SessionRow) =>
+      Number(friends.has(row.userId) && row.day >= lately);
+    // The sort keeps the order within each.
+    const open = rows
+      .filter((row) => maySeeSession(row, { userId, staff }, now()))
+      .sort((a, b) => first(b) - first(a));
     return c.json({
       sessions: open.slice(0, AT_SPOT_MAX).map((row) => ({
         ...saved(row, staff),
         name: row.name,
         face: faceOf({ id: row.userId, displayName: row.name }),
         mine: row.userId === userId,
+        ...(friends.has(row.userId) && { friend: true as const }),
       })),
       more: rows.length - open.length,
     } satisfies SpotSessions);

@@ -50,6 +50,9 @@ export interface Mentionable {
   detail?: string;
   /** An activity only its rider can see. */
   hidden?: boolean;
+  /** A rider the reader has added, and their picture (site/shared/face.ts). */
+  friend?: true;
+  face?: number;
 }
 
 export interface MentionList {

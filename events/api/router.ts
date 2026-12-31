@@ -16,7 +16,8 @@
  *   DELETE /:id/flags         the site's team: looked at, and it stays
  *
  * Nobody is named: neither who put an event up, who is going nor who added a photo, only the
- * brand or club its author gave and how many.
+ * brand or club its author gave and how many. The one exception is who is going, to a friend:
+ * somebody they have added, who has added them.
  */
 import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
@@ -32,6 +33,7 @@ import { fail } from "../../market/api/src/errors.js";
 import { ID_PATTERN, newId } from "../../market/api/src/ids.js";
 import { keyBelongsTo, type Storage } from "../../market/api/src/storage.js";
 import { presignRequestSchema } from "../../market/shared/validate.js";
+import type { MemberRow } from "../../site/api/repo.js";
 import { blockSuspended } from "../../site/api/router.js";
 import { ensureUser, type People } from "../../site/api/users.js";
 import {
@@ -56,6 +58,8 @@ export interface EventsDeps {
   storage: Storage;
   limiter?: LimiterOf<EventsAction>;
   now?: () => Date;
+  /** Those who have added this person and whom they have added. Left out, nobody has. */
+  friendsOf?: (userId: string) => Promise<MemberRow[]>;
 }
 
 const DAY = 24 * 3600 * 1000;
@@ -129,6 +133,7 @@ export function createEventsRouter({
   storage,
   limiter = createLimiter(undefined, EVENTS_RATES),
   now = () => new Date(),
+  friendsOf = async () => [],
 }: EventsDeps) {
   const r = new Hono<Env>();
   r.use("*", blockSuspended(people.users));
@@ -139,6 +144,20 @@ export function createEventsRouter({
   const drop = (keys: (string | null)[]) =>
     Promise.allSettled(keys.flatMap((key) => (key ? storage.delete(key) : [])));
 
+  /** The names of a reader's friends who are going, by event. */
+  const friendsGoing = async (userId: string | null) => {
+    const names = new Map<string, string[]>();
+    if (userId === null) return names;
+    const friends = await friendsOf(userId);
+    const going = await repo.goingAmong(friends.map((f) => f.userId));
+    // By friend, whose order is by name.
+    for (const friend of friends)
+      for (const { eventId, userId: who } of going)
+        if (who === friend.userId)
+          names.set(eventId, [...(names.get(eventId) ?? []), friend.name]);
+    return names;
+  };
+
   /** An event as one reader sees it. */
   const view = (
     { authorId, photoKey, flags, ...row }: EventRow,
@@ -146,6 +165,7 @@ export function createEventsRouter({
     going: ReadonlySet<string>,
     staff: boolean,
     photos: readonly PhotoRow[],
+    friends?: readonly string[],
   ): MapEvent => ({
     ...row,
     spotName: placeName(row.spotId),
@@ -159,17 +179,19 @@ export function createEventsRouter({
       })),
     iAmGoing: going.has(row.id),
     mine: authorId === userId,
+    ...(friends?.length ? { friends: [...friends] } : {}),
     ...(staff ? { flags } : {}),
   });
 
   /** One event, whole, as the reader sees it. */
   const viewOne = async (row: EventRow, userId: string | null) => {
-    const [staff, going, photos] = await Promise.all([
+    const [staff, going, photos, friends] = await Promise.all([
       isStaff(userId),
       userId === null ? new Set<string>() : repo.goingTo(userId),
       repo.photosOf([row.id]),
+      friendsGoing(userId),
     ]);
-    return view(row, userId, going, staff, photos);
+    return view(row, userId, going, staff, photos, friends.get(row.id));
   };
 
   const eventOf = async (c: Context<Env>): Promise<EventRow> => {
@@ -184,14 +206,17 @@ export function createEventsRouter({
     if (!days.success)
       fail(400, "invalid", "`from` and `to` are days, YYYY-MM-DD.");
     const { userId } = c.var;
-    const [rows, staff, going] = await Promise.all([
+    const [rows, staff, going, friends] = await Promise.all([
       repo.list({ ...days.data, limit: LIST_MAX }),
       isStaff(userId),
       userId === null ? new Set<string>() : repo.goingTo(userId),
+      friendsGoing(userId),
     ]);
     const photos = await repo.photosOf(rows.map((row) => row.id));
     const list: EventsList = {
-      events: rows.map((row) => view(row, userId, going, staff, photos)),
+      events: rows.map((row) =>
+        view(row, userId, going, staff, photos, friends.get(row.id)),
+      ),
     };
     c.header("Cache-Control", "private, no-store");
     return c.json(list);

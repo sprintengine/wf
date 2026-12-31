@@ -4,7 +4,11 @@
  * username they chose, or under a made-up nickname such as "Rider 4821". The
  * handle is made from it, and both are theirs to change afterwards.
  */
-import type { IdentityLookup, IdentityRemoval } from "./identity.js";
+import type {
+  EmailLookup,
+  IdentityLookup,
+  IdentityRemoval,
+} from "./identity.js";
 import type { UsersRepo } from "./repo.js";
 import { USER_LIMITS, madeUpName, type User } from "../shared/types.js";
 import { isReservedHandle } from "../shared/validate.js";
@@ -12,6 +16,8 @@ import { isReservedHandle } from "../shared/validate.js";
 export interface People {
   users: UsersRepo;
   identity: IdentityLookup;
+  /** Whose verified address this is, by user id. Left out, nobody is found by one. */
+  byEmail?: EmailLookup;
   /** Left out or null, accounts cannot be deleted here, and DELETE /me says so. */
   removeIdentity?: IdentityRemoval | null;
 }

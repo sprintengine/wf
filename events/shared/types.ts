@@ -64,8 +64,10 @@ export interface MapEvent extends Omit<EventInput, "photoKey"> {
   photoUrl: string | null;
   /** In the order they were added. */
   photos: EventPhoto[];
-  /** How many have said they are going. Who they are is told to nobody. */
+  /** How many have said they are going. Who they are is told to their friends alone. */
   going: number;
+  /** The nicknames of those of them who are the reader's friends, each having added the other. */
+  friends?: string[];
   /** The reader is one of them. */
   iAmGoing: boolean;
   /** The reader put it up. */

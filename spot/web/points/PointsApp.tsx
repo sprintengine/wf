@@ -191,7 +191,7 @@ function Badges({ mine }: { mine: Contributions }) {
       art: "webcam-maker",
       name: "Webcam maker",
       earned: webcam !== undefined,
-      detail: webcam?.spot ?? "Send a webcam video",
+      detail: webcam?.spot ?? "Add a webcam",
     },
     {
       art: "regular",
@@ -241,7 +241,7 @@ function Listed({ mine }: { mine: Contributions }) {
         ? []
         : [
             [
-              `${verdict === "conditions" ? "Video of the conditions" : "Webcam video"}, ${spot}`,
+              `${verdict === "conditions" ? "Video of the conditions" : "Webcam"}, ${spot}`,
               verdict === null ? "Being checked" : String(WORTH.video[verdict]),
             ],
           ],
@@ -304,11 +304,11 @@ const WAYS: readonly [string, number, string][] = [
     "With when and where you filmed it",
   ],
   [
-    "Webcam video, grey day",
+    "Webcam on a grey day",
     WORTH.video["webcam-grey"],
     "Same view, under cloud",
   ],
-  ["Webcam video", WORTH.video.webcam, "Level and wide, by day, nobody in it"],
+  ["Add a webcam", WORTH.video.webcam, "Level and wide, by day, nobody in it"],
 ];
 
 function HowPointsWork() {

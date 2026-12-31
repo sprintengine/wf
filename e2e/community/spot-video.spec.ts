@@ -75,8 +75,11 @@ test("a spot with no webcam asks for a video, and takes one", async ({
   });
   await page.getByRole("button", { name: "Webcam", exact: true }).click();
   await expect(page.locator("[data-no-webcam]")).toContainText("webcam here");
-  await page.getByRole("button", { name: "Help us out" }).click();
-  await expect(dialog(page)).toContainText("Film Brandon");
+  await page
+    .locator("[data-no-webcam]")
+    .getByRole("button", { name: "Add a webcam" })
+    .click();
+  await expect(dialog(page)).toContainText("Add a webcam at Brandon");
   await expect(
     dialog(page).getByRole("link", { name: "Directions" }),
   ).toHaveAttribute("href", /destination=52\.\d+,-10\.\d+/);
@@ -108,8 +111,8 @@ test("a spot with a webcam takes another, and a link opens it", async ({
 }) => {
   const page = await as(AOIFE);
   await page.goto("/spot/kilcrea");
-  await page.getByRole("button", { name: /^Add a video/ }).click();
-  await expect(dialog(page)).toContainText("Upload your video");
+  await page.getByRole("button", { name: /^Add a webcam/ }).click();
+  await expect(dialog(page)).toContainText("Add a webcam to the community");
   await page.goto("/spot/kilcrea?video");
   await choose(page);
   // Typed over, it is the rider's time.

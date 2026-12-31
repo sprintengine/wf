@@ -541,8 +541,8 @@ function SpotPage({
                   <Row
                     inList
                     onClick={() => setVideo({ step: "upload" })}
-                    title="Add a video"
-                    detail="Help us improve our simulated webcams"
+                    title="Add a webcam"
+                    detail="Share a view with the community"
                     chevron
                   />
                 )}

@@ -221,10 +221,10 @@ export default function VideoDialog({
   const signedIn = Boolean(auth?.signedIn);
   const title =
     step === "where"
-      ? `Film ${spot.name} for us`
+      ? `Add a webcam at ${spot.name}`
       : step === "sent"
         ? "Thanks, we have it"
-        : "Upload your video";
+        : "Add a webcam to the community";
   const actions =
     step === "where" ? (
       <>
@@ -407,8 +407,8 @@ export default function VideoDialog({
             />
           </Field>
           <p className={s.quiet()}>
-            We use your video to improve our simulated webcams. Nobody else sees
-            it.
+            We make the community’s webcams from videos like yours. Only our
+            team sees the video.
           </p>
         </>
       )}

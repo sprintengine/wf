@@ -400,7 +400,7 @@ function Accounts() {
       {FEATURES.comments && (
         <Section title="Videos you send us">
           <P>
-            We use a video you send of a spot to improve our simulated webcams.
+            We use a video you send of a spot to make the community's webcams.
             Only the site's team can see it. With it we keep when and where it
             was filmed, what the file says about the camera, what you tell us
             about the wind, and the forecast for that hour. We are sent an email

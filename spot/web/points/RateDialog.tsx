@@ -155,7 +155,7 @@ export default function RateDialog({
       actions={
         rated ? (
           <>
-            <Button onClick={onVideo}>Add a video</Button>
+            <Button onClick={onVideo}>Add a webcam</Button>
             <Button variant="primary" onClick={onClose}>
               Done
             </Button>

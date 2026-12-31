@@ -383,6 +383,7 @@ export function memoryRepo(
           createdAt: now().toISOString(),
           resolved: false,
         });
+      return !open;
     },
 
     async countReportsBy(reporterId, since) {

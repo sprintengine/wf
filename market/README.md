@@ -36,7 +36,8 @@ market/
 - **Contact reveal**: signed-in buyers ask for the seller's details on a
   listing. That is recorded as an enquiry, which the seller sees as a count on
   each listing. A member can ask 30 sellers a day.
-- **Reports**: any member can report a listing, five a day. The site's team
+- **Reports**: any member can report a listing, five a day. Each new one is
+  emailed to `CONTACT_EMAIL` where the API sends email. The site's team
   settles them under **Your account → Reports**: take the listing down with a
   reason its seller reads, leave it up, or suspend the seller. A listing taken
   down cannot be edited or relisted, and a suspended seller's listings are
@@ -277,5 +278,4 @@ colours mean, the ceilings) are in
 - Limits on visitors who are not signed in. Members are limited
   (`api/src/limits.ts`); a rate limiting rule at Cloudflare would do the
   rest.
-- Email notifications (new enquiry, new review, new report). The team finds
-  reports by opening the Reports tab.
+- Email notifications to sellers (new enquiry, new review).

@@ -296,9 +296,19 @@ function SignIn({
   useEffect(() => {
     if (!pressed || !auth?.loaded) return;
     setPressed(false);
-    if (!auth.signedIn) auth.signIn();
+    if (auth.signedIn) return;
+    // The sign-in comes back to the page's address: to here on it.
+    window.history.replaceState(window.history.state, "", "#comments");
+    auth.signIn();
   }, [pressed, auth]);
   const waiting = asked && !auth?.loaded;
+  // Not known yet whether they are signed in: nothing asks them to be.
+  if (waiting && !pressed)
+    return (
+      <div aria-busy="true" aria-label="Loading">
+        <Skeleton className="w-64 max-w-full" />
+      </div>
+    );
   return (
     <div className={s.gate()}>
       <Button

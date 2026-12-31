@@ -65,3 +65,5 @@
 /event/*        /  200
 /activity       /  200
 /activity/*     /  200
+/account        /  200
+/account/*      /  200

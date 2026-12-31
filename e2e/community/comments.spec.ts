@@ -191,7 +191,10 @@ test("an activity has its comments on its page, and where its rider keeps it", a
 
   const aoife = await as(AOIFE);
   await aoife.goto("/dashboard");
-  await aoife.getByRole("button", { name: "Sign in" }).click(SLOW);
+  await aoife
+    .getByRole("main")
+    .getByRole("button", { name: "Sign in" })
+    .click(SLOW);
   await aoife
     .locator("[data-ride]")
     .filter({ hasText: "12 Sept" })

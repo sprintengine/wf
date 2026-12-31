@@ -4285,7 +4285,6 @@ code {
 
 .wf-top-bar__search {
   min-width: 0;
-  margin-left: 18px;
 }
 .wf-top-bar__gap {
   flex: 1 1 auto;
@@ -4303,23 +4302,14 @@ code {
     gap: var(--sem-space-x2);
     padding: 0 var(--sem-space-x3) 0 var(--sem-space-x4);
   }
-  .wf-top-bar .wf-top-bar__search {
-    order: 1;
-    margin-left: 0;
-  }
   .wf-top-bar .wf-top-bar__actions {
-    order: 2;
     gap: var(--sem-space-x1);
   }
   .wf-top-bar .wf-top-bar__view {
-    order: 2;
     padding: 0 14px;
   }
   .wf-top-bar .wf-top-bar__theme {
     display: none;
-  }
-  .wf-top-bar .wf-top-bar__menu {
-    order: 3;
   }
 }
 .wf-top-bar--phone {
@@ -4327,23 +4317,14 @@ code {
   gap: var(--sem-space-x2);
   padding: 0 var(--sem-space-x3) 0 var(--sem-space-x4);
 }
-.wf-top-bar--phone .wf-top-bar__search {
-  order: 1;
-  margin-left: 0;
-}
 .wf-top-bar--phone .wf-top-bar__actions {
-  order: 2;
   gap: var(--sem-space-x1);
 }
 .wf-top-bar--phone .wf-top-bar__view {
-  order: 2;
   padding: 0 14px;
 }
 .wf-top-bar--phone .wf-top-bar__theme {
   display: none;
-}
-.wf-top-bar--phone .wf-top-bar__menu {
-  order: 3;
 }
 .wf-top-bar--phone .wf-wordmark {
   font-size: var(--sem-font-size-wordmark-sm);
@@ -18624,10 +18605,10 @@ code {
       <div class="demo__window">
         <header class="wf-top-bar ">
           <a class="wf-top-bar__brand" href="#" aria-label="wingfoil.ie, the Spot finder"><span class="wf-wordmark">wingfoil<span class="wf-wordmark__domain">.ie</span></span></a>
-          <div class="wf-top-bar__search"><div class="wf-spot-search"><div class="wf-spot-search__field"><svg class="wf-spot-search__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg><input class="wf-spot-search__input" placeholder="Search spots" aria-label="Search spots" role="combobox" aria-expanded="false" aria-autocomplete="list" /><kbd class="wf-spot-search__key" aria-hidden="true">/</kbd></div></div></div>
           <span class="wf-top-bar__gap"></span>
           <a class="wf-button wf-top-bar__view" href="#" title="The full chart"><svg class="wf-button__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3Z" /><path d="M9 3v15M15 6v15" /></svg><span>Chart</span></a>
           <button class="wf-button wf-button--icon wf-top-bar__theme" type="button" aria-label="Light mode" title="Light mode"><svg class="wf-button__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg></button>
+          <div class="wf-top-bar__search"><div class="wf-spot-search"><div class="wf-spot-search__field"><svg class="wf-spot-search__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg><input class="wf-spot-search__input" placeholder="Search spots" aria-label="Search spots" role="combobox" aria-expanded="false" aria-autocomplete="list" /><kbd class="wf-spot-search__key" aria-hidden="true">/</kbd></div></div></div>
           <div class="wf-top-bar__menu"><button class="wf-button wf-button--icon" type="button" aria-label="Menu" aria-haspopup="menu"><svg class="wf-button__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg></button></div>
         </header>
       </div>
@@ -18635,10 +18616,10 @@ code {
       <div class="demo__window demo__window--narrow">
         <header class="wf-top-bar wf-top-bar--phone">
           <a class="wf-top-bar__brand" href="#" aria-label="wingfoil.ie, the Spot finder"><span class="wf-wordmark">wingfoil<span class="wf-wordmark__domain">.ie</span></span></a>
-          <div class="wf-top-bar__search"><button class="wf-button wf-button--icon wf-button--quiet" type="button" aria-label="Search spots" aria-expanded="false"><svg class="wf-button__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg></button></div>
           <span class="wf-top-bar__gap"></span>
           <a class="wf-button wf-top-bar__view" href="#" title="The full chart"><svg class="wf-button__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3Z" /><path d="M9 3v15M15 6v15" /></svg><span>Chart</span></a>
           <button class="wf-button wf-button--icon wf-top-bar__theme" type="button" aria-label="Light mode" title="Light mode"><svg class="wf-button__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg></button>
+          <div class="wf-top-bar__search"><button class="wf-button wf-button--icon wf-button--quiet" type="button" aria-label="Search spots" aria-expanded="false"><svg class="wf-button__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg></button></div>
           <div class="wf-top-bar__menu"><button class="wf-button wf-button--icon" type="button" aria-label="Menu" aria-haspopup="menu"><svg class="wf-button__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg></button></div>
         </header>
       </div>
@@ -18649,10 +18630,10 @@ code {
       <div class="demo__window">
         <header class="wf-top-bar ">
           <a class="wf-top-bar__brand" href="#" aria-label="wingfoil.ie, the Spot finder"><span class="wf-wordmark">wingfoil<span class="wf-wordmark__domain">.ie</span></span></a>
-          <div class="wf-top-bar__search"><div class="wf-spot-search"><div class="wf-spot-search__field"><svg class="wf-spot-search__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg><input class="wf-spot-search__input" placeholder="Search spots" aria-label="Search spots" role="combobox" aria-expanded="false" aria-autocomplete="list" /><kbd class="wf-spot-search__key" aria-hidden="true">/</kbd></div></div></div>
           <span class="wf-top-bar__gap"></span>
           <a class="wf-button wf-top-bar__view" href="#" title="The full chart"><svg class="wf-button__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3Z" /><path d="M9 3v15M15 6v15" /></svg><span>Chart</span></a>
           <button class="wf-button wf-button--icon wf-top-bar__theme" type="button" aria-label="Dark mode" title="Dark mode"><svg class="wf-button__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" /></svg></button>
+          <div class="wf-top-bar__search"><div class="wf-spot-search"><div class="wf-spot-search__field"><svg class="wf-spot-search__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg><input class="wf-spot-search__input" placeholder="Search spots" aria-label="Search spots" role="combobox" aria-expanded="false" aria-autocomplete="list" /><kbd class="wf-spot-search__key" aria-hidden="true">/</kbd></div></div></div>
           <div class="wf-top-bar__menu"><button class="wf-button wf-button--icon" type="button" aria-label="Menu" aria-haspopup="menu"><svg class="wf-button__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg></button></div>
         </header>
       </div>
@@ -18660,10 +18641,10 @@ code {
       <div class="demo__window demo__window--narrow">
         <header class="wf-top-bar wf-top-bar--phone">
           <a class="wf-top-bar__brand" href="#" aria-label="wingfoil.ie, the Spot finder"><span class="wf-wordmark">wingfoil<span class="wf-wordmark__domain">.ie</span></span></a>
-          <div class="wf-top-bar__search"><button class="wf-button wf-button--icon wf-button--quiet" type="button" aria-label="Search spots" aria-expanded="false"><svg class="wf-button__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg></button></div>
           <span class="wf-top-bar__gap"></span>
           <a class="wf-button wf-top-bar__view" href="#" title="The full chart"><svg class="wf-button__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3Z" /><path d="M9 3v15M15 6v15" /></svg><span>Chart</span></a>
           <button class="wf-button wf-button--icon wf-top-bar__theme" type="button" aria-label="Dark mode" title="Dark mode"><svg class="wf-button__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" /></svg></button>
+          <div class="wf-top-bar__search"><button class="wf-button wf-button--icon wf-button--quiet" type="button" aria-label="Search spots" aria-expanded="false"><svg class="wf-button__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg></button></div>
           <div class="wf-top-bar__menu"><button class="wf-button wf-button--icon" type="button" aria-label="Menu" aria-haspopup="menu"><svg class="wf-button__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg></button></div>
         </header>
       </div>
@@ -18672,9 +18653,9 @@ code {
 <div class="catalog-doc">
 <p>The one top bar, on every page that has a head (<code>ui/TopBar.tsx</code>, <code>topBarStyles</code>): the finder, the chart, a spot's page, How the stars work, the spot index, Use with AI.</p>
 <h4>Anatomy</h4>
-<ul><li>Bar: <code>.wf-top-bar</code>, a <code>&lt;header&gt;</code> 64px tall (56 on a phone), on <code>sem.color.ground</code>, <code>sem.space.x6</code> in from the sides, with one <code>sem.rule.hairline</code> of <code>sem.color.line</code> under it and nothing heavier.</li><li>Brand: <code>.wf-top-bar__brand</code>, a link home holding the [Wordmark](../wordmark/component.md), named &quot;wingfoil.ie, the Spot finder&quot;.</li><li>Search: <code>.wf-top-bar__search</code>, the [Spot search](../spot-search/component.md), 18px after the wordmark.</li><li>Gap: <code>.wf-top-bar__gap</code>, which pushes the rest to the right.</li><li>Actions (optional): <code>.wf-top-bar__actions</code>, a section's own few actions (the marketplace's Sell, the community's bell).</li><li>View: <code>.wf-top-bar__view</code>, one outlined [Button](../button/component.md) with an icon to the other view: &quot;Chart&quot; (a map icon) from the finder and the pages, &quot;Spots&quot; (a list icon) on the chart.</li><li>Theme: <code>.wf-top-bar__theme</code>, a round outlined icon button showing what it switches to (the sun in dark, the moon in light).</li><li>Menu: <code>.wf-top-bar__menu</code>, the site menu's round button at the far right.</li></ul>
+<ul><li>Bar: <code>.wf-top-bar</code>, a <code>&lt;header&gt;</code> 64px tall (56 on a phone), on <code>sem.color.ground</code>, <code>sem.space.x6</code> in from the sides, with one <code>sem.rule.hairline</code> of <code>sem.color.line</code> under it and nothing heavier.</li><li>Brand: <code>.wf-top-bar__brand</code>, a link home holding the [Wordmark](../wordmark/component.md), named &quot;wingfoil.ie, the Spot finder&quot;.</li><li>Gap: <code>.wf-top-bar__gap</code>, which pushes the rest to the right.</li><li>Actions (optional): <code>.wf-top-bar__actions</code>, a section's own few actions (the marketplace's Sell, the community's bell).</li><li>View: <code>.wf-top-bar__view</code>, one outlined [Button](../button/component.md) with an icon to the other view: &quot;Chart&quot; (a map icon) from the finder and the pages, &quot;Spots&quot; (a list icon) on the chart.</li><li>Theme: <code>.wf-top-bar__theme</code>, a round outlined icon button showing what it switches to (the sun in dark, the moon in light).</li><li>Search: <code>.wf-top-bar__search</code>, the [Spot search](../spot-search/component.md), beside the menu on every page.</li><li>Menu: <code>.wf-top-bar__menu</code>, the site menu's round button at the far right.</li></ul>
 <h4>Variants</h4>
-<ul><li><strong>Computer</strong> (the default) and <strong>phone</strong> (under <code>sem.breakpoint.wide</code>, by the width): 56px tall, the search folded into a round button after the wordmark, the view button a little narrower, light or dark moved into the menu. <code>--phone</code> draws it at any width for a static rendering.</li></ul>
+<ul><li><strong>Computer</strong> (the default) and <strong>phone</strong> (under <code>sem.breakpoint.wide</code>, by the width): 56px tall, the search folded into a round button in its place, the view button a little narrower, light or dark moved into the menu. <code>--phone</code> draws it at any width for a static rendering.</li></ul>
 <h4>States</h4>
 <ul><li>None of its own; its links and buttons carry theirs.</li></ul>
 <h4>Usage</h4>
@@ -18724,7 +18705,6 @@ code {
 
 .wf-top-bar__search {
   min-width: 0;
-  margin-left: 18px;
 }
 .wf-top-bar__gap {
   flex: 1 1 auto;
@@ -18742,23 +18722,14 @@ code {
     gap: var(--sem-space-x2);
     padding: 0 var(--sem-space-x3) 0 var(--sem-space-x4);
   }
-  .wf-top-bar .wf-top-bar__search {
-    order: 1;
-    margin-left: 0;
-  }
   .wf-top-bar .wf-top-bar__actions {
-    order: 2;
     gap: var(--sem-space-x1);
   }
   .wf-top-bar .wf-top-bar__view {
-    order: 2;
     padding: 0 14px;
   }
   .wf-top-bar .wf-top-bar__theme {
     display: none;
-  }
-  .wf-top-bar .wf-top-bar__menu {
-    order: 3;
   }
 }
 .wf-top-bar--phone {
@@ -18766,23 +18737,14 @@ code {
   gap: var(--sem-space-x2);
   padding: 0 var(--sem-space-x3) 0 var(--sem-space-x4);
 }
-.wf-top-bar--phone .wf-top-bar__search {
-  order: 1;
-  margin-left: 0;
-}
 .wf-top-bar--phone .wf-top-bar__actions {
-  order: 2;
   gap: var(--sem-space-x1);
 }
 .wf-top-bar--phone .wf-top-bar__view {
-  order: 2;
   padding: 0 14px;
 }
 .wf-top-bar--phone .wf-top-bar__theme {
   display: none;
-}
-.wf-top-bar--phone .wf-top-bar__menu {
-  order: 3;
 }
 .wf-top-bar--phone .wf-wordmark {
   font-size: var(--sem-font-size-wordmark-sm);
@@ -18860,10 +18822,10 @@ code {
       &lt;div class=&quot;demo__window&quot;&gt;
         &lt;header class=&quot;wf-top-bar &quot;&gt;
           &lt;a class=&quot;wf-top-bar__brand&quot; href=&quot;#&quot; aria-label=&quot;wingfoil.ie, the Spot finder&quot;&gt;&lt;span class=&quot;wf-wordmark&quot;&gt;wingfoil&lt;span class=&quot;wf-wordmark__domain&quot;&gt;.ie&lt;/span&gt;&lt;/span&gt;&lt;/a&gt;
-          &lt;div class=&quot;wf-top-bar__search&quot;&gt;&lt;div class=&quot;wf-spot-search&quot;&gt;&lt;div class=&quot;wf-spot-search__field&quot;&gt;&lt;svg class=&quot;wf-spot-search__icon&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.75&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;11&quot; cy=&quot;11&quot; r=&quot;7&quot; /&gt;&lt;path d=&quot;m20 20-3.5-3.5&quot; /&gt;&lt;/svg&gt;&lt;input class=&quot;wf-spot-search__input&quot; placeholder=&quot;Search spots&quot; aria-label=&quot;Search spots&quot; role=&quot;combobox&quot; aria-expanded=&quot;false&quot; aria-autocomplete=&quot;list&quot; /&gt;&lt;kbd class=&quot;wf-spot-search__key&quot; aria-hidden=&quot;true&quot;&gt;/&lt;/kbd&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
           &lt;span class=&quot;wf-top-bar__gap&quot;&gt;&lt;/span&gt;
           &lt;a class=&quot;wf-button wf-top-bar__view&quot; href=&quot;#&quot; title=&quot;The full chart&quot;&gt;&lt;svg class=&quot;wf-button__icon&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3Z&quot; /&gt;&lt;path d=&quot;M9 3v15M15 6v15&quot; /&gt;&lt;/svg&gt;&lt;span&gt;Chart&lt;/span&gt;&lt;/a&gt;
           &lt;button class=&quot;wf-button wf-button--icon wf-top-bar__theme&quot; type=&quot;button&quot; aria-label=&quot;Light mode&quot; title=&quot;Light mode&quot;&gt;&lt;svg class=&quot;wf-button__icon&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;4&quot; /&gt;&lt;path d=&quot;M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4&quot; /&gt;&lt;/svg&gt;&lt;/button&gt;
+          &lt;div class=&quot;wf-top-bar__search&quot;&gt;&lt;div class=&quot;wf-spot-search&quot;&gt;&lt;div class=&quot;wf-spot-search__field&quot;&gt;&lt;svg class=&quot;wf-spot-search__icon&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.75&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;11&quot; cy=&quot;11&quot; r=&quot;7&quot; /&gt;&lt;path d=&quot;m20 20-3.5-3.5&quot; /&gt;&lt;/svg&gt;&lt;input class=&quot;wf-spot-search__input&quot; placeholder=&quot;Search spots&quot; aria-label=&quot;Search spots&quot; role=&quot;combobox&quot; aria-expanded=&quot;false&quot; aria-autocomplete=&quot;list&quot; /&gt;&lt;kbd class=&quot;wf-spot-search__key&quot; aria-hidden=&quot;true&quot;&gt;/&lt;/kbd&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
           &lt;div class=&quot;wf-top-bar__menu&quot;&gt;&lt;button class=&quot;wf-button wf-button--icon&quot; type=&quot;button&quot; aria-label=&quot;Menu&quot; aria-haspopup=&quot;menu&quot;&gt;&lt;svg class=&quot;wf-button__icon&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M4 6h16M4 12h16M4 18h16&quot; /&gt;&lt;/svg&gt;&lt;/button&gt;&lt;/div&gt;
         &lt;/header&gt;
       &lt;/div&gt;
@@ -18871,10 +18833,10 @@ code {
       &lt;div class=&quot;demo__window demo__window--narrow&quot;&gt;
         &lt;header class=&quot;wf-top-bar wf-top-bar--phone&quot;&gt;
           &lt;a class=&quot;wf-top-bar__brand&quot; href=&quot;#&quot; aria-label=&quot;wingfoil.ie, the Spot finder&quot;&gt;&lt;span class=&quot;wf-wordmark&quot;&gt;wingfoil&lt;span class=&quot;wf-wordmark__domain&quot;&gt;.ie&lt;/span&gt;&lt;/span&gt;&lt;/a&gt;
-          &lt;div class=&quot;wf-top-bar__search&quot;&gt;&lt;button class=&quot;wf-button wf-button--icon wf-button--quiet&quot; type=&quot;button&quot; aria-label=&quot;Search spots&quot; aria-expanded=&quot;false&quot;&gt;&lt;svg class=&quot;wf-button__icon&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;11&quot; cy=&quot;11&quot; r=&quot;7&quot; /&gt;&lt;path d=&quot;m20 20-3.5-3.5&quot; /&gt;&lt;/svg&gt;&lt;/button&gt;&lt;/div&gt;
           &lt;span class=&quot;wf-top-bar__gap&quot;&gt;&lt;/span&gt;
           &lt;a class=&quot;wf-button wf-top-bar__view&quot; href=&quot;#&quot; title=&quot;The full chart&quot;&gt;&lt;svg class=&quot;wf-button__icon&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3Z&quot; /&gt;&lt;path d=&quot;M9 3v15M15 6v15&quot; /&gt;&lt;/svg&gt;&lt;span&gt;Chart&lt;/span&gt;&lt;/a&gt;
           &lt;button class=&quot;wf-button wf-button--icon wf-top-bar__theme&quot; type=&quot;button&quot; aria-label=&quot;Light mode&quot; title=&quot;Light mode&quot;&gt;&lt;svg class=&quot;wf-button__icon&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;4&quot; /&gt;&lt;path d=&quot;M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4&quot; /&gt;&lt;/svg&gt;&lt;/button&gt;
+          &lt;div class=&quot;wf-top-bar__search&quot;&gt;&lt;button class=&quot;wf-button wf-button--icon wf-button--quiet&quot; type=&quot;button&quot; aria-label=&quot;Search spots&quot; aria-expanded=&quot;false&quot;&gt;&lt;svg class=&quot;wf-button__icon&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;11&quot; cy=&quot;11&quot; r=&quot;7&quot; /&gt;&lt;path d=&quot;m20 20-3.5-3.5&quot; /&gt;&lt;/svg&gt;&lt;/button&gt;&lt;/div&gt;
           &lt;div class=&quot;wf-top-bar__menu&quot;&gt;&lt;button class=&quot;wf-button wf-button--icon&quot; type=&quot;button&quot; aria-label=&quot;Menu&quot; aria-haspopup=&quot;menu&quot;&gt;&lt;svg class=&quot;wf-button__icon&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M4 6h16M4 12h16M4 18h16&quot; /&gt;&lt;/svg&gt;&lt;/button&gt;&lt;/div&gt;
         &lt;/header&gt;
       &lt;/div&gt;
@@ -18885,10 +18847,10 @@ code {
       &lt;div class=&quot;demo__window&quot;&gt;
         &lt;header class=&quot;wf-top-bar &quot;&gt;
           &lt;a class=&quot;wf-top-bar__brand&quot; href=&quot;#&quot; aria-label=&quot;wingfoil.ie, the Spot finder&quot;&gt;&lt;span class=&quot;wf-wordmark&quot;&gt;wingfoil&lt;span class=&quot;wf-wordmark__domain&quot;&gt;.ie&lt;/span&gt;&lt;/span&gt;&lt;/a&gt;
-          &lt;div class=&quot;wf-top-bar__search&quot;&gt;&lt;div class=&quot;wf-spot-search&quot;&gt;&lt;div class=&quot;wf-spot-search__field&quot;&gt;&lt;svg class=&quot;wf-spot-search__icon&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.75&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;11&quot; cy=&quot;11&quot; r=&quot;7&quot; /&gt;&lt;path d=&quot;m20 20-3.5-3.5&quot; /&gt;&lt;/svg&gt;&lt;input class=&quot;wf-spot-search__input&quot; placeholder=&quot;Search spots&quot; aria-label=&quot;Search spots&quot; role=&quot;combobox&quot; aria-expanded=&quot;false&quot; aria-autocomplete=&quot;list&quot; /&gt;&lt;kbd class=&quot;wf-spot-search__key&quot; aria-hidden=&quot;true&quot;&gt;/&lt;/kbd&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
           &lt;span class=&quot;wf-top-bar__gap&quot;&gt;&lt;/span&gt;
           &lt;a class=&quot;wf-button wf-top-bar__view&quot; href=&quot;#&quot; title=&quot;The full chart&quot;&gt;&lt;svg class=&quot;wf-button__icon&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3Z&quot; /&gt;&lt;path d=&quot;M9 3v15M15 6v15&quot; /&gt;&lt;/svg&gt;&lt;span&gt;Chart&lt;/span&gt;&lt;/a&gt;
           &lt;button class=&quot;wf-button wf-button--icon wf-top-bar__theme&quot; type=&quot;button&quot; aria-label=&quot;Dark mode&quot; title=&quot;Dark mode&quot;&gt;&lt;svg class=&quot;wf-button__icon&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z&quot; /&gt;&lt;/svg&gt;&lt;/button&gt;
+          &lt;div class=&quot;wf-top-bar__search&quot;&gt;&lt;div class=&quot;wf-spot-search&quot;&gt;&lt;div class=&quot;wf-spot-search__field&quot;&gt;&lt;svg class=&quot;wf-spot-search__icon&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.75&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;11&quot; cy=&quot;11&quot; r=&quot;7&quot; /&gt;&lt;path d=&quot;m20 20-3.5-3.5&quot; /&gt;&lt;/svg&gt;&lt;input class=&quot;wf-spot-search__input&quot; placeholder=&quot;Search spots&quot; aria-label=&quot;Search spots&quot; role=&quot;combobox&quot; aria-expanded=&quot;false&quot; aria-autocomplete=&quot;list&quot; /&gt;&lt;kbd class=&quot;wf-spot-search__key&quot; aria-hidden=&quot;true&quot;&gt;/&lt;/kbd&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
           &lt;div class=&quot;wf-top-bar__menu&quot;&gt;&lt;button class=&quot;wf-button wf-button--icon&quot; type=&quot;button&quot; aria-label=&quot;Menu&quot; aria-haspopup=&quot;menu&quot;&gt;&lt;svg class=&quot;wf-button__icon&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M4 6h16M4 12h16M4 18h16&quot; /&gt;&lt;/svg&gt;&lt;/button&gt;&lt;/div&gt;
         &lt;/header&gt;
       &lt;/div&gt;
@@ -18896,10 +18858,10 @@ code {
       &lt;div class=&quot;demo__window demo__window--narrow&quot;&gt;
         &lt;header class=&quot;wf-top-bar wf-top-bar--phone&quot;&gt;
           &lt;a class=&quot;wf-top-bar__brand&quot; href=&quot;#&quot; aria-label=&quot;wingfoil.ie, the Spot finder&quot;&gt;&lt;span class=&quot;wf-wordmark&quot;&gt;wingfoil&lt;span class=&quot;wf-wordmark__domain&quot;&gt;.ie&lt;/span&gt;&lt;/span&gt;&lt;/a&gt;
-          &lt;div class=&quot;wf-top-bar__search&quot;&gt;&lt;button class=&quot;wf-button wf-button--icon wf-button--quiet&quot; type=&quot;button&quot; aria-label=&quot;Search spots&quot; aria-expanded=&quot;false&quot;&gt;&lt;svg class=&quot;wf-button__icon&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;11&quot; cy=&quot;11&quot; r=&quot;7&quot; /&gt;&lt;path d=&quot;m20 20-3.5-3.5&quot; /&gt;&lt;/svg&gt;&lt;/button&gt;&lt;/div&gt;
           &lt;span class=&quot;wf-top-bar__gap&quot;&gt;&lt;/span&gt;
           &lt;a class=&quot;wf-button wf-top-bar__view&quot; href=&quot;#&quot; title=&quot;The full chart&quot;&gt;&lt;svg class=&quot;wf-button__icon&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3Z&quot; /&gt;&lt;path d=&quot;M9 3v15M15 6v15&quot; /&gt;&lt;/svg&gt;&lt;span&gt;Chart&lt;/span&gt;&lt;/a&gt;
           &lt;button class=&quot;wf-button wf-button--icon wf-top-bar__theme&quot; type=&quot;button&quot; aria-label=&quot;Dark mode&quot; title=&quot;Dark mode&quot;&gt;&lt;svg class=&quot;wf-button__icon&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z&quot; /&gt;&lt;/svg&gt;&lt;/button&gt;
+          &lt;div class=&quot;wf-top-bar__search&quot;&gt;&lt;button class=&quot;wf-button wf-button--icon wf-button--quiet&quot; type=&quot;button&quot; aria-label=&quot;Search spots&quot; aria-expanded=&quot;false&quot;&gt;&lt;svg class=&quot;wf-button__icon&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;11&quot; cy=&quot;11&quot; r=&quot;7&quot; /&gt;&lt;path d=&quot;m20 20-3.5-3.5&quot; /&gt;&lt;/svg&gt;&lt;/button&gt;&lt;/div&gt;
           &lt;div class=&quot;wf-top-bar__menu&quot;&gt;&lt;button class=&quot;wf-button wf-button--icon&quot; type=&quot;button&quot; aria-label=&quot;Menu&quot; aria-haspopup=&quot;menu&quot;&gt;&lt;svg class=&quot;wf-button__icon&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M4 6h16M4 12h16M4 18h16&quot; /&gt;&lt;/svg&gt;&lt;/button&gt;&lt;/div&gt;
         &lt;/header&gt;
       &lt;/div&gt;

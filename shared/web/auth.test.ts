@@ -107,6 +107,7 @@ function standInForClerk() {
   const seen = {
     provider: undefined as Record<string, unknown> | undefined,
     signOut: vi.fn(async (_options?: { redirectUrl?: string }) => {}),
+    openSignIn: vi.fn((_options?: Record<string, unknown>) => {}),
   };
   vi.doMock("@clerk/clerk-react", () => ({
     ClerkProvider: ({
@@ -133,7 +134,7 @@ function standInForClerk() {
         primaryEmailAddress: { emailAddress: "ann@example.com" },
       },
     }),
-    useClerk: () => ({ openSignIn: () => {} }),
+    useClerk: () => ({ openSignIn: seen.openSignIn }),
   }));
   return seen;
 }
@@ -148,6 +149,7 @@ describe("the bridge over the identity provider", () => {
       publishableKey: "pk_test_bridge",
       afterSignOutUrl: "/community",
       signInFallbackRedirectUrl: "/community",
+      signUpFallbackRedirectUrl: "/community",
     });
     expect(auth.provider).toBe("clerk");
     expect(auth.loaded).toBe(true);
@@ -161,6 +163,39 @@ describe("the bridge over the identity provider", () => {
     await expect(auth.getToken()).resolves.toBe("session-token");
     await auth.signOut();
     expect(clerk.signOut).toHaveBeenCalledWith({ redirectUrl: "/community" });
+  });
+
+  it("comes back to where it was opened, from a first sign-in too, with the sign-in loaded there", async () => {
+    const clerk = standInForClerk();
+    const auth = await authWith({ clerk: "pk_test_bridge" });
+    const kept = new Map<string, string>();
+    const store = {
+      getItem: (key: string) => kept.get(key) ?? null,
+      setItem: (key: string, value: string) => void kept.set(key, value),
+      removeItem: (key: string) => void kept.delete(key),
+    };
+    vi.stubGlobal("sessionStorage", store);
+    vi.stubGlobal("localStorage", { ...store, getItem: () => null });
+    vi.stubGlobal("location", {
+      pathname: "/spot/kilcrea",
+      search: "?day=2026-12-31",
+      hash: "#comments",
+    });
+    const { signedInHint, setSignedInHint } = await import("./signedIn");
+    expect(signedInHint()).toBe(false);
+    auth.signIn();
+    const back = "/spot/kilcrea?day=2026-12-31#comments";
+    expect(clerk.openSignIn).toHaveBeenCalledWith({
+      fallbackRedirectUrl: back,
+      signUpFallbackRedirectUrl: back,
+    });
+    // The page it comes back to loads the sign-in, though it has never been
+    // told of one, and goes on doing so while nobody is signed in yet.
+    expect(signedInHint()).toBe(true);
+    setSignedInHint(false);
+    expect(signedInHint()).toBe(true);
+    setSignedInHint(true);
+    expect(kept.get("wingfoil:signing-in")).toBeUndefined();
   });
 
   it("is never a dev identity, whatever the build asked and the browser keeps", async () => {

@@ -1314,12 +1314,12 @@
    ground the map shows through a little, and an hour of the chart's with no
    wind to show. */
 :root {
-  --map-float: #ffffffd9;
+  --map-float: #ffffffb3;
   /* The night on a strip coloured with wind: no blue in it, so it is not taken for a light wind. */
   --strip-wind-night: #c6c6cb;
 }
 :root[data-theme="dark"] {
-  --map-float: #0c0c0ed1;
+  --map-float: #0c0c0e99;
   /* The night on a strip coloured with wind: no blue in it, so it is not taken for a light wind. */
   --strip-wind-night: #070a16;
 }

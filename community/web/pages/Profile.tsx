@@ -194,7 +194,7 @@ export function Profile({ handle }: ProfileProps) {
   // `me` is nobody's handle: it is whoever is asking.
   if (handle === ME)
     return (
-      <MembersOnly what="your profile">
+      <MembersOnly what="your account">
         <Mine />
       </MembersOnly>
     );
@@ -409,6 +409,7 @@ function Gear({ id }: { id: string }) {
  */
 function Own({ onSaved }: { onSaved: () => void }) {
   const api = useApi();
+  const auth = useSiteAuth();
   const styles = profileStyles();
   const [user, setUser] = useState<User | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
@@ -490,6 +491,14 @@ function Own({ onSaved }: { onSaved: () => void }) {
           <Button size="sm" onClick={() => setEditing(true)}>
             <Pencil size={16} strokeWidth={1.75} aria-hidden="true" />
             <span>Edit profile</span>
+          </Button>
+          {auth.manage && (
+            <Button size="sm" onClick={auth.manage}>
+              Email and password
+            </Button>
+          )}
+          <Button size="sm" onClick={() => void auth.signOut()}>
+            Sign out
           </Button>
           <DeleteAccount />
         </div>

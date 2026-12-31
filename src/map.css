@@ -1348,13 +1348,15 @@
    the boxes' soft shadow. */
 .chart-tools {
   position: absolute;
-  top: max(14px, calc(env(safe-area-inset-top) + 8px));
-  left: max(14px, env(safe-area-inset-left));
-  right: max(14px, env(safe-area-inset-right));
+  /* Where the top bar has the same buttons, so none moves from one to the other. */
+  top: env(safe-area-inset-top);
+  right: max(24px, env(safe-area-inset-right));
   z-index: 23;
   display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
+  /* The bar's, without the hairline under it. */
+  height: 63px;
+  justify-content: flex-end;
   pointer-events: none;
 }
 .chart-tools > * {
@@ -1365,29 +1367,40 @@
 .chart-tools:has([data-spot-search][data-phone]) {
   z-index: var(--z-index-dialog);
 }
-.ct-start,
 .ct-end {
   display: flex;
+  align-items: center;
   gap: 8px;
 }
-/* The wordmark: a pill the map shows through a little (.map-float). */
-.ct-brand {
-  display: flex;
-  align-items: center;
-  height: 44px;
-  padding: 0 16px 2px;
-  border-radius: var(--radius-pill);
-  color: var(--color-ink);
-  text-decoration: none;
-}
-.ct-brand:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-}
+/* Each shows the map through, as what floats at its foot does (.map-float). */
 .chart-tools .ct-end > button,
 .chart-tools .f5-site-menu > button,
 .chart-tools [data-spot-search-open] {
+  border-color: transparent;
+  background: var(--map-float);
+  box-shadow:
+    var(--shadow-float),
+    inset 0 0 0 1px var(--color-line);
+}
+.chart-tools [data-account-face] > span {
   box-shadow: var(--shadow-float);
+}
+/* A phone's finder map has one glass for all that floats on it: the buttons
+   at the top and the side, and the time line at the foot (.is-slim). */
+.app-shell[data-narrow="map"] {
+  --map-glass: color-mix(in srgb, var(--color-ground) 35%, transparent);
+  --map-glass-blur: blur(10px) saturate(1.4);
+}
+.app-shell[data-narrow="map"]
+  :is(
+    .chart-tools .ct-end > button,
+    .chart-tools .f5-site-menu > button,
+    .chart-tools [data-spot-search-open],
+    .md-side .map-float
+  ) {
+  background: var(--map-glass);
+  backdrop-filter: var(--map-glass-blur);
+  -webkit-backdrop-filter: var(--map-glass-blur);
 }
 /* The finder's List: a pill as tall as the round buttons beside it. */
 .chart-tools .view-switch {
@@ -1400,9 +1413,8 @@
 }
 @media (max-width: 720px) {
   .chart-tools {
-    top: max(10px, calc(env(safe-area-inset-top) + 6px));
-    left: max(10px, env(safe-area-inset-left));
-    right: max(10px, env(safe-area-inset-right));
+    height: 55px;
+    right: max(16px, env(safe-area-inset-right));
   }
 }
 
@@ -1974,9 +1986,9 @@ p.map-legend {
   position: absolute;
   z-index: -1;
   inset: 0 0 calc(-1px - env(safe-area-inset-bottom));
-  background: color-mix(in srgb, var(--color-ground) 35%, transparent);
-  backdrop-filter: blur(10px) saturate(1.4);
-  -webkit-backdrop-filter: blur(10px) saturate(1.4);
+  background: var(--map-glass);
+  backdrop-filter: var(--map-glass-blur);
+  -webkit-backdrop-filter: var(--map-glass-blur);
   transition:
     top var(--transition-duration-fast) ease-out,
     background-color var(--transition-duration-fast) ease-out;
@@ -2318,7 +2330,13 @@ p.map-legend {
     cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
 }
 .narrow-foot .md-side {
-  bottom: calc(100% + 8px + var(--nf-peek, 0px));
+  right: 16px;
+  bottom: calc(100% + 8px);
+}
+/* A spot's card has the foot of the map: the round buttons wait until it is
+   closed, rather than climb over the ones at the top. */
+.narrow-foot:has(.spot-peek) .md-side {
+  display: none;
 }
 @keyframes spot-peek-in {
   from {

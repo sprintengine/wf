@@ -161,6 +161,7 @@ describe("SITE_SECTIONS", () => {
       { id: "lost-found", href: "/lost-and-found", label: "Lost and found" },
       { id: "sessions", href: "/dashboard", label: "Your activities" },
       { id: "leaderboards", href: "/leaderboards", label: "Leaderboards" },
+      { id: "account", href: "/account", label: "Your account" },
       { id: "ai", href: "/ai", label: "Use with AI" },
     ]);
   });
@@ -375,13 +376,13 @@ describe("siteSections", () => {
       siteSections({ market, community }).map((s) => s.id);
     expect(ids(true, true)).toEqual(["map", "market", "community", "ai"]);
     expect(ids(false, false)).toEqual(["map", "ai"]);
-    expect(ids(true, false)).toEqual(["map", "market", "ai"]);
+    expect(ids(true, false)).toEqual(["map", "market", "account", "ai"]);
     expect(ids(false, true)).toEqual(["map", "community", "ai"]);
     expect(
       siteSections({ market: false, community: false, sessions: true }).map(
         (s) => s.id,
       ),
-    ).toEqual(["map", "sessions", "leaderboards", "ai"]);
+    ).toEqual(["map", "sessions", "leaderboards", "account", "ai"]);
   });
 });
 
@@ -392,6 +393,19 @@ describe("isSwitchedOffPath", () => {
       expect(isSwitchedOffPath(path, rest)).toBe(true);
       expect(isSwitchedOffPath(path, { ...rest, lostFound: true })).toBe(false);
     }
+  });
+
+  it("is the account's, unless it has no home in the community and there is a sign-in", () => {
+    const rest = { market: false, lostFound: true };
+    expect(isSwitchedOffPath("/account", { ...rest, community: false })).toBe(
+      false,
+    );
+    expect(isSwitchedOffPath("/account", { ...rest, community: true })).toBe(
+      true,
+    );
+    expect(
+      isSwitchedOffPath("/account", { market: false, community: false }),
+    ).toBe(true);
   });
 
   it("is a switched-off section's path, and nothing else", () => {
@@ -426,6 +440,7 @@ describe("APP_ROUTES", () => {
       "/lost-and-found",
       "/dashboard",
       "/leaderboards",
+      "/account",
       "/ai",
       "/riders",
       "/spot",

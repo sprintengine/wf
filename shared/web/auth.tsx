@@ -28,6 +28,8 @@ export interface SiteAuth {
   identity: { name: string | null; email: string | null };
   getToken(): Promise<string | null>;
   signIn(): void;
+  /** Opens the account's email, password and linked accounts, where the provider keeps them. */
+  manage: (() => void) | null;
   signOut(): Promise<void>;
 }
 
@@ -39,6 +41,7 @@ const none: SiteAuth = {
   identity: { name: null, email: null },
   getToken: async () => null,
   signIn: () => {},
+  manage: null,
   signOut: async () => {},
 };
 
@@ -111,6 +114,7 @@ function devAuth(name: string): SiteAuth {
     identity: { name, email: `${name}@example.com` },
     getToken: async () => `dev:${name}`,
     signIn: () => {},
+    manage: null,
     signOut: async () => {},
   };
 }
@@ -140,6 +144,7 @@ function ClerkBridge({
         clerk.openSignIn({
           fallbackRedirectUrl: location.pathname + location.search,
         }),
+      manage: () => clerk.openUserProfile(),
       signOut: () => signOut({ redirectUrl: home }),
     }),
     [isLoaded, isSignedIn, userId, user, getToken, clerk, signOut, home],

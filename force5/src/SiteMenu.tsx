@@ -50,6 +50,7 @@ import { ChartGlyph } from "../../shared/web/ChartGlyph";
 import { FEATURES, type SiteFeatures } from "../../shared/web/features";
 import {
   about,
+  account,
   community,
   lostFound,
   track,
@@ -92,6 +93,7 @@ const ROW_GLYPH: Record<SiteNavId | Exclude<SiteSectionId, "map">, GlyphDef> = {
   "lost-found": lostFound,
   sessions: track,
   leaderboards: trophy,
+  account,
   ai: useWithAi,
 };
 
@@ -225,7 +227,9 @@ export function SiteNav({
    */
   go?: Partial<Record<SiteNavId, () => void>>;
   features?: Pick<SiteFeatures, "market" | "community"> &
-    Partial<Pick<SiteFeatures, "lostFound" | "sessions">>;
+    Partial<
+      Pick<SiteFeatures, "comments" | "lostFound" | "events" | "sessions">
+    >;
   /** Handed the first row, for the drawer to focus as it opens. */
   first?: (el: HTMLAnchorElement | null) => void;
   /** Following a row: the drawer shuts. */

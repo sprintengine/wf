@@ -28,6 +28,7 @@ export type SiteSectionId =
   | "lost-found"
   | "sessions"
   | "leaderboards"
+  | "account"
   | "ai";
 
 export interface SiteSection {
@@ -45,6 +46,7 @@ export const SITE_SECTIONS: readonly SiteSection[] = [
   { id: "lost-found", href: "/lost-and-found", label: "Lost and found" },
   { id: "sessions", href: "/dashboard", label: "Your activities" },
   { id: "leaderboards", href: "/leaderboards", label: "Leaderboards" },
+  { id: "account", href: "/account", label: "Your account" },
   { id: "ai", href: "/ai", label: "Use with AI" },
 ];
 
@@ -52,10 +54,25 @@ export const SITE_SECTIONS: readonly SiteSection[] = [
 export interface SwitchedSections {
   market: boolean;
   community: boolean;
+  comments?: boolean;
   lostFound?: boolean;
   events?: boolean;
   sessions?: boolean;
 }
+
+/**
+ * Whether a rider's account has a page of its own: where the community, whose
+ * profile it is otherwise, is off, and there is still something to sign in for.
+ */
+const accountAlone = (features: SwitchedSections) =>
+  !features.community &&
+  Boolean(
+    features.market ||
+    features.comments ||
+    features.lostFound ||
+    features.events ||
+    features.sessions,
+  );
 
 /**
  * The menu's sections with the switched-off ones left out (the features are
@@ -70,6 +87,7 @@ export function siteSections(
       (section.id !== "market" || features.market) &&
       (section.id !== "community" || features.community) &&
       (section.id !== "lost-found" || features.lostFound) &&
+      (section.id !== "account" || accountAlone(features)) &&
       ((section.id !== "sessions" && section.id !== "leaderboards") ||
         features.sessions),
   );
@@ -90,6 +108,7 @@ export function isSwitchedOffPath(
   return (
     (!features.market && isMarketPath(pathname)) ||
     (!features.community && isCommunityPath(pathname)) ||
+    (!accountAlone(features) && isAccountPath(pathname)) ||
     (!features.lostFound && isLostFoundPath(pathname)) ||
     (!features.events && isEventPath(pathname)) ||
     (!features.sessions &&
@@ -109,6 +128,13 @@ const COMMUNITY_PATH = /^\/community(\/|$)/;
 
 export function isCommunityPath(pathname: string): boolean {
   return COMMUNITY_PATH.test(pathname);
+}
+
+/** A rider's account, where the community is off: spot/web/account. */
+const ACCOUNT_PATH = /^\/account(\/|$)/;
+
+export function isAccountPath(pathname: string): boolean {
+  return ACCOUNT_PATH.test(pathname);
 }
 
 /** Lost and found, and `/lost-and-found/<id>`, one report on its own. */
@@ -484,6 +510,7 @@ export type SitePageId =
 export const OWN_BUNDLE_PATHS: readonly RegExp[] = [
   MARKET_PATH,
   COMMUNITY_PATH,
+  ACCOUNT_PATH,
   LOST_FOUND_PATH,
   AI_PATH,
   SPOT_PATH,

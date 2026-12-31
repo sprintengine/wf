@@ -61,14 +61,18 @@ rounded-surface`). A hairline (`border-line`) divides rows, and only
 
 ## Force 5
 
-Force 5 is the name of our own engine. It takes the weather services'
-forecasts and works out what they mean at a spot: how high a wave's face is
-when it breaks, and the stars. It also draws the simulated webcam. It is not a
-forecast. The site itself is still wingfoil.ie.
+Force 5 is our own version of the forecast, built on the weather services'. It
+is the choice a rider starts on: HARMONIE, then ECMWF, and for the waves the
+most detailed forecast for each day. It is also the engine that works out from
+them how high a wave's face is when it breaks, and the stars, and that draws
+the simulated webcam. The site itself is still wingfoil.ie.
 
-- Never put it in a list of forecasts to pick from, and never call it a
-  forecast or a forecast model. The forecasts go by their own names: a rider
-  starts on HARMONIE, then ECMWF, and the picker says so.
+- In a list of forecasts it is first, on the left, and the line with it says
+  that it is ours and what it is built from: "Our version: HARMONIE for the
+  first 2½ days, then ECMWF." HARMONIE is a choice of its own beside it, and
+  Blend is another.
+- It is not a weather service's forecast, so never say so. A list of what each
+  forecast says at an hour has no figure for it: the forecast it uses is lit.
 - Put it by what it works out, with what it works from: "Wave faces by Force
   5, from Met Office Wave".
 - It never replaces the weather services' names or their credits, and it is
@@ -76,7 +80,7 @@ forecast. The site itself is still wingfoil.ie.
 - **Its lettering** is `Force5` (`ui/Force5.tsx`): the wordmark's Fraunces, and
   the 5 in its magenta italic with its top drawn out like a flag in the wind. It
   takes the size and the ink of the text it stands in. Use it where the name is
-  a label: the credit by the wave faces and the title of the section that
+  a label: a list of forecasts, the credit by the wave faces and the title of the section that
   explains it. In a sentence, and in a platform's own list, it is plain
   words. `short` is the F and the 5, on its own over the webcam.
 - Force 5 is also a wind strength (17 to 21 knots). Never put the name where

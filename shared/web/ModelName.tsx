@@ -1,6 +1,12 @@
 import type { ReactNode } from "react";
 import { modelHue } from "../../force5/src/catalog";
-import { BLEND_MODEL, modelName } from "../../force5/src/lead";
+import {
+  BLEND_MODEL,
+  DEFAULT_MODEL,
+  HARMONIE_ALONE,
+  choiceName,
+} from "../../force5/src/lead";
+import { Force5 } from "../../ui/Force5";
 import { ChartGlyph } from "./ChartGlyph";
 import {
   blend,
@@ -19,6 +25,7 @@ import {
 const MARKS: Record<string, { glyph: GlyphDef; hue?: string }> = {
   [BLEND_MODEL]: { glyph: blend },
   harmonie: { glyph: gridHarmonie },
+  [HARMONIE_ALONE]: { glyph: gridHarmonie, hue: modelHue("harmonie").wind },
   "icon-eu": { glyph: gridIcon },
   ecmwf: { glyph: gridEcmwf },
   gfs: { glyph: gridGfs },
@@ -53,18 +60,28 @@ export function ModelGlyph({
   );
 }
 
-/** A forecast's mark and name, where a rider picks or reads it; `children` is another name for it. */
-export function ModelName({
+/**
+ * What a rider picks or has picked: a forecast's mark and name, and Force 5 in
+ * its own lettering. `children` is another name for it.
+ */
+export function ChoiceName({
   id,
   children,
 }: {
   id: string;
   children?: ReactNode;
 }) {
+  if (id === DEFAULT_MODEL)
+    // In a span of the text's own face, so its baseline is its neighbours'.
+    return (
+      <span>
+        <Force5 />
+      </span>
+    );
   return (
     <span className="inline-flex items-baseline gap-1.5">
       <ModelGlyph id={id} className="self-center" />
-      {children ?? modelName(id)}
+      {children ?? choiceName(id)}
     </span>
   );
 }

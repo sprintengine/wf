@@ -32,17 +32,12 @@ import {
 } from "react";
 import { ArrowLeft, ChevronRight, Moon, Sun } from "lucide-react";
 import { modelEntry, waveModels } from "../force5/src/catalog";
+import { WAVE_BLEND, waveLeadOrder } from "../force5/src/waves";
 import {
-  WAVE_BLEND,
-  WAVE_SOURCE_PREFERENCE,
-  waveLeadOrder,
-} from "../force5/src/waves";
-import {
-  BLEND_MODEL,
-  FALLBACK_MODEL,
+  FORCE5,
   STARS_CHOICES,
-  defaultModelNote,
-  modelName,
+  choiceName,
+  choiceNote,
 } from "../force5/src/lead";
 import { MODEL_CATALOG, type ModelAvailability } from "../force5/src/manifests";
 import type { NightHours, Prefs } from "../force5/src/prefs";
@@ -72,7 +67,8 @@ import { BeaufortGlyph } from "../ui/BeaufortGlyph";
 import { Button } from "../ui/Button";
 import { Checkbox } from "../ui/Checkbox";
 import { Dialog } from "../ui/Dialog";
-import { ModelGlyph, ModelName } from "../shared/web/ModelName";
+import { Force5 } from "../ui/Force5";
+import { ChoiceName, ModelGlyph } from "../shared/web/ModelName";
 import { NumberField } from "../ui/NumberField";
 import { Pressable } from "../ui/Pressable";
 import { Segmented } from "../ui/Segmented";
@@ -344,7 +340,7 @@ function partValues(
   return {
     about: `${draft.weightKg ?? ESTIMATE_WEIGHT_KG} kg, ${theme === "system" ? "auto" : theme}`,
     units: `${UNIT_NAMES[draft.units]}, ${WAVE_UNIT_NAMES[draft.waveUnits].toLowerCase()}`,
-    forecast: modelName(draft.model),
+    forecast: choiceName(draft.model),
     wind: unit.force
       ? `${said(min, unit)} to ${shown(max, unit)}`
       : `${shown(min, unit)} to ${said(max, unit)}`,
@@ -653,11 +649,8 @@ function UnitsPart({ draft, setDraft, unit }: PartProps & { unit: UnitScale }) {
 
 /* ---- the forecast ---- */
 
-/**
- * The wave model a rider starts on: the finest, and past its run the next
- * finest. It is kept as no choice (`null`), which reads the same.
- */
-const FIRST_WAVES = WAVE_SOURCE_PREFERENCE[0];
+/** The wave model choice's default, Force 5: the finest model at each hour. */
+const FINEST_WAVES = "finest";
 /** The wave models a rider can pick, in the handover order, finest first. */
 const waveChoices = () =>
   waveLeadOrder(null).flatMap((id) => {
@@ -676,13 +669,14 @@ function ForecastPart({
   models: windModels,
 }: PartProps & { models: readonly ModelAvailability[] }) {
   const models = Object.fromEntries(
-    STARS_CHOICES.map((id) => [id, modelName(id)]),
+    STARS_CHOICES.map((id) => [id, choiceName(id)]),
   ) as Record<string, string>;
   const waves = {
+    [FINEST_WAVES]: FORCE5,
     ...Object.fromEntries(waveChoices().map((entry) => [entry.id, entry.name])),
     [WAVE_BLEND]: "Blend",
   } as Record<string, string>;
-  const waveModel = draft.waveModel ?? FIRST_WAVES;
+  const waveModel = draft.waveModel ?? FINEST_WAVES;
   return (
     <>
       <SettingRows>
@@ -699,14 +693,7 @@ function ForecastPart({
         </SettingRow>
         <SettingRow
           name="Model"
-          note={
-            draft.model === BLEND_MODEL
-              ? "An average of all the forecast models."
-              : (defaultModelNote(draft.model) ??
-                (draft.model === FALLBACK_MODEL
-                  ? `${modelEntry(draft.model)?.detail}.`
-                  : `${modelEntry(draft.model)?.detail}, then ${modelName(FALLBACK_MODEL)} for later days.`))
-          }
+          note={choiceNote(draft.model)}
           noteProps={{ "data-model-detail": true }}
           data-setting="model"
         >
@@ -714,7 +701,7 @@ function ForecastPart({
             name="Model"
             value={draft.model}
             names={models}
-            faces={{ [draft.model]: <ModelName id={draft.model} /> }}
+            faces={{ [draft.model]: <ChoiceName id={draft.model} /> }}
             onChange={(model) => setDraft({ ...draft, model })}
           />
         </SettingRow>
@@ -725,9 +712,9 @@ function ForecastPart({
           note={
             draft.waveModel === WAVE_BLEND
               ? "The middle value of all the wave forecasts."
-              : waveModel !== FIRST_WAVES
+              : waveModel !== FINEST_WAVES
                 ? `${modelEntry(waveModel)?.detail}, then another model for later days.`
-                : "Met Office for the first 2½ days, then SWAN, IBI and ECMWF."
+                : "Our version: Met Office for the first 2½ days, then SWAN, IBI and ECMWF."
           }
           noteProps={{ "data-wave-model-detail": true }}
           data-setting="wave-model"
@@ -737,14 +724,19 @@ function ForecastPart({
             value={waveModel}
             names={waves}
             faces={{
-              [waveModel]: (
-                <ModelName id={waveModel}>{waves[waveModel]}</ModelName>
-              ),
+              [FINEST_WAVES]: <Force5 />,
+              ...(draft.waveModel && {
+                [draft.waveModel]: (
+                  <ChoiceName id={draft.waveModel}>
+                    {waves[draft.waveModel]}
+                  </ChoiceName>
+                ),
+              }),
             }}
             onChange={(id) =>
               setDraft({
                 ...draft,
-                waveModel: id === FIRST_WAVES ? null : id,
+                waveModel: id === FINEST_WAVES ? null : id,
               })
             }
             data-wave-model

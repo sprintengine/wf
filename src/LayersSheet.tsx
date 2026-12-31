@@ -77,7 +77,7 @@ export default function LayersSheet({
   onModel: (model: ChartModel) => void;
   /** The rider's own model, which rates the stars. */
   starsModel: string;
-  /** What the rider picked for their stars, as Settings names it: "HARMONIE". */
+  /** What the rider picked for their stars, as Settings names it: "Force 5". */
   starsChoice: string;
   /** The wave model the chart's Waves field draws. */
   waveModel: ChartWaveModel;

@@ -20,6 +20,10 @@
 // reaches as far as any model does, so it hands over to nothing. The default
 // stays HARMONIE, then ECMWF.
 //
+// Since 31 December 2026 the default is called Force 5 where a rider picks it,
+// and HARMONIE is a choice of its own beside it (`HARMONIE_ALONE`), which hands
+// over to nothing: past its run an hour has no wind and no stars.
+//
 // Plain data and arithmetic with no imports beyond the catalogue, so the map,
 // the dock, the spot page, the forecast server (mcp/api, compiled on its own),
 // the alerts and the app all read the same rule.
@@ -39,20 +43,30 @@ export interface StarsChoice {
   model: string;
 }
 
-/** HARMONIE, Met Éireann's 2 km model, unless the rider picks another. */
+/**
+ * The choice a rider starts on, Force 5: HARMONIE, Met Éireann's 2 km model,
+ * then ECMWF. It is stored and published under the model that leads it.
+ */
 export const DEFAULT_MODEL = "harmonie";
+
+/** HARMONIE and nothing after it, as a choice: not a model's id, but a rider's. */
+export const HARMONIE_ALONE = "harmonie-only";
 
 /** The model that takes over past the end of any other's run: ECMWF, fifteen days. */
 export const FALLBACK_MODEL = "ecmwf";
 
 /**
- * The models to rate an hour from for a chosen model: it, then ECMWF past its
- * run. The blend reaches as far as any model, so it is its own fallback.
+ * The models to rate an hour from for a choice: its model, then ECMWF past its
+ * run. The blend reaches as far as any model, so it is its own fallback, and
+ * HARMONIE alone has none.
  */
-export const leadFor = (model: string): StarsFrom => ({
-  model,
-  then: model === BLEND_MODEL ? BLEND_MODEL : FALLBACK_MODEL,
-});
+export const leadFor = (choice: string): StarsFrom =>
+  choice === HARMONIE_ALONE
+    ? { model: DEFAULT_MODEL, then: DEFAULT_MODEL }
+    : {
+        model: choice,
+        then: choice === BLEND_MODEL ? BLEND_MODEL : FALLBACK_MODEL,
+      };
 
 /**
  * The blend as a choice: no model's own, but every model's (`STARS_MODELS`)
@@ -80,11 +94,19 @@ export const STARS_MODELS: readonly string[] = MODEL_CATALOG.filter(
 export const isStarsModel = (id: unknown): id is string =>
   typeof id === "string" && STARS_MODELS.includes(id);
 
-/** What a rider can pick to see and rate: each of those models, or their blend. */
-export const STARS_CHOICES: readonly string[] = [...STARS_MODELS, BLEND_MODEL];
+/**
+ * What a rider can pick to see and rate, in the order every picker has: Force
+ * 5, HARMONIE alone, each other model, then the blend of them all.
+ */
+export const STARS_CHOICES: readonly string[] = [
+  DEFAULT_MODEL,
+  HARMONIE_ALONE,
+  ...STARS_MODELS.filter((id) => id !== DEFAULT_MODEL),
+  BLEND_MODEL,
+];
 
 export const isStarsChoice = (id: unknown): id is string =>
-  isStarsModel(id) || id === BLEND_MODEL;
+  typeof id === "string" && STARS_CHOICES.includes(id);
 
 /** The model's name as the site prints it: "HARMONIE", "ECMWF", "GFS", "Blend". */
 export const modelName = (id: string): string =>
@@ -93,13 +115,45 @@ export const modelName = (id: string): string =>
     : (MODEL_CATALOG.find((entry) => entry.id === id)?.name ??
       id.toUpperCase());
 
-/** When a chosen model hands over, in a picker's own line, or null if it does not. */
-export const defaultModelNote = (id: string): string | null =>
-  id === DEFAULT_MODEL
-    ? `${modelName(DEFAULT_MODEL)} for the first 2½ days, then ${modelName(FALLBACK_MODEL)}.`
-    : null;
+/** The site's own version of the forecast: the name of the default choice alone. */
+export const FORCE5 = "Force 5";
 
-/** The one model the rider picked, HARMONIE if they never did. */
+/**
+ * What a choice is called where a rider picks or reads it. An hour or a line
+ * that is one model's keeps that model's own name (`modelName`).
+ */
+export const choiceName = (choice: string): string =>
+  choice === DEFAULT_MODEL
+    ? FORCE5
+    : choice === HARMONIE_ALONE
+      ? modelName(DEFAULT_MODEL)
+      : modelName(choice);
+
+/** The line under a choice: what it is made of, and how far it reaches. */
+export const choiceNote = (choice: string): string => {
+  const detail = MODEL_CATALOG.find((entry) => entry.id === choice)?.detail;
+  const then = modelName(FALLBACK_MODEL);
+  switch (choice) {
+    case DEFAULT_MODEL:
+      return `Our version: ${modelName(DEFAULT_MODEL)} for the first 2½ days, then ${then}.`;
+    case HARMONIE_ALONE:
+      return "Met Éireann’s forecast. It stops after 2½ days.";
+    case BLEND_MODEL:
+      return "An average of all the forecast models.";
+    case FALLBACK_MODEL:
+      return `${detail}.`;
+    default:
+      return `${detail}, then ${then} for later days.`;
+  }
+};
+
+/** The choice that `from` is the models of. */
+export const choiceOf = (from: StarsFrom): string =>
+  from.model === DEFAULT_MODEL && from.then === DEFAULT_MODEL
+    ? HARMONIE_ALONE
+    : from.model;
+
+/** What the rider picked (`STARS_CHOICES`), Force 5 if they never did. */
 export const chosenModel = (choice: StarsChoice | null | undefined): string =>
   choice?.model ?? DEFAULT_MODEL;
 
@@ -152,7 +206,7 @@ export function parseStarsChoice(value: unknown): StarsChoice | undefined {
     : undefined;
 }
 
-/** Whether a choice is the default: HARMONIE. */
+/** Whether a choice is the default: Force 5. */
 export const isDefaultChoice = (
   choice: StarsChoice | null | undefined,
 ): boolean => chosenModel(choice) === DEFAULT_MODEL;

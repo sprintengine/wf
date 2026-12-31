@@ -17,7 +17,14 @@ import { StarGlyphs } from "../ui/StarGlyphs";
 import { Wordmark } from "../ui/Wordmark";
 import { MODEL_CATALOG, modelHue } from "../force5/src/catalog";
 import { DEPTHS } from "../force5/src/chartStyle";
-import { BLEND_MODEL, leadOrder, type StarsFrom } from "../force5/src/lead";
+import {
+  BLEND_MODEL,
+  DEFAULT_MODEL,
+  choiceName,
+  choiceOf,
+  leadOrder,
+  type StarsFrom,
+} from "../force5/src/lead";
 import {
   SATELLITE_TIDES_NOTE,
   satelliteTidesLine,
@@ -635,7 +642,7 @@ function StarsPart({
   spotId: string | null;
 }) {
   const band = windBand(rider);
-  const [, then] = leadOrder(starsFrom).map(modelName);
+  const [model, then] = leadOrder(starsFrom).map(modelName);
   return (
     <>
       <p className="mi-lede">
@@ -704,9 +711,12 @@ function StarsPart({
         ) : (
           <Key
             mark={<StarGlyph size={22} />}
-            name={`Your forecast: ${modelName(starsFrom.model)}`}
+            name={`Your forecast: ${choiceName(choiceOf(starsFrom))}`}
           >
             Your stars and the wind at each spot use this forecast.
+            {starsFrom.model === DEFAULT_MODEL && then
+              ? ` It is our own version, and it starts with ${model}.`
+              : ""}
             {then
               ? ` When it runs out, we use ${then} for the days after that.`
               : ""}{" "}
@@ -870,7 +880,8 @@ function BlendPart({
       </table>
       <p className="mi-sm">
         You can choose which model your stars use in Settings. If it only covers
-        the first few days, we use ECMWF for the days after that.
+        the first few days, we use ECMWF for the days after that. HARMONIE on
+        its own stops after two and a half days.
       </p>
       <h4>
         <span>
@@ -878,8 +889,10 @@ function BlendPart({
         </span>
       </h4>
       <p>
-        Force 5 is not another forecast. It takes the forecasts above, and the
-        wave forecasts, and works out what they mean at each spot: how high the
+        Force 5 is our own version, built from the weather services&rsquo;
+        forecasts. For the wind, it uses HARMONIE for the first two and a half
+        days and ECMWF after that. For the waves, it uses the most detailed
+        forecast there is for each day. From them it works out how high the
         waves are when they break, and how good each hour is, in stars.
       </p>
     </>

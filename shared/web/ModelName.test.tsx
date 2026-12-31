@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { BLEND_MODEL, STARS_MODELS } from "../../force5/src/lead";
 import { WAVE_SOURCE_PREFERENCE } from "../../force5/src/waves";
-import { ModelGlyph, ModelName } from "./ModelName";
+import { ChoiceName, ModelGlyph } from "./ModelName";
 
 const svg = (id: string) => renderToStaticMarkup(<ModelGlyph id={id} />);
 
@@ -16,7 +16,7 @@ describe("a forecast's mark", () => {
   });
 
   it("is hidden from a screen reader, beside the name in words", () => {
-    const markup = renderToStaticMarkup(<ModelName id="harmonie" />);
+    const markup = renderToStaticMarkup(<ChoiceName id="harmonie-only" />);
     expect(markup).toContain('aria-hidden="true"');
     expect(markup.replace(/<[^>]+>/g, "")).toBe("HARMONIE");
   });

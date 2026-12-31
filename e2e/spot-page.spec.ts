@@ -1444,17 +1444,18 @@ test.describe("on the graph", () => {
     await expect(heading(page)).toBeVisible({ timeout: 30000 });
     const wind = page.locator('[data-week-section="wind"]');
     const tabs = wind.locator('[data-graph-tabs="wind"]');
-    // The model the rider reads, the blend first: HARMONIE unless they chose.
+    // The model the rider reads, Force 5 first: it unless they chose.
     const models = tabs.getByRole("group", { name: "Model" });
     await expect(models.getByRole("button")).toHaveText([
-      "Blend",
+      "Force 5",
       "HARMONIE",
       "ICON-EU",
       "ECMWF",
       "GFS",
+      "Blend",
     ]);
     await expect(
-      models.getByRole("button", { name: "HARMONIE" }),
+      models.getByRole("button", { name: "Force 5" }),
     ).toHaveAttribute("aria-pressed", "true");
     // The tabs name the models: the heading no longer lists them.
     await expect(wind).not.toContainText("HARMONIE, ICON-EU");
@@ -1751,7 +1752,7 @@ test.describe("on the graph", () => {
     });
     await page.waitForTimeout(300);
     const gliding = barsOver(page, 1500);
-    await models.getByRole("button", { name: "HARMONIE" }).click();
+    await models.getByRole("button", { name: "Force 5" }).click();
     const back = eased(await gliding, inView);
     expect(back.widths[1]).toBeLessThan(back.widths[0]);
     expect(back.moved).toBeGreaterThan(40);
@@ -1774,7 +1775,7 @@ test.describe("on the graph", () => {
     });
     await page.waitForTimeout(300);
     const jumping = barsOver(page, 1000);
-    await models.getByRole("button", { name: "HARMONIE" }).click();
+    await models.getByRole("button", { name: "Force 5" }).click();
     const jumped = eased(await jumping, inView);
     expect(jumped.moved).toBeGreaterThan(40);
     expect(jumped.step).toBeGreaterThanOrEqual(jumped.moved - 1);

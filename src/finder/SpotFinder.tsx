@@ -68,7 +68,8 @@ import type { ViewBounds } from "../../force5/src/squares";
 import type { Rider } from "../../force5/src/stars";
 import type { Units, WaveUnits } from "../../force5/src/units";
 import type { Spot } from "../../force5/src/weather";
-import { modelName, STARS_CHOICES } from "../../force5/src/lead";
+import { STARS_CHOICES } from "../../force5/src/lead";
+import { ChoiceName } from "../../shared/web/ModelName";
 import { isChartAddress } from "../../force5/src/siteNav";
 import { Heart, SlidersHorizontal } from "lucide-react";
 import { Button } from "../../ui/Button";
@@ -712,7 +713,7 @@ export default function SpotFinder(props: FinderProps) {
                   aria-label="Forecast model for the stars"
                   options={STARS_CHOICES.map((id) => ({
                     value: id,
-                    label: modelName(id),
+                    label: <ChoiceName id={id} />,
                   }))}
                   value={model}
                   onChange={onModel}

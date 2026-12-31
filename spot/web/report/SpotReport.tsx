@@ -28,9 +28,10 @@ import { faintRose, loupeRose, roseScale } from "../../../force5/src/focus";
 import {
   BLEND_MODEL,
   STARS_MODELS,
-  defaultModelNote,
-  DEFAULT_MODEL,
-  DEFAULT_STARS_FROM,
+  choiceName,
+  choiceNote,
+  STARS_CHOICES,
+  starsFromAt,
   chosenModel,
   leadOrder,
   modelName,
@@ -94,7 +95,7 @@ import {
   SettingRows,
   Switch,
 } from "../../../ui";
-import { ModelName } from "../../../shared/web/ModelName";
+import { ChoiceName } from "../../../shared/web/ModelName";
 import {
   loadPrefs,
   saveSpotReading,
@@ -385,7 +386,6 @@ const styles = tv({
     // Over the Wind graph on a desktop: the model tabs, a rule, and the
     // rows' switches; over the Waves graph, its rows' switches.
     tabsRow: "mb-2 flex flex-wrap items-center gap-x-3 gap-y-2",
-    tabsRule: "h-5 w-px shrink-0 bg-line",
     modelTabs: "max-w-full",
     switches: "flex flex-wrap items-center gap-1.5",
     // A phone's sheet of the model and the rows: three runs of rows, kept
@@ -434,9 +434,9 @@ const ROW_GLYPH: Record<SpotRowKey, Reading> = {
   wmodels: "models",
   swells: "swells",
 };
-/** The models a rider reads, by name: the blend first, then each model. */
+/** What a rider can read, by name, in the pickers' order. */
 const MODEL_NAMES = Object.fromEntries(
-  [BLEND_MODEL, ...STARS_MODELS].map((id) => [id, modelName(id)]),
+  STARS_CHOICES.map((id) => [id, choiceName(id)]),
 ) as Record<string, string>;
 
 /** A pip's height and the gap over it, in the graph's stars bands. */
@@ -907,8 +907,7 @@ export function SpotReport({
       })}
     </SettingRows>
   );
-  // The model the rider reads, the one the map draws and the stars rate:
-  // the blend first, then each model.
+  // What the rider reads and the stars rate: Force 5 first, then each forecast.
   const model = chosenModel(rider.starsFrom);
   const modelTabs = onRider ? (
     <Segmented<string>
@@ -917,24 +916,24 @@ export function SpotReport({
       className={s.modelTabs()}
       value={model}
       onChange={(id) => onRider(withRiderModel(rider, id))}
-      options={[BLEND_MODEL, ...STARS_MODELS].map((id) => ({
+      options={STARS_CHOICES.map((id) => ({
         value: id,
-        label: <ModelName id={id} />,
+        label: <ChoiceName id={id} />,
       }))}
     />
   ) : null;
   // A phone has no tabs in view, so its Wind heading says whose wind it is. A
-  // desktop's says which forecast comes after the one it starts with.
+  // desktop's says what the choice is made of.
   const modelNote =
     !wide && onRider ? (
       <>
         <span className="text-ink">
-          <ModelName id={model} />
+          <ChoiceName id={model} />
         </span>{" "}
         model
       </>
     ) : wide && onRider ? (
-      defaultModelNote(model)
+      choiceNote(model)
     ) : null;
   // On a desktop, over each graph: the Wind graph's model tabs and its rows,
   // and the Waves graph's rows. On a phone, one button in the Wind heading
@@ -942,7 +941,6 @@ export function SpotReport({
   const windTabs = wide ? (
     <div className={s.tabsRow()} data-graph-tabs="wind">
       {modelTabs}
-      {modelTabs && <span className={s.tabsRule()} aria-hidden="true" />}
       {rowSwitches(windSwitches, "Wind")}
     </div>
   ) : null;
@@ -1285,7 +1283,7 @@ export function SpotReport({
                     <SettingRows>
                       <SettingRow
                         name="Model"
-                        note={defaultModelNote(model)}
+                        note={choiceNote(model)}
                         data-sheet-row="model"
                       >
                         <SettingChoice
@@ -1293,7 +1291,7 @@ export function SpotReport({
                           value={model}
                           names={MODEL_NAMES}
                           faces={{
-                            [model]: <ModelName id={model} />,
+                            [model]: <ChoiceName id={model} />,
                           }}
                           onChange={(id) => onRider(withRiderModel(rider, id))}
                         />
@@ -2953,14 +2951,17 @@ function Graph({
       </>
     );
   };
-  // What each model says at the hour read out, a cell for each choice on the
-  // tabs: HARMONIE's is ECMWF's past its own run, as its headline is.
+  // What each forecast says at the hour read out, a dash past the end of its
+  // run. The one that gives the headline at the hour is lit.
   const windCells = ((): ModelCell[] => {
     // A point on the open water reads one model an hour.
     if (!rated || models.length === 0) return [];
     const chosen = chosenModel(rider.starsFrom);
     const wind = shownRow?.hour.wind;
     const mean = shownRow ? blend.get(shownRow.time) : undefined;
+    const lead = leadOrder(starsFromAt(rider.starsFrom)).find(
+      (id) => id === BLEND_MODEL || wind?.by_model?.[id],
+    );
     const cell = (
       id: string,
       own: { kn: number; gust: number | null; from: number | null } | null,
@@ -2975,7 +2976,7 @@ function Graph({
         figure: own ? speed.say(own.kn) : null,
         beside: gust === null ? null : `g${speed.bare(gust)}`,
         from: own?.from,
-        on: id === chosen,
+        on: id === lead,
       };
     };
     return [
@@ -2993,11 +2994,7 @@ function Graph({
       ...STARS_MODELS.filter((id) =>
         rows.some((r) => r.hour.wind?.by_model?.[id]),
       ).map((id) => {
-        const source =
-          id === DEFAULT_MODEL
-            ? leadOrder(DEFAULT_STARS_FROM).find((m) => wind?.by_model?.[m])
-            : id;
-        const own = source ? wind?.by_model?.[source] : undefined;
+        const own = wind?.by_model?.[id];
         return cell(
           id,
           own

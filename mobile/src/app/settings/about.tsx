@@ -6,7 +6,6 @@
  */
 import { Stack } from "expo-router";
 import * as Updates from "expo-updates";
-import * as WebBrowser from "expo-web-browser";
 import { useState } from "react";
 import { Linking, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -24,9 +23,6 @@ import {
 } from "../../features/updates/updatesLogic";
 import { useStoreUpdate } from "../../features/updates/useStoreUpdate";
 import { colors, hitTarget, space } from "../../theme/tokens";
-
-const SOURCE_URL = "https://github.com/sprintengine/wf";
-const LICENCE_URL = "https://www.gnu.org/licenses/agpl-3.0.html";
 
 const VARIANT_NAME = { production: "Production", staging: "Staging", development: "Development" } as const;
 
@@ -150,12 +146,8 @@ export default function AboutScreen() {
 
       <View style={styles.block}>
         <T variant="caption" color="ink2">
-          Wingfoil is free software under the GNU Affero General Public License, version 3.
+          © wingfoil.ie. All rights reserved.
         </T>
-        <View style={styles.links}>
-          <Button kind="quiet" size="sm" label="Source code" onPress={() => void WebBrowser.openBrowserAsync(SOURCE_URL)} />
-          <Button kind="quiet" size="sm" label="Licence" onPress={() => void WebBrowser.openBrowserAsync(LICENCE_URL)} />
-        </View>
       </View>
     </ScrollView>
   );
@@ -174,5 +166,4 @@ const styles = StyleSheet.create({
   },
   value: { flexShrink: 1, textAlign: "right" },
   block: { gap: space.sm, alignItems: "flex-start" },
-  links: { flexDirection: "row", gap: space.sm, marginLeft: -space.md },
 });

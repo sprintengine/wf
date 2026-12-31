@@ -8,7 +8,7 @@
   },
   "homepage": "https://wingfoil.ie/ai",
   "repository": "https://github.com/sprintengine/wf",
-  "license": "AGPL-3.0-only",
+  "license": "UNLICENSED",
   "keywords": ["wing foiling", "wind", "forecast", "tides", "waves", "ireland"],
   "mcpServers": "./.mcp.json",
   "interface": {

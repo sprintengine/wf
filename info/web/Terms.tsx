@@ -2,7 +2,7 @@
  * The terms of use, at /terms: plain terms for a free forecast site and its
  * connection for AI apps (mcp/api/server.ts). The forecast is a guide and the
  * rider judges the water; the public endpoint is there to use fairly, with no
- * promise that it is always up; the code is AGPL-3.0-only (LICENSE) and the
+ * promise that it is always up; the code is all rights reserved (LICENSE) and the
  * data keeps the licences README.md credits; Irish law. Who runs
  * the site comes from the build (./owner.ts).
  */
@@ -13,7 +13,6 @@ import { RUN_BY } from "./owner";
 import { REPOSITORY } from "./Support";
 import { BRAND } from "../../site/shared/brand";
 
-const LICENCE = `${REPOSITORY}/blob/main/LICENSE`;
 const PLACES = `${REPOSITORY}/blob/main/data/locations/README.md`;
 
 export function TermsPage() {
@@ -129,13 +128,10 @@ export function TermsPage() {
 
       <Section title="The code and the data">
         <P>
-          The code that runs {BRAND.name} is free software. You may use, change
-          and share it under the{" "}
-          <Link href={LICENCE}>
-            GNU Affero General Public License, version 3
-          </Link>{" "}
-          (AGPL-3.0-only). If you run a changed version for others to use over
-          the internet, you must offer them its source code.
+          The code that runs {BRAND.name} is ours, and all rights in it are
+          reserved. You may not copy, change or reuse it without our written
+          permission. Versions we published earlier under an open licence stay
+          under that licence.
         </P>
         <P>
           The data the site shows keeps its own licence. It comes from these

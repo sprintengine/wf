@@ -23,7 +23,7 @@ the water over the bottom. Not for navigation.
 [EMODnet's data policy](https://emodnet.ec.europa.eu/en/emodnet-web-service-documentation)).
 `ireland.pmtiles` is a derived work of the DTM, and the chart's
 attribution names "EMODnet Bathymetry" (`force5/src/chartStyle.ts`). It is not
-covered by this repository's AGPL licence.
+covered by this repository's own licence (`LICENSE`).
 
 **What is in it.** Four vector layers, gzip-compressed MVT in one PMTiles
 archive:

@@ -2716,8 +2716,9 @@ the tide and the weather, then the next good time.
 
 - **The one line across the card is over the next good time,** between the hour
   that the card reads and what is ahead. None stands between the wind and the rest.
-- **Now has no name.** Another hour is named at the end of the stars' row, so
-  the card is the same height at every hour.
+- **The day and the hour stand over the wind,** at now too: "Today at 16:00",
+  "Mon 4 at 11:00". The owner, once "Now" was gone: "it probably is needed",
+  but "it shouldn't say now it should say like today at 4 PM".
 - **Water with no waves says its temperature once.**
 
 **2026-12-31 — A rider without a photo has a little drawing for a face.** Most
@@ -2734,6 +2735,20 @@ water sport little glyphs and those can be the default avatar for all the users"
   it does not load.
 - **One weight of line, and nothing filled,** so it can be read in the smallest
   circle, and the map can draw it as it draws its other marks.
+
+**2026-12-31 — The table chooses the hour, and a warning's card is the warning's
+alone.** The owner: "you should be able to pick [...] in the table which one you
+want to look at and then it should change the information up at the top".
+
+- **A row pressed is the page's hour,** its ground a step lighter, as its day is
+  in the strip. The card, the picture and the graph go to it; the table stays
+  where it is. The hour now is marked until another is chosen.
+- **One card at a time over the table.** The next closes the last at once, a
+  scroll closes it, and a mouse has to rest on the stars or the mark for one to
+  open.
+- **A warning's mark names the warning,** and says nothing of the stars. The stars
+  have a card of their own where something took one off, and it says only what
+  did. "3 of 5 stars, 5 possible" is for a screen reader alone.
 
 **2026-12-31 — A spot with a webcam has a small camera on its picture.** The
 owner asked for "a little symbol" on the Spot finder for a spot with the

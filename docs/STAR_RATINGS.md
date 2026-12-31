@@ -449,10 +449,8 @@ an assistant would be given. The dock follows the same rule from the same
   where it comes from, the waves and the sky. Rows are hourly
   for the first 72 hours and every third Irish hour after, where the models
   themselves step three-hourly. Hover or tap the stars for why
-  (`ui/RatingTip.tsx`); tap the row for its second line: the session, the
-  wing, what the gusts make it ride like, waves and rain, the models' and the
-  members' spread drawn on the rider's own scale (`RangeBar.tsx`), and every
-  reason a star came off.
+  (`ui/RatingTip.tsx`); press the row and the page goes to its
+  hour.
 - **The tide and the light** under each day: a 24-hour curve with the night
   and twilight behind it, then the high and low waters and first light to last
   light as two small tables.

@@ -397,7 +397,7 @@ test("a rating and an upvote earn a rider their points and their level", async (
   const text = "Plenty of room to rig above the tide line";
   await crowd.member("aoife").comment("spots/kilcrea", text);
   const cian = await as("cian");
-  await cian.goto("/spot/kilcrea");
+  await cian.goto("/spot/kilcrea#comments");
   await signedIn(cian, "Sign in to comment", "Your comment");
   const upvote = comment(cian, text).getByRole("button", { name: /^Upvote/ });
   await upvote.click();

@@ -17,6 +17,7 @@ import {
   type SessionTrack,
   type SharedSession,
   type SharedSessions,
+  type SpotSessions,
 } from "../shared/types";
 import { memorySessionsRepo } from "./repo-memory";
 
@@ -269,6 +270,39 @@ describe("the map", () => {
     t.later(HOUR);
     const put = await t.call("PUT", `/${id}`, "aoife", { onMap: true });
     expect(await put.json()).toMatchObject({ until });
+  });
+});
+
+describe("a spot's activities", () => {
+  it("are the map's for everyone, and what is published for a member", async () => {
+    const t = harness();
+    const at = (user?: string, id = "dollymount") =>
+      t.get<SpotSessions>(`/spots/${id}`, user);
+    const ids = ({ sessions }: SpotSessions) => sessions.map((s) => s.id);
+    await t.save("aoife", { onMap: false });
+    const shown = await t.save("aoife", { onMap: false, published: true });
+    const mapped = await t.save("cian", { day: "2026-12-30" });
+    expect(await at()).toEqual({
+      sessions: [
+        {
+          ...mapped,
+          name: "cian",
+          face: faceOf({ id: "dev_cian", displayName: "cian" }),
+          mine: false,
+        },
+      ],
+      more: 1,
+    });
+    const member = await at("cian");
+    expect(ids(member)).toEqual([mapped.id, shown.id]);
+    expect(member).toMatchObject({ more: 0, sessions: [{ mine: true }, {}] });
+    expect(JSON.stringify(member)).not.toContain("dev_");
+    // One that was only on the map goes from here as it goes from there.
+    t.later(25 * HOUR);
+    expect(ids(await at("cian"))).toEqual([shown.id]);
+    expect(await at()).toEqual({ sessions: [], more: 1 });
+    expect(await at("niamh", "brandon")).toEqual({ sessions: [], more: 0 });
+    expect((await t.call("GET", "/spots/nowhere")).status).toBe(404);
   });
 });
 

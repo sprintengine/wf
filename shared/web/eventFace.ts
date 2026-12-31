@@ -1,8 +1,8 @@
-/** The circle an event has on the map (src/MapEvents.tsx). */
-import type { ItemFace } from "../force5/src/mapItems";
-import type { MapEvent } from "../events/shared/types";
-import { EVENT_KIND_ICONS } from "../shared/web/eventKindIcons";
-import { faceColours } from "../ui/Avatar";
+/** The circle an event has on the map (src/MapEvents.tsx) and in a spot's list. */
+import type { ItemFace } from "../../force5/src/mapItems";
+import type { MapEvent } from "../../events/shared/types";
+import { EVENT_KIND_ICONS } from "./eventKindIcons";
+import { faceColours } from "../../ui/Avatar";
 
 /**
  * A brand or club's name as a circle has room for it: a short one whole, a

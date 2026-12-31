@@ -268,6 +268,8 @@ export const css = {
   "color-sky-c100": "#8f9096",
   "container-loupe": "420px",
   "container-side": "300px",
+  "container-event": "350px",
+  "container-event-name": "540px",
   "text-big": "40px",
   "text-big--line-height": "1.05",
   "text-big--font-weight": "600",

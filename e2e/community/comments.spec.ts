@@ -116,7 +116,7 @@ test("a lost thing has its comments on its page, for members to write", async ({
     headers: { Authorization: `Bearer dev:${AOIFE}` },
   });
   const team = await as(STAFF);
-  await team.goto("/spot/brandon");
+  await team.goto("/spot/brandon#comments");
   const signIn = comments(team).getByRole("button", {
     name: "Sign in to comment",
   });

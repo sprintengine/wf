@@ -148,6 +148,21 @@ function contract(name: string, fresh: () => Promise<Store>) {
       );
     });
 
+    it("finds what is published or on the map near a place, the latest first", async () => {
+      const since = new Date(0);
+      const near = (km: number) => repo.near([-6.13, 53.35], km, since);
+      await add();
+      const old = await add({ published: true, day: "2025-12-01" });
+      const late = await add({ published: true, day: "2025-12-20" });
+      // 4.4 km to the west, and 4.9 km each way: in the box, past the ring.
+      const beside = await add({ published: true, at: [-6.196, 53.35] });
+      await add({ published: true, at: [-6.204, 53.394] });
+      expect(ids(await near(5))).toEqual(ids([beside, late, old]));
+      expect(ids(await near(1))).toEqual(ids([late, old]));
+      const shown = await add({ day: "2025-11-01" }, { since, most: 9 });
+      expect(ids(await near(1))).toEqual(ids([late, old, shown]));
+    });
+
     it("goes on the map and off it, and stays saved", async () => {
       const row = await add();
       expect(await repo.setOnMap(row.id, "dev_aoife", map())).toBe(true);

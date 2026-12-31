@@ -247,6 +247,18 @@ test("a published session is on the leaderboards and the rider's page, until it 
   await open.getByRole("button", { name: "Report" }).click();
   await expect(open.getByRole("button", { name: "Reported" })).toBeVisible();
 
+  // It is at its spot for a member, and signed out there is only that it is.
+  await cian.goto("/spot/dollymount");
+  await cian.getByRole("tab", { name: "Social" }).click(SLOW);
+  const there = cian.locator("[data-social] [data-ride]");
+  await there.filter({ hasText: "orla" }).click(SLOW);
+  await expect(cian.getByRole("dialog")).toContainText("Dollymount");
+  await page.goto("/spot/dollymount#social");
+  await expect(
+    page.getByRole("button", { name: /^Sign in to see \d+/ }),
+  ).toBeVisible(SLOW);
+  await expect(page.locator("[data-social]")).not.toContainText("orla");
+
   // Signed out, neither is there to read.
   await page.goto("/leaderboards");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(

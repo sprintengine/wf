@@ -1303,13 +1303,31 @@ picking a day goes back to it.
 not loading: "Get rid of this at the bottom here." What stayed was a closed
 "Data sources", since the licences ask for the credit.
 
-**2026-12-31 — A spot page ends with its comments, and has no sources line.**
+**2026-12-31 — A spot page has a Social tab.** The owner, of the comments:
+"they're right down at the bottom", and of events and other riders'
+activities: "I think it's a higher level kind of tab". So beside the spot's
+name, or under it where there is no room, are Forecast and Social, over the
+forecast's own Table, Graph and History.
+
+- **The page opens on the forecast,** and says there what the other tab has:
+  how much is new since this device last looked ("8 new", in words), and the
+  next event. A row at the foot of the forecast opens it too.
+- **Social is the events ahead, the activities and the comments,** which stand
+  beside the events on a computer. Add an event and Lost and found are there.
+  An event has the forecast for its own hours.
+- **A spot with no events has those within 30 km,** named by their spots.
+- **An activity is at every spot within 5 km of it,** with the beach beside
+  this one named: which spot is nearest is a matter of where a ride began.
+- **It shows nobody more than they could see already:** what is published is
+  members', what is on the map is everyone's while it is there, and a visitor
+  is told only how many more there are.
+
+**2026-12-31 — A spot page has no sources line.**
 The owner, of "Data sources": "I want those to be hidden. You see them if you
 open up the weather warnings." So a warning's credit and a water notice's are
 under their own chevron, and the rest are listed in the site's terms. A warning
 is its name and its dates: it says what it does to the stars only when it takes
-them. The warnings, Lost and found and the comments are all the width of the
-page, so their edges line up.
+them. The warnings are the width of the page.
 
 ## Still open
 

@@ -6,6 +6,7 @@
  *   GET    /                  what is on the map now, newest first, without the lines
  *   GET    /mine              the reader's own, all of them
  *   GET    /riders/:handle    what a rider has published
+ *   GET    /spots/:id         what was ridden at a spot: on the map, and published for a member
  *   GET    /leaderboards      ?period=month|year|all, every board of it
  *   GET    /:id/track         one session's line, for whoever may see it
  *   POST   /                  save one, private unless it says otherwise
@@ -34,6 +35,8 @@ import { kmBetween } from "../../lostfound/shared/match.js";
 import { blockSuspended } from "../../site/api/router.js";
 import { ensureUser, type People } from "../../site/api/users.js";
 import {
+  AT_SPOT_KM,
+  AT_SPOT_MAX,
   BOARDS,
   BOARD_MAX,
   FASTEST_KNOTS,
@@ -57,6 +60,7 @@ import {
   type SharedLine,
   type SharedSession,
   type SharedSessions,
+  type SpotSessions,
   type Trophy,
 } from "../shared/types.js";
 import type { NewSession, SessionRow, SessionsRepo } from "./repo.js";
@@ -377,6 +381,28 @@ export function createSessionsRouter({
       sessions: rows.map((row) => saved(row, false)),
       trophies,
     } satisfies RiderSessions);
+  });
+
+  r.get("/spots/:id", async (c) => {
+    const place = PLACES.get(c.req.param("id"));
+    if (!place) return fail(404, "not_found", "There is no such spot.");
+    const { userId } = c.var;
+    const [rows, staff] = await Promise.all([
+      repo.near([place.lon, place.lat], AT_SPOT_KM, since()),
+      isStaff(userId),
+    ]);
+    const open = rows.filter((row) =>
+      maySeeSession(row, { userId, staff }, now()),
+    );
+    return c.json({
+      sessions: open.slice(0, AT_SPOT_MAX).map((row) => ({
+        ...saved(row, staff),
+        name: row.name,
+        face: faceOf({ id: row.userId, displayName: row.name }),
+        mine: row.userId === userId,
+      })),
+      more: rows.length - open.length,
+    } satisfies SpotSessions);
   });
 
   r.get("/riders/:handle", requireAuth, async (c) => {

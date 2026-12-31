@@ -16,12 +16,10 @@
  *
  * What is measured, per load: TTFB, FCP, LCP, CLS, total blocking time (the
  * part of every long task over 50 ms, from navigation until the map is
- * ready), "map ready" (every riding place on the map with its rating), "dock
- * ready" (a day and time picker at its foot), and the bytes and requests it
- * took. Then, on a warm page, the
- * interactions a rider makes: switching model, stepping the forecast time,
- * opening a riding place, and opening search, each as the wall time from the
- * input to the page settling plus the Event Timing API's worst interaction
+ * ready), "map ready", "dock ready" (the day and time picker at the chart's
+ * foot), and the bytes and requests it took. Then, on a warm page, stepping the
+ * forecast time and panning, each as the wall time from the input to the page
+ * settling plus the Event Timing API's worst interaction
  * (the INP field metric's lab stand-in).
  *
  * Interleave two builds (`--base` one, then the other, a run at a time) when
@@ -164,21 +162,6 @@ async function throttle(page, profile) {
   return cdp;
 }
 
-/**
- * The map is ready when every riding place is on it with its rating: the
- * markers stay "pending" until the models behind their stars have loaded.
- */
-async function mapReady(page) {
-  await page.waitForSelector(".maplibregl-canvas", { timeout: 90000 });
-  await page.waitForFunction(
-    () =>
-      document.querySelectorAll(".spot-marker").length > 50 &&
-      !document.querySelector(".spot-marker.pending"),
-    null,
-    { timeout: 90000, polling: 50 },
-  );
-}
-
 /** The list is ready when its cards are on the page. */
 async function listReady(page) {
   await page.waitForFunction(
@@ -188,8 +171,8 @@ async function listReady(page) {
   );
 }
 
-/** The chart beside the list is ready when the listed places are lit on it. */
-async function panelReady(page) {
+/** The map is ready, beside the list or the whole page, once its wind is drawn. */
+async function mapReady(page) {
   await page.waitForFunction(
     () =>
       !!document.querySelector(".maplibregl-canvas") &&
@@ -306,7 +289,7 @@ async function loadOnce(
     if (
       await page.evaluate(() => !!document.querySelector("[data-beside-chart]"))
     ) {
-      await panelReady(page);
+      await mapReady(page);
       panelAt = await page.evaluate(() => performance.now());
     }
     readyAt = panelAt ?? listAt;

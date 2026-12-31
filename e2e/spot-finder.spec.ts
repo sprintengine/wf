@@ -1,5 +1,6 @@
 import {
   expect,
+  openChart,
   openMenu,
   type Page,
   SITE_ROW_TEXTS,
@@ -1055,10 +1056,7 @@ test.describe("on a desktop", () => {
   test("is in the site menu, the home page, and the chart is in its menu", async ({
     page,
   }) => {
-    await page.goto("/?map");
-    await expect(page.locator(".spot-marker")).toHaveCount(149, {
-      timeout: 30000,
-    });
+    await openChart(page);
     await page.getByRole("button", { name: "Site menu" }).click();
     const row = siteRow(page, "Spot finder");
     await expect(row).toHaveAttribute("href", "/");
@@ -1085,7 +1083,7 @@ test.describe("on a desktop", () => {
     await expect(siteRow(page, "Settings")).toBeVisible();
     await siteRow(page, "Chart").click();
     await expect(page).toHaveURL(/\/\?map$/);
-    await expect(page.locator(".spot-marker")).toHaveCount(149);
+    await expect(page.locator("[data-chart-time]")).toBeVisible();
     expect(
       await page.evaluate(() => (window as { stayed?: boolean }).stayed),
     ).toBe(true);

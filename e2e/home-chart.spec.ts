@@ -822,8 +822,8 @@ test.describe("under the width for the chart beside the list", () => {
     await expect(panel(page)).toBeVisible();
     await toChart(page);
     await expect(page).toHaveURL(/\/\?map$/);
-    await expect(lights(page)).toHaveCount(149, { timeout: 30000 });
     await expect(onChart(page)).toBeVisible();
+    await expect(lights(page)).toHaveCount(0);
     // No collapse here: there is no panel to collapse to.
     await expect(
       page.getByRole("button", { name: "Back to the list" }),

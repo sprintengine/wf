@@ -2486,7 +2486,7 @@ wind along it; the full chart keeps its strip (`src/TimeStrip.tsx`).
 **2026-12-30 — A shared session is its rider's circle at the spot.** The owner:
 "it should be like an avatar and you can click on it and it'll show you what
 they did", and it "needs to use the same components" as the events. A rider can
-put a session on the map for 24 hours. Their letter, on their colour, is one of
+put a session on the map for 24 hours. Their face, a little drawing on their colour, is one of
 the things at the nearest spot: tucked behind its pill, and a row of the list it
 opens to. Pressed, a page of its own has the route, drawn in its speeds, and says
 how long they were on the water, how far they went and how fast. No route is on
@@ -2719,3 +2719,18 @@ the tide and the weather, then the next good time.
 - **Now has no name.** Another hour is named at the end of the stars' row, so
   the card is the same height at every hour.
 - **Water with no waves says its temperature once.**
+
+**2026-12-31 — A rider without a photo has a little drawing for a face.** Most
+riders keep the name they are given, "Rider 4821", so every circle was an R. The
+owner: "create like a bunch of little different glyphs", "nice little nautical or
+water sport little glyphs and those can be the default avatar for all the users".
+
+- **Fifty of them** (`ui/riderGlyphs.ts`): what is ridden, boats, the harbour,
+  what is worn, what lives in the sea, and the water. Each is on one of the four
+  soft colours a face had already.
+- **The name picks it,** so a rider has the same one everywhere, on every device,
+  with nothing stored. A new name can bring a new drawing.
+- **A photo still wins.** The drawing is there where there is no photo, or where
+  it does not load.
+- **One weight of line, and nothing filled,** so it can be read in the smallest
+  circle, and the map can draw it as it draws its other marks.

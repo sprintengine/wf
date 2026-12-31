@@ -1,7 +1,7 @@
 /* Avatar — ui/Avatar.tsx (avatarStyles), rendered in CSS. Consumes --sem-* only.
  *
- * A face for a name: the member's photo, or a monogram of up to two letters
- * in Inter on the well's grey. No ring. Decoration: the name is always written
+ * A face for a name: the member's photo, or one of fifty little drawings
+ * (ui/riderGlyphs.ts) on one of four soft colours. No ring. Decoration: the name is always written
  * beside it. */
 
 /* size="md" (the default). */
@@ -15,25 +15,44 @@
   height: var(--sem-size-control-md);
   border-radius: var(--sem-radius-full);
   background: var(--sem-color-well);
-  color: var(--sem-color-ink-2);
-  font-family: var(--sem-font-family-body);
-  font-size: var(--sem-font-size-body);
-  line-height: 1;
-  font-weight: var(--sem-font-weight-semibold);
+  color: var(--sem-color-face-ink);
+}
+
+/* The colour a name has. */
+.wf-avatar--tone-1 {
+  background: var(--sem-color-face-1);
+}
+.wf-avatar--tone-2 {
+  background: var(--sem-color-face-2);
+}
+.wf-avatar--tone-3 {
+  background: var(--sem-color-face-3);
+}
+.wf-avatar--tone-4 {
+  background: var(--sem-color-face-4);
+}
+
+/* The drawing: strokes, nothing filled. */
+.wf-avatar__glyph {
+  width: 64%;
+  height: 64%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* size="sm": a row in a list, a notification. */
 .wf-avatar--sm {
   width: var(--sem-size-control-sm);
   height: var(--sem-size-control-sm);
-  font-size: var(--sem-font-size-caption);
 }
 
 /* size="lg": a profile's head (72px). */
 .wf-avatar--lg {
   width: calc(var(--sem-space-step) * 18);
   height: calc(var(--sem-space-step) * 18);
-  font-size: var(--sem-font-size-title);
 }
 
 /* The photo fills the circle, cropped to it. */

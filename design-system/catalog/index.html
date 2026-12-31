@@ -1003,8 +1003,8 @@ code {
 /* components/avatar/component.css */
 /* Avatar — ui/Avatar.tsx (avatarStyles), rendered in CSS. Consumes --sem-* only.
  *
- * A face for a name: the member's photo, or a monogram of up to two letters
- * in Inter on the well's grey. No ring. Decoration: the name is always written
+ * A face for a name: the member's photo, or one of fifty little drawings
+ * (ui/riderGlyphs.ts) on one of four soft colours. No ring. Decoration: the name is always written
  * beside it. */
 
 /* size="md" (the default). */
@@ -1018,25 +1018,44 @@ code {
   height: var(--sem-size-control-md);
   border-radius: var(--sem-radius-full);
   background: var(--sem-color-well);
-  color: var(--sem-color-ink-2);
-  font-family: var(--sem-font-family-body);
-  font-size: var(--sem-font-size-body);
-  line-height: 1;
-  font-weight: var(--sem-font-weight-semibold);
+  color: var(--sem-color-face-ink);
+}
+
+/* The colour a name has. */
+.wf-avatar--tone-1 {
+  background: var(--sem-color-face-1);
+}
+.wf-avatar--tone-2 {
+  background: var(--sem-color-face-2);
+}
+.wf-avatar--tone-3 {
+  background: var(--sem-color-face-3);
+}
+.wf-avatar--tone-4 {
+  background: var(--sem-color-face-4);
+}
+
+/* The drawing: strokes, nothing filled. */
+.wf-avatar__glyph {
+  width: 64%;
+  height: 64%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* size="sm": a row in a list, a notification. */
 .wf-avatar--sm {
   width: var(--sem-size-control-sm);
   height: var(--sem-size-control-sm);
-  font-size: var(--sem-font-size-caption);
 }
 
 /* size="lg": a profile's head (72px). */
 .wf-avatar--lg {
   width: calc(var(--sem-space-step) * 18);
   height: calc(var(--sem-space-step) * 18);
-  font-size: var(--sem-font-size-title);
 }
 
 /* The photo fills the circle, cropped to it. */
@@ -8380,7 +8399,7 @@ code {
 <div class="catalog-token-row"><span class="catalog-chip-pair"><span class="catalog-chip" style="background: var(--ref-color-face-2)"></span></span><div class="catalog-token-text"><p class="catalog-token-name"><code>ref.color.face.2</code><code class="catalog-token-value">#c3aee0</code></p><p class="catalog-token-meta">A member's face with no photo: soft lavender. Its letter is near-black, over 9:1 on it.</p></div></div>
 <div class="catalog-token-row"><span class="catalog-chip-pair"><span class="catalog-chip" style="background: var(--ref-color-face-3)"></span></span><div class="catalog-token-text"><p class="catalog-token-name"><code>ref.color.face.3</code><code class="catalog-token-value">#dcc48a</code></p><p class="catalog-token-meta">A member's face with no photo: soft sand. Its letter is near-black, over 9:1 on it.</p></div></div>
 <div class="catalog-token-row"><span class="catalog-chip-pair"><span class="catalog-chip" style="background: var(--ref-color-face-4)"></span></span><div class="catalog-token-text"><p class="catalog-token-name"><code>ref.color.face.4</code><code class="catalog-token-value">#9cc8ae</code></p><p class="catalog-token-meta">A member's face with no photo: soft green. Its letter is near-black, over 9:1 on it.</p></div></div>
-<div class="catalog-token-row"><span class="catalog-chip-pair"><span class="catalog-chip" style="background: var(--ref-color-face-ink)"></span></span><div class="catalog-token-text"><p class="catalog-token-name"><code>ref.color.face.ink</code><code class="catalog-token-value">#0c0c0e</code></p><p class="catalog-token-meta">The letter on a member's face.</p></div></div>
+<div class="catalog-token-row"><span class="catalog-chip-pair"><span class="catalog-chip" style="background: var(--ref-color-face-ink)"></span></span><div class="catalog-token-text"><p class="catalog-token-name"><code>ref.color.face.ink</code><code class="catalog-token-value">#0c0c0e</code></p><p class="catalog-token-meta">The drawing on a member's face.</p></div></div>
 <div class="catalog-token-row"><span class="catalog-chip-pair"><span class="catalog-chip" style="background: var(--ref-color-medal-gold)"></span></span><div class="catalog-token-text"><p class="catalog-token-name"><code>ref.color.medal.gold</code><code class="catalog-token-value">#e3b341</code></p><p class="catalog-token-meta">First place on a leaderboard. Near-black reads on it.</p></div></div>
 <div class="catalog-token-row"><span class="catalog-chip-pair"><span class="catalog-chip" style="background: var(--ref-color-medal-silver)"></span></span><div class="catalog-token-text"><p class="catalog-token-name"><code>ref.color.medal.silver</code><code class="catalog-token-value">#aeb6c2</code></p><p class="catalog-token-meta">Second place on a leaderboard. Near-black reads on it.</p></div></div>
 <div class="catalog-token-row"><span class="catalog-chip-pair"><span class="catalog-chip" style="background: var(--ref-color-medal-bronze)"></span></span><div class="catalog-token-text"><p class="catalog-token-name"><code>ref.color.medal.bronze</code><code class="catalog-token-value">#c98d5e</code></p><p class="catalog-token-meta">Third place on a leaderboard. Near-black reads on it.</p></div></div>
@@ -8473,7 +8492,7 @@ code {
 <div class="catalog-token-row"><span class="catalog-chip-pair"><span class="catalog-chip" style="background: var(--sem-color-face-2)"></span></span><div class="catalog-token-text"><p class="catalog-token-name"><code>sem.color.face.2</code><code class="catalog-token-value">{ref.color.face.2}</code><span class="catalog-badge">data</span></p><p class="catalog-token-meta">A face, soft lavender. --color-face-2. Not re-themed. The disc behind a member's letter, picked by their name (ui/Avatar.tsx), so one member is one colour everywhere. <strong>Do not:</strong> As text, a category, a state or decoration.</p></div></div>
 <div class="catalog-token-row"><span class="catalog-chip-pair"><span class="catalog-chip" style="background: var(--sem-color-face-3)"></span></span><div class="catalog-token-text"><p class="catalog-token-name"><code>sem.color.face.3</code><code class="catalog-token-value">{ref.color.face.3}</code><span class="catalog-badge">data</span></p><p class="catalog-token-meta">A face, soft sand. --color-face-3. Not re-themed. The disc behind a member's letter, picked by their name (ui/Avatar.tsx), so one member is one colour everywhere. <strong>Do not:</strong> As text, a category, a state or decoration.</p></div></div>
 <div class="catalog-token-row"><span class="catalog-chip-pair"><span class="catalog-chip" style="background: var(--sem-color-face-4)"></span></span><div class="catalog-token-text"><p class="catalog-token-name"><code>sem.color.face.4</code><code class="catalog-token-value">{ref.color.face.4}</code><span class="catalog-badge">data</span></p><p class="catalog-token-meta">A face, soft green. --color-face-4. Not re-themed. The disc behind a member's letter, picked by their name (ui/Avatar.tsx), so one member is one colour everywhere. <strong>Do not:</strong> As text, a category, a state or decoration.</p></div></div>
-<div class="catalog-token-row"><span class="catalog-chip-pair"><span class="catalog-chip" style="background: var(--sem-color-face-ink)"></span></span><div class="catalog-token-text"><p class="catalog-token-name"><code>sem.color.face.ink</code><code class="catalog-token-value">{ref.color.face.ink}</code><span class="catalog-badge">data</span></p><p class="catalog-token-meta">The letter on a face. --color-face-ink. Not re-themed. The letter on a face's disc, in both themes. <strong>Do not:</strong> On any other ground.</p></div></div>
+<div class="catalog-token-row"><span class="catalog-chip-pair"><span class="catalog-chip" style="background: var(--sem-color-face-ink)"></span></span><div class="catalog-token-text"><p class="catalog-token-name"><code>sem.color.face.ink</code><code class="catalog-token-value">{ref.color.face.ink}</code><span class="catalog-badge">data</span></p><p class="catalog-token-meta">The drawing on a face. --color-face-ink. Not re-themed. The drawing on a face's disc, in both themes. <strong>Do not:</strong> On any other ground.</p></div></div>
 <div class="catalog-token-row"><span class="catalog-chip-pair"><span class="catalog-chip" style="background: var(--sem-color-medal-gold)"></span></span><div class="catalog-token-text"><p class="catalog-token-name"><code>sem.color.medal.gold</code><code class="catalog-token-value">{ref.color.medal.gold}</code><span class="catalog-badge">data</span></p><p class="catalog-token-meta">First place. --color-medal-gold. Not re-themed. A trophy's cup, and the top of its step on the podium (spot/web/riders). <strong>Do not:</strong> As text, a state or decoration, or for anything but a place on a leaderboard.</p></div></div>
 <div class="catalog-token-row"><span class="catalog-chip-pair"><span class="catalog-chip" style="background: var(--sem-color-medal-silver)"></span></span><div class="catalog-token-text"><p class="catalog-token-name"><code>sem.color.medal.silver</code><code class="catalog-token-value">{ref.color.medal.silver}</code><span class="catalog-badge">data</span></p><p class="catalog-token-meta">Second place. --color-medal-silver. Not re-themed. A trophy's cup, and the top of its step on the podium (spot/web/riders). <strong>Do not:</strong> As text, a state or decoration, or for anything but a place on a leaderboard.</p></div></div>
 <div class="catalog-token-row"><span class="catalog-chip-pair"><span class="catalog-chip" style="background: var(--sem-color-medal-bronze)"></span></span><div class="catalog-token-text"><p class="catalog-token-name"><code>sem.color.medal.bronze</code><code class="catalog-token-value">{ref.color.medal.bronze}</code><span class="catalog-badge">data</span></p><p class="catalog-token-meta">Third place. --color-medal-bronze. Not re-themed. A trophy's cup, and the top of its step on the podium (spot/web/riders). <strong>Do not:</strong> As text, a state or decoration, or for anything but a place on a leaderboard.</p></div></div>
@@ -8796,12 +8815,12 @@ code {
 <div class="catalog-stage ds-embed-component-avatar">
 <section class="demo" data-mode="dark">
       <h2 class="demo__head">Avatar in dark</h2>
-      <p class="demo__label">Monogram: sm, md, lg</p>
+      <p class="demo__label">Drawing: sm, md, lg</p>
       <div class="demo__row">
-        <span class="wf-avatar wf-avatar--sm" aria-hidden="true">AN</span>
-        <span class="wf-avatar" aria-hidden="true">AN</span>
-        <span class="wf-avatar wf-avatar--lg" aria-hidden="true">AN</span>
-        <span class="wf-avatar" aria-hidden="true">SÓ</span>
+        <span class="wf-avatar wf-avatar--sm wf-avatar--tone-1" aria-hidden="true"><svg class="wf-avatar__glyph" viewBox="0 0 24 24"><path d="M2.5 15C4 7 12 3 21.5 5.5 18.5 8 17 11 16.5 15.5c-4-3-9-3-14-.5Z" /><path d="M9.5 13.2c0-3 1.5-5.5 4-8.4" /><path d="M11 18.5h5" /></svg></span>
+        <span class="wf-avatar wf-avatar--tone-2" aria-hidden="true"><svg class="wf-avatar__glyph" viewBox="0 0 24 24"><path d="M6 14c0-6 12-6 12 0s-12 6-12 0Z" /><path d="M7 11L4 9" /><path d="M17 11l3-2" /><path d="M4 9c-2-3 0-5 2-5.5L6 6l2.5 0C8 8 6 9.5 4 9Z" /><path d="M20 9c2-3 0-5-2-5.5L18 6l-2.5 0c.5 2 2.5 3.5 4.5 3Z" /><path d="M6 16l-3 2" /><path d="M18 16l3 2" /><path d="M8 18l-2 3" /><path d="M16 18l2 3" /></svg></span>
+        <span class="wf-avatar wf-avatar--lg wf-avatar--tone-3" aria-hidden="true"><svg class="wf-avatar__glyph" viewBox="0 0 24 24"><path d="M9 9l-2 12h10L15 9" /><path d="M8 9h8" /><path d="M9.5 9V5.5L12 3l2.5 2.5V9" /><path d="M8.3 14.5h7.4" /><path d="M18.5 6L21 5" /><path d="M5.5 6L3 5" /></svg></span>
+        <span class="wf-avatar wf-avatar--tone-4" aria-hidden="true"><svg class="wf-avatar__glyph" viewBox="0 0 24 24"><path d="M3 12c0 6 4 8 9 8 6 0 8-4 8-9" /><path d="M3 12c5-2 9-1 11 1s4 1 6-2" /><path d="M20 11c-3 0-4-2-4-4 2 0 3.5 1 4 4Zc0-3 1-4 2.5-4.5" /><path d="M7 15.5h0" /><path d="M8 8V5" /><path d="M8 5C7 3 5 3 4.5 4.5" /><path d="M8 5c1-2 3-2 3.5-.5" /></svg></span>
       </div>
       <p class="demo__label">Photo: sm, md, lg</p>
       <div class="demo__row">
@@ -8811,7 +8830,7 @@ code {
       </div>
       <p class="demo__label">Beside the name, always</p>
       <div class="demo__who">
-        <span class="wf-avatar" aria-hidden="true">AN</span>
+        <span class="wf-avatar wf-avatar--tone-1" aria-hidden="true"><svg class="wf-avatar__glyph" viewBox="0 0 24 24"><path d="M8 20C4 14 7 11 8 8c1-6 9-6 9 0 0 4 2 12-5 12Z" /><path d="M16.5 6c3 0 4.5 1 5 3.5-2 0-3.5.5-4.5 0" /><path d="M13 7h0" /><path d="M10 12c-1 3 0 5 2 6" /><path d="M10 20v1.5" /><path d="M13 20v1.5" /></svg></span>
         <span><span class="demo__name">Aoife Ní Bhriain</span><span class="demo__detail">Dollymount, 3 listings</span></span>
       </div>
     </section>
@@ -8819,36 +8838,36 @@ code {
     <section class="demo" data-mode="light">
       <h2 class="demo__head">Avatar in light</h2>
       <div class="demo__row">
-        <span class="wf-avatar wf-avatar--sm" aria-hidden="true">SÓ</span>
-        <span class="wf-avatar" aria-hidden="true">AN</span>
+        <span class="wf-avatar wf-avatar--sm wf-avatar--tone-2" aria-hidden="true"><svg class="wf-avatar__glyph" viewBox="0 0 24 24"><path d="M7 13C4 2 20 2 17 13" /><path d="M7 13c0 3-1 4-4 4" /><path d="M10 14c0 3-1 6-4 6" /><path d="M14 14c0 3 1 6 4 6" /><path d="M17 13c0 3 1 4 4 4" /><path d="M10 10h0" /><path d="M14 10h0" /></svg></span>
+        <span class="wf-avatar wf-avatar--tone-3" aria-hidden="true"><svg class="wf-avatar__glyph" viewBox="0 0 24 24"><path d="M12 8v13" /><path d="M12 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" /><path d="M8 11.5h8" /><path d="M4 14c0 4.5 4 7 8 7s8-2.5 8-7" /></svg></span>
         <span class="wf-avatar" aria-hidden="true"><svg class="wf-avatar__image" viewBox="0 0 40 40" preserveAspectRatio="xMidYMid slice"><rect class="demo__sky" width="40" height="40" /><rect class="demo__sea" y="22" width="40" height="18" /><path class="demo__wing" d="M12 12 Q22 5 30 14 Q21 11 16 17Z" /></svg></span>
-        <span class="wf-avatar wf-avatar--lg" aria-hidden="true">AN</span>
+        <span class="wf-avatar wf-avatar--lg wf-avatar--tone-4" aria-hidden="true"><svg class="wf-avatar__glyph" viewBox="0 0 24 24"><path d="M12 19.5c-4 0-6-3-6-6.5s2-6 6-6 6 2.5 6 6-2 6.5-6 6.5Z" /><path d="M10 7c-1.5-5 5.5-5 4 0" /><path d="M7 9C5 7 3.5 7.5 2.5 9.5 4 10 5 10.5 6 12" /><path d="M17 9c2-2 3.5-1.5 4.5.5-1.5.5-2.5 1-3.5 2.5" /><path d="M7.5 17.5L5.5 20" /><path d="M16.5 17.5l2 2.5" /><path d="M12 10.5l2.5 1.5v3L12 16.5 9.5 15v-3Z" /></svg></span>
       </div>
       <p class="demo__label">Beside the name</p>
       <div class="demo__who">
-        <span class="wf-avatar" aria-hidden="true">AN</span>
+        <span class="wf-avatar wf-avatar--tone-1" aria-hidden="true"><svg class="wf-avatar__glyph" viewBox="0 0 24 24"><path d="M2.5 19c5 0 4-14 12-14 4 0 6 3 6 6-2-2-6-2-6 2 0 3 3 6 7 6Z" /></svg></span>
         <span><span class="demo__name">Aoife Ní Bhriain</span><span class="demo__detail">Dollymount, 3 listings</span></span>
       </div>
     </section>
 </div>
 <div class="catalog-doc">
-<p>A face for a name (<code>ui/Avatar.tsx</code>, <code>avatarStyles</code>): the member's photo, or a monogram in Inter on the soft grey. Decoration: the name is always written beside it.</p>
+<p>A face for a name (<code>ui/Avatar.tsx</code>, <code>avatarStyles</code>): the member's photo, or one of fifty little drawings on a soft colour. Decoration: the name is always written beside it.</p>
 <h4>Anatomy</h4>
-<ul><li>Circle: <code>.wf-avatar</code>, <code>sem.radius.full</code>, on <code>sem.color.well</code>, no ring.</li><li>Monogram: up to two letters, Inter semibold in <code>sem.color.ink-2</code>.</li><li>Photo (optional): <code>.wf-avatar__image</code>, an <code>&lt;img alt=&quot;&quot;&gt;</code> that fills the circle, cropped to it.</li></ul>
+<ul><li>Circle: <code>.wf-avatar</code>, <code>sem.radius.full</code>, no ring, on one of <code>sem.color.face-1</code> to <code>face-4</code> (<code>--tone-1</code> to <code>--tone-4</code>).</li><li>Drawing: <code>.wf-avatar__glyph</code>, strokes in <code>sem.color.face-ink</code>, 64% of the circle. The fifty are in <code>ui/riderGlyphs.ts</code>.</li><li>Photo (optional): <code>.wf-avatar__image</code>, an <code>&lt;img alt=&quot;&quot;&gt;</code> that fills the circle, cropped to it.</li></ul>
 <h4>Variants</h4>
-<ul><li><strong>sm</strong> (<code>--sm</code>): <code>sem.size.control.sm</code>, the monogram at <code>sem.font.size.caption</code>. A row in a list, a notification.</li><li><strong>md</strong> (the default): <code>sem.size.control.md</code>, at <code>sem.font.size.body</code>.</li><li><strong>lg</strong> (<code>--lg</code>): 72px, at <code>sem.font.size.title</code>. A profile's head.</li></ul>
+<ul><li><strong>sm</strong> (<code>--sm</code>): <code>sem.size.control.sm</code>. A row in a list, a notification.</li><li><strong>md</strong> (the default): <code>sem.size.control.md</code>.</li><li><strong>lg</strong> (<code>--lg</code>): 72px. A profile's head.</li></ul>
 <h4>States</h4>
 <ul><li>None.</li></ul>
 <h4>Usage</h4>
-<ul><li>Always with the name written beside it, in Inter; the avatar never stands in for the name.</li><li>Monograms over stock pictures: the community draws monograms unless a member has given a photo.</li><li>Do not colour the circle to tell members apart.</li></ul>
+<ul><li>Always with the name written beside it, in Inter; the avatar never stands in for the name.</li><li>The drawing and its colour come from the name, so a member has the same one everywhere. Never pick one by hand, and never at random.</li><li>The drawing says nothing about the member: not what they ride, nor how well.</li></ul>
 <h4>Accessibility</h4>
-<ul><li><code>aria-hidden=&quot;true&quot;</code> on the circle and <code>alt=&quot;&quot;</code> on the photo: the name beside it is what is read, once.</li><li>Contrast: the monogram 10.4:1 (light) and 10.8:1 (dark) on the grey.</li></ul>
+<ul><li><code>aria-hidden=&quot;true&quot;</code> on the circle and <code>alt=&quot;&quot;</code> on the photo: the name beside it is what is read, once.</li><li>Contrast: the drawing is at least 9.3:1 on each of the four colours, in both themes.</li></ul>
 </div>
 </div>
 <details class="catalog-source"><summary>components/avatar/component.css</summary><pre><code>/* Avatar — ui/Avatar.tsx (avatarStyles), rendered in CSS. Consumes --sem-* only.
  *
- * A face for a name: the member's photo, or a monogram of up to two letters
- * in Inter on the well's grey. No ring. Decoration: the name is always written
+ * A face for a name: the member's photo, or one of fifty little drawings
+ * (ui/riderGlyphs.ts) on one of four soft colours. No ring. Decoration: the name is always written
  * beside it. */
 
 /* size=&quot;md&quot; (the default). */
@@ -8862,25 +8881,44 @@ code {
   height: var(--sem-size-control-md);
   border-radius: var(--sem-radius-full);
   background: var(--sem-color-well);
-  color: var(--sem-color-ink-2);
-  font-family: var(--sem-font-family-body);
-  font-size: var(--sem-font-size-body);
-  line-height: 1;
-  font-weight: var(--sem-font-weight-semibold);
+  color: var(--sem-color-face-ink);
+}
+
+/* The colour a name has. */
+.wf-avatar--tone-1 {
+  background: var(--sem-color-face-1);
+}
+.wf-avatar--tone-2 {
+  background: var(--sem-color-face-2);
+}
+.wf-avatar--tone-3 {
+  background: var(--sem-color-face-3);
+}
+.wf-avatar--tone-4 {
+  background: var(--sem-color-face-4);
+}
+
+/* The drawing: strokes, nothing filled. */
+.wf-avatar__glyph {
+  width: 64%;
+  height: 64%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* size=&quot;sm&quot;: a row in a list, a notification. */
 .wf-avatar--sm {
   width: var(--sem-size-control-sm);
   height: var(--sem-size-control-sm);
-  font-size: var(--sem-font-size-caption);
 }
 
 /* size=&quot;lg&quot;: a profile's head (72px). */
 .wf-avatar--lg {
   width: calc(var(--sem-space-step) * 18);
   height: calc(var(--sem-space-step) * 18);
-  font-size: var(--sem-font-size-title);
 }
 
 /* The photo fills the circle, cropped to it. */
@@ -8971,12 +9009,12 @@ code {
   &lt;body&gt;
     &lt;section class=&quot;demo&quot; data-mode=&quot;dark&quot;&gt;
       &lt;h2 class=&quot;demo__head&quot;&gt;Avatar in dark&lt;/h2&gt;
-      &lt;p class=&quot;demo__label&quot;&gt;Monogram: sm, md, lg&lt;/p&gt;
+      &lt;p class=&quot;demo__label&quot;&gt;Drawing: sm, md, lg&lt;/p&gt;
       &lt;div class=&quot;demo__row&quot;&gt;
-        &lt;span class=&quot;wf-avatar wf-avatar--sm&quot; aria-hidden=&quot;true&quot;&gt;AN&lt;/span&gt;
-        &lt;span class=&quot;wf-avatar&quot; aria-hidden=&quot;true&quot;&gt;AN&lt;/span&gt;
-        &lt;span class=&quot;wf-avatar wf-avatar--lg&quot; aria-hidden=&quot;true&quot;&gt;AN&lt;/span&gt;
-        &lt;span class=&quot;wf-avatar&quot; aria-hidden=&quot;true&quot;&gt;SÓ&lt;/span&gt;
+        &lt;span class=&quot;wf-avatar wf-avatar--sm wf-avatar--tone-1&quot; aria-hidden=&quot;true&quot;&gt;&lt;svg class=&quot;wf-avatar__glyph&quot; viewBox=&quot;0 0 24 24&quot;&gt;&lt;path d=&quot;M2.5 15C4 7 12 3 21.5 5.5 18.5 8 17 11 16.5 15.5c-4-3-9-3-14-.5Z&quot; /&gt;&lt;path d=&quot;M9.5 13.2c0-3 1.5-5.5 4-8.4&quot; /&gt;&lt;path d=&quot;M11 18.5h5&quot; /&gt;&lt;/svg&gt;&lt;/span&gt;
+        &lt;span class=&quot;wf-avatar wf-avatar--tone-2&quot; aria-hidden=&quot;true&quot;&gt;&lt;svg class=&quot;wf-avatar__glyph&quot; viewBox=&quot;0 0 24 24&quot;&gt;&lt;path d=&quot;M6 14c0-6 12-6 12 0s-12 6-12 0Z&quot; /&gt;&lt;path d=&quot;M7 11L4 9&quot; /&gt;&lt;path d=&quot;M17 11l3-2&quot; /&gt;&lt;path d=&quot;M4 9c-2-3 0-5 2-5.5L6 6l2.5 0C8 8 6 9.5 4 9Z&quot; /&gt;&lt;path d=&quot;M20 9c2-3 0-5-2-5.5L18 6l-2.5 0c.5 2 2.5 3.5 4.5 3Z&quot; /&gt;&lt;path d=&quot;M6 16l-3 2&quot; /&gt;&lt;path d=&quot;M18 16l3 2&quot; /&gt;&lt;path d=&quot;M8 18l-2 3&quot; /&gt;&lt;path d=&quot;M16 18l2 3&quot; /&gt;&lt;/svg&gt;&lt;/span&gt;
+        &lt;span class=&quot;wf-avatar wf-avatar--lg wf-avatar--tone-3&quot; aria-hidden=&quot;true&quot;&gt;&lt;svg class=&quot;wf-avatar__glyph&quot; viewBox=&quot;0 0 24 24&quot;&gt;&lt;path d=&quot;M9 9l-2 12h10L15 9&quot; /&gt;&lt;path d=&quot;M8 9h8&quot; /&gt;&lt;path d=&quot;M9.5 9V5.5L12 3l2.5 2.5V9&quot; /&gt;&lt;path d=&quot;M8.3 14.5h7.4&quot; /&gt;&lt;path d=&quot;M18.5 6L21 5&quot; /&gt;&lt;path d=&quot;M5.5 6L3 5&quot; /&gt;&lt;/svg&gt;&lt;/span&gt;
+        &lt;span class=&quot;wf-avatar wf-avatar--tone-4&quot; aria-hidden=&quot;true&quot;&gt;&lt;svg class=&quot;wf-avatar__glyph&quot; viewBox=&quot;0 0 24 24&quot;&gt;&lt;path d=&quot;M3 12c0 6 4 8 9 8 6 0 8-4 8-9&quot; /&gt;&lt;path d=&quot;M3 12c5-2 9-1 11 1s4 1 6-2&quot; /&gt;&lt;path d=&quot;M20 11c-3 0-4-2-4-4 2 0 3.5 1 4 4Zc0-3 1-4 2.5-4.5&quot; /&gt;&lt;path d=&quot;M7 15.5h0&quot; /&gt;&lt;path d=&quot;M8 8V5&quot; /&gt;&lt;path d=&quot;M8 5C7 3 5 3 4.5 4.5&quot; /&gt;&lt;path d=&quot;M8 5c1-2 3-2 3.5-.5&quot; /&gt;&lt;/svg&gt;&lt;/span&gt;
       &lt;/div&gt;
       &lt;p class=&quot;demo__label&quot;&gt;Photo: sm, md, lg&lt;/p&gt;
       &lt;div class=&quot;demo__row&quot;&gt;
@@ -8986,7 +9024,7 @@ code {
       &lt;/div&gt;
       &lt;p class=&quot;demo__label&quot;&gt;Beside the name, always&lt;/p&gt;
       &lt;div class=&quot;demo__who&quot;&gt;
-        &lt;span class=&quot;wf-avatar&quot; aria-hidden=&quot;true&quot;&gt;AN&lt;/span&gt;
+        &lt;span class=&quot;wf-avatar wf-avatar--tone-1&quot; aria-hidden=&quot;true&quot;&gt;&lt;svg class=&quot;wf-avatar__glyph&quot; viewBox=&quot;0 0 24 24&quot;&gt;&lt;path d=&quot;M8 20C4 14 7 11 8 8c1-6 9-6 9 0 0 4 2 12-5 12Z&quot; /&gt;&lt;path d=&quot;M16.5 6c3 0 4.5 1 5 3.5-2 0-3.5.5-4.5 0&quot; /&gt;&lt;path d=&quot;M13 7h0&quot; /&gt;&lt;path d=&quot;M10 12c-1 3 0 5 2 6&quot; /&gt;&lt;path d=&quot;M10 20v1.5&quot; /&gt;&lt;path d=&quot;M13 20v1.5&quot; /&gt;&lt;/svg&gt;&lt;/span&gt;
         &lt;span&gt;&lt;span class=&quot;demo__name&quot;&gt;Aoife Ní Bhriain&lt;/span&gt;&lt;span class=&quot;demo__detail&quot;&gt;Dollymount, 3 listings&lt;/span&gt;&lt;/span&gt;
       &lt;/div&gt;
     &lt;/section&gt;
@@ -8994,14 +9032,14 @@ code {
     &lt;section class=&quot;demo&quot; data-mode=&quot;light&quot;&gt;
       &lt;h2 class=&quot;demo__head&quot;&gt;Avatar in light&lt;/h2&gt;
       &lt;div class=&quot;demo__row&quot;&gt;
-        &lt;span class=&quot;wf-avatar wf-avatar--sm&quot; aria-hidden=&quot;true&quot;&gt;SÓ&lt;/span&gt;
-        &lt;span class=&quot;wf-avatar&quot; aria-hidden=&quot;true&quot;&gt;AN&lt;/span&gt;
+        &lt;span class=&quot;wf-avatar wf-avatar--sm wf-avatar--tone-2&quot; aria-hidden=&quot;true&quot;&gt;&lt;svg class=&quot;wf-avatar__glyph&quot; viewBox=&quot;0 0 24 24&quot;&gt;&lt;path d=&quot;M7 13C4 2 20 2 17 13&quot; /&gt;&lt;path d=&quot;M7 13c0 3-1 4-4 4&quot; /&gt;&lt;path d=&quot;M10 14c0 3-1 6-4 6&quot; /&gt;&lt;path d=&quot;M14 14c0 3 1 6 4 6&quot; /&gt;&lt;path d=&quot;M17 13c0 3 1 4 4 4&quot; /&gt;&lt;path d=&quot;M10 10h0&quot; /&gt;&lt;path d=&quot;M14 10h0&quot; /&gt;&lt;/svg&gt;&lt;/span&gt;
+        &lt;span class=&quot;wf-avatar wf-avatar--tone-3&quot; aria-hidden=&quot;true&quot;&gt;&lt;svg class=&quot;wf-avatar__glyph&quot; viewBox=&quot;0 0 24 24&quot;&gt;&lt;path d=&quot;M12 8v13&quot; /&gt;&lt;path d=&quot;M12 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z&quot; /&gt;&lt;path d=&quot;M8 11.5h8&quot; /&gt;&lt;path d=&quot;M4 14c0 4.5 4 7 8 7s8-2.5 8-7&quot; /&gt;&lt;/svg&gt;&lt;/span&gt;
         &lt;span class=&quot;wf-avatar&quot; aria-hidden=&quot;true&quot;&gt;&lt;svg class=&quot;wf-avatar__image&quot; viewBox=&quot;0 0 40 40&quot; preserveAspectRatio=&quot;xMidYMid slice&quot;&gt;&lt;rect class=&quot;demo__sky&quot; width=&quot;40&quot; height=&quot;40&quot; /&gt;&lt;rect class=&quot;demo__sea&quot; y=&quot;22&quot; width=&quot;40&quot; height=&quot;18&quot; /&gt;&lt;path class=&quot;demo__wing&quot; d=&quot;M12 12 Q22 5 30 14 Q21 11 16 17Z&quot; /&gt;&lt;/svg&gt;&lt;/span&gt;
-        &lt;span class=&quot;wf-avatar wf-avatar--lg&quot; aria-hidden=&quot;true&quot;&gt;AN&lt;/span&gt;
+        &lt;span class=&quot;wf-avatar wf-avatar--lg wf-avatar--tone-4&quot; aria-hidden=&quot;true&quot;&gt;&lt;svg class=&quot;wf-avatar__glyph&quot; viewBox=&quot;0 0 24 24&quot;&gt;&lt;path d=&quot;M12 19.5c-4 0-6-3-6-6.5s2-6 6-6 6 2.5 6 6-2 6.5-6 6.5Z&quot; /&gt;&lt;path d=&quot;M10 7c-1.5-5 5.5-5 4 0&quot; /&gt;&lt;path d=&quot;M7 9C5 7 3.5 7.5 2.5 9.5 4 10 5 10.5 6 12&quot; /&gt;&lt;path d=&quot;M17 9c2-2 3.5-1.5 4.5.5-1.5.5-2.5 1-3.5 2.5&quot; /&gt;&lt;path d=&quot;M7.5 17.5L5.5 20&quot; /&gt;&lt;path d=&quot;M16.5 17.5l2 2.5&quot; /&gt;&lt;path d=&quot;M12 10.5l2.5 1.5v3L12 16.5 9.5 15v-3Z&quot; /&gt;&lt;/svg&gt;&lt;/span&gt;
       &lt;/div&gt;
       &lt;p class=&quot;demo__label&quot;&gt;Beside the name&lt;/p&gt;
       &lt;div class=&quot;demo__who&quot;&gt;
-        &lt;span class=&quot;wf-avatar&quot; aria-hidden=&quot;true&quot;&gt;AN&lt;/span&gt;
+        &lt;span class=&quot;wf-avatar wf-avatar--tone-1&quot; aria-hidden=&quot;true&quot;&gt;&lt;svg class=&quot;wf-avatar__glyph&quot; viewBox=&quot;0 0 24 24&quot;&gt;&lt;path d=&quot;M2.5 19c5 0 4-14 12-14 4 0 6 3 6 6-2-2-6-2-6 2 0 3 3 6 7 6Z&quot; /&gt;&lt;/svg&gt;&lt;/span&gt;
         &lt;span&gt;&lt;span class=&quot;demo__name&quot;&gt;Aoife Ní Bhriain&lt;/span&gt;&lt;span class=&quot;demo__detail&quot;&gt;Dollymount, 3 listings&lt;/span&gt;&lt;/span&gt;
       &lt;/div&gt;
     &lt;/section&gt;

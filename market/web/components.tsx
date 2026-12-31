@@ -439,7 +439,7 @@ export function Price({
 // ---- the face ----------------------------------------------------------------
 
 /*
- * The face beside a seller's name: the kit's monogram, an initial on a soft
+ * The face beside a seller's name: the kit's, a little drawing on a soft
  * round. The one size a listing's seller row wants, and the large one for the
  * seller's own page.
  */
@@ -447,7 +447,7 @@ export const faceStyles = tv({
   base: "",
   variants: {
     // The kit's large face, a size down on a phone beside a title-sized name.
-    large: { true: "max-wide:size-14 max-wide:text-lead" },
+    large: { true: "max-wide:size-14" },
   },
 });
 

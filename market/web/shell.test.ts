@@ -234,17 +234,12 @@ describe("S1: Tailwind and ui/ only, everywhere in the marketplace", () => {
     expect(source).toContain("<SpotSearch onPick={openSpot} />");
   });
 
-  it("draws the face beside a name as the kit's letter, a size down on a phone", () => {
-    expect(faceStyles({ large: true }).split(" ")).toEqual(
-      expect.arrayContaining(["max-wide:size-14", "max-wide:text-lead"]),
-    );
-    expect(html(createElement(Avatar, { name: "Aoife Byrne" }))).toContain(
-      ">A<",
-    );
-    // A letter in Inter on the member's colour: no ink ring, no italic serif.
+  it("draws the face beside a name as the kit's drawing, a size down on a phone", () => {
+    expect(faceStyles({ large: true })).toBe("max-wide:size-14");
+    // Strokes on the member's colour: no ink ring, no letter.
     const face = html(createElement(Avatar, { name: "aoife" }));
-    expect(face).toMatch(/class="[^"]*font-body[^"]*bg-face-\d/);
-    expect(face).not.toMatch(/border-ink|italic|font-display/);
+    expect(face).toMatch(/class="[^"]*bg-face-\d[^"]*"[^>]*><svg/);
+    expect(face).not.toMatch(/border-ink|>A</);
   });
 });
 

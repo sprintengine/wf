@@ -1,20 +1,22 @@
 import { useState } from "react";
+import { RIDER_GLYPHS } from "./riderGlyphs";
 import { tv, type VariantProps } from "./tv";
 
 export const avatarStyles = tv({
   slots: {
-    // One letter, in Inter, on the member's own colour.
-    base: "inline-grid shrink-0 place-items-center overflow-hidden rounded-full bg-well font-body leading-none font-semibold text-face-ink",
+    // One little drawing, on the member's own colour.
+    base: "inline-grid shrink-0 place-items-center overflow-hidden rounded-full bg-well text-face-ink",
     image: "size-full object-cover",
+    glyph: "size-16/25 fill-none stroke-current stroke-2",
   },
   variants: {
     size: {
-      xs: { base: "size-7 text-label" },
-      sm: { base: "size-control-sm text-body" },
-      md: { base: "size-control-md text-lead" },
-      lg: { base: "size-18 text-title" },
+      xs: { base: "size-7" },
+      sm: { base: "size-control-sm" },
+      md: { base: "size-control-md" },
+      lg: { base: "size-18" },
       // A member's own page.
-      xl: { base: "size-33 text-reading max-rail:size-18 max-rail:text-title" },
+      xl: { base: "size-33 max-rail:size-18" },
     },
     tone: {
       1: { base: "bg-face-1" },
@@ -29,19 +31,21 @@ export const avatarStyles = tv({
 type Tone = NonNullable<VariantProps<typeof avatarStyles>["tone"]>;
 const TONES: readonly Tone[] = [1, 2, 3, 4];
 
-/** The first letter of the name. */
-export function initial(name: string): string {
-  const letter = [...name.trim()][0];
-  return letter ? letter.toUpperCase() : "?";
-}
+const GLYPHS: readonly (readonly string[])[] = Object.values(RIDER_GLYPHS);
 
-/** The colour a name has, the same one everywhere it is drawn. */
-function toneOf(name: string): Tone {
+/** A number for a name, the same one everywhere, however it is spaced or cased. */
+function numberOf(name: string): number {
   let sum = 0;
   for (const letter of name.trim().toLowerCase())
     sum = (sum * 31 + letter.codePointAt(0)!) >>> 0;
-  return TONES[sum % TONES.length];
+  return sum;
 }
+
+const toneOf = (name: string): Tone => TONES[numberOf(name) % TONES.length];
+
+/** The drawing a name has. Every one of them comes in every colour. */
+const glyphOf = (name: string) =>
+  GLYPHS[Math.floor(numberOf(name) / TONES.length) % GLYPHS.length];
 
 /** The colours `Avatar` has for a name, for a circle that cannot be one. */
 export const faceColours = (name: string) => ({
@@ -50,14 +54,14 @@ export const faceColours = (name: string) => ({
 });
 
 /** What `Avatar` draws for a name without a photo, for where it cannot be drawn. */
-export const letterFace = (name: string) => ({
-  letters: initial(name),
+export const riderFace = (name: string) => ({
+  icon: glyphOf(name),
   ...faceColours(name),
 });
 
 export type AvatarProps = Omit<VariantProps<typeof avatarStyles>, "tone"> & {
   name: string;
-  /** The member's photo. Their letter stands in where there is none, or it fails. */
+  /** The member's photo. Their drawing stands in where there is none, or it fails. */
   src?: string | null;
   className?: string;
 };
@@ -80,7 +84,16 @@ export function Avatar({ name, src, size, className }: AvatarProps) {
           onError={() => setBroken(photo)}
         />
       ) : (
-        initial(name)
+        <svg
+          className={styles.glyph()}
+          viewBox="0 0 24 24"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          {glyphOf(name).map((d) => (
+            <path key={d} d={d} />
+          ))}
+        </svg>
       )}
     </span>
   );

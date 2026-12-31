@@ -404,7 +404,7 @@ describe("S3: a thread row", () => {
     expect(out).not.toMatch(/font-display|italic|uppercase/);
     // Her face at its head, and at its end three of who is in it.
     expect(out.match(/bg-face-\d/g)).toHaveLength(1 + 3);
-    expect(out).toContain(">A</span>");
+    expect(out).toMatch(/bg-face-\d[^"]*"[^>]*><svg/);
   });
 
   it("says unread in weight and a count, never a dot, and none of them when read", () => {

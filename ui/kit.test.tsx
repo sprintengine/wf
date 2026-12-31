@@ -4,7 +4,8 @@ import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { accountFaceStyles } from "./AccountFace";
-import { avatarStyles } from "./Avatar";
+import { avatarStyles, riderFace } from "./Avatar";
+import { RIDER_GLYPHS } from "./riderGlyphs";
 import { BACKDROP, backdropStyles } from "./Backdrop";
 import { beaufortGlyphStyles } from "./BeaufortGlyph";
 import { beaufortPath } from "./beaufortPath";
@@ -95,7 +96,6 @@ const {
   TopBar,
   Wordmark,
   Faces,
-  initial,
 } = kit;
 
 const RECIPES = {
@@ -1366,10 +1366,7 @@ describe("the components, rendered", () => {
     expect(html(<Card kind="float" />)).toContain("shadow-float");
   });
 
-  it("Avatar draws a letter on the member's own colour, or the photo, with no second telling", () => {
-    expect(initial("Aoife Ní Bhriain")).toBe("A");
-    expect(initial("  conor ")).toBe("C");
-    expect(initial("")).toBe("?");
+  it("Avatar draws a glyph on the member's own colour, or the photo, with no second telling", () => {
     const colour = (name: string) =>
       /bg-face-\d/.exec(html(<Avatar name={name} />))![0];
     // One member is one colour, at any size, however the name is spaced.
@@ -1378,14 +1375,25 @@ describe("the components, rendered", () => {
       new Set(["aoife", "cian", "Fionn Casey", "Niamh", "Tomás"].map(colour))
         .size,
     ).toBeGreaterThan(2);
-    expect(html(<Avatar name="Aoife Byrne" />)).toMatch(
-      /^<span [^>]*aria-hidden="true">A<\/span>$/,
+    const drawing = (name: string) =>
+      /<svg.*<\/svg>/.exec(html(<Avatar name={name} />))![0];
+    expect(drawing("cian")).toBe(drawing(" Cian "));
+    expect(html(<Avatar name="" />)).toContain("<path");
+    // Riders who never chose a name are told apart: all fifty are dealt out.
+    const dealt = Array.from(
+      { length: 9000 },
+      (_, i) => riderFace(`Rider ${1000 + i}`).icon,
     );
+    expect(new Set(dealt).size).toBe(50);
+    expect(Object.keys(RIDER_GLYPHS)).toHaveLength(50);
+    // The map draws the same one.
+    for (const d of riderFace("cian").icon)
+      expect(drawing("cian")).toContain(`d="${d}"`);
     const photo = html(<Avatar name="Aoife Byrne" src="/a.jpg" size="lg" />);
     expect(photo).toContain(
       '<img class="size-full object-cover" src="/a.jpg" alt=""/>',
     );
-    expect(photo).not.toContain(">A<");
+    expect(photo).not.toContain("<svg");
     expect(photo).not.toContain("bg-face");
   });
 

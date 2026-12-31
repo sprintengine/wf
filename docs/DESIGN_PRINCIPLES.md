@@ -2719,3 +2719,11 @@ the tide and the weather, then the next good time.
 - **Now has no name.** Another hour is named at the end of the stars' row, so
   the card is the same height at every hour.
 - **Water with no waves says its temperature once.**
+
+**2026-12-31 — A spot with a webcam has a small camera on its picture.** The
+owner asked for "a little symbol" on the Spot finder for a spot with the
+simulated webcam, "just at the bottom right of the satellite image". It is the
+menu's camera with a wave in it (`webcamWater`), white on a dark round, in the
+corner that the rose's ring leaves free, and it is on the phone map's card too.
+It is a mark and no button: a press there opens the spot's page, as anywhere on
+the card.

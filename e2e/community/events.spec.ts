@@ -73,7 +73,12 @@ test("an event is added, shared, joined, hidden and taken down", async ({
   await expect(picture).toHaveAttribute("src", `/share/event/${id}.png`);
   await aoife.keyboard.press("Escape");
   await expect(picture).toHaveCount(0);
-  await event(aoife).getByRole("link", { name: "Back to the map" }).click();
+  // The wind in its hours, those lit among the day's.
+  const forecast = event(aoife).locator("[data-event-forecast]");
+  await expect(forecast.locator("[data-on]")).toHaveCount(2);
+  await expect(forecast).toContainText("kn");
+  await expect(event(aoife).locator("[data-spot-picture]")).toBeVisible();
+  await aoife.getByRole("link", { name: "Back to the map" }).click();
   await expect(event(aoife)).toHaveCount(0);
   await expect(aoife).toHaveURL(/\/$/);
 

@@ -17,6 +17,7 @@ import {
   type VariableStep,
   type VariablesManifest,
 } from "./variables";
+import { mixWeather, type MixStep } from "./weatherMix";
 
 /** The importer's absolute bound on a published surface measurement. */
 export const MAX_WEATHER_VALUE = VARIABLE_VALUE_LIMITS.weather;
@@ -25,10 +26,13 @@ export const WEATHER_MATCH_HOURS = VARIABLE_MATCH_HOURS;
 /**
  * Sources in the order the dock prefers them, finest first: ICON-EU's 6.5 km
  * for its three days, then GFS's 0.25° to sixteen (`handedWeatherSource`).
+ * ECMWF's never leads while either is there, having no present-weather code
+ * and steps of three hours: it is in the mix with them (weatherMix.ts).
  */
 export const WEATHER_SOURCE_PREFERENCE: readonly string[] = [
   "icon-eu-weather",
   "gfs-weather",
+  "ecmwf-weather",
 ];
 
 export type WeatherStep = VariableStep;
@@ -169,7 +173,10 @@ export const preferredWeatherSource = (
  * three days go on in GFS's fifteen rather than stopping. The result reads as
  * the first source, in its names for each reading; each step names the model
  * it came from. A rain total keeps its own interval, so the rain row prints
- * the handed run's totals as they were forecast. Null with no source.
+ * the handed run's totals over the hours they were forecast for. At every step
+ * the cloud, the rain, the air temperature and the dry-sky code are the mix of
+ * every source that reaches it (weatherMix.ts), not the one model's own.
+ * Null with no source.
  */
 export function handedWeatherSource(
   sources: readonly WeatherSource[],
@@ -177,19 +184,28 @@ export function handedWeatherSource(
   const [lead] = sources;
   if (!lead) return null;
   const keys = Object.keys(lead.fields) as (keyof WeatherFields)[];
+  const onClock = (step: WeatherStep): WeatherStep & MixStep => ({
+    ...step,
+    values: step.values ?? {},
+    time: Date.parse(step.validTime),
+    hours: precipIntervalHours(step),
+  });
   return {
     ...lead,
-    series: handOverSeries(
-      sources.map(({ manifest, series, fields }) => {
-        const names: Record<string, string> = {};
-        for (const key of keys) {
-          const from = fields[key];
-          const to = lead.fields[key];
-          if (from && to && from !== to) names[from] = to;
-        }
-        return { model: manifest.model, series, names };
-      }),
-    ),
+    series: mixWeather(
+      handOverSeries(
+        sources.map(({ manifest, series, fields }) => {
+          const names: Record<string, string> = {};
+          for (const key of keys) {
+            const from = fields[key];
+            const to = lead.fields[key];
+            if (from && to && from !== to) names[from] = to;
+          }
+          return { model: manifest.model, series, names };
+        }),
+      ).map(onClock),
+      sources.map(({ series }) => series.map(onClock)),
+    ).map(({ time: _time, hours: _hours, ...step }) => step),
   };
 }
 

@@ -55,9 +55,12 @@ const none: SiteAuth = {
   signOut: async () => {},
 };
 
-const Ctx = createContext<SiteAuth>(none);
+const Ctx = createContext<SiteAuth | null>(null);
 
-export const useSiteAuth = () => useContext(Ctx);
+export const useSiteAuth = () => useContext(Ctx) ?? none;
+
+/** Whether the caller stands under a SiteAuthProvider, which is then the page's one. */
+export const useInSiteAuth = () => useContext(Ctx) !== null;
 
 const publishableKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as
   string | undefined;
@@ -93,7 +96,7 @@ export function SiteAuthProvider({
   children: ReactNode;
 }) {
   // The provider may stand once in a page: this one is it, and an AccountRider
-  // under it (the top bar's) stands aside.
+  // elsewhere in the page stands aside. One under it asks `useInSiteAuth`.
   useHoldsAccount();
   if (publishableKey) {
     return (
@@ -110,7 +113,17 @@ export function SiteAuthProvider({
   return <DevOrNobody>{children}</DevOrNobody>;
 }
 
+let devProviders = 0;
+
 function DevOrNobody({ children }: { children: ReactNode }) {
+  // Clerk's provider throws where a page mounts two. So does this one, in a
+  // build with dev identities, so that the e2e suite sees the page fail too.
+  useEffect(() => {
+    if (!devUser && !devSwitch) return;
+    if (devProviders) throw new Error("Two SiteAuthProviders in one page.");
+    devProviders++;
+    return () => void devProviders--;
+  }, []);
   // Once for the page: a new identity on every render would be a new session.
   const value = useMemo(() => {
     const name = devUserNow();

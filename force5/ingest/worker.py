@@ -49,7 +49,7 @@ from timing import JOBS_DIRECTORY, TIMINGS_ENV
 from workspace import workspace_lock
 
 # Adapters that read ECMWF's open data and so take a mirror rather than a step.
-ECMWF_MODELS = ("ecmwf", "ecmwf-ens", "aifs", "ecmwf-wave")
+ECMWF_MODELS = ("ecmwf", "ecmwf-ens", "aifs", "ecmwf-wave", "ecmwf-weather")
 # The kinds whose adapters take the worker's `--step`, unless their registry entry
 # says `workerStep: False`. ICON-EU weather is one: hourly, so the dock's rain is
 # each hour's own rather than a three-hour total.

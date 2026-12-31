@@ -3,10 +3,10 @@
 ECMWF_HOURS = tuple(range(0, 145, 3)) + tuple(range(150, 361, 6))
 ECMWF_RANGES = [{"throughHour": 144, "stepHours": 3},
                 {"throughHour": 360, "stepHours": 6}]
-# Products published on the IFS open-data ladder above. The wind control and the
-# wave stream share it exactly, so both are held to it rather than to the looser
+# Products published on the IFS open-data ladder above. The wind control, the
+# wave stream and the surface weather share it exactly, so all are held to it rather than to the looser
 # general rule: a resampled or invented hour cannot publish under these ids.
-ECMWF_LADDER_MODELS = ("ecmwf", "ecmwf-wave")
+ECMWF_LADDER_MODELS = ("ecmwf", "ecmwf-wave", "ecmwf-weather")
 # The kinds whose runs publish spot series of declared variables and optional frames.
 VARIABLES_KINDS = ("wave", "weather", "current")
 

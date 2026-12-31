@@ -18,7 +18,7 @@ import { BRAND } from "../../site/shared/brand";
 
 /** The line the scene opens with, word by word, its second line softer. */
 const INTRO = [
-  [BRAND.name, "is", "fully", "compatible"],
+  [BRAND.mark.join(""), "is", "fully", "compatible"],
   ["with", "your", "bots."],
 ];
 const QUESTION = "Where should I wing foil this Saturday?";
@@ -309,10 +309,11 @@ export function startScene(stage: HTMLElement): () => void {
     if (li === 1) wrap.className = "ai-soft";
     line.forEach((word, wi) => {
       const w = document.createElement("span");
-      w.className = word === BRAND.name ? "w ai-wm" : "w";
+      const mark = word === INTRO[0][0];
+      w.className = mark ? "w ai-wm" : "w";
       [...word].forEach((ch, ci) => {
         const c = document.createElement("span");
-        c.className = word === BRAND.name && ci >= BRAND.mark[0].length ? "c ai-wm-ie" : "c";
+        c.className = mark && ci >= BRAND.mark[0].length ? "c ai-wm-ie" : "c";
         c.textContent = ch;
         w.append(c);
       });

@@ -129,6 +129,7 @@ describe("past ICON-EU's three days, the map goes on in GFS", () => {
     expect(RAIN_URLS).toEqual([
       "weather/icon-eu-weather.json",
       "weather/gfs-weather.json",
+      "weather/ecmwf-weather.json",
     ]);
   });
 

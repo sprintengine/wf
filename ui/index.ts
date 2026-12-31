@@ -7,7 +7,7 @@
  * under the dev server only, so nothing that imports the kit can carry it into a
  * build.
  */
-export { Avatar, Faces, initial, type AvatarProps } from "./Avatar";
+export { Avatar, Faces, type AvatarProps } from "./Avatar";
 export {
   Backdrop,
   backdropStyles,
@@ -97,4 +97,4 @@ export { TextArea, type TextAreaProps } from "./TextArea";
 export { TextInput, type TextInputProps } from "./TextInput";
 export { ThemeButton } from "./ThemeButton";
 export { TopBar, type TopBarProps, type TopBarView } from "./TopBar";
-export { Wordmark, type WordmarkProps } from "./Wordmark";
+export { WingfoilerMark, Wordmark, type WordmarkProps } from "./Wordmark";

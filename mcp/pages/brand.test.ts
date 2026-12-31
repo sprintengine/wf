@@ -72,6 +72,9 @@ describe("a page under each name", () => {
       expect(html, path).toContain('<html lang="en-GB"');
       expect(html, path).toMatch(/<title>[^<]*wingfoiler\.co\.uk<\/title>/);
       expect(html, path).toContain("https://wingfoiler.co.uk/og-uk.png");
+      expect(html, path).toContain('href="/uk/favicon.ico"');
+      expect(html, path).toContain('href="/uk/icon-192.png"');
+      expect(html, path).toContain('href="/uk/apple-touch-icon.png"');
     }
   });
 

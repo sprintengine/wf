@@ -244,6 +244,7 @@ function Standings({ board, standings, mine }: Leaderboard & { board: Board }) {
             <li key={rider.handle} className={step.step()} value={rider.place}>
               <Avatar
                 name={rider.name}
+                face={rider.face}
                 size={at ? "md" : "lg"}
                 className={step.face()}
               />
@@ -298,7 +299,7 @@ function Rider({
     <li className={s.row()} value={rider.place}>
       <span className={s.place()}>{rider.place}</span>
       <span className={s.rider()}>
-        <Avatar name={rider.name} size="sm" />
+        <Avatar name={rider.name} face={rider.face} size="sm" />
         <span className={s.riderWords()}>
           <Link href={riderHref(rider.handle)}>
             {rider.name}

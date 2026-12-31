@@ -327,7 +327,8 @@ way everywhere; `coloured` for the stars' own colours), `BeaufortGlyph` (a
 wind in Force as a staff and feathers, with the force's number), `RatingTip`
 (an hour's stars as a button that opens why).
 
-**Also:** `Avatar` (a monogram on the soft grey), `Count` (a small figure in
+**Also:** `Avatar` (a member's photo, or one of fifty
+pictures of the sea and sky), `Count` (a small figure in
 a capsule; unread is filled), `Pager`, `Skeleton`, `Link` (underlined in
 running text), `Backdrop`.
 
@@ -342,7 +343,10 @@ the chart it sits above the map, not floating on it.
 From left to right:
 
 1. **The wordmark** (`Wordmark`): "wingfoil" in Fraunces with ".ie" in the
-   magenta italic, the bar's only serif. It goes home to the Spot finder, and
+   magenta italic, the bar's only serif. The UK site's is "wingfoiler" with no
+   domain, drawn (`ui/wingfoilerMark.ts`): the arm of its r sweeps out as the
+   top of Force 5's 5 does, the word fades from ink towards grey, and the arm's
+   tip and a full stop are the magenta. It goes home to the Spot finder, and
    it is the same size and 24px from the edge (16 on a phone) on every page,
    so it never jumps.
 2. A section's own few actions, where it has them (the marketplace's Sell).
@@ -391,6 +395,10 @@ there, the site has a window of its own, without the browser's bars. The ground
 was widened at the right and foot to bring the tip in from the corner. The page
 never shows the icon: the top bar's mark is the wordmark. The native app's
 icons are still cut from `public/favicon.svg` (mobile/scripts/brand-icons.mjs).
+
+The UK site's icon is its wordmark's r with the full stop, on the same dark
+ground: the files of the same names in `public/uk/`, cut with its share picture
+by `scripts/uk-brand.ts`.
 
 ## Do
 

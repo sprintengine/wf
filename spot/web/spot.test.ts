@@ -13,6 +13,7 @@ import {
   darkRuns,
   dayLeadText,
   dayLeads,
+  dayAhead,
   dayNames,
   daySun,
   foldText,
@@ -136,6 +137,13 @@ describe("Irish time", () => {
     // The day they go forward: one hour of GMT, then IST.
     expect(hoursZone(hours("2027-03-28"))).toBe("IST");
     expect(hoursZone(hours("2027-03-27"))).toBe("GMT");
+  });
+
+  it("dates a day ahead from a week on, when an earlier day has the same name", () => {
+    const at = Date.parse("2026-12-31T15:00:00Z");
+    expect(dayAhead("2027-01-06", at)).toBe("Wed");
+    expect(dayAhead("2027-01-07", at)).toBe("Thu 7 Jan");
+    expect(dayAhead("2027-01-13", at)).toBe("Wed 13 Jan");
   });
 
   it("names today and tomorrow, then the weekday", () => {

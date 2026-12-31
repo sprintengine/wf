@@ -51,7 +51,7 @@ class BestGlance extends WatchUi.GlanceView {
             : best(answer);
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         if (spots.size() == 0) {
-            dc.drawText(0, middle - line / 2, font, "wingfoil.ie", Paint.LEFT);
+            dc.drawText(0, middle - line / 2, font, "Wingfoiler", Paint.LEFT);
             dc.setColor(Paint.QUIET, Graphics.COLOR_TRANSPARENT);
             dc.drawText(0, middle + line / 2, font, "Spots near you", Paint.LEFT);
             return;

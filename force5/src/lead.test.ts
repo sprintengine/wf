@@ -46,6 +46,22 @@ describe("the one model the stars come from", () => {
     expect(leadText(leadFor("ecmwf"))).toBe("ECMWF");
   });
 
+  it("has the Met Office's UKV before ECMWF where HARMONIE has nothing, for Force 5 alone", () => {
+    const has = (models: string[]) => (m: string) => models.includes(m);
+    // Ireland: UKV publishes nothing there, and HARMONIE comes first anyway.
+    expect(pickModel(DEFAULT_STARS_FROM, has(["harmonie", "ecmwf"]))).toBe(
+      "harmonie",
+    );
+    expect(pickModel(DEFAULT_STARS_FROM, has(["ecmwf"]))).toBe("ecmwf");
+    // Britain, and past the end of UKV's run.
+    expect(pickModel(DEFAULT_STARS_FROM, has(["ukv", "ecmwf"]))).toBe("ukv");
+    for (const choice of ["icon-eu", "gfs", "ecmwf", "harmonie-only"])
+      expect(leadOrder(leadFor(choice))).not.toContain("ukv");
+    // It is no choice, and nobody is told of it as one.
+    expect(STARS_CHOICES).not.toContain("ukv");
+    expect(leadText(DEFAULT_STARS_FROM)).not.toMatch("UKV");
+  });
+
   it("rates an hour from the chosen model where it has it, else ECMWF alone", () => {
     const from = leadFor("gfs");
     expect(pickModel(from, (m) => m === "gfs" || m === "ecmwf")).toBe("gfs");
@@ -85,6 +101,12 @@ describe("Force 5 and HARMONIE", () => {
       "Our version: HARMONIE for the first 2½ days, then ECMWF.",
     );
     expect(choiceNote(HARMONIE_ALONE)).toContain("stops after 2½ days");
+    // At a British place, what it is there.
+    expect(choiceNote(DEFAULT_MODEL, true)).toBe(
+      "Our version: the Met Office’s UKV for the first 2 days, then ECMWF.",
+    );
+    expect(choiceNote(HARMONIE_ALONE, true)).toContain("Ireland only");
+    expect(choiceNote("gfs", true)).toBe(choiceNote("gfs"));
   });
 
   it("hands HARMONIE on its own over to nothing", () => {
@@ -117,7 +139,11 @@ describe("the blend as a choice", () => {
     expect(leadText(starsFromAt({ model: "blend" }))).toBe("Blend");
     // Worked out from every model it blends.
     expect(leadModels(starsFromAt({ model: "blend" }))).toEqual(STARS_MODELS);
-    expect(leadModels(DEFAULT_STARS_FROM)).toEqual(["harmonie", "ecmwf"]);
+    expect(leadModels(DEFAULT_STARS_FROM)).toEqual([
+      "harmonie",
+      "ukv",
+      "ecmwf",
+    ]);
   });
 
   it("is kept as a rider's choice", () => {

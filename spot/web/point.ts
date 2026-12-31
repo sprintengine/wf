@@ -15,6 +15,7 @@
  */
 import {
   DEFAULT_STARS_FROM,
+  BRITISH_MODEL,
   leadModels,
   type StarsFrom,
 } from "../../force5/src/lead";
@@ -298,7 +299,8 @@ export async function pointForecast(
     readRuns(
       lat,
       lon,
-      leadModels(from),
+      // Britain's own model has no run to read a point from unless its job is on.
+      leadModels(from).filter((id) => id !== BRITISH_MODEL),
       Math.max(window.from, dublinMidnight(dublinDate(options.now))),
       window.to,
       options.signal,

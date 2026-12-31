@@ -597,7 +597,12 @@ function OneComment({
   const team = reports !== undefined;
   return (
     <li className={s.comment()} data-comment={comment.id}>
-      <Avatar name={author.displayName} src={author.avatarUrl} size="sm" />
+      <Avatar
+        name={author.displayName}
+        face={author.face}
+        src={author.avatarUrl}
+        size="sm"
+      />
       <div className={s.column()}>
         <div className={s.head()}>
           <span className={s.name()}>{author.displayName}</span>

@@ -1258,6 +1258,11 @@ export default function Gallery() {
                 people={["Aoife", "Cian", "Fionn"].map((name) => ({ name }))}
                 on="ground"
               />
+              {["Rider 1207", "Rider 2954", "Rider 4821", "Rider 7730"].map(
+                (name) => (
+                  <Avatar key={name} name={name} />
+                ),
+              )}
               <Count value={4} label="unread" />
               <Count value={120} />
               <Count value={3} tone="quiet" />

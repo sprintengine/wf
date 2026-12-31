@@ -38,7 +38,7 @@ from pyproj import Proj
 import requests
 
 from f5bin import publish_frame
-from fetch_forecast import ROOT, load_spots, published_in_bucket, sample
+from fetch_forecast import ROOT, is_british, load_spots, published_in_bucket, sample
 from registry import UNCHANGED_EXIT
 from rundir import write_run
 import timing
@@ -260,7 +260,9 @@ def main(argv=None, now=None):
         print(f"UKV {run} is already published; nothing to download.", flush=True)
         return UNCHANGED_EXIT
     print(f"UKV {run}: downloading {len(files)} files", flush=True)
-    spots = load_spots()
+    # Britain's places alone: Ireland's are HARMONIE's, and stay so past its run
+    # (force5/src/lead.ts, BRITISH_MODEL).
+    spots = [spot for spot in load_spots() if is_british(spot)]
     output = ROOT / "public" / "weather"
     prefix = f"ukv-{run}-{args.hours}h-v1"
     series = {spot["id"]: [] for spot in spots}

@@ -15,6 +15,7 @@ import type { FollowReason, Member, Thread } from "../../shared/types";
 import { MENTION_PATTERN } from "../../shared/validate";
 import { paths, routed } from "../router";
 import { keepRanges } from "../thread";
+import { faceOf } from "../../../site/shared/face";
 
 export const threadRowStyles = tv({
   slots: {
@@ -225,6 +226,7 @@ export function ThreadRow({
     <a {...to} className={styles.row()}>
       <Avatar
         name={thread.author.displayName}
+        face={faceOf(thread.author)}
         src={thread.author.avatarUrl}
         className={styles.face()}
       />
@@ -277,6 +279,7 @@ export function ThreadRow({
               people={thread.participants.slice(0, 3).map((member) => ({
                 id: member.id,
                 name: member.displayName,
+                face: faceOf(member),
                 src: member.avatarUrl,
               }))}
             />

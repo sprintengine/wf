@@ -155,7 +155,12 @@ function Mine() {
         ) : (
           <>
             <div className={s.head()}>
-              <Avatar name={face.name} src={face.src} size="xl" />
+              <Avatar
+                name={face.name}
+                face={face.face}
+                src={face.src}
+                size="xl"
+              />
               <div className={s.who()}>
                 <Heading level="page">{face.name}</Heading>
                 <p className={s.quiet()} data-points={mine.points}>

@@ -20,6 +20,7 @@ import {
   mentionQuery,
   sendsOnEnter,
 } from "../thread";
+import { faceOf } from "../../../site/shared/face";
 
 export const composerStyles = tv({
   slots: {
@@ -290,6 +291,7 @@ export function Composer({
             >
               <Avatar
                 name={member.displayName}
+                face={faceOf(member)}
                 src={member.avatarUrl}
                 size="sm"
               />

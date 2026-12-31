@@ -14,8 +14,8 @@ export function Simulator() {
           The <Force5 /> physics engine
         </h2>
         <p className="ld-lede ld-rise">
-          We built a custom physics engine to simulate the conditions at each
-          spot, based on wind, waves and our own bathymetry data.{" "}
+          Our custom-built wave physics engine simulates wind, wave and weather
+          conditions at each spot.{" "}
           <a href={`${STARS_HREF}#force-5`}>How Force 5 works</a>
         </p>
         <div

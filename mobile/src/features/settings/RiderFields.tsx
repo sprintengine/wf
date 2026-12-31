@@ -6,7 +6,7 @@
  * the dock and the spot page rate for at once. The weight and the wings pick
  * the wing size beside the stars; they never move a star.
  *
- * `compact` is the spot page's line (spot/web/RiderSwitch.tsx): whose stars,
+ * `compact` is the spot page's line: whose stars,
  * the way into "Your stars", and the weight and wings behind a fold that
  * opens in place.
  */

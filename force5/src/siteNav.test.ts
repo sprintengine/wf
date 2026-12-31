@@ -197,7 +197,12 @@ describe("the menu's navigation", () => {
       ],
       [
         "Help",
-        ["About the map", "How the stars work", "Take the tour", "Use with AI"],
+        [
+          "About the map",
+          "Our model, explained",
+          "Take the tour",
+          "Use with AI",
+        ],
       ],
       ["Yours", ["Your account", "Your activities", "Settings"]],
     ]);

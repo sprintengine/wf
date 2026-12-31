@@ -276,6 +276,7 @@ import {
   savePrefs,
   type Prefs,
 } from "../force5/src/prefs";
+import { BRAND } from "../site/shared/brand";
 
 /** The wind's two layers, the coloured wind and the particles, as JSON. */
 const WIND_KEY = "wingfoil.map.wind.v2";
@@ -2908,7 +2909,7 @@ export default function App() {
         <a
           href="/"
           className="ct-brand map-float"
-          aria-label="wingfoil.ie, the Spot finder"
+          aria-label={`${BRAND.name}, the Spot finder`}
           onClick={(event) => {
             if (
               event.metaKey ||

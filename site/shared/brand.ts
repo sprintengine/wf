@@ -1,0 +1,114 @@
+/**
+ * The names this one site goes by. wingfoil.ie and wingfoiler.co.uk are the
+ * same build, the same deployment and the same data; the address a reader came
+ * to picks the wordmark, the name in the titles and where the words place it.
+ * Adding a brand is one entry in BRANDS.
+ *
+ * The Pages worker reads the brand of each request (mcp/pages/worker.ts) for
+ * the HTML and the files a crawler reads; the app reads its own address
+ * (`BRAND`). Any other host (staging, a preview, localhost) is wingfoil.ie,
+ * and there `?brand=uk` shows another and keeps it for the tab.
+ */
+export type BrandId = "ie" | "uk";
+
+export interface Brand {
+  id: BrandId;
+  /** The site's name, as it is written: its address. */
+  name: string;
+  /** The name in the wordmark's two parts: the word, and the ending in the accent. */
+  mark: readonly [string, string];
+  host: string;
+  origin: string;
+  /** Hosts that are only sent on to `host`. */
+  aliases: readonly string[];
+  /** The page's language, `en-IE`, and what search is told each page is for. */
+  lang: string;
+  /** Where the site is about, in a sentence: "in Ireland". */
+  place: string;
+  /** The same in a title or a heading, where "the" is dropped. */
+  placeTitle: string;
+  /** The picture a link shows (public/, scripts/build-og.mjs). */
+  shareImage: string;
+}
+
+export const BRANDS: Readonly<Record<BrandId, Brand>> = {
+  ie: {
+    id: "ie",
+    name: "wingfoil.ie",
+    mark: ["wingfoil", ".ie"],
+    host: "wingfoil.ie",
+    origin: "https://wingfoil.ie",
+    aliases: ["www.wingfoil.ie", "wingfoiler.ie", "www.wingfoiler.ie"],
+    lang: "en-IE",
+    place: "Ireland",
+    placeTitle: "Ireland",
+    shareImage: "og.png",
+  },
+  uk: {
+    id: "uk",
+    name: "wingfoiler.co.uk",
+    mark: ["wingfoiler", ".co.uk"],
+    host: "wingfoiler.co.uk",
+    origin: "https://wingfoiler.co.uk",
+    aliases: ["www.wingfoiler.co.uk"],
+    lang: "en-GB",
+    place: "the UK and Ireland",
+    placeTitle: "UK and Ireland",
+    shareImage: "og-uk.png",
+  },
+};
+
+export const HOME_BRAND = BRANDS.ie;
+
+const all = Object.values(BRANDS);
+
+/** The brand whose own address `hostname` is, or null on any other host. */
+export const brandOfHost = (hostname: string): Brand | null =>
+  all.find((b) => b.host === hostname) ?? null;
+
+/** The brand `hostname` is another name for, to be sent on to its address. */
+export const brandOfAlias = (hostname: string): Brand | null =>
+  all.find((b) => b.aliases.includes(hostname)) ?? null;
+
+/** The brand a preview was asked for, by `?brand=`. Never read on a brand's own address. */
+export const brandAsked = (search: string): Brand | null => {
+  const id = new URLSearchParams(search).get("brand");
+  return all.find((b) => b.id === id) ?? null;
+};
+
+/** The brand a request is for: its host's, else the one asked for, else wingfoil.ie. */
+export const brandOf = (url: URL): Brand =>
+  brandOfHost(url.hostname) ?? brandAsked(url.search) ?? HOME_BRAND;
+
+const KEPT = "wingfoil.brand";
+
+/** The page's own brand. Outside a browser (the worker, the tests), wingfoil.ie. */
+function pageBrand(): Brand {
+  const at = (globalThis as { location?: { hostname: string; search: string } })
+    .location;
+  if (!at?.hostname) return HOME_BRAND;
+  const own = brandOfHost(at.hostname);
+  if (own) return own;
+  try {
+    const asked = brandAsked(at.search);
+    if (asked) sessionStorage.setItem(KEPT, asked.id);
+    const kept = sessionStorage.getItem(KEPT);
+    return all.find((b) => b.id === (asked?.id ?? kept)) ?? HOME_BRAND;
+  } catch {
+    return brandAsked(at.search) ?? HOME_BRAND;
+  }
+}
+
+export const BRAND: Brand = pageBrand();
+
+/**
+ * A file or page written for wingfoil.ie, in `brand`'s name and at its
+ * address: the sitemap, robots.txt, llms.txt and the web manifest.
+ */
+export function inBrand(text: string, brand: Brand): string {
+  if (brand.id === HOME_BRAND.id) return text;
+  // Not data.wingfoil.ie, the data host both read.
+  return text
+    .replace(/(?<![\w.-])wingfoil\.ie(?![\w-])/g, brand.host)
+    .replaceAll(`/${HOME_BRAND.shareImage}`, `/${brand.shareImage}`);
+}

@@ -19,6 +19,7 @@ import { Button } from "./Button";
 import { ThemeButton } from "./ThemeButton";
 import { RING, tv } from "./tv";
 import { Wordmark } from "./Wordmark";
+import { BRAND } from "../site/shared/brand";
 
 export const topBarStyles = tv({
   slots: {
@@ -97,7 +98,7 @@ export function TopBar({
       <a
         href={home}
         className={s.brand()}
-        aria-label="wingfoil.ie, the Spot finder"
+        aria-label={`${BRAND.name}, the Spot finder`}
         onClick={
           onHome
             ? (event) => {

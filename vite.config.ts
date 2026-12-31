@@ -12,6 +12,7 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { redirectFor, renderMissing, renderPath } from "./mcp/pages/document";
 import { dirSource } from "./mcp/api/source";
+import { brandOf } from "./site/shared/brand";
 import { isPicturePath, pictureResponse, shareHead } from "./share/api/share";
 import type { HeadSpot } from "./mcp/pages/head";
 import { OLDER_KEYS, VISITED_KEY, WELCOME_PARAM } from "./landing/web/visitor";
@@ -324,6 +325,10 @@ function servedPages(): Plugin {
           requestUrl.pathname,
           spots,
           await shareHead(requestUrl, shareDeps(outDir)),
+          {
+            brand: brandOf(requestUrl),
+            ukOpen: process.env.VITE_SITE_UK === "1",
+          },
         );
         if (!rendered) return next();
         res.statusCode = rendered.status;

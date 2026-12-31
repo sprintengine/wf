@@ -28,6 +28,10 @@
  * too, for the app to say so, but answered 404: `_redirects` alone would
  * have answered it 200.
  *
+ * The site has a second name, wingfoiler.co.uk (site/shared/brand.ts): the same
+ * files, with each page, and the files a crawler reads, sent in the name of the
+ * host that was asked.
+ *
  * A shared spot, day, event, or lost or found thing is sent with what a chat
  * shows of its link, and /share/… is the picture in it (share/api/share.ts).
  */
@@ -47,6 +51,7 @@ import {
   type ShareDeps,
 } from "../../share/api/share.js";
 import { createWatchRouter } from "../api/watch.js";
+import { brandOf, inBrand } from "../../site/shared/brand.js";
 import { redirectFor, renderPath } from "./document.js";
 import {
   isMissingSpot,
@@ -67,6 +72,33 @@ interface Env {
  * the site is built with; not there where the site has no API.
  */
 declare const SHARE_API: string | null | undefined;
+
+/** VITE_SITE_UK: wingfoiler.co.uk is open to the public (document.ts `BrandedFor`). */
+declare const SITE_UK: boolean | undefined;
+const ukOpen = typeof SITE_UK !== "undefined" && SITE_UK;
+
+/** The files a crawler or a phone reads by the site's name, sent in each brand's. */
+const NAMED_FILES = new Set([
+  "/robots.txt",
+  "/sitemap.xml",
+  "/llms.txt",
+  "/manifest.webmanifest",
+]);
+
+/** A named file for another brand than wingfoil.ie, whose own it is as it stands. */
+async function namedFile(request: Request, env: Env): Promise<Response> {
+  const file = await env.ASSETS.fetch(request);
+  const brand = brandOf(new URL(request.url));
+  if (brand.id === "ie" || !file.ok || request.method !== "GET") return file;
+  const headers = new Headers(file.headers);
+  headers.delete("content-length");
+  headers.delete("etag");
+  const text = inBrand(await file.text(), brand).replace(
+    "spot in Ireland",
+    `spot in ${brand.place}`,
+  );
+  return new Response(text, { status: file.status, headers });
+}
 
 const FORECAST_BASE = /<meta name="wingfoil:forecast-base" content="([^"]+)"/;
 
@@ -207,7 +239,10 @@ async function withPage(request: Request, env: Env): Promise<Response | null> {
           )
           .catch(() => null)
       : null;
-  const rendered = renderPath(await index.text(), url.pathname, spots, share);
+  const rendered = renderPath(await index.text(), url.pathname, spots, share, {
+    brand: brandOf(url),
+    ukOpen,
+  });
   if (!rendered) return null;
   const headers = new Headers(index.headers);
   headers.delete("content-length");
@@ -235,6 +270,7 @@ export default {
       (request.method === "GET" || request.method === "HEAD")
     )
       return picture(request, env);
+    if (NAMED_FILES.has(url.pathname)) return namedFile(request, env);
     const dest = redirectFor(url);
     if (dest) return Response.redirect(dest.toString(), 301);
     return (await withPage(request, env)) ?? env.ASSETS.fetch(request);

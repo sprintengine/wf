@@ -55,14 +55,18 @@ export const wranglerConfig = (vars, host, mail = false) => ({
 /** The settings the API runs with, from the repository's variables. */
 export function settings(env) {
   const site = env.PRODUCTION_SITE_URL.replace(/\/$/, "");
+  // The site under its other name (site/shared/brand.ts), once it is open.
+  const sites = [site, env.PRODUCTION_SITE_URL_UK?.replace(/\/$/, "")]
+    .filter(Boolean)
+    .join(",");
   const on = (name) => (env[name] === "1" ? "1" : "0");
   return {
     NODE_ENV: "production",
     JURISDICTION: "eu",
     SITE_URL: site,
     MARKET_PUBLIC_URL: env.VITE_MARKET_API_URL.replace(/\/$/, ""),
-    MARKET_CORS_ORIGINS: site,
-    CLERK_AUTHORIZED_PARTIES: site,
+    MARKET_CORS_ORIGINS: sites,
+    CLERK_AUTHORIZED_PARTIES: sites,
     ...(env.VITE_CONTACT_EMAIL
       ? { CONTACT_EMAIL: env.VITE_CONTACT_EMAIL }
       : {}),

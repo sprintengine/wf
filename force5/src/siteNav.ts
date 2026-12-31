@@ -20,6 +20,7 @@
  * Deliberately free of React, the DOM and every app: the map, the marketplace
  * and the community each import it, and none drags another along.
  */
+import { BRAND } from "../../site/shared/brand";
 
 export type SiteSectionId =
   | "map"
@@ -461,7 +462,7 @@ export const SITE_NAV_GROUPS: readonly SiteNavGroup[] = [
 ];
 
 /** The name of the group of the site's other sections, for a screen reader. */
-export const SECTIONS_GROUP_NAME = "More from wingfoil.ie";
+export const SECTIONS_GROUP_NAME = `More from ${BRAND.name}`;
 
 /** Every row of the navigation, in order. */
 export const SITE_NAV: readonly SiteNavRow[] = SITE_NAV_GROUPS.flatMap(

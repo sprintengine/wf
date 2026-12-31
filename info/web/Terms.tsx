@@ -11,6 +11,7 @@ import { Heading, Link } from "../../ui";
 import { List, P, Section, Strong, Updated } from "./parts";
 import { RUN_BY } from "./owner";
 import { REPOSITORY } from "./Support";
+import { BRAND } from "../../site/shared/brand";
 
 const LICENCE = `${REPOSITORY}/blob/main/LICENSE`;
 const PLACES = `${REPOSITORY}/blob/main/data/locations/README.md`;
@@ -20,7 +21,7 @@ export function TermsPage() {
     <>
       <Heading
         level="page"
-        lead="The terms for using wingfoil.ie, its forecast, and its connection for AI apps. In short: it is free, it is a guide, and you decide whether to go out."
+        lead={`The terms for using ${BRAND.name}, its forecast, and its connection for AI apps. In short: it is free, it is a guide, and you decide whether to go out.`}
       >
         Terms of use
       </Heading>
@@ -33,7 +34,7 @@ export function TermsPage() {
           through an app.
         </P>
         <P>
-          By using wingfoil.ie, or an app that reads its forecast for you, you
+          By using {BRAND.name}, or an app that reads its forecast for you, you
           accept these terms. If you do not accept them, please do not use the
           site. We may change these terms. The date at the top says when they
           last changed, and the version in use is always the one on this page.
@@ -48,7 +49,7 @@ export function TermsPage() {
           </Strong>
         </P>
         <P>
-          The wind, waves, tides, currents, depths and weather on wingfoil.ie
+          The wind, waves, tides, currents, depths and weather on {BRAND.name}{" "}
           come from computer forecasts and measurements made by others. A
           forecast can be wrong, late or missing, and conditions on the water
           can change quickly and differ from one beach to the next. The stars
@@ -79,7 +80,7 @@ export function TermsPage() {
 
       <Section title="Riding places">
         <P>
-          A place on wingfoil.ie is a place people ride, not a promise that you
+          A place on {BRAND.name} is a place people ride, not a promise that you
           may launch there or that it is safe. Follow local rules and bye-laws,
           keep clear of swimmers and bathing areas, respect private land, and
           take care around wildlife.
@@ -92,16 +93,15 @@ export function TermsPage() {
           <Link href={AI_HREF}>Use with AI</Link>. The app is run by its own
           maker, under its own terms and privacy policy, not ours. The app reads
           our forecast, but it writes its own answers, and it can leave things
-          out or get them wrong. Check anything important on wingfoil.ie itself,
-          and on the water.
+          out or get them wrong. Check anything important on {BRAND.name}{" "}
+          itself, and on the water.
         </P>
       </Section>
 
       <Section title="Fair use of the forecast by apps and programs">
         <P>
-          The forecast is open for any app or program to read, at
-          https://wingfoil.ie/api/mcp, free and with no account. Please use it
-          fairly:
+          The forecast is open for any app or program to read, at {BRAND.origin}
+          /api/mcp, free and with no account. Please use it fairly:
         </P>
         <List>
           <li>
@@ -111,8 +111,8 @@ export function TermsPage() {
             do not try to break into the site or get around any limit we set;
           </li>
           <li>
-            if you show our forecast to others, say that it comes from
-            wingfoil.ie and keep the credits to its sources.
+            if you show our forecast to others, say that it comes from{" "}
+            {BRAND.name} and keep the credits to its sources.
           </li>
         </List>
         <P>
@@ -129,7 +129,7 @@ export function TermsPage() {
 
       <Section title="The code and the data">
         <P>
-          The code that runs wingfoil.ie is free software. You may use, change
+          The code that runs {BRAND.name} is free software. You may use, change
           and share it under the{" "}
           <Link href={LICENCE}>
             GNU Affero General Public License, version 3
@@ -166,7 +166,7 @@ export function TermsPage() {
         </List>
         <P>
           If you reuse any of this data, follow its own licence. You may quote
-          our forecasts and star ratings if you say they come from wingfoil.ie.
+          our forecasts and star ratings if you say they come from {BRAND.name}.
           The site's own words and pictures are ours, so please ask before you
           reuse them.
         </P>
@@ -174,7 +174,7 @@ export function TermsPage() {
 
       <Section title="No guarantee, and the limits of our responsibility">
         <P>
-          We provide wingfoil.ie free of charge and as it is, without any
+          We provide {BRAND.name} free of charge and as it is, without any
           promise that it is accurate, complete, up to date or available. As far
           as the law allows, we are not responsible for any loss, damage or
           injury that comes from using the site or its forecast, or from relying

@@ -55,6 +55,7 @@ import { RainScale, SkyScale, WaveScale } from "./RainScale";
 import type { InfoSection } from "./mapInfoContext";
 import { riderLine } from "./riderLine";
 import "./mapInfo.css";
+import { BRAND } from "../site/shared/brand";
 
 /** The Currents layer's key, its own chunk: few readers open it. */
 const CurrentsKey = lazy(() => import("./CurrentsKey"));
@@ -987,7 +988,7 @@ function AboutPart() {
       <div className="mi-about">
         <Wordmark size="lg" />
         <p className="mi-lede">
-          A free wind, wave and tide forecast for wing foiling in Ireland.
+          A free wind, wave and tide forecast for wing foiling in {BRAND.place}.
         </p>
       </div>
       <p>

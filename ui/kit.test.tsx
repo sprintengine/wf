@@ -975,8 +975,25 @@ describe("Dialog", () => {
       </Dialog>,
     );
     expect(markup).toMatch(
-      /<span class="[^"]*max-sm:block[^"]*" aria-hidden="true"><\/span>/,
+      /<span class="[^"]*max-sm:block[^"]*" data-sheet-handle="" aria-hidden="true"><\/span>/,
     );
+  });
+
+  // A handle or an X, never both: the sheet's close button is a screen
+  // reader's and the keyboard's, and the whole screen has no handle.
+  it("a sheet draws its handle and no X; the whole screen its X and no handle", () => {
+    const close = "max-sm:not-focus-visible:sr-only";
+    const draw = (phone?: "sheet" | "screen") =>
+      html(
+        <Dialog open title="Find a spot" phone={phone} onClose={() => {}}>
+          Body
+        </Dialog>,
+      );
+    expect(draw()).toContain(close);
+    expect(draw()).toContain("data-sheet-handle");
+    expect(draw("screen")).not.toContain(close);
+    expect(draw("screen")).not.toContain("data-sheet-handle");
+    expect(draw("screen")).toContain('aria-label="Close"');
   });
 
   it("takes a name of its own over a changing title, and a figure in its head", () => {

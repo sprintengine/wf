@@ -1693,7 +1693,17 @@ code {
   .wf-dialog .wf-dialog__grabber {
     display: block;
   }
+  /* The grabber is the way out: the close button shows for the keyboard. */
+  .wf-dialog .wf-dialog__head > [aria-label="Close"]:not(:focus-visible) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
   .wf-dialog .wf-dialog__head {
+    min-height: calc(var(--sem-space-x6) * 2);
     padding: var(--sem-space-x2-5) var(--sem-space-x3) var(--sem-space-x2-5)
       var(--sem-space-x5);
   }
@@ -1719,6 +1729,7 @@ code {
   display: block;
 }
 .wf-dialog--sheet .wf-dialog__head {
+  min-height: calc(var(--sem-space-x6) * 2);
   padding: var(--sem-space-x2-5) var(--sem-space-x3) var(--sem-space-x2-5)
     var(--sem-space-x5);
 }
@@ -10687,7 +10698,6 @@ code {
           <span class="wf-dialog__grabber" aria-hidden="true"></span>
           <div class="wf-dialog__head">
             <h2 class="wf-dialog__title" id="ds-t">Find a spot</h2>
-            <button class="wf-button wf-button--quiet wf-button--icon" type="button" aria-label="Close"><svg class="wf-button__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
           </div>
           <div class="wf-dialog__body">
             <p>Only the spots with the stars you want, in the days you have.</p>
@@ -10734,7 +10744,6 @@ code {
           <span class="wf-dialog__grabber" aria-hidden="true"></span>
           <div class="wf-dialog__head">
             <h2 class="wf-dialog__title" id="ls-t">Find a spot</h2>
-            <button class="wf-button wf-button--quiet wf-button--icon" type="button" aria-label="Close"><svg class="wf-button__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
           </div>
           <div class="wf-dialog__body">
             <p>Only the spots with the stars you want, in the days you have.</p>
@@ -10755,15 +10764,15 @@ code {
 <div class="catalog-doc">
 <p>A modal (<code>ui/Dialog.tsx</code>, and <code>ui/ConfirmDialog.tsx</code> for a yes-or-no question): no frame, an Inter title, the body, and a row of answers under a hairline. On a computer a box in the middle of the screen; under 640px a sheet up from the foot of it.</p>
 <h4>Anatomy</h4>
-<ul><li>Box: <code>.wf-dialog</code>, a native <code>&lt;dialog&gt;</code> on <code>sem.color.ground</code>, a dialog's corner (<code>sem.radius.dialog</code>), <code>sem.shadow.sheet</code>, no border; in dark a faint <code>sem.color.line</code> edge as well. At most <code>sem.container.dialog</code> wide (<code>--wide</code>: <code>sem.container.dialog-wide</code>).</li><li>Backdrop: the page behind blurred (<code>sem.blur.scrim</code>) under <code>sem.color.scrim</code>; solid (<code>sem.color.scrim-solid</code>) for a reader who has turned transparency down.</li><li>Grabber: <code>.wf-dialog__grabber</code>, a 36 by 5px round bar in <code>sem.color.line-strong</code>, on the sheet only.</li><li>Head: <code>.wf-dialog__head</code>, the title <code>__title</code> (Inter semibold at <code>sem.font.size.lead</code>, sentence case, no rule under it), an optional aside <code>__aside</code> (how far through a wizard: &quot;2 / 6&quot;), and the close button, a quiet icon [Button](../button/component.md).</li><li>Body: <code>.wf-dialog__body</code>, sentences in <code>sem.color.ink-2</code>, controls in [Fields](../field/component.md); it scrolls if it is long.</li><li>Actions: <code>.wf-dialog__actions</code>, a row of buttons at the right with a <code>sem.rule.hairline</code> of <code>sem.color.line</code> above it. The filled one, if any, comes last.</li></ul>
+<ul><li>Box: <code>.wf-dialog</code>, a native <code>&lt;dialog&gt;</code> on <code>sem.color.ground</code>, a dialog's corner (<code>sem.radius.dialog</code>), <code>sem.shadow.sheet</code>, no border; in dark a faint <code>sem.color.line</code> edge as well. At most <code>sem.container.dialog</code> wide (<code>--wide</code>: <code>sem.container.dialog-wide</code>).</li><li>Backdrop: the page behind blurred (<code>sem.blur.scrim</code>) under <code>sem.color.scrim</code>; solid (<code>sem.color.scrim-solid</code>) for a reader who has turned transparency down.</li><li>Grabber: <code>.wf-dialog__grabber</code>, a 36 by 5px round bar in <code>sem.color.line-strong</code>, on the sheet only. It works: pulled down, by it or by the head, the sheet follows and closes (<code>ui/sheetDrag.ts</code>).</li><li>Head: <code>.wf-dialog__head</code>, the title <code>__title</code> (Inter semibold at <code>sem.font.size.lead</code>, sentence case, no rule under it), an optional aside <code>__aside</code> (how far through a wizard: &quot;2 / 6&quot;), and the close button, a quiet icon [Button](../button/component.md). A sheet has the grabber instead: its close button is out of sight until the keyboard comes to it.</li><li>Body: <code>.wf-dialog__body</code>, sentences in <code>sem.color.ink-2</code>, controls in [Fields](../field/component.md); it scrolls if it is long.</li><li>Actions: <code>.wf-dialog__actions</code>, a row of buttons at the right with a <code>sem.rule.hairline</code> of <code>sem.color.line</code> above it. The filled one, if any, comes last.</li></ul>
 <h4>Variants</h4>
-<ul><li><strong>md</strong> (the default) and <strong>wide</strong> (<code>--wide</code>, for a form with a side list of [Tabs](../tabs/component.md)).</li><li><strong>Sheet</strong>: under 640px, by the width alone. The whole width, the corners at the top only, the grabber over the head, slides up (<code>sem.animate.sheet-in</code>), and the actions share the width equally at 48px tall within a thumb's reach. <code>.wf-dialog--sheet</code> draws it at any width for a static rendering.</li><li><strong>Confirm</strong>: a short question, no close button (its Cancel is the way out), the destructive answer as <code>--danger</code>.</li></ul>
+<ul><li><strong>md</strong> (the default) and <strong>wide</strong> (<code>--wide</code>, for a form with a side list of [Tabs](../tabs/component.md)).</li><li><strong>Sheet</strong>: under 640px, by the width alone. The whole width, the corners at the top only, the grabber over the head, slides up (<code>sem.animate.sheet-in</code>), and the actions share the width equally at 48px tall within a thumb's reach. <code>.wf-dialog--sheet</code> draws it at any width for a static rendering.</li><li><strong>Whole screen</strong>: a long one (Settings, About the map) fills a phone's screen (<code>phone=&quot;screen&quot;</code>), with the close button and no grabber.</li><li><strong>Confirm</strong>: a short question, no close button (its Cancel is the way out), the destructive answer as <code>--danger</code>.</li></ul>
 <h4>States</h4>
-<ul><li>Opening: fades and rises a little (<code>sem.animate.dialog-in</code>); the backdrop fades in. Without either for reduced motion.</li><li>Busy: every way out (Escape, the backdrop, the close button) is held shut while work that closing would orphan is under way; the close button is disabled.</li></ul>
+<ul><li>Opening: fades and rises a little (<code>sem.animate.dialog-in</code>); the backdrop fades in. Without either for reduced motion.</li><li>Pulled: a sheet follows the finger down. Let go past 110px (a third of a short sheet) or flicked, it slides away and closes; otherwise it springs back. The body pulls it too, where there is nothing above to scroll to and no words written in a field. The browser's pull to refresh is off while a dialog is open.</li><li>Busy: every way out (Escape, the backdrop, the pull, the close button) is held shut while work that closing would orphan is under way; the close button is disabled.</li></ul>
 <h4>Usage</h4>
 <ul><li>A dialog asks one thing or holds one short task: find a spot, confirm a delete, a step of a wizard. Anything longer is a page.</li><li>At most one filled button, last in the row; Cancel is outlined or quiet.</li><li>The hairline above the actions is the only rule in a dialog: none under the title, none round sections of the body (use space).</li><li>Title in sentence case, as a question or a name: &quot;Find a spot&quot;, &quot;Delete this listing?&quot;.</li></ul>
 <h4>Accessibility</h4>
-<ul><li>A native <code>&lt;dialog&gt;</code> opened with <code>showModal()</code>: focus is trapped, Escape cancels and the page behind is inert.</li><li>Labelled by its title (<code>aria-labelledby</code>), or by <code>aria-label</code> where the title changes under it, as a wizard's steps do.</li><li>Focus goes back to what opened it on close.</li><li>A click on the backdrop closes it only if the press began there too, so a selection dragged out of a field does not throw away what was written.</li><li>Contrast: title 18.8:1 (light) and 17.5:1 (dark); body 11.3:1 and 11.9:1.</li></ul>
+<ul><li>A native <code>&lt;dialog&gt;</code> opened with <code>showModal()</code>: focus is trapped, Escape cancels and the page behind is inert.</li><li>Labelled by its title (<code>aria-labelledby</code>), or by <code>aria-label</code> where the title changes under it, as a wizard's steps do.</li><li>A sheet keeps its close button for a screen reader, unseen; reached with the keyboard, it is drawn.</li><li>Focus goes back to what opened it on close.</li><li>A click on the backdrop closes it only if the press began there too, so a selection dragged out of a field does not throw away what was written.</li><li>Contrast: title 18.8:1 (light) and 17.5:1 (dark); body 11.3:1 and 11.9:1.</li></ul>
 </div>
 </div>
 <details class="catalog-source"><summary>components/dialog/component.css</summary><pre><code>/* Dialog — ui/Dialog.tsx (dialogStyles) and ui/ConfirmDialog.tsx, rendered in
@@ -10912,7 +10921,17 @@ code {
   .wf-dialog .wf-dialog__grabber {
     display: block;
   }
+  /* The grabber is the way out: the close button shows for the keyboard. */
+  .wf-dialog .wf-dialog__head &gt; [aria-label=&quot;Close&quot;]:not(:focus-visible) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
   .wf-dialog .wf-dialog__head {
+    min-height: calc(var(--sem-space-x6) * 2);
     padding: var(--sem-space-x2-5) var(--sem-space-x3) var(--sem-space-x2-5)
       var(--sem-space-x5);
   }
@@ -10938,6 +10957,7 @@ code {
   display: block;
 }
 .wf-dialog--sheet .wf-dialog__head {
+  min-height: calc(var(--sem-space-x6) * 2);
   padding: var(--sem-space-x2-5) var(--sem-space-x3) var(--sem-space-x2-5)
     var(--sem-space-x5);
 }
@@ -11102,7 +11122,6 @@ code {
           &lt;span class=&quot;wf-dialog__grabber&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;
           &lt;div class=&quot;wf-dialog__head&quot;&gt;
             &lt;h2 class=&quot;wf-dialog__title&quot; id=&quot;ds-t&quot;&gt;Find a spot&lt;/h2&gt;
-            &lt;button class=&quot;wf-button wf-button--quiet wf-button--icon&quot; type=&quot;button&quot; aria-label=&quot;Close&quot;&gt;&lt;svg class=&quot;wf-button__icon&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M18 6 6 18M6 6l12 12&quot; /&gt;&lt;/svg&gt;&lt;/button&gt;
           &lt;/div&gt;
           &lt;div class=&quot;wf-dialog__body&quot;&gt;
             &lt;p&gt;Only the spots with the stars you want, in the days you have.&lt;/p&gt;
@@ -11149,7 +11168,6 @@ code {
           &lt;span class=&quot;wf-dialog__grabber&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;
           &lt;div class=&quot;wf-dialog__head&quot;&gt;
             &lt;h2 class=&quot;wf-dialog__title&quot; id=&quot;ls-t&quot;&gt;Find a spot&lt;/h2&gt;
-            &lt;button class=&quot;wf-button wf-button--quiet wf-button--icon&quot; type=&quot;button&quot; aria-label=&quot;Close&quot;&gt;&lt;svg class=&quot;wf-button__icon&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M18 6 6 18M6 6l12 12&quot; /&gt;&lt;/svg&gt;&lt;/button&gt;
           &lt;/div&gt;
           &lt;div class=&quot;wf-dialog__body&quot;&gt;
             &lt;p&gt;Only the spots with the stars you want, in the days you have.&lt;/p&gt;

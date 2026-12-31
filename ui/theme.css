@@ -591,6 +591,14 @@
 }
 
 /*
+ * While a modal is open, a pull down on it or on its backdrop is never the
+ * browser's pull to refresh.
+ */
+:root:has(dialog:modal) {
+  overscroll-behavior-y: none;
+}
+
+/*
  * A modal <dialog> that fades out as it closes, its backdrop with it: the box
  * and the scrim go to nothing over the fast duration while the browser keeps
  * them on top (`overlay`, `display`). Only where it can keep them on top:

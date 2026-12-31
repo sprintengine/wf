@@ -302,8 +302,10 @@ of a section's heading, for a chart's key.
 and the sheet's shadow, no frame and no rule under the title; the title in
 Inter at `text-lead`, a quiet close button, a hairline above the actions
 only; in dark a faint edge. Under 640px the same dialog is a bottom sheet with
-a grabber and full-width actions within a thumb's reach; a long one
-(Settings) fills the screen.
+a grabber and full-width actions within a thumb's reach. Pulling the sheet
+down closes it, so it draws no close button (a screen reader and the keyboard
+still have one); a long one (Settings) fills the screen, with the close button
+and no grabber.
 
 **Headings.** `Heading` in Inter, sentence case, never over a rule: `page`
 (40px, 32 on a phone, with an optional `lead` line under it), `section` (with

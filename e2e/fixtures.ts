@@ -1,4 +1,9 @@
-import { expect, test as base, type Page } from "@playwright/test";
+import {
+  expect,
+  test as base,
+  type Locator,
+  type Page,
+} from "@playwright/test";
 import { SAMPLE_CLOCK } from "./columns";
 
 /**
@@ -457,11 +462,49 @@ export async function openLayers(page: Page) {
   await expect(layersSheet(page)).toBeVisible();
 }
 
-/** Shut the Layers sheet on its close button, if it is open. */
+/**
+ * Pull a phone's sheet down by its handle, as a finger does, and let go. Real
+ * touches, through the browser's own input: `by` pixels down from the handle,
+ * or from `at`.
+ */
+export async function pullSheet(
+  page: Page,
+  sheet: Locator,
+  { by = 300, at }: { by?: number; at?: { x: number; y: number } } = {},
+) {
+  // Once it has risen into place.
+  await sheet.evaluate((el) =>
+    Promise.all(el.getAnimations().map((a) => a.finished)),
+  );
+  const box = (await sheet.boundingBox())!;
+  const { x, y } = at ?? { x: box.x + box.width / 2, y: box.y + 10 };
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type: "touchStart" | "touchMove" | "touchEnd", down = 0) =>
+    cdp.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: type === "touchEnd" ? [] : [{ x, y: y + down }],
+    });
+  await touch("touchStart");
+  for (let step = 1; step <= 10; step++)
+    await touch("touchMove", (by * step) / 10);
+  // Held still, so that how far it came is what counts and not a flick.
+  await page.waitForTimeout(150);
+  await touch("touchMove", by);
+  await touch("touchEnd");
+  await cdp.detach();
+}
+
+/**
+ * Shut the Layers sheet, if it is open: on its close button, or on a phone,
+ * where it has a handle instead, with Escape.
+ */
 export async function closeLayers(page: Page) {
   const sheet = layersSheet(page);
-  if (await sheet.isVisible())
-    await sheet.getByRole("button", { name: "Close", exact: true }).click();
+  if (await sheet.isVisible()) {
+    if (page.viewportSize()!.width < 640) await page.keyboard.press("Escape");
+    else
+      await sheet.getByRole("button", { name: "Close", exact: true }).click();
+  }
   await expect(sheet).toHaveCount(0);
 }
 

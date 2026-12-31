@@ -2064,6 +2064,9 @@ describe("the chart's own primitives", () => {
     const short = html(<Force5 short />);
     expect(short.replace(/<[^>]+>/g, "")).toBe("Force 5");
     expect(short).toMatch(/<span class="[^"]*opacity-0">orce </);
+    // The wave is in the name, and not in the mark that goes over a picture.
+    expect(markup).toContain("force5-wave");
+    expect(short).not.toContain("force5-wave");
   });
 
   it("Figure puts the number first, the gust raised and the unit small", () => {

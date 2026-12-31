@@ -2779,5 +2779,7 @@ really like that green colour".
   right hand side of the wave, we would expect that it would be lower".
 - **Comments have it too,** where a spot, an event, an activity or a listing has
   none.
+- **Force 5's lettering has the wave** (ui/Force5.tsx), with its crest in the 5,
+  and the 5 stands close to the e. The F and 5 over a picture has none.
 - **The wave is for the brand and the empty places.** The owner turned it down
   beside the wind on a spot's page and at the end of the landing page.

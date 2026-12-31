@@ -2967,6 +2967,17 @@
           }
         }
       },
+      "force5-close": {
+        "$type": "dimension",
+        "$value": "0.1em",
+        "$description": "--spacing-force5-close.",
+        "$extensions": {
+          "com.sprintengine": {
+            "role": "size",
+            "use": "What the 5 of the Force 5 lettering gives up of the space before it."
+          }
+        }
+      },
       "control": {
         "sm": {
           "$type": "dimension",

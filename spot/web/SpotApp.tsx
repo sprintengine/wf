@@ -81,7 +81,7 @@ const styles = tv({
     lost: "mt-9",
     // The report's shape while it is read, in the report's own measures.
     report: "flex flex-col pb-12",
-    reportTitle: "flex min-h-14 items-center gap-3 pt-2 pb-2 pl-9",
+    reportTitle: "flex min-h-14 items-center gap-3 pt-2 pr-26 pb-2 pl-9",
     reportName:
       "m-0 font-display text-big-sm font-semibold text-ink wide:text-big",
     reportCounty:

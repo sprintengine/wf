@@ -1072,9 +1072,17 @@
     margin-bottom: 24px;
   }
   .ld-watch {
-    right: -14px;
+    right: -6px;
     bottom: -20px;
     width: 32%;
+  }
+}
+/* Near the edge of the screen, its shadow fades out before it is cut there. */
+@media (max-width: 1239px) {
+  .ld-watch {
+    filter: drop-shadow(
+      0 8px 6px color-mix(in srgb, var(--color-landing-shade) 55%, transparent)
+    );
   }
 }
 .ld-watch .is-dark {

@@ -85,7 +85,10 @@ export async function createServer(
     lostFound: { repo: sqliteLostFoundRepo(db) },
     events: { repo: sqliteEventsRepo(db) },
     sessions: { repo: sqliteSessionsRepo(db) },
-    clerkMail: config.mail && send ? { ...config.mail, send } : undefined,
+    clerkMail:
+      config.mail && send
+        ? { ...config.mail, community: features.community, send }
+        : undefined,
     verify: signedIn ? clerkVerifier(auth) : devVerifier(),
     storage,
     storagePrefix: config.photoPrefix,

@@ -169,7 +169,7 @@ export function isAiPath(pathname: string): boolean {
 
 /**
  * `/spot`, `/spot/brandon` and `/spot/brandon/` — but not `/spots` or
- * `/spotify` — and `/stars`, "How the stars work", which is a page of the same
+ * `/spotify` — and `/stars`, "Our model, explained", which is a page of the same
  * bundle. Both belong to the map section (the menu marks the map as current
  * there) but are a bundle of their own, so the entry point matches them here
  * beside the sections it also splits off.
@@ -497,7 +497,7 @@ export function siteNavGroups(
       name: "Help",
       rows: [
         { id: "about", href: askHref("about"), label: "About the map" },
-        { id: "stars", href: "/stars", label: "How the stars work" },
+        { id: "stars", href: "/stars", label: "Our model, explained" },
         { id: "tour", href: askHref("tour"), label: "Take the tour" },
         ...some("ai"),
       ],
@@ -558,7 +558,7 @@ export function isMissingPath(pathname: string): boolean {
 /** The page that adds the forecast to an AI assistant. */
 export const AI_HREF = "/ai";
 
-/** "How the stars work": the spot bundle's other page. */
+/** "Our model, explained": the spot bundle's other page. */
 export const STARS_HREF = "/stars";
 
 /** `/stars` and `/stars/`, which the spot bundle draws as the stars page. */

@@ -143,6 +143,7 @@ const MAP = {
   "--color-scene-sea-2": "sem.color.scene.sea-2",
   "--color-scene-sea-3": "sem.color.scene.sea-3",
   "--color-scene-sun": "sem.color.scene.sun",
+  "--color-scene-sand": "sem.color.scene.sand",
   "--font-display": "sem.font.family.display",
   "--font-body": "sem.font.family.body",
   "--font-mono": "sem.font.family.mono",

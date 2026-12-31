@@ -63,6 +63,27 @@ export function memorySessionsRepo(
       const s = sessions.get(id);
       return s ? row(s) : null;
     },
+    async riders(limit) {
+      const latest = new Map<string, string>();
+      for (const { userId, day, published } of all())
+        if (published && day > (latest.get(userId) ?? ""))
+          latest.set(userId, day);
+      return [...latest]
+        .map(([userId, day]) => {
+          const { handle, displayName: name } = users.peek(userId)!;
+          return { day, rider: { userId, handle, name } };
+        })
+        .sort(
+          (a, b) =>
+            b.day.localeCompare(a.day) ||
+            (a.rider.handle < b.rider.handle ? -1 : 1),
+        )
+        .slice(0, limit)
+        .map(({ rider }) => rider);
+    },
+    async known(userId) {
+      return all().some((s) => s.userId === userId && s.published);
+    },
     async lines(id) {
       return sessions.get(id)?.lines ?? null;
     },

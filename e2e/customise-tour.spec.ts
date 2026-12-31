@@ -14,12 +14,7 @@ import {
 /**
  * Settings (src/Settings.tsx) and the tour (src/Tour.tsx): Settings saves
  * to the preferences the stars are rated on, so the lights and the chosen
- * spot's card re-rate as it closes; the tour is offered once, on a first
- * visit, can be skipped, and is never offered again.
- *
- * A browser driven by Playwright is never offered the tour
- * (src/tourOffer.ts), so no other spec meets it; these ask for it by
- * `TOUR_TEST_KEY`.
+ * spot's card re-rate as it closes; the tour plays when the menu asks for it.
  */
 
 /** An afternoon of the sample run, when the lights are rated. */

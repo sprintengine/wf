@@ -14,6 +14,18 @@ import type {
   SharedSessions,
 } from "../../sessions/shared/types";
 import { request, type ApiSettings } from "./http";
+import type { Mentionable } from "../../comments/shared/types";
+import { sessionName } from "../../sessions/shared/words";
+import { forgetMention, rememberMention } from "./mentionList";
+
+/** As the @ list in a comment has it. */
+const activityMention = (session: SavedSession): Mentionable => ({
+  kind: "activities",
+  id: session.id,
+  name: sessionName(session),
+  detail: `${session.km.toFixed(1)} km`,
+  ...(session.published ? {} : { hidden: true }),
+});
 
 export function sessionsApi(getToken: () => Promise<string | null>) {
   const settings: ApiSettings = {
@@ -23,6 +35,11 @@ export function sessionsApi(getToken: () => Promise<string | null>) {
   };
   const ask = <T>(method: string, path: string, body?: unknown) =>
     request<T>(settings, method, path, body);
+  /** In the @ list too, as it is now. */
+  const kept = (session: SavedSession) => {
+    rememberMention(activityMention(session));
+    return session;
+  };
   return {
     list: async () => (await ask<SharedSessions>("GET", "")).sessions,
     track: async (id: string) =>
@@ -32,10 +49,14 @@ export function sessionsApi(getToken: () => Promise<string | null>) {
       ask<RiderSessions>("GET", `/riders/${encodeURIComponent(handle)}`),
     leaderboards: (period: Period) =>
       ask<Leaderboards>("GET", `/leaderboards?period=${period}`),
-    save: (input: SessionInput) => ask<SavedSession>("POST", "", input),
-    change: (id: string, change: SessionChange) =>
-      ask<SavedSession>("PUT", `/${id}`, change),
-    remove: (id: string) => ask<void>("DELETE", `/${id}`),
+    save: async (input: SessionInput) =>
+      kept(await ask<SavedSession>("POST", "", input)),
+    change: async (id: string, change: SessionChange) =>
+      kept(await ask<SavedSession>("PUT", `/${id}`, change)),
+    remove: async (id: string) => {
+      await ask<void>("DELETE", `/${id}`);
+      forgetMention("activities", id);
+    },
     watches: () => ask<LinkedWatch[]>("GET", "/watches"),
     linkWatch: (code: string) => ask<void>("POST", "/watches/link", { code }),
     unlinkWatch: (id: string) => ask<void>("DELETE", `/watches/${id}`),

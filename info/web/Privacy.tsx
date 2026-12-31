@@ -15,7 +15,8 @@
  *   the settings and the rider (force5/src/prefs.ts), starred and recent spots
  *   (shared/web/favourites.ts), the place "Use my location" found
  *   (src/finder/location.ts), the map's last view and layers (src/lastView.ts,
- *   src/App.tsx). None of it is sent.
+ *   src/App.tsx) and what an @ in a comment offers
+ *   (shared/web/mentionList.ts). None of it is sent.
  * - Requests: the site and its forecast files on Cloudflare, the map's tiles
  *   and lettering from OpenFreeMap (force5/src/chartStyle.ts). Fonts and
  *   logos are the site's own.
@@ -136,7 +137,12 @@ export function PrivacyPage() {
             60, so the site can show your usual spots first;
           </li>
           <li>your location, if you pressed "Use my location";</li>
-          <li>whether you have already seen the tour of the site.</li>
+          {FEATURES.comments && (
+            <li>
+              if you are signed in, the list of what you can mention in a
+              comment, your own activities among it, until you sign out;
+            </li>
+          )}
         </List>
         <P>
           To remove all of it, clear this site's data in your browser's

@@ -5,6 +5,7 @@ import {
   SAME_KM,
   SAME_MINUTES,
   type MapLimit,
+  type RiderRow,
   type SessionRow,
   type SessionsRepo,
   type StandingRow,
@@ -88,6 +89,21 @@ export function sqliteSessionsRepo(
     async get(id) {
       const rows = await sql<SessionRecord[]>`${read()} where s.id = ${id}`;
       return rows.length ? session(rows[0]) : null;
+    },
+    async riders(limit) {
+      return sql<RiderRow[]>`
+        select u.id as "userId", u.handle, u.display_name as name
+        from saved_sessions s join users u on u.id = s.user_id
+        where s.published
+        group by u.id
+        order by max(s.day) desc, u.handle
+        limit ${limit}`;
+    },
+    async known(userId) {
+      const rows = await sql`
+        select 1 from saved_sessions
+        where user_id = ${userId} and published limit 1`;
+      return rows.length > 0;
     },
     async lines(id) {
       const rows = await sql<{ lines: string }[]>`

@@ -1,4 +1,5 @@
 /** What a page knows of a sign-in before it has loaded one, kept on the device. */
+import { dropMentions } from "./mentionList";
 
 /**
  * Whether a page is to load the sign-in: the device has signed in before, or
@@ -48,7 +49,10 @@ export function setSignedInHint(on: boolean): void {
     if (on) {
       globalThis.localStorage?.setItem(SIGNED_IN_KEY, "1");
       globalThis.sessionStorage?.removeItem(SIGNING_IN_KEY);
-    } else globalThis.localStorage?.removeItem(SIGNED_IN_KEY);
+    } else {
+      globalThis.localStorage?.removeItem(SIGNED_IN_KEY);
+      dropMentions();
+    }
   } catch {
     // Storage blocked: the map simply does not sync.
   }

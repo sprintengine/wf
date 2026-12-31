@@ -32,6 +32,7 @@ from pathlib import Path
 import re
 import shutil
 import sys
+import time
 
 import numpy as np
 
@@ -142,6 +143,20 @@ def read(prefix, box, width, height):
     return rgb, clear & (rgb.max(axis=0) > 0)
 
 
+def look_at(prefix, box, width, height):
+    """`read`, twice more after a dropped connection; a look whose image is not there is passed over."""
+    from rasterio.errors import RasterioIOError
+    for attempt in range(3):
+        try:
+            return read(prefix, box, width, height)
+        except RasterioIOError as error:
+            if "404" in str(error):
+                return None
+            if attempt == 2:
+                raise
+            time.sleep(5 * (attempt + 1))
+
+
 def composite(looks):
     """The median of the clearest looks, pixel by pixel; a pixel no look saw clear takes all of them."""
     looks = sorted(looks, key=lambda look: -look[1].mean())[:LOOKS]
@@ -175,7 +190,7 @@ def picture(archive, place, stations, station, args, pool, listed):
             sets = {"high": looks}
         out = {}
         for tide, chosen in sets.items():
-            found = [f for f in pool.map(lambda k: read(k[3], box, *small), chosen[:CANDIDATES]) if f]
+            found = [f for f in pool.map(lambda k: look_at(k[3], box, *small), chosen[:CANDIDATES]) if f]
             if len(found) >= 3:
                 out[tide] = (composite(found), len(found))
         whole = len(out) == len(sets) and min(

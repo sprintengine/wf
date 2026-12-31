@@ -1,5 +1,5 @@
 /** A CommentsRepo on a plain map, with the SQLite one's semantics. */
-import type { MemoryUsersRepo } from "../../site/api/repo-memory.js";
+import { membersOf, type MemoryUsersRepo } from "../../site/api/repo-memory.js";
 import type { CommentsOn } from "../shared/types.js";
 import type { CommentRow, CommentsRepo, NewComment } from "./repo.js";
 
@@ -12,7 +12,7 @@ const same = (a: CommentsOn, b: CommentsOn) =>
   a.kind === b.kind && a.id === b.id;
 
 export function memoryCommentsRepo(
-  users: Pick<MemoryUsersRepo, "peek">,
+  users: Pick<MemoryUsersRepo, "peek" | "isForgotten">,
   now: () => Date = () => new Date(),
 ): MemoryCommentsRepo {
   interface Kept extends NewComment {
@@ -53,6 +53,14 @@ export function memoryCommentsRepo(
     },
     async count(on) {
       return visible().filter((c) => same(c.on, on)).length;
+    },
+    async writers(limit) {
+      const latest = visible().sort((a, b) => b.order - a.order);
+      return membersOf(
+        users,
+        latest.map((c) => c.authorId),
+        limit,
+      );
     },
     async get(id, readerId) {
       const c = kept.get(id);

@@ -32,6 +32,7 @@ function makeClock() {
 function contract(name: string, fresh: () => Promise<Store>) {
   describe(name, () => {
     let repo: CommentsRepo;
+    let users: UsersRepo;
     let stored: Store["stored"];
     const say = (spot: string, body: string, authorId = "dev_aoife") =>
       repo.add({ id: newId(), on: at(spot), authorId, body });
@@ -39,6 +40,7 @@ function contract(name: string, fresh: () => Promise<Store>) {
     beforeEach(async () => {
       const store = await fresh();
       repo = store.repo;
+      users = store.users;
       stored = store.stored;
       for (const handle of ["aoife", "cian"])
         await store.users.insertUser({
@@ -47,6 +49,26 @@ function contract(name: string, fresh: () => Promise<Store>) {
           displayName: handle,
           avatarUrl: null,
         });
+    });
+
+    it("knows who has a comment up, the latest to write first", async () => {
+      expect(await repo.writers(9)).toEqual([]);
+      await say("brandon", "one");
+      const two = await say("brandon", "two", "dev_cian");
+      await say("dollymount", "three", "dev_cian");
+      const handles = async (limit = 9) =>
+        (await repo.writers(limit)).map((r) => r.handle);
+      expect(await handles()).toEqual(["cian", "aoife"]);
+      expect(await handles(1)).toEqual(["cian"]);
+      await users.forgetUser("dev_cian");
+      expect(await handles()).toEqual(["aoife"]);
+      expect(await repo.get(two.id)).not.toBeNull();
+      for (const c of await repo.list(at("brandon"), {
+        before: null,
+        limit: 9,
+      }))
+        await repo.remove(c.id, "dev_aoife");
+      expect(await handles()).toEqual([]);
     });
 
     it("lists a spot's own comments, newest first, a page at a time", async () => {

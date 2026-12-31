@@ -3,6 +3,7 @@
  * `repo-memory.ts` on a plain map for tests. A removed comment stays in the
  * table and is never read back.
  */
+import type { MemberRow } from "../../site/api/repo.js";
 import type { CommentsOn } from "../shared/types.js";
 
 export interface CommentRow {
@@ -35,6 +36,8 @@ export interface CommentsRepo {
     readerId?: string | null,
   ): Promise<CommentRow[]>;
   count(on: CommentsOn): Promise<number>;
+  /** The members with a comment still up, the latest to write first. */
+  writers(limit: number): Promise<MemberRow[]>;
   /** Null when there is no such comment, or it was removed. */
   get(id: string, readerId?: string | null): Promise<CommentRow | null>;
   /** The author must already have a row in `users`. */

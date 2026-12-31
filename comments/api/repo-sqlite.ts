@@ -1,5 +1,6 @@
 /** Comments in SQLite (./schema.ts). */
 import type { Db } from "../../market/api/src/db.js";
+import type { MemberRow } from "../../site/api/repo.js";
 import type { CommentKind } from "../shared/types.js";
 import type { CommentRow, CommentsRepo } from "./repo.js";
 
@@ -72,6 +73,15 @@ export function sqliteCommentsRepo(
         select count(*) as n from comments
         where kind = ${on.kind} and subject_id = ${on.id} and status = 'visible'`;
       return n;
+    },
+    async writers(limit) {
+      return sql<MemberRow[]>`
+        select u.id as "userId", u.handle, u.display_name as name
+        from comments c join users u on u.id = c.author_id
+        where c.status = 'visible' and u.deleted_at is null
+        group by u.id
+        order by max(c.created_at) desc, u.handle
+        limit ${limit}`;
     },
     get,
     async add(c) {

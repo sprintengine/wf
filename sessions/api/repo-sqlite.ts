@@ -1,12 +1,12 @@
 /** Riders' sessions in SQLite (./schema.ts). */
 import type { Db, Tx } from "../../market/api/src/db.js";
 import { kmBetween } from "../../lostfound/shared/match.js";
+import type { MemberRow } from "../../site/api/repo.js";
 import type { SharedLine } from "../shared/types.js";
 import {
   SAME_KM,
   SAME_MINUTES,
   type MapLimit,
-  type RiderRow,
   type SessionRow,
   type SessionsRepo,
   type StandingRow,
@@ -110,7 +110,7 @@ export function sqliteSessionsRepo(
       return rows.length ? session(rows[0]) : null;
     },
     async riders(limit) {
-      return sql<RiderRow[]>`
+      return sql<MemberRow[]>`
         select u.id as "userId", u.handle, u.display_name as name
         from saved_sessions s join users u on u.id = s.user_id
         where s.published

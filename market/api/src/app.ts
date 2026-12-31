@@ -847,6 +847,7 @@ export function createApp(deps: AppDeps) {
         subjects,
         mentions: mentionsOf({
           ...sections,
+          comments: deps.comments.repo,
           subjects,
           listings: features.market ? repo : undefined,
           now,

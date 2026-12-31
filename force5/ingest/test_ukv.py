@@ -20,7 +20,7 @@ from registry import MODELS, PUBLISHED_RUN_ENV, UNCHANGED_EXIT
 from runfixtures import read_whole, use_catalogue
 
 # A corner of the real crop, near the projection's origin, and the native cells round it.
-REAL_GRID = ukv.GRID
+REAL_GRID, REAL_MAP_GRID, REAL_MAP_STRIDE = ukv.GRID, ukv.MAP_GRID, ukv.MAP_STRIDE
 GRID = {**ukv.GRID, "west": -3.0, "east": -2.8, "north": 55.0, "south": 54.9,
         "width": 9, "height": 6}
 AXIS = np.arange(-60000.0, 60001.0, 2000.0)
@@ -90,7 +90,8 @@ class UkvTests(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
-        for patcher in (patch.object(ukv, "GRID", GRID), patch.object(ukv, "ROOT", self.root),
+        for patcher in (patch.object(ukv, "GRID", GRID), patch.object(ukv, "MAP_GRID", GRID),
+                        patch.object(ukv, "MAP_STRIDE", (1, 1)), patch.object(ukv, "ROOT", self.root),
                         patch.object(ukv, "load_spots", return_value=SPOTS)):
             patcher.start()
             self.addCleanup(patcher.stop)
@@ -127,6 +128,18 @@ class UkvTests(unittest.TestCase):
             frame = self.decode(direction=float(bearing))
             self.assertTrue(np.allclose(frame["u"], u, atol=0.01), bearing)
             self.assertTrue(np.allclose(frame["v"], v, atol=0.01), bearing)
+
+    def test_the_map_keeps_the_points_its_grid_names(self):
+        g, m = REAL_GRID, REAL_MAP_GRID
+        lon = np.tile(g["west"] + np.arange(g["width"]) * g["dx"], g["height"])
+        lat = np.repeat(g["north"] - np.arange(g["height"]) * g["dy"], g["width"])
+        with patch.object(ukv, "GRID", g), patch.object(ukv, "MAP_STRIDE", REAL_MAP_STRIDE):
+            east, north = ukv.thinned(lon), ukv.thinned(lat)
+        self.assertEqual(len(east), m["width"] * m["height"])
+        self.assertTrue(np.allclose(east[:m["width"]], np.linspace(m["west"], m["east"], m["width"])))
+        self.assertTrue(np.allclose(north[::m["width"]], np.linspace(m["north"], m["south"], m["height"])))
+        self.assertAlmostEqual(m["west"] + (m["width"] - 1) * m["dx"], m["east"])
+        self.assertAlmostEqual(m["north"] - (m["height"] - 1) * m["dy"], m["south"])
 
     def test_neighbours_either_side_of_north_stay_northerly(self):
         columns = np.where(np.arange(len(AXIS)) % 2, 350.0, 10.0)

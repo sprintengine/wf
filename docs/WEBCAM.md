@@ -21,9 +21,12 @@ hour is the page's to say.
 
 ## The water
 
-`lagoon.ts` is for water where the wind's own waves are what shows, at each of its
-places (`scenes/*/place.ts`). It draws no swell: the waves are the wind's own, as high
-as the open water upwind lets them grow (`fetch`, measured every 10 degrees).
+`lagoon.ts` is for water where the wind's own waves are most of what shows, at each of its
+places (`scenes/*/place.ts`). The waves are the wind's own, as high as the
+open water upwind lets them grow (`fetch`, measured every 10 degrees). The forecast's
+swells roll in under them only from where that water is the open sea, slowed and
+raised by the shallows (`depth`), so the estuary never has any. `sea` is the colour of
+clear water at a place; without it the water is brown with silt.
 `beach.ts` is for the open sea: each swell and the wind's own chop come from the
 finest wave model that divides the sea off the beach (`splitSea` in `webcams.ts`),
 `solver.worker.ts` bends, slows and shelters each swell over the real seabed, and

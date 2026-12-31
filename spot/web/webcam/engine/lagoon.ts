@@ -59,6 +59,8 @@ export interface Place {
   /** How tall the trees and the high ground stand behind that shore upwind, metres, every 10 degrees. */
   tall: readonly number[];
   depth: number;
+  /** The colour of the open sea here, blue to green; without it the water is brown with an estuary's silt. */
+  sea?: readonly [r: number, g: number, b: number];
   /** How near and how far the water is drawn, metres. */
   reach: readonly [near: number, far: number];
   /** How many pixels below the horizon the far shore meets the water. */
@@ -71,9 +73,14 @@ const around = (t: readonly number[], d: number) => {
   return t[i % 36] * (1 - f) + t[(i + 1) % 36] * f;
 };
 
+const smooth = (v: number, a: number, b: number) => {
+  const t = clamp((v - a) / (b - a), 0, 1);
+  return t * t * (3 - 2 * t);
+};
+
 const HEAD = /* glsl */ `
 precision highp float; precision highp int; precision highp sampler2D;
-uniform float uNear; uniform sampler2D uA, uB, uBack, uBack2, uFar, uNoise;
+uniform float uNear, uClear; uniform vec3 uSea; uniform sampler2D uA, uB, uBack, uBack2, uFar, uNoise;
 uniform vec3 uEye, uSun, uSunCol, uTint; uniform vec4 uTile; uniform vec2 uWind; uniform vec4 uPh; uniform float uTime, uGrey, uU, uGust, uMss, uHs, uHaze, uLight, uSat;
 vec3 lin(vec3 c){ return pow(max(c, 0.0), vec3(2.2)); }
 float n2(vec2 p){ return texture(uNoise, p).r; }
@@ -90,6 +97,17 @@ vec3 back(vec2 t, float lod){                    // t: right and up from the hor
 vec3 grade(vec3 c){ float y = dot(c, vec3(0.3, 0.59, 0.11)); return mix(vec3(y), c, uSat) * uTint; }
 float gusts(vec2 p){ return 0.5 + n2((p - uWind * uU * uTime) * vec2(0.0031, 0.0043)) * 0.62 + 0.38 * n2((p - uWind * uU * uTime) * 0.013); }   // cat's paws, crossing the water as fast as the wind
 mat2 R2 = mat2(0.848, 0.530, -0.530, 0.848);
+uniform vec4 uSwell[2]; uniform vec2 uSwellNear;             // for each swell: which way and how close its waves are, half its height, its speed; and how much of it gets in to the near water
+vec3 swell(vec2 p, float r){                                  // the height it lifts the water, and the slope
+  vec3 o = vec3(0.0);
+  for (int i = 0; i < 2; i++) {
+    vec4 s = uSwell[i]; if (s.z <= 0.0) continue;
+    float bend = n2(p * 0.0021 + 0.3 * float(i)), q = dot(s.xy, p) - s.w * uTime + 2.4 * (bend - 0.5);
+    float a = s.z * (0.55 + 0.9 * n2(p * 0.0037 - 0.21 * float(i))) * mix(uSwellNear[i], 1.0, clamp(r / 350.0, 0.0, 1.0)), e = exp(1.6 * (cos(q) - 1.0));   // narrow crests and long flat troughs, as in shallow water
+    o += a * vec3(2.0 * e - 0.9, -3.2 * sin(q) * e * s.xy);
+  }
+  return o;
+}
 `;
 const WATER_V = /* glsl */ `
 uniform vec2 uFan; uniform vec2 uReach; out vec2 vP; out float vD; out float vH;
@@ -97,7 +115,7 @@ void main(){
   float r = uReach.x * pow(uReach.y / uReach.x, position.x), a = mix(-uFan.x, uFan.x, position.y);
   vec2 p = r * vec2(sin(a), cos(a)); float lod = log2(max(1.0, r * 0.012 / uTile.x * 512.0));
   float gu = gusts(p), h = (textureLod(uA, p / uTile.x, lod).r * 1.15 + textureLod(uA, (R2 * p) / (uTile.x * 1.37) + 0.31, lod).r * 0.75) * mix(0.75, 1.2, clamp(gu - 0.5, 0.0, 1.0)) * mix(uNear, 1.0, clamp(r / 350.0, 0.0, 1.0));   // waves are still small near a shore the wind blows off
-  vP = p; vD = r; vH = h; gl_Position = projectionMatrix * viewMatrix * vec4(p.x, h, -p.y, 1.0);
+  vP = p; vD = r; vH = h; gl_Position = projectionMatrix * viewMatrix * vec4(p.x, h + swell(p, r).x, -p.y, 1.0);
 }`;
 const WATER_F = /* glsl */ `
 in vec2 vP; in float vD; in float vH; out vec4 o;
@@ -116,6 +134,7 @@ void main(){
   float far = smoothstep(18.0, 150.0, vD), sig = sqrt(uMss) * am;
   vec2 toEye = normalize(V.xz);                       // faces that lean to the eye fill most of a low view
   s -= toEye * sig * mix(0.10, 0.62, far);
+  vec2 sw = swell(p, vD).yz * mix(1.0, 0.3, smoothstep(250.0, 1500.0, vD)); s += sw * 2.0;
   vec3 N = normalize(vec3(-s.x, 1.0, -s.y)); float nv = dot(N, V);
   float ruffled = clamp(sqrt(uMss) / 0.05, 0.0, 1.0), least = mix(0.002, 0.05, ruffled);       // still water is a mirror, down to the far shore
   if (nv < 0.8 * least) { N = normalize(N + V * (least - nv)); nv = least; }
@@ -126,10 +145,10 @@ void main(){
   sky *= mix(vec3(1.0), mix(vec3(0.62, 0.72, 0.86), vec3(0.85), uGrey), smoothstep(0.30, 1.3, t.y));      // above the picture the sky goes on, deeper
   sky *= mix(vec3(1.08, 1.13, 1.15), vec3(1.38, 1.40, 1.42), uGrey);
   float lit = 0.5 + 0.5 * clamp(dot(N, normalize(sun + vec3(0.0, 0.5, 0.0))), 0.0, 1.0);
-  vec3 body = mix(vec3(0.030, 0.042, 0.034), vec3(0.120, 0.124, 0.076), clamp(0.5 + vH / max(uHs, 0.05), 0.0, 1.0)) * uLight * lit;
+  vec3 body = mix(mix(vec3(0.030, 0.042, 0.034), uSea * 0.4, uClear), mix(vec3(0.120, 0.124, 0.076), uSea, uClear), clamp(0.5 + vH / max(uHs, 0.05), 0.0, 1.0)) * uLight * lit;
   // a rough face is seen as all its small faces together: brighter as a whole when it leans back, darker when it stands up to the eye
-  float lean = dot(a.yz + 0.6 * (transpose(R2) * b.yz), toEye) * am;
-  vec3 col = mix(body, sky * 1.42, F) * exp(clamp(lean * 1.5, -0.45, mix(0.40, 0.18, close)) * (1.0 - 0.6 * far));
+  float lean = dot(a.yz + 0.6 * (transpose(R2) * b.yz), toEye) * am * mix(1.0, 1.5, uClear);
+  vec3 col = mix(body, sky * 1.42, F) * exp(clamp(lean * 1.5, -0.45, mix(0.40, 0.18, close)) * (1.0 - mix(0.6, 0.35, uClear) * far) + clamp(dot(sw, toEye) * 9.0, -0.35, 0.35));
   // light comes through a thin crest between the eye and the sun, green and brown with silt
   float az = dot(normalize(vec2(p.x, -p.y)), normalize(uSun.xz)), high = clamp(vH / max(uHs, 0.05), 0.0, 1.0);
   col += vec3(0.105, 0.110, 0.050) * uSunCol * high * high * smoothstep(-0.10, 0.25, lean) * (0.35 + 0.65 * smoothstep(0.2, 1.0, az)) * (1.0 - F) * (1.0 - uGrey);
@@ -245,6 +264,10 @@ export async function lagoon(
     uReach: val(new THREE.Vector2(...place.reach)),
     uCrop: val(new THREE.Vector4()),
     uNear: val(1),
+    uClear: val(place.sea ? 1 : 0),
+    uSea: val(new THREE.Vector3(...(place.sea ?? [0, 0, 0]))),
+    uSwell: val([new THREE.Vector4(), new THREE.Vector4()]),
+    uSwellNear: val(new THREE.Vector2()),
     uFanA: val(0.72),
     uPix: val(0.001),
     uCapN: val(24000),
@@ -362,6 +385,23 @@ export async function lagoon(
       0.2,
       1,
     );
+    // A swell comes in only where the sea is open the way it comes from. In
+    // shallow water it slows and stands taller (Green's law, from about 20 m).
+    const rolls = Math.sqrt(9.81 * place.depth);
+    U.uSwell.value.forEach((v, i) => {
+      const s = c.swells[i],
+        open = s ? smooth(around(place.fetch, s.from), 3000, 8000) : 0;
+      if (!s || !open) return v.set(0, 0, 0, 0);
+      const way = rad(s.from + 180 - place.yaw),
+        speed = (2 * Math.PI) / s.t,
+        k = speed / rolls,
+        tall = s.h * open * (20 / place.depth) ** 0.25;
+      v.set(k * Math.sin(way), k * Math.cos(way), tall / 2, speed);
+      U.uSwellNear.value.setComponent(
+        i,
+        0.25 + 0.75 * smooth(around(place.near, s.from), 3000, 8000),
+      );
+    });
     const to = rad(c.from + 180 - place.yaw);
     U.uWind.value.set(Math.sin(to), Math.cos(to));
     U.uTile.value.set(sea.A.length, sea.B.length, 0, 0);

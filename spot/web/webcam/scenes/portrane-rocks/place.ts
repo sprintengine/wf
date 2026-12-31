@@ -29,6 +29,7 @@ export const place: Place = {
     10, 7, 7, 7, 5, 7, 8, 6, 4, 3, 5, 4,
   ],
   depth: 3,
+  sea: [0.03, 0.085, 0.125],
   reach: [20, 6000],
   shore: 8,
 };

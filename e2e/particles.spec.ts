@@ -227,8 +227,11 @@ test("the wind's two layers: the particles on and off by themselves, over the Wi
   expect(
     await page.evaluate((key) => localStorage.getItem(key), CHART_FIELD_KEY),
   ).toBe("wind");
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 6 });
   await page.reload();
   await expect(canvas).toHaveAttribute("data-wind", "wash");
+  await expect(page.locator(".map-loading")).toHaveCount(0, { timeout: 30000 });
   await expectIdle(page);
   expect(await inked(page)).toBe(0);
 });

@@ -147,7 +147,8 @@ export const siteMenuStyles = tv({
       RING,
     ],
     glyph: "inline-flex size-5 shrink-0 items-center justify-center text-ink-2",
-    // A quiet "Preview" at the end of a section's row that is not finished.
+    // A quiet "Preview" at the end of a section's row that is not finished,
+    // or "Coming soon" on one that cannot be opened yet.
     preview:
       "ml-auto rounded-full bg-sunken px-2 py-0.5 font-body text-label font-medium text-ink-muted",
     foot: "mt-auto shrink-0 px-3 pt-5 pb-5 max-wide:px-2",
@@ -167,6 +168,13 @@ export const siteMenuStyles = tv({
      * `aria-current="page"`.
      */
     current: { true: { row: "bg-sunken font-semibold", glyph: "text-ink" } },
+    // Named and not a link: quieter, and nothing under the pointer.
+    soon: {
+      true: {
+        row: "text-ink-muted not-disabled:hover:bg-transparent",
+        glyph: "text-ink-muted",
+      },
+    },
   },
 });
 
@@ -209,8 +217,8 @@ const plainPress = (event: ReactMouseEvent) =>
  * its groups (siteNavGroups). Each group is a list named for a screen reader; the eye sees only
  * the space between them. Each is a link with its line icon, and the page you are on is
  * marked. Only the sections switched on in this build are drawn: with the
- * marketplace or the community off (as production has them,
- * shared/web/features.ts), nothing of it is; on, they say "Preview".
+ * marketplace off (shared/web/features.ts), nothing of it is; the community
+ * off stays, as "Coming soon", and is no link. On, both say "Preview".
  */
 export function SiteNav({
   current,
@@ -228,18 +236,30 @@ export function SiteNav({
    */
   go?: Partial<Record<SiteNavId, () => void>>;
   features?: Pick<SiteFeatures, "market" | "community"> &
-    Partial<Pick<SiteFeatures, "lostFound" | "sessions">>;
+    Partial<Omit<SiteFeatures, "gust">>;
   /** Handed the first row, for the drawer to focus as it opens. */
   first?: (el: HTMLAnchorElement | null) => void;
   /** Following a row: the drawer shuts. */
   onFollow?: () => void;
 }) {
   const styles = siteMenuStyles();
-  const row = ({ id, href, label }: SiteNavRow, index: number) => {
+  const row = ({ id, href, label, soon }: SiteNavRow, index: number) => {
     const here = id === current;
     const own = go[id as SiteNavId];
     const preview = id === "market" || id === "community";
-    const s = siteMenuStyles({ current: here });
+    const s = siteMenuStyles({ current: here, soon });
+    if (soon)
+      return (
+        <li key={id}>
+          <span className={s.row()}>
+            <span className={s.glyph()}>
+              <ChartGlyph glyph={ROW_GLYPH[id]} />
+            </span>
+            {label}
+            <span className={s.preview()}>Coming soon</span>
+          </span>
+        </li>
+      );
     return (
       // On a phone the chart is here alone, for whoever wants it: the
       // finder's Map and List are the top bar's. Its tour is not.

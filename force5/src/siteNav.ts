@@ -52,6 +52,7 @@ export const SITE_SECTIONS: readonly SiteSection[] = [
 export interface SwitchedSections {
   market: boolean;
   community: boolean;
+  comments?: boolean;
   lostFound?: boolean;
   events?: boolean;
   sessions?: boolean;
@@ -90,6 +91,7 @@ export function isSwitchedOffPath(
   return (
     (!features.market && isMarketPath(pathname)) ||
     (!features.community && isCommunityPath(pathname)) ||
+    (!accountHref(features) && isAccountPath(pathname)) ||
     (!features.lostFound && isLostFoundPath(pathname)) ||
     (!features.events && isEventPath(pathname)) ||
     (!features.sessions &&
@@ -109,6 +111,14 @@ const COMMUNITY_PATH = /^\/community(\/|$)/;
 
 export function isCommunityPath(pathname: string): boolean {
   return COMMUNITY_PATH.test(pathname);
+}
+
+/** A rider's account, where the community is off: spot/web/account. */
+export const ACCOUNT_HREF = "/account";
+const ACCOUNT_PATH = /^\/account(\/|$)/;
+
+export function isAccountPath(pathname: string): boolean {
+  return ACCOUNT_PATH.test(pathname);
 }
 
 /** Lost and found, and `/lost-and-found/<id>`, one report on its own. */
@@ -418,6 +428,8 @@ export interface SiteNavRow {
   id: SiteNavId | Exclude<SiteSectionId, "map">;
   href: string;
   label: string;
+  /** Named, and not to be opened yet. */
+  soon?: boolean;
 }
 
 export interface SiteNavGroup {
@@ -431,19 +443,26 @@ export interface SiteNavGroup {
 
 /**
  * Where a rider sees and changes their account: their own profile in the
- * community, or their page in the marketplace where only that is switched on.
- * Null where neither is.
+ * community, or a page of its own where that is switched off. Null in a build
+ * with nothing to sign in for.
  */
 export function accountHref(features: SwitchedSections): string | null {
   if (features.community) return "/community/u/me";
-  return features.market ? "/market/me" : null;
+  return features.market ||
+    features.comments ||
+    features.lostFound ||
+    features.events ||
+    features.sessions
+    ? ACCOUNT_HREF
+    : null;
 }
 
 /**
  * The site's navigation, the same menu on every page, in groups: the
  * forecast (the Spot finder, then the chart), what riders share, help, and
  * at the foot what is the rider's own, Settings last (2026-12-31). A section
- * that is switched off is left out, and so is a group with nothing in it.
+ * that is switched off is left out, but for the community, which says that it
+ * is coming (2026-12-31), and so is a group with nothing in it.
  * The chart is the map section's own page, so the map is not a section here.
  */
 export function siteNavGroups(
@@ -465,7 +484,14 @@ export function siteNavGroups(
     },
     {
       name: "Riders",
-      rows: some("community", "lost-found", "market", "leaderboards"),
+      rows: [
+        ...(features.community
+          ? some("community")
+          : SITE_SECTIONS.flatMap(({ id, href, label }) =>
+              id === "community" ? [{ id, href, label, soon: true }] : [],
+            )),
+        ...some("lost-found", "market", "leaderboards"),
+      ],
     },
     {
       name: "Help",
@@ -495,7 +521,7 @@ export function siteNavGroups(
  * of the sections', or none (a spot's page, the spot index).
  */
 export type SitePageId =
-  "chart" | "finder" | "stars" | Exclude<SiteSectionId, "map">;
+  "chart" | "finder" | "stars" | "account" | Exclude<SiteSectionId, "map">;
 
 /**
  * Every path that `src/main.tsx` splits off from the map: everything else is
@@ -506,6 +532,7 @@ export type SitePageId =
 export const OWN_BUNDLE_PATHS: readonly RegExp[] = [
   MARKET_PATH,
   COMMUNITY_PATH,
+  ACCOUNT_PATH,
   LOST_FOUND_PATH,
   AI_PATH,
   SPOT_PATH,
@@ -652,4 +679,5 @@ export const APP_ROUTES: readonly string[] = [
   TRACK_HREF,
   "/event",
   "/activity",
+  ACCOUNT_HREF,
 ];

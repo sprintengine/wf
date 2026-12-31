@@ -206,6 +206,7 @@ describe("the menu's navigation", () => {
   it("leaves out what is switched off, and a group with nothing in it", () => {
     expect(siteNavGroups(none).map((group) => group.name)).toEqual([
       "Forecast",
+      "Riders",
       "Help",
       "Yours",
     ]);
@@ -214,6 +215,7 @@ describe("the menu's navigation", () => {
     ).toEqual([
       "/",
       "/?map",
+      "/community",
       "/?about",
       "/stars",
       "/?tour",
@@ -222,9 +224,24 @@ describe("the menu's navigation", () => {
     ]);
   });
 
+  it("keeps the community, switched off, as a row that is coming", () => {
+    const row = (community: boolean) =>
+      siteNavGroups({ ...all, community })
+        .flatMap((group) => group.rows)
+        .find(({ id }) => id === "community");
+    expect(row(false)?.soon).toBe(true);
+    expect(row(true)?.soon).toBeFalsy();
+  });
+
   it("goes to the account where there is one to see", () => {
     expect(accountHref(all)).toBe("/community/u/me");
-    expect(accountHref({ ...none, market: true })).toBe("/market/me");
+    // The community is off: the account has a page of its own.
+    for (const on of ["market", "comments", "lostFound", "events", "sessions"])
+      expect(accountHref({ ...none, [on]: true }), on).toBe("/account");
+    expect(isSwitchedOffPath("/account", { ...none, comments: true })).toBe(
+      false,
+    );
+    expect(isSwitchedOffPath("/account", none)).toBe(true);
     expect(accountHref(none)).toBeNull();
   });
 
@@ -446,7 +463,7 @@ describe("isSwitchedOffPath", () => {
 });
 
 describe("APP_ROUTES", () => {
-  it("is every section with a bundle of its own, then the riders, the spot page, the stars, the information pages, the spot finder, the track, an event and a shared session", () => {
+  it("is every section with a bundle of its own, then the riders, the spot page, the stars, the information pages, the spot finder, the track, an event, a shared session and the account", () => {
     expect(APP_ROUTES).toEqual([
       "/market",
       "/community",
@@ -464,6 +481,7 @@ describe("APP_ROUTES", () => {
       "/track",
       "/event",
       "/activity",
+      "/account",
     ]);
   });
 });

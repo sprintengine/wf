@@ -2648,6 +2648,9 @@ the wordmark, and "the search icon keeps jumping around". So:
   help, Use with AI last of it; then Your account, Your activities and
   Settings. This replaces the order of 2026-10-29. "Forecasts can be wrong" is
   gone from its foot.
+- **The community, switched off, stays in the menu as "Coming soon",** greyed
+  and no link. The account is then a page of its own, `/account`: the nickname,
+  the sign-in's own settings, signing out and deleting it.
 - **A sign-in comes back to where it was opened,** from the comments to the
   comments.
 - **"No advertising" is not a house rule.**

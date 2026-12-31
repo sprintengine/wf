@@ -39,6 +39,7 @@ npm run build      # type-check and build
 npm run ui:lint    # design-system and UI rules
 npm run test:smoke # Playwright smoke suite, a dozen quick looks
 npm run test:e2e   # the full Playwright suite
+npm run test:live  # members using the whole site at once, on a real database
 ```
 
 ## Docs
@@ -47,6 +48,7 @@ npm run test:e2e   # the full Playwright suite
 - [Star ratings](docs/STAR_RATINGS.md) and [model verification](docs/VERIFICATION.md)
 - [Design system](docs/DESIGN_SYSTEM.md) and [design principles](docs/DESIGN_PRINCIPLES.md)
 - [Every screen, photographed](docs/SCREENS.md): `npm run screens`
+- [The live tests](docs/LIVE_TESTS.md): the whole site, used by thirty members
 - [Builds and releases](docs/RELEASES.md)
 - [Listing the AI plugin](docs/AI_PLUGIN_LISTING.md) in Anthropic's and OpenAI's directories
 - [The iOS and Android app](docs/MOBILE.md): running it, its release train and how riders get updates

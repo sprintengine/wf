@@ -235,6 +235,29 @@ describe("marketplace API", () => {
     expect(storage.deleted).toEqual([key]);
   });
 
+  it("lets go of a removed listing's photos, files and all", async () => {
+    const { call, storage } = harness();
+    await call("PUT", "/me", profile, "aoife");
+    const { body: slot } = await call(
+      "POST",
+      "/uploads",
+      { contentType: "image/jpeg", byteLength: 1000 },
+      "aoife",
+    );
+    const { body } = await call(
+      "POST",
+      "/listings",
+      wing({ photos: [{ key: slot.key }] }),
+      "aoife",
+    );
+    const status = `/listings/${body.id}/status`;
+    await call("POST", status, { status: "sold" }, "aoife");
+    expect(storage.deleted).toEqual([]);
+    const r = await call("POST", status, { status: "removed" }, "aoife");
+    expect(r.body.photos).toEqual([]);
+    expect(storage.deleted).toEqual([slot.key]);
+  });
+
   it("hides removed listings from everyone but the owner", async () => {
     const { call } = harness();
     await call("PUT", "/me", profile, "aoife");

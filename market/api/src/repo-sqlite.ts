@@ -329,6 +329,8 @@ export function sqliteRepo(sql: Db): Repo {
             sold_at = ${status === "sold" ? new Date() : null}
         where id = ${id} returning id`;
       if (!rows.length) return null;
+      if (status === "removed")
+        await sql`delete from market_listing_photos where listing_id = ${id}`;
       return one(id, null);
     },
 

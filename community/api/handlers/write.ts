@@ -292,7 +292,11 @@ export function writeRoutes(r: Router, deps: LimitedDeps) {
         targetId: message.id,
         reason: null,
       });
-    return c.json(message);
+    if (asStaff || current.status === "removed") return c.json(message);
+    // Their own to take back: a photo's address must not outlive the message.
+    const keys = await repo.dropPhotos(message.id);
+    await Promise.allSettled(keys.map((key) => storage.delete(key)));
+    return c.json({ ...message, photos: [] });
   });
 
   // ---- reactions ----------------------------------------------------------

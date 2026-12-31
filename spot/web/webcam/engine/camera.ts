@@ -8,14 +8,33 @@
  * things hold still, and moving water smears a little where it is faint.
  */
 import * as THREE from "three";
-import { QUAD_V, type Pass } from "./sea";
+import { QUAD_V, type Painter, type Pass } from "./sea";
 
 const BLOCK = 16;
 /** Seconds between pictures that are sent whole. */
 const WHOLE = 8;
+/** Seconds between looks at whether there is a picture at all, and the points looked at each way. */
+const LOOK = 4;
+const POINTS = 8;
 
 const HEAD = /* glsl */ `precision highp float; precision highp int; in vec2 vUv; out vec4 o; uniform vec2 uPx;
 `;
+
+// The scene with any point that is not a number left out. The camera blurs the
+// whole view into its glare, so one such point would turn all of it black.
+const CLEAN_F = /* glsl */ `
+uniform sampler2D uRaw;
+float ok(float v){ return v >= 0.0 && v <= 100.0 ? v : v > 100.0 ? 100.0 : 0.0; }
+void main(){ vec3 c = texelFetch(uRaw, ivec2(gl_FragCoord.xy), 0).rgb; o = vec4(ok(c.r), ok(c.g), ok(c.b), 1.0); }`;
+
+// Is there a picture? Red where the scene has any light, which it has even at
+// night; green where what is sent agrees with it.
+const LOOK_F = /* glsl */ `
+uniform sampler2D uPic, uSent;
+void main(){
+  vec3 c = textureLod(uPic, vUv, 0.0).rgb; float s = texture(uSent, vUv).r, light = max(c.r, max(c.g, c.b));
+  o = vec4(light > 2e-6 ? 1.0 : 0.0, s > -10.0 && s < 10.0 && !(light > 0.05 && s < 0.02) ? 1.0 : 0.0, 0.0, 1.0);
+}`;
 
 const SHOOT_F = /* glsl */ `
 uniform sampler2D uPic, uNoise; uniform float uT, uNight, uRainy, uSalt; uniform vec2 uGlare;
@@ -66,7 +85,7 @@ const ROW_F = /* glsl */ `
 uniform sampler2D uShot, uSent; uniform float uKeep;
 void main(){
   ivec2 p = ivec2(gl_FragCoord.xy), s = textureSize(uShot, 0) - 1; int f = p.x & ${BLOCK - 1}, x = p.x - f; vec3 a = vec3(0.0);
-  for (int k = 0; k < ${BLOCK}; k++) { ivec2 q = min(ivec2(x + k, p.y), s); a += (texelFetch(uShot, q, 0).rgb - uKeep * texelFetch(uSent, q, 0).rgb) * basis(k, f); }
+  for (int k = 0; k < ${BLOCK}; k++) { ivec2 q = min(ivec2(x + k, p.y), s); a += (texelFetch(uShot, q, 0).rgb - (uKeep > 0.5 ? texelFetch(uSent, q, 0).rgb : vec3(0.0))) * basis(k, f); }
   o = vec4(a, 1.0);
 }`;
 const ROUND_F = /* glsl */ `
@@ -91,7 +110,7 @@ uniform sampler2D uRows, uSent; uniform float uKeep;
 void main(){
   ivec2 p = ivec2(gl_FragCoord.xy); int f = p.x & ${BLOCK - 1}, x = p.x - f; vec3 a = vec3(0.0);
   for (int k = 0; k < ${BLOCK}; k++) a += texelFetch(uRows, ivec2(x + k, p.y), 0).rgb * basis(f, k);
-  o = vec4(a + uKeep * texelFetch(uSent, p, 0).rgb, 1.0);
+  o = vec4(a + (uKeep > 0.5 ? texelFetch(uSent, p, 0).rgb : vec3(0.0)), 1.0);
 }`;
 // What the browser shows: the joins between blocks smoothed where they are faint, as every video player does.
 const SHOW_F = /* glsl */ `
@@ -103,10 +122,22 @@ void main(){
   o = vec4(a.x + 1.402 * a.z, a.x - 0.344 * a.y - 0.714 * a.z, a.x + 1.772 * a.y, 1.0);
 }`;
 
-export function webcam(renderer: THREE.WebGLRenderer, noise: THREE.Texture) {
+/** How many samples a point of the scene can have: not every card smooths edges in this format. */
+function samples(renderer: THREE.WebGLRenderer) {
+  const gl = renderer.getContext() as WebGL2RenderingContext,
+    most: Int32Array | null = gl.getInternalformatParameter(
+      gl.RENDERBUFFER,
+      gl.RGBA16F,
+      gl.SAMPLES,
+    );
+  return Math.min(4, most?.[0] ?? 0);
+}
+
+export function webcam({ renderer, fail }: Painter, noise: THREE.Texture) {
   const val = <T>(value: T) => ({ value }),
     none = val<THREE.Texture | null>(null),
     U = {
+      uRaw: { ...none },
       uPic: { ...none },
       uShot: { ...none },
       uSent: { ...none },
@@ -130,6 +161,8 @@ export function webcam(renderer: THREE.WebGLRenderer, noise: THREE.Texture) {
         depthTest: false,
         depthWrite: false,
       }),
+    clean = mat(CLEAN_F),
+    look = mat(LOOK_F),
     shoot = mat(SHOOT_F),
     row = mat(WAVES + ROW_F),
     round = mat(WAVES + ROUND_F),
@@ -137,12 +170,32 @@ export function webcam(renderer: THREE.WebGLRenderer, noise: THREE.Texture) {
     send = mat(WAVES + SEND_F),
     show = mat(SHOW_F);
   let pic: THREE.WebGLRenderTarget | null = null,
+    cleaned: THREE.WebGLRenderTarget | null = null,
     own: THREE.WebGLRenderTarget[] = [],
-    whole = -1;
+    whole = -1,
+    looked = -Infinity,
+    smooth = samples(renderer);
   const drop = () => {
-    pic?.dispose();
-    own.forEach((t) => t.dispose());
+    for (const t of [pic, cleaned, ...own]) t?.dispose();
+    pic = cleaned = null;
+    own = [];
   };
+  const seen = new THREE.WebGLRenderTarget(POINTS, POINTS, {
+      depthBuffer: false,
+    }),
+    points = new Uint8Array(POINTS * POINTS * 4);
+  /** Whether what was just drawn is a picture and not a black frame. */
+  function pictured(pass: Pass) {
+    pass(look, seen);
+    renderer.readRenderTargetPixels(seen, 0, 0, POINTS, POINTS, points);
+    let light = 0,
+      sent = 0;
+    for (let i = 0; i < points.length; i += 4) {
+      if (points[i] > 127) light++;
+      if (points[i + 1] > 127) sent++;
+    }
+    return light > (POINTS * POINTS) / 4 && sent > (POINTS * POINTS) / 2;
+  }
   return {
     /** What the scene tells the camera: the time, how dark and wet it is, the salt on the lens and where the sun is in the picture. */
     U,
@@ -155,7 +208,11 @@ export function webcam(renderer: THREE.WebGLRenderer, noise: THREE.Texture) {
       drop();
       pic = new THREE.WebGLRenderTarget(W, H, {
         type: THREE.HalfFloatType,
-        samples: 4,
+        samples: smooth,
+      });
+      cleaned = new THREE.WebGLRenderTarget(W, H, {
+        type: THREE.HalfFloatType,
+        depthBuffer: false,
         generateMipmaps: true,
         minFilter: THREE.LinearMipmapLinearFilter,
       });
@@ -171,20 +228,24 @@ export function webcam(renderer: THREE.WebGLRenderer, noise: THREE.Texture) {
           }),
       );
       renderer.setSize(W, H, false);
-      U.uPic.value = pic.texture;
+      U.uRaw.value = pic.texture;
+      U.uPic.value = cleaned.texture;
       U.uPx.value.set(1 / W, 1 / H);
       whole = -1;
+      looked = -Infinity;
       return true;
     },
     /** Send the next picture whole: the view has jumped to another hour. */
     cut() {
       whole = -1;
     },
+    /** Send the scene. False when no picture came of it. */
     draw(pass: Pass) {
       const [shot, a, b] = own,
         n = Math.floor(U.uT.value / WHOLE);
       U.uKeep.value = n === whole ? 1 : 0;
       whole = n;
+      pass(clean, cleaned);
       pass(shoot, shot);
       U.uShot.value = shot.texture;
       U.uSent.value = own[3].texture;
@@ -198,7 +259,20 @@ export function webcam(renderer: THREE.WebGLRenderer, noise: THREE.Texture) {
       own = [shot, a, b, own[4], own[3]];
       U.uSent.value = own[3].texture;
       pass(show, null);
+      if (U.uT.value - looked < LOOK) return true;
+      looked = U.uT.value;
+      if (renderer.getContext().isContextLost()) return false;
+      if (pictured(pass)) return true;
+      // Once more without the smoothed edges, the part that a card is likeliest to lack.
+      if (smooth) {
+        smooth = 0;
+        drop();
+      } else fail("blank");
+      return false;
     },
-    dispose: drop,
+    dispose() {
+      drop();
+      seen.dispose();
+    },
   };
 }

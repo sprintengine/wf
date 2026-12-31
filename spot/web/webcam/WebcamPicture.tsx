@@ -5,7 +5,7 @@
  */
 import { Pause, Play, Waves } from "lucide-react";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import { Force5, Pressable, Tag } from "../../../ui";
+import { Force5, Pressable, Skeleton, Tag } from "../../../ui";
 import { tv } from "../../../ui/tv";
 import { stillWanted } from "../report/opening";
 import { useHeights, useSpeed } from "../report/said";
@@ -115,6 +115,9 @@ export function WebcamPicture({
   const canvas = useRef<HTMLCanvasElement>(null);
   const [scene, setScene] = useState<Scene | null>(null);
   const [drawn, setDrawn] = useState(false);
+  // A phone may take the graphics card back once, as from a page left in the
+  // background. The picture is then started again, on a canvas of its own.
+  const [again, setAgain] = useState(false);
   // A reader who asks for less motion starts with it paused.
   const [playing, setPlaying] = useState(() => !stillWanted());
   // A finger cannot hover: a tap on a playing picture brings up pause for a moment.
@@ -151,6 +154,11 @@ export function WebcamPicture({
           onReady: () => {
             if (current) setDrawn(true);
           },
+          onFailed: (why) => {
+            if (!current) return;
+            if (why === "lost" && !again) setAgain(true);
+            else failed.current();
+          },
         });
         if (!current) return made.stop();
         started = made;
@@ -172,7 +180,7 @@ export function WebcamPicture({
       setScene(null);
       setDrawn(false);
     };
-  }, [webcam]);
+  }, [webcam, again]);
 
   // By its values, not by its identity: the page works it out on each render.
   const key = JSON.stringify(conditions);
@@ -201,7 +209,9 @@ export function WebcamPicture({
       data-webcam-picture
       data-drawn={drawn}
     >
+      {!drawn && <Skeleton className="absolute inset-0 size-full" />}
       <canvas
+        key={String(again)}
         ref={canvas}
         className={s.canvas()}
         role="img"

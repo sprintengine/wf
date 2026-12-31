@@ -16,9 +16,9 @@ describe("a card's readings", () => {
     // ww 3 is cloudy; 61 slight rain.
     expect(read.sky.map((s) => s?.icon)).toEqual(["cloudy", "rain", "rain"]);
     expect(read.air).toEqual([15, 15.3, 15.6]);
-    // The whole cover, per cent, and the rain in the step ending there (none
+    // The cloud as it is seen (its layers, weatherMix.ts), per cent, and the rain in the step ending there (none
     // given for the first step, which ends no step).
-    expect(read.cloud).toEqual([97, 97, 97]);
+    expect(read.cloud).toEqual([96, 96, 96]);
     expect(read.rain).toEqual([null, 0.3, 0.3]);
     expect(read.sea).toEqual([
       { height: 1, period: 9, direction: 300 },

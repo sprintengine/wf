@@ -6,8 +6,9 @@ Ireland/Atlantic 0.0625° grid, and published as a `kind: "weather"` bundle: a
 declared `variables` map, a precomputed series per riding location carrying
 every variable, and one map frame an hour carrying `precip`, which the chart's
 Rain layer draws (docs/TILING_DESIGN.md, "As built: the Rain layer"), and
-`clct`, the total cloud a Weather layer shades the sky with, in per cent rounded
-to the nearest 5 (the series keep it to the whole per cent).
+`clct`, the cloud a Weather layer shades the sky with, as it is seen (sky_cover.py)
+and in per cent rounded to the nearest 5 (the series keep the model's own total
+and its layers to the whole per cent).
 Steps are hourly by default, so each hour's rain is its own and not a share of
 a three-hour total.
 
@@ -33,6 +34,7 @@ from fetch_forecast import (ROOT, get, load_spots, native_grid, published_in_buc
                             spots_file, write_json)
 import icon_eu
 import rain_chance
+import sky_cover
 from registry import UNCHANGED_EXIT
 from rundir import frame_name, write_run
 import timing
@@ -250,7 +252,7 @@ def frame_cloud(clct):
 
 
 def frame_payload(run, hour, valid, grid, interval, precip, clct):
-    """One hour's map frame: the rain in the step and the total cloud at the hour.
+    """One hour's map frame: the rain in the step and the cloud as seen at the hour.
 
     An hour with no interval has no amount anywhere, so its rain is nulls rather
     than a field of zeros, which would read as a dry hour that was forecast. Cloud
@@ -282,6 +284,7 @@ def manifest_for(run, run_time, args, grid, frames, series):
         "frameVariables": list(FRAME_VARIABLES),
         "frames": frames, "horizonHours": args.hours, "spotSeries": series,
         "rainChanceNote": rain_chance.NOTE,
+        "cloudNote": sky_cover.NOTE,
         "precipitationNote": (
             "tp is the model's own accumulation since initialization; precip is the amount in the "
             f"{args.step}-hour interval ending at each step, obtained by differencing it, clamped at "
@@ -376,7 +379,8 @@ def main(argv=None):
         valid = (run_time + timedelta(hours=hour)).isoformat().replace("+00:00", "Z")
         name = frame_name(prefix, hour, "json")
         write_json(output / name, frame_payload(run, hour, valid, grid, interval, fields["precip"],
-                                                fields["clct"]))
+                                                sky_cover.seen_cloud(fields["clcl"], fields["clcm"],
+                                                                     fields["clch"])))
         size = (output / name).stat().st_size
         published += size
         frames.append({"hour": hour, "validTime": valid, "url": f"weather/{name}",

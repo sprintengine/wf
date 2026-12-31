@@ -13,6 +13,7 @@ import {
   startEarly,
 } from "../force5/src/boot";
 import { FEATURES } from "../shared/web/features";
+import { FailedPage, PageBoundary } from "../ui/Failed";
 import PagesOverMap from "./PagesOverMap";
 import SpotPages from "./SpotPages";
 import {
@@ -227,39 +228,41 @@ else if (
 )
   root.render(
     <React.StrictMode>
-      <Suspense fallback={null}>
-        {isLanding ? (
-          <LandingApp />
-        ) : isMissing ? (
-          <MissingPage />
-        ) : isMarket ? (
-          <MarketApp />
-        ) : isCommunity ? (
-          <CommunityApp />
-        ) : isAi ? (
-          <AiApp />
-        ) : isTrack ? (
-          <TrackPage />
-        ) : isInfo ? (
-          <InfoApp />
-        ) : isRiders ? (
-          <RidersApp />
-        ) : isLostFound ? (
-          <LostFoundPage />
-        ) : isEvent ? (
-          <EventPage />
-        ) : isAccount ? (
-          <AccountPage />
-        ) : isPoints ? (
-          <PointsApp />
-        ) : isAddWebcam ? (
-          <AddWebcam />
-        ) : isSession ? (
-          <SharedSessionPage />
-        ) : (
-          <SpotPages />
-        )}
-      </Suspense>
+      <PageBoundary>
+        <Suspense fallback={null}>
+          {isLanding ? (
+            <LandingApp />
+          ) : isMissing ? (
+            <MissingPage />
+          ) : isMarket ? (
+            <MarketApp />
+          ) : isCommunity ? (
+            <CommunityApp />
+          ) : isAi ? (
+            <AiApp />
+          ) : isTrack ? (
+            <TrackPage />
+          ) : isInfo ? (
+            <InfoApp />
+          ) : isRiders ? (
+            <RidersApp />
+          ) : isLostFound ? (
+            <LostFoundPage />
+          ) : isEvent ? (
+            <EventPage />
+          ) : isAccount ? (
+            <AccountPage />
+          ) : isPoints ? (
+            <PointsApp />
+          ) : isAddWebcam ? (
+            <AddWebcam />
+          ) : isSession ? (
+            <SharedSessionPage />
+          ) : (
+            <SpotPages />
+          )}
+        </Suspense>
+      </PageBoundary>
     </React.StrictMode>,
   );
 else {
@@ -269,11 +272,15 @@ else {
   startEarly(mapFirstRequests(openingMapModel(asksChart(window.location))));
   // The AI page, /stars and the spot pages open over it from its links, and
   // the way back is the map as it was (src/PagesOverMap.tsx).
-  void loadMap().then(({ default: App }) =>
-    root.render(
-      <React.StrictMode>
-        <PagesOverMap map={<App />} />
-      </React.StrictMode>,
-    ),
+  void loadMap().then(
+    ({ default: App }) =>
+      root.render(
+        <React.StrictMode>
+          <PageBoundary>
+            <PagesOverMap map={<App />} />
+          </PageBoundary>
+        </React.StrictMode>,
+      ),
+    () => root.render(<FailedPage />),
   );
 }

@@ -1,7 +1,8 @@
 /**
  * Draw public/og.png, the share image every page names (index.html,
- * 1200×630), and og-uk.png, the same for wingfoiler.co.uk (site/shared/brand.ts). A dark ground, the site's wordmark and one line, so a link
- * preview has a picture of its own. Run when the words change:
+ * 1200×630): a dark ground, the site's wordmark and one line, so a link preview
+ * has a picture of its own. wingfoiler's is scripts/uk-brand.ts. Run when the
+ * words change:
  *
  *   node scripts/build-og.mjs
  */
@@ -157,4 +158,3 @@ function draw(mark, line, file) {
 }
 
 draw("wingfoil.ie", "Wing foil forecast for Ireland", "og.png");
-draw("wingfoiler.co.uk", "Wing foil forecast, UK and Ireland", "og-uk.png");

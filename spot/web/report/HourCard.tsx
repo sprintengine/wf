@@ -1,10 +1,9 @@
 /**
- * The chosen hour (now, where none is chosen) on one card: the wind large,
- * the way it blows at the shore drawn beside it, its stars, then the waves, the
- * tide and the weather in a row under it. At now the wind is the paired
- * station's reading, where it has a fresh one, and no word says that it is
- * now; another hour is named beside the stars. Last, under a line, the next
- * good time as the way to it.
+ * The chosen hour (now, where none is chosen) on one card: its day and time,
+ * the wind large, the way it blows at the shore drawn beside it, its stars,
+ * then the waves, the tide and the weather in a row under it. At now the wind
+ * is the paired station's reading, where it has a fresh one. Last, under a
+ * line, the next good time as the way to it.
  */
 import { useMemo } from "react";
 import { ArrowRight } from "lucide-react";
@@ -47,7 +46,7 @@ import { ShoreWind } from "./ShoreWind";
 const styles = tv({
   slots: {
     root: "flex min-w-0 flex-col gap-4 rounded-surface bg-sunken on-card p-4 wide:gap-5 wide:p-5",
-    when: "ml-auto font-body text-body font-semibold whitespace-nowrap text-ink tabular-nums",
+    when: "font-body text-prose font-semibold text-ink tabular-nums",
     ahead: "border-0 border-t border-line pt-4 font-body text-body text-ink-2",
     // The way to the next good time: words and an arrow, no frame, its
     // target reaching out past them.
@@ -63,7 +62,7 @@ const styles = tv({
     // card is one height at every hour, so the page under it holds still as
     // the hour changes: a line that some hours lack keeps its place, and one
     // whose words wrap keeps the room of the week's longest (`hold`).
-    stars: "flex h-7 min-w-0 items-center gap-3",
+    stars: "flex h-7 min-w-0 items-center",
     // The waves' stars, or at night their empty place: last, where it shows
     // as no gap.
     waveStars: "flex h-3.5 items-center",
@@ -162,7 +161,6 @@ function weatherWords(
 export function HourCard({
   row,
   at,
-  atNow,
   next,
   onPick,
   waves,
@@ -186,7 +184,6 @@ export function HourCard({
   row: SpotRow | null;
   /** The moment the card reads: the hour chosen, or now itself. */
   at: number;
-  atNow: boolean;
   next: StarWindow | null;
   onPick: (time: number) => void;
   /** The waves at the hour, as the Waves section has them, or null. */
@@ -278,10 +275,13 @@ export function HourCard({
   const seaFrom =
     sea &&
     `Measured ${observationAge((now - Date.parse(sea.time)) / 3600000)} at the ${sea.station} ${NETWORK_LABEL[sea.network as SeaTemperatureNetwork] ?? "station"}, ${sea.distance_km < 10 ? sea.distance_km.toFixed(1) : Math.round(sea.distance_km)} km from here`;
-  const whenAt = (time: number) => {
-    const names = dayNames(dublinDate(time), now);
-    return `${names.relative === "Tomorrow" ? names.long : names.relative}, ${clock(time)}`;
-  };
+  // The hour that the figures are for, its day as the day cards have it.
+  const hour = row?.time ?? at;
+  const date = dublinDate(hour);
+  const day =
+    date === dublinDate(now)
+      ? "Today"
+      : `${dayNames(date, now).short} ${Number(date.slice(8))}`;
   // What each line that wraps has to have room for, whichever hour is read.
   const room = useMemo(
     () => ({
@@ -304,6 +304,9 @@ export function HourCard({
   return (
     <div className={s.root()} data-hour-cards>
       <div className={s.wind()} data-card-wind>
+        <span className={s.when()} data-hour-when>
+          {day} at {clock(hour)}
+        </span>
         <span className="sr-only">Wind </span>
         <div
           className={s.figure()}
@@ -328,20 +331,17 @@ export function HourCard({
             />
           )}
         </div>
-        <div className={s.stars()} data-your-stars={stars ? "" : undefined}>
-          {wind ? (
-            stars
-          ) : (
-            <span className={s.line()} data-card-line="wind">
-              No wind forecast
-            </span>
-          )}
-          {!atNow && (
-            <span className={s.when()} data-hour-when>
-              {whenAt(at)}
-            </span>
-          )}
-        </div>
+        {(stars || !wind) && (
+          <div className={s.stars()} data-your-stars={stars ? "" : undefined}>
+            {wind ? (
+              stars
+            ) : (
+              <span className={s.line()} data-card-line="wind">
+                No wind forecast
+              </span>
+            )}
+          </div>
+        )}
         {station && (
           <span
             className={s.small()}

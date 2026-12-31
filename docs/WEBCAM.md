@@ -66,13 +66,23 @@ by 16 that carry only what changed since the last frame. It sends about fifteen
 pictures a second. A device that falls behind gets fewer lines, then fewer
 pictures a second, and at last a still one (`LADDER` in `sea.ts`).
 
+It never stays on a black frame. A grey panel stands until the first picture is
+there. `painter` in `sea.ts` hears when the graphics card is lost or will not take
+a shader, and `camera.ts` looks at a few points of the first picture, and again
+every four seconds, to see that there is light in them: there is even at night. A
+black picture is drawn once more without smoothed edges, and a lost card is
+started once more; after that the page shows the satellite picture, if the spot
+has one, and no webcam. The reason and the graphics card's name go to the browser's console.
+A point of the scene that is not a number is left out before the camera blurs the
+view into its glare, since one would turn all of it black.
+
 ## The light
 
 The photos were taken with the sun up. With a low sun (`lowSun`, `LOW_SUN` in
 `sea.ts`) the sky deepens and glows along the horizon, warmest under the sun, the
 picture is a little darker, and the shore loses its sunlit faces and hard shadows,
 as it does under cloud. After sunset it fades, and by night it is all but black, as a
-real webcam there is.
+real webcam there is. A "Night" label says so, from sunset to sunrise.
 
 ## On the landing page
 
@@ -92,7 +102,9 @@ a grey day (until there is one, `dull.jpg` is a drawn layer of cloud), and
 these measured from it: the place and height of the camera, the way it faces,
 its lens and the row of the horizon in pixels. Cut the photo into what is behind
 the water and what stands in front of it (`scenes/`), add the seabed for an open
-beach, and list the spot in `webcams.ts`. Export the images without metadata.
+beach, and list the spot in `webcams.ts` and its id in
+`shared/web/webcamSpots.ts`, which puts the small camera on its card in the Spot
+finder. Export the images without metadata.
 
 ## Riders' videos
 

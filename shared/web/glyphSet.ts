@@ -537,6 +537,14 @@ export const webcam: GlyphDef = [
   },
   { d: "M15 11l6-3v8l-6-3" },
 ];
+/** A spot with a webcam: the camera, with the water in it. Read at 14 pixels. */
+export const webcamWater: GlyphDef = [
+  {
+    d: "M4 5.5h10.5A1.5 1.5 0 0 1 16 7v10a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 17V7A1.5 1.5 0 0 1 4 5.5Z",
+  },
+  { d: "M16 11l5.5-3v8L16 13" },
+  { d: "M5.2 12.8c1.35-2.2 2.7-2.2 4.05 0s2.7 2.2 4.05 0" },
+];
 /** A session: its track out from the shore, and back. */
 export const track: GlyphDef = [
   { d: "M7.2 17.6c5 0 11.8.6 11.8-3.4S5.5 11 5.5 7.4 11 4.6 16.6 5" },

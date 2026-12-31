@@ -269,7 +269,7 @@ export function MentionBox({
         grow
         rows={2}
         maxLength={COMMENT_MAX}
-        placeholder="Add a comment… Use @ to mention riders, activities, events or spots"
+        placeholder="@ to mention riders, activities, events or spots"
         aria-label="Your comment"
         aria-autocomplete="list"
         aria-controls={matches.length ? listId : undefined}

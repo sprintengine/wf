@@ -54,6 +54,10 @@ Where the sun is in front of the camera, small faces of the water throw it back:
 each is a point that flashes and goes, more of them where the water already leans
 the right way (`GLINTS` in `sea.ts`).
 
+The sun itself is drawn where it stands at that hour, whenever it is in the view
+(`SUN` in `sea.ts`): a white patch with a glow round it, warmer when it is low,
+dimmed by cloud and hidden behind the land.
+
 ## The camera
 
 `camera.ts` does to the picture what a cheap webcam does: a little dried salt on

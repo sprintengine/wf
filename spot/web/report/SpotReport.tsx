@@ -367,18 +367,20 @@ const styles = tv({
     kWords: "min-w-0",
     kFigure:
       "ml-auto min-w-6 pl-2 text-right font-semibold text-ink tabular-nums",
-    // The hours' table. On a phone its scroller runs out to the screen's
-    // edge, so a column cut there reads as more to the right rather than as
-    // the end of the card, and the hour stays put while the rest scrolls.
+    // The hours' table. Under the theme's `rail`, where its columns may not
+    // all fit, its scroller runs out past the page's margin, so a column cut
+    // there reads as more to the right rather than as the end of the card,
+    // and the hour stays put while the rest scrolls.
     // It is clipped, not hidden, so the hour can stick inside the scroller.
-    scroller: "-mr-4 overflow-x-auto max-wide:mask-fade-end wide:mr-0",
-    scrolled: "w-max min-w-full pr-4 wide:pr-0",
+    scroller: "-mr-4 overflow-x-auto max-rail:mask-fade-end rail:mr-0",
+    scrolled: "w-max min-w-full pr-4 rail:pr-0",
     table:
       "w-full border-collapse overflow-clip rounded-surface bg-sunken on-card font-body text-body tabular-nums",
-    th: "px-3 pt-2.5 pb-2 text-left align-middle font-medium whitespace-nowrap text-ink-muted",
+    // Every column shows from `wide`, closer together until there is room.
+    th: "px-3 wide:max-rail:px-1.5 pt-2.5 pb-2 text-left align-middle font-medium whitespace-nowrap text-ink-muted",
     // A column's glyph and the unit of its figures, on one line.
     thGlyph: "inline-flex items-center gap-1.5",
-    td: "border-0 border-t border-line px-3 py-1 whitespace-nowrap pointer-coarse:py-1.5",
+    td: "border-0 border-t border-line px-3 py-1 whitespace-nowrap wide:max-rail:px-1.5 pointer-coarse:py-1.5",
     // As narrow as its words: the room goes to the figures.
     hour: "sticky left-0 z-2 w-px bg-sunken",
     // An hour's row, pressed to read the page at it. The chosen one is a step
@@ -397,7 +399,7 @@ const styles = tv({
     tableDay: "border-0 border-line not-first:border-t",
     dayRowName: "font-semibold text-ink",
     // The wing the hour would take, beside its stars, where there is room.
-    wing: "hidden pl-1 text-ink-2 wide:inline",
+    wing: "hidden pl-1 text-ink-2 rail:inline",
     narrow: "hidden wide:table-cell",
     // Over the Wind graph on a desktop: the model tabs, a rule, and the
     // rows' switches; over the Waves graph, its rows' switches.

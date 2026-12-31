@@ -277,9 +277,10 @@
   --color-medal-silver: #aeb6c2;
   --color-medal-bronze: #c98d5e;
 
-  /* The sea at dusk over an empty or a missing page (ui/SeaScene.tsx), and in
-     the small beaches of the stars page (spot/web/stars): one picture,
-     so the same in both themes. The foam and the sand are the moving ones'. */
+  /* The sea over an empty or a missing page (ui/SeaScene.tsx), at the head of
+     an email (scripts/email-art.mjs) and in the small beaches of the stars
+     page (spot/web/stars): one picture, so the same in both themes. The foam
+     and the sand are the moving ones'. */
   --color-scene-sky: #12262c;
   --color-scene-land: #0c1a1f;
   --color-scene-sea-1: #17505a;
@@ -526,6 +527,8 @@
   --spacing-control-sm: 32px;
   /* The 5 of Force 5: as tall as Fraunces' capitals. */
   --spacing-force5: 0.716em;
+  /* What the 5 gives up of the space before it, to sit close to the e. */
+  --spacing-force5-close: 0.1em;
   --spacing-control-md: 40px;
   --spacing-control-lg: 48px;
   --spacing-touch: 44px;
@@ -772,6 +775,16 @@
   display: inline-block;
   max-width: 100%;
   mask-image: linear-gradient(to right, black, transparent);
+}
+
+/*
+ * The wave in the Force 5 lettering (ui/Force5.tsx): the picture is clear where
+ * the water and its spray thin the letters. It is five em by two, over a name
+ * of about three, and hangs from the end of the 5 and the foot of Fraunces'
+ * line. It is in the stylesheet itself, as a name with no mask yet is hidden.
+ */
+@utility force5-wave {
+  mask: url("./force5-wave.webp?inline") right bottom / 5em 2em no-repeat;
 }
 
 /*

@@ -328,6 +328,7 @@
   --sem-space-x10: 40px;
   --sem-space-x14: 56px;
   --sem-size-force5: 0.716em;
+  --sem-size-force5-close: 0.1em;
   --sem-size-control-sm: 32px;
   --sem-size-control-md: var(--ref-size-40);
   --sem-size-control-lg: 48px;

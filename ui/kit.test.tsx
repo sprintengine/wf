@@ -1573,7 +1573,7 @@ describe("the components, rendered", () => {
     );
   });
 
-  it("Empty has no frame: the sea at dusk, an Inter title, a line, two buttons", () => {
+  it("Empty has no frame: the sea and its wave, an Inter title, a line, two buttons", () => {
     const markup = html(
       <Empty
         title="No riding place at this address"
@@ -1589,7 +1589,7 @@ describe("the components, rendered", () => {
     expect(markup).toContain(">Dollymount</button>");
     const s = emptyStyles();
     expect(s.base()).not.toMatch(/border|shadow|bg-|rounded/);
-    // The sea at dusk over it, a picture and not words.
+    // The sea over it, a picture and not words.
     expect(markup).toMatch(
       /^<div class="[^"]*"><div class="[^"]*bg-scene-sky[^"]*" aria-hidden="true"><svg/,
     );
@@ -2059,6 +2059,9 @@ describe("the chart's own primitives", () => {
     const short = html(<Force5 short />);
     expect(short.replace(/<[^>]+>/g, "")).toBe("Force 5");
     expect(short).toMatch(/<span class="[^"]*opacity-0">orce </);
+    // The wave is in the name, and not in the mark that goes over a picture.
+    expect(markup).toContain("force5-wave");
+    expect(short).not.toContain("force5-wave");
   });
 
   it("Figure puts the number first, the gust raised and the unit small", () => {

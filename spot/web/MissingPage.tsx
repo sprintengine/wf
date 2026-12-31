@@ -1,6 +1,6 @@
 /**
  * The site's missing page, for an address nothing answers: the usual top bar,
- * the sea at dusk, one line, the spots with the most stars today and the two
+ * the sea and its wave, one line, the spots with the most stars today and the two
  * ways on. The same state the market's and the community's missing pages draw (ui/Empty.tsx), so a wrong link looks
  * the same wherever it lands, in the rider's own theme.
  */

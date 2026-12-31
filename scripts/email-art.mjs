@@ -6,8 +6,7 @@
  *
  *   node scripts/email-art.mjs
  *
- * The sea is ui/SeaScene.tsx's, at the one width an email has, and the colours
- * are ui/theme.css's.
+ * The colours are ui/theme.css's `scene-*`.
  */
 import { mkdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";

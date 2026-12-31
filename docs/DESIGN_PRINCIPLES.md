@@ -1222,10 +1222,10 @@ the member's home spot with its picture, stars and wind now, and the wings,
 board and foil they ride. All four are the member's to fill in, and what is
 left empty is not shown.
 
-**2026-12-27 — An empty page is the sea at dusk, and a way on.** Nothing
+**2026-12-27 — An empty page is the sea, and a way on.** Nothing
 here yet, nothing found, a page that is missing and one that did not load all
-open on one drawing: a headland, the sun half down and its light on the water,
-with no rider, wing or board. It replaces the round grey icon, and everything
+open on one drawing (redrawn 2026-12-31, below), with no rider, wing or board.
+It replaces the round grey icon, and everything
 under it starts at the left. On a page that is nothing else it runs from edge
 to edge; in a column it is as wide as the column.
 
@@ -2766,3 +2766,20 @@ menu's camera with a wave in it (`webcamWater`), white on a dark round, in the
 corner that the rose's ring leaves free, and it is on the phone map's card too.
 It is a mark and no button: a press there opens the spot's page, as anywhere on
 the card.
+
+**2026-12-31 — An empty page has the wordmark's wave, and its pink dot.** The
+owner, of the dot over the wave: "this pink dot could be part of the brand [...]
+if there's no comments or if there's no activity [...] we could reuse this to
+show kind of nice pictures", and of the sea greens over black and white: "I
+really like that green colour".
+
+- **One crest, with spray blown back off it,** and the dot over it as a sun
+  (ui/SeaScene.tsx). It replaces the headland and the half-set sun.
+- **The water in front of the wave is lower than behind it.** The owner: "on the
+  right hand side of the wave, we would expect that it would be lower".
+- **Comments have it too,** where a spot, an event, an activity or a listing has
+  none.
+- **Force 5's lettering has the wave** (ui/Force5.tsx), with its crest in the 5,
+  and the 5 stands close to the e. The F and 5 over a picture has none.
+- **The wave is for the brand and the empty places.** The owner turned it down
+  beside the wind on a spot's page and at the end of the landing page.

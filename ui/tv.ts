@@ -54,7 +54,14 @@ export const THEME_NAMES = {
     "side",
     "list",
   ],
-  spacing: ["control-sm", "control-md", "control-lg", "touch", "force5"],
+  spacing: [
+    "control-sm",
+    "control-md",
+    "control-lg",
+    "touch",
+    "force5",
+    "force5-close",
+  ],
   animate: [
     "pulse",
     "dialog-in",

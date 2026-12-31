@@ -240,6 +240,7 @@ const MAP = {
   "--animate-menu-in": "sem.animate.menu-in",
   "--animate-rise": "sem.animate.rise",
   "--spacing-force5": "sem.size.force5",
+  "--spacing-force5-close": "sem.size.force5-close",
   "--spacing-control-sm": "sem.size.control.sm",
   "--spacing-control-md": "sem.size.control.md",
   "--spacing-control-lg": "sem.size.control.lg",

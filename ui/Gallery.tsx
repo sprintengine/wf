@@ -972,7 +972,7 @@ export default function Gallery() {
         <Part
           id="k-empty"
           title="Empty state"
-          why="For nothing found, not found and could not load. The sea at dusk, then the title in Inter, a line, something worth opening instead and at most two buttons. A part of a page that failed is a notice with Try again."
+          why="For nothing found, not found and could not load. The sea and its wave, then the title in Inter, a line, something worth opening instead and at most two buttons. A part of a page that failed is a notice with Try again."
         >
           <Spec label="Not found, with the way on">
             <Empty

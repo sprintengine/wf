@@ -78,11 +78,12 @@ the simulated webcam. The site itself is still wingfoil.ie.
 - It never replaces the weather services' names or their credits, and it is
   not said to be more accurate than they are.
 - **Its lettering** is `Force5` (`ui/Force5.tsx`): the wordmark's Fraunces, and
-  the 5 in its magenta italic with its top drawn out like a flag in the wind. It
-  takes the size and the ink of the text it stands in. Use it where the name is
+  the 5 in its magenta italic with its top drawn out like a flag in the wind.
+  The wordmark's wave runs through it, with its crest in the 5. It takes the
+  size and the ink of the text it stands in. Use it where the name is
   a label: a list of forecasts, the credit by the wave faces and the title of the section that
   explains it. In a sentence, and in a platform's own list, it is plain
-  words. `short` is the F and the 5, on its own over the webcam.
+  words. `short` is the F and the 5, on its own over the webcam, with no wave.
 - Force 5 is also a wind strength (17 to 21 knots). Never put the name where
   a wind reading goes, or beside one. The mark over the webcam is the
   exception: it is a logo, in the corner away from the wind.

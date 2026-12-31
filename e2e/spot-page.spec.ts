@@ -487,7 +487,8 @@ test.describe("on the graph", () => {
         await expect(playhead).not.toContainText("Now");
         await expect(playhead).toContainText(/Mon \d{2}:\d{2}/);
       }
-      await graph.scrollIntoViewIfNeeded();
+      // To the middle: at the top, the pinned days would be under the pointer.
+      await graph.evaluate((el) => el.scrollIntoView({ block: "center" }));
       // And the hour never lands in the night, however far the hours go.
       for (let i = 1; i < 16; i++) {
         await along(i / 16);

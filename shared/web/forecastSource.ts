@@ -50,11 +50,18 @@ const POINTERS = new Map(
   MODEL_CATALOG.map((entry) => [entry.manifestUrl, entry.id]),
 );
 
-/** A model's pointer from the map's cache: null when it is not published. */
-const readPointer = (id: string): Promise<unknown | null> =>
+/**
+ * A model's pointer from the map's cache: null when it is not published. The
+ * map asks more of a pointer than a spot's page does (its tiles, say), so one
+ * the map refuses is read again here, by `own`, for the page to judge.
+ */
+const readPointer = (
+  id: string,
+  own: () => Promise<unknown | null>,
+): Promise<unknown | null> =>
   loadAnyManifest(id).catch((reason: unknown) => {
-    if (reason instanceof ManifestUnavailableError && reason.status === 404)
-      return null;
+    if (!(reason instanceof ManifestUnavailableError)) return own();
+    if (reason.status === 404) return null;
     throw reason;
   });
 
@@ -67,12 +74,14 @@ export function siteSource(): ForecastSource {
   return {
     json(path) {
       const model = POINTERS.get(path);
-      return model ? readPointer(model) : files.json(path);
+      return model
+        ? readPointer(model, () => files.json(path))
+        : files.json(path);
     },
     forget(path) {
       const model = POINTERS.get(path);
       if (model) expireManifest(model);
-      else files.forget?.(path);
+      files.forget?.(path);
     },
   };
 }

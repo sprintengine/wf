@@ -57,6 +57,14 @@ describe("the site's forecast source", () => {
     expect(asked).toHaveLength(2);
   });
 
+  it("reads for itself a pointer the map refuses", async () => {
+    // The map holds a pointer to its catalogue's model.
+    const odd = { ...pointer("a/"), model: "other" };
+    published(() => Response.json(odd));
+    await expect(loadAnyManifest("ecmwf")).rejects.toThrow();
+    expect(await siteSource().json("weather/ecmwf.json")).toEqual(odd);
+  });
+
   it("is null for a model not published, and fails for any other answer", async () => {
     let status = 404;
     const asked = published(() => new Response("", { status }));

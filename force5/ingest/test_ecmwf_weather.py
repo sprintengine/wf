@@ -118,7 +118,10 @@ class EcmwfWeatherTests(unittest.TestCase):
         self.assertEqual(step["values"], {"t2m": 10.0, "tp": 3.0, "precip": 3.0, "pop": 100,
                                           "clct": 90, "clcl": 20, "clcm": 0, "clch": 100})
         validate_bundle(self.root / "public", "ecmwf-weather",
-                        max_age_hours=MODELS["ecmwf-weather"]["maxAgeHours"])
+                        max_age_hours=MODELS["ecmwf-weather"]["maxAgeHours"],
+                        # As the run starts: the real clock is past its nine hours
+                        # late in each half of the day.
+                        now=datetime.strptime(run, "%Y%m%d%H").replace(tzinfo=timezone.utc))
 
     def test_the_run_the_bucket_serves_is_not_downloaded_again(self):
         run = self.fresh_cycle()

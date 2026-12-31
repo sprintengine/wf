@@ -98,7 +98,10 @@ export function PrivacyPage() {
           <li>
             {" "}
             Your settings, your starred spots and your location stay on your own
-            device. We never receive them.
+            device. We never receive them
+            {FEATURES.comments &&
+              ", except where a video you send us was filmed"}
+            .
           </li>
           <li>
             Like every website, the companies that deliver the site and its map
@@ -152,11 +155,14 @@ export function PrivacyPage() {
 
       <Section title="Your location">
         <P>
-          The site only asks for your location when you press "Use my location",
-          and your browser asks for your permission first. Your location is used
-          on your device to put the nearest spots first and to show where you
-          are on the map. It is never sent to us. You can take the permission
-          back at any time in your browser's settings.
+          The site only asks for your location when you press "Use my location"
+          {FEATURES.comments && " or add a webcam"}, and your browser asks for
+          your permission first. Your location is used on your device to put the
+          nearest spots first and to show where you are on the map. It is never
+          sent to us
+          {FEATURES.comments && ", except where a video you send was filmed"}.
+          You can take the permission back at any time in your browser's
+          settings.
         </P>
         <P>
           As with any online map, the pieces of the map for the area you are
@@ -400,11 +406,11 @@ function Accounts() {
       {FEATURES.comments && (
         <Section title="Videos you send us">
           <P>
-            We use a video you send of a spot to make the community's webcams.
-            Only the site's team can see it. With it we keep when and where it
-            was filmed, what the file says about the camera, what you tell us
-            about the wind, and the forecast for that hour. We are sent an email
-            with your nickname and a link to the video.
+            We use a video you send to make the community's webcams. Only the
+            site's team can see it. With it we keep when and where it was
+            filmed, which way it looks, what your phone says about the camera,
+            the name you give it, and the forecast for that hour. We are sent an
+            email with your nickname and a link to the video.
           </P>
           <P>
             We keep it until you delete your account, or until you ask us to

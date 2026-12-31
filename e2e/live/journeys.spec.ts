@@ -333,28 +333,31 @@ test("a video of a spot goes up from a phone in parts, and leaves with its sende
   world,
 }) => {
   const page = await as("aoife", true);
-  await page.goto("/spot/kilcrea?video");
-  const dialog = page.getByRole("dialog");
-  const signIn = dialog.getByRole("button", { name: "Sign in to upload" });
-  const input = dialog.getByLabel("Choose a video");
-  await expect(signIn.or(input)).toBeVisible({ timeout: 30000 });
+  await page.goto("/add-webcam?spot=kilcrea");
+  const signIn = page.getByRole("button", { name: "Sign in to add yours" });
+  const choose = page.getByRole("button", { name: "Choose a video" });
+  await expect(signIn.or(choose)).toBeVisible({ timeout: 30000 });
   if (await signIn.isVisible()) await signIn.click();
   // Its index is first, and enough pictures follow it for a second part.
   const film = Buffer.concat([
     movie({ made: "2026-12-01T12:34:56Z", first: true }),
     Buffer.alloc(6 * 1024 ** 2, 7),
   ]);
-  await input.setInputFiles({
+  const asked = page.waitForEvent("filechooser");
+  await choose.click();
+  await (
+    await asked
+  ).setFiles({
     name: "beach.mp4",
     mimeType: "video/mp4",
     buffer: film,
   });
-  await expect(dialog.getByLabel("Filmed", { exact: true })).toHaveValue(
-    "2026-12-01T12:34",
-  );
-  await dialog.getByLabel("Gusts, knots").fill("30");
-  await dialog.getByRole("button", { name: "Send" }).click();
-  await expect(dialog).toContainText("Thanks, we have it");
+  await expect(page.locator("[data-clip]")).toContainText("12:34");
+  await page.getByLabel("Name, optional").fill("The slip");
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Thanks, we have it" }),
+  ).toBeVisible();
 
   const [key] = await world.pictures();
   expect(key).toMatch(/^videos\/.+\.mp4$/);

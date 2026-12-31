@@ -1,6 +1,7 @@
 /** Videos in the site's database (./schema.ts). */
 import type { Db } from "../../market/api/src/db.js";
 import type {
+  FacingSource,
   Felt,
   PlaceSource,
   TimeSource,
@@ -20,6 +21,9 @@ export interface NewVideo {
   lat: number;
   lon: number;
   placeFrom: PlaceSource;
+  facing: number | null;
+  facingFrom: FacingSource | null;
+  name: string | null;
   felt: Felt;
   file: VideoFacts;
   forecast: FilmedHour | null;
@@ -41,6 +45,9 @@ interface VideoRecord {
   lat: number;
   lon: number;
   place_from: PlaceSource;
+  facing: number | null;
+  facing_from: FacingSource | null;
+  name: string | null;
   felt_wind: number | null;
   felt_gust: number | null;
   note: string | null;
@@ -61,6 +68,9 @@ const video = (r: VideoRecord): VideoRow => ({
   lat: r.lat,
   lon: r.lon,
   placeFrom: r.place_from,
+  facing: r.facing,
+  facingFrom: r.facing_from,
+  name: r.name,
   felt: { windKn: r.felt_wind, gustKn: r.felt_gust, note: r.note },
   file: JSON.parse(r.file) as VideoFacts,
   forecast: r.forecast === null ? null : (JSON.parse(r.forecast) as FilmedHour),
@@ -90,11 +100,12 @@ export function sqliteVideosRepo(
       const rows = await sql`
         insert into videos
           (id, spot_id, author_id, file_key, bytes, filmed_at, time_from,
-           lat, lon, place_from, felt_wind, felt_gust, note, file,
+           lat, lon, place_from, facing, facing_from, name, felt_wind, felt_gust, note, file,
            forecast, created_at)
         values
           (${v.id}, ${v.spotId}, ${v.authorId}, ${v.fileKey}, ${v.bytes},
            ${v.filmedAt}, ${v.timeFrom}, ${v.lat}, ${v.lon}, ${v.placeFrom},
+           ${v.facing}, ${v.facingFrom}, ${v.name},
            ${v.felt.windKn}, ${v.felt.gustKn}, ${v.felt.note},
            ${JSON.stringify(v.file)},
            ${v.forecast && JSON.stringify(v.forecast)}, ${now()})

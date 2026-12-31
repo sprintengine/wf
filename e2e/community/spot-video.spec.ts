@@ -5,15 +5,17 @@ import { AOIFE } from "./people";
 import { expect, test } from "./fixtures";
 
 /**
- * A video of a spot, sent from its page (spot/web/video) to the real API: from
- * the webcam's empty place where there is none, and beside one that is there.
+ * A view for a webcam (spot/web/video), sent to the real API: a video chosen
+ * for a spot, and one filmed on the page by a phone with no spot named.
  */
-const dialog = (page: Page) => page.getByRole("dialog");
-const file = {
-  name: "beach.mp4",
-  mimeType: "video/mp4",
-  buffer: Buffer.from(movie({ made: "2026-09-12T12:34:56Z" })),
-};
+test.use({
+  launchOptions: {
+    args: [
+      "--use-fake-device-for-media-stream",
+      "--use-fake-ui-for-media-stream",
+    ],
+  },
+});
 
 /** The spot from above, as a published set has it: the sea, in one colour. */
 async function withPicture(page: Page) {
@@ -49,21 +51,16 @@ async function withPicture(page: Page) {
   );
 }
 
-/** Signs in where the dialog asks, chooses the video and waits for its form. */
-async function choose(page: Page) {
-  const signIn = dialog(page).getByRole("button", {
-    name: "Sign in to upload",
-  });
-  const input = dialog(page).getByLabel("Choose a video");
-  await expect(signIn.or(input)).toBeVisible();
-  if (await signIn.isVisible()) await signIn.click();
-  await input.setInputFiles(file);
-  await expect(dialog(page).getByLabel("Filmed", { exact: true })).toHaveValue(
-    "2026-09-12T13:34",
+const heading = (page: Page, name: string | RegExp) =>
+  page.getByRole("heading", { name });
+const sending = (page: Page) =>
+  page.waitForRequest(
+    (r) => r.method() === "POST" && r.url().endsWith("/api/videos"),
   );
-}
+/** Portrane's rocks: 5 km or less from the spot, and nobody's listed point. */
+const ROCKS = { latitude: 53.492925, longitude: -6.100237, accuracy: 8 };
 
-test("a spot with no webcam asks for a video, and takes one", async ({
+test("a spot with no webcam asks for one, and a video of it says where and which way", async ({
   as,
 }) => {
   const page = await as(AOIFE);
@@ -74,59 +71,112 @@ test("a spot with no webcam asks for a video, and takes one", async ({
     timeout: 30000,
   });
   await page.getByRole("button", { name: "Webcam", exact: true }).click();
-  await expect(page.locator("[data-no-webcam]")).toContainText("webcam here");
-  await page
-    .locator("[data-no-webcam]")
-    .getByRole("button", { name: "Add a webcam" })
-    .click();
-  await expect(dialog(page)).toContainText("Add a webcam at Brandon");
-  await expect(
-    dialog(page).getByRole("link", { name: "Directions" }),
-  ).toHaveAttribute("href", /destination=52\.\d+,-10\.\d+/);
-  await dialog(page).getByRole("button", { name: "Upload" }).click();
+  const empty = page.locator("[data-no-webcam]");
+  await expect(empty).toContainText("webcam here");
+  await empty.getByRole("link", { name: "Add a webcam" }).click();
+  await expect(page).toHaveURL(/\/add-webcam\?spot=brandon$/);
+  await expect(heading(page, "Add a webcam to the community")).toBeVisible();
 
-  await choose(page);
-  await dialog(page).getByLabel("Wind, knots").fill("20");
-  await dialog(page).getByLabel("Gusts, knots").fill("30");
-  const map = dialog(page).getByRole("button", { name: /Where you filmed it/ });
-  await map.click({ position: { x: 60, y: 60 } });
-  const sent = page.waitForRequest(
-    (r) => r.method() === "POST" && r.url().endsWith("/api/videos"),
-  );
-  await dialog(page).getByRole("button", { name: "Send" }).click();
+  // A laptop's camera looks at its owner.
+  const choose = page.getByRole("button", { name: "Choose a video" });
+  await expect(choose).toBeVisible();
+  await expect(page.getByRole("button", { name: "Take video" })).toHaveCount(0);
+  const asked = page.waitForEvent("filechooser");
+  await choose.click();
+  await (
+    await asked
+  ).setFiles({
+    name: "beach.mp4",
+    mimeType: "video/mp4",
+    buffer: Buffer.from(movie({ made: "2026-09-12T12:34:56Z" })),
+  });
+  await expect(page.locator("[data-clip]")).toContainText("13:34");
+  await expect(heading(page, "Did you film it here?")).toBeVisible();
+
+  const way = page.getByRole("slider", { name: "Which way it looks" });
+  await way.focus();
+  await way.press("ArrowRight");
+  await page.getByRole("button", { name: "Zoom out" }).click();
+  const map = page.getByRole("region", { name: /Where you filmed it/ });
+  await expect(map).toHaveAttribute("data-drawn", "", { timeout: 30000 });
+  const box = (await map.boundingBox())!;
+  await page.mouse.move(box.x + 60, box.y + 60);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 90, box.y + 80, { steps: 4 });
+  await page.mouse.up();
+  await expect(heading(page, /^Looking /)).toBeVisible();
+  await page.getByLabel("Name, optional").fill("The pier");
+
+  const sent = sending(page);
+  await page.getByRole("button", { name: "Send" }).click();
   expect((await sent).postDataJSON()).toMatchObject({
     spotId: "brandon",
     filmedAt: "2026-09-12T12:34:56.000Z",
     timeFrom: "file",
     placeFrom: "rider",
-    felt: { windKn: 20, gustKn: 30, note: null },
+    facingFrom: "rider",
+    name: "The pier",
   });
-  await expect(dialog(page)).toContainText("Thanks, we have it");
-  await dialog(page).getByRole("button", { name: "Done" }).click();
-  await expect(dialog(page)).toHaveCount(0);
+  await expect(heading(page, "Thanks, we have it")).toBeVisible();
+  await page.getByRole("link", { name: "Done" }).click();
+  await expect(page).toHaveURL(/\/spot\/brandon$/);
 });
 
-test("a spot with a webcam takes another, and a link opens it", async ({
-  as,
+test("a phone films it on the page, and the place, the time and the way it looks come with it", async ({
+  browser,
+  baseURL,
 }) => {
-  const page = await as(AOIFE);
-  await page.goto("/spot/kilcrea");
-  await page.getByRole("button", { name: /^Add a webcam/ }).click();
-  await expect(dialog(page)).toContainText("Add a webcam to the community");
-  await page.goto("/spot/kilcrea?video");
-  await choose(page);
-  // Typed over, it is the rider's time.
-  await dialog(page)
-    .getByLabel("Filmed", { exact: true })
-    .fill("2026-09-12T10:00");
-  const sent = page.waitForRequest(
-    (r) => r.method() === "POST" && r.url().endsWith("/api/videos"),
-  );
-  await dialog(page).getByRole("button", { name: "Send" }).click();
-  expect((await sent).postDataJSON()).toMatchObject({
-    filmedAt: "2026-09-12T09:00:00.000Z",
-    timeFrom: "rider",
-    placeFrom: "spot",
+  const context = await browser.newContext({
+    baseURL,
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    geolocation: ROCKS,
+    permissions: ["geolocation", "camera"],
   });
-  await expect(dialog(page)).toContainText("Hang tight");
+  await context.addInitScript(
+    (name) => localStorage.setItem("wingfoil:dev-user", name),
+    AOIFE,
+  );
+  const page = await context.newPage();
+  await page.goto("/add-webcam");
+  await expect(page.locator("[data-here]")).toContainText("53.49292, -6.10024");
+  await page.getByRole("button", { name: "Take video" }).tap();
+  const shoot = page.getByRole("button", { name: "Start filming" });
+  await expect(shoot).toBeEnabled();
+  const before = Date.now();
+  await shoot.tap();
+  // Held upright, its back to the east.
+  await page.evaluate(() => {
+    for (let i = 0; i < 3; i++)
+      window.dispatchEvent(
+        new DeviceOrientationEvent("deviceorientationabsolute", {
+          alpha: 270,
+          beta: 90,
+          gamma: 0,
+          absolute: true,
+        }),
+      );
+  });
+  await expect(page.getByRole("timer")).toHaveText("0:02");
+  await page.getByRole("button", { name: "Stop filming" }).tap();
+
+  await expect(heading(page, "Looking east")).toBeVisible();
+  const send = page.getByRole("button", { name: "Send" });
+  const sent = sending(page);
+  await send.tap();
+  const body = (await sent).postDataJSON();
+  expect(body).toMatchObject({
+    timeFrom: "file",
+    placeFrom: "file",
+    lat: ROCKS.latitude,
+    lon: ROCKS.longitude,
+    facingFrom: "compass",
+    name: null,
+    file: { accuracyM: 8, takenFrom: "recorder", camera: expect.any(String) },
+  });
+  expect(body.facing).toBeCloseTo(90, 0);
+  expect(Date.parse(body.filmedAt)).toBeGreaterThanOrEqual(before);
+  await expect(heading(page, "Thanks, we have it")).toBeVisible();
+  await context.close();
 });

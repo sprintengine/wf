@@ -1,4 +1,6 @@
 /** The email a video comes to the site's team in. */
+import { PLACES } from "../../alerts/api/forecast.js";
+import { distanceKm } from "../../mcp/api/forecast.js";
 import {
   linkRow,
   page,
@@ -29,8 +31,20 @@ const TIME_FROM = { file: "from the video", rider: "typed in" };
 const PLACE_FROM = {
   file: "from the video",
   rider: "a pin they placed",
-  spot: "the spot’s own point",
+  spot: "where we put the pin",
 };
+const FACING_FROM = {
+  file: "from the video",
+  compass: "the phone’s compass",
+  rider: "turned by them",
+  sea: "our guess, out to sea",
+};
+
+/** How far a video was filmed from the point of the spot it is kept under. */
+export function kmFromSpot(spotId: string, at: { lat: number; lon: number }) {
+  const spot = PLACES.get(spotId);
+  return spot ? distanceKm(spot, at) : Infinity;
+}
 
 export function videoLetter(
   site: string,
@@ -52,15 +66,22 @@ export function videoLetter(
     award: string;
   },
 ): Letter {
+  const km = kmFromSpot(video.spotId, video);
   const rows: [string, string][] = [
     ["From", from],
     ["Filmed", `${when.format(video.filmedAt)} (${TIME_FROM[video.timeFrom]})`],
-    ["Spot", spot],
+    ["Spot", km < 2 ? spot : `${spot}, ${Math.round(km)} km away`],
     [
       "Where",
       `${video.lat.toFixed(5)}, ${video.lon.toFixed(5)} (${PLACE_FROM[video.placeFrom]})`,
     ],
   ];
+  if (video.facing !== null)
+    rows.push([
+      "Looking",
+      `${Math.round(video.facing)}°${video.facingFrom ? ` (${FACING_FROM[video.facingFrom]})` : ""}`,
+    ]);
+  if (video.name) rows.push(["Name", video.name]);
   const { windKn, gustKn, note } = video.felt;
   const wind = [
     windKn === null ? null : `${windKn} kn`,

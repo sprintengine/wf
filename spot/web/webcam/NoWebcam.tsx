@@ -4,10 +4,11 @@ import type { ReactNode } from "react";
 import { Button, Force5 } from "../../../ui";
 
 export function NoWebcam({
-  onHelp,
+  href,
   children,
 }: {
-  onHelp: () => void;
+  /** The page that adds one. */
+  href: string;
   /** The control over the corner. */
   children: ReactNode;
 }) {
@@ -22,7 +23,7 @@ export function NoWebcam({
       <p className="m-0 max-w-form text-body text-ink-2">
         Film it and add one for the community.
       </p>
-      <Button className="mt-2" onClick={onHelp}>
+      <Button className="mt-2" href={href}>
         <Video size={18} strokeWidth={1.75} aria-hidden="true" />
         Add a webcam
       </Button>

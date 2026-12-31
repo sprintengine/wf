@@ -506,7 +506,7 @@ export function SpotReport({
   waveModel = null,
   point = null,
   onRider,
-  onHelp,
+  addWebcam,
   actions,
   alerts,
   notices,
@@ -551,7 +551,7 @@ export function SpotReport({
    * Asks for a video of a spot with no webcam yet, from the webcam's place
    * beside the satellite picture. Without it that place is not offered.
    */
-  onHelp?: () => void;
+  addWebcam?: string;
   /** Beside the name, given the day the page is on: null while it is on now. */
   actions?: (day: string | null) => React.ReactNode;
   /**
@@ -987,7 +987,7 @@ export function SpotReport({
           tideAt,
         )
       : null;
-  const wanted = !webcam && onHelp !== undefined;
+  const wanted = !webcam && addWebcam !== undefined;
   const pictureSwitch = (webcamConditions || wanted) && picture && (
     <Segmented
       aria-label="Picture"
@@ -1188,7 +1188,7 @@ export function SpotReport({
                 </WebcamCard>
               )}
               {picture && wanted && cornerView === "webcam" && (
-                <NoWebcam onHelp={onHelp}>
+                <NoWebcam href={addWebcam}>
                   <div className={s.corner()}>{pictureSwitch}</div>
                 </NoWebcam>
               )}

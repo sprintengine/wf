@@ -29,6 +29,7 @@ import { blockSuspended } from "../../site/api/router.js";
 import { ensureUser, type People } from "../../site/api/users.js";
 import {
   FELT_MAX_KN,
+  NAME_MAX,
   NOTE_MAX,
   VIDEO_BYTES_MAX,
   VIDEO_TYPES,
@@ -37,7 +38,7 @@ import {
 import { createVideoFilesRouter, type VideoFiles } from "./files.js";
 import { filmedHour, type FilmedHour } from "./forecast.js";
 import { VIDEO_VERDICTS } from "../../points/shared/types.js";
-import { awardPage, videoLetter } from "./letter.js";
+import { awardPage, kmFromSpot, videoLetter } from "./letter.js";
 import type { NewVideo, VideoRow, VideosRepo } from "./repo.js";
 
 export type VideoAction = "upload" | "video";
@@ -58,6 +59,9 @@ export const VIDEO_RATES: Record<VideoAction, readonly Rate[]> = {
   upload: [{ max: 60, perMs: DAY }],
   video: [{ max: 40, perMs: DAY }],
 };
+
+/** Further than this from its spot, a video is under another sky. */
+const FORECAST_KM = 25;
 
 /** How far ahead of ours a phone's clock may run. */
 const CLOCK_MS = 10 * 60_000;
@@ -93,6 +97,9 @@ const factsSchema = z.object({
   fps: number,
   captureFps: number,
   focal35mm: number,
+  // Left out by a page from before it filmed.
+  camera: z.string().max(200).nullable().default(null),
+  zoom: number.default(null),
 });
 const knots = z
   .number()
@@ -118,6 +125,18 @@ const videoSchema = z.object({
   lat,
   lon,
   placeFrom: z.enum(["file", "rider", "spot"]),
+  facing: z.number().min(0).max(360).nullable().default(null),
+  facingFrom: z
+    .enum(["file", "compass", "rider", "sea"])
+    .nullable()
+    .default(null),
+  name: z
+    .string()
+    .trim()
+    .max(NAME_MAX, `Keep the name to ${NAME_MAX} characters or fewer`)
+    .transform((name) => name || null)
+    .nullable()
+    .default(null),
   felt: feltSchema,
   file: factsSchema,
 });
@@ -152,10 +171,11 @@ export function createVideosRouter({
 
   /** The hour's forecast, or null: a video is worth having without it. */
   const forecastOf = async (
-    spotId: string,
+    { spotId, lat, lon }: { spotId: string; lat: number; lon: number },
     filmedAt: Date,
   ): Promise<FilmedHour | null> => {
-    if (!forecast) return null;
+    if (!forecast || kmFromSpot(spotId, { lat, lon }) > FORECAST_KM)
+      return null;
     try {
       return await filmedHour(forecast, spotId, filmedAt, now());
     } catch (err) {
@@ -214,7 +234,7 @@ export function createVideosRouter({
       fileKey: upload.key,
       bytes: upload.bytes,
       filmedAt,
-      forecast: await forecastOf(input.spotId, filmedAt),
+      forecast: await forecastOf(input, filmedAt),
     };
     if (await repo.add(video)) await tell(video, displayName);
     return c.body(null, 204);

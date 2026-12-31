@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PART_BYTES } from "../../../videos/shared/types";
+import { looking } from "./compass";
 import { NO_FACTS, momentIn, placeIn, readVideo } from "./fileFacts";
+import { seaward, WAYS } from "./seaward";
 import { refusal, videoType, videoUpload } from "./send";
 import { movie } from "./testing";
 import { fieldOf, timeOf } from "./time";
@@ -71,6 +73,27 @@ describe("what a video says of itself", () => {
       minutes: -300,
     });
     expect(momentIn("1904-01-01T00:00:00Z")).toBeNull();
+  });
+});
+
+describe("which way it looks", () => {
+  it("is where the phone's back points, however the phone is held", () => {
+    // Upright, on its side, and tipped a little down.
+    expect(looking(0, 90, 0)).toBeCloseTo(0);
+    expect(looking(270, 90, 0)).toBeCloseTo(90);
+    expect(looking(0, 0, -90)).toBeCloseTo(90);
+    expect(looking(180, 70, 0)).toBeCloseTo(180);
+    // Flat on a table, it looks at the table.
+    expect(looking(40, 0, 0)).toBeNull();
+  });
+
+  it("starts out to sea, by the water round it", () => {
+    const water = (wet: (degrees: number) => boolean) =>
+      Array.from({ length: WAYS }, (_, i) => (wet((i * 360) / WAYS) ? 9 : 0));
+    expect(seaward(water((to) => to >= 50 && to <= 130))).toBeCloseTo(90);
+    expect(seaward(water((to) => to >= 320 || to <= 40))! % 360).toBeCloseTo(0);
+    expect(seaward(water(() => false))).toBeNull();
+    expect(seaward(water(() => true))).toBeNull();
   });
 });
 

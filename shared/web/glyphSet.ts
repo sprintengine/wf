@@ -530,6 +530,13 @@ export const beacon: GlyphDef = [
   { d: "M9.6 9h4.8L16 20H8ZM10 9V5.5h4V9M8.9 14.2h6.2" },
   { d: "M17.4 5.6 20.6 4M17.4 8.4l3.2 1.4M6.6 5.6 3.4 4M6.6 8.4 3.4 9.8" },
 ];
+/** A view of the water, filmed: a camera. */
+export const webcam: GlyphDef = [
+  {
+    d: "M4.5 7h9A1.5 1.5 0 0 1 15 8.5v7a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 3 15.5v-7A1.5 1.5 0 0 1 4.5 7Z",
+  },
+  { d: "M15 11l6-3v8l-6-3" },
+];
 /** A session: its track out from the shore, and back. */
 export const track: GlyphDef = [
   { d: "M7.2 17.6c5 0 11.8.6 11.8-3.4S5.5 11 5.5 7.4 11 4.6 16.6 5" },

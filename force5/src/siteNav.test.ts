@@ -163,6 +163,7 @@ describe("SITE_SECTIONS", () => {
         href: "/contributions",
         label: "Your contributions",
       },
+      { id: "add-webcam", href: "/add-webcam", label: "Add a webcam" },
       { id: "ai", href: "/ai", label: "Use with AI" },
     ]);
   });
@@ -451,6 +452,7 @@ describe("APP_ROUTES", () => {
       "/dashboard",
       "/leaderboards",
       "/contributions",
+      "/add-webcam",
       "/ai",
       "/riders",
       "/spot",

@@ -29,4 +29,15 @@ create index videos_author on videos (author_id);
 create index videos_spot on videos (spot_id, filmed_at);
 `,
   },
+  {
+    name: "videos/0002",
+    sql: `
+-- Which way the camera looked, in degrees from north, and what the rider calls
+-- the view. spot_id is the nearest spot, for a video from anywhere on the coast.
+alter table videos add column facing real;
+alter table videos add column facing_from text
+  check (facing_from in ('file', 'compass', 'rider', 'sea'));
+alter table videos add column name text;
+`,
+  },
 ];

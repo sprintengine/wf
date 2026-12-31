@@ -158,7 +158,9 @@ test("the menu is a drawer from the right, over the dimmed map, with groups name
   await expect(
     drawer(page).getByRole("button", { name: "Close menu" }),
   ).toBeVisible();
-  await expect(drawer(page)).toContainText("wingfoil.ie");
+  await expect(
+    drawer(page).getByRole("img", { name: "wingfoil.ie" }),
+  ).toBeVisible();
   // The site's navigation and sections, and nothing else: no Layers, which
   // is the chart's own button. Each row has its glyph in the margin.
   const rows = panel(page).getByRole("link");

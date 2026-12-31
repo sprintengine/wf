@@ -5,6 +5,7 @@
  */
 import { useMemo, useRef } from "react";
 import { request, sendBytes, type ApiSettings } from "../../shared/web/http";
+import { staleMentions } from "../../shared/web/mentionList";
 import { resizeImage } from "../../shared/web/images";
 import { useMarketAuth } from "./auth";
 import type {
@@ -45,6 +46,13 @@ export class MarketApi {
     return request<T>(this.settings, method, path, body);
   }
 
+  /** The same, for what changes what a comment's @ list offers. */
+  private async change<T>(method: string, path: string, body?: unknown) {
+    const answer = await this.request<T>(method, path, body);
+    staleMentions();
+    return answer;
+  }
+
   listListings(query: Partial<ListingQuery>) {
     const params = listingQueryToParams(query).toString();
     return this.request<Page<Listing>>(
@@ -56,19 +64,19 @@ export class MarketApi {
     return this.request<Listing>("GET", `/listings/${id}`);
   }
   createListing(input: ListingInput) {
-    return this.request<Listing>("POST", "/listings", input);
+    return this.change<Listing>("POST", "/listings", input);
   }
   updateListing(id: string, input: ListingInput) {
-    return this.request<Listing>("PUT", `/listings/${id}`, input);
+    return this.change<Listing>("PUT", `/listings/${id}`, input);
   }
   setStatus(id: string, status: ListingStatus) {
-    return this.request<Listing>("POST", `/listings/${id}/status`, { status });
+    return this.change<Listing>("POST", `/listings/${id}/status`, { status });
   }
   getContact(id: string) {
     return this.request<SellerContact>("GET", `/listings/${id}/contact`);
   }
   setSaved(id: string, saved: boolean) {
-    return this.request<{ id: string; saved: boolean }>(
+    return this.change<{ id: string; saved: boolean }>(
       "PUT",
       `/listings/${id}/saved`,
       { saved },

@@ -6,7 +6,7 @@
  * delete their own and report another's. The site's team can delete any, and
  * sees what has been reported here and elsewhere.
  */
-import { Flag, Trash2 } from "lucide-react";
+import { AtSign, Flag, Trash2 } from "lucide-react";
 import {
   useCallback,
   useEffect,
@@ -15,11 +15,12 @@ import {
   useState,
   type FormEvent,
 } from "react";
-import {
-  COMMENT_MAX,
-  type CommentsOn,
-  type CommentsPage,
-  type Comment,
+import type {
+  Comment,
+  CommentsOn,
+  CommentsPage,
+  Mentionable,
+  MentionList,
 } from "../shared/types";
 import { isMadeUpName, type User } from "../../site/shared/types";
 import type { SiteAuth } from "../../shared/web/auth";
@@ -32,9 +33,13 @@ import {
   Heading,
   Skeleton,
   Tag,
-  TextArea,
 } from "../../ui";
 import { tv } from "../../ui/tv";
+import { sessionsApi } from "../../shared/web/sessionsApi";
+import { staleMentions } from "../../shared/web/mentionList";
+import { CommentWords } from "./CommentWords";
+import { MentionBox, type MentionBoxHandle } from "./MentionBox";
+import { EMPTY, written, type Draft } from "./draft";
 import { NameDialog } from "./NameDialog";
 import { commentWhen } from "./when";
 
@@ -43,7 +48,7 @@ const styles = tv({
     base: "grid max-w-form scroll-mt-32 gap-5 font-body",
     count: "font-normal text-ink-muted tabular-nums",
     form: "grid gap-2",
-    bar: "flex justify-end",
+    bar: "flex items-center justify-between",
     gate: "flex flex-wrap items-center gap-3",
     list: "m-0 grid list-none gap-6 p-0",
     comment: "flex items-start gap-3",
@@ -188,6 +193,23 @@ export default function Comments({
     );
   };
 
+  /** Whoever else has written here, each by the latest of theirs. */
+  const authors = useMemo(() => {
+    const others = new Map<string, Mentionable>();
+    for (const { id, author, mine } of page?.comments ?? [])
+      if (!mine && !others.has(author.displayName))
+        others.set(author.displayName, {
+          kind: "authors",
+          id,
+          name: author.displayName,
+        });
+    return [...others.values()];
+  }, [page]);
+  const fetchList = useCallback(
+    () => request<MentionList>(api, "GET", "/mentions"),
+    [api],
+  );
+
   const elsewhere = page?.reported ?? [];
 
   return (
@@ -213,7 +235,13 @@ export default function Comments({
       )}
       {note && <p className={s.quiet()}>{note}</p>}
       {signedIn ? (
-        <Composer auth={auth!} onPost={post} onRenamed={load} />
+        <Composer
+          auth={auth!}
+          authors={authors}
+          fetchList={fetchList}
+          onPost={post}
+          onRenamed={load}
+        />
       ) : (
         <SignIn auth={auth} asked={asked} onSignIn={onSignIn} />
       )}
@@ -304,35 +332,53 @@ const keepAskedForName = () => {
   }
 };
 
-/** The box to write in. A nickname is asked for once there is something to put it beside. */
+/**
+ * The box to write in. A nickname is asked for once there is something to put
+ * it beside, and so is publishing an activity that only its rider can see.
+ */
 function Composer({
   auth,
+  authors,
+  fetchList,
   onPost,
   onRenamed,
 }: {
   auth: SiteAuth;
+  authors: readonly Mentionable[];
+  fetchList: () => Promise<MentionList>;
   onPost: (body: string) => Promise<void>;
   onRenamed: () => void;
 }) {
   const s = styles();
-  const [text, setText] = useState("");
+  const box = useRef<MentionBoxHandle>(null);
+  const [draft, setDraft] = useState<Draft>(EMPTY);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [naming, setNaming] = useState(false);
+  const [publishing, setPublishing] = useState(false);
+  const hidden = [
+    ...new Map(
+      draft.picked
+        .filter(({ item }) => item.hidden)
+        .map(({ item }) => [item.id, item]),
+    ).values(),
+  ];
 
   const send = () => {
     setBusy(true);
     setError(null);
-    return onPost(text)
+    return onPost(written(draft).trim())
       .then(
-        () => setText(""),
-        (reason: unknown) => setError(said(reason)),
+        () => setDraft(EMPTY),
+        (reason: unknown) => {
+          // What was picked may have gone since the list was kept.
+          if (draft.picked.length) staleMentions();
+          setError(said(reason));
+        },
       )
       .finally(() => setBusy(false));
   };
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
-    if (!text.trim() || busy) return;
+  const nameThenSend = async () => {
     if (!askedForName()) {
       setBusy(true);
       const nameless = await request<User>(
@@ -352,39 +398,108 @@ function Composer({
     }
     void send();
   };
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (!draft.text.trim() || busy) return;
+    setError(null);
+    if (hidden.length) setPublishing(true);
+    else void nameThenSend();
+  };
+  const publish = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const api = sessionsApi(auth.getToken);
+      for (const { id } of hidden) await api.change(id, { published: true });
+    } catch (reason) {
+      setBusy(false);
+      setError(said(reason));
+      return;
+    }
+    setPublishing(false);
+    setDraft((was) => ({
+      ...was,
+      picked: was.picked.map((p) => ({
+        ...p,
+        item: { ...p.item, hidden: false },
+      })),
+    }));
+    await nameThenSend();
+  };
 
+  const problem = error && (
+    <p className={s.error()} role="alert">
+      {error}
+    </p>
+  );
   return (
     <>
-      <form
-        className={s.form()}
-        aria-label="Comment"
-        onSubmit={(event) => void submit(event)}
-      >
-        <TextArea
-          grow
-          rows={2}
-          maxLength={COMMENT_MAX}
-          placeholder="Add a comment…"
-          aria-label="Your comment"
-          value={text}
-          readOnly={busy}
-          onChange={(event) => setText(event.target.value)}
+      <form className={s.form()} aria-label="Comment" onSubmit={submit}>
+        <MentionBox
+          ref={box}
+          draft={draft}
+          onChange={setDraft}
+          busy={busy}
+          userId={auth.userId ?? ""}
+          authors={authors}
+          fetchList={fetchList}
         />
-        {error && (
-          <p className={s.error()} role="alert">
-            {error}
-          </p>
-        )}
+        {!publishing && problem}
         <div className={s.bar()}>
+          <Button
+            variant="quiet"
+            icon
+            className="-ml-3"
+            aria-label="Mention something"
+            title="Mention"
+            disabled={busy}
+            onClick={() => box.current?.start()}
+          >
+            <AtSign size={18} strokeWidth={1.75} aria-hidden="true" />
+          </Button>
           <Button
             type="submit"
             variant="primary"
-            disabled={busy || !text.trim()}
+            disabled={busy || !draft.text.trim()}
           >
             {busy ? "Posting…" : "Post comment"}
           </Button>
         </div>
       </form>
+      <Dialog
+        open={publishing}
+        title={
+          hidden.length > 1
+            ? "Publish these activities?"
+            : "Publish this activity?"
+        }
+        busy={busy}
+        onClose={() => {
+          setPublishing(false);
+          setError(null);
+        }}
+        actions={
+          <>
+            <Button disabled={busy} onClick={() => setPublishing(false)}>
+              Cancel
+            </Button>
+            <Button
+              variant="primary"
+              disabled={busy}
+              onClick={() => void publish()}
+            >
+              {busy ? "Posting…" : "Publish and post"}
+            </Button>
+          </>
+        }
+      >
+        <p className="m-0">
+          Only you can see {hidden.map(({ name }) => name).join(" and ")}.
+          Publishing puts {hidden.length > 1 ? "them" : "it"} on your profile
+          and the leaderboards.
+        </p>
+        {problem}
+      </Dialog>
       <NameDialog
         open={naming}
         auth={auth}
@@ -429,7 +544,9 @@ function OneComment({
             {commentWhen(Date.parse(comment.createdAt), now)}
           </time>
         </div>
-        <p className={s.body()}>{comment.body}</p>
+        <p className={s.body()}>
+          <CommentWords body={comment.body} mentions={comment.mentions} />
+        </p>
         {reports ? (
           <div className={s.team()}>
             <span>

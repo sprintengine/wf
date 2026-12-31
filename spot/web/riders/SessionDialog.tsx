@@ -9,7 +9,7 @@ import type {
   SessionChange,
   SharedLine,
 } from "../../../sessions/shared/types";
-import { sessionDay, timeLeft } from "../../../sessions/shared/words";
+import { sessionName, timeLeft } from "../../../sessions/shared/words";
 import { useAccount } from "../../../shared/web/account";
 import { FEATURES } from "../../../shared/web/features";
 import { said } from "../../../shared/web/http";
@@ -80,7 +80,7 @@ export function SessionDialog({
       <Dialog
         open
         size="wide"
-        title={`${session.spotName ?? "Activity"}, ${sessionDay(session.day)}`}
+        title={sessionName(session)}
         busy={busy}
         onClose={onClose}
         actions={

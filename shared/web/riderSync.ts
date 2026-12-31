@@ -26,6 +26,7 @@ import {
 } from "../../force5/src/stars";
 import type { RiderProfile, RiderProfileInput } from "../../site/shared/rider";
 import { request, type ApiSettings } from "./http";
+import { dropMentions } from "./mentionList";
 
 /**
  * Said on window whenever the stored preferences change outside a page's own
@@ -72,7 +73,10 @@ export function signedInHint(): boolean {
 export function setSignedInHint(on: boolean): void {
   try {
     if (on) globalThis.localStorage?.setItem(SIGNED_IN_KEY, "1");
-    else globalThis.localStorage?.removeItem(SIGNED_IN_KEY);
+    else {
+      globalThis.localStorage?.removeItem(SIGNED_IN_KEY);
+      dropMentions();
+    }
   } catch {
     // Storage blocked: the map simply does not sync.
   }

@@ -278,6 +278,13 @@ describe("each swell on its own", () => {
   });
 });
 
+it("does not call a five-star sea small for the star that the wind could not add", () => {
+  const r = waveStars(
+    hour({ height: 2, period: 14, windFrom: 90, windKn: 10 }),
+  );
+  expect(r).toMatchObject({ stars: 5, reasons: ["clean"] });
+});
+
 it("has no rating with no period", () => {
   expect(waveStars(hour({ period: null }))).toBeNull();
 });

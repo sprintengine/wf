@@ -171,7 +171,8 @@ function seaStars(sea: Sea, hour: WaveHour): WaveRating | null {
   // The face it stands up to on the beach, at its low end.
   const most = sizeMost(faceFeet(faceHeight(sea.height, sea.period, off)));
   if (most === 0) reasons.push("too-small");
-  else if (Math.max(potential, stars) > most) reasons.push("small");
+  else if (Math.min(5, Math.max(potential, stars)) > most)
+    reasons.push("small");
   return {
     stars: Math.max(0, Math.min(5, most, stars)),
     potential: Math.max(0, Math.min(most, potential)),

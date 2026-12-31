@@ -389,22 +389,21 @@ and Settings are the last of its rows. A section switched off in the build is no
 
 ## The icon
 
-The site's icon is a photograph: a carbon wing's tip, its weave lit magenta,
-sweeping down to the leading edge at the lower right, on a dark ground. A
-browser tab shows it round (`favicon.ico`, `icon-192.png`, `icon-512.png`,
-clear outside the circle). A home screen gets it square
+Each site's icon is one letter of its wordmark with the wave and its whitewater
+inside it, and the magenta dot, on a dark ground: wingfoil.ie's is its first
+w, in `public/`; wingfoiler's is its last r with the magenta tip, in
+`public/uk/`. In the icon the wave is the brighter part of the letter. The
+drawings are in `scripts/site-icons/`, and `scripts/site-icons.ts` cuts the
+files from them. A browser tab shows the icon with rounded corners
+(`favicon.ico`, `icon-192.png`, `icon-512.png`). A home screen gets it square
 (`apple-touch-icon.png`, and `icon-maskable-512.png` in
-`manifest.webmanifest`), and the phone rounds or circles it itself, so the tip
-stands inside the middle 80 %, which every phone's mask keeps. Opened from
-there, the site has a window of its own, without the browser's bars. The ground
-was widened at the right and foot to bring the tip in from the corner. The page
-never shows the icon: the top bar's mark is the wordmark. The native app's
-icons are still cut from `public/favicon.svg` (mobile/scripts/brand-icons.mjs).
-
-The UK site's icon is its wordmark's r with the full stop, on the same dark
-ground: the files of the same names in `public/uk/`, cut by
-`scripts/uk-icons.ts`. The picture a shared link shows is the site's wordmark
-on that ground (`scripts/share-pictures.ts`).
+`manifest.webmanifest`), and the phone rounds or circles it itself, so there
+the letter stands inside the middle 80 %, which every phone's mask keeps.
+Opened from there, the site has a window of its own, without the browser's
+bars. The page never shows the icon: the top bar's mark is the wordmark. The
+native app's icons are still cut from `public/favicon.svg`
+(mobile/scripts/brand-icons.mjs). The picture a shared link shows is the site's
+wordmark on the same ground (`scripts/share-pictures.ts`).
 
 ## Do
 

@@ -32,9 +32,11 @@ import { devIdentity } from "../../site/api/identity";
 import { memoryUsersRepo } from "../../site/api/repo-memory";
 
 /** Issues keys the way the real drivers do: under the prefix it was asked for. */
-function fakeStorage(): Storage {
+function fakeStorage(): Storage & { deleted: string[] } {
   let n = 0;
+  const deleted: string[] = [];
   return {
+    deleted,
     keyFor: (userId, _contentType, prefix = "market") =>
       `${prefix}/${userId}/${String(++n).padStart(16, "a")}.jpg`,
     publicUrl: (key) => `https://cdn.test/${key}`,
@@ -47,7 +49,9 @@ function fakeStorage(): Storage {
         publicUrl: `https://cdn.test/${key}`,
       };
     },
-    async delete() {},
+    async delete(key) {
+      deleted.push(key);
+    },
   };
 }
 
@@ -1225,6 +1229,36 @@ describe("community API: photos", () => {
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
+  });
+
+  it("deletes the files of a message its author deletes, and not of one the team removes", async () => {
+    const storage = fakeStorage();
+    const { call, startThread, reply, makeStaff } = harness(storage);
+    const thread = await startThread("aoife");
+    const [mine, theirs] = [
+      await presign(call, "brian"),
+      await presign(call, "brian"),
+    ];
+    const own = await reply(thread.id, "Mine", "brian", {
+      photoKeys: [mine.key],
+    });
+    const spam = await reply(thread.id, "Spam", "brian", {
+      photoKeys: [theirs.key],
+    });
+    const gone = await call(
+      "DELETE",
+      `/messages/${own.id}`,
+      undefined,
+      "brian",
+    );
+    expect(gone.body.photos).toEqual([]);
+    expect(storage.deleted).toEqual([mine.key]);
+
+    await makeStaff("sam");
+    const r = await call("DELETE", `/messages/${spam.id}`, undefined, "sam");
+    expect(r.status).toBe(200);
+    expect(r.body.photos).toHaveLength(1);
+    expect(storage.deleted).toEqual([mine.key]);
   });
 
   it("rejects keys that were not issued to the caller", async () => {

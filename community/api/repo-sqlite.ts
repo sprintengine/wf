@@ -1028,6 +1028,13 @@ export function sqliteRepo(sql: Db, now: () => Date = () => new Date()): Repo {
       return (await hydrateMessages(rows, removedBy))[0] ?? null;
     },
 
+    async dropPhotos(messageId) {
+      const rows = await sql<{ storage_key: string }[]>`
+        delete from community_message_photos where message_id = ${messageId}
+        returning storage_key`;
+      return rows.map((r) => r.storage_key);
+    },
+
     async setReaction(messageId, userId, emoji, on) {
       const at = now();
       const found = await sql.begin(async (tx) => {

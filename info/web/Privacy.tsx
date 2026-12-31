@@ -391,7 +391,9 @@ function Accounts() {
         <Section title="Comments on a spot">
           <P>
             A comment on a spot's page is public, under your nickname. You can
-            delete your own at any time.
+            delete your own at any time, and it is then gone from the site for
+            everyone. We keep its words, out of sight, in case someone reported
+            it, until you delete your account.
           </P>
         </Section>
       )}

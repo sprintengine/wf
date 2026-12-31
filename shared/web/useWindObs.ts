@@ -8,11 +8,7 @@
 import { useEffect, useState } from "react";
 import { REVALIDATE_MS } from "../../force5/src/revalidate";
 import { forecastUrl } from "../../force5/src/urls";
-import {
-  WIND_OBS_URL,
-  readWindObs,
-  type WindObs,
-} from "../../force5/src/windObs";
+import { WIND_OBS_URL, readWindObs, type WindObs } from "../../force5/src/windObs";
 
 export async function loadWindObs(
   signal?: AbortSignal,

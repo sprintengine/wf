@@ -1347,6 +1347,21 @@ function contract(name: string, backend: () => Backend) {
         expect(await repo.editMessage(newId(), "Nothing", [])).toBeNull();
       });
 
+      it("drops one message's photos and answers their keys", async () => {
+        const photos = [photo(0), photo(1)];
+        const kept = photo(0);
+        const t = await start(aoife, "Two photos", { photos });
+        const other = await reply(cian, t.id, "One more", { photos: [kept] });
+        const [first] = (await repo.listMessages(t.id, { after: -1 }, null))!
+          .items;
+        expect((await repo.dropPhotos(first.id)).sort()).toEqual(
+          photos.map((p) => p.storageKey).sort(),
+        );
+        expect(await repo.dropPhotos(first.id)).toEqual([]);
+        expect((await repo.getMessage(first.id, null))!.photos).toEqual([]);
+        expect((await repo.getMessage(other.id, null))!.photos).toHaveLength(1);
+      });
+
       it("keeps a removed message in the stream, empty to everyone but staff", async () => {
         const t = await start(aoife, "Removing");
         const gone = await reply(

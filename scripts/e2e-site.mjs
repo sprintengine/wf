@@ -17,6 +17,9 @@
  * is set, so the e2e build never opens `public/weather` at all. The specs read
  * their expectations from the same staged manifests (see e2e/sample.ts).
  *
+ * With E2E_LIVE set the samples are of today rather than of September 2026: the
+ * live suite (docs/LIVE_TESTS.md) runs on the real clock.
+ *
  * The generated directories under `public/` are deliberately not copied: weather
  * and marine are both git-ignored ingest output, and a suite that silently
  * depended on whichever of them a machine happened to have would not be a test.
@@ -63,7 +66,7 @@ function main() {
     [
       join(ROOT, "scripts", "sample-weather.mjs"),
       "--all",
-      "--site",
+      ...(process.env.E2E_LIVE ? ["--profile", "live"] : ["--site"]),
       "--out",
       E2E_WEATHER,
     ],

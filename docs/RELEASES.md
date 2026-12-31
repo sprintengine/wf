@@ -359,10 +359,14 @@ in its own plain email:
 2. In the Clerk dashboard, *Webhooks*, add an endpoint at
    `https://api.wingfoil.ie/api/hooks/clerk` for `user.created` and
    `email.created`, and save its signing secret as the repository secret
-   `CLERK_WEBHOOK_SIGNING_SECRET`. A promote carries it, and the welcome is on.
-3. Once a welcome has arrived, switch off *Delivered by Clerk* on Clerk's
-   *Verification code* template, and the site sends the codes too. Switching it
-   on again hands them back at once, with no release.
+   `CLERK_WEBHOOK_SIGNING_SECRET`. A promote carries it, and the emails are on
+   trial: whoever `SITE_STAFF` names gets both when they sign in with a code,
+   beside Clerk's own, and nobody else gets either.
+3. Set the variable `FEATURE_MAIL` to `1` and promote again: everyone who joins
+   gets the welcome.
+4. Switch off *Delivered by Clerk* on Clerk's *Verification code* template, and
+   the site sends the codes too, to everyone. Switching it on again hands them
+   back at once, with no release.
 
 `CLOUDFLARE_API_TOKEN` has to be allowed to edit Workers Scripts, Workers R2
 Storage and the zone's Workers Routes, beside Pages: Cloudflare's *Edit

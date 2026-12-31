@@ -33,11 +33,15 @@ const mail = (data: object) => ({
   },
 });
 
-async function hook(event: object, { key = KEY, fail = false } = {}) {
+async function hook(
+  event: object,
+  { key = KEY, fail = false, trialFor = null as string[] | null } = {},
+) {
   const sent: { to: string; letter: Letter }[] = [];
   const app = createClerkMailRouter({
     signingSecret: `whsec_${Buffer.from(KEY).toString("base64")}`,
     siteUrl: SITE,
+    trialFor,
     send: async (to, letter) => {
       if (fail) throw new Error("no post today");
       sent.push({ to, letter });
@@ -83,6 +87,25 @@ describe("what Clerk tells the site", () => {
     const { status, sent } = await hook(mail({ delivered_by_clerk: true }));
     expect(status).toBe(200);
     expect(sent).toEqual([]);
+  });
+
+  it("is only for the team while on trial, but never keeps a code back", async () => {
+    const trialFor = ["user_staff"];
+    const byClerk = { delivered_by_clerk: true };
+    const team = await hook(mail({ ...byClerk, user_id: "user_staff" }), {
+      trialFor,
+    });
+    expect(team.sent.map(({ letter }) => letter.subject)).toEqual([
+      "123456 is your wingfoil.ie code",
+      "Welcome to wingfoil.ie",
+    ]);
+    for (const event of [
+      joined,
+      mail(byClerk),
+      mail({ ...byClerk, user_id: "user_1" }),
+    ])
+      expect((await hook(event, { trialFor })).sent).toEqual([]);
+    expect((await hook(mail({}), { trialFor })).sent).toHaveLength(1);
   });
 
   it("passes on any other email as Clerk wrote it", async () => {

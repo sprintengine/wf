@@ -88,12 +88,14 @@ export interface Config {
    * The site's own emails (site/api/clerkMail.ts): what Clerk signs its calls
    * with (CLERK_WEBHOOK_SIGNING_SECRET), the website they link to (SITE_URL)
    * and where a reply goes (CONTACT_EMAIL). Null without the secret: Clerk
-   * then sends the codes itself, and nobody gets a welcome.
+   * then sends the codes itself, and nobody gets a welcome. On trial, for the
+   * team alone, until FEATURE_MAIL is on.
    */
   mail: {
     signingSecret: string;
     siteUrl: string;
     replyTo: string | null;
+    trialFor: string[] | null;
   } | null;
   /** The first part of the marketplace's picture keys. */
   photoPrefix: string;
@@ -229,7 +231,12 @@ export function loadConfig(
     },
     mail:
       signingSecret && siteUrl
-        ? { signingSecret, siteUrl, replyTo: env.CONTACT_EMAIL?.trim() || null }
+        ? {
+            signingSecret,
+            siteUrl,
+            replyTo: env.CONTACT_EMAIL?.trim() || null,
+            trialFor: env.FEATURE_MAIL === "1" ? null : list(env.SITE_STAFF),
+          }
         : null,
     photoPrefix: "market",
     // Made from the one secret there already is, so there is not a second to keep.

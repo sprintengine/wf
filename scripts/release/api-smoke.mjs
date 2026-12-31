@@ -221,6 +221,7 @@ try {
       ...PRODUCTION,
       ...ON,
       CLERK_SECRET_KEY: "sk_test_nobody",
+      FEATURE_MAIL: "1",
       CLERK_WEBHOOK_SIGNING_SECRET: `whsec_${Buffer.from("smoke").toString("base64")}`,
     },
     async () => {
@@ -236,7 +237,7 @@ try {
           email_addresses: [{ id: "idn_1", email_address: "a@example.com" }],
         },
       };
-      assert.equal((await hook(200, "smoke", joined)).sent, true);
+      assert.equal((await hook(200, "smoke", joined)).sent, 1);
       await hook(400, "forged", joined);
     },
   );

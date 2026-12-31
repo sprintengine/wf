@@ -1,40 +1,25 @@
 /**
- * Cut the UK site's icons (public/uk/) and its share picture
- * (public/og-uk.png, 1200×630) from wingfoiler's drawn wordmark
- * (ui/wingfoilerMark.ts). Run when the mark or the words change:
+ * Cut the UK site's icons (public/uk/): the r of its wordmark
+ * (ui/wordmarkArt.ts) and the full stop, on the dark ground. Run when they
+ * change:
  *
- *   npx tsx scripts/uk-brand.ts
+ *   npx tsx scripts/uk-icons.ts
  */
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { chromium } from "@playwright/test";
-import {
-  FADED,
-  R,
-  R_AT,
-  R_END,
-  R_GREY,
-  R_TIP,
-  STOP,
-  WORD,
-  WORD_END,
-} from "../ui/wingfoilerMark.ts";
 
 const GROUND = "#0c0c0e";
 const INK = "#f2f2f4";
-const GREY = "#8f8f99";
 const ACCENT = "#ff5aae";
 const root = new URL("../", import.meta.url);
 
-/** The fade along the mark, whose r starts at `at`. */
-const fade = (at: number, from: number) =>
-  `<linearGradient id="f" gradientUnits="userSpaceOnUse" x1="0" x2="${at + R_END}">
-    <stop offset="${from}" stop-color="${INK}"/>
-    <stop offset="${(at + R_GREY * (at ? 1 : 0.8)) / (at + R_END)}" stop-color="${INK}" stop-opacity="${FADED}"/>
-    <stop offset="${(at + R_TIP) / (at + R_END)}" stop-color="${ACCENT}"/>
-  </linearGradient>`;
-const letters = (at: number) =>
-  `<path fill="url(#f)" d="${at ? WORD : R}"/>
-  <circle cx="${at + STOP.x}" cy="${STOP.y}" r="${STOP.r}" fill="${ACCENT}"/>`;
+/** The r from its own left edge, and how far its arm reaches. */
+const R =
+  "M20.7-44.5L21.1-30.8V-5.8Q21.1-4.8 21.6-4.2Q22.1-3.6 23.1-3.4L27.7-2.7Q28.5-2.6 28.9-2.2Q29.2-1.9 29.2-1.3Q29.2-0.7 28.8-0.3Q28.3 0 27.5 0H4.7Q3.8 0 3.4-0.4Q2.9-0.7 2.9-1.3Q2.9-1.8 3.3-2.1Q3.6-2.4 4.2-2.6L6.5-3.1Q7.3-3.3 7.7-3.9Q8-4.5 8-5.5V-37.9Q8-38.7 7.8-39.1Q7.5-39.5 6.9-39.6L3.9-39.7Q3.3-39.8 3-40.1Q2.8-40.4 2.8-40.8Q2.8-41.4 3.1-41.7Q3.4-42 4.3-42.3L15.7-45.7Q17.3-46.2 18-46.4Q18.7-46.6 19.1-46.6Q19.9-46.6 20.2-46.1Q20.6-45.6 20.7-44.5ZM19.9-25.8Q19.9-32.8 21.9-37.4Q23.9-42.1 26.4-44.4Q28.9-46.9 31-46.5Q32.3-45.4 33.8-44Q36.1-43 38.8-42.3Q41.6-41.8 44.5-42Q49.6-42.5 53.3-44.3Q56.9-46.3 59.1-49.4Q59.6-49.9 60-50.2Q60.5-50.5 60.9-50.4Q61.1-50.2 61.2-49.9Q61.2-49.5 60.9-48.5Q57.9-39.6 52.7-34.9Q47.5-30.4 39.9-29.8Q35.6-29.6 32.6-31.4Q25.6-34.2 23.4-32.2Q21.4-30.2 21.1-25.8Z";
+const R_END = 61.2;
+
+const letters = `<path fill="url(#f)" d="${R}"/>
+  <circle cx="50.2" cy="-7.6" r="8.6" fill="${ACCENT}"/>`;
 
 /** The r and its full stop, `wide` of a 64-unit square. */
 function icon(wide: number, radius: number): string {
@@ -43,9 +28,13 @@ function icon(wide: number, radius: number): string {
   const x = 32 - (k * (left + R_END)) / 2;
   const y = 32 - (k * (top + bottom)) / 2;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="100%" height="100%">
-    <defs>${fade(0, 0.35)}</defs>
+    <defs><linearGradient id="f" gradientUnits="userSpaceOnUse" x1="0" x2="${R_END}">
+      <stop offset="0.35" stop-color="${INK}"/>
+      <stop offset="0.6" stop-color="${INK}" stop-opacity="0.68"/>
+      <stop offset="0.93" stop-color="${ACCENT}"/>
+    </linearGradient></defs>
     <rect width="64" height="64" rx="${radius}" fill="${GROUND}"/>
-    <g transform="translate(${x} ${y}) scale(${k})">${letters(0)}</g>
+    <g transform="translate(${x} ${y}) scale(${k})">${letters}</g>
   </svg>`;
 }
 
@@ -95,25 +84,4 @@ for (const size of [192, 512])
 write("public/uk/apple-touch-icon.png", await shoot(icon(42, 0), 180));
 write("public/uk/icon-maskable-512.png", await shoot(icon(36, 0), 512));
 
-const inter = readFileSync(
-  new URL(
-    "node_modules/@fontsource-variable/inter/files/inter-latin-opsz-normal.woff2",
-    root,
-  ),
-).toString("base64");
-const [across, x] = [860, 170];
-write(
-  "public/og-uk.png",
-  await shoot(
-    `<style>@font-face{font-family:Inter;src:url(data:font/woff2;base64,${inter});font-weight:100 900}</style>
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
-      <defs>${fade(R_AT, 0.08)}</defs>
-      <rect width="1200" height="630" fill="${GROUND}"/>
-      <g transform="translate(${x} 330) scale(${across / WORD_END})">${letters(R_AT)}</g>
-      <text x="${x + 4}" y="462" fill="${GREY}" font-family="Inter" font-size="40" font-weight="500">Wing foil forecast, UK and Ireland</text>
-    </svg>`,
-    1200,
-    630,
-  ),
-);
 await browser.close();

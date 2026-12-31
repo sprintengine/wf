@@ -72,7 +72,9 @@ for (const [name, width, height] of [
     // No spots, at any zoom, and none of what stood over the chart before.
     await expect(page.locator(".spot-marker")).toHaveCount(0);
     await expect(page.locator("[data-top-bar]")).toBeHidden();
-    await expect(tools(page).getByText("wingfoil.ie")).toHaveCount(0);
+    await expect(
+      tools(page).getByRole("img", { name: "wingfoil.ie" }),
+    ).toHaveCount(0);
     for (const gone of ["Search spots", "Zoom in", "Zoom out"])
       await expect(
         page.getByRole("button", { name: gone, exact: true }),

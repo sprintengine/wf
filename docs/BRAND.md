@@ -342,11 +342,16 @@ the chart it sits above the map, not floating on it.
 
 From left to right:
 
-1. **The wordmark** (`Wordmark`): "wingfoil" in Fraunces with ".ie" in the
-   magenta italic, the bar's only serif. The UK site's is "wingfoiler" with no
-   domain, drawn (`ui/wingfoilerMark.ts`): the arm of its r sweeps out as the
-   top of Force 5's 5 does, the word fades from ink towards grey, and the arm's
-   tip and a full stop are the magenta. It goes home to the Spot finder, and
+1. **The wordmark** (`Wordmark`, drawn in `ui/wordmarkArt.ts`): "wingfoil" in
+   Fraunces with ".ie" in the magenta italic, the bar's only serif. A wave runs
+   through the letters, a shade fainter than the rest of them: it builds from
+   the left to a crest in the l, drops down a steep, clean face, and the wind
+   blows its whitewater back through the i and the o. Neither is ever drawn
+   outside the letters. The UK site's is "wingfoiler" with no domain and the
+   same wave: the arm of its r sweeps out as the top of Force 5's 5 does, the
+   word fades a little towards its end, and the arm's tip and a full stop are
+   the magenta. `WordmarkArt`'s `wave="bright"` swaps the shades, so that the
+   wave is the brighter part; no page uses it yet. The mark goes home to the Spot finder, and
    it is the same size and 24px from the edge (16 on a phone) on every page,
    so it never jumps.
 2. A section's own few actions, where it has them (the marketplace's Sell).
@@ -397,8 +402,9 @@ never shows the icon: the top bar's mark is the wordmark. The native app's
 icons are still cut from `public/favicon.svg` (mobile/scripts/brand-icons.mjs).
 
 The UK site's icon is its wordmark's r with the full stop, on the same dark
-ground: the files of the same names in `public/uk/`, cut with its share picture
-by `scripts/uk-brand.ts`.
+ground: the files of the same names in `public/uk/`, cut by
+`scripts/uk-icons.ts`. The picture a shared link shows is the site's wordmark
+on that ground (`scripts/share-pictures.ts`).
 
 ## Do
 

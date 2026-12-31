@@ -97,4 +97,9 @@ export { TextArea, type TextAreaProps } from "./TextArea";
 export { TextInput, type TextInputProps } from "./TextInput";
 export { ThemeButton } from "./ThemeButton";
 export { TopBar, type TopBarProps, type TopBarView } from "./TopBar";
-export { WingfoilerMark, Wordmark, type WordmarkProps } from "./Wordmark";
+export {
+  Wordmark,
+  WordmarkArt,
+  type WordmarkArtProps,
+  type WordmarkProps,
+} from "./Wordmark";

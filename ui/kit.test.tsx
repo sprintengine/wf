@@ -95,6 +95,7 @@ const {
   TextInput,
   TopBar,
   Wordmark,
+  WordmarkArt,
   Faces,
 } = kit;
 
@@ -260,14 +261,14 @@ describe("the kit is styled only from the theme", () => {
         expect(c, `${name}: ${c}`).not.toMatch(pattern);
   });
 
-  // Fraunces is the wordmark's and a spot's name's, and no control's.
-  it("sets nothing in the display face but the wordmark and Force 5", () => {
+  // Fraunces is the wordmark's, drawn, and a spot's name's, and no control's.
+  it("sets nothing in the display face but Force 5", () => {
     const holders = Object.entries(RECIPES)
       .filter(([, recipe]) =>
         classesOf(recipe as Recipe).some((c) => /(^|:)font-display$/.test(c)),
       )
       .map(([name]) => name);
-    expect(holders).toEqual(["force5Styles", "wordmarkStyles"]);
+    expect(holders).toEqual(["force5Styles"]);
   });
 });
 
@@ -329,8 +330,8 @@ describe("what ui/ exports", () => {
         "TextInput",
         "ThemeButton",
         "TopBar",
-        "WingfoilerMark",
         "Wordmark",
+        "WordmarkArt",
       ].sort(),
     );
     for (const gone of [
@@ -615,19 +616,11 @@ describe("the flat kit's shapes", () => {
     );
   });
 
-  it("the wordmark is Fraunces at its own step, .ie in magenta italic", () => {
+  it("the wordmark is drawn at its own step, its ending in magenta", () => {
     const base = words(wordmarkStyles().base());
-    for (const name of [
-      "font-display",
-      "font-semibold",
-      "optical-wordmark",
-      "text-wordmark",
-      "max-wide:text-wordmark-sm",
-    ])
+    for (const name of ["text-wordmark", "max-wide:text-wordmark-sm"])
       expect(base, name).toContain(name);
-    const domain = words(wordmarkStyles().domain());
-    expect(domain).toContain("italic");
-    expect(domain).toContain("text-chart-magenta");
+    expect(words(wordmarkStyles().accent())).toEqual(["text-chart-magenta"]);
   });
 
   it("MONO_LABEL is Inter at 12px now, with no capitals and no tracking", () => {
@@ -2001,7 +1994,7 @@ describe("TopBar", () => {
     ].map((part) => markup.indexOf(part));
     expect(order.every((at) => at > -1)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
-    expect(markup).toMatch(/<a href="\/"[^>]*><span class="[^"]*font-display/);
+    expect(markup).toMatch(/<a href="\/"[^>]*><span class="[^"]*text-wordmark/);
     // With a section's actions beside it, the button to the other view keeps
     // its glyph on a phone and its word for a screen reader only.
     expect(markup).toMatch(
@@ -2047,10 +2040,12 @@ describe("TopBar", () => {
 });
 
 describe("the chart's own primitives", () => {
-  it("Wordmark is the name in words, with .ie in magenta italic", () => {
+  it("Wordmark is the name, drawn and read as it is written, in one accent", () => {
     const markup = html(<Wordmark />);
-    expect(markup).toMatch(
-      />wingfoil<span class="[^"]*text-chart-magenta[^"]*">\.ie<\/span><\/span>$/,
+    expect(markup).toContain('role="img" aria-label="wingfoil.ie"');
+    expect(markup.match(/text-chart-magenta/g)).toHaveLength(1);
+    expect(html(<WordmarkArt brand="uk" />)).toContain(
+      'aria-label="wingfoiler.co.uk"',
     );
     expect(html(<Wordmark size="lg" />)).toContain("text-title");
   });

@@ -1,28 +1,21 @@
 /* Wordmark — ui/Wordmark.tsx (wordmarkStyles), rendered in CSS. Consumes
  * --sem-* only.
  *
- * "wingfoil" in Fraunces, semibold and set a little tight, at its optical
- * size for 72pt, then ".ie" in the accent and Fraunces' italic. With a spot's
- * name as the title of its own page and the Force 5 lettering, the only
- * Fraunces on the site. Words,
- * not a picture. */
+ * The name drawn in Fraunces' outlines with a wave in its letters, one em
+ * tall, ".ie" in the accent. With a spot's name as the title of its own page
+ * and the Force 5 lettering, the only Fraunces on the site. */
 
 .wf-wordmark {
   display: inline-block;
   color: var(--sem-color-ink);
-  font-family: var(--sem-font-family-display);
   font-size: var(--sem-font-size-wordmark);
-  line-height: var(--sem-font-line-wordmark);
-  font-weight: var(--sem-font-weight-semibold);
-  letter-spacing: var(--sem-font-tracking-title);
-  font-variation-settings: "opsz" 72;
+  line-height: 1;
   white-space: nowrap;
 }
 @media (max-width: 719.98px) {
   /* sem.breakpoint.wide: the top bar's mark on a phone. */
   .wf-wordmark {
     font-size: var(--sem-font-size-wordmark-sm);
-    line-height: var(--sem-font-line-wordmark-sm);
   }
 }
 
@@ -30,12 +23,17 @@
 .wf-wordmark--lg,
 .wf-wordmark--lg.wf-wordmark {
   font-size: var(--sem-font-size-title);
-  line-height: 1;
 }
 
-/* The domain: medium, italic, in the accent. */
-.wf-wordmark__domain {
+.wf-wordmark__drawn {
+  display: block;
+  width: 4.322em;
+  height: 1em;
+  overflow: visible;
+  fill: currentColor;
+}
+
+/* The ending, in the accent. */
+.wf-wordmark__accent {
   color: var(--sem-color-chart-magenta);
-  font-weight: var(--sem-font-weight-medium);
-  font-style: italic;
 }

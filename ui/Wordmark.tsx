@@ -1,26 +1,18 @@
 import { useId } from "react";
 import { tv, type VariantProps } from "./tv";
-import { BRAND } from "../site/shared/brand";
-import {
-  FADED,
-  R_AT,
-  R_GREY,
-  R_TIP,
-  STOP,
-  WORD,
-  WORD_END,
-} from "./wingfoilerMark";
+import { BRAND, BRANDS, type BrandId } from "../site/shared/brand";
+import { FADE, SPRAY, STOP, WINGFOILER, WINGFOIL_IE } from "./wordmarkArt";
 
 /*
- * The wordmark. wingfoil.ie is set: "wingfoil" in Fraunces, semibold and a
- * little tight, then ".ie" in the accent and Fraunces' italic. wingfoiler is
- * drawn (wingfoilerMark.ts), with no domain after it. With a spot's name on its
- * own page and the Force 5 lettering (Force5.tsx), the only Fraunces on the site.
+ * The wordmark, drawn for each brand (wordmarkArt.ts): the name in Fraunces
+ * with a wave in its letters. wingfoil.ie ends in ".ie" in the accent;
+ * wingfoiler has no domain, and ends in the accent's full stop. With a spot's
+ * name on its own page and the Force 5 lettering (Force5.tsx), the only
+ * Fraunces on the site.
  */
 export const wordmarkStyles = tv({
   slots: {
-    base: "inline-block font-display leading-none font-semibold tracking-tight whitespace-nowrap text-ink optical-wordmark",
-    domain: "font-medium text-chart-magenta italic",
+    base: "inline-block leading-none whitespace-nowrap text-ink",
     drawn: "block overflow-visible",
     accent: "text-chart-magenta",
   },
@@ -35,46 +27,96 @@ export const wordmarkStyles = tv({
   defaultVariants: { size: "md" },
 });
 
-/**
- * wingfoiler as it is drawn, one em tall in the text around it, in its ink.
- * `accent` is a class to colour the r's tip and the full stop with, in place of
- * the magenta.
- */
-export function WingfoilerMark({ accent }: { accent?: string }) {
-  const fade = useId();
+/** How much of the ink the fainter of the wave and the rest of a letter keeps. */
+const FAINT = 0.65;
+
+export interface WordmarkArtProps {
+  /** Whose name; the site's own. */
+  brand?: BrandId;
+  /**
+   * Which part of the letters is the fainter: the wave and its spray, as the
+   * site has it, or everything but them.
+   */
+  wave?: "faint" | "bright";
+  /** A class to colour the accent with, in place of the magenta. */
+  accent?: string;
+}
+
+/** The name as it is drawn, one em tall in the text around it, in its ink. */
+export function WordmarkArt({
+  brand = BRAND.id,
+  wave = "faint",
+  accent,
+}: WordmarkArtProps) {
+  const id = useId();
   const styles = wordmarkStyles();
   const end = accent ?? styles.accent();
+  const uk = brand === "uk";
+  const { word, width, water } = uk ? WINGFOILER : WINGFOIL_IE;
+  const all = { x: -10, y: -100, width: width + 20, height: 140 };
+  const letters = (
+    <>
+      <path fill={uk ? `url(#${id}fade)` : undefined} d={word} />
+      {!uk && <path className={end} d={WINGFOIL_IE.end} />}
+    </>
+  );
+  const sea = (
+    <>
+      <path d={water} />
+      <image {...SPRAY} preserveAspectRatio="none" />
+    </>
+  );
   return (
     <svg
       className={styles.drawn()}
-      viewBox={`0 -86 ${WORD_END} 100`}
-      width={`${WORD_END / 100}em`}
+      viewBox={`0 -86 ${width} 100`}
+      width={`${width / 100}em`}
       height="1em"
       fill="currentColor"
       role="img"
-      aria-label={BRAND.name}
+      aria-label={BRANDS[brand].name}
       focusable="false"
     >
-      <linearGradient
-        id={fade}
-        gradientUnits="userSpaceOnUse"
-        x1="0"
-        x2={WORD_END}
-      >
-        <stop offset="0.08" stopColor="currentColor" />
-        <stop
-          offset={(R_AT + R_GREY) / WORD_END}
-          stopColor="currentColor"
-          stopOpacity={FADED}
-        />
-        <stop
-          offset={(R_AT + R_TIP) / WORD_END}
-          className={end}
-          stopColor="currentColor"
-        />
-      </linearGradient>
-      <path fill={`url(#${fade})`} d={WORD} />
-      <circle className={end} cx={R_AT + STOP.x} cy={STOP.y} r={STOP.r} />
+      {uk && (
+        <linearGradient
+          id={`${id}fade`}
+          gradientUnits="userSpaceOnUse"
+          x1="0"
+          x2={width}
+        >
+          <stop offset="0.08" stopColor="currentColor" />
+          <stop
+            offset={FADE.grey / width}
+            stopColor="currentColor"
+            stopOpacity={FADE.ink}
+          />
+          <stop
+            offset={FADE.tip / width}
+            className={end}
+            stopColor="currentColor"
+          />
+        </linearGradient>
+      )}
+      {wave === "faint" ? (
+        <mask id={`${id}wave`} maskUnits="userSpaceOnUse" {...all}>
+          <rect {...all} fill="white" />
+          <g fill="black" opacity={1 - FAINT}>
+            {sea}
+          </g>
+        </mask>
+      ) : (
+        <mask
+          id={`${id}wave`}
+          maskUnits="userSpaceOnUse"
+          style={{ maskType: "alpha" }}
+          {...all}
+        >
+          {sea}
+        </mask>
+      )}
+      {wave === "bright" && <g opacity={FAINT}>{letters}</g>}
+      <g mask={`url(#${id}wave)`}>{letters}</g>
+      {uk && <circle className={end} cx={STOP.x} cy={STOP.y} r={STOP.r} />}
     </svg>
   );
 }
@@ -88,17 +130,9 @@ export type WordmarkProps = VariantProps<typeof wordmarkStyles> & {
  * as the name it is; a link round it names where it goes.
  */
 export function Wordmark({ size, className }: WordmarkProps) {
-  const styles = wordmarkStyles({ size });
   return (
-    <span className={styles.base({ className })}>
-      {BRAND.id === "uk" ? (
-        <WingfoilerMark />
-      ) : (
-        <>
-          {BRAND.mark[0]}
-          <span className={styles.domain()}>{BRAND.mark[1]}</span>
-        </>
-      )}
+    <span className={wordmarkStyles({ size }).base({ className })}>
+      <WordmarkArt />
     </span>
   );
 }

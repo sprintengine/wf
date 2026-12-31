@@ -10,15 +10,11 @@ the *Forecast jobs* workflow shows them, updates them and starts them
 
 `home-compute.json` is the timetable the control plane imports. `deploy/schedules.py`
 generates it from `deploy/local/jobs.toml`: edit the TOML, then rerun the script. A
-changed timetable reaches the plane by an import, from a Home Compute checkout, dry run
-first:
+changed job reaches the plane by the *Forecast jobs* workflow's `import`, `import-check`
+first.
 
-```sh
-home-compute cloud import ../wf/deploy/home-compute/home-compute.json --preset wingfoil --dry-run
-```
-
-The `wingfoil` preset says where the jobs run, their secrets and their stale alerts.
-Edits made on the dashboard are kept unless you pass `--force`.
+The `wingfoil` preset, in the Home Compute repository, says where the jobs run, their
+secrets and their stale alerts. Edits made on the dashboard are kept.
 
 **A job argument the pinned image does not know fails every run at once.** The worker
 parses its arguments strictly, so a timetable that passes a new flag must not reach the

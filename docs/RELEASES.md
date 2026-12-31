@@ -209,6 +209,8 @@ needs nobody's computer: *Actions → Forecast jobs → Run workflow*
 | `update` | Moves every job to the newest release's image, or the release named, then starts the jobs named in `run`. |
 | `run` | Starts the jobs named in `run` now, for example `icon-eu,water-quality`. |
 | `logs` | Prints the end of the last run's output for the jobs named in `run`, with every secret taken out. Changes nothing. |
+| `import-check` | Says what importing the jobs named in `run` from `deploy/home-compute/home-compute.json` would change. Changes nothing. |
+| `import` | Adds those jobs to the live timetable, or changes them to match the file. Starts nothing. |
 
 **What an update does** (`scripts/release/forecast-jobs.mjs`). Cloudflare cannot
 pull from ghcr.io, so it first copies the image into Cloudflare's registry. A run
@@ -233,12 +235,12 @@ Compute and does not commit them. Do not deploy hc-core by hand from Home
 Compute's `main`, which still names an older image: every job would fail until the
 next update.
 
-**A new or changed job** in `deploy/local/jobs.toml` is not carried by an update.
-It takes Home Compute's `cloud import` of `deploy/home-compute/home-compute.json`
-with `--preset wingfoil`, dry run first, after the update, so new arguments never
-reach an old image. Cloudflare refuses a run longer than 1200 s, so the job's
-`timeouts.runSeconds` must be 1200 or less, and a new model needs its `maxAgeHours`
-in Home Compute's `presets/wingfoil.json` for the stale alert.
+**A new or changed job** in `deploy/local/jobs.toml` is not carried by an update. After
+the update, so that new arguments never reach an old image, run `import-check` with the
+job's name in `run`, read what it would do, then `import`, then `run`. Only the jobs named
+are touched, and what was edited live is kept. The import holds a run to the 1200 s
+Cloudflare allows. A new model also needs its `maxAgeHours` in Home Compute's
+`presets/wingfoil.json` for the stale alert.
 
 **Afterwards**, run `status` once the next slots have passed, then the production
 monitor (*Actions → Production monitor → Run workflow*).

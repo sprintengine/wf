@@ -276,7 +276,8 @@ function staticData(): Plugin {
  * the same way by the preview server, so a crawler and the e2e suite see the
  * status, the title and the crawlable text production sends. Vite's own
  * single-page fallback would answer a missing spot 200 and leave every path
- * with the map's head. `/spots` redirects to `/`, as the worker does.
+ * with the map's head. `/spots` redirects to `/`, as the worker does. A
+ * forecast file that is not published is a 404, as on the data host.
  */
 const shareDeps = (root: string) => ({
   source: dirSource(root),
@@ -314,6 +315,14 @@ function servedPages(): Plugin {
           req.url ?? "/",
           `http://${req.headers.host ?? "localhost"}`,
         );
+        const { pathname } = requestUrl;
+        if (
+          /^\/(weather|marine)\/[\w./-]+$/.test(pathname) &&
+          !existsSync(join(outDir, pathname))
+        ) {
+          res.statusCode = 404;
+          return res.end();
+        }
         const dest = redirectFor(requestUrl);
         if (
           dest &&

@@ -77,6 +77,11 @@ const cached = new Map<
     tag: string | null;
   }
 >();
+/** The models found not published (404), so that no one asks again for as long. */
+const missing = new Map<
+  string,
+  { url: string; at: number; error: ManifestUnavailableError }
+>();
 const inflight = new Map<string, Promise<AnyManifest>>();
 
 /** Reject as soon as the caller aborts without cancelling a shared request. */
@@ -106,12 +111,17 @@ async function fetchManifest(
       cache: "no-cache",
       signal: AbortSignal.timeout(20000),
     }));
-  if (!response.ok)
-    throw new ManifestUnavailableError(
+  if (!response.ok) {
+    const error = new ManifestUnavailableError(
       entry.id,
       response.status,
       `${entry.name} forecast is unavailable. Your previous model is still shown.`,
     );
+    if (response.status === 404)
+      missing.set(entry.id, { url, at: Date.now(), error });
+    throw error;
+  }
+  missing.delete(entry.id);
   // A revalidation that found nothing new. The body is the same bytes as last
   // time, so they are neither read nor parsed nor validated again: for all
   // thirteen manifests that is about 18 MB of JSON on the main thread every
@@ -154,6 +164,9 @@ export function loadAnyManifest(
   const hit = cached.get(id);
   if (hit && hit.url === url && now - hit.at < MANIFEST_REVALIDATE_MS)
     return abortable(Promise.resolve(hit.manifest), signal);
+  const gone = missing.get(id);
+  if (gone && gone.url === url && now - gone.at < MANIFEST_REVALIDATE_MS)
+    return Promise.reject(gone.error);
   const shared =
     inflight.get(url) ??
     fetchManifest(entry, url).finally(() => inflight.delete(url));
@@ -215,11 +228,17 @@ export async function loadWeatherManifest(
 export function expireManifest(id: string): void {
   const hit = cached.get(id);
   if (hit) hit.at = Number.NEGATIVE_INFINITY;
+  missing.delete(id);
 }
 
 export function clearManifestCache(id?: string): void {
-  if (id === undefined) cached.clear();
-  else cached.delete(id);
+  if (id === undefined) {
+    cached.clear();
+    missing.clear();
+  } else {
+    cached.delete(id);
+    missing.delete(id);
+  }
 }
 
 export interface ModelAvailability {

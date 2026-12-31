@@ -14,6 +14,10 @@
 export const SHARED_HOURS = 24;
 /** How many one rider can have on it at once. */
 export const SHARED_AT_ONCE = 3;
+/** How far from a spot an activity still counts as there: the beach beside it. */
+export const AT_SPOT_KM = 5;
+/** How many a spot's page is given, the latest. */
+export const AT_SPOT_MAX = 24;
 /** How many the map is given, the newest. */
 export const SESSIONS_MAX = 200;
 export const LINES_MAX = 600;
@@ -92,6 +96,22 @@ export interface SharedSession extends SavedSession {
 
 export interface SharedSessions {
   sessions: SharedSession[];
+}
+
+/** One ridden at a spot, as the spot's page has it: published, or on the map. */
+export interface SpotSession extends SavedSession {
+  /** The rider's nickname. */
+  name: string;
+  /** Their picture (site/shared/face.ts). */
+  face: number;
+  mine: boolean;
+}
+
+export interface SpotSessions {
+  /** The latest first. */
+  sessions: SpotSession[];
+  /** How many more a member would be given. */
+  more: number;
 }
 
 export interface SessionTrack {

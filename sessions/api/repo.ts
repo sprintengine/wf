@@ -75,6 +75,11 @@ export const SAME_KM = 0.03;
 export interface SessionsRepo {
   /** Those put on the map after `since`, newest first. */
   onMap(since: Date, limit: number): Promise<SessionRow[]>;
+  /**
+   * Those published, or put on the map after `since`, with their mark within
+   * `km` of a place: the latest day first.
+   */
+  near(at: Position, km: number, since: Date): Promise<SessionRow[]>;
   /** A rider's, the latest day first. */
   of(userId: string): Promise<SessionRow[]>;
   get(id: string): Promise<SessionRow | null>;

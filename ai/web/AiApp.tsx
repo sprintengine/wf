@@ -172,7 +172,8 @@ function Phone() {
             <div className="ai-it ai-card" data-scene="card">
               <div className="ai-card-head">
                 <span className="ai-wm">
-                  wingfoil<span className="ai-wm-ie">.ie</span>
+                  {BRAND.mark[0]}
+                  <span className="ai-wm-ie">{BRAND.mark[1]}</span>
                 </span>
                 <span className="ai-card-time">Sat 7 Nov · 14:00</span>
               </div>
@@ -316,7 +317,8 @@ export function AiStage({ section = false }: { section?: boolean }) {
           </span>
           <Heading className="ai-h1" data-scene="h1">
             <span className="ai-wm">
-              wingfoil<span className="ai-wm-ie">.ie</span>
+              {BRAND.mark[0]}
+              <span className="ai-wm-ie">{BRAND.mark[1]}</span>
             </span>{" "}
             is fully compatible <span className="ai-soft">with your bots.</span>
           </Heading>

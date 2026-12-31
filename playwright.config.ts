@@ -41,6 +41,8 @@ const SMOKE = /smoke\//;
  * `npm run test:e2e`, is the desktop and phone projects.
  */
 const SAMPLE_SMOKE = /sample-smoke\//;
+/** Its own config and its own servers (playwright.live.config.ts). */
+const LIVE = /e2e\/live\//;
 const DEPLOYED_SMOKE = /smoke\/site\.spec\.ts$/;
 
 export default defineConfig({
@@ -68,6 +70,7 @@ export default defineConfig({
         SCREENS,
         SMOKE,
         SAMPLE_SMOKE,
+        LIVE,
       ],
     },
     {

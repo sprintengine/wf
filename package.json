@@ -18,6 +18,8 @@
     "test": "vitest run",
     "test:e2e": "playwright test --project=desktop --project=phone",
     "test:smoke": "playwright test --project=smoke --workers=3",
+    "live:build": "npm ci --prefix e2e/live && node market/api/cloudflare/build.mjs && E2E_LIVE=1 node scripts/e2e-site.mjs && E2E_SITE=1 VITE_LANDING_FIRST_VISIT=0 VITE_MARKET_DEV_SWITCH=1 VITE_MARKET_API_URL=https://api.wingfoil.test VITE_FEATURE_MARKET=1 VITE_FEATURE_COMMUNITY=1 VITE_FEATURE_COMMENTS=1 VITE_FEATURE_LOST_FOUND=1 VITE_FEATURE_SESSIONS=1 VITE_FEATURE_EVENTS=1 vite build && E2E_SITE=1 VITE_MARKET_API_URL=https://api.wingfoil.test node scripts/build-pages-worker.mjs",
+    "test:live": "npm run live:build && playwright test -c playwright.live.config.ts",
     "screens": "node scripts/screens.mjs",
     "map:shots": "MAP_SHOTS=1 playwright test --project=map-shots",
     "shots:compare": "node scripts/shots-compare.mjs",

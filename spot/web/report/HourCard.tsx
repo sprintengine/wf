@@ -2,8 +2,9 @@
  * The chosen hour (now, where none is chosen) on one card: the wind large,
  * the way it blows at the shore drawn beside it, its stars, then the waves, the
  * tide and the weather in a row under it. At now the wind is the paired
- * station's reading, where it has a fresh one. In the card's head, the hour,
- * and the next good time as the way to it.
+ * station's reading, where it has a fresh one, and no word says that it is
+ * now; another hour is named beside the stars. Last, under a line, the next
+ * good time as the way to it.
  */
 import { useMemo } from "react";
 import { ArrowRight } from "lucide-react";
@@ -46,8 +47,8 @@ import { ShoreWind } from "./ShoreWind";
 const styles = tv({
   slots: {
     root: "flex min-w-0 flex-col gap-4 rounded-surface bg-sunken on-card p-4 wide:gap-5 wide:p-5",
-    head: "flex flex-wrap items-center justify-between gap-x-4 gap-y-1 font-body text-body text-ink-2",
-    when: "font-semibold text-ink",
+    when: "ml-auto font-body text-body font-semibold whitespace-nowrap text-ink tabular-nums",
+    ahead: "border-0 border-t border-line pt-4 font-body text-body text-ink-2",
     // The way to the next good time: words and an arrow, no frame, its
     // target reaching out past them.
     next: "-mx-2 -my-1.5 h-auto max-w-full flex-wrap justify-start gap-1.5 px-2 py-1.5 font-normal whitespace-normal text-ink-2",
@@ -62,14 +63,14 @@ const styles = tv({
     // card is one height at every hour, so the page under it holds still as
     // the hour changes: a line that some hours lack keeps its place, and one
     // whose words wrap keeps the room of the week's longest (`hold`).
-    stars: "flex h-7 min-w-0 items-center",
+    stars: "flex h-7 min-w-0 items-center gap-3",
     // The waves' stars, or at night their empty place: last, where it shows
     // as no gap.
     waveStars: "flex h-3.5 items-center",
     // ui-lint-allow: the words held come from the element, so no token has them
     hold: "grid *:col-start-1 *:row-start-1 after:invisible after:col-start-1 after:row-start-1 after:content-[attr(data-hold)]",
     line: "font-body text-prose text-ink-2",
-    foot: "mt-auto grid auto-cols-fr grid-flow-col gap-3 border-0 border-t border-line pt-4",
+    foot: "mt-auto grid auto-cols-fr grid-flow-col gap-3",
     part: "flex min-w-0 flex-col gap-1",
     name: "flex items-center gap-2 font-body text-body text-ink-muted",
     partFigure:
@@ -267,14 +268,9 @@ export function HourCard({
   const tide = turns.length ? tideHeightAt(turns, at) : null;
   const turn = tide === null ? null : turns.find((t) => t.time > at);
   const weather = row?.hour.weather ?? null;
-  const seaWords = sea && (
-    <span
-      data-sea-temperature
-      title={`Measured ${observationAge((now - Date.parse(sea.time)) / 3600000)} at the ${sea.station} ${NETWORK_LABEL[sea.network as SeaTemperatureNetwork] ?? "station"}, ${sea.distance_km < 10 ? sea.distance_km.toFixed(1) : Math.round(sea.distance_km)} km from here`}
-    >
-      {seaDegrees(sea)}
-    </span>
-  );
+  const seaFrom =
+    sea &&
+    `Measured ${observationAge((now - Date.parse(sea.time)) / 3600000)} at the ${sea.station} ${NETWORK_LABEL[sea.network as SeaTemperatureNetwork] ?? "station"}, ${sea.distance_km < 10 ? sea.distance_km.toFixed(1) : Math.round(sea.distance_km)} km from here`;
   const whenAt = (time: number) => {
     const names = dayNames(dublinDate(time), now);
     return `${names.relative === "Tomorrow" ? names.long : names.relative}, ${clock(time)}`;
@@ -282,7 +278,6 @@ export function HourCard({
   // What each line that wraps has to have room for, whichever hour is read.
   const room = useMemo(
     () => ({
-      when: longest(week.rows.map((r) => whenAt(r.time))),
       waves: longest(
         week.seas.map((w) =>
           [
@@ -301,16 +296,6 @@ export function HourCard({
   );
   return (
     <div className={s.root()} data-hour-cards>
-      <div className={s.head()}>
-        <span
-          className={s.when({ className: s.hold() })}
-          data-hold={room.when}
-          data-hour-when
-        >
-          <span>{atNow ? "Now" : whenAt(at)}</span>
-        </span>
-        {rated && <NextWindow window={next} now={now} onPick={onPick} />}
-      </div>
       <div className={s.wind()} data-card-wind>
         <span className="sr-only">Wind </span>
         <div
@@ -336,17 +321,20 @@ export function HourCard({
             />
           )}
         </div>
-        {(stars || !wind) && (
-          <div className={s.stars()} data-your-stars={stars ? "" : undefined}>
-            {wind ? (
-              stars
-            ) : (
-              <span className={s.line()} data-card-line="wind">
-                No wind forecast
-              </span>
-            )}
-          </div>
-        )}
+        <div className={s.stars()} data-your-stars={stars ? "" : undefined}>
+          {wind ? (
+            stars
+          ) : (
+            <span className={s.line()} data-card-line="wind">
+              No wind forecast
+            </span>
+          )}
+          {!atNow && (
+            <span className={s.when()} data-hour-when>
+              {whenAt(at)}
+            </span>
+          )}
+        </div>
         {station && (
           <span
             className={s.small()}
@@ -382,19 +370,19 @@ export function HourCard({
                 )
               ) : (
                 sea && (
-                  <>
+                  <span data-sea-temperature title={seaFrom ?? undefined}>
                     {sea.celsius.toFixed(1)}{" "}
                     <span className={s.unit()}>°C</span>
-                  </>
+                  </span>
                 )
               )}
             </div>
-            <span
-              className={s.small({ className: s.hold() })}
-              data-hold={hasWaves ? room.waves : ""}
-              data-card-line="waves"
-            >
-              {hasWaves ? (
+            {hasWaves && (
+              <span
+                className={s.small({ className: s.hold() })}
+                data-hold={room.waves}
+                data-card-line="waves"
+              >
                 <span>
                   {waveSea && (
                     <span data-card-swell>
@@ -404,16 +392,18 @@ export function HourCard({
                   {waveSea && swellFrom != null && " · "}
                   {swellFrom != null && compass(swellFrom)}
                   {(waveSea || swellFrom != null) && sea && " · "}
-                  {seaWords}
+                  {sea && (
+                    <span data-sea-temperature title={seaFrom ?? undefined}>
+                      {seaDegrees(sea)}
+                    </span>
+                  )}
                   {waves?.heightM == null &&
                     waves?.from == null &&
                     !sea &&
                     "No wave forecast"}
                 </span>
-              ) : (
-                seaWords
-              )}
-            </span>
+              </span>
+            )}
             {hasWaves && rated && (
               <span className={s.waveStars()}>
                 {waveRating && <Stars n={waveRating.stars} waves />}
@@ -467,6 +457,11 @@ export function HourCard({
           </span>
         </div>
       </div>
+      {rated && (
+        <div className={s.ahead()}>
+          <NextWindow window={next} now={now} onPick={onPick} />
+        </div>
+      )}
     </div>
   );
 }

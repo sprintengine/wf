@@ -105,8 +105,8 @@ test.describe("on the graph", () => {
     await expect(
       page.locator(`[data-top-bar] [data-view-switch="chart"]`),
     ).toHaveAttribute("href", "/?map");
-    // The hour, in small cards under the days: the next good window, then the
-    // wind, the waves, the tide and the weather.
+    // The hour, on a card under the days: the wind, then the waves, the tide
+    // and the weather, and last the next good window. Nothing says "Now".
     const hero = page.locator("[data-hero]");
     await expect(hero.locator("[data-next-window]")).toContainText(
       "Next good time",
@@ -114,6 +114,16 @@ test.describe("on the graph", () => {
     for (const card of ["wind", "waves", "tide", "weather"])
       await expect(hero.locator(`[data-card-${card}]`)).toBeVisible();
     await expect(hero).not.toContainText("Water at the launch");
+    const card = hero.locator("[data-hour-cards]");
+    await expect(card).not.toContainText("Now");
+    await expect(card.locator("[data-hour-when]")).toHaveCount(0);
+    const tops = await card.evaluate((el) =>
+      ["wind", "tide"]
+        .map((name) => `[data-card-${name}]`)
+        .concat("[data-next-window]")
+        .map((sel) => el.querySelector(sel)!.getBoundingClientRect().top),
+    );
+    expect(tops).toEqual([...tops].sort((a, b) => a - b));
     // The way back to the Spot finder stands before the name, and nothing
     // stands between the name and the days: no line of the spots around.
     await expect(
@@ -1254,7 +1264,12 @@ test.describe("on the graph", () => {
     );
     expect(best).toBeGreaterThanOrEqual(3);
     const tide = await page.locator("[data-card-tide]").textContent();
+    const card = page.locator("[data-hour-cards]");
+    const height = (await card.boundingBox())!.height;
     await next.click();
+    // The card names the hour it reads, and is no taller for it.
+    await expect(card.locator("[data-hour-when]")).toHaveText(/, \d{2}:00$/);
+    expect((await card.boundingBox())!.height).toBeCloseTo(height, 0);
     // The page's hour goes there, the playhead, the days and the cards with it.
     const playhead = page.locator(
       '[data-cursor-tag="wind"] [data-cursor-hour]',

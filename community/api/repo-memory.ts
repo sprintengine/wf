@@ -814,6 +814,13 @@ export function memoryRepo(
       return viewMessage(m, removedBy);
     },
 
+    async dropPhotos(messageId) {
+      const m = messages.get(messageId);
+      const keys = m?.photos.map((p) => p.storageKey) ?? [];
+      if (m) m.photos = [];
+      return keys;
+    },
+
     async setReaction(messageId, userId, emoji, on) {
       const m = messages.get(messageId);
       if (!m || m.status === "removed" || inRemovedThread(m)) return null;

@@ -1183,7 +1183,6 @@ export function SpotReport({
                       ? clock(webcamRow.time)
                       : `${webcamDay!.short} ${clock(webcamRow.time)}`
                   }
-                  day={`${webcamDay!.short} ${webcamDay!.date}, ${clock(webcamRow.time)}`}
                   onFail={() => setWebcamFailed(true)}
                 >
                   {pictureSwitch && (

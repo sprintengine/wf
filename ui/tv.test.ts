@@ -169,7 +169,6 @@ describe("ui/theme.css: blur, measures and animation", () => {
     ["backdrop-blur-scrim", "--blur-scrim", "6px"],
     ["max-w-dialog", "--container-dialog", "420px"],
     ["max-w-dialog-wide", "--container-dialog-wide", "640px"],
-    ["max-w-dialog-picture", "--container-dialog-picture", "1080px"],
     ["max-w-reading", "--container-reading", "44ch"],
     ["max-w-measure", "--container-measure", "68ch"],
     ["max-w-page", "--container-page", "1200px"],

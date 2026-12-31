@@ -1,5 +1,6 @@
 /**
- * One hour's stars worked through line by line, for "How the stars work":
+ * One hour's stars worked through line by line, for the app's "How
+ * the stars work" (mobile/src/features/info/StarsScreen.tsx):
  * whose four numbers rate it, how many stars the steady wind gets, what the
  * gusts and the shore take off, down to the solid stars, or none at all for a
  * gust past too much or a wind the rider never rides. It restates rateHour's

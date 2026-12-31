@@ -76,8 +76,7 @@ The choice rides on the rider (`Rider.starsFrom`, a `StarsChoice` of one
 still read), so every page and service that is handed the rider rates from it.
 It is set in Settings ("Model", in its Forecast part), the map's
 Layers ("Model, for the map and the stars"), the model tabs over the spot
-page's Wind graph (in a phone's Model & rows sheet), the stars page's rider
-line, and the app's Settings → Model; all of them set the
+page's Wind graph (in a phone's Model & rows sheet), and the app's Settings → Model; all of them set the
 same choice. A choice
 saved before 23 October keeps its model; what it said for after the run's end
 (`then`) and for spots of their own (`spots`) is dropped (`parseStarsChoice`).
@@ -599,6 +598,27 @@ gives the stars on the face by today's rules, with a light offshore wind:
 | 1 ft at 14 s (0.3 m)       | none (too small)          | three (small)     |
 | 1.5 ft at 9 s (0.5 m)      | three (small)             | three (small)     |
 | half a foot at 14 s        | none                      | one (small)       |
+
+## How the stars work, the page
+
+`/stars` (`spot/web/StarsPage.tsx`) shows the rating and does not explain it
+(the owner's ruling, 31 December 2026: "nice novel ways to have it
+illustrated"). Each picture is moved by the reader and rated by the site's own
+code, with a line of words at most:
+
+- **Wind** (`stars/WindScene.tsx`): a rider who kneels, flies or falls with the
+  wind and the gusts. Over each slider is its scale in the stars' colours, from
+  `windStars` and `gustStars`; the rating is the lower of the two.
+- **Wind direction** (`stars/BeachDial.tsx`): the beach from above, the wind
+  turned round it, and a rider whom it carries.
+- **Waves** (`stars/WaveScene.tsx`): the swell from the side, standing up to its
+  face (`waveFace.ts`) beside a person, to the same scale, with `waveStars`.
+- **Force 5** (`stars/Detail.tsx`): the next fifteen days in the squares of the
+  forecast that each stretch comes from.
+
+The tables, the worked example, the wing sizes and the list of what else
+changes the stars are gone from it. The app's screen of the same name still has
+them.
 
 ## What would make it better next
 

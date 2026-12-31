@@ -1,6 +1,5 @@
 /**
- * "How the stars work" (spot/web/StarsPage.tsx): the rating in plain words and
- * figures, for the rider the app is set to. Everyone starts from ours; the
+ * "How the stars work" in the app: the rating in plain words and figures, for the rider the app is set to. Everyone starts from ours; the
  * four numbers on the wind that make the stars, how a gust is read, the five
  * ways the wind meets a beach and what each costs, what never moves a star,
  * the wing, and one hour of the live forecast worked through line by line
@@ -194,7 +193,7 @@ function ScoreChart({ rider, width }: { rider: Rider; width: number }) {
   )}, five from ${r(band.sweetLow)} to ${r(band.sweetHigh)}, one at ${r(band.max - 5)}, none from ${r(band.max - 3)}.`;
   const mono = { fontFamily: fonts.monoMedium, fontSize: 10 };
   // Too light, the sweet spot and too much are named in one row over the
-  // plot, where the curve never reaches (spot/web/StarsPage.tsx): too light's
+  // plot, where the curve never reaches: too light's
   // name ends at its line and too much's starts at its own, each kept inside
   // the chart, and the sweet spot's sits between them, clear of both.
   const minText = `too light ${r(band.min)}`;

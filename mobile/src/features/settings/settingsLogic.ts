@@ -1,6 +1,6 @@
 /**
  * The More tab's arithmetic: who the stars are rated for, in the site's words
- * (spot/web/RiderSwitch.tsx) and through its validation (`parseRider`), the
+ * and through its validation (`parseRider`), the
  * rider's one model (force5/src/lead.ts), the models in the blend,
  * and the lines a rider pastes into an AI assistant (ai/web/install.ts's own).
  */
@@ -41,7 +41,7 @@ export const starsName = (rider: Pick<Rider, "custom">) => (rider.custom ? "Your
 
 /**
  * "Ours · ~80 kg", or "Your own stars · 80 kg": who the stars are for
- * (spot/web/RiderSwitch.tsx). The weight never moves a star; it is said
+ *. The weight never moves a star; it is said
  * because it sizes the wing.
  */
 export const riderWords = (rider: Rider) => `${starsName(rider)} · ${weightText(rider)}`;

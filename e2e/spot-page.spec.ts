@@ -770,7 +770,7 @@ test.describe("on the graph", () => {
     });
   });
 
-  test("How the stars work draws the four numbers, the gusts, the shore sectors and a live hour worked through", async ({
+  test("How the stars work: the wind, the way it blows and the waves, each to try", async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -783,67 +783,85 @@ test.describe("on the graph", () => {
     await expect(
       page.locator(`[data-top-bar] [data-view-switch="chart"]`),
     ).toHaveAttribute("href", "/?spot=brandon");
-    // Ours, the only stars there are until the rider makes their own.
-    const band = page.locator('[data-band-table] [data-band="ours"]');
-    await expect(band).toContainText("11");
-    await expect(band).toContainText("15–22");
-    await expect(band).toContainText("35");
-    await expect(band).toContainText("you");
-    await expect(page.locator('[data-band="own"]')).toHaveCount(0);
-    await expect(page.locator("[data-score-chart]")).toBeVisible();
-    // The hours the stars were agreed on, worked out live: solid, and
-    // outlined for what the gusts took.
-    const agreed: [string, number, number][] = [
-      ["15 kn gusting 25", 5, 5],
-      ["20 kn gusting 25", 5, 5],
-      ["20 kn gusting 30", 4, 5],
-      ["25 kn gusting 30", 4, 4],
-      ["30 kn, steady", 1, 1],
-      ["22 kn gusting 35", 1, 5],
-      ["32 kn or more, steady", 0, 0],
-      ["10 kn, steady", 0, 0],
+
+    // The wind and its gusts: the hours the stars were agreed on, on ours,
+    // and the rider kneels, flies or falls with them.
+    const wind = page.locator("[data-try-wind]");
+    const slide = (name: string, value: number) =>
+      page.getByRole("slider", { name, exact: true }).fill(String(value));
+    const agreed: [number, number, RegExp, string][] = [
+      [15, 25, /^5 of 5 stars$/, "fly"],
+      [20, 25, /^5 of 5 stars$/, "fly"],
+      [20, 30, /^4 of 5 stars, 5 possible$/, "fly"],
+      [25, 30, /^4 of 5 stars$/, "fly"],
+      [30, 30, /^1 of 5 star$/, "fly"],
+      [22, 35, /^1 of 5 star, 5 possible$/, "fly"],
+      [32, 32, /^0 of 5 stars$/, "fall"],
+      [10, 10, /^0 of 5 stars$/, "kneel"],
     ];
-    const gusts = page.locator("[data-gust-table]");
-    for (const [what, stars, potential] of agreed) {
-      const cell = gusts
-        .locator("tr", { hasText: what })
-        .locator('[data-rated="ours"]');
-      await expect(cell, what).toHaveAttribute(
-        "data-example-stars",
-        String(stars),
-      );
-      await expect(cell, what).toHaveAttribute(
-        "data-example-potential",
-        String(potential),
+    for (const [kn, gust, stars, pose] of agreed) {
+      await slide("Wind", kn);
+      await slide("Gusts", gust);
+      const what = `${kn} gusting ${gust}`;
+      await expect(
+        wind.locator("[aria-live] svg[role=img]"),
+        what,
+      ).toHaveAttribute("aria-label", stars);
+      await expect(wind.locator("[data-pose]"), what).toHaveAttribute(
+        "data-pose",
+        pose,
       );
     }
-    await expect(page.locator("[data-sectors]")).toBeVisible();
-    const shore = page.locator("[data-shore-table]");
-    for (const range of ["0–30°", "30–70°", "70–110°", "110–150°", "150–180°"])
-      await expect(shore).toContainText(range);
-    // Cross-offshore costs a star; offshore is never.
-    await expect(shore.locator("tr", { hasText: "110–150°" })).toContainText(
-      "−1\u00a0star",
+    // The scale over the wind's slider: five stars from 15 knots to 22.
+    await expect(
+      page.locator('[data-star-scale="wind"] [data-run]'),
+    ).toHaveCount(11);
+    for (const run of ["11:1", "15:5", "23:4", "32:0"])
+      await expect(
+        page.locator(`[data-star-scale="wind"] [data-run="${run}"]`),
+      ).toBeAttached();
+
+    // The wind turned round the beach: cross-offshore costs a star, and
+    // offshore never has any.
+    const dial = page.locator("[data-beach-dial]");
+    for (const [angle, way, says] of [
+      [0, "Onshore", "It loses no stars."],
+      [90, "Cross-shore", "It loses no stars."],
+      [-130, "Cross-offshore", "It loses 1 star."],
+      [180, "Offshore", "It never gets stars."],
+    ] as const) {
+      await slide("Wind direction", angle);
+      await expect(dial.locator("[data-dial-way]")).toHaveText(way);
+      await expect(dial).toContainText(says);
+    }
+    // And by hand, on the ring itself: the foot of it is onshore.
+    const ring = (await dial.locator("[data-dial-ring]").boundingBox())!;
+    await page.mouse.click(ring.x + ring.width / 2, ring.y + ring.height - 6);
+    await expect(dial.locator("[data-dial-way]")).toHaveText("Onshore");
+
+    // The waves: a long swell is five, chop none, and the wind and the way
+    // they come in count.
+    const waves = page.locator("[data-try-waves]");
+    const rated = waves.locator("[aria-live] svg[role=img]");
+    await slide("Wave height out at sea", 4);
+    await slide("Seconds between waves", 14);
+    await expect(rated).toHaveAttribute("aria-label", /^5 of 5 wave stars/);
+    await slide("Seconds between waves", 10);
+    await waves.getByRole("button", { name: /^Onshore/ }).click();
+    await expect(rated).toHaveAttribute(
+      "aria-label",
+      "3 of 5 wave stars, 1 taken off",
     );
-    await expect(shore.locator("tr", { hasText: "150–180°" })).toContainText(
-      "no stars",
-    );
-    await expect(shore.locator("tr", { hasText: "0–30°" })).toContainText(
-      "no change",
-    );
-    // No levels, no gusty-wind setting, no wing that costs a star.
-    await expect(page.locator("main")).not.toContainText(
-      /Learning|Advanced|very gusty|loses a star/,
-    );
-    await expect(page.locator("[data-other-table]")).toContainText(
-      "Your weight or your wings",
-    );
+    await waves.getByRole("button", { name: /^Past the beach/ }).click();
+    await expect(rated).toHaveAttribute("aria-label", /^0 of 5 wave stars/);
+    await waves.getByRole("button", { name: /^Straight in/ }).click();
+    await slide("Seconds between waves", 5);
+    await expect(rated).toHaveAttribute("aria-label", /^0 of 5 wave stars/);
+
+    await expect(page.locator("[data-force5-days]")).toContainText("HARMONIE");
     await expect(
       page.locator("main [data-settings-link]").first(),
     ).toHaveAttribute("href", "/?settings");
-    const ledger = page.locator("[data-ledger]");
-    await expect(ledger).toContainText("Average wind");
-    await expect(ledger).toContainText(/Rating(no stars|\d of 5)/);
     expect(errors).toEqual([]);
   });
 

@@ -277,14 +277,17 @@
   --color-medal-silver: #aeb6c2;
   --color-medal-bronze: #c98d5e;
 
-  /* The sea at dusk over an empty or a missing page (ui/SeaScene.tsx): one
-     picture, so the same in both themes. */
+  /* The sea at dusk over an empty or a missing page (ui/SeaScene.tsx), and in
+     the moving pictures of How the stars work (spot/web/stars): one picture,
+     so the same in both themes. The foam and the sand are the moving ones'. */
   --color-scene-sky: #12262c;
   --color-scene-land: #0c1a1f;
   --color-scene-sea-1: #17505a;
   --color-scene-sea-2: #13434c;
   --color-scene-sea-3: #103840;
   --color-scene-sun: #ff9ad3;
+  --color-scene-foam: #eef8fa;
+  --color-scene-sand: #c8a97e;
 
   /* ---- type ------------------------------------------------------------ */
 

@@ -530,6 +530,16 @@
           "$type": "color",
           "$value": "#ff9ad3",
           "$description": "The sea at dusk over an empty page: the sun and its light on the water."
+        },
+        "foam": {
+          "$type": "color",
+          "$value": "#eef8fa",
+          "$description": "The sea at dusk in the stars' pictures: the white water and the rider."
+        },
+        "sand": {
+          "$type": "color",
+          "$value": "#c8a97e",
+          "$description": "The sea at dusk in the stars' pictures: the beach."
         }
       }
     },
@@ -2127,7 +2137,7 @@
           "$extensions": {
             "com.sprintengine": {
               "role": "decoration",
-              "use": "The drawing at the head of an empty or missing page (ui/SeaScene.tsx), and nowhere else.",
+              "use": "The drawing at the head of an empty or missing page (ui/SeaScene.tsx) and the moving pictures of How the stars work (spot/web/stars), and nowhere else.",
               "doNotUse": "As text, data, a state, or any other surface."
             }
           }
@@ -2139,7 +2149,7 @@
           "$extensions": {
             "com.sprintengine": {
               "role": "decoration",
-              "use": "The drawing at the head of an empty or missing page (ui/SeaScene.tsx), and nowhere else.",
+              "use": "The drawing at the head of an empty or missing page (ui/SeaScene.tsx) and the moving pictures of How the stars work (spot/web/stars), and nowhere else.",
               "doNotUse": "As text, data, a state, or any other surface."
             }
           }
@@ -2151,7 +2161,7 @@
           "$extensions": {
             "com.sprintengine": {
               "role": "decoration",
-              "use": "The drawing at the head of an empty or missing page (ui/SeaScene.tsx), and nowhere else.",
+              "use": "The drawing at the head of an empty or missing page (ui/SeaScene.tsx) and the moving pictures of How the stars work (spot/web/stars), and nowhere else.",
               "doNotUse": "As text, data, a state, or any other surface."
             }
           }
@@ -2163,7 +2173,7 @@
           "$extensions": {
             "com.sprintengine": {
               "role": "decoration",
-              "use": "The drawing at the head of an empty or missing page (ui/SeaScene.tsx), and nowhere else.",
+              "use": "The drawing at the head of an empty or missing page (ui/SeaScene.tsx) and the moving pictures of How the stars work (spot/web/stars), and nowhere else.",
               "doNotUse": "As text, data, a state, or any other surface."
             }
           }
@@ -2175,7 +2185,7 @@
           "$extensions": {
             "com.sprintengine": {
               "role": "decoration",
-              "use": "The drawing at the head of an empty or missing page (ui/SeaScene.tsx), and nowhere else.",
+              "use": "The drawing at the head of an empty or missing page (ui/SeaScene.tsx) and the moving pictures of How the stars work (spot/web/stars), and nowhere else.",
               "doNotUse": "As text, data, a state, or any other surface."
             }
           }
@@ -2187,7 +2197,31 @@
           "$extensions": {
             "com.sprintengine": {
               "role": "decoration",
-              "use": "The drawing at the head of an empty or missing page (ui/SeaScene.tsx), and nowhere else.",
+              "use": "The drawing at the head of an empty or missing page (ui/SeaScene.tsx) and the moving pictures of How the stars work (spot/web/stars), and nowhere else.",
+              "doNotUse": "As text, data, a state, or any other surface."
+            }
+          }
+        },
+        "foam": {
+          "$type": "color",
+          "$value": "{ref.color.scene.foam}",
+          "$description": "The sea at dusk, the white water and the rider. --color-scene-foam. Not re-themed.",
+          "$extensions": {
+            "com.sprintengine": {
+              "role": "decoration",
+              "use": "The drawing at the head of an empty or missing page (ui/SeaScene.tsx) and the moving pictures of How the stars work (spot/web/stars), and nowhere else.",
+              "doNotUse": "As text, data, a state, or any other surface."
+            }
+          }
+        },
+        "sand": {
+          "$type": "color",
+          "$value": "{ref.color.scene.sand}",
+          "$description": "The sea at dusk, the beach. --color-scene-sand. Not re-themed.",
+          "$extensions": {
+            "com.sprintengine": {
+              "role": "decoration",
+              "use": "The drawing at the head of an empty or missing page (ui/SeaScene.tsx) and the moving pictures of How the stars work (spot/web/stars), and nowhere else.",
               "doNotUse": "As text, data, a state, or any other surface."
             }
           }

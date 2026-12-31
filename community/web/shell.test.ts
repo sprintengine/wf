@@ -223,12 +223,14 @@ describe("S5: the header", () => {
     );
     expect(out).toContain("data-spot-search");
     expect(out).toMatch(/<a href="\/\?map"[^>]*data-view-switch="chart"/);
-    expect(out).toMatch(/<nav class="[^"]*" aria-label="Community">/);
     // No "wingfoil.ie / Community" label beside the wordmark: the page says it.
     expect(out).not.toMatch(/>Community</);
   });
 
   it("signed out is Sign in, and nothing a reader cannot use", async () => {
+    // The way in is the menu's (ui/AccountFace.tsx), in a build with accounts.
+    vi.stubEnv("VITE_FEATURE_COMMUNITY", "1");
+    vi.stubEnv("VITE_MARKET_DEV_SWITCH", "1");
     const out = await headerAs(null, quiet);
     expect(out).toContain("Sign in");
     expect(out).not.toContain("New thread");
@@ -237,8 +239,9 @@ describe("S5: the header", () => {
     expect(out).not.toContain("bg-accent");
   });
 
-  it("signed in is New thread, the bell and the member", async () => {
+  it("signed in is New thread and the bell", async () => {
     const out = await headerAs("aoife", { ...quiet, unread: 4 });
+    expect(out).toMatch(/<nav class="[^"]*" aria-label="Community">/);
     expect(out).not.toContain("Sign in");
     expect(out).toMatch(/<a href="\/community\?new=1"[^>]*>.*New thread/);
     expect(out).toMatch(
@@ -246,8 +249,6 @@ describe("S5: the header", () => {
     );
     // The number is for the eye; the label has already said it.
     expect(out).toMatch(/<span class="[^"]*" aria-hidden="true">4<\/span>/);
-    // Their name is the way to their own profile.
-    expect(out).toMatch(/<a href="\/community\/u\/me"[^>]*>aoife<\/a>/);
   });
 
   it("draws no badge, and says no number, when nothing is unread", async () => {
@@ -436,6 +437,9 @@ describe("S3 and S4: the shell around a route", () => {
   });
 
   it("is a header, the rail and one main column, signed out", async () => {
+    // The way in is the menu's (ui/AccountFace.tsx), in a build with accounts.
+    vi.stubEnv("VITE_FEATURE_COMMUNITY", "1");
+    vi.stubEnv("VITE_MARKET_DEV_SWITCH", "1");
     const out = await shellAs(null, "/community");
     expect(out.match(/<header/g)).toHaveLength(1);
     expect(out.match(/<nav [^>]*aria-label="Channels"/g)).toHaveLength(1);

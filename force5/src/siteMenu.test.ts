@@ -186,30 +186,26 @@ describe("the navigation", () => {
     );
   const both = { market: true, community: true };
 
-  it("is the forecast, your settings, help, then the sections, Use with AI last, in groups named for a screen reader, each row with its glyph", () => {
+  it("is the forecast, what riders share, help, then yours, Settings last, in groups named for a screen reader, each row with its glyph", () => {
     const markup = rows({ current: "chart", features: both });
     expect(names(markup)).toEqual([
-      "Chart",
       "Spot finder",
-      "Settings",
+      "Chart",
+      "CommunityPreview",
+      "MarketplacePreview",
       "About the map",
       "How the stars work",
       "Take the tour",
-      "MarketplacePreview",
-      "CommunityPreview",
       "Use with AI",
+      "Your account",
+      "Settings",
     ]);
     // The groups are named for a screen reader, and no name is drawn over
     // them: space alone sets them apart.
     const groups = [...markup.matchAll(/<ul [^>]*aria-label="([^"]*)"/g)].map(
       (m) => m[1],
     );
-    expect(groups).toEqual([
-      "Forecast",
-      "Your settings",
-      "Help",
-      "More from wingfoil.ie",
-    ]);
+    expect(groups).toEqual(["Forecast", "Riders", "Help", "Yours"]);
     expect(markup).not.toMatch(/<h\d/);
     const links = markup.match(/<a [^>]*>[\s\S]*?<\/a>/g) ?? [];
     for (const link of links) expect(link).toMatch(/<svg[^>]*class="g-set"/);
@@ -221,6 +217,7 @@ describe("the navigation", () => {
       glyphs.starsFrom,
       glyphs.tour,
       glyphs.useWithAi,
+      glyphs.account,
     ]) {
       const path = glyph.find((part) => "d" in part);
       const drawn = !!path && "d" in path && markup.includes(`d="${path.d}"`);
@@ -279,17 +276,20 @@ describe("the navigation", () => {
       "/market",
       "/community",
       "/ai",
+      "/community/u/me",
     ])
       expect(markup).toContain(`href="${href}"`);
   });
 
-  it("draws nothing at all of the marketplace or the community when they are off", () => {
+  it("draws nothing at all of the marketplace when it is off, and the community as coming soon, with no way in", () => {
     const markup = rows({
       current: "chart",
       features: { market: false, community: false },
     });
-    expect(markup).not.toMatch(/Marketplace|Community|\/market|\/community/);
-    expect(markup.match(/<li[ >]/g)).toHaveLength(7);
+    expect(markup).not.toMatch(/Marketplace|\/market|\/community/);
+    expect(markup.replace(/<[^>]+>/g, " ")).toMatch(/Community\s+Coming soon/);
+    expect(names(markup).join()).not.toContain("Community");
+    expect(markup.match(/<li[ >]/g)).toHaveLength(8);
     expect(markup).not.toContain("Preview");
   });
 
@@ -300,7 +300,7 @@ describe("the navigation", () => {
     // nothing merged can switch a section on by itself.
     expect(FEATURES.market).toBe(false);
     expect(FEATURES.community).toBe(false);
-    expect(rows({ current: "ai" })).not.toMatch(/Marketplace|Community/);
+    expect(rows({ current: "ai" })).not.toMatch(/Marketplace|\/community/);
     expect(read("deploy/local/Dockerfile.web")).not.toMatch(
       /VITE_FEATURE_(MARKET|COMMUNITY)/,
     );
@@ -312,6 +312,10 @@ describe("the navigation", () => {
     expect(set.length).toBeGreaterThan(0);
     for (const [, name, value] of set)
       expect(value, name).toBe(`\${{ vars.${name} }}`);
+  });
+
+  it("warns of nothing at its foot", () => {
+    expect(SOURCE).not.toMatch(/Forecasts can be wrong/i);
   });
 
   it("has no rows of a page's own: the chart's layers are its rail", () => {

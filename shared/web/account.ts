@@ -26,7 +26,11 @@ export function publishAccount(next: SiteAuth | null): void {
 
 /** The page's session, or null while no sign-in has been loaded. */
 export const useAccount = (): SiteAuth | null =>
-  useSyncExternalStore(subscribe, () => auth);
+  useSyncExternalStore(
+    subscribe,
+    () => auth,
+    () => null,
+  );
 
 /** Whether the caller is the one to hold the provider, for as long as it is mounted. */
 export function useHoldsAccount(): boolean {
@@ -39,5 +43,9 @@ export function useHoldsAccount(): boolean {
       said();
     };
   }, [me]);
-  return useSyncExternalStore(subscribe, () => holders[0] === me);
+  return useSyncExternalStore(
+    subscribe,
+    () => holders[0] === me,
+    () => false,
+  );
 }

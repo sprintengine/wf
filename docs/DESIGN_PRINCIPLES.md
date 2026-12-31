@@ -1301,8 +1301,16 @@ picking a day goes back to it.
 
 **2026-12-29 — The foot of the spot page is its data sources.** The owner, of
 "Check the water before you go out" and a notice that the water notices were
-not loading: "Get rid of this at the bottom here." What stays is a closed
+not loading: "Get rid of this at the bottom here." What stayed was a closed
 "Data sources", since the licences ask for the credit.
+
+**2026-12-31 — A spot page ends with its comments, and has no sources line.**
+The owner, of "Data sources": "I want those to be hidden. You see them if you
+open up the weather warnings." So a warning's credit and a water notice's are
+under their own chevron, and the rest are listed in the site's terms. A warning
+is its name and its dates: it says what it does to the stars only when it takes
+them. The warnings, Lost and found and the comments are all the width of the
+page, so their edges line up.
 
 ## Still open
 
@@ -2599,8 +2607,9 @@ filled a step lighter, and so is a chosen trophy on the leaderboards.
 in". So the name is the wordmark's sister (`Force5`), in the list of models too,
 where a name was only ever in Inter. The wind is in the 5 alone, whose top is
 drawn out like a flag. An F made of a weather chart's feathers was tried and
-dropped: its third arm read as a mistake. Over the webcam it is the F and the 5,
-and the word after it is "model", not "simulation". It stands alone: a circle
+dropped: its third arm read as a mistake. Over the webcam it is the F and the 5
+and nothing more ("that's all you need"): the hour is already on the page. It
+stands alone: a circle
 round the F and the 5 was tried beside a heading, filled and then as a fine
 ring, and dropped.
 
@@ -2623,3 +2632,46 @@ the page is scrolled. This brings back a readout over the graphs (gone since
   models have the whole width.
 - **The card holds the room of its longest hour:** the wave stars' place is kept
   at night, and a line that wraps keeps the lines that the week's longest needs.
+
+**2026-12-31 — Who is signed in shows on every page, and a map carries less.**
+The owner: "whenever you're logged in, there should be something on the screen
+to show that you're logged in on every screen", and of the map: "get rid of"
+the wordmark, and "the search icon keeps jumping around". So:
+
+- **The rider's face stands beside the menu button on every page,** over a map
+  too, and at the top of the menu. It goes to their account. It is kept on the
+  device, so it is drawn with the page. Signed out, a plain figure at the same
+  place opens the sign-in. The chart alone has it only in the menu.
+- **The search is beside the menu everywhere:** in the top bar on a computer
+  and on a phone, and over a map. List and Map, the search and the menu stand
+  at the same places on the map and on the list.
+- **No wordmark over a map.** The menu's head has it, and it goes home. This
+  replaces the wordmark's own pill there.
+- **What floats over a map shows more of it through** (`--map-float`). On a
+  phone's finder map the buttons at the top and the side are the time line's
+  own glass (`--map-glass`): one look for all that floats there.
+- **A phone's round buttons at the map's side go while a spot's card is open:**
+  pushed up by the card, they covered the menu.
+- **The menu's order** is the Spot finder and the chart; what riders share;
+  help, Use with AI last of it; then Your account, Your activities and
+  Settings. This replaces the order of 2026-10-29. "Forecasts can be wrong" is
+  gone from its foot.
+- **The community, switched off, stays in the menu as "Coming soon",** greyed
+  and no link. The account is then a page of its own, `/account`: the nickname,
+  the sign-in's own settings, signing out and deleting it.
+- **A sign-in comes back to where it was opened,** from the comments to the
+  comments.
+- **"No advertising" is not a house rule.**
+
+**2026-12-31 — A phone's time bar is one slim line that opens while it is
+used.** The owner, of the bar with the day over the hours: "far too much on the
+screen", "I just wanted this to be very small and minimal", and that things on
+the map "could be more transparent". So at rest the map's foot is a line 36px
+tall, the map seen through it: the hour on its thumb between the arrows that
+step the day. While it is used the hours' figures rise over it and a small pill
+says the day, and both fold away a moment after.
+
+- **The hour never folds away.** On another day than today it has the weekday
+  with it, and from a week on the date too.
+- **What is pressed is still 44px tall.** It reaches past the line, over the map.
+- **With a spot's card open the day comes alone,** the card having the hours.

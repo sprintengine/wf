@@ -1348,13 +1348,15 @@
    the boxes' soft shadow. */
 .chart-tools {
   position: absolute;
-  top: max(14px, calc(env(safe-area-inset-top) + 8px));
-  left: max(14px, env(safe-area-inset-left));
-  right: max(14px, env(safe-area-inset-right));
+  /* Where the top bar has the same buttons, so none moves from one to the other. */
+  top: env(safe-area-inset-top);
+  right: max(24px, env(safe-area-inset-right));
   z-index: 23;
   display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
+  /* The bar's, without the hairline under it. */
+  height: 63px;
+  justify-content: flex-end;
   pointer-events: none;
 }
 .chart-tools > * {
@@ -1365,29 +1367,40 @@
 .chart-tools:has([data-spot-search][data-phone]) {
   z-index: var(--z-index-dialog);
 }
-.ct-start,
 .ct-end {
   display: flex;
+  align-items: center;
   gap: 8px;
 }
-/* The wordmark: a pill the map shows through a little (.map-float). */
-.ct-brand {
-  display: flex;
-  align-items: center;
-  height: 44px;
-  padding: 0 16px 2px;
-  border-radius: var(--radius-pill);
-  color: var(--color-ink);
-  text-decoration: none;
-}
-.ct-brand:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-}
+/* Each shows the map through, as what floats at its foot does (.map-float). */
 .chart-tools .ct-end > button,
 .chart-tools .f5-site-menu > button,
 .chart-tools [data-spot-search-open] {
+  border-color: transparent;
+  background: var(--map-float);
+  box-shadow:
+    var(--shadow-float),
+    inset 0 0 0 1px var(--color-line);
+}
+.chart-tools [data-account-face] > span {
   box-shadow: var(--shadow-float);
+}
+/* A phone's finder map has one glass for all that floats on it: the buttons
+   at the top and the side, and the time line at the foot (.is-slim). */
+.app-shell[data-narrow="map"] {
+  --map-glass: color-mix(in srgb, var(--color-ground) 35%, transparent);
+  --map-glass-blur: blur(10px) saturate(1.4);
+}
+.app-shell[data-narrow="map"]
+  :is(
+    .chart-tools .ct-end > button,
+    .chart-tools .f5-site-menu > button,
+    .chart-tools [data-spot-search-open],
+    .md-side .map-float
+  ) {
+  background: var(--map-glass);
+  backdrop-filter: var(--map-glass-blur);
+  -webkit-backdrop-filter: var(--map-glass-blur);
 }
 /* The finder's List: a pill as tall as the round buttons beside it. */
 .chart-tools .view-switch {
@@ -1400,9 +1413,8 @@
 }
 @media (max-width: 720px) {
   .chart-tools {
-    top: max(10px, calc(env(safe-area-inset-top) + 6px));
-    left: max(10px, env(safe-area-inset-left));
-    right: max(10px, env(safe-area-inset-right));
+    height: 55px;
+    right: max(16px, env(safe-area-inset-right));
   }
 }
 
@@ -1800,11 +1812,6 @@ p.map-legend {
   user-select: none;
   -webkit-user-select: none;
 }
-.ds-days {
-  display: flex;
-  max-width: 260px;
-  margin: 0 auto;
-}
 .ds-hours {
   position: relative;
   height: 54px;
@@ -1915,6 +1922,143 @@ p.map-legend {
 .ds-input:focus-visible + .ds-thumb {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
+}
+/* A phone's map: one slim line, the day's arrows at its two ends. The figures
+   and the day's name stand over it while it is used. What can be pressed
+   reaches past the line, over the map, to a thumb's height. */
+.day-scrub.is-slim {
+  --ds-thumb: 54px;
+  position: relative;
+  padding: 0;
+}
+.day-scrub.is-elsewhere {
+  --ds-thumb: 84px;
+}
+.day-scrub.is-again {
+  --ds-thumb: 106px;
+}
+.is-slim [data-finder-days] {
+  gap: 0;
+}
+.is-slim [data-day-step] {
+  position: relative;
+  width: 44px;
+  height: 36px;
+  min-height: 0;
+}
+.is-slim [data-day-step]::after {
+  content: "";
+  position: absolute;
+  inset: -8px 0 0;
+}
+.is-slim .ds-hours {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+}
+.is-slim :is(.ds-track, .ds-gone) {
+  top: 16px;
+  left: 0;
+}
+.is-slim .ds-track {
+  right: 0;
+}
+.is-slim .ds-gone {
+  width: calc(var(--ds-thumb) / 2 + var(--ds-at) * (100% - var(--ds-thumb)));
+}
+.is-slim .ds-now {
+  top: 11px;
+}
+.is-slim .ds-thumb {
+  height: 26px;
+  font-size: var(--text-label);
+  line-height: 26px;
+}
+.is-slim .ds-input {
+  top: -8px;
+  height: 44px;
+}
+/* One sheet of glass under it all, the map seen through it at rest. Used, it
+   grows a shelf for the figures and is more solid. It is drawn here and not on
+   the dock, whose round buttons are glass of their own. */
+.is-slim::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 calc(-1px - env(safe-area-inset-bottom));
+  background: var(--map-glass);
+  backdrop-filter: var(--map-glass-blur);
+  -webkit-backdrop-filter: var(--map-glass-blur);
+  transition:
+    top var(--transition-duration-fast) ease-out,
+    background-color var(--transition-duration-fast) ease-out;
+}
+.is-slim.is-open::before {
+  top: -22px;
+  background: var(--map-float);
+}
+.is-slim .ds-track {
+  background: color-mix(in srgb, var(--color-ink) 45%, transparent);
+}
+.is-slim .ds-mark {
+  top: -16px;
+  color: var(--color-ink);
+}
+.ds-day {
+  position: absolute;
+  bottom: calc(100% + 30px);
+  left: 50%;
+  margin: 0;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  background: var(--color-ground);
+  box-shadow: var(--shadow-float);
+  transform: translateX(-50%);
+  font: 600 var(--text-label) / 26px var(--font-body);
+  white-space: nowrap;
+  color: var(--color-ink);
+  pointer-events: none;
+}
+.ds-day span {
+  font-weight: 500;
+  color: var(--color-ink-muted);
+}
+.is-slim .ds-mark,
+.ds-day {
+  opacity: 0;
+  transition: opacity var(--transition-duration-fast) ease-out;
+}
+.is-slim.is-open .ds-mark,
+.is-open .ds-day {
+  opacity: 1;
+}
+/* Open, it stands over a spot's card and the round buttons make room. With a
+   card open its own hours are the figures, so the day's name comes alone. */
+.map-dock:has(.day-scrub.is-open) {
+  z-index: 27;
+}
+.narrow-foot:not(:has(.spot-peek)) .map-dock:has(.day-scrub.is-open) .md-side {
+  transform: translateY(-22px);
+}
+.narrow-foot .md-side {
+  transition: transform var(--transition-duration-fast) ease-out;
+}
+.narrow-foot:has(.spot-peek) .is-slim .ds-mark {
+  display: none;
+}
+.narrow-foot:has(.spot-peek) .is-slim::before {
+  top: 0;
+}
+.narrow-foot:has(.spot-peek) .ds-day {
+  bottom: calc(100% + 4px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-slim::before,
+  .is-slim .ds-mark,
+  .ds-day,
+  .narrow-foot .md-side {
+    transition: none;
+  }
 }
 /* Inside .map-footer, standing on the scrub bar's top edge. Not placed from
    a measured height: that lands a frame or more after the bar changes height,
@@ -2150,8 +2294,8 @@ p.map-legend {
 /* ---------- the finder under the width for the list beside the map ---------- */
 /* The map or the list (src/App.tsx `narrow`), the map first: under the top
    bar a map the height of the screen, or the list scrolling the page. Either
-   map has the dock at its foot, the screen's width: the day and its steps, and
-   under them its hours. No zoom buttons: two fingers zoom. The list has no dock. */
+   map has the dock at its foot, the screen's width: one slim line of the day's
+   hours between the arrows that step the day. No zoom buttons: two fingers zoom. The list has no dock. */
 .app-shell[data-narrow="map"] .finder-under {
   visibility: hidden;
 }
@@ -2165,6 +2309,7 @@ p.map-legend {
   pointer-events: auto;
 }
 .narrow-foot .map-dock {
+  background: none;
   padding-bottom: calc(1px + env(safe-area-inset-bottom));
 }
 /* ---------- a spot's peek ---------- */
@@ -2185,7 +2330,13 @@ p.map-legend {
     cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
 }
 .narrow-foot .md-side {
-  bottom: calc(100% + 8px + var(--nf-peek, 0px));
+  right: 16px;
+  bottom: calc(100% + 8px);
+}
+/* A spot's card has the foot of the map: the round buttons wait until it is
+   closed, rather than climb over the ones at the top. */
+.narrow-foot:has(.spot-peek) .md-side {
+  display: none;
 }
 @keyframes spot-peek-in {
   from {

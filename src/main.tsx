@@ -30,6 +30,7 @@ import {
   opensFullChart,
   PHONE_WIDTH,
 } from "../force5/src/siteNav";
+import { PREFS_KEY } from "../force5/src/prefs";
 import { openingPath } from "./lastView";
 import { hasVisited, markVisited, opensLanding } from "../landing/web/visitor";
 import { applyTheme, watchTheme } from "../shared/web/theme";
@@ -42,6 +43,12 @@ import { applyTheme, watchTheme } from "../shared/web/theme";
 if (window.self === window.top) watchTheme();
 else {
   Storage.prototype.setItem = () => {};
+  // The page may bring the settings that the picture is taken with, as the
+  // frame's name.
+  const { getItem } = Storage.prototype;
+  Storage.prototype.getItem = function (key) {
+    return (key === PREFS_KEY && window.name) || getItem.call(this, key);
+  };
   applyTheme("dark");
 }
 
@@ -133,8 +140,7 @@ const LostFoundPage = React.lazy(
 const isLostFound =
   FEATURES.lostFound && isLostFoundPath(window.location.pathname);
 
-// A rider's account, while the community, which has it otherwise, is off;
-// with that on, its path was sent on to `/` above.
+// A rider's account, while the community, which has it otherwise, is off.
 const AccountPage = React.lazy(() => import("../spot/web/account/AccountPage"));
 const isAccount = isAccountPath(window.location.pathname);
 

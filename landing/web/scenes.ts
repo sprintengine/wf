@@ -15,18 +15,15 @@ export const PHONE_TOUR: Tour = {
   spot: "donabate",
   near: "53.476,-6.118",
   size: [402, 815],
-  opensOnMap: true,
   webcamAt: 370,
   presses: { list: [310, 32], spot: [201, 407] },
 };
-/** Kilcrea, from the list, on a laptop. */
+/** Kilcrea's page on a laptop, dragged through its hours. */
 export const LAPTOP_TOUR: Tour = {
   spot: "kilcrea",
-  near: "53.469,-6.176",
-  size: [1120, 700],
-  opensOnMap: false,
-  webcamAt: 0,
-  presses: { spot: [212, 380] },
+  size: [1280, 800],
+  webcamAt: 64,
+  drag: { across: [423, 688, 1029, 1220], down: 700 },
 };
 
 type Wait = (ms: number, pass: number) => Promise<void>;
@@ -205,9 +202,10 @@ function tide(root: HTMLElement) {
 /* ---------------------------------------------------------- the events map */
 
 /**
- * The events slide out of their spot, once, when most of the map is in view.
- * The moving picture ends on the one in the page, which a reader who asked for less
- * motion is left with.
+ * A finger presses Dollymount, its events slide out, and it presses one, whose
+ * page opens: a moving picture, over and over, from when most of the map is
+ * first in view. A reader who asked for less motion is left with the picture in
+ * the page, of the events that have slid out.
  */
 function events(root: HTMLElement) {
   const map = root.querySelector<HTMLImageElement>('[data-scene="events"]');

@@ -18,17 +18,19 @@
  * The menu is a drawer from the right, where its button is at the far right
  * of the top bar on every page (ui/TopBar.tsx): a modal <dialog> over the
  * kit's backdrop, so the focus is trapped in it and the page behind is inert.
- * A quiet sheet: the wordmark and a close button at the bar's height, the
- * site's navigation in groups that space alone keeps apart, with one line
+ * A quiet sheet: the wordmark, the rider's face and a close button at the
+ * bar's height, the site's navigation in groups that space alone keeps apart, with one line
  * icon a row and no rules between them, the page you are on on a soft pill,
- * and at the foot the one line every page owes a rider, with small links to
- * the privacy policy, the terms and support. Light, Dark or Auto is
+ * and at the foot small links to the privacy policy, the terms and support. Light, Dark or Auto is
  * the first part of Settings (src/Settings.tsx). A finger can push it back
  * off to the right.
  *
+ * Beside its button, on every page but the chart, is the face of whoever is signed in
+ * (ui/AccountFace.tsx), the way to their account, or a figure that signs in.
+ *
  * The navigation is one menu, in one order, wherever it is opened: the
- * forecast, your settings, help, then the site's other sections, Use with AI
- * last (force5/src/siteNav.ts). The chart's layers are not in it: they are
+ * forecast, what riders share, help, then your account and Settings last
+ * (force5/src/siteNav.ts). The chart's layers are not in it: they are
  * its Layers sheet (src/LayersSheet.tsx), from the button beside the menu's.
  */
 import { Menu, X } from "lucide-react";
@@ -41,6 +43,7 @@ import {
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
+import { AccountFace, AccountLink, useSignIn } from "../../ui/AccountFace";
 import { useFadeOut } from "../../ui/Backdrop";
 import { Button } from "../../ui/Button";
 import { backdropPress, onBackdrop } from "../../ui/Dialog";
@@ -66,12 +69,11 @@ import {
 } from "../../shared/web/glyphSet";
 import {
   INFO_PAGES,
-  SECTIONS_GROUP_NAME,
-  SITE_NAV_GROUPS,
-  siteSections,
+  FINDER_HREF,
+  siteNavGroups,
   type SiteNavId,
+  type SiteNavRow,
   type SitePageId,
-  type SiteSectionId,
 } from "./siteNav";
 
 /*
@@ -81,9 +83,10 @@ import {
 const HOOK = "f5-site-menu";
 
 /** Each row's glyph, beside its name in the drawer. */
-const ROW_GLYPH: Record<SiteNavId | Exclude<SiteSectionId, "map">, GlyphDef> = {
+const ROW_GLYPH: Record<SiteNavRow["id"], GlyphDef> = {
   chart: windMap,
   finder: spotFinder,
+  account,
   settings,
   about,
   stars: starsFrom,
@@ -93,7 +96,6 @@ const ROW_GLYPH: Record<SiteNavId | Exclude<SiteSectionId, "map">, GlyphDef> = {
   "lost-found": lostFound,
   sessions: track,
   leaderboards: trophy,
-  account,
   ai: useWithAi,
 };
 
@@ -108,13 +110,13 @@ export const DRAG = { SLOP: 8, CLOSE_AT: 70, FLICK: 0.5 } as const;
 
 export const siteMenuStyles = tv({
   slots: {
-    root: `${HOOK} pointer-events-auto relative inline-flex`,
+    root: `${HOOK} pointer-events-auto relative inline-flex items-center gap-2 max-wide:gap-1`,
     /*
      * The drawer: the full height of the screen at the right edge, on the
      * ground, its corners facing the page rounded to a sheet's, one soft
-     * shadow (and in dark a faint edge). Its list scrolls between the head
-     * and the foot, and it leaves the vertical pan to the browser so a
-     * sideways drag is the script's.
+     * shadow (and in dark a faint edge). Its list, the small links at its
+     * end, scrolls under the head, and the vertical pan is left to the
+     * browser so a sideways drag is the script's.
      */
     drawer: [
       "fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-90 max-w-11/12 open:flex open:flex-col",
@@ -123,15 +125,17 @@ export const siteMenuStyles = tv({
       "pt-safe-0 pb-safe-0 font-body text-ink",
       "backdrop:scrim drawer-slide",
     ],
-    // The wordmark and the close button, at the top bar's height. Space, not
-    // a rule, sets it off from the rows.
+    // The wordmark, the face of whoever is signed in and the close button, at
+    // the top bar's height. Space, not a rule, sets it off from the rows.
     head: "flex h-16 shrink-0 items-center justify-between gap-3 pr-3 pl-6 max-wide:h-14 max-wide:pl-5",
-    body: "min-h-0 flex-1 overflow-y-auto px-3 pt-1 pb-4",
+    brand: ["rounded-control text-ink no-underline", RING],
+    account: "flex items-center gap-1",
+    body: "flex min-h-0 flex-1 flex-col overflow-y-auto px-3 pt-1",
     /*
      * A group of rows. No name is drawn over it: the space before it, far
      * wider than the space between its rows, is what sets it apart.
      */
-    list: "m-0 mt-5 flex list-none flex-col gap-0.5 p-0 first:mt-0",
+    list: "m-0 mt-4 flex list-none flex-col gap-0.5 p-0 first:mt-0",
     /*
      * A row: a name with its line icon, the height of touch, on a soft pill
      * under the pointer. No rule between rows.
@@ -143,12 +147,11 @@ export const siteMenuStyles = tv({
       RING,
     ],
     glyph: "inline-flex size-5 shrink-0 items-center justify-center text-ink-2",
-    // A quiet "Preview" at the end of a section's row that is not finished.
+    // A quiet "Preview" at the end of a section's row that is not finished,
+    // or "Coming soon" on one that cannot be opened yet.
     preview:
       "ml-auto rounded-full bg-sunken px-2 py-0.5 font-body text-label font-medium text-ink-muted",
-    // The one line every page owes a rider.
-    foot: "grid shrink-0 gap-3 px-6 pt-3.5 pb-5 max-wide:px-5",
-    small: "m-0 font-body text-label leading-normal text-ink-muted",
+    foot: "mt-auto shrink-0 px-3 pt-5 pb-5 max-wide:px-2",
     // Privacy, Terms and Support: small plain links in a line, each a
     // finger's height on a touch screen.
     links: "m-0 flex list-none flex-wrap gap-x-4 p-0",
@@ -165,6 +168,13 @@ export const siteMenuStyles = tv({
      * `aria-current="page"`.
      */
     current: { true: { row: "bg-sunken font-semibold", glyph: "text-ink" } },
+    // Named and not a link: quieter, and nothing under the pointer.
+    soon: {
+      true: {
+        row: "text-ink-muted not-disabled:hover:bg-transparent",
+        glyph: "text-ink-muted",
+      },
+    },
   },
 });
 
@@ -204,12 +214,11 @@ const plainPress = (event: ReactMouseEvent) =>
 
 /**
  * The site's navigation, the same rows in the same order on every page, in
- * its groups (SITE_NAV_GROUPS), then the site's other sections, Use with AI
- * last. Each group is a list named for a screen reader; the eye sees only
+ * its groups (siteNavGroups). Each group is a list named for a screen reader; the eye sees only
  * the space between them. Each is a link with its line icon, and the page you are on is
  * marked. Only the sections switched on in this build are drawn: with the
- * marketplace or the community off (as production has them,
- * shared/web/features.ts), nothing of it is; on, they say "Preview".
+ * marketplace off (shared/web/features.ts), nothing of it is; the community
+ * off stays, as "Coming soon", and is no link. On, both say "Preview".
  */
 export function SiteNav({
   current,
@@ -227,27 +236,30 @@ export function SiteNav({
    */
   go?: Partial<Record<SiteNavId, () => void>>;
   features?: Pick<SiteFeatures, "market" | "community"> &
-    Partial<
-      Pick<SiteFeatures, "comments" | "lostFound" | "events" | "sessions">
-    >;
+    Partial<Omit<SiteFeatures, "gust">>;
   /** Handed the first row, for the drawer to focus as it opens. */
   first?: (el: HTMLAnchorElement | null) => void;
   /** Following a row: the drawer shuts. */
   onFollow?: () => void;
 }) {
   const styles = siteMenuStyles();
-  const row = (
-    {
-      id,
-      href,
-      label,
-    }: { id: keyof typeof ROW_GLYPH; href: string; label: string },
-    index: number,
-  ) => {
+  const row = ({ id, href, label, soon }: SiteNavRow, index: number) => {
     const here = id === current;
     const own = go[id as SiteNavId];
     const preview = id === "market" || id === "community";
-    const s = siteMenuStyles({ current: here });
+    const s = siteMenuStyles({ current: here, soon });
+    if (soon)
+      return (
+        <li key={id}>
+          <span className={s.row()}>
+            <span className={s.glyph()}>
+              <ChartGlyph glyph={ROW_GLYPH[id]} />
+            </span>
+            {label}
+            <span className={s.preview()}>Coming soon</span>
+          </span>
+        </li>
+      );
     return (
       // On a phone the chart is here alone, for whoever wants it: the
       // finder's Map and List are the top bar's. Its tour is not.
@@ -287,25 +299,10 @@ export function SiteNav({
       </li>
     );
   };
-  // The map is the chart, in the navigation: it is not a section again.
-  const sections = siteSections(features).flatMap((section) =>
-    section.id === "map" ? [] : [{ ...section, id: section.id }],
-  );
-  const groups = [
-    ...SITE_NAV_GROUPS.map((group) => ({
-      name: group.name,
-      rows: group.rows as readonly {
-        id: keyof typeof ROW_GLYPH;
-        href: string;
-        label: string;
-      }[],
-    })),
-    { name: SECTIONS_GROUP_NAME, rows: sections },
-  ];
   let index = 0;
   return (
     <nav aria-label="Site">
-      {groups.map((group) => (
+      {siteNavGroups(features).map((group) => (
         <ul key={group.name} className={styles.list()} aria-label={group.name}>
           {group.rows.map((entry) => row(entry, index++))}
         </ul>
@@ -326,9 +323,12 @@ export function SiteMenu({
   go,
   /** Which sections are switched on: the build's, unless a test says. */
   features = FEATURES,
+  /** The account beside the button. The chart has it in the menu alone. */
+  accountBeside = true,
 }: {
   current: SitePageId | null;
   go?: Partial<Record<SiteNavId, () => void>>;
+  accountBeside?: boolean;
   features?: Pick<SiteFeatures, "market" | "community">;
 }) {
   const [open, setOpen] = useState(false);
@@ -462,9 +462,11 @@ export function SiteMenu({
   };
 
   const styles = siteMenuStyles();
+  const account = useSignIn();
 
   return (
     <div className={styles.root()}>
+      <AccountFace {...account} beside={accountBeside} />
       <Button
         ref={trigger}
         icon
@@ -525,15 +527,38 @@ export function SiteMenu({
           }}
         >
           <div className={styles.head()}>
-            <Wordmark />
-            <Button
-              variant="quiet"
-              icon
-              aria-label="Close menu"
-              onClick={close}
+            <a
+              href={FINDER_HREF}
+              className={styles.brand()}
+              aria-label="wingfoil.ie, the Spot finder"
+              draggable={false}
+              onClick={(event) => {
+                if (plainPress(event) && go?.finder) {
+                  event.preventDefault();
+                  close();
+                  go.finder();
+                } else close();
+              }}
             >
-              <X size={18} strokeWidth={1.75} aria-hidden="true" />
-            </Button>
+              <Wordmark />
+            </a>
+            <div className={styles.account()}>
+              <AccountLink
+                // The sign-in opens on the page, which a modal drawer covers.
+                onSignIn={() => {
+                  close();
+                  account.signIn();
+                }}
+              />
+              <Button
+                variant="quiet"
+                icon
+                aria-label="Close menu"
+                onClick={close}
+              >
+                <X size={18} strokeWidth={1.75} aria-hidden="true" />
+              </Button>
+            </div>
           </div>
           <div className={styles.body()}>
             <SiteNav
@@ -545,28 +570,24 @@ export function SiteMenu({
               }}
               onFollow={close}
             />
-          </div>
-          <div className={styles.foot()}>
-            <p className={styles.small()}>
-              Forecasts can be wrong. Always look at the water before you go
-              out.
-            </p>
-            <ul className={styles.links()} aria-label="About this site">
-              {INFO_PAGES.map((page) => (
-                <li key={page.id}>
-                  <a
-                    className={styles.link()}
-                    href={page.href}
-                    draggable={false}
-                    // Shut as a row does: the page opens over the map, and
-                    // the way back finds the menu closed.
-                    onClick={close}
-                  >
-                    {page.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
+            <div className={styles.foot()}>
+              <ul className={styles.links()} aria-label="About this site">
+                {INFO_PAGES.map((page) => (
+                  <li key={page.id}>
+                    <a
+                      className={styles.link()}
+                      href={page.href}
+                      draggable={false}
+                      // Shut as a row does: the page opens over the map, and
+                      // the way back finds the menu closed.
+                      onClick={close}
+                    >
+                      {page.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </dialog>
       )}

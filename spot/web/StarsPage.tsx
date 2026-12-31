@@ -197,7 +197,7 @@ export default function StarsPage() {
 
         <section className={s.section()} aria-labelledby="force-5">
           <Heading id="force-5">
-            <Force5 />, our physics model of the wind and waves
+            <Force5 />, our physics engine for wind and waves
           </Heading>
           <p className={s.p()}>
             Force 5 is the forecast we start you on. We build it from the

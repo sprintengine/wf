@@ -83,15 +83,14 @@ test("the map opens first, then the list, which has no dock", async ({
   await expect(switchTo(page, "List")).toBeVisible();
   await expect(switchTo(page, "Map")).toHaveCount(0);
   await expect(page.locator(".maplibregl-canvas")).toBeVisible();
-  // The dock is the day with its steps, the list's head being off the
-  // screen, and under it the day's hours with the hour on the thumb. Over
+  // The dock is one slim line, the day's hours with the hour on the thumb
+  // between the arrows that step the day. Over
   // its right end stand the map's own locate button and, under it, the field
   // that is on as one round button, Wind's at first. No play and no zoom
   // buttons. The legend stands over the dock for a moment as the map opens,
   // and goes.
   const hours = foot(page).locator("[data-day-scrub]");
   await expect(hours).toBeVisible();
-  await expect(hours).toContainText("Today");
   await expect(hours.getByRole("button")).toHaveCount(2);
   await expect(foot(page).getByRole("button", { name: /^Play/ })).toHaveCount(
     0,
@@ -104,22 +103,22 @@ test("the map opens first, then the list, which has no dock", async ({
   const dockBox = (await foot(page).locator(".map-dock").boundingBox())!;
   expect(dockBox.x).toBe(0);
   expect(dockBox.width).toBe(390);
-  expect(dockBox.height).toBeLessThanOrEqual(112);
+  expect(dockBox.height).toBeLessThanOrEqual(40);
   const foldBox = (await fold.boundingBox())!;
   const trackBox = (await foot(page)
     .locator("[data-hour-track]")
     .boundingBox())!;
   // The round button is over the dock's right end, and the hours have its
-  // width.
+  // width between the two arrows.
   expect(foldBox.y + foldBox.height).toBeLessThanOrEqual(dockBox.y);
   expect(
-    Math.abs(foldBox.x + foldBox.width - (dockBox.x + dockBox.width - 12)),
+    Math.abs(foldBox.x + foldBox.width - (dockBox.x + dockBox.width - 16)),
   ).toBeLessThanOrEqual(2);
   const locateBox = (await foot(page)
     .getByRole("button", { name: "Use my location" })
     .boundingBox())!;
   expect(locateBox.y + locateBox.height).toBeLessThanOrEqual(foldBox.y);
-  expect(trackBox.width).toBeGreaterThanOrEqual(dockBox.width - 32);
+  expect(trackBox.width).toBeGreaterThanOrEqual(dockBox.width - 88);
   expect(trackBox.height).toBeGreaterThanOrEqual(44);
   await expect(page.locator(".map-legend")).toHaveCount(0, { timeout: 8000 });
   // Pressed, the button opens the four chips in its place, one above the
@@ -215,12 +214,12 @@ test("a phone's full chart is the menu's alone, and the menu leads back to the f
   await page.goto("/");
   await expect(switchTo(page, "List")).toBeVisible();
   const bar = page.locator("[data-top-bar]");
-  // The map has the screen, with no top bar: the wordmark, the search, List
-  // and the site menu float over it, and there is no Chart button among them.
+  // The map has the screen, with no top bar: List, the search and the
+  // site menu float over it, no wordmark, and there is no Chart button among them.
   await expect(bar).toBeHidden();
   await expect(
     tools(page).getByRole("link", { name: "wingfoil.ie, the Spot finder" }),
-  ).toBeVisible();
+  ).toHaveCount(0);
   for (const name of ["Search spots", "List", "Site menu"])
     await expect(tools(page).getByRole("button", { name })).toBeVisible();
   await expect(
@@ -342,8 +341,8 @@ test("a pill tapped turns light and opens its card; tapped again it opens its sp
   );
   await expect(card.locator("[data-block]").first()).toBeVisible();
   await expect(card.locator('[data-card-reading="weather"]')).toBeVisible();
-  // Over the hours and on the screen, its pill clear of it, and the
-  // map's round buttons over it.
+  // Over the hours and on the screen, its pill clear of it, and the map's
+  // round buttons away until it is closed.
   await expect
     .poll(async () => {
       const box = (await peek(page).boundingBox())!;
@@ -353,9 +352,8 @@ test("a pill tapped turns light and opens its card; tapped again it opens its sp
     .toBe(true);
   const box = (await peek(page).boundingBox())!;
   const dockBox = (await foot(page).locator(".map-dock").boundingBox())!;
-  const locate = (await page.locator("[data-locate]:visible").boundingBox())!;
+  await expect(page.locator("[data-locate]:visible")).toHaveCount(0);
   expect(box.y + box.height).toBeLessThanOrEqual(dockBox.y);
-  expect(locate.y + locate.height).toBeLessThanOrEqual(box.y);
   expect(box.x).toBeGreaterThanOrEqual(0);
   expect(box.x + box.width).toBeLessThanOrEqual(390);
   // An hour pressed on its wind is the map's hour.

@@ -33,9 +33,24 @@
 .ld img {
   display: block;
 }
+/* Its first line, up to the compound, fits the narrowest phone and the
+   column beside the phone's picture. */
 .ld h1 {
-  font-size: clamp(2.4rem, 1rem + 4.4vw, 4.5rem);
+  --ld-fits: 8.6vw;
+  font-size: min(var(--ld-fits), 4.2rem);
   line-height: 0.98;
+}
+.ld h1 span {
+  white-space: nowrap;
+}
+/* The hyphen has too much room at this size. */
+.ld h1 span span {
+  margin-inline: -0.05em;
+}
+@media (min-width: 900px) {
+  .ld h1 {
+    --ld-fits: 4.5vw;
+  }
 }
 .ld h1 em {
   display: block;
@@ -260,11 +275,25 @@
 .ld-end .ld-actions {
   justify-content: center;
 }
-/* The bots' marks, stacked, each in a disc of its own. */
+/* As wide as the button beside it: the bots' marks, and what it did in their
+   place once it is pressed. */
+.ld-actions:has(.ld-bot) {
+  display: inline-grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+@media (max-width: 340px) {
+  .ld-actions:has(.ld-bot) .ld-btn:not(.ld-bot) {
+    padding-inline: 0.9em;
+  }
+  .ld-bot .ld-bots {
+    gap: 2px;
+  }
+}
 .ld-bot.ld-bot.ld-bot {
-  gap: 10px;
+  position: relative;
   height: auto;
-  padding-block: 0;
+  padding: 0;
   border-radius: var(--radius-full);
   font-size: inherit;
   background: var(--color-landing-card);
@@ -274,6 +303,29 @@
   display: flex;
   align-items: center;
   gap: 7px;
+}
+.ld-bots[data-said] {
+  visibility: hidden;
+}
+.ld-said {
+  position: absolute;
+}
+.ld-said.is-ask {
+  visibility: hidden;
+}
+.ld-bot:focus-visible .ld-bots {
+  visibility: hidden;
+}
+.ld-bot:focus-visible .is-ask {
+  visibility: visible;
+}
+@media (hover: hover) {
+  .ld-bot:hover .ld-bots {
+    visibility: hidden;
+  }
+  .ld-bot:hover .is-ask {
+    visibility: visible;
+  }
 }
 .ld-bots :is(img, b) {
   width: 18px;
@@ -529,6 +581,12 @@
 .ld-tap.is-on {
   opacity: 1;
   transform: none;
+}
+/* Dragged: it is moved in small steps, so nothing eases it. */
+.ld-tap.is-held {
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease;
 }
 .ld-mac-base {
   position: relative;
@@ -1034,16 +1092,38 @@
     padding-bottom: 0;
   }
 }
-/* The watch, over the corner of the activity that it recorded. */
+/* The watch, beside the figures of the activity that it recorded: over the
+   edge of the site's page, and clear of its words. */
+.is-activity .ld-tile-page {
+  overflow: visible;
+}
 .ld-watch {
   position: absolute;
-  right: clamp(4px, 3vw, 36px);
-  top: -30px;
-  width: clamp(112px, 24%, 168px);
+  right: -24px;
+  bottom: -44px;
+  width: 22%;
   height: auto;
   filter: drop-shadow(
     0 18px 24px color-mix(in srgb, var(--color-landing-shade) 80%, transparent)
   );
+}
+@media (max-width: 699px) {
+  .is-activity {
+    margin-bottom: 24px;
+  }
+  .ld-watch {
+    right: -6px;
+    bottom: -20px;
+    width: 32%;
+  }
+}
+/* Near the edge of the screen, its shadow fades out before it is cut there. */
+@media (max-width: 1239px) {
+  .ld-watch {
+    filter: drop-shadow(
+      0 8px 6px color-mix(in srgb, var(--color-landing-shade) 55%, transparent)
+    );
+  }
 }
 .ld-watch .is-dark {
   stop-color: var(--color-device-body);
@@ -1075,7 +1155,7 @@
 }
 @media (min-width: 900px) {
   .ld-tiles {
-    grid-template-columns: 11fr 14fr;
+    grid-template-columns: 2fr 3fr;
     row-gap: clamp(36px, 4vw, 56px);
   }
   .is-board,
@@ -1096,7 +1176,6 @@
     height: 0;
     min-height: 100%;
     object-fit: cover;
-    object-position: 50% 25%;
   }
 }
 

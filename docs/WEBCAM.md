@@ -3,13 +3,13 @@
 A photo taken at the spot, with the water in it drawn from the forecast: the
 shore, the land and the sky are the photo's, and only the water moves. It
 stands beside the hour's cards, in the satellite picture's place, and follows
-the hour the page shows. It says what it is wherever it is drawn: "Force 5
-model" and the forecast hour.
+the hour the page shows. The F and the 5 of Force 5 over it say whose it is; the
+hour is the page's to say.
 
-- `spot/web/webcam/webcams.ts` lists the spots that have one, turns
+- `spot/web/webcam/webcams.ts` lists the spots that have one, and turns
   the page's row into what the engine takes.
 - `spot/web/webcam/WebcamCard.tsx` and `WebcamPicture.tsx` are the card, its
-  large picture, the label and the wind's arrow. The arrow is turned to the way
+  picture, the label and the wind's arrow. The arrow is turned to the way
   the camera faces, so it points the way the wind blows over the water in view.
   So is the small compass beside it. Play and pause is in the middle, as on a
   video: out of sight while it plays, until the pointer is over the picture or a
@@ -54,6 +54,10 @@ Where the sun is in front of the camera, small faces of the water throw it back:
 each is a point that flashes and goes, more of them where the water already leans
 the right way (`GLINTS` in `sea.ts`).
 
+The sun itself is drawn where it stands at that hour, whenever it is in the view
+(`SUN` in `sea.ts`): a white patch with a glow round it, warmer when it is low,
+dimmed by cloud and hidden behind the land.
+
 ## The camera
 
 `camera.ts` does to the picture what a cheap webcam does: a little dried salt on
@@ -76,7 +80,8 @@ The landing page runs the site itself on a phone and on a laptop
 (`landing/web/live.ts`), and each opens a spot with a webcam: Donabate on the
 phone and Kilcrea on the laptop, both at today's best hour (`?at=best`,
 `bestHour` in `spot/web/spot.ts`): by day, and with the fullest tide of the hours
-within a star of the best. They are frames of the spot's page, so nothing
+within a star of the best. On the laptop a finger then drags along the wind graph,
+and the water is drawn for each hour that it passes. They are frames of the spot's page, so nothing
 here is drawn twice. The pictures that stand until they are drawn are retaken with
 `scripts/landing/shots.mjs`.
 

@@ -96,7 +96,9 @@ test("/community is the header, the rail from the API and one main column", asyn
   ).toBeVisible();
   // Signed out on this build: Sign in, and nothing a reader cannot use.
   const actions = page.getByRole("navigation", { name: "Community" });
-  await expect(actions.getByRole("button", { name: "Sign in" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Sign in", exact: true }),
+  ).toBeVisible();
   await expect(actions.getByText("New thread")).toHaveCount(0);
 
   await expect(rail(page).getByRole("searchbox")).toHaveAccessibleName(

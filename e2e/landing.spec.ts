@@ -31,13 +31,13 @@ test.describe("the landing page", () => {
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto("/?welcome");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-      "The wing foil forecast for Ireland. Free, by riders, for riders.",
+      "The community-driven wing foiling platform. Now launching in Ireland.",
     );
     await expect(page.getByRole("heading", { level: 2 })).toHaveText([
       // Its logo, which a screen reader is not told, and then the name.
-      /The Force 5 physics model$/,
-      "A physics model built on ten years of data.",
-      "Personalise your star ratings.",
+      /The Force 5 physics engine$/,
+      "Intertidal seabed, modelled on 10 years of data.",
+      "Personalise your ideal conditions.",
       "By the community, for the community.",
       "Your number one spot for wing foiling in Ireland.",
     ]);
@@ -57,7 +57,7 @@ test.describe("the landing page", () => {
     await expect(page).toHaveURL(/\/stars#force-5$/);
     await expect(
       page.getByRole("heading", {
-        name: "Force 5, our physics model of the wind and waves",
+        name: "Force 5, our physics engine for wind and waves",
       }),
     ).toBeInViewport();
   });
@@ -67,7 +67,7 @@ test.describe("the landing page", () => {
     // Scrolled to its foot, so the pictures further down are asked for.
     await page.locator(".ld-foot").scrollIntoViewIfNeeded();
     const pictures = page.locator('.ld img[src^="/landing/"]');
-    await expect(pictures).toHaveCount(10);
+    await expect(pictures).toHaveCount(12);
     await expect
       .poll(() =>
         pictures.evaluateAll((imgs) =>
@@ -150,12 +150,15 @@ test.describe("the landing page", () => {
   }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.goto("/?welcome");
-    await page
-      .getByRole("button", { name: "Copy prompt for your bot" })
-      .click();
-    await expect(
-      page.getByRole("button", { name: "Copied. Paste it to your bot" }),
-    ).toBeVisible();
+    const button = page.getByRole("button", {
+      name: "Copy prompt for bots",
+    });
+    const words = button.getByText("Prompt for bots");
+    await expect(words).toBeHidden();
+    await button.hover();
+    await expect(words).toBeVisible();
+    await button.click();
+    await expect(button).toHaveText("Prompt copied");
     const copied = await page.evaluate(() => navigator.clipboard.readText());
     expect(copied).toMatch(/MCP server at https?:\/\/\S+\/api\/mcp /);
   });
@@ -237,14 +240,20 @@ test("the phone and the laptop run the site itself", async ({ page }) => {
   await page.goto("/?welcome");
   const laptop = page.locator('[data-scene="mac"]');
   await laptop.scrollIntoViewIfNeeded();
-  const finder = laptop.frameLocator('iframe[src*="near="]');
-  await expect(finder.locator('a[href="/spot/kilcrea"]').first()).toBeAttached({
-    timeout: 30000,
-  });
   const spot = laptop.frameLocator('iframe[src="/spot/kilcrea?at=best"]');
   await expect(spot.getByRole("heading", { level: 1 })).toContainText(
     "Kilcrea",
+    { timeout: 30000 },
   );
+  // On its graph, for the finger to drag along.
+  await expect(spot.locator("[data-graph-svg]").first()).toBeAttached();
+  await page.locator('[data-scene="phone"]').scrollIntoViewIfNeeded();
+  const finder = page
+    .locator('[data-scene="phone"]')
+    .frameLocator('iframe[src*="near="]');
+  await expect(finder.locator(".maplibregl-canvas")).toBeAttached({
+    timeout: 30000,
+  });
   // They keep nothing: the reader is still a first-time visitor.
   expect(await visited(page)).toBeNull();
   expect(

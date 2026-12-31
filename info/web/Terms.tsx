@@ -24,7 +24,7 @@ export function TermsPage() {
       >
         Terms of use
       </Heading>
-      <Updated>2 November 2026</Updated>
+      <Updated>31 December 2026</Updated>
 
       <Section title="Who we are">
         <P>
@@ -138,8 +138,8 @@ export function TermsPage() {
           the internet, you must offer them its source code.
         </P>
         <P>
-          The data the site shows keeps its own licence, and is credited where
-          it is shown:
+          The data the site shows keeps its own licence. It comes from these
+          sources:
         </P>
         <List>
           <li>
@@ -156,7 +156,13 @@ export function TermsPage() {
             riding places from Fáilte Ireland (CC BY 4.0), OpenStreetMap (ODbL)
             and the <Link href={PLACES}>other sources we list</Link>;
           </li>
-          <li>depths from EMODnet Bathymetry (CC BY 4.0);</li>
+          <li>weather warnings from Met Éireann (CC BY 4.0);</li>
+          <li>bathing water notices from the EPA (CC BY 4.0);</li>
+          <li>
+            each spot's past wind and waves, generated using E.U. Copernicus
+            Marine Service Information;
+          </li>
+          <li>depths from EMODnet Bathymetry and INFOMAR (CC BY 4.0);</li>
           <li>
             the map from OpenStreetMap's contributors, drawn by OpenFreeMap;
           </li>

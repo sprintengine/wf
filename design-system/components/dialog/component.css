@@ -48,10 +48,6 @@
   max-width: var(--sem-container-dialog-wide);
 }
 
-.wf-dialog--picture {
-  max-width: var(--sem-container-dialog-picture);
-}
-
 /* The page behind, blurred under a wash. */
 .wf-dialog::backdrop {
   background: var(--sem-color-scrim);

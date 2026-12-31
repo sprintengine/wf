@@ -4,8 +4,8 @@ import {
   AT_PARAM,
   CHART_HREF,
   SETTINGS_HREF,
-  SITE_NAV,
-  SITE_NAV_GROUPS,
+  accountHref,
+  siteNavGroups,
   mapAsk,
   SITE_SECTIONS,
   asksChart,
@@ -161,7 +161,6 @@ describe("SITE_SECTIONS", () => {
       { id: "lost-found", href: "/lost-and-found", label: "Lost and found" },
       { id: "sessions", href: "/dashboard", label: "Your activities" },
       { id: "leaderboards", href: "/leaderboards", label: "Leaderboards" },
-      { id: "account", href: "/account", label: "Your account" },
       { id: "ai", href: "/ai", label: "Use with AI" },
     ]);
   });
@@ -175,31 +174,75 @@ describe("SITE_SECTIONS", () => {
   });
 });
 
-describe("SITE_NAV", () => {
-  it("is the forecast, your settings and help, in named groups, on every page", () => {
+describe("the menu's navigation", () => {
+  const all = {
+    market: true,
+    community: true,
+    lostFound: true,
+    sessions: true,
+  };
+  const none = { market: false, community: false };
+
+  it("is the forecast, what riders share, help, then what is yours with Settings last", () => {
     expect(
-      SITE_NAV_GROUPS.map((group) => [
+      siteNavGroups(all).map((group) => [
         group.name,
         group.rows.map((row) => row.label),
       ]),
     ).toEqual([
-      ["Forecast", ["Chart", "Spot finder"]],
-      ["Your settings", ["Settings"]],
-      ["Help", ["About the map", "How the stars work", "Take the tour"]],
+      ["Forecast", ["Spot finder", "Chart"]],
+      [
+        "Riders",
+        ["Community", "Lost and found", "Marketplace", "Leaderboards"],
+      ],
+      [
+        "Help",
+        ["About the map", "How the stars work", "Take the tour", "Use with AI"],
+      ],
+      ["Yours", ["Your account", "Your activities", "Settings"]],
     ]);
-    expect(SITE_NAV.map((row) => row.href)).toEqual([
-      "/?map",
+  });
+
+  it("leaves out what is switched off, and a group with nothing in it", () => {
+    expect(siteNavGroups(none).map((group) => group.name)).toEqual([
+      "Forecast",
+      "Riders",
+      "Help",
+      "Yours",
+    ]);
+    expect(
+      siteNavGroups(none).flatMap((group) => group.rows.map((row) => row.href)),
+    ).toEqual([
       "/",
-      "/?settings",
+      "/?map",
+      "/community",
       "/?about",
       "/stars",
       "/?tour",
+      "/ai",
+      "/?settings",
     ]);
-    // Each is the map's bundle's but How the stars work, the spot bundle's.
-    for (const row of SITE_NAV)
-      expect(OWN_BUNDLE_PATHS.some((p) => p.test(row.href))).toBe(
-        row.id === "stars",
-      );
+  });
+
+  it("keeps the community, switched off, as a row that is coming", () => {
+    const row = (community: boolean) =>
+      siteNavGroups({ ...all, community })
+        .flatMap((group) => group.rows)
+        .find(({ id }) => id === "community");
+    expect(row(false)?.soon).toBe(true);
+    expect(row(true)?.soon).toBeFalsy();
+  });
+
+  it("goes to the account where there is one to see", () => {
+    expect(accountHref(all)).toBe("/community/u/me");
+    // The community is off: the account has a page of its own.
+    for (const on of ["market", "comments", "lostFound", "events", "sessions"])
+      expect(accountHref({ ...none, [on]: true }), on).toBe("/account");
+    expect(isSwitchedOffPath("/account", { ...none, comments: true })).toBe(
+      false,
+    );
+    expect(isSwitchedOffPath("/account", none)).toBe(true);
+    expect(accountHref(none)).toBeNull();
   });
 
   it("reads what an address asks the map to open, once, on the home page", () => {
@@ -376,13 +419,13 @@ describe("siteSections", () => {
       siteSections({ market, community }).map((s) => s.id);
     expect(ids(true, true)).toEqual(["map", "market", "community", "ai"]);
     expect(ids(false, false)).toEqual(["map", "ai"]);
-    expect(ids(true, false)).toEqual(["map", "market", "account", "ai"]);
+    expect(ids(true, false)).toEqual(["map", "market", "ai"]);
     expect(ids(false, true)).toEqual(["map", "community", "ai"]);
     expect(
       siteSections({ market: false, community: false, sessions: true }).map(
         (s) => s.id,
       ),
-    ).toEqual(["map", "sessions", "leaderboards", "account", "ai"]);
+    ).toEqual(["map", "sessions", "leaderboards", "ai"]);
   });
 });
 
@@ -393,19 +436,6 @@ describe("isSwitchedOffPath", () => {
       expect(isSwitchedOffPath(path, rest)).toBe(true);
       expect(isSwitchedOffPath(path, { ...rest, lostFound: true })).toBe(false);
     }
-  });
-
-  it("is the account's, unless it has no home in the community and there is a sign-in", () => {
-    const rest = { market: false, lostFound: true };
-    expect(isSwitchedOffPath("/account", { ...rest, community: false })).toBe(
-      false,
-    );
-    expect(isSwitchedOffPath("/account", { ...rest, community: true })).toBe(
-      true,
-    );
-    expect(
-      isSwitchedOffPath("/account", { market: false, community: false }),
-    ).toBe(true);
   });
 
   it("is a switched-off section's path, and nothing else", () => {
@@ -433,14 +463,13 @@ describe("isSwitchedOffPath", () => {
 });
 
 describe("APP_ROUTES", () => {
-  it("is every section with a bundle of its own, then the riders, the spot page, the stars, the information pages, the spot finder, the track, an event and a shared session", () => {
+  it("is every section with a bundle of its own, then the riders, the spot page, the stars, the information pages, the spot finder, the track, an event, a shared session and the account", () => {
     expect(APP_ROUTES).toEqual([
       "/market",
       "/community",
       "/lost-and-found",
       "/dashboard",
       "/leaderboards",
-      "/account",
       "/ai",
       "/riders",
       "/spot",
@@ -452,6 +481,7 @@ describe("APP_ROUTES", () => {
       "/track",
       "/event",
       "/activity",
+      "/account",
     ]);
   });
 });

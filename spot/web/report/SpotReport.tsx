@@ -43,8 +43,7 @@ import {
   cameFromFinder,
   spotHref,
 } from "../../../force5/src/siteNav";
-import { LEVEL_LABEL, MET_WARNINGS_PAGE } from "../../../force5/src/warnings";
-import { BEACHES_PAGE } from "../../../force5/src/waterQuality";
+import { LEVEL_LABEL } from "../../../force5/src/warnings";
 import type { Rider } from "../../../force5/src/stars";
 import {
   FEET_PER_METRE,
@@ -117,10 +116,10 @@ import { waveStars, type WaveRating } from "../../../force5/src/waveStars";
 import { seaFace, type Face, type Sea } from "../../../force5/src/waveFace";
 import { warningName } from "../Warnings";
 import { noticeWords } from "../WaterQuality";
-import { NO_RING, RING, tv } from "../../../ui/tv";
+import { NO_RING, tv } from "../../../ui/tv";
 import { useClickLeavesNoRing } from "../../../ui/useClickLeavesNoRing";
 import { SkyGlyph } from "../glyphs";
-import { pictureCredit, type PictureTide } from "../../../shared/web/satellite";
+import { type PictureTide } from "../../../shared/web/satellite";
 import {
   REPORT_DAYS,
   HOUR,
@@ -231,10 +230,6 @@ const styles = tv({
     alerts: "grid gap-1.5 pt-1 pb-2",
     notices: "pt-9",
     section: "pt-9",
-    link: [
-      "font-body text-body font-medium text-ink underline underline-offset-4 decoration-line",
-      RING,
-    ],
     // A card a day, as many as the forecast reaches: they share the width
     // while they fit, and scroll sideways past it.
     week: "mask-fade-end relative flex min-w-0 flex-1 gap-2 overflow-x-auto scrollbar-none pr-6",
@@ -406,8 +401,6 @@ const styles = tv({
     // was cut back to the well, and a thumb had 32px to hit, not 46.
     shortSwitch: "overflow-visible",
     line: "m-0 pt-4 font-body text-body text-ink-muted",
-    smallPrint:
-      "grid gap-1.5 pt-8 font-body text-label leading-normal font-normal text-ink-muted",
   },
   variants: {
     // With a picture, it stands beside the card.
@@ -983,9 +976,6 @@ export function SpotReport({
           tideAt,
         )
       : null;
-  const webcamDay = webcamRow
-    ? dayNames(dublinDate(webcamRow.time), now)
-    : null;
   const pictureSwitch = webcamConditions && picture && (
     <Segmented
       aria-label="Picture"
@@ -1178,12 +1168,6 @@ export function SpotReport({
                     gust: webcamRow.hour.wind.gust_kn,
                     from: webcamRow.hour.wind.direction_deg,
                   }}
-                  when={
-                    dublinDate(webcamRow.time) === dublinDate(now)
-                      ? clock(webcamRow.time)
-                      : `${webcamDay!.short} ${clock(webcamRow.time)}`
-                  }
-                  day={`${webcamDay!.short} ${webcamDay!.date}, ${clock(webcamRow.time)}`}
                   onFail={() => setWebcamFailed(true)}
                 >
                   {pictureSwitch && (
@@ -1329,38 +1313,6 @@ export function SpotReport({
             )
           )}
           {comments}
-          <div className={s.smallPrint()}>
-            <Disclosure
-              small
-              as="span"
-              title="Data sources"
-              data-disclosure="sources"
-            >
-              <p className="m-0">
-                Weather warnings:{" "}
-                <a
-                  className={s.link({ className: "text-label" })}
-                  href={MET_WARNINGS_PAGE}
-                >
-                  Met Éireann
-                </a>{" "}
-                (CC BY 4.0). Water quality:{" "}
-                <a
-                  className={s.link({ className: "text-label" })}
-                  href={BEACHES_PAGE}
-                >
-                  EPA
-                </a>{" "}
-                (CC BY 4.0)
-                {forecast.water_quality.status === "unavailable" &&
-                  ", not loading right now"}
-                .{picture && ` ${pictureCredit(picture.attribution)}.`}
-                {webcam?.credits && ` Seabed: ${webcam.credits}.`}
-                {!point &&
-                  " History: generated using E.U. Copernicus Marine Service Information."}
-              </p>
-            </Disclosure>
-          </div>
         </main>
       </WaveUnitsContext.Provider>
     </UnitsContext.Provider>
@@ -5584,9 +5536,8 @@ function StarsCell({
                   <NoticeMark level={row.warning.level} />
                   <span>
                     {warningWords}
-                    {row.warning.replaces_rating
-                      ? ": there are no stars while this warning lasts."
-                      : ": this doesn't change the stars."}
+                    {row.warning.replaces_rating &&
+                      ": there are no stars while this warning lasts."}
                   </span>
                 </p>
               )}
@@ -5597,9 +5548,8 @@ function StarsCell({
                   />
                   <span>
                     {watered}
-                    {row.water.replaces_rating
-                      ? ": there are no stars while this notice lasts."
-                      : ": this doesn't change the stars."}
+                    {row.water.replaces_rating &&
+                      ": there are no stars while this notice lasts."}
                   </span>
                 </p>
               )}

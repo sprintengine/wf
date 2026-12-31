@@ -1050,7 +1050,7 @@ describe("S6: a member's profile", () => {
       { handle: ME },
       { useMember: asked },
     );
-    expect(signedOut).toContain("Sign in to see your profile");
+    expect(signedOut).toContain("Sign in to see your account");
     const mine = await pageAs(
       "aoife",
       "Profile",

@@ -3,7 +3,7 @@
  * arrow and what the picture is. The engine is fetched and started once the
  * picture is in sight, so the forecast comes first.
  */
-import { Maximize2, Pause, Play, Waves } from "lucide-react";
+import { Pause, Play, Waves } from "lucide-react";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { Force5, Pressable, Tag } from "../../../ui";
 import { tv } from "../../../ui/tv";
@@ -28,8 +28,6 @@ const styles = tv({
     said: "h-8 gap-2 pr-1 pl-2 tabular-nums",
     part: "flex items-center gap-1",
     rule: "h-4 w-px bg-line-strong",
-    open: "absolute inset-0 rounded-surface",
-    mark: "absolute top-2 right-2 grid size-control-sm place-items-center rounded-full bg-glass text-ink backdrop-blur-glass reduced-transparency:bg-solid reduced-transparency:backdrop-filter-none",
     // As on a video: in the middle while it is paused, and gone once it plays until the pointer is over the picture.
     play: [
       "absolute top-1/2 left-1/2 grid size-16 -translate-1/2 place-items-center rounded-full bg-glass text-ink backdrop-blur-glass",
@@ -106,20 +104,11 @@ export function WebcamPicture({
   webcam,
   conditions,
   wind,
-  when,
-  held = false,
-  onOpen,
   onFail,
 }: {
   webcam: Webcam;
   conditions: Conditions;
   wind: WebcamWind;
-  /** The forecast hour that is drawn: "14:00". */
-  when: string;
-  /** Hold the picture still, as while a larger one is open over it. */
-  held?: boolean;
-  /** Opens it large, where it is not already. */
-  onOpen?: () => void;
   /** This browser cannot draw it. */
   onFail: () => void;
 }) {
@@ -128,7 +117,7 @@ export function WebcamPicture({
   const [drawn, setDrawn] = useState(false);
   // A reader who asks for less motion starts with it paused.
   const [playing, setPlaying] = useState(() => !stillWanted());
-  // A finger cannot hover: the first tap on a playing picture brings up pause for a moment, and the next one opens it large.
+  // A finger cannot hover: a tap on a playing picture brings up pause for a moment.
   const [shown, setShown] = useState(false);
   const touched = useRef(false);
   useEffect(() => {
@@ -137,12 +126,8 @@ export function WebcamPicture({
     return () => clearTimeout(id);
   }, [shown]);
   const tapped = (event: MouseEvent) => {
-    const button = (event.target as Element).closest(
-      "[data-webcam-play], [data-webcam-large]",
-    );
-    if (!touched.current || !playing || shown || button) return;
-    event.stopPropagation();
-    setShown(true);
+    if ((event.target as Element).closest("[data-webcam-play]")) return;
+    if (touched.current && playing) setShown(!shown);
   };
   const failed = useRef(onFail);
   useEffect(() => {
@@ -195,8 +180,8 @@ export function WebcamPicture({
     scene?.set(JSON.parse(key) as Conditions);
   }, [scene, key]);
   useEffect(() => {
-    scene?.rest(held || !playing);
-  }, [scene, held, playing]);
+    scene?.rest(!playing);
+  }, [scene, playing]);
 
   const speed = useSpeed();
   const gust = speed.gust(wind.kn, wind.gust);
@@ -212,7 +197,7 @@ export function WebcamPicture({
       onPointerDownCapture={(event) => {
         touched.current = event.pointerType === "touch";
       }}
-      onClickCapture={tapped}
+      onClick={tapped}
       data-webcam-picture
       data-drawn={drawn}
     >
@@ -222,17 +207,6 @@ export function WebcamPicture({
         role="img"
         aria-label={webcam.alt}
       />
-      {onOpen && (
-        <Pressable
-          className={s.open()}
-          aria-label={`See ${webcam.title} larger`}
-          onClick={onOpen}
-        >
-          <span className={s.mark()} aria-hidden="true" data-webcam-large>
-            <Maximize2 size={16} />
-          </span>
-        </Pressable>
-      )}
       {drawn && (
         <Pressable
           className={s.play()}
@@ -257,9 +231,7 @@ export function WebcamPicture({
       )}
       <div className={s.foot()}>
         <Tag tone="glass" className={s.label()} data-webcam-label>
-          <span>
-            <Force5 short /> model · {when} forecast
-          </span>
+          <Force5 short />
         </Tag>
         <Tag tone="glass" className={s.said()}>
           {webcam.sill === null && beach !== null && (

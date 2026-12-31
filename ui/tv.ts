@@ -45,7 +45,6 @@ export const THEME_NAMES = {
   container: [
     "dialog",
     "dialog-wide",
-    "dialog-picture",
     "reading",
     "measure",
     "page",

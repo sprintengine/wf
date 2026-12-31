@@ -14,7 +14,7 @@ import {
 } from "../../../../ai/web/install";
 import {
   DEFAULT_MODEL,
-  leadOrder,
+  leadNames,
   modelName,
   STARS_MODELS,
   starsFromAt,
@@ -166,7 +166,7 @@ export const MODEL_NOTE =
  * its run." Said under the blend's models, which never rate a star.
  */
 export function modelStarsLine(choice: StarsChoice | null | undefined): string {
-  const [model, then] = leadOrder(starsFromAt(choice)).map(modelName);
+  const [model, then] = leadNames(starsFromAt(choice)).map(modelName);
   return `The stars stay your model's own: ${model}'s${then ? `, then ${then}'s past the end of its run` : ""}.`;
 }
 

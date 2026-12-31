@@ -11,9 +11,15 @@
  * list, and the page draws no picture and leaves no gap.
  */
 import { forecastUrl } from "../../force5/src/urls";
+import { FEATURES } from "./features";
 
 /** Where the list is served from, under the site's BASE_URL. */
 export const SPOT_PICTURES_PATH = "satellite/spots.json";
+/**
+ * Britain's own list, read beside it once Britain's places are on the site:
+ * a set of its own, cut straight from Sentinel-2 (scripts/satellite/spot_looks.py).
+ */
+export const BRITISH_PICTURES_PATH = "satellite/spots-gb.json";
 
 export type PictureTide = "high" | "low";
 
@@ -38,6 +44,8 @@ export interface SpotPictures {
   /** Cut with scripts/satellite/spots.py's enhance(); absent on older sets. */
   enhanced?: boolean;
   spots: SpotPictureEntry[];
+  /** Britain's list, with a folder and a credit of its own. */
+  britain?: SpotPictures;
 }
 
 const finite = (v: unknown): v is number =>
@@ -84,11 +92,19 @@ let shared: Promise<SpotPictures | null> | null = null;
  */
 export function loadSpotPictures(
   load: typeof fetch = (input, init) => fetch(input, init),
+  britain = FEATURES.britain,
 ): Promise<SpotPictures | null> {
-  return (shared ??= load(`${import.meta.env.BASE_URL}${SPOT_PICTURES_PATH}`)
-    .then((response) => (response.ok ? response.json() : null))
-    .then(parseSpotPictures)
-    .catch(() => null));
+  const list = (path: string) =>
+    load(`${import.meta.env.BASE_URL}${path}`)
+      .then((response) => (response.ok ? response.json() : null))
+      .then(parseSpotPictures)
+      .catch(() => null);
+  return (shared ??= Promise.all([
+    list(SPOT_PICTURES_PATH),
+    britain ? list(BRITISH_PICTURES_PATH) : null,
+  ]).then(([own, british]) =>
+    own && british ? { ...own, britain: british } : (own ?? british),
+  ));
 }
 
 /** Forget the list read, for a test. */
@@ -141,7 +157,8 @@ export function spotPicture(
   spot: { id: string; lat: number; lon: number },
 ): SpotPicture | null {
   const entry = pictures.spots.find((s) => s.id === spot.id);
-  if (!entry) return null;
+  if (!entry)
+    return pictures.britain ? spotPicture(pictures.britain, spot) : null;
   const centre = worldPixel(entry.lonLat[0], entry.lonLat[1], pictures.zoom);
   const here = worldPixel(spot.lon, spot.lat, pictures.zoom);
   const x = 0.5 + (here.x - centre.x) / pictures.width;

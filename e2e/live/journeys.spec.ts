@@ -334,7 +334,7 @@ test("a video of a spot goes up from a phone in parts, and leaves with its sende
 }) => {
   const page = await as("aoife", true);
   await page.goto("/add-webcam?spot=kilcrea");
-  const signIn = page.getByRole("button", { name: "Sign in to add yours" });
+  const signIn = page.getByRole("button", { name: "Sign in to upload" });
   const choose = page.getByRole("button", { name: "Choose a video" });
   await expect(signIn.or(choose)).toBeVisible({ timeout: 30000 });
   if (await signIn.isVisible()) await signIn.click();

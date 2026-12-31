@@ -98,8 +98,10 @@ a grey day (until there is one, `dull.jpg` is a drawn layer of cloud), and
 these measured from it: the place and height of the camera, the way it faces,
 its lens and the row of the horizon in pixels. Cut the photo into what is behind
 the water and what stands in front of it (`scenes/`), add the seabed for an open
-beach or a `place.ts` for the rest, and list it in `webcams.ts`. A second view of a
-spot is one more entry in its list. Export the images without metadata.
+beach or a `place.ts` for the rest, and list it in `webcams.ts`, with the spot's id in
+`shared/web/webcamSpots.ts`, which puts the small camera on its card in the Spot
+finder. A second view of a spot is one more entry in its list. Export the images
+without metadata.
 
 ## Riders' videos
 

@@ -229,9 +229,9 @@ export function crawlHtml(
     return [
       crumbs([
         { href: "/", name: "Wing foil forecast" },
-        { name: "How the stars work" },
+        { name: "Our model, explained" },
       ]),
-      `<h1>How the stars work</h1>`,
+      `<h1>Our model, explained</h1>`,
       `<p>Every hour gets pink stars for the wind and green stars for the waves, from 1 to 5. See the stars for every wind, gust, wind direction and wave.</p>`,
       `<p>${link("/spot", "All spots by county")}</p>`,
     ].join("");

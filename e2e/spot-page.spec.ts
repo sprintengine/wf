@@ -770,16 +770,16 @@ test.describe("on the graph", () => {
     });
   });
 
-  test("How the stars work: every wind, gust and wave in its stars", async ({
+  test("Our model, explained: every wind, gust and wave in its stars", async ({
     page,
   }) => {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto("/stars?spot=brandon");
     await expect(
-      page.getByRole("heading", { level: 1, name: "How the stars work" }),
+      page.getByRole("heading", { level: 1, name: "Our model, explained" }),
     ).toBeVisible({ timeout: 30000 });
-    await expect(page).toHaveTitle(/How the stars work/);
+    await expect(page).toHaveTitle(/Our model, explained/);
     await expect(
       page.locator(`[data-top-bar] [data-view-switch="chart"]`),
     ).toHaveAttribute("href", "/?spot=brandon");

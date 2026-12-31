@@ -513,7 +513,7 @@ The period counts most (the owner: "longer period is better"):
 | What is checked | What it does                                                                                                                                                                                                                                                                                     |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Period, whole s | the stars to start from: under 6 none (chop), 6–7 one, 8 two, 9 three, 10–11 four, 12 and over five                                                                                                                                                                                              |
-| Reach           | the swell against the facing: within 45° of straight in, as it is; 45–90°, a star off; past 90°, none (it runs past the beach)                                                                                                                                                                   |
+| Reach           | the swell against the facing: up to 90° off straight in, no star off (the slant already lowers the face); past 90°, none (it runs past the beach)                                                                                                                                                |
 | Wind            | 5 kn or less is glassy, a star on, whatever its direction; offshore or cross-offshore over 5 kn up to 15 kn holds the faces up and cleans them, a star on; offshore or cross-offshore over 15 kn, nothing; onshore or cross-onshore over 5 kn makes them messy, a star off; cross-shore, nothing |
 | Size, face ft   | the face's low end (below): under a 1 ft face too small, none; a 1 ft face one star at most; a 2 ft face three stars at most; from a 3 ft face any size may have five                                                                                                                            |
 
@@ -572,8 +572,8 @@ and as sets and lulls are; the wave stars rate the low end.
   a quarter of it: a sea's mean direction is a mean, some of it wraps in, and
   a facing is coarse; but a quarter is never a big face, so a sheltered beach
   does not claim one. Where the facing or the sea's direction is not known it
-  is taken as straight in. (The reach rule still takes its star off, too: a
-  slanted swell is both smaller on the beach and worse to ride.)
+  is taken as straight in. That is all a
+  slant costs (below).
 - **No period.** The face is the sea's own height, not stood up at all.
 - **Not modelled.** It is a plane, open beach's figure. A reef or a point
   focuses a swell and stands it taller; a sandbank, a shelf or an estuary
@@ -599,7 +599,31 @@ gives the stars on the face by today's rules, with a light offshore wind:
 | 1.5 ft at 9 s (0.5 m)      | three (small)             | three (small)     |
 | half a foot at 14 s        | none                      | one (small)       |
 
-## How the stars work, the page
+### A swell at an angle (31 December 2026)
+
+**The owner, 31 December 2026: a swell at an angle can make a point break,
+"one of the most unique and best wave conditions that you can get".** Until
+then a swell 45–90° off straight in lost a star. It loses none now:
+
+- **The angle was counted twice.** What a slant does to a wave is spread its
+  energy along more of the shore, and the breaker height already has that in
+  its cos α. At 45° a face is 13 % lower, at 70° 35 %, and the size rule takes
+  stars off where that makes it small.
+- **The angle does not make a wave worse.** Whether a wave can be ridden along
+  is its peel angle, between the crest and the line it breaks on (Walker,
+  1974; Hutt, Black and Mead, 2001). At 0° the whole crest breaks at once and
+  closes out; some 30° is the least usually given for surfing. A swell that
+  meets a headland or a reef at an angle, and bends round it, has one.
+- **No star is added either.** On a plane beach refraction turns the crest
+  nearly square to the shore before it breaks, whatever its angle out at sea
+  (a 10 s swell from 60° breaks a metre high at some 12°), so the angle alone
+  makes no point break. It takes a point, a reef or a bank, and we do not hold
+  which spots have one. With that known for a spot, it could have a star on.
+- **Past 90° stays none.** The wave models already bend a swell round the
+  headlands that their grids can see, so a direction past 90° there is a swell
+  running away from the beach.
+
+## Our model, explained, the page
 
 `/stars` (`spot/web/StarsPage.tsx`) shows the rating and does not explain it
 (the owner's rulings, 31 December 2026: "nice novel ways to have it
@@ -612,7 +636,7 @@ code, with a line or so of words:
 - **Wind direction** (`stars/WindStars.tsx`): the same winds, five ways at the
   beach, with what each costs.
 - **Waves** (`stars/WaveStars.tsx`): every height with every period,
-  then the same grid by how the waves come in and by the wind on them.
+  then the same grid by wave direction and by the wind on them.
 - **Force 5** (`stars/Detail.tsx`): the next fifteen days in the squares of the
   forecast that each stretch comes from.
 

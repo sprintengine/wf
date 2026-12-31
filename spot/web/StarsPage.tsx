@@ -1,5 +1,5 @@
 /**
- * "How the stars work", at /stars: the whole rating in pictures of small
+ * "Our model, explained", at /stars: the whole rating in pictures of small
  * squares, each in the colour of the stars it gets. Every wind with every gust
  * and each way of wind (stars/WindStars.tsx), every wave (stars/WaveStars.tsx),
  * the marks a rating is made of, and the forecasts that Force 5 uses
@@ -66,12 +66,7 @@ export default function StarsPage() {
   return (
     <SpotFrame back={named ? mapSpotHref(named) : CHART_HREF}>
       <main className={s.main()}>
-        <Heading
-          level="page"
-          lead="Every hour is rated out of five twice: pink stars for the wind, green stars for the waves."
-        >
-          How the stars work
-        </Heading>
+        <Heading level="page">Our model, explained</Heading>
 
         <section className={s.section()} aria-labelledby="wind">
           <Heading id="wind">Wind and gusts</Heading>
@@ -99,6 +94,11 @@ export default function StarsPage() {
             and breaks higher.
           </p>
           <WaveStars />
+          <p className={s.p()}>
+            A swell that arrives at an angle breaks lower, but the angle takes
+            no star off. It can let the wave peel along a point or a reef
+            instead of closing out.
+          </p>
           <WaveChanges />
           <p className={s.p()}>
             Wave stars do not say whether the wind is safe. Check the wind stars
@@ -128,7 +128,8 @@ export default function StarsPage() {
               <span className={s.sign()}>
                 <span className={s.dark()}>Dark</span>
               </span>
-              No stars between sunset and sunrise.
+              No stars from last light to first light. You can hide these hours
+              in Settings.
             </li>
           </ul>
         </section>

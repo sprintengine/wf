@@ -40,7 +40,7 @@ export const pointForecastTitle = (name: string) =>
   forecastTitle(`${name} wing foil forecast: wind and waves`);
 
 export const STARS_TITLE = forecastTitle(
-  "How the stars work: wing foil ratings for Ireland",
+  "Our model, explained: wing foil ratings for Ireland",
 );
 
 export const AI_TITLE = forecastTitle(

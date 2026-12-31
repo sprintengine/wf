@@ -18,7 +18,7 @@ const OWN = {
   direction: { onshore: 1, crossOn: 0, cross: 0, crossOff: 2, offshore: 5 },
 };
 
-test("How the stars work is drawn on the rider's own stars", async ({
+test("Our model, explained is drawn on the rider's own stars", async ({
   page,
 }) => {
   const errors: string[] = [];

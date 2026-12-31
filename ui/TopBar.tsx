@@ -1,6 +1,6 @@
 /**
  * The one top bar, on every page that has a head: the finder, the chart, a
- * spot's page, How the stars work, the spot index, Use with AI. The wordmark
+ * spot's page, Our model, explained, the spot index, Use with AI. The wordmark
  * at the left (it goes home), the search beside it, then at the right one
  * outlined button for the other view (Chart, or Spots on the chart), light or
  * dark, and the site menu at the far right. 64px tall, 56 on a phone, with one

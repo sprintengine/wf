@@ -184,7 +184,7 @@ describe("SITE_NAV", () => {
     ).toEqual([
       ["Forecast", ["Chart", "Spot finder"]],
       ["Your settings", ["Settings"]],
-      ["Help", ["About the map", "How the stars work", "Take the tour"]],
+      ["Help", ["About the map", "Our model, explained", "Take the tour"]],
     ]);
     expect(SITE_NAV.map((row) => row.href)).toEqual([
       "/?map",
@@ -194,7 +194,7 @@ describe("SITE_NAV", () => {
       "/stars",
       "/?tour",
     ]);
-    // Each is the map's bundle's but How the stars work, the spot bundle's.
+    // Each is the map's bundle's but Our model, explained, the spot bundle's.
     for (const row of SITE_NAV)
       expect(OWN_BUNDLE_PATHS.some((p) => p.test(row.href))).toBe(
         row.id === "stars",

@@ -7,11 +7,16 @@
 import { useState } from "react";
 import { loadPrefs } from "../../../force5/src/prefs";
 import { FEET_PER_METRE } from "../../../force5/src/units";
-import { faceFigure, faceHeight } from "../../../force5/src/waveFace";
+import {
+  faceFigure,
+  faceHeight,
+  reachShare,
+} from "../../../force5/src/waveFace";
 import { waveStars, type WaveHour } from "../../../force5/src/waveStars";
 import { Card, StarGlyphs } from "../../../ui";
 import { GREEN, Patches, type Patch } from "./Patches";
 import { Readout } from "./Readout";
+import { Shore } from "./Shore";
 import { StarGrid, type Tick } from "./StarGrid";
 
 type Air = Pick<WaveHour, "windKn" | "windFrom">;
@@ -125,12 +130,19 @@ const small = (name: string, off: number, air: Air): Patch => ({
     ],
 });
 
+/** The grid under a swell `off` degrees from straight in, and its lost height. */
+const arriving = (off: number): Patch => {
+  const lower = Math.round((1 - reachShare(off)) * 100);
+  const patch = small(off > 90 ? "Over 90°" : `${off}°`, off, NO_WIND_READ);
+  return {
+    ...patch,
+    note: off > 90 ? patch.note : lower ? `${lower}% lower` : "Full height",
+    mark: <Shore angle={off} />,
+  };
+};
+const ARRIVE = [0, 45, 70, 110].map(arriving);
+
 /** Against a beach that faces 0°. */
-const ARRIVE = [
-  small("0–45°", 0, NO_WIND_READ),
-  small("45–90°", 60, NO_WIND_READ),
-  small("Over 90°", 110, NO_WIND_READ),
-];
 const WIND = [
   small("Calm, to 5 kn", 0, { windKn: 3, windFrom: 180 }),
   small("Offshore, to 15 kn", 0, { windKn: 10, windFrom: 180 }),
@@ -142,7 +154,11 @@ const WIND = [
 export function WaveChanges() {
   return (
     <Card className="grid gap-5" data-wave-changes>
-      <Patches wraps title="Wave direction, from straight at the beach" patches={ARRIVE} />
+      <Patches
+        wraps
+        title="Wave direction, in degrees from straight in"
+        patches={ARRIVE}
+      />
       <Patches wraps title="Local wind over the waves" patches={WIND} />
     </Card>
   );

@@ -1,6 +1,6 @@
 /**
  * A row of patches in small coloured squares, a name and a note under each:
- * the picture that every part of How the stars work is drawn in. A patch's
+ * the picture that every part of Our model, explained is drawn in. A patch's
  * share of the width means something (days), or they are all alike.
  */
 import type { ReactNode } from "react";

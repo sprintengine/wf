@@ -17,6 +17,7 @@ import { Card, StarGlyphs } from "../../../ui";
 import { DIRECTION_NAME } from "../yourStars";
 import { PINK, Patches } from "./Patches";
 import { Readout } from "./Readout";
+import { Shore } from "./Shore";
 import { StarGrid } from "./StarGrid";
 
 /** The grid's winds and gusts, in knots. */
@@ -132,32 +133,6 @@ const costText = (cost: number) =>
     : cost
       ? `−${cost} star${cost === 1 ? "" : "s"}`
       : "No change";
-
-/** The beach from above, the sea over it, and the wind across the two. */
-function Shore({ angle }: { angle: number }) {
-  return (
-    <svg className="mb-1" width="40" height="40" viewBox="-20 -20 40 40">
-      <rect className="fill-sea-1" x="-20" y="-20" width="40" height="20" />
-      <rect className="fill-scene-sand" x="-20" width="40" height="20" />
-      <path
-        className="fill-none stroke-ground"
-        transform={`rotate(${-angle})`}
-        d="M0 -13V12M-6 6L0 12L6 6"
-        strokeWidth="6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        className="fill-none stroke-ink"
-        transform={`rotate(${-angle})`}
-        d="M0 -13V12M-6 6L0 12L6 6"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
 
 /** The same wind, five ways at the beach: the wind goes up each patch. */
 export function DirectionStars({ rider }: { rider: Rider }) {

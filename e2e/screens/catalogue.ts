@@ -916,7 +916,7 @@ const SPOT: Screen[] = [
   {
     section: "spot",
     id: "stars",
-    title: "How the stars work",
+    title: "Our model, explained",
     clock: "spot",
     async visit({ page, snap, sweep }) {
       await page.goto("/stars");

@@ -134,8 +134,9 @@ export default function StarsPage() {
             <Force5 />, our physics engine for wind and waves
           </Heading>
           <p className={s.p()}>
-            It uses the highest-resolution forecast model that reaches each of
-            the next fifteen days. Smaller squares mean a finer grid.
+            It works out the wave faces and the stars from other services&rsquo;
+            forecasts, with the most detailed one there is for each of the next
+            fifteen days. Smaller squares mean a finer grid.
           </p>
           <Detail />
           {chosenModel(rider.starsFrom) !== DEFAULT_MODEL && (

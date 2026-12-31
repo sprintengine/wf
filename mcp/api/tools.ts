@@ -335,7 +335,7 @@ const MODEL_ARGS = {
     .enum(STARS_CHOICES as [string, ...string[]])
     .optional()
     .describe(
-      "The one model the wind, gust and direction come from, as a wingfoil.ie rider picks it (default harmonie). Past the end of its run ECMWF's take over, as on the site. `blend` is the weighted blend of every model instead, to fifteen days.",
+      "The one model the wind, gust and direction come from, as a wingfoil.ie rider picks it (default harmonie). Past the end of its run ECMWF's take over, as on the site; `harmonie-only` is HARMONIE with nothing after its 2½ days. `blend` is the weighted blend of every model instead, to fifteen days.",
     ),
 };
 

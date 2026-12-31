@@ -586,3 +586,69 @@ export const level: GlyphDef = [
   { d: "M6 21l3-6.5 3 2 4-7M5 12.5l4.5-2.5 3.5 1.5" },
 ];
 export const external: GlyphDef = [{ d: "M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" }];
+
+/* ---- the forecasts ---- */
+
+/*
+ * A mark of our own for each forecast the site reads. The weather services keep
+ * their logos to themselves, so none of these is one or looks like one: each is
+ * the grid that the forecast is worked out on, in the colour that its line has
+ * on the graphs (`wind`). The marks are flat shapes with no ink, to be told
+ * apart at 16 pixels.
+ */
+const flat = (d: string, opacity?: number): GlyphPath => ({
+  d,
+  fill: "wind",
+  stroke: "none",
+  opacity,
+});
+const cell = (x: number, y: number, w: number, h = w) =>
+  `M${x} ${y}h${w}v${h}h${-w}Z`;
+/** HARMONIE: the finest grid, small squares. */
+export const gridHarmonie: GlyphDef = [
+  flat(
+    [3, 9.5, 16]
+      .map((y) => [3, 9.5, 16].map((x) => cell(x, y, 5)).join(""))
+      .join(""),
+  ),
+];
+/** ICON-EU: triangles. */
+export const gridIcon: GlyphDef = [
+  flat("M12 2.5 16.3 10.4H7.7ZM6.8 12.1 11.1 20H2.5ZM17.2 12.1 21.5 20h-8.6Z"),
+  flat("M8.4 12.1h7.2L12 18.7Z", 0.5),
+];
+/** ECMWF: an octahedron, whose faces its grid is laid out on. */
+export const gridEcmwf: GlyphDef = [
+  flat("M11.2 2.6V11.2H3.6ZM12.8 21.4V12.8h7.6Z"),
+  flat("M12.8 2.6V11.2h7.6ZM11.2 21.4V12.8H3.6Z", 0.5),
+];
+/** GFS: a cube, whose sides its grid is laid out on. */
+export const gridGfs: GlyphDef = [
+  flat("M12 2.5 19.8 7 12 11.5 4.2 7Z"),
+  flat("M3.4 8.5 11.2 13v8.8L3.4 17.3Z", 0.7),
+  flat("M20.6 8.5 12.8 13v8.8l7.8-4.5Z", 0.45),
+];
+/** The Met Office's waves: squares that are smaller near the coast. */
+export const gridMetOffice: GlyphDef = [
+  flat(
+    cell(3, 3, 11.5) +
+      cell(16, 3, 5) +
+      cell(16, 9.5, 5) +
+      cell(3, 16, 5) +
+      cell(9.5, 16, 5) +
+      cell(16, 16, 5),
+  ),
+];
+/** The Marine Institute's SWAN: a fine grid set in a wider one. */
+export const gridSwan: GlyphDef = [
+  { d: cell(3.8, 3.8, 16.4), stroke: "wind", width: 1.8 },
+  flat(cell(8, 8, 8)),
+];
+/** Copernicus IBI: cells taller than they are wide. */
+export const gridIbi: GlyphDef = [
+  flat(
+    [3, 9.5, 16]
+      .map((x) => cell(x, 3, 5, 8.2) + cell(x, 12.8, 5, 8.2))
+      .join(""),
+  ),
+];

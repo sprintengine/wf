@@ -68,11 +68,13 @@ import type { ViewBounds } from "../../force5/src/squares";
 import type { Rider } from "../../force5/src/stars";
 import type { Units, WaveUnits } from "../../force5/src/units";
 import type { Spot } from "../../force5/src/weather";
-import { modelName, STARS_CHOICES } from "../../force5/src/lead";
+import { STARS_CHOICES, choiceName, choiceNote } from "../../force5/src/lead";
+import { ChoiceName } from "../../shared/web/ModelName";
 import { asksChart } from "../../force5/src/siteNav";
 import { Heart, SlidersHorizontal } from "lucide-react";
 import { Button } from "../../ui/Button";
 import { Dialog } from "../../ui/Dialog";
+import { SettingChoice, SettingRow, SettingRows } from "../../ui/SettingRows";
 import { Link } from "../../ui/Link";
 import { Segmented } from "../../ui/Segmented";
 import { tv } from "../../ui/tv";
@@ -118,6 +120,11 @@ import {
   pairStation,
   type WindStation,
 } from "../../force5/src/windObs";
+
+/** What the stars can be rated from, by name, in every picker's order. */
+const MODEL_NAMES = Object.fromEntries(
+  STARS_CHOICES.map((id) => [id, choiceName(id)]),
+) as Record<string, string>;
 
 /** How long the list rests after a scroll before its cards in view are read. */
 export const SCROLL_SETTLE_MS = 150;
@@ -705,19 +712,22 @@ export default function SpotFinder(props: FinderProps) {
                   onChange={setOrder}
                 />
               </div>
-              <div className={s.group()}>
-                <p className={s.groupName()}>Forecast model for the stars</p>
-                <Segmented
-                  full
-                  aria-label="Forecast model for the stars"
-                  options={STARS_CHOICES.map((id) => ({
-                    value: id,
-                    label: modelName(id),
-                  }))}
-                  value={model}
-                  onChange={onModel}
-                />
-              </div>
+              <SettingRows>
+                {/* A list, as in Settings: six names are too many to stand
+                    side by side in the sheet. */}
+                <SettingRow
+                  name="Forecast model for the stars"
+                  note={choiceNote(model)}
+                >
+                  <SettingChoice
+                    name="Forecast model for the stars"
+                    value={model}
+                    names={MODEL_NAMES}
+                    faces={{ [model]: <ChoiceName id={model} /> }}
+                    onChange={onModel}
+                  />
+                </SettingRow>
+              </SettingRows>
             </div>
           </Dialog>
           {offering && !placesDue && (

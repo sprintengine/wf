@@ -5,7 +5,8 @@
  * the in-app companion under /api/companion, the app's star-condition
  * alerts under /api/alerts, the comments under
  * /api/comments, lost and found under /api/lost-found, the sessions
- * riders save under /api/sessions, events under /api/events and the site's own routes (/api/me) beside them, so
+ * riders save under /api/sessions, events under /api/events, the videos riders
+ * send of a spot under /api/videos and the site's own routes (/api/me) beside them, so
  * the same routes work behind a same-origin proxy in development and on their
  * own address in production.
  */
@@ -53,6 +54,10 @@ import {
   createEventsRouter,
   type EventsDeps,
 } from "../../../events/api/router.js";
+import {
+  createVideosRouter,
+  type VideosDeps,
+} from "../../../videos/api/router.js";
 import {
   dayStart,
   rateLimited,
@@ -157,6 +162,8 @@ export interface AppDeps {
   events?: Omit<EventsDeps, "people" | "storage">;
   /** Riders’ sessions. Left out, /api/sessions is not mounted. */
   sessions?: Omit<SessionsDeps, "people">;
+  /** Videos of a spot, sent to the site's team. Left out, /api/videos is not mounted. */
+  videos?: Omit<VideosDeps, "people">;
   /** The site's own emails. Left out, /api/hooks/clerk is not mounted. */
   clerkMail?: ClerkMailDeps;
 }
@@ -225,6 +232,7 @@ export function createApp(deps: AppDeps) {
     "/api/lost-found/*",
     "/api/events/*",
     "/api/sessions/*",
+    "/api/videos/*",
     "/api/community/*",
     "/api/me",
     "/api/me/*",
@@ -852,6 +860,8 @@ export function createApp(deps: AppDeps) {
       "/api/events",
       createEventsRouter({ people, storage, ...deps.events }),
     );
+  if (deps.videos)
+    app.route("/api/videos", createVideosRouter({ people, ...deps.videos }));
   if (deps.alerts) app.route("/api/alerts", createAlertsRouter(deps.alerts));
   app.route("/api", createRiderRouter(people, riders));
   app.route(
@@ -868,6 +878,7 @@ export function createApp(deps: AppDeps) {
         },
         async (id) => (await deps.lostFound?.repo.forget(id)) ?? [],
         async (id) => (await deps.events?.repo.forget(id)) ?? [],
+        async (id) => (await deps.videos?.repo.forget(id)) ?? [],
         async (id) => {
           await deps.sessions?.repo.forget(id);
           return [];

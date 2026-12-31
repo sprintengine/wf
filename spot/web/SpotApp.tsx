@@ -50,6 +50,7 @@ import StarsPage from "./StarsPage";
 import { hasWind, useSpotForecast } from "./useSpotForecast";
 import { atFromSearch } from "./report/detail";
 import { HOUR, dayNames, dublinDate, dublinMidnight } from "./spot";
+import type { VideoStep } from "./video/VideoDialog";
 import { SpotReport, type ReportPoint } from "./report/SpotReport";
 import {
   SpotNotices,
@@ -86,6 +87,8 @@ const styles = tv({
 
 // The account's copy of the rider, on a device that has signed in before.
 const AccountRider = lazy(() => import("../../shared/web/AccountRider"));
+// Sending a video of a spot, opened by a press.
+const VideoDialog = lazy(() => import("./video/VideoDialog"));
 // What riders say about a spot, where the build has it switched on.
 const Comments = lazy(() => import("../../comments/web/Comments"));
 
@@ -477,13 +480,20 @@ function SpotPage({
     if (day === null) return atFromSearch(window.location.search);
     return day === dublinDate(now) ? null : dublinMidnight(day) + 12 * HOUR;
   });
+  // A video of the spot: `?video` opens it, as the way back from a sign-in does.
+  const takesVideos = FEATURES.comments && !point;
+  const [video, setVideo] = useState<{ step: VideoStep | null } | null>(() =>
+    takesVideos && new URLSearchParams(window.location.search).has("video")
+      ? { step: "upload" }
+      : null,
+  );
   const notices = (part: NoticesPart) => {
     const of = noticesOf(part, forecast.warnings, forecast.water_quality);
     return (
       hasNotices(of.warnings, of.water) && <SpotNotices part={part} {...of} />
     );
   };
-  return (
+  const report = (
     <SpotReport
       spot={spot}
       forecast={forecast}
@@ -497,6 +507,7 @@ function SpotPage({
       waveModel={waveModel}
       point={point}
       onRider={onRider}
+      onHelp={takesVideos ? () => setVideo({ step: "where" }) : undefined}
       actions={(day) =>
         !point && (
           <>
@@ -510,15 +521,26 @@ function SpotPage({
       comments={
         !point && (
           <>
-            {FEATURES.lostFound && (
+            {(FEATURES.lostFound || takesVideos) && (
               <Rows className={styles().lost()}>
-                <Row
-                  inList
-                  href={spotLostFoundHref(spot.id)}
-                  title="Lost and found"
-                  detail={`Gear lost or found at ${spot.name}`}
-                  chevron
-                />
+                {takesVideos && (
+                  <Row
+                    inList
+                    onClick={() => setVideo({ step: "upload" })}
+                    title="Add a video"
+                    detail="Help us improve our simulated webcams"
+                    chevron
+                  />
+                )}
+                {FEATURES.lostFound && (
+                  <Row
+                    inList
+                    href={spotLostFoundHref(spot.id)}
+                    title="Lost and found"
+                    detail={`Gear lost or found at ${spot.name}`}
+                    chevron
+                  />
+                )}
               </Rows>
             )}
             {FEATURES.comments && (
@@ -540,5 +562,22 @@ function SpotPage({
         hasWind(forecast) ? undefined : <NoForecast as="h2" onRetry={onRetry} />
       }
     />
+  );
+  return (
+    <>
+      {report}
+      {video && (
+        <Suspense fallback={null}>
+          <VideoDialog
+            spot={spot}
+            step={video.step}
+            auth={auth}
+            asked={account}
+            onSignIn={onAccount}
+            onClose={() => setVideo({ step: null })}
+          />
+        </Suspense>
+      )}
+    </>
   );
 }

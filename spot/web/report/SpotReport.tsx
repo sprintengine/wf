@@ -144,6 +144,7 @@ import {
 } from "../spot";
 import { ShoreWind } from "./ShoreWind";
 import { useSpotPicture } from "../useSpotPicture";
+import { NoWebcam } from "../webcam/NoWebcam";
 import { WebcamCard } from "../webcam/WebcamCard";
 import { conditionsAt, webcamOf } from "../webcam/webcams";
 import { useWidth } from "../useWidth";
@@ -502,6 +503,7 @@ export function SpotReport({
   waveModel = null,
   point = null,
   onRider,
+  onHelp,
   actions,
   alerts,
   notices,
@@ -542,6 +544,11 @@ export function SpotReport({
    * Without it there are no model tabs.
    */
   onRider?: (rider: Rider) => void;
+  /**
+   * Asks for a video of a spot with no webcam yet, from the webcam's place
+   * beside the satellite picture. Without it that place is not offered.
+   */
+  onHelp?: () => void;
   /** Beside the name, given the day the page is on: null while it is on now. */
   actions?: (day: string | null) => React.ReactNode;
   /**
@@ -589,7 +596,7 @@ export function SpotReport({
   const picture = useSpotPicture(spot);
   const webcam = webcamOf(spot.id);
   const [cornerView, setCornerView] = useState<"webcam" | "satellite">(
-    "webcam",
+    webcam ? "webcam" : "satellite",
   );
   const [webcamFailed, setWebcamFailed] = useState(false);
   // The nearest weather station or buoy, whose readings stand beside the
@@ -976,7 +983,8 @@ export function SpotReport({
           tideAt,
         )
       : null;
-  const pictureSwitch = webcamConditions && picture && (
+  const wanted = !webcam && onHelp !== undefined;
+  const pictureSwitch = (webcamConditions || wanted) && picture && (
     <Segmented
       aria-label="Picture"
       size="sm"
@@ -1175,31 +1183,38 @@ export function SpotReport({
                   )}
                 </WebcamCard>
               )}
-              {picture && !webcamShown && (
-                <PhotoLoupe
-                  picture={picture}
-                  tide={tide}
-                  loupe={loupe}
-                  faint={loupeFaint}
-                  scale={scale}
-                  measured={loupeMeasured?.paired.station.id}
-                >
-                  <div className={s.corner()}>
-                    {pictureSwitch}
-                    <Segmented
-                      aria-label="Tide in the picture"
-                      size="sm"
-                      className={s.cornerSwitch()}
-                      value={tide}
-                      onChange={(t) => setTide(t)}
-                      options={[
-                        { value: "high", label: "High tide" },
-                        { value: "low", label: "Low tide" },
-                      ]}
-                    />
-                  </div>
-                </PhotoLoupe>
+              {picture && wanted && cornerView === "webcam" && (
+                <NoWebcam onHelp={onHelp}>
+                  <div className={s.corner()}>{pictureSwitch}</div>
+                </NoWebcam>
               )}
+              {picture &&
+                !webcamShown &&
+                !(wanted && cornerView === "webcam") && (
+                  <PhotoLoupe
+                    picture={picture}
+                    tide={tide}
+                    loupe={loupe}
+                    faint={loupeFaint}
+                    scale={scale}
+                    measured={loupeMeasured?.paired.station.id}
+                  >
+                    <div className={s.corner()}>
+                      {pictureSwitch}
+                      <Segmented
+                        aria-label="Tide in the picture"
+                        size="sm"
+                        className={s.cornerSwitch()}
+                        value={tide}
+                        onChange={(t) => setTide(t)}
+                        options={[
+                          { value: "high", label: "High tide" },
+                          { value: "low", label: "Low tide" },
+                        ]}
+                      />
+                    </div>
+                  </PhotoLoupe>
+                )}
             </div>
             {history ? (
               <section data-week-section="history">

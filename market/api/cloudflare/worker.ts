@@ -4,8 +4,8 @@
  * one of that object, so its limits and its half-sent rides are counted in one
  * place, and it and its data are kept in the EU.
  *
- * The Worker answers for the pictures itself, out of an R2 bucket nothing else
- * can read, so a page of them never waits on the database. Every fifteen
+ * The Worker answers for the pictures and the videos itself, out of an R2 bucket
+ * nothing else can read, so a page of them never waits on the database. Every fifteen
  * minutes it has the object look at the alerts.
  *
  * Settings are ../src/env.ts's, written by scripts/release/api.mjs when the
@@ -15,6 +15,12 @@
 import { DurableObject, type DurableObjectState } from "cloudflare:workers";
 import { Hono } from "hono";
 import { deployedSource, httpSource } from "../../../mcp/api/httpSource.js";
+import {
+  createVideoFiles,
+  createVideoFilesRouter,
+  FILES_PATH,
+  type PartStore,
+} from "../../../videos/api/files.js";
 import type { Mailer } from "../../../site/api/mail.js";
 import { siteCors } from "../src/app.js";
 import { CLIENT_IP_HEADER } from "../src/clientIp.js";
@@ -34,8 +40,21 @@ interface Bucket {
     body: Uint8Array,
     options: { httpMetadata: { contentType: string } },
   ): Promise<unknown>;
-  get(key: string): Promise<{ body: ReadableStream<Uint8Array> } | null>;
+  get(
+    key: string,
+  ): Promise<{ body: ReadableStream<Uint8Array>; size: number } | null>;
   delete(key: string): Promise<void>;
+  createMultipartUpload(
+    key: string,
+    options: { httpMetadata: { contentType: string } },
+  ): Promise<{ uploadId: string }>;
+  resumeMultipartUpload(
+    key: string,
+    uploadId: string,
+  ): {
+    uploadPart(n: number, body: Uint8Array): Promise<{ etag: string }>;
+    complete(parts: { partNumber: number; etag: string }[]): Promise<unknown>;
+  };
 }
 interface Site {
   fetch(request: Request): Promise<Response>;
@@ -78,6 +97,22 @@ const bucketFiles = (bucket: Bucket): FileStore => ({
   delete: (key) => bucket.delete(key),
 });
 
+/** An upload left unfinished is dropped by the bucket after a week. */
+const bucketParts = (bucket: Bucket): PartStore => ({
+  begin: async (key, contentType) =>
+    (await bucket.createMultipartUpload(key, { httpMetadata: { contentType } }))
+      .uploadId,
+  part: async (key, uploadId, n, body) =>
+    (await bucket.resumeMultipartUpload(key, uploadId).uploadPart(n, body))
+      .etag,
+  async finish(key, uploadId, tags) {
+    await bucket
+      .resumeMultipartUpload(key, uploadId)
+      .complete(tags.map((etag, i) => ({ partNumber: i + 1, etag })));
+  },
+  open: (key) => bucket.get(key),
+});
+
 /** From hello@ at the website's own name, which Cloudflare signs for. */
 function mailerOf(
   sender: EmailSender,
@@ -111,6 +146,7 @@ export class SiteApi extends DurableObject<Env> {
           close: () => {},
         }),
         storage: createStorage(bucketFiles(env.PHOTOS), config),
+        videos: createVideoFiles(bucketParts(env.PHOTOS), config),
         send: env.EMAIL && mailerOf(env.EMAIL, config.mail),
         forecast:
           config.forecastBaseUrl && env.SITE_URL
@@ -138,27 +174,35 @@ const siteOf = ({ SITE, JURISDICTION }: Env) => {
   return sites.get(sites.idFromName("site"));
 };
 
-let pictures: Hono | undefined;
-function picturesOf(env: Env) {
-  if (!pictures) {
+let files: Hono | undefined;
+function filesOf(env: Env) {
+  if (!files) {
     const config = configOf(env);
-    pictures = new Hono();
-    pictures.use(siteCors(config.corsOrigins));
-    pictures.route(
+    files = new Hono();
+    files.use(siteCors(config.corsOrigins));
+    files.route(
       UPLOADS_PATH,
       createUploadsRouter(
         createStorage(bucketFiles(env.PHOTOS), config).uploads,
       ),
     );
+    files.route(
+      FILES_PATH,
+      createVideoFilesRouter(createVideoFiles(bucketParts(env.PHOTOS), config)),
+    );
   }
-  return pictures;
+  return files;
 }
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const { pathname } = new URL(request.url);
-    if (pathname.startsWith(`${UPLOADS_PATH}/`))
-      return picturesOf(env).fetch(request);
+    if (
+      pathname.startsWith(`${UPLOADS_PATH}/`) ||
+      pathname === FILES_PATH ||
+      pathname.startsWith(`${FILES_PATH}/`)
+    )
+      return filesOf(env).fetch(request);
     // The website answers these at its own address (mcp/pages/worker.ts).
     if (!pathname.startsWith("/api/") || /^\/api\/(mcp|watch)\b/.test(pathname))
       return Response.json(

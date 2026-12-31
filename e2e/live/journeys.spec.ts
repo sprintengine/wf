@@ -1,3 +1,4 @@
+import { movie } from "../../spot/web/video/testing";
 import { photo } from "../market/photos";
 import { bell, message, sendReply } from "../community/fixtures";
 import { expect, irishDay, test, type Page } from "./fixtures";
@@ -322,4 +323,41 @@ test("a member deletes their account from their own page", async ({
   );
   await expect(message(reader, "So long")).toContainText("Former member");
   await expect(reader.getByText("rory", { exact: true })).toHaveCount(0);
+});
+
+test("a video of a spot goes up from a phone in parts, and leaves with its sender", async ({
+  as,
+  crowd,
+  world,
+}) => {
+  const page = await as("aoife", true);
+  await page.goto("/spot/kilcrea?video");
+  const dialog = page.getByRole("dialog");
+  const signIn = dialog.getByRole("button", { name: "Sign in to upload" });
+  const input = dialog.getByLabel("Choose a video");
+  await expect(signIn.or(input)).toBeVisible({ timeout: 30000 });
+  if (await signIn.isVisible()) await signIn.click();
+  // Its index is first, and enough pictures follow it for a second part.
+  const film = Buffer.concat([
+    movie({ made: "2026-12-01T12:34:56Z", first: true }),
+    Buffer.alloc(6 * 1024 ** 2, 7),
+  ]);
+  await input.setInputFiles({
+    name: "beach.mp4",
+    mimeType: "video/mp4",
+    buffer: film,
+  });
+  await expect(dialog.getByLabel("Filmed", { exact: true })).toHaveValue(
+    "2026-12-01T12:34",
+  );
+  await dialog.getByLabel("Gusts, knots").fill("30");
+  await dialog.getByRole("button", { name: "Send" }).click();
+  await expect(dialog).toContainText("Thanks, we have it");
+
+  const [key] = await world.pictures();
+  expect(key).toMatch(/^videos\/.+\.mp4$/);
+  // Nobody is shown it, the one who sent it included, without the team's link.
+  await crowd.member("aoife").ask(403, "GET", `/videos/files/${key}`);
+  await crowd.member("aoife").ask(204, "DELETE", "/me");
+  expect(await world.pictures()).toEqual([]);
 });

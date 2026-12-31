@@ -2,7 +2,8 @@
  * What the live specs stand on: a world of their own, and its members. When a
  * test is over its world is looked over (`soundness`), whatever the test was
  * about: no Worker may have failed, the database has to agree with itself, and
- * the bucket has to hold the pictures the database names and no others.
+ * the bucket has to hold the pictures and videos the database names and no
+ * others.
  */
 import { test as base, expect, type Page } from "@playwright/test";
 import type { DatabaseSync } from "node:sqlite";
@@ -12,7 +13,7 @@ import { API, SITE, World, textColumns } from "./world";
 
 const DEV_USER_KEY = "wingfoil:dev-user";
 const KEY =
-  /^(market|community|events|lost-found)\/[\w-]+\/\w+\.(png|jpg|webp)$/;
+  /^(market|community|events|lost-found|videos)\/[\w-]+\/\w+\.(png|jpg|webp|mp4)$/;
 
 export type Section = "market" | "community" | "events" | "lost-found";
 

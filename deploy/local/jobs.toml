@@ -185,6 +185,15 @@ timeout_seconds = 1200      # nothing once the slot before has published. ~330 M
                             # ~3 MB, from the swh already downloaded.
 
 [[jobs]]
+id = "ecmwf-weather"
+models = ["ecmwf-weather"]
+args = ["--ecmwf-source", "ecmwf"]
+hours = [8, 10, 20, 22]     # The wind's own 00/12 UTC runs: cloud by layer, rain and air
+minutes = [50]              # temperature, mixed with ICON-EU's and GFS's. :50 past 10 and
+timeout_seconds = 1200      # 22 are retries that download nothing once the slot before
+                            # has published. ~200 MB a run (six fields, 85 steps).
+
+[[jobs]]
 id = "tides"
 models = ["tides"]
 hours = [1]                 # Daily: predictions, not a forecast cycle. 30 h limit.

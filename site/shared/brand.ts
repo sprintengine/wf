@@ -17,7 +17,10 @@ export interface Brand {
   id: BrandId;
   /** The site's name, as it is written: its address. */
   name: string;
-  /** The name in the wordmark's two parts: the word, and the ending in the accent. */
+  /**
+   * The name in the wordmark's two parts: the word, and the ending in the
+   * accent. wingfoiler has no ending: its mark is drawn (ui/Wordmark.tsx).
+   */
   mark: readonly [string, string];
   host: string;
   origin: string;
@@ -33,8 +36,10 @@ export interface Brand {
   view: readonly [readonly [number, number], readonly [number, number]];
   /** Where the finder looks for spots with nothing else to go on. */
   centre: { readonly lat: number; readonly lon: number };
-  /** The picture a link shows (public/, scripts/build-og.mjs). */
+  /** The picture a link shows (public/, scripts/build-og.mjs, scripts/uk-brand.ts). */
   shareImage: string;
+  /** The folder its icons are in, under public/ and as an address: "/". */
+  icons: string;
 }
 
 export const BRANDS: Readonly<Record<BrandId, Brand>> = {
@@ -54,11 +59,12 @@ export const BRANDS: Readonly<Record<BrandId, Brand>> = {
     ],
     centre: { lat: 53.4, lon: -7.9 },
     shareImage: "og.png",
+    icons: "/",
   },
   uk: {
     id: "uk",
     name: "wingfoiler.co.uk",
-    mark: ["wingfoiler", ".co.uk"],
+    mark: ["wingfoiler", ""],
     host: "wingfoiler.co.uk",
     origin: "https://wingfoiler.co.uk",
     aliases: ["www.wingfoiler.co.uk"],
@@ -72,6 +78,7 @@ export const BRANDS: Readonly<Record<BrandId, Brand>> = {
     // The Solent: the middle of Britain is a long way from any water.
     centre: { lat: 50.75, lon: -1.2 },
     shareImage: "og-uk.png",
+    icons: "/uk/",
   },
 };
 
@@ -138,5 +145,9 @@ export function inBrand(text: string, brand: Brand): string {
   // Not data.wingfoil.ie, the data host both read.
   return text
     .replace(/(?<![\w.-])wingfoil\.ie(?![\w-])/g, brand.host)
-    .replaceAll(`/${HOME_BRAND.shareImage}`, `/${brand.shareImage}`);
+    .replaceAll(`/${HOME_BRAND.shareImage}`, `/${brand.shareImage}`)
+    .replace(
+      /(?<=")\/(?=(?:favicon\.ico|apple-touch-icon\.png|icon-(?:maskable-)?\d+\.png)")/g,
+      brand.icons,
+    );
 }

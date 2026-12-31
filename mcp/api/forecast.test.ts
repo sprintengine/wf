@@ -760,6 +760,8 @@ describe("rain", () => {
       unstated?: boolean;
       /** Each step's present-weather code (default 61, slight rain). */
       codes?: number[];
+      /** Every step's cloud, per cent (default 40 and up). */
+      cloud?: number;
     } = {},
   ) {
     const totals = options.totals ?? TOTALS;
@@ -780,7 +782,7 @@ describe("rain", () => {
         values: {
           t2m: 10 + k,
           precip,
-          clct: 40 + k,
+          clct: options.cloud ?? 40 + k,
           ww: options.codes?.[k] ?? 61,
         },
       }))
@@ -870,7 +872,8 @@ describe("rain", () => {
       expect(hour.weather).toMatchObject({
         air_c: step.t2m,
         cloud_pct: step.clct,
-        weather_code: step.ww,
+        // Rain where it rains; a dry sky's code is graded from its cloud.
+        weather_code: step.ww === 61 ? 61 : step.clct < 81.25 ? 2 : 3,
         // Each hour's own rain, the hour ending at it; none at the run's start.
         rain_mm: step.precip,
       });
@@ -1178,7 +1181,12 @@ describe("rain", () => {
     ]);
     const hour = (iso: string) =>
       forecast.hours.find((h) => h.time === iso)?.weather;
-    expect(hour("2026-09-17T12:00:00.000Z")?.air_c).toBe(10);
+    // Both reach the first hour, 10° and 20°: their mean.
+    expect(forecast.sources.weather_mix?.map((run) => run.id)).toEqual([
+      "icon-eu-weather",
+      "gfs-weather",
+    ]);
+    expect(hour("2026-09-17T12:00:00.000Z")?.air_c).toBe(15);
     expect(hour("2026-09-17T15:00:00.000Z")?.air_c).toBe(20);
     // GFS's own totals, on their own intervals, once ICON-EU's have ended.
     expect(hour("2026-09-17T12:00:00.000Z")?.rain_mm).toBe(0.5);
@@ -1191,7 +1199,7 @@ describe("rain", () => {
     // Overcast steps, one of them over 2.4 mm of rain; fog; then a thunderstorm.
     const forecast = await rainForecast(
       { hours: 24, stepHours: 1 },
-      { codes: [3, 3, 3, 3, 3, 45, 95, 3, 0] },
+      { codes: [3, 3, 3, 3, 3, 45, 95, 3, 0], cloud: 95 },
     );
     const rain = rainByHour(forecast.hours);
     for (const hour of forecast.hours) {

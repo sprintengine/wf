@@ -336,8 +336,9 @@ class BundleTests(unittest.TestCase):
                          (3, [0, 3], self.run))
         self.assertEqual(second["grid"], manifest["grid"])
         # Cloud is read at the hour itself, so initialization has it too.
-        self.assertEqual(first["clct"], [65] * 4)
-        self.assertEqual(second["clct"], [65] * 4)
+        # It is the cloud as seen, from the three layers, not the total of 65.
+        self.assertEqual(first["clct"], [60] * 4)
+        self.assertEqual(second["clct"], [60] * 4)
         # Only the rain and the cloud: the other ten variables are in the spot series.
         self.assertEqual(set(second) - {"model", "run", "hour", "validTime", "grid",
                                         "precipIntervalHours"}, {"precip", "clct"})
@@ -349,8 +350,11 @@ class BundleTests(unittest.TestCase):
 
         def cloudy(path, field, run, hour, layout=None):
             values, layout, metadata = self.fake_decode(path, field, run, hour, layout)
-            if field == "clct":
-                values = convert("clct", np.asarray(raw[hour], dtype=float))
+            # All of it low cloud, which is seen whole.
+            if field in ("clct", "clcl"):
+                values = convert(field, np.asarray(raw[hour], dtype=float))
+            elif field in ("clcm", "clch"):
+                values = [0] * 4
             return values, layout, metadata
         manifest = self.run_main(decode=cloudy, hours=3, step=1)
         frames = [self.frame(manifest, i)["clct"] for i in range(4)]

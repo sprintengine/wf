@@ -129,6 +129,12 @@ MODELS = {
     "gfs-weather": {"script": "fetch_gfs_weather.py", "manifest": "weather/gfs-weather.json",
                     "kind": "weather", "maxAgeHours": 14, "cache": "gfs-weather",
                     "workerStep": False, "readsPublishedRun": True},
+    # ECMWF's surface weather, mixed with ICON-EU's and GFS's (force5/src/weatherMix.ts).
+    # The wind control's own runs, half an hour after it: as the wave stream, 24 h.
+    "ecmwf-weather": {"script": "fetch_ecmwf_weather.py",
+                      "manifest": "weather/ecmwf-weather.json", "kind": "weather",
+                      "maxAgeHours": 24, "cache": "ecmwf-weather", "workerStep": False,
+                      "readsPublishedRun": True},
     # Predictions, not a run: `run` is the hour the job ran, so it never repeats from
     # one daily slot to the next and there is no provider run to compare it with.
     "tides": {"script": "fetch_tides.py", "manifest": "marine/tides.json",

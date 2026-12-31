@@ -8,13 +8,16 @@
 // straight beach is strong, a pin on an isthmus or a lough's middle is weak —
 // and only a facing clear enough to argue with is published for rating.
 //
+// Britain's places (ids `gb-…`), which nothing public shows yet, are kept as
+// the facing alone, in `british`.
+//
 //   npm run spots:facing            (after npm run spots:export)
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { STYLE, isWater, offset } from "./water-tiles.mjs";
 
 const root = new URL("..", import.meta.url).pathname;
 const spots = JSON.parse(
-  readFileSync(`${root}public/riding-locations.json`, "utf8"),
+  readFileSync(`${root}force5/ingest/riding-locations-all.json`, "utf8"),
 );
 const RADII_M = [300, 700, 1200];
 const STEP = 5;
@@ -31,6 +34,7 @@ const overrides = previous.overrides ?? {};
 const onWater = previous.onWater ?? [];
 
 const places = {};
+const british = {};
 for (const spot of spots) {
   let x = 0;
   let y = 0;
@@ -47,6 +51,10 @@ for (const spot of spots) {
   }
   const strength = Math.hypot(x, y) / samples;
   const bearing = Math.round(((Math.atan2(x, y) * 180) / Math.PI + 360) % 360);
+  if (spot.id.startsWith("gb-")) {
+    british[spot.id] = strength >= MIN_STRENGTH ? bearing : null;
+    continue;
+  }
   places[spot.id] = {
     facing: strength >= MIN_STRENGTH ? bearing : null,
     bearing,
@@ -61,17 +69,21 @@ writeFileSync(
     {
       schemaVersion: 1,
       method:
-        "Circular mean of water bearings sampled at 300 m, 700 m and 1.2 km every 5 degrees, from the basemap's vector tiles at zoom 13. `facing` is published only where `strength` (0 to 1) is at least 0.15; `bearing` is kept either way. A computed estimate, not a survey: check it against the beach before trusting an offshore call. `overrides` maps an id to a surveyed facing in degrees (or null to rate on the wind alone) and wins over the computed value. `onWater` lists the spots on the water, ridden in the middle of an estuary or lagoon rather than off one beach: the stars rate them on the wind alone, whatever was computed.",
+        "Circular mean of water bearings sampled at 300 m, 700 m and 1.2 km every 5 degrees, from the basemap's vector tiles at zoom 13. `facing` is published only where `strength` (0 to 1) is at least 0.15; `bearing` is kept either way. A computed estimate, not a survey: check it against the beach before trusting an offshore call. `british` holds the facing alone, for the places in Britain. `overrides` maps an id to a surveyed facing in degrees (or null to rate on the wind alone) and wins over the computed value. `onWater` lists the spots on the water, ridden in the middle of an estuary or lagoon rather than off one beach: the stars rate them on the wind alone, whatever was computed.",
       source: `${STYLE} (OpenStreetMap data, ODbL)`,
       onWater,
       overrides,
       places,
+      british,
     },
     null,
     2,
   )}\n`,
 );
-const published = Object.values(places).filter((p) => p.facing !== null);
+const published = [
+  ...Object.values(places).map((p) => p.facing),
+  ...Object.values(british),
+].filter((facing) => facing !== null);
 console.log(
   `Wrote data/locations/shore-facing.json: ${published.length} of ${spots.length} places with a facing`,
 );

@@ -18,18 +18,24 @@
  *
  * OUTDIR defaults to Vite's: dist, or .e2e/dist for the e2e build.
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const SITE = "https://wingfoil.ie";
 const out = process.argv[2] ?? (process.env.E2E_SITE ? ".e2e/dist" : "dist");
 
+// The built site's own list, which has Britain's places when they are switched
+// on (scripts/british-places.mjs); else the repository's.
+const own = join(out, "riding-locations.json");
 const places = JSON.parse(
   readFileSync(
-    new URL("../public/riding-locations.json", import.meta.url),
+    existsSync(own)
+      ? own
+      : new URL("../public/riding-locations.json", import.meta.url),
     "utf8",
   ),
 );
+const british = places.some((place) => place.id.startsWith("gb-"));
 const paths = [
   "/",
   "/spot",
@@ -68,13 +74,13 @@ const spotLines = counties.flatMap(([county, list]) => [
   "",
   ...list.map(
     (place) =>
-      `- [${place.name.replace(/]/g, "")}](${SITE}/spot/${encodeURIComponent(place.id)}): Co. ${place.county || county}`,
+      `- [${place.name.replace(/]/g, "")}](${SITE}/spot/${encodeURIComponent(place.id)}): ${place.id.startsWith("gb-") ? "" : "Co. "}${place.county || county}`,
   ),
 ]);
 const llms = [
   "# wingfoil.ie",
   "",
-  `> Hourly wing foil forecasts for ${places.length} spots in Ireland, the Republic and Northern Ireland. Each hour is rated in stars from the wind, the gusts and the shore. The waves have stars of their own, and a face height. Speeds are knots. Times on the site are Irish local time.`,
+  `> Hourly wing foil forecasts for ${places.length} spots in ${british ? "Ireland and Britain" : "Ireland, the Republic and Northern Ireland"}. Each hour is rated in stars from the wind, the gusts and the shore. The waves have stars of their own, and a face height. Speeds are knots. Times on the site are Irish local time.`,
   "",
   "The forecast is one model's own: HARMONIE, from Met Éireann, for about the next 60 hours, then ECMWF. It is not bias-corrected against observations, and it is never a statement that conditions are safe. Offshore wind, an official warning or a bathing-water notice can rule a session out whatever the stars say. Last light ends a session.",
   "",

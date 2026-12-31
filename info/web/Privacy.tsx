@@ -36,6 +36,7 @@ import { Heading, Link } from "../../ui";
 import { Contact } from "./Contact";
 import { CONTACT_EMAIL, RUN_BY } from "./owner";
 import { List, P, Section, Strong, Updated } from "./parts";
+import { BRAND } from "../../site/shared/brand";
 
 /** Ireland's data protection authority, where anyone can complain. */
 const DPC = "https://www.dataprotection.ie";
@@ -56,8 +57,8 @@ export function PrivacyPage() {
         level="page"
         lead={
           ACCOUNTS
-            ? "What wingfoil.ie knows about you, which is very little. The forecast needs no account, an account needs no real name, and there are no adverts."
-            : "What wingfoil.ie knows about you, which is very little. Your settings stay on your phone or computer, and there are no accounts or adverts."
+            ? `What ${BRAND.name} knows about you, which is very little. The forecast needs no account, an account needs no real name, and there are no adverts.`
+            : `What ${BRAND.name} knows about you, which is very little. Your settings stay on your phone or computer, and there are no accounts or adverts.`
         }
       >
         Privacy
@@ -193,8 +194,8 @@ export function PrivacyPage() {
           </li>
         </List>
         <P>
-          The site's fonts, logos and pictures come from wingfoil.ie itself, not
-          from other companies.
+          The site's fonts, logos and pictures come from {BRAND.name} itself,
+          not from other companies.
         </P>
       </Section>
 
@@ -215,9 +216,9 @@ export function PrivacyPage() {
         </P>
       </Section>
 
-      <Section title="Using wingfoil.ie in an AI app">
+      <Section title={`Using ${BRAND.name} in an AI app`}>
         <P>
-          When you add wingfoil.ie to an AI app from{" "}
+          When you add {BRAND.name} to an AI app from{" "}
           <Link href={AI_HREF}>Use with AI</Link>, your conversations happen in
           that app, under its own maker's privacy policy, not ours. When you ask
           about the wind, the app asks our forecast for the spots, times and
@@ -253,9 +254,9 @@ export function PrivacyPage() {
       ) : (
         <Section title="Parts of the site that are not open yet">
           <P>
-            The code for wingfoil.ie includes a marketplace for second-hand
+            The code for {BRAND.name} includes a marketplace for second-hand
             gear, a community forum, accounts and a chat assistant. None of
-            these is open on wingfoil.ie today, and none of them collects
+            these is open on {BRAND.name} today, and none of them collects
             anything. If we open any of them, we will update this policy first
             to say what it keeps and why.
           </P>
@@ -264,7 +265,7 @@ export function PrivacyPage() {
 
       <Section title="The phone app">
         <P>
-          The wingfoil.ie phone app is not available yet. When it is, it will
+          The {BRAND.name} phone app is not available yet. When it is, it will
           keep your settings and starred spots on your phone, just as the site
           does, and will ask for your location only to find the spots near you.
         </P>

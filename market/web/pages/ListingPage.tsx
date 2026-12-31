@@ -46,6 +46,7 @@ import type {
 } from "../../shared/types";
 import { relativeAge } from "../../shared/validate";
 import { ReportDialog } from "./ReportDialog";
+import { BRAND } from "../../../site/shared/brand";
 
 const Comments = lazy(() => import("../../../comments/web/Comments"));
 
@@ -582,7 +583,7 @@ export function Aside({
               <>
                 <a
                   className={buttonStyles({ variant: "primary", size: "lg" })}
-                  href={`mailto:${contact.email}?subject=${encodeURIComponent(`wingfoil.ie: ${listing.title}`)}`}
+                  href={`mailto:${contact.email}?subject=${encodeURIComponent(`${BRAND.name}: ${listing.title}`)}`}
                 >
                   <Mail size={16} strokeWidth={1.5} aria-hidden="true" />
                   Email the seller

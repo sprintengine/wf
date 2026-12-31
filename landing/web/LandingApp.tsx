@@ -36,6 +36,7 @@ import { Rating } from "./Rating";
 import { Simulator } from "./Simulator";
 import { startScenes } from "./scenes";
 import { markVisited } from "./visitor";
+import { BRAND } from "../../site/shared/brand";
 
 // The AI page's stage is its own bundle, with a canvas in it. It is asked
 // for when the reader has scrolled near it.
@@ -51,7 +52,7 @@ function Phone() {
       className="ld-phone"
       data-scene="phone"
       role="img"
-      aria-label="A rider using wingfoil.ie on a phone: the map round Donabate, the list of spots, and then Donabate's forecast and webcam."
+      aria-label={`A rider using ${BRAND.name} on a phone: the map round Donabate, the list of spots, and then Donabate's forecast and webcam.`}
     >
       <span className="ld-key l1" />
       <span className="ld-key l2" />
@@ -161,9 +162,10 @@ export default function LandingApp() {
             <a
               className="ld-mark"
               {...open}
-              aria-label="wingfoil.ie, the Spot finder"
+              aria-label={`${BRAND.name}, the Spot finder`}
             >
-              wingfoil<i>.ie</i>
+              {BRAND.mark[0]}
+              <i>{BRAND.mark[1]}</i>
             </a>
             <nav aria-label="This page">
               <a href="#force-5">
@@ -185,7 +187,7 @@ export default function LandingApp() {
                 <span>
                   community<span>-</span>driven
                 </span>{" "}
-                wing foiling platform. <em>Now launching in Ireland.</em>
+                wing foiling platform. <em>Now launching in {BRAND.place}.</em>
               </h1>
               <p>
                 Free wind and wave forecasts, tailored specifically for wing
@@ -280,7 +282,7 @@ export default function LandingApp() {
         <div className="ld-end ld-ground ld-pink">
           <div className="ld-wrap">
             <h2 className="ld-rise">
-              Your number one spot <em>for wing foiling in Ireland.</em>
+              Your number one spot <em>for wing foiling in {BRAND.place}.</em>
             </h2>
             <div className="ld-actions ld-rise">
               <a className="ld-btn" {...open}>
@@ -291,9 +293,10 @@ export default function LandingApp() {
               <a
                 className="ld-mark"
                 {...open}
-                aria-label="wingfoil.ie, the Spot finder"
+                aria-label={`${BRAND.name}, the Spot finder`}
               >
-                wingfoil<i>.ie</i>
+                {BRAND.mark[0]}
+                <i>{BRAND.mark[1]}</i>
               </a>
               <nav aria-label="More about the site">
                 <a href={STARS_HREF}>Our model, explained</a>

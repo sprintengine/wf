@@ -70,6 +70,17 @@ def load_spots():
     return spots
 
 
+def is_british(spot):
+    """A place of data/locations/gb-riding-places.json, by its id."""
+    return spot["id"].startswith("gb-")
+
+
+def irish(spots):
+    """The places in Ireland, for a source that covers no farther: HARMONIE's Irish
+    subset, the Marine Institute's models and buoys, the EPA's bathing waters."""
+    return [spot for spot in spots if not is_british(spot)]
+
+
 def get(url):
     for attempt in range(3):
         try:

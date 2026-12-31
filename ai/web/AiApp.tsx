@@ -37,6 +37,7 @@ import {
 } from "./install";
 import { LOGO, logoSrc } from "./logos";
 import { startScene } from "./scene";
+import { BRAND } from "../../site/shared/brand";
 
 const styles = tv({
   slots: {
@@ -94,7 +95,7 @@ function Phone() {
     <div
       className="ai-phone"
       role="img"
-      aria-label="A phone running an AI chat app. Asked where to wing foil this Saturday, the assistant answers with a wingfoil.ie wind chart pinned on Rosslare, 18 to 22 knots, four stars."
+      aria-label={`A phone running an AI chat app. Asked where to wing foil this Saturday, the assistant answers with a ${BRAND.name} wind chart pinned on Rosslare, 18 to 22 knots, four stars.`}
     >
       <span className="ai-key l1" />
       <span className="ai-key l2" />
@@ -131,7 +132,7 @@ function Phone() {
             <b>Assistant</b>
             <span className="ai-conn">
               <i />
-              wingfoil.ie connected
+              {BRAND.name} connected
             </span>
           </span>
           <span className="ib">
@@ -145,7 +146,7 @@ function Phone() {
           <div className="ai-track" data-scene="track">
             <div className="ai-it ai-hello on" data-scene="hello">
               <b>Good morning</b>
-              Ask anything. wingfoil.ie is on, so I can read the wind, tide and every spot's stars.
+              Ask anything. {BRAND.name} is on, so I can read the wind, tide and every spot's stars.
             </div>
             <div className="ai-it ai-user" data-scene="user">
               Where should I wing foil this Saturday?
@@ -161,7 +162,7 @@ function Phone() {
                   <span className="ai-spin" />
                 </span>
                 <span className="ai-shimmer" data-scene="tool-text">
-                  Checking wingfoil.ie
+                  Checking {BRAND.name}
                 </span>
               </span>
             </div>
@@ -379,7 +380,7 @@ export function AiStage({ section = false }: { section?: boolean }) {
             Free and read-only. No account, no sign-in.
             <span className="ai-tm">
               Product names and logos are trademarks of their owners, who do
-              not endorse wingfoil.ie.
+              not endorse {BRAND.name}.
             </span>
           </p>
         </div>

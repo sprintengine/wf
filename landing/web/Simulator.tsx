@@ -5,6 +5,7 @@
  */
 import { STARS_HREF } from "../../force5/src/siteNav";
 import { Force5 } from "../../ui";
+import { BRAND } from "../../site/shared/brand";
 
 export function Simulator() {
   return (
@@ -22,7 +23,7 @@ export function Simulator() {
           className="ld-mac ld-rise"
           data-scene="mac"
           role="img"
-          aria-label="A laptop showing wingfoil.ie. It is on Kilcrea’s page. A finger drags along the wind graph, and the wind, the tide and the water in the webcam change with each hour."
+          aria-label={`A laptop showing ${BRAND.name}. It is on Kilcrea’s page. A finger drags along the wind graph, and the wind, the tide and the water in the webcam change with each hour.`}
         >
           <div className="ld-mac-lid">
             <div className="ld-mac-screen" data-screen>

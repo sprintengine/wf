@@ -10,6 +10,7 @@ import { Heading, Link, Row, Rows } from "../../ui";
 import { List, P, Section, Strong, Updated } from "./parts";
 import { Contact } from "./Contact";
 import { CONTACT_EMAIL } from "./owner";
+import { BRAND } from "../../site/shared/brand";
 
 export const REPOSITORY = "https://github.com/sprintengine/wf";
 export const ISSUES = `${REPOSITORY}/issues`;
@@ -17,14 +18,14 @@ export const NEW_ISSUE = `${ISSUES}/new`;
 export const SECURITY_REPORT = `${REPOSITORY}/security/advisories/new`;
 export const SECURITY_POLICY = `${REPOSITORY}/blob/main/SECURITY.md`;
 /** What an AI app asks for when it is added by hand. */
-export const AI_ADDRESS = "https://wingfoil.ie/api/mcp";
+export const AI_ADDRESS = `${BRAND.origin}/api/mcp`;
 
 export function SupportPage() {
   return (
     <>
       <Heading
         level="page"
-        lead="How to get help with wingfoil.ie, tell us about a problem, or add the forecast to your AI app."
+        lead={`How to get help with ${BRAND.name}, tell us about a problem, or add the forecast to your AI app.`}
       >
         Help and support
       </Heading>
@@ -32,7 +33,7 @@ export function SupportPage() {
 
       <Section title="Report a problem or ask a question">
         <P>
-          wingfoil.ie is built in the open, on GitHub. The best way to reach us
+          {BRAND.name} is built in the open, on GitHub. The best way to reach us
           is to open an issue there: a short public note that we read and
           answer. You need a free GitHub account to write one.
         </P>
@@ -84,7 +85,7 @@ export function SupportPage() {
 
       <Section title="Add the forecast to your AI app">
         <P>
-          You can add wingfoil.ie to an AI chat app, such as ChatGPT or Claude.
+          You can add {BRAND.name} to an AI chat app, such as ChatGPT or Claude.
           Then you can ask the app where and when to ride, and it reads the same
           forecast as this site: the wind, the gusts, the tide and every spot's
           stars. It is free, it only reads the forecast, and it needs no
@@ -97,8 +98,8 @@ export function SupportPage() {
           connector, an integration or a plugin.
         </P>
         <P>
-          If your app cannot reach wingfoil.ie, or tells you something that does
-          not match the site, report it as above and say which app you use.
+          If your app cannot reach {BRAND.name}, or tells you something that
+          does not match the site, report it as above and say which app you use.
         </P>
       </Section>
 

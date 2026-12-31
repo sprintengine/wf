@@ -1,8 +1,9 @@
 import { tv, type VariantProps } from "./tv";
+import { BRAND } from "../site/shared/brand";
 
 /*
  * The wordmark: "wingfoil" in Fraunces, semibold and set a little tight, then
- * ".ie" in the accent and Fraunces' italic. With a spot's name on its own
+ * ".ie" (or ".co.uk", after "wingfoiler") in the accent and Fraunces' italic. With a spot's name on its own
  * page and the Force 5 lettering (Force5.tsx), the only Fraunces on the site.
  */
 export const wordmarkStyles = tv({
@@ -26,14 +27,16 @@ export type WordmarkProps = VariantProps<typeof wordmarkStyles> & {
 };
 
 /**
- * wingfoil.ie. Words, not a picture, so it is read as the name it is; a link
- * round it names where it goes.
+ * The site's name, wingfoil.ie or another brand's (site/shared/brand.ts).
+ * Words, not a picture, so it is read as the name it is; a link round it names
+ * where it goes.
  */
 export function Wordmark({ size, className }: WordmarkProps) {
   const styles = wordmarkStyles({ size });
   return (
     <span className={styles.base({ className })}>
-      wingfoil<span className={styles.domain()}>.ie</span>
+      {BRAND.mark[0]}
+      <span className={styles.domain()}>{BRAND.mark[1]}</span>
     </span>
   );
 }

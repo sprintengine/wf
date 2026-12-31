@@ -120,6 +120,7 @@ import {
   pairStation,
   type WindStation,
 } from "../../force5/src/windObs";
+import { BRAND } from "../../site/shared/brand";
 
 /** What the stars can be rated from, by name, in every picker's order. */
 const MODEL_NAMES = Object.fromEntries(
@@ -618,7 +619,7 @@ export default function SpotFinder(props: FinderProps) {
           {/* The page's one heading, for a screen reader: the eye has the
               day's row and the cards. A crawler reads its own, in #crawl
               (mcp/pages/crawl.ts). */}
-          <h1 className="sr-only">Wing foil forecast Ireland</h1>
+          <h1 className="sr-only">Wing foil forecast {BRAND.placeTitle}</h1>
           <p className="sr-only" id={headId} data-finder-heading>
             {heart
               ? "Favourites"

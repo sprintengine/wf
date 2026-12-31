@@ -8,44 +8,62 @@
  * Pages worker writes that same string into the HTML it sends
  * (mcp/pages/head.ts), and the page sets it again once it runs, so the two
  * never disagree.
+ *
+ * Each title names the brand (site/shared/brand.ts): the page's own in the app,
+ * the request's in the worker, which passes it.
  */
-export const pageTitle = (title: string, section: string) =>
-  `${title} — wingfoil.ie ${section}`;
+import { BRAND, type Brand } from "./brand.js";
+import { countyName } from "./county.js";
+
+export const pageTitle = (title: string, section: string, brand = BRAND) =>
+  `${title} — ${brand.name} ${section}`;
 
 /** A forecast page's title: the subject, then the site. */
-export const forecastTitle = (lead: string) => `${lead} | wingfoil.ie`;
+export const forecastTitle = (lead: string, brand: Brand = BRAND) =>
+  `${lead} | ${brand.name}`;
 
-export const homeTitle = (count: number) =>
+export const homeTitle = (count: number, brand: Brand = BRAND) =>
   forecastTitle(
-    count > 0
-      ? `Wing foil forecast Ireland: ${count} spots rated hourly`
-      : "Wing foil forecast Ireland: spots rated hourly",
+    `Wing foil forecast ${brand.placeTitle}: ${count > 0 ? `${count} ` : ""}spots rated hourly`,
+    brand,
   );
 
-export const spotIndexTitle = (count: number) =>
+export const spotIndexTitle = (count: number, brand: Brand = BRAND) =>
   forecastTitle(
-    count > 0
-      ? `Wing foil spots in Ireland: ${count} places by county`
-      : "Wing foil spots in Ireland by county",
+    `Wing foil spots in ${brand.place}${count > 0 ? `: ${count} places` : ""} by county`,
+    brand,
   );
 
 /** A riding place: "Dollymount wing foil forecast, Co. Dublin: wind, tide & stars". */
-export const spotForecastTitle = (name: string, county?: string | null) =>
+export const spotForecastTitle = (
+  name: string,
+  county?: string | null,
+  brand: Brand = BRAND,
+) =>
   forecastTitle(
-    `${name} wing foil forecast${county ? `, Co. ${county}` : ""}: wind, tide & stars`,
+    `${name} wing foil forecast${county ? `, ${countyName(county)}` : ""}: wind, tide & stars`,
+    brand,
   );
 
 /** A point on the water, which is kept out of search. */
-export const pointForecastTitle = (name: string) =>
-  forecastTitle(`${name} wing foil forecast: wind and waves`);
+export const pointForecastTitle = (name: string, brand: Brand = BRAND) =>
+  forecastTitle(`${name} wing foil forecast: wind and waves`, brand);
 
-export const STARS_TITLE = forecastTitle(
-  "Our model, explained: wing foil ratings for Ireland",
-);
+export const starsTitle = (brand: Brand = BRAND) =>
+  forecastTitle(
+    `Our model, explained: wing foil ratings for ${brand.place}`,
+    brand,
+  );
 
-export const AI_TITLE = forecastTitle(
-  "Ireland wing foil forecast for an AI assistant",
-);
+export const aiTitle = (brand: Brand = BRAND) =>
+  forecastTitle(
+    `${brand.placeTitle} wing foil forecast for an AI assistant`,
+    brand,
+  );
+
+export const STARS_TITLE = starsTitle();
+
+export const AI_TITLE = aiTitle();
 
 export const TRACK_TITLE = forecastTitle("Your activity on the chart");
 

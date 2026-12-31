@@ -12,6 +12,7 @@
  * screen, and where the reader saves data or asked for less motion.
  */
 import type { scenePlayer as Player } from "./scenes";
+import { BRAND } from "../../site/shared/brand";
 
 export interface Tour {
   /** The spot that is opened. */
@@ -79,7 +80,7 @@ export function liveTour(
     el.className = "ld-live";
     el.src = src;
     el.tabIndex = -1;
-    el.title = "wingfoil.ie";
+    el.title = BRAND.name;
     el.setAttribute("aria-hidden", "true");
     el.style.width = `${width}px`;
     el.style.height = `${height}px`;

@@ -22,20 +22,26 @@ import {
   spotIdFromPath,
   type InfoPageId,
 } from "../../force5/src/siteNav.js";
+import { HOME_BRAND, type Brand } from "../../site/shared/brand.js";
 import {
-  AI_TITLE,
   MISSING_PAGE_TITLE,
   MISSING_SPOT_TITLE,
-  STARS_TITLE,
+  aiTitle,
   forecastTitle,
   homeTitle,
   pointForecastTitle,
   spotForecastTitle,
   spotIndexTitle,
+  starsTitle,
 } from "../../site/shared/pageTitle.js";
+import { countyName } from "../../site/shared/county.js";
 
-/** Where the site is, whichever host served it: staging points here too. */
-export const SITE = "https://wingfoil.ie";
+/**
+ * Where the site is, whichever host served it: staging points here too. Another
+ * brand's page is written with this address and then put in its own
+ * (document.ts, site/shared/brand.ts `inBrand`).
+ */
+export const SITE = HOME_BRAND.origin;
 
 /** The share image every page names (public/og.png). */
 export const SHARE_IMAGE = `${SITE}/og.png`;
@@ -66,15 +72,15 @@ export interface PageHead {
   image?: string;
 }
 
-const homeDescription = (count: number) =>
+const homeDescription = (count: number, brand: Brand) =>
   `Hourly wing foil forecast for ${
     count > 0 ? `${count} spots` : "every spot"
-  } in Ireland: wind, waves, tide and a star rating for each hour.`;
+  } in ${brand.place}: wind, waves, tide and a star rating for each hour.`;
 
-const indexDescription = (count: number) =>
+const indexDescription = (count: number, brand: Brand) =>
   `${
     count > 0 ? `All ${count} wing foil spots` : "Every wing foil spot"
-  } in Ireland, by county, each with an hourly wind, tide and star rating.`;
+  } in ${brand.place}, by county, each with an hourly wind, tide and star rating.`;
 
 /**
  * The map, the spot index, a spot, /stars, /ai and the information pages. /spot with nothing after
@@ -151,18 +157,19 @@ export const MISSING_PAGE: PageHead = {
 export function pageHead(
   pathname: string,
   spots: ReadonlyMap<string, HeadSpot>,
+  brand: Brand = HOME_BRAND,
 ): PageHead | null {
   if (pathname === "/" || pathname === "") {
     return {
-      title: homeTitle(spots.size),
-      description: homeDescription(spots.size),
+      title: homeTitle(spots.size, brand),
+      description: homeDescription(spots.size, brand),
       url: `${SITE}/`,
     };
   }
   if (/^\/spot\/?$/.test(pathname)) {
     return {
-      title: spotIndexTitle(spots.size),
-      description: indexDescription(spots.size),
+      title: spotIndexTitle(spots.size, brand),
+      description: indexDescription(spots.size, brand),
       url: `${SITE}/spot`,
     };
   }
@@ -180,7 +187,7 @@ export function pageHead(
     }
     const spot = spots.get(id);
     if (!spot) return null;
-    const where = spot.county ? `, Co. ${spot.county}` : "";
+    const where = spot.county ? `, ${countyName(spot.county)}` : "";
     return {
       title: spotForecastTitle(spot.name, spot.county),
       description: `Hourly wing foil forecast for ${spot.name}${where}: wind, gusts, tide and a star rating for each hour.`,
@@ -189,7 +196,7 @@ export function pageHead(
   }
   if (/^\/stars\/?$/.test(pathname))
     return {
-      title: STARS_TITLE,
+      title: starsTitle(brand),
       description:
         "See how wingfoil.ie rates the wind and the waves for wing foiling, from 1 to 5 stars. Every wind, gust and wave in colour.",
       url: `${SITE}/stars`,
@@ -205,9 +212,8 @@ export function pageHead(
   }
   if (/^\/ai\/?$/.test(pathname))
     return {
-      title: AI_TITLE,
-      description:
-        "Add the Ireland wing foil forecast to an AI assistant and ask where and when the wind, tide and stars line up.",
+      title: aiTitle(brand),
+      description: `Add the ${brand.placeTitle} wing foil forecast to an AI assistant and ask where and when the wind, tide and stars line up.`,
       url: `${SITE}/ai`,
     };
   return null;
@@ -218,8 +224,11 @@ export function pageHead(
  * (and sent on to the map) is not titled as a missing page, with the address
  * of the map as its canonical.
  */
-export function stubHead(spots: ReadonlyMap<string, HeadSpot>): PageHead {
-  return { ...pageHead("/", spots)!, noindex: true };
+export function stubHead(
+  spots: ReadonlyMap<string, HeadSpot>,
+  brand: Brand = HOME_BRAND,
+): PageHead {
+  return { ...pageHead("/", spots, brand)!, noindex: true };
 }
 
 /** What each information page is, for a search engine and a link preview. */

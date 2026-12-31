@@ -77,6 +77,7 @@ import {
   type SiteNavRow,
   type SitePageId,
 } from "./siteNav";
+import { BRAND } from "../../site/shared/brand.js";
 
 /*
  * The one hook left on the menu, and it draws nothing: e2e/site-menu.spec.ts
@@ -534,7 +535,7 @@ export function SiteMenu({
             <a
               href={FINDER_HREF}
               className={styles.brand()}
-              aria-label="wingfoil.ie, the Spot finder"
+              aria-label={`${BRAND.name}, the Spot finder`}
               draggable={false}
               onClick={(event) => {
                 if (plainPress(event) && go?.finder) {

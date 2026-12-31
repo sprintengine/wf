@@ -381,6 +381,30 @@ are `1`: `FEATURE_ALERTS` (with the `ALERTS_ADMIN_TOKEN` secret), and
 `FEATURE_GUST` (with the `ANTHROPIC_API_KEY` secret and the
 `COMPANION_MONTHLY_BUDGET_USD` variable).
 
+### Opening wingfoiler.co.uk
+
+The site has a second name for riders in the UK (`site/shared/brand.ts`): the
+same build, deployment, data and API, with the name, the logo and the words for
+where it is chosen by the address. On staging, `?brand=uk` shows it. *Actions → UK preview → Run workflow* builds
+the whole of it from main, with Britain's spots (`VITE_FEATURE_BRITAIN`) and a
+forecast fetched there and then for all of them, and puts it at `uk.` on the
+Pages project's own address. It touches neither staging, production nor the
+data they read, and its forecast ages until it is run again. To open the site:
+
+1. **The address**: add `wingfoiler.co.uk` (and `www.`) as custom domains of
+   the same Pages project. Until step 3 its pages are kept out of search.
+2. **What it may read**: add `https://wingfoiler.co.uk` to the data bucket's
+   CORS rule (`force5/deploy/r2-cors.example.json`), and set the repository
+   variable `PRODUCTION_SITE_URL_UK` to it, so that the API answers it too.
+3. **Search**: set `VITE_SITE_UK` to `1`. From the next release each page names
+   its twin on the other address (`hreflang`) and keeps itself as its canonical,
+   so the two are read as one site for two countries, not as copies.
+4. **Britain's spots**, on both addresses: give the forecast jobs the longer list
+   (`FORCE5_SPOTS_FILE=/app/force5/ingest/riding-locations-all.json`), and once
+   every model has published them, set `VITE_FEATURE_BRITAIN` to `1`.
+5. **Signing in**, once accounts are open there: Clerk shares one sign-in
+   between two domains only as a paid "satellite domain". It is not set up.
+
 ### Switching on the community and the marketplace
 
 Both are built and off. They share the API and one set of accounts, so all but

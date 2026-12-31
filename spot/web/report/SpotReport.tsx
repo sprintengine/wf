@@ -210,6 +210,7 @@ import {
   weekStart,
   type DayCard,
 } from "./report";
+import { countyName } from "../../../site/shared/county";
 
 const styles = tv({
   slots: {
@@ -1088,7 +1089,7 @@ export function SpotReport({
             <BackToFinder />
             <h1 className={s.name()}>{spot.name}</h1>
             {!point && spot.county && (
-              <span className={s.county()}>Co. {spot.county}</span>
+              <span className={s.county()}>{countyName(spot.county)}</span>
             )}
           </div>
           {point && <PointLine point={point} />}

@@ -1,0 +1,3487 @@
+[
+  {
+    "id": "brandon",
+    "name": "Brandon Bay",
+    "county": "Kerry",
+    "lat": 52.274,
+    "lon": -10.041
+  },
+  {
+    "id": "dollymount",
+    "name": "Dollymount",
+    "county": "Dublin",
+    "lat": 53.367583,
+    "lon": -6.144748
+  },
+  {
+    "id": "rusheen",
+    "name": "Rusheen Bay",
+    "county": "Galway",
+    "lat": 53.251,
+    "lon": -9.121
+  },
+  {
+    "id": "keel",
+    "name": "Keel Beach",
+    "county": "Mayo",
+    "lat": 53.971,
+    "lon": -10.067
+  },
+  {
+    "id": "inchydoney",
+    "name": "Inchydoney",
+    "county": "Cork",
+    "lat": 51.596,
+    "lon": -8.867
+  },
+  {
+    "id": "rossnowlagh",
+    "name": "Rossnowlagh",
+    "county": "Donegal",
+    "lat": 54.559,
+    "lon": -8.21
+  },
+  {
+    "id": "tramore",
+    "name": "Tramore",
+    "county": "Waterford",
+    "lat": 52.154,
+    "lon": -7.136
+  },
+  {
+    "id": "ballyholme",
+    "name": "Ballyholme",
+    "county": "Down",
+    "lat": 54.67,
+    "lon": -5.645
+  },
+  {
+    "id": "fi-blackrock-beach",
+    "name": "Blackrock Beach",
+    "county": "Louth",
+    "lat": 53.9611771,
+    "lon": -6.366643399999999
+  },
+  {
+    "id": "fi-seancheibh-an-spideil",
+    "name": "Seanchéibh an Spidéil",
+    "county": "Galway",
+    "lat": 53.24306439999999,
+    "lon": -9.3056117
+  },
+  {
+    "id": "fi-fanore-beach",
+    "name": "Fanore Beach",
+    "county": "Clare",
+    "lat": 53.1177674,
+    "lon": -9.2889201
+  },
+  {
+    "id": "fi-grange-beach",
+    "name": "Grange Beach",
+    "county": "Wexford",
+    "lat": 52.19819510000001,
+    "lon": -6.829830899999999
+  },
+  {
+    "id": "fi-maharees-beach",
+    "name": "Maharees Beach",
+    "county": "Kerry",
+    "lat": 52.28924730000001,
+    "lon": -10.0312646
+  },
+  {
+    "id": "fi-mountshannon-lough-derg",
+    "name": "Mountshannon, Lough Derg",
+    "county": "Clare",
+    "lat": 52.93172399999999,
+    "lon": -8.429834399999997
+  },
+  {
+    "id": "fi-pollan-bay",
+    "name": "Pollan Bay",
+    "county": "Donegal",
+    "lat": 55.2999126,
+    "lon": -7.379950999999999
+  },
+  {
+    "id": "fi-tullan-strand",
+    "name": "Tullan Strand",
+    "county": "Donegal",
+    "lat": 54.4907142,
+    "lon": -8.2669329
+  },
+  {
+    "id": "fi-white-strand-doonbeg",
+    "name": "White Strand Doonbeg",
+    "county": "Clare",
+    "lat": 52.74797769999999,
+    "lon": -9.551282799999997
+  },
+  {
+    "id": "fi-lahinch-beach",
+    "name": "Lahinch Beach",
+    "county": "Clare",
+    "lat": 52.9336105,
+    "lon": -9.34783
+  },
+  {
+    "id": "kilcrea",
+    "name": "Kilcrea — Malahide Estuary",
+    "county": "Dublin",
+    "lat": 53.4690824,
+    "lon": -6.1755492
+  },
+  {
+    "id": "newtownards",
+    "name": "Newtownards — Strangford Lough",
+    "county": "Down",
+    "lat": 54.56012,
+    "lon": -5.62772
+  },
+  {
+    "id": "web-mulranny-murrivaugh",
+    "name": "Mulranny / Murrivaugh Beach",
+    "county": "Mayo",
+    "lat": 53.8998692,
+    "lon": -9.7641683
+  },
+  {
+    "id": "web-drum-beach",
+    "name": "Drum Beach",
+    "county": "Mayo",
+    "lat": 54.1915378,
+    "lon": -10.0860983
+  },
+  {
+    "id": "web-cross-beach-belmullet",
+    "name": "Cross Beach — Belmullet",
+    "county": "Mayo",
+    "lat": 54.2072894,
+    "lon": -10.0827191
+  },
+  {
+    "id": "web-benone-strand",
+    "name": "Benone Strand",
+    "county": "Derry",
+    "lat": 55.168,
+    "lon": -6.8395
+  },
+  {
+    "id": "web-magheraroarty",
+    "name": "Magheraroarty",
+    "county": "Donegal",
+    "lat": 55.151,
+    "lon": -8.1514
+  },
+  {
+    "id": "doogort",
+    "name": "Doogort — Achill",
+    "county": "Mayo",
+    "lat": 54.0117275,
+    "lon": -10.023357
+  },
+  {
+    "id": "dooniver",
+    "name": "Dooniver Beach — Achill",
+    "county": "Mayo",
+    "lat": 54.0073982,
+    "lon": -9.9399742
+  },
+  {
+    "id": "keel-lake",
+    "name": "Keel Lake — Achill",
+    "county": "Mayo",
+    "lat": 53.9825926,
+    "lon": -10.064315
+  },
+  {
+    "id": "aghleam",
+    "name": "Aghleam",
+    "county": "Mayo",
+    "lat": 54.1165899,
+    "lon": -10.0933091
+  },
+  {
+    "id": "belmullet",
+    "name": "Belmullet",
+    "county": "Mayo",
+    "lat": 54.2233834,
+    "lon": -9.9919257
+  },
+  {
+    "id": "elly-beach",
+    "name": "Elly Beach",
+    "county": "Mayo",
+    "lat": 54.1579494,
+    "lon": -10.0850399
+  },
+  {
+    "id": "trawmore-bay",
+    "name": "Trawmore Bay — Claggan",
+    "county": "Mayo",
+    "lat": 54.1827063,
+    "lon": -9.9523908
+  },
+  {
+    "id": "bertra",
+    "name": "Bertra Beach",
+    "county": "Mayo",
+    "lat": 53.7942632,
+    "lon": -9.6548957
+  },
+  {
+    "id": "carrownisky",
+    "name": "Carrownisky Strand",
+    "county": "Mayo",
+    "lat": 53.7480506,
+    "lon": -9.8996126
+  },
+  {
+    "id": "dogs-bay",
+    "name": "Dog's Bay & Gurteen — Roundstone",
+    "county": "Galway",
+    "lat": 53.3778239,
+    "lon": -9.9648625
+  },
+  {
+    "id": "spanish-point",
+    "name": "Spanish Point",
+    "county": "Clare",
+    "lat": 52.840184,
+    "lon": -9.4336574
+  },
+  {
+    "id": "easkey",
+    "name": "Easkey",
+    "county": "Sligo",
+    "lat": 54.2919858,
+    "lon": -8.9563344
+  },
+  {
+    "id": "enniscrone",
+    "name": "Enniscrone",
+    "county": "Sligo",
+    "lat": 54.2099362,
+    "lon": -9.1184999
+  },
+  {
+    "id": "dunmoran",
+    "name": "Dunmoran Strand",
+    "county": "Sligo",
+    "lat": 54.2637981,
+    "lon": -8.731616
+  },
+  {
+    "id": "strandhill",
+    "name": "Strandhill",
+    "county": "Sligo",
+    "lat": 54.2728222,
+    "lon": -8.6070365
+  },
+  {
+    "id": "rosses-point",
+    "name": "Rosses Point",
+    "county": "Sligo",
+    "lat": 54.3151013,
+    "lon": -8.5715508
+  },
+  {
+    "id": "lissadell",
+    "name": "Lissadell",
+    "county": "Sligo",
+    "lat": 54.3436505,
+    "lon": -8.5797133
+  },
+  {
+    "id": "streedagh",
+    "name": "Streedagh Beach",
+    "county": "Sligo",
+    "lat": 54.4044112,
+    "lon": -8.5583766
+  },
+  {
+    "id": "portnoo",
+    "name": "Portnoo",
+    "county": "Donegal",
+    "lat": 54.8435089,
+    "lon": -8.4451282
+  },
+  {
+    "id": "bloody-foreland",
+    "name": "Bloody Foreland",
+    "county": "Donegal",
+    "lat": 55.1585183,
+    "lon": -8.2850695
+  },
+  {
+    "id": "dunfanaghy",
+    "name": "Dunfanaghy Lagoon",
+    "county": "Donegal",
+    "lat": 55.1844998,
+    "lon": -7.9516263
+  },
+  {
+    "id": "downings",
+    "name": "Downings — Trá Beg",
+    "county": "Donegal",
+    "lat": 55.1929825,
+    "lon": -7.8366689
+  },
+  {
+    "id": "portsalon",
+    "name": "Portsalon — Ballymastocker Bay",
+    "county": "Donegal",
+    "lat": 55.1942051,
+    "lon": -7.6160591
+  },
+  {
+    "id": "portstewart",
+    "name": "Portstewart Strand",
+    "county": "Derry",
+    "lat": 55.1689295,
+    "lon": -6.746131
+  },
+  {
+    "id": "whiterocks",
+    "name": "Whiterocks",
+    "county": "Antrim",
+    "lat": 55.2074639,
+    "lon": -6.633128
+  },
+  {
+    "id": "portballintrae",
+    "name": "Bushfoot — Portballintrae",
+    "county": "Antrim",
+    "lat": 55.2158571,
+    "lon": -6.5476264
+  },
+  {
+    "id": "browns-bay",
+    "name": "Browns Bay — Larne",
+    "county": "Antrim",
+    "lat": 54.854313,
+    "lon": -5.7663078
+  },
+  {
+    "id": "lough-neagh-antrim",
+    "name": "Lough Neagh — Antrim",
+    "county": "Antrim",
+    "lat": 54.7161331,
+    "lon": -6.2408518
+  },
+  {
+    "id": "oxford-island",
+    "name": "Lough Neagh — Oxford Island",
+    "county": "Armagh",
+    "lat": 54.489371,
+    "lon": -6.3668812
+  },
+  {
+    "id": "millisle",
+    "name": "Millisle",
+    "county": "Down",
+    "lat": 54.6076335,
+    "lon": -5.5253308
+  },
+  {
+    "id": "kearney",
+    "name": "Kearney",
+    "county": "Down",
+    "lat": 54.3847639,
+    "lon": -5.4725416
+  },
+  {
+    "id": "newcastle",
+    "name": "Newcastle — Dundrum Bay",
+    "county": "Down",
+    "lat": 54.209745,
+    "lon": -5.885668
+  },
+  {
+    "id": "cranfield",
+    "name": "Cranfield",
+    "county": "Down",
+    "lat": 54.0230747,
+    "lon": -6.0631466
+  },
+  {
+    "id": "warrenpoint",
+    "name": "Warrenpoint",
+    "county": "Down",
+    "lat": 54.0993169,
+    "lon": -6.2554859
+  },
+  {
+    "id": "carlingford",
+    "name": "Carlingford",
+    "county": "Louth",
+    "lat": 54.0516865,
+    "lon": -6.1919862
+  },
+  {
+    "id": "greenore",
+    "name": "Greenore",
+    "county": "Louth",
+    "lat": 54.0348032,
+    "lon": -6.1322996
+  },
+  {
+    "id": "giles-quay",
+    "name": "Gyles Quay",
+    "county": "Louth",
+    "lat": 53.9853127,
+    "lon": -6.238613
+  },
+  {
+    "id": "annagassan",
+    "name": "Annagassan",
+    "county": "Louth",
+    "lat": 53.8893743,
+    "lon": -6.3547178
+  },
+  {
+    "id": "clogherhead",
+    "name": "Clogherhead",
+    "county": "Louth",
+    "lat": 53.7887,
+    "lon": -6.242
+  },
+  {
+    "id": "termonfeckin",
+    "name": "Termonfeckin",
+    "county": "Louth",
+    "lat": 53.7588424,
+    "lon": -6.2496212
+  },
+  {
+    "id": "bettystown",
+    "name": "Bettystown",
+    "county": "Meath",
+    "lat": 53.6984243,
+    "lon": -6.2433413
+  },
+  {
+    "id": "laytown",
+    "name": "Laytown",
+    "county": "Meath",
+    "lat": 53.6816193,
+    "lon": -6.2374363
+  },
+  {
+    "id": "gormanston",
+    "name": "Gormanston",
+    "county": "Meath",
+    "lat": 53.6426632,
+    "lon": -6.2174053
+  },
+  {
+    "id": "skerries",
+    "name": "Skerries",
+    "county": "Dublin",
+    "lat": 53.5828858,
+    "lon": -6.1067048
+  },
+  {
+    "id": "rush-north",
+    "name": "Rush North Beach",
+    "county": "Dublin",
+    "lat": 53.5246422,
+    "lon": -6.0850177
+  },
+  {
+    "id": "rush-south",
+    "name": "Rush South Beach",
+    "county": "Dublin",
+    "lat": 53.5112127,
+    "lon": -6.1054856
+  },
+  {
+    "id": "donabate",
+    "name": "Donabate",
+    "county": "Dublin",
+    "lat": 53.476222,
+    "lon": -6.118269
+  },
+  {
+    "id": "low-rock",
+    "name": "Low Rock — Malahide",
+    "county": "Dublin",
+    "lat": 53.448599,
+    "lon": -6.135773
+  },
+  {
+    "id": "portmarnock",
+    "name": "Portmarnock — Velvet Strand",
+    "county": "Dublin",
+    "lat": 53.431328,
+    "lon": -6.123934
+  },
+  {
+    "id": "burrow-beach",
+    "name": "Burrow Beach — Sutton",
+    "county": "Dublin",
+    "lat": 53.3933421,
+    "lon": -6.1025727
+  },
+  {
+    "id": "bull-island-north",
+    "name": "North Bull Island — Sutton end",
+    "county": "Dublin",
+    "lat": 53.3827485,
+    "lon": -6.1125757
+  },
+  {
+    "id": "poolbeg",
+    "name": "Poolbeg",
+    "county": "Dublin",
+    "lat": 53.33724,
+    "lon": -6.190029
+  },
+  {
+    "id": "sandymount",
+    "name": "Sandymount Strand",
+    "county": "Dublin",
+    "lat": 53.3289999,
+    "lon": -6.20844
+  },
+  {
+    "id": "seapoint",
+    "name": "Seapoint",
+    "county": "Dublin",
+    "lat": 53.2973278,
+    "lon": -6.1588509
+  },
+  {
+    "id": "killiney",
+    "name": "Killiney Beach",
+    "county": "Dublin",
+    "lat": 53.2588676,
+    "lon": -6.1114243
+  },
+  {
+    "id": "bray",
+    "name": "Bray Beach",
+    "county": "Wicklow",
+    "lat": 53.202527,
+    "lon": -6.0965727
+  },
+  {
+    "id": "greystones",
+    "name": "Greystones",
+    "county": "Wicklow",
+    "lat": 53.1442758,
+    "lon": -6.0590489
+  },
+  {
+    "id": "brittas-bay",
+    "name": "Brittas Bay",
+    "county": "Wicklow",
+    "lat": 52.8863569,
+    "lon": -6.0546207
+  },
+  {
+    "id": "kilmuckridge",
+    "name": "Kilmuckridge",
+    "county": "Wexford",
+    "lat": 52.513792,
+    "lon": -6.238689
+  },
+  {
+    "id": "curracloe",
+    "name": "Curracloe",
+    "county": "Wexford",
+    "lat": 52.3867464,
+    "lon": -6.3633611
+  },
+  {
+    "id": "the-burrow",
+    "name": "The Burrow — Rosslare",
+    "county": "Wexford",
+    "lat": 52.2991109,
+    "lon": -6.3902871
+  },
+  {
+    "id": "rosslare",
+    "name": "Rosslare Strand",
+    "county": "Wexford",
+    "lat": 52.2889243,
+    "lon": -6.3899528
+  },
+  {
+    "id": "st-margarets",
+    "name": "St Margaret's Beach",
+    "county": "Wexford",
+    "lat": 52.2029755,
+    "lon": -6.3502341
+  },
+  {
+    "id": "ladys-island-lake",
+    "name": "Lady's Island Lake",
+    "county": "Wexford",
+    "lat": 52.2008024,
+    "lon": -6.3906142
+  },
+  {
+    "id": "kilmore-quay",
+    "name": "Kilmore Quay",
+    "county": "Wexford",
+    "lat": 52.1719457,
+    "lon": -6.5883368
+  },
+  {
+    "id": "cullenstown",
+    "name": "Cullenstown",
+    "county": "Wexford",
+    "lat": 52.215863,
+    "lon": -6.7206674
+  },
+  {
+    "id": "duncannon",
+    "name": "Duncannon",
+    "county": "Wexford",
+    "lat": 52.2196862,
+    "lon": -6.9290269
+  },
+  {
+    "id": "dungarvan",
+    "name": "Dungarvan",
+    "county": "Waterford",
+    "lat": 52.0852062,
+    "lon": -7.6108646
+  },
+  {
+    "id": "red-barn",
+    "name": "Red Barn — Youghal",
+    "county": "Cork",
+    "lat": 51.925,
+    "lon": -7.8726
+  },
+  {
+    "id": "ballycotton",
+    "name": "Ballycotton — Ballynamona",
+    "county": "Cork",
+    "lat": 51.838391,
+    "lon": -8.0226676
+  },
+  {
+    "id": "cobh",
+    "name": "Cobh — Cork Harbour",
+    "county": "Cork",
+    "lat": 51.8502186,
+    "lon": -8.2916708
+  },
+  {
+    "id": "cork-harbour",
+    "name": "Cork Harbour — lower",
+    "county": "Cork",
+    "lat": 51.8047779,
+    "lon": -8.2959746
+  },
+  {
+    "id": "garrettstown",
+    "name": "Garrettstown",
+    "county": "Cork",
+    "lat": 51.6430886,
+    "lon": -8.5803839
+  },
+  {
+    "id": "coolmaine",
+    "name": "Coolmaine",
+    "county": "Cork",
+    "lat": 51.6412742,
+    "lon": -8.673366
+  },
+  {
+    "id": "owenahincha",
+    "name": "Owenahincha",
+    "county": "Cork",
+    "lat": 51.5660346,
+    "lon": -9.000244
+  },
+  {
+    "id": "glandore",
+    "name": "Glandore Harbour",
+    "county": "Cork",
+    "lat": 51.5610016,
+    "lon": -9.1250419
+  },
+  {
+    "id": "schull",
+    "name": "Schull",
+    "county": "Cork",
+    "lat": 51.5222193,
+    "lon": -9.5292475
+  },
+  {
+    "id": "bantry-bay",
+    "name": "Bantry Bay",
+    "county": "Cork",
+    "lat": 51.6800614,
+    "lon": -9.460869
+  },
+  {
+    "id": "waterville",
+    "name": "Waterville — Ballinskelligs Bay",
+    "county": "Kerry",
+    "lat": 51.8267541,
+    "lon": -10.1730548
+  },
+  {
+    "id": "rossbeigh",
+    "name": "Rossbeigh",
+    "county": "Kerry",
+    "lat": 52.069371,
+    "lon": -9.9731676
+  },
+  {
+    "id": "inch",
+    "name": "Inch Beach",
+    "county": "Kerry",
+    "lat": 52.123582,
+    "lon": -9.966576
+  },
+  {
+    "id": "ventry",
+    "name": "Ventry",
+    "county": "Kerry",
+    "lat": 52.1326182,
+    "lon": -10.3604987
+  },
+  {
+    "id": "smerwick",
+    "name": "Smerwick Harbour",
+    "county": "Kerry",
+    "lat": 52.1940524,
+    "lon": -10.3798505
+  },
+  {
+    "id": "fermoyle",
+    "name": "Fermoyle",
+    "county": "Kerry",
+    "lat": 52.2435291,
+    "lon": -10.1246336
+  },
+  {
+    "id": "gowlane",
+    "name": "Gowlane",
+    "county": "Kerry",
+    "lat": 52.2480549,
+    "lon": -10.0855141
+  },
+  {
+    "id": "stradbally",
+    "name": "Stradbally — Castlegregory",
+    "county": "Kerry",
+    "lat": 52.2530143,
+    "lon": -10.0739145
+  },
+  {
+    "id": "aughacasla",
+    "name": "Aughacasla",
+    "county": "Kerry",
+    "lat": 52.2384809,
+    "lon": -9.9704866
+  },
+  {
+    "id": "scraggane",
+    "name": "Scraggane Bay",
+    "county": "Kerry",
+    "lat": 52.3083504,
+    "lon": -10.0264547
+  },
+  {
+    "id": "garrywilliam-point",
+    "name": "Garrywilliam Point",
+    "county": "Kerry",
+    "lat": 52.3066288,
+    "lon": -10.0596786
+  },
+  {
+    "id": "banna",
+    "name": "Banna Strand",
+    "county": "Kerry",
+    "lat": 52.3363005,
+    "lon": -9.8380008
+  },
+  {
+    "id": "mullaghmore",
+    "name": "Mullaghmore",
+    "county": "Sligo",
+    "lat": 54.4663656,
+    "lon": -8.4478694
+  },
+  {
+    "id": "aghada",
+    "name": "Aghada — Cork Harbour",
+    "county": "Cork",
+    "lat": 51.8451317,
+    "lon": -8.2097691
+  },
+  {
+    "id": "annascaul",
+    "name": "Annascaul river mouth",
+    "county": "Kerry",
+    "lat": 52.1365108,
+    "lon": -10.0502712
+  },
+  {
+    "id": "blessington",
+    "name": "Blessington Lakes",
+    "county": "Wicklow",
+    "lat": 53.132727,
+    "lon": -6.482577
+  },
+  {
+    "id": "broadmeadows-south",
+    "name": "Broadmeadows Estuary — south shore",
+    "county": "Dublin",
+    "lat": 53.455592,
+    "lon": -6.167131
+  },
+  {
+    "id": "bunbeg",
+    "name": "Bunbeg Beach",
+    "county": "Donegal",
+    "lat": 55.0647834,
+    "lon": -8.3089143
+  },
+  {
+    "id": "cahore",
+    "name": "Cahore",
+    "county": "Wexford",
+    "lat": 52.56082,
+    "lon": -6.195549
+  },
+  {
+    "id": "carrickfinn",
+    "name": "Carrickfinn Beach",
+    "county": "Donegal",
+    "lat": 55.0453236,
+    "lon": -8.34639
+  },
+  {
+    "id": "clonea",
+    "name": "Clonea Strand",
+    "county": "Waterford",
+    "lat": 52.0952697,
+    "lon": -7.5416373
+  },
+  {
+    "id": "cunnamore",
+    "name": "Cunnamore Pier",
+    "county": "Cork",
+    "lat": 51.5038814,
+    "lon": -9.4248126
+  },
+  {
+    "id": "dooey",
+    "name": "Dooey Beach",
+    "county": "Donegal",
+    "lat": 54.8524842,
+    "lon": -8.4000242
+  },
+  {
+    "id": "dun-laoghaire",
+    "name": "Dún Laoghaire Harbour",
+    "county": "Dublin",
+    "lat": 53.2975647,
+    "lon": -6.1368705
+  },
+  {
+    "id": "dunmore-east",
+    "name": "Dunmore East",
+    "county": "Waterford",
+    "lat": 52.1513883,
+    "lon": -6.9870589
+  },
+  {
+    "id": "east-ferry",
+    "name": "East Ferry — Cork Harbour",
+    "county": "Cork",
+    "lat": 51.8694586,
+    "lon": -8.2042659
+  },
+  {
+    "id": "glin",
+    "name": "Glin — Shannon Estuary",
+    "county": "Limerick",
+    "lat": 52.5735,
+    "lon": -9.283
+  },
+  {
+    "id": "liscannor",
+    "name": "Liscannor",
+    "county": "Clare",
+    "lat": 52.9419242,
+    "lon": -9.3746644
+  },
+  {
+    "id": "mannin-bay",
+    "name": "Mannin Bay",
+    "county": "Galway",
+    "lat": 53.4427759,
+    "lon": -10.063777
+  },
+  {
+    "id": "marble-hill",
+    "name": "Marble Hill",
+    "county": "Donegal",
+    "lat": 55.1772988,
+    "lon": -7.8998359
+  },
+  {
+    "id": "mountcharles",
+    "name": "Mountcharles Pier",
+    "county": "Donegal",
+    "lat": 54.6505556,
+    "lon": -8.2082636
+  },
+  {
+    "id": "murvagh",
+    "name": "Murvagh Beach",
+    "county": "Donegal",
+    "lat": 54.6049242,
+    "lon": -8.1633732
+  },
+  {
+    "id": "oysterhaven",
+    "name": "Oysterhaven",
+    "county": "Cork",
+    "lat": 51.6958777,
+    "lon": -8.4506335
+  },
+  {
+    "id": "portrush",
+    "name": "Portrush",
+    "county": "Antrim",
+    "lat": 55.2023468,
+    "lon": -6.6564811
+  },
+  {
+    "id": "tracht",
+    "name": "Traught Beach — Kinvara",
+    "county": "Galway",
+    "lat": 53.1717761,
+    "lon": -8.9865749
+  },
+  {
+    "id": "tyrella",
+    "name": "Tyrella",
+    "county": "Down",
+    "lat": 54.250659,
+    "lon": -5.746193
+  },
+  {
+    "id": "lough-derg-killaloe",
+    "name": "Lough Derg — Killaloe",
+    "county": "Clare",
+    "lat": 52.8398208,
+    "lon": -8.4679362
+  },
+  {
+    "id": "white-strand-kerry",
+    "name": "White Strand — Cahersiveen",
+    "county": "Kerry",
+    "lat": 51.9429875,
+    "lon": -10.27488
+  },
+  {
+    "id": "ballyhornan",
+    "name": "Ballyhornan",
+    "county": "Down",
+    "lat": 54.301664,
+    "lon": -5.551776
+  },
+  {
+    "id": "benderg-bay",
+    "name": "Benderg Bay",
+    "county": "Down",
+    "lat": 54.312005,
+    "lon": -5.535564
+  },
+  {
+    "id": "killard",
+    "name": "Killard",
+    "county": "Down",
+    "lat": 54.320084,
+    "lon": -5.541111
+  },
+  {
+    "id": "malahide-estuary",
+    "name": "Malahide Estuary",
+    "county": "Dublin",
+    "lat": 53.463347,
+    "lon": -6.173072
+  },
+  {
+    "id": "portrane",
+    "name": "Portrane",
+    "county": "Dublin",
+    "lat": 53.495188,
+    "lon": -6.109482
+  },
+  {
+    "id": "donabate-north-beach",
+    "name": "Donabate North Beach",
+    "county": "Dublin",
+    "lat": 53.481942,
+    "lon": -6.111939
+  },
+  {
+    "id": "malahide-estuary-south-park",
+    "name": "Malahide Estuary — South Park",
+    "county": "Dublin",
+    "lat": 53.458976,
+    "lon": -6.182803
+  },
+  {
+    "id": "skerries-south-strand",
+    "name": "Skerries — South Strand",
+    "county": "Dublin",
+    "lat": 53.58222,
+    "lon": -6.10395
+  },
+  {
+    "id": "gb-bamburgh",
+    "name": "Bamburgh",
+    "county": "Northumberland",
+    "lat": 55.6125735,
+    "lon": -1.7053337
+  },
+  {
+    "id": "gb-beadnell-bay",
+    "name": "Beadnell Bay",
+    "county": "Northumberland",
+    "lat": 55.543259,
+    "lon": -1.6311081
+  },
+  {
+    "id": "gb-embleton-bay",
+    "name": "Embleton Bay",
+    "county": "Northumberland",
+    "lat": 55.4988931,
+    "lon": -1.6119477
+  },
+  {
+    "id": "gb-druridge-bay",
+    "name": "Druridge Bay",
+    "county": "Northumberland",
+    "lat": 55.2795896,
+    "lon": -1.5677311
+  },
+  {
+    "id": "gb-newbiggin-by-the-sea",
+    "name": "Newbiggin-by-the-Sea",
+    "county": "Northumberland",
+    "lat": 55.1837375,
+    "lon": -1.5096392
+  },
+  {
+    "id": "gb-blyth-south-beach",
+    "name": "Blyth South Beach",
+    "county": "Northumberland",
+    "lat": 55.1098599,
+    "lon": -1.4966078
+  },
+  {
+    "id": "gb-tynemouth-longsands",
+    "name": "Tynemouth Longsands",
+    "county": "Tyne and Wear",
+    "lat": 55.0234426,
+    "lon": -1.4246256
+  },
+  {
+    "id": "gb-south-shields",
+    "name": "South Shields",
+    "county": "Tyne and Wear",
+    "lat": 55.002261,
+    "lon": -1.4146788
+  },
+  {
+    "id": "gb-whitburn",
+    "name": "Whitburn",
+    "county": "Tyne and Wear",
+    "lat": 54.9451914,
+    "lon": -1.361331
+  },
+  {
+    "id": "gb-seaton-carew",
+    "name": "Seaton Carew",
+    "county": "County Durham",
+    "lat": 54.6599013,
+    "lon": -1.1804932
+  },
+  {
+    "id": "gb-redcar",
+    "name": "Redcar",
+    "county": "North Yorkshire",
+    "lat": 54.6187509,
+    "lon": -1.0562946
+  },
+  {
+    "id": "gb-saltburn",
+    "name": "Saltburn",
+    "county": "North Yorkshire",
+    "lat": 54.5876079,
+    "lon": -0.9729074
+  },
+  {
+    "id": "gb-runswick-bay",
+    "name": "Runswick Bay",
+    "county": "North Yorkshire",
+    "lat": 54.5319688,
+    "lon": -0.7471088
+  },
+  {
+    "id": "gb-whitby",
+    "name": "Whitby",
+    "county": "North Yorkshire",
+    "lat": 54.4947388,
+    "lon": -0.6296287
+  },
+  {
+    "id": "gb-cayton-bay",
+    "name": "Cayton Bay",
+    "county": "North Yorkshire",
+    "lat": 54.2446831,
+    "lon": -0.3556371
+  },
+  {
+    "id": "gb-scarborough-north-bay",
+    "name": "Scarborough North Bay",
+    "county": "North Yorkshire",
+    "lat": 54.2929125,
+    "lon": -0.4056309
+  },
+  {
+    "id": "gb-filey",
+    "name": "Filey",
+    "county": "North Yorkshire",
+    "lat": 54.2098237,
+    "lon": -0.2807961
+  },
+  {
+    "id": "gb-bridlington",
+    "name": "Bridlington",
+    "county": "East Yorkshire",
+    "lat": 54.0706325,
+    "lon": -0.2004574
+  },
+  {
+    "id": "gb-hornsea",
+    "name": "Hornsea",
+    "county": "East Yorkshire",
+    "lat": 53.9102071,
+    "lon": -0.1585403
+  },
+  {
+    "id": "gb-hornsea-mere",
+    "name": "Hornsea Mere",
+    "county": "East Yorkshire",
+    "lat": 53.9077588,
+    "lon": -0.1865841,
+    "tidal": false
+  },
+  {
+    "id": "gb-withernsea",
+    "name": "Withernsea",
+    "county": "East Yorkshire",
+    "lat": 53.7304425,
+    "lon": 0.0358599
+  },
+  {
+    "id": "gb-cleethorpes",
+    "name": "Cleethorpes",
+    "county": "Lincolnshire",
+    "lat": 53.5541957,
+    "lon": 0.0043138
+  },
+  {
+    "id": "gb-mablethorpe",
+    "name": "Mablethorpe",
+    "county": "Lincolnshire",
+    "lat": 53.3395549,
+    "lon": 0.2671641
+  },
+  {
+    "id": "gb-sutton-on-sea",
+    "name": "Sutton-on-Sea",
+    "county": "Lincolnshire",
+    "lat": 53.3097487,
+    "lon": 0.2901024
+  },
+  {
+    "id": "gb-skegness",
+    "name": "Skegness",
+    "county": "Lincolnshire",
+    "lat": 53.1428148,
+    "lon": 0.3494923
+  },
+  {
+    "id": "gb-hunstanton",
+    "name": "Hunstanton",
+    "county": "Norfolk",
+    "lat": 52.9454063,
+    "lon": 0.4857271
+  },
+  {
+    "id": "gb-old-hunstanton",
+    "name": "Old Hunstanton",
+    "county": "Norfolk",
+    "lat": 52.954942,
+    "lon": 0.5008653
+  },
+  {
+    "id": "gb-brancaster",
+    "name": "Brancaster",
+    "county": "Norfolk",
+    "lat": 52.9746666,
+    "lon": 0.6392286
+  },
+  {
+    "id": "gb-wells-next-the-sea",
+    "name": "Wells-next-the-Sea",
+    "county": "Norfolk",
+    "lat": 52.9733915,
+    "lon": 0.8505448
+  },
+  {
+    "id": "gb-sheringham",
+    "name": "Sheringham",
+    "county": "Norfolk",
+    "lat": 52.9456553,
+    "lon": 1.2100342
+  },
+  {
+    "id": "gb-cromer",
+    "name": "Cromer",
+    "county": "Norfolk",
+    "lat": 52.9330936,
+    "lon": 1.3019735
+  },
+  {
+    "id": "gb-sea-palling",
+    "name": "Sea Palling",
+    "county": "Norfolk",
+    "lat": 52.7873508,
+    "lon": 1.6082053
+  },
+  {
+    "id": "gb-great-yarmouth",
+    "name": "Great Yarmouth",
+    "county": "Norfolk",
+    "lat": 52.5996525,
+    "lon": 1.7373963
+  },
+  {
+    "id": "gb-gorleston",
+    "name": "Gorleston",
+    "county": "Norfolk",
+    "lat": 52.5728564,
+    "lon": 1.7370575
+  },
+  {
+    "id": "gb-lowestoft",
+    "name": "Lowestoft",
+    "county": "Suffolk",
+    "lat": 52.464212,
+    "lon": 1.744325
+  },
+  {
+    "id": "gb-kessingland",
+    "name": "Kessingland",
+    "county": "Suffolk",
+    "lat": 52.4119134,
+    "lon": 1.7281241
+  },
+  {
+    "id": "gb-southwold",
+    "name": "Southwold",
+    "county": "Suffolk",
+    "lat": 52.3272832,
+    "lon": 1.6834541
+  },
+  {
+    "id": "gb-felixstowe",
+    "name": "Felixstowe",
+    "county": "Suffolk",
+    "lat": 51.9605791,
+    "lon": 1.354553
+  },
+  {
+    "id": "gb-alton-water",
+    "name": "Alton Water",
+    "county": "Suffolk",
+    "lat": 51.9800582,
+    "lon": 1.1302127,
+    "tidal": false
+  },
+  {
+    "id": "gb-walton-on-the-naze",
+    "name": "Walton-on-the-Naze",
+    "county": "Essex",
+    "lat": 51.8523438,
+    "lon": 1.2704855
+  },
+  {
+    "id": "gb-clacton-on-sea",
+    "name": "Clacton-on-Sea",
+    "county": "Essex",
+    "lat": 51.7857269,
+    "lon": 1.1539191
+  },
+  {
+    "id": "gb-mersea-island",
+    "name": "Mersea Island",
+    "county": "Essex",
+    "lat": 51.7736882,
+    "lon": 0.9303217
+  },
+  {
+    "id": "gb-southend-on-sea",
+    "name": "Southend-on-Sea",
+    "county": "Essex",
+    "lat": 51.5328096,
+    "lon": 0.7197587
+  },
+  {
+    "id": "gb-shoeburyness",
+    "name": "Shoeburyness",
+    "county": "Essex",
+    "lat": 51.525681,
+    "lon": 0.7940629
+  },
+  {
+    "id": "gb-canvey-island",
+    "name": "Canvey Island",
+    "county": "Essex",
+    "lat": 51.5131295,
+    "lon": 0.587457
+  },
+  {
+    "id": "gb-queen-mary-reservoir",
+    "name": "Queen Mary Reservoir",
+    "county": "Surrey",
+    "lat": 51.4176299,
+    "lon": -0.4559648,
+    "tidal": false
+  },
+  {
+    "id": "gb-whitstable",
+    "name": "Whitstable",
+    "county": "Kent",
+    "lat": 51.3645899,
+    "lon": 1.0299101
+  },
+  {
+    "id": "gb-minnis-bay",
+    "name": "Minnis Bay",
+    "county": "Kent",
+    "lat": 51.379258,
+    "lon": 1.2830623
+  },
+  {
+    "id": "gb-joss-bay",
+    "name": "Joss Bay",
+    "county": "Kent",
+    "lat": 51.3792356,
+    "lon": 1.4457352
+  },
+  {
+    "id": "gb-ramsgate",
+    "name": "Ramsgate",
+    "county": "Kent",
+    "lat": 51.3313208,
+    "lon": 1.4236833
+  },
+  {
+    "id": "gb-pegwell-bay",
+    "name": "Pegwell Bay",
+    "county": "Kent",
+    "lat": 51.3159829,
+    "lon": 1.3701226
+  },
+  {
+    "id": "gb-deal",
+    "name": "Deal",
+    "county": "Kent",
+    "lat": 51.2250279,
+    "lon": 1.4046309
+  },
+  {
+    "id": "gb-leysdown-on-sea",
+    "name": "Leysdown-on-Sea",
+    "county": "Kent",
+    "lat": 51.398515,
+    "lon": 0.9251196
+  },
+  {
+    "id": "gb-hythe",
+    "name": "Hythe",
+    "county": "Kent",
+    "lat": 51.0668818,
+    "lon": 1.0946836
+  },
+  {
+    "id": "gb-greatstone",
+    "name": "Greatstone",
+    "county": "Kent",
+    "lat": 50.9745173,
+    "lon": 0.9663483
+  },
+  {
+    "id": "gb-camber-sands",
+    "name": "Camber Sands",
+    "county": "East Sussex",
+    "lat": 50.9320765,
+    "lon": 0.8001547
+  },
+  {
+    "id": "gb-bexhill",
+    "name": "Bexhill",
+    "county": "East Sussex",
+    "lat": 50.8367711,
+    "lon": 0.4700517
+  },
+  {
+    "id": "gb-pevensey-bay",
+    "name": "Pevensey Bay",
+    "county": "East Sussex",
+    "lat": 50.8084577,
+    "lon": 0.3470463
+  },
+  {
+    "id": "gb-eastbourne",
+    "name": "Eastbourne",
+    "county": "East Sussex",
+    "lat": 50.7744008,
+    "lon": 0.300921
+  },
+  {
+    "id": "gb-seaford",
+    "name": "Seaford",
+    "county": "East Sussex",
+    "lat": 50.768302,
+    "lon": 0.1001368
+  },
+  {
+    "id": "gb-newhaven",
+    "name": "Newhaven",
+    "county": "East Sussex",
+    "lat": 50.78142,
+    "lon": 0.0440365
+  },
+  {
+    "id": "gb-brighton",
+    "name": "Brighton",
+    "county": "East Sussex",
+    "lat": 50.8184161,
+    "lon": -0.1300538
+  },
+  {
+    "id": "gb-shoreham",
+    "name": "Shoreham",
+    "county": "West Sussex",
+    "lat": 50.8276976,
+    "lon": -0.2607069
+  },
+  {
+    "id": "gb-lancing",
+    "name": "Lancing",
+    "county": "West Sussex",
+    "lat": 50.8213223,
+    "lon": -0.31396
+  },
+  {
+    "id": "gb-worthing",
+    "name": "Worthing",
+    "county": "West Sussex",
+    "lat": 50.8089344,
+    "lon": -0.3701341
+  },
+  {
+    "id": "gb-goring-by-sea",
+    "name": "Goring-by-Sea",
+    "county": "West Sussex",
+    "lat": 50.8041789,
+    "lon": -0.4281524
+  },
+  {
+    "id": "gb-littlehampton",
+    "name": "Littlehampton",
+    "county": "West Sussex",
+    "lat": 50.801729,
+    "lon": -0.5418882
+  },
+  {
+    "id": "gb-bognor-regis",
+    "name": "Bognor Regis",
+    "county": "West Sussex",
+    "lat": 50.7804999,
+    "lon": -0.6743322
+  },
+  {
+    "id": "gb-bracklesham-bay",
+    "name": "Bracklesham Bay",
+    "county": "West Sussex",
+    "lat": 50.7611684,
+    "lon": -0.8608675
+  },
+  {
+    "id": "gb-west-wittering",
+    "name": "West Wittering",
+    "county": "West Sussex",
+    "lat": 50.7711205,
+    "lon": -0.896994
+  },
+  {
+    "id": "gb-hayling-island",
+    "name": "Hayling Island",
+    "county": "Hampshire",
+    "lat": 50.7826676,
+    "lon": -0.9744989
+  },
+  {
+    "id": "gb-southsea",
+    "name": "Southsea",
+    "county": "Hampshire",
+    "lat": 50.777919,
+    "lon": -1.0855547
+  },
+  {
+    "id": "gb-lee-on-the-solent",
+    "name": "Lee-on-the-Solent",
+    "county": "Hampshire",
+    "lat": 50.8020751,
+    "lon": -1.2048832
+  },
+  {
+    "id": "gb-hill-head",
+    "name": "Hill Head",
+    "county": "Hampshire",
+    "lat": 50.8181799,
+    "lon": -1.2400629
+  },
+  {
+    "id": "gb-calshot",
+    "name": "Calshot",
+    "county": "Hampshire",
+    "lat": 50.816437,
+    "lon": -1.307417
+  },
+  {
+    "id": "gb-lepe",
+    "name": "Lepe",
+    "county": "Hampshire",
+    "lat": 50.7843184,
+    "lon": -1.3556499
+  },
+  {
+    "id": "gb-milford-on-sea",
+    "name": "Milford on Sea",
+    "county": "Hampshire",
+    "lat": 50.719891,
+    "lon": -1.5858828
+  },
+  {
+    "id": "gb-compton-bay",
+    "name": "Compton Bay",
+    "county": "Isle of Wight",
+    "lat": 50.6600709,
+    "lon": -1.4745693
+  },
+  {
+    "id": "gb-bembridge",
+    "name": "Bembridge",
+    "county": "Isle of Wight",
+    "lat": 50.6937633,
+    "lon": -1.092927
+  },
+  {
+    "id": "gb-ryde",
+    "name": "Ryde",
+    "county": "Isle of Wight",
+    "lat": 50.7332262,
+    "lon": -1.1601806
+  },
+  {
+    "id": "gb-yaverland",
+    "name": "Yaverland",
+    "county": "Isle of Wight",
+    "lat": 50.6599447,
+    "lon": -1.1391698
+  },
+  {
+    "id": "gb-highcliffe",
+    "name": "Highcliffe",
+    "county": "Dorset",
+    "lat": 50.7370799,
+    "lon": -1.6999541
+  },
+  {
+    "id": "gb-avon-beach",
+    "name": "Avon Beach",
+    "county": "Dorset",
+    "lat": 50.7282544,
+    "lon": -1.7348827
+  },
+  {
+    "id": "gb-southbourne",
+    "name": "Southbourne",
+    "county": "Dorset",
+    "lat": 50.7190223,
+    "lon": -1.7901568
+  },
+  {
+    "id": "gb-boscombe",
+    "name": "Boscombe",
+    "county": "Dorset",
+    "lat": 50.7194483,
+    "lon": -1.8403046
+  },
+  {
+    "id": "gb-branksome",
+    "name": "Branksome",
+    "county": "Dorset",
+    "lat": 50.7052148,
+    "lon": -1.9102705
+  },
+  {
+    "id": "gb-sandbanks",
+    "name": "Sandbanks",
+    "county": "Dorset",
+    "lat": 50.6899949,
+    "lon": -1.9348942
+  },
+  {
+    "id": "gb-poole-harbour-whitley-lake",
+    "name": "Poole Harbour — Whitley Lake",
+    "county": "Dorset",
+    "lat": 50.6914508,
+    "lon": -1.9361433
+  },
+  {
+    "id": "gb-studland-bay",
+    "name": "Studland Bay",
+    "county": "Dorset",
+    "lat": 50.6504152,
+    "lon": -1.9486004
+  },
+  {
+    "id": "gb-swanage",
+    "name": "Swanage",
+    "county": "Dorset",
+    "lat": 50.6142993,
+    "lon": -1.9572186
+  },
+  {
+    "id": "gb-kimmeridge-bay",
+    "name": "Kimmeridge Bay",
+    "county": "Dorset",
+    "lat": 50.6091846,
+    "lon": -2.129982
+  },
+  {
+    "id": "gb-ringstead-bay",
+    "name": "Ringstead Bay",
+    "county": "Dorset",
+    "lat": 50.6309832,
+    "lon": -2.3500014
+  },
+  {
+    "id": "gb-weymouth",
+    "name": "Weymouth",
+    "county": "Dorset",
+    "lat": 50.6148559,
+    "lon": -2.4507668
+  },
+  {
+    "id": "gb-portland-harbour",
+    "name": "Portland Harbour",
+    "county": "Dorset",
+    "lat": 50.5735991,
+    "lon": -2.4644466
+  },
+  {
+    "id": "gb-overcombe",
+    "name": "Overcombe",
+    "county": "Dorset",
+    "lat": 50.6341632,
+    "lon": -2.4285222
+  },
+  {
+    "id": "gb-chesil-beach",
+    "name": "Chesil Beach",
+    "county": "Dorset",
+    "lat": 50.580032,
+    "lon": -2.473626
+  },
+  {
+    "id": "gb-lyme-regis",
+    "name": "Lyme Regis",
+    "county": "Dorset",
+    "lat": 50.7198133,
+    "lon": -2.9387189
+  },
+  {
+    "id": "gb-west-bay",
+    "name": "West Bay",
+    "county": "Dorset",
+    "lat": 50.7098736,
+    "lon": -2.760271
+  },
+  {
+    "id": "gb-exmouth",
+    "name": "Exmouth",
+    "county": "Devon",
+    "lat": 50.6155605,
+    "lon": -3.4151756
+  },
+  {
+    "id": "gb-dawlish-warren",
+    "name": "Dawlish Warren",
+    "county": "Devon",
+    "lat": 50.6011554,
+    "lon": -3.4364811
+  },
+  {
+    "id": "gb-teignmouth",
+    "name": "Teignmouth",
+    "county": "Devon",
+    "lat": 50.5448324,
+    "lon": -3.4941477
+  },
+  {
+    "id": "gb-paignton",
+    "name": "Paignton",
+    "county": "Devon",
+    "lat": 50.4349519,
+    "lon": -3.559106
+  },
+  {
+    "id": "gb-slapton-sands",
+    "name": "Slapton Sands",
+    "county": "Devon",
+    "lat": 50.2799327,
+    "lon": -3.6471483
+  },
+  {
+    "id": "gb-bigbury-on-sea",
+    "name": "Bigbury-on-Sea",
+    "county": "Devon",
+    "lat": 50.2820392,
+    "lon": -3.8935281
+  },
+  {
+    "id": "gb-bantham",
+    "name": "Bantham",
+    "county": "Devon",
+    "lat": 50.277491,
+    "lon": -3.8811358
+  },
+  {
+    "id": "gb-thurlestone",
+    "name": "Thurlestone",
+    "county": "Devon",
+    "lat": 50.2636337,
+    "lon": -3.8612228
+  },
+  {
+    "id": "gb-wembury",
+    "name": "Wembury",
+    "county": "Devon",
+    "lat": 50.3175042,
+    "lon": -4.0847678
+  },
+  {
+    "id": "gb-roadford-lake",
+    "name": "Roadford Lake",
+    "county": "Devon",
+    "lat": 50.6951247,
+    "lon": -4.2256332,
+    "tidal": false
+  },
+  {
+    "id": "gb-saunton-sands",
+    "name": "Saunton Sands",
+    "county": "Devon",
+    "lat": 51.1091843,
+    "lon": -4.2211963
+  },
+  {
+    "id": "gb-croyde",
+    "name": "Croyde",
+    "county": "Devon",
+    "lat": 51.1294563,
+    "lon": -4.2374051
+  },
+  {
+    "id": "gb-putsborough",
+    "name": "Putsborough",
+    "county": "Devon",
+    "lat": 51.1452459,
+    "lon": -4.2218325
+  },
+  {
+    "id": "gb-woolacombe",
+    "name": "Woolacombe",
+    "county": "Devon",
+    "lat": 51.1692506,
+    "lon": -4.2158942
+  },
+  {
+    "id": "gb-westward-ho",
+    "name": "Westward Ho!",
+    "county": "Devon",
+    "lat": 51.0449541,
+    "lon": -4.2387868
+  },
+  {
+    "id": "gb-instow",
+    "name": "Instow",
+    "county": "Devon",
+    "lat": 51.0529975,
+    "lon": -4.1814597
+  },
+  {
+    "id": "gb-whitsand-bay",
+    "name": "Whitsand Bay",
+    "county": "Cornwall",
+    "lat": 50.3464106,
+    "lon": -4.2579034
+  },
+  {
+    "id": "gb-bude-summerleaze",
+    "name": "Bude — Summerleaze",
+    "county": "Cornwall",
+    "lat": 50.8303839,
+    "lon": -4.5539254
+  },
+  {
+    "id": "gb-widemouth-bay",
+    "name": "Widemouth Bay",
+    "county": "Cornwall",
+    "lat": 50.7898581,
+    "lon": -4.5607114
+  },
+  {
+    "id": "gb-polzeath",
+    "name": "Polzeath",
+    "county": "Cornwall",
+    "lat": 50.5744636,
+    "lon": -4.9200563
+  },
+  {
+    "id": "gb-daymer-bay",
+    "name": "Daymer Bay",
+    "county": "Cornwall",
+    "lat": 50.5600499,
+    "lon": -4.9321533
+  },
+  {
+    "id": "gb-harlyn-bay",
+    "name": "Harlyn Bay",
+    "county": "Cornwall",
+    "lat": 50.5406429,
+    "lon": -4.9952232
+  },
+  {
+    "id": "gb-constantine-bay",
+    "name": "Constantine Bay",
+    "county": "Cornwall",
+    "lat": 50.5319228,
+    "lon": -5.0226825
+  },
+  {
+    "id": "gb-watergate-bay",
+    "name": "Watergate Bay",
+    "county": "Cornwall",
+    "lat": 50.444917,
+    "lon": -5.04681
+  },
+  {
+    "id": "gb-newquay-fistral",
+    "name": "Newquay — Fistral",
+    "county": "Cornwall",
+    "lat": 50.4158127,
+    "lon": -5.0992736
+  },
+  {
+    "id": "gb-crantock",
+    "name": "Crantock",
+    "county": "Cornwall",
+    "lat": 50.4067593,
+    "lon": -5.1193346
+  },
+  {
+    "id": "gb-holywell-bay",
+    "name": "Holywell Bay",
+    "county": "Cornwall",
+    "lat": 50.3919936,
+    "lon": -5.1453809
+  },
+  {
+    "id": "gb-perranporth",
+    "name": "Perranporth",
+    "county": "Cornwall",
+    "lat": 50.352024,
+    "lon": -5.1539592
+  },
+  {
+    "id": "gb-porthtowan",
+    "name": "Porthtowan",
+    "county": "Cornwall",
+    "lat": 50.286989,
+    "lon": -5.2429065
+  },
+  {
+    "id": "gb-gwithian",
+    "name": "Gwithian",
+    "county": "Cornwall",
+    "lat": 50.2273461,
+    "lon": -5.3967736
+  },
+  {
+    "id": "gb-hayle",
+    "name": "Hayle",
+    "county": "Cornwall",
+    "lat": 50.1989246,
+    "lon": -5.4284356
+  },
+  {
+    "id": "gb-st-ives-porthmeor",
+    "name": "St Ives — Porthmeor",
+    "county": "Cornwall",
+    "lat": 50.2164613,
+    "lon": -5.4850551
+  },
+  {
+    "id": "gb-sennen-cove",
+    "name": "Sennen Cove",
+    "county": "Cornwall",
+    "lat": 50.0829728,
+    "lon": -5.6943619
+  },
+  {
+    "id": "gb-marazion",
+    "name": "Marazion",
+    "county": "Cornwall",
+    "lat": 50.1255775,
+    "lon": -5.4792908
+  },
+  {
+    "id": "gb-praa-sands",
+    "name": "Praa Sands",
+    "county": "Cornwall",
+    "lat": 50.103492,
+    "lon": -5.3897754
+  },
+  {
+    "id": "gb-porthleven",
+    "name": "Porthleven",
+    "county": "Cornwall",
+    "lat": 50.0793754,
+    "lon": -5.3106235
+  },
+  {
+    "id": "gb-coverack",
+    "name": "Coverack",
+    "county": "Cornwall",
+    "lat": 50.0251974,
+    "lon": -5.09642
+  },
+  {
+    "id": "gb-falmouth-gyllyngvase",
+    "name": "Falmouth — Gyllyngvase",
+    "county": "Cornwall",
+    "lat": 50.1438511,
+    "lon": -5.0692684
+  },
+  {
+    "id": "gb-pentewan",
+    "name": "Pentewan",
+    "county": "Cornwall",
+    "lat": 50.2901173,
+    "lon": -4.7806995
+  },
+  {
+    "id": "gb-par-sands",
+    "name": "Par Sands",
+    "county": "Cornwall",
+    "lat": 50.3449844,
+    "lon": -4.7008112
+  },
+  {
+    "id": "gb-siblyback-lake",
+    "name": "Siblyback Lake",
+    "county": "Cornwall",
+    "lat": 50.5104183,
+    "lon": -4.4895785,
+    "tidal": false
+  },
+  {
+    "id": "gb-weston-super-mare",
+    "name": "Weston-super-Mare",
+    "county": "Somerset",
+    "lat": 51.3405023,
+    "lon": -2.9834209
+  },
+  {
+    "id": "gb-brean",
+    "name": "Brean",
+    "county": "Somerset",
+    "lat": 51.3002883,
+    "lon": -3.011689
+  },
+  {
+    "id": "gb-burnham-on-sea",
+    "name": "Burnham-on-Sea",
+    "county": "Somerset",
+    "lat": 51.2400208,
+    "lon": -2.9998056
+  },
+  {
+    "id": "gb-minehead",
+    "name": "Minehead",
+    "county": "Somerset",
+    "lat": 51.2070247,
+    "lon": -3.4645098
+  },
+  {
+    "id": "gb-clevedon",
+    "name": "Clevedon",
+    "county": "Somerset",
+    "lat": 51.4413828,
+    "lon": -2.8620591
+  },
+  {
+    "id": "gb-chew-valley-lake",
+    "name": "Chew Valley Lake",
+    "county": "Somerset",
+    "lat": 51.3407776,
+    "lon": -2.6158917,
+    "tidal": false
+  },
+  {
+    "id": "gb-rutland-water",
+    "name": "Rutland Water",
+    "county": "Rutland",
+    "lat": 52.6503391,
+    "lon": -0.6600432,
+    "tidal": false
+  },
+  {
+    "id": "gb-grafham-water",
+    "name": "Grafham Water",
+    "county": "Cambridgeshire",
+    "lat": 52.2922102,
+    "lon": -0.3187581,
+    "tidal": false
+  },
+  {
+    "id": "gb-draycote-water",
+    "name": "Draycote Water",
+    "county": "Warwickshire",
+    "lat": 52.3200146,
+    "lon": -1.3231956,
+    "tidal": false
+  },
+  {
+    "id": "gb-carsington-water",
+    "name": "Carsington Water",
+    "county": "Derbyshire",
+    "lat": 53.0601898,
+    "lon": -1.6397852,
+    "tidal": false
+  },
+  {
+    "id": "gb-west-kirby-marine-lake",
+    "name": "West Kirby Marine Lake",
+    "county": "Merseyside",
+    "lat": 53.3700636,
+    "lon": -3.1912058
+  },
+  {
+    "id": "gb-hoylake",
+    "name": "Hoylake",
+    "county": "Merseyside",
+    "lat": 53.3956388,
+    "lon": -3.1829638
+  },
+  {
+    "id": "gb-leasowe",
+    "name": "Leasowe",
+    "county": "Merseyside",
+    "lat": 53.4229103,
+    "lon": -3.1319981
+  },
+  {
+    "id": "gb-crosby",
+    "name": "Crosby",
+    "county": "Merseyside",
+    "lat": 53.4816649,
+    "lon": -3.0466559
+  },
+  {
+    "id": "gb-ainsdale",
+    "name": "Ainsdale",
+    "county": "Merseyside",
+    "lat": 53.6033558,
+    "lon": -3.068458
+  },
+  {
+    "id": "gb-southport-marine-lake",
+    "name": "Southport Marine Lake",
+    "county": "Merseyside",
+    "lat": 53.6516354,
+    "lon": -3.0096721
+  },
+  {
+    "id": "gb-st-annes",
+    "name": "St Annes",
+    "county": "Lancashire",
+    "lat": 53.7530612,
+    "lon": -3.0396533
+  },
+  {
+    "id": "gb-lytham",
+    "name": "Lytham",
+    "county": "Lancashire",
+    "lat": 53.7318682,
+    "lon": -2.9980898
+  },
+  {
+    "id": "gb-cleveleys",
+    "name": "Cleveleys",
+    "county": "Lancashire",
+    "lat": 53.8798235,
+    "lon": -3.0479246
+  },
+  {
+    "id": "gb-fleetwood",
+    "name": "Fleetwood",
+    "county": "Lancashire",
+    "lat": 53.9267943,
+    "lon": -3.0189517
+  },
+  {
+    "id": "gb-morecambe",
+    "name": "Morecambe",
+    "county": "Lancashire",
+    "lat": 54.0732719,
+    "lon": -2.8675812
+  },
+  {
+    "id": "gb-walney-island",
+    "name": "Walney Island",
+    "county": "Cumbria",
+    "lat": 54.0929116,
+    "lon": -3.2566255
+  },
+  {
+    "id": "gb-askam-in-furness",
+    "name": "Askam-in-Furness",
+    "county": "Cumbria",
+    "lat": 54.189003,
+    "lon": -3.2131027
+  },
+  {
+    "id": "gb-haverigg",
+    "name": "Haverigg",
+    "county": "Cumbria",
+    "lat": 54.1895853,
+    "lon": -3.2990329
+  },
+  {
+    "id": "gb-st-bees",
+    "name": "St Bees",
+    "county": "Cumbria",
+    "lat": 54.4900103,
+    "lon": -3.6055884
+  },
+  {
+    "id": "gb-ullswater",
+    "name": "Ullswater",
+    "county": "Cumbria",
+    "lat": 54.5761213,
+    "lon": -2.8756041,
+    "tidal": false
+  },
+  {
+    "id": "gb-windermere",
+    "name": "Windermere",
+    "county": "Cumbria",
+    "lat": 54.3507664,
+    "lon": -2.941761,
+    "tidal": false
+  },
+  {
+    "id": "gb-derwentwater",
+    "name": "Derwentwater",
+    "county": "Cumbria",
+    "lat": 54.5792262,
+    "lon": -3.1412781,
+    "tidal": false
+  },
+  {
+    "id": "gb-prestatyn",
+    "name": "Prestatyn",
+    "county": "Denbighshire",
+    "lat": 53.3435491,
+    "lon": -3.4092734
+  },
+  {
+    "id": "gb-rhyl",
+    "name": "Rhyl",
+    "county": "Denbighshire",
+    "lat": 53.3250867,
+    "lon": -3.4901017
+  },
+  {
+    "id": "gb-kinmel-bay",
+    "name": "Kinmel Bay",
+    "county": "Conwy",
+    "lat": 53.3160567,
+    "lon": -3.5266561
+  },
+  {
+    "id": "gb-colwyn-bay",
+    "name": "Colwyn Bay",
+    "county": "Conwy",
+    "lat": 53.295809,
+    "lon": -3.7198608
+  },
+  {
+    "id": "gb-llandudno-west-shore",
+    "name": "Llandudno West Shore",
+    "county": "Conwy",
+    "lat": 53.3215703,
+    "lon": -3.8492356
+  },
+  {
+    "id": "gb-penmaenmawr",
+    "name": "Penmaenmawr",
+    "county": "Conwy",
+    "lat": 53.2748963,
+    "lon": -3.9209151
+  },
+  {
+    "id": "gb-rhosneigr",
+    "name": "Rhosneigr",
+    "county": "Anglesey",
+    "lat": 53.2251467,
+    "lon": -4.5249788
+  },
+  {
+    "id": "gb-cable-bay",
+    "name": "Cable Bay",
+    "county": "Anglesey",
+    "lat": 53.2064753,
+    "lon": -4.4984575
+  },
+  {
+    "id": "gb-trearddur-bay",
+    "name": "Trearddur Bay",
+    "county": "Anglesey",
+    "lat": 53.2799537,
+    "lon": -4.6202664
+  },
+  {
+    "id": "gb-newborough",
+    "name": "Newborough",
+    "county": "Anglesey",
+    "lat": 53.1433314,
+    "lon": -4.3845879
+  },
+  {
+    "id": "gb-aberffraw",
+    "name": "Aberffraw",
+    "county": "Anglesey",
+    "lat": 53.1809268,
+    "lon": -4.4678137
+  },
+  {
+    "id": "gb-red-wharf-bay",
+    "name": "Red Wharf Bay",
+    "county": "Anglesey",
+    "lat": 53.3077533,
+    "lon": -4.2049613
+  },
+  {
+    "id": "gb-dinas-dinlle",
+    "name": "Dinas Dinlle",
+    "county": "Gwynedd",
+    "lat": 53.0923887,
+    "lon": -4.3405532
+  },
+  {
+    "id": "gb-porth-neigwl-hells-mouth",
+    "name": "Porth Neigwl (Hell's Mouth)",
+    "county": "Gwynedd",
+    "lat": 52.8107435,
+    "lon": -4.5590447
+  },
+  {
+    "id": "gb-abersoch",
+    "name": "Abersoch",
+    "county": "Gwynedd",
+    "lat": 52.8197377,
+    "lon": -4.4998201
+  },
+  {
+    "id": "gb-pwllheli",
+    "name": "Pwllheli",
+    "county": "Gwynedd",
+    "lat": 52.8803175,
+    "lon": -4.4193863
+  },
+  {
+    "id": "gb-black-rock-sands",
+    "name": "Black Rock Sands",
+    "county": "Gwynedd",
+    "lat": 52.9131231,
+    "lon": -4.1969447
+  },
+  {
+    "id": "gb-harlech",
+    "name": "Harlech",
+    "county": "Gwynedd",
+    "lat": 52.8598879,
+    "lon": -4.1251034
+  },
+  {
+    "id": "gb-barmouth",
+    "name": "Barmouth",
+    "county": "Gwynedd",
+    "lat": 52.7226021,
+    "lon": -4.0639521
+  },
+  {
+    "id": "gb-tywyn",
+    "name": "Tywyn",
+    "county": "Gwynedd",
+    "lat": 52.5846223,
+    "lon": -4.1011551
+  },
+  {
+    "id": "gb-bala-lake",
+    "name": "Bala Lake",
+    "county": "Gwynedd",
+    "lat": 52.8844502,
+    "lon": -3.6197862,
+    "tidal": false
+  },
+  {
+    "id": "gb-borth",
+    "name": "Borth",
+    "county": "Ceredigion",
+    "lat": 52.4795606,
+    "lon": -4.0532624
+  },
+  {
+    "id": "gb-aberystwyth",
+    "name": "Aberystwyth",
+    "county": "Ceredigion",
+    "lat": 52.414973,
+    "lon": -4.0903834
+  },
+  {
+    "id": "gb-poppit-sands",
+    "name": "Poppit Sands",
+    "county": "Pembrokeshire",
+    "lat": 52.1088055,
+    "lon": -4.6958265
+  },
+  {
+    "id": "gb-newport-sands",
+    "name": "Newport Sands",
+    "county": "Pembrokeshire",
+    "lat": 52.0299344,
+    "lon": -4.8381467
+  },
+  {
+    "id": "gb-whitesands-bay",
+    "name": "Whitesands Bay",
+    "county": "Pembrokeshire",
+    "lat": 51.8970482,
+    "lon": -5.2956144
+  },
+  {
+    "id": "gb-newgale",
+    "name": "Newgale",
+    "county": "Pembrokeshire",
+    "lat": 51.8550096,
+    "lon": -5.1255847
+  },
+  {
+    "id": "gb-broad-haven",
+    "name": "Broad Haven",
+    "county": "Pembrokeshire",
+    "lat": 51.7817152,
+    "lon": -5.1046267
+  },
+  {
+    "id": "gb-freshwater-west",
+    "name": "Freshwater West",
+    "county": "Pembrokeshire",
+    "lat": 51.6588342,
+    "lon": -5.0612216
+  },
+  {
+    "id": "gb-tenby",
+    "name": "Tenby",
+    "county": "Pembrokeshire",
+    "lat": 51.6660965,
+    "lon": -4.704617
+  },
+  {
+    "id": "gb-saundersfoot",
+    "name": "Saundersfoot",
+    "county": "Pembrokeshire",
+    "lat": 51.7098401,
+    "lon": -4.6952515
+  },
+  {
+    "id": "gb-pendine",
+    "name": "Pendine",
+    "county": "Carmarthenshire",
+    "lat": 51.7415722,
+    "lon": -4.5495214
+  },
+  {
+    "id": "gb-pembrey",
+    "name": "Pembrey",
+    "county": "Carmarthenshire",
+    "lat": 51.6748975,
+    "lon": -4.3136578
+  },
+  {
+    "id": "gb-llangennith",
+    "name": "Llangennith",
+    "county": "Swansea",
+    "lat": 51.5914373,
+    "lon": -4.2937036
+  },
+  {
+    "id": "gb-oxwich-bay",
+    "name": "Oxwich Bay",
+    "county": "Swansea",
+    "lat": 51.5549885,
+    "lon": -4.1548796
+  },
+  {
+    "id": "gb-langland-bay",
+    "name": "Langland Bay",
+    "county": "Swansea",
+    "lat": 51.5675471,
+    "lon": -4.0096877
+  },
+  {
+    "id": "gb-swansea-bay",
+    "name": "Swansea Bay",
+    "county": "Swansea",
+    "lat": 51.5984115,
+    "lon": -3.9715188
+  },
+  {
+    "id": "gb-aberavon",
+    "name": "Aberavon",
+    "county": "Neath Port Talbot",
+    "lat": 51.590614,
+    "lon": -3.8137903
+  },
+  {
+    "id": "gb-rest-bay",
+    "name": "Rest Bay",
+    "county": "Bridgend",
+    "lat": 51.4896217,
+    "lon": -3.7259611
+  },
+  {
+    "id": "gb-ogmore-by-sea",
+    "name": "Ogmore-by-Sea",
+    "county": "Vale of Glamorgan",
+    "lat": 51.4685427,
+    "lon": -3.6419717
+  },
+  {
+    "id": "gb-llantwit-major",
+    "name": "Llantwit Major",
+    "county": "Vale of Glamorgan",
+    "lat": 51.3946538,
+    "lon": -3.4993708
+  },
+  {
+    "id": "gb-penarth",
+    "name": "Penarth",
+    "county": "Vale of Glamorgan",
+    "lat": 51.4351265,
+    "lon": -3.1672957
+  },
+  {
+    "id": "gb-sandyhills",
+    "name": "Sandyhills",
+    "county": "Dumfries and Galloway",
+    "lat": 54.8795505,
+    "lon": -3.7294169
+  },
+  {
+    "id": "gb-luce-sands",
+    "name": "Luce Sands",
+    "county": "Dumfries and Galloway",
+    "lat": 54.8624021,
+    "lon": -4.8176574
+  },
+  {
+    "id": "gb-loch-ryan",
+    "name": "Loch Ryan",
+    "county": "Dumfries and Galloway",
+    "lat": 54.917293,
+    "lon": -5.0464895
+  },
+  {
+    "id": "gb-loch-ken",
+    "name": "Loch Ken",
+    "county": "Dumfries and Galloway",
+    "lat": 55.005244,
+    "lon": -4.0600635,
+    "tidal": false
+  },
+  {
+    "id": "gb-girvan",
+    "name": "Girvan",
+    "county": "South Ayrshire",
+    "lat": 55.2394922,
+    "lon": -4.8611476
+  },
+  {
+    "id": "gb-ayr",
+    "name": "Ayr",
+    "county": "South Ayrshire",
+    "lat": 55.4598143,
+    "lon": -4.6426017
+  },
+  {
+    "id": "gb-prestwick",
+    "name": "Prestwick",
+    "county": "South Ayrshire",
+    "lat": 55.4909788,
+    "lon": -4.6235052
+  },
+  {
+    "id": "gb-troon",
+    "name": "Troon",
+    "county": "South Ayrshire",
+    "lat": 55.5419026,
+    "lon": -4.6643436
+  },
+  {
+    "id": "gb-barassie",
+    "name": "Barassie",
+    "county": "South Ayrshire",
+    "lat": 55.5603656,
+    "lon": -4.6574476
+  },
+  {
+    "id": "gb-irvine",
+    "name": "Irvine",
+    "county": "North Ayrshire",
+    "lat": 55.6021351,
+    "lon": -4.6907794
+  },
+  {
+    "id": "gb-largs",
+    "name": "Largs",
+    "county": "North Ayrshire",
+    "lat": 55.7875911,
+    "lon": -4.8667879
+  },
+  {
+    "id": "gb-millport",
+    "name": "Millport",
+    "county": "North Ayrshire",
+    "lat": 55.7530055,
+    "lon": -4.9281225
+  },
+  {
+    "id": "gb-loch-lomond-milarrochy",
+    "name": "Loch Lomond — Milarrochy",
+    "county": "Stirling",
+    "lat": 56.0994701,
+    "lon": -4.5599085,
+    "tidal": false
+  },
+  {
+    "id": "gb-machrihanish",
+    "name": "Machrihanish",
+    "county": "Argyll and Bute",
+    "lat": 55.4396266,
+    "lon": -5.7185013
+  },
+  {
+    "id": "gb-westport",
+    "name": "Westport",
+    "county": "Argyll and Bute",
+    "lat": 55.4703008,
+    "lon": -5.7120914
+  },
+  {
+    "id": "gb-machir-bay",
+    "name": "Machir Bay",
+    "county": "Argyll and Bute",
+    "lat": 55.7804851,
+    "lon": -6.4562076
+  },
+  {
+    "id": "gb-laggan-bay",
+    "name": "Laggan Bay",
+    "county": "Argyll and Bute",
+    "lat": 55.6791569,
+    "lon": -6.2690108
+  },
+  {
+    "id": "gb-tiree-gott-bay",
+    "name": "Tiree — Gott Bay",
+    "county": "Argyll and Bute",
+    "lat": 56.5245029,
+    "lon": -6.7935487
+  },
+  {
+    "id": "gb-tiree-balephetrish",
+    "name": "Tiree — Balephetrish",
+    "county": "Argyll and Bute",
+    "lat": 56.5212077,
+    "lon": -6.8735828
+  },
+  {
+    "id": "gb-tiree-balevullin",
+    "name": "Tiree — Balevullin",
+    "county": "Argyll and Bute",
+    "lat": 56.5203112,
+    "lon": -6.9554245
+  },
+  {
+    "id": "gb-tiree-the-maze",
+    "name": "Tiree — The Maze",
+    "county": "Argyll and Bute",
+    "lat": 56.4882122,
+    "lon": -6.9734687
+  },
+  {
+    "id": "gb-tiree-crossapol",
+    "name": "Tiree — Crossapol",
+    "county": "Argyll and Bute",
+    "lat": 56.4886218,
+    "lon": -6.8775803
+  },
+  {
+    "id": "gb-benderloch-tralee",
+    "name": "Benderloch — Tralee",
+    "county": "Argyll and Bute",
+    "lat": 56.4901524,
+    "lon": -5.4113395
+  },
+  {
+    "id": "gb-ganavan",
+    "name": "Ganavan",
+    "county": "Argyll and Bute",
+    "lat": 56.4399276,
+    "lon": -5.4704902
+  },
+  {
+    "id": "gb-arisaig-traigh",
+    "name": "Arisaig — Traigh",
+    "county": "Highland",
+    "lat": 56.940105,
+    "lon": -5.8598341
+  },
+  {
+    "id": "gb-gairloch-big-sand",
+    "name": "Gairloch — Big Sand",
+    "county": "Highland",
+    "lat": 57.7349185,
+    "lon": -5.7650079
+  },
+  {
+    "id": "gb-achnahaird-bay",
+    "name": "Achnahaird Bay",
+    "county": "Highland",
+    "lat": 58.0689852,
+    "lon": -5.3635259
+  },
+  {
+    "id": "gb-sandwood-bay",
+    "name": "Sandwood Bay",
+    "county": "Highland",
+    "lat": 58.5358583,
+    "lon": -5.063898
+  },
+  {
+    "id": "gb-balnakeil-bay",
+    "name": "Balnakeil Bay",
+    "county": "Highland",
+    "lat": 58.5794418,
+    "lon": -4.7704336
+  },
+  {
+    "id": "gb-strathy-bay",
+    "name": "Strathy Bay",
+    "county": "Highland",
+    "lat": 58.5659507,
+    "lon": -4.0010137
+  },
+  {
+    "id": "gb-melvich-bay",
+    "name": "Melvich Bay",
+    "county": "Highland",
+    "lat": 58.5601456,
+    "lon": -3.9151567
+  },
+  {
+    "id": "gb-thurso",
+    "name": "Thurso",
+    "county": "Highland",
+    "lat": 58.5984304,
+    "lon": -3.5156742
+  },
+  {
+    "id": "gb-dunnet-bay",
+    "name": "Dunnet Bay",
+    "county": "Highland",
+    "lat": 58.6042188,
+    "lon": -3.3574432
+  },
+  {
+    "id": "gb-dornoch",
+    "name": "Dornoch",
+    "county": "Highland",
+    "lat": 57.875591,
+    "lon": -4.0097194
+  },
+  {
+    "id": "gb-loch-morlich",
+    "name": "Loch Morlich",
+    "county": "Highland",
+    "lat": 57.1678853,
+    "lon": -3.711104,
+    "tidal": false
+  },
+  {
+    "id": "gb-nairn",
+    "name": "Nairn",
+    "county": "Highland",
+    "lat": 57.5896816,
+    "lon": -3.869607
+  },
+  {
+    "id": "gb-findhorn",
+    "name": "Findhorn",
+    "county": "Moray",
+    "lat": 57.6630957,
+    "lon": -3.6030169
+  },
+  {
+    "id": "gb-lossiemouth",
+    "name": "Lossiemouth",
+    "county": "Moray",
+    "lat": 57.7149337,
+    "lon": -3.2713072
+  },
+  {
+    "id": "gb-cullen",
+    "name": "Cullen",
+    "county": "Moray",
+    "lat": 57.6935194,
+    "lon": -2.8319485
+  },
+  {
+    "id": "gb-banff-boyndie-bay",
+    "name": "Banff — Boyndie Bay",
+    "county": "Aberdeenshire",
+    "lat": 57.6702401,
+    "lon": -2.5510402
+  },
+  {
+    "id": "gb-fraserburgh",
+    "name": "Fraserburgh",
+    "county": "Aberdeenshire",
+    "lat": 57.6806136,
+    "lon": -1.9898533
+  },
+  {
+    "id": "gb-balmedie",
+    "name": "Balmedie",
+    "county": "Aberdeenshire",
+    "lat": 57.2530646,
+    "lon": -2.0319557
+  },
+  {
+    "id": "gb-aberdeen",
+    "name": "Aberdeen",
+    "county": "Aberdeen",
+    "lat": 57.1599502,
+    "lon": -2.079211
+  },
+  {
+    "id": "gb-stonehaven",
+    "name": "Stonehaven",
+    "county": "Aberdeenshire",
+    "lat": 56.9654657,
+    "lon": -2.2059948
+  },
+  {
+    "id": "gb-st-cyrus",
+    "name": "St Cyrus",
+    "county": "Aberdeenshire",
+    "lat": 56.7694379,
+    "lon": -2.40816
+  },
+  {
+    "id": "gb-lunan-bay",
+    "name": "Lunan Bay",
+    "county": "Angus",
+    "lat": 56.6564782,
+    "lon": -2.4989427
+  },
+  {
+    "id": "gb-arbroath",
+    "name": "Arbroath",
+    "county": "Angus",
+    "lat": 56.5493711,
+    "lon": -2.6091075
+  },
+  {
+    "id": "gb-carnoustie",
+    "name": "Carnoustie",
+    "county": "Angus",
+    "lat": 56.4991182,
+    "lon": -2.7084088
+  },
+  {
+    "id": "gb-broughty-ferry",
+    "name": "Broughty Ferry",
+    "county": "Dundee",
+    "lat": 56.4651446,
+    "lon": -2.8610581
+  },
+  {
+    "id": "gb-st-andrews-west-sands",
+    "name": "St Andrews — West Sands",
+    "county": "Fife",
+    "lat": 56.3543289,
+    "lon": -2.8093864
+  },
+  {
+    "id": "gb-elie",
+    "name": "Elie",
+    "county": "Fife",
+    "lat": 56.1883028,
+    "lon": -2.8164735
+  },
+  {
+    "id": "gb-largo-bay",
+    "name": "Largo Bay",
+    "county": "Fife",
+    "lat": 56.2113412,
+    "lon": -2.9269059
+  },
+  {
+    "id": "gb-burntisland",
+    "name": "Burntisland",
+    "county": "Fife",
+    "lat": 56.0600639,
+    "lon": -3.2250549
+  },
+  {
+    "id": "gb-portobello",
+    "name": "Portobello",
+    "county": "Edinburgh",
+    "lat": 55.9549011,
+    "lon": -3.1104425
+  },
+  {
+    "id": "gb-longniddry",
+    "name": "Longniddry",
+    "county": "East Lothian",
+    "lat": 55.9850172,
+    "lon": -2.897231
+  },
+  {
+    "id": "gb-gullane",
+    "name": "Gullane",
+    "county": "East Lothian",
+    "lat": 56.0401795,
+    "lon": -2.839297
+  },
+  {
+    "id": "gb-yellowcraig",
+    "name": "Yellowcraig",
+    "county": "East Lothian",
+    "lat": 56.0646725,
+    "lon": -2.7800762
+  },
+  {
+    "id": "gb-belhaven-bay",
+    "name": "Belhaven Bay",
+    "county": "East Lothian",
+    "lat": 56.0000324,
+    "lon": -2.5501773
+  },
+  {
+    "id": "gb-pease-bay",
+    "name": "Pease Bay",
+    "county": "Scottish Borders",
+    "lat": 55.9309873,
+    "lon": -2.3335438
+  },
+  {
+    "id": "gb-coldingham-bay",
+    "name": "Coldingham Bay",
+    "county": "Scottish Borders",
+    "lat": 55.8909177,
+    "lon": -2.133578
+  },
+  {
+    "id": "gb-lewis-barvas",
+    "name": "Lewis — Barvas",
+    "county": "Na h-Eileanan Siar",
+    "lat": 58.3638572,
+    "lon": -6.5499034
+  },
+  {
+    "id": "gb-lewis-cliff",
+    "name": "Lewis — Cliff",
+    "county": "Na h-Eileanan Siar",
+    "lat": 58.2208562,
+    "lon": -6.9749323
+  },
+  {
+    "id": "gb-harris-luskentyre",
+    "name": "Harris — Luskentyre",
+    "county": "Na h-Eileanan Siar",
+    "lat": 57.892799,
+    "lon": -6.9508209
+  },
+  {
+    "id": "gb-harris-scarista",
+    "name": "Harris — Scarista",
+    "county": "Na h-Eileanan Siar",
+    "lat": 57.8381917,
+    "lon": -7.0146791
+  },
+  {
+    "id": "gb-orkney-scapa",
+    "name": "Orkney — Scapa",
+    "county": "Orkney",
+    "lat": 58.9606054,
+    "lon": -2.9703395
+  },
+  {
+    "id": "gb-shetland-quendale",
+    "name": "Shetland — Quendale",
+    "county": "Shetland",
+    "lat": 59.8987424,
+    "lon": -1.3287346
+  },
+  {
+    "id": "gb-budle-bay",
+    "name": "Budle Bay",
+    "county": "Northumberland",
+    "lat": 55.6165819,
+    "lon": -1.7627329
+  },
+  {
+    "id": "gb-alnmouth",
+    "name": "Alnmouth",
+    "county": "Northumberland",
+    "lat": 55.3874845,
+    "lon": -1.6058356
+  },
+  {
+    "id": "gb-marske-sands",
+    "name": "Marske Sands",
+    "county": "North Yorkshire",
+    "lat": 54.5974309,
+    "lon": -1.0171338
+  },
+  {
+    "id": "gb-fraisthorpe",
+    "name": "Fraisthorpe",
+    "county": "East Yorkshire",
+    "lat": 54.0438672,
+    "lon": -0.2118013
+  },
+  {
+    "id": "gb-skipsea-sands",
+    "name": "Skipsea Sands",
+    "county": "East Yorkshire",
+    "lat": 53.9752081,
+    "lon": -0.1974079
+  },
+  {
+    "id": "gb-humberston",
+    "name": "Humberston",
+    "county": "Lincolnshire",
+    "lat": 53.5316442,
+    "lon": 0.0261402
+  },
+  {
+    "id": "gb-horseshoe-point",
+    "name": "Horseshoe Point",
+    "county": "Lincolnshire",
+    "lat": 53.4900498,
+    "lon": 0.1114089
+  },
+  {
+    "id": "gb-anderby-creek",
+    "name": "Anderby Creek",
+    "county": "Lincolnshire",
+    "lat": 53.2624527,
+    "lon": 0.3241371
+  },
+  {
+    "id": "gb-chapel-six-marshes",
+    "name": "Chapel Six Marshes",
+    "county": "Lincolnshire",
+    "lat": 53.244208,
+    "lon": 0.3344715
+  },
+  {
+    "id": "gb-snettisham",
+    "name": "Snettisham",
+    "county": "Norfolk",
+    "lat": 52.8728803,
+    "lon": 0.4448848
+  },
+  {
+    "id": "gb-brancaster-staithe",
+    "name": "Brancaster Staithe",
+    "county": "Norfolk",
+    "lat": 52.9702811,
+    "lon": 0.6696887
+  },
+  {
+    "id": "gb-east-runton",
+    "name": "East Runton",
+    "county": "Norfolk",
+    "lat": 52.9383979,
+    "lon": 1.2753657
+  },
+  {
+    "id": "gb-winterton-on-sea",
+    "name": "Winterton-on-Sea",
+    "county": "Norfolk",
+    "lat": 52.7173318,
+    "lon": 1.6984123
+  },
+  {
+    "id": "gb-walberswick",
+    "name": "Walberswick",
+    "county": "Suffolk",
+    "lat": 52.3111255,
+    "lon": 1.6653875
+  },
+  {
+    "id": "gb-dovercourt",
+    "name": "Dovercourt",
+    "county": "Essex",
+    "lat": 51.9300934,
+    "lon": 1.274942
+  },
+  {
+    "id": "gb-frinton-on-sea",
+    "name": "Frinton-on-Sea",
+    "county": "Essex",
+    "lat": 51.8335467,
+    "lon": 1.2540067
+  },
+  {
+    "id": "gb-holland-on-sea",
+    "name": "Holland-on-Sea",
+    "county": "Essex",
+    "lat": 51.8030583,
+    "lon": 1.2042655
+  },
+  {
+    "id": "gb-brightlingsea",
+    "name": "Brightlingsea",
+    "county": "Essex",
+    "lat": 51.8052126,
+    "lon": 1.0127812
+  },
+  {
+    "id": "gb-thorpe-bay",
+    "name": "Thorpe Bay",
+    "county": "Essex",
+    "lat": 51.5267451,
+    "lon": 0.7640811
+  },
+  {
+    "id": "gb-minster-on-sea",
+    "name": "Minster-on-Sea",
+    "county": "Kent",
+    "lat": 51.4337186,
+    "lon": 0.8030535
+  },
+  {
+    "id": "gb-botany-bay",
+    "name": "Botany Bay",
+    "county": "Kent",
+    "lat": 51.389042,
+    "lon": 1.4361808
+  },
+  {
+    "id": "gb-sandwich-bay",
+    "name": "Sandwich Bay",
+    "county": "Kent",
+    "lat": 51.2706393,
+    "lon": 1.3863259
+  },
+  {
+    "id": "gb-dymchurch",
+    "name": "Dymchurch",
+    "county": "Kent",
+    "lat": 51.0441539,
+    "lon": 1.0138952
+  },
+  {
+    "id": "gb-broomhill-sands",
+    "name": "Broomhill Sands",
+    "county": "East Sussex",
+    "lat": 50.9240677,
+    "lon": 0.8547074
+  },
+  {
+    "id": "gb-st-leonards",
+    "name": "St Leonards",
+    "county": "East Sussex",
+    "lat": 50.850371,
+    "lon": 0.5446253
+  },
+  {
+    "id": "gb-cooden",
+    "name": "Cooden",
+    "county": "East Sussex",
+    "lat": 50.8322039,
+    "lon": 0.4252144
+  },
+  {
+    "id": "gb-normans-bay",
+    "name": "Norman's Bay",
+    "county": "East Sussex",
+    "lat": 50.822881,
+    "lon": 0.3852135
+  },
+  {
+    "id": "gb-hove",
+    "name": "Hove",
+    "county": "East Sussex",
+    "lat": 50.8232386,
+    "lon": -0.1698146
+  },
+  {
+    "id": "gb-climping",
+    "name": "Climping",
+    "county": "West Sussex",
+    "lat": 50.7976827,
+    "lon": -0.5699523
+  },
+  {
+    "id": "gb-felpham",
+    "name": "Felpham",
+    "county": "West Sussex",
+    "lat": 50.7868433,
+    "lon": -0.6496012
+  },
+  {
+    "id": "gb-pagham",
+    "name": "Pagham",
+    "county": "West Sussex",
+    "lat": 50.7668805,
+    "lon": -0.7377632
+  },
+  {
+    "id": "gb-east-wittering",
+    "name": "East Wittering",
+    "county": "West Sussex",
+    "lat": 50.7670607,
+    "lon": -0.8797772
+  },
+  {
+    "id": "gb-eastney",
+    "name": "Eastney",
+    "county": "Hampshire",
+    "lat": 50.7857479,
+    "lon": -1.0374525
+  },
+  {
+    "id": "gb-stokes-bay",
+    "name": "Stokes Bay",
+    "county": "Hampshire",
+    "lat": 50.7849646,
+    "lon": -1.169661
+  },
+  {
+    "id": "gb-christchurch-harbour",
+    "name": "Christchurch Harbour",
+    "county": "Dorset",
+    "lat": 50.7217009,
+    "lon": -1.7519674
+  },
+  {
+    "id": "gb-blackpool-sands",
+    "name": "Blackpool Sands",
+    "county": "Devon",
+    "lat": 50.3179881,
+    "lon": -3.6122904
+  },
+  {
+    "id": "gb-preston-sands",
+    "name": "Preston Sands",
+    "county": "Devon",
+    "lat": 50.4453141,
+    "lon": -3.5556596
+  },
+  {
+    "id": "gb-torre-abbey-sands",
+    "name": "Torre Abbey Sands",
+    "county": "Devon",
+    "lat": 50.4612419,
+    "lon": -3.5373851
+  },
+  {
+    "id": "gb-cawsand",
+    "name": "Cawsand",
+    "county": "Cornwall",
+    "lat": 50.3308536,
+    "lon": -4.2008859
+  },
+  {
+    "id": "gb-seaton-cornwall",
+    "name": "Seaton, Cornwall",
+    "county": "Cornwall",
+    "lat": 50.3643862,
+    "lon": -4.3873344
+  },
+  {
+    "id": "gb-pendower",
+    "name": "Pendower",
+    "county": "Cornwall",
+    "lat": 50.20517,
+    "lon": -4.9456051
+  },
+  {
+    "id": "gb-maenporth",
+    "name": "Maenporth",
+    "county": "Cornwall",
+    "lat": 50.12489,
+    "lon": -5.0933464
+  },
+  {
+    "id": "gb-rock",
+    "name": "Rock",
+    "county": "Cornwall",
+    "lat": 50.5437622,
+    "lon": -4.9199746
+  },
+  {
+    "id": "gb-stithians-lake",
+    "name": "Stithians Lake",
+    "county": "Cornwall",
+    "lat": 50.1834074,
+    "lon": -5.2123155,
+    "tidal": false
+  },
+  {
+    "id": "gb-cheddar-reservoir",
+    "name": "Cheddar Reservoir",
+    "county": "Somerset",
+    "lat": 51.2839763,
+    "lon": -2.798029,
+    "tidal": false
+  },
+  {
+    "id": "gb-berrow",
+    "name": "Berrow",
+    "county": "Somerset",
+    "lat": 51.2692816,
+    "lon": -3.0195141
+  },
+  {
+    "id": "gb-blackpool",
+    "name": "Blackpool",
+    "county": "Lancashire",
+    "lat": 53.7899851,
+    "lon": -3.0589282
+  },
+  {
+    "id": "gb-silecroft",
+    "name": "Silecroft",
+    "county": "Cumbria",
+    "lat": 54.2174836,
+    "lon": -3.3499511
+  },
+  {
+    "id": "gb-allonby-bay",
+    "name": "Allonby Bay",
+    "county": "Cumbria",
+    "lat": 54.7612597,
+    "lon": -3.480339
+  },
+  {
+    "id": "gb-silloth",
+    "name": "Silloth",
+    "county": "Cumbria",
+    "lat": 54.8688204,
+    "lon": -3.3983778
+  },
+  {
+    "id": "gb-llanfairfechan",
+    "name": "Llanfairfechan",
+    "county": "Conwy",
+    "lat": 53.2598432,
+    "lon": -3.978373
+  },
+  {
+    "id": "gb-benllech",
+    "name": "Benllech",
+    "county": "Anglesey",
+    "lat": 53.3199744,
+    "lon": -4.2198357
+  },
+  {
+    "id": "gb-lligwy",
+    "name": "Lligwy",
+    "county": "Anglesey",
+    "lat": 53.3595125,
+    "lon": -4.2604678
+  },
+  {
+    "id": "gb-porth-dafarch",
+    "name": "Porth Dafarch",
+    "county": "Anglesey",
+    "lat": 53.2869725,
+    "lon": -4.6519052
+  },
+  {
+    "id": "gb-porth-nefyn",
+    "name": "Porth Nefyn",
+    "county": "Gwynedd",
+    "lat": 52.9397212,
+    "lon": -4.5398226
+  },
+  {
+    "id": "gb-new-quay",
+    "name": "New Quay",
+    "county": "Ceredigion",
+    "lat": 52.213697,
+    "lon": -4.3571207
+  },
+  {
+    "id": "gb-broad-haven-south",
+    "name": "Broad Haven South",
+    "county": "Pembrokeshire",
+    "lat": 51.6079417,
+    "lon": -4.9232001
+  },
+  {
+    "id": "gb-amroth",
+    "name": "Amroth",
+    "county": "Pembrokeshire",
+    "lat": 51.7307528,
+    "lon": -4.6539941
+  },
+  {
+    "id": "gb-burry-port",
+    "name": "Burry Port",
+    "county": "Carmarthenshire",
+    "lat": 51.6772346,
+    "lon": -4.2518247
+  },
+  {
+    "id": "gb-port-eynon",
+    "name": "Port Eynon",
+    "county": "Swansea",
+    "lat": 51.5450435,
+    "lon": -4.2073309
+  },
+  {
+    "id": "gb-whitmore-bay",
+    "name": "Whitmore Bay",
+    "county": "Vale of Glamorgan",
+    "lat": 51.3903194,
+    "lon": -3.2728887
+  },
+  {
+    "id": "gb-maidens",
+    "name": "Maidens",
+    "county": "South Ayrshire",
+    "lat": 55.3349303,
+    "lon": -4.8215937
+  },
+  {
+    "id": "gb-ardrossan",
+    "name": "Ardrossan",
+    "county": "North Ayrshire",
+    "lat": 55.6448463,
+    "lon": -4.8196865
+  },
+  {
+    "id": "gb-saltcoats",
+    "name": "Saltcoats",
+    "county": "North Ayrshire",
+    "lat": 55.6337176,
+    "lon": -4.7950935
+  },
+  {
+    "id": "gb-loch-insh",
+    "name": "Loch Insh",
+    "county": "Highland",
+    "lat": 57.1156178,
+    "lon": -3.9228129,
+    "tidal": false
+  },
+  {
+    "id": "gb-burghead-bay",
+    "name": "Burghead Bay",
+    "county": "Moray",
+    "lat": 57.6623729,
+    "lon": -3.5660073
+  },
+  {
+    "id": "gb-sandend",
+    "name": "Sandend",
+    "county": "Aberdeenshire",
+    "lat": 57.6827876,
+    "lon": -2.7455035
+  },
+  {
+    "id": "gb-cruden-bay",
+    "name": "Cruden Bay",
+    "county": "Aberdeenshire",
+    "lat": 57.4101995,
+    "lon": -1.8520224
+  },
+  {
+    "id": "gb-montrose",
+    "name": "Montrose",
+    "county": "Angus",
+    "lat": 56.7104005,
+    "lon": -2.4468768
+  },
+  {
+    "id": "gb-north-berwick",
+    "name": "North Berwick",
+    "county": "East Lothian",
+    "lat": 56.0594254,
+    "lon": -2.7250224
+  },
+  {
+    "id": "gb-queensferry",
+    "name": "Queensferry",
+    "county": "Edinburgh",
+    "lat": 55.9899741,
+    "lon": -3.3938969
+  }
+]

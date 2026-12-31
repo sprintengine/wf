@@ -1,6 +1,12 @@
 // Write public/riding-locations.json: the public riding places the ingest adapters
 // precompute spot series for. Vite loads the real TypeScript merge, so the browser
 // and the Python pipeline can never disagree about ids or coordinates.
+//
+// And force5/ingest/riding-locations-all.json: the same places with Britain's
+// (data/locations/gb-riding-places.json) after them, which nothing public shows
+// yet. A site built with VITE_FEATURE_BRITAIN=1 ships it as its
+// riding-locations.json (scripts/british-places.mjs), and the forecast jobs
+// read it once FORCE5_SPOTS_FILE names it. `tidal: false` marks a lake.
 import { readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "vite";
 
@@ -38,6 +44,20 @@ try {
   writeFileSync(
     `${root}public/riding-locations.json`,
     `${JSON.stringify(places, null, 2)}\n`,
+  );
+  const british = JSON.parse(
+    readFileSync(`${root}data/locations/gb-riding-places.json`, "utf8"),
+  ).records.map(({ id, name, county, lat, lon, waterType }) => ({
+    id,
+    name,
+    county,
+    lat,
+    lon,
+    ...(waterType === "lake" ? { tidal: false } : {}),
+  }));
+  writeFileSync(
+    `${root}force5/ingest/riding-locations-all.json`,
+    `${JSON.stringify([...places, ...british], null, 2)}\n`,
   );
   console.log(
     `Wrote public/riding-locations.json: ${places.length} riding places`,

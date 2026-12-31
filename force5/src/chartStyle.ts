@@ -22,6 +22,7 @@ import type {
   StyleSpecification,
 } from "maplibre-gl";
 import { basemapColours } from "./basemap";
+import { BRAND } from "../../site/shared/brand.js";
 
 export const OPENFREEMAP = "https://tiles.openfreemap.org";
 export const TILES_URL = `${OPENFREEMAP}/planet`;
@@ -38,6 +39,12 @@ export const IRELAND: [[number, number], [number, number]] = [
   [-10.75, 51.38],
   [-5.42, 55.42],
 ];
+
+/**
+ * What the maps open on: the brand's (site/shared/brand.ts), so all of Ireland
+ * on wingfoil.ie, and Britain with it on wingfoiler.co.uk.
+ */
+export const HOME_VIEW = BRAND.view as typeof IRELAND;
 
 /**
  * How far the maps pan, west-south, east-north: the North Atlantic. It is

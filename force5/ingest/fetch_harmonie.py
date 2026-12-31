@@ -27,7 +27,7 @@ import numpy as np
 from pyproj import Proj
 
 from f5bin import publish_frame
-from fetch_forecast import ROOT, get, load_spots, messages, published_in_bucket, sample
+from fetch_forecast import ROOT, get, irish, load_spots, messages, published_in_bucket, sample
 from registry import UNCHANGED_EXIT
 from rundir import write_run
 import timing
@@ -266,7 +266,7 @@ def main():
     output = ROOT / "public" / "weather"
     run_time = datetime.strptime(run, "%Y%m%d%H").replace(tzinfo=timezone.utc)
     prefix = f"harmonie-{run}-{args.hours}h-{'v2' if gusts else 'v1'}"
-    spots = load_spots()
+    spots = irish(load_spots())
     series = {s["id"]: [] for s in spots}
     frames, sources, layout = [], [], None
     for hour in hours:

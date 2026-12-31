@@ -14,7 +14,8 @@ export function shoreFacing(id: string): number | null {
   const overrides: Record<string, number | null> = shore.overrides;
   if (id in overrides) return overrides[id];
   const places: Record<string, { facing: number | null }> = shore.places;
-  return places[id]?.facing ?? null;
+  const british: Record<string, number | null> = shore.british;
+  return places[id]?.facing ?? british[id] ?? null;
 }
 
 const onWater = new Set<string>(shore.onWater);

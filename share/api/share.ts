@@ -145,6 +145,7 @@ async function daysOf(
   now: number,
   first: string,
   days: number,
+  hourlyAhead?: number,
 ) {
   const from = dublinMidnight(first);
   const forecast = await spotForecast(
@@ -159,6 +160,7 @@ async function daysOf(
     now,
     shoreFacing(spot.id),
     DEFAULT_RIDER,
+    hourlyAhead,
   );
   return { forecast, days: forecastDays(groupDays(rows)).slice(0, days) };
 }
@@ -233,7 +235,15 @@ async function readEventWind(deps: ShareDeps, event: MapEvent, now: number) {
   try {
     const spot = await spotOf(deps, event.spotId);
     if (!spot) return null;
-    const { forecast, days } = await daysOf(deps, spot, now, date, 1);
+    const { forecast, days } = await daysOf(
+      deps,
+      spot,
+      now,
+      date,
+      1,
+      // Every hour, however far ahead: it may be on for just one.
+      17 * 24,
+    );
     const during = [
       Number(event.from.slice(0, 2)),
       Math.ceil(Number(event.to.slice(0, 2)) + Number(event.to.slice(3)) / 60),

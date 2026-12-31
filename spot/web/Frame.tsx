@@ -10,6 +10,7 @@
 import type { ReactNode } from "react";
 import { SiteMenu } from "../../force5/src/SiteMenu";
 import {
+  FINDER_HREF,
   isAccountPath,
   isAddWebcamPath,
   isLeaderboardsPath,
@@ -47,8 +48,11 @@ export function SpotFrame({
   bleed = false,
   children,
 }: {
-  /** Where the bar's Chart button goes: the full chart, on this spot. */
-  back: string;
+  /**
+   * Where the bar's Chart button goes: the full chart, on this spot. Left
+   * out on what is pressed on the map: the button is the way back to it.
+   */
+  back?: string;
   /** Whether the bar stays at the top of the screen: a spot's report. */
   pinned?: boolean;
   /** Whether the page is one window tall and does not scroll: a chart. */
@@ -67,7 +71,9 @@ export function SpotFrame({
             onPick={(spot) => window.location.assign(spotHref(spot.id))}
           />
         }
-        view={{ to: "chart", href: back }}
+        view={
+          back ? { to: "chart", href: back } : { to: "map", href: FINDER_HREF }
+        }
         menu={
           <SiteMenu
             current={

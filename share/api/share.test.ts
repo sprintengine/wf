@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { MapEvent } from "../../events/shared/types";
 import type { Report } from "../../lostfound/shared/types";
+import type { SharedSession } from "../../sessions/shared/types";
 import { FIXTURE_NOW, fixtureSource } from "../../mcp/api/testing";
 import { isPicturePath, pictureResponse, shareHead } from "./share";
 
@@ -38,6 +39,35 @@ const REPORT: Report = {
   createdAt: "2026-09-14T12:00:00Z",
   mine: false,
   answered: false,
+};
+
+const ACTIVITY: SharedSession = {
+  id: "0123456789abcdeh",
+  day: "2026-09-15",
+  km: 14.93,
+  minutes: 40,
+  topKnots: 20.8,
+  jibes: 0,
+  spotId: "dollymount",
+  spotName: "Dollymount",
+  until: "2026-09-16T12:00:00Z",
+  published: false,
+  sketch: "",
+  name: "aoife",
+  rider: null,
+  at: [-6.12, 53.35],
+  mine: false,
+};
+const TRACK = {
+  lines: [
+    {
+      band: 2,
+      points: [
+        [-6.12, 53.35],
+        [-6.11, 53.34],
+      ],
+    },
+  ],
 };
 
 function deps(answers: Record<string, unknown> = {}) {
@@ -101,6 +131,45 @@ describe("what a chat is told of a link", () => {
     expect(await shareHead(link, { ...deps(), api: null })).toBeNull();
   });
 
+  it("has the wind in an event's own hours, once its day has a forecast", async () => {
+    const path = `/api/events/${EVENT.id}`;
+    const link = at(`/event/${EVENT.id}`);
+    const said = async (event: MapEvent) =>
+      (await shareHead(link, deps({ [path]: event })))?.description;
+    expect(await said({ ...EVENT, day: TODAY })).toMatch(
+      /^Wednesday 16 September, 11:00 to 14:00, Dollymount\. Wind \d+( to \d+)? kn [NESW]+.*\. Bring a wetsuit/,
+    );
+    // Over, or in the dark: when and where alone.
+    for (const event of [
+      { ...EVENT, day: "2026-09-15" },
+      { ...EVENT, day: TODAY, from: "22:00", to: "23:00" },
+    ])
+      expect(await said(event)).not.toContain("Wind");
+  });
+
+  it("is an activity while it is on the map, and nothing of any other", async () => {
+    const link = at(`/activity/${ACTIVITY.id}`);
+    const onMap = deps({ "/api/sessions": { sessions: [ACTIVITY] } });
+    expect(await shareHead(link, onMap)).toEqual({
+      title: "aoife’s activity at Dollymount",
+      description: "Tuesday 15 September. 14.9 km, 40 min, top 20.8 kn.",
+      url: `https://wingfoil.ie/activity/${ACTIVITY.id}`,
+      image: `https://staging.test/share/activity/${ACTIVITY.id}.png`,
+    });
+    expect(onMap.asked[0].init).not.toHaveProperty("headers");
+    expect(onMap.asked[0].init).not.toHaveProperty("credentials");
+
+    const offMap = deps({
+      "/api/sessions": { sessions: [] },
+      [`/api/sessions/${ACTIVITY.id}/track`]: TRACK,
+    });
+    expect(await shareHead(link, offMap)).toBeNull();
+    const picture = at(`/share/activity/${ACTIVITY.id}.png`);
+    expect((await pictureResponse(picture, offMap)).status).toBe(404);
+    // Taken off between the one answer and the other.
+    expect((await pictureResponse(picture, onMap)).status).toBe(404);
+  });
+
   it("asks for a lost thing as nobody, and says nothing that is kept back", async () => {
     const reading = deps({ [`/api/lost-found/${REPORT.id}`]: REPORT });
     const link = at(`/lost-and-found/${REPORT.id}`);
@@ -120,12 +189,15 @@ describe("the pictures", () => {
     const all = deps({
       [`/api/events/${EVENT.id}`]: EVENT,
       [`/api/lost-found/${REPORT.id}`]: REPORT,
+      "/api/sessions": { sessions: [ACTIVITY] },
+      [`/api/sessions/${ACTIVITY.id}/track`]: TRACK,
     });
     for (const [path, status] of [
       [`/share/spot/dollymount.png?day=${TODAY}`, 200],
       ["/share/spot/dollymount.png", 200],
       [`/share/event/${EVENT.id}.png`, 200],
       [`/share/lost-found/${REPORT.id}.png`, 200],
+      [`/share/activity/${ACTIVITY.id}.png`, 200],
       ["/share/spot/nowhere.png", 404],
       ["/share/spot/%E0%A4%A.png", 404],
       ["/share/event/gone.png", 404],
@@ -135,6 +207,17 @@ describe("the pictures", () => {
       if (status === 200)
         expect(answer.headers.get("Content-Type")).toBe("image/png");
     }
+  });
+
+  it("are kept a while, but for an activity's, which can go at any time", async () => {
+    const all = deps({
+      "/api/sessions": { sessions: [ACTIVITY] },
+      [`/api/sessions/${ACTIVITY.id}/track`]: TRACK,
+    });
+    const kept = async (path: string) =>
+      (await pictureResponse(at(path), all)).headers.get("Cache-Control");
+    expect(await kept("/share/spot/dollymount.png")).toContain("max-age");
+    expect(await kept(`/share/activity/${ACTIVITY.id}.png`)).toBe("no-store");
   });
 
   it("have no address in common with the source beside them", () => {

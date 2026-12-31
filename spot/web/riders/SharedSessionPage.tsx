@@ -19,10 +19,17 @@ import {
   FINDER_HREF,
   riderHref,
   sharedSessionFromPath,
+  sharedSessionHref,
   spotHref,
 } from "../../../force5/src/siteNav";
 import type { SharedLine, SharedSession } from "../../../sessions/shared/types";
-import { sessionDay, timeLeft } from "../../../sessions/shared/words";
+import {
+  sessionDay,
+  sessionName,
+  timeLeft,
+} from "../../../sessions/shared/words";
+import { activityPicture } from "../../../share/shared/links";
+import { ShareButton } from "../../../shared/web/ShareDialog";
 import { FEATURES } from "../../../shared/web/features";
 import { said } from "../../../shared/web/http";
 import { sessionsApi } from "../../../shared/web/sessionsApi";
@@ -150,6 +157,21 @@ export default function SharedSessionPage() {
                 )}
                 {sessionDay(session.day)}
               </p>
+              <div>
+                <ShareButton
+                  what={`${session.name}’s activity`}
+                  heading="Share this activity"
+                  variant="primary"
+                  worded
+                  things={[
+                    {
+                      title: `${session.name}’s activity, ${sessionName(session)}`,
+                      href: sharedSessionHref(session.id),
+                      picture: activityPicture(session.id),
+                    },
+                  ]}
+                />
+              </div>
               <SessionRide session={session} lines={lines} />
               {session.rider && (
                 <div>

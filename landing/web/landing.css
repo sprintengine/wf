@@ -1092,6 +1092,62 @@
     padding-bottom: 0;
   }
 }
+/* What earns points, and the marks of the levels under it. */
+.ld :where(.is-points ul, .is-points ol) {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-landing-night-soft);
+}
+.ld-earned {
+  gap: 16px;
+}
+.ld-earned li {
+  display: grid;
+  grid-template-columns: 6.2em 1fr;
+  align-items: center;
+}
+.ld-earned i {
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--color-landing-pink);
+}
+.ld-levels {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px 8px;
+  margin-top: 28px;
+  padding-top: 32px;
+  border-top: 1px solid var(--color-landing-night-raised);
+  text-align: center;
+}
+.ld-levels svg {
+  --color-chart-magenta: var(--color-landing-pink);
+  display: block;
+  margin: 0 auto 10px;
+  color: var(--color-landing-night-ink);
+}
+@media (min-width: 700px) {
+  .ld-earned {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .ld-earned li {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    justify-items: center;
+  }
+  .ld-earned i {
+    font-size: var(--text-reading);
+  }
+  .ld-levels {
+    grid-template-columns: repeat(6, 1fr);
+    margin-top: 32px;
+    padding-top: 40px;
+  }
+}
 /* The watch, beside the figures of the activity that it recorded: over the
    edge of the site's page, and clear of its words. */
 .is-activity .ld-tile-page {
@@ -1159,6 +1215,7 @@
     row-gap: clamp(36px, 4vw, 56px);
   }
   .is-board,
+  .is-points,
   .is-event:only-child,
   .is-activity:first-child {
     grid-column: 1 / -1;

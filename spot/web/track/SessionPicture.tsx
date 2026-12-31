@@ -12,6 +12,7 @@ import {
 } from "../../../sessions/shared/types";
 import { sessionFigures } from "../../../sessions/shared/words";
 import { distanceKm, loadSpots } from "../../../mcp/api/forecast";
+import { CopyLink } from "../../../shared/web/ShareDialog";
 import { Button, Dialog, Skeleton, type ButtonProps } from "../../../ui";
 import { tv } from "../../../ui/tv";
 import { source } from "../useSpotForecast";
@@ -116,11 +117,13 @@ function PictureDialog({
   open,
   session,
   lines,
+  href,
   onClose,
 }: {
   open: boolean;
   session: Ridden;
   lines: () => readonly SharedLine[];
+  href?: string;
   onClose: () => void;
 }) {
   const s = styles();
@@ -172,6 +175,13 @@ function PictureDialog({
       actions={
         url && (
           <>
+            {href && (
+              <CopyLink
+                url={new URL(href, window.location.origin).href}
+                variant="outline"
+                onFailed={setFailed}
+              />
+            )}
             <Button
               variant={sheet ? "outline" : "primary"}
               href={url}
@@ -213,11 +223,14 @@ function PictureDialog({
 export function SessionPictureButton({
   session,
   lines,
+  href,
   variant,
 }: {
   session: Ridden;
   /** Asked for when it is drawn. */
   lines: () => readonly SharedLine[];
+  /** Its page, while it is on the map for everyone. */
+  href?: string;
 } & Pick<ButtonProps, "variant">) {
   const [open, setOpen] = useState(false);
   return (
@@ -234,6 +247,7 @@ export function SessionPictureButton({
         open={open}
         session={session}
         lines={lines}
+        href={href}
         onClose={() => setOpen(false)}
       />
     </>

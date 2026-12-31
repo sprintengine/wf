@@ -2160,7 +2160,16 @@ function Graph({
   };
   const mid = (r: Pick<SpotRow, "time" | "step">) =>
     X(r.time) + (r.step * px) / 2;
+  const openedAt = useRef<number | null>(null);
   useEffect(() => {
+    const redrawn = openedAt.current !== px;
+    openedAt.current = px;
+    // The waves came in after the wind, and the rider has moved the hours
+    // meanwhile: the waves' hours start where the wind's are.
+    if (!redrawn && handMoved.current && ref.current) {
+      for (const el of scrollers()) el.scrollLeft = ref.current.scrollLeft;
+      return;
+    }
     const opened = opening === null ? null : rows[opening];
     const left = phone
       ? // The hour the address opens on, else now, under the playhead.

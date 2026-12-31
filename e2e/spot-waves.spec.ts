@@ -433,7 +433,9 @@ test.describe("on a phone", () => {
     await expect(page.locator('[data-cursor-tag="waves"]')).toHaveText(
       /^Now · (★[0-5] · )?(\d+(–\d+)?|under 1) ft face$/,
     );
-    // The hours scroll as one: dragging the waves moves the wind.
+    // The hours scroll as one: dragging the waves moves the wind. After a
+    // pause, as the graph leads that was moved last (now, as the page opens).
+    await page.waitForTimeout(200);
     await page
       .locator("[data-wave-graph]")
       .evaluate((el) => (el.scrollLeft = 900));

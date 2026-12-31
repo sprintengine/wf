@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "./fixtures";
+import { expect, openOnGraph, test, type Page } from "./fixtures";
+import { withWaves } from "./waveFixtures";
 
 /**
  * Opening a spot is quick: over the map without a page load, from one spot to
@@ -91,4 +92,34 @@ test("the wind is shown while the waves and the weather are still on their way",
   await expect(weather).not.toContainText("°");
   release();
   await expect(weather).toContainText("°");
+});
+
+test("the hours stay where the rider moved them when the waves come in after the wind", async ({
+  page,
+}) => {
+  await openOnGraph(page);
+  await withWaves(page);
+  let release = () => {};
+  const held = new Promise<void>((done) => (release = done));
+  await page.route(
+    /\/weather\/[^/]*(wave|weather|swan)[^/]*\//,
+    async (route) => {
+      await held;
+      await route.fallback();
+    },
+  );
+  await page.goto("/spot/brandon");
+  const wind = page.locator("[data-spot-graph]");
+  await expect(wind).toBeVisible({ timeout: 20000 });
+  await expect(page.locator("[data-wave-graph]")).toHaveCount(0);
+  await wind.hover();
+  await page.mouse.wheel(700, 0);
+  const left = () => wind.evaluate((el) => el.scrollLeft);
+  await expect.poll(left).toBeGreaterThan(600);
+  const moved = await left();
+  release();
+  const waves = page.locator("[data-wave-graph]");
+  await expect(waves).toBeVisible({ timeout: 20000 });
+  await expect.poll(() => waves.evaluate((el) => el.scrollLeft)).toBe(moved);
+  expect(await left()).toBe(moved);
 });

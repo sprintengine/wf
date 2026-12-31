@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { faceOfName } from "../site/shared/face";
 import { RIDER_GLYPHS } from "./riderGlyphs";
 import { tv, type VariantProps } from "./tv";
 
@@ -33,34 +34,30 @@ const TONES: readonly Tone[] = [1, 2, 3, 4];
 
 const GLYPHS: readonly (readonly string[])[] = Object.values(RIDER_GLYPHS);
 
-/** A number for a name, the same one everywhere, however it is spaced or cased. */
-function numberOf(name: string): number {
-  let sum = 0;
-  for (const letter of name.trim().toLowerCase())
-    sum = (sum * 31 + letter.codePointAt(0)!) >>> 0;
-  return sum;
-}
+const toneOf = (face: number): Tone => TONES[face % TONES.length];
 
-const toneOf = (name: string): Tone => TONES[numberOf(name) % TONES.length];
+/** The drawing a face has. Every one of them comes in every colour. */
+const glyphOf = (face: number) =>
+  GLYPHS[Math.floor(face / TONES.length) % GLYPHS.length];
 
-/** The drawing a name has. Every one of them comes in every colour. */
-const glyphOf = (name: string) =>
-  GLYPHS[Math.floor(numberOf(name) / TONES.length) % GLYPHS.length];
-
-/** The colours `Avatar` has for a name, for a circle that cannot be one. */
-export const faceColours = (name: string) => ({
-  background: `var(--color-face-${toneOf(name)})`,
+const coloursOf = (face: number) => ({
+  background: `var(--color-face-${toneOf(face)})`,
   ink: "var(--color-face-ink)",
 });
 
-/** What `Avatar` draws for a name without a photo, for where it cannot be drawn. */
-export const riderFace = (name: string) => ({
-  icon: glyphOf(name),
-  ...faceColours(name),
+/** A face's colours by a name alone, for a circle that is not a member's. */
+export const faceColours = (name: string) => coloursOf(faceOfName(name));
+
+/** What `Avatar` draws without a photo, for where it cannot be drawn. */
+export const riderFace = (name: string, face = faceOfName(name)) => ({
+  icon: glyphOf(face),
+  ...coloursOf(face),
 });
 
 export type AvatarProps = Omit<VariantProps<typeof avatarStyles>, "tone"> & {
   name: string;
+  /** The member's own (site/shared/face.ts), kept through a new name. The name's, left out. */
+  face?: number;
   /** The member's photo. Their drawing stands in where there is none, or it fails. */
   src?: string | null;
   className?: string;
@@ -70,10 +67,16 @@ export type AvatarProps = Omit<VariantProps<typeof avatarStyles>, "tone"> & {
  * A face for a name. Decoration: the name is always written beside it, so a
  * screen reader is not told it twice.
  */
-export function Avatar({ name, src, size, className }: AvatarProps) {
+export function Avatar({
+  name,
+  face = faceOfName(name),
+  src,
+  size,
+  className,
+}: AvatarProps) {
   const [broken, setBroken] = useState<string | null>(null);
   const photo = src && broken !== src ? src : null;
-  const styles = avatarStyles({ size, tone: photo ? undefined : toneOf(name) });
+  const styles = avatarStyles({ size, tone: photo ? undefined : toneOf(face) });
   return (
     <span className={styles.base({ className })} aria-hidden="true">
       {photo ? (
@@ -90,7 +93,7 @@ export function Avatar({ name, src, size, className }: AvatarProps) {
           strokeLinecap="round"
           strokeLinejoin="round"
         >
-          {glyphOf(name).map((d) => (
+          {glyphOf(face).map((d) => (
             <path key={d} d={d} />
           ))}
         </svg>
@@ -114,7 +117,12 @@ const facesStyles = tv({
 });
 
 export interface FacesProps {
-  people: readonly { id?: string; name: string; src?: string | null }[];
+  people: readonly {
+    id?: string;
+    name: string;
+    face?: number;
+    src?: string | null;
+  }[];
   on: "ground" | "sunken";
   size?: AvatarProps["size"];
   className?: string;
@@ -129,6 +137,7 @@ export function Faces({ people, on, size = "xs", className }: FacesProps) {
         <Avatar
           key={person.id ?? person.name}
           name={person.name}
+          face={person.face}
           src={person.src}
           size={size}
           className={styles.face()}

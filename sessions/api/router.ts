@@ -63,6 +63,7 @@ import type { NewSession, SessionRow, SessionsRepo } from "./repo.js";
 import { sketchOf } from "./sketch.js";
 import { createWatchesRouter, type WatchAction } from "./watches.js";
 import { basemapWater, onWaterBy, type OnWater } from "./water.js";
+import { faceOf } from "../../site/shared/face.js";
 
 export type SessionsAction = "save" | "change" | "flag" | WatchAction;
 
@@ -253,6 +254,7 @@ export function createSessionsRouter({
     ...saved(row, reader.staff),
     until: new Date(row.mapFrom!.getTime() + KEPT).toISOString(),
     name: row.name,
+    face: faceOf({ id: row.userId, displayName: row.name }),
     rider: row.known ? row.handle : null,
     at: row.at,
     mine: row.userId === reader.userId,
@@ -290,6 +292,7 @@ export function createSessionsRouter({
     const rows = await repo.board(by, from, BOARD_MAX, userId);
     const standings = rows.map(({ userId: id, ...row }) => ({
       ...row,
+      face: faceOf({ id, displayName: row.name }),
       mine: id === userId,
     }));
     return {
@@ -369,6 +372,7 @@ export function createSessionsRouter({
     return c.json({
       handle,
       name: displayName,
+      face: faceOf({ id: userId, displayName }),
       mine: true,
       sessions: rows.map((row) => saved(row, false)),
       trophies,
@@ -391,6 +395,7 @@ export function createSessionsRouter({
     return c.json({
       handle: rider!.handle,
       name: rider!.displayName,
+      face: faceOf(rider!),
       mine: rider!.id === userId,
       sessions: published.map((row) => ({
         ...saved(row, staff),

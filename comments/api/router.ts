@@ -40,6 +40,7 @@ import type { PointsRepo } from "../../points/api/repo.js";
 import { marksIn, withoutMarks } from "../shared/marks.js";
 import type { Mentions, Resolve } from "./mentions.js";
 import type { CommentRow, CommentsRepo } from "./repo.js";
+import { faceOf } from "../../site/shared/face.js";
 
 /** Who is asking. */
 export interface Reader {
@@ -135,6 +136,7 @@ export function createCommentsRouter({
     author: {
       displayName: row.authorName,
       avatarUrl: row.authorAvatarUrl,
+      face: faceOf({ id: row.authorId, displayName: row.authorName }),
       staff: row.authorStaff,
       ...(totals && { level: levelOf(totals.get(row.authorId) ?? 0) }),
     },

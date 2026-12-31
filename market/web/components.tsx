@@ -453,14 +453,17 @@ export const faceStyles = tv({
 
 export function Avatar({
   name,
+  face,
   large = false,
 }: {
   name: string;
+  face?: number;
   large?: boolean;
 }) {
   return (
     <KitAvatar
       name={name}
+      face={face}
       size={large ? "lg" : "md"}
       className={faceStyles({ large })}
     />

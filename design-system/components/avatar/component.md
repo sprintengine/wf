@@ -27,7 +27,7 @@ beside it.
 
 - Always with the name written beside it, in Inter; the avatar never stands in
   for the name.
-- The drawing and its colour come from the name, so a member has the same one
+- The drawing and its colour come from the account, so a member has the same one
   everywhere. Never pick one by hand, and never at random.
 - The drawing says nothing about the member: not what they ride, nor how well.
 

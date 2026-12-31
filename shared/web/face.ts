@@ -8,11 +8,14 @@ import { useSyncExternalStore } from "react";
 import type { User } from "../../site/shared/types";
 import { useAccount } from "./account";
 import { signedInHint } from "./signedIn";
+import { faceOf } from "../../site/shared/face";
 
 export interface Face {
   /** Null until the account has said what they are called. */
   name: string | null;
   src: string | null;
+  /** Their drawing, without a photo (site/shared/face.ts). */
+  face?: number;
 }
 
 export const FACE_KEY = "wingfoil:face";
@@ -23,11 +26,15 @@ const listeners = new Set<() => void>();
 
 function read(): Face | null {
   try {
-    const { name, src } = JSON.parse(
+    const { name, src, face } = JSON.parse(
       globalThis.localStorage?.getItem(FACE_KEY) ?? "null",
     ) as Partial<Face>;
     return typeof name === "string"
-      ? { name, src: typeof src === "string" ? src : null }
+      ? {
+          name,
+          src: typeof src === "string" ? src : null,
+          ...(typeof face === "number" && { face }),
+        }
       : null;
   } catch {
     return null;
@@ -35,10 +42,10 @@ function read(): Face | null {
 }
 
 /** Keeps a member's own row's face as the account answers it, and gives the row back. */
-export function keepFace<T extends Pick<User, "displayName" | "avatarUrl">>(
-  user: T,
-): T {
-  set({ name: user.displayName, src: user.avatarUrl });
+export function keepFace<
+  T extends Pick<User, "id" | "displayName" | "avatarUrl">,
+>(user: T): T {
+  set({ name: user.displayName, src: user.avatarUrl, face: faceOf(user) });
   return user;
 }
 

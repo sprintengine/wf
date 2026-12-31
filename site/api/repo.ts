@@ -15,8 +15,7 @@ export interface NewUser {
   avatarUrl: string | null;
 }
 
-/** What a deleted account's row is called, wherever its words still stand. */
-export const FORMER_MEMBER = "Former member";
+export { FORMER_MEMBER } from "../shared/face.js";
 
 /** Thrown by updateUser when the handle asked for belongs to someone else. */
 export class HandleTakenError extends Error {

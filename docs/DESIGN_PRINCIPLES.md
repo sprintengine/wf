@@ -2728,8 +2728,8 @@ water sport little glyphs and those can be the default avatar for all the users"
 - **Fifty of them** (`ui/riderGlyphs.ts`): what is ridden, boats, the harbour,
   what is worn, what lives in the sea, and the water. Each is on one of the four
   soft colours a face had already.
-- **The name picks it,** so a rider has the same one everywhere, on every device,
-  with nothing stored. A new name can bring a new drawing.
+- **The account picks it,** so a rider has the same one everywhere, on every
+  device, and keeps it when they change their name.
 - **A photo still wins.** The drawing is there where there is no photo, or where
   it does not load.
 - **One weight of line, and nothing filled,** so it can be read in the smallest

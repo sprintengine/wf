@@ -72,7 +72,7 @@ export function AccountLink({ onSignIn }: { onSignIn: () => void }) {
       data-account-face
     >
       {face.name ? (
-        <Avatar name={face.name} src={face.src} size="sm" />
+        <Avatar name={face.name} face={face.face} src={face.src} size="sm" />
       ) : (
         <span className={s.unnamed()}>
           <UserRound size={18} strokeWidth={1.75} aria-hidden="true" />

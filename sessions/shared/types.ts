@@ -80,6 +80,8 @@ export interface SavedSession extends SessionFigures {
 export interface SharedSession extends SavedSession {
   /** The rider's nickname. */
   name: string;
+  /** Their drawing (site/shared/face.ts). An older answer has none. */
+  face?: number;
   /** The rider's handle, where they have a profile: something published. */
   rider: string | null;
   /** A point of its own line: where it is put with no riding place near. */
@@ -100,6 +102,8 @@ export interface SessionTrack {
 export interface RiderSessions {
   handle: string;
   name: string;
+  /** Their drawing (site/shared/face.ts). An older answer has none. */
+  face?: number;
   mine: boolean;
   sessions: SavedSession[];
   /** Theirs now: first, second and third places on the leaderboards. */
@@ -119,6 +123,8 @@ export interface Standing {
   place: number;
   handle: string;
   name: string;
+  /** Their drawing (site/shared/face.ts). An older answer has none. */
+  face?: number;
   value: number;
   mine: boolean;
 }

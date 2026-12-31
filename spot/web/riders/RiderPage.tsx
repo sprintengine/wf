@@ -190,7 +190,7 @@ function Sessions({
   return (
     <main className={s.main()}>
       <div className={s.head()}>
-        <Avatar name={rider.name} size="lg" />
+        <Avatar name={rider.name} face={rider.face} size="lg" />
         <div className={s.who()}>
           <Heading level="page">{rider.name}</Heading>
           <p className={s.line()}>

@@ -59,7 +59,7 @@ export default function SharedSessions() {
                 lat: s.at[1],
                 name: "A shared activity",
               },
-          face: riderFace(s.name),
+          face: riderFace(s.name, s.face),
           title: s.name,
           detail: sessionLine(s),
           onPress: press,

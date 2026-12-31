@@ -60,6 +60,7 @@ import {
   type Viewer,
 } from "../thread";
 import { useNow, useThread, useViewer } from "../useThread";
+import { faceOf } from "../../../site/shared/face";
 
 export const threadStyles = tv({
   slots: {
@@ -703,6 +704,7 @@ export function ThreadHead({
           people={thread.participants.slice(0, 3).map((member) => ({
             id: member.id,
             name: member.displayName,
+            face: faceOf(member),
             src: member.avatarUrl,
           }))}
         />

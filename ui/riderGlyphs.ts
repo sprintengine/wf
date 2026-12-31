@@ -1,10 +1,10 @@
 /**
  * The fifty little drawings a rider without a photo has for a face, picked by
- * their name (./Avatar.tsx). Each is strokes in a 24-unit box, drawn as the
+ * their account (site/shared/face.ts). Each is strokes in a 24-unit box, drawn as the
  * site's icons are: one weight, round ends, nothing filled, no detail that is
  * lost in the smallest circle.
  *
- * A rider's drawing is the place its name comes to in this list, so adding,
+ * A rider's drawing is the place their account comes to in this list, so adding,
  * removing or moving one gives riders a different face. Redraw one in place.
  */
 export const RIDER_GLYPHS = {

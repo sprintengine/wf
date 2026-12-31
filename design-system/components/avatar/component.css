@@ -18,7 +18,7 @@
   color: var(--sem-color-face-ink);
 }
 
-/* The colour a name has. */
+/* The colour a member has. */
 .wf-avatar--tone-1 {
   background: var(--sem-color-face-1);
 }

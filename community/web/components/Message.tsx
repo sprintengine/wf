@@ -31,6 +31,7 @@ import {
 import { paths, routed } from "../router";
 import { Body } from "./Body";
 import { ReactionPicker, Reactions } from "./Reactions";
+import { faceOf } from "../../../site/shared/face";
 
 export const messageStyles = tv({
   slots: {
@@ -433,6 +434,7 @@ export function Message({
       )}
       <Avatar
         name={author.displayName}
+        face={faceOf(author)}
         src={author.avatarUrl}
         className={styles.face()}
       />

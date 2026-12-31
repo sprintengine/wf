@@ -31,13 +31,13 @@ test.describe("the landing page", () => {
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto("/?welcome");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-      "The wing foil forecast for Ireland. Free, by riders, for riders.",
+      "The community-driven wing foiling platform. Now launching in Ireland.",
     );
     await expect(page.getByRole("heading", { level: 2 })).toHaveText([
       // Its logo, which a screen reader is not told, and then the name.
       /The Force 5 physics engine$/,
-      "A physics engine built on ten years of data.",
-      "Personalise your star ratings.",
+      "Intertidal seabed, modelled on 10 years of data.",
+      "Personalise your ideal conditions.",
       "By the community, for the community.",
       "Your number one spot for wing foiling in Ireland.",
     ]);
@@ -150,12 +150,15 @@ test.describe("the landing page", () => {
   }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.goto("/?welcome");
-    await page
-      .getByRole("button", { name: "Copy prompt for your bot" })
-      .click();
-    await expect(
-      page.getByRole("button", { name: "Copied. Paste it to your bot" }),
-    ).toBeVisible();
+    const button = page.getByRole("button", {
+      name: "Copy prompt for bots",
+    });
+    const words = button.getByText("Prompt for bots");
+    await expect(words).toBeHidden();
+    await button.hover();
+    await expect(words).toBeVisible();
+    await button.click();
+    await expect(button).toHaveText("Prompt copied");
     const copied = await page.evaluate(() => navigator.clipboard.readText());
     expect(copied).toMatch(/MCP server at https?:\/\/\S+\/api\/mcp /);
   });

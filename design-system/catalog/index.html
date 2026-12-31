@@ -366,7 +366,6 @@
   --sem-blur-scrim: var(--ref-blur-6);
   --sem-container-dialog: 420px;
   --sem-container-dialog-wide: 640px;
-  --sem-container-dialog-picture: 1080px;
   --sem-container-reading: 44ch;
   --sem-container-measure: 68ch;
   --sem-container-page: 1200px;
@@ -1598,10 +1597,6 @@ code {
 
 .wf-dialog--wide {
   max-width: var(--sem-container-dialog-wide);
-}
-
-.wf-dialog--picture {
-  max-width: var(--sem-container-dialog-picture);
 }
 
 /* The page behind, blurred under a wash. */
@@ -8662,7 +8657,6 @@ code {
 <div class="catalog-token-row"><span class="catalog-specimen-blank"></span><div class="catalog-token-text"><p class="catalog-token-name"><code>sem.blur.scrim</code><code class="catalog-token-value">{ref.blur.6}</code><span class="catalog-badge">surface</span></p><p class="catalog-token-meta">--blur-scrim. Under the scrim behind a dialog: the page, or the map, softened.</p></div></div>
 <div class="catalog-token-row"><span class="catalog-specimen-blank"></span><div class="catalog-token-text"><p class="catalog-token-name"><code>sem.container.dialog</code><code class="catalog-token-value">420px</code><span class="catalog-badge">measure</span></p><p class="catalog-token-meta">--container-dialog. A dialog's width.</p></div></div>
 <div class="catalog-token-row"><span class="catalog-specimen-blank"></span><div class="catalog-token-text"><p class="catalog-token-name"><code>sem.container.dialog-wide</code><code class="catalog-token-value">640px</code><span class="catalog-badge">measure</span></p><p class="catalog-token-meta">--container-dialog-wide. A wide dialog's width.</p></div></div>
-<div class="catalog-token-row"><span class="catalog-specimen-blank"></span><div class="catalog-token-text"><p class="catalog-token-name"><code>sem.container.dialog-picture</code><code class="catalog-token-value">1080px</code><span class="catalog-badge">measure</span></p><p class="catalog-token-meta">--container-dialog-picture. The width of a dialog round one large picture.</p></div></div>
 <div class="catalog-token-row"><span class="catalog-specimen-blank"></span><div class="catalog-token-text"><p class="catalog-token-name"><code>sem.container.reading</code><code class="catalog-token-value">44ch</code><span class="catalog-badge">measure</span></p><p class="catalog-token-meta">--container-reading. A line of reading; an empty state's words.</p></div></div>
 <div class="catalog-token-row"><span class="catalog-specimen-blank"></span><div class="catalog-token-text"><p class="catalog-token-name"><code>sem.container.measure</code><code class="catalog-token-value">68ch</code><span class="catalog-badge">measure</span></p><p class="catalog-token-meta">--container-measure. A line of conversation.</p></div></div>
 <div class="catalog-token-row"><span class="catalog-specimen-blank"></span><div class="catalog-token-text"><p class="catalog-token-name"><code>sem.container.page</code><code class="catalog-token-value">1200px</code><span class="catalog-badge">measure</span></p><p class="catalog-token-meta">--container-page. The page measure every content section shares.</p></div></div>
@@ -10765,7 +10759,7 @@ code {
 <div class="catalog-doc">
 <p>A modal (<code>ui/Dialog.tsx</code>, and <code>ui/ConfirmDialog.tsx</code> for a yes-or-no question): no frame, an Inter title, the body, and a row of answers under a hairline. On a computer a box in the middle of the screen; under 640px a sheet up from the foot of it.</p>
 <h4>Anatomy</h4>
-<ul><li>Box: <code>.wf-dialog</code>, a native <code>&lt;dialog&gt;</code> on <code>sem.color.ground</code>, a dialog's corner (<code>sem.radius.dialog</code>), <code>sem.shadow.sheet</code>, no border; in dark a faint <code>sem.color.line</code> edge as well. At most <code>sem.container.dialog</code> wide (<code>--wide</code>: <code>sem.container.dialog-wide</code>; <code>--picture</code>, round one large picture: <code>sem.container.dialog-picture</code>).</li><li>Backdrop: the page behind blurred (<code>sem.blur.scrim</code>) under <code>sem.color.scrim</code>; solid (<code>sem.color.scrim-solid</code>) for a reader who has turned transparency down.</li><li>Grabber: <code>.wf-dialog__grabber</code>, a 36 by 5px round bar in <code>sem.color.line-strong</code>, on the sheet only.</li><li>Head: <code>.wf-dialog__head</code>, the title <code>__title</code> (Inter semibold at <code>sem.font.size.lead</code>, sentence case, no rule under it), an optional aside <code>__aside</code> (how far through a wizard: &quot;2 / 6&quot;), and the close button, a quiet icon [Button](../button/component.md).</li><li>Body: <code>.wf-dialog__body</code>, sentences in <code>sem.color.ink-2</code>, controls in [Fields](../field/component.md); it scrolls if it is long.</li><li>Actions: <code>.wf-dialog__actions</code>, a row of buttons at the right with a <code>sem.rule.hairline</code> of <code>sem.color.line</code> above it. The filled one, if any, comes last.</li></ul>
+<ul><li>Box: <code>.wf-dialog</code>, a native <code>&lt;dialog&gt;</code> on <code>sem.color.ground</code>, a dialog's corner (<code>sem.radius.dialog</code>), <code>sem.shadow.sheet</code>, no border; in dark a faint <code>sem.color.line</code> edge as well. At most <code>sem.container.dialog</code> wide (<code>--wide</code>: <code>sem.container.dialog-wide</code>).</li><li>Backdrop: the page behind blurred (<code>sem.blur.scrim</code>) under <code>sem.color.scrim</code>; solid (<code>sem.color.scrim-solid</code>) for a reader who has turned transparency down.</li><li>Grabber: <code>.wf-dialog__grabber</code>, a 36 by 5px round bar in <code>sem.color.line-strong</code>, on the sheet only.</li><li>Head: <code>.wf-dialog__head</code>, the title <code>__title</code> (Inter semibold at <code>sem.font.size.lead</code>, sentence case, no rule under it), an optional aside <code>__aside</code> (how far through a wizard: &quot;2 / 6&quot;), and the close button, a quiet icon [Button](../button/component.md).</li><li>Body: <code>.wf-dialog__body</code>, sentences in <code>sem.color.ink-2</code>, controls in [Fields](../field/component.md); it scrolls if it is long.</li><li>Actions: <code>.wf-dialog__actions</code>, a row of buttons at the right with a <code>sem.rule.hairline</code> of <code>sem.color.line</code> above it. The filled one, if any, comes last.</li></ul>
 <h4>Variants</h4>
 <ul><li><strong>md</strong> (the default) and <strong>wide</strong> (<code>--wide</code>, for a form with a side list of [Tabs](../tabs/component.md)).</li><li><strong>Sheet</strong>: under 640px, by the width alone. The whole width, the corners at the top only, the grabber over the head, slides up (<code>sem.animate.sheet-in</code>), and the actions share the width equally at 48px tall within a thumb's reach. <code>.wf-dialog--sheet</code> draws it at any width for a static rendering.</li><li><strong>Confirm</strong>: a short question, no close button (its Cancel is the way out), the destructive answer as <code>--danger</code>.</li></ul>
 <h4>States</h4>
@@ -10824,10 +10818,6 @@ code {
 
 .wf-dialog--wide {
   max-width: var(--sem-container-dialog-wide);
-}
-
-.wf-dialog--picture {
-  max-width: var(--sem-container-dialog-picture);
 }
 
 /* The page behind, blurred under a wash. */

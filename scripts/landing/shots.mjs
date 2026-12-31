@@ -375,21 +375,27 @@ if (ONLY.includes("tide")) {
 
 // ---- Keel Beach from above, under the settings card's ride circle: the site's
 // own satellite picture of it
-if (ONLY.includes("keel")) {
+const fromAbove = async (id) => {
   const list = JSON.parse(
     readFileSync(join(OUT, "../satellite/spots.json"), "utf8"),
   );
-  const { high } = list.spots.find((spot) => spot.id === "keel");
+  const { high } = list.spots.find((spot) => spot.id === id);
   const picture = await fetch(`${DATA}${list.base}${high}`);
   if (!picture.ok) throw new Error(`${high}: ${picture.status}`);
-  writeFileSync(join(OUT, "keel.webp"), await picture.bytes());
-}
+  return Buffer.from(await picture.arrayBuffer());
+};
+if (ONLY.includes("keel"))
+  writeFileSync(join(OUT, "keel.webp"), await fromAbove("keel"));
 
 // ---- the community's pages, with made-up riders on them
 if (ONLY.includes("community")) {
   const day = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Europe/Dublin",
   }).format(new Date());
+  /** The first event's picture, and what it says. */
+  const beach = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500"><image width="1200" height="500" preserveAspectRatio="xMidYMid slice" href="data:image/webp;base64,${(await fromAbove("dollymount")).toString("base64")}"/></svg>`;
+  const BEACH = "/landing/dollymount";
+  const SESSION = "All levels welcome. Meet at the car park at 13:30.";
   /** A page of the site, with the made-up riders behind it. */
   const community = async (options) => {
     const context = await fresh({
@@ -438,12 +444,12 @@ if (ONLY.includes("community")) {
       activity("saoirse", "Saoirse", "burrow-beach", "Burrow Beach"),
     ];
     const events = [
-      ["session", "Sunset session", "14:00", "16:30"],
-      ["cleanup", "Bull Island clean-up", "11:00", "12:30"],
-    ].map(([kind, title, from, to], i) => ({
-      ...{ id: `event-${i}`, kind, title, day, from, to },
+      ["session", "Sunset session", "14:00", "16:30", SESSION, BEACH],
+      ["cleanup", "Bull Island clean-up", "11:00", "12:30", "", null],
+    ].map(([kind, title, from, to, details, photoUrl], i) => ({
+      ...{ id: `event${i}`, kind, title, day, from, to, details },
       ...{ spotId: "dollymount", spotName: "Dollymount" },
-      ...{ by: null, details: "", photoUrl: null, photos: [] },
+      ...{ by: null, photoUrl, photos: [] },
       ...{ going: 9 + i, iAmGoing: false, mine: false },
     }));
     const board = (values) => {
@@ -458,6 +464,7 @@ if (ONLY.includes("community")) {
     };
     const answers = [
       [/\/api\/events\?/, { events }],
+      [/\/api\/events\/event0$/, events[0]],
       [/\/api\/lost-found/, { reports: [] }],
       [/\/api\/sessions(\?|$)/, { sessions }],
       [/\/api\/sessions\/[^/]+\/track/, { lines }],
@@ -482,6 +489,9 @@ if (ONLY.includes("community")) {
     ];
     for (const [url, json] of answers)
       await context.route(url, (route) => route.fulfill({ json }));
+    await context.route(`**${BEACH}`, (route) =>
+      route.fulfill({ body: beach, contentType: "image/svg+xml" }),
+    );
     return { context, page };
   };
   /** From the top of one thing to the foot of another, and no wider than they are. */
@@ -496,10 +506,11 @@ if (ONLY.includes("community")) {
     };
   };
 
-  // The Spot finder's map, and what is at Dollymount sliding out of its pill.
+  // The Spot finder's map: a finger presses Dollymount, what is there slides
+  // out, and it presses the first event, whose page opens.
   {
     const { context, page } = await community({
-      viewport: { width: 440, height: 660 },
+      viewport: { width: 440, height: 625 },
       isMobile: true,
       hasTouch: true,
     });
@@ -521,7 +532,7 @@ if (ONLY.includes("community")) {
         ".chart-tools, .narrow-foot { visibility: hidden !important } .narrow-foot * { visibility: hidden !important }",
     });
     // Off the map: over a spot, the pointer would slide its list out.
-    await page.mouse.move(20, 640);
+    await page.mouse.move(20, 605);
     await page.waitForTimeout(6000);
     const stack = page.locator('.stack[data-stack="spot:dollymount"]');
     const frames = mkdtempSync(join(tmpdir(), "events-"));
@@ -532,12 +543,50 @@ if (ONLY.includes("community")) {
       shots.push([path, ms]);
     };
     await save(page, "community-events-closed");
-    await shoot(900);
+    await shoot(700);
+    /** The finger, as on the page's phone (landing.css `.ld-tap`): `on` 0 to 1. */
+    const finger = ([x, y], on, pressed = false) =>
+      page.evaluate(
+        ([x, y, on, pressed]) => {
+          const dot =
+            document.querySelector("#finger") ??
+            document.documentElement.appendChild(
+              Object.assign(document.createElement("div"), { id: "finger" }),
+            );
+          dot.style.cssText = `position:fixed;left:${x - 24}px;top:${y - 24}px;width:48px;height:48px;box-sizing:border-box;border-radius:50%;border:2px solid #fff;background:rgb(255 255 255 / ${pressed ? 0.6 : 0.35});opacity:${on};transform:scale(${pressed ? 0.8 : 1.6 - 0.6 * on});pointer-events:none;z-index:2147483647`;
+        },
+        [x, y, on, pressed],
+      );
+    const middle = async (of) => {
+      const box = await of.boundingBox();
+      return [box.x + box.width / 2, box.y + box.height / 2];
+    };
+    /** It comes to a place, from another if it is there already, and presses. */
+    const press = async (to, from) => {
+      const steps = from ? 12 : 5;
+      for (let i = 1; i <= steps; i++) {
+        const part = i / steps;
+        const eased = part * part * (3 - 2 * part);
+        const at = from
+          ? to.map((end, k) => from[k] + (end - from[k]) * eased)
+          : to;
+        await finger(at, from ? 1 : part);
+        await shoot(40);
+      }
+      await shoot(300);
+      await finger(to, 1, true);
+      await shoot(160);
+      await finger(to, 1);
+      await shoot(80);
+    };
+    const pill = stack.locator(".stack-press");
+    const spot = await middle(pill);
+    await press(spot);
     // Nothing on the page moves by itself from here on.
     const motion = await context.newCDPSession(page);
     await motion.send("Animation.enable");
     await motion.send("Animation.setPlaybackRate", { playbackRate: 0 });
-    await stack.locator(".stack-press").tap();
+    await pill.tap();
     // Held, and drawn at each moment of its opening.
     const at = (ms) =>
       page.evaluate((ms) => {
@@ -561,10 +610,23 @@ if (ONLY.includes("community")) {
     });
     await motion.send("Animation.setPlaybackRate", { playbackRate: 1 });
     await page.waitForTimeout(300);
-    await shoot(1000);
+    await shoot(900);
+    await finger(spot, 0);
     await save(page, "community-events");
+    const event = page.getByText("Sunset session").first();
+    const row = await middle(event);
+    await press(row, spot);
+    await event.tap();
+    await page.locator("[data-event-page] img").waitFor();
+    await page.waitForTimeout(1500);
+    for (const on of [1, 0.6, 0.3, 0]) {
+      await finger(row, on);
+      await shoot(40);
+    }
+    await shoot(4200);
+    // For ever: the page starts it once the map is in view.
     run("img2webp", [
-      ...["-loop", "1", "-lossy", "-q", "74", "-m", "6"],
+      ...["-loop", "0", "-lossy", "-q", "74", "-m", "6"],
       ...shots.flatMap(([path, ms]) => ["-d", String(ms), path]),
       ...["-o", join(OUT, "community-events-open.webp")],
     ]);

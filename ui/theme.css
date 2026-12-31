@@ -410,7 +410,6 @@
      take when the viewport leaves them the room. */
   --container-dialog: 420px;
   --container-dialog-wide: 640px;
-  --container-dialog-picture: 1080px;
   --container-reading: 44ch;
   /* A message's measure, as `max-w-measure`: what a line of conversation runs to. */
   --container-measure: 68ch;

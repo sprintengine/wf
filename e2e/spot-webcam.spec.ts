@@ -17,9 +17,7 @@ async function withPicture(page: Page) {
   );
 }
 
-test("a spot with a webcam draws its hour, and opens it large", async ({
-  page,
-}) => {
+test("a spot with a webcam draws its hour, and plays", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await withPicture(page);
@@ -28,32 +26,17 @@ test("a spot with a webcam draws its hour, and opens it large", async ({
     webcam(page).locator("[data-webcam-picture]").first(),
   ).toHaveAttribute("data-drawn", "true", { timeout: 60000 });
   // The sample's now is a night: the picture is of that hour, in the dark.
-  await expect(label(page)).toHaveText(/^Force 5 model · \d{2}:00 forecast$/);
-  await expect(webcam(page).locator("[data-webcam-wind]")).toHaveText(
-    /^\d+ kn(, gusts \d+)? from [NESW]{1,3}$/,
-  );
-  // Paused from the start for a reader who asks for less motion. Playing is a
-  // press of its own, that does not open the picture large; a machine that
-  // cannot keep up may pause it again by itself.
+  await expect(label(page)).toHaveText("Force 5");
+  const wind = webcam(page).locator("[data-webcam-wind]");
+  await expect(wind).toHaveText(/^\d+ kn(, gusts \d+)? from [NESW]{1,3}$/);
+  // Paused from the start for a reader who asks for less motion. Playing is one
+  // press; a machine that cannot keep up may pause it again by itself.
   await page.getByRole("button", { name: "Play the webcam" }).click();
   await expect(webcam(page).locator("[data-webcam-play]")).toHaveCount(1);
-  await expect(page.getByRole("dialog")).toHaveCount(0);
   // Another day picked, another hour drawn.
+  const before = await wind.innerText();
   await page.locator("[data-day-card]").nth(2).click();
-  await expect(label(page)).toHaveText(/· Tue \d{2}:00 forecast$/);
-  await page
-    .getByRole("button", { name: /^See Malahide Estuary/ })
-    .click({ position: { x: 20, y: 60 } });
-  const large = page.getByRole("dialog", {
-    name: "Malahide Estuary, north side",
-  });
-  await expect(large.locator("[data-webcam-picture]")).toHaveAttribute(
-    "data-drawn",
-    "true",
-    { timeout: 60000 },
-  );
-  await page.keyboard.press("Escape");
-  await expect(large).toBeHidden();
+  await expect(wind).not.toHaveText(before, { useInnerText: true });
   expect(errors).toEqual([]);
 });
 

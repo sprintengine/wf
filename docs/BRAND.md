@@ -75,10 +75,10 @@ day. The site itself is still wingfoil.ie.
   takes the size and the ink of the text it stands in. Use it where the name is
   a label: the list of models, a phone's Wind heading, the title of the section
   that explains it. In a sentence, and in a platform's own list, it is plain
-  words. `short` is the F and the 5, for the webcam's label, followed by the
-  word "model".
+  words. `short` is the F and the 5, on its own over the webcam.
 - Force 5 is also a wind strength (17 to 21 knots). Never put the name where
-  a wind reading goes, or beside one without the word "model".
+  a wind reading goes, or beside one without the word "model". The mark over the webcam is the
+  exception: it is a logo, in the corner away from the wind.
 
 ## Two themes
 

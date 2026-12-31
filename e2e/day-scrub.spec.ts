@@ -69,10 +69,16 @@ test("beside the list a drag of the thumb moves the hour as it passes, and it co
 test.describe("on a phone", () => {
   test.use({ isMobile: true, hasTouch: true });
 
-  test("the picker has the day and its steps, and a finger moves the hour", async ({
+  test("the picker is one slim line that opens under a finger and folds away after", async ({
     page,
   }) => {
     await open(page, 390, 844);
+    // At rest the hour alone: no day's name and no figures.
+    const day = picker(page).locator("[data-finder-day]");
+    const figure = picker(page).locator(".ds-mark").first();
+    await expect(picker(page)).toHaveAttribute("data-day-scrub", "folded");
+    await expect(day).toHaveCSS("opacity", "0");
+    await expect(figure).toHaveCSS("opacity", "0");
     // The first hour and the last are named at the two ends, and no figure
     // stands on another.
     const ends = await track(page).evaluate((el: HTMLInputElement) =>
@@ -111,7 +117,14 @@ test.describe("on a phone", () => {
       await touch("touchMove", from.x + ((to - from.x) * i) / 12);
       await page.waitForTimeout(16);
     }
+    // Held, it says the day and the hours; let go, it folds away.
+    await expect(picker(page)).toHaveAttribute("data-day-scrub", "open");
+    await expect(day).toHaveText("Today");
+    await expect(day).toHaveCSS("opacity", "1");
+    await expect(figure).toHaveCSS("opacity", "1");
     await touch("touchEnd");
+    await expect(picker(page)).toHaveAttribute("data-day-scrub", "folded");
+    await expect(day).toHaveCSS("opacity", "0");
     await expect(thumb(page)).not.toHaveText(before);
     await expect(track(page)).toHaveAttribute(
       "aria-valuetext",
@@ -122,7 +135,11 @@ test.describe("on a phone", () => {
       picker(page).getByRole("button", { name: "Previous day" }),
     ).toBeDisabled();
     await picker(page).getByRole("button", { name: "Next day" }).tap();
-    await expect(picker(page)).toContainText("Tomorrow");
+    await expect(picker(page)).toHaveAttribute("data-day-scrub", "open");
+    await expect(day).toHaveText("Tomorrow");
+    // Folded, the thumb still says that it is not today.
+    await expect(picker(page)).toHaveAttribute("data-day-scrub", "folded");
+    await expect(thumb(page)).toHaveText(/^[A-Z][a-z]{2} \d\d:00$/);
     await expect(track(page)).toHaveAttribute("aria-valuetext", /^Tomorrow /);
     await expect(picker(page).locator("[data-now]")).toHaveCount(0);
   });

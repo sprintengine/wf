@@ -35,13 +35,19 @@ const mail = (data: object) => ({
 
 async function hook(
   event: object,
-  { key = KEY, fail = false, trialFor = null as string[] | null } = {},
+  {
+    key = KEY,
+    fail = false,
+    trialFor = null as string[] | null,
+    community = true,
+  } = {},
 ) {
   const sent: { to: string; letter: Letter }[] = [];
   const app = createClerkMailRouter({
     signingSecret: `whsec_${Buffer.from(KEY).toString("base64")}`,
     siteUrl: SITE,
     trialFor,
+    community,
     send: async (to, letter) => {
       if (fail) throw new Error("no post today");
       sent.push({ to, letter });
@@ -144,6 +150,15 @@ describe("the letters", () => {
       for (const [, path] of pictures)
         expect(existsSync(`public${path}`), path).toBe(true);
     }
+  });
+
+  it("leave the forum out while it is switched off", async () => {
+    const { sent } = await hook(joined, { community: false });
+    for (const words of [sent[0].letter.html, sent[0].letter.text]) {
+      expect(words).not.toContain("/community");
+      expect(words).toContain("/lost-and-found");
+    }
+    expect(letters[0].text).toContain(`${SITE}/community`);
   });
 
   it("say the same in plain text", () => {

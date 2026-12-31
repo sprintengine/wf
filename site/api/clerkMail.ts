@@ -27,6 +27,8 @@ export interface ClerkMailDeps {
    * nobody else is welcomed. Null once they are for everyone.
    */
   trialFor?: string[] | null;
+  /** Whether the forum is on; off, the welcome does not send anyone to it. */
+  community?: boolean;
   send: Mailer;
 }
 
@@ -42,12 +44,15 @@ export function postFor(
   event: WebhookEvent,
   site: string,
   trialFor: string[] | null = null,
+  community = true,
 ): Post[] {
   if (event.type === "user.created") {
     const { email_addresses: all, primary_email_address_id: primary } =
       event.data;
     const to = (all.find(({ id }) => id === primary) ?? all[0])?.email_address;
-    return to && !trialFor ? [{ to, letter: welcomeLetter(site) }] : [];
+    return to && !trialFor
+      ? [{ to, letter: welcomeLetter(site, community) }]
+      : [];
   }
   if (event.type === "email.created") {
     const { to_email_address: to, user_id: user, ...mail } = event.data;
@@ -59,7 +64,10 @@ export function postFor(
         : null;
     if (mail.delivered_by_clerk)
       return own && user && trialFor?.includes(user)
-        ? [own, welcomeLetter(site)].map((letter) => ({ to, letter }))
+        ? [own, welcomeLetter(site, community)].map((letter) => ({
+            to,
+            letter,
+          }))
         : [];
     const theirs = {
       subject: mail.subject || "wingfoil.ie",
@@ -85,7 +93,7 @@ export function createClerkMailRouter(deps: ClerkMailDeps) {
         400,
       );
     }
-    const post = postFor(event, deps.siteUrl, deps.trialFor);
+    const post = postFor(event, deps.siteUrl, deps.trialFor, deps.community);
     for (const { to, letter } of post) await deps.send(to, letter);
     return c.json({ sent: post.length });
   });

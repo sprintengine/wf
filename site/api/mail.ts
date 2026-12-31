@@ -94,6 +94,7 @@ ${paragraph(care)}`,
   };
 }
 
+/** The first is only there while the forum is (FEATURE_COMMUNITY). */
 const START = [
   {
     art: "people",
@@ -115,7 +116,8 @@ const START = [
   },
 ];
 
-export function welcomeLetter(site: string): Letter {
+export function welcomeLetter(site: string, community = true): Letter {
+  const start = START.filter(({ path }) => community || path !== "/community");
   const heading = "Welcome to wingfoil.ie";
   const lead = "You're in. Here's what you can do now:";
   const edge = `border-top:1px solid ${COLOUR.line}`;
@@ -133,15 +135,15 @@ export function welcomeLetter(site: string): Letter {
   };
   return {
     subject: heading,
-    text: `${heading}\n\n${lead}\n\n${START.map(
-      ({ path, title, about }) => `${title}\n${about}\n${site}${path}\n`,
-    ).join("\n")}`,
+    text: `${heading}\n\n${lead}\n\n${start
+      .map(({ path, title, about }) => `${title}\n${about}\n${site}${path}\n`)
+      .join("\n")}`,
     html: page(site, {
       heading,
-      preview: START[0].about,
+      preview: start[0].about,
       body: `${paragraph(lead)}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:18px;border-bottom:1px solid ${COLOUR.line}">
-${START.map(row).join("\n")}
+${start.map(row).join("\n")}
 </table>`,
     }),
   };

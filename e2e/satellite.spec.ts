@@ -1,14 +1,15 @@
 import {
   FIELD_KEY,
+  type Page,
+  chartTime,
+  chartTo,
   closeLayers,
   expect,
+  layerChoice,
+  openChart,
   openFromMenu,
-  scrubBar,
   setSatellite,
   test,
-  zoomInOnce,
-  type Page,
-  layerChoice,
 } from "./fixtures";
 
 /**
@@ -23,6 +24,8 @@ import {
  */
 
 const ARCHIVE = /\/(satellite|bathy)\/v[0-9a-f]+\/[^/]+\.pmtiles$/;
+/** The estuary, by Kilcrea. */
+const KILCREA = [53.469, -6.1755] as const;
 const LAYERS_KEY = "wingfoil.map.layers.v1";
 
 /** Archive reads still on their way, per page. */
@@ -45,30 +48,18 @@ async function open(page: Page) {
     if (!localStorage.getItem(key)) localStorage.setItem(key, "tide");
   }, FIELD_KEY);
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/?spot=kilcrea");
-  await expect(page.locator(".spot-marker").first()).toBeAttached({
-    timeout: 30000,
-  });
-  await expect(page.locator(".map-loading")).toHaveCount(0, { timeout: 30000 });
+  await openChart(page);
+  await chartTo(page, KILCREA, 13);
   await page.addStyleTag({
-    content:
-      ".particle-canvas, .spot-marker, .pick-mark { visibility: hidden !important; }",
+    content: ".particle-canvas { visibility: hidden !important; }",
   });
-  await page.keyboard.press("Escape"); // the focus's paper, off the estuary
-  await expect(page.locator(".map-canvas")).not.toHaveClass(/is-focus/);
-  // The chart has no zoom buttons: the keys zoom the focused map.
-  await zoomInOnce(page);
-  await zoomInOnce(page);
 }
 
 /** The chart, once nothing is on its way and three looks half a second apart agree. */
 async function photograph(page: Page) {
   const map = (await page.locator(".maplibregl-canvas").boundingBox())!;
-  // Clear of the scrub bar, and of the small print over its edge.
-  const foot = Math.min(
-    (await page.locator(".map-footer").boundingBox())!.y,
-    (await scrubBar(page).boundingBox())!.y,
-  );
+  // Clear of the time at its foot.
+  const foot = (await chartTime(page).boundingBox())!.y;
   const clip = {
     x: map.x + 80,
     y: map.y + 100,

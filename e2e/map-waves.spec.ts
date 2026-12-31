@@ -1,10 +1,11 @@
 import {
   CHART_FIELD_KEY,
+  type Page,
   expect,
+  openChart,
   openFromMenu,
   setField,
   test,
-  type Page,
 } from "./fixtures";
 import { CHART_BOUNDS } from "../force5/src/chartStyle";
 import { readSample } from "./sample";
@@ -38,9 +39,7 @@ async function openWideChart(page: Page) {
   await expect(page.locator("[data-chart-tools]")).toBeVisible({
     timeout: 30000,
   });
-  await expect(page.locator(".county").first()).toBeVisible({
-    timeout: 30000,
-  });
+  await expect(page.locator(".map-loading")).toHaveCount(0, { timeout: 30000 });
   const box = (await map(page).boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   for (let i = 0; i < 12; i++) await page.mouse.wheel(0, 400);
@@ -121,10 +120,7 @@ test("the waves stop at the coast: no wave colour on the land", async ({
     CHART_FIELD_KEY,
   );
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto("/?map");
-  await expect(page.locator(".spot-marker")).toHaveCount(149, {
-    timeout: 30000,
-  });
+  await openChart(page);
   const box = (await map(page).boundingBox())!;
   const clip = {
     x: box.x + box.width * 0.2,

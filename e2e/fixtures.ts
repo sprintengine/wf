@@ -1,5 +1,6 @@
 import { expect, test as base, type Page } from "@playwright/test";
 import { SAMPLE_CLOCK } from "./columns";
+import { irishDate } from "../src/strip";
 
 /**
  * Every e2e test runs at `SAMPLE_CLOCK` unless it says otherwise.
@@ -82,6 +83,20 @@ export async function stepDays(page: Page, by: number) {
   for (let i = 0; i < Math.abs(by); i++) await step.click();
 }
 
+/** The chart at `time`, one of the forecast's: its day by the arrows, then its hour. */
+export async function setChartTime(page: Page, time: number) {
+  const shown = chartTime(page).locator("[data-finder-day]");
+  const day = Date.parse((await shown.getAttribute("data-finder-day"))!);
+  await stepDays(
+    page,
+    Math.round((Date.parse(irishDate(time)) - day) / 86400000),
+  );
+  await expect(shown).toHaveAttribute("data-finder-day", irishDate(time));
+  await chartHour(page).fill(String(time));
+  await chartHour(page).blur();
+  await expect(chartHour(page)).toHaveValue(String(time));
+}
+
 /** The keys' zoom on the map, as MapLibre reads them (its keyboard handler). */
 const ZOOM_OUT_KEY = { key: "-", code: "Minus", keyCode: 189 };
 const ZOOM_IN_KEY = { key: "=", code: "Equal", keyCode: 187 };
@@ -104,6 +119,79 @@ export const zoomOutOnce = (page: Page) => zoomStep(page, ZOOM_OUT_KEY);
 
 /** Zoom the chart in a step, as "+" on the map does. */
 export const zoomInOnce = (page: Page) => zoomStep(page, ZOOM_IN_KEY);
+
+/** Where the chart is centred, which it keeps on the device (src/lastView.ts). */
+const chartCentre = (page: Page) =>
+  page.evaluate(
+    () =>
+      JSON.parse(localStorage.getItem("wingfoil.map.centre.v1") ?? "null") as {
+        lat: number;
+        lon: number;
+      } | null,
+  );
+
+/**
+ * The full chart moved in to `zoom` over a place, as the keys and a drag move
+ * it. For a page with reduced motion, whose camera never glides.
+ */
+export async function chartTo(
+  page: Page,
+  [lat, lon]: readonly [number, number],
+  zoom: number,
+) {
+  const mercator = (lat: number) =>
+    (180 / Math.PI) * Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
+  const canvas = page.locator(".maplibregl-canvas");
+  const box = (await canvas.boundingBox())!;
+  const middle = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  const settled = async (was: unknown) => {
+    await expect
+      .poll(async () => JSON.stringify(await chartCentre(page)))
+      .not.toBe(JSON.stringify(was));
+    return (await chartCentre(page))!;
+  };
+  // A step in is to a whole zoom. A drag of 200 px then says which.
+  await zoomInOnce(page);
+  await page.waitForTimeout(600);
+  const drag = async (dx: number, dy: number) => {
+    const was = await chartCentre(page);
+    await page.mouse.move(middle.x, middle.y);
+    await page.mouse.down();
+    await page.mouse.move(middle.x + dx / 2, middle.y + dy / 2);
+    await page.mouse.move(middle.x + dx, middle.y + dy);
+    // Held still, so it is not thrown.
+    await page.waitForTimeout(200);
+    await page.mouse.up();
+    return settled(was);
+  };
+  const from = await drag(-100, 0);
+  const to = await drag(-100, 0);
+  // The first few pixels of a drag only start it.
+  let at = Math.round(Math.log2((360 * 100) / (to.lon - from.lon) / 512));
+  let centre = to;
+  const perDegree = () => (512 * 2 ** at) / 360;
+  const off = () => ({
+    x: (lon - centre.lon) * perDegree(),
+    y: (mercator(centre.lat) - mercator(lat)) * perDegree(),
+  });
+  const clamp = (n: number, by: number) => Math.max(-by, Math.min(by, n));
+  for (let step = 0; step < 40; step++) {
+    const { x, y } = off();
+    if (Math.hypot(x, y) > 8) {
+      const [dx, dy] = [
+        clamp(-x, box.width * 0.35),
+        clamp(-y, box.height * 0.3),
+      ];
+      // Past what a drag takes to start, however small the move.
+      centre = await drag(dx, dy);
+    } else if (at < zoom) {
+      await zoomInOnce(page);
+      at++;
+      await page.waitForTimeout(400);
+    } else return;
+  }
+  throw new Error("the chart never came to the place");
+}
 
 /**
  * Change the stored rider in the page and say so, as Settings does on Save.

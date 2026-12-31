@@ -17,9 +17,8 @@
  * What is measured, per load: TTFB, FCP, LCP, CLS, total blocking time (the
  * part of every long task over 50 ms, from navigation until the map is
  * ready), "map ready" (every riding place on the map with its rating), "dock
- * ready" (the spot's week in the scrub bar, as the metric was named when it
- * was the dock), and the bytes and
- * requests it took. Then, on a warm page, the
+ * ready" (a day and time picker at its foot), and the bytes and requests it
+ * took. Then, on a warm page, the
  * interactions a rider makes: switching model, stepping the forecast time,
  * opening a riding place, and opening search, each as the wall time from the
  * input to the page settling plus the Event Timing API's worst interaction

@@ -1,13 +1,12 @@
 import {
   expect,
-  chosenName,
-  siteNav,
   openMenu,
-  siteRow,
+  type Page,
   SITE_ROW_TEXTS,
+  siteNav,
+  siteRow,
   SPOTS_KEY,
   test,
-  type Page,
 } from "./fixtures";
 import { SAMPLE_CLOCK } from "./columns";
 
@@ -1235,13 +1234,9 @@ test.describe("on a desktop", () => {
     await expect(page.locator("[data-chart-tools]")).toBeVisible({
       timeout: 30000,
     });
-    // A link to a spot on the chart is the full chart on it, the scrub bar
-    // naming it.
+    // An old link to a spot on the chart is the spot's own page.
     await page.goto("/?spot=brandon");
-    await expect(chosenName(page)).toHaveText("Brandon Bay", {
-      timeout: 30000,
-    });
-    await expect(page.locator("[data-chart-tools]")).toBeVisible();
+    await expect(page).toHaveURL(/\/spot\/brandon$/);
   });
 });
 

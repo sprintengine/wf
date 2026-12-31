@@ -5,11 +5,11 @@ frames the moment the next run replaces it, and the only observations ingested w
 temperatures, so nobody could say which model had been right last week, or whether the
 blend riders see beats any one of its models. Three jobs fix that:
 
-| job                | cadence        | reads                               | writes                                              |
-| ------------------ | -------------- | ----------------------------------- | --------------------------------------------------- |
-| `wind-obs`         | hourly at :50  | Met Éireann EDR, Marine Institute ERDDAP | `marine/wind-observations.json` (last 72 h)    |
+| job                | cadence        | reads                                            | writes                                                                          |
+| ------------------ | -------------- | ------------------------------------------------ | ------------------------------------------------------------------------------- |
+| `wind-obs`         | hourly at :50  | Met Éireann EDR, Marine Institute ERDDAP         | `marine/wind-observations.json` (last 72 h)                                     |
 | `forecast-archive` | hourly at :15  | every wind manifest being served, and `wind-obs` | `archive/forecasts/…`, `archive/observations/…`, `verify/forecast-archive.json` |
-| `verify`           | daily at 07:25 | the archive                         | `archive/verify/sums/…`, `verify/scores.json`       |
+| `verify`           | daily at 07:25 | the archive                                      | `archive/verify/sums/…`, `verify/scores.json`                                   |
 
 All three are ordinary registry entries (`force5/ingest/registry.py`) run by the worker,
 so they run the same way locally and on Home Compute (Cloudflare Containers). The
@@ -31,8 +31,7 @@ shows Met Éireann's warnings, as the terms below ask of a public display.
 
 Each place is also paired with its nearest station or buoy (`pairStation`: within
 25 km, an inland one counted at twice its distance), whose readings stand beside the
-forecast on the spot page's graph, in its readout at Now, in the scrub bar's readout
-at and before now and on the Spot finder's cards on today, always with the station's
+forecast on the spot page's graph, in its readout at Now, and on the Spot finder's cards on today, always with the station's
 name and distance. See the ruling of 2026-11-03 in `docs/DESIGN_PRINCIPLES.md`.
 
 ## What is observed
@@ -219,7 +218,7 @@ What it found, and what the weights do about it:
 - The blended bearing (speed-weighted vector mean at these weights) beat every single
   model and every other way of averaging tried.
 - The old agreement label (the models' full range under 4 kn high, under 8 kn moderate)
-  said "high" *more* often at day 3–5 than at day 0, because the range shrinks as the fine
+  said "high" _more_ often at day 3–5 than at day 0, because the range shrinks as the fine
   grids stop, and a day-5 "high" hour was a worse forecast than a day-0 "moderate" one.
   The error was fitted as 1.31 kn + 0.49 × the models' standard deviation + 0.08 / 0.25 /
   0.44 kn on day 1 / 2 / 3 on; "high" is an expected error under 2.15 kn and "low" one of

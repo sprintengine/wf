@@ -129,7 +129,9 @@ test("the hours after dark can be left out, and the chart then stands on one of 
   page,
 }) => {
   await openChart(page);
-  expect(await said(page)).toBe("Today 22:00");
+  // Today's hours always run on to now, so the next day's, after dark too.
+  await stepDays(page, 1);
+  expect(await said(page)).toMatch(/ 22:00$/);
   await openSetting(page, "Forecast");
   await settingChoice(page, "Hours").selectOption({ label: "Daylight only" });
   await saveSettings(page);
@@ -200,9 +202,9 @@ test("an hour past the chart's model is drawn from the run that reaches it, and 
   await stepDays(page, -5);
   await expect(canvas).not.toHaveClass(/is-blank/);
   await openLayers(page);
-  await expect(
-    modelNote(page).filter({ hasText: "ECMWF from" }),
-  ).toHaveCount(0);
+  await expect(modelNote(page).filter({ hasText: "ECMWF from" })).toHaveCount(
+    0,
+  );
 });
 
 test("an hour no run reaches draws no wind, and says why", async ({ page }) => {

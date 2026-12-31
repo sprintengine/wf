@@ -2438,9 +2438,12 @@ export default function App() {
   /** What the wind model's row in Layers says of the run drawn. */
   const modelNote = handoverName
     ? `${handoverName} ${beyond?.side === "before" ? "until" : "from"} ${handoverWhen}`
-    : staleness === "stale"
-      ? "Not the latest forecast"
-      : null;
+    : // The rider's choice could not be read, and another is drawn for it.
+      manifest && !pendingModel && manifest.model !== prefs.chartModel
+      ? `Showing ${manifest.modelName}`
+      : staleness === "stale"
+        ? "Not the latest forecast"
+        : null;
 
   /* ---- the ways between the list and the full chart ---- */
   /**

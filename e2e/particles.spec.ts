@@ -1,14 +1,13 @@
 import {
-  chooseSpot,
   CHART_FIELD_KEY,
   closeLayers,
   expect,
   fieldChoice,
   layerTile,
   openFromMenu,
-  test,
-  timeSlider,
   type Page,
+  stepDays,
+  test,
 } from "./fixtures";
 
 declare global {
@@ -162,9 +161,8 @@ test("dragging carries the arrows with the map and defers field rebuilds until i
     .toBeGreaterThan(before.fields);
   await page.setViewportSize({ width: 820, height: 900 });
   await expectResumed(page);
-  // A spot chosen, and the time moved on the slider at the chart's foot.
-  await chooseSpot(page);
-  await timeSlider(page).fill("4");
+  // And with the time moved at the chart's foot.
+  await stepDays(page, 1);
   await expectResumed(page);
 });
 
@@ -177,9 +175,6 @@ test("the wind's two layers: the particles on and off by themselves, over the Wi
     if (localStorage.getItem(key) === null) localStorage.setItem(key, "none");
   }, CHART_FIELD_KEY);
   await instrument(page);
-  await expect(page.locator(".spot-marker")).toHaveCount(149, {
-    timeout: 30000,
-  });
   const canvas = page.locator(".particle-canvas");
   await expect(canvas).toHaveAttribute("data-wind", "particles");
   await expect.poll(() => inked(page)).toBeGreaterThan(100);
@@ -234,9 +229,6 @@ test("the wind's two layers: the particles on and off by themselves, over the Wi
   ).toBe("wind");
   await page.reload();
   await expect(canvas).toHaveAttribute("data-wind", "wash");
-  await expect(page.locator(".spot-marker")).toHaveCount(149, {
-    timeout: 30000,
-  });
   await expectIdle(page);
   expect(await inked(page)).toBe(0);
 });

@@ -29,6 +29,7 @@ import { SkyGlyph } from "../glyphs";
 import {
   clock,
   compass,
+  dayAhead,
   dayNames,
   dublinDate,
   tideHeightAt,
@@ -106,7 +107,7 @@ function NextWindow({
       {w.good ? "Next good time" : "Next time with stars"}
       <span className={s.nextGo()}>
         <Stars n={w.stars} />
-        {dayNames(dublinDate(w.from), now).short} {clock(w.from)}–
+        {dayAhead(dublinDate(w.from), now)} {clock(w.from)}–
         {end === "00:00" ? "24:00" : end}
         <ArrowRight size={15} aria-hidden="true" />
       </span>

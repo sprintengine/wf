@@ -2313,7 +2313,15 @@ export default function App() {
         </div>
         <div>
           <dt>Wind for your stars</dt>
-          <dd>{leadText(starsFromAt(rider.starsFrom))}</dd>
+          <dd>
+            {leadText(starsFromAt(rider.starsFrom))}
+            {FEATURES.britain && (
+              <span className="src-line">
+                In Britain: UKV, © British Crown copyright, the Met Office (CC
+                BY-SA 4.0), then ECMWF
+              </span>
+            )}
+          </dd>
         </div>
         <div>
           <dt>Sea depths</dt>

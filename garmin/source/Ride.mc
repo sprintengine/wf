@@ -59,7 +59,7 @@ class ReadyDelegate extends WatchUi.BehaviorDelegate {
     }
 
     private function more() as Boolean {
-        var menu = new WatchUi.Menu2({ :title => "wingfoil.ie" });
+        var menu = new WatchUi.Menu2({ :title => "Wingfoiler" });
         menu.addItem(new WatchUi.MenuItem("Forecast", "Spots near you", :forecast, {}));
         menu.addItem(new WatchUi.MenuItem("Link to site",
             Site.secret() != null ? "Linked" : "To send your rides", :link, {}));

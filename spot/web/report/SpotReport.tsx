@@ -27,6 +27,7 @@ import {
 import { faintRose, loupeRose, roseScale } from "../../../force5/src/focus";
 import {
   BLEND_MODEL,
+  BRITISH_MODEL,
   STARS_MODELS,
   choiceName,
   choiceNote,
@@ -934,6 +935,7 @@ export function SpotReport({
     </SettingRows>
   );
   // What the rider reads and the stars rate: Force 5 first, then each forecast.
+  const british = forecast.spot.id.startsWith("gb-");
   const model = chosenModel(rider.starsFrom);
   const modelTabs = onRider ? (
     <Segmented<string>
@@ -959,7 +961,7 @@ export function SpotReport({
         model
       </>
     ) : wide && onRider ? (
-      choiceNote(model)
+      choiceNote(model, british)
     ) : null;
   // On a desktop, over each graph: the Wind graph's model tabs and its rows,
   // and the Waves graph's rows. On a phone, one button in the Wind heading
@@ -1225,17 +1227,19 @@ export function SpotReport({
                   >
                     <div className={s.corner()}>
                       {pictureSwitch}
-                      <Segmented
-                        aria-label="Tide in the picture"
-                        size="sm"
-                        className={s.cornerSwitch()}
-                        value={tide}
-                        onChange={(t) => setTide(t)}
-                        options={[
-                          { value: "high", label: "High tide" },
-                          { value: "low", label: "Low tide" },
-                        ]}
-                      />
+                      {picture.urls.high !== picture.urls.low && (
+                        <Segmented
+                          aria-label="Tide in the picture"
+                          size="sm"
+                          className={s.cornerSwitch()}
+                          value={tide}
+                          onChange={(t) => setTide(t)}
+                          options={[
+                            { value: "high", label: "High tide" },
+                            { value: "low", label: "Low tide" },
+                          ]}
+                        />
+                      )}
                     </div>
                   </PhotoLoupe>
                 )}
@@ -1324,7 +1328,7 @@ export function SpotReport({
                     <SettingRows>
                       <SettingRow
                         name="Model"
-                        note={choiceNote(model)}
+                        note={choiceNote(model, british)}
                         data-sheet-row="model"
                       >
                         <SettingChoice
@@ -3032,21 +3036,21 @@ function Graph({
             }
           : null,
       ),
-      ...STARS_MODELS.filter((id) =>
-        rows.some((r) => r.hour.wind?.by_model?.[id]),
-      ).map((id) => {
-        const own = wind?.by_model?.[id];
-        return cell(
-          id,
-          own
-            ? {
-                kn: own.wind_kn,
-                gust: own.gust_kn ?? null,
-                from: own.direction_deg,
-              }
-            : null,
-        );
-      }),
+      ...[...STARS_MODELS, BRITISH_MODEL]
+        .filter((id) => rows.some((r) => r.hour.wind?.by_model?.[id]))
+        .map((id) => {
+          const own = wind?.by_model?.[id];
+          return cell(
+            id,
+            own
+              ? {
+                  kn: own.wind_kn,
+                  gust: own.gust_kn ?? null,
+                  from: own.direction_deg,
+                }
+              : null,
+          );
+        }),
     ];
   })();
   const waveCells: ModelCell[] = (waves?.lines ?? []).map((l) => {

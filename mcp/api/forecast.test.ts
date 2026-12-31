@@ -2401,6 +2401,41 @@ describe("which spot squares are read", () => {
     expect(new Set(squares).size).toBe(squares.length);
   });
 
+  it("reads the Met Office's UKV for a place in Britain, and never for one in Ireland", async () => {
+    const inner = fixtureSource();
+    const asked: string[] = [];
+    // A British place where Dollymount is, with GFS's hours there as UKV's.
+    const source = {
+      async json(path: string) {
+        asked.push(path);
+        if (path === "weather/ukv.json") {
+          const run = (await inner.json("weather/gfs.json")) as object;
+          return { ...run, model: "ukv", modelName: "UKV" };
+        }
+        if (path === "weather/harmonie.json") return null;
+        const body = await inner.json(path);
+        if (!path.includes("/spots/")) return body;
+        return Object.fromEntries(
+          Object.entries(body as Record<string, unknown>).map(([key, own]) => [
+            key,
+            own && typeof own === "object" && "dollymount" in own
+              ? { ...own, "gb-dollymount": own.dollymount }
+              : own,
+          ]),
+        );
+      },
+    };
+    const irish = findSpot(await loadSpots(source), "dollymount").spot!;
+    const window = windowFor(FIXTURE_NOW, { hours: 6, stepHours: 3 });
+    const at = (spot: RidingSpot) =>
+      spotForecast(source, spot, window, { now: FIXTURE_NOW });
+    expect((await at(irish)).hours[0].wind?.lead).toBe("ecmwf");
+    expect(asked).not.toContain("weather/ukv.json");
+    const british = await at({ ...irish, id: "gb-dollymount" });
+    expect(british.hours[0].wind?.lead).toBe("ukv");
+    expect(british.sources.wind.map((run) => run.id)).toContain("ukv");
+  });
+
   it("reads a pointer again when the run it named has gone, and the run it names now", async () => {
     // The cached ECMWF pointer names a run directory that has since been
     // superseded and deleted: its squares are not there.

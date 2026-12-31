@@ -151,6 +151,13 @@ export const WIND_MODELS: readonly CatalogEntry[] = [
   { id: "ecmwf", name: "ECMWF", manifestUrl: "weather/ecmwf.json" },
   { id: "gfs", name: "GFS", manifestUrl: "weather/gfs.json" },
 ];
+/** Read for Britain's places beside those (force5/src/lead.ts `BRITISH_MODEL`). */
+export const BRITISH_WIND_MODEL: CatalogEntry = {
+  id: "ukv",
+  name: "UKV",
+  manifestUrl: "weather/ukv.json",
+};
+const isBritish = (spot: { id: string }) => spot.id.startsWith("gb-");
 /** Finest first, as WAVE_SOURCE_PREFERENCE in force5/src/waves.ts. */
 export const WAVE_MODELS: readonly CatalogEntry[] = [
   {
@@ -776,8 +783,16 @@ export const loadWind = (
   source: ForecastSource,
   now: number,
   squares?: Squares,
+  /** Whether any of the places is in Britain. */
+  british = false,
 ) =>
-  loadCatalog<WindManifest>(source, WIND_MODELS, "spotForecasts", now, squares);
+  loadCatalog<WindManifest>(
+    source,
+    british ? [...WIND_MODELS, BRITISH_WIND_MODEL] : WIND_MODELS,
+    "spotForecasts",
+    now,
+    squares,
+  );
 export const loadWaves = (
   source: ForecastSource,
   now: number,
@@ -2175,7 +2190,7 @@ export async function spotForecast(
   const square = [spotSquare(spot.lat, spot.lon)];
   const [wind, waves, weather, tides, sea, warned, notices, sheltered] =
     await Promise.all([
-      loadWind(source, options.now, square),
+      loadWind(source, options.now, square, isBritish(spot)),
       options.windFirst ? none : loadWaves(source, options.now, square),
       options.windFirst ? none : loadWeather(source, options.now, square),
       spotTides(source, spot.id, window),
@@ -2668,7 +2683,7 @@ export async function findSessions(
   // The squares of the places searched: every square for all of Ireland,
   // fewer for a county or a radius.
   const [wind, weather, warned, notices] = await Promise.all([
-    loadWind(source, options.now, squaresFor(pool)),
+    loadWind(source, options.now, squaresFor(pool), pool.some(isBritish)),
     loadWeather(source, options.now, squaresFor(pool)),
     loadWarnings(source),
     loadWaterQuality(source),

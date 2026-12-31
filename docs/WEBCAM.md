@@ -115,5 +115,6 @@ Each is kept with where the time and the place came from, the wind as it felt,
 what the file says of itself (`VideoFacts` in `videos/shared/types.ts`: the
 frame rate, the turn, the lens and the way the camera faced, where it says) and
 the forecast for the hour as it stood when the video was sent. The video is in
-the pictures' private bucket. The site's team is emailed two links that work for
-30 days: one to the video, one to everything kept with it, as JSON.
+the pictures' private bucket. The site's team is emailed three links that work
+for 30 days: one to the video, one to everything kept with it, as JSON, and one
+to say what it is worth in points.

@@ -197,6 +197,16 @@ somebody gives is sent only to the one person they agreed to share it with, and
 a report is deleted, with the answers to it, when it is taken down or after 180
 days.
 
+With `FEATURE_POINTS=1` riders earn points for helping
+([`points/api/`](../points/api/router.ts)): for rating the conditions at a spot
+(`ratings`), for comments and the upvotes on them (`comment_upvotes`), for
+saving activities, and for a video once the site's team has said what it is
+worth, by the third link in the email it comes in. No total is kept: the points are counted
+from those rows when they are asked for, so what is deleted takes its points
+with it. What each is worth and where the levels start is in
+[`points/shared/types.ts`](../points/shared/types.ts). The pages are
+`/contributions` and `/points`, in a site built with `VITE_FEATURE_POINTS=1`.
+
 Whatever is switched on, it takes the videos riders send of a spot under
 `/api/videos` ([`videos/api/router.ts`](../videos/api/router.ts) lists the
 routes), in a table of its own (`videos`). They go up in parts, under

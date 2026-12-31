@@ -23,6 +23,7 @@ const SECTIONS = [
   "LOST_FOUND",
   "EVENTS",
   "SESSIONS",
+  "POINTS",
 ];
 const SECRETS = [
   "CLERK_SECRET_KEY",

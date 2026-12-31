@@ -28,6 +28,7 @@ export type SiteSectionId =
   | "lost-found"
   | "sessions"
   | "leaderboards"
+  | "contributions"
   | "ai";
 
 export interface SiteSection {
@@ -45,6 +46,7 @@ export const SITE_SECTIONS: readonly SiteSection[] = [
   { id: "lost-found", href: "/lost-and-found", label: "Lost and found" },
   { id: "sessions", href: "/dashboard", label: "Your activities" },
   { id: "leaderboards", href: "/leaderboards", label: "Leaderboards" },
+  { id: "contributions", href: "/contributions", label: "Your contributions" },
   { id: "ai", href: "/ai", label: "Use with AI" },
 ];
 
@@ -56,6 +58,7 @@ export interface SwitchedSections {
   lostFound?: boolean;
   events?: boolean;
   sessions?: boolean;
+  points?: boolean;
 }
 
 /**
@@ -71,6 +74,7 @@ export function siteSections(
       (section.id !== "market" || features.market) &&
       (section.id !== "community" || features.community) &&
       (section.id !== "lost-found" || features.lostFound) &&
+      (section.id !== "contributions" || features.points) &&
       ((section.id !== "sessions" && section.id !== "leaderboards") ||
         features.sessions),
   );
@@ -94,6 +98,7 @@ export function isSwitchedOffPath(
     (!accountHref(features) && isAccountPath(pathname)) ||
     (!features.lostFound && isLostFoundPath(pathname)) ||
     (!features.events && isEventPath(pathname)) ||
+    (!features.points && isPointsPath(pathname)) ||
     (!features.sessions &&
       (isRidersPath(pathname) || isSharedSessionPath(pathname)))
   );
@@ -119,6 +124,15 @@ const ACCOUNT_PATH = /^\/account(\/|$)/;
 
 export function isAccountPath(pathname: string): boolean {
   return ACCOUNT_PATH.test(pathname);
+}
+
+/** What a rider has earned for helping, and `/points`, how it works: spot/web/points. */
+export const CONTRIBUTIONS_HREF = "/contributions";
+export const POINTS_HREF = "/points";
+const POINTS_PATH = /^\/(contributions|points)(\/|$)/;
+
+export function isPointsPath(pathname: string): boolean {
+  return POINTS_PATH.test(pathname);
 }
 
 /** Lost and found, and `/lost-and-found/<id>`, one report on its own. */
@@ -513,7 +527,7 @@ export function siteNavGroups(
         ...(account
           ? [{ id: "account" as const, href: account, label: "Your account" }]
           : []),
-        ...some("sessions"),
+        ...some("sessions", "contributions"),
         { id: "settings", href: SETTINGS_HREF, label: "Settings" },
       ],
     },
@@ -539,6 +553,7 @@ export const OWN_BUNDLE_PATHS: readonly RegExp[] = [
   COMMUNITY_PATH,
   ACCOUNT_PATH,
   LOST_FOUND_PATH,
+  POINTS_PATH,
   AI_PATH,
   SPOT_PATH,
   TRACK_PATH,
@@ -685,4 +700,5 @@ export const APP_ROUTES: readonly string[] = [
   "/event",
   "/activity",
   ACCOUNT_HREF,
+  POINTS_HREF,
 ];

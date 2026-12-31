@@ -27,6 +27,7 @@ import {
 } from "../../../videos/shared/types";
 import { shoreFacing } from "../../../force5/src/shoreFacing";
 import { useSpotPicture } from "../useSpotPicture";
+import { SignInFirst } from "../SignInFirst";
 import { compassWords } from "./compassWords";
 import { readVideo } from "./fileFacts";
 import { refusal, videoUpload } from "./send";
@@ -321,7 +322,14 @@ export default function VideoDialog({
         <p className={s.line()}>Hang tight, we’ll confirm this shortly.</p>
       )}
       {step === "upload" && !signedIn && (
-        <SignIn auth={auth} asked={asked} onSignIn={onSignIn} />
+        <SignInFirst
+          auth={auth}
+          asked={asked}
+          onSignIn={onSignIn}
+          param={VIDEO_PARAM}
+        >
+          Sign in to upload
+        </SignInFirst>
       )}
       {step === "upload" && signedIn && !chosen && (
         <FileTile
@@ -439,40 +447,5 @@ export default function VideoDialog({
         </p>
       )}
     </Dialog>
-  );
-}
-
-/** Signed out: the way in, which comes back to this dialog. */
-function SignIn({
-  auth,
-  asked,
-  onSignIn,
-}: {
-  auth: SiteAuth | null;
-  asked: boolean;
-  onSignIn: () => void;
-}) {
-  const [pressed, setPressed] = useState(false);
-  const none = auth?.provider === "none";
-  useEffect(() => {
-    if (!pressed || !auth?.loaded) return;
-    setPressed(false);
-    if (auth.signedIn) return;
-    window.history.replaceState(window.history.state, "", `?${VIDEO_PARAM}`);
-    auth.signIn();
-  }, [pressed, auth]);
-  return (
-    <div>
-      <Button
-        variant="primary"
-        disabled={none || (asked && !auth?.loaded)}
-        onClick={() => {
-          setPressed(true);
-          onSignIn();
-        }}
-      >
-        {none ? "You can’t sign in right now" : "Sign in to upload"}
-      </Button>
-    </div>
   );
 }

@@ -54,6 +54,7 @@ import { FEATURES, type SiteFeatures } from "../../shared/web/features";
 import {
   about,
   account,
+  beacon,
   community,
   lostFound,
   track,
@@ -96,6 +97,7 @@ const ROW_GLYPH: Record<SiteNavRow["id"], GlyphDef> = {
   "lost-found": lostFound,
   sessions: track,
   leaderboards: trophy,
+  contributions: beacon,
   ai: useWithAi,
 };
 

@@ -7,6 +7,7 @@
  *   GET    /:kind/:id        a page of one thing's comments, newest first (?before=<id>)
  *   POST   /:kind/:id        leave one
  *   DELETE /:id              its author, or the site's team
+ *   PUT    /:id/upvote       one from each person who did not write it; DELETE takes it back
  *   POST   /:id/report       tell the site's team about it
  *   DELETE /:id/reports      the site's team: looked at, and it stays
  */
@@ -34,6 +35,8 @@ import {
   type CommentsPage,
   type MentionList,
 } from "../shared/types.js";
+import { levelOf } from "../../points/shared/types.js";
+import type { PointsRepo } from "../../points/api/repo.js";
 import { marksIn, withoutMarks } from "../shared/marks.js";
 import type { Mentions, Resolve } from "./mentions.js";
 import type { CommentRow, CommentsRepo } from "./repo.js";
@@ -60,13 +63,15 @@ export interface CommentsDeps {
   /** Each section's own word on what is there, and who may see it. */
   subjects: Record<CommentKind, FindSubject>;
   mentions: Mentions;
+  /** Each author's level is told by it, and upvotes are taken. Left out, neither is. */
+  points?: Pick<PointsRepo, "totals">;
   limiter?: Limiter;
 }
 
 const SECOND = 1000;
 const HOUR = 3600 * SECOND;
 
-/** The community's token buckets under their names; comments use two of them. */
+/** The community's token buckets under their names; comments use three of them. */
 export const COMMENT_RATES: Rates = {
   message: [
     { max: 1, perMs: 3 * SECOND },
@@ -74,7 +79,7 @@ export const COMMENT_RATES: Rates = {
   ],
   report: [{ max: 10, perMs: 24 * HOUR }],
   thread: [],
-  reaction: [],
+  reaction: [{ max: 60, perMs: HOUR }],
 };
 
 const commentInputSchema = z.object({
@@ -110,6 +115,7 @@ export function createCommentsRouter({
   people,
   subjects,
   mentions,
+  points,
   limiter = createLimiter(undefined, COMMENT_RATES),
 }: CommentsDeps) {
   const r = new Hono<Env>();
@@ -123,18 +129,24 @@ export function createCommentsRouter({
     row: CommentRow,
     { userId, staff }: Reader,
     resolve: Resolve,
+    totals?: Map<string, number>,
   ): Promise<Comment> => ({
     id: row.id,
     author: {
       displayName: row.authorName,
       avatarUrl: row.authorAvatarUrl,
       staff: row.authorStaff,
+      ...(totals && { level: levelOf(totals.get(row.authorId) ?? 0) }),
     },
     ...(await mentions.read(row.body, resolve)),
     createdAt: row.createdAt.toISOString(),
     mine: row.authorId === userId,
+    ...(totals && { upvotes: row.upvotes, upvoted: row.upvoted }),
     ...(staff ? { reports: row.reports } : {}),
   });
+
+  const totalsOf = async (rows: CommentRow[]) =>
+    points?.totals(rows.map(({ authorId }) => authorId));
 
   const readerOf = async (c: Context<Env>): Promise<Reader> => ({
     userId: c.var.userId,
@@ -173,12 +185,14 @@ export function createCommentsRouter({
     const resolve = mentions.resolver(reader);
     const [rows, count] = await Promise.all([
       // One more than is shown, which is how it knows there are more.
-      repo.list(on, { before, limit: COMMENTS_PAGE + 1 }),
+      repo.list(on, { before, limit: COMMENTS_PAGE + 1 }, reader.userId),
       repo.count(on),
     ]);
+    const shown = rows.slice(0, COMMENTS_PAGE);
+    const totals = await totalsOf(shown);
     const page: CommentsPage = {
       comments: await Promise.all(
-        rows.slice(0, COMMENTS_PAGE).map((row) => view(row, reader, resolve)),
+        shown.map((row) => view(row, reader, resolve, totals)),
       ),
       count,
       more: rows.length > COMMENTS_PAGE,
@@ -227,7 +241,10 @@ export function createCommentsRouter({
       body: kept,
     });
     const staff = user.role === "staff";
-    return c.json(await view(row, { userId, staff }, resolve), 201);
+    return c.json(
+      await view(row, { userId, staff }, resolve, await totalsOf([row])),
+      201,
+    );
   });
 
   r.delete("/:id", requireAuth, async (c) => {
@@ -238,6 +255,22 @@ export function createCommentsRouter({
     await repo.remove(row.id, userId);
     return c.body(null, 204);
   });
+
+  for (const on of [true, false])
+    r.on(on ? "PUT" : "DELETE", "/:id/upvote", requireAuth, async (c) => {
+      const userId = c.var.userId!;
+      const row = await commentOf(c);
+      if (!points) return fail(404, "off", "Points are switched off here.");
+      // Seen only by who can see what it is on.
+      if (!(await subjects[row.on.kind](row.on.id, await readerOf(c))))
+        fail(404, "not_found", "That comment has been deleted.");
+      if (row.authorId === userId)
+        fail(400, "invalid", "You can’t upvote your own comment.");
+      limiter.take(userId, "reaction");
+      await ensureUser(people, userId);
+      await repo.upvote(row.id, userId, on);
+      return c.body(null, 204);
+    });
 
   r.post("/:id/report", requireAuth, async (c) => {
     const userId = c.var.userId!;

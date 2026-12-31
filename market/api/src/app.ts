@@ -55,6 +55,10 @@ import {
   type EventsDeps,
 } from "../../../events/api/router.js";
 import {
+  createPointsRouter,
+  type PointsDeps,
+} from "../../../points/api/router.js";
+import {
   createVideosRouter,
   type VideosDeps,
 } from "../../../videos/api/router.js";
@@ -162,6 +166,8 @@ export interface AppDeps {
   events?: Omit<EventsDeps, "people" | "storage">;
   /** Riders’ sessions. Left out, /api/sessions is not mounted. */
   sessions?: Omit<SessionsDeps, "people">;
+  /** What riders earn for helping. Left out, /api/points is not mounted. */
+  points?: Omit<PointsDeps, "people">;
   /** Videos of a spot, sent to the site's team. Left out, /api/videos is not mounted. */
   videos?: Omit<VideosDeps, "people">;
   /** The site's own emails. Left out, /api/hooks/clerk is not mounted. */
@@ -196,6 +202,7 @@ export function createApp(deps: AppDeps) {
     lostFound: true,
     events: true,
     sessions: true,
+    points: true,
     ...deps.features,
   };
 
@@ -226,6 +233,8 @@ export function createApp(deps: AppDeps) {
   if (!features.sessions)
     app.use("/api/sessions/*", off("Riders’ activities are", null));
 
+  if (!features.points) app.use("/api/points/*", off("Points are", null));
+
   for (const path of [
     "/api/market/*",
     "/api/comments/*",
@@ -233,6 +242,7 @@ export function createApp(deps: AppDeps) {
     "/api/events/*",
     "/api/sessions/*",
     "/api/videos/*",
+    "/api/points/*",
     "/api/community/*",
     "/api/me",
     "/api/me/*",
@@ -841,6 +851,7 @@ export function createApp(deps: AppDeps) {
           listings: features.market ? repo : undefined,
           now,
         }),
+        points: features.points ? deps.points?.repo : undefined,
         ...deps.comments,
       }),
     );
@@ -862,6 +873,8 @@ export function createApp(deps: AppDeps) {
     );
   if (deps.videos)
     app.route("/api/videos", createVideosRouter({ people, ...deps.videos }));
+  if (deps.points)
+    app.route("/api/points", createPointsRouter({ people, ...deps.points }));
   if (deps.alerts) app.route("/api/alerts", createAlertsRouter(deps.alerts));
   app.route("/api", createRiderRouter(people, riders));
   app.route(
@@ -874,6 +887,10 @@ export function createApp(deps: AppDeps) {
         (id) => deps.community.forgetMember(id),
         async (id) => {
           await deps.comments?.repo.forgetMember(id);
+          return [];
+        },
+        async (id) => {
+          await deps.points?.repo.forget(id);
           return [];
         },
         async (id) => (await deps.lostFound?.repo.forget(id)) ?? [],

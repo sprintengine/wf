@@ -15,6 +15,7 @@ import { FEATURES } from "../shared/web/features";
 import PagesOverMap from "./PagesOverMap";
 import {
   isAccountPath,
+  isPointsPath,
   isAiPath,
   isCommunityPath,
   isEventPath,
@@ -144,6 +145,11 @@ const isLostFound =
 const AccountPage = React.lazy(() => import("../spot/web/account/AccountPage"));
 const isAccount = isAccountPath(window.location.pathname);
 
+// What a rider has earned for helping, and how points work, at /contributions
+// and /points. Switched off, both were sent on to `/` above.
+const PointsApp = React.lazy(() => import("../spot/web/points/PointsApp"));
+const isPoints = FEATURES.points && isPointsPath(window.location.pathname);
+
 // An address nothing answers: the site's missing page, in the usual top bar.
 // It stands in the spot bundle, which holds that bar without the map.
 const MissingPage = React.lazy(() => import("../spot/web/MissingPage"));
@@ -205,6 +211,7 @@ else if (
   isEvent ||
   isSession ||
   isAccount ||
+  isPoints ||
   isMissing
 )
   root.render(
@@ -232,6 +239,8 @@ else if (
           <EventPage />
         ) : isAccount ? (
           <AccountPage />
+        ) : isPoints ? (
+          <PointsApp />
         ) : isSession ? (
           <SharedSessionPage />
         ) : (

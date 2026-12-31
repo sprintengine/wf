@@ -180,7 +180,6 @@ import {
 import { WAVE_SOURCE_PREFERENCE } from "../force5/src/waves";
 import { runLabel } from "../force5/src/revalidate";
 import {
-  choiceName,
   chosenModel,
   leadText,
   modelName,
@@ -3755,7 +3754,7 @@ export default function App() {
           model={prefs.chartModel}
           onModel={(id) => pickChartModel(id)}
           starsModel={chosenModel(rider.starsFrom)}
-          starsChoice={choiceName(chosenModel(rider.starsFrom))}
+          starsChoice={modelName(chosenModel(rider.starsFrom))}
           waveModel={prefs.chartWaveModel}
           onWaveModel={chooseChartWaveModel}
           switches={layerSwitches({

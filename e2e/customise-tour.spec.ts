@@ -64,7 +64,7 @@ test("Settings holds the rider's settings on one page and saves them, and the li
   ).toHaveText([
     "About you80 kg, dark",
     "UnitsKnots, feet",
-    "ForecastForce 5",
+    "ForecastHARMONIE",
     "Wind strength11 to 35 kn",
     "Wind directionNo offshore",
     "Riding upwindNot yet",

@@ -197,7 +197,7 @@ test("Layers is a sheet of the map's colours, the chart's models and its layers,
   await expect(layerChoice(page, "Wind model")).toHaveValue("ecmwf");
   const modelRow = sheet.locator('[data-layers-row="model"]');
   // The stars' model is said only where it is not the chart's.
-  await expect(modelRow).toContainText("Your stars use Force 5");
+  await expect(modelRow).toContainText("Your stars use HARMONIE");
   await layerChoice(page, "Wind model").selectOption("harmonie");
   await expect(modelRow.locator("[data-choice-value]")).toHaveText("HARMONIE");
   await expect(modelRow).not.toContainText("Your stars");

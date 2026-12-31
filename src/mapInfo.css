@@ -374,12 +374,8 @@
 .mi-models td:first-child {
   width: 22px;
 }
-.mi-models .mi-swatch {
-  display: inline-block;
-  width: 14px;
-  height: 14px;
-  border-radius: 3px;
-  vertical-align: middle;
+.mi-models .g-set {
+  display: block;
 }
 .mi-models b {
   font-weight: 600;

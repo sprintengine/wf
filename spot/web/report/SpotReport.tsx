@@ -28,7 +28,7 @@ import { faintRose, loupeRose, roseScale } from "../../../force5/src/focus";
 import {
   BLEND_MODEL,
   STARS_MODELS,
-  choiceName,
+  defaultModelNote,
   DEFAULT_MODEL,
   DEFAULT_STARS_FROM,
   chosenModel,
@@ -42,6 +42,7 @@ import {
   FINDER_HREF,
   cameFromFinder,
   spotHref,
+  STARS_HREF,
 } from "../../../force5/src/siteNav";
 import { LEVEL_LABEL } from "../../../force5/src/warnings";
 import type { Rider } from "../../../force5/src/stars";
@@ -83,6 +84,8 @@ import {
   Chip,
   Dialog,
   Disclosure,
+  Force5,
+  Link,
   NoticeMark,
   Pressable,
   Segmented,
@@ -433,7 +436,7 @@ const ROW_GLYPH: Record<SpotRowKey, Reading> = {
 };
 /** The models a rider reads, by name: the blend first, then each model. */
 const MODEL_NAMES = Object.fromEntries(
-  [BLEND_MODEL, ...STARS_MODELS].map((id) => [id, choiceName(id)]),
+  [BLEND_MODEL, ...STARS_MODELS].map((id) => [id, modelName(id)]),
 ) as Record<string, string>;
 
 /** A pip's height and the gap over it, in the graph's stars bands. */
@@ -920,7 +923,8 @@ export function SpotReport({
       }))}
     />
   ) : null;
-  // A phone has no tabs in view, so its Wind heading says whose wind it is.
+  // A phone has no tabs in view, so its Wind heading says whose wind it is. A
+  // desktop's says which forecast comes after the one it starts with.
   const modelNote =
     !wide && onRider ? (
       <>
@@ -929,6 +933,8 @@ export function SpotReport({
         </span>{" "}
         model
       </>
+    ) : wide && onRider ? (
+      defaultModelNote(model)
     ) : null;
   // On a desktop, over each graph: the Wind graph's model tabs and its rows,
   // and the Waves graph's rows. On a phone, one button in the Wind heading
@@ -1277,13 +1283,17 @@ export function SpotReport({
                 <div className={s.sheetPart()} data-rows-sheet>
                   {onRider && (
                     <SettingRows>
-                      <SettingRow name="Model" data-sheet-row="model">
+                      <SettingRow
+                        name="Model"
+                        note={defaultModelNote(model)}
+                        data-sheet-row="model"
+                      >
                         <SettingChoice
                           name="Model"
                           value={model}
                           names={MODEL_NAMES}
                           faces={{
-                            [DEFAULT_MODEL]: <ModelName id={DEFAULT_MODEL} />,
+                            [model]: <ModelName id={model} />,
                           }}
                           onChange={(id) => onRider(withRiderModel(rider, id))}
                         />
@@ -1762,6 +1772,30 @@ function WeekHead({
       </div>
       <div className={s.weekAside()}>{children}</div>
     </div>
+  );
+}
+
+/**
+ * Whose the wave faces are, by the faces: no forecast gives them, so they are
+ * worked out here from the forecasts' waves (force5/src/waveFace.ts).
+ */
+function FaceCredit({
+  from,
+  className,
+}: {
+  /** The wave forecasts they are worked out from, where there is room. */
+  from?: string;
+  className?: string;
+}) {
+  const s = styles();
+  return (
+    <span className={s.weekSub({ className })} data-face-credit>
+      Wave faces by{" "}
+      <Link href={`${STARS_HREF}#force-5`}>
+        <Force5 />
+      </Link>
+      {from && `, from ${from}`}
+    </span>
   );
 }
 
@@ -2920,7 +2954,7 @@ function Graph({
     );
   };
   // What each model says at the hour read out, a cell for each choice on the
-  // tabs: Force 5's is its own past HARMONIE's run too, as its headline is.
+  // tabs: HARMONIE's is ECMWF's past its own run, as its headline is.
   const windCells = ((): ModelCell[] => {
     // A point on the open water reads one model an hour.
     if (!rated || models.length === 0) return [];
@@ -2934,7 +2968,7 @@ function Graph({
       const gust = own ? speed.gust(own.kn, own.gust) : null;
       return {
         id,
-        name: <ModelName id={id} />,
+        name: modelName(id),
         ...(id === BLEND_MODEL
           ? { stroke: "stroke-ink" }
           : { hue: modelHue(id).wind, dashed: DASHED.has(id) }),
@@ -3463,14 +3497,15 @@ function Graph({
       </section>
       {waves && waveStack && (
         <section aria-labelledby="week-waves" data-week-section="waves">
-          <WeekHead id="week-waves" title="Waves" className="mt-6">
-            {/* The wave models read, named on a desktop. A phone's count of
-                them said nothing a rider acts on; the key names them with
-                their row on. */}
-            {waveModels && wide && (
-              <span className={s.weekSub()}>{waveModels}</span>
-            )}
-          </WeekHead>
+          {/* The wave models read, named on a desktop. A phone's count of
+              them said nothing a rider acts on; the key names them with
+              their row on. */}
+          <WeekHead
+            id="week-waves"
+            title="Waves"
+            note={<FaceCredit from={wide ? waveModels : undefined} />}
+            className="mt-6"
+          />
           {waveTabs}
           <div className={s.gbox()} ref={waveBox}>
             {head("waves")}
@@ -5249,6 +5284,7 @@ function HourTable({
   const speed = useSpeed();
   const heights = useHeights();
   const s = styles();
+  const hasFaces = days.some(({ day }) => day.rows.some((r) => r.hour.waves));
   // A day pressed from far down the table is brought under the pinned strip:
   // it is the table's first now, and would be out of sight above.
   const table = useRef<HTMLTableElement>(null);
@@ -5266,7 +5302,10 @@ function HourTable({
         {aside}
         {switcher}
       </WeekHead>
-      {modelTabs && <div className={s.tabsRow()}>{modelTabs}</div>}
+      <div className={s.tabsRow()}>
+        {modelTabs}
+        {hasFaces && <FaceCredit className="wide:ml-auto" />}
+      </div>
       <div className={s.scroller()}>
         <div className={s.scrolled()}>
           <table ref={table} className={s.table()} data-hour-table>

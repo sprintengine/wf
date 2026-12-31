@@ -43,13 +43,13 @@ gives the blend beside every hour's headline (`blend_kn`), which is what the
 spot page's Models row draws; for a rider on the blend, the Wind row's bars
 are its wind, each model's own a dot on them.
 
-**30 December 2026: the starting forecast is called Force 5.** The default
-choice, HARMONIE and then ECMWF, is **Force 5** wherever a rider picks or reads
-their choice (`choiceName`, `FORCE5` in `force5/src/lead.ts`). It is a name and
-no change of rule: the hours, the stars and the published file are as they
-were. A single model's line, hour or run keeps its own name (`modelName`), and
-Blend is still a separate choice. The waves' default, the most detailed model
-for each day, has the same name in Settings.
+**31 December 2026: Force 5 is our engine, not a forecast.** For a day the
+default choice, HARMONIE and then ECMWF, was called Force 5 in the pickers. The
+owner found it misleading: Force 5 is not wind or wave data. The pickers name
+HARMONIE again, with "HARMONIE for the first 2½ days, then ECMWF." beside it
+(`defaultModelNote` in `force5/src/lead.ts`), and the waves' default is named
+for the finest wave model, which leads it. Force 5 is what works out the wave
+faces and the stars from those forecasts. No number moved.
 
 **30 December 2026: the Spot finder's map draws ECMWF, whatever the rider's
 model.** The finer models are a box round Ireland, and the owner wants the wind

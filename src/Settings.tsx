@@ -32,21 +32,19 @@ import {
 } from "react";
 import { ArrowLeft, ChevronRight, Moon, Sun } from "lucide-react";
 import { modelEntry, waveModels } from "../force5/src/catalog";
-import { WAVE_BLEND, waveLeadOrder } from "../force5/src/waves";
+import {
+  WAVE_BLEND,
+  WAVE_SOURCE_PREFERENCE,
+  waveLeadOrder,
+} from "../force5/src/waves";
 import {
   BLEND_MODEL,
-  DEFAULT_MODEL,
   FALLBACK_MODEL,
-  FORCE5,
   STARS_CHOICES,
-  choiceName,
+  defaultModelNote,
   modelName,
 } from "../force5/src/lead";
-import {
-  MODEL_CATALOG,
-  modelHue,
-  type ModelAvailability,
-} from "../force5/src/manifests";
+import { MODEL_CATALOG, type ModelAvailability } from "../force5/src/manifests";
 import type { NightHours, Prefs } from "../force5/src/prefs";
 import { DOWNWIND_MAX, UPWIND_MAX } from "../force5/src/rideWedge";
 import {
@@ -74,7 +72,7 @@ import { BeaufortGlyph } from "../ui/BeaufortGlyph";
 import { Button } from "../ui/Button";
 import { Checkbox } from "../ui/Checkbox";
 import { Dialog } from "../ui/Dialog";
-import { Force5 } from "../ui/Force5";
+import { ModelGlyph, ModelName } from "../shared/web/ModelName";
 import { NumberField } from "../ui/NumberField";
 import { Pressable } from "../ui/Pressable";
 import { Segmented } from "../ui/Segmented";
@@ -346,7 +344,7 @@ function partValues(
   return {
     about: `${draft.weightKg ?? ESTIMATE_WEIGHT_KG} kg, ${theme === "system" ? "auto" : theme}`,
     units: `${UNIT_NAMES[draft.units]}, ${WAVE_UNIT_NAMES[draft.waveUnits].toLowerCase()}`,
-    forecast: choiceName(draft.model),
+    forecast: modelName(draft.model),
     wind: unit.force
       ? `${said(min, unit)} to ${shown(max, unit)}`
       : `${shown(min, unit)} to ${said(max, unit)}`,
@@ -655,8 +653,11 @@ function UnitsPart({ draft, setDraft, unit }: PartProps & { unit: UnitScale }) {
 
 /* ---- the forecast ---- */
 
-/** The wave model choice's default: the finest model at each hour. */
-const FINEST_WAVES = "finest";
+/**
+ * The wave model a rider starts on: the finest, and past its run the next
+ * finest. It is kept as no choice (`null`), which reads the same.
+ */
+const FIRST_WAVES = WAVE_SOURCE_PREFERENCE[0];
 /** The wave models a rider can pick, in the handover order, finest first. */
 const waveChoices = () =>
   waveLeadOrder(null).flatMap((id) => {
@@ -675,13 +676,13 @@ function ForecastPart({
   models: windModels,
 }: PartProps & { models: readonly ModelAvailability[] }) {
   const models = Object.fromEntries(
-    STARS_CHOICES.map((id) => [id, choiceName(id)]),
+    STARS_CHOICES.map((id) => [id, modelName(id)]),
   ) as Record<string, string>;
   const waves = {
-    [FINEST_WAVES]: FORCE5,
-    [WAVE_BLEND]: "Blend",
     ...Object.fromEntries(waveChoices().map((entry) => [entry.id, entry.name])),
+    [WAVE_BLEND]: "Blend",
   } as Record<string, string>;
+  const waveModel = draft.waveModel ?? FIRST_WAVES;
   return (
     <>
       <SettingRows>
@@ -701,11 +702,10 @@ function ForecastPart({
           note={
             draft.model === BLEND_MODEL
               ? "An average of all the forecast models."
-              : draft.model === DEFAULT_MODEL
-                ? `${modelName(DEFAULT_MODEL)} for the first 2½ days, then ${modelName(FALLBACK_MODEL)}.`
-                : draft.model === FALLBACK_MODEL
+              : (defaultModelNote(draft.model) ??
+                (draft.model === FALLBACK_MODEL
                   ? `${modelEntry(draft.model)?.detail}.`
-                  : `${modelEntry(draft.model)?.detail}, then ${modelName(FALLBACK_MODEL)} for later days.`
+                  : `${modelEntry(draft.model)?.detail}, then ${modelName(FALLBACK_MODEL)} for later days.`))
           }
           noteProps={{ "data-model-detail": true }}
           data-setting="model"
@@ -714,7 +714,7 @@ function ForecastPart({
             name="Model"
             value={draft.model}
             names={models}
-            faces={{ [DEFAULT_MODEL]: <Force5 /> }}
+            faces={{ [draft.model]: <ModelName id={draft.model} /> }}
             onChange={(model) => setDraft({ ...draft, model })}
           />
         </SettingRow>
@@ -725,22 +725,26 @@ function ForecastPart({
           note={
             draft.waveModel === WAVE_BLEND
               ? "The middle value of all the wave forecasts."
-              : draft.waveModel
-                ? `${modelEntry(draft.waveModel)?.detail}, then another model for later days.`
-                : "We pick the most detailed wave forecast for each day."
+              : waveModel !== FIRST_WAVES
+                ? `${modelEntry(waveModel)?.detail}, then another model for later days.`
+                : "Met Office for the first 2½ days, then SWAN, IBI and ECMWF."
           }
           noteProps={{ "data-wave-model-detail": true }}
           data-setting="wave-model"
         >
           <SettingChoice
             name="Wave model"
-            value={draft.waveModel ?? FINEST_WAVES}
+            value={waveModel}
             names={waves}
-            faces={{ [FINEST_WAVES]: <Force5 /> }}
+            faces={{
+              [waveModel]: (
+                <ModelName id={waveModel}>{waves[waveModel]}</ModelName>
+              ),
+            }}
             onChange={(id) =>
               setDraft({
                 ...draft,
-                waveModel: id === FINEST_WAVES ? null : id,
+                waveModel: id === FIRST_WAVES ? null : id,
               })
             }
             data-wave-model
@@ -1577,11 +1581,7 @@ function BlendPart({
               setDraft(withBlendModel(draft, model.id, event.target.checked))
             }
           >
-            <i
-              className="st-swatch"
-              aria-hidden="true"
-              style={{ background: modelHue(model.id).wind }}
-            />
+            <ModelGlyph id={model.id} className="st-mark" />
             {model.entry.name}
             <small>{model.available ? model.entry.detail : "no data"}</small>
           </Checkbox>
@@ -1590,11 +1590,7 @@ function BlendPart({
       {planned.map((entry) => (
         <li key={entry.id}>
           <Checkbox disabled checked={false} readOnly>
-            <i
-              className="st-swatch"
-              aria-hidden="true"
-              style={{ background: modelHue(entry.id).wind }}
-            />
+            <ModelGlyph id={entry.id} className="st-mark" />
             {entry.name}
             <small>coming</small>
           </Checkbox>

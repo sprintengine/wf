@@ -6,8 +6,8 @@ import {
   leadModels,
   FALLBACK_MODEL,
   STARS_MODELS,
-  choiceName,
   chosenModel,
+  defaultModelNote,
   handovers,
   isDefaultChoice,
   leadFor,
@@ -62,12 +62,14 @@ describe("the one model the stars come from", () => {
   });
 });
 
-describe("Force 5", () => {
-  it("is what the default is called where a rider picks it, and no model's name", () => {
-    expect(choiceName(chosenModel(undefined))).toBe("Force 5");
-    expect(modelName("harmonie")).toBe("HARMONIE");
-    expect(choiceName("gfs")).toBe("GFS");
-    expect(choiceName(BLEND_MODEL)).toBe("Blend");
+describe("the starting forecast in a picker", () => {
+  it("is named for the model it is, with a line for what comes after", () => {
+    expect(modelName(chosenModel(undefined))).toBe("HARMONIE");
+    expect(defaultModelNote("harmonie")).toBe(
+      "HARMONIE for the first 2½ days, then ECMWF.",
+    );
+    expect(defaultModelNote("gfs")).toBeNull();
+    expect(defaultModelNote(BLEND_MODEL)).toBeNull();
   });
 });
 

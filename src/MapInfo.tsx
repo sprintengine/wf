@@ -11,18 +11,13 @@ import {
 import { Button } from "../ui/Button";
 import { ReadingGlyph } from "../shared/web/readingGlyphs";
 import { Dialog } from "../ui/Dialog";
+import { ModelGlyph } from "../shared/web/ModelName";
 import { Force5 } from "../ui/Force5";
 import { StarGlyphs } from "../ui/StarGlyphs";
 import { Wordmark } from "../ui/Wordmark";
 import { MODEL_CATALOG, modelHue } from "../force5/src/catalog";
 import { DEPTHS } from "../force5/src/chartStyle";
-import {
-  BLEND_MODEL,
-  DEFAULT_MODEL,
-  choiceName,
-  leadOrder,
-  type StarsFrom,
-} from "../force5/src/lead";
+import { BLEND_MODEL, leadOrder, type StarsFrom } from "../force5/src/lead";
 import {
   SATELLITE_TIDES_NOTE,
   satelliteTidesLine,
@@ -640,7 +635,7 @@ function StarsPart({
   spotId: string | null;
 }) {
   const band = windBand(rider);
-  const [model, then] = leadOrder(starsFrom).map(modelName);
+  const [, then] = leadOrder(starsFrom).map(modelName);
   return (
     <>
       <p className="mi-lede">
@@ -709,12 +704,9 @@ function StarsPart({
         ) : (
           <Key
             mark={<StarGlyph size={22} />}
-            name={`Your forecast: ${choiceName(starsFrom.model)}`}
+            name={`Your forecast: ${modelName(starsFrom.model)}`}
           >
             Your stars and the wind at each spot use this forecast.
-            {starsFrom.model === DEFAULT_MODEL
-              ? ` Force 5 is our own forecast. It starts with ${model}.`
-              : ""}
             {then
               ? ` When it runs out, we use ${then} for the days after that.`
               : ""}{" "}
@@ -852,14 +844,6 @@ function BlendPart({
       </p>
       <BlendFigure />
       <h4>
-        <Force5 />, our wind and wave model
-      </h4>
-      <p>
-        Force 5 is the forecast we start you on. For the wind, it uses HARMONIE
-        for the first two and a half days and ECMWF after that. For the waves,
-        it uses the most detailed forecast there is for each day.
-      </p>
-      <h4>
         The models <small>your stars use the underlined one</small>
       </h4>
       <table className="mi-models">
@@ -867,10 +851,7 @@ function BlendPart({
           {rows.map((entry) => (
             <tr key={entry.id} className={entry.id === lead ? "is-lead" : ""}>
               <td>
-                <span
-                  className="mi-swatch"
-                  style={{ background: modelHue(entry.id).wind }}
-                />
+                <ModelGlyph id={entry.id} size={16} />
               </td>
               <td>
                 <b>{entry.name}</b>
@@ -890,6 +871,16 @@ function BlendPart({
       <p className="mi-sm">
         You can choose which model your stars use in Settings. If it only covers
         the first few days, we use ECMWF for the days after that.
+      </p>
+      <h4>
+        <span>
+          <Force5 />, our own engine
+        </span>
+      </h4>
+      <p>
+        Force 5 is not another forecast. It takes the forecasts above, and the
+        wave forecasts, and works out what they mean at each spot: how high the
+        waves are when they break, and how good each hour is, in stars.
       </p>
     </>
   );
@@ -991,8 +982,9 @@ function AboutPart() {
         </p>
       </div>
       <p>
-        The forecast is Force 5, our wind and wave model. We build it from the
-        forecasts of the weather services. We also work out how deep the water
+        The wind and the waves are from the forecasts of the weather services.
+        Force 5, our own engine, works out from them how high the waves break
+        and how good each hour is, in stars. We also work out how deep the water
         is, from the tide and our own map of the seabed.
       </p>
       <p>

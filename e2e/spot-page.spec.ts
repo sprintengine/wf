@@ -1433,13 +1433,13 @@ test.describe("on the graph", () => {
     const models = tabs.getByRole("group", { name: "Model" });
     await expect(models.getByRole("button")).toHaveText([
       "Blend",
-      "Force 5",
+      "HARMONIE",
       "ICON-EU",
       "ECMWF",
       "GFS",
     ]);
     await expect(
-      models.getByRole("button", { name: "Force 5" }),
+      models.getByRole("button", { name: "HARMONIE" }),
     ).toHaveAttribute("aria-pressed", "true");
     // The tabs name the models: the heading no longer lists them.
     await expect(wind).not.toContainText("HARMONIE, ICON-EU");
@@ -1736,7 +1736,7 @@ test.describe("on the graph", () => {
     });
     await page.waitForTimeout(300);
     const gliding = barsOver(page, 1500);
-    await models.getByRole("button", { name: "Force 5" }).click();
+    await models.getByRole("button", { name: "HARMONIE" }).click();
     const back = eased(await gliding, inView);
     expect(back.widths[1]).toBeLessThan(back.widths[0]);
     expect(back.moved).toBeGreaterThan(40);
@@ -1759,7 +1759,7 @@ test.describe("on the graph", () => {
     });
     await page.waitForTimeout(300);
     const jumping = barsOver(page, 1000);
-    await models.getByRole("button", { name: "Force 5" }).click();
+    await models.getByRole("button", { name: "HARMONIE" }).click();
     const jumped = eased(await jumping, inView);
     expect(jumped.moved).toBeGreaterThan(40);
     expect(jumped.step).toBeGreaterThanOrEqual(jumped.moved - 1);

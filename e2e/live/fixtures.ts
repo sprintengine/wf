@@ -5,7 +5,12 @@
  * the bucket has to hold the pictures and videos the database names and no
  * others.
  */
-import { test as base, expect, type Page } from "@playwright/test";
+import {
+  test as base,
+  expect,
+  type Page,
+  type Request,
+} from "@playwright/test";
 import type { DatabaseSync } from "node:sqlite";
 import { photo } from "../market/photos";
 import { tokenFor } from "./outside";
@@ -231,7 +236,9 @@ export const test = base.extend<
       });
       // Something they did that was refused, or never arrived: the page may say
       // so where a test is not looking.
+      const answered = new Set<Request>();
       page.on("response", (r) => {
+        answered.add(r.request());
         const { origin, pathname } = new URL(r.url());
         const method = r.request().method();
         if (r.status() >= 400 && r.status() < 500 && method !== "GET")
@@ -240,7 +247,8 @@ export const test = base.extend<
       });
       page.on("requestfailed", (r) => {
         const { origin, pathname } = new URL(r.url());
-        if (origin === API && r.method() !== "GET")
+        // Chromium calls an answer whose body the page leaves unread aborted.
+        if (origin === API && r.method() !== "GET" && !answered.has(r))
           troubles.push(
             `${who}: ${r.method()} ${pathname}, ${r.failure()?.errorText}`,
           );

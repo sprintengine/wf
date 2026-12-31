@@ -114,6 +114,11 @@ test("MapLibre and React are cached apart from the map's own code", async ({
   page,
 }) => {
   const responses = record(page);
+  // What the page loads once it is idle, Gust's code above all, comes after
+  // the chart. Left to run, it counted or not by how fast the machine was.
+  await page.addInitScript(() => {
+    window.requestIdleCallback = () => 0;
+  });
   await page.goto("/?map");
   await mapReady(page);
   const scripts = responses.filter((r) => r.type === "script");

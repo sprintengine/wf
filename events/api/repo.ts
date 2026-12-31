@@ -3,6 +3,7 @@
  * database, `repo-memory.ts` on plain maps for tests. What is
  * taken down is deleted, not kept.
  */
+import type { MemberRow } from "../../site/api/repo.js";
 import type { EventInput } from "../shared/types.js";
 
 export interface NewEvent extends EventInput {
@@ -28,6 +29,8 @@ export interface EventsRepo {
   /** Those on the days from `from` to `to`, both of them included, soonest first. */
   list(query: { from: string; to: string; limit: number }): Promise<EventRow[]>;
   get(id: string): Promise<EventRow | null>;
+  /** The members with an event of their own, whoever's is latest first. */
+  authors(limit: number): Promise<MemberRow[]>;
   /** The author must already have a row in `users`. */
   add(event: NewEvent): Promise<EventRow>;
   /** Deletes it, who was going, its photos and its flags, and says which pictures went. */

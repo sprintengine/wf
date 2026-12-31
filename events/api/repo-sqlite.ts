@@ -1,5 +1,6 @@
 /** Events in SQLite (./schema.ts). */
 import type { Db, Fragment, Tx } from "../../market/api/src/db.js";
+import type { MemberRow } from "../../site/api/repo.js";
 import type { EventKind } from "../shared/types.js";
 import type { EventRow, EventsRepo, PhotoRow } from "./repo.js";
 
@@ -88,6 +89,15 @@ export function sqliteEventsRepo(sql: Db): EventsRepo {
       return rows.map(event);
     },
     get,
+    async authors(limit) {
+      return sql<MemberRow[]>`
+        select u.id as "userId", u.handle, u.display_name as name
+        from events e join users u on u.id = e.author_id
+        where u.deleted_at is null
+        group by u.id
+        order by max(e.day) desc, u.handle
+        limit ${limit}`;
+    },
     async add(e) {
       await sql`
         insert into events

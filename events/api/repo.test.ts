@@ -17,6 +17,7 @@ type Store = { repo: EventsRepo; users: UsersRepo };
 function contract(name: string, fresh: () => Promise<Store>) {
   describe(name, () => {
     let repo: EventsRepo;
+    let users: UsersRepo;
     const add = (over: Partial<NewEvent> = {}) =>
       repo.add({
         id: newId(),
@@ -49,6 +50,7 @@ function contract(name: string, fresh: () => Promise<Store>) {
     beforeEach(async () => {
       const store = await fresh();
       repo = store.repo;
+      users = store.users;
       for (const handle of ["aoife", "cian", "niamh"])
         await store.users.insertUser({
           id: `dev_${handle}`,
@@ -56,6 +58,19 @@ function contract(name: string, fresh: () => Promise<Store>) {
           displayName: handle,
           avatarUrl: null,
         });
+    });
+
+    it("knows who has added one, the latest event first", async () => {
+      expect(await repo.authors(9)).toEqual([]);
+      await add();
+      await add({ authorId: "dev_cian", day: "2026-06-14" });
+      await add({ authorId: "dev_cian", day: "2026-06-12" });
+      const handles = async (limit = 9) =>
+        (await repo.authors(limit)).map((r) => r.handle);
+      expect(await handles()).toEqual(["cian", "aoife"]);
+      expect(await handles(1)).toEqual(["cian"]);
+      await users.forgetUser("dev_cian");
+      expect(await handles()).toEqual(["aoife"]);
     });
 
     it("keeps an event as it was made", async () => {

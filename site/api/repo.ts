@@ -15,6 +15,13 @@ export interface NewUser {
   avatarUrl: string | null;
 }
 
+/** A member as others find them. */
+export interface MemberRow {
+  userId: string;
+  handle: string;
+  name: string;
+}
+
 export { FORMER_MEMBER } from "../shared/face.js";
 
 /** Thrown by updateUser when the handle asked for belongs to someone else. */

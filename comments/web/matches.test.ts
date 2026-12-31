@@ -21,7 +21,7 @@ const ids = (query: string, starred: string[] = []) =>
   matchesFor(ITEMS, query, starred).map((i) => i.id);
 
 it("offers their own things, and starred spots, before anything is typed", () => {
-  expect(ids("", ["inch"])).toEqual(["a1", "a2", "a3", "e1", "inch"]);
+  expect(ids("", ["inch"])).toEqual(["a1", "a2", "a3", "e1", "inch", "aoife"]);
 });
 
 it("finds by name first, then by kind and by detail", () => {

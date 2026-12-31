@@ -8,7 +8,6 @@ import {
   type Manifest,
   type Wind,
 } from "../../force5/src/weather";
-import { ridingLocations, spotFromSearch } from "../../src/locations";
 import { Message } from "./components/Message";
 import type { Spot } from "./components/NewThreadDialog";
 import { DEFAULT_RIDER } from "../../force5/src/stars";
@@ -17,7 +16,6 @@ import {
   SpotCardView,
   WIND_STOPS,
   forgetSpotCardManifest,
-  mapSpotHref,
   readSpotSeries,
   readingLine,
   readingNow,
@@ -80,12 +78,12 @@ const run = (hours: (Wind | null)[]): Pick<Manifest, "spotForecasts"> => ({
 
 const ms = (knots: number) => knots / KNOTS;
 
-describe("S1: the name, the county and the way to the map", () => {
-  it("is one link to the map, opened on the spot", () => {
+describe("S1: the name, the county and the way to its page", () => {
+  it("is one link to the spot's page", () => {
     const markup = html(
       createElement(SpotCardView, { spot: dollymount, reading: null }),
     );
-    expect(markup).toMatch(/^<a [^>]*href="\/\?spot=dollymount"/);
+    expect(markup).toMatch(/^<a [^>]*href="\/spot\/dollymount"/);
     expect(markup.match(/<a /g)).toHaveLength(1);
     // The name in Inter, the county in a grey line: no serif, no capitals.
     expect(markup).toMatch(
@@ -95,7 +93,7 @@ describe("S1: the name, the county and the way to the map", () => {
       /<span class="[^"]*text-ink-muted[^"]*">Co. Dublin<\/span>/,
     );
     expect(markup).not.toMatch(/font-display|italic|uppercase/);
-    expect(markup).toContain("Forecast on the wind map");
+    expect(markup).toContain("See its forecast");
   });
 
   it("is a tap target, and says where it goes once the wind has the line", () => {
@@ -108,27 +106,7 @@ describe("S1: the name, the county and the way to the map", () => {
       /aria-label="19 knots now, WSW · gusting 26 kn">19(<!-- -->)? kn<\/span>/,
     );
     expect(markup).toMatch(/>WSW<\/span>/);
-    expect(markup).toMatch(/sr-only[^>]*>\. Forecast on the wind map/);
-  });
-
-  it("writes an id into the link so that it survives the trip", () => {
-    expect(mapSpotHref("fi-fanore-beach")).toBe("/?spot=fi-fanore-beach");
-    expect(mapSpotHref("a b&c")).toBe("/?spot=a%20b%26c");
-  });
-
-  it("the map reads the link back to the same place, for every riding location", () => {
-    const places = ridingLocations(
-      JSON.parse(readFileSync("public/spots.json", "utf8")),
-    );
-    const listed: Spot[] = JSON.parse(
-      readFileSync("public/riding-locations.json", "utf8"),
-    );
-    expect(listed).toHaveLength(149);
-    for (const spot of listed) {
-      const search = new URL(mapSpotHref(spot.id), "https://wingfoil.ie")
-        .search;
-      expect(spotFromSearch(search, places)?.id, spot.id).toBe(spot.id);
-    }
+    expect(markup).toMatch(/sr-only[^>]*>\. See its forecast/);
   });
 });
 
@@ -365,7 +343,7 @@ describe("a thread with a spot shows the card; one without shows nothing", () =>
     });
     const markup = opening(card);
     const words = markup.indexOf("14 to 22 knots");
-    const link = markup.indexOf('href="/?spot=dollymount"');
+    const link = markup.indexOf('href="/spot/dollymount"');
     const reactions = markup.indexOf("Add a reaction");
     expect(words).toBeGreaterThan(-1);
     expect(link).toBeGreaterThan(words);
@@ -377,8 +355,8 @@ describe("a thread with a spot shows the card; one without shows nothing", () =>
       spot: dollymount,
       reading: null,
     });
-    expect(opening(card, 3)).not.toContain("?spot=");
-    expect(opening(undefined)).not.toContain("?spot=");
+    expect(opening(card, 3)).not.toContain("/spot/");
+    expect(opening(undefined)).not.toContain("/spot/");
   });
 
   it("goes with a removed opening post, as its reactions do", () => {
@@ -388,7 +366,7 @@ describe("a thread with a spot shows the card; one without shows nothing", () =>
     });
     const markup = opening(card, 0, "removed");
     expect(markup).toContain("This message was removed.");
-    expect(markup).not.toContain("?spot=");
+    expect(markup).not.toContain("/spot/");
   });
 });
 

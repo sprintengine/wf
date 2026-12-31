@@ -31,9 +31,8 @@ shows Met Éireann's warnings, as the terms below ask of a public display.
 
 Each place is also paired with its nearest station or buoy (`pairStation`: within
 25 km, an inland one counted at twice its distance), whose readings stand beside the
-forecast on the spot page's graph, in its readout at Now, in the scrub bar's readout
-at and before now and on the Spot finder's cards on today, always with the station's
-name and distance. See the ruling of 2026-11-03 in `docs/DESIGN_PRINCIPLES.md`.
+forecast on the spot page's graph, in its readout at Now, and on the
+Spot finder's cards on today, always with the station's name and distance. See the ruling of 2026-11-03 in `docs/DESIGN_PRINCIPLES.md`.
 
 ## What is observed
 

@@ -1,14 +1,12 @@
 import {
+  chartTime,
   expect,
   layersButton,
   openMenu,
-  scrubBar,
+  type Page,
   siteRow,
-  chosenPlace,
-  stripRow,
   SPOTS_KEY,
   test,
-  type Page,
 } from "./fixtures";
 
 /**
@@ -120,7 +118,7 @@ async function openHome(page: Page, ids = ["brandon", "dollymount", "keel"]) {
 test.describe("on a wide screen", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  test("the list is the home page, and the chart beside it shows every spot, the listed ones as pills, fitted to them, with no scrub bar", async ({
+  test("the list is the home page, and the chart beside it shows every spot, the listed ones as pills, fitted to them, with no time at its foot", async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -167,10 +165,9 @@ test.describe("on a wide screen", () => {
       expect(l.y).toBeGreaterThan(box.y);
       expect(l.y + l.height).toBeLessThan(box.y + box.height);
     }
-    // No loupe beside the list, and no scrub bar: beside
+    // No time at the foot: beside
     // the list the time is the cards'.
-    await expect(page.locator(".map-focus > *")).toHaveCount(0);
-    await expect(scrubBar(page)).toHaveCount(0);
+    await expect(chartTime(page)).toHaveCount(0);
     // A pill is a card in view already: pressed, it opens its spot's page.
     await page.locator('.spot-marker[data-spot-id="keel"]').click();
     await expect(page).toHaveURL(/\/spot\/keel/);
@@ -244,7 +241,7 @@ test.describe("on a wide screen", () => {
     ).toBe(zoom);
   });
 
-  test("the menu's Chart opens the same map over the whole screen, every spot and its own buttons; Back, the menu's Spot finder and Escape return to the list", async ({
+  test("the menu's Chart opens the same map over the whole screen, with its own buttons and no spots; Back, the menu's Spot finder and Escape return to the list", async ({
     page,
   }) => {
     // Out to the full chart and back four times.
@@ -255,7 +252,7 @@ test.describe("on a wide screen", () => {
       await toChart(page);
       await expect(page).toHaveURL(/\/\?map$/);
       await expect(onChart(page)).toBeVisible();
-      await expect(lights(page)).toHaveCount(149);
+      await expect(lights(page)).toHaveCount(0);
       await expect(layersButton(page)).toBeVisible();
       // No top bar over it: the whole window, the list under it and out of
       // reach.
@@ -292,54 +289,6 @@ test.describe("on a wide screen", () => {
     await expect(onChart(page)).toBeVisible();
   });
 
-  test("on the full chart a spot chosen is named in the scrub bar, with no week under the chart; the menu's Spot finder takes the reader to the list", async ({
-    page,
-  }) => {
-    await openHome(page);
-    await toChart(page);
-    await expect(lights(page)).toHaveCount(149);
-    await page.locator('.spot-marker[data-spot-id="brandon"]').click();
-    await expect(chosenPlace(page)).toContainText("Brandon Bay", {
-      timeout: 30000,
-    });
-    await expect(page).toHaveURL(/\/\?spot=brandon$/);
-    // The foot is the time and the spot's forecast under its hours: no week
-    // is drawn under the chart.
-    await expect(stripRow(page, "wind")).toBeVisible();
-    await expect(
-      scrubBar(page).locator("[data-curve], [data-lane]"),
-    ).toHaveCount(0);
-    await toFinder(page);
-    await expect(page).toHaveURL(/\/$/);
-    await expect(panel(page)).toBeVisible();
-    await expect(scrubBar(page)).toHaveCount(0);
-  });
-
-  test("the search on the full chart opens from its round button, flies to the spot picked and opens it", async ({
-    page,
-  }) => {
-    await openHome(page);
-    await toChart(page);
-    await expect(lights(page)).toHaveCount(149);
-    await onChart(page).getByRole("button", { name: "Search spots" }).click();
-    const find = onChart(page).getByRole("combobox", { name: "Search spots" });
-    await expect(find).toBeFocused();
-    await find.fill("keel");
-    await expect(
-      page.getByRole("listbox", { name: "Spots" }).getByRole("option").first(),
-    ).toContainText("Keel Beach");
-    await find.press("Enter");
-    await expect(chosenPlace(page)).toContainText("Keel Beach", {
-      timeout: 30000,
-    });
-    await expect(page).toHaveURL(/\/\?spot=keel$/);
-    // Picked, it folds back into its button, emptied.
-    await expect(find).toBeHidden();
-    await expect(onChart(page).locator("[data-spot-search-field]")).toHaveValue(
-      "",
-    );
-  });
-
   test("a card's picture opens its spot's page, not the chart; Back is the list", async ({
     page,
   }) => {
@@ -352,26 +301,7 @@ test.describe("on a wide screen", () => {
     await page.goBack();
     await expect(page).toHaveURL(/\/$/);
     await expect(panel(page)).toBeVisible();
-    await expect(scrubBar(page)).toHaveCount(0);
-  });
-
-  test("a link to a spot opens the full chart on it, named in the scrub bar, and the menu's Spot finder goes on to the list", async ({
-    page,
-  }) => {
-    await star(page, ["brandon"]);
-    await page.goto("/?spot=brandon");
-    await expect(chosenPlace(page)).toContainText("Brandon Bay", {
-      timeout: 30000,
-    });
-    await expect(onChart(page)).toBeVisible();
-    await toFinder(page);
-    await expect(page).toHaveURL(/\/$/);
-    await expect(cards(page)).toHaveCount(1);
-    await expect(scrubBar(page)).toHaveCount(0);
-    // A step on, not back: Back is the chart on the spot again.
-    await page.goBack();
-    await expect(page).toHaveURL(/\/\?spot=brandon$/);
-    await expect(chosenPlace(page)).toContainText("Brandon Bay");
+    await expect(chartTime(page)).toHaveCount(0);
   });
 
   test("the locate button lists the spots round the rider, the heart turned off; the chart beside it shows the rider as a blue dot", async ({
@@ -892,8 +822,8 @@ test.describe("under the width for the chart beside the list", () => {
     await expect(panel(page)).toBeVisible();
     await toChart(page);
     await expect(page).toHaveURL(/\/\?map$/);
-    await expect(lights(page)).toHaveCount(149, { timeout: 30000 });
     await expect(onChart(page)).toBeVisible();
+    await expect(lights(page)).toHaveCount(0);
     // No collapse here: there is no panel to collapse to.
     await expect(
       page.getByRole("button", { name: "Back to the list" }),

@@ -1,6 +1,5 @@
 import type { Page } from "@playwright/test";
 import type { TideEvent } from "../../force5/src/tides";
-import { tideHeight } from "../../src/stripWind";
 import { SAMPLE_CLOCK } from "../columns";
 import { photo } from "../market/photos";
 
@@ -21,6 +20,17 @@ const events = (high: number, low: number, lag: number) =>
     kind: i % 2 ? "low" : "high",
     height: i % 2 ? low : high,
   }));
+
+/** The water at `time`, a cosine from each turn of the tide to the next. */
+function tideHeight(tides: readonly TideEvent[], time: number) {
+  const at = tides.findIndex((tide) => Date.parse(tide.time) > time);
+  if (at < 1) return null;
+  const [from, to] = [tides[at - 1], tides[at]];
+  const a = Date.parse(from.time);
+  const share =
+    (1 - Math.cos((Math.PI * (time - a)) / (Date.parse(to.time) - a))) / 2;
+  return from.height + (to.height - from.height) * share;
+}
 
 const STEP = HOUR / 2;
 /** The water every half hour from the first of the events to the last. */

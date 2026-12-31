@@ -107,8 +107,7 @@ export function localFavourites(
     visit(id, now = Date.now()) {
       const prev = state.visits[id];
       // Stamped after every earlier opening, so the last one chosen is the
-      // latest even when the clock stands still or has been turned back: the
-      // map opens on it next time (src/openingSpot.ts).
+      // latest even when the clock stands still or has been turned back.
       const latest = Math.max(
         0,
         ...Object.values(state.visits).map((v) => v.last),

@@ -89,11 +89,10 @@ the ramp by hand is how the legend and the map drifted apart before.
 
 On the map, **shape carries kind and colour carries the reading.** A spot
 marker says riding spot, operator, club or area by its shape (round, squared,
-dashed); colour on a marker only ever means wind. On the full chart every
-spot is its ring, filled in its stars' colour, its figure the stars and its
-arrow the wind (2026-11-14). On the finder's map a spot with a pill (beside
+dashed); colour on a marker only ever means wind. The full chart has no
+spots (2026-12-31). On the finder's map a spot with a pill (beside
 the list, its card in view; on the phone's map, one of the best five in view)
-is a round-ended pill, filled in its stars' colour as the chart's ring is
+is a round-ended pill, filled in its stars' colour
 (neutral, dark with light words, with no stars or saying the waves), saying
 what the map shows with its unit, its arrow alone red offshore (2026-11-15);
 every other spot is a bead, a small off-white dot (2026-11-08). A
@@ -2675,6 +2674,29 @@ says the day, and both fold away a moment after.
   with it, and from a week on the date too.
 - **What is pressed is still 44px tall.** It reaches past the line, over the map.
 - **With a spot's card open the day comes alone,** the card having the hours.
+
+**2026-12-31 — The full chart is the weather, and nothing else.** The owner: the
+chart "looks crap right now", and it "is for people who want to see long horizon
+forecasts, they want to see the whole map" and "switch between the different
+layers". So:
+
+- **No spots on it.** No rings, no county labels, no search and nothing chosen.
+  Spots are the Spot finder's. An old link to a spot on the chart
+  (`/?spot=keel`) opens the spot's own page, at its hour.
+- **Two buttons, Layers and the menu.** The wordmark, the search, the model's
+  name, the legend and the credits' "i" are gone from over the map. The key, the
+  model and where the data comes from are in Layers.
+- **A day and time picker at the foot,** the Spot finder's own slim line
+  (`src/ChartTime.tsx`, `src/DayScrub.tsx`), over every hour to the forecast's
+  last day. Left and Right step the hour, and with Shift the day.
+- **A tapped point still says its wind,** beside its mark. A second tap lets it
+  go.
+- **The panel is called Layers.** "On the map" said nothing.
+
+This replaces the search and the three buttons of 2026-11-28, the rings of
+2026-11-14, the scrub bar and its strip of hours (2026-11-01, 2026-12-09,
+2026-12-27), the county labels of 2026-12-27, the loupe on the map and the
+model's name over it (2026-12-07).
 
 **2026-12-31 — The hour's card starts with the wind, and ends with the next good
 time.** The owner: "why [...] would it show the next good time before it's

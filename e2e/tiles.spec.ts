@@ -1,9 +1,10 @@
 import {
   chartModelStored,
   expect,
+  openChart,
+  type Page,
   setField,
   test,
-  type Page,
 } from "./fixtures";
 import { readSample } from "./sample";
 import { SAMPLE_CLOCK } from "./columns";
@@ -45,10 +46,7 @@ test("a desktop showing all of Ireland asks for the native tiles and never an ab
 }) => {
   const asked = tilesAsked(page);
   await chartModelStored(page, "harmonie");
-  await page.goto("/?map");
-  await expect(page.locator(".spot-marker")).toHaveCount(149, {
-    timeout: 30000,
-  });
+  await openChart(page);
   await expect
     .poll(() => places(asked, 0).length, { timeout: 20000 })
     .toBeGreaterThan(0);
@@ -73,10 +71,7 @@ test("the first frame the page asks for is the one it opens on", async ({
   const asked = tilesAsked(page);
   await chartModelStored(page, "harmonie");
   await page.clock.install({ time: SAMPLE_CLOCK });
-  await page.goto("/?map");
-  await expect(page.locator(".spot-marker")).toHaveCount(149, {
-    timeout: 30000,
-  });
+  await openChart(page);
   await expect.poll(() => asked.length, { timeout: 20000 }).toBeGreaterThan(0);
   await page.waitForTimeout(1500);
   const hours = [...new Set(asked.map(([, , , hour]) => hour))];
@@ -131,7 +126,7 @@ test.describe("on a phone", () => {
         if (pathname.startsWith("/weather/")) asked.push(pathname);
       });
       await page.goto(route);
-      await expect(page.locator(".spot-marker")).toHaveCount(149, {
+      await expect(page.locator(".map-loading")).toHaveCount(0, {
         timeout: 30000,
       });
       await setField(page, "Wind", true);

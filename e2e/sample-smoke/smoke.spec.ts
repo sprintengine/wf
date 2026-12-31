@@ -1,13 +1,10 @@
 import {
-  test as frozen,
   expect,
-  chosenPlace,
-  stripRow,
-  timeSlider,
-  chooseSpot,
+  openChart,
+  type Page,
   siteRow,
   SPOTS_KEY,
-  type Page,
+  test as frozen,
 } from "../fixtures";
 import { SAMPLE_CLOCK } from "../columns";
 import { OPENFREEMAP } from "../../force5/src/chartStyle";
@@ -163,31 +160,13 @@ test.describe("on a desktop", () => {
     await finderReads(page, 4);
   });
 
-  test("the chart draws, and every riding place has its light", async ({
+  test("the chart draws, with the time at its foot and no spots on it", async ({
     page,
   }) => {
-    await page.goto("/?map");
-    await expect
-      .poll(() => page.locator(".spot-marker").count(), { timeout: 30000 })
-      .toBeGreaterThan(100);
+    await openChart(page);
+    await expect(page.locator(".spot-marker")).toHaveCount(0);
     await expect(page.locator(".map-error")).toHaveCount(0);
     await painted(page);
-  });
-
-  test("a spot chosen on the chart is named in the scrub bar, with its wind under the hours", async ({
-    page,
-  }) => {
-    await page.goto("/?map");
-    await expect(chosenPlace(page)).toHaveCount(0);
-    await chooseSpot(page, "brandon");
-    await expect(chosenPlace(page)).toContainText("Brandon Bay", {
-      timeout: 30000,
-    });
-    await expect(stripRow(page, "wind")).toBeVisible();
-    // No week under the chart: its foot is the time, now a red line on it.
-    await expect(page.locator(".scrub [data-curve]")).toHaveCount(0);
-    await expect(page.locator(".scrub [data-now]")).toBeAttached();
-    await expect(timeSlider(page)).toBeAttached();
   });
 
   test("a spot's page draws its week, hour by hour", async ({ page }) => {
@@ -276,7 +255,7 @@ test.describe("on a phone", () => {
     await finderReads(page, 2);
   });
 
-  test("the map draws its lights, and a spot's chart link opens its page", async ({
+  test("the map draws its lights, and a spot's old chart link opens its page", async ({
     page,
   }) => {
     await page.goto("/");

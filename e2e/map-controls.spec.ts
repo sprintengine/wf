@@ -1,31 +1,29 @@
 import {
-  SITE_ROW_TEXTS,
-  SITE_ROWS,
+  chartTime,
   closeLayers,
-  FIELD_KEY,
   expect,
+  FIELD_KEY,
   fieldChoice,
-  layerTile,
   layersButton,
   layersSheet,
+  layerTile,
+  openChart,
   openFromMenu,
   openLayers,
   openMenu,
-  scrubBar,
   setLayer,
+  SITE_ROW_TEXTS,
+  SITE_ROWS,
   siteNav,
   siteRow,
   test,
 } from "./fixtures";
 
-test("the chart's controls: Layers, the search and the menu at the top right, the menu by keyboard, with the credits behind the i", async ({
+test("the chart's controls: Layers and the menu at the top right, the menu by keyboard", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 800, height: 844 });
-  await page.goto("/?map");
-  await expect(page.locator(".spot-marker")).toHaveCount(149, {
-    timeout: 30000,
-  });
+  await openChart(page);
   const tools = page.locator("[data-chart-tools]");
   // No zoom buttons and no "all of Ireland" over the chart: a finger
   // pinches, a wheel turns, the keys zoom the focused map.
@@ -33,17 +31,17 @@ test("the chart's controls: Layers, the search and the menu at the top right, th
     await expect(page.getByRole("button", { name, exact: true })).toHaveCount(
       0,
     );
-  // Three round buttons: Layers, the search and the menu. What riders
-  // put on the map is the finder's alone.
-  await expect(tools.getByRole("button")).toHaveCount(3);
-  for (const name of ["On the map", "Search spots", "Site menu"])
+  // Two round buttons: Layers and the menu. What riders put on the map is
+  // the finder's alone.
+  await expect(tools.getByRole("button")).toHaveCount(2);
+  for (const name of ["Layers", "Site menu"])
     await expect(
       tools.getByRole("button", { name, exact: true }),
     ).toBeVisible();
-  // Clear of the scrub bar, with no top bar over them.
+  // Clear of the time, with no top bar over them.
   await expect(page.locator("[data-top-bar]")).toBeHidden();
   const box = (await layersButton(page).boundingBox())!;
-  const bar = (await page.locator(".map-footer").boundingBox())!;
+  const bar = (await chartTime(page).boundingBox())!;
   expect(box.y + box.height).toBeLessThan(bar.y);
   expect(box.y).toBeLessThan(30);
   // The menu is the site's navigation, in its groups, by keyboard, and no
@@ -54,7 +52,7 @@ test("the chart's controls: Layers, the search and the menu at the top right, th
   await expect(siteRow(page, "Spot finder")).toBeFocused();
   await expect(siteNav(page).getByRole("link")).toHaveText(SITE_ROW_TEXTS);
   await expect(
-    page.getByRole("dialog", { name: "Site menu" }).getByText("On the map"),
+    page.getByRole("dialog", { name: "Site menu" }).getByText("Layers"),
   ).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(menu).toBeFocused();
@@ -74,7 +72,6 @@ test("the chart's controls: Layers, the search and the menu at the top right, th
     /^Currents/,
     /^Depths/,
     "Moving wind lines",
-    "Compass round your spot",
     /^Satellite photo/,
     /^Wind model/,
     "Zoom",
@@ -125,9 +122,10 @@ test("the chart's controls: Layers, the search and the menu at the top right, th
   ).toContainText("how deep the water is when the tide is at its lowest");
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  // The credits, linked, behind the i.
-  await page.getByRole("button", { name: "Where our data comes from" }).click();
-  const print = page.getByRole("dialog", { name: "Where our data comes from" });
+  // The credits, linked, at the foot of Layers.
+  await openLayers(page);
+  const print = layersSheet(page).locator('[data-disclosure="sources"]');
+  await print.locator("summary, button").first().click();
   await expect(
     print.locator('a[href="https://www.openstreetmap.org/copyright"]'),
   ).toBeVisible();
@@ -146,11 +144,7 @@ test("the map's information is one dialog over the dimmed chart, from the menu's
     (key) => localStorage.setItem(key, "tide"),
     FIELD_KEY,
   );
-  // And Brandon Bay chosen, from the link: the stars' link names it.
-  await page.goto("/?spot=brandon");
-  await expect(page.locator(".spot-marker")).toHaveCount(149, {
-    timeout: 30000,
-  });
+  await openChart(page);
   // Its key is not drawn on the chart, nor anything of the dialog's until asked.
   await expect(page.locator(".foil-key")).toHaveCount(0);
   await expect(page.locator(".map-info")).toHaveCount(0);
@@ -206,16 +200,13 @@ test("the map's information is one dialog over the dimmed chart, from the menu's
   await expect(info).toHaveCount(0);
   await expect(menu).toBeFocused();
   // The stars are explained in it, with the way on to the page that works
-  // them through for the spot in view; the scrub bar has no "?" of its own.
-  await expect(
-    scrubBar(page).getByRole("button", { name: "How the stars work" }),
-  ).toHaveCount(0);
+  // them through.
   await openFromMenu(page, "About the map");
   await info.getByRole("tab", { name: "Stars" }).click();
   await expect(info.locator("#map-info-stars")).toBeAttached();
   await expect(
     info.getByRole("link", { name: "Read more about how the stars work →" }),
-  ).toHaveAttribute("href", "/stars?spot=brandon");
+  ).toHaveAttribute("href", "/stars");
 });
 
 for (const width of [800, 1440]) {
@@ -223,10 +214,7 @@ for (const width of [800, 1440]) {
     page,
   }) => {
     await page.setViewportSize({ width, height: 844 });
-    await page.goto("/?map");
-    await expect(page.locator(".spot-marker")).toHaveCount(149, {
-      timeout: 30000,
-    });
+    await openChart(page);
     const menu = page.getByRole("button", { name: "Site menu" });
     await openMenu(page);
     const finder = siteRow(page, "Spot finder");

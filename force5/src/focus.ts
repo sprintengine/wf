@@ -1,6 +1,5 @@
-// The mark round the chosen spot: a loupe laid on the chart, or nothing (the
-// range ring went on 2026-11-08: the open spot's light pill marks it). Pure geometry, so the sizes can be tested without a map; WindMap.tsx
-// draws them.
+// The compass laid on a spot's own satellite picture (shared/web/Loupe.tsx).
+// Pure geometry, so the sizes can be tested without a picture.
 import { offshoreSpans, rideRose, type Rose, type Span } from "./rideWedge";
 import { windBand, type Rider } from "./stars";
 import {
@@ -13,14 +12,6 @@ import {
   type Units,
 } from "./units";
 import { compass, windColor } from "./weather";
-
-/** How the map marks the chosen spot's surroundings. */
-export type FocusStyle = "loupe" | "off";
-
-export const FOCUS_STYLES: readonly FocusStyle[] = ["loupe", "off"];
-
-export const isFocusStyle = (value: unknown): value is FocusStyle =>
-  FOCUS_STYLES.includes(value as FocusStyle);
 
 /** Metres a CSS pixel covers at a zoom and latitude (MapLibre's 512 px tiles). */
 export const metresPerPixel = (zoom: number, lat: number) =>
@@ -53,23 +44,6 @@ export function bezelTicks(r: number) {
     });
   }
   return ticks;
-}
-
-/** The bands the wash is cut in: each is a layer of its own on the map. */
-export const WASH_BANDS = 1;
-
-/**
- * The light paper wash beyond the loupe: its hole round the spot in pixels,
- * one flat 18% from there out, its edge under the rim's paper band. Nothing
- * with no loupe.
- */
-export function washHoles(
-  style: FocusStyle,
-  px: number,
-): { holes: number[]; opacity: number[] } {
-  if (style === "loupe")
-    return { holes: [px + LOUPE_BAND / 2], opacity: [0.18] };
-  return { holes: [], opacity: [] };
 }
 
 /* ---- the ride rose: the loupe's glass, at a true distance ----------------- */
@@ -143,32 +117,6 @@ export function roseScale(units: Units): RoseScale {
  * no longer to scale, as a compass with the wind and nothing inside.
  */
 export const ROSE_MIN_PX = 70;
-
-/** The rose's radius on screen at this many metres a pixel, and whether it is to scale. */
-export function roseRadius(metres: number, metresPerPx: number) {
-  const px = metres / metresPerPx;
-  return px >= ROSE_MIN_PX
-    ? { r: px, toScale: true }
-    : { r: ROSE_MIN_PX, toScale: false };
-}
-
-/**
- * The rose's radius when a spot is flown to: a little under half the shorter
- * side of the map left clear of the boxes and the dock, so the bezel, its
- * labels and the foot box all fit, and no more than 200 px on a desktop.
- */
-export function roseFitRadius(width: number, height: number): number {
-  const short = Math.min(width, height);
-  return Math.round(
-    Math.min(200, Math.max(ROSE_MIN_PX + 20, 0.45 * short - LOUPE_BAND)),
-  );
-}
-
-/** The zoom at which `metres` on the ground at `lat` are `px` on the screen. */
-export const zoomFor = (metres: number, px: number, lat: number) =>
-  Math.log2(
-    (40075016.686 * Math.cos((lat * Math.PI) / 180) * px) / (512 * metres),
-  );
 
 const f1 = (n: number) => (Math.abs(n) < 0.05 ? "0" : n.toFixed(1));
 

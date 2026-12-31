@@ -362,18 +362,17 @@ test("the choice is kept on the device, none too, and the full chart keeps its o
   await page.reload();
   await fieldOn(page, "weather", 30000);
   // The full chart: a field of its own, Wind until it is changed, chosen in
-  // its Layers sheet, with no dock and no chips, its legend small over the
-  // foot; and no Coloured wind, Tidal depth or Rain among the layers.
-  await page.goto("/?spot=brandon");
+  // its Layers sheet, with no dock and no chips, its key there too; and no Coloured wind, Tidal depth or Rain among the layers.
+  await page.goto("/?map");
   await expect(page.locator('.workspace[data-chart="full"]')).toBeVisible({
     timeout: 30000,
   });
   await expect(mapDock(page)).toHaveCount(0);
   await expect(fieldChips(page)).toHaveCount(0);
-  await expect(
-    page.locator('.chart-legend [data-map-legend="wind"]'),
-  ).toBeVisible();
   await openLayers(page);
+  await expect(
+    layersSheet(page).locator('[data-map-legend="wind"]'),
+  ).toBeVisible();
   await expect(fieldChoice(page, "Wind")).toHaveAttribute(
     "aria-pressed",
     "true",
@@ -385,8 +384,8 @@ test("the choice is kept on the device, none too, and the full chart keeps its o
   // None, the plain map, kept as none on the chart, and the finder's own
   // field left as it was.
   await fieldChoice(page, "Off").click();
+  await expect(layersSheet(page).locator("[data-map-legend]")).toHaveCount(0);
   await closeLayers(page);
-  await expect(page.locator(".chart-legend")).toHaveCount(0);
   await page.reload();
   await openLayers(page);
   await expect(fieldChoice(page, "Off")).toHaveAttribute(

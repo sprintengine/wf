@@ -56,8 +56,8 @@ const marketApi = process.env.MARKET_API_PROXY ?? "http://127.0.0.1:8787";
  *
  * The chart itself (force5/src/WindMap.tsx and MapLibre) is a chunk of its
  * own that the home page's list does not wait for: it is preloaded too, but
- * only on an address that opens on the full chart (`/?map`, `/?spot=…`, the
- * old `/?chart`), where it is wanted at once.
+ * only on an address that opens on the full chart (`/?map`, the old
+ * `/?chart`), where it is wanted at once.
  */
 function preloadTheMap(): Plugin {
   let base = "/";
@@ -166,7 +166,7 @@ function preloadTheMap(): Plugin {
               `if(${isLanding}){${JSON.stringify(landingUrls)}.forEach(${preload});${picture}}` +
               `else if(location.pathname==="/"||location.pathname==="/index.html"){` +
               `${JSON.stringify(urls)}.forEach(${preload});` +
-              `if(location.pathname==="/"&&/[?&](map|chart|spot)(=|&|$)/.test(location.search))` +
+              `if(location.pathname==="/"&&/[?&](map|chart)(=|&|$)/.test(location.search))` +
               `${JSON.stringify(urlsOf(chartFiles))}.forEach(${preload})}`,
           },
         ];

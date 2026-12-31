@@ -21,8 +21,7 @@ export const VISITED_KEY = "wingfoil.visited.v1";
 /**
  * What the site already kept on a device: saved spots
  * (shared/web/favourites.ts), settings (force5/src/prefs.ts) and the tour
- * having been offered (src/tourOffer.ts). landing/web/visitor.test.ts holds
- * these equal to the keys that those modules write.
+ * having been offered, which the site did until 31 December 2026.
  */
 export const OLDER_KEYS: readonly string[] = [
   "wingfoil.spots.v1",

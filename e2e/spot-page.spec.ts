@@ -1,16 +1,14 @@
 import {
   allSpotRows,
   expect,
-  saveSettings,
-  chosenName,
-  chosenPlace,
-  test,
-  timeSlider,
-  type Page,
   openOnGraph,
   openSetting,
+  pullSheet,
+  type Page,
+  saveSettings,
+  test,
 } from "./fixtures";
-import { SAMPLE_CLOCK, sampleStrip } from "./columns";
+import { SAMPLE_CLOCK } from "./columns";
 import { withWaves } from "./waveFixtures";
 
 /**
@@ -107,7 +105,7 @@ test.describe("on the graph", () => {
     await expect(page).toHaveTitle(/Brandon Bay/);
     await expect(
       page.locator(`[data-top-bar] [data-view-switch="chart"]`),
-    ).toHaveAttribute("href", "/?spot=brandon");
+    ).toHaveAttribute("href", "/?map");
     // The hour, on a card under the days: the wind, then the waves, the tide
     // and the weather, and last the next good window. Nothing says "Now".
     const hero = page.locator("[data-hero]");
@@ -705,75 +703,8 @@ test.describe("on the graph", () => {
 
   test("a map link to a spot that does not exist says so", async ({ page }) => {
     await page.goto("/?spot=does-not-exist");
-    await expect(page.locator(".spot-marker")).toHaveCount(149, {
-      timeout: 30000,
-    });
-    const status = page.locator(".frame-status");
-    await expect(status).toContainText(
-      "We couldn’t find a spot called “does-not-exist”.",
-    );
-    await expect(chosenPlace(page)).toHaveCount(0);
-    await status.getByRole("button", { name: "Dismiss" }).click();
-    await expect(status).toHaveCount(0);
-  });
-
-  /** The hour the scrub bar is on, as the spot page's link opens it. */
-  async function atHour(page: Page) {
-    const at = Number(await timeSlider(page).inputValue());
-    return encodeURIComponent(sampleStrip[at].validTime);
-  }
-
-  test("a chosen spot's name in the scrub bar opens the spot page at the chart's hour, for the spot it opens on and one chosen", async ({
-    page,
-  }) => {
-    await page.goto("/?spot=brandon");
-    await expect(page.locator(".spot-marker")).toHaveCount(149, {
-      timeout: 30000,
-    });
-    // The chart opens on Brandon Bay, from the link, and the scrub bar names
-    // it; the name is the spot's page at the hour in hand.
-    const name = chosenName(page);
-    await expect(name).toHaveText("Brandon Bay", { timeout: 30000 });
-    const link = chosenName(page);
-    await expect(link).toHaveAttribute(
-      "href",
-      `/spot/brandon?at=${await atHour(page)}`,
-    );
-    // It follows the hour.
-    await timeSlider(page).fill("20");
-    await expect(link).toHaveAttribute(
-      "href",
-      `/spot/brandon?at=${encodeURIComponent(sampleStrip[20].validTime)}`,
-    );
-
-    // A spot found with the search is the chart's, and no box stands over
-    // the chart for it.
-    await page
-      .locator("[data-chart-tools]")
-      .getByRole("button", { name: "Search spots" })
-      .click();
-    await page
-      .getByRole("combobox", { name: "Search spots" })
-      .fill("Dollymount");
-    await page.locator("[data-spot-option]").first().click();
-    await expect(name).toHaveText("Dollymount", { timeout: 30000 });
-    await expect(page.getByRole("dialog")).toHaveCount(0);
-    await expect(link).toHaveAttribute(
-      "href",
-      `/spot/dollymount?at=${await atHour(page)}`,
-    );
-    await link.click();
-    await expect(page).toHaveURL(/\/spot\/dollymount\?at=/);
-    await expect(
-      page.getByRole("heading", { level: 1, name: "Dollymount", exact: true }),
-    ).toBeVisible({ timeout: 30000 });
-    // And back to the map, on the same place.
-    // The page's own top bar: the map's is put away under it.
-    await page
-      .locator(`[data-top-bar] [data-view-switch="chart"]:visible`)
-      .click();
-    await expect(page).toHaveURL(/\/\?spot=dollymount$/);
-    await expect(name).toHaveText("Dollymount", {
+    await expect(page).toHaveURL(/\/spot\/does-not-exist$/);
+    await expect(page.getByText("We couldn’t find this spot")).toBeVisible({
       timeout: 30000,
     });
   });
@@ -790,7 +721,7 @@ test.describe("on the graph", () => {
     await expect(page).toHaveTitle(/Our model, explained/);
     await expect(
       page.locator(`[data-top-bar] [data-view-switch="chart"]`),
-    ).toHaveAttribute("href", "/?spot=brandon");
+    ).toHaveAttribute("href", "/?map");
 
     // Pointed at anywhere, a square is read out: its winds and its stars.
     const read = async (kind: "wind" | "waves", x: number, y: number) => {
@@ -1843,7 +1774,7 @@ test.describe("on the graph", () => {
       await expect(
         sheet.locator('[data-row-switch="current"]'),
       ).toHaveAttribute("aria-checked", "true");
-      await sheet.getByRole("button", { name: "Close" }).click();
+      await pullSheet(page, sheet);
       await expect(sheet).toBeHidden();
       await expect(wind.locator("[data-band-name]").last()).toHaveText(
         "Current",
@@ -1887,7 +1818,7 @@ test.describe("on the graph", () => {
       await sheet
         .getByRole("combobox", { name: "Model", exact: true })
         .selectOption({ label: "Blend" });
-      await sheet.getByRole("button", { name: "Close" }).click();
+      await pullSheet(page, sheet);
       const at = await lines;
       // The blend's hours start earlier: the graph is wider, the playhead on
       // the same hour, and the hours under it came to their place smoothly.

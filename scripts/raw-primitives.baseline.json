@@ -4,7 +4,7 @@
   "areas": {
     "src": {
       "button": 0,
-      "input": 1,
+      "input": 0,
       "select": 0,
       "textarea": 0
     },

@@ -2,6 +2,7 @@ import {
   closeLayers,
   expect,
   layersSheet,
+  openChart,
   openFromMenu,
   test,
 } from "./fixtures";
@@ -28,10 +29,7 @@ test("the LiDAR layer is gone, and a rider who had it on reads none of it", asyn
       JSON.stringify({ lidar: true }),
     ),
   );
-  await page.goto("/?map");
-  await expect(page.locator(".county").first()).toBeVisible({
-    timeout: 30000,
-  });
+  await openChart(page);
   await openFromMenu(page, "Layers");
   const sheet = layersSheet(page);
   await expect(sheet.locator('[data-layer="currents"]')).toBeVisible();

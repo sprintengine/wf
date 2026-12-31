@@ -1,4 +1,11 @@
-import { expect, layersSheet, openLayers, test, type Page } from "./fixtures";
+import {
+  type Page,
+  expect,
+  layersSheet,
+  openChart,
+  openLayers,
+  test,
+} from "./fixtures";
 
 /**
  * The Currents layer: off on a first visit, and then nothing of it is read,
@@ -28,10 +35,7 @@ test("the currents layer is off at first and nothing of it is loaded", async ({
   page,
 }) => {
   const asked = watch(page);
-  await page.goto("/?map");
-  await expect(page.locator(".county").first()).toBeVisible({
-    timeout: 30000,
-  });
+  await openChart(page);
   const panel = await layers(page);
   await expect(panel.locator('[data-layer="currents"]')).toHaveAttribute(
     "aria-checked",
@@ -47,10 +51,7 @@ test("turned on, it reads the run and keeps the rider's choice", async ({
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   const asked = watch(page);
-  await page.goto("/?map");
-  await expect(page.locator(".county").first()).toBeVisible({
-    timeout: 30000,
-  });
+  await openChart(page);
   const panel = await layers(page);
   await panel.locator('[data-layer="currents"]').click();
   await expect(panel.locator('[data-layer="currents"]')).toHaveAttribute(
@@ -96,10 +97,7 @@ test("with no current forecast published the page still works, and says so", asy
       JSON.stringify({ currents: true }),
     ),
   );
-  await page.goto("/?map");
-  await expect(page.locator(".county").first()).toBeVisible({
-    timeout: 30000,
-  });
+  await openChart(page);
   const panel = await layers(page);
   await expect(panel.locator('[data-layer-note="currents"]')).toHaveText(
     "There is no currents forecast right now. Try again later.",

@@ -37,7 +37,7 @@ import {
   type Manifest,
   type WindSpotData,
 } from "../../../force5/src/weather";
-import { mapSpotHref } from "../../../force5/src/siteNav";
+import { spotHref } from "../../../force5/src/siteNav";
 import {
   SpotPicture,
   type PicturedHour,
@@ -116,12 +116,6 @@ export type WindStop = NonNullable<VariantProps<typeof spotCardStyles>["wind"]>;
 // The stops are shared with the spot page, which paints its wind with them too.
 export { WIND_STOPS, windStop } from "../../../shared/web/windStops";
 
-/**
- * The map, opened on a spot. An absolute path, as the site menu's are: crossing
- * sections swaps the bundle, which is a page load and not a push.
- */
-export { mapSpotHref } from "../../../force5/src/siteNav";
-
 export interface SpotReading {
   /** Rounded, as shown: the swatch is chosen from the same number. */
   knots: number;
@@ -172,7 +166,7 @@ export function readingLine(reading: SpotReading): string {
     .join(" · ");
 }
 
-const WHERE = "Forecast on the wind map";
+const WHERE = "See its forecast";
 
 /** What the stars make of the spot's hour now, for the reader's rider. */
 export interface SpotOutlook {
@@ -216,7 +210,7 @@ export interface SpotCardViewProps {
   kind?: string;
 }
 
-/** The card as drawn. The whole of it is one link to the map. */
+/** The card as drawn. The whole of it is one link to the spot's page. */
 export function SpotCardView({
   spot,
   reading,
@@ -229,7 +223,7 @@ export function SpotCardView({
   });
   const { rider, units } = loadPrefs();
   return (
-    <a className={styles.base()} href={mapSpotHref(spot.id)}>
+    <a className={styles.base()} href={spotHref(spot.id)}>
       {spot.lat !== undefined && spot.lon !== undefined && (
         <SpotPicture
           spot={{

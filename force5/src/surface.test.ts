@@ -208,10 +208,11 @@ describe("handing a spot's weather from one source to the next", () => {
       tg: 12,
     }),
   });
-  it("prefers ICON-EU, then GFS", () => {
+  it("prefers ICON-EU, then GFS, then ECMWF", () => {
     expect(WEATHER_SOURCE_PREFERENCE).toEqual([
       "icon-eu-weather",
       "gfs-weather",
+      "ecmwf-weather",
     ]);
     expect(
       weatherSources([gfs, icon], "brandon").map((s) => s.manifest.model),
@@ -229,9 +230,10 @@ describe("handing a spot's weather from one source to the next", () => {
         step.model,
       ]),
     ).toEqual([
-      [0, 15, 3, null, "icon-eu-weather"],
-      [3, 15.3, 61, [0, 3], "icon-eu-weather"],
-      [6, 15.6, 61, [3, 6], "icon-eu-weather"],
+      // While both reach, the air is their mean: 15, 15.3 and 15.6 with GFS's 9.
+      [0, 12, 3, null, "icon-eu-weather"],
+      [3, 12.2, 61, [0, 3], "icon-eu-weather"],
+      [6, 12.3, 61, [3, 6], "icon-eu-weather"],
       [9, 9, 63, [6, 9], "gfs-weather"],
       [12, 9, 63, [9, 12], "gfs-weather"],
     ]);

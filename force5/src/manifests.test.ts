@@ -59,6 +59,7 @@ describe("model registry", () => {
       "mi-swan",
       "icon-eu-weather",
       "gfs-weather",
+      "ecmwf-weather",
       "ecmwf-wave",
     ])
       expect(ids).toContain(id);
@@ -82,6 +83,7 @@ describe("model registry", () => {
       "ibi-wave",
       "icon-eu-weather",
       "gfs-weather",
+      "ecmwf-weather",
       "ecmwf-wave",
     ]);
     expect(windModels().every((model) => model.kind === "wind")).toBe(true);
@@ -99,9 +101,10 @@ describe("model registry", () => {
     expect(weatherModels().map((model) => model.id)).toEqual([
       "icon-eu-weather",
       "gfs-weather",
+      "ecmwf-weather",
     ]);
     // The surface bundles are live models, and not ones the map can draw.
-    for (const id of ["icon-eu-weather", "gfs-weather"]) {
+    for (const id of ["icon-eu-weather", "gfs-weather", "ecmwf-weather"]) {
       expect(requireModel(id).mapCapable).toBe(false);
       expect(requireModel(id).planned).toBeUndefined();
     }

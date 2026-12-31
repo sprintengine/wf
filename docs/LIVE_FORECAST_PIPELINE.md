@@ -465,6 +465,10 @@ fresher for about 25 GB a month more. That is a proposal, not the schedule. (The
 job, `icon-eu`, has also taken the 06 and 12 UTC cycles, at 09:30 and 15:30 UTC, since
 November 2026; its ~250 MB runs are a third of this job's.)
 
+**The frames' cloud is the cloud as it is seen** (31 December 2026), not `clct`'s total:
+`force5/ingest/sky_cover.py` makes it from the three layers, for all three weather
+bundles, and the manifest's `cloudNote` says so. See "The weather mix" below.
+
 GFS surface weather is the second: `--models gfs-weather` runs `fetch_gfs_weather.py`,
 which reads sixteen GFS 0.25° surface fields through the same NOMADS subregion filter as
 the GFS wind importer (about 100 KB a step; `--source s3` reads the same messages by
@@ -484,6 +488,45 @@ manifest's `presentWeatherNote` says how; it never says shower, drizzle or thund
 GFS cannot tell from rain. GFS publishes no accumulation at hour 0, so `tp` is null there.
 The 384-hour run is listed later than the wind's 240, so its slots are an hour after
 GFS's (05/11/17/23 UTC at :05, with a :35 retry); the registry's age limit is 14 hours.
+
+ECMWF surface weather is the third: `--models ecmwf-weather` runs
+`fetch_ecmwf_weather.py`, which reads six fields of the IFS open data (`2t`, `tp`, `tcc`,
+`lcc`, `mcc`, `hcc`) by HTTP range, some 200 MB for the 85 steps of a 00 or 12 UTC run,
+and publishes `weather/ecmwf-weather.json` with frames like the other two. It has no
+present-weather code and steps of three hours or six, so it leads only where neither of
+the others is there; it is for the mix.
+
+### The weather mix
+
+Until 31 December 2026 the site's sky, rain and air came from ICON-EU alone for three
+days and GFS alone after. That day ICON-EU said 100 % cloud at 13:00 over Dublin, under
+a sky with few clouds. Every reader now mixes every weather run that reaches the hour, with
+equal weight: `force5/src/weatherMix.ts` for a place (the dock, the spot finder, the
+spot page, the webcams and the forecast server) and `force5/src/fieldMix.ts` for the map.
+The first run still gives the step and its other readings. Two things changed the cloud:
+
+- **As it is seen.** 1 − (1 − low)(1 − 0.9 medium)(1 − 0.5 high). A model's total counts
+  a veil of cirrus as full cover.
+- **The mean of ICON-EU, GFS and ECMWF**, read between ECMWF's steps.
+
+A dry-sky code is graded from the mixed cloud, and a plain rain code gives way where the
+models together have under 0.1 mm an hour. Fog, snow, ice and thunder codes are never taken away.
+
+Checked against Dublin and Cork airports' half-hourly reports, 1 October to 30 December
+2026, 09:00–16:00 UTC, 1,448 hours, with each model's most recent run at the hour:
+
+| Cloud from | Mean error, points | Clear or cloudy right | Sunny hours called 80 % or more |
+| --- | --- | --- | --- |
+| ICON-EU's total (before) | 28.1 | 75 % | 38 % |
+| the three models' mean, as seen | 21.0 | 81 % | 16 % |
+| the same with a HARMONIE | 20.7 | 81 % | 17 % |
+
+Rain found (hits over hits, misses and false alarms) went from 0.38 to 0.44, and the air's
+mean error from 0.72 to 0.66 °C. Limits: airports report little cloud above about 5,000 ft, so
+part of the gain from discounting high cloud is in the measure; the weights are a choice,
+not a fit; it is one autumn and two airports. A fresher ICON-EU run hardly changed its
+cloud. HARMONIE's cloud was scored on the Danish institute's run, and is left out: it adds
+nothing measurable for some 860 MB more a run.
 
 ### ARPEGE and AROME (Météo-France)
 

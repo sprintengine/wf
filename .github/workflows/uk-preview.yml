@@ -53,6 +53,7 @@ jobs:
           fetch gfs --step 3
           fetch gfs-weather
           fetch icon-eu-weather --step 1
+          fetch ecmwf-weather --ecmwf-source google
           fetch met-office-wave
           fetch ecmwf-wave --ecmwf-source google
           fetch gfs-wave

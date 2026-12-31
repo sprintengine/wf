@@ -188,7 +188,7 @@ class ShippedScheduleTest(unittest.TestCase):
         self.assertEqual(identities, ["harmonie", "icon-eu", "icon-eu-weather", "ukv", "ecmwf",
                                       "harmonie-eps", "ecmwf-ens", "aifs", "gfs", "gefs", "arpege",
                                       "arome", "gfs-wave", "gfs-weather", "mi-swan", "ibi-wave",
-                                      "met-office-wave", "currents", "ecmwf-wave", "tides",
+                                      "met-office-wave", "currents", "ecmwf-wave", "ecmwf-weather", "tides",
                                       "sea-temperature", "shelf-temperature", "blend",
                                       "blend-after-harmonie", "wind-obs", "warnings",
                                       "water-quality", "forecast-archive", "verify", "prune"])
@@ -256,6 +256,7 @@ class ShippedScheduleTest(unittest.TestCase):
             "ecmwf": ((0, 12), timedelta(hours=7, minutes=35)),
             # The wave stream is complete on open data with the wind control's.
             "ecmwf-wave": ((0, 12), timedelta(hours=7, minutes=35)),
+            "ecmwf-weather": ((0, 12), timedelta(hours=7, minutes=35)),
             "gfs": ((0, 6, 12, 18), timedelta(hours=4)),
             "gfs-wave": ((0, 6, 12, 18), timedelta(hours=3, minutes=50)),
             # The whole 384 h run, listed later than the wind's 240 h.

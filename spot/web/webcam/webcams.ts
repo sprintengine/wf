@@ -13,6 +13,8 @@ import type { Place } from "./engine/lagoon";
 import type { Scene, SceneOptions } from "./engine/sea";
 
 export interface Webcam {
+  /** What whoever added it calls it, small on the picture; most have none. */
+  name?: string;
   /** What is in it, for a reader who cannot see it. */
   alt: string;
   /** The way the camera faces, degrees from true north. */
@@ -58,6 +60,7 @@ const WEBCAMS: Readonly<Record<string, readonly Webcam[]>> = {
   ],
   portrane: [
     {
+      name: "The rocks",
       alt: "The bay over the rocks at Portrane, looking north to Rush.",
       facing: 9.7,
       sill: null,
@@ -65,6 +68,7 @@ const WEBCAMS: Readonly<Record<string, readonly Webcam[]>> = {
       load: shore(() => import("./scenes/portrane-rocks/place")),
     },
     {
+      name: "The cliff",
       alt: "The sea from the cliff at Portrane, looking south-east over a small stony beach.",
       facing: 123.9,
       sill: null,

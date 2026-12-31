@@ -64,6 +64,9 @@ test("a spot with several webcams goes round them by its arrows", async ({
   await expect(canvas).toHaveAttribute("aria-label", cliff);
   await drawn();
   expect(errors).toEqual([]);
+  await expect(webcam(page).locator("[data-webcam-name]")).toHaveText(
+    "The cliff",
+  );
   // One webcam has nothing to go to.
   await page.goto("/spot/kilcrea");
   await expect(webcam(page)).toBeVisible({ timeout: 30000 });

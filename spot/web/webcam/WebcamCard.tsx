@@ -1,7 +1,8 @@
 /**
  * The webcam beside the hour's cards, in the satellite picture's place
  * (report/PhotoLoupe.tsx). At a spot with several, the arrows at its sides, or a
- * swipe, go round them. `children` is the control over its corner.
+ * swipe, go round them. A webcam with a name says it, small and see-through.
+ * `children` is the control over its corner.
  */
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import {
@@ -23,6 +24,7 @@ const styles = tv({
     root: "relative m-0 h-72 min-w-0 touch-pan-y overflow-hidden rounded-surface bg-photo-shade on-card wide:h-auto wide:min-h-48",
     corner:
       "pointer-events-none absolute inset-x-2 top-2 flex flex-wrap items-start justify-between gap-2 *:pointer-events-auto",
+    name: "ml-auto inline-flex h-6 items-center rounded-full bg-photo-pill/35 px-2.5 font-body text-label text-photo-line/90",
     // Only the arrow, light and see-through, in an area as large as a thumb.
     arrow: [
       "absolute top-1/2 grid h-20 w-12 -translate-y-1/2 place-items-center text-photo-line/75 transition-colors duration-fast hover:text-photo-line",
@@ -93,7 +95,16 @@ export function WebcamCard({
           </Pressable>
         </>
       )}
-      {children && <div className={s.corner()}>{children}</div>}
+      {(children || webcam.name) && (
+        <div className={s.corner()}>
+          {children}
+          {webcam.name && (
+            <span className={s.name()} data-webcam-name>
+              {webcam.name}
+            </span>
+          )}
+        </div>
+      )}
     </figure>
   );
 }

@@ -7,7 +7,7 @@ the hour the page shows. The F and the 5 of Force 5 over it say whose it is; the
 hour is the page's to say.
 
 - `spot/web/webcam/webcams.ts` lists the spots that have one, and turns
-  the page's row into what the engine takes. A spot may have several: arrows at the sides of the picture, or a swipe, go round them.
+  the page's row into what the engine takes. A spot may have several: arrows at the sides of the picture, or a swipe, go round them. One may have a name, small on the picture.
 - `spot/web/webcam/WebcamCard.tsx` and `WebcamPicture.tsx` are the card, its
   picture, the label and the wind's arrow. The arrow is turned to the way
   the camera faces, so it points the way the wind blows over the water in view.

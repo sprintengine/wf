@@ -299,7 +299,7 @@ export default function LandingApp() {
                 <i>{BRAND.mark[1]}</i>
               </a>
               <nav aria-label="More about the site">
-                <a href={STARS_HREF}>How the stars work</a>
+                <a href={STARS_HREF}>Our model, explained</a>
                 <a href={AI_HREF}>Use with AI</a>
               </nav>
             </footer>

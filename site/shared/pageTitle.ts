@@ -51,7 +51,7 @@ export const pointForecastTitle = (name: string, brand: Brand = BRAND) =>
 
 export const starsTitle = (brand: Brand = BRAND) =>
   forecastTitle(
-    `How the stars work: wing foil ratings for ${brand.place}`,
+    `Our model, explained: wing foil ratings for ${brand.place}`,
     brand,
   );
 

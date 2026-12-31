@@ -195,7 +195,7 @@ export function pageHead(
     return {
       title: starsTitle(brand),
       description:
-        "Stars show how good the wind will be for wing foiling, from 1 to 5. See how wingfoil.ie works them out from the wind, the gusts and the wind direction.",
+        "See how wingfoil.ie rates the wind and the waves for wing foiling, from 1 to 5 stars. Every wind, gust and wave in colour.",
       url: `${SITE}/stars`,
     };
   const info = /^\/[a-z]+\/?$/.test(pathname) ? infoPageOf(pathname) : null;

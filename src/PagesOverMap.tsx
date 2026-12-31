@@ -1,5 +1,5 @@
 /**
- * The map, with the AI page, "How the stars work", the spot pages, the
+ * The map, with the AI page, "Our model, explained", the spot pages, the
  * information pages (privacy, terms, support) and the page of each thing riders
  * put on the map (an event, a shared session, something lost or found) opened
  * over it rather than in its place.

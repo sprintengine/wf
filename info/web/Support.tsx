@@ -105,9 +105,9 @@ export function SupportPage() {
 
       <Section title="Questions about the forecast">
         <P>
-          <Link href={STARS_HREF}>How the stars work</Link> explains how we rate
-          each hour for your weight and wings. About the map, in the site menu,
-          says where the forecast comes from.
+          <Link href={STARS_HREF}>Our model, explained</Link> explains how we
+          rate each hour for your weight and wings. About the map, in the site
+          menu, says where the forecast comes from.
         </P>
         <P>
           The forecast is a guide, not a safety service. Always look at the

@@ -158,7 +158,7 @@ export interface MapInfoProps {
   starsFrom: StarsFrom;
   /** The models the blend lays over each other (the display options). */
   blendModels: readonly string[];
-  /** The open spot, for the stars page's worked example. */
+  /** The open spot, for the stars page's way back to it. */
   spotId: string | null;
   /** The tidal-depth key's readings (src/FoilLegend.tsx). */
   foil: Parameters<typeof FoilLegend>[0];

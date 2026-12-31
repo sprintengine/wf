@@ -23,9 +23,13 @@
 //   period     the stars to start from, on the whole seconds the pill shows:
 //              under 6 s none (chop), 6–7 s one, 8 s two, 9 s three, 10–11 s
 //              four, 12 s and over five.
-//   reach      the swell against the beach's facing: within 45° of straight
-//              in, as it is; 45–90°, a star off; past 90° it runs away from
-//              the beach and the hour has none (sheltered).
+//   reach      the swell against the beach's facing: up to 90° off straight
+//              in, no star off; past 90° it runs away from the beach and the
+//              hour has none (sheltered). A slant costs height and nothing
+//              more, and the size below already counts it. It is no worse to
+//              ride for it (the owner's ruling of 31 December 2026): a wave
+//              needs an angle between its crest and the bottom's contours to
+//              peel, along a point or a reef, and with none it closes out.
 //   wind       on the wind's speed and how it meets the beach. At 5 kn or
 //              less the water is glassy, a star on, whatever its direction.
 //              Over 5 kn, an offshore or cross-offshore wind up to 15 kn holds
@@ -80,7 +84,6 @@ export type WaveReason =
   | "too-small"
   | "small"
   | "sheltered"
-  | "angled"
   | "glassy"
   | "clean"
   | "strong-offshore"
@@ -157,9 +160,6 @@ function seaStars(sea: Sea, hour: WaveHour): WaveRating | null {
     if (off > 90) {
       potential = 0;
       reasons.push("sheltered");
-    } else if (off > 45) {
-      potential -= 1;
-      reasons.push("angled");
     }
   }
   let stars = potential;
@@ -171,7 +171,8 @@ function seaStars(sea: Sea, hour: WaveHour): WaveRating | null {
   // The face it stands up to on the beach, at its low end.
   const most = sizeMost(faceFeet(faceHeight(sea.height, sea.period, off)));
   if (most === 0) reasons.push("too-small");
-  else if (Math.max(potential, stars) > most) reasons.push("small");
+  else if (Math.min(5, Math.max(potential, stars)) > most)
+    reasons.push("small");
   return {
     stars: Math.max(0, Math.min(5, most, stars)),
     potential: Math.max(0, Math.min(most, potential)),

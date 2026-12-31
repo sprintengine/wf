@@ -1,6 +1,6 @@
 /**
  * The one top bar, on every page that has a head: the finder, the chart, a
- * spot's page, How the stars work, the spot index, Use with AI. The wordmark
+ * spot's page, Our model, explained, the spot index, Use with AI. The wordmark
  * at the left (it goes home), then at the right one outlined button for the
  * other view (Chart, or Spots on the chart), light or dark, the search, and
  * the site menu at the far right, with the face of whoever is signed in. The

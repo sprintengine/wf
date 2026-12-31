@@ -78,7 +78,7 @@ export function PrivacyPage() {
               </li>
               <li>
                 You can delete your account yourself, at any time, from your
-                profile.
+                {FEATURES.community ? " profile" : " account page"}.
               </li>
               <li>
                 We show no adverts, and the only cookies are the ones that keep
@@ -284,7 +284,7 @@ export function PrivacyPage() {
           Under data protection law, you can ask us what personal data we hold
           about you, and ask us to correct it, delete it or stop using it.{" "}
           {ACCOUNTS
-            ? "You can see and change most of it yourself on your profile, and delete all of it there."
+            ? `You can see and change most of it yourself on your ${FEATURES.community ? "profile" : "account page"}, and delete all of it there.`
             : "Since we hold almost nothing that could identify you, there is usually nothing to send, but we will always answer."}{" "}
           If you are not happy with our answer, you can complain to Ireland's{" "}
           <Link href={DPC}>Data Protection Commission</Link>.

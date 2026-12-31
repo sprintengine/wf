@@ -107,7 +107,7 @@ test.describe("on the graph", () => {
       page.locator(`[data-top-bar] [data-view-switch="chart"]`),
     ).toHaveAttribute("href", "/?map");
     // The hour, on a card under the days: the wind, then the waves, the tide
-    // and the weather, and last the next good window. Nothing says "Now".
+    // and the weather, and last the next good window.
     const hero = page.locator("[data-hero]");
     await expect(hero.locator("[data-next-window]")).toContainText(
       "Next good time",
@@ -116,13 +116,15 @@ test.describe("on the graph", () => {
       await expect(hero.locator(`[data-card-${card}]`)).toBeVisible();
     await expect(hero).not.toContainText("Water at the launch");
     const card = hero.locator("[data-hour-cards]");
-    await expect(card).not.toContainText("Now");
-    await expect(card.locator("[data-hour-when]")).toHaveCount(0);
+    // The day and the hour that it reads, first, at now too.
+    await expect(card.locator("[data-hour-when]")).toHaveText("Today at 22:00");
     const tops = await card.evaluate((el) =>
-      ["wind", "tide"]
-        .map((name) => `[data-card-${name}]`)
-        .concat("[data-next-window]")
-        .map((sel) => el.querySelector(sel)!.getBoundingClientRect().top),
+      [
+        "[data-hour-when]",
+        '[data-card-figure="wind"]',
+        "[data-card-tide]",
+        "[data-next-window]",
+      ].map((sel) => el.querySelector(sel)!.getBoundingClientRect().top),
     );
     expect(tops).toEqual([...tops].sort((a, b) => a - b));
     // The way back to the Spot finder stands before the name, and nothing
@@ -556,6 +558,55 @@ test.describe("on the graph", () => {
     await expect(table.locator("[data-stars]").first()).toBeAttached();
     await page.getByRole("button", { name: "Graph", exact: true }).click();
     await expect(page.locator("[data-graph-svg]")).toBeVisible();
+  });
+
+  test("a row of the table takes the page to its hour, and only one card is ever open over it", async ({
+    page,
+  }) => {
+    await withTides(page);
+    await page.goto("/spot/brandon");
+    await expect(heading(page)).toBeVisible({ timeout: 30000 });
+    await page.locator("[data-day-card]").nth(1).click();
+    await page.getByRole("button", { name: "Table", exact: true }).click();
+    const table = page.locator("[data-hour-table]");
+    const chosen = table.locator("tr[data-chosen]");
+    const when = page.locator("[data-hour-when]");
+    await expect(when).toHaveText("Mon 14 at 12:00");
+    await expect(chosen).toHaveCount(1);
+    await expect(chosen).toContainText("12:00");
+    // A row of the next day: the card and the strip go to it, the table stays.
+    const first = table.locator("[data-table-day]").first();
+    const day = await first.getAttribute("data-table-day");
+    const row = table.locator('tr[data-hour="2026-09-15T14:00:00.000Z"]');
+    await row.locator("td").nth(2).click();
+    await expect(when).toHaveText("Tue 15 at 15:00");
+    await expect(row).toHaveAttribute("data-chosen", "");
+    await expect(chosen).toHaveCount(1);
+    await expect(first).toHaveAttribute("data-table-day", day!);
+    await expect(page.locator('[data-day-card="2026-09-15"]')).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    // With the keys, from the row's hour.
+    await table.locator("tr[data-hour] button[aria-pressed]").first().focus();
+    await page.keyboard.press("Enter");
+    await expect(when).toHaveText(/^Mon 14 at/);
+
+    // What took a star off, over the stars that lost one: never two at once,
+    // and none for a mouse that only goes past.
+    const lost = table.locator("[data-stars] button[aria-expanded]");
+    expect(await lost.count()).toBeGreaterThan(1);
+    await lost.first().scrollIntoViewIfNeeded();
+    const tips = page.locator("[data-rating-tip]");
+    await lost.first().hover();
+    await expect(tips).toHaveCount(1);
+    await expect(tips).not.toContainText("possible");
+    // The first card goes as the next stars are reached, before theirs opens.
+    await lost.nth(1).dispatchEvent("pointerover", { pointerType: "mouse" });
+    expect(await tips.count()).toBe(0);
+    await expect(tips).toHaveCount(1);
+    await page.mouse.wheel(0, 40);
+    await expect(tips).toHaveCount(0);
   });
 
   test("the rider's own stars, from Settings, re-rate every hour", async ({
@@ -1269,7 +1320,9 @@ test.describe("on the graph", () => {
     const height = (await card.boundingBox())!.height;
     await next.click();
     // The card names the hour it reads, and is no taller for it.
-    await expect(card.locator("[data-hour-when]")).toHaveText(/, \d{2}:00$/);
+    await expect(card.locator("[data-hour-when]")).toHaveText(
+      /^\w{3} \d{1,2} at \d{2}:00$/,
+    );
     expect((await card.boundingBox())!.height).toBeCloseTo(height, 0);
     // The page's hour goes there, the playhead, the days and the cards with it.
     const playhead = page.locator(

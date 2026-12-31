@@ -377,6 +377,16 @@ const styles = tv({
     td: "border-0 border-t border-line px-3 py-1 whitespace-nowrap pointer-coarse:py-1.5",
     // As narrow as its words: the room goes to the figures.
     hour: "sticky left-0 z-2 w-px bg-sunken",
+    // An hour's row, pressed to read the page at it. The chosen one is a step
+    // lighter, as its day is in the strip, and its time bold; the hour's cell has a ground of its
+    // own, since the figures pass under it.
+    hourRow:
+      // ui-lint-allow: a row is no button, so it needs the phone's own blue flash off
+      "group/hour cursor-pointer [-webkit-tap-highlight-color:transparent]",
+    hourRowOn: "bg-raised",
+    hourCell: "group-data-chosen/hour:bg-raised",
+    hourPress:
+      "text-inherit group-hover/hour:underline group-data-chosen/hour:font-semibold group-data-chosen/hour:text-ink",
     // A day's head in the table: its name over its hours, beside the columns'
     // glyphs, so both are at hand however far down the days are read.
     // The days after the first stand clear of the one above.
@@ -752,17 +762,11 @@ export function SpotReport({
   const goodWindow = useMemo(() => nextGoodWindow(rows, now), [rows, now]);
   const nowRow = rowAt(rows, now);
   const shown = focus === null ? nowRow : rowAt(rows, focus);
-  // The day the strip marks: the day of the hour read out in the graph, the
-  // pressed day in the table.
-  const dayOn =
-    view === "graph"
-      ? Math.max(
-          0,
-          days.findIndex(
-            ({ day }) => day.date === dublinDate(shown?.time ?? now),
-          ),
-        )
-      : dayAt;
+  // The day the strip marks: the day of the hour that the page reads.
+  const dayOn = Math.max(
+    0,
+    days.findIndex(({ day }) => day.date === dublinDate(shown?.time ?? now)),
+  );
   // The strip scrolls to the day being read, but not back to today when the
   // pointer leaves the graph: the graph still shows the days it was moved to,
   // and the strip keeps them in sight with it.
@@ -1151,7 +1155,6 @@ export function SpotReport({
               <HourCard
                 row={heroRow}
                 at={heroAt}
-                atNow={heroAtNow}
                 next={goodWindow}
                 onPick={pickHour}
                 waves={
@@ -1271,6 +1274,11 @@ export function SpotReport({
                 modelTabs={wide ? modelTabs : null}
                 days={days.slice(dayAt, dayAt + TABLE_DAYS)}
                 pressed={scrollTo}
+                chosen={shown?.time ?? null}
+                // The hour now is let go of, so that the page keeps to now.
+                onChoose={(time) =>
+                  setFocus(time === nowRow?.time ? null : time)
+                }
                 pinnedAt={pinnedAt}
                 now={now}
                 turns={turns}
@@ -5254,6 +5262,8 @@ function HourTable({
   forecast,
   days,
   pressed,
+  chosen,
+  onChoose,
   pinnedAt,
   now,
   turns,
@@ -5271,6 +5281,10 @@ function HourTable({
   days: readonly TableDay[];
   /** The last day pressed in the strip, a new one for each press. */
   pressed: WeekMove | null;
+  /** The hour that the page reads, its row a step lighter. */
+  chosen: number | null;
+  /** A row pressed: the page reads its hour, and the table stays where it is. */
+  onChoose: (time: number) => void;
   /** The foot of what is pinned over the page. */
   pinnedAt: number;
   now: number;
@@ -5400,14 +5414,27 @@ function HourTable({
                       <tr
                         key={r.time}
                         data-hour={new Date(r.time).toISOString()}
-                        className={
-                          !rated || r.rating?.stars
-                            ? undefined
-                            : "text-ink-muted"
-                        }
+                        className={s.hourRow({
+                          className: [
+                            r.time === chosen && s.hourRowOn(),
+                            rated && !r.rating?.stars && "text-ink-muted",
+                          ],
+                        })}
+                        data-chosen={r.time === chosen ? "" : undefined}
+                        onClick={() => onChoose(r.time)}
                       >
-                        <td className={s.td({ className: s.hour() })}>
-                          {clock(r.time)}
+                        <td
+                          className={s.td({
+                            className: `${s.hour()} ${s.hourCell()}`,
+                          })}
+                        >
+                          {/* The keys' way to the row; its press is the row's. */}
+                          <Pressable
+                            className={s.hourPress()}
+                            aria-pressed={r.time === chosen}
+                          >
+                            {clock(r.time)}
+                          </Pressable>
                         </td>
                         {rated && (
                           <StarsCell
@@ -5522,8 +5549,8 @@ function HourTable({
  * An hour's stars in the table: an orange or red Met Éireann warning, or a
  * notice against bathing, stands where the stars were, as its square and one
  * word ("Orange warning", "Water"); a yellow warning or any other notice
- * rides beside them, the square alone. A press says why, in words
- * (ui/RatingTip.tsx).
+ * rides beside them, the square alone. A press on it names it,
+ * and one on the stars says what took any off them (ui/RatingTip.tsx).
  */
 function StarsCell({
   row,
@@ -5554,17 +5581,19 @@ function StarsCell({
   const warningWords = row.warning
     ? warned || `${LEVEL_LABEL[row.warning.level]} warning`
     : "";
-  const label = `${clock(row.time)}: ${
-    taken?.level === "water"
-      ? `no stars, ${watered}`
-      : taken
-        ? `no stars, ${warningWords}`
-        : row.rating
-          ? starsText(row.rating)
-          : row.hour.daylight
-            ? "no wind forecast"
-            : "no stars at night"
-  }${row.warning && !row.warning.replaces_rating ? `; ${warningWords}` : ""}${row.water && taken?.level !== "water" ? `; ${watered}` : ""}`;
+  const starWords = `${clock(row.time)}: ${
+    row.rating
+      ? starsText(row.rating)
+      : row.hour.daylight
+        ? "no wind forecast"
+        : "no stars at night"
+  }`;
+  const noticed = [row.warning && warningWords, row.water && watered].filter(
+    Boolean,
+  );
+  const stars = row.rating ? <Stars n={row.rating.stars} size={12} /> : "–";
+  const reasons = taken ? [] : (row.rating?.reasons ?? []);
+  const mark = taken?.level ?? beside;
   return (
     <td
       className={styles().td()}
@@ -5579,62 +5608,60 @@ function StarsCell({
       }
     >
       <span className="inline-flex items-center">
-        <RatingTip
-          label={label}
-          detail={
-            <div className="grid gap-1.5" data-hour-tip>
-              {row.warning && (
-                <p className="m-0 flex items-center gap-1.5" data-tip-warning>
-                  <NoticeMark level={row.warning.level} />
-                  <span>
-                    {warningWords}
-                    {row.warning.replaces_rating &&
-                      ": there are no stars while this warning lasts."}
-                  </span>
-                </p>
-              )}
-              {row.water && (
-                <p className="m-0 flex items-center gap-1.5" data-tip-water>
-                  <NoticeMark
-                    level={row.water.replaces_rating ? "water" : "water-advice"}
-                  />
-                  <span>
-                    {watered}
-                    {row.water.replaces_rating &&
-                      ": there are no stars while this notice lasts."}
-                  </span>
-                </p>
-              )}
-              <p className="m-0 font-semibold">
-                {taken?.level === "water"
-                  ? "Water quality notice."
-                  : taken
-                    ? "Met Éireann warning."
-                    : row.rating
-                      ? starsText(row.rating)
-                      : row.hour.daylight
-                        ? "No wind forecast."
-                        : "We don't give stars at night."}
-              </p>
-              {!!row.rating?.reasons.length && (
-                <ul className="m-0 pl-4">
-                  {row.rating.reasons.map((reason) => (
+        {/* The stars and the warning each say their own, and nothing of the
+            other's. */}
+        {!taken &&
+          (reasons.length ? (
+            <RatingTip
+              label={starWords}
+              detail={
+                <ul className="m-0 list-none p-0" data-hour-tip="stars">
+                  {reasons.map((reason) => (
                     <li key={reason}>{reason}</li>
                   ))}
                 </ul>
-              )}
-            </div>
-          }
-        >
-          {taken ? (
-            <NoticeMark level={taken.level}>{taken.word}</NoticeMark>
+              }
+            >
+              {stars}
+            </RatingTip>
           ) : (
-            <span className="inline-flex items-center gap-1.5">
-              {row.rating ? <Stars n={row.rating.stars} size={12} /> : "–"}
-              {beside && <NoticeMark level={beside} />}
+            <span
+              role="img"
+              aria-label={starWords}
+              // As tall as the stars that open a card, so rows stay level.
+              className="inline-flex min-h-control-sm items-center"
+            >
+              {stars}
             </span>
-          )}
-        </RatingTip>
+          ))}
+        {mark && (
+          <RatingTip
+            className={taken ? undefined : "ml-0.5"}
+            label={`${clock(row.time)}: ${taken ? "no stars, " : ""}${noticed.join("; ")}`}
+            detail={
+              <div className="grid gap-1.5" data-hour-tip="notice">
+                {row.warning && (
+                  <p className="m-0 flex items-center gap-1.5" data-tip-warning>
+                    <NoticeMark level={row.warning.level} />
+                    <span>{warningWords}</span>
+                  </p>
+                )}
+                {row.water && (
+                  <p className="m-0 flex items-center gap-1.5" data-tip-water>
+                    <NoticeMark
+                      level={
+                        row.water.replaces_rating ? "water" : "water-advice"
+                      }
+                    />
+                    <span>{watered}</span>
+                  </p>
+                )}
+              </div>
+            }
+          >
+            <NoticeMark level={mark}>{taken?.word}</NoticeMark>
+          </RatingTip>
+        )}
         {wing && !taken && (
           <span className={styles().wing()} data-hour-wing>
             {wing}

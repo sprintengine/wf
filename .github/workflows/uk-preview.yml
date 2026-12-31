@@ -97,7 +97,7 @@ jobs:
           test -f "$FORCE5_WORK_DIR/public/weather/harmonie.json"
           test -f "$FORCE5_WORK_DIR/public/weather/ecmwf.json"
           cp -r "$FORCE5_WORK_DIR"/public/. dist/
-          rm -r dist/weather/ukv-*/t # 9,000 map tiles no page reads: the spots alone use UKV.
+          rm -rf dist/weather/ukv-*/t # 9,000 map tiles no page reads: the spots alone use UKV.
           # The satellite pictures: Ireland's from the data host, Britain's from the job above.
           base=$(jq -r .base public/satellite/spots.json)
           mkdir -p "dist/$base"

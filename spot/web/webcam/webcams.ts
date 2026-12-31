@@ -1,6 +1,7 @@
 /**
  * The spots with a webcam: a photo taken there, with the water in it drawn from
- * the forecast (engine/). Another spot is another photo here, with its id in
+ * the forecast (engine/, built in its own private repository). Another spot is
+ * another view there and an entry here, with its id in
  * shared/web/webcamSpots.ts, and a spot may have several.
  */
 import type { SpotRow } from "../spot";
@@ -10,9 +11,15 @@ import {
 } from "../../../force5/src/waves";
 import { hasWebcam, type WebcamSpot } from "../../../shared/web/webcamSpots";
 import type { WaveRow } from "../report/blends";
-import type { Conditions, Swell } from "./conditions";
-import type { Place } from "./engine/lagoon";
-import type { Scene, SceneOptions } from "./engine/sea";
+import {
+  donabate,
+  malahideNorth,
+  portraneCliff,
+  portraneRocks,
+  type Conditions,
+  type Swell,
+  type View,
+} from "./engine";
 
 export interface Webcam {
   /** What whoever added it calls it, small on the picture; most have none. */
@@ -26,26 +33,15 @@ export interface Webcam {
   /** The tide in the photo, where the water in it rises and falls with the sea's; null where the engine moves it itself. */
   photoTide: number | null;
   /** The engine is fetched only when a picture is about to be drawn. */
-  load: () => Promise<(options: SceneOptions) => Promise<Scene>>;
+  load: View;
 }
-
-/** Water seen from its shore, at one of the scenes. */
-const shore =
-  (scene: () => Promise<{ place: Place }>): Webcam["load"] =>
-  async () => {
-    const [{ lagoon }, { place }] = await Promise.all([
-      import("./engine/lagoon"),
-      scene(),
-    ]);
-    return (options) => lagoon(place, options);
-  };
 
 const estuary: Webcam = {
   alt: "The estuary from its north shore, looking south over the water.",
   facing: 166.5,
   sill: 3.06,
   photoTide: null,
-  load: shore(() => import("./scenes/malahide-north/place")),
+  load: malahideNorth,
 };
 
 const WEBCAMS: Readonly<Record<WebcamSpot, readonly Webcam[]>> = {
@@ -57,7 +53,7 @@ const WEBCAMS: Readonly<Record<WebcamSpot, readonly Webcam[]>> = {
       facing: 163.4,
       sill: null,
       photoTide: null,
-      load: () => import("./engine/beach").then((m) => m.beach),
+      load: donabate,
     },
   ],
   portrane: [
@@ -67,7 +63,7 @@ const WEBCAMS: Readonly<Record<WebcamSpot, readonly Webcam[]>> = {
       facing: 9.7,
       sill: null,
       photoTide: 2.9,
-      load: shore(() => import("./scenes/portrane-rocks/place")),
+      load: portraneRocks,
     },
     {
       name: "The cliff",
@@ -75,7 +71,7 @@ const WEBCAMS: Readonly<Record<WebcamSpot, readonly Webcam[]>> = {
       facing: 123.9,
       sill: null,
       photoTide: 3,
-      load: shore(() => import("./scenes/portrane-cliff/place")),
+      load: portraneCliff,
     },
   ],
 };

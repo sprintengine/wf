@@ -36,3 +36,34 @@ export interface Conditions {
   /** The forecast height off the beach itself, metres, where there is one. */
   beach: number | null;
 }
+
+export type Failure = "lost" | "shader" | "blank";
+
+export interface Scene {
+  /** Draw other conditions: another hour, or the same one a little later. */
+  set(conditions: Conditions): void;
+  /** Hold the picture where it is, or let it move again. */
+  rest(held: boolean): void;
+  /** Stop drawing and let the graphics card's memory go. */
+  stop(): void;
+}
+
+export interface SceneOptions {
+  canvas: HTMLCanvasElement;
+  /** The device cannot keep up, so the picture has stopped as if it were paused. */
+  onStopped: () => void;
+  /** The first picture is on the canvas. */
+  onReady: () => void;
+  /** There is no picture, or no longer one. */
+  onFailed: (why: Failure) => void;
+}
+
+export type View = () => Promise<(options: SceneOptions) => Promise<Scene>>;
+
+export const malahideNorth: View;
+
+export const portraneRocks: View;
+
+export const portraneCliff: View;
+
+export const donabate: View;

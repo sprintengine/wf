@@ -65,7 +65,8 @@ lists the checks a change has to pass. Report security problems privately, as
 
 The code is licensed under the [GNU Affero General Public License v3.0](LICENSE)
 (`AGPL-3.0-only`): if you run a modified version as a service, you must offer
-its source to the people using it. Data the site reads keeps its own licence,
+its source to the people using it. The built files of the Force 5 physics engine in
+`spot/web/webcam/engine/` are not covered by it: all rights to them are reserved. Data the site reads keeps its own licence,
 credited where it is shown: forecasts from Met Éireann, DWD, ECMWF, NOAA,
 Météo-France and the Marine Institute (its surface currents among them, a rough
 guide and not for safety); Northern Ireland's tides from the

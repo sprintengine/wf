@@ -1,0 +1,1 @@
+const e=o=>async()=>{const[{lagoon:t},{place:r}]=await Promise.all([import("./lagoon.js"),o()]);return n=>t(r,n)};export const malahideNorth=e(()=>import("./malahide-north.js")),portraneRocks=e(()=>import("./portrane-rocks.js")),portraneCliff=e(()=>import("./portrane-cliff.js")),donabate=()=>import("./beach.js").then(o=>o.beach);

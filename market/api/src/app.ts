@@ -489,12 +489,11 @@ export function createApp(deps: AppDeps) {
           );
         }
       }
+      // Asked for first: a listing that is removed lets go of its photos.
+      const photos = await repo.listingPhotos(current.id);
       const listing = await repo.setListingStatus(current.id, body.status);
-      if (body.status === "removed") {
-        await discard(
-          (await repo.listingPhotos(current.id)).map((p) => p.storageKey),
-        );
-      }
+      if (body.status === "removed")
+        await discard(photos.map((p) => p.storageKey));
       return c.json({ ...listing!, saved: current.saved, isOwner: true });
     },
   );

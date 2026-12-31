@@ -230,6 +230,7 @@ export function memoryRepo(
         updatedAt: at,
         soldAt: status === "sold" ? at : null,
       };
+      if (status === "removed") s.photos = [];
       return view(s, null);
     },
 

@@ -1,0 +1,9 @@
+{
+  "name": "wingfoil-live",
+  "private": true,
+  "type": "module",
+  "description": "Cloudflare's runtime, for the live suite alone (docs/LIVE_TESTS.md)",
+  "dependencies": {
+    "miniflare": "5.20261217.1"
+  }
+}

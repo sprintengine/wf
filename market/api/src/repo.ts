@@ -70,6 +70,7 @@ export interface Repo {
     fields: ListingFields,
     photos: PhotoRow[],
   ): Promise<Listing>;
+  /** Removed, it lets go of its photos, which the caller deletes. */
   setListingStatus(id: string, status: ListingStatus): Promise<Listing | null>;
   listBySeller(sellerId: string): Promise<Listing[]>;
   countActiveBySeller(sellerId: string): Promise<number>;

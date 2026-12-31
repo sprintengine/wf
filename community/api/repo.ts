@@ -166,6 +166,11 @@ export interface Repo {
    */
   removeMessage(id: string, removedBy: string): Promise<Message | null>;
   /**
+   * Lets a message's photos go, and answers their storage keys. For what its
+   * author deletes: what the team removes keeps them, for the team to see.
+   */
+  dropPhotos(messageId: string): Promise<string[]>;
+  /**
    * Idempotent. The message's counts change in the same transaction. Null in
    * a removed thread, as editMessage. A reaction newly on tells the message's
    * author in a `reaction` row, folded per message, one count per person.

@@ -39,6 +39,7 @@ import {
   createCommentsRouter,
   type CommentsDeps,
 } from "../../../comments/api/router.js";
+import { mentionsOf } from "../../../comments/api/mentions.js";
 import { subjectsOf } from "../../../comments/api/subjects.js";
 import {
   createLostFoundRouter,
@@ -149,7 +150,7 @@ export interface AppDeps {
    */
   alerts?: AlertsDeps;
   /** Comments, on whatever has them. Left out, /api/comments is not mounted. */
-  comments?: Omit<CommentsDeps, "people" | "subjects">;
+  comments?: Omit<CommentsDeps, "people" | "subjects" | "mentions">;
   /** Lost and found. Left out, /api/lost-found is not mounted. */
   lostFound?: Omit<LostFoundDeps, "people" | "storage">;
   /** Events on the map. Left out, /api/events is not mounted. */
@@ -489,12 +490,11 @@ export function createApp(deps: AppDeps) {
           );
         }
       }
+      // Asked for first: a listing that is removed lets go of its photos.
+      const photos = await repo.listingPhotos(current.id);
       const listing = await repo.setListingStatus(current.id, body.status);
-      if (body.status === "removed") {
-        await discard(
-          (await repo.listingPhotos(current.id)).map((p) => p.storageKey),
-        );
-      }
+      if (body.status === "removed")
+        await discard(photos.map((p) => p.storageKey));
       return c.json({ ...listing!, saved: current.saved, isOwner: true });
     },
   );
@@ -799,33 +799,44 @@ export function createApp(deps: AppDeps) {
       enabled: features.gust,
     }),
   );
-  if (deps.comments)
+  if (deps.comments) {
+    // A section that is switched off has nothing in it.
+    const sections = {
+      people,
+      events: features.events ? deps.events?.repo : undefined,
+      sessions:
+        features.sessions && deps.sessions
+          ? { repo: deps.sessions.repo, now: deps.sessions.now ?? now }
+          : undefined,
+      lostFound: features.lostFound ? deps.lostFound?.repo : undefined,
+    };
+    const subjects = subjectsOf({
+      ...sections,
+      listing: async (id, { userId }) => {
+        if (!features.market) return null;
+        try {
+          return (await visibleListing(id, userId)).title;
+        } catch (err) {
+          if (err instanceof HTTPException) return null;
+          throw err;
+        }
+      },
+    });
     app.route(
       "/api/comments",
       createCommentsRouter({
         people,
-        subjects: subjectsOf({
-          people,
-          // A section that is switched off has nothing in it.
-          events: features.events ? deps.events?.repo : undefined,
-          sessions:
-            features.sessions && deps.sessions
-              ? { repo: deps.sessions.repo, now: deps.sessions.now ?? now }
-              : undefined,
-          lostFound: features.lostFound ? deps.lostFound?.repo : undefined,
-          listing: async (id, { userId }) => {
-            if (!features.market) return null;
-            try {
-              return (await visibleListing(id, userId)).title;
-            } catch (err) {
-              if (err instanceof HTTPException) return null;
-              throw err;
-            }
-          },
+        subjects,
+        mentions: mentionsOf({
+          ...sections,
+          subjects,
+          listings: features.market ? repo : undefined,
+          now,
         }),
         ...deps.comments,
       }),
     );
+  }
   if (deps.lostFound)
     app.route(
       "/api/lost-found",

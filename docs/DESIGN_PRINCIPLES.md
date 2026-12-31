@@ -2675,3 +2675,15 @@ says the day, and both fold away a moment after.
   with it, and from a week on the date too.
 - **What is pressed is still 44px tall.** It reaches past the line, over the map.
 - **With a spot's card open the day comes alone,** the card having the hours.
+
+**2026-12-31 — The hour's card starts with the wind, and ends with the next good
+time.** The owner: "why [...] would it show the next good time before it's
+even showing me now conditions? And you don't need the word now." So the card
+reads down in one order: the wind and its stars, then the waves (or the water),
+the tide and the weather, then the next good time.
+
+- **The one line across the card is over the next good time,** between the hour
+  that the card reads and what is ahead. None stands between the wind and the rest.
+- **Now has no name.** Another hour is named at the end of the stars' row, so
+  the card is the same height at every hour.
+- **Water with no waves says its temperature once.**

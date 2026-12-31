@@ -2,9 +2,11 @@
 import json
 from pathlib import Path
 import unittest
+from datetime import datetime, timedelta, timezone
 
 import fetch_tides
 from fetch_forecast import irish
+import publish_s3
 import tides_ni
 
 HERE = Path(__file__).resolve().parent
@@ -35,3 +37,21 @@ class BritishPlacesTests(unittest.TestCase):
         self.assertIn("a year of the gauge", fetch_tides.ni_datum_note(stations["Lowestoft"], stations))
         ni = tides_ni.load()["stations"]
         self.assertIn("a month of the gauge", fetch_tides.ni_datum_note(ni["Portrush"], ni))
+
+    def test_the_largest_british_tide_may_be_published(self):
+        stations = tides_ni.load(fetch_tides.GB_CONSTANTS)["stations"]
+        # A spring tide at the equinox.
+        start = datetime(2027, 3, 22, tzinfo=timezone.utc)
+        end = start + timedelta(days=5)
+        coverage = {"from": start.isoformat(), "to": end.isoformat()}
+
+        def file(identifier):
+            curve, events = tides_ni.station_series(stations, "Avonmouth_Portbury", start, end, 10)
+            return {"station": identifier, "datum": "LAT", **coverage, "stepMinutes": 10,
+                    "curve": curve, "events": events}
+
+        highest = file("Avonmouth_Portbury")
+        self.assertGreater(max(highest["curve"]), 12)
+        publish_s3.validate_station_file(highest, "Avonmouth_Portbury", coverage)
+        with self.assertRaisesRegex(ValueError, "Implausible"):
+            publish_s3.validate_station_file(file("Dublin_Port"), "Dublin_Port", coverage)

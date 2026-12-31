@@ -346,6 +346,7 @@ export const SITE_ROWS = [
   "Spot finder",
   "Chart",
   "Community",
+  "Add a webcam",
   "Lost and found",
   "Marketplace",
   "Leaderboards",
@@ -355,6 +356,7 @@ export const SITE_ROWS = [
   "Use with AI",
   "Your account",
   "Your activities",
+  "Your contributions",
   "Settings",
 ];
 

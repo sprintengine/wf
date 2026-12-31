@@ -47,6 +47,7 @@ import { windStop } from "../../../shared/web/windStops";
 import { StarGlyphs } from "../../../ui";
 import { RING, tv, type VariantProps } from "../../../ui/tv";
 import type { Spot } from "./NewThreadDialog";
+import { countyName } from "../../../site/shared/county";
 
 export const spotCardStyles = tv({
   slots: {
@@ -241,7 +242,7 @@ export function SpotCardView({
         {kind && <span className={styles.kind()}>{kind}</span>}
         <span className={styles.head()}>
           <span className={styles.name()}>{spot.name}</span>
-          <span className={styles.county()}>Co. {spot.county}</span>
+          <span className={styles.county()}>{countyName(spot.county)}</span>
         </span>
         {reading ? (
           <span className={styles.now()}>

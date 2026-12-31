@@ -31,6 +31,7 @@ import {
   routed,
   withoutNewThread,
 } from "../router";
+import { countyName } from "../../../site/shared/county";
 
 export const newThreadStyles = tv({
   slots: {
@@ -103,7 +104,8 @@ export interface Spot {
   lon?: number;
 }
 
-export const spotLabel = (spot: Spot) => `${spot.name}, Co. ${spot.county}`;
+export const spotLabel = (spot: Spot) =>
+  `${spot.name}, ${countyName(spot.county)}`;
 
 /** The spots in the order a reader looks for one: by name. */
 export function spotOptions(spots: readonly Spot[]): Spot[] {

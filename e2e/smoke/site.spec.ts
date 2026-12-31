@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { VISITED_KEY } from "../../landing/web/visitor";
 
 /**
  * What a visitor needs from a deployed site, checked against real forecasts on
@@ -26,6 +27,11 @@ test("the finder's map draws every riding place, and the chart reads this deploy
   page,
 }) => {
   const errors = pageErrors(page);
+  // A device that has used the site before: a new one's root is the landing page.
+  await page.addInitScript(
+    (key) => localStorage.setItem(key, "1"),
+    VISITED_KEY,
+  );
   await page.goto("/");
   await expect(page).toHaveTitle(/wingfoil\.ie/);
   await expect(page.locator(".maplibregl-canvas")).toBeVisible({

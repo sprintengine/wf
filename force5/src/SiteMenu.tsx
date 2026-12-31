@@ -54,6 +54,7 @@ import { FEATURES, type SiteFeatures } from "../../shared/web/features";
 import {
   about,
   account,
+  beacon,
   community,
   lostFound,
   track,
@@ -64,6 +65,7 @@ import {
   starsFrom,
   tour,
   useWithAi,
+  webcam,
   windMap,
   type GlyphDef,
 } from "../../shared/web/glyphSet";
@@ -75,6 +77,7 @@ import {
   type SiteNavRow,
   type SitePageId,
 } from "./siteNav";
+import { BRAND } from "../../site/shared/brand.js";
 
 /*
  * The one hook left on the menu, and it draws nothing: e2e/site-menu.spec.ts
@@ -96,6 +99,8 @@ const ROW_GLYPH: Record<SiteNavRow["id"], GlyphDef> = {
   "lost-found": lostFound,
   sessions: track,
   leaderboards: trophy,
+  contributions: beacon,
+  "add-webcam": webcam,
   ai: useWithAi,
 };
 
@@ -530,7 +535,7 @@ export function SiteMenu({
             <a
               href={FINDER_HREF}
               className={styles.brand()}
-              aria-label="wingfoil.ie, the Spot finder"
+              aria-label={`${BRAND.name}, the Spot finder`}
               draggable={false}
               onClick={(event) => {
                 if (plainPress(event) && go?.finder) {

@@ -26,6 +26,7 @@ import {
 import { setStaff, sqliteUsersRepo } from "../../../site/api/repo-sqlite.js";
 import { sqliteRidersRepo } from "../../../site/api/riders-sqlite.js";
 import type { VideoFiles } from "../../../videos/api/files.js";
+import { sqlitePointsRepo } from "../../../points/api/repo.js";
 import { sqliteVideosRepo } from "../../../videos/api/repo.js";
 import { createApp } from "./app.js";
 import { clerkVerifier, devVerifier } from "./auth.js";
@@ -97,6 +98,7 @@ export async function createServer(
           ? { siteUrl: config.mail.siteUrl, to: config.mail.replyTo, send }
           : undefined,
     },
+    points: { repo: sqlitePointsRepo(db), forecast },
     clerkMail:
       config.mail && send
         ? { ...config.mail, community: features.community, send }

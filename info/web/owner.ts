@@ -5,6 +5,7 @@
  * both from repository variables (docs/RELEASES.md). A build without them
  * says so in general words and points to GitHub.
  */
+import { BRAND } from "../../site/shared/brand";
 const said = (value: string | undefined) => value?.trim() || null;
 
 /** The person responsible for the site: the data controller. */
@@ -14,5 +15,5 @@ export const OWNER_NAME = said(import.meta.env.VITE_SITE_OWNER);
 export const CONTACT_EMAIL = said(import.meta.env.VITE_CONTACT_EMAIL);
 
 export const RUN_BY = OWNER_NAME
-  ? `wingfoil.ie is a free site run by ${OWNER_NAME}, in Ireland`
-  : "wingfoil.ie is a free site run by one person, in Ireland";
+  ? `${BRAND.name} is a free site run by ${OWNER_NAME}, in Ireland`
+  : `${BRAND.name} is a free site run by one person, in Ireland`;

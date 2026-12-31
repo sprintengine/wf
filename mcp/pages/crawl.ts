@@ -15,7 +15,9 @@ import {
   spotHref,
   spotIdFromPath,
 } from "../../force5/src/siteNav.js";
+import { HOME_BRAND, type Brand } from "../../site/shared/brand.js";
 import { SITE, type HeadSpot } from "./head.js";
+import { countyName } from "../../site/shared/county.js";
 
 /** As spot/web/point.ts `SPOT_NEARBY` and `SPOT_NEARBY_KM`. */
 const SPOT_NEARBY = 9;
@@ -127,7 +129,7 @@ function nearbyList(places: readonly HeadSpot[]): string {
     return `<p>There is no other spot close by. ${link("/spot", "All spots by county")}</p>`;
   const items = places
     .map((spot) => {
-      const where = spot.county ? `, Co. ${spot.county}` : "";
+      const where = spot.county ? `, ${countyName(spot.county)}` : "";
       return `<li>${link(spotHref(spot.id), `${spot.name}${where}`)}</li>`;
     })
     .join("");
@@ -153,6 +155,7 @@ function countPhrase(count: number, singular: string, plural: string) {
 export function crawlHtml(
   pathname: string,
   spots: ReadonlyMap<string, HeadSpot>,
+  brand: Brand = HOME_BRAND,
 ): string {
   const count = spots.size;
   const places = count > 0 ? countPhrase(count, "spot", "spots") : "every spot";
@@ -160,15 +163,15 @@ export function crawlHtml(
   if (pathname === "/" || pathname === "") {
     return [
       crumbs([{ name: "Wing foil forecast" }]),
-      `<h1>Wing foil forecast Ireland</h1>`,
-      `<p>Hourly wind, wave and tide forecasts for ${places} in Ireland, with stars for the best times to go. ${link("/spot", count > 0 ? `All ${places} by county` : "All spots by county")}.</p>`,
+      `<h1>Wing foil forecast ${brand.placeTitle}</h1>`,
+      `<p>Hourly wind, wave and tide forecasts for ${places} in ${brand.place}, with stars for the best times to go. ${link("/spot", count > 0 ? `All ${places} by county` : "All spots by county")}.</p>`,
       countyLists(spots),
     ].join("");
   }
   if (/^\/spot\/?$/.test(pathname)) {
     return [
       crumbs([{ href: "/", name: "Wing foil forecast" }, { name: "Spots" }]),
-      `<h1>Wing foil spots in Ireland</h1>`,
+      `<h1>Wing foil spots in ${brand.place}</h1>`,
       `<p>${riding} by county, each with an hourly wind, tide and star rating.</p>`,
       countyLists(spots),
     ].join("");
@@ -203,7 +206,7 @@ export function crawlHtml(
     }
     const spot = spots.get(id);
     if (!spot) return notFoundCrawl();
-    const where = spot.county ? `, Co. ${spot.county}` : "";
+    const where = spot.county ? `, ${countyName(spot.county)}` : "";
     const near =
       Number.isFinite(spot.lat) && Number.isFinite(spot.lon)
         ? around(
@@ -242,7 +245,7 @@ export function crawlHtml(
         { href: "/", name: "Wing foil forecast" },
         { name: "AI assistant" },
       ]),
-      `<h1>Ireland wing foil forecast for an AI assistant</h1>`,
+      `<h1>${brand.placeTitle} wing foil forecast for an AI assistant</h1>`,
       `<p>The same hourly wind, tide and star ratings as the site, for an assistant to read. ${link("/spot", "All spots by county")}.</p>`,
     ].join("");
   }

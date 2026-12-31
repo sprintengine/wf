@@ -12,7 +12,7 @@
  */
 import { useEffect, useState } from "react";
 import { chartCentre, type LatLon } from "../lastView";
-import { IRELAND_CENTRE } from "./finder";
+import { BRAND } from "../../site/shared/brand";
 
 export const LOCATION_KEY = "wingfoil.finder.location.v1";
 
@@ -39,7 +39,7 @@ function keep(answer: Answer) {
 }
 
 /** Where the place came from: the rider's browser, the chart, or neither. */
-export type PlaceSource = "rider" | "chart" | "ireland";
+export type PlaceSource = "rider" | "chart" | "home";
 
 export interface RiderPlace {
   at: LatLon;
@@ -58,7 +58,7 @@ const fallback = (): Place => {
   const chart = chartCentre();
   return chart
     ? { at: chart, source: "chart" }
-    : { at: IRELAND_CENTRE, source: "ireland" };
+    : { at: BRAND.centre, source: "home" };
 };
 
 /**

@@ -14,10 +14,11 @@
  */
 import { THEME_EVENT } from "../../shared/web/theme";
 import { windColor, windCss } from "../../force5/src/windPalette";
+import { BRAND } from "../../site/shared/brand";
 
 /** The line the scene opens with, word by word, its second line softer. */
 const INTRO = [
-  ["wingfoil.ie", "is", "fully", "compatible"],
+  [BRAND.name, "is", "fully", "compatible"],
   ["with", "your", "bots."],
 ];
 const QUESTION = "Where should I wing foil this Saturday?";
@@ -308,10 +309,10 @@ export function startScene(stage: HTMLElement): () => void {
     if (li === 1) wrap.className = "ai-soft";
     line.forEach((word, wi) => {
       const w = document.createElement("span");
-      w.className = word === "wingfoil.ie" ? "w ai-wm" : "w";
+      w.className = word === BRAND.name ? "w ai-wm" : "w";
       [...word].forEach((ch, ci) => {
         const c = document.createElement("span");
-        c.className = word === "wingfoil.ie" && ci >= 8 ? "c ai-wm-ie" : "c";
+        c.className = word === BRAND.name && ci >= BRAND.mark[0].length ? "c ai-wm-ie" : "c";
         c.textContent = ch;
         w.append(c);
       });
@@ -438,7 +439,7 @@ export function startScene(stage: HTMLElement): () => void {
     ctext.classList.add("ph");
     send.classList.remove("hot", "press");
     toolIcon.innerHTML = '<span class="ai-spin"></span>';
-    toolText.textContent = "Checking wingfoil.ie";
+    toolText.textContent = `Checking ${BRAND.name}`;
     toolText.className = "ai-shimmer";
     map.classList.remove("live", "pinned");
     hours.classList.remove("on");
@@ -471,7 +472,7 @@ export function startScene(stage: HTMLElement): () => void {
     toolIcon.innerHTML =
       '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
     toolText.className = "";
-    toolText.innerHTML = 'Read wingfoil.ie <span class="more">· Sat, 6 spots</span>';
+    toolText.innerHTML = `Read ${BRAND.name} <span class="more">· Sat, 6 spots</span>`;
   }
 
   /** The last beat, at once: everything in its place, the chart drawn. */

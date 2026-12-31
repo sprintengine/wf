@@ -1,0 +1,520 @@
+/**
+ * A view for a webcam, filmed at a spot or anywhere on the coast, at
+ * /add-webcam: film it here or choose a video, then the video, the place, the
+ * way it looks and a name on one screen, and thanks. It goes to the site's
+ * team and is shown to nobody else (videos/api/router.ts).
+ */
+import { ArrowLeft, LocateFixed, Video } from "lucide-react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
+import { CHART_HREF, spotHref } from "../../../force5/src/siteNav";
+import {
+  distanceKm,
+  loadSpots,
+  type RidingSpot,
+} from "../../../mcp/api/forecast";
+import { SiteAuthProvider, useSiteAuth } from "../../../shared/web/auth";
+import { siteSource } from "../../../shared/web/forecastSource";
+import { said } from "../../../shared/web/http";
+import { useExactTitle } from "../../../shared/web/usePageTitle";
+import { RiderSync } from "../../../shared/web/useRiderSync";
+import { ADD_WEBCAM_TITLE } from "../../../site/shared/pageTitle";
+import {
+  Button,
+  Field,
+  FileButton,
+  Force5,
+  Heading,
+  TextInput,
+} from "../../../ui";
+import { tv } from "../../../ui/tv";
+import {
+  NAME_MAX,
+  type FacingSource,
+  type VideoFacts,
+} from "../../../videos/shared/types";
+import { SpotFrame } from "../Frame";
+import { startCompass, type Compass } from "./compass";
+import { readVideo } from "./fileFacts";
+import { canFilm } from "./film";
+import { Filming, minutes } from "./Filming";
+import type { Point } from "./PlaceMap";
+import { refusal, videoUpload } from "./send";
+import { fieldOf, timeOf } from "./time";
+import { useAwake } from "./useAwake";
+import { useWhereabouts, type Fix } from "./whereabouts";
+
+const PlaceMap = lazy(() => import("./PlaceMap"));
+
+const styles = tv({
+  slots: {
+    page: "mx-auto flex w-full max-w-dialog-wide flex-1 flex-col gap-3 pt-3 pb-safe-4",
+    head: "flex items-center gap-3",
+    shot: "relative m-0 flex min-h-56 flex-1 flex-col overflow-hidden rounded-dialog bg-photo-shade text-center text-prose font-semibold text-photo-line wide:max-h-120",
+    sky: "grid flex-2 place-items-center bg-scene-sky",
+    water: "grid flex-3 place-items-center bg-scene-sea-1",
+    near: "grid flex-3 place-items-center bg-scene-sand/35",
+    line: "m-0 text-prose",
+    here: "flex min-h-6 flex-wrap items-center gap-x-2 text-prose",
+    at: "ml-auto text-body text-ink-muted tabular-nums",
+    ways: "grid gap-2.5",
+    quiet: "m-0 text-body text-ink-muted",
+    error: "m-0 text-body text-warn",
+    clip: "relative h-40 shrink-0 overflow-hidden rounded-surface bg-photo-shade wide:h-56",
+    film: "size-full object-cover",
+    pill: "absolute bottom-2.5 left-2.5 rounded-full bg-photo-pill/80 px-3 py-1 text-body font-medium text-photo-line tabular-nums",
+    again: "absolute top-2 right-2",
+    map: "flex min-h-52 flex-1 flex-col",
+    said: "flex flex-wrap items-baseline justify-between gap-x-3",
+    done: "my-auto grid gap-4",
+    still:
+      "relative aspect-video overflow-hidden rounded-dialog bg-photo-shade",
+  },
+});
+
+const POINTS = [
+  "north",
+  "north-east",
+  "east",
+  "south-east",
+  "south",
+  "south-west",
+  "west",
+  "north-west",
+];
+export const facingWords = (degrees: number) =>
+  POINTS[Math.round(degrees / 45) % 8];
+
+/** Nearer than this, a video is of the spot. */
+const OF_SPOT_KM = 5;
+/** The middle of Ireland, where the map opens when nothing says where. */
+const IRELAND: Point = { lat: 53.4, lon: -7.8 };
+
+const nearest = (spots: readonly RidingSpot[], at: Point) =>
+  spots.reduce<{ spot: RidingSpot; km: number } | null>((best, spot) => {
+    const km = distanceKm(spot, at);
+    return best && best.km <= km ? best : { spot, km };
+  }, null);
+const coordinates = ({ lat, lon }: Point) =>
+  `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+const filmedAt = new Intl.DateTimeFormat("en-IE", {
+  timeZone: "Europe/Dublin",
+  day: "numeric",
+  month: "short",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+interface Chosen {
+  url: string;
+  facts: VideoFacts;
+  upload: ReturnType<typeof videoUpload>;
+  /** Where the pin starts, and whether that is anybody's word yet. */
+  start: Point;
+  zoom: number;
+  placeFrom: "file" | "spot" | null;
+}
+
+export default function AddWebcam() {
+  useExactTitle(ADD_WEBCAM_TITLE);
+  return (
+    <SiteAuthProvider home="/">
+      <RiderSync />
+      <Adding />
+    </SiteAuthProvider>
+  );
+}
+
+function Adding() {
+  const s = styles();
+  const id = useId();
+  const auth = useSiteAuth();
+  const session = useRef(auth);
+  session.current = auth;
+  const [spotId] = useState(() =>
+    new URLSearchParams(window.location.search).get("spot"),
+  );
+  const [spots, setSpots] = useState<readonly RidingSpot[]>([]);
+  useEffect(() => {
+    void loadSpots(siteSource()).then(setSpots, (reason: unknown) =>
+      setError(said(reason)),
+    );
+  }, []);
+  const spot = spots.find((one) => one.id === spotId) ?? null;
+  const fix = useWhereabouts(true);
+
+  const [films] = useState(canFilm);
+  const [compass, setCompass] = useState<Compass | null>(null);
+  /** The browser gives us no camera: the phone's own is opened instead. */
+  const [refused, setRefused] = useState(false);
+  const [chosen, setChosen] = useState<Chosen | null>(null);
+  const [moved, setMoved] = useState<Point | null>(null);
+  const [facing, setFacing] = useState<{
+    to: number;
+    from: FacingSource;
+  } | null>(null);
+  const [name, setName] = useState("");
+  const [filmed, setFilmed] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [progress, setProgress] = useState<number | null>(null);
+  const [sent, setSent] = useState(false);
+  const stop = useRef<AbortController | null>(null);
+  const sending = progress !== null;
+  useAwake(sending);
+
+  const url = chosen?.url;
+  useEffect(() => () => void (url && URL.revokeObjectURL(url)), [url]);
+  useEffect(() => () => stop.current?.abort(), []);
+  useEffect(() => () => compass?.stop(), [compass]);
+  // A film that is not sent is nowhere else.
+  const unsent = chosen !== null && !sent;
+  useEffect(() => {
+    if (!unsent) return;
+    const ask = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", ask);
+    return () => window.removeEventListener("beforeunload", ask);
+  }, [unsent]);
+
+  /** `at` is where the phone was, for one filmed just now. */
+  const take = (file: File, facts: VideoFacts, at: Fix | null) => {
+    const known = at ? { ...facts, ...at } : facts;
+    const byFile =
+      known.lat !== null && known.lon !== null
+        ? { lat: known.lat, lon: known.lon }
+        : null;
+    // At home with a video of the spot, the phone's place is not the video's.
+    const by =
+      fix && !(spot && distanceKm(spot, fix) > OF_SPOT_KM) ? fix : spot;
+    setChosen({
+      url: URL.createObjectURL(file),
+      facts: known,
+      upload: videoUpload(
+        file,
+        async () => (await session.current.getToken()) ?? null,
+      ),
+      start: byFile ?? by ?? IRELAND,
+      zoom: byFile || by ? 13.5 : 6,
+      placeFrom: byFile ? "file" : by ? "spot" : null,
+    });
+    setFacing(
+      known.facingDeg === null
+        ? null
+        : { to: known.facingDeg, from: at ? "compass" : "file" },
+    );
+    setMoved(null);
+    setFilmed("");
+    setCompass(null);
+  };
+  const choose = (file: File, justNow: boolean) => {
+    const no = refusal(file);
+    setError(no);
+    if (!no)
+      void readVideo(file).then((facts) =>
+        take(file, facts, justNow && facts.lat === null ? fix : null),
+      );
+  };
+  const aim = useCallback(
+    (to: number | null) =>
+      setFacing((was) =>
+        was && was.from !== "sea"
+          ? was
+          : to === null
+            ? null
+            : { to, from: "sea" },
+      ),
+    [],
+  );
+
+  const home = spot ? spotHref(spot.id) : "/";
+  const back = spot ? spotHref(spot.id) : CHART_HREF;
+  const head = (
+    <div className={s.head()}>
+      <Button icon size="lg" aria-label="Back" href={home}>
+        <ArrowLeft size={20} strokeWidth={1.75} aria-hidden="true" />
+      </Button>
+      <Heading level="section" as="h1">
+        Add a webcam to the community
+      </Heading>
+    </div>
+  );
+  const wrong = error !== null && (
+    <p className={s.error()} role="alert">
+      {error}
+    </p>
+  );
+
+  if (sent && chosen)
+    return (
+      <SpotFrame back={back}>
+        <main className={s.page()}>
+          <div className={s.done()}>
+            <div className={s.still()}>
+              <video
+                className={s.film()}
+                src={`${chosen.url}#t=0.1`}
+                muted
+                playsInline
+                preload="metadata"
+              />
+              <span className={s.pill()}>
+                <Force5 short />
+              </span>
+            </div>
+            <Heading level="page">Thanks, we have it</Heading>
+            <p className={s.line()}>Hang tight, we’ll confirm this shortly.</p>
+          </div>
+          <Button variant="primary" size="lg" href={home}>
+            Done
+          </Button>
+        </main>
+      </SpotFrame>
+    );
+
+  if (!chosen) {
+    const near = fix && nearest(spots, fix);
+    const none = auth.provider === "none";
+    return (
+      <SpotFrame back={back}>
+        <main className={s.page()}>
+          {head}
+          <div className={s.shot()}>
+            <span className={s.sky()}>A bit of sky</span>
+            <span className={s.water()}>The water</span>
+            <span className={s.near()}>Some foreground</span>
+          </div>
+          <p className={s.line()}>
+            Phone sideways, held still. The longer the better.
+          </p>
+          <div className={s.here()} data-here={fix ? "" : undefined}>
+            {fix && (
+              <>
+                <LocateFixed size={18} strokeWidth={1.75} aria-hidden="true" />
+                <b>
+                  {near && near.km <= OF_SPOT_KM
+                    ? near.spot.name
+                    : "You’re here"}
+                </b>
+                <span className={s.at()}>{coordinates(fix)}</span>
+              </>
+            )}
+          </div>
+          {wrong}
+          <div className={s.ways()}>
+            {!auth.signedIn ? (
+              <Button
+                variant="primary"
+                size="lg"
+                disabled={none || !auth.loaded}
+                onClick={auth.signIn}
+              >
+                {none ? "You can’t sign in right now" : "Sign in to add yours"}
+              </Button>
+            ) : (
+              <>
+                {films &&
+                  (refused ? (
+                    <FileButton
+                      variant="primary"
+                      size="lg"
+                      accept="video/*"
+                      capture="environment"
+                      onFiles={([file]) => choose(file, true)}
+                    >
+                      <Video size={20} strokeWidth={1.75} aria-hidden="true" />
+                      Take video
+                    </FileButton>
+                  ) : (
+                    <Button
+                      variant="primary"
+                      size="lg"
+                      onClick={() => {
+                        setError(null);
+                        setCompass(startCompass());
+                      }}
+                    >
+                      <Video size={20} strokeWidth={1.75} aria-hidden="true" />
+                      Take video
+                    </Button>
+                  ))}
+                <FileButton
+                  variant={films ? "outline" : "primary"}
+                  size="lg"
+                  accept="video/*"
+                  onFiles={([file]) => choose(file, false)}
+                >
+                  Choose a video
+                </FileButton>
+              </>
+            )}
+          </div>
+        </main>
+        {compass && (
+          <Filming
+            compass={compass}
+            onClose={() => setCompass(null)}
+            onRefused={() => {
+              setCompass(null);
+              setRefused(true);
+              setError(
+                "We couldn’t use the camera here. Take video now opens your phone’s own.",
+              );
+            }}
+            onFilmed={({ file, facts }, heading) =>
+              take(
+                file,
+                {
+                  ...facts,
+                  facingDeg: heading,
+                  facingFrom: heading === null ? null : "magnetic",
+                },
+                fix,
+              )
+            }
+          />
+        )}
+      </SpotFrame>
+    );
+  }
+
+  const { facts } = chosen;
+  const at = moved ?? chosen.start;
+  const placeFrom = moved ? "rider" : chosen.placeFrom;
+  const ofSpot =
+    spot && distanceKm(spot, at) <= OF_SPOT_KM
+      ? spot
+      : nearest(spots, at)?.spot;
+  const time = facts.takenAt ? Date.parse(facts.takenAt) : timeOf(filmed);
+  const late = time !== null && time > Date.now() + 600_000;
+
+  const send = () => {
+    if (time === null || !placeFrom || !ofSpot) return;
+    const control = (stop.current = new AbortController());
+    setError(null);
+    setProgress(0);
+    chosen.upload
+      .send(
+        {
+          spotId: ofSpot.id,
+          filmedAt: new Date(time).toISOString(),
+          timeFrom: facts.takenAt ? "file" : "rider",
+          lat: at.lat,
+          lon: at.lon,
+          placeFrom,
+          facing: facing && facing.to,
+          facingFrom: facing && facing.from,
+          name: name.trim() || null,
+          felt: { windKn: null, gustKn: null, note: null },
+          file: facts,
+        },
+        setProgress,
+        control.signal,
+      )
+      .then(
+        () => setSent(true),
+        (reason: unknown) => {
+          if (!control.signal.aborted) setError(said(reason));
+        },
+      )
+      .finally(() => setProgress(null));
+  };
+
+  return (
+    <SpotFrame back={back}>
+      <main className={s.page()}>
+        {head}
+        <div className={s.clip()}>
+          <video
+            className={s.film()}
+            // A phone draws nothing of a video at rest until it is given a moment.
+            src={`${chosen.url}#t=0.1`}
+            autoPlay
+            loop
+            muted
+            playsInline
+            aria-label="Your video"
+          />
+          <span className={s.pill()} data-clip>
+            {[
+              facts.seconds && minutes(facts.seconds),
+              facts.takenAt && filmedAt.format(Date.parse(facts.takenAt)),
+            ]
+              .filter(Boolean)
+              .join(", ")}
+          </span>
+          <Button
+            className={s.again()}
+            disabled={sending}
+            onClick={() => setChosen(null)}
+          >
+            Again
+          </Button>
+        </div>
+        {(!facts.takenAt || late) && (
+          <Field
+            label="Filmed"
+            htmlFor={`${id}-filmed`}
+            error={late ? "That time has not come yet" : undefined}
+          >
+            <TextInput
+              id={`${id}-filmed`}
+              type="datetime-local"
+              value={filmed}
+              max={fieldOf(Date.now())}
+              onChange={(event) => setFilmed(event.target.value)}
+            />
+          </Field>
+        )}
+        <div className={s.map()}>
+          <Suspense fallback={null}>
+            <PlaceMap
+              start={chosen.start}
+              zoom={chosen.zoom}
+              here={fix}
+              facing={facing && facing.to}
+              onMove={setMoved}
+              onTurn={(to) => setFacing({ to, from: "rider" })}
+              onSea={aim}
+            />
+          </Suspense>
+        </div>
+        <div className={s.said()} data-said>
+          <Heading level="card" as="h2">
+            {placeFrom === null
+              ? "Where did you film it?"
+              : placeFrom === "spot"
+                ? "Did you film it here?"
+                : facing
+                  ? `Looking ${facingWords(facing.to)}`
+                  : "Which way does it look?"}
+          </Heading>
+          <span className={s.at()}>{coordinates(at)}</span>
+        </div>
+        <TextInput
+          aria-label="Name, optional"
+          placeholder="Name (optional)"
+          maxLength={NAME_MAX}
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+        />
+        <p className={s.quiet()}>Only our team sees your video.</p>
+        {wrong}
+        <Button
+          variant="primary"
+          size="lg"
+          disabled={sending || time === null || late || !placeFrom || !ofSpot}
+          onClick={send}
+        >
+          {sending ? `Sending ${Math.floor(progress * 100)}%` : "Send"}
+        </Button>
+      </main>
+    </SpotFrame>
+  );
+}

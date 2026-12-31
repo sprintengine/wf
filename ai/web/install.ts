@@ -7,8 +7,9 @@
  * The server (mcp/api/server.ts) is public and read-only over Streamable HTTP,
  * with no sign-in, so every app needs only its URL.
  */
+import { BRAND } from "../../site/shared/brand";
 export const SERVER_NAME = "wingfoil-ie";
-export const DISPLAY_NAME = "wingfoil.ie";
+export const DISPLAY_NAME = BRAND.name;
 
 /** The endpoint: the API's origin in production, this page's own in development. */
 export function mcpUrl(apiRoot: string, origin: string): string {
@@ -181,7 +182,7 @@ export function pasteLine(app?: string): string {
  * so it is asked to walk the rider through its own settings.
  */
 export const botPrompt = (url: string) =>
-  `Help me connect you to ${DISPLAY_NAME}, the wing foil forecast for Ireland. It has an MCP server at ${url} (streamable HTTP, free, read-only, no sign-in).
+  `Help me connect you to ${DISPLAY_NAME}, the wing foil forecast for ${BRAND.place}. It has an MCP server at ${url} (streamable HTTP, free, read-only, no sign-in).
 
 If you can run commands or edit your own settings, add it yourself and call it "${SERVER_NAME}". If you can't, tell me step by step where to add it as a custom connector in this app, with the address to copy.
 
@@ -209,7 +210,7 @@ export const geminiConfig = (url: string) =>
 /** Things worth asking, which exercise each tool the server offers. */
 export const EXAMPLE_PROMPTS: readonly string[] = [
   "When's the next good session after work near me?",
-  "Where's the best wing foiling in Ireland this Saturday, in daylight?",
+  `Where's the best wing foiling in ${BRAND.place} this Saturday, in daylight?`,
   "Is Brandon Bay worth the drive tomorrow afternoon? Do the models agree?",
   "What's the tide doing at Dollymount when the wind picks up?",
 ];

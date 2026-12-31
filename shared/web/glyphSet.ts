@@ -525,6 +525,18 @@ export const trophy: GlyphDef = [
   { d: "M7.5 4h9v5.5a4.5 4.5 0 0 1-9 0ZM12 14v3.5M8.5 20h7" },
   { d: "M7.5 5.8H4.2c0 3 1.2 4.6 3.6 5M16.5 5.8h3.3c0 3-1.2 4.6-3.6 5" },
 ];
+/** What a rider has done for others: a beacon, lit. */
+export const beacon: GlyphDef = [
+  { d: "M9.6 9h4.8L16 20H8ZM10 9V5.5h4V9M8.9 14.2h6.2" },
+  { d: "M17.4 5.6 20.6 4M17.4 8.4l3.2 1.4M6.6 5.6 3.4 4M6.6 8.4 3.4 9.8" },
+];
+/** A view of the water, filmed: a camera. */
+export const webcam: GlyphDef = [
+  {
+    d: "M4.5 7h9A1.5 1.5 0 0 1 15 8.5v7a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 3 15.5v-7A1.5 1.5 0 0 1 4.5 7Z",
+  },
+  { d: "M15 11l6-3v8l-6-3" },
+];
 /** A session: its track out from the shore, and back. */
 export const track: GlyphDef = [
   { d: "M7.2 17.6c5 0 11.8.6 11.8-3.4S5.5 11 5.5 7.4 11 4.6 16.6 5" },
@@ -586,3 +598,69 @@ export const level: GlyphDef = [
   { d: "M6 21l3-6.5 3 2 4-7M5 12.5l4.5-2.5 3.5 1.5" },
 ];
 export const external: GlyphDef = [{ d: "M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" }];
+
+/* ---- the forecasts ---- */
+
+/*
+ * A mark of our own for each forecast the site reads. The weather services keep
+ * their logos to themselves, so none of these is one or looks like one: each is
+ * the grid that the forecast is worked out on, in the colour that its line has
+ * on the graphs (`wind`). The marks are flat shapes with no ink, to be told
+ * apart at 16 pixels.
+ */
+const flat = (d: string, opacity?: number): GlyphPath => ({
+  d,
+  fill: "wind",
+  stroke: "none",
+  opacity,
+});
+const cell = (x: number, y: number, w: number, h = w) =>
+  `M${x} ${y}h${w}v${h}h${-w}Z`;
+/** HARMONIE: the finest grid, small squares. */
+export const gridHarmonie: GlyphDef = [
+  flat(
+    [3, 9.5, 16]
+      .map((y) => [3, 9.5, 16].map((x) => cell(x, y, 5)).join(""))
+      .join(""),
+  ),
+];
+/** ICON-EU: triangles. */
+export const gridIcon: GlyphDef = [
+  flat("M12 2.5 16.3 10.4H7.7ZM6.8 12.1 11.1 20H2.5ZM17.2 12.1 21.5 20h-8.6Z"),
+  flat("M8.4 12.1h7.2L12 18.7Z", 0.5),
+];
+/** ECMWF: an octahedron, whose faces its grid is laid out on. */
+export const gridEcmwf: GlyphDef = [
+  flat("M11.2 2.6V11.2H3.6ZM12.8 21.4V12.8h7.6Z"),
+  flat("M12.8 2.6V11.2h7.6ZM11.2 21.4V12.8H3.6Z", 0.5),
+];
+/** GFS: a cube, whose sides its grid is laid out on. */
+export const gridGfs: GlyphDef = [
+  flat("M12 2.5 19.8 7 12 11.5 4.2 7Z"),
+  flat("M3.4 8.5 11.2 13v8.8L3.4 17.3Z", 0.7),
+  flat("M20.6 8.5 12.8 13v8.8l7.8-4.5Z", 0.45),
+];
+/** The Met Office's waves: squares that are smaller near the coast. */
+export const gridMetOffice: GlyphDef = [
+  flat(
+    cell(3, 3, 11.5) +
+      cell(16, 3, 5) +
+      cell(16, 9.5, 5) +
+      cell(3, 16, 5) +
+      cell(9.5, 16, 5) +
+      cell(16, 16, 5),
+  ),
+];
+/** The Marine Institute's SWAN: a fine grid set in a wider one. */
+export const gridSwan: GlyphDef = [
+  { d: cell(3.8, 3.8, 16.4), stroke: "wind", width: 1.8 },
+  flat(cell(8, 8, 8)),
+];
+/** Copernicus IBI: cells taller than they are wide. */
+export const gridIbi: GlyphDef = [
+  flat(
+    [3, 9.5, 16]
+      .map((x) => cell(x, 3, 5, 8.2) + cell(x, 12.8, 5, 8.2))
+      .join(""),
+  ),
+];

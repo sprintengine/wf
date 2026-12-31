@@ -6,7 +6,7 @@
  * delete their own and report another's. The site's team can delete any, and
  * sees what has been reported here and elsewhere.
  */
-import { AtSign, Flag, Trash2 } from "lucide-react";
+import { ArrowUp, AtSign, Flag, Trash2 } from "lucide-react";
 import {
   useCallback,
   useEffect,
@@ -31,6 +31,8 @@ import {
   ConfirmDialog,
   Dialog,
   Heading,
+  LevelMark,
+  Pressable,
   Skeleton,
   Tag,
 } from "../../ui";
@@ -58,6 +60,8 @@ const styles = tv({
     time: "text-body whitespace-nowrap text-ink-muted tabular-nums",
     body: "m-0 max-w-measure text-prose leading-normal wrap-anywhere whitespace-pre-wrap text-ink-2",
     acts: "flex shrink-0 items-center pointer-coarse:-my-1.5",
+    votes:
+      "grid min-h-touch min-w-9 shrink-0 place-content-center justify-items-center gap-0.5 rounded-control text-body font-semibold text-ink-muted tabular-nums aria-pressed:text-chart-magenta",
     quiet: "m-0 text-prose text-ink-muted",
     error: "m-0 text-body text-warn",
     team: "flex flex-wrap items-center gap-2 text-body text-ink-2",
@@ -185,6 +189,34 @@ export default function Comments({
     );
   };
 
+  const upvote = (comment: Comment) => {
+    const { id, upvoted } = comment;
+    const set = (on: boolean) =>
+      setPage(
+        (was) =>
+          was && {
+            ...was,
+            comments: was.comments.map((c) =>
+              c.id === id && c.upvoted !== on
+                ? {
+                    ...c,
+                    upvoted: on,
+                    upvotes: (c.upvotes ?? 0) + (on ? 1 : -1),
+                  }
+                : c,
+            ),
+          },
+      );
+    setFailed(null);
+    set(!upvoted);
+    request<void>(api, upvoted ? "DELETE" : "PUT", `/${id}/upvote`).catch(
+      (reason: unknown) => {
+        set(Boolean(upvoted));
+        setFailed(said(reason));
+      },
+    );
+  };
+
   const keep = (comment: Comment) => {
     setFailed(null);
     request<void>(api, "DELETE", `/${comment.id}/reports`).then(
@@ -260,6 +292,7 @@ export default function Comments({
               signedIn={signedIn}
               onAsk={(what) => setAsking({ what, comment })}
               onKeep={() => keep(comment)}
+              onUpvote={() => upvote(comment)}
             />
           ))}
         </ul>
@@ -532,15 +565,17 @@ function OneComment({
   signedIn,
   onAsk,
   onKeep,
+  onUpvote,
 }: {
   comment: Comment;
   now: number;
   signedIn: boolean;
   onAsk: (what: Asking["what"]) => void;
   onKeep: () => void;
+  onUpvote: () => void;
 }) {
   const s = styles();
-  const { author, mine, reports } = comment;
+  const { author, mine, reports, upvotes, upvoted } = comment;
   // Only the site's team is told how many reports there are.
   const team = reports !== undefined;
   return (
@@ -549,6 +584,7 @@ function OneComment({
       <div className={s.column()}>
         <div className={s.head()}>
           <span className={s.name()}>{author.displayName}</span>
+          {author.level && <LevelMark level={author.level} size={18} />}
           {author.staff && <Tag>Team</Tag>}
           <time className={s.time()} dateTime={comment.createdAt}>
             {commentWhen(Date.parse(comment.createdAt), now)}
@@ -600,6 +636,30 @@ function OneComment({
           )}
         </div>
       )}
+      {upvotes !== undefined &&
+        (signedIn && !mine ? (
+          <Pressable
+            className={s.votes()}
+            aria-label={`Upvote ${author.displayName}’s comment, ${upvotes} so far`}
+            aria-pressed={Boolean(upvoted)}
+            title="Upvote"
+            onClick={onUpvote}
+          >
+            <ArrowUp size={18} strokeWidth={1.75} aria-hidden="true" />
+            {upvotes}
+          </Pressable>
+        ) : (
+          upvotes > 0 && (
+            <span
+              className={s.votes()}
+              role="img"
+              aria-label={upvotes === 1 ? "1 upvote" : `${upvotes} upvotes`}
+            >
+              <ArrowUp size={18} strokeWidth={1.75} aria-hidden="true" />
+              {upvotes}
+            </span>
+          )
+        ))}
     </li>
   );
 }

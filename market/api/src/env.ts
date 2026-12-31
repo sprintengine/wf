@@ -23,7 +23,7 @@ const EFFORTS: readonly CompanionEffort[] = [
  * FEATURE_COMMENTS the comments (comments/api);
  * FEATURE_LOST_FOUND lost and found (lostfound/api); FEATURE_SESSIONS the
  * sessions riders save, their profiles and the leaderboards (sessions/api); FEATURE_EVENTS events on
- * the map (events/api).
+ * the map (events/api); FEATURE_POINTS what riders earn for helping (points/api).
  */
 export interface Features {
   gust: boolean;
@@ -34,6 +34,7 @@ export interface Features {
   lostFound: boolean;
   events: boolean;
   sessions: boolean;
+  points: boolean;
 }
 
 export interface Config {
@@ -167,6 +168,7 @@ export function loadConfig(
     lostFound: env.FEATURE_LOST_FOUND === "1",
     events: env.FEATURE_EVENTS === "1",
     sessions: env.FEATURE_SESSIONS === "1",
+    points: env.FEATURE_POINTS === "1",
   };
 
   const adminToken = env.ALERTS_ADMIN_TOKEN?.trim() || null;

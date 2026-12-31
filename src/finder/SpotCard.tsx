@@ -55,6 +55,7 @@ import {
   type DayRow,
 } from "./finder";
 import type { Readings } from "./useReadings";
+import { countyName } from "../../site/shared/county";
 
 export const cardStyles = tv({
   slots: {
@@ -245,7 +246,7 @@ export function SpotCard(props: SpotCardProps) {
           </h3>
           {(spot.county || far) && (
             <span className={s.meta()}>
-              {spot.county && `Co. ${spot.county}`}
+              {spot.county && countyName(spot.county)}
               {spot.county && far && " · "}
               {far && (
                 <span className={s.km()} data-km>

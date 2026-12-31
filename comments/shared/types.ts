@@ -3,6 +3,8 @@
  * (comments/api) say to each other. Plain data, imported by both sides.
  */
 
+import type { LevelId } from "../../points/shared/types.js";
+
 /** What can be commented on, as the API's addresses name it. */
 export const COMMENT_KINDS = [
   "spots",
@@ -61,6 +63,8 @@ export interface Comment {
     avatarUrl: string | null;
     /** On the site's team. */
     staff: boolean;
+    /** Left out where points are switched off. */
+    level?: LevelId;
   };
   /** Plain words, what is named in them included. */
   body: string;
@@ -69,6 +73,9 @@ export interface Comment {
   createdAt: string;
   /** The reader wrote it. */
   mine: boolean;
+  /** How many people upvoted it, and whether the reader did. Left out with points off. */
+  upvotes?: number;
+  upvoted?: boolean;
   /** How many people have reported it. Sent to the site's team only. */
   reports?: number;
 }

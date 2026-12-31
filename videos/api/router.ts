@@ -6,7 +6,8 @@
  *   PUT  /files        one part (./files.ts)
  *   POST /             the parts are up: this is where and when it was filmed
  *   GET  /files/:key   the video, by the link in the team's email
- *   GET  /:id          everything kept with it, by the other link there
+ *   GET  /:id          everything kept with it, by the second link there
+ *   GET  /:id/award    what it is worth in points, by the third; POST says so
  *
  * Nobody else is shown one, the rider who sent it included.
  */
@@ -28,6 +29,7 @@ import { blockSuspended } from "../../site/api/router.js";
 import { ensureUser, type People } from "../../site/api/users.js";
 import {
   FELT_MAX_KN,
+  NAME_MAX,
   NOTE_MAX,
   VIDEO_BYTES_MAX,
   VIDEO_TYPES,
@@ -35,8 +37,9 @@ import {
 } from "../shared/types.js";
 import { createVideoFilesRouter, type VideoFiles } from "./files.js";
 import { filmedHour, type FilmedHour } from "./forecast.js";
-import { videoLetter } from "./letter.js";
-import type { NewVideo, VideosRepo } from "./repo.js";
+import { VIDEO_VERDICTS } from "../../points/shared/types.js";
+import { awardPage, kmFromSpot, videoLetter } from "./letter.js";
+import type { NewVideo, VideoRow, VideosRepo } from "./repo.js";
 
 export type VideoAction = "upload" | "video";
 
@@ -56,6 +59,9 @@ export const VIDEO_RATES: Record<VideoAction, readonly Rate[]> = {
   upload: [{ max: 60, perMs: DAY }],
   video: [{ max: 40, perMs: DAY }],
 };
+
+/** Further than this from its spot, a video is under another sky. */
+const FORECAST_KM = 25;
 
 /** How far ahead of ours a phone's clock may run. */
 const CLOCK_MS = 10 * 60_000;
@@ -91,6 +97,9 @@ const factsSchema = z.object({
   fps: number,
   captureFps: number,
   focal35mm: number,
+  // Left out by a page from before it filmed.
+  camera: z.string().max(200).nullable().default(null),
+  zoom: number.default(null),
 });
 const knots = z
   .number()
@@ -116,9 +125,23 @@ const videoSchema = z.object({
   lat,
   lon,
   placeFrom: z.enum(["file", "rider", "spot"]),
+  facing: z.number().min(0).max(360).nullable().default(null),
+  facingFrom: z
+    .enum(["file", "compass", "rider", "sea"])
+    .nullable()
+    .default(null),
+  name: z
+    .string()
+    .trim()
+    .max(NAME_MAX, `Keep the name to ${NAME_MAX} characters or fewer`)
+    .transform((name) => name || null)
+    .nullable()
+    .default(null),
   felt: feltSchema,
   file: factsSchema,
 });
+
+const verdictSchema = z.object({ verdict: z.enum(VIDEO_VERDICTS) });
 
 type Env = { Variables: AuthVariables };
 
@@ -148,10 +171,11 @@ export function createVideosRouter({
 
   /** The hour's forecast, or null: a video is worth having without it. */
   const forecastOf = async (
-    spotId: string,
+    { spotId, lat, lon }: { spotId: string; lat: number; lon: number },
     filmedAt: Date,
   ): Promise<FilmedHour | null> => {
-    if (!forecast) return null;
+    if (!forecast || kmFromSpot(spotId, { lat, lon }) > FORECAST_KM)
+      return null;
     try {
       return await filmedHour(forecast, spotId, filmedAt, now());
     } catch (err) {
@@ -175,6 +199,7 @@ export function createVideosRouter({
           from,
           download: files.link(`/files/${video.fileKey}`),
           details: files.link(`/${video.id}`),
+          award: files.link(`/${video.id}/award`),
         }),
       );
     } catch (err) {
@@ -209,21 +234,40 @@ export function createVideosRouter({
       fileKey: upload.key,
       bytes: upload.bytes,
       filmedAt,
-      forecast: await forecastOf(input.spotId, filmedAt),
+      forecast: await forecastOf(input, filmedAt),
     };
     if (await repo.add(video)) await tell(video, displayName);
     return c.body(null, 204);
   });
 
-  r.get("/:id", async (c) => {
-    const id = c.req.param("id");
-    if (!files.allows(`/${id}`, new URL(c.req.url).searchParams))
+  /** The video that a link in the email names. */
+  const linked = async (c: Context<Env>, under = "") => {
+    const id = c.req.param("id")!;
+    if (!files.allows(`/${id}${under}`, new URL(c.req.url).searchParams))
       fail(403, "forbidden", "This link is invalid or has expired.");
     const video = await repo.get(id);
     if (!video) fail(404, "not_found", "That video has been deleted.");
+    c.header("Cache-Control", "private, no-store");
+    return video;
+  };
+
+  const awarding = (c: Context<Env>, { spotId, verdict }: VideoRow) =>
+    c.html(
+      awardPage(mail?.siteUrl ?? "", { spot: placeName(spotId), verdict }),
+    );
+  r.get("/:id/award", async (c) => awarding(c, await linked(c, "/award")));
+  // Opening the link changes nothing: a mail scanner opens every one.
+  r.post("/:id/award", jsonBody, async (c) => {
+    const video = await linked(c, "/award");
+    const { verdict } = verdictSchema.parse(await c.req.parseBody());
+    await repo.judge(video.id, verdict);
+    return awarding(c, { ...video, verdict });
+  });
+
+  r.get("/:id", async (c) => {
+    const video = await linked(c);
     // Who sent it is in the email, and whose folder it is in is nobody's.
     const { authorId: _, fileKey, ...rest } = video;
-    c.header("Cache-Control", "private, no-store");
     return c.json({ ...rest, video: files.link(`/files/${fileKey}`) }, 200);
   });
 

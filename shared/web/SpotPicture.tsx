@@ -18,6 +18,7 @@ import {
   spotPicture,
   type SpotPictures,
 } from "./satellite";
+import { countyName } from "../../site/shared/county";
 
 const styles = tv({
   slots: {
@@ -112,7 +113,7 @@ export function SpotPicture({
           height={shown.height}
           alt={
             spot.county
-              ? `Satellite view of ${spot.name}, Co. ${spot.county}`
+              ? `Satellite view of ${spot.name}, ${countyName(spot.county)}`
               : `Satellite view of ${spot.name}`
           }
           loading="lazy"

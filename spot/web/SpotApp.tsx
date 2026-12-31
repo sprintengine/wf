@@ -21,6 +21,7 @@ import {
   spotDayHref,
   spotHref,
   spotIdFromPath,
+  addWebcamHref,
   spotLostFoundHref,
 } from "../../force5/src/siteNav";
 import type { Rider } from "../../force5/src/stars";
@@ -48,7 +49,6 @@ import StarsPage from "./StarsPage";
 import { hasWind, useSpotForecast } from "./useSpotForecast";
 import { atFromSearch } from "./report/detail";
 import { HOUR, dayNames, dublinDate, dublinMidnight } from "./spot";
-import type { VideoStep } from "./video/VideoDialog";
 import { SpotReport, type ReportPoint } from "./report/SpotReport";
 import {
   SpotNotices,
@@ -85,8 +85,8 @@ const styles = tv({
 
 // The account's copy of the rider, on a device that has signed in before.
 const AccountRider = lazy(() => import("../../shared/web/AccountRider"));
-// Sending a video of a spot, opened by a press.
-const VideoDialog = lazy(() => import("./video/VideoDialog"));
+// How it was, opened by a press.
+const RateDialog = lazy(() => import("./points/RateDialog"));
 // What riders say about a spot, where the build has it switched on.
 const Comments = lazy(() => import("../../comments/web/Comments"));
 
@@ -477,11 +477,12 @@ function SpotPage({
     if (day === null) return atFromSearch(window.location.search);
     return day === dublinDate(now) ? null : dublinMidnight(day) + 12 * HOUR;
   });
-  // A video of the spot: `?video` opens it, as the way back from a sign-in does.
   const takesVideos = FEATURES.comments && !point;
-  const [video, setVideo] = useState<{ step: VideoStep | null } | null>(() =>
-    takesVideos && new URLSearchParams(window.location.search).has("video")
-      ? { step: "upload" }
+  // How it was: `?rate` opens it, in the same way.
+  const rates = FEATURES.points && !point;
+  const [rating, setRating] = useState<{ open: boolean } | null>(() =>
+    rates && new URLSearchParams(window.location.search).has("rate")
+      ? { open: true }
       : null,
   );
   const notices = (part: NoticesPart) => {
@@ -504,7 +505,7 @@ function SpotPage({
       waveModel={waveModel}
       point={point}
       onRider={onRider}
-      onHelp={takesVideos ? () => setVideo({ step: "where" }) : undefined}
+      addWebcam={takesVideos ? addWebcamHref(spot.id) : undefined}
       actions={(day) =>
         !point && (
           <>
@@ -518,14 +519,23 @@ function SpotPage({
       comments={
         !point && (
           <>
-            {(FEATURES.lostFound || takesVideos) && (
+            {(FEATURES.lostFound || takesVideos || rates) && (
               <Rows className={styles().lost()}>
+                {rates && (
+                  <Row
+                    inList
+                    onClick={() => setRating({ open: true })}
+                    title="Rate the conditions"
+                    detail="Tell us how it was today"
+                    chevron
+                  />
+                )}
                 {takesVideos && (
                   <Row
                     inList
-                    onClick={() => setVideo({ step: "upload" })}
-                    title="Add a video"
-                    detail="Help us improve our simulated webcams"
+                    href={addWebcamHref(spot.id)}
+                    title="Add a webcam"
+                    detail="Share a view with the community"
                     chevron
                   />
                 )}
@@ -563,15 +573,20 @@ function SpotPage({
   return (
     <>
       {report}
-      {video && (
+      {rating && (
         <Suspense fallback={null}>
-          <VideoDialog
+          <RateDialog
             spot={spot}
-            step={video.step}
+            forecast={forecast}
+            rider={rider}
+            units={units}
+            now={now}
+            open={rating.open}
             auth={auth}
             asked={account}
             onSignIn={onAccount}
-            onClose={() => setVideo({ step: null })}
+            onClose={() => setRating({ open: false })}
+            addWebcam={addWebcamHref(spot.id)}
           />
         </Suspense>
       )}

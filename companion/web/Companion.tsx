@@ -27,6 +27,7 @@ import {
   type Companion as CompanionState,
   type CompanionContext,
 } from "./useCompanion";
+import { BRAND } from "../../site/shared/brand";
 
 // Gust stands on the map from the start; his answers and their cards come
 // once there is one.
@@ -352,7 +353,7 @@ function Resting({ resumes }: { resumes: string | null }) {
         Claude, ChatGPT or another AI app. They can use the same forecast.
       </p>
       <Button href={AI_HREF} variant="primary">
-        Use wingfoil.ie with your AI
+        Use {BRAND.name} with your AI
       </Button>
     </div>
   );

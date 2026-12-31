@@ -15,6 +15,9 @@ export interface CommentRow {
   body: string;
   createdAt: Date;
   reports: number;
+  upvotes: number;
+  /** Whether the reader is one of them. */
+  upvoted: boolean;
 }
 
 export interface NewComment {
@@ -29,15 +32,18 @@ export interface CommentsRepo {
   list(
     on: CommentsOn,
     page: { before: string | null; limit: number },
+    readerId?: string | null,
   ): Promise<CommentRow[]>;
   count(on: CommentsOn): Promise<number>;
   /** Null when there is no such comment, or it was removed. */
-  get(id: string): Promise<CommentRow | null>;
+  get(id: string, readerId?: string | null): Promise<CommentRow | null>;
   /** The author must already have a row in `users`. */
   add(comment: NewComment): Promise<CommentRow>;
   remove(id: string, removedBy: string): Promise<void>;
   /** A second report from the same person changes nothing. */
   report(id: string, reporterId: string): Promise<void>;
+  /** One from each person, given or taken back. */
+  upvote(id: string, userId: string, on: boolean): Promise<void>;
   /** The team looked, and the comment stays. */
   clearReports(id: string): Promise<void>;
   /** What has reported comments still up, and how many, most first. */

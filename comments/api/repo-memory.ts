@@ -20,10 +20,11 @@ export function memoryCommentsRepo(
     order: number;
     removed: boolean;
     reporters: Set<string>;
+    upvoters: Set<string>;
   }
   const kept = new Map<string, Kept>();
   const visible = () => [...kept.values()].filter((c) => !c.removed);
-  const row = (c: Kept): CommentRow => {
+  const row = (c: Kept, readerId: string | null = null): CommentRow => {
     const author = users.peek(c.authorId)!;
     return {
       id: c.id,
@@ -35,25 +36,27 @@ export function memoryCommentsRepo(
       body: c.body,
       createdAt: c.createdAt,
       reports: c.reporters.size,
+      upvotes: c.upvoters.size,
+      upvoted: readerId !== null && c.upvoters.has(readerId),
     };
   };
 
   return {
     peek: (id) => kept.get(id)?.body ?? null,
-    async list(on, { before, limit }) {
+    async list(on, { before, limit }, readerId) {
       const from = before === null ? Infinity : (kept.get(before)?.order ?? 0);
       return visible()
         .filter((c) => same(c.on, on) && c.order < from)
         .sort((a, b) => b.order - a.order)
         .slice(0, limit)
-        .map(row);
+        .map((c) => row(c, readerId));
     },
     async count(on) {
       return visible().filter((c) => same(c.on, on)).length;
     },
-    async get(id) {
+    async get(id, readerId) {
       const c = kept.get(id);
-      return c && !c.removed ? row(c) : null;
+      return c && !c.removed ? row(c, readerId) : null;
     },
     async add(comment) {
       if (!users.peek(comment.authorId))
@@ -64,6 +67,7 @@ export function memoryCommentsRepo(
         order: kept.size + 1,
         removed: false,
         reporters: new Set(),
+        upvoters: new Set(),
       };
       kept.set(c.id, c);
       return row(c);
@@ -74,6 +78,11 @@ export function memoryCommentsRepo(
     },
     async report(id, reporterId) {
       kept.get(id)?.reporters.add(reporterId);
+    },
+    async upvote(id, userId, on) {
+      const upvoters = kept.get(id)?.upvoters;
+      if (on) upvoters?.add(userId);
+      else upvoters?.delete(userId);
     },
     async clearReports(id) {
       kept.get(id)?.reporters.clear();

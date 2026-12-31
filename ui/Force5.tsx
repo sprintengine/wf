@@ -1,7 +1,7 @@
 import { tv, type VariantProps } from "./tv";
 
 /*
- * Force 5, the name of our wind and wave model, as it is lettered: the
+ * Force 5, the name of our own version of the forecast, as it is lettered: the
  * wordmark's Fraunces, and the 5 in its magenta italic with its top drawn out
  * like a flag in the wind. It is set in the text around it, and takes its size
  * and its ink.

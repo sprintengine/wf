@@ -47,7 +47,7 @@ import sys
 
 import requests
 
-from fetch_forecast import ROOT, load_spots, write_json
+from fetch_forecast import ROOT, irish, load_spots, write_json
 import timing
 
 MANIFEST = "marine/water-quality.json"
@@ -284,7 +284,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.parse_args(argv)
-    spots = load_spots()
+    spots = irish(load_spots())
     timing.start("download")
     alerts = fetch_all(ALERTS, "alerts")
     locations = fetch_all(LOCATIONS, "locations")

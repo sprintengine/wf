@@ -27,6 +27,8 @@ await build({
   // Where the API is, for the previews of an event or a lost thing.
   define: {
     SHARE_API: JSON.stringify(process.env.VITE_MARKET_API_URL || null),
+    // wingfoiler.co.uk is open: each page names its twin there for search.
+    SITE_UK: JSON.stringify(process.env.VITE_SITE_UK === "1"),
   },
   minify: true,
   legalComments: "none",

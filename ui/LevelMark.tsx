@@ -1,3 +1,4 @@
+import type { LevelId } from "../points/shared/types";
 import { tv } from "./tv";
 
 /*
@@ -11,6 +12,15 @@ export const levelMarkStyles = tv({
     line: "fill-none stroke-current",
     fill: "fill-current",
     light: "fill-chart-magenta",
+  },
+  variants: {
+    // Rising into place, and then its light coming on.
+    arriving: {
+      true: {
+        base: "animate-mark-in motion-reduce:animate-none",
+        light: "animate-light-up motion-reduce:animate-none",
+      },
+    },
   },
 });
 
@@ -48,11 +58,11 @@ const MARKS = {
     light: "M30.5 8.8 43 1.5Q46.5 8.8 43 16ZM17.5 8.8 5 1.5Q1.5 8.8 5 16Z",
   },
 } satisfies Record<
-  string,
+  LevelId,
   { name: string; fill: string; line?: string; light?: string }
 >;
 
-export type Level = keyof typeof MARKS;
+export type Level = LevelId;
 
 /** The levels, lowest first, as they are written. */
 export const levels = Object.entries(MARKS).map(([level, { name }]) => ({
@@ -66,6 +76,8 @@ export interface LevelMarkProps {
   size?: number;
   /** The level's name is written beside it, so it is not said again. */
   decorative?: boolean;
+  /** Just earned: it arrives, and lights up. */
+  arriving?: boolean;
   className?: string;
 }
 
@@ -74,9 +86,10 @@ export function LevelMark({
   level,
   size = 28,
   decorative,
+  arriving,
   className,
 }: LevelMarkProps) {
-  const s = levelMarkStyles();
+  const s = levelMarkStyles({ arriving });
   const mark: { name: string; fill: string; line?: string; light?: string } =
     MARKS[level];
   return (

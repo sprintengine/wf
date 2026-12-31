@@ -173,7 +173,11 @@ test.describe("the landing page", () => {
       "Schedule events",
       "Track your activities",
       "Climb the global leaderboards",
+      "Earn community points",
     ]);
+    await expect(
+      community.getByRole("list", { name: "The levels" }).locator("li"),
+    ).toHaveCount(6);
     const pictures = community.locator("img");
     await expect(pictures).toHaveCount(3);
     await expect(

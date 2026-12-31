@@ -55,14 +55,25 @@ export interface VideoFacts {
   captureFps: number | null;
   /** The lens, as a 35 mm camera's, in millimetres. */
   focal35mm: number | null;
+  /** Filmed on our page: the camera the browser gave us, and how far it was zoomed. */
+  camera: string | null;
+  zoom: number | null;
 }
 
 /** Where a time or a position came from: the file, or the rider. */
 export type TimeSource = "file" | "rider";
-/** "spot" is the spot's own point, which the rider left as it was. */
+/**
+ * "spot" is where the pin was put for the rider, who left it: the spot's own
+ * point, or where the phone was as a video already on it was chosen.
+ */
 export type PlaceSource = "file" | "rider" | "spot";
 
+/** What says which way the camera looked. "sea" is our guess: out to the water. */
+export type FacingSource = "file" | "compass" | "rider" | "sea";
+
 export const NOTE_MAX = 500;
+/** The most a webcam's name may hold. */
+export const NAME_MAX = 30;
 export const FELT_MAX_KN = 100;
 
 export interface Felt {
@@ -85,6 +96,7 @@ export interface UploadSlot {
 }
 
 export interface VideoInput {
+  /** The spot it is of, or the nearest one, however far. */
   spotId: string;
   token: string;
   /** What each part answered, in order. */
@@ -95,6 +107,11 @@ export interface VideoInput {
   lat: number;
   lon: number;
   placeFrom: PlaceSource;
+  /** Degrees from true north, null when nobody could say. */
+  facing: number | null;
+  facingFrom: FacingSource | null;
+  /** What the rider calls the view. */
+  name: string | null;
   /** What the rider says it was like, any of it left out as null. */
   felt: Felt;
   file: VideoFacts;

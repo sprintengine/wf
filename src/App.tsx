@@ -135,13 +135,8 @@ import {
   stripColumns,
 } from "./strip";
 import { EVENTS_MENU, mapEventsState, onMapEvents } from "./shownOnMap";
-import {
-  IRELAND_CENTRE,
-  bestStars,
-  cardDates,
-  nearSpots,
-  nearestSpots,
-} from "./finder/finder";
+import { bestStars, cardDates, nearSpots, nearestSpots } from "./finder/finder";
+import { britishPlaces } from "./britishPlaces";
 import { ridingLocations } from "./locations";
 import {
   clipTo,
@@ -256,6 +251,7 @@ import {
   savePrefs,
   type Prefs,
 } from "../force5/src/prefs";
+import { BRAND } from "../site/shared/brand";
 
 /** The wind's two layers, the coloured wind and the particles, as JSON. */
 const WIND_KEY = "wingfoil.map.wind.v2";
@@ -775,11 +771,12 @@ export default function App() {
         if (!r.ok) throw new Error("The spots could not be loaded.");
         return r.json();
       }),
+      britishPlaces(controller.signal),
     ])
-      .then(([validated, s]) => {
+      .then(([validated, s, british]) => {
         if (controller.signal.aborted) return;
         setManifest(validated);
-        const places = ridingLocations(s) as Spot[];
+        const places = [...ridingLocations(s), ...british] as Spot[];
         setSpots(places);
         // The opening time is the strip's (the layout effect below), worked out
         // before the first frame is asked for, so that frame is the one shown.
@@ -2764,7 +2761,7 @@ export default function App() {
   const finderDate = finderDates?.day ?? null;
   const finderHours = useMemo(
     () =>
-      finderDate ? scrubHours(strip, IRELAND_CENTRE, finderDate, clockNow) : [],
+      finderDate ? scrubHours(strip, BRAND.centre, finderDate, clockNow) : [],
     [strip, finderDate, clockNow],
   );
   /**

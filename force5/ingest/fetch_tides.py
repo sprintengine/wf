@@ -11,6 +11,10 @@ tide_stations_ni.json: the Environment Agency's open gauges at Portrush and
 Bangor, EOT20 elsewhere), heights above each station's own LAT. Every station
 carries its own attribution. A spot takes the nearest station of either.
 
+Britain's are predicted the same way (tide_stations_gb.json), and only when the
+spot list holds British places (ids `gb-…`): those take the nearest British
+station, and nowhere in Ireland ever does.
+
 These are astronomical *predictions*, not observations or a surge forecast:
 real water levels differ with weather. A spot on a freshwater lake has no tide
 and says so.
@@ -28,7 +32,7 @@ from urllib.parse import quote
 
 import requests
 
-from fetch_forecast import ROOT, load_spots, write_json
+from fetch_forecast import ROOT, irish, is_british, load_spots, write_json
 import tides_ni
 import timing
 
@@ -41,7 +45,11 @@ LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/"
 ATTRIBUTION = (f"{MI_ATTRIBUTION}; Northern Ireland: tidal predictions by wingfoil.ie from Environment "
                "Agency tide gauge data (Open Government Licence v3.0) and the EOT20 ocean tide model "
                "(DGFI-TUM, CC BY 4.0)")
+GB_ATTRIBUTION = ("Britain: tidal predictions by wingfoil.ie from Environment Agency tide gauge data (Open "
+                  "Government Licence v3.0), E.U. Copernicus Marine Service Information and the EOT20 ocean "
+                  "tide model (DGFI-TUM, CC BY 4.0)")
 NI_PROVIDER = "wingfoil.ie"
+GB_CONSTANTS = tides_ni.CONSTANTS.with_name("tide_stations_gb.json")
 # Riding locations on water the sea does not reach: said so, not given a station's tide.
 NON_TIDAL = {
     "lough-neagh-antrim": "a freshwater lake",
@@ -150,9 +158,11 @@ def assign_stations(spots, catalogue, maximum_km=MAX_DISTANCE_KM, non_tidal=None
                        if catalogue[name].get("provider") == "Marine Institute"), None)
             if mi and mi[0] <= min(maximum_km, kilometres + PREFER_MI_KM):
                 kilometres, identifier = mi
-        if spot["id"] in non_tidal:
+        # A British lake says so in the spot list itself (scripts/export-riding-locations.mjs).
+        lake = non_tidal.get(spot["id"]) or (spot.get("tidal") is False and "a freshwater lake")
+        if lake:
             assignments[spot["id"]] = {"station": None, "distanceKm": round(kilometres, 1),
-                                       "noTide": True, "reason": f"No tide: {non_tidal[spot['id']]}."}
+                                       "noTide": True, "reason": f"No tide: {lake}."}
         elif kilometres > maximum_km:
             assignments[spot["id"]] = {"station": None, "distanceKm": round(kilometres, 1),
                                        "reason": f"Nearest tide station ({identifier}) is "
@@ -249,11 +259,19 @@ def datum_note(offset):
             "Ordnance Datum Malin. Astronomical prediction only; no surge or wind effect.")
 
 
+def gauge_span(gauge):
+    """How long the gauge's levels were read for: "a month" or "a year"."""
+    days = (datetime.fromisoformat(gauge["to"]) - datetime.fromisoformat(gauge["from"])).days
+    return "a year" if days > 180 else "a month"
+
+
 def ni_datum_note(station, stations):
     note = ("Heights are metres above Lowest Astronomical Tide: the lowest level this station's harmonic "
             "constants predict over a full 18.6-year cycle. Astronomical prediction only; no surge or wind effect.")
     if station["kind"] == "gauge":
-        return note + " From a month of the gauge's own levels."
+        return note + f" From {gauge_span(station['gauge'])} of the gauge's own levels."
+    if "shelf model" in station["method"]:
+        return note + " Modelled (the Met Office's shelf model, corrected by the gauges either side), not a gauge."
     if station["kind"] == "lag":
         parent = stations[station["lagOf"]]["name"]
         return (note + f" {parent}'s tide {station['lagMinutes']:g} minutes later, the lag satellite images of "
@@ -291,16 +309,25 @@ def main():
     catalogue = station_catalogue(ROOT / ".cache" / "tides")
     ni = tides_ni.load()
     catalogue.update(ni_catalogue(ni))
-    assignments = assign_stations(spots, catalogue, args.max_distance_km)
+    british = [spot for spot in spots if is_british(spot)]
+    assignments = assign_stations(irish(spots), catalogue, args.max_distance_km)
+    predicted = dict(ni["stations"])
+    if british:
+        gb = tides_ni.load(GB_CONSTANTS)["stations"]
+        predicted.update(gb)
+        gb_catalogue = ni_catalogue({"stations": gb})
+        assignments.update(assign_stations(british, gb_catalogue, args.max_distance_km))
+        catalogue.update(gb_catalogue)
     used = sorted({item["station"] for item in assignments.values() if item["station"]})
     if not used:
         raise ValueError("No riding location is within range of a tide station")
     mi_used = [identifier for identifier in used if catalogue[identifier]["provider"] == "Marine Institute"]
     # Every Northern Ireland station is published, a spot nearest it or not: they cost
     # no download, and the foil-depth layer's regions there are cut on them.
-    ni_used = sorted(ni["stations"])
+    # Britain's are too many for that: only those a spot takes.
+    ni_used = sorted(set(ni["stations"]) | {identifier for identifier in used if identifier in predicted})
     print(f"Tides {stamp(start)} → {stamp(end)}: {len(mi_used)} Marine Institute and {len(ni_used)} "
-          f"Northern Ireland stations for {len(spots)} riding locations", flush=True)
+          f"harmonic stations for {len(spots)} riding locations", flush=True)
     output = ROOT / "public" / "marine"
     stations = {}
     # One station at a time, each read and written before the next is asked for.
@@ -319,8 +346,8 @@ def main():
         print(f"  {identifier}: {len(payload['curve'])} samples, {len(events)} events", flush=True)
     timing.start("predict")
     for identifier in ni_used:
-        station = ni["stations"][identifier]
-        curve, events = tides_ni.station_series(ni["stations"], identifier, start, end, STEP_MINUTES)
+        station = predicted[identifier]
+        curve, events = tides_ni.station_series(predicted, identifier, start, end, STEP_MINUTES)
         if len(events) < 2:
             raise ValueError(f"{identifier}: no high/low waters predicted in the window")
         payload = ni_station_payload(identifier, curve, events, start, end)
@@ -328,7 +355,7 @@ def main():
                                 "modelled": bool(station["modelled"]), "provider": NI_PROVIDER,
                                 "attribution": station["attribution"], "licenseUrl": station["licenseUrl"],
                                 "sourceUrl": station["sourceUrl"], "method": station["method"],
-                                "datumNote": ni_datum_note(station, ni["stations"]),
+                                "datumNote": ni_datum_note(station, predicted),
                                 "url": write_station(output, identifier, payload, start, end)}
         if station.get("lagOf"):
             stations[identifier].update({"lagOf": station["lagOf"], "lagMinutes": station["lagMinutes"]})
@@ -354,7 +381,8 @@ def main():
                        "stated reason."),
         "source": (f"Marine Institute ERDDAP {CURVE_DATASET} and {EVENTS_DATASET}; Northern Ireland: "
                    "Environment Agency flood-monitoring API tide gauges and EOT20"),
-        "sourceUrl": SOURCE_URL, "attribution": ATTRIBUTION, "licenseUrl": LICENSE_URL,
+        "sourceUrl": SOURCE_URL,
+        "attribution": f"{ATTRIBUTION}; {GB_ATTRIBUTION}" if british else ATTRIBUTION, "licenseUrl": LICENSE_URL,
     }
     # Only this final operation advances the published predictions.
     write_json(output / "tides.json", manifest)

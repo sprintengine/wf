@@ -29,8 +29,9 @@ import {
   BLEND_MODEL,
   STARS_MODELS,
   choiceName,
-  DEFAULT_MODEL,
-  DEFAULT_STARS_FROM,
+  choiceNote,
+  STARS_CHOICES,
+  starsFromAt,
   chosenModel,
   leadOrder,
   modelName,
@@ -42,6 +43,7 @@ import {
   FINDER_HREF,
   cameFromFinder,
   spotHref,
+  STARS_HREF,
 } from "../../../force5/src/siteNav";
 import { LEVEL_LABEL } from "../../../force5/src/warnings";
 import type { Rider } from "../../../force5/src/stars";
@@ -83,6 +85,8 @@ import {
   Chip,
   Dialog,
   Disclosure,
+  Force5,
+  Link,
   NoticeMark,
   Pressable,
   Segmented,
@@ -91,7 +95,7 @@ import {
   SettingRows,
   Switch,
 } from "../../../ui";
-import { ModelName } from "../../../shared/web/ModelName";
+import { ChoiceName } from "../../../shared/web/ModelName";
 import {
   loadPrefs,
   saveSpotReading,
@@ -206,6 +210,7 @@ import {
   weekStart,
   type DayCard,
 } from "./report";
+import { countyName } from "../../../site/shared/county";
 
 const styles = tv({
   slots: {
@@ -383,7 +388,6 @@ const styles = tv({
     // Over the Wind graph on a desktop: the model tabs, a rule, and the
     // rows' switches; over the Waves graph, its rows' switches.
     tabsRow: "mb-2 flex flex-wrap items-center gap-x-3 gap-y-2",
-    tabsRule: "h-5 w-px shrink-0 bg-line",
     modelTabs: "max-w-full",
     switches: "flex flex-wrap items-center gap-1.5",
     // A phone's sheet of the model and the rows: three runs of rows, kept
@@ -432,9 +436,9 @@ const ROW_GLYPH: Record<SpotRowKey, Reading> = {
   wmodels: "models",
   swells: "swells",
 };
-/** The models a rider reads, by name: the blend first, then each model. */
+/** What a rider can read, by name, in the pickers' order. */
 const MODEL_NAMES = Object.fromEntries(
-  [BLEND_MODEL, ...STARS_MODELS].map((id) => [id, choiceName(id)]),
+  STARS_CHOICES.map((id) => [id, choiceName(id)]),
 ) as Record<string, string>;
 
 /** A pip's height and the gap over it, in the graph's stars bands. */
@@ -503,7 +507,7 @@ export function SpotReport({
   waveModel = null,
   point = null,
   onRider,
-  onHelp,
+  addWebcam,
   actions,
   alerts,
   notices,
@@ -548,7 +552,7 @@ export function SpotReport({
    * Asks for a video of a spot with no webcam yet, from the webcam's place
    * beside the satellite picture. Without it that place is not offered.
    */
-  onHelp?: () => void;
+  addWebcam?: string;
   /** Beside the name, given the day the page is on: null while it is on now. */
   actions?: (day: string | null) => React.ReactNode;
   /**
@@ -913,8 +917,7 @@ export function SpotReport({
       })}
     </SettingRows>
   );
-  // The model the rider reads, the one the map draws and the stars rate:
-  // the blend first, then each model.
+  // What the rider reads and the stars rate: Force 5 first, then each forecast.
   const model = chosenModel(rider.starsFrom);
   const modelTabs = onRider ? (
     <Segmented<string>
@@ -923,21 +926,24 @@ export function SpotReport({
       className={s.modelTabs()}
       value={model}
       onChange={(id) => onRider(withRiderModel(rider, id))}
-      options={[BLEND_MODEL, ...STARS_MODELS].map((id) => ({
+      options={STARS_CHOICES.map((id) => ({
         value: id,
-        label: <ModelName id={id} />,
+        label: <ChoiceName id={id} />,
       }))}
     />
   ) : null;
-  // A phone has no tabs in view, so its Wind heading says whose wind it is.
+  // A phone has no tabs in view, so its Wind heading says whose wind it is. A
+  // desktop's says what the choice is made of.
   const modelNote =
     !wide && onRider ? (
       <>
         <span className="text-ink">
-          <ModelName id={model} />
+          <ChoiceName id={model} />
         </span>{" "}
         model
       </>
+    ) : wide && onRider ? (
+      choiceNote(model)
     ) : null;
   // On a desktop, over each graph: the Wind graph's model tabs and its rows,
   // and the Waves graph's rows. On a phone, one button in the Wind heading
@@ -945,7 +951,6 @@ export function SpotReport({
   const windTabs = wide ? (
     <div className={s.tabsRow()} data-graph-tabs="wind">
       {modelTabs}
-      {modelTabs && <span className={s.tabsRule()} aria-hidden="true" />}
       {rowSwitches(windSwitches, "Wind")}
     </div>
   ) : null;
@@ -985,7 +990,7 @@ export function SpotReport({
           tideAt,
         )
       : null;
-  const wanted = !webcam && onHelp !== undefined;
+  const wanted = !webcam && addWebcam !== undefined;
   const pictureSwitch = (webcamConditions || wanted) && picture && (
     <Segmented
       aria-label="Picture"
@@ -1086,7 +1091,7 @@ export function SpotReport({
             <BackToFinder />
             <h1 className={s.name()}>{spot.name}</h1>
             {!point && spot.county && (
-              <span className={s.county()}>Co. {spot.county}</span>
+              <span className={s.county()}>{countyName(spot.county)}</span>
             )}
           </div>
           {point && <PointLine point={point} />}
@@ -1186,7 +1191,7 @@ export function SpotReport({
                 </WebcamCard>
               )}
               {picture && wanted && cornerView === "webcam" && (
-                <NoWebcam onHelp={onHelp}>
+                <NoWebcam href={addWebcam}>
                   <div className={s.corner()}>{pictureSwitch}</div>
                 </NoWebcam>
               )}
@@ -1294,13 +1299,17 @@ export function SpotReport({
                 <div className={s.sheetPart()} data-rows-sheet>
                   {onRider && (
                     <SettingRows>
-                      <SettingRow name="Model" data-sheet-row="model">
+                      <SettingRow
+                        name="Model"
+                        note={choiceNote(model)}
+                        data-sheet-row="model"
+                      >
                         <SettingChoice
                           name="Model"
                           value={model}
                           names={MODEL_NAMES}
                           faces={{
-                            [DEFAULT_MODEL]: <ModelName id={DEFAULT_MODEL} />,
+                            [model]: <ChoiceName id={model} />,
                           }}
                           onChange={(id) => onRider(withRiderModel(rider, id))}
                         />
@@ -1779,6 +1788,30 @@ function WeekHead({
       </div>
       <div className={s.weekAside()}>{children}</div>
     </div>
+  );
+}
+
+/**
+ * Whose the wave faces are, by the faces: no forecast gives them, so they are
+ * worked out here from the forecasts' waves (force5/src/waveFace.ts).
+ */
+function FaceCredit({
+  from,
+  className,
+}: {
+  /** The wave forecasts they are worked out from, where there is room. */
+  from?: string;
+  className?: string;
+}) {
+  const s = styles();
+  return (
+    <span className={s.weekSub({ className })} data-face-credit>
+      Wave faces by{" "}
+      <Link href={`${STARS_HREF}#force-5`}>
+        <Force5 />
+      </Link>
+      {from && `, from ${from}`}
+    </span>
   );
 }
 
@@ -2936,14 +2969,17 @@ function Graph({
       </>
     );
   };
-  // What each model says at the hour read out, a cell for each choice on the
-  // tabs: Force 5's is its own past HARMONIE's run too, as its headline is.
+  // What each forecast says at the hour read out, a dash past the end of its
+  // run. The one that gives the headline at the hour is lit.
   const windCells = ((): ModelCell[] => {
     // A point on the open water reads one model an hour.
     if (!rated || models.length === 0) return [];
     const chosen = chosenModel(rider.starsFrom);
     const wind = shownRow?.hour.wind;
     const mean = shownRow ? blend.get(shownRow.time) : undefined;
+    const lead = leadOrder(starsFromAt(rider.starsFrom)).find(
+      (id) => id === BLEND_MODEL || wind?.by_model?.[id],
+    );
     const cell = (
       id: string,
       own: { kn: number; gust: number | null; from: number | null } | null,
@@ -2951,14 +2987,14 @@ function Graph({
       const gust = own ? speed.gust(own.kn, own.gust) : null;
       return {
         id,
-        name: <ModelName id={id} />,
+        name: modelName(id),
         ...(id === BLEND_MODEL
           ? { stroke: "stroke-ink" }
           : { hue: modelHue(id).wind, dashed: DASHED.has(id) }),
         figure: own ? speed.say(own.kn) : null,
         beside: gust === null ? null : `g${speed.bare(gust)}`,
         from: own?.from,
-        on: id === chosen,
+        on: id === lead,
       };
     };
     return [
@@ -2976,11 +3012,7 @@ function Graph({
       ...STARS_MODELS.filter((id) =>
         rows.some((r) => r.hour.wind?.by_model?.[id]),
       ).map((id) => {
-        const source =
-          id === DEFAULT_MODEL
-            ? leadOrder(DEFAULT_STARS_FROM).find((m) => wind?.by_model?.[m])
-            : id;
-        const own = source ? wind?.by_model?.[source] : undefined;
+        const own = wind?.by_model?.[id];
         return cell(
           id,
           own
@@ -3480,14 +3512,15 @@ function Graph({
       </section>
       {waves && waveStack && (
         <section aria-labelledby="week-waves" data-week-section="waves">
-          <WeekHead id="week-waves" title="Waves" className="mt-6">
-            {/* The wave models read, named on a desktop. A phone's count of
-                them said nothing a rider acts on; the key names them with
-                their row on. */}
-            {waveModels && wide && (
-              <span className={s.weekSub()}>{waveModels}</span>
-            )}
-          </WeekHead>
+          {/* The wave models read, named on a desktop. A phone's count of
+              them said nothing a rider acts on; the key names them with
+              their row on. */}
+          <WeekHead
+            id="week-waves"
+            title="Waves"
+            note={<FaceCredit from={wide ? waveModels : undefined} />}
+            className="mt-6"
+          />
           {waveTabs}
           <div className={s.gbox()} ref={waveBox}>
             {head("waves")}
@@ -5266,6 +5299,7 @@ function HourTable({
   const speed = useSpeed();
   const heights = useHeights();
   const s = styles();
+  const hasFaces = days.some(({ day }) => day.rows.some((r) => r.hour.waves));
   // A day pressed from far down the table is brought under the pinned strip:
   // it is the table's first now, and would be out of sight above.
   const table = useRef<HTMLTableElement>(null);
@@ -5283,7 +5317,10 @@ function HourTable({
         {aside}
         {switcher}
       </WeekHead>
-      {modelTabs && <div className={s.tabsRow()}>{modelTabs}</div>}
+      <div className={s.tabsRow()}>
+        {modelTabs}
+        {hasFaces && <FaceCredit className="wide:ml-auto" />}
+      </div>
       <div className={s.scroller()}>
         <div className={s.scrolled()}>
           <table ref={table} className={s.table()} data-hour-table>

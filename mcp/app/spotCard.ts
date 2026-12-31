@@ -15,6 +15,7 @@ import { windCss } from "../../force5/src/windPalette";
 import { connect, type HostContext } from "./bridge";
 import { isSpotCardData, type CardHour, type SpotCardData } from "./card";
 import { WORDMARK } from "./wordmark";
+import { countyName } from "../../site/shared/county";
 
 const root = document.getElementById("card")!;
 
@@ -75,7 +76,7 @@ function render() {
       <span class="when">${escape(DAY.format(new Date(hour.time)))} · ${clock(hour.time)}</span>
     </header>
     <div class="map${picture ? "" : " is-plain"}" style="--aspect:${picture?.aspect ?? 2}">
-      ${picture ? `<img src="${escape(picture.url)}" alt="${escape(`Satellite view of ${data.spot.name}${data.spot.county ? `, Co. ${data.spot.county}` : ""}`)}" />` : ""}
+      ${picture ? `<img src="${escape(picture.url)}" alt="${escape(`Satellite view of ${data.spot.name}${data.spot.county ? `, ${countyName(data.spot.county)}` : ""}`)}" />` : ""}
       <canvas aria-hidden="true"></canvas>
       <div class="pin" style="left:${(picture?.x ?? 0.5) * 100}%;top:${(picture?.y ?? 0.5) * 100}%">
         <div class="tag">
@@ -90,7 +91,7 @@ function render() {
     <div class="foot">
       <div class="names">
         <h1 class="name">${escape(data.spot.name)}</h1>
-        ${data.spot.county ? `<span class="county">Co. ${escape(data.spot.county)}</span>` : ""}
+        ${data.spot.county ? `<span class="county">${escape(countyName(data.spot.county))}</span>` : ""}
       </div>
       <a class="open" href="${escape(data.page)}" target="_blank" rel="noopener">Open on wingfoil.ie <span aria-hidden="true">↗</span></a>
     </div>
@@ -122,7 +123,8 @@ function render() {
 /** "18 kn g24 SW", or why there is none. */
 function reading(h: CardHour) {
   if (h.wind_kn === null) return "no wind forecast";
-  const gust = h.gust_kn !== null && h.gust_kn > h.wind_kn ? ` g${h.gust_kn}` : "";
+  const gust =
+    h.gust_kn !== null && h.gust_kn > h.wind_kn ? ` g${h.gust_kn}` : "";
   return `${h.wind_kn} kn${gust}${h.from ? ` ${h.from}` : ""}`;
 }
 
@@ -213,7 +215,13 @@ function wind(hour: CardHour) {
       s.x += dx * pace;
       s.y += dy * pace;
       s.age += 0.006 + pace * 0.0015;
-      if (s.age >= 1 || s.x < -length || s.x > w + length || s.y < -length || s.y > h + length) {
+      if (
+        s.age >= 1 ||
+        s.x < -length ||
+        s.x > w + length ||
+        s.y < -length ||
+        s.y > h + length
+      ) {
         s.x = Math.random() * w;
         s.y = Math.random() * h;
         s.age = 0;

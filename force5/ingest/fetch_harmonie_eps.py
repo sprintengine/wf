@@ -36,7 +36,7 @@ import numpy as np
 
 from f5bin import publish_frame
 from fetch_forecast import ROOT, get, published_in_bucket, sample
-from fetch_forecast import load_spots, spots_file
+from fetch_forecast import irish, load_spots, spots_file
 from fetch_harmonie import (GEOMETRY, GRID, PORTAL, earth_vectors, inventory,
                             make_layout, messages, resample)
 from registry import UNCHANGED_EXIT
@@ -259,7 +259,7 @@ def main():
     output = ROOT / "public" / "weather"
     run_time = cycle_time(run)
     prefix = f"{MODEL}-{run}-{args.hours}h-v1"
-    spots = load_spots()
+    spots = irish(load_spots())
     print(f"Sampling {len(spots)} spots from {spots_file()}", flush=True)
     mean_series = {spot["id"]: [] for spot in spots}
     member_series = {spot["id"]: [] for spot in spots}

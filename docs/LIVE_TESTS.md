@@ -38,6 +38,8 @@ wrist, and Gust's answers.
   found, rides and leaderboards, then the same after a restart and two days on.
 - `leaving.spec.ts`: what members take back, a deleted account, what the team
   takes down, deleted words that must be read nowhere again, forged sign-ins, a linked watch, alerts.
+- `mentions.spec.ts`: what an @ in a comment links to, for each reader, and what
+  it says once the thing is deleted or its owner has left.
 - `journeys.spec.ts`: the main journeys in real browsers.
 
 After every test that passes, `soundness` in `fixtures.ts` looks the world over:

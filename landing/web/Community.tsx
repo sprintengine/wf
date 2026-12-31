@@ -183,7 +183,8 @@ function LeaderboardTile() {
   return (
     <article className="ld-tile is-board ld-rise">
       <div className="ld-tile-words">
-        <h3>Climb the global leaderboards</h3>
+        <h3>Climb the leaderboards</h3>
+        <p>Your jibe progression, your speeds and your time in the water.</p>
       </div>
       <div className="ld-tile-page">
         <Shot

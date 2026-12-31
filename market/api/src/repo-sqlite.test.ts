@@ -62,6 +62,14 @@ describe("the marketplace repo", () => {
       note,
     });
 
+  it("keeps a sold listing's photos, and lets a removed one's go", async () => {
+    const id = await list();
+    await repo.setListingStatus(id, "sold");
+    expect(await repo.listingPhotos(id)).toHaveLength(1);
+    expect((await repo.setListingStatus(id, "removed"))!.photos).toEqual([]);
+    expect(await repo.listingPhotos(id)).toEqual([]);
+  });
+
   it("folds a repeated report, and settles it with a takedown", async () => {
     const id = await list();
     await report(id, "first");

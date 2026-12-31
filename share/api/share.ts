@@ -1,13 +1,14 @@
 /**
  * What a chat shows of a link to the site: the title, the line under it and
- * the picture of a spot, a day at one, an event, or something lost or found.
+ * the picture of a spot, a day at one, an event, an activity on the map, or
+ * something lost or found.
  * The Pages worker (mcp/pages/worker.ts) and the preview server
  * (vite.config.ts) both answer from here.
  *
  * A spot's are the forecast as anyone sees it, in knots and rated on the
- * site's own stars: a link has no settings. An event's and a report's are read
- * from the API with nobody signed in, so what a finder keeps back is never in
- * them.
+ * site's own stars: a link has no settings. The others are read from the API
+ * with nobody signed in, so what a finder keeps back is never in them, and
+ * neither is an activity that its rider has not put on the map.
  */
 import { EVENT_KIND_NAMES, type MapEvent } from "../../events/shared/types.js";
 import {
@@ -16,6 +17,8 @@ import {
   eventIdFromPath,
   lostFoundHref,
   reportIdFromPath,
+  sharedSessionFromPath,
+  sharedSessionHref,
   spotDayHref,
   spotIdFromPath,
 } from "../../force5/src/siteNav.js";
@@ -30,6 +33,12 @@ import {
 } from "../../mcp/api/forecast.js";
 import type { ForecastSource } from "../../mcp/api/httpSource.js";
 import { SITE } from "../../mcp/pages/head.js";
+import type {
+  SessionTrack,
+  SharedSession,
+  SharedSessions,
+} from "../../sessions/shared/types.js";
+import { sessionFigures, sessionLine } from "../../sessions/shared/words.js";
 import { forecastTitle } from "../../site/shared/pageTitle.js";
 import { reportDays } from "../../spot/web/lostfound/days.js";
 import { dayCard, dayParts } from "../../spot/web/report/report.js";
@@ -47,16 +56,21 @@ import {
 } from "../../spot/web/spot.js";
 import type { Canvas } from "../shared/canvas.js";
 import {
+  activityPicture,
   eventPicture,
   lostFoundPicture,
   spotPicture,
 } from "../shared/links.js";
 import {
   drawDay,
+  drawEvent,
+  drawSession,
   drawWeek,
   drawWords,
+  panelBounds,
   type DayPicture,
 } from "../shared/pictures.js";
+import { waterIn } from "./coast.js";
 
 export interface ShareDeps {
   source: ForecastSource;
@@ -78,6 +92,8 @@ export interface ShareHead {
 
 /** How long a picture is kept: the forecast in it moves on. */
 const PICTURE_CACHE = "public, max-age=900";
+/** An activity can be taken off the map at any time, and its picture with it. */
+const NOT_KEPT = "no-store";
 /** A chat that waits longer than this shows no preview at all. */
 const API_WAIT_MS = 2500;
 
@@ -96,6 +112,11 @@ const readEvent = (deps: ShareDeps, id: string) =>
   read<MapEvent>(deps, `/api/events/${id}`);
 const readReport = (deps: ShareDeps, id: string) =>
   read<Report>(deps, `/api/lost-found/${id}`);
+/** One that is on the map now: any other is nobody's to see from a link. */
+const readActivity = async (deps: ShareDeps, id: string) =>
+  (await read<SharedSessions>(deps, "/api/sessions"))?.sessions.find(
+    (one) => one.id === id,
+  ) ?? null;
 
 /** "Saturday 13 June", with the year when it is not this one. */
 const dayWords = (day: string, now: number) =>
@@ -184,17 +205,52 @@ function dayPicture(
   };
 }
 
+/** Not a day gone, nor one past any forecast. */
+const isAhead = (date: string, now: number) =>
+  date >= dublinDate(now) && dublinMidnight(date) <= now + 16 * 24 * HOUR;
+
 async function readDay(
   deps: ShareDeps,
   spot: RidingSpot,
   date: string,
   now: number,
 ) {
-  // A day gone, or past any forecast, is not looked for.
-  if (date < dublinDate(now) || dublinMidnight(date) > now + 16 * 24 * HOUR)
-    return null;
+  if (!isAhead(date, now)) return null;
   try {
     return dayPicture(spot, await daysOf(deps, spot, now, date, 1), date, now);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The wind an event will have: its day's, with the figures of its own hours.
+ * Null for a day with no forecast, and for hours that are all in the dark.
+ */
+async function readEventWind(deps: ShareDeps, event: MapEvent, now: number) {
+  const { day: date } = event;
+  if (!isAhead(date, now)) return null;
+  try {
+    const spot = await spotOf(deps, event.spotId);
+    if (!spot) return null;
+    const { forecast, days } = await daysOf(deps, spot, now, date, 1);
+    const during = [
+      Number(event.from.slice(0, 2)),
+      Math.ceil(Number(event.to.slice(0, 2)) + Number(event.to.slice(3)) / 60),
+    ] as const;
+    const rows = days
+      .flatMap((day) => day.rows)
+      .filter((row) => {
+        const hour = dublinHour(row.time);
+        return hour >= during[0] && hour < during[1];
+      });
+    const wind = dayPicture(
+      spot,
+      { forecast, days: groupDays(rows) },
+      date,
+      now,
+    );
+    return wind && { ...wind, during };
   } catch {
     return null;
   }
@@ -203,7 +259,7 @@ async function readDay(
 const range = ({ lo, hi }: Pick<DayPicture, "lo" | "hi">) =>
   lo === hi ? `${hi} kn` : `${lo} to ${hi} kn`;
 
-const daySaid = (day: DayPicture) =>
+const daySaid = (day: Omit<DayPicture, "name" | "day">) =>
   [
     `Wind ${range(day)}${day.from ? ` ${day.from.name}` : ""}`,
     ...(day.gust === null ? [] : [`gusts ${day.gust} kn`]),
@@ -272,7 +328,10 @@ async function headOf(
   if (eventId) {
     const event = await readEvent(deps, eventId);
     if (!event) return null;
-    const at = `${dayWords(event.day, now)}, ${event.from} to ${event.to}, ${event.spotName}`;
+    const wind = await readEventWind(deps, event, now);
+    const at =
+      `${dayWords(event.day, now)}, ${event.from} to ${event.to}, ${event.spotName}` +
+      (wind ? `. ${daySaid(wind)}` : "");
     return {
       title: event.title,
       description: event.details ? `${at}. ${oneLine(event.details)}` : at,
@@ -292,6 +351,17 @@ async function headOf(
       image: report.photoUrl ?? lostFoundPicture(reportId),
     };
   }
+  const activityId = sharedSessionFromPath(url.pathname);
+  if (activityId) {
+    const activity = await readActivity(deps, activityId);
+    if (!activity) return null;
+    return {
+      title: `${activity.name}’s activity${activity.spotName ? ` at ${activity.spotName}` : ""}`,
+      description: `${dayWords(activity.day, now)}. ${activity.km.toFixed(1)} km, ${sessionLine(activity)}.`,
+      url: sharedSessionHref(activityId),
+      image: activityPicture(activityId),
+    };
+  }
   const id = spotIdFromPath(url.pathname);
   if (id === null) return null;
   const date = dayFromSearch(url.search);
@@ -308,7 +378,8 @@ async function headOf(
     : { image: spotPicture(id) };
 }
 
-const PICTURE_PATH = /^\/share\/(spot|event|lost-found)\/([^/]+)\.png$/;
+const PICTURE_PATH =
+  /^\/share\/(spot|event|activity|lost-found)\/([^/]+)\.png$/;
 
 export const isPicturePath = (pathname: string) => PICTURE_PATH.test(pathname);
 
@@ -320,7 +391,37 @@ export async function pictureResponse(
   const picture = await sharePicture(url, deps);
   if (!picture) return new Response("Not found", { status: 404 });
   return new Response(await picture.png(), {
-    headers: { "Content-Type": "image/png", "Cache-Control": PICTURE_CACHE },
+    headers: {
+      "Content-Type": "image/png",
+      "Cache-Control": url.pathname.startsWith("/share/activity/")
+        ? NOT_KEPT
+        : PICTURE_CACHE,
+    },
+  });
+}
+
+/** An activity as its rider's own picture of it is, on the water it was on. */
+async function activityDrawn(
+  deps: ShareDeps,
+  activity: SharedSession,
+  now: number,
+): Promise<Canvas | null> {
+  const track = await read<SessionTrack>(
+    deps,
+    `/api/sessions/${activity.id}/track`,
+  );
+  // Taken off the map since the list was read.
+  if (!track) return null;
+  const { lines } = track;
+  const bounds = panelBounds(lines);
+  return drawSession({
+    name: activity.spotName ?? "Wing foiling",
+    day: `${activity.name}, ${dayWords(activity.day, now)}`,
+    figures: sessionFigures(activity).map(
+      ([name, value, unit]) => [name, value, unit ?? ""] as const,
+    ),
+    lines,
+    water: bounds && (await waterIn(bounds, deps.fetch ?? fetch)),
   });
 }
 
@@ -348,17 +449,21 @@ export async function sharePicture(
   if (!/^[0-9a-z]+$/.test(raw)) return null;
   if (kind === "event") {
     const event = await readEvent(deps, raw);
-    return (
-      event &&
-      drawWords({
-        over: event.kind === "other" ? "" : EVENT_KIND_NAMES[event.kind],
-        title: event.title,
-        lines: [
-          `${dayWords(event.day, now)}, ${event.from} to ${event.to}`,
-          event.by ? `${event.spotName}, by ${event.by}` : event.spotName,
-        ],
-      })
-    );
+    if (!event) return null;
+    const words = {
+      over: event.kind === "other" ? "" : EVENT_KIND_NAMES[event.kind],
+      title: event.title,
+      lines: [
+        `${dayWords(event.day, now)}, ${event.from} to ${event.to}`,
+        event.by ? `${event.spotName}, by ${event.by}` : event.spotName,
+      ],
+    };
+    const wind = await readEventWind(deps, event, now);
+    return wind ? drawEvent({ ...words, wind }) : drawWords(words);
+  }
+  if (kind === "activity") {
+    const activity = await readActivity(deps, raw);
+    return activity && activityDrawn(deps, activity, now);
   }
   const report = await readReport(deps, raw);
   return (

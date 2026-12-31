@@ -51,7 +51,8 @@ export const dialogStyles = tv({
     // A hairline above the actions, and only there.
     actions: [
       "flex shrink-0 flex-wrap items-center justify-end gap-2 border-0 border-t border-line px-6 pt-3.5 pb-4.5",
-      "max-sm:flex-nowrap max-sm:px-5 max-sm:pt-3 max-sm:pb-5.5 max-sm:*:h-12 max-sm:*:flex-1",
+      // A button may bring a dialog of its own, which open is no button's height.
+      "max-sm:flex-nowrap max-sm:px-5 max-sm:pt-3 max-sm:pb-5.5 max-sm:*:not-open:h-12 max-sm:*:flex-1",
     ],
   },
   variants: {

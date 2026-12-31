@@ -28,7 +28,7 @@
  * too, for the app to say so, but answered 404: `_redirects` alone would
  * have answered it 200.
  *
- * A shared spot, day, event, or lost or found thing is sent with what a chat
+ * A shared spot, day, event, activity, or lost or found thing is sent with what a chat
  * shows of its link, and /share/… is the picture in it (share/api/share.ts).
  */
 import { Hono } from "hono";
@@ -165,7 +165,8 @@ async function picture(request: Request, env: Env): Promise<Response> {
   const had = await kept?.match(url.href);
   if (had) return had;
   const drawn = await pictureResponse(url, await shareDeps(url.origin, env));
-  if (drawn.ok) await kept?.put(url.href, drawn.clone());
+  if (drawn.ok && drawn.headers.get("Cache-Control") !== "no-store")
+    await kept?.put(url.href, drawn.clone());
   return drawn;
 }
 

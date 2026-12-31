@@ -207,7 +207,7 @@ export default function EventPage() {
             <ShareButton
               what={event.title}
               heading="Share this event"
-              variant="quiet"
+              worded
               things={[
                 {
                   title: `${event.title}, ${eventDay(event.day, today)}, ${event.spotName}`,

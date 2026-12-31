@@ -118,6 +118,43 @@ export async function sendBytes(
   if (!put.ok) throw new ApiRequestError(put.status, "upload", failure);
 }
 
+/**
+ * One piece of a large file to an upload link the API gave out, saying how much
+ * of it has gone as it goes, which `fetch` cannot. Answers the API's JSON.
+ */
+export function putBytes<T>(
+  url: string,
+  body: Blob,
+  {
+    failure,
+    signal,
+    onProgress,
+  }: {
+    failure: string;
+    signal: AbortSignal;
+    onProgress: (bytes: number) => void;
+  },
+): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const put = new XMLHttpRequest();
+    const stop = () => put.abort();
+    const failed = () =>
+      reject(new ApiRequestError(put.status, "upload", failure));
+    put.open("PUT", url);
+    put.responseType = "json";
+    put.upload.onprogress = (event) => onProgress(event.loaded);
+    put.onload = () =>
+      put.status === 200 && put.response
+        ? resolve(put.response as T)
+        : failed();
+    put.onerror = failed;
+    put.onabort = failed;
+    put.onloadend = () => signal.removeEventListener("abort", stop);
+    signal.addEventListener("abort", stop);
+    put.send(body);
+  });
+}
+
 /** What went wrong, in words for the reader. */
 export const said = (reason: unknown) =>
   reason instanceof Error ? reason.message : "That did not work. Try again.";

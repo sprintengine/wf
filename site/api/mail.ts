@@ -1,7 +1,7 @@
 /**
  * The emails the site sends: the code someone signs in with, and one welcome
  * when they have joined. Words and markup only; clerkMail.ts says when each
- * goes, and the Worker sends it (market/api/cloudflare/worker.ts).
+ * goes, the video a rider sends has its own (videos/api/letter.ts), and the Worker sends it (market/api/cloudflare/worker.ts).
  *
  * Tables, inline styles and PNGs, because that is what mail programs agree
  * on. The pictures are drawn by scripts/email-art.mjs into public/email/.
@@ -36,11 +36,25 @@ const escape = (text: string) =>
       ]!,
   );
 
-const paragraph = (text: string) =>
+export const paragraph = (text: string) =>
   `<p style="margin:12px 0 0;font:400 16px/25px ${FONT};color:${COLOUR.body}">${escape(text)}</p>`;
 
+/** Names on the left, what each is on the right. */
+export const rowsOf = (rows: readonly (readonly [string, string])[]) =>
+  `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:16px 0 6px">
+${rows
+  .map(
+    ([name, value]) =>
+      `<tr><td width="72" valign="top" style="padding:4px 0;font:400 15px/22px ${FONT};color:#8fa5a8">${escape(name)}</td><td valign="top" style="padding:4px 0;font:400 15px/22px ${FONT};color:${COLOUR.ink}">${escape(value)}</td></tr>`,
+  )
+  .join("\n")}
+</table>`;
+
+export const linkRow = (href: string, words: string) =>
+  `<p style="margin:12px 0 0;font:600 16px/25px ${FONT}"><a href="${escape(href)}" style="color:${COLOUR.accent};text-decoration:none">${escape(words)}</a></p>`;
+
 /** The picture, a heading and what is under it. `preview` is the line an inbox shows. */
-const page = (
+export const page = (
   site: string,
   {
     heading,

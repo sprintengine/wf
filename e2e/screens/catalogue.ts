@@ -1,3 +1,4 @@
+import { movie } from "../../spot/web/video/testing";
 import type { Page } from "@playwright/test";
 import {
   allSpotRows,
@@ -1014,6 +1015,39 @@ const RIDERS: Screen[] = [
         .first()
         .click();
       await snap("report");
+    },
+  },
+  {
+    section: "riders",
+    id: "video",
+    title: "Sending a video of a spot",
+    as: AOIFE,
+    clock: "spot",
+    async visit({ page, snap }) {
+      await page.goto("/spot/brandon");
+      await page
+        .getByRole("button", { name: "Webcam", exact: true })
+        .click({ timeout: 30000 });
+      await snap("none");
+      await page.getByRole("button", { name: "Help us out" }).click();
+      const dialog = page.getByRole("dialog");
+      await expect(dialog).toBeVisible(SLOW);
+      await snap("where");
+      await dialog.getByRole("button", { name: "Upload" }).click();
+      const input = dialog.getByLabel("Choose a video");
+      const signIn = dialog.getByRole("button", { name: "Sign in to upload" });
+      await expect(signIn.or(input)).toBeVisible(SLOW);
+      if (await signIn.isVisible()) await signIn.click();
+      await input.setInputFiles({
+        name: "beach.mp4",
+        mimeType: "video/mp4",
+        buffer: Buffer.from(movie({ made: "2026-09-12T12:34:56Z" })),
+      });
+      await expect(dialog.getByLabel("What it was like")).toBeVisible(SLOW);
+      await snap("upload");
+      await dialog.getByRole("button", { name: "Send" }).click();
+      await expect(dialog).toContainText("Thanks, we have it", SLOW);
+      await snap("sent");
     },
   },
   {

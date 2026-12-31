@@ -26,7 +26,8 @@ import { devVerifier } from "../../market/api/src/auth.js";
 import { loadConfig } from "../../market/api/src/env.js";
 import { memoryRepo } from "../../market/api/src/repo-memory.js";
 import { createStorage } from "../../market/api/src/storage.js";
-import { dirFiles } from "../../market/api/src/storage-node.js";
+import { dirFiles, dirParts } from "../../market/api/src/storage-node.js";
+import { createVideoFiles } from "../../videos/api/files.js";
 import { memoryCommentsRepo } from "../../comments/api/repo-memory.js";
 import { memoryLostFoundRepo } from "../../lostfound/api/repo-memory.js";
 import { memorySessionsRepo } from "../../sessions/api/repo-memory.js";
@@ -44,6 +45,8 @@ import { STAFF, userId } from "./people.js";
  */
 const SAMPLE_NOW = new Date("2026-09-13T12:00:00Z");
 const TWO_DAYS = 2 * 24 * 60 * 60 * 1000;
+
+const UPLOADS = process.env.MARKET_UPLOAD_DIR ?? ".cache/e2e-uploads";
 
 function main() {
   const config = loadConfig();
@@ -85,10 +88,17 @@ function main() {
       now: () => SAMPLE_NOW,
     },
     verify: devVerifier(),
-    storage: createStorage(
-      dirFiles(process.env.MARKET_UPLOAD_DIR ?? ".cache/e2e-uploads"),
-      config,
-    ),
+    storage: createStorage(dirFiles(UPLOADS), config),
+    videos: {
+      // Nobody is shown a video, so there is nothing here to read back.
+      repo: {
+        add: async () => true,
+        get: async () => null,
+        forget: async () => [],
+      },
+      files: createVideoFiles(dirParts(UPLOADS), config),
+      limiter: { take: () => {} },
+    },
     storagePrefix: config.photoPrefix,
     corsOrigins: config.corsOrigins,
     authMode: "dev",

@@ -530,6 +530,12 @@
   opacity: 1;
   transform: none;
 }
+/* Dragged: it is moved in small steps, so nothing eases it. */
+.ld-tap.is-held {
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease;
+}
 .ld-mac-base {
   position: relative;
   height: clamp(8px, 1.5vw, 16px);

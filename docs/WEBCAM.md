@@ -76,7 +76,8 @@ The landing page runs the site itself on a phone and on a laptop
 (`landing/web/live.ts`), and each opens a spot with a webcam: Donabate on the
 phone and Kilcrea on the laptop, both at today's best hour (`?at=best`,
 `bestHour` in `spot/web/spot.ts`): by day, and with the fullest tide of the hours
-within a star of the best. They are frames of the spot's page, so nothing
+within a star of the best. On the laptop a finger then drags along the wind graph,
+and the water is drawn for each hour that it passes. They are frames of the spot's page, so nothing
 here is drawn twice. The pictures that stand until they are drawn are retaken with
 `scripts/landing/shots.mjs`.
 

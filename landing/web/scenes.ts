@@ -15,18 +15,15 @@ export const PHONE_TOUR: Tour = {
   spot: "donabate",
   near: "53.476,-6.118",
   size: [402, 815],
-  opensOnMap: true,
   webcamAt: 370,
   presses: { list: [310, 32], spot: [201, 407] },
 };
-/** Kilcrea, from the list, on a laptop. */
+/** Kilcrea's page on a laptop, dragged through its hours. */
 export const LAPTOP_TOUR: Tour = {
   spot: "kilcrea",
-  near: "53.469,-6.176",
-  size: [1120, 700],
-  opensOnMap: false,
-  webcamAt: 0,
-  presses: { spot: [212, 380] },
+  size: [1280, 800],
+  webcamAt: 64,
+  drag: { across: [423, 688, 1029, 1220], down: 700 },
 };
 
 type Wait = (ms: number, pass: number) => Promise<void>;

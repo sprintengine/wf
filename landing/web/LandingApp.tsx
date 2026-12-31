@@ -8,8 +8,8 @@
  *
  *   1. A phone with the site running on it, used round Donabate
  *      (landing/web/live.ts).
- *   2. Force 5: a laptop, where the site opens Kilcrea from the list and shows
- *      its webcam (landing/web/Simulator.tsx).
+ *   2. Force 5: a laptop on Kilcrea's page, where a finger drags along the
+ *      hours and the webcam follows (landing/web/Simulator.tsx).
  *   3. The tide going out of Malahide estuary and coming in, on the tide map.
  *   4. The rider's settings, set by a finger one after the other: the wind
  *      they like, the wind directions, and the angle that they can ride at
@@ -204,7 +204,7 @@ export default function LandingApp() {
         <section className="ld-ground ld-sea ld-pad" id="tides">
           <div className="ld-wrap">
             <h2 className="ld-rise">
-              A physics model <em>built on ten years of data.</em>
+              A physics engine <em>built on ten years of data.</em>
             </h2>
             <p className="ld-lede ld-rise">
               We mapped the intertidal zone around the whole coast of Ireland

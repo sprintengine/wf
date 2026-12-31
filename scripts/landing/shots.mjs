@@ -59,7 +59,7 @@ mkdirSync(OUT, { recursive: true });
 
 /** The page's part of each screen (`size` of the tours in landing/web/scenes.ts). */
 const PHONE = { width: 402, height: 815 };
-const LAPTOP = { width: 1120, height: 700 };
+const LAPTOP = { width: 1280, height: 800 };
 /** Where each finder looks round. */
 const DONABATE = "/?tab=near&near=53.476,-6.118";
 const KILCREA = "/?tab=near&near=53.469,-6.176";
@@ -190,7 +190,7 @@ async function openWebcam(page, path) {
   // Up from under the edge of the screen.
   await page.evaluate(() => scrollBy(0, 26));
   await drawn(webcam);
-  return webcam;
+  return { webcam, pass };
 }
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 
@@ -236,31 +236,41 @@ if (ONLY.includes("phone")) {
     viewport: { width: PHONE.width, height: 1400 },
   });
   const spot = await long.newPage();
-  const webcam = await openWebcam(spot, "/spot/donabate?at=best");
+  const { webcam } = await openWebcam(spot, "/spot/donabate?at=best");
   await spot.evaluate(() => scrollTo(0, 0));
   await rect("phone.webcam", webcam);
   await save(spot, "phone-spot");
   await long.close();
 }
 
-// ---- the laptop: the list round Kilcrea, and Kilcrea's own page
+// ---- the laptop: Kilcrea's page on its graph, at the hours that a finger
+// drags it to (LAPTOP_TOUR in landing/web/scenes.ts)
 if (ONLY.includes("laptop")) {
   const context = await fresh({
     viewport: LAPTOP,
     deviceScaleFactor: 2,
     colorScheme: "dark",
   });
+  await context.addInitScript(() =>
+    localStorage.setItem(
+      "force5.prefs.v1",
+      JSON.stringify({ spotHours: "graph", nightHours: "hide" }),
+    ),
+  );
   const page = await context.newPage();
-  await open(page, KILCREA);
-  const card = page.locator('article:has(a[href^="/spot/kilcrea"])').first();
-  await card.evaluate((el) => el.scrollIntoView({ block: "center" }));
-  await page.waitForTimeout(1500);
-  await rect("laptop.spot", card);
-  await save(page, "laptop-list");
-  const spot = await context.newPage();
-  await openWebcam(spot, "/spot/kilcrea?at=best");
-  await spot.evaluate(() => scrollTo(0, 0));
-  await save(spot, "laptop-spot");
+  const { pass } = await openWebcam(page, "/spot/kilcrea?at=best");
+  await page.evaluate(() => scrollTo(0, 64));
+  const line = await page.locator("[data-cursor-line]").first().boundingBox();
+  const start = line.x + line.width / 2;
+  // Parts of the way from the best hour to the end, each of them by day.
+  for (const [i, part] of [0, 1 / 3, 0.76, 1].entries()) {
+    const x = Math.round(start + (LAPTOP.width - 60 - start) * part);
+    console.log("laptop.across", i, x);
+    await page.mouse.move(x, 700);
+    await pass(900);
+    await page.waitForTimeout(800);
+    await save(page, `laptop-${i}`);
+  }
   await context.close();
 }
 

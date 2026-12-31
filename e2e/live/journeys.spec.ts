@@ -193,6 +193,8 @@ test("a wing is listed with its photo, found, asked about and sold", async ({
   await maeve
     .getByRole("textbox", { name: "Description" })
     .fill("Two summers old, with one small repair.");
+  // Publishing waits for the photos: before they are up, it only says so.
+  await expect(maeve.locator("form [data-busy]")).toHaveCount(0, SLOW);
   await maeve.getByRole("button", { name: "Publish listing" }).click();
   await expect(maeve).toHaveURL(/\/market\/listing\/[^/]+$/, SLOW);
   const path = new URL(maeve.url()).pathname;

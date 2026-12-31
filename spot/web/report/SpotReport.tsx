@@ -1184,6 +1184,7 @@ export function SpotReport({
                     gust: webcamRow.hour.wind.gust_kn,
                     from: webcamRow.hour.wind.direction_deg,
                   }}
+                  night={!webcamRow.hour.daylight}
                   onFail={() => setWebcamFailed(true)}
                 >
                   {pictureSwitch && (

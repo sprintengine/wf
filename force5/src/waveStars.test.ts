@@ -116,16 +116,31 @@ describe("the size, on the face", () => {
   });
 
   it("lowers the face of a swell at a slant to the beach", () => {
-    // 0.6 m at 12 s, 60° off straight in: a star off, and a 2–3 ft face.
+    // 0.6 m at 12 s, 60° off straight in: a 2–3 ft face, for three at most.
     const r = waveStars(hour({ height: 0.6, period: 12, direction: 330 }));
     expect(r).toMatchObject({ stars: 3, potential: 3 });
-    expect(r?.reasons).toEqual(expect.arrayContaining(["angled", "small"]));
+    expect(r?.reasons).toContain("small");
   });
 });
 
 describe("the reach", () => {
-  it("takes a star off a swell at an angle, and all of one running past", () => {
-    expect(waveStars(hour({ direction: 330 }))?.stars).toBe(3);
+  it("takes no star off a swell at an angle, which can peel along a point", () => {
+    for (const direction of [270, 300, 330, 340])
+      expect(waveStars(hour({ direction }))).toMatchObject({
+        stars: 4,
+        potential: 4,
+        reasons: [],
+      });
+  });
+
+  it("gives a swell at an angle fewer only once its face is small", () => {
+    // 0.6 m at 12 s: a 3 ft face straight in, a 2 ft one at 60°.
+    const sea = { height: 0.6, period: 12 };
+    expect(waveStars(hour(sea))?.stars).toBe(5);
+    expect(waveStars(hour({ ...sea, direction: 330 }))?.stars).toBe(3);
+  });
+
+  it("takes every star off a swell running past the beach", () => {
     const past = waveStars(hour({ direction: 90 }));
     expect(past).toMatchObject({ stars: 0, potential: 0 });
     expect(past?.reasons).toContain("sheltered");
@@ -276,6 +291,13 @@ describe("each swell on its own", () => {
     expect(r).toMatchObject({ stars: 2, sea: straight });
     expect(waveStars(hour({ ...straight, parts: [past] }))?.stars).toBe(0);
   });
+});
+
+it("does not call a five-star sea small for the star that the wind could not add", () => {
+  const r = waveStars(
+    hour({ height: 2, period: 14, windFrom: 90, windKn: 10 }),
+  );
+  expect(r).toMatchObject({ stars: 5, reasons: ["clean"] });
 });
 
 it("has no rating with no period", () => {

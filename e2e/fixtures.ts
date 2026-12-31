@@ -345,7 +345,7 @@ export const SITE_ROWS = [
   "Marketplace",
   "Leaderboards",
   "About the map",
-  "How the stars work",
+  "Our model, explained",
   "Take the tour",
   "Use with AI",
   "Your account",

@@ -268,7 +268,7 @@ describe("the pages with heads of their own", () => {
   it("names /stars and /ai, and answers a HEAD without a body", async () => {
     const { env } = site();
     expect(await (await worker.fetch(get("/stars"), env)).text()).toContain(
-      "<title>How the stars work: wing foil ratings for Ireland | wingfoil.ie</title>",
+      "<title>Our model, explained: wing foil ratings for Ireland | wingfoil.ie</title>",
     );
     expect(await (await worker.fetch(get("/ai/"), env)).text()).toContain(
       '<link rel="canonical" href="https://wingfoil.ie/ai" />',

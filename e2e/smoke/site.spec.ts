@@ -80,7 +80,7 @@ test("a spot page draws its week", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test("How the stars work draws", async ({ page }) => {
+test("Our model, explained draws", async ({ page }) => {
   const errors = pageErrors(page);
   await page.goto("/stars");
   await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible({

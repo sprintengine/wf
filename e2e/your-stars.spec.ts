@@ -18,7 +18,7 @@ const OWN = {
   direction: { onshore: 1, crossOn: 0, cross: 0, crossOff: 2, offshore: 5 },
 };
 
-test("How the stars work sets the rider's own stars beside ours", async ({
+test("Our model, explained is drawn on the rider's own stars", async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -35,46 +35,20 @@ test("How the stars work sets the rider's own stars beside ours", async ({
     OWN,
   );
   await page.goto("/stars?spot=brandon");
-  await expect(page.locator("[data-stars-whose]")).toHaveText(
-    "Stars set by you",
-    {
-      timeout: 30000,
-    },
-  );
-  // Ours and theirs, theirs marked as the one they are rated on.
-  const band = page.locator("[data-band-table]");
-  await expect(band.locator('[data-band="ours"]')).toContainText("15–22");
-  await expect(band.locator('[data-band="ours"]')).not.toContainText("you");
-  await expect(band.locator('[data-band="own"]')).toContainText("16–20");
-  await expect(band.locator('[data-band="own"]')).toContainText("you");
+  await expect(
+    page.getByRole("heading", { name: "These are your own stars" }),
+  ).toBeVisible({ timeout: 30000 });
   // Their own shore: two stars off cross-offshore, onshore one; offshore
   // never, for everyone.
-  const shore = page.locator("[data-shore-table]");
-  await expect(shore.locator("tr", { hasText: "110–150°" })).toContainText(
-    "−2 stars",
-  );
-  await expect(shore.locator("tr", { hasText: "0–30°" })).toContainText(
-    "−1 star",
-  );
-  await expect(shore.locator("tr", { hasText: "150–180°" })).toContainText(
-    "no stars",
-  );
-  // The agreed hours, worked out on both: 25 gusting 30 is four of ours,
-  // but past their own too much less two knots, none of theirs.
-  const row = page
-    .locator("[data-gust-table] tr", { hasText: "25 kn gusting 30" })
-    .first();
-  await expect(row.locator('[data-rated="ours"]')).toHaveAttribute(
-    "data-example-stars",
-    "4",
-  );
-  await expect(row.locator('[data-rated="own"]')).toHaveAttribute(
-    "data-example-stars",
-    "0",
-  );
-  await expect(
-    page.locator("[data-ledger] tr", { hasText: "Your wind settings" }),
-  ).toContainText("13 · 16–20 · 28 kn", { timeout: 30000 });
+  const ways = page.locator("[data-direction-stars]");
+  for (const [way, says] of [
+    ["Cross-offshore", "−2 stars"],
+    ["Onshore", "−1 star"],
+    ["Offshore", "No stars"],
+  ])
+    await expect(ways.locator(`[data-patch="${way}"]`)).toContainText(says);
+  // And their own sweet spot, not ours.
+  await expect(page.getByText("16–20 kn")).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -124,19 +98,14 @@ test("a rating stored for a level, before there was one rating, is ours", async 
     ),
   );
   await page.goto("/stars?spot=brandon");
-  await expect(page.locator("[data-stars-whose]")).toHaveText(
-    "Our standard stars",
-    {
-      timeout: 30000,
-    },
-  );
-  // The weight comes over; the level and its rating do not.
-  await expect(page.locator("[data-rider-summary]")).toHaveText("90 kg");
-  await expect(page.locator('[data-band="own"]')).toHaveCount(0);
-  await expect(page.locator('[data-band="ours"]')).toContainText("you");
   await expect(
-    page.locator("[data-ledger] tr", { hasText: "Our wind settings" }),
-  ).toContainText("11 · 15–22 · 35 kn", { timeout: 30000 });
+    page.getByRole("heading", { name: "Make the stars yours" }),
+  ).toBeVisible({ timeout: 30000 });
+  // Ours: a star off cross-offshore, where the old rating took two and a half.
+  await expect(
+    page.locator('[data-direction-stars] [data-patch="Cross-offshore"]'),
+  ).toContainText("−1 star");
+  await expect(page.getByText("15–22 kn")).toBeVisible();
   await expect(page.locator("main")).not.toContainText(
     /Learning|Advanced|Riding level/,
   );

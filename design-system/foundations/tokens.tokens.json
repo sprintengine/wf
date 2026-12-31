@@ -530,6 +530,11 @@
           "$type": "color",
           "$value": "#ff9ad3",
           "$description": "The sea at dusk over an empty page: the sun and its light on the water."
+        },
+        "sand": {
+          "$type": "color",
+          "$value": "#c8a97e",
+          "$description": "The sea at dusk in the stars' pictures: the beach."
         }
       }
     },
@@ -2127,7 +2132,7 @@
           "$extensions": {
             "com.sprintengine": {
               "role": "decoration",
-              "use": "The drawing at the head of an empty or missing page (ui/SeaScene.tsx), and nowhere else.",
+              "use": "The drawing at the head of an empty or missing page (ui/SeaScene.tsx) and the small beaches of the stars page (spot/web/stars), and nowhere else.",
               "doNotUse": "As text, data, a state, or any other surface."
             }
           }
@@ -2139,7 +2144,7 @@
           "$extensions": {
             "com.sprintengine": {
               "role": "decoration",
-              "use": "The drawing at the head of an empty or missing page (ui/SeaScene.tsx), and nowhere else.",
+              "use": "The drawing at the head of an empty or missing page (ui/SeaScene.tsx) and the small beaches of the stars page (spot/web/stars), and nowhere else.",
               "doNotUse": "As text, data, a state, or any other surface."
             }
           }
@@ -2151,7 +2156,7 @@
           "$extensions": {
             "com.sprintengine": {
               "role": "decoration",
-              "use": "The drawing at the head of an empty or missing page (ui/SeaScene.tsx), and nowhere else.",
+              "use": "The drawing at the head of an empty or missing page (ui/SeaScene.tsx) and the small beaches of the stars page (spot/web/stars), and nowhere else.",
               "doNotUse": "As text, data, a state, or any other surface."
             }
           }
@@ -2163,7 +2168,7 @@
           "$extensions": {
             "com.sprintengine": {
               "role": "decoration",
-              "use": "The drawing at the head of an empty or missing page (ui/SeaScene.tsx), and nowhere else.",
+              "use": "The drawing at the head of an empty or missing page (ui/SeaScene.tsx) and the small beaches of the stars page (spot/web/stars), and nowhere else.",
               "doNotUse": "As text, data, a state, or any other surface."
             }
           }
@@ -2175,7 +2180,7 @@
           "$extensions": {
             "com.sprintengine": {
               "role": "decoration",
-              "use": "The drawing at the head of an empty or missing page (ui/SeaScene.tsx), and nowhere else.",
+              "use": "The drawing at the head of an empty or missing page (ui/SeaScene.tsx) and the small beaches of the stars page (spot/web/stars), and nowhere else.",
               "doNotUse": "As text, data, a state, or any other surface."
             }
           }
@@ -2187,7 +2192,19 @@
           "$extensions": {
             "com.sprintengine": {
               "role": "decoration",
-              "use": "The drawing at the head of an empty or missing page (ui/SeaScene.tsx), and nowhere else.",
+              "use": "The drawing at the head of an empty or missing page (ui/SeaScene.tsx) and the small beaches of the stars page (spot/web/stars), and nowhere else.",
+              "doNotUse": "As text, data, a state, or any other surface."
+            }
+          }
+        },
+        "sand": {
+          "$type": "color",
+          "$value": "{ref.color.scene.sand}",
+          "$description": "The sea at dusk, the beach. --color-scene-sand. Not re-themed.",
+          "$extensions": {
+            "com.sprintengine": {
+              "role": "decoration",
+              "use": "The drawing at the head of an empty or missing page (ui/SeaScene.tsx) and the small beaches of the stars page (spot/web/stars), and nowhere else.",
               "doNotUse": "As text, data, a state, or any other surface."
             }
           }

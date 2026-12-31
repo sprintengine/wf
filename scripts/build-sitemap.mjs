@@ -82,7 +82,7 @@ const llms = [
   "",
   `- [Wing foil forecast](${SITE}/): the spots nearest you, rated hour by hour`,
   `- [All spots by county](${SITE}/spot): every riding place`,
-  `- [How the stars work](${SITE}/stars): from too light, through the sweet spot, to too much`,
+  `- [Our model, explained](${SITE}/stars): from too light, through the sweet spot, to too much`,
   `- [For an AI assistant](${SITE}/ai): the same forecast over MCP at ${SITE}/api/mcp`,
   "",
   "## Spots",

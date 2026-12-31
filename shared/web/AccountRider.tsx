@@ -1,6 +1,6 @@
 /**
  * The account's side of the rider, for the pages that have no sign-in of
- * their own (the map, the spot pages, How the stars work): the site's auth
+ * their own (the map, the spot pages, Our model, explained): the site's auth
  * provider with nothing in it but RiderSync. It says the session to the page
  * (account.ts). Loaded on its own, and only on a device that has signed in
  * before (riderSync.ts `signedInHint`) or when a reader presses Sign in, so a

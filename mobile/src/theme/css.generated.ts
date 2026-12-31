@@ -88,6 +88,7 @@ export const css = {
   "color-scene-sea-2": "#13434c",
   "color-scene-sea-3": "#103840",
   "color-scene-sun": "#ff9ad3",
+  "color-scene-sand": "#c8a97e",
   "font-display": "\"Fraunces Variable\", \"Fraunces\", Georgia, \"Times New Roman\", serif",
   "font-body": "\"Inter Variable\", \"Inter\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
   "font-mono": "\"Inter Variable\", \"Inter\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",

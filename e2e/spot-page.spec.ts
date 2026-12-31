@@ -698,80 +698,77 @@ test.describe("on the graph", () => {
     });
   });
 
-  test("How the stars work draws the four numbers, the gusts, the shore sectors and a live hour worked through", async ({
+  test("Our model, explained: every wind, gust and wave in its stars", async ({
     page,
   }) => {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto("/stars?spot=brandon");
     await expect(
-      page.getByRole("heading", { level: 1, name: "How the stars work" }),
+      page.getByRole("heading", { level: 1, name: "Our model, explained" }),
     ).toBeVisible({ timeout: 30000 });
-    await expect(page).toHaveTitle(/How the stars work/);
+    await expect(page).toHaveTitle(/Our model, explained/);
     await expect(
       page.locator(`[data-top-bar] [data-view-switch="chart"]`),
     ).toHaveAttribute("href", "/?map");
-    // Ours, the only stars there are until the rider makes their own.
-    const band = page.locator('[data-band-table] [data-band="ours"]');
-    await expect(band).toContainText("11");
-    await expect(band).toContainText("15–22");
-    await expect(band).toContainText("35");
-    await expect(band).toContainText("you");
-    await expect(page.locator('[data-band="own"]')).toHaveCount(0);
-    await expect(page.locator("[data-score-chart]")).toBeVisible();
-    // The hours the stars were agreed on, worked out live: solid, and
-    // outlined for what the gusts took.
-    const agreed: [string, number, number][] = [
-      ["15 kn gusting 25", 5, 5],
-      ["20 kn gusting 25", 5, 5],
-      ["20 kn gusting 30", 4, 5],
-      ["25 kn gusting 30", 4, 4],
-      ["30 kn, steady", 1, 1],
-      ["22 kn gusting 35", 1, 5],
-      ["32 kn or more, steady", 0, 0],
-      ["10 kn, steady", 0, 0],
-    ];
-    const gusts = page.locator("[data-gust-table]");
-    for (const [what, stars, potential] of agreed) {
-      const cell = gusts
-        .locator("tr", { hasText: what })
-        .locator('[data-rated="ours"]');
-      await expect(cell, what).toHaveAttribute(
-        "data-example-stars",
-        String(stars),
+
+    // Pointed at anywhere, a square is read out: its winds and its stars.
+    const read = async (kind: "wind" | "waves", x: number, y: number) => {
+      const grid = page.locator(`[data-star-grid="${kind}"]`);
+      await grid.scrollIntoViewIfNeeded();
+      const box = (await grid.boundingBox())!;
+      await page.mouse.move(box.x + box.width * x, box.y + box.height * y);
+      return page.locator("[data-grid-readout]").nth(kind === "wind" ? 0 : 1);
+    };
+    const wind = page.locator("[data-grid-readout]").first();
+    await expect(wind).toContainText("20 knots, gusting 30");
+    await expect(wind).toContainText("The gusts take 1 star off.");
+    await expect(await read("wind", 0.1, 0.4)).toContainText(
+      "The wind is too light.",
+    );
+    await expect(await read("wind", 0.5, 0.06)).toContainText(
+      "The gusts are too strong.",
+    );
+    await expect(await read("wind", 0.45, 0.45)).toContainText(
+      "In the sweet spot.",
+    );
+
+    // Cross-offshore costs a star, and offshore never has any.
+    const ways = page.locator("[data-direction-stars]");
+    for (const [way, says] of [
+      ["Onshore", "No change"],
+      ["Cross-shore", "No change"],
+      ["Cross-offshore", "−1 star"],
+      ["Offshore", "No stars"],
+    ])
+      await expect(ways.locator(`[data-patch="${way}"]`)).toContainText(says);
+
+    // The waves: a long swell is five, chop none, and the way they come in
+    // and the wind on them count.
+    const swell = await read("waves", 0.95, 0.2);
+    await expect(swell.locator("svg[role=img]")).toHaveAttribute(
+      "aria-label",
+      /^5 of 5 wave stars/,
+    );
+    const chop = await read("waves", 0.1, 0.4);
+    await expect(chop.locator("svg[role=img]")).toHaveAttribute(
+      "aria-label",
+      /^0 of 5 wave stars/,
+    );
+    const changes = page.locator("[data-wave-changes]");
+    for (const [what, says] of [
+      ["Over 90°", "No stars"],
+      ["Offshore, to 15 kn", "+1 star"],
+      ["Onshore", "−1 star"],
+    ])
+      await expect(changes.locator(`[data-patch="${what}"]`)).toContainText(
+        says,
       );
-      await expect(cell, what).toHaveAttribute(
-        "data-example-potential",
-        String(potential),
-      );
-    }
-    await expect(page.locator("[data-sectors]")).toBeVisible();
-    const shore = page.locator("[data-shore-table]");
-    for (const range of ["0–30°", "30–70°", "70–110°", "110–150°", "150–180°"])
-      await expect(shore).toContainText(range);
-    // Cross-offshore costs a star; offshore is never.
-    await expect(shore.locator("tr", { hasText: "110–150°" })).toContainText(
-      "−1\u00a0star",
-    );
-    await expect(shore.locator("tr", { hasText: "150–180°" })).toContainText(
-      "no stars",
-    );
-    await expect(shore.locator("tr", { hasText: "0–30°" })).toContainText(
-      "no change",
-    );
-    // No levels, no gusty-wind setting, no wing that costs a star.
-    await expect(page.locator("main")).not.toContainText(
-      /Learning|Advanced|very gusty|loses a star/,
-    );
-    await expect(page.locator("[data-other-table]")).toContainText(
-      "Your weight or your wings",
-    );
+
+    await expect(page.locator("[data-force5-days]")).toContainText("HARMONIE");
     await expect(
       page.locator("main [data-settings-link]").first(),
     ).toHaveAttribute("href", "/?settings");
-    const ledger = page.locator("[data-ledger]");
-    await expect(ledger).toContainText("Average wind");
-    await expect(ledger).toContainText(/Rating(no stars|\d of 5)/);
     expect(errors).toEqual([]);
   });
 

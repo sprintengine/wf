@@ -1548,6 +1548,8 @@ test.describe("on the graph", () => {
    * depend on the model chosen (the blend's and ICON-EU's start earlier).
    */
   async function withLaterRuns(page: Page) {
+    // From the squares, which a page reads when it cannot read its own part.
+    await page.route("**/packs/*.pack", (route) => route.abort());
     await page.route(
       /\/weather\/(harmonie|ecmwf|gfs|arome|arpege|aifs)-\d{10}-[^/]+\/spots\/[^/]+\.json$/,
       async (route) => {

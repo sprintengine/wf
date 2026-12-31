@@ -502,14 +502,14 @@ class PublisherAcceptanceTest(unittest.TestCase):
         public, manifest = self.bundle("arpege", list(range(0, 13, 3)))
         pointer, _, objects = validate_bundle(public, "arpege", 12,
                                               now=datetime(2026, 9, 16, 19, tzinfo=timezone.utc))
-        self.assertEqual(len(objects), len(manifest["frames"]) + len(pointer["spots"]["squares"]))
+        self.assertEqual(len(objects), len(manifest["frames"]) + 2 * len(pointer["spots"]["squares"]))
 
     def test_an_arome_bundle_with_uncovered_spots_passes_too(self):
         public, _ = self.bundle("arome", list(range(0, 13, 3)),
                                 outside=("fi-pollan-bay", "web-benone-strand"))
         manifest, _, objects = validate_bundle(
             public, "arome", 12, now=datetime(2026, 9, 16, 19, tzinfo=timezone.utc))
-        self.assertEqual(len(objects), 5 + len(manifest["spots"]["squares"]))
+        self.assertEqual(len(objects), 5 + 2 * len(manifest["spots"]["squares"]))
         manifest = read_whole(public / "weather/arome.json")
         self.assertTrue(all(step["u"] is None
                             for step in manifest["spotForecasts"]["fi-pollan-bay"]))

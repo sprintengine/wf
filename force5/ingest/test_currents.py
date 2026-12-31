@@ -205,7 +205,7 @@ class CurrentsTests(unittest.TestCase):
         self.assertEqual(MODELS["currents"]["kind"], manifest["kind"])
         _, _, objects = validate_bundle(self.root / "public", "currents",
                                         max_age_hours=MODELS["currents"]["maxAgeHours"])
-        self.assertEqual(len(objects), 49 + len(manifest["spots"]["squares"]))
+        self.assertEqual(len(objects), 49 + 2 * len(manifest["spots"]["squares"]))
         s3 = FakeS3()
         self.assertEqual(publish(s3, self.root / "public", "currents", "test",
                                  max_age_hours=36), "published")

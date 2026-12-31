@@ -6,6 +6,7 @@ differently without one of them failing; `tests/fixtures/superseded.json` holds
 the `superseded` list a pointer carries to both writers of pointers likewise.
 """
 import copy
+import gzip
 from datetime import datetime
 import json
 import os
@@ -260,6 +261,27 @@ def field(value, missing_columns=()):
             for index in range(GRID["width"] * GRID["height"])]
 
 
+class SpotPackTests(unittest.TestCase):
+    DOCUMENT = {"schemaVersion": 2, "model": "ecmwf-wave", "run": "2026123100", "square": "n52w008",
+                "spotSeries": {"b-strand": [{"hour": 0}], "a-strand": [{"hour": 3}]},
+                "spotCoverage": {"a-strand": 0.5}}
+
+    def test_each_spot_is_its_own_square_file_at_the_bytes_the_index_gives(self):
+        body, index = squares.spot_pack(self.DOCUMENT)
+        self.assertEqual(index["ids"], ["a-strand", "b-strand"])
+        self.assertEqual(sum(index["sizes"]), len(body))
+        first = json.loads(gzip.decompress(body[:index["sizes"][0]]))
+        second = json.loads(gzip.decompress(body[index["sizes"][0]:]))
+        envelope = {key: self.DOCUMENT[key] for key in ("schemaVersion", "model", "run", "square")}
+        self.assertEqual(first, {**envelope, "spotSeries": {"a-strand": [{"hour": 3}]},
+                                 "spotCoverage": {"a-strand": 0.5}})
+        # No key a spot has nothing under: a reader refuses an empty one.
+        self.assertEqual(second, {**envelope, "spotSeries": {"b-strand": [{"hour": 0}]}})
+
+    def test_the_same_square_packs_to_the_same_bytes(self):
+        self.assertEqual(squares.spot_pack(self.DOCUMENT), squares.spot_pack(self.DOCUMENT))
+
+
 class RunDirectoryTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -333,7 +355,8 @@ class RunDirectoryTests(unittest.TestCase):
         self.assertNotIn("url", pointer["frames"][0])
         directory = self.output / pointer["base"]
         self.assertEqual(sorted(rundir.content_files(directory)),
-                         ["spots/n52w008.json", "spots/n52w012.json",
+                         ["packs/n52w008.pack", "packs/n52w012.pack",
+                          "spots/n52w008.json", "spots/n52w012.json",
                           "t/0/2/0/000.bin", "t/0/3/0/000.bin", "t/1/1/0/000.bin"])
         self.assertEqual(rundir.digest(rundir.content_files(directory)),
                          rundir.hash_of(pointer["base"]))
@@ -400,7 +423,8 @@ class RunDirectoryTests(unittest.TestCase):
             Path(str(path) + ".br").write_bytes(b"old")
         pointer = self.write()
         self.assertEqual(sorted(rundir.content_files(self.output / pointer["base"])),
-                         ["spots/n52w008.json", "spots/n52w012.json",
+                         ["packs/n52w008.pack", "packs/n52w012.pack",
+                          "spots/n52w008.json", "spots/n52w012.json",
                           "t/0/2/0/000.bin", "t/0/3/0/000.bin", "t/1/1/0/000.bin"])
         self.assertEqual(pointer["base"], self.write()["base"])
 
@@ -414,7 +438,8 @@ class RunDirectoryTests(unittest.TestCase):
         directory = self.output / pointer["base"]
         self.assertEqual(sorted(path.relative_to(directory).as_posix()
                                 for path in directory.rglob("*") if path.is_file()),
-                         ["spots/n52w008.json", "spots/n52w012.json",
+                         ["packs/n52w008.pack", "packs/n52w012.pack",
+                          "spots/n52w008.json", "spots/n52w012.json",
                           "t/0/2/0/000.bin", "t/0/3/0/000.bin", "t/1/1/0/000.bin"])
 
     def test_a_wind_frame_that_names_a_file_is_refused(self):

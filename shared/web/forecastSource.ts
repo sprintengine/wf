@@ -22,6 +22,7 @@ import {
 } from "../../force5/src/manifests";
 import { forecastUrl } from "../../force5/src/urls";
 import {
+  RUN_FILE,
   SOURCE_TTL_MS,
   cached,
   fetchJson,
@@ -67,7 +68,12 @@ const readPointer = (
 
 export function siteSource(): ForecastSource {
   const files = cached(
-    (path) => fetchJson(publishedUrl(path), path, early, { cache: "no-cache" }),
+    (path) =>
+      fetchJson(publishedUrl(path), path, early, {
+        // A run's own files never change (their directory is named for what is
+        // in it), so the browser's copy is as good as asking.
+        cache: RUN_FILE.test(path) ? "default" : "no-cache",
+      }),
     SOURCE_TTL_MS,
     Date.now,
   );
@@ -83,5 +89,31 @@ export function siteSource(): ForecastSource {
       if (model) expireManifest(model);
       files.forget?.(path);
     },
+    part: (path, start, length) => readPart(publishedUrl(path), start, length),
   };
+}
+
+/**
+ * Some bytes of a file, unzipped and parsed. A host that answers no ranges
+ * sends the whole file, and the part is cut from it here.
+ */
+export async function readPart(
+  url: string,
+  start: number,
+  length: number,
+  get: typeof fetch = fetch,
+): Promise<unknown> {
+  const response = await get(url, {
+    headers: { Range: `bytes=${start}-${start + length - 1}` },
+    signal: AbortSignal.timeout(20000),
+  });
+  if (!response.ok) throw new Error(`A part answered ${response.status}.`);
+  const body = await response.arrayBuffer();
+  const part =
+    response.status === 206 ? body : body.slice(start, start + length);
+  if (part.byteLength !== length)
+    throw new Error("A part is not the length that was asked for.");
+  return new Response(
+    new Blob([part]).stream().pipeThrough(new DecompressionStream("gzip")),
+  ).json();
 }

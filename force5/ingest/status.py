@@ -73,7 +73,7 @@ def horizon(manifest, read_json=None):
 
 
 def published_objects(manifest, pointer):
-    """Every published path a manifest names: a run's frames and squares, or its urls.
+    """Every published path a manifest names: a run's frames, squares and packs, or its urls.
 
     A wind run's frames are its tiles: every tile its `tiles` block does not
     list as absent, at every hour.
@@ -88,6 +88,10 @@ def published_objects(manifest, pointer):
         frames = [f"{directory}/{frame['url']}" for frame in manifest.get("frames") or []]
     squares = [f"{parent}/{square_path(manifest, square)}"
                for square in square_index(manifest)["squares"]]
+    packs = square_index(manifest).get("packs")
+    if packs:  # A run from before packs has none.
+        squares += [f"{directory}/{packs['url'].replace('{square}', square)}"
+                    for square in packs["squares"]]
     return set(frames) | set(squares)
 
 

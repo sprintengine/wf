@@ -46,6 +46,15 @@ export interface SpotIndex {
   url: string;
   squares: string[];
   keys: SpotKey[];
+  /**
+   * The same data with each spot compressed on its own, end to end in one file
+   * a square: which spots, in order, and how many bytes each takes. Absent from
+   * a run published before there were packs.
+   */
+  packs?: {
+    url: string;
+    squares: Record<string, { ids: string[]; sizes: number[] }>;
+  };
 }
 /** The parts of a run pointer the loader needs. */
 export interface RunPointer {
@@ -69,6 +78,20 @@ export interface SquareFile extends SpotData {
  * may resolve to null or reject; either way the load fails.
  */
 export type ReadJson = (path: string) => Promise<unknown>;
+
+/**
+ * Read a part of a published file, gzipped JSON, by its path and its bytes. The
+ * reader may refuse (a host that answers no ranges, a browser that cannot
+ * unzip): the square is read then.
+ */
+export type ReadPart = (
+  path: string,
+  start: number,
+  length: number,
+) => Promise<unknown>;
+
+/** Where a spot's pack sits inside its run directory. */
+export const PACK_URL = "packs/{square}.pack";
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -320,4 +343,73 @@ export async function withSpotSquares<
     ...manifest,
     ...(await loadSpotSquares<T>(read, pointerPath, manifest, squares)),
   };
+}
+
+/** The bytes one spot takes in its square's pack, or null where it has none. */
+export function packedSpot(
+  index: SpotIndex,
+  square: string,
+  spot: string,
+): { start: number; length: number } | null {
+  if (index.packs?.url !== PACK_URL) return null;
+  const pack = index.packs.squares?.[square];
+  if (!Array.isArray(pack?.ids) || !Array.isArray(pack.sizes)) return null;
+  const at = pack.ids.indexOf(spot);
+  if (at < 0) return null;
+  const sizes = pack.sizes.slice(0, at + 1);
+  if (!sizes.every((size) => Number.isInteger(size) && size > 0)) return null;
+  const length = sizes.pop()!;
+  return { start: sizes.reduce((sum, size) => sum + size, 0), length };
+}
+
+/**
+ * One spot's data, in `loadSpotSquares`' shape: its own bytes of the pack
+ * where the run has one, the whole square where it has none or where the part
+ * cannot be read. A run is left out of a forecast only when both fail, so a
+ * pack that does not load never changes what the page says.
+ */
+export async function loadOneSpot<T extends SpotData = SpotData>(
+  read: ReadJson,
+  part: ReadPart | undefined,
+  pointerPath: string,
+  manifest: RunPointer,
+  square: string,
+  spot: string,
+): Promise<T> {
+  const index = checkSpotIndex(manifest.spots);
+  const whole = () => loadSpotSquares<T>(read, pointerPath, manifest, [square]);
+  const at = packedSpot(index, square, spot);
+  if (!part || !at) return whole();
+  const path = runPath(
+    pointerPath,
+    manifest.base,
+    PACK_URL.replace("{square}", square),
+  );
+  const cache = cacheFor(read);
+  const key = `${path}#${spot}`;
+  let loading = cache.get(key);
+  if (!loading) {
+    loading = part(path, at.start, at.length).then((body) => {
+      const file = checkSquare(manifest, square, body);
+      for (const name of index.keys)
+        if (Object.keys(file[name] ?? {}).some((id) => id !== spot))
+          throw new Error(`The pack's ${spot} is another spot.`);
+      return file;
+    });
+    cache.set(key, loading);
+    if (cache.size > CACHE_LIMIT) cache.delete(cache.keys().next().value!);
+    loading.catch(() => {
+      if (cache.get(key) === loading) cache.delete(key);
+    });
+  }
+  let file: SquareFile;
+  try {
+    file = await loading;
+  } catch {
+    return whole();
+  }
+  const merged: SpotData = Object.create(null);
+  for (const name of index.keys)
+    merged[name] = Object.assign(Object.create(null), file[name]);
+  return merged as T;
 }

@@ -381,7 +381,7 @@ class GfsWaveTests(unittest.TestCase):
             self.root / "public", "gfs-wave", 24,
             datetime.strptime(run, "%Y%m%d%H").replace(tzinfo=timezone.utc) + timedelta(hours=1))
         self.assertEqual((published["run"], len(objects)),
-                         (run, len(published["spots"]["squares"])))
+                         (run, 2 * len(published["spots"]["squares"])))
 
     def test_the_run_directory_holds_only_its_spot_squares(self):
         _, manifest = self.published()

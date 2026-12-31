@@ -168,6 +168,8 @@ for (const phone of [true, false]) {
   test(`the sell form and the account on ${width}`, async ({
     browser,
     baseURL,
+    // The seller has a profile and seven ads, whichever test runs first.
+    baseline: _baseline,
   }) => {
     const page = await open(browser, baseURL, SELLER, phone);
     await page.goto("/market/sell");

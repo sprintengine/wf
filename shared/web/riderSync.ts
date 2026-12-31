@@ -27,6 +27,8 @@ import {
 import type { RiderProfile, RiderProfileInput } from "../../site/shared/rider";
 import { request, type ApiSettings } from "./http";
 
+export { setSignedInHint, signedInHint } from "./signedIn";
+
 /**
  * Said on window whenever the stored preferences change outside a page's own
  * state: an account's rating adopted, or the dialog saved elsewhere. `detail`
@@ -56,26 +58,6 @@ export function onPrefsChange(listener: () => void): () => void {
     window.removeEventListener(PREFS_EVENT, listener);
     window.removeEventListener("storage", onStorage);
   };
-}
-
-/** Whether a device has signed in before: then the map loads the sync, else it never pays for it. */
-export const SIGNED_IN_KEY = "wingfoil:signed-in";
-
-export function signedInHint(): boolean {
-  try {
-    return globalThis.localStorage?.getItem(SIGNED_IN_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
-
-export function setSignedInHint(on: boolean): void {
-  try {
-    if (on) globalThis.localStorage?.setItem(SIGNED_IN_KEY, "1");
-    else globalThis.localStorage?.removeItem(SIGNED_IN_KEY);
-  } catch {
-    // Storage blocked: the map simply does not sync.
-  }
 }
 
 export type Reconciled =

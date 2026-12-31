@@ -4,6 +4,7 @@
  * the token and the error shape are the site's: `shared/web/http.ts`.
  */
 import { useMemo, useRef } from "react";
+import { keepFace } from "../../shared/web/face";
 import { request, sendBytes, type ApiSettings } from "../../shared/web/http";
 import { resizeImage } from "../../shared/web/images";
 import { useMarketAuth } from "./auth";
@@ -114,7 +115,7 @@ export class MarketApi {
     return this.request<MePayload>("GET", "/me");
   }
   saveProfile(input: ProfileInput) {
-    return this.request<Profile>("PUT", "/me", input);
+    return this.request<Profile>("PUT", "/me", input).then(keepFace);
   }
 
   /** Resize in the browser, ask for an upload slot, PUT the bytes, return what the listing needs. */

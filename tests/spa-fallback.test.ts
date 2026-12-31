@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   APP_ROUTES,
+  isAccountPath,
   isAiPath,
   isCommunityPath,
   isInfoPath,
@@ -48,6 +49,7 @@ describe("the SPA fallback", () => {
       expect(
         isMarketPath(path) ||
           isCommunityPath(path) ||
+          isAccountPath(path) ||
           isAiPath(path) ||
           isSpotPath(path) ||
           isTrackPath(path) ||

@@ -872,7 +872,7 @@ export default function Gallery() {
                 title="Yellow small craft warning for all coasts of Ireland"
                 details="Small craft warning (marine): all coasts of Ireland. Southwest winds will reach force 6 at times."
               >
-                Mon 14 Sept, 09:00 to 12:00 · stars still shown
+                Mon 14 Sept, 09:00 to 12:00
               </Notice>
               <Notice level="red" title="Red wind warning for Galway and Mayo">
                 Tue 15 Sept, 03:00 to 09:00 ·{" "}
@@ -909,7 +909,7 @@ export default function Gallery() {
                 title="Prior warning: bathing water quality may be affected"
                 details="Risk of deterioration in water quality due to expected heavy rainfall. Clonea Beach, 1.2 km away."
               >
-                Until lifted · stars still shown
+                Until lifted
               </Notice>
             </div>
             <p className="m-0 text-body text-ink-muted">

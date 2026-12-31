@@ -333,6 +333,8 @@ function Accounts() {
             are kept by Clerk, the company that runs our sign-in. If you use
             Google, it also gives Clerk the name and photo on your Google
             account. We do not copy them. Other members do not see any of this.
+            The emails we send you, a sign-in code and one welcome, go out
+            through Clerk or Cloudflare.
           </li>
           <li>
             <Strong>Your profile, which is public</Strong>: a nickname and a

@@ -1043,6 +1043,8 @@ jobs:
           FEATURE_GUST: ${{ vars.FEATURE_GUST }}
           COMPANION_MONTHLY_BUDGET_USD: ${{ vars.COMPANION_MONTHLY_BUDGET_USD }}
           CLERK_SECRET_KEY: ${{ secrets.CLERK_SECRET_KEY }}
+          CLERK_WEBHOOK_SIGNING_SECRET: ${{ secrets.CLERK_WEBHOOK_SIGNING_SECRET }}
+          VITE_CONTACT_EMAIL: ${{ vars.VITE_CONTACT_EMAIL }}
           SITE_STAFF: ${{ secrets.SITE_STAFF }}
           ALERTS_ADMIN_TOKEN: ${{ secrets.ALERTS_ADMIN_TOKEN }}
           EXPO_ACCESS_TOKEN: ${{ secrets.EXPO_ACCESS_TOKEN }}

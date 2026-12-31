@@ -26,6 +26,7 @@ const SECTIONS = [
 ];
 const SECRETS = [
   "CLERK_SECRET_KEY",
+  "CLERK_WEBHOOK_SIGNING_SECRET",
   "SITE_STAFF",
   "ALERTS_ADMIN_TOKEN",
   "EXPO_ACCESS_TOKEN",
@@ -33,7 +34,7 @@ const SECRETS = [
 ];
 
 /** The Worker's configuration; `vars` are its settings (market/api/src/env.ts). */
-export const wranglerConfig = (vars, host) => ({
+export const wranglerConfig = (vars, host, mail = false) => ({
   name: "wingfoil-api",
   main: "api.js",
   no_bundle: true,
@@ -45,6 +46,7 @@ export const wranglerConfig = (vars, host) => ({
   durable_objects: { bindings: [{ name: "SITE", class_name: "SiteApi" }] },
   migrations: [{ tag: "v1", new_sqlite_classes: ["SiteApi"] }],
   r2_buckets: [{ binding: "PHOTOS", bucket_name: BUCKET, jurisdiction: "eu" }],
+  ...(mail ? { send_email: [{ name: "EMAIL" }] } : {}),
   triggers: { crons: ["*/15 * * * *"] },
   observability: { enabled: true },
   vars,
@@ -61,6 +63,9 @@ export function settings(env) {
     MARKET_PUBLIC_URL: env.VITE_MARKET_API_URL.replace(/\/$/, ""),
     MARKET_CORS_ORIGINS: site,
     CLERK_AUTHORIZED_PARTIES: site,
+    ...(env.VITE_CONTACT_EMAIL
+      ? { CONTACT_EMAIL: env.VITE_CONTACT_EMAIL }
+      : {}),
     ...(env.PRODUCTION_FORECAST_BASE_URL
       ? { FORECAST_BASE_URL: env.PRODUCTION_FORECAST_BASE_URL }
       : {}),
@@ -104,7 +109,11 @@ function main([action, dir]) {
     writeFileSync(
       join(dir, "wrangler.json"),
       JSON.stringify(
-        wranglerConfig(settings(env), new URL(env.VITE_MARKET_API_URL).host),
+        wranglerConfig(
+          settings(env),
+          new URL(env.VITE_MARKET_API_URL).host,
+          Boolean(env.CLERK_WEBHOOK_SIGNING_SECRET),
+        ),
         null,
         2,
       ),

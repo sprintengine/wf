@@ -350,6 +350,20 @@ promote deploys to Cloudflare from these repository settings:
 | `CLERK_SECRET_KEY` | secret | `sk_live_...` |
 | `SITE_STAFF` | secret | the team's Clerk user ids, `user_...`, separated by commas |
 
+The site's own emails (the sign-in code and one welcome, `site/api/mail.ts`)
+are off until these are done, in this order. Until then Clerk sends the codes
+in its own plain email:
+
+1. In Cloudflare, *Email Service*, *Email Sending*, onboard the site's domain.
+   It adds its own records under `cf-bounce` and leaves the others alone.
+2. In the Clerk dashboard, *Webhooks*, add an endpoint at
+   `https://api.wingfoil.ie/api/hooks/clerk` for `user.created` and
+   `email.created`, and save its signing secret as the repository secret
+   `CLERK_WEBHOOK_SIGNING_SECRET`. A promote carries it, and the welcome is on.
+3. Once a welcome has arrived, switch off *Delivered by Clerk* on Clerk's
+   *Verification code* template, and the site sends the codes too. Switching it
+   on again hands them back at once, with no release.
+
 `CLOUDFLARE_API_TOKEN` has to be allowed to edit Workers Scripts, Workers R2
 Storage and the zone's Workers Routes, beside Pages: Cloudflare's *Edit
 Cloudflare Workers* token template with *Cloudflare Pages: Edit* added. The

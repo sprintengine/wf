@@ -67,6 +67,10 @@ import {
 import { createMcpRouter } from "../../../mcp/api/server.js";
 import { createWatchRouter } from "../../../mcp/api/watch.js";
 import type { ForecastSource } from "../../../mcp/api/source.js";
+import {
+  createClerkMailRouter,
+  type ClerkMailDeps,
+} from "../../../site/api/clerkMail.js";
 import { signOutForgotten } from "../../../site/api/forget.js";
 import {
   blockSuspended,
@@ -152,6 +156,8 @@ export interface AppDeps {
   events?: Omit<EventsDeps, "people" | "storage">;
   /** Riders’ sessions. Left out, /api/sessions is not mounted. */
   sessions?: Omit<SessionsDeps, "people">;
+  /** The site's own emails. Left out, /api/hooks/clerk is not mounted. */
+  clerkMail?: ClerkMailDeps;
 }
 
 type Env = { Variables: AuthVariables };
@@ -261,6 +267,9 @@ export function createApp(deps: AppDeps) {
   app.notFound((c) =>
     c.json({ error: "not_found", message: "No such route." }, 404),
   );
+
+  if (deps.clerkMail)
+    app.route("/api/hooks/clerk", createClerkMailRouter(deps.clerkMail));
 
   const r = new Hono<Env>();
   r.use("*", blockSuspended(people.users));

@@ -84,6 +84,17 @@ export interface Config {
     clerkJwtKey: string | null;
     authorizedParties: string[];
   };
+  /**
+   * The site's own emails (site/api/clerkMail.ts): what Clerk signs its calls
+   * with (CLERK_WEBHOOK_SIGNING_SECRET), the website they link to (SITE_URL)
+   * and where a reply goes (CONTACT_EMAIL). Null without the secret: Clerk
+   * then sends the codes itself, and nobody gets a welcome.
+   */
+  mail: {
+    signingSecret: string;
+    siteUrl: string;
+    replyTo: string | null;
+  } | null;
   /** The first part of the marketplace's picture keys. */
   photoPrefix: string;
   /** What signs the links pictures are uploaded with. */
@@ -186,6 +197,11 @@ export function loadConfig(
       );
   }
 
+  const signingSecret = env.CLERK_WEBHOOK_SIGNING_SECRET?.trim() || null;
+  const siteUrl = env.SITE_URL?.trim().replace(/\/$/, "") || null;
+  if (signingSecret && !siteUrl)
+    throw new Error("CLERK_WEBHOOK_SIGNING_SECRET needs SITE_URL beside it");
+
   return {
     production,
     publicUrl,
@@ -211,6 +227,10 @@ export function loadConfig(
       clerkJwtKey,
       authorizedParties: list(env.CLERK_AUTHORIZED_PARTIES),
     },
+    mail:
+      signingSecret && siteUrl
+        ? { signingSecret, siteUrl, replyTo: env.CONTACT_EMAIL?.trim() || null }
+        : null,
     photoPrefix: "market",
     // Made from the one secret there already is, so there is not a second to keep.
     uploadSecret: createHmac("sha256", clerkSecretKey ?? "development")

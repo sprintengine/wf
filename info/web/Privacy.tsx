@@ -61,7 +61,7 @@ export function PrivacyPage() {
       >
         Privacy
       </Heading>
-      <Updated>30 December 2026</Updated>
+      <Updated>31 December 2026</Updated>
 
       <Section title="In short">
         <List>
@@ -328,9 +328,11 @@ function Accounts() {
         <List>
           <li>
             <Strong>How you sign in</Strong>: with a code sent to your email
-            address, so there is no password. Your email address, and your name
-            if you choose to give it, are kept by Clerk, the company that runs
-            our sign-in. Other members do not see them.
+            address, or with your Google account, so we never have a password of
+            yours. Your email address, and your name if you choose to give it,
+            are kept by Clerk, the company that runs our sign-in. If you use
+            Google, it also gives Clerk the name and photo on your Google
+            account. We do not copy them. Other members do not see any of this.
           </li>
           <li>
             <Strong>Your profile, which is public</Strong>: a nickname and a

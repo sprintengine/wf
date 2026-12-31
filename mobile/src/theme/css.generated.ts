@@ -285,7 +285,7 @@ export const css = {
   "grid-template-columns-hero": "minmax(0, 1fr) minmax(0, 1.15fr)",
   "grid-template-columns-graph": "44px minmax(0, 1fr)",
   "grid-template-columns-graph-narrow": "36px minmax(0, 1fr)",
-  "grid-template-columns-notice-compact": "24px minmax(0, 1fr) auto auto",
+  "grid-template-columns-notice-compact": "24px minmax(0, 1fr) auto",
   "grid-template-columns-card": "84px minmax(0, 1fr)",
   "container-list": "400px",
   "breakpoint-xwide": "93.75rem",

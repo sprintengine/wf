@@ -6,7 +6,8 @@
  * comments on spots, lost and found things and listings),
  * VITE_FEATURE_LOST_FOUND, VITE_FEATURE_SESSIONS
  * (riders' activities, their profiles and the leaderboards), VITE_FEATURE_EVENTS
- * (events on the maps). Off, a section leaves the site menu, its paths send the reader on to the map at `/` (src/main.tsx), and
+ * (events on the maps). Off, a section leaves the site menu (the community
+ * stays there as "Coming soon"), its paths send the reader on to the map at `/` (src/main.tsx), and
  * Gust never appears. The API has the same
  * switches without the VITE_ (market/api/src/env.ts), so a section that is
  * off here cannot be reached around the page either: turn both on together.

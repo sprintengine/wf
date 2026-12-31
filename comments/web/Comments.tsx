@@ -21,6 +21,7 @@ import {
   type CommentsPage,
   type Comment,
 } from "../shared/types";
+import { isMadeUpName, type User } from "../../site/shared/types";
 import type { SiteAuth } from "../../shared/web/auth";
 import { request, type ApiSettings } from "../../shared/web/http";
 import {
@@ -40,8 +41,9 @@ import { commentWhen } from "./when";
 const styles = tv({
   slots: {
     base: "grid max-w-form scroll-mt-32 gap-5 font-body",
+    count: "font-normal text-ink-muted tabular-nums",
     form: "grid gap-2",
-    bar: "flex flex-wrap items-center justify-between gap-2",
+    bar: "flex justify-end",
     gate: "flex flex-wrap items-center gap-3",
     list: "m-0 grid list-none gap-6 p-0",
     comment: "flex items-start gap-3",
@@ -49,7 +51,7 @@ const styles = tv({
     head: "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1",
     name: "min-w-0 text-prose font-semibold wrap-anywhere text-ink",
     time: "text-body whitespace-nowrap text-ink-muted tabular-nums",
-    body: "m-0 text-prose leading-normal wrap-anywhere whitespace-pre-wrap text-ink-2",
+    body: "m-0 max-w-measure text-prose leading-normal wrap-anywhere whitespace-pre-wrap text-ink-2",
     acts: "flex shrink-0 items-center pointer-coarse:-my-1.5",
     quiet: "m-0 text-prose text-ink-muted",
     error: "m-0 text-body text-warn",
@@ -192,11 +194,12 @@ export default function Comments({
     <section
       ref={section}
       className={s.base({ className })}
-      aria-labelledby="comments"
+      aria-label="Comments"
       data-comments
     >
-      <Heading id="comments" aside={page && page.count > 0 && page.count}>
+      <Heading id="comments">
         Comments
+        {page && <span className={s.count()}> {page.count}</span>}
       </Heading>
       {elsewhere.length > 0 && (
         <div className={s.team()} data-reported-elsewhere>
@@ -218,9 +221,6 @@ export default function Comments({
         <div aria-busy="true" aria-label="Loading the comments">
           <Skeleton className="w-64 max-w-full" />
         </div>
-      )}
-      {page?.comments.length === 0 && (
-        <p className={s.quiet()}>No comments yet</p>
       )}
       {page && page.comments.length > 0 && (
         <ul className={s.list()}>
@@ -297,6 +297,24 @@ function SignIn({
   );
 }
 
+/** Whether they have said on this device that they'll go without a nickname. */
+const ASKED_KEY = "wingfoil:nickname-skipped";
+const askedForName = () => {
+  try {
+    return localStorage.getItem(ASKED_KEY) !== null;
+  } catch {
+    return false;
+  }
+};
+const keepAskedForName = () => {
+  try {
+    localStorage.setItem(ASKED_KEY, "1");
+  } catch {
+    // They are asked again the next time.
+  }
+};
+
+/** The box to write in. A nickname is asked for once there is something to put it beside. */
 function Composer({
   auth,
   onPost,
@@ -312,22 +330,46 @@ function Composer({
   const [error, setError] = useState<string | null>(null);
   const [naming, setNaming] = useState(false);
 
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    if (!text.trim() || busy) return;
+  const send = () => {
     setBusy(true);
     setError(null);
-    onPost(text)
+    return onPost(text)
       .then(
         () => setText(""),
         (reason: unknown) => setError(said(reason)),
       )
       .finally(() => setBusy(false));
   };
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!text.trim() || busy) return;
+    if (!askedForName()) {
+      setBusy(true);
+      const nameless = await request<User>(
+        { prefix: "/api", subject: "Your account", getToken: auth.getToken },
+        "GET",
+        "/me",
+      ).then(
+        (me) => isMadeUpName(me.displayName),
+        // The post itself says what is wrong.
+        () => false,
+      );
+      if (nameless) {
+        setBusy(false);
+        setNaming(true);
+        return;
+      }
+    }
+    void send();
+  };
 
   return (
     <>
-      <form className={s.form()} aria-label="Comment" onSubmit={submit}>
+      <form
+        className={s.form()}
+        aria-label="Comment"
+        onSubmit={(event) => void submit(event)}
+      >
         <TextArea
           grow
           rows={2}
@@ -344,9 +386,6 @@ function Composer({
           </p>
         )}
         <div className={s.bar()}>
-          <Button variant="quiet" size="sm" onClick={() => setNaming(true)}>
-            Your nickname
-          </Button>
           <Button
             type="submit"
             variant="primary"
@@ -359,7 +398,13 @@ function Composer({
       <NameDialog
         open={naming}
         auth={auth}
-        onSaved={onRenamed}
+        // Their earlier comments take the name too.
+        onSaved={() => void send().then(onRenamed)}
+        onSkip={() => {
+          keepAskedForName();
+          setNaming(false);
+          void send();
+        }}
         onClose={() => setNaming(false)}
       />
     </>

@@ -1300,8 +1300,16 @@ picking a day goes back to it.
 
 **2026-12-29 — The foot of the spot page is its data sources.** The owner, of
 "Check the water before you go out" and a notice that the water notices were
-not loading: "Get rid of this at the bottom here." What stays is a closed
+not loading: "Get rid of this at the bottom here." What stayed was a closed
 "Data sources", since the licences ask for the credit.
+
+**2026-12-31 — A spot page ends with its comments, and has no sources line.**
+The owner, of "Data sources": "I want those to be hidden. You see them if you
+open up the weather warnings." So a warning's credit and a water notice's are
+under their own chevron, and the rest are listed in the site's terms. A warning
+is its name and its dates: it says what it does to the stars only when it takes
+them. The warnings, Lost and found and the comments are all the width of the
+page, so their edges line up.
 
 ## Still open
 
@@ -2647,6 +2655,9 @@ the wordmark, and "the search icon keeps jumping around". So:
   help, Use with AI last of it; then Your account, Your activities and
   Settings. This replaces the order of 2026-10-29. "Forecasts can be wrong" is
   gone from its foot.
+- **The community, switched off, stays in the menu as "Coming soon",** greyed
+  and no link. The account is then a page of its own, `/account`: the nickname,
+  the sign-in's own settings, signing out and deleting it.
 - **A sign-in comes back to where it was opened,** from the comments to the
   comments.
 - **"No advertising" is not a house rule.**

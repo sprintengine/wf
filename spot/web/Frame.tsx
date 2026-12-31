@@ -10,6 +10,7 @@
 import type { ReactNode } from "react";
 import { SiteMenu } from "../../force5/src/SiteMenu";
 import {
+  isAccountPath,
   isLeaderboardsPath,
   isLostFoundPath,
   isRidersPath,
@@ -77,7 +78,9 @@ export function SpotFrame({
                     : isRidersPath(window.location.pathname) ||
                         isTrackPath(window.location.pathname)
                       ? "sessions"
-                      : null
+                      : isAccountPath(window.location.pathname)
+                        ? "account"
+                        : null
             }
           />
         }

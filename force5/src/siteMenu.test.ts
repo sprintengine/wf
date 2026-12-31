@@ -281,13 +281,15 @@ describe("the navigation", () => {
       expect(markup).toContain(`href="${href}"`);
   });
 
-  it("draws nothing at all of the marketplace or the community when they are off", () => {
+  it("draws nothing at all of the marketplace when it is off, and the community as coming soon, with no way in", () => {
     const markup = rows({
       current: "chart",
       features: { market: false, community: false },
     });
-    expect(markup).not.toMatch(/Marketplace|Community|\/market|\/community/);
-    expect(markup.match(/<li[ >]/g)).toHaveLength(7);
+    expect(markup).not.toMatch(/Marketplace|\/market|\/community/);
+    expect(markup.replace(/<[^>]+>/g, " ")).toMatch(/Community\s+Coming soon/);
+    expect(names(markup).join()).not.toContain("Community");
+    expect(markup.match(/<li[ >]/g)).toHaveLength(8);
     expect(markup).not.toContain("Preview");
   });
 
@@ -298,7 +300,7 @@ describe("the navigation", () => {
     // nothing merged can switch a section on by itself.
     expect(FEATURES.market).toBe(false);
     expect(FEATURES.community).toBe(false);
-    expect(rows({ current: "ai" })).not.toMatch(/Marketplace|Community/);
+    expect(rows({ current: "ai" })).not.toMatch(/Marketplace|\/community/);
     expect(read("deploy/local/Dockerfile.web")).not.toMatch(
       /VITE_FEATURE_(MARKET|COMMUNITY)/,
     );

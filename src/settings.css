@@ -661,15 +661,12 @@
   font: var(--text-label) var(--font-body);
   color: var(--color-ink-muted);
 }
-.st-swatch {
+.st-mark {
   display: inline-block;
-  width: 8px;
-  height: 8px;
   margin-right: 8px;
-  border-radius: 50%;
-  vertical-align: 1px;
+  vertical-align: -2px;
 }
-.st-models label:has(:disabled) .st-swatch {
+.st-models label:has(:disabled) .st-mark {
   opacity: 0.35;
 }
 

@@ -6,8 +6,12 @@ import {
   leadModels,
   FALLBACK_MODEL,
   STARS_MODELS,
-  choiceName,
   chosenModel,
+  choiceName,
+  choiceNote,
+  choiceOf,
+  DEFAULT_MODEL,
+  HARMONIE_ALONE,
   handovers,
   isDefaultChoice,
   leadFor,
@@ -62,18 +66,49 @@ describe("the one model the stars come from", () => {
   });
 });
 
-describe("Force 5", () => {
-  it("is what the default is called where a rider picks it, and no model's name", () => {
+describe("Force 5 and HARMONIE", () => {
+  it("offers Force 5 first and HARMONIE on its own beside it", () => {
+    expect(STARS_CHOICES.map(choiceName)).toEqual([
+      "Force 5",
+      "HARMONIE",
+      "ICON-EU",
+      "ECMWF",
+      "GFS",
+      "Blend",
+    ]);
     expect(choiceName(chosenModel(undefined))).toBe("Force 5");
     expect(modelName("harmonie")).toBe("HARMONIE");
-    expect(choiceName("gfs")).toBe("GFS");
-    expect(choiceName(BLEND_MODEL)).toBe("Blend");
+  });
+
+  it("says what each is made of", () => {
+    expect(choiceNote(DEFAULT_MODEL)).toBe(
+      "Our version: HARMONIE for the first 2½ days, then ECMWF.",
+    );
+    expect(choiceNote(HARMONIE_ALONE)).toContain("stops after 2½ days");
+  });
+
+  it("hands HARMONIE on its own over to nothing", () => {
+    const alone = withModel(HARMONIE_ALONE);
+    expect(alone).toEqual({ model: HARMONIE_ALONE });
+    const from = starsFromAt(alone);
+    expect(leadOrder(from)).toEqual(["harmonie"]);
+    expect(leadText(from)).toBe("HARMONIE");
+    expect(pickModel(from, (m) => m === "ecmwf")).toBeNull();
+    expect(isDefaultChoice(alone)).toBe(false);
+  });
+
+  it("keeps a stored harmonie as the default it was", () => {
+    expect(parseStarsChoice({ model: "harmonie" })).toBeUndefined();
+  });
+
+  it("finds the choice from its models again", () => {
+    for (const id of STARS_CHOICES) expect(choiceOf(leadFor(id))).toBe(id);
   });
 });
 
 describe("the blend as a choice", () => {
   it("is offered after the models, and hands over to nothing", () => {
-    expect(STARS_CHOICES).toEqual([...STARS_MODELS, "blend"]);
+    expect(STARS_CHOICES.at(-1)).toBe(BLEND_MODEL);
     expect(modelName(BLEND_MODEL)).toBe("Blend");
     expect(starsFromAt({ model: "blend" })).toEqual({
       model: "blend",

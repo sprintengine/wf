@@ -61,23 +61,30 @@ rounded-surface`). A hairline (`border-line`) divides rows, and only
 
 ## Force 5
 
-Force 5 is the name of our wind and wave model, the forecast a rider starts
-on: HARMONIE, then ECMWF, and for the waves the most detailed model for each
-day. The site itself is still wingfoil.ie.
+Force 5 is our own version of the forecast, built on the weather services'. It
+is the choice a rider starts on: HARMONIE, then ECMWF, and for the waves the
+most detailed forecast for each day. It is also the engine that works out from
+them how high a wave's face is when it breaks, and the stars, and that draws
+the simulated webcam. The site itself is still wingfoil.ie.
 
-- In a sentence, introduce it once: "Force 5, our wind and wave model". In a
-  picker it is "Force 5", in the place HARMONIE had. Blend is another choice,
-  not Force 5.
-- Say what it is built from. It never replaces the weather services' names or
-  their credits, and it is not said to be more accurate than they are.
+- In a list of forecasts it is first, on the left, and the line with it says
+  that it is ours and what it is built from: "Our version: HARMONIE for the
+  first 2½ days, then ECMWF." HARMONIE is a choice of its own beside it, and
+  Blend is another.
+- It is not a weather service's forecast, so never say so. A list of what each
+  forecast says at an hour has no figure for it: the forecast it uses is lit.
+- Put it by what it works out, with what it works from: "Wave faces by Force
+  5, from Met Office Wave".
+- It never replaces the weather services' names or their credits, and it is
+  not said to be more accurate than they are.
 - **Its lettering** is `Force5` (`ui/Force5.tsx`): the wordmark's Fraunces, and
   the 5 in its magenta italic with its top drawn out like a flag in the wind. It
   takes the size and the ink of the text it stands in. Use it where the name is
-  a label: the list of models, a phone's Wind heading, the title of the section
-  that explains it. In a sentence, and in a platform's own list, it is plain
+  a label: a list of forecasts, the credit by the wave faces and the title of the section that
+  explains it. In a sentence, and in a platform's own list, it is plain
   words. `short` is the F and the 5, on its own over the webcam.
 - Force 5 is also a wind strength (17 to 21 knots). Never put the name where
-  a wind reading goes, or beside one without the word "model". The mark over the webcam is the
+  a wind reading goes, or beside one. The mark over the webcam is the
   exception: it is a logo, in the corner away from the wind.
 
 ## Two themes
@@ -185,6 +192,9 @@ from 720px, with `optical-display`.
 - **Icons** are one set of line icons at a 1.75 stroke, rounded (lucide), and
   the site's own glyph set (`shared/web/glyphSet.ts`, drawn by `ChartGlyph`)
   for the weather, the wind and the dock's rows.
+- **Each forecast has a mark of ours** (`ModelGlyph`, `shared/web/ModelName.tsx`):
+  the grid it is worked out on, in its line's colour. The weather services keep
+  their logos to themselves, so never draw one, or a mark that looks like one.
 
 ## The kit
 

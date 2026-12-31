@@ -2612,6 +2612,16 @@ stands alone: a circle
 round the F and the 5 was tried beside a heading, filled and then as a fine
 ring, and dropped.
 
+**2026-12-31 — Force 5 is ours and says so, and each forecast has a mark.** The
+owner, of Force 5 in the wind and wave pickers: "it's not a wave or wind like
+forecast data", then "we can keep harmony, but also keep force 5 on the left".
+So Force 5 is first in the pickers with a line that says it is our version and
+what it is built from, HARMONIE is beside it on its own, and the wave faces,
+which Force 5 works out, credit it. Asked for "little glyphs or symbols that
+represent these other forecasts": the weather services' logos are not ours to
+use, so each forecast has the grid it is worked out on, small squares,
+triangles, an octahedron or a cube, in its line's colour (`ModelGlyph`).
+
 **2026-12-30 — What each model says is held over its graph, and the hour's card
 keeps its height.** The owner, of moving along the graph: "It is jumping
 because there's no stars and then if you pick one with a star then it jumps."

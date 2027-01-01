@@ -948,4 +948,4 @@ export function SaveButton({
 }
 
 export const usePageTitle = (title: string) =>
-  useSitePageTitle(title, "Market");
+  useSitePageTitle(title, "Marketplace");

@@ -232,6 +232,15 @@ test("somebody deletes their account, and nothing of them is left", async ({
     email: "secret@example.com",
   });
   await leaver.ask(201, "POST", "/sessions", ride(9, 21));
+  const email = "gobnait@example.com";
+  const find = () => friend.ask(200, "POST", "/friends/find", { query: email });
+  const [{ handle }] = await find();
+  await friend.ask(204, "PUT", `/friends/riders/${handle}`, { email });
+  await leaver.ask(204, "PUT", "/friends/riders/cian");
+  const { code } = await leaver.get("/friends");
+  expect(await friend.get(`/events/${theirs.id}`)).toMatchObject({
+    friends: ["Gobnait of the Waves"],
+  });
 
   // Clerk may fail at the last step: they are told, and ask again.
   world.outside.clerkIsDown = true;
@@ -252,6 +261,12 @@ test("somebody deletes their account, and nothing of them is left", async ({
   expect((await crowd.read("/market/listings")).total).toBe(0);
   const boards = await friend.get("/sessions/leaderboards?period=all");
   expect(boards.speed.standings).toEqual([]);
+  expect(await friend.get("/friends")).toMatchObject({
+    friends: [],
+    addedYou: [],
+  });
+  expect(await find()).toEqual([]);
+  await crowd.read(`/friends/links/${code}`, 404);
   // What they said stays, as a former member's.
   const view = await crowd.read(`/community/threads/${thread.id}`);
   const kept = view.messages.items.find(

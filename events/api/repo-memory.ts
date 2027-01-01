@@ -85,6 +85,13 @@ export function memoryEventsRepo(
         [...going].flatMap(([id, who]) => (who.has(userId) ? [id] : [])),
       );
     },
+    async goingAmong(userIds) {
+      return [...going].flatMap(([eventId, who]) =>
+        userIds.flatMap((userId) =>
+          who.has(userId) ? { eventId, userId } : [],
+        ),
+      );
+    },
     async photosOf(eventIds) {
       return [...photos.values()]
         .filter((p) => eventIds.includes(p.eventId))

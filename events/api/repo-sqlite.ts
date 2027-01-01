@@ -130,6 +130,12 @@ export function sqliteEventsRepo(sql: Db): EventsRepo {
         select event_id from event_going where user_id = ${userId}`;
       return new Set(rows.map((r) => r.event_id));
     },
+    async goingAmong(userIds) {
+      if (!userIds.length) return [];
+      return sql<{ eventId: string; userId: string }[]>`
+        select event_id as "eventId", user_id as "userId" from event_going
+        where user_id in ${sql(userIds)}`;
+    },
     async photosOf(eventIds) {
       if (!eventIds.length) return [];
       const rows = await sql<PhotoRecord[]>`

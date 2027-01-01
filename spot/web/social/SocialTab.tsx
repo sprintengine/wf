@@ -14,6 +14,7 @@ import type { Rider } from "../../../force5/src/stars";
 import { distanceKm } from "../../../force5/src/windObs";
 import type { RidingSpot, SpotForecast } from "../../../mcp/api/forecast";
 import type { SpotSession } from "../../../sessions/shared/types";
+import { goingWords } from "../../../events/shared/words";
 import { sessionDay } from "../../../sessions/shared/words";
 import { eventFace } from "../../../shared/web/eventFace";
 import { FEATURES } from "../../../shared/web/features";
@@ -60,6 +61,7 @@ const styles = tv({
     who: "flex items-center gap-2.5",
     names: "grid min-w-0",
     name: "text-prose font-semibold wrap-anywhere text-ink",
+    friend: "ml-2 text-body font-normal text-ink-muted",
     day: "text-body text-ink-muted",
     figures: "flex flex-wrap gap-x-4 gap-y-1",
   },
@@ -243,7 +245,7 @@ function EventRow({
         <>
           {!asked && `${event.spotName}, `}
           {sessionDay(event.day)}, {event.from}
-          {event.going > 0 && ` · ${event.going}\u00a0going`}
+          {event.going > 0 && ` · ${goingWords(event)}`}
           {event.by && ` · ${event.by}`}
         </>
       }
@@ -380,9 +382,17 @@ function Activity({
       </svg>
       <span className={s.words()}>
         <span className={s.who()}>
-          <Avatar name={session.name} face={session.face} size="sm" />
+          <Avatar
+            name={session.name}
+            face={session.face}
+            size="sm"
+            friend={session.friend}
+          />
           <span className={s.names()}>
-            <span className={s.name()}>{session.name}</span>
+            <span className={s.name()}>
+              {session.name}
+              {session.friend && <span className={s.friend()}>Friend</span>}
+            </span>
             <span className={s.day()}>
               {sessionDay(session.day)}
               {/* The beach beside this one, by its name. */}

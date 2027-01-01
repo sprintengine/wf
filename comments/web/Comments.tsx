@@ -611,10 +611,14 @@ function OneComment({
         face={author.face}
         src={author.avatarUrl}
         size="sm"
+        friend={author.friend}
       />
       <div className={s.column()}>
         <div className={s.head()}>
-          <span className={s.name()}>{author.displayName}</span>
+          <span className={s.name()}>
+            {author.displayName}
+            {author.friend && <span className="sr-only">, friend</span>}
+          </span>
           {author.level && <LevelMark level={author.level} size={18} />}
           {author.staff && <Tag>Team</Tag>}
           <time className={s.time()} dateTime={comment.createdAt}>

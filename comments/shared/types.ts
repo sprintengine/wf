@@ -50,6 +50,9 @@ export interface Mentionable {
   detail?: string;
   /** An activity only its rider can see. */
   hidden?: boolean;
+  /** A rider the reader has added, and their picture (site/shared/face.ts). */
+  friend?: true;
+  face?: number;
 }
 
 export interface MentionList {
@@ -63,6 +66,8 @@ export interface Comment {
     avatarUrl: string | null;
     /** Their picture (site/shared/face.ts). An older answer has none. */
     face?: number;
+    /** The reader has added them as a friend. */
+    friend?: true;
     /** On the site's team. */
     staff: boolean;
     /** Left out where points are switched off. */

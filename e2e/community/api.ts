@@ -32,10 +32,11 @@ import { memoryCommentsRepo } from "../../comments/api/repo-memory.js";
 import { memoryLostFoundRepo } from "../../lostfound/api/repo-memory.js";
 import { memorySessionsRepo } from "../../sessions/api/repo-memory.js";
 import { memoryEventsRepo } from "../../events/api/repo-memory.js";
+import { memoryFriendsRepo } from "../../friends/api/repo-memory.js";
 import { fakeClient } from "../../companion/api/fake.js";
 import { dirSource } from "../../mcp/api/source.js";
 import { memoryRepo as memoryCommunityRepo } from "../../community/api/repo-memory.js";
-import { devIdentity } from "../../site/api/identity.js";
+import { devByEmail, devIdentity } from "../../site/api/identity.js";
 import { memoryUsersRepo } from "../../site/api/repo-memory.js";
 import { STAFF, userId } from "./people.js";
 
@@ -68,6 +69,7 @@ function main() {
         },
       },
       identity: devIdentity(),
+      byEmail: devByEmail(users),
       removeIdentity: async () => {},
     },
     comments: { repo: memoryCommentsRepo(users), limiter: { take: () => {} } },
@@ -80,6 +82,10 @@ function main() {
       limiter: { take: () => {} },
       // The real one reads the live basemap; sessions/api/water.test.ts has it.
       onWater: async () => true,
+    },
+    friends: {
+      repo: memoryFriendsRepo(users),
+      limiter: { take: () => {} },
     },
     events: {
       repo: memoryEventsRepo(users),

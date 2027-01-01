@@ -20,7 +20,6 @@ import {
   dayOpening,
   dayRow,
   distanceKm,
-  namedBlocks,
   goodHours,
   listFor,
   middayColumn,
@@ -43,6 +42,7 @@ import {
   withStars,
   type Listed,
 } from "./finder";
+import { namedBlocks } from "../../shared/web/WindGraph";
 
 const spot = (id: string, lat: number, lon: number): Spot => ({
   id,

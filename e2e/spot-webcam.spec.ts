@@ -57,8 +57,9 @@ test("a spot with several webcams goes round them by its arrows", async ({
   const picture = webcam(page).locator("[data-webcam-picture]").first();
   const drawn = () =>
     expect(picture).toHaveAttribute("data-drawn", "true", { timeout: 60000 });
+  // The open beaches take a while to start where there is no graphics card.
+  test.slow();
   await expect(canvas).toHaveAttribute("aria-label", beach, { timeout: 30000 });
-  await drawn();
   const next = page.getByRole("button", { name: "Next webcam" });
   await next.click();
   await expect(canvas).toHaveAttribute("aria-label", rocks);

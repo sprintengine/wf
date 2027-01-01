@@ -25,7 +25,9 @@ test("a signed-out reader browses home, a channel and a thread, and is offered s
   ).toBeVisible();
   await expect(actions.getByText("New thread")).toHaveCount(0);
   await expect(
-    actions.getByRole("link", { name: /^Notifications/ }),
+    page
+      .locator("[data-top-bar]")
+      .getByRole("link", { name: /^Notifications/ }),
   ).toHaveCount(0);
   const main = page.getByRole("main");
   await expect(main.getByRole("link", { name: thread.title })).toBeVisible();

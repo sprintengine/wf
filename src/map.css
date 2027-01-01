@@ -957,12 +957,25 @@
 body:has(.layers-sheet) .gust-launcher {
   visibility: hidden;
 }
-/* The bar of the smallest phones has room for it only drawn in (ui/theme.css
-   --breakpoint-slim). */
-@media (max-width: 359px) {
+/* The list's bar on a phone: signed in, with the bell, it is a button fuller
+   than any other page's, and it gives way in turn. */
+@media (max-width: 389px) {
   .app-bar .view-switch {
     min-width: 0;
     padding-inline: 10px;
+  }
+}
+@media (max-width: 374px) {
+  .app-bar [data-top-bar]:has([data-bell]) {
+    padding-inline: 12px;
+  }
+  .app-bar [data-top-bar]:has([data-bell]) > a > * {
+    font-size: var(--text-lead);
+  }
+}
+@media (max-width: 359px) {
+  .app-bar [data-top-bar]:has([data-bell]) > a {
+    display: none;
   }
 }
 @media (max-width: 720px) {

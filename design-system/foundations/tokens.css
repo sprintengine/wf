@@ -368,6 +368,7 @@
   --sem-grid-fields: repeat(auto-fit, minmax(180px, 1fr));
   --sem-grid-tiles: repeat(auto-fill, minmax(132px, 1fr));
   --sem-grid-notice: 36px minmax(0, 1fr) auto;
+  --sem-breakpoint-slim: 22.5rem;
   --sem-breakpoint-rail: 56.25rem;
   --sem-breakpoint-wide: 45rem;
   --sem-breakpoint-cards: 73.75rem;

@@ -129,9 +129,7 @@ export const test = base.extend<{
 
 /** The bell, by what it says: "Notifications", or "Notifications, 2 unread". */
 export const bell = (page: Page) =>
-  page
-    .getByRole("navigation", { name: "Community" })
-    .getByRole("link", { name: /^Notifications/ });
+  page.locator("[data-top-bar]").getByRole("link", { name: /^Notifications/ });
 
 /** One message of a thread, by words in it. */
 export const message = (page: Page, text: string | RegExp) =>

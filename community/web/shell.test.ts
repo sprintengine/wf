@@ -241,7 +241,7 @@ describe("S5: the header", () => {
 
   it("signed in is New thread and the bell", async () => {
     const out = await headerAs("aoife", { ...quiet, unread: 4 });
-    expect(out).toMatch(/<nav class="[^"]*" aria-label="Community">/);
+    expect(out).toMatch(/<nav aria-label="Community">/);
     expect(out).not.toContain("Sign in");
     expect(out).toMatch(/<a href="\/community\?new=1"[^>]*>.*New thread/);
     expect(out).toMatch(

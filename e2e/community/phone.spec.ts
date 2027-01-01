@@ -112,3 +112,31 @@ test("on a phone: every face a reaction can be is on the screen", async ({
   for (const face of await faces.getByRole("button").all())
     await expect(face).toBeInViewport({ ratio: 1 });
 });
+
+test("signed in, the finder's bar fits the smallest phones", async ({ as }) => {
+  const aoife = await as(AOIFE);
+  // Signed in before, so the finder asks who she is (shared/web/riderSync.ts).
+  await aoife.addInitScript(() =>
+    localStorage.setItem("wingfoil:signed-in", "1"),
+  );
+  for (const width of [320, 360, 375]) {
+    await aoife.setViewportSize({ width, height: 700 });
+    await aoife.goto("/");
+    await aoife.locator('[data-view-switch][data-view="list"]:visible').tap();
+    const bar = aoife.locator(".app-bar [data-top-bar]");
+    await expect(bar.locator("[data-bell]")).toBeVisible();
+    // Each in turn, none under the next and the last whole on the screen.
+    const ends = await bar.evaluate((el) =>
+      [...el.querySelectorAll("a, button")]
+        .filter((b) => b.checkVisibility())
+        .map((b) => b.getBoundingClientRect())
+        .filter((box) => box.width > 1)
+        .sort((a, b) => a.left - b.left)
+        .map((box) => [box.left, box.right]),
+    );
+    expect(ends.length).toBeGreaterThanOrEqual(5);
+    for (let i = 1; i < ends.length; i++)
+      expect(ends[i][0]).toBeGreaterThanOrEqual(ends[i - 1][1]);
+    expect(ends.at(-1)![1]).toBeLessThanOrEqual(width);
+  }
+});

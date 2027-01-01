@@ -3453,6 +3453,17 @@
       }
     },
     "breakpoint": {
+      "slim": {
+        "$type": "dimension",
+        "$value": "22.5rem",
+        "$description": "--breakpoint-slim: 360px, under which a row that fits every other phone draws its parts in.",
+        "$extensions": {
+          "com.sprintengine": {
+            "role": "layout",
+            "use": "`max-slim:`; in a media query, which reads the browser's 16px."
+          }
+        }
+      },
       "rail": {
         "$type": "dimension",
         "$value": "56.25rem",

@@ -114,7 +114,7 @@ const phone = (root: HTMLElement) =>
 const laptop = (root: HTMLElement) =>
   liveTour(root, "mac", LAPTOP_TOUR, scenePlayer);
 
-/* ------------------------------------------------- -------------- the tide */
+/* --------------------------------------------------------------- the films */
 
 /** The film's tides, metres, as scripts/landing/shots.mjs draws them. */
 const TIDE = { low: 0.5, high: 4 };
@@ -123,16 +123,17 @@ const HIGH_AT = 6;
 const TIDE_HOURS = 12.42;
 
 /**
- * The tide going out of Malahide estuary and coming back in, on the site's own
- * tide map. The film is fetched whole as the reader nears it, because Safari
- * plays a film straight from its address only where the server sends it in
- * parts. Without it the picture stands, at high tide.
+ * A film on a card, over the picture that stands there until it plays. It is
+ * fetched whole as the reader nears it, because Safari plays a film straight
+ * from its address only where the server sends it in parts. Without it, and for
+ * less motion, the picture stands.
  */
-function tide(root: HTMLElement) {
-  const card = root.querySelector<HTMLElement>('[data-scene="tide"]')!;
-  const level = card.querySelector<HTMLElement>('[data-scene="tide-level"]')!;
-  const hour = card.querySelector<HTMLElement>('[data-scene="tide-hour"]')!;
-  const film = card.querySelector("video")!;
+function film(
+  card: HTMLElement,
+  name: string,
+  follow?: (part: number) => void,
+) {
+  const video = card.querySelector("video")!;
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   let url: string | null = null;
   let ended = false;
@@ -142,12 +143,12 @@ function tide(root: HTMLElement) {
     asked = true;
     const small = matchMedia("(max-width: 699px)").matches;
     try {
-      const reply = await fetch(`/landing/tide${small ? "-sm" : ""}.mp4`);
+      const reply = await fetch(`/landing/${name}${small ? "-sm" : ""}.mp4`);
       if (!reply.ok) return;
       const blob = await reply.blob();
       if (ended) return;
       url = URL.createObjectURL(blob);
-      film.src = url;
+      video.src = url;
       show();
     } catch {
       // Offline, or left: the picture is enough.
@@ -156,27 +157,20 @@ function tide(root: HTMLElement) {
   const show = () => {
     if (near && !motion.matches) {
       if (!asked) void load();
-      else if (url) film.play().catch(() => {});
-    } else film.pause();
+      else if (url) video.play().catch(() => {});
+    } else video.pause();
   };
-  // The hour slides along with the water, a step at each frame of the page.
+  // What goes with the film moves a step at each frame of the page.
   let frame = 0;
-  const follow = () => {
-    frame = film.paused ? 0 : requestAnimationFrame(follow);
-    const part = film.currentTime / (film.duration || 1);
-    const { low, high } = TIDE;
-    const metres =
-      (high + low) / 2 + ((high - low) / 2) * Math.cos(part * 2 * Math.PI);
-    const time = HIGH_AT + part * TIDE_HOURS;
-    hour.style.left = `${part * 100}%`;
-    hour.textContent = `${String(Math.floor(time)).padStart(2, "0")}:${time % 1 < 0.5 ? "00" : "30"}`;
-    level.textContent = `Tide ${metres.toFixed(1)} m`;
+  const step = () => {
+    frame = video.paused ? 0 : requestAnimationFrame(step);
+    follow!(video.currentTime / (video.duration || 1));
   };
   const playing = () => {
-    film.classList.add("is-on");
-    if (!frame) follow();
+    video.classList.add("is-on");
+    if (follow && !frame) step();
   };
-  film.addEventListener("playing", playing);
+  video.addEventListener("playing", playing);
   const watch = new IntersectionObserver(
     (entries) => {
       near = entries[entries.length - 1].isIntersecting;
@@ -191,12 +185,37 @@ function tide(root: HTMLElement) {
       ended = true;
       watch.disconnect();
       motion.removeEventListener("change", show);
-      film.removeEventListener("playing", playing);
+      video.removeEventListener("playing", playing);
       cancelAnimationFrame(frame);
-      film.pause();
+      video.pause();
       if (url) URL.revokeObjectURL(url);
     },
   };
+}
+
+/**
+ * The tide going out of Malahide estuary and coming back in, on the site's own
+ * tide map, from high tide. The hour slides along with the water.
+ */
+function tide(root: HTMLElement) {
+  const card = root.querySelector<HTMLElement>('[data-scene="tide"]')!;
+  const level = card.querySelector<HTMLElement>('[data-scene="tide-level"]')!;
+  const hour = card.querySelector<HTMLElement>('[data-scene="tide-hour"]')!;
+  return film(card, "tide", (part) => {
+    const { low, high } = TIDE;
+    const metres =
+      (high + low) / 2 + ((high - low) / 2) * Math.cos(part * 2 * Math.PI);
+    const time = HIGH_AT + part * TIDE_HOURS;
+    hour.style.left = `${part * 100}%`;
+    hour.textContent = `${String(Math.floor(time)).padStart(2, "0")}:${time % 1 < 0.5 ? "00" : "30"}`;
+    level.textContent = `Tide ${metres.toFixed(1)} m`;
+  });
+}
+
+/** The water in the webcam that is made of a rider's video. */
+function webcam(root: HTMLElement) {
+  const card = root.querySelector<HTMLElement>('[data-scene="webcam"]');
+  return card ? film(card, "webcam") : { end() {} };
 }
 
 /* ---------------------------------------------------------- the events map */
@@ -241,7 +260,7 @@ function rise(root: HTMLElement) {
 
 /** Starts every scene on the page. Returns what stops them all. */
 export function startScenes(root: HTMLElement): () => void {
-  const scenes = [phone, laptop, tide, events, rise].map((scene) =>
+  const scenes = [phone, laptop, tide, events, webcam, rise].map((scene) =>
     scene(root),
   );
   return () => scenes.forEach((scene) => scene.end());

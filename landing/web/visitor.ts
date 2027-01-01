@@ -3,7 +3,8 @@
  *
  * A first-time visitor who opens the site's root is shown it. Somebody who
  * has used the site before is not: `/` is the Spot finder for them, as it
- * always was. `/?welcome` shows the page to anybody, so that a regular can
+ * always was. Nor is somebody who opens the installed site, which on an iPhone
+ * keeps nothing of what the browser did. `/?welcome` shows the page to anybody, so that a regular can
  * still read it and it can be linked to.
  *
  * "Used the site before" is read from what the site keeps on the device.

@@ -2785,6 +2785,20 @@ corner that the rose's ring leaves free, and it is on the phone map's card too.
 It is a mark and no button: a press there opens the spot's page, as anywhere on
 the card.
 
+**2027-01-01 — A phone is offered the site as an app, once.** The owner: "if
+somebody is visiting on mobile, we could probably have something that points them
+in a direction to install the website as an app".
+
+- **A line in a card, never a dialog that stands in the way:** under the map's
+  buttons, at the top of the list, and under the bar on a spot's page. Not on a
+  rider's first page, and not again once it is closed or followed.
+- **The menu keeps it.** Install app is a row there until the site is installed.
+- **Android's browser asks; an iPhone is shown how.** No site can open an
+  iPhone's Add to Home Screen, so its button says See how, and the sheet is what
+  to tap in that browser: numbered steps of a few words, the button's sign in the
+  line and its name in bold. No line under a step, and none at the foot.
+- **The installed site opens on the forecast,** never on the landing page.
+
 **2026-12-31 — An empty page has the wordmark's wave, and its pink dot.** The
 owner, of the dot over the wave: "this pink dot could be part of the brand [...]
 if there's no comments or if there's no activity [...] we could reuse this to

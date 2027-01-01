@@ -39,6 +39,8 @@ import { PREFS_KEY } from "../force5/src/prefs";
 import { openingPath } from "./lastView";
 import { hasVisited, markVisited, opensLanding } from "../landing/web/visitor";
 import { applyTheme, watchTheme } from "../shared/web/theme";
+import { onFirstVisit } from "../shared/web/firstVisit";
+import { isStandalone, startInstall } from "../shared/web/install";
 
 // Light or dark, following the system until the rider picks (the head has
 // already painted the first frame in it: index.html).
@@ -83,8 +85,14 @@ if (opening)
 // the bare root for the Spot finder (`VITE_LANDING_FIRST_VISIT=0`), since
 // every one of its tests starts as a first-time visitor.
 const LandingApp = React.lazy(() => import("../landing/web/LandingApp"));
-const firstVisits = import.meta.env.VITE_LANDING_FIRST_VISIT !== "0";
-const isLanding = opensLanding(window.location, hasVisited(), firstVisits);
+const returning = hasVisited();
+// The installed site opens on the forecast, whatever its own storage says.
+const firstVisits =
+  import.meta.env.VITE_LANDING_FIRST_VISIT !== "0" && !isStandalone();
+const isLanding = opensLanding(window.location, returning, firstVisits);
+// Installing it, on a phone. Not in the landing page's frames, and not while
+// the first visit lasts: the tour is offered on that one (src/Tour.tsx).
+if (window.self === window.top) startInstall(returning && !onFirstVisit());
 if (!isLanding) markVisited(undefined, firstVisits);
 
 // The marketplace is its own bundle; the map never loads it and it never

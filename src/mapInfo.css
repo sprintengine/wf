@@ -288,6 +288,7 @@
 /* A Measured wind pill, as the map draws one (src/map.css .obs). */
 .mi-obs {
   display: inline-flex;
+  justify-self: start;
   align-items: center;
   flex: none;
   height: 30px;
@@ -324,12 +325,18 @@
   border-collapse: collapse;
   font: var(--text-body) var(--font-body);
 }
+.mi-models th,
 .mi-models td {
   padding: 7px 4px;
   border-bottom: 1px solid var(--color-line);
 }
 .mi-models td:first-child {
   width: 22px;
+}
+.mi-models th {
+  width: 34%;
+  font-weight: 600;
+  text-align: left;
 }
 .mi-models .g-set {
   display: block;
@@ -445,9 +452,6 @@
 .cur-key .cur-k-stream {
   stroke: var(--color-ink);
   stroke-width: 1.8;
-}
-.map-info .cur-sites {
-  padding-left: 18px;
 }
 /* The tidal depth's key (src/FoilLegend.tsx). */
 .foil-key {

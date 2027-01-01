@@ -47,12 +47,9 @@ export default function FoilLegend({
   return (
     <div className="foil-key">
       {!on ? (
-        <p className="foil-at">
-          Water depth is off. To see it, choose Tide on the map.
-        </p>
+        <p className="foil-at">Off now. Choose Tide in Layers.</p>
       ) : far ? (
         <p className="foil-at" data-foil-far>
-          You are zoomed too far out to see how deep the water is.{" "}
           {FOIL_ZOOM_NOTE}
         </p>
       ) : error ? (
@@ -91,9 +88,7 @@ export default function FoilLegend({
         <span style={{ left: "100%" }}>6 m+</span>
       </div>
       <p className="foil-small" data-foil-floor>
-        This changes as the tide comes in and goes out. We leave out water that
-        is more than {-floor} m deep at the lowest tide, because it is always
-        deep enough.
+        Water more than {-floor} m deep at the lowest tide is not coloured.
       </p>
       <ul>
         <li>
@@ -118,15 +113,11 @@ export default function FoilLegend({
         (readout ? (
           <p className="foil-probe">{readout}</p>
         ) : (
-          <p className="foil-small">
-            Tap the water on the map to see how deep it is.
-          </p>
+          <p className="foil-small">Tap the water for its depth.</p>
         ))}
       <p className="foil-small">
-        These depths are a guide only. Wind, weather and waves can make the
-        water deeper or shallower. Where nobody has measured the depth, we
-        estimate it, and we tell you when you tap there. Do not use this for
-        navigation.
+        A guide only, not for navigation. Wind and waves change the level.
+        Unsurveyed depths are estimated, and say so when you tap them.
         {on && area ? ` Depths from ${surveyLine(area)}.` : ""}
       </p>
     </div>

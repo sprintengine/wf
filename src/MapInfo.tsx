@@ -12,14 +12,11 @@ import { Button } from "../ui/Button";
 import { ReadingGlyph } from "../shared/web/readingGlyphs";
 import { Dialog } from "../ui/Dialog";
 import { ModelGlyph } from "../shared/web/ModelName";
-import { Force5 } from "../ui/Force5";
 import { StarGlyphs } from "../ui/StarGlyphs";
 import { Wordmark } from "../ui/Wordmark";
 import { MODEL_CATALOG, modelHue } from "../force5/src/catalog";
 import { DEPTHS } from "../force5/src/chartStyle";
 import {
-  BLEND_MODEL,
-  DEFAULT_MODEL,
   choiceName,
   choiceOf,
   leadNames,
@@ -54,7 +51,6 @@ import FoilLegend from "./FoilLegend";
 import { KnotScale } from "./KnotScale";
 import { RainScale, SkyScale, WaveScale } from "./RainScale";
 import type { InfoSection } from "./mapInfoContext";
-import { riderLine } from "./riderLine";
 import "./mapInfo.css";
 import { BRAND } from "../site/shared/brand";
 
@@ -263,23 +259,15 @@ export default function MapInfo({
     foil: () => (
       <>
         <p className="mi-lede">
-          This shows how deep the water is at the time on the map, so you can
-          see where it is too shallow for your foil.
+          Depth at the hour shown, from the tide and seabed surveys.
         </p>
-        <h4>What the colours mean</h4>
         <FoilLegend {...foil} />
       </>
     ),
     currents: () => (
-      <>
-        <p className="mi-lede">
-          This shows which way the water is moving, and how fast, at the time on
-          the map.
-        </p>
-        <Suspense fallback={<p>Loading…</p>}>
-          <CurrentsKey />
-        </Suspense>
-      </>
+      <Suspense fallback={<p>Loading…</p>}>
+        <CurrentsKey />
+      </Suspense>
     ),
     waves: () => <WavesPart {...waves} />,
     rain: () => <WeatherPart {...rain} />,
@@ -290,14 +278,7 @@ export default function MapInfo({
         tides={satelliteTides}
       />
     ),
-    sources: () => (
-      <>
-        <p className="mi-lede">
-          These are the organisations whose data we use.
-        </p>
-        <div className="mi-sources">{sources}</div>
-      </>
-    ),
+    sources: () => <div className="mi-sources">{sources}</div>,
     about: () => <AboutPart />,
   };
 
@@ -446,31 +427,20 @@ function MapKey({ scale }: { scale: string }) {
 function WeatherPart({ on, line }: { on: boolean; line: string | null }) {
   return (
     <>
-      <p className="mi-lede">
-        This shows cloud, rain and darkness at the time on the map.
-      </p>
-      <h4>The sky</h4>
+      <p className="mi-lede">Cloud and rain at the hour shown.</p>
+      <h4>Cloud</h4>
       <SkyScale />
-      <p>
-        Yellow means a clear sky. Grey means it is cloudy. Black means it is
-        night.
-      </p>
-      <h4>The rain</h4>
+      <h4>Rain</h4>
       <RainScale />
       <p data-rain-line>
-        {on
-          ? (line ?? "Loading…")
-          : "Weather is off. To see it, choose Weather in Layers."}
+        {on ? (line ?? "Loading…") : "Off now. Choose Weather in Layers."}
       </p>
-      <p>
-        Blue means rain. The darker the blue, the heavier the rain. The first
-        three days have the most detail, and after that the forecast is rougher.
-        Small showers can be missed or shown in the wrong place.
+      <p className="mi-sm">
+        After three days the forecast is coarser. It can miss small showers.
       </p>
       <p className="ip-small">
-        The cloud and rain are the average of three forecasts: Deutscher
-        Wetterdienst (DWD) ICON-EU open data, CC BY 4.0; ECMWF open data, CC BY
-        4.0; NOAA/NCEP GFS, public domain.
+        The average of three forecasts: ICON-EU (Deutscher Wetterdienst, CC BY
+        4.0), ECMWF (CC BY 4.0) and GFS (NOAA/NCEP, public domain).
       </p>
     </>
   );
@@ -491,47 +461,24 @@ function WavesPart({
   return (
     <>
       <p className="mi-lede">
-        This shows how high the waves are out at sea at the time on the map.
+        Significant wave height in open water: the average of the highest third
+        of the waves.
       </p>
-      <h4>
-        What the colours mean{" "}
-        <small>wave height, {units === "ft" ? "feet" : "metres"}</small>
-      </h4>
       <WaveScale units={units} />
       <p data-waves-line>
-        {on
-          ? (line ?? "Loading…")
-          : "Waves are off. To see them, choose Waves in Layers."}
+        {on ? (line ?? "Loading…") : "Off now. Choose Waves in Layers."}
       </p>
-      {model === "ecmwf-wave" ? (
-        <>
-          <p>
-            The colours show the height of the bigger waves out at sea. On the
-            Spot finder&rsquo;s map, the number at a spot is how tall the front
-            of a wave will be when it reaches the beach. On the full map, the
-            number at a spot is its stars. This forecast covers fifteen days. It
-            can&rsquo;t see small bays or headlands, so sheltered places will be
-            calmer than the map shows.
-          </p>
-          <p className="ip-small">
-            Wave forecast &copy; ECMWF, CC BY 4.0. Do not rely on it for safety.
-          </p>
-        </>
-      ) : (
-        <>
-          <p>
-            The colours show the height of the bigger waves out at sea. On the
-            Spot finder&rsquo;s map, the number at a spot is how tall the front
-            of a wave will be when it reaches the beach. On the full map, the
-            number at a spot is its stars. In a bay or behind a headland, the
-            sea can be calmer or rougher than the map shows.
-          </p>
-          <p className="ip-small">
-            Wave forecast &copy; Marine Institute, CC BY 4.0. Do not rely on it
-            for safety.
-          </p>
-        </>
-      )}
+      <p className="mi-sm">
+        {model === "ecmwf-wave"
+          ? "The forecast is too coarse for bays and headlands, so sheltered water is calmer than it shows."
+          : "In a bay or behind a headland the sea can be calmer or rougher than it shows."}{" "}
+        The height at a spot, on the Spot finder, is the face of the breaking
+        wave.
+      </p>
+      <p className="ip-small">
+        Forecast &copy; {model === "ecmwf-wave" ? "ECMWF" : "Marine Institute"},
+        CC BY 4.0. Do not rely on it for safety.
+      </p>
     </>
   );
 }
@@ -564,17 +511,16 @@ function StarsPart({
   starsFrom: StarsFrom;
 }) {
   const band = windBand(rider);
-  const [model, then] = leadNames(starsFrom).map(modelName);
   return (
     <>
       <p className="mi-lede">
-        Stars show how good the wind will be for riding at a spot. One star is
-        poor and five stars is the best.
+        Wind speed earns up to five stars. Gusts and the wind&rsquo;s angle to
+        the shore take them off. An offshore wind gets none.
       </p>
       <div
         className="mi-eq"
         role="img"
-        aria-label="We start with stars for the wind speed, then take stars off for gusts and for wind direction"
+        aria-label="Stars for the wind speed, less those lost to gusts and to wind direction, are your stars"
       >
         <span>
           <small>Wind speed</small>
@@ -596,92 +542,58 @@ function StarsPart({
           <StarGlyphs stars={3} potential={5} size={14} />
         </span>
       </div>
-      <p className="mi-sm">
-        We start with the wind speed. If it is just right for you, that is five
-        stars. If it is a bit light or a bit strong, there are fewer. Then we
-        take stars off if the gusts are strong, or if the wind could push you
-        away from the beach. There are no stars when the wind blows straight out
-        to sea. When Met Éireann gives an orange or red warning, we show the
-        warning instead of stars.
-      </p>
-      <h4>What the stars look like</h4>
+      <h4>The marks</h4>
       <ul className="mi-keys">
         <Key
           mark={<StarGlyphs stars={3} potential={5} size={10} />}
-          name="Filled star"
+          name="Three stars"
         >
-          Count these. They are the rating.
+          The two empty ones were lost to gusts or direction.
         </Key>
         <Key
-          mark={<StarGlyphs stars={3} potential={5} size={10} />}
-          name="Empty star"
+          mark={<StarGlyphs stars={1} potential={2} size={10} />}
+          name="Dots"
         >
-          A star we took off because of strong gusts or the wind&rsquo;s
-          direction.
-        </Key>
-        <Key mark={<StarGlyphs stars={1} potential={2} size={10} />} name="Dot">
-          The wind is too light or too strong to get this star.
+          Too little wind for these, or too much.
         </Key>
         <Key mark={<span className="mi-dark" />} name="Striped">
-          It is dark. We don&rsquo;t give stars at night.
-        </Key>
-        {starsFrom.model === BLEND_MODEL ? (
-          <Key mark={<StarGlyph size={22} />} name="Your forecast: Blend">
-            Your stars use an average of all the forecasts. The more accurate
-            ones count for more.
-          </Key>
-        ) : (
-          <Key
-            mark={<StarGlyph size={22} />}
-            name={`Your forecast: ${choiceName(choiceOf(starsFrom))}`}
-          >
-            Your stars and the wind at each spot use this forecast.
-            {starsFrom.model === DEFAULT_MODEL && then
-              ? ` It is our own version, and it starts with ${model}.`
-              : ""}
-            {then
-              ? ` When it runs out, we use ${then} for the days after that.`
-              : ""}{" "}
-            You can choose another one in Settings.
-          </Key>
-        )}
-        <Key mark={<ColouredWindGlyph size={22} />} name="The map: ECMWF">
-          The colours on the Spot finder&rsquo;s map are from ECMWF, because it
-          covers the whole Atlantic. It has less detail near the coast, so the
-          number at a spot can be different from the colour under it. For a
-          spot, go by its number. The chart has its own choice, in Layers.
+          Dark, so not rated.
         </Key>
       </ul>
-      <h4>Your settings</h4>
-      <p className="mi-fig">Stars: {riderLine(rider)}</p>
-      <p className="mi-fig">
-        Stars start at {Math.round(band.min)} kn · five stars at{" "}
-        {Math.round(band.sweetLow)}–{Math.round(band.sweetHigh)} kn · no stars
-        if gusts are over {Math.round(band.max)} kn
-      </p>
-      <p className="mi-sm">
-        You can change how much wind you like, and which wind directions suit
-        you, in Settings. It is in the menu at the top right. Your weight and
-        your wings only change the wing size we suggest. They don&rsquo;t change
-        the stars.
-      </p>
+      <h4>
+        Your stars <small>change them in Settings</small>
+      </h4>
+      <table className="mi-models">
+        <tbody>
+          {(
+            [
+              ["Stars start at", `${Math.round(band.min)} kn`],
+              [
+                "Five stars",
+                `${Math.round(band.sweetLow)}–${Math.round(band.sweetHigh)} kn`,
+              ],
+              ["No stars", `gusts over ${Math.round(band.max)} kn`],
+              ["Forecast", choiceName(choiceOf(starsFrom))],
+            ] as const
+          ).map(([name, value]) => (
+            <tr key={name}>
+              <th scope="row">{name}</th>
+              <td>{value}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
       <a className="mi-more" href={STARS_HREF}>
-        Read more about how the stars work →
+        Our model, explained
       </a>
     </>
   );
 }
 
-const modelName = (id: string) =>
-  MODEL_CATALOG.find((entry) => entry.id === id)?.name ?? id.toUpperCase();
-
 /** The wind's colours, its two layers, and its figures. */
 function WindPart() {
   return (
     <>
-      <p className="mi-lede">
-        The colours on the map show how strong the wind is.
-      </p>
       <h4>
         Wind speed <small>knots</small>
       </h4>
@@ -717,9 +629,8 @@ function WindPart() {
           17<small>g23</small>
         </span>
         <p>
-          The first number is the average wind speed. The number after the g is
-          the gust, which is the strongest the wind will blow for a few seconds
-          at a time.
+          The mean wind speed, then the gust: the strongest it blows for a few
+          seconds at a time.
         </p>
       </div>
       <h4>Measured wind</h4>
@@ -728,11 +639,9 @@ function WindPart() {
           14<sup>19</sup>
         </span>
         <p>
-          The gold labels show real wind, measured at weather stations and at
-          buoys out at sea. The big number is the average wind and the small one
-          is the strongest gust. Tap a label to see where and when it was
-          measured. If it looks faded, it is more than three hours old. The wind
-          at your beach may be different from the wind at the station.
+          Gold labels are readings from weather stations and buoys: the mean,
+          then the gust. Tap one for where and when. A faded one is more than
+          three hours old.
         </p>
       </div>
       <p className="ip-small">
@@ -761,10 +670,8 @@ function BlendPart({
   return (
     <>
       <p className="mi-lede">
-        A forecast model is a computer program that predicts the weather.
-        Several weather services run their own, and they don&rsquo;t always
-        agree. When their lines are close together, you can trust the forecast
-        more.
+        Each weather service runs its own model. The closer their lines, the
+        surer the forecast.
       </p>
       <BlendFigure />
       <h4>
@@ -793,21 +700,8 @@ function BlendPart({
         </tbody>
       </table>
       <p className="mi-sm">
-        You can choose which model your stars use in Settings. If it only covers
-        the first few days, we use ECMWF for the days after that. HARMONIE on
-        its own stops after two and a half days.
-      </p>
-      <h4>
-        <span>
-          <Force5 />, our own engine
-        </span>
-      </h4>
-      <p>
-        Force 5 is our own version, built from the weather services&rsquo;
-        forecasts. For the wind, it uses HARMONIE for the first two and a half
-        days and ECMWF after that. For the waves, it uses the most detailed
-        forecast there is for each day. From them it works out how high the
-        waves are when they break, and how good each hour is, in stars.
+        Choose yours in Settings. The Spot finder&rsquo;s map is coloured by
+        ECMWF, so a spot&rsquo;s own wind can differ from the colour under it.
       </p>
     </>
   );
@@ -852,10 +746,10 @@ function BlendFigure() {
         strokeWidth="2.4"
       />
       <text x="24" y="142">
-        CLOSE: THEY AGREE
+        Close: they agree
       </text>
       <text x="400" y="142">
-        APART: THEY DON&rsquo;T
+        Apart: they don&rsquo;t
       </text>
     </svg>
   );
@@ -874,15 +768,15 @@ function SatellitePart({
   return (
     <>
       <p className="mi-lede">
-        See photos of the coast taken from space, at high tide and at low tide.
-        Turn them on in Layers, at Satellite photo.
+        The coast from the Sentinel-2 satellites, at high and low tide. Turn it
+        on in Layers.
       </p>
       <ul className="mi-keys">
         <Key mark={<HighTideGlyph size={28} />} name="High tide">
-          The water covers the sand.
+          The sand is covered.
         </Key>
         <Key mark={<LowTideGlyph size={28} />} name="Low tide">
-          You can see the sandbanks and channels.
+          Sandbanks and channels show.
         </Key>
       </ul>
       {(line || error) && (
@@ -891,9 +785,7 @@ function SatellitePart({
         </p>
       )}
       {tides && <p className="mi-fig">{satelliteTidesLine(tides)}</p>}
-      <p className="mi-sm">
-        The photos are from the Sentinel-2 satellites. {SATELLITE_TIDES_NOTE}
-      </p>
+      <p className="mi-sm">{SATELLITE_TIDES_NOTE}</p>
     </>
   );
 }
@@ -905,20 +797,17 @@ function AboutPart() {
       <div className="mi-about">
         <Wordmark size="lg" />
         <p className="mi-lede">
-          A free wind, wave and tide forecast for wing foiling in {BRAND.place}.
+          Wind, waves, tide and water depth for wing foiling in {BRAND.place}.
+          Free to use.
         </p>
       </div>
       <p>
-        The wind and the waves are from the forecasts of the weather services.
-        Force 5, our own engine, works out from them how high the waves break
-        and how good each hour is, in stars. We also work out how deep the water
-        is, from the tide and our own map of the seabed.
+        Wind and waves come from national and European weather services, up to
+        fifteen days ahead. For each spot we add the height of the breaking
+        wave, the depth of the water through the tide, and a star rating for
+        every daylight hour.
       </p>
-      <p>
-        Pick a spot to see how good the wind will be over the next two weeks.
-        This is a forecast, so always look at the water and check the warnings
-        before you go out.
-      </p>
+      <p>Forecasts can be wrong. Look at the water before you go out.</p>
     </>
   );
 }

@@ -2808,3 +2808,13 @@ So a board says "Top 10" over its places, and draws those nobody has yet empty,
 with no words about them. Publishing an activity and the reader's own activities
 are buttons at the top. The page opens on all time: on 1 January both the month
 and the year are empty.
+
+**2027-01-01 — An event's name is over its picture, after an arrow back.** The
+owner, of the Map button in the bar: "I didn't come from the map, I came from
+the spot page", and "back obviously brings you back to where you were
+previously". The page is its name, its picture, then its details.
+
+- **The arrow goes back to the page before,** the spot or the map, as it was
+  (shared/web/BackButton.tsx). On a shared link, with nothing behind it, it goes
+  to the event's spot.
+- **The bar has no way back in it.** It is the same bar as on every other page.

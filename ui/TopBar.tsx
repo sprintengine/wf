@@ -2,9 +2,8 @@
  * The one top bar, on every page that has a head: the finder, the chart, a
  * spot's page, Our model, explained, the spot index, Use with AI. The wordmark
  * at the left (it goes home), then at the right one outlined button for the
- * other view (Chart, or Spots on the chart; on what was pressed on the map, the
- * way back to it), light or dark, the search, and
- * the site menu at the far right, with the face of whoever is signed in. The
+ * other view (Chart, or Spots on the chart), light or dark, the search, and the
+ * site menu at the far right, with the face of whoever is signed in. The
  * search is beside the menu on every page, over a map too (src/App.tsx). 64px tall, 56 on a phone, with one
  * hairline under it and nothing heavier. On a phone the search folds into a
  * round button, light or dark moves into the menu, and there is no Chart.
@@ -15,7 +14,7 @@
  *     menu={<SiteMenu current="finder" />}
  *   />
  */
-import { ArrowLeft, List, Map as MapIcon } from "lucide-react";
+import { List, Map as MapIcon } from "lucide-react";
 import type { MouseEvent, ReactNode, Ref } from "react";
 import { Button } from "./Button";
 import { ThemeButton } from "./ThemeButton";
@@ -50,8 +49,8 @@ export const topBarStyles = tv({
 });
 
 export interface TopBarView {
-  /** The other view: the full chart, the list of spots, or back to the map. */
-  to: "chart" | "spots" | "map";
+  /** The other view: the full chart or the list of spots. */
+  to: "chart" | "spots";
   href: string;
   /** In place of following the link, where the page can open it itself. */
   onClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
@@ -80,7 +79,6 @@ export interface TopBarProps {
 const VIEWS = {
   chart: { word: "Chart", title: "The full chart", Glyph: MapIcon },
   spots: { word: "Spots", title: "The list of spots", Glyph: List },
-  map: { word: "Map", title: "Back to the map", Glyph: ArrowLeft },
 } as const;
 
 /** Following a link the page would rather open itself, but not into a new tab. */
@@ -129,7 +127,6 @@ export function TopBar({
             className: view.to === "chart" ? "max-wide:hidden" : undefined,
           })}
           title={shown.title}
-          aria-label={view.to === "map" ? shown.title : undefined}
           onClick={
             view.onClick
               ? (event: MouseEvent<HTMLAnchorElement>) => {

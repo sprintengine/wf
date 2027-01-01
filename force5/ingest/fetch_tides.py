@@ -323,9 +323,9 @@ def main():
         raise ValueError("No riding location is within range of a tide station")
     mi_used = [identifier for identifier in used if catalogue[identifier]["provider"] == "Marine Institute"]
     # Every Northern Ireland station is published, a spot nearest it or not: they cost
-    # no download, and the foil-depth layer's regions there are cut on them.
-    # Britain's are too many for that: only those a spot takes.
-    ni_used = sorted(set(ni["stations"]) | {identifier for identifier in used if identifier in predicted})
+    # no download, and the foil-depth layer's regions there are cut on them. Britain's
+    # are too, once the list has British places.
+    ni_used = sorted(predicted)
     print(f"Tides {stamp(start)} → {stamp(end)}: {len(mi_used)} Marine Institute and {len(ni_used)} "
           f"harmonic stations for {len(spots)} riding locations", flush=True)
     output = ROOT / "public" / "marine"

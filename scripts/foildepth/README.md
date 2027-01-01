@@ -986,6 +986,46 @@ padding and the satellite merge. `python -I spotcheck.py --set <set> --check`
 reads the built set at the Malahide places it was found wrong and fails if a
 field draws or the lagoon does not.
 
+### Great Britain
+
+The same build with a config of its own, `national-gb.json`: EMODnet's DTM and
+waterlines, the British satellite run's heights and OpenStreetMap, no INFOMAR,
+LiDAR or pilots. **Not built or published yet.** What differs:
+
+- **Tides**: the site's own British stations (`force5/ingest/tide_stations_gb.json`,
+  162 without Jersey), their levels in `stations-gb.json`. The ingest publishes every
+  one of them, so each region has its tide.
+- **The satellite's heights are stages of the tide.** That run read them against 138
+  stations of its own, whose datums are not the site's. `satellite.py
+  from-archives --calibration` writes each station's mean and highest level with its
+  heights, and the build puts a height at the same fraction of the way from mean
+  sea level to the highest tide at the site's station (`build.stage_to_station`).
+- **Land's padding starts at 20 m** (`padMetres`, on each British area in the index),
+  not 10: the tide reaches 15.7 m at Avonmouth.
+- **The North Channel**: water nearer one of Ireland's stations is Ireland's to draw.
+  `join` takes out of Ireland's archives what is nearer a British one (off the Mull of
+  Kintyre), so no water is drawn twice.
+
+`join` puts the regions beside an earlier set and writes one index; `publish.py`
+then publishes that as it does any set.
+
+```sh
+G=/Volumes/workdrive/foildepth-gb; GB=great-britain; SAT=/Volumes/workdrive/satellite-gb
+python -I fetch_national.py --area $GB --data $G/data tides emodnet coastlines
+curl -L -o $G/osm-pbf/$GB.osm.pbf https://download.geofabrik.de/europe/great-britain-latest.osm.pbf
+# and the Isle of Man's, isle-of-man-latest.osm.pbf, joined to it with osmium merge
+python -I osm.py extract --land $DL/osm-land/x/land-polygons-split-4326/land_polygons.shp \
+    --pbf $G/osm-pbf/$GB.osm.pbf --out $G/data/osm --bbox=-9,49.6,2.1,61.1
+python -I satellite.py from-archives --set $SAT/out/intertidal --calibration $SAT/work/tides/calibration.json \
+    --out $G/data/satellite
+python -I national.py --config national-gb.json --data $G/data --work $G/work chunks --jobs 3
+python -I national.py --config national-gb.json --data $G/data --work $G/work assemble --out $G/out
+python -I national.py --config national-gb.json --data $G/data --work $G/work join \
+    --base <Ireland's published set> --out $G/out --joined $G/joined
+python -I edgecheck.py $G/data/osm $G/joined $G/edge.json
+python -I publish.py --set $G/joined --env /path/to/deploy/home-compute/.env --upload
+```
+
 Where the data came from (2026-10):
 
 - INFOMAR survey grids: the download portal linked from <https://www.infomar.ie/data>,

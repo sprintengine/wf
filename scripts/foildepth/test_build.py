@@ -334,6 +334,49 @@ class Index(unittest.TestCase):
             self.assertEqual((index["schemaVersion"], index["floorMetres"], index["deepMetres"]), (2, -5, -20))
             self.assertTrue(os.path.exists(os.path.join(out, "dublin-north.pmtiles")))
 
+    def test_joining_keeps_the_base_and_gives_this_build_its_own_water(self):
+        import national
+        from pmtiles.reader import MmapSource, Reader
+        from pmtiles.tile import zxy_to_tileid
+        cfg = national.load_config("national-gb.json")
+        # Two z13 tiles of the base: one off Ballycastle, one off the Mull of Kintyre.
+        where = {"near": (-6.25, 55.22), "far": (-5.80, 55.30)}
+        at = {k: (build.tile_range((lon, lat, lon, lat), 13)[0], build.tile_range((lon, lat, lon, lat), 13)[2])
+              for k, (lon, lat) in where.items()}
+        with tempfile.TemporaryDirectory() as d:
+            base, out, joined = (os.path.join(d, n) for n in ("base", "out", "joined"))
+            os.makedirs(base)
+            os.makedirs(out)
+            water = build.encode(np.full((512, 512), 1.5, np.float32))
+            box = [-6.45, 55.05, -5.55, 55.58]
+            build.write_pmtiles(os.path.join(base, "tide-ballycastle.pmtiles"),
+                                [(zxy_to_tileid(13, *at[k]), water) for k in at], 6, 13, box, {"name": "x"})
+            open(os.path.join(base, "dublin-north.pmtiles"), "wb").write(b"PMTiles")
+            open(os.path.join(out, "tide-oban.pmtiles"), "wb").write(b"PMTiles")
+            index = {"floorMetres": -5, "deepMetres": -20, "landMetres": 50, "noSurveyMetres": 40,
+                     "padMetres": 10, "attribution": "Ireland's.", "areas": [
+                         {"id": "dublin-north", "kind": "pilot", "url": "dublin-north.pmtiles",
+                          "bounds": [-6.3, 53.3, -6, 53.6]},
+                         {"id": "tide-ballycastle", "kind": "region", "url": "tide-ballycastle.pmtiles",
+                          "bounds": box}]}
+            json.dump(index, open(os.path.join(base, "index.json"), "w"))
+            json.dump({"regions": [{"id": "tide-oban", "kind": "region", "url": "tide-oban.pmtiles",
+                                    "bounds": [-6, 56, -5, 57], "stats": {}}]},
+                      open(os.path.join(out, "regions.json"), "w"))
+            got = national.join_sets(cfg, base, out, joined)
+            self.assertEqual([a["id"] for a in got["areas"]], ["dublin-north", "tide-ballycastle", "tide-oban"])
+            self.assertEqual(got["areas"][2]["set"], "great-britain")
+            self.assertEqual([a.get("padMetres") for a in got["areas"]], [None, None, 20])
+            self.assertTrue(got["attribution"].startswith("Ireland's. Great Britain:"))
+            with open(os.path.join(joined, "tide-ballycastle.pmtiles"), "rb") as fh:
+                r = Reader(MmapSource(fh))
+                self.assertEqual(r.get(13, *at["near"]), water)  # untouched, byte for byte
+                self.assertIsNone(r.get(13, *at["far"]))
+            # Joined again onto itself, this build's regions are replaced, not doubled.
+            again = national.join_sets(cfg, joined, out, os.path.join(d, "again"))
+            self.assertEqual(len(again["areas"]), 3)
+            self.assertEqual(again["attribution"], got["attribution"])
+
     def test_publish_versions_by_content(self):
         import publish
         with tempfile.TemporaryDirectory() as d:
@@ -573,6 +616,17 @@ class Smooth(unittest.TestCase):
         cliff = np.array([[-20, 50, 50]] * 3, np.float32)
         self.assertEqual(build.pad_land(cliff, CFG, 5.0)[1, 1], 30.0)
 
+    def test_a_great_tide_is_water_to_its_top_and_its_padding_is_no_reserved_value(self):
+        cfg = {"deepMetres": -20, "landMetres": 50, "noSurveyMetres": 40, "padMetres": 20}
+        self.assertTrue(build.has_content(np.full((4, 4), 12.0), cfg))
+        self.assertFalse(build.has_content(np.full((4, 4), 12.0), {k: v for k, v in cfg.items() if k != "padMetres"}))
+        # Deep water against land under a 10 m ceiling would pad to 40, the no-survey value.
+        grid = np.full((4, 4), 50.0, np.float32)
+        grid[:, :2] = -20.0
+        padded = build.pad_land(grid, cfg, 10.0)
+        self.assertEqual(padded[1, 2], 38.0)
+        self.assertFalse(build.has_content(padded, cfg))
+
     def test_padding_is_not_content_and_estimates_survive_the_encoding(self):
         self.assertFalse(build.has_content(np.array([-20, 10, 30, 50], np.float32), CFG))
         v = build.mark_estimate(np.array([1.26, -0.5, 3.0], np.float32))
@@ -731,6 +785,27 @@ class Satellite(unittest.TestCase):
                 self.assertAlmostEqual(float(got[2][50, 10]), 0.63 - 0.142 - 0.25, places=3)
             finally:
                 build._stations = saved
+
+    def test_a_run_with_its_own_stations_comes_as_a_stage_of_the_tide(self):
+        import satellite
+        cal = {"Deal": {"a": 3.0, "modelHighest19y": 6.5}}
+        self.assertEqual(satellite.own_levels(cal, "Deal_LAG2"), (3.0, 6.5))
+        with self.assertRaises(SystemExit):
+            satellite.own_levels(cal, "Dover")
+        with tempfile.TemporaryDirectory() as d:
+            prof = {"width": SHAPE[1], "height": SHAPE[0], "crs": "EPSG:3857", "transform": T}
+            satellite.write(os.path.join(d, "satellite", "s.tif"), np.full(SHAPE, 4.0, np.float32),
+                            np.ones(SHAPE, np.uint8), prof, "Deal_LAG2", 0.5, 6.0, "test", -0.25,
+                            levels=satellite.own_levels(cal, "Deal_LAG2"))
+            src = {"name": "sat", "kind": "satellite", "files": ["satellite/*.tif"], "featherMetres": 0}
+            got = build.read_satellite(src, d, T, SHAPE, regions=(np.zeros(SHAPE, np.int16), ["Howth"]))
+            howth = build._station("Howth")
+            slope = (howth["hatMetres"] - howth["mslMetres"]) / 3.5
+            self.assertAlmostEqual(float(got[0][50, 50]), howth["mslMetres"] + slope, places=3)
+            self.assertAlmostEqual(float(got[2][50, 50]), howth["mslMetres"] - 2.5 * slope - 0.25, places=3)
+            # A pixel no region of this build draws keeps its height.
+            got = build.read_satellite(src, d, T, SHAPE)
+            self.assertAlmostEqual(float(got[0][50, 50]), 4.0, places=3)
 
     def test_a_basins_satellite_heights_are_in_its_own_level(self):
         level = {"floorLat": 3.06, "rangeFactor": 0.6, "lagHours": 1}

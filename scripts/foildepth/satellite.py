@@ -39,6 +39,7 @@ Portrush, moved to the site's station's LAT by the build).
 import argparse
 import json
 import os
+import re
 import sys
 
 import numpy as np
@@ -64,12 +65,15 @@ def flags_from_rockspilot(intertidal, state, wet_frequency, n_valid, min_valid=3
     return flag
 
 
-def write(path, height, flag, profile, station, low, high, source, bias=0.0, datum="LAT"):
+def write(path, height, flag, profile, station, low, high, source, bias=0.0, datum="LAT",
+          levels=None):
     """One file in the form the builds read: the heights with `bias` already
     added (the method's offset against LiDAR, negative), the flags, and the
     tides seen as they were (the build adds BIAS_APPLIED to them too). `datum`
     is the station's levels' ("chart datum" for one fitted to a UK gauge's
-    levels, which the build moves to the station's LAT)."""
+    levels, which the build moves to the station's LAT). `levels` is the
+    station's own (MSL, highest tide) above its datum, for a run whose stations
+    are not the site's (build.stage_to_station)."""
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     prof = dict(profile)
     prof.update(driver="GTiff", count=2, dtype="float32", nodata=None, compress="deflate",
@@ -79,6 +83,8 @@ def write(path, height, flag, profile, station, low, high, source, bias=0.0, dat
         dst.write(flag.astype(np.float32), 2)
         dst.update_tags(STATION=station, LOWEST_TIDE_SEEN=f"{low:.3f}", HIGHEST_TIDE_SEEN=f"{high:.3f}",
                         BIAS_APPLIED=f"{bias:.3f}", SOURCE=source, DATUM=datum)
+        if levels is not None:
+            dst.update_tags(STATION_MSL=f"{levels[0]:.4f}", STATION_HAT=f"{levels[1]:.4f}")
         dst.set_band_description(1, "height_m_LAT")
         dst.set_band_description(2, "flag_0none_1height_2neverdry_3neverwet")
     counts = {k: int((flag == v).sum()) for k, v in (("height", HEIGHT), ("neverDry", NEVER_DRY), ("neverWet", NEVER_WET))}
@@ -113,6 +119,16 @@ def flags_from_archive(v, index):
     return flag
 
 
+def own_levels(calibration, station):
+    """A station's (MSL, highest tide) above its own datum, from the run's
+    work/tides/calibration.json: EOT20 fitted as a + b × model, whose mean is a.
+    A lag basin (`Tobermory_LAG3`) has its station's."""
+    c = calibration.get(station) or calibration.get(re.sub(r"_LAG\d+$", "", station))
+    if c is None or not c["modelHighest19y"] > c["a"]:
+        raise SystemExit(f"{station}: no levels in the calibration")
+    return float(c["a"]), float(c["modelHighest19y"])
+
+
 def from_archives(a):
     """Each region of an intertidal set (index.json and one PMTiles archive
     per tide station's region, Terrarium, z13) as one file on the archive's
@@ -129,6 +145,10 @@ def from_archives(a):
         index = json.load(fh)
     bias = -float(index.get("biasRemovedMetres", 0.0))
     earth = 2 * math.pi * 6378137.0
+    calibration = None
+    if a.calibration:
+        with open(a.calibration) as fh:
+            calibration = json.load(fh)["stations"]
     for area in index["areas"]:
         if a.only and area["id"] not in a.only:
             continue
@@ -157,7 +177,8 @@ def from_archives(a):
         # Bangor's and Portrush's levels are the UK gauges' there, in chart datum.
         datum = "chart datum" if "chart datum" in (area.get("tide") or {}).get("reference", "") else "LAT"
         write(os.path.join(a.out, area["id"] + ".tif"), v, flag, profile, area["station"],
-              area["lowestSeenMetres"], area["highestSeenMetres"], index.get("attribution", ""), bias, datum)
+              area["lowestSeenMetres"], area["highestSeenMetres"], index.get("attribution", ""), bias, datum,
+              own_levels(calibration, area["station"]) if calibration else None)
 
 
 def main():
@@ -173,6 +194,8 @@ def main():
     x = sub.add_parser("from-archives")
     x.add_argument("--set", required=True, help="an intertidal set: index.json and its archives")
     x.add_argument("--out", required=True)
+    x.add_argument("--calibration", help="the run's work/tides/calibration.json, where its stations are not the "
+                                         "site's (Great Britain's)")
     x.add_argument("--only", action="append", help="only these region ids")
     a = p.parse_args()
     if a.step == "from-rockspilot":

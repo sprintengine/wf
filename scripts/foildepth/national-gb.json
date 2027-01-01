@@ -1,0 +1,97 @@
+{
+  "tileSize": 512,
+  "maxzoom": 13,
+  "minzoom": 6,
+  "chunkZoom": 10,
+  "marginTiles": 1,
+  "floorMetres": -5,
+  "deepMetres": -20,
+  "landMetres": 50,
+  "noSurveyMetres": 40,
+  "featherPixels": 12,
+  "seedBelowMetres": -0.3,
+  "minWaterPixels": 200,
+  "maxHolePixels": 2000,
+  "maxUnsurveyedKm2": 5,
+  "estimateMetres": 1500,
+  "marshAboveMhwMetres": 0.5,
+  "upperBeachMetres": 60,
+  "maxStationKm": 45,
+  "ceilingMarginMetres": 0.3,
+  "osm": {
+    "dir": "osm",
+    "joinPixels": 2
+  },
+  "regionPrefix": "tide-",
+  "set": "great-britain",
+  "stations": "stations-gb.json",
+  "neighbourStations": "stations.json",
+  "pilots": false,
+  "bbox": [
+    -8.75,
+    49.8,
+    1.9,
+    60.95
+  ],
+  "notes": {
+    "stations": "The site's own British stations (fetch_national.py --area great-britain tides). The satellite run read its heights against stations of its own, so they come as stages of the tide (build.stage_to_station).",
+    "neighbourStations": "Water nearer one of Ireland's stations is Ireland's set's to draw.",
+    "padMetres": "Land's padding starts over the highest tide (15.7 m at Avonmouth), where Ireland's 10 m would call the upper foreshore land."
+  },
+  "attribution": "Great Britain: EMODnet Bathymetry DTM and satellite-derived coastlines (CC BY 4.0); tidal predictions by wingfoil.ie from Environment Agency tide gauge data (Open Government Licence v3.0), E.U. Copernicus Marine Service Information and the EOT20 tide model (DGFI-TUM, CC BY 4.0); foreshore heights from Copernicus Sentinel-2, read against UK tide gauges via EMODnet Physics and EOT20.",
+  "sources": [
+    {
+      "name": "EMODnet",
+      "role": "fallback",
+      "years": "DTM 2024",
+      "resolution": "~115 m",
+      "licence": "CC BY 4.0",
+      "attribution": "EMODnet Bathymetry Consortium: EMODnet Digital Bathymetry (DTM 2024)",
+      "files": [
+        "emodnet/dtm/*.tif"
+      ],
+      "datum": "LAT",
+      "kind": "fallback",
+      "invalid": [
+        0
+      ],
+      "gapFill": {
+        "file": "emodnet/gebco2024.json",
+        "release": "2024",
+        "identifiers": [
+          "GEBCO"
+        ],
+        "keepDeeperThan": -10
+      }
+    },
+    {
+      "name": "EMODnet waterlines",
+      "role": "intertidal, interpolated between the satellite LAT, MSL and MHW lines",
+      "years": "",
+      "resolution": "~10–30 m",
+      "licence": "CC BY 4.0",
+      "attribution": "EMODnet Bathymetry: satellite-derived coastlines (LAT, MSL, MHW)",
+      "files": [
+        "coastlines/*.json"
+      ],
+      "tiled": true,
+      "kind": "waterlines",
+      "coarsen": 2
+    },
+    {
+      "name": "Sentinel-2 intertidal heights",
+      "role": "the foreshore between the lowest and highest tides seen: the tide at which each 10 m pixel floods",
+      "years": "2017–2026",
+      "resolution": "10 m",
+      "licence": "Copernicus (free and open)",
+      "attribution": "Contains modified Copernicus Sentinel data 2017–2026",
+      "files": [
+        "satellite/*.tif"
+      ],
+      "kind": "satellite",
+      "biasMetres": 0,
+      "featherMetres": 80
+    }
+  ],
+  "padMetres": 20
+}

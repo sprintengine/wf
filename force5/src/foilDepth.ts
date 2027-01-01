@@ -134,6 +134,11 @@ export interface FoilArea {
    */
   dryCeilingMetres: number;
   /**
+   * Where land's padding starts in this archive, if not at the index's
+   * `padMetres`: higher in Britain, where the tide rises over 15 m.
+   */
+  padMetres?: number;
+  /**
    * Water held up behind a weir (the Malahide lagoon behind its viaduct):
    * its level is not the station's tide but follows it, damped and late.
    * Absent for open water.
@@ -255,6 +260,8 @@ export function validateFoilManifest(m: FoilManifest): FoilManifest {
         (a.tileSize === 256 || a.tileSize === 512) &&
         finite(a.dryCeilingMetres) &&
         a.dryCeilingMetres < m.noSurveyMetres - 1 &&
+        (a.padMetres === undefined ||
+          (finite(a.padMetres) && a.padMetres < m.noSurveyMetres - 1)) &&
         (a.level === undefined ||
           (finite(a.level.floorLat) &&
             finite(a.level.rangeFactor) &&
@@ -686,6 +693,15 @@ export type FoilReserved = Pick<
   FoilManifest,
   "noSurveyMetres" | "landMetres" | "deepMetres" | "estimateBlue" | "padMetres"
 >;
+
+/** What an area's pixels are read against: the index's values, with its own padding. */
+export const reservedOf = (
+  manifest: FoilReserved,
+  area: Pick<FoilArea, "padMetres">,
+): FoilReserved =>
+  area.padMetres === undefined
+    ? manifest
+    : { ...manifest, padMetres: area.padMetres };
 
 /**
  * What a pixel read out of an archive means (FoilPoint), from its height and

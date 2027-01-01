@@ -25,6 +25,11 @@ cut out of the regions at the pilots' min zoom and above.
 `index` writes out/index.json: the pilots' entries (build.py's pilots.json)
 then the regions', with urls relative to the index. publish.py versions the
 folder and uploads it.
+
+Great Britain is the same build with `--config national-gb.json` (its own
+stations, stations-gb.json, and no pilots), then `join` in place of `index`:
+
+    python -I national.py --config national-gb.json --data ... --work ... join --out <its out> --base <Ireland's set> --joined <both>
 """
 import argparse
 import json
@@ -32,6 +37,7 @@ import math
 import multiprocessing as mp
 import os
 import pickle
+import shutil
 import sys
 import time
 from datetime import datetime, timezone
@@ -47,7 +53,8 @@ EARTH_KM = 6371.0088
 
 
 def load_config(path=None):
-    return json.load(open(path or os.path.join(HERE, "national.json")))
+    path = path or "national.json"
+    return json.load(open(path if os.path.exists(path) else os.path.join(HERE, path)))
 
 
 def round_up(value, step=0.1):
@@ -56,7 +63,7 @@ def round_up(value, step=0.1):
 
 def load_stations(cfg, path=None):
     """The tide stations, sorted by id, with each one's levels above LAT."""
-    doc = json.load(open(path or os.path.join(HERE, "stations.json")))
+    doc = json.load(open(path or os.path.join(HERE, cfg.get("stations", "stations.json"))))
     out = []
     for sid, s in sorted(doc["stations"].items()):
         out.append({
@@ -145,6 +152,14 @@ def station_cells(lon, lat, stations):
     return idx, km
 
 
+def neighbours(cfg):
+    """Another set's stations (`neighbourStations`: Ireland's, for Great
+    Britain's build), so the two sets meet halfway across the North Channel
+    and no water is drawn by both."""
+    path = cfg.get("neighbourStations")
+    return load_stations(cfg, os.path.join(HERE, path)) if path else []
+
+
 def pilot_boxes(path=None):
     """The pilot areas' boxes and min zooms (areas.json)."""
     cfg = json.load(open(path or os.path.join(HERE, "areas.json")))
@@ -188,6 +203,8 @@ def build_chunk(cx, cy, cfg, data_dir, work_dir, stations, boxes, method=6):
     tx0, ty0, tx1, ty1 = cx * k, cy * k, cx * k + k - 1, cy * k + k - 1
     transform, width, height = build.tile_grid(tx0 - m, tx1 + m, ty0 - m, ty1 + m, zmax, size)
     shape = (height, width)
+    build.use_stations(cfg.get("stations", "stations.json"))
+    own_count, stations = len(stations), stations + neighbours(cfg)
     idx, km = partition(transform, shape, stations)
     msl = np.array([s["msl"] for s in stations], dtype=np.float32)
     mhw = np.array([s["mhw"] for s in stations], dtype=np.float32)
@@ -195,7 +212,7 @@ def build_chunk(cx, cy, cfg, data_dir, work_dir, stations, boxes, method=6):
     levels = {"LAT": 0.0, "MSL": msl[idx], "MHW": mhw[idx]}
     ceiling = ceil[idx]
     print(f"chunk {cx},{cy}: {width}×{height} px")
-    drawn = np.where(km <= cfg["maxStationKm"], idx, -1).astype(np.int16)
+    drawn = np.where((km <= cfg["maxStationKm"]) & (idx < own_count), idx, -1).astype(np.int16)
     # A LiDAR on a land datum is brought to each pixel's station's LAT (none: NaN, not taken).
     offset = {k: np.array([np.nan if s[k] is None else s[k] for s in stations], dtype=np.float32)[idx]
               for k in ("odMalin", "odBelfast")}
@@ -220,7 +237,7 @@ def build_chunk(cx, cy, cfg, data_dir, work_dir, stations, boxes, method=6):
         # past the chunk's edge; only the chunk's own tiles are kept.
         inner = (slice(m * size, (m + k) * size), slice(m * size, (m + k) * size))
         region = idx.astype(np.int16)
-        region[km > cfg["maxStationKm"]] = -1
+        region[(km > cfg["maxStationKm"]) | (idx >= own_count)] = -1
         lon, lat = pixel_lonlat(transform, out.shape)
         pilot = in_boxes(lon, lat, boxes)
         pilot_min = min((b[2] for b in boxes), default=99)
@@ -312,7 +329,7 @@ def _worker(job):
 
 def run_chunks(cfg, data_dir, work_dir, jobs, only=None, method=6, force=False):
     stations = load_stations(cfg)
-    boxes = pilot_boxes()
+    boxes = pilot_boxes() if cfg.get("pilots", True) else []
     todo = only or chunk_list(cfg, data_dir)
     if not force:
         todo = [c for c in todo if not os.path.exists(os.path.join(work_dir, "chunks", f"{c[0]}_{c[1]}.pkl"))]
@@ -474,7 +491,7 @@ def write_index(cfg, out_dir, pilots_dir, pilots_cfg=None):
         # Schema 2's additions: a height whose Terrarium blue byte is this
         # over a multiple of 8 is an estimate (build.mark_estimate); from
         # `padMetres` up is land (build.pad_land), not a height.
-        "estimateBlue": round(build.ESTIMATE_OFFSET * 256), "padMetres": build.PAD_MIN,
+        "estimateBlue": round(build.ESTIMATE_OFFSET * 256), "padMetres": build.pad_min(cfg),
         "areas": pilots + regions,
         "attribution": f"{areas_cfg['attribution']} {cfg['attribution']}",
     }
@@ -485,18 +502,101 @@ def write_index(cfg, out_dir, pilots_dir, pilots_cfg=None):
     return index
 
 
+def cut_archive(src, dst, cfg, mine):
+    """Copy a region's archive with the water `mine(lon, lat)` says is another
+    set's written as deep (drawn as nothing). Returns the pixels taken out at
+    the max zoom. Land, padding and the deep value stay as they are; a tile
+    that changes not at all keeps its bytes."""
+    import io
+    from PIL import Image
+    from pmtiles.reader import MmapSource, Reader, all_tiles
+    tiles, cut = [], 0
+    with open(src, "rb") as fh:
+        r = Reader(MmapSource(fh))
+        head, meta = r.header(), r.metadata()
+        for (z, x, y), data in all_tiles(r.get_bytes):
+            t, w, h = build.tile_grid(x, x, y, y, z, cfg["tileSize"])
+            lon, lat = pixel_lonlat(t, (h, w))
+            keep = mine(lon[None, :], lat[:, None])
+            if not keep.all():
+                rgb = np.asarray(Image.open(io.BytesIO(data)).convert("RGB")).astype(np.float64)
+                v = (rgb[..., 0] * 256 + rgb[..., 1] + rgb[..., 2] / 256 - 32768).astype(np.float32)
+                out = ~keep & (v > cfg["deepMetres"] + 1) & (v < build.pad_min(cfg))
+                if out.any():
+                    cut += int(out.sum()) if z == head["max_zoom"] else 0
+                    v[out] = cfg["deepMetres"]
+                    if not build.has_content(v, cfg):
+                        continue
+                    data = build.encode(v)
+            tiles.append((zxy_to_tileid(z, x, y), data))
+    bbox = [head[k] / 1e7 for k in ("min_lon_e7", "min_lat_e7", "max_lon_e7", "max_lat_e7")]
+    build.write_pmtiles(dst, tiles, head["min_zoom"], head["max_zoom"], bbox, meta)
+    return cut
+
+
+def join_sets(cfg, base_dir, out_dir, joined_dir):
+    """One set of two: an earlier one (`base_dir`: Ireland's, its index.json
+    and archives) and this build's regions (`out_dir`), in `joined_dir`. The
+    base's regions come first, as they were, but where one drew water nearer
+    to a station of this build than to any of its own (Ballycastle's, off the
+    Mull of Kintyre) that water is taken out: this build draws it. A region
+    of this build already in the base is replaced."""
+    with open(os.path.join(base_dir, "index.json")) as fh:
+        index = json.load(fh)
+    with open(os.path.join(out_dir, "regions.json")) as fh:
+        regions = json.load(fh)["regions"]
+    for k in ("floorMetres", "deepMetres", "landMetres", "noSurveyMetres"):
+        if index[k] != cfg[k]:
+            raise SystemExit(f"the two sets disagree on {k}: {index[k]} and {cfg[k]}")
+    if os.path.realpath(joined_dir) in (os.path.realpath(base_dir), os.path.realpath(out_dir)):
+        raise SystemExit("join into a folder of its own")
+    os.makedirs(joined_dir, exist_ok=True)
+    others, own = neighbours(cfg), load_stations(cfg)
+    everyone = others + own
+
+    def mine(lon, lat):
+        return station_cells(lon, lat, everyone)[0] < len(others)
+
+    new = {r["id"] for r in regions}
+    kept = [a for a in index["areas"] if a["id"] not in new and a.get("set") != cfg["set"]]
+    for a in kept:
+        src, dst = os.path.join(base_dir, a["url"]), os.path.join(joined_dir, a["url"])
+        w, s, e, n = a["bounds"]
+        lon, lat = np.linspace(w, e, 64)[None, :], np.linspace(s, n, 64)[:, None]
+        if a.get("kind") == "region" and not mine(lon, lat).all():
+            print(f"{a['id']}: {cut_archive(src, dst, dict(cfg, padMetres=index['padMetres']), mine)} px left to this build")
+        else:
+            shutil.copyfile(src, dst)
+    for r in regions:
+        shutil.copyfile(os.path.join(out_dir, r["url"]), os.path.join(joined_dir, r["url"]))
+    # Where land's padding starts is the index's, unless an area has its own.
+    pad = {} if build.pad_min(cfg) == index["padMetres"] else {"padMetres": build.pad_min(cfg)}
+    index["areas"] = kept + [dict({k: v for k, v in r.items() if k != "stats"}, set=cfg["set"], **pad)
+                             for r in regions]
+    index["generatedAt"] = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+    if cfg["attribution"] not in index["attribution"]:
+        index["attribution"] = f"{index['attribution']} {cfg['attribution']}"
+    with open(os.path.join(joined_dir, "index.json"), "w") as fh:
+        json.dump(index, fh, indent=1)
+        fh.write("\n")
+    print(f"joined: {len(kept)} areas kept and {len(regions)} of {cfg['set']} → {joined_dir}/index.json")
+    return index
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--data", required=True)
     p.add_argument("--work", required=True)
-    p.add_argument("--config")
-    p.add_argument("step", choices=["chunks", "assemble", "index", "list", "affected"])
+    p.add_argument("--config", help="another national.json, by path or by its name here (national-gb.json)")
+    p.add_argument("step", choices=["chunks", "assemble", "index", "join", "list", "affected"])
     p.add_argument("--jobs", type=int, default=4)
     p.add_argument("--only", action="append", help="x,y of a chunk (z chunkZoom); repeatable")
     p.add_argument("--force", action="store_true", help="rebuild chunks already built")
     p.add_argument("--method", type=int, default=6, help="WebP effort, 0-6 (lossless either way)")
     p.add_argument("--out")
     p.add_argument("--pilots", help="build.py's --out (pilots.json and the pilot archives)")
+    p.add_argument("--base", help="join: the set to add this build's regions to (index.json and its archives)")
+    p.add_argument("--joined", help="join: where the joined set goes")
     p.add_argument("--was", help="affected: the stations.json before (git show <rev>:scripts/foildepth/stations.json)")
     a = p.parse_args()
     cfg = load_config(a.config)
@@ -513,6 +613,8 @@ def main():
         assemble(cfg, a.work, a.out, a.method, a.data)
     elif a.step == "index":
         write_index(cfg, a.out, a.pilots)
+    elif a.step == "join":
+        join_sets(cfg, a.base, a.out, a.joined)
 
 
 if __name__ == "__main__":

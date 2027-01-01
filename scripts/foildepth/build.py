@@ -348,6 +348,14 @@ def sea_mask(z, ceiling, seed_below, min_pixels):
 
 
 _stations = None
+_stations_file = "stations.json"
+
+
+def use_stations(name):
+    """The stations file the levels are read from (a config's `stations`)."""
+    global _stations, _stations_file
+    if name != _stations_file:
+        _stations, _stations_file = None, name
 
 
 def _station(station):
@@ -356,7 +364,7 @@ def _station(station):
     tide's levels in that station's datum and amplitude."""
     global _stations
     if _stations is None:
-        with open(os.path.join(HERE, "stations.json")) as fh:
+        with open(os.path.join(HERE, _stations_file)) as fh:
             _stations = json.load(fh)["stations"]
     if station:
         station = re.sub(r"_LAG\d+$", "", station)
@@ -390,6 +398,19 @@ def to_station(z, src_station, dst_station):
     return b[0] + (z - a[0]) * (b[1] - b[0]) / (a[1] - a[0])
 
 
+def stage_to_station(z, own, dst_station):
+    """A tide level given with its own station's (MSL, HAT) above its datum
+    as the same stage of the tide at `dst_station`: the same fraction of the way
+    from MSL to HAT. For a satellite run with tide stations of its own (Great
+    Britain's), which the site does not predict and stations.json does not
+    have: its datums are not the site's, so a height is only right as a stage."""
+    s = _station(dst_station)
+    if s is None:
+        raise ValueError(f"{dst_station}: not in {_stations_file}")
+    msl, hat = own
+    return s["mslMetres"] + (z - msl) * (s["hatMetres"] - s["mslMetres"]) / (hat - msl)
+
+
 def read_satellite(src, data_dir, transform, shape, station=None, regions=None):
     """Satellite intertidal heights on the grid (satellite.py's GeoTIFFs):
     the height at which each pixel covers and uncovers, metres above LAT in
@@ -406,7 +427,8 @@ def read_satellite(src, data_dir, transform, shape, station=None, regions=None):
     drawn with (Northern Ireland's: the satellite run's Killard Point heights
     in the Dundrum Bay and Ardglass cells). A file whose DATUM tag is "chart
     datum" (a UK gauge's) is first moved to its station's LAT
-    (chart_datum_above_lat). Returns (heights, flags, lowest, highest) or
+    (chart_datum_above_lat). A file with its station's STATION_MSL and
+    STATION_HAT is moved by those (stage_to_station). Returns (heights, flags, lowest, highest) or
     None. Where files overlap, the first one with a value wins."""
     files = sorted({f for pattern in src["files"] for f in glob.glob(os.path.join(data_dir, pattern))})
     if not files:
@@ -445,6 +467,14 @@ def read_satellite(src, data_dir, transform, shape, station=None, regions=None):
             if tags.get("DATUM", "LAT").lower() == "chart datum":
                 shift = chart_datum_above_lat(own)
                 dz, lo, hi = dz + shift, lo + shift, hi + shift
+            levels = ((float(tags["STATION_MSL"]), float(tags["STATION_HAT"]))
+                      if "STATION_MSL" in tags and "STATION_HAT" in tags else None)
+
+            def moved(v, dst):
+                if levels is None:
+                    return to_station(v, own, dst)
+                return stage_to_station(v, levels, dst) if dst else v
+
             take = (df > 0) & (flag == 0)
             lo_px = np.full(shape, lo, dtype=np.float32)
             hi_px = np.full(shape, hi, dtype=np.float32)
@@ -454,12 +484,12 @@ def read_satellite(src, data_dir, transform, shape, station=None, regions=None):
                     if r < 0:
                         continue
                     m = take & (idx == r)
-                    dz[m] = to_station(dz[m], own, ids[r])
-                    lo_px[m] = to_station(np.float32(lo), own, ids[r])
-                    hi_px[m] = to_station(np.float32(hi), own, ids[r])
+                    dz[m] = moved(dz[m], ids[r])
+                    lo_px[m] = moved(np.float32(lo), ids[r])
+                    hi_px[m] = moved(np.float32(hi), ids[r])
             else:
-                dz = to_station(dz, own, station)
-                lo_px[:], hi_px[:] = (float(to_station(np.float32(v), own, station)) for v in (lo, hi))
+                dz = moved(dz, station)
+                lo_px[:], hi_px[:] = (float(moved(np.float32(v), station)) for v in (lo, hi))
             flag[take] = df[take]
             low[take] = lo_px[take] + bias
             high[take] = hi_px[take] + bias
@@ -990,12 +1020,18 @@ def finish(z, wet_at_lat, bathy, above_mhw, outside, ceiling, cfg, metres_per_px
     return out, stats
 
 
+def pad_min(cfg):
+    """From what value up nothing is a height: PAD_MIN, or a config's own
+    (`padMetres`: the Bristol Channel's tide rises over 15 m)."""
+    return cfg.get("padMetres", PAD_MIN)
+
+
 def has_content(grid, cfg):
     """Anything to draw: a height from the floor up, or unsurveyed water
     (an older build's reserved value); not land's padding (pad_land)."""
     g = grid
     nosurvey = cfg.get("noSurveyMetres", 40)
-    return bool((((g > cfg["deepMetres"] + 1) & (g < PAD_MIN)) | (np.abs(g - nosurvey) < 0.5)).any())
+    return bool((((g > cfg["deepMetres"] + 1) & (g < pad_min(cfg))) | (np.abs(g - nosurvey) < 0.5)).any())
 
 
 def pad_land(level, cfg, ceiling):
@@ -1006,9 +1042,9 @@ def pad_land(level, cfg, ceiling):
     From a water pixel at h to land at 50 m it would run through every colour
     from h to the dry ceiling within the first tenth of the gap: a fringe at
     every shore. The land pixel beside it is written as 2 x ceiling - h
-    instead (at least PAD_MIN), so the interpolated height reaches the
+    instead (at least pad_min, and short of the no-survey value), so the interpolated height reaches the
     ceiling, where nothing is drawn, well into the gap, towards the mask's
-    edge. Over PAD_MIN nothing is a height, so a tap reads it as land and
+    edge. Over pad_min nothing is a height, so a tap reads it as land and
     has_content does not count it."""
     land = cfg["landMetres"]
     is_land = level >= land - 1
@@ -1021,7 +1057,7 @@ def pad_land(level, cfg, ceiling):
         return level
     out = level.copy()
     ceil = np.broadcast_to(np.asarray(ceiling, dtype=np.float32), level.shape)
-    out[ring] = np.clip(2 * ceil[ring] - hmax[ring], PAD_MIN, land - 5)
+    out[ring] = np.clip(2 * ceil[ring] - hmax[ring], pad_min(cfg), min(land - 5, cfg.get("noSurveyMetres", 40) - 2))
     return out
 
 
@@ -1258,7 +1294,7 @@ def archive_metadata(name, cfg, attribution):
             "description": "Seabed and foreshore, metres above LAT (Terrarium), from "
                            f"{cfg['floorMetres']} m up; {cfg['deepMetres']} m is deeper than that; "
                            "a height whose blue byte is 4 over a multiple of 8 is estimated, not surveyed; "
-                           f"{PAD_MIN:g} m and over is not water ({cfg['landMetres']} m, or land beside water "
+                           f"{pad_min(cfg):g} m and over is not water ({cfg['landMetres']} m, or land beside water "
                            "padded for smooth sampling).",
             "attribution": attribution}
 

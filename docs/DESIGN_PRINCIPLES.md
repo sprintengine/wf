@@ -2810,4 +2810,5 @@ previously". The page is its name, its picture, then its details.
 - **The arrow goes back to the page before,** the spot or the map, as it was
   (shared/web/BackButton.tsx). On a shared link, with nothing behind it, it goes
   to the event's spot.
+- **A shared activity has the same arrow,** in place of its Back to the map.
 - **The bar has no way back in it.** It is the same bar as on every other page.

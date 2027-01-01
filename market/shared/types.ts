@@ -170,8 +170,7 @@ export interface SellerPage {
 /** What a signed-in viewer may do about reviewing a listing's seller. */
 export interface ReviewEligibility {
   canReview: boolean;
-  reason:
-    "ok" | "own-listing" | "no-enquiry" | "profile-required" | "signed-out";
+  reason: "ok" | "own-listing" | "no-enquiry" | "signed-out";
   existing: Review | null;
 }
 

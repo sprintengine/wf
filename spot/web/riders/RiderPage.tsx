@@ -256,7 +256,6 @@ function Sessions({
     [sessions],
   );
   const open = sessions.find((session) => session.id === openId) ?? null;
-  const hours = Math.round(totals.minutes / 60);
   const published = sessions.some((session) => session.published);
   const activities = (
     <section className={s.section()} aria-labelledby="sessions">
@@ -291,16 +290,7 @@ function Sessions({
         <div className={s.who()}>
           <Heading level="page">{rider.name}</Heading>
           {card?.online && <p className={s.online()}>Online now</p>}
-          <p className={s.line()}>
-            {!sessions.length && "No activities yet"}
-            {sessions.length > 0 && (
-              <>
-                {sessions.length}{" "}
-                {sessions.length === 1 ? "activity" : "activities"}, {hours}{" "}
-                {hours === 1 ? "hour" : "hours"} on the water
-              </>
-            )}
-          </p>
+          {!sessions.length && <p className={s.line()}>No activities yet</p>}
           {card && card.points !== null && <Points points={card.points} />}
         </div>
         <div className={s.acts()}>

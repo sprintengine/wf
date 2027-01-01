@@ -2812,6 +2812,8 @@ on a spot's Social tab, their names on an event, and first in a comment's @ list
 - **Another rider's page has their activities first,** then what they are going
   to, then their trophies and totals. The owner could not find them at the foot.
   On a phone they are one row to swipe. The dashboard keeps its own order.
+  How many there are, and their hours, are not counted under the name: "you'd
+  be able to go and look at some stats", which are further down.
 - **The pink ring is for whoever is online now,** clear of their picture, on
   activities, comments, the leaderboards, the list of friends and their page,
   which says "Online now" too. The owner: "instead of putting the pink for people

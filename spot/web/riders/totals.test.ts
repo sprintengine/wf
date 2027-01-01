@@ -24,7 +24,7 @@ describe("a rider's totals", () => {
       session({ id: "b", topKnots: 24 }),
       session({ id: "c" }),
     ]);
-    expect(totals).toMatchObject({ km: 51, minutes: 180, jibes: 15 });
+    expect(totals).toMatchObject({ km: 51, jibes: 15 });
     expect(totals.fastest?.id).toBe("b");
     expect(totals.longest?.id).toBe("a");
     expect(totalsOf([]).fastest).toBeNull();

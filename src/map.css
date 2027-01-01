@@ -953,6 +953,17 @@
   }
 }
 
+/* The offer to install the site (shared/web/InstallOffer.tsx), under those buttons. */
+.map-offer {
+  position: absolute;
+  top: calc(63px + env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  left: max(16px, env(safe-area-inset-left));
+  z-index: 22;
+  max-width: 420px;
+  margin-left: auto;
+}
+
 /* The finder's zoom beside the list (src/App.tsx `panel-tools`). */
 .zbox {
   display: flex;

@@ -43,7 +43,7 @@ import {
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
-import { Bell } from "../../spot/web/notifications/Bell";
+import { Bell } from "../../ui/Bell";
 import { AccountFace, AccountLink, useSignIn } from "../../ui/AccountFace";
 import { useFadeOut } from "../../ui/Backdrop";
 import { Button } from "../../ui/Button";

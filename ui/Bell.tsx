@@ -9,15 +9,15 @@ import {
   NOTIFICATIONS_HREF,
   hasNotifications,
   isNotificationsPath,
-} from "../../../force5/src/siteNav";
-import { useFace } from "../../../shared/web/face";
-import { FEATURES } from "../../../shared/web/features";
-import { useUnread } from "../../../shared/web/unread";
-import { Button } from "../../../ui/Button";
-import { Count } from "../../../ui/Count";
-import { NO_RING, tv } from "../../../ui/tv";
+} from "../force5/src/siteNav";
+import { useFace } from "../shared/web/face";
+import { FEATURES } from "../shared/web/features";
+import { useUnread } from "../shared/web/unread";
+import { Button } from "./Button";
+import { Count } from "./Count";
+import { NO_RING, tv } from "./tv";
 
-const Latest = lazy(() => import("./Latest"));
+const Latest = lazy(() => import("../spot/web/notifications/Latest"));
 
 const styles = tv({
   slots: {

@@ -30,6 +30,7 @@ const styles = tv({
   slots: {
     base: "grid content-start gap-7",
     part: "grid content-start gap-3",
+    blocked: "m-0 text-prose text-ink-2",
   },
 });
 
@@ -128,21 +129,26 @@ export function NotificationSettings({ reader }: { reader: Reader }) {
       {push && push !== "none" && (
         <section className={s.part()}>
           <Heading as="h3">When the site is closed</Heading>
-          <Rows as="div">
-            <SwitchRow
-              title={way ? "Notify this phone" : "Notify this computer"}
-              detail={
-                push === "blocked"
-                  ? "Notifications from this site are blocked. Allow them in your browser’s settings."
-                  : push === "install"
+          {push === "blocked" ? (
+            <p className={s.blocked()}>
+              Your browser blocks notifications from this site. Allow them in
+              its settings.
+            </p>
+          ) : (
+            <Rows as="div">
+              <SwitchRow
+                title={way ? "Notify this phone" : "Notify this computer"}
+                detail={
+                  push === "install"
                     ? "On an iPhone, install the site first"
                     : undefined
-              }
-              checked={push === "on"}
-              disabled={busy || push === "blocked"}
-              onChange={(on) => void changePush(on)}
-            />
-          </Rows>
+                }
+                checked={push === "on"}
+                disabled={busy}
+                onChange={(on) => void changePush(on)}
+              />
+            </Rows>
+          )}
         </section>
       )}
       {dialog}

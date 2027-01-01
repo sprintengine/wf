@@ -13,10 +13,14 @@
  *   is written, and what deleting it does (site/api/forget.ts).
  * - What the browser keeps, in localStorage: the theme (shared/web/theme.ts),
  *   the settings and the rider (force5/src/prefs.ts), starred and recent spots
- *   (shared/web/favourites.ts), the place "Use my location" found
+ *   (shared/web/favourites.ts), what a phone that gets notifications was set
+ *   up with (shared/web/push.ts), the place "Use my location" found
  *   (src/finder/location.ts), the map's last view and layers (src/lastView.ts,
  *   src/App.tsx) and what an @ in a comment offers
- *   (shared/web/mentionList.ts). None of it is sent.
+ *   (shared/web/mentionList.ts). Signed in, the star ratings and the starred
+ *   spots are sent to the account (shared/web/useRiderSync.tsx); nothing else.
+ * - Notifications (notifications/): what is kept, for KEPT_DAYS, and the
+ *   address a browser gives for being told with the site closed.
  * - Requests: the site and its forecast files on Cloudflare, the map's tiles
  *   and lettering from OpenFreeMap (force5/src/chartStyle.ts). Fonts and
  *   logos are the site's own.
@@ -30,7 +34,8 @@
  * Who hosts the accounts is in brackets marked OWNER, to fill in before a
  * section with accounts is switched on. No build without one shows them.
  */
-import { AI_HREF } from "../../force5/src/siteNav";
+import { KEPT_DAYS } from "../../notifications/shared/types";
+import { AI_HREF, hasNotifications } from "../../force5/src/siteNav";
 import { FEATURES } from "../../shared/web/features";
 import { Heading, Link } from "../../ui";
 import { Contact } from "./Contact";
@@ -63,7 +68,7 @@ export function PrivacyPage() {
       >
         Privacy
       </Heading>
-      <Updated>31 December 2026</Updated>
+      <Updated>1 January 2027</Updated>
 
       <Section title="In short">
         <List>
@@ -124,8 +129,9 @@ export function PrivacyPage() {
           To remember your choices from one visit to the next, the site saves
           them in your browser's own storage on your phone or computer. This is
           not a cookie, and nothing in it is sent to us or to anyone else
-          {ACCOUNTS && ", except your own star ratings if you are signed in"}.
-          It holds:
+          {ACCOUNTS &&
+            ", except your own star ratings and the spots you starred, if you are signed in"}
+          . It holds:
         </P>
         <List>
           <li>whether you chose the light or the dark look;</li>
@@ -483,6 +489,28 @@ function Accounts() {
         </Section>
       )}
 
+      {hasNotifications(FEATURES) && (
+        <Section title="Notifications">
+          <P>
+            If you are signed in, we keep the spots you starred on your account,
+            so they are the same on your phone and your computer, and so we can
+            tell you about events and comments there. Nobody else sees them.
+          </P>
+          <P>
+            We keep your notifications, and whether you have read them, for{" "}
+            {KEPT_DAYS} days.
+          </P>
+          <P>
+            If you turn notifications on for a phone or a computer, its browser
+            gives us an address to send them to. They go through the service of
+            whoever makes that browser, such as Google, Apple, Mozilla or
+            Microsoft, encrypted so that only your device can read them. We
+            delete the address when you turn them off, when you sign out there,
+            or when your browser tells us it no longer works.
+          </P>
+        </Section>
+      )}
+
       {FEATURES.sessions && (
         <Section title="Friends">
           <P>
@@ -494,15 +522,15 @@ function Accounts() {
           </P>
           <P>
             While you have the site open and are signed in, other members who
-            are signed in see that you are online, unless you turn that off on
-            your Friends page. For this we keep the time you were last here, for
-            a few minutes.
+            are signed in see that you are online, unless you turn that off in
+            your Settings. For this we keep the time you were last here, for a
+            few minutes.
           </P>
           <P>
             Somebody who types your whole email address can find your nickname,
-            unless you turn that off on your Friends page. We check the address
-            with Clerk and do not keep it. Your link shows your nickname to
-            whoever opens it.
+            unless you turn that off in your Settings. We check the address with
+            Clerk and do not keep it. Your link shows your nickname to whoever
+            opens it.
           </P>
           <P>
             Who you have added is kept until you remove them or delete your
@@ -573,8 +601,9 @@ function Accounts() {
           Choose "Delete account" on your profile. This deletes your sign-in
           with Clerk, your profile, your contact address, your star ratings,
           your photos, your ads, your lost and found reports and answers, your
-          events and activities, and what you saved and followed. It happens at
-          once and cannot be undone.
+          events and activities, your notifications and the phones they went to,
+          and what you saved, starred and followed. It happens at once and
+          cannot be undone.
         </P>
         <P>
           What you wrote in threads, comments and reviews stays, so that other

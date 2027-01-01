@@ -41,10 +41,6 @@
 /lost-and-found/* /  200
 /dashboard      /  200
 /dashboard/*    /  200
-/notifications  /  200
-/notifications/* /  200
-/settings       /  200
-/settings/*     /  200
 /friends        /  200
 /friends/*      /  200
 /leaderboards   /  200
@@ -79,3 +75,7 @@
 /account/*      /  200
 /points         /  200
 /points/*       /  200
+/notifications  /  200
+/notifications/* /  200
+/settings       /  200
+/settings/*     /  200

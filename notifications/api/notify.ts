@@ -10,7 +10,7 @@ import { afterQuietHours } from "../../alerts/shared/time.js";
 import type { Mentions } from "../../comments/api/mentions.js";
 import type { CommentRow, CommentsRepo } from "../../comments/api/repo.js";
 import type { FindSubject } from "../../comments/api/router.js";
-import { marksIn } from "../../comments/shared/marks.js";
+import { markOf, marksIn } from "../../comments/shared/marks.js";
 import type { CommentKind } from "../../comments/shared/types.js";
 import type { EventRow, EventsRepo } from "../../events/api/repo.js";
 import { eventDay } from "../../events/shared/words.js";
@@ -121,8 +121,13 @@ export function createNotifier({
       comments: "commented",
       event: "",
     }[row.kind];
+    // The reader knows their own name: a reply starts with what it says.
+    const own = markOf({ kind: "riders", id: row.userId });
+    const words = latest.body.trim();
     const { body } = await comments.mentions.read(
-      latest.body,
+      words.startsWith(own) && words.length > own.length
+        ? words.slice(own.length)
+        : words,
       comments.mentions.resolver(reader),
     );
     return {

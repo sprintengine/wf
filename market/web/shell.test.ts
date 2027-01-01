@@ -954,7 +954,7 @@ describe("sell/me S2: the photo uploader", () => {
 describe("sell/me S4: the whole-page sign-in gate", () => {
   it("is one Empty, drawn by the kit", async () => {
     const out = await mePageAs(null);
-    expect(out).toContain("Sign in to see your account");
+    expect(out).toContain("Sign in to see your ads");
     // The kit's Empty has the sea at dusk over its title.
     expect(out).toMatch(/<div class="[^"]*bg-scene-sky[^"]*" aria-hidden/);
     expect(out).not.toMatch(OLD_CLASS);

@@ -198,164 +198,179 @@ export default function BrowsePage() {
   ).length;
 
   const total = result.data?.total;
+  // Before the first ad there is nothing to search, sort or narrow.
+  const bare = total === 0 && !active;
 
   return (
     <>
       <section className={styles.hero()} aria-labelledby="browse-title">
         <Heading level="page" id="browse-title" aside={<SellOnPhone />}>
-          Market
+          Marketplace
         </Heading>
-        <form
-          className={styles.search()}
-          role="search"
-          onSubmit={(e) => {
-            e.preventDefault();
-            update({ q: text || undefined });
-          }}
-        >
-          <SearchField
-            size="lg"
-            enterKeyHint="search"
-            aria-label="Search listings"
-            placeholder="Brand, model or size…"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
+        {!bare && (
+          <form
+            className={styles.search()}
+            role="search"
+            onSubmit={(e) => {
+              e.preventDefault();
+              update({ q: text || undefined });
+            }}
           >
-            {text && (
-              <Button
-                variant="quiet"
-                size="sm"
-                icon
-                aria-label="Clear search"
-                onClick={() => setText("")}
-              >
-                <X size={16} aria-hidden="true" />
-              </Button>
-            )}
-          </SearchField>
-        </form>
+            <SearchField
+              size="lg"
+              enterKeyHint="search"
+              aria-label="Search listings"
+              placeholder="Brand, model or size…"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+            >
+              {text && (
+                <Button
+                  variant="quiet"
+                  size="sm"
+                  icon
+                  aria-label="Clear search"
+                  onClick={() => setText("")}
+                >
+                  <X size={16} aria-hidden="true" />
+                </Button>
+              )}
+            </SearchField>
+          </form>
+        )}
       </section>
 
-      <div className={styles.rail()} role="group" aria-label="Category">
-        <Chip
-          pressed={!query.category}
-          onClick={() => update({ category: undefined })}
-        >
-          All gear
-        </Chip>
-        {CATEGORIES.map((c) => (
-          <Chip
-            key={c.id}
-            pressed={query.category === c.id}
-            title={c.hint}
-            onClick={() =>
-              update({ category: query.category === c.id ? undefined : c.id })
-            }
-          >
-            {c.label}
-          </Chip>
-        ))}
-      </div>
-
-      <div className={styles.filters()}>
-        <Button
-          variant="outline"
-          className={styles.toggle()}
-          aria-expanded={filtersOpen}
-          aria-controls="browse-filters"
-          onClick={() => setFiltersOpen((o) => !o)}
-        >
-          <SlidersHorizontal size={16} strokeWidth={1.5} aria-hidden="true" />
-          Filters{folded ? ` (${folded})` : ""}
-        </Button>
-        <div
-          className={styles.panel()}
-          id="browse-filters"
-          role="group"
-          aria-label="Filters"
-        >
-          <Select
-            className={styles.select()}
-            aria-label="County"
-            active={Boolean(query.county)}
-            value={query.county ?? ""}
-            onChange={(e) =>
-              update({
-                county: (e.target.value || undefined) as ListingQuery["county"],
-              })
-            }
-          >
-            <option value="">All counties</option>
-            {COUNTIES.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </Select>
-          <Select
-            className={styles.select()}
-            aria-label="Condition"
-            active={Boolean(query.condition)}
-            value={query.condition ?? ""}
-            onChange={(e) =>
-              update({
-                condition: (e.target.value ||
-                  undefined) as ListingQuery["condition"],
-              })
-            }
-          >
-            <option value="">Any condition</option>
-            {CONDITIONS.map((c) => (
-              <option key={c.id} value={c.id}>
+      {!bare && (
+        <>
+          <div className={styles.rail()} role="group" aria-label="Category">
+            <Chip
+              pressed={!query.category}
+              onClick={() => update({ category: undefined })}
+            >
+              All gear
+            </Chip>
+            {CATEGORIES.map((c) => (
+              <Chip
+                key={c.id}
+                pressed={query.category === c.id}
+                title={c.hint}
+                onClick={() =>
+                  update({
+                    category: query.category === c.id ? undefined : c.id,
+                  })
+                }
+              >
                 {c.label}
-              </option>
+              </Chip>
             ))}
-          </Select>
-          <div className={styles.price()} role="group" aria-label="Price">
-            <TextInput
-              className={styles.priceField()}
-              aria-label="Minimum price in euro"
-              prefix="€"
-              inputMode="numeric"
-              placeholder="Min"
-              active={query.minPriceCents != null}
-              value={minText}
-              onChange={(e) => setMinText(e.target.value)}
-              onBlur={applyPrice}
-              onKeyDown={(e) => e.key === "Enter" && applyPrice()}
-            />
-            <span aria-hidden="true">–</span>
-            <TextInput
-              className={styles.priceField()}
-              aria-label="Maximum price in euro"
-              prefix="€"
-              inputMode="numeric"
-              placeholder="Max"
-              active={query.maxPriceCents != null}
-              value={maxText}
-              onChange={(e) => setMaxText(e.target.value)}
-              onBlur={applyPrice}
-              onKeyDown={(e) => e.key === "Enter" && applyPrice()}
-            />
           </div>
-        </div>
-        <div className={styles.sort()}>
-          <Select
-            className={styles.sortField()}
-            aria-label="Sort by"
-            value={query.sort}
-            onChange={(e) =>
-              update({ sort: e.target.value as ListingQuery["sort"] })
-            }
-          >
-            <option value="newest">Newest first</option>
-            <option value="price-asc">Price: low to high</option>
-            <option value="price-desc">Price: high to low</option>
-          </Select>
-        </div>
-      </div>
 
-      {!result.error && (
+          <div className={styles.filters()}>
+            <Button
+              variant="outline"
+              className={styles.toggle()}
+              aria-expanded={filtersOpen}
+              aria-controls="browse-filters"
+              onClick={() => setFiltersOpen((o) => !o)}
+            >
+              <SlidersHorizontal
+                size={16}
+                strokeWidth={1.5}
+                aria-hidden="true"
+              />
+              Filters{folded ? ` (${folded})` : ""}
+            </Button>
+            <div
+              className={styles.panel()}
+              id="browse-filters"
+              role="group"
+              aria-label="Filters"
+            >
+              <Select
+                className={styles.select()}
+                aria-label="County"
+                active={Boolean(query.county)}
+                value={query.county ?? ""}
+                onChange={(e) =>
+                  update({
+                    county: (e.target.value ||
+                      undefined) as ListingQuery["county"],
+                  })
+                }
+              >
+                <option value="">All counties</option>
+                {COUNTIES.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </Select>
+              <Select
+                className={styles.select()}
+                aria-label="Condition"
+                active={Boolean(query.condition)}
+                value={query.condition ?? ""}
+                onChange={(e) =>
+                  update({
+                    condition: (e.target.value ||
+                      undefined) as ListingQuery["condition"],
+                  })
+                }
+              >
+                <option value="">Any condition</option>
+                {CONDITIONS.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.label}
+                  </option>
+                ))}
+              </Select>
+              <div className={styles.price()} role="group" aria-label="Price">
+                <TextInput
+                  className={styles.priceField()}
+                  aria-label="Minimum price in euro"
+                  prefix="€"
+                  inputMode="numeric"
+                  placeholder="Min"
+                  active={query.minPriceCents != null}
+                  value={minText}
+                  onChange={(e) => setMinText(e.target.value)}
+                  onBlur={applyPrice}
+                  onKeyDown={(e) => e.key === "Enter" && applyPrice()}
+                />
+                <span aria-hidden="true">–</span>
+                <TextInput
+                  className={styles.priceField()}
+                  aria-label="Maximum price in euro"
+                  prefix="€"
+                  inputMode="numeric"
+                  placeholder="Max"
+                  active={query.maxPriceCents != null}
+                  value={maxText}
+                  onChange={(e) => setMaxText(e.target.value)}
+                  onBlur={applyPrice}
+                  onKeyDown={(e) => e.key === "Enter" && applyPrice()}
+                />
+              </div>
+            </div>
+            <div className={styles.sort()}>
+              <Select
+                className={styles.sortField()}
+                aria-label="Sort by"
+                value={query.sort}
+                onChange={(e) =>
+                  update({ sort: e.target.value as ListingQuery["sort"] })
+                }
+              >
+                <option value="newest">Newest first</option>
+                <option value="price-asc">Price: low to high</option>
+                <option value="price-desc">Price: high to low</option>
+              </Select>
+            </div>
+          </div>
+        </>
+      )}
+
+      {!result.error && !bare && (
         <div className={styles.head()}>
           <h2 className={styles.count()} aria-live="polite">
             {total == null

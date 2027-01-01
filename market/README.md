@@ -38,7 +38,7 @@ market/
   each listing. A member can ask 30 sellers a day.
 - **Reports**: any member can report a listing, five a day. Each new one is
   emailed to `CONTACT_EMAIL` where the API sends email. The site's team
-  settles them under **Your account → Reports**: take the listing down with a
+  settles them under **Your ads → Reports**: take the listing down with a
   reason its seller reads, leave it up, or suspend the seller. A listing taken
   down cannot be edited or relisted, and a suspended seller's listings are
   hidden until the suspension ends. Staff are the accounts `SITE_STAFF` names
@@ -48,7 +48,7 @@ market/
   cannot review themselves.
 - **Seller pages** (`/market/seller/:id`): rating, review count and histogram,
   items sold, live listings, sold history, all reviews.
-- **My account**: live and sold listings with enquiry counts, mark as sold /
+- **Your ads**: live and sold listings with enquiry counts, mark as sold /
   relist / remove, saved listings, reviews given, profile editing.
 
 ## Run it locally

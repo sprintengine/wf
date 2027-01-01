@@ -350,7 +350,7 @@ test("the menu carries the reader between the map and the marketplace", async ({
 
   await page.waitForURL("**/market");
   await expect(
-    page.getByRole("heading", { level: 1, name: "Market" }),
+    page.getByRole("heading", { level: 1, name: "Marketplace" }),
   ).toBeVisible();
   // The site's one top bar, the wordmark going home.
   await expect(

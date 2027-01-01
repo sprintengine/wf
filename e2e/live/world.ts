@@ -196,7 +196,7 @@ export class World {
           this.outside.answer(
             url,
             request.method,
-            new Uint8Array(await request.arrayBuffer()),
+            Buffer.from(await request.arrayBuffer()),
             request.headers,
           ),
         );

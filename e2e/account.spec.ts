@@ -64,10 +64,12 @@ const ACCOUNT_ROWS = [
 ];
 
 /** The names in a page's list, without what a phone says a setting stands at. */
-const rows = (page: Page, title: "Your account" | "Help") =>
-  partList(page, title)
+const rows = async (page: Page, title: "Your account" | "Help") => {
+  await expect(partList(page, title)).toBeVisible();
+  return partList(page, title)
     .locator("a[data-row] > span:nth-child(2)")
     .allTextContents();
+};
 
 test("the account is its list, with a part beside it", async ({ page }) => {
   await page.goto("/account");
@@ -80,7 +82,10 @@ test("the account is its list, with a part beside it", async ({ page }) => {
   await expect(
     openPart(page).getByRole("heading", { level: 1, name: "Units" }),
   ).toBeVisible();
-  await expect(list.locator('[aria-current="page"]')).toHaveText("Units");
+  await expect(list.locator('[aria-current="page"]')).toHaveAttribute(
+    "data-row",
+    "units",
+  );
   await expect(openPart(page).locator("[data-back]")).toBeHidden();
 });
 

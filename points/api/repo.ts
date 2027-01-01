@@ -7,6 +7,7 @@ import type { Db } from "../../market/api/src/db.js";
 import type { FilmedHour } from "../../videos/api/forecast.js";
 import {
   COMMENTS_A_DAY,
+  videoPoints,
   WORTH,
   type Contributions,
   type RatingInput,
@@ -69,8 +70,8 @@ export function sqlitePointsRepo(
         comments +
         counted.activities * WORTH.activity +
         counted.ratings * WORTH.rating +
-        videos.reduce(
-          (sum, { verdict }) => sum + (verdict ? WORTH.video[verdict] : 0),
+        videoPoints(videos.map(({ verdict }) => verdict)).reduce(
+          (sum, earned) => sum + earned,
           0,
         ),
       comments,

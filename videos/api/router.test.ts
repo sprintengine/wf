@@ -214,7 +214,9 @@ describe("sending a video", () => {
       });
     const opened = await t.app.request(award);
     expect(opened.status).toBe(200);
-    expect(await opened.text()).toContain("Webcam video, 100 points");
+    expect(await opened.text()).toContain(
+      "Webcam video, 100 points if it’s their first, or 10",
+    );
     const verdict = async () =>
       ((await (await t.app.request(details)).json()) as { verdict: unknown })
         .verdict;

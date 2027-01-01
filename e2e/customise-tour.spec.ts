@@ -12,7 +12,7 @@ import {
 } from "./fixtures";
 
 /**
- * Settings (src/Settings.tsx) and the tour (src/Tour.tsx): Settings saves
+ * Settings (src/SettingsPage.tsx) and the tour (src/Tour.tsx): Settings saves
  * to the preferences the stars are rated on, so the lights and the chosen
  * spot's card re-rate as it closes; the tour plays when the menu asks for it.
  */

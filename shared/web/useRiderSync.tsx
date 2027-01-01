@@ -1,8 +1,8 @@
 /**
  * Keeps a signed-in rider's own star rating in step with their account
- * (./riderSync.ts): once when the page knows who is signed in, which is also
- * the moment they sign in, and again whenever this device changes the
- * rating. Reads their name and picture for the top of the page too
+ * (./riderSync.ts), and their favourite spots (./favouritesSync.ts): once when
+ * the page knows who is signed in, which is also the moment they sign in, and
+ * again whenever this device changes them. Reads their name and picture for the top of the page too
  * (./face.ts). Draws nothing. Every section with a sign-in mounts it inside its
  * auth provider; the map and the spot pages mount it through AccountRider,
  * only on a device that has signed in before.
@@ -11,7 +11,11 @@ import { useEffect, useMemo, useRef } from "react";
 import { useSiteAuth } from "./auth";
 import type { User } from "../../site/shared/types";
 import { forgetFace, keepFace } from "./face";
+import { favourites } from "./favourites";
+import { syncFavourites } from "./favouritesSync";
 import { request } from "./http";
+import { notificationsApi } from "./notificationsApi";
+import { dropPush, keepPush } from "./push";
 import {
   PREFS_EVENT,
   riderApi,
@@ -20,16 +24,44 @@ import {
   type PrefsChange,
 } from "./riderSync";
 
+/** One round at a time; a change made during one is sent by the next. */
+function inTurn(round: () => Promise<unknown>): () => void {
+  let running = false;
+  let again = false;
+  return async () => {
+    if (running) {
+      again = true;
+      return;
+    }
+    running = true;
+    try {
+      do {
+        again = false;
+        await round();
+      } while (again);
+    } catch {
+      // Offline, or the account's API is down: the device's copy stands,
+      // and the next change or visit tries again.
+    } finally {
+      running = false;
+    }
+  };
+}
+
 export function RiderSync() {
   const { loaded, signedIn, userId, getToken } = useSiteAuth();
   const token = useRef(getToken);
   token.current = getToken;
   const api = useMemo(() => riderApi(() => token.current()), []);
+  const told = useMemo(() => notificationsApi(() => token.current()), []);
 
   useEffect(() => {
     if (!loaded) return;
     setSignedInHint(signedIn);
-    if (!signedIn || !userId) return forgetFace();
+    if (!signedIn || !userId) {
+      void dropPush();
+      return forgetFace();
+    }
     let here = true;
     request<User>(
       {
@@ -44,37 +76,28 @@ export function RiderSync() {
       // Offline: the face the device kept stands.
       () => {},
     );
-    let running = false;
-    let again = false;
-    // One round at a time; a change made during one is sent by the next.
-    const sync = async () => {
-      if (running) {
-        again = true;
-        return;
-      }
-      running = true;
-      try {
-        do {
-          again = false;
-          await syncRider(api, userId);
-        } while (again);
-      } catch {
-        // Offline, or the account's API is down: the device's copy stands,
-        // and the next change or visit tries again.
-      } finally {
-        running = false;
-      }
-    };
-    void sync();
+    const sync = inTurn(() => syncRider(api, userId));
+    const syncSpots = inTurn(() => syncFavourites(told, userId));
+    sync();
+    syncSpots();
+    void keepPush(told, userId);
+    const stars = favourites();
+    let starred = stars.get().starred;
+    const unfollow = stars.subscribe((state) => {
+      if (state.starred === starred) return;
+      starred = state.starred;
+      syncSpots();
+    });
     const onChange = (event: Event) => {
-      if ((event as CustomEvent<PrefsChange>).detail === "device") void sync();
+      if ((event as CustomEvent<PrefsChange>).detail === "device") sync();
     };
     window.addEventListener(PREFS_EVENT, onChange);
     return () => {
       here = false;
+      unfollow();
       window.removeEventListener(PREFS_EVENT, onChange);
     };
-  }, [loaded, signedIn, userId, api]);
+  }, [loaded, signedIn, userId, api, told]);
 
   return null;
 }

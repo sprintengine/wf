@@ -907,6 +907,7 @@
 /* Each shows the map through, as what floats at its foot does (.map-float). */
 .chart-tools .ct-end > button,
 .chart-tools .f5-site-menu > button,
+.chart-tools [data-bell],
 .chart-tools [data-spot-search-open] {
   border-color: transparent;
   background: var(--map-float);
@@ -929,6 +930,7 @@
   :is(
     .chart-tools .ct-end > button,
     .chart-tools .f5-site-menu > button,
+    .chart-tools [data-bell],
     .chart-tools [data-spot-search-open],
     .md-side .map-float
   ),

@@ -22,7 +22,7 @@
  * bar's height, the site's navigation in groups that space alone keeps apart, with one line
  * icon a row and no rules between them, the page you are on on a soft pill,
  * and at the foot small links to the privacy policy, the terms and support. Light, Dark or Auto is
- * the first part of Settings (src/Settings.tsx). A finger can push it back
+ * the first part of Settings (src/SettingsPage.tsx). A finger can push it back
  * off to the right.
  *
  * Beside its button, on every page but the chart, is the face of whoever is signed in
@@ -43,6 +43,7 @@ import {
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
+import { Bell } from "../../spot/web/notifications/Bell";
 import { AccountFace, AccountLink, useSignIn } from "../../ui/AccountFace";
 import { useFadeOut } from "../../ui/Backdrop";
 import { Button } from "../../ui/Button";
@@ -241,8 +242,8 @@ export function SiteNav({
   current: SitePageId | null;
   /**
    * The map's own way to a row, in place of the page load, where the page
-   * has one: the chart and the spot finder are one bundle, and Settings,
-   * About and the tour are dialogs of theirs. A press for a new tab is still
+   * has one: the chart and the spot finder are one bundle, and
+   * About and the tour are theirs. A press for a new tab is still
    * the browser's.
    */
   go?: Partial<Record<SiteNavId, () => void>>;
@@ -490,6 +491,8 @@ export function SiteMenu({
 
   return (
     <div className={styles.root()}>
+      {/* The community has a bell of its own. */}
+      {accountBeside && current !== "community" && <Bell />}
       <AccountFace {...account} beside={accountBeside} />
       <Button
         ref={trigger}

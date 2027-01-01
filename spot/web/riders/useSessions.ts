@@ -4,11 +4,16 @@ import { useAccount } from "../../../shared/web/account";
 import { signedInHint } from "../../../shared/web/riderSync";
 import { sessionsApi, type SessionsApi } from "../../../shared/web/sessionsApi";
 import { friendsApi, type FriendsApi } from "../../../shared/web/friendsApi";
+import {
+  notificationsApi,
+  type NotificationsApi,
+} from "../../../shared/web/notificationsApi";
 import { said } from "../../../shared/web/http";
 
 export interface Reader {
   api: SessionsApi;
   friends: FriendsApi;
+  notifications: NotificationsApi;
   /** Null until it is known whether anybody is signed in. */
   signedIn: boolean | null;
   userId: string | null;
@@ -29,7 +34,11 @@ export function useReader(): Reader {
   session.current = auth;
   const apis = useMemo(() => {
     const getToken = async () => (await session.current?.getToken()) ?? null;
-    return { api: sessionsApi(getToken), friends: friendsApi(getToken) };
+    return {
+      api: sessionsApi(getToken),
+      friends: friendsApi(getToken),
+      notifications: notificationsApi(getToken),
+    };
   }, []);
   // The press waits for the sign-in to load, and then opens it.
   useEffect(() => {

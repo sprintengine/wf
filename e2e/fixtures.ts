@@ -252,7 +252,7 @@ export async function steadyFrames(page: Page) {
     .toBeLessThan(50);
 }
 
-/** Settings (src/Settings.tsx), while it is open. */
+/** Settings (src/SettingsPage.tsx), while it is open. */
 export const settingsDialog = (page: Page) =>
   page.getByRole("dialog", { name: "Settings" });
 

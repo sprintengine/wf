@@ -29,7 +29,6 @@ import {
   Rows,
   SearchField,
   Skeleton,
-  SwitchRow,
 } from "../../../ui";
 import { tv } from "../../../ui/tv";
 import { useLoaded, type Reader } from "./useSessions";
@@ -197,23 +196,6 @@ export function FriendsPage({
                 detail="They open it and add you"
                 chevron
               />
-              <li>
-                <SwitchRow
-                  title="Riders with your email can find you"
-                  checked={mine.byEmail}
-                  onChange={(byEmail) =>
-                    void run(async () => {
-                      set({ ...mine, byEmail });
-                      try {
-                        await api.findByEmail(byEmail);
-                      } catch (reason) {
-                        set(mine);
-                        throw reason;
-                      }
-                    })
-                  }
-                />
-              </li>
             </Rows>
           </div>
         </div>

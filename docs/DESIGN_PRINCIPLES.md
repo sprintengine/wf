@@ -558,7 +558,7 @@ for one.
 settings page and then settings brings up a modal with all the configuration
 that you can do... one modal, so people don't have to keep clicking through
 this thing. And we don't need to have the favourites in there." The menu's
-Customise is Settings now, and it opens one dialog (src/Settings.tsx) in four
+Customise is Settings now, and it opens one dialog (src/SettingsPage.tsx) in four
 parts, each a heading and one plain line of help: About you (weight and
 units), Wind strength (the four handles and the stars under them), Wind
 direction (the web and its list) and Riding upwind (the three answers, the

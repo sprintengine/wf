@@ -24,6 +24,7 @@ import {
 import { fail } from "./errors.js";
 import type { Features } from "./env.js";
 import { ID_PATTERN, newId } from "./ids.js";
+import { reportLetter, type TeamMail } from "./letter.js";
 import { createMarketLimiter, type MarketLimiter } from "./limits.js";
 import type { ModLogEntry, PhotoRow, Repo } from "./repo.js";
 import {
@@ -104,6 +105,7 @@ import {
   type Listing,
   type MePayload,
   type PhotoInput,
+  type ReportReason,
   type ReviewEligibility,
   type SellerContact,
 } from "../../shared/types.js";
@@ -170,6 +172,8 @@ export interface AppDeps {
   points?: Omit<PointsDeps, "people">;
   /** Videos of a spot, sent to the site's team. Left out, /api/videos is not mounted. */
   videos?: Omit<VideosDeps, "people">;
+  /** Who is told when a listing is reported. Left out, the Reports tab alone says. */
+  reportMail?: TeamMail;
   /** The site's own emails. Left out, /api/hooks/clerk is not mounted. */
   clerkMail?: ClerkMailDeps;
 }
@@ -652,16 +656,35 @@ export function createApp(deps: AppDeps) {
         );
       // The report's row names its reporter, so they need a row by now.
       await ensureUser(people, userId);
-      await repo.addReport({
+      const report = {
         id: newId(),
         listingId: listing.id,
         reporterId: userId,
         reason: input.reason,
         note: input.note ?? null,
-      });
+      };
+      // A member putting their open report another way is not news.
+      if (await repo.addReport(report)) await tellTeam(listing, report);
       return c.json({ ok: true }, 201);
     },
   );
+
+  /** The report is kept already, so a letter lost is only said. */
+  async function tellTeam(
+    listing: Listing,
+    report: { reason: ReportReason; note: string | null },
+  ) {
+    const mail = deps.reportMail;
+    if (!mail) return;
+    try {
+      await mail.send(
+        mail.to,
+        reportLetter(mail.siteUrl, { listing, ...report }),
+      );
+    } catch (err) {
+      console.error(`market: the email about ${listing.id} did not go`, err);
+    }
+  }
 
   /** After requireAuth. A member is refused before anything is read or written. */
   const staffOnly = async (c: Context<Env>, next: Next) => {

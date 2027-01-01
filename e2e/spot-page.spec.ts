@@ -1044,6 +1044,18 @@ test.describe("on the graph", () => {
     await expect(table.locator("[data-face-cell]").first()).toHaveText(
       /^(\d+(–\d+)?|<1|–)$/,
     );
+    // Every column is in view as soon as the page shows them all.
+    for (const width of [720, 820, 900]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect
+        .poll(() =>
+          table.evaluate((el) => {
+            const page = el.closest("main")!.getBoundingClientRect();
+            return el.getBoundingClientRect().right - page.right;
+          }),
+        )
+        .toBeLessThanOrEqual(1);
+    }
   });
 
   test("?at= opens the week at that hour, as the pointer would", async ({

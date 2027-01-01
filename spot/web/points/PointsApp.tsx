@@ -6,13 +6,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { CHART_HREF, POINTS_HREF } from "../../../force5/src/siteNav";
 import {
   COMMENTS_A_DAY,
+  isWebcam,
   LEVELS,
   levelOf,
   LOOKOUT_VIDEOS,
   REGULAR_DAYS,
+  videoPoints,
   WORTH,
   type Contributions,
-  type VideoVerdict,
 } from "../../../points/shared/types";
 import { SiteAuthProvider, useSiteAuth } from "../../../shared/web/auth";
 import { useFace } from "../../../shared/web/face";
@@ -180,8 +181,6 @@ function Mine() {
   );
 }
 
-const isWebcam = (verdict: VideoVerdict | null) =>
-  verdict === "webcam" || verdict === "webcam-grey";
 const more = (n: number, what: string) => `${what}${n === 1 ? "" : "s"}`;
 
 function Badges({ mine }: { mine: Contributions }) {
@@ -240,14 +239,15 @@ function Badges({ mine }: { mine: Contributions }) {
 
 function Listed({ mine }: { mine: Contributions }) {
   const s = styles();
+  const earned = videoPoints(mine.videos.map(({ verdict }) => verdict));
   const rows: [string, string][] = [
-    ...mine.videos.flatMap(({ spot, verdict }): [string, string][] =>
+    ...mine.videos.flatMap(({ spot, verdict }, i): [string, string][] =>
       verdict === "none"
         ? []
         : [
             [
               `${verdict === "conditions" ? "Video of the conditions" : "Webcam"}, ${spot}`,
-              verdict === null ? "Being checked" : String(WORTH.video[verdict]),
+              verdict === null ? "Being checked" : String(earned[i]),
             ],
           ],
     ),
@@ -308,12 +308,17 @@ const WAYS: readonly [string, number, string][] = [
     WORTH.video.conditions,
     "With when and where you filmed it",
   ],
+  ["Another webcam", WORTH.anotherWebcam, "Each one after your first"],
   [
     "Webcam on a grey day",
     WORTH.video["webcam-grey"],
-    "Same view, under cloud",
+    "Your first, under cloud",
   ],
-  ["Add a webcam", WORTH.video.webcam, "Level and wide, by day, nobody in it"],
+  [
+    "Add a webcam",
+    WORTH.video.webcam,
+    "Your first, level and wide, by day, nobody in it",
+  ],
 ];
 
 function HowPointsWork() {

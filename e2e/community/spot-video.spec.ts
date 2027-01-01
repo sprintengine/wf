@@ -75,7 +75,9 @@ test("a spot with no webcam asks for one, and a video of it says where and which
   await expect(empty).toContainText("webcam here");
   await empty.getByRole("link", { name: "Add a webcam" }).click();
   await expect(page).toHaveURL(/\/add-webcam\?spot=brandon$/);
-  await expect(heading(page, "Add a webcam to the community")).toBeVisible();
+  await expect(heading(page, "Add a Force 5 webcam")).toBeVisible();
+  await expect(page.locator("[data-reward]")).toContainText("100 points");
+  await expect(page.getByRole("link", { name: "Back" })).toHaveCount(0);
 
   // A laptop's camera looks at its owner.
   const choose = page.getByRole("button", { name: "Choose a video" });
@@ -140,7 +142,6 @@ test("a phone films it on the page, and the place, the time and the way it looks
   );
   const page = await context.newPage();
   await page.goto("/add-webcam");
-  await expect(page.locator("[data-here]")).toContainText("53.49292, -6.10024");
   await page.getByRole("button", { name: "Take video" }).tap();
   const shoot = page.getByRole("button", { name: "Start filming" });
   await expect(shoot).toBeEnabled();

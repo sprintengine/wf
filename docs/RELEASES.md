@@ -162,6 +162,13 @@ What is refused, and why:
 | A site staging never deployed, once Pages is set up | promote | nobody has looked at it |
 | Files that differ from what staging recorded | promote (production job) | production gets exactly what staging tested |
 
+A commit is released once even where a repository variable has changed since. The
+site's variables (`VITE_…`) are read when a nightly builds it, and the API's when
+a promote deploys it, so a changed one needs a nightly built after it was set,
+from a commit that production does not run yet. Set the variables before the
+nightly that carries the work they are for. Where main has nothing new, a nightly
+of it builds and passes, and is then refused here.
+
 "Older than production" is decided by ancestry, not by date: production's commit
 must be an ancestor of the candidate's. A date test would let through an older
 nightly staged after a newer one shipped, or a nightly of a main rewritten since,
@@ -401,7 +408,8 @@ data they read, and its forecast ages until it is run again. To open the site:
    variable `PRODUCTION_SITE_URL_UK` to it, so that the API answers it too.
 3. **Search**: set `VITE_SITE_UK` to `1`. From the next release each page names
    its twin on the other address (`hreflang`) and keeps itself as its canonical,
-   so the two are read as one site for two countries, not as copies.
+   so the two are read as one site for two countries, not as copies. Set it with
+   `PRODUCTION_SITE_URL_UK`, so that one release carries both.
 4. **Britain's spots**, on both addresses: the forecast jobs already fetch them
    (`FORCE5_SPOTS_FILE` in `force5/Dockerfile`) and copy their satellite pictures
    to the data host (`scripts/satellite/README.md`). Set `VITE_FEATURE_BRITAIN` to `1`.

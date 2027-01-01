@@ -36,6 +36,7 @@ import {
   type MentionList,
 } from "../shared/types.js";
 import { levelOf } from "../../points/shared/types.js";
+import type { Notifier } from "../../notifications/api/notify.js";
 import type { PointsRepo } from "../../points/api/repo.js";
 import { marksIn, withoutMarks } from "../shared/marks.js";
 import type { Mentions, Resolve } from "./mentions.js";
@@ -64,6 +65,8 @@ export interface CommentsDeps {
   /** Each section's own word on what is there, and who may see it. */
   subjects: Record<CommentKind, FindSubject>;
   mentions: Mentions;
+  /** Hears of each comment: who is told of it (notifications/api/notify.ts). */
+  tell?: Pick<Notifier, "commented" | "commentGone">;
   /** The ids of those online, told only to somebody signed in. Left out, nobody is. */
   onlineNow?: () => Promise<ReadonlySet<string>>;
   /** Each author's level is told by it, and upvotes are taken. Left out, neither is. */
@@ -118,6 +121,7 @@ export function createCommentsRouter({
   people,
   subjects,
   mentions,
+  tell,
   onlineNow = async () => new Set(),
   points,
   limiter = createLimiter(undefined, COMMENT_RATES),
@@ -232,11 +236,13 @@ export function createCommentsRouter({
     limiter.take(userId, "message");
     const user = await ensureUser(people, userId);
     const resolve = mentions.resolver(reader);
+    const repliedTo = new Set<string>();
     const kept = await mentions.keep(body, userId, resolve, async (id) => {
       const said = ID_PATTERN.test(id) ? await repo.get(id) : null;
-      return said && said.on.kind === on.kind && said.on.id === on.id
-        ? said.authorId
-        : null;
+      if (!said || said.on.kind !== on.kind || said.on.id !== on.id)
+        return null;
+      repliedTo.add(said.authorId);
+      return said.authorId;
     });
     if (kept === null)
       return fail(
@@ -250,6 +256,7 @@ export function createCommentsRouter({
       authorId: userId,
       body: kept,
     });
+    await tell?.commented(row, repliedTo);
     const staff = user.role === "staff";
     return c.json(
       await view(
@@ -269,6 +276,7 @@ export function createCommentsRouter({
     if (row.authorId !== userId && !(await isStaff(userId)))
       fail(403, "forbidden", "Only its author can delete this comment.");
     await repo.remove(row.id, userId);
+    await tell?.commentGone(row.id);
     return c.body(null, 204);
   });
 

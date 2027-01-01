@@ -354,7 +354,10 @@ export function placeConsensus(
       out.median.push(b ? b.speed : null);
       out.gust.push(b ? b.gust : null);
       out.from.push(
-        b && Number.isFinite(b.u) && Number.isFinite(b.v) && Math.hypot(b.u, b.v) >= 0.1
+        b &&
+          Number.isFinite(b.u) &&
+          Number.isFinite(b.v) &&
+          Math.hypot(b.u, b.v) >= 0.1
           ? direction(b.u, b.v)
           : null,
       );

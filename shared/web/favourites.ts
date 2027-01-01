@@ -1,8 +1,8 @@
 /**
  * A rider's spots: the ones they star, and the ones they keep opening. Kept on
- * this device for now (localStorage, best effort: private browsing, blocked
- * storage and quota errors never break the page). A signed-in sync can
- * implement `FavouritesStore` later and be swapped in without touching callers.
+ * this device (localStorage, best effort: private browsing, blocked storage and
+ * quota errors never break the page). The starred ones are on a signed-in
+ * rider's account too (./favouritesSync.ts).
  *
  * Shared by the map (its dock, and the spot finder's Favourites) and the spot page,
  * so a star set on one shows on the other, and a change in another tab arrives
@@ -29,6 +29,8 @@ export interface FavouritesStore {
   isStarred(id: string): boolean;
   /** Star or unstar; returns the new state of that spot. */
   toggle(id: string): boolean;
+  /** Take the account's starred spots in place of these. */
+  adopt(starred: readonly string[]): void;
   /** Count an opening of a spot (a popup, the dock or its page). */
   visit(id: string, now?: number): void;
   /**
@@ -103,6 +105,14 @@ export function localFavourites(
           : state.starred.filter((s) => s !== id),
       });
       return on;
+    },
+    adopt(starred) {
+      if (
+        starred.length === state.starred.length &&
+        starred.every((id, i) => id === state.starred[i])
+      )
+        return;
+      save({ ...state, starred: [...starred] });
     },
     visit(id, now = Date.now()) {
       const prev = state.visits[id];

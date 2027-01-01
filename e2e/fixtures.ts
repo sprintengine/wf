@@ -199,7 +199,7 @@ export async function chartTo(
 }
 
 /**
- * Change the stored rider in the page and say so, as Settings does on Save.
+ * Change the stored rider in the page and say so, as Settings does.
  */
 export async function setRider(page: Page, rider: Record<string, unknown>) {
   await page.evaluate((rider) => {
@@ -252,9 +252,8 @@ export async function steadyFrames(page: Page) {
     .toBeLessThan(50);
 }
 
-/** Settings (src/Settings.tsx), while it is open. */
-export const settingsDialog = (page: Page) =>
-  page.getByRole("dialog", { name: "Settings" });
+/** Settings (src/SettingsPage.tsx), a page over the map, while it is open. */
+export const settingsPage = (page: Page) => page.locator("main[data-settings]");
 
 /** The settings, by their names in its list. */
 export type SettingsPart =
@@ -263,20 +262,22 @@ export type SettingsPart =
   | "Forecast"
   | "Wind strength"
   | "Wind direction"
-  | "Riding upwind";
+  | "Riding upwind"
+  | "Notifications"
+  | "Privacy";
 
 /**
  * Show one setting in Settings, already open: by its row in the list, which
  * on a phone is a screen back from any setting.
  */
 export async function settingsPart(page: Page, name: SettingsPart) {
-  const settings = settingsDialog(page);
+  const settings = settingsPage(page);
   await expect(settings).toBeVisible();
-  const back = settings.getByRole("button", { name: "All settings" });
+  const back = settings.getByRole("link", { name: "All settings" });
   if (await back.count()) await back.click();
   await settings
     .getByRole("navigation", { name: "All settings" })
-    .getByRole("button", { name: new RegExp(`^${name}`) })
+    .getByRole("link", { name: new RegExp(`^${name}`) })
     .click();
   await expect(
     settings.getByRole("heading", { name, exact: true }),
@@ -289,20 +290,10 @@ export async function openSetting(page: Page, name: SettingsPart) {
   await settingsPart(page, name);
 }
 
-/** Keep what was set in Settings: the Save in its head. It shuts as it saves. */
-export async function saveSettings(page: Page) {
-  await settingsDialog(page)
-    .getByRole("button", { name: "Save", exact: true })
-    .click();
-  await expect(settingsDialog(page)).toHaveCount(0);
-}
-
-/** Shut Settings on its X, keeping nothing. */
+/** Leave Settings for the map under it: what was set is kept already. */
 export async function closeSettings(page: Page) {
-  await settingsDialog(page)
-    .getByRole("button", { name: "Close", exact: true })
-    .click();
-  await expect(settingsDialog(page)).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(settingsPage(page)).toHaveCount(0);
 }
 
 /**
@@ -311,7 +302,7 @@ export async function closeSettings(page: Page) {
  * the answer's name (ui/SettingRows.tsx `SettingChoice`).
  */
 export const settingChoice = (page: Page, name: string) =>
-  settingsDialog(page).getByRole("combobox", { name, exact: true });
+  settingsPage(page).getByRole("combobox", { name, exact: true });
 
 /** Settings' wind units, by their name in the list ("Knots", "m/s", "Force"…). */
 export async function chooseUnits(page: Page, label: string) {
@@ -329,7 +320,6 @@ export type ChartTool =
 
 /** The dialog each row opens, by its title. */
 const DIALOG_TITLE: Partial<Record<ChartTool, string>> = {
-  Settings: "Settings",
   "About the map": "About the map",
 };
 
@@ -475,6 +465,7 @@ export async function openFromMenu(page: Page, name: ChartTool) {
   const title = DIALOG_TITLE[name];
   if (title)
     await expect(page.getByRole("dialog", { name: title })).toBeVisible();
+  if (name === "Settings") await expect(settingsPage(page)).toBeVisible();
 }
 
 /**
@@ -596,14 +587,14 @@ export async function setField(page: Page, name: FieldName, on: boolean) {
 export const modelChoice = (page: Page) => settingChoice(page, "Model");
 
 /**
- * Ask for a model the map draws and the stars rate, from Settings, and save.
+ * Ask for a model the map draws and the stars rate, from Settings.
  * Asked, not had: a run that cannot be read leaves the rider on the one they
  * had.
  */
 export async function chooseModel(page: Page, id: string) {
   await openSetting(page, "Forecast");
   await modelChoice(page).selectOption(id);
-  await saveSettings(page);
+  await closeSettings(page);
 }
 
 /**

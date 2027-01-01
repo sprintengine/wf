@@ -1,5 +1,5 @@
 /**
- * The map, with the AI page, "Our model, explained", the spot pages, the
+ * The map, with Settings, the AI page, "Our model, explained", the spot pages, the
  * information pages (privacy, terms, support) and the page of each thing riders
  * put on the map (an event, a shared session, something lost or found) opened
  * over it rather than in its place.
@@ -17,8 +17,11 @@
  * (`/`) or the full chart (`/?map`), whichever the page opened
  * over; a link to the one it was is the way back to it as it was, and a link
  * to the other brings that one up in the map's place. The site menu's
- * Settings, display options, About and tour (`/?settings`, `/?options`…) are
- * the way back with that open over whichever it is.
+ * About and tour (`/?about`, `/?tour`) are the way back with that open over
+ * whichever it is.
+ *
+ * Settings is always over the map, loaded at its own address too: it shows what
+ * the map has read (src/settingsData.ts).
  */
 import React, {
   Suspense,
@@ -37,6 +40,7 @@ import {
   isEventPath,
   isInfoPath,
   isLostFoundPath,
+  isSettingsPath,
   isSharedSessionPath,
   isSpotPath,
 } from "../force5/src/siteNav";
@@ -57,6 +61,7 @@ const readySpotApp = () =>
     ReadySpotApp = app.default;
     return app;
   });
+const SettingsPage = React.lazy(() => import("./SettingsPage"));
 const InfoApp = React.lazy(() => import("../info/web/InfoApp"));
 const EventPage = React.lazy(() => import("../spot/web/events/EventPage"));
 const SharedSessionPage = React.lazy(
@@ -96,6 +101,7 @@ const spotUnder = (target: EventTarget | null) => {
 
 /** The paths drawn over the map when a link from it asks for one. */
 export const isOverPath = (pathname: string) =>
+  isSettingsPath(pathname) ||
   isAiPath(pathname) ||
   isSpotPath(pathname) ||
   isInfoPath(pathname) ||
@@ -136,10 +142,12 @@ export function followedLink(event: MouseEvent): URL | null {
 
 export default function PagesOverMap({ map }: { map: React.ReactNode }) {
   // The page over the map (its path, query and hash), or null for the map.
-  const [over, setOver] = useState<string | null>(null);
+  const [over, setOver] = useState<string | null>(() =>
+    isOverPath(window.location.pathname) ? here() : null,
+  );
   // The map's own query when the first page opened over it: a link back to
   // the map with another (`/?spot=…`) is a page load, as the map reads it once.
-  const mapSearch = useRef(window.location.search);
+  const mapSearch = useRef(over ? "" : window.location.search);
   const page = useRef<HTMLDivElement>(null);
   // What the menu asked the map for from a page over it: once the map is
   // back and no longer inert, it opens it.
@@ -164,7 +172,9 @@ export default function PagesOverMap({ map }: { map: React.ReactNode }) {
       }
     };
     const open = (url: URL) => {
-      if (!depth()) {
+      // A page loaded at its own address has no map behind it to go back to.
+      const alone = over !== null && !depth();
+      if (!over) {
         mapSearch.current = window.location.search;
         mapScroll.current = window.scrollY;
       }
@@ -172,7 +182,11 @@ export default function PagesOverMap({ map }: { map: React.ReactNode }) {
       // menu closes behind it as it does when focus leaves.
       if (document.activeElement instanceof HTMLElement)
         document.activeElement.blur();
-      window.history.pushState({ overMap: depth() + 1 }, "", url);
+      window.history.pushState(
+        alone ? null : { overMap: depth() + 1 },
+        "",
+        url,
+      );
       window.scrollTo(0, 0);
       setOver(here());
     };
@@ -314,7 +328,10 @@ export default function PagesOverMap({ map }: { map: React.ReactNode }) {
         <div ref={page}>
           <PageBoundary key={path}>
             <Suspense fallback={null}>
-              {isAiPath(path) ? (
+              {isSettingsPath(path) ? (
+                // Not keyed: one part of it after another is the same page.
+                <SettingsPage />
+              ) : isAiPath(path) ? (
                 <AiApp key={over} />
               ) : isInfoPath(path) ? (
                 <InfoApp key={over} />

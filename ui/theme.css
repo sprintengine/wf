@@ -63,6 +63,7 @@
 @source "../shared/web/SpotPicture.tsx";
 @source "../shared/web/BestToday.tsx";
 @source "../shared/web/ShareDialog.tsx";
+@source "../shared/web/InstallOffer.tsx";
 /* The word a glyph says when it is asked. */
 @source "../shared/web/GlyphName.tsx";
 /* The spot finder, a page of the map's bundle written in utilities (src/finder),

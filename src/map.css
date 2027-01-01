@@ -904,9 +904,15 @@
   align-items: center;
   gap: 8px;
 }
+@media (max-width: 719px) {
+  .ct-end {
+    gap: 4px;
+  }
+}
 /* Each shows the map through, as what floats at its foot does (.map-float). */
 .chart-tools .ct-end > button,
 .chart-tools .f5-site-menu > button,
+.chart-tools [data-bell],
 .chart-tools [data-spot-search-open] {
   border-color: transparent;
   background: var(--map-float);
@@ -929,6 +935,7 @@
   :is(
     .chart-tools .ct-end > button,
     .chart-tools .f5-site-menu > button,
+    .chart-tools [data-bell],
     .chart-tools [data-spot-search-open],
     .md-side .map-float
   ),
@@ -951,6 +958,17 @@
     height: 55px;
     right: max(16px, env(safe-area-inset-right));
   }
+}
+
+/* The offer to install the site (shared/web/InstallOffer.tsx), under those buttons. */
+.map-offer {
+  position: absolute;
+  top: calc(63px + env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  left: max(16px, env(safe-area-inset-left));
+  z-index: 22;
+  max-width: 420px;
+  margin-left: auto;
 }
 
 /* The finder's zoom beside the list (src/App.tsx `panel-tools`). */

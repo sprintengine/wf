@@ -386,7 +386,8 @@ than between its rows sets it apart, and each group is a list named for a
 screen reader. The current page sits on a soft grey pill in semibold, with
 nothing written beside it, and the same pill is the hover of the other rows.
 A section in preview says a quiet "Preview" at its row's end. Your account
-and Settings are the last of its rows. A section switched off in the build is not drawn at all.
+and Settings are the last of its rows. On a phone
+where the site is not installed, Install app is the last row of the help group. A section switched off in the build is not drawn at all.
 
 ## The icon
 
@@ -401,7 +402,9 @@ screen gets it square (`apple-touch-icon.png`, and `icon-maskable-512.png` in
 `manifest.webmanifest`), and the phone rounds or circles it itself, so there
 the letter stands inside the middle 80 %, which every phone's mask keeps.
 Opened from there, the site has a window of its own, without the browser's
-bars. The page never shows the icon: the top bar's mark is the wordmark. The
+bars. The page shows the icon in one place, the offer to install the site on a
+phone (`shared/web/InstallOffer.tsx`), since it is what the rider will look for
+afterwards: the top bar's mark is the wordmark. The
 native app's icons are still cut from `public/favicon.svg`
 (mobile/scripts/brand-icons.mjs). The picture a shared link shows is the site's
 wordmark on the same ground (`scripts/share-pictures.ts`).

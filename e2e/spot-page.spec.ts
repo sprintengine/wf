@@ -5,8 +5,9 @@ import {
   openSetting,
   pullSheet,
   type Page,
-  saveSettings,
+  closeSettings,
   test,
+  settingsPage,
 } from "./fixtures";
 import { SAMPLE_CLOCK } from "./columns";
 import { withWaves } from "./waveFixtures";
@@ -468,12 +469,13 @@ test.describe("on the graph", () => {
       if (phone) await expect(playhead).toContainText("Now");
 
       await openSetting(page, "Forecast");
-      const hours = page
-        .getByRole("dialog", { name: "Settings" })
-        .getByRole("combobox", { name: "Hours", exact: true });
+      const hours = settingsPage(page).getByRole("combobox", {
+        name: "Hours",
+        exact: true,
+      });
       await expect(hours).toHaveValue("show");
       await hours.selectOption({ label: "Daylight only" });
-      await saveSettings(page);
+      await closeSettings(page);
 
       await page.goto("/spot/brandon");
       await expect(heading(page)).toBeVisible({ timeout: 30000 });
@@ -830,7 +832,7 @@ test.describe("on the graph", () => {
     await expect(page.locator("[data-force5-days]")).toContainText("HARMONIE");
     await expect(
       page.locator("main [data-settings-link]").first(),
-    ).toHaveAttribute("href", "/?settings");
+    ).toHaveAttribute("href", "/settings");
     expect(errors).toEqual([]);
   });
 

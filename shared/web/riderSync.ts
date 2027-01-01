@@ -32,10 +32,11 @@ export { setSignedInHint, signedInHint } from "./signedIn";
 /**
  * Said on window whenever the stored preferences change outside a page's own
  * state: an account's rating adopted, or the dialog saved elsewhere. `detail`
- * says who changed them, so the sync does not answer its own news.
+ * says who changed them, so the sync does not answer its own news: "settings" is
+ * the device's own too, of what the account has no copy of.
  */
 export const PREFS_EVENT = "wingfoil:prefs";
-export type PrefsChange = "device" | "account";
+export type PrefsChange = "device" | "settings" | "account";
 
 export function announcePrefs(change: PrefsChange): void {
   globalThis.dispatchEvent?.(

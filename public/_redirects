@@ -75,3 +75,7 @@
 /account/*      /  200
 /points         /  200
 /points/*       /  200
+/notifications  /  200
+/notifications/* /  200
+/settings       /  200
+/settings/*     /  200

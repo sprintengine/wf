@@ -71,6 +71,10 @@ export const DASHBOARD_TITLE = forecastTitle("Your activities");
 
 export const FRIENDS_TITLE = forecastTitle("Friends");
 
+export const NOTIFICATIONS_TITLE = forecastTitle("Notifications");
+
+export const SETTINGS_TITLE = forecastTitle("Settings");
+
 export const LEADERBOARDS_TITLE = forecastTitle("Leaderboards");
 
 export const riderTitle = (name: string) =>

@@ -12,7 +12,7 @@ import {
   openChart,
   openLayers,
   openSetting,
-  saveSettings,
+  closeSettings,
   settingChoice,
   stepDays,
   test,
@@ -136,7 +136,7 @@ test("the hours after dark can be left out, and the chart then stands on one of 
   expect(await said(page)).toMatch(/ 22:00$/);
   await openSetting(page, "Forecast");
   await settingChoice(page, "Hours").selectOption({ label: "Daylight only" });
-  await saveSettings(page);
+  await closeSettings(page);
   await expect
     .poll(async () => Number((await said(page))!.slice(-5, -3)))
     .toBeLessThan(22);

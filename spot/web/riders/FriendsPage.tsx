@@ -10,7 +10,6 @@ import { friendHref, riderHref } from "../../../force5/src/siteNav";
 import {
   isEmail,
   type Found,
-  type FriendSettings,
   type Friends,
   type Invite,
   type Person,
@@ -30,7 +29,6 @@ import {
   Rows,
   SearchField,
   Skeleton,
-  SwitchRow,
 } from "../../../ui";
 import { tv } from "../../../ui/tv";
 import { useLoaded, type Reader } from "./useSessions";
@@ -47,11 +45,6 @@ const styles = tv({
     none: "m-0 text-prose text-ink-2",
   },
 });
-
-const SETTINGS = [
-  ["byEmail", "Riders with your email can find you"],
-  ["showOnline", "Riders can see when you’re online"],
-] as const satisfies readonly (readonly [keyof FriendSettings, string])[];
 
 /** How long the typing has to stop for before it is searched for. */
 const TYPED_MS = 250;
@@ -109,17 +102,6 @@ export function FriendsPage({
     );
   const mine = loaded.value;
   const { friends, addedYou } = mine;
-
-  const change = (to: Partial<FriendSettings>) =>
-    void run(async () => {
-      set({ ...mine, ...to });
-      try {
-        await api.change(to);
-      } catch (reason) {
-        set(mine);
-        throw reason;
-      }
-    });
 
   return (
     <main className={s.main()}>
@@ -216,15 +198,6 @@ export function FriendsPage({
                 detail="They open it and add you"
                 chevron
               />
-              {SETTINGS.map(([setting, title]) => (
-                <li key={setting}>
-                  <SwitchRow
-                    title={title}
-                    checked={mine[setting]}
-                    onChange={(on) => change({ [setting]: on })}
-                  />
-                </li>
-              ))}
             </Rows>
           </div>
         </div>

@@ -13,7 +13,7 @@ import {
   openLayers,
   openOnGraph,
   type Page,
-  saveSettings,
+  closeSettings,
   settingChoice,
   test,
 } from "./fixtures";
@@ -23,7 +23,7 @@ async function inForce(page: Page) {
   await openFromMenu(page, "Settings");
   await chooseUnits(page, "Force");
   await expect(settingChoice(page, "Wind speed")).toHaveValue("bft");
-  await saveSettings(page);
+  await closeSettings(page);
 }
 
 test("in Force the chart's scale and a point tapped on it are in forces", async ({

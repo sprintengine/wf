@@ -89,6 +89,8 @@ function roomFor(field: HTMLElement): { under: boolean; room: number } {
 export interface MentionBoxHandle {
   /** Types an @ where the caret is, which opens the list. */
   start(): void;
+  /** Names whoever is being replied to, and goes to the box. */
+  reply(to: Mentionable): void;
 }
 
 export function MentionBox({
@@ -217,6 +219,18 @@ export function MentionBox({
       change(
         edited(draft, before + typed + draft.text.slice(at), at + typed.length),
       );
+    },
+    reply(to) {
+      field.current?.scrollIntoView({ block: "center" });
+      const there = draft.picked.find(({ item }) => item.name === to.name);
+      if (there) {
+        going.current = draft.text.length;
+        onChange({ ...draft });
+        return;
+      }
+      // In front of whatever has been written already.
+      const { draft: named } = withPicked(draft, 0, 0, to);
+      change({ draft: named, caret: named.text.length });
     },
   }));
 

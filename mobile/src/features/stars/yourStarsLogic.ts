@@ -43,7 +43,7 @@ const clamp = (x: number, low: number, high: number) => Math.min(high, Math.max(
 
 export type StepId = "wind" | "shore" | "upwind";
 
-/** The site's Settings parts 2–4 (src/Settings.tsx): the weight and the units are in the app's Settings. */
+/** The site's Settings parts 2–4 (src/SettingsPage.tsx): the weight and the units are in the app's Settings. */
 export const STEPS: readonly { id: StepId; title: string; sub: string }[] = [
   {
     id: "wind",

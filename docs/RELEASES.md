@@ -404,7 +404,8 @@ data they read, and its forecast ages until it is run again. To open the site:
    so the two are read as one site for two countries, not as copies.
 4. **Britain's spots**, on both addresses: the forecast jobs already fetch them
    (`FORCE5_SPOTS_FILE` in `force5/Dockerfile`) and copy their satellite pictures
-   to the data host (`scripts/satellite/README.md`). Set `VITE_FEATURE_BRITAIN` to `1`.
+   to the data host (`scripts/satellite/README.md`). They are on in every release; the
+   variable `VITE_FEATURE_BRITAIN` set to `0` takes them off at the next one.
 5. **Signing in**, once accounts are open there: Clerk shares one sign-in
    between two domains only as a paid "satellite domain". It is not set up.
 

@@ -233,8 +233,19 @@ test("a published session is on the leaderboards and the rider's page, until it 
     rider.getByRole("list", { name: "Trophies" }).getByRole("listitem"),
   ).not.toHaveCount(0);
 
-  await cian.goto("/leaderboards?period=all");
+  // The page opens on all time, and each cup opens its own top ten.
+  await cian.goto("/leaderboards");
   await cian.getByRole("button", { name: /^Furthest in total/ }).click(SLOW);
+  await expect(
+    cian.getByRole("region", { name: "Top 10 for total distance" }),
+  ).toContainText("orla");
+  const ways = cian.getByRole("main");
+  await expect(
+    ways.getByRole("link", { name: "Publish an activity" }),
+  ).toHaveAttribute("href", "/track");
+  await expect(
+    ways.getByRole("link", { name: "Your activities" }),
+  ).toHaveAttribute("href", "/dashboard");
   await cian.getByRole("link", { name: "orla" }).click();
   await expect(cian).toHaveURL(/\/riders\/orla$/);
   await cian.locator("[data-ride]").click(SLOW);

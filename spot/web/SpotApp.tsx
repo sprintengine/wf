@@ -38,6 +38,7 @@ import {
   spotIndexTitle,
 } from "../../site/shared/pageTitle";
 import { BestToday } from "../../shared/web/BestToday";
+import { InstallOffer } from "../../shared/web/InstallOffer";
 import { ShareButton } from "../../shared/web/ShareDialog";
 import { brandFor } from "../../site/shared/brand";
 import { countyName } from "../../site/shared/county";
@@ -199,6 +200,9 @@ function SpotRoute({
       pinned={state.kind === "ready" || state.kind === "loading"}
       bleed={state.kind === "error" || state.kind === "unknown"}
     >
+      {(state.kind === "loading" || state.kind === "ready") && id !== null && (
+        <InstallOffer className="mt-3" />
+      )}
       {state.kind === "loading" &&
         (id === null ? <LoadingIndex /> : <LoadingSpot spot={state.spot} />)}
       {state.kind === "error" && (

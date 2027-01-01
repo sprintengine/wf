@@ -6,7 +6,15 @@
  * Anything else that needs the site installed (notifications on an iPhone)
  * presses the same `useInstall().install` and draws its `dialog`.
  */
-import { EllipsisVertical, Share, SquarePlus, X } from "lucide-react";
+import {
+  Ellipsis,
+  EllipsisVertical,
+  ExternalLink,
+  Menu,
+  Share,
+  SquarePlus,
+  X,
+} from "lucide-react";
 import {
   useState,
   useSyncExternalStore,
@@ -18,7 +26,6 @@ import { Button } from "../../ui/Button";
 import { Card } from "../../ui/Card";
 import { Dialog } from "../../ui/Dialog";
 import { tv } from "../../ui/tv";
-import { favourites } from "./favourites";
 import {
   answerOffer,
   askToInstall,
@@ -27,7 +34,6 @@ import {
   onInstallChange,
   type InstallWay,
 } from "./install";
-import { canSignIn, signedInHint } from "./signedIn";
 
 const styles = tv({
   slots: {
@@ -35,66 +41,62 @@ const styles = tv({
     icon: "size-10 shrink-0 rounded-control",
     words: "m-0 min-w-0 flex-1 text-prose leading-tight font-semibold",
     steps: "m-0 grid list-none gap-4 p-0",
-    step: "grid grid-cols-notice items-start gap-x-3.5",
-    sign: "grid size-9 place-items-center rounded-control bg-well text-body font-semibold text-ink tabular-nums",
-    does: "m-0 self-center text-prose leading-snug font-semibold text-ink",
-    where: "m-0 mt-0.5 font-normal text-ink-2",
-    note: "m-0 text-body leading-normal text-ink-muted",
+    step: "flex items-center gap-3.5 text-prose leading-snug font-semibold text-ink",
+    sign: "grid size-9 shrink-0 place-items-center rounded-control bg-well",
   },
 });
 
 interface Step {
   does: string;
-  where?: string;
-  sign?: ReactNode;
+  sign: ReactNode;
 }
 
 const ICON = { size: 18, strokeWidth: 1.75, "aria-hidden": true } as const;
 
-/** Where each browser on an iPhone or iPad keeps Share. */
-const SHARE_AT: Partial<Record<InstallWay, string>> = {
-  "safari-menu":
-    "If you can’t see it, tap the menu button beside the address first.",
-  "safari-dots":
-    "If you can’t see it, tap the three dots beside the address first.",
-  "safari-share": "It is in the bar with the address, or the one below.",
-  "ios-chrome": "It is at the right of the address bar.",
-  "ios-other": "It is in your browser’s menu.",
+const SHARE: Step = { does: "Tap Share", sign: <Share {...ICON} /> };
+const ADD: Step = {
+  does: "Tap Add to Home Screen",
+  sign: <SquarePlus {...ICON} />,
 };
 
-export function installSteps(way: InstallWay): readonly Step[] {
-  if (way === "in-app")
-    return [
-      {
-        does: "Open this page in your browser",
-        where: `You are inside another app. Look in its menu, or go to ${BRAND.host} in your browser.`,
-      },
-      {
-        does: "Tap Install app in our menu",
-      },
-    ];
-  if (way === "android")
-    return [
-      {
-        does: "Open your browser’s menu",
-        where: "It is usually three dots or three lines.",
-        sign: <EllipsisVertical {...ICON} />,
-      },
-      {
-        does: "Tap Install or Add to Home screen",
-        sign: <SquarePlus {...ICON} />,
-      },
-    ];
-  return [
-    { does: "Tap Share", where: SHARE_AT[way], sign: <Share {...ICON} /> },
+/** What to tap, in order: a few words each, beside the sign to look for. */
+const STEPS: Record<InstallWay, readonly Step[]> = {
+  "safari-menu": [
+    { does: "Tap the three lines by the address", sign: <Menu {...ICON} /> },
+    SHARE,
+    ADD,
+  ],
+  "safari-dots": [
+    { does: "Tap the three dots by the address", sign: <Ellipsis {...ICON} /> },
+    SHARE,
+    ADD,
+  ],
+  "safari-share": [SHARE, ADD],
+  "ios-chrome": [SHARE, ADD],
+  "ios-other": [
+    { does: "Open your browser’s menu", sign: <Menu {...ICON} /> },
+    SHARE,
+    ADD,
+  ],
+  android: [
     {
-      does: "Tap Add to Home Screen",
-      where: "You may have to scroll down, or tap View More.",
+      does: "Open your browser’s menu",
+      sign: <EllipsisVertical {...ICON} />,
+    },
+    {
+      does: "Tap Install or Add to Home screen",
       sign: <SquarePlus {...ICON} />,
     },
-    { does: "Tap Add" },
-  ];
-}
+  ],
+  "in-app": [
+    {
+      does: `Open ${BRAND.host} in your browser`,
+      sign: <ExternalLink {...ICON} />,
+    },
+    { does: "Open our menu", sign: <Menu {...ICON} /> },
+    { does: "Tap Install app", sign: <SquarePlus {...ICON} /> },
+  ],
+};
 
 /** How to install the site on this phone. */
 export function InstallDialog({
@@ -107,35 +109,16 @@ export function InstallDialog({
   onClose: () => void;
 }) {
   const s = styles();
-  // An iPhone's app keeps its own things, and starts with none of the
-  // browser's: only an account brings them over.
-  const leavesSpots =
-    open &&
-    isIosWay(way) &&
-    canSignIn() &&
-    !signedInHint() &&
-    favourites().get().starred.length > 0;
   return (
     <Dialog open={open} title="Install app" onClose={onClose}>
       <ol className={s.steps()}>
-        {installSteps(way).map((step, i) => (
-          <li key={step.does} className={s.step()}>
-            <span className={s.sign()} aria-hidden="true">
-              {step.sign ?? i + 1}
-            </span>
-            <div className={s.does()}>
-              {step.does}
-              {step.where && <p className={s.where()}>{step.where}</p>}
-            </div>
+        {STEPS[way].map(({ does, sign }) => (
+          <li key={does} className={s.step()}>
+            <span className={s.sign()}>{sign}</span>
+            {does}
           </li>
         ))}
       </ol>
-      {leavesSpots && (
-        <p className={s.note()}>
-          Your favourites are saved in this browser only. To see them in the app
-          too, sign in here first, and then in the app.
-        </p>
-      )}
     </Dialog>
   );
 }
@@ -187,7 +170,7 @@ export function InstallOffer({
   kind?: "soft" | "float";
   className?: string;
 }) {
-  const { offered, install, dialog } = useInstall();
+  const { way, offered, install, dialog } = useInstall();
   const s = styles();
   return (
     <>
@@ -209,7 +192,10 @@ export function InstallOffer({
             alt=""
           />
           <p className={s.words()}>Get the app</p>
-          <Button onClick={install}>Install</Button>
+          {/* An iPhone's rider installs it; the button can only say how. */}
+          <Button onClick={install}>
+            {isIosWay(way) ? "See how" : "Install"}
+          </Button>
           <Button
             variant="quiet"
             icon

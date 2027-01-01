@@ -33,7 +33,7 @@ test("a returning rider is offered it over the map, is shown how, and is not ask
   expect(card.x).toBeGreaterThanOrEqual(0);
   expect(card.x + card.width).toBeLessThanOrEqual(390);
 
-  await offer(page).getByRole("button", { name: "Install", exact: true }).tap();
+  await offer(page).getByRole("button", { name: "See how" }).tap();
   await expect(sheet(page)).toBeVisible();
   await expect(sheet(page)).toContainText("Add to Home Screen");
   await page.keyboard.press("Escape");

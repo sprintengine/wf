@@ -1,8 +1,8 @@
 /**
- * The tour: four cards on what a rider would not find by themselves. The Spot
- * finder's list follows its map, the stars go by their own settings, where
- * those are set, and a spot has a page. It explains nothing that shows for
- * itself (the owner's ruling of 2027-01-01).
+ * The tour: three cards. Finding a spot on the map and in the list, setting the
+ * stars, on the setting itself, and opening a spot. Each says in plain words
+ * what to do with the thing it rings, and none says what shows for itself (the
+ * owner's rulings of 2027-01-01).
  *
  * Nothing is dimmed or blocked under it, and it follows the rider from page to
  * page (src/tourSteps.ts). Offered on a first visit, and in the site menu.
@@ -27,7 +27,7 @@ import {
   follow,
   saidAt,
   type TourStep,
-  type TourWorld,
+  type TourPlace,
 } from "./tourSteps";
 
 interface Box {
@@ -40,35 +40,30 @@ interface Box {
 /** What each step rings. */
 const TARGETS: Partial<Record<TourStep, string>> = {
   list: "[data-view-switch], [data-finder-list]",
-  stars: "[data-spot-card]",
   wind: "[data-settings] [data-star-strip]",
   spot: "[data-spot-card]",
 };
 
 const WORDS: Record<TourStep, { title: string; body: string }> = {
   offer: {
-    title: "New here?",
-    body: "See how to get ratings for the way you ride.",
+    title: "Take a quick tour",
+    body: "It only takes three steps.",
   },
   list: {
-    title: "The list follows the map",
-    body: "Move the map to where you ride. The list is the spots on it, best first.",
-  },
-  stars: {
-    title: "The stars are yours to set",
-    body: "They rate each spot on the wind you like. Until you set yours, they use ours: 11 to 35 knots.",
+    title: "Find a spot",
+    body: "Move the map to your area. The list shows the spots there, with the best ones first.",
   },
   wind: {
-    title: "Every rating goes by this",
-    body: "Wind direction has its own setting.",
+    title: "Personalise your stars here",
+    body: "Drag the circles to the wind speeds you like. We’ll rate every spot to match.",
   },
   spot: {
-    title: "Every spot has a page",
-    body: "Press one for its forecast hour by hour, its events and what riders say about it.",
+    title: "Open a spot",
+    body: "Press a spot to see its full forecast, events and comments.",
   },
 };
 
-const place = (): TourWorld["place"] =>
+const place = (): TourPlace =>
   spotIdFromPath(location.pathname)
     ? "spot"
     : isSettingsPath(location.pathname)
@@ -122,6 +117,7 @@ export default function Tour({ offered, onStart, onMap, onEnd }: TourProps) {
   const [shown, setShown] = useState(false);
   const card = useRef<HTMLDivElement>(null);
   const phone = window.matchMedia("(max-width: 719px)").matches;
+  const toList = useRef(true);
   const live = useRef(onEnd);
   live.current = onEnd;
 
@@ -134,17 +130,20 @@ export default function Tour({ offered, onStart, onMap, onEnd }: TourProps) {
   // pages are bundles of their own, and none of them knows of the tour.
   useEffect(() => {
     const look = () => {
-      const narrow = narrowNow();
-      const world: TourWorld = {
-        place: place(),
-        narrow,
-        listShown: !narrow || !!document.querySelector('[data-narrow="list"]'),
-      };
-      const next = follow(step, world);
+      const at = place();
+      const next = follow(step, at);
       if (next === null) return live.current();
       if (next !== step) return setStep(next);
+      // A phone's list is opened for the last card, which is about a spot on it.
+      if (step === "spot" && toList.current && at === "finder") {
+        const onMap = !!document.querySelector('[data-narrow="map"]');
+        const button = onMap ? find("[data-view-switch]") : null;
+        button?.click();
+        // Its page can still be on its way back: asked again until it is there.
+        if (button || !onMap) toList.current = false;
+      }
       setShown(
-        world.place === saidAt(step) &&
+        at === saidAt(step) &&
           // Over nothing else that is open, and not before there is a map.
           !document.querySelector("dialog[open]") &&
           (step === "wind" ||
@@ -198,11 +197,16 @@ export default function Tour({ offered, onStart, onMap, onEnd }: TourProps) {
         : null;
     let x = ((list ? list.x + list.w : 0) + W - cw) / 2;
     let y = step === "offer" ? (H - ch) / 2 : H - ch - 24;
-    // Under the week, which changes as the wind is set.
-    const week = step === "wind" ? boxOf(find("[data-week]")) : null;
-    if (week) {
-      x = clampX(week.x + week.w / 2 - cw / 2);
-      y = Math.min(H - ch - 12, week.y + week.h + gap);
+    // On the stars' setting, in place of its heading, which makes room for it
+    // (src/tour.css).
+    const head =
+      step === "wind" &&
+      document
+        .querySelector("[data-settings] > :first-child")
+        ?.getBoundingClientRect();
+    if (head) {
+      x = clampX(head.left);
+      y = Math.max(12, head.top);
     } else if (ring) {
       const right = ring.x + ring.w + gap;
       const left = ring.x - cw - gap;
@@ -275,46 +279,16 @@ export default function Tour({ offered, onStart, onMap, onEnd }: TourProps) {
                 </Button>
               </>
             )}
-            {step === "list" && (
-              <Button
-                size="sm"
-                data-tour-next
-                onClick={keep(() => {
-                  // A phone's list is opened for them: the stars are on it.
-                  if (narrowNow()) find("[data-view-switch]")?.click();
-                  else setStep("stars");
-                })}
-              >
-                {narrowNow() ? "Show the list" : "Next"}
-              </Button>
-            )}
-            {step === "stars" && (
-              <>
-                <Button
-                  variant="quiet"
-                  size="sm"
-                  onClick={keep(() => setStep("spot"))}
-                >
-                  Not now
-                </Button>
-                <Button
-                  variant="primary"
-                  size="sm"
-                  data-tour-next
-                  onClick={keep(() => openPage(settingsHref("wind")))}
-                >
-                  Set my wind
-                </Button>
-              </>
-            )}
-            {step === "wind" && (
+            {step !== "offer" && (
               <Button
                 variant="primary"
                 size="sm"
                 data-tour-next
-                onClick={keep(onMap)}
+                onClick={keep(() =>
+                  step === "list" ? openPage(settingsHref("wind")) : onMap(),
+                )}
               >
-                Done
+                Next
               </Button>
             )}
           </div>

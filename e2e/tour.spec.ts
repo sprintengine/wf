@@ -9,8 +9,8 @@ import {
 } from "./fixtures";
 
 /**
- * The tour (src/Tour.tsx): the finder's list and its stars, the rider's own
- * wind in Settings, and the way to a spot's page. This build has no first
+ * The tour (src/Tour.tsx): the finder's map and list, the rider's own
+ * stars in Settings, and a spot's page. This build has no first
  * visits of its own (`VITE_LANDING_FIRST_VISIT=0`), so the offer's test says
  * that it is one.
  */
@@ -50,16 +50,13 @@ test("the tour goes from the list to the rider's own wind, and on to a spot", as
   await page.goto("/");
   await press(page, "Take the tour");
   await at(page, "list");
-  await expect(card(page)).toContainText("1 of 4");
-  await press(page, "Next");
-  await at(page, "stars");
+  await expect(card(page)).toContainText("1 of 3");
   await expect(page.locator(".tour-ring")).toBeVisible();
-
-  await press(page, "Set my wind");
+  await press(page, "Next");
   await at(page, "wind");
   await expect(settingsPage(page)).toBeVisible();
   await expect(page.locator(".tour-ring")).toBeVisible();
-  await press(page, "Done");
+  await press(page, "Next");
   await at(page, "spot");
   await expect(settingsPage(page)).toHaveCount(0);
 
@@ -90,21 +87,15 @@ test.describe("on a phone", () => {
     hasTouch: true,
   });
 
-  test("the list is opened for them, and the wind can be left for later", async ({
-    page,
-  }) => {
+  test("the list is opened for the last card", async ({ page }) => {
     await page.goto("/?tour");
     await at(page, "list");
     await expect(page.locator(".tour-ring")).toBeVisible();
-    await press(page, "Show the list");
-    await at(page, "stars");
-    // Back to the map, and it asks for the list again.
-    await page.locator("[data-view-switch]:visible").tap();
-    await at(page, "list");
-    await page.locator("[data-view-switch]:visible").tap();
-    await at(page, "stars");
-    await press(page, "Not now");
+    await press(page, "Next");
+    await at(page, "wind");
+    await press(page, "Next");
     await at(page, "spot");
+    await expect(page.locator('[data-narrow="list"]')).toBeVisible();
     await page.locator("[data-spot-card]").first().getByRole("link").tap();
     await expect(page).toHaveURL(/\/spot\//);
     await expect(card(page)).toHaveCount(0);

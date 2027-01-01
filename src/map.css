@@ -904,6 +904,11 @@
   align-items: center;
   gap: 8px;
 }
+@media (max-width: 719px) {
+  .ct-end {
+    gap: 4px;
+  }
+}
 /* Each shows the map through, as what floats at its foot does (.map-float). */
 .chart-tools .ct-end > button,
 .chart-tools .f5-site-menu > button,

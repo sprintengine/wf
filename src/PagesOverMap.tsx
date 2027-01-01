@@ -172,7 +172,9 @@ export default function PagesOverMap({ map }: { map: React.ReactNode }) {
       }
     };
     const open = (url: URL) => {
-      if (!depth()) {
+      // A page loaded at its own address has no map behind it to go back to.
+      const alone = over !== null && !depth();
+      if (!over) {
         mapSearch.current = window.location.search;
         mapScroll.current = window.scrollY;
       }
@@ -180,7 +182,11 @@ export default function PagesOverMap({ map }: { map: React.ReactNode }) {
       // menu closes behind it as it does when focus leaves.
       if (document.activeElement instanceof HTMLElement)
         document.activeElement.blur();
-      window.history.pushState({ overMap: depth() + 1 }, "", url);
+      window.history.pushState(
+        alone ? null : { overMap: depth() + 1 },
+        "",
+        url,
+      );
       window.scrollTo(0, 0);
       setOver(here());
     };

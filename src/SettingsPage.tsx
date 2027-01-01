@@ -493,7 +493,7 @@ type PartProps = { draft: Draft; setDraft: (draft: Draft) => void };
 
 /**
  * A picture with handles in it scrolls the page under a finger, as the
- * page's words do (`touch-action: pan-y` on it, src/settings.css): only a
+ * page's words do (`touch-action: pan-y` on it, src/settingsPage.css): only a
  * touch that lands on a handle is held for the handle, which a touch-action
  * of its own cannot say inside an SVG in every browser. Its pointer events
  * still come, so the drag is the handle's own as with a mouse.

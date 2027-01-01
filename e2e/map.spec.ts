@@ -1,5 +1,6 @@
 import type { Route } from "@playwright/test";
 import {
+  closeSettings,
   chartHour,
   chartModelStored,
   chartTime,

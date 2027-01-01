@@ -223,6 +223,17 @@ of its own (`events`, `event_going`, `event_flags`). The maps show them in a sit
 how many, and an event is deleted when it is taken down or 30 days after its
 day.
 
+With comments or events switched on, it also keeps each member's favourite
+spots under `/api/favourites` and tells them of replies, mentions, events and
+comments under `/api/notifications`
+([`notifications/api/router.ts`](../notifications/api/router.ts) lists the
+routes), in tables of its own (`favourite_spots`, `notifications`,
+`notification_comments`, `notification_settings`, `push_targets`, `push_key`).
+A notification is deleted after 60 days. One is sent to a phone or computer as a
+standard web push, signed with a key that is made the first time it is needed
+and kept in the database, so there is nothing to set. What waits for the morning
+is sent by the same pass as the alerts.
+
 With `FEATURE_SESSIONS=1` it serves the sessions riders share on the map under
 `/api/sessions` ([`sessions/api/router.ts`](../sessions/api/router.ts) lists the
 routes), in tables of their own (`shared_sessions`, `shared_session_flags`). A rider shares one at `/track` in a site built

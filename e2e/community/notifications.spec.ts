@@ -35,6 +35,10 @@ async function open(page: Page, path: string) {
     .getByRole("main")
     .getByRole("button", { name: "Sign in" })
     .click(SLOW);
+  // Kept on the device by now, for the pages after this one.
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem("wingfoil:signed-in")))
+    .not.toBeNull();
 }
 const bell = (page: Page) => page.locator("[data-bell]:visible");
 const rows = (page: Page) =>
@@ -116,10 +120,7 @@ test("a spot is made a favourite, and an event there is told of", async ({
       reply.request().method() === "PUT",
     SLOW,
   );
-  await sol
-    .getByRole("button", { name: /favourite/i })
-    .first()
-    .click(SLOW);
+  await sol.getByRole("button", { name: "Save Strandhill" }).click(SLOW);
   await kept;
   const title = unique("Downwinder");
   await addEvent(request, "tess", "strandhill", title);

@@ -412,6 +412,13 @@ test("on a phone Settings is the list, then one setting with a way back", async 
   await expect(
     settings.getByRole("button", { name: "Reset to ours" }),
   ).toBeVisible();
+  // From one setting, loaded at its own address, the menu's Spot finder is the
+  // finder, and not the list of settings.
+  await list.getByRole("link", { name: /^Units/ }).click();
+  await expect(list).toHaveCount(0);
+  await closeSettings(page);
+  await expect(page).toHaveURL(/\/$/);
+  await page.goto("/settings");
   // Nothing in it is wider than the screen.
   expect(
     await settings.evaluate((el) => el.scrollWidth - el.clientWidth),

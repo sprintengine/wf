@@ -10,6 +10,7 @@ import {
 } from "../../site/api/mail.js";
 import {
   VIDEO_VERDICTS,
+  isWebcam,
   WORTH,
   type VideoVerdict,
 } from "../../points/shared/types.js";
@@ -123,6 +124,6 @@ export const awardPage = (
     preview: "",
     body: `<form method="post">${VIDEO_VERDICTS.map(
       (v) =>
-        `<button name="verdict" value="${v}" aria-pressed="${v === verdict}" style="display:block;width:100%;margin:12px 0 0;padding:14px 18px;border:2px solid ${v === verdict ? "#ff5aae" : "#8b8b94"};border-radius:12px;background:transparent;color:#f2f2f4;font:600 16px/22px Inter,Arial,sans-serif;text-align:left;cursor:pointer">${VERDICT[v]}, ${WORTH.video[v]} points${v === verdict ? " ✓" : ""}</button>`,
+        `<button name="verdict" value="${v}" aria-pressed="${v === verdict}" style="display:block;width:100%;margin:12px 0 0;padding:14px 18px;border:2px solid ${v === verdict ? "#ff5aae" : "#8b8b94"};border-radius:12px;background:transparent;color:#f2f2f4;font:600 16px/22px Inter,Arial,sans-serif;text-align:left;cursor:pointer">${VERDICT[v]}, ${WORTH.video[v]} points${isWebcam(v) ? ` if it’s their first, or ${WORTH.anotherWebcam}` : ""}${v === verdict ? " ✓" : ""}</button>`,
     ).join("")}</form>`,
   });

@@ -2812,6 +2812,8 @@ on a spot's Social tab, their names on an event, and first in a comment's @ list
 - **Another rider's page has their activities first,** then what they are going
   to, then their trophies and totals. The owner could not find them at the foot.
   On a phone they are one row to swipe. The dashboard keeps its own order.
+  How many there are, and their hours, are not counted under the name: "you'd
+  be able to go and look at some stats", which are further down.
 - **The pink ring is for whoever is online now,** clear of their picture, on
   activities, comments, the leaderboards, the list of friends and their page,
   which says "Online now" too. The owner: "instead of putting the pink for people
@@ -2840,6 +2842,13 @@ in a direction to install the website as an app".
   under a step, and none at the foot.
 - **The installed site opens on the forecast,** never on the landing page.
 
+**2027-01-01 — A leaderboard is always ten places.** The owner asked to be rid
+of the line that stood for an empty board, and whether only the first was shown.
+So a board says "Top 10" over its places, and draws those nobody has yet empty,
+with no words about them. Publishing an activity and the reader's own activities
+are buttons at the top. The page opens on all time: on 1 January both the month
+and the year are empty.
+
 **2027-01-01 — An event's name is over its picture, after an arrow back.** The
 owner, of the Map button in the bar: "I didn't come from the map, I came from
 the spot page", and "back obviously brings you back to where you were
@@ -2848,6 +2857,7 @@ previously". The page is its name, its picture, then its details.
 - **The arrow goes back to the page before,** the spot or the map, as it was
   (shared/web/BackButton.tsx). On a shared link, with nothing behind it, it goes
   to the event's spot.
+- **A shared activity has the same arrow,** in place of its Back to the map.
 - **The bar has no way back in it.** It is the same bar as on every other page.
 
 **2027-01-01 — Settings is a page, and nothing is saved by hand.** The owner:

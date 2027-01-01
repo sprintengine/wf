@@ -192,7 +192,7 @@ describe("the navigation", () => {
       "Spot finder",
       "Chart",
       "CommunityPreview",
-      "MarketplacePreview",
+      "Marketplace",
       "About the map",
       "Our model, explained",
       "Take the tour",

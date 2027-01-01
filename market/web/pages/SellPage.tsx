@@ -21,7 +21,6 @@ import {
   useAsync,
   usePageTitle,
 } from "../components";
-import ProfileForm from "./ProfileForm";
 import { Link, navigate, paths } from "../router";
 import {
   CATEGORIES,
@@ -34,7 +33,7 @@ import {
   type PhotoInput,
   type Profile,
 } from "../../shared/types";
-import { hasContact } from "../../../site/shared/types";
+import { userInputSchema } from "../../../site/shared/validate";
 import {
   issuesByField,
   listingInputSchema,
@@ -54,8 +53,9 @@ export const sellStyles = tv({
     meta: "m-0 text-body text-ink-muted",
     /** What is wrong with the photographs, which are not a field. */
     error: "m-0 font-body text-body text-warn",
-    /** Who the listing will go out under, beside the button that publishes it. */
-    signature: "font-body text-body text-ink-muted",
+    /** Who the ad goes out under and where buyers write to, over the button that publishes it. */
+    contact: "m-0 text-body text-ink-muted",
+    address: "font-medium text-ink wrap-anywhere",
 
     // ---- the photo uploader -------------------------------------------------
 
@@ -153,10 +153,6 @@ export default function SellPage({ editId }: { editId?: string }) {
     [api, editId],
   );
 
-  // "Step 2 of 2" is only true for a seller who was just shown step 1: one
-  // whose contact details were already on file never saw a first step.
-  const [askedForContact, setAskedForContact] = useState(false);
-
   const styles = sellStyles();
   const shared = sharedStyles();
 
@@ -202,33 +198,10 @@ export default function SellPage({ editId }: { editId?: string }) {
     );
   }
 
-  // Selling is the one thing that needs a way to reach you (the API answers
-  // 409 contact_required without one), so it is asked for here and not before.
-  if (!hasContact(me.data.profile)) {
-    return (
-      <section className={styles.stack()}>
-        <div className={styles.head()}>
-          <p className={styles.meta()}>Step 1 of 2</p>
-          <Heading level="page">First, how buyers reach you</Heading>
-        </div>
-        <ProfileForm
-          profile={me.data.profile}
-          requireContact
-          submitLabel="Save and continue"
-          onSaved={(profile: Profile) => {
-            setAskedForContact(true);
-            me.setData((d) => (d ? { ...d, profile } : d));
-          }}
-        />
-      </section>
-    );
-  }
-
   return (
     <ListingForm
       profile={me.data.profile}
       existing={existing.data ?? undefined}
-      secondStep={askedForContact}
     />
   );
 }
@@ -236,14 +209,20 @@ export default function SellPage({ editId }: { editId?: string }) {
 function ListingForm({
   profile,
   existing,
-  secondStep = false,
 }: {
   profile: Profile;
   existing?: Listing;
-  /** Reached through the contact step, which made this one "Step 2 of 2". */
-  secondStep?: boolean;
 }) {
   const api = useApi();
+  const auth = useMarketAuth();
+  // Selling is the one thing that needs a way to reach you (the API answers
+  // 409 contact_required without one). It is the address they signed in with
+  // until they say otherwise, shown before they publish and kept when they do.
+  const [savedEmail, setSavedEmail] = useState(profile.contactEmail);
+  const [email, setEmail] = useState(
+    profile.contactEmail ?? auth.identity.email ?? "",
+  );
+  const [editingEmail, setEditingEmail] = useState(!email);
   const [form, setForm] = useState<FormState>(() =>
     existing ? fromListing(existing) : empty(profile.county ?? ""),
   );
@@ -281,6 +260,14 @@ function ListingForm({
     if (input.priceCents < 0)
       fieldErrors.priceCents =
         "Enter a price like 450 or 449.99, or 0 for free.";
+    const contactEmail = email.trim();
+    const contact = userInputSchema.shape.contactEmail.safeParse(contactEmail);
+    if (!contactEmail)
+      fieldErrors.contactEmail =
+        "Add an email address, so buyers can reach you";
+    else if (!contact.success)
+      fieldErrors.contactEmail = "Enter a valid email address";
+    if (fieldErrors.contactEmail) setEditingEmail(true);
     if (Object.keys(fieldErrors).length) {
       setErrors(fieldErrors);
       // Once the fields have been marked, and not before: the first of them
@@ -295,6 +282,13 @@ function ListingForm({
     setErrors({});
     setBusy(true);
     try {
+      if (contactEmail !== savedEmail) {
+        // The name, county and words about them go back as they came: a PUT
+        // without them would clear them.
+        const { displayName, county, bio } = profile;
+        await api.saveProfile({ displayName, county, bio, contactEmail });
+        setSavedEmail(contactEmail);
+      }
       const listing = existing
         ? await api.updateListing(existing.id, input)
         : await api.createListing(input);
@@ -324,9 +318,6 @@ function ListingForm({
       }}
     >
       <div className={shared.head()}>
-        {!existing && secondStep && (
-          <p className={styles.meta()}>Step 2 of 2</p>
-        )}
         {existing ? (
           <BackLink to={paths.listing(existing.id)} label="Back to listing">
             <Heading level="page">Edit listing</Heading>
@@ -551,6 +542,38 @@ function ListingForm({
         </div>
       </section>
 
+      {editingEmail ? (
+        <Field
+          label="Contact email"
+          hint="Members see it only when they ask for it on your ad"
+          error={errors.contactEmail}
+          htmlFor="listing-email"
+        >
+          <TextInput
+            id="listing-email"
+            type="email"
+            autoComplete="email"
+            autoFocus={Boolean(email)}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            maxLength={120}
+          />
+        </Field>
+      ) : (
+        <p className={styles.contact()}>
+          Posted as {profile.displayName}. Buyers who ask get{" "}
+          <span className={styles.address()}>{email}</span>.{" "}
+          <Button
+            variant="link"
+            size="sm"
+            aria-label="Change contact email"
+            onClick={() => setEditingEmail(true)}
+          >
+            Change
+          </Button>
+        </p>
+      )}
+
       {errors._ && <Notice level="warn" alert title={errors._} />}
       <div className={shared.formActions({ sticky: existing != null })}>
         <Button type="submit" variant="primary" size="lg" disabled={busy}>
@@ -567,7 +590,6 @@ function ListingForm({
             Cancel
           </Link>
         )}
-        <span className={styles.signature()}>as {profile.displayName}</span>
       </div>
     </form>
   );

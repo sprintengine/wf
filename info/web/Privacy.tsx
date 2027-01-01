@@ -579,11 +579,12 @@ function Accounts() {
             wrote them.
           </P>
           <P>
-            To sell, you give an email address for buyers. It is not in the ad.
-            It is shown only to a signed-in member who asks for it on one of
-            your ads, and we keep a record of who asked and about which ad. We
-            do not ask for a phone number. The ads you save are kept with your
-            account, and only you see them.
+            To sell, you give an email address for buyers. It is the one you
+            signed in with, unless you change it before you publish. It is not
+            in the ad. It is shown only to a signed-in member who asks for it on
+            one of your ads, and we keep a record of who asked and about which
+            ad. We do not ask for a phone number. The ads you save are kept with
+            your account, and only you see them.
           </P>
         </Section>
       )}

@@ -468,7 +468,7 @@ export function createApp(deps: AppDeps) {
       fail(
         409,
         "contact_required",
-        "Add a contact email to your profile first, so buyers can reach you.",
+        "Add a contact email, so buyers can reach you.",
       );
     }
   }
@@ -625,8 +625,6 @@ export function createApp(deps: AppDeps) {
           "own-listing": "You cannot review your own listing.",
           "no-enquiry":
             "Ask the seller for their contact details first; reviews are for people who actually got in touch.",
-          "profile-required":
-            "Set up your profile so the seller knows who is reviewing them.",
         };
         fail(403, status.reason, messages[status.reason]);
       }

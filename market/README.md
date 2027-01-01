@@ -31,8 +31,9 @@ market/
   condition, brand, size, year, price in EUR or GBP, county and town.
 - **Accounts** via Clerk. One `users` row per account serves the whole site
   (`site/`): it is made the first time anything needs it, with a name, picture
-  and handle to start from. A contact email is asked for only when
-  you publish a listing.
+  and handle to start from. Selling has no profile step: the ad form shows
+  the email buyers would be given, the one you signed in with until you
+  change it there, and publishing keeps it.
 - **Contact reveal**: signed-in buyers ask for the seller's details on a
   listing. That is recorded as an enquiry, which the seller sees as a count on
   each listing. A member can ask 30 sellers a day.

@@ -248,8 +248,6 @@ export async function makeBaseline(
     contactEmail: "maeve@example.com",
     bio: "Out in the Maharees most weekends since 2018. Everything here is my own gear, ridden and looked after, and I am happy to let you try it before you buy.",
   });
-  // The reviewer needs a name of their own, or the review section asks for a
-  // profile instead of a rating (app.ts, "profile-required").
   await buyer.put("/me", {
     displayName: "Fionn Casey",
     county: "Galway",

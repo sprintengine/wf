@@ -183,15 +183,15 @@ test("selling: the empty form, the form with errors, and the way in", async ({
       ).toBeVisible();
     });
 
-    // Step 1: somebody the API has never heard of, so there is no way to reach
-    // them yet and the profile form is asked for before the listing form.
+    // Somebody the API has never heard of goes straight to the ad too, with
+    // the address they signed in with as the one buyers are shown.
     await shoot("sell-contact", width, { as: NEWCOMER }, async (page) => {
       await page.goto("/market/sell");
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-        "First, how buyers reach you",
+        "What are you selling?",
       );
       await expect(
-        page.getByRole("button", { name: "Save and continue" }),
+        page.getByRole("button", { name: "Change contact email" }),
       ).toBeVisible();
     });
 
@@ -250,9 +250,9 @@ test("my account: every tab", async ({ shoot, baseline }) => {
 
     await shoot("me-profile", width, { as: SELLER }, async (page) => {
       await page.goto("/market/me/profile");
-      await expect(
-        page.getByRole("textbox", { name: "Display name" }),
-      ).toHaveValue("Maeve Doyle");
+      await expect(page.getByRole("textbox", { name: "Nickname" })).toHaveValue(
+        "Maeve Doyle",
+      );
     });
 
     // The gate, which is what /me is for anyone not signed in.

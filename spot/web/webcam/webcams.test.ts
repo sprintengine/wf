@@ -22,7 +22,7 @@ function row(
 }
 const [estuary] = webcamsOf("kilcrea");
 const [beach] = webcamsOf("donabate");
-const [rocks] = webcamsOf("portrane");
+const [, rocks] = webcamsOf("portrane");
 
 describe("the spots with a webcam", () => {
   it("are the ones with a photo, and no other", () => {
@@ -32,7 +32,8 @@ describe("the spots with a webcam", () => {
     expect(webcamsOf("constructor")).toEqual([]);
   });
   it("may have several", () => {
-    expect(webcamsOf("portrane")).toHaveLength(2);
+    for (const spot of ["portrane", "donabate", "donabate-north-beach"])
+      expect(new Set(webcamsOf(spot).map((w) => w.name)).size).toBe(3);
   });
 });
 

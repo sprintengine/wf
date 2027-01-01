@@ -8,6 +8,7 @@ export const WEBCAM_SPOTS = [
   "malahide-estuary",
   "kilcrea",
   "donabate",
+  "donabate-north-beach",
   "portrane",
 ] as const;
 

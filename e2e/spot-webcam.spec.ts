@@ -51,24 +51,28 @@ test("a spot with several webcams goes round them by its arrows", async ({
   await withPicture(page);
   await page.goto("/spot/portrane");
   const canvas = webcam(page).locator("canvas");
-  const rocks = /over the rocks/;
-  const cliff = /from the cliff/;
+  const beach = /^The beach at Portrane/;
+  const rocks = /^The bay over the rocks/;
+  const towerBay = /^Tower Bay from the cliff/;
   const picture = webcam(page).locator("[data-webcam-picture]").first();
   const drawn = () =>
     expect(picture).toHaveAttribute("data-drawn", "true", { timeout: 60000 });
-  await expect(canvas).toHaveAttribute("aria-label", rocks, { timeout: 30000 });
+  await expect(canvas).toHaveAttribute("aria-label", beach, { timeout: 30000 });
   await drawn();
-  await page.getByRole("button", { name: "Next webcam" }).click();
-  await expect(canvas).toHaveAttribute("aria-label", cliff);
-  await drawn();
-  await page.getByRole("button", { name: "Next webcam" }).click();
+  const next = page.getByRole("button", { name: "Next webcam" });
+  await next.click();
   await expect(canvas).toHaveAttribute("aria-label", rocks);
+  await drawn();
+  await next.click();
+  await expect(canvas).toHaveAttribute("aria-label", towerBay);
+  await next.click();
+  await expect(canvas).toHaveAttribute("aria-label", beach);
   await page.getByRole("button", { name: "Previous webcam" }).click();
-  await expect(canvas).toHaveAttribute("aria-label", cliff);
+  await expect(canvas).toHaveAttribute("aria-label", towerBay);
   await drawn();
   expect(errors).toEqual([]);
   await expect(webcam(page).locator("[data-webcam-name]")).toHaveText(
-    "The cliff",
+    "Tower Bay",
   );
   // One webcam has nothing to go to.
   await page.goto("/spot/kilcrea");

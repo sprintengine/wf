@@ -13,9 +13,15 @@ import { hasWebcam, type WebcamSpot } from "../../../shared/web/webcamSpots";
 import type { WaveRow } from "../report/blends";
 import {
   donabate,
+  donabateSmallBeach,
+  donabateTower,
   malahideNorth,
-  portraneCliff,
+  northBeach,
+  northBeachNorthEnd,
+  northBeachRocks,
+  portraneBeach,
   portraneRocks,
+  towerBay,
   type Conditions,
   type Swell,
   type View,
@@ -44,19 +50,64 @@ const estuary: Webcam = {
   load: malahideNorth,
 };
 
+/** A beach on the open sea, whose tide the engine moves itself. */
+const beach = (
+  name: string,
+  facing: number,
+  load: View,
+  alt: string,
+): Webcam => ({ name, alt, facing, sill: null, photoTide: null, load });
+
 const WEBCAMS: Readonly<Record<WebcamSpot, readonly Webcam[]>> = {
   "malahide-estuary": [estuary],
   kilcrea: [estuary],
   donabate: [
-    {
-      alt: "The beach from its north end, looking south along the sand and the sea.",
-      facing: 163.4,
-      sill: null,
-      photoTide: null,
-      load: donabate,
-    },
+    beach(
+      "The beach",
+      163.4,
+      donabate,
+      "The beach from its north end, looking south along the sand and the sea.",
+    ),
+    beach(
+      "The tower",
+      105.7,
+      donabateTower,
+      "The sea from the grass by the Martello tower, looking east over the rocks.",
+    ),
+    beach(
+      "The small beach",
+      176.7,
+      donabateSmallBeach,
+      "The small beach from the dune, looking south over the sea to Howth.",
+    ),
+  ],
+  "donabate-north-beach": [
+    beach(
+      "The beach",
+      71.7,
+      northBeach,
+      "The north beach from the grass, looking east over the rocks to Lambay Island.",
+    ),
+    beach(
+      "The rocks",
+      73.7,
+      northBeachRocks,
+      "The sea over the rocks at the north beach, looking east to Lambay Island.",
+    ),
+    beach(
+      "The north end",
+      172.2,
+      northBeachNorthEnd,
+      "The north beach from its north end, looking south along the sand to Howth.",
+    ),
   ],
   portrane: [
+    beach(
+      "The beach",
+      67.7,
+      portraneBeach,
+      "The beach at Portrane, looking east over the sand and the rocks to the sea.",
+    ),
     {
       name: "The rocks",
       alt: "The bay over the rocks at Portrane, looking north to Rush.",
@@ -65,14 +116,12 @@ const WEBCAMS: Readonly<Record<WebcamSpot, readonly Webcam[]>> = {
       photoTide: 2.9,
       load: portraneRocks,
     },
-    {
-      name: "The cliff",
-      alt: "The sea from the cliff at Portrane, looking south-east over a small stony beach.",
-      facing: 123.9,
-      sill: null,
-      photoTide: 3,
-      load: portraneCliff,
-    },
+    beach(
+      "Tower Bay",
+      121.6,
+      towerBay,
+      "Tower Bay from the cliff, looking south-east over the small stony beach.",
+    ),
   ],
 };
 

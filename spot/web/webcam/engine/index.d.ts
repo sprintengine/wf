@@ -64,6 +64,18 @@ export const malahideNorth: View;
 
 export const portraneRocks: View;
 
-export const portraneCliff: View;
+export const portraneBeach: View;
+
+export const towerBay: View;
 
 export const donabate: View;
+
+export const donabateTower: View;
+
+export const donabateSmallBeach: View;
+
+export const northBeach: View;
+
+export const northBeachRocks: View;
+
+export const northBeachNorthEnd: View;

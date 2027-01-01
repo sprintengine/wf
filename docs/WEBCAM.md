@@ -7,16 +7,18 @@ the hour the page shows. The F and the 5 of Force 5 over it say whose it is; the
 hour is the page's to say.
 
 - `spot/web/webcam/webcams.ts` lists the spots that have one, and turns
-  the page's row into what the engine takes. A spot may have several: arrows at the sides of the picture, or a swipe, go round them. One may have a name, small on the picture.
+  the page's row into what the engine takes. A spot may have several: arrows at
+  the sides of the picture, or a swipe, go round them. One may have a name, small
+  on the picture. Donabate, Donabate North Beach and Portrane have three each.
 - `spot/web/webcam/WebcamCard.tsx` and `WebcamPicture.tsx` are the card, its
   picture, the label and the wind's arrow. The arrow is turned to the way
   the camera faces, so it points the way the wind blows over the water in view.
   So is the small compass beside it. Play and pause is in the middle, as on a
   video: out of sight while it plays, until the pointer is over the picture or a
   finger taps it.
-- `spot/web/webcam/engine/` draws it, with three.js: the Force 5 physics engine, as
-  built files from its own private repository. Do not edit them here. It is fetched only for
-  these spots, once the picture is in sight, and stops while it is out of sight.
+- `spot/web/webcam/engine/` draws it, with three.js: the Force 5 physics
+  engine, as built files from its own private repository. Do not edit them here.
+  It is fetched only for these spots, once the picture is in sight, and stops while it is out of sight.
   A browser that cannot draw it gets the satellite picture; a reader who asks
   for less motion gets one still, until they press play.
 

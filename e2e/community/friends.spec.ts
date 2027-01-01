@@ -161,7 +161,7 @@ test("a rider is found by their whole email, until they turn it off", async ({
   await expect(kit.getByRole("button", { name: "Add juno" })).toBeVisible();
 
   const juno = await as("juno");
-  await open(juno, "/friends");
+  await open(juno, "/settings#privacy");
   const byEmail = juno.getByRole("switch", {
     name: "Riders with your email can find you",
   });

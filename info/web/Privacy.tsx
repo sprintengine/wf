@@ -504,9 +504,9 @@ function Accounts() {
             If you turn notifications on for a phone or a computer, its browser
             gives us an address to send them to. They go through the service of
             whoever makes that browser, such as Google, Apple, Mozilla or
-            Microsoft, encrypted so that only your device can read them. We
-            delete the address when you turn them off, when you sign out there,
-            or when your browser tells us it no longer works.
+            Microsoft, encrypted so that only your device can read them. Signing
+            out there makes the address stop working. We delete it when you turn
+            notifications off, or the first time it no longer works.
           </P>
         </Section>
       )}

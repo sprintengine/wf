@@ -1,6 +1,7 @@
 import { SAMPLE_CLOCK } from "./columns";
 import {
   chooseUnits,
+  closeSettings,
   expect,
   openChart,
   openFromMenu,
@@ -9,12 +10,13 @@ import {
   siteRow,
   SPOTS_KEY,
   test,
+  settingsPage,
 } from "./fixtures";
 
 /**
- * Settings (src/SettingsPage.tsx) and the tour (src/Tour.tsx): Settings saves
- * to the preferences the stars are rated on, so the lights and the chosen
- * spot's card re-rate as it closes; the tour plays when the menu asks for it.
+ * Settings (src/SettingsPage.tsx) and the tour (src/Tour.tsx): what is set
+ * in Settings is kept at once in the preferences the stars are rated on, so the
+ * lights and the chosen spot's card are rated again; the tour plays when the menu asks for it.
  */
 
 /** An afternoon of the sample run, when the lights are rated. */
@@ -30,7 +32,7 @@ const lightStars = (page: Page) =>
     return count;
   });
 
-test("Settings holds the rider's settings on one page and saves them, and the lights re-rate", async ({
+test("Settings holds the rider's settings on one page and keeps them, and the lights re-rate", async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -50,7 +52,7 @@ test("Settings holds the rider's settings on one page and saves them, and the li
   const lightsBefore = await lightStars(page);
 
   await openFromMenu(page, "Settings");
-  const settings = page.getByRole("dialog", { name: "Settings" });
+  const settings = settingsPage(page);
   await expect(
     settings.getByRole("heading", { name: "Settings", exact: true }),
   ).toBeVisible();
@@ -59,17 +61,19 @@ test("Settings holds the rider's settings on one page and saves them, and the li
   await expect(
     settings
       .getByRole("navigation", { name: "All settings" })
-      .getByRole("button"),
+      .getByRole("link"),
   ).toHaveText([
-    "About you80 kg, dark",
-    "UnitsKnots, feet",
-    "ForecastForce 5",
     "Wind strength11 to 35 kn",
     "Wind directionNo offshore",
     "Riding upwindNot yet",
+    "ForecastForce 5",
+    "UnitsKnots, feet",
+    "About you80 kg, dark",
+    "NotificationsReplies, events and comments",
+    "PrivacyWho can find you",
   ]);
   await expect(settings.locator(".st-h")).toHaveText(["Wind strength"]);
-  for (const name of ["Next", "Back", "Skip"])
+  for (const name of ["Next", "Back", "Skip", "Save", "Cancel"])
     await expect(
       settings.getByRole("button", { name, exact: true }),
     ).toHaveCount(0);
@@ -317,10 +321,9 @@ test("Settings holds the rider's settings on one page and saves them, and the li
   await expect(below).toHaveText("15°");
   await expect(down).toHaveAttribute("aria-valuetext", "15° downwind");
 
-  await settings.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(settings).toHaveCount(0);
+  await closeSettings(page);
 
-  // Saved where the chart and every page read the rider.
+  // Kept where the chart and every page read the rider.
   const rider = await page.evaluate(
     () => JSON.parse(localStorage.getItem("force5.prefs.v1")!).rider,
   );
@@ -359,33 +362,21 @@ test("Settings holds the rider's settings on one page and saves them, and the li
         JSON.parse(localStorage.getItem("force5.prefs.v1")!).rider.custom.wind
           .min,
     );
-  // Opened again, it starts from what was saved; Escape keeps nothing new,
-  // and nor does the close button. There is no Cancel beside Save.
-  await openFromMenu(page, "Settings");
-  await expect(floor).toHaveAttribute("aria-valuetext", "15 kn");
-  await floor.focus();
-  await page.keyboard.press("ArrowLeft");
-  await page.keyboard.press("Escape");
-  await expect(settings).toHaveCount(0);
-  expect(await storedMin()).toBe(15);
+  // Opened again, it starts from what was kept, and a change is kept as it is
+  // made.
   await openFromMenu(page, "Settings");
   await expect(floor).toHaveAttribute("aria-valuetext", "15 kn");
   await floor.focus();
   await page.keyboard.press("ArrowLeft");
   await expect(floor).toHaveAttribute("aria-valuetext", "14 kn");
-  await expect(
-    settings.getByRole("button", { name: "Cancel", exact: true }),
-  ).toHaveCount(0);
-  await settings.getByRole("button", { name: "Close", exact: true }).click();
-  await expect(settings).toHaveCount(0);
-  expect(await storedMin()).toBe(15);
+  await closeSettings(page);
+  expect(await storedMin()).toBe(14);
 
-  // Reset to ours, saved, leaves no rating of their own; weight stays.
+  // Reset to ours leaves no rating of their own; weight stays.
   await openFromMenu(page, "Settings");
   await reset.click();
   await expect(reset).toHaveCount(0);
-  await settings.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(settings).toHaveCount(0);
+  await closeSettings(page);
   const after = await page.evaluate(
     () => JSON.parse(localStorage.getItem("force5.prefs.v1")!).rider,
   );
@@ -400,12 +391,12 @@ test("on a phone Settings is the list, then one setting with a way back", async 
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/?settings");
-  const settings = page.getByRole("dialog", { name: "Settings" });
+  await page.goto("/settings");
+  const settings = settingsPage(page);
   const list = settings.getByRole("navigation", { name: "All settings" });
   await expect(list).toBeVisible({ timeout: 30000 });
   await expect(settings.locator(".st-pane")).toHaveCount(0);
-  await list.getByRole("button", { name: /^Wind strength/ }).click();
+  await list.getByRole("link", { name: /^Wind strength/ }).click();
   await expect(list).toHaveCount(0);
   await expect(
     settings.getByRole("heading", { name: "Wind strength" }),
@@ -414,8 +405,8 @@ test("on a phone Settings is the list, then one setting with a way back", async 
     .getByRole("slider", { name: "Too light below" })
     .press("ArrowRight");
   // Back on the list, on the row it was opened from, with what it is now.
-  await settings.getByRole("button", { name: "All settings" }).click();
-  const row = list.getByRole("button", { name: /^Wind strength/ });
+  await settings.getByRole("link", { name: "All settings" }).click();
+  const row = list.getByRole("link", { name: /^Wind strength/ });
   await expect(row).toBeFocused();
   await expect(row).toContainText("12 to 35 kn");
   await expect(
@@ -462,7 +453,7 @@ test("Settings starts from ours over settings stored before 25 October 2026, wit
   );
   await openChart(page);
   await openFromMenu(page, "Settings");
-  const settings = page.getByRole("dialog", { name: "Settings" });
+  const settings = settingsPage(page);
   await settingsPart(page, "About you");
   await expect(
     settings.getByRole("spinbutton", { name: "Weight" }),
@@ -515,7 +506,7 @@ test("the menu plays the tour to the end, and on to Settings; Escape leaves it",
   await expect(layersSheetOpen(page)).toHaveCount(0);
   await card(page).getByRole("button", { name: "Open Settings" }).click();
   await expect(card(page)).toHaveCount(0);
-  await expect(page.getByRole("dialog", { name: "Settings" })).toBeVisible();
+  await expect(settingsPage(page)).toBeVisible();
 });
 
 /** A row of the menu that opens no dialog of the menu's own naming. */

@@ -173,7 +173,7 @@ for (const { width, height } of [
     test("settings, at the forecast's part", async ({ page }) => {
       await openMap(page);
       await openFromMenu(page, "Settings");
-      await page.locator(".st-part.is-forecast").scrollIntoViewIfNeeded();
+      await settingsPart(page, "Forecast");
       await shoot(page, "settings", width);
     });
 

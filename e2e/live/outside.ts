@@ -85,6 +85,13 @@ export function clerkSigned(body: string, key: string): Record<string, string> {
   };
 }
 
+/**
+ * What the whole browser asks its maker for by itself, whatever page it is on:
+ * nothing of the site's, whose own use of any other Google address is refused.
+ */
+const BROWSERS_OWN =
+  /^((accounts|www|update|clients\d*|android\.clients)\.google\.com|(content-autofill|optimizationguide-pa|safebrowsing|safebrowsingohttpgateway|update|passwordsleakcheck-pa)\.googleapis\.com)$/;
+
 /** An email as the site hands it to Cloudflare. */
 export interface Email {
   to: string;
@@ -180,9 +187,6 @@ export class Outside {
         return this.push(url.href, bytes, headers);
       case "api.clerk.com":
         return this.clerk(url, method);
-      // The whole browser asks for itself, whatever page it is on.
-      case "accounts.google.com":
-        return { status: 404 };
       case "email.test":
         if (this.emailIsDown) return json({}, 500);
         this.emails.push(JSON.parse(body) as Email);
@@ -192,6 +196,7 @@ export class Outside {
       case "tiles.openfreemap.org":
         return this.coast(url.pathname);
     }
+    if (BROWSERS_OWN.test(url.hostname)) return { status: 404 };
     this.refused.push(`${method} ${url.origin}${url.pathname}`);
     return json({ error: "Nothing outside answers this" }, 502);
   }

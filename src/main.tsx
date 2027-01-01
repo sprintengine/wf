@@ -28,6 +28,7 @@ import {
   isMarketPath,
   isMissingPath,
   isRidersPath,
+  isAwardPath,
   isSharedSessionPath,
   isSpotPath,
   isSwitchedOffPath,
@@ -138,6 +139,8 @@ const SharedSessionPage = React.lazy(
 );
 const isSession =
   FEATURES.sessions && isSharedSessionPath(window.location.pathname);
+const AwardPage = React.lazy(() => import("../spot/web/riders/AwardPage"));
+const isAward = FEATURES.sessions && isAwardPath(window.location.pathname);
 
 // Lost and found (spot/web/lostfound): a bundle of its own in the spot pages'
 // frame. Switched off, its path was sent on to `/` above.
@@ -221,6 +224,7 @@ else if (
   isLostFound ||
   isEvent ||
   isSession ||
+  isAward ||
   isAccount ||
   isPoints ||
   isAddWebcam ||
@@ -266,6 +270,8 @@ else if (
             <AddWebcam />
           ) : isSession ? (
             <SharedSessionPage />
+          ) : isAward ? (
+            <AwardPage />
           ) : (
             <SpotPages />
           )}

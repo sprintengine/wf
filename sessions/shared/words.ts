@@ -121,3 +121,11 @@ export const boardValue = (board: Board, value: number) => {
   const { digits } = BOARD_WORDS[board];
   return digits ? value.toFixed(digits) : thousands.format(Math.round(value));
 };
+/** That, and its unit. */
+export const boardFigure = ({
+  board,
+  value,
+}: {
+  board: Board;
+  value: number;
+}) => [boardValue(board, value), BOARD_WORDS[board].unit ?? ""] as const;

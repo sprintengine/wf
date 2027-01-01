@@ -3,6 +3,7 @@
  * misconfigured service fails at boot rather than on the first request.
  */
 import { createHmac } from "node:crypto";
+import { FIRST_MONTH } from "../../../sessions/shared/awards.js";
 import { isPriced } from "../../../companion/api/budget.js";
 
 export type AuthMode = "clerk" | "dev";
@@ -79,6 +80,8 @@ export interface Config {
    * Whoever is on it is staff, and nobody else is.
    */
   staff: string[];
+  /** AWARDS_FROM: the first month that is won, YYYY-MM. Only a test sets it. */
+  awardsFrom: string;
   auth: {
     mode: AuthMode;
     clerkSecretKey: string | null;
@@ -225,6 +228,7 @@ export function loadConfig(
       expoAccessToken: env.EXPO_ACCESS_TOKEN?.trim() || null,
     },
     staff: list(env.SITE_STAFF),
+    awardsFrom: env.AWARDS_FROM ?? FIRST_MONTH,
     auth: {
       mode: authMode,
       clerkSecretKey,

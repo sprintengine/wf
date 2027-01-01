@@ -108,7 +108,9 @@ export function isSwitchedOffPath(
     (!features.points && isPointsPath(pathname)) ||
     (!features.comments && isAddWebcamPath(pathname)) ||
     (!features.sessions &&
-      (isRidersPath(pathname) || isSharedSessionPath(pathname)))
+      (isRidersPath(pathname) ||
+        isSharedSessionPath(pathname) ||
+        isAwardPath(pathname)))
   );
 }
 
@@ -252,6 +254,12 @@ export const isSharedSessionPath = (pathname: string) =>
   SESSION_PATH.test(pathname);
 export const sharedSessionHref = (id: string) =>
   `/activity/${encodeURIComponent(id)}`;
+/** The page of an award its rider has shared, `/award/<id>`. */
+const AWARD_PATH = /^\/award(\/|$)/;
+export const isAwardPath = (pathname: string) => AWARD_PATH.test(pathname);
+export const awardHref = (id: string) => `/award/${encodeURIComponent(id)}`;
+export const awardFromPath = (pathname: string): string | null =>
+  /^\/award\/([0-9a-z]+)\/?$/.exec(pathname)?.[1] ?? null;
 export const sharedSessionFromPath = (pathname: string): string | null =>
   /^\/activity\/([0-9a-z]+)\/?$/.exec(pathname)?.[1] ?? null;
 
@@ -670,6 +678,7 @@ export const APP_ROUTES: readonly string[] = [
   TRACK_HREF,
   "/event",
   "/activity",
+  "/award",
   ACCOUNT_HREF,
   POINTS_HREF,
 ];

@@ -2869,3 +2869,21 @@ the sea to its west, and Tide is close in on Malahide estuary, where its sand,
 shallows and channel show. They are pictures of the chart itself, light and
 dark, taken by `scripts/layer-pictures.mjs`: run it again when a field's colours
 change. This replaces the bands of colour of 2026-12-27.
+
+**2027-01-01 — A month and a year on the leaderboards are won.** The owner: "if
+you get one of these in one month, you get some sort of award for it", "at the
+end of the year then you get another prize", "like a nice award badge". There
+are four to win: fastest rider, furthest in total, furthest in one activity and
+most jibes. Each has its own picture, each month its own colours, and a year's
+is larger, in gold with ribbons (sessions/shared/badge.ts).
+
+- **Picked on the 3rd, and kept.** That leaves two days to save what was ridden
+  on the last one. Riders who are level both win. What is published or deleted
+  afterwards changes nothing, but the site's team deleting an activity takes its
+  rider's awards for that month and year.
+- **It comes up by itself,** on the next page its rider opens, with Share
+  beside Close. The owner: "share button is key as well".
+- **Its link is the rider's to give.** It opens for anyone, and shows that one
+  award. Nobody else is given the link on the site.
+- **They are on the rider's page under the trophies,** and the last month's
+  winners are under the leaderboards.

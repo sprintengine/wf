@@ -6,6 +6,7 @@ import type { SharedLine } from "../shared/types.js";
 import {
   SAME_KM,
   SAME_MINUTES,
+  type AwardRow,
   type MapLimit,
   type SessionRow,
   type SessionsRepo,
@@ -67,6 +68,18 @@ export function sqliteSessionsRepo(
            (select count(*) from saved_session_flags f
             where f.session_id = s.id) as flags
     from saved_sessions s join users u on u.id = s.user_id`;
+
+  const awards = () => sql`
+    select a.id, a.user_id as "userId", a.board, a.period, a.value, a.seen,
+           u.display_name as name, u.handle
+    from session_awards a join users u on u.id = a.user_id`;
+  const award = (row: AwardRow): AwardRow => ({
+    ...row,
+    seen: Boolean(row.seen),
+  });
+  const stillKnown = () => sql`
+    exists (select 1 from saved_sessions s
+            where s.user_id = a.user_id and s.published)`;
 
   /** Whether the rider has as many on the map as they can. */
   const full = async (tx: Tx, userId: string, { since, most }: MapLimit) => {
@@ -172,7 +185,7 @@ export function sqliteSessionsRepo(
       await sql`
         update saved_sessions set published = ${published} where id = ${id}`;
     },
-    async board(board, from, limit, reader) {
+    async board(board, from, limit, reader, before) {
       const value =
         board === "speed"
           ? sql`max(s.top_knots)`
@@ -186,6 +199,7 @@ export function sqliteSessionsRepo(
           select s.user_id, ${value} as value
           from saved_sessions s
           where s.published ${from ? sql`and s.day >= ${from}` : sql``}
+            ${before ? sql`and s.day < ${before}` : sql``}
           group by s.user_id
           having ${value} > 0
         ), placed as (
@@ -205,6 +219,48 @@ export function sqliteSessionsRepo(
         value,
         place,
       }));
+    },
+    async settled() {
+      const rows = await sql<{ period: string }[]>`
+        select period from award_periods`;
+      return rows.map(({ period }) => period);
+    },
+    async settle(period, winners, at) {
+      await sql.begin(async (tx) => {
+        const fresh = await tx`
+          insert into award_periods (period, settled_at)
+          values (${period}, ${at}) on conflict do nothing returning period`;
+        if (!fresh.length) return;
+        for (const { id, userId, board, value } of winners)
+          await tx`
+            insert into session_awards (id, user_id, board, period, value)
+            values (${id}, ${userId}, ${board}, ${period}, ${value})`;
+      });
+    },
+    async awardsOf(userId) {
+      const rows = await sql<AwardRow[]>`
+        ${awards()} where a.user_id = ${userId}`;
+      return rows.map(award);
+    },
+    async winners(period) {
+      const rows = await sql<AwardRow[]>`
+        ${awards()} where a.period = ${period} and ${stillKnown()}
+        order by u.handle`;
+      return rows.map(award);
+    },
+    async award(id) {
+      const rows = await sql<AwardRow[]>`
+        ${awards()} where a.id = ${id} and ${stillKnown()}`;
+      return rows.length ? award(rows[0]) : null;
+    },
+    async seeAwards(userId) {
+      await sql`update session_awards set seen = ${true} where user_id = ${userId}`;
+    },
+    async takeAwards(userId, periods) {
+      for (const period of periods)
+        await sql`
+          delete from session_awards
+          where user_id = ${userId} and period = ${period}`;
     },
     async addWatch(watch, at) {
       await sql`
@@ -239,6 +295,7 @@ export function sqliteSessionsRepo(
     async forget(userId) {
       await sql.begin(async (tx) => {
         await tx`delete from session_watches where user_id = ${userId}`;
+        await tx`delete from session_awards where user_id = ${userId}`;
         await tx`delete from saved_session_flags where user_id = ${userId}`;
         await tx`delete from saved_sessions where user_id = ${userId}`;
       });

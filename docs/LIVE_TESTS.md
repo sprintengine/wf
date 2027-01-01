@@ -40,6 +40,8 @@ wrist, and Gust's answers.
   takes down, deleted words that must be read nowhere again, forged sign-ins, a linked watch, alerts.
 - `mentions.spec.ts`: what an @ in a comment links to, for each reader, and what
   it says once the thing is deleted or its owner has left.
+- `awards.spec.ts`: a month and a year that are won, from the timer that picks
+  the winners to the badge, its link and its picture, and what takes one away.
 - `journeys.spec.ts`: the main journeys in real browsers, a video sent from a
   phone among them.
 

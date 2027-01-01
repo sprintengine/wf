@@ -54,6 +54,7 @@ import {
 } from "../../../ui";
 import { tv } from "../../../ui/tv";
 import { dublinDate } from "../spot";
+import { Awards } from "./Awards";
 import { MonthBars } from "./MonthBars";
 import { SessionDialog } from "./SessionDialog";
 import { Trophy } from "./Trophy";
@@ -349,6 +350,7 @@ function Sessions({
       )}
 
       <Cups trophies={rider.trophies} />
+      <Awards awards={rider.awards ?? []} name={rider.name} />
 
       {sessions.length > 0 && (
         <div className={s.top()}>

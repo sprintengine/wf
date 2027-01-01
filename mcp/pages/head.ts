@@ -14,6 +14,7 @@ import {
   INFO_PAGES,
   infoPageOf,
   isEventPath,
+  isAwardPath,
   isSharedSessionPath,
   pointFromId,
   pointId,
@@ -106,6 +107,7 @@ export const isStubPath = (pathname: string) =>
  */
 export const isSharedPath = (pathname: string) =>
   isEventPath(pathname) ||
+  isAwardPath(pathname) ||
   isSharedSessionPath(pathname) ||
   reportIdFromPath(pathname) !== null;
 

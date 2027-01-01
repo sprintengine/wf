@@ -17,6 +17,7 @@ import { sqliteEventsRepo } from "../../../events/api/repo-sqlite.js";
 import { sqliteFriendsRepo } from "../../../friends/api/repo-sqlite.js";
 import { sqliteLostFoundRepo } from "../../../lostfound/api/repo-sqlite.js";
 import type { ForecastSource } from "../../../mcp/api/httpSource.js";
+import { settleAwards } from "../../../sessions/api/awards.js";
 import { sqliteSessionsRepo } from "../../../sessions/api/repo-sqlite.js";
 import type { Mailer } from "../../../site/api/mail.js";
 import {
@@ -83,6 +84,7 @@ export async function createServer(
       ? { siteUrl: config.mail.siteUrl, to: config.mail.replyTo, send }
       : undefined;
 
+  const sessions = sqliteSessionsRepo(db);
   const app = createApp({
     repo: sqliteRepo(db),
     community: sqliteCommunityRepo(db),
@@ -98,7 +100,7 @@ export async function createServer(
     comments: { repo: sqliteCommentsRepo(db) },
     lostFound: { repo: sqliteLostFoundRepo(db) },
     events: { repo: sqliteEventsRepo(db) },
-    sessions: { repo: sqliteSessionsRepo(db) },
+    sessions: { repo: sessions },
     friends: { repo: sqliteFriendsRepo(db) },
     videos: {
       repo: sqliteVideosRepo(db),
@@ -145,7 +147,11 @@ export async function createServer(
     app,
     /** A pass of the alerts, due every fifteen minutes. */
     evaluate: async () => {
-      if (evaluating) await evaluator.pass();
+      await Promise.all([
+        evaluating && evaluator.pass(),
+        features.sessions &&
+          settleAwards(sessions, new Date(), config.awardsFrom),
+      ]);
     },
   };
 }

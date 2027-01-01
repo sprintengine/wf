@@ -33,6 +33,8 @@ import { userIdOf } from "./outside";
 export const SITE = "https://wingfoil.test";
 export const API = "https://api.wingfoil.test";
 export const ANNOUNCER = "live-announcements-token";
+/** So that there are months and a year to win, whenever this is run. */
+export const AWARDS_FROM = `${new Date().getUTCFullYear() - 2}-01`;
 
 const DIST = ".e2e/dist";
 const WORKER = "market/api/dist/api.js";
@@ -61,6 +63,7 @@ const VARS: Record<string, string> = {
   CLERK_SECRET_KEY: "sk_test_live",
   SITE_STAFF: userIdOf(STAFF),
   ALERTS_ADMIN_TOKEN: ANNOUNCER,
+  AWARDS_FROM,
 };
 
 const TYPES: Record<string, string> = {

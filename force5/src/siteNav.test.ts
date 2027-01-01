@@ -466,6 +466,7 @@ describe("APP_ROUTES", () => {
       "/track",
       "/event",
       "/activity",
+      "/award",
       "/account",
       "/points",
     ]);

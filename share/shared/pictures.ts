@@ -5,7 +5,15 @@
  * under 28.
  */
 import { windColor } from "../../force5/src/windPalette.js";
-import { Canvas, drawable, textWidth, type FaceName } from "./canvas.js";
+import {
+  Canvas,
+  drawable,
+  outline,
+  textWidth,
+  type FaceName,
+} from "./canvas.js";
+import { badgeOf, type Shape } from "../../sessions/shared/badge.js";
+import type { Award } from "../../sessions/shared/types.js";
 import { countyName } from "../../site/shared/county.js";
 
 export const PICTURE = { width: 1200, height: 630 } as const;
@@ -337,6 +345,85 @@ export function drawWords({ over, title, lines }: WordsPicture): Canvas {
       i ? INK["ink-muted"] : INK["ink-2"],
     ),
   );
+  return c;
+}
+
+export interface AwardPicture extends Pick<Award, "board" | "period"> {
+  /** What it was won for: "Fastest rider". */
+  title: string;
+  /** When, and who by. */
+  when: string;
+  name: string;
+  /** The figure it was won with, and its unit. */
+  figure: readonly [string, string];
+}
+
+/** An award: its badge, and beside it what for, when, who by and with what. */
+export function drawAward(award: AwardPicture): Canvas {
+  const c = new Canvas(PICTURE.width, PICTURE.height, INK.ground);
+  const badge = badgeOf(award);
+  const scale = Math.min(440 / badge.width, 520 / badge.height);
+  const [left, top] = [
+    EDGE + (440 - badge.width * scale) / 2,
+    (PICTURE.height - badge.height * scale) / 2,
+  ];
+  const put = (shapes: readonly Shape[]) => {
+    for (const { path, colour, width, alpha } of shapes)
+      if (width)
+        for (const line of outline(path, left, top, scale))
+          c.stroke(line, width * scale, colour);
+      else c.path(path, left, top, scale, colour, alpha);
+  };
+  put(badge.under);
+  const { x, y, r } = badge.circle;
+  c.within(left + x * scale, top + y * scale, r * scale, () =>
+    put(badge.scene),
+  );
+  // Over the hard edge the scene was cut at.
+  const edge = [
+    Array.from({ length: 121 }, (_, i): [number, number] => {
+      const turn = (i * Math.PI) / 60;
+      const out = (r + 0.9) * scale;
+      return [
+        left + x * scale + out * Math.cos(turn),
+        top + y * scale + out * Math.sin(turn),
+      ];
+    }),
+  ];
+  c.stroke(edge[0], 2 * scale, INK.ground);
+  put(badge.over);
+  const { mark } = badge;
+  c.text(
+    mark.text,
+    left + mark.x * scale,
+    top + mark.y * scale,
+    mark.size * scale,
+    "semibold",
+    mark.colour,
+    "middle",
+  );
+
+  const from = 568;
+  const wide = RIGHT - from;
+  wordmark(c, 112);
+  const title = wrapped("semibold", 64, award.title, wide, 2);
+  title.forEach((line, i) =>
+    c.text(line, from - 3, 236 + i * 74, 64, "semibold", INK.ink),
+  );
+  const below = 236 + (title.length - 1) * 74;
+  c.text(award.when, from, below + 58, 36, "medium", INK["ink-muted"]);
+  const name = drawable(award.name);
+  c.text(
+    name,
+    from,
+    below + 158,
+    fitting("semibold", name, 44, wide),
+    "semibold",
+    INK.ink,
+  );
+  const [value, unit] = award.figure;
+  const end = c.text(value, from - 2, below + 232, 60, "semibold", INK.ink);
+  c.text(unit, end + 8, below + 232, 30, "medium", INK["ink-muted"]);
   return c;
 }
 

@@ -12,6 +12,7 @@ import {
   setChartTime,
   setField,
   test,
+  helpPart,
 } from "./fixtures";
 
 /**
@@ -132,15 +133,15 @@ test("past ICON-EU's three days the sky and the rain go on from GFS", async ({
   expect(gfsFrames.length).toBeGreaterThan(0);
 });
 
-test("its part of About the map says what the hour shows", async ({ page }) => {
+test("its part of Help says what the hour shows", async ({ page }) => {
   await page.addInitScript(
     (key) => localStorage.setItem(key, "weather"),
     CHART_FIELD_KEY,
   );
   await openChart(page);
-  await openFromMenu(page, "About the map");
-  await page.getByRole("tab", { name: "Weather" }).click();
-  const part = page.locator("#map-info-rain");
+  await openFromMenu(page, "Help");
+  await helpPart(page, "Weather");
+  const part = page.locator("[data-part]");
   await expect(part).toBeVisible();
   await expect(part.locator("[data-rain-key]")).toBeVisible();
   await expect(part.locator("[data-rain-line]")).toHaveText(
@@ -163,8 +164,8 @@ test("with no rain published the page still works, and says so", async ({
     CHART_FIELD_KEY,
   );
   await openChart(page);
-  await openFromMenu(page, "About the map");
-  await page.getByRole("tab", { name: "Weather" }).click();
+  await openFromMenu(page, "Help");
+  await helpPart(page, "Weather");
   await expect(page.locator("[data-rain-line]")).toHaveText(
     "There is no weather forecast right now. Try again later.",
     { timeout: 20000 },

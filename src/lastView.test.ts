@@ -30,9 +30,14 @@ describe("the opening address", () => {
     expect(openingPath("/", "?spot=settings")).toBeNull();
   });
 
+  it('sends "About the map", a dialog until January 2027, to Help', () => {
+    expect(openingPath("/", "?about")).toBe("/help");
+    expect(openingPath("/", "?spot=about")).toBeNull();
+  });
+
   it("reads the full chart's old word as the new one", () => {
     expect(openingPath("/", "?chart")).toBe("/?map");
-    expect(openingPath("/", "?chart&about")).toBe("/?map&about=");
+    expect(openingPath("/", "?chart&tour")).toBe("/?map&tour=");
     expect(openingPath("/", "?spot=keel&chart")).toBe("/?spot=keel");
   });
 });

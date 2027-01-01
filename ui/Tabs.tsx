@@ -1,10 +1,10 @@
 import { useRef, type KeyboardEvent, type ReactNode } from "react";
-import { RING_INSIDE, tv, type VariantProps } from "./tv";
+import { RING_INSIDE, tv } from "./tv";
 
 /*
  * The parts of one page or dialog: a row of words, the current one on a soft
- * pill. Down the side of a wide dialog, a column of the same. The arrow keys
- * move between them, as a tab list's do; Tab leaves the list.
+ * pill. The arrow keys move between them, as a tab list's do; Tab leaves the
+ * list. A page's list of parts down the side is ListPage's.
  */
 export const tabsStyles = tv({
   slots: {
@@ -21,14 +21,6 @@ export const tabsStyles = tv({
     // How many the tab holds.
     count: "font-mono text-label text-ink-muted tabular-nums",
   },
-  variants: {
-    vertical: {
-      true: {
-        base: "flex-col gap-0.5 overflow-visible",
-        tab: "w-full justify-start rounded-control px-3 py-2.25",
-      },
-    },
-  },
 });
 
 export interface TabItem<T extends string> {
@@ -40,33 +32,30 @@ export interface TabItem<T extends string> {
   controls?: string;
 }
 
-export type TabsProps<T extends string> = VariantProps<typeof tabsStyles> & {
+export interface TabsProps<T extends string> {
   "aria-label": string;
   tabs: readonly TabItem<T>[];
   value: T;
   onChange: (value: T) => void;
   className?: string;
-};
+}
 
 /** A tab list: one tab selected, the arrow keys to move, Home and End. */
 export function Tabs<T extends string>({
   tabs,
   value,
   onChange,
-  vertical,
   className,
   "aria-label": label,
 }: TabsProps<T>) {
-  const styles = tabsStyles({ vertical });
+  const styles = tabsStyles();
   const list = useRef<HTMLDivElement>(null);
   const move = (event: KeyboardEvent) => {
-    const keys = vertical
-      ? { next: "ArrowDown", prev: "ArrowUp" }
-      : { next: "ArrowRight", prev: "ArrowLeft" };
     const at = tabs.findIndex((t) => t.value === value);
     let to = -1;
-    if (event.key === keys.next) to = (at + 1) % tabs.length;
-    else if (event.key === keys.prev) to = (at - 1 + tabs.length) % tabs.length;
+    if (event.key === "ArrowRight") to = (at + 1) % tabs.length;
+    else if (event.key === "ArrowLeft")
+      to = (at - 1 + tabs.length) % tabs.length;
     else if (event.key === "Home") to = 0;
     else if (event.key === "End") to = tabs.length - 1;
     if (to < 0) return;
@@ -81,7 +70,7 @@ export function Tabs<T extends string>({
       ref={list}
       role="tablist"
       aria-label={label}
-      aria-orientation={vertical ? "vertical" : "horizontal"}
+      aria-orientation="horizontal"
       className={styles.base({ className })}
       onKeyDown={move}
     >

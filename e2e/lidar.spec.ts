@@ -5,12 +5,13 @@ import {
   openChart,
   openFromMenu,
   test,
+  partList,
 } from "./fixtures";
 
 /**
  * The LiDAR layer is off since 2026-10-24 (scripts/lidar/README.md): it
  * covered four stretches of the coast and looked broken everywhere else. No
- * switch in the chart's Layers, no part in "About the map", nothing of it served or asked
+ * switch in the chart's Layers, no part in Help, nothing of it served or asked
  * for, even by a rider whose stored layers still say it is on.
  */
 test("the LiDAR layer is gone, and a rider who had it on reads none of it", async ({
@@ -36,10 +37,10 @@ test("the LiDAR layer is gone, and a rider who had it on reads none of it", asyn
   await expect(sheet.locator('[data-layer="lidar"]')).toHaveCount(0);
   await expect(sheet).not.toContainText("LiDAR");
   await closeLayers(page);
-  await openFromMenu(page, "About the map");
-  const info = page.getByRole("dialog", { name: "About the map" });
-  await expect(info.getByRole("tab", { name: "Currents" })).toBeVisible();
-  await expect(info.getByRole("tab", { name: /LiDAR/ })).toHaveCount(0);
+  await openFromMenu(page, "Help");
+  const list = partList(page, "Help");
+  await expect(list.getByRole("link", { name: "Currents" })).toBeVisible();
+  await expect(list.getByRole("link", { name: /LiDAR/ })).toHaveCount(0);
   // The site has no copy of the index to serve: the build ships none.
   const index = await page.request.get("/lidar/index.json");
   expect(index.headers()["content-type"] ?? "").not.toContain("json");

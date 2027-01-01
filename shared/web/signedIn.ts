@@ -1,4 +1,5 @@
 /** What a page knows of a sign-in before it has loaded one, kept on the device. */
+import { BRAND, brandOfHost, HOME_BRAND } from "../../site/shared/brand";
 import { dropMentions } from "./mentionList";
 
 /**
@@ -33,6 +34,47 @@ export function signedInHint(): boolean {
   } catch {
     return false;
   }
+}
+
+/** On the address of a page whose reader came to sign in. */
+const SIGN_IN_QUERY = "signin";
+
+/**
+ * Where a reader signs in from this page, when that is not here. The identity
+ * provider answers wingfoil.ie alone, so on the site's other address Sign in
+ * leads to the same page there, which opens the sign-in.
+ */
+export function signInElsewhere(at: Location = window.location) {
+  if (BRAND.id === HOME_BRAND.id || !brandOfHost(at.hostname)) return null;
+  const there = new URL(at.pathname + at.search + at.hash, HOME_BRAND.origin);
+  there.searchParams.set(SIGN_IN_QUERY, "1");
+  return there.href;
+}
+
+let cameToSignIn = false;
+
+/**
+ * Whether the reader was sent here to sign in, once. Read off the address as
+ * the page starts (src/main.tsx), before anything else rewrites it.
+ */
+export function takeSignInRequest(): boolean {
+  const asked = cameToSignIn;
+  cameToSignIn = false;
+  return asked;
+}
+
+export function readSignInRequest(): void {
+  const here = new URL(window.location.href);
+  if (!here.searchParams.has(SIGN_IN_QUERY)) return;
+  here.searchParams.delete(SIGN_IN_QUERY);
+  window.history.replaceState(
+    window.history.state,
+    "",
+    here.pathname + here.search + here.hash,
+  );
+  if (!canSignIn()) return;
+  cameToSignIn = true;
+  setSigningIn();
 }
 
 /** The reader has opened the sign-in, and may come back on another page. */

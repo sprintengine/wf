@@ -406,7 +406,9 @@ data they read, and its forecast ages until it is run again. To open the site:
    (`FORCE5_SPOTS_FILE` in `force5/Dockerfile`) and copy their satellite pictures
    to the data host (`scripts/satellite/README.md`). Set `VITE_FEATURE_BRITAIN` to `1`.
 5. **Signing in**, once accounts are open there: Clerk shares one sign-in
-   between two domains only as a paid "satellite domain". It is not set up.
+   between two domains only as a paid "satellite domain". It is not set up. Until
+   it is, Sign in on wingfoiler.co.uk leads to the same page of wingfoil.ie and
+   opens it there (`shared/web/signedIn.ts`).
 
 ### Switching on the community and the marketplace
 

@@ -11,6 +11,7 @@ import {
   createPublicKey,
   createSign,
   generateKeyPairSync,
+  verify,
 } from "node:crypto";
 import { PbfWriter } from "pbf";
 import type { ExpoMessage } from "../../alerts/api/push";
@@ -152,6 +153,10 @@ function coastTile(z: number, x: number, y: number): Uint8Array {
 export class Outside {
   /** Every notification handed to Expo, in order. */
   readonly pushed: ExpoMessage[] = [];
+  /** Every message handed to a browser's push service, sealed as it came. */
+  readonly sealed: { endpoint: string; body: Buffer }[] = [];
+  /** Browsers that have said no since: their service says they are gone. */
+  readonly gone: string[] = [];
   /** Every email handed to Cloudflare, in order. */
   readonly emails: Email[] = [];
   /** Set to have no email taken, as happens. */
@@ -163,10 +168,21 @@ export class Outside {
   /** Set to have Clerk fail to delete an account, as it may. */
   clerkIsDown = false;
 
-  answer(url: URL, method: string, body: string): Answer {
+  answer(
+    url: URL,
+    method: string,
+    bytes: Buffer,
+    headers: { get(name: string): string | null },
+  ): Answer {
+    const body = bytes.toString();
     switch (url.hostname) {
+      case "fcm.googleapis.com":
+        return this.push(url.href, bytes, headers);
       case "api.clerk.com":
         return this.clerk(url, method);
+      // The whole browser asks for itself, whatever page it is on.
+      case "accounts.google.com":
+        return { status: 404 };
       case "email.test":
         if (this.emailIsDown) return json({}, 500);
         this.emails.push(JSON.parse(body) as Email);
@@ -232,6 +248,47 @@ export class Outside {
       last_name: "Neverseen",
       email_addresses: [],
     });
+  }
+
+  /** Takes what is signed for, by the key it says, and for this service. */
+  private push(
+    endpoint: string,
+    body: Buffer,
+    headers: { get(name: string): string | null },
+  ): Answer {
+    if (this.gone.includes(endpoint)) return { status: 410 };
+    const [, head, claims, signature, key] =
+      /^vapid t=([\w-]+)\.([\w-]+)\.([\w-]+), k=([\w-]+)$/.exec(
+        headers.get("Authorization") ?? "",
+      ) ?? [];
+    const point = Buffer.from(key ?? "", "base64url");
+    const signed =
+      point.length === 65 &&
+      verify(
+        "sha256",
+        Buffer.from(`${head}.${claims}`),
+        {
+          key: createPublicKey({
+            format: "jwk",
+            key: {
+              kty: "EC",
+              crv: "P-256",
+              x: point.subarray(1, 33).toString("base64url"),
+              y: point.subarray(33).toString("base64url"),
+            },
+          }),
+          dsaEncoding: "ieee-p1363",
+        },
+        Buffer.from(signature, "base64url"),
+      );
+    const { aud } = JSON.parse(
+      Buffer.from(claims ?? "e30", "base64url").toString(),
+    ) as { aud?: string };
+    if (!signed || aud !== new URL(endpoint).origin) return { status: 403 };
+    if (headers.get("Content-Encoding") !== "aes128gcm" || !headers.get("TTL"))
+      return { status: 400 };
+    this.sealed.push({ endpoint, body });
+    return { status: 201 };
   }
 
   private expo(path: string, body: string): Answer {

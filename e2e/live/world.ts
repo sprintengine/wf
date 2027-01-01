@@ -193,7 +193,12 @@ export class World {
           return this.mf.dispatchFetch(request.url, request as never);
         if (url.origin === SITE) return reply(asset(url.pathname));
         return reply(
-          this.outside.answer(url, request.method, await request.text()),
+          this.outside.answer(
+            url,
+            request.method,
+            Buffer.from(await request.arrayBuffer()),
+            request.headers,
+          ),
         );
       },
     };

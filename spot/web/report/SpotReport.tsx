@@ -2991,12 +2991,21 @@ function Graph({
       phone ? 84 : heldHere ? 54 : 44,
       tagWidth ? tagWidth / 2 + 4 : 0,
     );
+    const tagged = tagRow && (phone || tagAt === at);
+    // "Now" gives way where any of it would be under the tag, as wide as the
+    // tag is drawn.
+    const covered =
+      tagRow &&
+      (Math.abs(mid(tagRow) - X(now)) < TAG_CLEAR ||
+        (tagged &&
+          Math.abs(clampX(mid(tagRow), half) - Math.max(X(now), from + 18)) <
+            half + 14));
     return (
       <>
         {seen({ time: now }) &&
           X(now) >= from &&
           X(now) <= scrolled + width &&
-          !(tagRow && Math.abs(mid(tagRow) - X(now)) < TAG_CLEAR) && (
+          !covered && (
             <span
               className={s.nowTag()}
               style={{ left: Math.max(X(now), from + 18) }}
@@ -3005,7 +3014,7 @@ function Graph({
               Now
             </span>
           )}
-        {tagRow && (phone || tagAt === at) && (
+        {tagged && (
           <span
             className={s.cursorSpot()}
             style={{ left: clampX(mid(tagRow), half) }}

@@ -3333,7 +3333,7 @@ export default function App() {
             }
             // Over the time.
             launcherBottom={84}
-            panelBottom={48}
+            panelBottom={64}
           />
         </Suspense>
       )}

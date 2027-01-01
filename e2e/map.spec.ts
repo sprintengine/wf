@@ -295,6 +295,11 @@ for (const [how, answer] of [
     const bare = page.locator(".map-bare");
     await expect(bare).toBeVisible({ timeout: 15000 });
     await expect(bare.getByRole("button", { name: "Try again" })).toBeVisible();
+    // Over the time, and not across it.
+    const said = (await bare.boundingBox())!;
+    expect(said.y + said.height).toBeLessThanOrEqual(
+      (await chartHour(page).boundingBox())!.y,
+    );
     const start = Number(await chartHour(page).inputValue());
     await chartHour(page).focus();
     await page.keyboard.press("ArrowRight");

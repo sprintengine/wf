@@ -488,11 +488,14 @@ function StarsPart({
           <small>Direction</small>
           <StarGlyphs stars={1} potential={1} size={14} slots="potential" />
         </span>
-        <span className="mi-op">=</span>
-        <span>
-          <small>Your stars</small>
-          <StarGlyphs stars={3} potential={5} size={14} />
-        </span>
+        {/* The sum and its sign keep to one line. */}
+        <div className="mi-sum">
+          <span className="mi-op">=</span>
+          <span>
+            <small>Your stars</small>
+            <StarGlyphs stars={3} potential={5} size={14} />
+          </span>
+        </div>
       </div>
       <h2>The marks</h2>
       <ul className="mi-keys">
@@ -683,30 +686,30 @@ function BlendFigure() {
       .join("") +
     "Z";
   return (
-    <svg className="mi-blend" viewBox="0 0 560 150" aria-hidden="true">
-      <path d={band} fill="var(--color-ink)" opacity="0.07" />
-      {["harmonie", "icon-eu", "ecmwf", "gfs"].map((id, i) => (
+    <div className="mi-blend" aria-hidden="true">
+      <svg viewBox="0 0 560 124">
+        <path d={band} fill="var(--color-ink)" opacity="0.07" />
+        {["harmonie", "icon-eu", "ecmwf", "gfs"].map((id, i) => (
+          <path
+            key={id}
+            d={line([0.2, 1.4, -1.3, 2.2][i])}
+            fill="none"
+            stroke={modelHue(id).wind}
+            strokeWidth="1.5"
+          />
+        ))}
         <path
-          key={id}
-          d={line([0.2, 1.4, -1.3, 2.2][i])}
+          d={line(0)}
           fill="none"
-          stroke={modelHue(id).wind}
-          strokeWidth="1.5"
+          stroke="var(--color-ink)"
+          strokeWidth="2.4"
         />
-      ))}
-      <path
-        d={line(0)}
-        fill="none"
-        stroke="var(--color-ink)"
-        strokeWidth="2.4"
-      />
-      <text x="24" y="142">
-        Close: they agree
-      </text>
-      <text x="400" y="142">
-        Apart: they don&rsquo;t
-      </text>
-    </svg>
+      </svg>
+      <p>
+        <span>Close: they agree</span>
+        <span>Apart: they don&rsquo;t</span>
+      </p>
+    </div>
   );
 }
 

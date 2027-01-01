@@ -145,7 +145,8 @@
    where its foot has the scale. The wind and the lights are all there. */
 .map-bare {
   position: absolute;
-  bottom: calc(var(--map-foot) + 24px);
+  /* Over the time, which the full chart has at its foot and no dock to say so. */
+  bottom: max(calc(var(--map-foot) + 24px), 84px);
   left: 50%;
   transform: translateX(-50%);
   z-index: 8;

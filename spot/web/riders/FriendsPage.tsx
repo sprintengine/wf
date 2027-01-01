@@ -142,6 +142,7 @@ export function FriendsPage({
                   <Row
                     key={person.handle}
                     inList
+                    wrap
                     lead={face(person)}
                     title={<ToPage person={person} />}
                     end={

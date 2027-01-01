@@ -526,6 +526,7 @@ const CHART: Screen[] = [
         await settingsPart(page, name);
         await snap(id);
       }
+      await settingsPart(page, "Riding upwind");
       const answers = settings.getByRole("group", {
         name: "Can you ride upwind?",
       });

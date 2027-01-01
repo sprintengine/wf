@@ -136,7 +136,9 @@ export function SaveCard({
             See your activities
           </Button>
           {saved.until && (
-            <Button href={sharedSessionHref(saved.id)}>See its page</Button>
+            <Button href={sharedSessionHref(saved.id)}>
+              See its page
+            </Button>
           )}
         </div>
       </Card>

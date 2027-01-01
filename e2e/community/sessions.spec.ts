@@ -100,6 +100,10 @@ test("a rider puts a session on the map, everyone sees it, and its rider takes i
   await expect(
     shared(page).getByRole("button", { name: "Take it off the map" }),
   ).toHaveCount(0);
+  // With nothing of the site's behind it, the way back is its spot.
+  await expect(
+    shared(page).getByRole("link", { name: "Back to Dollymount" }),
+  ).toHaveAttribute("href", "/spot/dollymount");
   // The link is theirs to send on, and a chat shows the ride.
   await shared(page)
     .getByRole("button", { name: "Share aoife’s activity" })
@@ -130,7 +134,8 @@ test("a rider puts a session on the map, everyone sees it, and its rider takes i
   await row.click();
   await expect(shared(page)).toBeVisible();
   await expect(page).toHaveURL(/\/activity\/[0-9a-z]+$/);
-  await page.keyboard.press("Escape");
+  // The arrow before its name is the way back to the map.
+  await shared(page).getByRole("link", { name: "Back", exact: true }).click();
   await expect(shared(page)).toHaveCount(0);
   await page.getByRole("button", { name: "Events" }).click();
   await page.getByRole("switch", { name: "Activities" }).click();

@@ -16,8 +16,6 @@ import {
 } from "../../../friends/shared/types";
 import { said } from "../../../shared/web/http";
 import { ShareDialog } from "../../../shared/web/ShareDialog";
-import { useExactTitle } from "../../../shared/web/usePageTitle";
-import { FRIENDS_TITLE } from "../../../site/shared/pageTitle";
 import {
   Avatar,
   Button,
@@ -64,7 +62,6 @@ export function FriendsPage({
 }) {
   const s = styles();
   const { friends: api, signedIn } = reader;
-  useExactTitle(FRIENDS_TITLE);
   const read = useCallback(() => api.mine(), [api]);
   const { loaded, again, set } = useLoaded(signedIn ? read : null);
   const [query, setQuery] = useState("");

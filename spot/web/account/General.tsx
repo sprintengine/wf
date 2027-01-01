@@ -5,8 +5,6 @@ import { useAccount } from "../../../shared/web/account";
 import { DeleteAccount } from "../../../shared/web/DeleteAccount";
 import { useFace } from "../../../shared/web/face";
 import { FEATURES } from "../../../shared/web/features";
-import { useExactTitle } from "../../../shared/web/usePageTitle";
-import { ACCOUNT_TITLE } from "../../../site/shared/pageTitle";
 import { Avatar, Button, PartHead, Row, Rows, Skeleton } from "../../../ui";
 import { tv } from "../../../ui/tv";
 
@@ -20,7 +18,6 @@ const styles = tv({
 });
 
 export default function General() {
-  useExactTitle(ACCOUNT_TITLE);
   const s = styles();
   const auth = useAccount();
   const face = useFace();

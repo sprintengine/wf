@@ -5,8 +5,6 @@ import { eventDay, goingWords } from "../../../events/shared/words";
 import { eventHref } from "../../../force5/src/siteNav";
 import { eventsApi } from "../../../shared/web/eventsApi";
 import { openPage } from "../../../shared/web/openPage";
-import { useExactTitle } from "../../../shared/web/usePageTitle";
-import { YOUR_EVENTS_TITLE } from "../../../site/shared/pageTitle";
 import {
   Button,
   Empty,
@@ -32,7 +30,6 @@ const styles = tv({
 const DAY = 86_400_000;
 
 export default function YourEvents({ reader }: { reader: Reader }) {
-  useExactTitle(YOUR_EVENTS_TITLE);
   const s = styles();
   const { getToken, signedIn } = reader;
   const api = useMemo(() => eventsApi(getToken), [getToken]);

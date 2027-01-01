@@ -42,6 +42,15 @@ import {
   wind,
   type GlyphDef,
 } from "../shared/web/glyphSet";
+import { useExactTitle } from "../shared/web/usePageTitle";
+import {
+  ACCOUNT_TITLE,
+  CONTRIBUTIONS_TITLE,
+  DASHBOARD_TITLE,
+  FRIENDS_TITLE,
+  SETTINGS_TITLE,
+  YOUR_EVENTS_TITLE,
+} from "../site/shared/pageTitle";
 import { SpotFrame } from "../spot/web/Frame";
 import {
   useLoaded,
@@ -120,6 +129,15 @@ const OWN: Record<
 };
 const OWN_PARTS = (Object.keys(OWN) as OwnPart[]).filter((id) => OWN[id].on);
 
+/** The tab's name, signed in or not, and on a phone's list as well. */
+const TITLE: Record<OwnPart, string> = {
+  general: ACCOUNT_TITLE,
+  activities: DASHBOARD_TITLE,
+  events: YOUR_EVENTS_TITLE,
+  friends: FRIENDS_TITLE,
+  contributions: CONTRIBUTIONS_TITLE,
+};
+
 const SETTING_GLYPH: Record<SettingKey, ReactNode> = {
   wind: glyph(wind),
   shore: glyph(compass),
@@ -153,6 +171,11 @@ export default function AccountPages({ at }: { at: string }) {
   const settings = useSettings();
   const url = new URL(at, window.location.origin);
   const named = partOf(url);
+  useExactTitle(
+    isSettingsPath(url.pathname)
+      ? SETTINGS_TITLE
+      : TITLE[(named as OwnPart | null) ?? "general"],
+  );
   // The account itself finds out at once who is signed in; a list of friends or
   // activities, often opened from somebody's link, waits to be asked.
   const reader = useReader(

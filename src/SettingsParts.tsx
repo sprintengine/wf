@@ -67,8 +67,6 @@ import {
   announcePrefs,
   type PrefsChange,
 } from "../shared/web/riderSync";
-import { useExactTitle } from "../shared/web/usePageTitle";
-import { SETTINGS_TITLE } from "../site/shared/pageTitle";
 import { NotificationSettings } from "../spot/web/notifications/NotificationSettings";
 import { PrivacySettings } from "../spot/web/riders/PrivacySettings";
 import type { Reader } from "../spot/web/riders/useSessions";
@@ -269,7 +267,6 @@ export function SettingPart({
   settings: ReturnType<typeof useSettings>;
   reader: Reader;
 }) {
-  useExactTitle(SETTINGS_TITLE);
   const { models, week } = useSettingsData();
   const rider = draftRider(draft, loadPrefs().rider);
   const { title, help } = PARTS[part];

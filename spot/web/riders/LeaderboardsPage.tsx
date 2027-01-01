@@ -1,12 +1,18 @@
 /**
  * The leaderboards, at /leaderboards: a cup for each of the four and who holds
- * it, then the one chosen: its first three on a podium, and everyone else in
- * order, each with a bar as long as their share of the leader's. It counts
+ * it, then the top ten of the one chosen: its first three on a podium, and the
+ * others in order, each with a bar as long as their share of the leader's. A
+ * place nobody has yet is drawn empty, and a button shows the riders after the
+ * tenth. It counts
  * what riders have published (sessions/api/router.ts), of this month, this
  * year or all time.
  */
 import { useCallback, useState } from "react";
-import { DASHBOARD_HREF, riderHref } from "../../../force5/src/siteNav";
+import {
+  DASHBOARD_HREF,
+  TRACK_HREF,
+  riderHref,
+} from "../../../force5/src/siteNav";
 import {
   BOARDS,
   PERIODS,
@@ -26,7 +32,6 @@ import { LEADERBOARDS_TITLE } from "../../../site/shared/pageTitle";
 import {
   Avatar,
   Button,
-  Card,
   FadeText,
   Figure,
   Heading,
@@ -43,15 +48,19 @@ import { useLoaded, type Reader } from "./useSessions";
 const styles = tv({
   slots: {
     main: "mx-auto grid w-full max-w-page content-start gap-8 pt-7 pb-14 max-sm:gap-6 max-sm:pt-5",
+    head: "flex flex-wrap items-end justify-between gap-x-5 gap-y-4",
+    acts: "flex flex-wrap gap-2",
     cups: "grid grid-cols-2 gap-3 rail:grid-cols-4",
     cup: "flex h-full w-full items-center justify-start gap-4 rounded-surface bg-sunken p-4 text-left transition-colors duration-fast hover:bg-raised max-wide:flex-col max-wide:items-start max-wide:gap-3",
     cupWords: "grid min-w-0 gap-1.5",
     cupName: "text-body text-ink-2",
     cupWho: "text-prose font-semibold text-ink",
-    standings: "grid items-start gap-x-12 gap-y-6",
+    board: "grid gap-6",
+    standings: "grid items-start gap-x-12 gap-y-6 rail:grid-cols-2",
     podium:
       "m-0 mx-auto grid w-full max-w-form list-none grid-cols-3 items-end gap-2 p-0 wide:gap-4",
     face: "ring-3 ring-offset-3 ring-offset-ground",
+    nobody: "size-control-md shrink-0 rounded-full bg-sunken",
     others: "grid gap-3",
     step: "grid min-w-0 grid-cols-1 justify-items-center gap-3 text-center",
     who: "w-full text-prose font-semibold wide:text-lead",
@@ -67,12 +76,11 @@ const styles = tv({
     track: "h-1.5 w-full overflow-hidden rounded-full bg-raised",
     bar: "h-full origin-left rounded-full bg-ink-muted",
     after: "border-0 border-t border-line pt-3",
-    note: "m-0 max-w-form text-body text-ink-muted",
+    more: "justify-self-center",
   },
   variants: {
     chosen: { true: { cup: "bg-raised" } },
-    // The podium beside the rest of the order, where there is a rest.
-    split: { true: { standings: "rail:grid-cols-2" } },
+    small: { true: { nobody: "size-control-sm" } },
     mine: {
       true: { row: "bg-sunken", bar: "bg-chart-magenta", place: "text-ink" },
     },
@@ -99,6 +107,9 @@ const styles = tv({
   },
 });
 
+/** The places a board shows at first, whether or not anyone has them. */
+const TOP = 10;
+
 /** The board the address asks for, and the period. */
 const asked = <T extends string>(name: string, of: readonly T[], or: T): T => {
   const word = new URLSearchParams(window.location.search).get(name) as T;
@@ -111,7 +122,7 @@ export function LeaderboardsPage({ reader }: { reader: Reader }) {
   const { api, signedIn } = reader;
   const [board, setBoard] = useState<Board>(() => asked("by", BOARDS, "speed"));
   const [period, setPeriod] = useState<Period>(() =>
-    asked("period", PERIODS, "year"),
+    asked("period", PERIODS, "all"),
   );
   const show = (by: Board, over: Period) => {
     setBoard(by);
@@ -124,22 +135,25 @@ export function LeaderboardsPage({ reader }: { reader: Reader }) {
 
   return (
     <main className={s.main()}>
-      <Heading
-        level="page"
-        aside={
-          <Segmented
-            aria-label="Activities from"
-            options={PERIODS.map((value) => ({
-              value,
-              label: PERIOD_WORDS[value],
-            }))}
-            value={period}
-            onChange={(next) => show(board, next)}
-          />
-        }
-      >
-        Leaderboards
-      </Heading>
+      <div className={s.head()}>
+        <Heading level="page">Leaderboards</Heading>
+        <div className={s.acts()}>
+          <Button variant="primary" href={TRACK_HREF}>
+            Publish an activity
+          </Button>
+          <Button href={DASHBOARD_HREF}>Your activities</Button>
+        </div>
+      </div>
+      <Segmented
+        aria-label="Activities from"
+        className="justify-self-start"
+        options={PERIODS.map((value) => ({
+          value,
+          label: PERIOD_WORDS[value],
+        }))}
+        value={period}
+        onChange={(next) => show(board, next)}
+      />
       {loaded.state === "failed" && (
         <Notice
           level="warn"
@@ -178,9 +192,6 @@ export function LeaderboardsPage({ reader }: { reader: Reader }) {
           />
         </>
       )}
-      <p className={s.note()}>
-        <Link href={DASHBOARD_HREF}>Your activities</Link>
-      </p>
     </main>
   );
 }
@@ -207,79 +218,100 @@ function Cup({
           value={leader ? boardValue(board, leader.value) : "–"}
           unit={leader && unit}
         />
-        <FadeText className={s.cupWho()}>
-          {leader?.name ?? "Nobody yet"}
-        </FadeText>
+        {leader && <FadeText className={s.cupWho()}>{leader.name}</FadeText>}
       </span>
     </Pressable>
   );
 }
 
 function Standings({ board, standings, mine }: Leaderboard & { board: Board }) {
-  const apart = !!mine && !standings.some((rider) => rider.mine);
-  const s = styles({ split: standings.length > 3 || apart });
-  const { title, unit } = BOARD_WORDS[board];
-  if (!standings.length)
-    return (
-      <Card>
-        <Heading
-          aside={
-            <Button href={DASHBOARD_HREF} variant="soft">
-              Publish an activity
-            </Button>
-          }
-        >
-          This one is there to be won
-        </Heading>
-      </Card>
+  const s = styles();
+  const { top, unit } = BOARD_WORDS[board];
+  const [all, setAll] = useState(false);
+  const shown = all ? standings : standings.slice(0, TOP);
+  const first = shown.slice(0, 3);
+  const best = standings[0]?.value ?? 0;
+  // The reader, where they come after the riders shown.
+  const me = standings.find((rider) => rider.mine) ?? mine;
+  const apart = me && !shown.some((rider) => rider.mine) ? me : null;
+  /** The places nobody has, from one to another. */
+  const free = (from: number, to: number) =>
+    Array.from({ length: to }, (_, at) => at + 1).filter(
+      (place) => place >= from && place > shown.length,
     );
-  const first = standings.slice(0, 3);
-  const best = standings[0].value;
   return (
-    <section className={s.standings()} aria-label={title}>
-      <ol className={s.podium()}>
-        {first.map((rider, at) => {
-          const step = styles({ step: (at + 1) as 1 | 2 | 3 });
-          return (
-            <li key={rider.handle} className={step.step()} value={rider.place}>
-              <Avatar
-                name={rider.name}
-                face={rider.face}
-                size={at ? "md" : "lg"}
-                className={step.face()}
-              />
-              <FadeText className={s.who()}>
-                <Link href={riderHref(rider.handle)}>{rider.name}</Link>
-              </FadeText>
-              <Figure
-                className={step.amount()}
-                size={at ? "md" : "lg"}
-                value={boardValue(board, rider.value)}
-                unit={unit}
-              />
-              <span
-                className={step.block()}
-                style={{ animationDelay: `${[240, 120, 0][at]}ms` }}
+    <section className={s.board()} aria-labelledby="board">
+      <Heading id="board">
+        Top {Math.max(TOP, shown.length)} {top}
+      </Heading>
+      <div className={s.standings()}>
+        <ol className={s.podium()}>
+          {first.map((rider, at) => {
+            const step = styles({ step: (at + 1) as 1 | 2 | 3 });
+            return (
+              <li
+                key={rider.handle}
+                className={step.step()}
+                value={rider.place}
               >
-                {placeWords(rider.place)}
-              </span>
-            </li>
-          );
-        })}
-      </ol>
-      <div className={s.others()}>
-        {standings.length > 3 && (
+                <Avatar
+                  name={rider.name}
+                  face={rider.face}
+                  size={at ? "md" : "lg"}
+                  className={step.face()}
+                />
+                <FadeText className={s.who()}>
+                  <Link href={riderHref(rider.handle)}>{rider.name}</Link>
+                </FadeText>
+                <Figure
+                  className={step.amount()}
+                  size={at ? "md" : "lg"}
+                  value={boardValue(board, rider.value)}
+                  unit={unit}
+                />
+                <span
+                  className={step.block()}
+                  style={{ animationDelay: `${[240, 120, 0][at]}ms` }}
+                >
+                  {placeWords(rider.place)}
+                </span>
+              </li>
+            );
+          })}
+          {free(1, 3).map((place) => {
+            const step = styles({ step: place as 1 | 2 | 3 });
+            return (
+              <li key={place} className={step.step()} value={place}>
+                <span className={step.nobody()} />
+                <span className={step.block()}>{placeWords(place)}</span>
+              </li>
+            );
+          })}
+        </ol>
+        <div className={s.others()}>
           <ol className={s.list()} start={4}>
-            {standings.slice(3).map((rider) => (
+            {shown.slice(3).map((rider) => (
               <Rider key={rider.handle} {...{ board, rider, best }} />
             ))}
+            {free(4, TOP).map((place) => (
+              <li key={place} className={s.row()} value={place}>
+                <span className={s.place()}>{place}</span>
+                <span className={s.nobody({ small: true })} />
+                <Figure value="–" />
+              </li>
+            ))}
           </ol>
-        )}
-        {apart && (
-          <ol className={s.list({ className: s.after() })}>
-            <Rider {...{ board, best }} rider={mine} />
-          </ol>
-        )}
+          {apart && (
+            <ol className={s.list({ className: s.after() })}>
+              <Rider {...{ board, best }} rider={apart} />
+            </ol>
+          )}
+          {standings.length > shown.length && (
+            <Button className={s.more()} onClick={() => setAll(true)}>
+              Show more
+            </Button>
+          )}
+        </div>
       </div>
     </section>
   );

@@ -454,22 +454,6 @@ export function dayBlocks(hours: readonly RowHour[]): DayBlock[] {
   );
 }
 
-/** The most columns that each have room for their figures. */
-export const ALL_NAMED = 12;
-
-/**
- * Which of a day's columns have their hour and figures written: all of a short
- * day's, every second of a long one's. The hour shown (`on`, -1 with none)
- * always has its own, and the two beside it then give way.
- */
-export function namedBlocks(count: number, on: number): boolean[] {
-  return Array.from({ length: count }, (_, i) =>
-    count <= ALL_NAMED || i === on
-      ? true
-      : i % 2 === 0 && (on < 0 || Math.abs(i - on) > 1),
-  );
-}
-
 /** The hours a card gives beside its stars. */
 export interface GoodHours {
   stars: number;

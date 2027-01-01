@@ -26,6 +26,7 @@ import {
   PLACES,
   ratingCache,
   readBlend,
+  squaresOf,
   ridesApart,
   staleBlend,
   type ModelWind,
@@ -64,12 +65,21 @@ const options = {
 describe("the blend, as the service reads it", () => {
   it("names its places as the map does, with the same shore", () => {
     const map = new Map(ridingLocations(base as Spot[]).map((s) => [s.id, s]));
-    expect(PLACES.size).toBeGreaterThan(100);
-    for (const place of PLACES.values()) {
+    const irish = [...PLACES.values()].filter((place) => !place.id.startsWith("gb-"));
+    expect(irish.length).toBeGreaterThan(100);
+    expect(PLACES.size - irish.length).toBeGreaterThan(300);
+    expect(PLACES.get("gb-bantham")?.name).toBe("Bantham");
+    for (const place of irish) {
       const spot = map.get(place.id);
       expect(spot, place.id).toBeDefined();
       expect([place.lat, place.lon, place.facing]).toEqual([spot!.lat, spot!.lon, spot!.facing ?? null]);
     }
+  });
+
+  it("asks the models only for the squares of the places followed", () => {
+    expect(squaresOf(["brandon", "brandon", "nowhere"])).toHaveLength(1);
+    expect(squaresOf(["brandon", "gb-bantham"])).toHaveLength(2);
+    expect(squaresOf([])).toEqual([]);
   });
 
   it("reads the pointer as parseSpotBlend does, and trusts it as long", () => {

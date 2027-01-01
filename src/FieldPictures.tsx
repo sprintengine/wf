@@ -1,20 +1,28 @@
 import { Button } from "../ui/Button";
 import { Pressable } from "../ui/Pressable";
 import { tv } from "../ui/tv";
-import { SKY_STOPS, WAVE_STOPS } from "../force5/src/fieldStops";
 import {
   FIELD_NAMES,
   type FieldId,
   type MapField,
 } from "../force5/src/mapField";
-import { windCss } from "../force5/src/windCss";
+import tideDark from "./layer-pictures/tide-dark.webp";
+import tideLight from "./layer-pictures/tide-light.webp";
+import wavesDark from "./layer-pictures/waves-dark.webp";
+import wavesLight from "./layer-pictures/waves-light.webp";
+import weatherDark from "./layer-pictures/weather-dark.webp";
+import weatherLight from "./layer-pictures/weather-light.webp";
+import windDark from "./layer-pictures/wind-dark.webp";
+import windLight from "./layer-pictures/wind-light.webp";
 
 /*
- * What colours the map, chosen by its colours: a small picture for each field
- * the map can draw, a band of the field's own colours over its name, two by
- * two, the chosen one edged in ink. With Off the map has no colours. The bands are the map's own (the wind's scale at four winds, the
- * waves' and the sky's stops, the tidal depth from edge to deep), so the
- * picture is what the sea turns to.
+ * What colours the map, chosen by its picture: a small map for each field the
+ * chart can draw, over its name, two by two, the chosen one edged in ink. With
+ * Off the map has no colours. Each is the chart itself with that field on, in
+ * the theme the page is in: the wind, the waves and the sky over Ireland and
+ * the sea to its west, and the tidal depth close in on an estuary, since it
+ * draws nothing from further out. They are of one day, not of now
+ * (scripts/layer-pictures.mjs takes them).
  */
 const styles = tv({
   slots: {
@@ -24,23 +32,16 @@ const styles = tv({
       "block overflow-hidden rounded-surface bg-well text-center",
       "border-2 border-transparent hover:bg-sunken aria-pressed:border-ink",
     ],
-    bands: "flex h-8",
-    band: "flex-1",
+    map: "aspect-video w-full object-cover",
     name: "block py-2 font-body text-body font-semibold text-ink",
   },
 });
 
-const token = (name: string) => `var(${name})`;
-const BANDS: Record<FieldId, readonly string[]> = {
-  wind: [7, 12, 18, 26].map(windCss),
-  waves: WAVE_STOPS.slice(1, 5).map((stop) => token(stop.token)),
-  weather: SKY_STOPS.slice(0, 4).map((stop) => token(stop.token)),
-  tide: [
-    "--map-foil-dry",
-    "--map-foil-shallow",
-    "--map-foil-enough",
-    "--map-foil-deep",
-  ].map(token),
+const MAPS: Record<FieldId, { light: string; dark: string }> = {
+  wind: { light: windLight, dark: windDark },
+  waves: { light: wavesLight, dark: wavesDark },
+  weather: { light: weatherLight, dark: weatherDark },
+  tide: { light: tideLight, dark: tideDark },
 };
 
 export default function FieldPictures({
@@ -77,15 +78,19 @@ export default function FieldPictures({
             onClick={() => onField(id)}
             data-field-picture={id}
           >
-            <span className={s.bands()} aria-hidden="true">
-              {BANDS[id].map((colour) => (
-                <i
-                  key={colour}
-                  className={s.band()}
-                  style={{ background: colour }}
-                />
-              ))}
-            </span>
+            {/* Lazy, so that the other theme's is never fetched. */}
+            <img
+              className={s.map({ className: "block dark:hidden" })}
+              src={MAPS[id].light}
+              alt=""
+              loading="lazy"
+            />
+            <img
+              className={s.map({ className: "hidden dark:block" })}
+              src={MAPS[id].dark}
+              alt=""
+              loading="lazy"
+            />
             <span className={s.name()}>{FIELD_NAMES[id]}</span>
           </Pressable>
         ))}

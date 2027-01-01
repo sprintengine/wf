@@ -21,16 +21,20 @@ import {
 } from "../spot";
 
 export interface EventHour {
-  /** Its hour on an Irish clock. */
-  hour: number;
+  time: number;
   kn: number;
   gust: number | null;
+  /** 0 to 5; none in the dark or where a warning stands in their place. */
+  stars: number;
   /** The event is on in it. */
   on: boolean;
 }
 
 export interface EventWind {
-  /** The day's light, and the event's own hours whether light or dark. */
+  /**
+   * The day's light, on to the event's own hours where they are in the dark,
+   * with none left out between.
+   */
   hours: EventHour[];
   lo: number;
   hi: number;
@@ -50,7 +54,9 @@ export interface EventWind {
   };
   /** The highest waves in its hours, in metres. */
   waves: number | null;
-  /** The first high or low water from its start on. */
+  /** The high and low waters of the forecast, in order. */
+  turns: TideTurn[];
+  /** The first of them from its start on. */
   tide: TideTurn | null;
   /** The weather as it starts. */
   weather: HourWeather | null;
@@ -99,13 +105,18 @@ export function eventWind(
     dublinMidnight(event.day),
   );
   const [start] = rows;
+  const seen = day.filter((row) => row.hour.daylight || isOn(row.time));
+  const turns = tideTurns(forecast);
   return {
     hours: day
-      .filter((row) => row.hour.daylight || isOn(row.time))
+      .filter(
+        (row) => row.time >= seen[0].time && row.time <= seen.at(-1)!.time,
+      )
       .map((row) => ({
-        hour: dublinHour(row.time),
+        time: row.time,
         kn: row.hour.wind!.wind_kn,
         gust: row.hour.wind!.gust_kn,
+        stars: Math.min(5, Math.floor(row.rating?.stars ?? 0)),
         on: isOn(row.time),
       })),
     lo: Math.min(...speeds),
@@ -123,7 +134,8 @@ export function eventWind(
       daylight: start.hour.daylight,
     },
     waves: waves.length ? Math.max(...waves) : null,
-    tide: tideTurns(forecast).find((turn) => turn.time >= start.time) ?? null,
+    turns,
+    tide: turns.find((turn) => turn.time >= start.time) ?? null,
     weather: start.hour.weather ?? null,
   };
 }

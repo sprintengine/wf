@@ -16,8 +16,8 @@ import { tv } from "../../../ui/tv";
 
 const styles = tv({
   slots: {
-    base: "grid gap-3",
-    grid: "grid grid-cols-3 gap-2 sm:grid-cols-4",
+    base: "grid content-start gap-3",
+    grid: "grid grid-cols-3 gap-2 wide:max-rail:grid-cols-2",
     photo: "aspect-square min-w-0 overflow-hidden rounded-control bg-well",
     small: "block h-full w-full object-cover",
     tile: "aspect-square min-w-0",
@@ -29,6 +29,10 @@ const styles = tv({
     error: "m-0 text-body text-warn",
   },
 });
+
+/** Whether there are photos to show, or a place to add one. */
+export const showsPhotos = (event: MapEvent) =>
+  event.photos.length > 0 || event.iAmGoing || event.mine;
 
 export function EventPhotos({
   event,
@@ -114,7 +118,6 @@ export function EventPhotos({
     setRemoving(false);
   };
 
-  if (!photos.length && !mayAdd) return null;
   const tile = mayAdd && room > 0;
   const problem = error !== null && (
     <p className={s.error()} role="alert">

@@ -287,6 +287,7 @@ export const css = {
   "text-name--font-weight": "600",
   "text-name--letter-spacing": "-0.025em",
   "grid-template-columns-hero": "minmax(0, 1fr) minmax(0, 1.15fr)",
+  "grid-template-columns-pictured": "minmax(0, min(340px, 36%)) minmax(0, 1fr)",
   "grid-template-columns-graph": "44px minmax(0, 1fr)",
   "grid-template-columns-graph-narrow": "36px minmax(0, 1fr)",
   "grid-template-columns-notice-compact": "24px minmax(0, 1fr) auto",

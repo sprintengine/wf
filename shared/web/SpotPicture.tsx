@@ -109,6 +109,7 @@ export function SpotPicture({
         <img
           className={s.image({ className: lift(shown) })}
           src={shown.urls.high}
+          style={place ? { objectPosition: place.position } : undefined}
           width={shown.width}
           height={shown.height}
           alt={

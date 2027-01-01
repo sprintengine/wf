@@ -7,82 +7,20 @@ the hour the page shows. The F and the 5 of Force 5 over it say whose it is; the
 hour is the page's to say.
 
 - `spot/web/webcam/webcams.ts` lists the spots that have one, and turns
-  the page's row into what the engine takes.
+  the page's row into what the engine takes. A spot may have several: arrows at
+  the sides of the picture, or a swipe, go round them. One may have a name, small
+  on the picture. Donabate, Donabate North Beach and Portrane have three each.
 - `spot/web/webcam/WebcamCard.tsx` and `WebcamPicture.tsx` are the card, its
   picture, the label and the wind's arrow. The arrow is turned to the way
   the camera faces, so it points the way the wind blows over the water in view.
   So is the small compass beside it. Play and pause is in the middle, as on a
   video: out of sight while it plays, until the pointer is over the picture or a
   finger taps it.
-- `spot/web/webcam/engine/` draws it, with three.js. It is fetched only for
-  these spots, once the picture is in sight, and stops while it is out of sight.
+- `spot/web/webcam/engine/` draws it, with three.js: the Force 5 physics
+  engine, as built files from its own private repository. Do not edit them here.
+  It is fetched only for these spots, once the picture is in sight, and stops while it is out of sight.
   A browser that cannot draw it gets the satellite picture; a reader who asks
   for less motion gets one still, until they press play.
-
-## The water
-
-`lagoon.ts` is for water no swell reaches: the waves are the wind's own, as high
-as the open water upwind lets them grow (`fetch`, measured every 10 degrees).
-`beach.ts` is for the open sea: each swell and the wind's own chop come from the
-finest wave model that divides the sea off the beach (`splitSea` in `webcams.ts`),
-`solver.worker.ts` bends, slows and shelters each swell over the real seabed, and
-the page's own wave height off the beach scales the whole. Off the
-beach itself `surf.ts` takes those swells in at its seaward edge and works out the
-shallow water as it moves, 25 times a second on the graphics card, so the waves
-steepen, crash, catch each other up and run up the sand by themselves. It also
-carries the white water of each roller and the foam it leaves. It runs for fifteen
-seconds of sea before the first picture, a little in each frame. White horses come from the wind and gust speeds. The darker
-gusts cross the water at the wind's speed; where each one is, is random, as the
-forecast says only how strong the hour's gusts are.
-
-The light on the waves is worked out from their slope: the photo's sky reflected
-where they lean away, the water's own colour where they lean towards the camera.
-The wind's waves are a full spectrum, not a handful of sine waves. `ocean.ts`
-sums two square tiles of sea, about 65,000 waves in each, with a fast Fourier
-transform on the graphics card every frame. Each wave's height comes from the
-forecast wind sea (its height, its period and the way it runs), each travels at
-the speed its length and the depth give it, and the crests are drawn sharper than
-the troughs. Both beaches use it: on the lagoon it is all of the sea, on the open
-beach it is the chop that rides on the swell.
-
-Two small textures from the photo add what is too fine to simulate, `far.png` on
-the lagoon beyond 30 metres and `chop.jpg` on the open sea. Both fade out as the
-wind drops. With no wind there are no wind waves either: the lagoon lies still,
-and an open beach has only its swell.
-
-Where the sun is in front of the camera, small faces of the water throw it back:
-each is a point that flashes and goes, more of them where the water already leans
-the right way (`GLINTS` in `sea.ts`).
-
-The sun itself is drawn where it stands at that hour, whenever it is in the view
-(`SUN` in `sea.ts`): a white patch with a glow round it, warmer when it is low,
-dimmed by cloud and hidden behind the land.
-
-## The camera
-
-`camera.ts` does to the picture what a cheap webcam does: a little dried salt on
-the lens, grain, too much sharpening, and real video compression, in blocks of 16
-by 16 that carry only what changed since the last frame. It sends about fifteen
-pictures a second. A device that falls behind gets fewer lines, then fewer
-pictures a second, and at last a still one (`LADDER` in `sea.ts`).
-
-It never stays on a black frame. A grey panel stands until the first picture is
-there. `painter` in `sea.ts` hears when the graphics card is lost or will not take
-a shader, and `camera.ts` looks at a few points of the first picture, and again
-every four seconds, to see that there is light in them: there is even at night. A
-black picture is drawn once more without smoothed edges, and a lost card is
-started once more; after that the page shows the satellite picture, if the spot
-has one, and no webcam. The reason and the graphics card's name go to the browser's console.
-A point of the scene that is not a number is left out before the camera blurs the
-view into its glare, since one would turn all of it black.
-
-## The light
-
-The photos were taken with the sun up. With a low sun (`lowSun`, `LOW_SUN` in
-`sea.ts`) the sky deepens and glows along the horizon, warmest under the sun, the
-picture is a little darker, and the shore loses its sunlit faces and hard shadows,
-as it does under cloud. After sunset it fades, and by night it is all but black, as a
-real webcam there is. A "Night" label says so, from sunset to sunrise.
 
 ## On the landing page
 
@@ -97,14 +35,11 @@ here is drawn twice. The pictures that stand until they are drawn are retaken wi
 
 ## Another spot
 
-It needs a photo from the shore, level and wide, by day, with nobody in it, one more on
-a grey day (until there is one, `dull.jpg` is a drawn layer of cloud), and
-these measured from it: the place and height of the camera, the way it faces,
-its lens and the row of the horizon in pixels. Cut the photo into what is behind
-the water and what stands in front of it (`scenes/`), add the seabed for an open
-beach, and list the spot in `webcams.ts` and its id in
+It needs a photo from the shore, level and wide, by day, with nobody in it, and the
+place, height and lens of the camera. The view itself is made in the engine's
+repository. Here it is one entry in `webcams.ts`, with the spot's id in
 `shared/web/webcamSpots.ts`, which puts the small camera on its card in the Spot
-finder. Export the images without metadata.
+finder. A second view of a spot is one more entry in its list.
 
 ## Riders' videos
 

@@ -43,6 +43,46 @@ test("a spot with a webcam draws its hour, and plays", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test("a spot with several webcams goes round them by its arrows", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await withPicture(page);
+  await page.goto("/spot/portrane");
+  const canvas = webcam(page).locator("canvas");
+  const beach = /^The beach at Portrane/;
+  const rocks = /^The bay over the rocks/;
+  const towerBay = /^Tower Bay from the cliff/;
+  const picture = webcam(page).locator("[data-webcam-picture]").first();
+  const drawn = () =>
+    expect(picture).toHaveAttribute("data-drawn", "true", { timeout: 60000 });
+  // The open beaches take a while to start where there is no graphics card.
+  test.slow();
+  await expect(canvas).toHaveAttribute("aria-label", beach, { timeout: 30000 });
+  const next = page.getByRole("button", { name: "Next webcam" });
+  await next.click();
+  await expect(canvas).toHaveAttribute("aria-label", rocks);
+  await drawn();
+  await next.click();
+  await expect(canvas).toHaveAttribute("aria-label", towerBay);
+  await next.click();
+  await expect(canvas).toHaveAttribute("aria-label", beach);
+  await page.getByRole("button", { name: "Previous webcam" }).click();
+  await expect(canvas).toHaveAttribute("aria-label", towerBay);
+  await drawn();
+  expect(errors).toEqual([]);
+  await expect(webcam(page).locator("[data-webcam-name]")).toHaveText(
+    "Tower Bay",
+  );
+  // One webcam has nothing to go to.
+  await page.goto("/spot/kilcrea");
+  await expect(webcam(page)).toBeVisible({ timeout: 30000 });
+  await expect(page.getByRole("button", { name: "Next webcam" })).toHaveCount(
+    0,
+  );
+});
+
 test("a browser without WebGL is not left an empty frame", async ({ page }) => {
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext;

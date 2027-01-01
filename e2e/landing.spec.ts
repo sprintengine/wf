@@ -69,7 +69,7 @@ test.describe("the landing page", () => {
     // Scrolled to its foot, so the pictures further down are asked for.
     await page.locator(".ld-foot").scrollIntoViewIfNeeded();
     const pictures = page.locator('.ld img[src^="/landing/"]');
-    await expect(pictures).toHaveCount(12);
+    await expect(pictures).toHaveCount(14);
     await expect
       .poll(() =>
         pictures.evaluateAll((imgs) =>
@@ -175,13 +175,14 @@ test.describe("the landing page", () => {
       "Schedule events",
       "Track your activities",
       "Climb the leaderboards",
+      "Film your favourite spot",
       "Earn community points",
     ]);
     await expect(
       community.getByRole("list", { name: "The levels" }).locator("li"),
     ).toHaveCount(6);
     const pictures = community.locator("img");
-    await expect(pictures).toHaveCount(3);
+    await expect(pictures).toHaveCount(5);
     await expect(
       community.getByRole("img", { name: /sports watch/ }),
     ).toBeVisible();
@@ -228,6 +229,17 @@ test.describe("the landing page", () => {
       page.getByRole("button", { name: "Next day" }).first(),
     ).toBeVisible();
     expect(await visited(page)).toBe("1");
+  });
+
+  test("filming a spot goes to the page that takes the video", async ({
+    page,
+  }) => {
+    await page.goto("/?welcome");
+    const film = page.locator(".is-film");
+    await film.scrollIntoViewIfNeeded();
+    await expect(film.locator(".ld-film img").first()).toBeVisible();
+    await film.getByRole("link", { name: "Add a webcam" }).click();
+    await expect(page).toHaveURL(/\/add-webcam$/);
   });
 
   test("on a phone, nothing is wider than the screen", async ({ page }) => {

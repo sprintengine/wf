@@ -16,12 +16,7 @@ import {
   type ListingQuery,
   type ReportReason,
 } from "./types.js";
-import {
-  county,
-  optionalText,
-  trimmed,
-  userInputSchema,
-} from "../../site/shared/validate.js";
+import { county, optionalText, trimmed } from "../../site/shared/validate.js";
 
 export const photoInputSchema = z
   .object({
@@ -74,19 +69,6 @@ export const listingInputSchema = z.object({
 });
 
 export type ListingInputParsed = z.infer<typeof listingInputSchema>;
-
-/**
- * The seller's form: the site's own profile fields, plus the one thing only
- * the marketplace asks for. PUT /me itself accepts a row with no contact;
- * publishing a listing is where the API insists (contact_required).
- */
-export const profileInputSchema = userInputSchema.refine(
-  (p) => p.contactEmail,
-  {
-    message: "Add an email address, so buyers can reach you",
-    path: ["contactEmail"],
-  },
-);
 
 export const reviewInputSchema = z.object({
   rating: z

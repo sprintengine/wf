@@ -664,7 +664,7 @@ test("Settings, About and the tour open over the map from another page's menu", 
   // The tour, from the spot finder's own menu: over the map, with no page load.
   await trigger(page).click();
   await row(page, "Take the tour").click();
-  await expect(page.locator(".tour")).toHaveAttribute("data-step", "zoom", {
+  await expect(page.locator(".tour")).toHaveAttribute("data-step", "list", {
     timeout: 30000,
   });
   await expect(page).toHaveURL(/\/$/);

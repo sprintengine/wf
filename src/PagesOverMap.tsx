@@ -33,7 +33,6 @@ import React, {
 import {
   CHART_HREF,
   FINDER_HREF,
-  SETTINGS_HREF,
   asksChart,
   mapAsk,
   type MapAsk,
@@ -45,7 +44,7 @@ import {
   isSharedSessionPath,
   isSpotPath,
 } from "../force5/src/siteNav";
-import { OPEN_EVENT, openPage } from "../shared/web/openPage";
+import { OPEN_EVENT } from "../shared/web/openPage";
 import { answerTour, offersTour } from "../shared/web/firstVisit";
 import { PageBoundary } from "../ui/Failed";
 
@@ -85,7 +84,7 @@ export const MAP_ASK_EVENT = "wingfoil:ask";
 
 /** Said on the window by the map when the menu asks for the tour. */
 export const TOUR_EVENT = "wingfoil:tour";
-// It goes from the map to a spot's page and on to the chart, over them all.
+// It goes from the map to Settings and back, over them both.
 const Tour = React.lazy(() => import("./Tour"));
 
 /** How long after the map is mounted a spot's page is made ready. */
@@ -177,6 +176,7 @@ export default function PagesOverMap({ map }: { map: React.ReactNode }) {
   useEffect(() => {
     if (tour === "on") answerTour();
   }, [tour]);
+  const toMap = useRef(() => {});
   // How far down the map's page was (the spot finder scrolls it on a
   // phone) when the first page opened over it, given back on the way back.
   const mapScroll = useRef(0);
@@ -196,6 +196,7 @@ export default function PagesOverMap({ map }: { map: React.ReactNode }) {
         setOver(null);
       }
     };
+    toMap.current = back;
     const open = (url: URL) => {
       // A page loaded at its own address has no map behind it to go back to.
       const alone = over !== null && !depth();
@@ -388,10 +389,10 @@ export default function PagesOverMap({ map }: { map: React.ReactNode }) {
           <Tour
             offered={tour === "offer"}
             onStart={() => setTour("on")}
-            onEnd={(settings) => {
+            onMap={() => toMap.current()}
+            onEnd={() => {
               answerTour();
               setTour(null);
-              if (settings) openPage(SETTINGS_HREF);
             }}
           />
         </Suspense>

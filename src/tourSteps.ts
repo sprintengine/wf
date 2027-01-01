@@ -1,83 +1,47 @@
 /**
- * The order of the tour (src/Tour.tsx), and how it follows the rider. Each
- * step is done on the site itself, so the step shown goes by where the rider
- * is and what they have pressed, and one who wanders off is met where they are.
+ * The tour's four steps (src/Tour.tsx), and how it follows the rider: by where
+ * they are and what they have pressed, so one who goes on by themselves is met
+ * where they are.
  */
 export type TourStep =
   /** Offered, on a first visit. */
   | "offer"
-  | "finder"
-  | "zoom"
+  /** The Spot finder's map and its list go together. */
   | "list"
-  | "spot"
-  | "forecast"
-  | "hours"
-  | "social"
-  | "comments"
-  | "chart"
-  | "layers"
-  | "field"
-  | "end";
+  /** The stars are the rider's own. */
+  | "stars"
+  /** Setting them, in Settings. */
+  | "wind"
+  /** The way to a spot's page, which ends it. */
+  | "spot";
+
+export const TOUR_STEPS: readonly TourStep[] = [
+  "list",
+  "stars",
+  "wind",
+  "spot",
+];
 
 /** What the tour sees of the site. */
 export interface TourWorld {
-  /** The page shown, or null for one the tour has nothing to say on. */
-  place: "finder" | "spot" | "chart" | null;
+  place: "finder" | "settings" | "spot" | null;
   /** The list is a button away from the map, and not beside it. */
   narrow: boolean;
   listShown: boolean;
-  /** The rider has zoomed in since the step began. */
-  zoomed: boolean;
-  /** The hour by hour forecast is in sight. */
-  hoursSeen: boolean;
-  /** The spot's Social tab is open. */
-  social: boolean;
-  layersOpen: boolean;
 }
 
-const ON_FINDER: readonly TourStep[] = ["finder", "zoom", "list", "spot"];
-const ON_CHART: readonly TourStep[] = ["layers", "field"];
-
-/** The step for what the rider has just done, or the same one. */
-export function follow(step: TourStep, w: TourWorld): TourStep {
-  if (step === "offer" || step === "end" || w.place === null) return step;
-  if (w.place === "finder") {
-    if (step === "finder") return "zoom";
-    if (step === "zoom" && !w.zoomed) return step;
-    if (step === "chart") return step;
-    if (ON_CHART.includes(step)) return "chart";
-    return w.narrow && !w.listShown ? "list" : "spot";
-  }
-  if (w.place === "chart") {
-    if (ON_FINDER.includes(step)) return "finder";
-    if (step === "layers") return w.layersOpen ? "field" : step;
-    // Shut again, the sheet is out of the way of the map it changed.
-    if (step === "field") return w.layersOpen ? step : "end";
-    return w.layersOpen ? "field" : "layers";
-  }
-  if (ON_FINDER.includes(step)) return "forecast";
-  if (ON_CHART.includes(step)) return "chart";
-  if (step === "forecast" && w.hoursSeen) return "hours";
-  if (step === "social" && w.social) return "comments";
+/** The step for what the rider has just done; null once the tour is done. */
+export function follow(step: TourStep, w: TourWorld): TourStep | null {
+  if (step === "offer") return step;
+  if (w.place === "spot") return step === "spot" ? null : step;
+  if (w.place === "settings") return step === "spot" ? step : "wind";
+  if (w.place === null) return step;
+  if (step === "wind") return "spot";
+  if (w.narrow && step === "list" && w.listShown) return "stars";
+  if (w.narrow && step === "stars" && !w.listShown) return "list";
   return step;
 }
 
-/** The steps that are counted, on this screen and in this build. */
-export function tourOrder(
-  narrow: boolean,
-  social: boolean,
-  fromChart: boolean,
-): TourStep[] {
-  return [
-    ...(fromChart ? (["finder"] as const) : []),
-    "zoom",
-    ...(narrow ? (["list"] as const) : []),
-    "spot",
-    "forecast",
-    "hours",
-    ...(social ? (["social", "comments"] as const) : []),
-    "chart",
-    "layers",
-    "field",
-  ];
-}
+/** Where a step has something to say. */
+export const saidAt = (step: TourStep): TourWorld["place"] =>
+  step === "wind" ? "settings" : "finder";

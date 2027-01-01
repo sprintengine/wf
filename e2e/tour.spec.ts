@@ -9,8 +9,8 @@ import {
 } from "./fixtures";
 
 /**
- * The tour (src/Tour.tsx): each step is done on the site itself, and it goes
- * from the map to a spot's page and on to the chart. This build has no first
+ * The tour (src/Tour.tsx): the finder's list and its stars, the rider's own
+ * wind in Settings, and the way to a spot's page. This build has no first
  * visits of its own (`VITE_LANDING_FIRST_VISIT=0`), so the offer's test says
  * that it is one.
  */
@@ -19,8 +19,8 @@ const at = (page: Page, step: string) =>
   expect(page.locator(".tour")).toHaveAttribute("data-step", step, {
     timeout: 30000,
   });
-const next = (page: Page) =>
-  card(page).getByRole("button", { name: "Next" }).click();
+const press = (page: Page, name: string) =>
+  card(page).getByRole("button", { name, exact: true }).click();
 
 const firstVisit = (page: Page) =>
   page.addInitScript((now) => {
@@ -32,7 +32,7 @@ test("a first visit is offered the tour once", async ({ page }) => {
   await firstVisit(page);
   await page.goto("/");
   await at(page, "offer");
-  await card(page).getByRole("button", { name: "Not now" }).click();
+  await press(page, "Not now");
   await expect(card(page)).toHaveCount(0);
   await page.reload();
   await expect(page.locator("[data-map-dock]")).toBeVisible({ timeout: 30000 });
@@ -41,76 +41,45 @@ test("a first visit is offered the tour once", async ({ page }) => {
   await expect(card(page)).toHaveCount(0);
 });
 
-test("the tour is done on the site, from the map to the chart's layers", async ({
+test("the tour goes from the list to the rider's own wind, and on to a spot", async ({
   page,
 }) => {
-  test.slow();
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await firstVisit(page);
   await page.goto("/");
-  await card(page).getByRole("button", { name: "Take the tour" }).click();
-  await at(page, "zoom");
-  await expect(card(page)).toContainText("1 of 9");
+  await press(page, "Take the tour");
+  await at(page, "list");
+  await expect(card(page)).toContainText("1 of 4");
+  await press(page, "Next");
+  await at(page, "stars");
   await expect(page.locator(".tour-ring")).toBeVisible();
 
-  // A zoom on a spot, by its light on the map: the list beside it follows.
-  await expect(page.locator("[data-map-km]")).toHaveCount(1);
-  const id = await page
-    .locator("[data-spot-card]")
-    .nth(1)
-    .getAttribute("data-spot-card");
-  const light = page.locator(`.workspace [data-spot-id="${id}"]`).first();
-  const box = (await light.boundingBox())!;
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  for (let i = 0; i < 6; i++) {
-    await page.mouse.wheel(0, -240);
-    await page.waitForTimeout(150);
-  }
-  await at(page, "spot");
-  await page.locator("[data-spot-card]").first().getByRole("link").click();
-
-  await at(page, "forecast");
-  await next(page);
-  await at(page, "hours");
-  await next(page);
-  await at(page, "social");
-  await page.getByRole("tab", { name: /Social/ }).click();
-  await at(page, "comments");
-  await next(page);
-
-  await at(page, "chart");
-  await openMenu(page);
-  await siteRow(page, "Chart").click();
-  await at(page, "layers");
-  await page.locator("[data-layers-button]").click();
-  await at(page, "field");
-  await page.locator('[data-field-picture="waves"]').click();
-  await page
-    .getByRole("dialog", { name: "Layers" })
-    .getByRole("button", { name: "Close", exact: true })
-    .click();
-  await at(page, "end");
-  await card(page).getByRole("button", { name: "Open Settings" }).click();
-  await expect(card(page)).toHaveCount(0);
+  await press(page, "Set my wind");
+  await at(page, "wind");
   await expect(settingsPage(page)).toBeVisible();
+  await expect(page.locator(".tour-ring")).toBeVisible();
+  await press(page, "Done");
+  await at(page, "spot");
+  await expect(settingsPage(page)).toHaveCount(0);
+
+  await page.locator("[data-spot-card]").first().getByRole("link").click();
+  await expect(page).toHaveURL(/\/spot\//);
+  await expect(card(page)).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
-test("taken on the chart it asks for the Spot finder first, and Escape leaves it", async ({
+test("taken on the chart it opens the Spot finder, and Escape leaves it", async ({
   page,
 }) => {
   await page.goto("/?map");
   await openMenu(page);
   await siteRow(page, "Take the tour").click();
-  await at(page, "finder");
+  await at(page, "list");
   // Escape shuts what is open before it leaves the tour.
   await openMenu(page);
   await page.keyboard.press("Escape");
-  await at(page, "finder");
-  await openMenu(page);
-  await siteRow(page, "Spot finder").click();
-  await at(page, "zoom");
+  await at(page, "list");
   await page.keyboard.press("Escape");
   await expect(card(page)).toHaveCount(0);
 });
@@ -122,25 +91,23 @@ test.describe("on a phone", () => {
     hasTouch: true,
   });
 
-  test("the list is a step of its own", async ({ page }) => {
+  test("the list is opened for them, and the wind can be left for later", async ({
+    page,
+  }) => {
     await page.goto("/?tour");
-    await at(page, "zoom");
-    await expect(card(page)).toContainText("1 of 10");
-    await card(page).getByRole("button", { name: "Skip" }).tap();
     await at(page, "list");
-    await page.locator("[data-view-switch]:visible").tap();
-    await at(page, "spot");
+    await expect(page.locator(".tour-ring")).toBeVisible();
+    await press(page, "Show the list");
+    await at(page, "stars");
     // Back to the map, and it asks for the list again.
     await page.locator("[data-view-switch]:visible").tap();
     await at(page, "list");
     await page.locator("[data-view-switch]:visible").tap();
+    await at(page, "stars");
+    await press(page, "Not now");
+    await at(page, "spot");
     await page.locator("[data-spot-card]").first().getByRole("link").tap();
-    await at(page, "forecast");
-    // Scrolled down to the hours, as it says.
-    await page
-      .locator("[data-week-section]")
-      .first()
-      .evaluate((el) => el.scrollIntoView());
-    await at(page, "hours");
+    await expect(page).toHaveURL(/\/spot\//);
+    await expect(card(page)).toHaveCount(0);
   });
 });

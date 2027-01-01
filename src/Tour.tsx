@@ -1,11 +1,11 @@
 /**
- * The tour: a small card beside the real thing on the site, which the rider
- * presses, drags and scrolls for themselves. It goes from the Spot finder's
- * map to the list, a spot's page with its forecast and its comments, and the
- * chart with its layers, and moves on as each is done (src/tourSteps.ts).
+ * The tour: four cards on what a rider would not find by themselves. The Spot
+ * finder's list follows its map, the stars go by their own settings, where
+ * those are set, and a spot has a page. It explains nothing that shows for
+ * itself (the owner's ruling of 2027-01-01).
  *
- * Nothing is dimmed or blocked under it. Only what cannot be pressed (a page
- * to look over) has a Next. Offered on a first visit, and in the site menu.
+ * Nothing is dimmed or blocked under it, and it follows the rider from page to
+ * page (src/tourSteps.ts). Offered on a first visit, and in the site menu.
  *
  * Drawn by src/PagesOverMap.tsx over the map and the pages that open over it,
  * and a chunk of its own. It finds what it points at on the page: `TARGETS` is
@@ -14,10 +14,21 @@
 import "./tour.css";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { FEATURES } from "../shared/web/features";
-import { asksChart, CHART_HREF, spotIdFromPath } from "../force5/src/siteNav";
+import {
+  asksChart,
+  isSettingsPath,
+  settingsHref,
+  spotIdFromPath,
+} from "../force5/src/siteNav";
+import { openPage } from "../shared/web/openPage";
 import { Button } from "../ui/Button";
-import { follow, tourOrder, type TourStep, type TourWorld } from "./tourSteps";
+import {
+  TOUR_STEPS,
+  follow,
+  saidAt,
+  type TourStep,
+  type TourWorld,
+} from "./tourSteps";
 
 interface Box {
   x: number;
@@ -26,151 +37,59 @@ interface Box {
   h: number;
 }
 
-const MENU = '[aria-label="Site menu"][aria-expanded]';
-const DRAWER = 'dialog[open][aria-label="Site menu"]';
-const LAYERS = "dialog[open].layers-sheet";
-const HOURS = "[data-week-section]";
-const SOCIAL_TAB = "[data-spot-tabs] [role='tab']:last-child";
-
-/** What each step rings: the first of these that is on the screen. */
-const TARGETS: Partial<Record<TourStep, readonly string[]>> = {
-  finder: [`${DRAWER} nav a[href="/"]`, MENU],
-  zoom: ['.panel-tools [aria-label="Zoom"]'],
-  list: ["[data-view-switch]"],
-  spot: ["[data-spot-card]"],
-  hours: [`${HOURS} [aria-label="View"]`],
-  social: [SOCIAL_TAB],
-  comments: ["[data-comments]"],
-  chart: [
-    `${DRAWER} nav a[href="${CHART_HREF}"]`,
-    `[data-top-bar] a[href="${CHART_HREF}"]`,
-    MENU,
-  ],
-  layers: ["[data-layers-button]"],
-  field: [`${LAYERS} :has(> [data-field-picture])`],
+/** What each step rings. */
+const TARGETS: Partial<Record<TourStep, string>> = {
+  list: "[data-view-switch], [data-finder-list]",
+  stars: "[data-spot-card]",
+  wind: "[data-settings] [data-star-strip]",
+  spot: "[data-spot-card]",
 };
-/** Brought into sight as the step begins, where the page has scrolled past. */
-const REVEALED: readonly TourStep[] = ["hours", "social", "comments"];
 
-interface Words {
-  title: string;
-  body: string;
-  next?: string;
-}
-
-function wordsOf(
-  step: TourStep,
-  phone: boolean,
-  inMenu: boolean,
-  empty: boolean,
-): Words {
-  if (empty && step === "zoom")
-    return {
-      title: "No spots here",
-      body: "Move the map until you see some.",
-      next: "Skip",
-    };
-  if (empty && step === "spot")
-    return {
-      title: "No spots here",
-      body: narrowNow()
-        ? "Press Map and move it until you see some."
-        : "Move the map until you see some.",
-    };
-  switch (step) {
-    case "offer":
-      return {
-        title: "New here?",
-        body: "Take a one-minute tour and find a spot near you.",
-      };
-    case "finder":
-      return inMenu
-        ? { title: "Spot finder", body: "Press Spot finder." }
-        : { title: "Spot finder", body: "Open the menu." };
-    case "zoom":
-      return {
-        title: "Find your area",
-        body: phone
-          ? "Pinch the map to zoom in on where you ride."
-          : "Zoom in on where you ride. The list changes with the map.",
-        next: "Skip",
-      };
-    case "list":
-      return { title: "See the spots", body: "Press List when you’re there." };
-    case "spot":
-      return {
-        title: "Pick a spot",
-        body: "These are the spots on your map. Press one to open it.",
-      };
-    case "forecast":
-      return {
-        title: "The forecast",
-        body: "Pick a day at the top, then scroll down for every hour.",
-        next: "Next",
-      };
-    case "hours":
-      return {
-        title: "Hour by hour",
-        body: "Scroll through the hours, or switch to the graph.",
-        next: "Next",
-      };
-    case "social":
-      return { title: "Who’s riding here", body: "Press Social." };
-    case "comments":
-      return {
-        title: "Comments",
-        body: "Ask about the spot, or tell others how it was.",
-        next: "Next",
-      };
-    case "chart":
-      return inMenu
-        ? { title: "The chart", body: "Press Chart." }
-        : {
-            title: "The chart",
-            body: "The whole map, with the wind, waves, weather and tide.",
-          };
-    case "layers":
-      return { title: "Layers", body: "Press Layers to change the map." };
-    case "field":
-      return {
-        title: "Change the map",
-        body: "Try one, then close Layers to see it.",
-      };
-    case "end":
-      return {
-        title: "That’s the tour",
-        body: "Set your weight and the wind you like, and the stars are rated for you.",
-      };
-  }
-}
+const WORDS: Record<TourStep, { title: string; body: string }> = {
+  offer: {
+    title: "New here?",
+    body: "See how to get ratings for the way you ride.",
+  },
+  list: {
+    title: "The list follows the map",
+    body: "Move the map to where you ride. The list is the spots on it, best first.",
+  },
+  stars: {
+    title: "The stars are yours to set",
+    body: "They rate each spot on the wind you like. Until you set yours, they use ours: 11 to 35 knots.",
+  },
+  wind: {
+    title: "Every rating goes by this",
+    body: "Wind direction has its own setting.",
+  },
+  spot: {
+    title: "Every spot has a page",
+    body: "Press one for its forecast hour by hour, its events and what riders say about it.",
+  },
+};
 
 const place = (): TourWorld["place"] =>
   spotIdFromPath(location.pathname)
     ? "spot"
-    : location.pathname !== "/"
-      ? null
-      : asksChart(location)
-        ? "chart"
-        : "finder";
+    : isSettingsPath(location.pathname)
+      ? "settings"
+      : location.pathname === "/" && !asksChart(location)
+        ? "finder"
+        : null;
 
 /** The first of these drawn and in reach, in sight if any is. */
-function find(selectors: readonly string[]): HTMLElement | null {
-  for (const selector of selectors) {
-    const all = [...document.querySelectorAll<HTMLElement>(selector)].filter(
-      (el) =>
-        el.checkVisibility({
-          visibilityProperty: true,
-          opacityProperty: true,
-        }) && !el.closest("[inert]"),
-    );
-    const top = document.querySelector("[data-top-bar]")?.clientHeight ?? 0;
-    const inSight = all.find((el) => {
-      const r = el.getBoundingClientRect();
-      return r.top >= top && r.top < innerHeight - 80;
-    });
-    if (all.length) return inSight ?? all[0];
-  }
-  return null;
+function find(selector: string): HTMLElement | null {
+  const all = [...document.querySelectorAll<HTMLElement>(selector)].filter(
+    (el) =>
+      el.checkVisibility({ visibilityProperty: true, opacityProperty: true }) &&
+      !el.closest("[inert]"),
+  );
+  const top = document.querySelector("[data-top-bar]")?.clientHeight ?? 0;
+  const inSight = all.find((el) => {
+    const r = el.getBoundingClientRect();
+    return r.top >= top && r.top < innerHeight - 80;
+  });
+  return inSight ?? all[0] ?? null;
 }
 
 /** Its box, cut to the window; null out of sight. */
@@ -184,23 +103,6 @@ function boxOf(el: HTMLElement | null): Box | null {
   return w > 8 && h > 8 ? { x, y, w, h } : null;
 }
 
-const mapKm = () => {
-  const km = document.querySelector<HTMLElement>("[data-map-km]");
-  return km ? Number(km.dataset.mapKm) : null;
-};
-/** How much narrower the map is before it counts as zoomed in. */
-const ZOOMED = 0.7;
-
-/** The dialog a step is done in, or the page; undefined under any other. */
-function hostFor(step: TourStep): Element | undefined {
-  const open = document.querySelector("dialog[open]");
-  if (!open) return document.body;
-  if (step === "field" && open.matches(LAYERS)) return open;
-  if ((step === "chart" || step === "finder") && open.matches(DRAWER))
-    return open;
-  return undefined;
-}
-
 /** The list is a button away from the map, as src/App.tsx has it. */
 const narrowNow = () => !window.matchMedia("(min-width: 1100px)").matches;
 
@@ -208,105 +110,47 @@ export interface TourProps {
   /** The card that offers it, and not the tour itself. */
   offered: boolean;
   onStart: () => void;
-  /** Turned down, left or finished; with Settings asked for at the end. */
-  onEnd: (settings: boolean) => void;
+  /** Back to the map from a page over it. */
+  onMap: () => void;
+  /** Turned down, left or finished. */
+  onEnd: () => void;
 }
 
-export default function Tour({ offered, onStart, onEnd }: TourProps) {
-  const [step, setStep] = useState<TourStep>(offered ? "offer" : "zoom");
-  const [fromChart, setFromChart] = useState(false);
+export default function Tour({ offered, onStart, onMap, onEnd }: TourProps) {
+  const [step, setStep] = useState<TourStep>(offered ? "offer" : "list");
   const [ring, setRing] = useState<Box | null>(null);
-  const [host, setHost] = useState<Element | undefined>();
-  /** The rider is on the map, or its list, with no spot in view. */
-  const [empty, setEmpty] = useState(false);
+  const [shown, setShown] = useState(false);
   const card = useRef<HTMLDivElement>(null);
   const phone = window.matchMedia("(max-width: 719px)").matches;
+  const live = useRef(onEnd);
+  live.current = onEnd;
 
-  const begin = () => {
-    setFromChart(place() === "chart");
-    setStep("zoom");
-    onStart();
-  };
   // Taken from the menu while it is offered.
   useEffect(() => {
-    if (!offered) begin();
+    if (!offered) setStep("list");
   }, [offered]);
 
-  // The map's width before the rider touched it: it moves by itself as it
-  // opens, which is no zoom of theirs.
-  const km = useRef<{ from: number | null; touched: boolean }>({
-    from: null,
-    touched: false,
-  });
-  useEffect(() => {
-    if (step !== "zoom") return;
-    km.current = { from: mapKm(), touched: false };
-    const touched = (event: Event) => {
-      if ((event.target as Element).closest?.(".workspace, .narrow-foot"))
-        km.current.touched = true;
-    };
-    const kinds = ["pointerdown", "wheel", "keydown"] as const;
-    for (const kind of kinds)
-      document.addEventListener(kind, touched, {
-        capture: true,
-        passive: true,
-      });
-    return () => {
-      for (const kind of kinds)
-        document.removeEventListener(kind, touched, true);
-    };
-  }, [step]);
-
-  // What the rider has done, and where the ring goes, a few times a second:
-  // it is done in four bundles, none of which knows of the tour.
-  const revealed = useRef<TourStep | null>(null);
+  // Where the rider is, and where the ring goes, a few times a second: the
+  // pages are bundles of their own, and none of them knows of the tour.
   useEffect(() => {
     const look = () => {
-      const width = mapKm();
-      if (!km.current.touched || km.current.from === null)
-        km.current.from = width;
-      const hours = find([HOURS]);
-      // The list is there under a phone's map too, and holds what it shows.
-      const noSpots = !!document.querySelector("[data-finder-empty]");
       const narrow = narrowNow();
       const world: TourWorld = {
         place: place(),
         narrow,
         listShown: !narrow || !!document.querySelector('[data-narrow="list"]'),
-        zoomed:
-          km.current.touched &&
-          !noSpots &&
-          width !== null &&
-          km.current.from !== null &&
-          width < km.current.from * ZOOMED,
-        hoursSeen:
-          !!hours && hours.getBoundingClientRect().top < innerHeight / 2,
-        social: location.hash === "#social",
-        layersOpen: !!document.querySelector(LAYERS),
       };
       const next = follow(step, world);
+      if (next === null) return live.current();
       if (next !== step) return setStep(next);
-      // The offer is the map's, once there is a map.
-      const shown =
-        step === "offer"
-          ? world.place === "finder" && !!find(["[data-map-dock]"])
-          : world.place !== null;
-      setEmpty(noSpots && (step === "spot" || km.current.touched));
-      setHost(shown ? hostFor(step) : undefined);
-      const el = TARGETS[step] ? find(TARGETS[step]) : null;
-      if (el && revealed.current !== step && REVEALED.includes(step)) {
-        revealed.current = step;
-        const r = el.getBoundingClientRect();
-        if (r.top < 120 || r.top > innerHeight - 320)
-          window.scrollTo({
-            top: scrollY + r.top - 160,
-            behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
-              .matches
-              ? "instant"
-              : "smooth",
-          });
-      }
-      const box = boxOf(el);
+      setShown(
+        world.place === saidAt(step) &&
+          // Over nothing else that is open, and not before there is a map.
+          !document.querySelector("dialog[open]") &&
+          (step === "wind" ||
+            !!document.querySelector("[data-map-dock], [data-finder-list]")),
+      );
+      const box = boxOf(TARGETS[step] ? find(TARGETS[step]) : null);
       setRing((was) =>
         was &&
         box &&
@@ -320,32 +164,22 @@ export default function Tour({ offered, onStart, onEnd }: TourProps) {
     return () => clearInterval(timer);
   }, [step]);
 
-  // The keys go on from the card to what it asks for.
+  // The keys stay on the card from one step to the next.
   const keys = useRef(false);
   useEffect(() => {
-    if (!keys.current) return;
+    if (!shown || !keys.current) return;
     keys.current = false;
-    const el =
-      card.current?.querySelector<HTMLElement>("[data-tour-next]") ??
-      (TARGETS[step] && find(TARGETS[step]));
-    el?.focus({ preventScroll: true });
-  }, [step]);
-
-  const next = () => {
-    keys.current = !!card.current?.contains(document.activeElement);
-    if (step === "forecast") {
-      const hours = find([HOURS]);
-      if (!hours) return setStep(FEATURES.comments ? "social" : "chart");
-      return setStep("hours");
-    }
-    if (step === "zoom") setStep(narrowNow() ? "list" : "spot");
-    if (step === "hours") setStep(FEATURES.comments ? "social" : "chart");
-    if (step === "comments") setStep("chart");
+    card.current
+      ?.querySelector<HTMLElement>("[data-tour-next]")
+      ?.focus({ preventScroll: true });
+  }, [step, shown]);
+  const keep = (go: () => void) => () => {
+    keys.current = true;
+    go();
   };
 
-  // The card beside what it rings, clear of it where there is room; with
-  // nothing to ring, out of the way at the top of a phone's map and at the
-  // foot of anything else.
+  // The card beside what it rings, clear of it where there is room, and in the
+  // middle as it is offered.
   useLayoutEffect(() => {
     const el = card.current;
     if (!el) return;
@@ -356,13 +190,13 @@ export default function Tour({ offered, onStart, onEnd }: TourProps) {
     const gap = 16;
     const clampX = (x: number) => Math.min(W - cw - 12, Math.max(12, x));
     let x = (W - cw) / 2;
-    let y = H - ch - 24;
-    if (step === "offer") y = (H - ch) / 2;
-    if (step === "zoom" || step === "list") y = 72;
-    // Over the time at the chart's foot.
-    if (step === "end") y = H - ch - 80;
-    // On a phone it would stand on the hours it is about.
-    if (ring && !(phone && step === "hours")) {
+    let y = step === "offer" ? (H - ch) / 2 : H - ch - 24;
+    // Under the week, which changes as the wind is set.
+    const week = step === "wind" ? boxOf(find("[data-week]")) : null;
+    if (week) {
+      x = clampX(week.x + week.w / 2 - cw / 2);
+      y = Math.min(H - ch - 12, week.y + week.h + gap);
+    } else if (ring) {
       const right = ring.x + ring.w + gap;
       const left = ring.x - cw - gap;
       const below = ring.y + ring.h + gap;
@@ -383,11 +217,11 @@ export default function Tour({ offered, onStart, onEnd }: TourProps) {
     el.style.top = `${Math.round(y)}px`;
   });
 
-  if (!host) return null;
-  const inMenu = host.matches(DRAWER);
-  const words = wordsOf(step, phone, inMenu, empty);
-  const order = tourOrder(narrowNow(), FEATURES.comments, fromChart);
-  const count = order.indexOf(step) + 1;
+  if (!shown) return null;
+  // Round the circles, which are taller than the strip they are on.
+  const pad = step === "wind" ? 10 : 5;
+  const words = WORDS[step];
+  const count = TOUR_STEPS.indexOf(step) + 1;
   return createPortal(
     <div className="tour" data-step={step}>
       {ring && (
@@ -395,29 +229,24 @@ export default function Tour({ offered, onStart, onEnd }: TourProps) {
           key={step}
           className="tour-ring"
           style={{
-            left: ring.x - 5,
-            top: ring.y - 5,
-            width: ring.w + 10,
-            height: ring.h + 10,
+            left: ring.x - pad,
+            top: ring.y - pad,
+            width: ring.w + 2 * pad,
+            height: ring.h + 2 * pad,
           }}
         />
       )}
-      <div
-        ref={card}
-        className="tour-card"
-        role="region"
-        aria-label={step === "offer" ? "Tour" : "The tour"}
-      >
+      <div ref={card} className="tour-card" role="region" aria-label="Tour">
         {count > 0 && (
           <div className="tour-k">
             <span>
-              {count} of {order.length}
+              {count} of {TOUR_STEPS.length}
             </span>
             <Button
               variant="quiet"
               size="sm"
               className="tour-skip"
-              onClick={() => onEnd(false)}
+              onClick={onEnd}
             >
               End tour
             </Button>
@@ -427,35 +256,64 @@ export default function Tour({ offered, onStart, onEnd }: TourProps) {
           <h3>{words.title}</h3>
           <p>{words.body}</p>
         </div>
-        {step === "offer" && (
+        {step !== "spot" && (
           <div className="tour-foot">
-            <Button variant="quiet" onClick={() => onEnd(false)}>
-              Not now
-            </Button>
-            <Button variant="primary" onClick={begin}>
-              Take the tour
-            </Button>
-          </div>
-        )}
-        {words.next && (
-          <div className="tour-foot">
-            <Button size="sm" onClick={next} data-tour-next>
-              {words.next}
-            </Button>
-          </div>
-        )}
-        {step === "end" && (
-          <div className="tour-foot">
-            <Button variant="quiet" onClick={() => onEnd(true)}>
-              Open Settings
-            </Button>
-            <Button variant="primary" onClick={() => onEnd(false)}>
-              Done
-            </Button>
+            {step === "offer" && (
+              <>
+                <Button variant="quiet" onClick={onEnd}>
+                  Not now
+                </Button>
+                <Button variant="primary" onClick={keep(onStart)}>
+                  Take the tour
+                </Button>
+              </>
+            )}
+            {step === "list" && (
+              <Button
+                size="sm"
+                data-tour-next
+                onClick={keep(() => {
+                  // A phone's list is opened for them: the stars are on it.
+                  if (narrowNow()) find("[data-view-switch]")?.click();
+                  else setStep("stars");
+                })}
+              >
+                {narrowNow() ? "Show the list" : "Next"}
+              </Button>
+            )}
+            {step === "stars" && (
+              <>
+                <Button
+                  variant="quiet"
+                  size="sm"
+                  onClick={keep(() => setStep("spot"))}
+                >
+                  Not now
+                </Button>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  data-tour-next
+                  onClick={keep(() => openPage(settingsHref("wind")))}
+                >
+                  Set my wind
+                </Button>
+              </>
+            )}
+            {step === "wind" && (
+              <Button
+                variant="primary"
+                size="sm"
+                data-tour-next
+                onClick={keep(onMap)}
+              >
+                Done
+              </Button>
+            )}
           </div>
         )}
       </div>
     </div>,
-    host,
+    document.body,
   );
 }

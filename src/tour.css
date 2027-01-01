@@ -1,14 +1,6 @@
 /* The tour (src/Tour.tsx), in its own chunk: a plain card beside what it is about, and a ring in
    the accent round that. The page under them stays live. */
 
-/* Inside a dialog (the site menu, the layers), which leaves nothing else on the page in reach; a
-   transform on the dialog, while it animates in, would hold the tour to the dialog's box. */
-dialog[open]:has(> .tour) {
-  overflow: visible;
-  transform: none;
-  translate: none;
-  animation: none;
-}
 .tour {
   position: fixed;
   z-index: calc(var(--z-index-dialog) + 10);
@@ -44,6 +36,15 @@ dialog[open]:has(> .tour) {
   box-shadow:
     var(--shadow-sheet),
     0 0 0 1px var(--color-line);
+}
+/* Setting the wind on a phone: as low as it goes, and the page can be scrolled clear of it. */
+@media (max-width: 719px) {
+  .tour[data-step="wind"] .tour-card {
+    width: 100%;
+  }
+  body:has(.tour[data-step="wind"]) [data-settings] {
+    padding-bottom: 240px;
+  }
 }
 @keyframes tour-in {
   from {

@@ -136,13 +136,7 @@ import {
   stripColumns,
 } from "./strip";
 import { EVENTS_MENU, mapEventsState, onMapEvents } from "./shownOnMap";
-import {
-  bestStars,
-  cardDates,
-  nearSpots,
-  nearestSpots,
-  viewWidthKm,
-} from "./finder/finder";
+import { bestStars, cardDates, nearSpots, nearestSpots } from "./finder/finder";
 import { britishPlaces } from "./britishPlaces";
 import { ridingLocations } from "./locations";
 import {
@@ -2498,11 +2492,12 @@ export default function App() {
   openChartRef.current = openChart;
   /**
    * What the menu asks the map to open: what the map means, and the tour,
-   * which goes from page to page and so is drawn over them all
+   * which begins on the finder and is drawn over every page
    * (src/PagesOverMap.tsx).
    */
   const answer = useCallback((ask: MapAsk) => {
     if (ask === "about") return setInfo("key");
+    openListRef.current();
     window.dispatchEvent(new Event(TOUR_EVENT));
   }, []);
   // The site menu's navigation, the same on both and on every page: each row
@@ -2927,8 +2922,6 @@ export default function App() {
       className={`app-shell${phone ? " is-phone" : ""}`}
       data-view={page}
       data-chart={mode}
-      // How wide the finder's map is, for the tour (src/Tour.tsx).
-      data-map-km={panelView ? viewWidthKm(panelView).toFixed(1) : undefined}
       data-narrow={narrow ? (narrowList ? "list" : "map") : undefined}
       style={
         {

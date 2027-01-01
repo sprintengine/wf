@@ -17,6 +17,7 @@ import {
   isLostFoundPath,
   isPointsPath,
   isRidersPath,
+  isSettingsPath,
   isStarsPath,
   isTrackPath,
   spotHref,
@@ -86,7 +87,9 @@ export function SpotFrame({
                             ? "contributions"
                             : isAddWebcamPath(window.location.pathname)
                               ? "add-webcam"
-                              : null
+                              : isSettingsPath(window.location.pathname)
+                                ? "settings"
+                                : null
             }
           />
         }

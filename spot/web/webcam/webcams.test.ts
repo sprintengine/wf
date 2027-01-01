@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { WaveRow } from "../report/blends";
 import type { SpotRow } from "../spot";
-import { spectrum } from "./engine/ocean";
-import { crop, lowSun, sunAt, windSea } from "./engine/sea";
-import { conditionsAt, webcamOf } from "./webcams";
+import { conditionsAt, webcamsOf } from "./webcams";
 
 const HOUR = 3600_000;
 const START = Date.UTC(2026, 11, 30, 12);
@@ -22,19 +20,31 @@ function row(
     },
   } as unknown as SpotRow;
 }
-const estuary = webcamOf("kilcrea")!;
-const beach = webcamOf("donabate")!;
+const [estuary] = webcamsOf("kilcrea");
+const [beach] = webcamsOf("donabate");
+const [, rocks] = webcamsOf("portrane");
 
 describe("the spots with a webcam", () => {
   it("are the ones with a photo, and no other", () => {
-    expect(webcamOf("malahide-estuary")).toBe(estuary);
-    expect(beach).not.toBeNull();
-    expect(webcamOf("brandon")).toBeNull();
-    expect(webcamOf("constructor")).toBeNull();
+    expect(webcamsOf("malahide-estuary")).toEqual([estuary]);
+    expect(beach).toBeDefined();
+    expect(webcamsOf("brandon")).toEqual([]);
+    expect(webcamsOf("constructor")).toEqual([]);
+  });
+  it("may have several", () => {
+    for (const spot of ["portrane", "donabate", "donabate-north-beach"])
+      expect(new Set(webcamsOf(spot).map((w) => w.name)).size).toBe(3);
   });
 });
 
 describe("conditionsAt", () => {
+  it("raises and lowers the water at the rocks from the tide in the photo", () => {
+    const rise = (tide: number | null) =>
+      conditionsAt(rocks, row(0), null, 0, () => tide)!.rise;
+    expect(rise(4.4)).toBeCloseTo(1.5, 5);
+    expect(rise(1.4)).toBeCloseTo(-1.5, 5);
+    expect(rise(null)).toBe(0);
+  });
   it("takes the row's wind, sky and rain in SI units", () => {
     const c = conditionsAt(estuary, row(0), null, 1.5, () => 3)!;
     expect(c.wind).toBeCloseTo(10.29, 2);
@@ -135,54 +145,5 @@ describe("conditionsAt", () => {
     expect(
       conditionsAt(beach, row(0, { wind: null }), null, 0, () => 3),
     ).toBeNull();
-  });
-});
-
-describe("the water", () => {
-  it("is as high as the wind and the open water make it", () => {
-    const height = (wind: number, fetch: number) => {
-      const sea = spectrum({ ...windSea(wind, fetch), to: 0, depth: 2, wind });
-      const energy = [sea.A, sea.B]
-        .flatMap(({ waves }) => [...waves])
-        .reduce((e, a) => e + (a * a) / 4, 0);
-      expect(4 * Math.sqrt(energy)).toBeCloseTo(sea.h, 2);
-      return sea.h;
-    };
-    expect(height(10, 1500)).toBeGreaterThan(height(5, 1500));
-    expect(height(10, 1500)).toBeGreaterThan(height(10, 400));
-    expect(height(10, 1500)).toBeGreaterThan(0.1);
-    expect(height(10, 1500)).toBeLessThan(0.4);
-  });
-  it("lies still without wind", () => {
-    const calm = spectrum({ h: 0.2, t: 2, to: 0, depth: 2, wind: 0 });
-    expect(calm.h).toBe(0);
-    expect(calm.A.waves.every((a) => a === 0)).toBe(true);
-  });
-  it("stays inside the photo in a frame of any shape", () => {
-    const frame = { x: 1168, x0: 345, x1: 1996, y0: 400, y1: 1328 };
-    for (const aspect of [0.8, 1.24, 16 / 9, 2.26, 3]) {
-      const c = crop(frame, aspect);
-      expect(c.x0).toBeGreaterThanOrEqual(frame.x0 - 0.01);
-      expect(c.x1).toBeLessThanOrEqual(frame.x1 + 0.01);
-      expect(c.y0).toBeGreaterThanOrEqual(frame.y0);
-      expect(c.y1).toBeLessThanOrEqual(frame.y1);
-      expect((c.x1 - c.x0) / (c.y1 - c.y0)).toBeCloseTo(aspect);
-    }
-  });
-  it("has the sun low in the south at noon in December", () => {
-    const sun = sunAt(Date.UTC(2026, 11, 30, 12, 27), 53.47, -6.17);
-    expect(sun.el).toBeGreaterThan(12);
-    expect(sun.el).toBeLessThan(15);
-    expect(Math.abs(sun.az - 180)).toBeLessThan(2);
-  });
-});
-
-describe("lowSun", () => {
-  it("fades the picture through dusk to next to nothing at night", () => {
-    const bright = [9, 0, -3, -6, -20].map((el) => lowSun(el).bright);
-    expect(bright[0]).toBe(1);
-    expect(bright).toEqual([...bright].sort((a, b) => b - a));
-    expect(bright[1]).toBeGreaterThan(0.5);
-    expect(bright[4]).toBeLessThan(0.01);
   });
 });

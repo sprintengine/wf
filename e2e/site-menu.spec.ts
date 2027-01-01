@@ -10,6 +10,7 @@ import {
   SITE_ROW_TEXTS,
   SITE_ROWS,
   test,
+  settingsPage,
 } from "./fixtures";
 
 /**
@@ -293,13 +294,13 @@ test("a drag that starts on a row is the drawer's, and a tap on a row still pres
   await page.mouse.up();
   await expect(drawer(page)).toHaveCount(0);
   await page.waitForTimeout(300);
-  await expect(page.getByRole("dialog", { name: "Settings" })).toHaveCount(0);
+  await expect(settingsPage(page)).toHaveCount(0);
 
   // And a tap on a row is still a press of it.
   await trigger(page).click();
   await settled(page);
   await menuRow(page, "Settings").click();
-  await expect(page.getByRole("dialog", { name: "Settings" })).toBeVisible();
+  await expect(settingsPage(page)).toBeVisible();
   // And the layers are not in the menu: they are the chart's Layers sheet.
   await expect(layersSheet(page)).toHaveCount(0);
 });
@@ -484,7 +485,7 @@ test("light, dark or auto in Settings: dark by default, changed at once, and the
   await page.goto("/?map");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await openSetting(page, "About you");
-  const settings = page.getByRole("dialog", { name: "Settings" });
+  const settings = settingsPage(page);
   const appearance = settings.getByRole("group", { name: "Appearance" });
   await expect(
     appearance.getByRole("button", { name: "Dark" }),
@@ -494,7 +495,6 @@ test("light, dark or auto in Settings: dark by default, changed at once, and the
   await expect(
     appearance.getByRole("button", { name: "Light" }),
   ).toHaveAttribute("aria-pressed", "true");
-  // It is not a draft: closed without saving, it stays.
   await page.keyboard.press("Escape");
   await expect(settings).toBeHidden();
   await page.reload();
@@ -502,8 +502,7 @@ test("light, dark or auto in Settings: dark by default, changed at once, and the
   // Auto follows the device.
   await page.emulateMedia({ colorScheme: "dark" });
   await openSetting(page, "About you");
-  await page
-    .getByRole("dialog", { name: "Settings" })
+  await settingsPage(page)
     .getByRole("group", { name: "Appearance" })
     .getByRole("button", { name: "Auto" })
     .click();
@@ -636,20 +635,20 @@ test("Settings, About and the tour open over the map from another page's menu", 
   await page.goto("/ai");
   await trigger(page).click();
   await expect(panel(page).getByRole("link")).toHaveText(SECTIONS);
-  await expect(row(page, "Settings")).toHaveAttribute("href", "/?settings");
+  await expect(row(page, "Settings")).toHaveAttribute("href", "/settings");
   await row(page, "Settings").click();
-  await expect(page.getByRole("dialog", { name: "Settings" })).toBeVisible({
+  await expect(settingsPage(page)).toBeVisible({
     timeout: 30000,
   });
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/settings$/);
   await page.keyboard.press("Escape");
 
   // The display options' old address opens Settings, which took them in.
   await page.goto("/?options");
-  await expect(page.getByRole("dialog", { name: "Settings" })).toBeVisible({
+  await expect(settingsPage(page)).toBeVisible({
     timeout: 30000,
   });
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/settings$/);
   await page.keyboard.press("Escape");
 
   // About, from the AI page again: the map's information over the list.

@@ -1,0 +1,725 @@
+/* Settings (src/SettingsPage.tsx), drawn from the theme's tokens as the rest of
+   the map's own pages are. The list of settings stands beside the chosen one,
+   and keeps in sight as a long one scrolls. On a phone the page shows one or
+   the other. */
+.st {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 620px);
+  align-content: start;
+  gap: 24px 56px;
+  width: 100%;
+  max-width: 926px;
+  margin-inline: auto;
+  padding: 32px 0 56px;
+}
+.st-title {
+  grid-column: 1 / -1;
+  margin: 0;
+  font: 700 var(--text-big) / 1.1 var(--font-body);
+  letter-spacing: -0.03em;
+  color: var(--color-ink);
+}
+
+/* ---- the list: each setting, and what it stands at ---- */
+.st-rail {
+  position: sticky;
+  top: 24px;
+  display: flex;
+  flex-direction: column;
+  align-self: start;
+  gap: 20px;
+}
+.st-rail ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.st .st-go {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: var(--radius-control);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+.st .st-go:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+.st-go > span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.st-go b {
+  font: 500 var(--text-prose) / 1.3 var(--font-body);
+}
+.st-go small {
+  font: var(--text-body) / 1.35 var(--font-body);
+  color: var(--color-ink-muted);
+}
+.st-go svg {
+  display: none;
+  flex: none;
+  color: var(--color-ink-muted);
+}
+.st .st-go[aria-current] {
+  background: var(--color-well);
+}
+.st-go[aria-current] b {
+  font-weight: 600;
+}
+.st-go[aria-current] small {
+  color: var(--color-ink-2);
+}
+@media (hover: hover) and (pointer: fine) {
+  .st .st-go:not([aria-current]):hover {
+    background: var(--color-line);
+  }
+}
+.st .st-reset {
+  align-self: flex-start;
+  color: var(--color-ink-2);
+}
+
+/* ---- the chosen one ---- */
+.st-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.st .st-back {
+  align-self: flex-start;
+  margin: 0 0 12px -12px;
+}
+.st-pane > * {
+  flex: none;
+}
+.st-h {
+  margin: 0;
+  outline: none;
+  font: 700 var(--text-title) / 1.1 var(--font-body);
+  letter-spacing: -0.025em;
+  color: var(--color-ink);
+}
+.st-help {
+  max-width: 60ch;
+  margin: 8px 0 24px;
+  font: var(--text-prose) / 1.45 var(--font-body);
+  color: var(--color-ink-2);
+}
+.st-pane h3 {
+  margin: 0;
+  font: 600 var(--text-prose) / 1.3 var(--font-body);
+  color: var(--color-ink);
+}
+
+/* ---- a card at the foot of a setting: what it comes to ---- */
+.st-card {
+  display: grid;
+  gap: 14px;
+  margin-top: 8px;
+  padding: 16px 18px 18px;
+  border-radius: var(--radius-surface);
+  background: var(--color-sunken);
+}
+.st-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.st-card-head > span {
+  font: var(--text-body) / 1.3 var(--font-body);
+  white-space: nowrap;
+  color: var(--color-ink-muted);
+}
+.st-card ol {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.st-card ol > li {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+.st-card li > span {
+  font: 500 var(--text-body) / 1.3 var(--font-body);
+  color: var(--color-ink-2);
+}
+.st-readings {
+  margin-top: 28px;
+}
+.st-readings li > b {
+  font: 600 var(--text-lead) / 1.2 var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+.st-readings li > b small {
+  font: 500 var(--text-body) var(--font-body);
+  color: var(--color-ink-muted);
+}
+/* The week keeps in sight under a setting longer than its box, so a handle
+   and what it does are seen together. */
+.st-week {
+  position: sticky;
+  bottom: 16px;
+  z-index: 2;
+}
+.st-disc {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--color-well);
+  font: 700 var(--text-lead) / 1 var(--font-body);
+  color: var(--color-ink);
+}
+.is-s1:is(.st-disc, .st-run) {
+  background: var(--color-stars-1);
+  color: var(--color-ink);
+}
+.is-s2:is(.st-disc, .st-run) {
+  background: var(--color-stars-2);
+  color: var(--color-ink);
+}
+.is-s3:is(.st-disc, .st-run) {
+  background: var(--color-stars-3);
+  color: var(--color-ground);
+}
+:root[data-theme="dark"] .is-s3:is(.st-disc, .st-run) {
+  color: var(--color-ink);
+}
+.is-s4:is(.st-disc, .st-run) {
+  background: var(--color-stars-4);
+  color: var(--color-ground);
+}
+.is-s5:is(.st-disc, .st-run) {
+  background: var(--color-stars-5);
+  color: var(--color-ground);
+}
+
+/* In Force, the forces and the knots each runs over. */
+.st-bf-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 600 var(--text-body) / 1 var(--font-body);
+}
+.st-bf-key small {
+  display: block;
+  margin-top: 4px;
+  font: 500 var(--text-eyebrow) / 1 var(--font-body);
+  text-align: center;
+  color: var(--color-ink-muted);
+}
+
+/* ---- the wind ---- */
+/* Every handle Settings has, on the wind's scale, the direction web and the
+   upwind circle, is one thing: a disc of ink with the ground round it. */
+.st-range {
+  --knob: 52px;
+  position: relative;
+  height: 128px;
+  margin: 8px 16px 0;
+  user-select: none;
+  touch-action: pan-y;
+}
+.st-track {
+  position: absolute;
+  inset: 40px 0 auto;
+  height: 40px;
+  overflow: hidden;
+  border-radius: var(--radius-control);
+  background: var(--color-well);
+}
+.st-run {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  font: 700 var(--text-prose) / 1 var(--font-body);
+}
+.st-over {
+  position: absolute;
+  top: 0;
+  font: 500 var(--text-body) / 1.4 var(--font-body);
+  white-space: nowrap;
+  color: var(--color-ink-2);
+  transform: translateX(-50%);
+}
+.st-knob {
+  position: absolute;
+  top: 60px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--knob);
+  height: var(--knob);
+  border-radius: 50%;
+  background: var(--color-ink);
+  box-shadow: 0 0 0 5px var(--color-ground);
+  font: 700 var(--text-lead) / 1 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ground);
+  transform: translate(-50%, -50%);
+  cursor: grab;
+  touch-action: none;
+}
+.st-knob:active {
+  cursor: grabbing;
+}
+.st-knob:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 5px;
+}
+.st-ticks {
+  position: absolute;
+  inset: 98px 0 auto;
+  font: var(--text-body) / 1.3 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-muted);
+}
+.st-ticks span {
+  position: absolute;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.st-ends {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+  margin: 12px 0 28px;
+}
+.st-ends > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 500 var(--text-prose) / 1.3 var(--font-body);
+  color: var(--color-ink);
+}
+
+/* ---- stars by wind direction ---- */
+.st-shore {
+  margin-bottom: 24px;
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  align-items: stretch;
+  gap: 22px;
+}
+.st-web {
+  display: block;
+  align-self: start;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-surface);
+  /* A finger scrolls the page over it; one on a dot drags the dot
+     (src/SettingsPage.tsx `useHandleTouch`). */
+  touch-action: pan-y;
+  user-select: none;
+}
+.st-web-sea {
+  fill: var(--color-sea-3);
+}
+.st-web-land {
+  fill: var(--color-land);
+}
+.st-web-beach {
+  stroke: var(--color-ink);
+  stroke-width: 1.5;
+}
+.st-web-word {
+  font: 500 var(--text-caption) var(--font-body);
+  fill: var(--color-ink-muted);
+}
+.st-web-rim {
+  fill: var(--color-ground);
+  fill-opacity: 0.55;
+  stroke: var(--color-ink);
+}
+.st-web-ring {
+  fill: none;
+  stroke: color-mix(in srgb, var(--color-ink) 13%, transparent);
+}
+.st-web-step {
+  font: 500 var(--text-caption) var(--font-body);
+  fill: var(--color-ink-muted);
+}
+.st-web-spoke {
+  stroke: color-mix(in srgb, var(--color-ink) 27%, transparent);
+}
+.st-web-arrow {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.st-web-arrow.is-danger {
+  stroke: var(--color-pen);
+}
+.st-web-name {
+  font: 500 var(--text-caption) var(--font-body);
+  fill: var(--color-ink-2);
+}
+.st-web-name.is-danger {
+  fill: var(--color-pen-ink);
+}
+.st-web-shape {
+  fill: color-mix(in srgb, var(--color-ink) 13%, transparent);
+  stroke: var(--color-ink);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.st-web-never {
+  fill: var(--color-ground);
+  stroke: var(--color-pen);
+}
+.st-dot {
+  cursor: grab;
+  outline: none;
+}
+.st-dot:active {
+  cursor: grabbing;
+}
+.st-dot.is-locked {
+  cursor: not-allowed;
+}
+.st-dot-hit {
+  fill: transparent;
+}
+@media (hover: hover) and (pointer: fine) {
+  .st-dot:not(.is-locked):hover .st-dot-hit {
+    fill: color-mix(in srgb, var(--color-ink) 7%, transparent);
+  }
+}
+/* The one focus ring, drawn round a handle: an outline does not follow a
+   circle inside a picture. */
+.st-ring {
+  fill: none;
+  stroke: none;
+  pointer-events: none;
+}
+.st-dot:focus-visible .st-ring,
+.st-up-edge:focus-visible .st-ring {
+  stroke: var(--color-focus);
+  stroke-width: 2;
+}
+.st-dot-face {
+  fill: var(--color-ink);
+  stroke: var(--color-ground);
+  stroke-width: 3;
+}
+.st-dot-face.is-never {
+  fill: var(--color-pen);
+}
+/* Compact rows, together the web's height: the name and its cost on one
+   line, a short line under it. */
+.st-dirs {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.st-dirs li {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 1fr auto;
+  align-content: center;
+  gap: 1px 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--color-line);
+}
+.st-dirs li:last-child {
+  border-bottom: 0;
+}
+.st-dirs b {
+  font: 600 var(--text-body) / 1.3 var(--font-body);
+}
+.st-cost {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 600 var(--text-caption) var(--font-mono);
+}
+.st-cost.is-never {
+  color: var(--color-pen-ink);
+}
+.st-lock {
+  width: 11px;
+  height: 11px;
+}
+.st-lock rect {
+  fill: var(--color-pen-ink);
+}
+.st-lock path {
+  fill: none;
+  stroke: var(--color-pen-ink);
+  stroke-width: 1.3;
+}
+.st-dirs small {
+  grid-column: 1 / -1;
+  font: var(--text-body) / 1.3 var(--font-body);
+  color: var(--color-ink-muted);
+}
+.st-dirs li.is-locked small {
+  color: var(--color-ink-2);
+}
+
+/* ---- upwind ---- */
+.st-hatch {
+  stroke: var(--color-ink);
+  stroke-width: 0.8;
+  opacity: 0.55;
+}
+.st-lab {
+  font: 500 var(--text-caption) var(--font-body);
+  fill: var(--color-ink-muted);
+}
+.st-lab.is-strong {
+  font-weight: 600;
+  fill: var(--color-ink);
+}
+.st-lab.is-halo {
+  paint-order: stroke;
+  stroke: var(--color-ground);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+/* The three answers, one capsule across the top. */
+.st .st-up-answers {
+  display: flex;
+  width: 100%;
+}
+.st .st-up-answers > button {
+  flex: 1;
+  height: 40px;
+}
+/* The picture, the part's width (up to a size a hand can work round), and
+   the two angles said under it. */
+.st-up {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+.st-up-pic {
+  display: block;
+  width: 100%;
+  max-width: 380px;
+  touch-action: pan-y;
+  user-select: none;
+}
+.st-up-face {
+  fill: var(--color-sunken);
+  stroke: var(--color-line);
+}
+.st-up-nogo {
+  stroke: var(--color-ink);
+  stroke-dasharray: 3 3;
+}
+.st-up-course {
+  fill: var(--color-ground);
+  stroke: var(--color-ink);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+/* Downwind of the course: they drift and lose ground, drawn faintly. */
+.st-up-drift {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-dasharray: 2 3;
+  stroke-opacity: 0.6;
+}
+.st-up-across {
+  stroke: var(--color-ink);
+  stroke-opacity: 0.4;
+  stroke-dasharray: 1 3;
+}
+.st-up-angle {
+  fill: none;
+  stroke: var(--color-chart-magenta);
+  stroke-width: 2;
+}
+.st-up-deg {
+  font: 600 var(--text-caption) var(--font-mono);
+  fill: var(--color-chart-magenta);
+}
+/* The course's downwind edge, in ink: the second angle. */
+.st-up-angle.is-down {
+  stroke: var(--color-ink);
+  stroke-width: 1.5;
+}
+.st-up-deg.is-down {
+  fill: var(--color-ink);
+}
+.st-up-wind {
+  stroke: var(--color-ink);
+  stroke-width: 2.5;
+}
+.st-up-wind-head,
+.st-up-board {
+  fill: var(--color-ink);
+}
+.st-up-edge {
+  outline: none;
+  cursor: grab;
+  touch-action: none;
+}
+.st-up-edge:active {
+  cursor: grabbing;
+}
+.st-up-edge-hit {
+  fill: transparent;
+}
+@media (hover: hover) and (pointer: fine) {
+  .st-up-edge:hover .st-up-edge-hit {
+    fill: var(--color-line);
+  }
+}
+.st-up-edge-dot {
+  fill: var(--color-ink);
+  stroke: var(--color-ground);
+  stroke-width: 3;
+}
+.st-angles {
+  display: flex;
+  justify-content: center;
+  gap: 28px;
+}
+.st-into {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 2px;
+}
+.st-into output {
+  min-width: 2.4ch;
+  font: 700 26px / 1 var(--font-mono);
+  letter-spacing: -0.02em;
+}
+.st-into span {
+  font: 500 var(--text-label) var(--font-mono);
+  color: var(--color-ink-2);
+}
+.st-ask {
+  display: block;
+  margin-bottom: 8px;
+  font: 500 var(--text-body) / 1.4 var(--font-body);
+  color: var(--color-ink);
+}
+.st-answer {
+  margin: 8px 0 0;
+  font: var(--text-body) / 1.4 var(--font-body);
+  color: var(--color-ink-2);
+}
+
+/* ---- the models to compare ---- */
+.st-models {
+  display: grid;
+  align-self: stretch;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.st-models label {
+  width: 100%;
+}
+.st-models small {
+  margin-left: 8px;
+  font: var(--text-label) var(--font-body);
+  color: var(--color-ink-muted);
+}
+.st-mark {
+  display: inline-block;
+  margin-right: 8px;
+  vertical-align: -2px;
+}
+.st-models label:has(:disabled) .st-mark {
+  opacity: 0.35;
+}
+
+.st-compare {
+  margin-top: 28px;
+}
+
+/* ---- a phone: the list, and then a setting ---- */
+@media (max-width: 719px) {
+  .st {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 20px 0 40px;
+  }
+  .st-title {
+    font-size: var(--text-big-sm);
+  }
+  .st-rail {
+    position: static;
+    align-self: auto;
+    gap: 28px;
+  }
+  .st-rail ul {
+    gap: 0;
+  }
+  .st-rail li:not(:first-child) {
+    border-top: 1px solid var(--color-line);
+  }
+  .st .st-go {
+    min-height: 64px;
+    padding: 10px 2px;
+    border-radius: 0;
+  }
+  .st-go svg {
+    display: block;
+  }
+  .st-week {
+    bottom: 12px;
+    padding: 14px;
+  }
+  .st-week .st-card-head > span {
+    display: none;
+  }
+  .st-range {
+    --knob: 46px;
+    margin-inline: 0 14px;
+  }
+  .st-ends {
+    display: grid;
+    gap: 0;
+  }
+  .st-ends > div {
+    justify-content: space-between;
+    min-height: 64px;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .st-ends > div:first-child {
+    border-top: 1px solid var(--color-line);
+  }
+  .st-shore {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .st-web {
+    justify-self: center;
+    max-width: 340px;
+  }
+  .st-up-pic {
+    max-width: none;
+  }
+}

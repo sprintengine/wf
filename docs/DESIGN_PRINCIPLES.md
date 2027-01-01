@@ -558,7 +558,7 @@ for one.
 settings page and then settings brings up a modal with all the configuration
 that you can do... one modal, so people don't have to keep clicking through
 this thing. And we don't need to have the favourites in there." The menu's
-Customise is Settings now, and it opens one dialog (src/Settings.tsx) in four
+Customise is Settings now, and it opens one dialog (src/SettingsPage.tsx) in four
 parts, each a heading and one plain line of help: About you (weight and
 units), Wind strength (the four handles and the stars under them), Wind
 direction (the web and its list) and Riding upwind (the three answers, the
@@ -2900,3 +2900,32 @@ the sea to its west, and Tide is close in on Malahide estuary, where its sand,
 shallows and channel show. They are pictures of the chart itself, light and
 dark, taken by `scripts/layer-pictures.mjs`: run it again when a field's colours
 change. This replaces the bands of colour of 2026-12-27.
+
+**2027-01-01 — Settings is a page, and nothing is saved by hand.** The owner:
+"maybe we need a different settings page. And in there you can configure like
+your preferences but also your notification settings". It is `/settings`, each
+setting at an address of its own, drawn over the map as the other pages are.
+This replaces the dialog of 2026-12-07 and its Save.
+
+- **What you ride and read, then what is on your account:** the wind, the
+  forecast, units and how the site looks, then notifications and who can find
+  you. The two switches at the foot of Friends moved here.
+- **A change is kept as it is made.** There is no Save, no Cancel and no draft.
+  Reset to ours shows once anything differs.
+- **On a phone the list is a page and a setting is the next one,** so the
+  phone's own way back is the way back. On a wide screen the two are side by side.
+
+**2027-01-01 — Notifications are a bell and a list.** The owner: "if there's an
+event at one of your favourite spots, you get a notification as well as if you
+get a reply on a comment".
+
+- **The bell is beside your face,** for whoever is signed in, with how many are
+  new. On a wide screen it opens the newest few; on a phone it goes to their page.
+- **The page is the list alone.** The owner, of switches at its foot: "I think
+  this looks very messy down here". A gear goes to them in Settings.
+- **A phone or a computer is told with the site shut, if its rider turns that
+  on,** of a reply, a mention or an event. An event waits for the morning.
+  Comments at a favourite spot are one row under the bell, and never sent.
+- **An event's row does not say who added it.**
+- **Reply under a comment** puts that rider's name in the box.
+- **Favourites are on the account,** so they are the same on every device.

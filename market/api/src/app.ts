@@ -65,6 +65,16 @@ import {
   onlineNow,
   type FriendsDeps,
 } from "../../../friends/api/router.js";
+import {
+  createNotifier,
+  type Notifier,
+} from "../../../notifications/api/notify.js";
+import type { PushSender } from "../../../notifications/api/push.js";
+import type { NotificationsRepo } from "../../../notifications/api/repo.js";
+import {
+  createFavouritesRouter,
+  createNotificationsRouter,
+} from "../../../notifications/api/router.js";
 import { activeMembers } from "../../../site/api/active.js";
 import {
   createVideosRouter,
@@ -179,6 +189,16 @@ export interface AppDeps {
   points?: Omit<PointsDeps, "people">;
   /** Who has added whom. It goes with the riders’ sessions. Left out, /api/friends is not mounted. */
   friends?: Pick<FriendsDeps, "repo" | "limiter" | "now">;
+  /**
+   * Riders' favourite spots and what they are told of: there while comments or
+   * events are. `push` sends it to phones and computers; `made` is handed what
+   * sends what is due, every fifteen minutes.
+   */
+  notifications?: {
+    repo: NotificationsRepo;
+    push?: PushSender;
+    made?: (notifier: Notifier) => void;
+  };
   /** Videos of a spot, sent to the site's team. Left out, /api/videos is not mounted. */
   videos?: Omit<VideosDeps, "people">;
   /** Who is told when a listing is reported. Left out, the Reports tab alone says. */
@@ -259,6 +279,8 @@ export function createApp(deps: AppDeps) {
     "/api/videos/*",
     "/api/points/*",
     "/api/friends/*",
+    "/api/favourites/*",
+    "/api/notifications/*",
     "/api/community/*",
     "/api/me",
     "/api/me/*",
@@ -856,48 +878,84 @@ export function createApp(deps: AppDeps) {
     friends &&
     (async (id: string) =>
       new Set((await friends.of(id)).map((f) => f.userId)));
-  if (deps.comments) {
-    // A section that is switched off has nothing in it.
-    const sections = {
-      people,
-      events: features.events ? deps.events?.repo : undefined,
-      sessions:
-        features.sessions && deps.sessions
-          ? { repo: deps.sessions.repo, now: deps.sessions.now ?? now }
-          : undefined,
-      lostFound: features.lostFound ? deps.lostFound?.repo : undefined,
-    };
-    const subjects = subjectsOf({
-      ...sections,
-      listing: async (id, { userId }) => {
-        if (!features.market) return null;
-        try {
-          return (await visibleListing(id, userId)).title;
-        } catch (err) {
-          if (err instanceof HTTPException) return null;
-          throw err;
+  // A section that is switched off has nothing in it.
+  const sections = {
+    people,
+    events: features.events ? deps.events?.repo : undefined,
+    sessions:
+      features.sessions && deps.sessions
+        ? { repo: deps.sessions.repo, now: deps.sessions.now ?? now }
+        : undefined,
+    lostFound: features.lostFound ? deps.lostFound?.repo : undefined,
+  };
+  const comments =
+    deps.comments && features.comments
+      ? {
+          repo: deps.comments.repo,
+          subjects: subjectsOf({
+            ...sections,
+            listing: async (id, { userId }) => {
+              if (!features.market) return null;
+              try {
+                return (await visibleListing(id, userId)).title;
+              } catch (err) {
+                if (err instanceof HTTPException) return null;
+                throw err;
+              }
+            },
+          }),
         }
-      },
+      : undefined;
+  const mentions =
+    comments &&
+    mentionsOf({
+      ...sections,
+      comments: comments.repo,
+      subjects: comments.subjects,
+      listings: features.market ? repo : undefined,
+      friendsOf: friends && ((id) => friends.of(id)),
+      now,
     });
+  const notifier =
+    deps.notifications && (comments || sections.events)
+      ? createNotifier({
+          people,
+          comments: comments && mentions && { ...comments, mentions },
+          events: sections.events,
+          onlineNow: online,
+          now: deps.events?.now ?? now,
+          ...deps.notifications,
+        })
+      : undefined;
+  if (notifier) deps.notifications?.made?.(notifier);
+  if (deps.comments && comments && mentions)
     app.route(
       "/api/comments",
       createCommentsRouter({
         people,
-        subjects,
-        mentions: mentionsOf({
-          ...sections,
-          comments: deps.comments.repo,
-          subjects,
-          listings: features.market ? repo : undefined,
-          friendsOf: friends && ((id) => friends.of(id)),
-          now,
-        }),
+        subjects: comments.subjects,
+        mentions,
         onlineNow: online,
+        tell: notifier,
         points: features.points ? deps.points?.repo : undefined,
         ...deps.comments,
       }),
     );
-  }
+  if (deps.notifications)
+    app.route(
+      "/api/favourites",
+      createFavouritesRouter({ people, repo: deps.notifications.repo }),
+    );
+  if (deps.notifications && notifier)
+    app.route(
+      "/api/notifications",
+      createNotificationsRouter({
+        people,
+        repo: deps.notifications.repo,
+        notifier,
+        now,
+      }),
+    );
   if (deps.lostFound)
     app.route(
       "/api/lost-found",
@@ -920,6 +978,7 @@ export function createApp(deps: AppDeps) {
         people,
         storage,
         friendsOf: friends && ((id) => friends.mutual(id)),
+        tell: notifier,
         ...deps.events,
       }),
     );
@@ -969,6 +1028,10 @@ export function createApp(deps: AppDeps) {
         async (id) => (await deps.videos?.repo.forget(id)) ?? [],
         async (id) => {
           await deps.friends?.repo.forget(id);
+          return [];
+        },
+        async (id) => {
+          await deps.notifications?.repo.forget(id);
           return [];
         },
         async (id) => {

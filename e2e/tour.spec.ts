@@ -1,5 +1,12 @@
 import { SAMPLE_CLOCK } from "./columns";
-import { expect, openMenu, siteRow, test, type Page } from "./fixtures";
+import {
+  expect,
+  openMenu,
+  settingsPage,
+  siteRow,
+  test,
+  type Page,
+} from "./fixtures";
 
 /**
  * The tour (src/Tour.tsx): each step is done on the site itself, and it goes
@@ -86,7 +93,7 @@ test("the tour is done on the site, from the map to the chart's layers", async (
   await at(page, "end");
   await card(page).getByRole("button", { name: "Open Settings" }).click();
   await expect(card(page)).toHaveCount(0);
-  await expect(page.getByRole("dialog", { name: "Settings" })).toBeVisible();
+  await expect(settingsPage(page)).toBeVisible();
   expect(errors).toEqual([]);
 });
 

@@ -217,7 +217,6 @@ export default function Tour({ offered, onStart, onEnd }: TourProps) {
   const [fromChart, setFromChart] = useState(false);
   const [ring, setRing] = useState<Box | null>(null);
   const [host, setHost] = useState<Element | undefined>();
-  const [at, setAt] = useState<TourWorld["place"]>(null);
   /** The rider is on the map, or its list, with no spot in view. */
   const [empty, setEmpty] = useState(false);
   const card = useRef<HTMLDivElement>(null);
@@ -292,7 +291,6 @@ export default function Tour({ offered, onStart, onEnd }: TourProps) {
         step === "offer"
           ? world.place === "finder" && !!find(["[data-map-dock]"])
           : world.place !== null;
-      setAt(world.place);
       setEmpty(noSpots && (step === "spot" || km.current.touched));
       setHost(shown ? hostFor(step) : undefined);
       const el = TARGETS[step] ? find(TARGETS[step]) : null;
@@ -448,12 +446,9 @@ export default function Tour({ offered, onStart, onEnd }: TourProps) {
         )}
         {step === "end" && (
           <div className="tour-foot">
-            {/* Settings are the map's to open. */}
-            {at !== "spot" && (
-              <Button variant="quiet" onClick={() => onEnd(true)}>
-                Open Settings
-              </Button>
-            )}
+            <Button variant="quiet" onClick={() => onEnd(true)}>
+              Open Settings
+            </Button>
             <Button variant="primary" onClick={() => onEnd(false)}>
               Done
             </Button>

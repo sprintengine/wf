@@ -15,7 +15,7 @@ import {
   spotHref,
   spotIdFromPath,
 } from "../../force5/src/siteNav.js";
-import { HOME_BRAND, type Brand } from "../../site/shared/brand.js";
+import { brandFor, HOME_BRAND, type Brand } from "../../site/shared/brand.js";
 import { SITE, type HeadSpot } from "./head.js";
 import { countyName } from "../../site/shared/county.js";
 
@@ -157,6 +157,7 @@ export function crawlHtml(
   spots: ReadonlyMap<string, HeadSpot>,
   brand: Brand = HOME_BRAND,
 ): string {
+  const { place } = brandFor(spots.values(), brand);
   const count = spots.size;
   const places = count > 0 ? countPhrase(count, "spot", "spots") : "every spot";
   const riding = count > 0 ? countPhrase(count, "spot", "spots") : "Every spot";
@@ -164,14 +165,14 @@ export function crawlHtml(
     return [
       crumbs([{ name: "Wing foil forecast" }]),
       `<h1>Wing foil forecast ${brand.placeTitle}</h1>`,
-      `<p>Hourly wind, wave and tide forecasts for ${places} in ${brand.place}, with stars for the best times to go. ${link("/spot", count > 0 ? `All ${places} by county` : "All spots by county")}.</p>`,
+      `<p>Hourly wind, wave and tide forecasts for ${places} in ${place}, with stars for the best times to go. ${link("/spot", count > 0 ? `All ${places} by county` : "All spots by county")}.</p>`,
       countyLists(spots),
     ].join("");
   }
   if (/^\/spot\/?$/.test(pathname)) {
     return [
       crumbs([{ href: "/", name: "Wing foil forecast" }, { name: "Spots" }]),
-      `<h1>Wing foil spots in ${brand.place}</h1>`,
+      `<h1>Wing foil spots in ${place}</h1>`,
       `<p>${riding} by county, each with an hourly wind, tide and star rating.</p>`,
       countyLists(spots),
     ].join("");

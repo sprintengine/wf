@@ -188,8 +188,15 @@ export default function Tour({ offered, onStart, onMap, onEnd }: TourProps) {
     const cw = el.offsetWidth;
     const ch = el.offsetHeight;
     const gap = 16;
+    const underBar =
+      (document.querySelector("[data-top-bar]")?.clientHeight ?? 0) + gap;
     const clampX = (x: number) => Math.min(W - cw - 12, Math.max(12, x));
-    let x = (W - cw) / 2;
+    // The middle of the map, where the list is beside it.
+    const list =
+      step === "offer" && !narrowNow()
+        ? boxOf(find("[data-finder-list]"))
+        : null;
+    let x = ((list ? list.x + list.w : 0) + W - cw) / 2;
     let y = step === "offer" ? (H - ch) / 2 : H - ch - 24;
     // Under the week, which changes as the wind is set.
     const week = step === "wind" ? boxOf(find("[data-week]")) : null;
@@ -203,10 +210,10 @@ export default function Tour({ offered, onStart, onMap, onEnd }: TourProps) {
       const above = ring.y - ch - gap;
       if (!phone && ring.h > 80 && right + cw < W - 12) {
         x = right;
-        y = ring.y;
+        y = Math.max(ring.y, underBar);
       } else if (!phone && ring.h > 80 && left > 12) {
         x = left;
-        y = ring.y;
+        y = Math.max(ring.y, underBar);
       } else {
         x = clampX(ring.x + ring.w / 2 - cw / 2);
         y = below + ch < H - 12 ? below : above > 12 ? above : H - ch - 24;

@@ -16,8 +16,7 @@ export default function CurrentsKey() {
           </svg>
         </dt>
         <dd>
-          The arrow points the way the water is moving. A longer arrow means
-          faster water. Zoom in to see the speed.
+          The way the water is moving. Longer is faster. Zoom in for the speed.
         </dd>
         <dt>
           <svg width="34" height="20" viewBox="0 0 34 20" aria-hidden="true">
@@ -28,37 +27,39 @@ export default function CurrentsKey() {
           </svg>
         </dt>
         <dd>
-          An arrow with a tail means the tide is coming in through a channel. A
-          plain arrow means it is going out. A circle means the water is nearly
-          still.
+          In a channel: with a tail on the flood, without one on the ebb. A
+          circle is slack water.
         </dd>
       </dl>
-      <p>
-        This forecast covers three days and comes from the Marine Institute. It
-        doesn&rsquo;t show narrow channels or harbour mouths well, so for the
-        places below we use published sailing guides instead. The speeds are for
-        the bigger tides.
+      <h4>
+        Channels <small>at spring tides</small>
+      </h4>
+      <table className="mi-models">
+        <tbody>
+          {TIDAL_STREAM_SITES.map((site) => (
+            <tr key={site.id}>
+              <th scope="row">{site.name}</th>
+              <td>flood {site.flood.springKnots}&nbsp;kn</td>
+              <td>ebb {site.ebb.springKnots}&nbsp;kn</td>
+              <td className="mi-tag">
+                {site.sources.map((source, index) => (
+                  <span key={source.url}>
+                    {index ? ", " : ""}
+                    <a href={source.url} target="_blank" rel="noreferrer">
+                      {source.title.split(":")[0]}
+                    </a>
+                  </span>
+                ))}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="mi-sm">
+        Everywhere else is the Marine Institute&rsquo;s three-day forecast.
       </p>
-      <ul className="cur-sites">
-        {TIDAL_STREAM_SITES.map((site) => (
-          <li key={site.id}>
-            <b>{site.name}</b>: up to {site.flood.springKnots} kn when the tide
-            is coming in, and {site.ebb.springKnots} kn when it is going out.{" "}
-            {site.sources.map((source, index) => (
-              <span key={source.url}>
-                {index ? ", " : "From "}
-                <a href={source.url} target="_blank" rel="noreferrer">
-                  {source.title.split(":")[0]}
-                </a>
-              </span>
-            ))}
-            .
-          </li>
-        ))}
-      </ul>
       <p className="ip-small">
-        {CURRENTS_CAVEAT} The Marine Institute says you must not rely on its
-        forecasts for safety. Forecast © Marine Institute, CC BY 4.0.
+        {CURRENTS_CAVEAT} Forecast © Marine Institute, CC BY 4.0.
       </p>
     </>
   );

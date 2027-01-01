@@ -38,7 +38,7 @@ export const CURRENTS_MATCH_MS = 30 * 60000;
 export const CURRENTS_CREDIT =
   "Currents: the Marine Institute's NE Atlantic ROMS model (CC BY 4.0), and tidal stream curves from published pilotage guides";
 export const CURRENTS_CAVEAT =
-  "This is a rough guide, so do not rely on it for safety. In a narrow channel the water can move much faster than we show.";
+  "A rough guide, not for safety. A narrow channel can run much faster than it shows.";
 
 export interface CurrentsManifest extends VariablesManifest {
   kind: "current";

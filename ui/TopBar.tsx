@@ -27,9 +27,11 @@ export const topBarStyles = tv({
     base: [
       "relative z-header flex h-16 shrink-0 items-center gap-2.5 border-0 border-b border-line bg-ground px-safe-6 font-body text-ink",
       "max-wide:h-14 max-wide:gap-2 max-wide:px-safe-4",
+      "max-slim:gap-1 max-slim:px-safe-3",
     ],
     brand: ["shrink-0 rounded-control text-ink no-underline", RING],
-    search: "min-w-0",
+    // A field gives way; the round button it folds into does not.
+    search: "min-w-0 max-wide:shrink-0",
     gap: "flex-1",
     actions: "flex items-center gap-2 max-wide:gap-1",
     view: "max-wide:px-3.5",

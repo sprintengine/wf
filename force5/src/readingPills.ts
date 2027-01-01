@@ -93,6 +93,54 @@ const compassWord = (from: number) => {
   return POINTS[point] ?? point;
 };
 
+interface Box {
+  l: number;
+  t: number;
+  r: number;
+  b: number;
+}
+
+/**
+ * Hide each reading that would stand on one of `taken`, or on a reading kept
+ * before it, and any that is not whole inside `room`, where there is one.
+ */
+export function placeReadings(
+  map: HTMLElement,
+  taken: readonly Box[],
+  room: { r: number; b: number } | null,
+) {
+  const frame = map.getBoundingClientRect();
+  const kept = [...taken];
+  const marks = [...map.querySelectorAll<HTMLElement>(".obs-mark")];
+  // The one whose card is open keeps its place before any other.
+  marks.sort(
+    (a, b) =>
+      Number(b.classList.contains("is-open")) -
+      Number(a.classList.contains("is-open")),
+  );
+  const boxes = marks.map((mark): Box => {
+    const r = mark.getBoundingClientRect();
+    return {
+      l: r.left - frame.left,
+      t: r.top - frame.top,
+      r: r.right - frame.left,
+      b: r.bottom - frame.top,
+    };
+  });
+  marks.forEach((mark, i) => {
+    const at = boxes[i];
+    const under =
+      (room !== null &&
+        (at.l < 0 || at.t < 0 || at.r > room.r || at.b > room.b)) ||
+      kept.some(
+        (b) =>
+          at.l < b.r + 2 && b.l < at.r + 2 && at.t < b.b + 2 && b.t < at.b + 2,
+      );
+    mark.classList.toggle("obs-under", under);
+    if (!under) kept.push(at);
+  });
+}
+
 export function createReadingPills(map: maplibregl.Map): ReadingPills {
   const pills = new Map<string, Pill>();
   let units: Units = "kn";
@@ -188,6 +236,14 @@ export function createReadingPills(map: maplibregl.Map): ReadingPills {
     return pill;
   };
 
+  // The full chart has no spots, whose lights place the readings with their own
+  // pills (./lights.ts): there they are placed here.
+  const place = () => {
+    const box = map.getContainer();
+    if (!box.querySelector(".map-lights")) placeReadings(box, [], null);
+  };
+  map.on("idle", place);
+
   return {
     update(stations, at, u) {
       now = at;
@@ -235,9 +291,11 @@ export function createReadingPills(map: maplibregl.Map): ReadingPills {
         pills.delete(id);
       }
       card.place();
+      place();
     },
     letGo: card.hide,
     destroy() {
+      map.off("idle", place);
       card.destroy();
       for (const pill of pills.values()) pill.marker.remove();
       pills.clear();

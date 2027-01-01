@@ -454,6 +454,10 @@
      row and its grid all turn here. 720px, in the same unit. */
   --breakpoint-wide: 45rem;
 
+  /* The smallest phones, as `max-slim:`: under 360px a row that fits every
+     other phone draws its parts in. In the same unit. */
+  --breakpoint-slim: 22.5rem;
+
   /* Where two of the spot finder's cards stand side by side, as `cards:`:
      each card needs about 560px for today's hours and the five days to
      read, so under 1180px of page there is one column. In the same unit. */

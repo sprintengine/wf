@@ -61,6 +61,7 @@ import { MARKS_EVENT } from "./mapItems";
 import { drawLights, lookOf, type Drawn, type Sprite } from "./lightsCanvas";
 import { pillHtml, pillKey, type PillParts } from "./pillContent";
 import { BEST_PILLS, bestPills } from "./pillBest";
+import { placeReadings } from "./readingPills";
 import { placePills, type Box as PillBox, type PillItem } from "./pillPlace";
 import { speedShort, type Units } from "./units";
 import type { Spot } from "./weather";
@@ -399,34 +400,13 @@ export function createLights(
    * come and go of their own accord.
    */
   const thinReadings = () => {
-    const box = map.getContainer();
-    const frame = box.getBoundingClientRect();
     const beside = pillMode.kind === "cards";
-    const taken = beside ? [...pillBoxes, ...names()] : [...pillBoxes];
-    for (const reading of box.querySelectorAll<HTMLElement>(".obs-mark")) {
-      const r = reading.getBoundingClientRect();
-      const at = {
-        l: r.left - frame.left,
-        t: r.top - frame.top,
-        r: r.right - frame.left,
-        b: r.bottom - frame.top,
-      };
+    placeReadings(
+      map.getContainer(),
+      beside ? [...pillBoxes, ...names()] : pillBoxes,
       // Cut by the map's edge or in the dock's room: not shown at all.
-      const out =
-        beside &&
-        (at.l < 0 || at.t < 0 || at.r > boxW || at.b > boxH - footRoom);
-      const under =
-        out ||
-        taken.some(
-          (b) =>
-            at.l < b.r + 2 &&
-            b.l < at.r + 2 &&
-            at.t < b.b + 2 &&
-            b.t < at.b + 2,
-        );
-      reading.classList.toggle("obs-under", under);
-      if (!under) taken.push(at);
-    }
+      beside ? { r: boxW, b: boxH - footRoom } : null,
+    );
   };
   /** The pills and the beads, where the camera rests. */
   const layout = () => {

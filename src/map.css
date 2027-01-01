@@ -706,8 +706,8 @@
 .obs-mark.is-stale .obs {
   opacity: 0.5;
 }
-/* Beside the list, a reading a spot's pill, a name or another reading stands on
-   gives it the place (force5/src/lights.ts). */
+/* A reading a spot's pill, a name or another reading stands on gives it the
+   place (force5/src/readingPills.ts `placeReadings`). */
 .obs-mark.obs-under {
   visibility: hidden;
 }
@@ -945,6 +945,18 @@
 /* In the list's top bar, Map: as wide as List is, where List stood. */
 .view-switch {
   min-width: 60px;
+}
+/* Layers lies over Gust, and his wing would stick out from behind it. */
+body:has(.layers-sheet) .gust-launcher {
+  visibility: hidden;
+}
+/* The bar of the smallest phones has room for it only drawn in (ui/theme.css
+   --breakpoint-slim). */
+@media (max-width: 359px) {
+  .app-bar .view-switch {
+    min-width: 0;
+    padding-inline: 10px;
+  }
 }
 @media (max-width: 720px) {
   .chart-tools {

@@ -228,7 +228,7 @@ unaltered, by the `warnings` job (docs/LIVE_FORECAST_PIPELINE.md).
   direction: { onshore, crossOn, cross, crossOff, offshore } }    // whole stars off; offshore 5
 ```
 
-Made in Settings (src/Settings.tsx on the site, mobile/src/features/stars
+Made in Settings (src/SettingsPage.tsx on the site, mobile/src/features/stars
 in the app, on the same arithmetic, `spot/web/yourStars.ts`). Left as ours, no
 rating is kept (`isOurs`), and "Reset to ours" shows only once something
 differs from ours. It rides on the rider (`Rider.custom`), so every page and

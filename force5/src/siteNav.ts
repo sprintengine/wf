@@ -104,6 +104,7 @@ export function isSwitchedOffPath(
     (!features.community && isCommunityPath(pathname)) ||
     (!accountHref(features) && isAccountPath(pathname)) ||
     (!features.lostFound && isLostFoundPath(pathname)) ||
+    (!hasNotifications(features) && isNotificationsPath(pathname)) ||
     (!features.events && isEventPath(pathname)) ||
     (!features.points && isPointsPath(pathname)) ||
     (!features.comments && isAddWebcamPath(pathname)) ||
@@ -133,6 +134,18 @@ const ACCOUNT_PATH = /^\/account(\/|$)/;
 export function isAccountPath(pathname: string): boolean {
   return ACCOUNT_PATH.test(pathname);
 }
+
+/**
+ * What has happened at a rider's favourite spots and to what they wrote
+ * (spot/web/notifications). There are some while there is anything to hear of.
+ */
+export const NOTIFICATIONS_HREF = "/notifications";
+const NOTIFICATIONS_PATH = /^\/notifications(\/|$)/;
+export const isNotificationsPath = (pathname: string) =>
+  NOTIFICATIONS_PATH.test(pathname);
+export const hasNotifications = (
+  features: Pick<SwitchedSections, "comments" | "events">,
+) => Boolean(features.comments || features.events);
 
 /** What a rider has earned for helping, and `/points`, how it works: spot/web/points. */
 export const CONTRIBUTIONS_HREF = "/contributions";
@@ -368,31 +381,32 @@ export function tidySearch(query: URLSearchParams): string {
 }
 
 /**
- * Settings, from a page that is not the map's: the home page, opened with
- * the Settings dialog over it. The map reads the word once and takes it out of
- * the address (src/App.tsx); a page drawn over the map hands it back to the
- * map instead of loading it (src/PagesOverMap.tsx). Settings was "Customise"
- * until 26 October 2026, and `/?customise`, in links already out there, is
- * read the same.
+ * Settings (src/SettingsPage.tsx), a page drawn over the map: its weeks and its
+ * wind models are the map's own. A part of it is a word on its address.
  */
-export const SETTINGS_PARAM = "settings";
-export const SETTINGS_HREF = `/?${SETTINGS_PARAM}`;
+export const SETTINGS_HREF = "/settings";
+const SETTINGS_PATH = /^\/settings(\/|$)/;
+export const isSettingsPath = (pathname: string) =>
+  SETTINGS_PATH.test(pathname);
+export const settingsHref = (part: string) => `${SETTINGS_HREF}#${part}`;
 /**
- * Words that once asked for what is now Settings, still read: Settings'
- * own before 26 October 2026, and the display options', which Settings took
- * in on 1 November 2026.
+ * The words that asked the home page for Settings while it was a dialog on the
+ * map, newest first, in links already out there (src/lastView.ts).
  */
-export const OLD_SETTINGS_PARAMS: readonly string[] = ["customise", "options"];
+export const OLD_SETTINGS_PARAMS: readonly string[] = [
+  "settings",
+  "customise",
+  "options",
+];
 
 /**
- * What a menu row on another page asks the map to open, as Settings does:
- * Settings, what the map means, or the tour. Each is a word on the home
- * page's address (`/?about`), read once by the map and
- * taken out of it (src/App.tsx), which opens the chart first where the thing
- * asked for is the chart's.
+ * What a menu row on another page asks the map to open: what the map means, or
+ * the tour. Each is a word on the home page's address (`/?about`), read once by
+ * the map and taken out of it (src/App.tsx), which opens the chart first where
+ * the thing asked for is the chart's.
  */
-export type MapAsk = "settings" | "about" | "tour";
-export const MAP_ASKS: readonly MapAsk[] = ["settings", "about", "tour"];
+export type MapAsk = "about" | "tour";
+export const MAP_ASKS: readonly MapAsk[] = ["about", "tour"];
 /** The address on another page that asks the map for `ask`. */
 export const askHref = (ask: MapAsk) => `/?${ask}`;
 
@@ -403,13 +417,7 @@ export function mapAsk(url: {
 }): MapAsk | null {
   if (url.pathname !== "/") return null;
   const query = new URLSearchParams(url.search);
-  if (OLD_SETTINGS_PARAMS.some((word) => query.has(word))) return "settings";
   return MAP_ASKS.find((ask) => query.has(ask)) ?? null;
-}
-
-/** Whether an address on this origin asks the map for Settings. */
-export function asksSettings(url: { pathname: string; search: string }) {
-  return mapAsk(url) === "settings";
 }
 
 /** The site menu's rows that are no section of the site's. */
@@ -513,7 +521,12 @@ export function siteNavGroups(
  * of the sections', or none (a spot's page, the spot index).
  */
 export type SitePageId =
-  "chart" | "finder" | "stars" | "account" | Exclude<SiteSectionId, "map">;
+  | "chart"
+  | "finder"
+  | "stars"
+  | "account"
+  | "settings"
+  | Exclude<SiteSectionId, "map">;
 
 /**
  * Every path that `src/main.tsx` splits off from the map: everything else is
@@ -535,6 +548,7 @@ export const OWN_BUNDLE_PATHS: readonly RegExp[] = [
   EVENT_PATH,
   SESSION_PATH,
   INFO_PATH,
+  NOTIFICATIONS_PATH,
 ];
 
 /**
@@ -545,7 +559,7 @@ export const OWN_BUNDLE_PATHS: readonly RegExp[] = [
  */
 export function isMissingPath(pathname: string): boolean {
   if (pathname === "/" || pathname === "/index.html") return false;
-  if (isOldFinderPath(pathname)) return false;
+  if (isOldFinderPath(pathname) || isSettingsPath(pathname)) return false;
   return !OWN_BUNDLE_PATHS.some((path) => path.test(pathname));
 }
 
@@ -672,4 +686,8 @@ export const APP_ROUTES: readonly string[] = [
   "/activity",
   ACCOUNT_HREF,
   POINTS_HREF,
+  // From the bell.
+  NOTIFICATIONS_HREF,
+  // Over the map, whatever it is loaded at.
+  SETTINGS_HREF,
 ];

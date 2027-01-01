@@ -41,6 +41,8 @@ export interface Config {
   production: boolean;
   publicUrl: string;
   corsOrigins: string[] | "*";
+  /** The website (SITE_URL), where it is known. */
+  siteUrl: string | null;
   /**
    * The site root the MCP endpoint reads published forecasts from
    * (FORECAST_BASE_URL, e.g. https://wingfoil.ie/). Null reads the checkout's
@@ -209,6 +211,7 @@ export function loadConfig(
   return {
     production,
     publicUrl,
+    siteUrl,
     corsOrigins,
     forecastBaseUrl,
     features,

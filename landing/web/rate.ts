@@ -5,7 +5,7 @@
  * on round. The visitor can open a screen from its tab and drag its handles,
  * and the finger then lets go for good.
  *
- * The screens are drawn as Settings draws them (src/Settings.tsx), and the
+ * The screens are drawn as Settings draws them (src/SettingsPage.tsx), and the
  * stars are the site's own (force5/src/stars.ts). The angle moves no star: it
  * is the course that the map draws, so the last screen is that map.
  */

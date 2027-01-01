@@ -243,9 +243,7 @@ export default function LostFoundPage() {
     <SpotFrame back={CHART_HREF}>
       <main className={s.main()}>
         <div className={s.section()}>
-          <Heading level="page" lead="Nobody sees your name.">
-            Lost and found
-          </Heading>
+          <Heading level="page">Lost and found</Heading>
           <div className={s.acts()}>
             <Button
               variant="primary"

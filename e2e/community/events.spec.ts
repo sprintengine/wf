@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { CHART_CENTRE_KEY } from "../../src/lastView";
 import { SAMPLE_CLOCK } from "../columns";
 import { AOIFE, CIAN } from "./people";
@@ -78,7 +78,14 @@ test("an event is added, shared, joined, hidden and taken down", async ({
   await expect(forecast.locator("[data-on]")).toHaveCount(2);
   await expect(forecast).toContainText("kn");
   await expect(event(aoife).locator("[data-spot-picture]")).toBeVisible();
-  await aoife.getByRole("link", { name: "Back to the map" }).click();
+  // The arrow before its name is the one way back, and its name is over its
+  // picture.
+  await expect(aoife.locator('[data-view-switch="map"]')).toHaveCount(0);
+  const top = async (part: Locator) => (await part.boundingBox())!.y;
+  expect(
+    await top(event(aoife).getByRole("heading", { level: 1 })),
+  ).toBeLessThan(await top(event(aoife).locator("[data-spot-picture]")));
+  await event(aoife).getByRole("link", { name: "Back", exact: true }).click();
   await expect(event(aoife)).toHaveCount(0);
   await expect(aoife).toHaveURL(/\/$/);
 
@@ -89,6 +96,9 @@ test("an event is added, shared, joined, hidden and taken down", async ({
   await page.goto(`/event/${id}`);
   await expect(event(page)).toContainText(title);
   await expect(page.getByLabel("Add photos")).toHaveCount(0);
+  // With nothing of the site's behind it, the way back is its spot.
+  await event(page).getByRole("link", { name: "Back to Brandon" }).click();
+  await expect(page).toHaveURL(/\/spot\/brandon$/);
   await page.goto("/event/0123456789abcdef");
   await expect(page.getByText("This event has been taken down")).toBeVisible();
 
@@ -200,6 +210,37 @@ test("an event is added from its spot's page, on the day it shows", async ({
   await expect(page.getByRole("dialog", { name: "Add an event" })).toHaveCount(
     0,
   );
+
+  // Opened from the spot, its way back is the spot, not the map: from the
+  // spot's own address, and from the spot open over the map.
+  const thereAndBack = async () => {
+    await page.getByRole("tab", { name: "Social" }).click();
+    await row.filter({ hasText: title }).click();
+    await expect(event(page)).toContainText(title);
+    await event(page).getByRole("link", { name: "Back", exact: true }).click();
+    // On the tab it was left on.
+    await expect(row.filter({ hasText: title })).toBeVisible();
+    await expect(page).toHaveURL(/\/spot\/brandon/);
+  };
+  await page.goto("/spot/brandon");
+  await thereAndBack();
+  await page.goto("/");
+  await expect(menu(page)).toBeVisible();
+  await page.evaluate(() =>
+    window.dispatchEvent(
+      new CustomEvent("wingfoil:open", {
+        detail: "/spot/brandon",
+        cancelable: true,
+      }),
+    ),
+  );
+  await thereAndBack();
+  // Loaded again over the map, its way back is still the spot.
+  await row.filter({ hasText: title }).click();
+  await expect(event(page)).toContainText(title);
+  await page.reload();
+  await event(page).getByRole("link", { name: "Back", exact: true }).click();
+  await expect(row.filter({ hasText: title })).toBeVisible();
 
   await event(aoife).getByRole("button", { name: "Take it down" }).click();
   await aoife

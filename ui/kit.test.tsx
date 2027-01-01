@@ -2007,9 +2007,6 @@ describe("TopBar", () => {
     expect(
       bar({ actions: undefined, view: { to: "spots", href: "/" } }),
     ).toContain("<span>Spots</span>");
-    expect(bar({ actions: undefined, view: { to: "map", href: "/" } })).toMatch(
-      /aria-label="Back to the map"[^>]*>.*<span>Map<\/span>/,
-    );
     const bare = bar({
       search: undefined,
       actions: undefined,

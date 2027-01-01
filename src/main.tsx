@@ -225,7 +225,15 @@ else if (
   isPoints ||
   isAddWebcam ||
   isMissing
-)
+) {
+  // A page that had opened over the map (src/PagesOverMap.tsx) and was loaded
+  // again: the entries behind it were made without a page load, so the browser
+  // only changes the address on the way back. What is there has to be loaded.
+  const loadedAt = window.location.pathname;
+  if ((window.history.state as { overMap?: unknown } | null)?.overMap)
+    window.addEventListener("popstate", () => {
+      if (window.location.pathname !== loadedAt) window.location.reload();
+    });
   root.render(
     <React.StrictMode>
       <PageBoundary>
@@ -265,7 +273,7 @@ else if (
       </PageBoundary>
     </React.StrictMode>,
   );
-else {
+} else {
   // The map's manifest and places, alongside its chunk rather than after it
   // (force5/src/boot.ts): the full chart's own model where the page opens on
   // the chart, ECMWF on the Spot finder.

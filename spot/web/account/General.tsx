@@ -14,7 +14,7 @@ const styles = tv({
   slots: {
     base: "grid max-w-form content-start gap-6",
     who: "flex items-center gap-5 max-rail:gap-4",
-    name: "m-0 min-w-0 font-body text-title text-balance text-ink",
+    name: "m-0 min-w-0 font-body text-title text-balance wrap-anywhere text-ink",
     actions: "flex flex-wrap items-center gap-2",
   },
 });

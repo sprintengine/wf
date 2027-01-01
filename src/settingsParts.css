@@ -64,6 +64,13 @@
   font: 500 var(--text-body) var(--font-body);
   color: var(--color-ink-muted);
 }
+/* The smallest phones: every unit under its figure, and not only those of the
+   longer figures. */
+@media (max-width: 359px) {
+  .st-readings li > b small {
+    display: block;
+  }
+}
 /* The week keeps in sight under a setting longer than its box, so a handle
    and what it does are seen together. */
 .st-week {

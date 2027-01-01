@@ -153,7 +153,12 @@ export default function PagesOverMap({ map }: { map: React.ReactNode }) {
   // The tour: offered on a first visit, or on, from the menu. An address that
   // asks for it is read here, before the map takes the word out of it.
   const [tour, setTour] = useState<"offer" | "on" | null>(() =>
-    mapAsk(window.location) === "tour" ? "on" : offersTour() ? "offer" : null,
+    mapAsk(window.location) === "tour"
+      ? "on"
+      : // Not in the landing page's pictures of the site (landing/web/live.ts).
+        window.self === window.top && offersTour()
+        ? "offer"
+        : null,
   );
   useEffect(() => {
     const start = () => setTour("on");

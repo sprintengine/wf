@@ -4,6 +4,7 @@ import { kmBetween } from "../../lostfound/shared/match.js";
 import {
   SAME_KM,
   SAME_MINUTES,
+  type AwardRow,
   type MapLimit,
   type NewSession,
   type NewWatch,
@@ -21,6 +22,17 @@ export function memorySessionsRepo(
   const sessions = new Map<string, Kept>();
   const flags = new Map<string, Set<string>>();
   const watches = new Map<string, NewWatch & WatchRow>();
+  const periods = new Set<string>();
+  const awards = new Map<string, Omit<AwardRow, "name" | "handle">>();
+  const awardRows = (
+    keep: (award: Omit<AwardRow, "name" | "handle">) => boolean,
+  ) =>
+    [...awards.values()].filter(keep).map((award): AwardRow => {
+      const { displayName: name, handle } = users.peek(award.userId)!;
+      return { ...award, name, handle };
+    });
+  const isKnown = (userId: string) =>
+    all().some((s) => s.userId === userId && s.published);
   const watchRow = ({ id, userId, linkedAt }: WatchRow): WatchRow => ({
     id,
     userId,
@@ -34,7 +46,7 @@ export function memorySessionsRepo(
       ...s,
       name: displayName,
       handle,
-      known: all().some((o) => o.userId === s.userId && o.published),
+      known: isKnown(s.userId),
       flags: flags.get(s.id)?.size ?? 0,
     };
   };
@@ -93,7 +105,7 @@ export function memorySessionsRepo(
         .map(({ rider }) => rider);
     },
     async known(userId) {
-      return all().some((s) => s.userId === userId && s.published);
+      return isKnown(userId);
     },
     async lines(id) {
       return sessions.get(id)?.lines ?? null;
@@ -132,10 +144,15 @@ export function memorySessionsRepo(
       const s = sessions.get(id);
       if (s) s.published = published;
     },
-    async board(board, from, limit, reader) {
+    async board(board, from, limit, reader, before) {
       const values = new Map<string, number>();
       for (const s of all()) {
-        if (!s.published || (from && s.day < from)) continue;
+        if (
+          !s.published ||
+          (from && s.day < from) ||
+          (before && s.day >= before)
+        )
+          continue;
         const was = values.get(s.userId) ?? 0;
         values.set(
           s.userId,
@@ -159,6 +176,38 @@ export function memorySessionsRepo(
           place: 1 + ranked.filter((o) => o.value > r.value).length,
         }))
         .filter((r, i) => i < limit || r.userId === reader);
+    },
+    async settled() {
+      return [...periods];
+    },
+    async settle(period, winners) {
+      if (periods.has(period)) return;
+      periods.add(period);
+      for (const winner of winners)
+        awards.set(winner.id, { ...winner, period, seen: false });
+    },
+    async awardsOf(userId) {
+      return awardRows((award) => award.userId === userId);
+    },
+    async winners(period) {
+      return awardRows(
+        (award) => award.period === period && isKnown(award.userId),
+      ).sort((a, b) => (a.handle < b.handle ? -1 : 1));
+    },
+    async award(id) {
+      return (
+        awardRows((award) => award.id === id && isKnown(award.userId))[0] ??
+        null
+      );
+    },
+    async seeAwards(userId) {
+      for (const award of awards.values())
+        if (award.userId === userId) award.seen = true;
+    },
+    async takeAwards(userId, from) {
+      for (const award of awards.values())
+        if (award.userId === userId && from.includes(award.period))
+          awards.delete(award.id);
     },
     async addWatch(watch, at) {
       for (const w of watches.values())
@@ -188,6 +237,8 @@ export function memorySessionsRepo(
     async forget(userId) {
       for (const w of watches.values())
         if (w.userId === userId) watches.delete(w.id);
+      for (const award of awards.values())
+        if (award.userId === userId) awards.delete(award.id);
       for (const s of all()) if (s.userId === userId) remove(s.id);
       for (const by of flags.values()) by.delete(userId);
     },

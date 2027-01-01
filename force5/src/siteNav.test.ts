@@ -53,6 +53,7 @@ describe("isMissingPath", () => {
       "/spot/brandon",
       "/stars",
       "/spots",
+      "/award/0123",
     ])
       expect(isMissingPath(path), path).toBe(false);
   });
@@ -493,6 +494,7 @@ describe("APP_ROUTES", () => {
       "/track",
       "/event",
       "/activity",
+      "/award",
       "/account",
       "/points",
       "/notifications",

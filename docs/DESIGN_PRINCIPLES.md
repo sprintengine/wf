@@ -2931,3 +2931,21 @@ rider's own, and what explains the site, are each one page with its list.
   are side by side and the list keeps in sight.
 - **A dialog is for one short task.** About the map was the last that held
   pages, so a dialog has no whole-screen shape and no rail of tabs any more.
+
+**2027-01-01 — A month and a year on the leaderboards are won.** The owner: "if
+you get one of these in one month, you get some sort of award for it", "at the
+end of the year then you get another prize", "like a nice award badge". There
+are four to win: fastest rider, furthest in total, furthest in one activity and
+most jibes. Each has its own picture, each month its own colours, and a year's
+is larger, in gold with ribbons (sessions/shared/badge.ts).
+
+- **Picked on the 3rd, and kept.** That leaves two days to save what was ridden
+  on the last one. Riders who are level both win. What is published or deleted
+  afterwards changes nothing, but the site's team deleting an activity takes its
+  rider's awards for that month and year.
+- **It comes up by itself,** on the next page its rider opens, with Share
+  beside Close. The owner: "share button is key as well".
+- **Its link is the rider's to give.** It opens for anyone, and shows that one
+  award. Nobody else is given the link on the site.
+- **They are on the rider's page under the trophies,** and the last month's
+  winners are under the leaderboards.

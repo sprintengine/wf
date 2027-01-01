@@ -42,6 +42,8 @@ wrist, and Gust's answers.
   takes down, deleted words that must be read nowhere again, forged sign-ins, a linked watch, alerts.
 - `mentions.spec.ts`: what an @ in a comment links to, for each reader, and what
   it says once the thing is deleted or its owner has left.
+- `awards.spec.ts`: a month and a year that are won, from the timer that picks
+  the winners to the badge, its link and its picture, and what takes one away.
 - `emails.spec.ts`: every email, what sets it off and where its links lead. The
   welcome and the sign-in code; a first ad published, its seller contacted, and
   the report of it that the team settles; a webcam video and the points for it.

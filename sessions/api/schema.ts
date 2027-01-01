@@ -51,4 +51,27 @@ create unique index session_watches_code on session_watches (code)
 create index session_watches_rider on session_watches (user_id);
 `,
   },
+  {
+    name: "sessions/0002",
+    sql: `
+-- The months and years whose winners are picked (sessions/api/awards.ts): a
+-- period is 2027-01 or 2027, and is picked once.
+create table award_periods (
+  period      text primary key,
+  settled_at  text not null
+) strict;
+
+-- Who won each, theirs for good. Riders level with each other each have one.
+create table session_awards (
+  id          text primary key,
+  user_id     text not null references users(id),
+  board       text not null,               -- Board (sessions/shared/types.ts)
+  period      text not null references award_periods(period),
+  value       real not null,
+  seen        integer not null default 0,  -- whether its rider has been shown it
+  unique (period, board, user_id)
+) strict;
+create index session_awards_rider on session_awards (user_id);
+`,
+  },
 ];

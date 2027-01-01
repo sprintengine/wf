@@ -37,6 +37,20 @@ export interface StandingRow {
   value: number;
 }
 
+export interface NewAward {
+  id: string;
+  userId: string;
+  board: Board;
+  value: number;
+}
+export interface AwardRow extends NewAward {
+  period: string;
+  seen: boolean;
+  /** The rider's nickname and handle as they are now. */
+  name: string;
+  handle: string;
+}
+
 /** A watch, by the hash of the secret it was given: the secret is not kept. */
 export interface NewWatch {
   id: string;
@@ -99,13 +113,34 @@ export interface SessionsRepo {
   /** A second flag from the same person changes nothing. */
   flag(id: string, userId: string): Promise<void>;
   setPublished(id: string, published: boolean): Promise<void>;
-  /** The best of what is published from a day on, and `reader` wherever they are. */
+  /**
+   * The best of what is published from a day on, and before another where one
+   * is given, and `reader` wherever they are.
+   */
   board(
     board: Board,
     from: string | null,
     limit: number,
     reader: string,
+    before?: string,
   ): Promise<StandingRow[]>;
+  /** The periods whose winners are picked. */
+  settled(): Promise<string[]>;
+  /** Keeps a period's winners. One that is settled already stays as it is. */
+  settle(
+    period: string,
+    winners: readonly NewAward[],
+    now: Date,
+  ): Promise<void>;
+  /** A rider's, in no order. */
+  awardsOf(userId: string): Promise<AwardRow[]>;
+  /** Those of a period whose riders still have something published. */
+  winners(period: string): Promise<AwardRow[]>;
+  /** One whose rider still has something published. */
+  award(id: string): Promise<AwardRow | null>;
+  /** Their rider has been shown them. */
+  seeAwards(userId: string): Promise<void>;
+  takeAwards(userId: string, periods: readonly string[]): Promise<void>;
   /** Lets go of those nobody linked in time. */
   addWatch(watch: NewWatch, now: Date): Promise<void>;
   watch(secretHash: string): Promise<WatchRow | null>;
@@ -114,6 +149,6 @@ export interface SessionsRepo {
   /** A rider's linked ones, the oldest first. */
   watchesOf(userId: string): Promise<WatchRow[]>;
   unlinkWatch(id: string, userId: string): Promise<void>;
-  /** Their account is being deleted: their sessions go, their flags and their watches. */
+  /** Their account is being deleted: their sessions go, their awards, their flags and their watches. */
   forget(userId: string): Promise<void>;
 }

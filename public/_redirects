@@ -71,6 +71,8 @@
 /event/*        /  200
 /activity       /  200
 /activity/*     /  200
+/award          /  200
+/award/*        /  200
 /account        /  200
 /account/*      /  200
 /points         /  200

@@ -564,6 +564,12 @@ function Accounts() {
             undo either at any time, but a chat may keep what a link showed.
           </P>
           <P>
+            The leaders of each month and each year are given an award, which
+            shows your nickname and your figure to signed-in members. It is kept
+            until you delete your account, and is hidden while you have nothing
+            published. If you share an award, anyone with its link can see it.
+          </P>
+          <P>
             Before others can see an activity, we check that its route is on the
             water. Our server does this with map tiles from OpenFreeMap, which
             shows them the area and not who you are.

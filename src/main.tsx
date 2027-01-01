@@ -31,6 +31,7 @@ import {
   hasNotifications,
   isNotificationsPath,
   isRidersPath,
+  isAwardPath,
   isSharedSessionPath,
   isSpotPath,
   isSwitchedOffPath,
@@ -153,6 +154,8 @@ const SharedSessionPage = React.lazy(
 );
 const isSession =
   FEATURES.sessions && isSharedSessionPath(window.location.pathname);
+const AwardPage = React.lazy(() => import("../spot/web/riders/AwardPage"));
+const isAward = FEATURES.sessions && isAwardPath(window.location.pathname);
 
 // What has happened at a rider's favourite spots, and to what they wrote.
 const NotificationsPage = React.lazy(
@@ -240,6 +243,7 @@ else if (
   isLostFound ||
   isEvent ||
   isSession ||
+  isAward ||
   isPoints ||
   isAddWebcam ||
   isMissing
@@ -284,6 +288,8 @@ else if (
             <AddWebcam />
           ) : isSession ? (
             <SharedSessionPage />
+          ) : isAward ? (
+            <AwardPage />
           ) : (
             <SpotPages />
           )}

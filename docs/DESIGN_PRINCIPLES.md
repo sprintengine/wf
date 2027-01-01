@@ -2802,6 +2802,32 @@ really like that green colour".
   comments with none: "there's enough visual stuff going on in this screen".
   Those say "No comments yet" and no more.
 
+**2026-12-31 — Friends, and no timeline.** The owner: "you should be able to
+also add friends", and "I don't really want to have to build timelines". So what
+friends do shows where it already was, before everyone else's: their activities
+on a spot's Social tab, their names on an event, and first in a comment's @ list.
+
+- **A list of friends is faces and names.** The owner: "you can click in to see
+  more information". Nothing else is on the row.
+- **Another rider's page has their activities first,** then what they are going
+  to, then their trophies and totals. The owner could not find them at the foot.
+  On a phone they are one row to swipe. The dashboard keeps its own order.
+  How many there are, and their hours, are not counted under the name: "you'd
+  be able to go and look at some stats", which are further down.
+- **The pink ring is for whoever is online now,** clear of their picture, on
+  activities, comments, the leaderboards, the list of friends and their page,
+  which says "Online now" too. The owner: "instead of putting the pink for people
+  who are friends, we should put the pink for people who are live". It is the
+  chart's magenta. The podium keeps its medals' rings. Friends say "Friend" in
+  words.
+- **Adding asks nobody,** since it shows nothing a member could not see already.
+  Who is going to an event is shown only between two who have added each other.
+  Who is online is shown to anybody signed in, as the owner chose, and a rider
+  can hide it.
+- **Riders are found by nickname, by a whole email address or by a link** they
+  send. Somebody who has done nothing on the site is not said to be on it but to
+  whoever has their email or their link.
+
 **2027-01-01 — A leaderboard is always ten places.** The owner asked to be rid
 of the line that stood for an empty board, and whether only the first was shown.
 So a board says "Top 10" over its places, and draws those nobody has yet empty,

@@ -35,6 +35,7 @@ import { kmBetween } from "../../lostfound/shared/match.js";
 import { blockSuspended } from "../../site/api/router.js";
 import { ensureUser, type People } from "../../site/api/users.js";
 import {
+  FRIENDS_FIRST_DAYS,
   AT_SPOT_KM,
   AT_SPOT_MAX,
   BOARDS,
@@ -77,6 +78,10 @@ export interface SessionsDeps {
   limiter?: LimiterOf<SessionsAction>;
   onWater?: OnWater;
   now?: () => Date;
+  /** The ids of those this person has added as friends. Left out, nobody has any. */
+  friendsOf?: (userId: string) => Promise<ReadonlySet<string>>;
+  /** The ids of those online, told only to somebody signed in. Left out, nobody is. */
+  onlineNow?: () => Promise<ReadonlySet<string>>;
 }
 
 const HOUR = 3600 * 1000;
@@ -221,6 +226,8 @@ export function createSessionsRouter({
   limiter = createLimiter(undefined, SESSIONS_RATES),
   onWater = onWaterBy(basemapWater()),
   now = () => new Date(),
+  friendsOf = async () => new Set(),
+  onlineNow = async () => new Set(),
 }: SessionsDeps) {
   const r = new Hono<Env>();
   r.use("*", blockSuspended(people.users));
@@ -291,6 +298,7 @@ export function createSessionsRouter({
     by: Board,
     period: Period,
     userId: string,
+    online: ReadonlySet<string> = new Set(),
   ): Promise<Leaderboard> => {
     const from = startOf(period, dublinDay.format(now()));
     const rows = await repo.board(by, from, BOARD_MAX, userId);
@@ -298,6 +306,7 @@ export function createSessionsRouter({
       ...row,
       face: faceOf({ id, displayName: row.name }),
       mine: id === userId,
+      ...(online.has(id) && { online: true as const }),
     }));
     return {
       standings: standings.slice(0, BOARD_MAX),
@@ -387,19 +396,29 @@ export function createSessionsRouter({
     const place = PLACES.get(c.req.param("id"));
     if (!place) return fail(404, "not_found", "There is no such spot.");
     const { userId } = c.var;
-    const [rows, staff] = await Promise.all([
+    const [rows, staff, friends, online] = await Promise.all([
       repo.near([place.lon, place.lat], AT_SPOT_KM, since()),
       isStaff(userId),
+      userId === null ? new Set<string>() : friendsOf(userId),
+      userId === null ? new Set<string>() : onlineNow(),
     ]);
-    const open = rows.filter((row) =>
-      maySeeSession(row, { userId, staff }, now()),
+    const lately = dublinDay.format(
+      now().getTime() - FRIENDS_FIRST_DAYS * 24 * HOUR,
     );
+    const first = (row: SessionRow) =>
+      Number(friends.has(row.userId) && row.day >= lately);
+    // The sort keeps the order within each.
+    const open = rows
+      .filter((row) => maySeeSession(row, { userId, staff }, now()))
+      .sort((a, b) => first(b) - first(a));
     return c.json({
       sessions: open.slice(0, AT_SPOT_MAX).map((row) => ({
         ...saved(row, staff),
         name: row.name,
         face: faceOf({ id: row.userId, displayName: row.name }),
         mine: row.userId === userId,
+        ...(friends.has(row.userId) && { friend: true as const }),
+        ...(online.has(row.userId) && { online: true as const }),
       })),
       more: rows.length - open.length,
     } satisfies SpotSessions);
@@ -435,8 +454,12 @@ export function createSessionsRouter({
   r.get("/leaderboards", requireAuth, async (c) => {
     const userId = c.var.userId!;
     const { period } = boardSchema.parse(c.req.query());
+    const online = await onlineNow();
     const boards = await Promise.all(
-      BOARDS.map(async (by) => [by, await boardFor(by, period, userId)]),
+      BOARDS.map(async (by) => [
+        by,
+        await boardFor(by, period, userId, online),
+      ]),
     );
     return c.json(Object.fromEntries(boards) as Leaderboards);
   });

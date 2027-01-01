@@ -122,7 +122,7 @@ if (spotIdFromPath(window.location.pathname)) startEarly(spotFirstRequests());
 const TrackPage = React.lazy(() => import("../spot/web/track/TrackPage"));
 const isTrack = isTrackPath(window.location.pathname);
 
-// A rider's saved sessions, other riders' and the leaderboards
+// A rider's saved sessions, other riders', their friends and the leaderboards
 // (spot/web/riders): a bundle of its own, which loads the map once a session is
 // opened. Switched off, its paths were sent on to `/` above.
 const RidersApp = React.lazy(() => import("../spot/web/riders/RidersApp"));

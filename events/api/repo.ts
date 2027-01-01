@@ -43,6 +43,11 @@ export interface EventsRepo {
   /** Every event this person is going to. */
   goingTo(userId: string): Promise<Set<string>>;
 
+  /** Which of these people are going to what. */
+  goingAmong(
+    userIds: readonly string[],
+  ): Promise<{ eventId: string; userId: string }[]>;
+
   /** Every photo on these events, in the order they were added. */
   photosOf(eventIds: readonly string[]): Promise<PhotoRow[]>;
   /** All of them or none: a picture stands in one place alone. */

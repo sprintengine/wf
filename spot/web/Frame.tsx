@@ -12,6 +12,7 @@ import { SiteMenu } from "../../force5/src/SiteMenu";
 import {
   isAccountPath,
   isAddWebcamPath,
+  isFriendsPath,
   isLeaderboardsPath,
   isLostFoundPath,
   isPointsPath,
@@ -74,16 +75,18 @@ export function SpotFrame({
                   ? "lost-found"
                   : isLeaderboardsPath(window.location.pathname)
                     ? "leaderboards"
-                    : isRidersPath(window.location.pathname) ||
-                        isTrackPath(window.location.pathname)
-                      ? "sessions"
-                      : isAccountPath(window.location.pathname)
-                        ? "account"
-                        : isPointsPath(window.location.pathname)
-                          ? "contributions"
-                          : isAddWebcamPath(window.location.pathname)
-                            ? "add-webcam"
-                            : null
+                    : isFriendsPath(window.location.pathname)
+                      ? "friends"
+                      : isRidersPath(window.location.pathname) ||
+                          isTrackPath(window.location.pathname)
+                        ? "sessions"
+                        : isAccountPath(window.location.pathname)
+                          ? "account"
+                          : isPointsPath(window.location.pathname)
+                            ? "contributions"
+                            : isAddWebcamPath(window.location.pathname)
+                              ? "add-webcam"
+                              : null
             }
           />
         }

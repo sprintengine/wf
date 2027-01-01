@@ -157,6 +157,7 @@ describe("SITE_SECTIONS", () => {
       { id: "community", href: "/community", label: "Community" },
       { id: "lost-found", href: "/lost-and-found", label: "Lost and found" },
       { id: "sessions", href: "/dashboard", label: "Your activities" },
+      { id: "friends", href: "/friends", label: "Friends" },
       { id: "leaderboards", href: "/leaderboards", label: "Leaderboards" },
       {
         id: "contributions",
@@ -207,7 +208,7 @@ describe("the menu's navigation", () => {
           "Use with AI",
         ],
       ],
-      ["Yours", ["Your account", "Your activities", "Settings"]],
+      ["Yours", ["Your account", "Your activities", "Friends", "Settings"]],
     ]);
   });
 
@@ -406,7 +407,7 @@ describe("siteSections", () => {
       siteSections({ market: false, community: false, sessions: true }).map(
         (s) => s.id,
       ),
-    ).toEqual(["map", "sessions", "leaderboards", "ai"]);
+    ).toEqual(["map", "sessions", "friends", "leaderboards", "ai"]);
   });
 });
 
@@ -450,6 +451,7 @@ describe("APP_ROUTES", () => {
       "/community",
       "/lost-and-found",
       "/dashboard",
+      "/friends",
       "/leaderboards",
       "/contributions",
       "/add-webcam",

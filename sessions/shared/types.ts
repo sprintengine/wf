@@ -105,10 +105,16 @@ export interface SpotSession extends SavedSession {
   /** Their picture (site/shared/face.ts). */
   face: number;
   mine: boolean;
+  /** The reader has added them. */
+  friend?: true;
+  /** On the site now. Only told to somebody signed in. */
+  online?: true;
 }
 
+export const FRIENDS_FIRST_DAYS = 14;
+
 export interface SpotSessions {
-  /** The latest first. */
+  /** Friends' from the last FRIENDS_FIRST_DAYS days, then the rest: the latest first in each. */
   sessions: SpotSession[];
   /** How many more a member would be given. */
   more: number;
@@ -147,6 +153,8 @@ export interface Standing {
   face?: number;
   value: number;
   mine: boolean;
+  /** On the site now. Only told to somebody signed in. */
+  online?: true;
 }
 
 export interface Trophy {

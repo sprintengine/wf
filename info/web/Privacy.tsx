@@ -349,8 +349,10 @@ function Accounts() {
             yours. Your email address, and your name if you choose to give it,
             are kept by Clerk, the company that runs our sign-in. If you use
             Google, it also gives Clerk the name and photo on your Google
-            account. We do not copy them. Other members do not see any of this.
-            The emails we send you, a sign-in code and one welcome, go out
+            account. We do not copy them. Other members do not see any of this
+            {FEATURES.sessions &&
+              ", though one who has your email address can find you by it (see Friends, below)"}
+            . The emails we send you, a sign-in code and one welcome, go out
             through Clerk or Cloudflare.
           </li>
           <li>
@@ -407,8 +409,8 @@ function Accounts() {
           </P>
           <P>
             Members who are signed in can find you by your nickname, to mention
-            you in a comment, once you have published an activity, commented or
-            added an event.
+            you in a comment or add you as a friend, once you have published an
+            activity, commented or added an event.
           </P>
         </Section>
       )}
@@ -434,8 +436,8 @@ function Accounts() {
           <P>
             Beside your name on a comment is your level, which comes from what
             you do here: comments and the upvotes on them, ratings, activities
-            and videos. Only you can see how many points you have and what they
-            are for.
+            and videos. Members who are signed in can see how many points you
+            have on your page. Only you can see what they are for.
           </P>
           <P>
             We keep how you rate the conditions at a spot, and use it to improve
@@ -468,6 +470,8 @@ function Accounts() {
             An event is public, with its picture, but it does not say who put it
             up. If you press "I'm going", other people see only how many are
             going, not that you are one of them.
+            {FEATURES.sessions &&
+              " Your friends are the exception: somebody you have added, who has added you too, sees your nickname there."}
           </P>
           <P>
             Photos you add to an event are public too, without your name. They
@@ -475,6 +479,34 @@ function Accounts() {
             removes where and when they were taken. You and the event's
             organiser can remove them, and they are deleted with the event, 30
             days after its day.
+          </P>
+        </Section>
+      )}
+
+      {FEATURES.sessions && (
+        <Section title="Friends">
+          <P>
+            Anyone who is signed in and finds you can add you as a friend, and
+            you are told who has. It does not let them see an activity you have
+            not published. Once you have added each other, each of you can also
+            see which events the other is going to. Nobody else is shown who
+            your friends are.
+          </P>
+          <P>
+            While you have the site open and are signed in, other members who
+            are signed in see that you are online, unless you turn that off on
+            your Friends page. For this we keep the time you were last here, for
+            a few minutes.
+          </P>
+          <P>
+            Somebody who types your whole email address can find your nickname,
+            unless you turn that off on your Friends page. We check the address
+            with Clerk and do not keep it. Your link shows your nickname to
+            whoever opens it.
+          </P>
+          <P>
+            Who you have added is kept until you remove them or delete your
+            account.
           </P>
         </Section>
       )}

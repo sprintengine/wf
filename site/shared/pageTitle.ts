@@ -69,6 +69,8 @@ export const TRACK_TITLE = forecastTitle("Your activity on the chart");
 
 export const DASHBOARD_TITLE = forecastTitle("Your activities");
 
+export const FRIENDS_TITLE = forecastTitle("Friends");
+
 export const LEADERBOARDS_TITLE = forecastTitle("Leaderboards");
 
 export const riderTitle = (name: string) =>

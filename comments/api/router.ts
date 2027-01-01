@@ -64,6 +64,8 @@ export interface CommentsDeps {
   /** Each section's own word on what is there, and who may see it. */
   subjects: Record<CommentKind, FindSubject>;
   mentions: Mentions;
+  /** The ids of those online, told only to somebody signed in. Left out, nobody is. */
+  onlineNow?: () => Promise<ReadonlySet<string>>;
   /** Each author's level is told by it, and upvotes are taken. Left out, neither is. */
   points?: Pick<PointsRepo, "totals">;
   limiter?: Limiter;
@@ -116,6 +118,7 @@ export function createCommentsRouter({
   people,
   subjects,
   mentions,
+  onlineNow = async () => new Set(),
   points,
   limiter = createLimiter(undefined, COMMENT_RATES),
 }: CommentsDeps) {
@@ -130,6 +133,7 @@ export function createCommentsRouter({
     row: CommentRow,
     { userId, staff }: Reader,
     resolve: Resolve,
+    online: ReadonlySet<string>,
     totals?: Map<string, number>,
   ): Promise<Comment> => ({
     id: row.id,
@@ -137,6 +141,7 @@ export function createCommentsRouter({
       displayName: row.authorName,
       avatarUrl: row.authorAvatarUrl,
       face: faceOf({ id: row.authorId, displayName: row.authorName }),
+      ...(online.has(row.authorId) && { online: true as const }),
       staff: row.authorStaff,
       ...(totals && { level: levelOf(totals.get(row.authorId) ?? 0) }),
     },
@@ -191,10 +196,13 @@ export function createCommentsRouter({
       repo.count(on),
     ]);
     const shown = rows.slice(0, COMMENTS_PAGE);
-    const totals = await totalsOf(shown);
+    const [totals, online] = await Promise.all([
+      totalsOf(shown),
+      reader.userId === null ? new Set<string>() : onlineNow(),
+    ]);
     const page: CommentsPage = {
       comments: await Promise.all(
-        shown.map((row) => view(row, reader, resolve, totals)),
+        shown.map((row) => view(row, reader, resolve, online, totals)),
       ),
       count,
       more: rows.length > COMMENTS_PAGE,
@@ -224,7 +232,7 @@ export function createCommentsRouter({
     limiter.take(userId, "message");
     const user = await ensureUser(people, userId);
     const resolve = mentions.resolver(reader);
-    const kept = await mentions.keep(body, resolve, async (id) => {
+    const kept = await mentions.keep(body, userId, resolve, async (id) => {
       const said = ID_PATTERN.test(id) ? await repo.get(id) : null;
       return said && said.on.kind === on.kind && said.on.id === on.id
         ? said.authorId
@@ -244,7 +252,13 @@ export function createCommentsRouter({
     });
     const staff = user.role === "staff";
     return c.json(
-      await view(row, { userId, staff }, resolve, await totalsOf([row])),
+      await view(
+        row,
+        { userId, staff },
+        resolve,
+        new Set(),
+        await totalsOf([row]),
+      ),
       201,
     );
   });

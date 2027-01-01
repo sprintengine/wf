@@ -845,6 +845,8 @@ code {
 #ds-view-component-info-button:checked ~ .ds-catalog #component-info-button { display: block; }
 #ds-view-component-link:checked ~ .ds-catalog #components { display: block; }
 #ds-view-component-link:checked ~ .ds-catalog #component-link { display: block; }
+#ds-view-component-list-page:checked ~ .ds-catalog #components { display: block; }
+#ds-view-component-list-page:checked ~ .ds-catalog #component-list-page { display: block; }
 #ds-view-component-notice:checked ~ .ds-catalog #components { display: block; }
 #ds-view-component-notice:checked ~ .ds-catalog #component-notice { display: block; }
 #ds-view-component-number-field:checked ~ .ds-catalog #components { display: block; }
@@ -925,6 +927,8 @@ code {
 #ds-view-component-info-button:focus-visible ~ .ds-catalog .catalog-nav label[for="ds-view-component-info-button"] { outline: 2px solid var(--sem-color-accent-hover, #275842); outline-offset: 2px; }
 #ds-view-component-link:checked ~ .ds-catalog .catalog-nav label[for="ds-view-component-link"] { color: var(--sem-color-accent-primary, #2f6a4a); font-weight: var(--sem-font-weight-emphasis, 600); box-shadow: inset 2px 0 0 currentColor; }
 #ds-view-component-link:focus-visible ~ .ds-catalog .catalog-nav label[for="ds-view-component-link"] { outline: 2px solid var(--sem-color-accent-hover, #275842); outline-offset: 2px; }
+#ds-view-component-list-page:checked ~ .ds-catalog .catalog-nav label[for="ds-view-component-list-page"] { color: var(--sem-color-accent-primary, #2f6a4a); font-weight: var(--sem-font-weight-emphasis, 600); box-shadow: inset 2px 0 0 currentColor; }
+#ds-view-component-list-page:focus-visible ~ .ds-catalog .catalog-nav label[for="ds-view-component-list-page"] { outline: 2px solid var(--sem-color-accent-hover, #275842); outline-offset: 2px; }
 #ds-view-component-notice:checked ~ .ds-catalog .catalog-nav label[for="ds-view-component-notice"] { color: var(--sem-color-accent-primary, #2f6a4a); font-weight: var(--sem-font-weight-emphasis, 600); box-shadow: inset 2px 0 0 currentColor; }
 #ds-view-component-notice:focus-visible ~ .ds-catalog .catalog-nav label[for="ds-view-component-notice"] { outline: 2px solid var(--sem-color-accent-hover, #275842); outline-offset: 2px; }
 #ds-view-component-number-field:checked ~ .ds-catalog .catalog-nav label[for="ds-view-component-number-field"] { color: var(--sem-color-accent-primary, #2f6a4a); font-weight: var(--sem-font-weight-emphasis, 600); box-shadow: inset 2px 0 0 currentColor; }
@@ -2394,6 +2398,138 @@ code {
 /* ---- plain: in a list of nothing but links, no underline ---- */
 .wf-link--plain {
   text-decoration: none;
+}
+
+/* components/list-page/component.css */
+/* List page — ui/ListPage.tsx (listPageStyles, partHeadStyles), rendered in CSS.
+ * Consumes --sem-* only.
+ *
+ * A page of parts: its list down the left, each row with its icon, and the
+ * chosen part beside it. On a phone (`--phone`) the list is a screen of its
+ * own, its groups in soft cards.
+ *
+ * `.is-hover` and `.is-focus` hold a state still for the catalog. */
+
+.wf-list-page {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  gap: var(--sem-space-x10) 48px;
+  align-content: start;
+  color: var(--sem-color-ink);
+  font-family: var(--sem-font-family-body);
+}
+.wf-list-page__list {
+  display: grid;
+  align-content: start;
+  gap: var(--sem-space-x5);
+}
+.wf-list-page__title {
+  margin: 0;
+  padding: 0 var(--sem-space-x3) var(--sem-space-x1);
+  font-size: var(--sem-font-size-title);
+  line-height: var(--sem-font-line-title);
+  font-weight: var(--sem-font-weight-title);
+  letter-spacing: var(--sem-font-tracking-title);
+}
+.wf-list-page__name {
+  margin: 0;
+  padding: 0 var(--sem-space-x3) var(--sem-space-x1);
+  font-size: var(--sem-font-size-body);
+  line-height: var(--sem-font-line-body);
+  font-weight: var(--sem-font-weight-medium);
+  color: var(--sem-color-ink-muted);
+}
+.wf-list-page__rows {
+  display: grid;
+  gap: var(--sem-space-x0-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wf-list-page__row {
+  display: flex;
+  align-items: center;
+  gap: var(--sem-space-x2-5);
+  min-height: 38px;
+  padding: 0 var(--sem-space-x3);
+  border-radius: var(--sem-radius-control);
+  font-size: var(--sem-font-size-prose);
+  line-height: var(--sem-font-line-prose);
+  font-weight: var(--sem-font-weight-medium);
+  color: var(--sem-color-ink-2);
+  text-decoration: none;
+  transition-property: color, background-color;
+  transition-duration: var(--sem-duration-fast);
+}
+.wf-list-page__row svg {
+  flex: none;
+}
+.wf-list-page__row:hover,
+.wf-list-page__row.is-hover {
+  background: var(--sem-color-sunken);
+  color: var(--sem-color-ink);
+}
+.wf-list-page__row[aria-current="page"] {
+  background: var(--sem-color-sunken);
+  font-weight: var(--sem-font-weight-semibold);
+  color: var(--sem-color-ink);
+}
+.wf-list-page__row:focus-visible,
+.wf-list-page__row.is-focus {
+  outline: var(--sem-ring-width) solid var(--sem-color-focus);
+  outline-offset: var(--sem-ring-offset);
+}
+.wf-list-page__value {
+  margin-left: auto;
+  font-size: var(--sem-font-size-body);
+  font-weight: var(--sem-font-weight-normal);
+  color: var(--sem-color-ink-muted);
+}
+.wf-list-page__part-title {
+  margin: 0;
+  font-size: var(--sem-font-size-title);
+  line-height: var(--sem-font-line-title);
+  font-weight: var(--sem-font-weight-title);
+  letter-spacing: var(--sem-font-tracking-title);
+}
+.wf-list-page__lead {
+  margin: var(--sem-space-x1-5) 0 0;
+  font-size: var(--sem-font-size-prose);
+  line-height: var(--sem-font-line-prose);
+  color: var(--sem-color-ink-2);
+}
+
+/* ---- phone: the list is the first screen, and a part the next ---- */
+.wf-list-page--phone {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 390px;
+}
+.wf-list-page--phone .wf-list-page__title,
+.wf-list-page--phone .wf-list-page__name {
+  padding-inline: 0;
+}
+.wf-list-page--phone .wf-list-page__group {
+  padding: 0 var(--sem-space-x4);
+  border-radius: var(--sem-radius-surface);
+  background: var(--sem-color-sunken);
+}
+.wf-list-page--phone .wf-list-page__name {
+  padding-block: var(--sem-space-x3) 0;
+}
+.wf-list-page--phone .wf-list-page__rows {
+  gap: 0;
+}
+.wf-list-page--phone .wf-list-page__rows li + li {
+  border-top: 1px solid var(--sem-color-line);
+}
+.wf-list-page--phone .wf-list-page__row {
+  min-height: 56px;
+  padding-inline: 0;
+  border-radius: 0;
+  color: var(--sem-color-ink);
+}
+.wf-list-page--phone .wf-list-page__row:hover {
+  background: transparent;
 }
 
 /* components/notice/component.css */
@@ -3938,19 +4074,6 @@ code {
   outline-offset: var(--sem-ring-offset);
 }
 
-/* ---- vertical: a column down the side of a wide dialog ---- */
-.wf-tabs--vertical {
-  flex-direction: column;
-  gap: var(--sem-space-x0-5);
-  overflow: visible;
-}
-.wf-tabs--vertical .wf-tabs__tab {
-  justify-content: flex-start;
-  width: 100%;
-  padding: 9px var(--sem-space-x3);
-  border-radius: var(--sem-radius-control);
-}
-
 /* components/tag/component.css */
 /* Tag — ui/Tag.tsx (tagStyles), rendered in CSS. Consumes --sem-* only.
  *
@@ -5278,6 +5401,30 @@ code {
         
         --sem-color-well: var(--sem-color-raised);
       }
+.ds-embed-component-list-page {
+        margin: 0;
+      }
+.ds-embed-component-list-page .demo {
+        padding: var(--sem-space-x6);
+        background: var(--sem-color-ground);
+        color: var(--sem-color-ink);
+        font-family: var(--sem-font-family-body);
+        font-size: var(--sem-font-size-prose);
+        line-height: var(--sem-font-line-prose);
+      }
+.ds-embed-component-list-page .demo__head {
+        margin: 0 0 var(--sem-space-x2);
+        font-size: var(--sem-font-size-lead);
+        line-height: var(--sem-font-line-lead);
+        font-weight: var(--sem-font-weight-semibold);
+      }
+.ds-embed-component-list-page .demo__label {
+        margin: var(--sem-space-x6) 0 var(--sem-space-x3);
+        font-size: var(--sem-font-size-label);
+        line-height: var(--sem-font-line-label);
+        font-weight: var(--sem-font-weight-medium);
+        color: var(--sem-color-ink-muted);
+      }
 .ds-embed-component-notice {
         margin: 0;
       }
@@ -6094,11 +6241,6 @@ code {
         background: var(--sem-color-sunken);
         
         --sem-color-well: var(--sem-color-raised);
-      }
-.ds-embed-component-tabs .demo__split {
-        display: grid;
-        grid-template-columns: 200px minmax(0, 1fr);
-        gap: var(--sem-space-x5);
       }
 .ds-embed-component-tag {
         margin: 0;
@@ -8184,6 +8326,7 @@ code {
 <input type="radio" name="ds-view" class="ds-view-switch" id="ds-view-component-hour-cell" />
 <input type="radio" name="ds-view" class="ds-view-switch" id="ds-view-component-info-button" />
 <input type="radio" name="ds-view" class="ds-view-switch" id="ds-view-component-link" />
+<input type="radio" name="ds-view" class="ds-view-switch" id="ds-view-component-list-page" />
 <input type="radio" name="ds-view" class="ds-view-switch" id="ds-view-component-notice" />
 <input type="radio" name="ds-view" class="ds-view-switch" id="ds-view-component-number-field" />
 <input type="radio" name="ds-view" class="ds-view-switch" id="ds-view-component-pager" />
@@ -8247,6 +8390,7 @@ code {
 <label class="catalog-nav-item" for="ds-view-component-hour-cell">Hour cell</label>
 <label class="catalog-nav-item" for="ds-view-component-info-button">Info button</label>
 <label class="catalog-nav-item" for="ds-view-component-link">Link</label>
+<label class="catalog-nav-item" for="ds-view-component-list-page">List page</label>
 <label class="catalog-nav-item" for="ds-view-component-notice">Notice</label>
 <label class="catalog-nav-item" for="ds-view-component-number-field">Number field</label>
 <label class="catalog-nav-item" for="ds-view-component-pager">Pager</label>
@@ -10737,7 +10881,7 @@ code {
 <h4>Anatomy</h4>
 <ul><li>Box: <code>.wf-dialog</code>, a native <code>&lt;dialog&gt;</code> on <code>sem.color.ground</code>, a dialog's corner (<code>sem.radius.dialog</code>), <code>sem.shadow.sheet</code>, no border; in dark a faint <code>sem.color.line</code> edge as well. At most <code>sem.container.dialog</code> wide (<code>--wide</code>: <code>sem.container.dialog-wide</code>).</li><li>Backdrop: the page behind blurred (<code>sem.blur.scrim</code>) under <code>sem.color.scrim</code>; solid (<code>sem.color.scrim-solid</code>) for a reader who has turned transparency down.</li><li>Grabber: <code>.wf-dialog__grabber</code>, a 36 by 5px round bar in <code>sem.color.line-strong</code>, on the sheet only. It works: pulled down, by it or by the head, the sheet follows and closes (<code>ui/sheetDrag.ts</code>).</li><li>Head: <code>.wf-dialog__head</code>, the title <code>__title</code> (Inter semibold at <code>sem.font.size.lead</code>, sentence case, no rule under it), an optional aside <code>__aside</code> (how far through a wizard: &quot;2 / 6&quot;), and the close button, a quiet icon [Button](../button/component.md). A sheet has the grabber instead: its close button is out of sight until the keyboard comes to it.</li><li>Body: <code>.wf-dialog__body</code>, sentences in <code>sem.color.ink-2</code>, controls in [Fields](../field/component.md); it scrolls if it is long.</li><li>Actions: <code>.wf-dialog__actions</code>, a row of buttons at the right with a <code>sem.rule.hairline</code> of <code>sem.color.line</code> above it. The filled one, if any, comes last.</li></ul>
 <h4>Variants</h4>
-<ul><li><strong>md</strong> (the default) and <strong>wide</strong> (<code>--wide</code>, for a form with a side list of [Tabs](../tabs/component.md)).</li><li><strong>Sheet</strong>: under 640px, by the width alone. The whole width, the corners at the top only, the grabber over the head, slides up (<code>sem.animate.sheet-in</code>), and the actions share the width equally at 48px tall within a thumb's reach. <code>.wf-dialog--sheet</code> draws it at any width for a static rendering.</li><li><strong>Whole screen</strong>: a long one (Settings, About the map) fills a phone's screen (<code>phone=&quot;screen&quot;</code>), with the close button and no grabber.</li><li><strong>Confirm</strong>: a short question, no close button (its Cancel is the way out), the destructive answer as <code>--danger</code>.</li></ul>
+<ul><li><strong>md</strong> (the default) and <strong>wide</strong> (<code>--wide</code>, for a long form or a picture).</li><li><strong>Sheet</strong>: under 640px, by the width alone. The whole width, the corners at the top only, the grabber over the head, slides up (<code>sem.animate.sheet-in</code>), and the actions share the width equally at 48px tall within a thumb's reach. <code>.wf-dialog--sheet</code> draws it at any width for a static rendering.</li><li><strong>Confirm</strong>: a short question, no close button (its Cancel is the way out), the destructive answer as <code>--danger</code>.</li></ul>
 <h4>States</h4>
 <ul><li>Opening: fades and rises a little (<code>sem.animate.dialog-in</code>); the backdrop fades in. Without either for reduced motion.</li><li>Pulled: a sheet follows the finger down. Let go past 110px (a third of a short sheet) or flicked, it slides away and closes; otherwise it springs back. The body pulls it too, where there is nothing above to scroll to and no words written in a field. The browser's pull to refresh is off while a dialog is open.</li><li>Busy: every way out (Escape, the backdrop, the pull, the close button) is held shut while work that closing would orphan is under way; the close button is disabled.</li></ul>
 <h4>Usage</h4>
@@ -13136,6 +13280,911 @@ code {
       &lt;div class=&quot;demo__row&quot;&gt;
         &lt;a class=&quot;wf-link wf-link--plain&quot; href=&quot;#dollymount&quot;&gt;Dollymount&lt;/a&gt;
         &lt;a class=&quot;wf-link wf-link--plain is-focus&quot; href=&quot;#donabate&quot;&gt;Donabate&lt;/a&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+  &lt;/body&gt;
+&lt;/html&gt;
+</code></pre></details>
+</div>
+<div id="component-list-page" class="catalog-view catalog-component">
+<h3>List page</h3>
+<div class="catalog-component-grid">
+<div class="catalog-stage ds-embed-component-list-page">
+<section class="demo" data-mode="dark">
+      <h2 class="demo__head">List page in dark</h2>
+
+      <p class="demo__label">A wide screen: the list, and the part beside it</p>
+      <div class="wf-list-page">
+        <nav class="wf-list-page__list" aria-label="Your account, dark">
+          <p class="wf-list-page__title">Your account</p>
+          <div class="wf-list-page__group">
+            <ul class="wf-list-page__rows">
+              <li>
+                <a class="wf-list-page__row" href="#" aria-current="page"
+                  ><svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.75"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="8" r="4" />
+                    <path d="M4.5 20c.8-4 3.6-6 7.5-6s6.7 2 7.5 6" /></svg
+                  ><span>General</span></a
+                >
+              </li>
+              <li>
+                <a class="wf-list-page__row" href="#"
+                  ><svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.75"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <rect x="4" y="5" width="16" height="15" rx="2" />
+                    <path d="M4 10h16M8 3v4M16 3v4" /></svg
+                  ><span>Events</span></a
+                >
+              </li>
+            </ul>
+          </div>
+          <div class="wf-list-page__group">
+            <p class="wf-list-page__name">Settings</p>
+            <ul class="wf-list-page__rows">
+              <li>
+                <a class="wf-list-page__row is-hover" href="#"
+                  ><svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.75"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3"
+                    /></svg
+                  ><span>Wind strength</span></a
+                >
+              </li>
+              <li>
+                <a class="wf-list-page__row is-focus" href="#"
+                  ><svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.75"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7M10 20h4"
+                    /></svg
+                  ><span>Notifications</span></a
+                >
+              </li>
+            </ul>
+          </div>
+        </nav>
+        <div>
+          <h3 class="wf-list-page__part-title">General</h3>
+          <p class="wf-list-page__lead">
+            A line under the name, where one helps.
+          </p>
+        </div>
+      </div>
+
+      <p class="demo__label">A phone: the list is the first screen</p>
+      <div class="wf-list-page wf-list-page--phone">
+        <nav
+          class="wf-list-page__list"
+          aria-label="Your account on a phone, dark"
+        >
+          <p class="wf-list-page__title">Your account</p>
+          <div class="wf-list-page__group">
+            <p class="wf-list-page__name">Settings</p>
+            <ul class="wf-list-page__rows">
+              <li>
+                <a class="wf-list-page__row" href="#"
+                  ><svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.75"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3"
+                    /></svg
+                  ><span>Wind strength</span
+                  ><span class="wf-list-page__value">11 to 35 kn</span
+                  ><svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.75"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="m9 6 6 6-6 6" /></svg
+                ></a>
+              </li>
+              <li>
+                <a class="wf-list-page__row" href="#"
+                  ><svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.75"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7M10 20h4"
+                    /></svg
+                  ><span>Notifications</span
+                  ><span class="wf-list-page__value"
+                    ><svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.75"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="m9 6 6 6-6 6" /></svg></span
+                ></a>
+              </li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+    </section>
+
+    <section class="demo" data-mode="light">
+      <h2 class="demo__head">List page in light</h2>
+
+      <p class="demo__label">A wide screen: the list, and the part beside it</p>
+      <div class="wf-list-page">
+        <nav class="wf-list-page__list" aria-label="Your account, light">
+          <p class="wf-list-page__title">Your account</p>
+          <div class="wf-list-page__group">
+            <ul class="wf-list-page__rows">
+              <li>
+                <a class="wf-list-page__row" href="#" aria-current="page"
+                  ><svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.75"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="8" r="4" />
+                    <path d="M4.5 20c.8-4 3.6-6 7.5-6s6.7 2 7.5 6" /></svg
+                  ><span>General</span></a
+                >
+              </li>
+              <li>
+                <a class="wf-list-page__row" href="#"
+                  ><svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.75"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <rect x="4" y="5" width="16" height="15" rx="2" />
+                    <path d="M4 10h16M8 3v4M16 3v4" /></svg
+                  ><span>Events</span></a
+                >
+              </li>
+            </ul>
+          </div>
+          <div class="wf-list-page__group">
+            <p class="wf-list-page__name">Settings</p>
+            <ul class="wf-list-page__rows">
+              <li>
+                <a class="wf-list-page__row is-hover" href="#"
+                  ><svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.75"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3"
+                    /></svg
+                  ><span>Wind strength</span></a
+                >
+              </li>
+              <li>
+                <a class="wf-list-page__row is-focus" href="#"
+                  ><svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.75"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7M10 20h4"
+                    /></svg
+                  ><span>Notifications</span></a
+                >
+              </li>
+            </ul>
+          </div>
+        </nav>
+        <div>
+          <h3 class="wf-list-page__part-title">General</h3>
+          <p class="wf-list-page__lead">
+            A line under the name, where one helps.
+          </p>
+        </div>
+      </div>
+
+      <p class="demo__label">A phone: the list is the first screen</p>
+      <div class="wf-list-page wf-list-page--phone">
+        <nav
+          class="wf-list-page__list"
+          aria-label="Your account on a phone, light"
+        >
+          <p class="wf-list-page__title">Your account</p>
+          <div class="wf-list-page__group">
+            <p class="wf-list-page__name">Settings</p>
+            <ul class="wf-list-page__rows">
+              <li>
+                <a class="wf-list-page__row" href="#"
+                  ><svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.75"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3"
+                    /></svg
+                  ><span>Wind strength</span
+                  ><span class="wf-list-page__value">11 to 35 kn</span
+                  ><svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.75"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="m9 6 6 6-6 6" /></svg
+                ></a>
+              </li>
+              <li>
+                <a class="wf-list-page__row" href="#"
+                  ><svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.75"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7M10 20h4"
+                    /></svg
+                  ><span>Notifications</span
+                  ><span class="wf-list-page__value"
+                    ><svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.75"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="m9 6 6 6-6 6" /></svg></span
+                ></a>
+              </li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+    </section>
+</div>
+<div class="catalog-doc">
+<p>A page of parts (<code>ui/ListPage.tsx</code>, <code>listPageStyles</code>): its list down the left, each row with its line icon, and the chosen part beside it. Your account and Help are drawn with it.</p>
+<h4>Anatomy</h4>
+<ul><li>Title: <code>.wf-list-page__title</code>, the page's name over the list, in <code>sem.font.size.title</code>.</li><li>Group: <code>.wf-list-page__group</code>, rows that belong together. A name (<code>.wf-list-page__name</code>) in <code>sem.color.ink-muted</code> stands over it where the group needs one (&quot;Settings&quot;).</li><li>Row: <code>.wf-list-page__row</code>, a link, since each part has an address of its own. 38px tall, an 18px icon and one or two words, in <code>sem.color.ink-2</code>.</li><li>Part: what the row opens. <code>PartHead</code> is its name (<code>.wf-list-page__part-title</code>), a line under it (<code>.wf-list-page__lead</code>) and its buttons on the right.</li></ul>
+<h4>Variants</h4>
+<ul><li><strong>A wide screen</strong> (from 900px): the list keeps in sight as a long part scrolls. An address that names no part shows the first.</li><li><strong>Phone</strong> (<code>--phone</code>): the list is the first screen, each group in a soft card (<code>sem.color.sunken</code>, <code>sem.radius.surface</code>) with rows 56px tall. A row says what a setting stands at (<code>.wf-list-page__value</code>). A part is the next screen, with a link back to the list over it.</li></ul>
+<h4>States</h4>
+<ul><li>Hover: <code>sem.color.sunken</code> under the pointer (<code>.is-hover</code> in the demo).</li><li>Current: <code>aria-current=&quot;page&quot;</code>, on <code>sem.color.sunken</code> in semibold and <code>sem.color.ink</code>.</li><li>Focus: the one ring, <code>sem.ring.width</code> of <code>sem.color.focus</code>.</li></ul>
+<h4>Usage</h4>
+<ul><li>For a page whose parts are each worth an address: an account, help. A few values that change what is shown in place are a [Segmented](../segmented/component.md) control, and the parts of one panel are [Tabs](../tabs/component.md).</li><li>One list deep. A part with parts of its own is a page of its own.</li><li>A word or two a row, and no number beside it.</li></ul>
+<h4>Accessibility</h4>
+<ul><li>The list is a <code>nav</code> named by the page's title; the part is a region named by its row, and its name is the page's <code>h1</code>.</li><li>On a phone the focus goes to the part as it opens, and back to its row in the list as it closes.</li><li>Contrast: row words 10.4:1 (light) and 10.8:1 (dark) on the ground.</li></ul>
+</div>
+</div>
+<details class="catalog-source"><summary>components/list-page/component.css</summary><pre><code>/* List page — ui/ListPage.tsx (listPageStyles, partHeadStyles), rendered in CSS.
+ * Consumes --sem-* only.
+ *
+ * A page of parts: its list down the left, each row with its icon, and the
+ * chosen part beside it. On a phone (`--phone`) the list is a screen of its
+ * own, its groups in soft cards.
+ *
+ * `.is-hover` and `.is-focus` hold a state still for the catalog. */
+
+.wf-list-page {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  gap: var(--sem-space-x10) 48px;
+  align-content: start;
+  color: var(--sem-color-ink);
+  font-family: var(--sem-font-family-body);
+}
+.wf-list-page__list {
+  display: grid;
+  align-content: start;
+  gap: var(--sem-space-x5);
+}
+.wf-list-page__title {
+  margin: 0;
+  padding: 0 var(--sem-space-x3) var(--sem-space-x1);
+  font-size: var(--sem-font-size-title);
+  line-height: var(--sem-font-line-title);
+  font-weight: var(--sem-font-weight-title);
+  letter-spacing: var(--sem-font-tracking-title);
+}
+.wf-list-page__name {
+  margin: 0;
+  padding: 0 var(--sem-space-x3) var(--sem-space-x1);
+  font-size: var(--sem-font-size-body);
+  line-height: var(--sem-font-line-body);
+  font-weight: var(--sem-font-weight-medium);
+  color: var(--sem-color-ink-muted);
+}
+.wf-list-page__rows {
+  display: grid;
+  gap: var(--sem-space-x0-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wf-list-page__row {
+  display: flex;
+  align-items: center;
+  gap: var(--sem-space-x2-5);
+  min-height: 38px;
+  padding: 0 var(--sem-space-x3);
+  border-radius: var(--sem-radius-control);
+  font-size: var(--sem-font-size-prose);
+  line-height: var(--sem-font-line-prose);
+  font-weight: var(--sem-font-weight-medium);
+  color: var(--sem-color-ink-2);
+  text-decoration: none;
+  transition-property: color, background-color;
+  transition-duration: var(--sem-duration-fast);
+}
+.wf-list-page__row svg {
+  flex: none;
+}
+.wf-list-page__row:hover,
+.wf-list-page__row.is-hover {
+  background: var(--sem-color-sunken);
+  color: var(--sem-color-ink);
+}
+.wf-list-page__row[aria-current=&quot;page&quot;] {
+  background: var(--sem-color-sunken);
+  font-weight: var(--sem-font-weight-semibold);
+  color: var(--sem-color-ink);
+}
+.wf-list-page__row:focus-visible,
+.wf-list-page__row.is-focus {
+  outline: var(--sem-ring-width) solid var(--sem-color-focus);
+  outline-offset: var(--sem-ring-offset);
+}
+.wf-list-page__value {
+  margin-left: auto;
+  font-size: var(--sem-font-size-body);
+  font-weight: var(--sem-font-weight-normal);
+  color: var(--sem-color-ink-muted);
+}
+.wf-list-page__part-title {
+  margin: 0;
+  font-size: var(--sem-font-size-title);
+  line-height: var(--sem-font-line-title);
+  font-weight: var(--sem-font-weight-title);
+  letter-spacing: var(--sem-font-tracking-title);
+}
+.wf-list-page__lead {
+  margin: var(--sem-space-x1-5) 0 0;
+  font-size: var(--sem-font-size-prose);
+  line-height: var(--sem-font-line-prose);
+  color: var(--sem-color-ink-2);
+}
+
+/* ---- phone: the list is the first screen, and a part the next ---- */
+.wf-list-page--phone {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 390px;
+}
+.wf-list-page--phone .wf-list-page__title,
+.wf-list-page--phone .wf-list-page__name {
+  padding-inline: 0;
+}
+.wf-list-page--phone .wf-list-page__group {
+  padding: 0 var(--sem-space-x4);
+  border-radius: var(--sem-radius-surface);
+  background: var(--sem-color-sunken);
+}
+.wf-list-page--phone .wf-list-page__name {
+  padding-block: var(--sem-space-x3) 0;
+}
+.wf-list-page--phone .wf-list-page__rows {
+  gap: 0;
+}
+.wf-list-page--phone .wf-list-page__rows li + li {
+  border-top: 1px solid var(--sem-color-line);
+}
+.wf-list-page--phone .wf-list-page__row {
+  min-height: 56px;
+  padding-inline: 0;
+  border-radius: 0;
+  color: var(--sem-color-ink);
+}
+.wf-list-page--phone .wf-list-page__row:hover {
+  background: transparent;
+}
+</code></pre></details>
+<details class="catalog-source"><summary>components/list-page/component.html (demo)</summary><pre><code>&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+  &lt;head&gt;
+    &lt;meta charset=&quot;utf-8&quot; /&gt;
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot; /&gt;
+    &lt;title&gt;List page — wingfoil&lt;/title&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;../../foundations/tokens.css&quot; /&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;component.css&quot; /&gt;
+    &lt;style&gt;
+      /* Demo scaffolding only: the ground, and a grey label over each specimen. */
+      body {
+        margin: 0;
+      }
+      .demo {
+        padding: var(--sem-space-x6);
+        background: var(--sem-color-ground);
+        color: var(--sem-color-ink);
+        font-family: var(--sem-font-family-body);
+        font-size: var(--sem-font-size-prose);
+        line-height: var(--sem-font-line-prose);
+      }
+      .demo__head {
+        margin: 0 0 var(--sem-space-x2);
+        font-size: var(--sem-font-size-lead);
+        line-height: var(--sem-font-line-lead);
+        font-weight: var(--sem-font-weight-semibold);
+      }
+      .demo__label {
+        margin: var(--sem-space-x6) 0 var(--sem-space-x3);
+        font-size: var(--sem-font-size-label);
+        line-height: var(--sem-font-line-label);
+        font-weight: var(--sem-font-weight-medium);
+        color: var(--sem-color-ink-muted);
+      }
+    &lt;/style&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;section class=&quot;demo&quot; data-mode=&quot;dark&quot;&gt;
+      &lt;h2 class=&quot;demo__head&quot;&gt;List page in dark&lt;/h2&gt;
+
+      &lt;p class=&quot;demo__label&quot;&gt;A wide screen: the list, and the part beside it&lt;/p&gt;
+      &lt;div class=&quot;wf-list-page&quot;&gt;
+        &lt;nav class=&quot;wf-list-page__list&quot; aria-label=&quot;Your account, dark&quot;&gt;
+          &lt;p class=&quot;wf-list-page__title&quot;&gt;Your account&lt;/p&gt;
+          &lt;div class=&quot;wf-list-page__group&quot;&gt;
+            &lt;ul class=&quot;wf-list-page__rows&quot;&gt;
+              &lt;li&gt;
+                &lt;a class=&quot;wf-list-page__row&quot; href=&quot;#&quot; aria-current=&quot;page&quot;
+                  &gt;&lt;svg
+                    width=&quot;18&quot;
+                    height=&quot;18&quot;
+                    viewBox=&quot;0 0 24 24&quot;
+                    fill=&quot;none&quot;
+                    stroke=&quot;currentColor&quot;
+                    stroke-width=&quot;1.75&quot;
+                    stroke-linecap=&quot;round&quot;
+                    stroke-linejoin=&quot;round&quot;
+                    aria-hidden=&quot;true&quot;
+                  &gt;
+                    &lt;circle cx=&quot;12&quot; cy=&quot;8&quot; r=&quot;4&quot; /&gt;
+                    &lt;path d=&quot;M4.5 20c.8-4 3.6-6 7.5-6s6.7 2 7.5 6&quot; /&gt;&lt;/svg
+                  &gt;&lt;span&gt;General&lt;/span&gt;&lt;/a
+                &gt;
+              &lt;/li&gt;
+              &lt;li&gt;
+                &lt;a class=&quot;wf-list-page__row&quot; href=&quot;#&quot;
+                  &gt;&lt;svg
+                    width=&quot;18&quot;
+                    height=&quot;18&quot;
+                    viewBox=&quot;0 0 24 24&quot;
+                    fill=&quot;none&quot;
+                    stroke=&quot;currentColor&quot;
+                    stroke-width=&quot;1.75&quot;
+                    stroke-linecap=&quot;round&quot;
+                    stroke-linejoin=&quot;round&quot;
+                    aria-hidden=&quot;true&quot;
+                  &gt;
+                    &lt;rect x=&quot;4&quot; y=&quot;5&quot; width=&quot;16&quot; height=&quot;15&quot; rx=&quot;2&quot; /&gt;
+                    &lt;path d=&quot;M4 10h16M8 3v4M16 3v4&quot; /&gt;&lt;/svg
+                  &gt;&lt;span&gt;Events&lt;/span&gt;&lt;/a
+                &gt;
+              &lt;/li&gt;
+            &lt;/ul&gt;
+          &lt;/div&gt;
+          &lt;div class=&quot;wf-list-page__group&quot;&gt;
+            &lt;p class=&quot;wf-list-page__name&quot;&gt;Settings&lt;/p&gt;
+            &lt;ul class=&quot;wf-list-page__rows&quot;&gt;
+              &lt;li&gt;
+                &lt;a class=&quot;wf-list-page__row is-hover&quot; href=&quot;#&quot;
+                  &gt;&lt;svg
+                    width=&quot;18&quot;
+                    height=&quot;18&quot;
+                    viewBox=&quot;0 0 24 24&quot;
+                    fill=&quot;none&quot;
+                    stroke=&quot;currentColor&quot;
+                    stroke-width=&quot;1.75&quot;
+                    stroke-linecap=&quot;round&quot;
+                    stroke-linejoin=&quot;round&quot;
+                    aria-hidden=&quot;true&quot;
+                  &gt;
+                    &lt;path
+                      d=&quot;M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3&quot;
+                    /&gt;&lt;/svg
+                  &gt;&lt;span&gt;Wind strength&lt;/span&gt;&lt;/a
+                &gt;
+              &lt;/li&gt;
+              &lt;li&gt;
+                &lt;a class=&quot;wf-list-page__row is-focus&quot; href=&quot;#&quot;
+                  &gt;&lt;svg
+                    width=&quot;18&quot;
+                    height=&quot;18&quot;
+                    viewBox=&quot;0 0 24 24&quot;
+                    fill=&quot;none&quot;
+                    stroke=&quot;currentColor&quot;
+                    stroke-width=&quot;1.75&quot;
+                    stroke-linecap=&quot;round&quot;
+                    stroke-linejoin=&quot;round&quot;
+                    aria-hidden=&quot;true&quot;
+                  &gt;
+                    &lt;path
+                      d=&quot;M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7M10 20h4&quot;
+                    /&gt;&lt;/svg
+                  &gt;&lt;span&gt;Notifications&lt;/span&gt;&lt;/a
+                &gt;
+              &lt;/li&gt;
+            &lt;/ul&gt;
+          &lt;/div&gt;
+        &lt;/nav&gt;
+        &lt;div&gt;
+          &lt;h3 class=&quot;wf-list-page__part-title&quot;&gt;General&lt;/h3&gt;
+          &lt;p class=&quot;wf-list-page__lead&quot;&gt;
+            A line under the name, where one helps.
+          &lt;/p&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;p class=&quot;demo__label&quot;&gt;A phone: the list is the first screen&lt;/p&gt;
+      &lt;div class=&quot;wf-list-page wf-list-page--phone&quot;&gt;
+        &lt;nav
+          class=&quot;wf-list-page__list&quot;
+          aria-label=&quot;Your account on a phone, dark&quot;
+        &gt;
+          &lt;p class=&quot;wf-list-page__title&quot;&gt;Your account&lt;/p&gt;
+          &lt;div class=&quot;wf-list-page__group&quot;&gt;
+            &lt;p class=&quot;wf-list-page__name&quot;&gt;Settings&lt;/p&gt;
+            &lt;ul class=&quot;wf-list-page__rows&quot;&gt;
+              &lt;li&gt;
+                &lt;a class=&quot;wf-list-page__row&quot; href=&quot;#&quot;
+                  &gt;&lt;svg
+                    width=&quot;18&quot;
+                    height=&quot;18&quot;
+                    viewBox=&quot;0 0 24 24&quot;
+                    fill=&quot;none&quot;
+                    stroke=&quot;currentColor&quot;
+                    stroke-width=&quot;1.75&quot;
+                    stroke-linecap=&quot;round&quot;
+                    stroke-linejoin=&quot;round&quot;
+                    aria-hidden=&quot;true&quot;
+                  &gt;
+                    &lt;path
+                      d=&quot;M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3&quot;
+                    /&gt;&lt;/svg
+                  &gt;&lt;span&gt;Wind strength&lt;/span
+                  &gt;&lt;span class=&quot;wf-list-page__value&quot;&gt;11 to 35 kn&lt;/span
+                  &gt;&lt;svg
+                    width=&quot;18&quot;
+                    height=&quot;18&quot;
+                    viewBox=&quot;0 0 24 24&quot;
+                    fill=&quot;none&quot;
+                    stroke=&quot;currentColor&quot;
+                    stroke-width=&quot;1.75&quot;
+                    stroke-linecap=&quot;round&quot;
+                    stroke-linejoin=&quot;round&quot;
+                    aria-hidden=&quot;true&quot;
+                  &gt;
+                    &lt;path d=&quot;m9 6 6 6-6 6&quot; /&gt;&lt;/svg
+                &gt;&lt;/a&gt;
+              &lt;/li&gt;
+              &lt;li&gt;
+                &lt;a class=&quot;wf-list-page__row&quot; href=&quot;#&quot;
+                  &gt;&lt;svg
+                    width=&quot;18&quot;
+                    height=&quot;18&quot;
+                    viewBox=&quot;0 0 24 24&quot;
+                    fill=&quot;none&quot;
+                    stroke=&quot;currentColor&quot;
+                    stroke-width=&quot;1.75&quot;
+                    stroke-linecap=&quot;round&quot;
+                    stroke-linejoin=&quot;round&quot;
+                    aria-hidden=&quot;true&quot;
+                  &gt;
+                    &lt;path
+                      d=&quot;M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7M10 20h4&quot;
+                    /&gt;&lt;/svg
+                  &gt;&lt;span&gt;Notifications&lt;/span
+                  &gt;&lt;span class=&quot;wf-list-page__value&quot;
+                    &gt;&lt;svg
+                      width=&quot;18&quot;
+                      height=&quot;18&quot;
+                      viewBox=&quot;0 0 24 24&quot;
+                      fill=&quot;none&quot;
+                      stroke=&quot;currentColor&quot;
+                      stroke-width=&quot;1.75&quot;
+                      stroke-linecap=&quot;round&quot;
+                      stroke-linejoin=&quot;round&quot;
+                      aria-hidden=&quot;true&quot;
+                    &gt;
+                      &lt;path d=&quot;m9 6 6 6-6 6&quot; /&gt;&lt;/svg&gt;&lt;/span
+                &gt;&lt;/a&gt;
+              &lt;/li&gt;
+            &lt;/ul&gt;
+          &lt;/div&gt;
+        &lt;/nav&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+
+    &lt;section class=&quot;demo&quot; data-mode=&quot;light&quot;&gt;
+      &lt;h2 class=&quot;demo__head&quot;&gt;List page in light&lt;/h2&gt;
+
+      &lt;p class=&quot;demo__label&quot;&gt;A wide screen: the list, and the part beside it&lt;/p&gt;
+      &lt;div class=&quot;wf-list-page&quot;&gt;
+        &lt;nav class=&quot;wf-list-page__list&quot; aria-label=&quot;Your account, light&quot;&gt;
+          &lt;p class=&quot;wf-list-page__title&quot;&gt;Your account&lt;/p&gt;
+          &lt;div class=&quot;wf-list-page__group&quot;&gt;
+            &lt;ul class=&quot;wf-list-page__rows&quot;&gt;
+              &lt;li&gt;
+                &lt;a class=&quot;wf-list-page__row&quot; href=&quot;#&quot; aria-current=&quot;page&quot;
+                  &gt;&lt;svg
+                    width=&quot;18&quot;
+                    height=&quot;18&quot;
+                    viewBox=&quot;0 0 24 24&quot;
+                    fill=&quot;none&quot;
+                    stroke=&quot;currentColor&quot;
+                    stroke-width=&quot;1.75&quot;
+                    stroke-linecap=&quot;round&quot;
+                    stroke-linejoin=&quot;round&quot;
+                    aria-hidden=&quot;true&quot;
+                  &gt;
+                    &lt;circle cx=&quot;12&quot; cy=&quot;8&quot; r=&quot;4&quot; /&gt;
+                    &lt;path d=&quot;M4.5 20c.8-4 3.6-6 7.5-6s6.7 2 7.5 6&quot; /&gt;&lt;/svg
+                  &gt;&lt;span&gt;General&lt;/span&gt;&lt;/a
+                &gt;
+              &lt;/li&gt;
+              &lt;li&gt;
+                &lt;a class=&quot;wf-list-page__row&quot; href=&quot;#&quot;
+                  &gt;&lt;svg
+                    width=&quot;18&quot;
+                    height=&quot;18&quot;
+                    viewBox=&quot;0 0 24 24&quot;
+                    fill=&quot;none&quot;
+                    stroke=&quot;currentColor&quot;
+                    stroke-width=&quot;1.75&quot;
+                    stroke-linecap=&quot;round&quot;
+                    stroke-linejoin=&quot;round&quot;
+                    aria-hidden=&quot;true&quot;
+                  &gt;
+                    &lt;rect x=&quot;4&quot; y=&quot;5&quot; width=&quot;16&quot; height=&quot;15&quot; rx=&quot;2&quot; /&gt;
+                    &lt;path d=&quot;M4 10h16M8 3v4M16 3v4&quot; /&gt;&lt;/svg
+                  &gt;&lt;span&gt;Events&lt;/span&gt;&lt;/a
+                &gt;
+              &lt;/li&gt;
+            &lt;/ul&gt;
+          &lt;/div&gt;
+          &lt;div class=&quot;wf-list-page__group&quot;&gt;
+            &lt;p class=&quot;wf-list-page__name&quot;&gt;Settings&lt;/p&gt;
+            &lt;ul class=&quot;wf-list-page__rows&quot;&gt;
+              &lt;li&gt;
+                &lt;a class=&quot;wf-list-page__row is-hover&quot; href=&quot;#&quot;
+                  &gt;&lt;svg
+                    width=&quot;18&quot;
+                    height=&quot;18&quot;
+                    viewBox=&quot;0 0 24 24&quot;
+                    fill=&quot;none&quot;
+                    stroke=&quot;currentColor&quot;
+                    stroke-width=&quot;1.75&quot;
+                    stroke-linecap=&quot;round&quot;
+                    stroke-linejoin=&quot;round&quot;
+                    aria-hidden=&quot;true&quot;
+                  &gt;
+                    &lt;path
+                      d=&quot;M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3&quot;
+                    /&gt;&lt;/svg
+                  &gt;&lt;span&gt;Wind strength&lt;/span&gt;&lt;/a
+                &gt;
+              &lt;/li&gt;
+              &lt;li&gt;
+                &lt;a class=&quot;wf-list-page__row is-focus&quot; href=&quot;#&quot;
+                  &gt;&lt;svg
+                    width=&quot;18&quot;
+                    height=&quot;18&quot;
+                    viewBox=&quot;0 0 24 24&quot;
+                    fill=&quot;none&quot;
+                    stroke=&quot;currentColor&quot;
+                    stroke-width=&quot;1.75&quot;
+                    stroke-linecap=&quot;round&quot;
+                    stroke-linejoin=&quot;round&quot;
+                    aria-hidden=&quot;true&quot;
+                  &gt;
+                    &lt;path
+                      d=&quot;M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7M10 20h4&quot;
+                    /&gt;&lt;/svg
+                  &gt;&lt;span&gt;Notifications&lt;/span&gt;&lt;/a
+                &gt;
+              &lt;/li&gt;
+            &lt;/ul&gt;
+          &lt;/div&gt;
+        &lt;/nav&gt;
+        &lt;div&gt;
+          &lt;h3 class=&quot;wf-list-page__part-title&quot;&gt;General&lt;/h3&gt;
+          &lt;p class=&quot;wf-list-page__lead&quot;&gt;
+            A line under the name, where one helps.
+          &lt;/p&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;p class=&quot;demo__label&quot;&gt;A phone: the list is the first screen&lt;/p&gt;
+      &lt;div class=&quot;wf-list-page wf-list-page--phone&quot;&gt;
+        &lt;nav
+          class=&quot;wf-list-page__list&quot;
+          aria-label=&quot;Your account on a phone, light&quot;
+        &gt;
+          &lt;p class=&quot;wf-list-page__title&quot;&gt;Your account&lt;/p&gt;
+          &lt;div class=&quot;wf-list-page__group&quot;&gt;
+            &lt;p class=&quot;wf-list-page__name&quot;&gt;Settings&lt;/p&gt;
+            &lt;ul class=&quot;wf-list-page__rows&quot;&gt;
+              &lt;li&gt;
+                &lt;a class=&quot;wf-list-page__row&quot; href=&quot;#&quot;
+                  &gt;&lt;svg
+                    width=&quot;18&quot;
+                    height=&quot;18&quot;
+                    viewBox=&quot;0 0 24 24&quot;
+                    fill=&quot;none&quot;
+                    stroke=&quot;currentColor&quot;
+                    stroke-width=&quot;1.75&quot;
+                    stroke-linecap=&quot;round&quot;
+                    stroke-linejoin=&quot;round&quot;
+                    aria-hidden=&quot;true&quot;
+                  &gt;
+                    &lt;path
+                      d=&quot;M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3&quot;
+                    /&gt;&lt;/svg
+                  &gt;&lt;span&gt;Wind strength&lt;/span
+                  &gt;&lt;span class=&quot;wf-list-page__value&quot;&gt;11 to 35 kn&lt;/span
+                  &gt;&lt;svg
+                    width=&quot;18&quot;
+                    height=&quot;18&quot;
+                    viewBox=&quot;0 0 24 24&quot;
+                    fill=&quot;none&quot;
+                    stroke=&quot;currentColor&quot;
+                    stroke-width=&quot;1.75&quot;
+                    stroke-linecap=&quot;round&quot;
+                    stroke-linejoin=&quot;round&quot;
+                    aria-hidden=&quot;true&quot;
+                  &gt;
+                    &lt;path d=&quot;m9 6 6 6-6 6&quot; /&gt;&lt;/svg
+                &gt;&lt;/a&gt;
+              &lt;/li&gt;
+              &lt;li&gt;
+                &lt;a class=&quot;wf-list-page__row&quot; href=&quot;#&quot;
+                  &gt;&lt;svg
+                    width=&quot;18&quot;
+                    height=&quot;18&quot;
+                    viewBox=&quot;0 0 24 24&quot;
+                    fill=&quot;none&quot;
+                    stroke=&quot;currentColor&quot;
+                    stroke-width=&quot;1.75&quot;
+                    stroke-linecap=&quot;round&quot;
+                    stroke-linejoin=&quot;round&quot;
+                    aria-hidden=&quot;true&quot;
+                  &gt;
+                    &lt;path
+                      d=&quot;M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7M10 20h4&quot;
+                    /&gt;&lt;/svg
+                  &gt;&lt;span&gt;Notifications&lt;/span
+                  &gt;&lt;span class=&quot;wf-list-page__value&quot;
+                    &gt;&lt;svg
+                      width=&quot;18&quot;
+                      height=&quot;18&quot;
+                      viewBox=&quot;0 0 24 24&quot;
+                      fill=&quot;none&quot;
+                      stroke=&quot;currentColor&quot;
+                      stroke-width=&quot;1.75&quot;
+                      stroke-linecap=&quot;round&quot;
+                      stroke-linejoin=&quot;round&quot;
+                      aria-hidden=&quot;true&quot;
+                    &gt;
+                      &lt;path d=&quot;m9 6 6 6-6 6&quot; /&gt;&lt;/svg&gt;&lt;/span
+                &gt;&lt;/a&gt;
+              &lt;/li&gt;
+            &lt;/ul&gt;
+          &lt;/div&gt;
+        &lt;/nav&gt;
       &lt;/div&gt;
     &lt;/section&gt;
   &lt;/body&gt;
@@ -17509,16 +18558,6 @@ code {
         <button class="wf-tabs__tab is-focus" type="button" role="tab" aria-selected="false" tabindex="-1">Account</button>
       </div>
       <div class="demo__card" id="tabs-dark-riding" role="tabpanel" style="margin-top: var(--sem-space-x3)">Your weight, your wing sizes and the wind you like.</div>
-
-      <p class="demo__label">Vertical, down the side of a wide dialog</p>
-      <div class="demo__split">
-        <div class="wf-tabs wf-tabs--vertical" role="tablist" aria-label="Settings sections" aria-orientation="vertical">
-          <button class="wf-tabs__tab" type="button" role="tab" aria-selected="false" tabindex="-1">Riding</button>
-          <button class="wf-tabs__tab" type="button" role="tab" aria-selected="true" tabindex="0">Units</button>
-          <button class="wf-tabs__tab" type="button" role="tab" aria-selected="false" tabindex="-1">Display</button>
-        </div>
-        <div class="demo__card" role="tabpanel">Knots, Beaufort or metres a second.</div>
-      </div>
     </section>
 
     <section class="demo" data-mode="light">
@@ -17532,17 +18571,15 @@ code {
     </section>
 </div>
 <div class="catalog-doc">
-<p>The parts of one page or dialog (<code>ui/Tabs.tsx</code>, <code>tabsStyles</code>): a row of words, the current one on a soft pill. Down the side of a wide dialog, a column of the same.</p>
+<p>The parts of one page or dialog (<code>ui/Tabs.tsx</code>, <code>tabsStyles</code>): a row of words, the current one on a soft pill.</p>
 <h4>Anatomy</h4>
 <ul><li>List: <code>.wf-tabs</code>, a <code>role=&quot;tablist&quot;</code> with an <code>aria-label</code> and <code>aria-orientation</code>; it scrolls sideways with no scrollbar when it runs out of room.</li><li>Tab: <code>.wf-tabs__tab</code>, a <code>&lt;button role=&quot;tab&quot;&gt;</code>, Inter at <code>sem.font.size.prose</code>, <code>sem.font.weight.medium</code>, in <code>sem.color.ink-2</code>, <code>sem.space.x2</code> by <code>sem.space.x3</code>, round-ended.</li><li>Count (<code>count</code> in the kit): how many the tab holds, a small grey figure after its words, said as &quot;Sold (3)&quot;.</li><li>Current: <code>aria-selected=&quot;true&quot;</code>, on <code>sem.color.well</code> in <code>sem.color.ink</code>.</li><li>Panel: the content each tab shows, a <code>role=&quot;tabpanel&quot;</code> the tab points at with <code>aria-controls</code>.</li></ul>
-<h4>Variants</h4>
-<ul><li><strong>Horizontal</strong> (the default): a row of words under a page's heading or a dialog's title.</li><li><strong>Vertical</strong> (<code>--vertical</code>): a column down the side of a wide dialog (Settings), each tab the column's width with a box's corner (<code>sem.radius.control</code>).</li></ul>
 <h4>States</h4>
 <ul><li>Hover: <code>sem.color.well</code> under the pointer (<code>.is-hover</code> in the demo).</li><li>Focus: the one ring, <code>sem.ring.width</code> of <code>sem.color.focus</code>.</li><li>Current: the soft pill and the ink colour.</li></ul>
 <h4>Usage</h4>
-<ul><li>For the parts of one thing, each with its own panel: Settings' Riding, Units, Display; a spot index's counties.</li><li>One of a few values that changes what is shown in place (Graph or Table) is a [Segmented](../segmented/component.md) control, not tabs.</li><li>No rule under the row and no underline under the current tab: the pill says which one it is.</li></ul>
+<ul><li>For the parts of one thing, each with its own panel: what riders say at a spot, a seller's listings. Parts that are each worth an address, with their list down the side, are a [List page](../list-page/component.md).</li><li>One of a few values that changes what is shown in place (Graph or Table) is a [Segmented](../segmented/component.md) control, not tabs.</li><li>No rule under the row and no underline under the current tab: the pill says which one it is.</li></ul>
 <h4>Accessibility</h4>
-<ul><li>The tab list pattern: only the current tab is in the tab order (<code>tabindex=&quot;0&quot;</code>, the others <code>-1</code>); the arrow keys move between tabs (left and right, or up and down when vertical), Home and End go to the first and last, and Tab leaves the list.</li><li>The current tab differs by fill as well as colour.</li><li>Contrast: tab words 10.4:1 (light) and 10.8:1 (dark) on the ground.</li></ul>
+<ul><li>The tab list pattern: only the current tab is in the tab order (<code>tabindex=&quot;0&quot;</code>, the others <code>-1</code>); the arrow keys move between tabs (left and right), Home and End go to the first and last, and Tab leaves the list.</li><li>The current tab differs by fill as well as colour.</li><li>Contrast: tab words 10.4:1 (light) and 10.8:1 (dark) on the ground.</li></ul>
 </div>
 </div>
 <details class="catalog-source"><summary>components/tabs/component.css</summary><pre><code>/* Tabs — ui/Tabs.tsx (tabsStyles), rendered in CSS. Consumes --sem-* only.
@@ -17594,19 +18631,6 @@ code {
 .wf-tabs__tab.is-focus {
   outline: var(--sem-ring-width) solid var(--sem-color-focus);
   outline-offset: var(--sem-ring-offset);
-}
-
-/* ---- vertical: a column down the side of a wide dialog ---- */
-.wf-tabs--vertical {
-  flex-direction: column;
-  gap: var(--sem-space-x0-5);
-  overflow: visible;
-}
-.wf-tabs--vertical .wf-tabs__tab {
-  justify-content: flex-start;
-  width: 100%;
-  padding: 9px var(--sem-space-x3);
-  border-radius: var(--sem-radius-control);
 }
 </code></pre></details>
 <details class="catalog-source"><summary>components/tabs/component.html (demo)</summary><pre><code>&lt;!doctype html&gt;
@@ -17661,11 +18685,6 @@ code {
         /* A soft card: a control inside takes the second grey (on-card). */
         --sem-color-well: var(--sem-color-raised);
       }
-      .demo__split {
-        display: grid;
-        grid-template-columns: 200px minmax(0, 1fr);
-        gap: var(--sem-space-x5);
-      }
     &lt;/style&gt;
   &lt;/head&gt;
   &lt;body&gt;
@@ -17680,16 +18699,6 @@ code {
         &lt;button class=&quot;wf-tabs__tab is-focus&quot; type=&quot;button&quot; role=&quot;tab&quot; aria-selected=&quot;false&quot; tabindex=&quot;-1&quot;&gt;Account&lt;/button&gt;
       &lt;/div&gt;
       &lt;div class=&quot;demo__card&quot; id=&quot;tabs-dark-riding&quot; role=&quot;tabpanel&quot; style=&quot;margin-top: var(--sem-space-x3)&quot;&gt;Your weight, your wing sizes and the wind you like.&lt;/div&gt;
-
-      &lt;p class=&quot;demo__label&quot;&gt;Vertical, down the side of a wide dialog&lt;/p&gt;
-      &lt;div class=&quot;demo__split&quot;&gt;
-        &lt;div class=&quot;wf-tabs wf-tabs--vertical&quot; role=&quot;tablist&quot; aria-label=&quot;Settings sections&quot; aria-orientation=&quot;vertical&quot;&gt;
-          &lt;button class=&quot;wf-tabs__tab&quot; type=&quot;button&quot; role=&quot;tab&quot; aria-selected=&quot;false&quot; tabindex=&quot;-1&quot;&gt;Riding&lt;/button&gt;
-          &lt;button class=&quot;wf-tabs__tab&quot; type=&quot;button&quot; role=&quot;tab&quot; aria-selected=&quot;true&quot; tabindex=&quot;0&quot;&gt;Units&lt;/button&gt;
-          &lt;button class=&quot;wf-tabs__tab&quot; type=&quot;button&quot; role=&quot;tab&quot; aria-selected=&quot;false&quot; tabindex=&quot;-1&quot;&gt;Display&lt;/button&gt;
-        &lt;/div&gt;
-        &lt;div class=&quot;demo__card&quot; role=&quot;tabpanel&quot;&gt;Knots, Beaufort or metres a second.&lt;/div&gt;
-      &lt;/div&gt;
     &lt;/section&gt;
 
     &lt;section class=&quot;demo&quot; data-mode=&quot;light&quot;&gt;

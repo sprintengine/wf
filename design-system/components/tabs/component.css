@@ -48,16 +48,3 @@
   outline: var(--sem-ring-width) solid var(--sem-color-focus);
   outline-offset: var(--sem-ring-offset);
 }
-
-/* ---- vertical: a column down the side of a wide dialog ---- */
-.wf-tabs--vertical {
-  flex-direction: column;
-  gap: var(--sem-space-x0-5);
-  overflow: visible;
-}
-.wf-tabs--vertical .wf-tabs__tab {
-  justify-content: flex-start;
-  width: 100%;
-  padding: 9px var(--sem-space-x3);
-  border-radius: var(--sem-radius-control);
-}

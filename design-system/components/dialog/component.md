@@ -30,14 +30,11 @@ sheet up from the foot of it.
 
 ## Variants
 
-- **md** (the default) and **wide** (`--wide`, for a form with a side list of
-  [Tabs](../tabs/component.md)).
+- **md** (the default) and **wide** (`--wide`, for a long form or a picture).
 - **Sheet**: under 640px, by the width alone. The whole width, the corners at
   the top only, the grabber over the head, slides up (`sem.animate.sheet-in`),
   and the actions share the width equally at 48px tall within a thumb's reach.
   `.wf-dialog--sheet` draws it at any width for a static rendering.
-- **Whole screen**: a long one (Settings, About the map) fills a phone's
-  screen (`phone="screen"`), with the close button and no grabber.
 - **Confirm**: a short question, no close button (its Cancel is the way out),
   the destructive answer as `--danger`.
 

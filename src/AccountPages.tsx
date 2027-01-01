@@ -150,9 +150,14 @@ const isSetting = (part: string): part is SettingKey =>
   (SETTING_KEYS as readonly string[]).includes(part);
 
 export default function AccountPages({ at }: { at: string }) {
-  const reader = useReader();
   const settings = useSettings();
   const url = new URL(at, window.location.origin);
+  const named = partOf(url);
+  // The account itself finds out at once who is signed in; a list of friends or
+  // activities, often opened from somebody's link, waits to be asked.
+  const reader = useReader(
+    named !== null && ["general", "events", "contributions"].includes(named),
+  );
   const groups: ListPageGroup[] = [
     ...(hasAccount
       ? [{ rows: OWN_PARTS.map((id) => ({ id, ...OWN[id] })) }]
@@ -174,7 +179,7 @@ export default function AccountPages({ at }: { at: string }) {
         title={hasAccount ? "Your account" : "Settings"}
         home={hasAccount ? ACCOUNT_HREF : SETTINGS_HREF}
         groups={groups}
-        named={partOf(url)}
+        named={named}
         first={
           hasAccount && !isSettingsPath(url.pathname)
             ? "general"

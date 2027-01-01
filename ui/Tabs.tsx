@@ -1,4 +1,9 @@
-import { useRef, type KeyboardEvent, type ReactNode } from "react";
+import {
+  useLayoutEffect,
+  useRef,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 import { RING_INSIDE, tv } from "./tv";
 
 /*
@@ -50,6 +55,17 @@ export function Tabs<T extends string>({
 }: TabsProps<T>) {
   const styles = tabsStyles();
   const list = useRef<HTMLDivElement>(null);
+  // A list wider than its place opens on the chosen tab, not on its first.
+  useLayoutEffect(() => {
+    const row = list.current;
+    if (!row || !(row.scrollWidth > row.clientWidth)) return;
+    const tab = row.querySelector('[aria-selected="true"]');
+    if (!tab) return;
+    const edge = row.getBoundingClientRect();
+    const at = tab.getBoundingClientRect();
+    if (at.right > edge.right) row.scrollLeft += at.right - edge.right;
+    else if (at.left < edge.left) row.scrollLeft += at.left - edge.left;
+  }, [value]);
   const move = (event: KeyboardEvent) => {
     const at = tabs.findIndex((t) => t.value === value);
     let to = -1;

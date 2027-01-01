@@ -63,7 +63,7 @@ const styles = tv({
     // What is said in it for a screen reader alone stays in it, and not past
     // the end of a phone's row of cards.
     name: "relative text-prose font-semibold wrap-anywhere text-ink",
-    friend: "ml-2 text-body font-normal text-ink-muted",
+    friend: "ml-2 inline-block text-body font-normal text-ink-muted",
     day: "text-body text-ink-muted",
     figures: "flex flex-wrap gap-x-4 gap-y-1",
   },

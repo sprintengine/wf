@@ -95,13 +95,17 @@ const HELP_PARTS = [
 
 const cards = (page: Page) => page.locator("li [data-spot-card]");
 
-/** The Spot finder. A phone opens on its map, the list a switch away. */
-async function finder({ page, phone }: Rig, on: "list" | "map" = "list") {
+/**
+ * The Spot finder. A window with no room for both (src/App.tsx SPLIT) opens on
+ * its map, the list a switch away.
+ */
+async function finder({ page }: Rig, on: "list" | "map" = "list") {
+  const one = page.viewportSize()!.width < 1100;
   await page.goto("/");
   await expect(page.locator("[data-spot-finder]")).toBeAttached(SLOW);
-  if (phone && on === "list")
+  if (one && on === "list")
     await page.locator('[data-view-switch][data-view="list"]:visible').tap();
-  if (!phone || on === "map")
+  if (!one || on === "map")
     await expect(page.locator(".spot-marker").first()).toBeAttached(SLOW);
 }
 

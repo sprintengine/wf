@@ -17,13 +17,15 @@ const styles = tv({
     // The hour and the unit, on a desktop; a phone has them beside the days.
     hour: "grid w-24 shrink-0 gap-0.5 pl-1 font-body text-body font-semibold whitespace-nowrap text-ink tabular-nums max-wide:hidden",
     unit: "text-caption font-normal text-ink-muted",
-    cell: "grid min-w-0 flex-1 gap-0.5 rounded-control px-1 py-1 wide:px-2.5",
+    // On a phone each is as wide as its name needs, and a share of the rest.
+    cell: "grid gap-0.5 rounded-control px-1 py-1 max-slim:px-0.5 max-wide:min-w-10 max-wide:flex-auto wide:min-w-0 wide:flex-1 wide:px-2.5",
     // The one the page's figures are from.
     cellOn: "bg-line",
     name: "flex min-w-0 items-center gap-1.5 font-body text-caption whitespace-nowrap text-ink-2 wide:text-label",
     mark: "h-2 w-4 shrink-0 max-wide:hidden",
+    // No say in the width on a phone, so no model moves as the hour does.
     figures:
-      "flex h-5 items-center gap-1 font-body text-body font-semibold whitespace-nowrap text-ink tabular-nums wide:gap-1.5 wide:text-prose",
+      "flex h-5 max-wide:w-0 items-center gap-1 font-body text-body font-semibold whitespace-nowrap text-ink tabular-nums wide:gap-1.5 wide:text-prose",
     beside: "text-caption font-medium wide:text-body",
     arrow: "size-3.5 shrink-0 max-wide:hidden",
   },

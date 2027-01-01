@@ -216,7 +216,7 @@ import { countyName } from "../../../site/shared/county";
 const styles = tv({
   slots: {
     main: "flex flex-col pb-12",
-    title: "flex items-center justify-between gap-4 pt-2 pb-2",
+    title: "flex items-center justify-between gap-4 pt-2 pb-2 max-slim:gap-1",
     // Beside the name, or a row of their own under it where there is no room.
     tabs: "min-w-0 flex-1",
     tabsUnder: "pb-1",
@@ -228,7 +228,7 @@ const styles = tv({
     // arrow (its 40 px target, less the 10 it reaches out, and the gap).
     pointLine:
       "m-0 flex flex-wrap items-center gap-x-3 gap-y-2 pt-1 pl-8.5 font-body text-prose text-ink-2 pointer-coarse:pl-9",
-    name: "m-0 font-display text-big-sm font-semibold text-ink wide:text-big",
+    name: "m-0 font-display text-spot font-semibold text-ink wide:text-big",
     // Beside the name where there is room for both.
     county:
       "ml-2 hidden self-end pb-1 font-body text-prose whitespace-nowrap text-ink-muted wide:inline",
@@ -251,17 +251,20 @@ const styles = tv({
       "sticky top-16 z-panel border-0 border-b border-line bg-ground max-wide:top-14",
     ],
     // A day's card, small enough to stay pinned at the top: its name, its
-    // best stars and its wind's range, on one line where there is room.
+    // best stars and its wind's range, on one line where there is room. Every
+    // card is one width, and wider only where its line needs it: a warning's
+    // mark beside the stars, or a wind in km/h.
     day: [
-      "grid min-w-24 flex-1 shrink-0 grid-cols-1 content-start justify-stretch gap-1 overflow-hidden rounded-surface bg-sunken on-card px-2.5 py-2 wide:min-w-36",
+      "grid flex-1 shrink-0 content-start justify-stretch gap-1 rounded-surface bg-sunken on-card px-2.5 py-2",
       "hover:bg-line",
     ],
     // The day the chosen hour is in, a step lighter.
     dayOn: "bg-line",
     dayLine:
-      "flex min-w-0 items-center justify-between gap-2 max-wide:flex-col max-wide:items-start max-wide:gap-1",
+      "flex items-center justify-between gap-2 max-wide:flex-col max-wide:items-start max-wide:gap-1",
+    // The least a card is wide, held by its name.
     dayName:
-      "justify-self-start font-body text-body font-semibold whitespace-nowrap",
+      "min-w-19 justify-self-start font-body text-body font-semibold whitespace-nowrap wide:min-w-31",
     dayDate: "ml-1 font-normal opacity-70",
     range: "font-body text-body font-semibold whitespace-nowrap",
     small: "font-body text-caption font-normal text-ink-muted",
@@ -3771,7 +3774,7 @@ function Graph({
         </div>
         {waves && waveStack && (
           <div className={s.legend()} data-wave-legend>
-            <KeyGroup name="Waves">
+            <KeyGroup name="Waves" wide>
               <KeyItem mark="sea">
                 {waveModel === WAVE_BLEND
                   ? "Wave height: an average of the forecast models"
@@ -3834,7 +3837,7 @@ function Graph({
               </KeyGroup>
             )}
             {PART_ROWS.some(([key]) => waveStack.at[key]) && (
-              <KeyGroup name="Swell">
+              <KeyGroup name="Swell" wide>
                 <KeyItem mark="swell">
                   For each swell: its height, the seconds between waves, and
                   which way it is going

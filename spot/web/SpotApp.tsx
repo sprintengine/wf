@@ -92,7 +92,7 @@ const styles = tv({
     report: "flex flex-col pb-12",
     reportTitle: "flex min-h-14 items-center gap-3 pt-2 pr-26 pb-2 pl-9",
     reportName:
-      "m-0 font-display text-big-sm font-semibold text-ink wide:text-big",
+      "m-0 font-display text-spot font-semibold text-ink wide:text-big",
     reportCounty:
       "hidden self-end pb-1 font-body text-prose whitespace-nowrap text-ink-muted wide:inline",
     reportDays: "mt-2 flex gap-2 overflow-hidden pt-2 pb-2.5",

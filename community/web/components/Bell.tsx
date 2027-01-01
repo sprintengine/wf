@@ -212,7 +212,6 @@ export function Bell({ unread, onUnread, pathname }: BellProps) {
           },
         })}
         ref={bell}
-        variant="quiet"
         icon
         className={styles.bell()}
         aria-label={

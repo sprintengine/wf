@@ -10,6 +10,7 @@ import { AI_HREF } from "../../force5/src/siteNav";
 import { Heading, Link } from "../../ui";
 import { List, P, Section, Strong, Updated } from "./parts";
 import { RUN_BY } from "./owner";
+import { FEATURES } from "../../shared/web/features";
 import { REPOSITORY } from "./Support";
 import { BRAND } from "../../site/shared/brand";
 
@@ -85,6 +86,41 @@ export function TermsPage() {
           take care around wildlife.
         </P>
       </Section>
+
+      {FEATURES.market && (
+        <Section title="Buying and selling gear">
+          <P>
+            The marketplace is where riders sell second-hand wing foiling gear
+            to each other. We only show the ads. We do not own, check or sell
+            the gear, and we take no payment. A deal is between the buyer and
+            the seller, who agree the price, the payment and the handover, and
+            settle any problem between them.
+          </P>
+          <P>If you sell:</P>
+          <List>
+            <li>only offer wing foiling gear that is yours to sell;</li>
+            <li>
+              describe it honestly, with any damage and repairs, and use your
+              own photos of it;
+            </li>
+            <li>
+              do not offer anything stolen, fake, unsafe or against the law to
+              sell;
+            </li>
+            <li>if you sell as a business, say so in the ad;</li>
+            <li>mark the ad as sold once the gear is gone.</li>
+          </List>
+          <P>
+            If you buy, see the gear before you pay, and never send a deposit to
+            hold it. Use a seller's email address only to ask about their ad.
+          </P>
+          <P>
+            If an ad looks wrong, choose "Report this listing" on it. We may
+            take down an ad, or suspend the account behind it, if it breaks
+            these terms or puts other people at risk.
+          </P>
+        </Section>
+      )}
 
       <Section title="Using the forecast in an AI app">
         <P>

@@ -90,7 +90,7 @@ export const meStyles = tv({
 });
 
 export default function MePage({ tab }: { tab: string }) {
-  usePageTitle("My account");
+  usePageTitle("Your ads");
   const api = useApi();
   const auth = useMarketAuth();
   const me = useAsync(
@@ -107,9 +107,9 @@ export default function MePage({ tab }: { tab: string }) {
   if (!auth.signedIn) {
     return (
       <>
-        <Heading level="page">Your account</Heading>
+        <Heading level="page">Your ads</Heading>
         <Empty
-          title="Sign in to see your account"
+          title="Sign in to see your ads"
           actions={
             auth.provider !== "none" && (
               <Button variant="primary" size="lg" onClick={auth.signIn}>
@@ -124,7 +124,7 @@ export default function MePage({ tab }: { tab: string }) {
   if (me.error || !me.data)
     return (
       <LoadError
-        title="Your account could not be loaded"
+        title="Your ads could not be loaded"
         message={me.error ?? "Try again in a moment."}
         onRetry={me.reload}
       />
@@ -145,9 +145,9 @@ export default function MePage({ tab }: { tab: string }) {
           </Link>
         }
       >
-        Your account
+        Your ads
       </Heading>
-      <div className={tabs.base()} role="tablist" aria-label="Account sections">
+      <div className={tabs.base()} role="tablist" aria-label="Your ads">
         {tabsShown.map((t) => (
           <Link
             key={t.id}

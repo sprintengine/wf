@@ -66,6 +66,8 @@ export interface Comment {
     avatarUrl: string | null;
     /** Their picture (site/shared/face.ts). An older answer has none. */
     face?: number;
+    /** Their page. Null where they have none; an older answer does not say. */
+    href?: string | null;
     /** On the site now. Only told to somebody signed in. */
     online?: true;
     /** On the site's team. */

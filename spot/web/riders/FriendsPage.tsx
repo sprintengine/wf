@@ -49,7 +49,9 @@ const styles = tv({
 /** How long the typing has to stop for before it is searched for. */
 const TYPED_MS = 250;
 
-const face = ({ name, face }: Person) => <Avatar name={name} face={face} />;
+const face = ({ name, face, online }: Person) => (
+  <Avatar name={name} face={face} online={online} />
+);
 
 export function FriendsPage({
   reader,
@@ -221,7 +223,14 @@ export function FriendsPage({
                     inList
                     href={riderHref(person.handle)}
                     lead={face(person)}
-                    title={person.name}
+                    title={
+                      <>
+                        {person.name}
+                        {person.online && (
+                          <span className="sr-only">, online now</span>
+                        )}
+                      </>
+                    }
                     chevron
                   />
                 ))}

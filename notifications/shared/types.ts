@@ -38,7 +38,7 @@ export interface Notification {
   at: string;
   unread: boolean;
   /** Who did it: the last of them, where there are several. */
-  who?: { name: string; face: number; friend?: true };
+  who?: { name: string; face: number; online?: true };
   /** Of an event, which names nobody. */
   eventKind?: EventKind;
 }

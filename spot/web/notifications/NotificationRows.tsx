@@ -68,7 +68,7 @@ function Row({
             size="sm"
             name={item.who.name}
             face={item.who.face}
-            friend={item.who.friend}
+            online={item.who.online}
           />
         ) : (
           item.eventKind && (

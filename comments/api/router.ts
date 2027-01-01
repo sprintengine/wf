@@ -65,10 +65,10 @@ export interface CommentsDeps {
   /** Each section's own word on what is there, and who may see it. */
   subjects: Record<CommentKind, FindSubject>;
   mentions: Mentions;
-  /** The ids of those this person has added as friends. Left out, nobody has any. */
-  friendsOf?: (userId: string) => Promise<ReadonlySet<string>>;
   /** Hears of each comment: who is told of it (notifications/api/notify.ts). */
   tell?: Pick<Notifier, "commented" | "commentGone">;
+  /** The ids of those online, told only to somebody signed in. Left out, nobody is. */
+  onlineNow?: () => Promise<ReadonlySet<string>>;
   /** Each author's level is told by it, and upvotes are taken. Left out, neither is. */
   points?: Pick<PointsRepo, "totals">;
   limiter?: Limiter;
@@ -121,8 +121,8 @@ export function createCommentsRouter({
   people,
   subjects,
   mentions,
-  friendsOf = async () => new Set(),
   tell,
+  onlineNow = async () => new Set(),
   points,
   limiter = createLimiter(undefined, COMMENT_RATES),
 }: CommentsDeps) {
@@ -137,7 +137,7 @@ export function createCommentsRouter({
     row: CommentRow,
     { userId, staff }: Reader,
     resolve: Resolve,
-    friends: ReadonlySet<string>,
+    online: ReadonlySet<string>,
     totals?: Map<string, number>,
   ): Promise<Comment> => ({
     id: row.id,
@@ -145,7 +145,7 @@ export function createCommentsRouter({
       displayName: row.authorName,
       avatarUrl: row.authorAvatarUrl,
       face: faceOf({ id: row.authorId, displayName: row.authorName }),
-      ...(friends.has(row.authorId) && { friend: true as const }),
+      ...(online.has(row.authorId) && { online: true as const }),
       staff: row.authorStaff,
       ...(totals && { level: levelOf(totals.get(row.authorId) ?? 0) }),
     },
@@ -200,13 +200,13 @@ export function createCommentsRouter({
       repo.count(on),
     ]);
     const shown = rows.slice(0, COMMENTS_PAGE);
-    const [totals, friends] = await Promise.all([
+    const [totals, online] = await Promise.all([
       totalsOf(shown),
-      reader.userId === null ? new Set<string>() : friendsOf(reader.userId),
+      reader.userId === null ? new Set<string>() : onlineNow(),
     ]);
     const page: CommentsPage = {
       comments: await Promise.all(
-        shown.map((row) => view(row, reader, resolve, friends, totals)),
+        shown.map((row) => view(row, reader, resolve, online, totals)),
       ),
       count,
       more: rows.length > COMMENTS_PAGE,

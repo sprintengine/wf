@@ -3,7 +3,8 @@
  * subtree its CORS, optionalAuth and errors. All but a link needs a sign-in.
  *
  *   GET    /                        the reader's own, who added them, and their link
- *   PUT    /settings                { byEmail }: whether their email finds them
+ *   PUT    /settings                what of { byEmail, showOnline } changes
+ *   PUT    /online                  the reader is here, as an open page says every two minutes
  *   POST   /find                    { query }: riders by nickname, or one by a whole email
  *   GET    /links/:code             whose link it is
  *   GET    /riders/:handle          what a rider's page says beside their activities
@@ -40,6 +41,7 @@ import { faceOf } from "../../site/shared/face.js";
 import {
   FOUND_MAX,
   FRIENDS_MAX,
+  ONLINE_MS,
   QUERY_MAX,
   isEmail,
   type Found,
@@ -62,7 +64,14 @@ export interface FriendsDeps {
   events?: { repo: Pick<EventsRepo, "list" | "goingAmong">; now: () => Date };
   points?: Pick<PointsRepo, "totals">;
   limiter?: LimiterOf<FriendsAction>;
+  now?: () => Date;
 }
+
+/** The ids of those online, for an answer to somebody signed in. */
+export const onlineNow =
+  (repo: FriendsRepo, now: () => Date = () => new Date()) =>
+  () =>
+    repo.online(new Date(now().getTime() - ONLINE_MS));
 
 const HOUR = 3600 * 1000;
 const DAY = 24 * HOUR;
@@ -76,7 +85,10 @@ export const FRIENDS_RATES: Record<FriendsAction, readonly Rate[]> = {
 };
 
 const querySchema = z.object({ query: z.string().trim().max(QUERY_MAX) });
-const settingsSchema = z.object({ byEmail: z.boolean() });
+const settingsSchema = z.object({
+  byEmail: z.boolean().optional(),
+  showOnline: z.boolean().optional(),
+});
 const foundBySchema = z
   .object({
     code: z.string().max(QUERY_MAX).optional(),
@@ -92,10 +104,14 @@ const dublinDay = new Intl.DateTimeFormat("en-CA", {
   timeZone: "Europe/Dublin",
 });
 
-const person = ({ userId, handle, name }: MemberRow): Person => ({
+const person = (
+  { userId, handle, name }: MemberRow,
+  online?: ReadonlySet<string>,
+): Person => ({
   handle,
   name,
   face: faceOf({ id: userId, displayName: name }),
+  ...(online?.has(userId) && { online: true as const }),
 });
 
 export function createFriendsRouter({
@@ -106,6 +122,7 @@ export function createFriendsRouter({
   events,
   points,
   limiter = createLimiter(undefined, FRIENDS_RATES),
+  now = () => new Date(),
 }: FriendsDeps) {
   const r = new Hono<Env>();
   r.use("*", blockSuspended(people.users));
@@ -114,6 +131,7 @@ export function createFriendsRouter({
     c.header("Cache-Control", "private, no-store");
   });
 
+  const whoIsOnline = onlineNow(repo, now);
   const nobody = () =>
     fail(404, "not_found", "There is nobody here by that name.");
   const body = (c: Context<Env>) => c.req.json().catch(() => null);
@@ -184,24 +202,33 @@ export function createFriendsRouter({
   r.get("/", requireAuth, async (c) => {
     const userId = c.var.userId!;
     await ensureUser(people, userId);
-    const [friends, addedYou, settings] = await Promise.all([
+    const [friends, addedYou, settings, online] = await Promise.all([
       repo.of(userId),
       repo.addedYou(userId),
       repo.settings(userId, newId()),
+      whoIsOnline(),
     ]);
     return c.json({
-      friends: friends.map(person),
-      addedYou: addedYou.map(person),
+      friends: friends.map((row) => person(row, online)),
+      addedYou: addedYou.map((row) => person(row, online)),
       ...settings,
     } satisfies Friends);
   });
 
   r.put("/settings", requireAuth, jsonBody, async (c) => {
     const userId = c.var.userId!;
-    const { byEmail: on } = settingsSchema.parse(await body(c));
+    const change = settingsSchema.parse(await body(c));
     await ensureUser(people, userId);
     await repo.settings(userId, newId());
-    await repo.setByEmail(userId, on);
+    await repo.change(userId, change);
+    return c.body(null, 204);
+  });
+
+  r.put("/online", requireAuth, async (c) => {
+    const userId = c.var.userId!;
+    await ensureUser(people, userId);
+    const at = now();
+    await repo.seen(userId, at, new Date(at.getTime() - ONLINE_MS));
     return c.body(null, 204);
   });
 
@@ -223,7 +250,11 @@ export function createFriendsRouter({
             .sort((a, b) => starts(b) - starts(a))
         : [];
     }
-    const mine = new Set((await repo.of(userId)).map((f) => f.userId));
+    const [friends, online] = await Promise.all([
+      repo.of(userId),
+      whoIsOnline(),
+    ]);
+    const mine = new Set(friends.map((f) => f.userId));
     const found = rows
       .filter((row) => row.userId !== userId)
       .slice(0, FOUND_MAX);
@@ -234,7 +265,7 @@ export function createFriendsRouter({
             (s) => s.published,
           );
           return {
-            ...person(row),
+            ...person(row, online),
             spot: last ? (spotNear(last.at)?.name ?? null) : null,
             added: mine.has(row.userId),
           };
@@ -260,12 +291,13 @@ export function createFriendsRouter({
     const them = (await named(c)) ?? nobody();
     const { added, addedYou, known } = await between(userId, them);
     if (!known) nobody();
-    const [totals, going] = await Promise.all([
+    const [totals, going, online] = await Promise.all([
       points?.totals([them.userId]),
       added && addedYou ? goingTo(them.userId) : [],
+      whoIsOnline(),
     ]);
     return c.json({
-      ...person(them),
+      ...person(them, online),
       mine: them.userId === userId,
       added,
       addedYou,

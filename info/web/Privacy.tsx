@@ -493,6 +493,12 @@ function Accounts() {
             your friends are.
           </P>
           <P>
+            While you have the site open and are signed in, other members who
+            are signed in see that you are online, unless you turn that off on
+            your Friends page. For this we keep the time you were last here, for
+            a few minutes.
+          </P>
+          <P>
             Somebody who types your whole email address can find your nickname,
             unless you turn that off on your Friends page. We check the address
             with Clerk and do not keep it. Your link shows your nickname to

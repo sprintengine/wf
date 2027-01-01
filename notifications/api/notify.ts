@@ -67,7 +67,7 @@ export function createNotifier({
   repo,
   people,
   comments,
-  friendsOf = async () => new Set(),
+  onlineNow = async () => new Set(),
   events,
   push,
   now,
@@ -80,7 +80,7 @@ export function createNotifier({
     subjects: Record<CommentKind, FindSubject>;
     mentions: Pick<Mentions, "read" | "resolver">;
   };
-  friendsOf?: (userId: string) => Promise<ReadonlySet<string>>;
+  onlineNow?: () => Promise<ReadonlySet<string>>;
   events?: Pick<EventsRepo, "get">;
   /** Left out, nothing is sent to a phone. */
   push?: PushSender;
@@ -132,8 +132,8 @@ export function createNotifier({
       who: {
         name: latest.authorName,
         face: faceOf({ id: latest.authorId, displayName: latest.authorName }),
-        ...((await friendsOf(row.userId)).has(latest.authorId) && {
-          friend: true as const,
+        ...((await onlineNow()).has(latest.authorId) && {
+          online: true as const,
         }),
       },
     };

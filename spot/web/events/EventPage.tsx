@@ -1,8 +1,8 @@
 /**
- * An event's page, at /event/<id>: its picture, or the spot's from above with
- * none; what it is, the forecast for its hours (./EventForecast.tsx), who is
- * going, the photos they have added and what is said of it. Pressed on the Spot Finder's map it opens over it, and the way
- * back is the map as it was (src/PagesOverMap.tsx). Nobody is named.
+ * An event's page, at /event/<id>: its name, after an arrow back to where the
+ * reader was (shared/web/BackButton.tsx); its picture, or the spot's from above
+ * with none; what it is, the forecast for its hours (./EventForecast.tsx), who
+ * is going, the photos they have added and what is said of it. Nobody is named.
  */
 import { Check, Clock, Flag, MapPin, Trash2, Users } from "lucide-react";
 import {
@@ -24,12 +24,14 @@ import { eventDay, goingWords } from "../../../events/shared/words";
 import { starsFromAt } from "../../../force5/src/lead";
 import { loadPrefs, type Prefs } from "../../../force5/src/prefs";
 import {
+  CHART_HREF,
   FINDER_HREF,
   eventHref,
   eventIdFromPath,
   spotHref,
 } from "../../../force5/src/siteNav";
 import { eventPicture } from "../../../share/shared/links";
+import { BackButton } from "../../../shared/web/BackButton";
 import { SpotPicture } from "../../../shared/web/SpotPicture";
 import { onPrefsChange } from "../../../shared/web/riderSync";
 import { ShareButton } from "../../../shared/web/ShareDialog";
@@ -62,13 +64,18 @@ const AccountRider = lazy(() => import("../../../shared/web/AccountRider"));
 const styles = tv({
   slots: {
     main: "grid w-full max-w-page content-start gap-x-10 gap-y-6 pt-5 pb-12 rail:grid-cols-detail",
+    // The spot page's: the arrow's glyph on the page's left edge, its round
+    // target reaching out past it.
+    head: "flex min-w-0 items-start gap-1 rail:col-span-2",
+    back: "-ml-2.5 shrink-0 pointer-coarse:-ml-3",
+    name: "min-w-0 flex-1 wrap-anywhere",
     picture:
       "h-52 w-full overflow-hidden rounded-surface bg-sea-1 wide:h-80 rail:col-span-2",
     photo: "block object-cover",
     words: "grid min-w-0 content-start gap-6",
     // Under what it is on a phone, and beside the whole of it on a computer.
     forecast:
-      "rail:col-start-2 rail:row-span-2 rail:row-start-2 rail:self-start",
+      "rail:col-start-2 rail:row-span-2 rail:row-start-3 rail:self-start",
     facts: "m-0 grid list-none gap-2.5 p-0 text-prose text-ink-2",
     fact: "flex items-start gap-2.5 *:first:mt-0.5 *:first:shrink-0 *:first:text-ink-muted",
     line: "min-w-0 wrap-anywhere",
@@ -176,7 +183,7 @@ export default function EventPage() {
   );
 
   return (
-    <SpotFrame bleed={gone}>
+    <SpotFrame back={CHART_HREF} bleed={gone}>
       {gone ? (
         <main>
           <Empty
@@ -188,11 +195,18 @@ export default function EventPage() {
         </main>
       ) : !event ? (
         <main className={s.main()}>
-          {alert || (
-            <div aria-busy="true" aria-label="Loading">
-              <Skeleton className="w-64 max-w-full" />
-            </div>
-          )}
+          <div className={s.head({ className: "items-center" })}>
+            <BackButton
+              className={s.back()}
+              href={FINDER_HREF}
+              to="the Spot finder"
+            />
+            {alert || (
+              <div aria-busy="true" aria-label="Loading">
+                <Skeleton className="w-64 max-w-full" />
+              </div>
+            )}
+          </div>
           {error !== null && (
             <div>
               <Button
@@ -208,6 +222,16 @@ export default function EventPage() {
         </main>
       ) : (
         <main className={s.main()} data-event-page={event.id}>
+          <div className={s.head()}>
+            <BackButton
+              className={s.back()}
+              href={spotHref(event.spotId)}
+              to={event.spotName}
+            />
+            <Heading level="page" className={s.name()}>
+              {event.title}
+            </Heading>
+          </div>
           {event.photoUrl ? (
             <img
               className={s.picture({ className: s.photo() })}
@@ -228,7 +252,6 @@ export default function EventPage() {
             </div>
           )}
           <div className={s.words()}>
-            <Heading level="page">{event.title}</Heading>
             <ul className={s.facts()}>
               <Fact glyph={<Clock {...GLYPH} />}>
                 {eventDay(event.day, today)}, {event.from} to {event.to}

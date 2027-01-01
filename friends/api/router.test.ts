@@ -27,6 +27,7 @@ function harness({ on = true, limited = false } = {}) {
   const events = memoryEventsRepo(users);
   const sessions = memorySessionsRepo(users, () => NOW);
   let made = 0;
+  let away = 0;
   const app = createApp({
     repo: memoryRepo(users),
     community: memoryCommunityRepo(users),
@@ -46,6 +47,7 @@ function harness({ on = true, limited = false } = {}) {
     } as never,
     friends: {
       repo: memoryFriendsRepo(users),
+      now: () => new Date(NOW.getTime() + away),
       limiter: limited
         ? createLimiter(() => NOW, FRIENDS_RATES)
         : { take: () => {} },
@@ -75,6 +77,7 @@ function harness({ on = true, limited = false } = {}) {
   return {
     send,
     get,
+    later: (minutes: number) => void (away += minutes * 60_000),
     status: async (...args: Parameters<typeof send>) =>
       (await send(...args)).status,
     mine: (user: string) => get<Friends>("/friends", user),
@@ -318,23 +321,46 @@ describe("what friends see of each other", () => {
     expect((await at())[0]).toEqual(["niamh", "2026-06-09", undefined]);
   });
 
-  it("marks a friend's comments and places on the leaderboards, for that reader alone", async () => {
+  it("marks whoever is online, to anybody signed in and for a few minutes", async () => {
     const h = harness();
     await h.ride("cian");
     await h.add("aoife", "cian");
     await h.send("POST", "/comments/spots/dollymount", "cian", { body: "On" });
-    const comments = async (user?: string) =>
-      (await h.get<CommentsPage>("/comments/spots/dollymount", user)).comments;
-    expect((await comments("aoife"))[0].author.friend).toBe(true);
-    const board = async (user: string) =>
-      (await h.get<Leaderboards>("/sessions/leaderboards?period=all", user))
-        .speed.standings;
-    expect((await board("aoife"))[0].friend).toBe(true);
-    for (const other of ["cian", "niamh"]) {
-      expect((await comments(other))[0].author.friend).toBeUndefined();
-      expect((await board(other))[0].friend).toBeUndefined();
-    }
-    expect((await comments())[0].author.friend).toBeUndefined();
+    /** Everywhere a reader may be told of it: all of them say the same. */
+    const online = async (user: string) => {
+      const said = [
+        (await h.get<CommentsPage>("/comments/spots/dollymount", user))
+          .comments[0].author.online,
+        (await h.get<SpotSessions>("/sessions/spots/dollymount", user))
+          .sessions[0].online,
+        (await h.get<Leaderboards>("/sessions/leaderboards?period=all", user))
+          .speed.standings[0].online,
+        (await h.get<RiderCard>("/friends/riders/cian", user)).online,
+      ];
+      expect(new Set(said).size).toBe(1);
+      return said[0] === true;
+    };
+    expect(await online("aoife")).toBe(false);
+    expect(await h.status("PUT", "/friends/online")).toBe(401);
+    expect(await h.status("PUT", "/friends/online", "cian")).toBe(204);
+    for (const reader of ["aoife", "niamh"])
+      expect(await online(reader)).toBe(true);
+    expect((await h.mine("aoife")).friends[0].online).toBe(true);
+    expect((await h.find("niamh", "cian"))[0].online).toBe(true);
+    const signedOut = await h.get<CommentsPage>("/comments/spots/dollymount");
+    expect(signedOut.comments[0].author.online).toBeUndefined();
+    const atSpot = await h.get<SpotSessions>("/sessions/spots/dollymount");
+    expect(atSpot.sessions[0].online).toBeUndefined();
+
+    await h.send("PUT", "/friends/settings", "cian", { showOnline: false });
+    expect(await online("aoife")).toBe(false);
+    expect(await h.mine("cian")).toMatchObject({
+      byEmail: true,
+      showOnline: false,
+    });
+    await h.send("PUT", "/friends/settings", "cian", { showOnline: true });
+    h.later(4);
+    expect(await online("aoife")).toBe(false);
   });
 
   it("puts friends first in the @ list, who may have done nothing here", async () => {

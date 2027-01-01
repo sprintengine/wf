@@ -66,8 +66,8 @@ export interface Comment {
     avatarUrl: string | null;
     /** Their picture (site/shared/face.ts). An older answer has none. */
     face?: number;
-    /** The reader has added them as a friend. */
-    friend?: true;
+    /** On the site now. Only told to somebody signed in. */
+    online?: true;
     /** On the site's team. */
     staff: boolean;
     /** Left out where points are switched off. */

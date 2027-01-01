@@ -74,6 +74,7 @@ const styles = tv({
     cupWords: "grid gap-0.5",
     cupName: "text-prose font-semibold text-ink",
     from: "grid gap-0.5 text-body text-ink-muted",
+    online: "m-0 text-prose font-semibold text-chart-magenta",
     points: "m-0 flex items-center gap-2 text-prose text-ink-2",
     // Another's activities: on a phone one row to swipe, so that what is
     // under them is not a long way down.
@@ -285,10 +286,11 @@ function Sessions({
           name={rider.name}
           face={rider.face}
           size="lg"
-          friend={card?.added}
+          online={card?.online}
         />
         <div className={s.who()}>
           <Heading level="page">{rider.name}</Heading>
+          {card?.online && <p className={s.online()}>Online now</p>}
           <p className={s.line()}>
             {!sessions.length && "No activities yet"}
             {sessions.length > 0 && (

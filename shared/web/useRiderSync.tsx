@@ -2,12 +2,13 @@
  * Keeps a signed-in rider's own star rating in step with their account
  * (./riderSync.ts), and their favourite spots (./favouritesSync.ts): once when
  * the page knows who is signed in, which is also the moment they sign in, and
- * again whenever this device changes them. Reads their name and picture for the top of the page too
- * (./face.ts). Draws nothing. Every section with a sign-in mounts it inside its
- * auth provider; the map and the spot pages mount it through AccountRider,
+ * again whenever this device changes them. Reads their name and picture for the
+ * top of the page too (./face.ts), and says that they are here
+ * (./useOnline.ts). Draws nothing. Every section with a sign-in mounts it inside
+ * its auth provider; the map and the spot pages mount it through AccountRider,
  * only on a device that has signed in before.
  */
-import { useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useSiteAuth } from "./auth";
 import type { User } from "../../site/shared/types";
 import { forgetFace, keepFace } from "./face";
@@ -16,6 +17,7 @@ import { syncFavourites } from "./favouritesSync";
 import { request } from "./http";
 import { notificationsApi } from "./notificationsApi";
 import { dropPush, keepPush } from "./push";
+import { useOnline } from "./useOnline";
 import {
   PREFS_EVENT,
   riderApi,
@@ -52,8 +54,10 @@ export function RiderSync() {
   const { loaded, signedIn, userId, getToken } = useSiteAuth();
   const token = useRef(getToken);
   token.current = getToken;
-  const api = useMemo(() => riderApi(() => token.current()), []);
-  const told = useMemo(() => notificationsApi(() => token.current()), []);
+  const ask = useCallback(() => token.current(), []);
+  const api = useMemo(() => riderApi(ask), [ask]);
+  const told = useMemo(() => notificationsApi(ask), [ask]);
+  useOnline(loaded && signedIn, ask);
 
   useEffect(() => {
     if (!loaded) return;

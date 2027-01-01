@@ -62,6 +62,7 @@ import {
 } from "../../../points/api/router.js";
 import {
   createFriendsRouter,
+  onlineNow,
   type FriendsDeps,
 } from "../../../friends/api/router.js";
 import {
@@ -187,7 +188,7 @@ export interface AppDeps {
   /** What riders earn for helping. Left out, /api/points is not mounted. */
   points?: Omit<PointsDeps, "people">;
   /** Who has added whom. It goes with the riders’ sessions. Left out, /api/friends is not mounted. */
-  friends?: Pick<FriendsDeps, "repo" | "limiter">;
+  friends?: Pick<FriendsDeps, "repo" | "limiter" | "now">;
   /**
    * Riders' favourite spots and what they are told of: there while comments or
    * events are. `push` sends it to phones and computers; `made` is handed what
@@ -874,6 +875,7 @@ export function createApp(deps: AppDeps) {
     }),
   );
   const friends = features.sessions ? deps.friends?.repo : undefined;
+  const online = friends && onlineNow(friends, deps.friends?.now);
   const friendIds =
     friends &&
     (async (id: string) =>
@@ -922,7 +924,7 @@ export function createApp(deps: AppDeps) {
           people,
           comments: comments && mentions && { ...comments, mentions },
           events: sections.events,
-          friendsOf: friendIds,
+          onlineNow: online,
           now: deps.events?.now ?? now,
           ...deps.notifications,
         })
@@ -935,7 +937,7 @@ export function createApp(deps: AppDeps) {
         people,
         subjects: comments.subjects,
         mentions,
-        friendsOf: friendIds,
+        onlineNow: online,
         tell: notifier,
         points: features.points ? deps.points?.repo : undefined,
         ...deps.comments,
@@ -967,6 +969,7 @@ export function createApp(deps: AppDeps) {
       createSessionsRouter({
         people,
         friendsOf: friendIds,
+        onlineNow: online,
         ...deps.sessions,
       }),
     );

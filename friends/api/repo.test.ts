@@ -82,15 +82,38 @@ function contract(name: string, fresh: () => Promise<Store>) {
       expect(await repo.settings(AOIFE, "one")).toEqual({
         code: "one",
         byEmail: true,
+        showOnline: true,
       });
-      await repo.setByEmail(AOIFE, false);
+      await repo.change(AOIFE, { byEmail: false });
       expect(await repo.settings(AOIFE, "two")).toEqual({
         code: "one",
         byEmail: false,
+        showOnline: true,
       });
       expect(await repo.byEmail(AOIFE)).toBe(false);
       expect(await repo.owner("one")).toBe(AOIFE);
       expect(await repo.owner("two")).toBeNull();
+    });
+
+    it("says who is online, until they are gone or hide it", async () => {
+      const at = (minute: number) => new Date(Date.UTC(2027, 0, 1, 9, minute));
+      const online = async (since: number) =>
+        [...(await repo.online(at(since)))].sort();
+      await expect(repo.seen("dev_ghost", at(1), at(0))).rejects.toThrow();
+      await repo.seen(CIAN, at(1), at(0));
+      await repo.seen(NIAMH, at(2), at(0));
+      expect(await online(1)).toEqual([CIAN, NIAMH]);
+      expect(await online(2)).toEqual([NIAMH]);
+      await repo.seen(CIAN, at(3), at(0));
+      await repo.settings(CIAN, "one");
+      await repo.change(CIAN, { showOnline: false });
+      expect(await online(2)).toEqual([NIAMH]);
+      await repo.seen(AOIFE, at(4), at(0));
+      await repo.forget(AOIFE);
+      expect(await online(2)).toEqual([NIAMH]);
+      // Niamh was last here before what is still kept.
+      await repo.seen(CIAN, at(9), at(6));
+      expect(await online(0)).toEqual([]);
     });
 
     it("forgets somebody on both sides", async () => {

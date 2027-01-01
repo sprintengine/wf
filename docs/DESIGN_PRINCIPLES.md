@@ -2854,3 +2854,12 @@ previously". The page is its name, its picture, then its details.
 - **The picture pressed opens whole,** for a flyer that the square cuts.
 - **A shared activity has the same arrow,** in place of its Back to the map.
 - **The bar has no way back in it.** It is the same bar as on every other page.
+
+**2027-01-01 — Each layer is chosen by a small map of itself.** The owner, of
+the four strips of colour in the chart's Layers: "why don't these layers
+actually show like a little sample of what it would look like", "a little small
+version of the map". So Wind, Waves and Weather are the chart over Ireland and
+the sea to its west, and Tide is close in on Malahide estuary, where its sand,
+shallows and channel show. They are pictures of the chart itself, light and
+dark, taken by `scripts/layer-pictures.mjs`: run it again when a field's colours
+change. This replaces the bands of colour of 2026-12-27.

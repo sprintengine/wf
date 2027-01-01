@@ -2785,6 +2785,20 @@ corner that the rose's ring leaves free, and it is on the phone map's card too.
 It is a mark and no button: a press there opens the spot's page, as anywhere on
 the card.
 
+**2027-01-01 — A phone is offered the site as an app, once.** The owner: "if
+somebody is visiting on mobile, we could probably have something that points them
+in a direction to install the website as an app".
+
+- **A line in a card, never a dialog that stands in the way:** under the map's
+  buttons, at the top of the list, and under the bar on a spot's page. Not on a
+  rider's first page, and not again once it is closed or followed.
+- **The menu keeps it.** Install app is a row there until the site is installed.
+- **Android's browser asks; an iPhone is shown how.** No site can open an
+  iPhone's Add to Home Screen, so its button says See how, and the sheet is what
+  to tap in that browser: numbered steps of a few words, the button's sign in the
+  line and its name in bold. No line under a step, and none at the foot.
+- **The installed site opens on the forecast,** never on the landing page.
+
 **2026-12-31 — An empty page has the wordmark's wave, and its pink dot.** The
 owner, of the dot over the wave: "this pink dot could be part of the brand [...]
 if there's no comments or if there's no activity [...] we could reuse this to
@@ -2828,20 +2842,6 @@ on a spot's Social tab, their names on an event, and first in a comment's @ list
   send. Somebody who has done nothing on the site is not said to be on it but to
   whoever has their email or their link.
 
-**2027-01-01 — A phone is offered the site as an app, once.** The owner: "if
-somebody is visiting on mobile, we could probably have something that points them
-in a direction to install the website as an app".
-
-- **A line in a card, never a dialog that stands in the way:** under the map's
-  buttons, at the top of the list, and under the bar on a spot's page. Not on a
-  rider's first page, and not again once it is closed or followed.
-- **The menu keeps it.** Install app is a row there until the site is installed.
-- **Android's browser asks; an iPhone is shown how.** No site can open an
-  iPhone's Add to Home Screen, so its button says See how, and the sheet is what
-  to tap in that browser: numbered steps of a few words, the button's sign in the
-  line and its name in bold. No line under a step, and none at the foot.
-- **The installed site opens on the forecast,** never on the landing page.
-
 **2027-01-01 — A leaderboard is always ten places.** The owner asked to be rid
 of the line that stood for an empty board, and whether only the first was shown.
 So a board says "Top 10" over its places, and draws those nobody has yet empty,
@@ -2875,6 +2875,15 @@ previously". The page is its name, its picture, then its details.
 - **A shared activity has the same arrow,** in place of its Back to the map.
 - **The bar has no way back in it.** It is the same bar as on every other page.
 
+**2027-01-01 — Each layer is chosen by a small map of itself.** The owner, of
+the four strips of colour in the chart's Layers: "why don't these layers
+actually show like a little sample of what it would look like", "a little small
+version of the map". So Wind, Waves and Weather are the chart over Ireland and
+the sea to its west, and Tide is close in on Malahide estuary, where its sand,
+shallows and channel show. They are pictures of the chart itself, light and
+dark, taken by `scripts/layer-pictures.mjs`: run it again when a field's colours
+change. This replaces the bands of colour of 2026-12-27.
+
 **2027-01-01 — Settings is a page, and nothing is saved by hand.** The owner:
 "maybe we need a different settings page. And in there you can configure like
 your preferences but also your notification settings". It is `/settings`, each
@@ -2904,15 +2913,6 @@ get a reply on a comment".
 - **An event's row does not say who added it.**
 - **Reply under a comment** puts that rider's name in the box.
 - **Favourites are on the account,** so they are the same on every device.
-
-**2027-01-01 — Each layer is chosen by a small map of itself.** The owner, of
-the four strips of colour in the chart's Layers: "why don't these layers
-actually show like a little sample of what it would look like", "a little small
-version of the map". So Wind, Waves and Weather are the chart over Ireland and
-the sea to its west, and Tide is close in on Malahide estuary, where its sand,
-shallows and channel show. They are pictures of the chart itself, light and
-dark, taken by `scripts/layer-pictures.mjs`: run it again when a field's colours
-change. This replaces the bands of colour of 2026-12-27.
 
 **2027-01-01 — One list down the left, for the account and for Help.** The
 owner, of About the map's rail: "it's actually quite nice and easy to follow",

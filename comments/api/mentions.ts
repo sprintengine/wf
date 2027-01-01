@@ -121,20 +121,35 @@ export function mentionsOf({
       : null;
   };
 
-  const rider = async (id: string): Promise<Named | null> => {
+  /** Whose page opens for this reader (friends/api/router.ts), by their ids. */
+  const pagesFor = async ({ userId }: Reader): Promise<Set<string | null>> => {
+    if (!sessions) return new Set();
+    const open = await Promise.all([
+      active(),
+      userId === null ? [] : friendsOf(userId),
+    ]);
+    return new Set([userId, ...open.flat().map((row) => row.userId)]);
+  };
+
+  const rider = async (
+    id: string,
+    pages: () => Promise<Set<string | null>>,
+  ): Promise<Named | null> => {
     const user = await people.users.getUser(id);
     if (!user) return null;
     const hasPage =
-      !(await people.users.isForgotten(id)) &&
-      ((await sessions?.repo.known(id)) ?? false);
+      !(await people.users.isForgotten(id)) && (await pages()).has(id);
     return {
       name: user.displayName,
       href: hasPage ? riderHref(user.handle) : null,
     };
   };
 
-  const find = async (kind: MentionKind, id: string, reader: Reader) => {
-    if (kind === "riders") return rider(id);
+  const find = async (
+    kind: Exclude<MentionKind, "riders">,
+    id: string,
+    reader: Reader,
+  ) => {
     if (kind === "activities") return activity(id, reader);
     const subject = await subjects[kind](id, reader);
     // The thing, and not the comments on it.
@@ -249,9 +264,15 @@ export function mentionsOf({
 
     resolver(reader) {
       const asked = new Map<string, Promise<Named | null>>();
+      let read: ReturnType<typeof pagesFor> | undefined;
+      const pages = () => (read ??= pagesFor(reader));
       return (kind, id) => {
         const key = `${kind}:${id}`;
-        if (!asked.has(key)) asked.set(key, find(kind, id, reader));
+        if (!asked.has(key))
+          asked.set(
+            key,
+            kind === "riders" ? rider(id, pages) : find(kind, id, reader),
+          );
         return asked.get(key)!;
       };
     },

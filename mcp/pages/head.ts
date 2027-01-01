@@ -22,7 +22,12 @@ import {
   spotIdFromPath,
   type InfoPageId,
 } from "../../force5/src/siteNav.js";
-import { HOME_BRAND, type Brand } from "../../site/shared/brand.js";
+import {
+  brandFor,
+  HOME_BRAND,
+  spotsAtHome,
+  type Brand,
+} from "../../site/shared/brand.js";
 import {
   MISSING_PAGE_TITLE,
   MISSING_SPOT_TITLE,
@@ -161,15 +166,18 @@ export function pageHead(
 ): PageHead | null {
   if (pathname === "/" || pathname === "") {
     return {
-      title: homeTitle(spots.size, brand),
-      description: homeDescription(spots.size, brand),
+      title: homeTitle(spotsAtHome(spots.values(), brand), brand),
+      description: homeDescription(spotsAtHome(spots.values(), brand), brand),
       url: `${SITE}/`,
     };
   }
   if (/^\/spot\/?$/.test(pathname)) {
     return {
-      title: spotIndexTitle(spots.size, brand),
-      description: indexDescription(spots.size, brand),
+      title: spotIndexTitle(spots.size, brandFor(spots.values(), brand)),
+      description: indexDescription(
+        spots.size,
+        brandFor(spots.values(), brand),
+      ),
       url: `${SITE}/spot`,
     };
   }

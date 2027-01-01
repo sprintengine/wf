@@ -145,6 +145,7 @@ export function createCommentsRouter({
       displayName: row.authorName,
       avatarUrl: row.authorAvatarUrl,
       face: faceOf({ id: row.authorId, displayName: row.authorName }),
+      href: (await resolve("riders", row.authorId))?.href ?? null,
       ...(online.has(row.authorId) && { online: true as const }),
       staff: row.authorStaff,
       ...(totals && { level: levelOf(totals.get(row.authorId) ?? 0) }),

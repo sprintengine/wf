@@ -88,6 +88,7 @@ import {
   type MapField,
 } from "../force5/src/mapField";
 import { SiteMenu } from "../force5/src/SiteMenu";
+import { InstallOffer } from "../shared/web/InstallOffer";
 import {
   CHART_HREF,
   FINDER_HREF,
@@ -2743,6 +2744,12 @@ export default function App() {
       </div>
     </div>
   );
+  /** Over the phone's map, under its buttons, until a spot's card is open. */
+  const installOffer = mapAlone && !failed && !revealing && !peekId && (
+    <div className="map-offer">
+      <InstallOffer kind="float" />
+    </div>
+  );
   const lightLink = (spot: Spot) => spotHref(spot.id, lightColumn?.validTime);
   /**
    * Where the chart is: opened out over the whole screen, standing beside
@@ -3068,6 +3075,7 @@ export default function App() {
                 </div>
               )}
               {mapTools}
+              {installOffer}
               {/* After the boxes: the keys reach the search, the Layers and
                 the menu before the lights. One map, made once and never
                 taken down: beside the list it shows the cards in view as

@@ -15,6 +15,7 @@ import { dirSource } from "./mcp/api/source";
 import { brandOf } from "./site/shared/brand";
 import { isPicturePath, pictureResponse, shareHead } from "./share/api/share";
 import type { HeadSpot } from "./mcp/pages/head";
+import { STANDALONE_QUERY } from "./shared/web/install";
 import { OLDER_KEYS, VISITED_KEY, WELCOME_PARAM } from "./landing/web/visitor";
 
 /**
@@ -161,7 +162,7 @@ function preloadTheMap(): Plugin {
         const firstVisit = process.env.VITE_LANDING_FIRST_VISIT !== "0";
         const isLanding =
           `location.pathname==="/"&&(/[?&]${WELCOME_PARAM}(=|&|$)/.test(location.search)||` +
-          `${firstVisit}&&/^\\??$/.test(location.search)&&!function(){` +
+          `${firstVisit}&&!matchMedia(${JSON.stringify(STANDALONE_QUERY)}).matches&&/^\\??$/.test(location.search)&&!function(){` +
           `try{return ${JSON.stringify([VISITED_KEY, ...OLDER_KEYS])}.some(function(k){return localStorage.getItem(k)!==null})}` +
           `catch(e){return true}}())`;
         // The phone's first screen (landing/web/live.ts, `opensOnMap`).

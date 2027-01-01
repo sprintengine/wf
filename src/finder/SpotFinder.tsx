@@ -70,6 +70,7 @@ import type { Units, WaveUnits } from "../../force5/src/units";
 import type { Spot } from "../../force5/src/weather";
 import { STARS_CHOICES, choiceName, choiceNote } from "../../force5/src/lead";
 import { ChoiceName } from "../../shared/web/ModelName";
+import { InstallOffer } from "../../shared/web/InstallOffer";
 import { asksChart } from "../../force5/src/siteNav";
 import { Heart, SlidersHorizontal } from "lucide-react";
 import { Button } from "../../ui/Button";
@@ -627,6 +628,7 @@ export default function SpotFinder(props: FinderProps) {
                 ? "Spots in view"
                 : "Spots near you"}
           </p>
+          <InstallOffer className="mb-3" />
           <div className={s.head()}>
             <DaySteps dates={dates} day={day} now={now} onDay={chooseDay} />
             <Button

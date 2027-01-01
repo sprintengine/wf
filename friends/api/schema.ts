@@ -27,7 +27,14 @@ create index friends_ignored_who on friends_ignored (ignored_id);
 create table friend_settings (
   user_id     text primary key references users(id),
   code        text not null unique,        -- what their link ends in
-  by_email    integer not null default 1   -- whether their email finds them
+  by_email    integer not null default 1,  -- whether their email finds them
+  show_online integer not null default 1   -- whether others see that they are online
+) strict;
+
+-- When each was last here. A row goes once it no longer says "online".
+create table online (
+  user_id     text primary key references users(id),
+  seen_at     text not null
 ) strict;
 `,
   },

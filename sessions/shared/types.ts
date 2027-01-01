@@ -107,6 +107,8 @@ export interface SpotSession extends SavedSession {
   mine: boolean;
   /** The reader has added them. */
   friend?: true;
+  /** On the site now. Only told to somebody signed in. */
+  online?: true;
 }
 
 export const FRIENDS_FIRST_DAYS = 14;
@@ -151,8 +153,8 @@ export interface Standing {
   face?: number;
   value: number;
   mine: boolean;
-  /** The reader has added them. */
-  friend?: true;
+  /** On the site now. Only told to somebody signed in. */
+  online?: true;
 }
 
 export interface Trophy {

@@ -12,17 +12,24 @@ export interface Person {
   name: string;
   /** Their picture (site/shared/face.ts). */
   face: number;
+  /** On the site now, unless they hide it. Only told to somebody signed in. */
+  online?: true;
 }
 
-export interface Friends {
+export interface FriendSettings {
+  /** Whether somebody who types their email is shown their nickname. */
+  byEmail: boolean;
+  /** Whether signed-in members are shown that they are online. */
+  showOnline: boolean;
+}
+
+export interface Friends extends FriendSettings {
   /** Those the reader has added, by name. */
   friends: Person[];
   /** Those who added the reader and are not added back, the latest first. */
   addedYou: Person[];
   /** What the reader's own link ends in. */
   code: string;
-  /** Whether somebody who types the reader's email is shown their nickname. */
-  byEmail: boolean;
 }
 
 /** Somebody a search found. */
@@ -63,6 +70,11 @@ export interface FoundBy {
   code?: string;
   email?: string;
 }
+
+/** How often an open page says that its rider is there. */
+export const ONLINE_PING_MS = 2 * 60 * 1000;
+/** How long that holds: a ping, and time for a slow one. */
+export const ONLINE_MS = 3 * 60 * 1000;
 
 export const FRIENDS_MAX = 500;
 /** How many a search answers with. */

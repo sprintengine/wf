@@ -10,6 +10,7 @@ import { friendHref, riderHref } from "../../../force5/src/siteNav";
 import {
   isEmail,
   type Found,
+  type FriendSettings,
   type Friends,
   type Invite,
   type Person,
@@ -47,10 +48,17 @@ const styles = tv({
   },
 });
 
+const SETTINGS = [
+  ["byEmail", "Riders with your email can find you"],
+  ["showOnline", "Riders can see when you’re online"],
+] as const satisfies readonly (readonly [keyof FriendSettings, string])[];
+
 /** How long the typing has to stop for before it is searched for. */
 const TYPED_MS = 250;
 
-const face = ({ name, face }: Person) => <Avatar name={name} face={face} />;
+const face = ({ name, face, online }: Person) => (
+  <Avatar name={name} face={face} online={online} />
+);
 
 export function FriendsPage({
   reader,
@@ -101,6 +109,17 @@ export function FriendsPage({
     );
   const mine = loaded.value;
   const { friends, addedYou } = mine;
+
+  const change = (to: Partial<FriendSettings>) =>
+    void run(async () => {
+      set({ ...mine, ...to });
+      try {
+        await api.change(to);
+      } catch (reason) {
+        set(mine);
+        throw reason;
+      }
+    });
 
   return (
     <main className={s.main()}>
@@ -197,23 +216,15 @@ export function FriendsPage({
                 detail="They open it and add you"
                 chevron
               />
-              <li>
-                <SwitchRow
-                  title="Riders with your email can find you"
-                  checked={mine.byEmail}
-                  onChange={(byEmail) =>
-                    void run(async () => {
-                      set({ ...mine, byEmail });
-                      try {
-                        await api.findByEmail(byEmail);
-                      } catch (reason) {
-                        set(mine);
-                        throw reason;
-                      }
-                    })
-                  }
-                />
-              </li>
+              {SETTINGS.map(([setting, title]) => (
+                <li key={setting}>
+                  <SwitchRow
+                    title={title}
+                    checked={mine[setting]}
+                    onChange={(on) => change({ [setting]: on })}
+                  />
+                </li>
+              ))}
             </Rows>
           </div>
         </div>
@@ -239,7 +250,14 @@ export function FriendsPage({
                     inList
                     href={riderHref(person.handle)}
                     lead={face(person)}
-                    title={person.name}
+                    title={
+                      <>
+                        {person.name}
+                        {person.online && (
+                          <span className="sr-only">, online now</span>
+                        )}
+                      </>
+                    }
                     chevron
                   />
                 ))}

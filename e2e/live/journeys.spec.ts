@@ -1,7 +1,7 @@
 import { movie } from "../../spot/web/video/testing";
 import { photo } from "../market/photos";
 import { bell, message, sendReply } from "../community/fixtures";
-import { expect, irishDay, test, type Page } from "./fixtures";
+import { DEV_USER_KEY, expect, irishDay, test, type Page } from "./fixtures";
 import { track } from "./rides";
 import { SITE } from "./world";
 
@@ -311,6 +311,9 @@ test("a member deletes their account from their own page", async ({
   await page.goto("/market/me");
   await page.getByRole("tab", { name: "Profile" }).click(SLOW);
   await page.getByRole("button", { name: "Delete account…" }).click();
+  // Clerk's sign-out ends the session before the next page opens; its stand-in
+  // has none to end, so the next page is opened without one.
+  await page.addInitScript((key) => localStorage.removeItem(key), DEV_USER_KEY);
   await page
     .getByRole("dialog")
     .getByRole("button", { name: "Delete account" })

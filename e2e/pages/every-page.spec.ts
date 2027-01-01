@@ -44,6 +44,8 @@ const PAGES = [
     "/ai",
     "/track",
     "/dashboard",
+    "/notifications",
+    "/settings#notifications",
     "/leaderboards",
     "/riders/nobody",
     "/friends?add=nobody",

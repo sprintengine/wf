@@ -26,8 +26,8 @@ export const topBarStyles = tv({
   slots: {
     base: [
       "relative z-header flex h-16 shrink-0 items-center gap-2.5 border-0 border-b border-line bg-ground px-safe-6 font-body text-ink",
-      "max-wide:h-14 max-wide:gap-2 max-wide:px-safe-4",
-      "max-slim:gap-1 max-slim:px-safe-3",
+      "max-wide:h-14 max-wide:gap-1 max-wide:px-safe-4",
+      "max-slim:px-safe-3",
     ],
     brand: ["shrink-0 rounded-control text-ink no-underline", RING],
     // A field gives way; the round button it folds into does not.

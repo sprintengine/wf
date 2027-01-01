@@ -22,6 +22,9 @@ import { sqliteFriendsRepo } from "../../friends/api/repo-sqlite";
 import type { LostFoundRepo } from "../../lostfound/api/repo";
 import { memoryLostFoundRepo } from "../../lostfound/api/repo-memory";
 import { sqliteLostFoundRepo } from "../../lostfound/api/repo-sqlite";
+import type { NotificationsRepo } from "../../notifications/api/repo";
+import { memoryNotificationsRepo } from "../../notifications/api/repo-memory";
+import { sqliteNotificationsRepo } from "../../notifications/api/repo-sqlite";
 import type { SessionsRepo } from "../../sessions/api/repo";
 import { memorySessionsRepo } from "../../sessions/api/repo-memory";
 import { sqliteSessionsRepo } from "../../sessions/api/repo-sqlite";
@@ -41,6 +44,7 @@ interface Backend extends Pick<AppDeps, "repo" | "community" | "comments"> {
   events: EventsRepo;
   sessions: SessionsRepo;
   friends: FriendsRepo;
+  notifications: NotificationsRepo;
 }
 
 /** The comments of one spot. */
@@ -75,6 +79,7 @@ function contract(name: string, make: () => Promise<Backend>) {
         events: { repo: backend.events },
         sessions: { repo: backend.sessions },
         friends: { repo: backend.friends },
+        notifications: { repo: backend.notifications },
         people: {
           users: backend.users,
           identity: devIdentity(),
@@ -263,6 +268,12 @@ function contract(name: string, make: () => Promise<Backend>) {
       await call("GET", "/me", "brian");
       await backend.friends.add("dev_brian", "dev_aoife");
       await backend.friends.add("dev_aoife", "dev_brian");
+      await backend.notifications.setFavourites("dev_aoife", ["keel"]);
+      const phone = {
+        endpoint: "https://fcm.googleapis.com/fcm/send/1",
+        keys: { p256dh: "p", auth: "a" },
+      };
+      await backend.notifications.addTarget("dev_aoife", phone);
       const { code: link } = await backend.friends.settings(
         "dev_aoife",
         newId(),
@@ -295,6 +306,8 @@ function contract(name: string, make: () => Promise<Backend>) {
       ).toEqual([]);
       expect(await backend.sessions.onMap(longAgo, 9)).toEqual([]);
       expect(await backend.sessions.watch(code)).toBeNull();
+      expect(await backend.notifications.favourites("dev_aoife")).toEqual([]);
+      expect(await backend.notifications.targets("dev_aoife")).toEqual([]);
       expect(await backend.friends.has("dev_brian", "dev_aoife")).toBe(false);
       expect(await backend.friends.has("dev_aoife", "dev_brian")).toBe(false);
       expect((await call("GET", `/friends/links/${link}`)).status).toBe(404);
@@ -432,6 +445,7 @@ contract("memory repos", async () => {
     events: memoryEventsRepo(users),
     sessions: memorySessionsRepo(users),
     friends: memoryFriendsRepo(users),
+    notifications: memoryNotificationsRepo(users),
   };
 });
 
@@ -452,5 +466,6 @@ contract("SQLite", async () => {
     events: sqliteEventsRepo(sql),
     sessions: sqliteSessionsRepo(sql),
     friends: sqliteFriendsRepo(sql),
+    notifications: sqliteNotificationsRepo(sql),
   };
 });

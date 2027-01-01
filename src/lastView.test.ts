@@ -14,19 +14,25 @@ describe("the opening address", () => {
     expect(openingPath("/", "")).toBeNull();
     expect(openingPath("/", "?map")).toBeNull();
     expect(openingPath("/", "?spot=keel")).toBeNull();
-    expect(openingPath("/", "?settings")).toBeNull();
     expect(openingPath("/spot/keel", "")).toBeNull();
   });
 
   it("sends the spot finder's old address on to the root, with its query", () => {
     expect(openingPath("/spots", "")).toBe("/");
     expect(openingPath("/spots/", "?")).toBe("/");
-    expect(openingPath("/spots", "?settings")).toBe("/?settings");
+    expect(openingPath("/spots", "?near")).toBe("/?near");
+  });
+
+  it("opens Settings at its own address for the words that asked the map for it", () => {
+    for (const search of ["?settings", "?spot=keel&settings", "?customise"])
+      expect(openingPath("/", search)).toBe("/settings");
+    expect(openingPath("/spots", "?options")).toBe("/settings");
+    expect(openingPath("/", "?spot=settings")).toBeNull();
   });
 
   it("reads the full chart's old word as the new one", () => {
     expect(openingPath("/", "?chart")).toBe("/?map");
-    expect(openingPath("/", "?chart&settings")).toBe("/?map&settings=");
+    expect(openingPath("/", "?chart&about")).toBe("/?map&about=");
     expect(openingPath("/", "?spot=keel&chart")).toBe("/?spot=keel");
   });
 });

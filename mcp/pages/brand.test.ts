@@ -57,6 +57,33 @@ describe("the brand of an address", () => {
   });
 });
 
+describe("the spots a page counts, with Britain's among them", () => {
+  const both = new Map(SPOTS).set("gb-bantham", {
+    id: "gb-bantham",
+    name: "Bantham",
+    county: "Devon",
+    lat: 50.28,
+    lon: -3.88,
+  });
+  const html = (path: string, id: "ie" | "uk") =>
+    renderPath(INDEX, path, both, null, { brand: BRANDS[id], ukOpen: true })!
+      .html;
+
+  it("are Ireland's in wingfoil.ie's title, and all of them in the list", () => {
+    expect(html("/", "ie")).toContain(
+      "<title>Wing foil forecast Ireland: 1 spots rated hourly | wingfoil.ie</title>",
+    );
+    expect(html("/spot", "ie")).toContain(
+      "<title>Wing foil spots in Ireland and the UK: 2 places by county | wingfoil.ie</title>",
+    );
+  });
+
+  it("are all of them on wingfoiler.co.uk", () => {
+    expect(html("/", "uk")).toContain("UK and Ireland: 2 spots rated hourly");
+    expect(html("/spot", "uk")).toContain("in the UK and Ireland: 2 places");
+  });
+});
+
 describe("a page under each name", () => {
   it("leaves wingfoil.ie's as it was until the UK's is open", () => {
     const now = renderPath(INDEX, "/", SPOTS)!;

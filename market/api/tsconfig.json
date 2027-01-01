@@ -41,7 +41,9 @@
     "../../events/api",
     "../../events/shared",
     "../../friends/api",
-    "../../friends/shared"
+    "../../friends/shared",
+    "../../notifications/api",
+    "../../notifications/shared"
   ],
   "exclude": [
     "src/**/*.test.ts",
@@ -58,6 +60,7 @@
     "../../events/**/*.test.ts",
     "../../sessions/**/*.test.ts",
     "../../friends/**/*.test.ts",
+    "../../notifications/**/*.test.ts",
     "../../alerts/api/testing.ts",
     "../../mcp/api/testing.ts"
   ]

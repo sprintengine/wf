@@ -12,6 +12,7 @@ import {
   useEffect,
   useMemo,
   useRef,
+  type RefObject,
   useState,
   type FormEvent,
 } from "react";
@@ -32,6 +33,7 @@ import {
   Dialog,
   Heading,
   LevelMark,
+  Link,
   Pressable,
   Skeleton,
   Tag,
@@ -54,6 +56,7 @@ const styles = tv({
     gate: "flex flex-wrap items-center gap-3",
     list: "m-0 grid list-none gap-6 p-0",
     comment: "flex items-start gap-3",
+    face: "shrink-0 rounded-full",
     column: "grid min-w-0 flex-1 gap-1",
     head: "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1",
     name: "min-w-0 text-prose font-semibold wrap-anywhere text-ink",
@@ -260,6 +263,7 @@ export default function Comments({
   );
 
   const elsewhere = page?.reported ?? [];
+  const box = useRef<MentionBoxHandle>(null);
 
   return (
     <section
@@ -285,6 +289,7 @@ export default function Comments({
       {note && <p className={s.quiet()}>{note}</p>}
       {signedIn ? (
         <Composer
+          box={box}
           auth={auth!}
           authors={authors}
           fetchList={fetchList}
@@ -310,6 +315,13 @@ export default function Comments({
               onAsk={(what) => setAsking({ what, comment })}
               onKeep={() => keep(comment)}
               onUpvote={() => upvote(comment)}
+              onReply={() =>
+                box.current?.reply({
+                  kind: "authors",
+                  id: comment.id,
+                  name: comment.author.displayName,
+                })
+              }
             />
           ))}
         </ul>
@@ -400,12 +412,14 @@ const keepAskedForName = () => {
  * it beside, and so is publishing an activity that only its rider can see.
  */
 function Composer({
+  box,
   auth,
   authors,
   fetchList,
   onPost,
   onRenamed,
 }: {
+  box: RefObject<MentionBoxHandle | null>;
   auth: SiteAuth;
   authors: readonly Mentionable[];
   fetchList: () => Promise<MentionList>;
@@ -413,7 +427,6 @@ function Composer({
   onRenamed: () => void;
 }) {
   const s = styles();
-  const box = useRef<MentionBoxHandle>(null);
   const [draft, setDraft] = useState<Draft>(EMPTY);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -586,6 +599,7 @@ function OneComment({
   onAsk,
   onKeep,
   onUpvote,
+  onReply,
 }: {
   comment: Comment;
   now: number;
@@ -593,26 +607,51 @@ function OneComment({
   onAsk: (what: Asking["what"]) => void;
   onKeep: () => void;
   onUpvote: () => void;
+  onReply: () => void;
 }) {
   const s = styles();
   const { author, mine, reports, upvotes, upvoted } = comment;
   // Only the site's team is told how many reports there are.
   const team = reports !== undefined;
+  const picture = (
+    <Avatar
+      name={author.displayName}
+      face={author.face}
+      src={author.avatarUrl}
+      size="sm"
+      online={author.online}
+    />
+  );
+  const name = (
+    <>
+      {author.displayName}
+      {author.online && <span className="sr-only">, online now</span>}
+    </>
+  );
   return (
     <li className={s.comment()} data-comment={comment.id}>
-      <Avatar
-        name={author.displayName}
-        face={author.face}
-        src={author.avatarUrl}
-        size="sm"
-        online={author.online}
-      />
+      {author.href ? (
+        // The name beside it is the same link, and the one that is read out.
+        <a
+          className={s.face()}
+          href={author.href}
+          tabIndex={-1}
+          aria-hidden="true"
+        >
+          {picture}
+        </a>
+      ) : (
+        picture
+      )}
       <div className={s.column()}>
         <div className={s.head()}>
-          <span className={s.name()}>
-            {author.displayName}
-            {author.online && <span className="sr-only">, online now</span>}
-          </span>
+          {author.href ? (
+            <Link plain className={s.name()} href={author.href}>
+              {name}
+            </Link>
+          ) : (
+            <span className={s.name()}>{name}</span>
+          )}
           {author.level && <LevelMark level={author.level} size={18} />}
           {author.staff && <Tag>Team</Tag>}
           <time className={s.time()} dateTime={comment.createdAt}>
@@ -622,6 +661,19 @@ function OneComment({
         <p className={s.body()}>
           <CommentWords body={comment.body} mentions={comment.mentions} />
         </p>
+        {signedIn && !mine && (
+          <div>
+            <Button
+              variant="quiet"
+              size="sm"
+              className="-ml-3"
+              aria-label={`Reply to ${author.displayName}`}
+              onClick={onReply}
+            >
+              Reply
+            </Button>
+          </div>
+        )}
         {reports ? (
           <div className={s.team()}>
             <span>

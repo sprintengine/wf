@@ -1,37 +1,33 @@
-/* "Settings" (src/Settings.tsx): in its own chunk with the dialog, drawn from
-   the theme's tokens as the rest of the map's sheets are. The kit's dialog is
-   the box: its head holds the title, Save and the close. Under it the list of
-   settings stands beside the chosen one, each scrolling alone. On a phone the
-   dialog is the whole screen, and shows one or the other. */
-.st[open] {
-  width: calc(100% - 32px);
-  max-width: 940px;
-  height: min(720px, 100dvh - 32px);
-  max-height: none;
-}
-.st > div:nth-of-type(1) {
-  padding: 14px 16px 14px 28px;
-  border-bottom: 1px solid var(--color-line);
-}
-.st > div:nth-of-type(2) {
+/* Settings (src/SettingsPage.tsx), drawn from the theme's tokens as the rest of
+   the map's own pages are. The list of settings stands beside the chosen one,
+   and keeps in sight as a long one scrolls. On a phone the page shows one or
+   the other. */
+.st {
   display: grid;
-  flex: 1 1 auto;
-  grid-template-columns: 230px minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr);
-  align-content: stretch;
-  gap: 0;
-  min-height: 0;
-  overflow: hidden;
-  padding: 0;
+  grid-template-columns: 250px minmax(0, 620px);
+  align-content: start;
+  gap: 24px 56px;
+  width: 100%;
+  max-width: 926px;
+  margin-inline: auto;
+  padding: 32px 0 56px;
+}
+.st-title {
+  grid-column: 1 / -1;
+  margin: 0;
+  font: 700 var(--text-big) / 1.1 var(--font-body);
+  letter-spacing: -0.03em;
+  color: var(--color-ink);
 }
 
 /* ---- the list: each setting, and what it stands at ---- */
 .st-rail {
+  position: sticky;
+  top: 24px;
   display: flex;
   flex-direction: column;
-  overflow-y: auto;
-  padding: 20px 16px;
-  border-right: 1px solid var(--color-line);
+  align-self: start;
+  gap: 20px;
 }
 .st-rail ul {
   display: grid;
@@ -48,6 +44,12 @@
   width: 100%;
   padding: 10px 14px;
   border-radius: var(--radius-control);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+.st .st-go:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
 }
 .st-go > span {
   display: grid;
@@ -82,7 +84,6 @@
 }
 .st .st-reset {
   align-self: flex-start;
-  margin-top: auto;
   color: var(--color-ink-2);
 }
 
@@ -90,16 +91,11 @@
 .st-pane {
   display: flex;
   flex-direction: column;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 28px 32px 0;
+  min-width: 0;
 }
-/* Room past the last thing in it, which a scrolling box leaves out of its
-   own padding. */
-.st-pane::after {
-  content: "";
-  flex: none;
-  height: 28px;
+.st .st-back {
+  align-self: flex-start;
+  margin: 0 0 12px -12px;
 }
 .st-pane > * {
   flex: none;
@@ -117,7 +113,7 @@
   font: var(--text-prose) / 1.45 var(--font-body);
   color: var(--color-ink-2);
 }
-.st-pane h4 {
+.st-pane h3 {
   margin: 0;
   font: 600 var(--text-prose) / 1.3 var(--font-body);
   color: var(--color-ink);
@@ -127,7 +123,7 @@
 .st-card {
   display: grid;
   gap: 14px;
-  margin-top: auto;
+  margin-top: 8px;
   padding: 16px 18px 18px;
   border-radius: var(--radius-surface);
   background: var(--color-sunken);
@@ -176,20 +172,8 @@
    and what it does are seen together. */
 .st-week {
   position: sticky;
-  bottom: 28px;
+  bottom: 16px;
   z-index: 2;
-}
-.st-week::after {
-  content: "";
-  position: absolute;
-  inset: 0 0 -28px;
-  z-index: -1;
-  border-radius: var(--radius-surface) var(--radius-surface) 0 0;
-  background: linear-gradient(
-    var(--color-sunken) calc(100% - 42px),
-    var(--color-ground) calc(100% - 42px)
-  );
-  clip-path: inset(calc(100% - 28px) 0 0);
 }
 .st-disc {
   display: grid;
@@ -344,7 +328,7 @@
   height: auto;
   border-radius: var(--radius-surface);
   /* A finger scrolls the page over it; one on a dot drags the dot
-     (src/Settings.tsx `useHandleTouch`). */
+     (src/SettingsPage.tsx `useHandleTouch`). */
   touch-action: pan-y;
   user-select: none;
 }
@@ -674,30 +658,20 @@
   margin-top: 28px;
 }
 
-/* ---- a phone: the dialog is the screen, the list and then a setting ---- */
+/* ---- a phone: the list, and then a setting ---- */
 @media (max-width: 719px) {
-  .st[open] {
-    width: 100%;
-    max-width: none;
-    height: 100dvh;
-    margin: 0;
-    border-radius: 0;
-  }
-  .st > div:nth-of-type(1) {
-    padding: 10px 8px 10px 16px;
-  }
-  .st > div:nth-of-type(1):has([aria-label="All settings"]) {
-    gap: 4px;
-    padding-left: 6px;
-  }
-  .st > div:nth-of-type(2) {
+  .st {
     grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 20px 0 40px;
   }
-  /* Room past the last row, so it scrolls clear of a browser's bars where
-     they stand over the foot of the screen. */
+  .st-title {
+    font-size: var(--text-big-sm);
+  }
   .st-rail {
-    padding: 8px 16px 40px;
-    border-right: 0;
+    position: static;
+    align-self: auto;
+    gap: 28px;
   }
   .st-rail ul {
     gap: 0;
@@ -706,29 +680,16 @@
     border-top: 1px solid var(--color-line);
   }
   .st .st-go {
-    min-height: 68px;
+    min-height: 64px;
     padding: 10px 2px;
     border-radius: 0;
   }
   .st-go svg {
     display: block;
   }
-  .st .st-reset {
-    margin-top: 16px;
-  }
-  .st-pane {
-    padding: 24px 16px 0;
-  }
-  .st-pane::after {
-    height: 20px;
-  }
   .st-week {
-    bottom: 20px;
+    bottom: 12px;
     padding: 14px;
-  }
-  .st-week::after {
-    bottom: -20px;
-    clip-path: inset(calc(100% - 20px) 0 0);
   }
   .st-week .st-card-head > span {
     display: none;

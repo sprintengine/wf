@@ -5,6 +5,7 @@ import {
   siteRow,
   SPOTS_KEY,
   test as frozen,
+  settingsPage,
 } from "../fixtures";
 import { SAMPLE_CLOCK } from "../columns";
 import { OPENFREEMAP } from "../../force5/src/chartStyle";
@@ -213,7 +214,7 @@ test.describe("on a desktop", () => {
     await expect(page.getByRole("dialog", { name: "Site menu" })).toBeVisible();
     await expect(siteRow(page, "Chart")).toBeVisible();
     await siteRow(page, "Settings").click();
-    await expect(page.getByRole("dialog", { name: "Settings" })).toBeVisible({
+    await expect(settingsPage(page)).toBeVisible({
       timeout: 30000,
     });
   });

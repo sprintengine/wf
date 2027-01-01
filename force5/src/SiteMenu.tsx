@@ -22,7 +22,7 @@
  * bar's height, the site's navigation in groups that space alone keeps apart, with one line
  * icon a row and no rules between them, the page you are on on a soft pill,
  * and at the foot small links to the privacy policy, the terms and support. Light, Dark or Auto is
- * the first part of Settings (src/Settings.tsx). A finger can push it back
+ * the first part of Settings (src/SettingsPage.tsx). A finger can push it back
  * off to the right.
  *
  * Beside its button, on every page but the chart, is the face of whoever is signed in
@@ -43,20 +43,24 @@ import {
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
+import { Bell } from "../../ui/Bell";
 import { AccountFace, AccountLink, useSignIn } from "../../ui/AccountFace";
 import { useFadeOut } from "../../ui/Backdrop";
 import { Button } from "../../ui/Button";
 import { backdropPress, onBackdrop } from "../../ui/Dialog";
+import { Pressable } from "../../ui/Pressable";
 import { RING, tv } from "../../ui/tv";
 import { Wordmark } from "../../ui/Wordmark";
 import { ChartGlyph } from "../../shared/web/ChartGlyph";
 import { FEATURES, type SiteFeatures } from "../../shared/web/features";
+import { useInstall } from "../../shared/web/InstallOffer";
 import {
   about,
   account,
   beacon,
   community,
   friends,
+  installApp,
   lostFound,
   track,
   trophy,
@@ -148,7 +152,7 @@ export const siteMenuStyles = tv({
      * under the pointer. No rule between rows.
      */
     row: [
-      "flex h-touch w-full items-center gap-3 rounded-control px-3",
+      "flex h-touch w-full items-center justify-start gap-3 rounded-control px-3",
       "font-body text-prose font-medium text-ink no-underline",
       "transition-colors duration-fast not-disabled:hover:bg-sunken",
       RING,
@@ -233,12 +237,13 @@ export function SiteNav({
   features = FEATURES,
   first,
   onFollow,
+  onInstall,
 }: {
   current: SitePageId | null;
   /**
    * The map's own way to a row, in place of the page load, where the page
-   * has one: the chart and the spot finder are one bundle, and Settings,
-   * About and the tour are dialogs of theirs. A press for a new tab is still
+   * has one: the chart and the spot finder are one bundle, and
+   * About and the tour are theirs. A press for a new tab is still
    * the browser's.
    */
   go?: Partial<Record<SiteNavId, () => void>>;
@@ -248,6 +253,8 @@ export function SiteNav({
   first?: (el: HTMLAnchorElement | null) => void;
   /** Following a row: the drawer shuts. */
   onFollow?: () => void;
+  /** Installing the site, on a phone where it is not installed yet. */
+  onInstall?: () => void;
 }) {
   const styles = siteMenuStyles();
   const row = ({ id, href, label, soon }: SiteNavRow, index: number) => {
@@ -312,6 +319,16 @@ export function SiteNav({
       {siteNavGroups(features).map((group) => (
         <ul key={group.name} className={styles.list()} aria-label={group.name}>
           {group.rows.map((entry) => row(entry, index++))}
+          {group.name === "Help" && onInstall && (
+            <li>
+              <Pressable className={styles.row()} onClick={onInstall}>
+                <span className={styles.glyph()}>
+                  <ChartGlyph glyph={installApp} />
+                </span>
+                Install app
+              </Pressable>
+            </li>
+          )}
         </ul>
       ))}
     </nav>
@@ -470,9 +487,17 @@ export function SiteMenu({
 
   const styles = siteMenuStyles();
   const account = useSignIn();
+  const { way, install, dialog: installDialog } = useInstall();
 
   return (
     <div className={styles.root()}>
+      {/* The community has a bell of its own, and the marketplace a button of
+          its own that a phone's bar has no room for the bell beside. */}
+      {accountBeside && current !== "community" && (
+        <Bell
+          className={current === "market" ? "max-wide:hidden" : undefined}
+        />
+      )}
       <AccountFace {...account} beside={accountBeside} />
       <Button
         ref={trigger}
@@ -576,6 +601,15 @@ export function SiteMenu({
                 firstRow.current = el;
               }}
               onFollow={close}
+              // Its sheet opens on the page, which a modal drawer covers.
+              onInstall={
+                way
+                  ? () => {
+                      close();
+                      install();
+                    }
+                  : undefined
+              }
             />
             <div className={styles.foot()}>
               <ul className={styles.links()} aria-label="About this site">
@@ -598,6 +632,7 @@ export function SiteMenu({
           </div>
         </dialog>
       )}
+      {installDialog}
     </div>
   );
 }

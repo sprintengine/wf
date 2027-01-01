@@ -5,10 +5,12 @@ import {
   openSetting,
   pullSheet,
   type Page,
-  saveSettings,
+  closeSettings,
   test,
+  settingsPage,
 } from "./fixtures";
 import { SAMPLE_CLOCK } from "./columns";
+import { withTides } from "./tides";
 import { withWaves } from "./waveFixtures";
 
 /**
@@ -22,45 +24,6 @@ import { withWaves } from "./waveFixtures";
  */
 
 const HOUR = 3600000;
-const clock = SAMPLE_CLOCK.getTime();
-/** Semi-diurnal turns either side of the clock, for five days. */
-const events = Array.from({ length: 20 }, (_, i) => ({
-  time: new Date(clock - 14 * HOUR + i * 6.21 * HOUR).toISOString(),
-  kind: i % 2 ? "low" : "high",
-  height: i % 2 ? 0.8 : 4.1,
-}));
-const tideManifest = {
-  schemaVersion: 1,
-  kind: "tide",
-  stations: {
-    Fenit: {
-      name: "Fenit",
-      lat: 52.27,
-      lon: -9.87,
-      url: "marine/tides-Fenit-spot.json",
-    },
-  },
-  spots: { brandon: { station: "Fenit", distanceKm: 10.9 } },
-  attribution: "Tidal predictions © Marine Institute, CC BY 4.0",
-};
-const tideCurve = {
-  stepMinutes: 30,
-  from: events[0].time,
-  to: events.at(-1)!.time,
-  datum: "LAT",
-  curve: [2.2, 2.3],
-  events,
-};
-
-async function withTides(page: Page) {
-  await page.route("**/marine/tides.json", (route) =>
-    route.fulfill({ json: tideManifest }),
-  );
-  await page.route("**/marine/tides-Fenit-spot.json", (route) =>
-    route.fulfill({ json: tideCurve }),
-  );
-}
-
 /** Every rated cell's solid stars, in order: the page's rating, as a string. */
 const ratings = (page: Page) =>
   page
@@ -468,12 +431,13 @@ test.describe("on the graph", () => {
       if (phone) await expect(playhead).toContainText("Now");
 
       await openSetting(page, "Forecast");
-      const hours = page
-        .getByRole("dialog", { name: "Settings" })
-        .getByRole("combobox", { name: "Hours", exact: true });
+      const hours = settingsPage(page).getByRole("combobox", {
+        name: "Hours",
+        exact: true,
+      });
       await expect(hours).toHaveValue("show");
       await hours.selectOption({ label: "Daylight only" });
-      await saveSettings(page);
+      await closeSettings(page);
 
       await page.goto("/spot/brandon");
       await expect(heading(page)).toBeVisible({ timeout: 30000 });
@@ -830,7 +794,7 @@ test.describe("on the graph", () => {
     await expect(page.locator("[data-force5-days]")).toContainText("HARMONIE");
     await expect(
       page.locator("main [data-settings-link]").first(),
-    ).toHaveAttribute("href", "/?settings");
+    ).toHaveAttribute("href", "/settings");
     expect(errors).toEqual([]);
   });
 

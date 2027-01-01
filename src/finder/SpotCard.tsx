@@ -20,7 +20,7 @@
  * The same card stands over a phone's map for the spot tapped there
  * (src/SpotPeek.tsx).
  */
-import { useId, type KeyboardEvent } from "react";
+import type { KeyboardEvent } from "react";
 import { Heart } from "lucide-react";
 import { speedShort, unitLabel } from "../../force5/src/units";
 import {
@@ -29,7 +29,6 @@ import {
   type Paired,
   type WindReading,
 } from "../../force5/src/windObs";
-import { windCss } from "../../force5/src/windCss";
 import { faceFigure, seaFace } from "../../force5/src/waveFace";
 import { ChartGlyph } from "../../shared/web/ChartGlyph";
 import { skyGlyph, webcamWater } from "../../shared/web/glyphSet";
@@ -45,14 +44,18 @@ import { Skeleton } from "../../ui/Skeleton";
 import { StarGlyphs } from "../../ui/StarGlyphs";
 import { tv } from "../../ui/tv";
 import { SpotPicture } from "../../shared/web/SpotPicture";
+import {
+  WindColumn,
+  WindCurves,
+  namedBlocks,
+  windScale,
+} from "../../shared/web/WindGraph";
 import { hasWebcam } from "../../shared/web/webcamSpots";
 import type { PlaceHour } from "../ratings";
-import { areaPath } from "../chart";
 import { clock, type StripColumn } from "../strip";
 import {
   dayBlocks,
   goodHours,
-  namedBlocks,
   starsAt,
   type Best,
   type DayRow,
@@ -90,27 +93,8 @@ export const cardStyles = tv({
     // The day's graph, and over it a column an hour with its figures, its
     // stars and its name.
     wind: "relative col-span-2 grid auto-cols-fr grid-flow-col",
-    curves:
-      "pointer-events-none absolute inset-x-0 top-0 h-24 w-full overflow-hidden rounded-b-mark",
-    gusts: "opacity-25",
     block:
       "group/block relative flex min-w-0 cursor-pointer flex-col items-stretch gap-1 text-center font-body",
-    // As tall as the graph (`GRAPH`). A figure may be wider than its column on
-    // a long day, where the ones beside it are left out.
-    plot: "relative block h-24",
-    // The hour shown: a line down the graph, broken by its two figures.
-    line: "absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-ink",
-    figure:
-      "absolute left-1/2 -translate-x-1/2 rounded-mark leading-none whitespace-nowrap tabular-nums",
-    speed: "px-0.5 py-px text-prose leading-none font-semibold text-wind-ink",
-    speedDeep: "text-wind-ink-deep",
-    gust: "px-0.5 py-px text-label leading-none text-ink-2",
-    gustOn: "bg-sunken font-semibold text-ink",
-    none: "bottom-1 text-label text-ink-muted",
-    stars:
-      "mx-px h-1 group-first/block:rounded-l-full group-last/block:rounded-r-full",
-    hour: "flex h-4 items-center justify-center text-label whitespace-nowrap text-ink-muted tabular-nums",
-    hourOn: "font-semibold text-ink",
     // The waves, the tide and the weather, each its glyph and a figure.
     readings:
       "col-span-2 m-0 flex min-h-5 flex-wrap items-center gap-x-4 gap-y-1 font-body text-body text-ink-2 tabular-nums",
@@ -334,35 +318,11 @@ export function SpotCard(props: SpotCardProps) {
   );
 }
 
-/** From this wind on, the ramp is deep enough for light figures. */
-const DEEP_KN = 43;
-
-/** An hour's stars as the strip under its wind, by how many. */
-const STARS_BG = [
-  "bg-line",
-  "bg-stars-1",
-  "bg-stars-2",
-  "bg-stars-3",
-  "bg-stars-4",
-  "bg-stars-5",
-] as const;
-
-/**
- * The graph's shape, in pixels: how tall it is (`h-24`), the room over the
- * strongest gust for its figure, and the foot under no wind at all, which
- * keeps the lightest wind's figure inside its colour.
- */
-const GRAPH = { height: 96, head: 16, foot: 22 };
-/** The least wind the graph's top stands for, so a light day looks light. */
-const LEAST_TOP_KN = 24;
-/** The drawing's own width for an hour: it is stretched to the card. */
-const COLUMN = 40;
-
 /**
  * The day's light as a graph, a column for every hour of it: the wind as an
  * area in its own colours, the gusts as a fainter one behind it, a figure for
  * each, the hour's stars as a strip in theirs, and the hour. A long day has
- * its figures at every second hour (finder.ts `namedBlocks`). The hour shown
+ * its figures at every second hour (`namedBlocks`). The hour shown
  * has a line down it; there is none for an hour off either end (today after
  * dark, or before first light). A press on a column picks its hour on every
  * card; the arrow keys go from one to the next.
@@ -381,7 +341,6 @@ function WindGraph({
   onPick: (time: number) => void;
 }) {
   const s = cardStyles();
-  const fill = useId();
   const blocks = dayBlocks(day.hours);
   if (!blocks.length) return null;
   const on = blocks.findIndex((b) => b.from <= shown && shown < b.to);
@@ -397,18 +356,7 @@ function WindGraph({
       stars: Math.min(5, starsAt(at) ?? 0),
     };
   });
-  const top = Math.max(
-    LEAST_TOP_KN,
-    ...hours.map((h) => Math.max(h.kn ?? 0, h.gust ?? 0)),
-  );
-  const { height, head, foot } = GRAPH;
-  const y = (kn: number) => height - foot - (kn / top) * (height - head - foot);
-  // Each hour's reading at the middle of its column, the first and the last
-  // carried on to the graph's edges.
-  const width = hours.length * COLUMN;
-  const xs = [0, ...hours.map((_, i) => (i + 0.5) * COLUMN), width];
-  const area = (values: (number | null)[]) =>
-    areaPath(xs, [values[0], ...values, values[values.length - 1]], y, height);
+  const y = windScale(hours);
   const say = (kn: number) =>
     `${speedShort(kn, units)}${units === "bft" ? "" : ` ${unitLabel(units)}`}`;
   const step = (event: KeyboardEvent<HTMLElement>, i: number) => {
@@ -432,37 +380,9 @@ function WindGraph({
       data-bar="wind"
       data-day-bars={day.date}
     >
-      <svg
-        className={s.curves()}
-        viewBox={`0 0 ${width} ${height}`}
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        <linearGradient
-          id={fill}
-          gradientUnits="userSpaceOnUse"
-          x1={0}
-          x2={width}
-        >
-          {hours.map(
-            (h, i) =>
-              h.kn !== null && (
-                <stop
-                  key={h.time}
-                  offset={(i + 0.5) / hours.length}
-                  stopColor={windCss(h.kn)}
-                />
-              ),
-          )}
-        </linearGradient>
-        <path
-          className={s.gusts()}
-          d={area(hours.map((h) => h.gust))}
-          fill={`url(#${fill})`}
-        />
-        <path d={area(hours.map((h) => h.kn))} fill={`url(#${fill})`} />
-      </svg>
-      {hours.map(({ time, kn, gust, from, stars }, i) => {
+      <WindCurves hours={hours} />
+      {hours.map((hour, i) => {
+        const { time, kn, gust, from, stars } = hour;
         const at = clock(time);
         const isOn = i === on;
         return (
@@ -488,49 +408,14 @@ function WindGraph({
             onKeyDown={(event) => step(event, i)}
             data-block={time}
           >
-            <span className={s.plot()}>
-              {isOn && <i className={s.line()} />}
-              {named[i] && kn === null && (
-                <span className={s.figure({ className: s.none() })}>–</span>
-              )}
-              {named[i] && gust !== null && (
-                <span
-                  className={s.figure({
-                    className: [s.gust(), isOn ? s.gustOn() : undefined],
-                  })}
-                  style={{ bottom: height - y(Math.max(gust, kn ?? 0)) + 1 }}
-                  data-block-gust
-                >
-                  {speedShort(gust, units)}
-                </span>
-              )}
-              {named[i] && kn !== null && (
-                <span
-                  className={s.figure({
-                    className: [
-                      s.speed(),
-                      kn >= DEEP_KN ? s.speedDeep() : undefined,
-                    ],
-                  })}
-                  style={{
-                    top: y(kn) + 4,
-                    background: isOn ? windCss(kn) : undefined,
-                  }}
-                  data-block-wind
-                >
-                  {speedShort(kn, units)}
-                </span>
-              )}
-            </span>
-            <i
-              className={s.stars({ className: STARS_BG[stars] })}
-              data-block-stars={stars}
+            <WindColumn
+              hour={hour}
+              y={y}
+              units={units}
+              name={at.slice(0, 2)}
+              named={named[i]}
+              shown={isOn}
             />
-            <span
-              className={s.hour({ className: isOn ? s.hourOn() : undefined })}
-            >
-              {named[i] && at.slice(0, 2)}
-            </span>
           </Pressable>
         );
       })}

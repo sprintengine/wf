@@ -313,17 +313,39 @@ describe("naming things in a comment", () => {
     );
     expect(named(comment)).toEqual([
       ["aoife", "/riders/aoife"],
-      ["niamh", null],
+      ["niamh", "/riders/niamh"],
     ]);
     expect(JSON.stringify(comment)).not.toContain("dev_");
-    // One who has only commented can be named, and has no page to open.
+    // One who has only commented can be named.
     const wrote = await post(t, "cian", "Hi <@riders:niamh>");
-    expect(named(wrote.comment)).toEqual([["niamh", null]]);
+    expect(named(wrote.comment)).toEqual([["niamh", "/riders/niamh"]]);
     // A comment somewhere else names nobody here.
     const elsewhere = await t.call("POST", "/spots/tramore", "cian", {
       body: `<@authors:${first.id}>`,
     });
     expect(elsewhere.status).toBe(400);
+  });
+
+  it("links a name to its page while there is one to open, the reader's own among them", async () => {
+    const t = await harness();
+    const { comment: first } = await post(t, "niamh", "Hello");
+    expect(first.author.href).toBe("/riders/niamh");
+    await post(t, "cian", "Hi <@riders:niamh>");
+    await t.call("DELETE", `/${first.id}`, "niamh");
+    // She has nothing here now, so only she is told of her page.
+    const hers = ["niamh", "/riders/niamh"];
+    expect(named(await seenBy(t, "niamh"))).toEqual([hers]);
+    for (const other of ["cian", undefined]) {
+      const seen = await seenBy(t, other);
+      expect(named(seen)).toEqual([["niamh", null]]);
+      expect(seen.author.href).toBe("/riders/cian");
+    }
+    await t.users.forgetUser("dev_cian");
+    expect((await seenBy(t, "niamh")).author.href).toBeNull();
+
+    const off = await harness({ sessions: false });
+    const { comment } = await post(off, "niamh", "Hello");
+    expect(comment.author.href).toBeNull();
   });
 
   it("offers the reader's own, what is coming up, spots and riders", async () => {

@@ -33,6 +33,8 @@ import { STAFF } from "../community/people";
 export const SITE = "https://wingfoil.test";
 export const API = "https://api.wingfoil.test";
 export const ANNOUNCER = "live-announcements-token";
+/** So that there are months and a year to win, whenever this is run. */
+export const AWARDS_FROM = `${new Date().getUTCFullYear() - 2}-01`;
 /** Where the site's team is written to. */
 export const TEAM = "team@example.com";
 
@@ -66,6 +68,7 @@ const VARS: Record<string, string> = {
   CLERK_WEBHOOK_SIGNING_SECRET: WEBHOOK_KEY,
   SITE_STAFF: userIdOf(STAFF),
   ALERTS_ADMIN_TOKEN: ANNOUNCER,
+  AWARDS_FROM,
 };
 
 const TYPES: Record<string, string> = {
@@ -193,7 +196,12 @@ export class World {
           return this.mf.dispatchFetch(request.url, request as never);
         if (url.origin === SITE) return reply(asset(url.pathname));
         return reply(
-          this.outside.answer(url, request.method, await request.text()),
+          this.outside.answer(
+            url,
+            request.method,
+            Buffer.from(await request.arrayBuffer()),
+            request.headers,
+          ),
         );
       },
     };

@@ -21,16 +21,15 @@
  * A quiet sheet: the wordmark, the rider's face and a close button at the
  * bar's height, the site's navigation in groups that space alone keeps apart, with one line
  * icon a row and no rules between them, the page you are on on a soft pill,
- * and at the foot small links to the privacy policy, the terms and support. Light, Dark or Auto is
- * the first part of Settings (src/SettingsPage.tsx). A finger can push it back
- * off to the right.
+ * and at the foot small links to the privacy policy, the terms and support.
+ * A finger can push it back off to the right.
  *
  * Beside its button, on every page but the chart, is the face of whoever is signed in
  * (ui/AccountFace.tsx), the way to their account, or a figure that signs in.
  *
  * The navigation is one menu, in one order, wherever it is opened: the
- * forecast, what riders share, help, then your account and Settings last
- * (force5/src/siteNav.ts). The chart's layers are not in it: they are
+ * forecast, what riders share, then your account, which has the settings in
+ * it, and Help (force5/src/siteNav.ts). The chart's layers are not in it: they are
  * its Layers sheet (src/LayersSheet.tsx), from the button beside the menu's.
  */
 import { Menu, X } from "lucide-react";
@@ -57,19 +56,12 @@ import { useInstall } from "../../shared/web/InstallOffer";
 import {
   about,
   account,
-  beacon,
   community,
-  friends,
   installApp,
   lostFound,
-  track,
   trophy,
   market,
-  settings,
   spotFinder,
-  starsFrom,
-  tour,
-  useWithAi,
   webcam,
   windMap,
   type GlyphDef,
@@ -77,6 +69,7 @@ import {
 import {
   INFO_PAGES,
   FINDER_HREF,
+  menuRowOf,
   siteNavGroups,
   type SiteNavId,
   type SiteNavRow,
@@ -91,23 +84,16 @@ import { BRAND } from "../../site/shared/brand.js";
 const HOOK = "f5-site-menu";
 
 /** Each row's glyph, beside its name in the drawer. */
-const ROW_GLYPH: Record<SiteNavRow["id"], GlyphDef> = {
+const ROW_GLYPH: Partial<Record<SiteNavRow["id"], GlyphDef>> = {
   chart: windMap,
   finder: spotFinder,
   account,
-  settings,
-  about,
-  stars: starsFrom,
-  tour,
+  help: about,
   market,
   community,
   "lost-found": lostFound,
-  sessions: track,
-  friends,
   leaderboards: trophy,
-  contributions: beacon,
   "add-webcam": webcam,
-  ai: useWithAi,
 };
 
 /*
@@ -242,9 +228,8 @@ export function SiteNav({
   current: SitePageId | null;
   /**
    * The map's own way to a row, in place of the page load, where the page
-   * has one: the chart and the spot finder are one bundle, and
-   * About and the tour are theirs. A press for a new tab is still
-   * the browser's.
+   * has one: the chart and the spot finder are one bundle. A press for a new
+   * tab is still the browser's.
    */
   go?: Partial<Record<SiteNavId, () => void>>;
   features?: Pick<SiteFeatures, "market" | "community"> &
@@ -258,7 +243,9 @@ export function SiteNav({
 }) {
   const styles = siteMenuStyles();
   const row = ({ id, href, label, soon }: SiteNavRow, index: number) => {
-    const here = id === current;
+    const here = current !== null && menuRowOf(current) === id;
+    // A page with a list of its own is opened again from a part of it.
+    const stay = here && id !== "account" && id !== "help";
     const own = go[id as SiteNavId];
     const preview = id === "community";
     const s = siteMenuStyles({ current: here, soon });
@@ -267,7 +254,7 @@ export function SiteNav({
         <li key={id}>
           <span className={s.row()}>
             <span className={s.glyph()}>
-              <ChartGlyph glyph={ROW_GLYPH[id]} />
+              <ChartGlyph glyph={ROW_GLYPH[id]!} />
             </span>
             {label}
             <span className={s.preview()}>Coming soon</span>
@@ -280,7 +267,7 @@ export function SiteNav({
           ref={index === 0 ? first : undefined}
           className={s.row()}
           href={href}
-          aria-current={here ? "page" : undefined}
+          aria-current={here ? (id === current ? "page" : "true") : undefined}
           // A mouse dragging a link drags the link itself, and the drawer
           // never hears the drag that would push it away.
           draggable={false}
@@ -288,17 +275,17 @@ export function SiteNav({
           // row opens (src/PagesOverMap.tsx), comes back with its menu shut.
           // The page you are on is not opened again, only the menu shut.
           onClick={(event) => {
-            if (plainPress(event) && (here || own)) {
+            if (plainPress(event) && (stay || own)) {
               event.preventDefault();
               onFollow?.();
-              if (!here) own?.();
+              if (!stay) own?.();
               return;
             }
             onFollow?.();
           }}
         >
           <span className={s.glyph()}>
-            <ChartGlyph glyph={ROW_GLYPH[id]} />
+            <ChartGlyph glyph={ROW_GLYPH[id]!} />
           </span>
           {label}
           {/* For the eye only, so the row's name stays the section's own. */}
@@ -317,7 +304,7 @@ export function SiteNav({
       {siteNavGroups(features).map((group) => (
         <ul key={group.name} className={styles.list()} aria-label={group.name}>
           {group.rows.map((entry) => row(entry, index++))}
-          {group.name === "Help" && onInstall && (
+          {group.name === "Yours" && onInstall && (
             <li>
               <Pressable className={styles.row()} onClick={onInstall}>
                 <span className={styles.glyph()}>

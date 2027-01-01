@@ -13,9 +13,10 @@ import { routed } from "./router";
 
 export const headerStyles = tv({
   slots: {
-    actions: "flex items-center gap-2 max-wide:gap-1",
     // On a phone the way to start a thread is the page's own, not the bar's.
     newThread: "max-rail:hidden",
+    // As far apart as what is beside the site menu on every other page.
+    menu: "flex items-center gap-2 max-wide:gap-1",
   },
 });
 
@@ -53,21 +54,26 @@ export function Header({
     <TopBar
       search={<SpotSearch onPick={openSpot} />}
       view={{ to: "chart", href: CHART_HREF }}
-      menu={<SiteMenu current="community" />}
-      actions={
-        auth.signedIn && (
-          <nav className={styles.actions()} aria-label="Community">
-            {newThread && (
-              <Button
-                {...routed(newThread)}
-                variant={accentNew ? "primary" : "outline"}
-                className={styles.newThread()}
-              >
-                <PlusCircle size={18} strokeWidth={1.75} aria-hidden="true" />
-                <span>New thread</span>
-              </Button>
-            )}
+      menu={
+        <div className={styles.menu()}>
+          {auth.signedIn && (
             <Bell unread={unread} onUnread={onUnread} pathname={pathname} />
+          )}
+          <SiteMenu current="community" />
+        </div>
+      }
+      actions={
+        auth.signedIn &&
+        newThread && (
+          <nav aria-label="Community">
+            <Button
+              {...routed(newThread)}
+              variant={accentNew ? "primary" : "outline"}
+              className={styles.newThread()}
+            >
+              <PlusCircle size={18} strokeWidth={1.75} aria-hidden="true" />
+              <span>New thread</span>
+            </Button>
           </nav>
         )
       }

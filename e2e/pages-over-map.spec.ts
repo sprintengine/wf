@@ -18,12 +18,15 @@ const kept = (page: Page) =>
         .kept === "1",
   );
 
+/** The AI page, from the map: as any link to it there opens it. */
 async function openAi(page: Page) {
-  await page.getByRole("button", { name: "Site menu" }).click();
-  await page
-    .getByRole("navigation", { name: "Site" })
-    .getByRole("link", { name: "Use with AI" })
-    .click();
+  await page.evaluate(() => {
+    const link = document.createElement("a");
+    link.href = "/ai";
+    document.body.append(link);
+    link.click();
+    link.remove();
+  });
   await expect(page).toHaveURL(/\/ai$/);
   await expect(page.locator(".map-under-page")).toHaveCount(1);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -99,7 +102,7 @@ test("a page loaded at /ai is drawn alone, as before", async ({ page }) => {
   await expect(page.locator(".maplibregl-canvas")).toHaveCount(0);
 });
 
-test("the map's site menu is closed when the reader comes back from the AI page", async ({
+test("the map's site menu is closed when the reader comes back from Help", async ({
   page,
 }) => {
   await page.goto("/?map");
@@ -118,12 +121,12 @@ test("the map's site menu is closed when the reader comes back from the AI page"
   });
   await page
     .getByRole("navigation", { name: "Site" })
-    .getByRole("link", { name: "Use with AI" })
+    .getByRole("link", { name: "Help" })
     .dispatchEvent("click", { button: 0 });
-  await expect(page).toHaveURL(/\/ai$/);
+  await expect(page).toHaveURL(/\/help$/);
   await expect(page.locator(".map-under-page")).toHaveCount(1);
 
-  // The AI page's own menu, its Chart: the way back to the map.
+  // Help's own menu, its Chart: the way back to the map.
   await page.getByRole("button", { name: "Site menu" }).click();
   await page
     .getByRole("navigation", { name: "Site" })

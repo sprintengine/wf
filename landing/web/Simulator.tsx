@@ -17,7 +17,7 @@ export function Simulator() {
         <p className="ld-lede ld-rise">
           Our custom-built wave physics engine simulates wind, wave and weather
           conditions at each spot.{" "}
-          <a href={`${STARS_HREF}#force-5`}>How Force 5 works</a>
+          <a href={`${STARS_HREF}#force-5`}>How Force&nbsp;5 works</a>
         </p>
         <div
           className="ld-mac ld-rise"

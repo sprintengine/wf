@@ -2,7 +2,6 @@ import {
   expect,
   layersButton,
   layersSheet,
-  menuRow,
   openChart,
   openSetting,
   type Page,
@@ -11,6 +10,8 @@ import {
   SITE_ROWS,
   test,
   settingsPage,
+  openPart,
+  partList,
 } from "./fixtures";
 
 /**
@@ -111,12 +112,12 @@ test("the menu's navigation is the same on the full chart and on the home page's
   expect(spots.rows).toEqual(chart.rows);
   expect(chart.marked).toEqual(["Chart"]);
   expect(spots.marked).toEqual(["Spot finder"]);
-  // No part of a page's own on either, and the same four groups.
+  // No part of a page's own on either, and the same three groups.
   expect(chart.own).toBe(0);
   expect(spots.own).toBe(0);
-  // The four groups, each a list.
-  expect(chart.lists).toBe(4);
-  expect(spots.lists).toBe(4);
+  // The three groups, each a list.
+  expect(chart.lists).toBe(3);
+  expect(spots.lists).toBe(3);
   // "Wind map" was the chart a second time: it is gone.
   await trigger(page).click();
   await expect(drawer(page)).not.toContainText("Wind map");
@@ -171,7 +172,7 @@ test("the menu is a drawer from the right, over the dimmed map, with groups name
   // The groups are named for a screen reader alone: no name is drawn over
   // them, and space sets them apart.
   await expect(panel(page).getByRole("heading")).toHaveCount(0);
-  for (const name of ["Forecast", "Riders", "Help", "Yours"])
+  for (const name of ["Forecast", "Riders", "Yours"])
     await expect(
       panel(page).getByRole("list", { name, exact: true }),
     ).toHaveCount(1);
@@ -284,23 +285,23 @@ test("a drag that starts on a row is the drawer's, and a tap on a row still pres
   await settled(page);
 
   // Past the line, from the middle of a row: the drawer goes, the row's
-  // dialog does not open.
-  const settings = (await menuRow(page, "Settings").boundingBox())!;
-  const x = settings.x + settings.width / 2;
-  const y = settings.y + settings.height / 2;
+  // page does not open.
+  const help = (await row(page, "Help").boundingBox())!;
+  const x = help.x + help.width / 2;
+  const y = help.y + help.height / 2;
   await page.mouse.move(x, y);
   await page.mouse.down();
   await page.mouse.move(x + 120, y, { steps: 12 });
   await page.mouse.up();
   await expect(drawer(page)).toHaveCount(0);
   await page.waitForTimeout(300);
-  await expect(settingsPage(page)).toHaveCount(0);
+  await expect(openPart(page)).toHaveCount(0);
 
   // And a tap on a row is still a press of it.
   await trigger(page).click();
   await settled(page);
-  await menuRow(page, "Settings").click();
-  await expect(settingsPage(page)).toBeVisible();
+  await row(page, "Help").click();
+  await expect(openPart(page)).toBeVisible();
   // And the layers are not in the menu: they are the chart's Layers sheet.
   await expect(layersSheet(page)).toHaveCount(0);
 });
@@ -465,7 +466,7 @@ test("at 390px the menu shares a row with the map's other floating buttons, with
 
   // Open, the drawer stands at the right edge, the full height of the
   // screen, and leaves a strip of the map showing beside it. Light or dark
-  // is not in it: it is the first part of Settings.
+  // is not in it: it is a setting.
   await trigger(page).click();
   const open = await settled(page);
   expect(open.y).toBe(0);
@@ -484,7 +485,7 @@ test("light, dark or auto in Settings: dark by default, changed at once, and the
 }) => {
   await page.goto("/?map");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await openSetting(page, "About you");
+  await openSetting(page, "Look and weight");
   const settings = settingsPage(page);
   const appearance = settings.getByRole("group", { name: "Appearance" });
   await expect(
@@ -501,7 +502,7 @@ test("light, dark or auto in Settings: dark by default, changed at once, and the
   await expect(page.locator("html")).not.toHaveAttribute("data-theme", /.+/);
   // Auto follows the device.
   await page.emulateMedia({ colorScheme: "dark" });
-  await openSetting(page, "About you");
+  await openSetting(page, "Look and weight");
   await settingsPage(page)
     .getByRole("group", { name: "Appearance" })
     .getByRole("button", { name: "Auto" })
@@ -623,47 +624,44 @@ test.describe("on a coarse pointer", () => {
 });
 
 /**
- * The owner's ruling of 2026-10-29: the same menu on every page, so
- * Settings, About and the tour are rows on a page that is not the chart's
- * too. From there each is the home page's address with a word on it
- * (force5/src/siteNav.ts `askHref`), which the map answers and takes away.
+ * The same menu on every page: the account and Help are rows on a page that is
+ * not the chart's too, and what was a dialog on the map until 1 January 2027
+ * has an address that its old one still leads to.
  */
-test("Settings, About and the tour open over the map from another page's menu", async ({
+test("the account, Help and the tour open from another page's menu, and their old addresses still do", async ({
   page,
 }) => {
   // The AI page, loaded by itself: its own bundle, so each row is a page load.
   await page.goto("/ai");
   await trigger(page).click();
   await expect(panel(page).getByRole("link")).toHaveText(SECTIONS);
-  await expect(row(page, "Settings")).toHaveAttribute("href", "/settings");
-  await row(page, "Settings").click();
-  await expect(settingsPage(page)).toBeVisible({
-    timeout: 30000,
-  });
-  await expect(page).toHaveURL(/\/settings$/);
-  await page.keyboard.press("Escape");
+  // A page in the list of another is that one's row, and not the page itself.
+  await expect(row(page, "Help")).toHaveAttribute("aria-current", "true");
+  await expect(row(page, "Your account")).toHaveAttribute("href", "/account");
+  await row(page, "Your account").click();
+  await expect(partList(page, "Your account")).toBeVisible({ timeout: 30000 });
+  await expect(page).toHaveURL(/\/account$/);
 
-  // The display options' old address opens Settings, which took them in.
+  // The display options' old address opens the settings, which took them in.
   await page.goto("/?options");
-  await expect(settingsPage(page)).toBeVisible({
-    timeout: 30000,
-  });
+  await expect(settingsPage(page)).toBeVisible({ timeout: 30000 });
   await expect(page).toHaveURL(/\/settings$/);
-  await page.keyboard.press("Escape");
 
-  // About, from the AI page again: the map's information over the list.
+  // "About the map" was a dialog at a word of its own.
+  await page.goto("/?about");
+  await expect(partList(page, "Help")).toBeVisible({ timeout: 30000 });
+  await expect(page).toHaveURL(/\/help$/);
+
+  // From Help itself, a row it is lit by is the way to its start.
   await page.goto("/ai");
   await trigger(page).click();
-  await row(page, "About the map").click();
-  await expect(page.getByRole("dialog", { name: "About the map" })).toBeVisible(
-    { timeout: 30000 },
-  );
-  await expect(page).toHaveURL(/\/$/);
-  await page.keyboard.press("Escape");
+  await row(page, "Help").click();
+  await expect(page).toHaveURL(/\/help$/);
 
-  // The tour, from the spot finder's own menu: over the map, with no page load.
-  await trigger(page).click();
-  await row(page, "Take the tour").click();
+  // The tour: the spot finder opens under its first card.
+  await partList(page, "Help")
+    .getByRole("link", { name: "Take the tour" })
+    .click({ timeout: 30000 });
   await expect(page.locator(".tour")).toHaveAttribute("data-step", "list", {
     timeout: 30000,
   });

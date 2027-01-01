@@ -6,6 +6,7 @@ import {
   openFromMenu,
   setField,
   test,
+  helpPart,
 } from "./fixtures";
 import { CHART_BOUNDS } from "../force5/src/chartStyle";
 import { readSample } from "./sample";
@@ -97,14 +98,14 @@ test("Waves draws ECMWF's wave height out in the Atlantic, past SWAN's crop", as
   expect(errors).toEqual([]);
 });
 
-test("About the map names ECMWF as the wave model drawn", async ({ page }) => {
+test("Help names ECMWF as the wave model drawn", async ({ page }) => {
   await page.goto("/?map");
   await expect(page.locator("[data-chart-tools]")).toBeVisible({
     timeout: 30000,
   });
-  await openFromMenu(page, "About the map");
-  await page.getByRole("tab", { name: "Waves" }).click();
-  const part = page.locator("#map-info-waves");
+  await openFromMenu(page, "Help");
+  await helpPart(page, "Waves");
+  const part = page.locator("[data-part]");
   await expect(part).toContainText("ECMWF");
   await expect(part).not.toContainText("Irish Shelf SWAN");
 });

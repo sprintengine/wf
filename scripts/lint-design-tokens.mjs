@@ -224,6 +224,7 @@ const MAP = {
   "--grid-template-columns-fields": "sem.grid.fields",
   "--grid-template-columns-tiles": "sem.grid.tiles",
   "--grid-template-columns-notice": "sem.grid.notice",
+  "--breakpoint-slim": "sem.breakpoint.slim",
   "--breakpoint-rail": "sem.breakpoint.rail",
   "--breakpoint-wide": "sem.breakpoint.wide",
   "--breakpoint-cards": "sem.breakpoint.cards",

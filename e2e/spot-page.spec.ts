@@ -2120,3 +2120,50 @@ test.describe("on the graph", () => {
     });
   });
 });
+
+test("on the smallest phones a long name stands clear of the buttons beside it", async ({
+  page,
+}) => {
+  await page.goto("/spot/brandon");
+  const name = page.locator("section h1");
+  await expect(name).toHaveText("Brandon Bay", { timeout: 30000 });
+  // The longest single words among the spots.
+  for (const word of ["Ballymastocker", "Mountshannon", "Dollymount"]) {
+    await name.evaluate((h, text) => {
+      h.textContent = text;
+    }, word);
+    for (const width of [320, 360, 390]) {
+      await page.setViewportSize({ width, height: 700 });
+      const [end, buttons] = await name.evaluate((h) => {
+        const words = document.createRange();
+        words.selectNodeContents(h);
+        return [
+          words.getBoundingClientRect().right,
+          h.closest("section")!.lastElementChild!.getBoundingClientRect().left,
+        ];
+      });
+      expect(end, `${word} at ${width}px`).toBeLessThanOrEqual(buttons);
+    }
+  }
+});
+
+test("on a phone no model's name runs into the next over the graph", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto("/spot/brandon");
+  await page
+    .getByRole("tab", { name: "Graph" })
+    .or(page.getByRole("radio", { name: "Graph" }))
+    .or(page.getByRole("button", { name: "Graph" }))
+    .first()
+    .click({ timeout: 30000 });
+  const cells = page.locator('[data-model-bar="wind"] [data-model-reading]');
+  await expect(cells.first()).toBeVisible({ timeout: 30000 });
+  const spilt = await cells.evaluateAll((all) =>
+    all
+      .filter((cell) => cell.scrollWidth > cell.clientWidth)
+      .map((cell) => cell.textContent),
+  );
+  expect(spilt).toEqual([]);
+});

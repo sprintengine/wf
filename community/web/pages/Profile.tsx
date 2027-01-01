@@ -57,7 +57,7 @@ export const profileStyles = tv({
   slots: {
     head: "flex items-center gap-7 max-rail:gap-4",
     text: "grid min-w-0 flex-1 justify-items-start gap-3",
-    name: "inline-flex flex-wrap items-center gap-2",
+    name: "inline-flex max-w-full flex-wrap items-center gap-2 wrap-anywhere",
     bio: "m-0 max-w-reading font-body text-prose whitespace-pre-line text-ink-2",
     // The spot they ride most beside what they ride.
     about: "grid gap-4 rail:grid-cols-2",
@@ -506,7 +506,7 @@ function Own({ onSaved }: { onSaved: () => void }) {
           <Button size="sm" onClick={() => void auth.signOut()}>
             Sign out
           </Button>
-          <DeleteAccount />
+          <DeleteAccount auth={auth} />
         </div>
       )}
       <FollowSwitch

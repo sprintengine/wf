@@ -51,7 +51,6 @@ import {
 } from "../force5/src/foilDepth";
 import { elevationAt } from "../force5/src/foilProbe";
 import { useFadeOut } from "../ui/Backdrop";
-import type { InfoSection } from "./mapInfoContext";
 import { foilArchiveUrl, useFoilDepth } from "./useFoilDepth";
 import { useCurrents } from "./useCurrents";
 import { useRain } from "./useRain";
@@ -96,13 +95,13 @@ import {
   PHONE_WIDTH,
   asksChart,
   mapAsk,
-  type MapAsk,
   pointHref,
   spotHref,
   tidySearch,
 } from "../force5/src/siteNav";
 import { MAP_ASK_EVENT, TOUR_EVENT } from "./PagesOverMap";
 import { saveChartCentre } from "./lastView";
+import { giveHelp, useHelpAsked } from "./helpData";
 import { giveSettings, useSettingsAsked } from "./settingsData";
 import MapDock from "./MapDock";
 import { scrubHours } from "./dayScrub";
@@ -176,7 +175,6 @@ import {
   type ModelId,
 } from "../force5/src/models";
 // The map's information: a chunk of its own, fetched when it first opens.
-const MapInfo = lazy(() => import("./MapInfo"));
 // Gust is a launcher in the corner until he is asked: his code comes once
 // the chart is up, not before it.
 const Companion = lazy(() =>
@@ -542,12 +540,10 @@ export default function App() {
    */
   const [layersOpen, setLayersOpen] = useState(false);
   const layersShown = useFadeOut(layersOpen);
-  /** The information dialog's part to open at, or null while it is shut. */
-  const [info, setInfo] = useState<InfoSection | null>(null);
-  /** The part it is drawn at: kept while it fades out, once shut. */
-  const infoShown = useFadeOut(info);
-  /** The Settings page is open over the map (src/SettingsPage.tsx). */
+  /** A setting is open over the map (src/SettingsParts.tsx). */
   const settingsShown = useSettingsAsked();
+  /** Help is open over the map (src/HelpPage.tsx). */
+  const helpShown = useHelpAsked();
   const [savedWind, setWind] = useState<WindLayers>(() =>
     parseWindLayers(store.get(WIND_KEY), store.get(OLD_WIND_KEY)),
   );
@@ -2491,12 +2487,10 @@ export default function App() {
   const openChartRef = useRef(openChart);
   openChartRef.current = openChart;
   /**
-   * What the menu asks the map to open: what the map means, and the tour,
-   * which begins on the finder and is drawn over every page
+   * The tour, which begins on the finder and is drawn over every page
    * (src/PagesOverMap.tsx).
    */
-  const answer = useCallback((ask: MapAsk) => {
-    if (ask === "about") return setInfo("key");
+  const startTour = useCallback(() => {
     openListRef.current();
     window.dispatchEvent(new Event(TOUR_EVENT));
   }, []);
@@ -2506,14 +2500,11 @@ export default function App() {
     () => ({
       chart: () => openChartRef.current(),
       finder: () => openListRef.current(),
-      about: () => answer("about"),
-      tour: () => answer("tour"),
     }),
-    [answer],
+    [],
   );
-  // Asked for by another page's menu: a page load to the home page with the
-  // word in its address (`/?about`), answered now and taken out of the
-  // address; or a page over the map, which hands the reader back to it first
+  // Asked for by Help: a page load to the home page with the word in its
+  // address (`/?tour`), answered now and taken out of the address; or a page over the map, which hands the reader back to it first
   // (src/PagesOverMap.tsx).
   useEffect(() => {
     const asked = mapAsk(location);
@@ -2525,13 +2516,11 @@ export default function App() {
         "",
         url.pathname + tidySearch(url.searchParams) + url.hash,
       );
-      answer(asked);
+      startTour();
     }
-    const heard = (event: Event) =>
-      answer((event as CustomEvent<MapAsk>).detail);
-    window.addEventListener(MAP_ASK_EVENT, heard);
-    return () => window.removeEventListener(MAP_ASK_EVENT, heard);
-  }, [answer]);
+    window.addEventListener(MAP_ASK_EVENT, startTour);
+    return () => window.removeEventListener(MAP_ASK_EVENT, startTour);
+  }, [startTour]);
   const onToggleStar = useCallback((id: string) => fav.toggle(id), [fav]);
   // A model picked on the list: the rider's stars and wind from now on, as
   // from Settings or the spot page.
@@ -2917,6 +2906,40 @@ export default function App() {
     if (!to.hasAttribute("tabindex") && to.tabIndex < 0) to.tabIndex = -1;
     to.focus();
   };
+  // What Help says of the map under it, as it stands.
+  useEffect(() => {
+    if (!helpShown) return;
+    giveHelp({
+      scale,
+      rider,
+      starsFrom: starsFromAt(rider.starsFrom),
+      blendModels: prefs.blendModels,
+      foil: {
+        on: layers.foil,
+        far: foilFar,
+        area: foilArea,
+        station: foilStation,
+        tide: foilArea ? (foilTides[foilArea.id]?.water ?? null) : null,
+        sea: foilArea?.level ? (foilTides[foilArea.id]?.sea ?? null) : null,
+        when:
+          foilTime !== null ? `${dayShort(foilTime)} ${clock(foilTime)}` : "",
+        readout: foilProbeText,
+        error: foilState.error,
+        floor: foilState.manifest?.floorMetres,
+      },
+      rain: { on: layers.rain, line: rainLine },
+      waves: {
+        on: fieldShown === "waves",
+        line: wavesLine,
+        units: prefs.waveUnits,
+        model: waveModel,
+      },
+      sources,
+      satellite: satellite.note,
+      satelliteError: satellite.error,
+      satelliteTides: satellite.station,
+    });
+  });
   const shell = (
     <div
       className={`app-shell${phone ? " is-phone" : ""}`}
@@ -3297,7 +3320,7 @@ export default function App() {
             }
             // Over the time.
             launcherBottom={84}
-            panelBottom={48}
+            panelBottom={64}
           />
         </Suspense>
       )}
@@ -3333,49 +3356,7 @@ export default function App() {
           }
         />
       )}
-      {infoShown && (
-        <Suspense fallback={null}>
-          <MapInfo
-            at={infoShown}
-            open={info !== null}
-            onClose={() => setInfo(null)}
-            scale={scale}
-            rider={rider}
-            starsFrom={starsFromAt(rider.starsFrom)}
-            blendModels={prefs.blendModels}
-            foil={{
-              on: layers.foil,
-              far: foilFar,
-              area: foilArea,
-              station: foilStation,
-              tide: foilArea ? (foilTides[foilArea.id]?.water ?? null) : null,
-              sea: foilArea?.level
-                ? (foilTides[foilArea.id]?.sea ?? null)
-                : null,
-              when:
-                foilTime !== null
-                  ? `${dayShort(foilTime)} ${clock(foilTime)}`
-                  : "",
-              readout: foilProbeText,
-              error: foilState.error,
-              floor: foilState.manifest?.floorMetres,
-            }}
-            rain={{ on: layers.rain, line: rainLine }}
-            waves={{
-              on: fieldShown === "waves",
-              line: wavesLine,
-              units: prefs.waveUnits,
-              model: waveModel,
-            }}
-            sources={sources}
-            satellite={satellite.note}
-            satelliteError={satellite.error}
-            satelliteTides={satellite.station}
-          />
-        </Suspense>
-      )}
     </div>
   );
-  // The "?"s by the stars, in the panel, open the dialog too.
   return shell;
 }

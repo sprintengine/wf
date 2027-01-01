@@ -134,7 +134,7 @@ describe("the drawer", () => {
     for (const name of ["font-body", "h-touch", "rounded-control"])
       expect(row, name).toContain(name);
     expect(row).not.toContain("border-b");
-    expect(SOURCE).toContain("<ChartGlyph glyph={ROW_GLYPH[id]} />");
+    expect(SOURCE).toContain("<ChartGlyph glyph={ROW_GLYPH[id]!} />");
   });
 
   it("is signed by nothing: no puffin, no Almanac", () => {
@@ -186,44 +186,36 @@ describe("the navigation", () => {
     );
   const both = { market: true, community: true };
 
-  it("is the forecast, what riders share, help, then yours, Settings last, in groups named for a screen reader, each row with its glyph", () => {
+  it("is the forecast, what riders share, then the account and Help, in groups named for a screen reader, each row with its glyph", () => {
     const markup = rows({ current: "chart", features: both });
     expect(names(markup)).toEqual([
       "Spot finder",
       "Chart",
       "CommunityPreview",
       "Marketplace",
-      "About the map",
-      "Our model, explained",
-      "Take the tour",
-      "Use with AI",
       "Your account",
-      "Settings",
+      "Help",
     ]);
     // The groups are named for a screen reader, and no name is drawn over
     // them: space alone sets them apart.
     const groups = [...markup.matchAll(/<ul [^>]*aria-label="([^"]*)"/g)].map(
       (m) => m[1],
     );
-    expect(groups).toEqual(["Forecast", "Riders", "Help", "Yours"]);
+    expect(groups).toEqual(["Forecast", "Riders", "Yours"]);
     expect(markup).not.toMatch(/<h\d/);
     const links = markup.match(/<a [^>]*>[\s\S]*?<\/a>/g) ?? [];
     for (const link of links) expect(link).toMatch(/<svg[^>]*class="g-set"/);
     for (const glyph of [
       glyphs.windMap,
       glyphs.spotFinder,
-      glyphs.settings,
       glyphs.about,
-      glyphs.starsFrom,
-      glyphs.tour,
-      glyphs.useWithAi,
       glyphs.account,
     ]) {
       const path = glyph.find((part) => "d" in part);
       const drawn = !!path && "d" in path && markup.includes(`d="${path.d}"`);
       expect(drawn).toBe(true);
     }
-    expect(markup.match(/<ul /g)).toHaveLength(4);
+    expect(markup.match(/<ul /g)).toHaveLength(3);
     // The map is the chart: there is no "Wind map" beside it.
     expect(markup).not.toContain("Wind map");
     expect(markup.match(/href="\/\?map"/g)).toHaveLength(1);
@@ -257,26 +249,41 @@ describe("the navigation", () => {
     expect(drawn.map(marked)).toEqual([
       ["Chart"],
       ["Spot finder"],
-      ["Use with AI"],
+      [],
       ["Marketplace"],
       ["Community"],
       [],
     ]);
   });
 
-  it("links each row where a page load takes it: the spot finder the home page, the chart the full chart, Settings the home page with Settings open", () => {
+  it("lights the account and Help on a page in their list, without calling it the page", () => {
+    const lit = (current: Parameters<typeof SiteNav>[0]["current"]) =>
+      [
+        ...rows({ current, features: both }).matchAll(
+          /<a [^>]*aria-current="true"[^>]*>([\s\S]*?)<\/a>/g,
+        ),
+      ].map((m) => m[1].replace(/<[^>]+>/g, ""));
+    for (const page of [
+      "settings",
+      "friends",
+      "sessions",
+      "contributions",
+    ] as const)
+      expect(lit(page), page).toEqual(["Your account"]);
+    for (const page of ["ai", "stars"] as const)
+      expect(lit(page), page).toEqual(["Help"]);
+    expect(lit("help")).toEqual([]);
+  });
+
+  it("links each row where a page load takes it: the spot finder the home page, the chart the full chart", () => {
     const markup = rows({ current: null, features: both });
     for (const href of [
       "/",
       "/?map",
-      "/settings",
-      "/?about",
-      "/stars",
-      "/?tour",
       "/market",
       "/community",
-      "/ai",
-      "/community/u/me",
+      "/account",
+      "/help",
     ])
       expect(markup).toContain(`href="${href}"`);
   });
@@ -289,7 +296,7 @@ describe("the navigation", () => {
     expect(markup).not.toMatch(/Marketplace|\/market|\/community/);
     expect(markup.replace(/<[^>]+>/g, " ")).toMatch(/Community\s+Coming soon/);
     expect(names(markup).join()).not.toContain("Community");
-    expect(markup.match(/<li[ >]/g)).toHaveLength(8);
+    expect(markup.match(/<li[ >]/g)).toHaveLength(5);
     expect(markup).not.toContain("Preview");
   });
 

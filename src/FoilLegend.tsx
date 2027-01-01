@@ -8,7 +8,7 @@ import {
 
 /**
  * The key to the tidal-depth layer, in the map's information dialog
- * (src/MapInfo.tsx) rather than over the chart: the three colours, the tide
+ * (src/HelpPage.tsx) rather than over the chart: the three colours, the tide
  * and the hour they are drawn for, a tapped point's water, and what the
  * picture cannot know. With the layer off (another field, or none, on the
  * map), the colours and where to turn it on: the Tide chip.

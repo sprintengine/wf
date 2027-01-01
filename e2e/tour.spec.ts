@@ -1,9 +1,9 @@
 import { SAMPLE_CLOCK } from "./columns";
 import {
   expect,
+  openFromMenu,
   openMenu,
   settingsPage,
-  siteRow,
   test,
   type Page,
 } from "./fixtures";
@@ -73,8 +73,7 @@ test("taken on the chart it opens the Spot finder, and Escape leaves it", async 
   page,
 }) => {
   await page.goto("/?map");
-  await openMenu(page);
-  await siteRow(page, "Take the tour").click();
+  await openFromMenu(page, "Take the tour");
   await at(page, "list");
   // Escape shuts what is open before it leaves the tour.
   await openMenu(page);

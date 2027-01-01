@@ -25,6 +25,8 @@ export const SIZES = {
   // Asked for with SCREENS_SIZES: the ends, and the middle where layouts turn.
   small: { width: 320, height: 640 },
   tablet: { width: 820, height: 1180 },
+  // Just past where the map takes its list beside it (App.tsx SPLIT).
+  narrow: { width: 1120, height: 760 },
   wide: { width: 1920, height: 1080 },
 } as const;
 export type Size = keyof typeof SIZES;

@@ -1,7 +1,7 @@
 /**
  * What a chat shows of a link to the site: the title, the line under it and
- * the picture of a spot, a day at one, an event, an activity on the map, or
- * something lost or found.
+ * the picture of a spot, a day at one, an event, an activity on the map, an
+ * award, or something lost or found.
  * The Pages worker (mcp/pages/worker.ts) and the preview server
  * (vite.config.ts) both answer from here.
  *
@@ -12,6 +12,8 @@
  */
 import { EVENT_KIND_NAMES, type MapEvent } from "../../events/shared/types.js";
 import {
+  awardFromPath,
+  awardHref,
   dayFromSearch,
   eventHref,
   eventIdFromPath,
@@ -35,10 +37,17 @@ import type { ForecastSource } from "../../mcp/api/httpSource.js";
 import { SITE } from "../../mcp/pages/head.js";
 import type {
   SessionTrack,
+  SharedAward,
   SharedSession,
   SharedSessions,
 } from "../../sessions/shared/types.js";
-import { sessionFigures, sessionLine } from "../../sessions/shared/words.js";
+import { periodWords } from "../../sessions/shared/awards.js";
+import {
+  BOARD_WORDS,
+  boardFigure,
+  sessionFigures,
+  sessionLine,
+} from "../../sessions/shared/words.js";
 import { forecastTitle } from "../../site/shared/pageTitle.js";
 import { reportDays } from "../../spot/web/lostfound/days.js";
 import { dayCard, dayParts } from "../../spot/web/report/report.js";
@@ -57,11 +66,13 @@ import {
 import type { Canvas } from "../shared/canvas.js";
 import {
   activityPicture,
+  awardPicture,
   eventPicture,
   lostFoundPicture,
   spotPicture,
 } from "../shared/links.js";
 import {
+  drawAward,
   drawDay,
   drawEvent,
   drawSession,
@@ -92,7 +103,7 @@ export interface ShareHead {
 
 /** How long a picture is kept: the forecast in it moves on. */
 const PICTURE_CACHE = "public, max-age=900";
-/** An activity can be taken off the map at any time, and its picture with it. */
+/** An activity can be taken off the map at any time, and an award from its page. */
 const NOT_KEPT = "no-store";
 /** A chat that waits longer than this shows no preview at all. */
 const API_WAIT_MS = 2500;
@@ -112,6 +123,8 @@ const readEvent = (deps: ShareDeps, id: string) =>
   read<MapEvent>(deps, `/api/events/${id}`);
 const readReport = (deps: ShareDeps, id: string) =>
   read<Report>(deps, `/api/lost-found/${id}`);
+const readAward = (deps: ShareDeps, id: string) =>
+  read<SharedAward>(deps, `/api/sessions/awards/${id}`);
 /** One that is on the map now: any other is nobody's to see from a link. */
 const readActivity = async (deps: ShareDeps, id: string) =>
   (await read<SharedSessions>(deps, "/api/sessions"))?.sessions.find(
@@ -372,6 +385,18 @@ async function headOf(
       image: activityPicture(activityId),
     };
   }
+  const awardId = awardFromPath(url.pathname);
+  if (awardId) {
+    const award = await readAward(deps, awardId);
+    if (!award) return null;
+    const { board, period, name } = award;
+    return {
+      title: `${name}, ${BOARD_WORDS[board].won.toLowerCase()}`,
+      description: `${periodWords(period)}. ${boardFigure(award).join(" ").trim()}.`,
+      url: awardHref(awardId),
+      image: awardPicture(awardId),
+    };
+  }
   const id = spotIdFromPath(url.pathname);
   if (id === null) return null;
   const date = dayFromSearch(url.search);
@@ -389,7 +414,7 @@ async function headOf(
 }
 
 const PICTURE_PATH =
-  /^\/share\/(spot|event|activity|lost-found)\/([^/]+)\.png$/;
+  /^\/share\/(spot|event|activity|award|lost-found)\/([^/]+)\.png$/;
 
 export const isPicturePath = (pathname: string) => PICTURE_PATH.test(pathname);
 
@@ -403,7 +428,7 @@ export async function pictureResponse(
   return new Response(await picture.png(), {
     headers: {
       "Content-Type": "image/png",
-      "Cache-Control": url.pathname.startsWith("/share/activity/")
+      "Cache-Control": /^\/share\/(activity|award)\//.test(url.pathname)
         ? NOT_KEPT
         : PICTURE_CACHE,
     },
@@ -474,6 +499,18 @@ export async function sharePicture(
   if (kind === "activity") {
     const activity = await readActivity(deps, raw);
     return activity && activityDrawn(deps, activity, now);
+  }
+  if (kind === "award") {
+    const award = await readAward(deps, raw);
+    return (
+      award &&
+      drawAward({
+        ...award,
+        title: BOARD_WORDS[award.board].won,
+        when: periodWords(award.period),
+        figure: boardFigure(award),
+      })
+    );
   }
   const report = await readReport(deps, raw);
   return (

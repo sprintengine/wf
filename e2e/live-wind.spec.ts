@@ -8,6 +8,8 @@ import {
   type Page,
   SPOTS_KEY,
   test,
+  helpPart,
+  openPart,
 } from "./fixtures";
 import { SAMPLE_WEATHER } from "./sample";
 
@@ -266,15 +268,48 @@ test("the map's credits name both networks while the readings are shown", async 
   );
   await page.goto("/?map");
   await expect(readings(page)).toHaveCount(STATIONS, { timeout: 30000 });
-  await openFromMenu(page, "About the map");
-  const info = page.getByRole("dialog", { name: "About the map" });
-  await info.getByRole("tab", { name: "Sources & credits" }).click();
-  await expect(info.getByRole("tabpanel")).toContainText(
+  await openFromMenu(page, "Help");
+  const info = openPart(page);
+  await helpPart(page, "Sources & credits");
+  await expect(info).toContainText(
     /Measured wind\s*Met Éireann.s weather stations \(contains Met Éireann data, CC BY 4\.0\) and the Marine Institute.s weather buoys \(weather buoy data © Marine Institute, CC BY 4\.0\)/,
   );
   // And the wind's part says what the gold pills are.
-  await info.getByRole("tab", { name: "Wind & gusts" }).click();
+  await helpPart(page, "Wind & gusts");
   await expect(
     info.getByRole("heading", { name: /^Measured wind/ }),
   ).toBeVisible();
+});
+
+test("zoomed out on the full chart, no reading lies on another", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      "wingfoil.map.layers.v1",
+      JSON.stringify({ live: true }),
+    ),
+  );
+  await page.goto("/?map");
+  await expect(readings(page)).toHaveCount(STATIONS, { timeout: 30000 });
+  await expect(page.locator(".obs-mark.obs-under").first()).toBeAttached();
+  const laid = await page
+    .locator(".obs-mark:not(.obs-under)")
+    .evaluateAll(
+      (all) =>
+        all
+          .map((el) => el.getBoundingClientRect())
+          .filter((a, i, boxes) =>
+            boxes.some(
+              (b, j) =>
+                j !== i &&
+                a.left < b.right &&
+                b.left < a.right &&
+                a.top < b.bottom &&
+                b.top < a.bottom,
+            ),
+          ).length,
+    );
+  expect(laid).toBe(0);
 });

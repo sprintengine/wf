@@ -386,8 +386,9 @@ than between its rows sets it apart, and each group is a list named for a
 screen reader. The current page sits on a soft grey pill in semibold, with
 nothing written beside it, and the same pill is the hover of the other rows.
 A section in preview says a quiet "Preview" at its row's end. Your account
-and Settings are the last of its rows. On a phone
-where the site is not installed, Install app is the last row of the help group. A section switched off in the build is not drawn at all.
+and Help are the last of its rows, and either is lit, more quietly named, while
+a page in its list is open. On a phone where the site is not installed, Install
+app is the row after them. A section switched off in the build is not drawn at all.
 
 ## The icon
 

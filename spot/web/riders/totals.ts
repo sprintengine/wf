@@ -16,6 +16,7 @@ const sum = (
 
 export const totalsOf = (sessions: readonly SavedSession[]) => ({
   km: sum(sessions, (s) => s.km),
+  minutes: sum(sessions, (s) => s.minutes),
   jibes: sum(sessions, (s) => s.jibes),
   /** The ones the records were set in. */
   fastest: best(sessions, (s) => s.topKnots ?? 0),

@@ -29,6 +29,7 @@ import * as kit from "./index";
 import { infoButtonStyles } from "./InfoButton";
 import { levelMarkStyles } from "./LevelMark";
 import { linkStyles } from "./Link";
+import { listPageStyles, partHeadStyles } from "./ListPage";
 import { noticeMarkStyles, noticeStyles } from "./Notice";
 import { numberFieldStyles } from "./NumberField";
 import { pagerStyles, pagesShown } from "./Pager";
@@ -71,6 +72,8 @@ const {
   Force5,
   Heading,
   Link,
+  ListPage,
+  PartHead,
   Notice,
   NoticeMark,
   NumberField,
@@ -123,10 +126,12 @@ const RECIPES = {
   infoButtonStyles,
   levelMarkStyles,
   linkStyles,
+  listPageStyles,
   noticeMarkStyles,
   noticeStyles,
   numberFieldStyles,
   pagerStyles,
+  partHeadStyles,
   popoverStyles,
   pressableStyles,
   ratingTipStyles,
@@ -301,10 +306,12 @@ describe("what ui/ exports", () => {
         "InfoButton",
         "LevelMark",
         "Link",
+        "ListPage",
         "Notice",
         "NoticeMark",
         "NumberField",
         "Pager",
+        "PartHead",
         "Popover",
         "PopoverItem",
         "Pressable",
@@ -360,7 +367,6 @@ describe("what ui/ exports", () => {
     ["Tag", tagStyles, "tone", ["neutral", "off", "ok", "glass"]],
     ["Segmented", segmentedStyles, "size", ["sm", "md", "lg"]],
     ["Segmented", segmentedStyles, "full", ["true"]],
-    ["Tabs", tabsStyles, "vertical", ["true"]],
     ["Heading", headingStyles, "level", ["page", "section", "card"]],
     [
       "Notice",
@@ -990,20 +996,16 @@ describe("Dialog", () => {
   });
 
   // A handle or an X, never both: the sheet's close button is a screen
-  // reader's and the keyboard's, and the whole screen has no handle.
-  it("a sheet draws its handle and no X; the whole screen its X and no handle", () => {
-    const close = "max-sm:not-focus-visible:sr-only";
-    const draw = (phone?: "sheet" | "screen") =>
-      html(
-        <Dialog open title="Find a spot" phone={phone} onClose={() => {}}>
-          Body
-        </Dialog>,
-      );
-    expect(draw()).toContain(close);
-    expect(draw()).toContain("data-sheet-handle");
-    expect(draw("screen")).not.toContain(close);
-    expect(draw("screen")).not.toContain("data-sheet-handle");
-    expect(draw("screen")).toContain('aria-label="Close"');
+  // reader's and the keyboard's.
+  it("a sheet draws its handle and no X", () => {
+    const markup = html(
+      <Dialog open title="Find a spot" onClose={() => {}}>
+        Body
+      </Dialog>,
+    );
+    expect(markup).toContain("max-sm:not-focus-visible:sr-only");
+    expect(markup).toContain("data-sheet-handle");
+    expect(markup).toContain('aria-label="Close"');
   });
 
   it("takes a name of its own over a changing title, and a figure in its head", () => {
@@ -1774,7 +1776,7 @@ describe("the new controls, pressed and keyed", () => {
   ] as const;
 
   /** Tabs held in a little state of their own, as a page would hold them. */
-  function tabs(vertical = false) {
+  function tabs() {
     let value: string = "key";
     const changes: string[] = [];
     const view = mount(
@@ -1782,7 +1784,6 @@ describe("the new controls, pressed and keyed", () => {
         aria-label="About the map"
         tabs={TABS}
         value={value}
-        vertical={vertical}
         onChange={(v) => {
           value = v;
           changes.push(v);
@@ -1795,7 +1796,6 @@ describe("the new controls, pressed and keyed", () => {
           aria-label="About the map"
           tabs={TABS}
           value={value}
-          vertical={vertical}
           onChange={(v) => {
             value = v;
             changes.push(v);
@@ -1851,16 +1851,48 @@ describe("the new controls, pressed and keyed", () => {
     expect(t.value).toBe("wind");
   });
 
-  it("Tabs down the side moves with Up and Down", () => {
-    const t = tabs(true);
-    const list = () => t.view.one((n) => n.props.role === "tablist");
-    expect(list().props["aria-orientation"]).toBe("vertical");
-    t.view.key(list(), "ArrowDown");
-    expect(t.value).toBe("stars");
-    t.rerender();
-    t.view.key(list(), "ArrowRight");
-    expect(t.value).toBe("stars");
-    expect(words(tabsStyles({ vertical: true }).base())).toContain("flex-col");
+  it("a list page is its named list beside the part its address names, or the first", () => {
+    const draw = (named: string | null) =>
+      renderToStaticMarkup(
+        <ListPage
+          title="Help"
+          home="/help"
+          named={named}
+          first="key"
+          groups={[
+            {
+              name: "About the map",
+              rows: [
+                { id: "key", name: "Key", glyph: null, href: "/help#key" },
+                {
+                  id: "stars",
+                  name: "Stars",
+                  glyph: null,
+                  href: "/help#stars",
+                },
+              ],
+            },
+            { name: "More", rows: [] },
+          ]}
+        >
+          {(part) => <PartHead title={part} lead="A line" />}
+        </ListPage>,
+      );
+    const current = (markup: string) =>
+      [...markup.matchAll(/<a [^>]*data-row="(\w+)" aria-current="page"/g)].map(
+        (m) => m[1],
+      );
+    const first = draw(null);
+    expect(first).toContain("<nav class=");
+    expect(first).toContain('aria-label="Help"');
+    expect(current(first)).toEqual(["key"]);
+    expect(first).toMatch(/<h1[^>]*>key<\/h1>/);
+    expect(first.match(/<h1/g)).toHaveLength(1);
+    // A group with nothing in it has no name over nothing.
+    expect(first).not.toContain("More");
+    const stars = draw("stars");
+    expect(current(stars)).toEqual(["stars"]);
+    expect(stars).toContain('aria-label="Stars" data-part="stars"');
   });
 
   it("Switch is a switch that says on or off, and a press turns it over", () => {

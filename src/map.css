@@ -145,7 +145,8 @@
    where its foot has the scale. The wind and the lights are all there. */
 .map-bare {
   position: absolute;
-  bottom: calc(var(--map-foot) + 24px);
+  /* Over the time, which the full chart has at its foot and no dock to say so. */
+  bottom: max(calc(var(--map-foot) + 24px), 84px);
   left: 50%;
   transform: translateX(-50%);
   z-index: 8;
@@ -706,8 +707,8 @@
 .obs-mark.is-stale .obs {
   opacity: 0.5;
 }
-/* Beside the list, a reading a spot's pill, a name or another reading stands on
-   gives it the place (force5/src/lights.ts). */
+/* A reading a spot's pill, a name or another reading stands on gives it the
+   place (force5/src/readingPills.ts `placeReadings`). */
 .obs-mark.obs-under {
   visibility: hidden;
 }
@@ -953,6 +954,31 @@
 .view-switch {
   min-width: 60px;
 }
+/* Layers lies over Gust, and his wing would stick out from behind it. */
+body:has(.layers-sheet) .gust-launcher {
+  visibility: hidden;
+}
+/* The list's bar on a phone: signed in, with the bell, it is a button fuller
+   than any other page's, and it gives way in turn. */
+@media (max-width: 389px) {
+  .app-bar .view-switch {
+    min-width: 0;
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 374px) {
+  .app-bar [data-top-bar]:has([data-bell]) {
+    padding-inline: 12px;
+  }
+  .app-bar [data-top-bar]:has([data-bell]) > a > * {
+    font-size: var(--text-lead);
+  }
+}
+@media (max-width: 359px) {
+  .app-bar [data-top-bar]:has([data-bell]) > a {
+    display: none;
+  }
+}
 @media (max-width: 720px) {
   .chart-tools {
     height: 55px;
@@ -1087,7 +1113,7 @@
   --gust-sheet-height: calc(100dvh - 206px);
 }
 /* The map's information
-   (src/MapInfo.tsx): the kit's dialog, with the chart's small print in it. */
+   (src/HelpPage.tsx): the kit's dialog, with the chart's small print in it. */
 /* Where our data comes from: what it is, and whose, a row each. */
 .src-list {
   margin: 0;

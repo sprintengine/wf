@@ -56,9 +56,10 @@ export const spotCardStyles = tv({
     // left, what it is and its hour now beside it.
     base: [
       "group flex min-h-touch max-w-measure items-center gap-3 rounded-surface bg-ground p-2 pr-4 font-body text-ink no-underline",
+      "max-slim:gap-2 max-slim:pr-2",
       RING,
     ],
-    picture: "size-16 shrink-0 rounded-control",
+    picture: "size-16 shrink-0 rounded-control max-slim:size-12",
     text: "grid min-w-0 flex-1 gap-1",
     kind: "font-body text-body text-ink-muted",
     head: "flex min-w-0 flex-wrap items-baseline gap-2",

@@ -176,3 +176,24 @@ test("a rider is found by their whole email, until they turn it off", async ({
   await search(kit).fill("juno@example.com", SLOW);
   await expect(kit.getByText("Nobody found by that email")).toBeVisible();
 });
+
+test("a long nickname keeps the Add button on the page", async ({
+  request,
+  as,
+}) => {
+  const long = "tadhg_with_a_long_nickname_1";
+  // Only a rider with an activity is found by nickname.
+  await ride(request, long);
+  const orla = await as("orla");
+  await open(orla, "/friends");
+  await search(orla).fill("tadhg_with", SLOW);
+  const add = orla.getByRole("button", { name: `Add ${long}` });
+  for (const width of [320, 390, 1120]) {
+    await orla.setViewportSize({ width, height: 800 });
+    await expect(add).toBeInViewport({ ratio: 1, ...SLOW });
+    // Nothing else may run off the side of the page either.
+    await expect
+      .poll(() => orla.evaluate(() => document.documentElement.scrollWidth))
+      .toBeLessThanOrEqual(width);
+  }
+});

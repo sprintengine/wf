@@ -73,6 +73,12 @@ export const FRIENDS_TITLE = forecastTitle("Friends");
 
 export const NOTIFICATIONS_TITLE = forecastTitle("Notifications");
 
+export const ACCOUNT_TITLE = forecastTitle("Your account");
+
+export const YOUR_EVENTS_TITLE = forecastTitle("Your events");
+
+export const HELP_TITLE = forecastTitle("Help");
+
 export const SETTINGS_TITLE = forecastTitle("Settings");
 
 export const LEADERBOARDS_TITLE = forecastTitle("Leaderboards");

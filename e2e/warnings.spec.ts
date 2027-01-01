@@ -351,3 +351,20 @@ test("a warnings file too old to trust shows nothing", async ({ page }) => {
   await expect(page.locator("[data-warnings]")).toHaveCount(0);
   await expect(page.locator("[data-hour-warning]")).toHaveCount(0);
 });
+
+test("a day's card has room for its warning's mark", async ({ page }) => {
+  await withWarnings(page, fresh());
+  await page.goto("/spot/brandon");
+  await expect(heading(page)).toBeVisible({ timeout: 30000 });
+  const cards = page.locator("[data-day-card]");
+  await expect(cards.locator("[data-notice-mark]").first()).toBeAttached();
+  for (const width of [390, 820, 1120, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    const spilt = await cards.evaluateAll((all) =>
+      all
+        .filter((card) => card.scrollWidth > card.clientWidth)
+        .map((card) => card.textContent),
+    );
+    expect(spilt, `at ${width}px`).toEqual([]);
+  }
+});

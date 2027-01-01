@@ -34,6 +34,7 @@ export const THEME_NAMES = {
     // The spot report's (ui/theme.css, under its banner).
     "big",
     "big-sm",
+    "spot",
     "name",
     "award",
   ],

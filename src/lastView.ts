@@ -13,7 +13,9 @@
  * asked for.
  */
 import {
+  HELP_HREF,
   MAP_PARAM,
+  OLD_ABOUT_PARAM,
   OLD_CHART_PARAM,
   OLD_SETTINGS_PARAMS,
   SETTINGS_HREF,
@@ -50,14 +52,15 @@ const write = (storage: Store | null, key: string, value: string) => {
 
 /**
  * The address an old one is now, or null to stay: `/spots` (and under it)
- * is the root, with its query; `?chart` on the root is `?map`; and Settings,
- * a dialog on the map until 1 January 2027, is a page.
+ * is the root, with its query; `?chart` on the root is `?map`; and Settings
+ * and "About the map", dialogs on the map until 1 January 2027, are pages.
  */
 export function openingPath(pathname: string, search: string): string | null {
   const finder = isOldFinderPath(pathname);
   if (!finder && pathname !== "/") return null;
   const query = new URLSearchParams(search);
   if (OLD_SETTINGS_PARAMS.some((word) => query.has(word))) return SETTINGS_HREF;
+  if (query.has(OLD_ABOUT_PARAM)) return HELP_HREF;
   if (finder) return "/" + (search === "?" ? "" : search);
   if (!query.has(OLD_CHART_PARAM)) return null;
   query.delete(OLD_CHART_PARAM);

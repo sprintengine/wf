@@ -170,6 +170,25 @@ export async function makeRiders(request: APIRequestContext) {
       if (onMap && !shared) shared = saved.id;
     }
 
+  /* ---- the months that are over, won, and news to Oisín alone ---- */
+  await send("oisin", "post", "/api/sessions", {
+    day: ago(45),
+    km: 9,
+    minutes: 50,
+    topKnots: 31.2,
+    jibes: 3,
+    published: true,
+    onMap: false,
+    lines: lines(40),
+  });
+  await send(AOIFE, "post", `/api/e2e/awards?from=${ago(210).slice(0, 7)}`);
+  for (const who of Object.keys(NAMES).filter((who) => who !== "oisin"))
+    await send(who, "post", "/api/sessions/awards/seen");
+  const mine = await request.get("/api/sessions/mine", {
+    headers: { Authorization: `Bearer dev:${AOIFE}` },
+  });
+  const award = (await mine.json()).awards[0].id as string;
+
   /* ---- friends ---- */
   for (const [who, friend] of [
     [AOIFE, "oisin"],
@@ -180,5 +199,10 @@ export async function makeRiders(request: APIRequestContext) {
     ["grainne", AOIFE],
   ])
     await send(who, "put", `/api/friends/riders/${friend}`);
-  return { event: event.id as string, report: found.id as string, shared };
+  return {
+    event: event.id as string,
+    report: found.id as string,
+    shared,
+    award,
+  };
 }

@@ -268,7 +268,16 @@ export function roseDrawing(
   }
   if (rose?.slow) {
     out.slow = arcPath(rose.slow, r - 3);
-    if (figures) label(mid(rose.slow), r * 0.86, "Slow", "faint", 4);
+    if (figures) {
+      // Off the middle, where the wind's own needle lies, to whichever side is
+      // lower on the screen: the scale is written on the higher one.
+      const middle = mid(rose.slow);
+      const off = ((((rose.slow.to - rose.slow.from) % 360) + 360) % 360) * 0.3;
+      const at = [middle - off, middle + off].reduce((a, b) =>
+        Math.cos((b * Math.PI) / 180) < Math.cos((a * Math.PI) / 180) ? b : a,
+      );
+      label(at, r * 0.86, "Slow", "faint", 4);
+    }
   }
   if (rose?.drift != null) {
     const tip = r * 0.66;

@@ -14,8 +14,6 @@ import {
   type Contributions as Earned,
 } from "../../../points/shared/types";
 import { request } from "../../../shared/web/http";
-import { useExactTitle } from "../../../shared/web/usePageTitle";
-import { CONTRIBUTIONS_TITLE } from "../../../site/shared/pageTitle";
 import {
   Button,
   Card,
@@ -52,7 +50,6 @@ const styles = tv({
 });
 
 export default function Contributions({ reader }: { reader: Reader }) {
-  useExactTitle(CONTRIBUTIONS_TITLE);
   const s = styles();
   const { getToken, signedIn } = reader;
   const read = useCallback(

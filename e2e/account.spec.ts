@@ -77,6 +77,7 @@ test("the account is its list, with a part beside it", async ({ page }) => {
   await expect(list).toBeVisible();
   expect(await rows(page, "Your account")).toEqual(ACCOUNT_ROWS);
   await expect(list.locator('[aria-current="page"]')).toHaveText("General");
+  await expect(page).toHaveTitle(/^Your account/);
   await list.locator("a", { hasText: "Units" }).click();
   await expect(page).toHaveURL(/\/settings#units$/);
   await expect(
@@ -100,7 +101,10 @@ test.describe("on a phone", () => {
     await expect(list).toBeVisible();
     expect(await rows(page, "Your account")).toEqual(ACCOUNT_ROWS);
     await expect(openPart(page)).toHaveCount(0);
+    // The list has a name in the tab, with no part open to give it one.
+    await expect(page).toHaveTitle(/^Your account/);
     await list.locator("a", { hasText: "Units" }).click();
+    await expect(page).toHaveTitle(/^Settings/);
     await expect(
       openPart(page).getByRole("heading", { level: 1, name: "Units" }),
     ).toBeVisible();

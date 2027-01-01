@@ -17,6 +17,8 @@ export interface World {
   event: string;
   report: string;
   shared: string;
+  /** An award of Aoife's. */
+  award: string;
   /** False where the basemap's host cannot be reached: the maps have no coast. */
   basemap: boolean;
 }

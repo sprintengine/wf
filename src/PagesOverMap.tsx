@@ -1,5 +1,5 @@
 /**
- * The map, with Settings, the AI page, "Our model, explained", the spot pages, the
+ * The map, with a rider's account and its settings, Help, the AI page, "Our model, explained", the spot pages, the
  * information pages (privacy, terms, support) and the page of each thing riders
  * put on the map (an event, a shared session, something lost or found) opened
  * over it rather than in its place.
@@ -16,12 +16,13 @@
  * another spot (`/?spot=…`) is still a page load. The map is the spot finder
  * (`/`) or the full chart (`/?map`), whichever the page opened
  * over; a link to the one it was is the way back to it as it was, and a link
- * to the other brings that one up in the map's place. The site menu's
- * About and tour (`/?about`, `/?tour`) are the way back with that open over
- * whichever it is.
+ * to the other brings that one up in the map's place. Help's tour (`/?tour`)
+ * is the way back with that open over whichever it is.
  *
- * Settings is always over the map, loaded at its own address too: it shows what
- * the map has read (src/settingsData.ts).
+ * The settings and Help are always over the map, loaded at their own address
+ * too: they show what the map has read (src/settingsData.ts, src/helpData.ts).
+ * The rest of the account, loaded at its own address, has no map under it until
+ * one of them is opened.
  */
 import React, {
   Suspense,
@@ -37,7 +38,9 @@ import {
   mapAsk,
   type MapAsk,
   isAiPath,
+  isAccountAreaPath,
   isEventPath,
+  isHelpPath,
   isInfoPath,
   isLostFoundPath,
   isSettingsPath,
@@ -61,7 +64,8 @@ const readySpotApp = () =>
     ReadySpotApp = app.default;
     return app;
   });
-const SettingsPage = React.lazy(() => import("./SettingsPage"));
+const AccountPages = React.lazy(() => import("./AccountPages"));
+const HelpPage = React.lazy(() => import("./HelpPage"));
 const InfoApp = React.lazy(() => import("../info/web/InfoApp"));
 const EventPage = React.lazy(() => import("../spot/web/events/EventPage"));
 const SharedSessionPage = React.lazy(
@@ -101,7 +105,8 @@ const spotUnder = (target: EventTarget | null) => {
 
 /** The paths drawn over the map when a link from it asks for one. */
 export const isOverPath = (pathname: string) =>
-  isSettingsPath(pathname) ||
+  isAccountAreaPath(pathname) ||
+  isHelpPath(pathname) ||
   isAiPath(pathname) ||
   isSpotPath(pathname) ||
   isInfoPath(pathname) ||
@@ -140,11 +145,21 @@ export function followedLink(event: MouseEvent): URL | null {
   return url.origin === window.location.origin ? url : null;
 }
 
-export default function PagesOverMap({ map }: { map: React.ReactNode }) {
+/** Whether the map has to be there: seen, or read by the page over it. */
+const needsMap = (over: string | null) => {
+  if (over === null) return true;
+  const { pathname } = new URL(over, window.location.origin);
+  return !isAccountAreaPath(pathname) || isSettingsPath(pathname);
+};
+
+export default function PagesOverMap({ Map }: { Map: React.ComponentType }) {
   // The page over the map (its path, query and hash), or null for the map.
   const [over, setOver] = useState<string | null>(() =>
     isOverPath(window.location.pathname) ? here() : null,
   );
+  // The map, once it was needed, for as long as the page is open.
+  const [mapped, setMapped] = useState(() => needsMap(over));
+  if (!mapped && needsMap(over)) setMapped(true);
   // The map's own query when the first page opened over it: a link back to
   // the map with another (`/?spot=…`) is a page load, as the map reads it once.
   const mapSearch = useRef(over ? "" : window.location.search);
@@ -171,7 +186,9 @@ export default function PagesOverMap({ map }: { map: React.ReactNode }) {
         setOver(null);
       }
     };
-    const open = (url: URL) => {
+    const open = (url: URL, instead = false) => {
+      // The page that is open, pressed again.
+      if (over && url.pathname + url.search + url.hash === here()) return;
       // A page loaded at its own address has no map behind it to go back to.
       const alone = over !== null && !depth();
       if (!over) {
@@ -182,11 +199,13 @@ export default function PagesOverMap({ map }: { map: React.ReactNode }) {
       // menu closes behind it as it does when focus leaves.
       if (document.activeElement instanceof HTMLElement)
         document.activeElement.blur();
-      window.history.pushState(
-        alone ? null : { overMap: depth() + 1 },
-        "",
-        url,
-      );
+      if (instead) window.history.replaceState(window.history.state, "", url);
+      else
+        window.history.pushState(
+          alone ? null : { overMap: depth() + 1 },
+          "",
+          url,
+        );
       window.scrollTo(0, 0);
       setOver(here());
     };
@@ -204,7 +223,13 @@ export default function PagesOverMap({ map }: { map: React.ReactNode }) {
       if (!url) return;
       if (isOverPath(url.pathname)) {
         event.preventDefault();
-        open(url);
+        // A list's part, left for the list on a phone, is not gone back to.
+        open(
+          url,
+          (event.target as Element).closest("a")?.hasAttribute("data-back"),
+        );
+      } else if (!mapped) {
+        // No map to go back to: the browser loads it.
       } else if (
         over &&
         ((url.pathname === "/" && !url.search) || asksChart(url))
@@ -241,7 +266,7 @@ export default function PagesOverMap({ map }: { map: React.ReactNode }) {
     // or a menu of the page's is open (Escape is theirs), and the map's own
     // Escape (clearing its focus) does not see it.
     const escape = (event: KeyboardEvent) => {
-      if (!over || event.key !== "Escape") return;
+      if (!over || !mapped || event.key !== "Escape") return;
       if (page.current?.querySelector("dialog[open], [aria-expanded='true']"))
         return;
       event.stopImmediatePropagation();
@@ -259,7 +284,7 @@ export default function PagesOverMap({ map }: { map: React.ReactNode }) {
       window.removeEventListener("keydown", escape, true);
       window.removeEventListener("popstate", pop);
     };
-  }, [over]);
+  }, [over, mapped]);
 
   // A spot's page is ready before it is asked for: its code and the list of
   // what is forecast once the map has settled, and the spot's own forecast when
@@ -322,15 +347,29 @@ export default function PagesOverMap({ map }: { map: React.ReactNode }) {
         inert={over ? true : undefined}
         aria-hidden={over ? true : undefined}
       >
-        {map}
+        {mapped && (
+          <Suspense fallback={null}>
+            <Map />
+          </Suspense>
+        )}
       </div>
       {over && (
         <div ref={page}>
-          <PageBoundary key={path}>
+          <PageBoundary
+            // One part of the account, or of Help, after another is the same page.
+            key={
+              isAccountAreaPath(path)
+                ? "account"
+                : isHelpPath(path)
+                  ? "help"
+                  : path
+            }
+          >
             <Suspense fallback={null}>
-              {isSettingsPath(path) ? (
-                // Not keyed: one part of it after another is the same page.
-                <SettingsPage />
+              {isAccountAreaPath(path) ? (
+                <AccountPages at={over} />
+              ) : isHelpPath(path) ? (
+                <HelpPage at={over} />
               ) : isAiPath(path) ? (
                 <AiApp key={over} />
               ) : isInfoPath(path) ? (

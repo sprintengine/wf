@@ -9,6 +9,8 @@ import {
   SPOTS_KEY,
   test,
   settingsPage,
+  openPart,
+  settingsPart,
 } from "./fixtures";
 import { SAMPLE_CLOCK } from "./columns";
 
@@ -1079,12 +1081,12 @@ test.describe("on a desktop", () => {
     const row = siteRow(page, "Spot finder");
     await expect(row).toHaveAttribute("href", "/");
     await page.evaluate(() => ((window as { stayed?: boolean }).stayed = true));
-    // First in the navigation, over the chart, with Settings last.
+    // First in the navigation, over the chart, with Help last.
     const chart = (await siteRow(page, "Chart").boundingBox())!;
-    const settings = (await siteRow(page, "Settings").boundingBox())!;
+    const help = (await siteRow(page, "Help").boundingBox())!;
     const box = (await row.boundingBox())!;
     expect(box.y).toBeLessThan(chart.y);
-    expect(chart.y).toBeLessThan(settings.y);
+    expect(chart.y).toBeLessThan(help.y);
     await row.click();
     await expect(page).toHaveURL(/\/$/);
     await expect(finder(page)).toBeVisible();
@@ -1098,40 +1100,40 @@ test.describe("on a desktop", () => {
       "aria-current",
       "page",
     );
-    await expect(siteRow(page, "Settings")).toBeVisible();
+    await expect(siteRow(page, "Your account")).toBeVisible();
     await siteRow(page, "Chart").click();
     await expect(page).toHaveURL(/\/\?map$/);
     await expect(page.locator("[data-chart-time]")).toBeVisible();
     expect(
       await page.evaluate(() => (window as { stayed?: boolean }).stayed),
     ).toBe(true);
-    // Settings from the finder opens over it, with no page load.
+    // The account from the finder opens over it, with no page load.
     await page.goBack();
     await expect(finder(page)).toBeVisible();
     await page.getByRole("button", { name: "Site menu" }).click();
-    await siteRow(page, "Settings").click();
-    await expect(settingsPage(page)).toBeVisible();
-    await expect(page).toHaveURL(/\/settings$/);
+    await siteRow(page, "Your account").click();
+    await settingsPart(page, "Wind strength");
+    await expect(page).toHaveURL(/\/settings#wind$/);
     expect(
       await page.evaluate(() => (window as { stayed?: boolean }).stayed),
     ).toBe(true);
   });
 
-  test("the spot page's menu is the same navigation, the finder and Settings in it", async ({
+  test("the spot page's menu is the same navigation, the finder and the account in it", async ({
     page,
   }) => {
     await page.goto("/spot/brandon");
     await page.getByRole("button", { name: "Site menu" }).click();
     await expect(siteNav(page).getByRole("link")).toHaveText(SITE_ROW_TEXTS);
     // Neither of the menu's pages is this one, and it has no tools of its own:
-    // and no group: light, dark or auto is in Settings.
+    // and no group: light, dark or auto is a setting.
     await expect(siteNav(page).locator('[aria-current="page"]')).toHaveCount(0);
     await expect(
       page.getByRole("dialog", { name: "Site menu" }).getByRole("group"),
     ).toHaveCount(0);
-    await expect(siteRow(page, "Settings")).toHaveAttribute(
+    await expect(siteRow(page, "Your account")).toHaveAttribute(
       "href",
-      "/settings",
+      "/account",
     );
     const row = siteRow(page, "Spot finder");
     await expect(row).toHaveAttribute("href", "/");
@@ -1139,16 +1141,14 @@ test.describe("on a desktop", () => {
     await expect(finder(page)).toBeVisible({ timeout: 30000 });
   });
 
-  test("Settings from a spot's page is its own page, over the home page", async ({
+  test("a setting opened from a spot's page is over the home page", async ({
     page,
   }) => {
     await page.goto("/spot/brandon");
     await page.getByRole("button", { name: "Site menu" }).click();
-    await siteRow(page, "Settings").click();
-    await expect(settingsPage(page)).toBeVisible({
-      timeout: 30000,
-    });
-    await expect(page).toHaveURL(/\/settings$/);
+    await siteRow(page, "Your account").click();
+    await settingsPart(page, "Wind strength");
+    await expect(page).toHaveURL(/\/settings#wind$/);
     await page.keyboard.press("Escape");
     await expect(page).toHaveURL(/\/$/);
     await expect(finder(page)).toBeVisible();
@@ -1162,7 +1162,7 @@ test.describe("on a desktop", () => {
     await expect(page).toHaveURL(/\/settings$/);
   });
 
-  test("Settings from a spot's page over the finder is over the finder too", async ({
+  test("the account from a spot's page over the finder is over the finder too", async ({
     page,
   }) => {
     await star(page, ["brandon"]);
@@ -1173,9 +1173,9 @@ test.describe("on a desktop", () => {
     await expect(page).toHaveURL(/\/spot\/brandon$/);
     await expect(page.locator(".map-under-page")).toHaveCount(1);
     await page.getByRole("button", { name: "Site menu" }).click();
-    await siteRow(page, "Settings").click();
-    await expect(settingsPage(page)).toBeVisible();
-    await expect(page).toHaveURL(/\/settings$/);
+    await siteRow(page, "Your account").click();
+    await expect(openPart(page)).toBeVisible();
+    await expect(page).toHaveURL(/\/account$/);
     await page.goBack();
     await expect(page).toHaveURL(/\/spot\/brandon$/);
     expect(

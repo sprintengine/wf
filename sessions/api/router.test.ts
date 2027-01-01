@@ -10,15 +10,19 @@ import { faceOf } from "../../site/shared/face";
 import {
   POINTS_MAX,
   SHARED_AT_ONCE,
+  type FreshAwards,
   type Leaderboards,
   type RiderSessions,
   type SavedSession,
   type SessionInput,
   type SessionTrack,
+  type SharedAward,
   type SharedSession,
   type SharedSessions,
   type SpotSessions,
+  type Winners,
 } from "../shared/types";
+import { settleAwards } from "./awards";
 import { memorySessionsRepo } from "./repo-memory";
 
 const HOUR = 3600 * 1000;
@@ -57,11 +61,12 @@ function harness(on = true, wet: boolean | null = true) {
   let t = START;
   let made = 0;
   const now = () => new Date(t);
+  const sessions = memorySessionsRepo(users, now);
   const app = createApp({
     repo: memoryRepo(users),
     community: memoryCommunityRepo(users),
     sessions: {
-      repo: memorySessionsRepo(users, now),
+      repo: sessions,
       limiter: { take: () => {} },
       onWater: async () => wet,
       now,
@@ -85,6 +90,8 @@ function harness(on = true, wet: boolean | null = true) {
     });
   return {
     call,
+    /** What the quarter-hourly pass does. */
+    settle: (first: string) => settleAwards(sessions, now(), first),
     later: (ms: number) => void (t += ms),
     list: async (user?: string) =>
       ((await (await call("GET", "", user)).json()) as SharedSessions).sessions,
@@ -142,6 +149,7 @@ describe("saving a session", () => {
       mine: true,
       sessions: [made],
       trophies: [],
+      awards: [],
     });
     expect(await t.list("cian")).toEqual([]);
     expect((await t.call("GET", "/mine")).status).toBe(401);
@@ -414,6 +422,95 @@ describe("deleting a session", () => {
       t.get<RiderSessions>("/riders/aoife", user);
     expect((await profile("staff")).sessions[0].flags).toBe(1);
     expect((await profile("cian")).sessions[0]).not.toHaveProperty("flags");
+  });
+});
+
+describe("the awards", () => {
+  const won = async () => {
+    const t = harness();
+    await t.save("aoife", { day: "2026-11-30", published: true, km: 30 });
+    await t.save("cian", { day: "2026-11-01", published: true, jibes: 40 });
+    await t.settle("2026-11");
+    return t;
+  };
+
+  it("are on the rider's page, and only the rider is given their links", async () => {
+    const t = await won();
+    const mine = (await t.get<RiderSessions>("/mine", "aoife")).awards!;
+    // Level on speed, which both have.
+    expect(mine.map(({ board }) => board)).toEqual([
+      "speed",
+      "distance",
+      "longest",
+    ]);
+    expect(mine[1]).toEqual({
+      board: "distance",
+      period: "2026-11",
+      value: 30,
+      id: expect.stringMatching(/^[0-9a-z]+$/),
+    });
+    const seen = await t.get<RiderSessions>("/riders/aoife", "cian");
+    expect(seen.awards).toHaveLength(3);
+    for (const award of seen.awards!) expect(award).not.toHaveProperty("id");
+
+    // Whoever has the link can open it, with no sign-in.
+    const shared = await t.get<SharedAward>(`/awards/${mine[1].id}`);
+    expect(shared).toEqual({
+      ...mine[1],
+      name: "aoife",
+      face: faceOf({ id: "dev_aoife", displayName: "aoife" }),
+    });
+    expect((await t.call("GET", "/awards/0123456789abcdef")).status).toBe(404);
+  });
+
+  it("are on the leaderboards, for the last month and the last year", async () => {
+    const t = await won();
+    expect((await t.call("GET", "/awards")).status).toBe(401);
+    const { periods } = await t.get<Winners>("/awards", "niamh");
+    expect(periods.map(({ period }) => period)).toEqual(["2026-11"]);
+    expect(
+      periods[0].winners.map(({ board, handle }) => [board, handle]),
+    ).toEqual([
+      ["speed", "aoife"],
+      ["speed", "cian"],
+      ["distance", "aoife"],
+      ["longest", "aoife"],
+      ["jibes", "cian"],
+    ]);
+    t.later(4 * 24 * HOUR);
+    await t.settle("2026-11");
+    // Nobody rode in December.
+    expect(
+      (await t.get<Winners>("/awards", "niamh")).periods.map((p) => p.period),
+    ).toEqual(["2026"]);
+  });
+
+  it("are news until they have been shown", async () => {
+    const t = await won();
+    const fresh = (user: string) => t.get<FreshAwards>("/awards/fresh", user);
+    expect(await fresh("aoife")).toMatchObject({
+      upTo: "2026-11",
+      awards: [{}, {}, {}],
+    });
+    expect((await t.call("POST", "/awards/seen", "aoife")).status).toBe(204);
+    expect(await fresh("aoife")).toEqual({ upTo: "2026-11", awards: [] });
+    expect((await fresh("cian")).awards).toHaveLength(2);
+    expect(await harness().get<FreshAwards>("/awards/fresh", "aoife")).toEqual({
+      upTo: null,
+      awards: [],
+    });
+  });
+
+  it("go when the team deletes an activity, and not when its rider does", async () => {
+    const t = await won();
+    await t.staff("staff");
+    const drop = async (rider: string, as: string) => {
+      const { sessions } = await t.get<RiderSessions>("/mine", rider);
+      await t.call("DELETE", `/${sessions[0].id}`, as);
+      return (await t.get<RiderSessions>("/mine", rider)).awards;
+    };
+    expect(await drop("aoife", "aoife")).toHaveLength(3);
+    expect(await drop("cian", "staff")).toEqual([]);
   });
 });
 

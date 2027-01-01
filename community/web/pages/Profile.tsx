@@ -506,7 +506,7 @@ function Own({ onSaved }: { onSaved: () => void }) {
           <Button size="sm" onClick={() => void auth.signOut()}>
             Sign out
           </Button>
-          <DeleteAccount />
+          <DeleteAccount auth={auth} />
         </div>
       )}
       <FollowSwitch

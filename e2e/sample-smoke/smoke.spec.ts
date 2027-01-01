@@ -5,7 +5,7 @@ import {
   siteRow,
   SPOTS_KEY,
   test as frozen,
-  settingsPage,
+  settingsPart,
 } from "../fixtures";
 import { SAMPLE_CLOCK } from "../columns";
 import { OPENFREEMAP } from "../../force5/src/chartStyle";
@@ -205,7 +205,9 @@ test.describe("on a desktop", () => {
     );
   });
 
-  test("the site menu opens, and Settings from it", async ({ page }) => {
+  test("the site menu opens, and the account's settings from it", async ({
+    page,
+  }) => {
     await page.goto("/");
     await expect(page.locator("[data-spot-finder]")).toBeVisible({
       timeout: 30000,
@@ -213,10 +215,8 @@ test.describe("on a desktop", () => {
     await page.getByRole("button", { name: "Site menu" }).click();
     await expect(page.getByRole("dialog", { name: "Site menu" })).toBeVisible();
     await expect(siteRow(page, "Chart")).toBeVisible();
-    await siteRow(page, "Settings").click();
-    await expect(settingsPage(page)).toBeVisible({
-      timeout: 30000,
-    });
+    await siteRow(page, "Your account").click();
+    await settingsPart(page, "Wind strength");
   });
 
   test("Use with AI draws a button for each app", async ({ page }) => {

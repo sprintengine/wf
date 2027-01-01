@@ -13,6 +13,7 @@ import {
   isAccountPath,
   isAddWebcamPath,
   isFriendsPath,
+  isHelpPath,
   isLeaderboardsPath,
   isLostFoundPath,
   isPointsPath,
@@ -89,7 +90,9 @@ export function SpotFrame({
                               ? "add-webcam"
                               : isSettingsPath(window.location.pathname)
                                 ? "settings"
-                                : null
+                                : isHelpPath(window.location.pathname)
+                                  ? "help"
+                                  : null
             }
           />
         }

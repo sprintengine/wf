@@ -260,6 +260,16 @@ export class Canvas {
     );
   }
 
+  /** What `draw` does, kept only inside a circle. Its edge is hard: a ring covers it. */
+  within(x: number, y: number, r: number, draw: () => void) {
+    const before = this.pixels.slice();
+    draw();
+    for (let row = 0, i = 0; row < this.height; row++)
+      for (let column = 0; column < this.width; column++, i++)
+        if ((column + 0.5 - x) ** 2 + (row + 0.5 - y) ** 2 > r * r)
+          this.pixels[i] = before[i];
+  }
+
   /** A line through points, round at its joins and its ends. */
   stroke(points: readonly Point[], width: number, colour: Colour) {
     const r = width / 2;

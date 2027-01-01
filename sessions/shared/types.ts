@@ -134,6 +134,8 @@ export interface RiderSessions {
   sessions: SavedSession[];
   /** Theirs now: first, second and third places on the leaderboards. */
   trophies: Trophy[];
+  /** The months and years they won, the latest first. An older answer has none. */
+  awards?: Award[];
 }
 
 export const BOARDS = ["speed", "distance", "longest", "jibes"] as const;
@@ -162,6 +164,44 @@ export interface Trophy {
   period: Period;
   /** 1, 2 or 3. */
   place: number;
+}
+
+/** A month or a year that was won: "2027-01" or "2027". It is kept for good. */
+export interface Award {
+  board: Board;
+  period: string;
+  value: number;
+  /** Its page's, told to its rider alone: whoever has it can see the page. */
+  id?: string;
+}
+
+/** An award on its own page, for anybody with its link. */
+export interface SharedAward extends Award {
+  id: string;
+  /** The rider's nickname. */
+  name: string;
+  /** Their picture (site/shared/face.ts). */
+  face: number;
+}
+
+export interface Winner {
+  board: Board;
+  value: number;
+  handle: string;
+  name: string;
+  /** Their picture (site/shared/face.ts). */
+  face: number;
+}
+/** The last year and the last month that were won, where there are any. */
+export interface Winners {
+  periods: { period: string; winners: Winner[] }[];
+}
+
+/** What a rider has won and not been shown yet. */
+export interface FreshAwards {
+  awards: Award[];
+  /** The last month whose winners are picked, or null before the first. */
+  upTo: string | null;
 }
 
 /** Every board of one period. */

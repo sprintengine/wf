@@ -43,6 +43,7 @@ import {
 } from "../../../ui";
 import { tv } from "../../../ui/tv";
 import { Trophy } from "./Trophy";
+import { Winners } from "./Winners";
 import { useLoaded, type Reader } from "./useSessions";
 
 const styles = tv({
@@ -131,6 +132,8 @@ export function LeaderboardsPage({ reader }: { reader: Reader }) {
   };
   const read = useCallback(() => api.leaderboards(period), [api, period]);
   const { loaded, again } = useLoaded(signedIn ? read : null);
+  const readWinners = useCallback(() => api.winners(), [api]);
+  const { loaded: won } = useLoaded(signedIn ? readWinners : null);
   const all = loaded.state === "ready" ? loaded.value : null;
 
   return (
@@ -190,6 +193,7 @@ export function LeaderboardsPage({ reader }: { reader: Reader }) {
             board={board}
             {...all[board]}
           />
+          {won.state === "ready" && <Winners {...won.value} />}
         </>
       )}
     </main>

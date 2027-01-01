@@ -11,7 +11,9 @@ import { tv } from "./tv";
  * only measures how far the line has to run.
  */
 export const fadeTextStyles = tv({
-  base: "fade-text block min-w-0",
+  // Positioned, so that words for a screen reader alone are cut off with the rest
+  // and do not widen the page.
+  base: "fade-text relative block min-w-0",
 });
 
 /** How fast a line runs across, in pixels a second: a pace it can be read at. */

@@ -13,6 +13,7 @@ import {
   ChevronLeft,
   Copy,
   Heart,
+  Info,
   Menu,
   Plus,
   RotateCw,
@@ -67,6 +68,8 @@ import {
   Slider,
   SpotSearch,
   LevelMark,
+  ListPage,
+  PartHead,
   levels,
   StarGlyphs,
   Switch,
@@ -237,7 +240,6 @@ export default function Gallery() {
   const [stars, setStars] = useState<(typeof STARS)[number]>("4+ stars");
   const [filters, setFilters] = useState(["Spots named “dolly”", "4+ stars"]);
   const [about, setAbout] = useState<(typeof ABOUT)[number]["value"]>("key");
-  const [side, setSide] = useState<(typeof ABOUT)[number]["value"]>("key");
   const [colour, setColour] = useState(true);
   const [live, setLive] = useState(false);
   const [harmonie, setHarmonie] = useState(true);
@@ -622,22 +624,33 @@ export default function Gallery() {
               ]}
             />
           </Spec>
-          <Spec label="Tabs across: a phone, or a page's parts" wide>
+          <Spec label="A page of parts, with its list down the left" wide>
+            <ListPage
+              title="Help"
+              home="#k-seg"
+              named={about}
+              first="key"
+              groups={[
+                {
+                  name: "About the map",
+                  rows: ABOUT.map(({ value, label }) => ({
+                    id: value,
+                    name: String(label),
+                    glyph: <Info size={18} strokeWidth={1.75} />,
+                    href: "#k-seg",
+                  })),
+                },
+              ]}
+            >
+              {() => <PartHead title="Stars" lead="A line under the name." />}
+            </ListPage>
+          </Spec>
+          <Spec label="Tabs: the parts of one panel" wide>
             <Tabs
               aria-label="About the map"
               value={about}
               onChange={setAbout}
               tabs={ABOUT}
-            />
-          </Spec>
-          <Spec label="Tabs down the side: a wide dialog">
-            <Tabs
-              aria-label="About the map, down the side"
-              vertical
-              className="max-w-60"
-              value={side}
-              onChange={setSide}
-              tabs={ABOUT.slice(0, 3)}
             />
           </Spec>
         </Part>

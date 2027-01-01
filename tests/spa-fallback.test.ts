@@ -12,11 +12,13 @@ import {
   isInfoPath,
   isOldFinderPath,
   isEventPath,
+  isAwardPath,
   isSharedSessionPath,
   isLostFoundPath,
   isMarketPath,
   isNotificationsPath,
   isSettingsPath,
+  isHelpPath,
   isSpotPath,
   isRidersPath,
   isTrackPath,
@@ -63,8 +65,10 @@ describe("the SPA fallback", () => {
           isInfoPath(path) ||
           isLostFoundPath(path) ||
           isEventPath(path) ||
+          isAwardPath(path) ||
           isNotificationsPath(path) ||
           isSettingsPath(path) ||
+          isHelpPath(path) ||
           isSharedSessionPath(path) ||
           isOldFinderPath(path),
         from,

@@ -31,9 +31,9 @@ export default function CurrentsKey() {
           circle is slack water.
         </dd>
       </dl>
-      <h4>
+      <h2>
         Channels <small>at spring tides</small>
-      </h4>
+      </h2>
       <table className="mi-models">
         <tbody>
           {TIDAL_STREAM_SITES.map((site) => (

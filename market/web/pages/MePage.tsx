@@ -202,7 +202,7 @@ export default function MePage({ tab }: { tab: string }) {
               me.setData((d) => (d ? { ...d, profile } : d))
             }
           />
-          <DeleteAccount />
+          <DeleteAccount auth={auth} />
         </section>
       )}
     </>

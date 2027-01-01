@@ -47,6 +47,9 @@ wrist, and Gust's answers.
   the report of it that the team settles; a webcam video and the points for it.
 - `friends.spec.ts`: two riders who find each other by email and by link, and
   what each sees of the other on an event, a spot and the leaderboards.
+- `notifications.spec.ts`: an event, a reply and comments at a favourite spot, on
+  a laptop and a phone that were asked for them: encrypted, signed, opened as
+  the phone opens them, kept over a restart and deleted after 60 days.
 - `journeys.spec.ts`: the main journeys in real browsers, a video sent from a
   phone among them.
 

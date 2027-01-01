@@ -1,3 +1,4 @@
+import { browser } from "./browser";
 import { expect, irishDay, mentionsOf, test } from "./fixtures";
 import { ride } from "./rides";
 import { STAFF } from "../community/people";
@@ -238,6 +239,14 @@ test("somebody deletes their account, and nothing of them is left", async ({
   await friend.ask(204, "PUT", `/friends/riders/${handle}`, { email });
   await leaver.ask(204, "PUT", "/friends/riders/cian");
   const { code } = await leaver.get("/friends");
+  // What they follow, what they were told of, and the phone it went to.
+  await leaver.ask(200, "PUT", "/favourites", { spots: ["keel"] });
+  await leaver.ask(204, "PUT", "/notifications/targets", {
+    endpoint: "https://fcm.googleapis.com/fcm/send/purple",
+    keys: (await browser()).keys,
+  });
+  await friend.comment("spots/keel", "<@riders:gobnait> mind the rocks");
+  expect((await leaver.get("/notifications")).unread).toBe(1);
   expect(await friend.get(`/events/${theirs.id}`)).toMatchObject({
     friends: ["Gobnait of the Waves"],
   });
@@ -259,6 +268,23 @@ test("somebody deletes their account, and nothing of them is left", async ({
     photos: [],
   });
   expect((await crowd.read("/market/listings")).total).toBe(0);
+  expect(
+    await world.inspect((db) =>
+      [
+        "favourite_spots",
+        "notifications",
+        "notification_settings",
+        "push_targets",
+      ].map(
+        (table) =>
+          db
+            .prepare(
+              `select count(*) as n from ${table} where user_id = 'dev_gobnait'`,
+            )
+            .get()!.n,
+      ),
+    ),
+  ).toEqual([0, 0, 0, 0]);
   const boards = await friend.get("/sessions/leaderboards?period=all");
   expect(boards.speed.standings).toEqual([]);
   expect(await friend.get("/friends")).toMatchObject({

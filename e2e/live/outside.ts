@@ -156,6 +156,11 @@ export class Outside {
   readonly emails: Email[] = [];
   /** Set to have no email taken, as happens. */
   emailIsDown = false;
+  /** Every web push, sealed as its browser gets it, and where it was sent. */
+  readonly webPushed: { endpoint: string; body: Uint8Array<ArrayBuffer> }[] =
+    [];
+  /** The browsers that are gone, by the address they gave. */
+  readonly goneBrowsers = new Set<string>();
   /** The accounts Clerk was told to delete, by id. */
   readonly deleted: string[] = [];
   /** Addresses asked for that nobody here answers. */
@@ -163,7 +168,13 @@ export class Outside {
   /** Set to have Clerk fail to delete an account, as it may. */
   clerkIsDown = false;
 
-  answer(url: URL, method: string, body: string): Answer {
+  answer(
+    url: URL,
+    method: string,
+    bytes: Uint8Array<ArrayBuffer>,
+    headers: Headers,
+  ): Answer {
+    const body = new TextDecoder().decode(bytes);
     switch (url.hostname) {
       case "api.clerk.com":
         return this.clerk(url, method);
@@ -171,6 +182,8 @@ export class Outside {
         if (this.emailIsDown) return json({}, 500);
         this.emails.push(JSON.parse(body) as Email);
         return json({ messageId: `email-${this.emails.length}` });
+      case "fcm.googleapis.com":
+        return this.browsers(url.href, bytes, headers);
       case "exp.host":
         return this.expo(url.pathname, body);
       case "tiles.openfreemap.org":
@@ -232,6 +245,25 @@ export class Outside {
       last_name: "Neverseen",
       email_addresses: [],
     });
+  }
+
+  /** The push service of a browser's maker, which takes only what is signed. */
+  private browsers(
+    endpoint: string,
+    body: Uint8Array<ArrayBuffer>,
+    headers: Headers,
+  ): Answer {
+    if (
+      !/^vapid t=[\w-]+\.[\w-]+\.[\w-]+, k=[\w-]{87}$/.test(
+        headers.get("Authorization") ?? "",
+      ) ||
+      headers.get("Content-Encoding") !== "aes128gcm" ||
+      !headers.get("TTL")
+    )
+      return { status: 401 };
+    if (this.goneBrowsers.has(endpoint)) return { status: 410 };
+    this.webPushed.push({ endpoint, body });
+    return { status: 201 };
   }
 
   private expo(path: string, body: string): Answer {

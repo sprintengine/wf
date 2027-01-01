@@ -133,11 +133,16 @@ test("Layers is a sheet of the map's colours, the chart's models and its layers,
     "Weather",
     "Tide",
   ]);
-  // Each is a picture of its colours, four of them over its name.
-  await expect(
-    sheet.locator('[data-field-picture="wind"] i').first(),
-  ).toBeVisible();
-  await expect(sheet.locator("[data-field-picture] i")).toHaveCount(16);
+  // Each is a small map with that field on it, in the page's theme alone.
+  const maps = sheet.locator("[data-field-picture] img:visible");
+  await expect(maps).toHaveCount(4);
+  await expect
+    .poll(() =>
+      maps.evaluateAll((all) =>
+        all.every((map) => (map as HTMLImageElement).naturalWidth > 0),
+      ),
+    )
+    .toBe(true);
   const rows = sheet.locator("[data-layers-row]");
   const names = [
     /^Measured wind/,

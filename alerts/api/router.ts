@@ -34,6 +34,7 @@ import {
   readBlend,
   readBlendPointer,
   readModelWind,
+  squaresOf,
   ridesApart,
   staleBlend,
   type Blend,
@@ -184,8 +185,8 @@ export function createAlertsRouter(deps: AlertsDeps) {
     at: number;
     blend: Blend | null;
     ratings: ReturnType<typeof ratingCache> | null;
-    /** The same with the models read too, once a rider rated apart has asked. */
-    apart?: Promise<ReturnType<typeof ratingCache>>;
+    /** The same with the models read too, for the squares a rider rated apart follows. */
+    apart: Map<string, Promise<ReturnType<typeof ratingCache>>>;
   };
   let held: Held | null = null;
   let loading: Promise<Held> | null = null;
@@ -200,7 +201,7 @@ export function createAlertsRouter(deps: AlertsDeps) {
               ? held.blend
               : await readBlend(deps.source!, pointer)
             : null;
-        const fresh: Held = { at: now(), blend, ratings: blend ? ratingCache(blend) : null };
+        const fresh: Held = { at: now(), blend, ratings: blend ? ratingCache(blend) : null, apart: new Map() };
         held = fresh;
         return fresh;
       } finally {
@@ -217,14 +218,22 @@ export function createAlertsRouter(deps: AlertsDeps) {
     const preview = await previewBlend();
     const { blend } = preview;
     // A rider whose stars come from other models than the blend's is rated
-    // from the models themselves, read once for every such rider.
+    // from the models themselves, read once for every such rider of the same squares.
+    const followed = device.rules.flatMap((rule) => rule.spots);
+    const readApart = (from: Blend) => {
+      const key = [...squaresOf(followed)].sort().join();
+      const reading =
+        preview.apart.get(key) ??
+        readModelWind(deps.source!, now(), followed).then((wind) => ratingCache(from, wind));
+      preview.apart.set(key, reading);
+      reading.catch(() => preview.apart.delete(key));
+      return reading;
+    };
     const ratings =
       blend && preview.ratings && ridesApart(blend.pointer, device.rider)
-        ? await (preview.apart ??= readModelWind(deps.source, now()).then((wind) =>
-            ratingCache(blend, wind),
-          ))
+        ? await readApart(blend)
         : preview.ratings;
-    const unknownSpots = [...new Set(device.rules.flatMap((rule) => rule.spots))].filter(
+    const unknownSpots = [...new Set(followed)].filter(
       (id) => !PLACES.has(id) || (blend !== null && !blend.spots[id]),
     );
     if (!blend || !ratings) {

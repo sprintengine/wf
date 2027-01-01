@@ -34,12 +34,14 @@ const styles = tv({
 /** Where there is room for the list under the bell: the theme's rail breakpoint. */
 const WIDE = "(min-width: 56.25rem)";
 
-export function Bell() {
+export function Bell({ className }: { className?: string }) {
   // Whoever is signed in is known before the sign-in has loaded (face.ts).
-  return useFace() && hasNotifications(FEATURES) ? <SignedInBell /> : null;
+  return useFace() && hasNotifications(FEATURES) ? (
+    <SignedInBell className={className} />
+  ) : null;
 }
 
-function SignedInBell() {
+function SignedInBell({ className }: { className?: string }) {
   const s = styles();
   const { api, unread } = useUnread();
   const [open, setOpen] = useState(false);
@@ -72,7 +74,7 @@ function SignedInBell() {
   }, [open]);
 
   return (
-    <div className={s.base()} ref={box}>
+    <div className={s.base({ className })} ref={box}>
       <Button
         ref={bell}
         href={NOTIFICATIONS_HREF}

@@ -491,8 +491,13 @@ export function SiteMenu({
 
   return (
     <div className={styles.root()}>
-      {/* The community has a bell of its own. */}
-      {accountBeside && current !== "community" && <Bell />}
+      {/* The community has a bell of its own, and the marketplace a button of
+          its own that a phone's bar has no room for the bell beside. */}
+      {accountBeside && current !== "community" && (
+        <Bell
+          className={current === "market" ? "max-wide:hidden" : undefined}
+        />
+      )}
       <AccountFace {...account} beside={accountBeside} />
       <Button
         ref={trigger}

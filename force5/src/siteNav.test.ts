@@ -46,6 +46,7 @@ describe("isMissingPath", () => {
       "/spot/brandon",
       "/stars",
       "/spots",
+      "/award/0123",
     ])
       expect(isMissingPath(path), path).toBe(false);
   });

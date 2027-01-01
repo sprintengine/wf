@@ -177,6 +177,7 @@ test("a month is won, shared with a link, and kept until its rider leaves", asyn
 
   await test.step("it goes when the team deletes an activity of theirs", async () => {
     const staff = crowd.member(STAFF);
+    await staff.get("/me");
     const [{ id }] = (await cian.get("/sessions/mine")).sessions;
     await staff.ask(204, "DELETE", `/sessions/${id}`);
     expect(

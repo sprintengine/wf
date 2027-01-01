@@ -1086,6 +1086,42 @@ const RIDERS: Screen[] = [
       await page.locator("[data-ride]").first().click();
       await expect(page.getByRole("dialog").first()).toBeVisible(SLOW);
       await snap("one");
+      await page.keyboard.press("Escape");
+      await page
+        .getByRole("region", { name: "Awards" })
+        .getByRole("button")
+        .first()
+        .click();
+      await expect(
+        page.getByRole("dialog", { name: "Your award" }),
+      ).toBeVisible();
+      await snap("award");
+    },
+  },
+  {
+    section: "riders",
+    id: "award-news",
+    title: "An award, just won",
+    as: "oisin",
+    clock: "wall",
+    async visit({ page, snap }) {
+      await page.goto("/leaderboards");
+      await expect(
+        page.getByRole("dialog", { name: "You won an award" }),
+      ).toBeVisible(SLOW);
+      await snap("page");
+    },
+  },
+  {
+    section: "riders",
+    id: "award",
+    title: "An award, from its link",
+    as: CIAN,
+    clock: "wall",
+    async visit({ page, world, snap }) {
+      await page.goto(`/award/${world.award}`);
+      await expect(page.locator("[data-award-page]")).toBeVisible(SLOW);
+      await snap("page", { full: true });
     },
   },
   {

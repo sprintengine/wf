@@ -542,6 +542,7 @@ export const OWN_BUNDLE_PATHS: readonly RegExp[] = [
   RIDERS_PATH,
   EVENT_PATH,
   SESSION_PATH,
+  AWARD_PATH,
   INFO_PATH,
 ];
 

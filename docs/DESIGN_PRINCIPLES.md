@@ -2810,5 +2810,14 @@ previously". The page is its name, its picture, then its details.
 - **The arrow goes back to the page before,** the spot or the map, as it was
   (shared/web/BackButton.tsx). On a shared link, with nothing behind it, it goes
   to the event's spot.
+- **Its picture is a square, with its details beside it,** then the spot from
+  above with the forecast beside it. The owner, of the picture across the page:
+  "it's all stretched out", and of the page's right: "why is there such a big
+  gap". The two columns fill the window: the pictures stop growing and the
+  rest is the details' and the forecast's. On a phone it is one column, in the
+  same order.
+- **With no picture the spot from above stands in its place,** and the forecast
+  runs across the page under it. A past event with a picture has neither.
+- **The picture pressed opens whole,** for a flyer that the square cuts.
 - **A shared activity has the same arrow,** in place of its Back to the map.
 - **The bar has no way back in it.** It is the same bar as on every other page.

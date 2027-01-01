@@ -23,6 +23,9 @@ async function finder(page: Page) {
 }
 const menu = (page: Page) => page.locator("[data-events-menu]");
 const event = (page: Page) => page.locator("[data-event-page]");
+/** Its picture, which opens whole. */
+const whole = (page: Page) =>
+  event(page).getByRole("button", { name: "See the whole picture" });
 const stack = (page: Page) =>
   page.locator('[data-stack="spot:brandon"] .stack-press');
 
@@ -179,10 +182,37 @@ test("an event is added from its spot's page, on the day it shows", async ({
   await expect(form.getByLabel("From")).toHaveValue("12:00");
   await form.getByLabel("Name").fill(title);
   await form.getByLabel("Kind").selectOption("session");
+  await form
+    .getByLabel("Add a picture or logo")
+    .setInputFiles(".e2e/public/icon-512.png");
+  await expect(form.locator("img")).toBeVisible();
   await form.getByRole("button", { name: "Add to the map" }).click();
   await expect(aoife).toHaveURL(/\/event\/[0-9a-z]+$/);
   await expect(event(aoife)).toContainText(title);
   await expect(event(aoife)).toContainText("Tue 15 September, 12:00 to 14:00");
+  // Its picture is a square with its details beside it, and under that the
+  // spot from above has the forecast beside it, out to the page's edge.
+  const box = async (part: Locator) => (await part.boundingBox())!;
+  const square = await box(whole(aoife));
+  const facts = await box(event(aoife).getByText("Brandon Bay").first());
+  const above = await box(event(aoife).locator("[data-spot-picture]"));
+  const forecast = await box(event(aoife).locator("[data-event-forecast]"));
+  const right = square.x + square.width;
+  expect(Math.abs(square.width - square.height)).toBeLessThan(1);
+  expect(facts.x).toBeGreaterThan(right);
+  expect(facts.y).toBeLessThan(square.y + square.height);
+  expect(above.y).toBeGreaterThan(square.y + square.height);
+  expect(above.x).toBeCloseTo(square.x, 0);
+  expect(forecast.y).toBeCloseTo(above.y, 0);
+  expect(forecast.x).toBeGreaterThan(right);
+  expect(forecast.x + forecast.width).toBeGreaterThan(
+    aoife.viewportSize()!.width - 2 * square.x,
+  );
+  await whole(aoife).click();
+  await expect(aoife.getByRole("dialog", { name: title })).toBeVisible();
+  await aoife.keyboard.press("Escape");
+  await expect(aoife.getByRole("dialog", { name: title })).toHaveCount(0);
+  await expect(event(aoife)).toBeVisible();
 
   // Signed out, it is said beside the forecast and listed on the Social tab,
   // where the form waits for a sign-in.

@@ -58,11 +58,8 @@ import {
   account,
   beacon,
   community,
-<<<<<<< HEAD
-  installApp,
-=======
   friends,
->>>>>>> origin/main
+  installApp,
   lostFound,
   track,
   trophy,

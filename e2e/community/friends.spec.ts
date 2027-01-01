@@ -114,9 +114,11 @@ test("two riders add each other, and see what the other is up to", async ({
   // On a phone the cards are a row to swipe, and the page is no wider for them.
   await expect(gael.getByText("online now").first()).toBeAttached();
   await gael.setViewportSize({ width: 390, height: 844 });
-  expect(await gael.evaluate(() => document.documentElement.scrollWidth)).toBe(
-    390,
-  );
+  // Polled: the spot's tabs keep their wide place until the page hears of the
+  // resize.
+  await expect
+    .poll(() => gael.evaluate(() => document.documentElement.scrollWidth))
+    .toBe(390);
 
   // Fia's page is open in the other browser.
   await gael.goto("/riders/fia");

@@ -533,6 +533,12 @@ export const trophy: GlyphDef = [
   { d: "M7.5 4h9v5.5a4.5 4.5 0 0 1-9 0ZM12 14v3.5M8.5 20h7" },
   { d: "M7.5 5.8H4.2c0 3 1.2 4.6 3.6 5M16.5 5.8h3.3c0 3-1.2 4.6-3.6 5" },
 ];
+/** Friends: two riders. */
+export const friends: GlyphDef = [
+  { cx: 9, cy: 8.4, r: 3.4 },
+  { d: "M2.8 19.4c.5-3.6 2.9-5.6 6.2-5.6s5.7 2 6.2 5.6" },
+  { d: "M15.4 5.3a3.4 3.4 0 0 1 0 6.2M17.6 14.4c2 .8 3.3 2.5 3.6 5" },
+];
 /** What a rider has done for others: a beacon, lit. */
 export const beacon: GlyphDef = [
   { d: "M9.6 9h4.8L16 20H8ZM10 9V5.5h4V9M8.9 14.2h6.2" },

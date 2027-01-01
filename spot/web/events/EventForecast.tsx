@@ -30,7 +30,8 @@ import type { EventWind } from "./eventWind";
 
 const styles = tv({
   slots: {
-    base: "grid content-start gap-4",
+    // The graph takes what the picture beside it leaves.
+    base: "flex h-full flex-col gap-4",
     now: "flex flex-wrap items-center gap-x-4 gap-y-2",
     speed: "flex items-baseline gap-1",
     figure: "text-title tabular-nums",
@@ -39,15 +40,16 @@ const styles = tv({
     arrow: "size-4 shrink-0 fill-none stroke-ink-2",
     stars: "ml-auto",
     notice: "ml-auto text-body font-medium text-warn",
-    graph: "flex gap-1",
-    hour: "grid min-w-0 flex-1 gap-1.5",
-    column: "relative h-24",
+    graph: "flex flex-1 gap-1",
+    hour: "flex min-w-0 flex-1 flex-col gap-1.5",
+    column: "relative min-h-24 flex-1 wide:min-h-40",
     bar: "absolute inset-x-0 bottom-0 rounded-t-sm",
     clock:
       "flex h-4 justify-center text-label whitespace-nowrap text-ink-muted tabular-nums",
     facts: "m-0 flex list-none flex-wrap gap-x-5 gap-y-2 p-0",
     fact: "inline-flex items-center gap-1.5 text-body text-ink-2",
-    quiet: "m-0 text-body text-ink-muted",
+    // In the middle of what the graph would fill.
+    quiet: "m-auto text-center text-body text-ink-muted",
   },
   variants: { on: { false: { bar: "opacity-30" } } },
 });

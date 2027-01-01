@@ -16,6 +16,10 @@ export const avatarStyles = tv({
       // A member's own page.
       xl: { base: "size-33 max-rail:size-18" },
     },
+    // Somebody who is online: a ring clear of the picture, whatever it stands on.
+    online: {
+      true: { base: "outline-2 outline-offset-2 outline-chart-magenta" },
+    },
   },
   defaultVariants: { size: "md" },
 });
@@ -61,18 +65,20 @@ export type AvatarProps = VariantProps<typeof avatarStyles> & {
 
 /**
  * A face for a name. Decoration: the name is always written beside it, so a
- * screen reader is not told it twice.
+ * screen reader is not told it twice. Nor is it told of the
+ * ring of somebody online: words beside the name say so.
  */
 export function Avatar({
   name,
   face = faceOfName(name),
   src,
   size,
+  online,
   className,
 }: AvatarProps) {
   const [broken, setBroken] = useState<string | null>(null);
   const photo = src && broken !== src ? src : null;
-  const styles = avatarStyles({ size });
+  const styles = avatarStyles({ size, online });
   const pictures = size === "lg" || size === "xl" ? LARGE : SMALL;
   return (
     <span className={styles.base({ className })} aria-hidden="true">

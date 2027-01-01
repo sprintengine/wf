@@ -1,7 +1,8 @@
 /**
  * An event's page, at /event/<id>: its name, after an arrow back to where the
- * reader was (shared/web/BackButton.tsx); its picture, or the spot's from above
- * with none; what it is, the forecast for its hours (./EventForecast.tsx), who
+ * reader was (shared/web/BackButton.tsx); its picture with
+ * what it is beside it, then the spot from above with the forecast beside it,
+ * or the spot in its picture's place with none; what it is, the forecast for its hours (./EventForecast.tsx), who
  * is going, the photos they have added and what is said of it. Nobody is named.
  */
 import { Check, Clock, Flag, MapPin, Trash2, Users } from "lucide-react";
@@ -20,7 +21,7 @@ import {
   KEPT_DAYS,
   type MapEvent,
 } from "../../../events/shared/types";
-import { eventDay } from "../../../events/shared/words";
+import { eventDay, goingWords } from "../../../events/shared/words";
 import { starsFromAt } from "../../../force5/src/lead";
 import { loadPrefs, type Prefs } from "../../../force5/src/prefs";
 import {
@@ -44,9 +45,11 @@ import { forecastTitle } from "../../../site/shared/pageTitle";
 import {
   Button,
   ConfirmDialog,
+  Dialog,
   Empty,
   Heading,
   Link,
+  Pressable,
   Skeleton,
 } from "../../../ui";
 import { tv } from "../../../ui/tv";
@@ -56,26 +59,29 @@ import { hasWind, useSpotForecast } from "../useSpotForecast";
 import { usePress } from "../../../shared/web/usePress";
 import { EventForecast } from "./EventForecast";
 import { eventWind, inForecast } from "./eventWind";
-import { EventPhotos } from "./EventPhotos";
+import { EventPhotos, showsPhotos } from "./EventPhotos";
 
 const Comments = lazy(() => import("../../../comments/web/Comments"));
 const AccountRider = lazy(() => import("../../../shared/web/AccountRider"));
 
 const styles = tv({
   slots: {
-    main: "grid w-full max-w-page content-start gap-x-10 gap-y-6 pt-5 pb-12 rail:grid-cols-detail",
+    // Two columns the width of the window: a picture, and what goes with it.
+    main: "grid w-full content-start gap-x-8 gap-y-6 pt-5 pb-12 wide:grid-cols-pictured",
     // The spot page's: the arrow's glyph on the page's left edge, its round
     // target reaching out past it.
-    head: "flex min-w-0 items-start gap-1 rail:col-span-2",
+    head: "flex min-w-0 items-start gap-1",
     back: "-ml-2.5 shrink-0 pointer-coarse:-ml-3",
     name: "min-w-0 flex-1 wrap-anywhere",
+    across: "wide:col-span-full",
     picture:
-      "h-52 w-full overflow-hidden rounded-surface bg-sea-1 wide:h-80 rail:col-span-2",
-    photo: "block object-cover",
+      "aspect-square w-full self-start overflow-hidden rounded-surface bg-well",
+    photo: "block size-full object-cover",
+    above:
+      "aspect-4/3 self-start overflow-hidden rounded-surface bg-sea-1 wide:aspect-square",
+    // The whole of its picture, which the square may cut.
+    whole: "block max-h-svh w-full rounded-control bg-well object-contain",
     words: "grid min-w-0 content-start gap-6",
-    // Under what it is on a phone, and beside the whole of it on a computer.
-    forecast:
-      "rail:col-start-2 rail:row-span-2 rail:row-start-3 rail:self-start",
     facts: "m-0 grid list-none gap-2.5 p-0 text-prose text-ink-2",
     fact: "flex items-start gap-2.5 *:first:mt-0.5 *:first:shrink-0 *:first:text-ink-muted",
     line: "min-w-0 wrap-anywhere",
@@ -121,6 +127,8 @@ export default function EventPage() {
   const [busy, setBusy] = useState(false);
   const [reported, setReported] = useState(false);
   const [removing, setRemoving] = useState(false);
+  /** Its picture is open, whole. */
+  const [large, setLarge] = useState(false);
   useExactTitle(event && forecastTitle(event.title));
 
   const turns = useRef(0);
@@ -176,6 +184,22 @@ export default function EventPage() {
         ? state.spots.find((one) => one.id === event?.spotId)
         : undefined;
   const team = event?.flags !== undefined;
+  // The spot from above: in its picture's place where it has none, and beside
+  // the forecast where it has one.
+  const above = (
+    <div className={s.above()}>
+      {spot && (
+        <SpotPicture
+          className="size-full"
+          spot={spot}
+          hour={wind?.start ?? null}
+          rider={prefs.rider}
+          units={prefs.units}
+        />
+      )}
+    </div>
+  );
+  const hasPhotos = event !== null && showsPhotos(event);
   const alert = error !== null && (
     <p className={s.error()} role="alert">
       {error}
@@ -195,7 +219,7 @@ export default function EventPage() {
         </main>
       ) : !event ? (
         <main className={s.main()}>
-          <div className={s.head({ className: "items-center" })}>
+          <div className={s.head({ className: ["items-center", s.across()] })}>
             <BackButton
               className={s.back()}
               href={FINDER_HREF}
@@ -222,7 +246,7 @@ export default function EventPage() {
         </main>
       ) : (
         <main className={s.main()} data-event-page={event.id}>
-          <div className={s.head()}>
+          <div className={s.head({ className: s.across() })}>
             <BackButton
               className={s.back()}
               href={spotHref(event.spotId)}
@@ -233,23 +257,15 @@ export default function EventPage() {
             </Heading>
           </div>
           {event.photoUrl ? (
-            <img
-              className={s.picture({ className: s.photo() })}
-              src={event.photoUrl}
-              alt=""
-            />
+            <Pressable
+              className={s.picture()}
+              aria-label="See the whole picture"
+              onClick={() => setLarge(true)}
+            >
+              <img className={s.photo()} src={event.photoUrl} alt="" />
+            </Pressable>
           ) : (
-            <div className={s.picture()}>
-              {spot && (
-                <SpotPicture
-                  className="size-full"
-                  spot={spot}
-                  hour={wind?.start ?? null}
-                  rider={prefs.rider}
-                  units={prefs.units}
-                />
-              )}
-            </div>
+            above
           )}
           <div className={s.words()}>
             <ul className={s.facts()}>
@@ -288,7 +304,7 @@ export default function EventPage() {
               )}
               {event.going > 0 && (
                 <Fact glyph={<Users {...GLYPH} />}>
-                  {event.going} {over ? "there" : "going"}
+                  {goingWords(event, over)}
                 </Fact>
               )}
             </ul>
@@ -322,9 +338,10 @@ export default function EventPage() {
               />
             </div>
           </div>
+          {!over && event.photoUrl && above}
           {!over && (
             <EventForecast
-              className={s.forecast()}
+              className={event.photoUrl ? undefined : s.across()}
               event={event}
               now={now}
               prefs={prefs}
@@ -339,8 +356,14 @@ export default function EventPage() {
               }
             />
           )}
-          <div className={s.words()}>
+          {hasPhotos && (
             <EventPhotos event={event} over={over} api={api} onChanged={load} />
+          )}
+          <div
+            className={s.words({
+              className: hasPhotos ? undefined : s.across(),
+            })}
+          >
             {/* The question in front of the page says what went wrong with it. */}
             {!removing && alert}
             {FEATURES.comments && (
@@ -401,6 +424,16 @@ export default function EventPage() {
               )}
             </div>
           </div>
+          <Dialog
+            open={large && event.photoUrl !== null}
+            size="wide"
+            title={event.title}
+            onClose={() => setLarge(false)}
+          >
+            {event.photoUrl && (
+              <img className={s.whole()} src={event.photoUrl} alt="" />
+            )}
+          </Dialog>
           <ConfirmDialog
             open={removing}
             title="Take this event down?"

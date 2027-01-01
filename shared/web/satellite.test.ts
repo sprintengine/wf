@@ -159,7 +159,12 @@ describe("the picture's geometry", () => {
       (picture.metresPerPixel * 600) / 239,
     );
     const moved = inFrame({ ...picture, at: { x: 0.6, y: 0.5 } }, 358, 239);
-    expect(moved.x - 179).toBeCloseTo(0.1 * 1200 * (239 / 600));
+    // A place off the picture's middle is brought to the frame's, as far as
+    // the picture reaches.
+    expect(moved.x).toBeCloseTo(179);
+    const far = inFrame({ ...picture, at: { x: 0.8, y: 0.5 } }, 239, 239);
+    expect(far.x).toBeCloseTo(0.8 * 478 - 239);
+    expect(far.position).toBe("-239px 0px");
   });
 });
 

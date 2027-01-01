@@ -5,7 +5,7 @@
  * VITE_FEATURE_MARKET, VITE_FEATURE_COMMUNITY, VITE_FEATURE_COMMENTS (the
  * comments on spots, lost and found things and listings),
  * VITE_FEATURE_LOST_FOUND, VITE_FEATURE_SESSIONS
- * (riders' activities, their profiles and the leaderboards), VITE_FEATURE_EVENTS
+ * (riders' activities, their profiles, friends and the leaderboards), VITE_FEATURE_EVENTS
  * (events on the maps), VITE_FEATURE_BRITAIN (Britain's riding places),
  * VITE_FEATURE_POINTS (what riders earn for helping:
  * ratings, upvotes, levels and their pages). Off, a section leaves the site menu (the community

@@ -5,8 +5,9 @@
  * the in-app companion under /api/companion, the app's star-condition
  * alerts under /api/alerts, the comments under
  * /api/comments, lost and found under /api/lost-found, the sessions
- * riders save under /api/sessions, events under /api/events, the videos riders
- * send of a spot under /api/videos and the site's own routes (/api/me) beside them, so
+ * riders save under /api/sessions, their friends under /api/friends, events
+ * under /api/events, the videos riders send of a spot under /api/videos and
+ * the site's own routes (/api/me) beside them, so
  * the same routes work behind a same-origin proxy in development and on their
  * own address in production.
  */
@@ -59,6 +60,12 @@ import {
   createPointsRouter,
   type PointsDeps,
 } from "../../../points/api/router.js";
+import {
+  createFriendsRouter,
+  onlineNow,
+  type FriendsDeps,
+} from "../../../friends/api/router.js";
+import { activeMembers } from "../../../site/api/active.js";
 import {
   createVideosRouter,
   type VideosDeps,
@@ -170,6 +177,8 @@ export interface AppDeps {
   sessions?: Omit<SessionsDeps, "people">;
   /** What riders earn for helping. Left out, /api/points is not mounted. */
   points?: Omit<PointsDeps, "people">;
+  /** Who has added whom. It goes with the riders’ sessions. Left out, /api/friends is not mounted. */
+  friends?: Pick<FriendsDeps, "repo" | "limiter" | "now">;
   /** Videos of a spot, sent to the site's team. Left out, /api/videos is not mounted. */
   videos?: Omit<VideosDeps, "people">;
   /** Who is told when a listing is reported. Left out, the Reports tab alone says. */
@@ -234,8 +243,10 @@ export function createApp(deps: AppDeps) {
   if (!features.lostFound)
     app.use("/api/lost-found/*", off("Lost and found is", null));
   if (!features.events) app.use("/api/events/*", off("Events are", null));
-  if (!features.sessions)
+  if (!features.sessions) {
     app.use("/api/sessions/*", off("Riders’ activities are", null));
+    app.use("/api/friends/*", off("Friends are", null));
+  }
 
   if (!features.points) app.use("/api/points/*", off("Points are", null));
 
@@ -247,6 +258,7 @@ export function createApp(deps: AppDeps) {
     "/api/sessions/*",
     "/api/videos/*",
     "/api/points/*",
+    "/api/friends/*",
     "/api/community/*",
     "/api/me",
     "/api/me/*",
@@ -838,6 +850,12 @@ export function createApp(deps: AppDeps) {
       enabled: features.gust,
     }),
   );
+  const friends = features.sessions ? deps.friends?.repo : undefined;
+  const online = friends && onlineNow(friends, deps.friends?.now);
+  const friendIds =
+    friends &&
+    (async (id: string) =>
+      new Set((await friends.of(id)).map((f) => f.userId)));
   if (deps.comments) {
     // A section that is switched off has nothing in it.
     const sections = {
@@ -871,8 +889,10 @@ export function createApp(deps: AppDeps) {
           comments: deps.comments.repo,
           subjects,
           listings: features.market ? repo : undefined,
+          friendsOf: friends && ((id) => friends.of(id)),
           now,
         }),
+        onlineNow: online,
         points: features.points ? deps.points?.repo : undefined,
         ...deps.comments,
       }),
@@ -886,17 +906,46 @@ export function createApp(deps: AppDeps) {
   if (deps.sessions)
     app.route(
       "/api/sessions",
-      createSessionsRouter({ people, ...deps.sessions }),
+      createSessionsRouter({
+        people,
+        friendsOf: friendIds,
+        onlineNow: online,
+        ...deps.sessions,
+      }),
     );
   if (deps.events)
     app.route(
       "/api/events",
-      createEventsRouter({ people, storage, ...deps.events }),
+      createEventsRouter({
+        people,
+        storage,
+        friendsOf: friends && ((id) => friends.mutual(id)),
+        ...deps.events,
+      }),
     );
   if (deps.videos)
     app.route("/api/videos", createVideosRouter({ people, ...deps.videos }));
   if (deps.points)
     app.route("/api/points", createPointsRouter({ people, ...deps.points }));
+  if (deps.friends) {
+    const events = features.events ? deps.events : undefined;
+    app.route(
+      "/api/friends",
+      createFriendsRouter({
+        people,
+        active: () =>
+          activeMembers({
+            sessions: deps.sessions?.repo,
+            comments: features.comments ? deps.comments?.repo : undefined,
+            events: events?.repo,
+          }),
+        sessions: deps.sessions?.repo,
+        events: events && { repo: events.repo, now: events.now ?? now },
+        points: features.points ? deps.points?.repo : undefined,
+        ...deps.friends,
+      }),
+    );
+  }
   if (deps.alerts) app.route("/api/alerts", createAlertsRouter(deps.alerts));
   app.route("/api", createRiderRouter(people, riders));
   app.route(
@@ -918,6 +967,10 @@ export function createApp(deps: AppDeps) {
         async (id) => (await deps.lostFound?.repo.forget(id)) ?? [],
         async (id) => (await deps.events?.repo.forget(id)) ?? [],
         async (id) => (await deps.videos?.repo.forget(id)) ?? [],
+        async (id) => {
+          await deps.friends?.repo.forget(id);
+          return [];
+        },
         async (id) => {
           await deps.sessions?.repo.forget(id);
           return [];

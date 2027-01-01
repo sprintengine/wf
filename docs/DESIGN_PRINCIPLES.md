@@ -2785,23 +2785,6 @@ corner that the rose's ring leaves free, and it is on the phone map's card too.
 It is a mark and no button: a press there opens the spot's page, as anywhere on
 the card.
 
-**2026-12-31 — An empty page has the wordmark's wave, and its pink dot.** The
-owner, of the dot over the wave: "this pink dot could be part of the brand [...]
-if there's no comments or if there's no activity [...] we could reuse this to
-show kind of nice pictures", and of the sea greens over black and white: "I
-really like that green colour".
-
-- **One crest, with spray blown back off it,** and the dot over it as a sun
-  (ui/SeaScene.tsx). It replaces the headland and the half-set sun.
-- **The water in front of the wave is lower than behind it.** The owner: "on the
-  right hand side of the wave, we would expect that it would be lower".
-- **Comments have it too,** where a spot, an event, an activity or a listing has
-  none.
-- **Force 5's lettering has the wave** (ui/Force5.tsx), with its crest in the 5,
-  and the 5 stands close to the e. The F and 5 over a picture has none.
-- **The wave is for the brand and the empty places.** The owner turned it down
-  beside the wind on a spot's page and at the end of the landing page.
-
 **2027-01-01 — A phone is offered the site as an app, once.** The owner: "if
 somebody is visiting on mobile, we could probably have something that points them
 in a direction to install the website as an app".
@@ -2815,6 +2798,49 @@ in a direction to install the website as an app".
   to tap in that browser: numbered steps of a few words, the button's sign in the
   line and its name in bold. No line under a step, and none at the foot.
 - **The installed site opens on the forecast,** never on the landing page.
+
+**2026-12-31 — An empty page has the wordmark's wave, and its pink dot.** The
+owner, of the dot over the wave: "this pink dot could be part of the brand [...]
+if there's no comments or if there's no activity [...] we could reuse this to
+show kind of nice pictures", and of the sea greens over black and white: "I
+really like that green colour".
+
+- **One crest, with spray blown back off it,** and the dot over it as a sun
+  (ui/SeaScene.tsx). It replaces the headland and the half-set sun.
+- **The water in front of the wave is lower than behind it.** The owner: "on the
+  right hand side of the wave, we would expect that it would be lower".
+- **Force 5's lettering has the wave** (ui/Force5.tsx), with its crest in the 5,
+  and the 5 stands close to the e. The F and 5 over a picture has none.
+- **The wave is for the brand and the empty places.** The owner turned it down
+  beside the wind on a spot's page, at the end of the landing page, and over
+  comments with none: "there's enough visual stuff going on in this screen".
+  Those say "No comments yet" and no more.
+
+**2026-12-31 — Friends, and no timeline.** The owner: "you should be able to
+also add friends", and "I don't really want to have to build timelines". So what
+friends do shows where it already was, before everyone else's: their activities
+on a spot's Social tab, their names on an event, and first in a comment's @ list.
+
+- **A list of friends is faces and names.** The owner: "you can click in to see
+  more information". Nothing else is on the row.
+- **Another rider's page has their activities first,** then what they are going
+  to, then their trophies and totals. The owner could not find them at the foot.
+  On a phone they are one row to swipe. The dashboard keeps its own order.
+  How many there are, and their hours, are not counted under the name: "you'd
+  be able to go and look at some stats", which are further down.
+- **The pink ring is for whoever is online now,** clear of their picture, on
+  activities, comments, the leaderboards, the list of friends and their page,
+  which says "Online now" too. The owner: "instead of putting the pink for people
+  who are friends, we should put the pink for people who are live". It is the
+  chart's magenta. The podium keeps its medals' rings. Friends say "Friend" in
+  words.
+- **Adding asks nobody,** since it shows nothing a member could not see already.
+  Who is going to an event is shown only between two who have added each other.
+  Who is online is shown to anybody signed in, as the owner chose, and a rider
+  can hide it.
+- **Riders are found by nickname, by a whole email address or by a link** they
+  send. Somebody who has done nothing on the site is not said to be on it but to
+  whoever has their email or their link.
 
 **2027-01-01 — A leaderboard is always ten places.** The owner asked to be rid
 of the line that stood for an empty board, and whether only the first was shown.
@@ -2831,5 +2857,14 @@ previously". The page is its name, its picture, then its details.
 - **The arrow goes back to the page before,** the spot or the map, as it was
   (shared/web/BackButton.tsx). On a shared link, with nothing behind it, it goes
   to the event's spot.
+- **Its picture is a square, with its details beside it,** then the spot from
+  above with the forecast beside it. The owner, of the picture across the page:
+  "it's all stretched out", and of the page's right: "why is there such a big
+  gap". The two columns fill the window: the pictures stop growing and the
+  rest is the details' and the forecast's. On a phone it is one column, in the
+  same order.
+- **With no picture the spot from above stands in its place,** and the forecast
+  runs across the page under it. A past event with a picture has neither.
+- **The picture pressed opens whole,** for a flyer that the square cuts.
 - **A shared activity has the same arrow,** in place of its Back to the map.
 - **The bar has no way back in it.** It is the same bar as on every other page.

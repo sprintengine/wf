@@ -2,7 +2,10 @@
  * A rider's sessions: your own at /dashboard, all of them, and another's at
  * /riders/<handle>, what they have published. The cups they hold, what it all
  * comes to, the distance by month, and each session as a card with its route
- * drawn on it, which opens to the chart (SessionDialog.tsx).
+ * drawn on it, which opens to the chart (SessionDialog.tsx). On another's page
+ * the sessions are first, and there is the button that adds them as a friend,
+ * their community points, and what they are going to once each has added the
+ * other.
  */
 import { useCallback, useMemo, useState } from "react";
 import {
@@ -10,6 +13,7 @@ import {
   LEADERBOARDS_HREF,
   TRACK_HREF,
   activityFromSearch,
+  eventHref,
   riderHref,
 } from "../../../force5/src/siteNav";
 import type {
@@ -24,6 +28,11 @@ import {
   placeWords,
   sessionDay,
 } from "../../../sessions/shared/words";
+import type { RiderCard } from "../../../friends/shared/types";
+import { levelOf } from "../../../points/shared/types";
+import type { FriendsApi } from "../../../shared/web/friendsApi";
+import { ApiRequestError, said } from "../../../shared/web/http";
+import type { SessionsApi } from "../../../shared/web/sessionsApi";
 import { useExactTitle } from "../../../shared/web/usePageTitle";
 import { DASHBOARD_TITLE, riderTitle } from "../../../site/shared/pageTitle";
 import {
@@ -33,9 +42,15 @@ import {
   Empty,
   Figure,
   Heading,
+  LevelMark,
+  Popover,
+  PopoverItem,
   Pressable,
+  Row,
+  Rows,
   Skeleton,
   Tag,
+  levels,
 } from "../../../ui";
 import { tv } from "../../../ui/tv";
 import { dublinDate } from "../spot";
@@ -59,6 +74,13 @@ const styles = tv({
     cupWords: "grid gap-0.5",
     cupName: "text-prose font-semibold text-ink",
     from: "grid gap-0.5 text-body text-ink-muted",
+    online: "m-0 text-prose font-semibold text-chart-magenta",
+    points: "m-0 flex items-center gap-2 text-prose text-ink-2",
+    // Another's activities: on a phone one row to swipe, so that what is
+    // under them is not a long way down.
+    strip:
+      "m-0 grid list-none grid-cols-cards gap-3 p-0 max-wide:-mx-4 max-wide:flex max-wide:overflow-x-auto max-wide:px-4 max-wide:scrollbar-none",
+    stripItem: "max-wide:w-64 max-wide:shrink-0",
     small: "text-body text-ink-muted",
     top: "grid gap-3 rail:grid-cols-hero",
     figures: "m-0 grid grid-cols-2 gap-3",
@@ -92,13 +114,17 @@ export function RiderPage({
   handle: string | null;
 }) {
   const s = styles();
-  const { api, signedIn } = reader;
+  const { api, friends, signedIn } = reader;
   const read = useCallback(
-    () => (handle ? api.rider(handle) : api.mine()),
-    [api, handle],
+    async (): Promise<Shown> =>
+      handle
+        ? theirs(api, friends, handle)
+        : { rider: await api.mine(), card: null },
+    [api, friends, handle],
   );
   const { loaded, again, set } = useLoaded(signedIn ? read : null);
-  const rider = loaded.state === "ready" ? loaded.value : null;
+  const { rider, card } =
+    loaded.state === "ready" ? loaded.value : { rider: null, card: null };
   useExactTitle(handle && rider ? riderTitle(rider.name) : DASHBOARD_TITLE);
 
   if (loaded.state === "failed")
@@ -131,7 +157,7 @@ export function RiderPage({
         <Skeleton className="h-64 w-full" />
       </main>
     );
-  if (!rider.sessions.length)
+  if (!handle && !rider.sessions.length)
     return (
       <main className={s.main()}>
         <Empty
@@ -152,9 +178,11 @@ export function RiderPage({
     <Sessions
       reader={reader}
       rider={rider}
+      card={card}
       own={!handle}
+      onFriend={again}
       onChange={(sessions) => {
-        set({ ...rider, sessions });
+        set({ rider: { ...rider, sessions }, card });
         // What is published decides the cups.
         again();
       }}
@@ -162,15 +190,58 @@ export function RiderPage({
   );
 }
 
+interface Shown {
+  rider: RiderSessions;
+  /** Null for the reader's own page, and where friends could not be read. */
+  card: RiderCard | null;
+}
+
+const gone = (reason: unknown) =>
+  reason instanceof ApiRequestError && reason.status === 404;
+
+/** A friend who has published nothing yet has a page all the same. */
+async function theirs(
+  api: SessionsApi,
+  friends: FriendsApi,
+  handle: string,
+): Promise<Shown> {
+  const [rides, card] = await Promise.all([
+    api.rider(handle).catch((reason: unknown) => {
+      if (gone(reason)) return reason as ApiRequestError;
+      throw reason;
+    }),
+    friends.rider(handle).catch(() => null),
+  ]);
+  if (!(rides instanceof ApiRequestError)) return { rider: rides, card };
+  if (!card) throw rides;
+  const { name, face, mine } = card;
+  return {
+    rider: {
+      handle: card.handle,
+      name,
+      face,
+      mine,
+      sessions: [],
+      trophies: [],
+    },
+    card,
+  };
+}
+
 function Sessions({
   reader,
   rider,
+  card,
   own,
+  onFriend,
   onChange,
 }: {
   reader: Reader;
   rider: RiderSessions;
+  card: RiderCard | null;
   own: boolean;
+  /** They have been added, or taken off. */
+  onFriend: () => void;
   onChange: (sessions: SavedSession[]) => void;
 }) {
   const s = styles();
@@ -185,19 +256,42 @@ function Sessions({
     [sessions],
   );
   const open = sessions.find((session) => session.id === openId) ?? null;
-  const hours = Math.round(totals.minutes / 60);
   const published = sessions.some((session) => session.published);
+  const activities = (
+    <section className={s.section()} aria-labelledby="sessions">
+      <Heading id="sessions">Activities</Heading>
+      <ul className={own ? s.cards() : s.strip()}>
+        {sessions.slice(0, shown).map((session) => (
+          <li key={session.id} className={own ? undefined : s.stripItem()}>
+            <Ride
+              session={session}
+              own={own}
+              onPress={() => setOpenId(session.id)}
+            />
+          </li>
+        ))}
+      </ul>
+      {sessions.length > shown && (
+        <Button className={s.more()} onClick={() => setShown(shown + PAGE)}>
+          Show more
+        </Button>
+      )}
+    </section>
+  );
   return (
     <main className={s.main()}>
       <div className={s.head()}>
-        <Avatar name={rider.name} face={rider.face} size="lg" />
+        <Avatar
+          name={rider.name}
+          face={rider.face}
+          size="lg"
+          online={card?.online}
+        />
         <div className={s.who()}>
           <Heading level="page">{rider.name}</Heading>
-          <p className={s.line()}>
-            {sessions.length}{" "}
-            {sessions.length === 1 ? "activity" : "activities"}, {hours}{" "}
-            {hours === 1 ? "hour" : "hours"} on the water
-          </p>
+          {card?.online && <p className={s.online()}>Online now</p>}
+          {!sessions.length && <p className={s.line()}>No activities yet</p>}
+          {card && card.points !== null && <Points points={card.points} />}
         </div>
         <div className={s.acts()}>
           {own ? (
@@ -211,7 +305,18 @@ function Sessions({
               )}
             </>
           ) : (
-            rider.mine && <Button href={DASHBOARD_HREF}>Your activities</Button>
+            <>
+              {rider.mine && (
+                <Button href={DASHBOARD_HREF}>Your activities</Button>
+              )}
+              {card && !card.mine && (
+                <FriendButton
+                  api={reader.friends}
+                  card={card}
+                  onChange={onFriend}
+                />
+              )}
+            </>
           )}
           <Button
             href={LEADERBOARDS_HREF}
@@ -223,55 +328,59 @@ function Sessions({
         </div>
       </div>
 
+      {!own && sessions.length > 0 && activities}
+
+      {card && card.going.length > 0 && (
+        <section className={s.section()} aria-labelledby="going">
+          <Heading id="going">Going to</Heading>
+          <Rows>
+            {card.going.map((event) => (
+              <Row
+                key={event.id}
+                inList
+                href={eventHref(event.id)}
+                title={event.title}
+                detail={`${event.spotName}, ${sessionDay(event.day)}, ${event.from}`}
+                chevron
+              />
+            ))}
+          </Rows>
+        </section>
+      )}
+
       <Cups trophies={rider.trophies} />
 
-      <div className={s.top()}>
-        <dl className={s.figures()}>
-          <Total
-            name="Top speed"
-            value={
-              totals.fastest
-                ? boardValue("speed", totals.fastest.topKnots!)
-                : "–"
-            }
-            unit="kn"
-            from={totals.fastest}
-          />
-          <Total
-            name="Longest activity"
-            value={boardValue("longest", totals.longest?.km ?? 0)}
-            unit="km"
-            from={totals.longest}
-          />
-          <Total
-            name="Total distance"
-            value={boardValue("distance", totals.km)}
-            unit="km"
-          />
-          <Total name="Jibes" value={boardValue("jibes", totals.jibes)} />
-        </dl>
-        <MonthBars months={months} />
-      </div>
+      {sessions.length > 0 && (
+        <div className={s.top()}>
+          <dl className={s.figures()}>
+            <Total
+              name="Top speed"
+              value={
+                totals.fastest
+                  ? boardValue("speed", totals.fastest.topKnots!)
+                  : "–"
+              }
+              unit="kn"
+              from={totals.fastest}
+            />
+            <Total
+              name="Longest activity"
+              value={boardValue("longest", totals.longest?.km ?? 0)}
+              unit="km"
+              from={totals.longest}
+            />
+            <Total
+              name="Total distance"
+              value={boardValue("distance", totals.km)}
+              unit="km"
+            />
+            <Total name="Jibes" value={boardValue("jibes", totals.jibes)} />
+          </dl>
+          <MonthBars months={months} />
+        </div>
+      )}
 
-      <section className={s.section()} aria-labelledby="sessions">
-        <Heading id="sessions">Activities</Heading>
-        <ul className={s.cards()}>
-          {sessions.slice(0, shown).map((session) => (
-            <li key={session.id}>
-              <Ride
-                session={session}
-                own={own}
-                onPress={() => setOpenId(session.id)}
-              />
-            </li>
-          ))}
-        </ul>
-        {sessions.length > shown && (
-          <Button className={s.more()} onClick={() => setShown(shown + PAGE)}>
-            Show more
-          </Button>
-        )}
-      </section>
+      {own && activities}
 
       {open && (
         <SessionDialog
@@ -290,6 +399,82 @@ function Sessions({
         />
       )}
     </main>
+  );
+}
+
+/** Their level, and the points that come to it. */
+function Points({ points }: { points: number }) {
+  const s = styles();
+  const level = levelOf(points);
+  const name = levels.find((l) => l.level === level)!.name;
+  return (
+    <p className={s.points()}>
+      <LevelMark level={level} size={22} decorative />
+      {name}, {points} community {points === 1 ? "point" : "points"}
+    </p>
+  );
+}
+
+/** Adds them at a press. Once added it says so, and holds the way to undo it. */
+function FriendButton({
+  api,
+  card,
+  onChange,
+}: {
+  api: FriendsApi;
+  card: RiderCard;
+  onChange: () => void;
+}) {
+  const s = styles();
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
+  const press = async (work: Promise<void>) => {
+    setBusy(true);
+    setFailed(null);
+    try {
+      await work;
+      onChange();
+    } catch (reason) {
+      setFailed(said(reason));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <>
+      {card.added ? (
+        <Popover
+          label="Friends"
+          panelLabel={card.name}
+          disabled={busy}
+          variant="soft"
+        >
+          {(close) => (
+            <PopoverItem
+              onClick={() => {
+                close();
+                void press(api.remove(card.handle));
+              }}
+            >
+              Remove friend
+            </PopoverItem>
+          )}
+        </Popover>
+      ) : (
+        <Button
+          variant="primary"
+          disabled={busy}
+          onClick={() => void press(api.add(card.handle))}
+        >
+          {card.addedYou ? "Add back" : "Add friend"}
+        </Button>
+      )}
+      {failed && (
+        <p className={s.small()} role="alert">
+          {failed}
+        </p>
+      )}
+    </>
   );
 }
 

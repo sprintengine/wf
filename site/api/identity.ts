@@ -8,6 +8,7 @@
  * everyone, so neither is ever read here.
  */
 import { createClerkClient } from "@clerk/backend";
+import type { UsersRepo } from "./repo.js";
 
 export interface Identity {
   /** A username they typed themselves, or null. Never their real name. */
@@ -56,6 +57,37 @@ export function clerkRemoval(secretKey: string | null): IdentityRemoval | null {
     }
   };
 }
+
+/** The id of whoever has this address, lower case and whole, or null. */
+export type EmailLookup = (email: string) => Promise<string | null>;
+
+/**
+ * Asked of the provider each time: the site keeps no copy of anybody's email.
+ * An address nobody has shown to be theirs finds nobody.
+ */
+export function clerkByEmail(secretKey: string | null): EmailLookup {
+  if (!secretKey) return async () => null;
+  const clerk = createClerkClient({ secretKey });
+  return async (email) => {
+    const { data } = await clerk.users.getUserList({ emailAddress: [email] });
+    const owner = data.find((user) =>
+      user.emailAddresses.some(
+        (a) =>
+          a.emailAddress.toLowerCase() === email &&
+          a.verification?.status === "verified",
+      ),
+    );
+    return owner?.id ?? null;
+  };
+}
+
+/** Development only: "aoife@example.com" is "dev_aoife", once she has signed in. */
+export const devByEmail =
+  (users: Pick<UsersRepo, "getUser">): EmailLookup =>
+  async (email) => {
+    const name = /^([^@]+)@example\.com$/.exec(email)?.[1];
+    return name ? ((await users.getUser(`dev_${name}`))?.id ?? null) : null;
+  };
 
 /** Development only: "dev_aoife" is called "aoife", the name the token carried. */
 export function devIdentity(): IdentityLookup {

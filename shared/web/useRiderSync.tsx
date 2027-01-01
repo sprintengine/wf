@@ -3,15 +3,17 @@
  * (./riderSync.ts): once when the page knows who is signed in, which is also
  * the moment they sign in, and again whenever this device changes the
  * rating. Reads their name and picture for the top of the page too
- * (./face.ts). Draws nothing. Every section with a sign-in mounts it inside its
- * auth provider; the map and the spot pages mount it through AccountRider,
- * only on a device that has signed in before.
+ * (./face.ts), and says that they are here (./useOnline.ts). Draws nothing.
+ * Every section with a sign-in mounts it inside its auth provider; the map and
+ * the spot pages mount it through AccountRider, only on a device that has
+ * signed in before.
  */
-import { useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useSiteAuth } from "./auth";
 import type { User } from "../../site/shared/types";
 import { forgetFace, keepFace } from "./face";
 import { request } from "./http";
+import { useOnline } from "./useOnline";
 import {
   PREFS_EVENT,
   riderApi,
@@ -24,7 +26,9 @@ export function RiderSync() {
   const { loaded, signedIn, userId, getToken } = useSiteAuth();
   const token = useRef(getToken);
   token.current = getToken;
-  const api = useMemo(() => riderApi(() => token.current()), []);
+  const ask = useCallback(() => token.current(), []);
+  const api = useMemo(() => riderApi(ask), [ask]);
+  useOnline(loaded && signedIn, ask);
 
   useEffect(() => {
     if (!loaded) return;

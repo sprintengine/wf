@@ -19,7 +19,7 @@ import {
   keptMentions,
   mentionList,
 } from "../../shared/web/mentionList";
-import { TextArea } from "../../ui";
+import { Avatar, TextArea } from "../../ui";
 import { HOVER, tv } from "../../ui/tv";
 import {
   COMMENT_MAX,
@@ -124,10 +124,13 @@ export function MentionBox({
   const query = asked?.query ?? "";
   const matches = useMemo(() => {
     if (!open) return [];
-    const names = new Set(authors.map((a) => a.name));
+    // A friend who has written here too is there once, as a friend.
+    const friends = new Set(items.flatMap((i) => (i.friend ? [i.name] : [])));
+    const writers = authors.filter((a) => !friends.has(a.name));
+    const names = new Set(writers.map((a) => a.name));
     return matchesFor(
       [
-        ...authors,
+        ...writers,
         ...items.filter((i) => i.kind !== "riders" || !names.has(i.name)),
       ],
       query,
@@ -259,7 +262,15 @@ export function MentionBox({
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => pick(item)}
             >
-              <MentionGlyph kind={item.kind} size={18} className={s.glyph()} />
+              {item.friend ? (
+                <Avatar name={item.name} face={item.face} size="xs" />
+              ) : (
+                <MentionGlyph
+                  kind={item.kind}
+                  size={18}
+                  className={s.glyph()}
+                />
+              )}
               <span className="sr-only">{KIND_WORD[item.kind]}</span>
               <span className={s.words()}>
                 <span className={s.name()}>{item.name}</span>

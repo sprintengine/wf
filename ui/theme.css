@@ -1159,6 +1159,9 @@
   /* The hour's card and the picture beside it, the picture a little wider so
      the whole rose stands in it, clear of the reading at its foot. */
   --grid-template-columns-hero: minmax(0, 1fr) minmax(0, 1.15fr);
+  /* An event's picture and what stands beside it, as `grid-cols-pictured`: the
+     picture stops growing, and the rest of the window is the other's. */
+  --grid-template-columns-pictured: minmax(0, min(340px, 36%)) minmax(0, 1fr);
   /* The spot page's graphs: a column of the rows' glyphs, each with the unit
      of its figures under it, beside the hours. */
   --grid-template-columns-graph: 44px minmax(0, 1fr);

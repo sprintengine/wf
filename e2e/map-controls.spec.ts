@@ -205,7 +205,7 @@ test("the map's information is one dialog over the dimmed chart, from the menu's
   await info.getByRole("tab", { name: "Stars" }).click();
   await expect(info.locator("#map-info-stars")).toBeAttached();
   await expect(
-    info.getByRole("link", { name: "Read more about how the stars work →" }),
+    info.getByRole("link", { name: "Our model, explained" }),
   ).toHaveAttribute("href", "/stars");
 });
 

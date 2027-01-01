@@ -58,7 +58,11 @@ import {
   account,
   beacon,
   community,
+<<<<<<< HEAD
   installApp,
+=======
+  friends,
+>>>>>>> origin/main
   lostFound,
   track,
   trophy,
@@ -101,6 +105,7 @@ const ROW_GLYPH: Record<SiteNavRow["id"], GlyphDef> = {
   community,
   "lost-found": lostFound,
   sessions: track,
+  friends,
   leaderboards: trophy,
   contributions: beacon,
   "add-webcam": webcam,

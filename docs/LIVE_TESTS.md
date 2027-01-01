@@ -51,7 +51,8 @@ wrist, and Gust's answers.
   what each sees of the other on an event, a spot and the leaderboards.
 - `notifications.spec.ts`: a reply, and an event at a favourite spot, told to a
   phone: turned on in Settings, sealed by the API, opened as the browser would
-  (`phone.ts`) and shown by the site's own worker.
+  (`phone.ts`) and shown by the site's own worker. Comments there, which are
+  never sent, and a favourite that is the same on a phone and a laptop.
 - `journeys.spec.ts`: the main journeys in real browsers, a video sent from a
   phone among them.
 

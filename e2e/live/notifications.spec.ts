@@ -160,3 +160,82 @@ test("a phone that has said no is let go of, and one left behind is told nothing
     ),
   ).toMatchObject({ n: 0 });
 });
+
+test("comments at a favourite spot are one row under the bell, never sent, and gone in time", async ({
+  crowd,
+  world,
+}) => {
+  const pia = crowd.member("pia");
+  const phone = new Phone("pia-phone");
+  await pia.ask(200, "PUT", "/favourites", { spots: ["keel"] });
+  await pia.ask(204, "PUT", "/notifications/targets", {
+    endpoint: phone.endpoint,
+    keys: phone.keys,
+  });
+  for (const name of ["rory", "sol", "tess"])
+    await crowd.member(name).comment("spots/keel", `${name} is out`);
+  const { items, unread } = await pia.get("/notifications");
+  expect(unread).toBe(1);
+  expect(items).toMatchObject([
+    {
+      kind: "comments",
+      title: expect.stringMatching(/ and 2 others commented at Keel/),
+    },
+  ]);
+  await world.daysPass(1);
+  await world.quarterHour();
+  expect(world.outside.sealed).toEqual([]);
+
+  // Kept for 60 days; what they follow is kept until they stop.
+  await world.daysPass(61);
+  await world.quarterHour();
+  expect((await pia.get("/notifications")).items).toEqual([]);
+  expect(await pia.get("/favourites")).toEqual({ spots: ["keel"] });
+});
+
+test("a favourite is the same on a phone and a laptop, and its event is under the bell", async ({
+  crowd,
+  as,
+}) => {
+  await crowd.member("cian").get("/me");
+  const laptop = await as("aoife");
+  await laptop.goto("/notifications");
+  await laptop
+    .getByRole("main")
+    .getByRole("button", { name: "Sign in" })
+    .click(SLOW);
+  await expect(laptop.getByText("Nothing yet")).toBeVisible(SLOW);
+  await laptop.goto("/spot/dollymount");
+  const kept = laptop.waitForResponse(
+    (reply) =>
+      reply.url().endsWith("/api/favourites") &&
+      reply.request().method() === "PUT",
+    SLOW,
+  );
+  await laptop.getByRole("button", { name: /^Save Dollymount/ }).click(SLOW);
+  await kept;
+  await crowd
+    .member("cian")
+    .ask(201, "POST", "/events", event("Evening downwinder"));
+
+  const phone = await as("aoife", true);
+  await phone.goto("/notifications");
+  await phone
+    .getByRole("main")
+    .getByRole("button", { name: "Sign in" })
+    .click(SLOW);
+  const row = phone.getByRole("main").locator("[data-notification]");
+  await expect(row).toContainText("New event at Dollymount", SLOW);
+  await expect
+    .poll(() => phone.evaluate(() => localStorage.getItem("wingfoil.spots.v1")))
+    .toContain("dollymount");
+  await row.click();
+  await expect(phone).toHaveURL(/\/event\//);
+  await expect(
+    phone.getByRole("heading", { name: "Evening downwinder" }),
+  ).toBeVisible(SLOW);
+  await expect(phone.locator("[data-bell]:visible")).toHaveAccessibleName(
+    "Notifications",
+    SLOW,
+  );
+});

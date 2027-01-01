@@ -1,6 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { CHART_CENTRE_KEY } from "../../src/lastView";
 import { SAMPLE_CLOCK } from "../columns";
+import { withTides } from "../tides";
 import { AOIFE, CIAN } from "./people";
 import { expect, test, unique } from "./fixtures";
 
@@ -13,6 +14,7 @@ import { expect, test, unique } from "./fixtures";
  */
 async function finder(page: Page) {
   await page.clock.setFixedTime(SAMPLE_CLOCK);
+  await withTides(page);
   // The map opens round where the full chart was last looked at: Brandon.
   await page.addInitScript(
     (key) => localStorage.setItem(key, '{"lat":52.27,"lon":-10.05}'),
@@ -80,6 +82,13 @@ test("an event is added, shared, joined, hidden and taken down", async ({
   const forecast = event(aoife).locator("[data-event-forecast]");
   await expect(forecast.locator("[data-on]")).toHaveCount(2);
   await expect(forecast).toContainText("kn");
+  // Every hour's wind is written, and the tide's high and low water.
+  await expect(forecast.locator("[data-block-wind]").first()).toHaveText(
+    /^\d+$/,
+  );
+  await expect(forecast.locator("[data-event-tide]")).toContainText(
+    /High \d\d:\d\d, 4\.1 m/,
+  );
   await expect(event(aoife).locator("[data-spot-picture]")).toBeVisible();
   // The arrow before its name is the one way back, and its name is over its
   // picture.

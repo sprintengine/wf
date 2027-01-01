@@ -155,6 +155,12 @@ describe("reporting", () => {
     expect(await t.list()).toEqual([]);
   });
 
+  it("takes a British spot", async () => {
+    const t = harness();
+    const sent = await t.report("niamh", { ...LOST, spotId: "gb-bantham" });
+    expect(sent.spotId).toBe("gb-bantham");
+  });
+
   it("is limited in pace, and refused to a suspended member", async () => {
     const strict = harness(createLimiter(undefined, LOST_FOUND_RATES));
     for (let i = 0; i < 10; i++) await strict.report("aoife", LOST);

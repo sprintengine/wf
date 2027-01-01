@@ -967,21 +967,22 @@
       color-mix(in srgb, var(--color-landing-shade) 80%, transparent),
     0 0 0 1px var(--ld-rule);
 }
-.ld-tide :is(img, video) {
+.ld :is(.ld-tide, .ld-film-webcam) :is(img, video) {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.ld-tide video {
+.ld :is(.ld-tide, .ld-film-webcam) video {
   opacity: 0;
 }
-.ld-tide video.is-on {
+.ld :is(.ld-tide, .ld-film-webcam) video.is-on {
   opacity: 1;
 }
 .ld-tide-place,
-.ld-tide-level {
+.ld-tide-level,
+.ld-film-webcam span {
   position: absolute;
   top: 16px;
   border-radius: var(--radius-full);
@@ -992,7 +993,8 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-.ld-tide-place {
+.ld-tide-place,
+.ld-film-webcam span {
   left: 16px;
 }
 .ld-tide-level {
@@ -1027,7 +1029,7 @@
   .ld-tide {
     aspect-ratio: 4 / 5;
   }
-  .ld-tide :is(img, video) {
+  .ld .ld-tide :is(img, video) {
     object-position: 38% 50%;
   }
 }
@@ -1087,6 +1089,49 @@
 @media (min-width: 700px) {
   .is-board .ld-tile-page {
     padding-bottom: 0;
+  }
+}
+.is-film .ld-btn {
+  margin-top: 16px;
+}
+/* The phone that a spot was filmed on stands on the webcam made of its video,
+   and over its foot. */
+.ld-film {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.ld-film-webcam {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 5 / 4;
+  overflow: hidden;
+  border-radius: var(--radius-dialog);
+  background: var(--color-landing-night);
+}
+.ld-film .ld-phone {
+  --s: 0.6;
+  margin-top: -96px;
+}
+@media (min-width: 700px) {
+  .is-film {
+    margin-bottom: 40px;
+  }
+  .ld-film-webcam {
+    aspect-ratio: 16 / 9;
+  }
+  .ld-film .ld-phone {
+    --s: 0.45;
+    position: absolute;
+    right: 5%;
+    bottom: -40px;
+    margin: 0;
+  }
+}
+@media (min-width: 1100px) {
+  .ld-film .ld-phone {
+    --s: 0.62;
   }
 }
 /* What earns points, and the marks of the levels under it. */
@@ -1212,6 +1257,7 @@
     row-gap: clamp(36px, 4vw, 56px);
   }
   .is-board,
+  .is-film,
   .is-points,
   .is-event:only-child,
   .is-activity:first-child {

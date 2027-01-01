@@ -126,5 +126,5 @@ test("a comment links what it names, for as long as it is there to open", async 
 
   await reader.goto("/spot/keel#comments");
   await expect(comment("With")).toContainText("an event that’s gone", SLOW);
-  await expect(comment("With").getByRole("link")).toHaveCount(1);
+  await expect(comment("With").locator("a[data-mention]")).toHaveCount(1);
 });

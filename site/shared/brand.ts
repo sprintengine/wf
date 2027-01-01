@@ -87,6 +87,28 @@ export const HOME_BRAND = BRANDS.ie;
 
 const all = Object.values(BRANDS);
 
+/** Britain's riding places are on both sites once they are switched on. */
+const isBritish = (spot: { id: string }) => spot.id.startsWith("gb-");
+
+/**
+ * How many of `spots` are in the place a brand's own words name: wingfoil.ie's
+ * "Ireland: 149 spots" counts Ireland's, though Britain's are on it too.
+ */
+export const spotsAtHome = (
+  spots: Iterable<{ id: string }>,
+  brand: Brand,
+): number =>
+  [...spots].filter((spot) => brand.id !== "ie" || !isBritish(spot)).length;
+
+/** The same brand, its `place` stretched to take in every one of `spots`. */
+export const brandFor = (
+  spots: Iterable<{ id: string }>,
+  brand: Brand = BRAND,
+): Brand =>
+  brand.id === "ie" && [...spots].some(isBritish)
+    ? { ...brand, place: "Ireland and the UK" }
+    : brand;
+
 /** The brand whose own address `hostname` is, or null on any other host. */
 export const brandOfHost = (hostname: string): Brand | null =>
   all.find((b) => b.host === hostname) ?? null;

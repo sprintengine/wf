@@ -10,8 +10,7 @@ import { tv } from "../../../ui/tv";
 import { stillWanted } from "../report/opening";
 import { useHeights, useSpeed } from "../report/said";
 import { compass } from "../spot";
-import type { Conditions } from "./conditions";
-import type { Scene } from "./engine/sea";
+import type { Conditions, Scene } from "./engine";
 import type { Webcam } from "./webcams";
 
 /** How long a tap keeps pause in view. */

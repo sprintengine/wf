@@ -8,6 +8,8 @@ export const WEBCAM_SPOTS = [
   "malahide-estuary",
   "kilcrea",
   "donabate",
+  "donabate-north-beach",
+  "portrane",
 ] as const;
 
 export type WebcamSpot = (typeof WEBCAM_SPOTS)[number];

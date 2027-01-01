@@ -26,13 +26,15 @@ import {
   settings,
   wranglerConfig,
 } from "../../scripts/release/api.mjs";
-import { Outside, tokenFor, type Answer } from "./outside";
+import { Outside, WEBHOOK_KEY, clerkSigned, tokenFor } from "./outside";
+import { userIdOf, type Answer } from "./outside";
 import { STAFF } from "../community/people";
-import { userIdOf } from "./outside";
 
 export const SITE = "https://wingfoil.test";
 export const API = "https://api.wingfoil.test";
 export const ANNOUNCER = "live-announcements-token";
+/** Where the site's team is written to. */
+export const TEAM = "team@example.com";
 
 const DIST = ".e2e/dist";
 const WORKER = "market/api/dist/api.js";
@@ -52,6 +54,8 @@ const production = settings({
   VITE_MARKET_API_URL: API,
   PRODUCTION_FORECAST_BASE_URL: `${SITE}/`,
   FEATURE_ALERTS: "1",
+  FEATURE_MAIL: "1",
+  VITE_CONTACT_EMAIL: TEAM,
   ...Object.fromEntries(SECTIONS.map((s) => [`VITE_FEATURE_${s}`, "1"])),
 });
 const VARS: Record<string, string> = {
@@ -59,6 +63,7 @@ const VARS: Record<string, string> = {
   // The runtime on one computer has nowhere else to keep things.
   JURISDICTION: "",
   CLERK_SECRET_KEY: "sk_test_live",
+  CLERK_WEBHOOK_SIGNING_SECRET: WEBHOOK_KEY,
   SITE_STAFF: userIdOf(STAFF),
   ALERTS_ADMIN_TOKEN: ANNOUNCER,
 };
@@ -135,6 +140,21 @@ export default {
   },
 };`;
 
+/** Cloudflare's Email Service, as far as the API's Worker sees it. */
+const POST_OFFICE = `
+import { WorkerEntrypoint } from "cloudflare:workers";
+export default {};
+export class Email extends WorkerEntrypoint {
+  async send(message) {
+    const res = await this.env.OUTSIDE.fetch("https://email.test/send", {
+      method: "POST",
+      body: JSON.stringify(message),
+    });
+    if (!res.ok) throw new Error("The email was not taken: " + res.status);
+    return res.json();
+  }
+}`;
+
 const esm = (contents: string) => ({
   mainModule: "worker.js",
   modulesRoot: "/",
@@ -173,7 +193,12 @@ export class World {
           return this.mf.dispatchFetch(request.url, request as never);
         if (url.origin === SITE) return reply(asset(url.pathname));
         return reply(
-          this.outside.answer(url, request.method, await request.text()),
+          this.outside.answer(
+            url,
+            request.method,
+            Buffer.from(await request.arrayBuffer()),
+            request.headers,
+          ),
         );
       },
     };
@@ -228,10 +253,23 @@ export class World {
                 exportName: "SiteApi",
               },
               PHOTOS: { type: "r2", name: BUCKET },
+              EMAIL: {
+                type: "worker",
+                worker: "post-office",
+                exportName: "Email",
+              },
             },
             exports: { SiteApi: { type: "durable-object", storage: "sqlite" } },
           },
           dev: { outboundService: outside },
+        },
+        {
+          config: {
+            name: "post-office",
+            compatibilityDate,
+            manifest: esm(POST_OFFICE),
+            env: { OUTSIDE: outside },
+          },
         },
         {
           config: {
@@ -318,6 +356,18 @@ export class World {
   async quarterHour() {
     const worker = await this.mf.getWorker("wingfoil-api");
     await worker.scheduled({ cron: "*/15 * * * *" });
+  }
+
+  /** Something Clerk tells the API of, signed as Clerk signs it. */
+  async clerkSays(event: object, key = WEBHOOK_KEY): Promise<number> {
+    const body = JSON.stringify(event);
+    const res = await this.fetch(`${API}/api/hooks/clerk`, {
+      method: "POST",
+      headers: clerkSigned(body, key),
+      body,
+    });
+    await res.text();
+    return res.status;
   }
 
   fetch(url: string, init?: Record<string, unknown>) {

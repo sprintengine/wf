@@ -12,6 +12,7 @@ import type {
   SessionInput,
   SessionTrack,
   SharedSessions,
+  SpotSessions,
 } from "../../sessions/shared/types";
 import { request, type ApiSettings } from "./http";
 import type { Mentionable } from "../../comments/shared/types";
@@ -47,6 +48,8 @@ export function sessionsApi(getToken: () => Promise<string | null>) {
     mine: () => ask<RiderSessions>("GET", "/mine"),
     rider: (handle: string) =>
       ask<RiderSessions>("GET", `/riders/${encodeURIComponent(handle)}`),
+    atSpot: (id: string) =>
+      ask<SpotSessions>("GET", `/spots/${encodeURIComponent(id)}`),
     leaderboards: (period: Period) =>
       ask<Leaderboards>("GET", `/leaderboards?period=${period}`),
     save: async (input: SessionInput) =>

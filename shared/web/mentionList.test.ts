@@ -1,6 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import type { Mentionable } from "../../comments/shared/types";
 import {
+  MISSED_FRESH_MS,
   dropMentions,
   forgetMention,
   keptMentions,
@@ -30,6 +31,15 @@ it("asks once an hour, and once for two at a time", async () => {
   expect(await mentionList("me", ask, NOW + HOUR - 1)).toEqual([A]);
   expect(ask).toHaveBeenCalledTimes(1);
   await mentionList("me", ask, NOW + HOUR);
+  expect(ask).toHaveBeenCalledTimes(2);
+});
+
+it("asks again after a minute for a name that is not in it", async () => {
+  const ask = vi.fn(async () => ({ items: [A] }));
+  await mentionList("me", ask, NOW);
+  await mentionList("me", ask, NOW + MISSED_FRESH_MS - 1, MISSED_FRESH_MS);
+  expect(ask).toHaveBeenCalledTimes(1);
+  await mentionList("me", ask, NOW + MISSED_FRESH_MS, MISSED_FRESH_MS);
   expect(ask).toHaveBeenCalledTimes(2);
 });
 

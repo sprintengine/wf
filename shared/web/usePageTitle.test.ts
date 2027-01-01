@@ -9,8 +9,8 @@ describe("pageTitle", () => {
   });
 
   it("leaves the marketplace's titles as they were", () => {
-    expect(pageTitle("My account", "Market")).toBe(
-      "My account — wingfoil.ie Market",
+    expect(pageTitle("Your ads", "Marketplace")).toBe(
+      "Your ads — wingfoil.ie Marketplace",
     );
   });
 });
@@ -53,8 +53,8 @@ describe("usePageTitle", () => {
 
   it("is still `— wingfoil.ie Market` from the marketplace's own hook", async () => {
     const market = await mounted(() => import("../../market/web/components"));
-    market.usePageTitle("My account");
+    market.usePageTitle("Your ads");
     effect!();
-    expect(document.title).toBe("My account — wingfoil.ie Market");
+    expect(document.title).toBe("Your ads — wingfoil.ie Marketplace");
   });
 });

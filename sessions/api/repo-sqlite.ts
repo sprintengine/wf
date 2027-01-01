@@ -1,16 +1,20 @@
 /** Riders' sessions in SQLite (./schema.ts). */
 import type { Db, Tx } from "../../market/api/src/db.js";
+import { kmBetween } from "../../lostfound/shared/match.js";
+import type { MemberRow } from "../../site/api/repo.js";
 import type { SharedLine } from "../shared/types.js";
 import {
   SAME_KM,
   SAME_MINUTES,
   type MapLimit,
-  type RiderRow,
   type SessionRow,
   type SessionsRepo,
   type StandingRow,
   type WatchRow,
 } from "./repo.js";
+
+/** A little short, so that the box is never too small. */
+const KM_A_DEGREE = 111;
 
 interface SessionRecord {
   id: string;
@@ -80,6 +84,21 @@ export function sqliteSessionsRepo(
         limit ${limit}`;
       return rows.map(session);
     },
+    async near([lon, lat], km, since) {
+      // A box round the place first, and then the distance itself.
+      const up = km / KM_A_DEGREE;
+      const along = up / Math.cos((lat * Math.PI) / 180);
+      const rows = await sql<SessionRecord[]>`
+        ${read()} where s.lat between ${lat - up} and ${lat + up}
+          and s.lon between ${lon - along} and ${lon + along}
+          and (s.published or s.map_from > ${since})
+        order by s.day desc, s.created_at desc, s.id desc`;
+      return rows
+        .map(session)
+        .filter(
+          ({ at }) => kmBetween({ lon, lat }, { lon: at[0], lat: at[1] }) <= km,
+        );
+    },
     async of(userId) {
       const rows = await sql<SessionRecord[]>`
         ${read()} where s.user_id = ${userId}
@@ -91,7 +110,7 @@ export function sqliteSessionsRepo(
       return rows.length ? session(rows[0]) : null;
     },
     async riders(limit) {
-      return sql<RiderRow[]>`
+      return sql<MemberRow[]>`
         select u.id as "userId", u.handle, u.display_name as name
         from saved_sessions s join users u on u.id = s.user_id
         where s.published

@@ -3,7 +3,7 @@ import { AOIFE, CIAN, STAFF } from "./people";
 import { expect, test, unique } from "./fixtures";
 
 /**
- * The comments at the foot of a spot's page, against the real API: read by
+ * The comments on a spot's Social tab, against the real API: read by
  * anyone, written by a member, reported by another, and settled by the team.
  */
 const comments = (page: Page) => page.getByRole("region", { name: "Comments" });
@@ -11,7 +11,7 @@ const one = (page: Page, text: string) =>
   comments(page).getByRole("listitem").filter({ hasText: text });
 
 async function open(page: Page, spot: string, signIn = true) {
-  await page.goto(`/spot/${spot}`);
+  await page.goto(`/spot/${spot}#comments`);
   await expect(comments(page)).toBeVisible({ timeout: 30000 });
   if (!signIn) return;
   // The page loads the sign-in when it is asked for, and by itself on a
@@ -60,6 +60,35 @@ test("a member comments, everyone reads it, and its author deletes it", async ({
   await page.reload();
   await expect(comments(page)).toBeVisible({ timeout: 30000 });
   await expect(one(page, text)).toHaveCount(0);
+});
+
+test("the forecast says what is new on the Social tab, until it is looked at", async ({
+  page,
+  as,
+}) => {
+  const text = unique("Weed on the slip");
+  const sent = await page.request.post("/api/comments/spots/inch", {
+    headers: { Authorization: `Bearer dev:${AOIFE}` },
+    data: { body: text },
+  });
+  expect(sent.ok(), await sent.text()).toBe(true);
+  const cian = await as(CIAN);
+  await cian.goto("/spot/inch");
+  const tab = (name: string) => cian.getByRole("tab", { name });
+  await expect(tab("Social")).toContainText(/\d+ new/, { timeout: 30000 });
+  await expect(tab("Forecast")).toHaveAttribute("aria-selected", "true");
+  await expect(comments(cian)).toHaveCount(0);
+
+  // The row at the foot opens it as the tab does.
+  await cian.getByRole("button", { name: /^Social.*comment/ }).click();
+  await expect(one(cian, text)).toBeVisible();
+  await expect(cian).toHaveURL(/\/spot\/inch#social$/);
+  await cian.reload();
+  await expect(one(cian, text)).toBeVisible({ timeout: 30000 });
+  await tab("Forecast").click();
+  await expect(cian).toHaveURL(/\/spot\/inch$/);
+  await expect(comments(cian)).toHaveCount(0);
+  await expect(tab("Social")).not.toContainText("new");
 });
 
 test("a comment is reported, and the team sees it from any spot and removes it", async ({

@@ -1303,13 +1303,31 @@ picking a day goes back to it.
 not loading: "Get rid of this at the bottom here." What stayed was a closed
 "Data sources", since the licences ask for the credit.
 
-**2026-12-31 — A spot page ends with its comments, and has no sources line.**
+**2026-12-31 — A spot page has a Social tab.** The owner, of the comments:
+"they're right down at the bottom", and of events and other riders'
+activities: "I think it's a higher level kind of tab". So beside the spot's
+name, or under it where there is no room, are Forecast and Social, over the
+forecast's own Table, Graph and History.
+
+- **The page opens on the forecast,** and says there what the other tab has:
+  how much is new since this device last looked ("8 new", in words), and the
+  next event. A row at the foot of the forecast opens it too.
+- **Social is the events ahead, the activities and the comments,** which stand
+  beside the events on a computer. Add an event and Lost and found are there.
+  An event has the forecast for its own hours.
+- **A spot with no events has those within 30 km,** named by their spots.
+- **An activity is at every spot within 5 km of it,** with the beach beside
+  this one named: which spot is nearest is a matter of where a ride began.
+- **It shows nobody more than they could see already:** what is published is
+  members', what is on the map is everyone's while it is there, and a visitor
+  is told only how many more there are.
+
+**2026-12-31 — A spot page has no sources line.**
 The owner, of "Data sources": "I want those to be hidden. You see them if you
 open up the weather warnings." So a warning's credit and a water notice's are
 under their own chevron, and the rest are listed in the site's terms. A warning
 is its name and its dates: it says what it does to the stars only when it takes
-them. The warnings, Lost and found and the comments are all the width of the
-page, so their edges line up.
+them. The warnings are the width of the page.
 
 ## Still open
 
@@ -2777,9 +2795,62 @@ really like that green colour".
   (ui/SeaScene.tsx). It replaces the headland and the half-set sun.
 - **The water in front of the wave is lower than behind it.** The owner: "on the
   right hand side of the wave, we would expect that it would be lower".
-- **Comments have it too,** where a spot, an event, an activity or a listing has
-  none.
 - **Force 5's lettering has the wave** (ui/Force5.tsx), with its crest in the 5,
   and the 5 stands close to the e. The F and 5 over a picture has none.
 - **The wave is for the brand and the empty places.** The owner turned it down
-  beside the wind on a spot's page and at the end of the landing page.
+  beside the wind on a spot's page, at the end of the landing page, and over
+  comments with none: "there's enough visual stuff going on in this screen".
+  Those say "No comments yet" and no more.
+
+**2026-12-31 — Friends, and no timeline.** The owner: "you should be able to
+also add friends", and "I don't really want to have to build timelines". So what
+friends do shows where it already was, before everyone else's: their activities
+on a spot's Social tab, their names on an event, and first in a comment's @ list.
+
+- **A list of friends is faces and names.** The owner: "you can click in to see
+  more information". Nothing else is on the row.
+- **Another rider's page has their activities first,** then what they are going
+  to, then their trophies and totals. The owner could not find them at the foot.
+  On a phone they are one row to swipe. The dashboard keeps its own order.
+  How many there are, and their hours, are not counted under the name: "you'd
+  be able to go and look at some stats", which are further down.
+- **The pink ring is for whoever is online now,** clear of their picture, on
+  activities, comments, the leaderboards, the list of friends and their page,
+  which says "Online now" too. The owner: "instead of putting the pink for people
+  who are friends, we should put the pink for people who are live". It is the
+  chart's magenta. The podium keeps its medals' rings. Friends say "Friend" in
+  words.
+- **Adding asks nobody,** since it shows nothing a member could not see already.
+  Who is going to an event is shown only between two who have added each other.
+  Who is online is shown to anybody signed in, as the owner chose, and a rider
+  can hide it.
+- **Riders are found by nickname, by a whole email address or by a link** they
+  send. Somebody who has done nothing on the site is not said to be on it but to
+  whoever has their email or their link.
+
+**2027-01-01 — A leaderboard is always ten places.** The owner asked to be rid
+of the line that stood for an empty board, and whether only the first was shown.
+So a board says "Top 10" over its places, and draws those nobody has yet empty,
+with no words about them. Publishing an activity and the reader's own activities
+are buttons at the top. The page opens on all time: on 1 January both the month
+and the year are empty.
+
+**2027-01-01 — An event's name is over its picture, after an arrow back.** The
+owner, of the Map button in the bar: "I didn't come from the map, I came from
+the spot page", and "back obviously brings you back to where you were
+previously". The page is its name, its picture, then its details.
+
+- **The arrow goes back to the page before,** the spot or the map, as it was
+  (shared/web/BackButton.tsx). On a shared link, with nothing behind it, it goes
+  to the event's spot.
+- **Its picture is a square, with its details beside it,** then the spot from
+  above with the forecast beside it. The owner, of the picture across the page:
+  "it's all stretched out", and of the page's right: "why is there such a big
+  gap". The two columns fill the window: the pictures stop growing and the
+  rest is the details' and the forecast's. On a phone it is one column, in the
+  same order.
+- **With no picture the spot from above stands in its place,** and the forecast
+  runs across the page under it. A past event with a picture has neither.
+- **The picture pressed opens whole,** for a flyer that the square cuts.
+- **A shared activity has the same arrow,** in place of its Back to the map.
+- **The bar has no way back in it.** It is the same bar as on every other page.

@@ -46,6 +46,7 @@ const PAGES = [
     "/dashboard",
     "/leaderboards",
     "/riders/nobody",
+    "/friends?add=nobody",
     "/event/nothing",
     "/activity/nothing",
     spotLostFoundHref("brandon"),

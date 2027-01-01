@@ -14,6 +14,8 @@ export const KIND_WORD: Record<Mentionable["kind"], string> = {
 };
 
 const MOST = 8;
+/** Friends, before anything is typed: they come before everything else. */
+const FRIENDS_AT_FIRST = 4;
 /** Of each kind, before anything is typed. */
 const AT_FIRST: Record<Mentionable["kind"], number> = {
   activities: 3,
@@ -22,7 +24,7 @@ const AT_FIRST: Record<Mentionable["kind"], number> = {
   spots: 2,
   listings: 1,
   "lost-found": 1,
-  riders: 0,
+  riders: 2,
 };
 
 export function matchesFor(
@@ -38,9 +40,14 @@ export function matchesFor(
         (id) => items.find((i) => i.kind === "spots" && i.id === id) ?? [],
       ),
     ];
-    return (Object.keys(AT_FIRST) as Mentionable["kind"][]).flatMap((kind) =>
-      mine.filter((i) => i.kind === kind).slice(0, AT_FIRST[kind]),
-    );
+    return [
+      ...mine.filter((i) => i.friend).slice(0, FRIENDS_AT_FIRST),
+      ...(Object.keys(AT_FIRST) as Mentionable["kind"][]).flatMap((kind) =>
+        mine
+          .filter((i) => i.kind === kind && !i.friend)
+          .slice(0, AT_FIRST[kind]),
+      ),
+    ];
   }
   const rank = (item: Mentionable) => {
     const name = fold(item.name);
@@ -56,7 +63,11 @@ export function matchesFor(
       const at = rank(item);
       return at === null ? [] : [{ item, at }];
     })
-    .sort((a, b) => a.at - b.at)
+    .sort(
+      (a, b) =>
+        a.at - b.at ||
+        Number(b.item.friend ?? false) - Number(a.item.friend ?? false),
+    )
     .slice(0, MOST)
     .map(({ item }) => item);
 }

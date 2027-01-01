@@ -26,7 +26,7 @@ async function make(
 }
 
 async function open(page: Page, spot: string) {
-  await page.goto(`/spot/${spot}`);
+  await page.goto(`/spot/${spot}#comments`);
   const button = comments(page).getByRole("button", {
     name: "Sign in to comment",
   });
@@ -152,4 +152,47 @@ test("an @ offers activities and events, and posts links to them", async ({
     });
     expect(gone.status()).toBe(204);
   }
+});
+
+test("an @ finds a member once they have commented, and not before", async ({
+  as,
+  page,
+}) => {
+  const joined = `new${Date.now().toString(36)}`;
+  const aoife = await as(AOIFE);
+  await open(aoife, "inch");
+  await box(aoife).pressSequentially("@inch");
+  await expect(list(aoife).getByRole("option").first()).toBeVisible();
+
+  const headers = { Authorization: `Bearer dev:${joined}` };
+  // Their first request makes them a member.
+  const me = await page.request.get("/api/me", { headers });
+  expect(me.ok(), await me.text()).toBe(true);
+  /** The list Aoife's browser keeps is from before, and two minutes old. */
+  const look = async () => {
+    await box(aoife).fill("");
+    await aoife.evaluate(() => {
+      const key = "wingfoil:mentions.v1";
+      const kept = JSON.parse(localStorage.getItem(key)!);
+      kept.at -= 120000;
+      localStorage.setItem(key, JSON.stringify(kept));
+    });
+    const answer = aoife.waitForResponse("**/api/comments/mentions");
+    await box(aoife).pressSequentially(`@${joined}`);
+    await (await answer).finished();
+  };
+  await look();
+  await expect(list(aoife)).toHaveCount(0);
+
+  const said = await page.request.post("/api/comments/spots/brandon", {
+    headers,
+    data: { body: "Hello" },
+  });
+  expect(said.ok(), await said.text()).toBe(true);
+  await look();
+  await list(aoife).getByRole("option", { name: joined }).click();
+  await comments(aoife).getByRole("button", { name: "Post comment" }).click();
+  await expect(
+    comments(aoife).getByRole("listitem").filter({ hasText: joined }),
+  ).toBeVisible();
 });

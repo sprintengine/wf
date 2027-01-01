@@ -1,10 +1,10 @@
 /**
  * The page of a session that is on the map, at /activity/<id>, for everyone
  * while it is there: its route, how long its rider was out, how far they went
- * and how fast. Pressed on the Spot Finder's map it opens over it, and the way
- * back is the map as it was (src/PagesOverMap.tsx).
+ * and how fast. The arrow before its name goes back to where the reader was
+ * (shared/web/BackButton.tsx).
  */
-import { ArrowLeft, Flag, Trash2 } from "lucide-react";
+import { Flag, Trash2 } from "lucide-react";
 import {
   Suspense,
   lazy,
@@ -29,6 +29,7 @@ import {
   timeLeft,
 } from "../../../sessions/shared/words";
 import { activityPicture } from "../../../share/shared/links";
+import { BackButton } from "../../../shared/web/BackButton";
 import { ShareButton } from "../../../shared/web/ShareDialog";
 import { FEATURES } from "../../../shared/web/features";
 import { said } from "../../../shared/web/http";
@@ -54,6 +55,10 @@ const AccountRider = lazy(() => import("../../../shared/web/AccountRider"));
 const styles = tv({
   slots: {
     main: "grid w-full max-w-form content-start gap-6 pt-5 pb-12",
+    // An event's page's (../events/EventPage.tsx).
+    head: "flex min-w-0 items-start gap-1",
+    back: "-ml-2.5 shrink-0 pointer-coarse:-ml-3",
+    name: "min-w-0 flex-1 wrap-anywhere",
     line: "m-0 text-prose text-ink-2",
     foot: "flex flex-wrap items-center gap-2 border-0 border-t border-line pt-4 *:first:-ml-3",
     quiet: "m-0 text-body text-ink-muted",
@@ -131,20 +136,30 @@ export default function SharedSessionPage() {
         </main>
       ) : (
         <main className={s.main()} data-session-page>
-          <div>
-            <Button
-              className="-ml-3"
-              variant="quiet"
-              size="sm"
-              href={FINDER_HREF}
-            >
-              <ArrowLeft size={16} strokeWidth={1.75} aria-hidden="true" />
-              Back to the map
-            </Button>
+          <div
+            className={s.head({
+              className: session ? undefined : "items-center",
+            })}
+          >
+            <BackButton
+              className={s.back()}
+              href={session?.spotId ? spotHref(session.spotId) : FINDER_HREF}
+              to={(session?.spotId && session.spotName) || "the Spot finder"}
+            />
+            {session ? (
+              <Heading level="page" className={s.name()}>
+                {session.name}’s activity
+              </Heading>
+            ) : (
+              error === null && (
+                <div aria-busy="true" aria-label="Loading">
+                  <Skeleton className="w-64 max-w-full" />
+                </div>
+              )
+            )}
           </div>
-          {session ? (
+          {session && (
             <>
-              <Heading level="page">{session.name}’s activity</Heading>
               <p className={s.line()}>
                 {session.spotId && session.spotName && (
                   <>
@@ -181,12 +196,6 @@ export default function SharedSessionPage() {
                 </div>
               )}
             </>
-          ) : (
-            error === null && (
-              <div aria-busy="true" aria-label="Loading">
-                <Skeleton className="w-64 max-w-full" />
-              </div>
-            )
           )}
           {error !== null && (
             <p className={s.error()} role="alert">

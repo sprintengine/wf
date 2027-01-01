@@ -3,10 +3,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useAccount } from "../../../shared/web/account";
 import { signedInHint } from "../../../shared/web/riderSync";
 import { sessionsApi, type SessionsApi } from "../../../shared/web/sessionsApi";
+import { friendsApi, type FriendsApi } from "../../../shared/web/friendsApi";
 import { said } from "../../../shared/web/http";
 
 export interface Reader {
   api: SessionsApi;
+  friends: FriendsApi;
   /** Null until it is known whether anybody is signed in. */
   signedIn: boolean | null;
   userId: string | null;
@@ -25,10 +27,10 @@ export function useReader(): Reader {
   const [pressed, setPressed] = useState(false);
   const session = useRef(auth);
   session.current = auth;
-  const api = useMemo(
-    () => sessionsApi(async () => (await session.current?.getToken()) ?? null),
-    [],
-  );
+  const apis = useMemo(() => {
+    const getToken = async () => (await session.current?.getToken()) ?? null;
+    return { api: sessionsApi(getToken), friends: friendsApi(getToken) };
+  }, []);
   // The press waits for the sign-in to load, and then opens it.
   useEffect(() => {
     if (!pressed || !auth?.loaded) return;
@@ -36,7 +38,7 @@ export function useReader(): Reader {
     if (!auth.signedIn) auth.signIn();
   }, [pressed, auth]);
   return {
-    api,
+    ...apis,
     signedIn: auth?.loaded ? auth.signedIn : asked ? null : false,
     userId: auth?.userId ?? null,
     asked,

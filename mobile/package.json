@@ -65,7 +65,7 @@
     "verify": "node scripts/verify-route.mjs"
   },
   "private": true,
-  "license": "AGPL-3.0-only",
+  "license": "UNLICENSED",
   "engines": {
     "node": ">=22.12.0"
   }

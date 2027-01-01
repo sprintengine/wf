@@ -136,7 +136,7 @@ test("a report is found from its spot's page and taken down by its author", asyn
   await dialog.getByRole("button", { name: "Post", exact: true }).click();
   await expect(card(aoife, text)).toBeVisible();
 
-  await page.goto("/spot/dollymount");
+  await page.goto("/spot/dollymount#social");
   await page
     .getByRole("main")
     .getByRole("link", { name: /^Lost and found/ })

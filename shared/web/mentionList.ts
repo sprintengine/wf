@@ -1,13 +1,15 @@
 /**
  * What the @ list in a comment offers, kept in this browser so that an @ asks
  * the API for nothing: it is fetched on the first one, and again once it is an
- * hour old. What a rider adds, changes or takes away here is written into it
+ * hour old, or a minute when what is typed is not in it. What a rider adds, changes or takes away here is written into it
  * as it happens (sessionsApi.ts, eventsApi.ts). It goes when they sign out.
  */
 import type { Mentionable, MentionList } from "../../comments/shared/types";
 
 const KEY = "wingfoil:mentions.v1";
 const FRESH_MS = 3600 * 1000;
+/** For a name that is not in it: somebody may have joined since. */
+export const MISSED_FRESH_MS = 60 * 1000;
 
 interface Kept {
   userId: string;
@@ -51,9 +53,10 @@ export function mentionList(
   userId: string,
   fetchList: () => Promise<MentionList>,
   now = Date.now(),
+  freshMs = FRESH_MS,
 ): Promise<Mentionable[]> {
   const kept = current();
-  if (kept?.userId === userId && Math.abs(now - kept.at) < FRESH_MS)
+  if (kept?.userId === userId && Math.abs(now - kept.at) < freshMs)
     return Promise.resolve(kept.items);
   if (asking?.userId === userId) return asking.answer;
   const answer = fetchList()

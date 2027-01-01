@@ -53,6 +53,8 @@ market/api/dist
 !videos/**
 # What riders earn for helping (points/api, points/shared).
 !points/**
+# Who has added whom (friends/api, friends/shared).
+!friends/**
 # Events on the map (events/api, events/shared).
 !events/**
 # The sessions shared on the map (sessions/api, sessions/shared).

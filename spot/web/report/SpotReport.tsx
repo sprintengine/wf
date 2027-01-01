@@ -217,6 +217,9 @@ const styles = tv({
   slots: {
     main: "flex flex-col pb-12",
     title: "flex items-center justify-between gap-4 pt-2 pb-2",
+    // Beside the name, or a row of their own under it where there is no room.
+    tabs: "min-w-0 flex-1",
+    tabsUnder: "pb-1",
     // The way back and the name: the arrow's glyph on the page's left edge,
     // its round target reaching out past it.
     lead: "flex min-w-0 items-center gap-1",
@@ -364,18 +367,20 @@ const styles = tv({
     kWords: "min-w-0",
     kFigure:
       "ml-auto min-w-6 pl-2 text-right font-semibold text-ink tabular-nums",
-    // The hours' table. On a phone its scroller runs out to the screen's
-    // edge, so a column cut there reads as more to the right rather than as
-    // the end of the card, and the hour stays put while the rest scrolls.
+    // The hours' table. Under the theme's `rail`, where its columns may not
+    // all fit, its scroller runs out past the page's margin, so a column cut
+    // there reads as more to the right rather than as the end of the card,
+    // and the hour stays put while the rest scrolls.
     // It is clipped, not hidden, so the hour can stick inside the scroller.
-    scroller: "-mr-4 overflow-x-auto max-wide:mask-fade-end wide:mr-0",
-    scrolled: "w-max min-w-full pr-4 wide:pr-0",
+    scroller: "-mr-4 overflow-x-auto max-rail:mask-fade-end rail:mr-0",
+    scrolled: "w-max min-w-full pr-4 rail:pr-0",
     table:
       "w-full border-collapse overflow-clip rounded-surface bg-sunken on-card font-body text-body tabular-nums",
-    th: "px-3 pt-2.5 pb-2 text-left align-middle font-medium whitespace-nowrap text-ink-muted",
+    // Every column shows from `wide`, closer together until there is room.
+    th: "px-3 wide:max-rail:px-1.5 pt-2.5 pb-2 text-left align-middle font-medium whitespace-nowrap text-ink-muted",
     // A column's glyph and the unit of its figures, on one line.
     thGlyph: "inline-flex items-center gap-1.5",
-    td: "border-0 border-t border-line px-3 py-1 whitespace-nowrap pointer-coarse:py-1.5",
+    td: "border-0 border-t border-line px-3 py-1 whitespace-nowrap wide:max-rail:px-1.5 pointer-coarse:py-1.5",
     // As narrow as its words: the room goes to the figures.
     hour: "sticky left-0 z-2 w-px bg-sunken",
     // An hour's row, pressed to read the page at it. The chosen one is a step
@@ -394,7 +399,7 @@ const styles = tv({
     tableDay: "border-0 border-line not-first:border-t",
     dayRowName: "font-semibold text-ink",
     // The wing the hour would take, beside its stars, where there is room.
-    wing: "hidden pl-1 text-ink-2 wide:inline",
+    wing: "hidden pl-1 text-ink-2 rail:inline",
     narrow: "hidden wide:table-cell",
     // Over the Wind graph on a desktop: the model tabs, a rule, and the
     // rows' switches; over the Waves graph, its rows' switches.
@@ -522,7 +527,9 @@ export function SpotReport({
   actions,
   alerts,
   notices,
-  comments,
+  tabs,
+  social,
+  foot,
   failed,
   pending = false,
 }: {
@@ -574,8 +581,15 @@ export function SpotReport({
   alerts?: React.ReactNode;
   /** The other warnings and notices, under the wind and the waves. */
   notices?: React.ReactNode;
-  /** What riders have lost, found and said at the spot, last on the page. */
-  comments?: React.ReactNode;
+  /** The page's tabs, beside its name. */
+  tabs?: React.ReactNode;
+  /**
+   * What stands in place of the report on the page's other tab, given the
+   * day as `actions` is. The report keeps its day and its hour meanwhile.
+   */
+  social?: ((day: string | null) => React.ReactNode) | null;
+  /** What a rider can add here, last on the page. */
+  foot?: React.ReactNode;
   /** What stands in place of the report where no wind came to show. */
   failed?: React.ReactNode;
   /**
@@ -661,6 +675,9 @@ export function SpotReport({
   const [history, setHistory] = useState(false);
   const [view, setViewNow] = useState<SpotView>(() => loadPrefs().spotView);
   const wide = useWide();
+  // Room for the page's tabs beside its name and the next event
+  // (the theme's `cards`).
+  const beside = useWide("73.75rem");
   const [tidePicked, setTide] = useState<PictureTide | null>(null);
   const [dayAt, setDayAt] = useState(() => {
     if (opening === null) return 0;
@@ -1103,6 +1120,9 @@ export function SpotReport({
       : "low";
   const tide = tidePicked ?? tideShown;
 
+  // The day the page is on, or null as it opens.
+  const dayShown =
+    focus === null && dayOn === 0 ? null : (days[dayOn]?.day.date ?? null);
   const head = (
     <>
       <section className={s.title()}>
@@ -1116,23 +1136,29 @@ export function SpotReport({
           </div>
           {point && <PointLine point={point} />}
         </div>
-        <div className={s.acts()}>
-          {actions?.(
-            focus === null && dayOn === 0
-              ? null
-              : (days[dayOn]?.day.date ?? null),
-          )}
-        </div>
+        {tabs && beside && <div className={s.tabs()}>{tabs}</div>}
+        <div className={s.acts()}>{actions?.(dayShown)}</div>
       </section>
-      {alerts && <div className={s.alerts()}>{alerts}</div>}
+      {tabs && !beside && <div className={s.tabsUnder()}>{tabs}</div>}
     </>
   );
+  const taking = alerts && <div className={s.alerts()}>{alerts}</div>;
+  if (social)
+    return (
+      <UnitsContext.Provider value={units}>
+        <main className={s.main()}>
+          {head}
+          {social(dayShown)}
+        </main>
+      </UnitsContext.Provider>
+    );
   if (failed)
     return (
       <main className={s.main()}>
         {head}
+        {taking}
         {failed}
-        {comments}
+        {foot}
       </main>
     );
 
@@ -1141,6 +1167,7 @@ export function SpotReport({
       <WaveUnitsContext.Provider value={waveUnits}>
         <main className={s.main()}>
           {head}
+          {taking}
           <section className="pt-2" aria-labelledby="the-week">
             <h2 className="sr-only" id="the-week">
               The days ahead
@@ -1367,7 +1394,7 @@ export function SpotReport({
               </p>
             )
           )}
-          {comments}
+          {foot}
         </main>
       </WaveUnitsContext.Provider>
     </UnitsContext.Provider>
@@ -1761,9 +1788,12 @@ const waveShortName = (id: string, wide: boolean) => {
   return wide ? name : name.replace(/^(MI|Copernicus) /, "");
 };
 
-/** Whether the page is laid out for a desktop (the theme's `wide`), kept current. */
-function useWide() {
-  const query = "(min-width: 45rem)";
+/**
+ * Whether the page is laid out for a desktop (the theme's `wide`, or another
+ * of its widths), kept current.
+ */
+function useWide(from = "45rem") {
+  const query = `(min-width: ${from})`;
   const [wide, setWide] = useState(() =>
     typeof matchMedia === "undefined" ? true : matchMedia(query).matches,
   );
@@ -1774,7 +1804,7 @@ function useWide() {
     changed();
     list.addEventListener("change", changed);
     return () => list.removeEventListener("change", changed);
-  }, []);
+  }, [query]);
   return wide;
 }
 

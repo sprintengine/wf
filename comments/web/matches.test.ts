@@ -21,7 +21,20 @@ const ids = (query: string, starred: string[] = []) =>
   matchesFor(ITEMS, query, starred).map((i) => i.id);
 
 it("offers their own things, and starred spots, before anything is typed", () => {
-  expect(ids("", ["inch"])).toEqual(["a1", "a2", "a3", "e1", "inch"]);
+  expect(ids("", ["inch"])).toEqual(["a1", "a2", "a3", "e1", "inch", "aoife"]);
+});
+
+it("puts friends before everything else, and before others as well named", () => {
+  const friend = {
+    ...make("riders", "brid", "Bríd", "Friend"),
+    friend: true as const,
+  };
+  const items = [...ITEMS, make("riders", "brian", "Brian"), friend];
+  const found = (query: string) =>
+    matchesFor(items, query, []).map((i) => i.id);
+  expect(found("").slice(0, 2)).toEqual(["brid", "a1"]);
+  expect(found("").filter((id) => id === "brid")).toHaveLength(1);
+  expect(found("br").slice(0, 2)).toEqual(["brid", "brandon"]);
 });
 
 it("finds by name first, then by kind and by detail", () => {

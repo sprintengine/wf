@@ -21,6 +21,7 @@ export default defineConfig({
       "videos/**/*.test.ts",
       "points/**/*.test.ts",
       "events/**/*.test.ts",
+      "friends/**/*.test.ts",
       "sessions/**/*.test.ts",
       "share/**/*.test.ts",
       "ui/**/*.test.{ts,tsx}",

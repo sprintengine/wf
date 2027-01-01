@@ -52,6 +52,8 @@ export const THEME_NAMES = {
     "form",
     "loupe",
     "side",
+    "event",
+    "event-name",
     "list",
   ],
   spacing: [

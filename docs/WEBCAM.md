@@ -47,6 +47,10 @@ spot's page, from the webcam's empty place there or from the menu
 the same hour, so what matters most is when and where it was filmed, and which
 way it looks.
 
+The page opens on what a webcam is: one beach, half the video sent and half the
+webcam made of it (`video-and-webcam.webp`), and the points and the badge that
+one earns.
+
 - On a phone, "Take video" films on the page with the back camera at its
   widest. The page notes the time, the place and the way the camera looks (the
   phone's compass), since a browser takes the place out of a video's file. With

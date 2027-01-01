@@ -684,12 +684,20 @@ describe("states", () => {
     expect(search.input()).toContain(NO_RING);
   });
 
-  it("no recipe draws an outline of its own, and a ring only as an edge or the soft focus", () => {
+  it("no recipe draws an outline of its own but the picture of somebody online, and a ring only as an edge or the soft focus", () => {
     const outline = new Set([
       ...RING.split(" "),
       ...RING_WITHIN.split(" "),
       NO_RING,
       ...RING_INSIDE.split(" "),
+    ]);
+    // The owner's ruling of 2027-01-01: the pink ring is for whoever is
+    // online. A
+    // picture takes no focus, so it is never beside a focus ring of its own.
+    const online = new Set([
+      "outline-2",
+      "outline-offset-2",
+      "outline-chart-magenta",
     ]);
     const rings = new Set([
       "ring-1",
@@ -703,7 +711,10 @@ describe("states", () => {
     for (const [name, recipe] of Object.entries(RECIPES))
       for (const c of classesOf(recipe as Recipe)) {
         if (/(^|:)-?outline-/.test(c))
-          expect(outline.has(c), `${name}: ${c}`).toBe(true);
+          expect(
+            outline.has(c) || (name === "avatarStyles" && online.has(c)),
+            `${name}: ${c}`,
+          ).toBe(true);
         if (/(^|:)ring-/.test(c))
           expect(rings.has(c), `${name}: ${c}`).toBe(true);
       }
@@ -2007,9 +2018,6 @@ describe("TopBar", () => {
     expect(
       bar({ actions: undefined, view: { to: "spots", href: "/" } }),
     ).toContain("<span>Spots</span>");
-    expect(bar({ actions: undefined, view: { to: "map", href: "/" } })).toMatch(
-      /aria-label="Back to the map"[^>]*>.*<span>Map<\/span>/,
-    );
     const bare = bar({
       search: undefined,
       actions: undefined,

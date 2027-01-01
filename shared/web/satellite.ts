@@ -183,17 +183,25 @@ export function spotPicture(
 }
 
 /**
- * The picture as a frame of `width` x `height` screen pixels shows it,
- * covered and centred (CSS `object-fit: cover`): where the place is, in
- * screen pixels from the frame's corner, and the metres a screen pixel is.
- * A phone's frame is taller than the picture, so its sides are cut off.
+ * The picture as a frame of `width` x `height` screen pixels shows it, covered
+ * (CSS `object-fit: cover`), with the place as near the frame's middle as the
+ * picture's edges allow: where the place is, in screen pixels from the frame's
+ * corner, the metres a screen pixel is, and the `object-position` that puts it
+ * there. A phone's frame is taller than the picture, so its sides are cut off.
  */
 export function inFrame(picture: SpotPicture, width: number, height: number) {
   const k = Math.max(width / picture.width, height / picture.height);
+  const along = (frame: number, drawn: number, at: number) => {
+    const start = Math.min(0, Math.max(frame - drawn, frame / 2 - at * drawn));
+    return { start, place: start + at * drawn };
+  };
+  const x = along(width, picture.width * k, picture.at.x);
+  const y = along(height, picture.height * k, picture.at.y);
   return {
-    x: width / 2 + (picture.at.x - 0.5) * picture.width * k,
-    y: height / 2 + (picture.at.y - 0.5) * picture.height * k,
+    x: x.place,
+    y: y.place,
     metresPerScreenPixel: picture.metresPerPixel / k,
+    position: `${x.start}px ${y.start}px`,
   };
 }
 

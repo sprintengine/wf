@@ -2,7 +2,7 @@
  * The terms of use, at /terms: plain terms for a free forecast site and its
  * connection for AI apps (mcp/api/server.ts). The forecast is a guide and the
  * rider judges the water; the public endpoint is there to use fairly, with no
- * promise that it is always up; the code is AGPL-3.0-only (LICENSE) and the
+ * promise that it is always up; the code is all rights reserved (LICENSE) and the
  * data keeps the licences README.md credits; Irish law. Who runs
  * the site comes from the build (./owner.ts).
  */
@@ -10,10 +10,10 @@ import { AI_HREF } from "../../force5/src/siteNav";
 import { Heading, Link } from "../../ui";
 import { List, P, Section, Strong, Updated } from "./parts";
 import { RUN_BY } from "./owner";
+import { FEATURES } from "../../shared/web/features";
 import { REPOSITORY } from "./Support";
 import { BRAND } from "../../site/shared/brand";
 
-const LICENCE = `${REPOSITORY}/blob/main/LICENSE`;
 const PLACES = `${REPOSITORY}/blob/main/data/locations/README.md`;
 
 export function TermsPage() {
@@ -87,6 +87,41 @@ export function TermsPage() {
         </P>
       </Section>
 
+      {FEATURES.market && (
+        <Section title="Buying and selling gear">
+          <P>
+            The marketplace is where riders sell second-hand wing foiling gear
+            to each other. We only show the ads. We do not own, check or sell
+            the gear, and we take no payment. A deal is between the buyer and
+            the seller, who agree the price, the payment and the handover, and
+            settle any problem between them.
+          </P>
+          <P>If you sell:</P>
+          <List>
+            <li>only offer wing foiling gear that is yours to sell;</li>
+            <li>
+              describe it honestly, with any damage and repairs, and use your
+              own photos of it;
+            </li>
+            <li>
+              do not offer anything stolen, fake, unsafe or against the law to
+              sell;
+            </li>
+            <li>if you sell as a business, say so in the ad;</li>
+            <li>mark the ad as sold once the gear is gone.</li>
+          </List>
+          <P>
+            If you buy, see the gear before you pay, and never send a deposit to
+            hold it. Use a seller's email address only to ask about their ad.
+          </P>
+          <P>
+            If an ad looks wrong, choose "Report this listing" on it. We may
+            take down an ad, or suspend the account behind it, if it breaks
+            these terms or puts other people at risk.
+          </P>
+        </Section>
+      )}
+
       <Section title="Using the forecast in an AI app">
         <P>
           You can add the forecast to an AI app from{" "}
@@ -129,13 +164,10 @@ export function TermsPage() {
 
       <Section title="The code and the data">
         <P>
-          The code that runs {BRAND.name} is free software. You may use, change
-          and share it under the{" "}
-          <Link href={LICENCE}>
-            GNU Affero General Public License, version 3
-          </Link>{" "}
-          (AGPL-3.0-only). If you run a changed version for others to use over
-          the internet, you must offer them its source code.
+          The code that runs {BRAND.name} is ours, and all rights in it are
+          reserved. You may not copy, change or reuse it without our written
+          permission. Versions we published earlier under an open licence stay
+          under that licence.
         </P>
         <P>
           The data the site shows keeps its own licence. It comes from these

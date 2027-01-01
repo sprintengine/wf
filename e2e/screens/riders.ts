@@ -169,5 +169,16 @@ export async function makeRiders(request: APIRequestContext) {
       });
       if (onMap && !shared) shared = saved.id;
     }
+
+  /* ---- friends ---- */
+  for (const [who, friend] of [
+    [AOIFE, "oisin"],
+    ["oisin", AOIFE],
+    [AOIFE, "niamh"],
+    [AOIFE, "tadhg"],
+    [CIAN, AOIFE],
+    ["grainne", AOIFE],
+  ])
+    await send(who, "put", `/api/friends/riders/${friend}`);
   return { event: event.id as string, report: found.id as string, shared };
 }

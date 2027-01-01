@@ -1134,6 +1134,10 @@
   --color-sky-c100: #8f9096;
   --container-loupe: 420px;
   --container-side: 300px;
+  /* What a spot page's tabs need for the next event beside them, as
+     `@max-event:` for its day alone and `@event-name:` for its name too. */
+  --container-event: 350px;
+  --container-event-name: 540px;
   --text-big: 40px;
   --text-big--line-height: 1.05;
   --text-big--font-weight: 600;
@@ -1154,6 +1158,9 @@
   /* The hour's card and the picture beside it, the picture a little wider so
      the whole rose stands in it, clear of the reading at its foot. */
   --grid-template-columns-hero: minmax(0, 1fr) minmax(0, 1.15fr);
+  /* An event's picture and what stands beside it, as `grid-cols-pictured`: the
+     picture stops growing, and the rest of the window is the other's. */
+  --grid-template-columns-pictured: minmax(0, min(340px, 36%)) minmax(0, 1fr);
   /* The spot page's graphs: a column of the rows' glyphs, each with the unit
      of its figures under it, beside the hours. */
   --grid-template-columns-graph: 44px minmax(0, 1fr);

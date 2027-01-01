@@ -1,9 +1,9 @@
 /** An EventsRepo on plain maps, with the SQLite one's semantics. */
-import type { MemoryUsersRepo } from "../../site/api/repo-memory.js";
+import { membersOf, type MemoryUsersRepo } from "../../site/api/repo-memory.js";
 import type { EventRow, EventsRepo, NewEvent, PhotoRow } from "./repo.js";
 
 export function memoryEventsRepo(
-  users: Pick<MemoryUsersRepo, "peek">,
+  users: Pick<MemoryUsersRepo, "peek" | "isForgotten">,
 ): EventsRepo {
   const events = new Map<string, NewEvent>();
   const going = new Map<string, Set<string>>();
@@ -52,6 +52,18 @@ export function memoryEventsRepo(
       const e = events.get(id);
       return e ? row(e) : null;
     },
+    async authors(limit) {
+      const handleOf = (e: NewEvent) => users.peek(e.authorId)!.handle;
+      const latest = [...events.values()].sort(
+        (a, b) =>
+          b.day.localeCompare(a.day) || (handleOf(a) < handleOf(b) ? -1 : 1),
+      );
+      return membersOf(
+        users,
+        latest.map((e) => e.authorId),
+        limit,
+      );
+    },
     async add(event) {
       check(event.authorId);
       events.set(event.id, { ...event });
@@ -71,6 +83,13 @@ export function memoryEventsRepo(
     async goingTo(userId) {
       return new Set(
         [...going].flatMap(([id, who]) => (who.has(userId) ? [id] : [])),
+      );
+    },
+    async goingAmong(userIds) {
+      return [...going].flatMap(([eventId, who]) =>
+        userIds.flatMap((userId) =>
+          who.has(userId) ? { eventId, userId } : [],
+        ),
       );
     },
     async photosOf(eventIds) {

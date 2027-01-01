@@ -39,7 +39,9 @@
     "../../sessions/api",
     "../../sessions/shared",
     "../../events/api",
-    "../../events/shared"
+    "../../events/shared",
+    "../../friends/api",
+    "../../friends/shared"
   ],
   "exclude": [
     "src/**/*.test.ts",
@@ -55,6 +57,7 @@
     "../../videos/**/*.test.ts",
     "../../events/**/*.test.ts",
     "../../sessions/**/*.test.ts",
+    "../../friends/**/*.test.ts",
     "../../alerts/api/testing.ts",
     "../../mcp/api/testing.ts"
   ]

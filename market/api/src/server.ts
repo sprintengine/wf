@@ -14,13 +14,16 @@ import { createBudget } from "../../../companion/api/budget.js";
 import { sqliteLedger } from "../../../companion/api/budget-sqlite.js";
 import { fakeClient } from "../../../companion/api/fake.js";
 import { sqliteEventsRepo } from "../../../events/api/repo-sqlite.js";
+import { sqliteFriendsRepo } from "../../../friends/api/repo-sqlite.js";
 import { sqliteLostFoundRepo } from "../../../lostfound/api/repo-sqlite.js";
 import type { ForecastSource } from "../../../mcp/api/httpSource.js";
 import { sqliteSessionsRepo } from "../../../sessions/api/repo-sqlite.js";
 import type { Mailer } from "../../../site/api/mail.js";
 import {
+  clerkByEmail,
   clerkIdentity,
   clerkRemoval,
+  devByEmail,
   devIdentity,
 } from "../../../site/api/identity.js";
 import { setStaff, sqliteUsersRepo } from "../../../site/api/repo-sqlite.js";
@@ -74,12 +77,19 @@ export async function createServer(
   });
   const evaluating = features.alerts && config.alerts.evaluate;
 
+  const users = sqliteUsersRepo(db, config.staff);
+  const teamMail =
+    send && config.mail?.replyTo
+      ? { siteUrl: config.mail.siteUrl, to: config.mail.replyTo, send }
+      : undefined;
+
   const app = createApp({
     repo: sqliteRepo(db),
     community: sqliteCommunityRepo(db),
     people: {
-      users: sqliteUsersRepo(db, config.staff),
+      users,
       identity: signedIn ? clerkIdentity(auth.clerkSecretKey) : devIdentity(),
+      byEmail: signedIn ? clerkByEmail(auth.clerkSecretKey) : devByEmail(users),
       removeIdentity: signedIn
         ? clerkRemoval(auth.clerkSecretKey)
         : async () => {},
@@ -89,16 +99,15 @@ export async function createServer(
     lostFound: { repo: sqliteLostFoundRepo(db) },
     events: { repo: sqliteEventsRepo(db) },
     sessions: { repo: sqliteSessionsRepo(db) },
+    friends: { repo: sqliteFriendsRepo(db) },
     videos: {
       repo: sqliteVideosRepo(db),
       files: videos,
       forecast,
-      mail:
-        send && config.mail?.replyTo
-          ? { siteUrl: config.mail.siteUrl, to: config.mail.replyTo, send }
-          : undefined,
+      mail: teamMail,
     },
     points: { repo: sqlitePointsRepo(db), forecast },
+    reportMail: teamMail,
     clerkMail:
       config.mail && send
         ? { ...config.mail, community: features.community, send }

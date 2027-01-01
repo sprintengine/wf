@@ -1,11 +1,12 @@
-import { describe, expect, it } from "vitest";
-import { createApp } from "./app";
+import { describe, expect, it, vi } from "vitest";
+import { createApp, type AppDeps } from "./app";
 import { devVerifier } from "./auth";
 import { memoryRepo } from "./repo-memory";
 import type { Storage } from "./storage";
 import { memoryRepo as memoryCommunityRepo } from "../../../community/api/repo-memory";
 import { devIdentity } from "../../../site/api/identity";
 import { memoryUsersRepo } from "../../../site/api/repo-memory";
+import type { Letter } from "../../../site/api/mail";
 import type { User } from "../../../site/shared/types";
 import type {
   Listing,
@@ -39,7 +40,7 @@ function fakeStorage(): Storage & { deleted: string[] } {
   };
 }
 
-function harness() {
+function harness(over: Partial<AppDeps> = {}) {
   const users = memoryUsersRepo();
   const repo = memoryRepo(users);
   const storage = fakeStorage();
@@ -52,6 +53,7 @@ function harness() {
     storagePrefix: "market",
     corsOrigins: "*",
     authMode: "dev",
+    ...over,
   });
   const request = async (
     method: string,
@@ -611,8 +613,8 @@ describe("site API: /api/me", () => {
 });
 
 describe("reports, takedowns and limits", () => {
-  async function listed() {
-    const h = harness();
+  async function listed(over: Partial<AppDeps> = {}) {
+    const h = harness(over);
     await h.call("PUT", "/me", profile, "aoife");
     const { body } = await h.call("POST", "/listings", wing(), "aoife");
     await h.request("GET", "/api/me", undefined, "sorcha");
@@ -635,6 +637,48 @@ describe("reports, takedowns and limits", () => {
     expect(body).toHaveLength(1);
     expect(body[0].reports).toHaveLength(1);
     expect(body[0].reports[0]).toMatchObject(report);
+  });
+
+  it("emails the team each new report, and not one put another way", async () => {
+    const letters: { to: string; letter: Letter }[] = [];
+    const { call, id } = await listed({
+      reportMail: {
+        siteUrl: "https://site.test",
+        to: "team@example.com",
+        send: async (to, letter) => void letters.push({ to, letter }),
+      },
+    });
+    const path = `/listings/${id}/report`;
+    const note = "Seen <b>elsewhere</b>";
+    await call("POST", path, { reason: "stolen", note }, "brian");
+    await call("POST", path, { reason: "scam" }, "brian");
+    expect(letters).toHaveLength(1);
+    const [{ to, letter }] = letters;
+    expect(to).toBe("team@example.com");
+    expect(letter.subject).toBe("Reported: Duotone Unit 5m");
+    expect(letter.text).toContain("Reason: The gear may be stolen");
+    expect(letter.text).toContain("https://site.test/market/me/reports");
+    expect(letter.text).toContain(`https://site.test/market/listing/${id}`);
+    expect(letter.html).not.toContain("<b>elsewhere");
+    expect(letter.text).not.toMatch(/brian/i);
+  });
+
+  it("keeps a report whose email does not go", async () => {
+    const { call, id } = await listed({
+      reportMail: {
+        siteUrl: "https://site.test",
+        to: "team@example.com",
+        send: () => Promise.reject(new Error("no post today")),
+      },
+    });
+    const said = vi.spyOn(console, "error").mockImplementation(() => {});
+    const sent = await call("POST", `/listings/${id}/report`, report, "brian");
+    expect(sent.status).toBe(201);
+    expect(said).toHaveBeenCalledOnce();
+    said.mockRestore();
+    expect(
+      (await call("GET", "/reports", undefined, "sorcha")).body,
+    ).toHaveLength(1);
   });
 
   it("lets nobody but staff read reports or act on them", async () => {

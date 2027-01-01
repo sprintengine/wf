@@ -41,6 +41,8 @@
 /lost-and-found/* /  200
 /dashboard      /  200
 /dashboard/*    /  200
+/friends        /  200
+/friends/*      /  200
 /leaderboards   /  200
 /leaderboards/* /  200
 /contributions  /  200

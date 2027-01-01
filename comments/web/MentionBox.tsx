@@ -14,8 +14,12 @@ import {
   useImperativeHandle,
 } from "react";
 import { favourites } from "../../shared/web/favourites";
-import { keptMentions, mentionList } from "../../shared/web/mentionList";
-import { TextArea } from "../../ui";
+import {
+  MISSED_FRESH_MS,
+  keptMentions,
+  mentionList,
+} from "../../shared/web/mentionList";
+import { Avatar, TextArea } from "../../ui";
 import { HOVER, tv } from "../../ui/tv";
 import {
   COMMENT_MAX,
@@ -120,10 +124,13 @@ export function MentionBox({
   const query = asked?.query ?? "";
   const matches = useMemo(() => {
     if (!open) return [];
-    const names = new Set(authors.map((a) => a.name));
+    // A friend who has written here too is there once, as a friend.
+    const friends = new Set(items.flatMap((i) => (i.friend ? [i.name] : [])));
+    const writers = authors.filter((a) => !friends.has(a.name));
+    const names = new Set(writers.map((a) => a.name));
     return matchesFor(
       [
-        ...authors,
+        ...writers,
         ...items.filter((i) => i.kind !== "riders" || !names.has(i.name)),
       ],
       query,
@@ -132,14 +139,21 @@ export function MentionBox({
   }, [open, query, authors, items]);
   const active = matches[Math.min(row, matches.length - 1)];
 
-  // Kept in the browser: the API is asked when there is none, or it is old.
+  // Kept in the browser: the API is asked when there is none, or it is old,
+  // or has nothing by a name that is typed.
+  const missed = open && query.trim().length > 1 && !matches.length;
   const fetching = useRef(fetchList);
   fetching.current = fetchList;
   useLayoutEffect(() => {
     if (!open) return;
     let left = false;
     setItems(keptMentions(userId) ?? []);
-    mentionList(userId, () => fetching.current()).then(
+    mentionList(
+      userId,
+      () => fetching.current(),
+      undefined,
+      missed ? MISSED_FRESH_MS : undefined,
+    ).then(
       (list) => !left && setItems(list),
       // What is kept, and whoever wrote here, can still be picked.
       () => {},
@@ -147,7 +161,7 @@ export function MentionBox({
     return () => {
       left = true;
     };
-  }, [open, userId]);
+  }, [open, userId, missed]);
 
   useLayoutEffect(() => {
     if (active)
@@ -248,7 +262,15 @@ export function MentionBox({
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => pick(item)}
             >
-              <MentionGlyph kind={item.kind} size={18} className={s.glyph()} />
+              {item.friend ? (
+                <Avatar name={item.name} face={item.face} size="xs" />
+              ) : (
+                <MentionGlyph
+                  kind={item.kind}
+                  size={18}
+                  className={s.glyph()}
+                />
+              )}
               <span className="sr-only">{KIND_WORD[item.kind]}</span>
               <span className={s.words()}>
                 <span className={s.name()}>{item.name}</span>

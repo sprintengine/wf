@@ -22,12 +22,13 @@ import {
   spotHref,
   spotIdFromPath,
   addWebcamHref,
-  spotLostFoundHref,
+  eventHref,
 } from "../../force5/src/siteNav";
 import type { Rider } from "../../force5/src/stars";
 import { type RidingSpot, type SpotForecast } from "../../mcp/api/forecast";
 import { useAccount } from "../../shared/web/account";
 import { FEATURES } from "../../shared/web/features";
+import { eventsApi } from "../../shared/web/eventsApi";
 import { favourites } from "../../shared/web/favourites";
 import { onPrefsChange, signedInHint } from "../../shared/web/riderSync";
 import {
@@ -39,6 +40,8 @@ import {
 import { BestToday } from "../../shared/web/BestToday";
 import { ShareButton } from "../../shared/web/ShareDialog";
 import { countyName } from "../../site/shared/county";
+import { openPage } from "../../shared/web/openPage";
+import { usePress } from "../../shared/web/usePress";
 import { useExactTitle } from "../../shared/web/usePageTitle";
 import { spotPicture } from "../../share/shared/links";
 import { Button, Empty, Heading, Row, Rows, Skeleton } from "../../ui";
@@ -48,8 +51,10 @@ import { KeepHeart } from "./glyphs";
 import { loadSpotPictures } from "../../shared/web/satellite";
 import StarsPage from "./StarsPage";
 import { hasWind, useSpotForecast } from "./useSpotForecast";
+import { SpotTabs } from "./social/SpotTabs";
+import { HAS_SOCIAL, useSocial, type SpotTab } from "./social/useSocial";
 import { atFromSearch } from "./report/detail";
-import { HOUR, dayNames, dublinDate, dublinMidnight } from "./spot";
+import { HOUR, clock, dayNames, dublinDate, dublinMidnight } from "./spot";
 import { SpotReport, type ReportPoint } from "./report/SpotReport";
 import {
   SpotNotices,
@@ -78,7 +83,9 @@ const styles = tv({
       RING,
     ],
     candidates: "w-full max-w-form text-left",
-    lost: "mt-9",
+    // Where the tabs will stand under the name.
+    reportTabs: "h-12 cards:hidden",
+    foot: "mt-9",
     // The report's shape while it is read, in the report's own measures.
     report: "flex flex-col pb-12",
     reportTitle: "flex min-h-14 items-center gap-3 pt-2 pr-26 pb-2 pl-9",
@@ -92,8 +99,8 @@ const styles = tv({
     reportHero: "mt-2 grid gap-3 wide:grid-cols-2",
     reportCard:
       "flex min-h-80 flex-col gap-4 rounded-surface bg-sunken on-card p-4 wide:p-5",
-    // As wide as the warnings and the forecast over them.
-    comments: "max-w-none pt-9",
+    // Its heading in line with the events', which has a button beside it.
+    comments: "max-w-none rail:pt-2",
   },
 });
 
@@ -101,7 +108,10 @@ const styles = tv({
 const AccountRider = lazy(() => import("../../shared/web/AccountRider"));
 // How it was, opened by a press.
 const RateDialog = lazy(() => import("./points/RateDialog"));
-// What riders say about a spot, where the build has it switched on.
+// An event here, likewise.
+const AddEvent = lazy(() => import("../../shared/web/AddEvent"));
+// What riders put at a spot, and what they say about it.
+const SocialTab = lazy(() => import("./social/SocialTab"));
 const Comments = lazy(() => import("../../comments/web/Comments"));
 
 export { warmSpot, warmSpots } from "./useSpotForecast";
@@ -439,6 +449,44 @@ function SpotIndex({ spots }: { spots: readonly RidingSpot[] }) {
   );
 }
 
+/** A link to the comments, or the tab as it is kept in the address. */
+const tabFromHash = (): SpotTab =>
+  HAS_SOCIAL && ["#social", "#comments"].includes(window.location.hash)
+    ? "social"
+    : "forecast";
+
+/**
+ * Which tab the page is on: the forecast, unless its address says otherwise.
+ * It is kept there, in place, so that a link, a reload or a sign-in comes back
+ * to it and Back still leaves the page.
+ */
+function useSpotTab() {
+  const [tab, setTab] = useState(tabFromHash);
+  useEffect(() => {
+    const changed = () => setTab(tabFromHash());
+    window.addEventListener("hashchange", changed);
+    return () => window.removeEventListener("hashchange", changed);
+  }, []);
+  const openTab = (next: SpotTab) => {
+    const { pathname, search } = window.location;
+    window.history.replaceState(
+      window.history.state,
+      "",
+      pathname + search + (next === "social" ? "#social" : ""),
+    );
+    setTab(next);
+    window.scrollTo(0, 0);
+  };
+  return [tab, openTab] as const;
+}
+
+/** "3 events, 1 activity", without what there is none of. */
+const counted = (...counts: [n: number, one: string, many: string][]) =>
+  counts
+    .filter(([n]) => n > 0)
+    .map(([n, one, many]) => `${n} ${n === 1 ? one : many}`)
+    .join(", ");
+
 /**
  * A spot's page before its forecast: the name and the county as soon as they
  * are known, and under them the shape of the report (report/SpotReport.tsx), at
@@ -466,6 +514,7 @@ function LoadingSpot({ spot }: { spot?: RidingSpot }) {
           <Skeleton className="h-8 w-56 max-w-full" />
         )}
       </div>
+      {HAS_SOCIAL && <div className={s.reportTabs()} />}
       <div className={s.reportDays()}>
         {Array.from({ length: 10 }, (_, i) => (
           <span key={i} className={s.reportDay()} />
@@ -553,6 +602,36 @@ function SpotPage({
       ? { open: true }
       : null,
   );
+  // An event here: the sign-in first, and then the form, on the day the page
+  // is on: from this hour today, from midday on any other.
+  const [adding, setAdding] = useState<{
+    open: boolean;
+    day: string;
+    from: string;
+  } | null>(null);
+  const { getToken, press } = usePress();
+  const token = useRef(getToken);
+  token.current = getToken;
+  const events = useMemo(() => eventsApi(() => token.current()), []);
+  const addEvent = (shown: string | null) => {
+    const today = dublinDate(now);
+    const day = shown ?? today;
+    const from = day === today ? clock(Math.floor(now / HOUR) * HOUR) : "12:00";
+    onAccount();
+    press(() => setAdding({ open: true, day, from }));
+  };
+  const hasSocial = HAS_SOCIAL && !point;
+  const [shownTab, openTab] = useSpotTab();
+  const tab = hasSocial ? shownTab : "forecast";
+  const social = useSocial({
+    id: spot.id,
+    on: hasSocial,
+    tab,
+    now,
+    reader: auth?.signedIn ? auth.userId : null,
+    getToken,
+  });
+  const signedOut = account ? auth?.loaded && !auth.signedIn : true;
   const notices = (part: NoticesPart) => {
     const of = noticesOf(part, forecast.warnings, forecast.water_quality);
     return (
@@ -584,53 +663,84 @@ function SpotPage({
       }
       alerts={notices("taking")}
       notices={notices("rest")}
-      comments={
-        !point && (
-          <>
-            {(FEATURES.lostFound || takesVideos || rates) && (
-              <Rows className={styles().lost()}>
-                {rates && (
-                  <Row
-                    inList
-                    onClick={() => setRating({ open: true })}
-                    title="Rate the conditions"
-                    detail="Tell us how it was today"
-                    chevron
-                  />
-                )}
-                {takesVideos && (
-                  <Row
-                    inList
-                    href={addWebcamHref(spot.id)}
-                    title="Add a webcam"
-                    detail="Share a view with the community"
-                    chevron
-                  />
-                )}
-                {FEATURES.lostFound && (
-                  <Row
-                    inList
-                    href={spotLostFoundHref(spot.id)}
-                    title="Lost and found"
-                    detail={`Gear lost or found at ${spot.name}`}
-                    chevron
-                  />
-                )}
-              </Rows>
-            )}
-            {FEATURES.comments && (
+      tabs={hasSocial && <SpotTabs tab={tab} onTab={openTab} social={social} />}
+      social={
+        tab === "social"
+          ? (day) => (
               <Suspense fallback={null}>
-                <Comments
-                  className={styles().comments()}
-                  on={{ kind: "spots", id: spot.id }}
-                  auth={auth}
-                  asked={account}
-                  onSignIn={onAccount}
+                <SocialTab
+                  spot={spot}
+                  forecast={forecast}
+                  rider={rider}
+                  social={social}
                   now={now}
+                  onAdd={() => addEvent(day)}
+                  onSignIn={
+                    signedOut
+                      ? () => {
+                          onAccount();
+                          press(() => {});
+                        }
+                      : undefined
+                  }
+                  comments={
+                    FEATURES.comments && (
+                      <Comments
+                        className={styles().comments()}
+                        on={{ kind: "spots", id: spot.id }}
+                        auth={auth}
+                        asked={account}
+                        onSignIn={onAccount}
+                        now={now}
+                      />
+                    )
+                  }
                 />
               </Suspense>
+            )
+          : null
+      }
+      foot={
+        (rates || takesVideos || hasSocial) && (
+          <Rows className={styles().foot()} data-foot>
+            {rates && (
+              <Row
+                inList
+                onClick={() => setRating({ open: true })}
+                title="Rate the conditions"
+                detail="Tell us how it was today"
+                chevron
+              />
             )}
-          </>
+            {takesVideos && (
+              <Row
+                inList
+                href={addWebcamHref(spot.id)}
+                title="Add a webcam"
+                detail="Share a view with the community"
+                chevron
+              />
+            )}
+            {hasSocial && (
+              <Row
+                inList
+                onClick={() => openTab("social")}
+                title="Social"
+                detail={
+                  counted(
+                    [social.here.length, "event", "events"],
+                    [
+                      social.activities?.sessions.length ?? 0,
+                      "activity",
+                      "activities",
+                    ],
+                    [social.comments, "comment", "comments"],
+                  ) || `Events, activities and comments at ${spot.name}`
+                }
+                chevron
+              />
+            )}
+          </Rows>
         )
       }
       pending={pending}
@@ -642,6 +752,17 @@ function SpotPage({
   return (
     <>
       {report}
+      {adding && (
+        <Suspense fallback={null}>
+          <AddEvent
+            {...adding}
+            spotId={spot.id}
+            api={events}
+            onAdded={(event) => openPage(eventHref(event.id))}
+            onClose={() => setAdding({ ...adding, open: false })}
+          />
+        </Suspense>
+      )}
       {rating && (
         <Suspense fallback={null}>
           <RateDialog

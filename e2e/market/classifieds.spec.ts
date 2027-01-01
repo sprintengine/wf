@@ -57,7 +57,9 @@ for (const phone of [true, false]) {
   }) => {
     const page = await open(browser, baseURL, BUYER, phone);
     await page.goto("/market");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Market");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Marketplace",
+    );
     await expect(
       page.getByRole("heading", { level: 2, name: "7 listings" }),
     ).toBeVisible();
@@ -195,6 +197,50 @@ for (const phone of [true, false]) {
     await page.context().close();
   });
 }
+
+test("a first ad asks about the gear, not the seller", async ({
+  browser,
+  baseURL,
+  request,
+}) => {
+  const headers = { Authorization: "Bearer dev:niamh" };
+  const page = await open(browser, baseURL, "niamh", true);
+  await page.goto("/market/sell");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "What are you selling?",
+  );
+  await expect(page.getByText("niamh@example.com")).toBeVisible();
+  for (const name of ["Handle", "Nickname", "About you"])
+    await expect(page.getByLabel(name)).toHaveCount(0);
+
+  await page.getByLabel("Title").fill("Harness, hardly used");
+  await page.getByLabel("Category").selectOption("safety");
+  await page.getByLabel("Condition").selectOption("good");
+  await page.getByRole("textbox", { name: "Price" }).fill("60");
+  await page.getByLabel("County").selectOption("Dublin");
+  await page
+    .getByRole("textbox", { name: "Description" })
+    .fill("Worn for a handful of sessions, size medium.");
+  await page.getByRole("button", { name: "Change contact email" }).click();
+  const email = page.getByLabel("Contact email");
+  await email.fill("nope");
+  await page.getByRole("button", { name: "Publish listing" }).click();
+  await expect(page.getByText("Enter a valid email address")).toBeVisible();
+  await email.fill("gear@example.com");
+  await fits(page);
+  await page.getByRole("button", { name: "Publish listing" }).click();
+  await expect(page).toHaveURL(/\/market\/listing\/[^/]+$/);
+
+  const me = await (await request.get("/api/market/me", { headers })).json();
+  expect(me.profile.contactEmail).toBe("gear@example.com");
+  // Gone again, so no other spec counts it.
+  for (const { id } of me.listings)
+    await request.post(`/api/market/listings/${id}/status`, {
+      headers,
+      data: { status: "removed" },
+    });
+  await page.context().close();
+});
 
 for (const phone of [true, false])
   test(`a reported listing is taken down on ${phone ? "a phone" : "a laptop"}`, async ({

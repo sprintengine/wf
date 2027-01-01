@@ -356,6 +356,7 @@ export const SITE_ROWS = [
   "Use with AI",
   "Your account",
   "Your activities",
+  "Friends",
   "Your contributions",
   "Settings",
 ];

@@ -1001,6 +1001,26 @@ const RIDERS: Screen[] = [
   },
   {
     section: "riders",
+    id: "spot-social",
+    title: "A spot's events, activities and comments",
+    as: AOIFE,
+    async visit({ page, snap }) {
+      await page.goto("/spot/dollymount");
+      const next = page.locator("[data-next-event]");
+      await expect(next).toBeVisible(SLOW);
+      await snap("next-event");
+      await page.getByRole("tab", { name: "Social" }).click();
+      await expect(page.locator("[data-event]").first()).toBeVisible(SLOW);
+      await expect(page.locator("[data-ride]").first()).toBeVisible(SLOW);
+      await snap("tab", { full: true });
+      // None of its own, and some near it.
+      await page.goto("/spot/sandymount#social");
+      await expect(page.locator("[data-event]").first()).toBeVisible(SLOW);
+      await snap("nearby", { full: true });
+    },
+  },
+  {
+    section: "riders",
     id: "comments",
     title: "Comments on a spot",
     as: AOIFE,
@@ -1082,6 +1102,23 @@ const RIDERS: Screen[] = [
   },
   {
     section: "riders",
+    id: "friends",
+    title: "Friends, and who has added you",
+    as: AOIFE,
+    clock: "wall",
+    async visit({ page, snap }) {
+      await page.goto("/friends");
+      await expect(page.locator("[data-friends] li").first()).toBeVisible(SLOW);
+      await snap("whole", { full: true });
+      await page
+        .getByRole("searchbox", { name: "Search by nickname or email" })
+        .fill("n");
+      await expect(page.locator("[data-found] li").first()).toBeVisible(SLOW);
+      await snap("search");
+    },
+  },
+  {
+    section: "riders",
     id: "leaderboards",
     title: "The leaderboards, contested",
     as: AOIFE,
@@ -1144,6 +1181,26 @@ const MARKET: Screen[] = [
     await expect(page.getByText("0 listings")).toBeVisible(SLOW);
     await snap("nothing-found");
   }),
+  {
+    section: "market",
+    id: "browse-empty",
+    title: "Marketplace before its first listing",
+    as: BUYER,
+    clock: "market",
+    async visit({ page, snap }) {
+      await page.route(/\/api\/market\/listings(\?|$)/, async (route) => {
+        const response = await route.fetch();
+        const json = await response.json();
+        await route.fulfill({
+          response,
+          json: { ...json, items: [], total: 0 },
+        });
+      });
+      await page.goto("/market");
+      await expect(page.getByText("No listings yet")).toBeVisible(SLOW);
+      await snap("page", { full: true });
+    },
+  },
   {
     section: "market",
     id: "browse-pages",

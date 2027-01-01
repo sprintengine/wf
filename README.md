@@ -63,17 +63,14 @@ lists the checks a change has to pass. Report security problems privately, as
 
 ## Licence
 
-The code is licensed under the [GNU Affero General Public License v3.0](LICENSE)
-(`AGPL-3.0-only`): if you run a modified version as a service, you must offer
-its source to the people using it. The built files of the Force 5 physics engine in
-`spot/web/webcam/engine/` are not covered by it: all rights to them are reserved. Data the site reads keeps its own licence,
-credited where it is shown: forecasts from Met Éireann, DWD, ECMWF, NOAA,
+The code is not open source: all rights are reserved, and [LICENSE](LICENSE)
+says what that leaves you free to do. Versions published before the change stay
+under the GNU Affero General Public License v3.0. Data the site reads keeps its
+own licence, credited where it is shown: forecasts from Met Éireann, DWD, ECMWF, NOAA,
 Météo-France and the Marine Institute (its surface currents among them, a rough
 guide and not for safety); Northern Ireland's tides from the
 Environment Agency's tide gauges (Open Government Licence v3.0) and the EOT20
 ocean tide model (DGFI-TUM, CC BY 4.0); places from Fáilte Ireland (CC BY 4.0),
 OpenStreetMap (ODbL) and the sources listed in
 [`data/locations/README.md`](data/locations/README.md); depths from EMODnet
-Bathymetry (CC BY 4.0); the height of the trees round the beach webcams from the
-High Resolution Canopy Height Maps by Meta and the World Resources Institute
-(2024, CC BY 4.0).
+Bathymetry (CC BY 4.0).

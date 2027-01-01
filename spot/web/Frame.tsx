@@ -10,9 +10,9 @@
 import type { ReactNode } from "react";
 import { SiteMenu } from "../../force5/src/SiteMenu";
 import {
-  FINDER_HREF,
   isAccountPath,
   isAddWebcamPath,
+  isFriendsPath,
   isLeaderboardsPath,
   isLostFoundPath,
   isPointsPath,
@@ -49,11 +49,8 @@ export function SpotFrame({
   bleed = false,
   children,
 }: {
-  /**
-   * Where the bar's Chart button goes: the full chart, on this spot. Left
-   * out on what is pressed on the map: the button is the way back to it.
-   */
-  back?: string;
+  /** Where the bar's Chart button goes: the full chart, on this spot. */
+  back: string;
   /** Whether the bar stays at the top of the screen: a spot's report. */
   pinned?: boolean;
   /** Whether the page is one window tall and does not scroll: a chart. */
@@ -68,9 +65,7 @@ export function SpotFrame({
       <TopBar
         className={pinned ? s.pinned() : undefined}
         search={<SpotSearch onPick={(spot) => openPage(spotHref(spot.id))} />}
-        view={
-          back ? { to: "chart", href: back } : { to: "map", href: FINDER_HREF }
-        }
+        view={{ to: "chart", href: back }}
         menu={
           <SiteMenu
             current={
@@ -80,16 +75,18 @@ export function SpotFrame({
                   ? "lost-found"
                   : isLeaderboardsPath(window.location.pathname)
                     ? "leaderboards"
-                    : isRidersPath(window.location.pathname) ||
-                        isTrackPath(window.location.pathname)
-                      ? "sessions"
-                      : isAccountPath(window.location.pathname)
-                        ? "account"
-                        : isPointsPath(window.location.pathname)
-                          ? "contributions"
-                          : isAddWebcamPath(window.location.pathname)
-                            ? "add-webcam"
-                            : null
+                    : isFriendsPath(window.location.pathname)
+                      ? "friends"
+                      : isRidersPath(window.location.pathname) ||
+                          isTrackPath(window.location.pathname)
+                        ? "sessions"
+                        : isAccountPath(window.location.pathname)
+                          ? "account"
+                          : isPointsPath(window.location.pathname)
+                            ? "contributions"
+                            : isAddWebcamPath(window.location.pathname)
+                              ? "add-webcam"
+                              : null
             }
           />
         }

@@ -414,9 +414,10 @@ Both are built and off. They share the API and one set of accounts, so all but
 the last step is done once for the two:
 
 1. **The API**, as above.
-2. **The team**: `SITE_STAFF` names it. Reports go to the staff bell, so set it
-   before anyone else is let in. An id is on the person's page in the Clerk
-   dashboard, once they have signed in.
+2. **The team**: `SITE_STAFF` names it. Reports go to the staff bell, and a
+   reported listing to the Reports tab and by email to `VITE_CONTACT_EMAIL`, so
+   set it before anyone else is let in. An id is on the person's page in the
+   Clerk dashboard, once they have signed in.
 3. **The site**: these repository *variables* (they end up in the public
    JavaScript, so they are not secrets), read by the nightly's site build:
 

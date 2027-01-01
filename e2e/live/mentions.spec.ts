@@ -80,7 +80,7 @@ test("a comment links what it names, for as long as it is there to open", async 
       .getByRole("listitem")
       .filter({ hasText: text });
   await test.step("in a browser, the link opens the event", async () => {
-    await reader.goto("/spot/keel");
+    await reader.goto("/spot/keel#comments");
     await comment("With")
       .getByRole("link", { name: "Quokka beach clean" })
       .click(SLOW);
@@ -124,7 +124,7 @@ test("a comment links what it names, for as long as it is there to open", async 
     }
   });
 
-  await reader.goto("/spot/keel");
+  await reader.goto("/spot/keel#comments");
   await expect(comment("With")).toContainText("an event that’s gone", SLOW);
   await expect(comment("With").getByRole("link")).toHaveCount(1);
 });

@@ -15,6 +15,7 @@ const styles = tv({
     // Its size is given, so that nothing moves as it arrives.
     picture:
       "block h-auto max-h-80 w-full object-cover rounded-surface bg-sunken dark:ring-1 dark:ring-line",
+    address: "m-0 text-prose break-all text-ink-2",
     error: "m-0 text-body text-warn",
   },
 });
@@ -27,8 +28,8 @@ export interface Shareable {
   title: string;
   /** Its page, on this site. */
   href: string;
-  /** Its picture. */
-  picture: string;
+  /** Its picture. Left out, the address itself is shown. */
+  picture?: string;
 }
 
 /** share/shared/pictures.ts, which would bring its letters with it. */
@@ -132,7 +133,8 @@ export function ShareDialog({
           onChange={(value) => setAt(Number(value))}
         />
       )}
-      {open && missing !== thing.picture && (
+      {!thing.picture && <p className={s.address()}>{url}</p>}
+      {open && thing.picture && missing !== thing.picture && (
         <img
           key={thing.picture}
           className={s.picture()}
@@ -140,7 +142,7 @@ export function ShareDialog({
           width={PICTURE.width}
           height={PICTURE.height}
           alt={`The picture sent with the link to ${thing.title}`}
-          onError={() => setMissing(thing.picture)}
+          onError={() => setMissing(thing.picture ?? null)}
           data-share-picture
         />
       )}

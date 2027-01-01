@@ -56,6 +56,7 @@ import {
   account,
   beacon,
   community,
+  friends,
   lostFound,
   track,
   trophy,
@@ -98,6 +99,7 @@ const ROW_GLYPH: Record<SiteNavRow["id"], GlyphDef> = {
   community,
   "lost-found": lostFound,
   sessions: track,
+  friends,
   leaderboards: trophy,
   contributions: beacon,
   "add-webcam": webcam,
@@ -223,7 +225,7 @@ const plainPress = (event: ReactMouseEvent) =>
  * the space between them. Each is a link with its line icon, and the page you are on is
  * marked. Only the sections switched on in this build are drawn: with the
  * marketplace off (shared/web/features.ts), nothing of it is; the community
- * off stays, as "Coming soon", and is no link. On, both say "Preview".
+ * off stays, as "Coming soon", and is no link. On, the community says "Preview".
  */
 export function SiteNav({
   current,
@@ -251,7 +253,7 @@ export function SiteNav({
   const row = ({ id, href, label, soon }: SiteNavRow, index: number) => {
     const here = id === current;
     const own = go[id as SiteNavId];
-    const preview = id === "market" || id === "community";
+    const preview = id === "community";
     const s = siteMenuStyles({ current: here, soon });
     if (soon)
       return (

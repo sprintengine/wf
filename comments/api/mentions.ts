@@ -19,7 +19,10 @@ import type { Repo as MarketRepo } from "../../market/api/src/repo.js";
 import type { SessionsRepo } from "../../sessions/api/repo.js";
 import { isOnMapAt, spotNear } from "../../sessions/api/router.js";
 import { sessionName } from "../../sessions/shared/words.js";
+import { activeMembers } from "../../site/api/active.js";
+import type { MemberRow } from "../../site/api/repo.js";
 import type { People } from "../../site/api/users.js";
+import { faceOf } from "../../site/shared/face.js";
 import { markOf, marksIn, type Mark } from "../shared/marks.js";
 import type {
   Comment,
@@ -28,6 +31,7 @@ import type {
   Mentionable,
   MentionKind,
 } from "../shared/types.js";
+import type { CommentsRepo } from "./repo.js";
 import type { FindSubject, Reader, Subject } from "./router.js";
 
 /** A thing as one reader sees it. A null page is one they can't open. */
@@ -43,6 +47,7 @@ export interface Mentions {
   /** A body as it is stored, or null when it names something its writer can't. */
   keep(
     body: string,
+    writer: string,
     resolve: Resolve,
     authorOf: (commentId: string) => Promise<string | null>,
   ): Promise<string | null>;
@@ -55,7 +60,7 @@ export interface Mentions {
 
 const DAY = 24 * 3600 * 1000;
 /** The most of each kind the list has. */
-const MOST = { activities: 200, events: 100, riders: 500, own: 50 };
+const MOST = { activities: 200, events: 100, own: 50 };
 
 /** What stands where a thing's name can't. */
 const UNSEEN: Record<MentionKind, string> = {
@@ -73,19 +78,24 @@ const dublinDay = new Intl.DateTimeFormat("en-CA", {
 
 export function mentionsOf({
   people,
+  comments,
   subjects,
   events,
   sessions,
   lostFound,
   listings,
+  friendsOf = async () => [],
   now,
 }: {
   people: People;
+  comments: Pick<CommentsRepo, "writers">;
   subjects: Record<CommentKind, FindSubject>;
   events?: EventsRepo;
   sessions?: { repo: SessionsRepo; now: () => Date };
   lostFound?: LostFoundRepo;
   listings?: Pick<MarketRepo, "listBySeller" | "listSaved">;
+  /** Those this person has added. Left out, nobody has any. */
+  friendsOf?: (userId: string) => Promise<MemberRow[]>;
   now: () => Date;
 }): Mentions {
   const activity = async (
@@ -194,10 +204,31 @@ export function mentionsOf({
         detail: placeName(row.spotId),
       }));
 
-  const ridersBut = async (userId: string): Promise<Mentionable[]> =>
-    ((await sessions?.repo.riders(MOST.riders)) ?? [])
-      .filter((row) => row.userId !== userId)
-      .map((row) => ({ kind: "riders", id: row.handle, name: row.name }));
+  const active = () =>
+    activeMembers({ sessions: sessions?.repo, comments, events });
+
+  /** Their friends, whatever those have done here, then the active. */
+  const ridersFor = async (userId: string): Promise<Mentionable[]> => {
+    const [mine, others] = await Promise.all([friendsOf(userId), active()]);
+    const added = new Set(mine.map((row) => row.userId));
+    return [
+      ...mine.map((row) => ({
+        kind: "riders" as const,
+        id: row.handle,
+        name: row.name,
+        detail: "Friend",
+        friend: true as const,
+        face: faceOf({ id: row.userId, displayName: row.name }),
+      })),
+      ...others
+        .filter((row) => row.userId !== userId && !added.has(row.userId))
+        .map((row) => ({
+          kind: "riders" as const,
+          id: row.handle,
+          name: row.name,
+        })),
+    ];
+  };
 
   return {
     async list(userId) {
@@ -206,7 +237,7 @@ export function mentionsOf({
         eventsFor(userId),
         listingsOf(userId),
         reportsOf(userId),
-        ridersBut(userId),
+        ridersFor(userId),
       ]);
       const spots = [...PLACES.values()].map(({ id, name }) => ({
         kind: "spots" as const,
@@ -225,7 +256,7 @@ export function mentionsOf({
       };
     },
 
-    async keep(body, resolve, authorOf) {
+    async keep(body, writer, resolve, authorOf) {
       /** People are kept by their id, which is never sent out: a handle can change. */
       const stored = async ({ kind, id }: Mark): Promise<string | null> => {
         if (kind === "authors") {
@@ -233,10 +264,11 @@ export function mentionsOf({
           return author && markOf({ kind: "riders", id: author });
         }
         if (kind === "riders") {
-          const user = await people.users.getUserByHandle(id);
-          return user && (await sessions?.repo.known(user.id))
-            ? markOf({ kind, id: user.id })
-            : null;
+          const named = (row: MemberRow) => row.handle === id;
+          const member =
+            (await friendsOf(writer)).find(named) ??
+            (await active()).find(named);
+          return member ? markOf({ kind, id: member.userId }) : null;
         }
         return (await resolve(kind, id)) && markOf({ kind, id });
       };

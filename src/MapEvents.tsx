@@ -20,18 +20,18 @@ import { setMapItems, type ItemFace } from "../force5/src/mapItems";
 import { eventHref, lostFoundHref } from "../force5/src/siteNav";
 import { reportTitle, type Report } from "../lostfound/shared/types";
 import { eventsApi, lostAndFound } from "../shared/web/eventsApi";
+import { eventFace } from "../shared/web/eventFace";
 import { FEATURES } from "../shared/web/features";
 import { faceColours } from "../ui/Avatar";
 import { usePress } from "../shared/web/usePress";
 import { reportDays } from "../spot/web/lostfound/days";
-import { eventFace } from "./mapEvents";
 import { openPage } from "../shared/web/openPage";
 import { MAP_BACK_EVENT } from "./PagesOverMap";
 import { changeMapEvents, mapEventsState, onMapEvents } from "./shownOnMap";
 import { clock, irishDate } from "./strip";
 
 const AccountRider = lazy(() => import("../shared/web/AccountRider"));
-const AddEvent = lazy(() => import("./AddEvent"));
+const AddEvent = lazy(() => import("../shared/web/AddEvent"));
 
 const DAY = 86400000;
 const READ_AGAIN_MS = 5 * 60_000;

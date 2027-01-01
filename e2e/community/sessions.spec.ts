@@ -100,6 +100,10 @@ test("a rider puts a session on the map, everyone sees it, and its rider takes i
   await expect(
     shared(page).getByRole("button", { name: "Take it off the map" }),
   ).toHaveCount(0);
+  // With nothing of the site's behind it, the way back is its spot.
+  await expect(
+    shared(page).getByRole("link", { name: "Back to Dollymount" }),
+  ).toHaveAttribute("href", "/spot/dollymount");
   // The link is theirs to send on, and a chat shows the ride.
   await shared(page)
     .getByRole("button", { name: "Share aoife’s activity" })
@@ -130,7 +134,8 @@ test("a rider puts a session on the map, everyone sees it, and its rider takes i
   await row.click();
   await expect(shared(page)).toBeVisible();
   await expect(page).toHaveURL(/\/activity\/[0-9a-z]+$/);
-  await page.keyboard.press("Escape");
+  // The arrow before its name is the way back to the map.
+  await shared(page).getByRole("link", { name: "Back", exact: true }).click();
   await expect(shared(page)).toHaveCount(0);
   await page.getByRole("button", { name: "Events" }).click();
   await page.getByRole("switch", { name: "Activities" }).click();
@@ -233,8 +238,19 @@ test("a published session is on the leaderboards and the rider's page, until it 
     rider.getByRole("list", { name: "Trophies" }).getByRole("listitem"),
   ).not.toHaveCount(0);
 
-  await cian.goto("/leaderboards?period=all");
+  // The page opens on all time, and each cup opens its own top ten.
+  await cian.goto("/leaderboards");
   await cian.getByRole("button", { name: /^Furthest in total/ }).click(SLOW);
+  await expect(
+    cian.getByRole("region", { name: "Top 10 for total distance" }),
+  ).toContainText("orla");
+  const ways = cian.getByRole("main");
+  await expect(
+    ways.getByRole("link", { name: "Publish an activity" }),
+  ).toHaveAttribute("href", "/track");
+  await expect(
+    ways.getByRole("link", { name: "Your activities" }),
+  ).toHaveAttribute("href", "/dashboard");
   await cian.getByRole("link", { name: "orla" }).click();
   await expect(cian).toHaveURL(/\/riders\/orla$/);
   await cian.locator("[data-ride]").click(SLOW);
@@ -246,6 +262,18 @@ test("a published session is on the leaderboards and the rider's page, until it 
   ).toHaveCount(0);
   await open.getByRole("button", { name: "Report" }).click();
   await expect(open.getByRole("button", { name: "Reported" })).toBeVisible();
+
+  // It is at its spot for a member, and signed out there is only that it is.
+  await cian.goto("/spot/dollymount");
+  await cian.getByRole("tab", { name: "Social" }).click(SLOW);
+  const there = cian.locator("[data-social] [data-ride]");
+  await there.filter({ hasText: "orla" }).click(SLOW);
+  await expect(cian.getByRole("dialog")).toContainText("Dollymount");
+  await page.goto("/spot/dollymount#social");
+  await expect(
+    page.getByRole("button", { name: /^Sign in to see \d+/ }),
+  ).toBeVisible(SLOW);
+  await expect(page.locator("[data-social]")).not.toContainText("orla");
 
   // Signed out, neither is there to read.
   await page.goto("/leaderboards");

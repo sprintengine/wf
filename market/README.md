@@ -31,13 +31,15 @@ market/
   condition, brand, size, year, price in EUR or GBP, county and town.
 - **Accounts** via Clerk. One `users` row per account serves the whole site
   (`site/`): it is made the first time anything needs it, with a name, picture
-  and handle to start from. A contact email is asked for only when
-  you publish a listing.
+  and handle to start from. Selling has no profile step: the ad form shows
+  the email buyers would be given, the one you signed in with until you
+  change it there, and publishing keeps it.
 - **Contact reveal**: signed-in buyers ask for the seller's details on a
   listing. That is recorded as an enquiry, which the seller sees as a count on
   each listing. A member can ask 30 sellers a day.
-- **Reports**: any member can report a listing, five a day. The site's team
-  settles them under **Your account → Reports**: take the listing down with a
+- **Reports**: any member can report a listing, five a day. Each new one is
+  emailed to `CONTACT_EMAIL` where the API sends email. The site's team
+  settles them under **Your ads → Reports**: take the listing down with a
   reason its seller reads, leave it up, or suspend the seller. A listing taken
   down cannot be edited or relisted, and a suspended seller's listings are
   hidden until the suspension ends. Staff are the accounts `SITE_STAFF` names
@@ -47,7 +49,7 @@ market/
   cannot review themselves.
 - **Seller pages** (`/market/seller/:id`): rating, review count and histogram,
   items sold, live listings, sold history, all reviews.
-- **My account**: live and sold listings with enquiry counts, mark as sold /
+- **Your ads**: live and sold listings with enquiry counts, mark as sold /
   relist / remove, saved listings, reviews given, profile editing.
 
 ## Run it locally
@@ -277,5 +279,4 @@ colours mean, the ceilings) are in
 - Limits on visitors who are not signed in. Members are limited
   (`api/src/limits.ts`); a rate limiting rule at Cloudflare would do the
   rest.
-- Email notifications (new enquiry, new review, new report). The team finds
-  reports by opening the Reports tab.
+- Email notifications to sellers (new enquiry, new review).

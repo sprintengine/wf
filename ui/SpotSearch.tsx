@@ -139,9 +139,15 @@ interface Group<S> {
   spots: S[];
 }
 
+/** A place, and where it is. */
+export interface Place extends Findable {
+  lat: number;
+  lon: number;
+}
+
 /** The site's own list of places, read once and kept, for a page without them. */
-let shared: Promise<Findable[]> | null = null;
-export function loadPlaces(): Promise<Findable[]> {
+let shared: Promise<Place[]> | null = null;
+export function loadPlaces(): Promise<Place[]> {
   shared ??= fetch(`${import.meta.env.BASE_URL}riding-locations.json`)
     .then((r) => {
       if (!r.ok) throw new Error(String(r.status));
@@ -149,13 +155,15 @@ export function loadPlaces(): Promise<Findable[]> {
     })
     .then((rows) =>
       Array.isArray(rows)
-        ? rows.flatMap((row): Findable[] =>
+        ? rows.flatMap((row): Place[] =>
             row && typeof row.id === "string" && typeof row.name === "string"
               ? [
                   {
                     id: row.id,
                     name: row.name,
                     county: typeof row.county === "string" ? row.county : "",
+                    lat: Number(row.lat),
+                    lon: Number(row.lon),
                   },
                 ]
               : [],

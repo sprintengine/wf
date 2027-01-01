@@ -1,5 +1,6 @@
 /** A SessionsRepo on plain maps, with the SQLite one's semantics. */
 import type { MemoryUsersRepo } from "../../site/api/repo-memory.js";
+import { kmBetween } from "../../lostfound/shared/match.js";
 import {
   SAME_KM,
   SAME_MINUTES,
@@ -51,6 +52,16 @@ export function memorySessionsRepo(
         .filter((s) => s.mapFrom && s.mapFrom > since)
         .sort((a, b) => +b.mapFrom! - +a.mapFrom! || (a.id < b.id ? 1 : -1))
         .slice(0, limit)
+        .map(row);
+    },
+    async near([lon, lat], km, since) {
+      return all()
+        .filter(
+          (s) =>
+            (s.published || (s.mapFrom && s.mapFrom > since)) &&
+            kmBetween({ lon, lat }, { lon: s.at[0], lat: s.at[1] }) <= km,
+        )
+        .sort((a, b) => b.day.localeCompare(a.day) || b.order - a.order)
         .map(row);
     },
     async of(userId) {

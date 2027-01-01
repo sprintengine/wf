@@ -50,6 +50,7 @@ async function everything(crowd: Crowd, ids: Record<string, string[]>) {
     "/community/feed?tab=following",
     "/lost-found/mine",
     "/sessions/mine",
+    "/friends",
     "/sessions/leaderboards?period=all",
     `/events?from=${from}&to=${to}`,
   ];
@@ -448,6 +449,20 @@ test("thirty members spend a weekend on the site", async ({ crowd, world }) => {
     expect(map).toHaveLength(1);
     const { lines } = await crowd.read(`/sessions/${map[0].id}/track`);
     expect(lines[0].points.length).toBeGreaterThan(20);
+  });
+
+  await test.step("ten add each other as friends", async () => {
+    const riders = people.slice(0, 10);
+    const ten = NAMES.slice(0, 10);
+    await together(riders, (one, i) =>
+      together(
+        ten.filter((_, n) => n !== i),
+        (name) => one.ask(204, "PUT", `/friends/riders/${name}`),
+      ),
+    );
+    const mine = await riders[0].get("/friends");
+    expect(mine.friends).toHaveLength(9);
+    expect(mine.addedYou).toEqual([]);
   });
 
   const ids = {

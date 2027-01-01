@@ -13,7 +13,6 @@ import { FEATURES } from "../../../shared/web/features";
 import { Button, Heading, Pressable, Tag } from "../../../ui";
 import { buttonStyles } from "../../../ui/Button";
 import { cardStyles } from "../../../ui/Card";
-import { linkStyles } from "../../../ui/Link";
 import { RING, tv } from "../../../ui/tv";
 import { ApiRequestError, useApi } from "../api";
 import { useMarketAuth } from "../auth";
@@ -786,48 +785,39 @@ function ReviewSection({
           ? "Your review of this seller"
           : `Rate ${listing.seller.displayName}`}
       </Heading>
-      {e.reason === "profile-required" ? (
-        <p className={styles.muted()}>
-          <Link to={paths.me("profile")} className={linkStyles()}>
-            Set up your profile
-          </Link>{" "}
-          first
-        </p>
-      ) : (
-        <form
-          className={styles.form()}
-          onSubmit={(ev) => {
-            ev.preventDefault();
-            void submit();
-          }}
+      <form
+        className={styles.form()}
+        onSubmit={(ev) => {
+          ev.preventDefault();
+          void submit();
+        }}
+      >
+        {/* The picker names itself "Rating" for a screen reader. */}
+        <RatingPicker value={rating} onChange={setRating} />
+        <Field
+          label="What was it like?"
+          optional
+          htmlFor="listing-review-comment"
         >
-          {/* The picker names itself "Rating" for a screen reader. */}
-          <RatingPicker value={rating} onChange={setRating} />
-          <Field
-            label="What was it like?"
-            optional
-            htmlFor="listing-review-comment"
-          >
-            <TextArea
-              id="listing-review-comment"
-              value={comment}
-              onChange={(ev) => setComment(ev.target.value)}
-              maxLength={600}
-            />
-          </Field>
-          {error && <Notice level="warn" alert title={error} />}
-          {done && (
-            <Notice title="Thanks, your review is live">
-              It is on {listing.seller.displayName}'s profile now.
-            </Notice>
-          )}
-          <div className={styles.formActions()}>
-            <Button type="submit" variant="outline" disabled={busy}>
-              {busy ? "Saving…" : e.existing ? "Update review" : "Post review"}
-            </Button>
-          </div>
-        </form>
-      )}
+          <TextArea
+            id="listing-review-comment"
+            value={comment}
+            onChange={(ev) => setComment(ev.target.value)}
+            maxLength={600}
+          />
+        </Field>
+        {error && <Notice level="warn" alert title={error} />}
+        {done && (
+          <Notice title="Thanks, your review is live">
+            It is on {listing.seller.displayName}'s profile now.
+          </Notice>
+        )}
+        <div className={styles.formActions()}>
+          <Button type="submit" variant="outline" disabled={busy}>
+            {busy ? "Saving…" : e.existing ? "Update review" : "Post review"}
+          </Button>
+        </div>
+      </form>
     </section>
   );
 }

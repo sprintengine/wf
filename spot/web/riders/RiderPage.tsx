@@ -12,6 +12,7 @@ import {
   DASHBOARD_HREF,
   LEADERBOARDS_HREF,
   TRACK_HREF,
+  accountHref,
   activityFromSearch,
   eventHref,
   riderHref,
@@ -30,6 +31,7 @@ import {
 } from "../../../sessions/shared/words";
 import type { RiderCard } from "../../../friends/shared/types";
 import { levelOf } from "../../../points/shared/types";
+import { FEATURES } from "../../../shared/web/features";
 import type { FriendsApi } from "../../../shared/web/friendsApi";
 import { ApiRequestError, said } from "../../../shared/web/http";
 import type { SessionsApi } from "../../../shared/web/sessionsApi";
@@ -101,6 +103,8 @@ const styles = tv({
     more: "justify-self-center",
   },
 });
+
+const account = accountHref(FEATURES);
 
 /** How many sessions stand on the page at first, and come with each press. */
 const PAGE = 12;
@@ -307,7 +311,10 @@ function Sessions({
           ) : (
             <>
               {rider.mine && (
-                <Button href={DASHBOARD_HREF}>Your activities</Button>
+                <>
+                  <Button href={DASHBOARD_HREF}>Your activities</Button>
+                  {account && <Button href={account}>Your account</Button>}
+                </>
               )}
               {card && !card.mine && (
                 <FriendButton

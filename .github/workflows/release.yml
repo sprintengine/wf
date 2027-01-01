@@ -376,8 +376,7 @@ jobs:
           VITE_FEATURE_EVENTS: ${{ vars.VITE_FEATURE_EVENTS }}
           VITE_FEATURE_SESSIONS: ${{ vars.VITE_FEATURE_SESSIONS }}
           VITE_SITE_UK: ${{ vars.VITE_SITE_UK }}
-          # Britain's spots are on. The variable set to 0 takes them off again.
-          VITE_FEATURE_BRITAIN: ${{ vars.VITE_FEATURE_BRITAIN || '1' }}
+          VITE_FEATURE_BRITAIN: ${{ vars.VITE_FEATURE_BRITAIN }}
           VITE_FEATURE_POINTS: ${{ vars.VITE_FEATURE_POINTS }}
           VITE_CLERK_PUBLISHABLE_KEY: ${{ vars.VITE_CLERK_PUBLISHABLE_KEY }}
           VITE_MARKET_API_URL: ${{ vars.VITE_MARKET_API_URL }}

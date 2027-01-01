@@ -2835,8 +2835,9 @@ in a direction to install the website as an app".
   rider's first page, and not again once it is closed or followed.
 - **The menu keeps it.** Install app is a row there until the site is installed.
 - **Android's browser asks; an iPhone is shown how.** No site can open an
-  iPhone's Add to Home Screen, so the sheet says where that iPhone's browser has
-  it (shared/web/install.ts).
+  iPhone's Add to Home Screen, so its button says See how, and the sheet is what
+  to tap in that browser, a few words each beside the sign to look for. No line
+  under a step, and none at the foot.
 - **The installed site opens on the forecast,** never on the landing page.
 
 **2027-01-01 — An event's name is over its picture, after an arrow back.** The

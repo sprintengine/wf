@@ -12,6 +12,7 @@ import {
   useEffect,
   useMemo,
   useRef,
+  type RefObject,
   useState,
   type FormEvent,
 } from "react";
@@ -263,6 +264,7 @@ export default function Comments({
   );
 
   const elsewhere = page?.reported ?? [];
+  const box = useRef<MentionBoxHandle>(null);
 
   return (
     <section
@@ -288,6 +290,7 @@ export default function Comments({
       {note && <p className={s.quiet()}>{note}</p>}
       {signedIn ? (
         <Composer
+          box={box}
           auth={auth!}
           authors={authors}
           fetchList={fetchList}
@@ -313,6 +316,13 @@ export default function Comments({
               onAsk={(what) => setAsking({ what, comment })}
               onKeep={() => keep(comment)}
               onUpvote={() => upvote(comment)}
+              onReply={() =>
+                box.current?.reply({
+                  kind: "authors",
+                  id: comment.id,
+                  name: comment.author.displayName,
+                })
+              }
             />
           ))}
         </ul>
@@ -406,12 +416,14 @@ const keepAskedForName = () => {
  * it beside, and so is publishing an activity that only its rider can see.
  */
 function Composer({
+  box,
   auth,
   authors,
   fetchList,
   onPost,
   onRenamed,
 }: {
+  box: RefObject<MentionBoxHandle | null>;
   auth: SiteAuth;
   authors: readonly Mentionable[];
   fetchList: () => Promise<MentionList>;
@@ -419,7 +431,6 @@ function Composer({
   onRenamed: () => void;
 }) {
   const s = styles();
-  const box = useRef<MentionBoxHandle>(null);
   const [draft, setDraft] = useState<Draft>(EMPTY);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -592,6 +603,7 @@ function OneComment({
   onAsk,
   onKeep,
   onUpvote,
+  onReply,
 }: {
   comment: Comment;
   now: number;
@@ -599,6 +611,7 @@ function OneComment({
   onAsk: (what: Asking["what"]) => void;
   onKeep: () => void;
   onUpvote: () => void;
+  onReply: () => void;
 }) {
   const s = styles();
   const { author, mine, reports, upvotes, upvoted } = comment;
@@ -628,6 +641,19 @@ function OneComment({
         <p className={s.body()}>
           <CommentWords body={comment.body} mentions={comment.mentions} />
         </p>
+        {signedIn && !mine && (
+          <div>
+            <Button
+              variant="quiet"
+              size="sm"
+              className="-ml-3"
+              aria-label={`Reply to ${author.displayName}`}
+              onClick={onReply}
+            >
+              Reply
+            </Button>
+          </div>
+        )}
         {reports ? (
           <div className={s.team()}>
             <span>

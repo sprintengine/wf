@@ -90,6 +90,21 @@ describe("Android's own question", () => {
     expect(await install.askToInstall()).toBe(true);
     expect(asks).toHaveBeenCalledOnce();
 
+    // Pressed before the browser is ready: it waits, and then asks.
+    Object.assign(window, { onbeforeinstallprompt: null });
+    const early = install.askToInstall();
+    // Pressed again meanwhile: still one question.
+    const again = install.askToInstall();
+    page.dispatchEvent(
+      Object.assign(new Event("beforeinstallprompt"), {
+        prompt: asks,
+        userChoice: Promise.resolve({ outcome: "accepted" }),
+      }),
+    );
+    expect(await early).toBe(true);
+    expect(await again).toBe(true);
+    expect(asks).toHaveBeenCalledTimes(2);
+
     page.dispatchEvent(new Event("appinstalled"));
     expect(install.installState().way).toBeNull();
     install.answerOffer();

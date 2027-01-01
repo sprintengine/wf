@@ -109,6 +109,10 @@ export interface InstallState {
 const NOTHING: InstallState = { way: null, offered: false };
 let state = NOTHING;
 let prompt: InstallPromptEvent | null = null;
+/** A press that came before the browser was ready to ask. */
+let waiting: (() => void) | null = null;
+/** How long such a press waits: within what a browser counts as just pressed. */
+const READY_MS = 2500;
 const listeners = new Set<() => void>();
 
 function set(next: InstallState) {
@@ -159,6 +163,7 @@ export function startInstall(returning: boolean) {
     // The site asks, where the rider presses for it, not the browser.
     event.preventDefault();
     prompt = event as InstallPromptEvent;
+    waiting?.();
     // It is only said where the site is not installed: removed since, then.
     if (!state.way) set({ way, offered: false });
   });
@@ -179,7 +184,23 @@ export function answerOffer() {
  * Has the browser ask, where it can. False where it cannot, and the rider is
  * to be shown how (`InstallDialog`).
  */
-export async function askToInstall(): Promise<boolean> {
+export function askToInstall(): Promise<boolean> {
+  // A second press while the first still waits is the same press.
+  asking ??= ask().finally(() => {
+    asking = null;
+  });
+  return asking;
+}
+let asking: Promise<boolean> | null = null;
+
+async function ask(): Promise<boolean> {
+  // Chrome takes a moment after the page opens. One that never asks (Firefox)
+  // has no such event, and is not waited for.
+  if (!prompt && state.way === "android" && "onbeforeinstallprompt" in window)
+    await new Promise<void>((resolve) => {
+      waiting = resolve;
+      setTimeout(resolve, READY_MS);
+    });
   const event = prompt;
   if (!event) return false;
   // Good for one question only: the browser hands over another if it is refused.

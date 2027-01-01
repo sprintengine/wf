@@ -2828,6 +2828,13 @@ on a spot's Social tab, their names on an event, and first in a comment's @ list
   send. Somebody who has done nothing on the site is not said to be on it but to
   whoever has their email or their link.
 
+**2027-01-01 — A leaderboard is always ten places.** The owner asked to be rid
+of the line that stood for an empty board, and whether only the first was shown.
+So a board says "Top 10" over its places, and draws those nobody has yet empty,
+with no words about them. Publishing an activity and the reader's own activities
+are buttons at the top. The page opens on all time: on 1 January both the month
+and the year are empty.
+
 **2027-01-01 — An event's name is over its picture, after an arrow back.** The
 owner, of the Map button in the bar: "I didn't come from the map, I came from
 the spot page", and "back obviously brings you back to where you were

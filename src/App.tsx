@@ -102,7 +102,7 @@ import {
   spotHref,
   tidySearch,
 } from "../force5/src/siteNav";
-import { MAP_ASK_EVENT } from "./PagesOverMap";
+import { MAP_ASK_EVENT, TOUR_EVENT } from "./PagesOverMap";
 import { saveChartCentre } from "./lastView";
 import MapDock from "./MapDock";
 import { scrubHours } from "./dayScrub";
@@ -136,7 +136,13 @@ import {
   stripColumns,
 } from "./strip";
 import { EVENTS_MENU, mapEventsState, onMapEvents } from "./shownOnMap";
-import { bestStars, cardDates, nearSpots, nearestSpots } from "./finder/finder";
+import {
+  bestStars,
+  cardDates,
+  nearSpots,
+  nearestSpots,
+  viewWidthKm,
+} from "./finder/finder";
 import { britishPlaces } from "./britishPlaces";
 import { ridingLocations } from "./locations";
 import {
@@ -210,9 +216,8 @@ const loadWindMap = () => import("../force5/src/WindMap");
 const WindMap = lazy(loadWindMap);
 if (asksChart(window.location)) void loadWindMap();
 void loadDayScrub();
-// Settings and the tour, each only when asked for.
+// Settings, only when asked for.
 const Settings = lazy(() => import("./Settings"));
-const Tour = lazy(() => import("./Tour"));
 import type { MapAction } from "../companion/shared/protocol";
 import { parseRider, withRiderModel } from "../force5/src/prefs";
 import type { Rider } from "../force5/src/stars";
@@ -553,12 +558,12 @@ export default function App() {
   const [info, setInfo] = useState<InfoSection | null>(null);
   /** The part it is drawn at: kept while it fades out, once shut. */
   const infoShown = useFadeOut(info);
-  /** Settings or the tour, over the chart. */
-  const [guide, setGuide] = useState<"tour" | "settings" | null>(() =>
-    asksSettings(location) ? "settings" : null,
+  /** Settings, over the map. */
+  const [settingsOpen, setSettingsOpen] = useState(() =>
+    asksSettings(location),
   );
   /** Settings is kept while it fades out, once shut. */
-  const settingsShown = useFadeOut(guide === "settings");
+  const settingsShown = useFadeOut(settingsOpen);
   const [savedWind, setWind] = useState<WindLayers>(() =>
     parseWindLayers(store.get(WIND_KEY), store.get(OLD_WIND_KEY)),
   );
@@ -867,8 +872,8 @@ export default function App() {
   const [wantModels, setWantModels] = useState(false);
   // Settings lists every wind model for the blend, and says which answered.
   useEffect(() => {
-    if (guide === "settings") setWantModels(true);
-  }, [guide]);
+    if (settingsOpen) setWantModels(true);
+  }, [settingsOpen]);
   const { models } = useModelAvailability(
     !!pendingModel,
     undefined,
@@ -2495,13 +2500,13 @@ export default function App() {
   openChartRef.current = openChart;
   /**
    * What the menu asks the map to open: Settings over whichever page it is,
-   * what the map means, and on the full chart the tour, which is the chart's.
+   * what the map means, and the tour, which goes from page to page and so is
+   * drawn over them all (src/PagesOverMap.tsx).
    */
   const answer = useCallback((ask: MapAsk) => {
-    if (ask === "settings") return setGuide("settings");
+    if (ask === "settings") return setSettingsOpen(true);
     if (ask === "about") return setInfo("key");
-    openChartRef.current();
-    setGuide("tour");
+    window.dispatchEvent(new Event(TOUR_EVENT));
   }, []);
   // The site menu's navigation, the same on both and on every page: each row
   // is this bundle's own, in place of a page load.
@@ -2922,6 +2927,8 @@ export default function App() {
       className={`app-shell${phone ? " is-phone" : ""}`}
       data-view={page}
       data-chart={mode}
+      // How wide the finder's map is, for the tour (src/Tour.tsx).
+      data-map-km={panelView ? viewWidthKm(panelView).toFixed(1) : undefined}
       data-narrow={narrow ? (narrowList ? "list" : "map") : undefined}
       style={
         {
@@ -3282,25 +3289,17 @@ export default function App() {
       {settingsShown && (
         <Suspense fallback={null}>
           <Settings
-            open={guide === "settings"}
+            open={settingsOpen}
             prefs={prefs}
             models={models.filter((model) => model.entry.kind === "wind")}
             week={settingsWeek}
-            onClose={() => setGuide(null)}
+            onClose={() => setSettingsOpen(false)}
             onSave={(next) => {
               changePrefs(next);
               if (next.starsUpdatedAt !== prefs.starsUpdatedAt)
                 announcePrefs("device");
-              setGuide(null);
+              setSettingsOpen(false);
             }}
-          />
-        </Suspense>
-      )}
-      {guide === "tour" && (
-        <Suspense fallback={null}>
-          <Tour
-            phone={phone}
-            onEnd={(customise) => setGuide(customise ? "settings" : null)}
           />
         </Suspense>
       )}

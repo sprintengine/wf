@@ -2802,6 +2802,23 @@ really like that green colour".
   comments with none: "there's enough visual stuff going on in this screen".
   Those say "No comments yet" and no more.
 
+**2027-01-01 — The tour is done, not read.** The owner, of its three cards on
+the chart: "first thing is we want people to use it", so "they actually learn
+how to use it".
+
+- **Offered once, on a first visit,** by a card in the middle of the map: Take
+  the tour, or Not now. It is in the menu after that, on a phone too.
+- **Each step is pressed on the site itself:** zoom in on your area, the list
+  (a phone's), a spot, its forecast, its hours, Social, its comments, the
+  chart, Layers and a layer. It moves on as each is done, and meets a rider who
+  wanders off where they are.
+- **Nothing is dimmed or blocked.** What to press has a ring in the focus
+  colour. Only a step with nothing to press has a Next.
+- **A title and a line,** and never what shows for itself.
+- **Installing the site waits** for the next visit (shared/web/firstVisit.ts).
+
+This replaces the tour's staying off a phone's menu (2026-11-08, 2026-11-10).
+
 **2026-12-31 — Friends, and no timeline.** The owner: "you should be able to
 also add friends", and "I don't really want to have to build timelines". So what
 friends do shows where it already was, before everyone else's: their activities

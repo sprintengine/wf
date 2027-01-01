@@ -41,6 +41,7 @@ import {
   isSpotPath,
 } from "../force5/src/siteNav";
 import { OPEN_EVENT } from "../shared/web/openPage";
+import { answerTour, offersTour } from "../shared/web/firstVisit";
 import { PageBoundary } from "../ui/Failed";
 
 const AiApp = React.lazy(() => import("../ai/web/AiApp"));
@@ -75,6 +76,11 @@ export const MAP_BACK_EVENT = "wingfoil:back";
  * opens it.
  */
 export const MAP_ASK_EVENT = "wingfoil:ask";
+
+/** Said on the window by the map when the menu asks for the tour. */
+export const TOUR_EVENT = "wingfoil:tour";
+// It goes from the map to a spot's page and on to the chart, over them all.
+const Tour = React.lazy(() => import("./Tour"));
 
 /** How long after the map is mounted a spot's page is made ready. */
 const WARM_AFTER_MS = 4000;
@@ -144,6 +150,19 @@ export default function PagesOverMap({ map }: { map: React.ReactNode }) {
   // What the menu asked the map for from a page over it: once the map is
   // back and no longer inert, it opens it.
   const asked = useRef<MapAsk | null>(null);
+  // The tour: offered on a first visit, or on, from the menu. An address that
+  // asks for it is read here, before the map takes the word out of it.
+  const [tour, setTour] = useState<"offer" | "on" | null>(() =>
+    mapAsk(window.location) === "tour" ? "on" : offersTour() ? "offer" : null,
+  );
+  useEffect(() => {
+    const start = () => setTour("on");
+    window.addEventListener(TOUR_EVENT, start);
+    return () => window.removeEventListener(TOUR_EVENT, start);
+  }, []);
+  useEffect(() => {
+    if (tour === "on") answerTour();
+  }, [tour]);
   // How far down the map's page was (the spot finder scrolls it on a
   // phone) when the first page opened over it, given back on the way back.
   const mapScroll = useRef(0);
@@ -227,6 +246,16 @@ export default function PagesOverMap({ map }: { map: React.ReactNode }) {
     // or a menu of the page's is open (Escape is theirs), and the map's own
     // Escape (clearing its focus) does not see it.
     const escape = (event: KeyboardEvent) => {
+      // First of all it leaves the tour, unless something is open to shut.
+      if (
+        event.key === "Escape" &&
+        document.querySelector(".tour:not([data-step='offer'])") &&
+        !document.querySelector("dialog[open]")
+      ) {
+        event.stopImmediatePropagation();
+        setTour(null);
+        return;
+      }
       if (!over || event.key !== "Escape") return;
       if (page.current?.querySelector("dialog[open], [aria-expanded='true']"))
         return;
@@ -330,6 +359,22 @@ export default function PagesOverMap({ map }: { map: React.ReactNode }) {
             </Suspense>
           </PageBoundary>
         </div>
+      )}
+      {tour && (
+        <Suspense fallback={null}>
+          <Tour
+            offered={tour === "offer"}
+            onStart={() => setTour("on")}
+            onEnd={(settings) => {
+              answerTour();
+              setTour(null);
+              if (settings)
+                window.dispatchEvent(
+                  new CustomEvent(MAP_ASK_EVENT, { detail: "settings" }),
+                );
+            }}
+          />
+        </Suspense>
       )}
     </>
   );

@@ -1,48 +1,8 @@
-/* The tour (src/Tour.tsx), in its own chunk. A plain card on the chart, and a ring in the accent
-   round what each step is about. */
+/* The tour (src/Tour.tsx), in its own chunk: a plain card beside what it is about, and a ring in
+   the accent round that. The page under them stays live. */
 
-/* ---- the card: the ground, a sheet's corner and its soft
-   shadow, with no frame; in dark, a faint edge ---- */
-.tour-card {
-  background: var(--color-ground);
-  border-radius: var(--radius-dialog);
-  box-shadow: var(--shadow-sheet);
-  color: var(--color-ink);
-}
-:root[data-theme="dark"] .tour-card {
-  box-shadow:
-    var(--shadow-sheet),
-    0 0 0 1px var(--color-line);
-}
-
-.tour-say h3 {
-  margin: 0;
-  font: 600 var(--text-lead) / 1.2 var(--font-body);
-  letter-spacing: -0.01em;
-  color: var(--color-ink);
-}
-.tour-say p {
-  margin: 4px 0 0;
-  font: var(--text-prose) / 1.5 var(--font-body);
-  color: var(--color-ink-2);
-}
-.tour-acts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 14px;
-}
-@keyframes tour-in {
-  from {
-    opacity: 0;
-    translate: 0 12px;
-  }
-}
-
-/* ---- the tour ---- */
-/* Over a dialog (the layers' card), the tour is drawn inside it, where the
-   modal leaves the page live; a transform on the dialog, while it animates
-   in, would hold the tour to the dialog's box. */
+/* Inside a dialog (the site menu, the layers), which leaves nothing else on the page in reach; a
+   transform on the dialog, while it animates in, would hold the tour to the dialog's box. */
 dialog[open]:has(> .tour) {
   overflow: visible;
   transform: none;
@@ -55,73 +15,73 @@ dialog[open]:has(> .tour) {
   inset: 0;
   pointer-events: none;
 }
-.tour-dim {
-  position: absolute;
-  inset: 0;
-  pointer-events: auto;
-}
 .tour-ring {
   position: absolute;
-  inset: 0;
-  overflow: visible;
+  border: 2px solid var(--color-focus);
+  border-radius: var(--radius-dialog);
+  animation: tour-ring 1.6s ease-in-out infinite;
 }
-/* A ring round the target in the accent, a little out from it, fading in at
-   each step. */
-.tour-ring path {
-  fill: none;
-  stroke: var(--color-focus);
-  stroke-width: 2;
-  animation: tour-ring-in 0.2s ease-out both;
+@keyframes tour-ring {
+  50% {
+    opacity: 0.4;
+  }
 }
-@keyframes tour-ring-in {
+
+/* The ground, a sheet's corner and its soft shadow, with no frame; in dark, a faint edge. */
+.tour-card {
+  position: absolute;
+  width: 300px;
+  max-width: calc(100% - 24px);
+  padding: 14px 16px;
+  background: var(--color-ground);
+  border-radius: var(--radius-dialog);
+  box-shadow: var(--shadow-sheet);
+  color: var(--color-ink);
+  pointer-events: auto;
+  animation: tour-in 0.25s ease-out both;
+}
+:root[data-theme="dark"] .tour-card {
+  box-shadow:
+    var(--shadow-sheet),
+    0 0 0 1px var(--color-line);
+}
+@keyframes tour-in {
   from {
     opacity: 0;
   }
 }
-.tour-card {
-  position: absolute;
-  width: 340px;
-  padding: 12px 18px 16px;
-  pointer-events: auto;
-  animation: tour-in 0.25s ease-out both;
-}
-/* "Step 1 of 7" in the grey label, and Skip tour a quiet button. */
 .tour-k {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  margin-right: -8px;
+  margin: -6px -8px 2px 0;
   font: 500 var(--text-label) var(--font-body);
   color: var(--color-ink-muted);
 }
-.tour-say {
-  margin-top: 4px;
+.tour-say h3 {
+  margin: 0;
+  font: 600 var(--text-lead) / 1.2 var(--font-body);
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
+}
+.tour-say p {
+  margin: 4px 0 0;
+  font: var(--text-prose) / 1.45 var(--font-body);
+  color: var(--color-ink-2);
 }
 .tour-foot {
   display: flex;
-  align-items: center;
+  justify-content: flex-end;
   gap: 8px;
-  margin-top: 14px;
-}
-.tour-sp {
-  flex: 1;
+  margin-top: 12px;
 }
 @media (prefers-reduced-motion: reduce) {
   .tour-card,
-  .tour-ring path {
+  .tour-ring {
     animation: none;
   }
 }
-@media (max-width: 719px) {
-  .tour-acts > * {
-    flex: 1;
-  }
-  .tour-card {
-    width: calc(100% - 20px);
-  }
-}
-/* The card holds the focus as the tour opens (src/Tour.tsx): no ring for it. */
-.tour-card[tabindex]:focus-visible {
-  outline: none;
+/* The offer to install the site waits for the tour. */
+body:has(.tour) [data-install-offer] {
+  display: none;
 }

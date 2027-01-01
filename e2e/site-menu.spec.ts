@@ -662,12 +662,11 @@ test("Settings, About and the tour open over the map from another page's menu", 
   await expect(page).toHaveURL(/\/$/);
   await page.keyboard.press("Escape");
 
-  // The tour, from the spot finder's own menu: no page load, the chart opens
-  // under its first card.
+  // The tour, from the spot finder's own menu: over the map, with no page load.
   await trigger(page).click();
   await row(page, "Take the tour").click();
-  await expect(page.locator(".tour")).toHaveAttribute("data-step", "time", {
+  await expect(page.locator(".tour")).toHaveAttribute("data-step", "zoom", {
     timeout: 30000,
   });
-  await expect(page).toHaveURL(/\/\?map$/);
+  await expect(page).toHaveURL(/\/$/);
 });

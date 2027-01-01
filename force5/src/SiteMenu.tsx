@@ -268,9 +268,7 @@ export function SiteNav({
         </li>
       );
     return (
-      // On a phone the chart is here alone, for whoever wants it: the
-      // finder's Map and List are the top bar's. Its tour is not.
-      <li key={id} className={id === "tour" ? "max-wide:hidden" : undefined}>
+      <li key={id}>
         <a
           ref={index === 0 ? first : undefined}
           className={s.row()}

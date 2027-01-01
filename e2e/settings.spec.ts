@@ -6,15 +6,13 @@ import {
   openFromMenu,
   type Page,
   settingsPart,
-  siteRow,
   SPOTS_KEY,
   test,
 } from "./fixtures";
 
 /**
- * Settings (src/Settings.tsx) and the tour (src/Tour.tsx): Settings saves
- * to the preferences the stars are rated on, so the lights and the chosen
- * spot's card re-rate as it closes; the tour plays when the menu asks for it.
+ * Settings (src/Settings.tsx) saves to the preferences the stars are rated on,
+ * so the lights and the chosen spot's card re-rate as it closes.
  */
 
 /** An afternoon of the sample run, when the lights are rated. */
@@ -476,51 +474,3 @@ test("Settings starts from ours over settings stored before 25 October 2026, wit
   ).toHaveAttribute("aria-valuetext", "11 kn");
   expect(errors).toEqual([]);
 });
-
-const card = (page: Page) => page.locator(".tour-card");
-/** The chart's Layers sheet, open (src/LayersSheet.tsx). */
-const layersSheetOpen = (page: Page) =>
-  page.locator("dialog.layers-sheet[open]");
-
-test("the menu plays the tour to the end, and on to Settings; Escape leaves it", async ({
-  page,
-}) => {
-  await openChart(page);
-  // From the menu, at any time; Escape leaves it.
-  await openFromMenuRow(page, "Take the tour");
-  await expect(card(page)).toContainText("1 of 3");
-  await page.keyboard.press("Escape");
-  await expect(card(page)).toHaveCount(0);
-
-  // Through every card: the time, the Layers button and the menu.
-  await openFromMenuRow(page, "Take the tour");
-  const steps = ["time", "layers", "menu"];
-  for (const [i, id] of steps.entries()) {
-    await expect(page.locator(".tour")).toHaveAttribute("data-step", id);
-    await expect(card(page)).toContainText(`${i + 1} of 3`);
-    await expect(page.locator(".tour-ring path")).toBeVisible({
-      timeout: 15000,
-    });
-    // The Layers card rings its button and opens nothing (the card itself
-    // is a dialog named "Layers" too).
-    if (id === "layers") await expect(layersSheetOpen(page)).toHaveCount(0);
-    await card(page)
-      .getByRole("button", { name: i === steps.length - 1 ? "Finish" : "Next" })
-      .click();
-  }
-  await expect(page.locator(".tour")).toHaveAttribute("data-step", "end");
-  await expect(card(page)).toContainText("That’s the end of the tour");
-  await expect(card(page)).not.toContainText("Almanac");
-  // Nothing left open by the tour.
-  await expect(layersSheetOpen(page)).toHaveCount(0);
-  await card(page).getByRole("button", { name: "Open Settings" }).click();
-  await expect(card(page)).toHaveCount(0);
-  await expect(page.getByRole("dialog", { name: "Settings" })).toBeVisible();
-});
-
-/** A row of the menu that opens no dialog of the menu's own naming. */
-async function openFromMenuRow(page: Page, name: "Take the tour") {
-  const menu = page.getByRole("button", { name: "Site menu" });
-  if ((await menu.getAttribute("aria-expanded")) !== "true") await menu.click();
-  await siteRow(page, name).click();
-}

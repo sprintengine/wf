@@ -15,13 +15,15 @@
  * any bundle.
  */
 
+import { startFirstVisit } from "../../shared/web/firstVisit";
+
 /** Left on the device by every page but the landing page. */
 export const VISITED_KEY = "wingfoil.visited.v1";
 
 /**
  * What the site already kept on a device: saved spots
  * (shared/web/favourites.ts), settings (force5/src/prefs.ts) and the tour
- * having been offered, which the site did until 31 December 2026.
+ * having been offered, as the site kept it until 31 December 2026.
  */
 export const OLDER_KEYS: readonly string[] = [
   "wingfoil.spots.v1",
@@ -57,8 +59,13 @@ export function hasVisited(storage: Store | null = device()): boolean {
   }
 }
 
-/** Records that this device has used the site. */
-export function markVisited(storage: Store | null = device()) {
+/**
+ * Records that this device has used the site, and, the first time, that this
+ * is its first visit (shared/web/firstVisit.ts). `first` is false in a build
+ * that has no first visits (the end-to-end build's).
+ */
+export function markVisited(storage: Store | null = device(), first = true) {
+  if (first && !hasVisited(storage)) startFirstVisit(storage);
   try {
     storage?.setItem(VISITED_KEY, "1");
   } catch {

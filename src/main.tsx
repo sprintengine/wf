@@ -83,12 +83,9 @@ if (opening)
 // the bare root for the Spot finder (`VITE_LANDING_FIRST_VISIT=0`), since
 // every one of its tests starts as a first-time visitor.
 const LandingApp = React.lazy(() => import("../landing/web/LandingApp"));
-const isLanding = opensLanding(
-  window.location,
-  hasVisited(),
-  import.meta.env.VITE_LANDING_FIRST_VISIT !== "0",
-);
-if (!isLanding) markVisited();
+const firstVisits = import.meta.env.VITE_LANDING_FIRST_VISIT !== "0";
+const isLanding = opensLanding(window.location, hasVisited(), firstVisits);
+if (!isLanding) markVisited(undefined, firstVisits);
 
 // The marketplace is its own bundle; the map never loads it and it never
 // loads the map. Everything under /market goes there — which is also what the

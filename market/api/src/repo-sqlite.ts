@@ -222,11 +222,7 @@ export function sqliteRepo(sql: Db): Repo {
     return (await hydrate(rows, viewerId))[0];
   }
 
-  async function replacePhotos(
-    tx: Tx,
-    listingId: string,
-    photos: PhotoRow[],
-  ) {
+  async function replacePhotos(tx: Tx, listingId: string, photos: PhotoRow[]) {
     const keep = photos.map((p) => p.id);
     await tx`delete from market_listing_photos where listing_id = ${listingId}
              and id not in ${tx(keep)}`;
@@ -470,11 +466,13 @@ export function sqliteRepo(sql: Db): Repo {
     },
 
     async addReport(report) {
-      await sql`
+      const [row] = await sql<{ id: string }[]>`
         insert into market_reports (id, listing_id, reporter_id, reason, note)
         values (${report.id}, ${report.listingId}, ${report.reporterId}, ${report.reason}, ${report.note})
         on conflict (listing_id, reporter_id) where resolved_at is null
-        do update set reason = excluded.reason, note = excluded.note`;
+        do update set reason = excluded.reason, note = excluded.note
+        returning id`;
+      return row.id === report.id;
     },
 
     async countReportsBy(reporterId, since) {

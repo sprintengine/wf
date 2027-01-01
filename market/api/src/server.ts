@@ -78,6 +78,11 @@ export async function createServer(
   const evaluating = features.alerts && config.alerts.evaluate;
 
   const users = sqliteUsersRepo(db, config.staff);
+  const teamMail =
+    send && config.mail?.replyTo
+      ? { siteUrl: config.mail.siteUrl, to: config.mail.replyTo, send }
+      : undefined;
+
   const app = createApp({
     repo: sqliteRepo(db),
     community: sqliteCommunityRepo(db),
@@ -99,12 +104,10 @@ export async function createServer(
       repo: sqliteVideosRepo(db),
       files: videos,
       forecast,
-      mail:
-        send && config.mail?.replyTo
-          ? { siteUrl: config.mail.siteUrl, to: config.mail.replyTo, send }
-          : undefined,
+      mail: teamMail,
     },
     points: { repo: sqlitePointsRepo(db), forecast },
+    reportMail: teamMail,
     clerkMail:
       config.mail && send
         ? { ...config.mail, community: features.community, send }

@@ -1,7 +1,9 @@
 /**
  * The emails the site sends: the code someone signs in with, and one welcome
  * when they have joined. Words and markup only; clerkMail.ts says when each
- * goes, the video a rider sends has its own (videos/api/letter.ts), and the Worker sends it (market/api/cloudflare/worker.ts).
+ * goes, a rider's video and a reported listing have their own
+ * (videos/api/letter.ts, market/api/src/letter.ts), and the Worker sends them
+ * (market/api/cloudflare/worker.ts).
  *
  * Tables, inline styles and PNGs, because that is what mail programs agree
  * on. The pictures are drawn by scripts/email-art.mjs into public/email/.

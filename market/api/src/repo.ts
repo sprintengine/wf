@@ -102,8 +102,8 @@ export interface Repo {
   ): Promise<Review>;
   reviewsGiven(reviewerId: string): Promise<Review[]>;
 
-  /** Replaces the reporter's own open report on the listing, if there is one. */
-  addReport(report: NewReport): Promise<void>;
+  /** Replaces the reporter's own open report on the listing, if there is one. Whether it is a new one. */
+  addReport(report: NewReport): Promise<boolean>;
   countReportsBy(reporterId: string, since: Date): Promise<number>;
   /** Every listing with an open report, the longest waiting first, at most 100. */
   openReports(): Promise<ReportedListing[]>;

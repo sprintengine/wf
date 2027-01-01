@@ -72,8 +72,9 @@ describe("the marketplace repo", () => {
 
   it("folds a repeated report, and settles it with a takedown", async () => {
     const id = await list();
-    await report(id, "first");
-    await report(id, "second");
+    // A second from the same member is the first put another way, not a new one.
+    expect(await report(id, "first")).toBe(true);
+    expect(await report(id, "second")).toBe(false);
     expect(await repo.countReportsBy("buyer", dayAgo)).toBe(1);
     const [open, ...rest] = await repo.openReports();
     expect(rest).toEqual([]);

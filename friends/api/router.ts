@@ -153,6 +153,7 @@ export function createFriendsRouter({
       userId === them.userId ||
       added ||
       addedYou ||
+      (await sessions?.known(them.userId)) === true ||
       (await active()).some((row) => row.userId === them.userId);
     return { added, addedYou, known };
   };

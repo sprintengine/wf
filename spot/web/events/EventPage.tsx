@@ -20,7 +20,7 @@ import {
   KEPT_DAYS,
   type MapEvent,
 } from "../../../events/shared/types";
-import { eventDay } from "../../../events/shared/words";
+import { eventDay, goingWords } from "../../../events/shared/words";
 import { starsFromAt } from "../../../force5/src/lead";
 import { loadPrefs, type Prefs } from "../../../force5/src/prefs";
 import {
@@ -265,7 +265,7 @@ export default function EventPage() {
               )}
               {event.going > 0 && (
                 <Fact glyph={<Users {...GLYPH} />}>
-                  {event.going} {over ? "there" : "going"}
+                  {goingWords(event, over)}
                 </Fact>
               )}
             </ul>

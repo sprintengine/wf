@@ -1102,6 +1102,23 @@ const RIDERS: Screen[] = [
   },
   {
     section: "riders",
+    id: "friends",
+    title: "Friends, and who has added you",
+    as: AOIFE,
+    clock: "wall",
+    async visit({ page, snap }) {
+      await page.goto("/friends");
+      await expect(page.locator("[data-friends] li").first()).toBeVisible(SLOW);
+      await snap("whole", { full: true });
+      await page
+        .getByRole("searchbox", { name: "Search by nickname or email" })
+        .fill("n");
+      await expect(page.locator("[data-found] li").first()).toBeVisible(SLOW);
+      await snap("search");
+    },
+  },
+  {
+    section: "riders",
     id: "leaderboards",
     title: "The leaderboards, contested",
     as: AOIFE,

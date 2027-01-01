@@ -35,7 +35,7 @@ wrist, and Gust's answers.
 
 - `crowd.spec.ts`: thirty members over a weekend. Events, who is going, photos,
   comments, threads, replies, reactions, the bell, search, the market, lost and
-  found, rides and leaderboards, then the same after a restart and two days on.
+  found, rides, leaderboards and friends, then the same after a restart and two days on.
 - `leaving.spec.ts`: what members take back, a deleted account, what the team
   takes down, deleted words that must be read nowhere again, forged sign-ins, a linked watch, alerts.
 - `mentions.spec.ts`: what an @ in a comment links to, for each reader, and what

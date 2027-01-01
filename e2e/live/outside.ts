@@ -132,7 +132,7 @@ export class Outside {
   answer(url: URL, method: string, body: string): Answer {
     switch (url.hostname) {
       case "api.clerk.com":
-        return this.clerk(url.pathname, method);
+        return this.clerk(url, method);
       case "exp.host":
         return this.expo(url.pathname, body);
       case "tiles.openfreemap.org":
@@ -142,7 +142,7 @@ export class Outside {
     return json({ error: "Nothing outside answers this" }, 502);
   }
 
-  private clerk(path: string, method: string): Answer {
+  private clerk({ pathname: path, searchParams }: URL, method: string): Answer {
     if (path === "/v1/jwks")
       return json({
         keys: [
@@ -154,6 +154,30 @@ export class Outside {
           },
         ],
       });
+    // Everybody's address is their name at example.com, and shown to be theirs.
+    if (path === "/v1/users" && method === "GET") {
+      const email = searchParams.get("email_address") ?? "";
+      const id = userIdOf(email.replace(/@example\.com$/, ""));
+      return json(
+        this.deleted.includes(id)
+          ? []
+          : [
+              {
+                id,
+                object: "user",
+                email_addresses: [
+                  {
+                    id: `idn_${id}`,
+                    object: "email_address",
+                    email_address: email,
+                    verification: { status: "verified" },
+                    linked_to: [],
+                  },
+                ],
+              },
+            ],
+      );
+    }
     const id = /^\/v1\/users\/([\w-]+)$/.exec(path)?.[1];
     if (id && this.clerkIsDown) return json({ errors: [] }, 500);
     if (!id || this.deleted.includes(id)) return json({ errors: [] }, 404);

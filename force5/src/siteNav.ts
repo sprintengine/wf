@@ -27,6 +27,7 @@ export type SiteSectionId =
   | "community"
   | "lost-found"
   | "sessions"
+  | "friends"
   | "leaderboards"
   | "contributions"
   | "add-webcam"
@@ -46,6 +47,7 @@ export const SITE_SECTIONS: readonly SiteSection[] = [
   { id: "community", href: "/community", label: "Community" },
   { id: "lost-found", href: "/lost-and-found", label: "Lost and found" },
   { id: "sessions", href: "/dashboard", label: "Your activities" },
+  { id: "friends", href: "/friends", label: "Friends" },
   { id: "leaderboards", href: "/leaderboards", label: "Leaderboards" },
   { id: "contributions", href: "/contributions", label: "Your contributions" },
   { id: "add-webcam", href: "/add-webcam", label: "Add a webcam" },
@@ -78,7 +80,9 @@ export function siteSections(
       (section.id !== "lost-found" || features.lostFound) &&
       (section.id !== "contributions" || features.points) &&
       (section.id !== "add-webcam" || features.comments) &&
-      ((section.id !== "sessions" && section.id !== "leaderboards") ||
+      ((section.id !== "sessions" &&
+        section.id !== "friends" &&
+        section.id !== "leaderboards") ||
         features.sessions),
   );
 }
@@ -211,7 +215,7 @@ export function isSpotPath(pathname: string): boolean {
 
 /**
  * A rider's saved sessions (`/dashboard`), what another has published
- * (`/riders/<handle>`) and the leaderboards: one bundle, spot/web/riders.
+ * (`/riders/<handle>`), their friends and the leaderboards: one bundle, spot/web/riders.
  */
 export const DASHBOARD_HREF = "/dashboard";
 export const LEADERBOARDS_HREF = "/leaderboards";
@@ -222,10 +226,18 @@ export const riderActivityHref = (handle: string | null, id: string) =>
   `${handle === null ? DASHBOARD_HREF : riderHref(handle)}?activity=${encodeURIComponent(id)}`;
 export const activityFromSearch = (search: string): string | null =>
   new URLSearchParams(search).get("activity");
-const RIDERS_PATH = /^\/(dashboard|leaderboards|riders)(\/|$)/;
+const RIDERS_PATH = /^\/(dashboard|friends|leaderboards|riders)(\/|$)/;
 export const isRidersPath = (pathname: string) => RIDERS_PATH.test(pathname);
 export const isLeaderboardsPath = (pathname: string) =>
   /^\/leaderboards(\/|$)/.test(pathname);
+export const FRIENDS_HREF = "/friends";
+export const isFriendsPath = (pathname: string) =>
+  /^\/friends(\/|$)/.test(pathname);
+/** The link a rider sends to be added: whoever opens it is asked to. */
+export const friendHref = (code: string) =>
+  `${FRIENDS_HREF}?add=${encodeURIComponent(code)}`;
+export const friendFromSearch = (search: string): string | null =>
+  new URLSearchParams(search).get("add") || null;
 /** The rider a path names, or null. */
 export const riderFromPath = (pathname: string): string | null =>
   /^\/riders\/([a-z0-9-]+)\/?$/i.exec(pathname)?.[1] ?? null;
@@ -488,7 +500,7 @@ export function siteNavGroups(
         ...(account
           ? [{ id: "account" as const, href: account, label: "Your account" }]
           : []),
-        ...some("sessions", "contributions"),
+        ...some("sessions", "friends", "contributions"),
         { id: "settings", href: SETTINGS_HREF, label: "Settings" },
       ],
     },

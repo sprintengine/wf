@@ -2801,3 +2801,19 @@ really like that green colour".
   and the 5 stands close to the e. The F and 5 over a picture has none.
 - **The wave is for the brand and the empty places.** The owner turned it down
   beside the wind on a spot's page and at the end of the landing page.
+
+**2026-12-31 — Friends, and no timeline.** The owner: "you should be able to
+also add friends", and "I don't really want to have to build timelines". So what
+friends do shows where it already was, before everyone else's: their activities
+on a spot's Social tab, their names on an event, and first in a comment's @ list.
+
+- **A list of friends is faces and names.** The owner: "you can click in to see
+  more information". Nothing else is on the row.
+- **Another rider's page has their activities first,** then what they are going
+  to, then their trophies and totals. The owner could not find them at the foot.
+  On a phone they are one row to swipe. The dashboard keeps its own order.
+- **Adding asks nobody,** since it shows nothing a member could not see already.
+  Who is going to an event is shown only between two who have added each other.
+- **Riders are found by nickname, by a whole email address or by a link** they
+  send. Somebody who has done nothing on the site is not said to be on it but to
+  whoever has their email or their link.

@@ -57,7 +57,9 @@ for (const phone of [true, false]) {
   }) => {
     const page = await open(browser, baseURL, BUYER, phone);
     await page.goto("/market");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Market");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Marketplace",
+    );
     await expect(
       page.getByRole("heading", { level: 2, name: "7 listings" }),
     ).toBeVisible();

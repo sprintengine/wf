@@ -25,11 +25,11 @@ const call = async (
 };
 
 /** An activity off Dollymount, published. */
-const ride = (request: APIRequestContext, who: string) =>
+const ride = (request: APIRequestContext, who: string, minutes = 83) =>
   call(request, who, "post", "/sessions", {
     day: new Date(Date.now() - 86400000).toISOString().slice(0, 10),
     km: 14.2,
-    minutes: 83,
+    minutes,
     topKnots: 21.4,
     jibes: 17,
     published: true,
@@ -63,7 +63,7 @@ test("two riders add each other, and see what the other is up to", async ({
   as,
 }) => {
   test.slow();
-  await ride(request, "fia");
+  for (const minutes of [83, 95, 107]) await ride(request, "fia", minutes);
   await call(request, "gael", "get", "/me");
   const event = await call(request, "fia", "post", "/events", {
     kind: "cleanup",
@@ -88,7 +88,7 @@ test("two riders add each other, and see what the other is up to", async ({
   await expect(gael.locator("[data-found]")).toContainText("Added");
   await search(gael).fill("");
   await friends(gael).getByRole("link", { name: "fia" }).click();
-  await expect(gael.locator("[data-ride]")).toHaveCount(1, SLOW);
+  await expect(gael.locator("[data-ride]")).toHaveCount(3, SLOW);
   // Not until they are added back.
   await expect(gael.getByRole("heading", { name: "Going to" })).toHaveCount(0);
 
@@ -111,7 +111,16 @@ test("two riders add each other, and see what the other is up to", async ({
     SLOW,
   );
 
+  // On a phone the cards are a row to swipe, and the page is no wider for them.
+  await expect(gael.getByText("online now").first()).toBeAttached();
+  await gael.setViewportSize({ width: 390, height: 844 });
+  expect(await gael.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    390,
+  );
+
+  // Fia's page is open in the other browser.
   await gael.goto("/riders/fia");
+  await expect(gael.getByText("Online now")).toBeVisible(SLOW);
   await gael.getByRole("button", { name: "Friends", exact: true }).click(SLOW);
   await gael.getByRole("button", { name: "Remove friend" }).click();
   await expect(gael.getByRole("button", { name: "Add back" })).toBeVisible();

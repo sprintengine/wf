@@ -1183,6 +1183,26 @@ const MARKET: Screen[] = [
   }),
   {
     section: "market",
+    id: "browse-empty",
+    title: "Marketplace before its first listing",
+    as: BUYER,
+    clock: "market",
+    async visit({ page, snap }) {
+      await page.route(/\/api\/market\/listings(\?|$)/, async (route) => {
+        const response = await route.fetch();
+        const json = await response.json();
+        await route.fulfill({
+          response,
+          json: { ...json, items: [], total: 0 },
+        });
+      });
+      await page.goto("/market");
+      await expect(page.getByText("No listings yet")).toBeVisible(SLOW);
+      await snap("page", { full: true });
+    },
+  },
+  {
+    section: "market",
     id: "browse-pages",
     title: "Marketplace with more than a page of listings",
     as: BUYER,

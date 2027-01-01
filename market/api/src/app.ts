@@ -62,6 +62,7 @@ import {
 } from "../../../points/api/router.js";
 import {
   createFriendsRouter,
+  onlineNow,
   type FriendsDeps,
 } from "../../../friends/api/router.js";
 import { activeMembers } from "../../../site/api/active.js";
@@ -177,7 +178,7 @@ export interface AppDeps {
   /** What riders earn for helping. Left out, /api/points is not mounted. */
   points?: Omit<PointsDeps, "people">;
   /** Who has added whom. It goes with the riders’ sessions. Left out, /api/friends is not mounted. */
-  friends?: Pick<FriendsDeps, "repo" | "limiter">;
+  friends?: Pick<FriendsDeps, "repo" | "limiter" | "now">;
   /** Videos of a spot, sent to the site's team. Left out, /api/videos is not mounted. */
   videos?: Omit<VideosDeps, "people">;
   /** Who is told when a listing is reported. Left out, the Reports tab alone says. */
@@ -852,6 +853,7 @@ export function createApp(deps: AppDeps) {
     }),
   );
   const friends = features.sessions ? deps.friends?.repo : undefined;
+  const online = friends && onlineNow(friends, deps.friends?.now);
   const friendIds =
     friends &&
     (async (id: string) =>
@@ -892,7 +894,7 @@ export function createApp(deps: AppDeps) {
           friendsOf: friends && ((id) => friends.of(id)),
           now,
         }),
-        friendsOf: friendIds,
+        onlineNow: online,
         points: features.points ? deps.points?.repo : undefined,
         ...deps.comments,
       }),
@@ -909,6 +911,7 @@ export function createApp(deps: AppDeps) {
       createSessionsRouter({
         people,
         friendsOf: friendIds,
+        onlineNow: online,
         ...deps.sessions,
       }),
     );

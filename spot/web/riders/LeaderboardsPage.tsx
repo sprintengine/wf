@@ -251,7 +251,9 @@ function Standings({ board, standings, mine }: Leaderboard & { board: Board }) {
               <FadeText className={s.who()}>
                 <Link href={riderHref(rider.handle)}>
                   {rider.name}
-                  {rider.friend && <span className="sr-only">, friend</span>}
+                  {rider.online && (
+                    <span className="sr-only">, online now</span>
+                  )}
                 </Link>
               </FadeText>
               <Figure
@@ -306,13 +308,13 @@ function Rider({
           name={rider.name}
           face={rider.face}
           size="sm"
-          friend={rider.friend}
+          online={rider.online}
         />
         <span className={s.riderWords()}>
           <Link href={riderHref(rider.handle)}>
             {rider.name}
             {rider.mine && " (you)"}
-            {rider.friend && <span className="sr-only">, friend</span>}
+            {rider.online && <span className="sr-only">, online now</span>}
           </Link>
           <span className={s.track()} aria-hidden="true">
             <span

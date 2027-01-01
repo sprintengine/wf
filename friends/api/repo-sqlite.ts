@@ -59,13 +59,35 @@ export function sqliteFriendsRepo(sql: Db): FriendsRepo {
       await sql`
         insert into friend_settings (user_id, code)
         values (${userId}, ${code}) on conflict (user_id) do nothing`;
-      const [row] = await sql<{ code: string; by_email: number }[]>`
-        select code, by_email from friend_settings where user_id = ${userId}`;
-      return { code: row.code, byEmail: Boolean(row.by_email) };
+      const [row] = await sql<
+        { code: string; by_email: number; show_online: number }[]
+      >`
+        select code, by_email, show_online from friend_settings where user_id = ${userId}`;
+      return {
+        code: row.code,
+        byEmail: Boolean(row.by_email),
+        showOnline: Boolean(row.show_online),
+      };
     },
-    async setByEmail(userId, on) {
+    async change(userId, { byEmail, showOnline }) {
       await sql`
-        update friend_settings set by_email = ${on} where user_id = ${userId}`;
+        update friend_settings set
+          by_email = coalesce(${byEmail ?? null}, by_email),
+          show_online = coalesce(${showOnline ?? null}, show_online)
+        where user_id = ${userId}`;
+    },
+    async seen(userId, at, since) {
+      await sql`
+        insert into online (user_id, seen_at) values (${userId}, ${at})
+        on conflict (user_id) do update set seen_at = excluded.seen_at`;
+      await sql`delete from online where seen_at < ${since}`;
+    },
+    async online(since) {
+      const rows = await sql<{ id: string }[]>`
+        select o.user_id as id from online o
+        left join friend_settings s on s.user_id = o.user_id
+        where o.seen_at >= ${since} and coalesce(s.show_online, 1) = 1`;
+      return new Set(rows.map((row) => row.id));
     },
     async byEmail(userId) {
       const rows = await sql`
@@ -83,6 +105,7 @@ export function sqliteFriendsRepo(sql: Db): FriendsRepo {
       await sql`
         delete from friends_ignored
         where user_id = ${userId} or ignored_id = ${userId}`;
+      await sql`delete from online where user_id = ${userId}`;
       await sql`delete from friend_settings where user_id = ${userId}`;
     },
   };

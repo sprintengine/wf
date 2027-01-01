@@ -60,7 +60,9 @@ const styles = tv({
     words: "grid gap-3 p-4",
     who: "flex items-center gap-2.5",
     names: "grid min-w-0",
-    name: "text-prose font-semibold wrap-anywhere text-ink",
+    // What is said in it for a screen reader alone stays in it, and not past
+    // the end of a phone's row of cards.
+    name: "relative text-prose font-semibold wrap-anywhere text-ink",
     friend: "ml-2 text-body font-normal text-ink-muted",
     day: "text-body text-ink-muted",
     figures: "flex flex-wrap gap-x-4 gap-y-1",
@@ -386,12 +388,13 @@ function Activity({
             name={session.name}
             face={session.face}
             size="sm"
-            friend={session.friend}
+            online={session.online}
           />
           <span className={s.names()}>
             <span className={s.name()}>
               {session.name}
               {session.friend && <span className={s.friend()}>Friend</span>}
+              {session.online && <span className="sr-only">, online now</span>}
             </span>
             <span className={s.day()}>
               {sessionDay(session.day)}

@@ -68,8 +68,8 @@ export interface Comment {
     face?: number;
     /** Their page. Null where they have none; an older answer does not say. */
     href?: string | null;
-    /** The reader has added them as a friend. */
-    friend?: true;
+    /** On the site now. Only told to somebody signed in. */
+    online?: true;
     /** On the site's team. */
     staff: boolean;
     /** Left out where points are switched off. */

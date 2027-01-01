@@ -2812,13 +2812,26 @@ on a spot's Social tab, their names on an event, and first in a comment's @ list
 - **Another rider's page has their activities first,** then what they are going
   to, then their trophies and totals. The owner could not find them at the foot.
   On a phone they are one row to swipe. The dashboard keeps its own order.
-- **A friend's picture has a pink ring,** clear of it, on activities, comments,
-  the leaderboards, the @ list and their page. The owner: "a purple or pink
-  circle around their icon just so that you can see them". It is the chart's
-  magenta. The podium keeps its medals' rings, and the list of friends has none,
-  since everyone in it is one.
+- **The pink ring is for whoever is online now,** clear of their picture, on
+  activities, comments, the leaderboards, the list of friends and their page,
+  which says "Online now" too. The owner: "instead of putting the pink for people
+  who are friends, we should put the pink for people who are live". It is the
+  chart's magenta. The podium keeps its medals' rings. Friends say "Friend" in
+  words.
 - **Adding asks nobody,** since it shows nothing a member could not see already.
   Who is going to an event is shown only between two who have added each other.
+  Who is online is shown to anybody signed in, as the owner chose, and a rider
+  can hide it.
 - **Riders are found by nickname, by a whole email address or by a link** they
   send. Somebody who has done nothing on the site is not said to be on it but to
   whoever has their email or their link.
+
+**2027-01-01 — An event's name is over its picture, after an arrow back.** The
+owner, of the Map button in the bar: "I didn't come from the map, I came from
+the spot page", and "back obviously brings you back to where you were
+previously". The page is its name, its picture, then its details.
+
+- **The arrow goes back to the page before,** the spot or the map, as it was
+  (shared/web/BackButton.tsx). On a shared link, with nothing behind it, it goes
+  to the event's spot.
+- **The bar has no way back in it.** It is the same bar as on every other page.

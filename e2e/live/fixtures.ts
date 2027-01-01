@@ -16,7 +16,7 @@ import { photo } from "../market/photos";
 import { tokenFor } from "./outside";
 import { API, SITE, World, textColumns } from "./world";
 
-const DEV_USER_KEY = "wingfoil:dev-user";
+export const DEV_USER_KEY = "wingfoil:dev-user";
 const KEY =
   /^(market|community|events|lost-found|videos)\/[\w-]+\/\w+\.(png|jpg|webp|mp4)$/;
 

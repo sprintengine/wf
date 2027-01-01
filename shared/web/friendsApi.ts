@@ -3,6 +3,7 @@ import type {
   Found,
   FoundBy,
   Friends,
+  FriendSettings,
   Invite,
   RiderCard,
 } from "../../friends/shared/types";
@@ -34,8 +35,10 @@ export function friendsApi(getToken: () => Promise<string | null>) {
       staleMentions();
     },
     ignore: (handle: string) => ask<void>("POST", `${rider(handle)}/ignore`),
-    findByEmail: (byEmail: boolean) =>
-      ask<void>("PUT", "/settings", { byEmail }),
+    change: (settings: Partial<FriendSettings>) =>
+      ask<void>("PUT", "/settings", settings),
+    /** The reader is here. */
+    online: () => ask<void>("PUT", "/online"),
   };
 }
 

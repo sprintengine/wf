@@ -40,7 +40,7 @@ export const rowsStyles = tv({
       true: { row: "min-h-touch px-4 py-2.5", title: "font-medium" },
     },
     // What is on the right goes under the words where the two do not fit.
-    wrap: { true: { row: "flex-wrap justify-end gap-y-2", main: "basis-32" } },
+    wrap: { true: { row: "flex-wrap justify-end gap-y-2", main: "basis-24" } },
     dim: { true: { title: "text-ink-muted", detail: "text-ink-muted" } },
   },
 });

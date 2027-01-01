@@ -295,6 +295,7 @@ export function createSessionsRouter({
     by: Board,
     period: Period,
     userId: string,
+    friends: ReadonlySet<string> = new Set(),
   ): Promise<Leaderboard> => {
     const from = startOf(period, dublinDay.format(now()));
     const rows = await repo.board(by, from, BOARD_MAX, userId);
@@ -302,6 +303,7 @@ export function createSessionsRouter({
       ...row,
       face: faceOf({ id, displayName: row.name }),
       mine: id === userId,
+      ...(friends.has(id) && { friend: true as const }),
     }));
     return {
       standings: standings.slice(0, BOARD_MAX),
@@ -447,8 +449,12 @@ export function createSessionsRouter({
   r.get("/leaderboards", requireAuth, async (c) => {
     const userId = c.var.userId!;
     const { period } = boardSchema.parse(c.req.query());
+    const friends = await friendsOf(userId);
     const boards = await Promise.all(
-      BOARDS.map(async (by) => [by, await boardFor(by, period, userId)]),
+      BOARDS.map(async (by) => [
+        by,
+        await boardFor(by, period, userId, friends),
+      ]),
     );
     return c.json(Object.fromEntries(boards) as Leaderboards);
   });

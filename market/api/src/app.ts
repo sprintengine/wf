@@ -852,6 +852,10 @@ export function createApp(deps: AppDeps) {
     }),
   );
   const friends = features.sessions ? deps.friends?.repo : undefined;
+  const friendIds =
+    friends &&
+    (async (id: string) =>
+      new Set((await friends.of(id)).map((f) => f.userId)));
   if (deps.comments) {
     // A section that is switched off has nothing in it.
     const sections = {
@@ -888,6 +892,7 @@ export function createApp(deps: AppDeps) {
           friendsOf: friends && ((id) => friends.of(id)),
           now,
         }),
+        friendsOf: friendIds,
         points: features.points ? deps.points?.repo : undefined,
         ...deps.comments,
       }),
@@ -903,9 +908,7 @@ export function createApp(deps: AppDeps) {
       "/api/sessions",
       createSessionsRouter({
         people,
-        friendsOf:
-          friends &&
-          (async (id) => new Set((await friends.of(id)).map((f) => f.userId))),
+        friendsOf: friendIds,
         ...deps.sessions,
       }),
     );

@@ -382,7 +382,12 @@ function Activity({
       </svg>
       <span className={s.words()}>
         <span className={s.who()}>
-          <Avatar name={session.name} face={session.face} size="sm" />
+          <Avatar
+            name={session.name}
+            face={session.face}
+            size="sm"
+            friend={session.friend}
+          />
           <span className={s.names()}>
             <span className={s.name()}>
               {session.name}

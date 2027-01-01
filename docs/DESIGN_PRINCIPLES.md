@@ -2812,6 +2812,11 @@ on a spot's Social tab, their names on an event, and first in a comment's @ list
 - **Another rider's page has their activities first,** then what they are going
   to, then their trophies and totals. The owner could not find them at the foot.
   On a phone they are one row to swipe. The dashboard keeps its own order.
+- **A friend's picture has a pink ring,** clear of it, on activities, comments,
+  the leaderboards, the @ list and their page. The owner: "a purple or pink
+  circle around their icon just so that you can see them". It is the chart's
+  magenta. The podium keeps its medals' rings, and the list of friends has none,
+  since everyone in it is one.
 - **Adding asks nobody,** since it shows nothing a member could not see already.
   Who is going to an event is shown only between two who have added each other.
 - **Riders are found by nickname, by a whole email address or by a link** they

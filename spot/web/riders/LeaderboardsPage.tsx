@@ -249,7 +249,10 @@ function Standings({ board, standings, mine }: Leaderboard & { board: Board }) {
                 className={step.face()}
               />
               <FadeText className={s.who()}>
-                <Link href={riderHref(rider.handle)}>{rider.name}</Link>
+                <Link href={riderHref(rider.handle)}>
+                  {rider.name}
+                  {rider.friend && <span className="sr-only">, friend</span>}
+                </Link>
               </FadeText>
               <Figure
                 className={step.amount()}
@@ -299,11 +302,17 @@ function Rider({
     <li className={s.row()} value={rider.place}>
       <span className={s.place()}>{rider.place}</span>
       <span className={s.rider()}>
-        <Avatar name={rider.name} face={rider.face} size="sm" />
+        <Avatar
+          name={rider.name}
+          face={rider.face}
+          size="sm"
+          friend={rider.friend}
+        />
         <span className={s.riderWords()}>
           <Link href={riderHref(rider.handle)}>
             {rider.name}
             {rider.mine && " (you)"}
+            {rider.friend && <span className="sr-only">, friend</span>}
           </Link>
           <span className={s.track()} aria-hidden="true">
             <span

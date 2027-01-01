@@ -151,6 +151,8 @@ export interface Standing {
   face?: number;
   value: number;
   mine: boolean;
+  /** The reader has added them. */
+  friend?: true;
 }
 
 export interface Trophy {

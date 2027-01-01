@@ -263,7 +263,7 @@ export function MentionBox({
               onClick={() => pick(item)}
             >
               {item.friend ? (
-                <Avatar name={item.name} face={item.face} size="xs" />
+                <Avatar name={item.name} face={item.face} size="xs" friend />
               ) : (
                 <MentionGlyph
                   kind={item.kind}

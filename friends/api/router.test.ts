@@ -1,7 +1,7 @@
 /** Friends through the whole API, with the sections they show in beside them. */
 import { describe, expect, it } from "vitest";
 import { memoryCommentsRepo } from "../../comments/api/repo-memory";
-import type { MentionList } from "../../comments/shared/types";
+import type { CommentsPage, MentionList } from "../../comments/shared/types";
 import { createLimiter } from "../../community/api/limits";
 import { memoryRepo as memoryCommunityRepo } from "../../community/api/repo-memory";
 import { memoryEventsRepo } from "../../events/api/repo-memory";
@@ -12,7 +12,7 @@ import { newId } from "../../market/api/src/ids";
 import { memoryRepo } from "../../market/api/src/repo-memory";
 import type { PointsRepo } from "../../points/api/repo";
 import { memorySessionsRepo } from "../../sessions/api/repo-memory";
-import type { SpotSessions } from "../../sessions/shared/types";
+import type { Leaderboards, SpotSessions } from "../../sessions/shared/types";
 import { devByEmail, devIdentity } from "../../site/api/identity";
 import { memoryUsersRepo } from "../../site/api/repo-memory";
 import type { Found, Friends, Invite, RiderCard } from "../shared/types";
@@ -316,6 +316,25 @@ describe("what friends see of each other", () => {
       ["cian", "2026-05-20", true],
     ]);
     expect((await at())[0]).toEqual(["niamh", "2026-06-09", undefined]);
+  });
+
+  it("marks a friend's comments and places on the leaderboards, for that reader alone", async () => {
+    const h = harness();
+    await h.ride("cian");
+    await h.add("aoife", "cian");
+    await h.send("POST", "/comments/spots/dollymount", "cian", { body: "On" });
+    const comments = async (user?: string) =>
+      (await h.get<CommentsPage>("/comments/spots/dollymount", user)).comments;
+    expect((await comments("aoife"))[0].author.friend).toBe(true);
+    const board = async (user: string) =>
+      (await h.get<Leaderboards>("/sessions/leaderboards?period=all", user))
+        .speed.standings;
+    expect((await board("aoife"))[0].friend).toBe(true);
+    for (const other of ["cian", "niamh"]) {
+      expect((await comments(other))[0].author.friend).toBeUndefined();
+      expect((await board(other))[0].friend).toBeUndefined();
+    }
+    expect((await comments())[0].author.friend).toBeUndefined();
   });
 
   it("puts friends first in the @ list, who may have done nothing here", async () => {

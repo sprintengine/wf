@@ -4,11 +4,10 @@
  */
 import { useState } from "react";
 import { Button, ConfirmDialog, Notice } from "../../ui";
-import { useSiteAuth } from "./auth";
+import type { SiteAuth } from "./auth";
 import { request } from "./http";
 
-export function DeleteAccount() {
-  const auth = useSiteAuth();
+export function DeleteAccount({ auth }: { auth: SiteAuth }) {
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);

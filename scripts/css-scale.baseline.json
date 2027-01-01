@@ -10,13 +10,13 @@
       "corner": 10,
       "shadow": 4
     },
+    "src/helpPage.css": {
+      "corner": 2
+    },
     "src/map.css": {
       "corner": 3
     },
-    "src/mapInfo.css": {
-      "corner": 2
-    },
-    "src/settingsPage.css": {
+    "src/settingsParts.css": {
       "size": 1
     },
     "src/styles.css": {

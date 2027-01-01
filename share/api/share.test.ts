@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { MapEvent } from "../../events/shared/types";
 import type { Report } from "../../lostfound/shared/types";
-import type { SharedSession } from "../../sessions/shared/types";
+import type { SharedAward, SharedSession } from "../../sessions/shared/types";
 import { FIXTURE_NOW, fixtureSource } from "../../mcp/api/testing";
 import { isPicturePath, pictureResponse, shareHead } from "./share";
 
@@ -57,6 +57,14 @@ const ACTIVITY: SharedSession = {
   rider: null,
   at: [-6.12, 53.35],
   mine: false,
+};
+const AWARD: SharedAward = {
+  id: "0123456789abcdei",
+  board: "distance",
+  period: "2026-08",
+  value: 318.46,
+  name: "aoife",
+  face: 3,
 };
 const TRACK = {
   lines: [
@@ -170,6 +178,19 @@ describe("what a chat is told of a link", () => {
     expect((await pictureResponse(picture, onMap)).status).toBe(404);
   });
 
+  it("is an award, for as long as its rider has it", async () => {
+    const link = at(`/award/${AWARD.id}`);
+    const won = deps({ [`/api/sessions/awards/${AWARD.id}`]: AWARD });
+    expect(await shareHead(link, won)).toMatchObject({
+      title: expect.stringContaining("aoife"),
+      description: expect.stringMatching(/^August 2026\. 318(\.5)? km\.$/),
+      url: `https://wingfoil.ie/award/${AWARD.id}`,
+      image: `https://staging.test/share/award/${AWARD.id}.png`,
+    });
+    expect(won.asked[0].init).not.toHaveProperty("headers");
+    expect(await shareHead(link, deps())).toBeNull();
+  });
+
   it("asks for a lost thing as nobody, and says nothing that is kept back", async () => {
     const reading = deps({ [`/api/lost-found/${REPORT.id}`]: REPORT });
     const link = at(`/lost-and-found/${REPORT.id}`);
@@ -191,6 +212,7 @@ describe("the pictures", () => {
       [`/api/lost-found/${REPORT.id}`]: REPORT,
       "/api/sessions": { sessions: [ACTIVITY] },
       [`/api/sessions/${ACTIVITY.id}/track`]: TRACK,
+      [`/api/sessions/awards/${AWARD.id}`]: AWARD,
     });
     for (const [path, status] of [
       [`/share/spot/dollymount.png?day=${TODAY}`, 200],
@@ -198,6 +220,8 @@ describe("the pictures", () => {
       [`/share/event/${EVENT.id}.png`, 200],
       [`/share/lost-found/${REPORT.id}.png`, 200],
       [`/share/activity/${ACTIVITY.id}.png`, 200],
+      [`/share/award/${AWARD.id}.png`, 200],
+      ["/share/award/gone.png", 404],
       ["/share/spot/nowhere.png", 404],
       ["/share/spot/%E0%A4%A.png", 404],
       ["/share/event/gone.png", 404],
@@ -209,15 +233,17 @@ describe("the pictures", () => {
     }
   });
 
-  it("are kept a while, but for an activity's, which can go at any time", async () => {
+  it("are kept a while, but for an activity's and an award's, which can go at any time", async () => {
     const all = deps({
       "/api/sessions": { sessions: [ACTIVITY] },
       [`/api/sessions/${ACTIVITY.id}/track`]: TRACK,
+      [`/api/sessions/awards/${AWARD.id}`]: AWARD,
     });
     const kept = async (path: string) =>
       (await pictureResponse(at(path), all)).headers.get("Cache-Control");
     expect(await kept("/share/spot/dollymount.png")).toContain("max-age");
     expect(await kept(`/share/activity/${ACTIVITY.id}.png`)).toBe("no-store");
+    expect(await kept(`/share/award/${AWARD.id}.png`)).toBe("no-store");
   });
 
   it("have no address in common with the source beside them", () => {

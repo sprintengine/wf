@@ -14,6 +14,8 @@ export interface Reader {
   api: SessionsApi;
   friends: FriendsApi;
   notifications: NotificationsApi;
+  /** For an API that only one page reads. */
+  getToken: () => Promise<string | null>;
   /** Null until it is known whether anybody is signed in. */
   signedIn: boolean | null;
   userId: string | null;
@@ -24,17 +26,23 @@ export interface Reader {
   signIn: () => void;
 }
 
-export function useReader(): Reader {
+/**
+ * `own`: what is open is the reader's own, so the sign-in is loaded to ask who
+ * they are, whether or not this device remembers anybody signing in.
+ */
+export function useReader(own = false): Reader {
   const auth = useAccount();
   const [asked, setAsked] = useState(
     () => signedInHint() || Boolean(import.meta.env.VITE_MARKET_DEV_USER),
   );
+  if (own && !asked) setAsked(true);
   const [pressed, setPressed] = useState(false);
   const session = useRef(auth);
   session.current = auth;
   const apis = useMemo(() => {
     const getToken = async () => (await session.current?.getToken()) ?? null;
     return {
+      getToken,
       api: sessionsApi(getToken),
       friends: friendsApi(getToken),
       notifications: notificationsApi(getToken),

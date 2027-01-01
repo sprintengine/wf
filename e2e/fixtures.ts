@@ -252,12 +252,38 @@ export async function steadyFrames(page: Page) {
     .toBeLessThan(50);
 }
 
-/** Settings (src/SettingsPage.tsx), a page over the map, while it is open. */
-export const settingsPage = (page: Page) => page.locator("main[data-settings]");
+/** The setting open beside the list (src/SettingsParts.tsx), a part of the account over the map. */
+export const settingsPage = (page: Page) => page.locator("[data-settings]");
 
-/** The settings, by their names in its list. */
+/** The list down the side of an account or of Help (ui/ListPage.tsx), by its title. */
+export const partList = (page: Page, title: "Your account" | "Help") =>
+  page.getByRole("navigation", { name: title, exact: true });
+
+/** The part open beside it. */
+export const openPart = (page: Page) => page.locator("[data-part]");
+
+/** Show one part of a page with a list, already open: by its row in the list, which is the page before it on a phone. */
+async function showPart(
+  page: Page,
+  title: "Your account" | "Help",
+  name: string,
+) {
+  const list = partList(page, title);
+  const back = page.locator("[data-part] [data-back]");
+  await expect(list.or(back).first()).toBeVisible({ timeout: 30000 });
+  if (await back.count()) await back.click();
+  await list
+    .locator("a")
+    .filter({ has: page.getByText(name, { exact: true }) })
+    .click();
+  await expect(
+    openPart(page).getByRole("heading", { level: 1, name, exact: true }),
+  ).toBeVisible();
+}
+
+/** The settings, by their names in the account's list. */
 export type SettingsPart =
-  | "About you"
+  | "Look and weight"
   | "Units"
   | "Forecast"
   | "Wind strength"
@@ -266,34 +292,25 @@ export type SettingsPart =
   | "Notifications"
   | "Privacy";
 
-/**
- * Show one setting in Settings, already open: by its row in the list, which
- * on a phone is a screen back from any setting.
- */
-export async function settingsPart(page: Page, name: SettingsPart) {
-  const settings = settingsPage(page);
-  await expect(settings).toBeVisible();
-  const back = settings.getByRole("link", { name: "All settings" });
-  if (await back.count()) await back.click();
-  await settings
-    .getByRole("navigation", { name: "All settings" })
-    .getByRole("link", { name: new RegExp(`^${name}`) })
-    .click();
-  await expect(
-    settings.getByRole("heading", { name, exact: true }),
-  ).toBeVisible();
-}
+/** Show one setting, with the account already open. */
+export const settingsPart = (page: Page, name: SettingsPart) =>
+  showPart(page, "Your account", name);
 
-/** Open Settings from the site menu, at one setting. */
+/** Show one part of Help, already open ("Water depth", "Sources & credits"). */
+export const helpPart = (page: Page, name: string) =>
+  showPart(page, "Help", name);
+
+/** Open the account from the site menu, at one setting. */
 export async function openSetting(page: Page, name: SettingsPart) {
-  await openFromMenu(page, "Settings");
+  await openMenu(page);
+  await siteRow(page, "Your account").click();
   await settingsPart(page, name);
 }
 
 /** Leave Settings for the map under it: what was set is kept already. */
 export async function closeSettings(page: Page) {
   await page.keyboard.press("Escape");
-  await expect(settingsPage(page)).toHaveCount(0);
+  await expect(openPart(page)).toHaveCount(0);
 }
 
 /**
@@ -311,25 +328,15 @@ export async function chooseUnits(page: Page, label: string) {
 }
 
 /**
- * What the site menu opens over the chart, each a row of its navigation
- * (force5/src/siteNav.ts siteNavGroups), and the layers, which are the
- * chart's own Layers sheet (src/LayersSheet.tsx) rather than a row.
+ * What the site menu leads to over the chart: the settings, in the account;
+ * Help, where the map is explained and the tour starts; and the layers, which
+ * are the chart's own Layers sheet (src/LayersSheet.tsx) rather than a row.
  */
-export type ChartTool =
-  "Settings" | "Layers" | "About the map" | "Take the tour";
-
-/** The dialog each row opens, by its title. */
-const DIALOG_TITLE: Partial<Record<ChartTool, string>> = {
-  "About the map": "About the map",
-};
-
-/** A row of the site menu that opens something over the chart, while it is open. */
-export const menuRow = (page: Page, name: Exclude<ChartTool, "Layers">) =>
-  siteRow(page, name);
+export type ChartTool = "Settings" | "Layers" | "Help" | "Take the tour";
 
 /**
  * The site's navigation, the same on every page (force5/src/siteNav.ts
- * siteNavGroups): the forecast, what riders share, help, then what is yours,
+ * siteNavGroups): the forecast, what riders share, then the account and Help,
  * with every section switched on in this suite's build.
  */
 export const SITE_ROWS = [
@@ -340,15 +347,8 @@ export const SITE_ROWS = [
   "Lost and found",
   "Marketplace",
   "Leaderboards",
-  "About the map",
-  "Our model, explained",
-  "Take the tour",
-  "Use with AI",
   "Your account",
-  "Your activities",
-  "Friends",
-  "Your contributions",
-  "Settings",
+  "Help",
 ];
 
 /**
@@ -461,11 +461,15 @@ export async function closeLayers(page: Page) {
 export async function openFromMenu(page: Page, name: ChartTool) {
   if (name === "Layers") return openLayers(page);
   await openMenu(page);
-  await menuRow(page, name).click();
-  const title = DIALOG_TITLE[name];
-  if (title)
-    await expect(page.getByRole("dialog", { name: title })).toBeVisible();
-  if (name === "Settings") await expect(settingsPage(page)).toBeVisible();
+  if (name === "Settings") {
+    await siteRow(page, "Your account").click();
+    await settingsPart(page, "Wind strength");
+    return;
+  }
+  await siteRow(page, "Help").click();
+  await expect(partList(page, "Help")).toBeVisible();
+  if (name === "Take the tour")
+    await partList(page, "Help").getByRole("link", { name }).click();
 }
 
 /**

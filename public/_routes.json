@@ -27,6 +27,7 @@
     "/support/",
     "/event/*",
     "/activity/*",
+    "/award/*",
     "/lost-and-found/*",
     "/share/*",
     "/robots.txt",

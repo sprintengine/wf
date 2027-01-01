@@ -1,0 +1,130 @@
+/* List page — ui/ListPage.tsx (listPageStyles, partHeadStyles), rendered in CSS.
+ * Consumes --sem-* only.
+ *
+ * A page of parts: its list down the left, each row with its icon, and the
+ * chosen part beside it. On a phone (`--phone`) the list is a screen of its
+ * own, its groups in soft cards.
+ *
+ * `.is-hover` and `.is-focus` hold a state still for the catalog. */
+
+.wf-list-page {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  gap: var(--sem-space-x10) 48px;
+  align-content: start;
+  color: var(--sem-color-ink);
+  font-family: var(--sem-font-family-body);
+}
+.wf-list-page__list {
+  display: grid;
+  align-content: start;
+  gap: var(--sem-space-x5);
+}
+.wf-list-page__title {
+  margin: 0;
+  padding: 0 var(--sem-space-x3) var(--sem-space-x1);
+  font-size: var(--sem-font-size-title);
+  line-height: var(--sem-font-line-title);
+  font-weight: var(--sem-font-weight-title);
+  letter-spacing: var(--sem-font-tracking-title);
+}
+.wf-list-page__name {
+  margin: 0;
+  padding: 0 var(--sem-space-x3) var(--sem-space-x1);
+  font-size: var(--sem-font-size-body);
+  line-height: var(--sem-font-line-body);
+  font-weight: var(--sem-font-weight-medium);
+  color: var(--sem-color-ink-muted);
+}
+.wf-list-page__rows {
+  display: grid;
+  gap: var(--sem-space-x0-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wf-list-page__row {
+  display: flex;
+  align-items: center;
+  gap: var(--sem-space-x2-5);
+  min-height: 38px;
+  padding: 0 var(--sem-space-x3);
+  border-radius: var(--sem-radius-control);
+  font-size: var(--sem-font-size-prose);
+  line-height: var(--sem-font-line-prose);
+  font-weight: var(--sem-font-weight-medium);
+  color: var(--sem-color-ink-2);
+  text-decoration: none;
+  transition-property: color, background-color;
+  transition-duration: var(--sem-duration-fast);
+}
+.wf-list-page__row svg {
+  flex: none;
+}
+.wf-list-page__row:hover,
+.wf-list-page__row.is-hover {
+  background: var(--sem-color-sunken);
+  color: var(--sem-color-ink);
+}
+.wf-list-page__row[aria-current="page"] {
+  background: var(--sem-color-sunken);
+  font-weight: var(--sem-font-weight-semibold);
+  color: var(--sem-color-ink);
+}
+.wf-list-page__row:focus-visible,
+.wf-list-page__row.is-focus {
+  outline: var(--sem-ring-width) solid var(--sem-color-focus);
+  outline-offset: var(--sem-ring-offset);
+}
+.wf-list-page__value {
+  margin-left: auto;
+  font-size: var(--sem-font-size-body);
+  font-weight: var(--sem-font-weight-normal);
+  color: var(--sem-color-ink-muted);
+}
+.wf-list-page__part-title {
+  margin: 0;
+  font-size: var(--sem-font-size-title);
+  line-height: var(--sem-font-line-title);
+  font-weight: var(--sem-font-weight-title);
+  letter-spacing: var(--sem-font-tracking-title);
+}
+.wf-list-page__lead {
+  margin: var(--sem-space-x1-5) 0 0;
+  font-size: var(--sem-font-size-prose);
+  line-height: var(--sem-font-line-prose);
+  color: var(--sem-color-ink-2);
+}
+
+/* ---- phone: the list is the first screen, and a part the next ---- */
+.wf-list-page--phone {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 390px;
+}
+.wf-list-page--phone .wf-list-page__title,
+.wf-list-page--phone .wf-list-page__name {
+  padding-inline: 0;
+}
+.wf-list-page--phone .wf-list-page__group {
+  padding: 0 var(--sem-space-x4);
+  border-radius: var(--sem-radius-surface);
+  background: var(--sem-color-sunken);
+}
+.wf-list-page--phone .wf-list-page__name {
+  padding-block: var(--sem-space-x3) 0;
+}
+.wf-list-page--phone .wf-list-page__rows {
+  gap: 0;
+}
+.wf-list-page--phone .wf-list-page__rows li + li {
+  border-top: 1px solid var(--sem-color-line);
+}
+.wf-list-page--phone .wf-list-page__row {
+  min-height: 56px;
+  padding-inline: 0;
+  border-radius: 0;
+  color: var(--sem-color-ink);
+}
+.wf-list-page--phone .wf-list-page__row:hover {
+  background: transparent;
+}

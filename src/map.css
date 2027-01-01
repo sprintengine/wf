@@ -1087,7 +1087,7 @@
   --gust-sheet-height: calc(100dvh - 206px);
 }
 /* The map's information
-   (src/MapInfo.tsx): the kit's dialog, with the chart's small print in it. */
+   (src/HelpPage.tsx): the kit's dialog, with the chart's small print in it. */
 /* Where our data comes from: what it is, and whose, a row each. */
 .src-list {
   margin: 0;

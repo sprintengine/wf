@@ -17,7 +17,8 @@ import { FailedPage, PageBoundary } from "../ui/Failed";
 import PagesOverMap from "./PagesOverMap";
 import SpotPages from "./SpotPages";
 import {
-  isAccountPath,
+  isAccountAreaPath,
+  isSettingsPath,
   isAddWebcamPath,
   isPointsPath,
   isAiPath,
@@ -30,6 +31,7 @@ import {
   hasNotifications,
   isNotificationsPath,
   isRidersPath,
+  isAwardPath,
   isSharedSessionPath,
   isSpotPath,
   isSwitchedOffPath,
@@ -129,11 +131,18 @@ if (spotIdFromPath(window.location.pathname)) startEarly(spotFirstRequests());
 const TrackPage = React.lazy(() => import("../spot/web/track/TrackPage"));
 const isTrack = isTrackPath(window.location.pathname);
 
-// A rider's saved sessions, other riders', their friends and the leaderboards
-// (spot/web/riders): a bundle of its own, which loads the map once a session is
-// opened. Switched off, its paths were sent on to `/` above.
+// A rider's account, with what they have saved, their friends, what they have
+// added and their settings (src/AccountPages.tsx). It is drawn as a page over
+// the map, which is only loaded once a part of it needs the map.
+const isAccount =
+  isAccountAreaPath(window.location.pathname) &&
+  !isSettingsPath(window.location.pathname);
+
+// Another rider's saved sessions and the leaderboards (spot/web/riders): a
+// bundle of its own, which loads the map once a session is opened. Switched off, its paths were sent on to `/` above.
 const RidersApp = React.lazy(() => import("../spot/web/riders/RidersApp"));
-const isRiders = FEATURES.sessions && isRidersPath(window.location.pathname);
+const isRiders =
+  FEATURES.sessions && !isAccount && isRidersPath(window.location.pathname);
 
 // The page of an event and of a session that is on the map, each a bundle of its
 // own. Pressed on the map, they open over it (src/PagesOverMap.tsx); this is a
@@ -145,6 +154,8 @@ const SharedSessionPage = React.lazy(
 );
 const isSession =
   FEATURES.sessions && isSharedSessionPath(window.location.pathname);
+const AwardPage = React.lazy(() => import("../spot/web/riders/AwardPage"));
+const isAward = FEATURES.sessions && isAwardPath(window.location.pathname);
 
 // What has happened at a rider's favourite spots, and to what they wrote.
 const NotificationsPage = React.lazy(
@@ -161,14 +172,10 @@ const LostFoundPage = React.lazy(
 const isLostFound =
   FEATURES.lostFound && isLostFoundPath(window.location.pathname);
 
-// A rider's account, while the community, which has it otherwise, is off.
-const AccountPage = React.lazy(() => import("../spot/web/account/AccountPage"));
-const isAccount = isAccountPath(window.location.pathname);
-
-// What a rider has earned for helping, and how points work, at /contributions
-// and /points. Switched off, both were sent on to `/` above.
-const PointsApp = React.lazy(() => import("../spot/web/points/PointsApp"));
-const isPoints = FEATURES.points && isPointsPath(window.location.pathname);
+// How points work, at /points. Switched off, it was sent on to `/` above.
+const PointsPage = React.lazy(() => import("../spot/web/points/PointsPage"));
+const isPoints =
+  FEATURES.points && !isAccount && isPointsPath(window.location.pathname);
 
 // Filming a view for a webcam, at /add-webcam. The map in it loads with the video.
 const AddWebcam = React.lazy(() => import("../spot/web/video/AddWebcam"));
@@ -236,7 +243,7 @@ else if (
   isLostFound ||
   isEvent ||
   isSession ||
-  isAccount ||
+  isAward ||
   isPoints ||
   isAddWebcam ||
   isMissing
@@ -275,18 +282,30 @@ else if (
             <LostFoundPage />
           ) : isEvent ? (
             <EventPage />
-          ) : isAccount ? (
-            <AccountPage />
           ) : isPoints ? (
-            <PointsApp />
+            <PointsPage />
           ) : isAddWebcam ? (
             <AddWebcam />
           ) : isSession ? (
             <SharedSessionPage />
+          ) : isAward ? (
+            <AwardPage />
           ) : (
             <SpotPages />
           )}
         </Suspense>
+      </PageBoundary>
+    </React.StrictMode>,
+  );
+} else if (isAccount) {
+  const LateMap = React.lazy(() => {
+    startEarly(mapFirstRequests(openingMapModel(false)));
+    return loadMap();
+  });
+  root.render(
+    <React.StrictMode>
+      <PageBoundary>
+        <PagesOverMap Map={LateMap} />
       </PageBoundary>
     </React.StrictMode>,
   );
@@ -302,7 +321,7 @@ else if (
       root.render(
         <React.StrictMode>
           <PageBoundary>
-            <PagesOverMap map={<App />} />
+            <PagesOverMap Map={App} />
           </PageBoundary>
         </React.StrictMode>,
       ),

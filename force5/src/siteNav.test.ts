@@ -3,13 +3,19 @@ import {
   APP_ROUTES,
   AT_PARAM,
   CHART_HREF,
+  HELP_HREF,
   SETTINGS_HREF,
   accountHref,
   siteNavGroups,
   mapAsk,
   SITE_SECTIONS,
   asksChart,
+  helpHref,
+  isAccountAreaPath,
+  isHelpPath,
   isSettingsPath,
+  menuRowOf,
+  type SitePageId,
   settingsHref,
   cameFromFinder,
   siteSections,
@@ -47,6 +53,7 @@ describe("isMissingPath", () => {
       "/spot/brandon",
       "/stars",
       "/spots",
+      "/award/0123",
     ])
       expect(isMissingPath(path), path).toBe(false);
   });
@@ -188,7 +195,7 @@ describe("the menu's navigation", () => {
   };
   const none = { market: false, community: false };
 
-  it("is the forecast, what riders share, help, then what is yours with Settings last", () => {
+  it("is the forecast, what riders share, then the account and Help", () => {
     expect(
       siteNavGroups(all).map((group) => [
         group.name,
@@ -200,38 +207,19 @@ describe("the menu's navigation", () => {
         "Riders",
         ["Community", "Lost and found", "Marketplace", "Leaderboards"],
       ],
-      [
-        "Help",
-        [
-          "About the map",
-          "Our model, explained",
-          "Take the tour",
-          "Use with AI",
-        ],
-      ],
-      ["Yours", ["Your account", "Your activities", "Friends", "Settings"]],
+      ["Yours", ["Your account", "Help"]],
     ]);
   });
 
-  it("leaves out what is switched off, and a group with nothing in it", () => {
+  it("leaves out what is switched off, and has the settings alone where there is nothing to sign in to", () => {
     expect(siteNavGroups(none).map((group) => group.name)).toEqual([
       "Forecast",
       "Riders",
-      "Help",
       "Yours",
     ]);
     expect(
       siteNavGroups(none).flatMap((group) => group.rows.map((row) => row.href)),
-    ).toEqual([
-      "/",
-      "/?map",
-      "/community",
-      "/?about",
-      "/stars",
-      "/?tour",
-      "/ai",
-      "/settings",
-    ]);
+    ).toEqual(["/", "/?map", "/community", "/settings", "/help"]);
   });
 
   it("keeps the community, switched off, as a row that is coming", () => {
@@ -244,8 +232,7 @@ describe("the menu's navigation", () => {
   });
 
   it("goes to the account where there is one to see", () => {
-    expect(accountHref(all)).toBe("/community/u/me");
-    // The community is off: the account has a page of its own.
+    expect(accountHref(all)).toBe("/account");
     for (const on of ["market", "comments", "lostFound", "events", "sessions"])
       expect(accountHref({ ...none, [on]: true }), on).toBe("/account");
     expect(isSwitchedOffPath("/account", { ...none, comments: true })).toBe(
@@ -258,7 +245,7 @@ describe("the menu's navigation", () => {
   it("reads what an address asks the map to open, once, on the home page", () => {
     const at = (href: string) => new URL(href, "https://wingfoil.ie");
     expect(mapAsk(at("/?settings"))).toBe(null);
-    expect(mapAsk(at("/?about"))).toBe("about");
+    expect(mapAsk(at("/?about"))).toBe(null);
     expect(mapAsk(at("/?tour"))).toBe("tour");
     expect(mapAsk(at("/?map"))).toBe(null);
     expect(mapAsk(at("/spot/keel?tour"))).toBe(null);
@@ -282,6 +269,46 @@ describe("the menu's navigation", () => {
     expect(isSettingsPath("/settings/")).toBe(true);
     expect(isSettingsPath("/settingsx")).toBe(false);
     expect(isMissingPath("/settings")).toBe(false);
+  });
+
+  it("has Help at an address of its own, and each part of it", () => {
+    expect(helpHref("stars")).toBe("/help#stars");
+    expect(isHelpPath(HELP_HREF)).toBe(true);
+    expect(isHelpPath("/helpful")).toBe(false);
+    expect(isMissingPath(HELP_HREF)).toBe(false);
+  });
+
+  it("draws the account at every address it has a part at, and no other", () => {
+    for (const path of [
+      "/account",
+      "/dashboard",
+      "/friends",
+      "/contributions",
+      "/settings",
+      "/settings/",
+    ])
+      expect(isAccountAreaPath(path), path).toBe(true);
+    for (const path of [
+      "/",
+      "/leaderboards",
+      "/riders/orla",
+      "/points",
+      "/notifications",
+      "/help",
+      "/friendship",
+    ])
+      expect(isAccountAreaPath(path), path).toBe(false);
+  });
+
+  it("lights the row whose list a page is in", () => {
+    const rows = siteNavGroups(all).flatMap((group) =>
+      group.rows.map((row) => row.id),
+    );
+    for (const page of ["sessions", "friends", "contributions", "settings"])
+      expect(menuRowOf(page as SitePageId), page).toBe("account");
+    for (const page of ["stars", "ai"])
+      expect(menuRowOf(page as SitePageId), page).toBe("help");
+    for (const id of rows) expect(menuRowOf(id)).toBe(id);
   });
 
   it("has notifications while there is anything to hear of", () => {
@@ -446,7 +473,7 @@ describe("isSwitchedOffPath", () => {
 });
 
 describe("APP_ROUTES", () => {
-  it("is every section with a bundle of its own, then the riders, the spot page, the stars, the information pages, the spot finder, the track, an event, a shared session, the account, how points work, notifications and Settings", () => {
+  it("is every section with a bundle of its own, then the riders, the spot page, the stars, the information pages, the spot finder, the track, an event, a shared session, the account, how points work, notifications, Settings and Help", () => {
     expect(APP_ROUTES).toEqual([
       "/market",
       "/community",
@@ -467,10 +494,12 @@ describe("APP_ROUTES", () => {
       "/track",
       "/event",
       "/activity",
+      "/award",
       "/account",
       "/points",
       "/notifications",
       "/settings",
+      "/help",
     ]);
   });
 });

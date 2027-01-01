@@ -179,8 +179,8 @@ for (const { width, height } of [
 
     test("the key", async ({ page }) => {
       await openMap(page);
-      await openFromMenu(page, "About the map");
-      await expect(page.locator(".map-info .mi-keys")).toBeVisible();
+      await openFromMenu(page, "Help");
+      await expect(page.locator(".mi-main .mi-keys")).toBeVisible();
       await shoot(page, "key", width);
     });
 

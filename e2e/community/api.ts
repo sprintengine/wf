@@ -1,7 +1,7 @@
 /**
  * The API the community suite runs against: the real app, over the memory
  * repos and dev identities, and nothing else. It is market/api/src/index.ts
- * with the database left out, and with the three things a browser test cannot
+ * with the database left out, and with the four things a browser test cannot
  * wait for or do over HTTP settled here:
  *
  * - Staff. SITE_STAFF names them in production and no route grants the role, so
@@ -12,6 +12,8 @@
  * - Pace. One message every three seconds is a ceiling for people; a test that
  *   posts its fixtures over HTTP would spend its minute waiting. The limiter
  *   here never refuses. community/api/router.test.ts holds the real one.
+ * - Awards. There is no timer, so POST /api/e2e/awards?from=2026-08 picks the
+ *   winners of that month and of those since.
  *
  * Everything else a spec needs (threads, replies, follows) it makes over HTTP,
  * as a member would (D23).
@@ -30,6 +32,7 @@ import { dirFiles, dirParts } from "../../market/api/src/storage-node.js";
 import { createVideoFiles } from "../../videos/api/files.js";
 import { memoryCommentsRepo } from "../../comments/api/repo-memory.js";
 import { memoryLostFoundRepo } from "../../lostfound/api/repo-memory.js";
+import { settleAwards } from "../../sessions/api/awards.js";
 import { memorySessionsRepo } from "../../sessions/api/repo-memory.js";
 import { memoryEventsRepo } from "../../events/api/repo-memory.js";
 import { memoryFriendsRepo } from "../../friends/api/repo-memory.js";
@@ -56,6 +59,7 @@ function main() {
     throw new Error("The e2e API runs on MARKET_AUTH_MODE=dev only");
 
   const users = memoryUsersRepo(() => new Date(Date.now() - TWO_DAYS));
+  const sessions = memorySessionsRepo(users);
   const app = createApp({
     repo: memoryRepo(users),
     community: memoryCommunityRepo(users),
@@ -79,7 +83,7 @@ function main() {
       limiter: { take: () => {} },
     },
     sessions: {
-      repo: memorySessionsRepo(users),
+      repo: sessions,
       limiter: { take: () => {} },
       // The real one reads the live basemap; sessions/api/water.test.ts has it.
       onWater: async () => true,
@@ -119,6 +123,11 @@ function main() {
       trustClientClock: true,
       limiter: { take: () => {} },
     },
+  });
+
+  app.post("/api/e2e/awards", async (c) => {
+    await settleAwards(sessions, new Date(), c.req.query("from"));
+    return c.body(null, 204);
   });
 
   const server = serve(

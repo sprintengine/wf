@@ -17,6 +17,7 @@ import {
   setField,
   test,
   type Page,
+  helpPart,
 } from "./fixtures";
 import { SAMPLE_CLOCK } from "./columns";
 import { readSample } from "./sample";
@@ -263,17 +264,15 @@ test("Waves draws the wave height on the sea, its legend in feet", async ({
     "10",
     "16+",
   ]);
-  // The source is named in About the map, never in the dock.
+  // The source is named in Help, never in the dock.
   await expect(mapDock(page)).not.toContainText("SWAN");
   await page.goto("/?map");
   await expect(page.locator('.workspace[data-chart="full"]')).toBeVisible({
     timeout: 30000,
   });
-  await openFromMenu(page, "About the map");
-  await page.getByRole("tab", { name: "Waves" }).click();
-  await expect(page.locator("#map-info-waves")).toContainText(
-    "ECMWF, CC BY 4.0",
-  );
+  await openFromMenu(page, "Help");
+  await helpPart(page, "Waves");
+  await expect(page.locator("[data-part]")).toContainText("ECMWF, CC BY 4.0");
   expect(errors).toEqual([]);
 });
 

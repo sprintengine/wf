@@ -1,16 +1,23 @@
-import {
-  Fragment,
-  Suspense,
-  lazy,
-  useId,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type ReactNode,
-} from "react";
-import { Button } from "../ui/Button";
+import { LifeBuoy } from "lucide-react";
+import { Suspense, lazy, type ReactNode } from "react";
 import { ReadingGlyph } from "../shared/web/readingGlyphs";
-import { Dialog } from "../ui/Dialog";
+import {
+  ListPage,
+  PartHead,
+  type ListPageGroup,
+  type ListPageRow,
+} from "../ui/ListPage";
+import { Skeleton } from "../ui/Skeleton";
+import { ChartGlyph } from "../shared/web/ChartGlyph";
+import {
+  starsFrom as modelGlyph,
+  tour,
+  useWithAi,
+} from "../shared/web/glyphSet";
+import { useExactTitle } from "../shared/web/usePageTitle";
+import { HELP_TITLE } from "../site/shared/pageTitle";
+import { SpotFrame } from "../spot/web/Frame";
+import { useHelpData, type HelpData } from "./helpData";
 import { ModelGlyph } from "../shared/web/ModelName";
 import { StarGlyphs } from "../ui/StarGlyphs";
 import { Wordmark } from "../ui/Wordmark";
@@ -26,7 +33,15 @@ import {
   SATELLITE_TIDES_NOTE,
   satelliteTidesLine,
 } from "../force5/src/satellite";
-import { STARS_HREF } from "../force5/src/siteNav";
+import {
+  AI_HREF,
+  CHART_HREF,
+  HELP_HREF,
+  STARS_HREF,
+  askHref,
+  helpHref,
+  settingsHref,
+} from "../force5/src/siteNav";
 import type { WaveUnits } from "../force5/src/units";
 import type { WaveFrameModel } from "../force5/src/waveFrames";
 import { windBand, type Rider } from "../force5/src/stars";
@@ -50,66 +65,70 @@ import {
 import FoilLegend from "./FoilLegend";
 import { KnotScale } from "./KnotScale";
 import { RainScale, SkyScale, WaveScale } from "./RainScale";
-import type { InfoSection } from "./mapInfoContext";
-import "./mapInfo.css";
+import "./helpPage.css";
 import { BRAND } from "../site/shared/brand";
 
 /** The Currents layer's key, its own chunk: few readers open it. */
 const CurrentsKey = lazy(() => import("./CurrentsKey"));
 
+/** A row's glyph, in pixels. */
+const GLYPH = 18;
+
+/** The parts that are the map's: what its marks and its layers mean. */
+type MapPart =
+  | "key"
+  | "stars"
+  | "wind"
+  | "blend"
+  | "foil"
+  | "currents"
+  | "waves"
+  | "rain"
+  | "satellite"
+  | "sources";
+type PartId = MapPart | "about";
+
 interface Part {
-  id: InfoSection;
-  /** Its name in the rail, and its heading. */
+  id: PartId;
+  /** Its name in the list, and its heading. */
   name: string;
-  /** Its name on a phone's tab. */
-  short: string;
   glyph: (size: number) => ReactNode;
-  /** A rule above it in the rail: the chart, its layers, the small print. */
-  rule?: boolean;
 }
 
 const PARTS: readonly Part[] = [
   {
     id: "key",
     name: "The map’s key",
-    short: "Key",
     glyph: (size) => <LoupeGlyph size={size} />,
   },
   {
     id: "stars",
     name: "Stars",
-    short: "Stars",
     glyph: (size) => <StarGlyph size={size} />,
   },
   {
     id: "wind",
     name: "Wind & gusts",
-    short: "Wind",
     glyph: (size) => <ReadingGlyph of="wind" size={size} strokeWidth={1.5} />,
   },
   {
     id: "blend",
     name: "Forecast models",
-    short: "Models",
     glyph: (size) => <ReadingGlyph of="models" size={size} strokeWidth={1.5} />,
   },
   {
     id: "foil",
     name: "Water depth",
-    short: "Depth",
     glyph: (size) => <TidalDepthGlyph size={size} />,
-    rule: true,
   },
   {
     id: "currents",
     name: "Currents",
-    short: "Currents",
     glyph: (size) => <CurrentsGlyph size={size} />,
   },
   {
     id: "waves",
     name: "Waves",
-    short: "Waves",
     glyph: (size) => <ReadingGlyph of="waves" size={size} strokeWidth={1.5} />,
   },
   {
@@ -117,227 +136,160 @@ const PARTS: readonly Part[] = [
     // from before the sky was drawn, so the links to it still open it.
     id: "rain",
     name: "Weather",
-    short: "Weather",
     glyph: (size) => <ReadingGlyph of="sky" size={size} strokeWidth={1.5} />,
   },
   {
     id: "satellite",
     name: "Satellite",
-    short: "Satellite",
     glyph: (size) => <SatelliteGlyph size={size} />,
   },
   {
     id: "sources",
     name: "Sources & credits",
-    short: "Sources",
     glyph: (size) => <SourcesGlyph size={size} />,
-    rule: true,
-  },
-  {
-    id: "about",
-    name: "About",
-    short: "About",
-    glyph: (size) => <AboutGlyph size={size} />,
   },
 ];
 
-/** The part's panel, by id: what a deep link and a test look for. */
-const panelId = (id: InfoSection) => `map-info-${id}`;
+/** The pages that explain the rest, and who we are. */
+const MORE: readonly ListPageRow[] = [
+  {
+    id: "model",
+    name: "Our model, explained",
+    glyph: <ChartGlyph glyph={modelGlyph} size={GLYPH} />,
+    href: STARS_HREF,
+  },
+  {
+    id: "ai",
+    name: "Use with AI",
+    glyph: <ChartGlyph glyph={useWithAi} size={GLYPH} />,
+    href: AI_HREF,
+  },
+  {
+    // The chart's, and a phone's chart has no room for it.
+    id: "tour",
+    name: "Take the tour",
+    glyph: <ChartGlyph glyph={tour} size={GLYPH} />,
+    href: askHref("tour"),
+    wideOnly: true,
+  },
+  {
+    id: "support",
+    name: "Help and support",
+    glyph: <LifeBuoy size={GLYPH} strokeWidth={1.75} aria-hidden="true" />,
+    href: "/support",
+  },
+  {
+    id: "about",
+    name: "About us",
+    glyph: <AboutGlyph size={GLYPH} />,
+    href: helpHref("about"),
+  },
+];
 
-export interface MapInfoProps {
-  at: InfoSection;
-  /** False while it fades out, once shut. */
-  open?: boolean;
-  onClose: () => void;
-  scale: string;
-  rider: Rider;
-  /** The rider's model, which the stars rate, and ECMWF past its run. */
-  starsFrom: StarsFrom;
-  /** The models the blend lays over each other (the display options). */
-  blendModels: readonly string[];
-  /** The tidal-depth key's readings (src/FoilLegend.tsx). */
-  foil: Parameters<typeof FoilLegend>[0];
-  /**
-   * The Weather field, the sky and the rain: whether it is on, and what it
-   * draws at the hour shown (or why it draws nothing there).
-   */
-  rain?: { on: boolean; line: string | null };
-  /**
-   * The Waves field: whether it is on, what it draws at the hour shown (or
-   * why it draws nothing there), and the wave model it draws (ECMWF's when
-   * none is named, as src/useWaves.ts reads).
-   */
-  waves?: {
-    on: boolean;
-    line: string | null;
-    units?: WaveUnits;
-    model?: WaveFrameModel;
-  };
-  sources: ReactNode;
-  /** "Satellite: high tide (≈4.6 m)" while the image is on, else null. */
-  satellite?: string | null;
-  /** Why the image is not drawn, when it was asked for and could not be. */
-  satelliteError?: string | null;
-  /** The images' tides at the station nearest the map's centre, once known. */
-  satelliteTides?: { name: string; high: number; low: number } | null;
-}
+const GROUPS: readonly ListPageGroup[] = [
+  {
+    name: "About the map",
+    rows: PARTS.map(({ id, name, glyph }) => ({
+      id,
+      name,
+      glyph: glyph(GLYPH),
+      href: helpHref(id),
+    })),
+  },
+  { name: "More", rows: MORE },
+];
+
+const partOf = (hash: string): PartId | null =>
+  hash === "#about"
+    ? "about"
+    : (PARTS.find(({ id }) => `#${id}` === hash)?.id ?? null);
 
 /**
- * Everything the map explains, behind "About the map" in the site menu: what
- * its marks mean, how the stars are given, the wind and the blend, each
- * layer's key, where it all comes from, and who we are. A rail of glyphs down
- * the left, the chosen part beside it; on a phone the rail is a row of tabs
- * over it. One dialog over the blurred chart, so none of it sits on the map,
- * in a chunk of its own fetched when it first opens. A "?" by the stars, or
- * a layer's "i" in Layers, opens it at its own part.
+ * Help, at /help: everything the map means, a part at a time, with the list of
+ * them down the left (ui/ListPage.tsx). What its marks mean, how the stars are
+ * given, the wind and the blend, each layer's key and where it all comes from;
+ * then the way to the pages that explain the rest, and who we are. Each part
+ * has an address of its own, `/help#stars`.
+ *
+ * It is drawn over the map (src/PagesOverMap.tsx), which says what its layers
+ * draw now (src/helpData.ts).
  */
-export default function MapInfo({
-  at,
-  open = true,
-  onClose,
-  scale,
-  rider,
-  starsFrom,
-  blendModels,
-  foil,
-  rain = { on: false, line: null },
-  waves = { on: false, line: null },
-  sources,
-  satellite = null,
-  satelliteError = null,
-  satelliteTides = null,
-}: MapInfoProps) {
-  const asked = PARTS.some((part) => part.id === at) ? at : "key";
-  const [shown, setShown] = useState<InfoSection>(asked);
-  // Opened again (or at another part) while still mounted, as it is for the
-  // fade after closing: it opens where it is asked to, not where it was left.
-  const [opened, setOpened] = useState({ at, open });
-  if (opened.at !== at || opened.open !== open) {
-    setOpened({ at, open });
-    if (open) setShown(asked);
-  }
-  const tabs = useRef<Partial<Record<InfoSection, HTMLButtonElement | null>>>(
-    {},
-  );
-  const main = useRef<HTMLDivElement>(null);
-  const ids = useId();
-  const part = PARTS.find((p) => p.id === shown)!;
-
-  const choose = (id: InfoSection, focus = false) => {
-    setShown(id);
-    main.current?.scrollTo?.(0, 0);
-    if (focus) tabs.current[id]?.focus();
-  };
-  // The rail is one stop for Tab; the arrows move along it, either way, as
-  // it stands down the side or across the top.
-  const arrows = (event: KeyboardEvent) => {
-    const index = PARTS.findIndex((p) => p.id === shown);
-    const step = {
-      ArrowDown: 1,
-      ArrowRight: 1,
-      ArrowUp: -1,
-      ArrowLeft: -1,
-    }[event.key];
-    const to =
-      event.key === "Home"
-        ? 0
-        : event.key === "End"
-          ? PARTS.length - 1
-          : step === undefined
-            ? null
-            : (index + step + PARTS.length) % PARTS.length;
-    if (to === null) return;
-    event.preventDefault();
-    choose(PARTS[to].id, true);
-  };
-
-  const body: Record<InfoSection, () => ReactNode> = {
-    key: () => <MapKey scale={scale} />,
-    stars: () => <StarsPart rider={rider} starsFrom={starsFrom} />,
-    wind: () => <WindPart />,
-    blend: () => <BlendPart starsFrom={starsFrom} models={blendModels} />,
-    foil: () => (
-      <>
-        <p className="mi-lede">
-          Depth at the hour shown, from the tide and seabed surveys.
-        </p>
-        <FoilLegend {...foil} />
-      </>
-    ),
-    currents: () => (
-      <Suspense fallback={<p>Loading…</p>}>
-        <CurrentsKey />
-      </Suspense>
-    ),
-    waves: () => <WavesPart {...waves} />,
-    rain: () => <WeatherPart {...rain} />,
-    satellite: () => (
-      <SatellitePart
-        line={satellite}
-        error={satelliteError}
-        tides={satelliteTides}
-      />
-    ),
-    sources: () => <div className="mi-sources">{sources}</div>,
-    about: () => <AboutPart />,
-  };
-
+export default function HelpPage({ at }: { at: string }) {
+  useExactTitle(HELP_TITLE);
+  const data = useHelpData();
   return (
-    <Dialog
-      open={open}
-      title="About the map"
-      size="wide"
-      phone="screen"
-      className="map-info"
-      onClose={onClose}
-    >
-      <div
-        className="mi-nav"
-        role="tablist"
-        aria-label="About the map"
-        aria-orientation="vertical"
-        onKeyDown={arrows}
+    <SpotFrame back={CHART_HREF}>
+      <ListPage
+        title="Help"
+        home={HELP_HREF}
+        groups={GROUPS}
+        named={partOf(new URL(at, window.location.origin).hash)}
+        first="key"
       >
-        {PARTS.map((p) => (
-          <Fragment key={p.id}>
-            {p.rule && <hr role="presentation" />}
-            <Button
-              ref={(el: HTMLButtonElement | null) => {
-                tabs.current[p.id] = el;
-              }}
-              variant="quiet"
-              className="mi-tab"
-              role="tab"
-              // Named whole on a phone too, where the tab shows its short name.
-              aria-label={p.name}
-              id={`${ids}-${p.id}`}
-              aria-selected={p.id === shown}
-              aria-controls={panelId(p.id)}
-              tabIndex={p.id === shown ? 0 : -1}
-              onClick={() => choose(p.id)}
-            >
-              {p.glyph(18)}
-              <span className="mi-name">{p.name}</span>
-              <span className="mi-short" aria-hidden="true">
-                {p.short}
-              </span>
-            </Button>
-          </Fragment>
-        ))}
-      </div>
-      <div
-        ref={main}
-        className="mi-main"
-        role="tabpanel"
-        id={panelId(shown)}
-        aria-labelledby={`${ids}-${shown}`}
-        tabIndex={0}
-      >
-        <h3>{part.name}</h3>
-        {body[shown]()}
-      </div>
-    </Dialog>
+        {(part) => (
+          <div className="mi-main">
+            <PartHead
+              className="mb-2"
+              title={
+                part === "about"
+                  ? "About us"
+                  : PARTS.find(({ id }) => id === part)!.name
+              }
+            />
+            {part === "about" ? (
+              <AboutPart />
+            ) : data ? (
+              <MapPartBody part={part as MapPart} data={data} />
+            ) : (
+              <Skeleton className="h-64 w-full" />
+            )}
+          </div>
+        )}
+      </ListPage>
+    </SpotFrame>
   );
+}
+
+function MapPartBody({ part, data }: { part: MapPart; data: HelpData }) {
+  switch (part) {
+    case "key":
+      return <MapKey scale={data.scale} />;
+    case "stars":
+      return <StarsPart rider={data.rider} starsFrom={data.starsFrom} />;
+    case "wind":
+      return <WindPart />;
+    case "blend":
+      return <BlendPart starsFrom={data.starsFrom} models={data.blendModels} />;
+    case "foil":
+      return (
+        <>
+          <p className="mi-lede">
+            Depth at the hour shown, from the tide and seabed surveys.
+          </p>
+          <FoilLegend {...data.foil} />
+        </>
+      );
+    case "currents":
+      return (
+        <Suspense fallback={<p>Loading…</p>}>
+          <CurrentsKey />
+        </Suspense>
+      );
+    case "waves":
+      return <WavesPart {...data.waves} />;
+    case "rain":
+      return <WeatherPart {...data.rain} />;
+    case "satellite":
+      return (
+        <SatellitePart
+          line={data.satellite}
+          error={data.satelliteError}
+          tides={data.satelliteTides}
+        />
+      );
+    case "sources":
+      return <div className="mi-sources">{data.sources}</div>;
+  }
 }
 
 /** A mark beside its name and a line on it. */
@@ -368,7 +320,7 @@ function MapKey({ scale }: { scale: string }) {
       <p className="mi-lede">
         What each mark on the map means. <span className="mi-fig">{scale}</span>
       </p>
-      <h4>The spots</h4>
+      <h2>The spots</h2>
       <ul className="mi-keys">
         <Key mark={<i className="mi-pill" />} name="Label with a number">
           A place to ride, on the Spot finder&rsquo;s map. It shows the wind,
@@ -384,9 +336,9 @@ function MapKey({ scale }: { scale: string }) {
           its wind, waves, weather, tide and stars.
         </Key>
       </ul>
-      <h4>
+      <h2>
         Depth colours <small>metres at the lowest tide</small>
-      </h4>
+      </h2>
       <div className="tints" aria-label="Depth colours">
         {[0, 1, 2, 5, 10, 20, 50].map((d) => (
           <span
@@ -403,7 +355,7 @@ function MapKey({ scale }: { scale: string }) {
         These show how deep the water is when the tide is at its lowest. To see
         them on the map, turn on Depths in Layers.
       </p>
-      <h4>Map symbols</h4>
+      <h2>Map symbols</h2>
       <ul className="mi-symbols">
         {SYMBOLS.map(([glyph, name, where]) => (
           <li key={name}>
@@ -428,9 +380,9 @@ function WeatherPart({ on, line }: { on: boolean; line: string | null }) {
   return (
     <>
       <p className="mi-lede">Cloud and rain at the hour shown.</p>
-      <h4>Cloud</h4>
+      <h2>Cloud</h2>
       <SkyScale />
-      <h4>Rain</h4>
+      <h2>Rain</h2>
       <RainScale />
       <p data-rain-line>
         {on ? (line ?? "Loading…") : "Off now. Choose Weather in Layers."}
@@ -542,7 +494,7 @@ function StarsPart({
           <StarGlyphs stars={3} potential={5} size={14} />
         </span>
       </div>
-      <h4>The marks</h4>
+      <h2>The marks</h2>
       <ul className="mi-keys">
         <Key
           mark={<StarGlyphs stars={3} potential={5} size={10} />}
@@ -560,9 +512,12 @@ function StarsPart({
           Dark, so not rated.
         </Key>
       </ul>
-      <h4>
-        Your stars <small>change them in Settings</small>
-      </h4>
+      <h2>
+        Your stars{" "}
+        <small>
+          <a href={settingsHref("wind")}>change them in Settings</a>
+        </small>
+      </h2>
       <table className="mi-models">
         <tbody>
           {(
@@ -594,11 +549,11 @@ function StarsPart({
 function WindPart() {
   return (
     <>
-      <h4>
+      <h2>
         Wind speed <small>knots</small>
-      </h4>
+      </h2>
       <KnotScale />
-      <h4>Two ways to see the wind</h4>
+      <h2>Two ways to see the wind</h2>
       <div className="mi-two">
         {(
           [
@@ -623,7 +578,7 @@ function WindPart() {
           </figure>
         ))}
       </div>
-      <h4>What the numbers mean</h4>
+      <h2>What the numbers mean</h2>
       <div className="mi-beside">
         <span className="mi-wind-fig">
           17<small>g23</small>
@@ -633,7 +588,7 @@ function WindPart() {
           seconds at a time.
         </p>
       </div>
-      <h4>Measured wind</h4>
+      <h2>Measured wind</h2>
       <div className="mi-beside">
         <span className="mi-obs" aria-hidden="true">
           14<sup>19</sup>
@@ -674,9 +629,9 @@ function BlendPart({
         surer the forecast.
       </p>
       <BlendFigure />
-      <h4>
+      <h2>
         The models <small>your stars use the underlined one</small>
-      </h4>
+      </h2>
       <table className="mi-models">
         <tbody>
           {rows.map((entry) => (

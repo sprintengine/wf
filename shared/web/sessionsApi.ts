@@ -6,13 +6,16 @@ import type {
   LinkedWatch,
   Leaderboards,
   Period,
+  FreshAwards,
   RiderSessions,
   SavedSession,
   SessionChange,
   SessionInput,
   SessionTrack,
+  SharedAward,
   SharedSessions,
   SpotSessions,
+  Winners,
 } from "../../sessions/shared/types";
 import { request, type ApiSettings } from "./http";
 import type { Mentionable } from "../../comments/shared/types";
@@ -52,6 +55,10 @@ export function sessionsApi(getToken: () => Promise<string | null>) {
       ask<SpotSessions>("GET", `/spots/${encodeURIComponent(id)}`),
     leaderboards: (period: Period) =>
       ask<Leaderboards>("GET", `/leaderboards?period=${period}`),
+    winners: () => ask<Winners>("GET", "/awards"),
+    freshAwards: () => ask<FreshAwards>("GET", "/awards/fresh"),
+    seenAwards: () => ask<void>("POST", "/awards/seen"),
+    award: (id: string) => ask<SharedAward>("GET", `/awards/${id}`),
     save: async (input: SessionInput) =>
       kept(await ask<SavedSession>("POST", "", input)),
     change: async (id: string, change: SessionChange) =>

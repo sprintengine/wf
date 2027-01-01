@@ -5,6 +5,7 @@ import { Canvas, drawable, outline, textWidth } from "./canvas";
 import {
   INK,
   PICTURE,
+  drawAward,
   drawDay,
   drawEvent,
   drawSession,
@@ -123,6 +124,14 @@ describe("the pictures", () => {
         wind: { ...day, during: [11, 14] },
       }),
       drawSession({ name: "Keel", day: "", figures: [], lines: [] }),
+      drawAward({
+        board: "jibes",
+        period: "2027",
+        title: "Most jibes",
+        when: "2027",
+        name: "a nickname as long as they come ".repeat(3),
+        figure: ["12,345", ""],
+      }),
     ])
       expect(readPng(await canvas.png())).toMatchObject(PICTURE);
   });

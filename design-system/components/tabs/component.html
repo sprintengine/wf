@@ -50,11 +50,6 @@
         /* A soft card: a control inside takes the second grey (on-card). */
         --sem-color-well: var(--sem-color-raised);
       }
-      .demo__split {
-        display: grid;
-        grid-template-columns: 200px minmax(0, 1fr);
-        gap: var(--sem-space-x5);
-      }
     </style>
   </head>
   <body>
@@ -69,16 +64,6 @@
         <button class="wf-tabs__tab is-focus" type="button" role="tab" aria-selected="false" tabindex="-1">Account</button>
       </div>
       <div class="demo__card" id="tabs-dark-riding" role="tabpanel" style="margin-top: var(--sem-space-x3)">Your weight, your wing sizes and the wind you like.</div>
-
-      <p class="demo__label">Vertical, down the side of a wide dialog</p>
-      <div class="demo__split">
-        <div class="wf-tabs wf-tabs--vertical" role="tablist" aria-label="Settings sections" aria-orientation="vertical">
-          <button class="wf-tabs__tab" type="button" role="tab" aria-selected="false" tabindex="-1">Riding</button>
-          <button class="wf-tabs__tab" type="button" role="tab" aria-selected="true" tabindex="0">Units</button>
-          <button class="wf-tabs__tab" type="button" role="tab" aria-selected="false" tabindex="-1">Display</button>
-        </div>
-        <div class="demo__card" role="tabpanel">Knots, Beaufort or metres a second.</div>
-      </div>
     </section>
 
     <section class="demo" data-mode="light">

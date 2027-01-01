@@ -9,6 +9,7 @@ import type { UsersRepo } from "../../site/api/repo";
 import { memoryUsersRepo } from "../../site/api/repo-memory";
 import { sqliteUsersRepo } from "../../site/api/repo-sqlite";
 import type { Board } from "../shared/types";
+import { settleAwards } from "./awards";
 import type { MapLimit, NewSession, SessionsRepo } from "./repo";
 import { memorySessionsRepo } from "./repo-memory";
 import { sqliteSessionsRepo } from "./repo-sqlite";
@@ -278,6 +279,95 @@ function contract(name: string, fresh: () => Promise<Store>) {
       expect(await repo.get(theirs.id)).toBeNull();
       expect(await repo.board("distance", null, 9, "dev_cian")).toEqual([]);
       expect((await repo.get(kept.id))!.flags).toBe(0);
+    });
+
+    describe("the awards", () => {
+      const DAY = new Date("2025-02-03T12:00:00Z");
+      const settle = (at = DAY) => settleAwards(repo, at, "2025-01");
+      const wonBy = async (period: string) =>
+        (await repo.winners(period))
+          .map(({ board, handle, value }) => [board, handle, value])
+          .sort();
+
+      it("go to the first of each board, and to both where two are level", async () => {
+        const jan = { day: "2025-01-31", published: true };
+        await add({ ...jan, km: 30, topKnots: 20, jibes: 0 });
+        await add({
+          ...jan,
+          km: 10,
+          topKnots: 20,
+          jibes: 0,
+          userId: "dev_cian",
+        });
+        // Not published, and not in the month.
+        await add({ ...jan, km: 90, published: false, userId: "dev_niamh" });
+        await add({ ...jan, km: 90, day: "2025-02-01", userId: "dev_niamh" });
+        await settle(new Date("2025-02-02T12:00:00Z"));
+        expect(await repo.settled()).toEqual([]);
+        await settle();
+        expect(await repo.settled()).toEqual(["2025-01"]);
+        expect(await wonBy("2025-01")).toEqual([
+          ["distance", "aoife", 30],
+          ["longest", "aoife", 30],
+          ["speed", "aoife", 20],
+          ["speed", "cian", 20],
+        ]);
+      });
+
+      it("stay as they were picked, whatever is added or deleted after", async () => {
+        const first = await add({ day: "2025-01-05", published: true });
+        const keep = await add({ day: "2025-01-06", published: true });
+        await settle();
+        const won = await wonBy("2025-01");
+        expect(won).toHaveLength(4);
+        await add({
+          day: "2025-01-07",
+          published: true,
+          km: 200,
+          userId: "dev_cian",
+        });
+        await repo.remove(first.id);
+        await settle(new Date("2025-02-20T12:00:00Z"));
+        expect(await wonBy("2025-01")).toEqual(won);
+        // With nothing published they have no page, and are named nowhere.
+        await repo.setPublished(keep.id, false);
+        expect(await wonBy("2025-01")).toEqual([]);
+        const [mine] = await repo.awardsOf("dev_aoife");
+        expect(await repo.award(mine.id)).toBeNull();
+        await repo.setPublished(keep.id, true);
+        expect(await repo.award(mine.id)).toMatchObject({
+          handle: "aoife",
+          name: "AOIFE",
+          period: "2025-01",
+          seen: false,
+        });
+      });
+
+      it("are picked for a month nobody rode in, and for the year", async () => {
+        await add({ day: "2025-11-30", published: true });
+        await settle(new Date("2026-01-03T12:00:00Z"));
+        expect(await repo.settled()).toHaveLength(13);
+        expect(await wonBy("2025-12")).toEqual([]);
+        expect(await wonBy("2025")).toHaveLength(4);
+        expect(await repo.awardsOf("dev_aoife")).toHaveLength(8);
+      });
+
+      it("are seen once, taken by the period, and go with their rider", async () => {
+        await add({ day: "2025-01-05", published: true });
+        await add({ day: "2025-02-05", published: true });
+        await settle(new Date("2025-03-03T12:00:00Z"));
+        await repo.seeAwards("dev_aoife");
+        const all = await repo.awardsOf("dev_aoife");
+        expect(all.map(({ seen }) => seen)).toEqual(Array(8).fill(true));
+        await repo.takeAwards("dev_aoife", ["2025", "2025-01"]);
+        expect(
+          new Set(
+            (await repo.awardsOf("dev_aoife")).map(({ period }) => period),
+          ),
+        ).toEqual(new Set(["2025-02"]));
+        await repo.forget("dev_aoife");
+        expect(await repo.awardsOf("dev_aoife")).toEqual([]);
+      });
     });
   });
 }

@@ -17,6 +17,9 @@ import {
   siteNav,
   siteRow,
   test,
+  helpPart,
+  openPart,
+  partList,
 } from "./fixtures";
 
 test("the chart's controls: Layers and the menu at the top right, the menu by keyboard", async ({
@@ -115,13 +118,14 @@ test("the chart's controls: Layers and the menu at the top right, the menu by ke
   );
   await closeLayers(page);
   await setLayer(page, "Currents", false);
-  // The key is in the menu, in a dialog rather than on the chart.
-  await openFromMenu(page, "About the map");
-  await expect(
-    page.getByRole("dialog", { name: "About the map" }),
-  ).toContainText("how deep the water is when the tide is at its lowest");
+  // The key is in Help, rather than on the chart.
+  await openFromMenu(page, "Help");
+  await helpPart(page, "The map’s key");
+  await expect(openPart(page)).toContainText(
+    "how deep the water is when the tide is at its lowest",
+  );
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(openPart(page)).toHaveCount(0);
   // The credits, linked, at the foot of Layers.
   await openLayers(page);
   const print = layersSheet(page).locator('[data-disclosure="sources"]');
@@ -136,7 +140,7 @@ test("the chart's controls: Layers and the menu at the top right, the menu by ke
   await expect(print).toContainText("Do not use this map for navigation");
 });
 
-test("the map's information is one dialog over the dimmed chart, from the menu's About", async ({
+test("what the map means is in Help, over the chart, a part at a time, with its list beside it", async ({
   page,
 }) => {
   // The tidal depth on: the Tide field, as a rider who left it so.
@@ -145,19 +149,13 @@ test("the map's information is one dialog over the dimmed chart, from the menu's
     FIELD_KEY,
   );
   await openChart(page);
-  // Its key is not drawn on the chart, nor anything of the dialog's until asked.
+  // Its key is not drawn on the chart.
   await expect(page.locator(".foil-key")).toHaveCount(0);
-  await expect(page.locator(".map-info")).toHaveCount(0);
-  const menu = page.getByRole("button", { name: "Site menu" });
-  await openFromMenu(page, "About the map");
-  const info = page.getByRole("dialog", { name: "About the map" });
-  await expect(info).toBeVisible();
-  // A rail of parts, the key chosen; each part in its own panel beside it.
-  expect(
-    await info
-      .getByRole("tab")
-      .evaluateAll((tabs) => tabs.map((tab) => tab.getAttribute("aria-label"))),
-  ).toEqual([
+  await openFromMenu(page, "Help");
+  await expect(page).toHaveURL(/\/help$/);
+  await expect(page).toHaveTitle(/^Help/);
+  const list = partList(page, "Help");
+  await expect(list.locator("[data-row] > span:nth-child(2)")).toHaveText([
     "The map’s key",
     "Stars",
     "Wind & gusts",
@@ -168,49 +166,46 @@ test("the map's information is one dialog over the dimmed chart, from the menu's
     "Weather",
     "Satellite",
     "Sources & credits",
-    "About",
+    "Our model, explained",
+    "Use with AI",
+    "Take the tour",
+    "Help and support",
+    "About us",
   ]);
-  await expect(
-    info.getByRole("tab", { name: "The map’s key" }),
-  ).toHaveAttribute("aria-selected", "true");
+  const row = (name: string) => list.getByRole("link", { name, exact: true });
+  const info = openPart(page);
+  await expect(row("The map’s key")).toHaveAttribute("aria-current", "page");
   await expect(info.getByRole("heading", { name: /^The spots/ })).toBeVisible();
-  await info.getByRole("tab", { name: "Water depth" }).click();
-  await expect(info.getByRole("tabpanel")).toContainText(
-    "Deep enough, 1 m or more",
-  );
-  // The arrows walk the rail.
-  await page.keyboard.press("ArrowDown");
-  await expect(info.getByRole("tab", { name: "Currents" })).toBeFocused();
-  await info.getByRole("tab", { name: "Sources & credits" }).click();
-  await expect(info.getByRole("tabpanel")).toContainText(
-    "Do not use this map for navigation",
-  );
+  await helpPart(page, "Water depth");
+  await expect(row("Water depth")).toHaveAttribute("aria-current", "page");
+  await expect(row("The map’s key")).not.toHaveAttribute("aria-current", /./);
+  await expect(info).toContainText("Deep enough, 1 m or more");
+  await helpPart(page, "Sources & credits");
+  await expect(info).toContainText("Do not use this map for navigation");
   // Every wave model's licence credit, Copernicus Marine's in its own words.
-  await expect(info.getByRole("tabpanel")).toContainText(
+  await expect(info).toContainText(
     "Generated using E.U. Copernicus Marine Service Information; https://doi.org/10.48670/moi-00025",
   );
-  // Modal, over a scrim: the page behind is dimmed and cannot be reached.
-  expect(await info.evaluate((el) => el.matches(":modal"))).toBe(true);
-  expect(
-    await info.evaluate(
-      (el) => getComputedStyle(el, "::backdrop").backgroundColor,
-    ),
-  ).not.toMatch(/^(transparent|rgba\(0, 0, 0, 0\))$/);
-  await page.keyboard.press("Escape");
-  await expect(info).toHaveCount(0);
-  await expect(menu).toBeFocused();
   // The stars are explained in it, with the way on to the page that works
-  // them through.
-  await openFromMenu(page, "About the map");
-  await info.getByRole("tab", { name: "Stars" }).click();
-  await expect(info.locator("#map-info-stars")).toBeAttached();
+  // them through, and to the setting that moves them.
+  await helpPart(page, "Stars");
   await expect(
     info.getByRole("link", { name: "Our model, explained" }),
   ).toHaveAttribute("href", "/stars");
+  // Each part is an address, and Back is the part before.
+  await expect(page).toHaveURL(/\/help#stars$/);
+  await page.goBack();
+  await expect(
+    info.getByRole("heading", { level: 1, name: "Sources & credits" }),
+  ).toBeVisible();
+  // Escape is the way back to the chart.
+  await page.keyboard.press("Escape");
+  await expect(info).toHaveCount(0);
+  await expect(page).toHaveURL(/\/\?map$/);
 });
 
 for (const width of [800, 1440]) {
-  test(`the menu is the forecast, your settings, help and more, in named groups, at ${width}px`, async ({
+  test(`the menu is the forecast, what riders share, then the account and Help, in named groups, at ${width}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 844 });
@@ -228,8 +223,8 @@ for (const width of [800, 1440]) {
       if (i) expect(box.y).toBeGreaterThan(rows[i - 1].y);
     }
     const step = (i: number) => rows[i].y - rows[i - 1].y;
-    // The first of each group: Community, About the map and Your account.
-    for (const name of ["Community", "About the map", "Your account"])
+    // The first of each group: Community and Your account.
+    for (const name of ["Community", "Your account"])
       expect(step(SITE_ROWS.indexOf(name))).toBeGreaterThan(step(1) + 10);
     await finder.click();
     await expect(menu).toHaveAttribute("aria-expanded", "false");

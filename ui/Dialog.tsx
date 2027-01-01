@@ -32,9 +32,16 @@ export const dialogStyles = tv({
     ],
     grabber:
       "mx-auto mt-2 hidden h-1.25 w-9 shrink-0 touch-none rounded-full bg-line-strong max-sm:block",
-    head: "flex shrink-0 items-center gap-3 pt-4.5 pr-4 pb-2.5 pl-6 max-sm:pt-2.5 max-sm:pr-3 max-sm:pl-5",
+    head: [
+      "flex shrink-0 items-center gap-3 pt-4.5 pr-4 pb-2.5 pl-6 max-sm:pt-2.5 max-sm:pr-3 max-sm:pl-5",
+      "max-sm:min-h-12 max-sm:touch-none max-sm:select-none",
+    ],
     title: "m-0 min-w-0 flex-1 font-body text-lead tracking-tight text-ink",
-    close: "",
+    // The handle is the way to put a sheet away, so its close button is out of
+    // sight, there for a screen reader and drawn only when the keyboard comes
+    // to it.
+    close:
+      "max-sm:not-focus-visible:sr-only max-sm:not-focus-visible:min-h-0! max-sm:not-focus-visible:min-w-0!",
     // Beside the title, before the close button: where a wizard says how far
     // through it is ("2 / 6").
     aside:
@@ -60,22 +67,8 @@ export const dialogStyles = tv({
       md: { base: "max-w-dialog" },
       wide: { base: "max-w-dialog-wide" },
     },
-    /*
-     * Under 640px: a sheet with a handle, or the whole screen. The handle is
-     * the way to put a sheet away, so its close button is out of sight, there
-     * for a screen reader and drawn only when the keyboard comes to it. The
-     * whole screen has no handle, and keeps the button.
-     */
-    phone: {
-      sheet: {
-        head: "max-sm:min-h-12 max-sm:touch-none max-sm:select-none",
-        close:
-          "max-sm:not-focus-visible:sr-only max-sm:not-focus-visible:min-h-0! max-sm:not-focus-visible:min-w-0!",
-      },
-      screen: {},
-    },
   },
-  defaultVariants: { size: "md", phone: "sheet" },
+  defaultVariants: { size: "md" },
 });
 
 /** As much of a <dialog> as opening and closing one needs. */
@@ -230,7 +223,6 @@ export function Dialog({
   dismissible = true,
   returnFocus,
   size,
-  phone = "sheet",
   className,
   children,
 }: DialogProps) {
@@ -238,7 +230,7 @@ export function Dialog({
   const opener = useRef<FocusTarget | null>(null);
   const [press] = useState(() => backdropPress(() => ref.current));
   const titleId = useId();
-  const styles = dialogStyles({ size, phone });
+  const styles = dialogStyles({ size });
   const grabber = useRef<HTMLSpanElement>(null);
   const latest = useRef({ busy, onClose });
 
@@ -262,7 +254,7 @@ export function Dialog({
   // The pull down that closes a sheet, for as long as it is open.
   useEffect(() => {
     const host = ref.current;
-    if (!host || !open || phone !== "sheet") return;
+    if (!host || !open) return;
     return sheetDrag(host, {
       // It is a sheet where its handle is drawn.
       enabled: () =>
@@ -270,7 +262,7 @@ export function Dialog({
       outside: (at) => onBackdrop(host, at),
       onClose: () => latest.current.onClose(),
     });
-  }, [open, phone]);
+  }, [open]);
 
   // A dialog unmounted while open is closed on the way out, so its opener
   // still gets the focus back.
@@ -303,18 +295,13 @@ export function Dialog({
         if (press.click(event) && !busy) onClose();
       }}
     >
-      {phone === "sheet" && (
-        <span
-          ref={grabber}
-          className={styles.grabber()}
-          data-sheet-handle=""
-          aria-hidden="true"
-        />
-      )}
-      <div
-        className={styles.head()}
-        data-sheet-handle={phone === "sheet" ? "" : undefined}
-      >
+      <span
+        ref={grabber}
+        className={styles.grabber()}
+        data-sheet-handle=""
+        aria-hidden="true"
+      />
+      <div className={styles.head()} data-sheet-handle="">
         {lead}
         <h2 className={styles.title()} id={titleId}>
           {title}

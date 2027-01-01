@@ -227,9 +227,6 @@ test("a phone's full chart is the menu's alone, and the menu leads back to the f
   );
   await expect(tools(page).getByText("Chart", { exact: true })).toHaveCount(0);
   await tools(page).getByRole("button", { name: "Site menu" }).tap();
-  await expect(
-    page.getByRole("link", { name: "Take the tour", exact: true }),
-  ).toHaveCount(0);
   await page.getByRole("link", { name: "Chart", exact: true }).tap();
   await expect(page).toHaveURL(/\/\?map$/);
   await expect(page.locator('.workspace[data-chart="full"]')).toBeVisible({

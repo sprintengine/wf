@@ -1,6 +1,7 @@
 /**
- * A rider's sessions: your own at /dashboard, all of them, and another's at
- * /riders/<handle>, what they have published. The cups they hold, what it all
+ * A rider's sessions: your own, all of them, the Activities of your account
+ * (src/AccountPages.tsx, /dashboard), and another's at /riders/<handle>, what
+ * they have published. The cups they hold, what it all
  * comes to, the distance by month, and each session as a card with its route
  * drawn on it, which opens to the chart (SessionDialog.tsx). On another's page
  * the sessions are first, and there is the button that adds them as a friend,
@@ -12,7 +13,6 @@ import {
   DASHBOARD_HREF,
   LEADERBOARDS_HREF,
   TRACK_HREF,
-  accountHref,
   activityFromSearch,
   eventHref,
   riderHref,
@@ -31,7 +31,6 @@ import {
 } from "../../../sessions/shared/words";
 import type { RiderCard } from "../../../friends/shared/types";
 import { levelOf } from "../../../points/shared/types";
-import { FEATURES } from "../../../shared/web/features";
 import type { FriendsApi } from "../../../shared/web/friendsApi";
 import { ApiRequestError, said } from "../../../shared/web/http";
 import type { SessionsApi } from "../../../shared/web/sessionsApi";
@@ -45,6 +44,7 @@ import {
   Figure,
   Heading,
   LevelMark,
+  PartHead,
   Popover,
   PopoverItem,
   Pressable,
@@ -56,6 +56,7 @@ import {
 } from "../../../ui";
 import { tv } from "../../../ui/tv";
 import { dublinDate } from "../spot";
+import { Awards } from "./Awards";
 import { MonthBars } from "./MonthBars";
 import { SessionDialog } from "./SessionDialog";
 import { Trophy } from "./Trophy";
@@ -66,6 +67,7 @@ import { useLoaded, type Reader } from "./useSessions";
 const styles = tv({
   slots: {
     main: "mx-auto grid w-full max-w-page content-start gap-8 pt-7 pb-14 max-sm:gap-6 max-sm:pt-5",
+    part: "grid content-start gap-8 max-sm:gap-6",
     head: "flex flex-wrap items-center gap-x-5 gap-y-4",
     // Beside the buttons while there is room for a name, else over them.
     who: "grid min-w-0 flex-1 gap-1 wide:min-w-80",
@@ -104,8 +106,6 @@ const styles = tv({
   },
 });
 
-const account = accountHref(FEATURES);
-
 /** How many sessions stand on the page at first, and come with each press. */
 const PAGE = 12;
 
@@ -131,9 +131,12 @@ export function RiderPage({
     loaded.state === "ready" ? loaded.value : { rider: null, card: null };
   useExactTitle(handle && rider ? riderTitle(rider.name) : DASHBOARD_TITLE);
 
+  // The reader's own is a part of a page, which has its <main>.
+  const Main = handle ? "main" : "div";
+  const main = handle ? s.main() : s.part();
   if (loaded.state === "failed")
     return (
-      <main className={s.main()}>
+      <Main className={main}>
         <Empty
           as="h1"
           title={
@@ -152,31 +155,29 @@ export function RiderPage({
         >
           {loaded.message}
         </Empty>
-      </main>
+      </Main>
     );
   if (!rider)
     return (
-      <main className={s.main()} aria-busy="true" aria-label="Loading">
+      <Main className={main} aria-busy="true" aria-label="Loading">
         <Skeleton className="h-18 w-64 max-w-full" />
         <Skeleton className="h-64 w-full" />
-      </main>
+      </Main>
     );
   if (!handle && !rider.sessions.length)
     return (
-      <main className={s.main()}>
-        <Empty
-          as="h1"
-          title="No activities yet"
-          actions={
-            <>
-              <Button variant="primary" href={TRACK_HREF}>
-                Add an activity
-              </Button>
-              <LinkWatch api={api} />
-            </>
-          }
-        />
-      </main>
+      <Empty
+        as="h1"
+        title="No activities yet"
+        actions={
+          <>
+            <Button variant="primary" href={TRACK_HREF}>
+              Add an activity
+            </Button>
+            <LinkWatch api={api} />
+          </>
+        }
+      />
     );
   return (
     <Sessions
@@ -192,6 +193,15 @@ export function RiderPage({
       }}
     />
   );
+}
+
+/** "14 activities, 28 hours on the water". */
+function totalWords(activities: number, minutes: number) {
+  const [n, unit] =
+    minutes < 60
+      ? [Math.round(minutes), "minute"]
+      : [Math.round(minutes / 60), "hour"];
+  return `${activities} ${activities === 1 ? "activity" : "activities"}, ${n} ${unit}${n === 1 ? "" : "s"} on the water`;
 }
 
 interface Shown {
@@ -282,23 +292,15 @@ function Sessions({
       )}
     </section>
   );
+  const Main = own ? "div" : "main";
   return (
-    <main className={s.main()}>
-      <div className={s.head()}>
-        <Avatar
-          name={rider.name}
-          face={rider.face}
-          size="lg"
-          online={card?.online}
-        />
-        <div className={s.who()}>
-          <Heading level="page">{rider.name}</Heading>
-          {card?.online && <p className={s.online()}>Online now</p>}
-          {!sessions.length && <p className={s.line()}>No activities yet</p>}
-          {card && card.points !== null && <Points points={card.points} />}
-        </div>
-        <div className={s.acts()}>
-          {own ? (
+    <Main className={own ? s.part() : s.main()}>
+      {own ? (
+        <PartHead
+          className="mb-0"
+          title="Activities"
+          lead={totalWords(sessions.length, totals.minutes)}
+          actions={
             <>
               <Button variant="primary" href={TRACK_HREF}>
                 Add an activity
@@ -307,33 +309,45 @@ function Sessions({
               {published && (
                 <Button href={riderHref(rider.handle)}>What others see</Button>
               )}
+              <Button
+                href={LEADERBOARDS_HREF}
+                // On a phone it is one press away, in the menu.
+                className="max-wide:hidden"
+              >
+                Leaderboards
+              </Button>
             </>
-          ) : (
-            <>
-              {rider.mine && (
-                <>
-                  <Button href={DASHBOARD_HREF}>Your activities</Button>
-                  {account && <Button href={account}>Your account</Button>}
-                </>
-              )}
-              {card && !card.mine && (
-                <FriendButton
-                  api={reader.friends}
-                  card={card}
-                  onChange={onFriend}
-                />
-              )}
-            </>
-          )}
-          <Button
-            href={LEADERBOARDS_HREF}
-            // On a phone it is one press away, in the menu.
-            className={own ? "max-wide:hidden" : undefined}
-          >
-            Leaderboards
-          </Button>
+          }
+        />
+      ) : (
+        <div className={s.head()}>
+          <Avatar
+            name={rider.name}
+            face={rider.face}
+            size="lg"
+            online={card?.online}
+          />
+          <div className={s.who()}>
+            <Heading level="page">{rider.name}</Heading>
+            {card?.online && <p className={s.online()}>Online now</p>}
+            {!sessions.length && <p className={s.line()}>No activities yet</p>}
+            {card && card.points !== null && <Points points={card.points} />}
+          </div>
+          <div className={s.acts()}>
+            {rider.mine && (
+              <Button href={DASHBOARD_HREF}>Your activities</Button>
+            )}
+            {card && !card.mine && (
+              <FriendButton
+                api={reader.friends}
+                card={card}
+                onChange={onFriend}
+              />
+            )}
+            <Button href={LEADERBOARDS_HREF}>Leaderboards</Button>
+          </div>
         </div>
-      </div>
+      )}
 
       {!own && sessions.length > 0 && activities}
 
@@ -356,6 +370,7 @@ function Sessions({
       )}
 
       <Cups trophies={rider.trophies} />
+      <Awards awards={rider.awards ?? []} name={rider.name} />
 
       {sessions.length > 0 && (
         <div className={s.top()}>
@@ -405,7 +420,7 @@ function Sessions({
           onClose={() => setOpenId(null)}
         />
       )}
-    </main>
+    </Main>
   );
 }
 

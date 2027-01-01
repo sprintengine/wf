@@ -1,8 +1,7 @@
 # Tabs
 
 The parts of one page or dialog (`ui/Tabs.tsx`, `tabsStyles`): a row of words,
-the current one on a soft pill. Down the side of a wide dialog, a column of
-the same.
+the current one on a soft pill.
 
 ## Anatomy
 
@@ -19,14 +18,6 @@ the same.
 - Panel: the content each tab shows, a `role="tabpanel"` the tab points at
   with `aria-controls`.
 
-## Variants
-
-- **Horizontal** (the default): a row of words under a page's heading or a
-  dialog's title.
-- **Vertical** (`--vertical`): a column down the side of a wide dialog
-  (Settings), each tab the column's width with a box's corner
-  (`sem.radius.control`).
-
 ## States
 
 - Hover: `sem.color.well` under the pointer (`.is-hover` in the demo).
@@ -35,8 +26,9 @@ the same.
 
 ## Usage
 
-- For the parts of one thing, each with its own panel: Settings' Riding,
-  Units, Display; a spot index's counties.
+- For the parts of one thing, each with its own panel: what riders say at a
+  spot, a seller's listings. Parts that are each worth an address, with their
+  list down the side, are a [List page](../list-page/component.md).
 - One of a few values that changes what is shown in place (Graph or Table) is a
   [Segmented](../segmented/component.md) control, not tabs.
 - No rule under the row and no underline under the current tab: the pill says
@@ -46,7 +38,7 @@ the same.
 
 - The tab list pattern: only the current tab is in the tab order
   (`tabindex="0"`, the others `-1`); the arrow keys move between tabs
-  (left and right, or up and down when vertical), Home and End go to the
+  (left and right), Home and End go to the
   first and last, and Tab leaves the list.
 - The current tab differs by fill as well as colour.
 - Contrast: tab words 10.4:1 (light) and 10.8:1 (dark) on the ground.

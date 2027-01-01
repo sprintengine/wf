@@ -8,6 +8,10 @@
  *   GET    /riders/:handle    what a rider has published
  *   GET    /spots/:id         what was ridden at a spot: on the map, and published for a member
  *   GET    /leaderboards      ?period=month|year|all, every board of it
+ *   GET    /awards            who won the last month and the last year
+ *   GET    /awards/fresh      what the reader has won and not been shown
+ *   POST   /awards/seen       the reader has been shown them
+ *   GET    /awards/:id        one award, for whoever has its link
  *   GET    /:id/track         one session's line, for whoever may see it
  *   POST   /                  save one, private unless it says otherwise
  *   PUT    /:id               publish it or not, put it on the map or take it off
@@ -34,6 +38,7 @@ import { ID_PATTERN, newId } from "../../market/api/src/ids.js";
 import { kmBetween } from "../../lostfound/shared/match.js";
 import { blockSuspended } from "../../site/api/router.js";
 import { ensureUser, type People } from "../../site/api/users.js";
+import { isYear, laterFirst, periodsOf } from "../shared/awards.js";
 import {
   FRIENDS_FIRST_DAYS,
   AT_SPOT_KM,
@@ -49,7 +54,9 @@ import {
   SHARED_HOURS,
   markOf,
   onTheCoast,
+  type Award,
   type Board,
+  type FreshAwards,
   type Leaderboard,
   type Leaderboards,
   type Period,
@@ -58,13 +65,15 @@ import {
   type SavedSession,
   type SessionInput,
   type SessionTrack,
+  type SharedAward,
   type SharedLine,
   type SharedSession,
   type SharedSessions,
   type SpotSessions,
   type Trophy,
+  type Winners,
 } from "../shared/types.js";
-import type { NewSession, SessionRow, SessionsRepo } from "./repo.js";
+import type { AwardRow, NewSession, SessionRow, SessionsRepo } from "./repo.js";
 import { sketchOf } from "./sketch.js";
 import { createWatchesRouter, type WatchAction } from "./watches.js";
 import { basemapWater, onWaterBy, type OnWater } from "./water.js";
@@ -327,6 +336,21 @@ export function createSessionsRouter({
     return places.filter(({ place }) => place <= 3);
   };
 
+  const awardOf = ({ id, board, period, value }: AwardRow, own: boolean) =>
+    ({ board, period, value, ...(own && { id }) }) satisfies Award;
+  const awardsOf = async (userId: string, own: boolean) =>
+    (await repo.awardsOf(userId))
+      .sort(
+        (a, b) =>
+          laterFirst(a.period, b.period) ||
+          BOARDS.indexOf(a.board) - BOARDS.indexOf(b.board),
+      )
+      .map((row) => awardOf(row, own));
+  const riderOf = ({ userId, name }: AwardRow) => ({
+    name,
+    face: faceOf({ id: userId, displayName: name }),
+  });
+
   /** The session, where the reader may see it: otherwise it is not there. */
   const seen = async (c: Context<Env>) => {
     const id = c.req.param("id") ?? "";
@@ -378,9 +402,10 @@ export function createSessionsRouter({
   r.get("/mine", requireAuth, async (c) => {
     const userId = c.var.userId!;
     const { handle, displayName } = await ensureUser(people, userId);
-    const [rows, trophies] = await Promise.all([
+    const [rows, trophies, awards] = await Promise.all([
       repo.of(userId),
       trophiesOf(userId),
+      awardsOf(userId, true),
     ]);
     return c.json({
       handle,
@@ -389,6 +414,7 @@ export function createSessionsRouter({
       mine: true,
       sessions: rows.map((row) => saved(row, false)),
       trophies,
+      awards,
     } satisfies RiderSessions);
   });
 
@@ -448,6 +474,7 @@ export function createSessionsRouter({
         until: null,
       })),
       trophies: await trophiesOf(rider!.id),
+      awards: await awardsOf(rider!.id, rider!.id === userId),
     } satisfies RiderSessions);
   });
 
@@ -462,6 +489,61 @@ export function createSessionsRouter({
       ]),
     );
     return c.json(Object.fromEntries(boards) as Leaderboards);
+  });
+
+  r.get("/awards", requireAuth, async (c) => {
+    const settled = (await repo.settled()).sort(laterFirst);
+    const last = [
+      settled.find(isYear),
+      settled.find((period) => !isYear(period)),
+    ].filter((period) => period !== undefined);
+    const periods = await Promise.all(
+      last.map(async (period) => ({
+        period,
+        winners: (await repo.winners(period))
+          .sort((a, b) => BOARDS.indexOf(a.board) - BOARDS.indexOf(b.board))
+          .map((row) => ({
+            ...riderOf(row),
+            board: row.board,
+            value: row.value,
+            handle: row.handle,
+          })),
+      })),
+    );
+    return c.json({
+      periods: periods.filter(({ winners }) => winners.length > 0),
+    } satisfies Winners);
+  });
+
+  r.get("/awards/fresh", requireAuth, async (c) => {
+    const rows = await repo.awardsOf(c.var.userId!);
+    const months = (await repo.settled()).filter((period) => !isYear(period));
+    return c.json({
+      awards: rows
+        .filter(({ seen }) => !seen)
+        .sort((a, b) => laterFirst(a.period, b.period))
+        .map((row) => awardOf(row, true)),
+      upTo: months.sort(laterFirst)[0] ?? null,
+    } satisfies FreshAwards);
+  });
+
+  r.post("/awards/seen", requireAuth, async (c) => {
+    await repo.seeAwards(c.var.userId!);
+    return c.body(null, 204);
+  });
+
+  r.get("/awards/:id", async (c) => {
+    const id = c.req.param("id");
+    const row = ID_PATTERN.test(id) ? await repo.award(id) : null;
+    if (!row) return fail(404, "not_found", "That award is not here.");
+    const { board, period, value } = row;
+    return c.json({
+      id,
+      board,
+      period,
+      value,
+      ...riderOf(row),
+    } satisfies SharedAward);
   });
 
   r.get("/:id/track", async (c) => {
@@ -524,6 +606,9 @@ export function createSessionsRouter({
     if (row.userId !== userId && !(await isStaff(userId)))
       fail(403, "forbidden", "Only the rider can delete it.");
     await repo.remove(row.id);
+    // One the team takes down won nothing.
+    if (row.userId !== userId)
+      await repo.takeAwards(row.userId, periodsOf(row.day));
     return c.body(null, 204);
   });
 

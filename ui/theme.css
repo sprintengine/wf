@@ -1151,6 +1151,13 @@
   --text-big-sm--line-height: 1.05;
   --text-big-sm--font-weight: 600;
   --text-big-sm--letter-spacing: -0.03em;
+  /* A spot's name over its page on a phone: as large as a page's heading at
+     390px, and smaller under it, so that the longest name of one word stands
+     clear of the buttons beside it. */
+  --text-spot: clamp(23px, 12.86vw - 18.1px, 32px);
+  --text-spot--line-height: 1.05;
+  --text-spot--font-weight: 600;
+  --text-spot--letter-spacing: -0.03em;
   /* The wind at the chosen hour, the largest figure on a spot's page. */
   --text-wind: 68px;
   --text-wind--line-height: 0.95;

@@ -57,7 +57,32 @@ export const WORTH = {
     VideoVerdict,
     number
   >,
+  /** A webcam after a rider's first, on a clear day or a grey one. */
+  anotherWebcam: 10,
 } as const;
+
+export const isWebcam = (verdict: VideoVerdict | null) =>
+  verdict === "webcam" || verdict === "webcam-grey";
+
+/**
+ * What each of a rider's videos earns, in the order given, newest first. One
+ * webcam earns in full, the best of them and the earliest of those as good, so
+ * that a clear day after a grey one still counts for more; the rest earn a
+ * little each.
+ */
+export function videoPoints(
+  verdicts: readonly (VideoVerdict | null)[],
+): number[] {
+  const best = verdicts.includes("webcam") ? "webcam" : "webcam-grey";
+  const first = verdicts.lastIndexOf(best);
+  return verdicts.map((verdict, i) =>
+    verdict === null
+      ? 0
+      : isWebcam(verdict) && i !== first
+        ? WORTH.anotherWebcam
+        : WORTH.video[verdict],
+  );
+}
 /** How many comments in a day earn points. */
 export const COMMENTS_A_DAY = 5;
 

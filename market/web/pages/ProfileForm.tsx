@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Button } from "../../../ui";
 import { ApiRequestError, useApi } from "../api";
-import { useMarketAuth } from "../auth";
 import {
   Field,
   Notice,
@@ -12,34 +11,30 @@ import {
   sharedStyles,
 } from "../components";
 import { COUNTIES, type Profile, type ProfileInput } from "../../shared/types";
-import { issuesByField, profileInputSchema } from "../../shared/validate";
+import { issuesByField } from "../../shared/validate";
 import { userInputSchema } from "../../../site/shared/validate";
 
 interface Props {
   profile: Profile;
   onSaved: (profile: Profile) => void;
-  submitLabel?: string;
-  /** Selling needs a way to reach you; nothing else on the site does. */
-  requireContact?: boolean;
+  /** With an ad up, buyers need a way to reach you, so the address stays. */
+  requireContact: boolean;
 }
 
-/** Edit your profile. Used inline before a first listing, where contact is asked for, and on the account page. */
+/**
+ * What buyers see of you, on the Profile tab. The handle is the community's,
+ * so it is not asked for here, and a save that leaves it out keeps it.
+ */
 export default function ProfileForm({
   profile,
   onSaved,
-  submitLabel,
-  requireContact = false,
+  requireContact,
 }: Props) {
   const api = useApi();
-  const auth = useMarketAuth();
   const [form, setForm] = useState({
     displayName: profile.displayName,
-    handle: profile.handle,
     county: profile.county ?? "",
-    // Offered only where contact is being asked for, never slipped into a plain save.
-    contactEmail:
-      profile.contactEmail ??
-      (requireContact ? (auth.identity.email ?? "") : ""),
+    contactEmail: profile.contactEmail ?? "",
     bio: profile.bio ?? "",
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -53,20 +48,20 @@ export default function ProfileForm({
   const submit = async () => {
     const input: ProfileInput = {
       displayName: form.displayName,
-      handle: form.handle,
       county: (form.county || null) as ProfileInput["county"],
       contactEmail: form.contactEmail || null,
       bio: form.bio || null,
     };
-    const check = (
-      requireContact ? profileInputSchema : userInputSchema
-    ).safeParse(input);
+    const check = userInputSchema.safeParse(input);
     if (!check.success) return setErrors(issuesByField(check.error));
+    if (requireContact && !check.data.contactEmail)
+      return setErrors({
+        contactEmail: "Add an email address, so buyers can reach you",
+      });
     setErrors({});
     setBusy(true);
     try {
       const result = await api.saveProfile(input);
-      setForm((f) => ({ ...f, handle: result.handle }));
       setSaved(true);
       onSaved(result);
     } catch (e) {
@@ -90,8 +85,7 @@ export default function ProfileForm({
     >
       <div className={shared.formRow()}>
         <Field
-          label="Display name"
-          hint="A nickname is fine"
+          label="Nickname"
           error={errors.displayName}
           htmlFor="profile-name"
         >
@@ -122,22 +116,6 @@ export default function ProfileForm({
           </Select>
         </Field>
       </div>
-      <Field
-        label="Handle"
-        hint="Small letters, numbers and hyphens"
-        error={errors.handle}
-        htmlFor="profile-handle"
-      >
-        <TextInput
-          id="profile-handle"
-          value={form.handle}
-          onChange={(e) => set({ handle: e.target.value })}
-          maxLength={30}
-          autoCapitalize="none"
-          autoCorrect="off"
-          spellCheck={false}
-        />
-      </Field>
       <Field
         label="Contact email"
         hint={"Members see it only when they ask for it on a listing"}
@@ -170,7 +148,7 @@ export default function ProfileForm({
       {saved && <Notice title="Profile saved" />}
       <div className={shared.formActions()}>
         <Button type="submit" variant="primary" size="lg" disabled={busy}>
-          {busy ? "Saving…" : (submitLabel ?? "Save profile")}
+          {busy ? "Saving…" : "Save profile"}
         </Button>
       </div>
     </form>

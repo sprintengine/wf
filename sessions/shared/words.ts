@@ -89,22 +89,22 @@ export function timeLeft(until: string, now: number): string {
 /** What each leaderboard is won for, its unit, and its value in digits. */
 export const BOARD_WORDS: Record<
   Board,
-  { title: string; won: string; unit?: string; digits: number }
+  { top: string; won: string; unit?: string; digits: number }
 > = {
-  speed: { title: "Top speed", won: "Fastest rider", unit: "kn", digits: 1 },
+  speed: { top: "for speed", won: "Fastest rider", unit: "kn", digits: 1 },
   distance: {
-    title: "Total distance",
+    top: "for total distance",
     won: "Furthest in total",
     unit: "km",
     digits: 0,
   },
   longest: {
-    title: "Longest activity",
+    top: "for distance in one activity",
     won: "Furthest in one activity",
     unit: "km",
     digits: 1,
   },
-  jibes: { title: "Jibes", won: "Most jibes", digits: 0 },
+  jibes: { top: "for jibes", won: "Most jibes", digits: 0 },
 };
 
 export const PERIOD_WORDS: Record<Period, string> = {

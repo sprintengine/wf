@@ -1,10 +1,11 @@
 /**
  * A view for a webcam, filmed at a spot or anywhere on the coast, at
- * /add-webcam: film it here or choose a video, then the video, the place, the
- * way it looks and a name on one screen, and thanks. It goes to the site's
+ * /add-webcam: what a webcam is and what one earns, and the ways to film it
+ * here or choose a video; then the video, the place, the way it looks and a
+ * name on one screen, and thanks. It goes to the site's
  * team and is shown to nobody else (videos/api/router.ts).
  */
-import { ArrowLeft, LocateFixed, Video } from "lucide-react";
+import { Video } from "lucide-react";
 import {
   lazy,
   Suspense,
@@ -20,8 +21,10 @@ import {
   loadSpots,
   type RidingSpot,
 } from "../../../mcp/api/forecast";
+import { WORTH } from "../../../points/shared/types";
 import { SiteAuthProvider, useSiteAuth } from "../../../shared/web/auth";
 import { siteSource } from "../../../shared/web/forecastSource";
+import { FEATURES } from "../../../shared/web/features";
 import { said } from "../../../shared/web/http";
 import { useExactTitle } from "../../../shared/web/usePageTitle";
 import { RiderSync } from "../../../shared/web/useRiderSync";
@@ -41,6 +44,7 @@ import {
   type VideoFacts,
 } from "../../../videos/shared/types";
 import { SpotFrame } from "../Frame";
+import { pointsWords } from "../points/ClimbBar";
 import { startCompass, type Compass } from "./compass";
 import { readVideo } from "./fileFacts";
 import { canFilm } from "./film";
@@ -49,6 +53,7 @@ import type { Point } from "./PlaceMap";
 import { refusal, videoUpload } from "./send";
 import { fieldOf, timeOf } from "./time";
 import { useAwake } from "./useAwake";
+import pair from "./video-and-webcam.webp";
 import { useWhereabouts, type Fix } from "./whereabouts";
 
 const PlaceMap = lazy(() => import("./PlaceMap"));
@@ -56,13 +61,20 @@ const PlaceMap = lazy(() => import("./PlaceMap"));
 const styles = tv({
   slots: {
     page: "mx-auto flex w-full max-w-dialog-wide flex-1 flex-col gap-3 pt-3 pb-safe-4",
-    head: "flex items-center gap-3",
-    shot: "relative m-0 flex min-h-56 flex-1 flex-col overflow-hidden rounded-dialog bg-photo-shade text-center text-prose font-semibold text-photo-line wide:aspect-video wide:flex-none",
-    sky: "grid flex-2 place-items-center bg-scene-sky",
-    water: "grid flex-3 place-items-center bg-scene-sea-1",
-    near: "grid flex-3 place-items-center bg-scene-sand/35",
+    // Opening: the picture over the words, and on a laptop beside them.
+    open: "mx-auto flex w-full max-w-page flex-1 flex-col gap-4 pt-3 pb-safe-4 wide:my-auto wide:grid wide:flex-none wide:grid-cols-7 wide:items-center wide:gap-10 wide:py-8",
+    pair: "relative m-0 aspect-16/10 shrink-0 overflow-hidden rounded-dialog bg-photo-shade wide:col-span-4 wide:aspect-4/3",
+    seam: "absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-photo-line",
+    words: "flex flex-1 flex-col gap-3.5 wide:col-span-3 wide:gap-5",
+    why: "m-0 text-prose text-pretty text-ink-2",
+    how: "m-0 text-prose text-pretty text-ink-muted",
+    reward: "flex items-center gap-3.5",
+    stack: "flex shrink-0 items-center",
+    badge: "size-14",
+    coin: "-ml-3 grid size-14 place-items-center rounded-full bg-chart-magenta font-display text-lead tracking-tight text-ground italic ring-3 ring-ground",
+    earns: "grid text-body text-ink-muted",
+    points: "text-prose text-ink",
     line: "m-0 text-prose",
-    here: "flex min-h-6 wide:empty:hidden flex-wrap items-center gap-x-2 text-prose",
     at: "ml-auto text-body text-ink-muted tabular-nums",
     ways: "grid gap-2.5 wide:mt-2 wide:flex",
     quiet: "m-0 text-body text-ink-muted",
@@ -70,6 +82,7 @@ const styles = tv({
     clip: "relative h-40 shrink-0 overflow-hidden rounded-surface bg-photo-shade wide:h-56",
     film: "size-full object-cover",
     pill: "absolute bottom-2.5 left-2.5 rounded-full bg-photo-pill/80 px-3 py-1 text-body font-medium text-photo-line tabular-nums",
+    pillRight: "right-2.5 left-auto",
     again: "absolute top-2 right-2",
     map: "flex min-h-52 flex-1 flex-col",
     said: "flex flex-wrap items-baseline justify-between gap-x-3",
@@ -130,6 +143,32 @@ export default function AddWebcam() {
       <RiderSync />
       <Adding />
     </SiteAuthProvider>
+  );
+}
+
+const Title = () => (
+  <>
+    Add a <Force5 /> webcam
+  </>
+);
+
+/** What a webcam earns: its badge, and the points laid over the edge of it. */
+function Reward() {
+  const s = styles();
+  return (
+    <div className={s.reward()} data-reward>
+      <span className={s.stack()} aria-hidden="true">
+        <img className={s.badge()} src="/badges/webcam-maker.svg" alt="" />
+        <span className={s.coin()}>+{WORTH.video.webcam}</span>
+      </span>
+      <span className={s.earns()}>
+        <strong className={s.points()}>
+          {pointsWords(WORTH.video.webcam)} for your first
+        </strong>{" "}
+        <span>and the Webcam maker badge</span>{" "}
+        <span>{pointsWords(WORTH.anotherWebcam)} for each one after</span>
+      </span>
+    </div>
   );
 }
 
@@ -235,16 +274,6 @@ function Adding() {
 
   const home = spot ? spotHref(spot.id) : "/";
   const back = spot ? spotHref(spot.id) : CHART_HREF;
-  const head = (
-    <div className={s.head()}>
-      <Button icon size="lg" aria-label="Back" href={home}>
-        <ArrowLeft size={20} strokeWidth={1.75} aria-hidden="true" />
-      </Button>
-      <Heading level="section" as="h1">
-        Add a webcam to the community
-      </Heading>
-    </div>
-  );
   const wrong = error !== null && (
     <p className={s.error()} role="alert">
       {error}
@@ -279,81 +308,88 @@ function Adding() {
     );
 
   if (!chosen) {
-    const near = fix && nearest(spots, fix);
     const none = auth.provider === "none";
     return (
       <SpotFrame back={back}>
-        <main className={s.page()}>
-          {head}
-          <div className={s.shot()}>
-            <span className={s.sky()}>A bit of sky</span>
-            <span className={s.water()}>The water</span>
-            <span className={s.near()}>Some foreground</span>
-          </div>
-          <p className={s.line()}>
-            Phone sideways, held still. The longer the better.
-          </p>
-          <div className={s.here()} data-here={fix ? "" : undefined}>
-            {fix && (
-              <>
-                <LocateFixed size={18} strokeWidth={1.75} aria-hidden="true" />
-                <b>
-                  {near && near.km <= OF_SPOT_KM
-                    ? near.spot.name
-                    : "You’re here"}
-                </b>
-                <span className={s.at()}>{coordinates(fix)}</span>
-              </>
-            )}
-          </div>
-          {wrong}
-          <div className={s.ways()}>
-            {!auth.signedIn ? (
-              <Button
-                variant="primary"
-                size="lg"
-                disabled={none || !auth.loaded}
-                onClick={auth.signIn}
-              >
-                {none ? "You can’t sign in right now" : "Sign in to upload"}
-              </Button>
-            ) : (
-              <>
-                {films &&
-                  (refused ? (
-                    <FileButton
-                      variant="primary"
-                      size="lg"
-                      accept="video/*"
-                      capture="environment"
-                      onFiles={([file]) => choose(file, true)}
-                    >
-                      <Video size={20} strokeWidth={1.75} aria-hidden="true" />
-                      Take video
-                    </FileButton>
-                  ) : (
-                    <Button
-                      variant="primary"
-                      size="lg"
-                      onClick={() => {
-                        setError(null);
-                        setCompass(startCompass());
-                      }}
-                    >
-                      <Video size={20} strokeWidth={1.75} aria-hidden="true" />
-                      Take video
-                    </Button>
-                  ))}
-                <FileButton
-                  variant={films ? "outline" : "primary"}
+        <main className={s.open()}>
+          <figure className={s.pair()}>
+            <img className={s.film()} src={pair} alt="" />
+            <span className={s.seam()} />
+            <span className={s.pill()}>Your video</span>
+            <span className={s.pill({ className: s.pillRight() })}>
+              Simulated by <Force5 />
+            </span>
+          </figure>
+          <div className={s.words()}>
+            <Heading level="page">
+              <Title />
+            </Heading>
+            <p className={s.why()}>
+              Contribute to the community. Send us a video of a spot, and our{" "}
+              <Force5 /> physics engine turns it into a simulated webcam.
+            </p>
+            {FEATURES.points && <Reward />}
+            <p className={s.how()}>
+              Hold your phone sideways and still, with some sky, the water and a
+              bit of foreground. The longer the better.
+            </p>
+            {wrong}
+            <div className={s.ways()}>
+              {!auth.signedIn ? (
+                <Button
+                  variant="primary"
                   size="lg"
-                  accept="video/*"
-                  onFiles={([file]) => choose(file, false)}
+                  disabled={none || !auth.loaded}
+                  onClick={auth.signIn}
                 >
-                  Choose a video
-                </FileButton>
-              </>
-            )}
+                  {none ? "You can’t sign in right now" : "Sign in to upload"}
+                </Button>
+              ) : (
+                <>
+                  {films &&
+                    (refused ? (
+                      <FileButton
+                        variant="primary"
+                        size="lg"
+                        accept="video/*"
+                        capture="environment"
+                        onFiles={([file]) => choose(file, true)}
+                      >
+                        <Video
+                          size={20}
+                          strokeWidth={1.75}
+                          aria-hidden="true"
+                        />
+                        Take video
+                      </FileButton>
+                    ) : (
+                      <Button
+                        variant="primary"
+                        size="lg"
+                        onClick={() => {
+                          setError(null);
+                          setCompass(startCompass());
+                        }}
+                      >
+                        <Video
+                          size={20}
+                          strokeWidth={1.75}
+                          aria-hidden="true"
+                        />
+                        Take video
+                      </Button>
+                    ))}
+                  <FileButton
+                    variant={films ? "outline" : "primary"}
+                    size="lg"
+                    accept="video/*"
+                    onFiles={([file]) => choose(file, false)}
+                  >
+                    Choose a video
+                  </FileButton>
+                </>
+              )}
+            </div>
           </div>
         </main>
         {compass && (
@@ -429,7 +465,9 @@ function Adding() {
   return (
     <SpotFrame back={back}>
       <main className={s.page()}>
-        {head}
+        <Heading level="section" as="h1">
+          <Title />
+        </Heading>
         <div className={s.clip()}>
           <video
             className={s.film()}

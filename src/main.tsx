@@ -42,6 +42,7 @@ import {
 import { PREFS_KEY } from "../force5/src/prefs";
 import { openingPath } from "./lastView";
 import { hasVisited, markVisited, opensLanding } from "../landing/web/visitor";
+import { readSignInRequest } from "../shared/web/signedIn";
 import { applyTheme, watchTheme } from "../shared/web/theme";
 import { isStandalone, startInstall } from "../shared/web/install";
 
@@ -95,6 +96,8 @@ const isLanding = opensLanding(
   // The installed site opens on the forecast, whatever its own storage says.
   import.meta.env.VITE_LANDING_FIRST_VISIT !== "0" && !isStandalone(),
 );
+// Sent from the site's other address to sign in, which opens once it has loaded.
+readSignInRequest();
 // Installing it, on a phone. Not in the landing page's frames.
 if (window.self === window.top) startInstall(returning);
 if (!isLanding) markVisited();

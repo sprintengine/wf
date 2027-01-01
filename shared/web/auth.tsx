@@ -22,7 +22,12 @@ import {
 } from "react";
 import { publishAccount, useHoldsAccount } from "./account";
 import { forgetFace } from "./face";
-import { setSignedInHint, setSigningIn } from "./signedIn";
+import {
+  setSignedInHint,
+  setSigningIn,
+  signInElsewhere,
+  takeSignInRequest,
+} from "./signedIn";
 
 export interface SiteAuth {
   provider: "clerk" | "dev" | "none";
@@ -53,6 +58,13 @@ const none: SiteAuth = {
   signIn: () => {},
   manage: null,
   signOut: async () => {},
+};
+
+/** Nobody here, with a sign-in that is at wingfoil.ie (signedIn.ts). */
+const elsewhere: SiteAuth = {
+  ...none,
+  provider: "clerk",
+  signIn: () => window.location.assign(signInElsewhere()!),
 };
 
 const Ctx = createContext<SiteAuth | null>(null);
@@ -98,6 +110,8 @@ export function SiteAuthProvider({
   // The provider may stand once in a page: this one is it, and an AccountRider
   // elsewhere in the page stands aside. One under it asks `useInSiteAuth`.
   useHoldsAccount();
+  if (publishableKey && globalThis.window && signInElsewhere())
+    return <Session value={elsewhere}>{children}</Session>;
   if (publishableKey) {
     return (
       <ClerkProvider
@@ -200,5 +214,9 @@ function ClerkBridge({
     }),
     [isLoaded, isSignedIn, userId, user, getToken, clerk, signOut, home],
   );
+  useEffect(() => {
+    // Sent here from the site's other address to sign in.
+    if (isLoaded && takeSignInRequest() && !isSignedIn) value.signIn();
+  }, [isLoaded, isSignedIn, value]);
   return <Session value={value}>{children}</Session>;
 }

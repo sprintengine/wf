@@ -467,6 +467,14 @@ export const settings: GlyphDef = [
   { cx: 15.5, cy: 12, r: 2.3, fill: "paper" },
   { cx: 10, cy: 17, r: 2.3, fill: "paper" },
 ];
+/** Install app: a phone, and what goes onto it. */
+export const installApp: GlyphDef = [
+  {
+    d: "M14 3H8.5A2 2 0 0 0 6.5 5v14a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-4.5",
+  },
+  { d: "M17.5 3v7.5M14.5 7.8l3 3 3-3" },
+  { d: "M10.8 18h2.4" },
+];
 /** Your account: a head and shoulders. */
 export const account: GlyphDef = [
   { cx: 12, cy: 8, r: 3.8 },

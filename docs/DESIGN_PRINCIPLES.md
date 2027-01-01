@@ -2801,3 +2801,16 @@ really like that green colour".
   and the 5 stands close to the e. The F and 5 over a picture has none.
 - **The wave is for the brand and the empty places.** The owner turned it down
   beside the wind on a spot's page and at the end of the landing page.
+
+**2027-01-01 — A phone is offered the site as an app, once.** The owner: "if
+somebody is visiting on mobile, we could probably have something that points them
+in a direction to install the website as an app".
+
+- **A line in a card, never a dialog that stands in the way:** under the map's
+  buttons, at the top of the list, and under the bar on a spot's page. Not on a
+  rider's first page, and not again once it is closed or followed.
+- **The menu keeps it.** Install app is a row there until the site is installed.
+- **Android's browser asks; an iPhone is shown how.** No site can open an
+  iPhone's Add to Home Screen, so the sheet says where that iPhone's browser has
+  it (shared/web/install.ts).
+- **The installed site opens on the forecast,** never on the landing page.

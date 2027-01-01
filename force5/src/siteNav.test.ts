@@ -9,7 +9,8 @@ import {
   mapAsk,
   SITE_SECTIONS,
   asksChart,
-  asksSettings,
+  isSettingsPath,
+  settingsHref,
   cameFromFinder,
   siteSections,
   isOldFinderPath,
@@ -229,7 +230,7 @@ describe("the menu's navigation", () => {
       "/stars",
       "/?tour",
       "/ai",
-      "/?settings",
+      "/settings",
     ]);
   });
 
@@ -256,10 +257,7 @@ describe("the menu's navigation", () => {
 
   it("reads what an address asks the map to open, once, on the home page", () => {
     const at = (href: string) => new URL(href, "https://wingfoil.ie");
-    expect(mapAsk(at("/?settings"))).toBe("settings");
-    expect(mapAsk(at("/?customise"))).toBe("settings");
-    // The display options were taken into Settings: their word opens it.
-    expect(mapAsk(at("/?options"))).toBe("settings");
+    expect(mapAsk(at("/?settings"))).toBe(null);
     expect(mapAsk(at("/?about"))).toBe("about");
     expect(mapAsk(at("/?tour"))).toBe("tour");
     expect(mapAsk(at("/?map"))).toBe(null);
@@ -277,21 +275,24 @@ describe("the menu's navigation", () => {
     expect(asksChart(at("/spots?map"))).toBe(false);
   });
 
-  it("asks the map for Settings with the word, and only on the chart's address", () => {
-    const at = (href: string) => new URL(href, "https://wingfoil.ie");
-    expect(SETTINGS_HREF).toBe("/?settings");
-    expect(asksSettings(at(SETTINGS_HREF))).toBe(true);
-    expect(asksSettings(at("/?spot=keel&settings"))).toBe(true);
-    expect(asksSettings(at("/"))).toBe(false);
-    expect(asksSettings(at("/?spot=settings"))).toBe(false);
-    expect(asksSettings(at("/spots?settings"))).toBe(false);
+  it("has Settings at an address of its own, and each part of it", () => {
+    expect(SETTINGS_HREF).toBe("/settings");
+    expect(settingsHref("wind")).toBe("/settings#wind");
+    expect(isSettingsPath("/settings")).toBe(true);
+    expect(isSettingsPath("/settings/")).toBe(true);
+    expect(isSettingsPath("/settingsx")).toBe(false);
+    expect(isMissingPath("/settings")).toBe(false);
   });
 
-  it("still reads Settings' old word, Customise's, in links already out there", () => {
-    const at = (href: string) => new URL(href, "https://wingfoil.ie");
-    expect(asksSettings(at("/?customise"))).toBe(true);
-    expect(asksSettings(at("/?spot=keel&customise"))).toBe(true);
-    expect(asksSettings(at("/spots?customise"))).toBe(false);
+  it("has notifications while there is anything to hear of", () => {
+    const only = (on: object) => ({ ...none, ...on });
+    expect(isSwitchedOffPath("/notifications", none)).toBe(true);
+    expect(isSwitchedOffPath("/notifications", only({ comments: true }))).toBe(
+      false,
+    );
+    expect(isSwitchedOffPath("/notifications", only({ events: true }))).toBe(
+      false,
+    );
   });
 });
 
@@ -445,7 +446,7 @@ describe("isSwitchedOffPath", () => {
 });
 
 describe("APP_ROUTES", () => {
-  it("is every section with a bundle of its own, then the riders, the spot page, the stars, the information pages, the spot finder, the track, an event, a shared session, the account and how points work", () => {
+  it("is every section with a bundle of its own, then the riders, the spot page, the stars, the information pages, the spot finder, the track, an event, a shared session, the account, how points work, notifications and Settings", () => {
     expect(APP_ROUTES).toEqual([
       "/market",
       "/community",
@@ -468,6 +469,8 @@ describe("APP_ROUTES", () => {
       "/activity",
       "/account",
       "/points",
+      "/notifications",
+      "/settings",
     ]);
   });
 });

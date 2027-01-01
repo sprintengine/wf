@@ -657,7 +657,7 @@
   font-size: 1.05rem;
   font-weight: 600;
 }
-/* The scale as Settings draws it (src/settings.css): the stars in the track,
+/* The scale as Settings draws it (src/settingsPage.css): the stars in the track,
    between two plain discs. */
 .ld-track {
   position: relative;
@@ -765,7 +765,7 @@
   opacity: 1;
   transform: none;
 }
-/* The two drawings, as Settings draws them (src/settings.css). */
+/* The two drawings, as Settings draws them (src/settingsPage.css). */
 .ld-pic svg {
   display: block;
   width: 100%;

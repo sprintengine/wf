@@ -36,6 +36,8 @@ export interface ApiSettings {
   /** How a reader is told which part of the site failed: `The marketplace`. */
   subject: string;
   getToken(): Promise<string | null>;
+  /** The request outlives the page, which a press is on its way off. */
+  keepalive?: boolean;
 }
 
 /** What a reader is told when the API answers with nothing of its own to say. */
@@ -59,6 +61,7 @@ export async function request<T>(
     res = await fetch(`${API_ROOT}${api.prefix}${path}`, {
       method,
       headers,
+      keepalive: api.keepalive,
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {

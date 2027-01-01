@@ -1,5 +1,6 @@
 import type { Route } from "@playwright/test";
 import {
+  closeSettings,
   chartHour,
   chartModelStored,
   chartTime,
@@ -15,7 +16,7 @@ import {
   setChartTime,
   setLayer,
   setRider,
-  settingsDialog,
+  settingsPage,
   steadyFrames,
   test,
   type Page,
@@ -336,17 +337,10 @@ for (const device of [
       await expect(drawer).toHaveCount(0);
       await page.waitForTimeout(800);
       await expect(mark).toHaveCount(0);
-      // The map over or beside Settings.
+      // Settings, which is over the whole of it.
       await openFromMenu(page, "Settings");
-      await page.waitForTimeout(500);
-      const box = (await settingsDialog(page).boundingBox())!;
-      if (box.x >= 8 || box.y >= 8) {
-        await press(
-          box.x >= 8 ? box.x / 2 : width / 2,
-          box.x >= 8 ? height / 2 : box.y / 2,
-        );
-      } else await page.keyboard.press("Escape");
-      await expect(settingsDialog(page)).toHaveCount(0);
+      await press(width / 2, height - 20);
+      await closeSettings(page);
       await page.waitForTimeout(800);
       await expect(mark).toHaveCount(0);
       // Nothing open: the point under the press, and then no point.
@@ -374,7 +368,7 @@ test("Escape shuts what is open over the chart first, then lets go of the point"
   await expect(mark).toHaveCount(1);
   await openFromMenu(page, "Settings");
   await page.keyboard.press("Escape");
-  await expect(settingsDialog(page)).toHaveCount(0);
+  await expect(settingsPage(page)).toHaveCount(0);
   await expect(mark).toHaveCount(1);
   await openLayers(page);
   await page.keyboard.press("Escape");

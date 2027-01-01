@@ -269,7 +269,7 @@ describe("the navigation", () => {
     for (const href of [
       "/",
       "/?map",
-      "/?settings",
+      "/settings",
       "/?about",
       "/stars",
       "/?tour",

@@ -1,25 +1,26 @@
 /**
- * "Settings": the site menu's one place for everything a rider sets, one
- * setting at a time. At its left is every setting with what it stands at now
- * ("Wind strength, 11 to 35 kn"); beside that list, the chosen one alone, its
- * name large, one line of help and its control. On a phone the list is the
- * first screen and a setting the next, with an arrow back (docs/
- * DESIGN_PRINCIPLES.md, 2026-12-27).
+ * Settings, at /settings: everything a rider sets, one setting at a time. At
+ * its left is every setting with what it stands at now ("Wind strength, 11 to
+ * 35 kn"); beside that list, the chosen one alone, its name large, one line of
+ * help and its control. On a phone the list is the first screen and a setting
+ * the next, with an arrow back (docs/DESIGN_PRINCIPLES.md, 2027-01-01).
  *
  * Under a setting that moves the stars stands the rider's week at a spot of
  * theirs, a day a disc, rated again as a handle moves: what a setting does
  * is seen, not explained.
  *
- * Everyone starts from ours; "Reset to ours" shows once anything the stars
- * or the course are made of differs from it. How the site looks applies at
- * once and is kept on the device, not saved with the rest.
+ * What is set is kept at once, through src/settingsDraft.ts, in the
+ * preferences the stars and every page read. Everyone starts from ours;
+ * "Reset to ours" shows once anything the stars or the course are made of
+ * differs from it. Notifications and who can find a rider are on their account.
  *
- * Its own chunk, fetched when it is opened. It edits a draft, and Save keeps
- * it through src/settingsDraft.ts, into the preferences the stars and every
- * page read: the close button, Escape and the backdrop keep nothing.
+ * A bundle of its own, drawn over the map (src/PagesOverMap.tsx), which it has
+ * the wind models and the week from (src/settingsData.ts).
  */
-import "./settings.css";
+import "./settingsPage.css";
 import {
+  Suspense,
+  lazy,
   useEffect,
   useId,
   useLayoutEffect,
@@ -27,6 +28,7 @@ import {
   useRef,
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
+  type MouseEvent,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
@@ -40,7 +42,7 @@ import {
   choiceNote,
 } from "../force5/src/lead";
 import { MODEL_CATALOG, type ModelAvailability } from "../force5/src/manifests";
-import type { NightHours, Prefs } from "../force5/src/prefs";
+import { loadPrefs, savePrefs, type NightHours } from "../force5/src/prefs";
 import { DOWNWIND_MAX, UPWIND_MAX } from "../force5/src/rideWedge";
 import {
   ESTIMATE_WEIGHT_KG,
@@ -63,14 +65,31 @@ import {
   themeChoice,
   type ThemeChoice,
 } from "../shared/web/theme";
+import { FEATURES } from "../shared/web/features";
+import {
+  CHART_HREF,
+  SETTINGS_HREF,
+  hasNotifications,
+  settingsHref,
+} from "../force5/src/siteNav";
+import {
+  PREFS_EVENT,
+  announcePrefs,
+  type PrefsChange,
+} from "../shared/web/riderSync";
+import { useExactTitle } from "../shared/web/usePageTitle";
+import { SETTINGS_TITLE } from "../site/shared/pageTitle";
+import { SpotFrame } from "../spot/web/Frame";
+import { NotificationSettings } from "../spot/web/notifications/NotificationSettings";
+import { PrivacySettings } from "../spot/web/riders/PrivacySettings";
+import { useReader } from "../spot/web/riders/useSessions";
+import { useSettingsData } from "./settingsData";
 import { BeaufortGlyph } from "../ui/BeaufortGlyph";
 import { Button } from "../ui/Button";
 import { Checkbox } from "../ui/Checkbox";
-import { Dialog } from "../ui/Dialog";
 import { Force5 } from "../ui/Force5";
 import { ChoiceName, ModelGlyph } from "../shared/web/ModelName";
 import { NumberField } from "../ui/NumberField";
-import { Pressable } from "../ui/Pressable";
 import { Segmented } from "../ui/Segmented";
 import { SettingChoice, SettingRow, SettingRows } from "../ui/SettingRows";
 import {
@@ -107,14 +126,10 @@ import {
   type Draft,
 } from "./settingsDraft";
 
+const AccountRider = lazy(() => import("../shared/web/AccountRider"));
+
 /** The settings, in the order the list gives them, each with its line of help. */
 const PARTS = {
-  about: { title: "About you", help: "How the site looks, and your weight." },
-  units: { title: "Units", help: "What the wind and the waves are read in." },
-  forecast: {
-    title: "Forecast",
-    help: "Which forecast your stars come from, and the hours you see.",
-  },
   wind: {
     title: "Wind strength",
     help: "Drag a circle to where the wind gets too light or too strong for you.",
@@ -127,9 +142,35 @@ const PARTS = {
     title: "Riding upwind",
     help: "Drag the circles to where you can ride. The map shows it. It does not change your stars.",
   },
+  forecast: {
+    title: "Forecast",
+    help: "Which forecast your stars come from, and the hours you see.",
+  },
+  units: { title: "Units", help: "What the wind and the waves are read in." },
+  about: { title: "About you", help: "How the site looks, and your weight." },
+  notifications: { title: "Notifications", help: "What we tell you about." },
+  privacy: { title: "Privacy", help: "What other riders can see." },
 } as const;
 type PartKey = keyof typeof PARTS;
-const PART_KEYS = Object.keys(PARTS) as PartKey[];
+/** What the rider rides and reads, then what is on their account. */
+const PART_GROUPS: readonly { name: string; parts: readonly PartKey[] }[] = [
+  {
+    name: "Your forecast",
+    parts: ["wind", "shore", "upwind", "forecast", "units", "about"],
+  },
+  {
+    name: "Your account",
+    parts: [
+      ...(hasNotifications(FEATURES) ? (["notifications"] as const) : []),
+      ...(FEATURES.sessions ? (["privacy"] as const) : []),
+    ],
+  },
+];
+/** The setting an address names (`/settings#wind`), or null for the list. */
+const partOf = (hash: string): PartKey | null =>
+  PART_GROUPS.flatMap((group) => group.parts).find(
+    (key) => `#${key}` === hash,
+  ) ?? null;
 /** The one a wide screen opens on: what the stars are made of first. */
 const OPENS_ON: PartKey = "wind";
 
@@ -174,82 +215,109 @@ export interface SettingsWeek {
   rate: (rider: Rider) => readonly number[];
 }
 
-export interface SettingsProps {
-  /** False while it fades out, once shut (ui/Backdrop.tsx `useFadeOut`). */
-  open: boolean;
-  prefs: Prefs;
-  /** Shut, keeping nothing: the close button, Escape, the backdrop. */
-  onClose: () => void;
-  /** Save: the preferences to keep. */
-  onSave: (prefs: Prefs) => void;
-  /** The wind models, and whether each one's forecast could be read. */
-  models: readonly ModelAvailability[];
-  /** The rider's week at a spot of theirs; null until one is rated. */
-  week: SettingsWeek | null;
+/** How long after the last change the map and the account hear of it. */
+const TELL_MS = 400;
+
+/** The settings as the device has them, each change kept as it is made. */
+function useKeptDraft() {
+  const [draft, show] = useState<Draft>(() => draftOf(loadPrefs()));
+  const telling = useRef<{ timer: number; change: PrefsChange } | null>(null);
+  const tell = useRef(() => {
+    const due = telling.current;
+    telling.current = null;
+    if (!due) return;
+    window.clearTimeout(due.timer);
+    announcePrefs(due.change);
+  });
+  useEffect(() => tell.current, []);
+  useEffect(() => {
+    const heard = (event: Event) => {
+      if ((event as CustomEvent<PrefsChange>).detail === "account")
+        show(draftOf(loadPrefs()));
+    };
+    window.addEventListener(PREFS_EVENT, heard);
+    return () => window.removeEventListener(PREFS_EVENT, heard);
+  }, []);
+  const keep = (next: Draft) => {
+    show(next);
+    const was = loadPrefs();
+    const prefs = applyDraft(was, next);
+    savePrefs(prefs);
+    window.clearTimeout(telling.current?.timer);
+    telling.current = {
+      timer: window.setTimeout(tell.current, TELL_MS),
+      // The account has a copy of the stars alone.
+      change:
+        prefs.starsUpdatedAt !== was.starsUpdatedAt ||
+        telling.current?.change === "device"
+          ? "device"
+          : "settings",
+    };
+  };
+  return [draft, keep] as const;
 }
 
-export default function Settings({
-  open,
-  prefs,
-  onClose,
-  onSave,
-  models,
-  week,
-}: SettingsProps) {
-  const [draft, setDraft] = useState<Draft>(() => draftOf(prefs));
+export default function SettingsPage() {
+  useExactTitle(SETTINGS_TITLE);
+  const { models, week } = useSettingsData();
+  const [draft, setDraft] = useKeptDraft();
+  const reader = useReader();
   const unit = unitScale(draft.units);
   const id = useId();
   const phone = usePhone();
   const [theme, setTheme] = useThemeChoice();
-  // Null until one is picked: a phone then shows the list, and a wide screen,
-  // which has room for both, the wind.
-  const [picked, setPicked] = useState<PartKey | null>(null);
-  const part = picked ?? (phone ? null : OPENS_ON);
+  // The address says which: a phone with none shows the list, and a wide
+  // screen, which has room for both, the wind.
+  const [, moved] = useState(0);
+  const named = partOf(window.location.hash);
+  const part = named ?? (phone ? null : OPENS_ON);
   const pane = useRef<HTMLElement>(null);
   const list = useRef<HTMLElement>(null);
   // On a phone one screen takes the other's place, so the focus goes with it.
-  const moved = useRef<PartKey | "list" | null>(null);
+  const was = useRef(part);
   useEffect(() => {
-    const to = moved.current;
-    moved.current = null;
-    pane.current?.scrollTo?.({ top: 0 });
-    if (!to || !phone) return;
-    if (part) pane.current?.querySelector<HTMLElement>("h3")?.focus();
+    const from = was.current;
+    was.current = part;
+    if (from === part || !phone) return;
+    if (part) pane.current?.querySelector<HTMLElement>("h2")?.focus();
     else
       list.current
-        ?.querySelector<HTMLElement>(`[data-go="${to}"]`)
+        ?.querySelector<HTMLElement>(`[data-go="${from}"]`)
         ?.focus({ preventScroll: true });
   }, [part, phone]);
-  const go = (to: PartKey) => {
-    moved.current = to;
-    setPicked(to);
-  };
-  const back = () => {
-    moved.current = part;
-    setPicked(null);
+  // A wide screen changes the setting beside the list, in the same page; on a
+  // phone it is the next page, and the browser's own way back is the list.
+  const inPlace = (href: string) => (event: MouseEvent) => {
+    event.preventDefault();
+    window.history.replaceState(window.history.state, "", href);
+    moved((n) => n + 1);
   };
 
+  const rider = draftRider(draft, loadPrefs().rider);
   const values = partValues(draft, unit, theme);
   const rail = (
     <nav className="st-rail" aria-label="All settings" ref={list}>
-      <ul>
-        {PART_KEYS.map((key) => (
-          <li key={key}>
-            <Pressable
-              className="st-go"
-              data-go={key}
-              aria-current={part === key ? "true" : undefined}
-              onClick={() => go(key)}
-            >
-              <span>
-                <b>{PARTS[key].title}</b>
-                <small>{values[key]}</small>
-              </span>
-              <ChevronRight size={18} strokeWidth={1.75} aria-hidden="true" />
-            </Pressable>
-          </li>
-        ))}
-      </ul>
+      {PART_GROUPS.filter((group) => group.parts.length).map((group) => (
+        <ul key={group.name} aria-label={group.name}>
+          {group.parts.map((key) => (
+            <li key={key}>
+              <a
+                className="st-go"
+                href={settingsHref(key)}
+                data-go={key}
+                aria-current={part === key ? "true" : undefined}
+                onClick={phone ? undefined : inPlace(settingsHref(key))}
+              >
+                <span>
+                  <b>{PARTS[key].title}</b>
+                  <small>{values[key]}</small>
+                </span>
+                <ChevronRight size={18} strokeWidth={1.75} aria-hidden="true" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      ))}
       {differsFromOurs(draft) && (
         <Button
           variant="quiet"
@@ -264,67 +332,73 @@ export default function Settings({
   );
 
   return (
-    <Dialog
-      open={open}
-      size="wide"
-      phone="screen"
-      title="Settings"
-      className="st"
-      onClose={onClose}
-      lead={
-        phone && part ? (
-          <Button variant="quiet" icon aria-label="All settings" onClick={back}>
-            <ArrowLeft size={18} strokeWidth={1.75} aria-hidden="true" />
-          </Button>
-        ) : undefined
-      }
-      aside={
-        <Button
-          variant="primary"
-          onClick={() => onSave(applyDraft(prefs, draft))}
-        >
-          Save
-        </Button>
-      }
-    >
-      {(!phone || !part) && rail}
-      {part && (
-        <section
-          className="st-pane"
-          data-part={part}
-          aria-labelledby={`${id}h`}
-          ref={pane}
-        >
-          <h3 className="st-h" id={`${id}h`} tabIndex={-1}>
-            {PARTS[part].title}
-          </h3>
-          <p className="st-help">{PARTS[part].help}</p>
-          {part === "about" ? (
-            <AboutPart
-              draft={draft}
-              setDraft={setDraft}
-              unit={unit}
-              rider={draftRider(draft, prefs.rider)}
-              theme={theme}
-              onTheme={setTheme}
-            />
-          ) : part === "units" ? (
-            <UnitsPart draft={draft} setDraft={setDraft} unit={unit} />
-          ) : part === "forecast" ? (
-            <ForecastPart draft={draft} setDraft={setDraft} models={models} />
-          ) : part === "wind" ? (
-            <WindPart draft={draft} setDraft={setDraft} unit={unit} />
-          ) : part === "shore" ? (
-            <ShorePart draft={draft} setDraft={setDraft} />
-          ) : (
-            <UpwindPart draft={draft} setDraft={setDraft} />
-          )}
-          {week && (part === "wind" || part === "shore") && (
-            <WeekCard week={week} rider={draftRider(draft, prefs.rider)} />
-          )}
-        </section>
+    <SpotFrame back={CHART_HREF}>
+      <main className="st" data-settings>
+        {(!phone || !part) && (
+          <>
+            <h1 className="st-title">Settings</h1>
+            {rail}
+          </>
+        )}
+        {part && (
+          <section
+            className="st-pane"
+            data-part={part}
+            aria-labelledby={`${id}h`}
+            ref={pane}
+          >
+            {phone && (
+              <Button
+                variant="quiet"
+                size="sm"
+                className="st-back"
+                href={SETTINGS_HREF}
+                onClick={inPlace(SETTINGS_HREF)}
+              >
+                <ArrowLeft size={18} strokeWidth={1.75} aria-hidden="true" />
+                All settings
+              </Button>
+            )}
+            <h2 className="st-h" id={`${id}h`} tabIndex={-1}>
+              {PARTS[part].title}
+            </h2>
+            <p className="st-help">{PARTS[part].help}</p>
+            {part === "about" ? (
+              <AboutPart
+                draft={draft}
+                setDraft={setDraft}
+                unit={unit}
+                rider={rider}
+                theme={theme}
+                onTheme={setTheme}
+              />
+            ) : part === "units" ? (
+              <UnitsPart draft={draft} setDraft={setDraft} unit={unit} />
+            ) : part === "forecast" ? (
+              <ForecastPart draft={draft} setDraft={setDraft} models={models} />
+            ) : part === "wind" ? (
+              <WindPart draft={draft} setDraft={setDraft} unit={unit} />
+            ) : part === "shore" ? (
+              <ShorePart draft={draft} setDraft={setDraft} />
+            ) : part === "upwind" ? (
+              <UpwindPart draft={draft} setDraft={setDraft} />
+            ) : part === "notifications" ? (
+              <NotificationSettings reader={reader} />
+            ) : (
+              <PrivacySettings reader={reader} />
+            )}
+            {week && (part === "wind" || part === "shore") && (
+              <WeekCard week={week} rider={rider} />
+            )}
+          </section>
+        )}
+      </main>
+      {reader.asked && (
+        <Suspense fallback={null}>
+          <AccountRider />
+        </Suspense>
       )}
-    </Dialog>
+    </SpotFrame>
   );
 }
 
@@ -352,6 +426,8 @@ function partValues(
     upwind:
       UP_ANSWERS.find((answer) => answer.into === draft.upwind)?.name ??
       `${draft.upwind}° upwind`,
+    notifications: "Replies, events and comments",
+    privacy: "Who can find you",
   };
 }
 
@@ -370,7 +446,7 @@ function WeekCard({ week, rider }: { week: SettingsWeek; rider: Rider }) {
       data-week
     >
       <div className="st-card-head">
-        <h4>Your week at {week.spot}</h4>
+        <h3>Your week at {week.spot}</h3>
         <span>Changes as you drag</span>
       </div>
       <ol>
@@ -397,7 +473,7 @@ function WeekCard({ week, rider }: { week: SettingsWeek; rider: Rider }) {
   );
 }
 
-/** The width under which the dialog is the whole screen (src/settings.css). */
+/** The width under which the list is a page of its own (src/settingsPage.css). */
 const PHONE_QUERY = "(max-width: 719px)";
 
 function usePhone(): boolean {
@@ -417,7 +493,7 @@ type PartProps = { draft: Draft; setDraft: (draft: Draft) => void };
 
 /**
  * A picture with handles in it scrolls the page under a finger, as the
- * page's words do (`touch-action: pan-y` on it, src/settings.css): only a
+ * page's words do (`touch-action: pan-y` on it, src/settingsPage.css): only a
  * touch that lands on a handle is held for the handle, which a touch-action
  * of its own cannot say inside an SVG in every browser. Its pointer events
  * still come, so the drag is the handle's own as with a mouse.
@@ -548,7 +624,7 @@ function AboutPart({
       </SettingRows>
       <section className="st-card st-readings" aria-label="Your wing">
         <div className="st-card-head">
-          <h4>Your wing</h4>
+          <h3>Your wing</h3>
           <span>The size we suggest</span>
         </div>
         <ol>
@@ -617,7 +693,7 @@ function UnitsPart({ draft, setDraft, unit }: PartProps & { unit: UnitScale }) {
       </SettingRows>
       <section className="st-card st-readings" aria-label="How winds read">
         <div className="st-card-head">
-          <h4>How winds read</h4>
+          <h3>How winds read</h3>
         </div>
         {unit.force ? (
           <ul className="st-bf-key" aria-label="The forces in knots">
@@ -745,7 +821,7 @@ function ForecastPart({
         </SettingRow>
       </SettingRows>
       <div className="st-compare">
-        <h4>Models to compare</h4>
+        <h3>Models to compare</h3>
         <BlendPart draft={draft} setDraft={setDraft} models={windModels} />
       </div>
     </>

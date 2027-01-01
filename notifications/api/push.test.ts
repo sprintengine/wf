@@ -1,6 +1,5 @@
 /** What a push service and a browser make of a message: read back as each would. */
 import { describe, expect, it } from "vitest";
-import { browser, text } from "../../e2e/live/browser";
 import {
   fromBase64Url,
   isPushEndpoint,
@@ -10,6 +9,75 @@ import {
   toBase64Url,
   webPush,
 } from "./push";
+
+const text = (words: string) => new TextEncoder().encode(words);
+const P256 = { name: "ECDH", namedCurve: "P-256" };
+
+async function browser() {
+  const pair = await crypto.subtle.generateKey(P256, true, ["deriveBits"]);
+  const own = new Uint8Array(
+    await crypto.subtle.exportKey("raw", pair.publicKey),
+  );
+  const auth = crypto.getRandomValues(new Uint8Array(16));
+  const hkdf = async (
+    secret: BufferSource,
+    salt: BufferSource,
+    info: BufferSource,
+    bytes: number,
+  ) =>
+    crypto.subtle.deriveBits(
+      { name: "HKDF", hash: "SHA-256", salt, info },
+      await crypto.subtle.importKey("raw", secret, "HKDF", false, [
+        "deriveBits",
+      ]),
+      bytes * 8,
+    );
+  return {
+    keys: { p256dh: toBase64Url(own), auth: toBase64Url(auth) },
+    /** RFC 8291, from the receiving end. */
+    async open(body: Uint8Array<ArrayBuffer>) {
+      const salt = body.slice(0, 16);
+      const theirs = body.slice(21, 21 + body[20]);
+      const shared = await crypto.subtle.deriveBits(
+        {
+          name: "ECDH",
+          public: await crypto.subtle.importKey("raw", theirs, P256, false, []),
+        },
+        pair.privateKey,
+        256,
+      );
+      const info = new Uint8Array([
+        ...text("WebPush: info\0"),
+        ...own,
+        ...theirs,
+      ]);
+      const secret = await hkdf(shared, auth, info, 32);
+      const key = await hkdf(
+        secret,
+        salt,
+        text("Content-Encoding: aes128gcm\0"),
+        16,
+      );
+      const iv = await hkdf(
+        secret,
+        salt,
+        text("Content-Encoding: nonce\0"),
+        12,
+      );
+      const plain = new Uint8Array(
+        await crypto.subtle.decrypt(
+          { name: "AES-GCM", iv },
+          await crypto.subtle.importKey("raw", key, "AES-GCM", false, [
+            "decrypt",
+          ]),
+          body.slice(21 + body[20]),
+        ),
+      );
+      expect(plain.at(-1)).toBe(2);
+      return new TextDecoder().decode(plain.slice(0, -1));
+    },
+  };
+}
 
 const MESSAGE = { id: "n1", title: "Oisín replied", body: "Yes", href: "/" };
 

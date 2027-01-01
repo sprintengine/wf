@@ -1,8 +1,8 @@
-import { browser } from "./browser";
 import { expect, irishDay, mentionsOf, test } from "./fixtures";
 import { ride } from "./rides";
 import { STAFF } from "../community/people";
 import { tokenFor } from "./outside";
+import { Phone } from "./phone";
 import { API, ANNOUNCER, SITE } from "./world";
 import {
   CHARACTERS,
@@ -241,10 +241,8 @@ test("somebody deletes their account, and nothing of them is left", async ({
   const { code } = await leaver.get("/friends");
   // What they follow, what they were told of, and the phone it went to.
   await leaver.ask(200, "PUT", "/favourites", { spots: ["keel"] });
-  await leaver.ask(204, "PUT", "/notifications/targets", {
-    endpoint: "https://fcm.googleapis.com/fcm/send/purple",
-    keys: (await browser()).keys,
-  });
+  const { endpoint, keys } = new Phone("purple");
+  await leaver.ask(204, "PUT", "/notifications/targets", { endpoint, keys });
   await friend.comment("spots/keel", "<@riders:gobnait> mind the rocks");
   expect((await leaver.get("/notifications")).unread).toBe(1);
   expect(await friend.get(`/events/${theirs.id}`)).toMatchObject({

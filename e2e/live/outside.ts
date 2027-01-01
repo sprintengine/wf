@@ -168,11 +168,6 @@ export class Outside {
   readonly emails: Email[] = [];
   /** Set to have no email taken, as happens. */
   emailIsDown = false;
-  /** Every web push, sealed as its browser gets it, and where it was sent. */
-  readonly webPushed: { endpoint: string; body: Uint8Array<ArrayBuffer> }[] =
-    [];
-  /** The browsers that are gone, by the address they gave. */
-  readonly goneBrowsers = new Set<string>();
   /** The accounts Clerk was told to delete, by id. */
   readonly deleted: string[] = [];
   /** Addresses asked for that nobody here answers. */
@@ -196,8 +191,6 @@ export class Outside {
         if (this.emailIsDown) return json({}, 500);
         this.emails.push(JSON.parse(body) as Email);
         return json({ messageId: `email-${this.emails.length}` });
-      case "fcm.googleapis.com":
-        return this.browsers(url.href, bytes, headers);
       case "exp.host":
         return this.expo(url.pathname, body);
       case "tiles.openfreemap.org":

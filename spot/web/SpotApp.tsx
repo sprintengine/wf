@@ -39,6 +39,7 @@ import {
 } from "../../site/shared/pageTitle";
 import { BestToday } from "../../shared/web/BestToday";
 import { ShareButton } from "../../shared/web/ShareDialog";
+import { brandFor } from "../../site/shared/brand";
 import { countyName } from "../../site/shared/county";
 import { openPage } from "../../shared/web/openPage";
 import { usePress } from "../../shared/web/usePress";
@@ -184,7 +185,7 @@ function SpotRoute({
       : state.kind === "unknown"
         ? MISSING_SPOT_TITLE
         : state.kind === "index"
-          ? spotIndexTitle(state.spots.length)
+          ? spotIndexTitle(state.spots.length, brandFor(state.spots))
           : null;
   useExactTitle(title);
   // The list of satellite pictures is read beside the forecast, not after it.

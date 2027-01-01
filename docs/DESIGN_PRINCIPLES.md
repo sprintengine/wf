@@ -2838,8 +2838,8 @@ in a direction to install the website as an app".
 - **The menu keeps it.** Install app is a row there until the site is installed.
 - **Android's browser asks; an iPhone is shown how.** No site can open an
   iPhone's Add to Home Screen, so its button says See how, and the sheet is what
-  to tap in that browser, a few words each beside the sign to look for. No line
-  under a step, and none at the foot.
+  to tap in that browser: numbered steps of a few words, the button's sign in the
+  line and its name in bold. No line under a step, and none at the foot.
 - **The installed site opens on the forecast,** never on the landing page.
 
 **2027-01-01 — A leaderboard is always ten places.** The owner asked to be rid

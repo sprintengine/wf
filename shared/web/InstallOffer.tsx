@@ -8,19 +8,13 @@
  */
 import {
   Ellipsis,
-  EllipsisVertical,
-  ExternalLink,
   Menu,
   Share,
   SquarePlus,
   X,
+  type LucideIcon,
 } from "lucide-react";
-import {
-  useState,
-  useSyncExternalStore,
-  type ReactElement,
-  type ReactNode,
-} from "react";
+import { useState, useSyncExternalStore, type ReactElement } from "react";
 import { BRAND } from "../../site/shared/brand.js";
 import { Button } from "../../ui/Button";
 import { Card } from "../../ui/Card";
@@ -41,60 +35,83 @@ const styles = tv({
     icon: "size-10 shrink-0 rounded-control",
     words: "m-0 min-w-0 flex-1 text-prose leading-tight font-semibold",
     steps: "m-0 grid list-none gap-4 p-0",
-    step: "flex items-center gap-3.5 text-prose leading-snug font-semibold text-ink",
-    sign: "grid size-9 shrink-0 place-items-center rounded-control bg-well",
+    step: "flex items-start gap-3.5 text-prose text-ink",
+    number:
+      "grid size-9 shrink-0 place-items-center rounded-full bg-well font-semibold tabular-nums",
+    does: "min-w-0 flex-1 leading-9",
+    press: "whitespace-nowrap",
+    sign: "mr-1.5 inline-grid size-8 place-items-center rounded-control bg-well align-middle",
+    name: "font-bold",
   },
 });
 
-interface Step {
-  does: string;
-  sign: ReactNode;
+/** A button to look for: its sign as the browser draws it, its name in bold. */
+function Press({ sign: Sign, name }: { sign?: LucideIcon; name?: string }) {
+  const s = styles();
+  return (
+    <span className={s.press()}>
+      {Sign && (
+        <span className={s.sign()}>
+          <Sign {...ICON} />
+        </span>
+      )}
+      {name && <strong className={s.name()}>{name}</strong>}
+    </span>
+  );
 }
 
 const ICON = { size: 18, strokeWidth: 1.75, "aria-hidden": true } as const;
 
-const SHARE: Step = { does: "Tap Share", sign: <Share {...ICON} /> };
-const ADD: Step = {
-  does: "Tap Add to Home Screen",
-  sign: <SquarePlus {...ICON} />,
-};
+const SHARE = (
+  <>
+    Tap <Press sign={Share} name="Share" />
+  </>
+);
+const ADD = (
+  <>
+    Tap <Press sign={SquarePlus} name="Add to Home Screen" />
+  </>
+);
+const BROWSER_MENU = <>Open your browser’s menu</>;
 
-/** What to tap, in order: a few words each, beside the sign to look for. */
-const STEPS: Record<InstallWay, readonly Step[]> = {
+/** What to tap, in order: a few words each, the button among them. */
+const STEPS: Record<InstallWay, readonly ReactElement[]> = {
   "safari-menu": [
-    { does: "Tap the three lines by the address", sign: <Menu {...ICON} /> },
+    <>
+      Tap <Press sign={Menu} /> <span className="sr-only">the menu</span> near
+      the address bar
+    </>,
     SHARE,
     ADD,
   ],
   "safari-dots": [
-    { does: "Tap the three dots by the address", sign: <Ellipsis {...ICON} /> },
+    <>
+      Tap <Press sign={Ellipsis} /> <span className="sr-only">the menu</span>{" "}
+      near the address bar
+    </>,
     SHARE,
     ADD,
   ],
   "safari-share": [SHARE, ADD],
   "ios-chrome": [SHARE, ADD],
-  "ios-other": [
-    { does: "Open your browser’s menu", sign: <Menu {...ICON} /> },
-    SHARE,
-    ADD,
-  ],
+  "ios-other": [BROWSER_MENU, SHARE, ADD],
   android: [
-    {
-      does: "Open your browser’s menu",
-      sign: <EllipsisVertical {...ICON} />,
-    },
-    {
-      does: "Tap Install or Add to Home screen",
-      sign: <SquarePlus {...ICON} />,
-    },
+    BROWSER_MENU,
+    <>
+      Tap <Press name="Install" /> or <Press name="Add to Home screen" />
+    </>,
   ],
   "in-app": [
-    {
-      does: `Open ${BRAND.host} in your browser`,
-      sign: <ExternalLink {...ICON} />,
-    },
-    { does: "Open our menu", sign: <Menu {...ICON} /> },
-    { does: "Tap Install app", sign: <SquarePlus {...ICON} /> },
+    <>
+      Open <Press name={BRAND.host} /> in your browser
+    </>,
+    <>
+      Tap <Press sign={Menu} /> <span className="sr-only">our menu</span> at the
+      top
+    </>,
+    <>
+      Tap <Press name="Install app" />
+    </>,
   ],
 };
 
@@ -112,10 +129,10 @@ export function InstallDialog({
   return (
     <Dialog open={open} title="Install app" onClose={onClose}>
       <ol className={s.steps()}>
-        {STEPS[way].map(({ does, sign }) => (
-          <li key={does} className={s.step()}>
-            <span className={s.sign()}>{sign}</span>
-            {does}
+        {STEPS[way].map((step, i) => (
+          <li key={i} className={s.step()}>
+            <span className={s.number()}>{i + 1}</span>
+            <span className={s.does()}>{step}</span>
           </li>
         ))}
       </ol>

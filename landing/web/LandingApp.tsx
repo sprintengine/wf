@@ -38,6 +38,7 @@ import { Rating } from "./Rating";
 import { Simulator } from "./Simulator";
 import { startScenes } from "./scenes";
 import { markVisited } from "./visitor";
+import { FEATURES } from "../../shared/web/features";
 import { BRAND } from "../../site/shared/brand";
 
 // The AI page's stage is its own bundle, with a canvas in it. It is asked
@@ -174,6 +175,8 @@ export default function LandingApp() {
               We mapped the intertidal zone around the whole coast of Ireland
               from satellite imagery. The deeper seabed comes from the INFOMAR
               and EMODnet surveys.
+              {FEATURES.britain &&
+                " In Britain, satellite pictures show the shore at high and low tide at more than 300 spots."}
             </p>
             <div
               className="ld-tide ld-rise"

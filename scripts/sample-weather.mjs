@@ -103,9 +103,9 @@ const SYNTHETIC = {
 const BOX = { west: -11.0, east: -5.0, north: 56.0, south: 51.0 };
 /**
  * ECMWF's own wider box (force5/ingest/fetch_ecmwf.py, BBOX), which its wave
- * frames cover: 30°W to 2°E, 44 to 62°N, far past the display box.
+ * frames cover too: 80°W to 20°E, 20 to 70°N, far past the display box.
  */
-const ECMWF_BOX = { west: -30.0, east: 2.0, north: 62.0, south: 44.0 };
+const ECMWF_BOX = { west: -80.0, east: 20.0, north: 70.0, south: 20.0 };
 
 const round = (value, decimals) => {
   const factor = 10 ** decimals;

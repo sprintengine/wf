@@ -637,8 +637,9 @@ from; the validators hold the frames to that step and to their precision
   the sea round Ireland and little more, so ECMWF Wave's job publishes frames
   too, in the same format: `swh` at every step of its ladder (three-hourly to
   +144 h, six-hourly to +360 h, 85 frames) over the ECMWF wind's own box,
-  30° W–2° E and 44–62° N, 129 × 73 cells at 0.25°, about 37 KB of JSON a
-  frame and 3 MB a run. The reader takes the model as a parameter
+  80° W–20° E and 20–70° N, 401 × 201 cells at 0.25°, about 335 KB of JSON a
+  frame, 22–26 KB gzipped, 2 MB a run (it was 30° W–2° E and 44–62° N, 4 KB a
+  frame, until 1 January 2027). The reader takes the model as a parameter
   (`WaveFrameModel`, `waveFrameReader(read, now, model)`), one per model, and
   ECMWF's is the default; each model carries the heights to the coast as far
   as its own importer reads a spot's figure (`WAVE_FRAME_SOURCES`: 40 km for
@@ -866,8 +867,8 @@ of that day, brotli, mean over its 85 frames:
 | Every native tile | 24 KB | 201 KB |
 | A run, every tile | 2.7 MB, 425 tiles | 24 MB, 1,785 tiles |
 
-A view reads only the tiles it shows. ECMWF Wave's frames are whole JSON files, so they
-keep the box above (`fetch_ecmwf_wave.BBOX`).
+A view reads only the tiles it shows. ECMWF Wave's frames cover the same box but stay
+whole JSON files: one coarse variable at 0.1 m is 22–26 KB gzipped for all of it.
 
 ## As built: zooming back out
 

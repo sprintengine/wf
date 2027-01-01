@@ -13,6 +13,8 @@ import {
   setChartTime,
   setField,
   test,
+  helpPart,
+  openPart,
 } from "./fixtures";
 import { SAMPLE_CLOCK, sampleStrip } from "./columns";
 
@@ -255,8 +257,8 @@ test("a national region draws on its own station's tide, answers a tap, and only
   // The point is marked where it was tapped (hidden here for the
   // photographs).
   await expect(page.locator(".pick-mark")).toBeAttached();
-  await openFromMenu(page, "About the map");
-  await page.getByRole("tab", { name: "Water depth" }).click();
+  await openFromMenu(page, "Help");
+  await helpPart(page, "Water depth");
   const probe = page.locator(".foil-probe");
   await expect(probe).toBeVisible({ timeout: 10000 });
   const water =
@@ -274,7 +276,7 @@ test("a national region draws on its own station's tide, answers a tap, and only
   expect(errors).toEqual([]);
 });
 
-test("over the whole chart only the coast's glow is fetched, and its part of About the map says to zoom in", async ({
+test("over the whole chart only the coast's glow is fetched, and its part of Help says to zoom in", async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -309,13 +311,13 @@ test("over the whole chart only the coast's glow is fetched, and its part of Abo
     layersSheet(page).locator('[data-map-legend="tide"]'),
   ).toHaveText("Zoom in to see the water depth");
   await closeLayers(page);
-  await openFromMenu(page, "About the map");
-  await page.getByRole("tab", { name: "Water depth" }).click();
+  await openFromMenu(page, "Help");
+  await helpPart(page, "Water depth");
   await expect(page.locator("[data-foil-far]")).toContainText(
     "Zoom in to see the water depth.",
   );
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(openPart(page)).toHaveCount(0);
 
   // In to a bay's zoom, the index is read.
   await chartTo(page, RUSHEEN, 10);

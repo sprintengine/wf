@@ -8,6 +8,7 @@ import {
   chooseChartModel,
   expect,
   fieldsButton,
+  helpPart,
   layersSheet,
   layerTile,
   openChips,
@@ -15,6 +16,8 @@ import {
   openLayers,
   openMenu,
   openOnGraph,
+  openPart,
+  partList,
   setChartTime,
   setField,
   settingsPage,
@@ -74,6 +77,21 @@ const prefs = (page: Page, stored: Record<string, unknown>) =>
   page.addInitScript((stored) => {
     localStorage.setItem("force5.prefs.v1", JSON.stringify(stored));
   }, stored);
+
+/** Help's own parts, by their rows, and what each picture is called. */
+const HELP_PARTS = [
+  ["The map’s key", "key"],
+  ["Stars", "stars"],
+  ["Wind & gusts", "wind"],
+  ["Forecast models", "blend"],
+  ["Water depth", "foil"],
+  ["Currents", "currents"],
+  ["Waves", "waves"],
+  ["Weather", "rain"],
+  ["Satellite", "satellite"],
+  ["Sources & credits", "sources"],
+  ["About us", "about"],
+] as const;
 
 const cards = (page: Page) => page.locator("li [data-spot-card]");
 
@@ -472,19 +490,16 @@ const CHART: Screen[] = [
   },
   {
     section: "chart",
-    id: "about",
-    title: "About the map, every part of it",
+    id: "help",
+    title: "Help, every part of it",
     async visit(rig) {
       const { page, snap } = rig;
       await chart(rig);
-      await openFromMenu(page, "About the map");
-      const tabs = page
-        .getByRole("dialog", { name: "About the map" })
-        .getByRole("tab");
-      const count = await tabs.count();
-      for (let i = 0; i < count; i++) {
-        await tabs.nth(i).click();
-        await snap((await tabs.nth(i).getAttribute("id"))!.split("-").pop()!);
+      await openFromMenu(page, "Help");
+      await snap("list");
+      for (const [name, id] of HELP_PARTS) {
+        await helpPart(page, name);
+        await snap(id);
       }
     },
   },
@@ -497,9 +512,8 @@ const CHART: Screen[] = [
       await chart(rig);
       await openFromMenu(page, "Settings");
       const settings = settingsPage(page);
-      await snap("list");
       const parts = [
-        ["About you", "about"],
+        ["Look and weight", "about"],
         ["Units", "units"],
         ["Forecast", "forecast"],
         ["Wind strength", "wind"],
@@ -918,7 +932,7 @@ const OTHER: Screen[] = [
   {
     section: "other",
     id: "dashboard",
-    title: "A rider's dashboard, before their first session",
+    title: "Your activities, signed out",
     async visit({ page, snap }) {
       await page.goto("/dashboard");
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible(SLOW);
@@ -1077,8 +1091,30 @@ const RIDERS: Screen[] = [
   },
   {
     section: "riders",
+    id: "account",
+    title: "Your account, its first part, and the events you are going to",
+    as: AOIFE,
+    clock: "wall",
+    async visit({ page, phone, snap }) {
+      await page.goto("/account");
+      await expect(partList(page, "Your account")).toBeVisible(SLOW);
+      if (phone) await snap("list", { full: true });
+      await page.goto("/account#general");
+      await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible(
+        SLOW,
+      );
+      await snap("general");
+      await page.goto("/account#events");
+      await expect(
+        openPart(page).getByRole("heading", { level: 1 }),
+      ).toBeVisible(SLOW);
+      await snap("events");
+    },
+  },
+  {
+    section: "riders",
     id: "dashboard",
-    title: "My dashboard, with a season on it",
+    title: "My activities, with a season on them",
     as: AOIFE,
     clock: "wall",
     async visit({ page, snap }) {

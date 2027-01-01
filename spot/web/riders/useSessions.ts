@@ -14,6 +14,8 @@ export interface Reader {
   api: SessionsApi;
   friends: FriendsApi;
   notifications: NotificationsApi;
+  /** For an API that only one page reads. */
+  getToken: () => Promise<string | null>;
   /** Null until it is known whether anybody is signed in. */
   signedIn: boolean | null;
   userId: string | null;
@@ -35,6 +37,7 @@ export function useReader(): Reader {
   const apis = useMemo(() => {
     const getToken = async () => (await session.current?.getToken()) ?? null;
     return {
+      getToken,
       api: sessionsApi(getToken),
       friends: friendsApi(getToken),
       notifications: notificationsApi(getToken),

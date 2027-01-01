@@ -1,11 +1,11 @@
 /**
- * What the Settings page (src/SettingsPage.tsx) reads from the map under it
+ * What the Settings page (src/SettingsParts.tsx) reads from the map under it
  * (src/App.tsx): the wind models that answered, and the rider's week at a spot
  * of theirs. The page asks as it opens, since the map reads neither until then.
  */
 import { useEffect, useSyncExternalStore } from "react";
 import type { ModelAvailability } from "../force5/src/manifests";
-import type { SettingsWeek } from "./SettingsPage";
+import type { SettingsWeek } from "./SettingsParts";
 
 export interface SettingsData {
   /** The wind models, and whether each one's forecast could be read. */

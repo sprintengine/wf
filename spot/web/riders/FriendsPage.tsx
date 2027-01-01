@@ -1,5 +1,5 @@
 /**
- * Friends, at /friends: those the reader has added, by name, each a way to
+ * Friends, a part of the account at /friends (src/AccountPages.tsx): those the reader has added, by name, each a way to
  * their page; who has added them; a search by nickname or by a whole email;
  * and the reader's own link, for somebody who is not on the site yet.
  * `/friends?add=<code>` is such a link, opened: whose it is stands first.
@@ -25,6 +25,7 @@ import {
   Heading,
   Link,
   Notice,
+  PartHead,
   Row,
   Rows,
   SearchField,
@@ -35,7 +36,7 @@ import { useLoaded, type Reader } from "./useSessions";
 
 const styles = tv({
   slots: {
-    main: "mx-auto grid w-full max-w-page content-start gap-7 pt-7 pb-14 max-sm:gap-6 max-sm:pt-5",
+    main: "grid content-start gap-7 max-sm:gap-6",
     // One column on a phone, where the search comes before the friends and the
     // rest after them.
     columns: "grid gap-x-10 gap-y-7 rail:grid-cols-detail",
@@ -82,7 +83,7 @@ export function FriendsPage({
 
   if (loaded.state === "failed")
     return (
-      <main className={s.main()}>
+      <div className={s.main()}>
         <Empty
           as="h1"
           title="Your friends could not be loaded"
@@ -91,21 +92,21 @@ export function FriendsPage({
         >
           {loaded.message}
         </Empty>
-      </main>
+      </div>
     );
   if (loaded.state === "loading")
     return (
-      <main className={s.main()} aria-busy="true" aria-label="Loading">
+      <div className={s.main()} aria-busy="true" aria-label="Loading">
         <Skeleton className="h-8 w-48 max-w-full" />
         <Skeleton className="h-64 w-full" />
-      </main>
+      </div>
     );
   const mine = loaded.value;
   const { friends, addedYou } = mine;
 
   return (
-    <main className={s.main()}>
-      <Heading level="page">Friends</Heading>
+    <div className={s.main()}>
+      <PartHead title="Friends" className="mb-0" />
       {code && code !== mine.code && (
         <Invited reader={reader} code={code} run={run} onAdded={again} />
       )}
@@ -246,7 +247,7 @@ export function FriendsPage({
         friends={mine}
         onClose={() => setSending(false)}
       />
-    </main>
+    </div>
   );
 }
 

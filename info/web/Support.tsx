@@ -5,7 +5,7 @@
  * to do it (/ai). The address an app asks for is the endpoint
  * mcp/api/server.ts serves, as ai/web/install.ts writes it.
  */
-import { AI_HREF, STARS_HREF } from "../../force5/src/siteNav";
+import { AI_HREF, helpHref, STARS_HREF } from "../../force5/src/siteNav";
 import { Heading, Link, Row, Rows } from "../../ui";
 import { List, P, Section, Strong, Updated } from "./parts";
 import { Contact } from "./Contact";
@@ -106,8 +106,9 @@ export function SupportPage() {
       <Section title="Questions about the forecast">
         <P>
           <Link href={STARS_HREF}>Our model, explained</Link> explains how we
-          rate each hour for your weight and wings. About the map, in the site
-          menu, says where the forecast comes from.
+          rate each hour for your weight and wings.{" "}
+          <Link href={helpHref("sources")}>Help</Link> says where the forecast
+          comes from, and what the marks on the map mean.
         </P>
         <P>
           The forecast is a guide, not a safety service. Always look at the

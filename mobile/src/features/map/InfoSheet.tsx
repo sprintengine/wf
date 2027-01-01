@@ -1,5 +1,5 @@
 /**
- * Everything the chart explains (src/MapInfo.tsx, src/FoilLegend.tsx): what
+ * Everything the chart explains (src/HelpPage.tsx, src/FoilLegend.tsx): what
  * its marks mean, how the stars are given, the foilable depth's colours and
  * tide, and where it all comes from. One sheet over the dimmed chart, so
  * none of it sits on the map.
@@ -29,7 +29,7 @@ import { ChartSheet, SheetSection } from "./ChartSheet";
 import { KnotScale } from "./KnotScale";
 import { appFoilColours } from "./mapStyle";
 
-/** A light as the key shows it (src/MapInfo.tsx `KeyLight`). */
+/** A light as the key shows it (src/HelpPage.tsx `KeyLight`). */
 function KeyLight({
   stars,
   arrow = false,

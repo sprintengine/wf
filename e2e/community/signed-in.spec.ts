@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { AOIFE } from "./people";
+import { partList } from "../fixtures";
 import { expect, test } from "./fixtures";
 
 /**
@@ -46,7 +47,9 @@ test("who is signed in is on every page, over the finder's map too, and so is th
     .getByRole("dialog", { name: "Site menu" })
     .getByRole("link", { name: `Your account, ${AOIFE}` })
     .click();
-  await expect(aoife).toHaveURL(new RegExp(`/community/u/${AOIFE}$`), SLOW);
+  await expect(aoife).toHaveURL(/\/account$/, SLOW);
+  // A phone's is the list, and General the first of its parts.
+  await partList(aoife, "Your account").getByText("General").click();
   await expect(aoife.getByRole("button", { name: "Sign out" })).toBeVisible();
 
   // A reader who is signed out has the way in at the same place.

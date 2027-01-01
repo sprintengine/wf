@@ -79,3 +79,5 @@
 /notifications/* /  200
 /settings       /  200
 /settings/*     /  200
+/help           /  200
+/help/*         /  200

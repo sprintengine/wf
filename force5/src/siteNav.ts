@@ -127,13 +127,26 @@ export function isCommunityPath(pathname: string): boolean {
   return COMMUNITY_PATH.test(pathname);
 }
 
-/** A rider's account, where the community is off: spot/web/account. */
+/**
+ * A rider's account, a page with its parts listed beside them (src/
+ * AccountPages.tsx). Their activities, friends, contributions and settings are
+ * parts of it at the addresses they have always had.
+ */
 export const ACCOUNT_HREF = "/account";
 const ACCOUNT_PATH = /^\/account(\/|$)/;
 
 export function isAccountPath(pathname: string): boolean {
   return ACCOUNT_PATH.test(pathname);
 }
+
+export const accountPartHref = (part: "general" | "events") =>
+  `${ACCOUNT_HREF}#${part}`;
+
+/** Any page of the account's, whichever address it has. */
+export const isAccountAreaPath = (pathname: string) =>
+  isAccountPath(pathname) ||
+  isSettingsPath(pathname) ||
+  /^\/(dashboard|friends|contributions)(\/|$)/.test(pathname);
 
 /**
  * What has happened at a rider's favourite spots and to what they wrote
@@ -381,7 +394,7 @@ export function tidySearch(query: URLSearchParams): string {
 }
 
 /**
- * Settings (src/SettingsPage.tsx), a page drawn over the map: its weeks and its
+ * Settings (src/SettingsParts.tsx), a page drawn over the map: its weeks and its
  * wind models are the map's own. A part of it is a word on its address.
  */
 export const SETTINGS_HREF = "/settings";
@@ -400,13 +413,24 @@ export const OLD_SETTINGS_PARAMS: readonly string[] = [
 ];
 
 /**
- * What a menu row on another page asks the map to open: what the map means, or
- * the tour. Each is a word on the home page's address (`/?about`), read once by
- * the map and taken out of it (src/App.tsx), which opens the chart first where
- * the thing asked for is the chart's.
+ * Help (src/HelpPage.tsx), a page drawn over the map: what the map means, part
+ * by part, each a word on its address, and the way to the pages that explain
+ * the rest.
  */
-export type MapAsk = "about" | "tour";
-export const MAP_ASKS: readonly MapAsk[] = ["about", "tour"];
+export const HELP_HREF = "/help";
+const HELP_PATH = /^\/help(\/|$)/;
+export const isHelpPath = (pathname: string) => HELP_PATH.test(pathname);
+export const helpHref = (part: string) => `${HELP_HREF}#${part}`;
+/** The word that asked the home page for "About the map" while it was a dialog. */
+export const OLD_ABOUT_PARAM = "about";
+
+/**
+ * What another page asks the map to open: the tour. It is a word on the home
+ * page's address (`/?tour`), read once by the map and taken out of it
+ * (src/App.tsx), which opens the chart first, since the tour is the chart's.
+ */
+export type MapAsk = "tour";
+export const MAP_ASKS: readonly MapAsk[] = ["tour"];
 /** The address on another page that asks the map for `ask`. */
 export const askHref = (ask: MapAsk) => `/?${ask}`;
 
@@ -421,8 +445,7 @@ export function mapAsk(url: {
 }
 
 /** The site menu's rows that are no section of the site's. */
-export type SiteNavId =
-  "chart" | "finder" | "settings" | "about" | "stars" | "tour" | "account";
+export type SiteNavId = "chart" | "finder" | "account" | "help";
 
 export interface SiteNavRow {
   id: SiteNavId | Exclude<SiteSectionId, "map">;
@@ -442,13 +465,12 @@ export interface SiteNavGroup {
 }
 
 /**
- * Where a rider sees and changes their account: their own profile in the
- * community, or a page of its own where that is switched off. Null in a build
- * with nothing to sign in for.
+ * Where a rider sees and changes their account. Null in a build with nothing
+ * to sign in for.
  */
 export function accountHref(features: SwitchedSections): string | null {
-  if (features.community) return "/community/u/me";
-  return features.market ||
+  return features.community ||
+    features.market ||
     features.comments ||
     features.lostFound ||
     features.events ||
@@ -459,10 +481,12 @@ export function accountHref(features: SwitchedSections): string | null {
 
 /**
  * The site's navigation, the same menu on every page, in groups: the
- * forecast (the Spot finder, then the chart), what riders share, help, and
- * at the foot what is the rider's own, Settings last (2026-12-31). A section
- * that is switched off is left out, but for the community, which says that it
- * is coming (2026-12-31), and so is a group with nothing in it.
+ * forecast (the Spot finder, then the chart), what riders share, and at the
+ * foot the rider's account and Help, each a page with a list of its own
+ * (2027-01-01). A section that is switched off is left out, but for the
+ * community, which says that it is coming (2026-12-31), and so is a group with
+ * nothing in it. In a build with nothing to sign in for, the account is its
+ * settings alone.
  * The chart is the map section's own page, so the map is not a section here.
  */
 export function siteNavGroups(
@@ -494,22 +518,12 @@ export function siteNavGroups(
       ],
     },
     {
-      name: "Help",
-      rows: [
-        { id: "about", href: askHref("about"), label: "About the map" },
-        { id: "stars", href: "/stars", label: "Our model, explained" },
-        { id: "tour", href: askHref("tour"), label: "Take the tour" },
-        ...some("ai"),
-      ],
-    },
-    {
       name: "Yours",
       rows: [
-        ...(account
-          ? [{ id: "account" as const, href: account, label: "Your account" }]
-          : []),
-        ...some("sessions", "friends", "contributions"),
-        { id: "settings", href: SETTINGS_HREF, label: "Settings" },
+        account
+          ? { id: "account", href: account, label: "Your account" }
+          : { id: "account", href: SETTINGS_HREF, label: "Settings" },
+        { id: "help", href: HELP_HREF, label: "Help" },
       ],
     },
   ];
@@ -526,7 +540,19 @@ export type SitePageId =
   | "stars"
   | "account"
   | "settings"
+  | "help"
   | Exclude<SiteSectionId, "map">;
+
+/** The menu's row for a page that is in the list of another. */
+const WITHIN: Partial<Record<SitePageId, SitePageId>> = {
+  sessions: "account",
+  friends: "account",
+  contributions: "account",
+  settings: "account",
+  stars: "help",
+  ai: "help",
+};
+export const menuRowOf = (page: SitePageId): SitePageId => WITHIN[page] ?? page;
 
 /**
  * Every path that `src/main.tsx` splits off from the map: everything else is
@@ -559,7 +585,12 @@ export const OWN_BUNDLE_PATHS: readonly RegExp[] = [
  */
 export function isMissingPath(pathname: string): boolean {
   if (pathname === "/" || pathname === "/index.html") return false;
-  if (isOldFinderPath(pathname) || isSettingsPath(pathname)) return false;
+  if (
+    isOldFinderPath(pathname) ||
+    isSettingsPath(pathname) ||
+    isHelpPath(pathname)
+  )
+    return false;
   return !OWN_BUNDLE_PATHS.some((path) => path.test(pathname));
 }
 
@@ -690,4 +721,5 @@ export const APP_ROUTES: readonly string[] = [
   NOTIFICATIONS_HREF,
   // Over the map, whatever it is loaded at.
   SETTINGS_HREF,
+  HELP_HREF,
 ];

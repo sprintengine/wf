@@ -33,6 +33,7 @@ import { fail } from "../../market/api/src/errors.js";
 import { ID_PATTERN, newId } from "../../market/api/src/ids.js";
 import { keyBelongsTo, type Storage } from "../../market/api/src/storage.js";
 import { presignRequestSchema } from "../../market/shared/validate.js";
+import type { Notifier } from "../../notifications/api/notify.js";
 import type { MemberRow } from "../../site/api/repo.js";
 import { blockSuspended } from "../../site/api/router.js";
 import { ensureUser, type People } from "../../site/api/users.js";
@@ -60,6 +61,8 @@ export interface EventsDeps {
   now?: () => Date;
   /** Those who have added this person and whom they have added. Left out, nobody has. */
   friendsOf?: (userId: string) => Promise<MemberRow[]>;
+  /** Hears of each event: who is told of it (notifications/api/notify.ts). */
+  tell?: Pick<Notifier, "eventAdded" | "eventGone">;
 }
 
 const DAY = 24 * 3600 * 1000;
@@ -134,6 +137,7 @@ export function createEventsRouter({
   limiter = createLimiter(undefined, EVENTS_RATES),
   now = () => new Date(),
   friendsOf = async () => [],
+  tell,
 }: EventsDeps) {
   const r = new Hono<Env>();
   r.use("*", blockSuspended(people.users));
@@ -255,6 +259,7 @@ export function createEventsRouter({
     await ensureUser(people, userId);
     await drop(await repo.expire(dayOf(at - KEPT_DAYS * DAY)));
     const row = await repo.add({ ...input, id: newId(), authorId: userId });
+    await tell?.eventAdded(row);
     return c.json(view(row, userId, new Set(), false, []), 201);
   });
 
@@ -264,6 +269,7 @@ export function createEventsRouter({
     if (row.authorId !== userId && !(await isStaff(userId)))
       fail(403, "forbidden", "Only the person who added it can take it down.");
     await drop(await repo.remove(row.id));
+    await tell?.eventGone(row.id);
     return c.body(null, 204);
   });
 

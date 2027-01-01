@@ -10,6 +10,7 @@ import { COMPANION_SCHEMA } from "../../../companion/api/schema.js";
 import { EVENTS_SCHEMA } from "../../../events/api/schema.js";
 import { FRIENDS_SCHEMA } from "../../../friends/api/schema.js";
 import { LOST_FOUND_SCHEMA } from "../../../lostfound/api/schema.js";
+import { NOTIFICATIONS_SCHEMA } from "../../../notifications/api/schema.js";
 import { POINTS_SCHEMA } from "../../../points/api/schema.js";
 import { SESSIONS_SCHEMA } from "../../../sessions/api/schema.js";
 import { SITE_SCHEMA } from "../../../site/api/schema.js";
@@ -30,4 +31,5 @@ export const SCHEMA: readonly Migration[] = [
   ...COMMENTS_SCHEMA,
   ...POINTS_SCHEMA,
   ...FRIENDS_SCHEMA,
+  ...NOTIFICATIONS_SCHEMA,
 ];

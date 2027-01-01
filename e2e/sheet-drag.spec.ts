@@ -1,12 +1,4 @@
-import {
-  closeSettings,
-  expect,
-  openFromMenu,
-  pullSheet,
-  settingsDialog,
-  test,
-  type Page,
-} from "./fixtures";
+import { expect, openFromMenu, pullSheet, test, type Page } from "./fixtures";
 
 /**
  * A phone's sheet is put away by its handle (ui/sheetDrag.ts): every one is
@@ -74,16 +66,4 @@ test("a sheet follows a finger down and closes; a short pull springs back", asyn
   await expect.poll(() => body.evaluate((el) => el.scrollTop)).toBe(0);
   await pullSheet(page, sheet, { by: 250, at });
   await expect(sheet).toBeHidden();
-});
-
-test("Settings fills a phone's screen: an X and no handle", async ({
-  page,
-}) => {
-  await page.goto("/");
-  await openFromMenu(page, "Settings");
-  await expect(settingsDialog(page)).toBeVisible();
-  await expect(settingsDialog(page).locator("[data-sheet-handle]")).toHaveCount(
-    0,
-  );
-  await closeSettings(page);
 });

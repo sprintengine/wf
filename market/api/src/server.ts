@@ -17,6 +17,9 @@ import { sqliteEventsRepo } from "../../../events/api/repo-sqlite.js";
 import { sqliteFriendsRepo } from "../../../friends/api/repo-sqlite.js";
 import { sqliteLostFoundRepo } from "../../../lostfound/api/repo-sqlite.js";
 import type { ForecastSource } from "../../../mcp/api/httpSource.js";
+import type { Notifier } from "../../../notifications/api/notify.js";
+import { webPush } from "../../../notifications/api/push.js";
+import { sqliteNotificationsRepo } from "../../../notifications/api/repo-sqlite.js";
 import { settleAwards } from "../../../sessions/api/awards.js";
 import { sqliteSessionsRepo } from "../../../sessions/api/repo-sqlite.js";
 import type { Mailer } from "../../../site/api/mail.js";
@@ -85,6 +88,7 @@ export async function createServer(
       : undefined;
 
   const sessions = sqliteSessionsRepo(db);
+  let notifier: Notifier | undefined;
   const app = createApp({
     repo: sqliteRepo(db),
     community: sqliteCommunityRepo(db),
@@ -102,6 +106,11 @@ export async function createServer(
     events: { repo: sqliteEventsRepo(db) },
     sessions: { repo: sessions },
     friends: { repo: sqliteFriendsRepo(db) },
+    notifications: {
+      repo: sqliteNotificationsRepo(db),
+      push: webPush({ subject: config.siteUrl ?? config.publicUrl }),
+      made: (made) => (notifier = made),
+    },
     videos: {
       repo: sqliteVideosRepo(db),
       files: videos,
@@ -145,10 +154,11 @@ export async function createServer(
 
   return {
     app,
-    /** A pass of the alerts, due every fifteen minutes. */
+    /** A pass of the alerts and the notifications, due every fifteen minutes. */
     evaluate: async () => {
       await Promise.all([
         evaluating && evaluator.pass(),
+        notifier?.pass(),
         features.sessions &&
           settleAwards(sessions, new Date(), config.awardsFrom),
       ]);

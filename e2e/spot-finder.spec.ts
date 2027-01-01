@@ -8,6 +8,7 @@ import {
   siteRow,
   SPOTS_KEY,
   test,
+  settingsPage,
 } from "./fixtures";
 import { SAMPLE_CLOCK } from "./columns";
 
@@ -1109,8 +1110,11 @@ test.describe("on a desktop", () => {
     await expect(finder(page)).toBeVisible();
     await page.getByRole("button", { name: "Site menu" }).click();
     await siteRow(page, "Settings").click();
-    await expect(page.getByRole("dialog", { name: "Settings" })).toBeVisible();
-    await expect(page).toHaveURL(/\/$/);
+    await expect(settingsPage(page)).toBeVisible();
+    await expect(page).toHaveURL(/\/settings$/);
+    expect(
+      await page.evaluate(() => (window as { stayed?: boolean }).stayed),
+    ).toBe(true);
   });
 
   test("the spot page's menu is the same navigation, the finder and Settings in it", async ({
@@ -1127,7 +1131,7 @@ test.describe("on a desktop", () => {
     ).toHaveCount(0);
     await expect(siteRow(page, "Settings")).toHaveAttribute(
       "href",
-      "/?settings",
+      "/settings",
     );
     const row = siteRow(page, "Spot finder");
     await expect(row).toHaveAttribute("href", "/");
@@ -1135,32 +1139,30 @@ test.describe("on a desktop", () => {
     await expect(finder(page)).toBeVisible({ timeout: 30000 });
   });
 
-  test("Settings from a spot's page is the home page with Settings open", async ({
+  test("Settings from a spot's page is its own page, over the home page", async ({
     page,
   }) => {
-    // Loaded alone: a page load to the home page, the word gone from the
-    // address.
     await page.goto("/spot/brandon");
     await page.getByRole("button", { name: "Site menu" }).click();
     await siteRow(page, "Settings").click();
-    await expect(page.getByRole("dialog", { name: "Settings" })).toBeVisible({
+    await expect(settingsPage(page)).toBeVisible({
       timeout: 30000,
     });
+    await expect(page).toHaveURL(/\/settings$/);
+    await page.keyboard.press("Escape");
     await expect(page).toHaveURL(/\/$/);
     await expect(finder(page)).toBeVisible();
   });
 
-  test("an old link to Customise opens Settings on the home page", async ({
-    page,
-  }) => {
+  test("an old link to Customise opens Settings", async ({ page }) => {
     await page.goto("/?customise");
-    await expect(page.getByRole("dialog", { name: "Settings" })).toBeVisible({
+    await expect(settingsPage(page)).toBeVisible({
       timeout: 30000,
     });
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL(/\/settings$/);
   });
 
-  test("Settings from a spot's page over the finder is the finder with Settings open", async ({
+  test("Settings from a spot's page over the finder is over the finder too", async ({
     page,
   }) => {
     await star(page, ["brandon"]);
@@ -1172,9 +1174,10 @@ test.describe("on a desktop", () => {
     await expect(page.locator(".map-under-page")).toHaveCount(1);
     await page.getByRole("button", { name: "Site menu" }).click();
     await siteRow(page, "Settings").click();
-    await expect(page.locator(".map-under-page")).toHaveCount(0);
-    await expect(page.getByRole("dialog", { name: "Settings" })).toBeVisible();
-    await expect(page).toHaveURL(/\/$/);
+    await expect(settingsPage(page)).toBeVisible();
+    await expect(page).toHaveURL(/\/settings$/);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/spot\/brandon$/);
     expect(
       await page.evaluate(() => (window as { stayed?: boolean }).stayed),
     ).toBe(true);

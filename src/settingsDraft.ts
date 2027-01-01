@@ -1,5 +1,5 @@
 /**
- * The arithmetic behind "Settings" (src/Settings.tsx), kept apart from the
+ * The arithmetic behind "Settings" (src/SettingsPage.tsx), kept apart from the
  * drawing so it can be tested: the draft the dialog edits, read from the same
  * preferences the rest of the site reads, and written back through the same
  * functions (force5/src/prefs.ts), so the lights, the dock and every other

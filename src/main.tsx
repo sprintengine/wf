@@ -27,6 +27,8 @@ import {
   isLostFoundPath,
   isMarketPath,
   isMissingPath,
+  hasNotifications,
+  isNotificationsPath,
   isRidersPath,
   isAwardPath,
   isSharedSessionPath,
@@ -147,6 +149,13 @@ const isSession =
 const AwardPage = React.lazy(() => import("../spot/web/riders/AwardPage"));
 const isAward = FEATURES.sessions && isAwardPath(window.location.pathname);
 
+// What has happened at a rider's favourite spots, and to what they wrote.
+const NotificationsPage = React.lazy(
+  () => import("../spot/web/notifications/NotificationsPage"),
+);
+const isNotifications =
+  hasNotifications(FEATURES) && isNotificationsPath(window.location.pathname);
+
 // Lost and found (spot/web/lostfound): a bundle of its own in the spot pages'
 // frame. Switched off, its path was sent on to `/` above.
 const LostFoundPage = React.lazy(
@@ -226,6 +235,7 @@ else if (
   isInfo ||
   isTrack ||
   isRiders ||
+  isNotifications ||
   isLostFound ||
   isEvent ||
   isSession ||
@@ -263,6 +273,8 @@ else if (
             <InfoApp />
           ) : isRiders ? (
             <RidersApp />
+          ) : isNotifications ? (
+            <NotificationsPage />
           ) : isLostFound ? (
             <LostFoundPage />
           ) : isEvent ? (

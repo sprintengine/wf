@@ -24,11 +24,13 @@ the machine.
 ## What stands in
 
 `e2e/live/outside.ts` answers for what is not ours: the sign-in service (its
-keys, and tokens signed with them), phone notifications, and the map of the
-coast. An address it does not know fails the test.
+keys, tokens and events signed with them), the service that takes the site's
+emails, phone notifications, and the map of the coast. What is emailed is in
+`world.outside.emails`, and `emailIsDown` has none of it taken. An address it does not know fails the test.
 
 Not covered, and worth a look on the live site after a change to them: the
-sign-in service's own screens, a notification arriving on a phone, a watch on a
+sign-in service's own screens, an email arriving and how a mail program draws
+it, a notification arriving on a phone, a watch on a
 wrist, and Gust's answers.
 
 ## What is checked
@@ -42,6 +44,11 @@ wrist, and Gust's answers.
   it says once the thing is deleted or its owner has left.
 - `awards.spec.ts`: a month and a year that are won, from the timer that picks
   the winners to the badge, its link and its picture, and what takes one away.
+- `emails.spec.ts`: every email, what sets it off and where its links lead. The
+  welcome and the sign-in code; a first ad published, its seller contacted, and
+  the report of it that the team settles; a webcam video and the points for it.
+- `friends.spec.ts`: two riders who find each other by email and by link, and
+  what each sees of the other on an event, a spot and the leaderboards.
 - `journeys.spec.ts`: the main journeys in real browsers, a video sent from a
   phone among them.
 

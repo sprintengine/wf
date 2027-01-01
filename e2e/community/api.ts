@@ -36,6 +36,7 @@ import { settleAwards } from "../../sessions/api/awards.js";
 import { memorySessionsRepo } from "../../sessions/api/repo-memory.js";
 import { memoryEventsRepo } from "../../events/api/repo-memory.js";
 import { memoryFriendsRepo } from "../../friends/api/repo-memory.js";
+import { memoryNotificationsRepo } from "../../notifications/api/repo-memory.js";
 import { fakeClient } from "../../companion/api/fake.js";
 import { dirSource } from "../../mcp/api/source.js";
 import { memoryRepo as memoryCommunityRepo } from "../../community/api/repo-memory.js";
@@ -91,6 +92,7 @@ function main() {
       repo: memoryFriendsRepo(users),
       limiter: { take: () => {} },
     },
+    notifications: { repo: memoryNotificationsRepo(users) },
     events: {
       repo: memoryEventsRepo(users),
       limiter: { take: () => {} },

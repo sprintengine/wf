@@ -1,11 +1,12 @@
 import {
   allSpotRows,
   expect,
-  saveSettings,
+  closeSettings,
   test,
   type Page,
   openOnGraph,
   openSetting,
+  settingsPage,
 } from "./fixtures";
 import { MODELS, withWaves } from "./waveFixtures";
 
@@ -170,11 +171,11 @@ test("Settings says feet or metres, and every wave height follows", async ({
   const svg = page.locator("[data-wave-svg]");
   await expect(svg).not.toContainText(/\d m/);
   await openSetting(page, "Units");
-  const settings = page.getByRole("dialog", { name: "Settings" });
+  const settings = settingsPage(page);
   await settings
     .getByRole("combobox", { name: "Wave height", exact: true })
     .selectOption({ label: "Metres" });
-  await saveSettings(page);
+  await closeSettings(page);
   await page.goto("/spot/brandon");
   await expect(heading(page)).toBeVisible({ timeout: 30000 });
   await expect(waves).toContainText(/\d\.\d m/);
@@ -265,7 +266,7 @@ test("a rider who picks the blends in Settings reads the wind and the waves from
   await page.goto("/spot/brandon");
   await expect(heading(page)).toBeVisible({ timeout: 30000 });
   await openSetting(page, "Forecast");
-  const settings = page.getByRole("dialog", { name: "Settings" });
+  const settings = settingsPage(page);
   await settings
     .getByRole("combobox", { name: "Model", exact: true })
     .selectOption({ label: "Blend" });
@@ -273,7 +274,7 @@ test("a rider who picks the blends in Settings reads the wind and the waves from
     "An average of all the forecast models",
   );
   await settings.getByLabel("Wave model").selectOption("blend");
-  await saveSettings(page);
+  await closeSettings(page);
   await page.goto("/spot/brandon");
   await expect(heading(page)).toBeVisible({ timeout: 30000 });
   await page.locator('[data-disclosure="key"] summary').click();

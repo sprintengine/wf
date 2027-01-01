@@ -17,7 +17,7 @@ import {
   openOnGraph,
   setChartTime,
   setField,
-  settingsDialog,
+  settingsPage,
   settingsPart,
   SPOTS_KEY,
   stepDays,
@@ -496,7 +496,7 @@ const CHART: Screen[] = [
       const { page, snap, sweep } = rig;
       await chart(rig);
       await openFromMenu(page, "Settings");
-      const settings = settingsDialog(page);
+      const settings = settingsPage(page);
       await snap("list");
       const parts = [
         ["About you", "about"],
@@ -505,6 +505,8 @@ const CHART: Screen[] = [
         ["Wind strength", "wind"],
         ["Wind direction", "shore"],
         ["Riding upwind", "upwind"],
+        ["Notifications", "notifications"],
+        ["Privacy", "privacy"],
       ] as const;
       for (const [name, id] of parts) {
         await settingsPart(page, name);

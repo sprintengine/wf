@@ -8,7 +8,12 @@ import { memoryRepo as memoryCommunityRepo } from "../../community/api/repo-memo
 import { sqliteUsersRepo } from "../../site/api/repo-sqlite.js";
 import { devIdentity } from "../../site/api/identity.js";
 import { sqliteVideosRepo } from "../../videos/api/repo.js";
-import { climbOf, levelOf, type Contributions } from "../shared/types.js";
+import {
+  climbOf,
+  levelOf,
+  videoPoints,
+  type Contributions,
+} from "../shared/types.js";
 import { sqlitePointsRepo } from "./repo.js";
 
 const NOW = new Date("2026-09-16T18:00:00Z");
@@ -94,6 +99,22 @@ describe("the levels", () => {
       next: null,
       share: 1,
     });
+  });
+});
+
+describe("what videos earn", () => {
+  it("is in full for one webcam, and a little for each after it", () => {
+    expect(videoPoints(["webcam", "webcam", "webcam"])).toEqual([10, 10, 100]);
+    expect(videoPoints(["webcam-grey", "webcam-grey"])).toEqual([10, 50]);
+    expect(videoPoints(["webcam", "webcam-grey"])).toEqual([100, 10]);
+    expect(videoPoints(["webcam-grey", "webcam"])).toEqual([10, 100]);
+  });
+
+  it("is the same as ever for the rest, and nothing until looked at", () => {
+    expect(
+      videoPoints([null, "conditions", "none", "conditions", "webcam"]),
+    ).toEqual([0, 10, 0, 10, 100]);
+    expect(videoPoints([])).toEqual([]);
   });
 });
 
@@ -208,6 +229,37 @@ describe("points", () => {
     await vote("cian", "DELETE");
     expect(await read("cian")).toMatchObject({ upvotes: 1, upvoted: false });
     expect((await t.mine("aoife")).comments).toBe(2);
+  });
+
+  it("come in full for a first webcam, and a little for the next", async () => {
+    const t = await harness();
+    await t.comment("aoife");
+    const [{ id: authorId }] = await t.db<{ id: string }[]>`
+      select id from users limit 1`;
+    for (const [i, id] of ["one", "two"].entries()) {
+      t.at(`2026-09-1${6 + i}T18:00:00Z`);
+      await t.videos.add({
+        id,
+        authorId,
+        spotId: "kilcrea",
+        fileKey: id,
+        bytes: 1,
+        filmedAt: NOW,
+        timeFrom: "file",
+        lat: 53.47,
+        lon: -6.13,
+        placeFrom: "file",
+        facing: null,
+        facingFrom: null,
+        name: null,
+        felt: { windKn: null, gustKn: null, note: null },
+        file: {},
+        forecast: null,
+      } as never);
+      await t.videos.judge(id, "webcam");
+    }
+    // The comment's one point, and the webcams'.
+    expect((await t.mine("aoife")).points).toBe(1 + 100 + 10);
   });
 
   it("make the level beside a rider's comments", async () => {

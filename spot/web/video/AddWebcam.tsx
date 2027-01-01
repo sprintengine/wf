@@ -163,9 +163,10 @@ function Reward() {
       </span>
       <span className={s.earns()}>
         <strong className={s.points()}>
-          {pointsWords(WORTH.video.webcam)}
+          {pointsWords(WORTH.video.webcam)} for your first
         </strong>{" "}
-        and the Webcam maker badge
+        <span>and the Webcam maker badge</span>{" "}
+        <span>{pointsWords(WORTH.anotherWebcam)} for each one after</span>
       </span>
     </div>
   );

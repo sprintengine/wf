@@ -141,6 +141,9 @@ def waterline_surface(geojson, levels, transform, shape, survey, coarsen=2,
     pad[:h, :w] = survey
     with np.errstate(all="ignore"):
         coarse = np.nanmedian(pad.reshape(ch, coarsen, cw, coarsen), axis=(1, 3))
+    # Land is over 8 m, or well over high water where the tide rises further (the Severn's).
+    zs = [_level_grid(levels[k], (h, w), (ch, cw), coarsen) for k in KINDS]
+    land_above = np.maximum(land_above, zs[2] + 2.5)
     seeds = []
     for target, test in ((0, coarse < sea_below), (3, coarse > land_above)):
         ids, n = np.unique(labels[test & (labels > 0)], return_counts=True)
@@ -188,7 +191,6 @@ def waterline_surface(geojson, levels, transform, shape, survey, coarsen=2,
     # A gap in a line joins a band to the land behind it, and the band's level
     # then spreads over fields: a band whose survey (EMODnet's land heights,
     # coarse as they are) mostly stands well above high water is land.
-    zs = [_level_grid(levels[k], (h, w), (ch, cw), coarsen) for k in KINDS]
     mhw = zs[2]
     for i in np.flatnonzero((level == 1) | (level == 2)):
         inside = labels == i

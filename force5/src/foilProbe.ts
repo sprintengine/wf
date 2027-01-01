@@ -7,6 +7,7 @@
 import { archive } from "./archives";
 import {
   foilPoint,
+  reservedOf,
   terrariumHeight,
   tilePixel,
   type FoilArea,
@@ -25,7 +26,10 @@ import {
  * deep water). foilPoint (foilDepth.ts) reads the pixel.
  */
 export async function elevationAt(
-  area: Pick<FoilArea, "maxzoom" | "tileSize" | "dryCeilingMetres">,
+  area: Pick<
+    FoilArea,
+    "maxzoom" | "tileSize" | "dryCeilingMetres" | "padMetres"
+  >,
   url: string,
   lon: number,
   lat: number,
@@ -48,7 +52,7 @@ export async function elevationAt(
   const [r, g, b] = context.getImageData(0, 0, 1, 1).data;
   return foilPoint(
     terrariumHeight(r, g, b),
-    manifest,
+    reservedOf(manifest, area),
     b,
     area.dryCeilingMetres,
   );

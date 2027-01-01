@@ -27,6 +27,8 @@ import {
   waterOver,
   type FoilArea,
   type FoilManifest,
+  foilPoint,
+  reservedOf,
 } from "./foilDepth";
 
 const colours = {
@@ -619,5 +621,22 @@ describe("the national regions", () => {
     expect(foilReadout("none", 0.6, "06:00", "Howth")).toMatch(
       /^This is either dry land or water that is always more than 5 m deep/,
     );
+  });
+});
+
+describe("an area with its own padding", () => {
+  const index = {
+    landMetres: 50,
+    noSurveyMetres: 40,
+    deepMetres: -20,
+    estimateBlue: 4,
+    padMetres: 10,
+  };
+
+  it("reads the upper foreshore of a great tide as a height, and its padding as land", () => {
+    const severn = reservedOf(index, { padMetres: 20 });
+    expect(foilPoint(12, severn, 0, 16.1)).toBe(12);
+    expect(foilPoint(21, severn, 0, 16.1)).toBeNull();
+    expect(foilPoint(12, reservedOf(index, {}), 0, 5)).toBeNull();
   });
 });

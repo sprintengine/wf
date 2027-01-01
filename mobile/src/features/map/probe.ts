@@ -7,6 +7,7 @@
 import { AlphaType, ColorType, Skia } from "@shopify/react-native-skia";
 import {
   foilPoint,
+  reservedOf,
   terrariumHeight,
   tilePixel,
   type FoilArea,
@@ -16,7 +17,7 @@ import {
 import { archiveAt } from "./pmtiles";
 
 export async function elevationAt(
-  area: Pick<FoilArea, "maxzoom" | "tileSize" | "dryCeilingMetres">,
+  area: Pick<FoilArea, "maxzoom" | "tileSize" | "dryCeilingMetres" | "padMetres">,
   url: string,
   lon: number,
   lat: number,
@@ -37,5 +38,5 @@ export async function elevationAt(
   image.dispose?.();
   if (!pixel || pixel.length < 3) return null;
   // The blue byte flags an estimate (the index's estimateBlue).
-  return foilPoint(terrariumHeight(pixel[0], pixel[1], pixel[2]), manifest, pixel[2], area.dryCeilingMetres);
+  return foilPoint(terrariumHeight(pixel[0], pixel[1], pixel[2]), reservedOf(manifest, area), pixel[2], area.dryCeilingMetres);
 }

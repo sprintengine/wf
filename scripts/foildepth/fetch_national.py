@@ -52,6 +52,9 @@ USER_AGENT = "wingfoil.ie foildepth build (scripts/foildepth)"
 
 # All of Ireland and its islands, Tearaght to the Copelands, Fastnet to Inishtrahull.
 IRELAND = (-10.8, 51.3, -5.3, 55.5)
+# Great Britain and its islands, St Kilda to Lowestoft, Scilly to Unst; not the Channel Islands.
+GREAT_BRITAIN = (-8.75, 49.8, 1.9, 60.95)
+AREAS = {"ireland": IRELAND, "great-britain": GREAT_BRITAIN}
 ERDDAP = "https://erddap.marine.ie/erddap/tabledap"
 TIDE_FROM, TIDE_TO = "2026-01-01T00:00:00Z", "2029-01-01T00:00:00Z"
 EMODNET = "https://ows.emodnet-bathymetry.eu"
@@ -217,13 +220,60 @@ def ni_tides(tides_json):
             "stations": out}
 
 
+def _levels(station, start, end, days=30):
+    """One station's levels, as tides_ni.levels has them. High and low waters
+    are found a month at a time: where the sea stands, the merging of its
+    small turns (harmonics.extremes) grows with the square of the span."""
+    import harmonics
+    import numpy as np
+    highs, lows, total, count, top, bottom = [], [], 0.0, 0, -np.inf, np.inf
+    for t0 in np.arange(start, end, days * 86400.0):
+        t = np.arange(t0, min(t0 + days * 86400.0, end), 300.0)
+        z = harmonics.predict({k: tuple(v) for k, v in station["constituents"].items()}, station["z0"], t)
+        for i, kind in harmonics.extremes(t, z):
+            (highs if kind == "high" else lows).append(z[i])
+        total, count = total + float(z.sum()), count + len(z)
+        top, bottom = max(top, float(z.max())), min(bottom, float(z.min()))
+    return {"name": station["name"], "lat": station["lat"], "lon": station["lon"],
+            "modelled": bool(station["modelled"]), "mslMetres": round(total / count, 3),
+            "mhwMetres": round(float(np.mean(highs)), 3), "mlwMetres": round(float(np.mean(lows)), 3),
+            "hatMetres": round(top, 3), "lowestMetres": round(bottom, 3)}
+
+
+def gb_tides(bbox=GREAT_BRITAIN):
+    """Great Britain's stations (force5/ingest/tide_stations_gb.json: the
+    Environment Agency's gauges, the shelf model and EOT20), in the layout of
+    stations.json. Every one is published by the tide ingest, a spot nearest
+    it or not, so every region's tide can be drawn."""
+    sys.path.insert(0, os.path.join(REPO, "force5", "ingest"))
+    import tides_ni  # the site's own predictions (repo code)
+    from datetime import datetime
+    consts = tides_ni.load(os.path.join(REPO, "force5", "ingest", "tide_stations_gb.json"))
+    w, s, e, n = bbox
+    consts["stations"] = {k: v for k, v in consts["stations"].items() if w <= v["lon"] <= e and s <= v["lat"] <= n}
+    import multiprocessing as mp
+    start, end = (datetime.fromisoformat(v.replace("Z", "+00:00")).timestamp() for v in (TIDE_FROM, TIDE_TO))
+    # Three years every five minutes, a turn to the millimetre: about 2 s a station.
+    with mp.get_context("spawn").Pool(4) as pool:
+        found = pool.starmap(_levels, [(s, start, end) for s in consts["stations"].values()], chunksize=4)
+    doc = {"source": "wingfoil.ie harmonic predictions (force5/ingest/tide_stations_gb.json): Environment Agency "
+                     "gauges (OGL v3), E.U. Copernicus Marine Service Information and EOT20 (DGFI-TUM, CC BY 4.0)",
+           "window": [TIDE_FROM, TIDE_TO],
+           "method": "Predicted every five minutes from the stations' harmonic constants: msl = mean; hat/lowest = max/min; "
+                     "mhw/mlw = mean of the predicted high/low waters. Metres above each station's LAT (its lowest "
+                     "level over 18.6 years).",
+           "stations": dict(sorted(zip(consts["stations"], found)))}
+    print(f"tides: {len(doc['stations'])} stations of Great Britain")
+    return doc
+
+
 # ---- EMODnet -----------------------------------------------------------------
 
 
-def fetch_emodnet(data):
+def fetch_emodnet(data, area=IRELAND):
     d = os.path.join(data, "emodnet", "dtm")
-    for x in range(-11, -5):
-        for y in range(51, 56):
+    for x in range(math.floor(area[0]), math.ceil(area[2])):
+        for y in range(math.floor(area[1]), math.ceil(area[3])):
             path = os.path.join(d, f"dtm_{x}_{y}.tif")
             if os.path.exists(path):
                 continue
@@ -237,7 +287,7 @@ def fetch_emodnet(data):
             print(f"  dtm {x},{y}: {len(body)} bytes")
     path = os.path.join(data, "emodnet", "gebco2024.json")
     if not os.path.exists(path):
-        w, s, e, n = IRELAND
+        w, s, e, n = area
         # CQL's BBOX takes lat/lon order for EPSG:4326 here.
         cql = f"release='2024' AND identifier LIKE 'GEBCO%' AND BBOX(geom,{s},{w},{n},{e})"
         body = get(f"{EMODNET}/wfs?service=WFS&version=1.1.0&request=GetFeature&typeName=emodnet:source_references"
@@ -247,7 +297,7 @@ def fetch_emodnet(data):
         print(f"  gebco 2024 gap-fill: {count} polygons")
 
 
-def dtm_coastal_boxes(data, step, lo=-15.0, hi=12.0):
+def dtm_coastal_boxes(data, step, lo=-15.0, hi=12.0, area=IRELAND):
     """Tiles of `step` degrees in which the DTM has any cell between lo and hi:
     the shallows and the low ground by the sea (EMODnet fills land with a land
     DEM and the intertidal with 0, so the coast always shows)."""
@@ -260,7 +310,7 @@ def dtm_coastal_boxes(data, step, lo=-15.0, hi=12.0):
         if f.endswith(".tif"):
             ds = rasterio.open(os.path.join(data, "emodnet", "dtm", f))
             arrays.append((ds.bounds, ds.read(1), ds.transform, ds.nodata))
-    for box in tiles(IRELAND, step):
+    for box in tiles(area, step):
         w, s, e, n = box
         hit = False
         for bounds, a, tr, nodata in arrays:
@@ -627,7 +677,15 @@ def main():
                    help="the published tide manifest whose stations the client can load")
     p.add_argument("steps", nargs="*",
                    default=["tides", "emodnet", "coastlines", "infomar", "surveys", "osni-lidar"])
+    p.add_argument("--area", choices=sorted(AREAS), default="ireland",
+                   help="great-britain: its tides (stations-gb.json), EMODnet's DTM and coastlines only")
     a = p.parse_args()
+    area = AREAS[a.area]
+    if a.area == "great-britain":
+        a.steps = [s for s in a.steps if s in ("tides", "emodnet", "coastlines")]
+        if "tides" in a.steps:
+            a.steps.remove("tides")
+            write_atomic(os.path.join(HERE, "stations-gb.json"), (json.dumps(gb_tides(), indent=2) + "\n").encode())
     if "tides" in a.steps:
         doc = fetch_tides(a.data, a.tides_json)
         ni = ni_tides(a.tides_json)
@@ -649,13 +707,13 @@ def main():
             json.dump(doc, fh, indent=2)
             fh.write("\n")
     if "emodnet" in a.steps:
-        fetch_emodnet(a.data)
+        fetch_emodnet(a.data, area)
     if "surveys" in a.steps:
         fetch_infomar_surveys(a.data)
     if "osni-lidar" in a.steps:
         fetch_osni_lidar(a.data)
     if "coastlines" in a.steps or "infomar" in a.steps:
-        boxes = dtm_coastal_boxes(a.data, TILE_DEGREES)
+        boxes = dtm_coastal_boxes(a.data, TILE_DEGREES, area=area)
         print(f"{len(boxes)} coastal {TILE_DEGREES}° boxes")
         if "coastlines" in a.steps:
             fetch_coastlines(a.data, boxes)

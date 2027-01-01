@@ -2866,6 +2866,12 @@ previously". The page is its name, its picture, then its details.
 - **With no picture the spot from above stands in its place,** and the forecast
   runs across the page under it. A past event with a picture has neither.
 - **The picture pressed opens whole,** for a flyer that the square cuts.
+- **Its forecast is the Spot finder's own graph,** the wind and the gusts with
+  their figures (shared/web/WindGraph.tsx), and the tide under it as a blue
+  wave on the same hours, with the time and height of high and low water. A
+  band down both is when the event is on. The owner, of plain bars: "this is
+  hard to read, it doesn't even have any numbers", and of the tide: "that's
+  very important". What the graph says is not said again under it.
 - **A shared activity has the same arrow,** in place of its Back to the map.
 - **The bar has no way back in it.** It is the same bar as on every other page.
 

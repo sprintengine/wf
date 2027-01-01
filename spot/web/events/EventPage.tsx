@@ -77,8 +77,10 @@ const styles = tv({
     picture:
       "aspect-square w-full self-start overflow-hidden rounded-surface bg-well",
     photo: "block size-full object-cover",
-    above:
-      "aspect-4/3 self-start overflow-hidden rounded-surface bg-sea-1 wide:aspect-square",
+    above: "aspect-4/3 overflow-hidden rounded-surface bg-sea-1",
+    square: "self-start wide:aspect-square",
+    // As tall as the forecast beside it.
+    beside: "wide:aspect-auto wide:min-h-56",
     // The whole of its picture, which the square may cut.
     whole: "block max-h-svh w-full rounded-control bg-well object-contain",
     words: "grid min-w-0 content-start gap-6",
@@ -187,7 +189,11 @@ export default function EventPage() {
   // The spot from above: in its picture's place where it has none, and beside
   // the forecast where it has one.
   const above = (
-    <div className={s.above()}>
+    <div
+      className={s.above({
+        className: event?.photoUrl ? s.beside() : s.square(),
+      })}
+    >
       {spot && (
         <SpotPicture
           className="size-full"

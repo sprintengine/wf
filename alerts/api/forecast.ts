@@ -16,9 +16,9 @@
  * holds it to `parseSpotBlend`, `spotBlendHours` and `daylightOn`, value for
  * value, so the stars in a notification are the stars on the chart.
  *
- * The places are the published catalogue (public/riding-locations.json, the
- * list the blend job rates) with the shore facing the stars need, from the
- * same table the map reads (companion/api/spots.ts shoreFacing).
+ * The places are the list the blend job rates, Ireland's and Britain's
+ * (force5/ingest/riding-locations-all.json), with the shore facing the stars
+ * need, from the same table the map reads (companion/api/spots.ts shoreFacing).
  */
 import {
   checkBase,
@@ -38,7 +38,7 @@ import {
 } from "../../mcp/api/forecast.js";
 import { squaresFor } from "../../force5/src/spotData.js";
 import type { ForecastSource } from "../../mcp/api/source.js";
-import catalogue from "../../public/riding-locations.json" with { type: "json" };
+import catalogue from "../../force5/ingest/riding-locations-all.json" with { type: "json" };
 import type { RatedColumn } from "../shared/match.js";
 
 /** Where the blend's pointer is published (src/spotBlend.ts SPOT_BLEND_PATH). */
@@ -196,12 +196,24 @@ export const riderKey = (rider: Rider) =>
     rider.starsFrom ?? null,
   ]);
 
-/** Every live wind model with the spot squares of every place: what a rider rated apart is read from. */
+/** Every live wind model with the spot squares of the places asked for: what a rider rated apart is read from. */
 export type ModelWind = Awaited<ReturnType<typeof loadWind>>;
 
-/** The models' own forecasts at every place, for riders whose stars the blend does not carry. */
-export const readModelWind = (source: ForecastSource, now: number): Promise<ModelWind> =>
-  loadWind(source, now, squaresFor([...PLACES.values()]));
+/** The squares the places with these ids are in. An id no place has is in none. */
+export const squaresOf = (ids: Iterable<string>) =>
+  squaresFor([...new Set(ids)].flatMap((id) => PLACES.get(id) ?? []));
+
+/**
+ * The models' own forecasts in the squares of the places riders follow, for
+ * riders whose stars the blend does not carry. Never every place's: that is
+ * each model's files for all of Ireland and Britain.
+ */
+export const readModelWind = (
+  source: ForecastSource,
+  now: number,
+  ids: readonly string[],
+): Promise<ModelWind> =>
+  loadWind(source, now, squaresOf(ids), ids.some((id) => id.startsWith("gb-")));
 
 /** Whether a rider's hours come from the blend: their stars come from its models. */
 export const fromBlend = (pointer: Pick<BlendPointer, "lead">, rider: Rider) =>

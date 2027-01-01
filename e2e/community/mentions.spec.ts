@@ -109,7 +109,7 @@ test("an @ offers activities and events, and posts links to them", async ({
   const posted = comments(aoife)
     .getByRole("listitem")
     .filter({ hasText: title });
-  await expect(posted.getByRole("link")).toHaveCount(2);
+  await expect(posted.locator("a[data-mention]")).toHaveCount(2);
   await expect(box(aoife)).toHaveValue("");
   expect(asked).toBe(1);
 
@@ -192,7 +192,18 @@ test("an @ finds a member once they have commented, and not before", async ({
   await look();
   await list(aoife).getByRole("option", { name: joined }).click();
   await comments(aoife).getByRole("button", { name: "Post comment" }).click();
+  const posted = comments(aoife)
+    .getByRole("listitem")
+    .filter({ hasText: joined });
+  // Their own name leads to their own page, and a rider's to theirs, though
+  // they have published nothing.
+  await expect(posted.getByRole("link", { name: AOIFE })).toHaveAttribute(
+    "href",
+    `/riders/${AOIFE}`,
+  );
+  await posted.getByRole("link", { name: joined }).click();
+  await expect(aoife).toHaveURL(new RegExp(`/riders/${joined}$`));
   await expect(
-    comments(aoife).getByRole("listitem").filter({ hasText: joined }),
-  ).toBeVisible();
+    aoife.getByRole("heading", { level: 1, name: joined }),
+  ).toBeVisible({ timeout: 30000 });
 });

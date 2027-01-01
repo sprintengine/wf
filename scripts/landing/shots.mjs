@@ -6,7 +6,7 @@
 //
 //   node scripts/landing/shots.mjs                     from https://wingfoil.ie
 //   node scripts/landing/shots.mjs --base http://127.0.0.1:4173
-//   node scripts/landing/shots.mjs --only phone,tide   some of them: phone, laptop, tide, community, keel
+//   node scripts/landing/shots.mjs --only phone,tide   some of them: phone, laptop, tide, community, webcam, keel
 //   node scripts/landing/shots.mjs --hour 13           the hour of today that the pages are told it is
 //
 // The phone's and the laptop's stand in for the site itself, which runs there
@@ -23,6 +23,12 @@
 // VITE_MARKET_DEV_USER=niamh. The pages are the real ones. What is on them is
 // made up here: the events, the riders and the ride (./ride.mjs), whose figures
 // the site's own code works out.
+//
+// `webcam` (a rider's video on "Add a webcam", behind it the webcam made of it)
+// needs that page too: a working copy with VITE_FEATURE_COMMENTS=1 and
+// VITE_MARKET_DEV_USER=niamh, the video as Motion JPEG, and where it was
+// filmed: --video beach.mjpeg --at 53.47,-6.12,163 (the last the way it looks).
+// The film of the webcam's water is made apart: webcam.mp4 and webcam-sm.mp4.
 //
 // It writes WebP files to public/landing with `cwebp` and `img2webp`, and
 // the film with `ffmpeg` (`brew install webp ffmpeg`), and prints where the
@@ -81,8 +87,8 @@ function noonIsh() {
   return now.getTime() + (HOUR - irish) * 3600000;
 }
 /** A browser that has been to the site before, so that `/` is the Spot finder. */
-async function fresh(options) {
-  const context = await browser.newContext(options);
+async function fresh(options, from = browser) {
+  const context = await from.newContext(options);
   await context.clock.install({ time: noonIsh() });
   await context.addInitScript(() =>
     localStorage.setItem("wingfoil.visited.v1", "1"),
@@ -386,6 +392,47 @@ const fromAbove = async (id) => {
 };
 if (ONLY.includes("keel"))
   writeFileSync(join(OUT, "keel.webp"), await fromAbove("keel"));
+
+// ---- a spot filmed on "Add a webcam", with the rider's video as the camera
+if (ONLY.includes("webcam")) {
+  const [latitude, longitude, facing] = arg("at", "").split(",").map(Number);
+  const phone = await chromium.launch({
+    args: [
+      "--use-fake-ui-for-media-stream",
+      "--use-fake-device-for-media-stream",
+      `--use-file-for-fake-video-capture=${arg("video")}`,
+    ],
+  });
+  const context = await fresh(
+    {
+      ...PHONE_BROWSER,
+      geolocation: { latitude, longitude, accuracy: 8 },
+      permissions: ["geolocation", "camera"],
+    },
+    phone,
+  );
+  const page = await context.newPage();
+  await open(page, "/add-webcam");
+  await button(page, "Take video").tap();
+  await button(page, "Start filming").tap();
+  // Held upright, its back to what it films.
+  await page.evaluate((alpha) => {
+    for (let i = 0; i < 3; i++)
+      window.dispatchEvent(
+        new DeviceOrientationEvent("deviceorientationabsolute", {
+          ...{ alpha, beta: 90, gamma: 0, absolute: true },
+        }),
+      );
+  }, 360 - facing);
+  await page.waitForTimeout(34000);
+  await button(page, "Stop filming").tap();
+  // Far enough out to see the water that it looks over.
+  await page.waitForTimeout(4000);
+  await button(page, "Zoom out").tap();
+  await page.waitForTimeout(8000);
+  await save(page, "phone-webcam");
+  await phone.close();
+}
 
 // ---- the community's pages, with made-up riders on them
 if (ONLY.includes("community")) {

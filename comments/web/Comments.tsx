@@ -32,6 +32,7 @@ import {
   Dialog,
   Heading,
   LevelMark,
+  Link,
   Pressable,
   SeaScene,
   Skeleton,
@@ -55,6 +56,7 @@ const styles = tv({
     gate: "flex flex-wrap items-center gap-3",
     list: "m-0 grid list-none gap-6 p-0",
     comment: "flex items-start gap-3",
+    face: "shrink-0 rounded-full",
     column: "grid min-w-0 flex-1 gap-1",
     head: "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1",
     name: "min-w-0 text-prose font-semibold wrap-anywhere text-ink",
@@ -604,21 +606,45 @@ function OneComment({
   const { author, mine, reports, upvotes, upvoted } = comment;
   // Only the site's team is told how many reports there are.
   const team = reports !== undefined;
+  const picture = (
+    <Avatar
+      name={author.displayName}
+      face={author.face}
+      src={author.avatarUrl}
+      size="sm"
+      friend={author.friend}
+    />
+  );
+  const name = (
+    <>
+      {author.displayName}
+      {author.friend && <span className="sr-only">, friend</span>}
+    </>
+  );
   return (
     <li className={s.comment()} data-comment={comment.id}>
-      <Avatar
-        name={author.displayName}
-        face={author.face}
-        src={author.avatarUrl}
-        size="sm"
-        friend={author.friend}
-      />
+      {author.href ? (
+        // The name beside it is the same link, and the one that is read out.
+        <a
+          className={s.face()}
+          href={author.href}
+          tabIndex={-1}
+          aria-hidden="true"
+        >
+          {picture}
+        </a>
+      ) : (
+        picture
+      )}
       <div className={s.column()}>
         <div className={s.head()}>
-          <span className={s.name()}>
-            {author.displayName}
-            {author.friend && <span className="sr-only">, friend</span>}
-          </span>
+          {author.href ? (
+            <Link plain className={s.name()} href={author.href}>
+              {name}
+            </Link>
+          ) : (
+            <span className={s.name()}>{name}</span>
+          )}
           {author.level && <LevelMark level={author.level} size={18} />}
           {author.staff && <Tag>Team</Tag>}
           <time className={s.time()} dateTime={comment.createdAt}>

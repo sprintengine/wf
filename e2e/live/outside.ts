@@ -6,6 +6,7 @@
  * refused, and named (`refused`), so a new dependency is noticed.
  */
 import {
+  createHmac,
   createPrivateKey,
   createPublicKey,
   createSign,
@@ -62,6 +63,35 @@ export function tokenFor(
     .sign(createPrivateKey(signedBy))
     .toString("base64url");
   return `${head}.${claims}.${signature}`;
+}
+
+/** What Clerk signs the events it sends with. */
+export const WEBHOOK_KEY = `whsec_${Buffer.from("for-the-live-tests-only").toString("base64")}`;
+
+export function clerkSigned(body: string, key: string): Record<string, string> {
+  const at = String(Math.floor(Date.now() / 1000));
+  const signature = createHmac(
+    "sha256",
+    Buffer.from(key.replace("whsec_", ""), "base64"),
+  )
+    .update(`msg_live.${at}.${body}`)
+    .digest("base64");
+  return {
+    "Content-Type": "application/json",
+    "svix-id": "msg_live",
+    "svix-timestamp": at,
+    "svix-signature": `v1,${signature}`,
+  };
+}
+
+/** An email as the site hands it to Cloudflare. */
+export interface Email {
+  to: string;
+  from: { email: string; name: string };
+  replyTo?: string;
+  subject: string;
+  html: string;
+  text: string;
 }
 
 /** Dublin Bay, as far as this coast knows: water inside, land everywhere else. */
@@ -122,6 +152,10 @@ function coastTile(z: number, x: number, y: number): Uint8Array {
 export class Outside {
   /** Every notification handed to Expo, in order. */
   readonly pushed: ExpoMessage[] = [];
+  /** Every email handed to Cloudflare, in order. */
+  readonly emails: Email[] = [];
+  /** Set to have no email taken, as happens. */
+  emailIsDown = false;
   /** The accounts Clerk was told to delete, by id. */
   readonly deleted: string[] = [];
   /** Addresses asked for that nobody here answers. */
@@ -133,6 +167,10 @@ export class Outside {
     switch (url.hostname) {
       case "api.clerk.com":
         return this.clerk(url, method);
+      case "email.test":
+        if (this.emailIsDown) return json({}, 500);
+        this.emails.push(JSON.parse(body) as Email);
+        return json({ messageId: `email-${this.emails.length}` });
       case "exp.host":
         return this.expo(url.pathname, body);
       case "tiles.openfreemap.org":

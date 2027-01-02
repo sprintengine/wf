@@ -96,6 +96,34 @@ export async function lastRead(
   }
 }
 
+/**
+ * One of the site's own lists of places, which change with a release, if that:
+ * the one this browser has will do, and the newest is asked for behind it for
+ * the next visit. `early` is a request already made for it (./boot.ts).
+ */
+export async function readPlaces<T>(
+  url: string,
+  signal?: AbortSignal,
+  early?: Promise<Response>,
+): Promise<T> {
+  const newest = (signal?: AbortSignal) =>
+    fetch(url, { cache: "no-cache", signal });
+  const last = early ? null : await lastRead(url);
+  if (last)
+    void newest()
+      .then(async (r) => {
+        if (!r.ok) return;
+        await r.arrayBuffer();
+        noteRead(url);
+      })
+      .catch(() => {});
+  const response = last?.response ?? (await (early ?? newest(signal)));
+  if (!response.ok) throw new Error("The spots could not be loaded.");
+  const places = (await response.json()) as T;
+  if (!last) noteRead(url);
+  return places;
+}
+
 const listeners = new Set<() => void>();
 let telling = 0;
 /** Calls `listener` once a page that opened on the last forecast has a newer one. */

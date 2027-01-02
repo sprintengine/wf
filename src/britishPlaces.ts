@@ -1,4 +1,5 @@
 import type { Spot } from "../force5/src/weather";
+import { readPlaces } from "../force5/src/lastRead";
 import { shoreFacing } from "../force5/src/shoreFacing";
 import { FEATURES } from "../shared/web/features";
 
@@ -10,12 +11,11 @@ import { FEATURES } from "../shared/web/features";
  */
 export async function britishPlaces(signal?: AbortSignal): Promise<Spot[]> {
   if (!FEATURES.britain) return [];
-  const res = await fetch(`${import.meta.env.BASE_URL}riding-locations.json`, {
+  const places = await readPlaces<(Spot & { id: string })[]>(
+    `${import.meta.env.BASE_URL}riding-locations.json`,
     signal,
-    cache: "no-cache",
-  });
-  if (!res.ok) throw new Error("The spots could not be loaded.");
-  return ((await res.json()) as (Spot & { id: string })[])
+  );
+  return places
     .filter((place) => place.id.startsWith("gb-"))
     .map((place) => ({
       ...place,

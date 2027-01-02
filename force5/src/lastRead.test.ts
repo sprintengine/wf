@@ -5,6 +5,7 @@ import {
   lastReadAt,
   noteRead,
   onNewerRead,
+  readPlaces,
 } from "./lastRead";
 import {
   availableModels,
@@ -128,5 +129,39 @@ describe("the map's pointer", () => {
     await vi.advanceTimersByTimeAsync(300);
     const [model] = await availableModels(undefined, [requireModel("ecmwf")]);
     expect(model.available).toBe(true);
+  });
+});
+
+describe("the site's own lists of places", () => {
+  const places = [{ id: "gb-rhosneigr" }];
+
+  it("open on the one this browser has where the network has no answer", async () => {
+    noteRead("/riding-locations.json");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_: string, init?: RequestInit) => {
+        if (init?.cache === "force-cache") return answer(places, "1");
+        throw new TypeError("Failed to fetch");
+      }),
+    );
+    expect(await readPlaces("/riding-locations.json")).toEqual(places);
+  });
+
+  it("are waited for on a first visit, and kept for the next", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => answer(places, "1")),
+    );
+    expect(await readPlaces("/riding-locations.json")).toEqual(places);
+    expect(lastReadAt("/riding-locations.json")).toBe(NOON);
+  });
+
+  it("are not kept where the server has none", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("", { status: 503 })),
+    );
+    await expect(readPlaces("/riding-locations.json")).rejects.toThrow();
+    expect(lastReadAt("/riding-locations.json")).toBeNull();
   });
 });

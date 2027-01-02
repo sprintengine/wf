@@ -216,9 +216,10 @@ enabled = false             # For Britain; the site does not show it yet.
 
 [[jobs]]
 id = "blend"
-models = ["blend", "wave-blend"]
+models = ["blend", "wave-blend", "readings"]
 minutes = [5]               # Hourly, from whatever the wind jobs have published by
-timeout_seconds = 600       # then, and the wave blend from whatever the wave jobs have:
+timeout_seconds = 600       # then, and the wave blend from whatever the wave jobs have,
+                            # and the cards' readings from those and the weather's:
                             # within the hour of any wave run landing, whichever
                             # slot that model keeps, without a slot of its own.
 

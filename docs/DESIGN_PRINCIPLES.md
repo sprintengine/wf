@@ -2853,6 +2853,10 @@ and the graph view", "the social tab", "the chart" and its layers.
   your stars here". Never what is obvious on the screen, such as how to zoom.
 - **Offered once, on a first visit,** by a card in the middle of the map: Take
   the tour, or Not now. It is in the menu after that, on a phone too.
+- **The card stands out.** The owner found it "a little bit hard to see because
+  it's the same colour as the background". Its edge runs from pink to violet,
+  a light runs round it once as each step comes, and in dark it is a step
+  lighter than the page.
 - **Nothing is dimmed or blocked.** What a card is about has a ring in the
   focus colour, and a rider who goes ahead is met where they are.
 - **Installing the site waits** for the next visit (shared/web/firstVisit.ts).

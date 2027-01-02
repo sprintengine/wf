@@ -19,6 +19,8 @@ import {
   type WaveFrameReader,
 } from "../force5/src/waveFrames";
 import type { WaveView } from "../force5/src/waveField";
+import { loadWaveManifest } from "../force5/src/manifests";
+import { forecastUrl } from "../force5/src/urls";
 import { clock, dayShort } from "./strip";
 
 async function json(url: string) {
@@ -28,10 +30,16 @@ async function json(url: string) {
 }
 
 const readers = new Map<WaveFrameModel, WaveFrameReader>();
+/** One file of `model`'s. Its pointer is the one the rest of the page reads. */
+const readOf = (model: WaveFrameModel) => {
+  const pointer = forecastUrl(WAVE_FRAME_SOURCES[model].url);
+  return (url: string): Promise<unknown> =>
+    url === pointer ? loadWaveManifest(model) : json(url);
+};
 const readerOf = (model: WaveFrameModel) => {
   let reader = readers.get(model);
   if (!reader) {
-    reader = waveFrameReader(json, Date.now, model);
+    reader = waveFrameReader(readOf(model), Date.now, model);
     readers.set(model, reader);
   }
   return reader;

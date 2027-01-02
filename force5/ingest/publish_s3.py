@@ -39,6 +39,9 @@ The blends are runs too, at schemaVersion 2 (docs/TILING_DESIGN.md, decision 6):
         series is under `spotBlend` in the square it falls in. No frames.
 - wave-blend  every riding place's sea state across the wave models
         (force5/src/waveBlend.ts), the same shape with its places under `spotWaveBlend`.
+- readings  what a card says of every riding place beside its wind
+        (force5/src/spotReadings.ts), the same shape with its places under
+        `spotReadings` and the steps their series have in `axes`.
 
 The other kinds are at schemaVersion 1 and are single files, or (tide) a pointer
 and its station files:
@@ -107,7 +110,7 @@ PRECONDITION_CODES = ("PreconditionFailed", "412", "ConditionalRequestConflict",
 UNSUPPORTED_CONDITION_CODES = ("NotImplemented", "501")
 MISSING_CODES = ("NoSuchKey", "NotFound", "404")
 # Kinds published as a run directory and a schemaVersion 2 pointer.
-RUN_KINDS = ("wind", "wave", "weather", "current", "blend", "wave-blend")
+RUN_KINDS = ("wind", "wave", "weather", "current", "blend", "wave-blend", "readings")
 
 
 def error_code(error):
@@ -306,7 +309,8 @@ def validate_bundle(public, model, max_age_hours=12, now=None):
         # exactly as the adapter held it, and every file of the run is uploaded.
         whole, files, objects = run_bundle(public, model, manifest)
         validator = {"wind": validate_wind_bundle, "blend": validate_blend_bundle,
-                     "wave-blend": validate_wave_blend_bundle}.get(kind, validate_variables_bundle)
+                     "wave-blend": validate_wave_blend_bundle,
+                     "readings": validate_readings_bundle}.get(kind, validate_variables_bundle)
         validator(files, model, whole, run, now)
         return manifest, body, objects
     validator = {"tide": validate_tide_bundle,
@@ -704,6 +708,67 @@ def validate_blend_bundle(files, model, manifest, run, now):
     if rule is not None and (not isinstance(rule, dict) or not isinstance(rule.get("model"), str)
                              or not isinstance(rule.get("then"), str)):
         raise ValueError("The blend's lead is malformed")
+
+
+READINGS_KEY = "spotReadings"  # The cards' readings' per-spot key (squares.SPOT_KEYS).
+# The WMO code, tenths of a degree, per cent and tenths of a millimetre in a step; and the
+# sea's centimetres, tenths of a second and degrees (force5/src/spotReadings.ts).
+READINGS_WEATHER = {"code": (0, 99), "air": (-600, 600), "cloud": (0, 100), "rain": (0, 10000)}
+READINGS_SEA = {"height": (0, 3000), "period": (0, 400), "from": (0, 359)}
+
+
+def validate_readings_bundle(files, model, manifest, run, now):
+    """What a card says of every riding place (force5/src/spotReadings.ts).
+
+    The shape of the blends' runs: `run` is the hour it was worked out, there are
+    no frames, and the places are under `spotReadings` in its squares. `axes` lists
+    the steps the places' series have, each in order into `times`; a place carries
+    its weather, its sea or both, each naming its steps by number with a whole
+    number or null at every one.
+    """
+    times, axes, spots = manifest.get("times"), manifest.get("axes"), manifest.get(READINGS_KEY)
+    if manifest.get("frames"):
+        raise ValueError("Readings have no frames")
+    if (manifest.get("spots") or {}).get("keys") != [READINGS_KEY]:
+        raise ValueError(f"The readings' squares carry {READINGS_KEY} and nothing else")
+    if not isinstance(times, list) or not times or not all(isinstance(t, str) for t in times):
+        raise ValueError("Readings need the times they cover")
+    moments = [datetime.fromisoformat(t.replace("Z", "+00:00")) for t in times]
+    if any(b <= a for a, b in zip(moments, moments[1:])):
+        raise ValueError("The readings' times must be distinct and in order")
+    if manifest.get("coverage") != {"from": times[0], "to": times[-1]}:
+        raise ValueError("The readings' coverage must be their first and last time")
+    if moments[-1] < now:
+        raise ValueError("The readings end before now")
+    if not isinstance(axes, list) or not axes or not all(
+            isinstance(steps, list) and steps and all(whole(c) and 0 <= c < len(times) for c in steps)
+            and all(b > a for a, b in zip(steps, steps[1:])) for steps in axes):
+        raise ValueError("The readings' steps are malformed")
+    sources = manifest.get("sources")
+    if not isinstance(sources, list) or not all(
+            isinstance(source, dict) and isinstance(source.get("id"), str)
+            and source.get("kind") in ("wave", "weather") for source in sources) \
+            or {source["kind"] for source in sources} != {"wave", "weather"}:
+        raise ValueError("Readings must name the wave and weather models they read")
+    if not isinstance(spots, dict) or not spots:
+        raise ValueError("Readings need the places they describe")
+    for spot, place in spots.items():
+        if not isinstance(place, dict) or not place or not set(place) <= {"weather", "sea"}:
+            raise ValueError(f"The readings for {spot} are malformed")
+        for part, limits in (("weather", READINGS_WEATHER), ("sea", READINGS_SEA)):
+            values = place.get(part)
+            if values is None:
+                continue
+            if not isinstance(values, dict) or set(values) != {"axis", *limits} \
+                    or not whole(values["axis"]) or not 0 <= values["axis"] < len(axes):
+                raise ValueError(f"The readings' {part} for {spot} is malformed")
+            steps = len(axes[values["axis"]])
+            for key, (low, high) in limits.items():
+                series = values[key]
+                if not isinstance(series, list) or len(series) != steps or not all(
+                        value is None or (whole(value) and low <= value <= high)
+                        for value in series):
+                    raise ValueError(f"The readings' {key} for {spot} is malformed")
 
 
 WAVE_BLEND_KEY = "spotWaveBlend"  # The wave blend's per-spot key (squares.SPOT_KEYS).

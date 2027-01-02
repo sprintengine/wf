@@ -88,7 +88,11 @@ export default function BrowsePage() {
   const { search } = useLocation();
   const query = useMemo(() => parseListingQuery(search), [search]);
   const key = search.toString();
-  const result = useAsync(() => api.listListings(query), [api, key]);
+  const result = useAsync(
+    () => api.listListings(query),
+    [api, key],
+    `market?${key}`,
+  );
 
   // The search box is typed into freely and only applied on submit or a pause.
   const [text, setText] = useState(query.q ?? "");

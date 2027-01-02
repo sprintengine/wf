@@ -3,14 +3,16 @@
  * messages and where the viewer came in, and hands the page the things a member can do. The arithmetic is `thread.ts`'s, and tested
  * there; this is the effects around it.
  */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSiteAuth } from "../../shared/web/auth";
+import { remember, remembered, unremember } from "../../shared/web/remembered";
 import type {
   FollowLevel,
   Member,
   Message,
   Reaction,
   Thread,
+  ThreadView,
 } from "../shared/types";
 import {
   ApiRequestError,
@@ -87,8 +89,19 @@ export function useNow(everyMs = 60_000): Date {
   return now;
 }
 
+const readyOf = (view: ThreadView): Ready => ({
+  status: "ready",
+  thread: view.thread,
+  stream: startStream(view),
+  entry: entryOf(view.thread),
+});
+
 export function useThread(id: string) {
   const api = useApi();
+  const auth = useSiteAuth();
+  const session = useRef(auth);
+  session.current = auth;
+  const name = `community/thread/${id}`;
   const [state, setState] = useState<ThreadState>({ status: "loading" });
   const [paging, setPaging] = useState(false);
   /** Something a reader asked for did not happen, in words. One at a time. */
@@ -118,15 +131,13 @@ export function useThread(id: string) {
     api.getThread(id).then(
       (view) => {
         if (!current) return;
-        set({
-          status: "ready",
-          thread: view.thread,
-          stream: startStream(view),
-          entry: entryOf(view.thread),
-        });
+        remember(name, session.current, view);
+        set(readyOf(view));
       },
       (error: unknown) => {
         if (!current) return;
+        if (error instanceof ApiRequestError && error.status === 404)
+          unremember(name);
         set(
           error instanceof ApiRequestError && error.status === 404
             ? { status: "missing" }
@@ -316,8 +327,18 @@ export function useThread(id: string) {
     [api, id, change],
   );
 
+  /**
+   * The thread as this browser last had it, to read until it is in
+   * (shared/web/remembered.ts).
+   */
+  const last = useMemo(() => {
+    const view = remembered<ThreadView>(name, auth);
+    return view && readyOf(view);
+  }, [name, auth]);
+
   return {
     state,
+    last,
     paging,
     failure,
     setFailure,

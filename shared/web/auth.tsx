@@ -22,6 +22,7 @@ import {
 } from "react";
 import { publishAccount, useHoldsAccount } from "./account";
 import { forgetFace } from "./face";
+import { forgetRemembered } from "./remembered";
 import {
   setSignedInHint,
   setSigningIn,
@@ -99,17 +100,23 @@ function devUserNow(): string | undefined {
   }
 }
 
-/** `home` is the section's own root (`/market`), where a sign-out lands. */
-export function SiteAuthProvider({
-  home,
-  children,
-}: {
+interface ProviderProps {
+  /** The section's own root (`/market`), where a sign-out lands. */
   home: string;
   children: ReactNode;
-}) {
-  // The provider may stand once in a page: this one is it, and an AccountRider
-  // elsewhere in the page stands aside. One under it asks `useInSiteAuth`.
-  useHoldsAccount();
+}
+
+/**
+ * The sign-in of a section that has one of its own. The provider may stand once
+ * in a page, and the map the section was opened over may hold it
+ * (AccountRider): it is drawn from the moment that one has let go.
+ */
+export function SiteAuthProvider(props: ProviderProps) {
+  return useHoldsAccount(true) ? <HeldAuthProvider {...props} /> : null;
+}
+
+/** The provider itself, for a caller that holds the page's one already. */
+export function HeldAuthProvider({ home, children }: ProviderProps) {
   if (publishableKey && globalThis.window && signInElsewhere())
     return <Session value={elsewhere}>{children}</Session>;
   if (publishableKey) {
@@ -209,6 +216,7 @@ function ClerkBridge({
         // Forgotten first: the provider leaves the page as it signs out.
         setSignedInHint(false);
         forgetFace();
+        forgetRemembered();
         return signOut({ redirectUrl: home });
       },
     }),

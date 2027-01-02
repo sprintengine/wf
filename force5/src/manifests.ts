@@ -4,6 +4,7 @@
 // instead of hiding future work.
 import { takeEarly } from "./boot";
 import { liveModels, requireModel, type ModelEntry } from "./catalog";
+import { lastRead, lastReadAt, newerRead, noteRead } from "./lastRead";
 import {
   checkSpotIndex,
   loadSpotSquares,
@@ -132,9 +133,17 @@ async function fetchManifest(
   if (tag && known && known.url === url && known.tag === tag) {
     void response.body?.cancel().catch(() => {});
     known.at = Date.now();
+    noteRead(url);
     return known.manifest;
   }
-  const body = await response.json();
+  const manifest = checked(entry, await response.json());
+  cached.set(entry.id, { url, at: Date.now(), manifest, tag });
+  noteRead(url);
+  return manifest;
+}
+
+/** A pointer's body, held to its model's contract. */
+function checked(entry: ModelEntry, body: unknown): AnyManifest {
   // The registry, not the file, decides which contract to hold it to: a wind
   // URL that suddenly answers with a wave bundle is a fault, not a conversion.
   const manifest =
@@ -142,11 +151,69 @@ async function fetchManifest(
       ? validateWaveManifest(body as WaveManifest)
       : entry.kind === "weather"
         ? validateWeatherManifest(body as WeatherManifest)
-        : validateManifest(body);
+        : validateManifest(body as Manifest);
   if (manifest.model !== entry.id)
     throw new Error("The forecast source does not match the requested model.");
-  cached.set(entry.id, { url, at: Date.now(), manifest, tag });
   return manifest;
+}
+
+/** The pointers opened on as they were last read, until the newest is in. */
+const opening = new Map<string, Promise<AnyManifest>>();
+
+async function openLast(
+  entry: ModelEntry,
+  url: string,
+): Promise<AnyManifest | null> {
+  const last = await lastRead(url);
+  if (!last || cached.has(entry.id)) return null;
+  const { response, at } = last;
+  const tag =
+    response.headers.get("etag") ?? response.headers.get("last-modified");
+  const manifest = checked(entry, await response.json());
+  // Asked about less than five minutes ago, it is the newest there is.
+  cached.set(entry.id, { url, at, manifest, tag });
+  return manifest;
+}
+
+/** The newest pointer; the one in hand where the network does not answer. */
+const newestOrHeld = (id: string, url: string): Promise<AnyManifest> =>
+  loadAnyManifest(id).catch((reason: unknown) => {
+    const held = cached.get(id);
+    if (reason instanceof ManifestUnavailableError && reason.status === 404)
+      throw reason;
+    if (held?.url !== url || lastReadAt(url) === null) throw reason;
+    return held.manifest;
+  });
+
+/**
+ * A model's pointer for the map and the finder to open on: the one in hand, or
+ * the last this browser read (./lastRead.ts), with the newest asked for behind
+ * it, which `onNewerRead` hears of where it is another. Where the newest cannot
+ * be had, the last one read stands.
+ */
+export function openManifest(
+  id: string,
+  signal?: AbortSignal,
+): Promise<AnyManifest> {
+  const entry = requireModel(id);
+  const url = forecastUrl(entry.manifestUrl);
+  let open = opening.get(id);
+  if (!open && !cached.has(id) && !missing.has(id) && !inflight.has(url)) {
+    const done = () => void opening.delete(id);
+    open = openLast(entry, url)
+      .catch(() => null)
+      .then((last) => {
+        const newest = newestOrHeld(id, url);
+        newest
+          .then((manifest) => {
+            if (last && manifest !== last) newerRead();
+          }, done)
+          .then(done);
+        return last ?? newest;
+      });
+    opening.set(id, open);
+  }
+  return abortable(open ?? newestOrHeld(id, url), signal);
 }
 
 /**
@@ -235,6 +302,7 @@ export function clearManifestCache(id?: string): void {
   if (id === undefined) {
     cached.clear();
     missing.clear();
+    opening.clear();
   } else {
     cached.delete(id);
     missing.delete(id);
@@ -271,7 +339,7 @@ export function availableModels(
   return Promise.all(
     models.map(async (entry): Promise<ModelAvailability> => {
       try {
-        const manifest = await loadAnyManifest(entry.id, signal);
+        const manifest = await openManifest(entry.id, signal);
         const wave = isWaveManifest(manifest);
         const weather = isWeatherManifest(manifest);
         return {

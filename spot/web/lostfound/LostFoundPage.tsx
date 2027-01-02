@@ -31,6 +31,7 @@ import { SpotOptions, usePlaces } from "../../../shared/web/AskDialog";
 import { useAccount } from "../../../shared/web/account";
 import { FEATURES } from "../../../shared/web/features";
 import { said } from "../../../shared/web/http";
+import { openPage } from "../../../shared/web/openPage";
 import { signedInHint } from "../../../shared/web/riderSync";
 import { useExactTitle } from "../../../shared/web/usePageTitle";
 import { LOST_FOUND_TITLE } from "../../../site/shared/pageTitle";
@@ -401,7 +402,7 @@ export default function LostFoundPage() {
         onTakeDown={async (report) => {
           await api.takeDown(report.id);
           // Its own page has nothing left to show.
-          if (only) window.location.assign(LOST_FOUND_HREF);
+          if (only) openPage(LOST_FOUND_HREF);
           else load();
         }}
         onClose={close}

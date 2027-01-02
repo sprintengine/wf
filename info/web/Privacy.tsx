@@ -16,9 +16,12 @@
  *   (shared/web/favourites.ts), what a phone that gets notifications was set
  *   up with (shared/web/push.ts), the place "Use my location" found
  *   (src/finder/location.ts), the map's last view and layers (src/lastView.ts,
- *   src/App.tsx) and what an @ in a comment offers
+ *   src/App.tsx), when each forecast file was last read
+ *   (force5/src/lastRead.ts), what the community, the marketplace and the
+ *   leaderboards last answered (shared/web/remembered.ts) and what an @ in a comment offers
  *   (shared/web/mentionList.ts). Signed in, the star ratings and the starred
  *   spots are sent to the account (shared/web/useRiderSync.tsx); nothing else.
+ *   The service worker keeps the site's own page (public/sw.js).
  * - Notifications (notifications/): what is kept, for KEPT_DAYS, and the
  *   address a browser gives for being told with the site closed.
  * - Requests: the site and its forecast files on Cloudflare, the map's tiles
@@ -150,6 +153,16 @@ export function PrivacyPage() {
             the last forecast of the spots you opened, up to 12, so their pages
             open faster the next time;
           </li>
+          <li>
+            when the map's forecast was last read, and a copy of the site's own
+            page, so the site opens at once, and without a connection;
+          </li>
+          {(FEATURES.community || FEATURES.market || FEATURES.sessions) && (
+            <li>
+              what the last pages you opened of the community, the marketplace
+              and the leaderboards said, for three days or until you sign out;
+            </li>
+          )}
           <li>your location, if you pressed "Use my location";</li>
           {FEATURES.comments && (
             <li>

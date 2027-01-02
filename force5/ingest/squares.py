@@ -38,9 +38,10 @@ SCHEMA_VERSION = 2
 # which is now the name of the square index. `spotBlend` is the blend's own
 # consensus per riding place (src/spotBlend.ts), which the blend publishes as a
 # run of its own, and which no model carries; `spotWaveBlend` is the wave blend's
-# (force5/src/waveBlend.ts), likewise.
+# (force5/src/waveBlend.ts) and `spotReadings` the cards' readings
+# (force5/src/spotReadings.ts), likewise.
 SPOT_KEYS = ("spotForecasts", "spotSeries", "spotCoverage", "spotMembers", "spotCells",
-             "spotBlend", "spotWaveBlend")
+             "spotBlend", "spotWaveBlend", "spotReadings")
 SQUARE_URL = "spots/{square}.json"
 # The same data again, a gzip member a spot, end to end: a page about one spot
 # asks for that spot's bytes alone (`spot_pack`).

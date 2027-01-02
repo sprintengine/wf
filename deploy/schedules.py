@@ -63,6 +63,7 @@ DESCRIPTIONS = {
     "shelf-temperature": "North-West Shelf sea temperature (Met Office)",
     "blend": "Every spot's wind blend, for the map's stars",
     "wave-blend": "Every spot's wave blend, across the wave models",
+    "readings": "What a card says of every spot, across the wave and weather models",
     "wind-obs": "Wind observations (Met Éireann stations, Marine Institute buoys)",
     "warnings": "Met Éireann weather warnings, land and marine",
     "water-quality": "EPA bathing water notices near the riding places",
@@ -113,7 +114,7 @@ RESOURCES = {
     "gfs-weather": MODEL,
     "ecmwf-weather": MODEL,
     "ecmwf-ens": ENSEMBLE, "harmonie-eps": ENSEMBLE, "gefs": ENSEMBLE,
-    "tides": FEED, "sea-temperature": FEED, "blend": FEED, "wave-blend": FEED, "wind-obs": FEED,
+    "tides": FEED, "sea-temperature": FEED, "blend": FEED, "wave-blend": FEED, "readings": FEED, "wind-obs": FEED,
     "warnings": FEED, "water-quality": FEED,
     "mi-swan": FEED, "currents": FEED, "shelf-temperature": FEED,
     # The archive decodes a new run's frames one at a time into Python lists, and
@@ -151,6 +152,9 @@ MEASURED_PEAK_MB = {
     # bundled force5/blend/waves.ts over a full-size synthetic run (GFS-Wave's ten
     # days and SWAN's six at every riding place), measured natively on 4 November 2026.
     "wave-blend": 290,
+    # The live runs of 2 January 2027 at all 495 places, on Linux: 174 MB for the bundled
+    # force5/blend/readings.ts, a square at a time, with the worker and the script around it.
+    "readings": 315,
 }
 # A ceiling an edit may not go below: an OOM kill stops a model without a word.
 MIN_HEADROOM = 1.5

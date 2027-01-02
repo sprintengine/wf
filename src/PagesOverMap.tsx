@@ -1,28 +1,24 @@
 /**
- * The map, with a rider's account and its settings, Help, the AI page, "Our model, explained", the spot pages, the
- * information pages (privacy, terms, support) and the page of each thing riders
- * put on the map (an event, a shared session, something lost or found) opened
- * over it rather than in its place.
+ * The site after its first page: one page at a time, drawn in place, over the
+ * map once there is one.
  *
- * Each of those is a bundle of its own (src/main.tsx), and a link to one used
- * to be a page load: coming back from /ai rebooted the map, its manifests,
- * its tiles and every layer drawn again. Opened from the map, they are now
- * drawn over it, with the URL pushed, while the map stays mounted underneath,
- * hidden and inert. Back, the page's own way back to the chart and Escape all
- * take the rider to the map exactly as it was.
+ * Every section is a bundle of its own, and a link from one to another used to
+ * be a page load: coming back from /ai rebooted the map, its manifests, its
+ * tiles and every layer drawn again. They are now all drawn here, with the URL
+ * pushed, while the map stays mounted underneath, hidden and inert. Back, the
+ * page's own way back to the chart and Escape all take the rider to the map
+ * exactly as it was.
  *
- * Only links are taken over: a page loaded at /ai or /spot/… is drawn alone,
- * as before, and a link to the marketplace, the community or the map on
- * another spot (`/?spot=…`) is still a page load. The map is the spot finder
- * (`/`) or the full chart (`/?map`), whichever the page opened
- * over; a link to the one it was is the way back to it as it was, and a link
- * to the other brings that one up in the map's place. Help's tour (`/?tour`)
- * is the way back with that open over whichever it is.
+ * A page loaded at its own address (/market, /spot/…) is drawn alone, and the
+ * map is fetched the first time a link asks for it. The map is the spot finder
+ * (`/`) or the full chart (`/?map`), whichever the page opened over; a link to
+ * the one it was is the way back to it as it was, and a link to the other
+ * brings that one up in the map's place. Help's tour (`/?tour`) is the way back
+ * with that open over whichever it is. The landing page, and an address that
+ * nothing here answers, are still page loads.
  *
  * The settings and Help are always over the map, loaded at their own address
  * too: they show what the map has read (src/settingsData.ts, src/helpData.ts).
- * The rest of the account, loaded at its own address, has no map under it until
- * one of them is opened.
  */
 import React, {
   Suspense,
@@ -39,42 +35,131 @@ import {
   type MapAsk,
   isAiPath,
   isAccountAreaPath,
+  isAddWebcamPath,
+  isAwardPath,
+  isCommunityPath,
   isEventPath,
   isHelpPath,
   isInfoPath,
   isLostFoundPath,
+  isMarketPath,
+  isNotificationsPath,
+  isPointsPath,
+  isRidersPath,
   isSettingsPath,
   isSharedSessionPath,
   isSpotPath,
+  isSwitchedOffPath,
+  isTrackPath,
+  spotIdFromPath,
 } from "../force5/src/siteNav";
-import { OPEN_EVENT } from "../shared/web/openPage";
+import { WELCOME_PARAM } from "../landing/web/visitor";
+import { FEATURES } from "../shared/web/features";
+import { OPEN_EVENT, pagesOverMap, pushPage } from "../shared/web/openPage";
 import { answerTour, offersTour } from "../shared/web/firstVisit";
 import { PageBoundary } from "../ui/Failed";
+import { openingPath } from "./lastView";
+import { hasTravelled, latePage, type LatePage } from "./latePage";
 
-const AiApp = React.lazy(() => import("../ai/web/AiApp"));
-const loadSpotApp = () => import("../spot/web/SpotApp");
-const LazySpotApp = React.lazy(loadSpotApp);
-/**
- * A spot's page once its code is here (the idle load below), drawn as it is: a
- * lazy component suspends even then, and React holds back what replaces a
- * fallback for up to 300 ms.
- */
-let ReadySpotApp: React.ComponentType | null = null;
-const readySpotApp = () =>
-  loadSpotApp().then((app) => {
-    ReadySpotApp = app.default;
-    return app;
-  });
-const AccountPages = React.lazy(() => import("./AccountPages"));
-const HelpPage = React.lazy(() => import("./HelpPage"));
-const InfoApp = React.lazy(() => import("../info/web/InfoApp"));
-const EventPage = React.lazy(() => import("../spot/web/events/EventPage"));
-const SharedSessionPage = React.lazy(
-  () => import("../spot/web/riders/SharedSessionPage"),
-);
-const LostFoundPage = React.lazy(
-  () => import("../spot/web/lostfound/LostFoundPage"),
-);
+/** Reads what a spot's page shows, once its code is here. */
+let spots: Pick<
+  typeof import("../spot/web/SpotApp"),
+  "warmSpot" | "warmSpots"
+> | null = null;
+const spotPage = latePage(async () => {
+  const app = await import("../spot/web/SpotApp");
+  spots = app;
+  return { default: app.default };
+});
+
+/** One kind of page: the paths that are its, and its bundle. */
+interface Section {
+  is: (pathname: string) => boolean;
+  page: LatePage<{ at: string }>;
+  /**
+   * Its parts are one page, which reads the address itself: going from one to
+   * another does not start it again. Otherwise each address is its own page.
+   */
+  whole?: string;
+  /** Escape is not a way out: it would leave behind what is being written. */
+  keeps?: boolean;
+}
+
+/** In order: the account's addresses are also a rider's and the points'. */
+const SECTIONS: readonly Section[] = [
+  {
+    is: isAccountAreaPath,
+    page: latePage(() => import("./AccountPages")),
+    whole: "account",
+  },
+  {
+    is: isHelpPath,
+    page: latePage(() => import("./HelpPage")),
+    whole: "help",
+  },
+  { is: isSpotPath, page: spotPage },
+  {
+    is: isMarketPath,
+    page: latePage(() => import("../market/web/MarketApp")),
+    whole: "market",
+    keeps: true,
+  },
+  {
+    is: isCommunityPath,
+    page: latePage(() => import("../community/web/CommunityApp")),
+    whole: "community",
+    keeps: true,
+  },
+  { is: isAiPath, page: latePage(() => import("../ai/web/AiApp")) },
+  { is: isInfoPath, page: latePage(() => import("../info/web/InfoApp")) },
+  {
+    is: isEventPath,
+    page: latePage(() => import("../spot/web/events/EventPage")),
+  },
+  {
+    is: isSharedSessionPath,
+    page: latePage(() => import("../spot/web/riders/SharedSessionPage")),
+  },
+  {
+    is: isLostFoundPath,
+    page: latePage(() => import("../spot/web/lostfound/LostFoundPage")),
+  },
+  {
+    is: isNotificationsPath,
+    page: latePage(() => import("../spot/web/notifications/NotificationsPage")),
+    keeps: true,
+  },
+  {
+    is: isRidersPath,
+    page: latePage(() => import("../spot/web/riders/RidersApp")),
+    keeps: true,
+  },
+  {
+    is: isPointsPath,
+    page: latePage(() => import("../spot/web/points/PointsPage")),
+    keeps: true,
+  },
+  {
+    is: isAwardPath,
+    page: latePage(() => import("../spot/web/riders/AwardPage")),
+    keeps: true,
+  },
+  {
+    is: isTrackPath,
+    page: latePage(() => import("../spot/web/track/TrackPage")),
+    keeps: true,
+  },
+  {
+    is: isAddWebcamPath,
+    page: latePage(() => import("../spot/web/video/AddWebcam")),
+    keeps: true,
+  },
+];
+
+const sectionOf = (pathname: string): Section | null =>
+  isSwitchedOffPath(pathname, FEATURES)
+    ? null
+    : (SECTIONS.find((section) => section.is(pathname)) ?? null);
 
 /** Said on the window as the last page over the map closes. */
 export const MAP_BACK_EVENT = "wingfoil:back";
@@ -109,22 +194,28 @@ const spotUnder = (target: EventTarget | null) => {
   return at?.dataset.spotCard ?? at?.dataset.spotId ?? null;
 };
 
-/** The paths drawn over the map when a link from it asks for one. */
-export const isOverPath = (pathname: string) =>
-  isAccountAreaPath(pathname) ||
-  isHelpPath(pathname) ||
-  isAiPath(pathname) ||
-  isSpotPath(pathname) ||
-  isInfoPath(pathname) ||
-  isEventPath(pathname) ||
-  isSharedSessionPath(pathname) ||
-  isLostFoundPath(pathname);
-
-/** How many pages over the map this history entry is, 0 for the map itself. */
-const depth = (): number => {
-  const state = window.history.state as { overMap?: unknown } | null;
-  return typeof state?.overMap === "number" ? state.overMap : 0;
+/** Where the link this is in goes on this site, or null. */
+const linkUnder = (target: EventTarget | null): URL | null => {
+  const link =
+    target instanceof Element
+      ? target.closest<HTMLAnchorElement>("a[href]")
+      : null;
+  if (!link || (link.target && link.target !== "_self")) return null;
+  const url = new URL(link.href, window.location.href);
+  return url.origin === window.location.origin ? url : null;
 };
+
+/** The paths drawn in place when a link asks for one. */
+export const isOverPath = (pathname: string) => sectionOf(pathname) !== null;
+
+/**
+ * Whether an address is the map's, and one it reads by itself: not the landing
+ * page's, nor an old one that src/main.tsx puts right as the site loads.
+ */
+const isMapAddress = (url: URL) =>
+  url.pathname === "/" &&
+  !url.searchParams.has(WELCOME_PARAM) &&
+  openingPath(url.pathname, url.search) === null;
 
 const here = () =>
   window.location.pathname + window.location.search + window.location.hash;
@@ -155,11 +246,17 @@ export function followedLink(event: MouseEvent): URL | null {
 const needsMap = (over: string | null) => {
   if (over === null) return true;
   const { pathname } = new URL(over, window.location.origin);
-  return !isAccountAreaPath(pathname) || isSettingsPath(pathname);
+  return isSettingsPath(pathname) || isHelpPath(pathname);
 };
 
-export default function PagesOverMap({ Map }: { Map: React.ComponentType }) {
-  // The page over the map (its path, query and hash), or null for the map.
+/** The map, and its code asked for before it is drawn. */
+export interface TheMap {
+  Map: React.ComponentType;
+  load: () => Promise<unknown>;
+}
+
+export default function PagesOverMap({ Map, load: loadMap }: TheMap) {
+  // The page on screen (its path, query and hash), or null for the map.
   const [over, setOver] = useState<string | null>(() =>
     isOverPath(window.location.pathname) ? here() : null,
   );
@@ -204,7 +301,7 @@ export default function PagesOverMap({ Map }: { Map: React.ComponentType }) {
 
   useEffect(() => {
     const back = () => {
-      const pages = depth();
+      const pages = pagesOverMap();
       if (pages) window.history.go(-pages);
       else {
         window.history.pushState(null, "", "/" + mapSearch.current);
@@ -223,8 +320,7 @@ export default function PagesOverMap({ Map }: { Map: React.ComponentType }) {
     const open = (url: URL, instead = false) => {
       // The page that is open, pressed again.
       if (over && url.pathname + url.search + url.hash === here()) return;
-      // A page loaded at its own address has no map behind it to go back to.
-      const alone = over !== null && !depth();
+      hasTravelled();
       if (!over) {
         mapSearch.current = window.location.search;
         mapScroll.current = window.scrollY;
@@ -234,27 +330,48 @@ export default function PagesOverMap({ Map }: { Map: React.ComponentType }) {
       if (document.activeElement instanceof HTMLElement)
         document.activeElement.blur();
       if (instead) window.history.replaceState(window.history.state, "", url);
-      else
-        window.history.pushState(
-          alone ? null : { overMap: depth() + 1 },
-          "",
-          url,
-        );
+      // A page loaded at its own address has no map behind it to go back to.
+      else pushPage(url, !over);
       window.scrollTo(0, 0);
+      const was = over && sectionOf(new URL(over, url).pathname);
       setOver(here());
+      // A section that reads the address itself hears of it as it does of Back.
+      if (was && was === sectionOf(url.pathname) && was.whole)
+        window.dispatchEvent(
+          new PopStateEvent("popstate", { state: window.history.state }),
+        );
+    };
+    /** The map for the first time, under a page that was loaded without it. */
+    const openMap = (url: URL) => {
+      hasTravelled();
+      mapSearch.current = url.search;
+      window.history.pushState(null, "", url);
+      window.scrollTo(0, 0);
+      setOver(null);
     };
     const openAsked = (event: Event) => {
       const url = new URL(
         (event as CustomEvent<string>).detail,
         window.location.href,
       );
-      if (!isOverPath(url.pathname)) return;
+      if (isOverPath(url.pathname)) open(url);
+      else if (!mapped && isMapAddress(url)) openMap(url);
+      else return;
       event.preventDefault();
-      open(url);
     };
     const click = (event: MouseEvent) => {
       const url = followedLink(event);
       if (!url) return;
+      // A place on the page that is open is the browser's to go to.
+      if (
+        over &&
+        url.hash &&
+        url.pathname + url.search ===
+          window.location.pathname + window.location.search &&
+        !isAccountAreaPath(url.pathname) &&
+        !isHelpPath(url.pathname)
+      )
+        return;
       if (isOverPath(url.pathname)) {
         event.preventDefault();
         // A list's part, left for the list on a phone, is not gone back to.
@@ -263,7 +380,9 @@ export default function PagesOverMap({ Map }: { Map: React.ComponentType }) {
           (event.target as Element).closest("a")?.hasAttribute("data-back"),
         );
       } else if (!mapped) {
-        // No map to go back to: the browser loads it.
+        if (!isMapAddress(url)) return;
+        event.preventDefault();
+        openMap(url);
       } else if (
         over &&
         ((url.pathname === "/" && !url.search) || asksChart(url))
@@ -301,6 +420,7 @@ export default function PagesOverMap({ Map }: { Map: React.ComponentType }) {
         return;
       }
       if (!over || !mapped || event.key !== "Escape") return;
+      if (sectionOf(window.location.pathname)?.keeps) return;
       if (page.current?.querySelector("dialog[open], [aria-expanded='true']"))
         return;
       event.stopImmediatePropagation();
@@ -320,42 +440,57 @@ export default function PagesOverMap({ Map }: { Map: React.ComponentType }) {
     };
   }, [over, mapped]);
 
-  // A spot's page is ready before it is asked for: its code and the list of
-  // what is forecast once the map has settled, and the spot's own forecast when
-  // the mouse rests on its card or its pill.
+  // A page is ready before it is asked for. Once the map has settled, a spot's
+  // code and the list of what is forecast; and when the mouse rests on a link,
+  // a card or a pill, or a finger goes down on one, the code of the page it
+  // opens, and a spot's own forecast.
   useEffect(() => {
     if (savesData()) return;
-    const idle = window.setTimeout(
-      () =>
-        void readySpotApp()
-          .then(({ warmSpots }) => warmSpots())
-          .catch(() => {}),
-      WARM_AFTER_MS,
-    );
+    const quietly = (read: Promise<unknown>) => void read.catch(() => {});
+    const spot = (id: string) =>
+      quietly(spotPage.load().then(() => spots?.warmSpot(id)));
+    /** What a press here would open, asked for now. */
+    const warm = (target: EventTarget | null) => {
+      const id = spotUnder(target);
+      if (id) return spot(id);
+      const url = linkUnder(target);
+      if (!url || url.pathname === window.location.pathname) return;
+      const named = spotIdFromPath(url.pathname);
+      if (named) return spot(named);
+      const section = sectionOf(url.pathname);
+      if (section) quietly(section.page.load());
+      else if (!mapped && isMapAddress(url)) quietly(loadMap());
+    };
+    const idle = mapped
+      ? window.setTimeout(
+          () => quietly(spotPage.load().then(() => spots?.warmSpots())),
+          WARM_AFTER_MS,
+        )
+      : 0;
     let resting = 0;
     let on: string | null = null;
     const rest = (event: PointerEvent) => {
       if (event.pointerType !== "mouse") return;
-      const id = spotUnder(event.target);
-      if (id === on) return;
-      on = id;
+      const at =
+        spotUnder(event.target) ?? linkUnder(event.target)?.href ?? null;
+      if (at === on) return;
+      on = at;
       window.clearTimeout(resting);
-      if (id)
-        resting = window.setTimeout(
-          () =>
-            void readySpotApp()
-              .then(({ warmSpot }) => warmSpot(id))
-              .catch(() => {}),
-          REST_MS,
-        );
+      const { target } = event;
+      if (at) resting = window.setTimeout(() => warm(target), REST_MS);
+    };
+    const down = (event: PointerEvent) => {
+      if (event.button === 0) warm(event.target);
     };
     document.addEventListener("pointerover", rest, { passive: true });
+    document.addEventListener("pointerdown", down, { passive: true });
     return () => {
       window.clearTimeout(idle);
       window.clearTimeout(resting);
       document.removeEventListener("pointerover", rest);
+      document.removeEventListener("pointerdown", down);
     };
-  }, []);
+  }, [mapped, loadMap]);
 
   const wasOver = useRef(false);
   useEffect(() => {
@@ -370,8 +505,11 @@ export default function PagesOverMap({ Map }: { Map: React.ComponentType }) {
     window.dispatchEvent(new CustomEvent(MAP_ASK_EVENT, { detail: ask }));
   }, [over]);
 
-  const SpotApp = ReadySpotApp ?? LazySpotApp;
-  const path = over ? new URL(over, window.location.origin).pathname : "";
+  const at = over ? new URL(over, window.location.origin) : null;
+  const section = at && sectionOf(at.pathname);
+  const Page = section?.page.Page;
+  // A place on a page (its hash) is the same page.
+  const key = section?.whole ?? (at ? at.pathname + at.search : "");
   return (
     <>
       {/* Hidden rather than removed: the map keeps its size, its tiles and
@@ -381,43 +519,12 @@ export default function PagesOverMap({ Map }: { Map: React.ComponentType }) {
         inert={over ? true : undefined}
         aria-hidden={over ? true : undefined}
       >
-        {mapped && (
-          <Suspense fallback={null}>
-            <Map />
-          </Suspense>
-        )}
+        {mapped && <Map />}
       </div>
-      {over && (
+      {over && Page && (
         <div ref={page}>
-          <PageBoundary
-            // One part of the account, or of Help, after another is the same page.
-            key={
-              isAccountAreaPath(path)
-                ? "account"
-                : isHelpPath(path)
-                  ? "help"
-                  : path
-            }
-          >
-            <Suspense fallback={null}>
-              {isAccountAreaPath(path) ? (
-                <AccountPages at={over} />
-              ) : isHelpPath(path) ? (
-                <HelpPage at={over} />
-              ) : isAiPath(path) ? (
-                <AiApp key={over} />
-              ) : isInfoPath(path) ? (
-                <InfoApp key={over} />
-              ) : isEventPath(path) ? (
-                <EventPage key={over} />
-              ) : isSharedSessionPath(path) ? (
-                <SharedSessionPage key={over} />
-              ) : isLostFoundPath(path) ? (
-                <LostFoundPage key={over} />
-              ) : (
-                <SpotApp key={over} />
-              )}
-            </Suspense>
+          <PageBoundary key={key}>
+            <Page key={key} at={over} />
           </PageBoundary>
         </div>
       )}

@@ -327,6 +327,7 @@ export default function Tour({ offered, onStart, onMap, onEnd }: TourProps) {
         />
       )}
       <div ref={card} className="tour-card" role="region" aria-label="Tour">
+        <span key={step} className="tour-shine" aria-hidden="true" />
         {count > 0 && (
           <div className="tour-k">
             <span>

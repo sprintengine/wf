@@ -25,6 +25,7 @@
  */
 import { modelEntry } from "./catalog";
 import { FINDER_MODEL, parseChartModel } from "./chartModel";
+import { lastReadAt } from "./lastRead";
 import { forecastUrl } from "./urls";
 
 declare global {
@@ -113,6 +114,8 @@ export function startEarly(urls: readonly string[]): void {
   if (typeof window === "undefined" || typeof fetch !== "function") return;
   const early: Record<string, Promise<Response>> = {};
   for (const url of urls) {
+    // The page opens on the copy this browser has, and asks behind it.
+    if (lastReadAt(url) !== null) continue;
     early[url] = fetch(url, { cache: "no-cache" });
     early[url].catch(() => {});
   }

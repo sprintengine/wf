@@ -657,7 +657,7 @@ class PublishedRunContractTests(unittest.TestCase):
         # water notices are not forecasts: their run is the hour they ran.
         self.assertEqual(sorted(model for model, entry in MODELS.items()
                                 if not entry.get("readsPublishedRun")),
-                         ["blend", "forecast-archive", "sea-temperature", "tides", "verify",
+                         ["blend", "forecast-archive", "readings", "sea-temperature", "tides", "verify",
                           "warnings", "water-quality", "wave-blend", "wind-obs"])
 
 
@@ -681,7 +681,7 @@ class ReadsBucketContractTests(unittest.TestCase):
 
     def test_every_bucket_reader_takes_the_bucket_options(self):
         readers = [model for model, entry in MODELS.items() if entry.get("readsBucket")]
-        self.assertEqual(sorted(readers), ["blend", "forecast-archive", "verify", "wave-blend"])
+        self.assertEqual(sorted(readers), ["blend", "forecast-archive", "readings", "verify", "wave-blend"])
         for model in readers:
             with self.subTest(model=model):
                 self.assertLessEqual(self.OPTIONS, self.declared(MODELS[model]["script"]))

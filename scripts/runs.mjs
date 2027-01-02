@@ -31,6 +31,7 @@ export const SPOT_KEYS = [
   "spotCells",
   "spotBlend",
   "spotWaveBlend",
+  "spotReadings",
 ];
 
 const pad = (value, width) => String(Math.abs(value)).padStart(width, "0");

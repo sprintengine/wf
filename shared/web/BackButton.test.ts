@@ -6,6 +6,7 @@ const SITE = "https://site.test";
 describe("whether the page before is the site's", () => {
   it("is over the map, or from another page of the site", () => {
     expect(cameFromSite({ overMap: 1 }, "", SITE, 2)).toBe(true);
+    expect(cameFromSite({ fromSite: true }, "", SITE, 2)).toBe(true);
     expect(cameFromSite(null, `${SITE}/spot/brandon`, SITE, 2)).toBe(true);
   });
   it("is not from a shared link, another site or a new tab", () => {

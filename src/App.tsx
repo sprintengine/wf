@@ -100,6 +100,7 @@ import {
   tidySearch,
 } from "../force5/src/siteNav";
 import { MAP_ASK_EVENT, TOUR_EVENT } from "./PagesOverMap";
+import { readPlaces } from "../force5/src/lastRead";
 import { saveChartCentre } from "./lastView";
 import { giveHelp, useHelpAsked } from "./helpData";
 import { giveSettings, useSettingsAsked } from "./settingsData";
@@ -155,7 +156,10 @@ import {
   type ChartWaveModel,
 } from "../force5/src/chartModel";
 import {
+  isWaveManifest,
+  isWeatherManifest,
   loadManifest,
+  openManifest,
   MANIFEST_REVALIDATE_MS,
   ManifestUnavailableError,
   waveModels,
@@ -742,7 +746,10 @@ export default function App() {
         ];
         for (const [at, id] of tries.entries()) {
           try {
-            return await loadManifest(id, controller.signal);
+            const opened = await openManifest(id, controller.signal);
+            if (isWaveManifest(opened) || isWeatherManifest(opened))
+              throw new Error(`${id} is no wind model.`);
+            return opened;
           } catch (e) {
             if (at === tries.length - 1 || controller.signal.aborted) throw e;
           }
@@ -750,13 +757,11 @@ export default function App() {
         throw new Error("No forecast could be loaded.");
       })(),
       // Started by the page's head on a map URL (force5/src/boot.ts).
-      (
-        takeEarly(spotsUrl) ??
-        fetch(spotsUrl, { signal: controller.signal, cache: "no-cache" })
-      ).then(async (r) => {
-        if (!r.ok) throw new Error("The spots could not be loaded.");
-        return r.json();
-      }),
+      readPlaces<Parameters<typeof ridingLocations>[0]>(
+        spotsUrl,
+        controller.signal,
+        takeEarly(spotsUrl),
+      ),
       britishPlaces(controller.signal),
     ])
       .then(([validated, s, british]) => {

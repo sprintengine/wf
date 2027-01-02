@@ -7,6 +7,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSiteAuth } from "../../shared/web/auth";
+import { remember, remembered } from "../../shared/web/remembered";
 import type { UserRole } from "../../site/shared/types";
 import type {
   Category,
@@ -18,6 +19,10 @@ import type {
   ThreadPage,
 } from "../shared/types";
 import { ApiRequestError, useApi, type CommunityApi } from "./api";
+
+/** The API was not reached, as against what it answered. */
+const isOffline = (error: unknown) =>
+  error instanceof ApiRequestError && error.status === 0;
 
 /** A category and its channels, as the rail draws them. */
 export interface RailGroup {
@@ -72,33 +77,45 @@ export function findChannel(
 /**
  * The rail's channels. The categories come from /meta, which is the same for
  * everyone; the channels from /channels, which carries the viewer's unread
- * counts. Asked again whenever the identity changes, and by `reload`.
+ * counts. Asked again whenever the identity changes, and by `reload`; the ones
+ * this browser last had are drawn until they are in (shared/web/remembered.ts).
  */
 export function useChannels(): { state: ChannelsState; reload: () => void } {
   const api = useApi();
-  const [state, setState] = useState<ChannelsState>({ status: "loading" });
+  const auth = useSiteAuth();
+  const session = useRef(auth);
+  session.current = auth;
+  const last = (): ChannelsState | null =>
+    remembered<ChannelsState>("community/channels", session.current);
+  const [state, setState] = useState<ChannelsState>(
+    () => last() ?? { status: "loading" },
+  );
   const [asked, setAsked] = useState(0);
   useEffect(() => {
     let current = true;
-    setState({ status: "loading" });
+    setState(last() ?? { status: "loading" });
     Promise.all([api.meta(), api.listChannels()]).then(
       ([meta, { channels }]) => {
-        if (current)
-          setState({
-            status: "ready",
-            groups: railGroups(meta.categories, channels),
-            memberCount: meta.memberCount ?? null,
-          });
+        if (!current) return;
+        const ready: ChannelsState = {
+          status: "ready",
+          groups: railGroups(meta.categories, channels),
+          memberCount: meta.memberCount ?? null,
+        };
+        remember("community/channels", session.current, ready);
+        setState(ready);
       },
       (error: unknown) => {
         if (current)
-          setState({
-            status: "error",
-            message:
-              error instanceof Error
-                ? error.message
-                : "The channels could not be loaded.",
-          });
+          setState(
+            (isOffline(error) && last()) || {
+              status: "error",
+              message:
+                error instanceof Error
+                  ? error.message
+                  : "The channels could not be loaded.",
+            },
+          );
       },
     );
     return () => {
@@ -277,7 +294,8 @@ export interface PagedWords {
  * identity changes, and by `reload`; `loadMore` asks for the page after the
  * last, and does nothing while one is on its way or none is left. `change`
  * rewrites the rows in hand, for a page that marks its own rows read. With
- * `enabled` false nothing is asked: a list only a member has.
+ * `enabled` false nothing is asked: a list only a member has. The first page this
+ * browser last had is drawn until the newest is in (shared/web/remembered.ts).
  */
 export function usePaged<T>(
   key: string,
@@ -292,7 +310,17 @@ export function usePaged<T>(
   change: (rewrite: (items: T[]) => T[]) => void;
 } {
   const api = useApi();
-  const [state, setState] = useState<PagedState<T>>({ status: "loading" });
+  const auth = useSiteAuth();
+  const session = useRef(auth);
+  session.current = auth;
+  const name = `community/${key}`;
+  const last = (): PagedState<T> | null => {
+    const page = enabled ? remembered<Page<T>>(name, session.current) : null;
+    return page && appendItems({ status: "loading" }, page, idOf);
+  };
+  const [state, setState] = useState<PagedState<T>>(
+    () => last() ?? { status: "loading" },
+  );
   const [asked, setAsked] = useState(0);
   // Which list the pages belong to. An answer for another one is dropped.
   const list = useRef(0);
@@ -301,21 +329,22 @@ export function usePaged<T>(
 
   useEffect(() => {
     const mine = ++list.current;
-    setState({ status: "loading" });
+    setState(last() ?? { status: "loading" });
     if (!enabled) return;
     latest.current.load(api, null).then(
       (page) => {
-        if (mine === list.current)
-          setState(
-            appendItems({ status: "loading" }, page, latest.current.idOf),
-          );
+        if (mine !== list.current) return;
+        remember(name, session.current, page);
+        setState(appendItems({ status: "loading" }, page, latest.current.idOf));
       },
       (error: unknown) => {
         if (mine === list.current)
-          setState({
-            status: "error",
-            message: messageOf(error, latest.current.words.failed),
-          });
+          setState(
+            (isOffline(error) && last()) || {
+              status: "error",
+              message: messageOf(error, latest.current.words.failed),
+            },
+          );
       },
     );
     return () => {

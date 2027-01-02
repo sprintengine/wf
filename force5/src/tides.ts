@@ -1,6 +1,7 @@
 // Tide predictions. A tide manifest is not a wind manifest: it maps spots to
 // gauge stations and points at one curve file per station. Heights are metres
 // above the station's own datum, which must be shown with every reading.
+import { lastRead, noteRead } from "./lastRead";
 import { distanceKm } from "./foilDepth";
 import { forecastUrl } from "./urls";
 
@@ -170,9 +171,21 @@ async function loadJson(path: string, signal?: AbortSignal): Promise<unknown> {
 }
 
 export async function loadTides(signal?: AbortSignal): Promise<TideManifest> {
-  return validateTideManifest(
+  // Predictions for a fortnight, published again long before they run out: the
+  // copy this browser read in the last six hours is as good as the newest.
+  const url = forecastUrl(TIDES_URL);
+  const last = await lastRead(url);
+  if (last)
+    try {
+      return validateTideManifest(await last.response.json());
+    } catch {
+      // No copy that can be read: the newest.
+    }
+  const newest = validateTideManifest(
     (await loadJson(TIDES_URL, signal)) as TideManifest,
   );
+  noteRead(url);
+  return newest;
 }
 
 export interface SpotTide {

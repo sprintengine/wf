@@ -19,13 +19,20 @@
   }
 }
 
-/* The ground, a sheet's corner and its soft shadow, with no frame; in dark, a faint edge. */
+/* A step lighter than the page in dark, and edged from the site's pink to violet, so that it
+   stands out from what is under it in both themes. */
 .tour-card {
+  --tour-violet: var(--color-wave-ecmwf);
+  --tour-edge: linear-gradient(120deg, var(--color-focus), var(--tour-violet));
+  --tour-ground: var(--color-ground);
   position: absolute;
   width: 300px;
   max-width: calc(100% - 24px);
-  padding: 14px 16px;
-  background: var(--color-ground);
+  padding: 12px 14px;
+  border: 2px solid transparent;
+  background:
+    linear-gradient(var(--tour-ground), var(--tour-ground)) padding-box,
+    var(--tour-edge) border-box;
   border-radius: var(--radius-dialog);
   box-shadow: var(--shadow-sheet);
   color: var(--color-ink);
@@ -33,9 +40,49 @@
   animation: tour-in 0.25s ease-out both;
 }
 :root[data-theme="dark"] .tour-card {
-  box-shadow:
-    var(--shadow-sheet),
-    0 0 0 1px var(--color-line);
+  --tour-ground: color-mix(
+    in srgb,
+    var(--color-raised) 60%,
+    var(--color-ground)
+  );
+}
+/* A light that runs once round the edge as each step comes, and is gone. */
+@property --tour-at {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.tour-shine {
+  position: absolute;
+  inset: -2px;
+  padding: 2px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--tour-at),
+    transparent 0 62%,
+    var(--color-landing-pink-lit) 88%,
+    transparent
+  );
+  mask:
+    linear-gradient(black, black) content-box exclude,
+    linear-gradient(black, black);
+  opacity: 0;
+  pointer-events: none;
+  animation: tour-shine 1.4s ease-in-out 0.15s;
+}
+@keyframes tour-shine {
+  0% {
+    --tour-at: -60deg;
+    opacity: 0;
+  }
+  15%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    --tour-at: 330deg;
+    opacity: 0;
+  }
 }
 /* On the stars' setting the card stands where the heading is, and says what to do in its place. */
 .tour:is([data-step="wind"], [data-step="shore"]) .tour-card {
@@ -79,7 +126,8 @@ body:has(.tour:is([data-step="wind"], [data-step="shore"]))
 }
 @media (prefers-reduced-motion: reduce) {
   .tour-card,
-  .tour-ring {
+  .tour-ring,
+  .tour-shine {
     animation: none;
   }
 }

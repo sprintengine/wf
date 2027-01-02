@@ -490,8 +490,9 @@ test.describe("on a desktop", () => {
   }) => {
     // GFS-Wave alone: the sample's SWAN run, which the finder would read
     // first, starts a day after the evening this test looks at, and its
-    // ECMWF Wave run reads Keel, so Keel would not read as a lough.
-    for (const pointer of ["mi-swan", "ecmwf-wave"])
+    // ECMWF Wave run reads Keel, so Keel would not read as a lough. Read from
+    // the models, as the cards are where their own readings are not published.
+    for (const pointer of ["readings", "mi-swan", "ecmwf-wave"])
       await page.route(`**/weather/${pointer}.json`, (route) =>
         route.fulfill({ status: 404 }),
       );

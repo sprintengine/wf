@@ -1,5 +1,5 @@
 /**
- * The chart's time, at its foot: a line of days, a week of them in sight and
+ * The chart's time, at its foot: a line of days, as many in sight as the screen has room for and
  * the rest a scroll on, to the forecast's last (src/WeekScrub.tsx). It has every
  * hour the forecast has, night and day alike, since the chart is read for the
  * weather on its way; where the rider has the hours after dark hidden

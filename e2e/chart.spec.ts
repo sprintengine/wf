@@ -29,7 +29,7 @@ const harmonie = readSample("harmonie");
 /**
  * The full chart (the owner's ruling of 2026-12-31): the whole map, for seeing
  * a long forecast over a wide sea. No spot stands on it and no box: two round
- * buttons, the Layers and the menu, and the a week of days at its foot,
+ * buttons, the Layers and the menu, and the a line of days at its foot,
  * the rest of the forecast a scroll on (src/WeekScrub.tsx).
  */
 
@@ -125,19 +125,20 @@ const inSight = (page: Page) =>
       .map((day) => day.dataset.weekDay);
   });
 
-for (const [name, width, height] of [
-  ["a wide screen", 1440, 900],
-  ["a phone", 390, 844],
-  ["the narrowest phone", 320, 568],
+for (const [name, width, height, sight] of [
+  ["a laptop", 1440, 900, 13],
+  ["a tablet", 900, 1100, 7],
+  ["a phone", 390, 844, 3],
+  ["the narrowest phone", 320, 568, 3],
 ] as const)
-  test(`a week of days is in sight, and a scroll runs on to the last, on ${name}`, async ({
+  test(`${sight} days are in sight, and a scroll runs on to the last, on ${name}`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height });
     await openChart(page);
     const days = [...new Set(sampleStrip.map((c) => c.date))];
     expect(days.length).toBeGreaterThan(8);
-    expect(await inSight(page)).toEqual(days.slice(0, 7));
+    expect(await inSight(page)).toEqual(days.slice(0, sight));
     await expect(names(page)).toHaveCount(days.length);
     // No day's name runs into the next one's.
     expect(
@@ -155,9 +156,22 @@ for (const [name, width, height] of [
     await expect(chartWhen(page)).toHaveText(before!);
   });
 
+test("a screen wide enough has every day in sight, edge to edge", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1720, height: 900 });
+  await openChart(page);
+  expect(await inSight(page)).toEqual([
+    ...new Set(sampleStrip.map((c) => c.date)),
+  ]);
+  const bar = (await chartTime(page).boundingBox())!;
+  expect([bar.x, bar.width, bar.y + bar.height]).toEqual([0, 1720, 900]);
+});
+
 test("the days drag along, and a press picks the day or the hour", async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 900, height: 900 });
   await openChart(page);
   const box = (await week(page).boundingBox())!;
   const before = await chartWhen(page).textContent();
@@ -183,6 +197,7 @@ test("the days drag along, and a press picks the day or the hour", async ({
 test("the thumb held at the end pulls the days along to the last", async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 900, height: 900 });
   await openChart(page);
   const box = (await week(page).boundingBox())!;
   const thumb = (await chartWhen(page).boundingBox())!;

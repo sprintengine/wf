@@ -1,5 +1,5 @@
 /**
- * The chart's line of days (src/ChartTime.tsx): a week of them across the bar,
+ * The chart's line of days (src/ChartTime.tsx): as many as the screen is wide enough for (three on a phone),
  * each under its name, and the rest of the forecast a scroll further on. The
  * thumb says the day and hour the map shows, and the arrows at either end, where
  * there is room for them, step a day.
@@ -285,8 +285,9 @@ function WeekScrub({
                   aria-hidden="true"
                   data-week-day={d.date}
                 >
-                  {i === 0 ? "Today" : dayShort(d.from)}
-                  {i > 0 && <small> {Number(d.date.slice(-2))}</small>}
+                  {i === 0
+                    ? "Today"
+                    : `${dayShort(d.from)} ${Number(d.date.slice(-2))}`}
                 </span>
               ))}
               <i className="ds-track" aria-hidden="true" />

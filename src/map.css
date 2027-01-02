@@ -1599,9 +1599,9 @@ p.map-legend {
   }
 }
 /* ---- the chart's time (src/ChartTime.tsx, src/WeekScrub.tsx) ----
-   A week of days across the whole foot of a phone's screen, or a bar in the
-   middle of a wider one's, and the rest of the forecast a scroll on. The glass,
-   the arrows, the track and the thumb are the finder's line's. */
+   A line of days along the whole foot of the screen, as many as it has the
+   width for, and the rest of the forecast a scroll on. The glass, the arrows,
+   the track and the thumb are the finder's line's. */
 .chart-time {
   position: absolute;
   inset: auto 0 0;
@@ -1630,15 +1630,16 @@ p.map-legend {
 .wk-window::-webkit-scrollbar {
   display: none;
 }
-/* Seven days fill the window, or all of them where there are fewer. Past the
-   two ends there is room for half a thumb. */
+/* A day is as wide as the thumb at its longest, so a laptop has near a
+   fortnight in sight, and the days grow to fill a screen with room for them
+   all. Past the two ends there is room for half a thumb. */
 .wk-days {
   --wk-start: 28px;
   --wk-end: 54px;
+  --wk-each: 100px;
   box-sizing: border-box;
   width: calc(
-    (100% - var(--wk-start)) / 7 * var(--wk-days) + var(--wk-start) +
-      var(--wk-end)
+    var(--wk-start) + var(--wk-each) * var(--wk-days) + var(--wk-end)
   );
   min-width: 100%;
   padding: 0 var(--wk-end) 0 var(--wk-start);
@@ -1706,34 +1707,15 @@ p.map-legend {
   outline: 2px solid var(--color-focus);
   outline-offset: -4px;
 }
-.wk-day small {
-  font-size: inherit;
-}
-/* A phone gives the days its whole width: a press on a day's name is the
-   arrows' step. The narrowest have the weekday alone. */
+/* A phone has three days, and no arrows: a press on a day's name is their step. */
 @container (max-width: 480px) {
   .week-scrub [data-day-step] {
     display: none;
   }
-}
-@container (max-width: 350px) {
-  .wk-day small {
-    display: none;
+  .wk-days {
+    --wk-each: calc((100% - var(--wk-start)) / 3);
   }
 }
-@media (min-width: 721px) {
-  .chart-time {
-    bottom: 20px;
-    width: min(1040px, calc(100% - 48px));
-    margin-inline: auto;
-    padding: 0;
-  }
-  .chart-time .day-scrub::before {
-    inset: 0;
-    border-radius: var(--radius-dialog);
-  }
-}
-
 /* ---------- a phone: the boxes close in ---------- */
 @media (max-width: 720px) {
   /* Under the round buttons, clear of them. */

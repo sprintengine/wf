@@ -2734,19 +2734,24 @@ This replaces the search and the three buttons of 2026-11-28, the rings of
 2026-12-27), the county labels of 2026-12-27, the loupe on the map and the
 model's name over it (2026-12-07).
 
-**2027-01-01 — The chart's time shows a week, and scrolls on to the last day.**
+**2027-01-01 — The chart's time is a line of days across the whole screen.**
 The owner: "it shouldn't be one day here, it should be probably like a week. And
-then if you keep scrolling over it lets you scroll up to like 15 days". So the
-line at the chart's foot is days, not hours (`src/WeekScrub.tsx`): seven across
-it, each under its name and date, and the rest of the forecast a swipe, a wheel
-or a drag further on. The Spot finder's line stays one day, as the finder is.
+then if you keep scrolling over it lets you scroll up to like 15 days". Then, of
+a bar in the middle of a wide screen: "why not just extend this to [...] the full
+width of the screen so that you've got more days there". So the line at the
+chart's foot is days, not hours (`src/WeekScrub.tsx`), edge to edge, each under
+its name and date, and what does not fit is a swipe, a wheel or a drag further
+on. The Spot finder's line stays one day, as the finder is.
 
+- **The screen's width says how many days.** A laptop has near a fortnight, and a
+  wide screen all of them. A day is never much narrower than the thumb.
+- **A phone shows three, and has no arrows.** The owner, of seven across it: "the
+  phone screen can't really accommodate this very well".
 - **Scrolling looks ahead; only the thumb or a press changes the map.** A press
   on a day's name keeps the hour. One on the line goes to the hour there.
 - **The thumb held at an end pulls the days along,** so one drag reaches the last.
 - **Nothing folds.** The days' names are the scale, so they are always there, and
   no pill says the day over them.
-- **A phone has no arrows.** The seven days have its whole width.
 
 **2026-12-31 — The hour's card starts with the wind, and ends with the next good
 time.** The owner: "why [...] would it show the next good time before it's

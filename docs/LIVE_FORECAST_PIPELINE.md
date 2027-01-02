@@ -735,9 +735,10 @@ go on.
 same open data — the WAM ocean wave model coupled to IFS — and publishes the
 `kind: "wave"` bundle `weather/ecmwf-wave.json`. The 00 and 12 UTC cycles run to +360 h
 on exactly the wind control's ladder (3-hourly to +144 h, then 6-hourly), 85 frames of
-ten variables at native 0.25° on a crop of its own (`fetch_ecmwf_wave.BBOX`,
-30° W–2° E, 44–62° N), 129 × 73 cells: smaller than the wind's, because a wave frame is
-one JSON file and not tiles. `cadence.expected_hours` now
+ten variables at native 0.25° on the ECMWF wind's own crop (`fetch_ecmwf.BBOX`,
+80° W–20° E, 20–70° N), 401 × 201 cells. The importer keeps each hour's frame and spot
+values, not its fields, so the wider crop costs no memory: 238 MB at its peak for the
+12 UTC run of 1 January 2027. `cadence.expected_hours` now
 holds both `ecmwf` and `ecmwf-wave` to that ladder, whole or stopped early but never
 resampled, so a truncated or interpolated cadence cannot publish under either id.
 
@@ -782,12 +783,12 @@ resampled, so a truncated or interpolated cadence cannot publish under either id
   its frames cover the whole Atlantic the chart shows, fifteen days out, where SWAN's
   cover the sea round Ireland for six. Every run publishes a frame at every step of
   its ladder, `frames/<HHH>.json` at hours 0, 3, …, 144, 150, …, 360 (85), in SWAN's
-  frame format: `swh` alone (`frameVariables: ["swh"]`) over the whole 129 × 73 crop,
+  frame format: `swh` alone (`frameVariables: ["swh"]`) over the whole 401 × 201 crop,
   rounded to 0.1 m (`framePrecision`), land and unsolved cells `null`. The frames are
   on the series' own ladder, so the pointer declares no `frameStepHours`. They cost
-  no download, since `swh` is fetched for the series anyway: a frame is some 37 KB
-  of JSON and 4 KB compressed (1,103 of its 9,417 cells null, from a live run on
-  28 November 2026), some 3 MB a run. `--no-frames` publishes the series alone. A
+  no download, since `swh` is fetched for the series anyway: a frame is some 335 KB
+  of JSON and 22–26 KB gzipped (24,928 of its 80,601 cells null), some 2 MB a run
+  gzipped, from a live run on 1 January 2027. `--no-frames` publishes the series alone. A
   0.25° grid leaves a cell or so by every shore unsolved, so the map carries the
   heights in up to 40 km (`NEAREST_LIMIT_KM`, as a spot's figure reaches) where SWAN's
   are carried 8 km.

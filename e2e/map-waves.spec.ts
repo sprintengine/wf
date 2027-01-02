@@ -13,8 +13,8 @@ import { readSample } from "./sample";
 
 /**
  * The Waves field over the chart, from ECMWF Wave's frames: its 0.25° grid
- * over ECMWF's own box, 30°W to 2°E and 44 to 62°N, so the waves cover the
- * Atlantic the chart shows, not the sea round Ireland alone as Irish Shelf
+ * over the ECMWF wind's own box, 80°W to 20°E and 20 to 70°N, so the waves
+ * cover all the sea the chart can show, not the sea round Ireland alone as Irish Shelf
  * SWAN's crop (11°W to 5°W) does. The e2e site's ECMWF Wave run is ECMWF's
  * sample cycle, three-hourly for two days, so the sample clock has frames
  * (scripts/sample-weather.mjs).
@@ -55,6 +55,12 @@ test("the sample's ECMWF Wave run publishes frames far past SWAN's crop", () => 
   expect(ecmwf.frames.length).toBeGreaterThan(1);
   expect(ecmwf.grid.west).toBeLessThan(swan.grid.west - 15);
   expect(ecmwf.grid.north).toBeGreaterThan(swan.grid.north + 5);
+  // All the chart can be panned to, so the colour never ends in a box's edge.
+  const [[west, south], [east, north]] = CHART_BOUNDS;
+  expect(ecmwf.grid.west).toBeLessThan(west);
+  expect(ecmwf.grid.south).toBeLessThan(south);
+  expect(ecmwf.grid.east).toBeGreaterThan(east);
+  expect(ecmwf.grid.north).toBeGreaterThan(north);
 });
 
 test("Waves draws ECMWF's wave height out in the Atlantic, past SWAN's crop", async ({
@@ -69,12 +75,12 @@ test("Waves draws ECMWF's wave height out in the Atlantic, past SWAN's crop", as
     CHART_FIELD_KEY,
   );
   const box = await openWideChart(page);
-  // From 29 to 21°W, the chart's whole width being CHART_BOUNDS (78°W to 18°E)
-  // zoomed right out: inside the waves' own box, and far past SWAN's crop.
+  // From 48 to 40°W, the chart's whole width being CHART_BOUNDS (78°W to 18°E)
+  // zoomed right out: the middle of the ocean, far past SWAN's crop.
   const [[chartWest], [chartEast]] = CHART_BOUNDS;
   const across = box.width / (chartEast - chartWest);
   const west = {
-    x: box.x + (-29 - chartWest) * across,
+    x: box.x + (-48 - chartWest) * across,
     y: box.y + box.height * 0.4,
     width: 8 * across,
     height: box.height * 0.2,

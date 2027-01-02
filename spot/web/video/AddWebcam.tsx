@@ -6,15 +6,7 @@
  * team and is shown to nobody else (videos/api/router.ts).
  */
 import { Video } from "lucide-react";
-import {
-  lazy,
-  Suspense,
-  useCallback,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { CHART_HREF, spotHref } from "../../../force5/src/siteNav";
 import {
   distanceKm,
@@ -37,6 +29,7 @@ import {
   Heading,
   TextInput,
 } from "../../../ui";
+import { PageBoundary } from "../../../ui/Failed";
 import { tv } from "../../../ui/tv";
 import {
   NAME_MAX,
@@ -49,14 +42,13 @@ import { startCompass, type Compass } from "./compass";
 import { readVideo } from "./fileFacts";
 import { canFilm } from "./film";
 import { Filming, minutes } from "./Filming";
+import type PlaceMap from "./PlaceMap";
 import type { Point } from "./PlaceMap";
 import { refusal, videoUpload } from "./send";
 import { fieldOf, timeOf } from "./time";
 import { useAwake } from "./useAwake";
 import pair from "./video-and-webcam.webp";
 import { useWhereabouts, type Fix } from "./whereabouts";
-
-const PlaceMap = lazy(() => import("./PlaceMap"));
 
 const styles = tv({
   slots: {
@@ -85,6 +77,7 @@ const styles = tv({
     pillRight: "right-2.5 left-auto",
     again: "absolute top-2 right-2",
     map: "flex min-h-52 flex-1 flex-col",
+    noMap: "m-auto",
     said: "flex flex-wrap items-baseline justify-between gap-x-3",
     done: "my-auto grid gap-4",
     still:
@@ -172,6 +165,27 @@ function Reward() {
   );
 }
 
+/**
+ * The map's code, fetched while the rider has yet to film: on a beach the
+ * signal may be gone by the time there is a film, and the film is nowhere but
+ * in this page, which must stand without the map.
+ */
+function usePlaceMap(ask: boolean) {
+  const [map, setMap] = useState<{ Map: typeof PlaceMap } | null>(null);
+  const [failed, setFailed] = useState(false);
+  const load = useCallback(() => {
+    setFailed(false);
+    import("./PlaceMap").then(
+      (code) => setMap({ Map: code.default }),
+      () => setFailed(true),
+    );
+  }, []);
+  useEffect(() => {
+    if (ask) load();
+  }, [ask, load]);
+  return { Map: map?.Map, failed, load };
+}
+
 function Adding() {
   const s = styles();
   const id = useId();
@@ -183,10 +197,10 @@ function Adding() {
   );
   const [spots, setSpots] = useState<readonly RidingSpot[]>([]);
   useEffect(() => {
-    void loadSpots(siteSource()).then(setSpots, (reason: unknown) =>
-      setError(said(reason)),
-    );
+    // Without them for now: they are asked for again as the video is sent.
+    void loadSpots(siteSource()).then(setSpots, () => {});
   }, []);
+  const place = usePlaceMap(auth.signedIn);
   const spot = spots.find((one) => one.id === spotId) ?? null;
   const fix = useWhereabouts(true);
 
@@ -423,20 +437,23 @@ function Adding() {
   const { facts } = chosen;
   const at = moved ?? chosen.start;
   const placeFrom = moved ? "rider" : chosen.placeFrom;
-  const ofSpot =
-    spot && distanceKm(spot, at) <= OF_SPOT_KM
-      ? spot
-      : nearest(spots, at)?.spot;
   const time = facts.takenAt ? Date.parse(facts.takenAt) : timeOf(filmed);
   const late = time !== null && time > Date.now() + 600_000;
 
   const send = () => {
-    if (time === null || !placeFrom || !ofSpot) return;
+    if (time === null || !placeFrom) return;
     const control = (stop.current = new AbortController());
     setError(null);
     setProgress(0);
-    chosen.upload
-      .send(
+    const go = async () => {
+      let known = spots;
+      if (!known.length) setSpots((known = await loadSpots(siteSource())));
+      const named = known.find((one) => one.id === spotId);
+      const ofSpot =
+        named && distanceKm(named, at) <= OF_SPOT_KM
+          ? named
+          : nearest(known, at)!.spot;
+      await chosen.upload.send(
         {
           spotId: ofSpot.id,
           filmedAt: new Date(time).toISOString(),
@@ -452,7 +469,9 @@ function Adding() {
         },
         setProgress,
         control.signal,
-      )
+      );
+    };
+    void go()
       .then(
         () => setSent(true),
         (reason: unknown) => {
@@ -511,17 +530,25 @@ function Adding() {
           </Field>
         )}
         <div className={s.map()}>
-          <Suspense fallback={null}>
-            <PlaceMap
-              start={chosen.start}
-              zoom={chosen.zoom}
-              here={fix}
-              facing={facing && facing.to}
-              onMove={setMoved}
-              onTurn={(to) => setFacing({ to, from: "rider" })}
-              onSea={aim}
-            />
-          </Suspense>
+          <PageBoundary instead={null}>
+            {place.Map ? (
+              <place.Map
+                start={chosen.start}
+                zoom={chosen.zoom}
+                here={fix}
+                facing={facing && facing.to}
+                onMove={setMoved}
+                onTurn={(to) => setFacing({ to, from: "rider" })}
+                onSea={aim}
+              />
+            ) : (
+              place.failed && (
+                <Button className={s.noMap()} onClick={place.load}>
+                  Load the map
+                </Button>
+              )
+            )}
+          </PageBoundary>
         </div>
         <div className={s.said()} data-said>
           <Heading level="card" as="h2">
@@ -547,7 +574,7 @@ function Adding() {
         <Button
           variant="primary"
           size="lg"
-          disabled={sending || time === null || late || !placeFrom || !ofSpot}
+          disabled={sending || time === null || late || !placeFrom}
           onClick={send}
         >
           {sending ? `Sending ${Math.floor(progress * 100)}%` : "Send"}

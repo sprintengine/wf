@@ -33,7 +33,11 @@ export function FailedPage() {
 }
 
 export class PageBoundary extends Component<
-  { children: ReactNode },
+  {
+    children: ReactNode;
+    /** What stands for a part of a page, which the rest does without. */
+    instead?: ReactNode;
+  },
   { failed: boolean }
 > {
   state = { failed: false };
@@ -43,6 +47,7 @@ export class PageBoundary extends Component<
   }
 
   render() {
-    return this.state.failed ? <FailedPage /> : this.props.children;
+    const { children, instead = <FailedPage /> } = this.props;
+    return this.state.failed ? instead : children;
   }
 }

@@ -190,7 +190,7 @@ const AccountRider = lazy(() => import("../shared/web/AccountRider"));
 const SpotFinder = lazy(() =>
   import("./finder/SpotFinder").then((m) => ({ default: memo(m.default) })),
 );
-// The time picker at its map's foot, and the full chart's, which is the same one.
+// The time picker at its map's foot, and the full chart's.
 const loadDayScrub = () => import("./DayScrub");
 const DayScrub = lazy(loadDayScrub);
 const ChartTime = lazy(() => import("./ChartTime"));

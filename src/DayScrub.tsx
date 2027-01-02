@@ -1,6 +1,6 @@
 /**
- * The time picker at the foot of the finder's map (src/MapDock.tsx) and of the
- * chart (src/ChartTime.tsx): one slim line, the track and the hour on its
+ * The time picker at the foot of the finder's map (src/MapDock.tsx): one slim
+ * line, the track and the hour on its
  * thumb, between the arrows that step the day. The day's name and the hours'
  * figures open over it while it is used, and fold away a moment after, so that
  * the map has the room. On another day than today the thumb names that day

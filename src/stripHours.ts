@@ -1,6 +1,6 @@
 /**
  * Words for an hour of the forecast, and the hour nearest a time: what the
- * time pickers (src/ChartTime.tsx, src/DayScrub.tsx) share. Times are UTC
+ * time pickers (src/DayScrub.tsx, src/WeekScrub.tsx) share. Times are UTC
  * milliseconds, and every label is Irish time.
  */
 import { clock, dayShort, irishDate, irishTomorrow } from "./strip";

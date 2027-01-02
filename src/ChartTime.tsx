@@ -1,24 +1,29 @@
 /**
- * The chart's time, at its foot: the Spot finder's own picker
- * (src/DayScrub.tsx), a slim line with the hour on its thumb between the
- * arrows that step the day. It runs over every hour the forecast has, to its
- * last day, night and day alike, since the chart is read for the weather on
- * its way; where the rider has the hours after dark hidden (Settings) it runs
- * from first light to last. A step of a day keeps the hour.
+ * The chart's time, at its foot: a line of days, a week of them in sight and
+ * the rest a scroll on, to the forecast's last (src/WeekScrub.tsx). It has every
+ * hour the forecast has, night and day alike, since the chart is read for the
+ * weather on its way; where the rider has the hours after dark hidden
+ * (Settings) it has each day's from first light to last.
  *
  * Left and Right step the hour wherever the focus is, unless it is in a
- * control whose own keys they are (src/hourKeys.ts); with Shift, a day.
+ * control whose own keys they are (src/hourKeys.ts); with Shift, a day, which
+ * keeps the hour.
  */
-import { memo, startTransition, useEffect, useMemo, useRef } from "react";
+import {
+  memo,
+  startTransition,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+} from "react";
 import type { NightHours } from "../force5/src/prefs";
-import DayScrub from "./DayScrub";
 import { scrubHours } from "./dayScrub";
 import { IRELAND_CENTRE } from "./finder/finder";
 import { arrowsFree, hourStep } from "./hourKeys";
 import { irishDate, nearestColumn, type StripColumn } from "./strip";
 import { hourWords, nearestIndex } from "./stripHours";
-
-const DAY = 24 * 3600000;
+import WeekScrub from "./WeekScrub";
 
 function ChartTime({
   strip,
@@ -37,24 +42,32 @@ function ChartTime({
 }) {
   const time = strip[selected].time;
   const day = irishDate(time);
-  const dates = useMemo(
-    () => [...new Set(strip.map((column) => irishDate(column.time)))],
-    [strip],
-  );
-  const hoursOf = (date: string) =>
-    nightHours === "hide"
-      ? scrubHours(strip, IRELAND_CENTRE, date, now)
-      : strip.map((c) => c.time).filter((t) => irishDate(t) === date);
-  const hours = useMemo(() => hoursOf(day), [strip, day, nightHours, now]);
+  /** Each day's hours to choose from, today first. */
+  const byDate = useMemo(() => {
+    const out = new Map<string, number[]>();
+    for (const { time } of strip) {
+      const date = irishDate(time);
+      const there = out.get(date);
+      if (there) there.push(time);
+      else out.set(date, [time]);
+    }
+    if (nightHours === "hide")
+      for (const date of out.keys())
+        out.set(date, scrubHours(strip, IRELAND_CENTRE, date, now));
+    return out;
+  }, [strip, nightHours, now]);
+  const dates = useMemo(() => [...byDate.keys()], [byDate]);
+  const hours = useMemo(() => [...byDate.values()].flat(), [byDate]);
   // Not urgent: the thumb moves on its own, and the page draws the hour once
   // it can.
   const pick = (to: number) =>
     startTransition(() => onSelect(nearestColumn(strip, to)));
-  /** The same hour on another day, or the nearest that day has. */
-  const pickDay = (date: string) => {
-    const there = hoursOf(date);
-    const days = Math.round((Date.parse(date) - Date.parse(day)) / DAY);
-    if (there.length) pick(there[nearestIndex(there, time + days * DAY)]);
+  /** The hour `from` on another day, or the nearest that day has. */
+  const onDate = (date: string, from: number) => {
+    const there = byDate.get(date);
+    if (!there?.length) return from;
+    const days = Date.parse(date) - Date.parse(irishDate(from));
+    return there[nearestIndex(there, from + days)];
   };
   // A time in the hidden night moves to the nearest hour of light, so the
   // thumb and the map agree.
@@ -64,26 +77,21 @@ function ChartTime({
   }, [hours, time]);
 
   // The keys step from the hour last asked for, which the map may not be at yet.
+  // Set as the hour is drawn: any later, and a key pressed in between would be
+  // put back an hour.
   const asked = useRef(time);
-  useEffect(() => {
+  useLayoutEffect(() => {
     asked.current = time;
   }, [time]);
   const step = (by: -1 | 1, whole: boolean) => {
-    const date = irishDate(asked.current);
-    const at = dates.indexOf(date);
-    if (whole) {
-      const there = dates[at + by] ? hoursOf(dates[at + by]) : [];
-      if (!there.length) return;
-      asked.current = there[nearestIndex(there, asked.current + by * DAY)];
-    } else {
-      const here = hoursOf(date);
-      const next = here[here.indexOf(asked.current) + by];
-      const beside = dates[at + by] ? hoursOf(dates[at + by]) : [];
-      const to = next ?? (by > 0 ? beside[0] : beside[beside.length - 1]);
-      if (to === undefined) return;
-      asked.current = to;
-    }
-    pick(asked.current);
+    const from = asked.current;
+    const date = dates[dates.indexOf(irishDate(from)) + by];
+    const to = whole
+      ? date && onDate(date, from)
+      : hours[nearestIndex(hours, from) + by];
+    if (!to) return;
+    asked.current = to;
+    pick(to);
   };
   const stepRef = useRef(step);
   stepRef.current = step;
@@ -112,14 +120,15 @@ function ChartTime({
       data-chart-time
       data-map-wall
     >
-      <DayScrub
+      <WeekScrub
         hours={hours}
         time={time}
+        day={day}
         now={now}
+        dates={dates}
         onPick={pick}
+        onDay={(date) => pick(onDate(date, time))}
         valueText={(t) => hourWords(t, now)}
-        days={{ dates, day }}
-        onDay={pickDay}
       />
     </div>
   );

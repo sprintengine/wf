@@ -2745,10 +2745,15 @@ on. The Spot finder's line stays one day, as the finder is.
 
 - **The screen's width says how many days.** A laptop has near a fortnight, and a
   wide screen all of them. A day is never much narrower than the thumb.
-- **A phone shows three, and has no arrows.** The owner, of seven across it: "the
-  phone screen can't really accommodate this very well".
-- **Scrolling looks ahead; only the thumb or a press changes the map.** A press
-  on a day's name keeps the hour. One on the line goes to the hour there.
+- **On a phone the time stays in the middle and the days slide under it.** The
+  owner: "the middle always stays there and then it slides across. So that way we
+  get access to lots more of the left and right". Three days' width is in sight,
+  since of seven "the phone screen can't really accommodate this very well", and
+  there are no arrows.
+- **With more width the thumb moves,** and scrolling only looks ahead: the thumb
+  or a press changes the map.
+- **A press on a day's name keeps the hour.** One on the line goes to the hour
+  there.
 - **The thumb held at an end pulls the days along,** so one drag reaches the last.
 - **Nothing folds.** The days' names are the scale, so they are always there, and
   no pill says the day over them.

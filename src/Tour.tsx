@@ -70,7 +70,7 @@ const STEPS: Step[] = [
   {
     id: "time",
     title: "Pick a time",
-    body: "Drag the time at the bottom of the map to move through the week, and swipe the days to see further ahead. The red line is now.",
+    body: "Drag the time at the bottom of the map to move through the days, or on a phone slide the days under it. The red line is now.",
     target: () => pad(box(document.querySelector(TARGETS.time)), 4),
   },
   {

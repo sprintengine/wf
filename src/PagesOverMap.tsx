@@ -88,7 +88,7 @@ export const MAP_ASK_EVENT = "wingfoil:ask";
 
 /** Said on the window by the map when the menu asks for the tour. */
 export const TOUR_EVENT = "wingfoil:tour";
-// It goes from the map to Settings and back, over them both.
+// It goes from page to page, over them all.
 const Tour = React.lazy(() => import("./Tour"));
 
 /** How long after the map is mounted a spot's page is made ready. */
@@ -191,7 +191,7 @@ export default function PagesOverMap({ Map }: { Map: React.ComponentType }) {
   useEffect(() => {
     if (tour === "on") answerTour();
   }, [tour]);
-  const toMap = useRef(() => {});
+  const toMap = useRef((_chart: boolean) => {});
   // How far down the map's page was (the spot finder scrolls it on a
   // phone) when the first page opened over it, given back on the way back.
   const mapScroll = useRef(0);
@@ -211,7 +211,15 @@ export default function PagesOverMap({ Map }: { Map: React.ComponentType }) {
         setOver(null);
       }
     };
-    toMap.current = back;
+    /** The finder or the full chart, with no page over it. */
+    const showMap = (chart: boolean) => {
+      const was = asksChart({ pathname: "/", search: mapSearch.current });
+      if (over && chart === was) return back();
+      window.history.pushState(null, "", chart ? CHART_HREF : FINDER_HREF);
+      setOver(null);
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    };
+    toMap.current = showMap;
     const open = (url: URL, instead = false) => {
       // The page that is open, pressed again.
       if (over && url.pathname + url.search + url.hash === here()) return;
@@ -264,17 +272,7 @@ export default function PagesOverMap({ Map }: { Map: React.ComponentType }) {
         // named Chart): the map as it was if it is that one, or that one in
         // its place, the map hearing of it as it hears Back and Forward.
         event.preventDefault();
-        const chart = asksChart(url);
-        const was = asksChart({
-          pathname: "/",
-          search: mapSearch.current,
-        });
-        if (chart === was) back();
-        else {
-          window.history.pushState(null, "", chart ? CHART_HREF : FINDER_HREF);
-          setOver(null);
-          window.dispatchEvent(new PopStateEvent("popstate"));
-        }
+        showMap(asksChart(url));
       } else if (over && mapAsk(url)) {
         event.preventDefault();
         asked.current = mapAsk(url);
@@ -428,7 +426,7 @@ export default function PagesOverMap({ Map }: { Map: React.ComponentType }) {
           <Tour
             offered={tour === "offer"}
             onStart={() => setTour("on")}
-            onMap={() => toMap.current()}
+            onMap={(chart) => toMap.current(chart)}
             onEnd={() => {
               answerTour();
               setTour(null);

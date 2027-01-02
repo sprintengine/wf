@@ -38,10 +38,12 @@
     0 0 0 1px var(--color-line);
 }
 /* On the stars' setting the card stands where the heading is, and says what to do in its place. */
-.tour[data-step="wind"] .tour-card {
+.tour:is([data-step="wind"], [data-step="shore"]) .tour-card {
   width: 420px;
 }
-body:has(.tour[data-step="wind"]) [data-settings] > :first-child {
+body:has(.tour:is([data-step="wind"], [data-step="shore"]))
+  [data-settings]
+  > :first-child {
   min-height: 176px;
   visibility: hidden;
 }
@@ -80,6 +82,14 @@ body:has(.tour[data-step="wind"]) [data-settings] > :first-child {
   .tour-ring {
     animation: none;
   }
+}
+/* Inside the Layers sheet, which leaves nothing else on the page in reach; a transform on it, while
+   it comes in, would hold the tour to its box. */
+dialog[open]:has(> .tour) {
+  overflow: visible;
+  transform: none;
+  translate: none;
+  animation: none;
 }
 /* The offer to install the site waits for the tour. */
 body:has(.tour) [data-install-offer] {

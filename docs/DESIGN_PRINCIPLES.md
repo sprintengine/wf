@@ -2839,18 +2839,18 @@ really like that green colour".
   comments with none: "there's enough visual stuff going on in this screen".
   Those say "No comments yet" and no more.
 
-**2027-01-01 — The tour is three cards.** The owner: it "needs to be actually
-useful and explain things like configure your settings and have personalized
-ratings, how to get to the spot page and the map and list of spot finder", and
-"there should be like 3 or 4 steps max - don't even show the chart in the steps".
+**2027-01-02 — The tour leads through the site.** Three cards did not "have
+enough content": "I think leading through the user configuring their preferences
+for the star ratings and the wind conditions", then "the spot page", "the table
+and the graph view", "the social tab", "the chart" and its layers.
 
-- **Find a spot, personalise your stars, open a spot.** The second is on the
-  stars' own setting. The owner, of a card that rang a spot instead: it "wasn't
-  even explaining how to personalize" them. A card points at the thing itself.
+- **Seven cards, and Next takes the rider to each:** their wind, their wind
+  directions, a spot, table or graph, Social, the chart, and its layers.
+- **Each is on the thing it is about,** which works while the card is there. The
+  owner, of a card that rang a spot instead of the setting: it "wasn't even
+  explaining how to personalize" the stars.
 - **Plain instructions.** Not "The stars are yours to set", but "Personalise
-  your stars here".
-- **It never says what is obvious on the screen:** how to zoom, or what a
-  button with a name on it does.
+  your stars here". Never what is obvious on the screen, such as how to zoom.
 - **Offered once, on a first visit,** by a card in the middle of the map: Take
   the tour, or Not now. It is in the menu after that, on a phone too.
 - **Nothing is dimmed or blocked.** What a card is about has a ring in the

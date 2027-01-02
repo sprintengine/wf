@@ -2487,11 +2487,10 @@ export default function App() {
   const openChartRef = useRef(openChart);
   openChartRef.current = openChart;
   /**
-   * The tour, which begins on the finder and is drawn over every page
+   * The tour, which goes from page to page and is drawn over them all
    * (src/PagesOverMap.tsx).
    */
   const startTour = useCallback(() => {
-    openListRef.current();
     window.dispatchEvent(new Event(TOUR_EVENT));
   }, []);
   // The site menu's navigation, the same on both and on every page: each row

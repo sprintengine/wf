@@ -1,31 +1,70 @@
 /**
- * The tour's three steps (src/Tour.tsx), and how it follows the rider: by where
- * they are and what they have pressed, so one who goes on by themselves is met
- * where they are.
+ * The tour's steps (src/Tour.tsx), and how it follows the rider: by where they
+ * are, so one who goes ahead by themselves is met where they are.
  */
 export type TourStep =
   /** Offered, on a first visit. */
   | "offer"
-  /** The Spot finder's map and its list. */
-  | "list"
-  /** Personalising the stars, on the setting itself. */
+  /** The wind the stars are rated on, on the setting itself. */
   | "wind"
-  /** The way to a spot's page, which ends it. */
-  | "spot";
+  /** The wind directions, the same. */
+  | "shore"
+  /** A spot in the finder, and the way to its page. */
+  | "spot"
+  /** The forecast as a table or a graph. */
+  | "view"
+  /** The spot's Social tab. */
+  | "social"
+  /** The chart, and its time. */
+  | "chart"
+  /** What the chart shows, in its Layers sheet. */
+  | "layers";
 
-export const TOUR_STEPS: readonly TourStep[] = ["list", "wind", "spot"];
+/** The steps in order; a build with no Social tab has no step for it. */
+export const tourSteps = (social: boolean): readonly TourStep[] => [
+  "wind",
+  "shore",
+  "spot",
+  "view",
+  ...(social ? (["social"] as const) : []),
+  "chart",
+  "layers",
+];
 
 /** Where on the site the rider is, as far as the tour goes. */
-export type TourPlace = "finder" | "settings" | "spot" | null;
+export type TourPlace =
+  | "wind"
+  | "shore"
+  | "finder"
+  | "forecast"
+  | "social"
+  | "chart"
+  | "layers"
+  | null;
 
-/** The step for what the rider has just done; null once the tour is done. */
-export function follow(step: TourStep, place: TourPlace): TourStep | null {
-  if (step === "offer") return step;
-  if (place === "spot") return step === "spot" ? null : step;
-  if (place === "settings") return step === "spot" ? step : "wind";
-  return place === "finder" && step === "wind" ? "spot" : step;
-}
+/** Where each step has something to say, in the order they are come to. */
+const SAID_AT: Record<TourStep, TourPlace> = {
+  offer: "finder",
+  wind: "wind",
+  shore: "shore",
+  spot: "finder",
+  view: "forecast",
+  social: "social",
+  chart: "chart",
+  layers: "layers",
+};
+export const saidAt = (step: TourStep): TourPlace => SAID_AT[step];
 
-/** Where a step has something to say. */
-export const saidAt = (step: TourStep): TourPlace =>
-  step === "wind" ? "settings" : "finder";
+/** What can be gone ahead to from each step, by going there. */
+const AHEAD: Partial<Record<TourStep, readonly TourStep[]>> = {
+  wind: ["shore", "spot"],
+  shore: ["spot"],
+  spot: ["view"],
+  view: ["social", "chart"],
+  social: ["chart"],
+  chart: ["layers"],
+};
+
+/** The step for where the rider has gone: the same one, unless it is ahead. */
+export const follow = (step: TourStep, place: TourPlace): TourStep =>
+  AHEAD[step]?.find((ahead) => SAID_AT[ahead] === place) ?? step;

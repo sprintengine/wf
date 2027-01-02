@@ -101,7 +101,7 @@ import {
   tidySearch,
 } from "../force5/src/siteNav";
 import { MAP_ASK_EVENT } from "./PagesOverMap";
-import { lastRead, lastReadAt, noteRead } from "../force5/src/lastRead";
+import { readPlaces } from "../force5/src/lastRead";
 import { saveChartCentre } from "./lastView";
 import { giveHelp, useHelpAsked } from "./helpData";
 import { giveSettings, useSettingsAsked } from "./settingsData";
@@ -762,27 +762,11 @@ export default function App() {
         throw new Error("No forecast could be loaded.");
       })(),
       // Started by the page's head on a map URL (force5/src/boot.ts).
-      (
-        takeEarly(spotsUrl) ??
-        // The places change with a release, if that: the list this browser has
-        // will do, and the newest is asked for behind it for the next visit.
-        lastRead(spotsUrl).then((last) => {
-          const newest = () => fetch(spotsUrl, { cache: "no-cache" });
-          if (!last) return newest();
-          void newest()
-            .then(async (r) => {
-              if (!r.ok) return;
-              await r.arrayBuffer();
-              noteRead(spotsUrl);
-            })
-            .catch(() => {});
-          return last.response;
-        })
-      ).then(async (r) => {
-        if (!r.ok) throw new Error("The spots could not be loaded.");
-        if (lastReadAt(spotsUrl) === null) noteRead(spotsUrl);
-        return r.json();
-      }),
+      readPlaces<Parameters<typeof ridingLocations>[0]>(
+        spotsUrl,
+        controller.signal,
+        takeEarly(spotsUrl),
+      ),
       britishPlaces(controller.signal),
     ])
       .then(([validated, s, british]) => {

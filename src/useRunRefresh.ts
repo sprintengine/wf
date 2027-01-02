@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { expireManifest, loadManifest } from "../force5/src/manifests";
+import { onNewerRead } from "../force5/src/lastRead";
 import { MAP_MODEL_IDS, loadModel, type ModelId } from "../force5/src/models";
 import {
   REVALIDATE_RETRY_MS,
@@ -205,6 +206,11 @@ export default function useRunRefresh({
       check();
     };
     const timer = window.setInterval(check, REVALIDATE_RETRY_MS);
+    // The map opened on the last run this browser read, and a newer one is in.
+    const stopWaiting = onNewerRead(() => {
+      lastCheck.current = Number.NEGATIVE_INFINITY;
+      check();
+    });
     document.addEventListener("visibilitychange", rearm);
     window.addEventListener("focus", rearm);
     window.addEventListener("pointerdown", down, true);
@@ -212,6 +218,7 @@ export default function useRunRefresh({
     window.addEventListener("pointercancel", up, true);
     return () => {
       controller.abort();
+      stopWaiting();
       clearInterval(timer);
       document.removeEventListener("visibilitychange", rearm);
       window.removeEventListener("focus", rearm);

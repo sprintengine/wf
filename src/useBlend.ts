@@ -11,7 +11,7 @@ import {
 import {
   abortable,
   availableModels,
-  loadAnyManifest,
+  openManifest,
   waveModels,
   weatherModels,
   windModels,
@@ -19,6 +19,7 @@ import {
   type ModelAvailability,
 } from "../force5/src/manifests";
 import { FINDER_MODEL } from "../force5/src/chartModel";
+import { onNewerRead } from "../force5/src/lastRead";
 import { onPageReturn, pageVisible } from "../force5/src/pageLife";
 import { shouldRevalidate } from "../force5/src/revalidate";
 import { spotSeries } from "../force5/src/series";
@@ -140,9 +141,7 @@ export function useModelAvailability(
     // half of one. The rest follow once it is in (or has failed); the sweep
     // then finds it in the manifest cache.
     const lead = entries.find((m) => m.id === mapModel);
-    void (
-      lead ? loadAnyManifest(lead.id, controller.signal) : Promise.resolve()
-    )
+    void (lead ? openManifest(lead.id, controller.signal) : Promise.resolve())
       .catch(() => {})
       .then(() => {
         if (!controller.signal.aborted) void sweep();
@@ -164,10 +163,13 @@ export function useModelAvailability(
     // shortly afterwards instead of waiting out another whole interval.
     const timer = window.setInterval(tick, 60000);
     const stopListening = onPageReturn(tick);
+    // The page opened on the last runs this browser read, and newer are in.
+    const stopWaiting = onNewerRead(() => void sweep());
     return () => {
       controller.abort();
       clearInterval(timer);
       stopListening();
+      stopWaiting();
     };
   }, [enabled]);
   return { models, resolved };
@@ -184,9 +186,15 @@ export function useMarineModels(enabled: boolean): ModelAvailability[] {
   useEffect(() => {
     if (!enabled || asked.current) return;
     asked.current = true;
-    availableModels(undefined, [...waveModels(), ...weatherModels()])
-      .then(setModels)
-      .catch(() => setModels([]));
+    const sweep = () =>
+      availableModels(undefined, [...waveModels(), ...weatherModels()])
+        .then((result) =>
+          setModels((was) => (sameSweep(was, result) ? was : result)),
+        )
+        .catch(() => setModels([]));
+    void sweep();
+    // For as long as the page is open, as the sweep above is made once for it.
+    onNewerRead(() => void sweep());
   }, [enabled]);
   return models;
 }

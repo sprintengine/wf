@@ -128,7 +128,11 @@ export function LeaderboardsPage({ reader }: { reader: Reader }) {
   const show = (by: Board, over: Period) => {
     setBoard(by);
     setPeriod(over);
-    window.history.replaceState(null, "", `?by=${by}&period=${over}`);
+    window.history.replaceState(
+      window.history.state,
+      "",
+      `?by=${by}&period=${over}`,
+    );
   };
   const read = useCallback(() => api.leaderboards(period), [api, period]);
   const { loaded, again } = useLoaded(signedIn ? read : null);

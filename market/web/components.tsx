@@ -2,6 +2,7 @@
  * Small presentational pieces shared by the marketplace pages. Anything that
  * talks to the API lives in the pages; these only render.
  */
+import { openPage } from "../../shared/web/openPage";
 import {
   ArrowLeft,
   Heart,
@@ -132,7 +133,7 @@ export const headerStyles = tv({
 });
 
 /** A spot picked in the bar's search opens that spot's own page. */
-const openSpot = (spot: { id: string }) => location.assign(spotHref(spot.id));
+const openSpot = (spot: { id: string }) => openPage(spotHref(spot.id));
 
 /**
  * `accentSell` fills the Sell button. A view gets one filled action, so the

@@ -32,20 +32,24 @@ export const useAccount = (): SiteAuth | null =>
     () => null,
   );
 
-/** Whether the caller is the one to hold the provider, for as long as it is mounted. */
-export function useHoldsAccount(): boolean {
+/**
+ * Whether the caller is the one to hold the provider, for as long as it is
+ * mounted. A section with a sign-in of its own (`first`) takes it from the map
+ * it was opened over, and gives it back as it closes.
+ */
+export function useHoldsAccount(first = false): boolean {
   const [me] = useState(() => ({}));
   useLayoutEffect(() => {
-    holders = [...holders, me];
+    holders = first ? [me, ...holders] : [...holders, me];
     said();
     return () => {
       holders = holders.filter((holder) => holder !== me);
       said();
     };
-  }, [me]);
+  }, [me, first]);
   return useSyncExternalStore(
     subscribe,
     () => holders[0] === me,
-    () => false,
+    () => first,
   );
 }

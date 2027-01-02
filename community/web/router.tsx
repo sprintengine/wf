@@ -8,6 +8,7 @@ import {
   type AnchorHTMLAttributes,
   type MouseEvent,
 } from "react";
+import { pushPage } from "../../shared/web/openPage";
 
 export const BASE = "/community";
 
@@ -45,8 +46,9 @@ export function matchRoute(pathname: string): Route {
 const EVENT = "community:navigate";
 
 export function navigate(to: string, options: { replace?: boolean } = {}) {
-  if (options.replace) history.replaceState(null, "", to);
-  else history.pushState(null, "", to);
+  // The entry's own state says how far the map is (shared/web/openPage.ts).
+  if (options.replace) history.replaceState(history.state, "", to);
+  else pushPage(to);
   window.dispatchEvent(new Event(EVENT));
 }
 

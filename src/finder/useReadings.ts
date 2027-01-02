@@ -1,61 +1,31 @@
 /**
  * What a card says beside the wind and the stars: the sky (its weather, its
  * cloud and its rain) and the air, the waves, and the tide, for each place
- * listed, on the chart's own strip of columns. All of it is what the dock's rows read (src/ForecastDock.tsx):
- * the wave and weather runs from the same sweep of the models
- * (`useMarineModels`), each place's square of them read as the dock reads
- * one place's (`useSpotSquares`), the sources handed on from one run to the
- * next as the dock hands them, and the nearest station's tide. A place none
- * of them reaches has nothing here, and its card leaves the reading out.
+ * listed, on the chart's own strip of columns. All of it is what the dock's rows
+ * read (src/ForecastDock.tsx), worked out for every place by an hourly job and
+ * read from one small file a square (force5/src/spotReadings.ts). Where that job
+ * has published nothing to read, the wave and weather runs are read as the dock
+ * reads them (`useMarineModels`, `useSpotSquares`). The tide is the nearest
+ * station's. A place none of them reaches has nothing here, and its card leaves
+ * the reading out.
  */
 import { useMemo } from "react";
+import {
+  readingsFor,
+  readingsOf,
+  type PlaceReadings,
+} from "../../force5/src/spotReadings";
 import { spotSquare } from "../../force5/src/squares";
-import {
-  handedWeatherSource,
-  presentWeather,
-  weatherAtAxis,
-  weatherSources,
-  type PresentWeather,
-  type WeatherManifest,
-} from "../../force5/src/surface";
 import type { TideEvent } from "../../force5/src/tides";
-import { variableValue } from "../../force5/src/variables";
-import {
-  handedWaveSource,
-  waveAtAxis,
-  waveSources,
-  type WaveManifest,
-} from "../../force5/src/waves";
 import type { Spot } from "../../force5/src/weather";
 import { useMarineModels, useSpotsTides } from "../useBlend";
+import { useSpotReadings } from "../useSpotReadings";
 import { useSpotSquares } from "../useSpotSquares";
 
-/**
- * The sea at one column: its height in metres, its period in seconds, and the
- * way it comes from, in degrees.
- */
-export interface Sea {
-  height: number;
-  period: number | null;
-  direction: number | null;
-}
+export type { Sea } from "../../force5/src/spotReadings";
 
 /** One place's readings, a value per strip column (null where none is near). */
-export interface Readings {
-  sky: (PresentWeather | null)[];
-  /** The air, °C. */
-  air: (number | null)[];
-  /** The cloud over the place, its whole cover, per cent. */
-  cloud: (number | null)[];
-  /** The rain in the hour (the step) ending at the column, mm. */
-  rain: (number | null)[];
-  sea: (Sea | null)[];
-  /**
-   * The open sea's waves do not reach the place (a lake, a lough, a harbour
-   * inside its walls): the wave runs are read and none of them has it, where
-   * the weather's has. A card keeps its Waves row, empty.
-   */
-  inland: boolean;
+export interface Readings extends PlaceReadings {
   /** High and low waters at the place's nearest station, or none. */
   tides: readonly TideEvent[];
 }
@@ -71,57 +41,11 @@ export const NO_READINGS: Readings = {
   tides: [],
 };
 
-/** A place's readings from the merged runs, on the strip's axis. */
-export function readingsFor(
-  waves: readonly WaveManifest[],
-  weather: readonly WeatherManifest[],
-  spotId: string,
-  axis: readonly string[],
-): Omit<Readings, "tides"> {
-  const out: Omit<Readings, "tides"> = {
-    sky: [],
-    air: [],
-    cloud: [],
-    rain: [],
-    sea: [],
-    inland: false,
-  };
-  const sky = handedWeatherSource(weatherSources(weather, spotId));
-  if (sky) {
-    const steps = weatherAtAxis(sky.series, axis);
-    out.sky = steps.map((step) =>
-      presentWeather(variableValue(step, sky.fields.present)),
-    );
-    out.air = steps.map((step) => variableValue(step, sky.fields.air));
-    out.cloud = steps.map((step) => variableValue(step, sky.fields.cloud));
-    out.rain = steps.map((step) => variableValue(step, sky.fields.rain));
-  }
-  const sea = handedWaveSource(waveSources(waves, spotId));
-  if (sea) {
-    const { height, period, direction } = sea.fields.total;
-    out.sea = waveAtAxis(sea.series, axis).map((step) => {
-      const h = variableValue(step, height);
-      return h === null
-        ? null
-        : {
-            height: h,
-            period: variableValue(step, period),
-            direction: variableValue(step, direction),
-          };
-    });
-  }
-  // Read where the weather's runs are read: a place whose square is not in
-  // yet is not inland, only not known.
-  out.inland = !sea && !!sky && waves.length > 0;
-  return out;
-}
-
 /** The readings for every place listed, by its id. */
 export function useReadings(
   spots: readonly Spot[],
   axis: readonly string[],
 ): ReadonlyMap<string, Readings> {
-  const marine = useMarineModels(spots.length > 0);
   const squares = useMemo(
     () =>
       spots.length
@@ -129,10 +53,19 @@ export function useReadings(
         : null,
     [spots],
   );
-  const merged = useSpotSquares(marine, squares);
+  const { run, missing } = useSpotReadings(squares);
+  const marine = useMarineModels(missing);
+  const merged = useSpotSquares(marine, missing ? squares : null);
   const tides = useSpotsTides(useMemo(() => spots.map((s) => s.id), [spots]));
   const axisKey = axis.length ? `${axis[0]}/${axis.at(-1)}/${axis.length}` : "";
-  const read = useMemo(() => {
+  const read = useMemo((): ReadonlyMap<string, PlaceReadings> => {
+    // The run's own while the models it falls back to are read.
+    if (run && !(missing && merged.length))
+      return readingsOf(
+        run,
+        spots.map((spot) => spot.id),
+        axis,
+      );
     const waves = merged.flatMap((m) => (m.wave ? [m.wave] : []));
     const weather = merged.flatMap((m) => (m.weather ? [m.weather] : []));
     return new Map(
@@ -142,7 +75,7 @@ export function useReadings(
       ]),
     );
     // axisKey stands in for the axis array, which is rebuilt every render.
-  }, [merged, spots, axisKey]);
+  }, [run, missing, merged, spots, axisKey]);
   return useMemo(
     () =>
       new Map(

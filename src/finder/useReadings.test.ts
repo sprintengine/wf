@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { waveManifest, weatherManifest } from "../../force5/src/testing";
-import { readingsFor } from "./useReadings";
+import { readingsFor } from "../../force5/src/spotReadings";
 
 // The test runs' own clock: three-hourly steps from 18:00 UTC on 16 September.
 const at = (hour: number) =>

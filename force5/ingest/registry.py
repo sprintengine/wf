@@ -196,6 +196,12 @@ MODELS = {
     # hourly blend job beside the wind blend, so `run` is the hour it ran, as above.
     "wave-blend": {"script": "fetch_wave_blend.py", "manifest": "weather/wave-blend.json",
                    "kind": "wave-blend", "maxAgeHours": 3, "readsBucket": True},
+    # Nor this: what a card says of every riding place, its sky, air, rain and sea
+    # (force5/src/spotReadings.ts), from every wave and weather model above, so the
+    # finder reads one small file a square in place of every model's. Worked out by
+    # the same hourly job, after the blends.
+    "readings": {"script": "fetch_readings.py", "manifest": "weather/readings.json",
+                 "kind": "readings", "maxAgeHours": 3, "readsBucket": True},
     # Measured wind at Met Éireann stations and Marine Institute buoys, the truth the
     # forecasts are verified against (docs/VERIFICATION.md). Like sea temperature,
     # `run` is the newest observation hour; the feeds lag the clock by about an hour.

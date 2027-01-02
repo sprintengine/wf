@@ -62,6 +62,7 @@ step "The blend jobs' bundles run on the image's node"
 docker run --rm --entrypoint sh "$IMAGE" -euc '
   test -f /app/force5/blend/dist/blend.mjs
   test -f /app/force5/blend/dist/wave-blend.mjs
+  test -f /app/force5/blend/dist/readings.mjs
   node --version'
 
 step "Runs as the unprivileged worker"

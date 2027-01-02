@@ -124,7 +124,10 @@ describe("sending", () => {
   afterEach(() => vi.unstubAllGlobals());
 
   /** An API that answers each part with `put`, and keeps what it was sent. */
-  function api(put: (n: number, times: number) => number) {
+  function api(
+    put: (n: number, times: number) => number,
+    kept: () => number = () => 204,
+  ) {
     const times = new Map<number, number>();
     const posts: { path: string; body: Record<string, unknown> }[] = [];
     vi.stubGlobal(
@@ -133,7 +136,7 @@ describe("sending", () => {
         posts.push({ path: url, body: JSON.parse(init.body) });
         return url.endsWith("/uploads")
           ? Response.json({ url: "https://api.test/f?key=k", token: "key=k" })
-          : new Response(null, { status: 204 });
+          : new Response(null, { status: kept() });
       }),
     );
     class Put {
@@ -208,5 +211,18 @@ describe("sending", () => {
       "/api/videos/uploads",
       "/api/videos",
     ]);
+  });
+
+  it("sends it anew once the API no longer takes the parts that are up", async () => {
+    let old = true;
+    const { times } = api(
+      () => 200,
+      () => (old ? 400 : 204),
+    );
+    const upload = start();
+    await expect(upload.send({} as never, () => {}, signal)).rejects.toThrow();
+    old = false;
+    await upload.send({} as never, () => {}, signal);
+    expect([...times.values()]).toEqual([2, 2, 2, 2]);
   });
 });

@@ -97,15 +97,18 @@ export function Filming({
       aria-label="Film it"
     >
       <video ref={screen} className={s.seen()} autoPlay muted playsInline />
-      <Button
-        className={s.close()}
-        icon
-        size="lg"
-        aria-label="Close"
-        onClick={onClose}
-      >
-        <X size={22} strokeWidth={1.75} aria-hidden="true" />
-      </Button>
+      {/* Not while it films: a film closed on is lost. */}
+      {!filming && (
+        <Button
+          className={s.close()}
+          icon
+          size="lg"
+          aria-label="Close"
+          onClick={onClose}
+        >
+          <X size={22} strokeWidth={1.75} aria-hidden="true" />
+        </Button>
+      )}
       <span className={s.time()} role="timer">
         {minutes(seconds)}
       </span>

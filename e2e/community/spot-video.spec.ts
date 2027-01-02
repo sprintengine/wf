@@ -160,6 +160,7 @@ test("a phone films it on the page, and the place, the time and the way it looks
       );
   });
   await expect(page.getByRole("timer")).toHaveText("0:02");
+  await expect(page.getByRole("button", { name: "Close" })).toHaveCount(0);
   await page.getByRole("button", { name: "Stop filming" }).tap();
 
   await expect(heading(page, "Looking east")).toBeVisible();
@@ -178,6 +179,48 @@ test("a phone films it on the page, and the place, the time and the way it looks
   });
   expect(body.facing).toBeCloseTo(90, 0);
   expect(Date.parse(body.filmedAt)).toBeGreaterThanOrEqual(before);
+  await expect(heading(page, "Thanks, we have it")).toBeVisible();
+  await context.close();
+});
+
+test("a film outlives the signal: no map, no spots and a failed send, then sent", async ({
+  browser,
+  baseURL,
+}) => {
+  const context = await browser.newContext({
+    baseURL,
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    geolocation: ROCKS,
+    permissions: ["geolocation", "camera"],
+  });
+  await context.addInitScript(
+    (name) => localStorage.setItem("wingfoil:dev-user", name),
+    AOIFE,
+  );
+  const page = await context.newPage();
+  const lost = [/\/assets\/PlaceMap-.*\.js/, /riding-locations[^/]*\.json/];
+  for (const url of lost) await page.route(url, (route) => route.abort());
+  await page.goto("/add-webcam");
+  await page.getByRole("button", { name: "Take video" }).tap();
+  const shoot = page.getByRole("button", { name: "Start filming" });
+  await expect(shoot).toBeEnabled();
+  await shoot.tap();
+  await expect(page.getByRole("timer")).toHaveText("0:01");
+  await context.setOffline(true);
+  await page.getByRole("button", { name: "Stop filming" }).tap();
+
+  await expect(
+    page.getByRole("button", { name: "Load the map" }),
+  ).toBeVisible();
+  const send = page.getByRole("button", { name: "Send" });
+  await send.tap();
+  await expect(page.getByRole("alert")).toBeVisible();
+
+  await context.setOffline(false);
+  for (const url of lost) await page.unroute(url);
+  await send.tap();
   await expect(heading(page, "Thanks, we have it")).toBeVisible();
   await context.close();
 });

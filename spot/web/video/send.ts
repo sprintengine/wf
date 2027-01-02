@@ -133,7 +133,13 @@ export function videoUpload(
           }
         }),
       );
-      await request<void>(api, "POST", "", { ...input, token, tags });
+      try {
+        await request<void>(api, "POST", "", { ...input, token, tags });
+      } catch (err) {
+        // The API no longer takes these parts: the next try sends the video anew.
+        if (err instanceof ApiRequestError && err.status === 400) slot = null;
+        throw err;
+      }
     },
   };
 }

@@ -8,6 +8,11 @@ import {
   notificationsApi,
   type NotificationsApi,
 } from "../../../shared/web/notificationsApi";
+import {
+  remember,
+  remembered,
+  type RememberedFor,
+} from "../../../shared/web/remembered";
 import { said } from "../../../shared/web/http";
 
 export interface Reader {
@@ -72,28 +77,55 @@ export type Loaded<T> =
   | { state: "failed"; status: number; message: string }
   | { state: "ready"; value: T };
 
-/** What `read` answers, read again when it changes. Null waits. */
-export function useLoaded<T>(read: (() => Promise<T>) | null) {
-  const [loaded, setLoaded] = useState<Loaded<T>>({ state: "loading" });
+const NOT_YET: RememberedFor = { loaded: false, signedIn: false, userId: null };
+
+/**
+ * What `read` answers, read again when it changes. Null waits. With a `name`,
+ * what it last answered this reader is drawn until then
+ * (shared/web/remembered.ts), and stands where the API cannot be reached.
+ */
+export function useLoaded<T>(read: (() => Promise<T>) | null, name?: string) {
+  const auth = useAccount() ?? NOT_YET;
+  const account = useRef<RememberedFor>(auth);
+  account.current = auth;
+  const last = useRef(() => null as Loaded<T> | null);
+  last.current = () => {
+    const value = name ? remembered<T>(name, auth) : null;
+    return value === null ? null : { state: "ready", value };
+  };
+  const [loaded, setLoaded] = useState<Loaded<T>>(
+    () => last.current() ?? { state: "loading" },
+  );
   const [turn, setTurn] = useState(0);
   useEffect(() => {
     if (!read) return;
     let left = false;
-    setLoaded((was) => (was.state === "failed" ? { state: "loading" } : was));
+    setLoaded(
+      (was) =>
+        last.current() ?? (was.state === "failed" ? { state: "loading" } : was),
+    );
     read().then(
-      (value) => !left && setLoaded({ state: "ready", value }),
-      (reason: unknown) =>
-        !left &&
-        setLoaded({
-          state: "failed",
-          status: (reason as { status?: number }).status ?? 0,
-          message: said(reason),
-        }),
+      (value) => {
+        if (left) return;
+        if (name) remember(name, account.current, value);
+        setLoaded({ state: "ready", value });
+      },
+      (reason: unknown) => {
+        if (left) return;
+        const status = (reason as { status?: number }).status ?? 0;
+        setLoaded(
+          (status === 0 ? last.current() : null) ?? {
+            state: "failed",
+            status,
+            message: said(reason),
+          },
+        );
+      },
     );
     return () => {
       left = true;
     };
-  }, [read, turn]);
+  }, [read, turn, name]);
   return {
     loaded,
     again: () => setTurn((n) => n + 1),

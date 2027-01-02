@@ -16,6 +16,8 @@ import { brandOf } from "./site/shared/brand";
 import { isPicturePath, pictureResponse, shareHead } from "./share/api/share";
 import type { HeadSpot } from "./mcp/pages/head";
 import { STANDALONE_QUERY } from "./shared/web/install";
+import { OPENFREEMAP } from "./force5/src/chartStyle";
+import { FORECAST_BASE_META } from "./force5/src/urls";
 import { OLDER_KEYS, VISITED_KEY, WELCOME_PARAM } from "./landing/web/visitor";
 
 /**
@@ -173,7 +175,19 @@ function preloadTheMap(): Plugin {
           `var p=document.createElement("link");p.rel="preload";p.as="image";` +
           `p.href=${JSON.stringify(`${base}${screen}`)};p.fetchPriority="high";` +
           `document.head.appendChild(p)`;
+        // The hosts a page's first requests go to, met while its code is on its
+        // way: the forecast's, named in the page as it is released
+        // (scripts/release/release.mjs), and the map's tiles and lettering
+        // (force5/src/chartStyle.ts). Not on the landing page, which has neither.
+        const meet =
+          `var meet=function(u){var l=document.createElement("link");` +
+          `l.rel="preconnect";l.crossOrigin="";l.href=u;document.head.appendChild(l)};` +
+          `var data=document.querySelector('meta[name="${FORECAST_BASE_META}"]');` +
+          `if(!${isLanding}){` +
+          `if(data&&/^https?:/.test(data.content))meet(new URL(data.content).origin);` +
+          `if(location.pathname==="/"||location.pathname==="/index.html")meet(${JSON.stringify(OPENFREEMAP)})}`;
         return [
+          { tag: "script", injectTo: "head", children: `(function(){${meet}})()` },
           {
             tag: "script",
             injectTo: "head",

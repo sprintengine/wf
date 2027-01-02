@@ -230,6 +230,9 @@ describe("pointing a build at an environment's data", () => {
       '<meta name="wingfoil:forecast-base" content="https://data.example.com/staging/" />',
     );
     expect(out.indexOf("wingfoil:forecast-base")).toBeLessThan(out.indexOf("</head>"));
+    // Above every script of the head's, which connects to it as it is read.
+    const head = configureIndexHtml('<head><meta charset="UTF-8" /><script>1</script></head>', "https://data.example.com/");
+    expect(head.indexOf("wingfoil:forecast-base")).toBeLessThan(head.indexOf("<script>"));
   });
 
   it("replaces an earlier one rather than adding a second", () => {

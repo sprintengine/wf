@@ -12,7 +12,7 @@ import {
   RotateCw,
   Tag as TagIcon,
 } from "lucide-react";
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { SiteMenu } from "../../force5/src/SiteMenu";
 import { CHART_HREF, spotHref } from "../../force5/src/siteNav";
 import { usePageTitle as useSitePageTitle } from "../../shared/web/usePageTitle";
@@ -33,6 +33,7 @@ import { buttonStyles } from "../../ui/Button";
 import { skeletonStyles } from "../../ui/Skeleton";
 import { tabsStyles } from "../../ui/Tabs";
 import { RING, tv } from "../../ui/tv";
+import { remember, remembered, unremember } from "../../shared/web/remembered";
 import { useMarketAuth } from "./auth";
 import { Link, paths } from "./router";
 import {
@@ -63,38 +64,58 @@ export function errorMessage(e: unknown): string {
   return e instanceof Error ? e.message : "Something went wrong.";
 }
 
-export function useAsync<T>(fn: () => Promise<T>, deps: unknown[]): Async<T> {
+export function useAsync<T>(
+  fn: () => Promise<T>,
+  deps: unknown[],
+  /**
+   * The name it is remembered by on this device (shared/web/remembered.ts): what
+   * it last answered is drawn until it answers again, and stands where the API
+   * cannot be reached.
+   */
+  name?: string,
+): Async<T> {
+  const auth = useMarketAuth();
+  const session = useRef(auth);
+  session.current = auth;
+  const last = () => (name ? remembered<T>(name, session.current) : null);
   const [state, setState] = useState<{
     data: T | null;
     error: string | null;
     notFound: boolean;
     loading: boolean;
-  }>({
-    data: null,
+  }>(() => ({
+    data: last(),
     error: null,
     notFound: false,
     loading: true,
-  });
+  }));
   const [tick, setTick] = useState(0);
   useEffect(() => {
     let alive = true;
-    setState((s) => ({ ...s, loading: true, error: null, notFound: false }));
+    setState((s) => ({
+      data: last() ?? s.data,
+      loading: true,
+      error: null,
+      notFound: false,
+    }));
     fn()
-      .then(
-        (data) =>
-          alive &&
-          setState({ data, error: null, notFound: false, loading: false }),
-      )
-      .catch(
-        (e) =>
-          alive &&
-          setState({
-            data: null,
-            error: errorMessage(e),
-            notFound: e instanceof ApiRequestError && e.status === 404,
-            loading: false,
-          }),
-      );
+      .then((data) => {
+        if (!alive) return;
+        if (name) remember(name, session.current, data);
+        setState({ data, error: null, notFound: false, loading: false });
+      })
+      .catch((e) => {
+        if (!alive) return;
+        const status = e instanceof ApiRequestError ? e.status : null;
+        const kept = status === 0 ? last() : null;
+        if (name && status === 404) unremember(name);
+        setState({
+          data: kept,
+          error: kept ? null : errorMessage(e),
+          notFound: status === 404,
+          loading: false,
+        });
+      });
     return () => {
       alive = false;
     };

@@ -22,6 +22,7 @@ import {
 } from "react";
 import { publishAccount, useHoldsAccount } from "./account";
 import { forgetFace } from "./face";
+import { forgetRemembered } from "./remembered";
 import {
   setSignedInHint,
   setSigningIn,
@@ -215,6 +216,7 @@ function ClerkBridge({
         // Forgotten first: the provider leaves the page as it signs out.
         setSignedInHint(false);
         forgetFace();
+        forgetRemembered();
         return signOut({ redirectUrl: home });
       },
     }),

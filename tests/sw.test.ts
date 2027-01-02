@@ -20,10 +20,26 @@ function worker(query = "?api=") {
   const on = new Map<string, (event: unknown) => void>();
   const showNotification = vi.fn(async () => {});
   const openWindow = vi.fn(async () => {});
-  const fetch = vi.fn(async () => new Response(null, { status: 204 }));
-  new Function("self", "fetch", SOURCE)(
+  const fetch = vi.fn(
+    async (_url?: unknown, _init?: unknown) =>
+      new Response(null, { status: 204 }),
+  );
+  const kept = new Map<string, Response>();
+  const pathOf = (key: string) =>
+    key.startsWith("https:") ? new URL(key).pathname : key;
+  const cache = {
+    match: async (key: string) => kept.get(pathOf(key))?.clone(),
+    put: async (key: string, value: Response) => void kept.set(key, value),
+    keys: async () => [...kept.keys()],
+    delete: async (key: string) => kept.delete(key),
+  };
+  const caches = { open: async () => cache, match: cache.match };
+  new Function("self", "fetch", "caches", SOURCE)(
     {
-      location: { href: `https://example.com/sw.js${query}` },
+      location: {
+        href: `https://example.com/sw.js${query}`,
+        origin: "https://example.com",
+      },
       addEventListener: (type: string, heard: (event: unknown) => void) =>
         on.set(type, heard),
       clients: { openWindow },
@@ -35,13 +51,23 @@ function worker(query = "?api=") {
       },
     },
     fetch,
+    caches,
   );
+  /** What it answers a request with, or nothing where it leaves it alone. */
+  const ask = (request: object) => {
+    let answered: Promise<Response> | undefined;
+    on.get("fetch")!({
+      request,
+      respondWith: (reply: Promise<Response>) => (answered = reply),
+    });
+    return answered;
+  };
   const say = async (type: string, event: object) => {
     let done: unknown;
     on.get(type)!({ ...event, waitUntil: (until: unknown) => (done = until) });
     await done;
   };
-  return { on, say, showNotification, openWindow, fetch };
+  return { on, say, ask, kept, showNotification, openWindow, fetch };
 }
 
 describe("the service worker", () => {
@@ -73,8 +99,69 @@ describe("the service worker", () => {
     );
   });
 
-  // One that answered requests could keep an old release on a phone.
-  it("answers no request of the site's", () => {
-    expect([...worker().on.keys()]).not.toContain("fetch");
+  describe("with the page kept", () => {
+    const html = (entry: string) =>
+      `<script type="module" crossorigin src="/assets/${entry}.js"></script>`;
+    const answer = (body: string) => new Response(body, { status: 200 });
+    const text = async (reply: unknown) =>
+      (await (reply as Promise<Response>)).text();
+    const navigate = (path: string) => ({
+      method: "GET",
+      mode: "navigate",
+      url: `https://example.com${path}`,
+    });
+    const drawn = (entry: string, ...files: string[]) => ({
+      data: { type: "drawn", entry: `/assets/${entry}.js`, files },
+    });
+
+    it("asks the network first, so a release is seen at once", async () => {
+      const { say, ask, fetch } = worker();
+      fetch.mockResolvedValue(answer(html("old")));
+      await say("message", drawn("old"));
+      fetch.mockResolvedValue(answer(html("new")));
+      expect(await text(ask(navigate("/spot/keel")))).toBe(html("new"));
+    });
+
+    it("is the kept page, and its code, where the network has no answer", async () => {
+      const { say, ask, fetch } = worker();
+      fetch.mockImplementation(async (url) =>
+        answer(url === "/" ? html("a") : `code of ${url}`),
+      );
+      await say("message", drawn("a", "/assets/a.js", "/api/me"));
+      const code = {
+        method: "GET",
+        mode: "cors",
+        url: "https://example.com/assets/a.js",
+      };
+      expect(ask(code)).toBeUndefined();
+      fetch.mockRejectedValue(new TypeError("offline"));
+      expect(await text(ask(navigate("/")))).toBe(html("a"));
+      expect(await text(ask(code))).toBe("code of /assets/a.js");
+      // The API, the files and the pictures are never answered from here.
+      for (const path of ["/api/me", "/share/spot/keel", "/robots.txt"])
+        expect(ask(navigate(path))).toBeUndefined();
+    });
+
+    it("drops the last release's code with its page, and keeps no page of another's", async () => {
+      const { say, fetch, kept } = worker();
+      fetch.mockImplementation(async (url) =>
+        answer(url === "/" ? html("a") : "code"),
+      );
+      await say("message", drawn("a", "/assets/a.js"));
+      // The page is of a release the network does not answer with yet.
+      await say("message", drawn("b", "/assets/b.js"));
+      expect([...kept.keys()]).toEqual(["/assets/a.js", "/"]);
+      fetch.mockImplementation(async (url) =>
+        answer(url === "/" ? html("b") : "code"),
+      );
+      await say("message", drawn("b", "/assets/b.js"));
+      expect([...kept.keys()]).toEqual(["/assets/b.js", "/"]);
+    });
+
+    it("is the network's own failure where there is no page kept", async () => {
+      const { ask, fetch } = worker();
+      fetch.mockRejectedValue(new TypeError("offline"));
+      await expect(ask(navigate("/"))).rejects.toThrow("offline");
+    });
   });
 });

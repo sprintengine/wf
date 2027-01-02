@@ -10,6 +10,9 @@ test("coming back, the list is drawn before the newest forecast has answered", a
   await page.goto("/");
   const card = page.locator("[data-spot-card]").first();
   await expect(card).toBeVisible();
+  // With its wind and its sky in, which are read after its name.
+  await expect(card.locator('[data-card-reading="weather"]')).toBeVisible();
+  await page.waitForLoadState("networkidle");
   const said = await card.innerText();
   // Ten minutes on, every pointer's answer is held back.
   await page.evaluate(() => {

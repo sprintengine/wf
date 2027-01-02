@@ -129,6 +129,20 @@ export function ThreadPage({ id, onChannel }: ThreadPageProps) {
     return () => onChannel?.(null);
   }, [onChannel, slug]);
 
+  // As it was last read, to read and not to press, until the thread is in.
+  if (state.status === "loading" && data.last)
+    return (
+      <div inert aria-busy="true">
+        <Conversation
+          data={{ ...data, markRead: async () => {} }}
+          state={data.last}
+          viewer={viewer}
+          signedIn={auth.signedIn}
+          signIn={auth.signIn}
+          now={now}
+        />
+      </div>
+    );
   if (state.status === "loading")
     return (
       <div className={styles.loading()} aria-busy="true">

@@ -29,6 +29,7 @@ import { openingPath } from "./lastView";
 import { hasVisited, markVisited, opensLanding } from "../landing/web/visitor";
 import { readSignInRequest } from "../shared/web/signedIn";
 import { applyTheme, watchTheme } from "../shared/web/theme";
+import { startShell } from "../shared/web/shell";
 import { isStandalone, startInstall } from "../shared/web/install";
 
 // Light or dark, following the system until the rider picks (the head has
@@ -86,6 +87,8 @@ readSignInRequest();
 // Installing it, on a phone. Not in the landing page's frames.
 if (window.self === window.top) startInstall(returning);
 if (!isLanding) markVisited();
+// The page kept on the device, for the next time there is no signal.
+if (window.self === window.top && !isLanding) startShell();
 
 // Every other page (the marketplace, the community, a spot's page, the account
 // and the rest: src/PagesOverMap.tsx lists them) is a bundle of its own, drawn

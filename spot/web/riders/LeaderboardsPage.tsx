@@ -135,9 +135,15 @@ export function LeaderboardsPage({ reader }: { reader: Reader }) {
     );
   };
   const read = useCallback(() => api.leaderboards(period), [api, period]);
-  const { loaded, again } = useLoaded(signedIn ? read : null);
+  const { loaded, again } = useLoaded(
+    signedIn ? read : null,
+    `boards/${period}`,
+  );
   const readWinners = useCallback(() => api.winners(), [api]);
-  const { loaded: won } = useLoaded(signedIn ? readWinners : null);
+  const { loaded: won } = useLoaded(
+    signedIn ? readWinners : null,
+    "boards/winners",
+  );
   const all = loaded.state === "ready" ? loaded.value : null;
 
   return (

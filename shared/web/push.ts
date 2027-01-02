@@ -7,9 +7,9 @@
  * nothing to turn on in Safari until then.
  */
 import type { PushTarget } from "../../notifications/shared/types";
-import { API_ROOT } from "./http";
 import { installWayOf, isIosWay, isStandalone } from "./install";
 import type { NotificationsApi } from "./notificationsApi";
+import { WORKER_URL } from "./shell";
 
 /** Whose this browser's notifications are, while they are on. */
 const PUSH_KEY = "wingfoil.push.v1";
@@ -73,10 +73,7 @@ export async function turnOnPush(
   if ((await Notification.requestPermission()) !== "granted")
     return pushState(userId);
   // The worker tells the API what was pressed, and is a file with no settings.
-  await navigator.serviceWorker.register(
-    `/sw.js?api=${encodeURIComponent(API_ROOT)}`,
-    { scope: "/" },
-  );
+  await navigator.serviceWorker.register(WORKER_URL, { scope: "/" });
   const { pushManager } = await navigator.serviceWorker.ready;
   // One made for another key cannot be used with this.
   await (await pushManager.getSubscription())?.unsubscribe();

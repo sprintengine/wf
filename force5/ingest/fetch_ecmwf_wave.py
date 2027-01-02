@@ -1,11 +1,11 @@
-"""ECMWF IFS wave open data: an Ireland wave bundle, far out into the Atlantic.
+"""ECMWF IFS wave open data: the riding places' waves, and maps of the North Atlantic.
 
 The `wave` stream of ECMWF's open data is the IFS-coupled WAM ocean wave model,
 published at 0.25° with no API key, at the 00 and 12 UTC cycles on exactly the
 ladder the wind control uses: 3-hourly to +144h, then 6-hourly to +360h. The
 client handles `stream="wave"` with no special casing — verified against the live
-index on 17 September 2026 — so the whole adapter is a crop (`BBOX`, 30°W–2°E,
-44–62°N) and the ECMWF wind importer's frame contract plus a land mask.
+index on 17 September 2026 — so the whole adapter is the ECMWF wind's own crop
+(fetch_ecmwf.BBOX) and its importer's frame contract plus a land mask.
 
 Ten variables are published. `swh`/`mwd`/`mwp`/`pp1d` describe the whole sea.
 The six band heights `h1012`…`h2530` are the significant wave height carried by
@@ -26,8 +26,13 @@ is read from the nearest cell the model did solve, with the offset recorded.
 Map frames carry the wave height alone, at every step of the run, over the whole
 crop: the map's Waves field draws them (force5/src/waveFrames.ts) in the same
 format as Irish Shelf SWAN's frames, so one reader serves both. They cost no
-download, since `swh` is fetched for the spot series anyway, and are small: some
-9,400 cells a frame, rounded to `framePrecision`. `--no-frames` leaves them out.
+download, since `swh` is fetched for the spot series anyway, and are small: 401 × 201
+cells a frame, rounded to `framePrecision`, some 25 KB compressed, so each is one
+file, not tiles. `--no-frames` leaves them out.
+
+Only what is published is kept of each hour: its frame, and every location's values.
+The ten fields themselves are dropped as soon as the hour is read, since at this crop
+a whole run of them would be 68 million values.
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -40,17 +45,13 @@ import eccodes as ec
 import numpy as np
 
 from cadence import ECMWF_HOURS, ecmwf_ladder
-from fetch_ecmwf import SOURCE_URL, client
+from fetch_ecmwf import BBOX, SOURCE_URL, client
 from fetch_forecast import ROOT, decode_handle, load_spots, published_in_bucket, spots_file
 from registry import UNCHANGED_EXIT
 from rundir import frame_name, json_body, write_file, write_run
 import timing
 
 MODEL = "ecmwf-wave"
-# West, south, east, north, in whole degrees. Smaller than the wind's
-# (fetch_ecmwf.BBOX): a wave frame is one JSON file for the whole box, not tiles,
-# so a phone downloads every cell of it whatever it is looking at.
-BBOX = (-30.0, 44.0, 2.0, 62.0)
 # Two cycles a day, published roughly eight hours after run time; a run is at most
 # a day old when its successor is due, like the wind control.
 MAX_AGE_HOURS = 24
@@ -442,48 +443,62 @@ def main(argv=None):
     spots = load_spots()
     print(f"Sampling {len(spots)} spots from {spots_file()}", flush=True)
 
+    prefix = f"{MODEL}-{run}-{args.hours}h-{len(variables)}v-v1"
+    # The first hour's crop and how each location is read from it, reused for the
+    # rest: working the crop out reads the whole globe's coordinates, and an hour on
+    # another grid is refused (decode_handle).
+    known = {}
+
+    def read_hour(path, hour):
+        """One hour as it is published: its map frame, and every location's values."""
+        fields, masks, layout = decode(path, run, hour, variables, known.get("layout"))
+        plans = known.get("plans") or spot_plans(layout[2], masks["swh"], spots)
+        valid = (run_time + timedelta(hours=hour)).isoformat().replace("+00:00", "Z")
+        body = (json_body(frame_for(run, hour, valid, layout[2], fields))
+                if args.frames else None)
+        values = {spot["id"]: {
+            variable: read_spot(plans[spot["id"]], fields[variable], masks[variable],
+                                ALL_VARIABLES[variable]["kind"])
+            for variable in variables} for spot in spots}
+        return {"valid": valid, "body": body, "values": values,
+                "layout": layout, "plans": plans}
+
     def download(hour):
         path = cache / f"{hour:03d}-{len(variables)}v.grib2"
         # Validate cached data too: a truncated cache entry must never publish.
         if path.exists():
             try:
-                return hour, decode(path, run, hour, variables)
+                return hour, read_hour(path, hour)
             except Exception:
                 print(f"Re-fetching invalid cached frame +{hour:03d}h", flush=True)
         temporary = path.with_suffix(".download")
         wave().retrieve(date=run[:8], time=int(run[-2:]), step=hour, stream="wave",
                         type="fc", param=variables, target=str(temporary))
-        decoded = decode(temporary, run, hour, variables)
+        decoded = read_hour(temporary, hour)
         os.replace(temporary, path)
         print(f"  Validated +{hour:03d}h ({path.stat().st_size} bytes)", flush=True)
         return hour, decoded
 
     timing.start("download", workers=args.workers)
+    decoded = dict([download(hours[0])])
+    known.update(layout=decoded[hours[0]]["layout"], plans=decoded[hours[0]]["plans"])
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
-        decoded = dict(pool.map(download, hours))
+        decoded.update(pool.map(download, hours[1:]))
     timing.start("decode")
     output = ROOT / "public" / "weather"
-    prefix = f"{MODEL}-{run}-{args.hours}h-{len(variables)}v-v1"
-    signature, grid = decoded[0][2][0], decoded[0][2][2]
-    plans = spot_plans(grid, decoded[0][1]["swh"], spots)
+    grid, plans = known["layout"][2], known["plans"]
     series = {spot["id"]: [] for spot in spots}
     frames = []
     for hour in hours:
-        fields, masks, layout = decoded[hour]
-        if layout[0] != signature or layout[2] != grid:
-            raise ValueError("ECMWF wave grid changed within the run")
-        valid = (run_time + timedelta(hours=hour)).isoformat().replace("+00:00", "Z")
+        read = decoded[hour]
         if args.frames:
             # Into the run's staging directory; write_run hashes and names it.
             name = frame_name(prefix, hour, "json")
-            write_file(output / name, json_body(frame_for(run, hour, valid, grid, fields)))
-            frames.append({"hour": hour, "validTime": valid, "url": f"weather/{name}"})
+            write_file(output / name, read["body"])
+            frames.append({"hour": hour, "validTime": read["valid"], "url": f"weather/{name}"})
         for spot in spots:
-            plan = plans[spot["id"]]
-            series[spot["id"]].append({"hour": hour, "validTime": valid, "values": {
-                variable: read_spot(plan, fields[variable], masks[variable],
-                                    ALL_VARIABLES[variable]["kind"])
-                for variable in variables}})
+            series[spot["id"]].append({"hour": hour, "validTime": read["valid"],
+                                       "values": read["values"][spot["id"]]})
     coverage = {spot["id"]: coverage_for(
         plans[spot["id"]], series[spot["id"]][0]["values"]["swh"] is not None)
         for spot in spots}

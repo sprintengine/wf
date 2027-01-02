@@ -29,8 +29,8 @@ const harmonie = readSample("harmonie");
 /**
  * The full chart (the owner's ruling of 2026-12-31): the whole map, for seeing
  * a long forecast over a wide sea. No spot stands on it and no box: two round
- * buttons, the Layers and the menu, and the day and hour at its foot, which is
- * the Spot finder's own picker (src/ChartTime.tsx).
+ * buttons, the Layers and the menu, and the a line of days at its foot,
+ * the rest of the forecast a scroll on (src/WeekScrub.tsx).
  */
 
 const tools = (page: Page) => page.locator("[data-chart-tools]");
@@ -108,6 +108,210 @@ test("the day's arrows keep the hour and run to the forecast's last day", async 
   );
   await stepDays(page, 1 - days.length);
   await expect(back).toBeDisabled();
+});
+
+const week = (page: Page) => chartTime(page).locator("[data-week-window]");
+const names = (page: Page) => chartTime(page).locator("[data-week-day]");
+const scrolled = (page: Page) => week(page).evaluate((el) => el.scrollLeft);
+/** The days whose names are wholly in sight. */
+const inSight = (page: Page) =>
+  week(page).evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    return [...el.querySelectorAll<HTMLElement>("[data-week-day]")]
+      .filter((day) => {
+        const at = day.getBoundingClientRect();
+        return at.left >= box.left - 1 && at.right <= box.right + 1;
+      })
+      .map((day) => day.dataset.weekDay);
+  });
+
+for (const [name, width, height, sight] of [
+  ["a laptop", 1440, 900, 13],
+  ["a tablet", 900, 1100, 7],
+] as const)
+  test(`${sight} days are in sight, and a scroll runs on to the last, on ${name}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await openChart(page);
+    const days = [...new Set(sampleStrip.map((c) => c.date))];
+    expect(days.length).toBeGreaterThan(8);
+    expect(await inSight(page)).toEqual(days.slice(0, sight));
+    await expect(names(page)).toHaveCount(days.length);
+    // No day's name runs into the next one's.
+    expect(
+      await names(page).evaluateAll((all) =>
+        all.every((day) => day.scrollWidth <= day.clientWidth),
+      ),
+    ).toBe(true);
+    const before = await chartWhen(page).textContent();
+    await week(page).hover();
+    await page.mouse.wheel(0, 5000);
+    await expect
+      .poll(async () => (await inSight(page)).at(-1))
+      .toBe(days.at(-1));
+    // Looking ahead leaves the map's hour alone.
+    await expect(chartWhen(page)).toHaveText(before!);
+  });
+
+for (const [width, height] of [
+  [390, 844],
+  [320, 568],
+] as const)
+  test.describe(`on a phone ${width} wide`, () => {
+    test.use({
+      viewport: { width, height },
+      isMobile: true,
+      hasTouch: true,
+    });
+
+    /** A finger drawn across the days, and lifted. */
+    async function swipe(page: Page, by: number) {
+      const box = (await week(page).boundingBox())!;
+      const y = box.y + 30;
+      const from = box.x + box.width / 2 - by / 2;
+      const cdp = await page.context().newCDPSession(page);
+      const touch = (type: "touchStart" | "touchMove" | "touchEnd", x = 0) =>
+        cdp.send("Input.dispatchTouchEvent", {
+          type,
+          touchPoints: type === "touchEnd" ? [] : [{ x, y }],
+        });
+      await touch("touchStart", from);
+      for (let i = 1; i <= 10; i++) {
+        await touch("touchMove", from + (by * i) / 10);
+        await page.waitForTimeout(16);
+      }
+      await touch("touchEnd");
+    }
+    /** How far the hour the slider says is from the middle of the screen. */
+    const offMiddle = (page: Page) =>
+      chartHour(page).evaluate((input: HTMLInputElement) => {
+        const days = [
+          ...document.querySelectorAll<HTMLElement>("[data-week-day]"),
+        ];
+        const on = days.find((day) => day.classList.contains("is-on"))!;
+        const box = on.getBoundingClientRect();
+        const hour = Number(
+          new Date(Number(input.value)).toLocaleString("en-GB", {
+            timeZone: "Europe/Dublin",
+            hour: "2-digit",
+          }),
+        );
+        return Math.abs(box.left + (box.width * hour) / 24 - innerWidth / 2);
+      });
+
+    test("the time stays in the middle and the days slide under it", async ({
+      page,
+    }) => {
+      await openChart(page);
+      const thumb = async () => {
+        const box = (await chartWhen(page).boundingBox())!;
+        return box.x + box.width / 2;
+      };
+      expect(await thumb()).toBeCloseTo(width / 2, 0);
+      expect(await offMiddle(page)).toBeLessThan(2);
+      const opened = Number(await chartHour(page).inputValue());
+      await swipe(page, -width * 0.7);
+      // Two days or so on, and the map's hour with it, settled on one the
+      // forecast has.
+      await expect
+        .poll(async () => Number(await chartHour(page).inputValue()))
+        .toBeGreaterThan(opened + 30 * 3600000);
+      await expect.poll(() => offMiddle(page)).toBeLessThan(2);
+      await expect
+        .poll(async () => {
+          const at = Number(await chartHour(page).inputValue());
+          return sampleStrip.some((c) => c.time === at);
+        })
+        .toBe(true);
+      expect(await thumb()).toBeCloseTo(width / 2, 0);
+      // Back as far as it goes is the forecast's first hour.
+      for (let i = 0; i < 4; i++) await swipe(page, width * 0.8);
+      await expect(chartHour(page)).toHaveValue(String(sampleStrip[0].time));
+    });
+
+    test("a press on a day brings it to the middle, at the same hour", async ({
+      page,
+    }) => {
+      await openChart(page);
+      await expect(chartWhen(page)).toHaveText("22:00");
+      await names(page)
+        .nth(1)
+        .tap({ position: { x: 20, y: 10 } });
+      await expect(chartWhen(page)).toHaveText("Mon 22:00");
+      await expect.poll(() => offMiddle(page)).toBeLessThan(2);
+      // No day's name runs into the next one's.
+      expect(
+        await names(page).evaluateAll((all) =>
+          all.every((day) => day.scrollWidth <= day.clientWidth),
+        ),
+      ).toBe(true);
+    });
+  });
+
+test("a screen wide enough has every day in sight, edge to edge", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1720, height: 900 });
+  await openChart(page);
+  expect(await inSight(page)).toEqual([
+    ...new Set(sampleStrip.map((c) => c.date)),
+  ]);
+  const bar = (await chartTime(page).boundingBox())!;
+  expect([bar.x, bar.width, bar.y + bar.height]).toEqual([0, 1720, 900]);
+});
+
+test("the days drag along, and a press picks the day or the hour", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 900, height: 900 });
+  await openChart(page);
+  const box = (await week(page).boundingBox())!;
+  const before = await chartWhen(page).textContent();
+  await page.mouse.move(box.x + 700, box.y + 12);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 400, box.y + 12, { steps: 5 });
+  await page.mouse.up();
+  expect(await scrolled(page)).toBeCloseTo(300, -1);
+  await expect(chartWhen(page)).toHaveText(before!);
+  // A name keeps the hour; the line below it is the hour pressed.
+  const day = names(page).nth(4);
+  await day.click({ position: { x: 60, y: 10 } });
+  await expect(chartTime(page).locator("[data-finder-day]")).toHaveAttribute(
+    "data-finder-day",
+    (await day.getAttribute("data-week-day"))!,
+  );
+  const next = names(page).nth(5);
+  const at = (await next.boundingBox())!;
+  await page.mouse.click(at.x + at.width / 2, at.y + 34);
+  await expect(chartWhen(page)).toHaveText(/ 1[1-5]:00$/);
+});
+
+test("the thumb held at the end pulls the days along to the last", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 900, height: 900 });
+  await openChart(page);
+  const box = (await week(page).boundingBox())!;
+  const thumb = (await chartWhen(page).boundingBox())!;
+  const y = thumb.y + thumb.height / 2;
+  await page.mouse.move(thumb.x + thumb.width / 2, y);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width - 2, y, { steps: 5 });
+  await expect
+    .poll(
+      () =>
+        week(page).evaluate(
+          (el) => el.scrollWidth - el.clientWidth - el.scrollLeft,
+        ),
+      { timeout: 20000 },
+    )
+    .toBeLessThan(2);
+  await page.mouse.up();
+  await expect(chartHour(page)).toHaveValue(String(sampleStrip.at(-1)!.time));
+  // The thumb comes to rest in sight.
+  const rest = (await chartWhen(page).boundingBox())!;
+  expect(rest.x + rest.width).toBeLessThanOrEqual(box.x + box.width);
 });
 
 test("the arrow keys step the hour with nothing clicked, and a day with Shift", async ({

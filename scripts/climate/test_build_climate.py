@@ -142,7 +142,7 @@ class Overrides(unittest.TestCase):
 
     def test_every_named_spot_is_a_spot(self):
         import json
-        path = os.path.join(os.path.dirname(__file__), "..", "..", "public", "riding-locations.json")
+        path = os.path.join(os.path.dirname(__file__), "..", "..", "force5", "ingest", "riding-locations-all.json")
         ids = {s["id"] for s in json.load(open(path))}
         self.assertEqual(set(b.SHELTERED) - ids, set())
         self.assertEqual(set(b.OPEN) - ids, set())

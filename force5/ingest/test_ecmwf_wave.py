@@ -12,6 +12,7 @@ import eccodes as ec
 import numpy as np
 
 from cadence import ECMWF_HOURS, ECMWF_RANGES, expected_hours
+import fetch_ecmwf
 import fetch_ecmwf_wave
 from fetch_ecmwf_wave import (ALL_VARIABLES, BANDS, BBOX, DIRECTION, FRAME_PRECISION, MODEL,
                               NEAREST_LIMIT_KM, SEA, cadence_for, coverage_for, crop_values,
@@ -101,14 +102,14 @@ class WaveGribTests(unittest.TestCase):
                 self.assertIsNotNone(fields[name][4])
 
     def test_crops_far_out_in_the_atlantic(self):
-        """The map's waves reach 30°W, not the shared 18°W."""
-        self.assertEqual(BBOX, (-30.0, 44.0, 2.0, 62.0))
-        # 30.25°W–29.75°W: the first column lies outside the box and is cropped away.
-        changes = {"longitudeOfFirstGridPointInDegrees": 329.75,
-                   "longitudeOfLastGridPointInDegrees": 330.25}
+        """The map's waves cover the ECMWF wind's box, not the shared one's."""
+        self.assertEqual(BBOX, fetch_ecmwf.BBOX)
+        # 80.25°W–79.75°W: the first column lies outside the box and is cropped away.
+        changes = {"longitudeOfFirstGridPointInDegrees": 279.75,
+                   "longitudeOfLastGridPointInDegrees": 280.25}
         _, _, layout = decode(self.grib(changes=changes), "2026091600", 6, list(ALL_VARIABLES))
         self.assertEqual((layout[2]["west"], layout[2]["east"], layout[2]["width"]),
-                         (-30.0, -29.75, 2))
+                         (-80.0, -79.75, 2))
 
     def test_publishes_no_wind_units_on_a_wave_grid(self):
         """The shared crop labels its grid m/s; a wave grid declares units per variable."""

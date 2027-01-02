@@ -38,14 +38,16 @@ reading of it.
 
 Two plain averages stand beside them. `wind.days` is the days a month with wind to
 ride in: at least DAY_RUN hourly readings in a row at 12 knots or more, each reading
-standing for the hour it opens, all between 08:00 and 20:00 Irish time. It is the share
+standing for the hour it opens, all between 08:00 and 20:00 by the clock,
+which Ireland and Britain share. It is the share
 of the month's days on record, times the month's length, so the part months at either
 end of the record count for what they hold. `waves.mean` is the mean of the wave height.
 
     pip install numcodecs numpy requests
     python scripts/climate/build_climate.py --cache <dir> --out public/climate
 
-The spots are the site's own list, public/riding-locations.json (`npm run spots:export`),
+The spots are the site's own list, Irish and British, force5/ingest/riding-locations-all.json
+(`npm run spots:export`),
 and the line to the sea needs the repository's node packages (`npm ci`) and the
 basemap's tiles, fetched once into the system's temporary directory.
 Copernicus Marine's stores are read over plain HTTPS (marine.py), with no account.
@@ -69,7 +71,7 @@ WIND_DATASET = "cmems_obs-wind_glo_phy_my_l4_0.125deg_PT1H"
 WAVE_PRODUCT = "NWSHELF_REANALYSIS_WAV_004_015"
 WAVE_DATASET = "MetO-NWS-WAV-RAN"
 WAVE_STATIC = "cmems_mod_nws_wav_my_1.5km-3D_static"
-BOX = dict(minimum_latitude=51.0, maximum_latitude=55.8, minimum_longitude=-11.2, maximum_longitude=-5.0)
+BOX = dict(minimum_latitude=49.5, maximum_latitude=61.2, minimum_longitude=-11.2, maximum_longitude=2.4)
 WIND_START, WIND_END = "2007-01-12T00:00:00", "2026-06-20T23:00:00"
 WAVE_START, WAVE_END = "2000-01-01T00:00:00", "2026-06-30T21:00:00"
 
@@ -102,11 +104,19 @@ SHELTERED = {
     "schull": "in a harbour behind Long Island",
     "cunnamore": "among the islands of Roaringwater Bay",
     "bantry-bay": "at the head of the bay, behind Whiddy Island",
+    "gb-portland-harbour": "inside the harbour's breakwaters",
+    "gb-poole-harbour-whitley-lake": "inside the harbour, behind Sandbanks",
+    "gb-west-kirby-marine-lake": "inside the lake's wall",
+    "gb-southport-marine-lake": "a lake behind the sea front",
+    "gb-daymer-bay": "up the Camel, behind the Doom Bar",
+    "gb-instow": "up the Taw and Torridge, behind the bar",
+    "gb-burry-port": "up the Loughor, behind its sandbanks",
 }
 # Open water the straight line misses, named by hand: the line to every model cell
 # clips a point of land, but the beach looks out to the sea.
 OPEN = {
     "marble-hill": "looks up Sheephaven Bay to the sea past the point north of it",
+    "gb-dymchurch": "a straight beach on the open Channel",
 }
 
 
@@ -115,7 +125,7 @@ def km(lat1, lon1, lat2, lon2):
 
 
 def grids(cache):
-    """The wave model's open water and depth, and the wind grid's cells, over Ireland."""
+    """The wave model's open water and depth, and the wind grid's cells, over Ireland and Britain."""
     path = os.path.join(cache, "grids.npz")
     if not os.path.exists(path):
         def box(store):
@@ -377,7 +387,7 @@ def wave_summary(t, hs, tp, frm, heights, periods):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--spots", default=os.path.join(os.path.dirname(__file__), "..", "..", "public", "riding-locations.json"))
+    ap.add_argument("--spots", default=os.path.join(os.path.dirname(__file__), "..", "..", "force5", "ingest", "riding-locations-all.json"))
     ap.add_argument("--cache", required=True, help="where downloads are kept between runs")
     ap.add_argument("--out", required=True, help="directory for one <id>.json per spot")
     ap.add_argument("--only", nargs="*", help="spot ids to build")

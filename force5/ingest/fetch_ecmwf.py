@@ -31,8 +31,8 @@ SOURCE_URL = "https://www.ecmwf.int/en/forecasts/datasets/open-data"
 # West, south, east, north: the North Atlantic, from the American coast to the
 # Baltic and from the tropics to the Norwegian Sea, in whole degrees, so the edges
 # sit on the 0.25° lattice (f5tile.lattice_origin). The maps' panning limit
-# (force5/src/chartStyle.ts, CHART_BOUNDS) stands just inside this box. The waves keep a smaller
-# one (fetch_ecmwf_wave.BBOX): their frames are whole files, not tiles.
+# (force5/src/chartStyle.ts, CHART_BOUNDS) stands just inside this box. The waves
+# (fetch_ecmwf_wave.py) are cropped to it too.
 BBOX = (-80.0, 20.0, 20.0, 70.0)
 # The oldest run this imports: the limit the worker validates it against and
 # status.py reads. Fetched once a day, a 00 UTC run is the newest for about 33 h

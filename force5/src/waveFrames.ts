@@ -4,7 +4,7 @@
 // both:
 //
 // - ECMWF Wave (force5/ingest/fetch_ecmwf_wave.py, weather/ecmwf-wave.json):
-//   its 0.25° grid over the ECMWF wind's own box, 30°W to 2°E and 44 to 62°N,
+//   its 0.25° grid over the ECMWF wind's own box, 80°W to 20°E and 20 to 70°N,
 //   at every step of its run, three-hourly to +144 h, then six-hourly to
 //   +360 h. Coarse by the shore, but it covers the whole Atlantic the chart
 //   shows, fifteen days out.
@@ -20,8 +20,8 @@
 // The reader fetches nothing until it is asked, then keeps the pointer for
 // five minutes, as the forecast manifests are kept, and every frame it has
 // read for as long as the run is the served one: stepping back through the
-// hours reads nothing twice. A SWAN frame is some 200 KB of JSON, an ECMWF
-// one some 40 KB; each a few KB compressed.
+// hours reads nothing twice. A SWAN frame is some 200 KB of JSON and a few
+// KB compressed, an ECMWF one some 335 KB and 25 KB.
 import { runPath } from "./spotData";
 import { forecastUrl } from "./urls";
 import type { BundleFrame } from "./variables";

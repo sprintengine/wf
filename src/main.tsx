@@ -29,6 +29,7 @@ import { openingPath } from "./lastView";
 import { hasVisited, markVisited, opensLanding } from "../landing/web/visitor";
 import { readSignInRequest } from "../shared/web/signedIn";
 import { applyTheme, watchTheme } from "../shared/web/theme";
+import { onFirstVisit } from "../shared/web/firstVisit";
 import { startShell } from "../shared/web/shell";
 import { isStandalone, startInstall } from "../shared/web/install";
 
@@ -76,17 +77,16 @@ if (opening)
 // every one of its tests starts as a first-time visitor.
 const LandingApp = React.lazy(() => import("../landing/web/LandingApp"));
 const returning = hasVisited();
-const isLanding = opensLanding(
-  window.location,
-  returning,
-  // The installed site opens on the forecast, whatever its own storage says.
-  import.meta.env.VITE_LANDING_FIRST_VISIT !== "0" && !isStandalone(),
-);
+// The installed site opens on the forecast, whatever its own storage says.
+const firstVisits =
+  import.meta.env.VITE_LANDING_FIRST_VISIT !== "0" && !isStandalone();
+const isLanding = opensLanding(window.location, returning, firstVisits);
 // Sent from the site's other address to sign in, which opens once it has loaded.
 readSignInRequest();
-// Installing it, on a phone. Not in the landing page's frames.
-if (window.self === window.top) startInstall(returning);
-if (!isLanding) markVisited();
+// Installing it, on a phone. Not in the landing page's frames, and not while
+// the first visit lasts: the tour is offered on that one (src/Tour.tsx).
+if (window.self === window.top) startInstall(returning && !onFirstVisit());
+if (!isLanding) markVisited(undefined, firstVisits);
 // The page kept on the device, for the next time there is no signal.
 if (window.self === window.top && !isLanding) startShell();
 

@@ -435,7 +435,7 @@ export const OLD_ABOUT_PARAM = "about";
 /**
  * What another page asks the map to open: the tour. It is a word on the home
  * page's address (`/?tour`), read once by the map and taken out of it
- * (src/App.tsx), which opens the chart first, since the tour is the chart's.
+ * (src/App.tsx), which opens the spot finder first, where the tour begins.
  */
 export type MapAsk = "tour";
 export const MAP_ASKS: readonly MapAsk[] = ["tour"];

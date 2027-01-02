@@ -20,7 +20,13 @@
  * The settings and Help are always over the map, loaded at their own address
  * too: they show what the map has read (src/settingsData.ts, src/helpData.ts).
  */
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, {
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   CHART_HREF,
   FINDER_HREF,
@@ -50,6 +56,7 @@ import {
 import { WELCOME_PARAM } from "../landing/web/visitor";
 import { FEATURES } from "../shared/web/features";
 import { OPEN_EVENT, pagesOverMap, pushPage } from "../shared/web/openPage";
+import { answerTour, offersTour } from "../shared/web/firstVisit";
 import { PageBoundary } from "../ui/Failed";
 import { openingPath } from "./lastView";
 import { hasTravelled, latePage, type LatePage } from "./latePage";
@@ -164,6 +171,11 @@ export const MAP_BACK_EVENT = "wingfoil:back";
  */
 export const MAP_ASK_EVENT = "wingfoil:ask";
 
+/** Said on the window by the map when the menu asks for the tour. */
+export const TOUR_EVENT = "wingfoil:tour";
+// It goes from page to page, over them all.
+const Tour = React.lazy(() => import("./Tour"));
+
 /** How long after the map is mounted a spot's page is made ready. */
 const WARM_AFTER_MS = 4000;
 /** How long the mouse rests on a spot before its forecast is read. */
@@ -258,6 +270,25 @@ export default function PagesOverMap({ Map, load: loadMap }: TheMap) {
   // What the menu asked the map for from a page over it: once the map is
   // back and no longer inert, it opens it.
   const asked = useRef<MapAsk | null>(null);
+  // The tour: offered on a first visit, or on, from the menu. An address that
+  // asks for it is read here, before the map takes the word out of it.
+  const [tour, setTour] = useState<"offer" | "on" | null>(() =>
+    mapAsk(window.location) === "tour"
+      ? "on"
+      : // Not in the landing page's pictures of the site (landing/web/live.ts).
+        window.self === window.top && offersTour()
+        ? "offer"
+        : null,
+  );
+  useEffect(() => {
+    const start = () => setTour("on");
+    window.addEventListener(TOUR_EVENT, start);
+    return () => window.removeEventListener(TOUR_EVENT, start);
+  }, []);
+  useEffect(() => {
+    if (tour === "on") answerTour();
+  }, [tour]);
+  const toMap = useRef((_chart: boolean) => {});
   // How far down the map's page was (the spot finder scrolls it on a
   // phone) when the first page opened over it, given back on the way back.
   const mapScroll = useRef(0);
@@ -277,6 +308,15 @@ export default function PagesOverMap({ Map, load: loadMap }: TheMap) {
         setOver(null);
       }
     };
+    /** The finder or the full chart, with no page over it. */
+    const showMap = (chart: boolean) => {
+      const was = asksChart({ pathname: "/", search: mapSearch.current });
+      if (over && chart === was) return back();
+      window.history.pushState(null, "", chart ? CHART_HREF : FINDER_HREF);
+      setOver(null);
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    };
+    toMap.current = showMap;
     const open = (url: URL, instead = false) => {
       // The page that is open, pressed again.
       if (over && url.pathname + url.search + url.hash === here()) return;
@@ -351,17 +391,7 @@ export default function PagesOverMap({ Map, load: loadMap }: TheMap) {
         // named Chart): the map as it was if it is that one, or that one in
         // its place, the map hearing of it as it hears Back and Forward.
         event.preventDefault();
-        const chart = asksChart(url);
-        const was = asksChart({
-          pathname: "/",
-          search: mapSearch.current,
-        });
-        if (chart === was) back();
-        else {
-          window.history.pushState(null, "", chart ? CHART_HREF : FINDER_HREF);
-          setOver(null);
-          window.dispatchEvent(new PopStateEvent("popstate"));
-        }
+        showMap(asksChart(url));
       } else if (over && mapAsk(url)) {
         event.preventDefault();
         asked.current = mapAsk(url);
@@ -379,6 +409,16 @@ export default function PagesOverMap({ Map, load: loadMap }: TheMap) {
     // or a menu of the page's is open (Escape is theirs), and the map's own
     // Escape (clearing its focus) does not see it.
     const escape = (event: KeyboardEvent) => {
+      // First of all it leaves the tour, unless something is open to shut.
+      if (
+        event.key === "Escape" &&
+        document.querySelector(".tour:not([data-step='offer'])") &&
+        !document.querySelector("dialog[open]")
+      ) {
+        event.stopImmediatePropagation();
+        setTour(null);
+        return;
+      }
       if (!over || !mapped || event.key !== "Escape") return;
       if (sectionOf(window.location.pathname)?.keeps) return;
       if (page.current?.querySelector("dialog[open], [aria-expanded='true']"))
@@ -487,6 +527,19 @@ export default function PagesOverMap({ Map, load: loadMap }: TheMap) {
             <Page key={key} at={over} />
           </PageBoundary>
         </div>
+      )}
+      {tour && (
+        <Suspense fallback={null}>
+          <Tour
+            offered={tour === "offer"}
+            onStart={() => setTour("on")}
+            onMap={(chart) => toMap.current(chart)}
+            onEnd={() => {
+              answerTour();
+              setTour(null);
+            }}
+          />
+        </Suspense>
       )}
     </>
   );

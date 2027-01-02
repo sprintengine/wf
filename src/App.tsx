@@ -93,14 +93,13 @@ import {
   FINDER_HREF,
   MAP_ASKS,
   PHONE_WIDTH,
-  SETTINGS_HREF,
   asksChart,
   mapAsk,
   pointHref,
   spotHref,
   tidySearch,
 } from "../force5/src/siteNav";
-import { MAP_ASK_EVENT } from "./PagesOverMap";
+import { MAP_ASK_EVENT, TOUR_EVENT } from "./PagesOverMap";
 import { readPlaces } from "../force5/src/lastRead";
 import { saveChartCentre } from "./lastView";
 import { giveHelp, useHelpAsked } from "./helpData";
@@ -213,8 +212,6 @@ const loadWindMap = () => import("../force5/src/WindMap");
 const WindMap = lazy(loadWindMap);
 if (asksChart(window.location)) void loadWindMap();
 void loadDayScrub();
-// The tour, only when asked for.
-const Tour = lazy(() => import("./Tour"));
 import type { MapAction } from "../companion/shared/protocol";
 import { parseRider, withRiderModel } from "../force5/src/prefs";
 import type { Rider } from "../force5/src/stars";
@@ -547,8 +544,6 @@ export default function App() {
    */
   const [layersOpen, setLayersOpen] = useState(false);
   const layersShown = useFadeOut(layersOpen);
-  /** The tour, over the chart. */
-  const [touring, setTouring] = useState(false);
   /** A setting is open over the map (src/SettingsParts.tsx). */
   const settingsShown = useSettingsAsked();
   /** Help is open over the map (src/HelpPage.tsx). */
@@ -2496,10 +2491,12 @@ export default function App() {
   openListRef.current = openList;
   const openChartRef = useRef(openChart);
   openChartRef.current = openChart;
-  /** The tour, which is the full chart's. */
+  /**
+   * The tour, which goes from page to page and is drawn over them all
+   * (src/PagesOverMap.tsx).
+   */
   const startTour = useCallback(() => {
-    openChartRef.current();
-    setTouring(true);
+    window.dispatchEvent(new Event(TOUR_EVENT));
   }, []);
   // The site menu's navigation, the same on both and on every page: each row
   // is this bundle's own, in place of a page load.
@@ -3308,17 +3305,6 @@ export default function App() {
       {syncAccount && (
         <Suspense fallback={null}>
           <AccountRider />
-        </Suspense>
-      )}
-      {touring && (
-        <Suspense fallback={null}>
-          <Tour
-            phone={phone}
-            onEnd={(settings) => {
-              setTouring(false);
-              if (settings) openPage(SETTINGS_HREF);
-            }}
-          />
         </Suspense>
       )}
       {!failed && gustDue && FEATURES.gust && page === "chart" && (

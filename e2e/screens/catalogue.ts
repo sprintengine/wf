@@ -586,16 +586,10 @@ const CHART: Screen[] = [
     async visit(rig) {
       const { page, snap } = rig;
       await chart(rig);
-      await openMenu(page);
-      await page.getByRole("link", { name: "Take the tour" }).click();
-      const card = page.locator(".tour-card");
-      for (let step = 1; step < 8; step++) {
-        await expect(card).toBeVisible(SLOW);
-        await snap(`step-${step}`);
-        const next = card.getByRole("button", { name: "Next" });
-        if (!(await next.count())) break;
-        await next.click();
-      }
+      await openFromMenu(page, "Take the tour");
+      // Its first step: the rest are done on the pages themselves.
+      await expect(page.locator(".tour-card")).toBeVisible(SLOW);
+      await snap("step-1");
     },
   },
   {

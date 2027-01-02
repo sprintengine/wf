@@ -2839,6 +2839,30 @@ really like that green colour".
   comments with none: "there's enough visual stuff going on in this screen".
   Those say "No comments yet" and no more.
 
+**2027-01-02 — The tour leads through the site.** Three cards did not "have
+enough content": "I think leading through the user configuring their preferences
+for the star ratings and the wind conditions", then "the spot page", "the table
+and the graph view", "the social tab", "the chart" and its layers.
+
+- **Seven cards, and Next takes the rider to each:** their wind, their wind
+  directions, a spot, table or graph, Social, the chart, and its layers.
+- **Each is on the thing it is about,** which works while the card is there. The
+  owner, of a card that rang a spot instead of the setting: it "wasn't even
+  explaining how to personalize" the stars.
+- **Plain instructions.** Not "The stars are yours to set", but "Personalise
+  your stars here". Never what is obvious on the screen, such as how to zoom.
+- **Offered once, on a first visit,** by a card in the middle of the map: Take
+  the tour, or Not now. It is in the menu after that, on a phone too.
+- **The card stands out.** The owner found it "a little bit hard to see because
+  it's the same colour as the background". Its edge runs from pink to violet,
+  a light runs round it once as each step comes, and in dark it is a step
+  lighter than the page.
+- **Nothing is dimmed or blocked.** What a card is about has a ring in the
+  focus colour, and a rider who goes ahead is met where they are.
+- **Installing the site waits** for the next visit (shared/web/firstVisit.ts).
+
+This replaces the tour's staying off a phone's menu (2026-11-08, 2026-11-10).
+
 **2026-12-31 — Friends, and no timeline.** The owner: "you should be able to
 also add friends", and "I don't really want to have to build timelines". So what
 friends do shows where it already was, before everyone else's: their activities

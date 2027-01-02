@@ -52,8 +52,6 @@ export interface ListPageRow {
   href: string;
   /** What it stands at, in a word or two, on a phone. */
   value?: ReactNode;
-  /** Not listed where a part is a screen of its own. */
-  wideOnly?: boolean;
 }
 
 export interface ListPageGroup {
@@ -130,34 +128,32 @@ export function ListPage({
           <div key={group.name ?? ""} className={s.group()}>
             {group.name && <p className={s.name()}>{group.name}</p>}
             <ul className={s.rows()} aria-label={group.name}>
-              {group.rows
-                .filter((row) => !(narrow && row.wideOnly))
-                .map((row) => (
-                  <li key={row.id}>
-                    <a
-                      className={listPageStyles({
-                        current: row.id === shown,
-                      }).row()}
-                      href={row.href}
-                      data-row={row.id}
-                      aria-current={row.id === shown ? "page" : undefined}
-                    >
-                      <span className={s.glyph()} aria-hidden="true">
-                        {row.glyph}
-                      </span>
-                      <span className={s.words()}>{row.name}</span>
-                      {row.value && (
-                        <span className={s.value()}>{row.value}</span>
-                      )}
-                      <ChevronRight
-                        className={s.chevron()}
-                        size={18}
-                        strokeWidth={1.75}
-                        aria-hidden="true"
-                      />
-                    </a>
-                  </li>
-                ))}
+              {group.rows.map((row) => (
+                <li key={row.id}>
+                  <a
+                    className={listPageStyles({
+                      current: row.id === shown,
+                    }).row()}
+                    href={row.href}
+                    data-row={row.id}
+                    aria-current={row.id === shown ? "page" : undefined}
+                  >
+                    <span className={s.glyph()} aria-hidden="true">
+                      {row.glyph}
+                    </span>
+                    <span className={s.words()}>{row.name}</span>
+                    {row.value && (
+                      <span className={s.value()}>{row.value}</span>
+                    )}
+                    <ChevronRight
+                      className={s.chevron()}
+                      size={18}
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
+                  </a>
+                </li>
+              ))}
             </ul>
           </div>
         ))}

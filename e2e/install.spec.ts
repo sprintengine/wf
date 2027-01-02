@@ -1,3 +1,4 @@
+import { SAMPLE_CLOCK } from "./columns";
 import { expect, openMenu, test, type Page } from "./fixtures";
 
 /**
@@ -57,5 +58,21 @@ test("a rider's first page does not ask", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible({
     timeout: 30000,
   });
+  await expect(offer(page)).toHaveCount(0);
+});
+
+test("a first visit is offered the tour, and not this", async ({ page }) => {
+  await beenBefore(page);
+  await page.addInitScript(
+    (now) => localStorage.setItem("wingfoil.first-visit.v1", now),
+    String(SAMPLE_CLOCK.getTime()),
+  );
+  await page.goto("/");
+  await expect(page.locator('.tour[data-step="offer"]')).toBeVisible({
+    timeout: 30000,
+  });
+  await page.getByRole("button", { name: "Not now" }).tap();
+  await page.reload();
+  await expect(page.locator("[data-map-dock]")).toBeVisible({ timeout: 30000 });
   await expect(offer(page)).toHaveCount(0);
 });

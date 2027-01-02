@@ -2,7 +2,7 @@ import { expect, test } from "./fixtures";
 
 /**
  * A rider's own stars, as the stars' page says them. They are made and
- * changed in Settings, from the site menu (e2e/customise-tour.spec.ts);
+ * changed in Settings, from the site menu (e2e/settings.spec.ts);
  * here they are stored as Settings stores them, and read back.
  *
  * Since 25 October 2026 there is one rating, ours, unless the rider has

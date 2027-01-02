@@ -165,12 +165,10 @@ const MORE: readonly ListPageRow[] = [
     href: AI_HREF,
   },
   {
-    // The chart's, and a phone's chart has no room for it.
     id: "tour",
     name: "Take the tour",
     glyph: <ChartGlyph glyph={tour} size={GLYPH} />,
     href: askHref("tour"),
-    wideOnly: true,
   },
   {
     id: "support",

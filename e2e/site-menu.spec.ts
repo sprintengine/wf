@@ -658,12 +658,12 @@ test("the account, Help and the tour open from another page's menu, and their ol
   await row(page, "Help").click();
   await expect(page).toHaveURL(/\/help$/);
 
-  // The tour: the chart opens under its first card.
+  // The tour: the wind setting opens under its first card.
   await partList(page, "Help")
     .getByRole("link", { name: "Take the tour" })
     .click({ timeout: 30000 });
-  await expect(page.locator(".tour")).toHaveAttribute("data-step", "time", {
+  await expect(page.locator(".tour")).toHaveAttribute("data-step", "wind", {
     timeout: 30000,
   });
-  await expect(page).toHaveURL(/\/\?map$/);
+  await expect(page).toHaveURL(/\/settings#wind$/);
 });

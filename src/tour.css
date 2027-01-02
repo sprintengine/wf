@@ -1,20 +1,112 @@
-/* The tour (src/Tour.tsx), in its own chunk. A plain card on the chart, and a ring in the accent
-   round what each step is about. */
+/* The tour (src/Tour.tsx), in its own chunk: a plain card beside what it is about, and a ring in
+   the accent round that. The page under them stays live. */
 
-/* ---- the card: the ground, a sheet's corner and its soft
-   shadow, with no frame; in dark, a faint edge ---- */
+.tour {
+  position: fixed;
+  z-index: calc(var(--z-index-dialog) + 10);
+  inset: 0;
+  pointer-events: none;
+}
+.tour-ring {
+  position: absolute;
+  border: 2px solid var(--color-focus);
+  border-radius: var(--radius-dialog);
+  animation: tour-ring 1.6s ease-in-out infinite;
+}
+@keyframes tour-ring {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+/* A step lighter than the page in dark, and edged from the site's pink to violet, so that it
+   stands out from what is under it in both themes. */
 .tour-card {
-  background: var(--color-ground);
+  --tour-violet: var(--color-wave-ecmwf);
+  --tour-edge: linear-gradient(120deg, var(--color-focus), var(--tour-violet));
+  --tour-ground: var(--color-ground);
+  position: absolute;
+  width: 300px;
+  max-width: calc(100% - 24px);
+  padding: 12px 14px;
+  border: 2px solid transparent;
+  background:
+    linear-gradient(var(--tour-ground), var(--tour-ground)) padding-box,
+    var(--tour-edge) border-box;
   border-radius: var(--radius-dialog);
   box-shadow: var(--shadow-sheet);
   color: var(--color-ink);
+  pointer-events: auto;
+  animation: tour-in 0.25s ease-out both;
 }
 :root[data-theme="dark"] .tour-card {
-  box-shadow:
-    var(--shadow-sheet),
-    0 0 0 1px var(--color-line);
+  --tour-ground: color-mix(
+    in srgb,
+    var(--color-raised) 60%,
+    var(--color-ground)
+  );
 }
-
+/* A light that runs once round the edge as each step comes, and is gone. */
+@property --tour-at {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.tour-shine {
+  position: absolute;
+  inset: -2px;
+  padding: 2px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--tour-at),
+    transparent 0 62%,
+    var(--color-landing-pink-lit) 88%,
+    transparent
+  );
+  mask:
+    linear-gradient(black, black) content-box exclude,
+    linear-gradient(black, black);
+  opacity: 0;
+  pointer-events: none;
+  animation: tour-shine 1.4s ease-in-out 0.15s;
+}
+@keyframes tour-shine {
+  0% {
+    --tour-at: -60deg;
+    opacity: 0;
+  }
+  15%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    --tour-at: 330deg;
+    opacity: 0;
+  }
+}
+/* On the stars' setting the card stands where the heading is, and says what to do in its place. */
+.tour:is([data-step="wind"], [data-step="shore"]) .tour-card {
+  width: 420px;
+}
+body:has(.tour:is([data-step="wind"], [data-step="shore"]))
+  [data-settings]
+  > :first-child {
+  min-height: 176px;
+  visibility: hidden;
+}
+@keyframes tour-in {
+  from {
+    opacity: 0;
+  }
+}
+.tour-k {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: -6px -8px 2px 0;
+  font: 500 var(--text-label) var(--font-body);
+  color: var(--color-ink-muted);
+}
 .tour-say h3 {
   margin: 0;
   font: 600 var(--text-lead) / 1.2 var(--font-body);
@@ -23,105 +115,31 @@
 }
 .tour-say p {
   margin: 4px 0 0;
-  font: var(--text-prose) / 1.5 var(--font-body);
+  font: var(--text-prose) / 1.45 var(--font-body);
   color: var(--color-ink-2);
 }
-.tour-acts {
+.tour-foot {
   display: flex;
-  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 8px;
-  margin-top: 14px;
+  margin-top: 12px;
 }
-@keyframes tour-in {
-  from {
-    opacity: 0;
-    translate: 0 12px;
+@media (prefers-reduced-motion: reduce) {
+  .tour-card,
+  .tour-ring,
+  .tour-shine {
+    animation: none;
   }
 }
-
-/* ---- the tour ---- */
-/* Over a dialog (the layers' card), the tour is drawn inside it, where the
-   modal leaves the page live; a transform on the dialog, while it animates
-   in, would hold the tour to the dialog's box. */
+/* Inside the Layers sheet, which leaves nothing else on the page in reach; a transform on it, while
+   it comes in, would hold the tour to its box. */
 dialog[open]:has(> .tour) {
   overflow: visible;
   transform: none;
   translate: none;
   animation: none;
 }
-.tour {
-  position: fixed;
-  z-index: calc(var(--z-index-dialog) + 10);
-  inset: 0;
-  pointer-events: none;
-}
-.tour-dim {
-  position: absolute;
-  inset: 0;
-  pointer-events: auto;
-}
-.tour-ring {
-  position: absolute;
-  inset: 0;
-  overflow: visible;
-}
-/* A ring round the target in the accent, a little out from it, fading in at
-   each step. */
-.tour-ring path {
-  fill: none;
-  stroke: var(--color-focus);
-  stroke-width: 2;
-  animation: tour-ring-in 0.2s ease-out both;
-}
-@keyframes tour-ring-in {
-  from {
-    opacity: 0;
-  }
-}
-.tour-card {
-  position: absolute;
-  width: 340px;
-  padding: 12px 18px 16px;
-  pointer-events: auto;
-  animation: tour-in 0.25s ease-out both;
-}
-/* "Step 1 of 7" in the grey label, and Skip tour a quiet button. */
-.tour-k {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-right: -8px;
-  font: 500 var(--text-label) var(--font-body);
-  color: var(--color-ink-muted);
-}
-.tour-say {
-  margin-top: 4px;
-}
-.tour-foot {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 14px;
-}
-.tour-sp {
-  flex: 1;
-}
-@media (prefers-reduced-motion: reduce) {
-  .tour-card,
-  .tour-ring path {
-    animation: none;
-  }
-}
-@media (max-width: 719px) {
-  .tour-acts > * {
-    flex: 1;
-  }
-  .tour-card {
-    width: calc(100% - 20px);
-  }
-}
-/* The card holds the focus as the tour opens (src/Tour.tsx): no ring for it. */
-.tour-card[tabindex]:focus-visible {
-  outline: none;
+/* The offer to install the site waits for the tour. */
+body:has(.tour) [data-install-offer] {
+  display: none;
 }

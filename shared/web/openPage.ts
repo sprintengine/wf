@@ -21,12 +21,14 @@ export const pagesOverMap = (): number => {
 /**
  * A new history entry for a page opened from another. Over the map it counts
  * one more, so that the way back to the map knows how far that is; `first` is
- * the one that opens over the map itself.
+ * the one that opens over the map itself. Over a page loaded alone it says only
+ * that the site is behind it, which its way back asks
+ * (shared/web/BackButton.tsx).
  */
 export function pushPage(url: string | URL, first = false): void {
   const pages = pagesOverMap();
   history.pushState(
-    pages || first ? { overMap: pages + 1 } : null,
+    pages || first ? { overMap: pages + 1 } : { fromSite: true },
     "",
     url,
   );

@@ -928,7 +928,8 @@
    beside the list: the buttons at the top and the side, and the time line at
    the foot (.day-scrub). */
 .app-shell[data-narrow="map"],
-.panel-tools {
+.panel-tools,
+.chart-time {
   --map-glass: color-mix(in srgb, var(--color-ground) 35%, transparent);
   --map-glass-blur: blur(10px) saturate(1.4);
 }
@@ -1597,27 +1598,139 @@ p.map-legend {
     transition: none;
   }
 }
-/* The chart's time (src/ChartTime.tsx): the finder's slim line, along the
-   whole foot of a phone's screen and a bar in the middle of a wider one's. */
+/* ---- the chart's time (src/ChartTime.tsx, src/WeekScrub.tsx) ----
+   A week of days across the whole foot of a phone's screen, or a bar in the
+   middle of a wider one's, and the rest of the forecast a scroll on. The glass,
+   the arrows, the track and the thumb are the finder's line's. */
 .chart-time {
   position: absolute;
   inset: auto 0 0;
   z-index: 25;
   padding-bottom: env(safe-area-inset-bottom);
 }
+.week-scrub [data-day-step] {
+  height: 50px;
+}
+.wk-window {
+  flex: 1;
+  min-width: 0;
+  overflow: auto hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  touch-action: pan-x;
+  cursor: pointer;
+  /* The days run out of sight at either end rather than being cut there. */
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    var(--color-ink) 14px calc(100% - 14px),
+    transparent
+  );
+}
+.wk-window::-webkit-scrollbar {
+  display: none;
+}
+/* Seven days fill the window, or all of them where there are fewer. Past the
+   two ends there is room for half a thumb. */
+.wk-days {
+  --wk-start: 28px;
+  --wk-end: 54px;
+  box-sizing: border-box;
+  width: calc(
+    (100% - var(--wk-start)) / 7 * var(--wk-days) + var(--wk-start) +
+      var(--wk-end)
+  );
+  min-width: 100%;
+  padding: 0 var(--wk-end) 0 var(--wk-start);
+}
+.wk-span {
+  position: relative;
+  height: 50px;
+}
+/* A day, its name over the line and a hair where it starts. */
+.wk-day {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  box-sizing: border-box;
+  padding-top: 5px;
+  border-left: 1px solid color-mix(in srgb, var(--color-ink) 22%, transparent);
+  text-align: center;
+  white-space: nowrap;
+  font: 500 var(--text-label) / 14px var(--font-body);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+}
+.wk-day.is-on {
+  font-weight: 700;
+}
+.wk-span > :is(.ds-track, .ds-gone) {
+  top: 32px;
+  pointer-events: none;
+}
+.wk-span > .ds-gone {
+  width: calc(var(--wk-at) * 100%);
+}
+.wk-span > .ds-now {
+  position: absolute;
+  top: 27px;
+  left: calc(var(--wk-at) * 100%);
+  pointer-events: none;
+}
+.wk-span > .ds-thumb {
+  position: absolute;
+  top: 21px;
+  left: calc(var(--wk-at) * 100%);
+  touch-action: none;
+  cursor: grab;
+}
+.wk-span > .ds-thumb.is-held {
+  cursor: grabbing;
+}
+/* A finger has the bar's whole height to take it by. */
+.wk-span > .ds-thumb::before {
+  content: "";
+  position: absolute;
+  inset: -15px 0 -3px;
+}
+/* The input is the keys' and a screen reader's: unseen, and no pointer's. */
+.wk-input {
+  position: absolute;
+  inset: 21px 0 3px;
+  width: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.wk-input:focus-visible + .ds-thumb {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -4px;
+}
+.wk-day small {
+  font-size: inherit;
+}
+/* A phone gives the days its whole width: a press on a day's name is the
+   arrows' step. The narrowest have the weekday alone. */
+@container (max-width: 480px) {
+  .week-scrub [data-day-step] {
+    display: none;
+  }
+}
+@container (max-width: 350px) {
+  .wk-day small {
+    display: none;
+  }
+}
 @media (min-width: 721px) {
   .chart-time {
     bottom: 20px;
-    width: min(640px, calc(100% - 48px));
+    width: min(1040px, calc(100% - 48px));
     margin-inline: auto;
     padding: 0;
   }
   .chart-time .day-scrub::before {
     inset: 0;
     border-radius: var(--radius-dialog);
-  }
-  .chart-time .is-open::before {
-    top: -22px;
   }
 }
 

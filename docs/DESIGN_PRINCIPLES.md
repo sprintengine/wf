@@ -2723,8 +2723,7 @@ layers". So:
 - **Two buttons, Layers and the menu.** The wordmark, the search, the model's
   name, the legend and the credits' "i" are gone from over the map. The key, the
   model and where the data comes from are in Layers.
-- **A day and time picker at the foot,** the Spot finder's own slim line
-  (`src/ChartTime.tsx`, `src/DayScrub.tsx`), over every hour to the forecast's
+- **A day and time picker at the foot** (`src/ChartTime.tsx`), over every hour to the forecast's
   last day. Left and Right step the hour, and with Shift the day.
 - **A tapped point still says its wind,** beside its mark. A second tap lets it
   go.
@@ -2734,6 +2733,20 @@ This replaces the search and the three buttons of 2026-11-28, the rings of
 2026-11-14, the scrub bar and its strip of hours (2026-11-01, 2026-12-09,
 2026-12-27), the county labels of 2026-12-27, the loupe on the map and the
 model's name over it (2026-12-07).
+
+**2027-01-01 — The chart's time shows a week, and scrolls on to the last day.**
+The owner: "it shouldn't be one day here, it should be probably like a week. And
+then if you keep scrolling over it lets you scroll up to like 15 days". So the
+line at the chart's foot is days, not hours (`src/WeekScrub.tsx`): seven across
+it, each under its name and date, and the rest of the forecast a swipe, a wheel
+or a drag further on. The Spot finder's line stays one day, as the finder is.
+
+- **Scrolling looks ahead; only the thumb or a press changes the map.** A press
+  on a day's name keeps the hour. One on the line goes to the hour there.
+- **The thumb held at an end pulls the days along,** so one drag reaches the last.
+- **Nothing folds.** The days' names are the scale, so they are always there, and
+  no pill says the day over them.
+- **A phone has no arrows.** The seven days have its whole width.
 
 **2026-12-31 — The hour's card starts with the wind, and ends with the next good
 time.** The owner: "why [...] would it show the next good time before it's

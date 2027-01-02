@@ -65,7 +65,7 @@ export async function rememberSpot(page: Page, id = "brandon") {
 /** The full chart's day and hour (src/ChartTime.tsx): all there is at its foot. */
 export const chartTime = (page: Page) => page.locator("[data-chart-time]");
 
-/** The hours of the chart's day, as a slider. */
+/** The chart's hours, every day's, as a slider. */
 export const chartHour = (page: Page) =>
   chartTime(page).getByRole("slider", { name: "Hour" });
 
@@ -80,23 +80,25 @@ export async function openChart(page: Page) {
   await expect(page.locator(".map-loading")).toHaveCount(0, { timeout: 30000 });
 }
 
-/** The chart `by` days on, a press of the day's arrow for each. */
+/** The chart `by` days on: a press of the day's arrow for each, or, where a
+ *  phone's width has no arrows, of the day's name. */
 export async function stepDays(page: Page, by: number) {
   const step = chartTime(page).locator(
     `[data-day-step=${by > 0 ? "on" : "back"}]`,
   );
-  for (let i = 0; i < Math.abs(by); i++) await step.click();
+  if (await step.isVisible()) {
+    for (let i = 0; i < Math.abs(by); i++) await step.click();
+    return;
+  }
+  const names = chartTime(page).locator("[data-week-day]");
+  const at = await names.evaluateAll((all) =>
+    all.findIndex((name) => name.classList.contains("is-on")),
+  );
+  await names.nth(at + by).click({ position: { x: 24, y: 10 } });
 }
 
-/** The chart at `time`, one of the forecast's: its day by the arrows, then its hour. */
+/** The chart at `time`, one of the forecast's. */
 export async function setChartTime(page: Page, time: number) {
-  const shown = chartTime(page).locator("[data-finder-day]");
-  const day = Date.parse((await shown.getAttribute("data-finder-day"))!);
-  await stepDays(
-    page,
-    Math.round((Date.parse(irishDate(time)) - day) / 86400000),
-  );
-  await expect(shown).toHaveAttribute("data-finder-day", irishDate(time));
   await chartHour(page).fill(String(time));
   await chartHour(page).blur();
   await expect(chartHour(page)).toHaveValue(String(time));

@@ -29,7 +29,7 @@ const harmonie = readSample("harmonie");
 /**
  * The full chart (the owner's ruling of 2026-12-31): the whole map, for seeing
  * a long forecast over a wide sea. No spot stands on it and no box: two round
- * buttons, the Layers and the menu, and the a week of days at its foot,
+ * buttons, the Layers and the menu, and the a line of days at its foot,
  * the rest of the forecast a scroll on (src/WeekScrub.tsx).
  */
 
@@ -125,19 +125,18 @@ const inSight = (page: Page) =>
       .map((day) => day.dataset.weekDay);
   });
 
-for (const [name, width, height] of [
-  ["a wide screen", 1440, 900],
-  ["a phone", 390, 844],
-  ["the narrowest phone", 320, 568],
+for (const [name, width, height, sight] of [
+  ["a laptop", 1440, 900, 13],
+  ["a tablet", 900, 1100, 7],
 ] as const)
-  test(`a week of days is in sight, and a scroll runs on to the last, on ${name}`, async ({
+  test(`${sight} days are in sight, and a scroll runs on to the last, on ${name}`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height });
     await openChart(page);
     const days = [...new Set(sampleStrip.map((c) => c.date))];
     expect(days.length).toBeGreaterThan(8);
-    expect(await inSight(page)).toEqual(days.slice(0, 7));
+    expect(await inSight(page)).toEqual(days.slice(0, sight));
     await expect(names(page)).toHaveCount(days.length);
     // No day's name runs into the next one's.
     expect(
@@ -155,9 +154,117 @@ for (const [name, width, height] of [
     await expect(chartWhen(page)).toHaveText(before!);
   });
 
+for (const [width, height] of [
+  [390, 844],
+  [320, 568],
+] as const)
+  test.describe(`on a phone ${width} wide`, () => {
+    test.use({
+      viewport: { width, height },
+      isMobile: true,
+      hasTouch: true,
+    });
+
+    /** A finger drawn across the days, and lifted. */
+    async function swipe(page: Page, by: number) {
+      const box = (await week(page).boundingBox())!;
+      const y = box.y + 30;
+      const from = box.x + box.width / 2 - by / 2;
+      const cdp = await page.context().newCDPSession(page);
+      const touch = (type: "touchStart" | "touchMove" | "touchEnd", x = 0) =>
+        cdp.send("Input.dispatchTouchEvent", {
+          type,
+          touchPoints: type === "touchEnd" ? [] : [{ x, y }],
+        });
+      await touch("touchStart", from);
+      for (let i = 1; i <= 10; i++) {
+        await touch("touchMove", from + (by * i) / 10);
+        await page.waitForTimeout(16);
+      }
+      await touch("touchEnd");
+    }
+    /** How far the hour the slider says is from the middle of the screen. */
+    const offMiddle = (page: Page) =>
+      chartHour(page).evaluate((input: HTMLInputElement) => {
+        const days = [
+          ...document.querySelectorAll<HTMLElement>("[data-week-day]"),
+        ];
+        const on = days.find((day) => day.classList.contains("is-on"))!;
+        const box = on.getBoundingClientRect();
+        const hour = Number(
+          new Date(Number(input.value)).toLocaleString("en-GB", {
+            timeZone: "Europe/Dublin",
+            hour: "2-digit",
+          }),
+        );
+        return Math.abs(box.left + (box.width * hour) / 24 - innerWidth / 2);
+      });
+
+    test("the time stays in the middle and the days slide under it", async ({
+      page,
+    }) => {
+      await openChart(page);
+      const thumb = async () => {
+        const box = (await chartWhen(page).boundingBox())!;
+        return box.x + box.width / 2;
+      };
+      expect(await thumb()).toBeCloseTo(width / 2, 0);
+      expect(await offMiddle(page)).toBeLessThan(2);
+      const opened = Number(await chartHour(page).inputValue());
+      await swipe(page, -width * 0.7);
+      // Two days or so on, and the map's hour with it, settled on one the
+      // forecast has.
+      await expect
+        .poll(async () => Number(await chartHour(page).inputValue()))
+        .toBeGreaterThan(opened + 30 * 3600000);
+      await expect.poll(() => offMiddle(page)).toBeLessThan(2);
+      await expect
+        .poll(async () => {
+          const at = Number(await chartHour(page).inputValue());
+          return sampleStrip.some((c) => c.time === at);
+        })
+        .toBe(true);
+      expect(await thumb()).toBeCloseTo(width / 2, 0);
+      // Back as far as it goes is the forecast's first hour.
+      for (let i = 0; i < 4; i++) await swipe(page, width * 0.8);
+      await expect(chartHour(page)).toHaveValue(String(sampleStrip[0].time));
+    });
+
+    test("a press on a day brings it to the middle, at the same hour", async ({
+      page,
+    }) => {
+      await openChart(page);
+      await expect(chartWhen(page)).toHaveText("22:00");
+      await names(page)
+        .nth(1)
+        .tap({ position: { x: 20, y: 10 } });
+      await expect(chartWhen(page)).toHaveText("Mon 22:00");
+      await expect.poll(() => offMiddle(page)).toBeLessThan(2);
+      // No day's name runs into the next one's.
+      expect(
+        await names(page).evaluateAll((all) =>
+          all.every((day) => day.scrollWidth <= day.clientWidth),
+        ),
+      ).toBe(true);
+    });
+  });
+
+test("a screen wide enough has every day in sight, edge to edge", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1720, height: 900 });
+  await openChart(page);
+  expect(await inSight(page)).toEqual([
+    ...new Set(sampleStrip.map((c) => c.date)),
+  ]);
+  const bar = (await chartTime(page).boundingBox())!;
+  expect([bar.x, bar.width, bar.y + bar.height]).toEqual([0, 1720, 900]);
+});
+
 test("the days drag along, and a press picks the day or the hour", async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 900, height: 900 });
   await openChart(page);
   const box = (await week(page).boundingBox())!;
   const before = await chartWhen(page).textContent();
@@ -183,6 +290,7 @@ test("the days drag along, and a press picks the day or the hour", async ({
 test("the thumb held at the end pulls the days along to the last", async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 900, height: 900 });
   await openChart(page);
   const box = (await week(page).boundingBox())!;
   const thumb = (await chartWhen(page).boundingBox())!;

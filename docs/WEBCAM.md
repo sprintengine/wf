@@ -19,7 +19,8 @@ hour is the page's to say.
 - `spot/web/webcam/engine/` draws it, with three.js: the Force 5 physics
   engine, as built files from its own private repository. Do not edit them here.
   It is fetched only for these spots, once the picture is in sight, and stops while it is out of sight.
-  A browser that cannot draw it gets the satellite picture; a reader who asks
+  A browser that cannot draw it gets the satellite picture, with a few words over it on why
+  (`WebcamProblem.tsx`), for a screenshot to tell us; pressed, it is tried again. A reader who asks
   for less motion gets one still, until they press play.
 
 ## On the landing page

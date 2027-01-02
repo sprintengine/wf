@@ -151,6 +151,7 @@ import { ShoreWind } from "./ShoreWind";
 import { useSpotPicture } from "../useSpotPicture";
 import { NoWebcam } from "../webcam/NoWebcam";
 import { WebcamCard } from "../webcam/WebcamCard";
+import { WebcamProblem, type Problem } from "../webcam/WebcamProblem";
 import { conditionsAt, webcamsOf } from "../webcam/webcams";
 import { useWidth } from "../useWidth";
 import {
@@ -638,7 +639,7 @@ export function SpotReport({
   const [cornerView, setCornerView] = useState<"webcam" | "satellite">(
     webcam ? "webcam" : "satellite",
   );
-  const [webcamFailed, setWebcamFailed] = useState(false);
+  const [webcamFailed, setWebcamFailed] = useState<Problem | null>(null);
   // The nearest weather station or buoy, whose readings stand beside the
   // forecast: its name and distance go wherever they are shown.
   const obs = useWindObs();
@@ -1236,7 +1237,7 @@ export function SpotReport({
                     from: webcamRow.hour.wind.direction_deg,
                   }}
                   night={!webcamRow.hour.daylight}
-                  onFail={() => setWebcamFailed(true)}
+                  onFail={setWebcamFailed}
                 >
                   {pictureSwitch}
                 </WebcamCard>
@@ -1259,6 +1260,12 @@ export function SpotReport({
                   >
                     <div className={s.corner()}>
                       {pictureSwitch}
+                      {webcamFailed && (
+                        <WebcamProblem
+                          why={webcamFailed}
+                          onAgain={() => setWebcamFailed(null)}
+                        />
+                      )}
                       {picture.urls.high !== picture.urls.low && (
                         <Segmented
                           aria-label="Tide in the picture"

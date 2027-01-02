@@ -9,7 +9,14 @@
  * control whose own keys they are (src/hourKeys.ts); with Shift, a day, which
  * keeps the hour.
  */
-import { memo, startTransition, useEffect, useMemo, useRef } from "react";
+import {
+  memo,
+  startTransition,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+} from "react";
 import type { NightHours } from "../force5/src/prefs";
 import { scrubHours } from "./dayScrub";
 import { IRELAND_CENTRE } from "./finder/finder";
@@ -70,8 +77,10 @@ function ChartTime({
   }, [hours, time]);
 
   // The keys step from the hour last asked for, which the map may not be at yet.
+  // Set as the hour is drawn: any later, and a key pressed in between would be
+  // put back an hour.
   const asked = useRef(time);
-  useEffect(() => {
+  useLayoutEffect(() => {
     asked.current = time;
   }, [time]);
   const step = (by: -1 | 1, whole: boolean) => {

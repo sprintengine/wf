@@ -183,7 +183,11 @@ export const listingStyles = tv({
 export default function ListingPage({ id }: { id: string }) {
   const api = useApi();
   const auth = useMarketAuth();
-  const result = useAsync(() => api.getListing(id), [api, id, auth.userId]);
+  const result = useAsync(
+    () => api.getListing(id),
+    [api, id, auth.userId],
+    `market/listing/${id}`,
+  );
   const listing = result.data;
   // Bumped when the buyer reveals the seller's contact details: that is what
   // makes them eligible to review, so the review section asks again.

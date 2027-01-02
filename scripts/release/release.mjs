@@ -264,6 +264,9 @@ export function configureIndexHtml(html, base) {
   const existing = new RegExp(`<meta name="${FORECAST_BASE_META}"[^>]*>`);
   if (existing.test(html)) return html.replace(existing, tag);
   if (!html.includes("</head>")) throw new Error("index.html has no </head>");
+  // At the top, for the page's own head to connect to it (vite.config.ts).
+  const charset = /<meta charset="[^"]*"\s*\/?>/i;
+  if (charset.test(html)) return html.replace(charset, (first) => `${first}\n    ${tag}`);
   return html.replace("</head>", `  ${tag}\n  </head>`);
 }
 

@@ -1613,7 +1613,7 @@
     },
     {
       "id": "blend",
-      "description": "Every spot's wind blend, for the map's stars + Every spot's wave blend, across the wave models",
+      "description": "Every spot's wind blend, for the map's stars + Every spot's wave blend, across the wave models + What a card says of every spot, across the wave and weather models",
       "schedule": {
         "at": {
           "minutes": [
@@ -1624,7 +1624,7 @@
       },
       "labels": {
         "application": "wingfoil",
-        "models": "blend,wave-blend"
+        "models": "blend,wave-blend,readings"
       },
       "task": {
         "image": "${WINGFOIL_IMAGE}",
@@ -1660,7 +1660,8 @@
         "parameters": [
           "--models",
           "blend",
-          "wave-blend"
+          "wave-blend",
+          "readings"
         ],
         "report": {
           "format": "json-lines",
@@ -1674,6 +1675,10 @@
             "wave-blend": {
               "maxAgeHours": 3,
               "url": "https://data.wingfoil.ie/weather/wave-blend.json"
+            },
+            "readings": {
+              "maxAgeHours": 3,
+              "url": "https://data.wingfoil.ie/weather/readings.json"
             }
           }
         }

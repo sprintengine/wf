@@ -7,7 +7,7 @@
  * reader who never signs in never downloads the identity provider.
  */
 import { useHoldsAccount } from "./account";
-import { SiteAuthProvider, useInSiteAuth } from "./auth";
+import { HeldAuthProvider, useInSiteAuth } from "./auth";
 import { RiderSync } from "./useRiderSync";
 
 export default function AccountRider() {
@@ -21,8 +21,8 @@ function Rider() {
   // A spot page opened over the map has one, and so may the map under it.
   if (!useHoldsAccount()) return null;
   return (
-    <SiteAuthProvider home="/">
+    <HeldAuthProvider home="/">
       <RiderSync />
-    </SiteAuthProvider>
+    </HeldAuthProvider>
   );
 }

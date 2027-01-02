@@ -14,28 +14,13 @@ import {
 } from "../force5/src/boot";
 import { FEATURES } from "../shared/web/features";
 import { FailedPage, PageBoundary } from "../ui/Failed";
-import PagesOverMap from "./PagesOverMap";
-import SpotPages from "./SpotPages";
+import { latePage } from "./latePage";
+import PagesOverMap, { isOverPath } from "./PagesOverMap";
 import {
-  isAccountAreaPath,
-  isSettingsPath,
-  isAddWebcamPath,
-  isPointsPath,
-  isAiPath,
-  isCommunityPath,
-  isEventPath,
-  isInfoPath,
-  isLostFoundPath,
-  isMarketPath,
+  isHelpPath,
   isMissingPath,
-  hasNotifications,
-  isNotificationsPath,
-  isRidersPath,
-  isAwardPath,
-  isSharedSessionPath,
-  isSpotPath,
+  isSettingsPath,
   isSwitchedOffPath,
-  isTrackPath,
   spotIdFromPath,
   asksChart,
 } from "../force5/src/siteNav";
@@ -44,6 +29,7 @@ import { openingPath } from "./lastView";
 import { hasVisited, markVisited, opensLanding } from "../landing/web/visitor";
 import { readSignInRequest } from "../shared/web/signedIn";
 import { applyTheme, watchTheme } from "../shared/web/theme";
+import { startShell } from "../shared/web/shell";
 import { isStandalone, startInstall } from "../shared/web/install";
 
 // Light or dark, following the system until the rider picks (the head has
@@ -101,99 +87,18 @@ readSignInRequest();
 // Installing it, on a phone. Not in the landing page's frames.
 if (window.self === window.top) startInstall(returning);
 if (!isLanding) markVisited();
+// The page kept on the device, for the next time there is no signal.
+if (window.self === window.top && !isLanding) startShell();
 
-// The marketplace is its own bundle; the map never loads it and it never
-// loads the map. Everything under /market goes there — which is also what the
-// shared site menu links to, from the same one match.
-const MarketApp = React.lazy(() => import("../market/web/MarketApp"));
-// Switched off (shared/web/features.ts), /market was sent on to `/` above.
-const isMarket = FEATURES.market && isMarketPath(window.location.pathname);
-
-// The community is the third bundle, split off the same way: everything under
-// /community, and nothing of it in the map's chunk or the marketplace's.
-const CommunityApp = React.lazy(() => import("../community/web/CommunityApp"));
-const isCommunity =
-  FEATURES.community && isCommunityPath(window.location.pathname);
-
-// The page that adds the forecast to an AI assistant, at /ai: a fourth bundle,
-// split off the same way.
-const AiApp = React.lazy(() => import("../ai/web/AiApp"));
-const isAi = isAiPath(window.location.pathname);
-
-// A riding place's own page, at /spot/<id>, and "Our model, explained" at
-// /stars: a fifth bundle, split off the same way (isSpotPath matches both). It
-// reads the forecast's pure modules and never the map.
-// Its first requests go out beside its code (force5/src/boot.ts), and a link
-// from one spot to another is drawn in place (src/SpotPages.tsx).
-const isSpot = isSpotPath(window.location.pathname);
+// Every other page (the marketplace, the community, a spot's page, the account
+// and the rest: src/PagesOverMap.tsx lists them) is a bundle of its own, drawn
+// alone at its own address, and the map is not loaded until a link asks for it.
+// A spot's first requests go out beside its code (force5/src/boot.ts).
 if (spotIdFromPath(window.location.pathname)) startEarly(spotFirstRequests());
-
-// A rider's own session on the chart, at /track, from a file they open
-// (spot/web/track): a bundle of its own, which loads the map only once there
-// is a track to draw.
-const TrackPage = React.lazy(() => import("../spot/web/track/TrackPage"));
-const isTrack = isTrackPath(window.location.pathname);
-
-// A rider's account, with what they have saved, their friends, what they have
-// added and their settings (src/AccountPages.tsx). It is drawn as a page over
-// the map, which is only loaded once a part of it needs the map.
-const isAccount =
-  isAccountAreaPath(window.location.pathname) &&
-  !isSettingsPath(window.location.pathname);
-
-// Another rider's saved sessions and the leaderboards (spot/web/riders): a
-// bundle of its own, which loads the map once a session is opened. Switched off, its paths were sent on to `/` above.
-const RidersApp = React.lazy(() => import("../spot/web/riders/RidersApp"));
-const isRiders =
-  FEATURES.sessions && !isAccount && isRidersPath(window.location.pathname);
-
-// The page of an event and of a session that is on the map, each a bundle of its
-// own. Pressed on the map, they open over it (src/PagesOverMap.tsx); this is a
-// link to one. Switched off, their paths were sent on to `/` above.
-const EventPage = React.lazy(() => import("../spot/web/events/EventPage"));
-const isEvent = FEATURES.events && isEventPath(window.location.pathname);
-const SharedSessionPage = React.lazy(
-  () => import("../spot/web/riders/SharedSessionPage"),
-);
-const isSession =
-  FEATURES.sessions && isSharedSessionPath(window.location.pathname);
-const AwardPage = React.lazy(() => import("../spot/web/riders/AwardPage"));
-const isAward = FEATURES.sessions && isAwardPath(window.location.pathname);
-
-// What has happened at a rider's favourite spots, and to what they wrote.
-const NotificationsPage = React.lazy(
-  () => import("../spot/web/notifications/NotificationsPage"),
-);
-const isNotifications =
-  hasNotifications(FEATURES) && isNotificationsPath(window.location.pathname);
-
-// Lost and found (spot/web/lostfound): a bundle of its own in the spot pages'
-// frame. Switched off, its path was sent on to `/` above.
-const LostFoundPage = React.lazy(
-  () => import("../spot/web/lostfound/LostFoundPage"),
-);
-const isLostFound =
-  FEATURES.lostFound && isLostFoundPath(window.location.pathname);
-
-// How points work, at /points. Switched off, it was sent on to `/` above.
-const PointsPage = React.lazy(() => import("../spot/web/points/PointsPage"));
-const isPoints =
-  FEATURES.points && !isAccount && isPointsPath(window.location.pathname);
-
-// Filming a view for a webcam, at /add-webcam. The map in it loads with the video.
-const AddWebcam = React.lazy(() => import("../spot/web/video/AddWebcam"));
-const isAddWebcam =
-  FEATURES.comments && isAddWebcamPath(window.location.pathname);
 
 // An address nothing answers: the site's missing page, in the usual top bar.
 // It stands in the spot bundle, which holds that bar without the map.
 const MissingPage = React.lazy(() => import("../spot/web/MissingPage"));
-// The privacy policy, the terms of use and the support page, at /privacy,
-// /terms and /support: plain text pages, a sixth bundle split off the same
-// way, so none of them downloads the map or the forecast.
-const InfoApp = React.lazy(() => import("../info/web/InfoApp"));
-const isInfo = isInfoPath(window.location.pathname);
-
 // The kit gallery, at /ui, under the dev server only. The mode is a constant in
 // a build, and `vite build` is "production" whatever the shell says, so the
 // import it guards is dropped there and no gallery chunk is written: in
@@ -233,82 +138,26 @@ if (Gallery && isGallery)
       </Suspense>
     </React.StrictMode>,
   );
-else if (
-  isLanding ||
-  isMarket ||
-  isCommunity ||
-  isAi ||
-  isSpot ||
-  isInfo ||
-  isTrack ||
-  isRiders ||
-  isNotifications ||
-  isLostFound ||
-  isEvent ||
-  isSession ||
-  isAward ||
-  isPoints ||
-  isAddWebcam ||
-  isMissing
-) {
-  // A page that had opened over the map (src/PagesOverMap.tsx) and was loaded
-  // again: the entries behind it were made without a page load, so the browser
-  // only changes the address on the way back. What is there has to be loaded.
-  const loadedAt = window.location.pathname;
-  if ((window.history.state as { overMap?: unknown } | null)?.overMap)
-    window.addEventListener("popstate", () => {
-      if (window.location.pathname !== loadedAt) window.location.reload();
-    });
+else if (isLanding || isMissing)
   root.render(
     <React.StrictMode>
       <PageBoundary>
         <Suspense fallback={null}>
-          {isLanding ? (
-            <LandingApp />
-          ) : isMissing ? (
-            <MissingPage />
-          ) : isMarket ? (
-            <MarketApp />
-          ) : isCommunity ? (
-            <CommunityApp />
-          ) : isAi ? (
-            <AiApp />
-          ) : isTrack ? (
-            <TrackPage />
-          ) : isInfo ? (
-            <InfoApp />
-          ) : isRiders ? (
-            <RidersApp />
-          ) : isNotifications ? (
-            <NotificationsPage />
-          ) : isLostFound ? (
-            <LostFoundPage />
-          ) : isEvent ? (
-            <EventPage />
-          ) : isPoints ? (
-            <PointsPage />
-          ) : isAddWebcam ? (
-            <AddWebcam />
-          ) : isSession ? (
-            <SharedSessionPage />
-          ) : isAward ? (
-            <AwardPage />
-          ) : (
-            <SpotPages />
-          )}
+          {isLanding ? <LandingApp /> : <MissingPage />}
         </Suspense>
       </PageBoundary>
     </React.StrictMode>,
   );
-} else if (isAccount) {
-  const LateMap = React.lazy(() => {
+else if (isOverPath(window.location.pathname)) {
+  const map = latePage<object>(loadMap);
+  // The settings and Help are drawn over the map, so it is wanted at once.
+  const { pathname } = window.location;
+  if (isSettingsPath(pathname) || isHelpPath(pathname))
     startEarly(mapFirstRequests(openingMapModel(false)));
-    return loadMap();
-  });
   root.render(
     <React.StrictMode>
       <PageBoundary>
-        <PagesOverMap Map={LateMap} />
+        <PagesOverMap Map={map.Page} load={map.load} />
       </PageBoundary>
     </React.StrictMode>,
   );
@@ -317,14 +166,12 @@ else if (
   // (force5/src/boot.ts): the full chart's own model where the page opens on
   // the chart, ECMWF on the Spot finder.
   startEarly(mapFirstRequests(openingMapModel(asksChart(window.location))));
-  // The AI page, /stars and the spot pages open over it from its links, and
-  // the way back is the map as it was (src/PagesOverMap.tsx).
   void loadMap().then(
     ({ default: App }) =>
       root.render(
         <React.StrictMode>
           <PageBoundary>
-            <PagesOverMap Map={App} />
+            <PagesOverMap Map={App} load={loadMap} />
           </PageBoundary>
         </React.StrictMode>,
       ),

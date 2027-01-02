@@ -999,7 +999,7 @@ docker run --rm --env-file r2.env force5-forecast:latest --models tides $R2
 
 # Hourly, after the wind jobs: every spot's blend, read from what the bucket serves,
 # and its wave blend from the wave runs the bucket serves
-docker run --rm --env-file r2.env force5-forecast:latest --models blend wave-blend $R2
+docker run --rm --env-file r2.env force5-forecast:latest --models blend wave-blend readings $R2
 
 # Verification (docs/VERIFICATION.md): observed wind hourly; the archive hourly after
 # the blend, before the sweep deletes what it copies; the scores once a day
@@ -1295,7 +1295,7 @@ square, each holding its places under `spotWaveBlend` (`force5/src/waveBlend.ts`
   - Each source in the pointer names its run, the times it publishes (`columns`), the
     variables it was read for and the partitions it publishes.
 - **How it runs.** In the same hourly job as the blend (`models = ["blend",
-  "wave-blend"]` in `deploy/local/jobs.toml`, at :05), so a wave run is blended within
+  "wave-blend", "readings"]` in `deploy/local/jobs.toml`, at :05), so a wave run is blended within
   the hour of landing, whichever slot its model keeps, with no slot of its own to move
   when a wave model is added. The worker runs the two one after the other and either
   failing leaves the other published. `force5/ingest/fetch_wave_blend.py` reads the
@@ -1320,6 +1320,34 @@ square, each holding its places under `spotWaveBlend` (`force5/src/waveBlend.ts`
 - **Size.** Measured over a full-size synthetic run (GFS-Wave's ten days, SWAN's six,
   every riding place): 177 times, about 1.6 MB across the ten squares before
   compression, and a 148 MB peak for the Node process.
+
+### The cards' readings: every spot's sky, air, rain and sea
+
+What a card in the finder says of a place beside its wind, worked out by the `readings`
+job and published as the blends are: the pointer `weather/readings.json` and a run
+directory beside it, each 2° square holding its places under `spotReadings`
+(`force5/src/spotReadings.ts`). Without it the finder reads every wave and weather
+model's own squares, about 3 MB for Ireland; with it, one small file a square.
+
+- **What it says is what the models say.** Each place is read as the site reads it: its
+  weather handed on from run to run and mixed (`handedWeatherSource`), its sea handed on
+  the same way (`handedWaveSource`). The steps are those series' own, never interpolated,
+  from 30 hours before the clock on, and `tests/readings.test.ts` holds the two to each
+  other.
+- **What it holds.** The pointer lists the `times`, and in `axes` the steps the places'
+  series have, each a list into `times`; most places share a few. A place has `weather`
+  (`code`, the WMO present weather; `air`, tenths of a degree; `cloud`, per cent; `rain`,
+  tenths of a millimetre in the step) and `sea` (`height`, centimetres; `period`, tenths
+  of a second; `from`, degrees), each naming its steps by number (`axis`). A place
+  without `sea` is one the open sea's waves do not reach.
+- **How it runs.** In the hourly blend job after the two blends, at :05.
+  `force5/ingest/fetch_readings.py` reads the wave and weather pointers the bucket serves
+  and their squares, and runs `force5/blend/readings.ts` (`npm run readings` in a
+  checkout), one square of every model at a time. With no wave model or no weather model
+  it fails, and the last run stands. `validate_readings_bundle` checks it.
+- **Who reads it.** `useSpotReadings` (`src/useSpotReadings.ts`), for the cards, the map's
+  pills and the peek. Where the pointer is missing, malformed or more than six hours old,
+  or a square cannot be read, they read the models themselves.
 
 ### Verification: what we forecast, against what blew
 

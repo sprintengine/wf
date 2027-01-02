@@ -181,16 +181,16 @@ describe("the entry point", () => {
     const graph = staticGraph("src/main.tsx");
     expect([...graph].filter((m) => m.startsWith("market/web/"))).toEqual([]);
     // The one line that does cross, and it is a dynamic import.
-    expect(readFileSync(join(ROOT, "src/main.tsx"), "utf8")).toMatch(
-      /React\.lazy\(\s*\(\)\s*=>\s*import\("\.\.\/market\/web\/MarketApp"\)/,
+    expect(readFileSync(join(ROOT, "src/PagesOverMap.tsx"), "utf8")).toMatch(
+      /latePage\(\s*\(\)\s*=>\s*import\("\.\.\/market\/web\/MarketApp"\)/,
     );
   });
 
   it("reaches the community only through its lazy import, likewise", () => {
     const graph = staticGraph("src/main.tsx");
     expect([...graph].filter((m) => m.startsWith("community/"))).toEqual([]);
-    expect(readFileSync(join(ROOT, "src/main.tsx"), "utf8")).toMatch(
-      /React\.lazy\(\s*\(\)\s*=>\s*import\("\.\.\/community\/web\/CommunityApp"\)/,
+    expect(readFileSync(join(ROOT, "src/PagesOverMap.tsx"), "utf8")).toMatch(
+      /latePage\(\s*\(\)\s*=>\s*import\("\.\.\/community\/web\/CommunityApp"\)/,
     );
   });
 
@@ -351,8 +351,8 @@ describe("the information pages' bundle", () => {
     expect(
       [...staticGraph("src/main.tsx")].filter((m) => m.startsWith("info/")),
     ).toEqual([]);
-    expect(readFileSync(join(ROOT, "src/main.tsx"), "utf8")).toMatch(
-      /React\.lazy\(\s*\(\)\s*=>\s*import\("\.\.\/info\/web\/InfoApp"\)/,
+    expect(readFileSync(join(ROOT, "src/PagesOverMap.tsx"), "utf8")).toMatch(
+      /latePage\(\s*\(\)\s*=>\s*import\("\.\.\/info\/web\/InfoApp"\)/,
     );
   });
 });
@@ -403,8 +403,8 @@ describe("the spot page bundle", () => {
   it("is reached from the entry point only through its lazy import", () => {
     const graph = staticGraph("src/main.tsx");
     expect([...graph].filter((m) => m.startsWith("spot/"))).toEqual([]);
-    expect(readFileSync(join(ROOT, "src/SpotPages.tsx"), "utf8")).toMatch(
-      /React\.lazy\(\s*\(\)\s*=>\s*import\("\.\.\/spot\/web\/SpotApp"\)/,
+    expect(readFileSync(join(ROOT, "src/PagesOverMap.tsx"), "utf8")).toMatch(
+      /await import\("\.\.\/spot\/web\/SpotApp"\)/,
     );
   });
 });

@@ -2,6 +2,7 @@
  * The community's header: the site's one top bar (ui/TopBar.tsx), with what
  * a member does from any page in it: start a thread, read the bell. Which section this is, the page's own heading says.
  */
+import { openPage } from "../../shared/web/openPage";
 import { PlusCircle } from "lucide-react";
 import { SiteMenu } from "../../force5/src/SiteMenu";
 import { CHART_HREF, spotHref } from "../../force5/src/siteNav";
@@ -21,7 +22,7 @@ export const headerStyles = tv({
 });
 
 /** A spot picked in the bar's search opens that spot's own page. */
-const openSpot = (spot: { id: string }) => location.assign(spotHref(spot.id));
+const openSpot = (spot: { id: string }) => openPage(spotHref(spot.id));
 
 export interface HeaderProps {
   /**

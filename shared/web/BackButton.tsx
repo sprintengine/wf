@@ -9,8 +9,9 @@ import { Button } from "../../ui";
 
 /**
  * Whether the page before this one is the site's: it opened over the map
- * (`overMap`, src/PagesOverMap.tsx), or the browser says the reader came from
- * this origin.
+ * (`overMap`, src/PagesOverMap.tsx) or from a page of the site's own
+ * (`fromSite`, shared/web/openPage.ts), or the browser says the reader came
+ * from this origin.
  */
 export function cameFromSite(
   state: unknown,
@@ -19,7 +20,8 @@ export function cameFromSite(
   entries: number,
 ): boolean {
   if (entries < 2) return false;
-  if ((state as { overMap?: unknown } | null)?.overMap) return true;
+  const behind = state as { overMap?: unknown; fromSite?: unknown } | null;
+  if (behind?.overMap || behind?.fromSite) return true;
   try {
     return new URL(referrer).origin === origin;
   } catch {

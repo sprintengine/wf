@@ -28,13 +28,17 @@ COPY force5/blend/ force5/blend/
 COPY src/ src/
 # The run layout the blend is published in (a run directory of spot squares).
 COPY scripts/runs.mjs scripts/runs.mjs
-# The wind blend, and the wave blend (force5/blend/waves.ts), the same way.
+# The wind blend, and the wave blend (force5/blend/waves.ts)
+# and the cards' readings (force5/blend/readings.ts), the same way.
 RUN /opt/esbuild/node_modules/.bin/esbuild force5/blend/build.ts --bundle \
       --platform=node --format=esm --target=node22 '--define:import.meta.env={}' \
       --outfile=force5/blend/dist/blend.mjs \
     && /opt/esbuild/node_modules/.bin/esbuild force5/blend/waves.ts --bundle \
       --platform=node --format=esm --target=node22 '--define:import.meta.env={}' \
-      --outfile=force5/blend/dist/wave-blend.mjs
+      --outfile=force5/blend/dist/wave-blend.mjs \
+    && /opt/esbuild/node_modules/.bin/esbuild force5/blend/readings.ts --bundle \
+      --platform=node --format=esm --target=node22 '--define:import.meta.env={}' \
+      --outfile=force5/blend/dist/readings.mjs
 
 FROM python:3.12-slim
 ARG TARGETARCH
@@ -60,6 +64,7 @@ COPY force5/ingest/ /app/force5/ingest/
 COPY --from=blend /usr/local/bin/node /usr/local/bin/node
 COPY --from=blend /src/force5/blend/dist/blend.mjs /app/force5/blend/dist/blend.mjs
 COPY --from=blend /src/force5/blend/dist/wave-blend.mjs /app/force5/blend/dist/wave-blend.mjs
+COPY --from=blend /src/force5/blend/dist/readings.mjs /app/force5/blend/dist/readings.mjs
 COPY public/spots.json public/riding-locations.json /app/public/
 COPY public/satellite/spots-gb.json /app/public/satellite/spots-gb.json
 # Default cadence schedule; the local deployment bind-mounts its own over this one.

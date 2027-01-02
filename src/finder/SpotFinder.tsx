@@ -114,6 +114,7 @@ import { DaySteps } from "./DaySteps";
 import { HoverContext, hoverStore } from "./hover";
 import { knownBefore, useRiderPlace } from "./location";
 import { CardSkeleton, SpotCard, type SpotCardProps } from "./SpotCard";
+import { OfflineNote } from "./OfflineNote";
 import { NO_READINGS, useReadings, type Readings } from "./useReadings";
 import {
   isStale,
@@ -629,6 +630,7 @@ export default function SpotFinder(props: FinderProps) {
                 : "Spots near you"}
           </p>
           <InstallOffer className="mb-3" />
+          <OfflineNote className="mb-3" />
           <div className={s.head()}>
             <DaySteps dates={dates} day={day} now={now} onDay={chooseDay} />
             <Button

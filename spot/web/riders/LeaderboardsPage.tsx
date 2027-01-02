@@ -128,12 +128,22 @@ export function LeaderboardsPage({ reader }: { reader: Reader }) {
   const show = (by: Board, over: Period) => {
     setBoard(by);
     setPeriod(over);
-    window.history.replaceState(null, "", `?by=${by}&period=${over}`);
+    window.history.replaceState(
+      window.history.state,
+      "",
+      `?by=${by}&period=${over}`,
+    );
   };
   const read = useCallback(() => api.leaderboards(period), [api, period]);
-  const { loaded, again } = useLoaded(signedIn ? read : null);
+  const { loaded, again } = useLoaded(
+    signedIn ? read : null,
+    `boards/${period}`,
+  );
   const readWinners = useCallback(() => api.winners(), [api]);
-  const { loaded: won } = useLoaded(signedIn ? readWinners : null);
+  const { loaded: won } = useLoaded(
+    signedIn ? readWinners : null,
+    "boards/winners",
+  );
   const all = loaded.state === "ready" ? loaded.value : null;
 
   return (

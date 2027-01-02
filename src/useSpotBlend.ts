@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { readForecastJson } from "../force5/src/manifests";
+import { lastRead, noteRead } from "../force5/src/lastRead";
 import { onPageReturn, pageVisible } from "../force5/src/pageLife";
 import { shouldRevalidate } from "../force5/src/revalidate";
 import { forecastUrl } from "../force5/src/urls";
@@ -50,6 +51,7 @@ export function useSpotBlend(busy = false): {
           signal: controller.signal,
         });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        noteRead(url);
         const etag =
           response.headers.get("etag") ?? response.headers.get("last-modified");
         if (etag && etag === tag.current) {
@@ -78,7 +80,27 @@ export function useSpotBlend(busy = false): {
         if (!controller.signal.aborted) setResolved(true);
       }
     };
-    void load(true);
+    const open = async () => {
+      // The blend this browser read last, for the lights and the list to open
+      // on, and the newest behind it.
+      try {
+        const last = await lastRead(url);
+        if (last) {
+          const parsed = parseSpotBlend(await last.response.json());
+          if (controller.signal.aborted) return;
+          tag.current =
+            last.response.headers.get("etag") ??
+            last.response.headers.get("last-modified");
+          setBlend(parsed);
+          setResolved(true);
+          return void load(false);
+        }
+      } catch {
+        // No copy that can be read: the newest, as on a first visit.
+      }
+      if (!controller.signal.aborted) void load(true);
+    };
+    void open();
     again.current = () => {
       lastCheck.current = Date.now();
       void load(false);

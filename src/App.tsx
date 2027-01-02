@@ -101,6 +101,7 @@ import {
   tidySearch,
 } from "../force5/src/siteNav";
 import { MAP_ASK_EVENT } from "./PagesOverMap";
+import { lastRead, lastReadAt, noteRead } from "../force5/src/lastRead";
 import { saveChartCentre } from "./lastView";
 import { giveHelp, useHelpAsked } from "./helpData";
 import { giveSettings, useSettingsAsked } from "./settingsData";
@@ -156,7 +157,10 @@ import {
   type ChartWaveModel,
 } from "../force5/src/chartModel";
 import {
+  isWaveManifest,
+  isWeatherManifest,
   loadManifest,
+  openManifest,
   MANIFEST_REVALIDATE_MS,
   ManifestUnavailableError,
   waveModels,
@@ -747,7 +751,10 @@ export default function App() {
         ];
         for (const [at, id] of tries.entries()) {
           try {
-            return await loadManifest(id, controller.signal);
+            const opened = await openManifest(id, controller.signal);
+            if (isWaveManifest(opened) || isWeatherManifest(opened))
+              throw new Error(`${id} is no wind model.`);
+            return opened;
           } catch (e) {
             if (at === tries.length - 1 || controller.signal.aborted) throw e;
           }
@@ -757,9 +764,23 @@ export default function App() {
       // Started by the page's head on a map URL (force5/src/boot.ts).
       (
         takeEarly(spotsUrl) ??
-        fetch(spotsUrl, { signal: controller.signal, cache: "no-cache" })
+        // The places change with a release, if that: the list this browser has
+        // will do, and the newest is asked for behind it for the next visit.
+        lastRead(spotsUrl).then((last) => {
+          const newest = () => fetch(spotsUrl, { cache: "no-cache" });
+          if (!last) return newest();
+          void newest()
+            .then(async (r) => {
+              if (!r.ok) return;
+              await r.arrayBuffer();
+              noteRead(spotsUrl);
+            })
+            .catch(() => {});
+          return last.response;
+        })
       ).then(async (r) => {
         if (!r.ok) throw new Error("The spots could not be loaded.");
+        if (lastReadAt(spotsUrl) === null) noteRead(spotsUrl);
         return r.json();
       }),
       britishPlaces(controller.signal),

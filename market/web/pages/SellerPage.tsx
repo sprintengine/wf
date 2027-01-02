@@ -56,7 +56,11 @@ export const sellerStyles = tv({
 
 export default function SellerPage({ id }: { id: string }) {
   const api = useApi();
-  const result = useAsync(() => api.getSeller(id), [api, id]);
+  const result = useAsync(
+    () => api.getSeller(id),
+    [api, id],
+    `market/seller/${id}`,
+  );
   const page = result.data;
   usePageTitle(page ? page.seller.displayName : "Seller");
   const [tab, setTab] = useState<"active" | "sold" | "reviews">("active");

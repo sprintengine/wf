@@ -94,6 +94,7 @@ jobs:
           fetch warnings
           fetch blend
           fetch wave-blend
+          fetch readings
           test -f "$FORCE5_WORK_DIR/public/weather/harmonie.json"
           test -f "$FORCE5_WORK_DIR/public/weather/ecmwf.json"
           cp -r "$FORCE5_WORK_DIR"/public/. dist/

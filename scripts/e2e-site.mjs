@@ -84,13 +84,13 @@ function main() {
   if (blended.status !== 0)
     throw new Error("The blend failed for the e2e site");
   // What the finder's cards say, worked out from the same samples as the
-  // `readings` job does (force5/src/spotReadings.ts): at the hour the newest of
-  // them begins, or today's.
+  // `readings` job does (force5/src/spotReadings.ts), at the time the specs
+  // stand at.
   const readings = spawnSync(
     "npx",
     [
       "--no-install", "tsx", join(ROOT, "force5", "blend", "readings.ts"), "--root", E2E_PUBLIC,
-      ...(process.env.E2E_LIVE ? [] : ["--now", newestRun()]),
+      ...(process.env.E2E_LIVE ? [] : ["--now", sampleClock()]),
     ],
     { stdio: "inherit", cwd: ROOT },
   );
@@ -99,12 +99,11 @@ function main() {
   console.log(`Staged the e2e site in ${E2E_ROOT}`);
 }
 
-/** When the newest sample run begins. */
-const newestRun = () =>
-  ["gfs-wave", "gfs-weather"]
-    .map((id) => JSON.parse(readFileSync(join(E2E_WEATHER, `${id}.json`), "utf8")).runTime)
-    .sort()
-    .at(-1);
+/** The time the specs stand at: `SAMPLE_CLOCK` in e2e/columns.ts. */
+const sampleClock = () => {
+  const { runTime } = JSON.parse(readFileSync(join(E2E_WEATHER, "harmonie.json"), "utf8"));
+  return new Date(Date.parse(runTime) + 8 * 3600000).toISOString();
+};
 
 /**
  * The chart's static archives live on the data host, not the site

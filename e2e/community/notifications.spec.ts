@@ -99,6 +99,8 @@ test("a reply is pressed for under a comment, and is under the other's bell", as
   await expect(bell(pia)).toHaveAccessibleName("Notifications, 1 new");
   // Under the bell on a wide screen, over whatever page it is.
   await pia.goto("/spot/keel");
+  // Pressed before the sign-in is in, the bell is a link to their page.
+  await expect(bell(pia)).toHaveAccessibleName("Notifications, 1 new", SLOW);
   await bell(pia).click(SLOW);
   const latest = pia.getByRole("dialog", { name: "Notifications" });
   await latest.getByRole("link", { name: /replied to you/ }).click(SLOW);

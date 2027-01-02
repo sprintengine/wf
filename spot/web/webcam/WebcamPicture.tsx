@@ -11,6 +11,7 @@ import { stillWanted } from "../report/opening";
 import { useHeights, useSpeed } from "../report/said";
 import { compass } from "../spot";
 import type { Conditions, Scene } from "./engine";
+import { problemOf, type Problem } from "./WebcamProblem";
 import type { Webcam } from "./webcams";
 
 /** How long a tap keeps pause in view. */
@@ -111,8 +112,8 @@ export function WebcamPicture({
   wind: WebcamWind;
   /** The hour is after sunset, when the picture is nearly black: the label says why. */
   night: boolean;
-  /** This browser cannot draw it. */
-  onFail: () => void;
+  /** There is no picture, and why. */
+  onFail: (why: Problem) => void;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [scene, setScene] = useState<Scene | null>(null);
@@ -159,14 +160,14 @@ export function WebcamPicture({
           onFailed: (why) => {
             if (!current) return;
             if (why === "lost" && !again) setAgain(true);
-            else failed.current();
+            else failed.current(why);
           },
         });
         if (!current) return made.stop();
         started = made;
         setScene(made);
-      } catch {
-        if (current) failed.current();
+      } catch (error) {
+        if (current) failed.current(problemOf(error));
       }
     };
     const eye = new IntersectionObserver((entries) => {

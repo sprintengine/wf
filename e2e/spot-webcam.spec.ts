@@ -197,6 +197,66 @@ test("a lost graphics card is tried once more", async ({ page }) => {
   await expect(webcam(page)).toHaveCount(0);
 });
 
+for (const [why, said] of [
+  ["graphics", "3D graphics are off"],
+  ["shader", "drawing failed"],
+  ["download", "it didn’t download"],
+] as const)
+  test(`no webcam for want of ${why} says so, and is tried again`, async ({
+    page,
+  }) => {
+    if (why === "shader") await spoil(page, "shader");
+    if (why === "graphics")
+      await page.addInitScript(() => {
+        const original = HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext = function (
+          this: HTMLCanvasElement,
+          kind: string,
+          ...rest: unknown[]
+        ) {
+          return kind === "webgl2"
+            ? null
+            : original.call(this, kind as "2d", ...(rest as []));
+        } as typeof original;
+      });
+    await page.route("**/satellite/spots.json", (route) =>
+      route.fulfill({
+        json: {
+          schemaVersion: 1,
+          kind: "satellite-spots",
+          base: "satellite/v0123456789ab/",
+          zoom: 14.5,
+          width: 1200,
+          height: 600,
+          attribution: "Sample",
+          spots: [
+            {
+              id: "kilcrea",
+              lonLat: [-6.1755, 53.4691],
+              high: "kilcrea-high.webp",
+              low: "kilcrea-low.webp",
+            },
+          ],
+        },
+      }),
+    );
+    let cut = why === "download";
+    await page.route(/\/assets\/malahide-north/, (route) =>
+      cut ? route.fulfill({ status: 404 }) : route.fallback(),
+    );
+    await page.goto("/spot/kilcrea?at=best");
+    const problem = page.locator("[data-webcam-problem]");
+    await expect(problem).toContainText(`No webcam: ${said}`, {
+      timeout: 40000,
+    });
+    await expect(page.locator("[data-photo-loupe]")).toBeVisible();
+    if (why !== "download") return;
+    cut = false;
+    await problem.click();
+    await drawn(page);
+    await expect(problem).toHaveCount(0);
+  });
+
 test("a spot without a photo has no webcam", async ({ page }) => {
   await page.goto("/spot/brandon");
   await expect(page.locator("[data-card-wind]")).toBeVisible({
